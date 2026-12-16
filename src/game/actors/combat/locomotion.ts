@@ -1,4 +1,4 @@
-import { ActionMode } from '../action.js';
+import { Interruption } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { EFFECT_MOVES } from '../shared/effect-moves.js';
@@ -10,7 +10,7 @@ import { MOVEMENT_MOVES } from '../shared/movement-moves.js';
 export function* timedRemoval(actor: CombatantActor): ActorSequence {
   const move = EFFECT_MOVES.timedRemoval;
 
-  actor.setInterruption(ActionMode.Locked);
+  actor.setInterruption(Interruption.ByNothing);
 
   do {
     yield actor.presentFrame(move.lieStill);
@@ -38,7 +38,7 @@ export function* fourFrameExit(actor: CombatantActor): ActorSequence {
 /** Walks left, one stride at a time, until clear of the screen, then leaves the scene. */
 function* walkOffLeft(actor: CombatantActor, stride: () => ActorSequence): ActorSequence {
   for (;;) {
-    actor.setInterruption(ActionMode.Interruptible);
+    actor.setInterruption(Interruption.ByAnything);
     actor.face('left');
     actor.stopReaction('interruptible');
     actor.stopReaction('always');

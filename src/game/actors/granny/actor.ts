@@ -1,7 +1,7 @@
 import { fourFrameExit } from '../combat/locomotion.js';
 import { moves, purseThrowChancePercent } from './moves.js';
 import { tuning } from './tuning.js';
-import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
+import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
@@ -86,13 +86,13 @@ export class GrannyActor extends CombatantActor {
       yield* this.presentFrames(move.shakeFast);
     } while (this.sharedCountLeft(move.fastShakes));
 
-    this.setInterruption(ActionMode.Locked);
+    this.setInterruption(Interruption.ByNothing);
 
     if (this.replaceAsset(move.liftOffVariant)) {
       yield* this.liftOff(move);
     }
 
-    this.setInterruption(ActionMode.Interruptible);
+    this.setInterruption(Interruption.ByAnything);
     yield this.presentFrame(move.walkStep);
 
     yield* this.presentFrames(move.shakeDown);

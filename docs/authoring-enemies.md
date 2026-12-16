@@ -33,7 +33,7 @@ The sources are listed below; tests import the same modules from the built `dist
 | `ENTER_FROM_RIGHT`, `ENTER_FROM_LEFT`, `ENTER_AT_OWNER`                | `src/game/entities/entry.ts`           |
 | `ArtworkVariant`                                                       | `src/game/entities/artwork-rules.ts`   |
 | `CombatantActor`                                                       | `src/game/actors/combatant.ts`         |
-| `Impact`, `SpawnBehavior`, `ActionMode`, `ActionSelection`             | `src/game/actors/action.ts`            |
+| `Impact`, `SpawnBehavior`, `Interruption`, `ActionSelection`           | `src/game/actors/action.ts`            |
 | `standardWalk`, `standardExit`, `fourFrameExit`                        | `src/game/actors/combat/locomotion.ts` |
 | `step`                                                                 | `src/game/actors/shared/frames.ts`     |
 | `EntityKind`                                                           | `src/game/entities/kinds.ts`           |
@@ -187,10 +187,10 @@ A jump is data too: a list of steps whose `shift` moves the actor in rows (see U
 - `shift` is the change in rows **for that step**, negative is up, and it accumulates: `shift: -14` then `-8` puts the actor 22 rows above where it began. Nothing returns it, so an arc must end on the ground: either its shifts sum to zero (the Hopper's ascent `-14, -8, -4, -2, 0` and descent `2, 4, 8, 14`), or its last step says `ground: true`, which drops the actor to the ground line whatever it has accumulated (the gorilla's `LEAP_FLIGHT` ends its descent that way).
 - `speed` is set by the step that names it and **persists** to the following steps until another step sets `speed` or says `stop`; a jump forward names it once at the take-off or on every step, as the Hopper does. A wind-up that must not slide says `stop: true`.
 - `hold` is how many updates the step lasts; the arc's time is the sum of the holds, which is what the player can react to.
-- While in the air an actor is hit where it is drawn, because hits read the pose and the row it shows. What can interrupt it is the actor's `actionMode`, which the behaviour sets (`this.state.actionMode`) and the engine reads:
-  - `ActionMode.Interruptible` (the default): a hit's reaction replaces the action at once, and the `'interruptible'` reaction test runs between steps.
-  - `ActionMode.ForcedOnly`: only a forced reaction replaces the action (a hit's `impactResponse`); the `'interruptible'` reaction test still runs.
-  - `ActionMode.Locked`: nothing replaces the action. A hit passes through the actor without landing (`geometry.ts`, `candidateAcceptsInteractionAction`), and a death waits until the lock is lifted (`action-cycle.ts`, `requestLifecycleAction`). Set it back to `Interruptible` when the arc ends.
+- While in the air an actor is hit where it is drawn, because hits read the pose and the row it shows. What can interrupt it is the action's `Interruption`, which the selection declares (`select(behavior, label, { interruption })`; it starts out `ByAnything`) and which the behaviour changes in the middle of a move with `setInterruption(interruption)`:
+  - `Interruption.ByAnything` (the default): a hit's reaction replaces the action at once, and the `'interruptible'` reaction test runs between steps.
+  - `Interruption.ByHitsOnly`: only a forced reaction replaces the action (a hit's `impactResponse`); the `'interruptible'` reaction test still runs.
+  - `Interruption.ByNothing`: nothing replaces the action. A hit passes through the actor without landing (`geometry.ts`, `candidateAcceptsInteractionAction`), and a death waits until the lock is lifted (`action-cycle.ts`, `requestLifecycleAction`). Set it back to `ByAnything` when the arc ends.
 - The gorilla's leap (`src/game/actors/gorilla/moves.ts`, `LEAP_FLIGHT`; `gorilla/actor.ts`, `leap` and `jumpAttack`) is the worked example: it locks the actor, swaps to a narrower artwork variant for the flight (`replaceAsset`, restored after the landing: see Artwork below), plays the ascent, the descent and a landing sound, and unlocks. A jump that needs none of that needs only the steps, as the Hopper's.
 
 To see an arc, play the move alone and read the rows: `traceMove` in [`tests/adapters/move-trace.mjs`](../tests/adapters/move-trace.mjs) plays a cast for some updates and returns each update's `x`, `y`, pose and facing for one kind (the Hopper's test asserts on it).
@@ -362,7 +362,7 @@ _Decide and react_
 
 - `select(behavior, label, policy)`: build the action a hook returns (see section 5).
 - `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` should only ask. (The shipped `linkedRecoveryReady` and `linkedRecoveryIdle` also set the response the waiting reaction will run, in place, whatever they answer, as the original does; a new enemy has no use for that.) `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
-- `setInterruption(mode)`: from this point of the action on, what may interrupt it: anything (`ActionMode.Interruptible`, what every action starts as), only a hit (`ForcedOnly`) or nothing (`Locked`).
+- `setInterruption(interruption)`: from this point of the action on, what may interrupt it: anything (`Interruption.ByAnything`, what a selection says unless it declares otherwise), hits only (`ByHitsOnly`) or nothing (`ByNothing`).
 - `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen.
 - `chance(percent)`: true in that many rolls of a hundred, from the injected random draw (never `Math.random`); odds are written as percent.
   The draw has 200 values, so odds come in half percents (`chance(44.5)`); a chance of 0 or less never happens and 100 or more always does. It is one request for a draw whatever the odds.

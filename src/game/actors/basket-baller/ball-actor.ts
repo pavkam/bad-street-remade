@@ -1,5 +1,5 @@
 import { moves } from './ball-moves.js';
-import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
+import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
@@ -19,7 +19,7 @@ export class BasketballActor extends EffectActor {
 
     this.chooseRandomHeightPhase();
     this.copyLinkedMovementFacing();
-    this.setInterruption(ActionMode.Locked);
+    this.setInterruption(Interruption.ByNothing);
     this.leaveAtScreenEdge(() => this.removeParticle());
 
     // The ball keeps flying until it drops below the floor line or hits something.

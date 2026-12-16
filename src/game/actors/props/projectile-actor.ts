@@ -1,4 +1,4 @@
-import { ActionMode, type ActionSelection } from '../action.js';
+import { type ActionSelection, Interruption } from '../action.js';
 import type { ActorFrame, ActorInteraction, ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 import type { SoundCueId } from '../../audio/sound-cues.js';
@@ -23,7 +23,7 @@ export abstract class ProjectileActor extends EffectActor {
   }
 
   protected *flyUntilHit(move: ProjectileMove): ActorSequence {
-    this.setInterruption(ActionMode.Locked);
+    this.setInterruption(Interruption.ByNothing);
     this.leaveAtScreenEdge(() => this.expire(move));
 
     do {

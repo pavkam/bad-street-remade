@@ -1,7 +1,13 @@
 import { fourFrameExit } from '../combat/locomotion.js';
 import { moves } from './moves.js';
 import { tuning } from './tuning.js';
-import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
+import {
+  type ActionSelection,
+  ActorSignal,
+  Impact,
+  Interruption,
+  SpawnBehavior,
+} from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
@@ -87,7 +93,7 @@ export class BasketBallerActor extends CombatantActor {
   }
 
   protected *retreat(): ActorSequence {
-    this.setInterruption(ActionMode.ForcedOnly);
+    this.setInterruption(Interruption.ByHitsOnly);
     this.face('linked');
     this.face('reverse');
     yield* this.walk();

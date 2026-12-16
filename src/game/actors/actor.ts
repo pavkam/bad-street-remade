@@ -24,7 +24,6 @@ import { EntityKind } from '../entities/kinds.js';
 import type { SpawnPreset } from '../entities/spawn-presets.js';
 import {
   type ActionIdentity,
-  ActionMode,
   type ActionPolicy,
   type ActionSelection,
   type ActorBehavior,
@@ -32,6 +31,7 @@ import {
   type ActorSignal,
   createActorControl,
   type Impact,
+  Interruption,
   LinkedState,
   type RequestPolicy,
   sameIdentity,
@@ -285,7 +285,7 @@ export abstract class Actor {
 
     const created = this.game.entities.slot(free.slot);
 
-    created.actionMode = ActionMode.Locked;
+    created.actionMode = Interruption.ByNothing;
     created.actionLockTicks = NEW_ACTOR_LOCK_FRAMES;
     created.direction = this.state.direction;
     this.game.actors.create(free.slot).linkedTo(this.state);
@@ -397,6 +397,7 @@ export abstract class Actor {
   ): ActionSelection {
     return {
       ...policy,
+      interruption: policy.interruption ?? Interruption.ByAnything,
       allowsLinkedFollowup: policy.allowsLinkedFollowup ?? true,
       identity: typeof identity === 'string' ? { kind: 'intent', name: identity } : identity,
       behavior: {
@@ -430,11 +431,11 @@ export abstract class Actor {
   }
 
   /**
-   * Changes, from this point of the action on, what may interrupt it: anything (`Interruptible`),
-   * only a hit (`ForcedOnly`) or nothing (`Locked`). An action starts out interruptible.
+   * Changes, from this point of the action on, what may interrupt it. A selection declares it for
+   * the whole action; this is for a move whose answer changes in the middle.
    */
-  setInterruption(mode: ActionMode): void {
-    this.state.actionMode = mode;
+  setInterruption(interruption: Interruption): void {
+    this.state.actionMode = interruption;
   }
 
   /** Whether another pass of a counted stretch follows, after `passes` passes in all (see ActionScript). */
@@ -541,6 +542,7 @@ export abstract class Actor {
     this.control.pending = null;
     this.control.immediate = false;
     this.control.death = 'none';
+    this.setInterruption(selection.interruption);
     this.beginBehavior(selection.behavior);
     // Fixed recovery resumes with the neutral selection until an interruption replaces it.
     this.control.resumeSelection = this.initialBehavior(SpawnBehavior.Default);
@@ -565,7 +567,7 @@ export abstract class Actor {
     }
 
     const interruptible =
-      this.state.actionMode < ActionMode.Locked ? this.reactions.fire('interruptible') : null;
+      this.state.actionMode < Interruption.ByNothing ? this.reactions.fire('interruptible') : null;
 
     if (interruptible) {
       if (interruptible.setAside) {

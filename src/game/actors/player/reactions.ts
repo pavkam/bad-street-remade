@@ -1,6 +1,6 @@
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { moves } from './moves.js';
-import { ActionMode, LinkedState, sameIdentity } from '../action.js';
+import { Interruption, LinkedState, sameIdentity } from '../action.js';
 import { ActorDirection, Facing } from '../../entities/motion-rules.js';
 import type { ActorFrame, ActorSequence } from '../actor.js';
 import { EntityKind } from '../../entities/kinds.js';
@@ -25,7 +25,7 @@ export class PlayerReactionMoves {
   *heavyKnockdown(): ActorSequence {
     const move = COMBAT_MOVES.heavyKnockdown;
 
-    this.player.setInterruption(ActionMode.Locked);
+    this.player.setInterruption(Interruption.ByNothing);
     this.player.face('attacker-direction');
     this.player.loseStamina(move.healthCost);
 
@@ -54,7 +54,7 @@ export class PlayerReactionMoves {
     const move = COMBAT_MOVES.spinningHitReaction;
 
     this.player.restoreMusicAfterImpactSound();
-    this.player.setInterruption(ActionMode.Locked);
+    this.player.setInterruption(Interruption.ByNothing);
     this.player.face('backward');
     this.player.alignLinkedAnchor(move.alignPose);
     yield this.player.presentFrame(move.struck);
@@ -84,7 +84,7 @@ export class PlayerReactionMoves {
     const move = COMBAT_MOVES.impactReaction;
 
     this.player.restoreMusicAfterImpactSound();
-    this.player.setInterruption(ActionMode.Locked);
+    this.player.setInterruption(Interruption.ByNothing);
     this.player.alignLinkedAnchor(move.alignPose);
     yield this.player.presentFrame(move.struck);
     this.player.sound(move.hitCue);
@@ -102,7 +102,7 @@ export class PlayerReactionMoves {
     const move = COMBAT_MOVES.deathAnimation;
 
     this.player.restoreMusicAfterImpactSound();
-    this.player.setInterruption(ActionMode.Locked);
+    this.player.setInterruption(Interruption.ByNothing);
 
     yield* this.player.presentFrames(move.fall);
 
@@ -128,7 +128,7 @@ export class PlayerReactionMoves {
   *slidingKnockdown(): ActorSequence {
     const move = moves.slidingKnockdown;
 
-    this.player.setInterruption(ActionMode.Locked);
+    this.player.setInterruption(Interruption.ByNothing);
     this.player.face('attacker');
 
     yield* this.player.presentFrames(move.slide);

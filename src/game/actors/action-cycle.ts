@@ -1,4 +1,4 @@
-import { ActionMode, type ActionSelection, LinkedState, sameIdentity } from './action.js';
+import { type ActionSelection, Interruption, LinkedState, sameIdentity } from './action.js';
 import { type Actor, type ActorServices, type ActorUpdate, isDepleted } from './actor.js';
 import { ActorDirection, BoundaryMode, Facing, headingOf } from '../entities/motion-rules.js';
 
@@ -17,8 +17,8 @@ export function prepareAction(actor: Actor): void {
 
   if (
     request &&
-    ((request.policy === 'interrupt' && mode === ActionMode.Interruptible) ||
-      (request.policy === 'forced' && mode < ActionMode.Locked))
+    ((request.policy === 'interrupt' && mode === Interruption.ByAnything) ||
+      (request.policy === 'forced' && mode < Interruption.ByNothing))
   ) {
     if (request.selection.behavior.acceptsRequest) {
       actor.control.desiredSelection = request.selection;
@@ -41,7 +41,7 @@ function requestLifecycleAction(actor: Actor): void {
       return;
     }
 
-    const immediate = actor.state.actionMode < ActionMode.Locked;
+    const immediate = actor.state.actionMode < Interruption.ByNothing;
 
     actor.control.desiredSelection = actor.deathResponse();
     actor.control.immediate = immediate;
@@ -58,7 +58,7 @@ function requestLifecycleAction(actor: Actor): void {
 
   const immediate =
     sameIdentity(actor.control.lastSelection?.identity, actor.defaultSelection.identity) &&
-    actor.state.actionMode === ActionMode.Interruptible;
+    actor.state.actionMode === Interruption.ByAnything;
 
   actor.control.desiredSelection = actor.timeoutResponse();
   actor.control.immediate = immediate;
@@ -72,7 +72,7 @@ function selectFacing(actor: Actor, selection: ActionSelection): void {
 function startSelection(actor: Actor, selection: ActionSelection): boolean {
   if (
     isDepleted(actor.state.health) &&
-    actor.state.actionMode < ActionMode.Locked &&
+    actor.state.actionMode < Interruption.ByNothing &&
     actor.control.death !== 'immediate' &&
     actor.control.death !== 'guarded'
   ) {
@@ -81,7 +81,7 @@ function startSelection(actor: Actor, selection: ActionSelection): boolean {
     return false;
   }
 
-  actor.state.actionMode = ActionMode.Interruptible;
+  actor.setInterruption(selection.interruption);
   actor.state.motionRate = 0;
   actor.state.motionHeading = ActorDirection.Right;
   actor.state.linkedState = LinkedState.Idle;
