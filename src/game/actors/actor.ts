@@ -631,8 +631,4 @@ export abstract class Actor {
   get streetId(): number {
     return this.game.session.active.streetId;
   }
-
-  get grannyThrowChancePercent(): number {
-    return this.game.entities.grannyThrowChancePercent;
-  }
 }
