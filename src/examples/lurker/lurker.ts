@@ -219,8 +219,8 @@ export function makeLurker(
     },
     names: { behaviors: [TUMBLE] },
     hits: {
-      [PEBBLE_HIT]: { impact: Impact.Combination, height: -20, near: 0, far: 20, damage: 1 },
-      [POUNCE_HIT]: { impact: Impact.Knockdown, height: -40, near: 10, far: 60, damage: 2 },
+      [PEBBLE_HIT]: { impact: Impact.Combination, height: 20, near: 0, far: 20, damage: 1 },
+      [POUNCE_HIT]: { impact: Impact.Knockdown, height: 40, near: 10, far: 60, damage: 2 },
     },
     pictures,
     // The pounce sounds like a jump: it does not interrupt one and is not interrupted by one.
