@@ -146,17 +146,17 @@ test('speech and attack image labels retain their original frame correspondence'
   assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites).slice(115, 118),
     [
-      'sprites/speech-bubble/exclamation.bmp',
-      'sprites/speech-bubble/nice-dog.bmp',
-      'sprites/speech-bubble/brute.bmp',
+      'sprites/speech-bubble/exclamation',
+      'sprites/speech-bubble/nice-dog',
+      'sprites/speech-bubble/brute',
     ].map(bitmapFile),
   );
   assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites).slice(101, 104),
     [
-      'sprites/gorilla-attack/arm-level.bmp',
-      'sprites/gorilla-attack/arm-raised.bmp',
-      'sprites/gorilla-attack/banana.bmp',
+      'sprites/gorilla-attack/arm-level',
+      'sprites/gorilla-attack/arm-raised',
+      'sprites/gorilla-attack/banana',
     ].map(bitmapFile),
   );
   assert.equal(localOf(EntityKind.GorillaAttack, 'Banana'), 2);
@@ -164,12 +164,9 @@ test('speech and attack image labels retain their original frame correspondence'
   assert.equal(localOf(EntityKind.Bomb, 'Explosion'), 2);
   assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites)[107],
-    bitmapFile('sprites/basketball/ball.bmp'),
+    bitmapFile('sprites/basketball/ball'),
   );
-  assert.deepEqual(
-    inPoseOrder(BUNDLED_ARTWORK.sprites)[141],
-    bitmapFile('sprites/bomb/explosion.bmp'),
-  );
+  assert.deepEqual(inPoseOrder(BUNDLED_ARTWORK.sprites)[141], bitmapFile('sprites/bomb/explosion'));
 });
 
 test('player filenames are local and all blank lifecycle images remain present', () => {
@@ -190,8 +187,8 @@ test('player filenames are local and all blank lifecycle images remain present',
     assert.deepEqual([...image.pixels], [0], `frame ${frame} blank`);
   }
 
-  assert.deepEqual(inPoseOrder(BUNDLED_ARTWORK.sprites)[122], bitmapFile('sprites/blank.bmp'));
-  assert.deepEqual(inPoseOrder(BUNDLED_ARTWORK.sprites)[134], bitmapFile('sprites/blank.bmp'));
+  assert.deepEqual(inPoseOrder(BUNDLED_ARTWORK.sprites)[122], bitmapFile('sprites/blank'));
+  assert.deepEqual(inPoseOrder(BUNDLED_ARTWORK.sprites)[134], bitmapFile('sprites/blank'));
 });
 
 test('all 142 named poses select their individual source image on the rendered frame', () => {
@@ -226,7 +223,7 @@ test('all 142 named poses select their individual source image on the rendered f
       assert.equal(recordedFrame(actor.shownPose), frame, where);
       assert.deepEqual(
         inPoseOrder(BUNDLED_ARTWORK.sprites)[frame],
-        bitmapFile(`sprites/${shown.image ?? 'blank.bmp'}`),
+        bitmapFile(`sprites/${shown.image ?? 'blank'}`),
         where,
       );
       const { width, height, pixels } = images[frame];
@@ -248,6 +245,6 @@ test('the artwork build accepts a shared picture and rejects missing and danglin
   await assert.rejects(shippedArtwork('.', spriteFiles.slice(1)), /No pose names this picture/);
   const unknown = [...spriteFiles];
 
-  unknown[0] = 'player/missing-pose.bmp';
+  unknown[0] = 'player/missing-pose';
   await assert.rejects(shippedArtwork('.', unknown), /No pose names this picture/);
 });

@@ -167,7 +167,7 @@ export interface PoseDraft {
   /**
    * The picture this pose draws when it is not its own file: the name of another pose of the
    * sheet that looks the same (both draw that pose's bitmap), the file of another family's picture
-   * (`karate-hands/diagonal.bmp`), or `NO_PICTURE` for a frame that draws nothing. Each pose keeps
+   * (`karate-hands/diagonal`), or `NO_PICTURE` for a frame that draws nothing. Each pose keeps
    * its own geometry.
    */
   readonly picture?: string | null;
@@ -176,7 +176,7 @@ export interface PoseDraft {
 /** The picture of a pose that draws nothing: a frame that only holds the actor's place and timing. */
 export const NO_PICTURE = null;
 
-// Each pose name is also its bitmap: `player/short-punch.bmp` holds the player's ShortPunch.
+// Each pose name is also its bitmap: `player/short-punch` holds the player's ShortPunch.
 export function poseSheet<const Name extends string>(
   folder: string,
   poses: Readonly<Record<Name, PoseGeometry | PoseDraft>>,
@@ -264,7 +264,7 @@ function pictureOf(
     return undefined;
   }
 
-  // A picture of another family, named by its file (`karate-hands/diagonal.bmp`).
+  // A picture of another family, named by its file (`karate-hands/diagonal`).
   if (picture.includes('/')) {
     return picture;
   }
@@ -340,7 +340,7 @@ function worldUnitsOf(pixels: number, artScale: number, image: string): number {
   return units;
 }
 
-/** Kebab-case file name of a PascalCase pose name. */
+/** Kebab-case picture name of a PascalCase pose name. */
 function poseFileName(pose: string): string {
-  return `${pose.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}.bmp`;
+  return pose.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 }
