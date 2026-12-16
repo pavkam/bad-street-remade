@@ -8,7 +8,6 @@ import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
-import { percent } from '../game/streets/progress.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 import {
@@ -39,13 +38,13 @@ export const ninthStreet = {
 export type NinthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 
 const landmarks = {
-  karateAndGranny: { name: 'Karate guy and granny', at: percent(23.31) },
-  patrollingKarateGuy: { name: 'Patrolling karate guy', at: percent(27.54) },
-  karateAndMafioso: { name: 'Karate guy and mafioso', at: percent(33.9) },
-  gorillaFight: { name: 'Gorilla fight', at: percent(42.8) },
-  scalperAndMafioso: { name: 'Scalper and mafioso', at: percent(74.15) },
-  fattyFight: { name: 'Fatty fight', at: percent(82.2) },
-  closingKarateGuy: { name: 'Closing karate guy', at: percent(99.15) },
+  karateAndGranny: { name: 'Karate guy and granny', at: { percent: 23.31 } },
+  patrollingKarateGuy: { name: 'Patrolling karate guy', at: { percent: 27.54 } },
+  karateAndMafioso: { name: 'Karate guy and mafioso', at: { percent: 33.9 } },
+  gorillaFight: { name: 'Gorilla fight', at: { percent: 42.8 } },
+  scalperAndMafioso: { name: 'Scalper and mafioso', at: { percent: 74.15 } },
+  fattyFight: { name: 'Fatty fight', at: { percent: 82.2 } },
+  closingKarateGuy: { name: 'Closing karate guy', at: { percent: 99.15 } },
 } as const satisfies Record<string, StreetLandmark>;
 
 const opening: Stretch = function* (scene) {
