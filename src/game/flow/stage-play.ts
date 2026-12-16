@@ -129,6 +129,7 @@ export class StagePlay {
   /** Reset the timer, entity pool, attack progress and spawn stream; returns the stage's definition. */
   private resetStageState(): ReturnType<StreetRegistry['definition']> {
     if (!this.state.session.isDemo) {
+      this.state.renderer.holdClockPicture();
       this.state.session.startStageClock();
       this.state.hud.markTimerTileCellsDirty();
       this.state.hud.updateStageTimerTiles();
@@ -172,6 +173,7 @@ export class StagePlay {
       }
     } while (this.state.camera.worldColumn < firstPlayableColumn);
 
+    this.state.renderer.releaseClockPicture();
     this.state.camera.stepUnits = 0;
 
     return 'continue';
