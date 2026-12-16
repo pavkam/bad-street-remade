@@ -10,12 +10,14 @@ import { NO_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 export const sheet = poseSheet(
   'scalper',
   {
-    WalkUpright: { anchor: 48, hurt: { near: 14, far: 32, floor: 76, ceiling: 116 }, bearing: 4 },
-    WalkWide: { anchor: 48, hurt: { near: 8, far: 26, floor: 74, ceiling: 122 } },
-    WalkForward: { anchor: 48, hurt: { near: 20, far: 34, floor: 28, ceiling: 78 } },
-    OpenCoat: { anchor: 48, hurt: { near: 6, far: 22, floor: 28, ceiling: 72 } },
+    WalkUpright: { hurt: { near: 14, far: 32, floor: 76, ceiling: 116 }, bearing: 4 },
+    WalkWide: { hurt: { near: 8, far: 26, floor: 74, ceiling: 122 } },
+    WalkForward: { hurt: { near: 20, far: 34, floor: 28, ceiling: 78 } },
+    OpenCoat: { hurt: { near: 6, far: 22, floor: 28, ceiling: 72 } },
   },
   { stance: 'WalkUpright', walkSecond: 'WalkWide', walkThird: 'WalkForward', openCoat: 'OpenCoat' },
+  undefined,
+  { common: { anchor: 48 } },
 );
 
 /** The InvisibleScalper's poses. */

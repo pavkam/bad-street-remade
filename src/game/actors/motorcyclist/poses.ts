@@ -6,10 +6,10 @@ import { NO_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 export const sheet = poseSheet(
   'motorcyclist',
   {
-    RideForward: { anchor: 96, hurt: { near: 70, far: 80, floor: 40, ceiling: 110 } },
-    RideCrouched: { anchor: 96, hurt: { near: 70, far: 80, floor: 40, ceiling: 110 } },
-    ImpactRaised: { anchor: 96, hurt: UNTOUCHABLE },
-    ImpactRecoil: { anchor: 96, hurt: UNTOUCHABLE },
+    RideForward: { hurt: { near: 70, far: 80, floor: 40, ceiling: 110 } },
+    RideCrouched: { hurt: { near: 70, far: 80, floor: 40, ceiling: 110 } },
+    ImpactRaised: { hurt: UNTOUCHABLE },
+    ImpactRecoil: { hurt: UNTOUCHABLE },
     Hidden: {
       anchor: 96,
       hurt: UNTOUCHABLE,
@@ -17,6 +17,8 @@ export const sheet = poseSheet(
     },
   },
   { recoveryHidden: 'Hidden', recoveryRide: 'RideForward', recoveryCrouched: 'RideCrouched' },
+  undefined,
+  { common: { anchor: 96 } },
 );
 
 export const poses = {

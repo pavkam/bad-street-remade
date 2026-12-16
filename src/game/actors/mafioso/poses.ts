@@ -6,19 +6,19 @@ import { poseSheet } from '../shared/pose-sheet.js';
 export const sheet = poseSheet(
   'mafioso',
   {
-    WalkWide: { anchor: 40, hurt: { near: 12, far: 26, ...Band.standing } },
-    WalkUpright: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing }, bearing: 2 },
-    WalkStep: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing }, bearing: 2 },
-    KnifeForward: { anchor: 40, hurt: { near: 8, far: 22, floor: 24, ceiling: 72 } },
+    WalkWide: { hurt: { near: 12, far: 26, ...Band.standing } },
+    WalkUpright: { bearing: 2 },
+    WalkStep: { bearing: 2 },
+    KnifeForward: { hurt: { near: 8, far: 22, floor: 24, ceiling: 72 } },
     KneeRaised: { anchor: 48, hurt: { near: 20, far: 38, floor: 24, ceiling: 74 } },
     Grounded: { anchor: 48, hurt: { near: 8, far: 38, floor: 4, ceiling: 26 } },
     FallingSeated: { anchor: 36, hurt: { near: 10, far: 24, floor: 24, ceiling: 74 } },
-    BladeRaised: { anchor: 40, hurt: { near: 10, far: 24, floor: 24, ceiling: 74 } },
-    Head: { anchor: 40, hurt: { near: 6, far: 20, floor: 4, ceiling: 32 } },
-    KnifeLow: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing } },
-    KnifeRetracted: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing } },
-    BladeOverhead: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing } },
-    StrikeRecover: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing }, bearing: 4 },
+    BladeRaised: { hurt: { near: 10, far: 24, floor: 24, ceiling: 74 } },
+    Head: { hurt: { near: 6, far: 20, floor: 4, ceiling: 32 } },
+    KnifeLow: {},
+    KnifeRetracted: {},
+    BladeOverhead: {},
+    StrikeRecover: { bearing: 4 },
   },
   {
     stance: 'WalkWide',
@@ -30,6 +30,8 @@ export const sheet = poseSheet(
     head: 'Head',
     flinch: 'KnifeLow',
   },
+  undefined,
+  { common: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing } } },
 );
 
 /** The MafiosoBlade's poses. */
