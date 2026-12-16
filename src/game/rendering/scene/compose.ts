@@ -1,7 +1,7 @@
 /*
- * The scene picture, composed whole each frame: the HUD rows from the tile planes with the scene
- * palette, the street from its panorama with the stage palette, then every entity's sprite over
- * them in draw order. Nothing is kept from the previous frame's picture except what the rules named
+ * The scene picture, composed whole each frame: the panel's rows from its record on the scene's
+ * background, the street from its panorama (or the stage's plain background), the text of the
+ * screen, then every entity's sprite over them in draw order. Nothing is kept from the previous frame's picture except what the rules named
  * in `renderer.ts` and below say the original showed.
  *
  * Verification: every picture the game presents on every recorded tape matches
@@ -21,9 +21,11 @@ import { drawSpans } from '../raster/sprite-spans.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { Picture } from '../video-format.js';
 import { writeText } from '../text-writer.js';
-import { keepBackdrop, type VideoBuffers } from '../video-buffers.js';
+import { fillPixels } from '../pixels.js';
+import { keepBackdrop, lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { hudLayout } from '../../ui/hud-layout.js';
 import { paintHud } from './hud-paint.js';
+import { paintStreetLine } from './panorama.js';
 import type { SceneRenderer } from './renderer.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 import { EVEN_ROW_MASK, SPRITE_DRAW_ORDER, SPRITE_MARGIN_ROWS } from './view.js';
@@ -277,6 +279,33 @@ function paintShownText(renderer: SceneRenderer, buffers: VideoBuffers): void {
   }
 }
 
+/** Fill the picture's lines from `top` up to `bottom` with one colour. */
+function fillLines(buffers: VideoBuffers, top: number, bottom: number, colour: number): void {
+  fillPixels(buffers.video, lineOffset(top), (bottom - top) * Picture.Width, colour);
+}
+
+/** The street's rows: its panorama over the backdrop, or the stage's plain background without a street. */
+function paintStreet(renderer: SceneRenderer, buffers: VideoBuffers): void {
+  const { street } = renderer;
+
+  if (street === undefined) {
+    fillLines(buffers, Screen.street.top, Picture.Height, renderer.backgroundColor);
+
+    return;
+  }
+
+  for (let line = Screen.street.top; line < Picture.Height; line++) {
+    paintStreetLine(
+      street,
+      renderer.parts.camera.viewportLeftUnits,
+      buffers,
+      line,
+      0,
+      Picture.Width,
+    );
+  }
+}
+
 /** Compose the whole picture into the video layer. */
 export function composePicture(
   renderer: SceneRenderer,
@@ -285,18 +314,9 @@ export function composePicture(
 ): void {
   renderer.refreshShownInk();
 
-  // The HUD rows are drawn on the scene's own background, the street on the stage's.
-  renderer.drawBackgroundRectangle(
-    buffers,
-    { left: 0, right: Screen.columns, top: hudLayout.panel.bottom, bottom: Screen.hud.bottom },
-    SCENE_BACKGROUND_COLOR,
-  );
+  fillLines(buffers, hudLayout.panel.bottom, Screen.hud.bottom, SCENE_BACKGROUND_COLOR);
   paintHud(renderer, sprites, buffers);
-  renderer.drawBackgroundRectangle(
-    buffers,
-    { left: 0, right: Screen.columns, top: Screen.hud.bottom, bottom: Screen.height },
-    renderer.backgroundColor,
-  );
+  paintStreet(renderer, buffers);
 
   paintShownText(renderer, buffers);
 

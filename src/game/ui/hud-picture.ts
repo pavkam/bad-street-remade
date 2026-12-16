@@ -40,7 +40,7 @@ export function scoreTiles(score: Score): number[] {
   });
 }
 
-/** The place of a glyph cell given by its index in the tile plane. */
+/** The place of a glyph cell given by its index in the panel's grid of cells. */
 function placeOf(cell: number): TextPlace {
   return { column: cell % TileGrid.Columns, row: Math.floor(cell / TileGrid.Columns) };
 }
@@ -136,8 +136,7 @@ export function hudBars(
 
 /**
  * What the status panel shows, as lines of text: a pure function of the record. Painting these
- * (with the text writer) is all the panel's picture is; the cells of the tile planes it still
- * writes are not read for it. A cell no line covers shows the panel's background.
+ * (with the text writer) is all the panel's picture is; nothing else is read for it. A cell no line covers shows the panel's background.
  */
 export function hudLines(shown: HudShown): readonly HudLine[] {
   const lines: HudLine[] = [];

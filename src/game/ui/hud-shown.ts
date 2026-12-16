@@ -38,7 +38,7 @@ const blankPanel = (): PanelShown => ({ turnLabel: false, score: undefined, live
 
 /**
  * What the status panel shows of the clock, kept as values: the seconds on the digits and the ink they
- * are drawn in. The panel asks this record where it used to read its own tile cells back, so what the
+ * are drawn in. The panel asks this record what the clock shows, so what the
  * clock does (writing only the digits that change, blinking, copying its digits to the time bonus line)
  * no longer depends on what another screen left in those cells.
  */

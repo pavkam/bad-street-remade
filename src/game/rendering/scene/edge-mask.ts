@@ -1,8 +1,5 @@
 import type { Spot } from '../../entities/street-room.js';
 
-/** A tile plane holds the 1000 cells of the screen and 24 more the recorded planes had. */
-export const TILE_PLANE_CELLS = 1024;
-
 /**
  * Rule edge-mask-row-is-plain. The original drew the tile row below the status panel (the fourth)
  * with a glyph whose eight rows were live bytes holding the tile numbers of the first sprite-pool
@@ -47,7 +44,7 @@ export function artworkCellTile(cell: number): number {
 }
 
 /**
- * The eight cells of the sprite pool the mask shows, in the order of the tile plane's mask rows, and the
+ * The eight cells of the sprite pool the mask shows, in the order of the mask's rows, and the
  * spot of the street each belongs to: the prop's cell, the player's three and the top row above each
  * of the two places (two cells each).
  */
