@@ -1,7 +1,7 @@
 import { Screen } from '../screen.js';
 import { copyPixels } from '../pixels.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
-import { FILE_RGB, GAME_RGB, TileGrid } from '../video-format.js';
+import { TileGrid } from '../video-format.js';
 import streetArt, { type CompiledStreet } from './compiled-street-art.js';
 
 /** A rectangle of a panorama that a checkpoint redraws. */
@@ -25,21 +25,6 @@ const COLUMN_PIXELS = TileGrid.PixelTileWidth;
  * the same period there is the same rule applied without a frame of its own.
  */
 const SCENERY_LOOP_COLUMNS = 230;
-/** The file colour (see `FILE_RGB`) of each palette index of the game. */
-const FILE_COLOURS_OF_GAME = GAME_RGB.map((rgb) => FILE_RGB.indexOf(rgb));
-
-/** The game's palette index of each file colour: the first palette slot that holds it. */
-function paletteIndices(inks: readonly number[]): readonly number[] {
-  const indices: number[] = [];
-
-  for (const [slot, ink] of inks.entries()) {
-    indices[ink] ??= slot;
-  }
-
-  return indices;
-}
-
-const gameIndices = paletteIndices(FILE_COLOURS_OF_GAME);
 
 /** The street's scenery as one wide picture: its opening art, optionally with a checkpoint's patch redrawn over it. */
 export class Panorama {
@@ -62,25 +47,15 @@ export class Panorama {
   }
 
   /**
-   * The panorama as display indices, so a screen line is a copy rather than a lookup per pixel.
-   * It is built when first drawn.
+   * The panorama with the checkpoint's patch drawn over it, so a screen line is a copy. It is built
+   * when first drawn.
    */
   raster(): Uint8Array {
     if (this.cached) {
       return this.cached;
     }
 
-    const toIndex = (ink: number): number => {
-      const index = gameIndices[ink];
-
-      if (index === undefined) {
-        throw new Error(`Colour ${String(ink)} is not in the palette`);
-      }
-
-      return index;
-    };
-
-    const raster = this.opening.map(toIndex);
+    const raster = this.opening.slice();
     const { patch } = this;
 
     if (patch) {
@@ -88,7 +63,7 @@ export class Panorama {
         const from = row * patch.width;
 
         raster.set(
-          patch.pixels.subarray(from, from + patch.width).map(toIndex),
+          patch.pixels.subarray(from, from + patch.width),
           (patch.y + row) * this.width + patch.x,
         );
       }

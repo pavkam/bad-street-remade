@@ -1,42 +1,34 @@
 // Draws the test pictures of the Hopper and the Spark (tests/hopper-enemy.test.mjs): small, plain,
 // original pixel art that exists only to prove an enemy can bring its own pictures. They are not part
 // of the game and are never bundled with it. Run `node tests/assets/hopper/draw.mjs` to redraw the files.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gamePalette, TRANSPARENT_INDEX } from '../../../tools/game-palette.mjs';
+import { encodeIndexedPng } from '../../../tools/indexed-png.mjs';
+import { LEGACY_SPRITE_INKS } from '../../adapters/legacy-sprites.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-// The sprite palette of the game: the 16 EGA colours, with 0 transparent.
-const palette = readFileSync(
-  join(here, '../../../assets/graphics/sprites/mafioso/walk-wide.bmp'),
-).subarray(0x36, 0x36 + 64);
+const palette = await gamePalette(join(here, '../../..'));
 
-/** An 8-bit bottom-up indexed bitmap of a picture drawn from rows of colour digits (hex, '.' is 0). */
+/**
+ * An indexed PNG of a picture drawn from rows of colour digits (hex: the figure is drawn in the
+ * sixteen colours of the old sprite palette, which the table turns into the game's; '.' and 0 are
+ * transparent).
+ */
 function bitmap(rows) {
-  const height = rows.length;
   const width = rows[0].length;
-  const stride = Math.ceil(width / 4) * 4;
-  const pixels = Buffer.alloc(stride * height);
+  const pixels = Uint8Array.from(rows.join(''), (c) =>
+    c === '.' || c === '0' ? TRANSPARENT_INDEX : LEGACY_SPRITE_INKS[Number.parseInt(c, 16)],
+  );
 
-  rows.forEach((row, y) => {
-    [...row].forEach((c, x) => {
-      pixels[(height - 1 - y) * stride + x] = c === '.' ? 0 : Number.parseInt(c, 16);
-    });
+  return encodeIndexedPng({
+    width,
+    height: rows.length,
+    pixels,
+    palette,
+    transparent: TRANSPARENT_INDEX,
   });
-  const header = Buffer.alloc(54);
-
-  header.write('BM', 0);
-  header.writeUInt32LE(54 + 64 + pixels.length, 2);
-  header.writeUInt32LE(54 + 64, 10);
-  header.writeUInt32LE(40, 14);
-  header.writeInt32LE(width, 18);
-  header.writeInt32LE(height, 22);
-  header.writeUInt16LE(1, 26);
-  header.writeUInt16LE(8, 28);
-  header.writeUInt32LE(pixels.length, 34);
-  header.writeUInt32LE(16, 46);
-
-  return Buffer.concat([header, palette, pixels]);
 }
 
 /** A figure 21 wide and 41 rows tall: head, body, arms and legs in the pose given. */
@@ -129,6 +121,9 @@ for (const [folder, factor] of [
 ]) {
   for (const [name, rows] of Object.entries(pictures)) {
     mkdirSync(join(here, folder, dirname(name)), { recursive: true });
-    writeFileSync(join(here, folder, name), bitmap(enlarged(rows, factor)));
+    writeFileSync(
+      join(here, folder, name.replace(/\.bmp$/, '.png')),
+      bitmap(enlarged(rows, factor)),
+    );
   }
 }
