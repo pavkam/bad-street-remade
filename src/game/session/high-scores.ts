@@ -7,7 +7,7 @@ import { requiredAt } from '../encoding.js';
 import type { FlowStep, PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
 import { type HighScoreEntry, HighScoreTable } from './high-score-table.js';
-import type { TileContext } from '../rendering/tiles.js';
+import type { TileContext } from '../rendering/scene/repaint-box.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
 
 export interface HighScoreServices {

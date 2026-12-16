@@ -1,4 +1,4 @@
-import type { TileRectangle } from '../rendering/tiles.js';
+import type { TileRectangle } from '../rendering/scene/repaint-box.js';
 import { PlayerOrdinal } from '../session/player-ordinal.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { fontTiles } from './font.js';
@@ -54,6 +54,26 @@ const playerTwoFirstColumn = TileGrid.Columns - PLAYER_PANEL_WIDTH;
 const playerOne = playerPanelAt(playerOneFirstColumn);
 const playerTwo = playerPanelAt(playerTwoFirstColumn);
 
+/** The two player panels by name: the first player's at the left edge, the second's at the right. */
+export type PanelName = 'first' | 'second';
+export const PANELS: Readonly<Record<PanelName, typeof playerOne>> = {
+  first: playerOne,
+  second: playerTwo,
+};
+export const PANEL_NAMES: readonly PanelName[] = ['first', 'second'];
+
+/** The leader's initials stand on the second panel's turn cells: whichever is drawn last shows. */
+export const LEADER_INITIALS_CELL = playerTwo.turn;
+
+/** The name of the panel of the player whose turn it is; none before a game starts. */
+export function panelNameOf(ordinal: PlayerOrdinal): PanelName | undefined {
+  if (ordinal === PlayerOrdinal.First) {
+    return 'first';
+  }
+
+  return ordinal === PlayerOrdinal.Second ? 'second' : undefined;
+}
+
 /** The panel of the player whose turn it is; none before a game starts. */
 export function playerPanel(ordinal: PlayerOrdinal): typeof playerOne | undefined {
   if (ordinal === PlayerOrdinal.First) {
@@ -90,12 +110,17 @@ function livesBarArea(firstColumn: number, start: number): TileRectangle {
   return glyphArea(firstColumn + start, LIVES_ROW, PANEL_OFFSETS.livesRight - start + 1);
 }
 
+/** Where the turn marker waits, in glyph cells: by column and row, on the fifth row. */
+export const UNASSIGNED_INDICATOR = { column: 35, row: 4 } as const;
+/** Where the stage-complete screen's time bonus line takes the clock's digits, in glyph cells. */
+const TIME_BONUS_DIGITS = { column: 25, row: 12 } as const;
+
 // Positions are glyph cells; the rules above place everything the two panels and the gauges share.
 export const hudLayout = {
   playerOne,
   playerTwo,
   // Exception: the turn marker waits here, on the fifth row, before a player takes control.
-  unassignedIndicator: cell(35, 4),
+  unassignedIndicator: cell(UNASSIGNED_INDICATOR.column, UNASSIGNED_INDICATOR.row),
   panel: glyphArea(0, 0, TileGrid.Columns, PANEL_ROWS),
   panelCells: PANEL_ROWS * TileGrid.Columns,
   labels: [labelBeforeGauge('TIME', CLOCK_ROW), labelBeforeGauge('PLAYER', SCORE_ROW)],
@@ -111,7 +136,10 @@ export const hudLayout = {
   },
   opponentLabel: labelBeforeGauge('ENEMY', OPPONENT_STAMINA_ROW).at,
   // Exception: the stage-complete screen copies the clock's three digits to this spot of the time bonus line.
-  timeBonusDigits: { at: cell(25, 12), dirty: glyphArea(25, 12, CLOCK_DIGITS) },
+  timeBonusDigits: {
+    at: cell(TIME_BONUS_DIGITS.column, TIME_BONUS_DIGITS.row),
+    dirty: glyphArea(TIME_BONUS_DIGITS.column, TIME_BONUS_DIGITS.row, CLOCK_DIGITS),
+  },
   // A single-player game blanks the second player's score row where it would be.
   singlePlayerBlank: cell(playerTwoFirstColumn + PANEL_OFFSETS.score, LIVES_ROW),
   // A lives change repaints the cells a lives bar can cover on both sides, including in

@@ -3,7 +3,7 @@ import type { ScorePlayer } from '../audio/score-player.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { GameInput } from '../input/controls.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
-import type { InvalidateTiles } from '../rendering/tiles.js';
+import type { InvalidateTiles } from '../rendering/scene/repaint-box.js';
 import type { StreetRegistry } from '../streets/registry.js';
 import type { ScreenLabels } from '../ui/screen-labels.js';
 import { GameHud } from './hud.js';

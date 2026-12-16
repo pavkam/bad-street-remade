@@ -25,6 +25,7 @@ import { keepBackdrop, type VideoBuffers } from '../video-buffers.js';
 import { hudLayout } from '../../ui/hud-layout.js';
 import { paintHud } from './hud-paint.js';
 import type { SceneRenderer } from './renderer.js';
+import { SCENE_BACKGROUND_COLOR } from './setup.js';
 import { EVEN_ROW_MASK, SPRITE_DRAW_ORDER, SPRITE_MARGIN_ROWS } from './view.js';
 
 /** A sprite row drawn once (a prop without doubled lines) or on two picture lines. */
@@ -284,22 +285,18 @@ export function composePicture(
 ): void {
   renderer.refreshShownInk();
 
-  // The HUD rows are drawn with the scene's own palette, the street with the stage's.
-  renderer.useScenePalette();
-  renderer.drawBackgroundRectangle(buffers, {
-    left: 0,
-    right: Screen.columns,
-    top: hudLayout.panel.bottom,
-    bottom: Screen.hud.bottom,
-  });
-  paintHud(renderer, buffers);
-  renderer.useStagePalette();
-  renderer.drawBackgroundRectangle(buffers, {
-    left: 0,
-    right: Screen.columns,
-    top: Screen.hud.bottom,
-    bottom: Screen.height,
-  });
+  // The HUD rows are drawn on the scene's own background, the street on the stage's.
+  renderer.drawBackgroundRectangle(
+    buffers,
+    { left: 0, right: Screen.columns, top: hudLayout.panel.bottom, bottom: Screen.hud.bottom },
+    SCENE_BACKGROUND_COLOR,
+  );
+  paintHud(renderer, sprites, buffers);
+  renderer.drawBackgroundRectangle(
+    buffers,
+    { left: 0, right: Screen.columns, top: Screen.hud.bottom, bottom: Screen.height },
+    renderer.backgroundColor,
+  );
 
   paintShownText(renderer, buffers);
 

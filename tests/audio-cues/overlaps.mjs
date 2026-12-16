@@ -26,7 +26,10 @@ export async function captureOverlaps(root) {
           hash.update(`s${tick}`);
         },
       };
-      const game = new BadstrGame({}, { clock: { readTick: () => tick }, speaker });
+      const game = new BadstrGame(
+        { sprites: new Map(), hud: new Map() },
+        { clock: { readTick: () => tick }, speaker },
+      );
       const audio = game.components.audio;
       const actor = new PlayerActor(game.components, 0, game.components.entities.items[0]);
 
