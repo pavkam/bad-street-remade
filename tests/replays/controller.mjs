@@ -38,21 +38,43 @@ function eventDigest() {
   };
 }
 
-export async function replay(scenario, graphics, drawRandom, observe, inspectFrame, onPresent) {
+/** The input a tagged scenario replays: its menu keys and its first entry. */
+export async function tapeInputOf(scenario) {
   const { entryState } = await import('./scenarios.mjs');
   const menuSteps = scenario.checkpoint === 0 && scenario.level <= 3 ? scenario.level - 1 : 0;
-  const input = {
+
+  return {
     ...scenario,
     finishSpawnSchedule: scenario.finishSpawnSchedule ?? null,
     menuKeys: [...Array(menuSteps).fill('Digit1'), 'Digit4'],
     firstEntry: entryState(scenario),
   };
+}
 
-  return replayInput(input, graphics, drawRandom, observe, inspectFrame, onPresent);
+export async function replay(
+  scenario,
+  graphics,
+  drawRandom,
+  observe,
+  inspectFrame,
+  onPresent,
+  onBoundary,
+) {
+  const input = await tapeInputOf(scenario);
+
+  return replayInput(input, graphics, drawRandom, observe, inspectFrame, onPresent, onBoundary);
 }
 
 // The reference bridge supplies concrete keys and first-entry fields from its frozen checkout.
-export async function replayInput(input, graphics, drawRandom, observe, inspectFrame, onPresent) {
+export async function replayInput(
+  input,
+  graphics,
+  drawRandom,
+  observe,
+  inspectFrame,
+  onPresent,
+  onBoundary,
+) {
   assertTapeInput(input, { exact: false });
   const complete = Symbol('last replay frame');
   let frame = 0;
@@ -99,6 +121,8 @@ export async function replayInput(input, graphics, drawRandom, observe, inspectF
       browser.present(video, mode);
     },
     onBoundary(name, current) {
+      onBoundary?.(name, current);
+
       if (name === 'menu.ready') {
         const code = input.menuKeys[menuIndex++];
 

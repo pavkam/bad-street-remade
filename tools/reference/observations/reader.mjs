@@ -8,6 +8,7 @@ import { parentPort, workerData } from 'node:worker_threads';
 import { digest, namedState, originalPixels, recordPresentation } from './projection.mjs';
 import { captureOriginalTape, loadOriginalAssets } from './extra.mjs';
 import { createSceneReference as tappedSceneReference, observe } from './tap.mjs';
+import { encodeRuns, soundRuns } from '../../../tests/replays/sound-frames.mjs';
 
 const { root, scenarioId, extras = [] } = workerData;
 const tagged = (path) => pathToFileURL(join(root, path)).href;
@@ -42,6 +43,8 @@ const routes = [...taggedSelected, ...extraSelected].flatMap((tape) =>
   profiles.map((profile) => ({ tape, profile })),
 );
 const records = {};
+// The cue cells and the loop's passes of every tape and profile, frame by frame (sound-frames.mjs).
+const sound = {};
 let originalCount = 0;
 
 // The tagged recorder samples readVideo at 0658 after the 7AE7 render and
@@ -58,9 +61,14 @@ observe.original = (graphics) => {
   const rgba = new Uint8Array(320 * 200 * 4);
   let frame = 0;
 
-  records[label] = { intervals };
+  const cues = soundRuns();
 
-  return (game, bios, video) => {
+  records[label] = { intervals };
+  sound[label] = cues.runs;
+
+  return (game, bios, video, passes) => {
+    // 1000:7631 is the cue selected, 1000:7632 the cue the sound sequencer has started.
+    cues.row(game.memory.read8(0x1000, 0x7631), game.memory.read8(0x1000, 0x7632), passes);
     const s = game.state;
     const slots = Array.from({ length: 5 }, (_, slot) => {
       const role = s.entityRole.get(slot);
@@ -270,4 +278,11 @@ for (const { tape, profile } of routes) {
   await browser.dispose();
 }
 
-parentPort.postMessage({ version: 1, records, random: randomTapes });
+parentPort.postMessage({
+  version: 1,
+  records,
+  random: randomTapes,
+  sound: Object.fromEntries(
+    Object.entries(sound).map(([label, runs]) => [label, encodeRuns(runs)]),
+  ),
+});
