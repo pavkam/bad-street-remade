@@ -36,9 +36,15 @@ export function captureActorFacing() {
   game.session.activePlayerOrdinal = 1;
   game.session.active.streetId = 1;
   game.entityAssets.resetEntityPool();
-  game.entityAssets.initializeEntityFromDescriptor(0, SpawnPreset.Player);
-  game.entityAssets.initializeEntityFromDescriptor(1, SpawnPreset.MafiosoFromRight);
-  game.entityAssets.initializeEntityFromDescriptor(2, SpawnPreset.MafiosoFromRight);
+  game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(0), SpawnPreset.Player);
+  game.entityAssets.initializeEntityFromDescriptor(
+    game.entities.slot(1),
+    SpawnPreset.MafiosoFromRight,
+  );
+  game.entityAssets.initializeEntityFromDescriptor(
+    game.entities.slot(2),
+    SpawnPreset.MafiosoFromRight,
+  );
   const actor = game.actors.get(1);
   const state = game.entities.items[1];
   const linked = game.entities.items[2];

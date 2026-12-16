@@ -37,7 +37,7 @@ for (const graphics of ['cga', 'ega']) {
                 continue;
               }
 
-              state.entityAssets.releaseEntityAssetStorage(slot);
+              state.entityAssets.releaseEntityAssetStorage(state.entities.slot(slot));
               entity.role = undefined;
               entity.artwork = undefined;
               state.actors.release(slot);
@@ -47,7 +47,10 @@ for (const graphics of ['cga', 'ega']) {
 
             assert.ok(free.found);
             assert.ok(
-              state.entityAssets.initializeEntityFromDescriptor(free.slot, preset).initialized,
+              state.entityAssets.initializeEntityFromDescriptor(
+                state.entities.slot(free.slot),
+                preset,
+              ).initialized,
             );
             actor = state.actors.get(free.slot);
           }

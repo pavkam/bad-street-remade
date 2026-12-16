@@ -54,7 +54,11 @@ export interface EncounterContext {
   readonly camera: Pick<StreetCamera, 'hasPassedColumn'>;
   readonly entities: Pick<
     EntityPool,
-    'checkSpawnCapacityAndFindSlot' | 'countActiveEntitiesAndPresetMatches' | 'enemies' | 'items'
+    | 'checkSpawnCapacityAndFindSlot'
+    | 'countActiveEntitiesAndPresetMatches'
+    | 'enemies'
+    | 'items'
+    | 'slot'
   >;
   readonly entityAssets: Pick<EntityAssets, 'initializeEntityFromDescriptor'>;
   readonly session: Pick<PlayerSession, 'active'>;
@@ -133,7 +137,7 @@ export class Encounter extends Script<boolean> {
       }
 
       const result = this.game.entityAssets.initializeEntityFromDescriptor(
-        free.slot,
+        this.game.entities.slot(free.slot),
         SpawnPreset.Player,
         SpawnBehavior.Default,
       );
@@ -161,7 +165,7 @@ export class Encounter extends Script<boolean> {
 
       if (free.available) {
         const result = this.game.entityAssets.initializeEntityFromDescriptor(
-          free.slot,
+          this.game.entities.slot(free.slot),
           preset,
           command,
         );

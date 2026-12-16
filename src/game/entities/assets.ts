@@ -10,7 +10,7 @@ import {
   placeVariant,
 } from './artwork-rules.js';
 import { ActorDirection, BoundaryMode, headingOf } from './motion-rules.js';
-import { ENTITY_CAPACITY, PLAYER_SLOT } from './entity-slots.js';
+import { PLAYER_SLOT } from './entity-slots.js';
 
 import { requiredAt, requiredNamed } from '../encoding.js';
 
@@ -58,8 +58,8 @@ export class EntityAssets {
     }
   }
 
-  releaseEntityAssetStorage(entity: number): void {
-    const variant = this.entities.slot(entity).artwork;
+  releaseEntityAssetStorage(actor: Entity): void {
+    const variant = actor.artwork;
 
     if (variant === undefined) {
       throw new RangeError('The slot holds no artwork');
@@ -69,15 +69,11 @@ export class EntityAssets {
   }
 
   /** Retain the current artwork allocation before acquiring and configuring its replacement. */
-  replaceEntityAssetVariant(
-    entity: number,
-    requested: AssetVariantDefinition | undefined,
-  ): boolean {
+  replaceEntityAssetVariant(actor: Entity, requested: AssetVariantDefinition | undefined): boolean {
     if (requested === undefined) {
       throw new RangeError('No artwork was requested');
     }
 
-    const actor = this.entities.slot(entity);
     const previous = actor.artwork;
 
     actor.previousArtwork = previous;
@@ -90,8 +86,8 @@ export class EntityAssets {
       return false;
     }
 
-    this.releaseEntityAssetStorage(entity);
-    this.assignAssetVariantStorageOwner(allocation.variant, entity);
+    this.releaseEntityAssetStorage(actor);
+    this.assignAssetVariantStorageOwner(allocation.variant, actor.slot);
     actor.artwork = allocation.variant;
 
     if (allocation.variant.hangsAbove === undefined) {
@@ -119,7 +115,7 @@ export class EntityAssets {
         continue;
       }
 
-      this.releaseEntityAssetStorage(entity.slot);
+      this.releaseEntityAssetStorage(entity);
       this.entities.free(entity);
       break;
     }
@@ -134,10 +130,7 @@ export class EntityAssets {
    */
   selectAvailableAssetVariant(requested: AssetVariantDefinition): AssetAvailability {
     this.removeSpeechBubbleOverlapping(requested);
-    const { placed } = placeVariant(
-      requested,
-      Array.from({ length: ENTITY_CAPACITY }, (_, entity) => this.entities.slot(entity)),
-    );
+    const { placed } = placeVariant(requested, this.entities.items);
 
     if (placed !== undefined) {
       return { available: true, variant: placed, retryLater: false };
@@ -166,10 +159,8 @@ export class EntityAssets {
     }
   }
 
-  initializeEntityActionState(entity: number, behavior: SpawnBehavior): void {
-    this.actors.release(entity);
-
-    const actor = this.entities.slot(entity);
+  initializeEntityActionState(actor: Entity, behavior: SpawnBehavior): void {
+    this.actors.release(actor.slot);
 
     actor.direction = ActorDirection.Right;
     actor.timeout.passed = false;
@@ -177,7 +168,7 @@ export class EntityAssets {
     actor.shownFrame.justStarted = false;
     actor.selectedPose = undefined;
     actor.poseChanged = false;
-    const created = this.actors.create(entity);
+    const created = this.actors.of(actor);
 
     // A new actor starts linked to the player.
     created.linkedTo(this.entities.player);
@@ -185,7 +176,7 @@ export class EntityAssets {
   }
 
   initializeEntityFromDescriptor(
-    entity: number,
+    actor: Entity,
     preset: string,
     behavior: SpawnBehavior = SpawnBehavior.Default,
   ): SpawnResult {
@@ -197,31 +188,29 @@ export class EntityAssets {
 
     const role = definition.role;
 
-    const actor = this.entities.slot(entity);
-
     actor.health = definition.health;
 
     if (actor.artwork !== undefined) {
-      return { initialized: false, accepted: true, entity };
+      return { initialized: false, accepted: true, entity: actor.slot };
     }
 
     // The player only ever stands in the first slot (PLAYER_SLOT). Another actor may take that slot
     // while no player lives, so the reverse is not checked.
-    if (role === EntityKind.Player && entity !== PLAYER_SLOT) {
+    if (role === EntityKind.Player && actor.slot !== PLAYER_SLOT) {
       throw new RangeError(
-        `The player spawns into the first slot (slot ${String(PLAYER_SLOT)}) only, not slot ${String(entity)}: ${preset}.`,
+        `The player spawns into the first slot (slot ${String(PLAYER_SLOT)}) only, not slot ${String(actor.slot)}: ${preset}.`,
       );
     }
 
     const allocation = this.selectAvailableAssetVariant(requiredNamed(this.roles, role).artwork);
 
     if (!allocation.available) {
-      return { initialized: false, accepted: !allocation.retryLater, entity };
+      return { initialized: false, accepted: !allocation.retryLater, entity: actor.slot };
     }
 
     const variant = allocation.variant;
 
-    this.assignAssetVariantStorageOwner(variant, entity);
+    this.assignAssetVariantStorageOwner(variant, actor.slot);
     actor.spawnPreset = preset;
     actor.role = role;
 
@@ -233,10 +222,10 @@ export class EntityAssets {
     }
 
     this.resetMotionAndFrames(actor, variant);
-    this.initializeEntityActionState(entity, behavior);
+    this.initializeEntityActionState(actor, behavior);
     this.placeAtEntry(actor, definition, variant);
 
-    return { initialized: true, accepted: true, entity };
+    return { initialized: true, accepted: true, entity: actor.slot };
   }
 
   /** A new actor starts still, undrawn and without a target; props and bubbles act at once. */

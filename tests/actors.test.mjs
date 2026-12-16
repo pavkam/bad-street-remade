@@ -14,7 +14,7 @@ function fixture(behavior = SpawnBehavior.Default) {
   game.entityAssets.resetEntityPool();
   game.entities.items[0].x = 500;
   const result = game.entityAssets.initializeEntityFromDescriptor(
-    1,
+    game.entities.slot(1),
     SpawnPreset.SpeechBubble,
     behavior,
   );
@@ -30,9 +30,9 @@ function fixture(behavior = SpawnBehavior.Default) {
   });
   const release = services.releaseAsset;
 
-  services.releaseAsset = (slot) => {
-    releases.push(slot);
-    release(slot);
+  services.releaseAsset = (actor) => {
+    releases.push(actor.slot);
+    release(actor);
   };
 
   return { game, services, releases };
@@ -67,11 +67,11 @@ test('native actor instances are discarded when a slot is reused or the pool is 
 
   assert.ok(first);
   assert.equal(first.state, game.entities.items[1]);
-  game.entityAssets.releaseEntityAssetStorage(1);
+  game.entityAssets.releaseEntityAssetStorage(game.entities.slot(1));
   game.entities.items[1].role = undefined;
   game.entities.items[1].artwork = undefined;
   game.entityAssets.initializeEntityFromDescriptor(
-    1,
+    game.entities.slot(1),
     SpawnPreset.SpeechBubble,
     SpawnBehavior.NiceDogBubble,
   );

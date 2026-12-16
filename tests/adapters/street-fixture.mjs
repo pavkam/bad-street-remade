@@ -34,15 +34,15 @@ export function scheduleFixture(variant, checkpoint, scenario) {
     return result;
   };
 
-  game.entityAssets.initializeEntityFromDescriptor = (slot, preset, command) => {
+  game.entityAssets.initializeEntityFromDescriptor = (actor, preset, command) => {
     allocations++;
     let result;
 
     // Both outcomes are meaningful: accepted can be true without creating an actor.
     if (scenario === 'allocation-results' && allocations % 7 <= 1) {
-      result = { entity: slot, initialized: false, accepted: allocations % 2 === 0 };
+      result = { entity: actor.slot, initialized: false, accepted: allocations % 2 === 0 };
     } else {
-      result = allocate(slot, preset, command);
+      result = allocate(actor, preset, command);
     }
 
     return result;
@@ -56,7 +56,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
         continue;
       }
 
-      game.entityAssets.releaseEntityAssetStorage(slot);
+      game.entityAssets.releaseEntityAssetStorage(actor);
       actor.role = undefined;
       actor.artwork = undefined;
     }
@@ -114,7 +114,9 @@ export function scheduleDigest(level, entry, path) {
     digest.update(
       JSON.stringify([
         count,
-        args.map((arg, position) => (position === 1 ? presetNumber(arg) : arg)),
+        args.map((arg, position) =>
+          position === 1 ? presetNumber(arg) : position === 0 ? arg.slot : arg,
+        ),
         result.accepted,
         result.initialized,
       ]),

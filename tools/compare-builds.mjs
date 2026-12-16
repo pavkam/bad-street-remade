@@ -503,6 +503,18 @@ function scenarios(seeds) {
   return list;
 }
 
+/**
+ * The argument that names an entity to the game's spawn: builds before #1063 took the slot number, later
+ * ones take the record (their parameter is called `actor`).
+ */
+function slotOrRecord(game, slot) {
+  return /^\s*initializeEntityFromDescriptor\(\s*actor\b/.test(
+    String(game.entityAssets.initializeEntityFromDescriptor),
+  )
+    ? game.entities.slot(slot)
+    : slot;
+}
+
 /** Every spawn preset with every behavior, alone, killed at several updates, under three inputs. */
 function spawnScenarios(oldBuild) {
   const list = [];
@@ -529,7 +541,7 @@ function spawnScenarios(oldBuild) {
 
               try {
                 const spawned = game.entityAssets.initializeEntityFromDescriptor(
-                  1,
+                  slotOrRecord(game, 1),
                   build.presets[presetName],
                   behavior,
                 );
