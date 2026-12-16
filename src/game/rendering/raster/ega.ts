@@ -22,7 +22,7 @@ export class EgaRenderer {
     buffers.video.fill(0);
   }
 
-  /** Expand tile data directly into the work rows and remember it in the background cache. */
+  /** Expand tile data directly into the work rows and into the underlay beside them. */
   renderEgaRectangleIntoWorkBuffer(buffers: VideoBuffers): void {
     renderTileRectangleLines(this.renderer, buffers, egaTilePixel);
   }

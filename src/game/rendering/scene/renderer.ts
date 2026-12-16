@@ -1,22 +1,23 @@
 /*
  * The scene renderer's state: the tile planes (glyph, colour and edge-mask cells), the clip
- * rectangle a repaint works inside, each actor's drawn view, and the work, underlay and video
- * layers the tiles and sprites are painted into. A rectangle is first given a background, either
- * the street picture or tiles walked line by line (`raster/tile-lines.ts`), then copied to the
- * visible picture, optionally displaced down for a shake. `frame.ts` decides which rectangles to
- * repaint each update.
+ * rectangle a draw works inside, and the work, underlay and video layers the tiles and sprites are
+ * painted into. The picture is composed whole each frame (`compose.ts`): the HUD rows from the
+ * tile planes, the street from its panorama, then the sprites. What is kept between frames is
+ * named here: the invalidation union and the cells whose picture is held, the underlay the street
+ * scrolls over, what each slot drew, and the player's origin correction.
  */
 import { Screen } from '../screen.js';
 import { HitResponse } from './hit-response.js';
 import { EDGE_MASK, TILE_PLANE_CELLS } from './edge-mask.js';
 import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
 import { type DisplayProfile, Picture, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
-import { copyPixels } from '../pixels.js';
-import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './panorama.js';
 import { Facing } from '../../entities/motion-rules.js';
-import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
+import { copyPixels } from '../pixels.js';
+import { paintStreetRectangle, type StreetEntry } from './panorama.js';
+import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
-import { EntityKind } from '../../entities/kinds.js';
+import { SCENE_BACKGROUND_COLOR } from './setup.js';
+import { heldCellList } from './held-cells.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
 import type { StreetCamera } from '../../world/street-camera.js';
@@ -27,22 +28,16 @@ import type { IndexedBitmap } from '../../../resources.js';
 import type { TileRectangle } from '../tiles.js';
 import {
   type AssetTileOwner,
-  type BackgroundSource,
   EMPTY_BOX,
-  type EntityRenderView,
   EVEN_ROW_MASK,
   PAGE_UNITS,
+  type PlayerOrigin,
   SPRITE_DRAW_ORDER,
+  type SpriteMemory,
   type TileCursor,
 } from './view.js';
 
 const TILE_SIDE = Screen.tileSize;
-
-/**
- * A repaint that reaches into the HUD rows is widened by one tile (eight units) on its right, so
- * the live edge-mask glyph on the last HUD tile row is redrawn with it.
- */
-export const HUD_REPAINT_EXTRA_UNITS = Screen.tileSize;
 
 /** A camera step reveals four byte columns at the right edge. */
 const REVEALED_COLUMNS = 4;
@@ -50,11 +45,15 @@ const REVEALED_COLUMNS = 4;
 /** The entries of one tile's palette (`TileGrid.PaletteEntries` of them), in order. */
 const PaletteSlot = { Background: 0, ForegroundA: 1, ForegroundB: 2, GlyphBit: 3 } as const;
 
+/** The player's origin correction before its first pose change. */
 const PLAYER_ORIGIN_CORRECTION = 6;
+/** The scene's own palette: the HUD rows, an empty scene and the stage cards draw with it. */
+const SCENE_FOREGROUND_A_COLOR = 1;
+const SCENE_FOREGROUND_B_COLOR = 0;
 
 /**
  * What the scene renderer draws with: the camera's scroll, the two profiles' tile and span code, the
- * entity table and geometry the sprite composition reads, and the sprite painter. The profile
+ * entity table the sprite composition reads, and the sprite painter. The profile
  * renderers and the sprite painter are built after it (they hold it), so they arrive as getters.
  */
 export interface SceneRendererParts {
@@ -88,9 +87,32 @@ export class SceneRenderer {
     return mask;
   }
 
-  /** The whole playfield is pending until the first frame has been drawn. */
-  pendingBounds = { ...Screen.bounds };
-  flushBounds = { left: 0, right: 0, top: 0, bottom: 0 };
+  /**
+   * The union of every rectangle invalidated since the last frame (all of it until the first frame
+   * has been drawn). The picture shows the planes of the cells inside it (rule stale-gauge-ink).
+   */
+  invalidated: TileRectangle = { ...Screen.bounds };
+  /** Rule picture-holds-cells (see `held-cells.ts`): the cells whose picture is kept and what they show. */
+  readonly heldCells = heldCellList();
+  private readonly heldMask = new Uint8Array(TILE_PLANE_CELLS);
+  private readonly heldGlyphs = new Uint8Array(TILE_PLANE_CELLS);
+  private readonly heldInks = new Uint8Array(TILE_PLANE_CELLS);
+  /** What each slot drew last frame (see `SpriteMemory`). */
+  spriteMemory: SpriteMemory[] = Array.from({ length: SPRITE_DRAW_ORDER.length }, () => ({
+    role: undefined,
+    column: 0,
+    row: 0,
+    facing: Facing.Right,
+    // The original's views start at frame 0, the first pose.
+    pose: INITIAL_POSE,
+    bottom: 0,
+    hudLag: 0,
+  }));
+
+  /** Whether the street scrolled since the last frame was composed. */
+  streetScrolled = false;
+  /** The player's origin correction (see `PlayerOrigin`). */
+  playerOrigin: PlayerOrigin = { pose: INITIAL_POSE, correction: PLAYER_ORIGIN_CORRECTION };
   profile: DisplayProfile | null = null;
   clipLeft = 0;
   clipRight = 0;
@@ -113,20 +135,6 @@ export class SceneRenderer {
     tile: 0,
   }));
 
-  /** An empty view has its box inverted (left > right, top > bottom) so any real box widens it. */
-  entityViews: EntityRenderView[] = Array.from({ length: SPRITE_DRAW_ORDER.length }, (_, slot) => ({
-    originCorrection: slot === 0 ? PLAYER_ORIGIN_CORRECTION : 0,
-    box: { ...EMPTY_BOX },
-    previousRole: EntityKind.Player,
-    previousProjectedX: 0,
-    previousY: 0,
-    previousFacing: Facing.Right,
-    // The original's views start at frame 0, the first pose.
-    pose: INITIAL_POSE,
-    dirty: false,
-    dirtyBox: { left: 0, right: 0, top: 0, bottom: 0 },
-  }));
-
   /** Where each line is in the work buffers; replaced when a profile initialises its buffers. */
   palettes: number[] = Array.from({ length: TileGrid.Columns * TileGrid.PaletteEntries }, () => 0);
   tileColorModes: number[] = Array.from({ length: TileGrid.Columns }, () => 0);
@@ -136,11 +144,6 @@ export class SceneRenderer {
   paletteBackground = 0;
   paletteForegroundA = 0;
   paletteForegroundB = 0;
-  /**
-   * Where the next rectangle gets its background: freshly drawn from the tile planes (and then
-   * remembered in the cache), or restored from the cache of the last tile draw.
-   */
-  backgroundSource: BackgroundSource = 'tiles';
   /** Whether the first artwork cell's owner lies beyond the first 256 units of the world. */
   firstBandPastPage = false;
   firstBandX = 0;
@@ -150,13 +153,11 @@ export class SceneRenderer {
   }
 
   firstBandY = 0;
+  /** The camera column (mod 256) the street was last scrolled to. */
   framePulse = 0;
-  copyBottom = 0;
-  copyTop = 0;
   /**
    * Where the tile walk of the current rectangle stands: the tile and colour rows and line it is on,
-   * its first column and width, and its palette row. A cached redraw reuses the palette row of the
-   * last tile draw.
+   * its first column and width, and its palette row.
    */
   cursor: TileCursor = {
     tileLine: 0,
@@ -167,7 +168,11 @@ export class SceneRenderer {
     paletteRow: 0,
   };
 
-  constructor(readonly parts: SceneRendererParts) {}
+  constructor(readonly parts: SceneRendererParts) {
+    for (const cell of this.heldCells) {
+      this.heldMask[cell] = 1;
+    }
+  }
 
   /**
    * Where the prop's anchor row lies. The first artwork cell's owner places it (firstBandX and
@@ -213,7 +218,7 @@ export class SceneRenderer {
 
     const street = this.street;
 
-    if (street && this.backgroundSource === 'tiles' && this.clipBottom > Screen.street.top) {
+    if (street && this.clipBottom > Screen.street.top) {
       const bottom = this.clipBottom;
       const top = Math.max(Screen.street.top, this.clipTop);
 
@@ -256,24 +261,20 @@ export class SceneRenderer {
     this.cursor.firstTileColumn = first;
     this.cursor.rectangleWidth = width;
 
-    if (this.backgroundSource === 'tiles') {
-      const palettes = first * TileGrid.PaletteEntries;
+    const palettes = first * TileGrid.PaletteEntries;
 
-      this.cursor.paletteRow = palettes;
+    this.cursor.paletteRow = palettes;
 
-      for (let cell = 0; cell < width; cell++) {
-        const color = requiredAt(this.overlayTiles, row + first + cell);
+    for (let cell = 0; cell < width; cell++) {
+      const color = this.inkOf(row + first + cell);
+      const at = (first + cell) * TileGrid.PaletteEntries;
+      const special = SPECIAL_TILE_COLOR_BIT & color;
 
-        const at = (first + cell) * TileGrid.PaletteEntries;
-
-        const special = SPECIAL_TILE_COLOR_BIT & color;
-
-        this.palettes[at + PaletteSlot.Background] = this.paletteBackground;
-        this.palettes[at + PaletteSlot.ForegroundA] = this.paletteForegroundA;
-        this.palettes[at + PaletteSlot.ForegroundB] = this.paletteForegroundB;
-        this.palettes[at + PaletteSlot.GlyphBit] = (special ^ LOW_NIBBLE_MASK) & color;
-        this.tileColorModes[first + cell] = special;
-      }
+      this.palettes[at + PaletteSlot.Background] = this.paletteBackground;
+      this.palettes[at + PaletteSlot.ForegroundA] = this.paletteForegroundA;
+      this.palettes[at + PaletteSlot.ForegroundB] = this.paletteForegroundB;
+      this.palettes[at + PaletteSlot.GlyphBit] = (special ^ LOW_NIBBLE_MASK) & color;
+      this.tileColorModes[first + cell] = special;
     }
 
     if (buffers.kind === 'ega') {
@@ -283,73 +284,106 @@ export class SceneRenderer {
     }
   }
 
-  /** Restore `count` pixels of a line of the work layer from the background: the street where there is one. */
-  restoreBackgroundLine(buffers: VideoBuffers, line: number, left: number, count: number): void {
-    if (this.street && line >= Screen.street.top) {
-      paintStreetLine(
-        this.street,
-        this.parts.camera.viewportLeftUnits,
-        buffers,
-        line,
-        left,
-        left + count,
-      );
-
-      return;
-    }
-
-    const offset = lineOffset(line) + left;
-
-    copyPixels(buffers.underlay, buffers.work, offset, offset, count);
-  }
-
-  repaintRectangle(buffers: VideoBuffers): void {
-    if (!this.renderingEnabled) {
-      return;
-    }
-
-    this.clipRight = Math.min(Screen.columns, this.clipRight);
-    this.clipBottom = Math.min(Screen.height, this.clipBottom);
-
-    if (this.clipLeft >= this.clipRight || this.clipTop >= this.clipBottom) {
-      return;
-    }
-
-    const top = this.clipTop;
-
-    this.drawBackgroundRectangle(buffers);
-    this.clipTop = top;
-    this.copyVideoRectangle(buffers, 0);
-  }
-
+  /** Show the clip rectangle's work rows in the picture, displaced down by `verticalOffset` for a shake. */
   flushCurrentRectangle(buffers: VideoBuffers, verticalOffset = 0): void {
     if (this.clipTop < this.clipBottom && this.clipLeft < this.clipRight) {
       this.copyVideoRectangle(buffers, verticalOffset);
     }
   }
 
-  flushNonemptyRectangleWithinScreenWidth(buffers: VideoBuffers): void {
-    this.clipRight = Math.min(this.clipRight, TileGrid.Columns * TileGrid.SceneTileWidth);
-    this.flushCurrentRectangle(buffers);
+  /** Fold a rectangle the tile writers asked to have redrawn into the invalidation union. */
+  invalidate(rectangle: TileRectangle): void {
+    const union = this.invalidated;
+
+    union.left = Math.min(union.left, rectangle.left);
+    union.right = Math.max(union.right, rectangle.right);
+    union.top = Math.min(union.top, rectangle.top);
+    union.bottom = Math.max(union.bottom, rectangle.bottom);
   }
 
-  flushAccumulatedSceneRectangle(buffers: VideoBuffers): void {
-    this.setCurrentRectangle(this.flushBounds);
-    this.flushNonemptyRectangleWithinScreenWidth(buffers);
+  /** The glyph the picture shows for a tile cell: what the plane holds, except for the held cells. */
+  glyphOf(cell: number): number {
+    return requiredAt(this.heldMask, cell)
+      ? requiredAt(this.heldGlyphs, cell)
+      : requiredAt(this.primaryTiles, cell);
   }
 
-  scrollVideoWorkBufferRows(buffers: VideoBuffers): void {
-    scrollStreetLines(buffers);
+  /** The ink the picture shows for a tile cell: what the plane holds, except for the held cells. */
+  inkOf(cell: number): number {
+    return requiredAt(this.heldMask, cell)
+      ? requiredAt(this.heldInks, cell)
+      : requiredAt(this.overlayTiles, cell);
+  }
 
-    // The whole street is shown again; the column the scroll revealed (the last four) is pending.
-    this.flushBounds.left = 0;
-    this.flushBounds.right = Screen.columns;
-    this.flushBounds.top = Screen.street.top;
-    this.flushBounds.bottom = Screen.height;
-    this.pendingBounds.left = Screen.columns - REVEALED_COLUMNS;
-    this.pendingBounds.right = Screen.columns;
-    this.pendingBounds.top = Math.min(Screen.street.top, this.pendingBounds.top);
-    this.pendingBounds.bottom = Screen.height;
+  /**
+   * Before the street scrolls, an invalidation that stays inside the HUD rows is shown (not while
+   * rendering is off) and cleared.
+   */
+  repaintHudInvalidation(): void {
+    const union = this.invalidated;
+
+    if (union.top < Screen.hud.bottom && union.bottom <= Screen.hud.bottom) {
+      if (this.renderingEnabled) {
+        this.showPlanesInUnion();
+      }
+
+      Object.assign(union, EMPTY_BOX);
+    }
+  }
+
+  /** The picture takes the planes of the cells inside the invalidation union, which is then empty. */
+  refreshShownInk(): void {
+    this.showPlanesInUnion();
+    Object.assign(this.invalidated, EMPTY_BOX);
+  }
+
+  private showPlanesInUnion(): void {
+    const union = this.invalidated;
+    const lastRow = Math.floor((Math.min(union.bottom, Screen.height) - 1) / TileGrid.TileHeight);
+    const firstRow = Math.floor(union.top / TileGrid.TileHeight);
+    const firstColumn = Math.floor(union.left / TileGrid.SceneTileWidth);
+    const lastColumn = Math.floor(
+      (Math.min(union.right, Screen.columns) - 1) / TileGrid.SceneTileWidth,
+    );
+
+    for (const cell of this.heldCells) {
+      const row = Math.floor(cell / TileGrid.Columns);
+      const column = cell % TileGrid.Columns;
+
+      if (row >= firstRow && row <= lastRow && column >= firstColumn && column <= lastColumn) {
+        this.heldGlyphs[cell] = requiredAt(this.primaryTiles, cell);
+        this.heldInks[cell] = requiredAt(this.overlayTiles, cell);
+      }
+    }
+  }
+
+  /**
+   * The street has scrolled: its whole height is shown again, and the column the scroll revealed
+   * (the last four) is what is left to repaint. This replaces the invalidation union's columns, so
+   * what was invalidated elsewhere in the HUD rows that frame is not repainted (rule
+   * scroll-drops-invalidation, seen at the stage start where the clock's digits keep their old
+   * picture).
+   */
+  scrollInvalidation(): void {
+    const union = this.invalidated;
+
+    this.streetScrolled = true;
+    union.left = Screen.columns - REVEALED_COLUMNS;
+    union.right = Screen.columns;
+    union.top = Math.min(Screen.street.top, union.top);
+    union.bottom = Screen.height;
+  }
+
+  useScenePalette(): void {
+    this.paletteBackground = SCENE_BACKGROUND_COLOR;
+    this.paletteForegroundA = SCENE_FOREGROUND_A_COLOR;
+    this.paletteForegroundB = SCENE_FOREGROUND_B_COLOR;
+  }
+
+  useStagePalette(): void {
+    this.paletteBackground = this.backgroundColor;
+    this.paletteForegroundA = this.foregroundColorA;
+    this.paletteForegroundB = this.foregroundColorB;
   }
 
   /**
