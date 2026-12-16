@@ -1,4 +1,4 @@
-import { ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
+import { ENTER_FROM_RIGHT } from '../dist/game/actors/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
@@ -6,8 +6,8 @@ import { MafiosoActor } from '../dist/game/actors/mafioso/actor.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { GameComponents } from '../dist/game/components.js';
-import { EntityKind } from '../dist/game/entities/kinds.js';
-import { ActorSize } from '../dist/game/entities/street-room.js';
+import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorSize } from '../dist/game/entities/actor-size.js';
 
 const spawn = (kind) => ({ role: kind, health: 1, entry: ENTER_FROM_RIGHT });
 const kindEntry = {

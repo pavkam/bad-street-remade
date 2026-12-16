@@ -1,7 +1,7 @@
-import type { ActorSize } from '../entities/street-room.js';
-import type { ActorSpawn } from '../entities/entry.js';
+import type { ActorSize } from '../entities/actor-size.js';
+import type { ActorSpawn } from './entry.js';
 import type { IndexedBitmap } from '../../resources.js';
-import type { EntityKind } from '../entities/kinds.js';
+import type { EntityKind } from './kinds.js';
 import type { PoseSheet } from './shared/pose-sheet.js';
 import type { FamilySounds } from '../audio/cue-book.js';
 import type { HitDefinition, InteractionId } from './interactions.js';

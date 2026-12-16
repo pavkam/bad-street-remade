@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { recordedEntity } from '../adapters/recorded/recorded-entity.mjs';
 import { GameComponents } from '../../dist/game/components.js';
-import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
+import { SpawnPreset } from '../../dist/game/actors/kinds.js';
 
 // tools/gates/compare-builds.mjs compares the entity records of two builds in the form the recordings hold,
 // by key and by value (its rowOf takes every scalar of recordedEntity). The new build's renamed or

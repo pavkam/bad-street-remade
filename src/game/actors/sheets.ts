@@ -1,4 +1,4 @@
-import { EntityKind } from '../entities/kinds.js';
+import { EntityKind } from './kinds.js';
 import { poses as playerPoses } from './player/poses.js';
 import { poses as mafiosoPoses } from './mafioso/poses.js';
 import { poses as basketBallerPoses } from './basket-baller/poses.js';

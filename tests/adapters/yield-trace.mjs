@@ -25,13 +25,12 @@ import {
 } from './recorded/recorded-selectors.mjs';
 import { recordedSelectorOf } from './recorded/recorded-poses.mjs';
 import { kindNumber, recordedNames, roleByte } from './recorded/kind-numbers.mjs';
-import { EntityKind } from '../../dist/game/entities/kinds.js';
+import { EntityKind, SpawnPreset } from '../../dist/game/actors/kinds.js';
 import { moves as mafiosoMoves } from '../../dist/game/actors/mafioso/moves.js';
 import * as attackMoves from '../../dist/game/actors/player/attacks.js';
 import * as movementMoves from '../../dist/game/actors/player/movement.js';
 import * as reactionMoves from '../../dist/game/actors/player/reactions.js';
 import { GameComponents } from '../../dist/game/components.js';
-import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
 import { Interruption } from '../../dist/game/entities/pool.js';
 
 const RECORDED_SLOTS = {

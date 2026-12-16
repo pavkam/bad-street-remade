@@ -1,4 +1,4 @@
-import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import { EntityKind } from '../../../dist/game/actors/kinds.js';
 import { RECORDED_HITS } from './hit-numbers.mjs';
 import { recordedNames } from './kind-numbers.mjs';
 import { recordedAuthoring } from './recorded-authoring.mjs';

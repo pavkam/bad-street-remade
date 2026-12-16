@@ -1,4 +1,4 @@
-import type { EntityKind } from '../entities/kinds.js';
+import type { EntityKind } from './kinds.js';
 import { type ActorSheets, sharedPoses } from './sheets.js';
 import type { Pose, PoseRef } from './shared/pose-sheet.js';
 

@@ -222,7 +222,8 @@ function playUpdate(stage) {
 
   const { frames } = stage.game;
 
-  if (frames.showSelectedPoses === undefined) {
+  // A build without frames shows the poses and settles them in its entity pool.
+  if (frames !== undefined && frames.showSelectedPoses === undefined) {
     (frames.settlePoseChanges ?? frames.settlePendingFramePhases).call(frames);
   }
 }
@@ -284,7 +285,8 @@ async function load(directory) {
     .catch(() => here('tests/adapters/recorded-entity.mjs'))
     .catch(() => undefined);
   const [spawnPresets, action, streets, stage, components, motion, buttons] = await Promise.all([
-    here('dist/game/entities/spawn-presets.js'),
+    // An older build keeps its presets in a file of their own.
+    here('dist/game/entities/spawn-presets.js').catch(() => here('dist/game/actors/kinds.js')),
     here('dist/game/actors/action.js'),
     here('dist/scenarios/original-streets.js'),
     here('tests/adapters/play-stage.mjs'),

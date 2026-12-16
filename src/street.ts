@@ -3,7 +3,7 @@
  * and the beats that streets share. The enemies come from their own modules.
  */
 import { SpawnBehavior } from './game/actors/action.js';
-import type { EnemyCast } from './game/entities/entry.js';
+import type { EnemyCast } from './game/actors/entry.js';
 import type { EncounterScene } from './game/streets/encounter.js';
 import type { ScriptSequence } from './game/scripting.js';
 

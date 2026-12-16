@@ -1,12 +1,11 @@
-import { ActorSize, isSize } from '../entities/street-room.js';
+import { ActorSize, isSize } from '../entities/actor-size.js';
 import type { ActorSpawner } from '../actors/spawner.js';
-import { EntityKind } from '../entities/kinds.js';
+import { EntityKind, SpawnPreset } from '../actors/kinds.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { PlayerSession } from '../session/players.js';
 import type { StreetCamera } from './street-camera.js';
 import type { GameComponents } from '../components.js';
-import { castEntry, type EnemyCast, type EntrySide } from '../entities/entry.js';
-import { SpawnPreset } from '../entities/spawn-presets.js';
+import { castEntry, type EnemyCast, type EntrySide } from '../actors/entry.js';
 import { SpawnBehavior } from '../actors/action.js';
 import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 import lengths from './compiled-street-lengths.js';

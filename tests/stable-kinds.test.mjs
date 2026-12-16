@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EntityKind } from '../dist/game/entities/kinds.js';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
+import { EntityKind, SpawnPreset } from '../dist/game/actors/kinds.js';
 import { RECORDED_KINDS, RECORDED_PRESETS } from './adapters/recorded/kind-numbers.mjs';
 import { actorSpawns } from './adapters/shipped.mjs';
 

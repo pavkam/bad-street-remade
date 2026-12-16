@@ -1,8 +1,8 @@
 import { GameParameters } from '../parameters.js';
 import type { EntityKind } from './kinds.js';
-import { Facing } from './motion-rules.js';
+import { Facing } from '../entities/motion-rules.js';
 import { seconds } from '../units.js';
-import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from './playfield.js';
+import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from '../entities/playfield.js';
 
 /**
  * Where an actor first stands, in world units along the street, and which way it faces. Authors

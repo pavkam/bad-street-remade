@@ -6,10 +6,10 @@ import { showStageCard } from '../../../dist/game/streets/stage-play.js';
 // start) serve hud-panel-scores.json.
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
-import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import { EntityKind } from '../../../dist/game/actors/kinds.js';
 import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 import { GLYPH_SIZE } from '../../../dist/game/ui/font.js';
-import { standingOf } from '../../../dist/game/entities/street-room.js';
+import { standingOf } from '../../../dist/game/entities/actor-size.js';
 import { PANEL_ROWS } from '../../../dist/game/ui/hud-layout.js';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import {

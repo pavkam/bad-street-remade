@@ -6,7 +6,7 @@ import {
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { ActorDirection, Facing } from '../../../dist/game/entities/motion-rules.js';
-import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
+import { SpawnPreset } from '../../../dist/game/actors/kinds.js';
 
 // The names the recordings hold for the two modes that face the partner.
 const RECORDED_MODES = { partner: 'linked', 'partner-bearing': 'linked-bearing' };

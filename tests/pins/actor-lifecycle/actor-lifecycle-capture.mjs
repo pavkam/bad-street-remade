@@ -8,7 +8,7 @@ import { recordedJumpMomentum } from '../../adapters/recorded/jump-momentum.mjs'
 import { buttonsOf } from '../../adapters/buttons.mjs';
 import { createHash } from 'node:crypto';
 import { ORIGINAL_STREETS } from '../../../dist/scenarios/original-streets.js';
-import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
+import { SpawnPreset } from '../../../dist/game/actors/kinds.js';
 import { startCast, startStreet } from '../../adapters/play-stage.mjs';
 import { entityRow, watchLifecycle } from '../../adapters/lifecycle-trace.mjs';
 

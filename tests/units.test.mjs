@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { timeoutSteps } from '../dist/game/entities/entry.js';
+import { timeoutSteps } from '../dist/game/actors/entry.js';
 import { GameParameters } from '../dist/game/parameters.js';
 import { seconds } from '../dist/game/units.js';
 

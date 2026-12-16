@@ -1,8 +1,8 @@
 import { GameParameters } from '../../parameters.js';
 import { actorPoses } from '../sheets.js';
 import { fightCloudSheet } from './fight-cloud.js';
-import { EntityKind } from '../../entities/kinds.js';
-import { ActorSize } from '../../entities/street-room.js';
+import { EntityKind } from '../kinds.js';
+import { ActorSize } from '../../entities/actor-size.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from './frames.js';
 

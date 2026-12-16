@@ -1,9 +1,9 @@
 import { recordedEntity, setRecorded } from './adapters/recorded/recorded-entity.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EntityKind } from '../dist/game/entities/kinds.js';
+import { EntityKind } from '../dist/game/actors/kinds.js';
 import { GameComponents } from '../dist/game/components.js';
-import { ActorSize, standingOf } from '../dist/game/entities/street-room.js';
+import { ActorSize, standingOf } from '../dist/game/entities/actor-size.js';
 
 test('a full actor pool has no spawn capacity', () => {
   const game = new GameComponents();

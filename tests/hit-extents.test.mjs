@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { RECORDED_HITS } from './adapters/recorded/hit-numbers.mjs';
 import { createHash } from 'node:crypto';
 import { RECORDED_SPRITE_POSES } from './adapters/recorded/pose-numbers.mjs';
-import { EntityKind } from '../dist/game/entities/kinds.js';
+import { EntityKind } from '../dist/game/actors/kinds.js';
 import test from 'node:test';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { GameComponents } from '../dist/game/components.js';

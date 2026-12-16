@@ -7,7 +7,7 @@ import {
   localNumber,
   selectorOfPose,
 } from './adapters/recorded/pose-numbers.mjs';
-import { EntityKind } from '../dist/game/entities/kinds.js';
+import { EntityKind } from '../dist/game/actors/kinds.js';
 
 // Every sheet that takes part in the shared hit reactions (data/actor-animations/combat.ts) must
 // draw the named reaction pose at the slot the reaction uses. A slot is named for the part it plays

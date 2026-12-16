@@ -5,7 +5,7 @@
 // numbers reached on each enemy's sheet, often another sheet's.
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
 import { recordedPose } from './pose-stand-ins.mjs';
-import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import { EntityKind } from '../../../dist/game/actors/kinds.js';
 import { step } from '../../../dist/game/actors/shared/frames.js';
 
 /** Each fighter's duck and ready poses, as the player's guard numbers reached them: [kind, pose]. */

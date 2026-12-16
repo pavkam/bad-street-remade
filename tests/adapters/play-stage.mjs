@@ -8,8 +8,8 @@
 //   stage.update(80);                                     // plays 80 updates
 import { sourceOf } from './buttons.mjs';
 import { GameComponents } from '../../dist/game/components.js';
-import { ENTITY_CAPACITY } from '../../dist/game/entities/entity-slots.js';
-import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
+import { ENTITY_CAPACITY } from '../../dist/game/entities/pool.js';
+import { SpawnPreset } from '../../dist/game/actors/kinds.js';
 
 /** The slot of the first player; enemies follow it, so a cast holds at most ENTITY_CAPACITY - 1 of them. */
 const PLAYER_SLOT = 0;
@@ -77,7 +77,7 @@ class PlayedStage {
       this.game.actionFrames.advanceEntityActionFrames(this.services);
       this.game.entities.actorsMovedSincePicture = true;
       this.game.motion.update();
-      this.game.frames.showSelectedPoses();
+      this.game.entities.showSelectedPoses();
       this.updates++;
     }
   }

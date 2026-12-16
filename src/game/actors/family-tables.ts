@@ -1,6 +1,6 @@
-import type { ActorSize } from '../entities/street-room.js';
-import type { ActorSpawn } from '../entities/entry.js';
-import type { EntityKind } from '../entities/kinds.js';
+import type { ActorSize } from '../entities/actor-size.js';
+import type { ActorSpawn } from './entry.js';
+import type { EntityKind } from './kinds.js';
 import { actorPoses, type ActorSheets, SHIPPED_SHEETS } from './sheets.js';
 import type { PoseSheet } from './shared/pose-sheet.js';
 import type { FamilyCue } from '../audio/cue-book.js';

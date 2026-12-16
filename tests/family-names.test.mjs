@@ -6,7 +6,7 @@ import { LURKER_PRESET, lurkers, PEBBLE_KIND } from './adapters/lurker-family.mj
 
 const PEBBLE_PRESET = PEBBLE_KIND;
 
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
+import { SpawnPreset } from '../dist/game/actors/kinds.js';
 import { startCast } from './adapters/play-stage.mjs';
 
 // Impact, ActorSignal and SpawnBehavior are literal unions in the types (a family adds its names by

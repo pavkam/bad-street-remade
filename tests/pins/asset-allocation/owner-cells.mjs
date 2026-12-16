@@ -7,7 +7,7 @@
 import { ActorSpawner } from '../../../dist/game/actors/spawner.js';
 import { GameComponents } from '../../../dist/game/components.js';
 import { EntityMotion } from '../../../dist/game/entities/motion.js';
-import { SIZE_MEASURES } from '../../../dist/game/entities/street-room.js';
+import { SIZE_MEASURES } from '../../../dist/game/entities/actor-size.js';
 
 // The fixtures were recorded when the renderer still held all 26 cells; the 18 others were read by
 // nothing, so only these appear in them.

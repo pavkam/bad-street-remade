@@ -1,11 +1,11 @@
 // Test adapter: the fixtures recorded the sprite budget as ten artwork variants numbered 0 to 9 (255 for a
-// free slot) with a tile rectangle each; the game now has sizes and places (src/game/entities/street-room.ts).
+// free slot) with a tile rectangle each; the game now has sizes and places (src/game/entities/actor-size.ts).
 // This adapter names the recorded numbers in the game's words, keeps the frozen tile layout the variants
 // had, and gives the two variants the game no longer has (3, the lower band, and 6, the three columns)
 // sizes of their own so the pins that sweep all ten still run through the game's room.
 import { firstPoseName, numberOfPose } from './pose-numbers.mjs';
-import { EntityKind } from '../../../dist/game/entities/kinds.js';
-import { SIZE_MEASURES, standingOf } from '../../../dist/game/entities/street-room.js';
+import { EntityKind } from '../../../dist/game/actors/kinds.js';
+import { SIZE_MEASURES, standingOf } from '../../../dist/game/entities/actor-size.js';
 
 export const TILE_COLUMN_UNITS = 24;
 

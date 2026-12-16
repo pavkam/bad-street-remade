@@ -2,7 +2,7 @@
 import { sourceOf } from './buttons.mjs';
 import assert from 'node:assert/strict';
 import { GameComponents } from '../../dist/game/components.js';
-import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
+import { SpawnPreset } from '../../dist/game/actors/kinds.js';
 
 export function actorFixture(preset, random) {
   let randomCalls = 0;

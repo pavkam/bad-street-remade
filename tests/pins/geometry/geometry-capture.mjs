@@ -15,7 +15,7 @@ import { poseOfRecordedFrame, setRecordedFrames } from '../../adapters/recorded/
 import { createHash } from 'node:crypto';
 import { setRecordedHeightFrame } from '../../adapters/recorded/recorded-height.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
-import { SIZE_MEASURES } from '../../../dist/game/entities/street-room.js';
+import { SIZE_MEASURES } from '../../../dist/game/entities/actor-size.js';
 import { edgeOwnerState, FULL_CELLS, ownerCell } from '../asset-allocation/owner-cells.mjs';
 import {
   recordedEntity,

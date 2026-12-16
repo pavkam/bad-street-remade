@@ -1,4 +1,4 @@
-import { SIZE_MEASURES } from '../../../dist/game/entities/street-room.js';
+import { SIZE_MEASURES } from '../../../dist/game/entities/actor-size.js';
 import { ActorSpawner } from '../../../dist/game/actors/spawner.js';
 import { EntityGeometry } from '../../../dist/game/entities/geometry.js';
 

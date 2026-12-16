@@ -11,7 +11,7 @@ import { checkFamilies } from './family-checks.js';
 import type { ActorClasses } from './registry.js';
 import type { ActorContext, SharedValues } from './context.js';
 import { Facing } from '../entities/motion-rules.js';
-import type { ActorSpawn } from '../entities/entry.js';
+import type { ActorSpawn } from './entry.js';
 
 /**
  * The tables a list of actor families makes: the entity kinds and their classes, the sprite sheets,

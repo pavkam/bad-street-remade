@@ -1,4 +1,4 @@
-import { ActorSize, isSize } from '../entities/street-room.js';
+import { ActorSize, isSize } from '../entities/actor-size.js';
 import { hudLayout, type PanelName, panelNameOf } from '../ui/hud-layout.js';
 import { isNoScore, type Score } from './score-value.js';
 import { GameParameters } from '../parameters.js';

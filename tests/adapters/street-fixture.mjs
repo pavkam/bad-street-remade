@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { recordedSpawn } from './recorded/spawn-result.mjs';
 import { presetNumber, roleByte } from './recorded/kind-numbers.mjs';
 import { GameComponents } from '../../dist/game/components.js';
-import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
+import { SpawnPreset } from '../../dist/game/actors/kinds.js';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
   const game = new GameComponents({ randomInteger: () => 0 });

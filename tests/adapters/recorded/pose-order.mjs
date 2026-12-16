@@ -3,7 +3,7 @@
 // is a place in this table. The game names its poses and states no order, so the numbers live only
 // here: a pose is `{ kind, name }`, the table holds each sheet's names in the recorded order.
 // tests/pose-order.test.mjs checks that the table names exactly the poses of the game.
-import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import { EntityKind } from '../../../dist/game/actors/kinds.js';
 
 export const RECORDED_POSE_ORDER = {
   [EntityKind.Player]: [

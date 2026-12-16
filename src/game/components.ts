@@ -3,7 +3,7 @@ import { type ActorClasses, ActorRoster } from './actors/registry.js';
 import type { ActorContext } from './actors/context.js';
 import type { PurseBonus } from './actors/granny/purse-bonus.js';
 import { type ActorFamily, FAMILIES } from './actors/families.js';
-import type { ActorSpawn } from './entities/entry.js';
+import type { ActorSpawn } from './actors/entry.js';
 import { GameInput } from './input/controls.js';
 import { CueBook } from './audio/cue-book.js';
 import { ScorePlayer } from './audio/score-player.js';
@@ -13,7 +13,6 @@ import { ActorSpawner } from './actors/spawner.js';
 import { ActorScheduler } from './actors/scheduler.js';
 import { EntityGeometry } from './entities/geometry.js';
 import { EntityMotion } from './entities/motion.js';
-import { EntityFrames } from './entities/frames.js';
 import { StreetCamera } from './streets/street-camera.js';
 import { StageDirector } from './streets/stage.js';
 import { HitResponse } from './entities/hit-response.js';
@@ -57,7 +56,6 @@ export class GameComponents {
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
   readonly keyboard: GameKeyboard;
   readonly score: PlayerScore;
-  readonly frames: EntityFrames;
   readonly motion: EntityMotion;
   readonly geometry: EntityGeometry;
   /** The tables the actor families make, and the values actors of a kind share; see Cast. */
@@ -134,7 +132,6 @@ export class GameComponents {
     // other actors through its context, which holds the roster, so the roster gets the context last:
     // the one cycle that is real.
     this.actors = new ActorRoster({ entities, actorClasses: this.actorClasses });
-    this.frames = new EntityFrames(entities);
     this.geometry = new EntityGeometry(entities, this.actors);
     this.spawner = new ActorSpawner(entities, this.actors, this.cast.roles, this.spawns);
     this.actionFrames = new ActorScheduler({

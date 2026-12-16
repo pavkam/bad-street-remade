@@ -1,7 +1,8 @@
-import { SIZE_MEASURES, StreetRoom } from '../../dist/game/entities/street-room.js';
-import { castEntry } from '../../dist/game/entities/entry.js';
-import { ENTITY_CAPACITY, MAX_ROOM_HOLDERS } from '../../dist/game/entities/entity-slots.js';
-import { EntityKind } from '../../dist/game/entities/kinds.js';
+import { SIZE_MEASURES } from '../../dist/game/entities/actor-size.js';
+import { StreetRoom } from '../../dist/game/streets/street-room.js';
+import { castEntry } from '../../dist/game/actors/entry.js';
+import { ENTITY_CAPACITY, MAX_ROOM_HOLDERS } from '../../dist/game/entities/pool.js';
+import { EntityKind } from '../../dist/game/actors/kinds.js';
 import { ScriptSignal } from '../../dist/game/scripting.js';
 
 /**

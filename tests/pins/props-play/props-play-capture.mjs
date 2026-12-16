@@ -5,8 +5,7 @@ import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 // the thrown objects were split into one class each, so the split is held to what was played before it.
 import { buttonsOf } from '../../adapters/buttons.mjs';
 import { kindNumber } from '../../adapters/recorded/kind-numbers.mjs';
-import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
-import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import { EntityKind, SpawnPreset } from '../../../dist/game/actors/kinds.js';
 import { startCast } from '../../adapters/play-stage.mjs';
 
 const BUTTONS = { up: 1, down: 2, left: 4, right: 8, attack: 16 };

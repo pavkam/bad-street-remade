@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EntityKind } from '../dist/game/entities/kinds.js';
+import { EntityKind } from '../dist/game/actors/kinds.js';
 import { poseOf } from '../dist/game/actors/pose-ref.js';
 import { SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 

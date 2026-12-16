@@ -4,7 +4,7 @@
 // `interruption` option was removed, and unchanged by it.)
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
+import { SpawnPreset } from '../dist/game/actors/kinds.js';
 import { ScriptSignal } from '../dist/game/scripting.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { Interruption } from '../dist/game/entities/pool.js';

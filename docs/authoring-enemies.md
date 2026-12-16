@@ -18,7 +18,7 @@ first: what follows says what each part of it is.
 ## Terms
 
 - **Entity and slot.** What the game draws and updates is an entity in one of **five slots**
-  (`ENTITY_CAPACITY` in `src/game/entities/entity-slots.ts`); slot 0 is the player. The five are all there is:
+  (`ENTITY_CAPACITY` in `src/game/entities/pool.ts`); slot 0 is the player. The five are all there is:
   the player, the enemies on screen and the things they throw (a blade, a purse, a bubble) share them, so a
   scenario can only have four others alive at once, and a spawn that finds no free slot waits (see the streets guide).
 - **Kind.** The name of an entity's class of thing (`EntityKind`: `'mafioso'`, `'granny'`, a blade, ...). `Entity.role` holds it, undefined for a free slot.
@@ -63,7 +63,7 @@ An enemy imports from `src/enemy.ts` alone (it also gives `Interruption`, `Effec
 | `rolesOf`, `interactionsOf`, `sheetsOf` (the tables a list makes)                                                                                                                                                         | `src/game/actors/family-tables.ts`                               |
 | `checkFamilies` (what is an error, and what its message says)                                                                                                                                                             | `src/game/actors/family-checks.ts`                               |
 | `EffectActor` (the base of things that are not fighters: a projectile)                                                                                                                                                    | `src/game/actors/effect.ts`                                      |
-| `ENTER_FROM_RIGHT`, `ENTER_FROM_LEFT`, `ENTER_AT_OWNER`, `ActorSpawn`, `EnemyCast`                                                                                                                                        | `src/game/entities/entry.ts`                                     |
+| `ENTER_FROM_RIGHT`, `ENTER_FROM_LEFT`, `ENTER_AT_OWNER`, `ActorSpawn`, `EnemyCast`                                                                                                                                        | `src/game/actors/entry.ts`                                       |
 | `ActorSequence` (what a behaviour generator returns), `Starts`                                                                                                                                                            | `src/game/actors/actor.ts`                                       |
 | `poseSheet`, `ReactionRole`                                                                                                                                                                                               | `src/game/actors/shared/pose-sheet.ts`                           |
 | `SoundCueId`                                                                                                                                                                                                              | `src/game/audio/sound-cues.ts`                                   |
@@ -71,15 +71,16 @@ An enemy imports from `src/enemy.ts` alone (it also gives `Interruption`, `Effec
 | `requiredNamed`                                                                                                                                                                                                           | `src/game/required.ts`                                           |
 | `IndexedBitmap`, `pictureRecord` (the page's pictures as a record)                                                                                                                                                        | `src/resources.ts`                                               |
 | `readPictureFolder`, `readSoundFolder` (Node: tests)                                                                                                                                                                      | `tools/build/picture-folder.mjs`, `tools/build/sound-folder.mjs` |
-| `ActorSize`, `StreetRoom`                                                                                                                                                                                                 | `src/game/entities/street-room.ts`                               |
+| `ActorSize`                                                                                                                                                                                                               | `src/game/entities/actor-size.ts`                                |
+| `StreetRoom` (who may stand on the street)                                                                                                                                                                                | `src/game/streets/street-room.ts`                                |
 | `CombatantActor`                                                                                                                                                                                                          | `src/game/actors/combatant.ts`                                   |
 | `Impact`, `SpawnBehavior`, `ActionSelection`                                                                                                                                                                              | `src/game/actors/action.ts`                                      |
 | `Interruption`                                                                                                                                                                                                            | `src/game/entities/pool.ts`                                      |
 | `standardWalk`, `standardExit`, `fourFrameExit`                                                                                                                                                                           | `src/game/actors/combat/locomotion.ts`                           |
 | `step`                                                                                                                                                                                                                    | `src/game/actors/shared/frames.ts`                               |
-| `EntityKind`                                                                                                                                                                                                              | `src/game/entities/kinds.ts`                                     |
+| `EntityKind`                                                                                                                                                                                                              | `src/game/actors/kinds.ts`                                       |
 | `Facing`                                                                                                                                                                                                                  | `src/game/entities/motion-rules.ts`                              |
-| `ENTITY_CAPACITY`                                                                                                                                                                                                         | `src/game/entities/entity-slots.ts`                              |
+| `ENTITY_CAPACITY`                                                                                                                                                                                                         | `src/game/entities/pool.ts`                                      |
 | `GameComponents`                                                                                                                                                                                                          | `src/game/components.ts`                                         |
 | `BadstrGame`, `GameEnvironment`                                                                                                                                                                                           | `src/game/controller.ts`                                         |
 
@@ -94,7 +95,7 @@ This is where the shipped enemies live. A family of your own touches none of the
 | Pictures, anchors, hit areas                     | `src/game/actors/<family>/poses.ts` (assembled in `src/game/actors/sheets.ts`)                                                                                      | authored content |
 | Moves (timed poses, sounds, scores)              | `src/game/actors/<family>/moves.ts`; shared reactions in `src/game/actors/shared/` (`combat-moves.ts`, `movement-moves.ts`, `effect-moves.ts`, `recovery-moves.ts`) | authored content |
 | Where it enters, its health, its hits, its kinds | `src/game/actors/<family>/<family>.ts`: its `enemy({ ... })`, listed in `src/game/actors/families.ts`                                                               | authored content |
-| How much of the street it needs                  | `src/game/entities/street-room.ts`, `size` in its `enemy({ ... })`                                                                                                  | engine rule      |
+| How much of the street it needs                  | `src/game/entities/actor-size.ts`, `size` in its `enemy({ ... })`                                                                                                   | engine rule      |
 | What its attacks hit                             | `src/game/actors/interactions.ts`                                                                                                                                   | engine rule      |
 | Its behaviour                                    | `src/game/actors/<family>/actor.ts`, named in `actor` of its `enemy({ ... })`                                                                                       | code             |
 
@@ -142,7 +143,7 @@ motorcyclist (`ReactionRole` in `pose-sheet.ts`). The shared moves name the role
 resolves it on the actor's own sheet (`tests/reaction-slots.test.mjs` lists them per sheet). A step shows a
 pose (`poses.WalkWide`), or a role (`'recoil'`), which is the pose the actor's own sheet gives that part; a pose of another sheet is simply that sheet's pose (the fight cloud drawings are on a shared sheet in `sheets.ts`, `sharedSheets`). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it by naming the kind whose sheet it wears (`sheet: EntityKind.Mafioso` in its `kinds` entry), which gives it that sheet's poses and reaction poses.
 
-A role (`EntityRoleDefinition`) is `{ size, sheet }`: the size that decides how much of the street it needs and how far it hangs above the street row (`hangsAbove`, in `src/game/entities/street-room.ts`), and the kind whose sheet it wears.
+A role (`EntityRoleDefinition`) is `{ size, sheet }`: the size that decides how much of the street it needs and how far it hangs above the street row (`hangsAbove`, in `src/game/entities/actor-size.ts`), and the kind whose sheet it wears.
 
 ### Bringing your own pictures
 
@@ -217,7 +218,7 @@ only so that the menu starts in it; a game that wants it later keeps the origina
 
 ### Size and entry positions
 
-A kind's `size` says how much of the street it needs. The street has room for two: every actor that uses the room stands in one of two places (the first or the second) for as long as it exists, and a spawn asks the street (`StreetRoom`, `src/game/entities/street-room.ts`) whether there is room for its size and where.
+A kind's `size` says how much of the street it needs. The street has room for two: every actor that uses the room stands in one of two places (the first or the second) for as long as it exists, and a spawn asks the street (`StreetRoom`, `src/game/entities/actor-size.ts`) whether there is room for its size and where.
 
 The sizes a kind can choose (`ActorSize`):
 
@@ -229,7 +230,7 @@ The sizes a kind can choose (`ActorSize`):
 - `Player`: the player's own sprite, held by at most one actor.
 - `Prop`: any thrown or attached thing (blade, purse, hands, arm, banana, ball, bomb, heart); one at a time, whatever kind.
 
-An entry says where an actor first stands and which way it faces (`src/game/entities/entry.ts`): `ENTER_FROM_RIGHT` just past the street's right edge facing left, `ENTER_FROM_LEFT` just past the left edge facing right, `ENTER_AT_OWNER` for a thrown or attached thing, whose place is its owner's plus the `LaunchedSpawn` offset; `enterFacingLeftAt(x)` and `enterFacingRightAt(x)` for a fixed place.
+An entry says where an actor first stands and which way it faces (`src/game/actors/entry.ts`): `ENTER_FROM_RIGHT` just past the street's right edge facing left, `ENTER_FROM_LEFT` just past the left edge facing right, `ENTER_AT_OWNER` for a thrown or attached thing, whose place is its owner's plus the `LaunchedSpawn` offset; `enterFacingLeftAt(x)` and `enterFacingRightAt(x)` for a fixed place.
 
 ### What the sizes decide
 
@@ -440,7 +441,7 @@ injects its random source and the replays rely on the order of draws.
 
 An enemy that throws names the thrown thing as a `LaunchedSpawn` (section 2) and calls `this.launch(launchedSpawn)` in its behaviour; it returns `false` when there is no free slot (see Terms) or the street has no room for the thrown thing, and the throw then does not happen, so branch on it as the mafioso does.
 
-A thrown thing is its own kind with its own actor class, which runs by itself once spawned; `preset` is its spawn preset, and the existing ones are in `SpawnPreset` (`src/game/entities/spawn-presets.ts`). Two behave differently, so pick by reading their class:
+A thrown thing is its own kind with its own actor class, which runs by itself once spawned; `preset` is its spawn preset, and the existing ones are in `SpawnPreset` (`src/game/actors/kinds.ts`). Two behave differently, so pick by reading their class:
 
 - `MafiosoBlade` is a short strike the mafioso puts `xOffset` units ahead of itself; it does not fly.
 - `Basketball` (`src/game/actors/basket-baller/ball-actor.ts`) flies at its own speed and takes a random vertical offset from the game's random source each update, until it hits or rises above row 20. A test whose random source returns `0` therefore loses it above the street at once; use the real source or a recorded sequence when asserting that a ball reaches the player.
@@ -603,7 +604,7 @@ new GameComponents({ randomInteger: random, families: [...FAMILIES, BRAWLER] });
 - **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are keyed by kind name; the family's `kinds` entry holds the actor class, the size
   and the kind whose pose sheet it shows (`sheet`, itself when absent).
 - **Preset.** `spawns` is keyed by preset name; `ActorSpawn` has the kind, starting health, entry
-  position and facing, and `timeoutSeconds` (counted by the engine in steps of sixteen updates, so a multiple of 0.32 s; `ActorSpawn` in `entities/entry.ts`) for actors with a
+  position and facing, and `timeoutSeconds` (counted by the engine in steps of sixteen updates, so a multiple of 0.32 s; `ActorSpawn` in `actors/entry.ts`) for actors with a
   timer. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow. `enemy()` makes the spawns once, so the family it gives and the cast it holds (`stomper.cast`) share the objects. A street takes the cast as an argument and spawns it with `yield scene.spawn(cast, 'Stomper', { from: 'right' })` (the promenade of `examples/promenade/street.ts` takes an optional cast for its opening stretch; [docs/authoring-streets.md](authoring-streets.md) describes `spawn` and the stretches of a street).
 - **Leaving.** A `CombatantActor` that is not told otherwise walks off to the left when its timer runs out (`standardExit`); a family overrides `whenTimedOut` only to leave another way.
 - **Constructor.** `GameComponents(randomInteger?, { streets?, families? })`, and `BadstrGame`

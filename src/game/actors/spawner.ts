@@ -1,25 +1,21 @@
-import { timeoutSteps } from '../entities/entry.js';
-import type { ActorSpawn } from '../entities/entry.js';
+import { type ActorSpawn, timeoutSteps } from './entry.js';
 import { SpawnBehavior } from './action.js';
 import {
   ActorSize,
-  bubbleGivesWayTo,
   isSize,
-  type RoomRequest,
   SIZE_MEASURES,
   type Standing,
-  StreetRoom,
   type WhenDenied,
-} from '../entities/street-room.js';
+} from '../entities/actor-size.js';
+import { bubbleGivesWayTo, type RoomRequest, StreetRoom } from '../streets/street-room.js';
 import { ActorDirection, BoundaryMode, headingOf } from '../entities/motion-rules.js';
-import { PLAYER_SLOT } from '../entities/entity-slots.js';
+import { ActionLock, type Entity, type EntityPool, PLAYER_SLOT } from '../entities/pool.js';
 
 import { requiredNamed } from '../required.js';
 
 import type { EntityRoleDefinition } from './family-tables.js';
 import type { ActorRoster } from './registry.js';
-import { ActionLock, type Entity, type EntityPool } from '../entities/pool.js';
-import { EntityKind } from '../entities/kinds.js';
+import { EntityKind } from './kinds.js';
 
 /** The street's answer to a request for room: the standing granted, or none and what a denied spawn does. */
 interface RoomOutcome {
