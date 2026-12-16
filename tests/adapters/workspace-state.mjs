@@ -15,6 +15,8 @@ const SKIPPED = new Set([
   'spriteMemory',
   'playerOrigin',
   'streetScrolled',
+  // What the status panel shows of the clock, kept as values (the recording read the tile planes).
+  'hudShown',
   // The HUD holds the tracked actors themselves; the recording numbers them by slot.
   'opponent',
   'previousOpponent',
