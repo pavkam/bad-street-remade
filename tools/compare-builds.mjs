@@ -241,9 +241,34 @@ function motionStarter(motionRules) {
   };
 }
 
+/**
+ * The last vertical phase a thrown piece chose, per game, for the builds whose pieces keep it in a
+ * local (an older build holds it as a value shared by kind, which this does not replace).
+ */
+const lastHeightPhases = new WeakMap();
+
+async function noteHeightPhases(here) {
+  const effect = await here('dist/game/actors/effect.js').catch(() => undefined);
+  const choose = effect?.EffectActor?.prototype.chooseRandomHeightPhase;
+
+  if (choose === undefined) {
+    return;
+  }
+
+  effect.EffectActor.prototype.chooseRandomHeightPhase = function noted() {
+    const phase = choose.call(this);
+
+    lastHeightPhases.set(this.game.sharedByKind, phase);
+
+    return phase;
+  };
+}
+
 async function load(directory) {
   const root = resolve(directory);
   const here = (path) => import(pathToFileURL(`${root}/${path}`).href);
+
+  await noteHeightPhases(here);
   const recorded = await here('tests/adapters/recorded/recorded-entity.mjs')
     .catch(() => here('tests/adapters/recorded-entity.mjs'))
     .catch(() => undefined);
@@ -289,7 +314,7 @@ function sharedCounters(game) {
   return [
     kinds?.player.jumpMomentum ?? pool.jumpMomentum,
     (kinds?.effect.recovery ?? pool.recovery)?.ticksRemaining,
-    kinds?.effect.verticalPhase ?? pool.verticalPhase,
+    kinds ? (kinds.effect.verticalPhase ?? lastHeightPhases.get(kinds) ?? 0) : pool.verticalPhase,
     kinds?.effect.facingSnapshot ?? pool.facingSnapshot,
     kinds?.gorilla.armsKeepSwinging ?? pool.linkedCommandBypass,
     // The original's threshold a draw must reach: 200 less twice the chance in percent. A draw is at

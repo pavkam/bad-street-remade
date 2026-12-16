@@ -13,6 +13,7 @@ import {
   RECORDED_KINDS,
 } from './kind-numbers.mjs';
 import { recordedHeightFrame } from './recorded-height.mjs';
+import { lastHeightPhase } from './last-height-phase.mjs';
 import { selectorOfCue } from './cue-numbers.mjs';
 import { RECORDED_INTERACTIONS } from './hit-numbers.mjs';
 
@@ -324,7 +325,7 @@ export function legacySharedFields(shared) {
   return {
     jumpMomentum: shared.player?.jumpMomentum,
     linkedCommandBypass: shared.gorilla?.armsKeepSwinging,
-    verticalPhase: shared.effect?.verticalPhase,
+    verticalPhase: lastHeightPhase(shared),
     grannyThrowChancePercent: shared.granny?.throwChancePercent,
     facingSnapshot: shared.effect?.facingSnapshot,
     recovery: shared.effect?.recovery,

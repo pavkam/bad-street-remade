@@ -13,7 +13,8 @@ export class BasketballActor extends EffectActor {
     this.setInterruption(Interruption.ByNothing);
     const move = moves.throwBasketball;
 
-    this.chooseRandomHeightPhase();
+    const phase = this.chooseRandomHeightPhase();
+
     this.copyLinkedMovementFacing();
     this.leaveAtScreenEdge(() => this.removeParticle());
 
@@ -23,7 +24,7 @@ export class BasketballActor extends EffectActor {
         break;
       }
 
-      this.applyRandomHeightOffsetAndResetMotionPhase();
+      this.applyRandomHeightOffsetAndResetMotionPhase(phase);
       yield this.presentFrame(move.flight);
     } while (!this.strike(move.hit));
 
