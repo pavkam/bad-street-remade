@@ -1,3 +1,4 @@
+import type { PlayerOrdinal } from '../session/player-ordinal.js';
 import { numberTiles } from './font.js';
 import { hudInk, hudLayout } from './hud-layout.js';
 
@@ -22,11 +23,22 @@ export class HudShown {
    */
   private entryReading: { seconds: number | undefined; ink: number } | undefined = undefined;
 
+  /**
+   * The stage number the panels show: whose panel carries it (a player without a panel has the
+   * unassigned indicator) and the number; the other player's panel is blank. Undefined while no
+   * stage number is shown (the panel was just built, or the demo plays, which draws none).
+   */
+  stageNumber: { player: PlayerOrdinal; number: number } | undefined = undefined;
+  /** The player whose turn label is shown (the other panel's is blank); undefined while none is shown. */
+  turnPlayer: PlayerOrdinal | undefined = undefined;
+
   /** The status panel is rebuilt: the clock is blank and in the blank ink. */
   reset(): void {
     this.clockSeconds = undefined;
     this.clockInk = hudInk.blank;
     this.entryReading = undefined;
+    this.stageNumber = undefined;
+    this.turnPlayer = undefined;
   }
 
   /** A stage entry begins: the picture keeps the clock's reading and ink as they stand now until the street is in. */
