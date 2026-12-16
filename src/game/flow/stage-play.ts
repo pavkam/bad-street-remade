@@ -225,7 +225,10 @@ export class StagePlay {
 
       if (exhausted) {
         this.state.hud.resetClockFlash();
-        ({ returnToMenu } = await this.state.highScores.runHighScoreScreen(this.game.highScores));
+        ({ returnToMenu } = await this.state.highScores.runHighScoreScreen(
+          this.game.highScores,
+          session.active.score,
+        ));
       }
 
       const loser = session.active;

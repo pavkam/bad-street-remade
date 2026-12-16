@@ -328,17 +328,20 @@ async function highScoreInsertion() {
 
         session.mode = attract ? { kind: 'attract' } : { kind: 'players', count: 1 };
         setScore(session.active, score);
-        const result = await highScores.runHighScoreScreen({
-          renderFrame: async () => {},
-          loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color),
-          waitWithSceneUpdates: async () => ++waits === 5 && waitsReturn,
-          checkAttractExit: async () => false,
-          pollKey: () => undefined,
-          readNameKey: () => undefined,
-          // Released first, then pressed to accept the highlighted entry, then released.
-          readFire: () => ++fire === 2,
-          yieldInput: async () => {},
-        });
+        const result = await highScores.runHighScoreScreen(
+          {
+            renderFrame: async () => {},
+            loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color),
+            waitWithSceneUpdates: async () => ++waits === 5 && waitsReturn,
+            checkAttractExit: async () => false,
+            pollKey: () => undefined,
+            readNameKey: () => undefined,
+            // Released first, then pressed to accept the highlighted entry, then released.
+            readFire: () => ++fire === 2,
+            yieldInput: async () => {},
+          },
+          session.active.score,
+        );
 
         rows.push([
           attract,

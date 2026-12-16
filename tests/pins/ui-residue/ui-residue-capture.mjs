@@ -186,7 +186,7 @@ async function highScores() {
 
       game.highScores.collectHighScoreName = async (...taking) =>
         (entry = await collect(...taking));
-      const result = await game.highScores.runHighScoreScreen(services);
+      const result = await game.highScores.runHighScoreScreen(services, game.session.active.score);
 
       outcomes.push([
         points,
