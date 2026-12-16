@@ -363,13 +363,13 @@ function sessionInitialization() {
 
   for (const players of [0, 1, 2]) {
     const game = new GameComponents();
-    const { session, hud, renderer } = game;
+    const { session, renderer } = game;
 
     session.playerCount = players;
     setScore(session.active, 0x12_3456);
     setScore(session.alternate, 0x65_4321);
     setSeconds(session, 321);
-    hud.initializePlayerSessionState();
+    game.match.startGame();
     rows.push([
       players,
       session.active.lives,

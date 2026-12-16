@@ -246,7 +246,7 @@ export class BadstrGame {
       state.hud.markTimerTileCellsDirty();
       state.audio.playMusic();
       await this.menu.run();
-      state.hud.initializePlayerSessionState();
+      state.match.startGame();
       await this.stagePlay.playStages();
     }
   }
@@ -263,6 +263,6 @@ export class BadstrGame {
     state.scenes.resetSceneRendererState();
     state.scenes.initializeSceneResourceAndHudTemplate();
     state.renderer.renderingEnabled = true;
-    state.hud.initializePlayerSessionState();
+    state.match.startGame();
   }
 }
