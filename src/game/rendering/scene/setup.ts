@@ -6,7 +6,6 @@ import { TileGrid } from '../video-format.js';
 
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { StageDirector } from '../../world/stage.js';
-import type { SharedByKind } from '../../actors/shared-by-kind.js';
 import type { EntityPool } from '../../entities/pool.js';
 import type { ScreenLabels } from '../../ui/screen-labels.js';
 import type { PlayerSession } from '../../session/players.js';
@@ -30,7 +29,6 @@ const STREET_OVERLAY_FIRST_CELL = 184;
 export interface SceneSetupContext extends Pick<TileContext, 'invalidateTiles'> {
   readonly camera: Pick<StreetCamera, 'stepUnits' | 'resetViewport' | 'requestedUnitsPerUpdate'>;
   readonly entities: Pick<EntityPool, 'items' | 'free' | 'allSlots'>;
-  readonly sharedByKind: Pick<SharedByKind, 'player'>;
   readonly labels: ScreenLabels;
   readonly renderer: SceneRenderer;
   readonly session: Pick<PlayerSession, 'active' | 'mode' | 'activePlayerOrdinal'>;
@@ -45,18 +43,12 @@ export class SceneSetup {
     this.game.renderer.drawPropWithDoubledLines();
   }
 
-  resetStageAttackProgress(): void {
-    this.game.sharedByKind.player.jumpMomentum = 0;
-  }
-
   clearActorAndArtworkOwners(): void {
     this.game.renderer.edgeMask.forgetHolders();
 
     for (const entity of this.game.entities.allSlots()) {
       this.game.entities.free(entity);
     }
-
-    this.resetStageAttackProgress();
   }
 
   invalidateFirstSceneTileRow(): void {
