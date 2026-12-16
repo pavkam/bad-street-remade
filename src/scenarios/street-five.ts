@@ -5,8 +5,14 @@ import { granny } from '../game/actors/granny/granny.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { motorcyclist } from '../game/actors/motorcyclist/motorcyclist.js';
 import { scalper } from '../game/actors/scalper/scalper.js';
-import { fightCheckpointGuard } from './checkpoint-fight.js';
-import { fromLeft, fromRight, repeatedFromRight, slowFromRight, street } from '../street.js';
+import {
+  fightCheckpointGuard,
+  fromLeft,
+  fromRight,
+  repeatedFromRight,
+  slowFromRight,
+  street,
+} from '../street.js';
 
 const slowMafiosoWave = 23.61;
 const mafiosoCheckpointFight = 40.34;

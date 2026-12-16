@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { spriteFiles } from '../dist/game/actors/sheets.js';
+import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { decodeIndexedPng, encodeIndexedPng } from '../tools/build/indexed-png.mjs';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
@@ -84,7 +85,7 @@ const field = (bytes, offset, value, size = 4) => {
 test('the undamaged copy builds, and builds the artwork the game ships', async () => {
   const built = await builtWith(FIRST_SPRITE);
 
-  assert.equal(Object.keys(built.sprites).length, 120);
+  assert.equal(Object.keys(built.sprites).length, BUNDLED_ARTWORK.sprites.size);
   assert.equal(built.glyphs.length, 47);
 });
 

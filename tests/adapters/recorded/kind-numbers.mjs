@@ -54,10 +54,12 @@ export const RECORDED_PRESETS = [
   SpawnPreset.Bomb,
 ];
 
-/** The kind table as it was recorded: member names to numbers. */
+/** The kind table as it was recorded: member names to numbers (a kind added since is not in it). */
 export function recordedKindEnum() {
   return Object.fromEntries(
-    Object.entries(EntityKind).map(([name, kind]) => [name, kindNumber(kind)]),
+    Object.entries(EntityKind)
+      .filter(([, kind]) => RECORDED_KINDS.includes(kind))
+      .map(([name, kind]) => [name, kindNumber(kind)]),
   );
 }
 

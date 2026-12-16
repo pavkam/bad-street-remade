@@ -1,14 +1,15 @@
 /*
- * The scene picture, composed whole each frame: the panel's rows from its record on the scene's
+ * The scene picture, composed whole each frame: the panel's rows from its values on the scene's
  * background, the street from its panorama (or the stage's plain background), the text of the
- * screen, then every entity's sprite over them in draw order. Nothing is kept from the previous frame's picture except what the rules named
- * in `renderer.ts` and below say the original showed.
+ * screen, then every entity's sprite over them in draw order. Only what `renderer.ts` keeps (the
+ * sprite memory and the player's origin correction) comes from earlier frames.
  *
- * Verification: every picture the game presents on every recorded tape matches
- * the incremental compositor this replaced (repaint boxes, saved background cache, owner cells),
- * except the frames listed in tests/composition-exceptions.mjs.
+ * Every picture the game presents on the recorded tapes matches the incremental compositor this
+ * replaced, except the frames listed in tests/replays/composition-exceptions.mjs.
  */
+import { Ink } from '../palette.js';
 import { Screen } from '../screen.js';
+import { PLAYER_SLOT } from '../../entities/entity-slots.js';
 import { ActorSize, isSize } from '../../entities/street-room.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { Pose } from '../../actors/sheets.js';
@@ -25,7 +26,6 @@ import { fillPixels, keepBackdrop, lineOffset, type VideoBuffers } from '../vide
 import { paintHud } from './hud-paint.js';
 import { paintStreetLine } from './panorama.js';
 import type { SceneRenderer } from './renderer.js';
-import { SCENE_BACKGROUND_COLOR } from './setup.js';
 import { EVEN_ROW_MASK, SPRITE_DRAW_ORDER, SPRITE_MARGIN_ROWS } from './view.js';
 
 /** A sprite row drawn once (a prop without doubled lines) or on two picture lines. */
@@ -33,7 +33,6 @@ const SINGLE_LINE = 1;
 const DOUBLED_LINE = 2;
 /** Rule: sprites stand on a grid of eight world units across (the original placed them by half-byte columns). */
 const SPRITE_GRID_UNITS = 8;
-const PLAYER_SLOT = 0;
 /** The player's pose on the floor line moves its origin by this much; in the air there is no correction. */
 const PLAYER_POSE_ORIGIN_CORRECTION = 8;
 
@@ -331,7 +330,7 @@ export function composePicture(
   sprites: ReadonlyMap<string, IndexedBitmap>,
   buffers: VideoBuffers,
 ): void {
-  fillLines(buffers, 0, Screen.panelHeight, SCENE_BACKGROUND_COLOR);
+  fillLines(buffers, 0, Screen.panelHeight, Ink.blue);
   paintHud(renderer, sprites, buffers);
   paintStreet(renderer, buffers);
 

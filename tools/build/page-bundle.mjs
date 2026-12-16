@@ -11,7 +11,7 @@ export const inRoot = (path) => fileURLToPath(new URL(`../../${path}`, import.me
 export const GENERATED = {
   score: inRoot('dist/game/audio/compiled-score.js'),
   shippedScore: inRoot('dist/game/audio/compiled-score.shipped.js'),
-  streetPictures: inRoot('dist/game/rendering/scene/compiled-street-art.js'),
+  streetLengths: inRoot('dist/game/rendering/scene/compiled-street-lengths.js'),
   spriteSizes: inRoot('dist/game/actors/shared/compiled-sprite-sizes.js'),
   palette: inRoot('dist/game/rendering/compiled-palette.js'),
 };
@@ -23,6 +23,25 @@ export const bundleOptions = {
   sourcemap: true,
   logLevel: 'info',
   absWorkingDir: root,
+};
+
+/** The esbuild plugin that serves the generated modules (`GENERATED`) where the sources import their typed stubs. */
+export const authoredContent = {
+  name: 'authored-content',
+  setup(builder) {
+    builder.onResolve({ filter: /^\.\/compiled-street-lengths\.js$/ }, () => ({
+      path: GENERATED.streetLengths,
+    }));
+    builder.onResolve({ filter: /^\.\.?\/(?:.*\/)?compiled-palette\.js$/ }, () => ({
+      path: GENERATED.palette,
+    }));
+    builder.onResolve({ filter: /compiled-sprite-sizes\.js$/ }, () => ({
+      path: GENERATED.spriteSizes,
+    }));
+    builder.onResolve({ filter: /^\.\.?\/(?:.*\/)?compiled-score\.js$/ }, () => ({
+      path: GENERATED.shippedScore,
+    }));
+  },
 };
 
 /**
@@ -45,23 +64,7 @@ export async function bundlePage({
       shippedArtworkPlugin(root, spriteFiles),
       ...Object.entries(pictureFolders).map(([name, directory]) => pictureFolder(name, directory)),
       ...Object.entries(soundFolders).map(([name, directory]) => soundFolder(name, directory)),
-      {
-        name: 'authored-content',
-        setup(builder) {
-          builder.onResolve({ filter: /^\.\/compiled-street-art\.js$/ }, () => ({
-            path: GENERATED.streetPictures,
-          }));
-          builder.onResolve({ filter: /^\.\.?\/(?:.*\/)?compiled-palette\.js$/ }, () => ({
-            path: GENERATED.palette,
-          }));
-          builder.onResolve({ filter: /compiled-sprite-sizes\.js$/ }, () => ({
-            path: GENERATED.spriteSizes,
-          }));
-          builder.onResolve({ filter: /^\.\.?\/(?:.*\/)?compiled-score\.js$/ }, () => ({
-            path: GENERATED.shippedScore,
-          }));
-        },
-      },
+      authoredContent,
     ],
     outfile,
   });

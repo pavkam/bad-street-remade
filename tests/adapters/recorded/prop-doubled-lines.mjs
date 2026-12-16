@@ -5,13 +5,12 @@
 import { EntityAssets } from '../../../dist/game/entities/assets.js';
 import { ActorSize } from '../../../dist/game/entities/street-room.js';
 import { SceneRenderer } from '../../../dist/game/rendering/scene/renderer.js';
-import { SceneSetup } from '../../../dist/game/rendering/scene/setup.js';
 
 SceneRenderer.prototype.propDoubledLines = false;
 
 /** The renderer's state before the first scene: the prop's line count. */
-SceneSetup.prototype.resetSceneRendererState = function resetSceneRendererState() {
-  this.game.renderer.propDoubledLines = true;
+SceneRenderer.prototype.resetSceneRendererState = function resetSceneRendererState() {
+  this.propDoubledLines = true;
 };
 
 const initialize = EntityAssets.prototype.initializeEntityFromDescriptor;

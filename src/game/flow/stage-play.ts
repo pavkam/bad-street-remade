@@ -1,4 +1,3 @@
-import { SCENE_BACKGROUND_COLOR, STREET_GROUND_COLOR } from '../rendering/scene/setup.js';
 import { type Street, streetById } from '../streets/street.js';
 import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
@@ -8,9 +7,30 @@ import { EntityKind } from '../entities/kinds.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { GameParameters } from '../parameters.js';
-import { stageComplete, timeBonus } from '../ui/screen-text.js';
+import { stageComplete, stageStart, timeBonus } from '../ui/screen-text.js';
 import { Ink } from '../rendering/palette.js';
 import { LEAVE_KEY } from '../input/controls.js';
+
+/**
+ * The stage card: the stage number in the player's panel and, in a game that is played, the start
+ * message over the stage's background. False in the demo, which shows no message.
+ */
+export function showStageCard(state: Pick<GameComponents, 'renderer' | 'session'>): boolean {
+  const { renderer, session } = state;
+
+  if (session.mode.kind === 'attract') {
+    return false;
+  }
+
+  renderer.hudShown.stageNumber = {
+    player: session.activePlayerOrdinal,
+    number: session.active.stageNumber,
+  };
+
+  renderer.showText(stageStart(session.active.stageNumber), Ink.yellow);
+
+  return true;
+}
 
 /**
  * What happens after a frame: play goes on, the stage restarts, the game leaves for the menu, or the
@@ -33,7 +53,6 @@ type StagePlayContext = Pick<
     GameComponents,
     | 'session'
     | 'hud'
-    | 'scenes'
     | 'renderer'
     | 'entities'
     | 'camera'
@@ -46,6 +65,7 @@ type StagePlayContext = Pick<
     | 'score'
     | 'highScores'
     | 'entityAssets'
+    | 'beginScreen'
     | 'actors'
   >;
 };
@@ -76,17 +96,23 @@ export class StagePlay {
   private async enterStage(): Promise<FlowStep> {
     this.game.boundary(GameBoundary.StageSetup);
     this.state.hud.showPlayerTurnLabel();
-    this.state.scenes.prepareStageBackdrop();
+    this.state.beginScreen(Ink.blue);
 
     if ((await this.startDueStreet()) === 'to-menu') {
       return 'to-menu';
     }
 
     if (
-      this.state.scenes.prepareStageStartMessage() &&
+      showStageCard(this.state) &&
       (await this.game.waitWithSceneUpdates(GameParameters.stage.startMessageUpdates)) === 'to-menu'
     ) {
       return 'to-menu';
+    }
+
+    // Until the street has scrolled in, the panel shows the clock as it was, not the new street's
+    // full time. A key that leaves during the scroll leaves it so, for the menu.
+    if (!this.state.session.isDemo) {
+      this.state.renderer.hudShown.holdReading();
     }
 
     const street = this.resetStageState();
@@ -94,6 +120,8 @@ export class StagePlay {
     if ((await this.setUpStageScene(street)) === 'to-menu') {
       return 'to-menu';
     }
+
+    this.state.renderer.hudShown.releaseReading();
 
     if (this.state.audio.playing === SoundCueId.Knockdown) {
       this.state.audio.playMusic();
@@ -129,7 +157,6 @@ export class StagePlay {
   /** Reset the timer, entity pool, attack progress and spawn stream; returns the stage's street. */
   private resetStageState(): Street {
     if (!this.state.session.isDemo) {
-      this.state.renderer.hudShown.holdReading();
       this.state.session.startStageClock();
       this.state.hud.resetClockFlash();
       this.state.hud.showClock();
@@ -143,16 +170,11 @@ export class StagePlay {
 
   /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
   private async setUpStageScene(street: Street): Promise<FlowStep> {
-    this.state.stage.encounter.holdAtEnd();
-    this.state.camera.stepUnits = 0;
-    this.state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
+    this.state.beginScreen(Ink.darkGrey);
     const entryColumn = this.state.background.enterStreet(street);
 
-    this.state.renderer.backgroundColor = STREET_GROUND_COLOR;
     this.state.stage.advanceEncounters();
-    this.state.actionFrames.advanceEntityActionFrames(this.game.actions);
-    this.state.frames.showSelectedPoses();
-    this.state.entities.actorsMovedSincePicture = true;
+    this.advanceActors();
     const firstPlayableColumn = this.state.camera.beginPrefill(entryColumn);
 
     do {
@@ -166,7 +188,6 @@ export class StagePlay {
       }
     } while (this.state.camera.worldColumn < firstPlayableColumn);
 
-    this.state.renderer.hudShown.releaseReading();
     this.state.camera.stepUnits = 0;
 
     return 'continue';
@@ -300,11 +321,19 @@ export class StagePlay {
     }
   }
 
-  /** After a frame is shown: advance the actions and sprite frames and choose the next actions. */
-  private prepareNextFrame(): void {
+  /**
+   * The actions run and the poses they chose are shown. The actors have moved with that: until a
+   * picture has them, a step an action asked for is still theirs to take.
+   */
+  private advanceActors(): void {
     this.state.actionFrames.advanceEntityActionFrames(this.game.actions);
     this.state.frames.showSelectedPoses();
     this.state.entities.actorsMovedSincePicture = true;
+  }
+
+  /** After a frame is shown: the actors advance and choose their next actions. */
+  private prepareNextFrame(): void {
+    this.advanceActors();
     this.state.actors.prepareActions();
   }
 
@@ -331,7 +360,7 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    this.state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
+    this.state.beginScreen(Ink.blue);
 
     return 'continue';
   }

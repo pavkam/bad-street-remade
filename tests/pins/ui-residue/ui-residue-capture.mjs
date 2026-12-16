@@ -162,7 +162,7 @@ async function highScores() {
       let lastKey;
       const services = {
         async renderFrame() {},
-        loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color),
+        beginScreen: (color) => game.beginScreen(color),
         async waitWithSceneUpdates() {
           return 'continue';
         },

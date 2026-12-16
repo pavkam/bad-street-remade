@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { GameComponents } from '../dist/game/components.js';
-import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { firstStreet } from '../dist/scenarios/street-one.js';
 import { scheduleFixture } from './adapters/street-fixture.mjs';
 import { activeEncounter } from './adapters/engine-views.mjs';
@@ -23,7 +23,7 @@ const names = [
   'ten',
 ];
 
-for (const definition of ORIGINAL_STREETS.filter((d) => !selected || d.id === selected)) {
+for (const definition of ORIGINAL_TEN.filter((d) => !selected || d.id === selected)) {
   const entries = definition.checkpoints;
 
   test(`Street ${definition.id}: authored activation and restart entries`, () => {
@@ -77,7 +77,7 @@ test('native stage progression preserves the original variant order and rejects 
 
   for (const [variant, checkpoint] of [
     [0, 0],
-    [11, 0],
+    [255, 0],
     [1, 2],
     [2, 2],
     [3, 3],

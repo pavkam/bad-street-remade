@@ -15,7 +15,6 @@ import type { ActorSize } from '../entities/street-room.js';
 import type { ActorInteraction } from './actor.js';
 import type { ActorFamily, ActorKind } from './families.js';
 import type { HitDefinition } from './interactions.js';
-import type { FamilyNames } from './names.js';
 import type { ActorClass } from './registry.js';
 import {
   type FighterPoses,
@@ -81,8 +80,6 @@ interface EnemyDeclaration<
   readonly enters: Readonly<Partial<Record<EntrySide | 'start', Entrance>>>;
   /** The kinds it makes while it fights: the blade it swings, the purse it throws. */
   readonly companions?: readonly Companion[];
-  /** The impacts, signals and behaviours it brings that the game does not have. */
-  readonly names?: FamilyNames;
 }
 
 /** A kind that an enemy makes: it appears at its owner. */
@@ -245,7 +242,6 @@ export function enemy<
         },
         spawns,
         hits: Object.assign({}, ...all.map(({ hits }) => hits)) as Record<string, HitDefinition>,
-        ...(declaration.names === undefined ? {} : { names: declaration.names }),
         ...(pictures === undefined ? {} : { pictures }),
         ...(Object.keys(cues).length === 0 || sounds === undefined
           ? {}

@@ -12,6 +12,7 @@ const pins = {
     'captureAssetAllocation',
     'before the allocation rules were restated by name',
   ],
+  'hud-panel': ['captureHudPanel', 'fa1549de, with the tile-plane pins of the HUD still in place'],
   'entity-residue': ['captureEntityResidue', 'before the entity byte idioms were retyped'],
   geometry: ['captureGeometry', 'before geometry was restated in game units'],
   'props-play': ['captureProps', 'the thrown objects before they were one class each (948b6ea)'],

@@ -103,7 +103,7 @@ test('the game stops on a family cue it cannot place or that clashes', () => {
     assert.throws(() => checkFamilies([...FAMILIES, withSounds(sounds)]), message);
   }
 
-  const twin = { ...lurkers, kinds: {}, spawns: {}, hits: {}, names: {}, pictures: {} };
+  const twin = { ...lurkers, kinds: {}, spawns: {}, hits: {}, pictures: {} };
 
   assert.throws(
     () => checkFamilies([...FAMILIES, lurkers, twin]),

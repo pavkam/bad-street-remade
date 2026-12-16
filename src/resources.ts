@@ -1,5 +1,6 @@
 import built from 'badstr:artwork';
 import type { ActorFamily } from './game/actors/families.js';
+import { Panorama, type Panoramas } from './game/rendering/scene/panorama.js';
 
 export interface IndexedBitmap {
   readonly width: number;
@@ -18,6 +19,8 @@ export interface GameArtwork {
   sprites: ReadonlyMap<string, IndexedBitmap>;
   /** The status panel's bar pieces, by name (`HudPicture`). */
   hud: ReadonlyMap<string, IndexedBitmap>;
+  /** Every street picture, by its name (`assets/graphics/panoramas`). */
+  panoramas: Panoramas;
 }
 
 /** Where one picture's pixels are in the blob of a built module, and its size. */
@@ -38,6 +41,17 @@ export interface BuiltArtwork extends BuiltPictures {
   readonly glyphs: readonly PictureEntry[];
   readonly sprites: Readonly<Record<string, PictureEntry>>;
   readonly hud: Readonly<Record<string, PictureEntry>>;
+  readonly panoramas: Readonly<
+    Record<
+      string,
+      {
+        readonly opening: PictureEntry;
+        readonly patches: Readonly<
+          Record<string, PictureEntry & { readonly x: number; readonly y: number }>
+        >;
+      }
+    >
+  >;
   readonly splash: { readonly offset: number; readonly length: number };
   readonly title: PictureEntry;
 }
@@ -76,6 +90,24 @@ export function artworkOf(module: BuiltArtwork): GameArtwork {
     ),
     hud: new Map(
       Object.entries(module.hud).map(([name, entry]) => [name, pictureOf(module, entry)]),
+    ),
+    panoramas: new Map(
+      Object.entries(module.panoramas).map(([name, { opening, patches }]) => {
+        const { width, height, pixels } = pictureOf(module, opening);
+
+        return [
+          name,
+          {
+            opening: new Panorama(width, height, pixels),
+            patched: new Map(
+              Object.entries(patches).map(([entry, { x, y, ...picture }]) => [
+                entry,
+                new Panorama(width, height, pixels, { x, y, ...pictureOf(module, picture) }),
+              ]),
+            ),
+          },
+        ];
+      }),
     ),
   };
 }

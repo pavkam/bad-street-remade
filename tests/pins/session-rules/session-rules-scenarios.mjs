@@ -1,23 +1,17 @@
 import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 import { setScrollGate } from '../../adapters/engine-views.mjs';
-import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 // Serves session-rules.json: lives, progress, player switching and the stage counter (via adapters/session-probe.mjs).
+// The high-score entry, the leader's line and a new game's start moved to tests/pins/hud-panel (they read the panel's values).
 import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { trackCompletion } from '../../adapters/stage-completion.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
-import '../../adapters/recorded/edge-mask-row.mjs';
-import { planeWithHud } from '../../adapters/recorded/planes-of-hud.mjs';
-import { planeWithText } from '../../adapters/recorded/planes-of-text.mjs';
 import {
   additionOf,
   boundaryResponseHeldOf,
-  entryScoreOf,
   initializeStageTimerDigitsOf,
-  leaderCharactersOf,
-  nameTilesOf,
   progressOf,
   responseCountOf,
   scoreOf,
@@ -39,11 +33,8 @@ export async function sessionRuleScenarios() {
     stageClockTicks: stageClockTicks(),
     playerAlternation: playerAlternation(),
     lifecycle: await lifecycle(),
-    highScoreInsertion: await highScoreInsertion(),
-    sessionInitialization: sessionInitialization(),
     // The rows of the earlier timeBonus and hudScore scenarios that the plain score (#734) leaves as they were.
     timeBonusOutsideCorner: timeBonusMatrix(),
-    hudScoreDecimal: hudScore(),
   };
 }
 
@@ -312,103 +303,4 @@ function lifecycle() {
 
     return { rows: rows.length, digest: sha(rows) };
   })();
-}
-
-async function highScoreInsertion() {
-  const rows = [];
-
-  for (const attract of [false, true]) {
-    for (const score of [0, 1, 0x9_820, 0x9_821, 0x12_3456, 0x99_9999]) {
-      for (const waitsReturn of [false, true]) {
-        const game = new GameComponents();
-        const { session, highScores, renderer } = game;
-        let fire = 0;
-        let waits = 0;
-
-        session.mode = attract ? { kind: 'attract' } : { kind: 'players', count: 1 };
-        setScore(session.active, score);
-        const result = await highScores.runHighScoreScreen(
-          {
-            renderFrame: async () => {},
-            loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color),
-            waitWithSceneUpdates: async () =>
-              ++waits === 5 && waitsReturn ? 'to-menu' : 'continue',
-            checkAttractExit: async () => false,
-            pollKey: () => undefined,
-            readNameKey: () => undefined,
-            // Released first, then pressed to accept the highlighted entry, then released.
-            readFire: () => ++fire === 2,
-            yieldInput: async () => {},
-          },
-          session.active.score,
-        );
-
-        rows.push([
-          attract,
-          score,
-          waitsReturn,
-          { returnToMenu: result.step === 'to-menu', inserted: result.inserted },
-          waits,
-          scoreOf(session.active),
-          rowsWithSpare(highScores.table).map(entryScoreOf),
-          rowsWithSpare(highScores.table).map((entry) => nameTilesOf(entry.name).join(':')),
-          sha(planeWithHud(renderer, planeWithText(renderer))),
-        ]);
-      }
-    }
-  }
-
-  return { rows: rows.length, digest: sha(rows) };
-}
-
-function hudScore() {
-  const rows = [];
-
-  for (const ordinal of [0, 1, 2]) {
-    // The score 0x0a_0b0c of the earlier scenario has places above nine: only the corner made one.
-    const scores = [0, 5, 0x10, 0x1_234, 0x45_2301, 0x99_9999];
-
-    for (const score of scores) {
-      for (const players of [0, 1, 2]) {
-        const game = new GameComponents();
-        const { session, hud, renderer } = game;
-
-        session.playerCount = players;
-        session.activePlayerOrdinal = ordinal;
-        setScore(session.active, score);
-        hud.showActivePlayerScore();
-        hud.showHighScoreLeader();
-        rows.push([ordinal, score, players, leaderCharactersOf(hud), sha(planeWithHud(renderer))]);
-      }
-    }
-  }
-
-  return { rows: rows.length, digest: sha(rows) };
-}
-
-function sessionInitialization() {
-  const rows = [];
-
-  for (const players of [0, 1, 2]) {
-    const game = new GameComponents();
-    const { session, renderer } = game;
-
-    session.playerCount = players;
-    setScore(session.active, 0x12_3456);
-    setScore(session.alternate, 0x65_4321);
-    setSeconds(session, 321);
-    game.match.startGame(game.match.players.mode);
-    rows.push([
-      players,
-      session.active.lives,
-      session.alternate.lives,
-      scoreOf(session.active),
-      scoreOf(session.alternate),
-      session.activePlayerOrdinal,
-      secondsOf(session),
-      sha(planeWithHud(renderer)),
-    ]);
-  }
-
-  return rows;
 }
