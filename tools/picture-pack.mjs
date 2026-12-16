@@ -2,20 +2,19 @@
 // as a module: `import pictures from '<module>'` is the index with a `data` field that is the blob
 // (esbuild's binary loader embeds it), so no picture is decoded again in the page.
 
-/** Collects the pixels of pictures into one blob, and their palettes without repeats. */
+/** Collects the pixels of pictures into one blob. */
 export class PicturePacker {
   #chunks = [];
   #length = 0;
-  #palettes = [];
 
-  /** Add a picture; the entry says where its pixels are and which palette it has. */
-  add({ width, height, pixels, palette }) {
+  /** Add a picture; the entry says its size and where its pixels are. */
+  add({ width, height, pixels }) {
     const offset = this.#length;
 
     this.#chunks.push(pixels);
     this.#length += pixels.length;
 
-    return { width, height, palette: this.#paletteId(palette), offset };
+    return { width, height, offset };
   }
 
   /** Add pixels that are not a picture (the splash's black and white pixels): their offset and count. */
@@ -28,20 +27,7 @@ export class PicturePacker {
     return { offset, length: pixels.length };
   }
 
-  #paletteId(palette) {
-    const key = JSON.stringify(palette);
-    const found = this.#palettes.findIndex((known) => JSON.stringify(known) === key);
-
-    if (found >= 0) {
-      return found;
-    }
-
-    this.#palettes.push(palette);
-
-    return this.#palettes.length - 1;
-  }
-
-  /** The blob and the palettes, for the module that serves them. */
+  /** The blob, for the module that serves it. */
   finish() {
     const data = new Uint8Array(this.#length);
     let at = 0;
@@ -51,7 +37,7 @@ export class PicturePacker {
       at += chunk.length;
     }
 
-    return { data, palettes: this.#palettes };
+    return { data };
   }
 }
 

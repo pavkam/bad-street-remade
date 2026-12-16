@@ -46,15 +46,7 @@ export async function readPictureFolder(directory) {
 
         checkGameColours(picture, path, palette);
 
-        return [
-          name,
-          {
-            width: picture.width,
-            height: picture.height,
-            pixels: picture.pixels,
-            palette: picture.palette,
-          },
-        ];
+        return [name, { width: picture.width, height: picture.height, pixels: picture.pixels }];
       }),
     ),
   );
@@ -74,8 +66,8 @@ export function pictureFolder(name, directory) {
         packer.add(bitmap),
       ]),
     );
-    const { data, palettes } = packer.finish();
+    const { data } = packer.finish();
 
-    return { data, fields: { palettes, pictures } };
+    return { data, fields: { pictures } };
   });
 }
