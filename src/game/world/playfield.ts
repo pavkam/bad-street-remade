@@ -116,8 +116,11 @@ export const STREET_LINE_ROW = 227;
 /** The floor row: where an actor whose artwork hangs above nothing (the player) stands and starts. */
 export const FLOOR_ROW = 236;
 
-/** The rows a flying piece falls in one step; each step takes one of them at random. */
-export const FLYING_PIECE_DROPS = [18, 14, 10, 6] as const;
+/** The rows a flying piece falls in one step, from the quickest fall to the slowest. */
+const FLYING_PIECE_DROP = { quickest: 18, quick: 14, slow: 10, slowest: 6 } as const;
+
+/** The same, as the list each step takes one of at random. */
+export const FLYING_PIECE_DROPS: readonly number[] = Object.values(FLYING_PIECE_DROP);
 
 /** The row an actor stands on: the street line less what its picture hangs above it, or the floor row. */
 export function standingRow(hangsAbove: number | undefined): number {
