@@ -1,8 +1,7 @@
 import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
 import { linkedOf } from '../../entities/pool.js';
-import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
-import { Facing } from '../../entities/motion-rules.js';
+import { Impact, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorFrame, ActorSequence, LinkedSpawn, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
@@ -18,12 +17,6 @@ export class KarateGuyActor extends CombatantActor {
 
   /** Not lifted, staggered or knocked back. */
   protected override readonly unanswered = [Impact.Lift, Impact.Stagger, Impact.Knockback];
-
-  override timeoutResponse(): ActionSelection {
-    return this.select(this.exit.bind(this), 'timeout', {
-      facingOnRefresh: Facing.Left,
-    });
-  }
 
   protected *approach(): ActorSequence {
     this.react('always', () => this.isPlayerWithinMarginalReach(), {
@@ -143,7 +136,7 @@ export class KarateGuyActor extends CombatantActor {
     yield this.presentFrame(followThrough);
   }
 
-  protected *exit(): ActorSequence {
+  protected override *whenTimedOut(): ActorSequence {
     for (;;) {
       this.setInterruption(Interruption.ByNothing);
       this.face('left');

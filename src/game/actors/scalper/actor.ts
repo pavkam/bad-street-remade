@@ -32,10 +32,8 @@ export abstract class ScalperBaseActor extends Actor {
     }
   }
 
-  override timeoutResponse(): ActionSelection {
-    return this.select(this.patrol.bind(this), 'timeout', {
-      facingOnRefresh: Facing.Left,
-    });
+  protected override *whenTimedOut(): ActorSequence {
+    yield* this.patrol();
   }
 
   protected watchForPlayer(): void {
