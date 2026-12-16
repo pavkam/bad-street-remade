@@ -88,7 +88,7 @@ export function makeStomper(
     },
     spawns: { [STOMPER_PRESET]: STOMPER_SPAWN },
     hits: {
-      [STOMP_HIT]: { impact: Impact.Low, height: -40, near: 10, far: 60, damage: 1 },
+      [STOMP_HIT]: { impact: Impact.Low, height: 40, near: 10, far: 60, damage: 1 },
     },
     pictures,
     sounds: {

@@ -158,7 +158,7 @@ function makeHopper(pictures, artScale) {
       [ids.presets.spark]: { role: ids.kinds.spark, health: 1, entry: ENTER_AT_OWNER },
     },
     hits: {
-      [ids.hits.spark]: { impact: Impact.Combination, height: -40, near: 0, far: 20, damage: 1 },
+      [ids.hits.spark]: { impact: Impact.Combination, height: 40, near: 0, far: 20, damage: 1 },
     },
     pictures,
   };

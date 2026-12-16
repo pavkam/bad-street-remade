@@ -272,7 +272,7 @@ Pose anchors, hurt boxes and drawn sizes are world units too, whatever resolutio
 | `anchor`                    | world units from the picture's left edge                                            | Where the actor's origin is in the picture when it faces right; facing left mirrors around it. Put it under the feet.                                                                                                                                                                        |
 | `hurt` `near`/`far`         | world units along the facing from the origin                                        | The body a hit can land on: `near` to `far` ahead (a negative `near` reaches behind).                                                                                                                                                                                                        |
 | `hurt` `floor`/`ceiling`    | rows above the ground                                                               | The body's lowest and highest point: a standing figure `24` to `80`, one lying down `4` to `26`.                                                                                                                                                                                             |
-| hit `height`, `near`, `far` | rows (negative is above the ground), world units along the facing from the anchor   | Where a strike reaches; it lands when it overlaps a `hurt` box (section 3).                                                                                                                                                                                                                  |
+| hit `height`, `near`, `far` | world units above the ground (up is positive), world units along the facing         | Where a strike reaches; it lands when it overlaps a `hurt` box (section 3).                                                                                                                                                                                                                  |
 | `timeoutSeconds`            | seconds, in multiples of 0.32                                                       | An enemy's timer counts down once every 16 updates, so a time that is not a whole number of those steps (`0.32 s` = 16 of 50 updates) is refused with an error that says so (`GameParameters.entities.timeoutStepUpdates`). The shipped ones are 4.8, 6.4, 9.6, 12.8, 25.6 and 28.8 seconds. |
 | `enemyReach` of the street  | world units                                                                         | How near the player must be before a shipped enemy acts on it (`isPlayerWithinStageReach()`; `isPlayerWithinMarginalReach()` adds 16). An enemy of your own may use it or its own distance (`horizontalPlayerDistance()`).                                                                   |
 
@@ -320,19 +320,19 @@ To see an arc, play the move alone and read the rows: `traceMove` in [`tests/ada
 A hit is what an attack reaches and does. A family declares it signed, in `hits` (section 6):
 
 ```ts
-[BRAWLER_HIT]: { impact: Impact.Combination, height: -40, near: 24, far: 50, damage: 1 }
+[BRAWLER_HIT]: { impact: Impact.Combination, height: 40, near: 24, far: 50, damage: 1 }
 ```
 
 - Reach is in world units (see Terms) measured from the attacker, along the way it faces, from the anchor of its
   current drawing. `near` and `far` are the horizontal reach (positive is ahead; a negative `near`
-  starts behind the anchor). `height` is the vertical reach from the ground position, and **screen
-  height grows downward, so above the ground is negative**. It is one height, or a range
-  `{ top: -80, bottom: -20 }` that lands on any target whose hurt box it overlaps (one height is the
+  starts behind the anchor). `height` is the vertical reach above the ground position (up is positive, as a
+  hurt box's `floor` and `ceiling` are). It is one height, or a range
+  `{ top: 80, bottom: 20 }` that lands on any target whose hurt box it overlaps (one height is the
   range whose ends meet). Positions move on the rule grid of two world units (`RULE_GRID_UNITS`), so a
   horizontal boundary between two grid lines acts like the next grid line to the right: facing right a reach
   from 15 acts as from 16 and one to 51 as to 52, facing left (distances run leftwards) 15 acts as 14 and
   51 as 50. Write even distances and the question does not arise (`tests/strike-ranges.test.mjs` pins it);
-  heights are rows and may be any whole number. `tests/adapters/strike-probe.mjs` (`strikeWindow`,
+  heights may be any whole number. `tests/adapters/strike-probe.mjs` (`strikeWindow`,
   `approachLands`) shows where a hit lands on a pose and whether a walker at a given speed can
   step over its window; the attacker may be any entity, a thrown object included.
 - Write the numbers signed, as above. `interactionsOf(families)` hands them on as the engine reads them (`InteractionDefinition`:
@@ -589,7 +589,7 @@ const BRAWLER = {
     },
   },
   hits: {
-    [BRAWLER_HIT]: { impact: Impact.Combination, height: -40, near: 24, far: 50, damage: 1 },
+    [BRAWLER_HIT]: { impact: Impact.Combination, height: 40, near: 24, far: 50, damage: 1 },
   },
 };
 new GameComponents(random, { families: [...FAMILIES, BRAWLER] });

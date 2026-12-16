@@ -40,7 +40,7 @@ test('a family that brings the next kind, preset and hit is accepted', () => {
     kinds: { [kind]: kindEntry },
     spawns: { extra: spawn(kind) },
     hits: {
-      spark: { impact: Impact.Combination, height: -40, near: 0, far: 40, damage: 1 },
+      spark: { impact: Impact.Combination, height: 40, near: 0, far: 40, damage: 1 },
     },
   };
 
