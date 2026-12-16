@@ -101,8 +101,8 @@ function makeHopper(pictures, artScale) {
     },
     jump: {
       crouch: step(poses.Crouch, { hold: 2, ground: true, stop: true }),
-      ascent: [-14, -8, -4, -2, 0].map((shift) => step(poses.Jump, { shift, speed: 6 })),
-      descent: [2, 4, 8, 14].map((shift) => step(poses.StepNear, { shift, speed: 6 })),
+      ascent: [14, 8, 4, 2, 0].map((shift) => step(poses.Jump, { shift, speed: 6 })),
+      descent: [-2, -4, -8, -14].map((shift) => step(poses.StepNear, { shift, speed: 6 })),
       land: step(poses.Crouch, { hold: 2, ground: true, stop: true }),
     },
     spark: {

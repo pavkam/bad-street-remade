@@ -102,7 +102,7 @@ export function makeLurker(
     },
     pounce: {
       crouch: step(poses.CrawlLow, { hold: 2, ground: true, stop: true }),
-      leap: [-10, -6, -2, 2, 6, 10].map((shift) => step(poses.Pounce, { shift, speed: 8 })),
+      leap: [10, 6, 2, -2, -6, -10].map((shift) => step(poses.Pounce, { shift, speed: 8 })),
       land: step(poses.CrawlWide, { hold: 3, ground: true, stop: true }),
     },
     stagger: [step(poses.Stagger, { hold: 6, stop: true })],
