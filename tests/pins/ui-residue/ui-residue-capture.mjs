@@ -133,7 +133,7 @@ function players() {
     chain,
     // The original's 20-byte spawn record per player, which the game no longer keeps (nothing reads it).
     spawnMemoryLength: 20,
-    menuStageCharacter: menuStageOf(game.session),
+    menuStageCharacter: menuStageOf(game.labels),
   };
 }
 

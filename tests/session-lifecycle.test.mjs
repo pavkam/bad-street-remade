@@ -119,7 +119,7 @@ for (const graphics of ['cga', 'ega']) {
           assert.equal(session.mode.kind, 'attract');
 
           if (cause === 'countdown') {
-            session.demoPollsLeft = 1;
+            game.attract.pollsLeft = 1;
           }
 
           if (cause === 'death') {

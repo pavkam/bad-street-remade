@@ -122,7 +122,7 @@ async function menuSelections() {
     let record;
 
     await runSession('cga', (name, game) => {
-      const { session, input } = game.components;
+      const { session, input, labels } = game.components;
 
       if (name === 'menu.ready') {
         const key = script[step++];
@@ -137,12 +137,12 @@ async function menuSelections() {
           session.alternate.streetId,
           stageNumberOf(session.active),
           stageNumberOf(session.alternate),
-          menuStageOf(session),
+          menuStageOf(labels),
           session.playerCount,
           deviceIndexOf(input),
           session.furthestStreetId,
-          menuPlayerMarkerOf(session),
-          menuDeviceMarkerOf(session),
+          menuPlayerMarkerOf(labels),
+          menuDeviceMarkerOf(labels),
         ];
 
         return true;

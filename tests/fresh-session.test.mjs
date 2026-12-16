@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
+import { AttractDemo } from '../dist/game/flow/attract-demo.js';
+import { TitleMenu } from '../dist/game/flow/title-menu.js';
 import { scoreOf } from './adapters/session-probe.mjs';
 import { byteOfCompletion } from './adapters/stage-completion.mjs';
 
@@ -36,10 +38,19 @@ test('a newly built game has the session state that the deleted reset left', () 
   assert.equal(session.updatesToNextStageSecond, fresh.updatesToNextStageSecond);
   assert.equal(session.furthestStreetId, fresh.furthestStreetId);
   assert.deepEqual([{ ...purse.of(1) }, { ...purse.of(2) }], fresh.purse);
-  assert.equal(session.savedPlayerCountBeforeDemo, fresh.savedPlayerCount);
-  assert.equal(session.menuIdlePolls, fresh.menuIdlePolls);
-  assert.equal(session.demoPollsLeft, fresh.demoPollsLeft);
-  assert.equal(session.playerCount, fresh.playerCount);
+  // No game yet: the number of players was 0, which is the demo's mode.
+  assert.equal(fresh.playerCount, 0);
+  assert.deepEqual(session.mode, { kind: 'attract' });
+});
+
+test('the menu and the demo start with no idle polls and no demo polls left', () => {
+  // These two were session cells (and the saved player count, which the menu's own choice replaces);
+  // the title menu and the demo hold them now, built at zero like the reset left them.
+  assert.equal(fresh.menuIdlePolls, 0);
+  assert.equal(fresh.demoPollsLeft, 0);
+  assert.equal(fresh.savedPlayerCount, 0);
+  assert.equal(new TitleMenu({}).idlePolls, 0);
+  assert.equal(new AttractDemo({}).pollsLeft, 0);
 });
 
 test('the one field the reset changed from its built value is the live stage number', () => {

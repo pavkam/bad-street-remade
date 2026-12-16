@@ -17,7 +17,7 @@ test('a game that has not started cannot swap players, and starting one fixes th
     const game = new GameComponents();
     const { session } = game;
 
-    session.playerCount = players;
+    session.mode = players === 0 ? { kind: 'attract' } : { kind: 'players', count: players };
 
     assert.equal(session.activePlayerOrdinal, PlayerOrdinal.None);
     assert.equal(session.switchPlayerState(), false);

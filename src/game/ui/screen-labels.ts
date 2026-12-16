@@ -8,6 +8,10 @@ export class ScreenLabels {
   turnPlayer = 1;
   /** The stage number the "STAGE nn" label shows. */
   labelledStageNumber = 0;
+  /** The street the menu shows as chosen, counted from zero (the menu numbers streets from one). */
+  menuStreet = 0;
+  /** The player count the menu shows as chosen; "PLAYER" takes an S unless it is one. */
+  menuPlayers = 1;
   /** The leader's initials; "TOP" until a score is on the table. */
   leaderName = 'TOP';
 }

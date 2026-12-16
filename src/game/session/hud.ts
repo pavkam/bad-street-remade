@@ -24,7 +24,6 @@ export type GameHudContext = TileContext &
       | 'alternate'
       | 'players'
       | 'activePlayerOrdinal'
-      | 'playerCount'
       | 'isTwoPlayerGame'
       | 'stageSecondsRemaining'
     >;
@@ -265,7 +264,7 @@ export class GameHud {
     session.active.lives = GameParameters.player.startingLives;
     session.alternate.lives = GameParameters.player.startingLives;
 
-    if (session.playerCount !== 1) {
+    if (session.isTwoPlayerGame) {
       this.drawLivesOn(hudLayout.playerTwo, session.alternate.lives);
     } else {
       drawScreenText(this.game, screenText.blankPanel, hudLayout.singlePlayerBlank);
@@ -282,7 +281,7 @@ export class GameHud {
   }
 
   private drawStartingScores(): void {
-    if (this.game.session.playerCount !== 1) {
+    if (this.game.session.isTwoPlayerGame) {
       this.view.showScore(hudLayout.playerTwo.score, this.game.session.alternate.score);
     }
 

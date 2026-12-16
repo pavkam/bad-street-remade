@@ -90,7 +90,7 @@ async function observe(graphics, scenario) {
 
   if (scenario.attract) {
     session.mode = { kind: 'attract' };
-    session.demoPollsLeft = scenario.attract;
+    game.attract.pollsLeft = scenario.attract;
   }
 
   const score = scenario.ranked ? 0x34_5678 : 0;
@@ -127,7 +127,7 @@ async function observe(graphics, scenario) {
     tones,
     pixels: frames.digest('base64'),
     sound: sound.digest('base64'),
-    attract: session.demoPollsLeft,
+    attract: game.attract.pollsLeft,
   };
 }
 

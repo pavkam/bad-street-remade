@@ -259,7 +259,7 @@ export class BadstrGame {
     resetSessionWorkspace(state);
     state.renderer.response.holdStreetEdge();
     state.session.offerOpeningStreets();
-    state.session.playerCount = 1;
+    state.session.playGame(1);
     state.scenes.resetSceneRendererState();
     state.scenes.initializeSceneResourceAndHudTemplate();
     state.renderer.renderingEnabled = true;
