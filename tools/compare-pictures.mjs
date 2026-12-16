@@ -1,14 +1,21 @@
-// Records, or checks, a digest of every picture the game presents on every tape in both profiles.
-// Usage: node tests/prototypes/full-redraw/oracle.mjs record|check <directory> [tape...]
-// "record" runs the code it sits in and writes <directory>/<tape>-<profile>.json; "check" replays and
-// lists the presents whose digest differs from the recorded one (grouped by stage frame).
+// Records, or checks, a digest of every picture the game presents on every tape in both profiles:
+// the way to show that a change leaves what the page displays exactly as it was.
+// Usage: node tools/compare-pictures.mjs record|check <directory> [tape...]
+// "record" runs the build it sits in (dist/) and writes <directory>/<tape>-<profile>.json; "check"
+// replays and lists the presents whose digest differs from the recorded one (by stage frame).
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { replay } from '../../replays/controller.mjs';
-import { scenarios } from '../../replays/scenarios.mjs';
+import { replay } from '../tests/replays/controller.mjs';
+import { scenarios } from '../tests/replays/scenarios.mjs';
 
 const [command, directory, ...wanted] = process.argv.slice(2);
-const random = JSON.parse(readFileSync(new URL('../../replays/random.json', import.meta.url)));
+const random = JSON.parse(readFileSync(new URL('../tests/replays/random.json', import.meta.url)));
+
+if ((command !== 'record' && command !== 'check') || directory === undefined) {
+  console.error('Usage: node tools/compare-pictures.mjs record|check <directory> [tape...]');
+  process.exit(2);
+}
+
 let total = 0;
 let mismatched = 0;
 
