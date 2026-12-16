@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { activeEncounter } from './adapters/engine-views.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
+import { stageOutcomeOf } from './adapters/session-probe.mjs';
+import { GameComponents } from '../dist/game/components.js';
 
 // The player is downed first; the last opponent goes while they fall, so the clear delay is running
 // when the life is lost. The game starts the delay, loses the life and enters the next street itself.
@@ -80,3 +82,60 @@ for (const street of [5, 10]) {
     });
   });
 }
+
+/** Player one loses a life with their street in `completion`; the game's own step runs. */
+async function playerOneLosesALife(completion) {
+  const game = new GameComponents(() => 0);
+  const { session } = game;
+
+  session.playGame(2);
+  session.startGame();
+  session.selectStartingStage(3);
+  session.players.forEach((player) => {
+    player.lives = 3;
+  });
+  session.active.completion = completion;
+  game.entities.player.role = undefined;
+  const lose = () =>
+    stageOutcomeOf(game, {
+      pollKey: () => undefined,
+      redrawLives() {},
+      markTimerTilesDirty() {},
+      enterHighScore: async () => ({ returnToMenu: false }),
+    });
+
+  assert.equal(await lose(), 'restart-stage');
+  assert.equal(session.activePlayerOrdinal, 2);
+
+  return { session, lose, one: session.players[0], two: session.players[1] };
+}
+
+// A street is won from the moment its last opponent is gone, and it is the player who lost the life
+// who leaves it: the hand-over does not move that to the other player.
+test('a life lost in the clear delay wins the street for the player who lost it', async () => {
+  const { one, two } = await playerOneLosesALife({ kind: 'clearing', remaining: 12 });
+
+  assert.deepEqual(one.completion, { kind: 'cleared' });
+  assert.deepEqual(two.completion, { kind: 'not-started' });
+});
+
+test('a life lost before the last opponent is gone leaves the street to be played again', async () => {
+  const { one } = await playerOneLosesALife({ kind: 'held' });
+
+  assert.deepEqual(one.completion, { kind: 'held' });
+});
+
+// The time bonus is for the turn in which the street was reached: after a hand-over it is gone.
+test('a street won with the last breath pays no time bonus when the turn comes back', async () => {
+  const { session, lose, one, two } = await playerOneLosesALife({
+    kind: 'clearing',
+    remaining: 12,
+  });
+
+  one.earnsTimeBonus = true;
+  two.completion = { kind: 'held' };
+  assert.equal(await lose(), 'restart-stage');
+  assert.equal(session.active, one);
+  assert.deepEqual(one.completion, { kind: 'cleared' });
+  assert.equal(one.earnsTimeBonus, false);
+});

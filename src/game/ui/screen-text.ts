@@ -45,8 +45,7 @@ function centred(cells: number): number {
 
 // ---- Live values -------------------------------------------------------------------------------
 
-/** The menu numbers streets from one; `menuStreet` is the zero-based street. */
-const street: LiveGlyph = (game) => digitTile(game.labels.menuStreet + 1);
+const street: LiveGlyph = (game) => digitTile(game.labels.menuStreet);
 const playerCount: LiveGlyph = (game) => digitTile(game.labels.menuPlayers);
 /** "PLAYER" takes an S unless exactly one player is chosen. */
 const plural: LiveGlyph = (game) =>

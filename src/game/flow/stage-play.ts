@@ -78,7 +78,7 @@ export class StagePlay {
     this.state.hud.showPlayerTurnLabel();
     this.state.scenes.prepareStageBackdrop();
 
-    if ((await this.leaveClearedStage()) === 'to-menu') {
+    if ((await this.startDueStreet()) === 'to-menu') {
       return 'to-menu';
     }
 
@@ -105,17 +105,23 @@ export class StagePlay {
     return 'continue';
   }
 
-  /** After a cleared stage, show its time bonus and advance the stage state; 'to-menu' when a key leaves. */
-  private async leaveClearedStage(): Promise<FlowStep> {
-    if (this.state.session.active.completion.kind !== 'clearing') {
-      return 'continue';
-    }
+  /**
+   * The street this entry plays: a new game's first, the next one after a cleared street (with the
+   * time bonus, if the player earns it), or the same one again. 'to-menu' when a key leaves.
+   */
+  private async startDueStreet(): Promise<FlowStep> {
+    const { session } = this.state;
+    const { completion, earnsTimeBonus } = session.active;
 
-    if (this.state.session.hasPassedStage && (await this.awardRemainingTimeBonus()) === 'to-menu') {
-      return 'to-menu';
-    }
+    if (completion.kind === 'not-started') {
+      session.startFirstStreet();
+    } else if (completion.kind === 'cleared') {
+      if (earnsTimeBonus && (await this.awardRemainingTimeBonus()) === 'to-menu') {
+        return 'to-menu';
+      }
 
-    this.state.session.advanceStageState();
+      session.advanceStageState();
+    }
 
     return 'continue';
   }
@@ -223,13 +229,18 @@ export class StagePlay {
         ({ returnToMenu } = await this.state.highScores.runHighScoreScreen(this.game.highScores));
       }
 
+      const loser = session.active;
+
       session.switchPlayerState();
 
       if (session.gameOver) {
         return 'attract';
       }
 
-      this.leaveStage();
+      // It is the player who lost the life that leaves the street, also when the turn has passed:
+      // one who had already won it goes on to the next street when their turn comes back.
+      session.leaveStage(loser);
+      this.resetStageScreen();
 
       return returnToMenu ? 'attract' : 'restart-stage';
     }
@@ -242,20 +253,20 @@ export class StagePlay {
       return 'continue';
     }
 
-    this.leaveStage();
+    session.leaveStage();
+    this.resetStageScreen();
 
     return 'restart-stage';
   }
 
-  /** A stage is over: its flying pieces stop, the street's edge holds, the clock panel is redrawn. */
-  private leaveStage(): void {
+  /** A stage is over: its flying pieces stop, the street's edge holds, the clock shows lit. */
+  private resetStageScreen(): void {
     for (const entity of this.state.entities.allSlots()) {
       entity.motion.updatesLeft = 0;
     }
 
     this.state.renderer.response.clear();
     this.state.renderer.response.holdStreetEdge();
-    this.state.session.leaveStage();
     this.state.hud.resetClockFlash();
   }
 
