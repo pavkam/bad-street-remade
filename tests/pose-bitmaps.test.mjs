@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { decodeIndexedPng } from '../tools/indexed-png.mjs';
 import { actorPoses, sharedSheets } from '../dist/game/actors/sheets.js';
 
 // Why only width and height are read from the bitmaps: every sprite bitmap is cropped to its
@@ -8,19 +9,23 @@ import { actorPoses, sharedSheets } from '../dist/game/actors/sheets.js';
 // body (hurt box), the origin (anchor, bearing) or the ground line (bottomInset) is. Measured over
 // all poses: hurt.near/far/floor/ceiling, anchor and bearing match no function of the picture (see
 // docs/authoring-enemies.md); those values are authored game data.
+const TRANSPARENT = 255;
 const SPRITES = new URL('../assets/graphics/sprites/', import.meta.url);
 
 function opaqueBox(file) {
-  const bytes = readFileSync(new URL(file, SPRITES));
-  const offset = bytes.readUInt32LE(10);
-  const width = bytes.readInt32LE(18);
-  const rows = Math.abs(bytes.readInt32LE(22));
-  const stride = Math.ceil(width / 4) * 4;
+  const {
+    width,
+    height: rows,
+    pixels,
+  } = decodeIndexedPng(
+    new Uint8Array(readFileSync(new URL(file.replace(/\.bmp$/, '.png'), SPRITES))),
+    file,
+  );
   const box = { left: width, right: -1, top: rows, bottom: -1 };
 
   for (let row = 0; row < rows; row++) {
     for (let x = 0; x < width; x++) {
-      if (bytes[offset + row * stride + x] !== 0) {
+      if (pixels[row * width + x] !== TRANSPARENT) {
         box.left = Math.min(box.left, x);
         box.right = Math.max(box.right, x);
         box.top = Math.min(box.top, row);

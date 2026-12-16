@@ -32,12 +32,12 @@ export function readImage(filename, bounds) {
  * drew. A game colour shown twice (the second light red) is the one file colour.
  */
 export function fileColours(pixels) {
-  return Buffer.from(pixels, (pixel) => FILE_RGB.indexOf(GAME_RGB[pixel]));
+  return Buffer.from(Uint8Array.from(pixels, (pixel) => FILE_RGB.indexOf(GAME_RGB[pixel])));
 }
 
 /** The game's index of each colour of the original's numbering: the first slot that shows it. */
 export function gameIndices(pixels) {
-  return Buffer.from(pixels, (pixel) => GAME_RGB.indexOf(FILE_RGB[pixel]));
+  return Buffer.from(Uint8Array.from(pixels, (pixel) => GAME_RGB.indexOf(FILE_RGB[pixel])));
 }
 
 export function writeImage(filename, width, height, pixels) {

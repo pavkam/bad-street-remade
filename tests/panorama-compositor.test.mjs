@@ -111,7 +111,8 @@ for (const level of [1, 6]) {
           // the covered sprite and the checkpoint background are both black.
           const behindActor = (94 - 32) * panorama.width + start + 135;
 
-          pixels.fill(5, behindActor, behindActor + 2);
+          // Magenta, the game's index 4.
+          pixels.fill(4, behindActor, behindActor + 2);
           expected = ink === 3 ? [0, 170, 170, 255] : [0, 0, 0, 255];
           renderer.street = {
             firstColumn,
