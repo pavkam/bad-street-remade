@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
@@ -8,21 +7,12 @@ import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 import { tenthStreet } from '../dist/scenarios/street-ten.js';
 import { lurkerStreetScenario } from '../dist/examples/lurker/street.js';
-import {
-  LURKER_KIND,
-  LURKER_PRESET,
-  makeLurker,
-  PEBBLE_KIND,
-} from '../dist/examples/lurker/lurker.js';
-import { readPictureFolder } from '../tools/picture-folder.mjs';
+import { LURKER_KIND, LURKER_PRESET, PEBBLE_KIND } from '../dist/examples/lurker/lurker.js';
+import { lurkers } from './adapters/lurker-family.mjs';
 import { completionOfByte } from './adapters/stage-completion.mjs';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
 
-const pictures = await readPictureFolder(
-  fileURLToPath(new URL('../examples/lurker/pictures', import.meta.url)),
-);
-const lurkers = makeLurker(pictures);
 const families = [...FAMILIES, lurkers];
 const scenario = lurkerStreetScenario(lurkers, 11, 1);
 const streets = new StreetRegistry([

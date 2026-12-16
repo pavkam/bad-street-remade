@@ -473,24 +473,58 @@ export async function compileScore(directory, names, unreachableDirectory, { shi
     cues: Object.fromEntries(
       cues
         .filter(({ shipped }) => shipped || !shippedOnly)
-        .map(({ name, enterAfterSteps, phraseNames, trackNames, definition }) => [
-          name,
-          {
-            name,
-            enterAfterSteps,
-            phrases: Object.fromEntries(
-              definition.patterns.map((events, index) => [
-                phraseNames[index],
-                events.map(playbackEvent),
-              ]),
-            ),
-            parts: definition.tracks.map((commands, index) => ({
-              name: trackNames[index],
-              ...arrangePart(commands, phraseNames),
-            })),
-          },
-        ]),
+        .map((cue) => [cue.name, playableCue(cue)]),
     ),
     instruments: patches,
   };
+}
+
+/** A parsed cue as the player reads it. */
+function playableCue({ name, enterAfterSteps, phraseNames, trackNames, definition }) {
+  return {
+    name,
+    enterAfterSteps,
+    phrases: Object.fromEntries(
+      definition.patterns.map((events, index) => [phraseNames[index], events.map(playbackEvent)]),
+    ),
+    parts: definition.tracks.map((commands, index) => ({
+      name: trackNames[index],
+      ...arrangePart(commands, phraseNames),
+    })),
+  };
+}
+
+/**
+ * The sounds of a family's folder: every `.score` file in it is a cue named like the file, written
+ * with the shipped instruments (in `shippedDirectory`) and the ones of an `instruments.patches`
+ * beside the scores, which are returned as `instruments`. A patch of the folder may not take a
+ * shipped patch's name.
+ */
+export async function compileSoundFolder(directory, shippedDirectory) {
+  const library = 'instruments.patches';
+  const shipped = parseInstruments(
+    library,
+    await readFile(join(shippedDirectory, library), 'utf8'),
+  );
+  const own = (await readdir(directory)).includes(library)
+    ? parseInstruments(join(directory, library), await readFile(join(directory, library), 'utf8'))
+    : new Map();
+
+  for (const name of own.keys()) {
+    if (shipped.has(name)) {
+      throw new Error(`${join(directory, library)}: the instrument ${name} is a shipped one`);
+    }
+  }
+
+  const patches = new Map([...shipped, ...own]);
+  const files = (await readdir(directory)).filter((path) => path.endsWith('.score')).sort();
+  const cues = [];
+
+  for (const file of files) {
+    const cue = parseCue(file, await readFile(join(directory, file), 'utf8'), patches);
+
+    cues.push([cue.name, playableCue(cue)]);
+  }
+
+  return { cues: Object.fromEntries(cues), instruments: Object.fromEntries(own) };
 }

@@ -1,12 +1,13 @@
 // Bundles a game page of your own: node tools/build-page.mjs <entry.ts> <out.js> [name=folder ...]
 //
 //   npm run build   # first: the generated modules and dist/ it reads
-//   node tools/build-page.mjs src/examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures
+//   node tools/build-page.mjs src/examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures sounds:lurker=examples/lurker/sounds
 //   npm start       # then open /dist/lurker-page.html
 //
 // The entry is a TypeScript module below src/ that exports `start()`, which makes a BrowserGame with its own
 // streets and families (src/examples/lurker/page.ts is one); each name=folder gives the entry
-// `import pictures from 'badstr:pictures:<name>'`, every bitmap below the folder. The shipped game is
+// `import pictures from 'badstr:pictures:<name>'`, every bitmap below the folder; each sounds:name=folder gives
+// `import sounds from 'badstr:sounds:<name>'`, every score file in it. The shipped game is
 // built by `npm run build` and does not change.
 import { access, readFile, writeFile } from 'node:fs/promises';
 import { basename } from 'node:path';
@@ -25,19 +26,33 @@ try {
 }
 
 const { spriteFiles } = await import('../dist/game/actors/sheets.js');
-const pictureFolders = Object.fromEntries(
-  folders.map((argument) => {
-    const [name, directory] = argument.split('=');
 
-    if (name === undefined || directory === undefined || directory === '') {
-      throw new Error(`A picture folder is written name=folder, not "${argument}"`);
-    }
+/** The folders of one kind: `name=folder` for pictures, `sounds:name=folder` for sounds. */
+function foldersOf(kind) {
+  return Object.fromEntries(
+    folders
+      .filter((argument) => argument.startsWith('sounds:') === (kind === 'sounds'))
+      .map((argument) => {
+        const [name, directory] = argument.replace(/^sounds:/, '').split('=');
 
-    return [name, inRoot(directory)];
-  }),
-);
+        if (name === undefined || directory === undefined || directory === '') {
+          throw new Error(
+            `A folder is written name=folder or sounds:name=folder, not "${argument}"`,
+          );
+        }
 
-await bundlePage({ entry, outfile, pictureFolders, spriteFiles });
+        return [name, inRoot(directory)];
+      }),
+  );
+}
+
+await bundlePage({
+  entry,
+  outfile,
+  pictureFolders: foldersOf('pictures'),
+  soundFolders: foldersOf('sounds'),
+  spriteFiles,
+});
 
 // The page beside the bundle (`dist/lurker-page.html` for `dist/lurker-page.js`): index.html with its
 // script replaced by one that starts the entry's `start()`, which `npm start` serves from dist/.

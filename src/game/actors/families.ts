@@ -7,6 +7,9 @@ import { CombatantActor } from './combatant.js';
 import { actorPoses, type ActorSheets, SHIPPED_SHEETS, spriteFiles } from './sheets.js';
 import { type FamilyNames, knownNamesOf, SHIPPED_NAMES } from './names.js';
 import type { PoseSheet } from './shared/pose-sheet.js';
+import type { FamilyCue, FamilySounds } from '../audio/cue-book.js';
+import { SCORE_INSTRUMENTS, type ScoreInstruments } from '../audio/music.js';
+import { CUE_PRIORITIES, SoundCueId } from '../audio/sound-cues.js';
 import {
   type HitDefinition,
   type InteractionDefinition,
@@ -99,6 +102,11 @@ export interface ActorFamily {
    * (`hopper/walk.bmp`): exactly the pictures its poses name, no more and no fewer.
    */
   readonly pictures?: Readonly<Record<string, IndexedBitmap>>;
+  /**
+   * The cues the family brings (scores compiled from its folder) and, for each, the shipped cue it ranks
+   * with; the instruments they use besides the shipped ones (cue-book.ts).
+   */
+  readonly sounds?: FamilySounds;
 }
 
 function family(declaration: ActorFamily): ActorFamily {
@@ -309,9 +317,12 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
   const presetOfSpawn = new Map<ActorSpawn, string>();
   const hits = new Set<InteractionId>();
   const declared = new Map<string, string>();
+  const cues = new Set<string>();
+  const instruments = new Set<string>();
 
   for (const family of families) {
     checkDeclaredNames(family, declared);
+    checkSounds(family, cues, instruments);
   }
 
   const impacts = knownNamesOf(families).impacts;
@@ -360,6 +371,64 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
 
       hits.add(hit);
     }
+  }
+}
+
+/** The cues and instruments every family brings, together. */
+export function soundsOf(families: readonly ActorFamily[]): {
+  readonly cues: Readonly<Record<string, FamilyCue>>;
+  readonly instruments: ScoreInstruments;
+} {
+  return {
+    cues: Object.assign({}, ...families.map(({ sounds }) => sounds?.cues)) as Record<
+      string,
+      FamilyCue
+    >,
+    instruments: Object.assign(
+      {},
+      ...families.map(({ sounds }) => sounds?.instruments),
+    ) as ScoreInstruments,
+  };
+}
+
+/** A family's cue is not a shipped cue or another family's, and is placed like a shipped one. */
+function checkSounds(
+  { kinds, sounds }: ActorFamily,
+  cues: Set<string>,
+  instruments: Set<string>,
+): void {
+  const shipped = new Set<string>(Object.values(SoundCueId));
+
+  for (const [name, { score, like }] of Object.entries(sounds?.cues ?? {})) {
+    if (shipped.has(name) || cues.has(name)) {
+      throw new RangeError(
+        `The family of ${kindsOf(kinds)} brings the cue '${name}', which is already ${shipped.has(name) ? 'a shipped cue' : "another family's"}`,
+      );
+    }
+
+    if (score.name !== name) {
+      throw new RangeError(
+        `The cue '${name}' of the family of ${kindsOf(kinds)} holds the score of '${score.name}'`,
+      );
+    }
+
+    if (!(like in CUE_PRIORITIES)) {
+      throw new RangeError(
+        `The cue '${name}' is placed like '${like}', which is not a shipped cue`,
+      );
+    }
+
+    cues.add(name);
+  }
+
+  for (const name of Object.keys(sounds?.instruments ?? {})) {
+    if (name in SCORE_INSTRUMENTS || instruments.has(name)) {
+      throw new RangeError(
+        `The family of ${kindsOf(kinds)} brings the instrument '${name}', which is already taken`,
+      );
+    }
+
+    instruments.add(name);
   }
 }
 
