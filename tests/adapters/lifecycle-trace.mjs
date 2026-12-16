@@ -11,6 +11,7 @@ const RECORDED_NAMES = {
   launch: 'spawn',
   loseStamina: 'hurt',
   setAsideAction: 'saveCurrentAction',
+  changeSize: 'replaceAsset',
 };
 
 /** The actor methods the engine and the families call, by their current names. A name an actor lacks is skipped. */
@@ -35,7 +36,7 @@ const WATCHED = [
   'strike',
   'broadcast',
   'sound',
-  'replaceAsset',
+  'changeSize',
   'loseStamina',
   'award',
 ];

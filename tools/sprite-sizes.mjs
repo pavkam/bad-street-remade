@@ -1,6 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
-import { decodeIndexedBitmap } from './bitmap.mjs';
+import { decodeIndexedPng } from './indexed-png.mjs';
 
 /**
  * The size of every sprite bitmap under assets/graphics/sprites, keyed by its path below that
@@ -10,18 +10,18 @@ import { decodeIndexedBitmap } from './bitmap.mjs';
 export async function spriteSizes(root) {
   const directory = join(root, 'assets/graphics/sprites');
   const files = (await readdir(directory, { recursive: true }))
-    .filter((file) => file.endsWith('.bmp'))
+    .filter((file) => file.endsWith('.png'))
     .map((file) => file.split(sep).join('/'))
     .sort();
   const sizes = {};
 
   for (const file of files) {
-    const { width, height } = decodeIndexedBitmap(
+    const { width, height } = decodeIndexedPng(
       new Uint8Array(await readFile(join(directory, file))),
       `assets/graphics/sprites/${file}`,
     );
 
-    sizes[file] = { width, rows: height };
+    sizes[file.replace(/\.png$/, '.bmp')] = { width, rows: height };
   }
 
   return sizes;

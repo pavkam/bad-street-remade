@@ -1,4 +1,4 @@
-import type { AssetVariantDefinition } from '../entities/artwork-rules.js';
+import type { ActorSize } from '../entities/street-room.js';
 import type { ActorSpawn } from '../entities/entry.js';
 import type { EntityKind } from '../entities/kinds.js';
 import { actorPoses, type ActorSheets, SHIPPED_SHEETS } from './sheets.js';
@@ -14,9 +14,9 @@ import {
 import type { ActorClasses } from './registry.js';
 import type { ActorFamily } from './families.js';
 
-/** What the artwork and action code know about a kind: its artwork and where its sprites start. */
+/** What the room and action code know about a kind: its size and where its sprites start. */
 export interface EntityRoleDefinition {
-  readonly artwork: AssetVariantDefinition;
+  readonly size: ActorSize;
   /** The kind whose pose sheet this role shows (its own kind unless it wears another's pictures). */
   readonly sheet: EntityKind;
 }
@@ -84,7 +84,7 @@ export function rolesOf(
   return Object.fromEntries(
     families.flatMap(({ kinds }) =>
       Object.entries(kinds).map(
-        ([kind, { artwork, sheet }]) => [kind, { artwork, sheet: sheet ?? kind }] as const,
+        ([kind, { size, sheet }]) => [kind, { size, sheet: sheet ?? kind }] as const,
       ),
     ),
   );

@@ -63,7 +63,7 @@ The sources are listed below; tests import the same modules from the built `dist
 | `requiredNamed`                                                                    | `src/game/encoding.ts`                               |
 | `IndexedBitmap`, `pictureRecord` (the page's pictures as a record)                 | `src/resources.ts`                                   |
 | `readPictureFolder`, `readSoundFolder` (Node: tests)                               | `tools/picture-folder.mjs`, `tools/sound-folder.mjs` |
-| `ArtworkVariant`                                                                   | `src/game/entities/artwork-rules.ts`                 |
+| `ActorSize`, `StreetRoom`                                                          | `src/game/entities/street-room.ts`                   |
 | `CombatantActor`                                                                   | `src/game/actors/combatant.ts`                       |
 | `Impact`, `SpawnBehavior`, `Interruption`, `ActionSelection`                       | `src/game/actors/action.ts`                          |
 | `standardWalk`, `standardExit`, `fourFrameExit`                                    | `src/game/actors/combat/locomotion.ts`               |
@@ -85,7 +85,7 @@ This is where the shipped enemies live. A family of your own touches none of the
 | Pictures, anchors, hit areas        | `src/game/actors/<family>/poses.ts` (assembled in `src/game/actors/sheets.ts`)                                                                                      | authored content |
 | Moves (timed poses, sounds, scores) | `src/game/actors/<family>/moves.ts`; shared reactions in `src/game/actors/shared/` (`combat-moves.ts`, `movement-moves.ts`, `effect-moves.ts`, `recovery-moves.ts`) | authored content |
 | Where it enters, its health         | `src/game/actors/<family>/spawn.ts`, `src/game/actors/families.ts`, `src/game/entities/entry.ts`                                                                    | authored content |
-| Which artwork region it uses        | `src/game/entities/artwork-rules.ts`, `src/game/actors/families.ts`                                                                                                 | engine rule      |
+| How much of the street it needs     | `src/game/entities/street-room.ts`, `src/game/actors/families.ts`                                                                                                   | engine rule      |
 | What its attacks hit                | `src/game/actors/interactions.ts`                                                                                                                                   | engine rule      |
 | Its behaviour                       | `src/game/actors/<family>/actor.ts`, named in its `kinds` entry in `src/game/actors/families.ts`                                                                    | code             |
 
@@ -98,7 +98,7 @@ What every fighter shares (the health and score of each hit reaction, the skid a
 ## 1. Poses
 
 A sprite sheet is `poseSheet(folder, poses)` (defined in `src/game/actors/shared/pose-sheet.ts`), authored in the family's `poses.ts` under `src/game/actors/<family>/` and assembled into `actorPoses` by `src/game/actors/sheets.ts`. A pose states its body and its `bearing`; the drawn width and height are the bitmap's, read at build, so a declaration gives them only where the verified value differs. Each pose name is also its
-bitmap (`WalkWide` is `mafioso/walk-wide.bmp`). A sheet states no order and nothing counts poses: a pose is
+bitmap (`WalkWide` is `mafioso/walk-wide.png`). A sheet states no order and nothing counts poses: a pose is
 its name. (The numbers the DOS recordings hold for poses are a table of the tests,
 `tests/adapters/recorded/pose-order.mjs`.) Each pose carries three pieces of geometry (`PoseGeometry`):
 
@@ -133,8 +133,7 @@ motorcyclist (`ReactionRole` in `pose-sheet.ts`). The shared moves name the role
 resolves it on the actor's own sheet (`tests/reaction-slots.test.mjs` lists them per sheet). A step shows a
 pose (`poses.WalkWide`), or a role (`'recoil'`), which is the pose the actor's own sheet gives that part; a pose of another sheet is simply that sheet's pose (the fight cloud drawings are on a shared sheet in `sheets.ts`, `sharedSheets`). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it by naming the kind whose sheet it wears (`sheet: EntityKind.Mafioso` in its `kinds` entry), which gives it that sheet's poses and reaction poses.
 
-A role (`EntityRoleDefinition`) is `{ artwork, sheet }`: the artwork variant that decides the
-sprite budget region and how far it hangs above the street line (`hangsAbove`, in `src/game/entities/artwork-rules.ts`), and the kind whose sheet it wears.
+A role (`EntityRoleDefinition`) is `{ size, sheet }`: the size that decides how much of the street it needs and how far it hangs above the street line (`hangsAbove`, in `src/game/entities/street-room.ts`), and the kind whose sheet it wears.
 
 ### Bringing your own pictures
 
@@ -145,13 +144,13 @@ const pictures = await readPictureFolder('tests/assets/hopper'); // tools/pictur
 const hopperSheet = poseSheet('hopper', { StepWide: { anchor: 10, hurt: BODY }, Stand: { ... }, /* ... */ }, { stance: 'StepWide', /* ... */ }, pictures);
 
 const HOPPER = {
-  kinds: { hopper: { actor: HopperActor, artwork: ArtworkVariant.LowerLeft, poses: hopperSheet } },
+  kinds: { hopper: { actor: HopperActor, size: ActorSize.Ordinary, poses: hopperSheet } },
   spawns: { ... },
   pictures, // exactly the bitmaps its poses name
 };
 ```
 
-- `poseSheet(folder, poses, reactions, pictures)` reads the width and height of each pose's bitmap from the decoded `pictures`, so `drawn` is the bitmap's; `folder` and the pose name give the file (`StepWide` in the folder `hopper` is the file `step-wide.bmp`, kebab-case, and its picture is named `hopper` + `/` + that). Two poses may share a picture (`picture: 'Hurt'`), and a frame that draws nothing is `picture: NO_PICTURE` (conventionally named `Hidden`) and has no bitmap.
+- `poseSheet(folder, poses, reactions, pictures)` reads the width and height of each pose's bitmap from the decoded `pictures`, so `drawn` is the bitmap's; `folder` and the pose name give the file (`StepWide` in the folder `hopper` is the file `step-wide.png`, kebab-case, and its picture is named `hopper` + `/` + that). Two poses may share a picture (`picture: 'Hurt'`), and a frame that draws nothing is `picture: NO_PICTURE` (conventionally named `Hidden`) and has no bitmap.
 - A kind has `poses` (its own sheet) **or** `sheet` (the name of the kind whose sheet it wears), never both. The shipped sheets keep their kinds and are the same objects in every game.
 - A sheet that the shared hit reactions and the standard exit play must declare the reaction roles (section 1): `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head`, `flinch`. A kind that lacks one throws, naming it, the first time the reaction runs.
 - The family's `pictures` are exactly the bitmaps its own sheets name. A pose whose picture is missing, a picture no pose names and a picture named like a shipped one are errors that name the sheet and the file when the game is built (`checkFamilies`).
@@ -163,8 +162,8 @@ const HOPPER = {
   A BMP is 8-bit indexed with that palette (copy the 118-byte header of an example bitmap), colour 0 transparent.
   **Crop every picture to its opaque pixels**: they touch all four edges, because the picture's size is its bitmap's
   (section 1, "What the bitmaps can and cannot tell"). One pixel is two world units, so the 40 x 76 unit Stomper is a
-  20 x 38 pixel picture. A picture wider than the artwork variant of its kind (`LowerLeft` holds 48 units, 24 pixels; the
-  shipped figures of that variant are at most 84 units tall) is an error that names the picture, its width and the limit.
+  20 x 38 pixel picture. A picture wider than the size of its kind (`Ordinary` holds 48 units, 24 pixels; the
+  shipped figures of that size are at most 84 units tall) is an error that names the picture, its width and the limit.
 - In Node (a test), `readPictureFolder(directory)` gives the decoded bitmaps. In the page see [A page of your own](#a-page-of-your-own) below: one command bundles it.
 
 ### Bringing your own sounds
@@ -215,46 +214,45 @@ The shipped page (`npm run build`) does not change. The Lurker's street takes th
 only so that the menu starts in it; a game that wants it later keeps the original ten and reaches it through
 `nextId`.
 
-### Artwork and entry positions
+### Size and entry positions
 
-A kind's `artwork` is its footprint in the field the enemies are drawn into: two halves side by side, each with an upper and a lower part.
+A kind's `size` says how much of the street it needs. The street has room for two: every actor that uses the room stands in one of two places (the first or the second) for as long as it exists, and a spawn asks the street (`StreetRoom`, `src/game/entities/street-room.ts`) whether there is room for its size and where.
 
-At most two enemies can be on screen at once (the original's own limit: it counts the holders of shared artwork before it looks for a free slot, and refuses a third), and two footprints can share the field only when no half-and-part is in both. A spawn that finds no room waits or is dropped, by the rule below (section 7).
+The sizes a kind can choose (`ActorSize`):
 
-The variants a kind can choose (`ArtworkVariant`, `src/game/entities/artwork-rules.ts`):
-
-- `LowerLeft` / `LowerRight`: the ordinary enemy sprite on the lower half, in two twins so two such enemies can share the screen (the mafioso, granny, gorilla, bulldog, karate guy and fatty use them; the allocator takes the right twin when the left is taken).
-- `TallLeft` / `TallRight`: the same for tall, narrow sprites (the basket baller).
-- `UpperBand`: a wide sprite across the upper rows (the speech bubble).
-- `FullField`: the whole large-sprite area (the motorcyclist); nothing else can be drawn with it.
+- `Ordinary`: the ordinary enemy sprite, one place (the mafioso, granny, gorilla, bulldog, karate guy, fatty and the Lurker use it; the street gives the second place when the first is taken).
+- `Tall`: a tall, narrow sprite, one place and the top row above it (the basket baller).
+- `Bubble`: a wide picture across the top of the street, no place of its own (the speech bubble). It gives way to anything that needs the top row.
+- `Wide`: the wide picture of a transformed actor in its fight cloud (the shared reactions use it; a kind does not choose it).
+- `BothPlaces`: both places and the whole top row; nothing else can be drawn with it (the motorcyclist).
 - `Player`: the player's own sprite, held by at most one actor.
 - `Prop`: any thrown or attached thing (blade, purse, hands, arm, banana, ball, bomb, heart); one at a time, whatever kind.
 
 An entry says where an actor first stands and which way it faces (`src/game/entities/entry.ts`): `ENTER_FROM_RIGHT` just past the street's right edge facing left, `ENTER_FROM_LEFT` just past the left edge facing right, `ENTER_AT_OWNER` for a thrown or attached thing, whose place is its owner's plus the `LinkedSpawn` offset; `enterFacingLeftAt(x)` and `enterFacingRightAt(x)` for a fixed place.
 
-### What the footprints decide
+### What the sizes decide
 
-The original shared a pool of sprite tiles between the enemies on screen; the game keeps what play reads of it, as these rules:
+The original shared a buffer of sprite tiles between the enemies on screen, two halves with an upper and a lower part each; the game keeps what play reads of it as these rules, in sizes and places:
 
-- **At most two enemies at once.** `MAX_SHARED_ASSET_OWNERS` (original routine `0000:1297`, which counts the shared holders at DS:7602 and refuses when it finds two) is tested before the slots. The speech bubble counts as one.
-- **Which two fit.** Two footprints fit when they share no half-and-part: the ordinary enemy takes the lower part of one half, the basket baller a whole half, the speech bubble the upper part of both halves, the motorcyclist everything. The twins stand in for each other, left half first. So any two ordinary or tall enemies fit; the motorcyclist fits only alone; a bubble gives way to a tall enemy.
-- **Waiting or dropped.** A request that finds no place waits when its variant has no twin (the motorcyclist, a prop, a bubble) and is dropped when it has one (an ordinary or tall enemy: the spawn is skipped, which is what happens to the mafioso, granny, fatty or basket baller that arrives while a motorcyclist holds the field).
+- **At most two enemies at once.** `MAX_ROOM_HOLDERS` (original routine `0000:1297`, which counts the shared holders at DS:7602 and refuses when it finds two) is tested before the slots. The speech bubble counts as one.
+- **Which two fit.** The ordinary enemy takes one place, the tall one a place and the top row above it, the bubble and the transformed actor's wide picture the top row of both places, the motorcyclist everything. The first place is tried first, then the second, and a request to come back (after a swap) asks for the place it had. So any two ordinary or tall enemies fit; the motorcyclist fits only alone; a bubble gives way to a tall enemy.
+- **Waiting or dropped, per size.** Each size says what a refused request does and why (`whenDenied` in `SIZE_MEASURES`, with the reason beside it). An ordinary or tall enemy that arrives with no room is dropped: the encounter goes on without it. In the recorded plays this happens 36 times, every one while the motorcyclist holds the street (28 ordinary, 8 tall). The motorcyclist, a bubble, a transformed actor's wide picture and a prop wait and ask again on the next update.
 - **Props and the player** are held by one actor each, whatever the kind.
-- **Swaps.** A move that changes an actor's artwork (the gorilla's leap, a lift, the fight cloud) asks for another variant by the same rules and does without it when refused; in the recorded plays only the gorilla is ever refused, beside a karate guy's fire blast or another tall gorilla.
-- **Where an enemy stands vertically** (how far above the street line each variant hangs: `hangsAbove`), **the widths** used to mirror a pose and hold a linked enemy, and the glyph-255 edge mask's owner records.
+- **Swaps.** A move that changes an actor's size (the gorilla's leap, a lift, the fight cloud) asks for the other size by the same rules and does without it when refused; in the recorded plays only the gorilla is ever refused, beside a karate guy's fire blast or another tall gorilla.
+- **Where an enemy stands vertically** (how far above the street line each size hangs: `hangsAbove`), **the widths** used to mirror a pose and hold a linked enemy, and the glyph-255 edge mask's owner records.
 
-The tile numbers are bookkeeping only for the edge mask (`artworkCells`); the browser draws each pose from its own bitmap. An author chooses one of the named variants, by the size of the figure and whom it may share the screen with, and never places a rectangle. The shipped ones, by the size of the picture in world units:
+The browser draws each pose from its own bitmap; the tile numbers of the original are bookkeeping that only the edge mask still reads. An author chooses one of the named sizes by the size of the figure and whom it may share the screen with, and never places a rectangle. The shipped ones, by the size of the picture in world units:
 
-| Variant                   | Width it is laid out for | Fits                                                                                         | Who may share the screen             |
-| ------------------------- | ------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `LowerLeft`, `LowerRight` | 48                       | An ordinary figure, up to 48 wide and, as the shipped enemies are, 84 tall (the Lurker too). | Two of them, or one with a tall one. |
-| `TallLeft`, `TallRight`   | 48                       | A narrow figure that stands the height of the field (the basket baller).                     | The same, two at most.               |
-| `UpperBand`               | 96                       | A wide, low-hanging picture across the top (the speech bubble).                              | Gives way to a tall enemy.           |
-| `FullField`               | 96                       | A figure of the whole field (the motorcyclist).                                              | Nothing else.                        |
-| `Player`                  | 72                       | The player's own pictures.                                                                   | One holder.                          |
-| `Prop`                    | 24                       | A thrown or held thing up to about 24 wide (the pebble is 16).                               | One prop at a time, of any kind.     |
+| Size             | Width it is laid out for | Fits                                                                                         | Who may share the street                            |
+| ---------------- | ------------------------ | -------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `Ordinary`       | 48                       | An ordinary figure, up to 48 wide and, as the shipped enemies are, 84 tall (the Lurker too). | Two of them, or one with a tall one.                |
+| `Tall`           | 48                       | A narrow figure that stands the height of the field (the basket baller).                     | The same, two at most.                              |
+| `Bubble`, `Wide` | 96                       | A wide, low-hanging picture across the top (the speech bubble).                              | Beside walkers; a bubble gives way to a tall enemy. |
+| `BothPlaces`     | 96                       | A figure of the whole field (the motorcyclist).                                              | Nothing else.                                       |
+| `Player`         | 72                       | The player's own pictures.                                                                   | One holder.                                         |
+| `Prop`           | 24                       | A thrown or held thing up to about 24 wide (the pebble is 16).                               | One prop at a time, of any kind.                    |
 
-A picture wider than its variant is not refused (the game plays it; nothing checks the width): choose the variant by the table, not by what plays. A footprint no variant gives (an enemy wider than `LowerLeft`) would be a new variant, which is a design decision about who may share the screen.
+A picture wider than the size of its kind is refused when the family is checked (`checkFamilies`, with the picture's name): choose the size by the table. A size no row gives (an enemy wider than `Ordinary`) would be a new size, which is a design decision about who may share the screen.
 
 ## 2. Moves
 
@@ -311,7 +309,7 @@ A jump is data too: a list of steps whose `shift` moves the actor up and down (s
   - `Interruption.ByAnything` (the default): a hit's reaction replaces the action at once, and the `'interruptible'` reaction test runs between steps.
   - `Interruption.ByHitsOnly`: only a forced reaction replaces the action (a hit's `impactResponse`); the `'interruptible'` reaction test still runs.
   - `Interruption.ByNothing`: nothing replaces the action. A hit passes through the actor without landing (`geometry.ts`, `candidateAcceptsInteractionAction`), and a death waits until the lock is lifted (`action-cycle.ts`, `requestLifecycleAction`). Set it back to `ByAnything` when the arc ends.
-- The gorilla's leap (`src/game/actors/gorilla/moves.ts`, `LEAP_FLIGHT`; `gorilla/actor.ts`, `leap` and `jumpAttack`) is the worked example: it locks the actor, swaps to a narrower artwork variant for the flight (`replaceAsset`, restored after the landing: see Artwork below), plays the ascent, the descent and a landing sound, and unlocks. A jump that needs none of that needs only the steps, as the Hopper's.
+- The gorilla's leap (`src/game/actors/gorilla/moves.ts`, `LEAP_FLIGHT`; `gorilla/actor.ts`, `leap` and `jumpAttack`) is the worked example: it locks the actor, swaps to a narrower size for the flight (`changeSize`, restored after the landing: see Size above), plays the ascent, the descent and a landing sound, and unlocks. A jump that needs none of that needs only the steps, as the Hopper's.
 
 To see an arc, play the move alone and read the rows: `traceMove` in [`tests/adapters/move-trace.mjs`](../tests/adapters/move-trace.mjs) plays a cast for some updates and returns each update's `x`, `y`, pose and facing for one kind (the Hopper's test asserts on it).
 
@@ -364,8 +362,8 @@ answers the shipped impacts only; an impact a family brings is for its own enemi
 | `Forward`     | Struck, then steps forward.                                                                                                  |
 | `Knockback`   | Flies back, lands and slides while the attacker still holds it, then gets up.                                                |
 | `Linked`      | Held by the attacker's move: drops, reels, skids away; ends early when the attacker lets go.                                 |
-| `Airborne`    | Thrown into the air (takes the airborne artwork variant), tumbles, lands, and gets its own artwork back.                     |
-| `Lift`        | Lifted by a grab (takes the held variant) and released when the attacker lets go.                                            |
+| `Airborne`    | Thrown into the air (takes the airborne size), tumbles, lands, and gets its own size back.                                   |
+| `Lift`        | Lifted by a grab (takes the held size) and released when the attacker lets go.                                               |
 | `Combination` | Pulled in again and again while the attacker's combination goes on, one health cost each; ends when it ends.                 |
 | `HeldStrike`  | Held and struck over and over (it sways to and fro) until the attacker finishes with a slam.                                 |
 | `Transform`   | Drawn into the fight cloud and spun there until the attack that holds it ends.                                               |
@@ -440,7 +438,7 @@ injects its random source and the replays rely on the order of draws.
 
 ### Throwing something
 
-An enemy that throws names the thrown thing as a `LinkedSpawn` (section 2) and calls `this.launch(linkedSpawn)` in its behaviour; it returns `false` when there is no free slot (see Terms) or the thrown thing's artwork cannot share the screen, and the throw then does not happen, so branch on it as the mafioso does.
+An enemy that throws names the thrown thing as a `LinkedSpawn` (section 2) and calls `this.launch(linkedSpawn)` in its behaviour; it returns `false` when there is no free slot (see Terms) or the street has no room for the thrown thing, and the throw then does not happen, so branch on it as the mafioso does.
 
 A thrown thing is its own kind with its own actor class, which runs by itself once spawned; `preset` is its spawn preset, and the existing ones are in `SpawnPreset` (`src/game/entities/spawn-presets.ts`). Two behave differently, so pick by reading their class:
 
@@ -463,7 +461,7 @@ It locks the action so nothing the player does redirects or stops it, shows `fli
 
 `ProjectileActor` extends `EffectActor` (`src/game/actors/effect.ts`), the base for things that are not fighters. A projectile that flies another way (the ball's random height, the banana's alternating faces) extends `EffectActor` and writes its own loop.
 
-The kind is registered as in section 6, with its own sheet (or a shipped kind's, `sheet: EntityKind.FlyingHeart`) and its artwork variant: a prop's variant is `ArtworkVariant.Prop`, **of which only one can be on screen at a time** (a bomb, a heart, a blade and every other prop share it), so a thrower whose projectile is still flying cannot throw a second one and `launch` returns `false`.
+The kind is registered as in section 6, with its own sheet (or a shipped kind's, `sheet: EntityKind.FlyingHeart`) and its size: a prop's size is `ActorSize.Prop`, **of which only one can be on screen at a time** (a bomb, a heart, a blade and every other prop share it), so a thrower whose projectile is still flying cannot throw a second one and `launch` returns `false`.
 
 Its preset enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` and `yOffset` of the `LinkedSpawn`, not by an entry position. The spawn's `behavior` is one of the names in `SpawnBehavior` (`Default` is the plain one) or a name of the family's own, which its actor's `initialBehavior(mode)` reads.
 
@@ -533,7 +531,7 @@ _Act on others and on the world_
 - `loseStamina(damage)`: take health from this actor, never below zero.
 - `award(points)`: add to the player's score.
 - `sound(cue)`: ask for a cue (`SoundCueId`); it plays only if its cue comes later in the order of cues (`CUES_WEAKEST_FIRST` in `sound-cues.ts`: groups from the weakest to the strongest, an equal cue does not interrupt) than the one playing.
-- `replaceAsset(variant)`: borrow another artwork variant, or give it back with `'previous'`; returns `false` when the artwork cannot be had.
+- `changeSize(request)`: borrow another size (`{ size }`, with the place to try first as `prefer`), or give it back with `'previous'`; returns `false` when the street has no room for it.
 - `linkedTo(other)`: record that this actor is linked to `other` (its attacker, spawner or last broadcaster, or the player). Every write of a link goes through it; the scalper overrides it to keep its encounter count, which the original holds in the same byte.
 - `setPlayerAttackerHeading()`: make the player react as if hit from this actor's side.
 
@@ -554,7 +552,7 @@ _End the action_
 
 - `refresh()`: end this action and let selection start the next one; yields a signal.
 - `resume()`: go back to an action that was set aside and carry on where it left off; yields a signal.
-- `remove()`: free the slot and its artwork; yields a signal.
+- `remove()`: free the slot and its place in the street; yields a signal.
 - `setAsideAction()`: keep the current action so a reaction may interrupt it and `resume()` it later (a side effect, so it is a call of its own, never a `react` test).
 
 `CombatantActor` (`src/game/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignLinkedAnchor(pose)`, `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `useNormalBoundaryMode()` and `useReactiveBoundaryMode()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `passesEntryLimit()`, `commandUnchanged()`, `linkedActionActive()` and `restoreMusicAfterImpactSound()`. `EffectActor` (`src/game/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyLinkedMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
@@ -577,7 +575,7 @@ const BRAWLER = {
   kinds: {
     [BRAWLER_KIND]: {
       actor: BrawlerActor,
-      artwork: MAFIOSO.artwork,
+      size: MAFIOSO.size,
       sheet: EntityKind.Mafioso, // its poses, reaction poses and first frame
     },
   },
@@ -603,8 +601,8 @@ new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
 
   The numbers the DOS recordings hold for kinds, presets, hits, impacts, cues and poses are tables of the tests (`tests/adapters/recorded/`).
 
-- **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are keyed by kind name; the family's `kinds` entry holds the actor class, the artwork
-  variant and the kind whose pose sheet it shows (`sheet`, itself when absent).
+- **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are keyed by kind name; the family's `kinds` entry holds the actor class, the size
+  and the kind whose pose sheet it shows (`sheet`, itself when absent).
 - **Preset.** `spawns` is keyed by preset name; `ActorSpawn` has the kind, starting health, entry
   position and facing, and `timeoutSeconds` (counted by the engine in steps of sixteen updates, so a multiple of 0.32 s; `ActorSpawn` in `entities/entry.ts`) for actors with a
   timer. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow. Write the spawn as a constant of the module before the family (`STOMPER_SPAWN`) and the cast from it (`STOMPER_CAST = { entries: { right: STOMPER_SPAWN } }`); reading it back as `family.spawns[PRESET]` is typed as possibly missing. A street takes the cast as an argument and spawns it with `yield scene.spawn(cast, 'Stomper', { from: 'right' })` (the promenade of `src/examples/promenade/street.ts` takes an optional cast for its opening stretch; [docs/authoring-streets.md](authoring-streets.md) describes `spawn` and the stretches of a street).
@@ -625,7 +623,7 @@ street and initialize the slot directly:
 game.entityAssets.initializeEntityFromDescriptor(1, BRAWLER_PRESET);
 ```
 
-The player is slot 0. Spawning respects the artwork conflict rules, so a preset whose variant would
+The player is slot 0. Spawning respects the street's room, so a preset whose size would
 overlap one already on screen is retried later, as for built-in enemies.
 
 ## 8. Testing
@@ -697,8 +695,8 @@ These come from the original and are covered by replays and the reference. They 
   and do not yield between a state change and the effect that depends on it. A generator must yield a
   scheduling signal (`presentFrame`, `refresh`, `remove`); same-update continuation, next-update pause
   and cancellation have different timing, so use the matching call, not a bare `yield`.
-- **Mutually exclusive drops and ownership.** The pool has five slots (see Terms), and artwork regions
-  are claimed per variant. Release through `remove()`; do not free storage by hand.
+- **Mutually exclusive drops and ownership.** The pool has five slots (see Terms), and the street's room
+  is claimed per size. Release through `remove()`; do not free storage by hand.
 - **Randomness and sound order.** Draw random numbers and request cues in the order the original does, and
   only through the injected source and the cue ids in the moves. The replays compare the order and timing
   of sound requests, and a different draw order changes what happens many frames later.
@@ -716,4 +714,4 @@ Over the 128 poses that have a picture, `hurt.near`/`far`/`floor`/`ceiling`, `an
 
 ## What an actor may use of the game
 
-An actor reaches the game only through its `game`, an `ActorContext` (`src/game/actors/context.ts`) that `GameComponents` builds once and hands to every `ActorClass`. It names the whole authoring surface: the definition tables for hit reach and artwork, the entity pool, the other actors by slot, spawning and artwork replacement, geometry (anchors, frames, who a hit reaches), sound requests, scoring, the active player and street, the controls the player's actor reads, the renderer's boundary responses and prop drawing, and the random source. Each member is the narrowest slice of its subsystem; a family that needs more adds the member to `ActorContext`, which is the one place the surface grows, and the compiler rejects any other reach into the game.
+An actor reaches the game only through its `game`, an `ActorContext` (`src/game/actors/context.ts`) that `GameComponents` builds once and hands to every `ActorClass`. It names the whole authoring surface: the definition tables for hit reach and sizes, the entity pool, the other actors by slot, spawning and size changes, geometry (anchors, frames, who a hit reaches), sound requests, scoring, the active player and street, the controls the player's actor reads, the renderer's boundary responses and prop drawing, and the random source. Each member is the narrowest slice of its subsystem; a family that needs more adds the member to `ActorContext`, which is the one place the surface grows, and the compiler rejects any other reach into the game.

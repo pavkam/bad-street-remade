@@ -1,4 +1,4 @@
-import { ArtworkVariant } from '../../../dist/game/entities/artwork-rules.js';
+import { SIZE_MEASURES } from '../../../dist/game/entities/street-room.js';
 import { EntityAssets } from '../../../dist/game/entities/assets.js';
 import { EntityGeometry } from '../../../dist/game/entities/geometry.js';
 
@@ -18,16 +18,18 @@ const update = EntityGeometry.prototype.updateFloorStanding;
 
 EntityGeometry.prototype.updateFloorStanding = function (actor) {
   update.call(this, actor);
-  const variant = actor.artwork;
+  const standing = actor.standing;
 
-  if (variant === undefined || variant === ArtworkVariant.Player) {
+  if (standing === undefined || standing.size === 'player') {
     HEIGHT_FRAMES.delete(actor);
 
     return;
   }
 
   const baseline =
-    variant.hangsAbove === undefined ? undefined : this.entities.groundRowOf(variant);
+    SIZE_MEASURES[standing.size].hangsAbove === undefined
+      ? undefined
+      : this.entities.groundRowOf(standing);
 
   HEIGHT_FRAMES.set(
     actor,
@@ -37,7 +39,7 @@ EntityGeometry.prototype.updateFloorStanding = function (actor) {
   );
 };
 
-for (const name of ['initializeEntityFromDescriptor', 'replaceEntityAssetVariant']) {
+for (const name of ['initializeEntityFromDescriptor', 'changeSize']) {
   const original = EntityAssets.prototype[name];
 
   EntityAssets.prototype[name] = function (actor, ...rest) {
@@ -78,6 +80,6 @@ export function recordedHeightFrame(actor) {
 export function setRecordedHeightFrame(actor, value) {
   // Only the player can stand on the floor line; the original's other actors held a frame the game no
   // longer keeps, which the tracked value stands for.
-  actor.onFloorLine = value !== 0 && actor.artwork === ArtworkVariant.Player;
+  actor.onFloorLine = value !== 0 && actor.standing?.size === 'player';
   HEIGHT_FRAMES.set(actor, value);
 }

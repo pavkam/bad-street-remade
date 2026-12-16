@@ -9,10 +9,10 @@
  * except the frames listed in tests/composition-exceptions.mjs.
  */
 import { Screen } from '../screen.js';
-import { ArtworkVariant } from '../../entities/artwork-rules.js';
+import { ActorSize, isSize } from '../../entities/street-room.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { Pose } from '../../actors/sheets.js';
-import { type Entity, heldArtwork } from '../../entities/pool.js';
+import { type Entity, heldWidth } from '../../entities/pool.js';
 import { PROP_ANCHOR_ABOVE_OWNER } from '../../world/playfield.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import { toColumns } from '../../world/projection.js';
@@ -87,7 +87,7 @@ function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | unde
   let origin: number;
   let row: number;
 
-  if (slot === PROP_SLOT && actor.artwork === ArtworkVariant.Prop) {
+  if (slot === PROP_SLOT && isSize(actor.standing, ActorSize.Prop)) {
     const anchorY = renderer.propAnchorY();
 
     origin = column(renderer.firstBandWorldX);
@@ -128,10 +128,10 @@ function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | unde
   if (actor.facing === Facing.Right) {
     right = toByte(toByte(origin + bearing) + toColumns(drawn.width));
   } else {
-    // A mirrored picture is laid out inside the variant's artwork: its right edge is the artwork's
-    // width from the origin, less the bearing. The original keeps this as a per-variant table of
-    // "frame bottoms" whose ten values equal the variants' widths (tests/artwork-layout.test.mjs).
-    right = toByte(origin + toColumns(heldArtwork(actor).width) - bearing);
+    // A mirrored picture is laid out inside the picture's size: its right edge is that width from
+    // the origin, less the bearing. The original keeps this as a per-variant table of "frame bottoms"
+    // whose ten values equal the variants' widths (tests/artwork-layout.test.mjs).
+    right = toByte(origin + toColumns(heldWidth(actor)) - bearing);
   }
 
   const bottom = toByte(row - drawn.bottomInset - correction);
@@ -172,7 +172,7 @@ function drawSprite(
   }
 
   const rowCount =
-    entity.artwork === ArtworkVariant.Prop && !renderer.propDoubledLines
+    isSize(entity.standing, ActorSize.Prop) && !renderer.propDoubledLines
       ? SINGLE_LINE
       : DOUBLED_LINE;
 
