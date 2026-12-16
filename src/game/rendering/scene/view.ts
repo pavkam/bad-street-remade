@@ -3,8 +3,7 @@ import type { EntityKind } from '../../entities/kinds.js';
 import type { Facing } from '../../entities/motion-rules.js';
 import { SPRITE_ORIGIN } from '../../world/projection.js';
 
-/** An entity's picture is placed this many byte columns and rows (the sprite origin) from its position. */
-export const SPRITE_MARGIN_COLUMNS = SPRITE_ORIGIN.columns;
+/** An entity's picture is placed this many rows (the sprite origin) above its position. */
 export const SPRITE_MARGIN_ROWS = SPRITE_ORIGIN.rows;
 
 /** The world is two pages of 256 scene units; a position past the first page is the low byte and a page flag. */
@@ -45,12 +44,13 @@ export interface PlayerOrigin {
  */
 export interface SpriteMemory {
   role: EntityKind | undefined;
-  column: number;
-  row: number;
+  /** Where it stood, in world units across and rows down. */
+  x: number;
+  y: number;
   facing: Facing;
   pose: Pose | undefined;
   /** The bottom of its box, 0 while nothing is drawn. */
   bottom: number;
-  /** Byte columns its HUD-rows part lags behind the rest, from street scrolls it did not follow. */
+  /** World units its HUD-rows part lags behind the rest, from street scrolls it did not follow. */
   hudLag: number;
 }

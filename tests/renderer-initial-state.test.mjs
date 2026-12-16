@@ -53,6 +53,8 @@ test('a new renderer starts with the recorded values', () => {
   // Storage since removed: the tile-rectangle's last column (never read) and the palette row's
   // second 160 entries (the CGA odd-line half, never addressed). Both were recorded as zeros.
   delete recorded.lastTileColumn;
+  // The camera column the street was last scrolled to is the camera's now (takeScroll).
+  delete recorded.framePulse;
   // The display profile the renderer chose (null until then) went with the CGA look (#1151).
   delete recorded.profile;
   // The picture is composed whole each frame: the per-slot views with their repaint boxes, the
