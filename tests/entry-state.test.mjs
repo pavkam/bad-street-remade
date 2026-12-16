@@ -29,7 +29,8 @@ test('the tag hands over only the names the adapter translates', () => {
 
 test('every tagged entry reaches the player in full', () => {
   for (const [id, entry] of Object.entries(tagged)) {
-    const player = new GameComponents(() => 0).session.active;
+    const { session } = new GameComponents(() => 0);
+    const player = session.active;
 
     assignPlayerState(player, entry);
 
@@ -46,7 +47,7 @@ test('every tagged entry reaches the player in full', () => {
     }
 
     if (entry.progress !== undefined) {
-      assert.equal(player.hasPassedStage, true, id);
+      assert.equal(session.hasPassedStage, true, id);
     }
 
     if (entry.completionCountdown !== undefined) {

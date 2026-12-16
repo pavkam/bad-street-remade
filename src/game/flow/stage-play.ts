@@ -116,10 +116,7 @@ export class StagePlay {
       return 'continue';
     }
 
-    if (
-      state.session.active.hasPassedStage &&
-      (await this.awardRemainingTimeBonus()) === 'to-menu'
-    ) {
+    if (state.session.hasPassedStage && (await this.awardRemainingTimeBonus()) === 'to-menu') {
       return 'to-menu';
     }
 
