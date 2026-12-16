@@ -16,6 +16,7 @@ import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 import { heldCellList } from './held-cells.js';
 import { HudShown } from '../../ui/hud-shown.js';
+import { hudLayout } from '../../ui/hud-layout.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
 import type { StreetCamera } from '../../world/street-camera.js';
@@ -268,16 +269,39 @@ export class SceneRenderer {
 
   /** The glyph the picture shows for a tile cell: what the plane holds, except for the held cells. */
   glyphOf(cell: number): number {
-    return requiredAt(this.heldMask, cell)
-      ? requiredAt(this.heldGlyphs, cell)
-      : requiredAt(this.primaryTiles, cell);
+    const clockDigit = cell - hudLayout.timer.at;
+
+    return (
+      this.hudShown.heldGlyph(clockDigit) ??
+      (requiredAt(this.heldMask, cell)
+        ? requiredAt(this.heldGlyphs, cell)
+        : requiredAt(this.primaryTiles, cell))
+    );
+  }
+
+  /** A stage entry begins: the clock's cells keep showing what they show until the street has scrolled in. */
+  holdClockPicture(): void {
+    const { at, digits } = hudLayout.timer;
+
+    this.hudShown.holdPicture(
+      Array.from({ length: digits }, (_, digit) => this.glyphOf(at + digit)),
+      Array.from({ length: digits }, (_, digit) => this.inkOf(at + digit)),
+    );
+  }
+
+  /** The street has scrolled in: the clock's cells show the planes again. */
+  releaseClockPicture(): void {
+    this.hudShown.releasePicture();
   }
 
   /** The ink the picture shows for a tile cell: what the plane holds, except for the held cells. */
   inkOf(cell: number): number {
-    return requiredAt(this.heldMask, cell)
-      ? requiredAt(this.heldInks, cell)
-      : requiredAt(this.overlayTiles, cell);
+    return (
+      this.hudShown.heldInk(cell - hudLayout.timer.at) ??
+      (requiredAt(this.heldMask, cell)
+        ? requiredAt(this.heldInks, cell)
+        : requiredAt(this.overlayTiles, cell))
+    );
   }
 
   /**
