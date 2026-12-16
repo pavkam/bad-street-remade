@@ -1,13 +1,13 @@
 import { Screen } from './screen.js';
 
 /** An area in CSS pixels. */
-export interface Area {
+interface Area {
   width: number;
   height: number;
 }
 
 /** The size the picture is shown at, in CSS pixels. */
-export interface ViewportFit {
+interface ViewportFit {
   width: number;
   height: number;
 }

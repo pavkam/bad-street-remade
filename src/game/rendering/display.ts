@@ -2,11 +2,12 @@ import { requiredAt } from '../encoding.js';
 import { Ink, PALETTE } from './palette.js';
 import { Picture, type Presentation } from './video-format.js';
 
-export interface DisplayFrame {
+interface DisplayFrame {
   readonly width: number;
   readonly height: number;
   readonly pixels: Uint8ClampedArray<ArrayBuffer>;
 }
+
 const OPAQUE_ALPHA = 255;
 const BYTE_BITS = 8;
 const BYTE_MASK = 255;

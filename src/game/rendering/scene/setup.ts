@@ -19,7 +19,7 @@ export const SCENE_BACKGROUND_COLOR = 6;
 export const STREET_GROUND_COLOR = Ink.darkGrey;
 
 /** What the scene setup reads of the game: the scene renderer's records, the street's stage and camera, the entities and the session's HUD facts. */
-export interface SceneSetupContext extends Pick<TileContext, 'invalidateTiles'> {
+interface SceneSetupContext extends Pick<TileContext, 'invalidateTiles'> {
   readonly camera: Pick<StreetCamera, 'stepUnits' | 'resetViewport' | 'requestedUnitsPerUpdate'>;
   readonly entities: Pick<EntityPool, 'items' | 'free' | 'allSlots'>;
   readonly sharedByKind: Pick<SharedByKind, 'player'>;
