@@ -530,18 +530,17 @@ export abstract class Actor extends ActorEngine {
   }
 
   /**
-   * Which side the player is struck from. This compares the two projected positions plainly, not
-   * with `isLeftOf` as `face` does: the two decisions differ only when the actors lie on
-   * either side of the split (`OFFSCREEN_SPLIT_X`), that is when one of them stands in the off-screen
-   * stretch. Whether any play strikes from there is not established, so both stay as they are.
+   * Which side the player is struck from: the same decision as `face` makes (which of two places is
+   * left of the other, `isLeftOf`). The original decides both with one unsigned comparison of the two
+   * position bytes (the facing routine 351d and the heading routine 502f of the tag
+   * `dos-verification-v1` differ only in what they write). No recording has the two readings differ.
    */
   setPlayerAttackerHeading(): void {
     const { player } = this.game.entities;
 
-    player.blow.direction =
-      this.state.seen.projectedX < player.seen.projectedX
-        ? ActorDirection.Right
-        : ActorDirection.Left;
+    player.blow.direction = isLeftOf(this.state.seen.projectedX, player.seen.projectedX)
+      ? ActorDirection.Right
+      : ActorDirection.Left;
   }
 
   /** Whether the linked actor is still doing the action this one was linked to (no input counts as none). */
