@@ -11,7 +11,7 @@ import { HighScores } from './high-scores.js';
 import { PlayerSession } from './players.js';
 import { PlayerScore } from './score.js';
 
-/** What the session is built on: the entities, the streets, the renderer's tile planes, the audio and the controls. */
+/** What the session is built on: the entities, the streets, the renderer, the audio and the controls. */
 export interface MatchParts {
   readonly entities: EntityPool;
   readonly streets: StreetRegistry;

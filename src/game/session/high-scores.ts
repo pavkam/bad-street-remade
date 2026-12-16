@@ -12,7 +12,7 @@ import type { SceneRenderer } from '../rendering/scene/renderer.js';
 
 export interface HighScoreServices {
   renderFrame(): Promise<void>;
-  /** Loads the plain scene the table is drawn on: the colour, and the tiles to redraw. */
+  /** Loads the plain scene the table is drawn on: the colour. */
   loadScene(color: number): void;
   waitWithSceneUpdates(delay: number): Promise<boolean>;
   checkAttractExit(): Promise<FlowStep>;
@@ -21,7 +21,7 @@ export interface HighScoreServices {
   readFire(): boolean;
   yieldInput(): Promise<void>;
 }
-/** What the high-score table needs of the game: the players, input and the overlay tiles. */
+/** What the high-score table needs of the game: the players, input and the text it shows. */
 export type HighScoresContext = TileContext &
   ScreenTextContext & {
     readonly session: Pick<PlayerSession, 'isDemo' | 'active'>;
