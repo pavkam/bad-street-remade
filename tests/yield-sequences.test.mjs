@@ -357,10 +357,10 @@ const DETAILED_EXTRA = {
       (function* () {
         const move = COMBAT_MOVES.transformedHitReaction;
 
-        actor.replaceAsset(move.transformVariant);
-        const untransformed = actor.state.previousArtwork;
+        actor.changeSize(move.transformSize);
+        const untransformed = actor.state.previousStanding;
 
-        actor.replaceAsset(move.fightCloudVariant);
+        actor.changeSize(move.fightCloudSize);
         yield* restoreTransformedAsset(actor, untransformed);
       })(),
   },

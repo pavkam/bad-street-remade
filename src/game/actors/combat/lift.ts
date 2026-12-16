@@ -22,7 +22,7 @@ function* slamDown(
     yield actor.presentFrame(move.slam);
   } while (slamCycles.another());
 
-  actor.replaceAsset(move.restoreVariant);
+  actor.changeSize(move.restoreSize);
 }
 
 export function* heldLiftReaction(actor: CombatantActor): ActorSequence {
@@ -35,7 +35,7 @@ export function* heldLiftReaction(actor: CombatantActor): ActorSequence {
   actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.grabbed);
 
-  if (actor.replaceAsset(move.heldVariant)) {
+  if (actor.changeSize(move.heldSize)) {
     actor.react('always', () => !actor.linkedCommandMatches(), {
       create: () => restoreLiftAsset(actor),
     });
@@ -44,7 +44,7 @@ export function* heldLiftReaction(actor: CombatantActor): ActorSequence {
     if (actor.currentRoleIsFatty()) {
       actor.restoreMusicAfterImpactSound();
 
-      if (actor.replaceAsset(move.restoreVariant)) {
+      if (actor.changeSize(move.restoreSize)) {
         yield* struggleFree(actor, move.fattyStruggle);
 
         return;
@@ -61,7 +61,7 @@ export function* heldLiftReaction(actor: CombatantActor): ActorSequence {
 export function* restoreLiftAsset(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.restoreLiftAsset;
 
-  actor.replaceAsset(move.restoreVariant);
+  actor.changeSize(move.restoreSize);
   yield actor.presentFrame(move.released);
   yield actor.refresh();
 }

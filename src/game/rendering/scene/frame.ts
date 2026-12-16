@@ -14,7 +14,7 @@
 import { Screen } from '../screen.js';
 import { toPixels } from '../../world/projection.js';
 import { EDGE_MASK } from './edge-mask.js';
-import { ArtworkVariant } from '../../entities/artwork-rules.js';
+import { ActorSize, isSize } from '../../entities/street-room.js';
 import { ENTITY_CAPACITY } from '../../entities/entity-slots.js';
 import { Facing } from '../../entities/motion-rules.js';
 import { composeEntitySprites, repaintEntityFromCache } from './sprite-composition.js';
@@ -32,7 +32,7 @@ import { requiredAt, toByte } from '../../encoding.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 
 import { UNINITIALIZED_POSE_GEOMETRY } from '../../actors/sheets.js';
-import { type Entity, type EntityPool, heldArtwork } from '../../entities/pool.js';
+import { type Entity, type EntityPool, heldWidth } from '../../entities/pool.js';
 import { LANE_BAND_HEIGHT } from '../../world/playfield.js';
 import type { BackgroundWorld } from '../../world/background.js';
 import type { StreetCamera } from '../../world/street-camera.js';
@@ -176,7 +176,7 @@ export class SceneFrames {
   private updateDrawnState(view: EntityRenderView, actor: Entity): boolean {
     const { renderer } = this.game;
 
-    if (actor.slot === PROP_SLOT && actor.artwork === ArtworkVariant.Prop) {
+    if (actor.slot === PROP_SLOT && isSize(actor.standing, ActorSize.Prop)) {
       const anchorY = renderer.propAnchorY();
 
       // The prop stands where the first artwork cell's owner is, a row one band below the anchor.
@@ -251,7 +251,7 @@ export class SceneFrames {
       // A mirrored picture is laid out inside the variant's artwork: its right edge is the artwork's
       // width from the origin, less the bearing. The original keeps this as a per-variant table of
       // "frame bottoms" whose ten values equal the variants' widths (tests/artwork-layout.test.mjs).
-      right = toByte(origin + toPixels(heldArtwork(actor).width) - bearing);
+      right = toByte(origin + toPixels(heldWidth(actor)) - bearing);
       left = toByte(right - width);
     }
 

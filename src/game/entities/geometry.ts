@@ -1,5 +1,5 @@
 import { type Impact, Interruption } from '../actors/action.js';
-import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
+import { ActorSize, SIZE_MEASURES, type Standing } from './street-room.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
 import { Facing } from './motion-rules.js';
 import { FLOOR_ROW, HIT_SEAM_X } from '../world/playfield.js';
@@ -8,7 +8,7 @@ import { worldCoordinate, wrapPage } from '../world/projection.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose } from '../actors/sheets.js';
 import type { ActorRoster } from '../actors/registry.js';
-import { type Entity, type EntityPool, heldArtwork } from './pool.js';
+import { type Entity, type EntityPool, heldStanding } from './pool.js';
 
 /*
  * Coordinate spaces used here.
@@ -74,13 +74,13 @@ export class EntityGeometry {
   }
 
   /** World units between a pose's two origins: facing right at its anchor, facing left at the far edge. */
-  mirrorOffset(variant: AssetVariantDefinition, pose: Pose | undefined): number {
-    return variant.width - this.frameAnchor(pose);
+  mirrorOffset(standing: Standing, pose: Pose | undefined): number {
+    return SIZE_MEASURES[standing.size].width - this.frameAnchor(pose);
   }
 
   /** The same offset wrapped to the page, as the original stores it. */
-  mirrorShift(variant: AssetVariantDefinition, pose: Pose | undefined): number {
-    return wrapPage(this.mirrorOffset(variant, pose));
+  mirrorShift(standing: Standing, pose: Pose | undefined): number {
+    return wrapPage(this.mirrorOffset(standing, pose));
   }
 
   measureNearAnchor(actor: Entity, pose: Pose | undefined): number {
@@ -88,12 +88,14 @@ export class EntityGeometry {
       return 0;
     }
 
-    return this.mirrorShift(heldArtwork(actor), pose);
+    return this.mirrorShift(heldStanding(actor), pose);
   }
 
   measureFarAnchor(actor: Entity, pose: Pose | undefined): number {
     const width =
-      actor.seen.facing === Facing.Left ? heldArtwork(actor).width : this.frameAnchor(pose);
+      actor.seen.facing === Facing.Left
+        ? SIZE_MEASURES[heldStanding(actor).size].width
+        : this.frameAnchor(pose);
 
     return wrapPage(width);
   }
@@ -206,19 +208,18 @@ export class EntityGeometry {
    * (12 on the floor line, else 0), and also kept a
    * height-driven frame for every other actor (three frames for each two rows it hung above its
    * ground row, at most 60), but only the player's is read (see docs/removed-actor-routines.md), so
-   * the others' are computed on the test side. Every actor with shared artwork (one that stands on
-   * the street line too, which hangs 0 above it) still has its picture marked as changed, as the
-   * original's update marked it.
+   * the others' are computed on the test side. Every actor that stands on the street line (which
+   * hangs 0 above it) still has its picture marked as changed, as the original's update marked it.
    */
   updateFloorStanding(actor: Entity): void {
-    const variant = heldArtwork(actor);
+    const { size } = heldStanding(actor);
 
-    if (variant.hangsAbove !== undefined) {
+    if (SIZE_MEASURES[size].hangsAbove !== undefined) {
       actor.poseChanged = true;
     }
 
     // Only the player's variant stands on the floor row. (The original compared the lane, or for a
     // variant without one the variant's own number, with the player's number; no lane equals it.)
-    actor.onFloorLine = variant === ArtworkVariant.Player && actor.y === FLOOR_ROW;
+    actor.onFloorLine = size === ActorSize.Player && actor.y === FLOOR_ROW;
   }
 }

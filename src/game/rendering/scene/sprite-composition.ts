@@ -1,4 +1,4 @@
-import { ArtworkVariant } from '../../entities/artwork-rules.js';
+import { ActorSize, isSize } from '../../entities/street-room.js';
 import { Facing } from '../../entities/motion-rules.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
@@ -69,7 +69,7 @@ export function composeEntitySprites(
     }
 
     const rowCount =
-      entity.artwork === ArtworkVariant.Prop && !renderer.propDoubledLines
+      isSize(entity.standing, ActorSize.Prop) && !renderer.propDoubledLines
         ? SINGLE_LINE
         : DOUBLED_LINE;
 

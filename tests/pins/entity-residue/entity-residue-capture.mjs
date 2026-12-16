@@ -1,7 +1,6 @@
 // Serves entity-residue.json: entity byte-arithmetic outcomes, mapped through adapters/recorded-entity.mjs and adapters/session-probe.mjs.
 import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
 import { createHash } from 'node:crypto';
-import { ArtworkVariant } from '../../../dist/game/entities/artwork-rules.js';
 import { kindOfNumber, presetOfNumber } from '../../adapters/recorded/kind-numbers.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import {
@@ -111,7 +110,7 @@ export function captureEntityResidue() {
   // full-field variant lists channels 4 to 7; the others end at a terminator or reach channels 8 to 15.
   const shortBanks = Array.from(
     { length: 10 },
-    (_, variant) => variantAt(variant) === ArtworkVariant.FullField,
+    (_, variant) => variantAt(variant)?.size === 'motorcyclist',
   );
 
   return {

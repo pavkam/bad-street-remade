@@ -1,11 +1,11 @@
 import { asSigned, requiredNamed } from '../encoding.js';
-import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork-rules.js';
+import { ActorSize, isSize, type RoomRequest } from '../entities/street-room.js';
 import type { ActorContext } from './context.js';
 import type { InteractionId } from './interactions.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toFractions, wrapStep } from '../entities/coordinates.js';
-import { type Entity, heldArtwork, linkedOf } from '../entities/pool.js';
+import { type Entity, heldWidth, linkedOf } from '../entities/pool.js';
 import { ActionScript, PassCount } from './action-script.js';
 import { type ReactionPhase, Reactions } from './reactions.js';
 import { ButtonSet } from '../input/control-button.js';
@@ -58,7 +58,7 @@ export interface ActorFrame {
 export type ActorSequence = ScriptSequence;
 
 export interface ActorServices {
-  releaseAsset(actor: Entity): void;
+  leaveRoom(actor: Entity): void;
   readonly controls: ControlSource;
   redrawLives(): void;
 }
@@ -191,13 +191,13 @@ export abstract class Actor {
     this.state.shownFrame.justStarted = true;
 
     if (frame.verticalStep === 'ground') {
-      const variant = this.state.artwork;
+      const standing = this.state.standing;
 
-      if (variant === undefined) {
-        throw new Error('Actor has no artwork variant');
+      if (standing === undefined) {
+        throw new Error('Actor has no size');
       }
 
-      this.state.y = this.game.entities.groundRowOf(variant);
+      this.state.y = this.game.entities.groundRowOf(standing);
     } else {
       this.state.y = wrapPage(this.state.y + frame.verticalStep);
     }
@@ -300,7 +300,7 @@ export abstract class Actor {
     const offset =
       facing === Facing.Right
         ? spawn.xOffset
-        : wrapPage(heldArtwork(this.state).width - spawn.xOffset - heldArtwork(created).width);
+        : wrapPage(heldWidth(this.state) - spawn.xOffset - heldWidth(created));
     const signed = asSigned(offset);
 
     created.x = worldCoordinate(this.state.x + signed);
@@ -351,7 +351,7 @@ export abstract class Actor {
     this.requireKnown('signals', signal);
 
     for (const other of this.game.entities.inUse()) {
-      if (other === this.state || other.artwork === ArtworkVariant.Prop) {
+      if (other === this.state || isSize(other.standing, ActorSize.Prop)) {
         continue;
       }
 
@@ -376,13 +376,17 @@ export abstract class Actor {
   }
 
   /**
-   * Takes the artwork `variant`, or goes back to the one held before the last replacement
-   * (`'previous'`).
+   * Takes another size, or goes back to the size and place held before the last change
+   * (`'previous'`: the place it stood in is tried first).
    */
-  replaceAsset(variant: AssetVariantDefinition | 'previous'): boolean {
-    return this.game.entityAssets.replaceEntityAssetVariant(
+  changeSize(size: RoomRequest | 'previous'): boolean {
+    const { previousStanding } = this.state;
+
+    return this.game.entityAssets.changeSize(
       this.state,
-      variant === 'previous' ? this.state.previousArtwork : variant,
+      size === 'previous'
+        ? previousStanding && { size: previousStanding.size, prefer: previousStanding.place }
+        : size,
     );
   }
 
@@ -508,7 +512,7 @@ export abstract class Actor {
   }
 
   remove(): ScriptSignal {
-    this.services.releaseAsset(this.state);
+    this.services.leaveRoom(this.state);
     this.game.entities.free(this.state);
     this.removed = true;
 
@@ -524,12 +528,12 @@ export abstract class Actor {
     return x > EXIT_BAND_START_X && x < EXIT_BAND_END_X;
   }
 
-  /** Lands, gives back the borrowed artwork and refreshes: the recovery of an actor that cannot be hit this way. */
+  /** Lands, gives back the borrowed size and refreshes: the recovery of an actor that cannot be hit this way. */
   *restoreAssetAndRefresh(): ActorSequence {
     const move = COMBAT_MOVES.restoreAssetAndRefresh;
 
     yield this.presentFrame(move.landing);
-    this.replaceAsset(move.restoreVariant);
+    this.changeSize(move.restoreSize);
     yield this.refresh();
   }
 

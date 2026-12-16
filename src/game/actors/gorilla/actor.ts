@@ -134,7 +134,7 @@ export class GorillaActor extends CombatantActor {
 
     yield this.presentFrame(move.windUp);
 
-    if (this.replaceAsset(move.leapVariant)) {
+    if (this.changeSize(move.leapSize)) {
       this.setInterruption(Interruption.ByNothing);
       yield this.presentFrame(move.crouch);
       yield this.presentFrame(move.tuck);
@@ -148,7 +148,7 @@ export class GorillaActor extends CombatantActor {
       this.sound(move.landingCue);
       yield this.presentFrame(move.touchdown);
       this.requestBlowResponse();
-      this.replaceAsset(move.restoreVariant);
+      this.changeSize(move.restoreSize);
     }
 
     this.setInterruption(Interruption.ByAnything);
@@ -165,7 +165,7 @@ export class GorillaActor extends CombatantActor {
     yield this.presentFrame(move.windUp);
     this.setInterruption(Interruption.ByNothing);
 
-    if (this.replaceAsset(move.leapVariant)) {
+    if (this.changeSize(move.leapSize)) {
       yield this.presentFrame(move.crouch);
       yield this.presentFrame(move.tuck);
 
@@ -174,7 +174,7 @@ export class GorillaActor extends CombatantActor {
       this.sound(move.landingCue);
       yield this.presentFrame(move.touchdown);
       this.requestBlowResponse();
-      this.replaceAsset(move.restoreVariant);
+      this.changeSize(move.restoreSize);
     }
 
     this.setInterruption(Interruption.ByAnything);

@@ -1,4 +1,4 @@
-import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
+import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/street-room.js';
 import { artworkCellTile } from './edge-mask.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import { LANE_BAND_HEIGHT } from '../../world/playfield.js';

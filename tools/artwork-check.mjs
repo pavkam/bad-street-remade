@@ -1,15 +1,15 @@
-import { placeVariant } from '../dist/game/entities/artwork-rules.js';
+import { SIZE_MEASURES, StreetRoom } from '../dist/game/entities/street-room.js';
 import { castEntry } from '../dist/game/entities/entry.js';
-import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS } from '../dist/game/entities/entity-slots.js';
+import { ENTITY_CAPACITY, MAX_ROOM_HOLDERS } from '../dist/game/entities/entity-slots.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { ScriptSignal } from '../dist/game/scripting.js';
 
 /**
  * An author's tool (see docs/authoring-streets.md): a development-time check of a street's
  * encounter against the three limits an author cannot see in the script, in the order the engine
- * tests them when it spawns: at most two actors may hold shared artwork at once (every enemy and
- * the speech bubble do), the five entity slots (the player takes one), and the artwork budget (the
- * motorcyclist's picture covers the whole field, so it fits only beside nobody). The game plays no
+ * tests them when it spawns: at most two actors may use the room of the street at once (every enemy and
+ * the speech bubble do), the five entity slots (the player takes one), and the room itself (the
+ * motorcyclist takes both places, so it fits only beside nobody). The game plays no
  * part in it and its behaviour is unchanged: when a limit is hit the engine retries the spawn on
  * the next update, or skips it in a repeating wave, and this check says which spawns that happens
  * to.
@@ -59,7 +59,7 @@ class RecordingScene {
     const known = this.artworkOf(role);
 
     if (known === undefined) {
-      throw new RangeError(`The spawn "${label}" names kind ${role}, which has no artwork`);
+      throw new RangeError(`The spawn "${label}" names kind ${role}, which has no size`);
     }
 
     this.open ??= { spawns: [], repeats: false };
@@ -68,7 +68,7 @@ class RecordingScene {
       this.waves.push(this.open);
     }
 
-    this.open.spawns.push({ label, kind: role, artwork: known.artwork });
+    this.open.spawns.push({ label, kind: role, size: known.size });
 
     return ScriptSignal.Continue;
   }
@@ -123,7 +123,7 @@ function recordWaves(scenario, entry, artworkOf) {
   return scene;
 }
 
-/** The findings of one street entry. `artworkOf` is the game's role table (kind to artwork). */
+/** The findings of one street entry. `artworkOf` is the game's role table (kind to role, with its size). */
 export function checkStreetEntry(scenario, entry, artworkOf) {
   const findings = [];
   const streetId = scenario.definition.id;
@@ -137,9 +137,9 @@ export function checkStreetEntry(scenario, entry, artworkOf) {
       const describe = `${spawn.label} (${kindName(spawn.kind)})`;
 
       // The engine's first test: two holders of shared artwork are all that may exist.
-      const holders = held.filter((other) => other.artwork.shared);
+      const holders = held.filter((other) => SIZE_MEASURES[other.standing.size].usesRoom);
 
-      if (spawn.artwork.shared && holders.length >= MAX_SHARED_ASSET_OWNERS) {
+      if (SIZE_MEASURES[spawn.size].usesRoom && holders.length >= MAX_ROOM_HOLDERS) {
         findings.push({
           kind: 'enemy-limit',
           streetId,
@@ -148,7 +148,7 @@ export function checkStreetEntry(scenario, entry, artworkOf) {
           outcome,
           spawn: spawn.label,
           conflictsWith: holders.map((other) => other.label),
-          message: `street ${String(streetId)} (${entry}), wave "${first}": ${describe} comes while ${holders.map((other) => other.label).join(' and ')} already hold the ${String(MAX_SHARED_ASSET_OWNERS)} places for enemies; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
+          message: `street ${String(streetId)} (${entry}), wave "${first}": ${describe} comes while ${holders.map((other) => other.label).join(' and ')} already hold the ${String(MAX_ROOM_HOLDERS)} places for enemies; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
         });
 
         continue;
@@ -172,25 +172,25 @@ export function checkStreetEntry(scenario, entry, artworkOf) {
         continue;
       }
 
-      const { placed, blockers: blocking } = placeVariant(spawn.artwork, held);
+      const { standing, blockers: blocking } = new StreetRoom(() => held).ask({ size: spawn.size });
       const blockers = blocking.map(({ label }) => label);
 
-      if (placed === undefined) {
+      if (standing === undefined) {
         findings.push({
-          kind: 'artwork-region',
+          kind: 'no-room',
           streetId,
           entry,
           wave: first,
           outcome,
           spawn: spawn.label,
           conflictsWith: blockers,
-          message: `street ${String(streetId)} (${entry}), wave "${first}": ${describe} needs the field, which is held by ${blockers.join(', ')}; it ${outcome === 'waits' ? 'waits until they leave' : 'is skipped'}`,
+          message: `street ${String(streetId)} (${entry}), wave "${first}": ${describe} needs room in the street, which is held by ${blockers.join(', ')}; it ${outcome === 'waits' ? 'waits until they leave' : 'is skipped'}`,
         });
 
         continue;
       }
 
-      held.push({ artwork: placed, label: describe });
+      held.push({ standing, label: describe });
     }
   }
 

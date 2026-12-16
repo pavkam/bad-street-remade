@@ -132,11 +132,11 @@ The `entry` argument is the checkpoint the street was entered from; `playFrom` s
 
 Look at [src/scenarios/street-five.ts](../src/scenarios/street-five.ts) for a street with fights that pause scrolling and an end-of-street scalper.
 
-### Checking the artwork budget and the entity cap
+### Checking the room in the street and the entity cap
 
-Three limits are invisible in the script. Only two enemies (a speech bubble counts as one) can be on screen at once, so a third waits; only five entities fit (the player takes one); and the full-field motorcyclist fits only when no other enemy is on screen (any two ordinary or tall enemies fit side by side).
+Three limits are invisible in the script. The street has room for two enemies at once (a speech bubble counts as one), so a third waits; only five entities fit (the player takes one); and the motorcyclist fits only when no other enemy is on screen (any two ordinary or tall enemies fit side by side).
 
-When a spawn finds no room the engine retries it on the next update, or skips it in a repeating wave, and nothing says so. (One case the check does not model: an enemy that arrives while a motorcyclist holds the field is dropped, not retried.) [`checkStreetArtwork`](../tools/artwork-check.mjs) runs the scenario against a recording scene and names the street, the entry, the wave (the label of its first spawn), the spawn and the spawns holding what it needs:
+When a spawn finds no room the engine retries it on the next update, or skips it in a repeating wave, and nothing says so. (One case the check does not model: an ordinary or tall enemy that arrives while a motorcyclist holds the street is dropped, not retried; `SIZE_MEASURES` says which sizes wait and which are dropped, and why.) [`checkStreetArtwork`](../tools/artwork-check.mjs) runs the scenario against a recording scene and names the street, the entry, the wave (the label of its first spawn), the spawn and the spawns holding what it needs:
 
 ```js
 import { checkStreetArtwork } from './tools/artwork-check.mjs';

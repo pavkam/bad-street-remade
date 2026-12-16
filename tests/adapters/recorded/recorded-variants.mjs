@@ -1,7 +1,36 @@
-// Test adapter: the fixtures recorded an artwork variant as a number (0 to 9, 255 for a free slot);
-// the game refers to the variant's definition, undefined for a free slot.
+// Test adapter: the fixtures recorded the sprite budget as ten artwork variants numbered 0 to 9 (255 for a
+// free slot) with a tile rectangle each; the game now has sizes and places (src/game/entities/street-room.ts).
+// This adapter names the recorded numbers in the game's words, keeps the frozen tile layout the variants
+// had, and gives the two variants the game no longer has (3, the lower band, and 6, the three columns)
+// sizes of their own so the pins that sweep all ten still run through the game's room.
 import { firstPoseName, numberOfPose } from './pose-numbers.mjs';
-import { ArtworkVariant, TILE_COLUMN_UNITS } from '../../../dist/game/entities/artwork-rules.js';
+import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import { SIZE_MEASURES, standingOf } from '../../../dist/game/entities/street-room.js';
+
+export const TILE_COLUMN_UNITS = 24;
+
+// The two variants no kind selected, as sizes: the lower band takes the floor of both places and nothing
+// above, the three columns take everything like the whole street. Registered here, for the tests only.
+export const LOWER_BAND = 'recorded-lower-band';
+export const THREE_COLUMNS = 'recorded-three-columns';
+SIZE_MEASURES[LOWER_BAND] = {
+  width: 4 * TILE_COLUMN_UNITS,
+  hangsAbove: 0,
+  usesRoom: true,
+  places: 2,
+  topRow: 'none',
+  whenDenied: 'waits',
+  why: 'recorded variant 3',
+};
+SIZE_MEASURES[THREE_COLUMNS] = {
+  width: 3 * TILE_COLUMN_UNITS,
+  hangsAbove: 0,
+  usesRoom: true,
+  places: 2,
+  topRow: 'both places',
+  whenDenied: 'waits',
+  why: 'recorded variant 6',
+};
 
 const SHARED = { name: 'shared', firstCell: 10, tilesPerRow: 4 };
 const PLAYER = { name: 'player', firstCell: 1, tilesPerRow: 3 };
@@ -11,41 +40,26 @@ const PROP = { name: 'prop', firstCell: 0, tilesPerRow: 1 };
 const rectangle = (budget, row, column, rows, columns) => ({ budget, row, column, rows, columns });
 
 /**
- * The ten variants in the order the fixtures numbered them, with the tile rectangle each laid its
- * picture over, as the original stored them (first cell, rows, columns, stride). Two of them no kind
- * selected, so the game no longer has them; the fixtures still index them (the entity-residue and
- * artwork-layout pins), so they are built here: the lower band, and the three-column variant. The
- * game's variants are footprints (halves and parts of the field); this table is the frozen tile
- * layout they must reproduce, and tests/artwork-layout.test.mjs compares the two.
+ * The ten variants in the order the fixtures numbered them, as the standing each stands for: a
+ * request that names a size and the place it tries first.
  */
-const LOWER_BAND = {
-  footprint: { halves: 'both', parts: 'lower' },
-  shared: true,
-  width: 4 * TILE_COLUMN_UNITS,
-  hangsAbove: 0,
-  twin: undefined,
-};
-const THREE_COLUMNS = {
-  // Three of four tile columns: it conflicts with every other variant, as the whole field does.
-  footprint: { halves: 'both', parts: 'both' },
-  shared: true,
-  width: 3 * TILE_COLUMN_UNITS,
-  hangsAbove: 0,
-  twin: undefined,
-};
-
-export const ASSET_VARIANTS = [
-  ArtworkVariant.TallLeft,
-  ArtworkVariant.TallRight,
-  ArtworkVariant.UpperBand,
-  LOWER_BAND,
-  ArtworkVariant.LowerLeft,
-  ArtworkVariant.LowerRight,
-  THREE_COLUMNS,
-  ArtworkVariant.FullField,
-  ArtworkVariant.Player,
-  ArtworkVariant.Prop,
+export const RECORDED_STANDINGS = [
+  standingOf('tall', 0),
+  standingOf('tall', 1),
+  standingOf('wide'),
+  standingOf(LOWER_BAND),
+  standingOf('ordinary', 0),
+  standingOf('ordinary', 1),
+  standingOf(THREE_COLUMNS),
+  standingOf('motorcyclist'),
+  standingOf('player'),
+  standingOf('prop'),
 ];
+
+/** The recorded variants as the game's standings, in recorded order (the name moves and tests know them by). */
+export const ASSET_VARIANTS = RECORDED_STANDINGS;
+
+const SPEECH_BUBBLE_NUMBER = 2;
 
 const RECORDED_REGIONS = [
   rectangle(SHARED, 0, 0, 4, 2),
@@ -60,9 +74,35 @@ const RECORDED_REGIONS = [
   rectangle(PROP, 0, 0, 1, 1),
 ];
 
-/** The recorded tile rectangle of a variant. */
+/** The recorded number of a standing, of a request that names one (a size and the place first tried), or of nothing (255). */
+export function variantNumber(held) {
+  if (held === undefined) {
+    return FREE_SLOT;
+  }
+
+  const { size } = held;
+  const place = 'place' in held ? held.place : held.prefer;
+
+  if (size === 'bubble') {
+    return SPEECH_BUBBLE_NUMBER;
+  }
+
+  const number = RECORDED_STANDINGS.findIndex(
+    (standing) =>
+      standing.size === size && (standing.place === undefined || standing.place === (place ?? 0)),
+  );
+
+  // A size the table does not hold (a renamed or custom one) has no recorded number.
+  if (number < 0) {
+    throw new RangeError('The size is not one of the recorded variants');
+  }
+
+  return number;
+}
+
+/** The recorded tile rectangle of a variant (by number, standing or request). */
 export function recordedRegion(variant) {
-  return RECORDED_REGIONS[ASSET_VARIANTS.indexOf(variant)];
+  return RECORDED_REGIONS[typeof variant === 'number' ? variant : variantNumber(variant)];
 }
 
 /** The tile cells of a variant's recorded rectangle, row by row, with each column offset. */
@@ -98,25 +138,25 @@ export function recordedRegionsOverlap(first, second) {
 
 const FREE_SLOT = 255;
 
-/** The definition of a recorded variant number (undefined for the free-slot value). */
-export function variantAt(number) {
-  return number === FREE_SLOT ? undefined : ASSET_VARIANTS[number];
+/**
+ * The standing of a recorded variant number (undefined for the free-slot value). Variant 2 is the
+ * one picture of the speech bubble and of a transformed actor's wide picture: the role tells which.
+ */
+export function variantAt(number, role) {
+  if (number === FREE_SLOT) {
+    return undefined;
+  }
+
+  return number === SPEECH_BUBBLE_NUMBER && role === EntityKind.SpeechBubble
+    ? standingOf('bubble')
+    : RECORDED_STANDINGS[number];
 }
 
-/** The recorded number of a variant definition (255 for none). */
-export function variantNumber(variant) {
-  if (variant === undefined) {
-    return FREE_SLOT;
-  }
+/** The request a recorded variant number stands for (the size and the place it tries first). */
+export function requestOf(number) {
+  const { size, place } = RECORDED_STANDINGS[number];
 
-  const number = ASSET_VARIANTS.indexOf(variant);
-
-  // An artwork the table does not hold (a renamed or custom variant) has no recorded number.
-  if (number < 0) {
-    throw new RangeError('The artwork is not one of the recorded variants');
-  }
-
-  return number;
+  return place === undefined ? { size } : { size, prefer: place };
 }
 
 /** The distance between two of the original's height lanes, in world units. */
@@ -127,7 +167,10 @@ const RECORDED_LANE_BAND = 42;
  * the number hangs one band higher; the byte for "no lane" is 255. The game keeps how far the
  * picture hangs above the street line instead.
  */
-export function recordedLane({ hangsAbove }) {
+export function recordedLane(variant) {
+  const { hangsAbove } =
+    SIZE_MEASURES[(typeof variant === 'number' ? RECORDED_STANDINGS[variant] : variant).size];
+
   return hangsAbove === undefined ? 255 : 3 - hangsAbove / RECORDED_LANE_BAND;
 }
 
@@ -140,30 +183,40 @@ export function recordedLaneBaselines(streetLineRow) {
 export function recordedVariantTable() {
   // A variant holds its width in world units; the original recorded it in pixels, and the linked
   // anchor's width (scene units) was that width in world units.
-  return ASSET_VARIANTS.map((variant, number) => ({
+  return RECORDED_STANDINGS.map((standing, number) => ({
     region: RECORDED_REGIONS[number],
-    width: variant.width / 2,
-    heightLane: recordedLane(variant),
-    spawnLane: recordedLane(variant),
-    linkedAnchorWidth: variant.width,
+    width: SIZE_MEASURES[standing.size].width / 2,
+    heightLane: recordedLane(standing),
+    spawnLane: recordedLane(standing),
+    linkedAnchorWidth: SIZE_MEASURES[standing.size].width,
   }));
 }
 
 /** The roles as they were recorded: each named its artwork variant by number. */
 export function recordedRoles(roles) {
   // A role's first frame is its sheet's first pose in the global image order.
-  return roles.map(({ artwork, sheet }) => ({
-    assetVariant: variantNumber(artwork),
+  return roles.map(({ size, sheet }) => ({
+    assetVariant: variantNumber({ size }),
     firstFrame: numberOfPose({ kind: sheet, name: firstPoseName(sheet) }),
   }));
 }
 
-/** The value with every variant definition inside it replaced by its recorded number. */
-export function recordedVariants(value) {
-  const index = ASSET_VARIANTS.indexOf(value);
+/** Whether a value is a standing or a request for a size: an object with a size, and maybe a place or the place to try first. */
+function isSizeValue(value) {
+  const keys = value !== null && typeof value === 'object' ? Object.keys(value) : [];
 
-  if (index >= 0) {
-    return index;
+  return (
+    keys.length > 0 &&
+    keys.every((key) => key === 'size' || key === 'prefer' || key === 'place') &&
+    typeof value.size === 'string' &&
+    value.size in SIZE_MEASURES
+  );
+}
+
+/** The value with every standing and request for a size inside it replaced by its recorded number. */
+export function recordedVariants(value) {
+  if (isSizeValue(value)) {
+    return variantNumber(value);
   }
 
   if (Array.isArray(value)) {

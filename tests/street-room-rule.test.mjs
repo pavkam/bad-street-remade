@@ -7,7 +7,7 @@ import { askForRoom, holdersOf, newRoom, occupy, settle } from './adapters/room-
 // play can reach (found by search from an empty street), for every request, so the rule can be restated
 // in sizes and places without changing a decision.
 
-const SPAWNS = ['ordinary', 'tall', 'bubble', 'field', 'prop', 'player'];
+const SPAWNS = ['ordinary', 'tall', 'bubble', 'motorcyclist', 'prop', 'player'];
 /** What a holder can turn into by a swap (lift, leap, knock-back, transformation, 'previous'). */
 const SWAPS = [
   { size: 'ordinary', prefer: 0 },
@@ -32,7 +32,7 @@ function rule(holders, request, replacing) {
   const after = holders.map((holder) => (holder === undefined ? undefined : { ...holder }));
 
   // A speech bubble gives way to whatever needs the top row (the first one found).
-  if (['tall', 'wide', 'bubble', 'field'].includes(request.size)) {
+  if (['tall', 'wide', 'bubble', 'motorcyclist'].includes(request.size)) {
     const bubble = after.findIndex((holder) => holder?.size === 'bubble');
 
     if (bubble >= 0) {
@@ -48,9 +48,9 @@ function rule(holders, request, replacing) {
       places[holder.place] = holder.size;
     }
 
-    if (holder?.size === 'field') {
-      places[0] = 'field';
-      places[1] = 'field';
+    if (holder?.size === 'motorcyclist') {
+      places[0] = 'motorcyclist';
+      places[1] = 'motorcyclist';
     }
   }
 
@@ -70,21 +70,23 @@ function rule(holders, request, replacing) {
   switch (request.size) {
     case 'ordinary':
       placed = free.length > 0 ? { size: 'ordinary', place } : undefined;
-      blockers = slotsOf(['ordinary', 'tall', 'field']);
+      blockers = slotsOf(['ordinary', 'tall', 'motorcyclist']);
       break;
     case 'tall':
       placed = free.length > 0 && count('wide') === 0 ? { size: 'tall', place } : undefined;
-      blockers = slotsOf(['ordinary', 'tall', 'field', 'wide']);
+      blockers = slotsOf(['ordinary', 'tall', 'motorcyclist', 'wide']);
       break;
     case 'bubble':
     case 'wide':
       placed =
-        count('tall') + count('field') + count('wide') === 0 ? { size: request.size } : undefined;
-      blockers = slotsOf(['tall', 'field', 'wide']);
+        count('tall') + count('motorcyclist') + count('wide') === 0
+          ? { size: request.size }
+          : undefined;
+      blockers = slotsOf(['tall', 'motorcyclist', 'wide']);
       break;
-    case 'field':
-      placed = free.length === 2 && count('wide') === 0 ? { size: 'field' } : undefined;
-      blockers = slotsOf(['ordinary', 'tall', 'field', 'wide', 'bubble']);
+    case 'motorcyclist':
+      placed = free.length === 2 && count('wide') === 0 ? { size: 'motorcyclist' } : undefined;
+      blockers = slotsOf(['ordinary', 'tall', 'motorcyclist', 'wide', 'bubble']);
       break;
     default:
       placed = count(request.size) === 0 ? { size: request.size } : undefined;
