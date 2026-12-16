@@ -5,26 +5,21 @@ import { checkGameColours, gamePalette } from './game-palette.mjs';
 import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
 import { PicturePacker, picturesModule } from './picture-pack.mjs';
 
-/** The colours the title picture names: the game's sixteen. */
-const TITLE_COLOURS = 16;
 const TITLE_FILE = 'assets/graphics/title.png';
 const FONT_FILE = 'assets/graphics/font.png';
 const SPLASH_FILE = 'assets/graphics/splash.png';
 const SPRITE_FOLDER = 'assets/graphics/sprites';
 
 /**
- * The names of every picture below a folder, as the poses name them (`player/walk-wide.bmp`, the
- * file `player/walk-wide.png`: a picture's name keeps the extension the shipped pictures had).
+ * The names of every picture below a folder, as the poses name them (`player/walk-wide`, the
+ * file `player/walk-wide.png`).
  */
 async function bitmapNames(directory) {
   return (await readdir(directory, { recursive: true }))
     .filter((file) => file.endsWith('.png'))
-    .map((file) => `${file.slice(0, -'.png'.length).split(sep).join('/')}.bmp`)
+    .map((file) => file.slice(0, -'.png'.length).split(sep).join('/'))
     .sort();
 }
-
-/** The colours a glyph picture names: its background and its shape. */
-const FONT_COLOURS = 2;
 
 /** Glyph cells per row of `font.png`. */
 export const FONT_SHEET_COLUMNS = 16;
@@ -90,7 +85,6 @@ function fontGlyphs(sheet, font, tileSize) {
       width: tileSize,
       height: tileSize,
       pixels,
-      palette: sheet.palette.slice(0, FONT_COLOURS),
     };
   });
 }
@@ -104,7 +98,7 @@ function titlePicture(picture, file, size) {
     );
   }
 
-  return { ...picture, palette: picture.palette.slice(0, TITLE_COLOURS) };
+  return picture;
 }
 
 /**
@@ -124,15 +118,12 @@ export async function shippedArtwork(root, spriteFiles) {
   const actual = await bitmapNames(join(root, SPRITE_FOLDER));
 
   for (const name of actual.filter((file) => !named.includes(file))) {
-    throw new PictureError(
-      `${SPRITE_FOLDER}/${name.replace(/\.bmp$/, '.png')}`,
-      'No pose names this picture',
-    );
+    throw new PictureError(`${SPRITE_FOLDER}/${name}.png`, 'No pose names this picture');
   }
 
   for (const name of named.filter((file) => !actual.includes(file))) {
     throw new PictureError(
-      `${SPRITE_FOLDER}/${name.replace(/\.bmp$/, '.png')}`,
+      `${SPRITE_FOLDER}/${name}.png`,
       'A pose names this picture but the file is missing',
     );
   }
@@ -147,7 +138,7 @@ export async function shippedArtwork(root, spriteFiles) {
   const sprites = {};
 
   for (const name of named) {
-    const file = `${SPRITE_FOLDER}/${name.replace(/\.bmp$/, '.png')}`;
+    const file = `${SPRITE_FOLDER}/${name}.png`;
     const sprite = decodeIndexedPng(await read(file), file);
 
     checkGameColours(sprite, file, palette);
@@ -175,9 +166,9 @@ export async function shippedArtwork(root, spriteFiles) {
   );
 
   const splashPixels = packer.addPixels(splash.pixels);
-  const { data, palettes } = packer.finish();
+  const { data } = packer.finish();
 
-  return { data, palettes, glyphs, sprites, splash: splashPixels, title };
+  return { data, glyphs, sprites, splash: splashPixels, title };
 }
 
 /** The esbuild plugin that serves `badstr:artwork`: the shipped pictures, decoded when the game is built. */

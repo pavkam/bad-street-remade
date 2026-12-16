@@ -6,7 +6,7 @@ import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import type { FlowStep } from '../session/players.js';
 import { EntityKind } from '../entities/kinds.js';
-import type { SceneColor } from '../rendering/raster/sprite-colours.js';
+import type { SceneColor } from '../rendering/palette.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { drawScreenText } from '../rendering/tiles.js';
@@ -129,6 +129,7 @@ export class StagePlay {
   /** Reset the timer, entity pool, attack progress and spawn stream; returns the stage's definition. */
   private resetStageState(): ReturnType<StreetRegistry['definition']> {
     if (!this.state.session.isDemo) {
+      this.state.renderer.holdClockPicture();
       this.state.session.startStageClock();
       this.state.hud.markTimerTileCellsDirty();
       this.state.hud.updateStageTimerTiles();
@@ -172,6 +173,7 @@ export class StagePlay {
       }
     } while (this.state.camera.worldColumn < firstPlayableColumn);
 
+    this.state.renderer.releaseClockPicture();
     this.state.camera.stepUnits = 0;
 
     return 'continue';

@@ -19,7 +19,7 @@ One line per script. Run them from the repository root; `npm run` names are in `
 
 ## Pictures and content the build reads
 
-- `bitmap.mjs`: reads an authored BMP; a wrong picture stops with its file name and what is wrong.
+- `indexed-png.mjs`: reads and writes the one picture format, an 8-bit indexed PNG; a wrong picture stops with its file name and what is wrong. `game-palette.mjs`: the palette file every picture is checked against.
 - `shipped-artwork.mjs`: decodes every shipped picture once (sprites, font tiles, splash, titles) into the module `badstr:artwork`.
 - `picture-pack.mjs`: packs decoded pictures into one blob and an index and serves them to esbuild as a module.
 - `picture-folder.mjs`: a family's own pictures, for Node (`readPictureFolder`) and for the page (`pictureFolder` plugin).

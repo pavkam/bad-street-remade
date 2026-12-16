@@ -4,7 +4,15 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { openArchive, sweep } from './original-street.mjs';
-import { crop, project, readStreet, street, writeImage } from './png-image.mjs';
+import {
+  crop,
+  fileColours,
+  gameIndices,
+  project,
+  readStreet,
+  street,
+  writeImage,
+} from './png-image.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -37,16 +45,21 @@ function bake(profile) {
     assert.equal(previous, street.endColumn);
     if (entry.patch) {
       const p = entry.patch;
-      writeImage(p.image, p.width, p.height, crop(pixels, width, p.x, p.y, p.width, p.height));
+      writeImage(
+        p.image,
+        p.width,
+        p.height,
+        gameIndices(crop(pixels, width, p.x, p.y, p.width, p.height)),
+      );
     } else {
-      writeImage(street.image, width, height, pixels);
+      writeImage(street.image, width, height, gameIndices(pixels));
     }
   }
 }
 
 function checkRoute(profile, level, checkpoint, entry, openingLogical) {
-  const art = readStreet(entry);
-  const opening = readStreet(street.entries.opening);
+  const art = fileColours(readStreet(entry));
+  const opening = fileColours(readStreet(street.entries.opening));
   const trueInk = sweep(create, profile, level, checkpoint);
   const lowInk = sweep(create, profile, level, checkpoint, 'low-ink');
   const highInk = sweep(create, profile, level, checkpoint, 'high-ink');
@@ -174,7 +187,8 @@ function checkRoute(profile, level, checkpoint, entry, openingLogical) {
   };
 }
 
-for (const profile of ['cga', 'ega']) {
+// The game has one look, the original's EGA one; the file keeps what was recorded of CGA.
+for (const profile of ['ega']) {
   if (values.bake) {
     bake(profile);
   }
@@ -191,8 +205,11 @@ for (const profile of ['cga', 'ega']) {
 if (values.record) {
   writeFileSync(values.record, JSON.stringify(observations, null, 2) + '\n');
 } else {
-  assert.deepEqual(
-    observations,
-    JSON.parse(readFileSync(new URL('street-one-observations.json', import.meta.url))),
+  const recorded = JSON.parse(
+    readFileSync(new URL('street-one-observations.json', import.meta.url)),
   );
+  const ega = Object.entries(recorded).filter(([name]) => name.startsWith('ega-'));
+
+  assert.equal(ega.length, 4);
+  assert.deepEqual(observations, Object.fromEntries(ega));
 }

@@ -1,4 +1,4 @@
-import { Ink, type SceneColor } from '../rendering/raster/sprite-colours.js';
+import { Ink, type SceneColor } from '../rendering/palette.js';
 
 export interface StreetPalette {
   readonly primary: SceneColor;

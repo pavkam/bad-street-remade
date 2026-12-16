@@ -9,10 +9,10 @@ from the real code or from them:
 - [`tests/authoring-trial.test.mjs`](../tests/authoring-trial.test.mjs): a "charger" family on the
   mafioso's poses, and a one-enemy street that spawns it, played through `BadstrGame` itself.
 
-Two families are written out in `src/examples/`: the Stomper ([`stomper.ts`](../src/examples/stomper/stomper.ts), 112 lines:
+Two families are written out in `examples/`: the Stomper ([`stomper.ts`](../examples/stomper/stomper.ts), 112 lines:
 five pictures, two moves, one hit and one sound of its own, put on the promenade street and played by
 [`tests/stomper-enemy.test.mjs`](../tests/stomper-enemy.test.mjs)) is the smallest whole one; the Lurker
-([`lurker.ts`](../src/examples/lurker/lurker.ts)) adds a thrown thing, its own start and a page. Read the Stomper
+([`lurker.ts`](../examples/lurker/lurker.ts)) adds a thrown thing, its own start and a page. Read the Stomper
 first: what follows says what each part of it is.
 
 ## Terms
@@ -33,9 +33,9 @@ first: what follows says what each part of it is.
 Nothing of a family of your own is added to the shipped folders. By the example of the Stomper and the Lurker:
 
 ```text
-src/examples/<name>/<name>.ts          make<Name>(pictures, sounds): ActorFamily, the actor class inside it
-src/examples/<name>/street.ts          a street scenario that takes the family's cast (the streets guide)
-examples/<name>/pictures/<folder>/*.bmp   one bitmap per picture, the folder is the sheet's name
+examples/<name>/<name>.ts          make<Name>(pictures, sounds): ActorFamily, the actor class inside it
+examples/<name>/street.ts          a street scenario that takes the family's cast (the streets guide)
+examples/<name>/pictures/<folder>/*.png   one picture per file, the folder is the sheet's name
 examples/<name>/sounds/*.score             one file per cue of its own, and optionally instruments.patches
 tests/<name>-enemy.test.mjs            readPictureFolder + readSoundFolder, make<Name>, play it
 ```
@@ -140,7 +140,7 @@ A role (`EntityRoleDefinition`) is `{ size, sheet }`: the size that decides how 
 A new enemy with new pictures brings its sheet and its bitmaps itself; nothing in `sheets.ts`, `resources.ts` or the sprite budget is edited. The Stomper's five pictures are `examples/stomper/pictures/stomper/{stand,walk,stomp,hurt}.bmp` and `down.png`, and its sheet names five poses for the eight roles (`Hurt` is `recoil`, `reel`, `head` and `flinch`). A pose may be `{}`: its origin is then the middle of its picture (the feet are under it) and it can be hit anywhere on the picture, which is cropped to the figure. State `anchor` or `hurt` only where the figure differs, as `{ anchor: 20, hurt: { near: 8, far: 30, floor: 24, ceiling: 80 } }` for a 40-unit-wide figure whose body is a little narrower and lower than its picture; a pose that draws nothing states both. From [`tests/hopper-enemy.test.mjs`](../tests/hopper-enemy.test.mjs), with the bitmaps in a folder of the family's own (`tests/assets/hopper/hopper/*.bmp`, `tests/assets/hopper/spark/*.bmp`, the test art the Hopper is drawn from):
 
 ```js
-const pictures = await readPictureFolder('tests/assets/hopper'); // tools/picture-folder.mjs: every .bmp below it, decoded, by name ('hopper/stand.bmp')
+const pictures = await readPictureFolder('tests/assets/hopper'); // tools/picture-folder.mjs: every .png below it, decoded, by name ('hopper/stand')
 const hopperSheet = poseSheet('hopper', { StepWide: { anchor: 10, hurt: BODY }, Stand: { ... }, /* ... */ }, { stance: 'StepWide', /* ... */ }, pictures);
 
 const HOPPER = {
@@ -154,12 +154,11 @@ const HOPPER = {
 - A kind has `poses` (its own sheet) **or** `sheet` (the name of the kind whose sheet it wears), never both. The shipped sheets keep their kinds and are the same objects in every game.
 - A sheet that the shared hit reactions and the standard exit play must declare the reaction roles (section 1): `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head`, `flinch`. A kind that lacks one throws, naming it, the first time the reaction runs.
 - The family's `pictures` are exactly the bitmaps its own sheets name. A pose whose picture is missing, a picture no pose names and a picture named like a shipped one are errors that name the sheet and the file when the game is built (`checkFamilies`).
-- A picture is a `.bmp` or a `.png` of the pose's file name (`down.png` draws the pose `Down`; both for one pose is an error).
-  A PNG is drawn in the sixteen colours of the shipped sprites, which are the EGA's in the order of the sprite palette (0 black, 1 blue, 2 green, 3 black again,
-  4 red, 5 magenta, 6 brown, 7 light grey, 8 dark grey, 9 light blue, 10 light green, 11 light cyan, 12 and 13 light red,
-  14 yellow, 15 white; `SPRITE_PALETTE_RGB` in `tools/bitmap.mjs`) and transparency for the background (black is index 0,
-  which is transparent; index 3 is the black that is drawn); a pixel of another colour stops the build with the file, the pixel, its colour and the sixteen allowed.
-  A BMP is 8-bit indexed with that palette (copy the 118-byte header of an example bitmap), colour 0 transparent.
+- A picture is a `.png` of the pose's picture name (`down.png` draws the pose `Down`; a `.bmp` is refused).
+  It is an 8-bit indexed PNG saved with the game's palette (`assets/graphics/palette.json`: 256 colours, the first sixteen named
+  in the game's order); a pixel is the colour it is drawn in, any of the 256, and index 255 is transparent (the file makes it
+  so in its `tRNS` chunk). A picture whose palette gives an index another colour, or whose pixel has no colour in its palette,
+  stops the build with the file and the pixel.
   **Crop every picture to its opaque pixels**: they touch all four edges, because the picture's size is its bitmap's
   (section 1, "What the bitmaps can and cannot tell"). One pixel is two world units, so the 40 x 76 unit Stomper is a
   20 x 38 pixel picture. A picture wider than the size of its kind (`Ordinary` holds 48 units, 24 pixels; the
@@ -168,7 +167,7 @@ const HOPPER = {
 
 ### Bringing your own sounds
 
-A family can bring cues of its own: a folder of `.score` files (the notation of [assets/music/README.md](../assets/music/README.md)), one cue per file, named like the file, and an optional `instruments.patches` beside them with instruments of its own (a name no shipped patch has). Where each cue belongs in the order of cues is stated by the family, as the shipped cue it sounds like; a cue is equal to that cue, so it does not interrupt it and is not interrupted by it, and every stronger cue wins over it and every weaker one gives way (`CUES_WEAKEST_FIRST` in `sound-cues.ts`). From [`src/examples/lurker/lurker.ts`](../src/examples/lurker/lurker.ts), whose sound is [`examples/lurker/sounds/lurker-pounce.score`](../examples/lurker/sounds/lurker-pounce.score):
+A family can bring cues of its own: a folder of `.score` files (the notation of [assets/music/README.md](../assets/music/README.md)), one cue per file, named like the file, and an optional `instruments.patches` beside them with instruments of its own (a name no shipped patch has). Where each cue belongs in the order of cues is stated by the family, as the shipped cue it sounds like; a cue is equal to that cue, so it does not interrupt it and is not interrupted by it, and every stronger cue wins over it and every weaker one gives way (`CUES_WEAKEST_FIRST` in `sound-cues.ts`). From [`examples/lurker/lurker.ts`](../examples/lurker/lurker.ts), whose sound is [`examples/lurker/sounds/lurker-pounce.score`](../examples/lurker/sounds/lurker-pounce.score):
 
 ```ts
 sounds: {
@@ -181,7 +180,7 @@ The smallest cue is [`examples/stomper/sounds/stomper-thud.score`](../examples/s
 
 ### A page of your own
 
-A family, its pictures and its sounds reach the real page through a page entry of their own, not through the shipped one. [`src/examples/lurker/page.ts`](../src/examples/lurker/page.ts) is the whole recipe, tried in a browser (`tests/browser-e2e/lurker-page.spec.mjs`):
+A family, its pictures and its sounds reach the real page through a page entry of their own, not through the shipped one. [`examples/lurker/page.ts`](../examples/lurker/page.ts) is the whole recipe, tried in a browser (`tests/browser-e2e/lurker-page.spec.mjs`):
 
 ```ts
 import pictures from 'badstr:pictures:lurker'; // every bitmap below the folder, decoded at bundling
@@ -202,14 +201,14 @@ export function start(): LurkerGame {
 
 ```sh
 npm run build   # first: dist/ and the generated modules the bundler reads
-node tools/build-page.mjs src/examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures sounds:lurker=examples/lurker/sounds
+node tools/build-page.mjs examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures sounds:lurker=examples/lurker/sounds
 npm start       # then open /dist/lurker-page.html
 ```
 
 `build-page.mjs` takes the entry, the output and each `name=folder`; it writes the bundle and a page beside it
 (the output's name with `.html`: the shipped `index.html` with its script calling your `start()`). `streets` and
 `families` are the two members of `GameEnvironment` a game fills in; both are the original's when absent. A
-bitmap that is damaged or has the wrong palette stops the bundling with its file name and what is wrong.
+picture that is damaged or has the wrong palette stops the bundling with its file name and what is wrong.
 The shipped page (`npm run build`) does not change. The Lurker's street takes the first street's place here
 only so that the menu starts in it; a game that wants it later keeps the original ten and reaches it through
 `nextId`.
@@ -605,7 +604,7 @@ new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
   and the kind whose pose sheet it shows (`sheet`, itself when absent).
 - **Preset.** `spawns` is keyed by preset name; `ActorSpawn` has the kind, starting health, entry
   position and facing, and `timeoutSeconds` (counted by the engine in steps of sixteen updates, so a multiple of 0.32 s; `ActorSpawn` in `entities/entry.ts`) for actors with a
-  timer. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow. Write the spawn as a constant of the module before the family (`STOMPER_SPAWN`) and the cast from it (`STOMPER_CAST = { entries: { right: STOMPER_SPAWN } }`); reading it back as `family.spawns[PRESET]` is typed as possibly missing. A street takes the cast as an argument and spawns it with `yield scene.spawn(cast, 'Stomper', { from: 'right' })` (the promenade of `src/examples/promenade/street.ts` takes an optional cast for its opening stretch; [docs/authoring-streets.md](authoring-streets.md) describes `spawn` and the stretches of a street).
+  timer. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow. Write the spawn as a constant of the module before the family (`STOMPER_SPAWN`) and the cast from it (`STOMPER_CAST = { entries: { right: STOMPER_SPAWN } }`); reading it back as `family.spawns[PRESET]` is typed as possibly missing. A street takes the cast as an argument and spawns it with `yield scene.spawn(cast, 'Stomper', { from: 'right' })` (the promenade of `examples/promenade/street.ts` takes an optional cast for its opening stretch; [docs/authoring-streets.md](authoring-streets.md) describes `spawn` and the stretches of a street).
 - **Leaving.** A `CombatantActor` that is not told otherwise walks off to the left when its timer runs out (`standardExit`); a family overrides `timeoutResponse` only to leave another way.
 - **Constructor.** `GameComponents(randomInteger?, { streets?, families? })`, and `BadstrGame`
   takes the same two as `GameEnvironment.streets` and `GameEnvironment.families`. The defaults are

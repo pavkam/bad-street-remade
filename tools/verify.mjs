@@ -14,6 +14,7 @@ import { testFilesAtOnce } from './test-files.mjs';
 // failure meaningless, and verify says so.
 const checks = [
   { name: 'types', command: 'npx', args: ['tsc', '-p', 'tsconfig.json', '--noEmit'] },
+  { name: 'types (examples)', command: 'npx', args: ['tsc', '-p', 'examples/tsconfig.json'] },
   { name: 'lint', command: 'npx', args: ['eslint', '.', '--max-warnings', '0'] },
   { name: 'format', command: 'npx', args: ['prettier', '--check', '.'] },
   { name: 'tests', command: 'node', args: ['--test', testFilesAtOnce(), 'tests/*.test.mjs'] },

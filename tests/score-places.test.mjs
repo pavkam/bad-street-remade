@@ -1,142 +1,156 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  additionForHundreds,
-  additionForOnes,
-  additionForPoints,
-  additionForTens,
-  addWithDecimalAdjust,
-  compareScores,
+  addPoints,
   isInExtraLifeBand,
   isNoScore,
   NO_SCORE,
-  scoreFromPoints,
+  placesOf,
 } from '../dist/game/session/score-value.js';
-import {
-  addDecimalByte,
-  addPacked,
-  packedFromPlaces,
-  packedFromPoints,
-  placesOfPacked,
-} from './adapters/bcd-score.mjs';
+import { GameParameters } from '../dist/game/parameters.js';
+import { PlayerScore } from '../dist/game/session/score.js';
+import { addPacked, packedFromPoints, timeBonusPacked } from './adapters/bcd-score.mjs';
+import { departures } from './pins/time-bonus/time-bonus-departures.mjs';
 
-// The score is six decimal places added with the original's decimal adjust; the byte-wise packed
-// form it replaced is kept in tests/adapters/bcd-score.mjs, and these tests prove the two agree.
+// The score is a plain number. The original added it as three packed decimal bytes with a decimal
+// adjust; that arithmetic is kept in tests/adapters/bcd-score.mjs and these tests prove that the
+// plain number gives the same results, for every score and every award, except in the one corner
+// that the lead and Alex approved to change (task #734, 2026-12-16; departures, below).
 
-/** The packed addend (low and middle bytes) the old code took, as the place addend. */
-const additionOfBytes = (low, middle) => placesOfPacked((middle << 8) | low);
+const SCORES = 1_000_000;
+const AWARDS = [0, 1, 5, 9, 10, 50, 99, 100, 300, 500, 999, 1000, 2500, 5000, 9999];
 
-test('the place-wise pair adds exactly as the byte-wise decimal adjust, for every byte operand', () => {
-  for (let left = 0; left < 256; left++) {
-    for (let right = 0; right < 256; right++) {
-      for (const carry of [false, true]) {
-        const old = addDecimalByte(left, right, carry);
-        // One pair of places through the public addition: ones and tens carry-in cannot be set,
-        // so use the middle pair, whose carry-in comes from the low pair.
-        const score = placesOfPacked(right << 8);
-        const addition = additionOfBytes(carry ? 0x99 : 0, left);
-        const added = addWithDecimalAdjust(score, addition);
-
-        // A carry-in is made by overflowing the low pair: 0x99 + 0x01 in the score's low byte.
-        const withCarry = carry
-          ? addWithDecimalAdjust(placesOfPacked((right << 8) | 0x01), additionOfBytes(0x99, left))
-          : added;
-
-        assert.equal(
-          (packedFromPlaces(withCarry) >>> 8) & 0xff,
-          old.digit,
-          `left ${left} right ${right} carry ${carry}`,
-        );
-      }
-    }
-  }
-});
-
-// The pair test above covers every byte operand and carry; these run whole additions, which are
-// three of those pairs in a row, over the scores.
-const barCells = [0, 80, 81, 109, 110];
-
-test('every bar cell value and tens digit adds as the packed original did, over sampled scores', () => {
-  for (let points = 0; points < 1_000_000; points += 997) {
+test("every score plus every award is the packed original's sum", () => {
+  for (let points = 0; points < SCORES; points++) {
     const packed = packedFromPoints(points);
-    const score = scoreFromPoints(points);
 
-    for (let digit = 0; digit < 10; digit++) {
-      for (let cell = 0; cell < 256; cell++) {
-        assert.equal(
-          packedFromPlaces(addWithDecimalAdjust(score, additionForTens(digit, cell))),
-          addPacked(packed, { low: digit * 16, middle: cell }),
-          `score ${points} digit ${digit} cell ${cell}`,
-        );
-      }
-    }
-  }
-});
-
-test('the cells a lives bar leaves (0, 80, 81, 109, 110) agree for every score and every tens digit', () => {
-  for (let points = 0; points < 1_000_000; points++) {
-    const packed = packedFromPoints(points);
-    const score = scoreFromPoints(points);
-    // Every score with the digits at the ends; all ten digits for one score in eleven.
-    const digits = points % 11 === 0 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : [0, 9];
-
-    for (const cell of barCells) {
-      for (const digit of digits) {
-        assert.equal(
-          packedFromPlaces(addWithDecimalAdjust(score, additionForTens(digit, cell))),
-          addPacked(packed, { low: digit * 16, middle: cell }),
-          `score ${points} digit ${digit} cell ${cell}`,
-        );
-      }
-    }
-  }
-});
-
-test('points, ones and hundreds additions agree with the packed form, and reach non-decimal scores', () => {
-  for (let points = 0; points < 1_000_000; points += 13) {
-    const packed = packedFromPoints(points);
-    const score = scoreFromPoints(points);
-
-    for (let digit = 0; digit < 10; digit++) {
+    for (const award of AWARDS) {
       assert.equal(
-        packedFromPlaces(addWithDecimalAdjust(score, additionForOnes(digit))),
-        addPacked(packed, { low: digit, middle: 0 }),
-      );
-      assert.equal(
-        packedFromPlaces(addWithDecimalAdjust(score, additionForHundreds(digit))),
-        addPacked(packed, { low: 0, middle: digit }),
+        packedFromPoints(addPoints(points, award)),
+        addPacked(packed, {
+          low: packedFromPoints(award % 100),
+          middle: packedFromPoints(Math.floor(award / 100)),
+        }),
+        `score ${points} award ${award}`,
       );
     }
-
-    const award = (points * 31) % 10_000;
-
-    assert.equal(
-      packedFromPlaces(addWithDecimalAdjust(score, additionForPoints(award))),
-      addPacked(packed, {
-        low: packedFromPoints(award % 100),
-        middle: packedFromPoints(Math.floor(award / 100)),
-      }),
-    );
   }
-
-  // A place may hold ten to fifteen; the next addition continues from it.
-  const strange = addWithDecimalAdjust(scoreFromPoints(57_777), additionForTens(9, 109));
-
-  assert.equal(
-    packedFromPlaces(strange),
-    addPacked(packedFromPoints(57_777), { low: 0x90, middle: 109 }),
-  );
-  assert.ok(strange.some((place) => place > 9));
 });
 
-test('scores order as places, and the extra-life bands are the fifty and hundred thousands', () => {
+test('every award below 10,000 adds as the original for scores spread over the whole range', () => {
+  for (let award = 0; award < 10_000; award++) {
+    for (let points = award % 7; points < SCORES; points += 997) {
+      assert.equal(
+        packedFromPoints(addPoints(points, award)),
+        addPacked(packedFromPoints(points), {
+          low: packedFromPoints(award % 100),
+          middle: packedFromPoints(Math.floor(award / 100)),
+        }),
+        `score ${points} award ${award}`,
+      );
+    }
+  }
+});
+
+/** The game's time bonus for a player with a score, lives and seconds, through the real rule. */
+function timeBonusOf({ player, score, lives, seconds }) {
+  const active = { score, lives };
+  const redraws = [];
+  const scoring = new PlayerScore({
+    session: { active },
+    audio: { playExtraLife: () => redraws.push('life') },
+  });
+
+  // Player 0 has no panel, so no lives bar is ever drawn and the ten rounds always complete.
+  scoring.awardTimeBonus(seconds, () => (player === 0 ? undefined : { lives: active.lives }));
+
+  return { points: active.score, lives: active.lives };
+}
+
+const SECONDS = [0, 1, 7, 9, 10, 45, 99, 100, 123, 300, 999];
+
+test("the time bonus is the original's for every score (every player, lives and seconds in turn)", () => {
+  let corners = 0;
+
+  for (let points = 0; points < SCORES; points++) {
+    for (const player of [0, 1, 2]) {
+      const lives = (points + player) % 6;
+      const seconds = SECONDS[(points + 3 * player) % SECONDS.length];
+      const input = { player, score: points, lives, seconds };
+      const original = timeBonusPacked({ ...input, score: packedFromPoints(points) });
+      const game = timeBonusOf(input);
+
+      if (original.corner) {
+        // Player two's corner: the game gives what the original gives player one.
+        const same = timeBonusPacked({ ...input, player: 1, score: packedFromPoints(points) });
+
+        corners++;
+        assert.equal(game.lives, same.lives, `corner lives ${JSON.stringify(input)}`);
+        assert.equal(packedFromPoints(game.points), same.packed, `corner ${JSON.stringify(input)}`);
+      } else {
+        assert.equal(game.lives, original.lives, JSON.stringify(input));
+        assert.equal(packedFromPoints(game.points), original.packed, JSON.stringify(input));
+      }
+    }
+  }
+
+  assert.ok(corners > 0, 'the corner is reached');
+});
+
+test("the time bonus is the original's for every score near the extra-life bands, whatever the lives and seconds", () => {
+  const bands = [
+    [49_000, 50_100],
+    [59_000, 60_100],
+    [99_000, 100_100],
+    [109_000, 110_100],
+  ];
+
+  for (const [from, to] of bands) {
+    for (let points = from; points < to; points++) {
+      for (const player of [0, 1, 2]) {
+        for (let lives = 0; lives <= 5; lives++) {
+          for (const seconds of SECONDS) {
+            const input = { player, score: points, lives, seconds };
+            const original = timeBonusPacked({ ...input, score: packedFromPoints(points) });
+            const expected = original.corner
+              ? timeBonusPacked({ ...input, player: 1, score: packedFromPoints(points) })
+              : original;
+            const game = timeBonusOf(input);
+
+            assert.equal(packedFromPoints(game.points), expected.packed, JSON.stringify(input));
+            assert.equal(game.lives, expected.lives, JSON.stringify(input));
+          }
+        }
+      }
+    }
+  }
+});
+
+test("the approved departures are the original's values for player two and what player one gets", () => {
+  for (const { player, lives, score, seconds, dos, now, finalLives } of departures) {
+    const input = { player, score, lives, seconds };
+    const original = timeBonusPacked({ ...input, score: packedFromPoints(score) });
+    const playerOne = timeBonusPacked({ ...input, player: 1, score: packedFromPoints(score) });
+
+    assert.ok(original.corner);
+    assert.equal(original.packed, packedFromPoints(dos), 'the original');
+    assert.equal(playerOne.packed, packedFromPoints(now), 'player one in the original');
+    assert.deepEqual(timeBonusOf(input), { points: now, lives: finalLives });
+  }
+});
+
+test('a score has six decimal places, wraps past 999,999 and is none when zero', () => {
   assert.ok(isNoScore(NO_SCORE));
-  assert.ok(compareScores(scoreFromPoints(12_345), scoreFromPoints(12_346)) < 0);
-  assert.equal(compareScores(scoreFromPoints(99_999), scoreFromPoints(99_999)), 0);
+  assert.ok(!isNoScore(1));
+  assert.deepEqual(placesOf(450_301), [4, 5, 0, 3, 0, 1]);
+  assert.deepEqual(placesOf(7), [0, 0, 0, 0, 0, 7]);
+  assert.equal(addPoints(999_999, 1), 0);
+});
 
+test('the extra-life bands are the fifty and hundred thousands', () => {
   for (const points of [0, 49_999, 50_000, 59_999, 60_000, 99_999, 100_000, 109_999, 110_000]) {
     assert.equal(
-      isInExtraLifeBand(scoreFromPoints(points)),
+      isInExtraLifeBand(points, GameParameters.player.extraLifeBands),
       (points >= 50_000 && points < 60_000) || (points >= 100_000 && points < 110_000),
       String(points),
     );

@@ -9,9 +9,8 @@ import { createHash } from 'node:crypto';
 
 import { GameComponents } from '../dist/game/components.js';
 import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/game/ui/font.js';
-import { FILE_RGB } from '../dist/game/rendering/video-format.js';
 import { LEGACY_SPRITE_INKS } from './adapters/legacy-sprites.mjs';
-import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
+import { ORIGINAL_EGA_PALETTE, RGBI_RGB } from './adapters/ega-registers.mjs';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { actorPoses, sharedSheets } from '../dist/game/actors/sheets.js';
 
@@ -21,7 +20,7 @@ test('each sprite is an independent image with original dimensions and pixels', 
   const palette = LEGACY_SPRITE_INKS.map((ink) => {
     const entry = ORIGINAL_EGA_PALETTE[ink];
 
-    return FILE_RGB[(entry & 7) | ((entry >>> 1) & 8)];
+    return RGBI_RGB[(entry & 7) | ((entry >>> 1) & 8)];
   });
 
   // 142 poses share 120 pictures: poses that look alike name one file, and a pose that draws nothing has none.
@@ -74,7 +73,6 @@ test('glyph and interface artwork matches the original character rows', () => {
 
   const zero = artwork.glyphs[GlyphTile.digitZero];
 
-  assert.equal(zero.palette.length, 2);
   assert.deepEqual([...zero.pixels.slice(0, 8)], [0, 0, 1, 1, 1, 1, 0, 0]);
 });
 
@@ -150,13 +148,14 @@ test('the page and Node get the pictures the authored files hold, decoded when t
   assert.equal(files.length, 123);
 
   for (const name of artwork.sprites.keys()) {
-    const { transparent, ...file } = decodeIndexedPng(
-      readFileSync(`assets/graphics/sprites/${name.replace(/\.bmp$/, '.png')}`),
+    const file = decodeIndexedPng(readFileSync(`assets/graphics/sprites/${name}.png`), name);
+
+    assert.equal(file.transparent, 255, name);
+    assert.deepEqual(
+      artwork.sprites.get(name),
+      { width: file.width, height: file.height, pixels: file.pixels },
       name,
     );
-
-    assert.equal(transparent, 255, name);
-    assert.deepEqual(artwork.sprites.get(name), file, name);
   }
 
   assert.equal(files.filter((file) => file.startsWith('sprites')).length, artwork.sprites.size);

@@ -3,14 +3,14 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { openGame, readGameState } from './page.mjs';
 
-// The promenade (src/examples/promenade), a street written from docs/authoring-streets.md alone, in a
+// The promenade (examples/promenade), a street written from docs/authoring-streets.md alone, in a
 // page of its own bundled by tools/build-page.mjs: from the title menu to its end gate. It has no
 // enemy, so a player who holds the right arrow reaches the gate, the street clears and the next street
 // (the original's second) is entered: the stage number on the panel goes from 1 to 2.
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const built = spawnSync(
   process.execPath,
-  ['tools/build-page.mjs', 'src/examples/promenade/page.ts', 'dist/promenade-page.js'],
+  ['tools/build-page.mjs', 'examples/promenade/page.ts', 'dist/promenade-page.js'],
   { cwd: root, encoding: 'utf8' },
 );
 const SECOND = 1000;

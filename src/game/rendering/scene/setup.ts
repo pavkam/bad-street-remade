@@ -99,6 +99,7 @@ export class SceneSetup {
 
     primaryTiles.fill(0, 0, hudLayout.panelCells);
     overlayTiles.fill(hudInk.blank, 0, hudLayout.panelCells);
+    this.game.renderer.hudShown.reset();
 
     for (const label of hudLayout.labels) {
       primaryTiles.set(label.glyphs, label.at);

@@ -19,7 +19,7 @@ const HIGH = (limit) => limit - 1;
 function poseName(entity) {
   return entity.selectedPose === undefined || entity.selectedPose === null
     ? '-'
-    : entity.selectedPose.image.split('/').pop().replace('.bmp', '');
+    : entity.selectedPose.image.split('/').pop();
 }
 
 /** One update's row: the thrown object (if any), the player, the score and the sound being played. */
@@ -34,7 +34,7 @@ function row(stage) {
   return [
     thing,
     `P@${String(player.x)},${String(player.y)} ${poseName(player)} h${String(player.health)}`,
-    stage.game.session.active.score.join(''),
+    String(stage.game.session.active.score).padStart(6, '0'),
     selectorOfCue(stage.game.audio.playing),
   ].join(' | ');
 }

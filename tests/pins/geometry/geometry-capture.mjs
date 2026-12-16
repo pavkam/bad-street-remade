@@ -2,6 +2,7 @@ import { RECORDED_INTERACTIONS } from '../../adapters/recorded/hit-numbers.mjs';
 // Serves geometry.json: entity geometry, movement and render geometry decisions, mapped through adapters/recorded-entity.mjs.
 import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { projectedFromPixels } from '../../adapters/recorded/projected.mjs';
+import { recordedFirstBand } from '../../adapters/recorded/first-band.mjs';
 import {
   recordedInteractionFar,
   recordedInteractionNear,
@@ -184,9 +185,9 @@ function state(game) {
     recordedInteractionFar(entities),
     entities.playerAnchorAtSnapshot,
     edgeOwnerState(game),
-    renderer.firstBandX,
+    recordedFirstBand(renderer.firstBandWorldX).firstBandX,
     renderer.firstBandY,
-    Number(renderer.firstBandPastPage),
+    Number(recordedFirstBand(renderer.firstBandWorldX).firstBandPastPage),
     responseCountOf(renderer),
     boundaryResponseHeldOf(renderer),
   ]);
@@ -221,7 +222,7 @@ const ACTIONS = {
   advanceMotion: (game) => game.motion.advanceEntityHorizontalMotionAndFacing(),
   snapshotGeometry: (game) => game.motion.snapshotEntityGeometryAndFacing(),
   projectPositions: (game) => game.motion.updateProjectedEntityPositions(),
-  renderGeometry: (game) => game.renderPreparation.prepareEntitiesForRendering(),
+  renderGeometry: (game) => game.scene.prepareEntitiesForRendering(),
 };
 
 /** Hit extents of the frame an interaction would test, facing right with the actor at the origin. */

@@ -21,15 +21,25 @@ export async function gamePalette(root) {
   return colours.map(({ rgb }) => Number.parseInt(rgb.slice(1), 16));
 }
 
-/** The colours the game draws with so far: indices 0 to 15 (the rest of the palette is unused). */
-const DRAWN_COLOURS = 16;
+/**
+ * What the build embeds in the game as `compiled-palette.js`: the 256 colours as 0xRRGGBB numbers and
+ * the transparent index, from the same file.
+ */
+export async function compilePalette(root) {
+  const { transparent } = JSON.parse(
+    await readFile(join(root, 'assets/graphics/palette.json'), 'utf8'),
+  );
+
+  return { colours: await gamePalette(root), transparent };
+}
 
 const hex = (rgb) => `#${rgb.toString(16).padStart(6, '0')}`;
 
 /**
- * Checks that a picture draws with the game's palette: every pixel is one of its colours (or the
- * transparent index), and the file's colour of that index is the game's, so that a picture saved by
- * a tool that renumbers colours is refused with the first pixel that is wrong.
+ * Checks that a picture draws with the game's palette: every colour it uses is the palette's colour
+ * of that index (any of the 256, and the transparent index where the file makes it transparent), so
+ * that a picture saved by a tool that renumbers colours is refused with the first pixel that is
+ * wrong. A colour that is not in the palette cannot be drawn.
  */
 export function checkGameColours({ width, pixels, palette: own, transparent }, file, palette) {
   for (const [at, index] of pixels.entries()) {
@@ -42,11 +52,6 @@ export function checkGameColours({ width, pixels, palette: own, transparent }, f
           `${where} is index ${String(index)}, which the file does not make transparent`,
         );
       }
-    } else if (index >= DRAWN_COLOURS) {
-      throw new PictureError(
-        file,
-        `${where} is index ${String(index)}; the game draws with the indices 0 to ${String(DRAWN_COLOURS - 1)} and ${String(TRANSPARENT_INDEX)} (transparent)`,
-      );
     } else if (own[index] !== palette[index]) {
       throw new PictureError(
         file,

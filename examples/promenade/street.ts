@@ -1,19 +1,19 @@
 // A street written from docs/authoring-streets.md alone, to see whether the guide is enough: the grey
 // stoops' picture and restart points, a palette of its own, a minute on the clock and no enemy, so a
 // player who only walks right reaches the end gate. Where it stands in the order is the caller's.
-import { Ink } from '../../game/rendering/raster/sprite-colours.js';
-import type { StreetPalette } from '../../game/streets/appearance.js';
+import { Ink } from 'badstr/game/rendering/palette.js';
+import type { StreetPalette } from 'badstr/game/streets/appearance.js';
 import type {
   StreetCheckpoint,
   StreetDefinition,
   StreetLandmark,
   StreetScenario,
-} from '../../game/streets/definition.js';
-import type { EncounterScene } from '../../game/streets/encounter.js';
-import type { EnemyCast } from '../../game/entities/entry.js';
-import type { ScriptSequence } from '../../game/scripting.js';
-import { GREY_STOOPS } from '../../scenarios/sceneries.js';
-import { arriveAt, playFrom, type Stretch } from '../../scenarios/street-beats.js';
+} from 'badstr/game/streets/definition.js';
+import type { EncounterScene } from 'badstr/game/streets/encounter.js';
+import type { EnemyCast } from 'badstr/game/entities/entry.js';
+import type { ScriptSequence } from 'badstr/game/scripting.js';
+import { GREY_STOOPS } from 'badstr/scenarios/sceneries.js';
+import { arriveAt, playFrom, type Stretch } from 'badstr/scenarios/street-beats.js';
 
 export type PromenadeEntry = Extract<StreetCheckpoint, 'opening' | 'second-encounter'>;
 
