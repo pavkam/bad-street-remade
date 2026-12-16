@@ -315,7 +315,7 @@ export abstract class Actor extends ActorEngine {
     }
 
     if (linked !== this.game.entities.player) {
-      this.game.hud.opponentSlot = linked.slot;
+      this.game.hud.opponent = linked;
     }
 
     if (linked.role === EntityKind.Granny) {

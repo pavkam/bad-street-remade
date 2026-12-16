@@ -110,22 +110,22 @@ export function traceHud() {
     .map((entity, slot) => [entity, slot])
     .filter(([entity]) => entity.role !== undefined && entity !== entities.player);
 
-  for (const [index, [entity, slot]] of opponents.slice(0, 2).entries()) {
-    hud.opponentSlot = slot;
+  for (const [index, [entity]] of opponents.slice(0, 2).entries()) {
+    hud.opponent = entity;
 
     for (const health of [10, 6, 0, 12]) {
       entity.health = health;
       hud.updateOpponentStaminaPanel();
-      note(`opponent ${index} stamina ${health}`, [hud.opponentSlot ?? null, hud.opponentPanel]);
+      note(`opponent ${index} stamina ${health}`, [hud.opponent?.slot ?? null, hud.opponentPanel]);
     }
   }
 
-  hud.opponentSlot = undefined;
+  hud.opponent = undefined;
 
   for (let update = 0; update < 3; update++) {
     hud.updateOpponentStaminaPanel();
     note(`opponent search ${update}`, [
-      hud.opponentSlot ?? null,
+      hud.opponent?.slot ?? null,
       hud.opponentCountdown,
       hud.opponentPanel,
     ]);

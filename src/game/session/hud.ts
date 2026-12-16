@@ -2,12 +2,11 @@ import { ArtworkVariant } from '../entities/artwork-rules.js';
 import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
 import { type DrawnLivesBar, HudView } from '../ui/hud-view.js';
 import { screenText, type ScreenTextContext } from '../ui/screen-text.js';
-import { ENTITY_CAPACITY } from '../entities/entity-slots.js';
 import { isNoScore } from './score-value.js';
 import { GameParameters } from '../parameters.js';
 
 import type { PlayerSession } from './players.js';
-import type { EntityPool } from '../entities/pool.js';
+import type { Entity, EntityPool } from '../entities/pool.js';
 import type { HighScores } from './high-scores.js';
 import { drawScreenText, type TileContext } from '../rendering/tiles.js';
 
@@ -35,19 +34,19 @@ export class GameHud {
   /** Updates to pass before the panel looks for an opponent again; zero looks, and only a find reloads it. */
   opponentCountdown = 0;
   /** The actor the opponent panel follows; undefined while nobody is tracked. */
-  opponentSlot: number | undefined = 0;
+  opponent: Entity | undefined;
   /**
-   * The slot the panel last drew for, to notice when the tracked opponent changes. Kept apart from
-   * `opponentSlot` because a hit sets that one between two updates (hit A, B, A draws nothing).
+   * The actor the panel last drew for, to notice when the tracked opponent changes. Kept apart from
+   * `opponent` because a hit sets that one between two updates (hit A, B, A draws nothing).
    */
-  previousOpponentSlot: number | undefined = 0;
+  private previousOpponent: Entity | undefined;
   /**
    * Whether the opponent's label and stamina frame are on screen; a blank panel draws nothing. It is
-   * blank exactly while the previous slot is undefined: clearing the panel sets both, and a change of
-   * the tracked slot either frames the panel for a live opponent (a number) or clears it.
+   * blank exactly while there is no previous opponent: clearing the panel unsets both, and a change of
+   * the tracked actor either frames the panel for a live opponent or clears it.
    */
   get opponentPanel(): 'framed' | 'blank' {
-    return this.previousOpponentSlot === undefined ? 'blank' : 'framed';
+    return this.previousOpponent === undefined ? 'blank' : 'framed';
   }
 
   /** Draws the readouts; the HUD decides what to show and when. */
@@ -55,6 +54,9 @@ export class GameHud {
 
   constructor(private readonly game: GameHudContext) {
     this.view = new HudView(game);
+    // A new game tracks the first slot, whether or not an actor lives there.
+    this.opponent = game.entities.slot(0);
+    this.previousOpponent = this.opponent;
   }
 
   drawActivePlayerScore(): void {
@@ -138,23 +140,13 @@ export class GameHud {
 
   private clearOpponentStaminaPanel(): void {
     drawScreenText(this.game, screenText.blankPanel, hudLayout.opponentLabel);
-    this.opponentSlot = undefined;
-    this.previousOpponentSlot = undefined;
+    this.opponent = undefined;
+    this.previousOpponent = undefined;
   }
 
-  /** The tracked opponent's slot, or undefined when it names no live actor. */
-  private liveOpponentSlot(): number | undefined {
-    const slot = this.opponentSlot;
-
-    if (
-      slot === undefined ||
-      slot >= ENTITY_CAPACITY ||
-      this.game.entities.slot(slot).role === undefined
-    ) {
-      return undefined;
-    }
-
-    return slot;
+  /** The tracked opponent, or undefined when nobody is tracked or the actor is gone. */
+  private liveOpponent(): Entity | undefined {
+    return this.opponent?.role === undefined ? undefined : this.opponent;
   }
 
   /** Every few updates, pick the highest-numbered live fighter (not a prop or band) as the opponent. */
@@ -172,21 +164,21 @@ export class GameHud {
         continue;
       }
 
-      this.opponentSlot = entity.slot;
+      this.opponent = entity;
       this.opponentCountdown = GameParameters.hud.opponentSearchDelayUpdates;
       break;
     }
   }
 
   updateOpponentStaminaPanel(): void {
-    if (this.opponentSlot === undefined) {
+    if (this.opponent === undefined) {
       this.searchForOpponent();
     }
 
-    if (this.opponentSlot !== this.previousOpponentSlot) {
-      this.previousOpponentSlot = this.opponentSlot;
+    if (this.opponent !== this.previousOpponent) {
+      this.previousOpponent = this.opponent;
 
-      if (this.liveOpponentSlot() === undefined) {
+      if (this.liveOpponent() === undefined) {
         this.clearOpponentStaminaPanel();
 
         return;
@@ -200,15 +192,15 @@ export class GameHud {
       return;
     }
 
-    const entity = this.liveOpponentSlot();
+    const opponent = this.liveOpponent();
 
-    if (entity === undefined) {
+    if (opponent === undefined) {
       this.clearOpponentStaminaPanel();
 
       return;
     }
 
-    this.view.showStamina(hudLayout.stamina.opponent, this.game.entities.slot(entity).health);
+    this.view.showStamina(hudLayout.stamina.opponent, opponent.health);
   }
 
   drawHighScoreLeader(): void {
