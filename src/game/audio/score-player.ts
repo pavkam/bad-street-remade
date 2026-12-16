@@ -232,8 +232,8 @@ export class ScorePlayer {
   }
 
   /**
-   * The music's step: after an effect it waits out its resume delay, then restarts the theme and fades
-   * the delay back up. False while the delay holds the music back.
+   * The music's step: after an effect the theme is held back for its wait, then restarts (and the wait
+   * grows back, see `ThemeWait`). False while it is held back.
    */
   private resumeMusic(cue: SoundCueId): boolean {
     if (this.started !== cue) {

@@ -35,8 +35,6 @@ export interface VoiceState {
   readonly octave?: number;
   readonly targetHz?: number;
   readonly frequencyHz?: number;
-  readonly remainingSteps?: number;
-  readonly restartVibrato?: boolean;
   readonly vibratoHz?: number;
   readonly vibratoSteps?: number;
   readonly vibratoRising?: boolean;
@@ -184,8 +182,6 @@ export class PlayingPart {
     this.octave = state.octave ?? this.octave;
     this.targetHz = state.targetHz ?? this.targetHz;
     this.frequencyHz = state.frequencyHz ?? this.frequencyHz;
-    this.remainingSteps = state.remainingSteps ?? this.remainingSteps;
-    wave.restartPending = state.restartVibrato ?? wave.restartPending;
     wave.hz = state.vibratoHz ?? wave.hz;
     wave.stepsLeft = state.vibratoSteps ?? wave.stepsLeft;
     wave.rising = state.vibratoRising ?? wave.rising;
