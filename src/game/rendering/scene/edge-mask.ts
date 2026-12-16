@@ -1,28 +1,16 @@
 import type { Spot } from '../../entities/street-room.js';
-import { Screen } from '../screen.js';
-import { TileGrid } from '../video-format.js';
 
-/** A tile plane holds the 1000 cells of the screen and 24 more; the last eight are the edge mask's rows. */
+/** A tile plane holds the 1000 cells of the screen and 24 more the recorded planes had. */
 export const TILE_PLANE_CELLS = 1024;
 
 /**
- * The edge mask: a tile glyph whose eight rows are live. The tile row below the status panel (the
- * fourth, cells 120 to 159) shows glyph 255, whose eight bytes are not artwork but the eight tile-plane
- * cells 1016 to 1023, and those hold the tile numbers the first artwork cells of the sprite pool show
- * (cells 0 to 3 and 10 to 13). Where sprites stand, the street shows through that row as the mask says.
+ * Rule edge-mask-row-is-plain. The original drew the tile row below the status panel (the fourth)
+ * with a glyph whose eight rows were live bytes holding the tile numbers of the first sprite-pool
+ * artwork cells, in blue ink on the scene's own blue background: whatever the mask held, the row
+ * showed that blue (the picture is the same with the mask zeroed on every recorded tape). The game
+ * keeps only what the mask was fed from, who fills each spot of the street, since that places the
+ * street prop (`EdgeMaskTiles`).
  */
-/** The tile row that shows the mask, counted from the top. */
-const EDGE_MASK_TILE_ROW = 3;
-
-export const EDGE_MASK = {
-  /** The glyph number whose rows are the live mask. */
-  glyph: 255,
-  /** The first of the eight tile-plane cells holding its rows, past the street's tiles. */
-  firstCell: TILE_PLANE_CELLS - TileGrid.TileHeight,
-  /** The first cell of the tile row that shows it, and the overlay colour of that row. */
-  rowFirstCell: EDGE_MASK_TILE_ROW * Screen.tileColumns,
-  rowColor: 6,
-} as const;
 
 /** A grid of sprite-pool artwork cells: the original numbers its cells along rows. */
 interface CellGrid {

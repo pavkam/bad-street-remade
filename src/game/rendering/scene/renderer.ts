@@ -7,7 +7,7 @@
  */
 import { Screen } from '../screen.js';
 import { HitResponse } from './hit-response.js';
-import { EDGE_MASK, EdgeMaskTiles, TILE_PLANE_CELLS } from './edge-mask.js';
+import { EdgeMaskTiles, TILE_PLANE_CELLS } from './edge-mask.js';
 import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { Facing } from '../../entities/motion-rules.js';
 import { paintStreetLine, type StreetEntry } from './panorama.js';
@@ -66,10 +66,6 @@ export class SceneRenderer {
   glyphs: readonly IndexedBitmap[] = [];
 
   readGlyphRow(glyph: number, row: number): number {
-    if (glyph === EDGE_MASK.glyph) {
-      return requiredAt(this.primaryTiles, EDGE_MASK.firstCell + row);
-    }
-
     const image = requiredAt(this.glyphs, glyph);
     let mask = 0;
 

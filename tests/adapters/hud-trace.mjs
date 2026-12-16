@@ -1,6 +1,7 @@
 // Drives the HUD through its draws and records, after each call, the tile layers and the rectangles
 // it asked to redraw, in order. Serves hud-trace.json, which pins what the HUD shows and when.
 import { createHash } from 'node:crypto';
+import './recorded/edge-mask-row.mjs';
 import { kindOfNumber } from './recorded/kind-numbers.mjs';
 import { watchInvalidations } from './invalidations.mjs';
 import { GameComponents } from '../../dist/game/components.js';

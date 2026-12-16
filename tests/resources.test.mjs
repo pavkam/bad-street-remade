@@ -17,16 +17,3 @@ test('renderer owns its tile planes and shares read-only bitmap assets', () => {
   assert.equal(second.renderer.primaryTiles[0], 0);
   assert.equal(second.renderer.overlayTiles[0], 0);
 });
-
-test('glyph 255 retains the live renderer edge-mask rows', () => {
-  const game = new GameComponents();
-
-  game.renderer.glyphs = artwork.glyphs;
-
-  for (let row = 0; row < 8; row++) {
-    const value = 0xa5 ^ row;
-
-    game.renderer.primaryTiles[1016 + row] = value;
-    assert.equal(game.renderer.readGlyphRow(255, row), value);
-  }
-});
