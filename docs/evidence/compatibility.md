@@ -63,12 +63,12 @@ of what it touches stays pinned.
   option is gone and START is 3. The recordings press the original's keys: `withRecordedMenu`
   (`tests/adapters/recorded/recorded-menu.mjs`) gives a replay the original's two lines and keys, and
   everything else of the menu is compared as before. The game's own options are in `tests/live-text.test.mjs`,
-  its menu pictures in `tests/browser-e2e/menu.json`.
+  and `tests/browser-e2e/game.spec.mjs` uses them on the page.
 - **The pictures of the game** (Alex, 2026-12-16). The recordings decide how the game plays: state, random
   draws, clock and sound are compared, the pictures of play are not. The streets are being repainted, and
   the drawing does not copy the original's faults: a sprite is always drawn whole and where it stands, and
-  the enemy's stamina gauge shows its value at once. `verify:candidate` reports how many intervals of
-  the tapes look different.
+  the enemy's stamina gauge shows its value at once. No test compares the shipped artwork with the
+  original's: the drawing is tested on stand-in pictures (`tests/adapters/stand-in-artwork.mjs`).
 
 ## Known differences, not yet decided by Alex
 
@@ -236,7 +236,7 @@ not re-record the original.
 
 `npm run prepare:archive -- <directory>` makes a prepared archive: a clone of the tag whose revision and seven original
 files are checked, with its packages installed and the reference built. `npm run verify:archive -- --archive <directory>`
-builds this tree and runs, against that archive, the title and splash pixels, the street camera and its artwork, the street
+builds this tree and runs, against that archive, the street camera, the street
 hit cues and end gates, the high-score name entry (recorded again and equal to `tests/fixtures/name-entry.json`), the stage cards, the stage count, two players, game over, the menu and demo, the keyboard and both cue recordings (all 23 cues, every phrasing step): the steps `verify:reference` runs
 first, from the same list (`tools/reference/archive.mjs`), so that a tool fault shows before the long replays.
 
@@ -245,8 +245,7 @@ including local edits, and the tag), runs the archived suite and the x86 recorde
 against every recording and removes both copies. It takes tens of minutes, longer when the machine is busy. When several agents share a
 machine, run it under one lock so two references do not compete for the CPU, for example
 `/usr/bin/lockf -t 7200 /tmp/badstr-reference.lock npm run verify:reference`; the lock is a convention of
-shared machines, not part of the project. GitHub Actions runs `npm run verify`,
-`npm run check:pictures` and `npm run test:e2e:browser` on every push (`.github/workflows/verify.yml`), and
+shared machines, not part of the project. GitHub Actions runs `npm run verify` and `npm run test:e2e:browser` on every push (`.github/workflows/verify.yml`), and
 `npm run verify:reference` when the recordings or their tools change and once a week (`.github/workflows/original.yml`).
 
 New expectation data is recorded from the original (pixels, state, random requests) and from the tag's frozen controller (clock, presentations, speaker requests), never regenerated from the candidate: add the tape to
@@ -257,7 +256,7 @@ no existing record changed.
 
 `npm run test:scenes` runs the rules replays alone with the karate tape. The [Chromium suite](../../tests/browser-e2e/README.md) drives the shipped page through a Stage 1 fight worth 225 points, exit and restart, a 22-column walk across the skyline, and menu-selected walks and attacks on Stages 2 and 3.
 
-GitHub Actions runs `npm run verify`, `npm run check:pictures` and the Chromium suite on every push and pull request, and the reference run when the recordings or their tools change, once a week, and by hand (`.github/workflows/original.yml`).
+GitHub Actions runs `npm run verify` and the Chromium suite on every push and pull request, and the reference run when the recordings or their tools change, once a week, and by hand (`.github/workflows/original.yml`).
 
 Each [controller replay](../../tests/replays/scenarios.mjs) records its starting state and the frame of every key press or release. All ten streets have opening and ending coverage in both graphics modes. The routes exercise attacks, mutually exclusive bomb and extra-life drops, death, checkpoint restart, the time bonus and the order of later levels, including Level 10 looping to variant 6.
 
@@ -271,7 +270,7 @@ The [ending tapes](../../tests/replays/ending-routes.mjs) identify each setup an
 
 The [coverage matrix](replay-coverage-matrix.md) is generated from the registry and lists every tape and gap; [compatibility results](compatibility.md) state what each recording proves. A separate [street 6 replay](../../tests/karate-followup.test.mjs) checks a running jump, the karate follow-up and the subsequent checkpoint restart.
 
-The tests check every displayed gameplay frame, live actor and player state, the sequence of random draws, timed presentations and speaker requests against [fixed observations](../../tests/replays/observations.json). Gameplay pixels, state and random choices come from the original routines. Timed audio and presentations come from the restored TypeScript baseline.
+The tests check every live actor and player state, the sequence of random draws, timed presentations and speaker requests against [fixed observations](../../tests/replays/observations.json). State and random choices come from the original routines. Timed audio and presentations come from the restored TypeScript baseline.
 
 Failures identify the route, graphics mode and frame or interval.
 

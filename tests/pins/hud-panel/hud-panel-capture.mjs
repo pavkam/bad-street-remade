@@ -7,10 +7,10 @@ import { showStageCard } from '../../../dist/game/streets/stage-play.js';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { EntityKind } from '../../../dist/game/actors/kinds.js';
-import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 import { GLYPH_SIZE } from '../../../dist/game/ui/font.js';
 import { standingOf } from '../../../dist/game/entities/actor-size.js';
 import { PANEL_ROWS } from '../../../dist/game/ui/hud-layout.js';
+import { STAND_IN_ARTWORK } from '../../adapters/stand-in-artwork.mjs';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import {
   entryScoreOf,
@@ -47,7 +47,7 @@ export function shownBy(hud) {
 }
 
 export function captureHudPanel() {
-  const game = new GameComponents({ artwork: BUNDLED_ARTWORK });
+  const game = new GameComponents({ artwork: STAND_IN_ARTWORK });
   const { session, hud, entities, renderer } = game;
   const values = [];
   const pictures = {};

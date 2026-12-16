@@ -4,25 +4,20 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
 import { BadstrGame } from '../dist/game/controller.js';
-import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { setScore } from './adapters/session-probe.mjs';
 import { replayClock } from './replays/clock.mjs';
-import { replayCanvas } from './replays/visible.mjs';
-import { RECORDED_HALF } from './graphics.mjs';
+import { STAND_IN_ARTWORK } from './adapters/stand-in-artwork.mjs';
 
-const artwork = BUNDLED_ARTWORK;
 const expected = JSON.parse(readFileSync(new URL('./fixtures/hud-frames.json', import.meta.url)));
 
-// The tagged browser renderer supplied the complete RGBA frames and presentation ticks.
+// The pictures, drawn from stand-in artwork, and the ticks they were presented at; recorded with the code
+// that showed the original's panel on the original artwork (0b5dde94).
 // Enter the first street with normal menu input before exercising each panel on that scene.
 test(`both player panels, stamina and low-time warning on the street`, async () => {
   const ready = Symbol('first gameplay frame');
   const clock = replayClock();
   let frame;
-  const canvas = replayCanvas((image) => {
-    frame = createHash('sha256').update(image.data).digest('hex');
-  });
-  const game = new BadstrGame(artwork, {
+  const game = new BadstrGame(STAND_IN_ARTWORK, {
     clock,
     randomInteger: () => 0,
     speaker: { playTone() {}, playNoise() {}, silence() {} },
@@ -31,7 +26,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
       assert.fail('unexpected input wait');
     },
     present(picture) {
-      canvas.present(picture);
+      frame = createHash('sha256').update(picture.pixels).digest('hex');
     },
     onBoundary(name, current) {
       if (name === 'menu.ready') {
@@ -52,77 +47,73 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     observed[name] = [clock.readTick(), frame];
   }
 
-  try {
-    await assert.rejects(game.run(), (error) => error === ready);
-    const { session, hud, entities, hudShown } = game.components;
+  await assert.rejects(game.run(), (error) => error === ready);
+  const { session, hud, entities, hudShown } = game.components;
 
-    session.playerCount = 2;
+  session.playerCount = 2;
 
-    for (const player of [1, 2]) {
-      session.activePlayerOrdinal = player;
-      setScore(session.active, player === 1 ? 0x01_2345 : 0x09);
-      session.active.stageNumber = player === 1 ? 7 : 10;
-      hudShown.stageNumber = {
-        player: session.activePlayerOrdinal,
-        number: session.active.stageNumber,
-      };
-      hud.showPlayerTurnLabel();
-      hud.showActivePlayerScore();
-
-      for (const lives of [0, 1, 5]) {
-        session.active.lives = lives;
-        hud.showActivePlayerLives();
-        await sample(`player ${player} with ${lives} lives`);
-      }
-    }
-
-    session.activePlayerOrdinal = 0;
-    setScore(session.active, 0x99_9999);
-    session.active.lives = 3;
+  for (const player of [1, 2]) {
+    session.activePlayerOrdinal = player;
+    setScore(session.active, player === 1 ? 0x01_2345 : 0x09);
+    session.active.stageNumber = player === 1 ? 7 : 10;
+    hudShown.stageNumber = {
+      player: session.activePlayerOrdinal,
+      number: session.active.stageNumber,
+    };
+    hud.showPlayerTurnLabel();
     hud.showActivePlayerScore();
-    hud.showActivePlayerLives();
-    await sample('hidden score and lives');
 
-    const player = entities.player;
-    const opponentSlot = entities.items.findIndex(
-      (actor) => actor.role !== undefined && actor !== player,
-    );
-
-    assert.ok(opponentSlot >= 0);
-    const opponent = entities.items[opponentSlot];
-
-    hud.clearOpponentStaminaPanel();
-    await sample('empty opponent panel');
-    hud.opponent = opponent;
-
-    for (const health of [10, 4, 0]) {
-      player.health = health;
-      opponent.health = 10 - health;
-      hud.showPlayerStamina();
-      hud.updateOpponentStaminaPanel();
-      await sample(`stamina ${health} and ${opponent.health}`);
+    for (const lives of [0, 1, 5]) {
+      session.active.lives = lives;
+      hud.showActivePlayerLives();
+      await sample(`player ${player} with ${lives} lives`);
     }
-
-    hud.resetClockFlash();
-
-    for (const [digits, seconds] of [
-      [[1, 0, 0], 100],
-      [[0, 1, 0], 10],
-      [[0, 0, 9], 9],
-    ]) {
-      session.clock.secondsRemaining = seconds;
-      hud.showClock();
-      hud.blinkLowTimeWarning();
-      await sample(`clock ${digits.join('')}`);
-    }
-
-    for (let update = 1; update <= 6; update++) {
-      hud.blinkLowTimeWarning();
-      await sample(`warning update ${update}`);
-    }
-
-    assert.deepEqual(observed, expected[RECORDED_HALF]);
-  } finally {
-    await canvas.dispose();
   }
+
+  session.activePlayerOrdinal = 0;
+  setScore(session.active, 0x99_9999);
+  session.active.lives = 3;
+  hud.showActivePlayerScore();
+  hud.showActivePlayerLives();
+  await sample('hidden score and lives');
+
+  const player = entities.player;
+  const opponentSlot = entities.items.findIndex(
+    (actor) => actor.role !== undefined && actor !== player,
+  );
+
+  assert.ok(opponentSlot >= 0);
+  const opponent = entities.items[opponentSlot];
+
+  hud.clearOpponentStaminaPanel();
+  await sample('empty opponent panel');
+  hud.opponent = opponent;
+
+  for (const health of [10, 4, 0]) {
+    player.health = health;
+    opponent.health = 10 - health;
+    hud.showPlayerStamina();
+    hud.updateOpponentStaminaPanel();
+    await sample(`stamina ${health} and ${opponent.health}`);
+  }
+
+  hud.resetClockFlash();
+
+  for (const [digits, seconds] of [
+    [[1, 0, 0], 100],
+    [[0, 1, 0], 10],
+    [[0, 0, 9], 9],
+  ]) {
+    session.clock.secondsRemaining = seconds;
+    hud.showClock();
+    hud.blinkLowTimeWarning();
+    await sample(`clock ${digits.join('')}`);
+  }
+
+  for (let update = 1; update <= 6; update++) {
+    hud.blinkLowTimeWarning();
+    await sample(`warning update ${update}`);
+  }
+
+  assert.deepEqual(observed, expected);
 });

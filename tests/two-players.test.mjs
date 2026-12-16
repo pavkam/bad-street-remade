@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { drawsOf } from './replays/frame-record.mjs';
-import { compared } from './replays/picture-mode.mjs';
+import { compared, drawsOf } from './replays/frame-record.mjs';
 import { twoPlayerCases } from './replays/two-player-cases.mjs';
 import { replayTwoPlayers } from './replays/two-players.mjs';
 import { RECORDED_HALF } from './graphics.mjs';

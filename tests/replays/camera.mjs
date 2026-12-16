@@ -8,8 +8,6 @@ import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { cameraInput, cameraRecording } from './camera-route.mjs';
 import { replayClock } from './clock.mjs';
 import { entryState } from './scenarios.mjs';
-import { PICTURES } from './picture-mode.mjs';
-import { replayCanvas } from './visible.mjs';
 import { recordedStreet } from '../adapters/recorded/recorded-streets.mjs';
 import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
 import { withFrozenStageCard } from '../adapters/recorded/frozen-stage-card.mjs';
@@ -17,18 +15,14 @@ import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 
 const artwork = BUNDLED_ARTWORK;
 
-/** The segment of a recording as compared: without pictures, without the digests of the pictures. */
-function viewOf(segment, pictures) {
-  if (pictures) {
-    return segment;
-  }
-
+/** The segment of a recording as compared: without the digests of its pictures. */
+function viewOf(segment) {
   return Object.fromEntries(
     Object.entries(segment).filter(([key]) => key !== 'viewport' && key !== 'playfield'),
   );
 }
 
-export async function verifyCameraRoute(expected, inputAt = cameraInput, pictures = PICTURES) {
+export async function verifyCameraRoute(expected, inputAt = cameraInput) {
   const { level, checkpoint } = expected;
   let menuSteps = checkpoint === 0 && level <= 3 ? level - 1 : 0;
   const clock = replayClock();
@@ -40,9 +34,6 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, picture
   let bootFrames = 0;
   const prefilled = Symbol('playable viewport');
   const label = `level ${level} checkpoint ${checkpoint}`;
-  const canvas = pictures
-    ? replayCanvas((image) => recording.display(image.data, clock.readTick()))
-    : undefined;
   const game = new BadstrGame(artwork, {
     clock,
     randomInteger(bound) {
@@ -58,10 +49,8 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, picture
     async yieldInput() {
       assert.fail(`${label}: unexpected input wait`);
     },
-    present(picture) {
-      if (started && canvas) {
-        canvas.present(picture);
-      } else if (started) {
+    present() {
+      if (started) {
         recording.display(undefined, clock.readTick());
       }
     },
@@ -142,49 +131,41 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, picture
       const start = segment > 0 ? expected.segments[segment - 1].frame + 1 : 1;
       const where = `${label} camera frames ${start}–${frame}, column ${camera.worldColumn}`;
 
-      assert.deepEqual(
-        viewOf(actual, pictures),
-        viewOf(expected.segments[segment], pictures),
-        where,
-      );
+      assert.deepEqual(viewOf(actual), viewOf(expected.segments[segment]), where);
       segment++;
     }
   }
 
   try {
-    try {
-      await game.run();
-      assert.fail(`${label}: ended before prefill`);
-    } catch (error) {
-      if (error !== prefilled) {
-        throw error;
-      }
+    await game.run();
+    assert.fail(`${label}: ended before prefill`);
+  } catch (error) {
+    if (error !== prefilled) {
+      throw error;
     }
-
-    // Keep the prefilled scene intact and run the same background-stream and
-    // paced scene update calls that the original executes at 1DA6h/1DABh.
-    while (frame < expected.segments.at(-1).frame) {
-      const input = inputAt(frame + 1);
-
-      if (input.step !== undefined) {
-        camera.stepUnits = input.step;
-      }
-
-      if (input.pause !== undefined) {
-        setScrollGate(stage.encounter, input.pause ? 'encounter-paused' : 'scrolling');
-      }
-
-      if (input.impact) {
-        hitResponseOf(game.components).request(3);
-      }
-
-      streetRun.holdAtStreetEnd();
-      await game.waitWithSceneUpdates(0);
-    }
-
-    assert.equal(segment, expected.segments.length, `${label} completed intervals`);
-    assert.equal(draw, expected.draws.length, `${label} random count`);
-  } finally {
-    await canvas?.dispose();
   }
+
+  // Keep the prefilled scene intact and run the same background-stream and
+  // paced scene update calls that the original executes at 1DA6h/1DABh.
+  while (frame < expected.segments.at(-1).frame) {
+    const input = inputAt(frame + 1);
+
+    if (input.step !== undefined) {
+      camera.stepUnits = input.step;
+    }
+
+    if (input.pause !== undefined) {
+      setScrollGate(stage.encounter, input.pause ? 'encounter-paused' : 'scrolling');
+    }
+
+    if (input.impact) {
+      hitResponseOf(game.components).request(3);
+    }
+
+    streetRun.holdAtStreetEnd();
+    await game.waitWithSceneUpdates(0);
+  }
+
+  assert.equal(segment, expected.segments.length, `${label} completed intervals`);
+  assert.equal(draw, expected.draws.length, `${label} random count`);
 }

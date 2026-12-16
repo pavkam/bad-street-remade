@@ -14,8 +14,6 @@ export async function compareCandidate(serializedContract) {
   // Load the controller and its embedded artwork from the separately built candidate.
   const { replayInput } = await import('../../tests/replays/controller.mjs');
   let recordings = 0;
-  let intervalCount = 0;
-  let unlikePictures = 0;
 
   for (const { input, observations } of contract.tapes) {
     for (const [profile, { random, intervals }] of Object.entries(observations)) {
@@ -44,9 +42,6 @@ export async function compareCandidate(serializedContract) {
           assert.equal(actual.state, interval.state, `${location}: session and actor state`);
           assert.equal(actual.tick, interval.tick, `${location}: clock tick`);
           assert.equal(actual.audio, interval.audio, `${location}: timed speaker requests`);
-          intervalCount++;
-          // The game no longer promises the original's pictures: how many differ is reported only.
-          unlikePictures += Number(actual.pixels !== interval.pixels);
         },
         watcher.inspectFrame,
         undefined,
@@ -58,10 +53,6 @@ export async function compareCandidate(serializedContract) {
       recordings++;
     }
   }
-
-  console.log(
-    `Pictures (not required to match): ${unlikePictures} of ${intervalCount} intervals show something the original did not.`,
-  );
 
   return recordings;
 }

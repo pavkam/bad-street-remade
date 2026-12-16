@@ -85,21 +85,13 @@ export function assertPreparedArchive(archive) {
 
 /**
  * The steps that compare the built candidate in `candidate` with the original in the prepared archive:
- * the title and splash pixels, the street camera and its artwork, the grey stoops (streets 1 and 6)
- * against the original's underlay, actors and glyph 255, the street hit cues and end gates,
+ * the street camera, the street hit cues and end gates,
  * the high-score name entry, the stage cards, the stage clear, two players, game over, the menu and demo,
  * and the keyboard (each recorded again, equal to its fixture) and both cue recordings (all 23 cues, every phrasing step). Each stops the run at its first difference.
  */
 export function verifyArchive(archive, candidate) {
   assertPreparedArchive(archive);
-  run(process.execPath, ['tools/reference/observations/opening.mjs', archive], candidate);
-  run(
-    process.execPath,
-    ['tests/replays/original-camera.mjs', '--archive', archive, '--check-art'],
-    candidate,
-  );
-  // The camera step above checks streets 2 to 5; the grey stoops of streets 1 and 6 are this one.
-  run(process.execPath, ['tools/artwork/verify-street-one.mjs', '--archive', archive], candidate);
+  run(process.execPath, ['tests/replays/original-camera.mjs', '--archive', archive], candidate);
   run(process.execPath, ['tools/artwork/verify-street-cues.mjs', '--archive', archive], candidate);
   run(process.execPath, ['tools/reference/record-name-entries.mjs', archive], candidate);
   // Every screen outside the stage loop and the keyboard, recorded again and equal to its fixture.

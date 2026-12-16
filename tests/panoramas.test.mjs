@@ -1,71 +1,10 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { fileColours, project, readStreet, street } from '../tools/artwork/png-image.mjs';
-
-const recorded = JSON.parse(
-  readFileSync(new URL('../tools/artwork/street-one-observations.json', import.meta.url)),
-);
+import { street } from '../tools/artwork/png-image.mjs';
 
 test('street one places its first playable crop and its final edge in display coordinates', () => {
   assert.deepEqual(street.origin, { x: 0, y: 32 });
   assert.deepEqual(street.viewport, { width: 320, height: 168 });
   assert.equal(street.size.width, street.endColumn * street.columnWidth);
   assert.equal(street.size.height, street.viewport.height);
-});
-
-test('street PNGs reproduce every playable crop on both original entries', () => {
-  for (const [checkpoint, entry] of [
-    street.entries.opening,
-    street.entries['second-encounter'],
-  ].entries()) {
-    const pixels = readStreet(entry);
-    const digest = createHash('sha256');
-
-    for (let column = entry.playableColumn; column <= street.endColumn; column++) {
-      const view = project(pixels, entry, column);
-      // Phase 7 through 0 share the same passive pixels. The last column
-      // stays at phase 7 for the arrival and two further gate-held updates.
-      const frames = column === street.endColumn ? 3 : 8;
-
-      for (let frame = 0; frame < frames; frame++) {
-        digest.update(fileColours(view));
-      }
-    }
-
-    const result = digest.digest('hex');
-
-    for (const level of [1, 6]) {
-      assert.equal(result, recorded[`ega-${level}-${checkpoint}`].playableUnderlay);
-    }
-  }
-});
-
-test('the checkpoint patch changes 200 lower-edge pixels then scrolls away', () => {
-  const opening = readStreet(street.entries.opening);
-  const restart = readStreet(street.entries['second-encounter']);
-  let pixelsChanged = 0;
-
-  for (let i = 0; i < opening.length; i++) {
-    if (opening[i] !== restart[i]) {
-      pixelsChanged++;
-      const x = i % street.size.width;
-      const y = Math.floor(i / street.size.width);
-
-      assert.ok(x >= 320 && x < 352 && y >= 149 && y < 168);
-    }
-  }
-
-  assert.equal(pixelsChanged, 200);
-
-  for (let column = 80; column <= 87; column++) {
-    const entry = street.entries['second-encounter'];
-    const difference = Buffer.compare(
-      project(opening, entry, column),
-      project(restart, entry, column),
-    );
-
-    assert.equal(difference === 0, column >= 84, `camera column ${column}`);
-  }
 });

@@ -1,149 +1,69 @@
 import assert from 'node:assert/strict';
-import { Panorama } from '../dist/game/rendering/panorama.js';
-import { RGBI_RGB as rgb } from './adapters/ega-registers.mjs';
-import { assignPlayerState } from './adapters/session-probe.mjs';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { composedPixels } from './pins/street-composition/street-composition.mjs';
-import { decodePicture } from '../dist/canvas-presenter.js';
+import { Panorama } from '../dist/game/rendering/panorama.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
+import { assignPlayerState } from './adapters/session-probe.mjs';
 import { entryState } from './replays/scenarios.mjs';
-import { RECORDED_HALF } from './graphics.mjs';
 
-const originals = JSON.parse(
-  readFileSync(new URL('../tools/artwork/street-one-observations.json', import.meta.url)),
-);
-const colorIndices = new Map(rgb.map((color, index) => [color, index]));
-
-function selectEntry(name, game, level, checkpoint) {
-  if (name === 'menu.ready') {
-    game.keyboard.press('Digit3', '3');
-  } else if (name === 'stage.setup') {
-    assignPlayerState(game.components.session.active, entryState({ level, checkpoint }));
-  }
-}
+// Colours no shipped picture uses: the street's first pixel column, and the rest of it.
+const EDGE = 201;
+const STREET = 200;
+const COLUMN = 8;
+const PREFILL_FRAMES = 40;
+const PLAYFIELD_TOP = 32;
 
 for (const level of [1, 6]) {
   for (const checkpoint of [0, 1]) {
-    test(`street ${level}/${checkpoint} matches every one-pixel DOS panorama presentation`, async () => {
-      const original = originals[[RECORDED_HALF, level, checkpoint].join('-')];
-      const sweep = createHash('sha256');
-      const prefill = createHash('sha256');
-      const indices = Buffer.alloc(320 * 200);
+    test(`street ${level}/${checkpoint} comes in from the right, a column a frame, below the panel and behind the actors`, async () => {
       let frames = 0;
-      let held = 0;
-      let rgba;
-      let game;
-
-      await runSession((name, current) => {
-        selectEntry(name, current, level, checkpoint);
-        const { scenery, renderer, stage } = current.components;
-
-        if (name === 'frame.after' && scenery.entry) {
-          frames++;
-          rgba = decodePicture(renderer.picture, rgba).pixels;
-
-          for (let i = 0; i < indices.length; i++) {
-            const pixel = i * 4;
-            const color = rgba[pixel] * 65536 + rgba[pixel + 1] * 256 + rgba[pixel + 2];
-
-            indices[i] = colorIndices.get(color) ?? 255;
-          }
-
-          sweep.update(indices);
-
-          if (frames <= 40) {
-            prefill.update(indices);
-          }
-
-          if (stage.encounter.scrollGate === 'background-held') {
-            held++;
-          }
-
-          if (frames === 40) {
-            game = current;
-
-            return true;
-          }
-        }
-
-        return false;
-      });
-
-      // Continue the original artwork sweep from the last genuine prefill update.
-      game.components.camera.stepUnits = 1;
-
-      while (held < 2 && frames < original.frames) {
-        game.components.streetRun.holdAtStreetEnd();
-        await game.waitWithSceneUpdates(0);
-      }
-
-      assert.equal(held, 2);
-      assert.equal(frames, original.frames);
-      assert.equal(prefill.digest('hex'), original.prefillDisplay);
-      assert.equal(sweep.digest('hex'), original.sweepDisplay);
-    });
-
-    test(`street ${level}/${checkpoint} presents an edited street pixel and keeps the live HUD edge`, async () => {
-      let frames = 0;
-      let expected;
 
       await runSession((boundary, game) => {
         const { scenery, renderer } = game.components;
 
-        selectEntry(boundary, game, level, checkpoint);
-
-        if (boundary === 'frame.before' && scenery.entry && frames === 0) {
+        if (boundary === 'menu.ready') {
+          game.keyboard.press('Digit3', '3');
+        } else if (boundary === 'stage.setup') {
+          assignPlayerState(game.components.session.active, entryState({ level, checkpoint }));
+        } else if (boundary === 'frame.before' && scenery.entry && frames === 0) {
           const { panorama, firstColumn } = scenery.entry;
+          const { width, height } = panorama;
 
-          assert.equal(firstColumn, checkpoint * 40);
-          const pixels = composedPixels(panorama);
-          const start = firstColumn * 8;
-          const ink = pixels[start] === 3 ? 0 : 3;
+          assert.equal(firstColumn, checkpoint * PREFILL_FRAMES);
+          const pixels = Uint8Array.from({ length: width * height }, (_, index) =>
+            index % width === firstColumn * COLUMN ? EDGE : STREET,
+          );
 
-          pixels[start] = ink;
-          // The original low/high sprite-ink runs at playable entry identify
-          // (135, 94) as covered and its right neighbor as exposed, even when
-          // the covered sprite and the checkpoint background are both black.
-          const behindActor = (94 - 32) * panorama.width + start + 135;
-
-          // Magenta, the game's index 4.
-          pixels.fill(4, behindActor, behindActor + 2);
-          expected = ink === 3 ? [0, 170, 170, 255] : [0, 0, 0, 255];
-          scenery.entry = {
-            firstColumn,
-            panorama: new Panorama(panorama.width, panorama.height, pixels),
-          };
+          scenery.entry = { firstColumn, panorama: new Panorama(width, height, pixels) };
         } else if (boundary === 'frame.after' && scenery.entry) {
           frames++;
 
-          if ([1, 20, 40].includes(frames)) {
-            const { pixels } = decodePicture(renderer.picture);
-            const x = 320 - frames * 8;
-            const offset = (32 * 320 + x) * 4;
+          const { picture } = renderer;
+          const edge = picture.width - frames * COLUMN;
+          let covered = 0;
 
-            assert.deepEqual(
-              [...pixels.subarray(offset, offset + 4)],
-              expected,
-              `frame ${frames} x=${x}`,
-            );
+          for (const [index, colour] of picture.pixels.entries()) {
+            const x = index % picture.width;
+            const onStreet = index >= PLAYFIELD_TOP * picture.width && x >= edge;
 
-            if (frames === 40) {
-              const edge = (94 * 320 + 135) * 4;
-
-              assert.deepEqual(
-                [...pixels.subarray(edge, edge + 8)],
-                [0, 0, 0, 255, 170, 0, 170, 255],
-              );
+            if (onStreet && colour !== (x === edge ? EDGE : STREET)) {
+              covered++;
+            } else if (!onStreet) {
+              assert.ok(colour !== STREET && colour !== EDGE, `frame ${frames}: street at ${x}`);
             }
           }
+
+          if (frames === PREFILL_FRAMES) {
+            assert.ok(covered > 0, 'the actors stand in front of the street');
+          }
+
+          // The actors cover a part of the street, not most of it.
+          assert.ok(covered < (picture.width * picture.height) / 4, `frame ${frames}: ${covered}`);
         }
 
         return boundary === 'stage.enter';
       });
 
-      assert.equal(frames, 40);
+      assert.equal(frames, PREFILL_FRAMES);
     });
   }
 }

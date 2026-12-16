@@ -1,28 +1,10 @@
 import { expect } from 'playwright/test';
-import { GameParameters } from '../../dist/game/parameters.js';
-import { UPDATES_PER_FRAME } from '../../dist/game/clock.js';
-import { FROZEN_STAGE_CARD_UPDATES } from '../adapters/recorded/frozen-stage-card.mjs';
-
-/**
- * The frames the "STAGE n" card of the recorded pages stood longer than the original's, and than the
- * game's. The pictures here were captured from the tag's page. A test that goes through the card waits
- * these frames in the menu, before it chooses the stage, and as many less at the card: everything from the
- * first picture of the street on then happens at the recorded moment.
- */
-export const FROZEN_CARD_EXTRA_FRAMES =
-  (FROZEN_STAGE_CARD_UPDATES - GameParameters.stage.startMessageUpdates) / UPDATES_PER_FRAME;
+import { seededRandom } from './seeded-random.mjs';
+import { frameOf, playInNode } from './node-game.mjs';
 
 export async function openGame(page, url = process.env.BADSTR_URL) {
   // Seed only this browser context, before the shipped module or its audio code runs.
-  await page.addInitScript(() => {
-    let state = 0xbad5;
-
-    Math.random = () => {
-      state = (Math.imul(state, 1_664_525) + 1_013_904_223) >>> 0;
-
-      return state / 0x1_0000_0000;
-    };
-  });
+  await page.addInitScript(`Math.random = (${seededRandom})();`);
   // Count the pictures the game puts on its canvas.
   await page.addInitScript(() => {
     const { prototype } = globalThis.CanvasRenderingContext2D;
@@ -84,4 +66,69 @@ export async function readFrame(canvas) {
 
     return { width, height, sha256 };
   });
+}
+
+/** The `key` value of a pressed key, as the page turns it into a character. */
+const CHARACTERS = { Enter: '\r' };
+
+/**
+ * A page that is played and then compared with the same game in Node. Keys go through here, so that each
+ * is known by the picture it followed; `see` keeps what the canvas shows.
+ */
+export class PlayedPage {
+  keys = [];
+  seen = [];
+
+  constructor(page, canvas) {
+    this.page = page;
+    this.canvas = canvas;
+  }
+
+  static async open(page) {
+    return new PlayedPage(page, await openGame(page));
+  }
+
+  async down(code) {
+    await this.note('press', code);
+    await this.page.keyboard.down(code);
+  }
+
+  async up(code) {
+    await this.note('release', code);
+    await this.page.keyboard.up(code);
+  }
+
+  async press(code) {
+    await this.down(code);
+    await this.up(code);
+  }
+
+  async note(action, code) {
+    this.keys.push({
+      after: await shownFrames(this.page),
+      action,
+      code,
+      character: CHARACTERS[code] ?? /^Digit(\d)$/.exec(code)?.[1],
+    });
+  }
+
+  /** Keeps what the canvas shows now (or the picture `read` finds) under `name`; returns it. */
+  async see(name, read = readFrame) {
+    const frame = await read(this.canvas);
+
+    this.seen.push({ name, count: await shownFrames(this.page), frame });
+
+    return frame;
+  }
+
+  /** Everything seen is what the game shows in Node with the same keys. Returns the Node game's end. */
+  async expectSameInNode() {
+    const node = await playInNode(this.keys, this.seen.at(-1).count);
+
+    for (const { name, count, frame } of this.seen) {
+      expect(frame, `${name}, picture ${count}`).toEqual(frameOf(node.pictures[count - 1]));
+    }
+
+    return node.components;
+  }
 }

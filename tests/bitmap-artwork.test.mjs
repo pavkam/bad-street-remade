@@ -9,41 +9,25 @@ import { createHash } from 'node:crypto';
 
 import { GameComponents } from '../dist/game/components.js';
 import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/game/ui/font.js';
-import { LEGACY_SPRITE_INKS } from './adapters/legacy-sprites.mjs';
-import { ORIGINAL_EGA_PALETTE, RGBI_RGB } from './adapters/ega-registers.mjs';
-import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
+import { bitmapFile, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { actorPoses, sharedSheets } from '../dist/game/actors/sheets.js';
 import { RECORDED_SPRITE_FILES } from './adapters/recorded/pose-numbers.mjs';
 
-test('each sprite is an independent image with original dimensions and pixels', () => {
-  const artwork = loadRuntimeArtwork();
-  const frames = createHash('sha256');
-  const palette = LEGACY_SPRITE_INKS.map((ink) => {
-    const entry = ORIGINAL_EGA_PALETTE[ink];
-
-    return RGBI_RGB[(entry & 7) | ((entry >>> 1) & 8)];
-  });
+test('every pose that draws something has a picture of its own file', () => {
+  const { sprites } = loadRuntimeArtwork();
+  const files = new Set(RECORDED_SPRITE_FILES.filter((file) => file !== 'blank'));
 
   // 142 poses share 120 pictures: poses that look alike name one file, and a pose that draws nothing has none.
-  assert.equal(new Set(RECORDED_SPRITE_FILES.filter((file) => file !== 'blank')).size, 120);
-  assert.equal(inPoseOrder(artwork.sprites).length, 142);
+  assert.equal(RECORDED_SPRITE_FILES.length, 142);
+  assert.equal(files.size, 120);
 
-  // Dimensions and decoded pixels from the archived RLE bank, in content order.
-  for (const image of inPoseOrder(artwork.sprites)) {
-    frames.update(`${image.width}x${image.height}\n`).update(image.pixels);
-    assert.deepEqual(image.palette, palette);
-  }
+  for (const file of files) {
+    const { width, height, pixels } = sprites.get(file);
 
-  assert.equal(
-    frames.digest('hex'),
-    '7e3595b4610bd6f42bc1b396ef95a66aae67d59b525956688e8d0c34634fbf92',
-  );
-  assert.equal(existsSync('assets/graphics/sprites.bmp'), false);
-
-  for (const file of ['src/game/actors/sheets.ts', 'src/game/entities/actor-size.ts']) {
-    assert.doesNotMatch(
-      readFileSync(file, 'utf8'),
-      /rowWidths|SpriteFrameDefinition|SPRITE_FRAMES|atlas/,
+    assert.equal(pixels.length, width * height, file);
+    assert.ok(
+      pixels.some((colour) => colour !== 255),
+      `${file} shows something`,
     );
   }
 });

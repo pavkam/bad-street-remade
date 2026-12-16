@@ -27,6 +27,6 @@ function menuCase(spec) {
 }
 
 /** Plays a case on the game with the original's random draws; returns its record. */
-export function replayMenu(spec, random, onPicture, pictures) {
-  return replayFrames(menuCase(spec), random, onPicture, pictures);
+export function replayMenu(spec, random) {
+  return replayFrames(menuCase(spec), random);
 }
