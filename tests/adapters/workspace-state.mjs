@@ -27,7 +27,7 @@ const SKIPPED = new Set([
 
 /** The renderer state that no longer exists: the composition's views, repaint rectangles, cache source and clip, and the profile of the two looks. */
 export const GONE_RENDERER_STATE =
-  /^renderer\.(entityViews|pendingBounds|flushBounds|backgroundSource|clip|copy|profile$)/;
+  /^renderer\.(entityViews|pendingBounds|flushBounds|backgroundSource|clip|copy|profile$|foregroundColor|palette|tileColorModes|cursor\.)/;
 
 /** A recorded workspace without the renderer state that no longer exists. */
 export function withoutGoneState(record) {

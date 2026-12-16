@@ -3,6 +3,7 @@
 // draws that row as plain background and the street as its picture, and keeps no such cells (rule
 // edge-mask-row-is-plain, src/game/rendering/scene/edge-mask.ts). Importing this adapter makes every
 // scene load write them into the planes again, as it once did.
+import './tile-planes.mjs';
 import { SceneSetup } from '../../../dist/game/rendering/scene/setup.js';
 import { HudView } from '../../../dist/game/ui/hud-view.js';
 import { hudCells } from '../../../dist/game/ui/hud-picture.js';

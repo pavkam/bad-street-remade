@@ -6,7 +6,7 @@ import { Ink } from '../rendering/palette.js';
 import { TileGrid } from '../rendering/video-format.js';
 import type { Score } from '../session/score-value.js';
 import type { ScreenLine } from './screen-text.js';
-import type { TileContext, TileRectangle } from '../rendering/tiles.js';
+import type { TileContext, TileRectangle } from '../rendering/scene/repaint-box.js';
 import { type HudCells, hudCells, scoreTiles } from './hud-picture.js';
 
 /** What the lives bar reports after a redraw; the time bonus counts its rounds by it (see PlayerScore). */

@@ -4,7 +4,23 @@ import { Screen } from '../screen.js';
 import { TileGrid } from '../video-format.js';
 import { EMPTY_BOX } from './view.js';
 
-import type { TileRectangle } from '../tiles.js';
+import type { SceneRenderer } from './renderer.js';
+
+/** A rectangle of the picture, in byte columns and lines; `right` and `bottom` are exclusive. */
+export interface TileRectangle {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+export type InvalidateTiles = (rectangle: TileRectangle) => void;
+
+/** What the panel's drawing needs of the game: what it shows and the repaint it asks for. */
+export interface TileContext {
+  readonly renderer: Pick<SceneRenderer, 'hudShown' | 'backdrop'>;
+  /** Marks a rectangle for repaint at the next scene frame. */
+  readonly invalidateTiles: InvalidateTiles;
+}
 
 /** The first cell and the number of cells of the opponent's stamina gauge, the one group whose picture lags its plane. */
 const GAUGE = { first: hudLayout.stamina.opponent, count: hudLayout.stamina.segments } as const;

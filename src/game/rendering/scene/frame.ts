@@ -80,13 +80,9 @@ export class SceneFrames {
 
   /**
    * One update of the scene: the camera advances, and the entity render geometry is derived.
-   * The HUD rows are drawn with the scene's own palette.
    */
   private updateScene(): void {
-    const { renderer } = this.game;
-
     this.game.background.advanceCamera();
-    renderer.useScenePalette();
     this.prepareEntitiesForRendering();
   }
 

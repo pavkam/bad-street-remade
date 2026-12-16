@@ -2,6 +2,7 @@
 // glyph and, for a glyph that is not blank, its ink: the ink under a blank glyph is invisible and nothing
 // reads it. This is that picture of the planes, as one number per cell, from the planes or from the
 // panel's values (HudShown), whichever the game holds.
+import './tile-planes.mjs';
 import * as picture from '../../../dist/game/ui/hud-picture.js';
 import { hudLayout } from '../../../dist/game/ui/hud-layout.js';
 
