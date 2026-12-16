@@ -23,6 +23,8 @@ import {
   readFireHistoryOf,
   setOpponentPanel,
   setStageNumber,
+  recordedStageNumberOf,
+  recordedStreetOf,
   stageNumberOf,
 } from '../../adapters/session-probe.mjs';
 
@@ -129,9 +131,9 @@ async function menuSelections() {
       if (name === 'stage.enter') {
         record = [
           session.active.streetId,
-          session.alternate.streetId,
+          recordedStreetOf(session.alternate),
           stageNumberOf(session.active),
-          stageNumberOf(session.alternate),
+          recordedStageNumberOf(session.alternate),
           menuStageOf(labels),
           session.playerCount,
           deviceIndexOf(input),

@@ -20,8 +20,8 @@ type TitleMenuContext = Pick<
 
 /** The title menu: choose the street, the number of players and the controls, or idle into the demo. */
 export class TitleMenu {
-  /** The street the menu offers to start on, counted from zero. */
-  private street = 0;
+  /** The street the menu offers to start on. */
+  private street = 1;
   /** The number of players the menu offers; the demo interrupts the menu and leaves this as it is. */
   private players: 1 | 2 = 1;
   /** Polls the menu has gone without a key; at `menu.idlePollsBeforeDemo` the demo starts. */
@@ -84,8 +84,8 @@ export class TitleMenu {
       case menuKey('stage'): {
         let selected = this.street + 1;
 
-        if (selected === state.session.furthestStreetId) {
-          selected = 0;
+        if (selected > state.session.furthestStreetId) {
+          selected = 1;
         }
 
         state.session.selectStartingStage(selected);

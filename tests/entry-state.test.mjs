@@ -47,7 +47,7 @@ test('every tagged entry reaches the player in full', () => {
     }
 
     if (entry.progress !== undefined) {
-      assert.equal(session.hasPassedStage, true, id);
+      assert.equal(player.earnsTimeBonus, true, id);
     }
 
     if (entry.completionCountdown !== undefined) {

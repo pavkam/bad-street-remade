@@ -46,8 +46,22 @@ export function setStageNumber(player, number) {
   player.stageNumber = number;
 }
 
+// The original started a game on the street before the first one played and advanced at the first
+// stage entry, so the recordings hold one less than the game does for a player who has not started.
 export function stageNumberOf(player) {
   return player.stageNumber;
+}
+
+export function recordedStageNumberOf(player) {
+  return player.completion.kind === 'not-started' && player.streetId > 0
+    ? player.stageNumber - 1
+    : player.stageNumber;
+}
+
+export function recordedStreetOf(player) {
+  return player.completion.kind === 'not-started' && player.streetId > 0
+    ? player.streetId - 1
+    : player.streetId;
 }
 
 // Recorded entry states hold the displayed ASCII digits, as the original kept them.
@@ -69,9 +83,19 @@ export function assignPlayerState(
 
   Object.assign(player, rest);
 
-  // The original kept the stage's completion as one byte (250 while the street is played).
+  // An entry that names a street and no completion names the street before the one to play, as the
+  // original started a game: that street is won and left, and the stage entry goes on from it.
+  if (variant !== undefined && completionCountdown === undefined) {
+    if (player.completion.kind === 'not-started') {
+      player.completion = { kind: 'cleared' };
+    }
+  }
+
+  // The original kept the stage's completion as one byte (250 while the street is played). An entry
+  // is read before a stage starts, where 0 is a street that is won and left.
   if (completionCountdown !== undefined) {
-    player.completion = completionOfByte(completionCountdown);
+    player.completion =
+      completionCountdown === 0 ? { kind: 'cleared' } : completionOfByte(completionCountdown);
   }
 
   // The original calls the restart point of the street its difficulty.
@@ -197,7 +221,7 @@ Object.defineProperty(PlayerSession.prototype, 'playerCount', {
 // The menu's stored characters (read from the labels it draws with): ASCII "1" (49) is the first street, 48 + count the player digit,
 // and 47 (blank) or 83 ("S") the plural marker.
 export function menuStageOf(labels) {
-  return 49 + labels.menuStreet;
+  return 48 + labels.menuStreet;
 }
 
 export function menuPlayerMarkerOf(labels) {
@@ -210,31 +234,15 @@ export function menuDeviceMarkerOf(labels) {
 
 // The player records used to hold the stage "progress" as a byte: 0 before any stage was passed,
 // else the ASCII digit after the passed stage's ones digit (49 + digit), one in each record.
-// The game keeps one value on the session (PlayerSession.hasPassedStage); this adapter plays the
+// The game keeps whether a player earns the time bonus (PlayerState.earnsTimeBonus); this adapter plays the
 // original's two records, following its three writers: a stage passed (the ones digit of the stage
 // number just completed, in the active record), a hand-over (the incoming record's value is copied to
-// both) and a test setting it. A new game clears both. After each writer the session's value is the
+// both) and a test setting it. A new game clears both. After each writer the active player's value is the
 // active record's, so a pin that sets an unreachable pair (the incoming record passed) still sees the
 // original's results; for the states a game can reach, tests/passed-stage.test.mjs shows the two agree.
 const passedDigits = new WeakMap();
 const passedRecords = new WeakMap();
-const sessionOfRecord = new WeakMap();
 const { advanceStageState, switchPlayerState, startGame } = PlayerSession.prototype;
-
-for (const name of ['active', 'alternate']) {
-  const { get } = Object.getOwnPropertyDescriptor(PlayerSession.prototype, name);
-
-  Object.defineProperty(PlayerSession.prototype, name, {
-    configurable: true,
-    get() {
-      const record = get.call(this);
-
-      sessionOfRecord.set(record, this);
-
-      return record;
-    },
-  });
-}
 
 PlayerSession.prototype.advanceStageState = function advanceAndRememberDigit() {
   const player = this.active;
@@ -258,7 +266,7 @@ PlayerSession.prototype.switchPlayerState = function switchAndCopyDigit() {
       passedDigits.set(record, digit);
     }
 
-    this.hasPassedStage = passed;
+    this.active.earnsTimeBonus = passed;
   }
 
   return switched;
@@ -278,14 +286,9 @@ export function progressOf(player) {
 
 /** Sets the recorded progress byte: 0 for no stage passed, else 49 + the passed stage's ones digit. */
 export function setProgress(player, progress) {
-  const session = sessionOfRecord.get(player);
-
   passedRecords.set(player, progress !== 0);
   passedDigits.set(player, progress - 49);
-
-  if (session !== undefined && session.active === player) {
-    session.hasPassedStage = progress !== 0;
-  }
+  player.earnsTimeBonus = progress !== 0;
 }
 
 // The original kept a positive mask and a byte of the last eight fire samples for each player
