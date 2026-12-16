@@ -28,7 +28,7 @@ export interface SceneFrameEnvironment {
 /** What the scene frames read of the game: the renderer, the entities and their motion, the camera and its background. */
 export interface SceneFramesContext {
   readonly background: Pick<BackgroundWorld, 'advanceCamera'>;
-  readonly camera: Pick<StreetCamera, 'worldColumn'>;
+  readonly camera: Pick<StreetCamera, 'takeScroll'>;
   readonly renderer: SceneRenderer;
   readonly entities: EntityPool;
   /** The street's room: the edge mask asks it who fills each spot. */
@@ -118,21 +118,11 @@ export class SceneFrames {
    * camera column does not scroll.
    */
   private followCameraScroll(buffers: VideoBuffers): void {
-    const { renderer } = this.game;
-    const column = this.game.camera.worldColumn;
-    const previous = renderer.framePulse;
-
-    if (column === previous) {
-      return;
-    }
-
-    renderer.framePulse = column;
-
-    if (column < previous) {
+    if (!this.game.camera.takeScroll()) {
       return;
     }
 
     scrollStreetLines(buffers);
-    renderer.scrollInvalidation();
+    this.game.renderer.scrollInvalidation();
   }
 }
