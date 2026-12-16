@@ -1,9 +1,8 @@
 import { numberText, textWidth } from './font.js';
-import { STAGE_NUMBER_CELLS } from './hud-layout.js';
+import { STAGE_NUMBER_CELLS, TEXT_GRID } from './hud-layout.js';
 import { MENU_OPTIONS_IN_ORDER, menuKey, type MenuOptionName } from './menu-options.js';
 import { GameParameters } from '../parameters.js';
 import { SCORE_PLACES } from '../session/score-value.js';
-import { Screen } from '../rendering/screen.js';
 
 import type { InputDevice } from '../input/controls.js';
 
@@ -23,7 +22,7 @@ function line(column: number, row: number, text: string, colour?: number): Scree
 
 /** The column that centres `cells` glyphs, rounding a half cell to the right. */
 function centred(cells: number): number {
-  return Math.ceil((Screen.tileColumns - cells) / 2);
+  return Math.ceil((TEXT_GRID.columns - cells) / 2);
 }
 
 // ---- The title menu ----------------------------------------------------------------------------
@@ -63,7 +62,7 @@ function credits(
 
 /** The footer fills the bottom rows, each centred. */
 function footer(...texts: string[]): ScreenLine[] {
-  const firstRow = Screen.tileRows - texts.length;
+  const firstRow = TEXT_GRID.rows - texts.length;
 
   return texts.map((text, index) => line(centred(textWidth(text)), firstRow + index, text));
 }
@@ -147,7 +146,7 @@ const TITLE_ROWS_ABOVE_TABLE = 3;
  */
 export const highScoreHeadings = [
   line(
-    Math.floor((Screen.tileColumns - textWidth('THE TOP TEN')) / 2),
+    Math.floor((TEXT_GRID.columns - textWidth('THE TOP TEN')) / 2),
     highScoreTable.firstRow - TITLE_ROWS_ABOVE_TABLE,
     'THE TOP TEN',
   ),

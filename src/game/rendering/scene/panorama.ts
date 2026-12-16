@@ -1,6 +1,6 @@
-import { Screen, unitsToPicture } from '../screen.js';
 import { STREET_COLUMN_UNITS } from '../../world/street-camera.js';
-import { createPicture, lineStart } from '../drawing.js';
+import { createPicture, lineStart, PICTURE_SIZE, unitsToPicture } from '../drawing.js';
+import { PANEL_HEIGHT } from '../../ui/hud-layout.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import lengths from './compiled-street-lengths.js';
 
@@ -120,14 +120,14 @@ export interface PictureLayers {
 
 export function createPictureLayers(): PictureLayers {
   return {
-    picture: createPicture(Screen.width, Screen.height),
-    backdrop: createPicture(Screen.width, Screen.height),
+    picture: createPicture(PICTURE_SIZE.width, PICTURE_SIZE.height),
+    backdrop: createPicture(PICTURE_SIZE.width, PICTURE_SIZE.height),
   };
 }
 
 /** The picture's street lines, as the screen shows them without a street, become the backdrop. */
 export function keepBackdrop({ picture, backdrop }: PictureLayers): void {
-  const first = lineStart(picture, Screen.panelHeight);
+  const first = lineStart(picture, PANEL_HEIGHT);
 
   backdrop.pixels.set(picture.pixels.subarray(first), first);
 }
@@ -137,7 +137,7 @@ export function keepBackdrop({ picture, backdrop }: PictureLayers): void {
  * street the same update.
  */
 export function scrollBackdrop({ backdrop }: PictureLayers): void {
-  for (let line = Screen.panelHeight; line < backdrop.height; line++) {
+  for (let line = PANEL_HEIGHT; line < backdrop.height; line++) {
     const start = lineStart(backdrop, line);
 
     backdrop.pixels.copyWithin(start, start + COLUMN_PIXELS, start + backdrop.width);
@@ -153,11 +153,11 @@ export function paintPanorama(
   viewportLeft: number,
   { picture, backdrop }: PictureLayers,
 ): void {
-  const streetStart = lineStart(picture, Screen.panelHeight);
+  const streetStart = lineStart(picture, PANEL_HEIGHT);
 
   picture.pixels.set(backdrop.pixels.subarray(streetStart), streetStart);
 
-  for (let line = Screen.panelHeight; line < picture.height; line++) {
+  for (let line = PANEL_HEIGHT; line < picture.height; line++) {
     const row = lineStart(picture, line);
     // Pixels before the entry's first column are not the street's yet.
     let x = Math.min(picture.width, Math.max(0, firstColumn * COLUMN_PIXELS - viewportLeft));
@@ -166,7 +166,7 @@ export function paintPanorama(
       const sourceX = panorama.sourceX(viewportLeft + x);
       const run = Math.min(picture.width - x, panorama.width - sourceX);
 
-      panorama.copyRow(line - Screen.panelHeight, sourceX, run, picture.pixels, row + x);
+      panorama.copyRow(line - PANEL_HEIGHT, sourceX, run, picture.pixels, row + x);
       x += run;
     }
   }

@@ -1,5 +1,8 @@
 import { PlayerOrdinal } from '../session/player-ordinal.js';
-import { Screen } from '../rendering/screen.js';
+import { GLYPH_SIZE } from './font.js';
+
+/** The screen holds this many glyph cells: the game's picture is as large as they are. */
+export const TEXT_GRID = { columns: 40, rows: 25 } as const;
 
 /** Where a run of text starts, counted in glyph cells from the picture's upper left. */
 export interface TextPlace {
@@ -16,6 +19,8 @@ export function along(place: TextPlace, count: number): TextPlace {
 // panel at each side. Rows: 0 is the turn marker and the clock, 1 the score and the stamina bars,
 // 2 the lives.
 export const PANEL_ROWS = 3;
+/** Below them is one empty row; the street begins under it, this many picture lines from the top. */
+export const PANEL_HEIGHT = (PANEL_ROWS + 1) * GLYPH_SIZE;
 const TURN_ROW = 0;
 const SCORE_ROW = 1;
 const LIVES_ROW = 2;
@@ -42,7 +47,7 @@ function playerPanelAt(firstColumn: number): Record<keyof typeof PANEL_OFFSETS, 
 export type PanelName = 'first' | 'second';
 export const PANELS: Readonly<Record<PanelName, ReturnType<typeof playerPanelAt>>> = {
   first: playerPanelAt(0),
-  second: playerPanelAt(Screen.tileColumns - PLAYER_PANEL_WIDTH),
+  second: playerPanelAt(TEXT_GRID.columns - PLAYER_PANEL_WIDTH),
 };
 export const PANEL_NAMES: readonly PanelName[] = ['first', 'second'];
 
@@ -57,7 +62,7 @@ export function panelNameOf(ordinal: PlayerOrdinal): PanelName | undefined {
 
 /** The clock and the stamina bars share a column, centred on the screen (a half cell rounds right). */
 const CLOCK_DIGITS = 3;
-const GAUGE_COLUMN = Math.ceil((Screen.tileColumns - CLOCK_DIGITS) / 2);
+const GAUGE_COLUMN = Math.ceil((TEXT_GRID.columns - CLOCK_DIGITS) / 2);
 
 /** The labels of the gauges end one cell before them. */
 function labelBeforeGauge(text: string, row: number): { at: TextPlace; text: string } {

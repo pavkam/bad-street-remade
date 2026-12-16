@@ -2,10 +2,24 @@
  * What can be drawn into a picture: one colour, a sprite, text, and another picture as it is.
  */
 import type { IndexedBitmap } from '../../resources.js';
-import { fontTiles } from '../ui/font.js';
-import type { TextPlace } from '../ui/hud-layout.js';
+import { fontTiles, GLYPH_SIZE } from '../ui/font.js';
+import { TEXT_GRID, type TextPlace } from '../ui/hud-layout.js';
+import { UNITS_PER_COLUMN } from '../world/projection.js';
 import palette from './compiled-palette.js';
-import { Screen } from './screen.js';
+
+/** The size of the game's picture. The page shows it larger (see `fitViewport` in canvas-presenter.ts). */
+export const PICTURE_SIZE = {
+  width: TEXT_GRID.columns * GLYPH_SIZE,
+  height: TEXT_GRID.rows * GLYPH_SIZE,
+} as const;
+
+/** A pixel of a sprite is this many pixels of the picture wide. */
+const SPRITE_PIXEL_WIDTH = 2;
+
+/** The picture's pixels across the given world units: the one factor from the world to the picture. */
+export function unitsToPicture(units: number): number {
+  return (units * SPRITE_PIXEL_WIDTH) / UNITS_PER_COLUMN;
+}
 
 /** A picture of one colour (index 0) to draw into. */
 export function createPicture(width: number, height: number): IndexedBitmap {
@@ -42,7 +56,7 @@ export function drawSprite(
   sprite: IndexedBitmap,
   place: SpritePlace,
 ): void {
-  const width = sprite.width * Screen.pixelsPerColumn;
+  const width = sprite.width * SPRITE_PIXEL_WIDTH;
   const firstLine = Math.max(place.top, 0);
   const endLine = Math.min(place.top + sprite.height * place.linesPerRow, picture.height);
 
@@ -51,7 +65,7 @@ export function drawSprite(
 
     for (let x = 0; x < width; x++) {
       const across = place.left + (place.mirrored ? width - 1 - x : x);
-      const colour = sprite.pixels[row + Math.floor(x / Screen.pixelsPerColumn)];
+      const colour = sprite.pixels[row + Math.floor(x / SPRITE_PIXEL_WIDTH)];
 
       if (colour === undefined) {
         throw new RangeError('A sprite holds fewer pixels than its size says');
