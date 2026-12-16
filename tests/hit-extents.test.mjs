@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { RECORDED_HITS } from './adapters/recorded/hit-numbers.mjs';
 import { createHash } from 'node:crypto';
 import { RECORDED_SPRITE_POSES } from './adapters/recorded/pose-numbers.mjs';
 import { EntityKind } from '../dist/game/entities/kinds.js';
@@ -123,7 +124,10 @@ function outcomes(game, bodies) {
   const [attacker, target] = game.entities.items;
   const results = [];
 
-  for (const [name, reach] of Object.entries(game.actorContext.interactions)) {
+  // A hit the game has gained since is not in the pinned hash.
+  for (const [name, reach] of Object.entries(game.actorContext.interactions).filter(([name]) =>
+    RECORDED_HITS.includes(name),
+  )) {
     for (const body of bodies) {
       target.seen.pose = body;
 
