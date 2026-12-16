@@ -42,10 +42,12 @@ export class FattyActor extends CombatantActor {
     yield this.presentFrame(move.charge);
     this.setInterruption(Interruption.ByHitsOnly);
 
+    const bumps = this.countedPasses(move.bumps);
+
     do {
       yield this.presentFrame(move.bump);
       this.strike(move.hit);
-    } while (this.sharedCountLeft(move.bumps));
+    } while (bumps.another());
 
     this.setInterruption(Interruption.ByAnything);
     this.face('linked');
