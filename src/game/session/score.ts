@@ -14,7 +14,7 @@ import {
 } from './score-value.js';
 
 /** The seconds left are credited a decimal place at a time; a clock past 999 wraps as the panel does. */
-const HUNDRED = 100;
+const SECONDS_PER_HUNDRED = DECIMAL_BASE ** 2;
 
 /**
  * Verified original behaviour (executable's time-bonus loop; see tests/time-bonus-cases.mjs):
@@ -57,7 +57,7 @@ export class PlayerScore {
    * (no active player ordinal) never redraws, so all ten rounds always run.
    */
   awardTimeBonus(seconds: number, redrawLives: () => DrawnLivesBar | undefined): void {
-    const hundreds = Math.floor(seconds / HUNDRED) % DECIMAL_BASE;
+    const hundreds = Math.floor(seconds / SECONDS_PER_HUNDRED) % DECIMAL_BASE;
     const tens = Math.floor(seconds / DECIMAL_BASE) % DECIMAL_BASE;
     const ones = seconds % DECIMAL_BASE;
     let roundsLeft: number = GameParameters.timeBonus.rounds;

@@ -170,11 +170,21 @@ export function addWithDecimalAdjust(score: Score, addition: ScoreAddition): Sco
   return asScore(places);
 }
 
-/** Whether the score is in the fifty-thousands or from one hundred thousand up, where lives are awarded. */
+/**
+ * The two bands of the score in which a life is awarded, by the two top places: 50,000 to 59,999
+ * and 100,000 to 109,999 (hundred-thousands place, then ten-thousands place).
+ */
+const EXTRA_LIFE_BANDS: readonly (readonly [number, number])[] = [
+  [0, 5],
+  [1, 0],
+];
+
+/** Whether the score is in a band where a life is awarded (see `EXTRA_LIFE_BANDS`). */
 export function isInExtraLifeBand(score: Score): boolean {
   const [hundredThousands, tenThousands] = score;
 
-  return (
-    (hundredThousands === 0 && tenThousands === 5) || (hundredThousands === 1 && tenThousands === 0)
+  return EXTRA_LIFE_BANDS.some(
+    ([bandHundredThousands, bandTenThousands]) =>
+      hundredThousands === bandHundredThousands && tenThousands === bandTenThousands,
   );
 }
