@@ -3,7 +3,8 @@ import { SPRITE_ORIGIN } from '../../world/projection.js';
 import { requiredAt } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { TRANSPARENT } from '../palette.js';
-import type { SpanPainter, SpriteSpan } from './spans.js';
+import { lineOffset } from '../video-buffers.js';
+import { fillPixels } from '../pixels.js';
 
 const PIXELS_PER_COLUMN = Screen.pixelsPerColumn;
 const SPRITE_X_ORIGIN = unitsToPicture(SPRITE_ORIGIN.units);
@@ -23,6 +24,39 @@ interface SpritePlacement {
   y: number;
   mirrored: boolean;
   rowCount: 1 | 2;
+}
+
+interface SpriteSpan {
+  leftPixel: number;
+  rightPixel: number;
+  paletteIndex: number;
+}
+
+interface SpriteSpanLayout {
+  /** The picture line the sprite's lowest source row fills, counted upward from the picture's bottom. */
+  bottomLine: number;
+  /** Lines each source row covers: props stretch to one, characters to two. */
+  rowCount: 1 | 2;
+}
+
+type SpanPainter = (spans: readonly SpriteSpan[], layout: SpriteSpanLayout) => void;
+
+/** Fill each clipped span with its palette index: a sprite's pixel is the colour it is drawn in. */
+export function drawSpans(
+  surface: Uint8Array,
+  spans: readonly SpriteSpan[],
+  layout: SpriteSpanLayout,
+): void {
+  for (const span of spans) {
+    const length = span.rightPixel - span.leftPixel;
+
+    for (let row = 0; row < layout.rowCount; row++) {
+      // The picture line a source row fills, counting rows upward from the bottom line.
+      const line = Screen.height - 1 - layout.bottomLine + row;
+
+      fillPixels(surface, lineOffset(line) + span.leftPixel, length, span.paletteIndex);
+    }
+  }
 }
 
 export class SpriteRenderer {
