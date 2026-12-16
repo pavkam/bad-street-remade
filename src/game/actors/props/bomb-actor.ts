@@ -96,6 +96,9 @@ export class BombActor extends EffectActor {
   }
 
   private copyPlayerMotionDirection(): void {
+    // The bomb takes the player's heading without turning; a `face` mode for it would add a step to the
+    // yield traces the replays pin, so this stays the one write of the heading outside the base.
+    // eslint-disable-next-line no-restricted-syntax
     this.state.direction = this.game.entities.player.direction;
   }
 }
