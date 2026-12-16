@@ -16,6 +16,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
+      # The pictures of every recording, both profiles, which verify only samples.
+      - run: npm run check:pictures
 
   browser:
     runs-on: ubuntu-latest

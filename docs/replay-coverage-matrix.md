@@ -8,7 +8,7 @@ fails when this file differs from the generated text or when a registered tape h
 A cell lists the tapes with an original-game observation (pixels, state, random requests) and a
 random tape in that graphics
 profile. The rules check, `tests/gameplay-rules-*.test.mjs` (one test per tape, in CGA), and the
-picture comparison, `tests/pictures/` (one test per tape and profile, `npm run check:pictures`), replay
+picture comparison, `npm run check:pictures` (the same tests with pictures, both profiles), replay
 every listed tape, as does `tests/karate-followup.test.mjs`, against its observed state and random
 requests (the original), its sound frame by frame (the original) and its clock and speaker requests
 (the tag controller, not DOS); the picture comparison adds the pixels and presentations. **gap** marks no recorded

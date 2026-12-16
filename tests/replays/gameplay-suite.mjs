@@ -114,14 +114,16 @@ function checkFrame(scenario, frame, components, where) {
 }
 
 /** The scenarios and profiles one shard replays; shards balance by recording length. */
-function shardOf(shard, shards, profiles) {
-  const entries = scenarios.flatMap((scenario) =>
-    profiles.map((graphics) => ({
-      scenario,
-      graphics,
-      weight: records[`${scenario.id}/${graphics}`].intervals.at(-1).frame,
-    })),
-  );
+function shardOf(shard, shards, profiles, only) {
+  const entries = scenarios
+    .filter((scenario) => !only || only.includes(scenario.id))
+    .flatMap((scenario) =>
+      profiles.map((graphics) => ({
+        scenario,
+        graphics,
+        weight: records[`${scenario.id}/${graphics}`].intervals.at(-1).frame,
+      })),
+    );
   const loads = Array.from({ length: shards }, () => 0);
   const owner = new Map();
 
@@ -143,11 +145,12 @@ function shardOf(shard, shards, profiles) {
  * clock, speaker, the sound frame by frame). The picture comparison adds pixels and presentations, in
  * both profiles.
  */
-export function defineGameplayReplays(shard, shards) {
-  const pictures = PICTURES;
-  const profiles = PROFILES;
-
-  if (shard === 0) {
+export function defineGameplayReplays(
+  shard,
+  shards,
+  { pictures = PICTURES, profiles = PROFILES, only } = {},
+) {
+  if (shard === 0 && !only) {
     test('a portable ending tape covers each of the ten content variants', () => {
       const levels = scenarios
         .filter((scenario) => scenario.ending && scenario.start !== 'opening')
@@ -167,7 +170,7 @@ export function defineGameplayReplays(shard, shards) {
     });
   }
 
-  for (const { scenario, graphics } of shardOf(shard, shards, profiles)) {
+  for (const { scenario, graphics } of shardOf(shard, shards, profiles, only)) {
     // With pictures, an interval holding a frame the whole-frame composition shows differently from the
     // original is left out of the picture comparison (composition-exceptions.mjs); the rest as always.
     test(`${graphics} level ${scenario.level}, checkpoint ${scenario.checkpoint}: ${scenario.name}`, async () => {
