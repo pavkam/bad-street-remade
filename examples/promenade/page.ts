@@ -1,11 +1,11 @@
 // A page of its own: the shipped game with the promenade (no enemy) in the first street's place.
 //
-//   node tools/build-page.mjs src/examples/promenade/page.ts dist/promenade-page.js
+//   node tools/build-page.mjs examples/promenade/page.ts dist/promenade-page.js
 //
 // and open dist/promenade-page.html from `npm start`.
-import { BrowserGame } from '../../game.js';
-import { StreetRegistry } from '../../game/streets/registry.js';
-import { ORIGINAL_SCENARIOS } from '../../scenarios/original-streets.js';
+import { BrowserGame } from 'badstr/game.js';
+import { StreetRegistry } from 'badstr/game/streets/registry.js';
+import { ORIGINAL_SCENARIOS } from 'badstr/scenarios/original-streets.js';
 import { promenadeScenario } from './street.js';
 
 const FIRST_STREET = 1;
