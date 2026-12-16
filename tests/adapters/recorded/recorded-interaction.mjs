@@ -2,7 +2,7 @@
 // hit test looked at, and (the far one) the last facing comparison. Its code reads them only in the
 // routines that write them, so the game keeps no such fields; the pins and recordings still hold
 // them, so this shadows them from the same results: after a hit test, the hurt extent the geometry
-// states; after a facing towards the linked actor, the comparison face() makes (a comparison origin
+// states; after a facing towards the partner, the comparison face() makes (a comparison origin
 // of 390 and a bearing of 66 world units, as actors/actor.ts).
 import { Actor } from '../../../dist/game/actors/actor.js';
 import { EntityGeometry } from '../../../dist/game/entities/geometry.js';
@@ -11,7 +11,7 @@ import { worldCoordinate } from '../../../dist/game/world/projection.js';
 import { recordedInteraction } from './projected.mjs';
 
 const COMPARISON_ORIGIN = 390;
-const LINKED_BEARING_DISTANCE = 66;
+const PARTNER_BEARING_DISTANCE = 66;
 const shadows = new WeakMap();
 
 function shadowOf(pool) {
@@ -46,15 +46,17 @@ const face = Actor.prototype.face;
 
 Actor.prototype.face = function (mode, ...rest) {
   // The comparison reads positions that facing does not change, so it can be taken first.
-  if (mode === 'linked' || mode === 'linked-bearing') {
-    const { linked } = this.state;
+  if (mode === 'partner' || mode === 'partner-bearing') {
+    const { partner } = this.state;
     const targetX =
-      mode === 'linked-bearing'
+      mode === 'partner-bearing'
         ? worldCoordinate(
-            linked.seen.projectedX +
-              (linked.facing === Facing.Right ? LINKED_BEARING_DISTANCE : -LINKED_BEARING_DISTANCE),
+            partner.seen.projectedX +
+              (partner.facing === Facing.Right
+                ? PARTNER_BEARING_DISTANCE
+                : -PARTNER_BEARING_DISTANCE),
           )
-        : linked.seen.projectedX;
+        : partner.seen.projectedX;
 
     shadowOf(this.game.entities).far = worldCoordinate(targetX - COMPARISON_ORIGIN);
   }

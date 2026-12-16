@@ -8,7 +8,7 @@ import { Impact } from '../dist/game/actors/action.js';
 import { ScriptSignal } from '../dist/game/scripting.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { Interruption, LinkedState } from '../dist/game/entities/pool.js';
+import { HoldState, Interruption } from '../dist/game/entities/pool.js';
 
 /**
  * A mafioso struck by `impact`, linked to the player, with its reaction installed; calls are recorded.
@@ -21,8 +21,8 @@ function victimIn(impact) {
   const player = game.entities.items[0];
   const calls = [];
 
-  actor.state.linked = player;
-  player.linkedState = LinkedState.Selected;
+  actor.state.partner = player;
+  player.holdState = HoldState.Selected;
 
   for (const name of ['refresh', 'face', 'leaveAtScreenEdge', 'changeSize']) {
     const original = actor[name].bind(actor);
@@ -53,9 +53,9 @@ function victimIn(impact) {
   return { actor, player, services, calls };
 }
 
-/** One update with the player's linked state at `state`: the reaction's test, then the response. */
+/** One update with the player's hold state at `state`: the reaction's test, then the response. */
 function update({ actor, player, services }, state) {
-  player.linkedState = state;
+  player.holdState = state;
   actor.beforeFrame(services);
   actor.advance(services);
 }
@@ -63,14 +63,14 @@ function update({ actor, player, services }, state) {
 test('a held strike whose linked attack is over recovers by refreshing, not by finishing the strike', () => {
   const victim = victimIn(Impact.HeldStrike);
 
-  update(victim, LinkedState.Idle);
+  update(victim, HoldState.Idle);
   assert.deepEqual(victim.calls.slice(0, 1), ['refresh']);
 });
 
 test('a held combo whose linked attack is over recovers by refreshing, and stays locked', () => {
   const victim = victimIn(Impact.Combination);
 
-  update(victim, LinkedState.Idle);
+  update(victim, HoldState.Idle);
   assert.equal(victim.calls[0], 'refresh');
   assert.equal(victim.actor.state.actionMode, Interruption.ByNothing);
 });
@@ -78,7 +78,7 @@ test('a held combo whose linked attack is over recovers by refreshing, and stays
 test('a transformed hit whose link is idle restores the artwork, not the spin that leaves the screen', () => {
   const victim = victimIn(Impact.Transform);
 
-  update(victim, LinkedState.Idle);
+  update(victim, HoldState.Idle);
   assert.equal(victim.calls.includes('leaveAtScreenEdge'), false);
   assert.equal(victim.calls[0], 'changeSize');
 });

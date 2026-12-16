@@ -8,9 +8,9 @@ import {
   ActionLock,
   type Entity,
   heldWidth,
+  HoldState,
   Interruption,
-  linkedOf,
-  LinkedState,
+  partnerOf,
 } from '../entities/pool.js';
 import { PassCount } from './action-script.js';
 import type { ReactionPhase } from './reactions.js';
@@ -64,20 +64,20 @@ const CHANCE_DRAW_VALUES = 200;
 const DRAW_VALUES_PER_PERCENT = 2;
 
 /**
- * How far a linked actor's bearing point lies from its projected x: this many world units ahead
+ * How far a partner's bearing point lies from its projected x: this many world units ahead
  * when facing right and as many behind when facing left. The original reads it from a table of two
- * bytes indexed by the linked actor's facing (1000:4ad5 of the facing routine, 4a08 to 4a64): +33
+ * bytes indexed by the partner's facing (1000:4ad5 of the facing routine, 4a08 to 4a64): +33
  * and -33 scene columns, which are 66 world units.
  */
-const LINKED_BEARING_COLUMNS = 33;
-const LINKED_BEARING_UNITS = LINKED_BEARING_COLUMNS * UNITS_PER_COLUMN;
+const PARTNER_BEARING_COLUMNS = 33;
+const PARTNER_BEARING_UNITS = PARTNER_BEARING_COLUMNS * UNITS_PER_COLUMN;
 
 /** An actor with no health left (zero or below) has no stamina. */
 export function isDepleted(health: number): boolean {
   return health <= 0;
 }
 
-export interface LinkedSpawn {
+export interface LaunchedSpawn {
   /** The name of the spawn preset: a shipped one (`SpawnPreset`) or one a family brings. */
   readonly preset: string;
   readonly behavior: SpawnBehavior;
@@ -97,8 +97,8 @@ export interface ActorInteraction {
 type ActorFacing =
   | 'forward'
   | 'backward'
-  | 'linked'
-  | 'linked-bearing'
+  | 'partner'
+  | 'partner-bearing'
   | 'attacker-direction'
   | 'attacker'
   | 'reverse'
@@ -276,19 +276,21 @@ export abstract class Actor extends ActorEngine {
           mode === 'left' || state.direction === ActorDirection.Right ? Facing.Left : Facing.Right;
         state.direction = headingOf(state.facing);
         break;
-      case 'linked':
-      case 'linked-bearing': {
-        // Faces the linked actor, or the point a fixed distance ahead of it (its bearing): it faces
+      case 'partner':
+      case 'partner-bearing': {
+        // Faces the partner actor, or the point a fixed distance ahead of it (its bearing): it faces
         // left unless it is left of that place on the ring (`isLeftOf`).
-        const linked = linkedOf(state);
+        const partner = partnerOf(state);
         // A bearing past the world's end aims at the other end of the ring.
         const targetX =
-          mode === 'linked-bearing'
+          mode === 'partner-bearing'
             ? worldCoordinate(
-                linked.seen.projectedX +
-                  (linked.facing === Facing.Right ? LINKED_BEARING_UNITS : -LINKED_BEARING_UNITS),
+                partner.seen.projectedX +
+                  (partner.facing === Facing.Right
+                    ? PARTNER_BEARING_UNITS
+                    : -PARTNER_BEARING_UNITS),
               )
-            : linked.seen.projectedX;
+            : partner.seen.projectedX;
 
         state.facing = isLeftOf(state.seen.projectedX, targetX) ? Facing.Right : Facing.Left;
         state.direction = headingOf(state.facing);
@@ -299,7 +301,7 @@ export abstract class Actor extends ActorEngine {
     state.poseChanged = true;
   }
 
-  launch(spawn: LinkedSpawn): boolean {
+  launch(spawn: LaunchedSpawn): boolean {
     const created = this.game.entities.highestFreeEntity();
 
     if (
@@ -312,7 +314,7 @@ export abstract class Actor extends ActorEngine {
     created.actionMode = Interruption.ByNothing;
     created.actionLockTicks = ActionLock.MadeByActor;
     created.direction = this.state.direction;
-    this.game.actors.of(created).linkedTo(this.state);
+    this.game.actors.of(created).takePartner(this.state);
     created.motion.updatesLeft = this.state.motion.updatesLeft;
     created.motion.speed = this.state.motion.speed;
     const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;
@@ -329,7 +331,7 @@ export abstract class Actor extends ActorEngine {
     created.x = worldCoordinate(this.state.x + offset);
     // Rows count down the page: one thrown from the bottom row appears at the top (as the ball does, below).
     created.y = wrapPage(this.state.y - spawn.yOffset);
-    this.game.actors.of(created).control.linkedIdentity =
+    this.game.actors.of(created).control.partnerIdentity =
       this.control.lastSelection?.identity ?? null;
 
     return true;
@@ -338,39 +340,39 @@ export abstract class Actor extends ActorEngine {
   strike(interaction: ActorInteraction): boolean {
     const definition = requiredNamed(this.game.interactions, interaction.definition);
 
-    const linked = this.game.geometry.findEntityForInteraction(this.state, definition);
+    const struck = this.game.geometry.findEntityForInteraction(this.state, definition);
 
-    if (linked === undefined) {
+    if (struck === undefined) {
       return false;
     }
 
-    if (linked !== this.game.entities.player) {
-      this.game.hud.opponent = linked;
+    if (struck !== this.game.entities.player) {
+      this.game.hud.opponent = struck;
     }
 
-    if (linked.role === EntityKind.Granny) {
+    if (struck.role === EntityKind.Granny) {
       this.game.purse.grow();
     }
 
-    linked.blow.direction = this.state.direction;
-    linked.blow.anchorShift = interaction.contactAhead ?? undefined;
+    struck.blow.direction = this.state.direction;
+    struck.blow.anchorShift = interaction.contactAhead ?? undefined;
     // A byte, see `Blow.strikerAnchorX`.
-    linked.blow.strikerAnchorX = wrapPage(this.state.x);
-    this.game.actors.of(linked).requestImpact(definition.action);
-    linked.blow.by = definition;
-    this.game.actors.of(linked).linkedTo(this.state);
-    this.state.linkedState = LinkedState.Selected;
-    this.state.target = linked;
-    this.game.actors.of(linked).control.linkedIdentity =
+    struck.blow.strikerAnchorX = wrapPage(this.state.x);
+    this.game.actors.of(struck).requestImpact(definition.action);
+    struck.blow.by = definition;
+    this.game.actors.of(struck).takePartner(this.state);
+    this.state.holdState = HoldState.Selected;
+    this.state.target = struck;
+    this.game.actors.of(struck).control.partnerIdentity =
       this.control.lastSelection?.identity ?? null;
 
     return true;
   }
 
-  /** This actor is now linked to `other`: its attacker, spawner or last broadcaster, or the player. */
-  linkedTo(other: Entity): void {
-    this.state.linked = other;
-    this.noteLinkedWidth(other);
+  /** This actor is now partnered with `other`: its attacker, spawner or last broadcaster, or the player. */
+  takePartner(other: Entity): void {
+    this.state.partner = other;
+    this.notePartnerWidth(other);
   }
 
   broadcast(signal: ActorSignal): void {
@@ -380,10 +382,10 @@ export abstract class Actor extends ActorEngine {
       }
 
       this.game.actors.of(other).requestSignal(signal);
-      this.game.actors.of(other).linkedTo(this.state);
+      this.game.actors.of(other).takePartner(this.state);
     }
 
-    this.state.linkedState = LinkedState.Active;
+    this.state.holdState = HoldState.Active;
   }
 
   /** Asks for a cue: it plays only if its priority is higher than the one playing, so a cue already playing is not restarted. */
@@ -547,11 +549,11 @@ export abstract class Actor extends ActorEngine {
         : ActorDirection.Left;
   }
 
-  /** Whether the linked actor is still doing the action this one was linked to (no input counts as none). */
-  linkedCommandMatches(): boolean {
+  /** Whether the partner is still doing the action this one was partnered with (no input counts as none). */
+  partnerCommandMatches(): boolean {
     return sameIdentity(
-      this.control.linkedIdentity ?? { kind: 'input', buttons: ButtonSet.none },
-      this.game.actors.get(linkedOf(this.state).slot)?.control.lastSelection?.identity,
+      this.control.partnerIdentity ?? { kind: 'input', buttons: ButtonSet.none },
+      this.game.actors.get(partnerOf(this.state).slot)?.control.lastSelection?.identity,
     );
   }
 
@@ -585,19 +587,19 @@ export abstract class Actor extends ActorEngine {
   // ---- For the family checks, not for moves -----------------------------------------------------
 
   /**
-   * The width the linked actor holds, noted when it links (a strike, a broadcast) and when it is read.
-   * A linked actor that has since left answers its last width, as the original's byte stays in the
+   * The width the partner holds, noted when it takes a partner (a strike, a broadcast) and when it is read.
+   * A partner that has since left answers its last width, as the original's byte stays in the
    * freed slot.
    */
-  private linkedWidth = 0;
+  private partnerWidth = 0;
 
-  /** The linked actor's width: the one it holds, or the last it held when it has left. */
-  protected noteLinkedWidth(linked: Entity): number {
-    if (linked.standing !== undefined) {
-      this.linkedWidth = heldWidth(linked);
+  /** The partner's width: the one it holds, or the last it held when it has left. */
+  protected notePartnerWidth(partner: Entity): number {
+    if (partner.standing !== undefined) {
+      this.partnerWidth = heldWidth(partner);
     }
 
-    return this.linkedWidth;
+    return this.partnerWidth;
   }
 
   /**

@@ -20,10 +20,10 @@ export class GrannyActor extends CombatantActor {
   }
 
   protected *patrol(): ActorSequence {
-    this.face('linked');
+    this.face('partner');
     yield* this.walk();
     yield* this.walk();
-    this.face('linked-bearing');
+    this.face('partner-bearing');
     this.setPurseChanceForAllGrannies();
 
     do {
@@ -68,7 +68,7 @@ export class GrannyActor extends CombatantActor {
 
   /** She shakes the purse, faster and faster, and may rise from the ground, until she walks on. */
   private *showOff(move: typeof moves.rewardCheck): ActorSequence {
-    this.face('linked');
+    this.face('partner');
 
     yield* this.presentFrames(move.shakeSlowly);
 
@@ -118,7 +118,7 @@ export class GrannyActor extends CombatantActor {
 
     do {
       this.sound(move.turnCue);
-      this.face('linked');
+      this.face('partner');
 
       yield* this.presentFrames(move.turn);
     } while (this.carriedCountLeft(move.turns));

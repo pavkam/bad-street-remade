@@ -4,12 +4,12 @@ import { SpawnBehavior } from '../action.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { step } from '../shared/frames.js';
 import { sheet } from './poses.js';
-import type { LinkedSpawn } from '../actor.js';
+import type { LaunchedSpawn } from '../actor.js';
 
 const poses = sheet.poses;
 
 /** The knife blade a strike throws out ahead of the mafioso, in the direction he faces. */
-function bladeThrow(behavior: SpawnBehavior): LinkedSpawn {
+function bladeThrow(behavior: SpawnBehavior): LaunchedSpawn {
   return {
     preset: SpawnPreset.MafiosoBlade,
     behavior,

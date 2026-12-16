@@ -29,7 +29,7 @@ class BrawlerActor extends CombatantActor {
   starts = { [SpawnBehavior.Default]: () => this.approach() };
 
   *approach() {
-    this.face('linked');
+    this.face('partner');
     this.react('interruptible', () => this.horizontalPlayerDistance() < 44, {
       create: () => this.lunge(),
     });

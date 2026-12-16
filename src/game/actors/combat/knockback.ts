@@ -26,7 +26,7 @@ export function* knockedBack(
   move: typeof COMBAT_MOVES.linkedKnockback | typeof COMBAT_MOVES.timeoutKnockback,
 ): ActorSequence {
   actor.nudge(move.backShift);
-  actor.alignLinkedAnchor(move.awayPose);
+  actor.alignPartnerAnchor(move.awayPose);
   yield actor.presentFrame(move.knockedBack);
   actor.sound(move.hitCue);
   actor.nudge(move.awayShift);
@@ -34,7 +34,7 @@ export function* knockedBack(
 
   do {
     yield actor.presentFrame(move.slide);
-  } while (actor.linkedActionActive());
+  } while (actor.partnerActionActive());
 
   yield actor.presentFrame(move.getUp);
   yield actor.refresh();
@@ -62,7 +62,7 @@ export function* upperHitReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.upperHitReaction;
 
   actor.face('attacker');
-  actor.alignLinkedAnchor(move.alignPose);
+  actor.alignPartnerAnchor(move.alignPose);
   yield actor.presentFrame(move.struck);
   actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);
@@ -74,11 +74,11 @@ export function* airborneHitReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.airborneHitReaction;
 
   actor.changeSize(move.airborneSize);
-  actor.react('always', () => !actor.linkedCommandMatches(), {
+  actor.react('always', () => !actor.partnerCommandMatches(), {
     create: () => actor.restoreAssetAndRefresh(),
   });
   actor.face('attacker');
-  actor.alignLinkedAnchor(move.alignPose);
+  actor.alignPartnerAnchor(move.alignPose);
   yield actor.presentFrame(move.crouch);
   yield actor.presentFrame(move.liftOff);
   actor.nudge(move.knockbackShift);
@@ -97,11 +97,11 @@ export function* airborneHitReaction(actor: CombatantActor): ActorSequence {
 export function* linkedHitReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.linkedHitReaction;
 
-  actor.react('always', () => !actor.linkedCommandMatches(), {
+  actor.react('always', () => !actor.partnerCommandMatches(), {
     create: () => groundAndRefresh(actor),
   });
   actor.face('attacker');
-  actor.alignLinkedAnchor(move.alignPose);
+  actor.alignPartnerAnchor(move.alignPose);
   yield actor.presentFrame(move.struck);
   yield actor.presentFrame(move.flinch);
   actor.nudge(move.knockbackShift);
@@ -122,7 +122,7 @@ export function* forwardHitReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.forwardHitReaction;
 
   actor.face('attacker');
-  actor.alignLinkedAnchor(move.alignPose);
+  actor.alignPartnerAnchor(move.alignPose);
   yield actor.presentFrame(move.struck);
   actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);
@@ -134,7 +134,7 @@ export function* stoppedHitReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.stoppedHitReaction;
 
   actor.face('attacker');
-  actor.alignLinkedAnchor(move.alignPose);
+  actor.alignPartnerAnchor(move.alignPose);
   yield actor.presentFrame(move.struck);
   actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);

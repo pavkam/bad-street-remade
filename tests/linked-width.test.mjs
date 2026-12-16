@@ -1,4 +1,4 @@
-// A blow's anchor correction reads the width the linked actor holds. A broadcast links every actor to
+// A blow's anchor correction reads the width the partner holds. A broadcast links every actor to
 // its sender, which can leave (a bomb after its blast): the width is then the last it held, as in the
 // original, whose size byte stays in the freed slot. (Over the compare-builds interventions, 30 reads
 // of a freed link threw before this: "The actor holds no size".)
@@ -19,19 +19,19 @@ function struckByBomb() {
   const victim = game.actors.get(1);
 
   Object.assign(victim.state.blow, { anchorShift: 44, strikerAnchorX: 120 });
-  victim.linkedTo(bomb);
+  victim.takePartner(bomb);
 
   return { game, victim, bomb };
 }
 
 const correction = (victim) => {
   victim.state.horizontalDelta = 0;
-  victim.alignLinkedAnchor(COMBAT_MOVES.upperHitReaction.alignPose);
+  victim.alignPartnerAnchor(COMBAT_MOVES.upperHitReaction.alignPose);
 
   return victim.state.horizontalDelta;
 };
 
-test('a linked actor that has left answers the width it last held', () => {
+test('a partner that has left answers the width it last held', () => {
   const { game, victim, bomb } = struckByBomb();
   const alive = correction(victim);
 

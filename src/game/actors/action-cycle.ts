@@ -1,7 +1,7 @@
 import { type ActionSelection, sameIdentity } from './action.js';
 import { type Actor, type ActorServices, type ActorUpdate, isDepleted } from './actor.js';
 import { BoundaryMode, Facing, headingOf } from '../entities/motion-rules.js';
-import { Interruption, isLocked, LinkedState } from '../entities/pool.js';
+import { HoldState, Interruption, isLocked } from '../entities/pool.js';
 
 /**
  * The cycle every actor runs once per update: prepare the request, then advance the animation,
@@ -84,7 +84,7 @@ function startSelection(actor: Actor, selection: ActionSelection): boolean {
 
   actor.setInterruption(Interruption.ByAnything);
   actor.state.motion.speed = 0;
-  actor.state.linkedState = LinkedState.Idle;
+  actor.state.holdState = HoldState.Idle;
   actor.state.boundaryMode = BoundaryMode.Returning;
   actor.state.motion.updatesLeft = undefined;
   actor.beginBehavior(selection.behavior);

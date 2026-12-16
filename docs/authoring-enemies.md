@@ -229,7 +229,7 @@ The sizes a kind can choose (`ActorSize`):
 - `Player`: the player's own sprite, held by at most one actor.
 - `Prop`: any thrown or attached thing (blade, purse, hands, arm, banana, ball, bomb, heart); one at a time, whatever kind.
 
-An entry says where an actor first stands and which way it faces (`src/game/entities/entry.ts`): `ENTER_FROM_RIGHT` just past the street's right edge facing left, `ENTER_FROM_LEFT` just past the left edge facing right, `ENTER_AT_OWNER` for a thrown or attached thing, whose place is its owner's plus the `LinkedSpawn` offset; `enterFacingLeftAt(x)` and `enterFacingRightAt(x)` for a fixed place.
+An entry says where an actor first stands and which way it faces (`src/game/entities/entry.ts`): `ENTER_FROM_RIGHT` just past the street's right edge facing left, `ENTER_FROM_LEFT` just past the left edge facing right, `ENTER_AT_OWNER` for a thrown or attached thing, whose place is its owner's plus the `LaunchedSpawn` offset; `enterFacingLeftAt(x)` and `enterFacingRightAt(x)` for a fixed place.
 
 ### What the sizes decide
 
@@ -292,7 +292,7 @@ export const MAFIOSO_MOVES = {
 
 A step with a nudge is a `ShiftedFrame { frame, shiftBefore? }`: `shiftBefore` shifts the actor along its
 facing just before the pose shows (positive is forward). A move that throws something names it as a
-`LinkedSpawn` (`preset`, `behavior`, `xOffset`, `yOffset`, `inheritFacing`), as `bladeThrow` does. Sound
+`LaunchedSpawn` (`preset`, `behavior`, `xOffset`, `yOffset`, `inheritFacing`), as `bladeThrow` does. Sound
 goes in the move too, as a cue (`SoundCueId`, `src/game/audio/sound-cues.ts`; a family's own: Bringing your own sounds), so the order of sound requests
 is part of the authored move. Thresholds that the actor rolls against live in the move
 (`declineThreshold: 110`), next to the poses they govern, and the behaviour method reads them.
@@ -405,7 +405,7 @@ class BrawlerActor extends CombatantActor {
   starts = { [SpawnBehavior.Default]: () => this.approach() };
 
   *approach() {
-    this.face('linked');
+    this.face('partner');
     this.react('interruptible', () => this.horizontalPlayerDistance() < 44, {
       create: () => this.lunge(),
     });
@@ -426,7 +426,7 @@ class BrawlerActor extends CombatantActor {
 ```
 
 A behaviour is a generator. Effects (`presentFrame`, `strike`, `loseStamina`, `award`, `face`,
-`alignLinkedAnchor`) are method calls, and the generator yields a scheduling signal: `presentFrame(frame)`
+`alignPartnerAnchor`) are method calls, and the generator yields a scheduling signal: `presentFrame(frame)`
 shows a pose for its hold, `refresh()` hands control back to action selection, `remove()` frees the
 slot. A step that is called and not yielded does nothing, and a sequence that is called without `yield*` never runs: `npm run lint` reports both (`tools/eslint-rules/yield-script-steps.mjs`). `this.select(method, 'label', options)` builds an `ActionSelection`. The options are
 `allowsLinkedFollowup` and `facingOnRefresh` (see section 9). Per-spawn variants come from
@@ -438,7 +438,7 @@ injects its random source and the replays rely on the order of draws.
 
 ### Throwing something
 
-An enemy that throws names the thrown thing as a `LinkedSpawn` (section 2) and calls `this.launch(linkedSpawn)` in its behaviour; it returns `false` when there is no free slot (see Terms) or the street has no room for the thrown thing, and the throw then does not happen, so branch on it as the mafioso does.
+An enemy that throws names the thrown thing as a `LaunchedSpawn` (section 2) and calls `this.launch(launchedSpawn)` in its behaviour; it returns `false` when there is no free slot (see Terms) or the street has no room for the thrown thing, and the throw then does not happen, so branch on it as the mafioso does.
 
 A thrown thing is its own kind with its own actor class, which runs by itself once spawned; `preset` is its spawn preset, and the existing ones are in `SpawnPreset` (`src/game/entities/spawn-presets.ts`). Two behave differently, so pick by reading their class:
 
@@ -463,7 +463,7 @@ It locks the action so nothing the player does redirects or stops it, shows `fli
 
 The kind is registered as in section 6, with its own sheet (or a shipped kind's, `sheet: EntityKind.FlyingHeart`) and its size: a prop's size is `ActorSize.Prop`, **of which only one can be on screen at a time** (a bomb, a heart, a blade and every other prop share it), so a thrower whose projectile is still flying cannot throw a second one and `launch` returns `false`.
 
-Its preset enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` and `yOffset` of the `LinkedSpawn`, not by an entry position. The spawn's `behavior` is one of the names in `SpawnBehavior` (`Default` is the plain one) or a name of the family's own, which its actor's `initialBehavior(mode)` reads.
+Its preset enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` and `yOffset` of the `LaunchedSpawn`, not by an entry position. The spawn's `behavior` is one of the names in `SpawnBehavior` (`Default` is the plain one) or a name of the family's own, which its actor's `initialBehavior(mode)` reads.
 
 ### What `Actor` offers
 
@@ -521,18 +521,18 @@ _Show and move_
 - `presentFrame(frame)`: show a frame's pose for its hold and set its speed and height; yields a signal.
 - `presentFrames(frames)`: `yield*` it to show a list of frames, one after the other.
 - `nudge(distance)`: shift the actor along its heading just before the next frame (positive is forward).
-- `face(mode)`: turn the actor; each `mode` is one way of choosing the side (toward or away from its heading, the attacker, the linked actor, or fixed left); the type documents them.
+- `face(mode)`: turn the actor; each `mode` is one way of choosing the side (toward or away from its heading, the attacker, the partner, or fixed left); the type documents them.
 
 _Act on others and on the world_
 
 - `strike(hit)`: test the hit's reach from this actor and, if it lands, tell the target which hit struck it; returns whether it did.
-- `launch(thrown)`: put a linked thing into play (a blade, a purse, a ball) from a `LinkedSpawn`; returns `false` when it could not.
+- `launch(thrown)`: put a linked thing into play (a blade, a purse, a ball) from a `LaunchedSpawn`; returns `false` when it could not.
 - `broadcast(signal)`: send a signal to every other actor on screen.
 - `loseStamina(damage)`: take health from this actor, never below zero.
 - `award(points)`: add to the player's score.
 - `sound(cue)`: ask for a cue (`SoundCueId`); it plays only if its cue comes later in the order of cues (`CUES_WEAKEST_FIRST` in `sound-cues.ts`: groups from the weakest to the strongest, an equal cue does not interrupt) than the one playing.
 - `changeSize(request)`: borrow another size (`{ size }`, with the place to try first as `prefer`), or give it back with `'previous'`; returns `false` when the street has no room for it.
-- `linkedTo(other)`: record that this actor is linked to `other` (its attacker, spawner or last broadcaster, or the player). Every write of a link goes through it; the scalper overrides it to keep its encounter count, which the original holds in the same byte.
+- `takePartner(other)`: record that this actor is linked to `other` (its attacker, spawner or last broadcaster, or the player). Every write of a link goes through it; the scalper overrides it to keep its encounter count, which the original holds in the same byte.
 - `setPlayerAttackerHeading()`: make the player react as if hit from this actor's side.
 
 _Decide and react_
@@ -545,7 +545,7 @@ _Decide and react_
 - `chance(percent)`: true in that many rolls of a hundred, from the injected random draw (never `Math.random`); odds are written as percent.
   The draw has 200 values, so odds come in half percents (`chance(44.5)`); a chance of 0 or less never happens and 100 or more always does. It is one request for a draw whatever the odds.
 - `horizontalPlayerDistance()`: how far the player is along the street, in world units.
-- `linkedCommandMatches()`: whether the linked actor is still doing the action this one was linked to.
+- `partnerCommandMatches()`: whether the partner is still doing the action this one was partnered with.
 - `countedPasses(passes)`: the passes of a stretch that repeats a count of times, local to that place of the action, so it survives a suspension and a resume: `const barks = this.countedPasses(move.barks); do { ... } while (barks.another());`. A counted stretch runs at least two passes (the original's loop tests after its second pass), so fewer than two is an error. (`carriedCountLeft(passes)` is the original's one shared counter, kept for the moves that hand a count on; see below. Do not use it.)
 
 _End the action_
@@ -555,7 +555,7 @@ _End the action_
 - `remove()`: free the slot and its place in the street; yields a signal.
 - `setAsideAction()`: keep the current action so a reaction may interrupt it and `resume()` it later (a side effect, so it is a call of its own, never a `react` test).
 
-`CombatantActor` (`src/game/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignLinkedAnchor(pose)`, `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `isBeyondEntryLimit()`, `commandUnchanged()`, `linkedActionActive()` and `endHeldStrikeSound()`. `EffectActor` (`src/game/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyLinkedMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
+`CombatantActor` (`src/game/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignPartnerAnchor(pose)`, `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `isBeyondEntryLimit()`, `commandUnchanged()`, `partnerActionActive()` and `endHeldStrikeSound()`. `EffectActor` (`src/game/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyPartnerMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
 
 A kind tells the player's moves what it is through two flags of its class, both false unless the class overrides them: `tooHeavyToLift` (the player strains and collapses instead of lifting it, and it shakes off a transformation) and `answersHoldWithBubble` (holding it makes the player's hold answer with a speech bubble).
 
@@ -593,7 +593,7 @@ new GameComponents({ randomInteger: random, families: [...FAMILIES, BRAWLER] });
 ```
 
 - **Names.** A family brings its own names and says `'hopper'` where the shipped game says `EntityKind.Mafioso`:
-  - kinds, spawn presets (`LinkedSpawn.preset` too) and hits: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, `hits: { spark: ... }`. A name two families both bring is an error naming it when the game is built.
+  - kinds, spawn presets (`LaunchedSpawn.preset` too) and hits: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, `hits: { spark: ... }`. A name two families both bring is an error naming it when the game is built.
   - impacts, signals and spawn behaviours: literal unions of the shipped names (`Impact.Knockdown`), so a misspelt name does not compile. Add your own by declaration merging into the shipped list, from the import you already have (`declare module 'badstr/enemy.js' { interface FamilyBehaviors { tumble: true } }`, also `FamilyImpacts` and `FamilySignals`), and write the constant `as const` so it keeps its literal type. Nothing else declares it. Two families that bring the same name mean the same thing: the name is one entry, and each family's actors answer it.
   - a start the enemy does not list is `this.unknownStart(mode)`; an `initialBehavior` of one's own returns it for a name it does not read.
   - `sound(cue)` takes the shipped `SoundCueId` names, each with a score (`assets/music/<name>.score`) and a place in the order of cues, and the cues the family itself brings (`sounds`, see Bringing your own sounds): a cue of one's own is a score file in the family's folder and the shipped cue it sounds like.
@@ -683,10 +683,10 @@ These come from the original and are covered by replays and the reference. They 
   `facingOnRefresh: Facing.Left` (see `MafiosoActor.starts`), and `face(...)` is the only way to
   change facing in a behaviour. Never write `state.facing` or `direction` directly (lint refuses it in the actors).
 - **Linked follow-ups.** An actor that throws or owns another entity (a blade, a purse, a bubble) is linked
-  to it through `linked` (always set with `Actor.linkedTo`, which the scalper overrides to keep a scalper's encounter count as the original's shared byte), and its next selection waits for the linked state to be idle
+  to it through `linked` (always set with `Actor.takePartner`, which the scalper overrides to keep a scalper's encounter count as the original's shared byte), and its next selection waits for the hold state to be idle
   (`whenHoldEnds`). A selection that must not accept a follow-up while it
   runs passes `allowsLinkedFollowup: false` (the mafioso's fast approach does). Spawn linked entities
-  only through `LinkedSpawn` data in the move, and align with `alignLinkedAnchor`, which applies the
+  only through `LaunchedSpawn` data in the move, and align with `alignPartnerAnchor`, which applies the
   original's one-byte wrap.
 - **Suspension.** A reaction that interrupts an action may set it aside (`setAsideAction`), and the saved
   generator resumes later with its local variables and its pose count intact. So keep progress in

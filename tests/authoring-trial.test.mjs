@@ -32,7 +32,7 @@ class ChargerActor extends CombatantActor {
   starts = { [SpawnBehavior.Default]: () => this.charge() };
 
   *charge() {
-    this.face('linked');
+    this.face('partner');
     this.react('interruptible', () => this.horizontalPlayerDistance() < 60, {
       create: () => this.lunge(),
     });

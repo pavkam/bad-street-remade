@@ -57,7 +57,7 @@ export abstract class ScalperBaseActor extends Actor {
   protected *patrol(): ActorSequence {
     this.setInterruption(Interruption.ByNothing);
     this.clearLinkAndConditionallyPlaceEntityOnRight();
-    this.face('linked');
+    this.face('partner');
     this.watchForPlayer();
 
     do {
@@ -71,7 +71,7 @@ export abstract class ScalperBaseActor extends Actor {
     this.leaveAtScreenEdge(() => this.exit());
 
     for (;;) {
-      this.face('linked');
+      this.face('partner');
       this.face('reverse');
       yield* this.run();
     }
@@ -83,13 +83,13 @@ export abstract class ScalperBaseActor extends Actor {
     if (!this.hasTimeoutEvent()) {
       if (this.forgetEncounter()) {
         do {
-          this.face('linked');
+          this.face('partner');
           this.face('reverse');
           yield* this.run();
         } while (this.carriedCountLeft(move.runs));
 
         this.watchForPlayer();
-        this.face('linked');
+        this.face('partner');
         yield* this.pauseAndPatrol();
 
         return;
@@ -131,8 +131,8 @@ export abstract class ScalperBaseActor extends Actor {
    * clears it. Every writer of a link goes through here. (The count itself is a yes or no here: play
    * cannot count to 256, see docs/evidence/removed-actor-routines.md.)
    */
-  override linkedTo(other: Entity): void {
-    super.linkedTo(other);
+  override takePartner(other: Entity): void {
+    super.takePartner(other);
     this.hadEncounter = other.slot >= 1;
   }
 
@@ -146,7 +146,7 @@ export abstract class ScalperBaseActor extends Actor {
   forgetEncounter(): boolean {
     const hadEncounter = this.hadEncounter;
 
-    this.linkedTo(this.game.entities.player);
+    this.takePartner(this.game.entities.player);
 
     return hadEncounter;
   }
@@ -181,7 +181,7 @@ export abstract class ScalperBaseActor extends Actor {
   }
 
   private clearLinkAndConditionallyPlaceEntityOnRight(): boolean {
-    this.linkedTo(this.game.entities.player);
+    this.takePartner(this.game.entities.player);
     const leftOfCenter = this.game.entities.player.seen.projectedX < CENTER_SIDE_X;
 
     if (!leftOfCenter) {

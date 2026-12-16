@@ -141,10 +141,10 @@ export enum Interruption {
 }
 
 /**
- * Where the attack that holds a linked actor stands. Every writer stores one of these four (the
+ * Where the attack that holds a partner stands. Every writer stores one of these four (the
  * original kept them as the bytes 0, 1, 254 and 255 and compared them by order).
  */
-export const LinkedState = {
+export const HoldState = {
   /**
    * The attacker has let go of its target. RULE (play reaches both: 40 against 8 tests
    * of a transformed victim over every tape): a transformed victim of a released attacker leaves its
@@ -159,7 +159,7 @@ export const LinkedState = {
   Selected: 'selected',
 } as const;
 
-export type LinkedState = (typeof LinkedState)[keyof typeof LinkedState];
+export type HoldState = (typeof HoldState)[keyof typeof HoldState];
 
 /** Everything the game knows about one on-screen actor: the pool holds five of them. */
 export interface Entity {
@@ -211,11 +211,12 @@ export interface Entity {
    */
   shownPose: Pose | undefined;
   /**
-   * The actor this one is linked to: its attacker, spawner or last broadcaster, or the player. Set
-   * only through `Actor.linkedTo`, which a scalper overrides to keep its encounter count as the original did.
+   * The actor this one is partnered with: its attacker, spawner or last broadcaster, or the player. Set
+   * only through `Actor.takePartner`, which a scalper overrides to keep its encounter count as the original did.
    */
-  linked: Entity | undefined;
-  linkedState: LinkedState;
+  partner: Entity | undefined;
+  /** Where the attack that holds the partner stands (`HoldState`). */
+  holdState: HoldState;
   /** Updates left before the actor counts as having acted, one of `ActionLock`; read through `hasActed` and `isLocked`. */
   actionLockTicks: number;
   /**
@@ -259,13 +260,13 @@ export interface Entity {
 /** A side of the street. */
 export type OffscreenSide = 'left' | 'right';
 
-/** The actor an entity is linked to; every record has one from the pool's construction on. */
-export function linkedOf(entity: Entity): Entity {
-  if (entity.linked === undefined) {
-    throw new Error('The entity is linked to no actor');
+/** The actor an entity is partnered with; every record has one from the pool's construction on. */
+export function partnerOf(entity: Entity): Entity {
+  if (entity.partner === undefined) {
+    throw new Error('The entity has no partner');
   }
 
-  return entity.linked;
+  return entity.partner;
 }
 
 /**
@@ -295,8 +296,8 @@ function startingEntities(startingPose: Pose): Entity[] {
     // A new entity shows frame 0, the first pose, as the original's did.
     shownPose: startingPose,
     // Set to the first slot's record in the constructor, once all five exist.
-    linked: undefined,
-    linkedState: LinkedState.Released,
+    partner: undefined,
+    holdState: HoldState.Released,
     actionLockTicks: 0,
     target: undefined,
     boundaryMode: BoundaryMode.Free,
@@ -315,11 +316,11 @@ export class EntityPool {
   constructor(startingPose: Pose) {
     this.items = startingEntities(startingPose);
 
-    // Every record starts linked to, and targeting, the player's place: the first slot, where the
+    // Every record starts partnered with and targeting, the player's place: the first slot, where the
     // player always spawns in play (each stage resets the pool and spawns the player into it first).
     for (const entity of this.items) {
       entity.target = this.player;
-      entity.linked = this.player;
+      entity.partner = this.player;
     }
   }
 

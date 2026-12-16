@@ -23,7 +23,7 @@ import {
   isLinkedAttackInProgress,
   sameIdentity,
 } from './action.js';
-import { Interruption, linkedOf, type LinkedState } from '../entities/pool.js';
+import { type HoldState, Interruption, partnerOf } from '../entities/pool.js';
 import type { Pose } from './sheets.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
 import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../world/playfield.js';
@@ -176,23 +176,23 @@ export abstract class CombatantActor extends Actor {
     return pageX < STREET_LEFT_EDGE;
   }
 
-  /** Lines the linked actor's anchor up with `pose`'s: the held and pushed victims use the player's. */
-  alignLinkedAnchor(pose: Pose): void {
+  /** Lines the partner's anchor up with `pose`'s: the held and pushed victims use the player's. */
+  alignPartnerAnchor(pose: Pose): void {
     if (this.state.blow.anchorShift === undefined) {
       return;
     }
 
-    const linked = linkedOf(this.state);
+    const partner = partnerOf(this.state);
     // A byte, see `Blow.strikerAnchorX`.
     const ownX = wrapPage(this.state.x);
     const correction =
-      linked.seen.facing === Facing.Right
+      partner.seen.facing === Facing.Right
         ? this.state.blow.strikerAnchorX +
           this.state.blow.anchorShift -
           this.game.geometry.measureNearAnchor(this.state, pose) -
           ownX
         : this.state.blow.strikerAnchorX +
-          this.noteLinkedWidth(linked) -
+          this.notePartnerWidth(partner) -
           this.state.blow.anchorShift -
           this.game.geometry.measureFarAnchor(this.state, pose) -
           ownX;
@@ -213,25 +213,25 @@ export abstract class CombatantActor extends Actor {
     );
   }
 
-  linkedActionActive(): boolean {
-    return isLinkedAttackInProgress(linkedOf(this.state).linkedState);
+  partnerActionActive(): boolean {
+    return isLinkedAttackInProgress(partnerOf(this.state).holdState);
   }
 
   /**
-   * The reaction that ends a hold on this actor: it fires once the attacker's linked state satisfies
+   * The reaction that ends a hold on this actor: it fires once the attacker's hold state satisfies
    * `ends`, and runs `recover` if the attacker has `movedOn` by then, `finish` if not. Every state that has
    * moved on also ends the hold (tests/linked-state.test.mjs), so the reaction fires in the update that
    * sees it and the response, which starts in that same update, asks the state itself.
    */
   whenHoldEnds(hold: {
-    readonly ends: (state: LinkedState) => boolean;
-    readonly movedOn: (state: LinkedState) => boolean;
+    readonly ends: (state: HoldState) => boolean;
+    readonly movedOn: (state: HoldState) => boolean;
     readonly finish: BehaviorFactory;
     readonly recover: BehaviorFactory;
   }): void {
-    this.react('always', () => hold.ends(linkedOf(this.state).linkedState), {
+    this.react('always', () => hold.ends(partnerOf(this.state).holdState), {
       create: () =>
-        hold.movedOn(linkedOf(this.state).linkedState) ? hold.recover() : hold.finish(),
+        hold.movedOn(partnerOf(this.state).holdState) ? hold.recover() : hold.finish(),
     });
   }
 }

@@ -5,7 +5,7 @@ import { ActorDirection, Facing } from '../../entities/motion-rules.js';
 import type { ActorFrame, ActorSequence } from '../actor.js';
 import type { Entity } from '../../entities/pool.js';
 import type { PlayerActor } from './actor.js';
-import { Interruption, LinkedState } from '../../entities/pool.js';
+import { HoldState, Interruption } from '../../entities/pool.js';
 
 /**
  * Whether the player's heading and facing disagree, which swaps the left and right controls of a
@@ -56,7 +56,7 @@ export function* spinningHitReaction(player: PlayerActor): ActorSequence {
   player.endHeldStrikeSound();
   player.setInterruption(Interruption.ByNothing);
   player.face('backward');
-  player.alignLinkedAnchor(move.alignPose);
+  player.alignPartnerAnchor(move.alignPose);
   yield player.presentFrame(move.struck);
   yield player.presentFrame(move.opening);
 
@@ -85,7 +85,7 @@ export function* impactReaction(player: PlayerActor): ActorSequence {
 
   player.endHeldStrikeSound();
   player.setInterruption(Interruption.ByNothing);
-  player.alignLinkedAnchor(move.alignPose);
+  player.alignPartnerAnchor(move.alignPose);
   yield player.presentFrame(move.struck);
   player.sound(move.hitCue);
   player.loseStamina(selectInteractionDamage(player));
@@ -120,7 +120,7 @@ export function* deathAnimation(player: PlayerActor): ActorSequence {
 /** Holds the ready pose until the command changes, then hands control back to the player. */
 export function* settle(player: PlayerActor, pose: ActorFrame): ActorSequence {
   do {
-    player.state.linkedState = LinkedState.Released;
+    player.state.holdState = HoldState.Released;
     yield player.presentFrame(pose);
   } while (player.commandUnchanged());
 

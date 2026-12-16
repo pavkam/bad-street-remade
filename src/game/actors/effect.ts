@@ -1,6 +1,6 @@
 import { GameParameters } from '../parameters.js';
 import { RECOVERY_MOVES } from './shared/recovery-moves.js';
-import { linkedOf } from '../entities/pool.js';
+import { partnerOf } from '../entities/pool.js';
 import { FLYING_PIECE_DROPS } from '../world/playfield.js';
 import { requiredAt } from '../required.js';
 import { wrapPage } from '../world/projection.js';
@@ -109,10 +109,10 @@ export abstract class EffectActor extends Actor {
     return { ticksRemaining: recovery.ticksRemaining, finished: recovery.ticksRemaining === 0 };
   }
 
-  /** The motion heads the way the linked actor faces. */
-  copyLinkedMovementFacing(): void {
+  /** The motion heads the way the partner faces. */
+  copyPartnerMovementFacing(): void {
     this.state.motion.speed =
-      Math.abs(this.state.motion.speed) * headingOf(linkedOf(this.state).facing);
+      Math.abs(this.state.motion.speed) * headingOf(partnerOf(this.state).facing);
   }
 
   /**
