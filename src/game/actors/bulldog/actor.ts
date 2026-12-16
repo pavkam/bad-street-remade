@@ -1,10 +1,10 @@
+import { GameParameters } from '../../parameters.js';
 import { knockedBack } from '../combat/knockback.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 import { moves } from './moves.js';
-import { tuning } from './tuning.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class BulldogActor extends CombatantActor {
@@ -55,7 +55,7 @@ export class BulldogActor extends CombatantActor {
     yield this.presentFrame(move.crouch);
     yield* this.leapAttack();
 
-    if (!this.chance(tuning.nearAttack.skipBarkPercent)) {
+    if (!this.chance(GameParameters.enemies.bulldog.nearAttack.skipBarkPercent)) {
       yield* this.soundAttack();
       yield* this.standingAttack();
       yield* this.standingAttack();

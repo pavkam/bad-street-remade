@@ -1,5 +1,5 @@
+import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
-import { tuning } from './tuning.js';
 import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { Entity } from '../../entities/pool.js';
@@ -105,7 +105,10 @@ export abstract class ScalperBaseActor extends Actor {
       yield this.presentFrame(move.openCoat);
 
       // Preserve both attempts and the allocation gate: it makes the bomb/life drops exclusive.
-      if (!this.chance(tuning.playerEncounter.skipBombPercent) && !this.launch(move.bomb)) {
+      if (
+        !this.chance(GameParameters.enemies.scalper.playerEncounter.skipBombPercent) &&
+        !this.launch(move.bomb)
+      ) {
         yield this.presentFrame(move.emptyHanded);
         yield* this.leaveScene();
 

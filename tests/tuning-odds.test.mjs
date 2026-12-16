@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
+import { GameParameters } from '../dist/game/parameters.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 
 // Every tuned odds, beside the draw threshold it was before it was written as percent (the pins
@@ -25,7 +26,8 @@ test('every percent is the draw threshold it replaced', async () => {
   let checked = 0;
 
   for (const [family, groups] of Object.entries(RECORDED_THRESHOLDS)) {
-    const { tuning } = await import(`../dist/game/actors/${family}/tuning.js`);
+    const tuning =
+      GameParameters.enemies[family.replace(/-(\w)/g, (_, letter) => letter.toUpperCase())];
 
     for (const [group, fields] of Object.entries(groups)) {
       for (const [name, threshold] of Object.entries(fields)) {

@@ -73,6 +73,83 @@ const parameters = {
     fall: { backRise: [-16, -8, -5], seatedArc: [-3, -1, 0, 1, 3, 5, 8, 16] },
   },
 
+  /**
+   * What decides each enemy's choices: how often each thing happens, as percent (`this.chance(45)` is
+   * true in 45 rolls of a hundred, see `Actor.chance`), and how many laps it patrols. Each keeps the
+   * meaning of the move it governs, so a higher number makes that thing likelier. The granny's purse
+   * throw odds, a table by bonus, are in `actors/granny/moves.ts`. A family added from outside brings
+   * its own values and needs no entry here.
+   */
+  enemies: {
+    mafioso: {
+      nearAttack: {
+        /** He lets the player pass without attacking. */
+        declinePercent: 45,
+      },
+      patrol: {
+        /** At the end of a lap he keeps his heading; otherwise he turns around. */
+        keepHeadingPercent: 75,
+        /** A lap ends in an attack instead of patrolling on. */
+        attackPercent: 55,
+        /** He skips the follow-up second strike. */
+        skipSecondStrikePercent: 20,
+        /** Laps patrolled, in all, before he leaves. */
+        patrolLaps: 9,
+      },
+      slowAttack: {
+        /** He skips the repeated fourth strikes. */
+        skipRepeatsPercent: 75,
+      },
+      briefInterruption: {
+        /** He skips the flinch. */
+        skipFlinchPercent: 25,
+      },
+    },
+    scalper: {
+      playerEncounter: {
+        /** He skips the bomb attempt; the bomb and the heart are never both offered. */
+        skipBombPercent: 25,
+      },
+    },
+    gorilla: {
+      boundaryApproach: {
+        /** He jump-attacks again instead of advancing on the player. */
+        jumpAgainPercent: 50,
+      },
+    },
+    karate: {
+      nearAttack: {
+        /** He keeps rolling at the player instead of firing hand-blasts. */
+        rollInsteadPercent: 5,
+      },
+    },
+    bulldog: {
+      nearAttack: {
+        /** He skips the barking and the two standing turns after the leap. */
+        skipBarkPercent: 75,
+      },
+    },
+    granny: {
+      patrol: {
+        /** Laps patrolled, in all. */
+        patrolLaps: 6,
+      },
+      rewardCheck: {
+        /**
+         * Two successive rolls: the first this likely to land, the second not to, and she shows off the
+         * purse; any other pair declines the show.
+         */
+        showOffPercent: 1,
+      },
+    },
+    basketBaller: {
+      patrol: {
+        /** He throws at once; otherwise he dribbles two more strides before the throw. */
+        throwAtOncePercent: 90,
+      },
+    },
+  },
+
   entities: {
     /**
      * An opponent's inactivity timeout counts down once every this many updates, so a spawn's

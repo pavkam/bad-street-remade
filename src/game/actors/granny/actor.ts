@@ -1,6 +1,6 @@
+import { GameParameters } from '../../parameters.js';
 import { fourFrameExit } from '../combat/locomotion.js';
 import { moves, purseThrowChancePercent } from './moves.js';
-import { tuning } from './tuning.js';
 import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
@@ -45,7 +45,7 @@ export class GrannyActor extends CombatantActor {
       }
 
       yield* this.walk();
-    } while (this.sharedCountLeft(tuning.patrol.patrolLaps));
+    } while (this.sharedCountLeft(GameParameters.enemies.granny.patrol.patrolLaps));
 
     yield this.refresh();
   }
@@ -61,8 +61,8 @@ export class GrannyActor extends CombatantActor {
 
     // The show needs one roll to pass and the immediately following roll to fail.
     if (
-      !this.chance(tuning.rewardCheck.showOffPercent) ||
-      this.chance(tuning.rewardCheck.showOffPercent)
+      !this.chance(GameParameters.enemies.granny.rewardCheck.showOffPercent) ||
+      this.chance(GameParameters.enemies.granny.rewardCheck.showOffPercent)
     ) {
       return;
     }

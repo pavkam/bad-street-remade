@@ -55,7 +55,7 @@ The sources are listed below; tests import the same modules from the built `dist
 
 ## Tuning an enemy
 
-What an enemy decides by chance, and how many laps it patrols, is written in its own `src/game/actors/<family>/tuning.ts` as one `tuning` object grouped by the move it governs (see `mafioso/tuning.ts`), never as a number in the actor's code. Odds are percent: `this.chance(45)` is true in 45 rolls of a hundred, and the doc of each field says what happens when it is.
+What an enemy decides by chance, and how many laps it patrols, is written in `GameParameters.enemies.<family>` (`src/game/parameters.ts`, next to every other tunable) as one object grouped by the move it governs (see `mafioso` there), never as a number in the actor's code. Odds are percent: `this.chance(45)` is true in 45 rolls of a hundred, and the doc of each field says what happens when it is.
 
 What every fighter shares (the health and score of each hit reaction, the skid and fall arcs, the jump's momentum) is in `src/game/parameters.ts`, pinned by `tests/parameters.test.mjs`. The shared repeat counter `sharedCountLeft(passes)` takes the true number of passes.
 
@@ -291,7 +291,7 @@ slot. `this.select(method, 'label', options)` builds an `ActionSelection`. The o
 `SpawnBehavior` (`MafiosoActor.initialBehavior` switches on it).
 
 Move decisions that depend on the player or on chance go through `this` helpers
-(`horizontalPlayerDistance()`, in world units, and `chance(percent)`, whose odds are written in the enemy's `tuning.ts`). Never call `Math.random` in an actor; the game
+(`horizontalPlayerDistance()`, in world units, and `chance(percent)`, whose odds are written in `GameParameters.enemies`). Never call `Math.random` in an actor; the game
 injects its random source and the replays rely on the order of draws.
 
 ### Throwing something
