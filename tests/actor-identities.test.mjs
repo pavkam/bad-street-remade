@@ -215,7 +215,7 @@ test('all 142 named poses select their individual source image on the rendered f
       }
 
       Object.assign(actor, { role: kind, selectedPose: sheet.poses[pose], poseChanged: true });
-      game.frames.updateEntitySpriteFrames();
+      game.frames.showSelectedPoses();
       const where = `${name}.${pose}`;
 
       assert.equal(actor.shownPose, sheet.poses[pose], where);
