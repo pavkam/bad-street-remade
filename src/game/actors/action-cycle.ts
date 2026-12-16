@@ -22,7 +22,7 @@ export function prepareAction(actor: Actor): void {
   ) {
     // An actor that does not react to the request keeps it pending and leaves everything else as it is.
     if (request.selection) {
-      actor.control.next = { selection: request.selection, now: true };
+      actor.control.next = { selection: request.selection, startsNow: true };
       actor.state.shownFrame.updatesLeft = 0;
       actor.state.shownFrame.justStarted = false;
     }
@@ -44,7 +44,7 @@ function requestLifecycleAction(actor: Actor): void {
     // the next action, and is asked for again each update until the action ends and starts it.
     const immediate = actor.state.actionMode < Interruption.ByNothing;
 
-    actor.control.next = { selection: actor.deathResponse(), now: immediate };
+    actor.control.next = { selection: actor.deathResponse(), startsNow: immediate };
     actor.control.dying = immediate;
 
     if (immediate) {
@@ -52,7 +52,7 @@ function requestLifecycleAction(actor: Actor): void {
     }
   }
 
-  if (!actor.state.timeout.passed || actor.control.next?.now) {
+  if (!actor.state.timeout.passed || actor.control.next?.startsNow) {
     return;
   }
 
@@ -60,7 +60,7 @@ function requestLifecycleAction(actor: Actor): void {
     sameIdentity(actor.control.lastSelection?.identity, actor.defaultSelection.identity) &&
     actor.state.actionMode === Interruption.ByAnything;
 
-  actor.control.next = { selection: actor.timeoutResponse(), now: immediate };
+  actor.control.next = { selection: actor.timeoutResponse(), startsNow: immediate };
 }
 
 function selectFacing(actor: Actor, selection: ActionSelection): void {
@@ -97,7 +97,7 @@ export function beginAction(
   services: ActorServices,
 ): ActorUpdate {
   // A value, not none: a refresh in this same update reads the selection just begun, not the default.
-  actor.control.next = { selection, now: false };
+  actor.control.next = { selection, startsNow: false };
   actor.control.lastSelection = selection;
 
   if (actor.control.interruptRequested) {
@@ -157,7 +157,7 @@ export function advanceAnimation(actor: Actor, services: ActorServices): void {
 
   const next = actor.control.next;
 
-  if (next?.now) {
+  if (next?.startsNow) {
     update = beginAction(actor, next.selection, services);
   } else {
     actor.beforeFrame(services);
