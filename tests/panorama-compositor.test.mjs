@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import { Panorama } from '../dist/game/rendering/scene/panorama.js';
-import { TileGrid } from '../dist/game/rendering/video-format.js';
+import { FILE_RGB as rgb, TileGrid } from '../dist/game/rendering/video-format.js';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { rgb } from '../tools/artwork/png-image.mjs';
 import { composedPixels } from './pins/street-composition/street-composition.mjs';
 import { decodeVideoFrame } from '../dist/game/rendering/display.js';
 import { runSession } from './adapters/street-game-fixture.mjs';

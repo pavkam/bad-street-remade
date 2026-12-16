@@ -19,7 +19,7 @@ for (const [level, prefix] of Object.entries(PICTURE_NAMES)) {
       }
 
       for (const profile of ['cga', 'ega']) {
-        const name = entry.patch.images[profile];
+        const name = entry.patch.image;
 
         assert.equal(
           name,
