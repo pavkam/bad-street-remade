@@ -49,7 +49,6 @@ const streets = new StreetRegistry([
   ),
   {
     definition: syntheticStreet,
-    entries: ['opening', 'second-encounter'],
     play: playSyntheticStreet,
   },
 ]);

@@ -8,10 +8,11 @@ A street is three things: a **definition** (identity, successor, time limit, pal
 
 ## Terms
 
-- **Entry.** Three lists use the word, for three different things: a scenario's `entries` are the
-  **checkpoints** the street can be entered at (`'opening'`, `'second-encounter'`, ...); a panorama manifest's
-  `entries` are the **art** of each of those entries (which columns show, and an optional patch); and an enemy
-  cast's `entries` are the **edges** an enemy comes in from (`right`, `left`). The `entry` argument of a scenario is the first kind.
+- **Entry.** Three lists use the word, for three different things: the street's **checkpoints** it can be entered at
+  (`'opening'`, `'second-encounter'`, ...), which are the names of its scenery's `checkpoints` and nowhere else; a
+  panorama manifest's `entries` are the **art** of each of those (which columns show, and an optional patch); and an
+  enemy cast's `entries` are the **edges** an enemy comes in from (`right`, `left`). The `entry` argument of a
+  scenario is the first kind: one of the names in the street's `scenery.checkpoints`.
 - **Wave.** One group of spawns a scenario repeats: `do { spawn... } while (yield repeatThrough(landmark))` runs
   again until the camera passes the landmark, or while an enemy of a preset is alive. A spawn that finds no
   room inside a repeating wave is skipped; outside one, it waits.
@@ -198,14 +199,13 @@ The shipped ten streets use five pictures: a street and the one five places late
 
 ## 4. Registering the street
 
-Streets are a `StreetRegistry` ([src/game/streets/registry.ts](../src/game/streets/registry.ts)); the shipped ten are listed in [src/scenarios/original-streets.ts](../src/scenarios/original-streets.ts), where a scenario lists the checkpoints it supports:
+Streets are a `StreetRegistry` ([src/game/streets/registry.ts](../src/game/streets/registry.ts)); the shipped ten are listed in [src/scenarios/original-streets.ts](../src/scenarios/original-streets.ts), where a scenario is its definition and its `play`; the checkpoints it supports are its scenery's, so there is no second list:
 
 ```ts
-const TWO_ENTRIES = ['opening', 'second-encounter'] as const;
 export const ORIGINAL_SCENARIOS: readonly StreetScenario[] = [
-  { definition: firstStreet, entries: TWO_ENTRIES, play: playFirstStreet },
+  { definition: firstStreet, play: playFirstStreet },
   // ...
-  { definition: tenthStreet, entries: ALL_ENTRIES, play: playTenthStreet },
+  { definition: tenthStreet, play: playTenthStreet },
 ];
 ```
 
@@ -224,7 +224,6 @@ const streets = new StreetRegistry([
   ),
   {
     definition: syntheticStreet,
-    entries: ['opening', 'second-encounter'],
     play: playSyntheticStreet,
   },
 ]);
