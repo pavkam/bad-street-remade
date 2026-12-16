@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { cueFor, installUnreachableCues, startCue } from '../adapters/audio-cue.mjs';
+import { cueFor, installUnreachableCues, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
 import { placesOfPacked } from '../adapters/bcd-score.mjs';
 
 // The output encodes one call per token. Repeated tones and repeated silence survive.
@@ -22,7 +22,7 @@ export async function cueRecorder(root) {
         const pitch = Math.round(hz / hertzPerUnit);
 
         assert.equal(hz, pitch * hertzPerUnit, 'tone uses the accepted linear hertz scale');
-        calls.push(`${game.components.audio.speakerVoiceCursor}/${pitch}`);
+        calls.push(`${speakerVoice(game.components.audio)}/${pitch}`);
       },
       playNoise(ms) {
         calls.push(`noise/${ms}`);
@@ -58,7 +58,7 @@ export async function cueRecorder(root) {
 
           assert.ok(award.call(score, addition, () => {}).bonusLife);
         } else if (action === 'noise') {
-          game.components.speaker.playNoiseBurst(speaker);
+          game.components.audio.playNoiseBurst(speaker);
         } else {
           game.keyboard.press(action);
           game.pollKey();

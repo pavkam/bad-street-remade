@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
-import { checkFamilies, FAMILIES } from '../dist/game/actors/families.js';
+import { FAMILIES } from '../dist/game/actors/families.js';
+import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import {
   LURKER_KIND,
   LURKER_PRESET,

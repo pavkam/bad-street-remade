@@ -1,4 +1,5 @@
 import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
+import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 // Serves session-rules.json: lives, progress, player switching and the stage counter (via adapters/session-probe.mjs).
 import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
@@ -317,8 +318,8 @@ async function highScoreInsertion() {
           result,
           waits,
           scoreOf(session.active),
-          highScores.entries.map(entryScoreOf),
-          highScores.entries.map((entry) => nameTilesOf(entry.name).join(':')),
+          rowsWithSpare(highScores.table).map(entryScoreOf),
+          rowsWithSpare(highScores.table).map((entry) => nameTilesOf(entry.name).join(':')),
           sha([...renderer.primaryTiles]),
         ]);
       }

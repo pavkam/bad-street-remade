@@ -65,6 +65,11 @@ export function startCue(audio, cue, started) {
   }
 }
 
+/** The outer voice the speaker played last (a private part of the player; the traces record it). */
+export function speakerVoice(audio) {
+  return audio.speakerVoiceCursor;
+}
+
 /** The cue whose voices have been started. */
 export function startedCue(audio) {
   return 'started' in audio ? audio.started : audio.initializedSoundSequence;

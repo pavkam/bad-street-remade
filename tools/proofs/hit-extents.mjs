@@ -3,7 +3,8 @@
 // Not a game test: it takes a few minutes. Run after `npm run build`:  node tools/proofs/hit-extents.mjs
 // The same oracle runs against the real EntityGeometry in tests/hit-extents.test.mjs on a reduced domain.
 import { actorPoses, UNINITIALIZED_POSE_GEOMETRY } from '../../dist/game/actors/sheets.js';
-import { FAMILIES, interactionsOf } from '../../dist/game/actors/families.js';
+import { FAMILIES } from '../../dist/game/actors/families.js';
+import { interactionsOf } from '../../dist/game/actors/family-tables.js';
 
 const poses = [UNINITIALIZED_POSE_GEOMETRY];
 

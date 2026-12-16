@@ -13,7 +13,7 @@ import type { StreetRegistry } from '../streets/registry.js';
 import type { KnownNames } from './names.js';
 import type { ActorRoster } from './registry.js';
 import type { PurseBonus } from './granny/purse-bonus.js';
-import type { EntityRoleDefinition } from './families.js';
+import type { EntityRoleDefinition } from './family-tables.js';
 import type { InteractionDefinition, InteractionId } from './interactions.js';
 import type { ActorSheets } from './sheets.js';
 import type { SharedByKind } from './shared-by-kind.js';

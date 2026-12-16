@@ -1,4 +1,4 @@
-import { cueFor, installUnreachableCues, startCue } from '../adapters/audio-cue.mjs';
+import { cueFor, installUnreachableCues, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -20,7 +20,7 @@ export async function captureOverlaps(root) {
       const hash = createHash('sha256');
       const speaker = {
         playTone(frequency) {
-          hash.update(JSON.stringify([tick, game.components.audio.speakerVoiceCursor, frequency]));
+          hash.update(JSON.stringify([tick, speakerVoice(game.components.audio), frequency]));
         },
         silence() {
           hash.update(`s${tick}`);

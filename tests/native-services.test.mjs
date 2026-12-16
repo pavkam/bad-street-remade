@@ -67,7 +67,7 @@ test('native timing uses full monotonic ticks, handles pauses and accepts zero w
   });
 });
 
-test('the mixer requests frequencies, cycles pending voices and silences an empty mix', () => {
+test('the speaker is asked for frequencies, cycles pending voices and silences an empty mix', () => {
   const game = new GameComponents();
   const events = [];
   const speaker = {
@@ -76,32 +76,32 @@ test('the mixer requests frequencies, cycles pending voices and silences an empt
     silence: () => events.push(['silence']),
   };
 
-  assert.deepEqual(game.speaker.renderTick(speaker), {
+  assert.deepEqual(game.audio.refreshSpeaker(speaker), {
     voice: null,
     frequencyHz: null,
   });
   const voice = game.audio.signals[0];
 
   Object.assign(voice, { frequencyHz: 469.50153593161855, triggered: true });
-  assert.deepEqual(game.speaker.renderTick(speaker), {
+  assert.deepEqual(game.audio.refreshSpeaker(speaker), {
     voice: 0,
     frequencyHz: 469.50153593161855,
   });
   assert.equal(voice.triggered, true, 'a pitch change must not consume the held trigger');
-  game.speaker.renderTick(speaker);
+  game.audio.refreshSpeaker(speaker);
   assert.equal(voice.triggered, false, 'the stable pitch consumes its trigger on a later refresh');
   Object.assign(game.audio.signals[2], {
     frequencyHz: 524.2767151236407,
     triggered: true,
   });
-  assert.deepEqual(game.speaker.renderTick(speaker), {
+  assert.deepEqual(game.audio.refreshSpeaker(speaker), {
     voice: 2,
     frequencyHz: 524.2767151236407,
   });
   game.audio.soundEnabled = false;
-  assert.equal(game.speaker.playNoiseBurst(speaker), 0);
+  assert.equal(game.audio.playNoiseBurst(speaker), 0);
   game.audio.soundEnabled = true;
-  assert.equal(game.speaker.playNoiseBurst(speaker), NOISE_BURST_MILLISECONDS);
+  assert.equal(game.audio.playNoiseBurst(speaker), NOISE_BURST_MILLISECONDS);
   assert.deepEqual(events.at(-1), ['noise', NOISE_BURST_MILLISECONDS]);
 });
 
@@ -109,7 +109,7 @@ test('a released tone refreshes on a band crossing and again as its pitch settle
   const game = new GameComponents();
   const speaker = { playTone() {}, silence() {} };
   const signal = game.audio.signals[0];
-  const tick = () => game.speaker.renderTick(speaker).frequencyHz;
+  const tick = () => game.audio.refreshSpeaker(speaker).frequencyHz;
   // Two adjacent measured frequencies on opposite sides of a refresh boundary.
   const bandEdgeHz = 135 * 15.650051197720618;
   const previousHz = 34559 * 0.061133012491096164;
