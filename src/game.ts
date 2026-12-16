@@ -41,7 +41,7 @@ export class BrowserGame implements GameEnvironment, GameClock {
   private timer: ReturnType<typeof setInterval> | undefined;
   private frame: ImageData | undefined;
   /** How the picture is scaled into the page: exactly 4:3, centred and letterboxed. */
-  scaleMode: ScaleMode = 'fit';
+  private scaleMode: ScaleMode = 'fit';
   constructor(readonly elements: BrowserGameElements) {
     const context = elements.canvas.getContext('2d', { alpha: false });
 
@@ -137,7 +137,7 @@ export class BrowserGame implements GameEnvironment, GameClock {
     }
   }
 
-  showMessage(message: string): void {
+  private showMessage(message: string): void {
     this.elements.status.textContent = message;
   }
 
