@@ -54,6 +54,26 @@ const playerTwoFirstColumn = TileGrid.Columns - PLAYER_PANEL_WIDTH;
 const playerOne = playerPanelAt(playerOneFirstColumn);
 const playerTwo = playerPanelAt(playerTwoFirstColumn);
 
+/** The two player panels by name: the first player's at the left edge, the second's at the right. */
+export type PanelName = 'first' | 'second';
+export const PANELS: Readonly<Record<PanelName, typeof playerOne>> = {
+  first: playerOne,
+  second: playerTwo,
+};
+export const PANEL_NAMES: readonly PanelName[] = ['first', 'second'];
+
+/** The leader's initials stand on the second panel's turn cells: whichever is drawn last shows. */
+export const LEADER_INITIALS_CELL = playerTwo.turn;
+
+/** The name of the panel of the player whose turn it is; none before a game starts. */
+export function panelNameOf(ordinal: PlayerOrdinal): PanelName | undefined {
+  if (ordinal === PlayerOrdinal.First) {
+    return 'first';
+  }
+
+  return ordinal === PlayerOrdinal.Second ? 'second' : undefined;
+}
+
 /** The panel of the player whose turn it is; none before a game starts. */
 export function playerPanel(ordinal: PlayerOrdinal): typeof playerOne | undefined {
   if (ordinal === PlayerOrdinal.First) {
