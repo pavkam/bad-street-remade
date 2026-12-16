@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { Panorama } from '../dist/game/rendering/scene/panorama.js';
-import { FILE_RGB as rgb, TileGrid } from '../dist/game/rendering/video-format.js';
+import { TileGrid } from '../dist/game/rendering/video-format.js';
+import { RGBI_RGB as rgb } from './adapters/ega-registers.mjs';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
