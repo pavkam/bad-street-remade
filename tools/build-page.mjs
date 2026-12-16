@@ -1,11 +1,11 @@
 // Bundles a game page of your own: node tools/build-page.mjs <entry.ts> <out.js> [name=folder ...]
 //
 //   npm run build   # first: the generated modules and dist/ it reads
-//   node tools/build-page.mjs src/examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures sounds:lurker=examples/lurker/sounds
+//   node tools/build-page.mjs examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures sounds:lurker=examples/lurker/sounds
 //   npm start       # then open /dist/lurker-page.html
 //
-// The entry is a TypeScript module below src/ that exports `start()`, which makes a BrowserGame with its own
-// streets and families (src/examples/lurker/page.ts is one); each name=folder gives the entry
+// The entry is a TypeScript module (an example's, or your own) that exports `start()`, which makes a BrowserGame with its own
+// streets and families (examples/lurker/page.ts is one); each name=folder gives the entry
 // `import pictures from 'badstr:pictures:<name>'`, every bitmap below the folder; each sounds:name=folder gives
 // `import sounds from 'badstr:sounds:<name>'`, every score file in it. The shipped game is
 // built by `npm run build` and does not change.
