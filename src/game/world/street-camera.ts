@@ -12,7 +12,11 @@ export const STREET_COLUMN_UNITS = 8;
 /** The street is drawn one screen's width of columns ahead of the camera. */
 export const PREFILL_COLUMNS = 40;
 
-/** How fast the camera is asked to follow the player, in units per update. */
+/**
+ * How the camera follows the player: not at all, at a walk or at a run. Hysteresis of the player's
+ * place decides it (`followPlayer`); it is not a distance. A walk and a run both advance a full
+ * column every other update (`stepUnits`); the recordings keep the three as the numbers 0, 1, 2.
+ */
 const Follow = { Still: 0, Walk: 1, Run: 2 } as const;
 
 type FollowSpeed = (typeof Follow)[keyof typeof Follow];
@@ -22,9 +26,10 @@ export class StreetCamera {
   worldColumn = 0;
   /** The column the picture was last composed at. */
   private pictureColumn = 0;
+  /** How far the camera moves this update: nothing, or one whole street column. */
   stepUnits = 0;
   private phaseUnits = 0;
-  requestedUnitsPerUpdate: FollowSpeed = Follow.Still;
+  follow: FollowSpeed = Follow.Still;
 
   /**
    * Whether the camera has moved right since the picture was last composed, which scrolls the
@@ -49,6 +54,12 @@ export class StreetCamera {
     this.phaseUnits = phaseUnits;
   }
 
+  /** The camera at rest at the street's start: no step, no follow request, the viewport reset. */
+  atRest(): void {
+    this.resetViewport();
+    this.follow = Follow.Still;
+  }
+
   beginPrefill(entryColumn: number): number {
     this.worldColumn = entryColumn;
     this.stepUnits = STREET_COLUMN_UNITS;
@@ -69,25 +80,22 @@ export class StreetCamera {
   followPlayer(playerX: number): void {
     // A player on the second page of the world is always followed at running speed.
     if (playerX >= PAGE_WIDTH) {
-      this.requestedUnitsPerUpdate = Follow.Run;
-    } else if (this.requestedUnitsPerUpdate === Follow.Still) {
-      this.requestedUnitsPerUpdate =
-        playerX >= WALK_FOLLOW_STARTS_AT_X ? Follow.Walk : Follow.Still;
-    } else if (this.requestedUnitsPerUpdate === Follow.Walk) {
+      this.follow = Follow.Run;
+    } else if (this.follow === Follow.Still) {
+      this.follow = playerX >= WALK_FOLLOW_STARTS_AT_X ? Follow.Walk : Follow.Still;
+    } else if (this.follow === Follow.Walk) {
       if (playerX >= RUN_FOLLOW_STARTS_AT_X) {
-        this.requestedUnitsPerUpdate = Follow.Run;
+        this.follow = Follow.Run;
       } else if (playerX < WALK_FOLLOW_STOPS_BELOW_X) {
-        this.requestedUnitsPerUpdate = Follow.Still;
+        this.follow = Follow.Still;
       }
     } else if (playerX < RUN_FOLLOW_STOPS_BELOW_X) {
-      this.requestedUnitsPerUpdate = Follow.Walk;
+      this.follow = Follow.Walk;
     }
 
-    // The step applied is compared with the step asked for. A steady request of less than a column
-    // therefore alternates a full column and rest.
-    if (this.requestedUnitsPerUpdate !== this.stepUnits) {
-      this.stepUnits = this.requestedUnitsPerUpdate > this.stepUnits ? STREET_COLUMN_UNITS : 0;
-    }
+    // A camera that follows alternates a full column and rest, whether it walks or runs (the game's
+    // step is always nothing or one column).
+    this.stepUnits = this.follow !== Follow.Still && this.stepUnits === 0 ? STREET_COLUMN_UNITS : 0;
   }
 
   advance(gate: ScrollGate): number {

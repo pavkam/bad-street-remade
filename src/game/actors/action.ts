@@ -1,5 +1,6 @@
 import type { ButtonSet } from '../input/control-button.js';
 import type { Facing } from '../entities/motion-rules.js';
+import { LinkedState } from '../entities/pool.js';
 import type { ActorSequence } from './actor.js';
 
 /**
@@ -139,38 +140,6 @@ export function sameIdentity(
     ? left.buttons.equals(right.buttons)
     : left.kind === 'intent' && right.kind === 'intent' && left.name === right.name;
 }
-
-/**
- * What may interrupt the running action, from the most to the least. The order matters: a hit
- * reaches an action that anything may interrupt and one that only hits may; a death waits for
- * an action that nothing may interrupt.
- */
-export enum Interruption {
-  ByAnything = 0,
-  ByHitsOnly = 1,
-  ByNothing = 2,
-}
-
-/**
- * Where the attack that holds a linked actor stands. Every writer stores one of these four (the
- * original kept them as the bytes 0, 1, 254 and 255 and compared them by order).
- */
-export const LinkedState = {
-  /**
-   * The attacker has let go of its target. RULE (play reaches both, traced on #930: 40 against 8 tests
-   * of a transformed victim over every tape): a transformed victim of a released attacker leaves its
-   * fight cloud as it is; one whose attacker has gone on to a new action (Idle) first restores its artwork.
-   */
-  Released: 'released',
-  /** Nothing in progress: the attacker started its next action. */
-  Idle: 'idle',
-  /** An attack has begun and no target has been chosen. */
-  Active: 'active',
-  /** The attack has chosen its target. */
-  Selected: 'selected',
-} as const;
-
-export type LinkedState = (typeof LinkedState)[keyof typeof LinkedState];
 
 /** An attack is under way: it has begun, and has not yet let go. */
 export function isLinkedAttackInProgress(state: LinkedState): boolean {

@@ -110,7 +110,7 @@ export function startStreet({ streets, families, streetId, checkpoint = 0, rando
   const game = newGame({ streets, families, random });
 
   game.session.active.streetId = streetId;
-  game.entityAssets.resetEntityPool();
+  game.spawner.resetEntityPool();
 
   const stage = new PlayedStage(game);
 
@@ -137,17 +137,14 @@ export function startCast({ families, cast, playerX = 100, streetId = 1, random 
   const game = newGame({ families, random });
 
   game.session.active.streetId = streetId;
-  game.entityAssets.resetEntityPool();
-  game.entityAssets.initializeEntityFromDescriptor(
-    game.entities.slot(PLAYER_SLOT),
-    SpawnPreset.Player,
-  );
+  game.spawner.resetEntityPool();
+  game.spawner.spawn(game.entities.slot(PLAYER_SLOT), SpawnPreset.Player);
   game.entities.items[PLAYER_SLOT].x = playerX;
 
   cast.forEach(({ preset, x }, index) => {
     const slot = PLAYER_SLOT + 1 + index;
 
-    game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(slot), preset);
+    game.spawner.spawn(game.entities.slot(slot), preset);
 
     if (x !== undefined) {
       game.entities.items[slot].x = x;

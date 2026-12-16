@@ -1,7 +1,8 @@
 import { moves } from './ball-moves.js';
-import { Interruption, SpawnBehavior } from '../action.js';
+import { SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { EffectActor } from '../effect.js';
+import { Interruption } from '../../entities/pool.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class BasketballActor extends EffectActor {
@@ -18,7 +19,7 @@ export class BasketballActor extends EffectActor {
     this.copyLinkedMovementFacing();
     this.leaveAtScreenEdge(() => this.removeParticle());
 
-    // The ball keeps flying until it drops below the floor line or hits something.
+    // The ball keeps flying until it drops below the floor row or hits something.
     do {
       if (this.isAboveHighRowLimit()) {
         break;

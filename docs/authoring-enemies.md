@@ -73,7 +73,8 @@ The sources are listed below; tests import the same modules from the built `dist
 | `readPictureFolder`, `readSoundFolder` (Node: tests)                                                                                                                                                                      | `tools/build/picture-folder.mjs`, `tools/build/sound-folder.mjs` |
 | `ActorSize`, `StreetRoom`                                                                                                                                                                                                 | `src/game/entities/street-room.ts`                               |
 | `CombatantActor`                                                                                                                                                                                                          | `src/game/actors/combatant.ts`                                   |
-| `Impact`, `SpawnBehavior`, `Interruption`, `ActionSelection`                                                                                                                                                              | `src/game/actors/action.ts`                                      |
+| `Impact`, `SpawnBehavior`, `ActionSelection`                                                                                                                                                                              | `src/game/actors/action.ts`                                      |
+| `Interruption`                                                                                                                                                                                                            | `src/game/entities/pool.ts`                                      |
 | `standardWalk`, `standardExit`, `fourFrameExit`                                                                                                                                                                           | `src/game/actors/combat/locomotion.ts`                           |
 | `step`                                                                                                                                                                                                                    | `src/game/actors/shared/frames.ts`                               |
 | `EntityKind`                                                                                                                                                                                                              | `src/game/entities/kinds.ts`                                     |
@@ -141,7 +142,7 @@ motorcyclist (`ReactionRole` in `pose-sheet.ts`). The shared moves name the role
 resolves it on the actor's own sheet (`tests/reaction-slots.test.mjs` lists them per sheet). A step shows a
 pose (`poses.WalkWide`), or a role (`'recoil'`), which is the pose the actor's own sheet gives that part; a pose of another sheet is simply that sheet's pose (the fight cloud drawings are on a shared sheet in `sheets.ts`, `sharedSheets`). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it by naming the kind whose sheet it wears (`sheet: EntityKind.Mafioso` in its `kinds` entry), which gives it that sheet's poses and reaction poses.
 
-A role (`EntityRoleDefinition`) is `{ size, sheet }`: the size that decides how much of the street it needs and how far it hangs above the street line (`hangsAbove`, in `src/game/entities/street-room.ts`), and the kind whose sheet it wears.
+A role (`EntityRoleDefinition`) is `{ size, sheet }`: the size that decides how much of the street it needs and how far it hangs above the street row (`hangsAbove`, in `src/game/entities/street-room.ts`), and the kind whose sheet it wears.
 
 ### Bringing your own pictures
 
@@ -239,7 +240,7 @@ The original shared a buffer of sprite tiles between the enemies on screen, two 
 - **Waiting or dropped, per size.** Each size says what a refused request does and why (`whenDenied` in `SIZE_MEASURES`, with the reason beside it). An ordinary or tall enemy that arrives with no room is dropped: the encounter goes on without it. In the recorded plays this happens 36 times, every one while the motorcyclist holds the street (28 ordinary, 8 tall). The motorcyclist, a bubble, a transformed actor's wide picture and a prop wait and ask again on the next update.
 - **Props and the player** are held by one actor each, whatever the kind.
 - **Swaps.** A move that changes an actor's size (the gorilla's leap, a lift, the fight cloud) asks for the other size by the same rules and does without it when refused; in the recorded plays only the gorilla is ever refused, beside a karate guy's fire blast or another tall gorilla.
-- **Where an enemy stands vertically** (how far above the street line each size hangs: `hangsAbove`), **the widths** used to mirror a pose and hold a linked enemy, and the glyph-255 edge mask's owner records.
+- **Where an enemy stands vertically** (how far above the street row each size hangs: `hangsAbove`), **the widths** used to mirror a pose and hold a linked enemy, and the glyph-255 edge mask's owner records.
 
 The browser draws each pose from its own bitmap; the tile numbers of the original are bookkeeping that only the edge mask still reads. An author chooses one of the named sizes by the size of the figure and whom it may share the screen with, and never places a rectangle. The shipped ones, by the size of the picture in world units:
 
@@ -619,7 +620,7 @@ entity from the game's spawns, which in turn builds the actor from its kind's cl
 street and initialize the slot directly:
 
 ```js
-game.entityAssets.initializeEntityFromDescriptor(1, BRAWLER_PRESET);
+game.spawner.spawn(1, BRAWLER_PRESET);
 ```
 
 The player is slot 0. Spawning respects the street's room, so a preset whose size would

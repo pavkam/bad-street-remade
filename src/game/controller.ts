@@ -1,4 +1,5 @@
 import { type ActorFamily, FAMILIES } from './actors/families.js';
+import { Ink } from './rendering/palette.js';
 import { checkDrawable } from './actors/family-checks.js';
 import { AttractDemo } from './flow/attract-demo.js';
 import { StagePlay } from './flow/stage-play.js';
@@ -80,6 +81,7 @@ export class BadstrGame {
     this.components = new GameComponents(environment.randomInteger ?? randomInteger, {
       streets: environment.streets,
       families: environment.families,
+      panoramas: assets.panoramas,
     });
     checkDrawable(environment.families ?? FAMILIES);
     this.sprites = new Map([
@@ -99,7 +101,7 @@ export class BadstrGame {
     };
     this.highScores = {
       renderFrame: () => this.renderFrame(),
-      loadScene: (color) => this.components.scenes.loadSceneResourceAndResetViewport(color),
+      loadScene: (color) => this.components.beginScreen(color),
       waitWithSceneUpdates: (delay) => this.waitWithSceneUpdates(delay),
       checkAttractExit: () => this.attract.checkExit(),
       pollKey: () => this.pollKey(),
@@ -248,6 +250,7 @@ export class BadstrGame {
 
     for (;;) {
       state.renderer.response.clear();
+      state.beginScreen(Ink.blue);
       state.renderer.response.holdStreetEdge();
       state.hud.resetClockFlash();
       state.audio.playMusic();
@@ -265,11 +268,11 @@ export class BadstrGame {
   private prepareSessionScreen(): void {
     const state = this.components;
 
-    state.scenes.prepareStageBackdrop();
     state.renderer.response.holdStreetEdge();
     state.session.offerOpeningStreets();
     state.session.playGame(1);
-    state.scenes.initializeSceneResourceAndHudTemplate();
+    state.beginScreen(Ink.blue);
+    state.renderer.hudShown.reset();
     state.match.startGame(state.session.mode);
   }
 }

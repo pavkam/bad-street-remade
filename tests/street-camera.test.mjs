@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { setScrollGate } from './adapters/engine-views.mjs';
 import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
 import { EntityKind } from '../dist/game/entities/kinds.js';
@@ -55,7 +56,7 @@ function cameraSample(game) {
     camera.worldColumn,
     camera.phaseUnits,
     camera.stepUnits,
-    camera.requestedUnitsPerUpdate,
+    camera.follow,
     game.stage.encounter.scrollGate,
     game.session.active.checkpoint,
     game.entities.items.map((actor) =>
@@ -158,7 +159,7 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
   for (const x of [187, 188, 189, 190, 190, 204, 205, 205, 203, 202, 188, 187, 255, 256, 0, 0]) {
     player.x = x;
     game.camera.followPlayer(player.x);
-    observed.push([game.camera.requestedUnitsPerUpdate, game.camera.stepUnits]);
+    observed.push([game.camera.follow, game.camera.stepUnits]);
   }
 
   assert.deepEqual(observed, [
@@ -184,11 +185,14 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
 test('a pending hit draws four samples on each scenery command, in shared combat RNG order', () => {
   const bounds = [];
   const game = withSceneryDraws(
-    new GameComponents((limit) => {
-      bounds.push(limit);
+    new GameComponents(
+      (limit) => {
+        bounds.push(limit);
 
-      return (bounds.length * 7 + 9) % limit;
-    }),
+        return (bounds.length * 7 + 9) % limit;
+      },
+      { panoramas: BUNDLED_ARTWORK.panoramas },
+    ),
   );
 
   game.session.active.streetId = 1;

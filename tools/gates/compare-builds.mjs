@@ -611,14 +611,18 @@ function spawnScenarios(oldBuild) {
             run(build, keepRows) {
               const game = new build.GameComponents(() => 0);
 
-              game.entityAssets.resetEntityPool();
+              // Builds before the spawner was named have it as entityAssets, and spawn as initializeEntityFromDescriptor.
+              const spawner = game.spawner ?? game.entityAssets;
+
+              spawner.resetEntityPool();
               // Builds before the street line was named still keep their height lanes in a table to fill.
               game.session.initializeEntityHeightLanes?.();
               game.session.selectStartingStage(street);
               game.entities.items[0].x = playerX;
 
               try {
-                const spawned = game.entityAssets.initializeEntityFromDescriptor(
+                const spawned = (spawner.spawn ?? spawner.initializeEntityFromDescriptor).call(
+                  spawner,
                   slotOrRecord(game, 1),
                   build.presets[presetName],
                   behavior,

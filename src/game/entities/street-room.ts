@@ -40,9 +40,9 @@ interface SizeMeasures {
   /** The width of the picture in world units: half the street, the whole street, the player's or a prop's. */
   readonly width: number;
   /**
-   * How far above the street line the picture's feet are, in world units: 0 for an actor standing on
+   * How far above the street row the picture's feet are, in world units: 0 for an actor standing on
    * the street, more for one that hangs in the air (the speech bubble). Undefined for the player and the
-   * props, which stand on the floor line or where their actor puts them.
+   * props, which stand on the floor row or where their actor puts them.
    */
   readonly hangsAbove: number | undefined;
   /** Whether the size uses the room of the street (the player and the props are drawn on their own). */

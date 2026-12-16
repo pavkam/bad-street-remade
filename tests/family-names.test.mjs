@@ -20,11 +20,7 @@ test('a declared start its class does not read stops', () => {
   const start = (family, behavior) => {
     const { game } = stage(family);
 
-    return game.entityAssets.initializeEntityFromDescriptor(
-      game.entities.slot(2),
-      PEBBLE_PRESET,
-      behavior,
-    );
+    return game.spawner.spawn(game.entities.slot(2), PEBBLE_PRESET, behavior);
   };
 
   assert.throws(() => start(lurkers, 'other'), /The pebble has no start named 'other'/);
@@ -48,8 +44,7 @@ test('every shipped class stops on a declared start it does not read, naming its
     const { game } = startCast({ families, cast: [] });
 
     assert.throws(
-      () =>
-        game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(2), preset, 'unread'),
+      () => game.spawner.spawn(game.entities.slot(2), preset, 'unread'),
       /has no start named 'unread'/,
       preset,
     );

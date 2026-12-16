@@ -123,12 +123,9 @@ test('a released tone refreshes on a band crossing and again as its pitch settle
 test('recovery owns a position and positive countdown rather than split bytes', () => {
   const game = new GameComponents();
 
-  game.entityAssets.resetEntityPool();
+  game.spawner.resetEntityPool();
   assert.equal(
-    game.entityAssets.initializeEntityFromDescriptor(
-      game.entities.slot(0),
-      SpawnPreset.SpeechBubble,
-    ) === 'spawned',
+    game.spawner.spawn(game.entities.slot(0), SpawnPreset.SpeechBubble) === 'spawned',
     true,
   );
   const actor = game.entities.items[0];

@@ -4,7 +4,14 @@ import type { InteractionId } from './interactions.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toFractions, wrapStep } from '../entities/coordinates.js';
-import { ActionLock, type Entity, heldWidth, linkedOf } from '../entities/pool.js';
+import {
+  ActionLock,
+  type Entity,
+  heldWidth,
+  Interruption,
+  linkedOf,
+  LinkedState,
+} from '../entities/pool.js';
 import { PassCount } from './action-script.js';
 import type { ReactionPhase } from './reactions.js';
 import { ButtonSet } from '../input/control-button.js';
@@ -26,14 +33,12 @@ import {
   type ActorBehavior,
   type ActorSignal,
   type Impact,
-  Interruption,
-  LinkedState,
   sameIdentity,
   SpawnBehavior,
 } from './action.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../world/playfield.js';
-import { worldCoordinate, wrapPage } from '../world/projection.js';
+import { UNITS_PER_COLUMN, worldCoordinate, wrapPage } from '../world/projection.js';
 import { refreshAction } from './action-cycle.js';
 import { COMBAT_MOVES } from './shared/combat-moves.js';
 import { ActorEngine } from './actor-engine.js';
@@ -60,9 +65,12 @@ const DRAW_VALUES_PER_PERCENT = 2;
 
 /**
  * How far a linked actor's bearing point lies from its projected x: this many world units ahead
- * when facing right and as many behind when facing left.
+ * when facing right and as many behind when facing left. The original reads it from a table of two
+ * bytes indexed by the linked actor's facing (1000:4ad5 of the facing routine, 4a08 to 4a64): +33
+ * and -33 scene columns, which are 66 world units.
  */
-const LINKED_BEARING_UNITS = 66;
+const LINKED_BEARING_COLUMNS = 33;
+const LINKED_BEARING_UNITS = LINKED_BEARING_COLUMNS * UNITS_PER_COLUMN;
 
 /** An actor with no health left (zero or below) has no stamina. */
 export function isDepleted(health: number): boolean {
@@ -296,11 +304,7 @@ export abstract class Actor extends ActorEngine {
 
     if (
       created === undefined ||
-      this.game.entityAssets.initializeEntityFromDescriptor(
-        created,
-        spawn.preset,
-        spawn.behavior,
-      ) === 'retry'
+      this.game.spawner.spawn(created, spawn.preset, spawn.behavior) === 'retry'
     ) {
       return false;
     }
@@ -404,7 +408,7 @@ export abstract class Actor extends ActorEngine {
   changeSize(size: RoomRequest | 'previous'): boolean {
     const { previousStanding } = this.state;
 
-    return this.game.entityAssets.changeSize(
+    return this.game.spawner.changeSize(
       this.state,
       size === 'previous'
         ? previousStanding && { size: previousStanding.size, prefer: previousStanding.place }
@@ -602,9 +606,5 @@ export abstract class Actor extends ActorEngine {
    */
   protected unknownStart(mode: SpawnBehavior): never {
     throw new RangeError(`The ${this.state.role ?? 'actor'} has no start named '${mode}'`);
-  }
-
-  get streetId(): number {
-    return this.game.session.active.streetId;
   }
 }
