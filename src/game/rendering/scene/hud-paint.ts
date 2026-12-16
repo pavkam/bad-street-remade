@@ -1,7 +1,6 @@
 import { numberText } from '../../ui/font.js';
 import {
   along,
-  hudInk,
   hudLayout,
   PANEL_NAMES,
   panelNameOf,
@@ -9,6 +8,7 @@ import {
   STAGE_NUMBER_CELLS,
 } from '../../ui/hud-layout.js';
 import { placesOf, type Score } from '../../session/score-value.js';
+import { Ink } from '../palette.js';
 import { Picture } from '../video-format.js';
 import { writeText } from '../text-writer.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
@@ -117,13 +117,13 @@ export function paintHud(
 
   if (shown.labelsBuilt) {
     for (const label of hudLayout.labels) {
-      text(label.at, label.text, hudInk.text);
+      text(label.at, label.text, Ink.yellow);
     }
   }
 
   for (const [index, name] of PANEL_NAMES.entries()) {
     if (shown.panels[name].turnLabel) {
-      text(PANELS[name].turn, `${String(index + 1)}UP  S»`, hudInk.text);
+      text(PANELS[name].turn, `${String(index + 1)}UP  S»`, Ink.yellow);
     }
   }
 
@@ -133,7 +133,7 @@ export function paintHud(
     text(
       along(PANELS[stagePanel].stageOnes, 1 - STAGE_NUMBER_CELLS),
       numberText(shown.stageNumber.number, STAGE_NUMBER_CELLS),
-      hudInk.blank,
+      Ink.white,
     );
   }
 
@@ -141,7 +141,7 @@ export function paintHud(
     const { score } = shown.panels[name];
 
     if (score !== undefined) {
-      text(PANELS[name].score, scoreText(score), hudInk.blank);
+      text(PANELS[name].score, scoreText(score), Ink.white);
     }
   }
 
@@ -150,18 +150,18 @@ export function paintHud(
     text(
       PANELS.second.turn,
       `${shown.leaderName.slice(0, INITIALS).padEnd(INITIALS)}    `,
-      hudInk.text,
+      Ink.yellow,
     );
   }
 
   if (shown.opponentGauge !== undefined) {
-    text(hudLayout.opponentLabel, 'ENEMY', hudInk.text);
+    text(hudLayout.opponentLabel, 'ENEMY', Ink.yellow);
   }
 
   text(
     hudLayout.timer.at,
     shown.clockText(),
-    shown.clockReading().dark ? SCENE_BACKGROUND_COLOR : hudInk.blank,
+    shown.clockReading().dark ? SCENE_BACKGROUND_COLOR : Ink.white,
   );
 
   for (const name of PANEL_NAMES) {
