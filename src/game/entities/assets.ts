@@ -1,6 +1,6 @@
 import { timeoutSteps } from './entry.js';
 import type { ActorSpawn } from './entry.js';
-import { ActionMode, SpawnBehavior } from '../actors/action.js';
+import { SpawnBehavior } from '../actors/action.js';
 import {
   artworkCells,
   artworkRegionsOverlap,
@@ -174,7 +174,6 @@ export class EntityAssets {
     const actor = this.entities.slot(entity);
 
     actor.direction = ActorDirection.Right;
-    actor.actionMode = ActionMode.Interruptible;
     actor.timedOut = false;
     actor.frameDuration = 0;
     actor.frameStarted = false;

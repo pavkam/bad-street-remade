@@ -7,6 +7,7 @@ import {
   type ActionSelection,
   ActorSignal,
   Impact,
+  Interruption,
   SpawnBehavior,
 } from '../action.js';
 import type { ActorSequence } from '../actor.js';
@@ -82,16 +83,14 @@ export class PlayerActor extends CombatantActor {
     }
   }
 
-  override impactResponse(impact: Impact): ActionSelection {
+  override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Knockdown:
         return this.struckBy('slidingKnockdown', 'impact:Knockdown');
       case Impact.Linked:
         return this.struckBy('heavyKnockdown', 'impact:Linked');
       case Impact.Airborne:
-        return this.unsupportedResponse('impact:Airborne', {
-          facingOnRefresh: Facing.Left,
-        });
+        return undefined;
       case Impact.Lift:
         return this.struckBy('spinningHitReaction', 'impact:Lift');
       case Impact.Combination:
@@ -115,7 +114,7 @@ export class PlayerActor extends CombatantActor {
     }
   }
 
-  override signalResponse(signal: ActorSignal): ActionSelection {
+  override signalResponse(signal: ActorSignal): ActionSelection | undefined {
     switch (signal) {
       case ActorSignal.Jump:
         return this.select(this.movementMoves.heldCrouch.bind(this.movementMoves), 'signal:Jump', {
@@ -130,7 +129,7 @@ export class PlayerActor extends CombatantActor {
           },
         );
       case ActorSignal.ThrowRelease:
-        return this.unsupportedResponse('signal:ThrowRelease');
+        return undefined;
     }
   }
 
@@ -161,6 +160,12 @@ export class PlayerActor extends CombatantActor {
     return this.reactionMoves[name].bind(this.reactionMoves);
   }
 
+  /** A street without moves: the attack button knocks the player forward as it does an enemy. */
+  private *knockedForward(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
+    yield* forwardHitReaction(this);
+  }
+
   private attackMoveset(): {
     primary: () => ActorSequence;
     secondary: () => ActorSequence;
@@ -175,7 +180,7 @@ export class PlayerActor extends CombatantActor {
 
     if (level === null) {
       return {
-        primary: () => forwardHitReaction(this),
+        primary: () => this.knockedForward(),
         secondary: this.restoreAssetAndRefresh.bind(this),
         sweep: false,
         risingKick: false,
@@ -191,6 +196,11 @@ export class PlayerActor extends CombatantActor {
       sweep,
       risingKick: family === 'jumpKick',
     };
+  }
+
+  /** Held buttons that mean no move: the player lands and takes the next input. */
+  private noMove(identity: ActionIdentity): ActionSelection {
+    return this.select(this.restoreAssetAndRefresh.bind(this), identity);
   }
 
   private inputSelection(buttons: ButtonSet): ActionSelection {
@@ -223,7 +233,7 @@ export class PlayerActor extends CombatantActor {
     const idle = this.movementMove('idle');
 
     if ((up && down) || (left && right)) {
-      return this.unsupportedResponse(identity);
+      return this.noMove(identity);
     }
 
     if (down) {
@@ -247,7 +257,7 @@ export class PlayerActor extends CombatantActor {
     }
 
     if (right) {
-      return this.streetId === 0 ? this.unsupportedResponse(identity) : move(moveset.secondary);
+      return this.streetId === 0 ? this.noMove(identity) : move(moveset.secondary);
     }
 
     return move(idle);

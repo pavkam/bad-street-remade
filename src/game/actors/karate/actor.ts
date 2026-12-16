@@ -1,7 +1,7 @@
 import { moves } from './moves.js';
 import { linkedOf } from '../../entities/pool.js';
 import { tuning } from './tuning.js';
-import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
+import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorFrame, ActorSequence, LinkedSpawn } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
@@ -19,16 +19,12 @@ export class KarateGuyActor extends CombatantActor {
     }
   }
 
-  override impactResponse(impact: Impact): ActionSelection {
+  override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Lift:
-        return this.unsupportedResponse('impact:Lift', {
-          facingOnRefresh: Facing.Left,
-        });
       case Impact.Stagger:
-        return this.unsupportedResponse('impact:Stagger');
       case Impact.Knockback:
-        return this.unsupportedResponse('impact:Knockback');
+        return undefined;
       default:
         return super.impactResponse(impact);
     }
@@ -160,7 +156,7 @@ export class KarateGuyActor extends CombatantActor {
 
   protected *exit(): ActorSequence {
     for (;;) {
-      this.state.actionMode = ActionMode.Locked;
+      this.setInterruption(Interruption.ByNothing);
       this.face('left');
 
       if (this.clearBoundaryModeAndCheckExitBand()) {

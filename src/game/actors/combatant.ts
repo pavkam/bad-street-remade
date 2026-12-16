@@ -18,9 +18,11 @@ import type { ShiftedFrame } from './shared/types.js';
 import { wrapStep } from '../entities/coordinates.js';
 import { PAGE_WIDTH, worldCoordinate, wrapPage } from '../world/projection.js';
 import {
+  type ActionPolicy,
   type ActionSelection,
   canRecoverFromLinkedAttack,
   Impact,
+  Interruption,
   isLinkedAttackInProgress,
   isLinkedAttackOver,
   LinkedState,
@@ -30,7 +32,13 @@ import { heldArtwork, linkedOf } from '../entities/pool.js';
 import type { Pose } from './sheets.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
 import { FIRST_PAGE_ENTRY_LIMIT_X, SECOND_PAGE_ENTRY_LIMIT_UNITS } from '../world/playfield.js';
-import { Actor, type ActorInteraction, type ActorSequence, isDepleted } from './actor.js';
+import {
+  Actor,
+  type ActorInteraction,
+  type ActorSequence,
+  type BehaviorFactory,
+  isDepleted,
+} from './actor.js';
 
 /** The sound sequence number an impact response plays; music resumes after it. */
 const IMPACT_SOUND_SEQUENCE = SoundCueId.HeldStrike;
@@ -39,43 +47,52 @@ const REACH_MARGIN_UNITS = 16;
 
 /** Shared behavior for this actor family. */
 export abstract class CombatantActor extends Actor {
-  override impactResponse(impact: Impact): ActionSelection {
+  override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Knockdown:
         return this.timeoutResponse();
       case Impact.Linked:
-        return this.select(() => linkedHitReaction(this), 'impact:Linked', {
+        return this.reaction(() => linkedHitReaction(this), 'impact:Linked', {
           facingOnRefresh: Facing.Left,
         });
       case Impact.Airborne:
-        return this.select(() => airborneHitReaction(this), 'impact:Airborne', {
+        return this.reaction(() => airborneHitReaction(this), 'impact:Airborne', {
           facingOnRefresh: Facing.Left,
         });
       case Impact.Lift:
-        return this.select(() => heldLiftReaction(this), 'impact:Lift', {
+        return this.reaction(() => heldLiftReaction(this), 'impact:Lift', {
           facingOnRefresh: Facing.Left,
         });
       case Impact.Combination:
-        return this.select(() => heldComboReaction(this), 'impact:Combination', {
+        return this.reaction(() => heldComboReaction(this), 'impact:Combination', {
           facingOnRefresh: Facing.Left,
         });
       case Impact.Light:
-        return this.select(() => smallHitReaction(this), 'impact:Light');
+        return this.reaction(() => smallHitReaction(this), 'impact:Light');
       case Impact.Stagger:
-        return this.select(() => stoppedHitReaction(this), 'impact:Stagger');
+        return this.reaction(() => stoppedHitReaction(this), 'impact:Stagger');
       case Impact.Knockback:
-        return this.select(() => linkedKnockback(this), 'impact:Knockback');
+        return this.reaction(() => linkedKnockback(this), 'impact:Knockback');
       case Impact.Forward:
-        return this.select(() => forwardHitReaction(this), 'impact:Forward');
+        return this.reaction(() => forwardHitReaction(this), 'impact:Forward');
       case Impact.Upper:
-        return this.select(() => upperHitReaction(this), 'impact:Upper');
+        return this.reaction(() => upperHitReaction(this), 'impact:Upper');
       case Impact.HeldStrike:
-        return this.select(() => heldStrikeReaction(this), 'impact:HeldStrike');
+        return this.reaction(() => heldStrikeReaction(this), 'impact:HeldStrike');
       case Impact.Low:
-        return this.select(() => lowHitReaction(this), 'impact:Low');
+        return this.reaction(() => lowHitReaction(this), 'impact:Low');
       case Impact.Transform:
-        return this.select(() => transformedHitReaction(this), 'impact:Transform');
+        return this.reaction(() => transformedHitReaction(this), 'impact:Transform');
     }
+  }
+
+  /** A reaction to a blow or to dying: nothing interrupts it. */
+  protected reaction(
+    behavior: BehaviorFactory,
+    identity: string,
+    policy: ActionPolicy = {},
+  ): ActionSelection {
+    return this.select(behavior, identity, { ...policy, interruption: Interruption.ByNothing });
   }
 
   /** What an enemy does when the street's timer runs out on it: walks off to the left and leaves. */
@@ -84,7 +101,7 @@ export abstract class CombatantActor extends Actor {
   }
 
   override deathResponse(): ActionSelection {
-    return this.select(() => timedRemoval(this), 'death');
+    return this.reaction(() => timedRemoval(this), 'death');
   }
 
   /** Shows each step's pose after its shift, striking with `hit` after every pose when given. */

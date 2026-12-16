@@ -49,22 +49,21 @@ export enum SpawnBehavior {
 export interface ActorBehavior {
   readonly create: () => ActorSequence;
 }
-interface ActorActionBehavior extends ActorBehavior {
-  readonly acceptsRequest: boolean;
-}
 
 export type ActionIdentity =
   | { readonly kind: 'input'; readonly buttons: ButtonSet }
   | { readonly kind: 'intent'; readonly name: string };
 export interface ActionPolicy {
-  readonly acceptsRequest?: boolean;
+  /** What may interrupt the action once it starts; anything unless the selection says otherwise. */
+  readonly interruption?: Interruption;
   readonly facingOnRefresh?: Facing;
   /** The karate follow-up is allowed unless the linked action specifically blocks it. */
   readonly allowsLinkedFollowup?: boolean;
 }
 export interface ActionSelection extends ActionPolicy {
+  readonly interruption: Interruption;
   readonly allowsLinkedFollowup: boolean;
-  readonly behavior: ActorActionBehavior;
+  readonly behavior: ActorBehavior;
   readonly identity: ActionIdentity;
 }
 export type RequestPolicy = 'none' | 'interrupt' | 'forced';
@@ -73,7 +72,8 @@ export interface ActorControl {
   lastSelection: ActionSelection | null;
   desiredSelection: ActionSelection | null;
   pending: {
-    readonly selection: ActionSelection;
+    /** What the request asks for; none when the actor does not react to it. */
+    readonly selection: ActionSelection | undefined;
     readonly policy: Exclude<RequestPolicy, 'none'>;
   } | null;
   immediate: boolean;
@@ -109,10 +109,15 @@ export function sameIdentity(
     : left.kind === 'intent' && right.kind === 'intent' && left.name === right.name;
 }
 
-export enum ActionMode {
-  Interruptible = 0,
-  ForcedOnly = 1,
-  Locked = 2,
+/**
+ * What may interrupt the running action, from the most to the least. The order matters: a hit
+ * reaches an action that anything may interrupt and one that only hits may; a death waits for
+ * an action that nothing may interrupt.
+ */
+export enum Interruption {
+  ByAnything = 0,
+  ByHitsOnly = 1,
+  ByNothing = 2,
 }
 
 /**

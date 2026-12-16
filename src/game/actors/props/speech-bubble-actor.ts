@@ -1,5 +1,5 @@
 import { moves } from './speech-bubble-moves.js';
-import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
+import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
@@ -15,11 +15,16 @@ export class SpeechBubbleActor extends EffectActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.select(this.showBruteBubble.bind(this), 'spawn:default');
+        return this.select(this.showBruteBubble.bind(this), 'spawn:default', {
+          interruption: Interruption.ByNothing,
+        });
       case SpawnBehavior.NiceDogBubble:
-        return this.select(this.showNiceDogBubble.bind(this), 'spawn:NiceDogBubble');
+        return this.select(this.showNiceDogBubble.bind(this), 'spawn:NiceDogBubble', {
+          interruption: Interruption.ByNothing,
+        });
       case SpawnBehavior.ExclamationBubble:
         return this.select(this.showExclamationBubble.bind(this), 'spawn:ExclamationBubble', {
+          interruption: Interruption.ByNothing,
           allowsLinkedFollowup: false,
         });
       default:
@@ -35,7 +40,6 @@ export class SpeechBubbleActor extends EffectActor {
     this.placeAtBubbleHeight();
 
     for (let frame = 0; frame < SPEECH_BUBBLE_DRIFT_STEPS; frame++) {
-      this.state.actionMode = ActionMode.Locked;
       yield this.presentFrame(moves.showNiceDogBubble.drift);
     }
 
@@ -46,7 +50,6 @@ export class SpeechBubbleActor extends EffectActor {
     this.placeAtBubbleHeight();
 
     for (let frame = 0; frame < SPEECH_BUBBLE_DRIFT_STEPS; frame++) {
-      this.state.actionMode = ActionMode.Locked;
       yield this.presentFrame(moves.showBruteBubble.drift);
     }
 
@@ -56,7 +59,6 @@ export class SpeechBubbleActor extends EffectActor {
   protected *showExclamationBubble(): ActorSequence {
     this.placeAtBubbleHeight();
     this.placeBesidePlayer();
-    this.state.actionMode = ActionMode.Locked;
     yield this.presentFrame(moves.showExclamationBubble.pop);
     yield this.remove();
   }

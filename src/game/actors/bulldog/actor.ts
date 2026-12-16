@@ -1,7 +1,6 @@
 import { knockedBack } from '../combat/knockback.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
-import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
-import { Facing } from '../../entities/motion-rules.js';
+import { type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 import { moves } from './moves.js';
@@ -18,14 +17,12 @@ export class BulldogActor extends CombatantActor {
     }
   }
 
-  override impactResponse(impact: Impact): ActionSelection {
+  override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Lift:
-        return this.unsupportedResponse('impact:Lift', {
-          facingOnRefresh: Facing.Left,
-        });
+        return undefined;
       case Impact.Knockback:
-        return this.select(this.timeoutKnockback.bind(this), 'impact:Knockback');
+        return this.reaction(this.timeoutKnockback.bind(this), 'impact:Knockback');
       default:
         return super.impactResponse(impact);
     }
@@ -37,7 +34,6 @@ export class BulldogActor extends CombatantActor {
     this.triggerEntityTimeoutAction();
     this.loseStamina(move.healthCost);
     this.award(move.scoreAward);
-    this.state.actionMode = ActionMode.Locked;
     this.face('attacker');
     yield* knockedBack(this, move);
   }

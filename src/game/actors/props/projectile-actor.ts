@@ -1,4 +1,4 @@
-import { ActionMode, type ActionSelection } from '../action.js';
+import { type ActionSelection, Interruption } from '../action.js';
 import type { ActorFrame, ActorInteraction, ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 import type { SoundCueId } from '../../audio/sound-cues.js';
@@ -19,11 +19,12 @@ export interface ProjectileMove {
 export abstract class ProjectileActor extends EffectActor {
   /** What a plain throw does when it appears: fly until it hits. It has no other start. */
   protected flyFromStart(move: ProjectileMove): ActionSelection {
-    return this.select(() => this.flyUntilHit(move), 'spawn:default');
+    return this.select(() => this.flyUntilHit(move), 'spawn:default', {
+      interruption: Interruption.ByNothing,
+    });
   }
 
   protected *flyUntilHit(move: ProjectileMove): ActorSequence {
-    this.state.actionMode = ActionMode.Locked;
     this.leaveAtScreenEdge(() => this.expire(move));
 
     do {

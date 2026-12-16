@@ -1,5 +1,5 @@
 import { moves } from './blade-moves.js';
-import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
+import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
@@ -8,22 +8,31 @@ export class MafiosoBladeActor extends EffectActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.select(this.doubleLinkedImpact.bind(this), 'spawn:default');
+        return this.select(this.doubleLinkedImpact.bind(this), 'spawn:default', {
+          interruption: Interruption.ByNothing,
+        });
       case SpawnBehavior.UpperImpact:
-        return this.select(this.upperLinkedImpact.bind(this), 'spawn:UpperImpact');
+        return this.select(this.upperLinkedImpact.bind(this), 'spawn:UpperImpact', {
+          interruption: Interruption.ByNothing,
+        });
       case SpawnBehavior.LowerImpact:
         return this.select(this.lowerLinkedImpact.bind(this), 'spawn:LowerImpact', {
+          interruption: Interruption.ByNothing,
           allowsLinkedFollowup: false,
         });
       case SpawnBehavior.CrossingImpact:
-        return this.select(this.crossingLinkedImpact.bind(this), 'spawn:CrossingImpact');
+        return this.select(this.crossingLinkedImpact.bind(this), 'spawn:CrossingImpact', {
+          interruption: Interruption.ByNothing,
+        });
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
   }
 
   override deathResponse(): ActionSelection {
-    return this.select(this.crossingLinkedImpact.bind(this), 'death');
+    return this.select(this.crossingLinkedImpact.bind(this), 'death', {
+      interruption: Interruption.ByNothing,
+    });
   }
 
   /** The blade vanishes as soon as the swing that spawned it is no longer the owner's command. */
@@ -31,7 +40,6 @@ export class MafiosoBladeActor extends EffectActor {
     this.react('always', () => !this.linkedCommandMatches(), {
       create: () => this.finishCrossingImpact(),
     });
-    this.state.actionMode = ActionMode.Locked;
   }
 
   protected *doubleLinkedImpact(): ActorSequence {

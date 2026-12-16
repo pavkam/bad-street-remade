@@ -1,4 +1,4 @@
-import { ActionMode, type Impact } from '../actors/action.js';
+import { type Impact, Interruption } from '../actors/action.js';
 import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
 import { Facing } from './motion-rules.js';
@@ -180,11 +180,11 @@ export class EntityGeometry {
   }
 
   candidateAcceptsInteractionAction(candidate: number, interactionAction: Impact): boolean {
-    if (this.entities.slot(candidate).actionMode >= ActionMode.Locked) {
+    if (this.entities.slot(candidate).actionMode >= Interruption.ByNothing) {
       return false;
     }
 
-    return this.actors.create(candidate).impactResponse(interactionAction).behavior.acceptsRequest;
+    return this.actors.create(candidate).reactsToImpact(interactionAction);
   }
 
   /** The actor the interaction reaches: the player for an enemy; for the player, the first enemy that accepts its action,
@@ -193,7 +193,7 @@ export class EntityGeometry {
     const player = this.entities.playerEntitySlot;
 
     if (entity !== player) {
-      if (this.entities.slot(player).actionMode >= ActionMode.Locked) {
+      if (this.entities.slot(player).actionMode >= Interruption.ByNothing) {
         return { found: false };
       }
 

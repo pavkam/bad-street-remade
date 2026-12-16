@@ -1,7 +1,6 @@
 import { moves } from './moves.js';
 import { tuning } from './tuning.js';
-import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
-import { Facing } from '../../entities/motion-rules.js';
+import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
@@ -23,12 +22,10 @@ export class GorillaActor extends CombatantActor {
     }
   }
 
-  override impactResponse(impact: Impact): ActionSelection {
+  override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Lift:
-        return this.unsupportedResponse('impact:Lift', {
-          facingOnRefresh: Facing.Left,
-        });
+        return undefined;
       default:
         return super.impactResponse(impact);
     }
@@ -37,7 +34,7 @@ export class GorillaActor extends CombatantActor {
   protected *approach(): ActorSequence {
     for (;;) {
       this.letArmsEnd();
-      this.state.actionMode = ActionMode.ForcedOnly;
+      this.setInterruption(Interruption.ByHitsOnly);
       this.face('linked');
       yield* this.walk();
       this.react('interruptible', () => this.isPlayerWithinProjectileRange(), {
@@ -65,7 +62,7 @@ export class GorillaActor extends CombatantActor {
 
     this.letArmsEnd();
     this.face('linked');
-    this.state.actionMode = ActionMode.ForcedOnly;
+    this.setInterruption(Interruption.ByHitsOnly);
 
     if (this.passesEntryLimit()) {
       yield* this.walk();
@@ -117,7 +114,7 @@ export class GorillaActor extends CombatantActor {
   protected *projectileAttack(): ActorSequence {
     const move = moves.projectileAttack;
 
-    this.state.actionMode = ActionMode.ForcedOnly;
+    this.setInterruption(Interruption.ByHitsOnly);
     this.face('linked');
     this.keepArmsSwinging();
     yield this.presentFrame(move.windUp);
@@ -140,7 +137,7 @@ export class GorillaActor extends CombatantActor {
     yield this.presentFrame(move.windUp);
 
     if (this.replaceAsset(move.leapVariant)) {
-      this.state.actionMode = ActionMode.Locked;
+      this.setInterruption(Interruption.ByNothing);
       yield this.presentFrame(move.crouch);
       yield this.presentFrame(move.tuck);
 
@@ -156,7 +153,7 @@ export class GorillaActor extends CombatantActor {
       this.replaceAsset(move.restoreVariant);
     }
 
-    this.state.actionMode = ActionMode.Interruptible;
+    this.setInterruption(Interruption.ByAnything);
     yield this.presentFrame(move.recover);
   }
 
@@ -168,7 +165,7 @@ export class GorillaActor extends CombatantActor {
     const move = moves.leap;
 
     yield this.presentFrame(move.windUp);
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(Interruption.ByNothing);
 
     if (this.replaceAsset(move.leapVariant)) {
       yield this.presentFrame(move.crouch);
@@ -182,7 +179,7 @@ export class GorillaActor extends CombatantActor {
       this.replaceAsset(move.restoreVariant);
     }
 
-    this.state.actionMode = ActionMode.Interruptible;
+    this.setInterruption(Interruption.ByAnything);
   }
 
   keepArmsSwinging(): void {
