@@ -12,7 +12,7 @@ const STEPS = ['advance', 'hand over', 'advance', 'advance', 'hand over', 'hand 
 test('the active player earns the time bonus exactly when the active record of the two the original kept', () => {
   for (const count of [1, 2]) {
     for (let mask = 0; mask < 2 ** STEPS.length; mask++) {
-      const { session } = new GameComponents(() => 0);
+      const { session } = new GameComponents({ randomInteger: () => 0 });
 
       session.playGame(count);
       session.startGame(session.mode);

@@ -30,7 +30,7 @@ function cellBeforeBar(ordinal, lives) {
 }
 
 export function traceHud(afterCall) {
-  const game = new GameComponents(() => 0);
+  const game = new GameComponents({ randomInteger: () => 0 });
   const { session, hud, entities, renderer } = game;
   const trace = [];
   // The recordings' last turn belonged to no player and left its label on the plane for every row after

@@ -590,7 +590,7 @@ const BRAWLER = {
     [BRAWLER_HIT]: { impact: Impact.Combination, height: 40, near: 24, far: 50, damage: 1 },
   },
 };
-new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
+new GameComponents({ randomInteger: random, families: [...FAMILIES, BRAWLER] });
 ```
 
 - **Names.** A family brings its own names and says `'hopper'` where the shipped game says `EntityKind.Mafioso`:

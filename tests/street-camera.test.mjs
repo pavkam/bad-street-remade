@@ -185,14 +185,14 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
 test('a pending hit draws four samples on each scenery command, in shared combat RNG order', () => {
   const bounds = [];
   const game = withSceneryDraws(
-    new GameComponents(
-      (limit) => {
+    new GameComponents({
+      randomInteger: (limit) => {
         bounds.push(limit);
 
         return (bounds.length * 7 + 9) % limit;
       },
-      { panoramas: BUNDLED_ARTWORK.panoramas },
-    ),
+      panoramas: BUNDLED_ARTWORK.panoramas,
+    }),
   );
 
   game.session.active.streetId = 1;

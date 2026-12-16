@@ -9,7 +9,7 @@ import { SpawnBehavior } from '../dist/game/actors/action.js';
 import { framesPresented, isRunning } from './adapters/engine-views.mjs';
 
 function fixture(behavior = SpawnBehavior.Default) {
-  const game = new GameComponents(() => 0);
+  const game = new GameComponents({ randomInteger: () => 0 });
 
   game.spawner.resetEntityPool();
   game.entities.items[0].x = 500;

@@ -6,7 +6,7 @@ import { GameComponents } from '../dist/game/components.js';
 // The displayed stage number counts the streets played; the street itself follows each
 // definition's nextId, so the displayed number is not the street's id once the order leaves 1 to 7.
 test('the displayed stage number counts streets while the street id follows progression', () => {
-  const game = new GameComponents(() => 0, { streets: RECORDED_STREETS });
+  const game = new GameComponents({ randomInteger: () => 0, streets: RECORDED_STREETS });
   const walked = [];
 
   game.session.selectStartingStage(0);

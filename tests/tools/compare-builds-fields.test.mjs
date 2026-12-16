@@ -12,7 +12,7 @@ import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
 // the tool and is listed as such.
 
 function liveEntity() {
-  const game = new GameComponents(() => 0);
+  const game = new GameComponents({ randomInteger: () => 0 });
 
   game.spawner.resetEntityPool();
   game.spawner.spawn(game.entities.slot(1), SpawnPreset.Scalper);

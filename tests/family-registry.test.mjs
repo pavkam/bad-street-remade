@@ -44,7 +44,9 @@ test('a family that brings the next kind, preset and hit is accepted', () => {
     },
   };
 
-  assert.doesNotThrow(() => new GameComponents(() => 0, { families: [...FAMILIES, extra] }));
+  assert.doesNotThrow(
+    () => new GameComponents({ randomInteger: () => 0, families: [...FAMILIES, extra] }),
+  );
 });
 
 test('a spawn object shared by two presets is rejected, because a scenario finds the preset by it', () => {
@@ -59,7 +61,10 @@ test('a spawn object shared by two presets is rejected, because a scenario finds
     () => checkFamilies([...FAMILIES, extra]),
     /One spawn object is registered as presets/,
   );
-  assert.throws(() => new GameComponents(() => 0, { families: [...FAMILIES, extra] }), RangeError);
+  assert.throws(
+    () => new GameComponents({ randomInteger: () => 0, families: [...FAMILIES, extra] }),
+    RangeError,
+  );
 });
 
 test('two families that bring the same kind name collide with an error, not silently', () => {

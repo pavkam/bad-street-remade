@@ -49,7 +49,7 @@ function stageNumbers() {
 
   for (let number = 0; number < 100; number++) {
     for (const variant of [0, 3, 7, 10]) {
-      const game = new GameComponents(undefined, { streets: RECORDED_STREETS });
+      const game = new GameComponents({ streets: RECORDED_STREETS });
       const { active } = game.session;
 
       active.streetId = variant;
@@ -236,7 +236,7 @@ function demoGestures() {
   const rows = [];
 
   for (const draw of [0, 3, 7, 15]) {
-    const game = new GameComponents(() => draw);
+    const game = new GameComponents({ randomInteger: () => draw });
     const input = game.input;
     const held = [];
 

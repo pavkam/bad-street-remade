@@ -49,7 +49,7 @@ function audio() {
   const traces = {};
 
   for (let cue = 1; cue <= 23; cue++) {
-    const fresh = new GameComponents(() => 0);
+    const fresh = new GameComponents({ randomInteger: () => 0 });
     const rows = [];
 
     startCue(fresh.audio, cue);
@@ -73,7 +73,7 @@ function audio() {
 }
 
 function controls() {
-  const game = new GameComponents(() => 0);
+  const game = new GameComponents({ randomInteger: () => 0 });
   const random = lcg(393);
   const rows = [];
 
@@ -155,7 +155,7 @@ async function highScores() {
 
   for (const points of [1, 100, 5000, 99999]) {
     for (const [name, keys] of Object.entries(scripts)) {
-      const game = new GameComponents(() => 0);
+      const game = new GameComponents({ randomInteger: () => 0 });
       const queue = [...keys];
       let polls = 0;
       let lastKey;
