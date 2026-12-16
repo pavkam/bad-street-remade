@@ -8,12 +8,27 @@ const height = 168;
 const columnWidth = 8;
 const profiles = ['cga', 'ega'];
 /** The pictures of streets 2 to 5, named for what they show (street 1's is in png-image.mjs). */
-const PICTURE_NAMES = {
+export const PICTURE_NAMES = {
   2: 'brick-rowhouses',
   3: 'park-fence',
   4: 'brick-shopfronts',
   5: 'poster-walls',
 };
+
+/** The manifest keys of a street's entries, by the checkpoint they open. */
+export const ENTRY_NAMES = ['opening', 'checkpoint', 'checkpoint2'];
+
+/** What a checkpoint's patch picture is called in its file name; the manifest key stays as it is. */
+const PATCH_FILE_PARTS = { checkpoint: 'first-checkpoint', checkpoint2: 'second-checkpoint' };
+
+/** The file name of the patch picture of one entry of a street's manifest, for one profile. */
+export function patchImageName(prefix, entryName, profile) {
+  const part = PATCH_FILE_PARTS[entryName];
+
+  assert.ok(part, `entry ${entryName} has no patch picture`);
+
+  return `${prefix}-${part}-${profile}.png`;
+}
 
 export class StreetStrips {
   constructor(level, checkpoint, profile, origin, previous) {
@@ -128,7 +143,7 @@ export function verifyStreetArtwork(runs, bake = false) {
     }
     for (const route of routes.filter(({ profile }) => profile === 'cga')) {
       const { origin, checkpoint } = route;
-      const name = ['opening', 'checkpoint', 'checkpoint2'][checkpoint];
+      const name = ENTRY_NAMES[checkpoint];
       const entry = { firstColumn: origin, playableColumn: origin + width / columnWidth };
       entries[name] = entry;
       if (route.column !== size.width / columnWidth) {
@@ -143,7 +158,7 @@ export function verifyStreetArtwork(runs, bake = false) {
         const art = {};
         entry.patch = { ...region, images: art };
         for (const profile of profiles) {
-          const filename = `${prefix}-${name}-${profile}.png`;
+          const filename = patchImageName(prefix, name, profile);
           art[profile] = filename;
           const picture = captured[profile];
           const pixels = crop(
