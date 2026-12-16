@@ -1,4 +1,4 @@
-import { LEAVE_KEY } from '../input/controls.js';
+import { LEAVE_KEY } from '../input.js';
 import { isTypedNameCharacter } from '../ui/font.js';
 
 /** The key that erases the last typed character. */

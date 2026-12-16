@@ -130,7 +130,8 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
   });
 
   expect(impact, 'tone is muted for the real noise buffer, then restored').toEqual([0, 1]);
-  await page.clock.runFor(70);
+  // Ctrl-X ends the game at once, so it is pressed just after the last note of the reference.
+  await page.clock.runFor(80);
   await page.keyboard.press('Control+x');
   await page.clock.runFor(500);
   const restart = page.getByRole('button', { name: 'Restart' });

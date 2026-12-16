@@ -1,7 +1,7 @@
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
-import { otherInputDevice } from '../input/controls.js';
+import { otherInputDevice } from '../input.js';
 import { menuKey } from '../ui/menu-options.js';
 import type { SessionMode } from '../players.js';
 import { menu } from '../ui/screen-text.js';

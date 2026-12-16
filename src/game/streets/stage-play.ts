@@ -6,7 +6,7 @@ import { STAGE_HELD, startClearing, stepClearing } from '../players.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { GameParameters } from '../parameters.js';
 import { stageComplete, stageStart, timeBonus } from '../ui/screen-text.js';
-import { LEAVE_KEY } from '../input/controls.js';
+import { LEAVE_KEY } from '../input.js';
 
 /**
  * The stage card: the stage number in the player's panel and, in a game that is played, the start

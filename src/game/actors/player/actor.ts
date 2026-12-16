@@ -1,4 +1,4 @@
-import { ButtonSet } from '../../input/control-button.js';
+import { ButtonSet } from '../../input.js';
 import { Facing } from '../../entities/motion-rules.js';
 import {
   type ActionIdentity,
@@ -245,7 +245,7 @@ export class PlayerActor extends CombatantActor {
     let buttons: ButtonSet;
 
     if (this.game.session.mode.kind === 'attract') {
-      buttons = this.game.input.readDemoButtons();
+      buttons = this.game.demoPlayer.readButtons();
     } else {
       buttons = this.game.input.poll();
 

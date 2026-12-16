@@ -5,7 +5,7 @@ import type { Score } from '../score.js';
 import { requiredAt } from '../required.js';
 import type { FlowStep } from '../controller.js';
 import type { PlayerSession } from '../players.js';
-import type { GameInput } from '../input/controls.js';
+import type { GameInput } from '../input.js';
 import type { TextLayer } from '../rendering/renderer.js';
 
 /** One row of the table: a score and the initials of the player who earned it (spaces are blank). */

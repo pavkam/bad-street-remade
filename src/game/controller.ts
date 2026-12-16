@@ -1,6 +1,6 @@
 import type { ActorServices } from './actors/actor.js';
 import { checkDrawable } from './actors/family-checks.js';
-import { AttractDemo } from './lobby/attract-demo.js';
+import { AttractDemo } from './lobby/demo.js';
 import { StagePlay } from './streets/stage-play.js';
 import { TitleMenu } from './lobby/title-menu.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
@@ -11,10 +11,8 @@ import {
   waitNominalSecondsOrKey,
   waitTimerTickChanges,
 } from './clock.js';
-import { ButtonSet } from './input/control-button.js';
-import { LEAVE_KEY } from './input/controls.js';
+import { ButtonSet, type GameKeyboard, LEAVE_KEY } from './input.js';
 import { GameComponents, type GameOptions } from './components.js';
-import type { GameKeyboard } from './input/keyboard.js';
 import type { HighScoreServices } from './lobby/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
 import { GameParameters } from './parameters.js';
@@ -54,7 +52,7 @@ export interface GameEnvironment extends Omit<GameOptions, 'artwork'> {
 }
 /** What a step of the game's loop decides: carry on, or leave for the title menu. */
 export type FlowStep = 'continue' | 'to-menu';
-/** Thrown to leave the game: the exit key was pressed, or the host stopped it. */
+/** Thrown to leave the game: the host stopped it. */
 export class GameExit extends Error {
   constructor() {
     super('The game was exited');
@@ -122,13 +120,13 @@ export class BadstrGame {
 
   pollKey(): string | undefined {
     this.serviceSoundTimer();
-    const polled = this.keyboard.pollKeys(this.environment.speaker);
+    const key = this.keyboard.pollKeys(this.environment.speaker);
 
-    if (this.stopped || polled.exited) {
+    if (this.stopped) {
       throw new GameExit();
     }
 
-    return polled.key;
+    return key;
   }
 
   readFire(): boolean {

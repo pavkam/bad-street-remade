@@ -4,7 +4,7 @@ import { MENU_OPTIONS_IN_ORDER, menuKey, type MenuOptionName } from './menu-opti
 import { GameParameters } from '../parameters.js';
 import { SCORE_PLACES } from '../score.js';
 
-import type { InputDevice } from '../input/controls.js';
+import type { InputDevice } from '../input.js';
 
 /** One run of text on the screen; `column` and `row` count glyph cells from the upper left. */
 export interface ScreenLine {

@@ -156,11 +156,10 @@ function demoGestures() {
 
   for (const draw of [0, 3, 7, 15]) {
     const game = new GameComponents({ randomInteger: () => draw });
-    const input = game.input;
     const held = [];
 
     for (let poll = 0; poll < 40; poll++) {
-      held.push(maskOf(input.readDemoButtons()));
+      held.push(maskOf(game.demoPlayer.readButtons()));
     }
 
     rows.push([draw, held]);

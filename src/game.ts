@@ -5,7 +5,7 @@ import { BadstrGame, type GameEnvironment, GameExit } from './game/controller.js
 import { type GameClock, MILLISECONDS_PER_SECOND, NOMINAL_TICKS_PER_SECOND } from './game/clock.js';
 import { WebAudioSpeaker } from './game/audio/web-audio-speaker.js';
 import { CanvasPresenter } from './canvas-presenter.js';
-import { type GameKey, isGameKey } from './game/input/key-codes.js';
+import { NAMED_KEYS } from './game/input.js';
 
 const TICK_MILLISECONDS = MILLISECONDS_PER_SECOND / NOMINAL_TICKS_PER_SECOND;
 const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';
@@ -26,7 +26,7 @@ export class BrowserGame implements GameEnvironment, GameClock {
   readonly streets?: readonly Street[];
   readonly families?: readonly ActorFamily[] | undefined;
   private readonly listeners = new AbortController();
-  private readonly heldKeys = new Set<GameKey>();
+  private readonly heldKeys = new Set<string>();
   private readonly canvas: CanvasPresenter;
   private phase: BrowserPhase = 'loading';
   private artwork: GameArtwork | undefined;
@@ -150,28 +150,33 @@ export class BrowserGame implements GameEnvironment, GameClock {
   }
 
   private readonly keyDown = (event: KeyboardEvent): void => {
-    const { code } = event;
+    if (!this.game) {
+      return;
+    }
 
-    if (!this.game || !isGameKey(code)) {
+    const { code, key, ctrlKey, metaKey } = event;
+
+    if (ctrlKey && code === 'KeyX') {
+      event.preventDefault();
+      this.game.stop();
+
+      return;
+    }
+
+    // With Ctrl or Cmd a key is the browser's: reload, copy, a new tab.
+    if (ctrlKey || metaKey || !isGameKey(code, key)) {
       return;
     }
 
     event.preventDefault();
-    const character = typedCharacter({
-      code,
-      key: event.key,
-      ctrlKey: event.ctrlKey,
-      altKey: event.altKey,
-    });
-
     this.heldKeys.add(code);
-    this.game.keyboard.press(code, character);
+    this.game.keyboard.press(code, typedCharacter(key));
   };
 
   private readonly keyUp = (event: KeyboardEvent): void => {
     const { code } = event;
 
-    if (!this.game || !isGameKey(code) || !this.heldKeys.delete(code)) {
+    if (!this.game || !this.heldKeys.delete(code)) {
       return;
     }
 
@@ -211,37 +216,18 @@ export class BrowserGame implements GameEnvironment, GameClock {
   }
 }
 
-/** Control-letter codes count from 1, so `Ctrl+A` types the character with code 1. */
-const CONTROL_LETTER_BASE = 'A'.charCodeAt(0) - 1;
-
-interface KeyPress {
-  readonly code: GameKey;
-  readonly key: string;
-  readonly ctrlKey: boolean;
-  readonly altKey: boolean;
+/** Whether the game takes a key: one of its named keys, or one that types a character (not on the number pad). */
+function isGameKey(code: string, key: string): boolean {
+  return NAMED_KEYS.has(code) || (key.length === 1 && !code.startsWith('Numpad'));
 }
 
-/** The character a key press types into the game, if any: letters with Ctrl, text, Enter and Backspace. */
-function typedCharacter({ code, key, ctrlKey, altKey }: KeyPress): string | undefined {
-  const letter = /^Key(?<letter>[A-Z])$/.exec(code)?.groups?.letter;
-
-  if (ctrlKey && letter) {
-    return String.fromCharCode(letter.charCodeAt(0) - CONTROL_LETTER_BASE);
-  }
-
-  if (altKey) {
-    return undefined;
-  }
-
+/** The character a key types into the game, if any: text, Enter and Backspace. */
+function typedCharacter(key: string): string | undefined {
   if (key.length === 1) {
     return key;
   }
 
-  if (code === 'Enter') {
-    return '\r';
-  }
-
-  return code === 'Backspace' ? '\b' : undefined;
+  return { Enter: '\r', Backspace: '\b' }[key];
 }
 
 function requiredElement<T extends Element>(selector: string, elementType: new () => T): T {

@@ -45,3 +45,24 @@ test.describe('resizing the window', () => {
     await expect.poll(async () => (await canvas.boundingBox()).width).toBe(before.width);
   });
 });
+
+test("browser shortcuts stay the browser's while the game has the focus", async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(() => {
+    globalThis.taken = {};
+    globalThis.addEventListener('keydown', ({ code, metaKey, ctrlKey, defaultPrevented }) => {
+      globalThis.taken[`${metaKey ? 'Meta+' : ''}${ctrlKey ? 'Control+' : ''}${code}`] =
+        defaultPrevented;
+    });
+  });
+
+  await page.keyboard.press('a');
+  await page.keyboard.press('Meta+c');
+  await page.keyboard.press('Control+c');
+
+  expect(await page.evaluate(() => globalThis.taken)).toMatchObject({
+    KeyA: true,
+    'Meta+KeyC': false,
+    'Control+KeyC': false,
+  });
+});

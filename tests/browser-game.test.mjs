@@ -1,4 +1,4 @@
-import { ButtonSet } from '../dist/game/input/control-button.js';
+import { ButtonSet } from '../dist/game/input.js';
 import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -332,16 +332,6 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
     return event.defaultPrevented;
   }
 
-  const modifiers = new Set([
-    'ControlLeft',
-    'ControlRight',
-    'ShiftLeft',
-    'ShiftRight',
-    'AltLeft',
-    'AltRight',
-    'CapsLock',
-  ]);
-
   // run() is paused above; use the idle controls it sets at startup.
   active.components.input.heldButtons = ButtonSet.none;
   const buttons = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Numpad5: 16, Enter: 16 };
@@ -372,12 +362,11 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
     'Comma',
     'Period',
     'Slash',
-    ...modifiers,
   ];
 
   for (const code of keys) {
     assert.equal(send('keydown', code, '!'), true, code);
-    assert.equal(active.pollKey(), modifiers.has(code) ? undefined : '!', code);
+    assert.equal(active.pollKey(), '!', code);
     assert.equal(maskOf(active.components.input.heldButtons), buttons[code] ?? 0, code);
     assert.equal(send('keyup', code, '!'), true, code);
     assert.equal(send('keyup', code, '!'), false, 'duplicate keyup');
@@ -385,18 +374,29 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   }
 
   assert.equal(send('keydown', 'NumpadEnter', 'Enter'), false);
-  assert.equal(send('keydown', 'F3', 'F3'), false);
+
+  for (const code of ['F3', 'F5', 'ControlLeft', 'ShiftRight', 'AltLeft', 'CapsLock']) {
+    assert.equal(send('keydown', code, code), false, code);
+  }
+
+  assert.equal(send('keydown', 'Numpad4', '4'), false);
+
+  // With Ctrl or Cmd a key is the browser's: the game neither stops it nor takes it.
+  for (const options of [{ ctrlKey: true }, { metaKey: true }]) {
+    assert.equal(send('keydown', 'KeyR', 'r', options), false);
+    assert.equal(send('keydown', 'ArrowLeft', 'ArrowLeft', options), false);
+  }
+
+  assert.equal(active.pollKey(), undefined);
+  assert.equal(maskOf(active.components.input.heldButtons), 0);
 
   for (const [code, key, options, expected] of [
     ['KeyQ', 'a', {}, 'A'],
     ['KeyQ', 'é', {}, 'é'],
-    ['KeyQ', '€', {}, 'KeyQ'],
-    ['KeyQ', '😀', {}, 'KeyQ'],
-    ['KeyQ', 'a', { altKey: true }, 'KeyQ'],
-    ['KeyQ', 'a', { ctrlKey: true, altKey: true }, '\x11'],
+    ['KeyQ', '€', {}, '€'],
+    ['KeyQ', 'œ', { altKey: true }, 'œ'],
     ['Enter', 'Enter', {}, '\r'],
     ['Backspace', 'Backspace', {}, '\b'],
-    ['Backspace', 'Backspace', { altKey: true }, 'Backspace'],
   ]) {
     send('keydown', code, key, options);
     assert.equal(active.pollKey(), expected);

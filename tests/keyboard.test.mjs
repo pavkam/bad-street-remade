@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { ButtonSet } from '../dist/game/input/control-button.js';
+import { ButtonSet } from '../dist/game/input.js';
 import { maskOf } from './adapters/buttons.mjs';
 import { pendingKeys } from './adapters/engine-views.mjs';
 import { keyboardSteps, scanCodes } from './replays/keyboard-cases.mjs';
@@ -28,7 +28,28 @@ function menuValueOf(key) {
   return key.length === 1 ? key.charCodeAt(0) : scanCodes[key] | NAMED_KEY;
 }
 
-/** The answers of the game's keyboard to the steps, in the original's format. */
+const MODIFIERS = /^(Control|Shift|Alt)|^CapsLock$/;
+const NUMBER_PAD_BUTTONS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Numpad5']);
+const DOS_KEY_BUFFER = 15;
+
+/**
+ * Whether a page can produce this press. The original's keyboard had three things a browser has not: the
+ * number pad typed a digit with its arrows (and the game ignored it there), a modifier arrived as a key,
+ * and presses past the fifteenth were lost. Ctrl-X is the page's own (tests/browser-game.test.mjs).
+ */
+function canHappen(key, character, pressesSincePoll) {
+  return !(
+    MODIFIERS.test(key) ||
+    character === '\x18' ||
+    (NUMBER_PAD_BUTTONS.has(key) && character !== undefined && character !== '5') ||
+    pressesSincePoll >= DOS_KEY_BUFFER
+  );
+}
+
+/**
+ * The answers of the game's keyboard to the steps, in the original's format; undefined for a poll after a
+ * press that a page cannot produce (it is left out).
+ */
 function play() {
   const game = new GameComponents();
   const answers = [];
@@ -42,32 +63,45 @@ function play() {
   // The original starts at the menu with every control released.
   game.input.heldButtons = ButtonSet.none;
 
+  let presses = 0;
+  let leftOut = false;
+
   for (const [step, key, character] of keyboardSteps()) {
     if (step === 'press') {
-      game.keyboard.press(key, character);
+      if (canHappen(key, character, presses++)) {
+        game.keyboard.press(key, character);
+      } else {
+        leftOut = true;
+      }
     } else if (step === 'release') {
       game.keyboard.release(key);
     } else {
-      const polled = game.keyboard.pollKeys(speaker);
+      const answer = [
+        menuValueOf(game.keyboard.pollKeys(speaker)),
+        ALL_BUTTONS ^ maskOf(game.input.heldButtons),
+        game.audio.soundEnabled ? ON : 0,
+        game.audio.musicEnabled ? ON : 0,
+        silences,
+        pendingKeys(game.keyboard),
+      ].join(' ');
 
-      answers.push(
-        polled.exited
-          ? `exit ${pendingKeys(game.keyboard)}`
-          : [
-              menuValueOf(polled.key),
-              ALL_BUTTONS ^ maskOf(game.input.heldButtons),
-              game.audio.soundEnabled ? ON : 0,
-              game.audio.musicEnabled ? ON : 0,
-              silences,
-              pendingKeys(game.keyboard),
-            ].join(' '),
-      );
+      answers.push(leftOut ? undefined : answer);
+      presses = 0;
+      leftOut = false;
     }
   }
 
   return answers;
 }
 
-test(`keyboard polls, hotkeys and Ctrl-X are the original's`, () => {
-  assert.deepEqual(play(), fixture[RECORDED_HALF]);
+test("keyboard polls and hotkeys are the original's, for every press a page can produce", () => {
+  const answers = play();
+  const compared = answers.filter((answer) => answer !== undefined);
+
+  assert.equal(answers.length, fixture[RECORDED_HALF].length);
+  assert.ok(compared.length > 160, String(compared.length));
+  assert.deepEqual(
+    compared,
+    fixture[RECORDED_HALF].filter((_, index) => answers[index] !== undefined),
+  );
 });

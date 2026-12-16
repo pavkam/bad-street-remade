@@ -65,6 +65,10 @@ export function workspaceStateOf(game) {
   const out = {};
 
   flatten(game.input, 'input', out, 0);
+  // The demo's player is its own object now; the fixtures kept its gesture with the input.
+  const { pollsLeft: demoPollsRemaining, held: heldDemoButtons } = game.demoPlayer;
+
+  flatten({ demoPollsRemaining, heldDemoButtons }, 'input', out, 0);
   // The values that actors of one kind share were recorded under the name of the kind they belong to.
   const { shared } = game.cast;
 

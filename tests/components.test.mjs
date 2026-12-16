@@ -1,4 +1,3 @@
-import { ButtonSet } from '../dist/game/input/control-button.js';
 import { maskOf } from './adapters/buttons.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -57,7 +56,7 @@ test('player switching exchanges complete records and preserves the original pro
   assert.deepEqual(session.mode, { kind: 'attract' });
 });
 
-test('keyboard buffering retains held controls on overflow and queued keys after Ctrl-X', () => {
+test('a poll gives the last press, works every hotkey and leaves the held buttons alone', () => {
   const game = new GameComponents();
   const { keyboard } = game;
   let silences = 0;
@@ -68,32 +67,27 @@ test('keyboard buffering retains held controls on overflow and queued keys after
       },
     });
 
-  game.input.heldButtons = ButtonSet.none;
   keyboard.press('Enter', '\r');
   keyboard.press('Numpad5', '5');
   keyboard.release('Enter');
   assert.equal(maskOf(game.input.heldButtons), 0);
-  assert.deepEqual(poll(), { exited: false, key: '5' });
+  assert.equal(poll(), '5');
 
   for (let count = 0; count < 15; count++) {
     keyboard.press('F1');
   }
 
-  keyboard.press('ArrowLeft', '3');
   keyboard.press('F2');
-  assert.equal(pendingKeys(keyboard), 15);
+  keyboard.press('ArrowLeft');
+  assert.equal(pendingKeys(keyboard), 17);
   assert.equal(maskOf(game.input.heldButtons), 4);
-  assert.deepEqual(poll(), { exited: false, key: 'F1' });
-  assert.equal(silences, 15);
+  assert.equal(poll(), 'ArrowLeft');
+  assert.equal(silences, 16);
+  assert.equal(game.audio.soundEnabled, false);
+  assert.equal(game.audio.musicEnabled, false);
   keyboard.release('ArrowLeft');
   keyboard.press('KeyA', 'a');
   keyboard.press('KeyZ', 'z');
-  assert.deepEqual(poll(), { exited: false, key: 'Z' });
-  keyboard.press('ControlLeft');
-  keyboard.press('KeyX', '\x18');
-  keyboard.press('F2');
-  assert.deepEqual(poll(), { exited: true });
-  assert.equal(pendingKeys(keyboard), 1);
-  assert.deepEqual(poll(), { exited: false, key: 'F2' });
-  assert.equal(silences, 16);
+  assert.equal(poll(), 'Z');
+  assert.equal(poll(), undefined);
 });
