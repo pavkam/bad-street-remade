@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ScorePlayer } from '../dist/game/audio/score-player.js';
+import { PlayingPart } from '../dist/game/audio/playing-part.js';
 import { GameComponents } from '../dist/game/components.js';
 import { NOMINAL_TICKS_PER_SECOND } from '../dist/game/units.js';
 import score from '../dist/game/audio/compiled-score.js';
@@ -71,27 +72,45 @@ test('every isolated tone selects the original voice and yields the recorded ori
   }
 });
 
-test('original half-steps retain pitch, note zero, gate, release and modulation', () => {
+test('original half-steps retain pitch, note zero, gate, release and modulation', (t) => {
   let previous;
   let game;
+  // A part keeps no note name; the recording does, so the name is taken from the event it starts.
+  const notes = new WeakMap();
+  const { startNote } = PlayingPart.prototype;
+
+  t.mock.method(PlayingPart.prototype, 'startNote', function (event, lead) {
+    notes.set(this, event.kind === 'tone' ? event.name : 'hold');
+    startNote.call(this, event, lead);
+  });
 
   for (const row of read('phrasing.tsv').trimEnd().split('\n')) {
     const [cue, track, step, ...originalState] = row.split('\t').map(Number);
 
     if (cue !== previous) {
       game = new GameComponents();
+      // The notes the effects' voices were parked on.
+      notes.set(game.audio.effects.arpeggio, 'C');
+      notes.set(game.audio.effects.pulse, 'A');
       startCue(game.audio, cue);
       previous = cue;
     }
 
     game.audio.advanceStep();
-    const t = [...Object.values(game.audio.music), ...Object.values(game.audio.effects)][track];
+    const part = [...Object.values(game.audio.music), ...Object.values(game.audio.effects)][track];
 
     const [note, target, pitch, gate, remaining, released, articulation] = originalState;
     const names = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
     assert.deepEqual(
-      [t.note, t.targetHz, t.frequencyHz, t.gateOpen, t.remainingSteps, t.legato],
+      [
+        notes.get(part) ?? 'hold',
+        part.targetHz,
+        part.frequencyHz,
+        part.gateOpen,
+        part.remainingSteps,
+        part.legato,
+      ],
       [
         names[note],
         target * hertzPerUnit,
