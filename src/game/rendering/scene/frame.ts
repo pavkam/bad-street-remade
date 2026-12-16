@@ -17,7 +17,7 @@ import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffe
 import type { BackgroundWorld } from './background.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { EntityMotion } from '../../entities/motion.js';
-import type { EntityPool } from '../../entities/pool.js';
+import { type EntityPool, hasActed } from '../../entities/pool.js';
 import type { StreetRoom } from '../../entities/street-room.js';
 import type { SceneRenderer } from './renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
@@ -115,7 +115,7 @@ export class SceneFrames {
 
     const firstOwner = renderer.edgeMask.propHolder;
 
-    if (firstOwner !== undefined && requiredAt(entities.items, firstOwner).actionLockTicks === 0) {
+    if (firstOwner !== undefined && hasActed(requiredAt(entities.items, firstOwner))) {
       // The anchor lies one band above the owner's row (a byte, as the geometry pin records it).
       renderer.firstBandY = toByte(
         requiredAt(entities.items, firstOwner).seen.height - PROP_ANCHOR_ABOVE_OWNER,
