@@ -17,7 +17,7 @@ function cellBeforeBar(ordinal, lives) {
   return playerPanel(ordinal).livesRight - MAX_LIVES - Number(lives > 0) - 1;
 }
 
-export function traceHud() {
+export function traceHud(afterCall) {
   const game = new GameComponents(() => 0);
   const { session, hud, entities, renderer } = game;
   let rectangles = [];
@@ -35,6 +35,7 @@ export function traceHud() {
       result ?? null,
     ]);
     rectangles = [];
+    afterCall?.(label, game);
   };
 
   const setScore = (score) => {

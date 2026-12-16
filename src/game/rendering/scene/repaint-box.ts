@@ -1,5 +1,5 @@
 import { hudLayout } from '../../ui/hud-layout.js';
-import { gaugeCells, type HudShown } from '../../ui/hud-shown.js';
+import { gaugeSegments, type HudShown } from '../../ui/hud-shown.js';
 import { Screen } from '../screen.js';
 import { TileGrid } from '../video-format.js';
 import { EMPTY_BOX } from './view.js';
@@ -85,7 +85,7 @@ export class RepaintBox {
     const lastColumn = Math.floor(
       (Math.min(box.right, Screen.columns) - 1) / TileGrid.SceneTileWidth,
     );
-    const drawn = gaugeCells(this.hud.opponentGauge);
+    const drawn = gaugeSegments(this.hud.opponentGauge);
 
     for (let segment = 0; segment < GAUGE.count; segment++) {
       const cell = GAUGE.first + segment;
@@ -93,8 +93,7 @@ export class RepaintBox {
       const column = cell % TileGrid.Columns;
 
       if (row >= firstRow && row <= lastRow && column >= firstColumn && column <= lastColumn) {
-        this.hud.opponentShown.glyphs[segment] = drawn.glyphs[segment] ?? 0;
-        this.hud.opponentShown.inks[segment] = drawn.inks[segment] ?? 0;
+        this.hud.opponentShown[segment] = drawn[segment] ?? 'empty';
       }
     }
   }

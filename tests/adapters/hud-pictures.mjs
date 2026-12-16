@@ -1,0 +1,33 @@
+// The composed pixels of the status panel's rows after every call of the HUD trace (hud-trace.mjs).
+import { createHash } from 'node:crypto';
+import { traceHud } from './hud-trace.mjs';
+import { BUNDLED_ARTWORK } from '../../dist/resources.js';
+import { composePicture } from '../../dist/game/rendering/scene/compose.js';
+import { createVideoBuffers } from '../../dist/game/rendering/video-buffers.js';
+import { hudLayout } from '../../dist/game/ui/hud-layout.js';
+import { Screen } from '../../dist/game/rendering/screen.js';
+
+/** The digest of the panel's rows of the composed picture after each call, by the call's label. */
+export function panelPictures() {
+  const pictures = {};
+  const buffers = createVideoBuffers();
+  let renderer;
+
+  traceHud((label, game) => {
+    renderer = game.renderer;
+
+    // The game builds the panel's template (its words, blank ink) before any of its calls draw.
+    if (label === 'backdrop') {
+      game.scenes.buildHudTileTemplate();
+    }
+
+    renderer.glyphs = BUNDLED_ARTWORK.glyphs;
+    composePicture(renderer, new Map(), buffers);
+
+    const rows = buffers.video.subarray(0, hudLayout.panel.bottom * Screen.width);
+
+    pictures[label] = createHash('sha256').update(rows).digest('hex');
+  });
+
+  return pictures;
+}

@@ -3,7 +3,6 @@ import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
 import { type DrawnLivesBar, HudView } from '../ui/hud-view.js';
 import { screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { isNoScore } from './score-value.js';
-import { PlayerOrdinal } from './player-ordinal.js';
 import { GameParameters } from '../parameters.js';
 
 import type { PlayerSession } from './players.js';
@@ -77,7 +76,12 @@ export class GameHud {
     const panel = playerPanel(player);
 
     this.game.labels.turnPlayer = player;
-    this.game.renderer.hudShown.turnPlayer = player;
+    const { hudShown } = this.game.renderer;
+
+    if (panel !== undefined) {
+      hudShown.turnLabels[panel === hudLayout.playerOne ? 0 : 1] = true;
+    }
+
     drawScreenText(
       this.game,
       screenText.playerTurn,
@@ -87,14 +91,16 @@ export class GameHud {
 
     // The second panel's turn cells are the leader's initials' cells: what is drawn there last shows.
     if (panel === hudLayout.playerTwo) {
-      this.game.renderer.hudShown.leaderName = undefined;
+      hudShown.leaderName = undefined;
     }
 
     if (this.game.session.isTwoPlayerGame) {
       const other = panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne;
 
+      hudShown.turnLabels[other === hudLayout.playerOne ? 0 : 1] = false;
+
       if (other === hudLayout.playerTwo) {
-        this.game.renderer.hudShown.leaderName = undefined;
+        hudShown.leaderName = undefined;
       }
 
       drawScreenText(this.game, screenText.blankPlayerTurn, other.turn);
@@ -229,8 +235,8 @@ export class GameHud {
     }
 
     // The leader's initials stand where the second player's turn label does, and cover it.
-    if (this.game.renderer.hudShown.turnPlayer === PlayerOrdinal.Second) {
-      this.game.renderer.hudShown.turnPlayer = undefined;
+    if (this.game.renderer.hudShown.turnLabels[1]) {
+      this.game.renderer.hudShown.turnLabels[1] = false;
     }
 
     this.game.renderer.hudShown.leaderName = this.game.labels.leaderName;
@@ -252,6 +258,8 @@ export class GameHud {
       this.drawLivesOn(hudLayout.playerTwo, session.alternate.lives);
     } else {
       drawScreenText(this.game, screenText.blankPanel, hudLayout.singlePlayerBlank);
+      // The blank covers the second panel's lives bar.
+      this.game.renderer.hudShown.lives[1] = undefined;
     }
 
     this.drawLivesOn(hudLayout.playerOne, session.active.lives);
