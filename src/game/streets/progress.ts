@@ -14,14 +14,11 @@ export function streetLengthColumns(street: StreetDefinition): number {
   return street.scenery.endColumn;
 }
 
-/** A position's percent is of the street's whole length, which is this many percent. */
-const WHOLE_STREET_PERCENT = 100;
-
 /**
  * The world column of a position. Percentages carry two decimals, so rounding to the nearest column
- * (`round(length * percent / WHOLE_STREET_PERCENT)`) reproduces every authored column: the error of a two-decimal
+ * (`round(length * percent / 100)`) reproduces every authored column: the error of a two-decimal
  * percentage is at most 0.005% of a street, about a hundredth of a column.
  */
 export function columnAt(street: StreetDefinition, position: StreetPosition): number {
-  return Math.round((streetLengthColumns(street) * position.percent) / WHOLE_STREET_PERCENT);
+  return Math.round((streetLengthColumns(street) * position.percent) / 100);
 }
