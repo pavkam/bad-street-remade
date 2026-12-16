@@ -90,8 +90,8 @@ export interface ActorControl {
    * the signal had been taken.
    */
   interruptRequested: boolean;
-  /** The death response: none chosen, chosen for when nothing may interrupt, chosen and started or starting. */
-  death: 'none' | 'queued' | 'immediate';
+  /** The death response has started, or is starting in this update: nothing else may start. */
+  dying: boolean;
   resumeSelection: ActionSelection | null;
   linkedIdentity: ActionIdentity | null;
 }
@@ -102,7 +102,7 @@ export function createActorControl(): ActorControl {
     next: null,
     pending: null,
     interruptRequested: false,
-    death: 'none',
+    dying: false,
     resumeSelection: null,
     linkedIdentity: null,
   };
