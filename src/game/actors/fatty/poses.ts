@@ -6,13 +6,13 @@ import { poseSheet } from '../shared/pose-sheet.js';
 export const sheet = poseSheet(
   'fatty',
   {
-    WalkWide: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 2 },
-    WalkUpright: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 6 },
-    WalkForward: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 2 },
-    WalkBent: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 6 },
-    StrikeReady: { anchor: 48, hurt: body(Span.broad, Band.standing) },
-    Grounded: { anchor: 48, hurt: body(Span.broad, Band.low) },
-    BellyStrike: { anchor: 48, hurt: body(Span.broad, Band.standing) },
+    WalkWide: { bearing: 2 },
+    WalkUpright: { bearing: 6 },
+    WalkForward: { bearing: 2 },
+    WalkBent: { bearing: 6 },
+    StrikeReady: {},
+    Grounded: { hurt: body(Span.broad, Band.low) },
+    BellyStrike: {},
   },
   {
     stance: 'WalkWide',
@@ -22,6 +22,8 @@ export const sheet = poseSheet(
     grounded: 'Grounded',
     reel: 'BellyStrike',
   },
+  undefined,
+  { common: { anchor: 48, hurt: body(Span.broad, Band.standing) } },
 );
 
 export const poses = {

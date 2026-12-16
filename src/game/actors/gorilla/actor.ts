@@ -177,17 +177,17 @@ export class GorillaActor extends CombatantActor {
   }
 
   /** The gorilla's blow lands as it touches down: the frame shakes briefly. */
-  requestBlowResponse(): void {
+  private requestBlowResponse(): void {
     this.game.renderer.response.requestShake();
   }
 
   /** Whether the player is close enough for the projectile attack. */
-  isPlayerWithinProjectileRange(): boolean {
+  private isPlayerWithinProjectileRange(): boolean {
     return this.horizontalPlayerDistance() < choices.projectileRange;
   }
 
   /** Whether the player is close enough to leap at. */
-  isPlayerWithinLeapRange(): boolean {
+  private isPlayerWithinLeapRange(): boolean {
     return this.horizontalPlayerDistance() < choices.leapRange;
   }
 }

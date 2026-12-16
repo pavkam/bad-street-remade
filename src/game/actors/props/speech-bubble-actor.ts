@@ -53,11 +53,11 @@ export class SpeechBubbleActor extends EffectActor {
     yield this.remove();
   }
 
-  placeAtBubbleHeight(): void {
+  private placeAtBubbleHeight(): void {
     this.state.y = STREET_LINE_ROW - GameParameters.effects.speechBubbleStartHeight;
   }
 
-  placeBesidePlayer(): number {
+  private placeBesidePlayer(): number {
     const player = this.game.entities.player;
 
     this.state.x = player.x + GameParameters.effects.speechBubbleOffsetUnits;
