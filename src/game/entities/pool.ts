@@ -124,15 +124,15 @@ export interface Entity {
   shownPose: Pose | undefined;
   /**
    * The actor this one is linked to: its attacker, spawner or last broadcaster, or the player. Set
-   * only through `Actor.linkedTo`, which a scalper overrides to keep its `linkCount` as the original did.
+   * only through `Actor.linkedTo`, which a scalper overrides to keep its `hadEncounter` as the original did.
    */
   linked: Entity | undefined;
   /**
-   * A scalper's count of encounters with the player; undefined for every other actor. The original
-   * keeps it in the same byte as the link, so every link written into a scalper also sets this to the
-   * slot linked to (see ScalperActor.linkedTo).
+   * Whether a scalper has had an encounter with the player; undefined for every other actor. The
+   * original counts them in the same byte as the link, so every link written into a scalper also
+   * sets this (a slot above 0 reads as an encounter; see ScalperActor.linkedTo).
    */
-  linkCount: number | undefined;
+  hadEncounter: boolean | undefined;
   linkedState: LinkedState;
   actionLockTicks: number;
   /**
@@ -171,7 +171,11 @@ export interface Entity {
    * first countdown or a reset. Motion moves the actor by the whole frame's distance then.
    */
   frameStarted: boolean;
-  /** The artwork variant held before the last replacement; replaceAsset('previous') returns to it. */
+  /**
+   * The artwork variant held before the last replacement; replaceAsset('previous') returns to it. It is
+   * a field because actions that start after the borrowing one is gone read it, and after the fatty's
+   * restore it names the held variant again (the original's quirk).
+   */
   previousArtwork: AssetVariantDefinition | undefined;
   /** The hit that last struck this actor; undefined until one has. */
   struckBy: InteractionDefinition | undefined;
@@ -230,7 +234,7 @@ export class EntityPool {
     shownPose: INITIAL_POSE,
     // Set to the first slot's record in the constructor, once all five exist.
     linked: undefined,
-    linkCount: undefined,
+    hadEncounter: undefined,
     linkedState: LinkedState.Released,
     actionLockTicks: 0,
     target: undefined,
