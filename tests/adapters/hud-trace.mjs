@@ -155,12 +155,12 @@ export function traceHud(afterCall) {
   for (const count of [1, 2]) {
     session.mode = { kind: 'players', count };
     session.clock.secondsRemaining = 45;
-    game.match.startGame();
+    game.match.startGame(game.match.players.mode);
     note(`start of a ${count}-player game`, [session.active.lives, session.alternate.lives]);
   }
 
   session.mode = { kind: 'attract' };
-  game.match.startGame();
+  game.match.startGame(game.match.players.mode);
   note('start of the attract demo');
 
   return trace;

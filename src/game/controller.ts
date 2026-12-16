@@ -247,8 +247,13 @@ export class BadstrGame {
       state.renderer.response.holdStreetEdge();
       state.hud.resetClockFlash();
       state.audio.playMusic();
-      await this.menu.run();
-      state.match.startGame();
+      const choice = await this.menu.run();
+
+      if (choice.kind === 'attract') {
+        this.attract.begin();
+      }
+
+      state.match.startGame(choice);
       await this.stagePlay.playStages();
     }
   }
@@ -261,6 +266,6 @@ export class BadstrGame {
     state.session.offerOpeningStreets();
     state.session.playGame(1);
     state.scenes.initializeSceneResourceAndHudTemplate();
-    state.match.startGame();
+    state.match.startGame(state.session.mode);
   }
 }

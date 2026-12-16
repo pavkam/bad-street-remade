@@ -397,7 +397,7 @@ function sessionInitialization() {
     setScore(session.active, 0x12_3456);
     setScore(session.alternate, 0x65_4321);
     setSeconds(session, 321);
-    game.match.startGame();
+    game.match.startGame(game.match.players.mode);
     rows.push([
       players,
       session.active.lives,

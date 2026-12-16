@@ -271,8 +271,8 @@ PlayerSession.prototype.switchPlayerState = function switchAndCopyDigit() {
   return switched;
 };
 
-PlayerSession.prototype.startGame = function startAndClearRecords() {
-  startGame.call(this);
+PlayerSession.prototype.startGame = function startAndClearRecords(mode) {
+  startGame.call(this, mode);
 
   for (const record of this.players) {
     passedRecords.set(record, false);
