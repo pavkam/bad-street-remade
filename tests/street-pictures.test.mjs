@@ -19,7 +19,7 @@ for (const profile of ['cga', 'ega']) {
         picture,
       );
       assert.deepEqual([picture.width, picture.height], [928, 168]);
-      assert.deepEqual(Buffer.from(composedPixels(picture)), readStreet(profile, entry));
+      assert.deepEqual(Buffer.from(composedPixels(picture)), readStreet(entry));
     });
   }
 }
@@ -37,14 +37,14 @@ for (const filename of readdirSync(directory).filter((file) => file.endsWith('.j
 
   for (const profile of ['cga', 'ega']) {
     test(`every ${filename} ${profile} checkpoint uses the authored pixels over its full reachable street`, () => {
-      const base = readImage(layout.images[profile], layout.size);
+      const base = readImage(layout.image, layout.size);
 
       for (const [checkpoint, entry] of Object.values(layout.entries).entries()) {
         const expected = Buffer.from(base);
 
         if (entry.patch) {
           const patch = entry.patch;
-          const overlay = readImage(patch.images[profile], patch);
+          const overlay = readImage(patch.image, patch);
 
           for (let row = 0; row < patch.height; row++) {
             overlay.copy(
