@@ -117,12 +117,23 @@ const OPAQUE = 255;
 const hex = (rgb) => `#${rgb.toString(16).padStart(6, '0')}`;
 
 /**
- * A sprite picture drawn as a PNG in the sixteen colours of the sprite palette (`egaColours`, 0xRRGGBB
- * each, in palette order): a pixel is the index of its colour, and a transparent pixel (or the first
- * colour, black, which the sprites use as their transparent colour) is index 0. A pixel of any other
- * colour stops with the file, the pixel, the colour and the sixteen that are allowed.
+ * The colours of a sprite picture's palette, in palette order, as 0xRRGGBB: what a shipped sprite's
+ * bitmap holds (the game draws index i in the ink `EGA_SPRITE_INKS[i]`). Index 3 is a second black
+ * that is drawn, and 12 and 13 are the same red.
  */
-export function decodeSpritePng(bytes, file, egaColours) {
+export const SPRITE_PALETTE_RGB = [
+  0x000000, 0x0000aa, 0x00aa00, 0x000000, 0xaa0000, 0xaa00aa, 0xaa5500, 0xaaaaaa, 0x555555,
+  0x5555ff, 0x55ff55, 0x55ffff, 0xff5555, 0xff5555, 0xffff55, 0xffffff,
+];
+
+/**
+ * A sprite picture drawn as a PNG in the sixteen colours of the sprite palette
+ * (`SPRITE_PALETTE_RGB`): a pixel is the first palette index of its colour, and a transparent pixel
+ * (or black, which the first index stands for) is index 0. A pixel of any other colour stops with the
+ * file, the pixel, the colour and the sixteen that are allowed.
+ */
+export function decodeSpritePng(bytes, file) {
+  const egaColours = SPRITE_PALETTE_RGB;
   let png;
 
   try {

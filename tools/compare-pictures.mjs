@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { replay } from '../tests/replays/controller.mjs';
 import { scenarios } from '../tests/replays/scenarios.mjs';
+import { PROFILES } from '../tests/graphics.mjs';
 
 const [command, directory, ...wanted] = process.argv.slice(2);
 const random = JSON.parse(readFileSync(new URL('../tests/replays/random.json', import.meta.url)));
@@ -26,7 +27,7 @@ for (const scenario of scenarios) {
     continue;
   }
 
-  for (const graphics of ['cga', 'ega']) {
+  for (const graphics of PROFILES) {
     const tape = random[scenario.id];
     const file = `${directory}/${scenario.id}-${graphics}.json`;
     const digests = [];
@@ -34,7 +35,6 @@ for (const scenario of scenarios) {
 
     await replay(
       scenario,
-      graphics,
       () => tape[draws++][2],
       () => {},
       undefined,

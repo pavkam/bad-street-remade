@@ -12,7 +12,7 @@ import { FROZEN_STAGE_CARD_UPDATES } from '../adapters/recorded/frozen-stage-car
 export const FROZEN_CARD_EXTRA_FRAMES =
   (FROZEN_STAGE_CARD_UPDATES - GameParameters.stage.startMessageUpdates) / UPDATES_PER_FRAME;
 
-export async function openGame(page, profile, url = process.env.BADSTR_URL) {
+export async function openGame(page, url = process.env.BADSTR_URL) {
   // Seed only this browser context, before the shipped module or its audio code runs.
   await page.addInitScript(() => {
     let state = 0xbad5;
@@ -40,15 +40,12 @@ export async function openGame(page, profile, url = process.env.BADSTR_URL) {
   await page.goto(url);
   await page.clock.pauseAt(new Date('2000-01-01T13:00:00Z'));
   const play = page.getByRole('button', { name: 'Play' });
-  const graphics = page.getByRole('combobox', { name: 'Graphics mode' });
   const canvas = page.locator('#game');
 
   await expect(play).toBeEnabled();
-  await graphics.selectOption(profile);
   await play.click();
   await expect(canvas).toBeFocused();
   await expect(play).toBeHidden();
-  await expect(graphics).toBeDisabled();
 
   return canvas;
 }

@@ -24,12 +24,11 @@ export async function soundTapes() {
 }
 
 /** The runs (as text) of a tape in one profile on the game, given the original's random draws as `drawRandom`. */
-export async function replaySoundFrames(input, graphics, drawRandom) {
+export async function replaySoundFrames(input, drawRandom) {
   const watcher = soundWatcher();
 
   await replayInput(
     input,
-    graphics,
     drawRandom,
     () => {},
     watcher.inspectFrame,
