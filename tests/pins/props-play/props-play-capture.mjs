@@ -19,7 +19,7 @@ const HIGH = (limit) => limit - 1;
 function poseName(entity) {
   return entity.selectedPose === undefined || entity.selectedPose === null
     ? '-'
-    : entity.selectedPose.image.split('/').pop().replace('.bmp', '');
+    : entity.selectedPose.image.split('/').pop();
 }
 
 /** One update's row: the thrown object (if any), the player, the score and the sound being played. */

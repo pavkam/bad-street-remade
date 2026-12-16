@@ -13,7 +13,7 @@ export const speechBubbleSheet = poseSheet(
     RiderCrouched: {
       anchor: 96,
       hurt: { near: 70, far: 80, floor: 40, ceiling: 110 },
-      picture: 'motorcyclist/ride-crouched.bmp',
+      picture: 'motorcyclist/ride-crouched',
     },
   },
   { recoveryHidden: 'RiderCrouched', recoveryRide: 'Exclamation', recoveryCrouched: 'NiceDog' },
@@ -59,12 +59,12 @@ const invisibleProjectileSheet = poseSheet(
       anchor: 48,
       hurt: { near: 14, far: 32, floor: 76, ceiling: 116 },
       bearing: 4,
-      picture: 'scalper/walk-upright.bmp',
+      picture: 'scalper/walk-upright',
     },
     ScalperWide: {
       anchor: 48,
       hurt: { near: 8, far: 26, floor: 74, ceiling: 122 },
-      picture: 'scalper/walk-wide.bmp',
+      picture: 'scalper/walk-wide',
     },
   },
   { thrownFirst: 'Hidden', thrownSecond: 'ScalperUpright', fuseBlast: 'ScalperWide' },
