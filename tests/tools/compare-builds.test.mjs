@@ -18,7 +18,7 @@ import test from 'node:test';
 const MUTATION_SEEDS = 2;
 const AGREEMENT_SEEDS = 3;
 const UNIT_SEEDS = 2;
-const root = new URL('../', import.meta.url).pathname;
+const root = new URL('../../', import.meta.url).pathname;
 const TRANSFORM = 'dist/game/actors/combat/transform.js';
 
 function copyOfBuild(directory) {
