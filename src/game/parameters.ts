@@ -168,14 +168,14 @@ const parameters = {
     recoveryRestartWaitSteps: 11,
     /** A speech bubble drifts this many steps each way. */
     speechBubbleDriftSteps: 9,
-    /** The row a speech bubble is drawn at. */
-    speechBubbleStartRow: 143,
+    /** How far above the street line a speech bubble starts. */
+    speechBubbleStartHeight: 84,
     /** How far right of the player (in world units) a speech bubble appears. */
     speechBubbleOffsetUnits: 24,
     /** The row of the top of the play area: a flying piece that has risen above it is out of play (rows count down the screen). */
     ceilingRow: 20,
-    /** The row past which a thrown pickup turns. */
-    pickupTurnRow: 70,
+    /** The height above the street line below which a thrown pickup turns. */
+    pickupTurnHeight: 157,
   },
 
   entities: {
