@@ -117,10 +117,11 @@ export function scheduleDigest(level, entry, path) {
     spawned = 0;
     advance(count);
     const encounter = game.stage.encounter;
-    const actors = game.entities.items.map(({ role, health, timeoutTrigger, x, y }) => [
+    const actors = game.entities.items.map(({ role, health, timedOut, x, y }) => [
       roleByte(role),
       health,
-      timeoutTrigger,
+      // The digest was recorded with the flag as the byte the original held.
+      timedOut ? 1 : 0,
       x,
       y,
     ]);
