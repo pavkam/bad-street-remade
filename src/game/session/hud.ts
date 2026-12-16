@@ -3,6 +3,7 @@ import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
 import { type DrawnLivesBar, HudView } from '../ui/hud-view.js';
 import { screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { isNoScore } from './score-value.js';
+import { PlayerOrdinal } from './player-ordinal.js';
 import { GameParameters } from '../parameters.js';
 
 import type { PlayerSession } from './players.js';
@@ -84,12 +85,19 @@ export class GameHud {
       hudInk.text,
     );
 
+    // The second panel's turn cells are the leader's initials' cells: what is drawn there last shows.
+    if (panel === hudLayout.playerTwo) {
+      this.game.renderer.hudShown.leaderName = undefined;
+    }
+
     if (this.game.session.isTwoPlayerGame) {
-      drawScreenText(
-        this.game,
-        screenText.blankPlayerTurn,
-        (panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne).turn,
-      );
+      const other = panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne;
+
+      if (other === hudLayout.playerTwo) {
+        this.game.renderer.hudShown.leaderName = undefined;
+      }
+
+      drawScreenText(this.game, screenText.blankPlayerTurn, other.turn);
     }
   }
 
@@ -141,6 +149,8 @@ export class GameHud {
 
   private clearOpponentStaminaPanel(): void {
     drawScreenText(this.game, screenText.blankPanel, hudLayout.opponentLabel);
+    this.game.renderer.hudShown.opponentLabelShown = false;
+    this.game.renderer.hudShown.opponentGauge.framed = false;
     this.opponent = undefined;
     this.previousOpponent = undefined;
   }
@@ -186,6 +196,7 @@ export class GameHud {
       }
 
       drawScreenText(this.game, screenText.opponentLabel, 0, hudInk.text);
+      this.game.renderer.hudShown.opponentLabelShown = true;
       this.view.showStaminaFrame(hudLayout.stamina.opponent);
     }
 
@@ -217,6 +228,12 @@ export class GameHud {
       this.game.labels.leaderName = leader.name;
     }
 
+    // The leader's initials stand where the second player's turn label does, and cover it.
+    if (this.game.renderer.hudShown.turnPlayer === PlayerOrdinal.Second) {
+      this.game.renderer.hudShown.turnPlayer = undefined;
+    }
+
+    this.game.renderer.hudShown.leaderName = this.game.labels.leaderName;
     drawScreenText(this.game, screenText.leader, 0, hudInk.text);
   }
 
