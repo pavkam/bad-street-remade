@@ -21,7 +21,7 @@ export function describe({ standing }) {
 }
 
 export function newRoom() {
-  const game = new GameComponents(() => 0);
+  const game = new GameComponents({ randomInteger: () => 0 });
 
   game.spawner.resetEntityPool();
 

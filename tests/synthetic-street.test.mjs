@@ -109,7 +109,7 @@ for (const [checkpoint, advance] of [
 }
 
 test('finishing street 10 enters the synthetic street, which loops to street 6', () => {
-  const game = new GameComponents(() => 0, { streets });
+  const game = new GameComponents({ randomInteger: () => 0, streets });
 
   game.session.active.streetId = 10;
   game.session.advanceStageState();

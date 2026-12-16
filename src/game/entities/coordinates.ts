@@ -1,5 +1,3 @@
-import { BYTE_MASK } from '../encoding.js';
-
 /*
  * The wrap rules of positions. A position quantity (a pose anchor, an artwork width, a projected
  * position, an interaction reach) and a row (`y` and every height) wraps around the page after 256
@@ -26,8 +24,10 @@ export function fromFractions(fractions: number): number {
   return fractions / FRACTIONS_PER_UNIT;
 }
 
+/** A byte holds this many values; a pending step is kept in one (`wrapStep`). */
+const BYTE_VALUES = 256;
 /** The first stored value that stands for a negative step. */
-const HIGH_BIT = 0x80;
+const HIGH_BIT = BYTE_VALUES / 2;
 
 /**
  * A pending horizontal step (`horizontalDelta`) in world units: a whole number from -128 to 127.
@@ -36,9 +36,9 @@ const HIGH_BIT = 0x80;
  * step, except that a negative step moves one unit less far (see `pendingStepDistance`).
  */
 export function wrapStep(value: number): number {
-  const stored = value & BYTE_MASK;
+  const stored = value & (BYTE_VALUES - 1);
 
-  return stored >= HIGH_BIT ? stored - (BYTE_MASK + 1) : stored;
+  return stored >= HIGH_BIT ? stored - BYTE_VALUES : stored;
 }
 
 /**

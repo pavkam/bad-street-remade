@@ -85,7 +85,7 @@ test('a street of 95 seconds counts, takes its restart penalty and pays its bonu
     [0, 95],
     [1, 65],
   ]) {
-    const game = new GameComponents(undefined, { streets });
+    const game = new GameComponents({ streets });
 
     Object.assign(game.session.active, { streetId: first.id, checkpoint });
     game.session.startStageClock();
@@ -115,7 +115,7 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
     );
 
     for (const [checkpoint, { timePenaltySeconds: penalty = 0 }] of restartPoints.entries()) {
-      const game = new GameComponents(undefined, { streets: RECORDED_STREETS });
+      const game = new GameComponents({ streets: RECORDED_STREETS });
 
       Object.assign(game.session.active, { streetId: variant, checkpoint, stageNumber: 9 });
 
@@ -130,7 +130,7 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
 
     // A restart point the street does not have is an error, not another street's penalty; street 6
     // alone is entered at a third one, after street 5 or 10 (tests/clear-delay-death.test.mjs).
-    const game = new GameComponents(undefined, { streets: RECORDED_STREETS });
+    const game = new GameComponents({ streets: RECORDED_STREETS });
 
     Object.assign(game.session.active, { streetId: variant, checkpoint: restartPoints.length });
 

@@ -6,7 +6,7 @@ import { GameComponents } from '../../dist/game/components.js';
 import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
-  const game = new GameComponents(() => 0);
+  const game = new GameComponents({ randomInteger: () => 0 });
 
   game.spawner.resetEntityPool();
   game.session.active.streetId = variant;

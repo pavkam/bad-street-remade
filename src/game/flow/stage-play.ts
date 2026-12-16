@@ -38,7 +38,7 @@ type LifecycleOutcome = FlowStep | 'restart-stage';
 /** What a stage needs of the game: its drawing, waits and the stage components. */
 type StagePlayContext = Pick<
   BadstrGame,
-  | 'actions'
+  | 'actorServices'
   | 'boundary'
   | 'waitWithSceneUpdates'
   | 'renderFrame'
@@ -316,7 +316,7 @@ export class StagePlay {
    * picture has them, a step an action asked for is still theirs to take.
    */
   private advanceActors(): void {
-    this.state.actionFrames.advanceEntityActionFrames(this.game.actions);
+    this.state.actionFrames.advanceEntityActionFrames(this.game.actorServices);
     this.state.frames.showSelectedPoses();
     this.state.entities.actorsMovedSincePicture = true;
   }

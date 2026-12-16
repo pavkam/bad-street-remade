@@ -21,15 +21,15 @@ for (let level = 1; level <= 10; level++) {
     test(`street ${level}/${checkpoint} samples the DOS hit draws at every column and repeated stop`, () => {
       let draws = 0;
       const game = withSceneryDraws(
-        new GameComponents(
-          (bound) => {
+        new GameComponents({
+          randomInteger: (bound) => {
             assert.equal(bound, 100);
             draws++;
 
             return draws % bound;
           },
-          { panoramas: BUNDLED_ARTWORK.panoramas },
-        ),
+          panoramas: BUNDLED_ARTWORK.panoramas,
+        }),
       );
 
       Object.assign(game.session.active, { streetId: level, checkpoint });

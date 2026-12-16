@@ -68,7 +68,7 @@ The sources are listed below; tests import the same modules from the built `dist
 | `poseSheet`, `ReactionRole`                                                                                                                                                                                               | `src/game/actors/shared/pose-sheet.ts`                           |
 | `SoundCueId`                                                                                                                                                                                                              | `src/game/audio/sound-cues.ts`                                   |
 | `BuiltSounds` (the compiled sound folder)                                                                                                                                                                                 | `src/game/audio/cue-book.ts`                                     |
-| `requiredNamed`                                                                                                                                                                                                           | `src/game/encoding.ts`                                           |
+| `requiredNamed`                                                                                                                                                                                                           | `src/game/required.ts`                                           |
 | `IndexedBitmap`, `pictureRecord` (the page's pictures as a record)                                                                                                                                                        | `src/resources.ts`                                               |
 | `readPictureFolder`, `readSoundFolder` (Node: tests)                                                                                                                                                                      | `tools/build/picture-folder.mjs`, `tools/build/sound-folder.mjs` |
 | `ActorSize`, `StreetRoom`                                                                                                                                                                                                 | `src/game/entities/street-room.ts`                               |
@@ -590,7 +590,7 @@ const BRAWLER = {
     [BRAWLER_HIT]: { impact: Impact.Combination, height: 40, near: 24, far: 50, damage: 1 },
   },
 };
-new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
+new GameComponents({ randomInteger: random, families: [...FAMILIES, BRAWLER] });
 ```
 
 - **Names.** A family brings its own names and says `'hopper'` where the shipped game says `EntityKind.Mafioso`:

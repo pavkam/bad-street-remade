@@ -26,5 +26,5 @@ export function recordedRestartPointStreets() {
 
 /** A game whose streets have the recorded penalties at checkpoints 0 to 7. */
 export function gameWithRecordedPenalties(random) {
-  return new GameComponents(random, { streets: recordedRestartPointStreets() });
+  return new GameComponents({ randomInteger: random, streets: recordedRestartPointStreets() });
 }

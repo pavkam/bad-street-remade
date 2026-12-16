@@ -44,10 +44,12 @@ test('chance(percent) is the draw being at least 200 - 2 * percent, one draw eac
   for (const percent of [0, 1, 5, 20, 25, 45, 50, 55, 75, 90, 99, 100]) {
     for (let draw = 0; draw < 200; draw++) {
       const requested = [];
-      const game = new GameComponents((limit) => {
-        requested.push(limit);
+      const game = new GameComponents({
+        randomInteger: (limit) => {
+          requested.push(limit);
 
-        return draw;
+          return draw;
+        },
       });
 
       game.spawner.resetEntityPool();

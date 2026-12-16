@@ -22,10 +22,12 @@ test('native randomness uses Math.random and supports deliberate injection', (t)
   }
 
   const bounds = [];
-  const game = new GameComponents((bound) => {
-    bounds.push(bound);
+  const game = new GameComponents({
+    randomInteger: (bound) => {
+      bounds.push(bound);
 
-    return bound - 1;
+      return bound - 1;
+    },
   });
 
   assert.equal(game.randomInteger(7), 6);

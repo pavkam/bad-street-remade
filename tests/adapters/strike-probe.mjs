@@ -17,7 +17,7 @@ const SWEEP_ROWS = 120;
  */
 export function strikeWindow(
   hit,
-  { attackerPose, targetPose, game = new GameComponents(() => 0) },
+  { attackerPose, targetPose, game = new GameComponents({ randomInteger: () => 0 }) },
 ) {
   const interaction = game.actorContext.interactions[hit];
   const attacker = game.entities.items[ATTACKER];

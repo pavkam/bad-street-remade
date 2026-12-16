@@ -15,7 +15,7 @@ import { Facing } from '../../entities/motion-rules.js';
 import type { Pose } from '../../actors/sheets.js';
 import { type Entity, hasActed, heldWidth } from '../../entities/pool.js';
 import { PROP_ANCHOR_ABOVE_OWNER } from '../../world/playfield.js';
-import { requiredAt } from '../../encoding.js';
+import { requiredAt } from '../../required.js';
 import { STREET_COLUMN_UNITS } from '../../world/street-camera.js';
 import { SPRITE_ORIGIN, worldCoordinate, wrapPage } from '../../world/projection.js';
 import type { EntityKind } from '../../entities/kinds.js';

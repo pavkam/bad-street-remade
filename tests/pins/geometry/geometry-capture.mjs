@@ -275,7 +275,7 @@ function extents(game) {
 }
 
 export function captureGeometry() {
-  const game = new GameComponents(() => 0);
+  const game = new GameComponents({ randomInteger: () => 0 });
 
   trackHitResponse(game);
   trackStoppedHeading(game.motion);
