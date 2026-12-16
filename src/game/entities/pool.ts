@@ -219,6 +219,12 @@ export class EntityPool {
     }
   }
 
+  /**
+   * The five records in their starting state, which is also the state a session starts in: the session's
+   * reset ran once, on a pool just built, and left every field as it stands here (traced on #1037 over
+   * 106 sessions); nothing read a record's role or artwork between the construction and that reset
+   * or from it to the stage's first clearing of the slots.
+   */
   items: Entity[] = Array.from({ length: ENTITY_CAPACITY }, (_, slot) => ({
     slot,
     blowDirection: ActorDirection.Right,
@@ -281,31 +287,6 @@ export class EntityPool {
    * sets the record's facing too) and the next snapshot; the street-edge check reads it as it is.
    */
   playerAnchorAtSnapshot = 0;
-
-  /** Returns every actor slot and the pool's shared counters to their state before the first game. */
-  resetForNewSession(): void {
-    for (const actor of this.items.slice(0, ENTITY_CAPACITY)) {
-      actor.role = EntityKind.Player;
-      actor.health = 0;
-      actor.direction = ActorDirection.Right;
-      actor.horizontalDelta = 0;
-      actor.actionMode = Interruption.ByAnything;
-      actor.x = 0;
-      actor.y = 0;
-      actor.facing = Facing.Right;
-      actor.seen.groundRow = 0;
-      actor.artwork = ArtworkVariant.TallLeft;
-      actor.onFloorLine = false;
-      actor.xFraction = 0;
-      actor.seen.projectedX = 0;
-      actor.seen.pose = INITIAL_POSE;
-      actor.motionUpdatesLeft = 0;
-      actor.motionSpeed = 0;
-    }
-
-    this.playerEntitySlot = 0;
-    this.actorsMovedSincePicture = false;
-  }
 
   slot(index: number): Entity {
     return requiredAt(this.items, index);
