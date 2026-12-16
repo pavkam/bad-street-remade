@@ -132,9 +132,11 @@ function titleParts(instruments: ScoreInstruments): Voices<PlayingPart> {
 }
 
 /**
- * A first effect beginning with a hold inherits these three distinct parked voices: the original's voices
- * as they stood before any effect had played. One hears them at the very start of the
- * knockdown, whose leading rests sound the parked pitches with their vibrato from the first tick.
+ * What one hears of these: at the very start of the knockdown, before its own notes begin, the three
+ * voices still sound the pitches they were left on, each with its vibrato running: a C on the
+ * arpeggio, an A on the pulse (both in the fourth octave) and a pitch between notes on the melody. The numbers are
+ * the voices' timer values as they stood before any effect had played, and every recorded tick of
+ * the knockdown (tests/audio-cues) depends on them to the last unit.
  */
 function parkedVoices(instruments: ScoreInstruments): Voices<PlayingPart> {
   const voice = (patch: string): PlayingPart => voiceOf(instruments, patch);
