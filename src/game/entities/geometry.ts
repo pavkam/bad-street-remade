@@ -28,7 +28,7 @@ import { type EntityPool, FLOOR_ROW, heldArtwork, type SlotSearch } from './pool
  * an extent that crosses it has its low bound above its high bound and never matches. It lies in the
  * stretch where opponents enter, between the entry from the right and the entry from the left, so
  * an opponent that has just entered can neither hit nor be hit until it has cleared it (the
- * original behaves so; its one-byte arithmetic put the cut here by adding a margin, and the
+ * original behaves so; a margin added in its one-byte arithmetic put the cut here, and the
  * recordings pin it).
  */
 const HIT_SEAM_X = 384;
@@ -87,7 +87,7 @@ export class EntityGeometry {
     return variant.width - this.frameAnchor(pose);
   }
 
-  /** The same offset wrapped to a byte of world units, as the original stores it. */
+  /** The same offset wrapped to the page, as the original stores it. */
   mirrorShift(variant: AssetVariantDefinition, pose: Pose | undefined): number {
     return wrapPage(this.mirrorOffset(variant, pose));
   }

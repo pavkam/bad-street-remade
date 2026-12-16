@@ -33,7 +33,7 @@ export const firstStreet = {
 
 export type FirstStreetEntry = 'opening' | 'second-encounter';
 
-// The opening fills 40 world columns. Each following column brings eight more street pixels into view.
+// The opening fills 40 world columns. Each following column brings one more street column into view.
 const landmarks = {
   reinforcements: { name: 'Mafioso reinforcement', at: percent(43.1) },
   grannyPair: { name: 'Granny and mafioso', at: percent(51.72) },

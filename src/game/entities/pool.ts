@@ -111,7 +111,7 @@ export interface Entity {
   onFloorLine: boolean;
   /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
   spawnPreset: string | undefined;
-  /** The fractional part of x, in subpixels (256ths of a world unit). */
+  /** The fractional part of x, in 256ths of a world unit. */
   xFraction: number;
   /** What the last render step left of this entity: what the hits and placement read. */
   seen: Seen;
@@ -136,8 +136,8 @@ export interface Entity {
   linkedState: LinkedState;
   actionLockTicks: number;
   /**
-   * The record of the slot this actor last struck, whoever occupies that slot now (a slot number
-   * kept as a reference: if the struck actor leaves and another takes the slot, this is the other).
+   * The record of the slot this actor last struck, whoever occupies that slot now (a reference to the
+   * slot: if the struck actor leaves and another takes the slot, this is the other).
    * Every record starts on the player's record and a spawned actor has none until it strikes;
    * reading it then is an error.
    */
@@ -270,7 +270,7 @@ export class EntityPool {
   /**
    * The player's anchor correction as the last snapshot of the pictures' geometry left it: 0 while
    * the player's record faces right, the street's left edge while it faces left. It is the
-   * original's register, set only by the snapshot, so it is stale between the player's spawn (which
+   * original's own, set only by the snapshot, so it is stale between the player's spawn (which
    * sets the record's facing too) and the next snapshot; the street-edge check reads it as it is.
    */
   playerAnchorAtSnapshot = 0;
