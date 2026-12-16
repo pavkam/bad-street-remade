@@ -1,4 +1,10 @@
-import { FREQUENCY_STEP_HZ, SCORE_INSTRUMENTS, type ScoreInstruments, soundCue } from './music.js';
+import {
+  FREQUENCY_STEP_HZ,
+  SCORE_INSTRUMENTS,
+  type ScoreInstrument,
+  type ScoreInstruments,
+  soundCue,
+} from './music.js';
 import { CUE_PRIORITIES, SoundCueId } from './sound-cues.js';
 import { requiredAt, requiredNamed } from '../encoding.js';
 import { PlayingPart, type VoiceSignal, type VoiceState } from './part.js';
@@ -59,64 +65,31 @@ class ThemeWait {
  */
 const units = (count: number): number => count * FREQUENCY_STEP_HZ;
 
-interface TitleEntrance {
-  readonly patch: string;
-  readonly phrase: string;
-  readonly visit: number;
-  readonly nextEvent: number;
-  readonly state: VoiceState;
-}
+/**
+ * The title starts the street theme at its last refrain: this many steps into the score, at the
+ * seventh `walking-line` of the arpeggio, the first `bass-pulse` and the first `fanfare-call`. Playing
+ * the score that far gives the original's saved performance of the arpeggio and the pulse, notes,
+ * releases and vibrato phase; of the melody it gives the place only.
+ */
+const TITLE_ENTRANCE_STEPS = 1160;
 
-// The saved title performance includes each voice's release and vibrato phase. It is not the state a
-// silent run of the parts would reach at these bars (the notes are mid-hold and the vibrato mid-swing),
-// so it stays a saved state; its frequencies are exact multiples of the tone-table unit.
-const titleEntrances: Readonly<Record<string, TitleEntrance>> = {
-  arpeggio: {
-    patch: 'street-arpeggio',
-    phrase: 'walking-line',
-    visit: 7,
-    nextEvent: 2,
-    state: {
-      note: 'C',
-      octave: 2,
-      targetHz: units(1072),
-      frequencyHz: units(1072),
-      remainingSteps: 1,
-      restartVibrato: true,
-    },
-  },
-  pulse: {
-    patch: 'street-pulse',
-    phrase: 'bass-pulse',
-    visit: 1,
-    nextEvent: 2,
-    state: {
-      note: 'C',
-      octave: 3,
-      targetHz: units(2144),
-      frequencyHz: units(2144),
-      remainingSteps: 1,
-      vibratoHz: units(2144),
-      vibratoSteps: 4,
-      previousVibratoTargetHz: units(96),
-    },
-  },
-  melody: {
-    patch: 'street-fanfare',
-    phrase: 'fanfare-call',
-    visit: 1,
-    nextEvent: 3,
-    state: {
-      note: 'C',
-      octave: 5,
-      targetHz: units(8576),
-      frequencyHz: units(8114),
-      remainingSteps: 1,
-      vibratoHz: units(8114),
-      vibratoSteps: 2,
-      vibratoRising: true,
-    },
-  },
+/**
+ * The melody's pitch and vibrato at that place as the original saved them, which silent play of the
+ * score does not reach (it arrives eight units later, with the vibrato half a swing on).
+ */
+const TITLE_MELODY_STATE: VoiceState = {
+  frequencyHz: units(8114),
+  vibratoHz: units(8114),
+  vibratoSteps: 2,
+  vibratoRising: true,
+};
+
+/** An instrument with no gate, slide or vibrato: a voice takes its own from the score's first event. */
+const UNSET_INSTRUMENT: ScoreInstrument = {
+  transpose: 0,
+  gateOpen: false,
+  glideHz: null,
+  vibrato: null,
 };
 
 function voiceOf(instruments: ScoreInstruments, patch: string): PlayingPart {
@@ -129,43 +102,34 @@ function voiceOf(instruments: ScoreInstruments, patch: string): PlayingPart {
   return new PlayingPart(instrument);
 }
 
-/** The music's own parts, each started at its authored entrance into the final refrain. */
+/** The music's own parts: the theme played silently from its start up to the title's entrance. */
 function titleParts(instruments: ScoreInstruments): Voices<PlayingPart> {
   const music = soundCue(SoundCueId.StreetTheme);
-  const voice = (patch: string): PlayingPart => voiceOf(instruments, patch);
-
-  // The shipped title resumes partway through the final refrain. Locate
-  // that performance by the authored track, phrase and visit within the form.
   const parts = music.parts.map((part) => {
-    const start = titleEntrances[part.name];
+    const player = new PlayingPart(UNSET_INSTRUMENT);
 
-    if (!start) {
-      throw new Error(`Missing title entrance for ${part.name}`);
-    }
+    player.start(music, part);
 
-    let visits = 0;
-    const bar = part.bars.findIndex(
-      (phrase) => phrase === start.phrase && ++visits === start.visit,
-    );
-
-    if (bar < 0) {
-      throw new Error(`Missing title entrance at ${part.name}/${start.phrase}`);
-    }
-
-    const player = voice(start.patch);
-
-    player.start(music, part, bar, start.nextEvent);
-
-    return player.resume(start.state);
+    return player;
   });
-
   const [lead, second, third, ...others] = parts;
 
   if (lead === undefined || second === undefined || third === undefined || others.length > 0) {
     throw new Error(`The street theme has ${String(parts.length)} parts, not three voices`);
   }
 
-  return [lead, second, third];
+  const voices: Voices<PlayingPart> = [lead, second, third];
+  const signals = [newSignal(), newSignal(), newSignal()] as const;
+
+  for (let step = 0; step < TITLE_ENTRANCE_STEPS; step++) {
+    for (const voice of VOICE_STEP_ORDER) {
+      voices[voice].advance(instruments, lead, signals[voice]);
+    }
+  }
+
+  third.resume(TITLE_MELODY_STATE);
+
+  return voices;
 }
 
 /** A first effect beginning with a hold inherits these three distinct parked voices. */
