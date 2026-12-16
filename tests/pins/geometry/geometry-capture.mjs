@@ -222,7 +222,7 @@ const ACTIONS = {
   advanceMotion: (game) => game.motion.advanceEntityHorizontalMotionAndFacing(),
   snapshotGeometry: (game) => game.motion.snapshotEntityGeometryAndFacing(),
   projectPositions: (game) => game.motion.updateProjectedEntityPositions(),
-  renderGeometry: (game) => game.renderPreparation.prepareEntitiesForRendering(),
+  renderGeometry: (game) => game.scene.prepareEntitiesForRendering(),
 };
 
 /** Hit extents of the frame an interaction would test, facing right with the actor at the origin. */
