@@ -1,6 +1,6 @@
 import { InteractionId } from '../interactions.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
-import { step } from '../shared/frames.js';
+import { hop, step } from '../shared/frames.js';
 import { sheet } from './poses.js';
 
 const poses = sheet.poses;
@@ -22,19 +22,20 @@ export const moves = {
     barks: 5,
   },
   leapAttack: {
-    takeoff: step(poses.Leap, { shift: -11, speed: 7.5 }),
+    takeoff: step(poses.Leap, { shift: 11, speed: 7.5 }),
     /** Rises, hangs at the top (0), then falls. */
-    flight: [-9, -7, -5, -1, 0, 1, 5, 7].map((shift) => step(poses.Leap, { shift })),
-    touchdown: step(poses.SitWide, { shift: 11 }),
-    settle: step(poses.SitWide, { hold: 3, shift: 9 }),
+    // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per update
+    flight: [9, 7, 5, 1, 0, -1, -5, -7].map((shift) => step(poses.Leap, { shift })),
+    touchdown: step(poses.SitWide, { shift: -11 }),
+    settle: step(poses.SitWide, { hold: 3, shift: -9 }),
   },
   linkedAttack: {
     bite: step(poses.SitWide, { ground: true }),
-    hit: { definition: InteractionId.Bite, anchor: null },
+    hit: { definition: InteractionId.Bite, contactAhead: null },
   },
   hop: {
     pushOff: step(poses.SitWide, { hold: 2, speed: 4.5 }),
-    arc: [-2, -1, 0, 1, 2].map((shift) => step(poses.SitUpright, { shift })),
+    arc: hop([2, 1]).map((shift) => step(poses.SitUpright, { shift })),
     land: step(poses.SitWide, { hold: 2 }),
   },
 } as const;

@@ -7,6 +7,7 @@ import * as effects from '../dist/game/actors/shared/effect-moves.js';
 import * as recovery from '../dist/game/actors/shared/recovery-moves.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { recordedCombatMoves } from './adapters/recorded/legacy-names.mjs';
+import { recordedAuthoring } from './adapters/recorded/recorded-authoring.mjs';
 import { recordedSelectors } from './adapters/recorded/recorded-selectors.mjs';
 
 // The moves every combatant shares (reactions, walking, removal, the motorcyclist's recovery), as
@@ -17,11 +18,14 @@ test('the shared reactions assemble to exactly the values they had as separate t
   // The reactions and the walks were recorded as the player's and the others' own pose numbers; the
   // motorcyclist's recovery by the motorcyclist's.
   const assembled = {
-    AssetVariantId: recordedSelectors(combat.AssetVariantId, EntityKind.Player),
+    AssetVariantId: recordedSelectors(combat.ReactionSize, EntityKind.Player),
     COMBAT_MOVES: recordedSelectors(recordedCombatMoves(combat.COMBAT_MOVES), EntityKind.Player),
     MOVEMENT_MOVES: recordedSelectors(movement.MOVEMENT_MOVES, EntityKind.Player),
     EFFECT_MOVES: recordedSelectors(effects.EFFECT_MOVES, EntityKind.Player),
-    RECOVERY_MOVES: recordedSelectors(recovery.RECOVERY_MOVES, EntityKind.Motorcyclist),
+    RECOVERY_MOVES: recordedSelectors(
+      recordedAuthoring(recovery.RECOVERY_MOVES),
+      EntityKind.Motorcyclist,
+    ),
   };
 
   assert.equal(createHash('sha256').update(JSON.stringify(assembled)).digest('hex'), PINNED);

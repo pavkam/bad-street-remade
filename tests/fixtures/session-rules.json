@@ -1,8 +1,4 @@
 {
-  "timeBonus": {
-    "rows": 2700,
-    "digest": "caa3e6c1d3fe74b1611b1d8fe11613ae6a9348083267a1f15759852aab9f34a2"
-  },
   "awards": {
     "rows": 360,
     "digest": "9cc0d0abf7d1ed5bef27adc36e633975cc7264f109ecdd21c34294fdb41cc682"
@@ -71,13 +67,17 @@
     "rows": 24,
     "digest": "3d8be1fecfc45a32818b3514bd007aee72f4b292bf0462c742dd039236764f7d"
   },
-  "hudScore": {
-    "rows": 63,
-    "digest": "c8600711437fba52b8075c818bd2731fe3476cde30a8b1de3374cc9ff44636a1"
-  },
   "sessionInitialization": [
     [0, 0, 0, 0, 0, 0, 321, "5a314d59dfe9ba42c2a25b887a6d358f9384ba85dba0adce90520c4ccc0b8d74"],
     [1, 5, 5, 0, 0, 1, 0, "8db6af579c2d5152e5c712b7a9cf7b103905da622dadacc8f6eed1ee84e7c72a"],
     [2, 5, 5, 0, 0, 1, 0, "35eabf269a68ebd46fabf1e957fe125ddea11e34fe8f4dd739f6c3445b1ad886"]
-  ]
+  ],
+  "timeBonusOutsideCorner": {
+    "rows": 2441,
+    "digest": "5efd4653123bd30db69e7bea829465ccd4fbfa9d868c7fd4fe2241e99e2b3ff7"
+  },
+  "hudScoreDecimal": {
+    "rows": 54,
+    "digest": "f3e5f728f700a4222b7aae5464074d96a63a8140624e558092f55de107e5e100"
+  }
 }

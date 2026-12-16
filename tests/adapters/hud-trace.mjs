@@ -4,9 +4,17 @@ import { createHash } from 'node:crypto';
 import { kindOfNumber } from './recorded/kind-numbers.mjs';
 import { watchInvalidations } from './invalidations.mjs';
 import { GameComponents } from '../../dist/game/components.js';
+import { playerPanel } from '../../dist/game/ui/hud-layout.js';
 
 const sha = (bytes) =>
   createHash('sha256').update(Uint8Array.from(bytes)).digest('hex').slice(0, 16);
+
+const MAX_LIVES = 5;
+
+/** The cell left of the cells the lives bar blanks (an empty bar blanks one fewer). */
+function cellBeforeBar(ordinal, lives) {
+  return playerPanel(ordinal).livesRight - MAX_LIVES - Number(lives > 0) - 1;
+}
 
 export function traceHud() {
   const game = new GameComponents(() => 0);
@@ -29,7 +37,7 @@ export function traceHud() {
   };
 
   const setScore = (score) => {
-    session.active.score = [...String(score).padStart(6, '0')].map(Number);
+    session.active.score = score;
   };
 
   game.entityAssets.resetEntityPool();
@@ -52,10 +60,12 @@ export function traceHud() {
       session.active.lives = lives;
       const bar = hud.drawActivePlayerLives();
 
-      // The pinned name of the cell before the bar is the original's "next cell".
+      // The pinned name of the cell before the bar is the original's "next cell"; the game no longer
+      // reports it (the time bonus stopped reading it, see PlayerScore), so it is derived here.
+
       note(
         `lives ${ordinal} ${lives}`,
-        bar ? { lives: bar.lives, nextCell: bar.cellBeforeBar } : 'hidden',
+        bar ? { lives: bar.lives, nextCell: cellBeforeBar(ordinal, lives) } : 'hidden',
       );
     }
   }

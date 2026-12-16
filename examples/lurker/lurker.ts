@@ -3,19 +3,19 @@
 // pounces when close, shrugs off a first blow and falls to a second, and burrows away when its time
 // is up. Its pictures are copies of shipped ones under new names (examples/lurker/pictures). The
 // street it appears in is street.ts; page.ts plays both in a page of their own.
-import { type ActionSelection, Impact, SpawnBehavior } from '../../game/actors/action.js';
-import type { ActorSequence, Starts } from '../../game/actors/actor.js';
-import type { ActorFamily } from '../../game/actors/families.js';
-import { CombatantActor } from '../../game/actors/combatant.js';
-import { ProjectileActor } from '../../game/actors/props/projectile-actor.js';
-import { poseSheet } from '../../game/actors/shared/pose-sheet.js';
-import { step } from '../../game/actors/shared/frames.js';
-import type { BuiltSounds } from '../../game/audio/cue-book.js';
-import { SoundCueId } from '../../game/audio/sound-cues.js';
-import { ArtworkVariant } from '../../game/entities/artwork-rules.js';
-import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../../game/entities/entry.js';
-import { requiredNamed } from '../../game/encoding.js';
-import type { IndexedBitmap } from '../../resources.js';
+import { type ActionSelection, Impact, SpawnBehavior } from 'badstr/game/actors/action.js';
+import type { ActorSequence, Starts } from 'badstr/game/actors/actor.js';
+import type { ActorFamily } from 'badstr/game/actors/families.js';
+import { CombatantActor } from 'badstr/game/actors/combatant.js';
+import { ProjectileActor } from 'badstr/game/actors/props/projectile-actor.js';
+import { poseSheet } from 'badstr/game/actors/shared/pose-sheet.js';
+import { step } from 'badstr/game/actors/shared/frames.js';
+import type { BuiltSounds } from 'badstr/game/audio/cue-book.js';
+import { SoundCueId } from 'badstr/game/audio/sound-cues.js';
+import { ActorSize } from 'badstr/game/entities/street-room.js';
+import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from 'badstr/game/entities/entry.js';
+import { requiredNamed } from 'badstr/game/encoding.js';
+import type { IndexedBitmap } from 'badstr/resources.js';
 
 export const LURKER_KIND = 'lurker';
 export const PEBBLE_KIND = 'pebble';
@@ -95,14 +95,15 @@ export function makeLurker(
         preset: PEBBLE_PRESET,
         behavior: TUMBLE,
         xOffset: 24,
-        yOffset: -20,
+        yOffset: 20,
         inheritFacing: true,
       },
       recover: step(poses.CrawlMid, { hold: 2 }),
     },
     pounce: {
       crouch: step(poses.CrawlLow, { hold: 2, ground: true, stop: true }),
-      leap: [-10, -6, -2, 2, 6, 10].map((shift) => step(poses.Pounce, { shift, speed: 8 })),
+      // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the height gained on each update of the leap
+      leap: [10, 6, 2, -2, -6, -10].map((shift) => step(poses.Pounce, { shift, speed: 8 })),
       land: step(poses.CrawlWide, { hold: 3, ground: true, stop: true }),
     },
     stagger: [step(poses.Stagger, { hold: 6, stop: true })],
@@ -112,13 +113,13 @@ export function makeLurker(
     ],
     tumblingPebble: {
       flight: step(pebbleSheet.poses.Tumbling, { speed: 10 }),
-      hit: { definition: PEBBLE_HIT, anchor: null },
+      hit: { definition: PEBBLE_HIT, contactAhead: null },
       hitCue: SoundCueId.Silence,
       expireCue: SoundCueId.Silence,
     },
     pebble: {
       flight: step(pebbleSheet.poses.Flying, { speed: 10 }),
-      hit: { definition: PEBBLE_HIT, anchor: null },
+      hit: { definition: PEBBLE_HIT, contactAhead: null },
       hitCue: SoundCueId.Silence,
       expireCue: SoundCueId.Silence,
     },
@@ -205,8 +206,8 @@ export function makeLurker(
 
   return {
     kinds: {
-      [LURKER_KIND]: { actor: LurkerActor, artwork: ArtworkVariant.LowerLeft, poses: lurkerSheet },
-      [PEBBLE_KIND]: { actor: PebbleActor, artwork: ArtworkVariant.Prop, poses: pebbleSheet },
+      [LURKER_KIND]: { actor: LurkerActor, size: ActorSize.Ordinary, poses: lurkerSheet },
+      [PEBBLE_KIND]: { actor: PebbleActor, size: ActorSize.Prop, poses: pebbleSheet },
     },
     spawns: {
       [LURKER_PRESET]: {
@@ -219,8 +220,8 @@ export function makeLurker(
     },
     names: { behaviors: [TUMBLE] },
     hits: {
-      [PEBBLE_HIT]: { impact: Impact.Combination, height: -20, near: 0, far: 20, damage: 1 },
-      [POUNCE_HIT]: { impact: Impact.Knockdown, height: -40, near: 10, far: 60, damage: 2 },
+      [PEBBLE_HIT]: { impact: Impact.Combination, height: 20, near: 0, far: 20, damage: 1 },
+      [POUNCE_HIT]: { impact: Impact.Knockdown, height: 40, near: 10, far: 60, damage: 2 },
     },
     pictures,
     // The pounce sounds like a jump: it does not interrupt one and is not interrupted by one.

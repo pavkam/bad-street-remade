@@ -38,10 +38,10 @@ export interface ActorContext {
   readonly sharedByKind: SharedByKind;
   /** The other actors, by entity slot. */
   readonly actors: Pick<ActorRoster, 'create' | 'get' | 'of'>;
-  /** Spawning, replacing artwork and releasing an entity's artwork. */
+  /** Spawning, changing an actor's size and taking an actor out of the street's room. */
   readonly entityAssets: Pick<
     EntityAssets,
-    'initializeEntityFromDescriptor' | 'releaseEntityAssetStorage' | 'replaceEntityAssetVariant'
+    'initializeEntityFromDescriptor' | 'leaveRoom' | 'changeSize'
   >;
   /** Anchors, frames and finding the entity an interaction reaches. */
   readonly geometry: Pick<

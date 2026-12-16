@@ -1,6 +1,6 @@
 import { recordedNames } from './kind-numbers.mjs';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
-import { ASSET_VARIANTS } from './recorded-variants.mjs';
+import { recordedVariants } from './recorded-variants.mjs';
 import {
   FIRST_ABSOLUTE_SELECTOR,
   identityOfPose,
@@ -11,7 +11,7 @@ import { recordedHurt } from './recorded-hurt.mjs';
 import { recordedPoseEntries } from './pose-stand-ins.mjs';
 import { RECORDED_POSE_ORDER, recordedPoseName } from './pose-order.mjs';
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
-import { formerImage } from './pose-pictures.mjs';
+import { formerImage, recordedFileName } from './pose-pictures.mjs';
 
 // A pin hashes the move tables as they were recorded: every step carried the selector number as
 // `image`. Steps now carry a pose reference (`pose`): an own-sheet number, the part it plays in a
@@ -93,7 +93,7 @@ export function recordedSheet(sheet) {
     poses: Object.fromEntries(
       recordedPoseEntries(sheet.folder, sheet).map(([name, pose]) => [
         recordedPoseName(sheet.folder, name),
-        recordedHurt(sheet, name, { ...pose, image: formerImage(sheet, name) }),
+        recordedHurt(sheet, name, { ...pose, image: recordedFileName(formerImage(sheet, name)) }),
       ]),
     ),
     frames: framesOf(sheet),
@@ -132,15 +132,25 @@ function recordedCount(key, value) {
     : null;
 }
 
+const RECORDED_SIZE_KEYS = {
+  heldSize: 'heldVariant',
+  restoreSize: 'restoreVariant',
+  airborneSize: 'airborneVariant',
+  leapSize: 'leapVariant',
+  liftOffSize: 'liftOffVariant',
+  transformSize: 'transformVariant',
+  fightCloudSize: 'fightCloudVariant',
+};
+
 /**
  * The value with every step's `pose` replaced by the recorded `image` number: the pose's number in
  * its sheet when an actor of `ownerKind` (or any of them, if a list) shows it, else its absolute
  * selector.
  */
 function recordedPoseSelectors(value, ownerKind) {
-  const variant = ASSET_VARIANTS.indexOf(value);
+  const variant = recordedVariants(value);
 
-  if (variant >= 0) {
+  if (typeof variant === 'number') {
     return variant;
   }
 
@@ -164,6 +174,8 @@ function recordedPoseSelectors(value, ownerKind) {
         ],
     )
     // The way back to the artwork before a transformation was recorded as the previous one.
+    // The moves named the artwork a reaction takes a variant; they name a size now.
+    .map(([key, inner]) => [RECORDED_SIZE_KEYS[key] ?? key, inner])
     .map(([key, inner]) =>
       key === 'restoreVariant' && inner === 'untransformed' ? [key, 'previous'] : [key, inner],
     )

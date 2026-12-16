@@ -39,7 +39,7 @@ Which command when:
 
 `npm run test:scenes` runs the rules replays alone with the karate tape. The [Chromium suite](tests/browser-e2e/README.md) drives the shipped page through a Stage 1 fight worth 225 points, exit and restart, a 22-column walk across the skyline, and menu-selected walks and attacks on Stages 2 and 3.
 
-GitHub Actions runs `npm run verify`, `npm run check:pictures`, the Chromium suite and the reference run on every push and pull request.
+GitHub Actions runs `npm run verify`, `npm run check:pictures` and the Chromium suite on every push and pull request, and the reference run when the recordings or their tools change, once a week, and by hand (`.github/workflows/original.yml`).
 
 Each [controller replay](tests/replays/scenarios.mjs) records its starting state and the frame of every key press or release. All ten streets have opening and ending coverage in both graphics modes. The routes exercise attacks, mutually exclusive bomb and extra-life drops, death, checkpoint restart, the time bonus and the order of later levels, including Level 10 looping to variant 6.
 
@@ -115,7 +115,7 @@ Every tunable value a designer might change (lives, clock and checkpoint penalti
 
 The [bundled artwork](assets/graphics) includes individual sprites, the one-sheet [screen font](assets/graphics/font.png), the 640 × 200 publisher splash, and the editable 320 × 200 title picture, all indexed PNGs of one 256-colour palette.
 
-Entity records keep the original's byte arithmetic as explicit rules: `x` wraps in a 512-unit world, position and row quantities wrap at 256, and health and pending steps are signed ([coordinates](src/game/entities/coordinates.ts)). Each enemy is data plus one behaviour class; the [enemy guide](docs/authoring-enemies.md) walks through a worked example, and [artwork variants](src/game/entities/artwork-rules.ts) claim the sprite budget regions that decide which enemies can share a screen.
+Entity records keep the original's byte arithmetic as explicit rules: `x` wraps in a 512-unit world, position and row quantities wrap at 256, and health and pending steps are signed ([coordinates](src/game/entities/coordinates.ts)). Each enemy is data plus one behaviour class; the [enemy guide](docs/authoring-enemies.md) walks through a worked example, and [sizes and places](src/game/entities/street-room.ts) decide which enemies can share a screen: the street has room for two.
 
 [Actor spawns](src/game/actors/families.ts) declare starting health, scene position, facing and optional expiry for each named preset.
 

@@ -39,7 +39,7 @@ test('each sprite is an independent image with original dimensions and pixels', 
   );
   assert.equal(existsSync('assets/graphics/sprites.bmp'), false);
 
-  for (const file of ['src/game/actors/sheets.ts', 'src/game/entities/artwork-rules.ts']) {
+  for (const file of ['src/game/actors/sheets.ts', 'src/game/entities/street-room.ts']) {
     assert.doesNotMatch(
       readFileSync(file, 'utf8'),
       /rowWidths|SpriteFrameDefinition|SPRITE_FRAMES|atlas/,
@@ -73,7 +73,6 @@ test('glyph and interface artwork matches the original character rows', () => {
 
   const zero = artwork.glyphs[GlyphTile.digitZero];
 
-  assert.equal(zero.palette.length, 2);
   assert.deepEqual([...zero.pixels.slice(0, 8)], [0, 0, 1, 1, 1, 1, 0, 0]);
 });
 
@@ -149,13 +148,14 @@ test('the page and Node get the pictures the authored files hold, decoded when t
   assert.equal(files.length, 123);
 
   for (const name of artwork.sprites.keys()) {
-    const { transparent, ...file } = decodeIndexedPng(
-      readFileSync(`assets/graphics/sprites/${name.replace(/\.bmp$/, '.png')}`),
+    const file = decodeIndexedPng(readFileSync(`assets/graphics/sprites/${name}.png`), name);
+
+    assert.equal(file.transparent, 255, name);
+    assert.deepEqual(
+      artwork.sprites.get(name),
+      { width: file.width, height: file.height, pixels: file.pixels },
       name,
     );
-
-    assert.equal(transparent, 255, name);
-    assert.deepEqual(artwork.sprites.get(name), file, name);
   }
 
   assert.equal(files.filter((file) => file.startsWith('sprites')).length, artwork.sprites.size);

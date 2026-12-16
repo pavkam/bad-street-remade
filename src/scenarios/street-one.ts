@@ -4,7 +4,6 @@ import { granny } from '../game/actors/granny/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
-import { percent } from '../game/streets/progress.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 import {
@@ -36,12 +35,12 @@ export type FirstStreetEntry = 'opening' | 'second-encounter';
 
 // The opening fills 40 world columns. Each following column brings one more street column into view.
 const landmarks = {
-  reinforcements: { name: 'Mafioso reinforcement', at: percent(43.1) },
-  grannyPair: { name: 'Granny and mafioso', at: percent(51.72) },
-  patrol: { name: 'Mafioso patrol', at: percent(60.34) },
-  checkpointFight: { name: 'Checkpoint fight', at: percent(68.97) },
-  returningPatrol: { name: 'Second patrol', at: percent(77.59) },
-  finalWave: { name: 'Bulldog wave', at: percent(86.21) },
+  reinforcements: { at: { percent: 43.1 } },
+  grannyPair: { at: { percent: 51.72 } },
+  patrol: { at: { percent: 60.34 } },
+  checkpointFight: { at: { percent: 68.97 } },
+  returningPatrol: { at: { percent: 77.59 } },
+  finalWave: { at: { percent: 86.21 } },
 } as const satisfies Record<string, StreetLandmark>;
 
 const opening: Stretch = function* (scene) {

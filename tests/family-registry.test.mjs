@@ -7,12 +7,12 @@ import { FAMILIES } from '../dist/game/actors/families.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
-import { ArtworkVariant } from '../dist/game/entities/artwork-rules.js';
+import { ActorSize } from '../dist/game/entities/street-room.js';
 
 const spawn = (kind) => ({ role: kind, health: 1, entry: ENTER_FROM_RIGHT });
 const kindEntry = {
   actor: MafiosoActor,
-  artwork: ArtworkVariant.LowerLeft,
+  size: ActorSize.Ordinary,
   sheet: EntityKind.Mafioso,
 };
 
@@ -40,7 +40,7 @@ test('a family that brings the next kind, preset and hit is accepted', () => {
     kinds: { [kind]: kindEntry },
     spawns: { extra: spawn(kind) },
     hits: {
-      spark: { impact: Impact.Combination, height: -40, near: 0, far: 40, damage: 1 },
+      spark: { impact: Impact.Combination, height: 40, near: 0, far: 40, damage: 1 },
     },
   };
 

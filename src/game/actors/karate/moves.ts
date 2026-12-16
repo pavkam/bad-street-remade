@@ -18,7 +18,7 @@ function handBlast(behavior: SpawnBehavior): {
     preset: SpawnPreset.KarateHands,
     behavior,
     xOffset: 48,
-    yOffset: -41,
+    yOffset: 41,
     inheritFacing: true,
   };
 }
@@ -44,7 +44,7 @@ export const moves = {
     tuck: step(poses.RollTucked, { hold: 2 }),
     rollSideBack: step(poses.RollSide, { hold: 2 }),
     rollFront: step(poses.RollFront, { hold: 2 }),
-    bump: { definition: InteractionId.Roll, anchor: null },
+    bump: { definition: InteractionId.Roll, contactAhead: null },
   },
   firstProjectile: {
     aim: step(poses.Standing),

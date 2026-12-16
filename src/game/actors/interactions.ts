@@ -44,14 +44,14 @@ export type InteractionId = string;
  * - `near` and `far` are the horizontal reach, along the way the attacker faces, from the anchor
  *   of its current drawing. Positive is ahead; a negative `near` starts behind the anchor.
  * - `height` is the vertical reach from the attacker's ground position: one height, or a range
- *   from `top` down to `bottom` that strikes any target whose hurt box it overlaps. Screen height
- *   grows downward, so a negative height is above the ground. One height is the range whose ends
- *   meet.
+ *   from `top` down to `bottom` that strikes any target whose hurt box it overlaps. A height is
+ *   measured up from the ground, as a hurt box's `floor` and `ceiling` are. One height is the
+ *   range whose ends meet.
  * - `impact` is what the struck actor is asked to do, `damage` the health it costs the player.
  * Positions move on the rule grid (`RULE_GRID_UNITS`, two units), so a horizontal boundary between
  * two grid lines acts like the next grid line to the right (higher x). Facing right a reach from 15
  * acts as from 16 and one to 51 as to 52; facing left the distances run leftwards, so 15 acts as 14
- * and 51 as 50. Write even distances to avoid the question. Heights are rows, not on the grid.
+ * and 51 as 50. Write even distances to avoid the question. Heights are not on the grid.
  */
 export interface HitDefinition {
   readonly impact: Impact;
@@ -62,10 +62,10 @@ export interface HitDefinition {
 }
 
 /**
- * A vertical reach: the rows from `top` (the higher end, the smaller number) down to `bottom`.
- * Rows are a byte, so a range whose ends fall either side of row 0 or 255 (an attacker standing
- * near the top or bottom of the picture) wraps with them; the geometry reads such a range as
- * covering both ends of the row space.
+ * A vertical reach: the heights above the attacker's ground from `top` (the higher end, the larger
+ * number) down to `bottom`. A range that falls either side of the wrap of the page (an attacker
+ * standing near the top or bottom of the picture) wraps with it; the geometry reads such a range as
+ * covering both ends of the page.
  */
 export interface HeightRange {
   readonly top: number;
@@ -78,15 +78,16 @@ export function hit(
     readonly height: number | HeightRange;
     readonly near: number;
     readonly far: number;
+    /** The health the blow costs its target; none if omitted. */
+    readonly damage?: number;
   },
-  damage = 0,
 ): HitDefinition {
-  return { impact, ...reach, damage };
+  return { impact, damage: 0, ...reach };
 }
 
 /** A hit as the geometry code reads it: signed world units; the sums they enter wrap where they are made. */
 export interface InteractionDefinition {
-  /** The top of the vertical reach, in rows from the attacker's ground (negative is above it). */
+  /** The top of the vertical reach as rows from the attacker's ground: negative is up the page, so a hit written as a height above the ground enters here negated. */
   readonly height: number;
   /** The bottom of the vertical reach; the same as `height` for a strike at one height. */
   readonly heightBottom: number;
@@ -108,15 +109,16 @@ export function interactionTable(
           ? { top: definition.height, bottom: definition.height }
           : definition.height;
 
-      if (top > bottom) {
+      if (top < bottom) {
         throw new RangeError(`Hit ${name}: the top of a height range lies below its bottom`);
       }
 
       return [
         name,
         {
-          height: top,
-          heightBottom: bottom,
+          // A height above the ground is a smaller row: the geometry measures rows down the page.
+          height: 0 - top,
+          heightBottom: 0 - bottom,
           near: definition.near,
           far: definition.far,
           action: definition.impact,

@@ -18,7 +18,7 @@ import {
   recordedPresetEnum,
 } from './adapters/recorded/kind-numbers.mjs';
 import { recordedHurt } from './adapters/recorded/recorded-hurt.mjs';
-import { formerImage } from './adapters/recorded/pose-pictures.mjs';
+import { formerImage, recordedFileName } from './adapters/recorded/pose-pictures.mjs';
 import { legacyHitIds } from './adapters/recorded/legacy-names.mjs';
 import { InteractionId } from '../dist/game/actors/interactions.js';
 
@@ -36,7 +36,7 @@ test('the assembled game definitions and their numbering are unchanged', () => {
   // Every pose in global order, each naming its own picture as it did before poses shared files.
   const frames = RECORDED_SHEETS.flatMap(([, kindName, sheet]) =>
     recordedPoseEntries(kindName, sheet).map(([name, pose]) =>
-      recordedHurt(sheet, name, { ...pose, image: formerImage(sheet, name) }),
+      recordedHurt(sheet, name, { ...pose, image: recordedFileName(formerImage(sheet, name)) }),
     ),
   );
 

@@ -2,17 +2,19 @@ import { timeoutSteps } from './entry.js';
 import type { ActorSpawn } from './entry.js';
 import { SpawnBehavior } from '../actors/action.js';
 import {
-  artworkCells,
-  artworkRegionsOverlap,
-  ArtworkVariant,
-  type AssetVariantDefinition,
-  ownerRecordSlot,
-  placeVariant,
-} from './artwork-rules.js';
+  ActorSize,
+  bubbleGivesWayTo,
+  isSize,
+  type RoomRequest,
+  SIZE_MEASURES,
+  type Standing,
+  StreetRoom,
+  type WhenDenied,
+} from './street-room.js';
 import { ActorDirection, BoundaryMode, headingOf } from './motion-rules.js';
 import { PLAYER_SLOT } from './entity-slots.js';
 
-import { requiredAt, requiredNamed } from '../encoding.js';
+import { requiredNamed } from '../encoding.js';
 
 import type { EntityRoleDefinition } from '../actors/family-tables.js';
 import type { ActorRoster } from '../actors/registry.js';
@@ -20,77 +22,68 @@ import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import type { Entity, EntityPool } from './pool.js';
 import { EntityKind } from './kinds.js';
 
-interface AssetAvailability {
-  available: boolean;
-  /** The variant that was granted, or the last one tried when none was free. */
-  variant: AssetVariantDefinition;
-  /**
-   * A denied spawn is dropped from the encounter's schedule unless this is set, in which case
-   * the spawn is reported as not accepted and the level may retry it. It is set when the variant
-   * has no twin to try.
-   */
-  retryLater: boolean;
+/** The street's answer to a request for room: the standing granted, or none and what a denied spawn does. */
+interface RoomOutcome {
+  readonly standing: Standing | undefined;
+  /** The holders in the way when there is no room. */
+  readonly blockers: Entity[];
+  /** Whether a denied spawn is dropped from the encounter's schedule or waits for room (see `SIZE_MEASURES`). */
+  readonly whenDenied: WhenDenied;
 }
 
 /**
  * What a spawn did: 'spawned' an actor; 'dropped' the request (the slot already holds an actor, or the
- * variant has a twin and both places are taken: the street's script goes on); or must 'retry' (nothing
- * fits yet and the variant has no twin: the script waits).
+ * size is one that is dropped when there is no room: the street's script goes on); or must 'retry'
+ * (there is no room yet and the size waits for it: the script waits).
  */
 type SpawnResult = 'spawned' | 'dropped' | 'retry';
 
-/** Hands out the sprite artwork variants, spawns actors into free slots and releases them. */
+/** Gives actors their size and place in the street's room, spawns actors into free slots and releases them. */
 export class EntityAssets {
+  /** Who holds what in the street: the room reads the actors' standings. */
+  readonly room = new StreetRoom(() => this.entities.items);
+
   constructor(
     private readonly entities: EntityPool,
     private readonly actors: ActorRoster,
     private readonly roles: Readonly<Record<EntityKind, EntityRoleDefinition>>,
     private readonly spawns: Readonly<Record<string, ActorSpawn>>,
-    private readonly renderer: Pick<SceneRenderer, 'ownerCells' | 'drawPropWithDoubledLines'>,
+    private readonly renderer: Pick<SceneRenderer, 'edgeMask' | 'drawPropWithDoubledLines'>,
   ) {}
 
-  assignAssetVariantStorageOwner(variant: AssetVariantDefinition, owner: number | undefined): void {
-    for (const { cell } of artworkCells(variant)) {
-      const slot = ownerRecordSlot(cell);
+  /** The actor leaves its place: the owner records of its cells are no longer its own. */
+  leaveRoom(actor: Entity): void {
+    const standing = actor.standing;
 
-      if (slot !== undefined) {
-        requiredAt(this.renderer.ownerCells, slot).owner = owner;
-      }
+    if (standing === undefined) {
+      throw new RangeError('The slot holds no standing');
     }
+
+    // The street's room reads standings: the place is free once the actor holds none.
+    actor.standing = undefined;
   }
 
-  releaseEntityAssetStorage(actor: Entity): void {
-    const variant = actor.artwork;
-
-    if (variant === undefined) {
-      throw new RangeError('The slot holds no artwork');
+  /** Gives the actor the requested size, if there is room for it beside the other actors (itself aside). */
+  changeSize(actor: Entity, request: RoomRequest | undefined): boolean {
+    if (request === undefined) {
+      throw new RangeError('No size was requested');
     }
 
-    this.assignAssetVariantStorageOwner(variant, undefined);
-  }
+    actor.previousStanding = actor.standing;
+    const { standing } = this.askForRoom(request, actor);
 
-  /** Gives the actor the requested artwork, if it fits where the other actors' artwork leaves room. */
-  replaceEntityAssetVariant(actor: Entity, requested: AssetVariantDefinition | undefined): boolean {
-    if (requested === undefined) {
-      throw new RangeError('No artwork was requested');
-    }
-
-    actor.previousArtwork = actor.artwork;
-    const allocation = this.selectAvailableAssetVariant(requested, actor);
-
-    if (!allocation.available) {
+    if (standing === undefined) {
       return false;
     }
 
-    this.releaseEntityAssetStorage(actor);
-    this.assignAssetVariantStorageOwner(allocation.variant, actor.slot);
-    actor.artwork = allocation.variant;
+    this.leaveRoom(actor);
+    actor.standing = standing;
 
-    if (allocation.variant.hangsAbove === undefined) {
-      throw new Error('A shared artwork variant hangs a set height above the street line');
+    if (SIZE_MEASURES[standing.size].hangsAbove === undefined) {
+      throw new Error('A size in the street hangs a set height above the street line');
     }
 
-    actor.y = this.entities.groundRowOf(allocation.variant);
+    actor.y = this.entities.groundRowOf(standing);
     actor.poseChanged = true;
     actor.onFloorLine = false;
 
@@ -98,61 +91,43 @@ export class EntityAssets {
   }
 
   /**
-   * A speech bubble gives way to any shared artwork that needs its cells. Only the last such
-   * slot is cleared, and it is cleared before anyone knows whether the request will succeed.
+   * A speech bubble gives way to anything that needs the top row. Only the first such bubble is
+   * cleared, and it is cleared before anyone knows whether the request will succeed.
    */
-  removeSpeechBubbleOverlapping(requested: AssetVariantDefinition): void {
-    if (!requested.shared || !artworkRegionsOverlap(requested, ArtworkVariant.UpperBand)) {
+  bubbleGivesWay(size: ActorSize): void {
+    if (!bubbleGivesWayTo(size)) {
       return;
     }
 
     for (const entity of this.entities.inUse()) {
-      if (entity.role !== EntityKind.SpeechBubble) {
+      if (!isSize(entity.standing, ActorSize.Bubble)) {
         continue;
       }
 
-      this.releaseEntityAssetStorage(entity);
+      this.leaveRoom(entity);
       this.entities.free(entity);
       break;
     }
   }
 
   /**
-   * Where the requested artwork fits beside the artwork held now (`placeVariant`), after a speech
-   * bubble has given way. A request denied a place is dropped when its variant has a twin (an
-   * ordinary or tall enemy: the spawn that finds both halves taken is skipped) and waits when it has
-   * none (the motorcyclist, a prop, a bubble). Measured on the 88 recorded plays: 36 spawns are
-   * dropped (a mafioso, granny, fatty or basket baller arriving while a motorcyclist holds the field).
+   * Where the street has room for the requested size beside the actors now (`StreetRoom.ask`), after a
+   * speech bubble has given way. A spawn that finds no room is dropped when its size is a walker (an
+   * ordinary or tall enemy: the encounter goes on without it) and waits for room when it is not (the
+   * motorcyclist, a prop, a bubble); `SIZE_MEASURES` says which, with the reason. Measured on the 88 recorded
+   * plays: 36 spawns are dropped, every one while the motorcyclist holds the street (28 ordinary, 8 tall).
    */
-  selectAvailableAssetVariant(
-    requested: AssetVariantDefinition,
-    replacing?: Entity,
-  ): AssetAvailability {
-    this.removeSpeechBubbleOverlapping(requested);
-    // An actor asking for a replacement does not block itself: its own artwork is given back first.
-    const { placed } = placeVariant(
-      requested,
-      this.entities.items.filter((holder) => holder !== replacing),
-    );
+  askForRoom(request: RoomRequest, replacing?: Entity): RoomOutcome {
+    this.bubbleGivesWay(request.size);
+    const { standing, blockers } = this.room.ask(request, replacing);
 
-    if (placed !== undefined) {
-      return { available: true, variant: placed, retryLater: false };
-    }
-
-    return {
-      available: false,
-      variant: requested.twin ?? requested,
-      retryLater: requested.twin === undefined,
-    };
+    return { standing, blockers, whenDenied: SIZE_MEASURES[request.size].whenDenied };
   }
 
   resetEntityPool(): void {
     this.actors.clear();
 
-    for (const record of this.renderer.ownerCells) {
-      record.savedOwner = undefined;
-      record.owner = undefined;
-    }
+    this.renderer.edgeMask.forgetHolders();
 
     for (const entity of this.entities.allSlots()) {
       this.entities.free(entity);
@@ -193,7 +168,7 @@ export class EntityAssets {
 
     actor.health = definition.health;
 
-    if (actor.artwork !== undefined) {
+    if (actor.standing !== undefined) {
       return 'dropped';
     }
 
@@ -205,34 +180,33 @@ export class EntityAssets {
       );
     }
 
-    const allocation = this.selectAvailableAssetVariant(requiredNamed(this.roles, role).artwork);
+    const { standing, whenDenied } = this.askForRoom({
+      size: requiredNamed(this.roles, role).size,
+    });
 
-    if (!allocation.available) {
-      return allocation.retryLater ? 'retry' : 'dropped';
+    if (standing === undefined) {
+      return whenDenied === 'waits' ? 'retry' : 'dropped';
     }
 
-    const variant = allocation.variant;
-
-    this.assignAssetVariantStorageOwner(variant, actor.slot);
     actor.spawnPreset = preset;
     actor.role = role;
 
-    actor.artwork = variant;
-    actor.previousArtwork = variant;
+    actor.standing = standing;
+    actor.previousStanding = standing;
 
-    if (variant === ArtworkVariant.Prop) {
+    if (standing.size === ActorSize.Prop) {
       this.renderer.drawPropWithDoubledLines();
     }
 
-    this.resetMotionAndFrames(actor, variant);
+    this.resetMotionAndFrames(actor, standing);
     this.initializeEntityActionState(actor, behavior);
-    this.placeAtEntry(actor, definition, variant);
+    this.placeAtEntry(actor, definition, standing);
 
     return 'spawned';
   }
 
   /** A new actor starts still, undrawn and without a target; props and bubbles act at once. */
-  private resetMotionAndFrames(actor: Entity, variant: AssetVariantDefinition): void {
+  private resetMotionAndFrames(actor: Entity, standing: Standing): void {
     actor.onFloorLine = false;
     actor.horizontalDelta = 0;
     actor.offscreenSide = undefined;
@@ -241,18 +215,13 @@ export class EntityAssets {
     actor.selectedPose = undefined;
     actor.motion.updatesLeft = undefined;
     actor.target = undefined;
-    actor.actionLockTicks =
-      variant === ArtworkVariant.Prop || variant === ArtworkVariant.UpperBand ? 1 : 0;
+    actor.actionLockTicks = isSize(standing, ActorSize.Prop, ActorSize.Bubble) ? 1 : 0;
   }
 
   /** Puts the actor at its entry point, facing the way it walks in, on the row of its lane. */
-  private placeAtEntry(
-    actor: Entity,
-    definition: ActorSpawn,
-    variant: AssetVariantDefinition,
-  ): void {
+  private placeAtEntry(actor: Entity, definition: ActorSpawn, standing: Standing): void {
     const { x, facing } = definition.entry;
-    const row = this.entities.groundRowOf(variant);
+    const row = this.entities.groundRowOf(standing);
 
     actor.timeout.stepsLeft =
       definition.timeoutSeconds === undefined ? undefined : timeoutSteps(definition.timeoutSeconds);

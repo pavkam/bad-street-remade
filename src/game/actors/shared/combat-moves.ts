@@ -2,21 +2,21 @@ import { GameParameters } from '../../parameters.js';
 import { actorPoses } from '../sheets.js';
 import { fightCloudSheet } from './fight-cloud.js';
 import { EntityKind } from '../../entities/kinds.js';
-import { ArtworkVariant } from '../../entities/artwork-rules.js';
+import { ActorSize } from '../../entities/street-room.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from './frames.js';
 
 const player = actorPoses[EntityKind.Player].poses;
 const fightCloud = fightCloudSheet.poses;
 
-/** Artwork variants the reactions swap to; `'previous'` swaps back to the variant before. */
-export const AssetVariantId = {
+/** The sizes the reactions swap to; `'previous'` swaps back to the size and place before. */
+export const ReactionSize = {
   /** The narrow picture, tall. */
-  Narrow: ArtworkVariant.TallLeft,
+  Narrow: { size: ActorSize.Tall },
   /** The wide picture, short. */
-  Wide: ArtworkVariant.UpperBand,
+  Wide: { size: ActorSize.Wide },
 } as const;
-const PREVIOUS_VARIANT = 'previous';
+const PREVIOUS_SIZE = 'previous';
 
 /** A victim too heavy to be lifted or taken into the fight cloud shakes the attacker off in this sequence. */
 const SHAKE_OFF = [
@@ -106,25 +106,25 @@ export const COMBAT_MOVES = {
   heldLiftReaction: {
     ...GameParameters.reactions.heldLift,
     alignPose: player.Ready,
-    heldVariant: AssetVariantId.Narrow,
-    restoreVariant: PREVIOUS_VARIANT,
+    heldSize: ReactionSize.Narrow,
+    restoreSize: PREVIOUS_SIZE,
     grabbed: step('recoil', { ground: true }),
     lift: [
-      { frame: step('recoil', { hold: 2, shift: -12 }), shiftBefore: -16 },
-      { frame: step('recoil', { hold: 2, shift: -29 }), shiftBefore: -32 },
+      { frame: step('recoil', { hold: 2, shift: 12 }), shiftBefore: -16 },
+      { frame: step('recoil', { hold: 2, shift: 29 }), shiftBefore: -32 },
       { frame: step('recoil', { hold: 2 }) },
-      { frame: step('recoil', { hold: 2, shift: 9 }), shiftBefore: 10 },
+      { frame: step('recoil', { hold: 2, shift: -9 }), shiftBefore: 10 },
     ],
     /** A victim too heavy to lift shakes the lifter off instead of being slammed. */
     shakeOff: SHAKE_OFF,
     slamShift: 21,
-    slamDrop: step('flinch', { shift: 31 }),
+    slamDrop: step('flinch', { shift: -31 }),
     slam: step('head', { hold: 4 }),
     slamCycles: 12,
     released: step('walkSecond', { ground: true }),
   },
   restoreLiftAsset: {
-    restoreVariant: PREVIOUS_VARIANT,
+    restoreSize: PREVIOUS_SIZE,
     released: step('walkSecond', { ground: true }),
   },
   finishLiftReaction: {
@@ -144,23 +144,23 @@ export const COMBAT_MOVES = {
     ...GameParameters.reactions.airborneHit,
     alignPose: player.Ready,
     knockbackShift: -33,
-    airborneVariant: AssetVariantId.Narrow,
-    restoreVariant: PREVIOUS_VARIANT,
+    airborneSize: ReactionSize.Narrow,
+    restoreSize: PREVIOUS_SIZE,
     crouch: step('recoil', { ground: true }),
-    liftOff: step('recoil', { shift: -10 }),
-    apex: step('recoil', { hold: 3, shift: 10 }),
+    liftOff: step('recoil', { shift: 10 }),
+    apex: step('recoil', { hold: 3, shift: -10 }),
     tumble: [
-      step('recoil', { shift: -10 }),
-      step('recoil', { shift: -10, speed: 15.0 }),
-      step('recoil', { shift: -5 }),
-      step('reel', { shift: -1 }),
-      step('reel', { shift: 6 }),
-      step('reel', { shift: 10 }),
+      step('recoil', { shift: 10 }),
+      step('recoil', { shift: 10, speed: 15.0 }),
+      step('recoil', { shift: 5 }),
+      step('reel', { shift: 1 }),
+      step('reel', { shift: -6 }),
+      step('reel', { shift: -10 }),
     ],
     landing: step('stance', { ground: true, stop: true }),
   },
   restoreAssetAndRefresh: {
-    restoreVariant: PREVIOUS_VARIANT,
+    restoreSize: PREVIOUS_SIZE,
     landing: step('stance', { ground: true, stop: true }),
   },
   linkedHitReaction: {
@@ -168,8 +168,8 @@ export const COMBAT_MOVES = {
     alignPose: player.Ready,
     knockbackShift: -33,
     struck: step('recoil', { ground: true }),
-    flinch: step('recoil', { hold: 2, shift: -10 }),
-    drop: step('recoil', { hold: 3, shift: 10 }),
+    flinch: step('recoil', { hold: 2, shift: 10 }),
+    drop: step('recoil', { hold: 3, shift: -10 }),
     reeling: step('reel', { hold: 3 }),
     skid: SKID,
   },
@@ -220,8 +220,8 @@ export const COMBAT_MOVES = {
     alignPose: player.Crouch,
     struck: step('reel', { ground: true }),
     steps: [
-      { frame: step('reel', { shift: -6 }), shiftBefore: 12 },
-      { frame: step('reel', { hold: 2, shift: 6 }), shiftBefore: 28 },
+      { frame: step('reel', { shift: 6 }), shiftBefore: 12 },
+      { frame: step('reel', { hold: 2, shift: -6 }), shiftBefore: 28 },
       { frame: step('reel'), shiftBefore: 20 },
       { frame: step('reel'), shiftBefore: 10 },
       { frame: step('reel'), shiftBefore: 5 },
@@ -275,16 +275,16 @@ export const COMBAT_MOVES = {
     riseShift: -25,
     launchShift: -40,
     fightCloudShift: 50,
-    transformVariant: AssetVariantId.Narrow,
-    restoreVariant: PREVIOUS_VARIANT,
-    fightCloudVariant: AssetVariantId.Wide,
+    transformSize: ReactionSize.Narrow,
+    restoreSize: PREVIOUS_SIZE,
+    fightCloudSize: ReactionSize.Wide,
     flinch: step('recoil'),
     crouch: step('recoil', { ground: true }),
     rise: step('recoil'),
-    launch: step('stance', { hold: 2, shift: -31 }),
+    launch: step('stance', { hold: 2, shift: 31 }),
     landing: step('walkSecond', { ground: true }),
     shakeOff: SHAKE_OFF,
-    enterFightCloud: step(fightCloud.LimbLeft, { shift: -8 }),
+    enterFightCloud: step(fightCloud.LimbLeft, { shift: 8 }),
     spinInFightCloud: [
       step(fightCloud.LimbLeft, { hold: 2 }),
       step(fightCloud.LimbBelow, { hold: 2 }),

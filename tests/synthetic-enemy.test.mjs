@@ -43,7 +43,7 @@ class BrawlerActor extends CombatantActor {
 
   *lunge() {
     yield this.presentFrame(LUNGE);
-    this.strike({ definition: BRAWLER_HIT, anchor: null });
+    this.strike({ definition: BRAWLER_HIT, contactAhead: null });
     yield this.presentFrame(RECOVER);
     yield this.remove();
   }
@@ -54,7 +54,7 @@ const BRAWLER = {
   kinds: {
     [BRAWLER_KIND]: {
       actor: BrawlerActor,
-      artwork: MAFIOSO.artwork,
+      size: MAFIOSO.size,
       sheet: EntityKind.Mafioso,
     },
   },
@@ -66,7 +66,7 @@ const BRAWLER = {
     },
   },
   hits: {
-    [BRAWLER_HIT]: { impact: Impact.Combination, height: -40, near: 24, far: 50, damage: 1 },
+    [BRAWLER_HIT]: { impact: Impact.Combination, height: 40, near: 24, far: 50, damage: 1 },
   },
 };
 
@@ -84,7 +84,7 @@ test('a brawler authored from poses, moves, a hit and one class walks, strikes a
 
   assert.equal(brawler.role, BRAWLER_KIND);
   assert.ok(game.actors.get(1) instanceof BrawlerActor);
-  assert.equal(brawler.artwork, MAFIOSO.artwork);
+  assert.equal(brawler.standing.size, MAFIOSO.size);
 
   const startX = brawler.x;
   let walked = startX;

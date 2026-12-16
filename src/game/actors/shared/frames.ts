@@ -5,7 +5,7 @@ import type { PoseRef } from './pose-sheet.js';
 export interface StepOptions {
   /** Game updates the pose stays up (1 if omitted); see src/game/units.ts. */
   readonly hold?: number;
-  /** Rows added to the actor's row for this step; negative is up, and it accumulates (see the guide's "Jumping"). */
+  /** Height the actor gains for this step (a negative number is a drop), and it accumulates (see the guide's "Jumping"). */
   readonly shift?: number;
   /** Drop the actor back to ground level. */
   readonly ground?: true;
@@ -21,7 +21,7 @@ export function step(pose: PoseRef, options: StepOptions = {}): ActorFrame {
   const motion: ActorMotion =
     speed !== undefined ? { speed } : stop === undefined ? 'preserve' : 'stop';
 
-  return { pose, hold, verticalStep: ground === undefined ? shift : 'ground', motion };
+  return { pose, hold, verticalStep: ground === undefined ? 0 - shift : 'ground', motion };
 }
 
 /** The `speed`/`stop` options that give a step the same motion as `motion`. */
@@ -31,4 +31,17 @@ export function motionOptions(motion: ActorMotion): Pick<StepOptions, 'speed' | 
   }
 
   return typeof motion === 'object' ? { speed: motion.speed } : {};
+}
+
+/**
+ * A hop: the height gained on each update on the way up, `hang` updates (one if omitted) hanging at
+ * the top, then the same heights lost in reverse. It ends where it began, so it is described by its
+ * climb alone.
+ */
+export function hop(climb: readonly number[], hang = 1): readonly number[] {
+  return [
+    ...climb,
+    ...Array<number>(hang).fill(0),
+    ...[...climb].reverse().map((height) => 0 - height),
+  ];
 }

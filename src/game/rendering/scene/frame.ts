@@ -7,6 +7,8 @@
  * shake, the noise and the pacing of the frame belong to the frame loop (controller.ts).
  * `renderer.ts` keeps the state these steps share.
  */
+import { requiredAt, toByte } from '../../encoding.js';
+import { PROP_ANCHOR_ABOVE_OWNER } from '../../world/playfield.js';
 import { Screen } from '../screen.js';
 import { composePicture } from './compose.js';
 import { EDGE_MASK } from './edge-mask.js';
@@ -14,7 +16,9 @@ import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffe
 
 import type { BackgroundWorld } from './background.js';
 import type { StreetCamera } from '../../world/street-camera.js';
-import type { RenderPreparation } from './render-preparation.js';
+import type { EntityMotion } from '../../entities/motion.js';
+import type { EntityPool } from '../../entities/pool.js';
+import type { StreetRoom } from '../../entities/street-room.js';
 import type { SceneRenderer } from './renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
 
@@ -24,12 +28,20 @@ const SHAKE_ROWS = 4;
 export interface SceneFrameEnvironment {
   present(): void;
 }
-/** What the scene frames read of the game: the renderer, the render preparation, the camera and its background. */
+/** What the scene frames read of the game: the renderer, the entities and their motion, the camera and its background. */
 export interface SceneFramesContext {
   readonly background: Pick<BackgroundWorld, 'advanceCamera'>;
   readonly camera: Pick<StreetCamera, 'worldColumn'>;
   readonly renderer: SceneRenderer;
-  readonly renderPreparation: Pick<RenderPreparation, 'prepareEntitiesForRendering'>;
+  readonly entities: EntityPool;
+  /** The street's room: the edge mask asks it who fills each spot. */
+  readonly room: Pick<StreetRoom, 'holderOf'>;
+  readonly motion: Pick<
+    EntityMotion,
+    | 'updateProjectedEntityPositions'
+    | 'snapshotEntityGeometryAndFacing'
+    | 'advanceEntityHorizontalMotionAndFacing'
+  >;
 }
 
 /** Draws one update of the scene: scrolls with the camera, composes the picture and shakes on a hit response. */
@@ -77,12 +89,43 @@ export class SceneFrames {
 
     this.game.background.advanceCamera();
     renderer.useScenePalette();
-    this.game.renderPreparation.prepareEntitiesForRendering();
+    this.prepareEntitiesForRendering();
 
     // Glyph 255 reads these cells: the tiles of the first four artwork cells, then of cells 10 to 13.
-    for (const [slot, record] of renderer.ownerCells.entries()) {
-      renderer.primaryTiles[EDGE_MASK.firstCell + slot] = record.tile;
+    for (const [slot, tile] of renderer.edgeMask.tiles.entries()) {
+      renderer.primaryTiles[EDGE_MASK.firstCell + slot] = tile;
     }
+  }
+
+  /** Brings the entities' positions, owner records and the prop's anchor up to date before drawing. */
+  prepareEntitiesForRendering(): void {
+    const { renderer, entities } = this.game;
+    const changed = entities.actorsMovedSincePicture;
+
+    if (changed) {
+      this.game.motion.snapshotEntityGeometryAndFacing();
+    }
+
+    this.game.motion.advanceEntityHorizontalMotionAndFacing();
+
+    if (changed) {
+      renderer.edgeMask.prepare((spot) => this.game.room.holderOf(spot)?.slot);
+      entities.actorsMovedSincePicture = false;
+    }
+
+    const firstOwner = renderer.edgeMask.propHolder;
+
+    if (firstOwner !== undefined && requiredAt(entities.items, firstOwner).actionLockTicks === 0) {
+      // The anchor lies one band above the owner's row (a byte, as the geometry pin records it).
+      renderer.firstBandY = toByte(
+        requiredAt(entities.items, firstOwner).seen.height - PROP_ANCHOR_ABOVE_OWNER,
+      );
+      renderer.firstBandWorldX = requiredAt(entities.items, firstOwner).x;
+    } else {
+      renderer.firstBandWorldX = 0;
+    }
+
+    this.game.motion.updateProjectedEntityPositions();
   }
 
   renderEntityScene(sprites: ReadonlyMap<string, IndexedBitmap>, buffers: VideoBuffers): void {

@@ -13,6 +13,11 @@ const parameters = {
     startingLives: 5,
     /** The player's health at the start of a life and after collecting a heart. */
     maxHealth: 10,
+    /** A score inside one of these bands (first and last points) earns a bonus life: 50,000 to 59,999 and 100,000 to 109,999. */
+    extraLifeBands: [
+      { first: 50_000, last: 59_999 },
+      { first: 100_000, last: 109_999 },
+    ],
   },
 
   stage: {
@@ -40,8 +45,8 @@ const parameters = {
     momentumStep: 65,
     /** From this momentum on a jump takes the longer arc. */
     longJumpMomentum: 195,
-    /** Rows the player rises while a jump kick can hit. */
-    kickRise: 32,
+    /** Rows the player drops from the height of the launch while a jump kick can hit. */
+    kickDrop: 32,
     /** The momentum falls by this each update (the fast-momentum streets decay it faster). */
     momentumDecay: { normal: 2, fast: 3 },
   },
@@ -71,8 +76,9 @@ const parameters = {
     skid: { launchShift: 67, glideShift: 25, stopShift: 7 },
     /** The knocked-back victim flies back, and the one pushed away is pushed on: shifts per update. */
     knockback: { backShift: -2, awayShift: 6 },
-    /** The player's fall to the ground: vertical steps (negative is up) of each update of the arc. */
-    fall: { backRise: [-16, -8, -5], seatedArc: [-3, -1, 0, 1, 3, 5, 8, 16] },
+    /** The player's fall to the ground: the height gained (negative is a drop) in each update of the arc. */
+    // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per update
+    fall: { backRise: [16, 8, 5], seatedArc: [3, 1, 0, -1, -3, -5, -8, -16] },
   },
 
   /**
@@ -168,14 +174,14 @@ const parameters = {
     recoveryRestartWaitSteps: 11,
     /** A speech bubble drifts this many steps each way. */
     speechBubbleDriftSteps: 9,
-    /** The row a speech bubble is drawn at. */
-    speechBubbleStartRow: 143,
+    /** How far above the street line a speech bubble starts. */
+    speechBubbleStartHeight: 84,
     /** How far right of the player (in world units) a speech bubble appears. */
     speechBubbleOffsetUnits: 24,
     /** The row of the top of the play area: a flying piece that has risen above it is out of play (rows count down the screen). */
     ceilingRow: 20,
-    /** The row past which a thrown pickup turns. */
-    pickupTurnRow: 70,
+    /** The height above the street line below which a thrown pickup turns. */
+    pickupTurnHeight: 157,
   },
 
   entities: {
@@ -189,6 +195,11 @@ const parameters = {
   timeBonus: {
     /** The seconds left are credited in this many rounds of ones, tens and hundreds. */
     rounds: 10,
+    /**
+     * Points on top of the tens addition after an extra life earned in a ones addition drew the lives
+     * bar (0x50 in the original's byte, player one's cell; approved for both players, #734).
+     */
+    extraLifePoints: 5000,
   },
 
   hud: {
@@ -234,6 +245,16 @@ const parameters = {
     outputVolume: 0.1,
     /** Sound below this frequency is filtered out of the output. */
     highPassHertz: 80,
+    /** The impact sound: a rough burst of short pulses of the speaker's cone, not smooth noise. */
+    impact: {
+      /** How long it lasts (measured on the original's recordings). */
+      milliseconds: 80,
+      /** How many irregular pulses make it up. */
+      pulses: 75,
+      /** The shortest and the longest a pulse can be, before the burst is stretched to its length. */
+      shortestPulseMilliseconds: 0.05,
+      longestPulseMilliseconds: 1.85,
+    },
   },
 
   startup: {

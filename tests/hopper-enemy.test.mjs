@@ -15,7 +15,7 @@ import { step } from '../dist/game/actors/shared/frames.js';
 import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';
 import { actorPoses, SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
-import { ArtworkVariant } from '../dist/game/entities/artwork-rules.js';
+import { ActorSize } from '../dist/game/entities/street-room.js';
 import { pictureRecord, spritesWithPictures } from '../dist/resources.js';
 import { pictureFolder, readPictureFolder } from '../tools/picture-folder.mjs';
 import { StreetRegistry } from '../dist/game/streets/registry.js';
@@ -94,20 +94,20 @@ function makeHopper(pictures, artScale) {
         preset: ids.presets.spark,
         behavior: SpawnBehavior.Default,
         xOffset: 24,
-        yOffset: -40,
+        yOffset: 40,
         inheritFacing: true,
       },
       recover: step(poses.Stand, { hold: 2 }),
     },
     jump: {
       crouch: step(poses.Crouch, { hold: 2, ground: true, stop: true }),
-      ascent: [-14, -8, -4, -2, 0].map((shift) => step(poses.Jump, { shift, speed: 6 })),
-      descent: [2, 4, 8, 14].map((shift) => step(poses.StepNear, { shift, speed: 6 })),
+      ascent: [14, 8, 4, 2, 0].map((shift) => step(poses.Jump, { shift, speed: 6 })),
+      descent: [-2, -4, -8, -14].map((shift) => step(poses.StepNear, { shift, speed: 6 })),
       land: step(poses.Crouch, { hold: 2, ground: true, stop: true }),
     },
     spark: {
       flight: step(sparkSheet.poses.Bright, { speed: 14 }),
-      hit: { definition: ids.hits.spark, anchor: null },
+      hit: { definition: ids.hits.spark, contactAhead: null },
       hitCue: SoundCueId.Silence,
       expireCue: SoundCueId.Silence,
     },
@@ -148,17 +148,17 @@ function makeHopper(pictures, artScale) {
     kinds: {
       [ids.kinds.hopper]: {
         actor: HopperActor,
-        artwork: ArtworkVariant.LowerLeft,
+        size: ActorSize.Ordinary,
         poses: hopperSheet,
       },
-      [ids.kinds.spark]: { actor: SparkActor, artwork: ArtworkVariant.Prop, poses: sparkSheet },
+      [ids.kinds.spark]: { actor: SparkActor, size: ActorSize.Prop, poses: sparkSheet },
     },
     spawns: {
       [ids.presets.hopper]: { role: ids.kinds.hopper, health: 2, entry: ENTER_FROM_RIGHT },
       [ids.presets.spark]: { role: ids.kinds.spark, health: 1, entry: ENTER_AT_OWNER },
     },
     hits: {
-      [ids.hits.spark]: { impact: Impact.Combination, height: -40, near: 0, far: 20, damage: 1 },
+      [ids.hits.spark]: { impact: Impact.Combination, height: 40, near: 0, far: 20, damage: 1 },
     },
     pictures,
   };
@@ -297,25 +297,25 @@ test('a beaten hopper plays the shared reactions on its own poses', () => {
   }
 
   assert.equal(stage.present(ids.kinds.hopper), false, 'it died and left');
-  assert.ok(shown.has('hopper/down.bmp'), 'lying on its own picture');
+  assert.ok(shown.has('hopper/down'), 'lying on its own picture');
 });
 
 test('the family brings its pictures: each pose is the size of its bitmap', () => {
-  assert.equal(poses.StepWide.image, 'hopper/step-wide.bmp');
+  assert.equal(poses.StepWide.image, 'hopper/step-wide');
   assert.deepEqual(poses.StepWide.drawn, { bearing: 0, width: 42, bottomInset: 0, height: 82 });
   assert.deepEqual(sparkSheet.poses.Bright.drawn.width, 20);
   assert.equal(sparkSheet.poses.Bright.drawn.height, 18);
   assert.deepEqual(Object.keys(pictures).sort(), [
-    'hopper/crouch.bmp',
-    'hopper/down.bmp',
-    'hopper/hurt.bmp',
-    'hopper/jump.bmp',
-    'hopper/stand.bmp',
-    'hopper/step-near.bmp',
-    'hopper/step-wide.bmp',
-    'hopper/throw.bmp',
-    'spark/bright.bmp',
-    'spark/dim.bmp',
+    'hopper/crouch',
+    'hopper/down',
+    'hopper/hurt',
+    'hopper/jump',
+    'hopper/stand',
+    'hopper/step-near',
+    'hopper/step-wide',
+    'hopper/throw',
+    'spark/bright',
+    'spark/dim',
   ]);
 });
 
@@ -351,16 +351,16 @@ test('a picture the family lacks, has left over or names like a shipped one is a
   const check = (family) => checkFamilies([...FAMILIES, family]);
 
   assert.throws(
-    () => check({ ...HOPPER, pictures: without('hopper/jump.bmp') }),
-    /Family sheet "hopper" names the picture hopper\/jump\.bmp, which the family does not bring/,
+    () => check({ ...HOPPER, pictures: without('hopper/jump') }),
+    /Family sheet "hopper" names the picture hopper\/jump, which the family does not bring/,
   );
   assert.throws(
     () =>
       check({
         ...HOPPER,
-        pictures: { ...pictures, 'hopper/extra.bmp': pictures['hopper/down.bmp'] },
+        pictures: { ...pictures, 'hopper/extra': pictures['hopper/down'] },
       }),
-    /brings the picture hopper\/extra\.bmp, which no pose of its sheets names/,
+    /brings the picture hopper\/extra, which no pose of its sheets names/,
   );
   assert.throws(
     () =>
@@ -375,13 +375,11 @@ test('a picture the family lacks, has left over or names like a shipped one is a
   );
   assert.throws(
     () => poseSheet('hopper', { Gone: { anchor: 2, hurt: BODY } }, {}, pictures),
-    /No bitmap for pose hopper\/gone\.bmp/,
+    /No bitmap for pose hopper\/gone/,
   );
   assert.throws(
     () =>
-      spritesWithPictures(new Map([['hopper/down.bmp', {}]]), [
-        { ...HOPPER, kinds: {}, spawns: {} },
-      ]),
+      spritesWithPictures(new Map([['hopper/down', {}]]), [{ ...HOPPER, kinds: {}, spawns: {} }]),
     /brought twice/,
   );
 });

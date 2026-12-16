@@ -9,6 +9,7 @@ import { karateGuy } from '../dist/game/actors/karate/spawn.js';
 import { mafioso } from '../dist/game/actors/mafioso/spawn.js';
 import { motorcyclist } from '../dist/game/actors/motorcyclist/spawn.js';
 import { basketBaller } from '../dist/game/actors/basket-baller/spawn.js';
+import { SIZE_MEASURES } from '../dist/game/entities/street-room.js';
 import { checkStreetArtwork, checkStreetEntry } from '../tools/artwork-check.mjs';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 
@@ -26,9 +27,9 @@ function street(play) {
  * What the check says of the shipped ten, once per street, wave, spawn and kind (the same wave is
  * reported for each restart point that plays it). None is a defect to repair: the shipped scripts are
  * the original's encounters and their recorded tapes pass, so each is listed with what the engine does.
- * All nineteen are the engine's first limit, two enemies at a time (MAX_SHARED_ASSET_OWNERS): the
+ * All nineteen are the engine's first limit, two enemies at a time (MAX_ROOM_HOLDERS): the
  * spawn that comes while two others of its wave are alive. Before the check named its reasons in the
- * engine's order, the rows of level 3 to 10 read 'artwork-region' (the tiles never refused them: two
+ * engine's order, the rows of level 3 to 10 read 'no-room' (the tiles never refused them: two
  * ordinary enemies and a tall one always fit) and the level 9 karate wave and level 10 closing
  * motorcyclists read 'entity-cap' (the five slots are never reached by enemies: the third is refused
  * first). Each row below lists the same spawn as before, only the reason changed.
@@ -87,7 +88,7 @@ test("a wave of two ordinary enemies fits: the lower quads are each other's twin
     street(function* play(scene) {
       yield scene.spawn(mafioso, 'First', { from: 'right' });
       yield scene.spawn(gorilla, 'Second');
-      yield scene.waitPast({ name: 'x', at: 50 });
+      yield scene.waitPast({ at: 50 });
     }),
     'opening',
     artworkOf,
@@ -102,7 +103,7 @@ test('a third ordinary enemy names the street, the wave and who holds its tiles'
       yield scene.spawn(mafioso, 'Lead mafioso', { from: 'right' });
       yield scene.spawn(bulldog, 'Bulldog');
       yield scene.spawn(fatty, 'Fatty');
-      yield scene.waitPast({ name: 'x', at: 50 });
+      yield scene.waitPast({ at: 50 });
     }),
     'opening',
     artworkOf,
@@ -125,7 +126,7 @@ test('a tall sprite fits beside one ordinary enemy but not two, and a repeating 
         yield scene.spawn(mafioso, 'Mafioso', { from: 'left' });
         yield scene.spawn(gorilla, 'Gorilla');
         yield scene.spawn(basketBaller, 'Baller');
-      } while (yield scene.repeatThrough({ name: 'x', at: 50 }));
+      } while (yield scene.repeatThrough({ at: 50 }));
     }),
     'opening',
     artworkOf,
@@ -143,7 +144,7 @@ test('the full-field motorcyclist conflicts with one other enemy, and with two i
       yield scene.spawn(karateGuy, 'Karate');
       yield scene.spawn(gorilla, 'Gorilla');
       yield scene.spawn(motorcyclist, 'Rider');
-      yield scene.waitPast({ name: 'x', at: 50 });
+      yield scene.waitPast({ at: 50 });
     }),
     'opening',
     artworkOf,
@@ -160,19 +161,27 @@ test('the full-field motorcyclist conflicts with every other enemy', () => {
     street(function* play(scene) {
       yield scene.spawn(karateGuy, 'Karate');
       yield scene.spawn(motorcyclist, 'Rider');
-      yield scene.waitPast({ name: 'x', at: 50 });
+      yield scene.waitPast({ at: 50 });
     }),
     'opening',
     artworkOf,
   );
 
-  assert.equal(finding.kind, 'artwork-region');
+  assert.equal(finding.kind, 'no-room');
   assert.deepEqual(finding.conflictsWith, ['Karate (KarateGuy)']);
 });
 
 test('more spawns in a wave than the entity slots hold are named', () => {
-  // Artwork that never conflicts, so only the slots limit the wave.
-  const free = () => ({ artwork: { shared: false, twin: undefined } });
+  // Sizes that never conflict (each is a size of its own, drawn on its own), so only the slots limit the wave.
+  let made = 0;
+  const free = () => {
+    const size = `test-size-${String(made++)}`;
+
+    SIZE_MEASURES[size] = { ...SIZE_MEASURES.prop };
+
+    return { size };
+  };
+
   const found = checkStreetEntry(
     street(function* play(scene) {
       for (const label of ['A', 'B', 'C', 'D', 'E', 'F']) {

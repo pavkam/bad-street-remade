@@ -9,11 +9,11 @@ export const moves = {
   firstLinkedImpact: {
     reach: step(poses.Diagonal),
     extended: step(poses.Diagonal),
-    hit: { definition: InteractionId.DiagonalBlast, anchor: null },
+    hit: { definition: InteractionId.DiagonalBlast, contactAhead: null },
   },
   secondLinkedImpact: {
     reach: step(poses.Horizontal),
     extended: step(poses.Horizontal),
-    hit: { definition: InteractionId.HorizontalBlast, anchor: null },
+    hit: { definition: InteractionId.HorizontalBlast, contactAhead: null },
   },
 } as const;

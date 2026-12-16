@@ -1,10 +1,10 @@
 import { requiredNamed } from '../encoding.js';
-import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork-rules.js';
+import { ActorSize, isSize, type RoomRequest } from '../entities/street-room.js';
 import type { InteractionId } from './interactions.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toFractions, wrapStep } from '../entities/coordinates.js';
-import { type Entity, heldArtwork, linkedOf } from '../entities/pool.js';
+import { type Entity, heldWidth, linkedOf } from '../entities/pool.js';
 import { PassCount } from './action-script.js';
 import type { ReactionPhase } from './reactions.js';
 import { ButtonSet } from '../input/control-button.js';
@@ -32,7 +32,6 @@ import {
   type SpawnBehavior,
 } from './action.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
-import { additionForPoints } from '../session/score-value.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../world/playfield.js';
 import { worldCoordinate, wrapPage } from '../world/projection.js';
 import { refreshAction } from './action-cycle.js';
@@ -77,13 +76,17 @@ export interface LinkedSpawn {
   readonly preset: string;
   readonly behavior: SpawnBehavior;
   readonly xOffset: number;
+  /** World units above the thrower's anchor where the thrown thing appears (negative: below it). */
   readonly yOffset: number;
   readonly inheritFacing: boolean;
 }
 export interface ActorInteraction {
   readonly definition: InteractionId;
-  /** The linked entity's anchor to measure the reach from instead of this actor's own. */
-  readonly anchor?: number | null;
+  /**
+   * How far ahead of the striker the target is held while the hit lasts: where the fist or the foot
+   * meets it (world units, along the way the striker faces). `null`: the target is not moved to it.
+   */
+  readonly contactAhead?: number | null;
 }
 export type ActorFacing =
   | 'forward'
@@ -187,13 +190,13 @@ export abstract class Actor extends ActorEngine {
     this.state.shownFrame.justStarted = true;
 
     if (frame.verticalStep === 'ground') {
-      const variant = this.state.artwork;
+      const standing = this.state.standing;
 
-      if (variant === undefined) {
-        throw new Error('Actor has no artwork variant');
+      if (standing === undefined) {
+        throw new Error('Actor has no size');
       }
 
-      this.state.y = this.game.entities.groundRowOf(variant);
+      this.state.y = this.game.entities.groundRowOf(standing);
     } else {
       this.state.y = wrapPage(this.state.y + frame.verticalStep);
     }
@@ -299,12 +302,12 @@ export abstract class Actor extends ActorEngine {
     const offset =
       facing === Facing.Right
         ? spawn.xOffset
-        : heldArtwork(this.state).width - spawn.xOffset - heldArtwork(created).width;
+        : heldWidth(this.state) - spawn.xOffset - heldWidth(created);
 
     // The thrown thing appears across the world's seam when its thrower stands within reach of it.
     created.x = worldCoordinate(this.state.x + offset);
     // Rows count down the page: one thrown from the bottom row appears at the top (as the ball does, below).
-    created.y = wrapPage(this.state.y + spawn.yOffset);
+    created.y = wrapPage(this.state.y - spawn.yOffset);
     this.game.actors.of(created).control.linkedIdentity =
       this.control.lastSelection?.identity ?? null;
 
@@ -329,7 +332,7 @@ export abstract class Actor extends ActorEngine {
     }
 
     linked.blow.direction = this.state.direction;
-    linked.blow.anchorShift = interaction.anchor ?? undefined;
+    linked.blow.anchorShift = interaction.contactAhead ?? undefined;
     // A byte, see `Blow.strikerAnchorX`.
     linked.blow.strikerAnchorX = wrapPage(this.state.x);
     this.game.actors.of(linked).requestImpact(definition.action);
@@ -352,7 +355,7 @@ export abstract class Actor extends ActorEngine {
     this.requireKnown('signals', signal);
 
     for (const other of this.game.entities.inUse()) {
-      if (other === this.state || other.artwork === ArtworkVariant.Prop) {
+      if (other === this.state || isSize(other.standing, ActorSize.Prop)) {
         continue;
       }
 
@@ -369,7 +372,7 @@ export abstract class Actor extends ActorEngine {
   }
 
   award(points: number): void {
-    this.game.score.award(additionForPoints(points), () => this.services.redrawLives());
+    this.game.score.award(points, () => this.services.redrawLives());
   }
 
   loseStamina(damage: number): void {
@@ -377,13 +380,17 @@ export abstract class Actor extends ActorEngine {
   }
 
   /**
-   * Takes the artwork `variant`, or goes back to the one held before the last replacement
-   * (`'previous'`).
+   * Takes another size, or goes back to the size and place held before the last change
+   * (`'previous'`: the place it stood in is tried first).
    */
-  replaceAsset(variant: AssetVariantDefinition | 'previous'): boolean {
-    return this.game.entityAssets.replaceEntityAssetVariant(
+  changeSize(size: RoomRequest | 'previous'): boolean {
+    const { previousStanding } = this.state;
+
+    return this.game.entityAssets.changeSize(
       this.state,
-      variant === 'previous' ? this.state.previousArtwork : variant,
+      size === 'previous'
+        ? previousStanding && { size: previousStanding.size, prefer: previousStanding.place }
+        : size,
     );
   }
 
@@ -509,7 +516,7 @@ export abstract class Actor extends ActorEngine {
   }
 
   remove(): ScriptSignal {
-    this.services.releaseAsset(this.state);
+    this.services.leaveRoom(this.state);
     this.game.entities.free(this.state);
     this.removed = true;
 
@@ -525,12 +532,12 @@ export abstract class Actor extends ActorEngine {
     return x > EXIT_BAND_START_X && x < EXIT_BAND_END_X;
   }
 
-  /** Lands, gives back the borrowed artwork and refreshes: the recovery of an actor that cannot be hit this way. */
+  /** Lands, gives back the borrowed size and refreshes: the recovery of an actor that cannot be hit this way. */
   *restoreAssetAndRefresh(): ActorSequence {
     const move = COMBAT_MOVES.restoreAssetAndRefresh;
 
     yield this.presentFrame(move.landing);
-    this.replaceAsset(move.restoreVariant);
+    this.changeSize(move.restoreSize);
     yield this.refresh();
   }
 

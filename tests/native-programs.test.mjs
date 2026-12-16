@@ -3,14 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { GameComponents } from '../dist/game/components.js';
-import { ArtworkVariant } from '../dist/game/entities/artwork-rules.js';
+import { ActorSize, standingOf } from '../dist/game/entities/street-room.js';
 
 test('a full actor pool has no spawn capacity', () => {
   const game = new GameComponents();
 
   for (const actor of game.entities.items) {
     actor.role = EntityKind.Player;
-    actor.artwork = ArtworkVariant.TallLeft;
+    actor.standing = standingOf(ActorSize.Tall, 0);
   }
 
   assert.equal(game.entities.findSpawnEntity(), undefined);

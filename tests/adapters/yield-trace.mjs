@@ -1,4 +1,5 @@
 import { selectorOfCue } from './recorded/cue-numbers.mjs';
+import { recordedAuthoring } from './recorded/recorded-authoring.mjs';
 import {
   buttonsAsBytes,
   recordedIdentity as buttonsRecordedIdentity,
@@ -91,6 +92,7 @@ const RECORDED_NAMES = {
   letArmsEnd: 'disableLinkedCommandBypass',
   shouldKeepSwinging: 'compareLinkedCommandUnlessBypassed',
   carriedCountLeft: 'repeat',
+  changeSize: 'replaceAsset',
   strike: 'interact',
   launch: 'spawn',
   loseStamina: 'hurt',
@@ -257,7 +259,7 @@ export function traceBehavior({
     redrawLives() {},
   });
   const actor = game.actors.get(slot);
-  const startArtwork = actor.state.artwork;
+  const startArtwork = actor.state.standing;
 
   actor.servicesValue = services;
   const log = [];
@@ -358,7 +360,7 @@ export function traceBehavior({
       state.shownFrame.updatesLeft,
       state.actionMode,
       state.y,
-      variantNumber(state.artwork),
+      variantNumber(state.standing),
       state.health,
       state.facing,
       state.direction,
@@ -416,16 +418,28 @@ function recordedArguments(name, args, startArtwork) {
     return args.map((percent) => 200 - 2 * percent);
   }
 
+  if (name === 'strike') {
+    return args.map((hit) => recordedAuthoring(hit));
+  }
+
+  if (name === 'launch') {
+    return args.map((spawn) => recordedAuthoring(spawn));
+  }
+
   if (name === 'carriedCountLeft') {
     // The pins recorded the stored count; the call now states the passes a reader sees (two more).
     return args.map((passes) => passes - 2);
   }
 
-  if (name === 'replaceAsset') {
+  if (name === 'changeSize') {
     // The way back to the artwork before a transformation was recorded as the previous one, which the
     // transformation had set to it just before. The transformation now carries that artwork itself and
     // gives it back by name; the traced actors are those the pins started on it.
-    return args.map((variant) => (variant === startArtwork ? 'previous' : variant));
+    return args.map((request) =>
+      request.size === startArtwork.size && request.prefer === startArtwork.place
+        ? 'previous'
+        : request,
+    );
   }
 
   if (name === 'sound') {

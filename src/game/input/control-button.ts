@@ -1,5 +1,7 @@
 /** The five buttons of the game's controls. */
-export type ButtonName = 'up' | 'down' | 'left' | 'right' | 'attack';
+const BUTTONS = ['up', 'down', 'left', 'right', 'attack'] as const;
+
+export type ButtonName = (typeof BUTTONS)[number];
 
 /**
  * A set of held buttons: up, down, left, right and attack, so 32 possible sets. The recordings
@@ -33,12 +35,12 @@ export class ButtonSet {
 
   /** This set with `button` held. */
   with(button: ButtonName): ButtonSet {
-    return this.set(button, true);
+    return ButtonSet.of(...BUTTONS.filter((held) => this[held] || held === button));
   }
 
   /** This set with `button` let go. */
   without(button: ButtonName): ButtonSet {
-    return this.set(button, false);
+    return ButtonSet.of(...BUTTONS.filter((held) => this[held] && held !== button));
   }
 
   /** Whether left or right is held. */
@@ -65,22 +67,6 @@ export class ButtonSet {
   }
 
   equals(other: ButtonSet): boolean {
-    return (
-      this.up === other.up &&
-      this.down === other.down &&
-      this.left === other.left &&
-      this.right === other.right &&
-      this.attack === other.attack
-    );
-  }
-
-  private set(button: ButtonName, held: boolean): ButtonSet {
-    return new ButtonSet(
-      button === 'up' ? held : this.up,
-      button === 'down' ? held : this.down,
-      button === 'left' ? held : this.left,
-      button === 'right' ? held : this.right,
-      button === 'attack' ? held : this.attack,
-    );
+    return BUTTONS.every((button) => this[button] === other[button]);
   }
 }

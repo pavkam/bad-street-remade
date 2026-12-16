@@ -72,7 +72,8 @@ export interface EnemyCast {
 /** The spawn of `cast` for an edge; the edge may be left out only when the family has one entry. */
 export function castEntry(cast: EnemyCast, from?: EntrySide): ActorSpawn {
   const sides = Object.keys(cast.entries) as EntrySide[];
-  const side = from ?? (sides.length === 1 ? sides[0] : undefined);
+  const [onlySide] = sides;
+  const side = from ?? (sides.length === 1 ? onlySide : undefined);
   const spawn = side === undefined ? undefined : cast.entries[side];
 
   if (spawn === undefined) {

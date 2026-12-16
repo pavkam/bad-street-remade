@@ -6,12 +6,12 @@ const poses = speechBubbleSheet.poses;
 /** Each bubble rises a little every update (negative steps are upward) and is shown for a fixed time. */
 export const moves = {
   showNiceDogBubble: {
-    drift: step(poses.NiceDog, { hold: 2, shift: -1 }),
+    drift: step(poses.NiceDog, { hold: 2, shift: 1 }),
   },
   showBruteBubble: {
-    drift: step(poses.Brute, { shift: -2, stop: true }),
+    drift: step(poses.Brute, { shift: 2, stop: true }),
   },
   showExclamationBubble: {
-    pop: step(poses.Exclamation, { hold: 4, shift: -2, stop: true }),
+    pop: step(poses.Exclamation, { hold: 4, shift: 2, stop: true }),
   },
 } as const;
