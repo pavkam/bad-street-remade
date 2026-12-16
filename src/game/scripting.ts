@@ -23,7 +23,6 @@ export abstract class Script<Reply = void> {
   private reply: Reply | undefined;
   private statusValue: ScriptStatus = 'ready';
   private executing = false;
-  currentLabel: string | null = null;
 
   protected abstract execute(): ScriptSequence<Reply>;
 
@@ -93,7 +92,6 @@ export abstract class Script<Reply = void> {
 
       if (next.done) {
         this.statusValue = 'finished';
-        this.currentLabel = null;
 
         return { finished: true };
       }
@@ -110,9 +108,7 @@ export abstract class Script<Reply = void> {
 
   private suspend(signal: ScriptSignal): void {
     if (signal === ScriptSignal.Wait && !this.pendingWork) {
-      throw new Error(
-        `A blocked script must supply its own retry operation (after ${this.currentLabel ?? 'its start'})`,
-      );
+      throw new Error('A blocked script must supply its own retry operation');
     }
 
     this.statusValue = signal === ScriptSignal.Wait ? 'waiting' : 'yielded';
@@ -129,7 +125,6 @@ export abstract class Script<Reply = void> {
 
     this.statusValue = 'cancelled';
     this.pendingWork = undefined;
-    this.currentLabel = null;
 
     if (!this.executing) {
       this.sequence?.return();
