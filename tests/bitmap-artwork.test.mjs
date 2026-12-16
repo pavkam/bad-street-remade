@@ -86,7 +86,7 @@ test('glyph and interface artwork matches the original character rows', () => {
 test('a sprite bitmap is painted directly, including transparency, scaling and mirroring', () => {
   const game = new GameComponents();
 
-  const clip = { left: 0, right: 160, top: 0, bottom: 200 };
+  const clip = { left: 0, right: 320, top: 0, bottom: 200 };
   const image = {
     width: 2,
     height: 2,
@@ -94,7 +94,7 @@ test('a sprite bitmap is painted directly, including transparency, scaling and m
     palette: [0, 1, 2, 3],
   };
   const rows = [];
-  const placement = { x: 12, y: 50, mirrored: false, rowCount: 2 };
+  const placement = { x: 24, y: 50, mirrored: false, rowCount: 2 };
 
   game.spriteRenderer.paintSprite(
     image,

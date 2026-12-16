@@ -20,9 +20,23 @@ type FollowSpeed = (typeof Follow)[keyof typeof Follow];
 /** World columns include the 40-column entry prefill. Steps and phases are measured in world units. */
 export class StreetCamera {
   worldColumn = 0;
+  /** The column the picture was last composed at. */
+  private pictureColumn = 0;
   stepUnits = 0;
   private phaseUnits = 0;
   requestedUnitsPerUpdate: FollowSpeed = Follow.Still;
+
+  /**
+   * Whether the camera has moved right since the picture was last composed, which scrolls the
+   * picture. A jump back (a new street, a restart) is not a scroll.
+   */
+  takeScroll(): boolean {
+    const scrolled = this.worldColumn > this.pictureColumn;
+
+    this.pictureColumn = this.worldColumn;
+
+    return scrolled;
+  }
 
   /** Passive scenery crops on whole columns. Partial steps still move the actors and their clipping phase. */
   get viewportLeftUnits(): number {

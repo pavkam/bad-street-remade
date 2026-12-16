@@ -1,16 +1,24 @@
-import { columnToPicture, Screen } from '../screen.js';
+import { Screen, unitsToPicture } from '../screen.js';
 import { SPRITE_ORIGIN } from '../../world/projection.js';
 import { requiredAt } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import type { TileRectangle } from '../scene/view.js';
 import palette from '../compiled-palette.js';
 import type { SpanPainter, SpriteSpan } from './spans.js';
 
 const PIXELS_PER_COLUMN = Screen.pixelsPerColumn;
-const SPRITE_X_ORIGIN = columnToPicture(SPRITE_ORIGIN.columns);
+const SPRITE_X_ORIGIN = unitsToPicture(SPRITE_ORIGIN.units);
 const SPRITE_Y_ORIGIN = SPRITE_ORIGIN.rows;
 
+/** Where a sprite goes and what clips it: across in world units, down in picture lines. */
+export interface SpriteClip {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
 export interface SpritePlacement {
+  /** Across, in world units. */
   x: number;
   y: number;
   mirrored: boolean;
@@ -19,19 +27,19 @@ export interface SpritePlacement {
 
 export class SpriteRenderer {
   /**
-   * Paint an independent image inside `clip` (byte columns and rows). Its dimensions supply geometry;
+   * Paint an independent image inside `clip`. Its dimensions supply geometry;
    * the palette's `transparent` index draws nothing.
    */
   paintSprite(
     image: IndexedBitmap,
     placement: SpritePlacement,
     paint: SpanPainter,
-    clip: TileRectangle,
+    clip: SpriteClip,
   ): void {
-    const left = placement.x * PIXELS_PER_COLUMN - SPRITE_X_ORIGIN;
+    const left = unitsToPicture(placement.x) - SPRITE_X_ORIGIN;
     const right = left + image.width * PIXELS_PER_COLUMN;
-    const clipLeft = Math.max(clip.left * PIXELS_PER_COLUMN, left);
-    const clipRight = Math.min(clip.right * PIXELS_PER_COLUMN, right);
+    const clipLeft = Math.max(unitsToPicture(clip.left), left);
+    const clipRight = Math.min(unitsToPicture(clip.right), right);
 
     if (clipLeft >= clipRight) {
       return;
