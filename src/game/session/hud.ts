@@ -41,28 +41,16 @@ export interface DrawnLivesBar {
 export class GameHud {
   /** Updates to pass before the low-time clock flashes again; it flashes when this is zero. */
   warningCountdown = 0;
-  /** Updates to pass before the panel looks for an opponent again; zero looks, and only a find reloads it. */
+  /**
+   * Updates to pass before the panel looks for an opponent again; zero looks, and only a find reloads it.
+   * It keeps its count while an actor is followed, so a search after losing one still waits it out.
+   */
   opponentCountdown = 0;
   /** The actor the opponent panel follows; undefined while nobody is tracked. */
   opponent: Entity | undefined;
-  /**
-   * The actor the panel last drew for, to notice when the tracked opponent changes. Kept apart from
-   * `opponent` because a hit sets that one between two updates (hit A, B, A draws nothing).
-   */
-  private previousOpponent: Entity | undefined;
-  /**
-   * Whether the opponent's label and stamina frame are on screen; a blank panel draws nothing. It is
-   * blank exactly while there is no previous opponent: clearing the panel unsets both, and a change of
-   * the tracked actor either frames the panel for a live opponent or clears it.
-   */
-  get opponentPanel(): 'framed' | 'blank' {
-    return this.previousOpponent === undefined ? 'blank' : 'framed';
-  }
-
   constructor(private readonly game: GameHudContext) {
     // A new game tracks the first slot, whether or not an actor lives there.
     this.opponent = game.entities.slot(0);
-    this.previousOpponent = this.opponent;
   }
 
   private get shown(): GameHudContext['renderer']['hudShown'] {
@@ -180,7 +168,6 @@ export class GameHud {
     this.shown.opponentLabelShown = false;
     this.shown.opponentGauge.framed = false;
     this.opponent = undefined;
-    this.previousOpponent = undefined;
   }
 
   /** The tracked opponent, or undefined when nobody is tracked or the actor is gone. */
@@ -214,29 +201,18 @@ export class GameHud {
       this.searchForOpponent();
     }
 
-    if (this.opponent !== this.previousOpponent) {
-      this.previousOpponent = this.opponent;
-
-      if (this.liveOpponent() === undefined) {
-        this.clearOpponentStaminaPanel();
-
-        return;
-      }
-
-      this.frameGauge(this.shown.opponentGauge);
-      this.shown.opponentLabelShown = true;
-    }
-
-    if (this.opponentPanel === 'blank') {
-      return;
-    }
-
     const opponent = this.liveOpponent();
 
     if (opponent === undefined) {
       this.clearOpponentStaminaPanel();
 
       return;
+    }
+
+    // A panel not yet framed (nobody was followed) gets its label and frame when an actor is.
+    if (!this.shown.opponentGauge.framed) {
+      this.frameGauge(this.shown.opponentGauge);
+      this.shown.opponentLabelShown = true;
     }
 
     this.fillGauge(this.shown.opponentGauge, opponent.health);

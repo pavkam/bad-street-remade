@@ -1,4 +1,4 @@
-import { characterTile, fontTiles, GlyphTile, numberTiles } from '../../ui/font.js';
+import { fontTiles, GlyphTile, numberText } from '../../ui/font.js';
 import {
   along,
   hudInk,
@@ -35,6 +35,9 @@ export const hudPictureNames = [
 
 type HudPictureName = (typeof hudPictureNames)[number];
 
+/** The letters of the leader's initials. */
+const INITIALS = 3;
+
 /** The key a panel picture has among the pictures a frame is composed with. */
 export function hudPictureKey(name: string): string {
   return `hud/${name}`;
@@ -58,19 +61,11 @@ function copyPicture(
   }
 }
 
-/** The tiles of a score: its digits, the leading zeros blank and the last place always shown. */
-function scoreTiles(score: Score): number[] {
-  let significant = false;
-
-  const places = placesOf(score);
-
-  return places.map((digit, cursor) => {
-    significant ||= digit !== 0;
-
-    return significant || cursor === places.length - 1
-      ? GlyphTile.digitZero + digit
-      : GlyphTile.blank;
-  });
+/** A score as text: its digits, the leading zeros blank and the last place always shown. */
+function scoreText(score: Score): string {
+  return placesOf(score)
+    .join('')
+    .replace(/^0+(?=\d)/, (zeros) => ' '.repeat(zeros.length));
 }
 
 /**
@@ -90,11 +85,17 @@ export function paintHud(
 
   const picture = { width: Picture.Width, height: Picture.Height, pixels: buffers.video };
   const { hudShown: shown } = renderer;
-  const text = (at: TextPlace, tiles: readonly number[], colour: number): void => {
-    writeText(picture, renderer.glyphs, tiles, at, {
-      foreground: colour,
-      background: SCENE_BACKGROUND_COLOR,
-    });
+  const text = (at: TextPlace, content: string | readonly number[], colour: number): void => {
+    writeText(
+      picture,
+      renderer.glyphs,
+      typeof content === 'string' ? fontTiles(content) : content,
+      at,
+      {
+        foreground: colour,
+        background: SCENE_BACKGROUND_COLOR,
+      },
+    );
   };
 
   const bar = (at: TextPlace, name: HudPictureName): void => {
@@ -143,7 +144,7 @@ export function paintHud(
   if (shown.stageNumber && stagePanel) {
     text(
       along(PANELS[stagePanel].stageOnes, 1 - STAGE_NUMBER_CELLS),
-      numberTiles(shown.stageNumber.number, STAGE_NUMBER_CELLS),
+      numberText(shown.stageNumber.number, STAGE_NUMBER_CELLS),
       hudInk.blank,
     );
   }
@@ -152,30 +153,30 @@ export function paintHud(
     const { score } = shown.panels[name];
 
     if (score !== undefined) {
-      text(PANELS[name].score, scoreTiles(score), hudInk.blank);
+      text(PANELS[name].score, scoreText(score), hudInk.blank);
     }
   }
 
   // The leader's initials stand on the second panel's turn cells and cover its label.
   if (shown.leaderName !== undefined) {
-    const initials = Array.from({ length: 3 }, (_, index) =>
-      characterTile(shown.leaderName?.charAt(index) ?? ' '),
+    text(
+      PANELS.second.turn,
+      `${shown.leaderName.slice(0, INITIALS).padEnd(INITIALS)}    `,
+      hudInk.text,
     );
-
-    text(PANELS.second.turn, [...initials, ...fontTiles('    ')], hudInk.text);
   }
 
   if (shown.opponentLabelShown) {
-    text(hudLayout.opponentLabel, fontTiles('ENEMY'), hudInk.text);
+    text(hudLayout.opponentLabel, 'ENEMY', hudInk.text);
   }
 
   const clock = shown.clockReading();
 
   text(
     hudLayout.timer.at,
-    clock.seconds === undefined
-      ? Array.from({ length: hudLayout.timer.digits }, () => GlyphTile.blank)
-      : numberTiles(clock.seconds, hudLayout.timer.digits),
+    numberText(clock.seconds ?? 0, hudLayout.timer.digits).replace(/\d/g, (digit) =>
+      clock.seconds === undefined ? ' ' : digit,
+    ),
     clock.dark ? SCENE_BACKGROUND_COLOR : hudInk.blank,
   );
 
