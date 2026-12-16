@@ -13,7 +13,7 @@ test('a new game holds the entity state the session reset left', () => {
   const held = JSON.parse(
     JSON.stringify(
       {
-        ...recordedPool(game.entities, game.cast.sharedByKind),
+        ...recordedPool(game.entities, game.cast.shared),
         items: game.entities.items.map(recordedEntity),
       },
       (key, value) => (key === 'game' ? undefined : value),

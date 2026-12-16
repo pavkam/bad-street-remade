@@ -90,19 +90,18 @@ export abstract class EffectActor extends Actor {
   }
 
   beginRecovery(): void {
-    this.game.sharedByKind.effect.recovery = {
+    this.game.shared.recovery = {
       x: this.state.x,
       ticksRemaining: GameParameters.effects.recoveryWaitSteps,
     };
   }
 
   restartRecoveryCountdown(): void {
-    this.game.sharedByKind.effect.recovery.ticksRemaining =
-      GameParameters.effects.recoveryRestartWaitSteps;
+    this.game.shared.recovery.ticksRemaining = GameParameters.effects.recoveryRestartWaitSteps;
   }
 
   advanceRecovery(): { ticksRemaining: number; finished: boolean } {
-    const recovery = this.game.sharedByKind.effect.recovery;
+    const recovery = this.game.shared.recovery;
 
     this.state.x = recovery.x;
     recovery.ticksRemaining = Math.max(0, recovery.ticksRemaining - 1);
@@ -130,7 +129,7 @@ export abstract class EffectActor extends Actor {
   }
 
   saveWhenFacingChanges(): boolean {
-    if (this.state.facing === this.game.sharedByKind.effect.facingSnapshot) {
+    if (this.state.facing === this.game.shared.facingSnapshot) {
       return false;
     }
 
@@ -141,7 +140,7 @@ export abstract class EffectActor extends Actor {
   }
 
   snapshotFacing(): boolean {
-    this.game.sharedByKind.effect.facingSnapshot = this.state.facing;
+    this.game.shared.facingSnapshot = this.state.facing;
     this.state.boundaryMode = BoundaryMode.None;
 
     return true;

@@ -145,9 +145,9 @@ function wholeRecord(game, slot) {
   return JSON.stringify([
     recordedEntity(entities.items[slot]),
     recordedEntity(entities.items[0]),
-    game.cast.sharedByKind.effect.facingSnapshot,
+    game.cast.shared.facingSnapshot,
     recordedJumpMomentum(game.entities),
-    lastHeightPhase(game.cast.sharedByKind),
+    lastHeightPhase(game.cast.shared),
     recordedInteractionFar(entities),
   ]);
 }

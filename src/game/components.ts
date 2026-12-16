@@ -152,7 +152,7 @@ export class GameComponents {
       interactions: this.cast.interactions,
       names: this.cast.names,
       entities,
-      sharedByKind: this.cast.sharedByKind,
+      shared: this.cast.shared,
       actors: this.actors,
       entityAssets: this.entityAssets,
       geometry: this.geometry,
