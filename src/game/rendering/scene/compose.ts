@@ -13,7 +13,7 @@ import { PLAYER_SLOT } from '../../entities/entity-slots.js';
 import { ActorSize, isSize } from '../../entities/street-room.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { Pose } from '../../actors/sheets.js';
-import { type Entity, heldWidth } from '../../entities/pool.js';
+import { type Entity, hasActed, heldWidth } from '../../entities/pool.js';
 import { PROP_ANCHOR_ABOVE_OWNER } from '../../world/playfield.js';
 import { requiredAt } from '../../encoding.js';
 import { STREET_COLUMN_UNITS } from '../../world/street-camera.js';
@@ -97,7 +97,7 @@ function propPlace(renderer: SceneRenderer): { x: number; y: number } | undefine
 
   const holder = requiredAt(renderer.parts.entities.items, propHolder);
 
-  if (holder.actionLockTicks !== 0) {
+  if (!hasActed(holder)) {
     return undefined;
   }
 

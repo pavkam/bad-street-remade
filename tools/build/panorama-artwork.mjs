@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { readImage } from './artwork/png-image.mjs';
+import { readImage } from '../artwork/png-image.mjs';
 
-const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
+const directory = new URL('../../assets/graphics/panoramas/', import.meta.url);
 
 /** Each street picture's manifest, by the picture's name. */
 function manifests() {

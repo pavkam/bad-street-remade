@@ -17,7 +17,7 @@ import { shippedArtworkPlugin } from './shipped-artwork.mjs';
 import { spriteSizes } from './sprite-sizes.mjs';
 
 // The browser bundle and the Node tools load the same content, generated here from the authored
-// files under assets/: the bitmaps are decoded here, once (tools/shipped-artwork.mjs), the score
+// files under assets/: the bitmaps are decoded here, once (tools/build/shipped-artwork.mjs), the score
 // and the street pictures become modules in dist/game (street pictures) and dist/game/audio (score).
 /** Compiles the sources to dist/ so the generators can load the content definitions from there. */
 function compileTypeScript() {
@@ -38,7 +38,7 @@ async function writeModule(path, value) {
 
 /** Node tools and tests get every cue; the browser bundle only the ones an actor can request. */
 async function generateScore() {
-  const { SoundCueId } = await import('../dist/game/audio/sound-cues.js');
+  const { SoundCueId } = await import('../../dist/game/audio/sound-cues.js');
   const musicDirectory = inRoot('assets/music');
   const unreachableDirectory = inRoot('tests/audio-cues/unreachable-cues');
   const names = cueNames(SoundCueId);
@@ -57,18 +57,18 @@ async function generateScore() {
   );
 }
 
-await rm(new URL('../dist/', import.meta.url), { recursive: true, force: true });
+await rm(new URL('../../dist/', import.meta.url), { recursive: true, force: true });
 compileTypeScript();
 
-await mkdir(new URL('../dist/data', import.meta.url), { recursive: true });
+await mkdir(new URL('../../dist/data', import.meta.url), { recursive: true });
 await writeModule(GENERATED.palette, await compilePalette(root));
 // The pose sheets read their pictures' sizes while they load, so these come first.
-await mkdir(new URL('../dist/game/actors/shared', import.meta.url), { recursive: true });
+await mkdir(new URL('../../dist/game/actors/shared', import.meta.url), { recursive: true });
 await writeModule(GENERATED.spriteSizes, await spriteSizes(root));
 
-const { spriteFiles } = await import('../dist/game/actors/sheets.js');
+const { spriteFiles } = await import('../../dist/game/actors/sheets.js');
 
-await mkdir(new URL('../dist/game/audio', import.meta.url), { recursive: true });
+await mkdir(new URL('../../dist/game/audio', import.meta.url), { recursive: true });
 await generateScore();
 await writeModule(GENERATED.streetLengths, streetLengths());
 
@@ -90,7 +90,7 @@ await build({
 await build({
   ...bundleOptions,
   bundle: false,
-  entryPoints: readdirSync(new URL('../examples/', import.meta.url), { recursive: true })
+  entryPoints: readdirSync(new URL('../../examples/', import.meta.url), { recursive: true })
     .filter((file) => file.endsWith('.ts'))
     .map((file) => `examples/${file}`),
   outdir: 'dist/examples',

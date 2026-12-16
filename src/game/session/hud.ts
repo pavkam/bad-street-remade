@@ -77,14 +77,14 @@ export class GameHud {
       return;
     }
 
-    const player = this.game.session.activePlayerOrdinal;
-    const panel = panelNameOf(player);
+    const panel = panelNameOf(this.game.session.activePlayerOrdinal);
 
+    // A game has set the first player's turn before any stage shows a label.
     if (panel === undefined) {
-      this.shown.unassignedTurn = true;
-    } else {
-      this.showTurnLabel(panel, true);
+      return;
     }
+
+    this.showTurnLabel(panel, true);
 
     if (this.game.session.isTwoPlayerGame) {
       this.showTurnLabel(panel === 'first' ? 'second' : 'first', false);

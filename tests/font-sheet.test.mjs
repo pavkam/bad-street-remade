@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as font from '../dist/game/ui/font.js';
 import { loadRuntimeArtwork } from './adapters/artwork.mjs';
-import { fontSheetTiles } from '../tools/shipped-artwork.mjs';
+import { fontSheetTiles } from '../tools/build/shipped-artwork.mjs';
 import { FONT_GLYPH_COUNT, GlyphTile, RULE_GLYPH_ROWS } from '../dist/game/ui/font.js';
 
 const FONT_SHEET_TILES = fontSheetTiles(font);

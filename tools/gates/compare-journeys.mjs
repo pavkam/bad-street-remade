@@ -4,7 +4,7 @@
 // these, so a change to how a screen or the status panel is drawn can pass every replay and still
 // paint them wrongly.
 //
-//   node tools/compare-journeys.mjs <old build> <new build> [--random N] [--only text] [--jobs N] [--save directory]
+//   node tools/gates/compare-journeys.mjs <old build> <new build> [--random N] [--only text] [--jobs N] [--save directory]
 //     [--except left,top,width,height]
 //
 // A build is a checkout whose `npm run build` has been run. Both builds play every journey with the
@@ -24,7 +24,7 @@
 // in a one-player game started after a two-player game, and every replay passed. 7a296020 is the
 // build before that change and 0a201677 a build with the fault;
 //
-//   node tools/compare-journeys.mjs <7a296020> <0a201677> --only 'one player after two'
+//   node tools/gates/compare-journeys.mjs <7a296020> <0a201677> --only 'one player after two'
 //
 // reports 359 of 1163 presents different, the first at the one-player game's stage start. A journey
 // for a suspected fault should be tried the same way, on a build that has it: the same journey with
@@ -35,7 +35,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { encodeIndexedPng } from './indexed-png.mjs';
+import { encodeIndexedPng } from '../build/indexed-png.mjs';
 
 /** Steps (presents, boundaries, clock ticks and input waits) a script may wait for one condition. */
 const PATIENCE = 400_000;
@@ -168,7 +168,11 @@ function makeHand(context) {
         yield* hand.boundary('stage.frame.after');
       }
     },
-    /** Lose the life in play at the next frame; with `last`, the player's last one. */
+    /**
+     * Lose the life in play at the next frame; with `last`, the player's last one (play gets there by
+     * losing the others). A score given to a player is one play can reach: the time bonus adds single
+     * points, so that is any score up to 999,999.
+     */
     *die({ last = false, score } = {}) {
       yield* hand.boundary('stage.frame.after');
       const { session, entities } = hand.parts;
@@ -525,9 +529,9 @@ function scripted() {
     ['7 seconds', 7, {}],
     ['99 seconds', 99, {}],
     ['123 seconds', 123, {}],
-    ['999 seconds', 999, {}],
+    ['160 seconds, the longest clock of a street', 160, {}],
     ['an extra life in the bonus', 1, { score: 49_999, lives: 2 }],
-    ['into stage 10', 45, { stageNumber: 9 }],
+    ['into stage 10', 45, { streetId: 9, stageNumber: 9 }],
   ];
 
   for (const [kind, seconds, set] of bonuses) {
@@ -652,7 +656,8 @@ function scripted() {
       opened(function* (h) {
         yield* h.start();
         yield* h.frames(10);
-        yield* h.clear(31, { streetId: street - 1 });
+        // As after winning the street before it: the stage number goes with the street.
+        yield* h.clear(31, { streetId: street - 1, stageNumber: street - 1 });
         h.step(`street ${String(street)}`);
         yield* h.boundary('stage.enter');
         h.press('ArrowRight');
@@ -700,6 +705,10 @@ function scripted() {
     }),
   );
 
+  // What is set by hand here is what play passes through: the player at full stamina (10), a clock
+  // under every street's limit, the player a few steps from an enemy, and each enemy at a stamina
+  // between its first and its last (checked below).
+  //
   // Two enemies fought in turn, both alive: one with little stamina left and one with nearly all of
   // it, so that the opponent's gauge has to change when the hit goes from one to the other. The
   // player is put beside the enemy to be hit and both enemies' stamina is held where it is, the
@@ -710,7 +719,8 @@ function scripted() {
       opened(function* (h) {
         yield* h.start();
         yield* h.frames(10);
-        yield* h.clear(31, { streetId: street - 1 });
+        // As after winning the street before it: the stage number goes with the street.
+        yield* h.clear(31, { streetId: street - 1, stageNumber: street - 1 });
         h.step(`street ${String(street)}`);
         yield* h.boundary('stage.enter');
         const { entities, hud, session } = h.parts;
@@ -733,7 +743,7 @@ function scripted() {
           if (pair.length === 1) {
             // Stay by the first until the street sends a second.
             h.release('ArrowRight');
-            pair[0].health = 9;
+            pair[0].health = Math.min(pair[0].health, 9);
           } else if (pair.length === 0) {
             h.press('ArrowRight');
           }
@@ -745,7 +755,13 @@ function scripted() {
           throw new Error('the street never had two enemies at once');
         }
 
-        const stamina = [2, 9];
+        // One nearly beaten, the other with what it has: the gauge has to change between them.
+        const stamina = [1, pair[1].health];
+
+        if (pair[0].health < stamina[0] || stamina[1] <= stamina[0]) {
+          throw new Error('the two enemies cannot be told apart by their stamina');
+        }
+
         const keys = [
           ['Enter', 'ArrowRight'],
           ['Enter'],
@@ -1094,7 +1110,7 @@ const [oldRoot, newRoot] = args;
 
 if (oldRoot === undefined || newRoot === undefined) {
   console.error(
-    'Usage: node tools/compare-journeys.mjs <old build> <new build> [--random N] [--only text] [--jobs N] [--save directory]',
+    'Usage: node tools/gates/compare-journeys.mjs <old build> <new build> [--random N] [--only text] [--jobs N] [--save directory]',
   );
   process.exit(2);
 }

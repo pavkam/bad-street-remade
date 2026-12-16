@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { compileSoundFolder } from './score-codec.mjs';
 
-const SHIPPED_MUSIC = fileURLToPath(new URL('../assets/music', import.meta.url));
+const SHIPPED_MUSIC = fileURLToPath(new URL('../../assets/music', import.meta.url));
 
 /**
  * A family's sounds for Node: the cues of every `.score` file in its folder and the instruments of its

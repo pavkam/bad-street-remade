@@ -388,14 +388,14 @@ const DETAILED_EXTRA = {
       (function* () {
         const selection = actor.control.defaultSelection;
 
-        actor.control.resumeSelection = {
-          ...selection,
-          identity: { kind: 'intent', name: 'resumed' },
-        };
         actor.saveFixedAction(function* () {
           yield ScriptSignal.Pause;
           yield ScriptSignal.Pause;
         });
+        actor.control.resumeSelection = {
+          ...selection,
+          identity: { kind: 'intent', name: 'resumed' },
+        };
         yield actor.resume();
         yield 'resumed';
       })(),
@@ -409,11 +409,10 @@ const DETAILED_EXTRA = {
       (function* () {
         const selection = actor.control.defaultSelection;
 
-        actor.control.resumeSelection = {
+        actor.setAsideAction({
           ...selection,
           identity: { kind: 'intent', name: 'resumed' },
-        };
-        actor.setAsideAction();
+        });
         yield* actor.linkedAttack();
         yield 'resumed';
       })(),

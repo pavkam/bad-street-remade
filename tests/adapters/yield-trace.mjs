@@ -289,6 +289,12 @@ export function traceBehavior({
         return recordedPassCount(value.apply(receiver, args), args[0], queues, log);
       }
 
+      // A resume with no selection that set the action aside asks for the default one, which the pins
+      // had ready since the spawn: the calls it makes inside are not steps.
+      if (name === 'initialBehavior') {
+        return value.apply(actor, args);
+      }
+
       // The scripted answer of the one call that was recorded stood in for all of it, the release too.
       if (name === 'stopHoldingInsideField' && queues.clearBoundaryModeAndCheckExitBand?.length) {
         return undefined;
@@ -397,7 +403,7 @@ export function traceBehavior({
 /**
  * The heart's selection was labelled by the start the pins gave it: they placed it with the default start,
  * which flew it like a purse, and drove its pickup by hand. The game starts a heart only by `Collectable`
- * (nothing else can reach it, docs/removed-actor-routines.md), and the heart has no other start now, so
+ * (nothing else can reach it, docs/evidence/removed-actor-routines.md), and the heart has no other start now, so
  * its label is the one name; the recorded value is the old one.
  */
 function recordedIdentity(identity) {
@@ -421,6 +427,11 @@ function recordedArguments(name, args, startArtwork) {
   if (name === 'react') {
     // The options (setAside) did not exist when the pins were recorded: the reaction's test saved the action.
     return args.slice(0, 3);
+  }
+
+  if (name === 'setAsideAction') {
+    // The selection that sets it aside is an argument now; it was a field written beside the call.
+    return [];
   }
 
   if (name === 'beginBehavior') {

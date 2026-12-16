@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { lurker } from '../../dist/examples/lurker/lurker.js';
-import { readPictureFolder } from '../../tools/picture-folder.mjs';
-import { readSoundFolder } from '../../tools/sound-folder.mjs';
+import { readPictureFolder } from '../../tools/build/picture-folder.mjs';
+import { readSoundFolder } from '../../tools/build/sound-folder.mjs';
 
 // The Lurker example's pictures and sounds, read from their folders the way the page build does.
 const folder = (name) => fileURLToPath(new URL(`../../examples/lurker/${name}`, import.meta.url));

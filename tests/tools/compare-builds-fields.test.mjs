@@ -4,7 +4,7 @@ import { recordedEntity } from '../adapters/recorded/recorded-entity.mjs';
 import { GameComponents } from '../../dist/game/components.js';
 import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
 
-// tools/compare-builds.mjs compares the entity records of two builds in the form the recordings hold,
+// tools/gates/compare-builds.mjs compares the entity records of two builds in the form the recordings hold,
 // by key and by value (its rowOf takes every scalar of recordedEntity). The new build's renamed or
 // merged fields reach the comparison only through that form, so a value that changes on the new side
 // must change a key of it that the old build also has. Each case below changes one value of a live

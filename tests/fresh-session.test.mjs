@@ -12,7 +12,7 @@ import { byteOfCompletion } from './adapters/stage-completion.mjs';
 // made on 556056e, before the reset was deleted, from a freshly built game and from a game made dirty
 // in every field and then reset; the two agreed in every field but one, the stage number of the live
 // player (37 after the reset, 0 when built). Nothing shows it: the stage number is read only by the
-// stage card, after the title menu has set it for both players (docs/removed-actor-routines.md).
+// stage card, after the title menu has set it for both players (docs/evidence/removed-actor-routines.md).
 const { fresh, resetLeftDifferent } = JSON.parse(
   readFileSync(new URL('./fixtures/fresh-session.json', import.meta.url), 'utf8'),
 );

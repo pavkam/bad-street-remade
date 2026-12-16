@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { gamePalette } from '../tools/game-palette.mjs';
+import { gamePalette } from '../tools/build/game-palette.mjs';
 import palette from '../dist/game/rendering/compiled-palette.js';
 import { Ink } from '../dist/game/rendering/palette.js';
 

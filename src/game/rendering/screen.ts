@@ -15,13 +15,13 @@ const TILE_SIZE = 8;
 /** The status panel across the top; the street scrolls below it. */
 const HUD_HEIGHT = 32;
 
+/** What a frame shows: the game picture, or the monochrome publisher splash. */
+export type Presentation = 'picture' | 'splash';
+
 /** The picture's pixels across the given world units: the one factor from the world to the picture. */
 export function unitsToPicture(units: number): number {
   return (units * PIXELS_PER_COLUMN) / UNITS_PER_COLUMN;
 }
-
-/** What a frame shows: the game picture, or the monochrome publisher splash. */
-export type Presentation = 'picture' | 'splash';
 
 export const Screen = {
   width: WIDTH,

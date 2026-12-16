@@ -5,7 +5,7 @@ import type {
   ScorePart,
   SoundCue,
   Vibrato,
-} from './music.js';
+} from './score.js';
 import { sameNoteWithinBands, sweepFrequency } from './pc-speaker-model.js';
 
 /** What a part plays: a tone or a rest, not an instrument change. */

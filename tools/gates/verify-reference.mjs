@@ -9,9 +9,9 @@ import {
   prepareArchive,
   resolveTag,
   verifyArchive,
-} from './reference/archive.mjs';
+} from '../reference/archive.mjs';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const originalOnly = process.argv.includes('--original-only');
 
 function run(command, args, cwd) {
