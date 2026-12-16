@@ -50,8 +50,8 @@ export class HudShown {
    * stage number is shown (the panel was just built, or the demo plays, which draws none).
    */
   stageNumber: { player: PlayerOrdinal; number: number } | undefined = undefined;
-  /** The player whose turn label is shown (the other panel's is blank); undefined while none is shown. */
-  turnPlayer: PlayerOrdinal | undefined = undefined;
+  /** Whether each panel (first, second) shows its turn label; a label drawn for no panel shows on neither. */
+  turnLabels: [boolean, boolean] = [false, false];
 
   /** Whether the panel's fixed words (TIME, PLAYER) are on it: from the panel's first build. */
   labelsBuilt = false;
@@ -87,7 +87,7 @@ export class HudShown {
     this.clockInk = hudInk.blank;
     this.entryReading = undefined;
     this.stageNumber = undefined;
-    this.turnPlayer = undefined;
+    this.turnLabels = [false, false];
   }
 
   /** A stage entry begins: the picture keeps the clock's reading and ink as they stand now until the street is in. */
