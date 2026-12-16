@@ -4,7 +4,7 @@
   "viewport": { "width": 320, "height": 168 },
   "columnWidth": 8,
   "endColumn": 116,
-  "images": { "cga": "grey-stoops-cga.png", "ega": "grey-stoops-ega.png" },
+  "image": "grey-stoops.png",
   "entries": {
     "opening": { "firstColumn": 0, "playableColumn": 40 },
     "second-encounter": {
@@ -15,10 +15,7 @@
         "y": 144,
         "width": 32,
         "height": 24,
-        "images": {
-          "cga": "grey-stoops-second-encounter-cga.png",
-          "ega": "grey-stoops-second-encounter-ega.png"
-        }
+        "image": "grey-stoops-second-encounter.png"
       }
     }
   }
