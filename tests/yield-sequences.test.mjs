@@ -318,12 +318,23 @@ const SCENARIOS = {
     method: 'heldLinkedStrike',
     scripted: { interact: [true] },
     setup: (game) => {
-      const moves = game.actors.get(0).reactionMoves;
+      const actor = game.actors.get(0);
       let holds = 0;
 
       game.entities.items[0].target = game.entities.items[1];
       // The player holds the command through three looks, then lets go and throws.
-      moves.compareFacingAdjustedPlayerCommand = () => ++holds < 4;
+      const readSelection = actor.readSelection.bind(actor);
+
+      // Only the held command's look (in reactions.ts) is scripted; the refresh reads the real controls.
+      actor.readSelection = (controls) =>
+        /player\/reactions\.js/.test(callerOf(new Error()))
+          ? {
+              identity:
+                ++holds < 4
+                  ? actor.control.lastSelection?.identity
+                  : { kind: 'intent', name: 'let go' },
+            }
+          : readSelection(controls);
     },
   },
   'player: held linked strike strains against a fatty': {
@@ -347,6 +358,13 @@ const SCENARIOS = {
 // Scenarios only the detailed trace has: the effect's recovery and the facing snapshot, which no
 // behavior above reaches. The motorcyclist recovers through beginFixedRecovery; a change of facing
 // after the snapshot saves the action and takes a new snapshot.
+/** The first frame of the stack that is not this file or the trace adapter's proxy. */
+const callerOf = (error) =>
+  error.stack
+    ?.split('\n')
+    .slice(2)
+    .find((line) => !/yield-trace|yield-sequences/.test(line)) ?? '';
+
 const DETAILED_EXTRA = {
   // The restore of the transformed artwork is read afterwards: the actor really takes the transform
   // variant, saves the artwork it had, really takes the fight cloud one, and is restored to 'previous'.
