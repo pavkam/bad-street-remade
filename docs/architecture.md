@@ -6,7 +6,7 @@ This is a guided walk for a new contributor. It follows one frame of play from t
 - A **stage** is a street being played: the session's active run through it.
 - An **encounter** is the script of a street: the generator that spawns enemies, waits for the player and opens checkpoints.
 
-The recorded fixtures and tapes still call a street a "level" or a "variant" and the encounter host `Level`, because they are never regenerated; the code says `streetId`, `StreetDefinition` and `Encounter`. Sizes (`ActorSize`) are a different thing: they say how much of the street's room an actor needs.
+The recorded fixtures and tapes still call a street a "level" or a "variant" and the encounter host `Level`, because they are never regenerated; the code says `streetId`, `Street` and `Encounter`. Sizes (`ActorSize`) are a different thing: they say how much of the street's room an actor needs.
 
 ## The shape of the program
 

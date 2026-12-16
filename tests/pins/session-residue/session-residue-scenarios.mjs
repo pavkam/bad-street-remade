@@ -21,10 +21,10 @@ import {
   pollControls,
   progressOf,
   readFireHistoryOf,
-  setOpponentPanel,
-  setStageNumber,
   recordedStageNumberOf,
   recordedStreetOf,
+  setOpponentPanel,
+  setStageNumber,
   stageNumberOf,
 } from '../../adapters/session-probe.mjs';
 
