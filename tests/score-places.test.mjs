@@ -7,6 +7,7 @@ import {
   NO_SCORE,
   placesOf,
 } from '../dist/game/session/score-value.js';
+import { GameParameters } from '../dist/game/parameters.js';
 import { PlayerScore } from '../dist/game/session/score.js';
 import { addPacked, packedFromPoints, timeBonusPacked } from './adapters/bcd-score.mjs';
 import { departures } from './pins/time-bonus/time-bonus-departures.mjs';
@@ -149,7 +150,7 @@ test('a score has six decimal places, wraps past 999,999 and is none when zero',
 test('the extra-life bands are the fifty and hundred thousands', () => {
   for (const points of [0, 49_999, 50_000, 59_999, 60_000, 99_999, 100_000, 109_999, 110_000]) {
     assert.equal(
-      isInExtraLifeBand(points),
+      isInExtraLifeBand(points, GameParameters.player.extraLifeBands),
       (points >= 50_000 && points < 60_000) || (points >= 100_000 && points < 110_000),
       String(points),
     );

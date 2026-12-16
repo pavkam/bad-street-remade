@@ -26,8 +26,6 @@ const SECONDS_PER_HUNDRED = DECIMAL_BASE ** 2;
  */
 const LivesBarRedrawRule = {
   roundsAfterRedraw: (bar: DrawnLivesBar): number => bar.lives,
-  /** The points the tens addition gains after an extra life drew the bar (0x50 in the byte). */
-  pointsAfterRedraw: 5000,
 } as const;
 
 export interface ScoreResult {
@@ -65,7 +63,7 @@ export class PlayerScore {
 
         if (bar) {
           roundsLeft = LivesBarRedrawRule.roundsAfterRedraw(bar);
-          extra = LivesBarRedrawRule.pointsAfterRedraw;
+          extra = GameParameters.timeBonus.extraLifePoints;
         }
       });
 
@@ -87,7 +85,8 @@ export class PlayerScore {
 
     active.score = addPoints(active.score, points);
     const bonusLife =
-      isInExtraLifeBand(active.score) && active.lives !== GameParameters.player.maxLives;
+      isInExtraLifeBand(active.score, GameParameters.player.extraLifeBands) &&
+      active.lives !== GameParameters.player.maxLives;
 
     if (bonusLife) {
       active.lives++;
