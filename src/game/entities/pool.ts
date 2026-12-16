@@ -267,7 +267,7 @@ export class EntityPool {
     linkedState: LinkedState.Released,
     actionLockTicks: 0,
     target: undefined,
-    boundaryMode: BoundaryMode.None,
+    boundaryMode: BoundaryMode.Free,
     offscreenSide: undefined,
     motion: { updatesLeft: 0, speed: 0, fraction: 0 },
     selectedPose: INITIAL_POSE,

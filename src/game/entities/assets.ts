@@ -212,7 +212,7 @@ export class EntityAssets {
     actor.onFloorLine = false;
     actor.horizontalDelta = 0;
     actor.offscreenSide = undefined;
-    actor.boundaryMode = BoundaryMode.Offscreen;
+    actor.boundaryMode = BoundaryMode.Returning;
     actor.poseChanged = false;
     actor.selectedPose = undefined;
     actor.motion.updatesLeft = undefined;

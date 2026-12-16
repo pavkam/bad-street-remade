@@ -43,7 +43,7 @@ function* walkOffLeft(actor: CombatantActor, stride: () => ActorSequence): Actor
     actor.stopReaction('interruptible');
     actor.stopReaction('always');
 
-    actor.stopHoldingInsideField();
+    actor.roamFreely();
 
     if (actor.isInExitBand()) {
       yield actor.remove();

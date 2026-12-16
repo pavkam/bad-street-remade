@@ -130,12 +130,12 @@ export abstract class CombatantActor extends Actor {
     }
   }
 
-  useNormalBoundaryMode(): void {
-    this.state.boundaryMode = BoundaryMode.Offscreen;
+  roamAndReturn(): void {
+    this.state.boundaryMode = BoundaryMode.Returning;
   }
 
-  useReactiveBoundaryMode(): void {
-    this.state.boundaryMode = BoundaryMode.EdgeBound;
+  keepInsideStreet(): void {
+    this.state.boundaryMode = BoundaryMode.KeptInside;
   }
 
   /** Whether the actor's stamina has run out (see isDepleted). */
