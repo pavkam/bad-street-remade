@@ -18,6 +18,11 @@ function glyphArea(column: number, row: number, columns: number, rows = 1): Tile
   };
 }
 
+/** The picture area of `count` glyph cells in a row, from the cell with this index. */
+export function cellRun(first: number, count: number): TileRectangle {
+  return glyphArea(first % TileGrid.Columns, Math.floor(first / TileGrid.Columns), count);
+}
+
 // The status panel has three rows: the timer and its labels in the middle of the screen, a player's
 // panel at each side. Rows: 0 is the turn marker and the clock, 1 the score and the stamina bars,
 // 2 the lives.
@@ -62,9 +67,6 @@ export const PANELS: Readonly<Record<PanelName, typeof playerOne>> = {
 };
 export const PANEL_NAMES: readonly PanelName[] = ['first', 'second'];
 
-/** The leader's initials stand on the second panel's turn cells: whichever is drawn last shows. */
-export const LEADER_INITIALS_CELL = playerTwo.turn;
-
 /** The name of the panel of the player whose turn it is; none before a game starts. */
 export function panelNameOf(ordinal: PlayerOrdinal): PanelName | undefined {
   if (ordinal === PlayerOrdinal.First) {
@@ -102,13 +104,6 @@ const STAMINA_SEGMENTS = 10;
 const CLOCK_ROW = 0;
 const PLAYER_STAMINA_ROW = 1;
 const OPPONENT_STAMINA_ROW = 2;
-/** Where, within a player's panel, the cells a lives bar can cover start (up to the panel's lives column). */
-const LIVES_BAR_START = { first: 2, second: 3 } as const;
-
-/** The cells of one player's lives row that a lives change repaints. */
-function livesBarArea(firstColumn: number, start: number): TileRectangle {
-  return glyphArea(firstColumn + start, LIVES_ROW, PANEL_OFFSETS.livesRight - start + 1);
-}
 
 /** Where the turn marker waits, in glyph cells: by column and row, on the fifth row. */
 export const UNASSIGNED_INDICATOR = { column: 35, row: 4 } as const;
@@ -140,14 +135,6 @@ export const hudLayout = {
     at: cell(TIME_BONUS_DIGITS.column, TIME_BONUS_DIGITS.row),
     dirty: glyphArea(TIME_BONUS_DIGITS.column, TIME_BONUS_DIGITS.row, CLOCK_DIGITS),
   },
-  // A single-player game blanks the second player's score row where it would be.
-  singlePlayerBlank: cell(playerTwoFirstColumn + PANEL_OFFSETS.score, LIVES_ROW),
-  // A lives change repaints the cells a lives bar can cover on both sides, including in
-  // single-player games. The second player's bar starts one cell further in than the first's.
-  livesRedraw: [
-    livesBarArea(playerOneFirstColumn, LIVES_BAR_START.first),
-    livesBarArea(playerTwoFirstColumn, LIVES_BAR_START.second),
-  ],
 } as const;
 
 export const hudInk = { blank: 1, text: 7, depleted: 10, filled: 13 } as const;
