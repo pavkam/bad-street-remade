@@ -2,7 +2,9 @@
 
 Older commits, tapes and fixtures call a street a "level" or a "variant" (and its encounter host `Level`); the code says `streetId`, `StreetDefinition` and `Encounter`.
 
-A street is three things: a **definition** (identity, successor, time limit, palette), a **scenario** (a TypeScript generator that spawns the cast and gates scrolling) and **art** (a panorama, with optional checkpoint patches). The engine needs no changes to play a street built from those three. [tests/synthetic-street.test.mjs](../tests/synthetic-street.test.mjs) is the worked example: a street 11 that reuses street 6's panorama and cast, follows street 10 and loops back to street 6.
+A street is three things: a **definition** (identity, successor, time limit, palette), a **scenario** (a TypeScript generator that spawns the cast and gates scrolling) and **art** (a panorama, with optional checkpoint patches). The engine needs no changes to play a street built from those three.
+
+[tests/synthetic-street.test.mjs](../tests/synthetic-street.test.mjs) is the worked example: a street 11 that reuses street 6's panorama and cast, follows street 10 and loops back to street 6.
 
 ## Terms
 
@@ -18,7 +20,7 @@ A street is three things: a **definition** (identity, successor, time limit, pal
   together; a `spawn` with no free slot retries on the next update. The artwork rules can delay it too: two artwork
   variants that overlap in the sprite budget never share the screen (see the enemies guide).
 - **Units.** A position along the street is a landmark: a percentage of its length (`percent(20.83)`), turned into a
-  column of 8 pixels (a world column; the camera shows 40). Durations are in updates, one per frame, and the time limit is in seconds.
+  column of the panorama (`columnWidth` in its manifest; the camera shows 40). Durations are in updates, one per frame, and the time limit is in seconds.
 
 ## Imports
 
@@ -78,7 +80,9 @@ const syntheticStreet = {
 
 ## 2. The scenario
 
-A scenario is a generator that receives the Scene API and yields scheduling signals. A street is its **stretches** in order: one per restart point it offers (`opening`, `second-encounter`, `final-encounter`), each a generator from that checkpoint to the next. The play function enters the player and hands the stretches to `playFrom`, which begins at the checkpoint the player restarts from and runs every later one. [src/scenarios/street-three.ts](../src/scenarios/street-three.ts) is the example (the first stretch and the play function):
+A scenario is a generator that receives the Scene API and yields scheduling signals. A street is its **stretches** in order: one per restart point it offers (`opening`, `second-encounter`, `final-encounter`), each a generator from that checkpoint to the next.
+
+The play function enters the player and hands the stretches to `playFrom`, which begins at the checkpoint the player restarts from and runs every later one. [src/scenarios/street-three.ts](../src/scenarios/street-three.ts) is the example (the first stretch and the play function):
 
 ```ts
 const opening: Stretch = function* (scene) {
@@ -129,7 +133,9 @@ Look at [src/scenarios/street-five.ts](../src/scenarios/street-five.ts) for a st
 
 ### Checking the artwork budget and the entity cap
 
-Three limits are invisible in the script. Only two enemies (a speech bubble counts as one) can be on screen at once, so a third waits; only five entities fit (the player takes one); and the full-field motorcyclist fits only when no other enemy is on screen (any two ordinary or tall enemies fit side by side). When a spawn finds no room the engine retries it on the next update, or skips it in a repeating wave, and nothing says so. (One case the check does not model: an enemy that arrives while a motorcyclist holds the field is dropped, not retried.) [`checkStreetArtwork`](../src/game/streets/artwork-check.ts) runs the scenario against a recording scene and names the street, the entry, the wave (the label of its first spawn), the spawn and the spawns holding what it needs:
+Three limits are invisible in the script. Only two enemies (a speech bubble counts as one) can be on screen at once, so a third waits; only five entities fit (the player takes one); and the full-field motorcyclist fits only when no other enemy is on screen (any two ordinary or tall enemies fit side by side).
+
+When a spawn finds no room the engine retries it on the next update, or skips it in a repeating wave, and nothing says so. (One case the check does not model: an enemy that arrives while a motorcyclist holds the field is dropped, not retried.) [`checkStreetArtwork`](../src/game/streets/artwork-check.ts) runs the scenario against a recording scene and names the street, the entry, the wave (the label of its first spawn), the spawn and the spawns holding what it needs:
 
 ```js
 import { checkStreetArtwork } from './dist/game/streets/artwork-check.js';
@@ -143,11 +149,15 @@ for (const finding of checkStreetArtwork(myScenario, (kind) => roles[kind])) {
 // street 12 (opening), wave "Lead mafioso": Fatty (Fatty) comes while Lead mafioso (Mafioso) and Bulldog (Bulldog) already hold the 2 places for enemies; it waits until one leaves
 ```
 
-A wave is a run of spawns with no wait, repeat or timeout between them, and it starts empty apart from the player, so actors an earlier wave left alive are not counted. The check changes no behaviour; a finding is information, and [tests/artwork-check.test.mjs](../tests/artwork-check.test.mjs) lists those of the shipped ten with what the engine does for each. Whether new streets may exceed the original limits is undecided.
+A wave is a run of spawns with no wait, repeat or timeout between them, and it starts empty apart from the player, so actors an earlier wave left alive are not counted. The check changes no behaviour; a finding is information, and [tests/artwork-check.test.mjs](../tests/artwork-check.test.mjs) lists those of the shipped ten with what the engine does for each.
+
+Whether new streets may exceed the original limits is undecided.
 
 ## 3. Art
 
-The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/panoramas): one manifest `<name>.json` and one PNG per graphics profile, named for what the picture shows (`grey-stoops`, `brick-rowhouses`, `park-fence`, `brick-shopfronts`, `poster-walls`). The shipped ten streets use five pictures: a street and the one five places later name the same one in their `scenery`, which is how the original reuses its scenery. Excerpt of `poster-walls.json`:
+The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/panoramas): one manifest `<name>.json` and one PNG per graphics profile, named for what the picture shows (`grey-stoops`, `brick-rowhouses`, `park-fence`, `brick-shopfronts`, `poster-walls`).
+
+The shipped ten streets use five pictures: a street and the one five places later name the same one in their `scenery`, which is how the original reuses its scenery. Excerpt of `poster-walls.json`:
 
 ```json
 {
@@ -199,7 +209,9 @@ export const ORIGINAL_SCENARIOS: readonly StreetScenario[] = [
 ];
 ```
 
-To add a street to the game: write a new file in `src/scenarios/` (named like the others, for example `street-eleven`) exporting the definition and `play` generator, append it to `ORIGINAL_SCENARIOS` (rename the list if it stops being the original ten), point the street that should lead to it at its id (`nextId`) and, for a loop, point it back. The street is then reachable by progression and from the stage-select menu. The menu only offers streets up to the furthest one reached, and the game remembers that record for variants below 8 only (`FIRST_UNTRACKED_VARIANT` in `src/game/session/players.ts`, an original rule), so a street numbered 8 or more is never added to the menu's range.
+To add a street to the game: write a new file in `src/scenarios/` (named like the others, for example `street-eleven`) exporting the definition and `play` generator, append it to `ORIGINAL_SCENARIOS` (rename the list if it stops being the original ten), point the street that should lead to it at its id (`nextId`) and, for a loop, point it back.
+
+The street is then reachable by progression and from the stage-select menu. The menu only offers streets up to the furthest one reached, and the game remembers that record for variants below 8 only (`REMEMBERED_STREETS.trackedBelow` in `src/game/session/players.ts`, an original rule), so a street numbered 8 or more is never added to the menu's range.
 
 A registry can also be built in a test and given to a game without changing the original ten:
 
