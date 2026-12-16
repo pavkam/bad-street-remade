@@ -32,7 +32,7 @@ export function recordedIdentity({ kind, name }) {
 }
 
 // Poses the recordings number that the game no longer has: the invisible scalper's last five blank
-// frames. Nothing in the game or in the original shows them (docs/removed-actor-routines.md, "The
+// frames. Nothing in the game or in the original shows them (docs/evidence/removed-actor-routines.md, "The
 // invisible scalper's last five poses"), but they hold their places in the recorded order, so every
 // later number stays what it was. Their geometry is as the game had it.
 const BLANK = { image: 'blank', artScale: 1 };

@@ -45,7 +45,7 @@ export function oppositeFacing(facing: Facing): Facing {
  * The original kept one byte, where 0 to 127 moved the actor (127 never counted down) and 128 and up
  * held it still. Every writer stores 0, 20 (a vertical step restarts at 20), 127, 255 or a count
  * one lower than one of those, so no value from 128 to 254 occurs (the trace is in
- * docs/removed-actor-routines.md).
+ * docs/evidence/removed-actor-routines.md).
  */
 export const MotionUpdates = { Continuous: 'continuous' } as const;
 export type MotionUpdates = number | typeof MotionUpdates.Continuous | undefined;

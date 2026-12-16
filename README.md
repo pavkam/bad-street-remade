@@ -33,4 +33,4 @@ GitHub Actions runs `verify`, `check:pictures` and the Chromium suite on every p
 - **Change or add content** (a picture, a sound, a street, an enemy): [docs/README.md](docs/README.md) gives the reading order; [assets/README.md](assets/README.md) says where each file lives and how to add one.
 - **Find your way in `src/`**: [the architecture tour](docs/architecture.md).
 - **The scripts in `tools/`**: [tools/README.md](tools/README.md), including the comparison against the original and between two builds.
-- **What is verified against the original, and how**: [compatibility](docs/compatibility.md) and the [coverage matrix](docs/replay-coverage-matrix.md). The original files, its research and the extraction tools are in the Git tag [`dos-verification-v1`](https://github.com/pavkam/bad-street-remade/tree/dos-verification-v1).
+- **What is verified against the original, and how**: [compatibility](docs/evidence/compatibility.md) and the [coverage matrix](docs/evidence/replay-coverage-matrix.md). The original files, its research and the extraction tools are in the Git tag [`dos-verification-v1`](https://github.com/pavkam/bad-street-remade/tree/dos-verification-v1).

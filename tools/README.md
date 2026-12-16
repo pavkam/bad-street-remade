@@ -74,4 +74,4 @@ The bomb, the heart, the purse and the invisible projectile are listed by name a
 - any start but their own;
 - a death forced while they exist.
 
-The provenance is in `docs/removed-actor-routines.md`. The tool prints how many starts it skips and stops when a listed name no longer exists.
+The provenance is in `docs/evidence/removed-actor-routines.md`. The tool prints how many starts it skips and stops when a listed name no longer exists.

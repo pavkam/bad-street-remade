@@ -1,5 +1,7 @@
 # Actor routines removed because nothing selects them
 
+Paths in an entry are those of the commit the entry names, not of today's tree: a file may have moved or gone since.
+
 Provenance for deletions from `src/game/actors/`. Each entry names the commit, the routines, and the
 trace that shows no writer selects them. Restore from the named earlier commit if that trace is ever
 shown wrong.
@@ -851,3 +853,28 @@ Pins: the last chosen phase stays recorded where the pins record the shared valu
 Removed: `PlayerShared` and `SharedByKind.player`, and `SceneSetup.resetStageAttackProgress` (the stage start's zeroing). Readers and writers in `src`: the jump (`selectJumpArc`, `hasShortJumpMomentum`, `hasUnsaturatedJumpMomentum`) reads and adds to it, the scheduler decays it once per update; all of them are the player actor's, and there is one player at a time. It is zero whenever a player actor begins, because the stage start frees every entity and a new actor is made at the spawn that follows (the street entries are the only `spawnPlayer` calls), so a value never passes from one player's turn or life to the next: the zeroing had nothing left to do. Only a player in play decays it: the shared value went on decaying after the player left, which nothing could read.
 
 Pins: `tests/adapters/recorded/jump-momentum.mjs` hands the pins the field of the slot's actor (0 with none), lets that actor go on decaying it after the player is gone and zeroes it where the stage start cleared the entities, so every recorded value is the one the shared value held. No fixture was edited.
+
+## #1113: where the game's wraps are reached
+
+Moved here from compatibility.md, where it was a status section; it is provenance for the wraps that stay.
+
+A wrap is kept where it changes what the player sees. A probe (the four helpers instrumented in a copy of the built game, the caller found by stack and source map) counted, over every gameplay and camera replay in both profiles (the study predates the one look), the calls whose result differed from the argument. The calls where the wrap changed the value, by place and what the player sees of it:
+
+| Place                                                                               |                             Calls |                  Changed | What the player sees                                                                                    |
+| ----------------------------------------------------------------------------------- | --------------------------------: | -----------------------: | ------------------------------------------------------------------------------------------------------- |
+| `EntityMotion.scrollActorsLeft` (x)                                                 |                            22,496 |                      120 | an actor at the world's left end is carried to the right end by the scroll                              |
+| `advanceHorizontalPosition`, pending step                                           |                             7,002 |                      114 | an actor stepping past the world's end comes out at the other end                                       |
+| `advanceHorizontalPosition`, fixed-point motion                                     |                            94,270 |                    1,020 | an opponent that walks out of the street and round the ring reaches the far side                        |
+| `keepPlayerInsideStreet`                                                            |                            28,898 |                      492 | the player starts at 460 and its first step brings it to the street's left edge                         |
+| `snapshotEntityGeometryAndFacing` (turning)                                         |                             7,370 |                       10 | turning around at the world's end carries the actor across the seam                                     |
+| `updateProjectedEntityPositions`                                                    |                           180,488 |                    1,154 | every picture is placed on the ring                                                                     |
+| `horizontalExtent` (seam, anchor, near, far)                                        | 28,616 / 11,600 / 11,600 / 17,016 | 26,962 / 906 / 318 / 604 | a blow cannot land across the seam at 384                                                               |
+| `mirrorShift`                                                                       |                             9,306 |                      348 | a mirrored actor's anchors lie on the other side of its picture (a negative offset is stored as a byte) |
+| `overlapsEntityInteractionVertically` (reach top and bottom)                        |                        2,612 each |                   4 each | an attacker high on the page has its reach wrap to the page's bottom                                    |
+| `isLeftOf`                                                                          |                             8,100 |                    8,074 | an actor leaving by the off-screen side is never seen to jump to the other                              |
+| `Actor.face` (the linked bearing)                                                   |                               470 |                       26 | a bearing past the world's end aims at the other end                                                    |
+| `Actor.strike`, `passesEntryLimit`, `alignLinkedAnchor` (the striker's anchor byte) |               1,316 / 2,648 / 742 |        244 / 1,480 / 250 | a blow struck from the second page lines its victim up by the place on the page                         |
+| `alignLinkedAnchor` (pending step)                                                  |                               742 |                      336 | a correction past 127 world units becomes a step the other way                                          |
+| `applyRandomHeightOffsetAndResetMotionPhase`                                        |                             1,334 |                       88 | the basketball that drops past the bottom row comes back at the top                                     |
+
+Never changed in the same run, and plain arithmetic now (proofs in [removed-actor-routines.md](removed-actor-routines.md)): the thrown thing's left-facing offset, the reach margin, the hurt floor and ceiling, the player's ground row and the jump kick's rise. Left as wraps because the data allows them and the recordings never reach them: the row after a vertical step (98,452 calls), the thrown thing's x and y, the near and far edge of an edge-bound opponent, and the hurt edges, and the far anchor (the pose that is no pose has anchor 384, which reads as 128).

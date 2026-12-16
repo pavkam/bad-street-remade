@@ -215,7 +215,7 @@ export class EntityGeometry {
    * Whether the player stands on the floor line. The original kept this as the player's height frame
    * (12 on the floor line, else 0), and also kept a
    * height-driven frame for every other actor (three frames for each two rows it hung above its
-   * ground row, at most 60), but only the player's is read (see docs/removed-actor-routines.md), so
+   * ground row, at most 60), but only the player's is read (see docs/evidence/removed-actor-routines.md), so
    * the others' are computed on the test side. Every actor that stands on the street line (which
    * hangs 0 above it) still has its picture marked as changed, as the original's update marked it.
    */

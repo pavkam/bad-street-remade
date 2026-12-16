@@ -169,7 +169,7 @@ function rowOf(entity) {
     }
 
     // The heading of an actor that is not moving: the old build keeps it beside the rate, the new one
-    // holds one signed speed and has no side at 0. Nothing reads it (docs/removed-actor-routines.md).
+    // holds one signed speed and has no side at 0. Nothing reads it (docs/evidence/removed-actor-routines.md).
     if (key === 'movingLeft' && recorded.motionRate === 0) {
       continue;
     }
@@ -774,7 +774,7 @@ const everything = [
  * each is now its own class that accepts only the one start the game gives it (the scalper's drop, the
  * granny's throw), and a death response the game never reaches was removed. Provenance, the writer
  * traces and the pin of the real plays (tests/props-play.test.mjs): the entry "The thrown objects'
- * shared death, signal and timeout" in docs/removed-actor-routines.md.
+ * shared death, signal and timeout" in docs/evidence/removed-actor-routines.md.
  */
 const THROWN_OBJECT_STARTS = {
   Bomb: 'bomb',

@@ -109,7 +109,7 @@ const FROM_BYTE = {
 };
 
 // Storage that nothing read and that was removed; the fixtures were recorded without it (see
-// docs/removed-actor-routines.md), so the adapter leaves it out of every record it presents.
+// docs/evidence/removed-actor-routines.md), so the adapter leaves it out of every record it presents.
 const REMOVED_FIELDS = [
   // The entity's own slot number is new; the fixtures never recorded it.
   'slot',
@@ -306,7 +306,7 @@ export function recordedEntity(entity) {
 /**
  * The duration copy the original kept beside the duration: equal to it while the frame is on its
  * first update (and for a duration of 0), the duration plus one once it has counted down. The
- * recordings only ever drew those two forms (see docs/removed-actor-routines.md).
+ * recordings only ever drew those two forms (see docs/evidence/removed-actor-routines.md).
  */
 export function recordedFrameDurationCopy(entity) {
   const { justStarted, updatesLeft } = entity.shownFrame;
@@ -359,7 +359,7 @@ function poolFieldsWithShared(pool, shared) {
         : [field === 'playerAnchorAtSnapshot' ? 'playerAnchorCorrection' : field, value],
     );
 
-    // The recordings hold the player's slot, which is the first one (docs/removed-actor-routines.md).
+    // The recordings hold the player's slot, which is the first one (docs/evidence/removed-actor-routines.md).
     if (field === 'items') {
       fields.push(['playerEntitySlot', pool.player.slot]);
     }
