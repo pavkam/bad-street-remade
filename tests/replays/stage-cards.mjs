@@ -1,4 +1,4 @@
-import { frameRecorder } from './frame-record.mjs';
+import { compactRecord, frameRecorder } from './frame-record.mjs';
 import { replayFrames } from './frame-replay.mjs';
 import { displayedDigitsOf } from '../adapters/session-probe.mjs';
 
@@ -38,7 +38,7 @@ function cardCase(spec) {
       session.active.streetId,
     ],
     recorder: () => frameRecorder({ holds: 3 }),
-    result: (recorder) => recorder.finish(),
+    result: (recorder) => compactRecord(recorder.finish()),
   };
 }
 
