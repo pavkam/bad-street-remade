@@ -23,6 +23,8 @@ const initial = () => {
     'spriteMemory',
     'playerOrigin',
     'streetScrolled',
+    // What the status panel shows, kept as values (the recording read it back from the tile planes).
+    'hudShown',
   ]) {
     delete fields[name];
   }
