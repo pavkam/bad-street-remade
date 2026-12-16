@@ -24,8 +24,7 @@ import { writeText } from '../text-writer.js';
 import { fillPixels, keepBackdrop, lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { paintHud } from './hud-paint.js';
 import { paintStreetLine } from './panorama.js';
-import type { SceneRenderer } from './renderer.js';
-import { SCENE_BACKGROUND_COLOR } from './setup.js';
+import { SCENE_BACKGROUND_COLOR, type SceneRenderer } from './renderer.js';
 import { EVEN_ROW_MASK, SPRITE_DRAW_ORDER, SPRITE_MARGIN_ROWS } from './view.js';
 
 /** A sprite row drawn once (a prop without doubled lines) or on two picture lines. */

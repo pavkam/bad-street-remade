@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { SCENE_BACKGROUND_COLOR } from '../dist/game/rendering/scene/renderer.js';
 import { GameComponents } from '../dist/game/components.js';
 import { withoutGoneState, workspaceStateOf } from './adapters/workspace-state.mjs';
 
@@ -21,7 +22,7 @@ const DEAD_VALUES = ['camera.phaseUnits', 'renderer.backgroundColor'];
 function builtGame() {
   const game = new GameComponents(() => 0);
 
-  game.scenes.prepareStageBackdrop();
+  game.renderer.beginScreen(SCENE_BACKGROUND_COLOR);
 
   return game;
 }
@@ -50,8 +51,9 @@ test('a newly built game holds the state the owners resets left, but for two val
 test('the scene setup after the session screen leaves the same state with or without the resets', () => {
   const game = builtGame();
 
-  game.scenes.resetSceneRendererState();
-  game.scenes.initializeSceneResourceAndHudTemplate();
+  game.renderer.resetSceneRendererState();
+  game.renderer.beginScreen(SCENE_BACKGROUND_COLOR);
+  game.renderer.hudShown.reset();
 
   assert.deepEqual(workspaceStateOf(game), afterResetThenInit);
 });

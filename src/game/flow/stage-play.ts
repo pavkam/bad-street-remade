@@ -1,4 +1,4 @@
-import { SCENE_BACKGROUND_COLOR, STREET_GROUND_COLOR } from '../rendering/scene/setup.js';
+import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/renderer.js';
 import { type Street, streetById } from '../streets/street.js';
 import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
@@ -8,9 +8,33 @@ import { EntityKind } from '../entities/kinds.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { GameParameters } from '../parameters.js';
-import { stageComplete, timeBonus } from '../ui/screen-text.js';
+import { stageComplete, stageStart, timeBonus } from '../ui/screen-text.js';
 import { Ink } from '../rendering/palette.js';
 import { LEAVE_KEY } from '../input/controls.js';
+
+/** The plain ground of every street: what shows where a street picture has no art, before the street enters. */
+const STREET_GROUND_COLOR = Ink.darkGrey;
+
+/**
+ * The stage card: the stage number in the player's panel and, in a game that is played, the start
+ * message over the stage's background. False in the demo, which shows no message.
+ */
+export function showStageCard(state: Pick<GameComponents, 'renderer' | 'session'>): boolean {
+  const { renderer, session } = state;
+
+  if (session.mode.kind === 'attract') {
+    return false;
+  }
+
+  renderer.hudShown.stageNumber = {
+    player: session.activePlayerOrdinal,
+    number: session.active.stageNumber,
+  };
+
+  renderer.showText(stageStart(session.active.stageNumber), Ink.yellow);
+
+  return true;
+}
 
 /**
  * What happens after a frame: play goes on, the stage restarts, the game leaves for the menu, or the
@@ -33,7 +57,6 @@ type StagePlayContext = Pick<
     GameComponents,
     | 'session'
     | 'hud'
-    | 'scenes'
     | 'renderer'
     | 'entities'
     | 'camera'
@@ -76,14 +99,14 @@ export class StagePlay {
   private async enterStage(): Promise<FlowStep> {
     this.game.boundary(GameBoundary.StageSetup);
     this.state.hud.showPlayerTurnLabel();
-    this.state.scenes.prepareStageBackdrop();
+    this.state.renderer.beginScreen(SCENE_BACKGROUND_COLOR);
 
     if ((await this.startDueStreet()) === 'to-menu') {
       return 'to-menu';
     }
 
     if (
-      this.state.scenes.prepareStageStartMessage() &&
+      showStageCard(this.state) &&
       (await this.game.waitWithSceneUpdates(GameParameters.stage.startMessageUpdates)) === 'to-menu'
     ) {
       return 'to-menu';
@@ -143,12 +166,9 @@ export class StagePlay {
 
   /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
   private async setUpStageScene(street: Street): Promise<FlowStep> {
-    this.state.stage.encounter.holdAtEnd();
-    this.state.camera.stepUnits = 0;
-    this.state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
+    this.state.renderer.beginScreen(STREET_GROUND_COLOR);
     const entryColumn = this.state.background.enterStreet(street);
 
-    this.state.renderer.backgroundColor = STREET_GROUND_COLOR;
     this.state.stage.advanceEncounters();
     this.state.actionFrames.advanceEntityActionFrames(this.game.actions);
     this.state.frames.showSelectedPoses();
@@ -331,7 +351,7 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    this.state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
+    this.state.renderer.beginScreen(SCENE_BACKGROUND_COLOR);
 
     return 'continue';
   }

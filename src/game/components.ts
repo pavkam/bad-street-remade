@@ -18,7 +18,6 @@ import { StageDirector } from './world/stage.js';
 import { BackgroundWorld } from './rendering/scene/background.js';
 import { SceneRenderer } from './rendering/scene/renderer.js';
 import { SceneFrames } from './rendering/scene/frame.js';
-import { SceneSetup } from './rendering/scene/setup.js';
 import { Match } from './session/match.js';
 import type { GameHud } from './session/hud.js';
 import type { PlayerSession } from './session/players.js';
@@ -48,7 +47,6 @@ export class GameComponents {
   readonly spriteRenderer: SpriteRenderer;
   readonly keyboard: GameKeyboard;
   readonly score: PlayerScore;
-  readonly scenes: SceneSetup;
   readonly scene: SceneFrames;
   readonly frames: EntityFrames;
   readonly motion: EntityMotion;
@@ -84,10 +82,14 @@ export class GameComponents {
     // The scene renderer draws through the sprite painter, which holds it in turn, so the painter
     // arrives as a getter once it exists.
     const spriteRenderer = (): SpriteRenderer => this.spriteRenderer;
+    const stage = (): StageDirector => this.stage;
 
     this.renderer = new SceneRenderer({
       camera: this.camera,
       entities,
+      get stage(): StageDirector {
+        return stage();
+      },
       get spriteRenderer(): SpriteRenderer {
         return spriteRenderer();
       },
@@ -166,13 +168,6 @@ export class GameComponents {
         session: this.session,
         spawns: this.spawns,
       },
-    });
-    this.scenes = new SceneSetup({
-      camera: this.camera,
-      entities: this.entities,
-      renderer: this.renderer,
-      session: this.session,
-      stage: this.stage,
     });
     this.background = new BackgroundWorld({
       camera: this.camera,
