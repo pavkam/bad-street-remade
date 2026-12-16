@@ -4,7 +4,8 @@ import type { GameInput } from './controls.js';
 import type { GameKey } from './key-codes.js';
 import { isMenuKey } from '../ui/menu-options.js';
 
-const KEY_BUFFER_CAPACITY = 15;
+/** Presses kept until the game next looks at its keys: the original's key buffer holds fifteen, and later presses are dropped. */
+const MAX_QUEUED_PRESSES = 15;
 const LAST_MENU_CHARACTER = 255;
 const EXIT_CHARACTER = '\x18';
 const MODIFIERS: ReadonlySet<GameKey> = new Set([
@@ -54,7 +55,7 @@ export class GameKeyboard {
       this.game.input.heldButtons = this.game.input.heldButtons.with(button);
     }
 
-    if (!MODIFIERS.has(key) && this.queued.length < KEY_BUFFER_CAPACITY) {
+    if (!MODIFIERS.has(key) && this.queued.length < MAX_QUEUED_PRESSES) {
       // Non-character keys still wake the game. F1 and F2 only toggle in that form.
       const isMenuCharacter =
         character?.length === 1 &&

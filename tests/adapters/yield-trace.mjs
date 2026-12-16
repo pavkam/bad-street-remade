@@ -84,6 +84,8 @@ const INLINED_HELPERS = new Set([
  */
 /** The names the pins recorded for actor methods that have since been renamed. */
 const RECORDED_NAMES = {
+  // The flag was the call currentRoleIsFatty().
+  tooHeavyToLift: 'currentRoleIsFatty',
   // The gorilla's signal to its arms was the linked-command bypass.
   keepArmsSwinging: 'enableLinkedCommandBypass',
   letArmsEnd: 'disableLinkedCommandBypass',
@@ -260,68 +262,75 @@ export function traceBehavior({
   actor.servicesValue = services;
   const log = [];
   const queues = Object.fromEntries(Object.entries(scripted).map(([k, v]) => [k, [...v]]));
+  // What a call records: its name, its arguments and its result, then the result itself.
+  const recording = (name, value, receiver) => {
+    const isGenerator = value.constructor.name === 'GeneratorFunction';
+
+    return (...args) => {
+      if (isGenerator) {
+        return value.apply(receiver, args);
+      }
+
+      if (UNRECORDED_CALLERS.test(new Error().stack ?? '')) {
+        return value.apply(receiver, args);
+      }
+
+      if (name === 'countedPasses') {
+        return recordedPassCount(value.apply(receiver, args), args[0], queues, log);
+      }
+
+      if (
+        CYCLE_STEPS.has(name) ||
+        (detailed && (INLINED_HELPERS.has(name) || PLUMBING.has(name)))
+      ) {
+        return value.apply(receiver, args);
+      }
+
+      const call =
+        name === 'bound'
+          ? recordedMoveChoice(args[0])
+          : { name: RECORDED_NAMES[name] ?? name, args };
+      const recordedName = call.name;
+      const queue = queues[recordedName];
+      const kind = actor.game.roles[actor.state.role].sheet;
+      const result = queue && queue.length > 0 ? queue.shift() : value.apply(receiver, args);
+
+      // The distance was recorded in pixels; it is now in world units, two to a pixel.
+      const recorded = name === 'horizontalPlayerDistance' ? result / 2 : result;
+
+      log.push([
+        recordedName,
+        JSON.stringify(
+          recordedNames(
+            recordedVariants(
+              recordedPoses(recordedArguments(name, buttonsAsBytes(call.args), startArtwork), kind),
+            ),
+          ),
+        ),
+        JSON.stringify(
+          recordedNames(recordedVariants(recordedPoses(buttonsAsBytes(recorded), kind))),
+          withoutInterruption,
+        ) ?? 'undefined',
+      ]);
+
+      return result;
+    };
+  };
+
   const proxy = new Proxy(actor, {
     get(target, name, receiver) {
       const value = Reflect.get(target, name, receiver);
+
+      // The flag is read, not called; the recording keeps the call it replaced (see RECORDED_NAMES).
+      if (name === 'tooHeavyToLift') {
+        return recording(name, () => value, receiver)();
+      }
 
       if (typeof value !== 'function' || typeof name !== 'string') {
         return value;
       }
 
-      const isGenerator = value.constructor.name === 'GeneratorFunction';
-
-      return (...args) => {
-        if (isGenerator) {
-          return value.apply(receiver, args);
-        }
-
-        if (UNRECORDED_CALLERS.test(new Error().stack ?? '')) {
-          return value.apply(receiver, args);
-        }
-
-        if (name === 'countedPasses') {
-          return recordedPassCount(value.apply(receiver, args), args[0], queues, log);
-        }
-
-        if (
-          CYCLE_STEPS.has(name) ||
-          (detailed && (INLINED_HELPERS.has(name) || PLUMBING.has(name)))
-        ) {
-          return value.apply(receiver, args);
-        }
-
-        const call =
-          name === 'bound'
-            ? recordedMoveChoice(args[0])
-            : { name: RECORDED_NAMES[name] ?? name, args };
-        const recordedName = call.name;
-        const queue = queues[recordedName];
-        const kind = actor.game.roles[actor.state.role].sheet;
-        const result = queue && queue.length > 0 ? queue.shift() : value.apply(receiver, args);
-
-        // The distance was recorded in pixels; it is now in world units, two to a pixel.
-        const recorded = name === 'horizontalPlayerDistance' ? result / 2 : result;
-
-        log.push([
-          recordedName,
-          JSON.stringify(
-            recordedNames(
-              recordedVariants(
-                recordedPoses(
-                  recordedArguments(name, buttonsAsBytes(call.args), startArtwork),
-                  kind,
-                ),
-              ),
-            ),
-          ),
-          JSON.stringify(
-            recordedNames(recordedVariants(recordedPoses(buttonsAsBytes(recorded), kind))),
-            withoutInterruption,
-          ) ?? 'undefined',
-        ]);
-
-        return result;
-      };
+      return recording(name, value, receiver);
     },
   });
   const helper = via ? actor[via] : actor;

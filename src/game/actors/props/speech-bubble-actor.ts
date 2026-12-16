@@ -4,11 +4,6 @@ import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js'
 import type { ActorSequence, Starts } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
-/** The row a speech bubble is drawn at. */
-const BUBBLE_START_HEIGHT = 143;
-/** How far right of the player (in world units) a speech bubble appears. */
-const BUBBLE_OFFSET_FROM_PLAYER = 24;
-
 /** Owns its behavior methods and mutable action context. */
 export class SpeechBubbleActor extends EffectActor {
   protected override readonly starts: Starts = {
@@ -58,13 +53,13 @@ export class SpeechBubbleActor extends EffectActor {
   }
 
   placeAtBubbleHeight(): void {
-    this.state.y = BUBBLE_START_HEIGHT;
+    this.state.y = GameParameters.effects.speechBubbleStartRow;
   }
 
   placeBesidePlayer(): number {
     const player = this.game.entities.player;
 
-    this.state.x = player.x + BUBBLE_OFFSET_FROM_PLAYER;
+    this.state.x = player.x + GameParameters.effects.speechBubbleOffsetUnits;
 
     return this.state.x;
   }

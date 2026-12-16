@@ -1,6 +1,5 @@
 import built from 'badstr:artwork';
 import type { ActorFamily } from './game/actors/families.js';
-import type { DisplayProfile } from './game/rendering/video-format.js';
 
 export interface IndexedBitmap {
   readonly width: number;
@@ -14,7 +13,7 @@ export interface GameArtwork {
   /** One 8 × 8 picture per font tile code. */
   glyphs: readonly IndexedBitmap[];
   splash: Uint8Array;
-  title: Readonly<Record<DisplayProfile, IndexedBitmap>>;
+  title: IndexedBitmap;
   /** Every pose's picture, by the pose's image name (`player/walk-wide.bmp`). */
   sprites: ReadonlyMap<string, IndexedBitmap>;
 }
@@ -40,7 +39,7 @@ export interface BuiltArtwork extends BuiltPictures {
   readonly glyphs: readonly PictureEntry[];
   readonly sprites: Readonly<Record<string, PictureEntry>>;
   readonly splash: { readonly offset: number; readonly length: number };
-  readonly title: Readonly<Record<DisplayProfile, PictureEntry>>;
+  readonly title: PictureEntry;
 }
 
 /** What `badstr:pictures:<name>` is: a family's pictures by image name, over one blob. */
@@ -72,7 +71,7 @@ export function artworkOf(module: BuiltArtwork): GameArtwork {
   return {
     glyphs: module.glyphs.map((entry) => pictureOf(module, entry)),
     splash: module.data.subarray(module.splash.offset, module.splash.offset + module.splash.length),
-    title: { cga: pictureOf(module, module.title.cga), ega: pictureOf(module, module.title.ega) },
+    title: pictureOf(module, module.title),
     sprites: new Map(
       Object.entries(module.sprites).map(([name, entry]) => [name, pictureOf(module, entry)]),
     ),
