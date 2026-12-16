@@ -91,5 +91,5 @@ export async function verifyCandidate(referenceRoot, captures, evidenceRevision)
   );
   const recordings = await compareCandidate(contract);
 
-  console.log(`Candidate matched all ${recordings} CGA/EGA recordings.`);
+  console.log(`Candidate matched all ${recordings} EGA recordings.`);
 }
