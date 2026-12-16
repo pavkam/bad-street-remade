@@ -3,36 +3,31 @@ import { GameParameters } from '../parameters.js';
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { PlayerSession } from './players.js';
 import type { DrawnLivesBar } from '../ui/hud-view.js';
-import {
-  additionForHundreds,
-  additionForOnes,
-  additionForTens,
-  addWithDecimalAdjust,
-  isInExtraLifeBand,
-  type Score,
-  type ScoreAddition,
-} from './score-value.js';
+import { addPoints, isInExtraLifeBand, type Score } from './score-value.js';
 
 /** The seconds left are credited a decimal place at a time; a clock past 999 wraps as the panel does. */
 const SECONDS_PER_HUNDRED = DECIMAL_BASE ** 2;
 
 /**
- * Verified original behaviour (executable's time-bonus loop; see tests/time-bonus-cases.mjs):
+ * Verified original behaviour (executable's time-bonus loop; see tests/pins/time-bonus/time-bonus-cases.mjs):
  * drawing the lives bar is not only display, it feeds back into the bonus in two ways.
  *
  * - After a redraw the loop restarts its count of rounds left at the number of lives just drawn.
- * - The tile index of the cell left of the new bar becomes the tens addition's middle byte. Player
- *   two's bar ends in column 36 of row 2, so with five lives that cell is 0x6d (109); player one's
- *   is below it. This is why the same score and lives produce different totals for the two players.
+ * - The tens addition that follows a redraw adds the cell number left of the new bar as its middle
+ *   byte. Player one's cell is 0x50, which is 5,000 points.
+ *
+ * Approved departure (Alex, 2026-12-16, task #734): in the original player two's cell was 0x6d
+ * (109), which added 7,300 points and left a stray digit glyph in the score. Both players get what
+ * player one got in DOS, 5,000 points, whatever their panel. Everything else is as the original
+ * had it; tests/score-places.test.mjs proves that over every score and award for player one.
  *
  * Both effects are reproduced here by name so the HUD never has to be redrawn to get the right
  * score, and only a drawn bar (an active player ordinal) takes part.
  */
 const LivesBarRedrawRule = {
-  /** The operand when no bar was redrawn during the addition. */
-  noRedrawCell: 0,
   roundsAfterRedraw: (bar: DrawnLivesBar): number => bar.lives,
-  cellOperandAfterRedraw: (bar: DrawnLivesBar): number => bar.cellBeforeBar,
+  /** The points the tens addition gains after an extra life drew the bar (0x50 in the byte). */
+  pointsAfterRedraw: 5000,
 } as const;
 
 export interface ScoreResult {
@@ -62,35 +57,35 @@ export class PlayerScore {
     const ones = seconds % DECIMAL_BASE;
     let roundsLeft: number = GameParameters.timeBonus.rounds;
 
-    const credit = (addition: ScoreAddition): number => {
-      let barCell: number = LivesBarRedrawRule.noRedrawCell;
+    const credit = (points: number): number => {
+      let extra = 0;
 
-      this.award(addition, () => {
+      this.award(points, () => {
         const bar = redrawLives();
 
         if (bar) {
           roundsLeft = LivesBarRedrawRule.roundsAfterRedraw(bar);
-          barCell = LivesBarRedrawRule.cellOperandAfterRedraw(bar);
+          extra = LivesBarRedrawRule.pointsAfterRedraw;
         }
       });
 
-      return barCell;
+      return extra;
     };
 
     while (roundsLeft > 0) {
-      const barCell = credit(additionForOnes(ones));
+      const extra = credit(ones);
 
-      // Only the tens addition inherits the cell the previous addition's redraw left behind.
-      credit(additionForTens(tens, barCell));
-      credit(additionForHundreds(hundreds));
+      // Only the tens addition inherits what the previous addition's redraw left behind.
+      credit(tens * DECIMAL_BASE + extra);
+      credit(hundreds * SECONDS_PER_HUNDRED);
       roundsLeft--;
     }
   }
 
-  award(addition: ScoreAddition, redrawLives: () => void): ScoreResult {
+  award(points: number, redrawLives: () => void): ScoreResult {
     const { active } = this.game.session;
 
-    active.score = addWithDecimalAdjust(active.score, addition);
+    active.score = addPoints(active.score, points);
     const bonusLife =
       isInExtraLifeBand(active.score) && active.lives !== GameParameters.player.maxLives;
 
