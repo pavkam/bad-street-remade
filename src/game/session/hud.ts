@@ -54,12 +54,6 @@ export class GameHud {
     this.view = new HudView(game);
   }
 
-  resetForNewSession(): void {
-    this.opponentSlot = 0;
-    this.previousOpponentSlot = 0;
-    this.opponentPanel = 'framed';
-  }
-
   drawActivePlayerScore(): void {
     const panel = playerPanel(this.game.session.activePlayerOrdinal);
 

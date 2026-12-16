@@ -260,7 +260,7 @@ export function setProgress(player, progress) {
 // same values, so the game keeps one mask and whether fire is down; this adapter watches the polls
 // and keeps the byte itself, for the pins that record it, and shows the one set as two players.
 const fireBytes = new WeakMap();
-const { readActiveControls, resetForNewSession } = GameInput.prototype;
+const { readActiveControls } = GameInput.prototype;
 
 GameInput.prototype.readActiveControls = function readAndRecordFire(source) {
   const previous = fireByteOf(this);
@@ -269,19 +269,8 @@ GameInput.prototype.readActiveControls = function readAndRecordFire(source) {
   fireBytes.set(this, (previous >> 1) | (this.controls.attack ? 0x80 : 0));
 };
 
-GameInput.prototype.resetForNewSession = function resetAndForgetFire() {
-  resetForNewSession.call(this);
-  fireBytes.set(this, 0);
-};
-
 export function fireByteOf(input) {
   return fireBytes.get(input) ?? 0;
-}
-
-export function setFireByte(input, byte) {
-  fireBytes.set(input, byte);
-  input.controls =
-    (byte & 0x80) !== 0 ? input.controls.with('attack') : input.controls.without('attack');
 }
 
 /** The two players' controls as the original stored them: the same mask and fire byte twice. */

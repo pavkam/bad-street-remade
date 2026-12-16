@@ -188,14 +188,6 @@ export class SceneRenderer {
     this.propDoubledLines = false;
   }
 
-  /** Clear what a new session must not inherit: the shake request, hit response and colours. */
-  resetForNewSession(): void {
-    this.response.reset();
-    this.backgroundColor = 0;
-    this.foregroundColorA = 0;
-    this.foregroundColorB = 0;
-  }
-
   setCurrentRectangle(rectangle: TileRectangle): void {
     this.clipLeft = rectangle.left;
     this.clipRight = rectangle.right;
