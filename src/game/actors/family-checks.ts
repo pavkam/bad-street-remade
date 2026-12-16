@@ -1,6 +1,7 @@
 import type { ActorSpawn } from '../entities/entry.js';
 import type { IndexedBitmap } from '../../resources.js';
 import { EntityKind } from '../entities/kinds.js';
+import { RULE_GRID_UNITS } from '../world/projection.js';
 import { SIZE_MEASURES } from '../entities/street-room.js';
 import { CombatantActor } from './combatant.js';
 import { type ActorSheets, spriteFiles } from './sheets.js';
@@ -94,7 +95,9 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
       presetOfSpawn.set(spawn, preset);
     }
 
-    for (const [hit, { impact }] of Object.entries(ownHits)) {
+    for (const [hit, reach] of Object.entries(ownHits)) {
+      const { impact } = reach;
+
       if (hits.has(hit)) {
         throw new RangeError(`Hit ${hit} is registered by two families`);
       }
@@ -103,6 +106,17 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
         throw new RangeError(
           `Hit ${hit} of the family of ${kindsOf(own)} asks for the impact '${impact}', which is not an Impact and which no family declares in names.impacts`,
         );
+      }
+
+      for (const [edge, units] of [
+        ['near', reach.near],
+        ['far', reach.far],
+      ] as const) {
+        if (units % RULE_GRID_UNITS !== 0) {
+          throw new RangeError(
+            `Hit ${hit}: the ${edge} of its reach is ${String(units)}, but positions move on a grid of ${String(RULE_GRID_UNITS)} units: write an even distance`,
+          );
+        }
       }
 
       hits.add(hit);

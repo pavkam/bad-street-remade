@@ -100,3 +100,29 @@ test('a kind, a preset or a hit claimed by two families is rejected', () => {
     /Hit knockdown is registered by two families/,
   );
 });
+
+test('a hit that costs no health states no damage, and a reach off the grid is refused', () => {
+  const kind = 'extra';
+  const family = (hit) => ({
+    kinds: { [kind]: kindEntry },
+    spawns: { extra: spawn(kind) },
+    hits: { spark: hit },
+  });
+
+  assert.doesNotThrow(
+    () =>
+      new GameComponents(() => 0, {
+        families: [...FAMILIES, family({ impact: Impact.Low, height: 40, near: 0, far: 40 })],
+      }),
+  );
+  assert.throws(
+    () =>
+      checkFamilies([...FAMILIES, family({ impact: Impact.Low, height: 40, near: 0, far: 41 })]),
+    /the far of its reach is 41.*write an even distance/,
+  );
+  assert.throws(
+    () =>
+      checkFamilies([...FAMILIES, family({ impact: Impact.Low, height: 40, near: -5, far: 40 })]),
+    /the near of its reach is -5/,
+  );
+});
