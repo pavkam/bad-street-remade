@@ -89,6 +89,14 @@ const STREET_ENTRIES = [
   [9, 0],
 ];
 const KILL_UPDATES = [-1, 0, 1, 4, 12, 40];
+/**
+ * Things only another actor launches (no street entry names them). `launch` locks what it creates in
+ * the update it creates it, so a death before their first update never interrupts them; placed without
+ * that lock, the old build would answer it (and stop: they have no stance pose). They start locked here too.
+ */
+const LAUNCHED_LOCKED = new Set(['GorillaAttack', 'KarateHands', 'Basketball', 'SpeechBubble']);
+/** `Interruption.ByNothing`, called `ActionMode.Locked` in older builds. */
+const LOCKED = 2;
 const SPAWN_INPUTS = [
   [0, 500],
   [0, 20],
@@ -526,6 +534,10 @@ function spawnScenarios(oldBuild) {
                 }
               } catch (error) {
                 return [thrown(error)];
+              }
+
+              if (LAUNCHED_LOCKED.has(presetName)) {
+                game.entities.items[1].actionMode = LOCKED;
               }
 
               game.entities.items[1][build.motionField] = build.MotionUpdates.Continuous;
