@@ -47,7 +47,7 @@ const REACH_MARGIN_UNITS = 16;
 
 /** Shared behavior for this actor family. */
 export abstract class CombatantActor extends Actor {
-  override impactResponse(impact: Impact): ActionSelection {
+  override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Knockdown:
         return this.timeoutResponse();

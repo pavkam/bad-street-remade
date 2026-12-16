@@ -14,7 +14,7 @@ export class FattyActor extends CombatantActor {
     }
   }
 
-  override signalResponse(signal: ActorSignal): ActionSelection {
+  override signalResponse(signal: ActorSignal): ActionSelection | undefined {
     switch (signal) {
       case ActorSignal.ThrowRelease:
         return this.select(this.retreat.bind(this), 'signal:ThrowRelease', {
