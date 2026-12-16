@@ -534,14 +534,10 @@ function scenarios(seeds) {
 
 /**
  * The argument that names an entity to the game's spawn: builds before #1063 took the slot number, later
- * ones take the record (their parameter is called `actor`).
+ * ones take the record, and their pool hands out the free record to spawn into (`findSpawnEntity`).
  */
 function slotOrRecord(game, slot) {
-  return /^\s*initializeEntityFromDescriptor\(\s*actor\b/.test(
-    String(game.entityAssets.initializeEntityFromDescriptor),
-  )
-    ? game.entities.slot(slot)
-    : slot;
+  return typeof game.entities.findSpawnEntity === 'function' ? game.entities.slot(slot) : slot;
 }
 
 /** Every spawn preset with every behavior, alone, killed at several updates, under three inputs. */
