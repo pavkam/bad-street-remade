@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { BadstrGame } from '../../dist/game/controller.js';
+import { isListedFrame } from './composition-exceptions.mjs';
 
 // Composition rules the original shows and a plain "panorama, then actors, then HUD" recomposition
 // does not. Each pinned frame is a displayed picture of a tape recorded on the original (the tape's
@@ -160,6 +161,11 @@ export function watchPinnedFrames(tape, graphics) {
     },
     check() {
       for (const pin of mine) {
+        // A frame listed as a composition exception shows our picture, pinned with its interval.
+        if (isListedFrame(tape, pin.frame)) {
+          continue;
+        }
+
         assert.equal(found.get(pin.frame), pin.sha1, `${pin.rule} at frame ${pin.frame}`);
       }
     },

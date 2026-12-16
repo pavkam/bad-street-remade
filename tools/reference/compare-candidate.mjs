@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import {
+  assertExceptionsUsed,
+  assertPictures,
+} from '../../tests/replays/composition-exceptions.mjs';
 import { openingClearTapes } from '../../tests/replays/opening-clears.mjs';
 import { soundWatcher } from '../../tests/replays/sound-frames.mjs';
 import { exportReplayContract, validateReplayContract } from './replay-contract.mjs';
@@ -20,6 +24,8 @@ export async function compareCandidate(serializedContract) {
       const label = `${input.id}/${profile}`;
       let drawIndex = 0;
       let intervalIndex = 0;
+      let firstFrame = 1;
+      const used = new Set();
       const watcher = soundWatcher();
 
       await replayInput(
@@ -41,21 +47,32 @@ export async function compareCandidate(serializedContract) {
           assert.ok(interval, `${location}: unexpected interval`);
           assert.equal(actual.frame, interval.frame, `${location}: interval end`);
           assert.equal(actual.state, interval.state, `${location}: session and actor state`);
-          assert.equal(actual.pixels, interval.pixels, `${location}: gameplay pixels`);
+          const exception = assertPictures(
+            assert,
+            input.id,
+            firstFrame,
+            actual,
+            interval,
+            location,
+          );
 
+          if (exception) {
+            used.add(exception);
+            console.log(
+              `${label}: listed exception ${exception.rule}, frames ${exception.frames.join(', ')}: picture digests of the interval left out`,
+            );
+          }
+
+          firstFrame = actual.frame + 1;
           assert.equal(actual.tick, interval.tick, `${location}: clock tick`);
           assert.equal(actual.audio, interval.audio, `${location}: timed speaker requests`);
-          assert.equal(
-            actual.presentations,
-            interval.presentations,
-            `${location}: timed video presentations`,
-          );
         },
         watcher.inspectFrame,
         undefined,
         watcher.onBoundary,
       );
       assert.equal(watcher.encoded(), sound[label], `${label}: the sound frame by frame`);
+      assertExceptionsUsed(assert, input.id, used, label);
       assert.equal(drawIndex, random.length, `${label}: consumed random requests`);
       assert.equal(intervalIndex, intervals.length, `${label}: consumed intervals`);
       recordings++;

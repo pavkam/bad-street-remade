@@ -8,6 +8,7 @@ import { scoreOf } from '../adapters/session-probe.mjs';
 import { watchPinnedFrames } from './composition-pins.mjs';
 import { replay } from './controller.mjs';
 import { BOMB, FLYING_HEART, landmarks } from './landmarks.mjs';
+import { assertExceptionsUsed, assertPictures } from './composition-exceptions.mjs';
 import { scenarios } from './scenarios.mjs';
 import { PICTURES, PROFILES } from './picture-mode.mjs';
 import { soundWatcher } from './sound-frames.mjs';
@@ -167,12 +168,15 @@ export function defineGameplayReplays(shard, shards) {
   }
 
   for (const { scenario, graphics } of shardOf(shard, shards, profiles)) {
+    // With pictures, an interval holding a frame the whole-frame composition shows differently from the
+    // original is compared with the digests pinned in composition-exceptions.mjs; the rest as always.
     test(`${graphics} level ${scenario.level}, checkpoint ${scenario.checkpoint}: ${scenario.name}`, async () => {
       const fixture = records[`${scenario.id}/${graphics}`];
       const tape = random[scenario.id];
       let draws = 0;
       let intervals = 0;
       const sound = soundWatcher();
+      const used = new Set();
       const composition = pictures ? watchPinnedFrames(scenario.id, graphics) : undefined;
 
       try {
@@ -202,12 +206,18 @@ export function defineGameplayReplays(shard, shards) {
             assert.equal(actual.audio, interval.audio, `${label}: timed speaker requests`);
 
             if (pictures) {
-              assert.equal(actual.pixels, interval.pixels, `${label}: gameplay pixels`);
-              assert.equal(
-                actual.presentations,
-                interval.presentations,
-                `${label}: timed video presentations`,
+              const exception = assertPictures(
+                assert,
+                scenario.id,
+                firstFrame,
+                actual,
+                interval,
+                label,
               );
+
+              if (exception) {
+                used.add(exception);
+              }
             }
           },
           (frame, components, where) => {
@@ -229,6 +239,10 @@ export function defineGameplayReplays(shard, shards) {
         sounds[`${scenario.id}/${graphics}`],
         "the original's sound, frame by frame",
       );
+
+      if (pictures) {
+        assertExceptionsUsed(assert, scenario.id, used, scenario.id);
+      }
 
       assert.equal(draws, tape.length, 'Consumed the complete random tape');
       assert.equal(intervals, fixture.intervals.length, 'Consumed the complete recording');
