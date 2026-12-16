@@ -13,7 +13,7 @@ test('the first granny rolls against the chance the second granny set', () => {
     game.entityAssets.initializeEntityFromDescriptor(
       game.entities.slot(2),
       SpawnPreset.GrannyFromRight,
-    ).initialized,
+    ) === 'spawned',
     true,
   );
   const first = game.actors.create(1);

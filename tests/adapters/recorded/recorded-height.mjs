@@ -47,7 +47,7 @@ for (const name of ['initializeEntityFromDescriptor', 'replaceEntityAssetVariant
     const result = original.call(this, actor, ...rest);
 
     // A refused request leaves the record as it was, and so its height frame.
-    if (result === false || result?.initialized === false) {
+    if (result === false || result === 'dropped' || result === 'retry') {
       if (before !== undefined) {
         HEIGHT_FRAMES.set(actor, before);
       }

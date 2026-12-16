@@ -22,7 +22,7 @@ for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
             state.entityAssets.initializeEntityFromDescriptor(
               state.entities.slot(2),
               SpawnPreset.GrannyPurse,
-            ).initialized,
+            ) === 'spawned',
             true,
           );
           state.entities.items[2].actionLockTicks = 2;

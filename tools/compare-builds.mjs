@@ -575,7 +575,8 @@ function spawnScenarios(oldBuild) {
                   behavior,
                 );
 
-                if (!spawned.initialized) {
+                // Builds before #1063 answer with an object, later ones with a word.
+                if (!(spawned.initialized ?? spawned === 'spawned')) {
                   return ['not initialized'];
                 }
               } catch (error) {
