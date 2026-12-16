@@ -71,6 +71,7 @@ export class SceneSetup {
   }
 
   clearSceneTileViewport(): void {
+    this.game.renderer.shown = [];
     this.game.renderer.primaryTiles.fill(0, Screen.streetFirstTile, STREET_TILES_END_CELL);
     this.game.invalidateTiles({ ...Screen.bounds });
   }
