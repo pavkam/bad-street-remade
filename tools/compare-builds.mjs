@@ -255,10 +255,11 @@ function sharedCounters(game) {
     kinds?.effect.verticalPhase ?? pool.verticalPhase,
     kinds?.effect.facingSnapshot ?? pool.facingSnapshot,
     kinds?.gorilla.armsKeepSwinging ?? pool.linkedCommandBypass,
-    // The original's threshold a draw must reach: 200 less twice the chance in percent.
+    // The original's threshold a draw must reach: 200 less twice the chance in percent. A draw is at
+    // most 199, so the 201 the original's table holds for "never" is the same as 200 (no chance).
     kinds
       ? 200 - 2 * kinds.granny.throwChancePercent
-      : (pool.rewardThreshold ?? 200 - 2 * pool.grannyThrowChancePercent),
+      : Math.min(200, pool.rewardThreshold ?? 200 - 2 * pool.grannyThrowChancePercent),
   ];
 }
 
