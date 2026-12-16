@@ -45,7 +45,7 @@ export const UNINITIALIZED_POSE_GEOMETRY: PoseGeometry = {
 };
 
 /** Every pose of every sheet: the kinds' (ascending), a sheet's poses as authored, then the shared sheets'. */
-export const spritePoses: readonly Pose[] = [
+const spritePoses: readonly Pose[] = [
   ...Object.values(actorPoses),
   ...Object.values(sharedSheets),
 ].flatMap((sheet) => Object.values<Pose>(sheet.poses));

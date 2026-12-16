@@ -8,6 +8,9 @@ import type {
 } from './music.js';
 import { sameRefreshOffset, sweepFrequency } from './pc-speaker-model.js';
 
+/** What a part plays: a tone or a rest, not an instrument change. */
+type NoteEvent = Exclude<ScoreEvent, { kind: 'instrument' }>;
+
 /** Octaves the speaker's tone table covers; a transposition beyond them is silent. */
 const OCTAVE_COUNT = 16;
 
@@ -149,40 +152,53 @@ export class PlayingPart {
     const { glideHz, vibrato } = this.instrument;
 
     if (glideHz !== null) {
-      if (this.frequencyHz !== this.targetHz) {
-        const rising = this.frequencyHz < this.targetHz;
-        const step = atOctave(glideHz, this.octave);
-        const changed = sweepFrequency(this.frequencyHz + (rising ? step : -step));
-
-        this.frequencyHz = rising
-          ? Math.min(changed, this.targetHz)
-          : Math.max(changed, this.targetHz);
-      }
-
-      // A slide-only patch leaves the previous vibrato oscillator parked. A
-      // replacement patch can continue that phase even after several glides.
-      if (vibrato) {
-        this.vibratoHz = this.frequencyHz;
-
-        if (this.restartVibrato) {
-          this.restartWave(vibrato);
-        }
-      }
+      this.glide(glideHz, vibrato);
     } else if (vibrato) {
-      // Two targets a complete refresh band apart share the old vibrato phase.
-      if (!sameRefreshOffset(this.previousVibratoTargetHz, this.targetHz)) {
-        this.previousVibratoTargetHz = this.targetHz;
-        this.vibratoHz = this.targetHz;
-        this.restartWave(vibrato);
-      }
+      this.retuneVibrato(vibrato);
     } else {
       this.frequencyHz = this.targetHz;
     }
 
-    if (!vibrato) {
-      return;
+    if (vibrato) {
+      this.sweepVibrato(vibrato);
+    }
+  }
+
+  /** Slides the frequency one step towards the target; a vibrato patch follows the slide. */
+  private glide(glideHz: number, vibrato: ScoreInstrument['vibrato']): void {
+    if (this.frequencyHz !== this.targetHz) {
+      const rising = this.frequencyHz < this.targetHz;
+      const step = atOctave(glideHz, this.octave);
+      const changed = sweepFrequency(this.frequencyHz + (rising ? step : -step));
+
+      this.frequencyHz = rising
+        ? Math.min(changed, this.targetHz)
+        : Math.max(changed, this.targetHz);
     }
 
+    // A slide-only patch leaves the previous vibrato oscillator parked. A
+    // replacement patch can continue that phase even after several glides.
+    if (vibrato) {
+      this.vibratoHz = this.frequencyHz;
+
+      if (this.restartVibrato) {
+        this.restartWave(vibrato);
+      }
+    }
+  }
+
+  /** A vibrato patch without a glide starts a new wave when the target left its refresh band. */
+  private retuneVibrato(vibrato: Vibrato): void {
+    // Two targets a complete refresh band apart share the old vibrato phase.
+    if (!sameRefreshOffset(this.previousVibratoTargetHz, this.targetHz)) {
+      this.previousVibratoTargetHz = this.targetHz;
+      this.vibratoHz = this.targetHz;
+      this.restartWave(vibrato);
+    }
+  }
+
+  /** One step of the vibrato wave; a stepped patch takes it on only two steps of each half cycle. */
+  private sweepVibrato(vibrato: Vibrato): void {
     this.vibratoSteps--;
 
     if (this.vibratoSteps < 0) {
@@ -215,48 +231,59 @@ export class PlayingPart {
         this.gateOpen = false;
       }
     } else {
-      let event = this.readEvent();
-
-      while (event?.kind === 'instrument') {
-        const patch = instruments[event.instrument];
-
-        if (!patch) {
-          throw new Error(`Missing score instrument ${event.instrument}`);
-        }
-
-        this.instrument = patch;
-        this.gateOpen = patch.gateOpen;
-        event = this.readEvent();
-      }
+      const event = this.readNote(instruments);
 
       if (!event) {
         return;
       }
 
-      if (event.kind === 'tone') {
-        this.note = event.name;
-        this.octave = event.octave + this.instrument.transpose;
-        this.targetHz = isTabulatedOctave(this.octave)
-          ? sweepFrequency(event.frequencyHz * 2 ** this.instrument.transpose)
-          : 0;
-        this.gateOpen = true;
-      } else {
-        this.note = 'hold';
-      }
-
-      if (!this.legato) {
-        this.frequencyHz = this.targetHz;
-        // Every untied onset rearms the music lead, including effect onsets
-        // while that lead is suspended. The next lead glide observes it.
-        musicLead.restartVibrato = true;
-      }
-
-      this.legato = event.legato;
-      this.remainingSteps = event.steps;
+      this.startNote(event, musicLead);
     }
 
     this.modulate();
     signal.frequencyHz = this.frequencyHz;
     signal.triggered = this.gateOpen;
+  }
+
+  /** The next tone or rest of the part; instrument changes before it take effect on the way. */
+  private readNote(instruments: ScoreInstruments): NoteEvent | undefined {
+    let event = this.readEvent();
+
+    while (event?.kind === 'instrument') {
+      const patch = instruments[event.instrument];
+
+      if (!patch) {
+        throw new Error(`Missing score instrument ${event.instrument}`);
+      }
+
+      this.instrument = patch;
+      this.gateOpen = patch.gateOpen;
+      event = this.readEvent();
+    }
+
+    return event;
+  }
+
+  private startNote(event: NoteEvent, musicLead: PlayingPart): void {
+    if (event.kind === 'tone') {
+      this.note = event.name;
+      this.octave = event.octave + this.instrument.transpose;
+      this.targetHz = isTabulatedOctave(this.octave)
+        ? sweepFrequency(event.frequencyHz * 2 ** this.instrument.transpose)
+        : 0;
+      this.gateOpen = true;
+    } else {
+      this.note = 'hold';
+    }
+
+    if (!this.legato) {
+      this.frequencyHz = this.targetHz;
+      // Every untied onset rearms the music lead, including effect onsets
+      // while that lead is suspended. The next lead glide observes it.
+      musicLead.restartVibrato = true;
+    }
+
+    this.legato = event.legato;
+    this.remainingSteps = event.steps;
   }
 }

@@ -1,5 +1,5 @@
 import { Cast } from './actors/cast.js';
-import type { ActorClasses, ActorRoster } from './actors/registry.js';
+import { type ActorClasses, ActorRoster } from './actors/registry.js';
 import type { ActorContext } from './actors/context.js';
 import type { PurseBonus } from './actors/granny/purse-bonus.js';
 import { type ActorFamily, FAMILIES } from './actors/families.js';
@@ -7,12 +7,12 @@ import type { ActorSpawn } from './entities/entry.js';
 import { GameInput } from './input/controls.js';
 import { ScorePlayer } from './audio/score-player.js';
 import { EntityPool } from './entities/pool.js';
-import type { EntityAssets } from './entities/assets.js';
-import type { ActorScheduler } from './actors/scheduler.js';
-import type { EntityGeometry } from './entities/geometry.js';
+import { EntityAssets } from './entities/assets.js';
+import { ActorScheduler } from './actors/scheduler.js';
+import { EntityGeometry } from './entities/geometry.js';
 import { EntityMotion } from './entities/motion.js';
 import { RenderPreparation } from './rendering/scene/render-preparation.js';
-import type { EntityFrames } from './entities/frames.js';
+import { EntityFrames } from './entities/frames.js';
 import { StreetCamera } from './world/street-camera.js';
 import { StageDirector } from './world/stage.js';
 import { BackgroundWorld } from './world/background.js';
@@ -71,7 +71,7 @@ export class GameComponents {
   readonly renderPreparation: RenderPreparation;
   readonly motion: EntityMotion;
   readonly geometry: EntityGeometry;
-  /** The actors, their families and what they draw on; see Cast. */
+  /** The tables the actor families make, and the values actors of a kind share; see Cast. */
   readonly cast: Cast;
   readonly actors: ActorRoster;
   /** What actors may use of the game; see ActorContext. */
@@ -122,20 +122,10 @@ export class GameComponents {
     this.ega = new EgaRenderer(this.renderer);
     this.cga = new CgaRenderer(this.renderer);
     this.spriteRenderer = new SpriteRenderer({ renderer: this.renderer });
-    this.cast = new Cast(options.families ?? FAMILIES, entities, this.renderer);
-    this.entities = this.cast.entities;
-    this.actors = this.cast.actors;
-    this.frames = this.cast.frames;
-    this.geometry = this.cast.geometry;
-    this.entityAssets = this.cast.entityAssets;
+    this.entities = entities;
+    this.cast = new Cast(options.families ?? FAMILIES);
     this.spawns = this.cast.spawns;
     this.actorClasses = this.cast.actorClasses;
-    this.motion = new EntityMotion(this.entities, this.geometry, this.renderer);
-    this.renderPreparation = new RenderPreparation({
-      entities: this.entities,
-      motion: this.motion,
-      renderer: this.renderer,
-    });
     // The session's own parts: each takes only what it uses, built in dependency order.
     this.audio = new ScorePlayer();
     this.speaker = this.audio.speaker;
@@ -155,6 +145,53 @@ export class GameComponents {
     this.score = this.match.score;
     this.highScores = this.match.highScores;
     this.hud = this.match.hud;
+    // The actors and what they draw on, then the context they are made with. An actor reaches the
+    // other actors through its context, which holds the roster, so the roster gets the context last:
+    // the one cycle that is real.
+    this.actors = new ActorRoster({ entities, actorClasses: this.actorClasses });
+    this.frames = new EntityFrames(entities);
+    this.geometry = new EntityGeometry(entities, this.actors);
+    this.entityAssets = new EntityAssets(
+      entities,
+      this.actors,
+      this.cast.roles,
+      this.spawns,
+      this.renderer,
+    );
+    this.actionFrames = new ActorScheduler({
+      actors: this.actors,
+      entities,
+      sharedByKind: this.cast.sharedByKind,
+      entityAssets: this.entityAssets,
+      session: this.session,
+      streets: this.streets,
+    });
+    this.actorContext = {
+      roles: this.cast.roles,
+      sheets: this.cast.sheets,
+      interactions: this.cast.interactions,
+      entities,
+      sharedByKind: this.cast.sharedByKind,
+      actors: this.actors,
+      entityAssets: this.entityAssets,
+      geometry: this.geometry,
+      audio: this.audio,
+      score: this.score,
+      session: this.session,
+      purse: this.purse,
+      streets: this.streets,
+      input: this.input,
+      hud: this.hud,
+      renderer: this.renderer,
+      randomInteger: this.randomInteger,
+    };
+    this.actors.supply(this.actorContext);
+    this.motion = new EntityMotion(this.entities, this.geometry, this.renderer);
+    this.renderPreparation = new RenderPreparation({
+      entities: this.entities,
+      motion: this.motion,
+      renderer: this.renderer,
+    });
     this.stage = new StageDirector({
       entities: this.entities,
       streets: this.streets,
@@ -192,18 +229,5 @@ export class GameComponents {
       renderer: this.renderer,
       renderPreparation: this.renderPreparation,
     });
-    this.cast.complete({
-      audio: this.audio,
-      score: this.score,
-      session: this.session,
-      purse: this.purse,
-      streets: this.streets,
-      input: this.input,
-      hud: this.hud,
-      renderer: this.renderer,
-      randomInteger: this.randomInteger,
-    });
-    this.actionFrames = this.cast.actionFrames;
-    this.actorContext = this.cast.actorContext;
   }
 }
