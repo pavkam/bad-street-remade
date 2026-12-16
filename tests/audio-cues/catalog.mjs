@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { hertzPerUnit } from './capture.mjs';
+import { SoundCueId } from '../../dist/game/audio/sound-cues.js';
 import { installUnreachableCues } from '../adapters/audio-cue.mjs';
 import {
   RECORDED_CUES,
@@ -158,7 +159,14 @@ const MOVES_MODULE = {
   gorilla: 'game/actors/gorilla/moves.js',
   'gorilla-attack': 'game/actors/gorilla/attack-moves.js',
   granny: 'game/actors/granny/moves.js',
-  bulldog: 'game/actors/bulldog/moves.js',
+};
+
+/**
+ * The cues of the enemies that stand in one file, whose class asks for them where it plays them: the
+ * move under its recorded name.
+ */
+const CUES_IN_CLASS = {
+  bulldog: { bulldogSoundAttack: { barkCue: SoundCueId.BulldogAttack } },
 };
 
 /** A move whose victim is too heavy to lift recorded the cue of that strain as `fattyHurtCue`. */
@@ -190,8 +198,9 @@ export async function catalog(root) {
 
   for (const family of actors) {
     const movesModule = MOVES_MODULE[family] ?? `data/actor-animations/${family}.js`;
-    const { ANIMATION_CONTENT, ...exports } =
-      family === 'thrown-object'
+    const { ANIMATION_CONTENT, ...exports } = CUES_IN_CLASS[family]
+      ? { moves: CUES_IN_CLASS[family] }
+      : family === 'thrown-object'
         ? {
             THROWN_OBJECT_MOVES: await thrownObjectMoves(
               async (name) => (await module(`game/actors/props/${name}.js`)).moves,

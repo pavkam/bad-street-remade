@@ -1,4 +1,3 @@
-import { ActorKind } from '../kinds.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
@@ -24,7 +23,3 @@ export const sheet = poseSheet(
   },
   { common: { anchor: 48, hurt: body(Span.broad, Band.standing) } },
 );
-
-export const poses = {
-  [ActorKind.Fatty]: sheet,
-};

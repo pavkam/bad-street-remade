@@ -1,7 +1,7 @@
 /**
  * The values a designer might tune, one documented object per subject. Implementation constants
  * (byte wraps, layout geometry, protocol values) stay beside the code that needs them, and what
- * decides an enemy's choices stands with the enemy (`choices` in its `actor.ts`).
+ * decides an enemy's choices stands with the enemy in its own file.
  *
  * Times are in frames, unless a name says seconds: every actor takes one step in a frame, and every counter
  * goes down by one in it. Distances are world units (the world is 512 wide; a scene column is two), and

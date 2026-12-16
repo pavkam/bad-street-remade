@@ -63,6 +63,8 @@ const CYCLE_STEPS = new Set([
  * still shows in the next record.
  */
 const INLINED_HELPERS = new Set([
+  // Installs the reaction the bulldog's leap and its missed bite each installed with react.
+  'biteInFlight',
   'faceAsAttacker',
   'faceAlongHeading',
   'faceLeftOrReverse',

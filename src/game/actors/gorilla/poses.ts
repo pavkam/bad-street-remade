@@ -1,4 +1,3 @@
-import { ActorKind } from '../kinds.js';
 import { Band, body, Span, UNTOUCHABLE } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
@@ -50,8 +49,3 @@ export const attackSheet = poseSheet('gorilla-attack', {
     height: 18,
   },
 });
-
-export const poses = {
-  [ActorKind.Gorilla]: sheet,
-  [ActorKind.GorillaAttack]: attackSheet,
-};

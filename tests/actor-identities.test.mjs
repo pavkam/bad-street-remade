@@ -11,7 +11,7 @@ import {
   SpawnPreset,
 } from './adapters/recorded/kind-numbers.mjs';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { actorPoses, sharedPoses, spriteFiles } from '../dist/game/actors/sheets.js';
+import { actorPoses, sharedSheets, spriteFiles } from '../dist/game/actors/sheets.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
 import { moves as basketBaller } from '../dist/game/actors/basket-baller/moves.js';
 import { moves as granny } from '../dist/game/actors/granny/moves.js';
@@ -27,6 +27,9 @@ import { recordedFrame } from './adapters/recorded/recorded-poses.mjs';
 import { recordedPose, recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import { firstPoseName, localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
 
+const sharedPoses = new Set(
+  Object.values(sharedSheets).flatMap((sheet) => Object.values(sheet.poses)),
+);
 const SpeechBubblePoses = actorPoses[ActorKind.SpeechBubble].poses;
 const localOf = (kind, name) => localNumber(kind, name);
 

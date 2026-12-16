@@ -1,4 +1,3 @@
-import { ActorKind } from '../kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
@@ -95,10 +94,3 @@ export const bombSheet = poseSheet(
   },
   { thrownFirst: 'FuseFirst', thrownSecond: 'FuseSecond', fuseBlast: 'Explosion' },
 );
-
-export const poses = {
-  [ActorKind.SpeechBubble]: speechBubbleSheet,
-  [ActorKind.FlyingHeart]: flyingHeartSheet,
-  [ActorKind.InvisibleProjectile]: invisibleProjectileSheet,
-  [ActorKind.Bomb]: bombSheet,
-};

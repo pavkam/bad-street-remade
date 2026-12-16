@@ -1,4 +1,3 @@
-import { ActorKind } from '../kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
@@ -19,7 +18,3 @@ export const sheet = poseSheet(
   { recoveryHidden: 'Hidden', recoveryRide: 'RideForward', recoveryCrouched: 'RideCrouched' },
   { common: { anchor: 96 } },
 );
-
-export const poses = {
-  [ActorKind.Motorcyclist]: sheet,
-};

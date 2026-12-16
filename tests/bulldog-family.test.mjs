@@ -6,17 +6,15 @@ import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
 import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 
-// The bulldog's authored values as its consumers see them, in key order. Pinned before the family
-// moved into src/game/actors/bulldog/ and rebuilt as declarations; the values must not change.
-const PINNED = 'c9311cd9c788cdd90658a41fd8e43e28719fdd5055f810ab30edf14cf8e06c29';
+// The bulldog's poses and spawn as the game reads them, in key order, pinned on the build before its files
+// became one (48cd85b9). What it does is pinned by its play: the lifecycles, yield sequences and recordings.
+const PINNED = '0de88dd794740b8e2cfff87db76afc0c9228d4f266df85e22fd151300dfd314e';
 
-test('the bulldog family assembles to exactly the values it had as separate tables', async () => {
+test('the bulldog family assembles to exactly the values it had as separate tables', () => {
   const assembled = JSON.stringify({
     sheet: recordedSheet(actorPoses[ActorKind.Bulldog]),
-    moves: (await legacyMoves('bulldog/moves'))[1],
     spawn: recordedSpawn(actorSpawns[SpawnPreset.Bulldog]),
   });
 

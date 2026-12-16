@@ -122,17 +122,6 @@ const LEGACY_MOVES = {
     export: 'GORILLA_ATTACK_MOVES',
     keys: {},
   },
-  'bulldog/moves': {
-    export: 'BULLDOG_MOVES',
-    keys: {
-      nearAttack: 'bulldogNearAttack',
-      standingAttack: 'bulldogStandingAttack',
-      soundAttack: 'bulldogSoundAttack',
-      leapAttack: 'bulldogLeapAttack',
-      linkedAttack: 'bulldogLinkedAttack',
-      hop: 'bulldogHop',
-    },
-  },
   'karate/moves': {
     export: 'KARATE_GUY_MOVES',
     keys: {
@@ -204,7 +193,6 @@ const OWNER_KINDS = {
   // swingArms is played by the arms' own entity, the rest by the gorilla.
   'gorilla/moves': [ActorKind.Gorilla, ActorKind.GorillaAttack],
   'gorilla/attack-moves': ActorKind.GorillaAttack,
-  'bulldog/moves': ActorKind.Bulldog,
   'karate/moves': ActorKind.KarateGuy,
   'karate/hands-moves': ActorKind.KarateHands,
   'fatty/moves': ActorKind.Fatty,
@@ -251,9 +239,6 @@ const RECORDED_TUNING = {
   ],
   'karate/moves': [
     ['nearAttack', 'rollInsteadThreshold', null, ['nearAttack', 'rollInsteadPercent']],
-  ],
-  'bulldog/moves': [
-    ['nearAttack', 'skipBarkThreshold', 'crouch', ['nearAttack', 'skipBarkPercent']],
   ],
   'granny/moves': [
     ['patrol', 'patrolLaps', null, ['patrol', 'patrolLaps'], 'count', 'create'],

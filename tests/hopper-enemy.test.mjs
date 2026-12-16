@@ -12,7 +12,7 @@ import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
 import { SoundCueId } from '../dist/game/audio/sound-cues.js';
 import { step } from '../dist/game/actors/shared/frames.js';
 import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';
-import { actorPoses, SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
+import { actorPoses } from '../dist/game/actors/sheets.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/game/actors/entry.js';
 import { ActorSize } from '../dist/game/playfield/actor-size.js';
 import { pictureRecord, spritesWithPictures } from '../dist/resources.js';
@@ -325,8 +325,6 @@ test('the family brings its pictures: each pose is the size of its bitmap', () =
 
 test('the shipped sheets are the same objects with or without the family', () => {
   const sheets = sheetsOf([...FAMILIES, HOPPER]);
-
-  assert.equal(sheetsOf(FAMILIES), SHIPPED_SHEETS);
 
   for (const [kind, sheet] of Object.entries(actorPoses)) {
     assert.equal(sheets.poses[kind], sheet);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { rolesOf, spawnsOf } from '../dist/game/actors/family-tables.js';
-import { bulldog } from '../dist/game/actors/bulldog/bulldog.js';
+import { bulldog } from '../dist/game/actors/bulldog.js';
 import { fatty } from '../dist/game/actors/fatty/fatty.js';
 import { gorilla } from '../dist/game/actors/gorilla/gorilla.js';
 import { karateGuy } from '../dist/game/actors/karate/karate.js';

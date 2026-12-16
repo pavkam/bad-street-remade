@@ -1,4 +1,4 @@
-import { bulldog } from '../game/actors/bulldog/bulldog.js';
+import { bulldog } from '../game/actors/bulldog.js';
 import { fatty } from '../game/actors/fatty/fatty.js';
 import { gorilla } from '../game/actors/gorilla/gorilla.js';
 import { granny } from '../game/actors/granny/granny.js';

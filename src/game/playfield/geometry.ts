@@ -5,7 +5,7 @@ import { FLOOR_ROW, HIT_SEAM_X } from './landmarks.js';
 import { worldCoordinate, wrapPage } from '../playfield/coordinates.js';
 
 import type { InteractionDefinition } from '../actors/interactions.js';
-import type { Pose, PoseGeometry } from '../actors/sheets.js';
+import type { Pose, PoseGeometry } from '../actors/shared/pose-sheet.js';
 import type { ActorRoster } from '../actors/registry.js';
 import { heldStanding, Interruption, type Slot, type Slots } from './slots.js';
 
