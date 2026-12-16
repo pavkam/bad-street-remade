@@ -160,7 +160,7 @@ export const RECORDED_POSE_ORDER = {
 
 // The recordings name the invisible scalper's first four poses by their place in its sheet; the game
 // names them for the visible scalper's poses they stand for, and the empty pose of four families is
-// Hidden (tests/fixtures/actor-poses.json keeps the recorded names).
+// Hidden (tests/fixtures/pose-numbering.json keeps the recorded names).
 const RECORDED_POSE_NAMES = {
   [`${EntityKind.InvisibleScalper}/WalkUpright`]: 'BlankA',
   [`${EntityKind.InvisibleScalper}/WalkWide`]: 'BlankB',

@@ -68,7 +68,7 @@ export function captureHudPanel() {
       .digest('hex');
   };
 
-  game.entityAssets.resetEntityPool();
+  game.spawner.resetEntityPool();
   game.beginScreen(Ink.blue);
   // The panel's words are built with the scene; its calls come after.
   game.renderer.hudShown.reset();

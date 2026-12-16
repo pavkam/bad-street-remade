@@ -4,6 +4,7 @@ import stylistic from '@stylistic/eslint-plugin';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 import jsdoc from 'eslint-plugin-jsdoc';
+import noAliasConstant from './tools/eslint-rules/no-alias-constant.mjs';
 import yieldScriptSteps from './tools/eslint-rules/yield-script-steps.mjs';
 
 const maintainedFiles = [
@@ -55,8 +56,11 @@ export default tseslint.config(
   },
   {
     files: ['src/**/*.ts', 'examples/**/*.ts'],
-    plugins: { script: { rules: { 'yield-steps': yieldScriptSteps } } },
-    rules: { 'script/yield-steps': 'error' },
+    plugins: {
+      script: { rules: { 'yield-steps': yieldScriptSteps } },
+      names: { rules: { 'no-alias-constant': noAliasConstant } },
+    },
+    rules: { 'script/yield-steps': 'error', 'names/no-alias-constant': 'error' },
   },
   {
     files: ['tests/**/*.mjs', 'tools/*.mjs', '*.mjs'],

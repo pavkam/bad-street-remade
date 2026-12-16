@@ -1,0 +1,1695 @@
+{
+  "sheets": {
+    "player": {
+      "folder": "player",
+      "poses": {
+        "WalkWide": {
+          "image": "player/walk-wide",
+          "artScale": 1,
+          "anchor": 44,
+          "hurt": { "near": 8, "far": 26, "floor": 28, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 42, "bottomInset": 0, "height": 84 }
+        },
+        "WalkUpright": {
+          "image": "player/walk-upright",
+          "artScale": 1,
+          "anchor": 44,
+          "hurt": { "near": 16, "far": 28, "floor": 28, "ceiling": 80 },
+          "drawn": { "bearing": 8, "width": 32, "bottomInset": 0, "height": 84 }
+        },
+        "WalkFrontFoot": {
+          "image": "player/walk-front-foot",
+          "artScale": 1,
+          "anchor": 44,
+          "hurt": { "near": 16, "far": 28, "floor": 28, "ceiling": 80 },
+          "drawn": { "bearing": 2, "width": 46, "bottomInset": 0, "height": 84 }
+        },
+        "WalkBent": {
+          "image": "player/walk-bent",
+          "artScale": 1,
+          "anchor": 44,
+          "hurt": { "near": 14, "far": 28, "floor": 28, "ceiling": 80 },
+          "drawn": { "bearing": 8, "width": 32, "bottomInset": 0, "height": 84 }
+        },
+        "Ready": {
+          "image": "player/ready",
+          "artScale": 1,
+          "anchor": 52,
+          "hurt": { "near": 18, "far": 32, "floor": 28, "ceiling": 80 },
+          "drawn": { "bearing": 4, "width": 40, "bottomInset": 0, "height": 84 }
+        },
+        "ShortPunch": {
+          "image": "player/short-punch",
+          "artScale": 1,
+          "anchor": 52,
+          "hurt": { "near": 18, "far": 34, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 72, "bottomInset": 0, "height": 82 }
+        },
+        "Crouch": {
+          "image": "player/crouch",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 6, "far": 42, "floor": 6, "ceiling": 36 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 42 }
+        },
+        "JumpTucked": {
+          "image": "player/jump-tucked",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 14, "far": 32, "floor": 76, "ceiling": 116 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 52, "height": 74 }
+        },
+        "FlyingKick": {
+          "image": "player/flying-kick",
+          "artScale": 1,
+          "anchor": 36,
+          "hurt": { "near": 8, "far": 26, "floor": 74, "ceiling": 122 },
+          "drawn": { "bearing": 0, "width": 72, "bottomInset": 56, "height": 70 }
+        },
+        "StrikeExtended": {
+          "image": "player/strike-extended",
+          "artScale": 1,
+          "anchor": 52,
+          "hurt": { "near": 20, "far": 34, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 72, "bottomInset": 0, "height": 82 }
+        },
+        "StrikeRecoil": {
+          "image": "player/strike-recoil",
+          "artScale": 1,
+          "anchor": 72,
+          "hurt": { "near": 6, "far": 22, "floor": 28, "ceiling": 72 },
+          "drawn": { "bearing": 0, "width": 58, "bottomInset": 0, "height": 78 }
+        },
+        "StrikeRaised": {
+          "image": "player/strike-raised",
+          "artScale": 1,
+          "anchor": 36,
+          "hurt": { "near": 14, "far": 28, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 38, "bottomInset": 0, "height": 84 }
+        },
+        "GrabOverhead": {
+          "image": "player/grab-overhead",
+          "artScale": 1,
+          "anchor": 36,
+          "hurt": { "near": 10, "far": 24, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 40, "bottomInset": 0, "height": 106 }
+        },
+        "LiftOverhead": {
+          "image": "player/lift-overhead",
+          "artScale": 1,
+          "anchor": 36,
+          "hurt": { "near": 10, "far": 24, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 40, "bottomInset": 0, "height": 106 }
+        },
+        "JumpRaised": {
+          "image": "player/jump-tucked",
+          "artScale": 1,
+          "anchor": 32,
+          "hurt": { "near": 6, "far": 20, "floor": 32, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 10, "height": 74 }
+        },
+        "LeapBent": {
+          "image": "player/leap-bent",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 10, "far": 24, "floor": 32, "ceiling": 70 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 80 }
+        },
+        "KneeRaised": {
+          "image": "player/knee-raised",
+          "artScale": 1,
+          "anchor": 44,
+          "hurt": { "near": 6, "far": 20, "floor": 32, "ceiling": 76 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 84 }
+        },
+        "BentForward": {
+          "image": "player/bent-forward",
+          "artScale": 1,
+          "anchor": 52,
+          "hurt": { "near": 14, "far": 26, "floor": 28, "ceiling": 64 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 74 }
+        },
+        "SweepGuard": {
+          "image": "player/sweep-guard",
+          "artScale": 1,
+          "anchor": 36,
+          "hurt": { "near": 8, "far": 32, "floor": 28, "ceiling": 72 },
+          "drawn": { "bearing": 0, "width": 42, "bottomInset": 0, "height": 84 }
+        },
+        "FallingBack": {
+          "image": "player/falling-back",
+          "artScale": 1,
+          "anchor": 36,
+          "hurt": { "near": 8, "far": 24, "floor": 28, "ceiling": 70 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 78 }
+        },
+        "FallingSeated": {
+          "image": "player/falling-seated",
+          "artScale": 1,
+          "anchor": 44,
+          "hurt": { "near": 12, "far": 28, "floor": 28, "ceiling": 68 },
+          "drawn": { "bearing": 0, "width": 46, "bottomInset": 0, "height": 76 }
+        },
+        "Grounded": {
+          "image": "player/grounded",
+          "artScale": 1,
+          "anchor": 52,
+          "hurt": { "near": 10, "far": 36, "floor": 6, "ceiling": 22 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 26 }
+        },
+        "GuardBent": {
+          "image": "player/guard-bent",
+          "artScale": 1,
+          "anchor": 72,
+          "hurt": { "near": 38, "far": 56, "floor": 28, "ceiling": 72 },
+          "drawn": { "bearing": 26, "width": 44, "bottomInset": 0, "height": 78 }
+        },
+        "Squat": {
+          "image": "player/squat",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 6, "far": 22, "floor": 30, "ceiling": 70 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 76 }
+        },
+        "ThrowReach": {
+          "image": "player/throw-reach",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 32, "floor": 24, "ceiling": 58 },
+          "drawn": { "bearing": 0, "width": 62, "bottomInset": 0, "height": 64 }
+        },
+        "ThrowExtend": {
+          "image": "player/throw-extend",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 32, "floor": 24, "ceiling": 58 },
+          "drawn": { "bearing": 0, "width": 66, "bottomInset": 0, "height": 64 }
+        },
+        "Rising": {
+          "image": "player/rising",
+          "artScale": 1,
+          "anchor": 64,
+          "hurt": { "near": 26, "far": 46, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 6, "width": 42, "bottomInset": 0, "height": 84 }
+        },
+        "KneeDrive": {
+          "image": "player/knee-drive",
+          "artScale": 1,
+          "anchor": 52,
+          "hurt": { "near": 20, "far": 32, "floor": 28, "ceiling": 76 },
+          "drawn": { "bearing": 0, "width": 70, "bottomInset": 0, "height": 82 }
+        },
+        "OverheadReach": {
+          "image": "player/overhead-reach",
+          "artScale": 1,
+          "anchor": 72,
+          "hurt": { "near": 28, "far": 40, "floor": 28, "ceiling": 76 },
+          "drawn": { "bearing": 0, "width": 46, "bottomInset": 0, "height": 108 }
+        },
+        "AirPunch": {
+          "image": "player/air-punch",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 24, "floor": 32, "ceiling": 76 },
+          "drawn": { "bearing": 0, "width": 68, "bottomInset": 0, "height": 84 }
+        },
+        "SideKick": {
+          "image": "player/side-kick",
+          "artScale": 1,
+          "anchor": 36,
+          "hurt": { "near": 14, "far": 30, "floor": 32, "ceiling": 74 },
+          "drawn": { "bearing": 0, "width": 72, "bottomInset": 0, "height": 78 }
+        },
+        "AlternatePunch": {
+          "image": "player/alternate-punch",
+          "artScale": 1,
+          "anchor": 56,
+          "hurt": { "near": 18, "far": 30, "floor": 32, "ceiling": 46 },
+          "drawn": { "bearing": 4, "width": 66, "bottomInset": 0, "height": 82 }
+        },
+        "SweepTurn": {
+          "image": "player/sweep-turn",
+          "artScale": 1,
+          "anchor": 32,
+          "hurt": { "near": 6, "far": 20, "floor": 30, "ceiling": 74 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 72 }
+        }
+      },
+      "reactions": {}
+    },
+    "mafioso": {
+      "folder": "mafioso",
+      "poses": {
+        "WalkWide": {
+          "image": "mafioso/walk-wide",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 12, "far": 26, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 42, "bottomInset": 0, "height": 82 }
+        },
+        "WalkUpright": {
+          "image": "mafioso/walk-upright",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 16, "far": 26, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 2, "width": 32, "bottomInset": 0, "height": 84 }
+        },
+        "WalkStep": {
+          "image": "mafioso/walk-step",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 16, "far": 26, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 2, "width": 40, "bottomInset": 0, "height": 84 }
+        },
+        "KnifeForward": {
+          "image": "mafioso/knife-forward",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 8, "far": 22, "floor": 24, "ceiling": 72 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 76 }
+        },
+        "KneeRaised": {
+          "image": "mafioso/knee-raised",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 20, "far": 38, "floor": 24, "ceiling": 74 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 76 }
+        },
+        "Grounded": {
+          "image": "mafioso/grounded",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 8, "far": 38, "floor": 4, "ceiling": 26 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 28 }
+        },
+        "FallingSeated": {
+          "image": "mafioso/falling-seated",
+          "artScale": 1,
+          "anchor": 36,
+          "hurt": { "near": 10, "far": 24, "floor": 24, "ceiling": 74 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 76 }
+        },
+        "BladeRaised": {
+          "image": "mafioso/blade-raised",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 10, "far": 24, "floor": 24, "ceiling": 74 },
+          "drawn": { "bearing": 0, "width": 46, "bottomInset": 0, "height": 84 }
+        },
+        "Head": {
+          "image": "mafioso/head",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 6, "far": 20, "floor": 4, "ceiling": 32 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 0, "height": 34 }
+        },
+        "KnifeLow": {
+          "image": "mafioso/knife-low",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 16, "far": 26, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 42, "bottomInset": 0, "height": 82 }
+        },
+        "KnifeRetracted": {
+          "image": "mafioso/knife-retracted",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 16, "far": 26, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 76 }
+        },
+        "BladeOverhead": {
+          "image": "mafioso/blade-overhead",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 16, "far": 26, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 42, "bottomInset": 0, "height": 82 }
+        },
+        "StrikeRecover": {
+          "image": "mafioso/strike-recover",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 16, "far": 26, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 4, "width": 44, "bottomInset": 0, "height": 76 }
+        }
+      },
+      "reactions": {
+        "stance": {
+          "image": "mafioso/walk-wide",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 12, "far": 26, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 42, "bottomInset": 0, "height": 82 }
+        },
+        "walkSecond": {
+          "image": "mafioso/walk-upright",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 16, "far": 26, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 2, "width": 32, "bottomInset": 0, "height": 84 }
+        },
+        "walkThird": {
+          "image": "mafioso/walk-step",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 16, "far": 26, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 2, "width": 40, "bottomInset": 0, "height": 84 }
+        },
+        "recoil": {
+          "image": "mafioso/knee-raised",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 20, "far": 38, "floor": 24, "ceiling": 74 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 76 }
+        },
+        "grounded": {
+          "image": "mafioso/grounded",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 8, "far": 38, "floor": 4, "ceiling": 26 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 28 }
+        },
+        "reel": {
+          "image": "mafioso/falling-seated",
+          "artScale": 1,
+          "anchor": 36,
+          "hurt": { "near": 10, "far": 24, "floor": 24, "ceiling": 74 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 76 }
+        },
+        "head": {
+          "image": "mafioso/head",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 6, "far": 20, "floor": 4, "ceiling": 32 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 0, "height": 34 }
+        },
+        "flinch": {
+          "image": "mafioso/knife-low",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 16, "far": 26, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 42, "bottomInset": 0, "height": 82 }
+        }
+      }
+    },
+    "basket-baller": {
+      "folder": "basket-baller",
+      "poses": {
+        "DribbleAtHip": {
+          "image": "basket-baller/dribble-at-hip",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 12, "far": 22, "floor": 20, "ceiling": 124 },
+          "drawn": { "bearing": 2, "width": 46, "bottomInset": 0, "height": 126 }
+        },
+        "DribbleRaised": {
+          "image": "basket-baller/dribble-raised",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 8, "far": 20, "floor": 20, "ceiling": 124 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 126 }
+        },
+        "DribbleMid": {
+          "image": "basket-baller/dribble-mid",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 8, "far": 24, "floor": 20, "ceiling": 124 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 126 }
+        },
+        "DribbleLow": {
+          "image": "basket-baller/dribble-low",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 10, "far": 22, "floor": 20, "ceiling": 124 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 126 }
+        },
+        "Upright": {
+          "image": "basket-baller/upright",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 12, "far": 30, "floor": 20, "ceiling": 124 },
+          "drawn": { "bearing": 0, "width": 32, "bottomInset": 0, "height": 126 }
+        },
+        "Grounded": {
+          "image": "basket-baller/grounded",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 6, "far": 46, "floor": 6, "ceiling": 22 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 38 }
+        },
+        "SideOn": {
+          "image": "basket-baller/upright",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 12, "far": 30, "floor": 20, "ceiling": 124 },
+          "drawn": { "bearing": 0, "width": 32, "bottomInset": 0, "height": 126 }
+        },
+        "BallRaised": {
+          "image": "basket-baller/ball-raised",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 18, "far": 38, "floor": 20, "ceiling": 124 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 126 }
+        },
+        "Head": {
+          "image": "basket-baller/head",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 8, "far": 20, "floor": 20, "ceiling": 60 },
+          "drawn": { "bearing": 4, "width": 32, "bottomInset": 0, "height": 42 }
+        },
+        "RaisedKnee": {
+          "image": "basket-baller/raised-knee",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 6, "far": 22, "floor": 20, "ceiling": 110 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 122 }
+        }
+      },
+      "reactions": {
+        "stance": {
+          "image": "basket-baller/dribble-at-hip",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 12, "far": 22, "floor": 20, "ceiling": 124 },
+          "drawn": { "bearing": 2, "width": 46, "bottomInset": 0, "height": 126 }
+        },
+        "walkSecond": {
+          "image": "basket-baller/dribble-raised",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 8, "far": 20, "floor": 20, "ceiling": 124 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 126 }
+        },
+        "walkThird": {
+          "image": "basket-baller/dribble-mid",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 8, "far": 24, "floor": 20, "ceiling": 124 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 126 }
+        },
+        "walkFourth": {
+          "image": "basket-baller/dribble-low",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 10, "far": 22, "floor": 20, "ceiling": 124 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 126 }
+        },
+        "recoil": {
+          "image": "basket-baller/upright",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 12, "far": 30, "floor": 20, "ceiling": 124 },
+          "drawn": { "bearing": 0, "width": 32, "bottomInset": 0, "height": 126 }
+        },
+        "grounded": {
+          "image": "basket-baller/grounded",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 6, "far": 46, "floor": 6, "ceiling": 22 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 38 }
+        },
+        "reel": {
+          "image": "basket-baller/upright",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 12, "far": 30, "floor": 20, "ceiling": 124 },
+          "drawn": { "bearing": 0, "width": 32, "bottomInset": 0, "height": 126 }
+        },
+        "head": {
+          "image": "basket-baller/head",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 8, "far": 20, "floor": 20, "ceiling": 60 },
+          "drawn": { "bearing": 4, "width": 32, "bottomInset": 0, "height": 42 }
+        },
+        "flinch": {
+          "image": "basket-baller/raised-knee",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 6, "far": 22, "floor": 20, "ceiling": 110 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 122 }
+        }
+      }
+    },
+    "mafioso-blade": {
+      "folder": "mafioso-blade",
+      "poses": {
+        "Horizontal": {
+          "image": "mafioso-blade/horizontal",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 32, "height": 4 }
+        },
+        "Diagonal": {
+          "image": "mafioso-blade/diagonal",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 2, "height": 10 }
+        }
+      },
+      "reactions": {}
+    },
+    "granny": {
+      "folder": "granny",
+      "poses": {
+        "WalkWide": {
+          "image": "granny/walk-wide",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 16, "far": 36, "floor": 10, "ceiling": 64 },
+          "drawn": { "bearing": 8, "width": 36, "bottomInset": 0, "height": 62 }
+        },
+        "WalkUpright": {
+          "image": "granny/walk-upright",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 18, "far": 36, "floor": 10, "ceiling": 64 },
+          "drawn": { "bearing": 12, "width": 30, "bottomInset": 0, "height": 62 }
+        },
+        "StepForward": {
+          "image": "granny/walk-wide",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 16, "far": 36, "floor": 10, "ceiling": 64 },
+          "drawn": { "bearing": 8, "width": 36, "bottomInset": 0, "height": 62 }
+        },
+        "FeetTogether": {
+          "image": "granny/walk-upright",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 18, "far": 36, "floor": 10, "ceiling": 64 },
+          "drawn": { "bearing": 12, "width": 30, "bottomInset": 0, "height": 62 }
+        },
+        "LeanForward": {
+          "image": "granny/lean-forward",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 14, "far": 38, "floor": 10, "ceiling": 64 },
+          "drawn": { "bearing": 8, "width": 40, "bottomInset": 0, "height": 62 }
+        },
+        "Grounded": {
+          "image": "granny/grounded",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 26, "far": 40, "floor": 10, "ceiling": 40 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 26 }
+        },
+        "Seated": {
+          "image": "granny/seated",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 26, "far": 40, "floor": 10, "ceiling": 50 },
+          "drawn": { "bearing": 0, "width": 40, "bottomInset": 0, "height": 62 }
+        },
+        "PurseRaised": {
+          "image": "granny/purse-raised",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 34, "far": 48, "floor": 10, "ceiling": 64 },
+          "drawn": { "bearing": 8, "width": 40, "bottomInset": 0, "height": 84 }
+        },
+        "Head": {
+          "image": "granny/head",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 0, "far": 0, "floor": 0, "ceiling": 0 },
+          "drawn": { "bearing": 14, "width": 26, "bottomInset": 0, "height": 20 }
+        },
+        "PurseDrawn": {
+          "image": "granny/purse-drawn",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 34, "far": 48, "floor": 10, "ceiling": 64 },
+          "drawn": { "bearing": 0, "width": 42, "bottomInset": 0, "height": 84 }
+        },
+        "Hidden": {
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 34, "far": 48, "floor": 0, "ceiling": 0 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        }
+      },
+      "reactions": {
+        "stance": {
+          "image": "granny/walk-wide",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 16, "far": 36, "floor": 10, "ceiling": 64 },
+          "drawn": { "bearing": 8, "width": 36, "bottomInset": 0, "height": 62 }
+        },
+        "walkSecond": {
+          "image": "granny/walk-upright",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 18, "far": 36, "floor": 10, "ceiling": 64 },
+          "drawn": { "bearing": 12, "width": 30, "bottomInset": 0, "height": 62 }
+        },
+        "walkThird": {
+          "image": "granny/walk-wide",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 16, "far": 36, "floor": 10, "ceiling": 64 },
+          "drawn": { "bearing": 8, "width": 36, "bottomInset": 0, "height": 62 }
+        },
+        "walkFourth": {
+          "image": "granny/walk-upright",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 18, "far": 36, "floor": 10, "ceiling": 64 },
+          "drawn": { "bearing": 12, "width": 30, "bottomInset": 0, "height": 62 }
+        },
+        "recoil": {
+          "image": "granny/lean-forward",
+          "artScale": 1,
+          "anchor": 40,
+          "hurt": { "near": 14, "far": 38, "floor": 10, "ceiling": 64 },
+          "drawn": { "bearing": 8, "width": 40, "bottomInset": 0, "height": 62 }
+        },
+        "grounded": {
+          "image": "granny/grounded",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 26, "far": 40, "floor": 10, "ceiling": 40 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 26 }
+        },
+        "reel": {
+          "image": "granny/seated",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 26, "far": 40, "floor": 10, "ceiling": 50 },
+          "drawn": { "bearing": 0, "width": 40, "bottomInset": 0, "height": 62 }
+        },
+        "head": {
+          "image": "granny/head",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 0, "far": 0, "floor": 0, "ceiling": 0 },
+          "drawn": { "bearing": 14, "width": 26, "bottomInset": 0, "height": 20 }
+        },
+        "flinch": {
+          "image": "granny/purse-drawn",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 34, "far": 48, "floor": 10, "ceiling": 64 },
+          "drawn": { "bearing": 0, "width": 42, "bottomInset": 0, "height": 84 }
+        }
+      }
+    },
+    "gorilla": {
+      "folder": "gorilla",
+      "poses": {
+        "KnuckleStand": {
+          "image": "gorilla/knuckle-stand",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 72 }
+        },
+        "WalkBent": {
+          "image": "gorilla/walk-bent",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 68 }
+        },
+        "WalkTall": {
+          "image": "gorilla/walk-tall",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 68 }
+        },
+        "LeapTucked": {
+          "image": "gorilla/knuckle-stand",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 42, "height": 72 }
+        },
+        "LeapExtended": {
+          "image": "gorilla/leap-extended",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 68 }
+        },
+        "Grounded": {
+          "image": "gorilla/grounded",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 42 }
+        },
+        "ArmDrawn": {
+          "image": "gorilla/arm-drawn",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 82 }
+        },
+        "ArmExtended": {
+          "image": "gorilla/arm-extended",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 2, "width": 46, "bottomInset": 0, "height": 82 }
+        },
+        "Landing": {
+          "image": "gorilla/walk-tall",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 42, "height": 68 }
+        }
+      },
+      "reactions": {
+        "stance": {
+          "image": "gorilla/knuckle-stand",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 72 }
+        },
+        "walkSecond": {
+          "image": "gorilla/walk-bent",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 68 }
+        },
+        "walkThird": {
+          "image": "gorilla/walk-tall",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 68 }
+        },
+        "recoil": {
+          "image": "gorilla/leap-extended",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 68 }
+        },
+        "grounded": {
+          "image": "gorilla/grounded",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 42 }
+        },
+        "reel": {
+          "image": "gorilla/arm-drawn",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 82 }
+        },
+        "head": {
+          "image": "gorilla/walk-tall",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 42, "height": 68 }
+        }
+      }
+    },
+    "bulldog": {
+      "folder": "bulldog",
+      "poses": {
+        "SitWide": {
+          "image": "bulldog/sit-wide",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 4, "width": 44, "bottomInset": 0, "height": 40 }
+        },
+        "SitUpright": {
+          "image": "bulldog/sit-upright",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 6, "width": 42, "bottomInset": 0, "height": 42 }
+        },
+        "CrouchWide": {
+          "image": "bulldog/sit-wide",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 4, "width": 44, "bottomInset": 0, "height": 40 }
+        },
+        "CrouchUpright": {
+          "image": "bulldog/sit-upright",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 6, "width": 42, "bottomInset": 0, "height": 42 }
+        },
+        "Leap": {
+          "image": "bulldog/leap",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 4, "width": 44, "bottomInset": 0, "height": 54 }
+        },
+        "Grounded": {
+          "image": "bulldog/grounded",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 2, "width": 46, "bottomInset": 0, "height": 30 }
+        },
+        "Bark": {
+          "image": "bulldog/bark",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 6, "width": 42, "bottomInset": 0, "height": 42 }
+        },
+        "CrouchTurn": {
+          "image": "bulldog/crouch-turn",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 4, "width": 44, "bottomInset": 0, "height": 42 }
+        },
+        "FaceFront": {
+          "image": "bulldog/face-front",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 4, "width": 44, "bottomInset": 0, "height": 42 }
+        },
+        "Hidden": {
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        }
+      },
+      "reactions": {
+        "stance": {
+          "image": "bulldog/sit-wide",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 4, "width": 44, "bottomInset": 0, "height": 40 }
+        },
+        "walkSecond": {
+          "image": "bulldog/sit-upright",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 6, "width": 42, "bottomInset": 0, "height": 42 }
+        },
+        "walkThird": {
+          "image": "bulldog/sit-wide",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 4, "width": 44, "bottomInset": 0, "height": 40 }
+        },
+        "recoil": {
+          "image": "bulldog/leap",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 4, "width": 44, "bottomInset": 0, "height": 54 }
+        },
+        "grounded": {
+          "image": "bulldog/grounded",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 2, "width": 46, "bottomInset": 0, "height": 30 }
+        },
+        "reel": {
+          "image": "bulldog/bark",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 6, "width": 42, "bottomInset": 0, "height": 42 }
+        },
+        "head": {
+          "image": "bulldog/face-front",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 4, "width": 44, "bottomInset": 0, "height": 42 }
+        },
+        "flinch": {
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        }
+      }
+    },
+    "karate-guy": {
+      "folder": "karate-guy",
+      "poses": {
+        "RollSide": {
+          "image": "karate-guy/roll-side",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 0, "width": 46, "bottomInset": 0, "height": 42 }
+        },
+        "RollTucked": {
+          "image": "karate-guy/roll-tucked",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 42 }
+        },
+        "RollFront": {
+          "image": "karate-guy/roll-front",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 0, "width": 46, "bottomInset": 0, "height": 42 }
+        },
+        "Hidden": {
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        },
+        "Standing": {
+          "image": "karate-guy/standing",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 2, "width": 46, "bottomInset": 0, "height": 80 }
+        },
+        "Grounded": {
+          "image": "karate-guy/grounded",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 38 }
+        },
+        "ThrowCrouch": {
+          "image": "karate-guy/throw-crouch",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 44, "bottomInset": 16, "height": 62 }
+        },
+        "Block": {
+          "image": "karate-guy/block",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 84 }
+        },
+        "Strike": {
+          "image": "karate-guy/strike",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 8, "width": 40, "bottomInset": 0, "height": 80 }
+        }
+      },
+      "reactions": {
+        "stance": {
+          "image": "karate-guy/roll-side",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 0, "width": 46, "bottomInset": 0, "height": 42 }
+        },
+        "walkSecond": {
+          "image": "karate-guy/roll-tucked",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 42 }
+        },
+        "walkThird": {
+          "image": "karate-guy/roll-front",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 0, "width": 46, "bottomInset": 0, "height": 42 }
+        },
+        "recoil": {
+          "image": "karate-guy/standing",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 2, "width": 46, "bottomInset": 0, "height": 80 }
+        },
+        "grounded": {
+          "image": "karate-guy/grounded",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 38 }
+        },
+        "reel": {
+          "image": "karate-guy/throw-crouch",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 44, "bottomInset": 16, "height": 62 }
+        },
+        "head": {
+          "image": "karate-guy/strike",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 8, "width": 40, "bottomInset": 0, "height": 80 }
+        }
+      }
+    },
+    "gorilla-attack": {
+      "folder": "gorilla-attack",
+      "poses": {
+        "ArmLevel": {
+          "image": "gorilla-attack/arm-level",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 6, "height": 18 }
+        },
+        "ArmRaised": {
+          "image": "gorilla-attack/arm-raised",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 22, "bottomInset": 0, "height": 20 }
+        },
+        "Banana": {
+          "image": "gorilla-attack/banana",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 2, "width": 18, "bottomInset": 20, "height": 18 }
+        }
+      },
+      "reactions": {}
+    },
+    "granny-purse": {
+      "folder": "granny-purse",
+      "poses": {
+        "Purse": {
+          "image": "granny-purse/purse",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 16, "height": 18 }
+        },
+        "BlastDiagonal": {
+          "image": "karate-hands/diagonal",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 18, "bottomInset": 14, "height": 24 }
+        },
+        "BlastHorizontal": {
+          "image": "karate-hands/horizontal",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 4, "height": 28 }
+        }
+      },
+      "reactions": {
+        "thrownFirst": {
+          "image": "granny-purse/purse",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 16, "height": 18 }
+        },
+        "thrownSecond": {
+          "image": "karate-hands/diagonal",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 18, "bottomInset": 14, "height": 24 }
+        },
+        "fuseBlast": {
+          "image": "karate-hands/horizontal",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 4, "height": 28 }
+        }
+      }
+    },
+    "karate-hands": {
+      "folder": "karate-hands",
+      "poses": {
+        "Diagonal": {
+          "image": "karate-hands/diagonal",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 18, "bottomInset": 14, "height": 24 }
+        },
+        "Horizontal": {
+          "image": "karate-hands/horizontal",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 4, "height": 28 }
+        }
+      },
+      "reactions": {}
+    },
+    "basketball": {
+      "folder": "basketball",
+      "poses": {
+        "Ball": {
+          "image": "basketball/ball",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 8, "width": 16, "bottomInset": 0, "height": 16 }
+        }
+      },
+      "reactions": {}
+    },
+    "fatty": {
+      "folder": "fatty",
+      "poses": {
+        "WalkWide": {
+          "image": "fatty/walk-wide",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 2, "width": 46, "bottomInset": 0, "height": 84 }
+        },
+        "WalkUpright": {
+          "image": "fatty/walk-upright",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 6, "width": 42, "bottomInset": 0, "height": 84 }
+        },
+        "WalkForward": {
+          "image": "fatty/walk-forward",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 2, "width": 46, "bottomInset": 0, "height": 84 }
+        },
+        "WalkBent": {
+          "image": "fatty/walk-bent",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 6, "width": 42, "bottomInset": 0, "height": 84 }
+        },
+        "StrikeReady": {
+          "image": "fatty/strike-ready",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 46, "bottomInset": 0, "height": 82 }
+        },
+        "Grounded": {
+          "image": "fatty/grounded",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 38 }
+        },
+        "BellyStrike": {
+          "image": "fatty/belly-strike",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 84 }
+        }
+      },
+      "reactions": {
+        "stance": {
+          "image": "fatty/walk-wide",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 2, "width": 46, "bottomInset": 0, "height": 84 }
+        },
+        "walkSecond": {
+          "image": "fatty/walk-upright",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 6, "width": 42, "bottomInset": 0, "height": 84 }
+        },
+        "walkThird": {
+          "image": "fatty/walk-forward",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 2, "width": 46, "bottomInset": 0, "height": 84 }
+        },
+        "recoil": {
+          "image": "fatty/strike-ready",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 46, "bottomInset": 0, "height": 82 }
+        },
+        "grounded": {
+          "image": "fatty/grounded",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 40 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 38 }
+        },
+        "reel": {
+          "image": "fatty/belly-strike",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 84 }
+        }
+      }
+    },
+    "speech-bubble": {
+      "folder": "speech-bubble",
+      "poses": {
+        "Exclamation": {
+          "image": "speech-bubble/exclamation",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 0, "height": 42 }
+        },
+        "NiceDog": {
+          "image": "speech-bubble/nice-dog",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 44, "bottomInset": 0, "height": 42 }
+        },
+        "Brute": {
+          "image": "speech-bubble/brute",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 42 }
+        },
+        "RiderCrouched": {
+          "image": "motorcyclist/ride-crouched",
+          "artScale": 1,
+          "anchor": 96,
+          "hurt": { "near": 70, "far": 80, "floor": 40, "ceiling": 110 },
+          "drawn": { "bearing": 0, "width": 96, "bottomInset": 0, "height": 72 }
+        }
+      },
+      "reactions": {
+        "recoveryHidden": {
+          "image": "motorcyclist/ride-crouched",
+          "artScale": 1,
+          "anchor": 96,
+          "hurt": { "near": 70, "far": 80, "floor": 40, "ceiling": 110 },
+          "drawn": { "bearing": 0, "width": 96, "bottomInset": 0, "height": 72 }
+        },
+        "recoveryRide": {
+          "image": "speech-bubble/exclamation",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 0, "height": 42 }
+        },
+        "recoveryCrouched": {
+          "image": "speech-bubble/nice-dog",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 44, "bottomInset": 0, "height": 42 }
+        }
+      }
+    },
+    "motorcyclist": {
+      "folder": "motorcyclist",
+      "poses": {
+        "RideForward": {
+          "image": "motorcyclist/ride-forward",
+          "artScale": 1,
+          "anchor": 96,
+          "hurt": { "near": 70, "far": 80, "floor": 40, "ceiling": 110 },
+          "drawn": { "bearing": 0, "width": 96, "bottomInset": 0, "height": 72 }
+        },
+        "RideCrouched": {
+          "image": "motorcyclist/ride-crouched",
+          "artScale": 1,
+          "anchor": 96,
+          "hurt": { "near": 70, "far": 80, "floor": 40, "ceiling": 110 },
+          "drawn": { "bearing": 0, "width": 96, "bottomInset": 0, "height": 72 }
+        },
+        "ImpactRaised": {
+          "image": "motorcyclist/impact-raised",
+          "artScale": 1,
+          "anchor": 96,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 96, "bottomInset": 0, "height": 82 }
+        },
+        "ImpactRecoil": {
+          "image": "motorcyclist/impact-recoil",
+          "artScale": 1,
+          "anchor": 96,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 96, "bottomInset": 0, "height": 78 }
+        },
+        "Hidden": {
+          "artScale": 1,
+          "anchor": 96,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        }
+      },
+      "reactions": {
+        "recoveryHidden": {
+          "artScale": 1,
+          "anchor": 96,
+          "hurt": { "near": 256, "far": 256, "floor": 254, "ceiling": 254 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        },
+        "recoveryRide": {
+          "image": "motorcyclist/ride-forward",
+          "artScale": 1,
+          "anchor": 96,
+          "hurt": { "near": 70, "far": 80, "floor": 40, "ceiling": 110 },
+          "drawn": { "bearing": 0, "width": 96, "bottomInset": 0, "height": 72 }
+        },
+        "recoveryCrouched": {
+          "image": "motorcyclist/ride-crouched",
+          "artScale": 1,
+          "anchor": 96,
+          "hurt": { "near": 70, "far": 80, "floor": 40, "ceiling": 110 },
+          "drawn": { "bearing": 0, "width": 96, "bottomInset": 0, "height": 72 }
+        }
+      }
+    },
+    "invisible-scalper": {
+      "folder": "invisible-scalper",
+      "poses": {
+        "WalkUpright": {
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        },
+        "WalkWide": {
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        },
+        "WalkForward": {
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        },
+        "OpenCoat": {
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        }
+      },
+      "reactions": {
+        "stance": {
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        },
+        "walkSecond": {
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        },
+        "walkThird": {
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        },
+        "openCoat": {
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        }
+      }
+    },
+    "flying-heart": {
+      "folder": "flying-heart",
+      "poses": {
+        "Winged": {
+          "image": "flying-heart/winged",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 18, "far": 32, "floor": 28, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 20, "height": 14 }
+        },
+        "Heart": {
+          "image": "flying-heart/heart",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 18, "far": 34, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 22, "bottomInset": 22, "height": 10 }
+        },
+        "Burst": {
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 6, "far": 42, "floor": 6, "ceiling": 36 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        }
+      },
+      "reactions": {
+        "thrownFirst": {
+          "image": "flying-heart/winged",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 18, "far": 32, "floor": 28, "ceiling": 80 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 20, "height": 14 }
+        },
+        "thrownSecond": {
+          "image": "flying-heart/heart",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 18, "far": 34, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 22, "bottomInset": 22, "height": 10 }
+        },
+        "fuseBlast": {
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 6, "far": 42, "floor": 6, "ceiling": 36 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        }
+      }
+    },
+    "invisible-projectile": {
+      "folder": "invisible-projectile",
+      "poses": {
+        "Hidden": {
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 6, "far": 42, "floor": 6, "ceiling": 36 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        },
+        "ScalperUpright": {
+          "image": "scalper/walk-upright",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 14, "far": 32, "floor": 76, "ceiling": 116 },
+          "drawn": { "bearing": 4, "width": 36, "bottomInset": 0, "height": 42 }
+        },
+        "ScalperWide": {
+          "image": "scalper/walk-wide",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 8, "far": 26, "floor": 74, "ceiling": 122 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 42 }
+        }
+      },
+      "reactions": {
+        "thrownFirst": {
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 6, "far": 42, "floor": 6, "ceiling": 36 },
+          "drawn": { "bearing": 0, "width": 0, "bottomInset": 0, "height": 0 }
+        },
+        "thrownSecond": {
+          "image": "scalper/walk-upright",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 14, "far": 32, "floor": 76, "ceiling": 116 },
+          "drawn": { "bearing": 4, "width": 36, "bottomInset": 0, "height": 42 }
+        },
+        "fuseBlast": {
+          "image": "scalper/walk-wide",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 8, "far": 26, "floor": 74, "ceiling": 122 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 42 }
+        }
+      }
+    },
+    "scalper": {
+      "folder": "scalper",
+      "poses": {
+        "WalkUpright": {
+          "image": "scalper/walk-upright",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 14, "far": 32, "floor": 76, "ceiling": 116 },
+          "drawn": { "bearing": 4, "width": 36, "bottomInset": 0, "height": 42 }
+        },
+        "WalkWide": {
+          "image": "scalper/walk-wide",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 8, "far": 26, "floor": 74, "ceiling": 122 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 42 }
+        },
+        "WalkForward": {
+          "image": "scalper/walk-forward",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 20, "far": 34, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 46, "bottomInset": 0, "height": 42 }
+        },
+        "OpenCoat": {
+          "image": "scalper/open-coat",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 6, "far": 22, "floor": 28, "ceiling": 72 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 42 }
+        }
+      },
+      "reactions": {
+        "stance": {
+          "image": "scalper/walk-upright",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 14, "far": 32, "floor": 76, "ceiling": 116 },
+          "drawn": { "bearing": 4, "width": 36, "bottomInset": 0, "height": 42 }
+        },
+        "walkSecond": {
+          "image": "scalper/walk-wide",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 8, "far": 26, "floor": 74, "ceiling": 122 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 42 }
+        },
+        "walkThird": {
+          "image": "scalper/walk-forward",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 20, "far": 34, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 46, "bottomInset": 0, "height": 42 }
+        },
+        "openCoat": {
+          "image": "scalper/open-coat",
+          "artScale": 1,
+          "anchor": 48,
+          "hurt": { "near": 6, "far": 22, "floor": 28, "ceiling": 72 },
+          "drawn": { "bearing": 0, "width": 48, "bottomInset": 0, "height": 42 }
+        }
+      }
+    },
+    "bomb": {
+      "folder": "bomb",
+      "poses": {
+        "FuseFirst": {
+          "image": "bomb/fuse-first",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 14, "far": 28, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 22, "bottomInset": 20, "height": 22 }
+        },
+        "FuseSecond": {
+          "image": "bomb/fuse-second",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 10, "far": 24, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 22, "bottomInset": 20, "height": 22 }
+        },
+        "Explosion": {
+          "image": "bomb/explosion",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 10, "far": 24, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 22, "height": 22 }
+        }
+      },
+      "reactions": {
+        "thrownFirst": {
+          "image": "bomb/fuse-first",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 14, "far": 28, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 22, "bottomInset": 20, "height": 22 }
+        },
+        "thrownSecond": {
+          "image": "bomb/fuse-second",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 10, "far": 24, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 22, "bottomInset": 20, "height": 22 }
+        },
+        "fuseBlast": {
+          "image": "bomb/explosion",
+          "artScale": 1,
+          "anchor": 24,
+          "hurt": { "near": 10, "far": 24, "floor": 28, "ceiling": 78 },
+          "drawn": { "bearing": 0, "width": 24, "bottomInset": 22, "height": 22 }
+        }
+      }
+    }
+  },
+  "shared": {
+    "fightCloud": {
+      "folder": "fight-cloud",
+      "poses": {
+        "LimbLeft": {
+          "image": "fight-cloud/limb-left",
+          "artScale": 1,
+          "anchor": 72,
+          "hurt": { "near": 10, "far": 34, "floor": 0, "ceiling": 82 },
+          "drawn": { "bearing": 2, "width": 66, "bottomInset": 2, "height": 38 }
+        },
+        "LimbBelow": {
+          "image": "fight-cloud/limb-below",
+          "artScale": 1,
+          "anchor": 72,
+          "hurt": { "near": 10, "far": 34, "floor": 0, "ceiling": 82 },
+          "drawn": { "bearing": 8, "width": 64, "bottomInset": 2, "height": 40 }
+        },
+        "LimbRight": {
+          "image": "fight-cloud/limb-right",
+          "artScale": 1,
+          "anchor": 72,
+          "hurt": { "near": 10, "far": 34, "floor": 0, "ceiling": 82 },
+          "drawn": { "bearing": 14, "width": 58, "bottomInset": 2, "height": 38 }
+        },
+        "LimbTop": {
+          "image": "fight-cloud/limb-top",
+          "artScale": 1,
+          "anchor": 72,
+          "hurt": { "near": 10, "far": 34, "floor": 0, "ceiling": 82 },
+          "drawn": { "bearing": 4, "width": 66, "bottomInset": 2, "height": 40 }
+        }
+      },
+      "reactions": {}
+    }
+  },
+  "uninitialized": {
+    "anchor": 384,
+    "hurt": { "near": 10, "far": 34, "floor": 24, "ceiling": 80 },
+    "drawn": { "bearing": 48, "width": 0, "bottomInset": 38, "height": 25 }
+  }
+}
