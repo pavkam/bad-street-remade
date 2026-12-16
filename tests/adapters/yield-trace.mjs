@@ -79,6 +79,10 @@ const INLINED_HELPERS = new Set([
  */
 /** The names the pins recorded for actor methods that have since been renamed. */
 const RECORDED_NAMES = {
+  // The gorilla's signal to its arms was the linked-command bypass.
+  keepArmsSwinging: 'enableLinkedCommandBypass',
+  letArmsEnd: 'disableLinkedCommandBypass',
+  shouldKeepSwinging: 'compareLinkedCommandUnlessBypassed',
   sharedCountLeft: 'repeat',
   strike: 'interact',
   launch: 'spawn',
