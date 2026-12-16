@@ -5,7 +5,7 @@
  * player's origin correction, which `renderer.ts` keeps, comes from earlier frames.
  */
 import { GameParameters } from '../../parameters.js';
-import { Screen, unitsToPicture } from '../screen.js';
+import { PANEL_HEIGHT } from '../../ui/hud-layout.js';
 import { PLAYER_SLOT } from '../../entities/entity-slots.js';
 import { ActorSize, isSize } from '../../entities/street-room.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -13,10 +13,10 @@ import type { Pose } from '../../actors/sheets.js';
 import { type Entity, hasActed, heldWidth } from '../../entities/pool.js';
 import { PROP_ANCHOR_ABOVE_OWNER } from '../../world/playfield.js';
 import { requiredAt } from '../../required.js';
-import { SPRITE_ORIGIN, worldCoordinate, wrapPage } from '../../world/projection.js';
+import { worldCoordinate, wrapPage } from '../../world/projection.js';
 import type { EntityKind } from '../../entities/kinds.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import { drawSprite, fillLines, writeText } from '../drawing.js';
+import { drawSprite, fillLines, unitsToPicture, writeText } from '../drawing.js';
 import { paintHud } from './hud-paint.js';
 import { keepBackdrop, paintPanorama, type PictureLayers } from './panorama.js';
 import type { SceneRenderer } from './renderer.js';
@@ -29,6 +29,9 @@ const DOUBLED_LINE = 2;
 const SPRITE_GRID_UNITS = 8;
 /** The player's pose on the floor row moves its origin by this much; in the air there is no correction. */
 const PLAYER_POSE_ORIGIN_CORRECTION = 8;
+
+/** The world's zero lies this far left of and above the picture's upper left corner. */
+const PICTURE_ORIGIN = { units: 24, rows: 50 } as const;
 
 /** Where a sprite stands across the world: its x on the grid, counted across both pages. */
 function gridX(worldX: number): number {
@@ -169,8 +172,8 @@ function drawPose(
   const entity = requiredAt(renderer.parts.entities.items, slot);
 
   drawSprite(picture, sprite, {
-    left: unitsToPicture(left - SPRITE_ORIGIN.units),
-    top: top - SPRITE_ORIGIN.rows,
+    left: unitsToPicture(left - PICTURE_ORIGIN.units),
+    top: top - PICTURE_ORIGIN.rows,
     mirrored: entity.facing !== Facing.Right,
     linesPerRow:
       isSize(entity.standing, ActorSize.Prop) && !entity.doubledLines ? SINGLE_LINE : DOUBLED_LINE,
@@ -217,11 +220,11 @@ export function composePicture(
   const { street } = renderer;
   const { picture } = layers;
 
-  fillLines(picture, 0, Screen.panelHeight, GameParameters.colours.ground);
+  fillLines(picture, 0, PANEL_HEIGHT, GameParameters.colours.ground);
   paintHud(renderer, sprites, picture);
 
   if (street === undefined) {
-    fillLines(picture, Screen.panelHeight, picture.height, renderer.backgroundColor);
+    fillLines(picture, PANEL_HEIGHT, picture.height, renderer.backgroundColor);
   } else {
     paintPanorama(street, renderer.parts.camera.viewportLeftUnits, layers);
   }

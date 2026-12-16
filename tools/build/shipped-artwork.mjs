@@ -110,12 +110,12 @@ function titlePicture(picture, file, size) {
  */
 export async function shippedArtwork(root, spriteFiles) {
   const load = (path) => import(pathToFileURL(join(root, 'dist', path)).href);
-  const [font, { Screen }, { hudPictureNames }] = await Promise.all([
+  const [font, { PICTURE_SIZE }, { hudPictureNames }] = await Promise.all([
     load('game/ui/font.js'),
-    load('game/rendering/screen.js'),
+    load('game/rendering/drawing.js'),
     load('game/rendering/scene/hud-paint.js'),
   ]);
-  const monochromeWidth = Screen.width * 2;
+  const monochromeWidth = PICTURE_SIZE.width * 2;
   const read = async (file) => new Uint8Array(await readFile(join(root, file)));
   const named = [...new Set(spriteFiles)].sort();
   const actual = await bitmapNames(join(root, SPRITE_FOLDER));
@@ -149,7 +149,7 @@ export async function shippedArtwork(root, spriteFiles) {
   const glyphs = fontGlyphs(
     decodeIndexedPng(await read(FONT_FILE), FONT_FILE),
     font,
-    Screen.tileSize,
+    font.GLYPH_SIZE,
   ).map((glyph) => packer.add(glyph));
   const sprites = {};
 
@@ -173,10 +173,10 @@ export async function shippedArtwork(root, spriteFiles) {
 
   const splash = decodeIndexedPng(await read(SPLASH_FILE), SPLASH_FILE);
 
-  if (splash.width !== monochromeWidth || splash.height !== Screen.height) {
+  if (splash.width !== monochromeWidth || splash.height !== PICTURE_SIZE.height) {
     throw new PictureError(
       SPLASH_FILE,
-      `The publisher splash must be ${String(monochromeWidth)} x ${String(Screen.height)}`,
+      `The publisher splash must be ${String(monochromeWidth)} x ${String(PICTURE_SIZE.height)}`,
     );
   }
 
@@ -186,8 +186,8 @@ export async function shippedArtwork(root, spriteFiles) {
 
   const title = packer.add(
     titlePicture(decodeIndexedPng(await read(TITLE_FILE), TITLE_FILE), TITLE_FILE, {
-      width: Screen.width,
-      height: Screen.height,
+      width: PICTURE_SIZE.width,
+      height: PICTURE_SIZE.height,
     }),
   );
 

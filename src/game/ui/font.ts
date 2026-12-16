@@ -41,7 +41,9 @@ const BAR_FILLED = 0b10111111;
 /** The underscore is a line one pixel in from the left, on the seventh row. */
 const UNDERSCORE_ROW = 6;
 const UNDERSCORE_MASK = 0b01111111;
-const GLYPH_ROWS = 8;
+
+/** A glyph's picture is this many pixels wide and high. */
+export const GLYPH_SIZE = 8;
 /** The rows of the bars' filled body between their dotted edges: the stamina bar's seven, the lives bar's five. */
 const STAMINA_BODY_ROWS = 5;
 const LIVES_BODY_ROWS = 3;
@@ -50,7 +52,7 @@ const BAR_EDGE_ROWS = 2;
 
 /** A cell's eight row masks, with `masks` placed from row `first` and the rest blank. */
 function rowsFrom(first: number, masks: readonly number[]): readonly number[] {
-  return Array.from({ length: GLYPH_ROWS }, (_, row) => masks[row - first] ?? 0);
+  return Array.from({ length: GLYPH_SIZE }, (_, row) => masks[row - first] ?? 0);
 }
 
 /** `count` copies of one row mask. */

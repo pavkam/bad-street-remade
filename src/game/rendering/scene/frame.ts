@@ -7,7 +7,7 @@
  * shake, the noise and the pacing of the frame belong to the frame loop (controller.ts).
  * `renderer.ts` keeps the state these steps share.
  */
-import { Screen } from '../screen.js';
+import { PANEL_HEIGHT } from '../../ui/hud-layout.js';
 import { composePicture } from './compose.js';
 import { lineStart } from '../drawing.js';
 import { type PictureLayers, scrollBackdrop } from './panorama.js';
@@ -54,7 +54,7 @@ export class SceneFrames {
    * The rows pushed off the bottom are kept for it.
    */
   beginShake(picture: IndexedBitmap, environment: SceneFrameEnvironment): void {
-    const street = lineStart(picture, Screen.panelHeight);
+    const street = lineStart(picture, PANEL_HEIGHT);
     const bottom = lineStart(picture, picture.height - SHAKE_ROWS);
 
     this.shaken = picture.pixels.slice(bottom);
@@ -64,7 +64,7 @@ export class SceneFrames {
 
   /** Put the street back where it was after the shake. */
   endShake(picture: IndexedBitmap): void {
-    const street = lineStart(picture, Screen.panelHeight);
+    const street = lineStart(picture, PANEL_HEIGHT);
 
     picture.pixels.copyWithin(street, street + lineStart(picture, SHAKE_ROWS));
     picture.pixels.set(this.shaken, lineStart(picture, picture.height - SHAKE_ROWS));

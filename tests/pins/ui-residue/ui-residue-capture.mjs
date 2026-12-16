@@ -23,7 +23,7 @@ import {
 } from '../../adapters/session-probe.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { GameParameters } from '../../../dist/game/parameters.js';
-import { Screen } from '../../../dist/game/rendering/screen.js';
+import { TEXT_GRID } from '../../../dist/game/ui/hud-layout.js';
 import { highScoreTable } from '../../../dist/game/ui/screen-text.js';
 import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 import { inPoseOrder } from '../../adapters/artwork.mjs';
@@ -197,7 +197,7 @@ async function highScores() {
           entryScoreOf({ score }),
           nameTilesOf(letters),
         ]),
-        (highScoreTable.firstRow + (entry?.rank ?? highScoreTable.ranks)) * Screen.tileColumns +
+        (highScoreTable.firstRow + (entry?.rank ?? highScoreTable.ranks)) * TEXT_GRID.columns +
           highScoreTable.rankColumn,
         entryTimeoutOf(entry),
         entry?.letters ?? 0,

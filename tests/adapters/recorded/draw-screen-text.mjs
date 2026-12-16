@@ -2,7 +2,9 @@
 // cell that changed (the writer the game had before its screens were lines of text on a backdrop and
 // its status panel was painted from values). This is that writer, for the recording of screen text.
 import './tile-planes.mjs';
-import { Screen } from '../../../dist/game/rendering/screen.js';
+
+// The recorded planes: 40 tiles of 8 lines to a row, each 4 of the original's columns wide.
+const Screen = { tileColumns: 40, tileSize: 8, sceneTileWidth: 4 };
 
 const BYTE_MASK = 0xff;
 const WORD_MASK = 0xffff;

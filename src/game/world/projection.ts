@@ -19,7 +19,7 @@
  * same way (`wrapPage`): a sum that runs past the bottom of the page comes back in at the top. A
  * height is a number of rows upward from an actor's ground row, the row its feet stand on.
  * The picture is the renderer's: world units reach it through `unitsToPicture`
- * (rendering/screen.ts), and nothing in the world knows its resolution.
+ * (rendering/drawing.ts), and nothing in the world knows its resolution.
  */
 
 /** World units across one scene column. */
@@ -50,10 +50,3 @@ export function wrapPage(value: number): number {
 export function worldCoordinate(value: number): number {
   return ((value % WORLD_WIDTH) + WORLD_WIDTH) % WORLD_WIDTH;
 }
-
-/**
- * Where a sprite's anchor lies inside its image: the artwork is drawn this far left of and above
- * the entity's position. A sprite's extent is therefore offset by these margins in world units
- * and rows (the entity views keep their boxes in that offset space).
- */
-export const SPRITE_ORIGIN = { units: 24, rows: 50 } as const;

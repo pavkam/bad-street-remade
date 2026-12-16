@@ -1,9 +1,11 @@
 import { requiredAt } from './game/required.js';
 import palette from './game/rendering/compiled-palette.js';
-import { Screen } from './game/rendering/screen.js';
+import { PICTURE_SIZE } from './game/rendering/drawing.js';
 import type { IndexedBitmap } from './resources.js';
 
 const RGBA_CHANNELS = 4;
+/** A pixel is shown this much taller than wide: the picture fills 4:3, as on the DOS display. */
+const PIXEL_ASPECT = 1.2;
 
 interface DisplayFrame {
   readonly width: number;
@@ -72,15 +74,15 @@ interface ViewportFit {
  */
 export function fitViewport(area: Area, devicePixelRatio: number): ViewportFit {
   const ratio = devicePixelRatio > 0 ? devicePixelRatio : 1;
-  const naturalHeight = Screen.height * Screen.pixelAspect;
+  const naturalHeight = PICTURE_SIZE.height * PIXEL_ASPECT;
   const scale = Math.max(
     0,
-    Math.min((area.width * ratio) / Screen.width, (area.height * ratio) / naturalHeight),
+    Math.min((area.width * ratio) / PICTURE_SIZE.width, (area.height * ratio) / naturalHeight),
   );
 
   return {
-    width: Math.round(Screen.width * scale) / ratio,
-    height: Math.round(Screen.height * scale * Screen.pixelAspect) / ratio,
+    width: Math.round(PICTURE_SIZE.width * scale) / ratio,
+    height: Math.round(PICTURE_SIZE.height * scale * PIXEL_ASPECT) / ratio,
   };
 }
 
