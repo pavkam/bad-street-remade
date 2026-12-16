@@ -32,6 +32,7 @@ export const tenthStreet = {
   // From the fourth street on, enemies engage from 64 units, the longest reach.
   enemyReach: 64,
   fastMomentum: true,
+  strikes: { family: 'jumpKick', sweep: false },
   scenery: POSTER_WALLS,
   colors: DEFAULT_STREET_PALETTE,
 } as const satisfies StreetDefinition;

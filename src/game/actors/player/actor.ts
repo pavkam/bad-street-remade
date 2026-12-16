@@ -34,12 +34,10 @@ import {
   spinningHitReaction,
 } from './reactions.js';
 import { CombatantActor } from '../combatant.js';
+import type { StrikeFamily } from '../../streets/definition.js';
 
 /** A move of the player: the script of one action. */
 type PlayerMove = (player: PlayerActor) => ActorSequence;
-
-/** The strikes a level pairs: its own primary attack and the one on forward plus attack. */
-type StrikeFamily = 'combination' | 'repeated' | 'rising' | 'heldLinked' | 'jumpKick';
 
 interface HeldDirections {
   up: boolean;
@@ -56,25 +54,6 @@ const FAMILY_STRIKES: Record<StrikeFamily, { primary: PlayerMove; secondary: Pla
   heldLinked: { primary: heldLinkedStrike, secondary: extendedStrike },
   jumpKick: { primary: jumpKick, secondary: raisedStrike },
 };
-
-/**
- * The player's strikes by stage level. Levels 1 to 5 introduce one family each and let the player
- * sweep; levels 6 to 10 repeat the same families without the sweep. The intro stage has no strikes
- * of its own (its attacks only recover or react). The rising kick is a jump kick family's.
- */
-const STREET_STRIKES: readonly ({ family: StrikeFamily; sweep: boolean } | null)[] = [
-  null,
-  { family: 'combination', sweep: true },
-  { family: 'repeated', sweep: true },
-  { family: 'rising', sweep: true },
-  { family: 'heldLinked', sweep: true },
-  { family: 'jumpKick', sweep: true },
-  { family: 'combination', sweep: false },
-  { family: 'repeated', sweep: false },
-  { family: 'rising', sweep: false },
-  { family: 'heldLinked', sweep: false },
-  { family: 'jumpKick', sweep: false },
-];
 
 export class PlayerActor extends CombatantActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
@@ -159,32 +138,29 @@ export class PlayerActor extends CombatantActor {
 
   private attackMoveset(): {
     primary: () => ActorSequence;
-    secondary: () => ActorSequence;
+    secondary: (() => ActorSequence) | undefined;
     sweep: boolean;
     risingKick: boolean;
   } {
-    const level = STREET_STRIKES[this.streetId];
+    const strikes = this.game.streets.definition(this.streetId).strikes;
 
-    if (level === undefined) {
-      throw new Error('Player has no level moveset');
-    }
-
-    if (level === null) {
+    if (strikes === undefined) {
       return {
         primary: () => this.knockedForward(),
-        secondary: this.restoreAssetAndRefresh.bind(this),
+        secondary: undefined,
         sweep: false,
         risingKick: false,
       };
     }
 
-    const { family, sweep } = level;
-    const strikes = FAMILY_STRIKES[family];
+    const { family, sweep } = strikes;
+    const pair = FAMILY_STRIKES[family];
 
     return {
-      primary: this.bound(strikes.primary),
-      secondary: this.bound(strikes.secondary),
+      primary: this.bound(pair.primary),
+      secondary: this.bound(pair.secondary),
       sweep,
+      // The rising kick (attack with up and right) belongs to the jump kick family alone.
       risingKick: family === 'jumpKick',
     };
   }
@@ -248,7 +224,7 @@ export class PlayerActor extends CombatantActor {
     }
 
     if (right) {
-      return this.streetId === 0 ? this.noMove(identity) : move(moveset.secondary);
+      return moveset.secondary ? move(moveset.secondary) : this.noMove(identity);
     }
 
     return move(stand);
