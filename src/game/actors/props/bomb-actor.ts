@@ -34,9 +34,11 @@ export class BombActor extends EffectActor {
     this.leaveAtScreenEdge(() => this.removeParticle());
     yield this.presentFrame(move.drop);
 
+    const sputters = this.countedPasses(move.sputters);
+
     do {
       yield* this.presentFrames(move.sputter);
-    } while (this.sharedCountLeft(move.sputters));
+    } while (sputters.another());
 
     this.setPlayerAttackerHeading();
     this.game.renderer.response.requestShake();
