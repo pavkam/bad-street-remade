@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { openingClearTapes } from '../../tests/replays/opening-clears.mjs';
+import { soundWatcher } from '../../tests/replays/sound-frames.mjs';
 import { exportReplayContract, validateReplayContract } from './replay-contract.mjs';
 
 export async function compareCandidate(serializedContract) {
   const contract = JSON.parse(serializedContract);
-
+  // The original's sound frame by frame, which the same replays must show (sound-frames.mjs).
+  const sound = JSON.parse(
+    readFileSync(new URL('../../tests/fixtures/sound-frames.json', import.meta.url), 'utf8'),
+  );
   validateReplayContract(contract);
   // Load the controller and its embedded artwork from the separately built candidate.
   const { replayInput } = await import('../../tests/replays/controller.mjs');
@@ -15,6 +20,7 @@ export async function compareCandidate(serializedContract) {
       const label = `${input.id}/${profile}`;
       let drawIndex = 0;
       let intervalIndex = 0;
+      const watcher = soundWatcher();
 
       await replayInput(
         input,
@@ -45,7 +51,11 @@ export async function compareCandidate(serializedContract) {
             `${location}: timed video presentations`,
           );
         },
+        watcher.inspectFrame,
+        undefined,
+        watcher.onBoundary,
       );
+      assert.equal(watcher.encoded(), sound[label], `${label}: the sound frame by frame`);
       assert.equal(drawIndex, random.length, `${label}: consumed random requests`);
       assert.equal(intervalIndex, intervals.length, `${label}: consumed intervals`);
       recordings++;
