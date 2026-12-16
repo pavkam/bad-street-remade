@@ -1,6 +1,6 @@
 import { requiredAt } from '../encoding.js';
 import { NAME_LENGTH } from './name-entry.js';
-import { compareScores, type Score, scoreFromPoints } from './score-value.js';
+import type { Score } from './score-value.js';
 
 /** One row of the table: a score and the initials of the player who earned it (spaces are blank). */
 export interface HighScoreEntry {
@@ -28,7 +28,7 @@ const STARTING_SCORES: Readonly<Record<string, number>> = {
 /** The ranked rows of the table, best first: a new score takes its place and the last row falls off. */
 export class HighScoreTable {
   readonly rows: HighScoreEntry[] = Object.entries(STARTING_SCORES).map(([name, points]) => ({
-    score: scoreFromPoints(points),
+    score: points,
     name,
   }));
 
@@ -43,7 +43,7 @@ export class HighScoreTable {
    * is too low to rank.
    */
   insert(score: Score): number | undefined {
-    const rank = this.rows.findIndex((row) => compareScores(score, row.score) > 0);
+    const rank = this.rows.findIndex((row) => score > row.score);
 
     if (rank < 0) {
       return undefined;

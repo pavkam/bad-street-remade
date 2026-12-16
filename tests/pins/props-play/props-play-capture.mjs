@@ -34,7 +34,7 @@ function row(stage) {
   return [
     thing,
     `P@${String(player.x)},${String(player.y)} ${poseName(player)} h${String(player.health)}`,
-    stage.game.session.active.score.join(''),
+    String(stage.game.session.active.score).padStart(6, '0'),
     selectorOfCue(stage.game.audio.playing),
   ].join(' | ');
 }
