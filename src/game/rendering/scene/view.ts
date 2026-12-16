@@ -9,7 +9,6 @@ export const SPRITE_MARGIN_COLUMNS = SPRITE_ORIGIN.columns;
 export const SPRITE_MARGIN_ROWS = SPRITE_ORIGIN.rows;
 
 /** The world is two pages of 256 scene units; a position past the first page is the low byte and a page flag. */
-export const PAGE_UNITS = 256;
 /** Row addresses snap to even rows by clearing the lowest bit of the byte. */
 export const EVEN_ROW_MASK = 254;
 

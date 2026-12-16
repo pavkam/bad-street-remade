@@ -2,6 +2,7 @@
 // buttons, the demo's moves, the player's jump momentum, the opponent panel, the camera's place and
 // request, the renderer's colours and hit response, the stage's gate, and the actors alive.
 import { maskOf } from './buttons.mjs';
+import { recordedFirstBand } from './recorded/first-band.mjs';
 import { ownerRecords } from '../pins/asset-allocation/owner-cells.mjs';
 
 const SKIPPED = new Set([
@@ -72,6 +73,13 @@ export function workspaceStateOf(game) {
   out['hud.previousOpponentSlot'] = game.hud.previousOpponent?.slot ?? null;
   flatten(game.camera, 'camera', out, 0);
   flatten(game.renderer, 'renderer', out, 0);
+
+  // The fixtures recorded the first band's x as a byte and a page flag.
+  const { firstBandX, firstBandPastPage } = recordedFirstBand(game.renderer.firstBandWorldX);
+
+  delete out['renderer.firstBandWorldX'];
+  out['renderer.firstBandX'] = firstBandX;
+  out['renderer.firstBandPastPage'] = firstBandPastPage;
 
   // The fixtures recorded the edge mask as eight owner records; the adapter plays them.
   for (const key of Object.keys(out)) {
