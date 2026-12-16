@@ -26,7 +26,7 @@ for (const graphics of ['cga', 'ega']) {
 
         frame++;
         const state = game.components;
-        const player = state.entities.playerEntitySlot;
+        const player = state.entities.player.slot;
 
         if (frame === 10) {
           if (preset === SpawnPreset.Player) {

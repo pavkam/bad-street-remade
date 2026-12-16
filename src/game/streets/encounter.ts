@@ -54,11 +54,7 @@ export interface EncounterContext {
   readonly camera: Pick<StreetCamera, 'hasPassedColumn'>;
   readonly entities: Pick<
     EntityPool,
-    | 'checkSpawnCapacityAndFindSlot'
-    | 'countActiveEntitiesAndPresetMatches'
-    | 'enemies'
-    | 'items'
-    | 'playerEntitySlot'
+    'checkSpawnCapacityAndFindSlot' | 'countActiveEntitiesAndPresetMatches' | 'enemies' | 'items'
   >;
   readonly entityAssets: Pick<EntityAssets, 'initializeEntityFromDescriptor'>;
   readonly session: Pick<PlayerSession, 'active'>;

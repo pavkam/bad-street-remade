@@ -164,8 +164,6 @@ export class EntityAssets {
       entity.motion.fraction = 0;
       entity.x = 0;
     }
-
-    this.entities.playerEntitySlot = 0;
   }
 
   initializeEntityActionState(entity: number, behavior: SpawnBehavior): void {
@@ -182,7 +180,7 @@ export class EntityAssets {
     const created = this.actors.create(entity);
 
     // A new actor starts linked to the player.
-    created.linkedTo(this.entities.slot(this.entities.playerEntitySlot));
+    created.linkedTo(this.entities.player);
     created.initializeBehavior(behavior);
   }
 
@@ -218,10 +216,6 @@ export class EntityAssets {
     this.assignAssetVariantStorageOwner(variant, entity);
     actor.spawnPreset = preset;
     actor.role = role;
-
-    if (role === EntityKind.Player) {
-      this.entities.playerEntitySlot = entity;
-    }
 
     actor.artwork = variant;
     actor.previousArtwork = variant;

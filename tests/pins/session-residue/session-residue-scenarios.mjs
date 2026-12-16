@@ -172,7 +172,6 @@ function opponentPanel() {
               actor.health = 6;
             }
 
-            entities.playerEntitySlot = 0;
             setOpponentPanel(hud, { slot, previous, cleared, countdown });
             const invalidated = [];
 

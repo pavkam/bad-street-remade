@@ -352,6 +352,11 @@ function poolFieldsWithShared(pool, shared) {
         : [field === 'playerAnchorAtSnapshot' ? 'playerAnchorCorrection' : field, value],
     );
 
+    // The recordings hold the player's slot, which is the first one (docs/removed-actor-routines.md).
+    if (field === 'items') {
+      fields.push(['playerEntitySlot', pool.player.slot]);
+    }
+
     for (const name of SHARED_AFTER[field] ?? []) {
       if (!(name in pool) && legacy[name] !== undefined) {
         fields.push([name, legacy[name]]);

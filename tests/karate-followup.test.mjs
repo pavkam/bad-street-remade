@@ -55,7 +55,7 @@ for (const profile of ['cga', 'ega']) {
 
         if (frame === 796) {
           assert.equal(session.active.lives, 4, where);
-          assert.equal(entities.items[entities.playerEntitySlot].health, 10, where);
+          assert.equal(entities.player.health, 10, where);
         }
 
         if (frame === tape.frames) {

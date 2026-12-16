@@ -32,7 +32,6 @@ test('actor allocation selects the highest free slot', () => {
 test('every sixteenth pass expires opponents and exempts the player, free slots and disabled timers', () => {
   const { entities } = new GameComponents();
 
-  entities.playerEntitySlot = 1;
   entities.timeoutPrescaler = 16;
   const initial = [1, 1, 255, 1, 2];
 
@@ -52,11 +51,11 @@ test('every sixteenth pass expires opponents and exempts the player, free slots 
   entities.advanceEntityTimeouts();
   assert.deepEqual(
     entities.items.map((actor) => recordedEntity(actor).timeout),
-    [0, 1, 255, 1, 1],
+    [1, 0, 255, 1, 1],
   );
   assert.deepEqual(
     entities.items.map((actor) => recordedEntity(actor).timeoutTrigger),
-    [1, 0, 0, 0, 0],
+    [0, 1, 0, 0, 0],
   );
 
   for (let tick = 0; tick < 16; tick++) {
@@ -65,10 +64,10 @@ test('every sixteenth pass expires opponents and exempts the player, free slots 
 
   assert.deepEqual(
     entities.items.map((actor) => recordedEntity(actor).timeout),
-    [255, 1, 255, 1, 0],
+    [1, 255, 255, 1, 0],
   );
   assert.deepEqual(
     entities.items.map((actor) => recordedEntity(actor).timeoutTrigger),
-    [1, 0, 0, 0, 1],
+    [0, 1, 0, 0, 1],
   );
 });

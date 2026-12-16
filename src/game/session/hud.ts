@@ -27,7 +27,7 @@ export type GameHudContext = TileContext &
       | 'isTwoPlayerGame'
       | 'clock'
     >;
-    readonly entities: Pick<EntityPool, 'slot' | 'player' | 'playerEntitySlot' | 'enemies'>;
+    readonly entities: Pick<EntityPool, 'slot' | 'player' | 'enemies'>;
     readonly highScores: Pick<HighScores, 'leader'>;
     /** A game starts every player's purse counters from nothing. */
     readonly purse: Pick<PurseBonus, 'reset'>;

@@ -222,9 +222,7 @@ export class EntityMotion {
     }
 
     this.entities.playerAnchorAtSnapshot =
-      this.entities.slot(this.entities.playerEntitySlot).seen.facing === Facing.Right
-        ? 0
-        : STREET_LEFT_EDGE;
+      this.entities.player.seen.facing === Facing.Right ? 0 : STREET_LEFT_EDGE;
   }
 
   updateProjectedEntityPositions(): void {
