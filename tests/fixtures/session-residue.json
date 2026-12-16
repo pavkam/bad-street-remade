@@ -21,10 +21,6 @@
     ["334", [1, 0, 1, 0, 49, 1, 0, 3, 49, 47]],
     ["1234", [2, 1, 2, 1, 50, 2, 1, 3, 50, 83]]
   ],
-  "opponentPanel": {
-    "rows": 216,
-    "digest": "c1e48011f7419e31585e7da0ee04405ca773bc0afbad12ca2243fc667d90b9f2"
-  },
   "opponentPanelVisible": {
     "rows": 216,
     "digest": "9ffea1233a46a7506950c9c44beda4aca81443b8575ec64deae266d6ab585883"

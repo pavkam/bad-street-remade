@@ -1,5 +1,5 @@
 import { ActorSize, isSize } from '../entities/street-room.js';
-import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
+import { hudLayout, playerPanel } from '../ui/hud-layout.js';
 import { type DrawnLivesBar, HudView } from '../ui/hud-view.js';
 import { screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { isNoScore } from './score-value.js';
@@ -8,7 +8,7 @@ import { GameParameters } from '../parameters.js';
 import type { PlayerSession } from './players.js';
 import type { Entity, EntityPool } from '../entities/pool.js';
 import type { HighScores } from './high-scores.js';
-import { drawScreenText, type TileContext } from '../rendering/tiles.js';
+import type { TileContext } from '../rendering/tiles.js';
 
 /** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
 export type GameHudContext = TileContext &
@@ -78,32 +78,33 @@ export class GameHud {
     this.game.labels.turnPlayer = player;
     const { hudShown } = this.game.renderer;
 
-    if (panel !== undefined) {
-      hudShown.turnLabels[panel === hudLayout.playerOne ? 0 : 1] = true;
-    }
-
-    drawScreenText(
-      this.game,
+    this.view.changeText(
       screenText.playerTurn,
       panel?.turn ?? hudLayout.unassignedIndicator,
-      hudInk.text,
-    );
+      () => {
+        if (panel === undefined) {
+          hudShown.unassignedTurn = true;
+        } else {
+          hudShown.turnLabels[panel === hudLayout.playerOne ? 0 : 1] = true;
+        }
 
-    // The second panel's turn cells are the leader's initials' cells: what is drawn there last shows.
-    if (panel === hudLayout.playerTwo) {
-      hudShown.leaderName = undefined;
-    }
+        // The second panel's turn cells are the leader's initials' cells: what is drawn there last shows.
+        if (panel === hudLayout.playerTwo) {
+          hudShown.leaderName = undefined;
+        }
+      },
+    );
 
     if (this.game.session.isTwoPlayerGame) {
       const other = panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne;
 
-      hudShown.turnLabels[other === hudLayout.playerOne ? 0 : 1] = false;
+      this.view.changeText(screenText.blankPlayerTurn, other.turn, () => {
+        hudShown.turnLabels[other === hudLayout.playerOne ? 0 : 1] = false;
 
-      if (other === hudLayout.playerTwo) {
-        hudShown.leaderName = undefined;
-      }
-
-      drawScreenText(this.game, screenText.blankPlayerTurn, other.turn);
+        if (other === hudLayout.playerTwo) {
+          hudShown.leaderName = undefined;
+        }
+      });
     }
   }
 
@@ -154,9 +155,10 @@ export class GameHud {
   }
 
   private clearOpponentStaminaPanel(): void {
-    drawScreenText(this.game, screenText.blankPanel, hudLayout.opponentLabel);
-    this.game.renderer.hudShown.opponentLabelShown = false;
-    this.game.renderer.hudShown.opponentGauge.framed = false;
+    this.view.changeText(screenText.blankPanel, hudLayout.opponentLabel, () => {
+      this.game.renderer.hudShown.opponentLabelShown = false;
+      this.game.renderer.hudShown.opponentGauge.framed = false;
+    });
     this.opponent = undefined;
     this.previousOpponent = undefined;
   }
@@ -201,8 +203,9 @@ export class GameHud {
         return;
       }
 
-      drawScreenText(this.game, screenText.opponentLabel, 0, hudInk.text);
-      this.game.renderer.hudShown.opponentLabelShown = true;
+      this.view.changeText(screenText.opponentLabel, 0, () => {
+        this.game.renderer.hudShown.opponentLabelShown = true;
+      });
       this.view.showStaminaFrame(hudLayout.stamina.opponent);
     }
 
@@ -234,13 +237,11 @@ export class GameHud {
       this.game.labels.leaderName = leader.name;
     }
 
-    // The leader's initials stand where the second player's turn label does, and cover it.
-    if (this.game.renderer.hudShown.turnLabels[1]) {
+    this.view.changeText(screenText.leader, 0, () => {
+      // The leader's initials stand where the second player's turn label does, and cover it.
       this.game.renderer.hudShown.turnLabels[1] = false;
-    }
-
-    this.game.renderer.hudShown.leaderName = this.game.labels.leaderName;
-    drawScreenText(this.game, screenText.leader, 0, hudInk.text);
+      this.game.renderer.hudShown.leaderName = this.game.labels.leaderName;
+    });
   }
 
   /**
@@ -257,9 +258,10 @@ export class GameHud {
     if (session.isTwoPlayerGame) {
       this.drawLivesOn(hudLayout.playerTwo, session.alternate.lives);
     } else {
-      drawScreenText(this.game, screenText.blankPanel, hudLayout.singlePlayerBlank);
-      // The blank covers the second panel's lives bar.
-      this.game.renderer.hudShown.lives[1] = undefined;
+      this.view.changeText(screenText.blankPanel, hudLayout.singlePlayerBlank, () => {
+        // The blank covers the second panel's lives bar.
+        this.game.renderer.hudShown.lives[1] = undefined;
+      });
     }
 
     this.drawLivesOn(hudLayout.playerOne, session.active.lives);
