@@ -21,7 +21,6 @@ import {
 import type { ControlSource } from '../input/controls.js';
 import { type ScriptSequence, ScriptSignal } from '../scripting.js';
 import { EntityKind } from '../entities/kinds.js';
-import type { SpawnPreset } from '../entities/spawn-presets.js';
 import {
   type ActionIdentity,
   type ActionPolicy,
@@ -87,7 +86,8 @@ export function isDepleted(health: number): boolean {
 }
 
 export interface LinkedSpawn {
-  readonly preset: SpawnPreset;
+  /** The name of the spawn preset: a shipped one (`SpawnPreset`) or one a family brings. */
+  readonly preset: string;
   readonly behavior: SpawnBehavior;
   readonly xOffset: number;
   readonly yOffset: number;
