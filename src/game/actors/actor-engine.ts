@@ -14,7 +14,6 @@ import {
   type RequestPolicy,
   type SpawnBehavior,
 } from './action.js';
-import type { KnownNames } from './names.js';
 
 export interface ActorServices {
   leaveRoom(actor: Entity): void;
@@ -67,20 +66,7 @@ export abstract class ActorEngine {
    */
   abstract setAsideAction(resumeWith?: ActionSelection): boolean;
 
-  /**
-   * Stops with a message naming the kind and the name when `name` is neither shipped nor declared
-   * by a family (`FamilyNames`): the types accept any string, so this is where a misspelling shows.
-   */
-  protected requireKnown(group: keyof KnownNames, name: string): void {
-    if (!this.game.names[group].has(name)) {
-      throw new RangeError(
-        `The ${this.state.role ?? 'actor'} was given the ${group.slice(0, -1)} '${name}', which is not a shipped one and which no family declares in names.${group}`,
-      );
-    }
-  }
-
   initializeBehavior(mode: SpawnBehavior): void {
-    this.requireKnown('behaviors', mode);
     const selection = this.initialBehavior(mode);
 
     this.control.defaultSelection = selection;
@@ -170,7 +156,6 @@ export abstract class ActorEngine {
   }
 
   requestSignal(signal: ActorSignal, policy: Exclude<RequestPolicy, 'none'> = 'interrupt'): void {
-    this.requireKnown('signals', signal);
     this.control.pending = { selection: this.signalResponse(signal), policy };
   }
 
@@ -180,7 +165,6 @@ export abstract class ActorEngine {
   }
 
   requestImpact(impact: Impact): void {
-    this.requireKnown('impacts', impact);
     this.control.pending = { selection: this.impactResponse(impact), policy: 'forced' };
   }
 }

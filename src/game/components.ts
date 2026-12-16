@@ -150,7 +150,6 @@ export class GameComponents {
       roles: this.cast.roles,
       sheets: this.cast.sheets,
       interactions: this.cast.interactions,
-      names: this.cast.names,
       entities,
       shared: this.cast.shared,
       actors: this.actors,

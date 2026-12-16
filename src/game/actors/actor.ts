@@ -372,8 +372,6 @@ export abstract class Actor extends ActorEngine {
   }
 
   broadcast(signal: ActorSignal): void {
-    this.requireKnown('signals', signal);
-
     for (const other of this.game.entities.inUse()) {
       if (other === this.state || isSize(other.standing, ActorSize.Prop)) {
         continue;
