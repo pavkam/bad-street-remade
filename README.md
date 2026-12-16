@@ -47,7 +47,7 @@ The tests check every displayed gameplay frame, live actor and player state, the
 
 Failures identify the route, graphics mode and frame or interval.
 
-To add coverage, record a tape with an explicit entry state. In the evidence checkout, use `node tests/replays/capture-original.mjs --capture <scenario-id>` to obtain independent CGA and EGA observations. Use the same tape and random draws on the accepted timing baseline for presentations and sound.
+To add coverage, record a tape with an explicit entry state. [Adding a tape](tools/reference/observations/README.md#adding-a-tape) lists the steps, from the route search to the counts in the docs, and what fails if one is skipped. For a tape of the original's own 23, the evidence checkout's `node tests/replays/capture-original.mjs --capture <scenario-id>` gives the independent CGA and EGA observations, and the same tape and random draws on the accepted timing baseline give presentations and sound.
 
 Tapes added after the tag are recorded on the original by [the observation tools](tools/reference/observations/README.md), using keys found by the [route search](tools/reference/route-search). Check the changed behavior in both modes before accepting new expected values.
 
