@@ -1,8 +1,8 @@
-import { fatty } from '../game/actors/fatty/spawn.js';
+import { fatty } from '../game/actors/fatty/fatty.js';
 import { BRICK_ROWHOUSES } from './sceneries.js';
 import { gorilla } from '../game/actors/gorilla/spawn.js';
 import { granny } from '../game/actors/granny/spawn.js';
-import { mafioso } from '../game/actors/mafioso/spawn.js';
+import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
@@ -47,14 +47,14 @@ const opening: Stretch = function* (scene) {
   yield scene.spawn(granny, 'Second opening granny', fromLeft);
   yield* arriveAt(scene, landmarks.openingMafiosoWave);
   do {
-    yield scene.spawn(mafioso, 'Slow mafioso wave', slowFromRight);
+    yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
   } while (yield scene.repeatThrough(landmarks.gorillaFight));
 
   scene.pauseScrolling();
   yield scene.spawn(gorilla, 'Checkpoint gorilla', patrolling);
   // Mafiosi keep arriving for as long as the gorilla is alive.
   do {
-    yield scene.spawn(mafioso, 'Margin mafioso', marginFromRight);
+    yield scene.spawn(mafioso.cast, 'Margin mafioso', marginFromRight);
   } while (yield scene.repeatWhileEnemiesRemain(gorilla, 'Gorilla reinforcements'));
 
   scene.triggerEnemyTimeouts();
@@ -66,12 +66,12 @@ const secondEncounter: Stretch = function* (scene) {
   yield scene.spawn(granny, 'Checkpoint granny', fromRight);
   yield* arriveAt(scene, landmarks.secondMafiosoWave);
   do {
-    yield scene.spawn(mafioso, 'Slow mafioso wave', slowFromRight);
+    yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
   } while (yield scene.repeatThrough(landmarks.closingGorilla));
 
   scene.triggerEnemyTimeouts();
   yield scene.spawn(gorilla, 'Closing gorilla', patrolling);
-  yield scene.spawn(fatty, 'Closing fatty');
+  yield scene.spawn(fatty.cast, 'Closing fatty');
   yield scene.spawn(granny, 'Closing granny', fromLeft);
 };
 

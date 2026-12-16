@@ -11,14 +11,7 @@ import type { ActorClass } from './registry.js';
 import { PlayerActor } from './player/actor.js';
 import { spawn as playerSpawn } from './player/spawn.js';
 import { hits as playerHits } from './player/hits.js';
-import { MafiosoActor } from './mafioso/actor.js';
-import { MafiosoBladeActor } from './mafioso/blade-actor.js';
-import {
-  blade as mafiosoBlade,
-  fromLeft as mafiosoFromLeft,
-  fromRight as mafiosoFromRight,
-} from './mafioso/spawn.js';
-import { hits as mafiosoHits } from './mafioso/hits.js';
+import { mafioso } from './mafioso/mafioso.js';
 import { BasketBallerActor } from './basket-baller/actor.js';
 import { BasketballActor } from './basket-baller/ball-actor.js';
 import { ball as basketBallerBall, spawn as basketBallerSpawn } from './basket-baller/spawn.js';
@@ -44,9 +37,7 @@ import { KarateGuyActor } from './karate/actor.js';
 import { KarateHandsActor } from './karate/hands-actor.js';
 import { hands as karateHands, spawn as karateSpawn } from './karate/spawn.js';
 import { hits as karateHits } from './karate/hits.js';
-import { FattyActor } from './fatty/actor.js';
-import { spawn as fattySpawn } from './fatty/spawn.js';
-import { hits as fattyHits } from './fatty/hits.js';
+import { fatty } from './fatty/fatty.js';
 import { MotorcyclistActor } from './motorcyclist/actor.js';
 import { spawn as motorcyclistSpawn } from './motorcyclist/spawn.js';
 import { hits as motorcyclistHits } from './motorcyclist/hits.js';
@@ -114,19 +105,6 @@ const player = family({
   hits: playerHits,
 });
 
-const mafioso = family({
-  kinds: {
-    [EntityKind.Mafioso]: { actor: MafiosoActor, size: ActorSize.Ordinary },
-    [EntityKind.MafiosoBlade]: { actor: MafiosoBladeActor, size: ActorSize.Prop },
-  },
-  spawns: {
-    [SpawnPreset.MafiosoFromRight]: mafiosoFromRight,
-    [SpawnPreset.MafiosoFromLeft]: mafiosoFromLeft,
-    [SpawnPreset.MafiosoBlade]: mafiosoBlade,
-  },
-  hits: mafiosoHits,
-});
-
 const basketBaller = family({
   kinds: {
     [EntityKind.BasketBaller]: { actor: BasketBallerActor, size: ActorSize.Tall },
@@ -185,16 +163,6 @@ const karate = family({
   hits: karateHits,
 });
 
-const fatty = family({
-  kinds: {
-    [EntityKind.Fatty]: { actor: FattyActor, size: ActorSize.Ordinary },
-  },
-  spawns: {
-    [SpawnPreset.Fatty]: fattySpawn,
-  },
-  hits: fattyHits,
-});
-
 const motorcyclist = family({
   kinds: {
     [EntityKind.Motorcyclist]: { actor: MotorcyclistActor, size: ActorSize.BothPlaces },
@@ -241,13 +209,13 @@ const props = family({
 /** The families the original game has, in the order of their kinds. */
 export const FAMILIES: readonly ActorFamily[] = [
   player,
-  mafioso,
+  mafioso.family(),
   basketBaller,
   granny,
   gorilla,
   bulldog,
   karate,
-  fatty,
+  fatty.family(),
   motorcyclist,
   scalper,
   props,

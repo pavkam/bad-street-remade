@@ -2,7 +2,7 @@ import { bulldog } from '../game/actors/bulldog/spawn.js';
 import { PARK_FENCE } from './sceneries.js';
 import { granny } from '../game/actors/granny/spawn.js';
 import { karateGuy } from '../game/actors/karate/spawn.js';
-import { mafioso } from '../game/actors/mafioso/spawn.js';
+import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { GREEN_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
@@ -46,14 +46,14 @@ const landmarks = {
 
 const opening: Stretch = function* (scene) {
   yield scene.spawn(karateGuy, 'Opening karate guy');
-  yield scene.spawn(mafioso, 'Margin mafioso', marginFromRight);
+  yield scene.spawn(mafioso.cast, 'Margin mafioso', marginFromRight);
   yield scene.waitPast(landmarks.bulldogAmbush);
-  scene.triggerEnemyTimeouts(mafioso, fromRight);
+  scene.triggerEnemyTimeouts(mafioso.cast, fromRight);
   yield scene.spawn(bulldog, 'Bulldog ambush');
   yield* arriveAt(scene, landmarks.grannyAndRepeatedMafiosi);
   yield scene.spawn(granny, 'Granny', fromLeft);
   do {
-    yield scene.spawn(mafioso, 'Repeated mafioso wave', repeatedFromRight);
+    yield scene.spawn(mafioso.cast, 'Repeated mafioso wave', repeatedFromRight);
   } while (yield scene.repeatThrough(landmarks.karateFight));
 
   scene.pauseScrolling();
@@ -73,7 +73,7 @@ const secondEncounter: Stretch = function* (scene) {
   } while (yield scene.repeatThrough(landmarks.repeatedMafioso));
 
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(mafioso, 'Repeated mafioso', repeatedFromRight);
+  yield scene.spawn(mafioso.cast, 'Repeated mafioso', repeatedFromRight);
   do {
     yield scene.spawn(karateGuy, 'Second karate guy wave');
   } while (yield scene.repeatThrough(landmarks.karatePairFight));
@@ -89,7 +89,7 @@ const secondEncounter: Stretch = function* (scene) {
 const finalEncounter: Stretch = function* (scene) {
   yield scene.spawn(scalper, 'Final scalper');
   do {
-    yield scene.spawn(mafioso, 'Repeated mafioso wave', repeatedFromRight);
+    yield scene.spawn(mafioso.cast, 'Repeated mafioso wave', repeatedFromRight);
   } while (yield scene.repeatThrough(landmarks.karateTrio));
 
   scene.triggerEnemyTimeouts();

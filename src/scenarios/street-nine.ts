@@ -1,10 +1,10 @@
 import { bulldog } from '../game/actors/bulldog/spawn.js';
 import { BRICK_SHOPFRONTS } from './sceneries.js';
-import { fatty } from '../game/actors/fatty/spawn.js';
+import { fatty } from '../game/actors/fatty/fatty.js';
 import { gorilla } from '../game/actors/gorilla/spawn.js';
 import { granny } from '../game/actors/granny/spawn.js';
 import { karateGuy } from '../game/actors/karate/spawn.js';
-import { mafioso } from '../game/actors/mafioso/spawn.js';
+import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
@@ -58,7 +58,7 @@ const opening: Stretch = function* (scene) {
   yield scene.spawn(karateGuy, 'Patrolling karate guy', patrolling);
   yield* arriveAt(scene, landmarks.karateAndMafioso);
   yield scene.spawn(karateGuy, 'Second patrolling karate guy', patrolling);
-  yield scene.spawn(mafioso, 'Repeated mafioso', repeatedFromRight);
+  yield scene.spawn(mafioso.cast, 'Repeated mafioso', repeatedFromRight);
   yield scene.waitPast(landmarks.gorillaFight);
   // Unlike most fights, nothing is timed out when scrolling pauses.
   scene.pauseScrolling();
@@ -82,22 +82,22 @@ const secondEncounter: Stretch = function* (scene) {
 
   scene.triggerEnemyTimeouts();
   yield scene.spawn(scalper, 'Scalper');
-  yield scene.spawn(mafioso, 'Repeated mafioso', repeatedFromRight);
+  yield scene.spawn(mafioso.cast, 'Repeated mafioso', repeatedFromRight);
   yield* arriveAt(scene, landmarks.fattyFight);
   scene.pauseScrolling();
-  yield scene.spawn(fatty, 'First checkpoint fatty');
-  yield scene.spawn(fatty, 'Second checkpoint fatty');
+  yield scene.spawn(fatty.cast, 'First checkpoint fatty');
+  yield scene.spawn(fatty.cast, 'Second checkpoint fatty');
   yield scene.spawn(gorilla, 'Checkpoint gorilla', patrolling);
   // The fatties' wait is reissued for as long as the gorilla survives them.
   do {
-    yield scene.waitForEnemies(fatty, 'Clear the fatties');
+    yield scene.waitForEnemies(fatty.cast, 'Clear the fatties');
   } while (yield scene.repeatWhileEnemiesRemain(gorilla, 'Gorilla reinforcements'));
 
   scene.resumeAtNextCheckpoint();
 };
 
 const finalEncounter: Stretch = function* (scene) {
-  yield scene.spawn(mafioso, 'Final margin mafioso', marginFromRight);
+  yield scene.spawn(mafioso.cast, 'Final margin mafioso', marginFromRight);
   yield scene.spawn(granny, 'Final granny', fromLeft);
   yield scene.spawn(bulldog, 'Final bulldog');
   yield scene.spawn(scalper, 'Final scalper');
@@ -106,8 +106,8 @@ const finalEncounter: Stretch = function* (scene) {
   } while (yield scene.repeatThrough(landmarks.closingKarateGuy));
 
   yield scene.spawn(karateGuy, 'Closing karate guy', patrolling);
-  yield scene.spawn(fatty, 'Closing fatty');
-  yield scene.spawn(mafioso, 'Closing margin mafioso', marginFromRight);
+  yield scene.spawn(fatty.cast, 'Closing fatty');
+  yield scene.spawn(mafioso.cast, 'Closing margin mafioso', marginFromRight);
 };
 
 export function* playNinthStreet(

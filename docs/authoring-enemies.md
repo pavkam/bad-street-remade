@@ -9,7 +9,7 @@ from the real code or from them:
 - [`tests/authoring-trial.test.mjs`](../tests/authoring-trial.test.mjs): a "charger" family on the
   mafioso's poses, and a one-enemy street that spawns it, played through `BadstrGame` itself.
 
-Two families are written out in `examples/`: the Stomper ([`stomper.ts`](../examples/stomper/stomper.ts), 112 lines:
+Two families are written out in `examples/`: the Stomper ([`stomper.ts`](../examples/stomper/stomper.ts), 54 lines:
 five pictures, two moves, one hit and one sound of its own, put on the promenade street and played by
 [`tests/stomper-enemy.test.mjs`](../tests/stomper-enemy.test.mjs)) is the smallest whole one; the Lurker
 ([`lurker.ts`](../examples/lurker/lurker.ts)) adds a thrown thing, its own start and a page. Read the Stomper
@@ -33,17 +33,24 @@ first: what follows says what each part of it is.
 Nothing of a family of your own is added to the shipped folders. By the example of the Stomper and the Lurker:
 
 ```text
-examples/<name>/<name>.ts          make<Name>(pictures, sounds): ActorFamily, the actor class inside it
+examples/<name>/<name>.ts          export const <name> = enemy({ ... }): the declaration, the actor class inside it
 examples/<name>/street.ts          a street scenario that takes the family's cast (the streets guide)
 examples/<name>/pictures/<folder>/*.png   one picture per file, the folder is the sheet's name
 examples/<name>/sounds/*.score             one file per cue of its own, and optionally instruments.patches
-tests/<name>-enemy.test.mjs            readPictureFolder + readSoundFolder, make<Name>, play it
+tests/<name>-enemy.test.mjs            readPictureFolder + readSoundFolder, <name>.family(pictures, sounds), play it
 ```
 
-The family is a function of its decoded pictures and compiled sounds, because the sheet reads the size of
-each bitmap while it is built; the actor class and the moves (data that names poses) stand inside it for the
-same reason. The spawn it registers is a constant of the module (`STOMPER_SPAWN`), because a street's cast must
-hold that very object (section 6): `STOMPER_CAST = { entries: { right: STOMPER_SPAWN } }`.
+An enemy is one `enemy({ ... })` from `src/enemy.ts` (the one import an author needs), which also gives `step`, `Impact`, `ActorSize`,
+`SoundCueId`, `CombatantActor` and `ActorSequence`: everything the Stomper writes. The declaration states the name
+(the kind, the folder of its pictures, the name of its spawn and the prefix of its cues), the size, the poses, where
+it enters with what health, its hits and its cues. Its class is made by `actor: ({ poses, hits, sounds }) => class`
+once the pictures are read (the sheet reads the size of each bitmap), so the moves, which are data that names
+poses, stand inside it; the three are typed by what the declaration says, and a name it does not have
+(`poses.Stnad`, `hits.stmop`) does not compile (`examples/stomper/typos.check.ts`). A street takes `stomper.cast` and
+the game `stomper.family(pictures, sounds)`. An actor with one way of entering writes `*begin()`; several are
+`starts`, by name. A small enemy writes its poses in the declaration; a larger one keeps them in its own `poses.ts`
+and hands the sheet over (`poses: sheet`), and what else an enemy makes while it fights (a blade, a purse) is
+a `companion({ name, size, poses, health, actor })` in `companions`.
 
 ## Imports
 
@@ -604,7 +611,7 @@ new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
   and the kind whose pose sheet it shows (`sheet`, itself when absent).
 - **Preset.** `spawns` is keyed by preset name; `ActorSpawn` has the kind, starting health, entry
   position and facing, and `timeoutSeconds` (counted by the engine in steps of sixteen updates, so a multiple of 0.32 s; `ActorSpawn` in `entities/entry.ts`) for actors with a
-  timer. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow. Write the spawn as a constant of the module before the family (`STOMPER_SPAWN`) and the cast from it (`STOMPER_CAST = { entries: { right: STOMPER_SPAWN } }`); reading it back as `family.spawns[PRESET]` is typed as possibly missing. A street takes the cast as an argument and spawns it with `yield scene.spawn(cast, 'Stomper', { from: 'right' })` (the promenade of `examples/promenade/street.ts` takes an optional cast for its opening stretch; [docs/authoring-streets.md](authoring-streets.md) describes `spawn` and the stretches of a street).
+  timer. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow. `enemy()` makes the spawns once, so the family it gives and the cast it holds (`stomper.cast`) share the objects. A street takes the cast as an argument and spawns it with `yield scene.spawn(cast, 'Stomper', { from: 'right' })` (the promenade of `examples/promenade/street.ts` takes an optional cast for its opening stretch; [docs/authoring-streets.md](authoring-streets.md) describes `spawn` and the stretches of a street).
 - **Leaving.** A `CombatantActor` that is not told otherwise walks off to the left when its timer runs out (`standardExit`); a family overrides `timeoutResponse` only to leave another way.
 - **Constructor.** `GameComponents(randomInteger?, { streets?, families? })`, and `BadstrGame`
   takes the same two as `GameEnvironment.streets` and `GameEnvironment.families`. The defaults are
