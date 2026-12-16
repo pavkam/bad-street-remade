@@ -77,7 +77,7 @@ export class BasketBallerActor extends CombatantActor {
       if (this.launch(move.ball)) {
         do {
           yield this.presentFrame(move.throwBall);
-        } while (this.sharedCountLeft(move.throwUpdates));
+        } while (this.carriedCountLeft(move.throwUpdates));
       }
 
       this.face('reverse');

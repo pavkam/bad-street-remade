@@ -35,7 +35,7 @@ export class FlyingHeartActor extends EffectActor {
         yield this.presentFrame(move.bobDown);
         collected = this.strike(move.pickup);
       }
-    } while (!collected && this.sharedCountLeft(move.bobs));
+    } while (!collected && this.carriedCountLeft(move.bobs));
 
     return collected;
   }
@@ -50,7 +50,7 @@ export class FlyingHeartActor extends EffectActor {
       yield this.presentFrame(move.hover);
 
       if (!this.strike(move.pickup)) {
-        if (this.sharedCountLeft(move.hovers)) {
+        if (this.carriedCountLeft(move.hovers)) {
           continue;
         }
 

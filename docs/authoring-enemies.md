@@ -57,7 +57,7 @@ The sources are listed below; tests import the same modules from the built `dist
 
 What an enemy decides by chance, and how many laps it patrols, is written in its own `src/game/actors/<family>/tuning.ts` as one `tuning` object grouped by the move it governs (see `mafioso/tuning.ts`), never as a number in the actor's code. Odds are percent: `this.chance(45)` is true in 45 rolls of a hundred, and the doc of each field says what happens when it is.
 
-What every fighter shares (the health and score of each hit reaction, the skid and fall arcs, the jump's momentum) is in `src/game/parameters.ts`, pinned by `tests/parameters.test.mjs`. The shared repeat counter `sharedCountLeft(passes)` takes the true number of passes.
+What every fighter shares (the health and score of each hit reaction, the skid and fall arcs, the jump's momentum) is in `src/game/parameters.ts`, pinned by `tests/parameters.test.mjs`. The shared repeat counter `carriedCountLeft(passes)` takes the true number of passes.
 
 ## 1. Poses
 
@@ -369,7 +369,7 @@ _Decide and react_
   The draw has 200 values, so odds come in half percents (`chance(44.5)`); a chance of 0 or less never happens and 100 or more always does. It is one request for a draw whatever the odds.
 - `horizontalPlayerDistance()`: how far the player is along the street, in world units.
 - `linkedCommandMatches()`: whether the linked actor is still doing the action this one was linked to.
-- `countedPasses(passes)`: the passes of a stretch that repeats a count of times, local to that place of the action, so it survives a suspension and a resume: `const barks = this.countedPasses(move.barks); do { ... } while (barks.another());`. A counted stretch runs at least two passes (the original's loop tests after its second pass), so fewer than two is an error. (`sharedCountLeft(passes)` is the original's one shared counter, kept for the moves that hand a count on; see below. Do not use it.)
+- `countedPasses(passes)`: the passes of a stretch that repeats a count of times, local to that place of the action, so it survives a suspension and a resume: `const barks = this.countedPasses(move.barks); do { ... } while (barks.another());`. A counted stretch runs at least two passes (the original's loop tests after its second pass), so fewer than two is an error. (`carriedCountLeft(passes)` is the original's one shared counter, kept for the moves that hand a count on; see below. Do not use it.)
 
 _End the action_
 
@@ -382,7 +382,7 @@ _End the action_
 
 `tests/actor-surface.test.mjs` keeps the hook list, the four verb groups and the `CombatantActor` and `EffectActor` lists above in step with the classes. The shipped families also use `clearBoundaryModeAndCheckExitBand()` and `restoreAssetAndRefresh()`, which sit in a part of `Actor` of their own and are not for new enemies.
 
-Count your own passes (a bark three times, a walk twice) with `countedPasses(passes)`. `sharedCountLeft(passes)` is not for new enemies: it is the original's one counter per actor, which the shipped moves of the granny, the gorilla and the scalper hand on from one stretch to the next, and its comment says how.
+Count your own passes (a bark three times, a walk twice) with `countedPasses(passes)`. `carriedCountLeft(passes)` is not for new enemies: it is the original's one counter per actor, which the shipped moves of the granny, the gorilla and the scalper hand on from one stretch to the next, and its comment says how.
 
 ## 6. Registering
 

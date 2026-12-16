@@ -83,7 +83,7 @@ const RECORDED_NAMES = {
   keepArmsSwinging: 'enableLinkedCommandBypass',
   letArmsEnd: 'disableLinkedCommandBypass',
   shouldKeepSwinging: 'compareLinkedCommandUnlessBypassed',
-  sharedCountLeft: 'repeat',
+  carriedCountLeft: 'repeat',
   strike: 'interact',
   launch: 'spawn',
   loseStamina: 'hurt',
@@ -363,7 +363,7 @@ function recordedArguments(name, args) {
     return args.map((percent) => 200 - 2 * percent);
   }
 
-  if (name === 'sharedCountLeft') {
+  if (name === 'carriedCountLeft') {
     // The pins recorded the stored count; the call now states the passes a reader sees (two more).
     return args.map((passes) => passes - 2);
   }
