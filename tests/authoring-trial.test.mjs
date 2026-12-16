@@ -1,4 +1,3 @@
-import { completionOfByte } from './adapters/stage-completion.mjs';
 import { ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -14,7 +13,7 @@ import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 import { sixthStreet } from '../dist/scenarios/street-six.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
-import { runSession } from './adapters/street-game-fixture.mjs';
+import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
 
 // The authoring trial: a family and a street written from docs/authoring-enemies.md and
@@ -103,20 +102,9 @@ test('the full game plays the charger street with the charger family', async () 
   await runSession(
     'ega',
     (name, game) => {
-      const { session, entities } = game.components;
+      const { entities } = game.components;
 
-      if (name === 'menu.ready') {
-        game.keyboard.press('Digit4', '4');
-      }
-
-      if (name === 'stage.setup') {
-        Object.assign(session.active, {
-          streetId: 11,
-          checkpoint: 0,
-          completion: completionOfByte(250),
-          stageNumber: 10,
-        });
-      }
+      enterAuthoredStreet(name, game);
 
       if (name === 'stage.frame.after') {
         const present = entities.items.some((entity) => entity.role === CHARGER_KIND);
