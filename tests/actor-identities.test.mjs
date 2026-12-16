@@ -5,7 +5,7 @@ import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { actorPoses, spriteFiles } from '../dist/game/actors/sheets.js';
+import { actorPoses, sharedPoses, spriteFiles } from '../dist/game/actors/sheets.js';
 import { shippedArtwork } from '../tools/shipped-artwork.mjs';
 import { moves as basketBaller } from '../dist/game/actors/basket-baller/moves.js';
 import { moves as granny } from '../dist/game/actors/granny/moves.js';
@@ -24,7 +24,7 @@ import {
   RECORDED_PRESETS,
 } from './adapters/recorded/kind-numbers.mjs';
 import { recordedFrame } from './adapters/recorded/recorded-poses.mjs';
-import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
+import { recordedPose, recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import { firstPoseName, localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
 
 const SpeechBubblePoses = actorPoses[EntityKind.SpeechBubble].poses;
@@ -206,23 +206,25 @@ test('all 142 named poses select their individual source image on the rendered f
     assert.equal(numberOfPose({ kind, name: firstPoseName(kind) }), frame, name);
 
     for (const [pose] of recordedPoseEntries(kind, sheet)) {
+      const shown = recordedPose({ kind, name: pose });
+
       // A pose the game no longer has holds its place in the recorded order and draws nothing.
-      if (!(pose in sheet.poses)) {
+      if (!Object.values(sheet.poses).includes(shown) && !sharedPoses.has(shown)) {
         assert.equal(numberOfPose({ kind, name: pose }), frame, `${name}.${pose}`);
         blanks.push(frame++);
 
         continue;
       }
 
-      Object.assign(actor, { role: kind, selectedPose: sheet.poses[pose], poseChanged: true });
+      Object.assign(actor, { role: kind, selectedPose: shown, poseChanged: true });
       game.frames.updateEntitySpriteFrames();
       const where = `${name}.${pose}`;
 
-      assert.equal(actor.shownPose, sheet.poses[pose], where);
+      assert.equal(actor.shownPose, shown, where);
       assert.equal(recordedFrame(actor.shownPose), frame, where);
       assert.deepEqual(
         inPoseOrder(BUNDLED_ARTWORK.sprites)[frame],
-        bitmapFile(`sprites/${sheet.poses[pose].image ?? 'blank.bmp'}`),
+        bitmapFile(`sprites/${shown.image ?? 'blank.bmp'}`),
         where,
       );
       const { width, height, pixels } = images[frame];

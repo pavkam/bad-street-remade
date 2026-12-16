@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { actorPoses } from '../dist/game/actors/sheets.js';
+import { actorPoses, sharedSheets } from '../dist/game/actors/sheets.js';
 
 // Why only width and height are read from the bitmaps: every sprite bitmap is cropped to its
 // opaque pixels, so its opaque bounding box is the whole bitmap and tells nothing about where the
@@ -33,7 +33,7 @@ function opaqueBox(file) {
 }
 
 test('every non-blank pose bitmap is cropped to its opaque pixels', () => {
-  for (const [kind, sheet] of Object.entries(actorPoses)) {
+  for (const [kind, sheet] of [...Object.entries(actorPoses), ...Object.entries(sharedSheets)]) {
     for (const [name, pose] of Object.entries(sheet.poses)) {
       if (pose.image === undefined) {
         continue;

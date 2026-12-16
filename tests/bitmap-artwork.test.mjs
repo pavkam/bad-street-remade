@@ -13,7 +13,7 @@ import { EGA_SPRITE_INKS } from '../dist/game/rendering/raster/sprite-colours.js
 import { CGA_RGB } from '../dist/game/rendering/video-format.js';
 import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
-import { actorPoses } from '../dist/game/actors/sheets.js';
+import { actorPoses, sharedSheets } from '../dist/game/actors/sheets.js';
 
 test('each sprite is an independent image with original dimensions and pixels', () => {
   const artwork = loadRuntimeArtwork();
@@ -119,7 +119,7 @@ test('animation selection updates image IDs without packed entity tile caches', 
   const actor = game.entities.items[0];
 
   const { WalkUpright: second, WalkFrontFoot: third } = actorPoses[EntityKind.Player].poses;
-  const { FightCloudLimbLeft } = actorPoses[EntityKind.Mafioso].poses;
+  const { LimbLeft: FightCloudLimbLeft } = sharedSheets.fightCloud.poses;
 
   Object.assign(actor, { role: EntityKind.Player, poseChanged: true, selectedPose: second });
   game.frames.updateEntitySpriteFrames();

@@ -1,5 +1,5 @@
 import { EntityKind } from '../../entities/kinds.js';
-import { Band, body, Span, UNTOUCHABLE } from '../shared/bodies.js';
+import { Band, UNTOUCHABLE } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The Mafioso's poses. */
@@ -19,30 +19,6 @@ export const sheet = poseSheet(
     KnifeRetracted: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing } },
     BladeOverhead: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing } },
     StrikeRecover: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing }, bearing: 4 },
-    FightCloudLimbLeft: {
-      anchor: 72,
-      hurt: body(Span.broad, Band.fightCloud),
-      bearing: 2,
-      bottomInset: 2,
-    },
-    FightCloudLimbBelow: {
-      anchor: 72,
-      hurt: body(Span.broad, Band.fightCloud),
-      bearing: 8,
-      bottomInset: 2,
-    },
-    FightCloudLimbRight: {
-      anchor: 72,
-      hurt: body(Span.broad, Band.fightCloud),
-      bearing: 14,
-      bottomInset: 2,
-    },
-    FightCloudLimbTop: {
-      anchor: 72,
-      hurt: body(Span.broad, Band.fightCloud),
-      bearing: 4,
-      bottomInset: 2,
-    },
   },
   {
     stance: 'WalkWide',

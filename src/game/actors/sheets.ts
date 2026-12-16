@@ -10,6 +10,7 @@ import { poses as fattyPoses } from './fatty/poses.js';
 import { poses as motorcyclistPoses } from './motorcyclist/poses.js';
 import { poses as scalperPoses } from './scalper/poses.js';
 import { poses as propsPoses } from './props/poses.js';
+import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { Pose, PoseGeometry, PoseSheet } from './shared/pose-sheet.js';
 
 export type { Pose, PoseGeometry } from './shared/pose-sheet.js';
@@ -29,6 +30,9 @@ export const actorPoses = {
   ...propsPoses,
 } as const satisfies Record<EntityKind, PoseSheet<string>>;
 
+/** Pose sheets that belong to no kind: any actor may show their poses. */
+export const sharedSheets = { fightCloud: fightCloudSheet } as const;
+
 /**
  * What the game reads for a frame index that is past the end of the table: the original reads
  * frame FF's geometry from the bytes following the table. These are the values it observes.
@@ -40,9 +44,15 @@ export const UNINITIALIZED_POSE_GEOMETRY: PoseGeometry = {
   drawn: { bearing: 48, width: 0, bottomInset: 38, height: 25 },
 };
 
-/** Every pose of every sheet (sheets in ascending entity kind, a sheet's poses as authored). */
-export const spritePoses: readonly Pose[] = Object.values(actorPoses).flatMap((sheet) =>
-  Object.values<Pose>(sheet.poses),
+/** Every pose of every sheet: the kinds' (ascending), a sheet's poses as authored, then the shared sheets'. */
+export const spritePoses: readonly Pose[] = [
+  ...Object.values(actorPoses),
+  ...Object.values(sharedSheets),
+].flatMap((sheet) => Object.values<Pose>(sheet.poses));
+
+/** The poses of the shared sheets. */
+export const sharedPoses: ReadonlySet<Pose> = new Set(
+  Object.values(sharedSheets).flatMap((sheet) => Object.values<Pose>(sheet.poses)),
 );
 
 /** The kind whose sheet holds each pose: a pose is one shared object, so this finds its owner. */
