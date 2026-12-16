@@ -458,10 +458,26 @@ const play = startStreet({ streets, families, streetId: 11, checkpoint: 0 });
 const entered = play.until(() => play.present(BRAWLER_KIND)); // updates it took, or null after 600
 ```
 
-A stage offers `entities` (the five slots), `player`, `withKind(kind)`, `present(kind)`, `update(n)`,
-`until(done, limit)` and `game` (the `GameComponents`, for `game.actors.get(slot)` and the rest). Both
+A stage offers `entities` (the five slots), `player`, `withKind(kind)`, `present(kind)`, `first(kind)`, `blow(kind, impact)`,
+`timeout(kind)`, `update(n)`, `until(done, limit)` and `game` (the `GameComponents`, for `game.actors.get(slot)` and the rest). Both
 examples above are used as written by the two worked tests. To play a whole game with your families,
 give `BadstrGame` `{ streets, families }`; `runSession(graphics, onBoundary, { streets, families })` in `tests/adapters/street-game-fixture.mjs` runs it on a bounded clock and calls `onBoundary(name, game)` at `menu.ready` (press `Digit4`, `'4'` to start), `stage.setup` (set `game.components.session.active` to `{ streetId, checkpoint, completionCountdown: 250, stageNumber }`: without a countdown the game replaces your street with street 6), `stage.enter` and `stage.frame.after` (once per frame; return `true` to end the session).
+
+### Testing your enemy
+
+Three calls make a stage do what a game would. Each names the kind, not a slot:
+
+```js
+stage.blow(KIND, Impact.Low); // a hit of this impact reached the first KIND: it plays its reaction
+stage.timeout(KIND); // its time ran out, as `scene.triggerEnemyTimeouts()` does in a street
+stage.first(KIND); // the entity itself (an error naming the kind when none is on the stage)
+```
+
+A test for "stands the first blow, falls to the second, burrows away on a timeout" is a `blow`, some
+`update`s and an assertion on `shownPose?.image` or `health`, then a second `blow`; then `timeout` and
+`until(() => !stage.present(KIND))`. A blow only asks for the reaction; to take health off, set
+`first(KIND).health` as the hit would. [`tests/authoring-trial.test.mjs`](../tests/authoring-trial.test.mjs)
+does all three.
 
 Assert on state, not on the implementation: the enemy moved, the hit descriptor reached the player,
 health fell, the role became undefined (a free slot has none), the pose it shows (`shownPose`) is the one its step named. Positions
