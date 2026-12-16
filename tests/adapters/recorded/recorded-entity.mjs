@@ -182,7 +182,7 @@ const FIELD_ORDER = [
   'facing',
   'groundRow',
   'standing',
-  'onFloorLine',
+  'onFloorRow',
   'spawnPreset',
   'xFraction',
   'projectedX',
@@ -266,7 +266,7 @@ export function recordedEntity(entity) {
       continue;
     }
 
-    if (key === 'onFloorLine') {
+    if (key === 'onFloorRow') {
       copy.animationFrame = recordedHeightFrame(entity);
       continue;
     }

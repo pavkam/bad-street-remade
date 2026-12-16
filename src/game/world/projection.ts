@@ -1,11 +1,20 @@
 /*
  * The one bridge between world space and screen space.
  *
- * World space is where actors live: `x` lies in a world 512 units wide that wraps, and a scene
- * column is two units. A street column is another thing: the tile the camera scrolls the scenery
- * by (`STREET_COLUMN_UNITS`), which a panorama manifest's `columnWidth` counts and street landmarks
- * are placed in. Page space is the visible stretch of it:
- * positions relative to the page wrap around after 256 units (`wrapPage`). The y axis has one word:
+ * World space is where actors live. Its words, from small to large (the unit is the one measure
+ * the rules use; every other word below is a count of units):
+ *
+ * | word          | units | what it is                                                            |
+ * | ------------- | ----: | --------------------------------------------------------------------- |
+ * | unit          |     1 | the measure of `x`, reaches, widths and every authored distance        |
+ * | rule grid     |     2 | what positions are cut down to before a rule compares them            |
+ * | scene column  |     2 | what the picture is drawn in (`UNITS_PER_COLUMN`)                     |
+ * | street column |     8 | what the camera scrolls the scenery by and street landmarks count     |
+ * |               |       | (`STREET_COLUMN_UNITS`; a panorama manifest's `columnWidth`)          |
+ * | page          |   256 | half the world: positions and rows measured on it wrap (`wrapPage`)  |
+ * | world         |   512 | two pages: `x` wraps here (`worldCoordinate`)                         |
+ *
+ * The y axis has one word:
  * a row is a place counted downward from the top of the 256-row page (`Entity.y`), and wraps the
  * same way (`wrapPage`): a sum that runs past the bottom of the page comes back in at the top. A
  * height is a number of rows upward from an actor's ground row, the row its feet stand on.

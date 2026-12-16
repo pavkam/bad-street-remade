@@ -125,7 +125,7 @@ export abstract class ScalperBaseActor extends Actor {
   }
 
   /**
-   * RULE (the original's aliasing, pinned by tests/scalper-link.test.mjs, traced on #526): the link
+   * RULE (the original's aliasing, pinned by tests/scalper-link.test.mjs): the link
    * and a scalper's encounter count are one byte there, so linking a scalper to a slot above 0 leaves
    * it as having had an encounter (a bomb's blast, for one), and linking it to slot 0 (the player)
    * clears it. Every writer of a link goes through here. (The count itself is a yes or no here: play
