@@ -17,16 +17,6 @@ export class PicturePacker {
     return { width, height, offset };
   }
 
-  /** Add pixels that are not a picture (the splash's black and white pixels): their offset and count. */
-  addPixels(pixels) {
-    const offset = this.#length;
-
-    this.#chunks.push(pixels);
-    this.#length += pixels.length;
-
-    return { offset, length: pixels.length };
-  }
-
   /** The blob, for the module that serves it. */
   finish() {
     const data = new Uint8Array(this.#length);

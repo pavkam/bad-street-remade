@@ -16,10 +16,9 @@ import { requiredAt } from '../../required.js';
 import { SPRITE_ORIGIN, worldCoordinate, wrapPage } from '../../world/projection.js';
 import type { EntityKind } from '../../entities/kinds.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import { drawSprite, writeText } from '../drawing.js';
-import { fillPixels, keepBackdrop, lineOffset, type VideoBuffers } from '../video-buffers.js';
+import { drawSprite, fillLines, writeText } from '../drawing.js';
 import { paintHud } from './hud-paint.js';
-import { paintStreetLine } from './panorama.js';
+import { keepBackdrop, paintPanorama, type PictureLayers } from './panorama.js';
 import type { SceneRenderer } from './renderer.js';
 import { EVEN_ROW_MASK, SPRITE_DRAW_ORDER } from './view.js';
 
@@ -209,50 +208,29 @@ function paintShownText(renderer: SceneRenderer, picture: IndexedBitmap): void {
   }
 }
 
-/** Fill the picture's lines from `top` up to `bottom` with one colour. */
-function fillLines(buffers: VideoBuffers, top: number, bottom: number, colour: number): void {
-  fillPixels(buffers.video, lineOffset(top), (bottom - top) * Screen.width, colour);
-}
-
-/** The street's rows: its panorama over the backdrop, or the stage's plain background without a street. */
-function paintStreet(renderer: SceneRenderer, buffers: VideoBuffers): void {
-  const { street } = renderer;
-
-  if (street === undefined) {
-    fillLines(buffers, Screen.panelHeight, Screen.height, renderer.backgroundColor);
-
-    return;
-  }
-
-  for (let line = Screen.panelHeight; line < Screen.height; line++) {
-    paintStreetLine(
-      street,
-      renderer.parts.camera.viewportLeftUnits,
-      buffers,
-      line,
-      0,
-      Screen.width,
-    );
-  }
-}
-
-/** Compose the whole picture into the video layer. */
+/** Compose the whole picture. */
 export function composePicture(
   renderer: SceneRenderer,
   sprites: ReadonlyMap<string, IndexedBitmap>,
-  buffers: VideoBuffers,
+  layers: PictureLayers,
 ): void {
-  const picture = { width: Screen.width, height: Screen.height, pixels: buffers.video };
+  const { street } = renderer;
+  const { picture } = layers;
 
-  fillLines(buffers, 0, Screen.panelHeight, Ink.blue);
-  paintHud(renderer, sprites, buffers);
-  paintStreet(renderer, buffers);
+  fillLines(picture, 0, Screen.panelHeight, Ink.blue);
+  paintHud(renderer, sprites, picture);
+
+  if (street === undefined) {
+    fillLines(picture, Screen.panelHeight, picture.height, renderer.backgroundColor);
+  } else {
+    paintPanorama(street, renderer.parts.camera.viewportLeftUnits, layers);
+  }
 
   paintShownText(renderer, picture);
 
-  // Before the street enters, the tiles' picture is what the street later scrolls over.
-  if (renderer.street === undefined) {
-    keepBackdrop(buffers);
+  // Before the street enters, what the screen shows is what the street later scrolls over.
+  if (street === undefined) {
+    keepBackdrop(layers);
   }
 
   drawSprites(renderer, sprites, picture);

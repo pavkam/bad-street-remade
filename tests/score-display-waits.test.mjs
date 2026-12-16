@@ -9,7 +9,7 @@ import { RECORDED_HALF } from './graphics.mjs';
 
 const artwork = BUNDLED_ARTWORK;
 // The recorded digests were taken with the original's BIOS video mode numbers (the picture was EGA mode 13).
-const BIOS_MODES = { splash: 6, picture: 13 };
+const BIOS_MODES = { 640: 6, 320: 13 };
 const cases = [
   { name: 'unranked score', waits: 70 },
   { name: 'name entered', ranked: true, waits: 89 },
@@ -50,10 +50,10 @@ async function observe(scenario) {
     async yieldInput() {
       assert.fail('unexpected input stall');
     },
-    present(video, mode) {
+    present(picture) {
       if (observing) {
-        frames.update(JSON.stringify([tick - startTick, BIOS_MODES[mode]]));
-        frames.update(video);
+        frames.update(JSON.stringify([tick - startTick, BIOS_MODES[picture.width]]));
+        frames.update(picture.pixels);
         assert.ok(++presented < 240, 'display returned within its frame budget');
       }
     },

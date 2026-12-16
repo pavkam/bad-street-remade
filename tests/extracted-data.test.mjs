@@ -66,12 +66,12 @@ test('the publisher splash and both title pictures match the frozen opening disp
   // The frozen hash is of the original display memory: two interleaved banks, eight pixels a byte.
   const memory = new Uint8Array(16384);
 
-  assert.equal(artwork.splash.length, 640 * 200);
+  assert.equal(artwork.splash.pixels.length, 640 * 200);
 
   for (let y = 0; y < 200; y++) {
     for (let x = 0; x < 640; x++) {
       memory[Math.floor(y / 2) * 80 + (y % 2) * 8192 + (x >> 3)] |=
-        artwork.splash[y * 640 + x] << (7 - (x % 8));
+        artwork.splash.pixels[y * 640 + x] << (7 - (x % 8));
     }
   }
 

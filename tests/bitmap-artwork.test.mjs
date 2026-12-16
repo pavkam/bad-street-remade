@@ -130,8 +130,8 @@ test('the page and Node get the pictures the authored files hold, decoded when t
   }
 
   assert.equal(files.filter((file) => file.startsWith('sprites')).length, artwork.sprites.size);
-  assert.equal(bitmapFile('splash.png').pixels.length, artwork.splash.length);
-  assert.deepEqual([...artwork.splash], [...bitmapFile('splash.png').pixels]);
+  assert.equal(bitmapFile('splash.png').pixels.length, artwork.splash.pixels.length);
+  assert.deepEqual([...artwork.splash.pixels], [...bitmapFile('splash.png').pixels]);
 
   const title = bitmapFile('title.png');
 

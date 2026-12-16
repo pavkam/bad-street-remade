@@ -44,8 +44,8 @@ export async function playCarryover(pictures) {
     async yieldInput() {
       assert.fail('unexpected input wait');
     },
-    present(video, mode) {
-      browser.present(video, mode);
+    present(picture) {
+      browser.present(picture);
 
       if (staged) {
         const { session } = game.components;

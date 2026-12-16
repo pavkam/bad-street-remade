@@ -88,8 +88,8 @@ export async function replayNameEntry(spec, random, onPicture, pictures) {
     async yieldInput() {
       assert.fail('unexpected input wait');
     },
-    present(video, mode) {
-      browser.present(video, mode);
+    present(picture) {
+      browser.present(picture);
 
       if (frame >= FIRST_SEED_FRAME) {
         const { highScores } = game.components;

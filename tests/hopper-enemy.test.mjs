@@ -452,7 +452,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
           present = here ? present + 1 : present;
 
           if (present === 40) {
-            shown = new Uint8Array(game.buffers.video);
+            shown = new Uint8Array(game.layers.picture.pixels);
           }
 
           return ++frames === 300 || shown !== undefined;

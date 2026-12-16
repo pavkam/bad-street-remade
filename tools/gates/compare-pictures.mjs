@@ -40,11 +40,11 @@ for (const scenario of scenarios) {
       () => tape[draws++][2],
       () => {},
       undefined,
-      (video, mode, frame) => {
+      (picture, frame) => {
         digests.push([
           frame,
-          String(mode),
-          createHash('sha1').update(video).digest('hex').slice(0, 12),
+          `${picture.width} x ${picture.height}`,
+          createHash('sha1').update(picture.pixels).digest('hex').slice(0, 12),
         ]);
       },
     );
@@ -80,7 +80,7 @@ for (const scenario of scenarios) {
       const old = recorded[index];
 
       if (!old || old[2] !== entry[2] || old[1] !== entry[1]) {
-        bad.push(entry[0] + (old && old[1] !== entry[1] ? '(mode)' : ''));
+        bad.push(entry[0] + (old && old[1] !== entry[1] ? '(size)' : ''));
       }
     });
     mismatched += bad.length;

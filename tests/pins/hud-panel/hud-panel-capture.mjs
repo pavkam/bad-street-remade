@@ -10,7 +10,7 @@ import { GameComponents } from '../../../dist/game/components.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 import { composePicture } from '../../../dist/game/rendering/scene/compose.js';
-import { createVideoBuffers } from '../../../dist/game/rendering/video-buffers.js';
+import { createPictureLayers } from '../../../dist/game/rendering/scene/panorama.js';
 import { Screen } from '../../../dist/game/rendering/screen.js';
 import { standingOf } from '../../../dist/game/entities/street-room.js';
 import { PANEL_ROWS } from '../../../dist/game/ui/hud-layout.js';
@@ -58,13 +58,13 @@ export function captureHudPanel() {
   const { session, hud, entities, renderer } = game;
   const values = [];
   const pictures = {};
-  const buffers = createVideoBuffers();
+  const layers = createPictureLayers();
   const note = (label, result) => {
     values.push([label, shownBy(hud), result ?? null]);
     renderer.glyphs = BUNDLED_ARTWORK.glyphs;
-    composePicture(renderer, hudPictures, buffers);
+    composePicture(renderer, hudPictures, layers);
     pictures[label] = createHash('sha256')
-      .update(buffers.video.subarray(0, PANEL_ROWS * Screen.tileSize * Screen.width))
+      .update(layers.picture.pixels.subarray(0, PANEL_ROWS * Screen.tileSize * Screen.width))
       .digest('hex');
   };
 

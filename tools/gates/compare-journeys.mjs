@@ -980,14 +980,17 @@ async function play(build, journey, keep) {
       tick++;
       step();
     },
-    present(video, presentation) {
+    // A build from before 2026-12-16 presents the pixels alone.
+    present(shown) {
+      const video = shown.pixels ?? shown;
+
       if (context.presents.length === keep) {
         picture = Uint8Array.from(video);
       }
 
       context.presents.push(
         createHash('sha1')
-          .update(String(presentation))
+          .update(String(video.length))
           .update(compared(video))
           .digest('base64')
           .slice(0, 12),

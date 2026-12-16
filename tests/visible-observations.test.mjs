@@ -24,31 +24,31 @@ for (const [change, different] of [
     let displayed = 0;
     let draw = 0;
 
-    t.mock.method(BrowserGame.prototype, 'present', function (video, mode) {
-      let output = video;
+    t.mock.method(BrowserGame.prototype, 'present', function (picture) {
+      let output = picture;
 
       displayed++;
 
       if (change === 'late splash') {
         if (displayed === 1) {
-          splash = { video: video.slice(), mode };
+          splash = { ...picture, pixels: picture.pixels.slice() };
 
           return;
         }
 
         if (displayed === 2) {
-          present.call(this, splash.video, splash.mode);
+          present.call(this, splash);
         }
       }
 
       if (stageFrame === 1 && ['even scanline', 'odd scanline'].includes(change)) {
-        output = video.slice();
+        output = { ...picture, pixels: picture.pixels.slice() };
 
         // The first pixel of the first or second line of the picture.
-        output[change === 'even scanline' ? 0 : 320] ^= 3;
+        output.pixels[change === 'even scanline' ? 0 : 320] ^= 3;
       }
 
-      present.call(this, output, mode);
+      present.call(this, output);
     });
     let observation;
 

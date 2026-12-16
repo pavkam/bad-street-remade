@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { decodeVideoFrame } from '../dist/canvas-presenter.js';
+import { decodePicture } from '../dist/canvas-presenter.js';
 import { drawSprite } from '../dist/game/rendering/drawing.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
@@ -61,20 +61,20 @@ test('a picture may draw with any of the 256 colours and the screen shows that c
   const colour = 40;
   const directory = await folderWith({ 'stand.png': png(2, [colour, colour, colour, colour]) });
   const { 'thing/stand': stand } = await readPictureFolder(directory);
-  const surface = new Uint8Array(320 * 200);
+  const picture = { width: 320, height: 200, pixels: new Uint8Array(320 * 200) };
 
-  drawSprite({ width: 320, height: 200, pixels: surface }, stand, {
+  drawSprite(picture, stand, {
     left: 0,
     top: 0,
     mirrored: false,
     linesPerRow: 2,
   });
 
-  const shown = surface.findIndex((pixel) => pixel !== 0);
-  const { pixels } = decodeVideoFrame(surface, 'picture');
+  const shown = picture.pixels.findIndex((pixel) => pixel !== 0);
+  const { pixels } = decodePicture(picture);
   const rgb = [...pixels.subarray(shown * 4, shown * 4 + 3)];
 
-  assert.equal(surface[shown], colour);
+  assert.equal(picture.pixels[shown], colour);
   assert.deepEqual(rgb, [
     (palette[colour] >> 16) & 255,
     (palette[colour] >> 8) & 255,

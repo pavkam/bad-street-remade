@@ -1,5 +1,7 @@
-import { Screen } from '../screen.js';
-import { copyPixels, lineOffset, type VideoBuffers } from '../video-buffers.js';
+import { Screen, unitsToPicture } from '../screen.js';
+import { STREET_COLUMN_UNITS } from '../../world/street-camera.js';
+import { createPicture, lineStart } from '../drawing.js';
+import type { IndexedBitmap } from '../../../resources.js';
 import lengths from './compiled-street-lengths.js';
 
 /** A rectangle of a panorama that a restart point redraws. */
@@ -11,8 +13,8 @@ interface PicturePatch {
   readonly pixels: Uint8Array;
 }
 
-// eslint-disable-next-line names/no-alias-constant -- agent-session is changing this file (the lead left it to them); the alias goes with that change
-const COLUMN_PIXELS = Screen.tileSize;
+/** How wide a street column is in the picture. */
+const COLUMN_PIXELS = unitsToPicture(STREET_COLUMN_UNITS);
 /**
  * The camera can scroll one column past the artwork: Encounter 5 played from the opening earns its
  * second checkpoint after the last drawn column, releases the scroll gate and shows column 233
@@ -107,33 +109,65 @@ export interface StreetEntry {
 }
 
 /**
- * Paint one street line from `left` to `right` (pixels) in the picture: the backdrop first, then the
- * street's picture over the part of the line that has art. A line left of the art keeps the backdrop,
- * which holds what the screen showed before the street (the stage card), scrolled with the street.
- * The street itself is never kept: it is the picture at the camera's offset.
+ * The picture that is composed and presented, and its `backdrop`: what the screen showed before the
+ * street (a stage card, the title). The part of a street line left of the street's art keeps it, and
+ * it scrolls with the street.
  */
-export function paintStreetLine(
+export interface PictureLayers {
+  readonly picture: IndexedBitmap;
+  readonly backdrop: IndexedBitmap;
+}
+
+export function createPictureLayers(): PictureLayers {
+  return {
+    picture: createPicture(Screen.width, Screen.height),
+    backdrop: createPicture(Screen.width, Screen.height),
+  };
+}
+
+/** The picture's street lines, as the screen shows them without a street, become the backdrop. */
+export function keepBackdrop({ picture, backdrop }: PictureLayers): void {
+  const first = lineStart(picture, Screen.panelHeight);
+
+  backdrop.pixels.set(picture.pixels.subarray(first), first);
+}
+
+/**
+ * Scroll the backdrop one street column to the left. What is revealed on the right is painted by the
+ * street the same update.
+ */
+export function scrollBackdrop({ backdrop }: PictureLayers): void {
+  for (let line = Screen.panelHeight; line < backdrop.height; line++) {
+    const start = lineStart(backdrop, line);
+
+    backdrop.pixels.copyWithin(start, start + COLUMN_PIXELS, start + backdrop.width);
+  }
+}
+
+/**
+ * Paint the street: on each line the backdrop first, then the street's picture over the part of the line
+ * that has art. The street itself is never kept: it is the picture at the camera's offset.
+ */
+export function paintPanorama(
   { panorama, firstColumn }: StreetEntry,
   viewportLeft: number,
-  buffers: VideoBuffers,
-  line: number,
-  left: number,
-  right: number,
+  { picture, backdrop }: PictureLayers,
 ): void {
-  const row = lineOffset(line);
+  const streetStart = lineStart(picture, Screen.panelHeight);
 
-  copyPixels(buffers.backdrop, buffers.video, row + left, row + left, right - left);
+  picture.pixels.set(backdrop.pixels.subarray(streetStart), streetStart);
 
-  // Pixels before the entry's first column are not the street's yet.
-  let x = Math.min(right, Math.max(left, firstColumn * Screen.tileSize - viewportLeft));
-  const sourceRow = line - Screen.panelHeight;
+  for (let line = Screen.panelHeight; line < picture.height; line++) {
+    const row = lineStart(picture, line);
+    // Pixels before the entry's first column are not the street's yet.
+    let x = Math.min(picture.width, Math.max(0, firstColumn * COLUMN_PIXELS - viewportLeft));
 
-  while (x < right) {
-    const worldX = viewportLeft + x;
-    const sourceX = panorama.sourceX(worldX);
-    const run = Math.min(right - x, panorama.width - sourceX);
+    while (x < picture.width) {
+      const sourceX = panorama.sourceX(viewportLeft + x);
+      const run = Math.min(picture.width - x, panorama.width - sourceX);
 
-    panorama.copyRow(sourceRow, sourceX, run, buffers.video, row + x);
-    x += run;
+      panorama.copyRow(line - Screen.panelHeight, sourceX, run, picture.pixels, row + x);
+      x += run;
+    }
   }
 }

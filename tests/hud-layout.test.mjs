@@ -30,8 +30,8 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     async yieldInput() {
       assert.fail('unexpected input wait');
     },
-    present(bytes, mode) {
-      canvas.present(bytes, mode);
+    present(picture) {
+      canvas.present(picture);
     },
     onBoundary(name, current) {
       if (name === 'menu.ready') {
