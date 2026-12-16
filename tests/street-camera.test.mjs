@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { setScrollGate } from './adapters/engine-views.mjs';
 import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
@@ -244,7 +245,7 @@ test('partial camera steps preserve columns and actor positions through a pause 
     [8, 'scrolling'],
     [0, 'scrolling'],
   ]) {
-    game.stage.encounter.scrollGate = gate;
+    setScrollGate(game.stage.encounter, gate);
     game.camera.stepUnits = step;
     world.advanceCamera();
     events.push([

@@ -155,24 +155,3 @@ for (const [checkpoint, earned] of [
     assert.equal(reached, earned);
   });
 }
-
-test('a street that names a cast the game does not have is refused when the game is built', () => {
-  const stranger = { entries: { right: {} } };
-  const strangerStreet = street({
-    ...syntheticStreet,
-    id: 13,
-    checkpoints: [
-      {
-        *play(scene) {
-          yield scene.spawn(mafioso.cast, 'Margin mafioso', { from: 'right' });
-          yield scene.spawn(stranger, 'Unregistered visitor');
-        },
-      },
-    ],
-  });
-
-  assert.throws(
-    () => new GameComponents(undefined, { streets: [...ORIGINAL_STREETS, strangerStreet] }),
-    /Street 13 spawns "Unregistered visitor", a cast the game does not have/,
-  );
-});

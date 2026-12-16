@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
+import { setScrollGate } from './adapters/engine-views.mjs';
 import { stageOutcomeOf } from './adapters/session-probe.mjs';
 import { GameComponents } from '../dist/game/components.js';
 
@@ -48,7 +49,7 @@ async function loseALifeInTheClearDelay(street, checkpoint, wonAtFrame) {
 
       if (frames >= wonAtFrame) {
         stage.encounter.finished = true;
-        stage.encounter.scrollGate = 'background-held';
+        setScrollGate(stage.encounter, 'background-held');
 
         for (const enemy of [...entities.enemies()]) {
           enemy.role = undefined;
