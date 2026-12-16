@@ -56,7 +56,7 @@ export function* spinningHitReaction(player: PlayerActor): ActorSequence {
   player.endHeldStrikeSound();
   player.setInterruption(Interruption.ByNothing);
   player.face('backward');
-  player.alignLinkedAnchor(move.alignPose);
+  player.alignPartnerAnchor(move.alignPose);
   yield player.presentFrame(move.struck);
   yield player.presentFrame(move.opening);
 
@@ -85,7 +85,7 @@ export function* impactReaction(player: PlayerActor): ActorSequence {
 
   player.endHeldStrikeSound();
   player.setInterruption(Interruption.ByNothing);
-  player.alignLinkedAnchor(move.alignPose);
+  player.alignPartnerAnchor(move.alignPose);
   yield player.presentFrame(move.struck);
   player.sound(move.hitCue);
   player.loseStamina(selectInteractionDamage(player));

@@ -148,7 +148,7 @@ export class ActorSpawner {
     actor.poseChanged = false;
     const created = this.actors.of(actor);
 
-    // A new actor starts linked to the player.
+    // A new actor starts with the player as its partner.
     created.takePartner(this.entities.player);
     created.initializeBehavior(behavior);
   }

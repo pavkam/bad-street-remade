@@ -57,13 +57,13 @@ export class MafiosoActor extends CombatantActor {
   protected *staggerReaction(): ActorSequence {
     const move = COMBAT_MOVES.staggerReaction;
 
-    this.react('always', () => !this.linkedCommandMatches(), {
+    this.react('always', () => !this.partnerCommandMatches(), {
       create: () => this.refreshInput(),
     });
     this.face('attacker');
     this.loseStamina(move.healthCost);
     this.award(move.scoreAward);
-    this.alignLinkedAnchor(move.alignPose);
+    this.alignPartnerAnchor(move.alignPose);
     yield this.presentFrame(move.struck);
     yield* this.playSteps(move.steps);
     yield this.refresh();

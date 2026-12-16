@@ -102,6 +102,12 @@ const RECORDED_NAMES = {
   shouldKeepSwinging: 'compareLinkedCommandUnlessBypassed',
   carriedCountLeft: 'repeat',
   isBeyondEntryLimit: 'passesEntryLimit',
+  alignPartnerAnchor: 'alignLinkedAnchor',
+  partnerCommandMatches: 'linkedCommandMatches',
+  partnerActionActive: 'linkedActionActive',
+  partnerAllowsFollowup: 'linkedActorAllowsFollowup',
+  copyPartnerMovementFacing: 'copyLinkedMovementFacing',
+  takePartner: 'linkedTo',
   roamAndReturn: 'useNormalBoundaryMode',
   keepInsideStreet: 'useReactiveBoundaryMode',
   changeSize: 'replaceAsset',
@@ -486,7 +492,7 @@ function recordedArguments(name, args, startArtwork) {
     return args.map(selectorOfCue);
   }
 
-  return name === 'alignLinkedAnchor'
+  return name === 'alignPartnerAnchor'
     ? args.map((pose) => localNumber(EntityKind.Player, identityOfPose(pose).name))
     : args;
 }

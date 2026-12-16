@@ -24,7 +24,7 @@ export function* heldStrikeReaction(actor: CombatantActor): ActorSequence {
   holdUntilLetGo(actor, () => finishHeldStrikeReaction(actor));
   actor.face('attacker');
   actor.nudge(move.pullShift);
-  actor.alignLinkedAnchor(move.alignPose);
+  actor.alignPartnerAnchor(move.alignPose);
   yield actor.presentFrame(move.hit);
   actor.nudge(move.swayShift);
   yield actor.presentFrame(move.sway);

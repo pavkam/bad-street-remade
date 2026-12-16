@@ -427,7 +427,7 @@ class BrawlerActor extends CombatantActor {
 ```
 
 A behaviour is a generator. Effects (`presentFrame`, `strike`, `loseStamina`, `award`, `face`,
-`alignLinkedAnchor`) are method calls, and the generator yields a scheduling signal: `presentFrame(frame)`
+`alignPartnerAnchor`) are method calls, and the generator yields a scheduling signal: `presentFrame(frame)`
 shows a pose for its hold, `refresh()` hands control back to action selection, `remove()` frees the
 slot. A step that is called and not yielded does nothing, and a sequence that is called without `yield*` never runs: `npm run lint` reports both (`tools/eslint-rules/yield-script-steps.mjs`). `this.select(method, 'label', options)` builds an `ActionSelection`. The options are
 `allowsLinkedFollowup` and `facingOnRefresh` (see section 9). Per-spawn variants come from
@@ -522,7 +522,7 @@ _Show and move_
 - `presentFrame(frame)`: show a frame's pose for its hold and set its speed and height; yields a signal.
 - `presentFrames(frames)`: `yield*` it to show a list of frames, one after the other.
 - `nudge(distance)`: shift the actor along its heading just before the next frame (positive is forward).
-- `face(mode)`: turn the actor; each `mode` is one way of choosing the side (toward or away from its heading, the attacker, the linked actor, or fixed left); the type documents them.
+- `face(mode)`: turn the actor; each `mode` is one way of choosing the side (toward or away from its heading, the attacker, the partner, or fixed left); the type documents them.
 
 _Act on others and on the world_
 
@@ -546,7 +546,7 @@ _Decide and react_
 - `chance(percent)`: true in that many rolls of a hundred, from the injected random draw (never `Math.random`); odds are written as percent.
   The draw has 200 values, so odds come in half percents (`chance(44.5)`); a chance of 0 or less never happens and 100 or more always does. It is one request for a draw whatever the odds.
 - `horizontalPlayerDistance()`: how far the player is along the street, in world units.
-- `linkedCommandMatches()`: whether the linked actor is still doing the action this one was linked to.
+- `partnerCommandMatches()`: whether the partner is still doing the action this one was partnered with.
 - `countedPasses(passes)`: the passes of a stretch that repeats a count of times, local to that place of the action, so it survives a suspension and a resume: `const barks = this.countedPasses(move.barks); do { ... } while (barks.another());`. A counted stretch runs at least two passes (the original's loop tests after its second pass), so fewer than two is an error. (`carriedCountLeft(passes)` is the original's one shared counter, kept for the moves that hand a count on; see below. Do not use it.)
 
 _End the action_
@@ -556,7 +556,7 @@ _End the action_
 - `remove()`: free the slot and its place in the street; yields a signal.
 - `setAsideAction()`: keep the current action so a reaction may interrupt it and `resume()` it later (a side effect, so it is a call of its own, never a `react` test).
 
-`CombatantActor` (`src/game/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignLinkedAnchor(pose)`, `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `isBeyondEntryLimit()`, `commandUnchanged()`, `linkedActionActive()` and `endHeldStrikeSound()`. `EffectActor` (`src/game/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyLinkedMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
+`CombatantActor` (`src/game/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignPartnerAnchor(pose)`, `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `isBeyondEntryLimit()`, `commandUnchanged()`, `partnerActionActive()` and `endHeldStrikeSound()`. `EffectActor` (`src/game/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyPartnerMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
 
 A kind tells the player's moves what it is through two flags of its class, both false unless the class overrides them: `tooHeavyToLift` (the player strains and collapses instead of lifting it, and it shakes off a transformation) and `answersHoldWithBubble` (holding it makes the player's hold answer with a speech bubble).
 
@@ -684,10 +684,10 @@ These come from the original and are covered by replays and the reference. They 
   `facingOnRefresh: Facing.Left` (see `MafiosoActor.starts`), and `face(...)` is the only way to
   change facing in a behaviour. Never write `state.facing` or `direction` directly.
 - **Linked follow-ups.** An actor that throws or owns another entity (a blade, a purse, a bubble) is linked
-  to it through `linked` (always set with `Actor.takePartner`, which the scalper overrides to keep a scalper's encounter count as the original's shared byte), and its next selection waits for the linked state to be idle
+  to it through `linked` (always set with `Actor.takePartner`, which the scalper overrides to keep a scalper's encounter count as the original's shared byte), and its next selection waits for the hold state to be idle
   (`whenHoldEnds`). A selection that must not accept a follow-up while it
   runs passes `allowsLinkedFollowup: false` (the mafioso's fast approach does). Spawn linked entities
-  only through `LaunchedSpawn` data in the move, and align with `alignLinkedAnchor`, which applies the
+  only through `LaunchedSpawn` data in the move, and align with `alignPartnerAnchor`, which applies the
   original's one-byte wrap.
 - **Suspension.** A reaction that interrupts an action may set it aside (`setAsideAction`), and the saved
   generator resumes later with its local variables and its pose count intact. So keep progress in

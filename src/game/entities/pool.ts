@@ -141,7 +141,7 @@ export enum Interruption {
 }
 
 /**
- * Where the attack that holds a linked actor stands. Every writer stores one of these four (the
+ * Where the attack that holds a partner stands. Every writer stores one of these four (the
  * original kept them as the bytes 0, 1, 254 and 255 and compared them by order).
  */
 export const HoldState = {
@@ -260,10 +260,10 @@ export interface Entity {
 /** A side of the street. */
 export type OffscreenSide = 'left' | 'right';
 
-/** The actor an entity is linked to; every record has one from the pool's construction on. */
+/** The actor an entity is partnered with; every record has one from the pool's construction on. */
 export function partnerOf(entity: Entity): Entity {
   if (entity.partner === undefined) {
-    throw new Error('The entity is linked to no actor');
+    throw new Error('The entity has no partner');
   }
 
   return entity.partner;
@@ -316,7 +316,7 @@ export class EntityPool {
   constructor(startingPose: Pose) {
     this.items = startingEntities(startingPose);
 
-    // Every record starts linked to, and targeting, the player's place: the first slot, where the
+    // Every record starts partnered with and targeting, the player's place: the first slot, where the
     // player always spawns in play (each stage resets the pool and spawns the player into it first).
     for (const entity of this.items) {
       entity.target = this.player;

@@ -22,7 +22,7 @@ test('a gorilla that keeps its arms swinging does it for the arms of the other g
     game.actors.create(slot),
   );
 
-  // Each arm was linked to an action its linked actor is no longer doing.
+  // Each arm was linked to an action its partner is no longer doing.
   for (const arm of [firstArm, secondArm]) {
     arm.control.partnerIdentity = { kind: 'intent', name: 'swing' };
   }

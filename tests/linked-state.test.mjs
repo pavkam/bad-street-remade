@@ -46,7 +46,7 @@ test('the attacker has moved on once it is idle or acting, not when it let go or
 
 test('an attack is in progress from the moment it begins until it lets go', () => {
   assert.deepEqual(
-    STATES.map((state) => ownerOf(state).linkedActionActive()),
+    STATES.map((state) => ownerOf(state).partnerActionActive()),
     [false, false, true, true],
   );
 });

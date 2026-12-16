@@ -68,7 +68,7 @@ export class KarateGuyActor extends CombatantActor {
   protected *linkedAttack(): ActorSequence {
     const move = moves.linkedAttack;
 
-    if (this.linkedActorAllowsFollowup()) {
+    if (this.partnerAllowsFollowup()) {
       this.face('forward');
       yield this.presentFrame(move.stanceUp);
       yield this.presentFrame(move.steady);
@@ -154,7 +154,7 @@ export class KarateGuyActor extends CombatantActor {
   }
 
   /** Use the target’s last selected action, even while a new request is pending. */
-  linkedActorAllowsFollowup(): boolean {
+  partnerAllowsFollowup(): boolean {
     return (
       this.game.actors.get(partnerOf(this.state).slot)?.control.lastSelection
         ?.allowsLinkedFollowup ?? true
