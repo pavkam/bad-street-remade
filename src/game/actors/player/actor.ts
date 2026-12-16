@@ -1,5 +1,4 @@
 import { streetById } from '../../streets/street.js';
-import { forwardHitReaction } from '../combat/knockback.js';
 import type { ControlSource } from '../../input/controls.js';
 import { ButtonSet } from '../../input/control-button.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -8,7 +7,6 @@ import {
   type ActionSelection,
   ActorSignal,
   Impact,
-  Interruption,
   SpawnBehavior,
 } from '../action.js';
 import type { ActorSequence } from '../actor.js';
@@ -57,6 +55,18 @@ const FAMILY_STRIKES: Record<StrikeFamily, { primary: PlayerMove; secondary: Pla
 };
 
 export class PlayerActor extends CombatantActor {
+  /**
+   * How much momentum the player's jumps have built, 0 to 255. The player is the only actor that
+   * reads it and there is one at a time; the stage start clears it with the actors, and the
+   * scheduler lets it decay every update while the player is in play.
+   */
+  jumpMomentum = 0;
+
+  /** Lets the momentum decay by one update's worth (never below 0). */
+  loseJumpMomentum(decay: number): void {
+    this.jumpMomentum = Math.max(0, this.jumpMomentum - decay);
+  }
+
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
@@ -112,14 +122,12 @@ export class PlayerActor extends CombatantActor {
     }
   }
 
-  override deathResponse(): ActionSelection {
-    return this.select(this.bound(deathAnimation), 'death');
+  protected override *whenDead(): ActorSequence {
+    yield* deathAnimation(this);
   }
 
-  override timeoutResponse(): ActionSelection {
-    return this.select(this.bound(slidingKnockdown), 'timeout', {
-      facingOnRefresh: Facing.Left,
-    });
+  protected override *whenTimedOut(): ActorSequence {
+    yield* slidingKnockdown(this);
   }
 
   /** A reaction to a blow: the player is turned left when the move ends. */
@@ -131,30 +139,13 @@ export class PlayerActor extends CombatantActor {
     return () => move(this);
   }
 
-  /** A street without moves: the attack button knocks the player forward as it does an enemy. */
-  private *knockedForward(): ActorSequence {
-    this.setInterruption(Interruption.ByNothing);
-    yield* forwardHitReaction(this);
-  }
-
   private attackMoveset(): {
     primary: () => ActorSequence;
-    secondary: (() => ActorSequence) | undefined;
+    secondary: () => ActorSequence;
     sweep: boolean;
     risingKick: boolean;
   } {
-    const strikes = streetById(this.game.streets, this.streetId).strikes;
-
-    if (strikes === undefined) {
-      return {
-        primary: () => this.knockedForward(),
-        secondary: undefined,
-        sweep: false,
-        risingKick: false,
-      };
-    }
-
-    const { family, sweep } = strikes;
+    const { family, sweep } = streetById(this.game.streets, this.streetId).strikes;
     const pair = FAMILY_STRIKES[family];
 
     return {
@@ -225,7 +216,7 @@ export class PlayerActor extends CombatantActor {
     }
 
     if (right) {
-      return moveset.secondary ? move(moveset.secondary) : this.noMove(identity);
+      return move(moveset.secondary);
     }
 
     return move(stand);
