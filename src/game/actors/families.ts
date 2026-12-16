@@ -90,7 +90,7 @@ export interface ActorFamily {
   readonly names?: FamilyNames;
   /**
    * The bitmaps of the sheets the family's kinds bring, by the pose's `image` name
-   * (`hopper/walk.bmp`): exactly the pictures its poses name, no more and no fewer.
+   * (`hopper/walk`): exactly the pictures its poses name, no more and no fewer.
    */
   readonly pictures?: Readonly<Record<string, IndexedBitmap>>;
   /**
