@@ -1,5 +1,4 @@
 import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
-import { copyPixels } from '../pixels.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 
@@ -54,8 +53,7 @@ function tileColor(
 }
 
 /**
- * Expand the tile rectangle `area` line by line, into the picture and
- * remember it in the underlay beside it (the street scrolls over it). A tile colour is its own
+ * Expand the tile rectangle `area` line by line into the picture. A tile colour is its own
  * picture value.
  */
 export function renderTileRectangleLines(
@@ -88,8 +86,6 @@ export function renderTileRectangleLines(
         );
       }
     }
-
-    copyPixels(buffers.video, buffers.underlay, destination, destination, width * TILE_WIDTH);
 
     const nextLine = line + 1;
 

@@ -1,8 +1,8 @@
 import type { IndexedBitmap } from '../../resources.js';
 import type { VideoBuffers } from './video-buffers.js';
 
-// The first menu redraw can uncover the title, so initialize the underlay as well.
+// The first menu redraw can uncover the title, so initialize the backdrop as well.
 export function placeTitlePicture(picture: IndexedBitmap, buffers: VideoBuffers): void {
   buffers.video.set(picture.pixels);
-  buffers.underlay.set(picture.pixels);
+  buffers.backdrop.set(picture.pixels);
 }
