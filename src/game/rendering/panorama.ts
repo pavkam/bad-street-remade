@@ -1,4 +1,5 @@
-import { STREET_COLUMN_UNITS, type StreetCamera } from '../world/street-camera.js';
+import { STREET_COLUMN_UNITS } from '../entities/coordinates.js';
+import type { StreetCamera } from '../streets/street-camera.js';
 import { createPicture, fillLines, lineStart, PICTURE_SIZE, unitsToPicture } from './drawing.js';
 import { GameParameters } from '../parameters.js';
 import { PANEL_HEIGHT } from '../ui/hud-layout.js';

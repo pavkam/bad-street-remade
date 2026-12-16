@@ -1,11 +1,18 @@
 import { GameParameters } from '../parameters.js';
 import { RECOVERY_MOVES } from './shared/recovery-moves.js';
 import { partnerOf } from '../entities/pool.js';
-import { FLYING_PIECE_DROPS } from '../world/playfield.js';
 import { requiredAt } from '../required.js';
-import { wrapPage } from '../world/projection.js';
+import { wrapPage } from '../entities/coordinates.js';
 import { Actor, type ActorSequence, type BehaviorFactory } from './actor.js';
 import { BoundaryMode, headingOf } from '../entities/motion-rules.js';
+
+/** The rows a flying piece falls in one step; each step takes one of them at random, by its place here. */
+const FLYING_PIECE_DROPS: readonly number[] = Object.values({
+  quickest: 18,
+  quick: 14,
+  slow: 10,
+  slowest: 6,
+});
 
 /** Shared behavior for this actor family. */
 export abstract class EffectActor extends Actor {

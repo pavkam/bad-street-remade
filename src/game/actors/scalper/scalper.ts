@@ -1,7 +1,7 @@
 import { EntityKind } from '../../entities/kinds.js';
 import { ActorSize } from '../../entities/street-room.js';
 import { ENTER_FROM_LEFT, enterFacingLeftAt } from '../../entities/entry.js';
-import { ENTER_FROM_RIGHT_X } from '../../world/playfield.js';
+import { ENTER_FROM_RIGHT_X } from '../../entities/playfield.js';
 import { companion, enemy } from '../enemy.js';
 import { InvisibleScalperActor, ScalperActor } from './actor.js';
 import { invisibleSheet, sheet } from './poses.js';

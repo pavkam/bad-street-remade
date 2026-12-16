@@ -4,13 +4,15 @@ import { type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { Entity } from '../../entities/pool.js';
 import { Actor, type ActorSequence, type Starts } from '../actor.js';
-import {
-  CARRIER_RIGHT_ENTRY_X,
-  CENTER_BAND_END_X,
-  CENTER_BAND_START_X,
-  CENTER_SIDE_X,
-} from '../../world/playfield.js';
 import { Interruption } from '../../entities/pool.js';
+
+/** The scalper's carrier counts as in the center from this projected x up to (not including) the end. */
+const CENTER_BAND_START_X = 80;
+const CENTER_BAND_END_X = 242;
+/** The player is left of the center when its projected x is below this. */
+const CENTER_SIDE_X = 158;
+/** Where the scalper's carrier re-enters on the right. */
+const CARRIER_RIGHT_ENTRY_X = 479;
 
 /** What decides this enemy's choices (see `GameParameters.enemies`). */
 const choices = GameParameters.enemies.scalper;

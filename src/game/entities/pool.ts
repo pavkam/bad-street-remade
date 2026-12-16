@@ -4,7 +4,7 @@ import { ActorDirection, BoundaryMode, Facing, type MotionUpdates } from './moti
 import { ENTITY_CAPACITY, MAX_ROOM_HOLDERS, PLAYER_SLOT } from './entity-slots.js';
 import { requiredAt } from '../required.js';
 import { GameParameters } from '../parameters.js';
-import { standingRow } from '../world/playfield.js';
+import { standingRow } from './playfield.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose } from '../actors/sheets.js';
 

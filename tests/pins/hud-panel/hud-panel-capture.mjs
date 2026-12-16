@@ -1,4 +1,4 @@
-import { showStageCard } from '../../../dist/game/flow/stage-play.js';
+import { showStageCard } from '../../../dist/game/streets/stage-play.js';
 // Drives the status panel through its calls and records, after each, what it shows (its values,
 // HudShown) and the digest of its rows of the composed picture. Serves hud-panel-values.json and
 // hud-panel-pictures.json; the stage label and the opponent panel serve hud-panel-labels.json and

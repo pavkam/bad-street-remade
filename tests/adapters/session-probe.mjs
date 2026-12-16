@@ -2,7 +2,7 @@
 import './recorded/prop-doubled-lines.mjs';
 import { fontTiles } from '../../dist/game/ui/font.js';
 import { PlayerSession } from '../../dist/game/session/players.js';
-import { StagePlay } from '../../dist/game/flow/stage-play.js';
+import { StagePlay } from '../../dist/game/streets/stage-play.js';
 import { GameInput } from '../../dist/game/input/controls.js';
 import { buttonsOf, maskOf } from './buttons.mjs';
 import { packedFromPoints } from './bcd-score.mjs';

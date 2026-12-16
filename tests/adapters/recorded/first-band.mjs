@@ -3,11 +3,13 @@
 // place; importing this adapter makes every game of the process note the owner's again before each picture
 // (`worldX` 0 when the owner is not free to act, and `y` kept from the last time it was).
 import { EntityMotion } from '../../../dist/game/entities/motion.js';
-import { PROP_ANCHOR_ABOVE_OWNER } from '../../../dist/game/world/playfield.js';
 // Its wrapper of the update must run before this one's: it names the owner.
 import { ownerRecords } from '../../pins/asset-allocation/owner-cells.mjs';
 
 const BYTE = 0xff;
+
+/** How far above its owner's row the recorded anchor lay. */
+export const PROP_ANCHOR_ABOVE_OWNER = 42;
 const bands = new WeakMap();
 
 /** The first band of a game: zero before its first picture. */

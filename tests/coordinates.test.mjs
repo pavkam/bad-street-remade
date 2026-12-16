@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   PAGE_WIDTH,
+  STREET_COLUMN_UNITS,
   WORLD_WIDTH,
   worldCoordinate,
   wrapPage,
-} from '../dist/game/world/projection.js';
+} from '../dist/game/entities/coordinates.js';
 import { PICTURE_SIZE, unitsToPicture } from '../dist/game/rendering/drawing.js';
-import { PREFILL_COLUMNS, STREET_COLUMN_UNITS } from '../dist/game/world/street-camera.js';
+import { PREFILL_COLUMNS } from '../dist/game/streets/street-camera.js';
 
 // The one bridge from world to picture: spaces, wraps, and the sprite anchor.
 test('page and world coordinates wrap, also below zero', () => {

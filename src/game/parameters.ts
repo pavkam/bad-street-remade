@@ -228,7 +228,7 @@ const parameters = {
     /**
      * Each wait of the table lasts this many scene updates; a key or fire is checked between waits.
      * The table waits this length after name entry (session/high-scores.ts) and after the demo
-     * (flow/attract-demo.ts).
+     * (lobby/attract-demo.ts).
      */
     waitUpdates: 3,
   },
