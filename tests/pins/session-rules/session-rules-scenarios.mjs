@@ -7,6 +7,7 @@ import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-rest
 import { trackCompletion } from '../../adapters/stage-completion.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import '../../adapters/recorded/edge-mask-row.mjs';
 import { planeWithText } from '../../adapters/recorded/planes-of-text.mjs';
 import {
   additionOf,
