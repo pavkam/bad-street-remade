@@ -469,8 +469,3 @@ export function trackStoppedHeading(motion) {
     stop(entity);
   };
 }
-
-/** The motion as the original held it: [the heading flag, the rate]. */
-export function recordedMotion(entity) {
-  return [entity.motion.speed < 0, Math.abs(entity.motion.speed)];
-}

@@ -46,6 +46,8 @@ function horizontalExtent(
   near: number,
   far: number,
 ): HorizontalExtent {
+  // The ring is cut at the seam (`HIT_SEAM_X`): an extent that straddles it never matches, so a blow
+  // cannot land across it.
   let origin = worldCoordinate(projectedX - HIT_SEAM_X);
 
   if (mirrored) {
@@ -80,6 +82,8 @@ export class EntityGeometry {
 
   /** The same offset wrapped to the page, as the original stores it. */
   mirrorShift(standing: Standing, pose: Pose | undefined): number {
+    // A negative offset is stored as a byte (-4 is 252), and the sums that follow rely on that: a mirrored
+    // actor's anchors come out on the other side of its picture, as in the original.
     return wrapPage(this.mirrorOffset(standing, pose));
   }
 
@@ -97,6 +101,7 @@ export class EntityGeometry {
         ? SIZE_MEASURES[heldStanding(actor).size].width
         : this.frameAnchor(pose);
 
+    // A byte: the pose that is no pose (the original's frame FF) has anchor 384, which reads as 128.
     return wrapPage(width);
   }
 
@@ -142,12 +147,15 @@ export class EntityGeometry {
     reach: InteractionDefinition,
   ): boolean {
     const hurt = this.frameDefinition(target.seen.pose).hurt;
-    const floorDistance = wrapPage(hurt.floor);
-    const ceilingDistance = wrapPage(hurt.ceiling);
+    // A pose sheet states floor and ceiling in 0 to 255 (checked where the sheet is built).
+    const floorDistance = hurt.floor;
+    const ceilingDistance = hurt.ceiling;
     const ground = target.seen.groundRow;
     const lowEdge = wrapPage(ground - floorDistance);
     const highEdge = wrapPage(ground - ceilingDistance - (ground >= floorDistance ? 1 : 0));
     const attackerGround = attacker.seen.groundRow;
+    // An attacker high on the page (ground row under 86) has its reach top wrap to the page's bottom;
+    // the crossing branch below then tests both ends of the row space.
     const reachTop = wrapPage(reach.height + attackerGround);
     const reachBottom = wrapPage(reach.heightBottom + attackerGround);
 

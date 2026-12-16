@@ -1,7 +1,6 @@
 import { moves } from './moves.js';
 import type { JumpArc, JumpArcs } from '../shared/types.js';
 import { GameParameters } from '../../parameters.js';
-import { wrapPage } from '../../world/projection.js';
 import { ActorSignal } from '../action.js';
 import type { SoundCueId } from '../../audio/sound-cues.js';
 import type { ActorSequence } from '../actor.js';
@@ -100,14 +99,18 @@ export function* swing(
   yield player.presentFrame(round.recover);
 }
 
-/** Raises the player for the jump kick's hit window, wrapping within a page. */
+/**
+ * Moves the player by the jump kick's rise for the hit window. Plain arithmetic: a jump kick starts
+ * on the floor row (236, where every move ends) and its launch lifts the player 44 rows (to 192),
+ * so the window lies at 224 and the way back at 192, never past either end of the page.
+ */
 export function riseForKick(player: PlayerActor): void {
-  player.state.y = wrapPage(player.state.y + GameParameters.jump.kickRise);
+  player.state.y += GameParameters.jump.kickRise;
 }
 
-/** Brings the player back down after the jump kick's hit window. */
+/** Brings the player back after the jump kick's hit window. */
 export function descendFromKick(player: PlayerActor): void {
-  player.state.y = wrapPage(player.state.y - GameParameters.jump.kickRise);
+  player.state.y -= GameParameters.jump.kickRise;
 }
 
 /** Whether the jump has built up less momentum than a long jump needs. */

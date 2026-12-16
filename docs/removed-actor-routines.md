@@ -821,3 +821,17 @@ Removed: `src/game/entities/artwork-rules.ts` (whole file): `ArtworkVariant` and
 Trace: `tests/street-room-rule.test.mjs` enumerates every set of holders a play can reach (3,686 over the five slots) against every request and holds the rule in sizes and places to the answer the footprints gave: 0 differences (the swaps too). No TypeScript writer and no original callback or table entry selected a variant that the sizes do not name, apart from the two the earlier entry above removed (the lower band and the three columns), which `tests/adapters/recorded/recorded-variants.mjs` still builds as test-only sizes so the pins that sweep the ten recorded numbers keep running through the game's room. A refused spawn is dropped for an ordinary or tall size and waits for the others; the recordings show 36 dropped spawns, every one while the motorcyclist held the street (28 ordinary, 8 tall).
 
 Pins: the recorded numbers 0 to 9 and 255 of the fixtures are mapped to and from sizes and places by the adapters (`recorded-variants.mjs`, `recorded-entity.mjs`, `legacy-names.mjs`, the yield and lifecycle traces for `replaceAsset`, now `changeSize`); no fixture was touched. Restore with `git show <the commit before>:src/game/entities/artwork-rules.ts`. Commit: the one that carries this entry.
+
+## Wraps the data cannot reach are plain arithmetic (#1113)
+
+Removed: `wrapPage` and `asSigned` at five places, and `asSigned` itself (`wrapStep` holds its one line). Writers and readers, from the data of the shipped game (pose anchors 24 to 96, artwork widths 48 and 96, thrown offsets 0 to 48, enemy reach 54 to 64, hurt floors and ceilings 0 to 254):
+
+- `Actor.launch`, left-facing offset: `width - xOffset - width2` lies between -96 and 96, and `wrapPage` then `asSigned` is the identity on -128 to 127, so the pair is the sum. Facing right the offset is 0 to 48.
+- `isPlayerWithinMarginalReach`: `enemyReach + 16` is at most 80.
+- `overlapsEntityInteractionVertically`: the hurt floor and ceiling of every pose are checked where the sheet is built (`poseSheet` refuses one outside 0 to 255, naming the pose), so the wraps of the two cannot change them.
+- `snapshotEntityGeometryAndFacing`: `onFloorLine` is set only for the player standing on the floor row (236), so the ground row is 227.
+- `riseForKick` / `descendFromKick`: a jump kick starts on the floor row (every move ends there), the launch lifts the player 44 rows to 192, the window is 224 and the way back 192.
+
+The inline modulo of `scrollActorsLeft` is `wrapPage` now: both give the same value for a scroll under 256 units. The probe over every gameplay and camera replay (both profiles) saw none of these wraps change a value; pins and tapes are unchanged except that `geometry.json` holds an actor on the floor line on the floor row (its chains re-recorded from the code before the change, the commit before this one).
+
+Kept although the shipped poses never reach it: `measureFarAnchor` wraps its anchor, because the pose that is no pose (the original's frame FF, `UNINITIALIZED_POSE_GEOMETRY`, used while an entity's artwork changes) has anchor 384, which reads as 128; the probe's first reading said 96 at most and the pin (which draws that frame) showed it wrong.

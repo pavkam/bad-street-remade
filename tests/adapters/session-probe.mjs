@@ -366,10 +366,6 @@ export function boundaryResponseHeldOf(renderer) {
   return Number(renderer.response.streetEdgeHeld);
 }
 
-export function holdBoundaryResponse(renderer) {
-  renderer.response.holdStreetEdge();
-}
-
 export function propDoubledLinesOf(renderer) {
   return Number(renderer.propDoubledLines);
 }
