@@ -14,7 +14,7 @@ export class MotorcyclistActor extends EffectActor {
     }
   }
 
-  override impactResponse(impact: Impact): ActionSelection {
+  override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Light:
         return this.select(this.impact.bind(this), 'impact:Light', {

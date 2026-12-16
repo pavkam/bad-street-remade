@@ -333,9 +333,9 @@ All enemy families share one base class, `Actor` (`src/game/actors/actor.ts`), r
 
 - **Hooks:** `initialBehavior`, `impactResponse`, `signalResponse`, `deathResponse`, `timeoutResponse`.
 
-`initialBehavior(mode)` is what the enemy does when it appears. The other four answer a hit, a signal from another actor (a blast, a throw release), the loss of all stamina and the stage timer running out; each returns the action to take.
+`initialBehavior(mode)` is what the enemy does when it appears. The other four answer a hit, a signal from another actor (a blast, a throw release), the loss of all stamina and the stage timer running out; each returns the action to take. `impactResponse` and `signalResponse` return nothing for what the actor does not react to: a blow of that kind passes through it, and a signal changes nothing.
 
-A `CombatantActor` supplies all four; an `Actor` or `EffectActor` that leaves one out silently lands and refreshes when it happens, so a family that can be hit must write `impactResponse`.
+A `CombatantActor` supplies all four; an `Actor` or `EffectActor` that leaves out `impactResponse` or `signalResponse` does not react to any (it cannot be hit), and one that leaves out `deathResponse` or `timeoutResponse` lands and refreshes when it happens.
 
 **Verbs** (you call them from a behaviour; one line each, grouped by what they do). A verb returns nothing, or a flag, unless it says it returns a scheduling signal to `yield`.
 

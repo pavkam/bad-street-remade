@@ -314,6 +314,11 @@ function recordedIdentity(identity) {
 /** The arguments of a call as they were recorded: the pose a linked anchor lines up with was the player's pose number. */
 /** A selection did not say what may interrupt it when the pins were recorded. */
 function withoutInterruption(key, value) {
+  if (key === 'behavior' && value && typeof value === 'object' && !('acceptsRequest' in value)) {
+    // Every selection that was started said so: a selection that did not react was never one.
+    return { acceptsRequest: true };
+  }
+
   return key === 'interruption' ? undefined : value;
 }
 
@@ -321,6 +326,11 @@ function recordedArguments(name, args) {
   if (name === 'react') {
     // The options (setAside) did not exist when the pins were recorded: the reaction's test saved the action.
     return args.slice(0, 3);
+  }
+
+  if (name === 'beginBehavior') {
+    // A started behavior was the one of a selection, which said that it accepted a request.
+    return args.map(() => ({ acceptsRequest: true }));
   }
 
   if (name === 'chance') {

@@ -1,7 +1,6 @@
 import { moves } from './moves.js';
 import { tuning } from './tuning.js';
 import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
-import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
@@ -23,12 +22,10 @@ export class GorillaActor extends CombatantActor {
     }
   }
 
-  override impactResponse(impact: Impact): ActionSelection {
+  override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Lift:
-        return this.unsupportedResponse('impact:Lift', {
-          facingOnRefresh: Facing.Left,
-        });
+        return undefined;
       default:
         return super.impactResponse(impact);
     }
