@@ -1,4 +1,5 @@
 import { GameParameters } from '../../parameters.js';
+import { STREET_LINE_ROW } from '../../world/playfield.js';
 import { moves } from './heart-moves.js';
 import { type ActionSelection, Interruption } from '../action.js';
 import type { ActorSequence } from '../actor.js';
@@ -72,9 +73,9 @@ export class FlyingHeartActor extends EffectActor {
     }
   }
 
-  /** Whether the actor is past row 70, the height at which a thrown pickup turns. */
+  /** Whether the actor has dropped below the height at which a thrown pickup turns. */
   isPastPickupTurnHeight(): boolean {
-    return this.state.y > GameParameters.effects.pickupTurnRow;
+    return STREET_LINE_ROW - this.state.y < GameParameters.effects.pickupTurnHeight;
   }
 
   restorePlayerHealth(): void {

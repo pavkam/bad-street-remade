@@ -6,7 +6,6 @@ import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { GREEN_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
-import { percent } from '../game/streets/progress.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 import {
@@ -37,12 +36,12 @@ export const eighthStreet = {
 export type EighthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 
 const landmarks = {
-  bulldogAmbush: { name: 'Bulldog ambush', at: percent(31.61) },
-  grannyAndRepeatedMafiosi: { name: 'Granny and repeated mafiosi', at: percent(37.36) },
-  karateFight: { name: 'Karate fight', at: percent(45.98) },
-  repeatedMafioso: { name: 'Repeated mafioso', at: percent(68.97) },
-  karatePairFight: { name: 'Karate pair fight', at: percent(80.46) },
-  karateTrio: { name: 'Karate trio', at: percent(94.83) },
+  bulldogAmbush: { at: { percent: 31.61 } },
+  grannyAndRepeatedMafiosi: { at: { percent: 37.36 } },
+  karateFight: { at: { percent: 45.98 } },
+  repeatedMafioso: { at: { percent: 68.97 } },
+  karatePairFight: { at: { percent: 80.46 } },
+  karateTrio: { at: { percent: 94.83 } },
 } as const satisfies Record<string, StreetLandmark>;
 
 const opening: Stretch = function* (scene) {

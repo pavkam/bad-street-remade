@@ -10,5 +10,5 @@ export const ENTITY_CAPACITY = 5;
  */
 export const PLAYER_SLOT = 0;
 
-/** At most this many actors may hold shared-variant artwork at once; a spawn waits otherwise. */
-export const MAX_SHARED_ASSET_OWNERS = 2;
+/** The street has room for this many actors that use it; a spawn waits otherwise. */
+export const MAX_ROOM_HOLDERS = 2;

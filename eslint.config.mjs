@@ -5,7 +5,13 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 import jsdoc from 'eslint-plugin-jsdoc';
 
-const maintainedFiles = ['src/**/*.ts', 'tests/**/*.mjs', 'tools/*.mjs', '*.mjs'];
+const maintainedFiles = [
+  'src/**/*.ts',
+  'examples/**/*.ts',
+  'tests/**/*.mjs',
+  'tools/*.mjs',
+  '*.mjs',
+];
 
 export default tseslint.config(
   {
@@ -13,10 +19,16 @@ export default tseslint.config(
   },
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   { ...js.configs.recommended, files: maintainedFiles },
-  ...tseslint.configs.strictTypeChecked.map((config) => ({ ...config, files: ['src/**/*.ts'] })),
-  ...tseslint.configs.stylisticTypeChecked.map((config) => ({ ...config, files: ['src/**/*.ts'] })),
+  ...tseslint.configs.strictTypeChecked.map((config) => ({
+    ...config,
+    files: ['src/**/*.ts', 'examples/**/*.ts'],
+  })),
+  ...tseslint.configs.stylisticTypeChecked.map((config) => ({
+    ...config,
+    files: ['src/**/*.ts', 'examples/**/*.ts'],
+  })),
   {
-    files: ['src/**/*.ts'],
+    files: ['src/**/*.ts', 'examples/**/*.ts'],
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
       globals: globals.browser,
@@ -45,31 +57,24 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
-    files: [
-      'src/game/actors/**/*.ts',
-      'src/game/levels/appearance.ts',
-      'src/game/rendering/scene/colors.ts',
-      'src/game/random.ts',
-      'src/game/input/keyboard.ts',
-      'src/game/clock.ts',
-    ],
+    // Every number in the code has a name that says what it is in the game, or sits beside its key in
+    // authored data. The folders not yet cleaned are listed in `ignores`; the list only shrinks.
+    files: ['src/**/*.ts'],
+    ignores: ['src/game/ui/**'],
     rules: {
       '@typescript-eslint/no-magic-numbers': [
         'error',
-        { ignore: [-1, 0, 1, 2], ignoreArrayIndexes: true, ignoreNumericLiteralTypes: true },
+        {
+          ignore: [-1, 0, 1, 2],
+          ignoreArrayIndexes: true,
+          ignoreNumericLiteralTypes: true,
+          ignoreEnums: true,
+          ignoreReadonlyClassProperties: true,
+          ignoreDefaultValues: true,
+          ignoreTypeIndexes: true,
+        },
       ],
     },
-  },
-  {
-    // A family's authored declarations (poses, moves, spawn) are numbers by nature, like src/data.
-    files: [
-      'src/game/actors/*/poses.ts',
-      'src/game/actors/*/*moves.ts',
-      'src/game/actors/*/spawn.ts',
-      'src/game/actors/*/hits.ts',
-      'src/game/actors/interactions.ts',
-    ],
-    rules: { '@typescript-eslint/no-magic-numbers': 'off' },
   },
   prettier,
   {

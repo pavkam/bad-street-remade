@@ -126,6 +126,31 @@ records it again; `npm run verify:reference` compares the captures it makes anyw
 - **Level 5 checkpoint-2 street patch**: the `clear-5` search found that the candidate painted beyond the street picture at the checkpoint-2 patch. It was fixed (board #375: the street scenery repeats past the art) and `clear-5` now matches the original in both profiles.
 - Coverage is of the exercised routes. Other fights, drops and orders of events are covered only to the extent that these tapes and the 52 camera routes reach them.
 
+## Approved departures from the original
+
+Where the game shows or scores something other than the original on purpose, it is listed here, with the
+date of the approval; every other difference is a bug. A departure has its own test table, and the rest
+of what it touches stays pinned.
+
+- **Player two's time bonus** (task #734, approved by Alex on 2026-12-16). The score is a plain number.
+  In the original an extra life earned inside the stage-end time bonus (fewer than five lives) hands the
+  tens addition the tile index of the cell left of the new lives bar: 0x50 for player one, which adds
+  5,000 points; 109 (0x6d) for player two, which added 7,300 points and left places above nine, a stray
+  glyph, in the score. Both players now get 5,000. Proof: `tests/score-places.test.mjs` compares the game
+  with the byte-wise original (`tests/adapters/bcd-score.mjs`) for every score and a spread of awards and
+  time bonuses, and for player two in every case outside the corner; the corner is the table in
+  `tests/pins/time-bonus/time-bonus-departures.mjs` (57,304 becomes 55,004, 107,304 becomes 105,004,
+  114,600 becomes 110,000). The pins `timeBonusOutsideCorner` and `hudScoreDecimal` in
+  `tests/fixtures/session-rules.json` hold every row outside the corner (digests computed from commit
+  2235a630, before the change). Provenance: the executable's time-bonus loop; the lives redraw and its cell.
+- **Frames of the whole-frame composition** (approved 2026-12-16). Four stage frames of two tapes show
+  another picture than the original, listed in `tests/replays/composition-exceptions.mjs`: frame 305 of
+  `death-6-cp1` (a sprite crossing the top of a repaint box restarts its doubled lines there; 152 pixels)
+  and frames 651 to 653 of `death-8-deep` (a doubled sprite line on the last row of a repaint rectangle
+  is painted off screen and shows after a later scroll; 262 to 286 pixels). The gates leave out only the
+  picture digests of the 32-frame interval holding a listed frame; state, random draws and sound are
+  compared as before.
+
 ## Outside the browser profile
 
 Not claimed and not tested: exact DOS random number sequences, counter overflow, analog speaker
@@ -156,9 +181,12 @@ These rules look odd but are verified; each is a named rule in `src/game/session
 - **Stage counter.** Two digits, wrapping to 0 after 99; the street's time limit, a whole number of seconds from 1 to 999
   (the clock panel has three digits), counts down from its value minus the checkpoint penalty (0, 30, 40, 60),
   at least 30 seconds (`GameParameters.stage`).
-- **Time bonus and lives bar.** The lives-bar redraw feeds its cell into the tens addition, so player two
-  with five lives ends 49,999 points / 2 lives / 1 s at 57,304 and player one at 55,004
-  (`tests/pins/time-bonus/time-bonus-cases.mjs`).
+- **Time bonus and lives bar.** An extra life earned during a ones addition (with fewer than five lives)
+  redraws the lives bar, restarts the rounds at the lives drawn and adds 5,000 points on top of the
+  tens addition, for both players (`LivesBarRedrawRule` in `session/score.ts`). The original gave
+  player one that (the cell left of the bar, 0x50), and player two 7,300 and a stray glyph: see
+  [Approved departures](#approved-departures-from-the-original). The cases are in
+  `tests/pins/time-bonus/time-bonus-cases.mjs`; the ones that departed are in `time-bonus-departures.mjs`.
 - **Player spawn record.** The 20 spawn bytes per player the original keeps (`g_0000_7860`, `g_0000_7874`)
   are only swapped and cleared, never read; the game no longer holds them and the pins keep them (see
   [removed-actor-routines](removed-actor-routines.md)).
@@ -224,7 +252,8 @@ against every recording and removes both copies. It takes tens of minutes, longe
 machine, run it under one lock so two references do not compete for the CPU, for example
 `/usr/bin/lockf -t 7200 /tmp/badstr-reference.lock npm run verify:reference`; the lock is a convention of
 shared machines, not part of the project. GitHub Actions runs `npm run verify`,
-`npm run test:e2e:browser` and `npm run verify:reference` (`.github/workflows/verify.yml`).
+`npm run check:pictures` and `npm run test:e2e:browser` on every push (`.github/workflows/verify.yml`), and
+`npm run verify:reference` when the recordings or their tools change and once a week (`.github/workflows/original.yml`).
 
 New expectation data is recorded from the original (pixels, state, random requests) and from the tag's frozen controller (clock, presentations, speaker requests), never regenerated from the candidate: add the tape to
 the registry, record it with `capture.mjs` in a disposable tag clone, merge the new keys, and confirm that

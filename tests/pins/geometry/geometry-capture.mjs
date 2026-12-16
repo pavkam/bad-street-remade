@@ -2,6 +2,7 @@ import { RECORDED_INTERACTIONS } from '../../adapters/recorded/hit-numbers.mjs';
 // Serves geometry.json: entity geometry, movement and render geometry decisions, mapped through adapters/recorded-entity.mjs.
 import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { projectedFromPixels } from '../../adapters/recorded/projected.mjs';
+import { recordedFirstBand } from '../../adapters/recorded/first-band.mjs';
 import {
   recordedInteractionFar,
   recordedInteractionNear,
@@ -10,6 +11,7 @@ import { poseOfRecordedFrame, setRecordedFrames } from '../../adapters/recorded/
 import { createHash } from 'node:crypto';
 import { setRecordedHeightFrame } from '../../adapters/recorded/recorded-height.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
+import { SIZE_MEASURES } from '../../../dist/game/entities/street-room.js';
 import { edgeOwnerState, FULL_CELLS, ownerCell } from '../asset-allocation/owner-cells.mjs';
 import {
   recordedEntity,
@@ -19,7 +21,7 @@ import {
   trackStoppedHeading,
 } from '../../adapters/recorded/recorded-entity.mjs';
 import { recordedLane, variantAt } from '../../adapters/recorded/recorded-variants.mjs';
-import { FLOOR_ROW, LANE_BAND_HEIGHT } from '../../../dist/game/world/playfield.js';
+import { FLOOR_ROW, PROP_ANCHOR_ABOVE_OWNER } from '../../../dist/game/world/playfield.js';
 import { boundaryResponseHeldOf, responseCountOf } from '../../adapters/session-probe.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed
@@ -83,10 +85,10 @@ function randomizeEntities(game, random) {
   // the baseline of its recorded lane a band lower (the game's variants hang a set height above the street line).
   const laneBaselines = [random(256), random(256), random(256), random(256)];
 
-  entities.groundRowOf = (artwork) =>
-    artwork.hangsAbove === undefined
+  entities.groundRowOf = (standing) =>
+    SIZE_MEASURES[standing.size].hangsAbove === undefined
       ? FLOOR_ROW
-      : (laneBaselines[recordedLane(artwork)] + LANE_BAND_HEIGHT) & 255;
+      : (laneBaselines[recordedLane(standing)] + PROP_ANCHOR_ABOVE_OWNER) & 255;
 
   for (const actor of entities.items) {
     setRecorded(actor, 'role', random(4) === 0 ? 255 : random(20));
@@ -123,7 +125,7 @@ function randomizeEntities(game, random) {
     setRecordedFrames(actor, { geometry, rendered: frame(random) });
     actor.seen.facing = random(2);
     actor.facing = random(2);
-    actor.artwork = variantAt(random(10));
+    actor.standing = variantAt(random(10), actor.role);
     setRecordedHeightFrame(actor, pick(random, [0, 3, 12, 36, random(40)]));
 
     // The floor line is the player's own and the readers compute it from the artwork and the row
@@ -183,9 +185,9 @@ function state(game) {
     recordedInteractionFar(entities),
     entities.playerAnchorAtSnapshot,
     edgeOwnerState(game),
-    renderer.firstBandX,
+    recordedFirstBand(renderer.firstBandWorldX).firstBandX,
     renderer.firstBandY,
-    Number(renderer.firstBandPastPage),
+    Number(recordedFirstBand(renderer.firstBandWorldX).firstBandPastPage),
     responseCountOf(renderer),
     boundaryResponseHeldOf(renderer),
   ]);
@@ -220,7 +222,7 @@ const ACTIONS = {
   advanceMotion: (game) => game.motion.advanceEntityHorizontalMotionAndFacing(),
   snapshotGeometry: (game) => game.motion.snapshotEntityGeometryAndFacing(),
   projectPositions: (game) => game.motion.updateProjectedEntityPositions(),
-  renderGeometry: (game) => game.renderPreparation.prepareEntitiesForRendering(),
+  renderGeometry: (game) => game.scene.prepareEntitiesForRendering(),
 };
 
 /** Hit extents of the frame an interaction would test, facing right with the actor at the origin. */

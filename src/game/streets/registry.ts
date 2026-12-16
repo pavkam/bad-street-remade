@@ -3,6 +3,7 @@ import type { StreetDefinition, StreetScenario } from './definition.js';
 import { Encounter } from './encounter.js';
 import { Ink } from '../rendering/palette.js';
 import { hudLayout } from '../ui/hud-layout.js';
+import { DECIMAL_BASE } from '../encoding.js';
 
 /** Street zero precedes the first playable street; it has no encounter script. */
 const STARTUP_STREET_DEFINITION = {
@@ -26,7 +27,7 @@ const STARTUP_STREET_DEFINITION = {
 } as const satisfies StreetDefinition;
 
 /** The longest time limit the clock panel can show: all its digit cells at nine. */
-const LONGEST_TIME_LIMIT_SECONDS = 10 ** hudLayout.timer.digits - 1;
+const LONGEST_TIME_LIMIT_SECONDS = DECIMAL_BASE ** hudLayout.timer.digits - 1;
 
 /**
  * The streets a game can play and how they follow one another. Progression is the `nextId` of

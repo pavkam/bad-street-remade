@@ -4,8 +4,8 @@ import type { ActorFamily } from './game/actors/families.js';
 export interface IndexedBitmap {
   readonly width: number;
   readonly height: number;
+  /** One palette index per pixel (`assets/graphics/palette.json`), row by row. */
   readonly pixels: Uint8Array;
-  readonly palette: readonly number[];
 }
 
 /** Shared character, interface and sprite pictures in their visible pixel order. */
@@ -14,16 +14,14 @@ export interface GameArtwork {
   glyphs: readonly IndexedBitmap[];
   splash: Uint8Array;
   title: IndexedBitmap;
-  /** Every pose's picture, by the pose's image name (`player/walk-wide.bmp`). */
+  /** Every pose's picture, by the pose's image name (`player/walk-wide`). */
   sprites: ReadonlyMap<string, IndexedBitmap>;
 }
 
-/** Where one picture's pixels are in the blob of a built module, and its size and palette. */
+/** Where one picture's pixels are in the blob of a built module, and its size. */
 export interface PictureEntry {
   readonly width: number;
   readonly height: number;
-  /** An index into the module's `palettes`. */
-  readonly palette: number;
   /** The first pixel's place in `data`. */
   readonly offset: number;
 }
@@ -31,7 +29,6 @@ export interface PictureEntry {
 /** What the build emits for a set of pictures (tools/picture-pack.mjs): one blob and where to find things in it. */
 export interface BuiltPictures {
   readonly data: Uint8Array;
-  readonly palettes: readonly (readonly number[])[];
 }
 
 /** The pictures of the build's artwork module: the shipped game (tools/shipped-artwork.mjs). */
@@ -53,7 +50,6 @@ function pictureOf(module: BuiltPictures, entry: PictureEntry): IndexedBitmap {
     width: entry.width,
     height: entry.height,
     pixels: module.data.subarray(entry.offset, entry.offset + entry.width * entry.height),
-    palette: module.palettes[entry.palette] ?? [],
   };
 }
 

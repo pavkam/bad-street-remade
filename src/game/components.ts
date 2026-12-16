@@ -12,7 +12,6 @@ import { EntityAssets } from './entities/assets.js';
 import { ActorScheduler } from './actors/scheduler.js';
 import { EntityGeometry } from './entities/geometry.js';
 import { EntityMotion } from './entities/motion.js';
-import { RenderPreparation } from './rendering/scene/render-preparation.js';
 import { EntityFrames } from './entities/frames.js';
 import { StreetCamera } from './world/street-camera.js';
 import { StageDirector } from './world/stage.js';
@@ -62,7 +61,6 @@ export class GameComponents {
   };
 
   readonly frames: EntityFrames;
-  readonly renderPreparation: RenderPreparation;
   readonly motion: EntityMotion;
   readonly geometry: EntityGeometry;
   /** The tables the actor families make, and the values actors of a kind share; see Cast. */
@@ -171,11 +169,6 @@ export class GameComponents {
     };
     this.actors.supply(this.actorContext);
     this.motion = new EntityMotion(this.entities, this.geometry, this.renderer);
-    this.renderPreparation = new RenderPreparation({
-      entities: this.entities,
-      motion: this.motion,
-      renderer: this.renderer,
-    });
     this.stage = new StageDirector({
       entities: this.entities,
       streets: this.streets,
@@ -210,7 +203,9 @@ export class GameComponents {
       background: this.background,
       camera: this.camera,
       renderer: this.renderer,
-      renderPreparation: this.renderPreparation,
+      entities: this.entities,
+      room: this.entityAssets.room,
+      motion: this.motion,
     });
   }
 }

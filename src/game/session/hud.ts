@@ -1,4 +1,4 @@
-import { ArtworkVariant } from '../entities/artwork-rules.js';
+import { ActorSize, isSize } from '../entities/street-room.js';
 import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
 import { type DrawnLivesBar, HudView } from '../ui/hud-view.js';
 import { screenText, type ScreenTextContext } from '../ui/screen-text.js';
@@ -161,7 +161,7 @@ export class GameHud {
     }
 
     for (const entity of this.game.entities.enemies()) {
-      if (entity.artwork === ArtworkVariant.Prop || entity.artwork === ArtworkVariant.UpperBand) {
+      if (isSize(entity.standing, ActorSize.Prop, ActorSize.Wide, ActorSize.Bubble)) {
         continue;
       }
 

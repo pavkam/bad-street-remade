@@ -4,7 +4,7 @@ import { SpawnBehavior } from '../action.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { step } from '../shared/frames.js';
 import { attackSheet, sheet } from './poses.js';
-import { AssetVariantId } from '../shared/combat-moves.js';
+import { ReactionSize } from '../shared/combat-moves.js';
 
 const attackPoses = attackSheet.poses;
 
@@ -15,20 +15,21 @@ const LEAP_FLIGHT = {
   crouch: step(poses.LeapExtended, { ground: true }),
   tuck: step(poses.LeapTucked),
   /** Rises fast, then slows to the top of the arc. */
-  ascent: [-19, -10, -6, -3, -2, 0].map((shift) => step(poses.LeapTucked, { shift })),
+  // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per update
+  ascent: [19, 10, 6, 3, 2, 0].map((shift) => step(poses.LeapTucked, { shift })),
   descent: [
     step(poses.Landing),
-    step(poses.Landing, { shift: 2 }),
-    step(poses.Landing, { shift: 3 }),
-    step(poses.Landing, { shift: 6 }),
-    step(poses.Landing, { shift: 10 }),
+    step(poses.Landing, { shift: -2 }),
+    step(poses.Landing, { shift: -3 }),
+    step(poses.Landing, { shift: -6 }),
+    step(poses.Landing, { shift: -10 }),
     step(poses.Landing, { ground: true }),
     step(poses.WalkTall),
   ],
   touchdown: step(poses.WalkTall),
   landingCue: SoundCueId.Landing,
-  leapVariant: AssetVariantId.Narrow,
-  restoreVariant: 'previous',
+  leapSize: ReactionSize.Narrow,
+  restoreSize: 'previous',
 } as const;
 
 /** Gorilla moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
@@ -56,7 +57,7 @@ export const moves = {
       preset: SpawnPreset.GorillaAttack,
       behavior: SpawnBehavior.LinkedAttack,
       xOffset: 48,
-      yOffset: -41,
+      yOffset: 41,
       inheritFacing: true,
     },
   },
@@ -68,14 +69,14 @@ export const moves = {
       preset: SpawnPreset.GorillaAttack,
       behavior: SpawnBehavior.Default,
       xOffset: 24,
-      yOffset: -49,
+      yOffset: 49,
       inheritFacing: true,
     },
     recover: step(poses.KnuckleStand),
   },
   walk: {
     stride: [
-      step(poses.WalkBent, { hold: 3, shift: -2, speed: 3.0 }),
+      step(poses.WalkBent, { hold: 3, shift: 2, speed: 3.0 }),
       step(poses.KnuckleStand, { hold: 3, ground: true }),
       step(poses.WalkTall, { hold: 3 }),
     ],
@@ -89,6 +90,6 @@ export const moves = {
     holdFirst: step(attackPoses.ArmLevel, { hold: 2 }),
     reachSecond: step(attackPoses.ArmRaised),
     holdSecond: step(attackPoses.ArmRaised, { hold: 2 }),
-    hit: { definition: InteractionId.Arms, anchor: null },
+    hit: { definition: InteractionId.Arms, contactAhead: null },
   },
 } as const;

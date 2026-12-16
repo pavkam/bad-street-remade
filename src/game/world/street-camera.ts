@@ -21,7 +21,7 @@ type FollowSpeed = (typeof Follow)[keyof typeof Follow];
 /** World columns include the 40-column entry prefill. Steps and phases are measured in world units. */
 export class StreetCamera {
   worldColumn = 0;
-  stepUnits: 0 | 1 | 2 | 3 | 4 | 8 = 0;
+  stepUnits = 0;
   private phaseUnits = 0;
   requestedUnitsPerUpdate: FollowSpeed = Follow.Still;
 

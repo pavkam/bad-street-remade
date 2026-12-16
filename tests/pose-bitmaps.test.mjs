@@ -17,10 +17,7 @@ function opaqueBox(file) {
     width,
     height: rows,
     pixels,
-  } = decodeIndexedPng(
-    new Uint8Array(readFileSync(new URL(file.replace(/\.bmp$/, '.png'), SPRITES))),
-    file,
-  );
+  } = decodeIndexedPng(new Uint8Array(readFileSync(new URL(`${file}.png`, SPRITES))), file);
   const box = { left: width, right: -1, top: rows, bottom: -1 };
 
   for (let row = 0; row < rows; row++) {

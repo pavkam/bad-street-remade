@@ -12,17 +12,26 @@ import { PlayingPart, type VoiceSignal } from './part.js';
 import { NOISE_BURST_MILLISECONDS } from './impact-noise.js';
 import { type GameSpeaker, VoiceEnvelope } from './speaker.js';
 
-/** The score has three voices; each has a music track and an effect track. */
-type Voice = 0 | 1 | 2;
+/**
+ * The score has three voices, named for what the street theme plays on each: its tracks in this
+ * order. An effect's tracks sit in the same three seats; each seat has a music part and an effect part.
+ */
+const VOICE_NAMES = ['arpeggio', 'pulse', 'melody'] as const;
 
-type Voices<T> = readonly [T, T, T];
+type Voice = (typeof VOICE_NAMES)[number];
 
-/** Voices step from the highest so the lead voice, which the others follow, advances last. */
-const VOICE_STEP_ORDER = [2, 1, 0] as const satisfies readonly Voice[];
-/** The speaker alternates between the music's outer voices; the inner voice never drives it. */
-const OUTER_VOICES = { first: 0, last: 2 } as const;
+type Voices<T> = Readonly<Record<Voice, T>>;
 
-type OuterVoice = (typeof OUTER_VOICES)[keyof typeof OUTER_VOICES];
+function voicesOf<T>(make: (voice: Voice) => T): Voices<T> {
+  return { arpeggio: make('arpeggio'), pulse: make('pulse'), melody: make('melody') };
+}
+
+/** Voices step from the melody back, so the arpeggio, the lead the others follow, advances last. */
+const VOICE_STEP_ORDER = ['melody', 'pulse', 'arpeggio'] as const satisfies readonly Voice[];
+/** The speaker alternates between the arpeggio and the melody; the pulse never drives it. */
+const SPEAKER_VOICES = { first: 'arpeggio', last: 'melody' } as const;
+
+type SpeakerVoice = (typeof SPEAKER_VOICES)[keyof typeof SPEAKER_VOICES];
 
 /** Audio ticks run this many sequencer steps. */
 const STEPS_PER_TICK = 2;
@@ -104,60 +113,74 @@ function titleParts(instruments: ScoreInstruments): Voices<PlayingPart> {
 
     return player;
   });
-  const [lead, second, third, ...others] = parts;
+  const [arpeggio, pulse, melody, ...others] = parts;
 
-  if (lead === undefined || second === undefined || third === undefined || others.length > 0) {
+  if (arpeggio === undefined || pulse === undefined || melody === undefined || others.length > 0) {
     throw new Error(`The street theme has ${String(parts.length)} parts, not three voices`);
   }
 
-  const voices: Voices<PlayingPart> = [lead, second, third];
-  const signals = [newSignal(), newSignal(), newSignal()] as const;
+  const voices: Voices<PlayingPart> = { arpeggio, pulse, melody };
+  const signals = voicesOf(newSignal);
 
   for (let step = 0; step < music.enterAfterSteps; step++) {
     for (const voice of VOICE_STEP_ORDER) {
-      voices[voice].advance(instruments, lead, signals[voice]);
+      voices[voice].advance(instruments, arpeggio, signals[voice]);
     }
   }
 
   return voices;
 }
 
+/** The pitches each voice was left on, in `FREQUENCY_STEP_HZ` steps: where it was heading, where it sounded, where its vibrato was and where it had last been heading. */
+const PARKED_STEPS = {
+  arpeggio: { target: 4288, sounding: 4544, vibrato: 4544, previousTarget: 192 },
+  pulse: { target: 7216, sounding: 7216, vibrato: 7216, previousTarget: 48 },
+  melody: { target: 5088, sounding: 4992, vibrato: 4992, previousTarget: 224 },
+} as const;
+
+function parkedPitches(steps: (typeof PARKED_STEPS)[Voice]): {
+  targetHz: number;
+  frequencyHz: number;
+  vibratoHz: number;
+  previousVibratoTargetHz: number;
+} {
+  return {
+    targetHz: units(steps.target),
+    frequencyHz: units(steps.sounding),
+    vibratoHz: units(steps.vibrato),
+    previousVibratoTargetHz: units(steps.previousTarget),
+  };
+}
+
 /**
- * A first effect beginning with a hold inherits these three distinct parked voices: the original's voices
- * as they stood before any effect had played. One hears them at the very start of the
- * knockdown, whose leading rests sound the parked pitches with their vibrato from the first tick.
+ * What one hears of these: at the very start of the knockdown, before its own notes begin, the three
+ * voices still sound the pitches they were left on, each with its vibrato running: a C on the
+ * arpeggio, an A on the pulse (both in the fourth octave) and a pitch between notes on the melody. The numbers are
+ * the voices' timer values as they stood before any effect had played, and every recorded tick of
+ * the knockdown (tests/audio-cues) depends on them to the last unit.
  */
 function parkedVoices(instruments: ScoreInstruments): Voices<PlayingPart> {
   const voice = (patch: string): PlayingPart => voiceOf(instruments, patch);
 
-  return [
-    voice('knockdown-vibrato').resume({
+  return {
+    arpeggio: voice('knockdown-vibrato').resume({
       note: 'C',
       octave: 4,
-      targetHz: units(4288),
-      frequencyHz: units(4544),
-      vibratoHz: units(4544),
+      ...parkedPitches(PARKED_STEPS.arpeggio),
       vibratoSteps: 2,
-      previousVibratoTargetHz: units(192),
     }),
-    voice('knockdown-vibrato').resume({
+    pulse: voice('knockdown-vibrato').resume({
       note: 'A',
       octave: 4,
-      targetHz: units(7216),
-      frequencyHz: units(7216),
-      vibratoHz: units(7216),
+      ...parkedPitches(PARKED_STEPS.pulse),
       vibratoSteps: 1,
       vibratoRising: true,
-      previousVibratoTargetHz: units(48),
     }),
-    voice('knockdown-vibrato').resume({
+    melody: voice('knockdown-vibrato').resume({
       octave: 4,
-      targetHz: units(5088),
-      frequencyHz: units(4992),
-      vibratoHz: units(4992),
-      previousVibratoTargetHz: units(224),
+      ...parkedPitches(PARKED_STEPS.melody),
     }),
-  ];
+  };
 }
 
 function newSignal(): VoiceSignal {
@@ -178,14 +201,14 @@ export class ScorePlayer {
   private readonly firstEnvelope = new VoiceEnvelope();
   private readonly lastEnvelope = new VoiceEnvelope();
   /** The outer voice the speaker played last; the other has the next say when both ask. */
-  private speakerVoiceCursor: OuterVoice = OUTER_VOICES.first;
+  private speakerVoiceCursor: SpeakerVoice = SPEAKER_VOICES.first;
 
-  /** The music's parts, one per voice; the first is the lead the other voices follow. */
+  /** The music's parts, one per voice; the arpeggio is the lead the other voices follow. */
   readonly music = titleParts(SCORE_INSTRUMENTS);
   /** The effects' parts, one per voice. */
   readonly effects = parkedVoices(SCORE_INSTRUMENTS);
 
-  readonly signals: Voices<VoiceSignal> = [newSignal(), newSignal(), newSignal()];
+  readonly signals: Voices<VoiceSignal> = voicesOf(newSignal);
 
   private readonly themeWait = new ThemeWait();
 
@@ -218,7 +241,7 @@ export class ScorePlayer {
   }
 
   private quietVoices(): void {
-    for (const signal of this.signals) {
+    for (const signal of Object.values(this.signals)) {
       signal.frequencyHz = 0;
       signal.triggered = false;
     }
@@ -270,9 +293,9 @@ export class ScorePlayer {
     this.quietVoices();
     const effect = this.book.score(cue);
 
-    for (const [voice, part] of effect.parts.entries()) {
-      // A cue's part count is its own data, so this index is checked.
-      const track = requiredAt(this.effects, voice);
+    for (const [seat, part] of effect.parts.entries()) {
+      // A cue's part count is its own data, so this seat is checked.
+      const track = this.effects[requiredAt(VOICE_NAMES, seat)];
 
       track.stop();
       track.start(effect, part);
@@ -284,7 +307,7 @@ export class ScorePlayer {
   /** Advances the three voices of the music or of the effect, in the original's voice order. */
   private playVoices(music: boolean): void {
     const parts = music ? this.music : this.effects;
-    const [leadTrack] = this.music;
+    const leadTrack = this.music.arpeggio;
     let hadActivePart = false;
     let stillPlaying = false;
 
@@ -327,15 +350,15 @@ export class ScorePlayer {
    * frequency.
    */
   private refreshSpeaker(speaker: GameSpeaker): {
-    voice: number | null;
+    voice: Voice | null;
     frequencyHz: number | null;
   } {
     // The inner part advances in the score but never drives a speaker refresh.
     // Both outer envelopes refresh before the alternating choice is made.
-    const firstHz = this.firstEnvelope.offer(this.signals[OUTER_VOICES.first]);
-    const lastHz = this.lastEnvelope.offer(this.signals[OUTER_VOICES.last]);
+    const firstHz = this.firstEnvelope.offer(this.signals[SPEAKER_VOICES.first]);
+    const lastHz = this.lastEnvelope.offer(this.signals[SPEAKER_VOICES.last]);
     const useLast =
-      lastHz !== null && (firstHz === null || this.speakerVoiceCursor === OUTER_VOICES.first);
+      lastHz !== null && (firstHz === null || this.speakerVoiceCursor === SPEAKER_VOICES.first);
     const frequencyHz = useLast ? lastHz : firstHz;
 
     if (frequencyHz === null) {
@@ -344,7 +367,7 @@ export class ScorePlayer {
       return { voice: null, frequencyHz: null };
     }
 
-    this.speakerVoiceCursor = useLast ? OUTER_VOICES.last : OUTER_VOICES.first;
+    this.speakerVoiceCursor = useLast ? SPEAKER_VOICES.last : SPEAKER_VOICES.first;
     speaker.playTone(frequencyHz);
 
     return { voice: this.speakerVoiceCursor, frequencyHz };

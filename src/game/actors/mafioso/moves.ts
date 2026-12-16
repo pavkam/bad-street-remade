@@ -14,7 +14,7 @@ function bladeThrow(behavior: SpawnBehavior): LinkedSpawn {
     preset: SpawnPreset.MafiosoBlade,
     behavior,
     xOffset: 48,
-    yOffset: 1,
+    yOffset: -1,
     inheritFacing: true,
   };
 }
@@ -82,7 +82,7 @@ export const moves = {
   firstStrike: {
     strikeCue: SoundCueId.MafiosoOuterStrike,
     windUp: step(poses.BladeOverhead, { hold: 2, stop: true }),
-    hit: { definition: InteractionId.OuterStrike, anchor: null },
+    hit: { definition: InteractionId.OuterStrike, contactAhead: null },
     swing: step(poses.BladeRaised),
     blade: bladeThrow(SpawnBehavior.Default),
     followThrough: [
@@ -110,7 +110,7 @@ export const moves = {
     strikeCue: SoundCueId.MafiosoOuterStrike,
     windUp: step(poses.BladeOverhead, { stop: true }),
     blade: bladeThrow(SpawnBehavior.CrossingImpact),
-    hit: { definition: InteractionId.OuterStrike, anchor: null },
+    hit: { definition: InteractionId.OuterStrike, contactAhead: null },
     slashOut: [step(poses.BladeRaised), step(poses.KnifeRetracted), step(poses.StrikeRecover)],
     turnBack: [step(poses.StrikeRecover), step(poses.KnifeRetracted)],
     slashBack: [step(poses.BladeRaised), step(poses.BladeOverhead)],

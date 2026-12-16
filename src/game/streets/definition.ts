@@ -53,7 +53,6 @@ export interface StreetScenario {
 }
 
 export interface StreetLandmark {
-  readonly name: string;
   /** Where along the street the camera must have passed for the landmark to be reached. */
   readonly at: StreetPosition;
 }

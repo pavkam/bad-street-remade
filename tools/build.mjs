@@ -1,5 +1,6 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
 import { build } from 'esbuild';
 import { compilePalette } from './game-palette.mjs';
 import { compileStreetPictures } from './panorama-artwork.mjs';
@@ -74,4 +75,17 @@ await build({
   entryPoints: ['src/resources.ts'],
   plugins: [shippedArtworkPlugin(root, spriteFiles)],
   outfile: 'dist/resources.js',
+});
+
+// The examples are not part of the game: each is transpiled beside the others in dist/examples, where
+// the tests load them. They name the game as `badstr/game/...` (package.json "exports" sends that
+// to dist), so one copy of every game module serves the game, the tests and an example's page.
+await build({
+  ...bundleOptions,
+  bundle: false,
+  entryPoints: readdirSync(new URL('../examples/', import.meta.url), { recursive: true })
+    .filter((file) => file.endsWith('.ts'))
+    .map((file) => `examples/${file}`),
+  outdir: 'dist/examples',
+  outbase: 'examples',
 });

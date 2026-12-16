@@ -6,7 +6,6 @@ import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
-import { percent } from '../game/streets/progress.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 import {
@@ -37,10 +36,10 @@ export const seventhStreet = {
 export type SeventhStreetEntry = 'opening' | 'second-encounter';
 
 const landmarks = {
-  openingMafiosoWave: { name: 'Opening mafioso wave', at: percent(40.54) },
-  gorillaFight: { name: 'Gorilla fight', at: percent(68.92) },
-  secondMafiosoWave: { name: 'Second mafioso wave', at: percent(81.08) },
-  closingGorilla: { name: 'Closing gorilla', at: percent(97.3) },
+  openingMafiosoWave: { at: { percent: 40.54 } },
+  gorillaFight: { at: { percent: 68.92 } },
+  secondMafiosoWave: { at: { percent: 81.08 } },
+  closingGorilla: { at: { percent: 97.3 } },
 } as const satisfies Record<string, StreetLandmark>;
 
 const opening: Stretch = function* (scene) {

@@ -1,6 +1,7 @@
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { RECORDED_HITS } from './hit-numbers.mjs';
 import { recordedNames } from './kind-numbers.mjs';
+import { recordedAuthoring } from './recorded-authoring.mjs';
 import { recordedSelectors } from './recorded-selectors.mjs';
 
 // The names the authored tables had before moves, hits and exports dropped their actor's name
@@ -370,7 +371,11 @@ export async function legacyMoves(module) {
     exportName,
     recordedNames(
       recordedSelectors(
-        Object.fromEntries(Object.entries(moves).map(([key, value]) => [keys[key] ?? key, value])),
+        recordedAuthoring(
+          Object.fromEntries(
+            Object.entries(moves).map(([key, value]) => [keys[key] ?? key, value]),
+          ),
+        ),
         ownerKind,
       ),
     ),
@@ -430,7 +435,7 @@ const RECORDED_KEYS = {
   // The shake-off of a victim too heavy to lift was the fatty's struggle.
   shakeOff: 'fattyStruggle',
   fightCloudShift: 'curlShift',
-  fightCloudVariant: 'curledVariant',
+  fightCloudSize: 'curledVariant',
   enterFightCloud: 'curlUp',
   spinInFightCloud: 'curlSpin',
 };

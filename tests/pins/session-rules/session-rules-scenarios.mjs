@@ -30,18 +30,26 @@ const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest
 /** Every scenario returns plain numbers or digests so any storage layout can reproduce them. */
 export async function sessionRuleScenarios() {
   return {
-    timeBonus: timeBonusMatrix(),
     awards: awardMatrix(),
     stageClockStart: stageClockStart(),
     stageClockTicks: stageClockTicks(),
     playerAlternation: playerAlternation(),
     lifecycle: await lifecycle(),
     highScoreInsertion: await highScoreInsertion(),
-    hudScore: hudScore(),
     sessionInitialization: sessionInitialization(),
+    // The rows of the earlier timeBonus and hudScore scenarios that the plain score (#734) leaves as they were.
+    timeBonusOutsideCorner: timeBonusMatrix(),
+    hudScoreDecimal: hudScore(),
   };
 }
 
+/**
+ * The time bonus over players, lives, scores and seconds. The corner is player two's extra life
+ * earned inside a ones addition: the tens addition that follows took the lives-bar cell (109, 7,300
+ * points in DOS); the plain score gives 5,000 as for player one (approved 2026-12-16, task #734).
+ * Those rows are left out, so that every other row stays pinned; the departure has its own table
+ * (tests/pins/time-bonus/time-bonus-departures.mjs) and exhaustive proof (tests/score-places.test.mjs).
+ */
 function timeBonusMatrix() {
   const scores = [
     0, 1, 7, 99, 7_777, 9_999, 49_990, 49_997, 49_999, 99_900, 99_997, 99_999, 100_000, 123_456,
@@ -56,6 +64,19 @@ function timeBonusMatrix() {
         for (const seconds of [0, 1, 7, 9, 10, 45, 99, 100, 123, 300]) {
           const game = new GameComponents();
           let redraws = 0;
+          let additions = 0;
+          let inCorner = false;
+          const award = game.score.award.bind(game.score);
+
+          // Each round adds ones, tens, hundreds in that order: the first of three is the ones.
+          game.score.award = (addition, redraw) => {
+            const isOnes = additions++ % 3 === 0;
+
+            return award(addition, () => {
+              inCorner ||= isOnes && player === 2;
+              redraw();
+            });
+          };
 
           game.session.activePlayerOrdinal = player;
           game.session.active.lives = lives;
@@ -66,6 +87,11 @@ function timeBonusMatrix() {
 
             return game.hud.drawActivePlayerLives();
           });
+
+          if (inCorner) {
+            continue;
+          }
+
           rows.push([
             player,
             lives,
@@ -333,7 +359,10 @@ function hudScore() {
   const rows = [];
 
   for (const ordinal of [0, 1, 2]) {
-    for (const score of [0, 5, 0x10, 0x1_234, 0x45_2301, 0x99_9999, 0x0a_0b0c]) {
+    // The score 0x0a_0b0c of the earlier scenario has places above nine: only the corner made one.
+    const scores = [0, 5, 0x10, 0x1_234, 0x45_2301, 0x99_9999];
+
+    for (const score of scores) {
       for (const players of [0, 1, 2]) {
         const game = new GameComponents();
         const { session, hud, renderer, labels } = game;

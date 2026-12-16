@@ -86,8 +86,9 @@ const TO_BYTE = {
   linkedSlot: (linked) => linked.slot,
 };
 const FROM_BYTE = {
-  assetVariant: variantOf,
-  previousAssetVariant: variantOf,
+  // Variant 2 is the speech bubble's picture and a transformed actor's wide one: the role tells which.
+  assetVariant: (byte, entity) => variantOf(byte, entity.role),
+  previousAssetVariant: (byte, entity) => variantOf(byte, entity.role),
   boundaryState: (byte) => lookup(BOUNDARY_SIDE_NAMES, byte, 'boundary side byte'),
   role: (byte) => (byte === 255 ? undefined : kindOfNumber(byte)),
   descriptorKind: (byte) => presetOfNumber(byte),
@@ -129,8 +130,8 @@ const RENAMED = {
   geometryFacing: 'committedFacing',
   initialYOrYCopy: 'groundRow',
   descriptorKind: 'spawnPreset',
-  assetVariant: 'artwork',
-  previousAssetVariant: 'previousArtwork',
+  assetVariant: 'standing',
+  previousAssetVariant: 'previousStanding',
   motionPhase: 'motionUpdatesLeft',
   framePhase: 'poseChanged',
   boundaryState: 'offscreenSide',
@@ -174,7 +175,7 @@ const FIELD_ORDER = [
   'y',
   'facing',
   'groundRow',
-  'artwork',
+  'standing',
   'onFloorLine',
   'spawnPreset',
   'xFraction',
@@ -196,7 +197,7 @@ const FIELD_ORDER = [
   'poseChanged',
   'frameDuration',
   'frameStarted',
-  'previousArtwork',
+  'previousStanding',
   'struckBy',
   'anchorShift',
   'strikerAnchorX',
@@ -407,6 +408,8 @@ export function recordedError(message) {
   return (
     message
       .replaceAll('entity kind undefined', 'entity kind 255')
+      // A fighter's size was read off its artwork once (a place freed in the middle of its script has neither).
+      .replace('The actor holds no size', 'The actor holds no artwork')
       // Every class worded a start it does not know like this before `Actor.unknownStart` named the kind too.
       .replace(/^The \S+ has no start named '([^']+)'$/, 'Unsupported initial behavior: $1')
       .replace(/\b([Kk]ind) ([a-z]+(?:-[a-z]+)*)\b/g, (text, word, name) =>
@@ -435,7 +438,7 @@ export function setRecorded(entity, field, byte) {
   const name = RENAMED[field] ?? field;
   const [part, key] = PART_FIELDS[name] ?? [];
 
-  (part === undefined ? entity : entity[part])[key ?? name] = FROM_BYTE[field](byte);
+  (part === undefined ? entity : entity[part])[key ?? name] = FROM_BYTE[field](byte, entity);
 }
 
 /** Sets the motion as the original held it, a rate and a heading flag: one signed speed here. */
