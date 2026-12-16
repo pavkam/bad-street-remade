@@ -40,9 +40,20 @@ for (const name of ['initializeEntityFromDescriptor', 'replaceEntityAssetVariant
   const original = EntityAssets.prototype[name];
 
   EntityAssets.prototype[name] = function (slot, ...rest) {
-    HEIGHT_FRAMES.delete(this.entities.slot(slot));
+    const actor = this.entities.slot(slot);
+    const before = HEIGHT_FRAMES.get(actor);
 
-    return original.call(this, slot, ...rest);
+    HEIGHT_FRAMES.delete(actor);
+    const result = original.call(this, slot, ...rest);
+
+    // A refused request leaves the record as it was, and so its height frame.
+    if (result === false || result?.initialized === false) {
+      if (before !== undefined) {
+        HEIGHT_FRAMES.set(actor, before);
+      }
+    }
+
+    return result;
   };
 }
 
