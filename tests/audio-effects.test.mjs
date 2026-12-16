@@ -1,3 +1,4 @@
+import { refreshed } from './adapters/speaker-refresh.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
@@ -89,7 +90,7 @@ for (const [index, expected] of expectedTraces.entries()) {
     for (let tick = 0; tick < 64; tick++) {
       game.audio.advanceStep();
       game.audio.advanceStep();
-      const { voice, frequencyHz } = game.audio.refreshSpeaker({
+      const { voice, frequencyHz } = refreshed(game.audio, {
         playTone() {},
         playNoise() {},
         silence() {},
