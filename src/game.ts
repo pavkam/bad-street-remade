@@ -6,7 +6,7 @@ import { type GameClock, MILLISECONDS_PER_SECOND } from './game/clock.js';
 import { NOMINAL_TICKS_PER_SECOND } from './game/units.js';
 import { WebAudioSpeaker } from './game/audio/web-audio-speaker.js';
 import { CanvasPresenter } from './canvas-presenter.js';
-import type { DisplayProfile, Presentation } from './game/rendering/video-format.js';
+import type { Presentation } from './game/rendering/video-format.js';
 import { type GameKey, isGameKey } from './game/input/key-codes.js';
 import { typedCharacter } from './game/input/typed-character.js';
 
@@ -19,7 +19,6 @@ export interface BrowserGameElements {
   canvas: HTMLCanvasElement;
   start: HTMLButtonElement;
   status: HTMLElement;
-  graphics: HTMLSelectElement;
 }
 
 /** Owns the page, input, canvas, timers and audio for one browser game. */
@@ -29,7 +28,6 @@ export class BrowserGame implements GameEnvironment, GameClock {
   /** The streets and families to play; a page of its own sets them in a subclass, the original's when absent. */
   readonly streets?: StreetRegistry;
   readonly families?: readonly ActorFamily[] | undefined;
-  graphics: DisplayProfile = 'cga';
   private readonly listeners = new AbortController();
   private readonly heldKeys = new Set<GameKey>();
   private readonly canvas: CanvasPresenter;
@@ -56,7 +54,6 @@ export class BrowserGame implements GameEnvironment, GameClock {
       canvas: requiredElement('#game', HTMLCanvasElement),
       start: requiredElement('#start', HTMLButtonElement),
       status: requiredElement('#status', HTMLElement),
-      graphics: requiredElement('#graphics', HTMLSelectElement),
     });
   }
 
@@ -85,7 +82,6 @@ export class BrowserGame implements GameEnvironment, GameClock {
 
     this.phase = 'running';
     this.elements.start.disabled = true;
-    this.elements.graphics.disabled = true;
 
     try {
       await this.speaker.activate();
@@ -95,7 +91,6 @@ export class BrowserGame implements GameEnvironment, GameClock {
       }
 
       this.startedAt = performance.now();
-      this.graphics = this.elements.graphics.value === 'ega' ? 'ega' : 'cga';
       const game = new BadstrGame(this.artwork, this);
 
       this.game = game;
@@ -120,7 +115,6 @@ export class BrowserGame implements GameEnvironment, GameClock {
         this.phase = 'ready';
         this.elements.start.hidden = false;
         this.elements.start.disabled = false;
-        this.elements.graphics.disabled = false;
         this.elements.start.textContent = 'Restart';
       }
     }
@@ -154,7 +148,7 @@ export class BrowserGame implements GameEnvironment, GameClock {
     return this.waitMilliseconds(0);
   }
 
-  present(video: Uint8Array, presentation: Presentation | null): void {
+  present(video: Uint8Array, presentation: Presentation): void {
     this.canvas.present(video, presentation);
   }
 

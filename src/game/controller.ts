@@ -13,7 +13,7 @@ import type { StreetRegistry } from './streets/registry.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
-import type { DisplayProfile, Presentation } from './rendering/video-format.js';
+import type { Presentation } from './rendering/video-format.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
@@ -39,11 +39,10 @@ export interface GameEnvironment {
   /** The families of actors to play; the original's when absent. */
   readonly families?: readonly ActorFamily[] | undefined;
   randomInteger?: RandomInteger;
-  graphics?: DisplayProfile;
   clock: GameClock;
   speaker: GameSpeaker;
-  /** Show a picture; `null` is the profile before a renderer has chosen one, which shows nothing. */
-  present(video: Uint8Array, presentation: Presentation | null): void;
+  /** Show a picture. */
+  present(video: Uint8Array, presentation: Presentation): void;
   yieldInput(): Promise<void>;
   waitMilliseconds(milliseconds: number): Promise<void>;
   /** Called at each point of the game's loop named by `GameBoundary`; tests watch and steer the run through it. */
@@ -74,7 +73,7 @@ export class BadstrGame {
     readonly assets: GameArtwork,
     readonly environment: GameEnvironment,
   ) {
-    this.buffers = createVideoBuffers(environment.graphics ?? 'cga');
+    this.buffers = createVideoBuffers();
     this.components = new GameComponents(environment.randomInteger ?? randomInteger, {
       streets: environment.streets,
       families: environment.families,
@@ -86,7 +85,7 @@ export class BadstrGame {
       redrawLives: () => this.components.hud.drawActivePlayerLives(),
     });
     this.frameEnvironment = {
-      present: () => environment.present(this.buffers.video, this.components.renderer.profile),
+      present: () => environment.present(this.buffers.video, 'picture'),
     };
     this.highScores = {
       renderFrame: () => this.renderFrame(),
@@ -173,7 +172,7 @@ export class BadstrGame {
     await this.components.timing.paceGameFrame(this.environment.clock);
     this.components.session.clock.advance(UPDATES_PER_FRAME);
     this.serviceSoundTimer();
-    this.environment.present(this.buffers.video, this.components.renderer.profile);
+    this.environment.present(this.buffers.video, 'picture');
     this.boundary(GameBoundary.FrameAfter);
   }
 
@@ -217,15 +216,11 @@ export class BadstrGame {
     this.soundTicks = this.environment.clock.readTick();
     this.soundTimerActive = true;
 
-    if (this.buffers.kind === 'ega') {
-      state.ega.initializeEgaVideoWorkBuffers(this.buffers);
-    } else {
-      state.cga.initializeCgaVideoWorkBuffers();
-    }
-
-    placeTitlePicture(this.assets.title[this.buffers.kind], this.buffers);
+    this.buffers.underlay.fill(0);
+    this.buffers.video.fill(0);
+    placeTitlePicture(this.assets.title, this.buffers);
     state.audio.playMusic();
-    this.environment.present(this.buffers.video, state.renderer.profile);
+    this.environment.present(this.buffers.video, 'picture');
     await waitNominalSecondsOrKey(this.environment.clock, GameParameters.startup.titleSeconds, () =>
       this.pollKey(),
     );

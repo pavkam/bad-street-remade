@@ -26,12 +26,8 @@ export class CanvasPresenter {
     this.watchViewport();
   }
 
-  /** Shows a frame the game presented; none (a null presentation) leaves the picture as it is. */
-  present(video: Uint8Array, presentation: Presentation | null): void {
-    if (presentation === null) {
-      return;
-    }
-
+  /** Shows a frame the game presented. */
+  present(video: Uint8Array, presentation: Presentation): void {
     const frame = decodeVideoFrame(video, presentation, this.frame?.data);
 
     if (this.canvas.width !== frame.width || this.canvas.height !== frame.height) {

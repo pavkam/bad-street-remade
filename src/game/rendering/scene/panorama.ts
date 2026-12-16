@@ -1,8 +1,7 @@
-import { CGA_INK_COLOURS } from '../cga-ink.js';
 import { Screen } from '../screen.js';
 import { copyPixels } from '../pixels.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
-import { CGA_RGB, type DisplayProfile, EGA_RGB, TileGrid } from '../video-format.js';
+import { FILE_RGB, GAME_RGB, TileGrid } from '../video-format.js';
 import streetArt, { type CompiledStreet } from './compiled-street-art.js';
 
 /** A rectangle of a panorama that a checkpoint redraws. */
@@ -26,11 +25,10 @@ const COLUMN_PIXELS = TileGrid.PixelTileWidth;
  * the same period there is the same rule applied without a frame of its own.
  */
 const SCENERY_LOOP_COLUMNS = 230;
-/** The sixteen-colour table entry of each CGA ink, in the shipped palette, without the intense bit. */
-const CGA_INKS = CGA_INK_COLOURS;
-const EGA_INKS = EGA_RGB.map((rgb) => CGA_RGB.indexOf(rgb));
+/** The file colour (see `FILE_RGB`) of each palette index of the game. */
+const FILE_COLOURS_OF_GAME = GAME_RGB.map((rgb) => FILE_RGB.indexOf(rgb));
 
-/** The display index of each ink a profile draws with: the first palette slot that holds it. */
+/** The game's palette index of each file colour: the first palette slot that holds it. */
 function paletteIndices(inks: readonly number[]): readonly number[] {
   const indices: number[] = [];
 
@@ -41,12 +39,11 @@ function paletteIndices(inks: readonly number[]): readonly number[] {
   return indices;
 }
 
-const cgaIndices = paletteIndices(CGA_INKS);
-const egaIndices = paletteIndices(EGA_INKS);
+const gameIndices = paletteIndices(FILE_COLOURS_OF_GAME);
 
 /** The street's scenery as one wide picture: its opening art, optionally with a checkpoint's patch redrawn over it. */
 export class Panorama {
-  private readonly rasters = new Map<DisplayProfile, Uint8Array>();
+  private cached: Uint8Array | undefined;
 
   /** `opening` holds one visible palette index per pixel, row by row. */
   constructor(
@@ -65,22 +62,19 @@ export class Panorama {
   }
 
   /**
-   * The panorama as display indices of a profile, so a screen line is a copy rather than a lookup
-   * per pixel. It is built when first drawn.
+   * The panorama as display indices, so a screen line is a copy rather than a lookup per pixel.
+   * It is built when first drawn.
    */
-  raster(profile: DisplayProfile): Uint8Array {
-    const cached = this.rasters.get(profile);
-
-    if (cached) {
-      return cached;
+  raster(): Uint8Array {
+    if (this.cached) {
+      return this.cached;
     }
 
-    const indices = profile === 'ega' ? egaIndices : cgaIndices;
     const toIndex = (ink: number): number => {
-      const index = indices[ink];
+      const index = gameIndices[ink];
 
       if (index === undefined) {
-        throw new Error(`Ink ${String(ink)} is not in the ${profile} palette`);
+        throw new Error(`Colour ${String(ink)} is not in the palette`);
       }
 
       return index;
@@ -100,7 +94,7 @@ export class Panorama {
       }
     }
 
-    this.rasters.set(profile, raster);
+    this.cached = raster;
 
     return raster;
   }
@@ -114,15 +108,12 @@ async function unpack(text: string): Promise<Uint8Array> {
 }
 
 /** One panorama for every checkpoint of a street: the opening, with the checkpoint's patch redrawn. */
-async function readProfile(
-  street: CompiledStreet,
-  profile: DisplayProfile,
-): Promise<readonly Panorama[]> {
+async function readStreet(street: CompiledStreet): Promise<readonly Panorama[]> {
   const { width, height } = street;
-  const openingPixels = await unpack(street.opening[profile]);
+  const openingPixels = await unpack(street.opening);
 
   if (openingPixels.length !== width * height) {
-    throw new Error(`Invalid ${profile} street picture size`);
+    throw new Error('Invalid street picture size');
   }
 
   const opening = new Panorama(width, height, openingPixels);
@@ -133,10 +124,10 @@ async function readProfile(
         return opening;
       }
 
-      const pixels = await unpack(checkpoint.pixels[profile]);
+      const pixels = await unpack(checkpoint.pixels);
 
       if (pixels.length !== checkpoint.width * checkpoint.height) {
-        throw new Error(`Invalid ${profile} checkpoint patch size`);
+        throw new Error('Invalid checkpoint patch size');
       }
 
       return new Panorama(width, height, openingPixels, { ...checkpoint, pixels });
@@ -144,26 +135,19 @@ async function readProfile(
   );
 }
 
-const panoramas = new Map<string, Readonly<Record<DisplayProfile, readonly Panorama[]>>>();
+const panoramas = new Map<string, readonly Panorama[]>();
 const columnsOf = new Map<string, { endColumn: number; firstColumns: readonly number[] }>();
 
 await Promise.all(
   streetArt.map(async (street) => {
-    const [cga, ega] = await Promise.all([readProfile(street, 'cga'), readProfile(street, 'ega')]);
-    const entries = { cga, ega };
-
-    panoramas.set(street.name, entries);
+    panoramas.set(street.name, await readStreet(street));
     columnsOf.set(street.name, { endColumn: street.endColumn, firstColumns: street.firstColumns });
   }),
 );
 
 /** The panorama named `name` at a checkpoint, shared by every street that draws it. */
-export function getPanorama(
-  name: string,
-  checkpoint: number,
-  profile: DisplayProfile,
-): Panorama | undefined {
-  return panoramas.get(name)?.[profile][checkpoint];
+export function getPanorama(name: string, checkpoint: number): Panorama | undefined {
+  return panoramas.get(name)?.[checkpoint];
 }
 
 /** The columns the artwork's manifest states for a picture: where its end gate holds and where each checkpoint opens. */
@@ -199,7 +183,7 @@ export function paintStreetLine(
 
   // Pixels before the entry's first column are not the street's yet.
   let x = Math.min(right, Math.max(left, firstColumn * TileGrid.PixelTileWidth - viewportLeft));
-  const raster = panorama.raster(buffers.kind);
+  const raster = panorama.raster();
   const source = (line - Screen.street.top) * panorama.width;
 
   while (x < right) {
