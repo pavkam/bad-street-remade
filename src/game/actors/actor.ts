@@ -450,7 +450,7 @@ export abstract class Actor extends ActorEngine {
     this.react(
       'always',
       () => {
-        this.stopHoldingInsideField();
+        this.roamFreely();
 
         return this.isInExitBand();
       },
@@ -459,8 +459,8 @@ export abstract class Actor extends ActorEngine {
   }
 
   /** Lets the actor go beyond the edges of the field (nothing keeps it inside). */
-  stopHoldingInsideField(): void {
-    this.state.boundaryMode = BoundaryMode.None;
+  roamFreely(): void {
+    this.state.boundaryMode = BoundaryMode.Free;
   }
 
   /** Whether the actor, as it was last drawn, stands in the band at the edge of the screen where it leaves. */

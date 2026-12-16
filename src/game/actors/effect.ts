@@ -141,7 +141,7 @@ export abstract class EffectActor extends Actor {
 
   snapshotFacing(): boolean {
     this.game.shared.facingSnapshot = this.state.facing;
-    this.state.boundaryMode = BoundaryMode.None;
+    this.state.boundaryMode = BoundaryMode.Free;
 
     return true;
   }

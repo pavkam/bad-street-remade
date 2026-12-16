@@ -141,7 +141,7 @@ export class KarateGuyActor extends CombatantActor {
       this.setInterruption(Interruption.ByNothing);
       this.face('left');
 
-      this.stopHoldingInsideField();
+      this.roamFreely();
 
       if (this.isInExitBand()) {
         yield this.remove();
