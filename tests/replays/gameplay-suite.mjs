@@ -106,10 +106,13 @@ function checkFrame(scenario, frame, components, where) {
   }
 }
 
+/** The graphics profiles every tape is replayed in. */
+export const PLAYED_PROFILES = ['cga', 'ega'];
+
 /** The scenarios and profiles one shard replays; shards balance by recording length. */
 function shardOf(shard, shards) {
   const entries = scenarios.flatMap((scenario) =>
-    ['cga', 'ega'].map((graphics) => ({
+    PLAYED_PROFILES.map((graphics) => ({
       scenario,
       graphics,
       weight: records[`${scenario.id}/${graphics}`].intervals.at(-1).frame,

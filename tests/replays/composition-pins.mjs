@@ -17,7 +17,7 @@ import { BadstrGame } from '../../dist/game/controller.js';
 //   the box, so it shifts by a line inside it. death-6-cp1 frame 375.
 // - hud-rows-do-not-scroll: the part of a tall sprite over the HUD rows keeps its place when the
 //   street scrolls, until it is repainted. death-9-deep frame 916.
-const pins = [
+export const pins = [
   {
     tape: 'death-8-deep',
     graphics: 'cga',
