@@ -62,8 +62,6 @@ function viewColumn(worldX: number): number {
   return Math.floor(worldX / SCENE_UNITS_PER_COLUMN) * COLUMN_UNITS;
 }
 
-/** The camera column is a byte: the street's scroll position repeats every 256 columns. */
-const CAMERA_COLUMN_PERIOD = 256;
 /** The player's pose on the floor line moves its origin by this much; in the air there is no correction. */
 const PLAYER_POSE_ORIGIN_CORRECTION = 8;
 
@@ -397,7 +395,7 @@ export class SceneFrames {
   /** When the camera has moved right, shift every cached view and the work buffer's rows with it. */
   private followCameraScroll(buffers: VideoBuffers): void {
     const { renderer } = this.game;
-    const column = this.game.camera.worldColumn % CAMERA_COLUMN_PERIOD;
+    const column = this.game.camera.worldColumn;
     const previous = renderer.framePulse;
 
     if (column === previous) {
