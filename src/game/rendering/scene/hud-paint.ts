@@ -1,20 +1,20 @@
-import { LOW_NIBBLE_MASK } from '../../encoding.js';
 import { characterTile, fontTiles, GlyphTile, numberTiles } from '../../ui/font.js';
 import {
+  along,
   hudInk,
   hudLayout,
   PANEL_NAMES,
-  PANEL_ROWS,
   panelNameOf,
   PANELS,
   STAGE_NUMBER_CELLS,
 } from '../../ui/hud-layout.js';
 import { gaugeSegments, type SegmentState } from '../../ui/hud-shown.js';
 import { placesOf, type Score } from '../../session/score-value.js';
-import { Picture, TileGrid } from '../video-format.js';
+import { Picture } from '../video-format.js';
 import { writeText } from '../text-writer.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 
+import type { TextPlace } from '../text-writer.js';
 import type { GaugeValue } from '../../ui/hud-shown.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { VideoBuffers } from '../video-buffers.js';
@@ -74,7 +74,7 @@ function scoreTiles(score: Score): number[] {
 }
 
 /**
- * Paint the status panel into the picture, over the scene's background, from its values (`HudShown`):
+ * Paint the status panel into the picture, over the scene's background (a cell nothing covers shows it), from its values (`HudShown`):
  * one statement per value, and what is undefined is not painted. Text is written glyph by glyph and
  * bars are copied as pictures. Later statements cover earlier ones where they share cells.
  */
@@ -90,18 +90,14 @@ export function paintHud(
 
   const picture = { width: Picture.Width, height: Picture.Height, pixels: buffers.video };
   const { hudShown: shown } = renderer;
-  const place = (cell: number): { column: number; row: number } => ({
-    column: cell % TileGrid.Columns,
-    row: Math.floor(cell / TileGrid.Columns),
-  });
-  const text = (cell: number, tiles: readonly number[], ink: number): void => {
-    writeText(picture, renderer.glyphs, tiles, place(cell), {
-      foreground: ink & LOW_NIBBLE_MASK,
+  const text = (at: TextPlace, tiles: readonly number[], colour: number): void => {
+    writeText(picture, renderer.glyphs, tiles, at, {
+      foreground: colour,
       background: SCENE_BACKGROUND_COLOR,
     });
   };
 
-  const bar = (cell: number, name: HudPictureName): void => {
+  const bar = (at: TextPlace, name: HudPictureName): void => {
     const bitmap = pictures.get(hudPictureKey(name));
 
     if (bitmap === undefined) {
@@ -109,31 +105,22 @@ export function paintHud(
     }
 
     copyPicture(picture, bitmap, {
-      left: place(cell).column * bitmap.width,
-      top: place(cell).row * bitmap.height,
+      left: at.column * bitmap.width,
+      top: at.row * bitmap.height,
     });
   };
 
-  const gauge = (first: number, value: GaugeValue, segments: readonly SegmentState[]): void => {
+  const gauge = (first: TextPlace, value: GaugeValue, segments: readonly SegmentState[]): void => {
     for (const [index, state] of segments.entries()) {
       if (state !== 'empty') {
-        bar(first + index, state === 'filled' ? 'stamina-filled' : 'stamina-depleted');
+        bar(along(first, index), state === 'filled' ? 'stamina-filled' : 'stamina-depleted');
       }
     }
 
     if (value.framed) {
-      bar(first + segments.length, 'stamina-end');
+      bar(along(first, segments.length), 'stamina-end');
     }
   };
-
-  // The panel's rows start blank: a cell nothing covers shows the background.
-  for (let row = 0; row < PANEL_ROWS; row++) {
-    text(
-      row * TileGrid.Columns,
-      Array.from({ length: TileGrid.Columns }, () => GlyphTile.blank),
-      hudInk.blank,
-    );
-  }
 
   if (shown.labelsBuilt) {
     for (const label of hudLayout.labels) {
@@ -155,7 +142,7 @@ export function paintHud(
 
   if (shown.stageNumber && stagePanel) {
     text(
-      PANELS[stagePanel].stageOnes - (STAGE_NUMBER_CELLS - 1),
+      along(PANELS[stagePanel].stageOnes, 1 - STAGE_NUMBER_CELLS),
       numberTiles(shown.stageNumber.number, STAGE_NUMBER_CELLS),
       hudInk.blank,
     );
@@ -189,7 +176,7 @@ export function paintHud(
     clock.seconds === undefined
       ? Array.from({ length: hudLayout.timer.digits }, () => GlyphTile.blank)
       : numberTiles(clock.seconds, hudLayout.timer.digits),
-    clock.ink,
+    clock.dark ? SCENE_BACKGROUND_COLOR : hudInk.blank,
   );
 
   for (const name of PANEL_NAMES) {
@@ -197,7 +184,7 @@ export function paintHud(
 
     if (lives !== undefined && lives > 0) {
       for (let life = 0; life < lives; life++) {
-        bar(PANELS[name].livesRight - lives + life, 'life');
+        bar(along(PANELS[name].livesRight, life - lives), 'life');
       }
 
       bar(PANELS[name].livesRight, 'lives-end');
