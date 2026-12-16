@@ -5,6 +5,18 @@ const UNREACHABLE = JSON.parse(
   readFileSync(new URL('../audio-cues/unreachable-cues/cues.json', import.meta.url), 'utf8'),
 );
 
+// The game's cues are ordered by place in one list (CUES_WEAKEST_FIRST); the original numbered them on a
+// ladder whose rungs for the cues the game places are these, lowest first. The recorded priorities of the
+// three unreachable cues (5, 6, 0) sit on that ladder, so they are placed between or with the same rungs.
+const LADDER_RUNGS = [0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12];
+
+/** The place a recorded ladder rung has in the list: a rung between two places is a fraction above the lower. */
+export function placeOfRung(rung) {
+  const below = LADDER_RUNGS.filter((known) => known <= rung).length - 1;
+
+  return below + (rung - LADDER_RUNGS[below]) * 0.25;
+}
+
 /**
  * Adds the three cues nothing requests (selectors 5, 13 and 19) to a build's priorities, which the
  * game's table leaves without them, so the recordings that play all 23 selectors can request them.
@@ -14,7 +26,7 @@ const UNREACHABLE = JSON.parse(
 export function installUnreachableCues(soundCues) {
   for (const [name, { selector, priority }] of Object.entries(UNREACHABLE)) {
     if (soundCues.CUE_PRIORITIES_BY_SELECTOR === undefined) {
-      soundCues.CUE_PRIORITIES[name] = priority;
+      soundCues.CUE_PRIORITIES[name] = placeOfRung(priority);
     } else {
       soundCues.CUE_PRIORITIES_BY_SELECTOR[selector] = priority;
     }
