@@ -2,7 +2,14 @@ import { TileGrid } from '../rendering/video-format.js';
 import { characterTile, fontTiles, GlyphTile, numberTiles } from './font.js';
 import { screenText } from './screen-text.js';
 import { placesOf, type Score } from '../session/score-value.js';
-import { hudInk, hudLayout, PANEL_ROWS, playerPanel, STAGE_NUMBER_CELLS } from './hud-layout.js';
+import {
+  hudInk,
+  hudLayout,
+  PANEL_ROWS,
+  playerPanel,
+  STAGE_NUMBER_CELLS,
+  UNASSIGNED_INDICATOR,
+} from './hud-layout.js';
 import { gaugeSegments, type SegmentState } from './hud-shown.js';
 import { HudPicture, type HudPictureName } from './hud-pictures.js';
 
@@ -213,8 +220,8 @@ export function hudLines(shown: HudShown): readonly HudLine[] {
   return lines;
 }
 
-/** The glyph cells the panel's values occupy: the panel's rows and the two rows below it, where the unassigned indicator stands. */
-const CELL_COUNT = (PANEL_ROWS + 3) * TileGrid.Columns;
+/** The glyph cells the panel's values occupy: the rows down to the unassigned indicator's, and the row its label runs on into. */
+const CELL_COUNT = (UNASSIGNED_INDICATOR.row + 2) * TileGrid.Columns;
 
 /** The glyph and the ink of each of those cells as the values put them; what a cell shows, not what it once held. */
 export interface HudCells {
