@@ -199,11 +199,16 @@ export class PlayerSession {
     this.rememberStreet(this.active.streetId);
   }
 
+  /** The street being played: the one place that asks for it. */
+  get street(): Street {
+    return streetById(this.game.streets, this.active.streetId);
+  }
+
   /** The player goes on from a cleared street to the next one. */
   advanceStageState(): { streetId: number } {
     this.active.earnsTimeBonus = true;
     this.active.stageNumber = (this.active.stageNumber + 1) % STAGE_NUMBER_LIMIT;
-    const streetId = streetById(this.game.streets, this.active.streetId).nextId;
+    const streetId = this.street.nextId;
 
     this.active.streetId = streetId;
 
@@ -266,7 +271,7 @@ export class PlayerSession {
   /** A stage starts: the clock holds the street's time limit less its restart point's penalty. */
   startStageClock(): void {
     // The registry has refused any limit that is not a whole number of tens of seconds.
-    const { timeLimitSeconds: limit } = streetById(this.game.streets, this.active.streetId);
+    const { timeLimitSeconds: limit } = this.street;
     // Each restart point of the street states its own penalty.
     const { streetId, checkpoint } = this.active;
     const restartPoint = restartAt(streetById(this.game.streets, streetId), checkpoint);

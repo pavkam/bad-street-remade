@@ -604,8 +604,4 @@ export abstract class Actor extends ActorEngine {
   protected unknownStart(mode: SpawnBehavior): never {
     throw new RangeError(`The ${this.state.role ?? 'actor'} has no start named '${mode}'`);
   }
-
-  get streetId(): number {
-    return this.game.session.active.streetId;
-  }
 }
