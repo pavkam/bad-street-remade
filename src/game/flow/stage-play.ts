@@ -319,9 +319,8 @@ export class StagePlay {
       );
     }
 
-    this.state.score.awardTimeBonus(this.state.session.clock.secondsRemaining, () =>
-      this.state.hud.showActivePlayerLives(),
-    );
+    this.state.score.awardTimeBonus(this.state.session.clock.secondsRemaining);
+    this.state.hud.showActivePlayerLives();
     this.state.hud.showActivePlayerScore();
 
     if (

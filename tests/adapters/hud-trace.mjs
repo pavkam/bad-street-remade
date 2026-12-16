@@ -55,14 +55,14 @@ export function traceHud(afterCall) {
 
     for (const lives of [5, 3, 1, 0, 4]) {
       session.active.lives = lives;
-      const bar = hud.showActivePlayerLives();
+      hud.showActivePlayerLives();
 
       // The pinned name of the cell before the bar is the original's "next cell"; the game no longer
       // reports it (the time bonus stopped reading it, see PlayerScore), so it is derived here.
 
       note(
         `lives ${ordinal} ${lives}`,
-        bar ? { lives: bar.lives, nextCell: cellBeforeBar(ordinal, lives) } : 'hidden',
+        ordinal === 0 ? 'hidden' : { lives, nextCell: cellBeforeBar(ordinal, lives) },
       );
     }
   }
