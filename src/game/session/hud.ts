@@ -12,7 +12,7 @@ import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import type { GaugeValue } from '../ui/hud-shown.js';
 
 /** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
-export type GameHudContext = {
+type GameHudContext = {
   readonly renderer: Pick<SceneRenderer, 'hudShown' | 'backdrop'>;
 } & ScreenTextContext & {
     readonly session: Pick<
@@ -85,8 +85,6 @@ export class GameHud {
 
     const player = this.game.session.activePlayerOrdinal;
     const panel = panelNameOf(player);
-
-    this.game.labels.turnPlayer = player;
 
     if (panel === undefined) {
       this.shown.unassignedTurn = true;

@@ -6,7 +6,7 @@ import { Ink, type SceneColor } from '../rendering/palette.js';
 import { SCORE_PLACES } from '../session/score-value.js';
 import { TileGrid } from '../rendering/video-format.js';
 
-/** What the live glyphs read of the game: the labels the menu and the HUD set before they draw. */
+/** What the live glyphs read of the game: the labels the menu sets before it draws. */
 export interface ScreenTextContext {
   readonly labels: ScreenLabels;
 }
@@ -51,16 +51,11 @@ const playerCount: LiveGlyph = (game) => digitTile(game.labels.menuPlayers);
 /** "PLAYER" takes an S unless exactly one player is chosen. */
 const plural: LiveGlyph = (game) =>
   game.labels.menuPlayers === 1 ? GlyphTile.blank : characterTile('S');
-const activePlayer: LiveGlyph = (game) => digitTile(game.labels.turnPlayer);
 /** The stage label is the stage number in two cells; a zero tens digit stays blank. */
 const stageDigit =
   (cell: number): LiveGlyph =>
   (game) =>
     numberTiles(game.labels.labelledStageNumber, STAGE_NUMBER_CELLS).at(cell) ?? GlyphTile.blank;
-const initial =
-  (index: number): LiveGlyph =>
-  (game) =>
-    characterTile(game.labels.leaderName.charAt(index));
 
 // ---- The title menu ----------------------------------------------------------------------------
 
@@ -157,7 +152,7 @@ interface TableRow {
 }
 
 /** Where the name being typed has its cursor: the rank of its row, the cell, and whether the underscore shows. */
-export interface NameCursor {
+interface NameCursor {
   readonly rank: number;
   readonly letters: number;
   readonly underscore: boolean;
@@ -186,17 +181,6 @@ export function highScoreRows(rows: readonly TableRow[], cursor?: NameCursor): S
 /** Where the menu's title starts: two cells left of centre, authored by column. */
 const MENU_TITLE = { column: 8, row: 5 } as const;
 
-/**
- * The HUD's own lines (its panel layouts anchor them): the label before the opponent's gauge, the
- * leader's initials, the blank that clears a panel and the one that clears the turn label.
- */
-const HUD_TEXT = {
-  enemyLabel: { column: 13, row: 2 },
-  leaderColumn: 32,
-  panelBlank: 17,
-  turnBlank: 7,
-} as const;
-
 /** The high-score title sits this many rows above the table. */
 const TITLE_ROWS_ABOVE_TABLE = 3;
 
@@ -219,12 +203,6 @@ export const screenText = {
   ],
   keyboardControls: controlsOption.keyboard,
   joystickControls: controlsOption.joystick,
-  // The HUD draws these four where its panel layouts anchor them.
-  opponentLabel: [line(HUD_TEXT.enemyLabel.column, HUD_TEXT.enemyLabel.row, 'ENEMY')],
-  leader: [line(HUD_TEXT.leaderColumn, 0, initial(0), initial(1), initial(2), '    ')],
-  blankPanel: [line(0, 0, ' '.repeat(HUD_TEXT.panelBlank))],
-  blankPlayerTurn: [line(0, 0, ' '.repeat(HUD_TEXT.turnBlank))],
-  playerTurn: [line(0, 0, activePlayer, 'UP  S', GlyphTile.scoreLabelEnd)],
   // Exceptions: the stage-complete lines were authored by column, not centred.
   stageComplete: [line(STAGE_BANNER.complete.column, STAGE_BANNER.complete.row, 'STAGE COMPLETE')],
   timeBonus: [
