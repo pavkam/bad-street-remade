@@ -5,7 +5,9 @@ import { pathToFileURL } from 'node:url';
 import { assertTapeInput } from '../../tests/replays/tape-input.mjs';
 
 const contractVersion = 2;
-const profiles = ['cga', 'ega'];
+// The recordings from DOS hold both original graphics modes; the game has one look (#1151), so the
+// contract carries, and the candidate is compared with, the EGA half.
+const profiles = ['ega'];
 const framesPerInterval = 32;
 const digestPattern = /^[A-Za-z0-9+/]{43}=$/;
 
@@ -166,7 +168,9 @@ export async function exportReplayContract(
   }
 
   assert.deepEqual(
-    Object.keys(captures.records).sort(),
+    Object.keys(captures.records)
+      .filter((label) => profiles.includes(label.slice(label.lastIndexOf('/') + 1)))
+      .sort(),
     labels.sort(),
     'Unexpected original capture set',
   );

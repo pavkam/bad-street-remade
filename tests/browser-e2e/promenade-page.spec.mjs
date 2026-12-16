@@ -16,44 +16,40 @@ const built = spawnSync(
 const SECOND = 1000;
 const LONGEST_WALK_SECONDS = 50;
 
-for (const profile of ['cga', 'ega']) {
-  test(`${profile}: the promenade is played from the menu to its end gate and hands on`, async ({
-    page,
-  }) => {
-    expect(built.status, built.stderr).toBe(0);
+test(`the promenade is played from the menu to its end gate and hands on`, async ({ page }) => {
+  expect(built.status, built.stderr).toBe(0);
 
-    const errors = [];
+  const errors = [];
 
-    page.on('pageerror', (error) => errors.push(error.message));
-    page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
 
-    const url = new URL('dist/promenade-page.html', process.env.BADSTR_URL).href;
+  const url = new URL('dist/promenade-page.html', process.env.BADSTR_URL).href;
 
-    await openGame(page, profile, url);
-    await page.clock.runFor(6.5 * SECOND);
-    await page.keyboard.press('Digit4');
-    await page.clock.runFor(6 * SECOND);
+  await openGame(page, url);
+  await page.clock.runFor(6.5 * SECOND);
+  await page.keyboard.press('Digit4');
+  await page.clock.runFor(6 * SECOND);
 
-    const stage = async () => (await readGameState(page)).stageNumber;
+  const stage = async () => (await readGameState(page)).stageNumber;
 
-    expect(await stage()).toBe(1);
-    // The clock started from the promenade's minute (the original's first street has 160 seconds).
-    const { secondsRemaining: seconds0 } = await readGameState(page);
+  expect(await stage()).toBe(1);
+  // The clock started from the promenade's minute (the original's first street has 160 seconds).
+  const { secondsRemaining: seconds0 } = await readGameState(page);
 
-    expect(seconds0).toBeGreaterThan(0);
-    expect(seconds0).toBeLessThanOrEqual(60);
-    await page.keyboard.down('ArrowRight');
+  expect(seconds0).toBeGreaterThan(0);
+  expect(seconds0).toBeLessThanOrEqual(60);
+  await page.keyboard.down('ArrowRight');
 
-    let seconds = 0;
+  let seconds = 0;
 
-    while ((await stage()) === 1 && seconds < LONGEST_WALK_SECONDS) {
-      await page.clock.runFor(SECOND);
-      seconds++;
-    }
+  while ((await stage()) === 1 && seconds < LONGEST_WALK_SECONDS) {
+    await page.clock.runFor(SECOND);
+    seconds++;
+  }
 
-    expect(await stage(), `after ${seconds} s of walking`).toBe(2);
-    // The walk took the street's length, not a jump: the gate is a few seconds away.
-    expect(seconds).toBeGreaterThan(3);
-    expect(errors).toEqual([]);
-  });
-}
+  expect(await stage(), `after ${seconds} s of walking`).toBe(2);
+  // The walk took the street's length, not a jump: the gate is a few seconds away.
+  expect(seconds).toBeGreaterThan(3);
+  expect(errors).toEqual([]);
+});

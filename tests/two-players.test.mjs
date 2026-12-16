@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { drawsOf } from './replays/frame-record.mjs';
-import { compared, PROFILES } from './replays/picture-mode.mjs';
+import { compared } from './replays/picture-mode.mjs';
 import { twoPlayerCases } from './replays/two-player-cases.mjs';
 import { replayTwoPlayers } from './replays/two-players.mjs';
+import { RECORDED_HALF } from './graphics.mjs';
 
 // The original's recording of each case (node tools/record-frames.mjs <archive> two-players) holds, from
 // the first render of the game, digests of 32 renders and the screens that stay (cards, game over):
@@ -15,12 +16,10 @@ const fixture = JSON.parse(
 );
 
 for (const spec of twoPlayerCases) {
-  for (const graphics of PROFILES) {
-    test(`two players ${spec.id} (${graphics}) is the original's`, async () => {
-      const original = fixture[`${spec.id}/${graphics}`];
-      const played = await replayTwoPlayers(spec, graphics, drawsOf(original.random));
+  test(`two players ${spec.id} is the original's`, async () => {
+    const original = fixture[`${spec.id}/${RECORDED_HALF}`];
+    const played = await replayTwoPlayers(spec, drawsOf(original.random));
 
-      assert.deepEqual(compared(played), compared(original));
-    });
-  }
+    assert.deepEqual(compared(played), compared(original));
+  });
 }
