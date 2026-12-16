@@ -26,7 +26,7 @@ export const bundleOptions = {
 };
 
 /**
- * Bundles a page's entry module (a TypeScript file below src/) into one browser module: the
+ * Bundles a page's entry module (a TypeScript file; the game it names as `badstr/...` is the built one in dist/) into one browser module: the
  * shipped artwork and score, and the pictures of each family folder, `{ name: directory }`, as
  * `import pictures from 'badstr:pictures:<name>'`, and the sounds of each, `soundFolders`, as
  * `import sounds from 'badstr:sounds:<name>'`. Needs the generated modules of `npm run build`.

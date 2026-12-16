@@ -3,11 +3,14 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "exports": {
+    "./*": "./dist/*"
+  },
   "description": "A faithful TypeScript translation of the original BADSTR DOS executable",
   "scripts": {
     "start": "npm run build && node tools/serve.mjs",
     "build": "node tools/build.mjs",
-    "check": "tsc -p tsconfig.json --noEmit",
+    "check": "tsc -p tsconfig.json --noEmit && tsc -p examples/tsconfig.json",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix --max-warnings 0",
     "format": "prettier --write .",
