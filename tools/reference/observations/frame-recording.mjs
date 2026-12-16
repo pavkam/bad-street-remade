@@ -7,7 +7,9 @@
 //   pollKeys   { point, keys }: at each poll of the routine at 'point' with no key pending, the next entry
 //              of 'keys' ([scan, ascii] or null for none) is pressed and released
 //   onFrame    (memory, frame): called after each stage frame, to seed or to act (memory.read, .write)
-//   summary    (read): the cells of a render, an array
+//   summary    (read, state): the cells of a render, an array
+//   observeFromFrame  the stage frame from which renders are recorded (the fifth when absent; 0 records
+//              the first card too)
 //   recorder   () => a recorder (render(picture, summary)), one per run
 //   result     (recorder, { polls, draws, read }): the record the run returns
 import { originalPixels } from './projection.mjs';
@@ -52,14 +54,14 @@ export function recordFrames(createSceneReference, assets, kase, graphics, onRen
     const picture = originalPixels(readVideo(), bios, rgba);
 
     onRender?.(picture);
-    recorder.render(picture, kase.summary(read));
+    recorder.render(picture, kase.summary(read, game.state));
   };
 
   game.beforePoint = () => {
     if (renderReturnsAt !== null && game.registers.sp > renderReturnsAt) {
       renderReturnsAt = null;
 
-      if (frame >= FIRST_SEED_FRAME) {
+      if (frame >= (kase.observeFromFrame ?? FIRST_SEED_FRAME)) {
         observe();
       }
     }
@@ -88,7 +90,7 @@ export function recordFrames(createSceneReference, assets, kase, graphics, onRen
 
         rendered = false;
         frame++;
-        kase.onFrame({ read, write }, frame);
+        kase.onFrame({ read, write, state: game.state }, frame);
         break;
       case kase.pollKeys?.point: {
         if (bios.hardwareKeys.length || bios.keys.length) {

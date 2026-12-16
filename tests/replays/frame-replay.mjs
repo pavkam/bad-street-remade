@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict';
+import { BUNDLED_ARTWORK } from '../../dist/resources.js';
+import { BadstrGame } from '../../dist/game/controller.js';
+import { GameBoundary } from '../../dist/game/boundary.js';
+import { replayClock } from './clock.mjs';
+import { replayCanvas } from './visible.mjs';
+
+// Plays one case on the game as tools/reference/observations/frame-recording.mjs plays it on the original:
+// the same menu keys, the same keys at each poll of the high-score name entry, the same seeds at the same
+// stage frames, the original's random draws, and every presented picture from the case's first frame on.
+// A case holds (see the original's side for the shared fields):
+//   menuKeys   [[code, character]] pressed at the first menu requests; the next request ends the run
+//   pollKeys   { boundary, keys }: at each GameBoundary 'boundary', the next entry of 'keys'
+//              ([code, character] or null) is pressed and released
+//   onFrame    (components, frame): called after each stage frame
+//   summary    (components): the cells of a presented picture, an array
+//   skipPresent (components, presents): true for a present that the original has no render for
+//   recorder   () => a recorder
+//   result     (recorder, { polls, components })
+export const FIRST_SEED_FRAME = 5;
+
+export async function replayFrames(kase, graphics, random, onPicture) {
+  let drawn = 0;
+  const recorder = kase.recorder();
+  const complete = Symbol('menu again');
+  const clock = replayClock();
+  let image;
+  const browser = replayCanvas((shown) => {
+    image = shown;
+  });
+  let menuRequests = 0;
+  let frame = 0;
+  let polls = 0;
+  let presents = 0;
+  let staged = false;
+
+  const game = new BadstrGame(BUNDLED_ARTWORK, {
+    graphics,
+    randomInteger(limit) {
+      const [bound, value] =
+        random[drawn++] ?? assert.fail('more random draws than the original made');
+
+      assert.equal(limit, bound, `random draw ${drawn}`);
+
+      return value;
+    },
+    clock,
+    speaker: { playTone() {}, playNoise() {}, silence() {} },
+    async waitMilliseconds() {},
+    async yieldInput() {
+      assert.fail('unexpected input wait');
+    },
+    present(video, mode) {
+      browser.present(video, mode);
+      presents++;
+
+      if (staged && frame >= (kase.observeFromFrame ?? FIRST_SEED_FRAME)) {
+        const { components } = game;
+
+        if (kase.skipPresent?.(components, presents)) {
+          return;
+        }
+
+        onPicture?.(image);
+        recorder.render(new Uint8Array(image.data), kase.summary(components));
+      }
+    },
+    onBoundary(name, current) {
+      const { components, keyboard } = current;
+
+      if (name === GameBoundary.StageSetup) {
+        staged = true;
+      }
+
+      if (name === GameBoundary.MenuReady) {
+        if (menuRequests < kase.menuKeys.length) {
+          const [code, character] = kase.menuKeys[menuRequests++];
+
+          keyboard.press(code, character);
+        } else {
+          throw complete;
+        }
+      }
+
+      if (kase.pollKeys && name === kase.pollKeys.boundary) {
+        const key = kase.pollKeys.keys[polls++];
+
+        if (key) {
+          keyboard.press(key[0], key[1]);
+          keyboard.release(key[0]);
+        }
+      }
+
+      if (name === GameBoundary.StageFrameAfter) {
+        frame++;
+        kase.onFrame(components, frame);
+      }
+    },
+  });
+
+  try {
+    await game.run();
+  } catch (error) {
+    if (error !== complete) {
+      throw error;
+    }
+
+    return kase.result(recorder, { polls, components: game.components });
+  } finally {
+    await browser.dispose();
+  }
+
+  assert.fail('the game exited before it returned to the menu');
+}
