@@ -36,7 +36,7 @@ export class GorillaActor extends CombatantActor {
 
   protected *approach(): ActorSequence {
     for (;;) {
-      this.disableLinkedCommandBypass();
+      this.letArmsEnd();
       this.state.actionMode = ActionMode.ForcedOnly;
       this.face('linked');
       yield* this.walk();
@@ -63,7 +63,7 @@ export class GorillaActor extends CombatantActor {
   protected *boundaryApproach(): ActorSequence {
     const move = moves.boundaryApproach;
 
-    this.disableLinkedCommandBypass();
+    this.letArmsEnd();
     this.face('linked');
     this.state.actionMode = ActionMode.ForcedOnly;
 
@@ -119,7 +119,7 @@ export class GorillaActor extends CombatantActor {
 
     this.state.actionMode = ActionMode.ForcedOnly;
     this.face('linked');
-    this.enableLinkedCommandBypass();
+    this.keepArmsSwinging();
     yield this.presentFrame(move.windUp);
 
     while (this.launch(move.attack)) {
@@ -130,7 +130,7 @@ export class GorillaActor extends CombatantActor {
       }
     }
 
-    this.disableLinkedCommandBypass();
+    this.letArmsEnd();
     yield this.presentFrame(move.recover);
   }
 
@@ -185,12 +185,12 @@ export class GorillaActor extends CombatantActor {
     this.state.actionMode = ActionMode.Interruptible;
   }
 
-  enableLinkedCommandBypass(): void {
-    this.game.sharedByKind.gorilla.linkedCommandBypass = true;
+  keepArmsSwinging(): void {
+    this.game.sharedByKind.gorilla.armsKeepSwinging = true;
   }
 
-  disableLinkedCommandBypass(): void {
-    this.game.sharedByKind.gorilla.linkedCommandBypass = false;
+  letArmsEnd(): void {
+    this.game.sharedByKind.gorilla.armsKeepSwinging = false;
   }
 
   /** The gorilla's blow lands as it touches down: the frame shakes briefly. */
