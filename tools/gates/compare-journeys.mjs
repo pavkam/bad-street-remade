@@ -626,11 +626,12 @@ function scripted() {
     }),
   );
   add(
-    'the menu through all ten streets and round again',
+    'the menu through every street it can offer and round again',
     opened(function* (h) {
-      h.parts.session.furthestStreetId = 10;
+      // The highest street the menu remembers: a game raises it below eight only (players.ts).
+      h.parts.session.furthestStreetId = 7;
 
-      for (let choice = 0; choice < 23; choice++) {
+      for (let choice = 0; choice < 17; choice++) {
         h.step(`menu: street choice ${String(choice)}`);
         yield* h.tap('Digit1');
         yield* h.presents(5);
