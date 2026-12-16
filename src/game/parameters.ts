@@ -40,8 +40,8 @@ const parameters = {
     momentumStep: 65,
     /** From this momentum on a jump takes the longer arc. */
     longJumpMomentum: 195,
-    /** Rows the player rises while a jump kick can hit. */
-    kickRise: 32,
+    /** Rows the player drops from the height of the launch while a jump kick can hit. */
+    kickDrop: 32,
     /** The momentum falls by this each update (the fast-momentum streets decay it faster). */
     momentumDecay: { normal: 2, fast: 3 },
   },

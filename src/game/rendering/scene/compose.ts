@@ -13,7 +13,7 @@ import { ArtworkVariant } from '../../entities/artwork-rules.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { Pose } from '../../actors/sheets.js';
 import { type Entity, heldArtwork } from '../../entities/pool.js';
-import { LANE_BAND_HEIGHT } from '../../world/playfield.js';
+import { PROP_ANCHOR_ABOVE_OWNER } from '../../world/playfield.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import { toColumns } from '../../world/projection.js';
 import type { EntityKind } from '../../entities/kinds.js';
@@ -91,7 +91,7 @@ function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | unde
     const anchorY = renderer.propAnchorY();
 
     origin = column(renderer.firstBandWorldX);
-    row = toByte(anchorY + LANE_BAND_HEIGHT);
+    row = toByte(anchorY + PROP_ANCHOR_ABOVE_OWNER);
     role = origin === 0 || anchorY === 0 ? undefined : actor.role;
   } else {
     origin = column(actor.x);

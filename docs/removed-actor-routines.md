@@ -822,7 +822,7 @@ Removed: `wrapPage` and `asSigned` at five places, and `asSigned` itself (`wrapS
 - `isPlayerWithinMarginalReach`: `enemyReach + 16` is at most 80.
 - `overlapsEntityInteractionVertically`: the hurt floor and ceiling of every pose are checked where the sheet is built (`poseSheet` refuses one outside 0 to 255, naming the pose), so the wraps of the two cannot change them.
 - `snapshotEntityGeometryAndFacing`: `onFloorLine` is set only for the player standing on the floor row (236), so the ground row is 227.
-- `riseForKick` / `descendFromKick`: a jump kick starts on the floor row (every move ends there), the launch lifts the player 44 rows to 192, the window is 224 and the way back 192.
+- `lowerForKick` / `raiseAfterKick`: a jump kick starts on the floor row (every move ends there), the launch lifts the player 44 rows to 192, the window is 224 and the way back 192.
 
 The inline modulo of `scrollActorsLeft` is `wrapPage` now: both give the same value for a scroll under 256 units. The probe over every gameplay and camera replay (both profiles) saw none of these wraps change a value; pins and tapes are unchanged except that `geometry.json` holds an actor on the floor line on the floor row (its chains re-recorded from the code before the change, the commit before this one).
 
