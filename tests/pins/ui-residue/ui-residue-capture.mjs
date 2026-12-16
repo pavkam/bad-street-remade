@@ -1,6 +1,6 @@
 // Serves ui-residue.json and screen-text.json: the menu, HUD and card tiles as the original wrote them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
-import { PALETTE } from '../../../dist/game/rendering/palette.js';
+import palette from '../../../dist/game/rendering/compiled-palette.js';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { recordedLaneBaselines } from '../../adapters/recorded/recorded-variants.mjs';
@@ -220,11 +220,11 @@ function artwork() {
         decoded.title.width,
         decoded.title.height,
         // The pinned title and glyph pictures carried the sixteen and the two colours they use.
-        PALETTE.slice(0, 16),
+        palette.colours.slice(0, 16),
         sha([...decoded.title.pixels]),
       ],
     },
-    glyphs: sha(decoded.glyphs.map((glyph) => [PALETTE.slice(0, 2), [...glyph.pixels]])),
+    glyphs: sha(decoded.glyphs.map((glyph) => [palette.colours.slice(0, 2), [...glyph.pixels]])),
     sprites: sha(
       inPoseOrder(decoded.sprites).map((sprite) => [
         sprite.width,

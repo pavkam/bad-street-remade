@@ -1,4 +1,4 @@
-import { PAGE_WIDTH, worldCoordinate } from './projection.js';
+import { worldCoordinate } from './projection.js';
 
 /*
  * Where things are along x. The world is a ring of 512 units that wraps (`WORLD_WIDTH`, two pages of
@@ -65,8 +65,6 @@ export const PLAYER_START_X = 460;
 export const EXIT_BAND_START_X = 338;
 export const EXIT_BAND_END_X = 442;
 
-/** An actor entering on the first page has cleared its side once it is left of this x. */
-export const FIRST_PAGE_ENTRY_LIMIT_X = STREET_LEFT_EDGE;
 /** On the second page it has cleared its side once it is more than this many units past the page start. */
 export const SECOND_PAGE_ENTRY_LIMIT_UNITS = 37;
 
@@ -90,8 +88,6 @@ export const WALK_FOLLOW_STOPS_BELOW_X = 188;
 export const RUN_FOLLOW_STARTS_AT_X = 205;
 /** ...and drops back to walking below this one. */
 export const RUN_FOLLOW_STOPS_BELOW_X = 203;
-/** The second page of the world starts here; a player on it is always followed at running speed. */
-export const SECOND_PAGE_STARTS_AT_X = PAGE_WIDTH;
 
 /**
  * Whether place `a` is left of place `b`. On a ring there is no global left and right, so both are

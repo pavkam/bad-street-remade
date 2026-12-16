@@ -3,7 +3,7 @@ import { SPRITE_ORIGIN } from '../../world/projection.js';
 import { requiredAt } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { TileRectangle } from '../scene/repaint-box.js';
-import { TRANSPARENT } from '../palette.js';
+import palette from '../compiled-palette.js';
 import type { SpanPainter, SpriteSpan } from './spans.js';
 
 const PIXELS_PER_COLUMN = Screen.pixelsPerColumn;
@@ -20,7 +20,7 @@ export interface SpritePlacement {
 export class SpriteRenderer {
   /**
    * Paint an independent image inside `clip` (byte columns and rows). Its dimensions supply geometry;
-   * the `TRANSPARENT` index draws nothing.
+   * the palette's `transparent` index draws nothing.
    */
   paintSprite(
     image: IndexedBitmap,
@@ -58,7 +58,7 @@ export class SpriteRenderer {
           end++;
         }
 
-        if (color !== TRANSPARENT) {
+        if (color !== palette.transparent) {
           const spanLeft = placement.mirrored
             ? right - end * PIXELS_PER_COLUMN
             : left + x * PIXELS_PER_COLUMN;

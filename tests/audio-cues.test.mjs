@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import { ScorePlayer } from '../dist/game/audio/score-player.js';
 import { GameComponents } from '../dist/game/components.js';
 import { NOMINAL_TICKS_PER_SECOND } from '../dist/game/units.js';
-import { SCORE_INSTRUMENTS, soundCue } from '../dist/game/audio/music.js';
+import score from '../dist/game/audio/compiled-score.js';
+import { soundCue } from '../dist/game/audio/music.js';
 import { SoundCueId } from '../dist/game/audio/sound-cues.js';
 import { priorityRanks } from './adapters/priority-ranks.mjs';
 import { startCue } from './adapters/audio-cue.mjs';
@@ -122,7 +123,7 @@ test('score catalog retains all track assignments, phrase selections, instrument
 
   // The recorded priorities are the original's numbers; only their order matters (priority-ranks.mjs).
   assert.deepEqual(withRankedPriorities(await catalog('.')), withRankedPriorities(arrangement));
-  assert.deepEqual(SCORE_INSTRUMENTS, nativePatchesFromArchive(instruments));
+  assert.deepEqual(score.instruments, nativePatchesFromArchive(instruments));
 });
 
 test('a mistuned or mistimed note and a coalesced repeated frequency fail the independent interval', async (t) => {

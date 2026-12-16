@@ -751,17 +751,18 @@ function randomJourney(index) {
 
 async function loadBuild(root) {
   const load = (path) => import(pathToFileURL(resolve(root, path)).href);
-  const [{ BadstrGame }, { PALETTE }, { BUNDLED_ARTWORK }, completion, probe] = await Promise.all([
-    load('dist/game/controller.js'),
-    load('dist/game/rendering/palette.js'),
-    load('dist/resources.js'),
-    load('tests/adapters/stage-completion.mjs'),
-    load('tests/adapters/session-probe.mjs'),
-  ]);
+  const [{ BadstrGame }, { default: palette }, { BUNDLED_ARTWORK }, completion, probe] =
+    await Promise.all([
+      load('dist/game/controller.js'),
+      load('dist/game/rendering/compiled-palette.js'),
+      load('dist/resources.js'),
+      load('tests/adapters/stage-completion.mjs'),
+      load('tests/adapters/session-probe.mjs'),
+    ]);
 
   return {
     BadstrGame,
-    palette: PALETTE,
+    palette: palette.colours,
     artwork: BUNDLED_ARTWORK,
     completion: completion.completionOfByte,
     progress: (player) => probe.setProgress(player, 1),

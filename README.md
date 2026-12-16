@@ -121,7 +121,7 @@ Entity records keep the original's byte arithmetic as explicit rules: `x` wraps 
 
 The [pose sheets](src/game/actors/shared/pose-sheet.ts) (one file per cast family, assembled by [sheets.ts](src/game/actors/sheets.ts)) connect named animation poses to their editable bitmaps; each bitmap is named after its pose, as in `sprites/player/short-punch.png`, and the build decodes the pictures once (`tools/shipped-artwork.mjs`); `src/resources.ts` keys them by that name, not by a global image number.
 
-The build checks that every sprite belongs to a pose. A pose that draws nothing has no picture (`NO_PICTURE`, named `Hidden` by convention).
+The build checks that every sprite belongs to a pose. A pose that draws nothing has no picture (`picture: null`, named `Hidden` by convention).
 
 Each of the five [street panoramas](assets/graphics/panoramas) is one picture. Stages five apart share a street, so 1 and 6 use the same one. Each street has one shared opening panorama, and a checkpoint entry is a rectangular patch over it that supplies the section that differs when play resumes.
 
