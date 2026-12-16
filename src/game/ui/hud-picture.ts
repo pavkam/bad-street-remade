@@ -2,7 +2,7 @@ import { TileGrid } from '../rendering/video-format.js';
 import { characterTile, fontTiles, GlyphTile, numberTiles } from './font.js';
 import { GameParameters } from '../parameters.js';
 import { screenText } from './screen-text.js';
-import { scoreTiles } from '../rendering/tiles.js';
+import { placesOf, type Score } from '../session/score-value.js';
 import { hudInk, hudLayout, PANEL_ROWS, playerPanel, STAGE_NUMBER_CELLS } from './hud-layout.js';
 import { gaugeSegments, type SegmentState } from './hud-shown.js';
 
@@ -14,6 +14,21 @@ export interface HudLine {
   readonly tiles: readonly number[];
   readonly place: TextPlace;
   readonly ink: number;
+}
+
+/** The tiles of a score: its digits, the leading zeros blank and the last place always shown. */
+export function scoreTiles(score: Score): number[] {
+  let significant = false;
+
+  const places = placesOf(score);
+
+  return places.map((digit, cursor) => {
+    significant ||= digit !== 0;
+
+    return significant || cursor === places.length - 1
+      ? GlyphTile.digitZero + digit
+      : GlyphTile.blank;
+  });
 }
 
 /** The place of a glyph cell given by its index in the tile plane. */
@@ -73,7 +88,10 @@ function segmentCell(state: SegmentState): { glyph: number; ink: number } {
  * (with the text writer) is all the panel's picture is; the cells of the tile planes it still
  * writes are not read for it. A cell no line covers shows the panel's background.
  */
-export function hudLines(shown: HudShown): readonly HudLine[] {
+export function hudLines(
+  shown: HudShown,
+  opponentSegments = shown.opponentShown,
+): readonly HudLine[] {
   const lines: HudLine[] = [];
 
   // The panel's rows start blank: a cell no line covers shows the background.
@@ -142,7 +160,7 @@ export function hudLines(shown: HudShown): readonly HudLine[] {
       gaugeSegments(shown.playerGauge),
       shown.playerGauge.framed,
     ),
-    ...gaugeLines(hudLayout.stamina.opponent, shown.opponentShown, shown.opponentGauge.framed),
+    ...gaugeLines(hudLayout.stamina.opponent, opponentSegments, shown.opponentGauge.framed),
   );
 
   if (shown.opponentLabelShown) {
@@ -165,4 +183,64 @@ export function hudLines(shown: HudShown): readonly HudLine[] {
   });
 
   return lines;
+}
+
+/** The glyph cells the panel's values occupy: the panel's rows and the two rows below it, where the unassigned indicator stands. */
+const CELL_COUNT = (PANEL_ROWS + 3) * TileGrid.Columns;
+
+/** The glyph and the ink of each of those cells as the values put them; what a cell shows, not what it once held. */
+export interface HudCells {
+  readonly glyphs: number[];
+  readonly inks: number[];
+}
+
+/**
+ * The cells of the values: the lines of the panel written in order, then what stands on the unassigned
+ * indicator (the stage number, the turn label) for a player who has no panel. Comparing the cells
+ * before and after a change says which cells it changed, which is what asks for a repaint.
+ */
+export function hudCells(shown: HudShown): HudCells {
+  const glyphs: number[] = Array.from({ length: CELL_COUNT }, () => GlyphTile.blank);
+  const inks: number[] = Array.from({ length: CELL_COUNT }, () => hudInk.blank);
+  const unassigned = hudLayout.unassignedIndicator;
+  const extra: HudLine[] = [];
+
+  if (shown.unassignedTurn) {
+    extra.push({ tiles: turnLabelTiles(0), place: placeOf(unassigned), ink: hudInk.text });
+  }
+
+  if (shown.stageNumber !== undefined && playerPanel(shown.stageNumber.player) === undefined) {
+    extra.push({
+      tiles: numberTiles(shown.stageNumber.number, STAGE_NUMBER_CELLS),
+      place: placeOf(unassigned - (STAGE_NUMBER_CELLS - 1)),
+      ink: hudInk.blank,
+    });
+  }
+
+  for (const { tiles, place, ink } of [
+    ...hudLines(shown, gaugeSegments(shown.opponentGauge)),
+    ...extra,
+  ]) {
+    for (const [index, tile] of tiles.entries()) {
+      const cell = place.row * TileGrid.Columns + place.column + index;
+
+      glyphs[cell] = tile;
+      inks[cell] = ink;
+    }
+  }
+
+  // A gauge's segments keep their ink when the frame is cleared.
+  for (const [first, gauge] of [
+    [hudLayout.stamina.player, shown.playerGauge],
+    [hudLayout.stamina.opponent, shown.opponentGauge],
+  ] as const) {
+    for (let segment = 0; segment < hudLayout.stamina.segments; segment++) {
+      inks[first + segment] =
+        gauge.filled === undefined
+          ? hudInk.blank
+          : segmentCell(segment < gauge.filled ? 'filled' : 'depleted').ink;
+    }
+  }
+
+  return { glyphs, inks };
 }

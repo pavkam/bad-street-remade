@@ -20,6 +20,8 @@ export function panelPictures() {
     // The game builds the panel's template (its words, blank ink) before any of its calls draw.
     if (label === 'backdrop') {
       game.scenes.buildHudTileTemplate();
+      // The recordings' scene load leaves the edge-mask row in the planes (see edge-mask-row.mjs); the game draws none.
+      renderer.primaryTiles.fill(0, hudLayout.panelCells, hudLayout.panelCells + Screen.columns);
     }
 
     renderer.glyphs = BUNDLED_ARTWORK.glyphs;
