@@ -1,6 +1,6 @@
+import { GameParameters } from '../../parameters.js';
 import { fourFrameExit } from '../combat/locomotion.js';
 import { moves } from './moves.js';
-import { tuning } from './tuning.js';
 import {
   type ActionSelection,
   ActorSignal,
@@ -59,7 +59,7 @@ export class BasketBallerActor extends CombatantActor {
           yield* this.walk();
         } while (this.passesEntryLimit());
 
-        if (!this.chance(tuning.patrol.throwAtOncePercent)) {
+        if (!this.chance(GameParameters.enemies.basketBaller.patrol.throwAtOncePercent)) {
           this.face('linked');
           yield* this.walk();
           yield* this.walk();

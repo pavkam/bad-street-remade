@@ -1,5 +1,5 @@
+import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
-import { tuning } from './tuning.js';
 import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
@@ -74,7 +74,7 @@ export class GorillaActor extends CombatantActor {
     for (;;) {
       yield* this.jumpAttack();
 
-      if (this.chance(tuning.boundaryApproach.jumpAgainPercent)) {
+      if (this.chance(GameParameters.enemies.gorilla.boundaryApproach.jumpAgainPercent)) {
         continue;
       }
 

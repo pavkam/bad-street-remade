@@ -1,6 +1,6 @@
+import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
 import { linkedOf } from '../../entities/pool.js';
-import { tuning } from './tuning.js';
 import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorFrame, ActorSequence, LinkedSpawn } from '../actor.js';
@@ -49,7 +49,7 @@ export class KarateGuyActor extends CombatantActor {
   protected *nearAttack(): ActorSequence {
     const move = moves.nearAttack;
 
-    if (this.chance(tuning.nearAttack.rollInsteadPercent)) {
+    if (this.chance(GameParameters.enemies.karate.nearAttack.rollInsteadPercent)) {
       yield* this.patrol();
 
       return;

@@ -1,7 +1,7 @@
+import { GameParameters } from '../../parameters.js';
 import { standardWalk } from '../combat/locomotion.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { moves } from './moves.js';
-import { tuning } from './tuning.js';
 import {
   type ActionSelection,
   ActorSignal,
@@ -102,7 +102,7 @@ export class MafiosoActor extends CombatantActor {
 
     yield this.presentFrame(move.windUp);
 
-    if (!this.chance(tuning.nearAttack.declinePercent)) {
+    if (!this.chance(GameParameters.enemies.mafioso.nearAttack.declinePercent)) {
       yield this.presentFrame(move.reach);
       yield* this.secondStrike();
       yield this.presentFrame(move.recover);
@@ -120,19 +120,19 @@ export class MafiosoActor extends CombatantActor {
       yield* standardWalk(this);
       yield* standardWalk(this);
 
-      if (!this.chance(tuning.patrol.keepHeadingPercent)) {
+      if (!this.chance(GameParameters.enemies.mafioso.patrol.keepHeadingPercent)) {
         this.face('reverse');
       }
 
-      if (this.chance(tuning.patrol.attackPercent)) {
+      if (this.chance(GameParameters.enemies.mafioso.patrol.attackPercent)) {
         yield this.presentFrame(move.windUp);
         yield* this.firstStrike();
         yield this.presentFrame(move.afterFirstStrike);
 
-        if (!this.chance(tuning.patrol.skipSecondStrikePercent)) {
+        if (!this.chance(GameParameters.enemies.mafioso.patrol.skipSecondStrikePercent)) {
           yield* this.secondStrike();
         }
-      } else if (!this.sharedCountLeft(tuning.patrol.patrolLaps)) {
+      } else if (!this.sharedCountLeft(GameParameters.enemies.mafioso.patrol.patrolLaps)) {
         yield this.refresh();
 
         return;
@@ -231,7 +231,7 @@ export class MafiosoActor extends CombatantActor {
     yield this.presentFrame(move.afterFirstStrike);
     yield* this.secondStrike();
 
-    if (!this.chance(tuning.slowAttack.skipRepeatsPercent)) {
+    if (!this.chance(GameParameters.enemies.mafioso.slowAttack.skipRepeatsPercent)) {
       do {
         yield* this.fourthStrike();
       } while (this.sharedCountLeft(move.fourthStrikes));
@@ -279,7 +279,7 @@ export class MafiosoActor extends CombatantActor {
   protected *briefInterruption(): ActorSequence {
     const move = moves.briefInterruption;
 
-    if (!this.chance(tuning.briefInterruption.skipFlinchPercent)) {
+    if (!this.chance(GameParameters.enemies.mafioso.briefInterruption.skipFlinchPercent)) {
       this.face('linked');
 
       yield* this.presentFrames(move.flinch);
