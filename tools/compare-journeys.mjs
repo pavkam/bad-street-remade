@@ -36,6 +36,11 @@ import { encodeIndexedPng } from './indexed-png.mjs';
 const PATIENCE = 400_000;
 /** Presents after which a journey that has not ended is stopped. */
 const PRESENT_BUDGET = 40_000;
+/**
+ * Steps without a present after which a script stops waiting for presents: some loops of the game
+ * wait for a held key to be released and present nothing until it is.
+ */
+const QUIET_STEPS = 2000;
 const DONE = Symbol('journey done');
 
 function seeded(seed) {
@@ -90,7 +95,9 @@ function makeHand(context) {
     *presents(count) {
       const end = context.presents.length + count;
 
-      while (context.presents.length < end) {
+      context.quiet = 0;
+
+      while (context.presents.length < end && context.quiet < QUIET_STEPS) {
         yield;
       }
     },
@@ -738,6 +745,7 @@ async function play(build, journey, keep) {
   const random = seeded(journey.seed);
   const context = {
     presents: [],
+    quiet: 0,
     seen: {},
     label: 'opening',
     completion: build.completion,
@@ -755,6 +763,7 @@ async function play(build, journey, keep) {
     }
 
     stepping = true;
+    context.quiet++;
 
     try {
       if (context.script.next().done) {
@@ -791,6 +800,7 @@ async function play(build, journey, keep) {
         createHash('sha1').update(String(presentation)).update(video).digest('base64').slice(0, 12),
       );
       labels.push(context.label);
+      context.quiet = 0;
 
       if (context.presents.length > PRESENT_BUDGET) {
         throw new Error('the journey exceeded its presentation budget');
