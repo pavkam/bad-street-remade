@@ -19,7 +19,6 @@ const ORIGINAL = {
     },
     stamina: { player: { column: 19, row: 1 }, opponent: { column: 19, row: 2 }, segments: 10 },
     opponentLabel: { column: 13, row: 2 },
-    timeBonusDigits: { at: { column: 25, row: 12 } },
   },
   hudInk: { blank: 1, text: 7 },
   panels: {

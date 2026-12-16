@@ -65,9 +65,6 @@ const CLOCK_ROW = 0;
 const PLAYER_STAMINA_ROW = 1;
 const OPPONENT_STAMINA_ROW = 2;
 
-/** Where the stage-complete screen's time bonus line takes the clock's digits, in glyph cells. */
-const TIME_BONUS_DIGITS: TextPlace = { column: 25, row: 12 };
-
 // Positions are glyph cells; the rules above place everything the two panels and the gauges share.
 export const hudLayout = {
   // Exception: the turn marker waits here, on the fifth row, before a player takes control.
@@ -83,8 +80,6 @@ export const hudLayout = {
     segments: STAMINA_SEGMENTS,
   },
   opponentLabel: labelBeforeGauge('ENEMY', OPPONENT_STAMINA_ROW).at,
-  // Exception: the stage-complete screen copies the clock's three digits to this spot of the time bonus line.
-  timeBonusDigits: { at: TIME_BONUS_DIGITS },
 } as const;
 
 export const hudInk = { blank: 1, text: 7 } as const;
