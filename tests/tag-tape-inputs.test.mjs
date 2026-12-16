@@ -4,7 +4,7 @@ import test from 'node:test';
 import { soundTapes } from './replays/sound-tapes.mjs';
 
 // The candidate replays (the rules check, the picture comparison) play the game's own definitions of
-// every tape. The tag's replays played its definitions (tools/record-tag-tape-inputs.mjs recorded them
+// every tape. The tag's replays played its definitions (tools/reference/record-tag-tape-inputs.mjs recorded them
 // from the tag): the menu keys, the key edges, the first entry and the length of each tape, and how many
 // random requests it makes. They must be the same, or the tapes are not those the original played.
 const recorded = JSON.parse(

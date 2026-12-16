@@ -6,7 +6,7 @@ import { nameCases } from './replays/name-cases.mjs';
 import { replayNameEntry } from './replays/name-entry.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
 
-// The original's recording of each case (tools/record-name-entries.mjs) holds, per render, digests of
+// The original's recording of each case (tools/reference/record-name-entries.mjs) holds, per render, digests of
 // the picture and of the name entry's cursor, byte offset and timeout, the table, and the random draws.
 // The game plays the same keys with the same draws and must produce the same record.
 const fixture = JSON.parse(

@@ -403,7 +403,7 @@ export function traceBehavior({
 /**
  * The heart's selection was labelled by the start the pins gave it: they placed it with the default start,
  * which flew it like a purse, and drove its pickup by hand. The game starts a heart only by `Collectable`
- * (nothing else can reach it, docs/removed-actor-routines.md), and the heart has no other start now, so
+ * (nothing else can reach it, docs/evidence/removed-actor-routines.md), and the heart has no other start now, so
  * its label is the one name; the recorded value is the old one.
  */
 function recordedIdentity(identity) {

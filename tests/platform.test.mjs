@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PALETTE } from '../dist/game/rendering/palette.js';
+import palette from '../dist/game/rendering/compiled-palette.js';
 
 const rgbOf = (packed) => [(packed >>> 16) & 255, (packed >>> 8) & 255, packed & 255];
 
 test('picture decoding preserves line order, pixel order and the game palette', async () => {
-  const { decodePictureFrame, decodeMonochromeFrame } =
-    await import('../dist/game/rendering/display.js');
+  const { decodePictureFrame, decodeMonochromeFrame } = await import('../dist/canvas-presenter.js');
   const video = new Uint8Array(320 * 200);
 
   // Pixels are palette indices: line 0 counts up and line 1 counts down.
@@ -17,11 +16,11 @@ test('picture decoding preserves line order, pixel order and the game palette', 
 
   assert.deepEqual(
     [0, 1, 2, 3].map((x) => rgb(x, 0)),
-    [0, 1, 2, 3].map((index) => rgbOf(PALETTE[index])),
+    [0, 1, 2, 3].map((index) => rgbOf(palette.colours[index])),
   );
   assert.deepEqual(
     [0, 1, 2, 3].map((x) => rgb(x, 1)),
-    [3, 2, 1, 0].map((index) => rgbOf(PALETTE[index])),
+    [3, 2, 1, 0].map((index) => rgbOf(palette.colours[index])),
   );
   const monochrome = new Uint8Array(640 * 200);
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { decodeIndexedPng, encodeIndexedPng } from '../indexed-png.mjs';
-import { gamePalette } from '../game-palette.mjs';
+import { decodeIndexedPng, encodeIndexedPng } from '../build/indexed-png.mjs';
+import { gamePalette } from '../build/game-palette.mjs';
 
 const directory = new URL('../../assets/graphics/panoramas/', import.meta.url);
 export const street = JSON.parse(readFileSync(new URL('grey-stoops.json', directory)));

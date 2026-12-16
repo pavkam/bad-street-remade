@@ -58,7 +58,7 @@ export class FlyingHeartActor extends EffectActor {
     this.setInterruption(Interruption.ByNothing);
     const move = moves.collectableApproach;
 
-    this.game.renderer.drawPropWithSingleLines();
+    this.state.doubledLines = false;
     this.leaveAtScreenEdge(() => this.removeParticle());
 
     for (;;) {

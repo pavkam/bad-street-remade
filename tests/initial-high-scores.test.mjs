@@ -3,7 +3,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { highScoreTable } from '../dist/game/ui/screen-text.js';
 
-// The table a new game starts with, as stored before it moved into session/high-score-table.ts.
+// The table a new game starts with, as stored before it moved into session/high-scores.ts.
 const EXPECTED = [
   ['AMB', 9820],
   ['NSB', 9780],

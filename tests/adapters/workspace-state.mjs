@@ -1,6 +1,7 @@
 // The session state the owners' resets used to set, read as flat data: the input device and held
 // buttons, the demo's moves, the player's jump momentum, the opponent panel, the camera's place and
 // request, the renderer's colours and hit response, the stage's gate, and the actors alive.
+import './recorded/prop-doubled-lines.mjs';
 import { maskOf } from './buttons.mjs';
 import { lastHeightPhase } from './recorded/last-height-phase.mjs';
 import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
@@ -15,21 +16,22 @@ const SKIPPED = new Set([
   'instances',
   // What the whole-frame composition keeps between frames; the recording predates it
   // (renderer-initial-state.test.mjs checks the starting values).
-  'heldCells',
   'spriteMemory',
   'playerOrigin',
   'streetScrolled',
+  // The column the camera last composed the picture at; the recording kept it on the renderer.
+  'pictureColumn',
   // What the status panel shows of the clock, kept as values (the recording read the tile planes).
   'hudShown',
   // The HUD holds the tracked actors themselves; the recording numbers them by slot.
   'opponent',
-  'previousOpponent',
-  'invalidated',
+  // The leader's initials the HUD keeps (the recordings held them in the labels, which are not part of this state).
+  'leaderName',
 ]);
 
 /** The renderer state that no longer exists: the composition's views, repaint rectangles, cache source and clip, and the profile of the two looks. */
 export const GONE_RENDERER_STATE =
-  /^renderer\.(entityViews|pendingBounds|flushBounds|backgroundSource|clip|copy|profile$)/;
+  /^renderer\.(entityViews|pendingBounds|flushBounds|backgroundSource|clip|copy|profile$|foregroundColor|palette|tileColorModes|cursor\.|framePulse$)/;
 
 /** A recorded workspace without the renderer state that no longer exists. */
 export function withoutGoneState(record) {
@@ -83,7 +85,8 @@ export function workspaceStateOf(game) {
   out['cast.effect.verticalPhase'] = lastHeightPhase(game.cast.shared);
   flatten(game.hud, 'hud', out, 0);
   out['hud.opponentSlot'] = game.hud.opponent?.slot ?? null;
-  out['hud.previousOpponentSlot'] = game.hud.previousOpponent?.slot ?? null;
+  // The recordings kept the actor the panel was drawn for; a fresh game's was the first slot.
+  out['hud.previousOpponentSlot'] = game.hud.opponent?.slot ?? null;
   flatten(game.camera, 'camera', out, 0);
   flatten(game.renderer, 'renderer', out, 0);
 
@@ -91,12 +94,15 @@ export function workspaceStateOf(game) {
   const { firstBandX, firstBandPastPage } = recordedFirstBand(game.renderer.firstBandWorldX);
 
   delete out['renderer.firstBandWorldX'];
+  out['renderer.firstBandY'] = game.renderer.firstBandY ?? 0;
+  out['renderer.propDoubledLines'] = game.renderer.propDoubledLines;
   out['renderer.firstBandX'] = firstBandX;
   out['renderer.firstBandPastPage'] = firstBandPastPage;
 
   // The fixtures recorded the edge mask as eight owner records; the adapter plays them.
   for (const key of Object.keys(out)) {
-    if (key.startsWith('renderer.edgeMask.')) {
+    // The text the screen shows is a record the recordings predate (they held its cells).
+    if (key.startsWith('renderer.edgeMask.') || key.startsWith('renderer.shownText')) {
       delete out[key];
     }
   }
@@ -107,9 +113,11 @@ export function workspaceStateOf(game) {
     out[`renderer.ownerCells.${String(index)}.tile`] = record.tile;
   }
 
-  flatten(game.stage.encounter, 'stage', out, 0);
+  const { unavailableSpawn, scrollGate, finished } = game.stage.encounter;
+
+  flatten({ unavailableSpawn, scrollGate, finished }, 'stage', out, 0);
   // The opponent panel is derived from the previous slot (a getter), so the flatten does not see it.
-  out['hud.opponentPanel'] = game.hud.opponentPanel;
+  out['hud.opponentPanel'] = game.hud.opponent === undefined ? 'blank' : 'framed';
   out.actors = [0, 1, 2, 3, 4].map((slot) => game.actors.get(slot) !== undefined);
 
   return out;

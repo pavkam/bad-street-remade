@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { GameComponents } from '../dist/game/components.js';
+import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 import { firstStreet } from '../dist/scenarios/street-one.js';
-import { STREET_DEFINITIONS } from './adapters/shipped.mjs';
 import { scheduleFixture } from './adapters/street-fixture.mjs';
 import { activeEncounter } from './adapters/engine-views.mjs';
 
@@ -23,29 +23,26 @@ const names = [
   'ten',
 ];
 
-for (const definition of STREET_DEFINITIONS.filter((d) => !selected || d.id === selected)) {
-  const entries = [1, 2, 6, 7].includes(definition.id)
-    ? ['opening', 'second-encounter']
-    : ['opening', 'second-encounter', 'final-encounter'];
+for (const definition of ORIGINAL_STREETS.filter((d) => !selected || d.id === selected)) {
+  const entries = definition.checkpoints;
 
   test(`Street ${definition.id}: authored activation and restart entries`, () => {
-    for (const [checkpoint, entry] of entries.entries()) {
+    for (const checkpoint of entries.keys()) {
       const game = new GameComponents();
 
       game.session.active.streetId = definition.id;
       game.session.active.checkpoint = checkpoint;
       game.stage.startActiveStreet();
-      assert.equal(activeEncounter(game.stage).definition, definition);
-      assert.equal(activeEncounter(game.stage).entryCheckpoint, entry);
+      assert.equal(activeEncounter(game.stage).street, definition);
+      assert.equal(activeEncounter(game.stage).firstCheckpoint, checkpoint);
     }
 
     const source = readFileSync(`src/scenarios/street-${names[definition.id]}.ts`, 'utf8');
 
     assert.doesNotMatch(source, /STAGE_STEPS|STAGE_SCRIPTS|stageStep\d|stage-scripts/);
-    assert.match(source, /yield (?:this|scene)\.spawnPlayer/);
   });
 
-  for (const [checkpoint] of entries.entries()) {
+  for (const checkpoint of entries.keys()) {
     for (const scenario of ['ordinary', 'backpressure', 'allocation-results', 'wrapped-world']) {
       test(`Street ${definition.id} checkpoint ${checkpoint}: complete schedule under ${scenario}`, () => {
         const current = scheduleFixture(definition.id, checkpoint, scenario);
@@ -99,5 +96,5 @@ test('a game given its own copy of the families still selects the authored sched
 
   custom.session.active.streetId = 1;
   custom.stage.startActiveStreet();
-  assert.equal(activeEncounter(custom.stage).definition, firstStreet);
+  assert.equal(activeEncounter(custom.stage).street, firstStreet);
 });

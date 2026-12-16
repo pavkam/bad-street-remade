@@ -3,13 +3,13 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { openGame, readFrame } from './page.mjs';
 
-// The Lurker example (examples/lurker) in a page of its own, bundled by tools/build-page.mjs:
+// The Lurker example (examples/lurker) in a page of its own, bundled by tools/build/build-page.mjs:
 // its family's pictures, its sound and its street reach the real page.
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const built = spawnSync(
   process.execPath,
   [
-    'tools/build-page.mjs',
+    'tools/build/build-page.mjs',
     'examples/lurker/page.ts',
     'dist/lurker-page.js',
     'lurker=examples/lurker/pictures',

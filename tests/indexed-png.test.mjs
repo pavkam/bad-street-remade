@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { decodeIndexedPng, encodeIndexedPng } from '../tools/indexed-png.mjs';
+import { decodeIndexedPng, encodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
 const palette = Array.from({ length: 256 }, (_, index) => index * 0x010101);
 

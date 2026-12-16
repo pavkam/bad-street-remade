@@ -2,9 +2,12 @@ import { maskOf } from '../../adapters/buttons.mjs';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
 import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
-import { watchInvalidations } from '../../adapters/invalidations.mjs';
 import { createHash } from 'node:crypto';
+import { RECORDED_STREETS } from '../../adapters/recorded/recorded-streets.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
+import { visibleCells } from '../../adapters/recorded/visible-cells.mjs';
+import { planeWithHud } from '../../adapters/recorded/planes-of-hud.mjs';
+import { planeWithText } from '../../adapters/recorded/planes-of-text.mjs';
 import { runSession } from '../../adapters/street-game-fixture.mjs';
 import {
   activeLowSource,
@@ -19,6 +22,8 @@ import {
   pollControls,
   progressOf,
   readFireHistoryOf,
+  recordedStageNumberOf,
+  recordedStreetOf,
   setOpponentPanel,
   setStageNumber,
   stageNumberOf,
@@ -32,7 +37,7 @@ export async function sessionResidueScenarios() {
     stageNumbers: stageNumbers(),
     stageLabels: stageLabels(),
     menuSelections: await menuSelections(),
-    opponentPanel: opponentPanel(),
+    opponentPanelVisible: opponentPanel(),
     controls: controls(),
     demoGestures: demoGestures(),
   };
@@ -43,7 +48,7 @@ function stageNumbers() {
 
   for (let number = 0; number < 100; number++) {
     for (const variant of [0, 3, 7, 10]) {
-      const game = new GameComponents();
+      const game = new GameComponents(undefined, { streets: RECORDED_STREETS });
       const { active } = game.session;
 
       active.streetId = variant;
@@ -68,7 +73,8 @@ function stageNumbers() {
 function stageLabels() {
   const rows = [];
 
-  for (const ordinal of [0, 1, 2]) {
+  // The turn is never unassigned in a stage that is shown: a game sets the first player's turn first.
+  for (const ordinal of [1, 2]) {
     for (const mode of ['attract', 'players']) {
       for (let number = 0; number < 100; number++) {
         const game = new GameComponents();
@@ -79,7 +85,13 @@ function stageLabels() {
         setStageNumber(session.active, number);
         const drawn = scenes.prepareStageStartMessage();
 
-        rows.push([ordinal, mode, number, drawn, sha([...renderer.primaryTiles])]);
+        rows.push([
+          ordinal,
+          mode,
+          number,
+          drawn,
+          sha(planeWithHud(renderer, planeWithText(renderer))),
+        ]);
       }
     }
   }
@@ -109,7 +121,9 @@ async function menuSelections() {
     let record;
 
     await runSession((name, game) => {
-      const { session, input, labels } = game.components;
+      const { session, input } = game.components;
+      // The menu holds what it offers as chosen (the street, the players).
+      const { menu } = game;
 
       if (name === 'menu.ready') {
         const key = script[step++];
@@ -121,15 +135,15 @@ async function menuSelections() {
       if (name === 'stage.enter') {
         record = [
           session.active.streetId,
-          session.alternate.streetId,
+          recordedStreetOf(session.alternate),
           stageNumberOf(session.active),
-          stageNumberOf(session.alternate),
-          menuStageOf(labels),
+          recordedStageNumberOf(session.alternate),
+          menuStageOf(menu),
           session.playerCount,
           deviceIndexOf(input),
           session.furthestStreetId,
-          menuPlayerMarkerOf(labels),
-          menuDeviceMarkerOf(labels),
+          menuPlayerMarkerOf(menu),
+          menuDeviceMarkerOf(menu),
         ];
 
         return true;
@@ -166,9 +180,7 @@ function opponentPanel() {
             }
 
             setOpponentPanel(hud, { slot, previous, cleared, countdown });
-            const invalidated = [];
 
-            watchInvalidations(game, (area) => invalidated.push(area));
             hud.updateOpponentStaminaPanel();
             rows.push([
               liveMask,
@@ -177,8 +189,7 @@ function opponentPanel() {
               cleared,
               countdown,
               opponentPanelOf(hud),
-              invalidated.length,
-              sha([...renderer.primaryTiles, ...renderer.overlayTiles]),
+              sha(visibleCells(renderer)),
             ]);
           }
         }

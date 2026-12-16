@@ -1,12 +1,12 @@
 import type { EntityPool } from '../entities/pool.js';
-import type { Encounter, EncounterContext, EncounterState } from '../streets/encounter.js';
-import type { StreetRegistry } from '../streets/registry.js';
+import { Encounter, type EncounterContext, EncounterState } from '../streets/encounter.js';
+import { restartAt, type Street } from '../streets/street.js';
 import type { PlayerSession } from '../session/players.js';
 
 /** What the stage director needs of the game: the entity timeouts, the streets and what an encounter reads. */
-export interface StageDirectorContext {
+interface StageDirectorContext {
   readonly entities: Pick<EntityPool, 'advanceEntityTimeouts'>;
-  readonly streets: Pick<StreetRegistry, 'create'>;
+  readonly streets: readonly Street[];
   readonly encounters: EncounterContext;
   readonly session: Pick<PlayerSession, 'active'>;
 }
@@ -14,11 +14,7 @@ export interface StageDirectorContext {
 /** Assembles the current street's encounter and exposes its encounter state to the rest of the engine. */
 export class StageDirector {
   private running: Encounter | null = null;
-  private dormantEncounter: EncounterState = {
-    unavailableSpawn: 'retry',
-    scrollGate: 'scrolling',
-    finished: false,
-  };
+  private dormantEncounter = new EncounterState();
 
   constructor(private readonly game: StageDirectorContext) {}
 
@@ -28,7 +24,7 @@ export class StageDirector {
 
   /** Preserve the last visible encounter values until the next encounter starts. */
   reset(): void {
-    this.dormantEncounter = { ...this.encounter };
+    this.dormantEncounter = this.encounter.copy();
     this.running?.cancel();
     this.running = null;
   }
@@ -51,9 +47,20 @@ export class StageDirector {
 
   startEncounter(streetId: number, checkpoint: number): boolean {
     this.reset();
-    this.running = this.game.streets.create(this.game.encounters, streetId, checkpoint);
+    const street = this.game.streets.find((candidate) => candidate.id === streetId);
 
-    return this.running !== null;
+    // A street the game does not list, or a restart point it does not have, is no stage.
+    const restart = street && restartAt(street, checkpoint);
+
+    if (!restart) {
+      this.running = null;
+
+      return false;
+    }
+
+    this.running = new Encounter(this.game.encounters, street, restart.index);
+
+    return true;
   }
 
   advanceEncounters(): void {

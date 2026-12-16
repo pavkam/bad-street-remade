@@ -1,6 +1,6 @@
 import { EntityKind } from '../../entities/kinds.js';
 import { Band, body, Span } from '../shared/bodies.js';
-import { NO_PICTURE, poseSheet } from '../shared/pose-sheet.js';
+import { poseSheet } from '../shared/pose-sheet.js';
 
 // The hurt box of a pose numbered 128 or more is the box of the player's pose 128 lower: the
 // original doubles the number in one byte before indexing the table, and the game really hits
@@ -26,22 +26,22 @@ export const invisibleSheet = poseSheet(
     WalkUpright: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
-      picture: NO_PICTURE,
+      picture: null,
     },
     WalkWide: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
-      picture: NO_PICTURE,
+      picture: null,
     },
     WalkForward: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
-      picture: NO_PICTURE,
+      picture: null,
     },
     OpenCoat: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
-      picture: NO_PICTURE,
+      picture: null,
     },
   },
   { stance: 'WalkUpright', walkSecond: 'WalkWide', walkThird: 'WalkForward', openCoat: 'OpenCoat' },

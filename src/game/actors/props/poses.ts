@@ -1,6 +1,6 @@
 import { EntityKind } from '../../entities/kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import { NO_PICTURE, poseSheet } from '../shared/pose-sheet.js';
+import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The SpeechBubble's poses. */
 export const speechBubbleSheet = poseSheet(
@@ -39,7 +39,7 @@ export const flyingHeartSheet = poseSheet(
     Burst: {
       anchor: 24,
       hurt: { near: 6, far: 42, floor: 6, ceiling: 36 },
-      picture: NO_PICTURE,
+      picture: null,
     },
   },
   { thrownFirst: 'Winged', thrownSecond: 'Heart', fuseBlast: 'Burst' },
@@ -52,7 +52,7 @@ export const invisibleProjectileSheet = poseSheet(
     Hidden: {
       anchor: 24,
       hurt: { near: 6, far: 42, floor: 6, ceiling: 36 },
-      picture: NO_PICTURE,
+      picture: null,
     },
     // The original reached these two pictures by the scalper's pose numbers (verified by the pins).
     ScalperUpright: {

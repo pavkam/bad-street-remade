@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { RECORDED_SPRITE_FILES } from './recorded/pose-numbers.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
-import { decodeIndexedPng } from '../../tools/indexed-png.mjs';
+import { decodeIndexedPng } from '../../tools/build/indexed-png.mjs';
 import { LEGACY_SPRITE_PALETTE, legacySprite } from './legacy-sprites.mjs';
 
 /** The 1 x 1 picture the recordings gave every pose that draws nothing; the game has none. */

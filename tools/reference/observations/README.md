@@ -27,7 +27,7 @@ tests/replays/observations.json tests/replays/random.json`. It adds `records` to
    observation"), and the replay of the tape fails for want of a recording.
 5. **Regenerate the matrix:** `node tests/replays/coverage-matrix.mjs --write`. Skipped:
    `coverage-matrix.test.mjs` fails and prints this command.
-6. **Update the counts** in [`docs/compatibility.md`](../../../docs/compatibility.md) (tapes, recordings,
+6. **Update the counts** in [`docs/evidence/compatibility.md`](../../../docs/evidence/compatibility.md) (tapes, recordings,
    intervals, frames). Skipped: `doc-facts.test.mjs` fails and names the number it found.
 7. **Check:** `npm run verify:candidate` replays every tape in both profiles against the recordings.
    The locked reference run (`npm run verify:reference`) is for the lead.

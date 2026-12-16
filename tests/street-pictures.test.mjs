@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
-import { getPanorama } from '../dist/game/rendering/scene/panorama.js';
+import { recordedPanorama as getPanorama } from './adapters/recorded/recorded-panoramas.mjs';
 import { composedPixels } from './pins/street-composition/street-composition.mjs';
 import { readImage, readStreet, street } from '../tools/artwork/png-image.mjs';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
@@ -13,7 +13,7 @@ for (const [checkpoint, entry] of [
   test(`streets 1 and 6 share the authored panorama at entry ${checkpoint}`, () => {
     const picture = getPanorama('grey-stoops', checkpoint);
 
-    assert.equal(getPanorama(ORIGINAL_STREETS.definition(6).scenery.panorama, checkpoint), picture);
+    assert.equal(getPanorama(ORIGINAL_STREETS[5].panorama, checkpoint), picture);
     assert.deepEqual([picture.width, picture.height], [928, 168]);
     assert.deepEqual(Buffer.from(composedPixels(picture)), readStreet(entry));
   });

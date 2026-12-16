@@ -8,12 +8,12 @@
  * positions relative to the page wrap around after 256 units (`wrapPage`). Rows count scene lines
  * downward from the top of the playfield and wrap the same way (`wrapPage`): a sum that runs past
  * the bottom of the page comes back in at the top.
- * The picture is the renderer's: a scene column reaches it through `columnToPicture`
+ * The picture is the renderer's: world units reach it through `unitsToPicture`
  * (rendering/screen.ts), and nothing in the world knows its resolution.
  */
 
 /** World units across one scene column. */
-const UNITS_PER_COLUMN = 2;
+export const UNITS_PER_COLUMN = 2;
 
 /**
  * The grid the game's rules measure positions on: an actor's place is cut down to a whole number of
@@ -27,11 +27,6 @@ export const RULE_GRID_UNITS = 2;
 export const WORLD_WIDTH = 512;
 /** A page, and every position and row measured on it, wraps around after this many units. */
 export const PAGE_WIDTH = 256;
-
-/** Scene columns from world units. */
-export function toColumns(units: number): number {
-  return units / UNITS_PER_COLUMN;
-}
 
 /**
  * A quantity reduced to the page, also for negative values: the one wrap that every sum of positions,
@@ -48,7 +43,7 @@ export function worldCoordinate(value: number): number {
 
 /**
  * Where a sprite's anchor lies inside its image: the artwork is drawn this far left of and above
- * the entity's position. A sprite's extent is therefore offset by these margins in scene columns
+ * the entity's position. A sprite's extent is therefore offset by these margins in world units
  * and rows (the entity views keep their boxes in that offset space).
  */
-export const SPRITE_ORIGIN = { columns: 12, rows: 50 } as const;
+export const SPRITE_ORIGIN = { units: 24, rows: 50 } as const;

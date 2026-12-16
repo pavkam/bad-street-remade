@@ -4,15 +4,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { decodeVideoFrame } from '../dist/game/rendering/display.js';
-import { drawSpans } from '../dist/game/rendering/raster/sprite-spans.js';
+import { decodeVideoFrame } from '../dist/canvas-presenter.js';
+import { drawSpans } from '../dist/game/rendering/sprites/renderer.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { stomper } from '../dist/examples/stomper/stomper.js';
-import { gamePalette, TRANSPARENT_INDEX } from '../tools/game-palette.mjs';
-import { encodeIndexedPng } from '../tools/indexed-png.mjs';
-import { readPictureFolder } from '../tools/picture-folder.mjs';
-import { readSoundFolder } from '../tools/sound-folder.mjs';
+import { gamePalette, TRANSPARENT_INDEX } from '../tools/build/game-palette.mjs';
+import { encodeIndexedPng } from '../tools/build/indexed-png.mjs';
+import { readPictureFolder } from '../tools/build/picture-folder.mjs';
+import { readSoundFolder } from '../tools/build/sound-folder.mjs';
 
 const palette = await gamePalette(process.cwd());
 
@@ -64,11 +64,11 @@ test('a picture may draw with any of the 256 colours and the screen shows that c
   const { 'thing/stand': stand } = await readPictureFolder(directory);
   const game = new GameComponents();
   const surface = new Uint8Array(320 * 200);
-  const clip = { left: 0, right: 160, top: 0, bottom: 200 };
+  const clip = { left: 0, right: 320, top: 0, bottom: 200 };
 
   game.spriteRenderer.paintSprite(
     stand,
-    { x: 12, y: 50, mirrored: false, rowCount: 2 },
+    { x: 24, y: 50, mirrored: false, rowCount: 2 },
     (spans, layout) => drawSpans(surface, spans, layout),
     clip,
   );

@@ -1,7 +1,7 @@
 /*
- * The scene picture, composed whole each frame: the HUD rows from the tile planes with the scene
- * palette, the street from its panorama with the stage palette, then every entity's sprite over
- * them in draw order. Nothing is kept from the previous frame's picture except what the rules named
+ * The scene picture, composed whole each frame: the panel's rows from its record on the scene's
+ * background, the street from its panorama (or the stage's plain background), the text of the
+ * screen, then every entity's sprite over them in draw order. Nothing is kept from the previous frame's picture except what the rules named
  * in `renderer.ts` and below say the original showed.
  *
  * Verification: every picture the game presents on every recorded tape matches
@@ -12,54 +12,62 @@ import { Screen } from '../screen.js';
 import { ActorSize, isSize } from '../../entities/street-room.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { Pose } from '../../actors/sheets.js';
-import { type Entity, heldWidth } from '../../entities/pool.js';
+import { type Entity, hasActed, heldWidth } from '../../entities/pool.js';
 import { PROP_ANCHOR_ABOVE_OWNER } from '../../world/playfield.js';
-import { requiredAt, toByte } from '../../encoding.js';
-import { toColumns } from '../../world/projection.js';
+import { requiredAt } from '../../encoding.js';
+import { STREET_COLUMN_UNITS } from '../../world/street-camera.js';
+import { worldCoordinate, wrapPage } from '../../world/projection.js';
 import type { EntityKind } from '../../entities/kinds.js';
-import { drawSpans } from '../raster/sprite-spans.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import type { VideoBuffers } from '../video-buffers.js';
+import { drawSpans } from '../sprites/renderer.js';
+import { writeText } from '../text-writer.js';
+import { fillPixels, keepBackdrop, lineOffset, type VideoBuffers } from '../video-buffers.js';
+import { paintHud } from './hud-paint.js';
+import { paintStreetLine } from './panorama.js';
 import type { SceneRenderer } from './renderer.js';
+import { SCENE_BACKGROUND_COLOR } from './setup.js';
 import { EVEN_ROW_MASK, SPRITE_DRAW_ORDER, SPRITE_MARGIN_ROWS } from './view.js';
 
 /** A sprite row drawn once (a prop without doubled lines) or on two picture lines. */
 const SINGLE_LINE = 1;
 const DOUBLED_LINE = 2;
-/** An entity x of eight scene units is four byte columns of the playfield. */
-const SCENE_UNITS_PER_COLUMN = 8;
-const COLUMN_UNITS = 4;
-/** The last entity slot is the street prop, which is placed from a background region. */
-const PROP_SLOT = 4;
+/** Rule: sprites stand on a grid of eight world units across (the original placed them by half-byte columns). */
+const SPRITE_GRID_UNITS = 8;
 const PLAYER_SLOT = 0;
 /** The player's pose on the floor line moves its origin by this much; in the air there is no correction. */
 const PLAYER_POSE_ORIGIN_CORRECTION = 8;
 
-/** The byte column of a world x: four-unit columns, counted across both pages. */
-function column(worldX: number): number {
-  return Math.floor(worldX / SCENE_UNITS_PER_COLUMN) * COLUMN_UNITS;
+/** Where a sprite stands across the world: its x on the grid, counted across both pages. */
+function gridX(worldX: number): number {
+  return Math.floor(worldX / SPRITE_GRID_UNITS) * SPRITE_GRID_UNITS;
 }
 
-/** A camera step moves the street by four byte columns. */
-const SCROLL_COLUMNS = 4;
+/** Rule: sprite rows are even (the original cleared the lowest bit of a row). */
+function evenRow(row: number): number {
+  return row & EVEN_ROW_MASK;
+}
 
 /** What a slot would draw now: the facts that decide whether it changed, and its box. */
 interface PlacedSprite {
   role: EntityKind;
-  column: number;
-  row: number;
+  /** Where it stands: across in world units, down in rows. */
+  x: number;
+  y: number;
   facing: Facing;
   pose: Pose;
-  /** The right edge, top and bottom of its box in byte columns and rows. */
-  right: number;
+  /** Its picture's left edge, in world units, and its top and bottom in rows. */
+  left: number;
   top: number;
   bottom: number;
 }
 
 /**
  * The player's origin correction is taken whenever its drawn pose changes, and kept in between
- * (found by comparing recorded frames: it is not derived from the current pose). An empty slot
- * forgets the drawn pose, so the next frame takes it again.
+ * (found by comparing recorded frames: it is not derived from the current pose). It is taken when
+ * the picture is composed, because only then has this update's geometry said whether the player
+ * stands on the floor line; at the moment the pose is shown that is still last update's answer
+ * (taking it there changes 75 recorded presents). An empty slot forgets the drawn pose, so the
+ * next frame takes it again.
  */
 function playerOriginCorrection(renderer: SceneRenderer, player: Entity, empty: boolean): number {
   const origin = renderer.playerOrigin;
@@ -77,25 +85,49 @@ function playerOriginCorrection(renderer: SceneRenderer, player: Entity, empty: 
 }
 
 /**
+ * Where the street prop is drawn: from whoever holds its place in the street, once that actor is
+ * free to act. The anchor lies one band above its row and on an even row, as the original aligned
+ * its first repaint region; the prop is not drawn when its column or its anchor is zero.
+ */
+function propPlace(renderer: SceneRenderer): { x: number; y: number } | undefined {
+  const { propHolder } = renderer.edgeMask;
+
+  if (propHolder === undefined) {
+    return undefined;
+  }
+
+  const holder = requiredAt(renderer.parts.entities.items, propHolder);
+
+  if (!hasActed(holder)) {
+    return undefined;
+  }
+
+  const anchor = evenRow(wrapPage(holder.seen.height - PROP_ANCHOR_ABOVE_OWNER));
+  const x = gridX(holder.x);
+
+  return x === 0 || anchor === 0 ? undefined : { x, y: wrapPage(anchor + PROP_ANCHOR_ABOVE_OWNER) };
+}
+
+/**
  * The box of the slot's sprite, from its entity alone, or undefined when nothing is drawn. An empty
- * slot also resets its entity's drawn frame. The street prop's column and row come from the first
- * artwork cell's owner, and it is empty while that owner is not placed.
+ * slot also resets its entity's drawn frame. The street prop's column and row come from its holder
+ * (`propPlace`), and it is empty while nobody holds it.
  */
 function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | undefined {
   const actor = requiredAt(renderer.parts.entities.items, slot);
   let role: EntityKind | undefined = actor.role;
-  let origin: number;
-  let row: number;
+  let x: number;
+  let y: number;
 
-  if (slot === PROP_SLOT && isSize(actor.standing, ActorSize.Prop)) {
-    const anchorY = renderer.propAnchorY();
+  if (isSize(actor.standing, ActorSize.Prop)) {
+    const place = propPlace(renderer);
 
-    origin = column(renderer.firstBandWorldX);
-    row = toByte(anchorY + PROP_ANCHOR_ABOVE_OWNER);
-    role = origin === 0 || anchorY === 0 ? undefined : actor.role;
+    x = place?.x ?? 0;
+    y = place?.y ?? 0;
+    role = place === undefined ? undefined : actor.role;
   } else {
-    origin = column(actor.x);
-    row = actor.y & EVEN_ROW_MASK;
+    x = gridX(actor.x);
+    y = evenRow(actor.y);
   }
 
   const correction =
@@ -113,37 +145,27 @@ function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | unde
 
   const { drawn } = pose;
 
-  // The renderer draws a picture at the shipped resolution only; a sheet that states a larger
-  // artScale needs the drawing side of it (the rules already play it identically).
-  if (pose.image !== undefined && pose.artScale !== 1) {
-    throw new RangeError(
-      `The renderer cannot draw ${pose.image} at artScale ${String(pose.artScale)} yet; only artScale 1 is drawn`,
-    );
-  }
-
-  // The rules hold the picture's measures in world units; the picture is placed in scene columns.
-  const bearing = toColumns(drawn.bearing);
   let right: number;
 
   if (actor.facing === Facing.Right) {
-    right = toByte(toByte(origin + bearing) + toColumns(drawn.width));
+    right = worldCoordinate(worldCoordinate(x + drawn.bearing) + drawn.width);
   } else {
     // A mirrored picture is laid out inside the picture's size: its right edge is that width from
     // the origin, less the bearing. The original keeps this as a per-variant table of "frame bottoms"
     // whose ten values equal the variants' widths (tests/artwork-layout.test.mjs).
-    right = toByte(origin + toColumns(heldWidth(actor)) - bearing);
+    right = worldCoordinate(x + heldWidth(actor) - drawn.bearing);
   }
 
-  const bottom = toByte(row - drawn.bottomInset - correction);
+  const bottom = wrapPage(y - drawn.bottomInset - correction);
 
   return {
     role,
-    column: origin,
-    row,
+    x,
+    y,
     facing: actor.facing,
     pose,
-    right,
-    top: toByte(bottom - drawn.height),
+    left: right - drawn.width,
+    top: wrapPage(bottom - drawn.height),
     bottom,
   };
 }
@@ -172,14 +194,12 @@ function drawSprite(
   }
 
   const rowCount =
-    isSize(entity.standing, ActorSize.Prop) && !renderer.propDoubledLines
-      ? SINGLE_LINE
-      : DOUBLED_LINE;
+    isSize(entity.standing, ActorSize.Prop) && !entity.doubledLines ? SINGLE_LINE : DOUBLED_LINE;
 
   renderer.parts.spriteRenderer.paintSprite(
     bitmap,
     {
-      x: box.right - toColumns(pose.drawn.width) + place.lag,
+      x: box.left + place.lag,
       y: box.top,
       mirrored: entity.facing !== Facing.Right,
       rowCount,
@@ -187,7 +207,7 @@ function drawSprite(
     (spans, layout) => {
       drawSpans(buffers.video, spans, layout);
     },
-    { left: 0, right: Screen.columns, top: place.top, bottom: place.bottom },
+    { left: 0, right: Screen.width, top: place.top, bottom: place.bottom },
   );
 }
 
@@ -227,16 +247,16 @@ function drawSprites(
       memory.role === placed.role &&
       memory.pose === placed.pose &&
       memory.facing === placed.facing &&
-      memory.row === placed.row &&
-      memory.column === toByte(placed.column + (scrolled ? SCROLL_COLUMNS : 0));
+      memory.y === placed.y &&
+      memory.x === worldCoordinate(placed.x + (scrolled ? STREET_COLUMN_UNITS : 0));
     // Rule hud-rows-do-not-scroll: the HUD rows do not scroll, so the part of an unchanged sprite
     // over them stays where it was while the street (and the rest of the sprite) moves on.
-    const lag = unchanged ? memory.hudLag + (scrolled ? SCROLL_COLUMNS : 0) : 0;
+    const lag = unchanged ? memory.hudLag + (scrolled ? STREET_COLUMN_UNITS : 0) : 0;
     const bottom = unchanged ? Screen.height : repaintBottom(memory.bottom, placed.bottom);
 
     drawSprite(renderer, sprites, buffers, slot, placed, {
       lag: 0,
-      top: lag > 0 ? Screen.hud.bottom : 0,
+      top: lag > 0 ? Screen.panelHeight : 0,
       bottom,
     });
 
@@ -244,19 +264,64 @@ function drawSprites(
       drawSprite(renderer, sprites, buffers, slot, placed, {
         lag,
         top: 0,
-        bottom: Screen.hud.bottom,
+        bottom: Screen.panelHeight,
       });
     }
 
     Object.assign(memory, {
       role: placed.role,
-      column: placed.column,
-      row: placed.row,
+      x: placed.x,
+      y: placed.y,
       facing: placed.facing,
       pose: placed.pose,
       bottom: placed.bottom,
       hudLag: lag,
     });
+  }
+}
+
+/** The screen's text over the background, in the stage's background colour. */
+function paintShownText(renderer: SceneRenderer, buffers: VideoBuffers): void {
+  const picture = { width: Screen.width, height: Screen.height, pixels: buffers.video };
+
+  for (const { column, row, text, colour } of renderer.shownText) {
+    writeText(
+      picture,
+      renderer.glyphs,
+      text,
+      { column, row },
+      {
+        foreground: colour,
+        background: renderer.backgroundColor,
+      },
+    );
+  }
+}
+
+/** Fill the picture's lines from `top` up to `bottom` with one colour. */
+function fillLines(buffers: VideoBuffers, top: number, bottom: number, colour: number): void {
+  fillPixels(buffers.video, lineOffset(top), (bottom - top) * Screen.width, colour);
+}
+
+/** The street's rows: its panorama over the backdrop, or the stage's plain background without a street. */
+function paintStreet(renderer: SceneRenderer, buffers: VideoBuffers): void {
+  const { street } = renderer;
+
+  if (street === undefined) {
+    fillLines(buffers, Screen.panelHeight, Screen.height, renderer.backgroundColor);
+
+    return;
+  }
+
+  for (let line = Screen.panelHeight; line < Screen.height; line++) {
+    paintStreetLine(
+      street,
+      renderer.parts.camera.viewportLeftUnits,
+      buffers,
+      line,
+      0,
+      Screen.width,
+    );
   }
 }
 
@@ -266,23 +331,16 @@ export function composePicture(
   sprites: ReadonlyMap<string, IndexedBitmap>,
   buffers: VideoBuffers,
 ): void {
-  renderer.refreshShownInk();
+  fillLines(buffers, 0, Screen.panelHeight, SCENE_BACKGROUND_COLOR);
+  paintHud(renderer, sprites, buffers);
+  paintStreet(renderer, buffers);
 
-  // The HUD rows are drawn with the scene's own palette, the street with the stage's.
-  renderer.useScenePalette();
-  renderer.drawBackgroundRectangle(buffers, {
-    left: 0,
-    right: Screen.columns,
-    top: 0,
-    bottom: Screen.hud.bottom,
-  });
-  renderer.useStagePalette();
-  renderer.drawBackgroundRectangle(buffers, {
-    left: 0,
-    right: Screen.columns,
-    top: Screen.hud.bottom,
-    bottom: Screen.height,
-  });
+  paintShownText(renderer, buffers);
+
+  // Before the street enters, the tiles' picture is what the street later scrolls over.
+  if (renderer.street === undefined) {
+    keepBackdrop(buffers);
+  }
 
   drawSprites(renderer, sprites, buffers);
 }

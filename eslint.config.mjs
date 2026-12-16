@@ -64,9 +64,8 @@ export default tseslint.config(
   },
   {
     // Every number in the code has a name that says what it is in the game, or sits beside its key in
-    // authored data. The folders not yet cleaned are listed in `ignores`; the list only shrinks.
+    // authored data. Every folder is held to it.
     files: ['src/**/*.ts', 'examples/**/*.ts'],
-    ignores: ['src/game/ui/**'],
     rules: {
       '@typescript-eslint/no-magic-numbers': [
         'error',

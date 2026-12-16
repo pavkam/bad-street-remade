@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fitViewport } from '../dist/game/rendering/viewport.js';
+import { fitViewport } from '../dist/canvas-presenter.js';
 import { Screen } from '../dist/game/rendering/screen.js';
 
 // The picture is 320 × 200 shown 4:3 (a pixel is 1.2 times as tall as wide), at the largest scale
@@ -21,11 +21,8 @@ for (const [name, area, ratio, width, height] of cases) {
 
 test('the logical screen is the 320 × 200 picture with a 32-line status panel', () => {
   assert.deepEqual(
-    [Screen.width, Screen.height, Screen.columns, Screen.tileColumns, Screen.tileRows],
-    [320, 200, 160, 40, 25],
+    [Screen.width, Screen.height, Screen.tileColumns, Screen.tileRows, Screen.panelHeight],
+    [320, 200, 40, 25, 32],
   );
-  assert.deepEqual(Screen.hud, { left: 0, right: 160, top: 0, bottom: 32 });
-  assert.deepEqual(Screen.street, { left: 0, right: 160, top: 32, bottom: 200 });
-  assert.equal(Screen.streetFirstTile, 160);
   assert.equal(Screen.lastLine, 199);
 });

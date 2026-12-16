@@ -63,12 +63,12 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
       setScore(session.active, player === 1 ? 0x01_2345 : 0x09);
       session.active.stageNumber = player === 1 ? 7 : 10;
       scenes.updateStageNumberPanels();
-      hud.drawPlayerTurnLabel();
-      hud.drawActivePlayerScore();
+      hud.showPlayerTurnLabel();
+      hud.showActivePlayerScore();
 
       for (const lives of [0, 1, 5]) {
         session.active.lives = lives;
-        hud.drawActivePlayerLives();
+        hud.showActivePlayerLives();
         await sample(`player ${player} with ${lives} lives`);
       }
     }
@@ -76,8 +76,8 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     session.activePlayerOrdinal = 0;
     setScore(session.active, 0x99_9999);
     session.active.lives = 3;
-    hud.drawActivePlayerScore();
-    assert.equal(hud.drawActivePlayerLives(), undefined);
+    hud.showActivePlayerScore();
+    hud.showActivePlayerLives();
     await sample('hidden score and lives');
 
     const player = entities.player;
@@ -95,12 +95,12 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     for (const health of [10, 4, 0]) {
       player.health = health;
       opponent.health = 10 - health;
-      hud.drawPlayerStamina();
+      hud.showPlayerStamina();
       hud.updateOpponentStaminaPanel();
       await sample(`stamina ${health} and ${opponent.health}`);
     }
 
-    hud.markTimerTileCellsDirty();
+    hud.resetClockFlash();
 
     for (const [digits, seconds] of [
       [[1, 0, 0], 100],
@@ -108,7 +108,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
       [[0, 0, 9], 9],
     ]) {
       session.clock.secondsRemaining = seconds;
-      hud.updateStageTimerTiles();
+      hud.showClock();
       hud.blinkLowTimeWarning();
       await sample(`clock ${digits.join('')}`);
     }

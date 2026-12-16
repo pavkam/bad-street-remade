@@ -112,10 +112,16 @@ async function observe(scenario) {
   if (scenario.attract) {
     await game.attract.finish();
   } else {
-    assert.deepEqual(await game.components.highScores.runHighScoreScreen(game.highScores), {
-      returnToMenu: Boolean(scenario.keyAt),
-      inserted: Boolean(scenario.ranked),
-    });
+    assert.deepEqual(
+      await game.components.highScores.runHighScoreScreen(
+        game.highScores,
+        game.components.session.active.score,
+      ),
+      {
+        step: scenario.keyAt ? 'to-menu' : 'continue',
+        inserted: Boolean(scenario.ranked),
+      },
+    );
   }
 
   assert.equal(waits, scenario.waits, scenario.name);

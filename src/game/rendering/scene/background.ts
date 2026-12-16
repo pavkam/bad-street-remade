@@ -1,20 +1,19 @@
-import { getPanorama, panoramaColumns } from './panorama.js';
-import { endColumnOf, type StreetScenery } from '../../streets/scenery.js';
+import { getPanorama } from './panorama.js';
+import { columnAt, WHOLE_STREET_PERCENT } from '../../streets/encounter.js';
+import { restartAt, type Street } from '../../streets/street.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { EntityMotion } from '../../entities/motion.js';
 import type { SceneRenderer } from './renderer.js';
 import type { PlayerSession } from '../../session/players.js';
-import type { StreetRegistry } from '../../streets/registry.js';
 import type { StageDirector } from '../../world/stage.js';
 
 /** What the background reads of the game: the camera, the scrolling actors, the renderer's response counters and the stage. */
-export interface BackgroundWorldContext {
+interface BackgroundWorldContext {
   readonly camera: Pick<StreetCamera, 'advance' | 'worldColumn'>;
   readonly motion: Pick<EntityMotion, 'scrollActorsLeft'>;
   readonly renderer: Pick<SceneRenderer, 'street'>;
   readonly session: Pick<PlayerSession, 'active'>;
   readonly stage: Pick<StageDirector, 'encounter'>;
-  readonly streets: Pick<StreetRegistry, 'definition'>;
 }
 
 export class BackgroundWorld {
@@ -23,28 +22,22 @@ export class BackgroundWorld {
   constructor(private readonly game: BackgroundWorldContext) {}
 
   /** Enter the street at the active checkpoint; the column its first visible column is. */
-  enterStreet(scenery: StreetScenery): number {
+  enterStreet(street: Street): number {
     const { streetId, checkpoint } = this.game.session.active;
-    const panorama = getPanorama(scenery.panorama, checkpoint);
-    const opens = scenery.checkpoints[checkpoint];
-    const art = panoramaColumns(scenery.panorama);
+    const restart = restartAt(street, checkpoint);
 
-    if (!panorama || !opens || !art) {
-      throw new RangeError(
-        `Missing panorama '${scenery.panorama}' for street ${String(streetId)} checkpoint ${String(checkpoint)}`,
-      );
+    if (!restart) {
+      throw new RangeError(`Street ${String(streetId)} has no restart point ${String(checkpoint)}`);
     }
 
-    if (art.endColumn !== scenery.endColumn || art.firstColumns[checkpoint] !== opens.firstColumn) {
-      throw new RangeError(
-        `Street ${String(streetId)} and the manifest of '${scenery.panorama}' disagree on its columns`,
-      );
-    }
+    const { opens } = restart;
+    const panorama = getPanorama(street.panorama, opens.patch);
+    const firstColumn = columnAt(street, opens.at ?? 0);
 
-    this.endColumn = endColumnOf(scenery, checkpoint);
-    this.game.renderer.street = { panorama, firstColumn: opens.firstColumn };
+    this.endColumn = columnAt(street, opens.gate ?? WHOLE_STREET_PERCENT);
+    this.game.renderer.street = { panorama, firstColumn };
 
-    return opens.firstColumn;
+    return firstColumn;
   }
 
   /** The end gate: once the camera reaches the street's last column the background is held. */
@@ -54,7 +47,7 @@ export class BackgroundWorld {
     }
 
     if (this.game.camera.worldColumn >= this.endColumn) {
-      this.game.stage.encounter.scrollGate = 'background-held';
+      this.game.stage.encounter.holdAtEnd();
     }
   }
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { BadstrGame } from '../../dist/game/controller.js';
 import { GameBoundary } from '../../dist/game/boundary.js';
-import { displayedDigitsOf } from '../adapters/session-probe.mjs';
+import { displayedDigitsOf, recordedStageNumberOf } from '../adapters/session-probe.mjs';
 import { replayClock } from './clock.mjs';
 import { frameRecorder } from './frame-record.mjs';
 import { replayDisplay } from './picture-mode.mjs';
@@ -55,7 +55,7 @@ export async function playCarryover(pictures) {
           session.alternate.lives,
           session.activePlayerOrdinal,
           playersOf(session),
-          ...displayedDigitsOf(session.active),
+          ...displayedDigitsOf({ stageNumber: recordedStageNumberOf(session.active) }),
         ]);
       }
     },

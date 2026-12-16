@@ -1,6 +1,6 @@
 // Serves ui-residue.json and screen-text.json: the menu, HUD and card tiles as the original wrote them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
-import { PALETTE } from '../../../dist/game/rendering/palette.js';
+import palette from '../../../dist/game/rendering/compiled-palette.js';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { recordedLaneBaselines } from '../../adapters/recorded/recorded-variants.mjs';
@@ -23,7 +23,7 @@ import {
 } from '../../adapters/session-probe.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { GameParameters } from '../../../dist/game/parameters.js';
-import { TileGrid } from '../../../dist/game/rendering/video-format.js';
+import { Screen } from '../../../dist/game/rendering/screen.js';
 import { highScoreTable } from '../../../dist/game/ui/screen-text.js';
 import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 import { inPoseOrder } from '../../adapters/artwork.mjs';
@@ -140,7 +140,7 @@ function players() {
     chain,
     // The original's 20-byte spawn record per player, which the game no longer keeps (nothing reads it).
     spawnMemoryLength: 20,
-    menuStageCharacter: menuStageOf(game.labels),
+    menuStageCharacter: menuStageOf({ street: 1 }),
   };
 }
 
@@ -163,7 +163,7 @@ async function highScores() {
         async renderFrame() {},
         loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color),
         async waitWithSceneUpdates() {
-          return false;
+          return 'continue';
         },
         async checkAttractExit() {
           return false;
@@ -186,17 +186,17 @@ async function highScores() {
 
       game.highScores.collectHighScoreName = async (...taking) =>
         (entry = await collect(...taking));
-      const result = await game.highScores.runHighScoreScreen(services);
+      const result = await game.highScores.runHighScoreScreen(services, game.session.active.score);
 
       outcomes.push([
         points,
         name,
-        result,
+        { returnToMenu: result.step === 'to-menu', inserted: result.inserted },
         rowsWithSpare(game.highScores.table).map(({ score, name: letters }) => [
           entryScoreOf({ score }),
           nameTilesOf(letters),
         ]),
-        (highScoreTable.firstRow + (entry?.rank ?? highScoreTable.ranks)) * TileGrid.Columns +
+        (highScoreTable.firstRow + (entry?.rank ?? highScoreTable.ranks)) * Screen.tileColumns +
           highScoreTable.rankColumn,
         entryTimeoutOf(entry),
         entry?.letters ?? 0,
@@ -220,11 +220,11 @@ function artwork() {
         decoded.title.width,
         decoded.title.height,
         // The pinned title and glyph pictures carried the sixteen and the two colours they use.
-        PALETTE.slice(0, 16),
+        palette.colours.slice(0, 16),
         sha([...decoded.title.pixels]),
       ],
     },
-    glyphs: sha(decoded.glyphs.map((glyph) => [PALETTE.slice(0, 2), [...glyph.pixels]])),
+    glyphs: sha(decoded.glyphs.map((glyph) => [palette.colours.slice(0, 2), [...glyph.pixels]])),
     sprites: sha(
       inPoseOrder(decoded.sprites).map((sprite) => [
         sprite.width,

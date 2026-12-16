@@ -1,4 +1,4 @@
-import { forwardHitReaction } from '../combat/knockback.js';
+import { streetById } from '../../streets/street.js';
 import type { ControlSource } from '../../input/controls.js';
 import { ButtonSet } from '../../input/control-button.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -7,7 +7,6 @@ import {
   type ActionSelection,
   ActorSignal,
   Impact,
-  Interruption,
   SpawnBehavior,
 } from '../action.js';
 import type { ActorSequence } from '../actor.js';
@@ -34,7 +33,7 @@ import {
   spinningHitReaction,
 } from './reactions.js';
 import { CombatantActor } from '../combatant.js';
-import type { StrikeFamily } from '../../streets/definition.js';
+import type { StrikeFamily } from '../../streets/street.js';
 
 /** A move of the player: the script of one action. */
 type PlayerMove = (player: PlayerActor) => ActorSequence;
@@ -140,30 +139,13 @@ export class PlayerActor extends CombatantActor {
     return () => move(this);
   }
 
-  /** A street without moves: the attack button knocks the player forward as it does an enemy. */
-  private *knockedForward(): ActorSequence {
-    this.setInterruption(Interruption.ByNothing);
-    yield* forwardHitReaction(this);
-  }
-
   private attackMoveset(): {
     primary: () => ActorSequence;
-    secondary: (() => ActorSequence) | undefined;
+    secondary: () => ActorSequence;
     sweep: boolean;
     risingKick: boolean;
   } {
-    const strikes = this.game.streets.definition(this.streetId).strikes;
-
-    if (strikes === undefined) {
-      return {
-        primary: () => this.knockedForward(),
-        secondary: undefined,
-        sweep: false,
-        risingKick: false,
-      };
-    }
-
-    const { family, sweep } = strikes;
+    const { family, sweep } = streetById(this.game.streets, this.streetId).strikes;
     const pair = FAMILY_STRIKES[family];
 
     return {
@@ -234,7 +216,7 @@ export class PlayerActor extends CombatantActor {
     }
 
     if (right) {
-      return moveset.secondary ? move(moveset.secondary) : this.noMove(identity);
+      return move(moveset.secondary);
     }
 
     return move(stand);

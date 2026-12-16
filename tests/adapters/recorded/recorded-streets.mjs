@@ -1,6 +1,6 @@
 // The street definitions as they were recorded: the stage's enemy reach was a count of pixels, and
 // is now a distance in world units; the street picked its background by the number of a layout,
-// which is now the street's scenery naming its picture. The player's strikes were a table in the
+// which is now the street naming its picture. The player's strikes were a table in the
 // player by street number; they are now the street's own and were not part of the record.
 const UNITS_PER_PIXEL = 2;
 const LAYOUT_PICTURES = [
@@ -11,12 +11,33 @@ const LAYOUT_PICTURES = [
   'poster-walls',
 ];
 
-export function recordedStreet({ scenery, ...definition }) {
+import { ORIGINAL_STREETS } from '../../../dist/scenarios/original-streets.js';
+
+/**
+ * The street the original started a game on: street zero, before the first one played, which is won
+ * and left at the first stage entry. The game starts on the first street now and has no such street;
+ * the pins that start a game, or walk the streets, from the recorded state name it through this list.
+ */
+export const STARTUP_STREET = {
+  id: 0,
+  nextId: 1,
+  timeLimitSeconds: 0,
+  enemyReach: 0,
+  fastMomentum: false,
+  strikes: undefined,
+  panorama: 'grey-stoops',
+  checkpoints: [{ *play() {} }],
+};
+
+export const RECORDED_STREETS = [STARTUP_STREET, ...ORIGINAL_STREETS];
+
+export function recordedStreet({ panorama, ...definition }) {
   delete definition.strikes;
+  delete definition.checkpoints;
 
   return {
     ...definition,
     enemyReach: definition.enemyReach / UNITS_PER_PIXEL,
-    backgroundLayout: LAYOUT_PICTURES.indexOf(scenery.panorama),
+    backgroundLayout: LAYOUT_PICTURES.indexOf(panorama),
   };
 }

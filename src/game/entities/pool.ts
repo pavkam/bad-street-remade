@@ -121,6 +121,11 @@ export function heldWidth(actor: Entity): number {
 export interface Entity {
   /** The entity's place in the pool (its index in `items`). */
   readonly slot: number;
+  /**
+   * Whether a prop-sized actor's picture is drawn with each row on two lines. A prop's arrival
+   * sets it; the actors that fly (bomb, heart, banana) clear it for themselves.
+   */
+  doubledLines: boolean;
   /** The blow that last struck this actor, and where its attacker stood; see `Blow`. */
   blow: Blow;
   /** An EntityKind or a kind registered beside the built-in ones; a free slot has none. */
@@ -142,7 +147,7 @@ export interface Entity {
   standing: Standing | undefined;
   /**
    * Whether the player stands on the floor line. The original kept a height frame for every actor
-   * (12 for the player on the floor line); only this is read (docs/removed-actor-routines.md). It is
+   * (12 for the player on the floor line); only this is read (docs/evidence/removed-actor-routines.md). It is
    * not computed where it is read (the held size is the player's and the row is the floor row)
    * because it lags in one place: a freed slot keeps the value of its last standing, and the origin
    * correction of the player's slot reads it then (10 sightings over the gameplay replays, all with
@@ -240,6 +245,7 @@ export class EntityPool {
    */
   items: Entity[] = Array.from({ length: ENTITY_CAPACITY }, (_, slot) => ({
     slot,
+    doubledLines: true,
     blow: { by: undefined, anchorShift: 0, strikerAnchorX: 0, direction: ActorDirection.Right },
     role: EntityKind.Player,
     timeout: { stepsLeft: 0, passed: false },

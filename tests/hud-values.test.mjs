@@ -1,114 +1,46 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hudInk, hudLayout, playerPanel } from '../dist/game/ui/hud-layout.js';
+import { fontTiles } from '../dist/game/ui/font.js';
+import { hudLayout, PANELS } from '../dist/game/ui/hud-layout.js';
 
-// Every cell index and dirty rectangle of the status panel, as authored before the layout was
-// built from the panel rules (tests/hud-layout.test.mjs pins the frames they draw).
+// Every place and dirty rectangle of the status panel, as authored before the layout was built from
+// the panel rules (tests/hud-layout.test.mjs pins the frames they draw). Places are a column and a
+// row; the pin first held them as cell numbers (row * 40 + column), converted by script.
 const ORIGINAL = {
   hudLayout: {
-    playerOne: {
-      turn: 3,
-      score: 41,
-      stageOnes: 49,
-      livesRight: 87,
-    },
-    playerTwo: {
-      turn: 32,
-      score: 70,
-      stageOnes: 78,
-      livesRight: 116,
-    },
-    unassignedIndicator: 195,
-    panel: {
-      left: 0,
-      right: 160,
-      top: 0,
-      bottom: 24,
-    },
-    panelCells: 120,
     labels: [
-      {
-        at: 14,
-        glyphs: [37, 26, 30, 22],
-      },
-      {
-        at: 52,
-        glyphs: [33, 29, 18, 42, 22, 35],
-      },
+      { at: { column: 14, row: 0 }, glyphs: [37, 26, 30, 22] },
+      { at: { column: 12, row: 1 }, glyphs: [33, 29, 18, 42, 22, 35] },
     ],
     timer: {
-      at: 19,
+      at: { column: 19, row: 0 },
       digits: 3,
-      resetColorCells: 8,
-      dirty: {
-        left: 76,
-        right: 88,
-        top: 0,
-        bottom: 8,
-      },
     },
-    stamina: {
-      player: 59,
-      opponent: 99,
-      segments: 10,
+    stamina: { player: { column: 19, row: 1 }, opponent: { column: 19, row: 2 }, segments: 10 },
+    opponentLabel: { column: 13, row: 2 },
+  },
+  panels: {
+    first: {
+      turn: { column: 3, row: 0 },
+      score: { column: 1, row: 1 },
+      stageOnes: { column: 9, row: 1 },
+      livesRight: { column: 7, row: 2 },
     },
-    opponentLabel: 93,
-    timeBonusDigits: {
-      at: 505,
-      dirty: {
-        left: 100,
-        right: 112,
-        top: 96,
-        bottom: 104,
-      },
+    second: {
+      turn: { column: 32, row: 0 },
+      score: { column: 30, row: 1 },
+      stageOnes: { column: 38, row: 1 },
+      livesRight: { column: 36, row: 2 },
     },
-    menuBlankInkRows: {
-      from: 200,
-      to: 280,
-    },
-    singlePlayerBlank: 110,
-    livesRedraw: [
-      {
-        left: 8,
-        right: 32,
-        top: 16,
-        bottom: 24,
-      },
-      {
-        left: 128,
-        right: 148,
-        top: 16,
-        bottom: 24,
-      },
-    ],
   },
-  hudInk: {
-    blank: 1,
-    text: 7,
-    depleted: 10,
-    filled: 13,
-  },
-  p1: {
-    turn: 3,
-    score: 41,
-    stageOnes: 49,
-    livesRight: 87,
-  },
-  p2: {
-    turn: 32,
-    score: 70,
-    stageOnes: 78,
-    livesRight: 116,
-  },
-  p3: null,
 };
 
-test('the panel rules reproduce every original HUD cell and rectangle', () => {
-  assert.deepEqual(JSON.parse(JSON.stringify({ hudLayout, hudInk })), {
-    hudLayout: ORIGINAL.hudLayout,
-    hudInk: ORIGINAL.hudInk,
-  });
-  assert.deepEqual(playerPanel(1), ORIGINAL.p1);
-  assert.deepEqual(playerPanel(2), ORIGINAL.p2);
-  assert.equal(playerPanel(3), ORIGINAL.p3 ?? undefined);
+test('the panel rules reproduce every original HUD place and rectangle', () => {
+  // The layout holds the labels' texts; the pin holds their glyph numbers.
+  const layout = {
+    ...hudLayout,
+    labels: hudLayout.labels.map(({ at, text }) => ({ at, glyphs: fontTiles(text) })),
+  };
+
+  assert.deepEqual(JSON.parse(JSON.stringify({ hudLayout: layout, panels: PANELS })), ORIGINAL);
 });

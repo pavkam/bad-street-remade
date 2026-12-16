@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { randomInteger } from '../dist/game/random.js';
 import { waitNominalSecondsOrKey, waitTimerTickChanges } from '../dist/game/clock.js';
-import { NOISE_BURST_MILLISECONDS } from '../dist/game/audio/impact-noise.js';
+import { GameParameters } from '../dist/game/parameters.js';
 
 test('native randomness uses Math.random and supports deliberate injection', (t) => {
   const random = t.mock.method(Math, 'random', () => 0);
@@ -101,8 +101,8 @@ test('the speaker is asked for frequencies, cycles pending voices and silences a
   game.audio.soundEnabled = false;
   assert.equal(game.audio.playNoiseBurst(speaker), 0);
   game.audio.soundEnabled = true;
-  assert.equal(game.audio.playNoiseBurst(speaker), NOISE_BURST_MILLISECONDS);
-  assert.deepEqual(events.at(-1), ['noise', NOISE_BURST_MILLISECONDS]);
+  assert.equal(game.audio.playNoiseBurst(speaker), GameParameters.audio.impact.milliseconds);
+  assert.deepEqual(events.at(-1), ['noise', GameParameters.audio.impact.milliseconds]);
 });
 
 test('a released tone refreshes on a band crossing and again as its pitch settles', () => {

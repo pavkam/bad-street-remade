@@ -5,7 +5,7 @@ import { SIZE_MEASURES } from '../entities/street-room.js';
 import { CombatantActor } from './combatant.js';
 import { type ActorSheets, spriteFiles } from './sheets.js';
 import type { Pose } from './shared/pose-sheet.js';
-import { SCORE_INSTRUMENTS } from '../audio/music.js';
+import score from '../audio/compiled-score.js';
 import { CUE_PRIORITIES, SoundCueId } from '../audio/sound-cues.js';
 import type { InteractionId } from './interactions.js';
 import type { ActorFamily, ActorKind } from './families.js';
@@ -97,6 +97,25 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
   }
 }
 
+/**
+ * The renderer draws pictures at the shipped resolution only (`artScale` 1): a family whose sheet
+ * states another is refused when the game is built, not at the first frame that shows it. The rules
+ * play any scale identically, so `checkFamilies` accepts it.
+ */
+export function checkDrawable(families: readonly ActorFamily[]): void {
+  for (const { kinds } of families) {
+    for (const [kind, { poses }] of Object.entries(kinds)) {
+      const scaled = Object.values<Pose>(poses?.poses ?? {}).find(({ artScale }) => artScale !== 1);
+
+      if (scaled !== undefined) {
+        throw new RangeError(
+          `The pictures of ${kind} (${scaled.image ?? 'a pose'}) are drawn at artScale ${String(scaled.artScale)}; the renderer draws only artScale 1 yet`,
+        );
+      }
+    }
+  }
+}
+
 /** A family's cue is not a shipped cue or another family's, and is placed like a shipped one. */
 function checkSounds(
   { kinds, sounds }: ActorFamily,
@@ -128,7 +147,7 @@ function checkSounds(
   }
 
   for (const name of Object.keys(sounds?.instruments ?? {})) {
-    if (name in SCORE_INSTRUMENTS || instruments.has(name)) {
+    if (name in score.instruments || instruments.has(name)) {
       throw new RangeError(
         `The family of ${kindsOf(kinds)} brings the instrument '${name}', which is already taken`,
       );

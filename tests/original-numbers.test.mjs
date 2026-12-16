@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameParameters } from '../dist/game/parameters.js';
 
-// docs/original-numbers.md lists every value of parameters.ts with the original's value and where it
+// docs/evidence/original-numbers.md lists every value of parameters.ts with the original's value and where it
 // was read, so a number nobody has explained shows at once.
-const doc = readFileSync(new URL('../docs/original-numbers.md', import.meta.url), 'utf8');
+const doc = readFileSync(new URL('../docs/evidence/original-numbers.md', import.meta.url), 'utf8');
 
 /** The leaves of the parameters: a number or an array of numbers, by dotted path. */
 function leaves(object, prefix = '') {
@@ -32,7 +32,7 @@ const rows = new Map(
     }),
 );
 
-test('every game parameter has a row in docs/original-numbers.md, and no row is left over', () => {
+test('every game parameter has a row in docs/evidence/original-numbers.md, and no row is left over', () => {
   const paths = leaves(GameParameters).map(([path]) => path);
 
   assert.deepEqual(
@@ -60,7 +60,7 @@ test('the code column is the value in the code', () => {
 test('the original column equals the code, or the row says why it does not', () => {
   for (const [path, value] of leaves(GameParameters)) {
     const [, code, original, , note] = rows.get(path);
-    const same = original === code || original.startsWith(`${code} `);
+    const same = original === '=' || original === code || original.startsWith(`${code} `);
 
     if (original === 'n/a') {
       assert.match(note, /^browser only/, `${path}: only browser-side values have no original`);
