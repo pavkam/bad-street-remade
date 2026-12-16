@@ -4,6 +4,7 @@ import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 
 import type { SceneRenderer } from '../scene/renderer.js';
+import type { TileRectangle } from '../tiles.js';
 
 const TILE_WIDTH = TileGrid.PixelTileWidth;
 const PALETTE_ENTRIES = TileGrid.PaletteEntries;
@@ -56,7 +57,7 @@ function tileColor(
 }
 
 /**
- * Expand the tile rectangle in the renderer's clip box, line by line, into the work rows and
+ * Expand the tile rectangle `area` line by line, into the work rows and
  * remember it in the underlay beside them (the street scrolls over it). Both
  * profiles share this walk: only the picture value of a tile colour (`tilePixel`) differs.
  */
@@ -64,13 +65,13 @@ export function renderTileRectangleLines(
   renderer: SceneRenderer,
   buffers: VideoBuffers,
   tilePixel: TilePixel,
+  area: TileRectangle,
 ): void {
   const width = renderer.cursor.rectangleWidth;
   // The rectangle starts on an even pair of columns.
-  const left = Math.floor(renderer.clipLeft / TileGrid.SceneTileWidth) * TILE_WIDTH;
+  const left = Math.floor(area.left / TileGrid.SceneTileWidth) * TILE_WIDTH;
 
-  for (;;) {
-    const line = renderer.clipTop;
+  for (let line = area.top; ; line++) {
     const destination = lineOffset(line) + left;
 
     for (let cell = 0; cell < width; cell++) {
@@ -94,11 +95,10 @@ export function renderTileRectangleLines(
 
     const nextLine = line + 1;
 
-    if (nextLine >= renderer.clipBottom) {
+    if (nextLine >= area.bottom) {
       return;
     }
 
-    renderer.clipTop = nextLine;
     renderer.cursor.tileLine = nextLine & TILE_LINE_MASK;
 
     if (nextLine & TILE_LINE_MASK) {

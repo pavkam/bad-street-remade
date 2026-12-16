@@ -175,12 +175,6 @@ function drawSprite(
       ? SINGLE_LINE
       : DOUBLED_LINE;
 
-  renderer.setCurrentRectangle({
-    left: 0,
-    right: Screen.columns,
-    top: place.top,
-    bottom: place.bottom,
-  });
   renderer.parts.spriteRenderer.paintSprite(
     bitmap,
     {
@@ -198,6 +192,7 @@ function drawSprite(
 
       drawCgaSpans(buffers.work, spans, layout);
     },
+    { left: 0, right: Screen.columns, top: place.top, bottom: place.bottom },
   );
 }
 
@@ -280,23 +275,20 @@ export function composePicture(
 
   // The HUD rows are drawn with the scene's own palette, the street with the stage's.
   renderer.useScenePalette();
-  renderer.setCurrentRectangle({
+  renderer.drawBackgroundRectangle(buffers, {
     left: 0,
     right: Screen.columns,
     top: 0,
     bottom: Screen.hud.bottom,
   });
-  renderer.drawBackgroundRectangle(buffers);
   renderer.useStagePalette();
-  renderer.setCurrentRectangle({
+  renderer.drawBackgroundRectangle(buffers, {
     left: 0,
     right: Screen.columns,
     top: Screen.hud.bottom,
     bottom: Screen.height,
   });
-  renderer.drawBackgroundRectangle(buffers);
 
   drawSprites(renderer, sprites, buffers);
-  renderer.setCurrentRectangle(Screen.bounds);
-  renderer.copyVideoRectangle(buffers, 0);
+  renderer.copyVideoRectangle(buffers, Screen.bounds, 0);
 }

@@ -55,6 +55,11 @@ test('a new renderer starts with the recorded values', () => {
     'backgroundSource',
     'copyTop',
     'copyBottom',
+    // The clip rectangle is a parameter of each draw.
+    'clipLeft',
+    'clipRight',
+    'clipTop',
+    'clipBottom',
   ]) {
     delete recorded[name];
   }

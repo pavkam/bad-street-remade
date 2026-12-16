@@ -6,6 +6,7 @@ import type { VideoBuffers } from '../video-buffers.js';
 import { renderTileRectangleLines } from './tile-lines.js';
 
 import type { SceneRenderer } from '../scene/renderer.js';
+import type { TileRectangle } from '../tiles.js';
 
 /**
  * The CGA dither of each scene tile colour, by the colour's name; several colours share a pattern
@@ -55,7 +56,7 @@ export class CgaRenderer {
   }
 
   /** Tile expansion and palette changes. */
-  renderCgaRectangleIntoWorkBuffer(buffers: VideoBuffers): void {
-    renderTileRectangleLines(this.renderer, buffers, cgaTilePixel);
+  renderCgaRectangleIntoWorkBuffer(buffers: VideoBuffers, area: TileRectangle): void {
+    renderTileRectangleLines(this.renderer, buffers, cgaTilePixel, area);
   }
 }
