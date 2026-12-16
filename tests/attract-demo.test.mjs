@@ -8,6 +8,7 @@ import { GameComponents } from '../dist/game/components.js';
 import { PlayerActor } from '../dist/game/actors/player/actor.js';
 import { loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { replayCanvas } from './replays/visible.mjs';
+import { PROFILES } from './graphics.mjs';
 
 const artwork = loadRuntimeArtwork();
 const reference = JSON.parse(
@@ -64,7 +65,7 @@ test('the attract player holds each original choice for its measured number of i
   assert.equal(freshDraws, 1, 'a new game draws its own move at once');
 });
 
-for (const graphics of ['cga', 'ega']) {
+for (const graphics of PROFILES) {
   for (const cause of ['timeout', 'key', 'fire']) {
     test(`${graphics} idle menu runs the attract demo until ${cause}`, async (t) => {
       const display = createHash('sha256');

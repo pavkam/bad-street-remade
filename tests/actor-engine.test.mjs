@@ -4,8 +4,9 @@ import { actorSpawns } from './adapters/shipped.mjs';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { framesPresented } from './adapters/engine-views.mjs';
+import { PROFILES } from './graphics.mjs';
 
-for (const graphics of ['cga', 'ega']) {
+for (const graphics of PROFILES) {
   for (const [preset, descriptor] of Object.entries(actorSpawns)) {
     if (Object.values(actorSpawns).find(({ role }) => role === descriptor.role) !== descriptor) {
       continue;

@@ -12,6 +12,7 @@ import { replay } from './replays/controller.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
 import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
 import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
+import { PROFILES } from './graphics.mjs';
 
 const random = JSON.parse(readFileSync(new URL('./replays/random.json', import.meta.url)));
 const { records } = JSON.parse(
@@ -70,7 +71,7 @@ function writeSample(hash, value) {
 for (const level of [1, 6]) {
   const scenario = scenarios.find((scenario) => scenario.id === `ending-${level}`);
 
-  for (const profile of ['cga', 'ega']) {
+  for (const profile of PROFILES) {
     test(`street ${level} ${profile} prefill presents all 40 columns and linked actor positions`, async () => {
       const seen = [];
       const hash = createHash('sha256');

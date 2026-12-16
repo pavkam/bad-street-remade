@@ -5,6 +5,7 @@ import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
 import { BadstrGame } from '../dist/game/controller.js';
 import { scoreOf, setScore } from './adapters/session-probe.mjs';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
+import { PROFILES } from './graphics.mjs';
 
 const artwork = BUNDLED_ARTWORK;
 // The recorded digests were taken with the original's BIOS video mode numbers.
@@ -211,7 +212,7 @@ const expected = {
   },
 };
 
-for (const graphics of ['cga', 'ega']) {
+for (const graphics of PROFILES) {
   for (const scenario of cases) {
     test(`${graphics}: ${scenario.name} preserves display pacing and sound`, async () => {
       const result = await observe(graphics, scenario);

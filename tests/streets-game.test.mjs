@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { activeEncounter } from './adapters/engine-views.mjs';
+import { PROFILES } from './graphics.mjs';
 
 // The displayed eighth and ninth stages use content variants nine and eight.
 const successors = [2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
 
-for (const graphics of ['cga', 'ega']) {
+for (const graphics of PROFILES) {
   for (const [index, next] of successors.entries()) {
     const level = index + 1;
     const lastCheckpoint = [1, 2, 6, 7].includes(level) ? 1 : 2;

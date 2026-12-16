@@ -8,13 +8,14 @@ import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { setScore } from './adapters/session-probe.mjs';
 import { replayClock } from './replays/clock.mjs';
 import { replayCanvas } from './replays/visible.mjs';
+import { PROFILES } from './graphics.mjs';
 
 const artwork = BUNDLED_ARTWORK;
 const expected = JSON.parse(readFileSync(new URL('./fixtures/hud-frames.json', import.meta.url)));
 
 // The tagged browser renderer supplied the complete RGBA frames and presentation ticks.
 // Enter the first street with normal menu input before exercising each panel on that scene.
-for (const graphics of ['cga', 'ega']) {
+for (const graphics of PROFILES) {
   test(`both player panels, stamina and low-time warning on the ${graphics} street`, async () => {
     const ready = Symbol('first gameplay frame');
     const clock = replayClock();

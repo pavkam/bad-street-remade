@@ -10,6 +10,7 @@ import { composedPixels } from './pins/street-composition/street-composition.mjs
 import { decodeVideoFrame } from '../dist/game/rendering/display.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { entryState } from './replays/scenarios.mjs';
+import { PROFILES } from './graphics.mjs';
 
 const originals = JSON.parse(
   readFileSync(new URL('../tools/artwork/street-one-observations.json', import.meta.url)),
@@ -28,7 +29,7 @@ function selectEntry(name, game, level, checkpoint) {
 
 for (const level of [1, 6]) {
   for (const checkpoint of [0, 1]) {
-    for (const graphics of ['cga', 'ega']) {
+    for (const graphics of PROFILES) {
       test(`street ${level}/${checkpoint} ${graphics} matches every one-pixel DOS panorama presentation`, async () => {
         const original = originals[[graphics, level, checkpoint].join('-')];
         const sweep = createHash('sha256');
