@@ -330,7 +330,7 @@ async function highScoreInsertion() {
         const result = await highScores.runHighScoreScreen(
           {
             renderFrame: async () => {},
-            loadScene: (color) => game.beginScreen(color),
+            beginScreen: (color) => game.beginScreen(color),
             waitWithSceneUpdates: async () =>
               ++waits === 5 && waitsReturn ? 'to-menu' : 'continue',
             checkAttractExit: async () => false,
