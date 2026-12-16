@@ -6,7 +6,6 @@ import { ORIGINAL_SCENARIOS, ORIGINAL_STREETS } from '../dist/scenarios/original
 import { scoreOf } from './adapters/session-probe.mjs';
 import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { STREET_DEFINITIONS } from './adapters/shipped.mjs';
-import { DEFAULT_STREET_PALETTE, GREEN_STREET_PALETTE } from '../dist/game/streets/appearance.js';
 import { Ink } from '../dist/game/rendering/palette.js';
 import { ORIGINAL_EGA_PALETTE, RGBI_RGB } from './adapters/ega-registers.mjs';
 
@@ -17,10 +16,6 @@ test('street lookup returns authored definitions and preserves startup metadata'
 
   for (const definition of STREET_DEFINITIONS) {
     assert.equal(ORIGINAL_STREETS.definition(definition.id), definition);
-    assert.equal(
-      definition.colors,
-      [3, 8].includes(definition.id) ? GREEN_STREET_PALETTE : DEFAULT_STREET_PALETTE,
-    );
     assert.equal(recordedStreet(definition).backgroundLayout, (definition.id - 1) % 5);
   }
 
@@ -31,7 +26,6 @@ test('street lookup returns authored definitions and preserves startup metadata'
     enemyReach: 0,
     fastMomentum: false,
     backgroundLayout: 0,
-    colors: { primary: 4, secondary: 12, backdrop: 15 },
   });
 
   // The reach was the original per-variant timer table and the fast momentum began at variant 6.

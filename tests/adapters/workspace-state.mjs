@@ -1,6 +1,7 @@
 // The session state the owners' resets used to set, read as flat data: the input device and held
 // buttons, the demo's moves, the player's jump momentum, the opponent panel, the camera's place and
 // request, the renderer's colours and hit response, the stage's gate, and the actors alive.
+import './recorded/prop-doubled-lines.mjs';
 import { maskOf } from './buttons.mjs';
 import { recordedFirstBand } from './recorded/first-band.mjs';
 import { ownerRecords } from '../pins/asset-allocation/owner-cells.mjs';
@@ -78,6 +79,8 @@ export function workspaceStateOf(game) {
   const { firstBandX, firstBandPastPage } = recordedFirstBand(game.renderer.firstBandWorldX);
 
   delete out['renderer.firstBandWorldX'];
+  out['renderer.firstBandY'] = game.renderer.firstBandY ?? 0;
+  out['renderer.propDoubledLines'] = game.renderer.propDoubledLines;
   out['renderer.firstBandX'] = firstBandX;
   out['renderer.firstBandPastPage'] = firstBandPastPage;
 

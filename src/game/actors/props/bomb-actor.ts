@@ -27,7 +27,7 @@ export class BombActor extends EffectActor {
     const move = moves.bombFuse;
 
     this.setInterruption(Interruption.ByAnything);
-    this.game.renderer.drawPropWithSingleLines();
+    this.state.doubledLines = false;
     this.leaveAtScreenEdge(() => this.removeParticle());
     yield this.presentFrame(move.drop);
 

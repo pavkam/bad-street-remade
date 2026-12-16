@@ -1,7 +1,6 @@
 import type { EncounterContext } from './encounter.js';
 import type { StreetDefinition, StreetScenario } from './definition.js';
 import { Encounter } from './encounter.js';
-import { Ink } from '../rendering/palette.js';
 import { hudLayout } from '../ui/hud-layout.js';
 import { DECIMAL_BASE } from '../encoding.js';
 
@@ -18,11 +17,6 @@ const STARTUP_STREET_DEFINITION = {
     panorama: 'grey-stoops',
     endColumn: 116,
     checkpoints: [{ name: 'opening', firstColumn: 0, timePenaltySeconds: 0 }],
-  },
-  colors: {
-    primary: Ink.magenta,
-    secondary: Ink.lightGrey,
-    backdrop: Ink.lightCyan,
   },
 } as const satisfies StreetDefinition;
 

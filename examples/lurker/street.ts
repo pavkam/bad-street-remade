@@ -1,9 +1,7 @@
 // A street of its own, written from docs/authoring-streets.md: the brick rowhouses' picture and
-// restart points, a palette of its own, a ninety-second limit, and the Lurker (lurker.ts) as its
+// restart points, a ninety-second limit, and the Lurker (lurker.ts) as its
 // cast. Where it stands in the order is the caller's: a test puts it eleventh, the page first.
 import { mafioso } from 'badstr/game/actors/mafioso/mafioso.js';
-import { Ink } from 'badstr/game/rendering/palette.js';
-import type { StreetPalette } from 'badstr/game/streets/appearance.js';
 import type {
   StreetCheckpoint,
   StreetDefinition,
@@ -24,12 +22,6 @@ import type { Enemy } from 'badstr/game/actors/enemy.js';
 
 export type LurkerStreetEntry = Extract<StreetCheckpoint, 'opening' | 'second-encounter'>;
 
-const palette = {
-  primary: Ink.lightCyan,
-  secondary: Ink.lightGrey,
-  backdrop: Ink.darkGrey,
-} as const satisfies StreetPalette;
-
 /** The street as a definition; `id` and `nextId` place it in a registry. */
 function lurkerStreet(id: number, nextId: number): StreetDefinition {
   return {
@@ -40,7 +32,6 @@ function lurkerStreet(id: number, nextId: number): StreetDefinition {
     fastMomentum: false,
     strikes: { family: 'combination', sweep: true },
     scenery: BRICK_ROWHOUSES,
-    colors: palette,
   };
 }
 

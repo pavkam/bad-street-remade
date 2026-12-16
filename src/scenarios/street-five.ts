@@ -7,7 +7,6 @@ import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { motorcyclist } from '../game/actors/motorcyclist/motorcyclist.js';
 import { scalper } from '../game/actors/scalper/scalper.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
-import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
@@ -30,7 +29,6 @@ export const fifthStreet = {
   fastMomentum: false,
   strikes: { family: 'jumpKick', sweep: true },
   scenery: POSTER_WALLS,
-  colors: DEFAULT_STREET_PALETTE,
 } as const satisfies StreetDefinition;
 
 export type FifthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
