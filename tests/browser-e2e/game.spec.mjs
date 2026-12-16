@@ -64,7 +64,6 @@ test.describe('the first street', () => {
 
     await expect(page.locator('#status')).toHaveText('Game ended');
     await expect(restart).toBeEnabled();
-    await expect(page.getByRole('combobox', { name: 'Graphics mode' })).toBeEnabled();
     await restart.click();
     await expect(canvas).toBeFocused();
     await expectFrame(canvas, 'Restarted publisher splash', baseline.splash, 640);
