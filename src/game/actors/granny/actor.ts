@@ -33,7 +33,7 @@ export class GrannyActor extends CombatantActor {
     do {
       yield* this.rewardCheck();
 
-      if (this.chance(this.grannyThrowChancePercent)) {
+      if (this.chance(this.throwChancePercent)) {
         if (!this.passesEntryLimit()) {
           yield* this.turn();
           yield* this.projectileAttack();
@@ -141,9 +141,14 @@ export class GrannyActor extends CombatantActor {
     yield this.presentFrame(move.follow);
   }
 
+  /** The chance every granny rolls against (see `GrannyShared`). */
+  get throwChancePercent(): number {
+    return this.game.sharedByKind.granny.throwChancePercent;
+  }
+
   /** The chance of throwing the purse grows with the bonus counter, one step per four counts. */
   selectRewardChance(): void {
-    this.game.entities.grannyThrowChancePercent = purseThrowChancePercent(
+    this.game.sharedByKind.granny.throwChancePercent = purseThrowChancePercent(
       this.game.purse.chanceSteps,
     );
   }

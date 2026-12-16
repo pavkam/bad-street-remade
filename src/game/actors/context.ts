@@ -15,6 +15,7 @@ import type { PurseBonus } from './granny/purse-bonus.js';
 import type { EntityRoleDefinition } from './families.js';
 import type { InteractionDefinition, InteractionId } from './interactions.js';
 import type { ActorSheets } from './sheets.js';
+import type { SharedByKind } from './shared-by-kind.js';
 
 /**
  * Everything an actor may use of the game, and nothing else: this is the enemy-authoring surface.
@@ -28,8 +29,10 @@ export interface ActorContext {
   readonly sheets: ActorSheets;
   /** Hit reach, by interaction id. */
   readonly interactions: Readonly<Record<InteractionId, InteractionDefinition>>;
-  /** The five entity slots and the counters actors share (jump momentum, reward threshold, …). */
+  /** The five entity slots. */
   readonly entities: EntityPool;
+  /** The values all actors of a kind share. */
+  readonly sharedByKind: SharedByKind;
   /** The other actors, by entity slot. */
   readonly actors: Pick<ActorRoster, 'create' | 'get'>;
   /** Spawning, replacing artwork and releasing an entity's artwork. */

@@ -233,6 +233,27 @@ async function load(directory) {
   };
 }
 
+/**
+ * The values all actors of a kind share, wherever the build keeps them: in a record shared by kind,
+ * or (an older build) as fields of the entity pool.
+ */
+function sharedCounters(game) {
+  const pool = game.entities;
+  const kinds = game.cast?.sharedByKind;
+
+  return [
+    kinds?.player.jumpMomentum ?? pool.jumpMomentum,
+    (kinds?.effect.recovery ?? pool.recovery)?.ticksRemaining,
+    kinds?.effect.verticalPhase ?? pool.verticalPhase,
+    kinds?.effect.facingSnapshot ?? pool.facingSnapshot,
+    kinds?.gorilla.armsKeepSwinging ?? pool.linkedCommandBypass,
+    // The original's threshold a draw must reach: 200 less twice the chance in percent.
+    kinds
+      ? 200 - 2 * kinds.granny.throwChancePercent
+      : (pool.rewardThreshold ?? 200 - 2 * pool.grannyThrowChancePercent),
+  ];
+}
+
 /** Whether the build itself counts the slot as in use: it asks its own pool, not a constant of the tool. */
 function slotInUse(stage, slot) {
   // A build from before the pool could say it holds a free slot as the original's role byte.
@@ -353,8 +374,7 @@ function play(build, stage, seed, updates, interventions, keepRows) {
     const rows = stage.entities.map(rowOf);
     const shared = [
       recordedCue(stage.game.audio.playing ?? stage.game.audio.soundSequence),
-      stage.game.entities.jumpMomentum,
-      stage.game.entities.recovery?.ticksRemaining,
+      ...sharedCounters(stage.game),
     ].join('#');
 
     records.push(

@@ -170,6 +170,7 @@ export class GameComponents {
     this.scenes = new SceneSetup({
       camera: this.camera,
       entities: this.entities,
+      sharedByKind: this.cast.sharedByKind,
       labels: this.labels,
       renderer: this.renderer,
       session: this.session,

@@ -45,7 +45,7 @@ function newGame() {
 export function captureEntityResidue() {
   const game = newGame();
   const start = plain({
-    ...recordedPool(game.entities),
+    ...recordedPool(game.entities, game.cast.sharedByKind),
     items: game.entities.items.map(recordedEntity),
   });
 

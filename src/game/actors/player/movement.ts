@@ -16,11 +16,11 @@ export class PlayerMovementMoves {
     // Adds one step of jump momentum, saturating at the maximum (the original's momentum callback).
     // Whatever it returns, the script's decision after it is always "clear", so the tucked jump arc
     // that once hung on that decision can never be taken. The stored momentum is already 0 to 255:
-    // its writers are this, the scheduler's decay (floored at 0) and the pool's reset to 0.
-    const entities = this.player.game.entities;
+    // its writers are this, the scheduler's decay (floored at 0) and the resets to 0.
+    const shared = this.player.game.sharedByKind.player;
 
-    entities.jumpMomentum = Math.min(
-      entities.jumpMomentum + GameParameters.jump.momentumStep,
+    shared.jumpMomentum = Math.min(
+      shared.jumpMomentum + GameParameters.jump.momentumStep,
       GameParameters.jump.momentumCap,
     );
 
@@ -112,11 +112,11 @@ export class PlayerMovementMoves {
 
   /** Whether the jump has built up less momentum than a long jump needs. */
   hasShortJumpMomentum(): boolean {
-    return this.player.game.entities.jumpMomentum < GameParameters.jump.longJumpMomentum;
+    return this.player.game.sharedByKind.player.jumpMomentum < GameParameters.jump.longJumpMomentum;
   }
 
   /** Whether the jump momentum is still below its cap. */
   hasUnsaturatedJumpMomentum(): boolean {
-    return this.player.game.entities.jumpMomentum < GameParameters.jump.momentumCap;
+    return this.player.game.sharedByKind.player.jumpMomentum < GameParameters.jump.momentumCap;
   }
 }
