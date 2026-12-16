@@ -133,6 +133,7 @@ export class PlayerSession {
   }
 
   activePlayerOrdinal: PlayerOrdinal = PlayerOrdinal.None;
+  /** The player count the menu had when the demo took over; the menu gets it back (see `leaveDemo`). */
   savedPlayerCountBeforeDemo = 0;
   /** Whole seconds left on the stage clock; the panel shows them as three decimal digits. */
   stageSecondsRemaining = 0;
@@ -151,6 +152,21 @@ export class PlayerSession {
   /** The player count the menu last showed; "PLAYER" takes an S unless it is one. */
   menuPlayers = 0;
   constructor(private readonly game: PlayerSessionContext) {}
+
+  /** The menu has idled long enough: the demo takes over, on the first street, for its own length. */
+  startDemo(): void {
+    this.savedPlayerCountBeforeDemo = this.playerCount;
+    this.playerCount = 0;
+    this.active.streetId = 0;
+    this.demoPollsLeft = GameParameters.attractDemo.durationPolls;
+  }
+
+  /** Back at the menu after a demo: the player count the menu had comes back. */
+  leaveDemo(): void {
+    if (this.mode.kind === 'attract') {
+      this.playerCount = this.savedPlayerCountBeforeDemo;
+    }
+  }
 
   /** Forget the players, their scores and progress, and the demo bookkeeping of the last session. */
   resetForNewSession(): void {
