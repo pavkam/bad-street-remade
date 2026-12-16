@@ -65,14 +65,4 @@ export class Match {
     this.purse.reset();
     this.hud.drawNewGame();
   }
-
-  /**
-   * A new session starts with a blank opponent panel. The players need no reset: the controller
-   * resets once, on the state it has just built, so they hold their first values already (no player,
-   * no score, no progress, no demo bookkeeping; `tests/session-carryover.test.mjs` plays the later
-   * games).
-   */
-  resetForNewSession(): void {
-    this.hud.resetForNewSession();
-  }
 }
