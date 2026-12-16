@@ -4,16 +4,11 @@ import { ActorKind } from '../dist/game/actors/kinds.js';
 import { poseOf } from '../dist/game/actors/pose-ref.js';
 import { SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 
-// Several kinds play one move table (both scalpers, the thrown objects, every fighter's stride), each
-// on its own sheet. A step that names a pose object shows that sheet's pose, so it is right only for
-// the one kind that owns the sheet; a table played by more kinds must name parts (reaction roles),
-// which each kind resolves on its own sheet. poseOf refuses a pose of another sheet except the
-// fight cloud poses, which every sheet borrows deliberately; this lists, for every move table,
-// the kinds that play it and resolves every step for each.
+// Several kinds play one of the shared moves, each on its own sheet. A step that names a pose object
+// shows that sheet's pose, so it is right only for the one kind that owns the sheet; a move that more
+// kinds play must name parts (reaction roles), which each kind resolves on its own sheet. poseOf
+// refuses a pose of another sheet except the fight cloud poses, which every sheet borrows deliberately.
 const K = ActorKind;
-const PLAYED_BY = {
-  'player/moves': [K.Player],
-};
 // The shared reactions and walks name parts and are played by every fighter.
 const SHARED = ['combat-moves', 'movement-moves', 'effect-moves', 'recovery-moves'];
 
@@ -29,29 +24,6 @@ function stepsOf(value, found = []) {
   }
 
   return found;
-}
-
-for (const [module, played] of Object.entries(PLAYED_BY)) {
-  test(`every step of ${module} shows a pose of the sheet of each kind that plays it`, async () => {
-    const { moves } = await import(`../dist/game/actors/${module}.js`);
-    const rest = Object.keys(moves).filter((key) => !(key in played));
-    const tables = Array.isArray(played)
-      ? { all: played }
-      : { ...played, ...Object.fromEntries(rest.map((key) => [key, played['*'] ?? []])) };
-
-    assert.ok(stepsOf(moves).length > 0);
-
-    for (const [table, kinds] of Object.entries(tables)) {
-      for (const kind of kinds) {
-        for (const { pose } of stepsOf(table === 'all' ? moves : moves[table])) {
-          assert.doesNotThrow(
-            () => poseOf(pose, kind, SHIPPED_SHEETS),
-            `${module} ${table} on kind ${kind}`,
-          );
-        }
-      }
-    }
-  });
 }
 
 test("the shared reactions name parts for fighters; a pose object is the player's own or a fight cloud one", async () => {

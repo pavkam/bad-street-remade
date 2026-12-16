@@ -1,76 +1,119 @@
-import { moves } from './moves.js';
-import type { JumpArc, JumpArcs } from '../shared/types.js';
 import { GameParameters } from '../../parameters.js';
-import { ActorSignal } from '../action.js';
-import type { SoundCueId } from '../../audio/sound-cues.js';
-import type { ActorSequence } from '../actor.js';
-import type { PlayerActor } from './actor.js';
+import { ActorDirection, Facing } from '../../playfield/motion-rules.js';
+import { HoldState } from '../../playfield/slots.js';
+import { SoundCueId } from '../../audio/sound-cues.js';
+import { ActorSignal, sameIdentity } from '../action.js';
+import type { ActorFrame, ActorMotion, ActorSequence } from '../actor.js';
+import { hop, motionOptions, step } from '../shared/frames.js';
+import type { PlayerActor } from './player.js';
+import { sheet } from './poses.js';
 
-// Player locomotion: standing, crouching, walking and jumping.
+// The player on the move: standing, crouching, walking and jumping, and whether the buttons of a move are still held.
 
-/** Builds up the jump momentum, then picks the trajectory from it. */
-export function selectJumpArc(player: PlayerActor, jumps: JumpArcs): JumpArc {
-  // Adds one step of jump momentum, saturating at the maximum (the original's momentum callback).
-  // Whatever it returns, the script's decision after it is always "clear", so the tucked jump arc
-  // that once hung on that decision can never be taken. The stored momentum is already 0 to 255:
-  // its writers are this, the scheduler's decay (floored at 0) and the resets to 0.
-  player.jumpMomentum = Math.min(
-    player.jumpMomentum + GameParameters.jump.momentumStep,
-    GameParameters.jump.momentumCap,
+const { poses } = sheet;
+
+/** The climbs of the three jumps, each as the height gained on every update (27, 42 and 21 in all). */
+/* eslint-disable @typescript-eslint/no-magic-numbers -- the original's heights, one per frame */
+const LOW_TUCKED_CLIMB = [1, 15, 8, 2, 1];
+const HIGH_RAISED_CLIMB = [24, 10, 6, 2];
+const LOW_RAISED_CLIMB = [16, 4, 1];
+/* eslint-enable @typescript-eslint/no-magic-numbers */
+
+/** The three jumps that the momentum chooses from. */
+interface JumpArcs {
+  readonly lowTuck: readonly ActorFrame[];
+  readonly highRaised: readonly ActorFrame[];
+  readonly lowRaised: readonly ActorFrame[];
+}
+
+/** A jump up and down again; its first update may set the sideways speed. */
+function jumpArc(
+  pose: (typeof poses)['JumpTucked'],
+  climb: readonly number[],
+  launch: ActorMotion,
+): readonly ActorFrame[] {
+  return hop(climb).map((shift, index) =>
+    step(pose, { shift, ...motionOptions(index === 0 ? launch : 'preserve') }),
   );
-
-  if (hasShortJumpMomentum(player)) {
-    return jumps.lowTuck;
-  }
-
-  return hasUnsaturatedJumpMomentum(player) ? jumps.highRaised : jumps.lowRaised;
 }
 
-/** Flies the arc, sounds the landing just before the landing pose, then hands back control. */
-function* flyJump(player: PlayerActor, jump: JumpArc, landingCue: SoundCueId): ActorSequence {
-  yield* player.presentFrames(jump.arc);
+/** A running jump takes off with a speed of its own. */
+const RUNNING_JUMPS: JumpArcs = {
+  lowTuck: jumpArc(poses.JumpTucked, LOW_TUCKED_CLIMB, { speed: 6 }),
+  highRaised: jumpArc(poses.JumpRaised, HIGH_RAISED_CLIMB, { speed: 3 }),
+  lowRaised: jumpArc(poses.JumpRaised, LOW_RAISED_CLIMB, { speed: 3 }),
+};
 
-  player.sound(landingCue);
-  yield player.presentFrame(jump.landing);
-  yield player.refresh();
-}
+/** A standing jump keeps whatever speed the player has. */
+const STANDING_JUMPS: JumpArcs = {
+  lowTuck: jumpArc(poses.JumpTucked, LOW_TUCKED_CLIMB, 'preserve'),
+  highRaised: jumpArc(poses.JumpRaised, HIGH_RAISED_CLIMB, 'preserve'),
+  lowRaised: jumpArc(poses.JumpRaised, LOW_RAISED_CLIMB, 'preserve'),
+};
 
 export function* runningJump(player: PlayerActor): ActorSequence {
-  const move = moves.runningJump;
-
-  player.sound(move.takeoffCue);
-  yield* flyJump(player, selectJumpArc(player, move.jumps), move.landingCue);
+  player.sound(SoundCueId.Jump);
+  yield* flyJump(player, RUNNING_JUMPS);
 }
 
 export function* standingJump(player: PlayerActor): ActorSequence {
-  const move = moves.standingJump;
-
-  player.sound(move.takeoffCue);
+  player.sound(SoundCueId.Jump);
   player.broadcast(ActorSignal.Jump);
-  yield* flyJump(player, selectJumpArc(player, move.jumps), move.landingCue);
+  yield* flyJump(player, STANDING_JUMPS);
+}
+
+/** Flies the jump, sounds the landing just before its pose, then hands back control. */
+function* flyJump(player: PlayerActor, jumps: JumpArcs): ActorSequence {
+  yield* player.presentFrames(selectJumpArc(player, jumps));
+
+  player.sound(SoundCueId.Landing);
+  yield player.presentFrame(step(poses.WalkUpright, { hold: 2 }));
+  yield player.refresh();
+}
+
+/** Builds up the jump momentum, up to its cap, then picks the jump from it. */
+export function selectJumpArc<Arc>(
+  player: PlayerActor,
+  jumps: Readonly<Record<keyof JumpArcs, Arc>>,
+): Arc {
+  const { momentumStep, momentumCap, longJumpMomentum } = GameParameters.jump;
+
+  player.jumpMomentum = Math.min(player.jumpMomentum + momentumStep, momentumCap);
+
+  if (player.jumpMomentum < longJumpMomentum) {
+    return jumps.lowTuck;
+  }
+
+  return player.jumpMomentum < momentumCap ? jumps.highRaised : jumps.lowRaised;
 }
 
 export function* idle(player: PlayerActor): ActorSequence {
-  yield player.presentFrame(moves.idle.stance);
+  yield player.presentFrame(step(poses.Ready));
   yield player.refresh();
 }
 
 export function* heldCrouch(player: PlayerActor): ActorSequence {
   do {
-    yield player.presentFrame(moves.heldCrouch.crouch);
+    yield player.presentFrame(step(poses.Crouch, { stop: true }));
   } while (player.commandUnchanged());
 
   yield player.refresh();
 }
 
-export function* walkWhileHeld(player: PlayerActor): ActorSequence {
-  const move = moves.walkWhileHeld;
+/** One walk cycle; the buttons are read again before each pose. */
+const STRIDE = [
+  step(poses.WalkWide, { hold: 3, speed: 3 }),
+  step(poses.WalkUpright, { hold: 3 }),
+  step(poses.WalkFrontFoot, { hold: 3 }),
+  step(poses.WalkBent, { hold: 3 }),
+] as const;
 
+export function* walkWhileHeld(player: PlayerActor): ActorSequence {
   player.face('forward');
-  yield player.presentFrame(move.stand);
+  yield player.presentFrame(step(poses.Ready));
 
   for (;;) {
-    for (const frame of move.stride) {
+    for (const frame of STRIDE) {
       if (!player.commandUnchanged()) {
         yield player.refresh();
 
@@ -82,41 +125,43 @@ export function* walkWhileHeld(player: PlayerActor): ActorSequence {
   }
 }
 
-/** One swing of the repeated strike: wind up, swing forward, then recover facing back. */
-export function* swing(
-  player: PlayerActor,
+/** How most attacks end: he stands ready on the ground until the buttons change, then hands back control. */
+export function* settle(player: PlayerActor): ActorSequence {
+  do {
+    player.state.holdState = HoldState.Released;
+    yield player.presentFrame(step(poses.Ready, { ground: true, stop: true }));
+  } while (player.commandUnchanged());
 
-  move: typeof moves.repeatedStrike,
-  round: typeof moves.repeatedStrike.firstSwing,
-): ActorSequence {
-  yield player.presentFrame(round.windUp);
-  player.nudge(move.swingShift);
-  yield player.presentFrame(round.swing);
-  player.face('backward');
-  player.nudge(move.swingBackShift);
-  yield player.presentFrame(round.recover);
+  yield player.refresh();
 }
 
 /**
- * Lowers the player by the jump kick's drop for the hit window. Plain arithmetic: a jump kick starts
- * on the floor row (236, where every move ends) and its launch lifts the player 44 rows (to 192),
- * so the window lies at 224 and the way back at 192, never past either end of the page.
+ * Whether the player's heading and facing disagree, which swaps the left and right controls of a
+ * held attack command: a heading to the left disagrees with facing right, a heading to the right
+ * with facing left.
  */
-export function lowerForKick(player: PlayerActor): void {
-  player.state.y += GameParameters.jump.kickDrop;
+export function headingOpposesFacing(direction: number, facing: Facing): boolean {
+  return direction === ActorDirection.Left ? facing === Facing.Right : facing === Facing.Left;
 }
 
-/** Raises the player back after the jump kick's hit window. */
-export function raiseAfterKick(player: PlayerActor): void {
-  player.state.y -= GameParameters.jump.kickDrop;
-}
+/** Whether the buttons still ask for the move being played, whichever way the player has turned in it. */
+export function attackStillHeld(player: PlayerActor): boolean {
+  const identity = player.control.lastSelection?.identity;
+  const current = player.readSelection().identity;
 
-/** Whether the jump has built up less momentum than a long jump needs. */
-function hasShortJumpMomentum(player: PlayerActor): boolean {
-  return player.jumpMomentum < GameParameters.jump.longJumpMomentum;
-}
+  if (identity?.kind !== 'input') {
+    return sameIdentity(current, identity);
+  }
 
-/** Whether the jump momentum is still below its cap. */
-function hasUnsaturatedJumpMomentum(player: PlayerActor): boolean {
-  return player.jumpMomentum < GameParameters.jump.momentumCap;
+  let expected = identity.buttons;
+
+  if (expected.attack) {
+    const reversed = headingOpposesFacing(player.state.direction, player.state.facing);
+
+    if (reversed && expected.horizontal) {
+      expected = expected.mirrored();
+    }
+  }
+
+  return current.kind === 'input' && current.buttons.equals(expected);
 }

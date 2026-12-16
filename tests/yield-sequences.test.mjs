@@ -324,9 +324,9 @@ const SCENARIOS = {
       // The player holds the command through three looks, then lets go and throws.
       const readSelection = actor.readSelection.bind(actor);
 
-      // Only the held command's look (in reactions.ts) is scripted; the refresh reads the real controls.
+      // Only the held command's look (in movement.ts) is scripted; the refresh reads the real controls.
       actor.readSelection = () =>
-        /player\/reactions\.js/.test(callerOf(new Error()))
+        /player\/movement\.js/.test(callerOf(new Error()))
           ? {
               identity:
                 ++holds < 4

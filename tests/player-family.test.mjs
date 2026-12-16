@@ -2,21 +2,19 @@ import { recordedSpawn } from './adapters/recorded/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
 import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
-// The player family's authored values as its consumers see them, in key order. Pinned before the
-// family moved into src/game/actors/player/ and was rebuilt as declarations.
-const PINNED = '81b39707393b596f5bd228c25764720c0023f2a06a5e625a729dc540cbfe4d53';
+// The poses and spawns of the player family as the game reads them, in key order, pinned on the build before its moves
+// were written where they are played. What it does is pinned by its play: the lifecycles, yield sequences and recordings.
+const PINNED = '41582567402f4eb3d6c7231c41d15452725dff2fd8d462f8faca0d7301fb198e';
 
-test('the player family assembles to exactly the values it had as separate tables', async () => {
+test('the player family assembles to exactly the values it had as separate tables', () => {
   const assembled = JSON.stringify({
     sheets: { Player: recordedSheet(actorPoses[ActorKind.Player]) },
-    moves: Object.fromEntries([await legacyMoves('player/moves')]),
     spawns: { Player: recordedSpawn(actorSpawns[SpawnPreset.Player]) },
   });
 

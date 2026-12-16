@@ -9,7 +9,7 @@ import {
   recordedPriorities,
   selectorOfCue,
 } from '../adapters/recorded/cue-numbers.mjs';
-import { legacyMoveName, removedMoves } from '../adapters/recorded/legacy-names.mjs';
+import { removedMoves } from '../adapters/recorded/legacy-names.mjs';
 
 // Names for the original instrument slots belong to the historical correspondence.
 const originalPatchOrder = [
@@ -140,11 +140,10 @@ export async function originalScoreRecords(root) {
 const MOVES_MODULE = {
   combat: 'game/actors/shared/combat-moves.js',
   recovery: 'game/actors/shared/recovery-moves.js',
-  player: 'game/actors/player/moves.js',
 };
 
 /**
- * The cues of the enemies that stand in one file, whose class asks for them where it plays them: the
+ * The cues of the actors whose code asks for them where it plays them: the
  * move under its recorded name.
  */
 const CUES_IN_CLASS = {
@@ -166,6 +165,23 @@ const CUES_IN_CLASS = {
   motorcyclist: {
     motorcyclistImpact: { impactCue: SoundCueId.Knockback },
     finishMotorcyclistImpact: { finishCue: SoundCueId.FuseImpact },
+  },
+  player: {
+    sweep: { hitCue: SoundCueId.Knockback },
+    raisedStrike: { hurtCue: SoundCueId.Knockback },
+    liftStrike: { hitCue: SoundCueId.LiftStrike },
+    forwardStrike: { hitCue: SoundCueId.ForwardStrike },
+    extendedStrike: { hitCue: SoundCueId.LowHit },
+    combinationStrike: { strikeCue: SoundCueId.Punch },
+    jumpKick: { takeoffCue: SoundCueId.Jump },
+    runningJump: { takeoffCue: SoundCueId.Jump, landingCue: SoundCueId.Landing },
+    standingJump: { takeoffCue: SoundCueId.Jump, landingCue: SoundCueId.Landing },
+    heldLinkedStrike: {
+      liftCue: SoundCueId.HeldStrike,
+      hurtCue: SoundCueId.Knockback,
+      throwCue: SoundCueId.HeldStrikeFinale,
+    },
+    slidingKnockdown: { knockdownCue: SoundCueId.Knockdown },
   },
   'thrown-object': {
     bombFuse: { blastCue: SoundCueId.FuseImpact },
@@ -224,7 +240,7 @@ export async function catalog(root) {
       ];
 
       for (const selection of new Set(selections)) {
-        uses[selection % 128].push(`${family}.${legacyMoveName(movesModule, action)}`);
+        uses[selection % 128].push(`${family}.${action}`);
       }
     }
   }

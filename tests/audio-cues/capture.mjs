@@ -11,7 +11,7 @@ export async function cueRecorder(root) {
 
   installUnreachableCues(await module('game/audio/sound-cues.js'));
   const { BadstrGame } = await module('game/controller.js');
-  const { PlayerActor } = await module('game/actors/player/actor.js');
+  const { PlayerActor } = await module('game/actors/player/player.js');
   const { GameParameters } = await module('game/parameters.js');
 
   return function replay(cue, length, actions = {}) {

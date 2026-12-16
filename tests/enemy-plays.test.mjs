@@ -4,10 +4,12 @@ import test from 'node:test';
 import { startCast } from './adapters/play-stage.mjs';
 import { ActorSignal, Impact, SpawnBehavior } from '../dist/game/actors/action.js';
 import { ActorKind } from '../dist/game/actors/kinds.js';
+import { ButtonSet } from '../dist/game/input.js';
 
 // What the lifecycles and the recordings do not reach of an enemy, played frame by frame: the rider thrown off
 // his motorcycle, the scalper's rounds, pauses, encounters and drops, the
-// mafioso's ways of entering, the bubbles, a straight throw and a bomb the player grabs. The pins were
+// mafioso's ways of entering, the bubbles, a straight throw a bomb the player grabs, and the
+// player's own moves on each street, against a light, a heavy and a gentle opponent. The pins were
 // taken from the builds whose moves were tables (e2a7e777, add4fcda, c5065ccb), so each number of those
 // moves stands behind one of them.
 
@@ -49,6 +51,23 @@ function play(stage, frames, beforeFrame = () => undefined) {
 
 /** The play of each scene as the build before had it: the start of its SHA-256. */
 const PINS = {
+  'player, street 1: every move against mafioso-from-right': 'b6600d9d4a7ba624',
+  'player, street 1: every move against fatty': '067dd8c4e23d7c68',
+  'player, street 1: every move against bulldog': '4537f7d5aa685a5a',
+  'player, street 2: every move against mafioso-from-right': '549b735f75911008',
+  'player, street 2: every move against fatty': '9e6547e6e520d65b',
+  'player, street 2: every move against bulldog': '0fcac94966a7267a',
+  'player, street 3: every move against mafioso-from-right': 'c9be7f4629ef121d',
+  'player, street 3: every move against fatty': '082d98244bee3910',
+  'player, street 3: every move against bulldog': '9ac7ed2548469caf',
+  'player, street 4: every move against mafioso-from-right': '4222833142566fbb',
+  'player, street 4: every move against fatty': '6059ffd6173ac906',
+  'player, street 4: every move against bulldog': '0c07f684cd0862ae',
+  'player, street 5: every move against mafioso-from-right': 'eb84372885f8a103',
+  'player, street 5: every move against fatty': 'a8b4fb82ead2c596',
+  'player, street 5: every move against bulldog': '953158199b03a493',
+  'player: knocked down with 10 stamina left': 'c1f8917552206500',
+  'player: knocked down with 3 stamina left': '4f2c2760d03e4c3f',
   'motorcyclist: thrown off by a light blow': '5c398cd90743cdb0',
   'scalper: the player at 20': '306c55d480c1911c',
   'scalper: the player at 100': '508f57a718ae4f9c',
@@ -77,7 +96,53 @@ const PINS = {
   'bomb, Bomb: alone with the player': '84727055e6dead17',
 };
 
+/** Every way to hold the buttons that asks for a move. */
+const HELD = ['up', 'down', 'left', 'right', 'up right', 'up left']
+  .flatMap((directions) => [directions, `${directions} attack`])
+  .map((names) => ButtonSet.of(...names.split(' ')));
+/** The frame at which a scene of the player's moves lets go of the buttons. */
+const LET_GO_AT = 50;
+
 const PLAYS = {
+  ...Object.fromEntries(
+    [1, 2, 3, 4, 5].flatMap((streetId) =>
+      ['mafioso-from-right', 'fatty', 'bulldog'].map((preset) => [
+        `player, street ${streetId}: every move against ${preset}`,
+        () => {
+          const rounds = HELD.flatMap((held) =>
+            [40, 60, 90].map((distance) => {
+              const stage = startCast({
+                cast: [{ preset, x: 200 + distance }],
+                playerX: 200,
+                streetId,
+                random: seeded(streetId),
+              });
+
+              return play(stage, 70, (frame) => {
+                stage.game.input.heldButtons = frame < LET_GO_AT ? held : ButtonSet.none;
+              });
+            }),
+          );
+
+          return createHash('sha256').update(rounds.join()).digest('hex').slice(0, 16);
+        },
+      ]),
+    ),
+  ),
+  ...Object.fromEntries(
+    [10, 3].map((health) => [
+      `player: knocked down with ${health} stamina left`,
+      () => {
+        const stage = startCast({ cast: [{ preset: 'mafioso-from-right', x: 200 }] });
+
+        stage.update(5);
+        stage.player.health = health;
+        stage.blow(ActorKind.Player, Impact.Knockdown);
+
+        return play(stage, 70);
+      },
+    ]),
+  ),
   'motorcyclist: thrown off by a light blow': () => {
     const stage = startCast({ cast: [{ preset: 'motorcyclist', x: 300 }] });
 
