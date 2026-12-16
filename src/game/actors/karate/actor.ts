@@ -160,7 +160,7 @@ export class KarateGuyActor extends CombatantActor {
 
   protected *exit(): ActorSequence {
     for (;;) {
-      this.state.actionMode = ActionMode.Locked;
+      this.setInterruption(ActionMode.Locked);
       this.face('left');
 
       if (this.clearBoundaryModeAndCheckExitBand()) {

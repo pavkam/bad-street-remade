@@ -20,7 +20,7 @@ export class GorillaAttackActor extends EffectActor {
   protected *swingGorillaArms(): ActorSequence {
     const move = gorillaMoves.swingArms;
 
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
     this.react('always', () => !this.compareLinkedCommandUnlessBypassed(), {
       create: () => this.removeParticle(),
     });
@@ -39,7 +39,7 @@ export class GorillaAttackActor extends EffectActor {
     this.game.renderer.drawPropWithSingleLines();
     this.chooseRandomHeightPhase();
     this.copyLinkedMovementFacing();
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
     this.leaveAtScreenEdge(() => this.removeParticle());
 
     for (;;) {

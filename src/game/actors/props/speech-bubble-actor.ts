@@ -35,7 +35,7 @@ export class SpeechBubbleActor extends EffectActor {
     this.placeAtBubbleHeight();
 
     for (let frame = 0; frame < SPEECH_BUBBLE_DRIFT_STEPS; frame++) {
-      this.state.actionMode = ActionMode.Locked;
+      this.setInterruption(ActionMode.Locked);
       yield this.presentFrame(moves.showNiceDogBubble.drift);
     }
 
@@ -46,7 +46,7 @@ export class SpeechBubbleActor extends EffectActor {
     this.placeAtBubbleHeight();
 
     for (let frame = 0; frame < SPEECH_BUBBLE_DRIFT_STEPS; frame++) {
-      this.state.actionMode = ActionMode.Locked;
+      this.setInterruption(ActionMode.Locked);
       yield this.presentFrame(moves.showBruteBubble.drift);
     }
 
@@ -56,7 +56,7 @@ export class SpeechBubbleActor extends EffectActor {
   protected *showExclamationBubble(): ActorSequence {
     this.placeAtBubbleHeight();
     this.placeBesidePlayer();
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
     yield this.presentFrame(moves.showExclamationBubble.pop);
     yield this.remove();
   }

@@ -31,7 +31,7 @@ export class MafiosoBladeActor extends EffectActor {
     this.react('always', () => !this.linkedCommandMatches(), {
       create: () => this.finishCrossingImpact(),
     });
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
   }
 
   protected *doubleLinkedImpact(): ActorSequence {

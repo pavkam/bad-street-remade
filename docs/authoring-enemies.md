@@ -362,6 +362,7 @@ _Decide and react_
 
 - `select(behavior, label, policy)`: build the action a hook returns (see section 5).
 - `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` should only ask. (The shipped `linkedRecoveryReady` and `linkedRecoveryIdle` also set the response the waiting reaction will run, in place, whatever they answer, as the original does; a new enemy has no use for that.) `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
+- `setInterruption(mode)`: from this point of the action on, what may interrupt it: anything (`ActionMode.Interruptible`, what every action starts as), only a hit (`ForcedOnly`) or nothing (`Locked`).
 - `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen.
 - `chance(percent)`: true in that many rolls of a hundred, from the injected random draw (never `Math.random`); odds are written as percent.
   The draw has 200 values, so odds come in half percents (`chance(44.5)`); a chance of 0 or less never happens and 100 or more always does. It is one request for a draw whatever the odds.

@@ -42,7 +42,14 @@ const MAX_YIELDS = 400;
  * (the facing, the direction and the last selection) is in each recorded step instead. The digests
  * are recorded with this rule on the code that still had the methods.
  */
-const CYCLE_STEPS = new Set(['refreshAction', 'selectFacing', 'startSelection']);
+const CYCLE_STEPS = new Set([
+  'refreshAction',
+  'selectFacing',
+  'startSelection',
+  // The pins saw the write of the interruption as a field write, not as a call; the detailed
+  // record after the next call or yield still shows it.
+  'setInterruption',
+]);
 
 /**
  * The one-caller helpers that #597 step 2 writes into their callers. The detailed trace does not

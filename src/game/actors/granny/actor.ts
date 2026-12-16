@@ -86,13 +86,13 @@ export class GrannyActor extends CombatantActor {
       yield* this.presentFrames(move.shakeFast);
     } while (this.sharedCountLeft(move.fastShakes));
 
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
 
     if (this.replaceAsset(move.liftOffVariant)) {
       yield* this.liftOff(move);
     }
 
-    this.state.actionMode = ActionMode.Interruptible;
+    this.setInterruption(ActionMode.Interruptible);
     yield this.presentFrame(move.walkStep);
 
     yield* this.presentFrames(move.shakeDown);

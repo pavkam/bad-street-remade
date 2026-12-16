@@ -62,7 +62,7 @@ export class MafiosoActor extends CombatantActor {
     this.react('always', () => !this.linkedCommandMatches(), {
       create: () => this.refreshInput(),
     });
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
     this.face('attacker');
     this.loseStamina(move.healthCost);
     this.award(move.scoreAward);
@@ -273,7 +273,7 @@ export class MafiosoActor extends CombatantActor {
   protected *briefInterruption(): ActorSequence {
     const move = moves.briefInterruption;
 
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
 
     if (!this.chance(tuning.briefInterruption.skipFlinchPercent)) {
       this.face('linked');
@@ -282,7 +282,7 @@ export class MafiosoActor extends CombatantActor {
     }
 
     yield this.presentFrame(move.recover);
-    this.state.actionMode = ActionMode.Interruptible;
+    this.setInterruption(ActionMode.Interruptible);
     yield this.resume();
   }
 
@@ -290,7 +290,7 @@ export class MafiosoActor extends CombatantActor {
     const move = moves.firstStrike;
 
     this.sound(move.strikeCue);
-    this.state.actionMode = ActionMode.ForcedOnly;
+    this.setInterruption(ActionMode.ForcedOnly);
     yield this.presentFrame(move.windUp);
     this.strike(move.hit);
     yield this.presentFrame(move.swing);
@@ -299,7 +299,7 @@ export class MafiosoActor extends CombatantActor {
       yield* this.presentFrames(move.followThrough);
     }
 
-    this.state.actionMode = ActionMode.Interruptible;
+    this.setInterruption(ActionMode.Interruptible);
   }
 
   protected *secondStrike(): ActorSequence {
@@ -313,21 +313,21 @@ export class MafiosoActor extends CombatantActor {
   /** The second and third strikes differ only in the blade's impact and the closing pose. */
   protected *thrust(move: typeof moves.secondStrike | typeof moves.thirdStrike): ActorSequence {
     this.sound(move.strikeCue);
-    this.state.actionMode = ActionMode.ForcedOnly;
+    this.setInterruption(ActionMode.ForcedOnly);
     yield this.presentFrame(move.thrust);
 
     if (this.launch(move.blade)) {
       yield* this.presentFrames(move.followThrough);
     }
 
-    this.state.actionMode = ActionMode.Interruptible;
+    this.setInterruption(ActionMode.Interruptible);
   }
 
   protected *fourthStrike(): ActorSequence {
     const move = moves.fourthStrike;
 
     this.sound(move.strikeCue);
-    this.state.actionMode = ActionMode.ForcedOnly;
+    this.setInterruption(ActionMode.ForcedOnly);
     this.face('linked');
     yield this.presentFrame(move.windUp);
 
@@ -346,7 +346,7 @@ export class MafiosoActor extends CombatantActor {
       yield* this.presentFrames(move.slashBack);
     }
 
-    this.state.actionMode = ActionMode.Interruptible;
+    this.setInterruption(ActionMode.Interruptible);
   }
 
   protected *fastWalk(): ActorSequence {

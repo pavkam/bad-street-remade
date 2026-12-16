@@ -27,7 +27,7 @@ export class BombActor extends EffectActor {
   protected *bombFuse(): ActorSequence {
     const move = moves.bombFuse;
 
-    this.state.actionMode = ActionMode.Interruptible;
+    this.setInterruption(ActionMode.Interruptible);
     this.game.renderer.drawPropWithSingleLines();
     this.leaveAtScreenEdge(() => this.removeParticle());
     yield this.presentFrame(move.drop);
@@ -49,7 +49,7 @@ export class BombActor extends EffectActor {
   protected *bonusBounce(): ActorSequence {
     const move = moves.bonusBounce;
 
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
     this.copyPlayerMotionDirection();
     this.award(move.scoreAward);
     this.leaveAtScreenEdge(() => this.removeParticle());

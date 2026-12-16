@@ -19,7 +19,7 @@ export class BasketballActor extends EffectActor {
 
     this.chooseRandomHeightPhase();
     this.copyLinkedMovementFacing();
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
     this.leaveAtScreenEdge(() => this.removeParticle());
 
     // The ball keeps flying until it drops below the floor line or hits something.

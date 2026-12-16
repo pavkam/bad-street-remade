@@ -429,6 +429,14 @@ export abstract class Actor {
     this.reactions.remove(phase);
   }
 
+  /**
+   * Changes, from this point of the action on, what may interrupt it: anything (`Interruptible`),
+   * only a hit (`ForcedOnly`) or nothing (`Locked`). An action starts out interruptible.
+   */
+  setInterruption(mode: ActionMode): void {
+    this.state.actionMode = mode;
+  }
+
   /** Whether another pass of a counted stretch follows, after `passes` passes in all (see ActionScript). */
   sharedCountLeft(passes: number): boolean {
     return this.script.sharedCountLeft(passes);

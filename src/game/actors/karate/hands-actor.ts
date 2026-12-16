@@ -19,7 +19,7 @@ export class KarateHandsActor extends EffectActor {
   protected *firstLinkedImpact(): ActorSequence {
     const move = moves.firstLinkedImpact;
 
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
     this.react('always', () => !this.linkedCommandMatches(), {
       create: () => this.finishLinkedImpact(),
     });
@@ -37,7 +37,7 @@ export class KarateHandsActor extends EffectActor {
   protected *secondLinkedImpact(): ActorSequence {
     const move = moves.secondLinkedImpact;
 
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
     this.react('always', () => !this.linkedCommandMatches(), {
       create: () => this.finishLinkedImpact(),
     });
