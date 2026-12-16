@@ -1,3 +1,4 @@
+import { streetById } from '../../streets/street.js';
 import { forwardHitReaction } from '../combat/knockback.js';
 import type { ControlSource } from '../../input/controls.js';
 import { ButtonSet } from '../../input/control-button.js';
@@ -34,7 +35,7 @@ import {
   spinningHitReaction,
 } from './reactions.js';
 import { CombatantActor } from '../combatant.js';
-import type { StrikeFamily } from '../../streets/definition.js';
+import type { StrikeFamily } from '../../streets/street.js';
 
 /** A move of the player: the script of one action. */
 type PlayerMove = (player: PlayerActor) => ActorSequence;
@@ -140,7 +141,7 @@ export class PlayerActor extends CombatantActor {
     sweep: boolean;
     risingKick: boolean;
   } {
-    const strikes = this.game.streets.definition(this.streetId).strikes;
+    const strikes = streetById(this.game.streets, this.streetId).strikes;
 
     if (strikes === undefined) {
       return {

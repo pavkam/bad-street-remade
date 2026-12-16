@@ -34,7 +34,7 @@ Nothing of a family of your own is added to the shipped folders. By the example 
 
 ```text
 examples/<name>/<name>.ts          export const <name> = enemy({ ... }): the declaration, the actor class inside it
-examples/<name>/street.ts          a street scenario that takes the family's cast (the streets guide)
+examples/<name>/street.ts          a street that takes the family's cast (the streets guide)
 examples/<name>/pictures/<folder>/*.png   one picture per file, the folder is the sheet's name
 examples/<name>/sounds/*.score             one file per cue of its own, and optionally instruments.patches
 tests/<name>-enemy.test.mjs            readPictureFolder + readSoundFolder, <name>.family(pictures, sounds), play it
@@ -196,7 +196,7 @@ const lurkers = lurker.family(pictureRecord(pictures), sounds); // pictureRecord
 
 export class LurkerGame extends BrowserGame {
   override readonly families = [...FAMILIES, lurkers];
-  override readonly streets = new StreetRegistry([lurkerStreetScenario(lurker, 1, 2), ...rest]);
+  override readonly streets = [lurkerStreet(lurker, 1, 2), ...rest];
 }
 
 export function start(): LurkerGame {
@@ -617,7 +617,7 @@ new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
 
 ## 7. Spawning from a scenario
 
-Streets are authored as stage generators in `src/scenarios/` and registered through `StreetRegistry`
+Streets are authored as stage generators in `src/scenarios/` and made by `street()` and listed in `ORIGINAL_STREETS`
 (see `tests/synthetic-street.test.mjs`). A scenario asks for a family (`scene.spawn(mafioso, label, { from: 'left' })`), and the pool initializes the
 entity from the game's spawns, which in turn builds the actor from its kind's class. A test can skip the
 street and initialize the slot directly:

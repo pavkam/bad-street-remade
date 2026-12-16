@@ -8,12 +8,11 @@ import { FAMILIES } from '../dist/game/actors/families.js';
 import { rolesOf } from '../dist/game/actors/family-tables.js';
 import { step } from '../dist/game/actors/shared/frames.js';
 import { sheet } from '../dist/game/actors/mafioso/poses.js';
-import { StreetRegistry } from '../dist/game/streets/registry.js';
-import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { street } from '../dist/street.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
-import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
 
 // The authoring trial: a family and a street written from docs/authoring-enemies.md and
 // docs/authoring-streets.md, registered through the game's options only and played by the game.
@@ -69,26 +68,26 @@ const CHARGER = {
 const charger = { entries: { right: CHARGER_SPAWN } };
 const families = [...FAMILIES, CHARGER];
 
-const chargerStreet = {
-  id: 11,
-  nextId: 6,
-  timeLimitSeconds: 60,
-  enemyReach: 60,
-  fastMomentum: true,
-  strikes: { family: 'combination', sweep: true },
-  scenery: GREY_STOOPS,
-};
-
-function* playChargerStreet(scene) {
-  yield scene.spawnPlayer('Enter the charger street');
-  yield scene.spawn(charger, 'Charger', { from: 'right' });
-  yield scene.waitForEnemies(charger, 'Charger gone');
-}
-
-const streets = new StreetRegistry([
-  ...ORIGINAL_SCENARIOS,
-  { definition: chargerStreet, play: playChargerStreet },
-]);
+const streets = [
+  ...ORIGINAL_STREETS,
+  street({
+    id: 11,
+    nextId: 6,
+    timeLimitSeconds: 60,
+    enemyReach: 60,
+    fastMomentum: true,
+    strikes: { family: 'combination', sweep: true },
+    panorama: 'grey-stoops',
+    checkpoints: [
+      {
+        *play(scene) {
+          yield scene.spawn(charger, 'Charger', { from: 'right' });
+          yield scene.waitForEnemies(charger, 'Charger gone');
+        },
+      },
+    ],
+  }),
+];
 
 test('the full game plays the charger street with the charger family', async () => {
   let frames = 0;

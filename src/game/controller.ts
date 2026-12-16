@@ -9,7 +9,7 @@ import { UPDATES_PER_FRAME } from './units.js';
 import { GameBoundary } from './boundary.js';
 import { ButtonSet } from './input/control-button.js';
 
-import type { StreetRegistry } from './streets/registry.js';
+import type { Street } from './streets/street.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
@@ -35,7 +35,7 @@ import {
  */
 export interface GameEnvironment {
   /** The streets to play; the original ten when absent. */
-  readonly streets?: StreetRegistry;
+  readonly streets?: readonly Street[];
   /** The families of actors to play; the original's when absent. */
   readonly families?: readonly ActorFamily[] | undefined;
   randomInteger?: RandomInteger;

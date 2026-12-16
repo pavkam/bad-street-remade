@@ -26,15 +26,13 @@ function kindName(kind) {
   return found ? found[0] : `kind ${kind}`;
 }
 
-/** Records a scenario's calls: spawns grouped into waves, and where each wave ends. */
+/** Records a street's calls: spawns grouped into waves, and where each wave ends. */
 class RecordingScene {
   waves = [];
   open = undefined;
 
-  constructor(artworkOf, definition) {
+  constructor(artworkOf) {
     this.artworkOf = artworkOf;
-    /** The street's definition: `playFrom` reads the checkpoint order from its scenery. */
-    this.definition = definition;
   }
 
   closeWave(repeats) {
@@ -47,10 +45,6 @@ class RecordingScene {
   pause(repeats = false) {
     this.closeWave(repeats);
 
-    return ScriptSignal.Continue;
-  }
-
-  spawnPlayer() {
     return ScriptSignal.Continue;
   }
 
@@ -110,25 +104,28 @@ class RecordingScene {
   }
 }
 
-/** Run a scenario's script from one entry against the recording scene; a repeat runs once. */
-function recordWaves(scenario, entry, artworkOf) {
-  const scene = new RecordingScene(artworkOf, scenario.definition);
-  const script = scenario.play(scene, entry);
+/** Run a street's stretches from restart point `first` on against the recording scene; a repeat runs once. */
+function recordWaves(street, first, artworkOf) {
+  const scene = new RecordingScene(artworkOf);
 
-  // A repeat call is answered false, so each wave body runs once.
-  for (let step = script.next(); step.done !== true; step = script.next(false)) {
-    // Every call has already recorded itself; nothing else is read from the yielded signal.
+  for (const checkpoint of street.checkpoints.slice(first)) {
+    const script = checkpoint.play(scene);
+
+    // A repeat call is answered false, so each wave body runs once.
+    for (let step = script.next(); step.done !== true; step = script.next(false)) {
+      // Every call has already recorded itself; nothing else is read from the yielded signal.
+    }
   }
 
   return scene;
 }
 
-/** The findings of one street entry. `artworkOf` is the game's role table (kind to role, with its size). */
-export function checkStreetEntry(scenario, entry, artworkOf) {
+/** The findings of the street played from restart point `entry`. `artworkOf` is the game's role table (kind to role, with its size). */
+export function checkStreetEntry(street, entry, artworkOf) {
   const findings = [];
-  const streetId = scenario.definition.id;
+  const streetId = street.id;
 
-  for (const wave of recordWaves(scenario, entry, artworkOf).waves) {
+  for (const wave of recordWaves(street, entry, artworkOf).waves) {
     const held = [];
     const first = wave.spawns[0]?.label ?? '';
     const outcome = wave.repeats ? 'skipped' : 'waits';
@@ -148,7 +145,7 @@ export function checkStreetEntry(scenario, entry, artworkOf) {
           outcome,
           spawn: spawn.label,
           conflictsWith: holders.map((other) => other.label),
-          message: `street ${String(streetId)} (${entry}), wave "${first}": ${describe} comes while ${holders.map((other) => other.label).join(' and ')} already hold the ${String(MAX_ROOM_HOLDERS)} places for enemies; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
+          message: `street ${String(streetId)} (restart point ${String(entry)}), wave "${first}": ${describe} comes while ${holders.map((other) => other.label).join(' and ')} already hold the ${String(MAX_ROOM_HOLDERS)} places for enemies; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
         });
 
         continue;
@@ -166,7 +163,7 @@ export function checkStreetEntry(scenario, entry, artworkOf) {
           conflictsWith: wave.spawns
             .slice(0, index)
             .map((other) => `${other.label} (${kindName(other.kind)})`),
-          message: `street ${String(streetId)} (${entry}), wave "${first}": ${describe} is spawn ${String(index + 1)} of the wave, but the player and ${String(ENTITY_CAPACITY - 1)} others fill the ${String(ENTITY_CAPACITY)} entity slots; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
+          message: `street ${String(streetId)} (restart point ${String(entry)}), wave "${first}": ${describe} is spawn ${String(index + 1)} of the wave, but the player and ${String(ENTITY_CAPACITY - 1)} others fill the ${String(ENTITY_CAPACITY)} entity slots; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
         });
 
         continue;
@@ -184,7 +181,7 @@ export function checkStreetEntry(scenario, entry, artworkOf) {
           outcome,
           spawn: spawn.label,
           conflictsWith: blockers,
-          message: `street ${String(streetId)} (${entry}), wave "${first}": ${describe} needs room in the street, which is held by ${blockers.join(', ')}; it ${outcome === 'waits' ? 'waits until they leave' : 'is skipped'}`,
+          message: `street ${String(streetId)} (restart point ${String(entry)}), wave "${first}": ${describe} needs room in the street, which is held by ${blockers.join(', ')}; it ${outcome === 'waits' ? 'waits until they leave' : 'is skipped'}`,
         });
 
         continue;
@@ -197,9 +194,7 @@ export function checkStreetEntry(scenario, entry, artworkOf) {
   return findings;
 }
 
-/** The findings of every entry of a street. */
-export function checkStreetArtwork(scenario, artworkOf) {
-  return scenario.definition.scenery.checkpoints.flatMap(({ name }) =>
-    checkStreetEntry(scenario, name, artworkOf),
-  );
+/** The findings of every restart point of a street. */
+export function checkStreetArtwork(street, artworkOf) {
+  return street.checkpoints.flatMap((_, index) => checkStreetEntry(street, index, artworkOf));
 }

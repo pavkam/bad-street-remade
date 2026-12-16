@@ -48,8 +48,6 @@ export function compileStreetPictures() {
 
       return {
         name: filename.replace(/\.json$/, ''),
-        endColumn: street.endColumn,
-        firstColumns: Object.values(street.entries).map(({ firstColumn }) => firstColumn),
         width,
         height,
         opening: packPixels(readImage(street.image, street.size)),

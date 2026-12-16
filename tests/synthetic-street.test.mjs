@@ -3,31 +3,19 @@ import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
-import { StreetRegistry } from '../dist/game/streets/registry.js';
-import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
-import { STREET_DEFINITIONS } from './adapters/shipped.mjs';
+import { street } from '../dist/street.js';
+import { streetById } from '../dist/game/streets/street.js';
+import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 import { GameComponents } from '../dist/game/components.js';
 import { granny } from '../dist/game/actors/granny/granny.js';
 import { mafioso } from '../dist/game/actors/mafioso/mafioso.js';
 import { tenthStreet } from '../dist/scenarios/street-ten.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
-import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
 import { activeEncounter } from './adapters/engine-views.mjs';
 
-// A street authored from a definition and a scenario alone. It borrows the sixth street's
-// panorama and cast, follows the tenth street and hands on to the sixth.
-const syntheticStreet = {
-  id: 11,
-  nextId: 6,
-  timeLimitSeconds: 90,
-  enemyReach: 64,
-  fastMomentum: true,
-  strikes: { family: 'combination', sweep: true },
-  scenery: GREY_STOOPS,
-};
-
+// A street authored as one value. It borrows the sixth street's panorama and cast, follows the
+// tenth street and hands on to the sixth.
 function* playSyntheticStreet(scene) {
-  yield scene.spawnPlayer('Enter the synthetic street');
   yield scene.spawn(mafioso.cast, 'Margin mafioso', {
     from: 'right',
     behavior: SpawnBehavior.MarginApproach,
@@ -40,23 +28,32 @@ function* playSyntheticStreet(scene) {
   scene.triggerEnemyTimeouts();
 }
 
-const streets = new StreetRegistry([
-  ...ORIGINAL_SCENARIOS.map((scenario) =>
-    scenario.definition === tenthStreet
-      ? { ...scenario, definition: { ...tenthStreet, nextId: 11 } }
-      : scenario,
-  ),
-  {
-    definition: syntheticStreet,
-    play: playSyntheticStreet,
-  },
-]);
+const syntheticStreet = street({
+  id: 11,
+  nextId: 6,
+  timeLimitSeconds: 90,
+  enemyReach: 64,
+  fastMomentum: true,
+  strikes: { family: 'combination', sweep: true },
+  panorama: 'grey-stoops',
+  checkpoints: [
+    { play: playSyntheticStreet },
+    { at: 34.48, timePenaltySeconds: 30, play: playSyntheticStreet },
+  ],
+});
 
-test('the original registry is unchanged by adding a street to another one', () => {
-  assert.equal(STREET_DEFINITIONS.length, 10);
-  assert.equal(streets.definitions.length, 11);
-  assert.equal(streets.definition(11), syntheticStreet);
-  assert.equal(streets.definition(10).nextId, 11);
+const streets = [
+  ...ORIGINAL_STREETS.map((original) =>
+    original === tenthStreet ? { ...tenthStreet, nextId: 11 } : original,
+  ),
+  syntheticStreet,
+];
+
+test('a street added to the list is found by its id and the original list is unchanged', () => {
+  assert.equal(ORIGINAL_STREETS.length, 10);
+  assert.equal(streets.length, 11);
+  assert.equal(streetById(streets, 11), syntheticStreet);
+  assert.equal(streetById(streets, 10).nextId, 11);
 });
 
 for (const [checkpoint, advance] of [
@@ -81,7 +78,7 @@ for (const [checkpoint, advance] of [
           const variant = entries === 2 && advance ? 6 : 11;
 
           assert.equal(session.active.streetId, variant);
-          assert.equal(activeEncounter(stage).definition.id, variant);
+          assert.equal(activeEncounter(stage).street.id, variant);
           assert.equal(session.active.checkpoint, checkpoint);
 
           return entries === 2;

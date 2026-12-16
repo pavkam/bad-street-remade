@@ -10,7 +10,7 @@ import { GameComponents } from '../dist/game/components.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { replay } from './replays/controller.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
-import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
+import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
 
@@ -186,7 +186,7 @@ test('a pending hit draws four samples on each scenery command, in shared combat
   );
 
   game.session.active.streetId = 1;
-  game.background.enterStreet(GREY_STOOPS);
+  game.background.enterStreet(ORIGINAL_STREETS[0]);
   hitResponseOf(game.renderer).request(3);
   game.randomInteger(17);
   game.background.holdAtStreetEnd();

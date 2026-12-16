@@ -1,86 +1,66 @@
 import { bulldog } from '../game/actors/bulldog/bulldog.js';
-import { GREY_STOOPS } from './sceneries.js';
 import { granny } from '../game/actors/granny/granny.js';
 import { karateGuy } from '../game/actors/karate/karate.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
-import type { StreetDefinition } from '../game/streets/definition.js';
-import type { EncounterScene } from '../game/streets/encounter.js';
-import type { ScriptSequence } from '../game/scripting.js';
 import {
   arriveAt,
   fromLeft,
   fromRight,
   marginFromRight,
-  playFrom,
   repeatedFromRight,
   rushFromLeft,
   slowFromRight,
-  type Stretch,
-} from './street-beats.js';
+  street,
+} from '../street.js';
 
-/**
- * Variant 6 is the first street of the second half. It reuses the first street's background
- * layout and is also where the tenth variant loops back to.
- */
-export const sixthStreet = {
+const grannyAndSlowMafiosi = 47.41;
+const repeatedMafioso = 68.97;
+const marginMafiosoWave = 77.59;
+const karateGuyWave = 98.28;
+
+export const sixthStreet = street({
   id: 6,
   nextId: 7,
   timeLimitSeconds: 120,
-  // World units (before the margin) within which enemies act on the player.
-  // From the fourth street on, enemies engage from 64 units, the longest reach.
   enemyReach: 64,
   fastMomentum: true,
   strikes: { family: 'combination', sweep: false },
-  scenery: GREY_STOOPS,
-} as const satisfies StreetDefinition;
+  panorama: 'grey-stoops',
+  checkpoints: [
+    {
+      *play(scene) {
+        yield scene.spawn(mafioso.cast, 'Margin mafioso', marginFromRight);
+        yield scene.spawn(mafioso.cast, 'Rushing mafioso', rushFromLeft);
+        yield* arriveAt(scene, grannyAndSlowMafiosi);
+        yield scene.spawn(granny.cast, 'Granny', fromLeft);
+        do {
+          yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
+        } while (yield scene.repeatThrough(repeatedMafioso));
 
-export type SixthStreetEntry = 'opening' | 'second-encounter';
+        yield scene.spawn(mafioso.cast, 'Repeated mafioso', repeatedFromRight);
+        // This street has no fight that pauses scrolling; the checkpoint simply follows the wave.
+        scene.advanceCheckpoint();
+      },
+    },
+    {
+      at: 34.48,
+      timePenaltySeconds: 30,
+      *play(scene) {
+        yield scene.spawn(bulldog.cast, 'Checkpoint bulldog');
+        yield scene.spawn(granny.cast, 'Checkpoint granny', fromRight);
+        yield scene.waitPast(marginMafiosoWave);
+        do {
+          yield scene.spawn(mafioso.cast, 'Margin mafioso wave', marginFromRight);
+        } while (yield scene.repeatThrough(karateGuyWave));
 
-const landmarks = {
-  grannyAndSlowMafiosi: 47.41,
-  repeatedMafioso: 68.97,
-  marginMafiosoWave: 77.59,
-  karateGuy: 98.28,
-} as const;
+        yield scene.spawn(karateGuy.cast, 'Karate guy');
+        // Mafiosi keep arriving for as long as the karate guy is alive.
+        do {
+          yield scene.spawn(mafioso.cast, 'Mafioso beside the karate guy', repeatedFromRight);
+        } while (yield scene.repeatWhileEnemiesRemain(karateGuy.cast, 'Karate guy reinforcements'));
 
-const opening: Stretch = function* (scene) {
-  yield scene.spawn(mafioso.cast, 'Margin mafioso', marginFromRight);
-  yield scene.spawn(mafioso.cast, 'Rushing mafioso', rushFromLeft);
-  yield* arriveAt(scene, landmarks.grannyAndSlowMafiosi);
-  yield scene.spawn(granny.cast, 'Granny', fromLeft);
-  do {
-    yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
-  } while (yield scene.repeatThrough(landmarks.repeatedMafioso));
-
-  yield scene.spawn(mafioso.cast, 'Repeated mafioso', repeatedFromRight);
-  // This street has no fight that pauses scrolling; the checkpoint simply follows the wave.
-  scene.advanceCheckpoint();
-};
-
-const secondEncounter: Stretch = function* (scene) {
-  yield scene.spawn(bulldog.cast, 'Checkpoint bulldog');
-  yield scene.spawn(granny.cast, 'Checkpoint granny', fromRight);
-  yield scene.waitPast(landmarks.marginMafiosoWave);
-  do {
-    yield scene.spawn(mafioso.cast, 'Margin mafioso wave', marginFromRight);
-  } while (yield scene.repeatThrough(landmarks.karateGuy));
-
-  yield scene.spawn(karateGuy.cast, 'Karate guy');
-  // Mafiosi keep arriving for as long as the karate guy is alive.
-  do {
-    yield scene.spawn(mafioso.cast, 'Mafioso beside the karate guy', repeatedFromRight);
-  } while (yield scene.repeatWhileEnemiesRemain(karateGuy.cast, 'Karate guy reinforcements'));
-
-  scene.triggerEnemyTimeouts();
-};
-
-export function* playSixthStreet(
-  scene: EncounterScene,
-  entry: SixthStreetEntry,
-): ScriptSequence<boolean> {
-  yield scene.spawnPlayer('Enter the sixth street');
-  yield* playFrom(scene, entry, {
-    opening,
-    'second-encounter': secondEncounter,
-  });
-}
+        scene.triggerEnemyTimeouts();
+      },
+    },
+  ],
+});
