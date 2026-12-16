@@ -4,7 +4,7 @@ import type { EncounterScene } from './encounter.js';
 import type { StreetScenery } from './scenery.js';
 import type { StreetPosition } from './progress.js';
 
-/** The restart points of a street, in the order the player earns them. */
+/** The names a street's restart points can have; each street lists its own, in the order the player earns them. */
 export const STREET_CHECKPOINTS = ['opening', 'second-encounter', 'final-encounter'] as const;
 
 export type StreetCheckpoint = (typeof STREET_CHECKPOINTS)[number];
