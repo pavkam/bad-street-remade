@@ -284,7 +284,7 @@ function drawSprites(
 function paintShownText(renderer: SceneRenderer, buffers: VideoBuffers): void {
   const picture = { width: Screen.width, height: Screen.height, pixels: buffers.video };
 
-  for (const { place, tiles, colour } of renderer.backdrop.texts) {
+  for (const { place, tiles, colour } of renderer.shownText) {
     writeText(picture, renderer.glyphs, tiles, place, {
       foreground: colour,
       background: renderer.backgroundColor,

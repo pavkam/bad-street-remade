@@ -8,8 +8,10 @@ import { HitResponse } from './hit-response.js';
 import { EdgeMaskTiles } from './edge-mask.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { StreetEntry } from './panorama.js';
-import { BackdropText } from '../../ui/backdrop-text.js';
 import type { ScreenLabels } from '../../ui/screen-labels.js';
+import type { ScreenLine } from '../../ui/screen-text.js';
+import type { SceneColor } from '../palette.js';
+import type { TextPlace } from '../text-writer.js';
 import { HudShown } from '../../ui/hud-shown.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
@@ -34,6 +36,13 @@ interface SceneRendererParts {
   readonly labels: ScreenLabels;
 }
 
+/** A run of glyphs a screen shows: where it starts, which glyphs, and the colour they are drawn in. */
+interface ShownText {
+  readonly place: TextPlace;
+  readonly tiles: readonly number[];
+  readonly colour: SceneColor;
+}
+
 /** SceneRenderer holds what the scene keeps between frames: the street, the backdrop text, the sprite memory and the hit response. */
 export class SceneRenderer {
   street: StreetEntry | undefined;
@@ -53,8 +62,11 @@ export class SceneRenderer {
     hudLag: 0,
   }));
 
-  /** The text the screen shows, painted over the background each frame until the scene is cleared. */
-  readonly backdrop: BackdropText;
+  /**
+   * The text a screen shows over its background, in the order it was shown: the scene paints it
+   * every frame (`composePicture`) until `clearText` ends the screen.
+   */
+  readonly shownText: ShownText[] = [];
 
   /** Whether the street scrolled since the last frame was composed. */
   streetScrolled = false;
@@ -69,7 +81,22 @@ export class SceneRenderer {
   readonly edgeMask = new EdgeMaskTiles();
 
   backgroundColor = 0;
-  constructor(readonly parts: SceneRendererParts) {
-    this.backdrop = new BackdropText(parts.labels);
+  constructor(readonly parts: SceneRendererParts) {}
+
+  /** Shows `lines` in `colour`, except a line that has its own; live values are read now. */
+  showText(lines: readonly ScreenLine[], colour: SceneColor): void {
+    for (const line of lines) {
+      this.shownText.push({
+        place: { column: line.column, row: line.row },
+        tiles: line.glyphs.map((glyph) =>
+          typeof glyph === 'number' ? glyph : glyph({ labels: this.parts.labels }),
+        ),
+        colour: line.colour ?? colour,
+      });
+    }
+  }
+
+  clearText(): void {
+    this.shownText.length = 0;
   }
 }

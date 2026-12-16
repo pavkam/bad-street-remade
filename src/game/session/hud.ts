@@ -13,7 +13,7 @@ import type { GaugeValue } from '../ui/hud-shown.js';
 
 /** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
 type GameHudContext = {
-  readonly renderer: Pick<SceneRenderer, 'hudShown' | 'backdrop'>;
+  readonly renderer: Pick<SceneRenderer, 'hudShown' | 'showText'>;
 } & ScreenTextContext & {
     readonly session: Pick<
       PlayerSession,
@@ -127,7 +127,7 @@ export class GameHud {
 
   /** The stage-complete screen shows the seconds left by copying the clock's digits to its bonus line. */
   copyClockToTimeBonus(): void {
-    this.game.renderer.backdrop.show(
+    this.game.renderer.showText(
       [{ ...hudLayout.timeBonusDigits.at, glyphs: this.shown.clockTiles() }],
       Ink.yellow,
     );
