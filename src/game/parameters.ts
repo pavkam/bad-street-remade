@@ -11,6 +11,8 @@ const parameters = {
     maxLives: 5,
     /** A new game gives both players this many lives. */
     startingLives: 5,
+    /** The player's health at the start of a life and after collecting a heart. */
+    maxHealth: 10,
   },
 
   stage: {

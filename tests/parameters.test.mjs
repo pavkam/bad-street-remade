@@ -5,7 +5,7 @@ import { GameParameters } from '../dist/game/parameters.js';
 // The tunables as the game had them before they were gathered in one place.
 test('the game parameters keep their original values', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(GameParameters)), {
-    player: { maxLives: 5, startingLives: 5 },
+    player: { maxLives: 5, startingLives: 5, maxHealth: 10 },
     stage: {
       minimumPenalizedSeconds: 30,
       updatesPerClockSecond: 50,
