@@ -52,7 +52,7 @@ function dirtyGame() {
   const { game } = actorFixture(SpawnPreset.MafiosoFromRight);
 
   game.entities.items[1].health = 5;
-  game.entities.jumpMomentum = 7;
+  game.cast.sharedByKind.player.jumpMomentum = 7;
   game.session.playerCount = 2;
   game.session.active.score = 1234;
   game.session.alternate.lives = 3;
@@ -77,7 +77,7 @@ function dirtyGame() {
 const state = (game) =>
   snapshot({
     entities: game.entities.items.map((entity) => ({ ...entity, artwork: String(entity.artwork) })),
-    jumpMomentum: game.entities.jumpMomentum,
+    jumpMomentum: game.cast.sharedByKind.player.jumpMomentum,
     session: game.session,
     purse: game.purse,
     camera: game.camera,

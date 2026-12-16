@@ -5,6 +5,7 @@ import type { EntityPool } from '../entities/pool.js';
 import type { PlayerSession } from '../session/players.js';
 import type { StreetRegistry } from '../streets/registry.js';
 import type { ActorRoster } from './registry.js';
+import type { SharedByKind } from './shared-by-kind.js';
 import type { ControlSource } from '../input/controls.js';
 import type { ActorServices } from './actor.js';
 
@@ -17,7 +18,8 @@ interface ActorActionEnvironment {
 /** What the scheduler needs of the game: the actors and their pool and assets, the player and the streets. */
 export interface ActorSchedulerContext {
   readonly actors: Pick<ActorRoster, 'create'>;
-  readonly entities: Pick<EntityPool, 'slot' | 'jumpMomentum' | 'inUse'>;
+  readonly entities: Pick<EntityPool, 'slot' | 'inUse'>;
+  readonly sharedByKind: Pick<SharedByKind, 'player'>;
   readonly entityAssets: Pick<EntityAssets, 'releaseEntityAssetStorage'>;
   readonly session: Pick<PlayerSession, 'active'>;
   readonly streets: Pick<StreetRegistry, 'definition'>;
@@ -42,6 +44,8 @@ export class ActorScheduler {
       ? GameParameters.jump.momentumDecay.fast
       : GameParameters.jump.momentumDecay.normal;
 
-    this.game.entities.jumpMomentum = Math.max(0, this.game.entities.jumpMomentum - decay);
+    const player = this.game.sharedByKind.player;
+
+    player.jumpMomentum = Math.max(0, player.jumpMomentum - decay);
   }
 }
