@@ -19,7 +19,7 @@ import { requiredNamed } from '../encoding.js';
 import type { EntityRoleDefinition } from '../actors/family-tables.js';
 import type { ActorRoster } from '../actors/registry.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
-import type { Entity, EntityPool } from './pool.js';
+import { ActionLock, type Entity, type EntityPool } from './pool.js';
 import { EntityKind } from './kinds.js';
 
 /** The street's answer to a request for room: the standing granted, or none and what a denied spawn does. */
@@ -217,7 +217,9 @@ export class EntityAssets {
     actor.selectedPose = undefined;
     actor.motion.updatesLeft = undefined;
     actor.target = undefined;
-    actor.actionLockTicks = isSize(standing, ActorSize.Prop, ActorSize.Bubble) ? 1 : 0;
+    actor.actionLockTicks = isSize(standing, ActorSize.Prop, ActorSize.Bubble)
+      ? ActionLock.Prop
+      : ActionLock.None;
   }
 
   /** Puts the actor at its entry point, facing the way it walks in, on the row of its lane. */
