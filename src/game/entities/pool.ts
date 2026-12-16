@@ -153,7 +153,11 @@ export interface Entity {
   artwork: AssetVariantDefinition | undefined;
   /**
    * Whether the player stands on the floor line. The original kept a height frame for every actor
-   * (12 for the player on the floor line); only this is read (docs/removed-actor-routines.md).
+   * (12 for the player on the floor line); only this is read (docs/removed-actor-routines.md). It is
+   * not computed where it is read (the held artwork is the player's and the row is the floor row)
+   * because it lags in one place: a freed slot keeps the value of its last standing, and the origin
+   * correction of the player's slot reads it then (10 sightings over the gameplay replays, all with
+   * no artwork held and the row at the floor; the freeing writes only the role and the artwork).
    */
   onFloorLine: boolean;
   /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
@@ -169,15 +173,9 @@ export interface Entity {
   shownPose: Pose | undefined;
   /**
    * The actor this one is linked to: its attacker, spawner or last broadcaster, or the player. Set
-   * only through `Actor.linkedTo`, which a scalper overrides to keep its `hadEncounter` as the original did.
+   * only through `Actor.linkedTo`, which a scalper overrides to keep its encounter count as the original did.
    */
   linked: Entity | undefined;
-  /**
-   * Whether a scalper has had an encounter with the player; undefined for every other actor. The
-   * original counts them in the same byte as the link, so every link written into a scalper also
-   * sets this (a slot above 0 reads as an encounter; see ScalperActor.linkedTo).
-   */
-  hadEncounter: boolean | undefined;
   linkedState: LinkedState;
   actionLockTicks: number;
   /**
@@ -267,7 +265,6 @@ export class EntityPool {
     shownPose: INITIAL_POSE,
     // Set to the first slot's record in the constructor, once all five exist.
     linked: undefined,
-    hadEncounter: undefined,
     linkedState: LinkedState.Released,
     actionLockTicks: 0,
     target: undefined,
