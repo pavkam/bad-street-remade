@@ -9,6 +9,7 @@ One line per script. Run them from the repository root; `npm run` names are in `
 - `verify-candidate.mjs` (`npm run verify:candidate`): replays every tape in both profiles against the frozen original observations; no lock, no network.
 - `verify-reference.mjs` (`npm run verify:reference`, `npm run test:original`): the locked reference run against the evidence tag; read the project README before starting one.
 - `compare-builds.mjs`: plays two built checkouts side by side, with random interventions, and reports the first entity field that differs (README, "Comparing two builds").
+- `compare-pictures.mjs`: the same question for what is displayed. `record <directory>` replays every tape in both profiles on the build in `dist/` and writes a digest of every presented picture; `check <directory>` replays again (on another build) and lists the presents whose digest differs, by stage frame. Build the old version, record, build the new one, check; no difference means the page shows the same pictures. A tape id after the directory limits it to that tape.
 - `serve.mjs` (`npm start`): serves `index.html` and `dist/` for the browser.
 
 ## Pictures and content the build reads
