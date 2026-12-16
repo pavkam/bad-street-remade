@@ -1,3 +1,4 @@
+import { GameParameters } from '../../parameters.js';
 import { moves } from './heart-moves.js';
 import { type ActionSelection, Interruption } from '../action.js';
 import type { ActorSequence } from '../actor.js';
@@ -6,8 +7,6 @@ import type { ScriptSequence } from '../../scripting.js';
 
 /** The row past which a thrown pickup turns. */
 const PICKUP_TURN_HEIGHT = 70;
-/** The player's health after collecting a heart. */
-const MAXIMUM_PLAYER_HEALTH = 10;
 
 /**
  * The heart the scalper offers: it hovers and bobs until the player touches it, which restores the
@@ -82,6 +81,6 @@ export class FlyingHeartActor extends EffectActor {
   }
 
   restorePlayerHealth(): void {
-    this.game.entities.player.health = MAXIMUM_PLAYER_HEALTH;
+    this.game.entities.player.health = GameParameters.player.maxHealth;
   }
 }
