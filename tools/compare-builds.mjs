@@ -509,6 +509,11 @@ function spawnScenarios(oldBuild) {
   const presets = Object.entries(oldBuild.presets).filter(([name]) => Number.isNaN(Number(name)));
 
   for (const [presetName] of presets) {
+    // The player spawns into the first slot only (#1037), where this sweep's player already stands.
+    if (presetName === 'Player') {
+      continue;
+    }
+
     for (const behavior of oldBuild.behaviors) {
       for (const kill of KILL_UPDATES) {
         for (const [hold, playerX] of SPAWN_INPUTS) {
