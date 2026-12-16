@@ -42,18 +42,9 @@ export function makeStomper(
       Hurt: { anchor: 20, hurt: BODY },
       Down: { anchor: 20, hurt: { near: 8, far: 36, floor: 4, ceiling: 26 } },
     },
-    {
-      stance: 'Stand',
-      walkSecond: 'Walk',
-      walkThird: 'Stand',
-      walkFourth: 'Walk',
-      recoil: 'Hurt',
-      grounded: 'Down',
-      reel: 'Hurt',
-      head: 'Hurt',
-      flinch: 'Hurt',
-    },
+    { walkSecond: 'Walk' },
     pictures,
+    { fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' } },
   );
   const poses = sheet.poses;
 

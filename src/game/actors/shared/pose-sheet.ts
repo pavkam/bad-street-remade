@@ -51,11 +51,44 @@ export interface Pose extends PoseGeometry {
   readonly artScale: number;
 }
 
+/**
+ * The three poses every fighter needs, from which the reaction roles it does not state itself are
+ * filled in: standing (the stance and every step of a walk), hurt (recoil, reel, flinch and the head
+ * thrown overhead) and fallen (lying flat).
+ */
+export interface FighterPoses<Name extends string = string> {
+  readonly stand: Name;
+  readonly hurt: Name;
+  readonly fallen: Name;
+}
+
 /** What a sheet states about its pictures. */
-export interface PoseSheetOptions {
+export interface PoseSheetOptions<Name extends string = string> {
   /** The pictures' resolution, a whole number of times the shipped one (default 1). */
   readonly artScale?: number;
+  /** The reaction roles a sheet does not state take these (a role it does state keeps its own). */
+  readonly fighter?: FighterPoses<Name>;
 }
+
+/** The poses of `FighterPoses` that play the roles of a fighter. */
+const FIGHTER_ROLES: Readonly<Record<ReactionRole, keyof FighterPoses | undefined>> = {
+  stance: 'stand',
+  walkSecond: 'stand',
+  walkThird: 'stand',
+  walkFourth: undefined,
+  recoil: 'hurt',
+  grounded: 'fallen',
+  reel: 'hurt',
+  head: 'hurt',
+  flinch: 'hurt',
+  recoveryHidden: undefined,
+  recoveryRide: undefined,
+  openCoat: undefined,
+  thrownFirst: undefined,
+  thrownSecond: undefined,
+  fuseBlast: undefined,
+  recoveryCrouched: undefined,
+};
 
 /** The highest hurt floor or ceiling a pose may state: heights count rows within the 256 of a page. */
 const MAX_HURT_ROWS = 255;
@@ -152,7 +185,7 @@ export function poseSheet<const Name extends string>(
   poses: Readonly<Record<Name, PoseGeometry | PoseDraft>>,
   reactions: Readonly<Partial<Record<ReactionRole, NoInfer<Name>>>> = {},
   pictures?: Readonly<Record<string, IndexedBitmap>>,
-  options: PoseSheetOptions = {},
+  options: PoseSheetOptions<NoInfer<Name>> = {},
 ): PoseSheet<Name> {
   const artScale = options.artScale ?? 1;
 
@@ -193,8 +226,21 @@ export function poseSheet<const Name extends string>(
     }),
   ) as Record<Name, Pose>;
 
+  const stated = Object.entries(reactions) as [ReactionRole, Name][];
+  const fighter = options.fighter;
+  const filledIn = Object.entries(FIGHTER_ROLES).flatMap(([role, part]) =>
+    fighter === undefined || part === undefined || role in reactions
+      ? []
+      : [[role, fighter[part]] as [ReactionRole, Name]],
+  );
   const reactionPoses = Object.fromEntries(
-    Object.entries(reactions).map(([role, pose]) => [role, records[pose]]),
+    [...filledIn, ...stated].map(([role, pose]) => {
+      if (!(pose in records)) {
+        throw new RangeError(`The ${role} of ${folder} is ${pose}, which is not one of its poses`);
+      }
+
+      return [role, records[pose]];
+    }),
   ) as Partial<Record<ReactionRole, Pose>>;
 
   return { folder, poses: records, reactions: reactionPoses };
