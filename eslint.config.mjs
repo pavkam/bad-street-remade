@@ -4,6 +4,7 @@ import stylistic from '@stylistic/eslint-plugin';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 import jsdoc from 'eslint-plugin-jsdoc';
+import yieldScriptSteps from './tools/eslint-rules/yield-script-steps.mjs';
 
 const maintainedFiles = [
   'src/**/*.ts',
@@ -51,6 +52,11 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
     },
+  },
+  {
+    files: ['src/**/*.ts', 'examples/**/*.ts'],
+    plugins: { script: { rules: { 'yield-steps': yieldScriptSteps } } },
+    rules: { 'script/yield-steps': 'error' },
   },
   {
     files: ['tests/**/*.mjs', 'tools/*.mjs', '*.mjs'],
