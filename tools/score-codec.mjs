@@ -22,7 +22,6 @@ const baseUnits = {
 const baseHertz = Object.fromEntries(
   Object.entries(baseUnits).map(([spelling, units]) => [spelling, units * frequencyStepHz]),
 );
-const stepLengths = new Set([1, 2, 3, 4, 6, 7, 8, 9, 12, 18, 24, 36, 48, 72]);
 const identifier = /^[a-z][a-z0-9-]*$/;
 
 function* lines(file, text) {
@@ -151,24 +150,25 @@ export function parseInstruments(file, text) {
   return patches;
 }
 
+// A note is any whole number of steps. (The original's duration field had fourteen lengths; the
+// shipped scores use exactly those, and the compiled scores are the same.)
+const MOST_STEPS_A_NOTE = 1 << 16;
+
 function note(token, previousOctave, fail) {
-  const match = /^(?:([A-G]#?)([0-7])|hold(?:@([0-7]))?)\/(\d+)(~?)$/.exec(token);
+  const match = /^(?:([A-G]#?)([0-7])|sustain(?:@([0-7]))?)\/(\d+)(~?)$/.exec(token);
 
   if (!match) {
-    fail(`invalid note or hold ${token}`);
+    fail(`invalid note or sustain ${token}`);
   }
 
+  // A sustain stays `hold` in the compiled score: what the player reads is the original's word for it.
   const spelling = match[1] ?? 'hold';
 
   if (spelling !== 'hold' && !Object.hasOwn(baseHertz, spelling)) {
     fail(`unknown pitch ${spelling}`);
   }
 
-  const steps = Number(match[4]);
-
-  if (!stepLengths.has(steps)) {
-    fail(`unsupported duration ${match[4]} steps`);
-  }
+  const steps = integer(match[4], 1, MOST_STEPS_A_NOTE, fail);
 
   return {
     kind: 'note',

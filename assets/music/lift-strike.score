@@ -2,7 +2,7 @@ cue lift-strike
 
 phrase pickup
   @lift-pickup
-  hold/3 C0/24 hold/12
+  sustain/3 C0/24 sustain/12
 
 phrase fifth-to-sixth
   @lift-vibrato
