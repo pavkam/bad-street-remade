@@ -3,6 +3,7 @@ import { EGA_SPRITE_INKS } from './sprite-colours.js';
 
 import { spanPictureLine, type SpriteSpan, type SpriteSpanLayout } from '../sprites/spans.js';
 import type { SceneRenderer } from '../scene/renderer.js';
+import type { TileRectangle } from '../tiles.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { fillPixels } from '../pixels.js';
 import { renderTileRectangleLines, type TilePixel } from './tile-lines.js';
@@ -14,17 +15,16 @@ const egaTilePixel: TilePixel = (color) => color;
 export class EgaRenderer {
   constructor(private readonly renderer: SceneRenderer) {}
 
-  /** Select the EGA profile and start the work rows at their unscrolled positions. */
+  /** Select the EGA profile and clear the layers. */
   initializeEgaVideoWorkBuffers(buffers: VideoBuffers): void {
     this.renderer.profile = 'ega';
-    buffers.work.fill(0);
     buffers.underlay.fill(0);
     buffers.video.fill(0);
   }
 
-  /** Expand tile data directly into the work rows and remember it in the background cache. */
-  renderEgaRectangleIntoWorkBuffer(buffers: VideoBuffers): void {
-    renderTileRectangleLines(this.renderer, buffers, egaTilePixel);
+  /** Expand tile data directly into the picture and into the underlay beside it. */
+  renderEgaRectangleIntoWorkBuffer(buffers: VideoBuffers, area: TileRectangle): void {
+    renderTileRectangleLines(this.renderer, buffers, egaTilePixel, area);
   }
 
   /** Fill each clipped span with the EGA colour of its palette index. */

@@ -4,7 +4,31 @@
 import { maskOf } from './buttons.mjs';
 import { ownerRecords } from '../pins/asset-allocation/owner-cells.mjs';
 
-const SKIPPED = new Set(['game', 'view', 'parts', 'street', 'instances']);
+const SKIPPED = new Set([
+  'game',
+  'view',
+  'parts',
+  'street',
+  'instances',
+  // What the whole-frame composition keeps between frames; the recording predates it
+  // (renderer-initial-state.test.mjs checks the starting values).
+  'heldCells',
+  'spriteMemory',
+  'playerOrigin',
+  'streetScrolled',
+  'invalidated',
+]);
+
+/** The renderer state the composition removed (the views, the repaint rectangles, the cache source, the clip). */
+export const GONE_RENDERER_STATE =
+  /^renderer\.(entityViews|pendingBounds|flushBounds|backgroundSource|clip|copy)/;
+
+/** A recorded workspace without the renderer state that no longer exists. */
+export function withoutGoneState(record) {
+  return Object.fromEntries(
+    Object.entries(record).filter(([key]) => !GONE_RENDERER_STATE.test(key)),
+  );
+}
 
 /** Own numbers, strings, booleans and plain objects of a value, under their paths; no arrays of tiles. */
 function flatten(value, path, out, depth) {
