@@ -188,6 +188,7 @@ export class GameComponents {
     this.motion = new EntityMotion(this.entities, this.geometry, this.renderer);
     this.renderPreparation = new RenderPreparation({
       entities: this.entities,
+      room: this.entityAssets.room,
       motion: this.motion,
       renderer: this.renderer,
     });

@@ -26,13 +26,6 @@ export const SPRITE_DRAW_ORDER = [3, 2, 1, 0, 4] as const;
  */
 export const EMPTY_BOX = { left: BYTE_MASK, right: 0, top: BYTE_MASK, bottom: 0 } as const;
 
-/** The owner of one artwork cell and the tile it shows. */
-export interface AssetTileOwner {
-  /** The entity slot that owns the cell, or undefined for a cell nobody owns. */
-  savedOwner: number | undefined;
-  owner: number | undefined;
-  tile: number;
-}
 /** What was last drawn for an entity slot, and the box that must be repainted around it. */
 export interface EntityRenderView {
   originCorrection: number;

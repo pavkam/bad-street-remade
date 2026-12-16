@@ -5,8 +5,6 @@ import {
   ActorSize,
   bubbleGivesWayTo,
   isSize,
-  maskCellsOf,
-  ownerRecordSlot,
   type RoomRequest,
   SIZE_MEASURES,
   type Standing,
@@ -16,7 +14,7 @@ import {
 import { ActorDirection, BoundaryMode, headingOf } from './motion-rules.js';
 import { PLAYER_SLOT } from './entity-slots.js';
 
-import { requiredAt, requiredNamed } from '../encoding.js';
+import { requiredNamed } from '../encoding.js';
 
 import type { EntityRoleDefinition } from '../actors/family-tables.js';
 import type { ActorRoster } from '../actors/registry.js';
@@ -50,19 +48,8 @@ export class EntityAssets {
     private readonly actors: ActorRoster,
     private readonly roles: Readonly<Record<EntityKind, EntityRoleDefinition>>,
     private readonly spawns: Readonly<Record<string, ActorSpawn>>,
-    private readonly renderer: Pick<SceneRenderer, 'ownerCells' | 'drawPropWithDoubledLines'>,
+    private readonly renderer: Pick<SceneRenderer, 'edgeMask' | 'drawPropWithDoubledLines'>,
   ) {}
-
-  /** Names the owner of the renderer's owner records for the cells a standing covers (the edge mask reads them). */
-  assignOwnerRecords(standing: Standing, owner: number | undefined): void {
-    for (const cell of maskCellsOf(standing)) {
-      const slot = ownerRecordSlot(cell);
-
-      if (slot !== undefined) {
-        requiredAt(this.renderer.ownerCells, slot).owner = owner;
-      }
-    }
-  }
 
   /** The actor leaves its place: the owner records of its cells are no longer its own. */
   leaveRoom(actor: Entity): void {
@@ -72,7 +59,8 @@ export class EntityAssets {
       throw new RangeError('The slot holds no standing');
     }
 
-    this.assignOwnerRecords(standing, undefined);
+    // The street's room reads standings: the place is free once the actor holds none.
+    actor.standing = undefined;
   }
 
   /** Gives the actor the requested size, if there is room for it beside the other actors (itself aside). */
@@ -89,7 +77,6 @@ export class EntityAssets {
     }
 
     this.leaveRoom(actor);
-    this.assignOwnerRecords(standing, actor.slot);
     actor.standing = standing;
 
     if (SIZE_MEASURES[standing.size].hangsAbove === undefined) {
@@ -140,10 +127,7 @@ export class EntityAssets {
   resetEntityPool(): void {
     this.actors.clear();
 
-    for (const record of this.renderer.ownerCells) {
-      record.savedOwner = undefined;
-      record.owner = undefined;
-    }
+    this.renderer.edgeMask.forgetHolders();
 
     for (const entity of this.entities.allSlots()) {
       this.entities.free(entity);
@@ -204,7 +188,6 @@ export class EntityAssets {
       return whenDenied === 'waits' ? 'retry' : 'dropped';
     }
 
-    this.assignOwnerRecords(standing, actor.slot);
     actor.spawnPreset = preset;
     actor.role = role;
 
