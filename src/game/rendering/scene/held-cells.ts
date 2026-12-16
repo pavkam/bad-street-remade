@@ -31,8 +31,11 @@ export const HELD_CELL_RANGES: readonly { name: string; first: number; count: nu
   },
 ];
 
-function stageStartLine(): (typeof screenText.stageStart)[0] {
-  return screenText.stageStart[0];
+/** The first line the stage start writes (its row and column hold the first held cells). */
+function stageStartLine(): (typeof screenText.stageStart)[number] {
+  const [firstLine] = screenText.stageStart;
+
+  return firstLine;
 }
 
 /** The cells of every range, in order. */

@@ -132,13 +132,13 @@ export class Encounter extends Script<boolean> {
         return ScriptSignal.Wait;
       }
 
-      const result = this.game.entityAssets.initializeEntityFromDescriptor(
+      const initialized = this.game.entityAssets.initializeEntityFromDescriptor(
         free,
         SpawnPreset.Player,
         SpawnBehavior.Default,
       );
 
-      if (result === 'retry') {
+      if (initialized === 'retry') {
         return ScriptSignal.Wait;
       }
 
@@ -160,9 +160,13 @@ export class Encounter extends Script<boolean> {
       let accepted = false;
 
       if (free !== undefined) {
-        const result = this.game.entityAssets.initializeEntityFromDescriptor(free, preset, command);
+        const initialized = this.game.entityAssets.initializeEntityFromDescriptor(
+          free,
+          preset,
+          command,
+        );
 
-        accepted = result !== 'retry';
+        accepted = initialized !== 'retry';
 
         if (accepted && free.role === EntityKind.Player) {
           return ScriptSignal.Pause;
