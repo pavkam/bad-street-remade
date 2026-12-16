@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {
+  canRecoverFromLinkedAttack,
+  hasLinkedAttackerMovedOn,
+  isLinkedAttackerIdle,
+  isLinkedAttackOver,
+} from '../dist/game/actors/action.js';
 import { GameComponents } from '../dist/game/components.js';
 
 // What a linked entity's state says to the actor that owns it, recorded from the byte compares the
@@ -19,15 +25,22 @@ function ownerOf(state) {
 
 test('recovery is ready in every state but the one that has chosen its target', () => {
   assert.deepEqual(
-    STATES.map((state) => ownerOf(state).linkedRecoveryReady()),
+    STATES.map((state) => canRecoverFromLinkedAttack(state)),
     [true, true, true, false],
   );
 });
 
 test('recovery is idle only once the attacker has let go or nothing is in progress', () => {
   assert.deepEqual(
-    STATES.map((state) => ownerOf(state).linkedRecoveryIdle()),
+    STATES.map((state) => isLinkedAttackOver(state)),
     [true, true, false, false],
+  );
+});
+
+test('the attacker has moved on once it is idle or acting, not when it let go or chose its target', () => {
+  assert.deepEqual(
+    STATES.map((state) => hasLinkedAttackerMovedOn(state)),
+    [false, true, true, false],
   );
 });
 
@@ -36,4 +49,11 @@ test('an attack is in progress from the moment it begins until it lets go', () =
     STATES.map((state) => ownerOf(state).linkedActionActive()),
     [false, false, true, true],
   );
+});
+
+// A hold's reaction fires in the update that sees the attacker move on, so nothing is remembered between
+// updates (the original's tests set the response only in states their own answer accepts).
+test('every state that has moved on also ends the hold', () => {
+  assert.ok(STATES.filter(hasLinkedAttackerMovedOn).every(canRecoverFromLinkedAttack));
+  assert.ok(STATES.filter(isLinkedAttackerIdle).every(isLinkedAttackOver));
 });

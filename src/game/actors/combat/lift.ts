@@ -2,6 +2,7 @@ import { Interruption } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
+import { holdUntilLetGo } from './held-strike.js';
 import { struggleFree } from './transform.js';
 
 /** The lifted actor is thrown down: the slam costs it health and scores for the attacker. */
@@ -15,9 +16,11 @@ function* slamDown(
   actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);
 
+  const slamCycles = actor.countedPasses(move.slamCycles);
+
   do {
     yield actor.presentFrame(move.slam);
-  } while (actor.sharedCountLeft(move.slamCycles));
+  } while (slamCycles.another());
 
   actor.replaceAsset(move.restoreVariant);
 }
@@ -72,9 +75,7 @@ export function* heldComboReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.heldComboReaction;
 
   for (;;) {
-    actor.react('always', () => actor.linkedRecoveryReady(), {
-      create: () => finishComboReaction(actor),
-    });
+    holdUntilLetGo(actor, () => finishComboReaction(actor));
     actor.face('attacker');
     actor.loseStamina(move.healthCost);
     actor.award(move.scoreAward);
@@ -85,7 +86,7 @@ export function* heldComboReaction(actor: CombatantActor): ActorSequence {
       yield actor.presentFrame(move.pulled);
       actor.nudge(move.pushShift);
       yield actor.presentFrame(move.pushed);
-    } while (actor.sharedCountLeft(move.cycles) || actor.isStaminaDepleted());
+    } while (actor.carriedCountLeft(move.cycles) || actor.isStaminaDepleted());
   }
 }
 
