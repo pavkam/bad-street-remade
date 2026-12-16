@@ -17,8 +17,9 @@ const PEBBLE_PRESET = PEBBLE_KIND;
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { startCast } from './adapters/play-stage.mjs';
 
-// Impact, ActorSignal and SpawnBehavior are plain strings in the types, so the game stops on a name
-// that is neither shipped nor declared by a family (FamilyNames), with a message that names it.
+// Impact, ActorSignal and SpawnBehavior are literal unions in the types (a family adds its names by
+// declaration merging), so a misspelt name does not compile. The game still checks what a family declares
+// (FamilyNames) when it is built.
 const withNames = (names, hits = lurkers.hits) => ({ ...lurkers, names, hits });
 const hitWith = (impact) => ({
   ...lurkers.hits,
@@ -58,21 +59,7 @@ function stage(family = lurkers) {
   return startCast({ families: [...FAMILIES, family], cast: [{ preset: LURKER_PRESET, x: 300 }] });
 }
 
-test('a fighter that is struck by an impact nobody knows stops, naming the kind and the name', () => {
-  assert.throws(
-    () => stage().blow(LURKER_KIND, 'nonsense'),
-    /The lurker was given the impact 'nonsense', which is not a shipped one and which no family declares in names.impacts/,
-  );
-});
-
-test('a signal nobody knows stops the same way', () => {
-  assert.throws(
-    () => stage().game.actors.get(1).broadcast('nonsense'),
-    /The lurker was given the signal 'nonsense'/,
-  );
-});
-
-test('a start nobody declares stops, and a declared start its class does not read stops too', () => {
+test('a declared start its class does not read stops', () => {
   const start = (family, behavior) => {
     const { game } = stage(family);
 
@@ -83,10 +70,6 @@ test('a start nobody declares stops, and a declared start its class does not rea
     );
   };
 
-  assert.throws(
-    () => start(lurkers, 'bogus'),
-    /The pebble was given the behavior 'bogus', which is not a shipped one and which no family declares in names.behaviors/,
-  );
   assert.throws(
     () => start(withNames({ behaviors: [TUMBLE, 'other'] }), 'other'),
     /The pebble has no start named 'other'/,

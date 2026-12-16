@@ -18,8 +18,15 @@ import {
   step,
 } from 'badstr/enemy.js';
 
+declare module 'badstr/game/actors/action.js' {
+  /** The pebble's way of entering that only this enemy knows. */
+  interface FamilyBehaviors {
+    tumble: true;
+  }
+}
+
 /** A way of entering that only this enemy knows: the pebble tumbles on the way. */
-export const TUMBLE = 'tumble';
+export const TUMBLE = 'tumble' as const;
 
 /** What decides the Lurker's choices (an enemy from outside brings its own values). */
 const lurkerTuning = {

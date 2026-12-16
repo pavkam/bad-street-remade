@@ -21,14 +21,27 @@ export const Impact = {
   Low: 'low',
   Transform: 'transform',
 } as const;
-export type Impact = string;
+/**
+ * An impact of the shipped cast, or one a family brings: a family adds its name by declaration merging,
+ * `declare module '.../action.js' { interface FamilyImpacts { shove: true } }`, so a misspelt name does
+ * not compile.
+ */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- the shipped names, and open so that a family's declaration merges into it
+export interface FamilyImpacts extends Record<(typeof Impact)[keyof typeof Impact], true> {}
+export type Impact = Extract<keyof FamilyImpacts, string>;
 /** Signals actors send each other (not hits), matched by identity. */
 export const ActorSignal = {
   Jump: 'jump',
   Blast: 'blast',
   ThrowRelease: 'throw-release',
 } as const;
-export type ActorSignal = string;
+/** A signal of the shipped cast, or one a family adds to `FamilySignals` (as `FamilyImpacts`). */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- the shipped names, and open so that a family's declaration merges into it
+export interface FamilySignals extends Record<
+  (typeof ActorSignal)[keyof typeof ActorSignal],
+  true
+> {}
+export type ActorSignal = Extract<keyof FamilySignals, string>;
 export const SpawnBehavior = {
   Default: 'default',
   Patrol: 'patrol',
@@ -46,8 +59,13 @@ export const SpawnBehavior = {
   Collectable: 'collectable',
   Bomb: 'bomb',
 } as const;
-/** A way of entering: one of these, or a name a family brings and its own actor class reads. */
-export type SpawnBehavior = string;
+/** A way of entering: one of these, or a name a family adds to `FamilyBehaviors` (as `FamilyImpacts`) and its own actor class reads. */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- the shipped names, and open so that a family's declaration merges into it
+export interface FamilyBehaviors extends Record<
+  (typeof SpawnBehavior)[keyof typeof SpawnBehavior],
+  true
+> {}
+export type SpawnBehavior = Extract<keyof FamilyBehaviors, string>;
 export interface ActorBehavior {
   readonly create: () => ActorSequence;
 }
