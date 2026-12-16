@@ -1,11 +1,12 @@
 // A page of its own: the shipped game with one more street (the Lurker's, first in the order) and
 // one more family. Bundle it with
 //
-//   node tools/build-page.mjs src/examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures
+//   node tools/build-page.mjs src/examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures sounds:lurker=examples/lurker/sounds
 //
 // and open dist/lurker-page.html from `npm start`. The game is the one `npm run build` makes except for what this
 // file passes to it: `streets` and `families` are the members of `GameEnvironment` a game fills in.
 import pictures from 'badstr:pictures:lurker';
+import sounds from 'badstr:sounds:lurker';
 import { BrowserGame } from '../../game.js';
 import { FAMILIES } from '../../game/actors/families.js';
 import { StreetRegistry } from '../../game/streets/registry.js';
@@ -14,7 +15,7 @@ import { pictureRecord } from '../../resources.js';
 import { makeLurker } from './lurker.js';
 import { lurkerStreetScenario } from './street.js';
 
-const lurkers = makeLurker(pictureRecord(pictures));
+const lurkers = makeLurker(pictureRecord(pictures), sounds);
 /** The Lurker's street takes the place of the first street and hands on to the second. */
 const FIRST_STREET = 1;
 const SECOND_STREET = 2;

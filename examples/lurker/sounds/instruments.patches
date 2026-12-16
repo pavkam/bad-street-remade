@@ -1,0 +1,4 @@
+; The Lurker's own instruments: a name no shipped patch has.
+
+patch lurker-growl
+  gate=closed transpose=-1 glide=6units vibrato=40units/3steps

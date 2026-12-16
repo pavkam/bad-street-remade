@@ -5,6 +5,7 @@ import {
   interactionsOf,
   rolesOf,
   sheetsOf,
+  soundsOf,
   spawnsOf,
 } from './families.js';
 import { knownNamesOf } from './names.js';
@@ -23,6 +24,8 @@ export class Cast {
   /** The spawn presets of the game's families, by preset. */
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
   readonly actorClasses: ActorClasses;
+  /** The cues and instruments the families bring beside the shipped ones. */
+  readonly sounds: ReturnType<typeof soundsOf>;
   readonly roles: ActorContext['roles'];
   readonly sheets: ActorContext['sheets'];
   readonly interactions: ActorContext['interactions'];
@@ -38,6 +41,7 @@ export class Cast {
     this.names = knownNamesOf(families);
     this.actorClasses = actorClassesOf(families);
     this.spawns = spawnsOf(families);
+    this.sounds = soundsOf(families);
   }
 
   /** A new session starts with the shared values back at their starting values. */

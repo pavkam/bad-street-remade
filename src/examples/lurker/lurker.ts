@@ -10,9 +10,11 @@ import { CombatantActor } from '../../game/actors/combatant.js';
 import { ProjectileActor } from '../../game/actors/props/projectile-actor.js';
 import { poseSheet } from '../../game/actors/shared/pose-sheet.js';
 import { step } from '../../game/actors/shared/frames.js';
+import type { BuiltSounds } from '../../game/audio/cue-book.js';
 import { SoundCueId } from '../../game/audio/sound-cues.js';
 import { ArtworkVariant } from '../../game/entities/artwork-rules.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../../game/entities/entry.js';
+import { requiredNamed } from '../../game/encoding.js';
 import type { IndexedBitmap } from '../../resources.js';
 
 export const LURKER_KIND = 'lurker';
@@ -21,6 +23,8 @@ export const LURKER_PRESET = 'lurker';
 export const PEBBLE_PRESET = 'pebble';
 export const PEBBLE_HIT = 'pebble';
 export const POUNCE_HIT = 'pounce';
+/** The Lurker's own sound (examples/lurker/sounds/lurker-pounce.score). */
+export const POUNCE_CUE = 'lurker-pounce';
 /** A way of entering that only this family knows: the pebble tumbles on the way. */
 export const TUMBLE = 'tumble';
 
@@ -36,7 +40,10 @@ export const lurkerTuning = {
 
 const BODY = { near: 8, far: 30, floor: 24, ceiling: 80 };
 
-export function makeLurker(pictures: Readonly<Record<string, IndexedBitmap>>): ActorFamily {
+export function makeLurker(
+  pictures: Readonly<Record<string, IndexedBitmap>>,
+  sounds: BuiltSounds,
+): ActorFamily {
   const lurkerSheet = poseSheet(
     'lurker',
     {
@@ -175,6 +182,7 @@ export function makeLurker(pictures: Readonly<Record<string, IndexedBitmap>>): A
 
     *pounce(): ActorSequence {
       yield this.presentFrame(moves.pounce.crouch);
+      this.sound(POUNCE_CUE);
       yield* this.presentFrames(moves.pounce.leap);
       this.strike({ definition: POUNCE_HIT });
       yield this.presentFrame(moves.pounce.land);
@@ -220,5 +228,12 @@ export function makeLurker(pictures: Readonly<Record<string, IndexedBitmap>>): A
       [POUNCE_HIT]: { impact: Impact.Knockdown, height: -40, near: 10, far: 60, damage: 2 },
     },
     pictures,
+    // The pounce sounds like a jump: it does not interrupt one and is not interrupted by one.
+    sounds: {
+      cues: {
+        [POUNCE_CUE]: { score: requiredNamed(sounds.cues, POUNCE_CUE), like: SoundCueId.Jump },
+      },
+      instruments: sounds.instruments,
+    },
   };
 }

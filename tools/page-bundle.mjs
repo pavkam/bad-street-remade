@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { pictureFolder } from './picture-folder.mjs';
 import { shippedArtworkPlugin } from './shipped-artwork.mjs';
+import { soundFolder } from './sound-folder.mjs';
 
 export const root = fileURLToPath(new URL('..', import.meta.url));
 export const inRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
@@ -26,15 +27,23 @@ export const bundleOptions = {
 /**
  * Bundles a page's entry module (a TypeScript file below src/) into one browser module: the
  * shipped artwork and score, and the pictures of each family folder, `{ name: directory }`, as
- * `import pictures from 'badstr:pictures:<name>'`. Needs the generated modules of `npm run build`.
+ * `import pictures from 'badstr:pictures:<name>'`, and the sounds of each, `soundFolders`, as
+ * `import sounds from 'badstr:sounds:<name>'`. Needs the generated modules of `npm run build`.
  */
-export async function bundlePage({ entry, outfile, pictureFolders = {}, spriteFiles }) {
+export async function bundlePage({
+  entry,
+  outfile,
+  pictureFolders = {},
+  soundFolders = {},
+  spriteFiles,
+}) {
   await build({
     ...bundleOptions,
     entryPoints: [entry],
     plugins: [
       shippedArtworkPlugin(root, spriteFiles),
       ...Object.entries(pictureFolders).map(([name, directory]) => pictureFolder(name, directory)),
+      ...Object.entries(soundFolders).map(([name, directory]) => soundFolder(name, directory)),
       {
         name: 'authored-content',
         setup(builder) {
