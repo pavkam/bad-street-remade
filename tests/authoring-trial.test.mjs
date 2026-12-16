@@ -1,4 +1,5 @@
 import { ENTER_FROM_RIGHT } from '../dist/game/actors/entry.js';
+import { actorPoses } from '../dist/game/actors/sheets.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
@@ -7,7 +8,6 @@ import { standardExit } from '../dist/game/actors/combat/locomotion.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { rolesOf } from '../dist/game/actors/family-tables.js';
 import { step } from '../dist/game/actors/shared/frames.js';
-import { sheet } from '../dist/game/actors/mafioso/poses.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { street } from '../dist/street.js';
 import { ActorKind } from '../dist/game/actors/kinds.js';
@@ -20,7 +20,7 @@ const CHARGER_KIND = 'charger';
 const CHARGER_PRESET = 'charger';
 const CHARGER_HIT = 'charger-lunge';
 const MAFIOSO = rolesOf(FAMILIES)[ActorKind.Mafioso];
-const poses = sheet.poses;
+const poses = actorPoses[ActorKind.Mafioso].poses;
 const RUN = [
   step(poses.WalkWide, { hold: 1, ground: true, speed: 7 }),
   step(poses.WalkUpright, { hold: 1 }),

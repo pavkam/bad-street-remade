@@ -2,27 +2,22 @@ import { recordedSpawn } from './adapters/recorded/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
 import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
-// The mafioso family's authored values as its consumers see them, in key order. Pinned before the
-// family moved into src/game/actors/mafioso/ and was rebuilt as declarations.
-const PINNED = 'b2f044ea911174bbc325579fdfe44b45a7f743cc1ea28b65ebddd67ecab301f6';
+// The poses and spawns of the mafioso family as the game reads them, in key order, pinned on the build before its files
+// became one. What it does is pinned by its play: the lifecycles, yield sequences and recordings.
+const PINNED = '71b9c0fbaac7cc311ffeaf831dcfde1ecffe376c1d3ea5619bcefba6cb9d8de2';
 
-test('the mafioso family assembles to exactly the values it had as separate tables', async () => {
+test('the mafioso family assembles to exactly the values it had as separate tables', () => {
   const assembled = JSON.stringify({
     sheets: {
       Mafioso: recordedSheet(actorPoses[ActorKind.Mafioso]),
       MafiosoBlade: recordedSheet(actorPoses[ActorKind.MafiosoBlade]),
     },
-    moves: Object.fromEntries([
-      await legacyMoves('mafioso/moves'),
-      await legacyMoves('mafioso/blade-moves'),
-    ]),
     spawns: {
       MafiosoFromRight: recordedSpawn(actorSpawns[SpawnPreset.MafiosoFromRight]),
       MafiosoBlade: recordedSpawn(actorSpawns[SpawnPreset.MafiosoBlade]),

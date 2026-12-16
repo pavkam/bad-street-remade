@@ -7,7 +7,7 @@ import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { rolesOf } from '../dist/game/actors/family-tables.js';
-import { purseThrowChancePercent } from '../dist/game/actors/granny/moves.js';
+import { purseThrowChancePercent } from '../dist/game/actors/granny.js';
 
 // Oracle copied from the verified original tables before they were reorganised. Entries are the raw
 // bytes the game reads: [height, near, far, impact], a signed byte stored as 0..255 (so 246 is -10).

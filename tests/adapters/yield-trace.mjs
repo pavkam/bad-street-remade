@@ -22,7 +22,7 @@ import {
 import { recordedSelectorOf } from './recorded/recorded-poses.mjs';
 import { kindNumber, recordedNames, roleByte, SpawnPreset } from './recorded/kind-numbers.mjs';
 import { ActorKind } from '../../dist/game/actors/kinds.js';
-import { moves as mafiosoMoves } from '../../dist/game/actors/mafioso/moves.js';
+import { STRIDE } from '../../dist/game/actors/combat/locomotion.js';
 import * as attackMoves from '../../dist/game/actors/player/attacks.js';
 import * as movementMoves from '../../dist/game/actors/player/movement.js';
 import * as reactionMoves from '../../dist/game/actors/player/reactions.js';
@@ -65,6 +65,13 @@ const CYCLE_STEPS = new Set([
 const INLINED_HELPERS = new Set([
   // Installs the reaction the bulldog's leap and its missed bite each installed with react.
   'biteInFlight',
+  // What one enemy launches from several places, and the parts of its moves that several share.
+  'launchBlade',
+  'say',
+  'rise',
+  'comeDown',
+  'upperCut',
+  'lowerCut',
   'faceAsAttacker',
   'faceAlongHeading',
   'faceLeftOrReverse',
@@ -184,7 +191,7 @@ function recordedPoses(value, kind) {
     return value;
   }
 
-  const stride = mafiosoMoves.walk.stride.indexOf(value);
+  const stride = STRIDE.indexOf(value);
   // The pins recorded a frame's hold as `duration`.
   const recorded = Object.fromEntries(
     Object.entries(value).map(([key, inner]) => [

@@ -13,9 +13,6 @@ import {
 import { actorSpawns } from './adapters/shipped.mjs';
 import { actorPoses, sharedSheets, spriteFiles } from '../dist/game/actors/sheets.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
-import { moves as granny } from '../dist/game/actors/granny/moves.js';
-import { moves as gorilla } from '../dist/game/actors/gorilla/moves.js';
-import { moves as mafioso } from '../dist/game/actors/mafioso/moves.js';
 import { moves as bubbles } from '../dist/game/actors/props/speech-bubble-moves.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
@@ -127,13 +124,6 @@ test('all spawn presets enter with their original position, facing, health and e
       preset,
     );
   }
-});
-
-test('linked attack and drop names agree with their spawning characters', () => {
-  assert.equal(granny.projectileAttack.purse.kind, SpawnPreset.GrannyPurse);
-  assert.equal(gorilla.projectileAttack.attack.kind, SpawnPreset.GorillaAttack);
-  assert.equal(gorilla.jumpAttack.shockwave.kind, SpawnPreset.GorillaAttack);
-  assert.equal(mafioso.overheadSwing.blade.kind, SpawnPreset.MafiosoBlade);
 });
 
 test('speech and attack image labels retain their original frame correspondence', () => {

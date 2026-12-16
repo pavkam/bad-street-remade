@@ -13,12 +13,6 @@ import { SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 const K = ActorKind;
 const PLAYED_BY = {
   'player/moves': [K.Player],
-  'mafioso/moves': [K.Mafioso],
-  'mafioso/blade-moves': [K.MafiosoBlade],
-  'granny/moves': [K.Granny],
-  // The arms' swing is played by the arms' own entity.
-  'gorilla/moves': { swingArms: [K.GorillaAttack], '*': [K.Gorilla] },
-  'gorilla/attack-moves': [K.GorillaAttack],
   'props/speech-bubble-moves': [K.SpeechBubble],
   'props/bomb-actor': [K.Bomb],
   'props/flying-heart-actor': [K.FlyingHeart],

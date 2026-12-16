@@ -2,24 +2,22 @@ import { recordedSpawn } from './adapters/recorded/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
 import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
-// The granny family's authored values as its consumers see them, in key order. Pinned before the
-// family moved into src/game/actors/granny/ and was rebuilt as declarations.
-const PINNED = 'b5a8d3b0c6afeb65e5d0139212742c5c7a6d735fbcf297605ddb4d23982cd511';
+// The poses and spawns of the granny family as the game reads them, in key order, pinned on the build before its files
+// became one. What it does is pinned by its play: the lifecycles, yield sequences and recordings.
+const PINNED = '4ff4f1cf0d69623dccbcdc796646ecf0fe444f6d8742222cec118f3fcf33a3a4';
 
-test('the granny family assembles to exactly the values it had as separate tables', async () => {
+test('the granny family assembles to exactly the values it had as separate tables', () => {
   const assembled = JSON.stringify({
     sheets: {
       Granny: recordedSheet(actorPoses[ActorKind.Granny]),
       GrannyPurse: recordedSheet(actorPoses[ActorKind.GrannyPurse]),
     },
-    moves: Object.fromEntries([await legacyMoves('granny/moves')]),
     spawns: {
       GrannyFromRight: recordedSpawn(actorSpawns[SpawnPreset.GrannyFromRight]),
       GrannyFromLeft: recordedSpawn(actorSpawns[SpawnPreset.GrannyFromLeft]),

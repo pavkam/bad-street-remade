@@ -64,53 +64,6 @@ const LEGACY_MOVES = {
     export: 'PLAYER_MOVES',
     keys: {},
   },
-  'mafioso/moves': {
-    export: 'MAFIOSO_MOVES',
-    keys: {
-      walk: 'mafiosoWalk',
-      fastWalk: 'mafiosoFastWalk',
-      nearAttack: 'mafiosoNearAttack',
-      patrol: 'mafiosoPatrol',
-      enterBladeUp: 'mafiosoMarginApproach',
-      marginAttack: 'mafiosoMarginAttack',
-      fastAttack: 'mafiosoFastAttack',
-      slowAttack: 'mafiosoSlowAttack',
-      repeatedAttack: 'mafiosoRepeatedAttack',
-      overheadSwing: 'mafiosoFirstStrike',
-      upperThrust: 'mafiosoSecondStrike',
-      lowerThrust: 'mafiosoThirdStrike',
-      crossSlash: 'mafiosoFourthStrike',
-    },
-  },
-  'mafioso/blade-moves': {
-    export: 'MAFIOSO_BLADE_MOVES',
-    keys: {},
-  },
-  'granny/moves': {
-    export: 'GRANNY_MOVES',
-    keys: {
-      patrol: 'grannyPatrol',
-      rewardCheck: 'grannyRewardCheck',
-      walk: 'grannyWalk',
-      turn: 'grannyTurn',
-      projectileAttack: 'grannyProjectileAttack',
-    },
-  },
-  'gorilla/moves': {
-    export: 'GORILLA_MOVES',
-    keys: {
-      nearAttack: 'gorillaNearAttack',
-      projectileAttack: 'gorillaProjectileAttack',
-      jumpAttack: 'gorillaJumpAttack',
-      walk: 'gorillaWalk',
-      leap: 'gorillaLeap',
-      swingArms: 'swingGorillaArms',
-    },
-  },
-  'gorilla/attack-moves': {
-    export: 'GORILLA_ATTACK_MOVES',
-    keys: {},
-  },
   'props/speech-bubble-moves': {
     export: 'SPEECH_BUBBLE_MOVES',
     keys: {},
@@ -137,85 +90,9 @@ export const LEGACY_HIT_NAMES = {
 // in the sheet, any other as an absolute selector.
 const OWNER_KINDS = {
   'player/moves': ActorKind.Player,
-  'mafioso/moves': ActorKind.Mafioso,
-  'mafioso/blade-moves': ActorKind.MafiosoBlade,
-  'granny/moves': ActorKind.Granny,
-  // swingArms is played by the arms' own entity, the rest by the gorilla.
-  'gorilla/moves': [ActorKind.Gorilla, ActorKind.GorillaAttack],
-  'gorilla/attack-moves': ActorKind.GorillaAttack,
   'props/speech-bubble-moves': ActorKind.SpeechBubble,
   'props/thrown-object-moves': ActorKind.Bomb,
 };
-
-// The odds and lap counts moved out of the moves into the enemy's `choices` (its actor.ts), as percent. The pins
-// hash the moves as they were, with each odds as the draw's threshold (percent p was the threshold
-// 200 - 2p) at its place among the move's fields: [move, field, after which field (null: first),
-// the tuning's path, its form].
-const RECORDED_TUNING = {
-  'mafioso/moves': [
-    ['nearAttack', 'declineThreshold', 'windUp', ['nearAttack', 'declinePercent']],
-    ['patrol', 'keepHeadingThreshold', 'afterOverheadSwing', ['patrol', 'keepHeadingPercent']],
-    ['patrol', 'attackThreshold', 'keepHeadingThreshold', ['patrol', 'attackPercent']],
-    [
-      'patrol',
-      'skipSecondStrikeThreshold',
-      'attackThreshold',
-      ['patrol', 'skipSecondStrikePercent'],
-    ],
-    ['patrol', 'patrolLaps', 'skipSecondStrikeThreshold', ['patrol', 'patrolLaps'], 'count'],
-    [
-      'slowAttack',
-      'skipRepeatsThreshold',
-      'afterOverheadSwing',
-      ['slowAttack', 'skipRepeatsPercent'],
-    ],
-    ['briefInterruption', 'skipFlinchThreshold', null, ['briefInterruption', 'skipFlinchPercent']],
-  ],
-  'gorilla/moves': [
-    [
-      'boundaryApproach',
-      'jumpAgainThreshold',
-      'beforeProjectile',
-      ['boundaryApproach', 'jumpAgainPercent'],
-    ],
-  ],
-  'granny/moves': [
-    ['patrol', 'patrolLaps', null, ['patrol', 'patrolLaps'], 'count', 'create'],
-    ['rewardCheck', 'showOffThreshold', 'earnedBonusBubble', ['rewardCheck', 'showOffPercent']],
-  ],
-};
-
-/** The moves with the odds and counts of the family's tuning put back where the pins recorded them. */
-async function withRecordedTuning(module, moves) {
-  const entries = RECORDED_TUNING[module];
-
-  if (entries === undefined) {
-    return moves;
-  }
-
-  const { choices: tuning } = await import(
-    `../../../dist/game/actors/${module.replace('/moves', '')}/actor.js`
-  );
-  let result = { ...moves };
-
-  for (const [move, field, after, [group, name], form, create] of entries) {
-    const value = tuning[group][name];
-    const recorded = form === 'count' ? value : 200 - value * 2;
-    const own = create === 'create' ? {} : result[move];
-    const fields = Object.entries(own);
-    const at = after === null ? 0 : fields.findIndex(([key]) => key === after) + 1;
-
-    fields.splice(at, 0, [field, recorded]);
-
-    // A move that held only the count is the first of its table.
-    result =
-      create === 'create'
-        ? { [move]: Object.fromEntries(fields), ...result }
-        : { ...result, [move]: Object.fromEntries(fields) };
-  }
-
-  return result;
-}
 
 /** [recorded export name, moves table under its recorded move names] for a family's moves module. */
 /** The tables with the removed ones back in their old place, ahead of `combinationStrike`. */
@@ -290,14 +167,12 @@ export async function legacyMoves(module) {
     module === 'props/thrown-object-moves'
       ? await thrownObjectMoves()
       : (await import(`../../../dist/game/actors/${module}.js`)).moves;
-  const moves = await withRecordedTuning(
-    module,
+  const moves =
     module === 'player/moves'
       ? await withHeldGuard(
           withRemovedMoves(withRecordedFattyFields(authored), (await removedMoves()).player),
         )
-      : authored,
-  );
+      : authored;
 
   return [
     exportName,

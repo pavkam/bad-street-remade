@@ -147,11 +147,6 @@ const MOVES_MODULE = {
   player: 'game/actors/player/moves.js',
   'speech-bubble': 'game/actors/props/speech-bubble-moves.js',
   'thrown-object': 'game/actors/props/thrown-object-moves.js',
-  mafioso: 'game/actors/mafioso/moves.js',
-  'mafioso-blade': 'game/actors/mafioso/blade-moves.js',
-  gorilla: 'game/actors/gorilla/moves.js',
-  'gorilla-attack': 'game/actors/gorilla/attack-moves.js',
-  granny: 'game/actors/granny/moves.js',
 };
 
 /**
@@ -160,6 +155,20 @@ const MOVES_MODULE = {
  */
 const CUES_IN_CLASS = {
   bulldog: { bulldogSoundAttack: { barkCue: SoundCueId.BulldogAttack } },
+  gorilla: {
+    gorillaJumpAttack: { landingCue: SoundCueId.Landing },
+    gorillaLeap: { landingCue: SoundCueId.Landing },
+  },
+  granny: {
+    grannyTurn: { turnCue: SoundCueId.GrannyTurn },
+    grannyProjectileAttack: { throwCue: SoundCueId.GrannyProjectile },
+  },
+  mafioso: {
+    mafiosoFirstStrike: { strikeCue: SoundCueId.MafiosoOuterStrike },
+    mafiosoSecondStrike: { strikeCue: SoundCueId.MafiosoMiddleStrike },
+    mafiosoThirdStrike: { strikeCue: SoundCueId.MafiosoMiddleStrike },
+    mafiosoFourthStrike: { strikeCue: SoundCueId.MafiosoOuterStrike },
+  },
   motorcyclist: {
     motorcyclistImpact: { impactCue: SoundCueId.Knockback },
     finishMotorcyclistImpact: { finishCue: SoundCueId.FuseImpact },
