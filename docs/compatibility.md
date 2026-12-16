@@ -105,6 +105,20 @@ session pins' part); the original keeps the active score's cells as scratch whil
 picture shows, so they are not compared; the stage-start card of the second player is 25 renders in the original and
 30 in the game (#1010), and the test leaves those five renders out until that is corrected.
 
+### The sound, frame by frame
+
+`tests/fixtures/sound-frames.json` holds, for every tape in both profiles and every stage frame, the cue the original
+had selected (data cell `0x7631`), the cue its sound sequencer had started (`0x7632`) and the passes of its main loop
+(renders at `0x7ae7`) since the last frame or since the stage was set up, as runs of equal frames. The tag's scene
+reference leaves the timer interrupt off, so its sequencer never ran; the recorder
+([tap.mjs](../tools/reference/observations/tap.mjs)) turns it on (vector `0x1c`, as on a PC), which leaves the tag's own
+state, pictures and draws of all tapes byte-equal (the recording asserts it). The game's `ScorePlayer.current` and
+`.started` are the two cells; `npm run verify:candidate` compares every tape in the replays it makes, and
+[sound-frames.test.mjs](../tests/sound-frames.test.mjs) the ten openings and the bomb. The replays hold the frozen
+controller's longer stage card for their clock baselines, and the comparison takes those extra passes out
+([frozen-stage-card.mjs](../tests/adapters/recorded/frozen-stage-card.mjs)). `node tools/record-sound-frames.mjs <archive>`
+records it again; `npm run verify:reference` compares the captures it makes anyway.
+
 ## Known gaps
 
 - **Every level has an input-only clear; Level 9's loses one life.** `clear-8` (1,960 key edges, successor at stage frame 1,707, checkpoints at frames 354 and 1,214, no life lost) and `clear-9` were found by the segment-wise search `tools/reference/route-search/beam-segment.mjs`. **`clear-9` clears Level 9 with one life lost**, so it is not a no-death clear: it earns both checkpoints (frames 810 and 1,838), loses the life at frame 2,300 after checkpoint 2, and the street restarts there with full stamina and a fresh stage clock (`resetStageState` reinitialises the timer), then reaches Level 10's variant at stage frame 4,224 with four lives (tape 4,232 frames, 4,222 key edges). It therefore also covers a death, the checkpoint respawn and the clock reset in one run. A no-death route was not found: the fatties-and-gorilla fight at column 195 costs 8 of the 10 stamina and the stage clock (150 s, about 2,616 frames) drains the rest before the final stretch ends. A no-death route could be added later as a second tape.
