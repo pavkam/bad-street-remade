@@ -1,13 +1,28 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { gzipSync } from 'node:zlib';
 import { readImage } from './artwork/png-image.mjs';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
 
-/** One picture's palette indices, row by row, as compressed base64 text. */
+/** The longest run one pair of the packed pixels holds: its count is a byte. */
+const LONGEST_RUN = 255;
+
+/** One picture's palette indices, row by row, as runs (a byte of index, a byte of count) in base64 text. */
 function packPixels(pixels) {
-  return gzipSync(pixels, { level: 9 }).toString('base64');
+  const runs = [];
+
+  for (let at = 0; at < pixels.length;) {
+    let end = at + 1;
+
+    while (end < pixels.length && pixels[end] === pixels[at] && end - at < LONGEST_RUN) {
+      end++;
+    }
+
+    runs.push(pixels[at], end - at);
+    at = end;
+  }
+
+  return Buffer.from(runs).toString('base64');
 }
 
 /**

@@ -1,4 +1,4 @@
-/** A picture's palette indices, row by row, as gzip-compressed base64 text. */
+/** A picture's palette indices, row by row, as base64 text of runs: a byte of index, a byte of count. */
 type PackedPixels = string;
 
 /** The rectangle of the street a restart point redraws over its opening panorama. */
