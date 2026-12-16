@@ -62,11 +62,28 @@ export class Panorama {
   }
 }
 
-async function unpack(text: string): Promise<Uint8Array> {
-  const compressed = Uint8Array.from(atob(text), (byte) => byte.charCodeAt(0));
-  const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+/** The `size` palette indices that the runs of `text` hold (see compiled-street-art.d.ts). */
+function unpack(text: string, size: number): Uint8Array {
+  const runs = atob(text);
+  const pixels = new Uint8Array(size);
+  let at = 0;
 
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  for (let run = 0; run < runs.length; run += 2) {
+    const count = runs.charCodeAt(run + 1);
+
+    if (at + count > size) {
+      throw new Error('Invalid street picture size');
+    }
+
+    pixels.fill(runs.charCodeAt(run), at, at + count);
+    at += count;
+  }
+
+  if (at !== size) {
+    throw new Error('Invalid street picture size');
+  }
+
+  return pixels;
 }
 
 /** What a picture shows: its opening, and each patched restart point's picture by the patch's name. */
@@ -75,22 +92,12 @@ interface StreetPictures {
   readonly patched: ReadonlyMap<string, Panorama>;
 }
 
-async function readStreet(street: CompiledStreet): Promise<StreetPictures> {
-  const { width, height } = street;
-  const openingPixels = await unpack(street.opening);
-
-  if (openingPixels.length !== width * height) {
-    throw new Error('Invalid street picture size');
-  }
-
+function readStreet({ width, height, opening, patches }: CompiledStreet): StreetPictures {
+  const openingPixels = unpack(opening, width * height);
   const patched = new Map<string, Panorama>();
 
-  for (const [name, patch] of Object.entries(street.patches)) {
-    const pixels = await unpack(patch.pixels);
-
-    if (pixels.length !== patch.width * patch.height) {
-      throw new Error('Invalid checkpoint patch size');
-    }
+  for (const [name, patch] of Object.entries(patches)) {
+    const pixels = unpack(patch.pixels, patch.width * patch.height);
 
     patched.set(name, new Panorama(width, height, openingPixels, { ...patch, pixels }));
   }
@@ -98,13 +105,7 @@ async function readStreet(street: CompiledStreet): Promise<StreetPictures> {
   return { opening: new Panorama(width, height, openingPixels), patched };
 }
 
-const pictures = new Map<string, StreetPictures>();
-
-await Promise.all(
-  streetArt.map(async (street) => {
-    pictures.set(street.name, await readStreet(street));
-  }),
-);
+const pictures = new Map(streetArt.map((street) => [street.name, readStreet(street)]));
 
 /**
  * The panorama named `name`: its opening, or with the redrawn patch `patch` over it. Shared by
