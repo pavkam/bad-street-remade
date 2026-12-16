@@ -1,6 +1,6 @@
 # Bad Street Brawler
 
-A TypeScript reconstruction of the DOS game. All ten stage variants run in CGA and EGA with the original artwork, music, encounters and controls. Canvas presents the frames and Web Audio plays tones and impact sounds.
+A TypeScript reconstruction of the DOS game. All ten stage variants run with the original artwork, music, encounters and controls. Canvas presents the frames and Web Audio plays tones and impact sounds.
 
 ## Play
 
@@ -27,9 +27,19 @@ npx playwright install chromium --only-shell
 npm run test:e2e:browser
 ```
 
-`verify` checks types, lint, formatting, native behavior and gameplay replays. To run only the controller replays, use `npm run test:scenes`. The [Chromium suite](tests/browser-e2e/README.md) drives the shipped page through a Stage 1 fight worth 225 points, exit and restart, a 22-column walk across the skyline, and menu-selected walks and attacks on Stages 2 and 3.
+Which command when:
 
-GitHub Actions runs `npm run verify`, the Chromium suite and the reference run on every push and pull request.
+| Command                    | When                                                     | What it compares                                                                                      | Time        |
+| -------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------- |
+| `npm run check:rules`      | after every edit of the game                             | every recorded tape, once: state, random requests, clock, speaker and the original's sound, no pixels | 3 s         |
+| `npm run verify`           | before every commit                                      | types, lint, format, all tests, and a sample of the pictures (one street, one screen)                 | about 1 min |
+| `npm run check:pictures`   | changes of `src/game/rendering`, assets and poses; CI    | every picture of every recording against the original (the same tests with pixels)                    | about 1 min |
+| `npm run check:tools`      | changes of `tools/` or `tests/adapters`                  | the tests of `tools/compare-builds.mjs`                                                               | about 1 min |
+| `npm run verify:reference` | the recordings or the original evidence; behind the lock | the original itself, re-recorded, and the candidate against it (`verify:candidate` is a part of it)   | 20 minutes  |
+
+`npm run test:scenes` runs the rules replays alone with the karate tape. The [Chromium suite](tests/browser-e2e/README.md) drives the shipped page through a Stage 1 fight worth 225 points, exit and restart, a 22-column walk across the skyline, and menu-selected walks and attacks on Stages 2 and 3.
+
+GitHub Actions runs `npm run verify`, `npm run check:pictures`, the Chromium suite and the reference run on every push and pull request.
 
 Each [controller replay](tests/replays/scenarios.mjs) records its starting state and the frame of every key press or release. All ten streets have opening and ending coverage in both graphics modes. The routes exercise attacks, mutually exclusive bomb and extra-life drops, death, checkpoint restart, the time bonus and the order of later levels, including Level 10 looping to variant 6.
 
@@ -65,7 +75,7 @@ npm run verify:archive -- --archive /path/to/archive   # about a minute: title, 
 npm run verify:reference
 ```
 
-`npm run verify:candidate` builds the working tree, takes the tag's tape definitions and first entries from the tag's files and compares every recording in both graphics profiles with the frozen observations. `npm run verify:archive` runs the steps against the original that need only a prepared checkout of the tag (the same ones `verify:reference` runs first, before its long replays), so a tool fault shows in a minute instead of after the replays. Neither re-records the original, so neither replaces `verify:reference`; it finds a changed behaviour or a first entry the candidate does not honour in minutes.
+`npm run verify:candidate` builds the working tree, takes the tag's tape definitions and first entries from the tag's files and compares every recording (its EGA half) with the frozen observations. `npm run verify:archive` runs the steps against the original that need only a prepared checkout of the tag (the same ones `verify:reference` runs first, before its long replays), so a tool fault shows in a minute instead of after the replays. Neither re-records the original, so neither replaces `verify:reference`; it finds a changed behaviour or a first entry the candidate does not honour in minutes.
 
 This command builds two temporary copies with their own lockfiles. One contains the current working game, including local edits, new non-ignored files and deletions. The other checks the original file hashes and runs the archived suite and x86 recorder at the pinned evidence tag.
 
@@ -79,7 +89,7 @@ The candidate replays the reference inputs and compares its output to the captur
 
 Both play the same fighters, crowds, thrown objects and street openings with the same random numbers and a random input script, while seven random interventions per run hit entities with any impact (lifts, knockbacks, transformations, links) or signal, free their slots in the middle of a script, run their timers out or kill them; every spawn preset and behavior is also killed at several updates.
 
-It prints the first differing update and fields of the first differing scenarios and exits 1 when any differ (about 6,500 scenarios). Use it for refactorings of the actors, which must change nothing: `tests/compare-builds.test.mjs` shows that it turns red when a transformed actor stops saving or restoring its artwork.
+It prints the first differing update and fields of the first differing scenarios and exits 1 when any differ (about 6,500 scenarios). Use it for refactorings of the actors, which must change nothing: `tests/tools/compare-builds.test.mjs` (`npm run check:tools`) shows that it turns red when a transformed actor stops saving or restoring its artwork.
 
 When a change redefines the unit of an entity field (`projectedX` counted in another unit), `--new-unit projectedX=2` divides that field of the new build by 2 before comparing, so the field stays in the comparison and a wrong position still differs.
 
@@ -113,9 +123,9 @@ The [pose sheets](src/game/actors/shared/pose-sheet.ts) (one file per cast famil
 
 The build checks that every sprite belongs to a pose. A pose that draws nothing has no picture (`NO_PICTURE`, named `Hidden` by convention).
 
-Each of the five [street panoramas](assets/graphics/panoramas) has a CGA and an EGA version. Stages five apart share a street, so 1 and 6 use the same pair. Each street has one shared opening panorama, and a checkpoint entry is a rectangular patch over it that supplies the section that differs when play resumes.
+Each of the five [street panoramas](assets/graphics/panoramas) is one picture. Stages five apart share a street, so 1 and 6 use the same one. Each street has one shared opening panorama, and a checkpoint entry is a rectangular patch over it that supplies the section that differs when play resumes.
 
-Where the original repeats the scenery past the drawn art, the camera reads the repeat instead of failing. Both profiles draw into a 320 × 200 picture of palette indices, which the presenter maps to Canvas colours. The [artwork guide](tools/artwork/README.md) explains how to edit or rebuild them and check every scroll phase against DOS.
+Where the original repeats the scenery past the drawn art, the camera reads the repeat instead of failing. The game draws into a 320 × 200 picture of palette indices, which the presenter maps to Canvas colours. The [artwork guide](tools/artwork/README.md) explains how to edit or rebuild them and check every scroll phase against DOS.
 
 Removed original routines are listed, with the trace that justified each deletion, in [removed-actor-routines](docs/removed-actor-routines.md). The scene renderer's state lives in [renderer.ts](src/game/rendering/scene/renderer.ts); [setup.ts](src/game/rendering/scene/setup.ts) loads a street's picture and resets its viewport.
 
@@ -127,6 +137,6 @@ The [ten street scenarios](src/scenarios) (see [Authoring a street](docs/authori
 
 The demo player's moves are chosen in [src/game/input/attract-demo.ts](src/game/input/attract-demo.ts) (the demo's flow is `src/game/flow/attract-demo.ts`): weighted gestures. Each gesture specifies the buttons to hold and how many times the player should read them before choosing again. The seven-poll walk to the right has three of the sixteen possible draws.
 
-The game uses native randomness and monotonic time. Verification supplies recorded draws and a controlled clock. It covers the exercised CGA and EGA paths and compares sound requests. Electrical speaker waveforms, Tandy video and analog joysticks are outside the supported browser profiles. [Compatibility results](docs/compatibility.md) state exactly what is verified, how to reproduce it and the known gaps.
+The game uses native randomness and monotonic time. Verification supplies recorded draws and a controlled clock. It covers the exercised paths and compares sound requests. Electrical speaker waveforms, Tandy video and analog joysticks are outside the supported browser profiles. [Compatibility results](docs/compatibility.md) state exactly what is verified, how to reproduce it and the known gaps.
 
 The music lives in [editable score files](assets/music). Each cue defines note lengths, instruments and named phrases; instruments glide and vibrate in whole frequency units (the speaker's smallest pitch step). The cues, their selectors and their priorities are one table in [sound-cues.ts](src/game/audio/sound-cues.ts), pinned by `tests/sound-cue-catalog.test.mjs`, and `tests/compiled-score.test.mjs` pins the compiled score itself. The [street theme](assets/music/street-theme.score) is a complete example.

@@ -7,9 +7,6 @@ import { wrapPage } from '../world/projection.js';
 import { Actor, type ActorSequence, type BehaviorFactory } from './actor.js';
 import { BoundaryMode, headingOf } from '../entities/motion-rules.js';
 
-/** The row of the top of the play area: a flying piece that has risen above it is out of play (rows count down the screen). */
-const CEILING_ROW = 20;
-
 /** Shared behavior for this actor family. */
 export abstract class EffectActor extends Actor {
   protected *removeParticle(): ActorSequence {
@@ -80,7 +77,7 @@ export abstract class EffectActor extends Actor {
 
   /** Whether the actor has risen above the ceiling row (rows count down the screen, so smaller is higher). */
   isAboveHighRowLimit(): boolean {
-    return this.state.y < CEILING_ROW;
+    return this.state.y < GameParameters.effects.ceilingRow;
   }
 
   /** Moves the actor by the current vertical motion step (wrapping within a page) and restarts its motion phase. */

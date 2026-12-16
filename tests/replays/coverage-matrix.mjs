@@ -7,7 +7,9 @@ import { scenarios } from './scenarios.mjs';
 // row in the tape table and its facts land in the category tables, so the document cannot drift.
 // Regenerate the checked-in document with: node tests/replays/coverage-matrix.mjs --write
 
-const PROFILES = ['cga', 'ega'];
+// The recordings from DOS hold the picture of both original graphics modes; the game has one look now
+// (#1151) and compares against the EGA half only.
+const RECORDED_PROFILE = 'ega';
 const LEVELS = Array.from({ length: 10 }, (_, index) => index + 1);
 const MAX_LIVES = 5;
 const documentUrl = new URL('../../docs/replay-coverage-matrix.md', import.meta.url);
@@ -95,25 +97,23 @@ export function factsOf(tape) {
   return facts;
 }
 
-/** Whether both graphics profiles have an original observation and a random tape for the tape. */
-function recorded(tape, profile) {
-  return Boolean(records[`${tape.id}/${profile}`] && random[tape.id]);
+/** Whether the tape has an original observation and a random tape. */
+function recorded(tape) {
+  return Boolean(records[`${tape.id}/${RECORDED_PROFILE}`] && random[tape.id]);
 }
 
-/** Map of category → level → profile → tape ids. */
+/** Map of category → level → tape ids. */
 export function matrix() {
   const table = {};
 
   for (const [category] of categories) {
-    table[category] = Object.fromEntries(LEVELS.map((level) => [level, { cga: [], ega: [] }]));
+    table[category] = Object.fromEntries(LEVELS.map((level) => [level, []]));
   }
 
   for (const tape of registeredTapes()) {
     for (const [category, level, detail] of factsOf(tape)) {
-      for (const profile of PROFILES) {
-        if (recorded(tape, profile)) {
-          table[category][level][profile].push(detail ? `${tape.id} (${detail})` : tape.id);
-        }
+      if (recorded(tape)) {
+        table[category][level].push(detail ? `${tape.id} (${detail})` : tape.id);
       }
     }
   }
@@ -134,22 +134,21 @@ export function renderMatrix() {
     'fails when this file differs from the generated text or when a registered tape has no row.',
     '',
     'A cell lists the tapes with an original-game observation (pixels, state, random requests) and a',
-    'random tape in that graphics',
-    'profile. The candidate comparison itself is `tests/gameplay-replays.test.mjs` (one test per',
-    'tape and profile) and `tests/karate-followup.test.mjs`: every listed tape is replayed there against',
-    'its observed pixels, state and random requests (the original) and its clock, presentations and',
-    'speaker requests (the tag controller, not DOS). **gap** marks no recorded',
+    'random tape. The game has one look, so the observations are those of the original in EGA. The rules',
+    'check, `tests/gameplay-rules-*.test.mjs` (one test per tape), and the picture comparison,',
+    '`npm run check:pictures` (the same tests with pictures), replay',
+    'every listed tape, as does `tests/karate-followup.test.mjs`, against its observed state and random',
+    'requests (the original), its sound frame by frame (the original) and its clock and speaker requests',
+    '(the tag controller, not DOS); the picture comparison adds the pixels and presentations. **gap** marks no recorded',
     'tape. Levels are content variants; the display order swaps variants 8 and 9.',
     '',
   ];
 
   for (const [category, title] of categories) {
-    lines.push(`## ${title}`, '', '| Level | CGA | EGA |', '| --- | --- | --- |');
+    lines.push(`## ${title}`, '', '| Level | Tapes |', '| --- | --- |');
 
     for (const level of LEVELS) {
-      const cell = (profile) => unique(table[category][level][profile]).join(', ') || '**gap**';
-
-      lines.push(`| ${level} | ${cell('cga')} | ${cell('ega')} |`);
+      lines.push(`| ${level} | ${unique(table[category][level]).join(', ') || '**gap**'} |`);
     }
 
     lines.push('');
@@ -158,16 +157,16 @@ export function renderMatrix() {
   lines.push(
     '## Registered tapes',
     '',
-    '| Tape | Level | Entry | Frames | Provenance | CGA | EGA |',
-    '| --- | --- | --- | --- | --- | --- | --- |',
+    '| Tape | Level | Entry | Frames | Provenance | Original observation |',
+    '| --- | --- | --- | --- | --- | --- |',
   );
 
   for (const tape of registeredTapes()) {
     const entry = tape.start ?? (tape.checkpoint === 0 ? 'opening' : 'checkpoint');
-    const mark = (profile) => (recorded(tape, profile) ? 'observed' : '**missing**');
+    const mark = recorded(tape) ? 'observed' : '**missing**';
 
     lines.push(
-      `| ${tape.id} | ${tape.level} | ${entry}, cp ${tape.checkpoint} | ${tape.frames} | ${provenance(tape)} | ${mark('cga')} | ${mark('ega')} |`,
+      `| ${tape.id} | ${tape.level} | ${entry}, cp ${tape.checkpoint} | ${tape.frames} | ${provenance(tape)} | ${mark} |`,
     );
   }
 

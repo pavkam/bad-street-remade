@@ -4,8 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { decodeIndexedBitmap, decodeSpritePicture, PictureError } from './bitmap.mjs';
 import { PicturePacker, picturesModule } from './picture-pack.mjs';
 
-/** The four CGA colours the title picture's palette may use, as indices into the 16-colour table. */
-const CGA_TITLE_COLORS = [0, 3, 5, 7];
+const TITLE_FILE = 'assets/graphics/title.bmp';
 const FONT_FILE = 'assets/graphics/font.bmp';
 const SPLASH_FILE = 'assets/graphics/splash.bmp';
 const SPRITE_FOLDER = 'assets/graphics/sprites';
@@ -82,8 +81,8 @@ function fontGlyphs(sheet, font, tileSize) {
   });
 }
 
-/** A title picture, its pixels renumbered to the profile's palette indices. */
-function titlePicture(bytes, profile, file, size, colours) {
+/** The title picture, its pixels renumbered to the game's palette indices. */
+function titlePicture(bytes, file, size, colours) {
   const picture = decodeIndexedBitmap(bytes, file);
 
   if (picture.width !== size.width || picture.height !== size.height) {
@@ -94,8 +93,7 @@ function titlePicture(bytes, profile, file, size, colours) {
   }
 
   // The palettes are looked up by colour index, which the picture's pixels are.
-  const palette =
-    profile === 'cga' ? CGA_TITLE_COLORS.map((index) => colours.cga[index]) : [...colours.ega];
+  const palette = [...colours];
   const inks = picture.palette.map((rgb, index) => {
     if (palette[index] === rgb) {
       return index;
@@ -104,10 +102,7 @@ function titlePicture(bytes, profile, file, size, colours) {
     const ink = palette.findIndex((color) => color === rgb);
 
     if (ink < 0) {
-      throw new PictureError(
-        file,
-        `The title picture contains a color outside the ${profile} palette`,
-      );
+      throw new PictureError(file, 'The title picture contains a color outside the game palette');
     }
 
     return ink;
@@ -118,7 +113,7 @@ function titlePicture(bytes, profile, file, size, colours) {
 
 /**
  * Every picture the game ships, decoded and checked: the sprites (exactly the files the poses
- * name), the font cut into tiles, the publisher splash and the two title pictures. The pixels are
+ * name), the font cut into tiles, the publisher splash and the title picture. The pixels are
  * one blob `data`; the rest says where each picture is in it.
  */
 export async function shippedArtwork(root, spriteFiles) {
@@ -170,21 +165,14 @@ export async function shippedArtwork(root, spriteFiles) {
     throw new PictureError(SPLASH_FILE, 'Splash artwork must be monochrome');
   }
 
-  const title = {};
-
-  for (const profile of ['cga', 'ega']) {
-    const file = `assets/graphics/title-${profile}.bmp`;
-
-    title[profile] = packer.add(
-      titlePicture(
-        await read(file),
-        profile,
-        file,
-        { width: video.Picture.Width, height: video.Picture.Height },
-        { cga: video.CGA_RGB, ega: video.EGA_RGB },
-      ),
-    );
-  }
+  const title = packer.add(
+    titlePicture(
+      await read(TITLE_FILE),
+      TITLE_FILE,
+      { width: video.Picture.Width, height: video.Picture.Height },
+      video.GAME_RGB,
+    ),
+  );
 
   const splashPixels = packer.addPixels(splash.pixels);
   const { data, palettes } = packer.finish();

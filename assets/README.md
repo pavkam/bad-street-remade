@@ -1,6 +1,6 @@
 # Bundled artwork
 
-The five streets have separate CGA and EGA panoramas. Checkpoint patches and source rectangles are documented in the [street artwork guide](../tools/artwork/README.md). The browser also embeds the actor frame pictures, the font, the monochrome splash and both title pictures. Frame order and empty frames affect animation and must be preserved.
+The five streets have one panorama each. Checkpoint patches and source rectangles are documented in the [street artwork guide](../tools/artwork/README.md). The browser also embeds the actor frame pictures, the font, the monochrome splash and the title picture. Frame order and empty frames affect animation and must be preserved.
 
 The [evidence snapshot](https://github.com/pavkam/bad-street-remade/tree/dos-verification-v1) contains the original artwork, its extraction tools and the actor identification notes. Run `npm run extract:data` there after building that checkout to reproduce the BMPs.
 

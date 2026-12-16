@@ -11,6 +11,8 @@ const choices = GameParameters.enemies.bulldog;
 
 /** Owns its behavior methods and mutable action context. */
 export class BulldogActor extends CombatantActor {
+  override readonly answersHoldWithBubble = true;
+
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
   };

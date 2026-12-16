@@ -79,6 +79,6 @@ function twoPlayerCase(spec) {
 }
 
 /** Plays a case on the game with the original's random draws; returns its record. */
-export function replayTwoPlayers(spec, graphics, random, onPicture) {
-  return replayFrames(twoPlayerCase(spec), graphics, random, onPicture);
+export function replayTwoPlayers(spec, random, onPicture, pictures) {
+  return replayFrames(twoPlayerCase(spec), random, onPicture, pictures);
 }

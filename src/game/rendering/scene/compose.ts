@@ -4,7 +4,7 @@
  * them in draw order. Nothing is kept from the previous frame's picture except what the rules named
  * in `renderer.ts` and below say the original showed.
  *
- * Verification: every picture the game presents on every recorded tape, in both profiles, matches
+ * Verification: every picture the game presents on every recorded tape matches
  * the incremental compositor this replaced (repaint boxes, saved background cache, owner cells),
  * except the frames listed in tests/composition-exceptions.mjs.
  */
@@ -15,9 +15,9 @@ import type { Pose } from '../../actors/sheets.js';
 import { type Entity, heldWidth } from '../../entities/pool.js';
 import { LANE_BAND_HEIGHT } from '../../world/playfield.js';
 import { requiredAt, toByte } from '../../encoding.js';
-import { toPixels } from '../../world/projection.js';
+import { toColumns } from '../../world/projection.js';
 import type { EntityKind } from '../../entities/kinds.js';
-import { drawCgaSpans } from '../raster/cga-spans.js';
+import { drawSpans } from '../raster/sprite-spans.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import type { SceneRenderer } from './renderer.js';
@@ -122,16 +122,16 @@ function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | unde
   }
 
   // The rules hold the picture's measures in world units; the picture is placed in scene columns.
-  const bearing = toPixels(drawn.bearing);
+  const bearing = toColumns(drawn.bearing);
   let right: number;
 
   if (actor.facing === Facing.Right) {
-    right = toByte(toByte(origin + bearing) + toPixels(drawn.width));
+    right = toByte(toByte(origin + bearing) + toColumns(drawn.width));
   } else {
     // A mirrored picture is laid out inside the picture's size: its right edge is that width from
     // the origin, less the bearing. The original keeps this as a per-variant table of "frame bottoms"
     // whose ten values equal the variants' widths (tests/artwork-layout.test.mjs).
-    right = toByte(origin + toPixels(heldWidth(actor)) - bearing);
+    right = toByte(origin + toColumns(heldWidth(actor)) - bearing);
   }
 
   const bottom = toByte(row - drawn.bottomInset - correction);
@@ -179,19 +179,13 @@ function drawSprite(
   renderer.parts.spriteRenderer.paintSprite(
     bitmap,
     {
-      x: box.right - toPixels(pose.drawn.width) + place.lag,
+      x: box.right - toColumns(pose.drawn.width) + place.lag,
       y: box.top,
       mirrored: entity.facing !== Facing.Right,
       rowCount,
     },
     (spans, layout) => {
-      if (buffers.kind === 'ega') {
-        renderer.parts.ega.drawEgaSpans(buffers.video, spans, layout);
-
-        return;
-      }
-
-      drawCgaSpans(buffers.video, spans, layout);
+      drawSpans(buffers.video, spans, layout);
     },
     { left: 0, right: Screen.columns, top: place.top, bottom: place.bottom },
   );

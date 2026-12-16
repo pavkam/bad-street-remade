@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { getPanorama } from '../../../dist/game/rendering/scene/panorama.js';
 import { pixelAt } from '../../adapters/engine-views.mjs';
+import { RECORDED_HALF } from '../../graphics.mjs';
 
 /** Every pixel of a street picture, left to right and top to bottom, however it is stored. */
 export function composedPixels(picture) {
@@ -29,17 +30,15 @@ export function streetHashes() {
   const hashes = {};
 
   for (let level = 1; level <= 10; level++) {
-    for (const profile of ['cga', 'ega']) {
-      for (let checkpoint = 0; checkpoint < 3; checkpoint++) {
-        const picture = getPanorama(PICTURES[(level - 1) % 5], checkpoint, profile);
+    for (let checkpoint = 0; checkpoint < 3; checkpoint++) {
+      const picture = getPanorama(PICTURES[(level - 1) % 5], checkpoint);
 
-        if (picture) {
-          hashes[`${level}/${profile}/${checkpoint}`] = [
-            picture.width,
-            picture.height,
-            createHash('sha256').update(composedPixels(picture)).digest('hex'),
-          ];
-        }
+      if (picture) {
+        hashes[`${level}/${RECORDED_HALF}/${checkpoint}`] = [
+          picture.width,
+          picture.height,
+          createHash('sha256').update(composedPixels(picture)).digest('hex'),
+        ];
       }
     }
   }

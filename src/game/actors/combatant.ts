@@ -13,7 +13,6 @@ import {
   stoppedHitReaction,
   upperHitReaction,
 } from './combat/knockback.js';
-import { EntityKind } from '../entities/kinds.js';
 import type { ShiftedFrame } from './shared/types.js';
 import { wrapStep } from '../entities/coordinates.js';
 import { PAGE_WIDTH, wrapPage } from '../world/projection.js';
@@ -137,10 +136,6 @@ export abstract class CombatantActor extends Actor {
     return isDepleted(this.state.health);
   }
 
-  currentRoleIsFatty(): boolean {
-    return this.state.role === EntityKind.Fatty;
-  }
-
   /** Ends the impact-response sound sequence by returning to the music, if it is the one playing. */
   restoreMusicAfterImpactSound(): void {
     if (this.game.audio.playing === IMPACT_SOUND_SEQUENCE) {
@@ -160,7 +155,7 @@ export abstract class CombatantActor extends Actor {
    * Whether the actor has cleared its side limit. The world is two pages: on the left page (x
    * below 256) the actor must be left of the street's left edge; on the right page it must be more
    * than `SECOND_PAGE_ENTRY_LIMIT_UNITS` past the page start. Both tests are in world units of the
-   * page (x wrapped to a byte).
+   * page (x within its page).
    */
   passesEntryLimit(): boolean {
     // An actor on the second page is measured from the page's start, not from the world's.

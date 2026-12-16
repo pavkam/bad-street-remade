@@ -13,10 +13,7 @@
   },
   "columnWidth": 8,
   "endColumn": 233,
-  "images": {
-    "cga": "poster-walls-cga.png",
-    "ega": "poster-walls-ega.png"
-  },
+  "image": "poster-walls.png",
   "entries": {
     "opening": {
       "firstColumn": 0,
@@ -35,10 +32,7 @@
         "y": 0,
         "width": 728,
         "height": 112,
-        "images": {
-          "cga": "poster-walls-final-encounter-cga.png",
-          "ega": "poster-walls-final-encounter-ega.png"
-        }
+        "image": "poster-walls-final-encounter.png"
       }
     }
   }

@@ -164,7 +164,7 @@ Whether new streets may exceed the original limits is undecided.
 
 ## 3. Art
 
-The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/panoramas): one manifest `<name>.json` and one PNG per graphics profile, named for what the picture shows (`grey-stoops`, `brick-rowhouses`, `park-fence`, `brick-shopfronts`, `poster-walls`).
+The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/panoramas): one manifest `<name>.json` and one PNG, named for what the picture shows (`grey-stoops`, `brick-rowhouses`, `park-fence`, `brick-shopfronts`, `poster-walls`).
 
 The shipped ten streets use five pictures: a street and the one five places later name the same one in their `scenery`, which is how the original reuses its scenery. Excerpt of `poster-walls.json`:
 
@@ -174,7 +174,7 @@ The shipped ten streets use five pictures: a street and the one five places late
   "size": { "width": 1864, "height": 168 },
   "columnWidth": 8,
   "endColumn": 233,
-  "images": { "cga": "poster-walls-cga.png", "ega": "poster-walls-ega.png" },
+  "image": "poster-walls.png",
   "entries": {
     "opening": { "firstColumn": 0, "playableColumn": 40 },
     "second-encounter": { "firstColumn": 54, "playableColumn": 94 },
@@ -187,10 +187,7 @@ The shipped ten streets use five pictures: a street and the one five places late
         "y": 0,
         "width": 728,
         "height": 112,
-        "images": {
-          "cga": "poster-walls-final-encounter-cga.png",
-          "ega": "poster-walls-final-encounter-ega.png"
-        }
+        "image": "poster-walls-final-encounter.png"
       }
     }
   }
@@ -198,12 +195,12 @@ The shipped ten streets use five pictures: a street and the one five places late
 ```
 
 - **The name** of the manifest (the file name minus its extension) is what a street's `scenery.panorama` says; the manifest lists no streets.
-- **Images** are opaque, lossless RGB PNGs of the displayed pixels, 168 rows tall (display rows 32 to 199), one for CGA and one for EGA. Each is matched to the exact palette of its profile; CGA art contains only the four displayed CGA colors as the original dithers them, EGA art the sixteen RGBI colors. The build converts them to palette indices (CGA 0 to 3, EGA 0 to 15), gzips the lot into the bundle and the game draws those indices; nothing else is stored.
+- **Images** are opaque, lossless RGB PNGs of the displayed pixels, 168 rows tall (display rows 32 to 199). The art is the sixteen RGBI colors of the game's palette. The build converts them to palette indices (0 to 15), gzips the lot into the bundle and the game draws those indices; nothing else is stored.
 - **Entries** are the street's restart points in order (`opening`, then the checkpoints). `firstColumn` is the world column of the first visible column at entry and `playableColumn` the column where play begins after the 40-column prefill. They must agree with the street's `scenery` (the game checks this on entering).
 - **Patches** redraw part of the opening for a later checkpoint (a 728 × 112 rectangle at x = 1056 here). The runtime does not copy the panorama per checkpoint: every entry shares the opening and carries only its rectangle (`src/game/rendering/scene/panorama.ts`, pinned by `tests/street-composition.test.mjs`). Entries without a patch are the opening itself.
 - **The 230-column repeat.** Street 5's camera can scroll one column beyond its 233 columns of art. The original repeats the scenery with a period of 230 columns there, so `panorama.ts` reads `worldX - 230 * 8` past the right edge (`SCENERY_LOOP_COLUMNS`). A new street that scrolls past its art needs the period measured on the original, otherwise the read fails loudly.
 
-`tools/artwork/README.md` explains how the original streets were measured and baked, and how to compare art against the original with the reference tooling. For a new street there is no original; check the art by playing it in both profiles.
+`tools/artwork/README.md` explains how the original streets were measured and baked, and how to compare art against the original with the reference tooling. For a new street there is no original; check the art by playing it.
 
 ## 4. Registering the street
 

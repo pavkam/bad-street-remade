@@ -1,5 +1,5 @@
 /**
- * The logical picture: every frame of both profiles is drawn into one 320 × 200 grid of palette
+ * The logical picture: every frame is drawn into one 320 × 200 grid of palette
  * indices, and presenters scale that picture to whatever they have (see viewport.ts).
  * Positions on it come from the regions below, never from literals at the point of use.
  *
@@ -39,6 +39,11 @@ const bounds: Region = {
   top: 0,
   bottom: HEIGHT,
 };
+
+/** The picture's pixels across the given scene columns. */
+export function columnToPicture(columns: number): number {
+  return columns * PIXELS_PER_COLUMN;
+}
 
 export const Screen = {
   width: WIDTH,

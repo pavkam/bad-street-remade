@@ -95,13 +95,13 @@ export class Encounter extends Script<boolean> {
   /** The name of the preset of the spawn that `cast` enters by. */
   private presetOf(cast: EnemyCast, from?: EntrySide): string {
     const spawn = castEntry(cast, from);
-    const found = Object.entries(this.game.spawns).find(([, registered]) => registered === spawn);
+    const preset = Object.keys(this.game.spawns).find((name) => this.game.spawns[name] === spawn);
 
-    if (found === undefined) {
+    if (preset === undefined) {
       throw new RangeError('The enemy cast is not registered with the game');
     }
 
-    return found[0];
+    return preset;
   }
 
   /** The original street's timeout request excludes the player and the transient body variant. */
