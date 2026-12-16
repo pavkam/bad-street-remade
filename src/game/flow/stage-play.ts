@@ -12,21 +12,23 @@ import { LEAVE_KEY } from '../input/controls.js';
 
 /**
  * The stage card: the stage number in the player's panel and, in a game that is played, the start
- * message over the stage's background. False in the demo, which shows no message.
+ * message. False in the demo, which shows no message.
  */
-export function showStageCard(state: Pick<GameComponents, 'renderer' | 'session'>): boolean {
-  const { renderer, session } = state;
+export function showStageCard(
+  state: Pick<GameComponents, 'hudShown' | 'screenText' | 'session'>,
+): boolean {
+  const { hudShown, screenText, session } = state;
 
   if (session.mode.kind === 'attract') {
     return false;
   }
 
-  renderer.hudShown.stageNumber = {
+  hudShown.stageNumber = {
     player: session.activePlayerOrdinal,
     number: session.active.stageNumber,
   };
 
-  renderer.showText(stageStart(session.active.stageNumber), GameParameters.colours.text);
+  screenText.show(stageStart(session.active.stageNumber), GameParameters.colours.text);
 
   return true;
 }
@@ -49,7 +51,8 @@ type StagePlayContext = Pick<
     GameComponents,
     | 'session'
     | 'hud'
-    | 'renderer'
+    | 'hudShown'
+    | 'screenText'
     | 'entities'
     | 'camera'
     | 'frames'
@@ -93,7 +96,7 @@ export class StagePlay {
   private async enterStage(): Promise<FlowStep> {
     this.game.boundary(GameBoundary.StageSetup);
     this.state.hud.showPlayerTurnLabel();
-    this.state.beginScreen(GameParameters.colours.ground);
+    this.state.beginScreen();
 
     if ((await this.startDueStreet()) === 'to-menu') {
       return 'to-menu';
@@ -109,7 +112,7 @@ export class StagePlay {
     if (!this.state.session.isDemo) {
       // Until the street has scrolled in, the panel shows the clock as it was, not the new street's
       // full time. A key that leaves during the scroll leaves it so, for the menu.
-      this.state.renderer.hudShown.holdReading();
+      this.state.hudShown.holdReading();
       this.state.session.startStageClock();
       this.state.hud.resetClockFlash();
       this.state.hud.showClock();
@@ -121,7 +124,7 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    this.state.renderer.hudShown.releaseReading();
+    this.state.hudShown.releaseReading();
 
     if (this.state.audio.playing === SoundCueId.Knockdown) {
       this.state.audio.playMusic();
@@ -164,7 +167,7 @@ export class StagePlay {
 
   /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
   private async setUpStageScene(street: Street): Promise<FlowStep> {
-    this.state.beginScreen(GameParameters.colours.stageGround);
+    this.state.beginScreen();
     const entryColumn = this.state.streetRun.enterStreet(street);
 
     this.state.stage.advanceEncounters();
@@ -329,11 +332,11 @@ export class StagePlay {
 
   /** Show the stage-complete banner and the time bonus; 'to-menu' when a key skips the wait. */
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
-    this.state.renderer.showText(stageComplete, GameParameters.colours.text);
+    this.state.screenText.show(stageComplete, GameParameters.colours.text);
 
     if (this.state.session.clock.secondsRemaining !== 0) {
-      this.state.renderer.showText(
-        timeBonus(this.state.renderer.hudShown.clockText()),
+      this.state.screenText.show(
+        timeBonus(this.state.hudShown.clockText()),
         GameParameters.colours.text,
       );
     }
@@ -353,7 +356,7 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    this.state.beginScreen(GameParameters.colours.ground);
+    this.state.beginScreen();
 
     return 'continue';
   }

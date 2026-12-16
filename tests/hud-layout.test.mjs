@@ -54,7 +54,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
 
   try {
     await assert.rejects(game.run(), (error) => error === ready);
-    const { session, hud, entities, renderer } = game.components;
+    const { session, hud, entities, hudShown } = game.components;
 
     session.playerCount = 2;
 
@@ -62,7 +62,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
       session.activePlayerOrdinal = player;
       setScore(session.active, player === 1 ? 0x01_2345 : 0x09);
       session.active.stageNumber = player === 1 ? 7 : 10;
-      renderer.hudShown.stageNumber = {
+      hudShown.stageNumber = {
         player: session.activePlayerOrdinal,
         number: session.active.stageNumber,
       };

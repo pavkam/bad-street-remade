@@ -18,8 +18,11 @@ import { StreetCamera } from './world/street-camera.js';
 import { StageDirector } from './world/stage.js';
 import { HitResponse } from './entities/hit-response.js';
 import { StreetRun } from './streets/street-run.js';
-import { SceneRenderer } from './rendering/scene/renderer.js';
-import { SceneFrames } from './rendering/scene/frame.js';
+import { Renderer, TextLayer } from './rendering/renderer.js';
+import { StatusPanel } from './rendering/status-panel.js';
+import { SpriteLayer } from './rendering/sprites.js';
+import { StreetScenery } from './rendering/panorama.js';
+import { HudShown } from './ui/hud-shown.js';
 import { Match } from './session/match.js';
 import type { GameHud } from './session/hud.js';
 import type { PlayerSession } from './session/players.js';
@@ -28,7 +31,7 @@ import type { HighScores } from './session/high-scores.js';
 import { type RandomInteger, randomInteger as sampleRandomInteger } from './random.js';
 import { GameKeyboard } from './input/keyboard.js';
 import { GameTiming } from './clock.js';
-import type { Panoramas } from './rendering/scene/panorama.js';
+import { type GameArtwork, spritesWithPictures } from '../resources.js';
 import type { Street } from './streets/street.js';
 import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
 
@@ -38,8 +41,8 @@ export interface GameOptions {
   readonly streets?: readonly Street[] | undefined;
   /** The families of actors, which bring their kinds, spawns and hits; the original's by default. */
   readonly families?: readonly ActorFamily[] | undefined;
-  /** The street pictures (`GameArtwork.panoramas`); a game without them plays but shows no street. */
-  readonly panoramas?: Panoramas | undefined;
+  /** The game's pictures; a game without them plays but cannot draw. */
+  readonly artwork?: GameArtwork | undefined;
   /** The source of random numbers (an integer below its limit); the browser's by default. */
   readonly randomInteger?: RandomInteger | undefined;
 }
@@ -54,7 +57,6 @@ export class GameComponents {
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
   readonly keyboard: GameKeyboard;
   readonly score: PlayerScore;
-  readonly scene: SceneFrames;
   readonly frames: EntityFrames;
   readonly motion: EntityMotion;
   readonly geometry: EntityGeometry;
@@ -71,7 +73,14 @@ export class GameComponents {
   readonly streetRun: StreetRun;
   /** Whether the next frame shakes. */
   readonly response = new HitResponse();
-  readonly renderer: SceneRenderer;
+  /** What the status panel shows. */
+  readonly hudShown = new HudShown();
+  /** The street the screen shows behind everything else, if any. */
+  readonly scenery: StreetScenery;
+  /** The text the screen shows. */
+  readonly screenText: TextLayer;
+  /** Draws the picture: the layers above and the actors' sprites. */
+  readonly renderer: Renderer;
   /** The players, score, purse, high scores and HUD; see Match. */
   readonly match: Match;
   readonly session: PlayerSession;
@@ -88,11 +97,22 @@ export class GameComponents {
     this.randomInteger = options.randomInteger ?? sampleRandomInteger;
     const entities = new EntityPool(INITIAL_POSE);
 
-    this.renderer = new SceneRenderer({ camera: this.camera, entities });
     this.entities = entities;
     this.cast = new Cast(this.families);
     this.spawns = this.cast.spawns;
     this.actorClasses = this.cast.actorClasses;
+    const { artwork } = options;
+    const glyphs = artwork?.glyphs ?? [];
+
+    this.scenery = new StreetScenery(artwork?.panoramas, this.camera);
+    this.screenText = new TextLayer(glyphs);
+    // From the back to the front: a sprite is drawn over the text and over the panel.
+    this.renderer = new Renderer([
+      new StatusPanel(this.hudShown, { glyphs, hud: artwork?.hud ?? new Map() }),
+      this.scenery,
+      this.screenText,
+      new SpriteLayer(entities, spritesWithPictures(artwork?.sprites ?? new Map(), this.families)),
+    ]);
     // The session's own parts: each takes only what it uses, built in dependency order.
     this.audio = new ScorePlayer(new CueBook(this.cast.sounds.cues, this.cast.sounds.instruments));
     this.input = new GameInput({ randomInteger: this.randomInteger });
@@ -100,7 +120,8 @@ export class GameComponents {
     this.match = new Match({
       entities: this.entities,
       streets: this.streets,
-      renderer: this.renderer,
+      hudShown: this.hudShown,
+      screenText: this.screenText,
       audio: this.audio,
       input: this.input,
     });
@@ -155,30 +176,26 @@ export class GameComponents {
       },
     });
     this.streetRun = new StreetRun({
-      panoramas: options.panoramas,
       camera: this.camera,
       motion: this.motion,
-      renderer: this.renderer,
+      scenery: this.scenery,
       session: this.session,
       stage: this.stage,
-    });
-    this.scene = new SceneFrames({
-      camera: this.camera,
-      renderer: this.renderer,
     });
   }
 
   /**
-   * Begins a screen on `ground`: no actors, the camera at rest at the street's start and its scroll
-   * released, then the renderer's own part (no street, no text). The status panel keeps what it shows.
+   * Begins an empty screen: no actors, no street, no text, and the camera at rest at the street's start
+   * with its scroll released. The status panel keeps what it shows.
    */
-  beginScreen(ground: number): void {
+  beginScreen(): void {
     for (const entity of this.entities.allSlots()) {
       this.entities.free(entity);
     }
 
     this.camera.atRest();
     this.stage.encounter.resumeScrolling();
-    this.renderer.beginScreen(ground);
+    this.scenery.leave();
+    this.screenText.clear();
   }
 }

@@ -1,19 +1,16 @@
-import { panoramaOf, type Panoramas } from '../rendering/scene/panorama.js';
 import { columnAt } from './encounter.js';
 import { restartAt, type Street } from './street.js';
 import type { StreetCamera } from '../world/street-camera.js';
 import type { EntityMotion } from '../entities/motion.js';
-import type { SceneRenderer } from '../rendering/scene/renderer.js';
+import type { StreetScenery } from '../rendering/panorama.js';
 import type { PlayerSession } from '../session/players.js';
 import type { StageDirector } from '../world/stage.js';
 
 /** What the run needs of the game: the camera, the actors' motion, where the street is shown, the player and the stage. */
 interface StreetRunContext {
-  /** The street pictures; a game without them can play but not show a street. */
-  readonly panoramas: Panoramas | undefined;
   readonly camera: Pick<StreetCamera, 'advance' | 'worldColumn'>;
   readonly motion: Pick<EntityMotion, 'scrollActorsLeft' | 'update'>;
-  readonly renderer: Pick<SceneRenderer, 'street'>;
+  readonly scenery: Pick<StreetScenery, 'enter'>;
   readonly session: Pick<PlayerSession, 'active'>;
   readonly stage: Pick<StageDirector, 'encounter'>;
 }
@@ -34,21 +31,12 @@ export class StreetRun {
     }
 
     const { opens } = restart;
-    const panorama = panoramaOf(this.panoramas(), street.panorama, opens.patch);
     const firstColumn = columnAt(street, opens.at ?? 0);
 
     this.endColumn = columnAt(street, opens.gate ?? 100);
-    this.game.renderer.street = { panorama, firstColumn };
+    this.game.scenery.enter(street.panorama, opens.patch, firstColumn);
 
     return firstColumn;
-  }
-
-  private panoramas(): Panoramas {
-    if (!this.game.panoramas) {
-      throw new RangeError('This game was built without street pictures');
-    }
-
-    return this.game.panoramas;
   }
 
   /** The end gate: once the camera reaches the street's last column the background is held. */

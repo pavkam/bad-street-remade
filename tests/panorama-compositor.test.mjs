@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { Panorama } from '../dist/game/rendering/scene/panorama.js';
+import { Panorama } from '../dist/game/rendering/panorama.js';
 import { RGBI_RGB as rgb } from './adapters/ega-registers.mjs';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
@@ -38,11 +38,11 @@ for (const level of [1, 6]) {
 
       await runSession((name, current) => {
         selectEntry(name, current, level, checkpoint);
-        const { renderer, stage } = current.components;
+        const { scenery, renderer, stage } = current.components;
 
-        if (name === 'frame.after' && renderer.street) {
+        if (name === 'frame.after' && scenery.entry) {
           frames++;
-          rgba = decodePicture(current.layers.picture, rgba).pixels;
+          rgba = decodePicture(renderer.picture, rgba).pixels;
 
           for (let i = 0; i < indices.length; i++) {
             const pixel = i * 4;
@@ -90,12 +90,12 @@ for (const level of [1, 6]) {
       let expected;
 
       await runSession((boundary, game) => {
-        const { renderer } = game.components;
+        const { scenery, renderer } = game.components;
 
         selectEntry(boundary, game, level, checkpoint);
 
-        if (boundary === 'frame.before' && renderer.street && frames === 0) {
-          const { panorama, firstColumn } = renderer.street;
+        if (boundary === 'frame.before' && scenery.entry && frames === 0) {
+          const { panorama, firstColumn } = scenery.entry;
 
           assert.equal(firstColumn, checkpoint * 40);
           const pixels = composedPixels(panorama);
@@ -111,15 +111,15 @@ for (const level of [1, 6]) {
           // Magenta, the game's index 4.
           pixels.fill(4, behindActor, behindActor + 2);
           expected = ink === 3 ? [0, 170, 170, 255] : [0, 0, 0, 255];
-          renderer.street = {
+          scenery.entry = {
             firstColumn,
             panorama: new Panorama(panorama.width, panorama.height, pixels),
           };
-        } else if (boundary === 'frame.after' && renderer.street) {
+        } else if (boundary === 'frame.after' && scenery.entry) {
           frames++;
 
           if ([1, 20, 40].includes(frames)) {
-            const { pixels } = decodePicture(game.layers.picture);
+            const { pixels } = decodePicture(renderer.picture);
             const x = 320 - frames * 8;
             const offset = (32 * 320 + x) * 4;
 

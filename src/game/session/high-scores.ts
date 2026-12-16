@@ -5,7 +5,7 @@ import type { Score } from './score-value.js';
 import { requiredAt } from '../required.js';
 import type { FlowStep, PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
-import type { SceneRenderer } from '../rendering/scene/renderer.js';
+import type { TextLayer } from '../rendering/renderer.js';
 
 /** One row of the table: a score and the initials of the player who earned it (spaces are blank). */
 interface HighScoreEntry {
@@ -63,8 +63,8 @@ export class HighScoreTable {
 
 export interface HighScoreServices {
   renderFrame(): Promise<void>;
-  /** Loads the plain scene the table is drawn on: the colour. */
-  beginScreen(color: number): void;
+  /** Empties the screen for the table. */
+  beginScreen(): void;
   waitWithSceneUpdates(delay: number): Promise<FlowStep>;
   checkAttractExit(): Promise<FlowStep>;
   pollKey(): string | undefined;
@@ -76,7 +76,7 @@ export interface HighScoreServices {
 interface HighScoresContext {
   readonly session: Pick<PlayerSession, 'isDemo'>;
   readonly input: Pick<GameInput, 'controls'>;
-  readonly renderer: Pick<SceneRenderer, 'showText' | 'clearText'>;
+  readonly screenText: Pick<TextLayer, 'show' | 'clear'>;
 }
 
 /** The high-score table: ranking a new score, entering its name and drawing the table. */
@@ -98,12 +98,12 @@ export class HighScores {
    * an edit blanks it).
    */
   private drawHighScoreTable(cursor: 'underscore' | 'blank' = 'blank'): void {
-    const renderer = this.game.renderer;
+    const { screenText } = this.game;
     const typing = this.nameEntry;
 
-    renderer.clearText();
-    renderer.showText(highScoreHeadings, GameParameters.colours.text);
-    renderer.showText(
+    screenText.clear();
+    screenText.show(highScoreHeadings, GameParameters.colours.text);
+    screenText.show(
       highScoreRows(
         this.table.rows,
         typing && {
@@ -193,7 +193,7 @@ export class HighScores {
     step: FlowStep;
     inserted: boolean;
   }> {
-    services.beginScreen(GameParameters.colours.ground);
+    services.beginScreen();
     this.drawHighScoreTable();
     const rank = score === undefined ? undefined : this.table.insert(score);
     const inserted = rank !== undefined;

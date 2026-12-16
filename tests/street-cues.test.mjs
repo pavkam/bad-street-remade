@@ -28,7 +28,7 @@ for (let level = 1; level <= 10; level++) {
 
             return draws % bound;
           },
-          panoramas: BUNDLED_ARTWORK.panoramas,
+          artwork: BUNDLED_ARTWORK,
         }),
       );
 

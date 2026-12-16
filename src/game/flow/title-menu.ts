@@ -14,7 +14,7 @@ type TitleMenuContext = Pick<
 > & {
   readonly components: Pick<
     GameComponents,
-    'session' | 'input' | 'renderer' | 'hud' | 'beginScreen'
+    'session' | 'input' | 'screenText' | 'hud' | 'beginScreen'
   >;
 };
 
@@ -42,7 +42,7 @@ export class TitleMenu {
     state.session.playGame(this.players);
 
     state.session.selectStartingStage(this.street);
-    state.beginScreen(GameParameters.colours.ground);
+    state.beginScreen();
     state.hud.showHighScoreLeader();
 
     for (;;) {
@@ -66,9 +66,9 @@ export class TitleMenu {
     const state = this.game.components;
 
     this.idlePolls = 0;
-    state.renderer.clearText();
+    state.screenText.clear();
     // The menu shows a JOYSTICK choice, but the browser game reads the keyboard for both.
-    state.renderer.showText(
+    state.screenText.show(
       menu({ street: this.street, players: this.players, controls: state.input.inputDevice }),
       GameParameters.colours.text,
     );

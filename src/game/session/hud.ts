@@ -6,11 +6,13 @@ import { GameParameters } from '../parameters.js';
 import type { PlayerSession } from './players.js';
 import type { Entity, EntityPool } from '../entities/pool.js';
 import type { HighScores } from './high-scores.js';
-import type { SceneRenderer } from '../rendering/scene/renderer.js';
+import type { TextLayer } from '../rendering/renderer.js';
+import type { HudShown } from '../ui/hud-shown.js';
 
-/** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
+/** What the HUD needs of the game: what the screen shows, the players, the entity pool and the high scores. */
 type GameHudContext = {
-  readonly renderer: Pick<SceneRenderer, 'hudShown' | 'showText'>;
+  readonly hudShown: HudShown;
+  readonly screenText: Pick<TextLayer, 'show'>;
 } & {
   readonly session: Pick<
     PlayerSession,
@@ -47,8 +49,8 @@ export class GameHud {
     this.opponent = game.entities.slot(0);
   }
 
-  private get shown(): GameHudContext['renderer']['hudShown'] {
-    return this.game.renderer.hudShown;
+  private get shown(): HudShown {
+    return this.game.hudShown;
   }
 
   private showScore(panel: PanelName, score: Score): void {

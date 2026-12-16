@@ -141,7 +141,7 @@ export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
   // panel (stage-play skips it), and a two-player hand-over runs no startGame: the panel keeps what the
   // last update left, which is framed or cleared. Proof of the digest: this probe on 917080f5, the code
   // before the previous slot went, gives the same digest as the code after.
-  hud.game.renderer.hudShown.opponentGauge = previous === 255 ? undefined : 10;
+  hud.game.hudShown.opponentGauge = previous === 255 ? undefined : 10;
   hud.opponentCountdown = countdown;
 }
 

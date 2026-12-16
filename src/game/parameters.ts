@@ -259,10 +259,8 @@ const parameters = {
 
   /** The colours the game paints itself, by their number in assets/graphics/palette.json; pictures bring their own. */
   colours: {
-    /** Blue, behind the status panel and the screens of text. */
+    /** Blue, behind the status panel, the text and every screen without a street. */
     ground: 6,
-    /** Dark grey, behind the stage's start until the street has scrolled in. */
-    stageGround: 11,
     /** Yellow, the words on the panel and the screens. */
     text: 7,
     /** White, the panel's figures and the menu's title. */

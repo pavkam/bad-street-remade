@@ -2,18 +2,20 @@ import { PurseBonus } from '../actors/granny/purse-bonus.js';
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { GameInput } from '../input/controls.js';
-import type { SceneRenderer } from '../rendering/scene/renderer.js';
+import type { TextLayer } from '../rendering/renderer.js';
+import type { HudShown } from '../ui/hud-shown.js';
 import type { Street } from '../streets/street.js';
 import { GameHud } from './hud.js';
 import { HighScores } from './high-scores.js';
 import { PlayerSession, type SessionMode } from './players.js';
 import { PlayerScore } from './score.js';
 
-/** What the session is built on: the entities, the streets, the renderer, the audio and the controls. */
+/** What the session is built on: the entities, the streets, what the screen shows, the audio and the controls. */
 interface MatchParts {
   readonly entities: EntityPool;
   readonly streets: readonly Street[];
-  readonly renderer: SceneRenderer;
+  readonly hudShown: HudShown;
+  readonly screenText: TextLayer;
   readonly audio: ScorePlayer;
   readonly input: GameInput;
 }
@@ -39,12 +41,13 @@ export class Match {
     this.highScores = new HighScores({
       session: this.players,
       input: parts.input,
-      renderer: parts.renderer,
+      screenText: parts.screenText,
     });
     this.hud = new GameHud({
       session: this.players,
       entities: parts.entities,
-      renderer: parts.renderer,
+      hudShown: parts.hudShown,
+      screenText: parts.screenText,
       highScores: this.highScores,
     });
   }
