@@ -4,7 +4,7 @@ import { EffectActor } from '../effect.js';
 import type { SoundCueId } from '../../audio/sound-cues.js';
 
 /** What a straight projectile does: its picture and speed each update, what it hits and the sounds it makes. */
-export interface ProjectileMove {
+interface ProjectileMove {
   readonly flight: ActorFrame;
   readonly hit: ActorInteraction;
   readonly hitCue: SoundCueId;
