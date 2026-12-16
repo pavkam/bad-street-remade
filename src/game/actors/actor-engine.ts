@@ -161,6 +161,10 @@ export abstract class ActorEngine {
     return selection;
   }
 
+  /**
+   * What starts when an action ends: the action queued for it, else the default one, not the last (an
+   * actor that is not told anything starts over; the last selection only answers what it was doing).
+   */
   readSelection(_controls: ControlSource): ActionSelection {
     return this.control.next?.selection ?? this.defaultSelection;
   }
