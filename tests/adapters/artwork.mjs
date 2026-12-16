@@ -7,7 +7,7 @@ import { decodeIndexedPng } from '../../tools/indexed-png.mjs';
 import { legacySprite } from './legacy-sprites.mjs';
 
 /** The 1 x 1 picture the recordings gave every pose that draws nothing; the game has none. */
-const RECORDED_BLANK = 'blank.bmp';
+const RECORDED_BLANK = 'blank';
 
 /**
  * Test adapter: the sprites (a Map or a record by image name) in the order of the poses, which is
@@ -31,11 +31,11 @@ export function loadRuntimeArtwork() {
 /** A picture file under assets/graphics, decoded as the build decodes it. */
 export function bitmapFile(file) {
   if (file === `sprites/${RECORDED_BLANK}`) {
-    return decodeIndexedBitmap(readFileSync(`tests/fixtures/${RECORDED_BLANK}`), file);
+    return decodeIndexedBitmap(readFileSync(`tests/fixtures/${RECORDED_BLANK}.bmp`), file);
   }
 
   const picture = decodeIndexedPng(
-    readFileSync(`assets/graphics/${file.replace(/\.bmp$/, '.png')}`),
+    readFileSync(`assets/graphics/${file.replace(/\.png$/, '')}.png`),
     file,
   );
 
