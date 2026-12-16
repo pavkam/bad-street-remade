@@ -84,15 +84,22 @@ export type SessionMode =
       count: 1 | 2;
     };
 
-function createPlayerState(): PlayerState {
-  return {
+/** A player as a new game, or the demo, finds them: the given fields kept, nothing scored, reached or started. */
+function newPlayer(
+  kept: Pick<PlayerState, 'lives' | 'streetId' | 'stageNumber'> = {
     lives: 0,
-    score: NO_SCORE,
     streetId: FIRST_STREET,
+    stageNumber: 0,
+  },
+): PlayerState {
+  return {
+    lives: kept.lives,
+    score: NO_SCORE,
+    streetId: kept.streetId,
     completion: STAGE_NOT_STARTED,
     earnsTimeBonus: false,
     checkpoint: 0,
-    stageNumber: 0,
+    stageNumber: kept.stageNumber,
   };
 }
 
@@ -104,10 +111,7 @@ export interface PlayerSessionContext {
 
 export class PlayerSession {
   /** The two players' states; they stay where they are and the turn passes between them. */
-  readonly players: readonly [PlayerState, PlayerState] = [
-    createPlayerState(),
-    createPlayerState(),
-  ];
+  readonly players: readonly [PlayerState, PlayerState] = [newPlayer(), newPlayer()];
 
   /**
    * The player whose turn it is: player two when the ordinal says so, else player one (also before a
@@ -157,22 +161,17 @@ export class PlayerSession {
   startGame(mode: SessionMode): void {
     this.mode = mode;
 
+    for (const player of this.players) {
+      const lives = mode.kind === 'attract' ? player.lives : GameParameters.player.startingLives;
+
+      Object.assign(player, newPlayer({ ...player, lives }));
+    }
+
     if (mode.kind === 'attract') {
       this.active.streetId = FIRST_STREET;
     } else {
       this.activePlayerOrdinal = PlayerOrdinal.First;
       this.clock.secondsRemaining = 0;
-
-      for (const player of this.players) {
-        player.lives = GameParameters.player.startingLives;
-      }
-    }
-
-    for (const player of this.players) {
-      player.score = NO_SCORE;
-      player.checkpoint = 0;
-      player.completion = STAGE_NOT_STARTED;
-      player.earnsTimeBonus = false;
     }
   }
 
@@ -205,7 +204,7 @@ export class PlayerSession {
   }
 
   /** The player goes on from a cleared street to the next one. */
-  advanceStageState(): { streetId: number } {
+  advanceStageState(): void {
     this.active.earnsTimeBonus = true;
     this.active.stageNumber = (this.active.stageNumber + 1) % STAGE_NUMBER_LIMIT;
     const streetId = this.street.nextId;
@@ -213,8 +212,6 @@ export class PlayerSession {
     this.active.streetId = streetId;
 
     this.rememberStreet(streetId);
-
-    return { streetId };
   }
 
   /** A new game offers the first streets in the menu before any has been reached. */
@@ -228,7 +225,10 @@ export class PlayerSession {
     }
   }
 
-  /** The next game is played from `streetId`, which is also the stage number it starts with. */
+  /**
+   * The next game is played from `streetId`, which is also the stage number it starts with. Neither
+   * player's street is started from here on, not only from `startGame`: the menu shows it.
+   */
   selectStartingStage(streetId: number): void {
     for (const player of this.players) {
       player.streetId = streetId;

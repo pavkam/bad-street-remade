@@ -112,8 +112,10 @@ test('finishing street 10 enters the synthetic street, which loops to street 6',
   const game = new GameComponents(() => 0, { streets });
 
   game.session.active.streetId = 10;
-  assert.deepEqual(game.session.advanceStageState(), { streetId: 11 });
-  assert.deepEqual(game.session.advanceStageState(), { streetId: 6 });
+  game.session.advanceStageState();
+  assert.equal(game.session.active.streetId, 11);
+  game.session.advanceStageState();
+  assert.equal(game.session.active.streetId, 6);
 });
 
 // The engine earns a restart point when a stretch that is not the last ends: a stage opened at

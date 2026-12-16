@@ -69,7 +69,8 @@ test('native stage progression preserves the original variant order and rejects 
 
   while (order.length < 11) {
     game.session.active.streetId = order.at(-1);
-    order.push(game.session.advanceStageState().streetId);
+    game.session.advanceStageState();
+    order.push(game.session.active.streetId);
   }
 
   assert.deepEqual(order, [1, 2, 3, 4, 5, 6, 7, 9, 8, 10, 6]);
