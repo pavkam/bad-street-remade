@@ -1,25 +1,15 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { compileStreetPictures } from './panorama-artwork.mjs';
 import { compileScore, cueNames } from './score-codec.mjs';
+import { bundleOptions, bundlePage, GENERATED, inRoot, root } from './page-bundle.mjs';
 import { shippedArtworkPlugin } from './shipped-artwork.mjs';
 import { spriteSizes } from './sprite-sizes.mjs';
-
-const root = fileURLToPath(new URL('..', import.meta.url));
-const inRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 
 // The browser bundle and the Node tools load the same content, generated here from the authored
 // files under assets/: the bitmaps are decoded here, once (tools/shipped-artwork.mjs), the score
 // and the street pictures become modules in dist/game (street pictures) and dist/game/audio (score).
-const GENERATED = {
-  score: inRoot('dist/game/audio/compiled-score.js'),
-  shippedScore: inRoot('dist/game/audio/compiled-score.shipped.js'),
-  streetPictures: inRoot('dist/game/rendering/scene/compiled-street-art.js'),
-  spriteSizes: inRoot('dist/game/actors/shared/compiled-sprite-sizes.js'),
-};
-
 /** Compiles the sources to dist/ so the generators can load the content definitions from there. */
 function compileTypeScript() {
   const result = spawnSync(
@@ -58,15 +48,6 @@ async function generateScore() {
   );
 }
 
-const bundleOptions = {
-  bundle: true,
-  format: 'esm',
-  target: 'es2022',
-  sourcemap: true,
-  logLevel: 'info',
-  absWorkingDir: root,
-};
-
 await rm(new URL('../dist/', import.meta.url), { recursive: true, force: true });
 compileTypeScript();
 
@@ -76,41 +57,19 @@ await mkdir(new URL('../dist/game/actors/shared', import.meta.url), { recursive:
 await writeModule(GENERATED.spriteSizes, await spriteSizes(root));
 
 const { spriteFiles } = await import('../dist/game/actors/sheets.js');
-const artwork = shippedArtworkPlugin(root, spriteFiles);
 
 await mkdir(new URL('../dist/game/audio', import.meta.url), { recursive: true });
 await generateScore();
 await writeModule(GENERATED.streetPictures, compileStreetPictures());
 
 // The page: the generated modules replace the typed stubs the sources import.
-await build({
-  ...bundleOptions,
-  entryPoints: ['src/game.ts'],
-  plugins: [
-    artwork,
-    {
-      name: 'authored-content',
-      setup(builder) {
-        builder.onResolve({ filter: /^\.\/compiled-street-art\.js$/ }, () => ({
-          path: GENERATED.streetPictures,
-        }));
-        builder.onResolve({ filter: /compiled-sprite-sizes\.js$/ }, () => ({
-          path: GENERATED.spriteSizes,
-        }));
-        builder.onResolve({ filter: /^\.\/compiled-score\.js$/ }, () => ({
-          path: GENERATED.shippedScore,
-        }));
-      },
-    },
-  ],
-  outfile: 'dist/browser-bundle.js',
-});
+await bundlePage({ entry: 'src/game.ts', outfile: 'dist/browser-bundle.js', spriteFiles });
 
 // The resource module, which Node tools import as well. Both outputs hold the same decoded
 // pictures; only the game bundle is loaded by the page.
 await build({
   ...bundleOptions,
   entryPoints: ['src/resources.ts'],
-  plugins: [artwork],
+  plugins: [shippedArtworkPlugin(root, spriteFiles)],
   outfile: 'dist/resources.js',
 });
