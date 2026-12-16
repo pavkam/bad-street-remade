@@ -3,7 +3,7 @@ import { restartAt, type Street } from './street.js';
 import type { StreetCamera } from './street-camera.js';
 import type { EntityMotion } from '../entities/motion.js';
 import type { StreetScenery } from '../rendering/panorama.js';
-import type { PlayerSession } from '../session/players.js';
+import type { PlayerSession } from '../players.js';
 import type { StageDirector } from './stage.js';
 
 /** What the run needs of the game: the camera, the actors' motion, where the street is shown, the player and the stage. */

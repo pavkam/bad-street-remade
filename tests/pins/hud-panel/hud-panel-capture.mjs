@@ -159,12 +159,12 @@ export function captureHudPanel() {
   for (const count of [1, 2]) {
     session.mode = { kind: 'players', count };
     session.clock.secondsRemaining = 45;
-    game.match.startGame(game.match.players.mode);
+    game.startGame(game.session.mode);
     note(`start of a ${count}-player game`, [session.active.lives, session.alternate.lives]);
   }
 
   session.mode = { kind: 'attract' };
-  game.match.startGame(game.match.players.mode);
+  game.startGame(game.session.mode);
   note('start of the attract demo');
 
   return { values, pictures };
@@ -343,7 +343,7 @@ export function captureNewGame() {
     setScore(session.active, 0x12_3456);
     setScore(session.alternate, 0x65_4321);
     setSeconds(session, 321);
-    game.match.startGame(game.match.players.mode);
+    game.startGame(game.session.mode);
     rows.push([
       players,
       session.active.lives,

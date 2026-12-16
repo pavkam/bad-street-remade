@@ -1,6 +1,6 @@
-import type { PlayerOrdinal } from '../session/player-ordinal.js';
+import type { PlayerOrdinal } from '../players.js';
 import { numberText } from './font.js';
-import type { Score } from '../session/score-value.js';
+import type { Score } from '../score.js';
 import { hudLayout, type PanelName } from './hud-layout.js';
 
 /** What one player's panel shows: its turn label, its score and its lives bar (undefined while not drawn). */

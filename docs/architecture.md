@@ -15,9 +15,9 @@ index.html
   └── BrowserGame  (src/game.ts)        DOM events, Web Audio, the clock
         ├── CanvasPresenter  (src/canvas-presenter.ts)   the picture on the Canvas and its size
         └── BadstrGame  (src/game/controller.ts)   the session loop and key polling
-              ├── lobby/       title menu, attract demo
+              ├── lobby/       title menu, attract demo, high scores
               ├── components   one GameComponents object holds every subsystem
-              │     ├── session/   players, scores, HUD, high scores
+              │     ├── players.ts, score.ts   the players and their turn, the score
               │     ├── streets/   what a street is, its encounter, the camera, the loop that plays it
               │     ├── actors/    one class per enemy kind, the scheduler
               │     ├── entities/  the five-slot entity pool, motion, geometry, places and units
@@ -36,8 +36,8 @@ flowchart TD
   clock["clock: 18 ticks a second (clock.ts)"] --> play
   play["stage play loop (streets/stage-play.ts)"] --> follow["follow the player: score, street cues, camera, encounter"]
   follow --> encounter["encounter script spawns and waits (streets/stage.ts, encounter host)"]
-  encounter --> deaths["player death or stage completion (session/players.ts)"]
-  deaths --> panels["timer and stamina panels (session/hud.ts)"]
+  encounter --> deaths["player death or stage completion (players.ts, streets/stage-play.ts)"]
+  deaths --> panels["timer and stamina panels (ui/hud.ts)"]
   panels --> frame["render the frame (controller.ts renderFrame)"]
   frame --> compose["update the street, then draw its layers (streets/street-run.ts, rendering/renderer.ts)"]
   compose --> present["presenter: indices to RGBA on Canvas (canvas-presenter.ts)"]

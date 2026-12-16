@@ -1,19 +1,76 @@
-import { DECIMAL_BASE } from '../ui/font.js';
+import { GameParameters } from './parameters.js';
+import { StageClock } from './streets/stage-clock.js';
+import { type Street, streetById } from './streets/street.js';
+import type { Score } from './score.js';
+import type { PanelName } from './ui/hud-layout.js';
 
-import type { EntityPool } from '../entities/pool.js';
-import { restartAt, type Street, streetById } from '../streets/street.js';
-import { NO_SCORE, type Score } from './score-value.js';
-import {
-  afterLeavingStage,
-  STAGE_HELD,
-  STAGE_NOT_STARTED,
-  type StageCompletion,
-  startClearing,
-  stepClearing,
-} from './stage-completion.js';
-import { GameParameters } from '../parameters.js';
-import { otherPlayerOrdinal, PlayerOrdinal } from './player-ordinal.js';
-import { STAGE_NUMBER_CELLS } from '../ui/hud-layout.js';
+/** Which player's turn it is on the panels: none before a game starts, then player one or two. */
+export const PlayerOrdinal = { None: 0, First: 1, Second: 2 } as const;
+export type PlayerOrdinal = (typeof PlayerOrdinal)[keyof typeof PlayerOrdinal];
+
+/** The turn passes between the two players. */
+export function otherPlayerOrdinal(ordinal: PlayerOrdinal): PlayerOrdinal {
+  return ordinal === PlayerOrdinal.First ? PlayerOrdinal.Second : PlayerOrdinal.First;
+}
+
+/** The name of the panel of the player whose turn it is; none before a game starts. */
+export function panelNameOf(ordinal: PlayerOrdinal): PanelName | undefined {
+  if (ordinal === PlayerOrdinal.First) {
+    return 'first';
+  }
+
+  return ordinal === PlayerOrdinal.Second ? 'second' : undefined;
+}
+
+/**
+ * Where a player is with their street. A new game has `not-started` it; it is played (`held`) until
+ * the last opponent is gone, then the clear delay counts down (`clearing`), and when the count runs
+ * out the street is `finished`. Leaving a street that is clearing or finished leaves it `cleared`:
+ * the player's next stage entry goes on to the next street. The recorded runs store this as one byte;
+ * the tests read it through tests/adapters/stage-completion.mjs.
+ */
+export type StageCompletion =
+  | { readonly kind: 'not-started' }
+  | { readonly kind: 'held' }
+  | { readonly kind: 'clearing'; readonly remaining: number }
+  | { readonly kind: 'finished' }
+  | { readonly kind: 'cleared' };
+
+/** A game begins: the first stage entry plays the street the player starts on. */
+export const STAGE_NOT_STARTED: StageCompletion = { kind: 'not-started' };
+
+/** A street being played: it stays until its last opponent is gone. */
+export const STAGE_HELD: StageCompletion = { kind: 'held' };
+
+/** A street that is won and left: the next stage entry is the next street. */
+export const STAGE_CLEARED: StageCompletion = { kind: 'cleared' };
+
+/** The street's last opponent is gone: the clear delay starts. */
+export function startClearing(): StageCompletion {
+  return { kind: 'clearing', remaining: GameParameters.stage.clearDelayUpdates };
+}
+
+/** One update of the clear delay: it counts down to zero, and the update after that finishes the street. */
+export function stepClearing(remaining: number): StageCompletion {
+  return remaining > 0 ? { kind: 'clearing', remaining: remaining - 1 } : { kind: 'finished' };
+}
+
+/**
+ * The player leaves the street, by a lost life or by the end of the count. The street is won from the
+ * moment its last opponent is gone: a life lost during the clear delay replays nothing, the player goes
+ * on to the next street (as in the original).
+ */
+export function afterLeavingStage(completion: StageCompletion): StageCompletion {
+  switch (completion.kind) {
+    case 'not-started':
+    case 'held':
+    case 'cleared':
+      return completion;
+    case 'clearing':
+    case 'finished':
+      return STAGE_CLEARED;
+  }
+}
 
 /**
  * The streets the menu offers: streets 1 to 3 at first, then each street reached, but progress is
@@ -24,37 +81,8 @@ const REMEMBERED_STREETS = { offeredAtStart: 3, trackedBelow: 8 } as const;
 /** The street a game starts on unless the menu says otherwise, and the one the demo plays. */
 const FIRST_STREET = 1;
 /** The stage counter shows two digits, so it wraps back to zero after 99. */
-const STAGE_NUMBER_LIMIT = DECIMAL_BASE ** STAGE_NUMBER_CELLS;
+const STAGE_NUMBER_LIMIT = 100;
 
-/**
- * The stage clock: whole seconds left, and the updates until the next second is up. It counts; the
- * panel that shows it and the rule for running out of time are elsewhere.
- */
-class StageClock {
-  /** Whole seconds left; the panel shows them as three decimal digits. */
-  secondsRemaining = 0;
-  /** Updates left until the clock shows the next second; reloaded when it reaches zero. */
-  private updatesToNextSecond = 0;
-
-  /** Updates pass: the countdown to the next second runs down, to zero and no further. */
-  advance(updates: number): void {
-    this.updatesToNextSecond = Math.max(0, this.updatesToNextSecond - updates);
-  }
-
-  /** One update: whether a second is up, that is the countdown had reached zero (it is reloaded). */
-  tick(updatesPerSecond: number): boolean {
-    if (this.updatesToNextSecond !== 0) {
-      return false;
-    }
-
-    this.updatesToNextSecond = updatesPerSecond;
-
-    return true;
-  }
-}
-
-/** What a step of the game's flow decides: carry on, or leave for the title menu. */
-export type FlowStep = 'continue' | 'to-menu';
 /** Both players' state, the stage counter and the turn, life and stage-completion rules. */
 export interface PlayerState {
   lives: number;
@@ -94,7 +122,7 @@ function newPlayer(
 ): PlayerState {
   return {
     lives: kept.lives,
-    score: NO_SCORE,
+    score: 0,
     streetId: kept.streetId,
     completion: STAGE_NOT_STARTED,
     earnsTimeBonus: false,
@@ -103,9 +131,8 @@ function newPlayer(
   };
 }
 
-/** What the players need of the game: the player's entity (time running out hurts it) and the streets. */
+/** What the players need of the game: its streets. */
 export interface PlayerSessionContext {
-  readonly entities: Pick<EntityPool, 'player'>;
   readonly streets: readonly Street[];
 }
 
@@ -237,55 +264,6 @@ export class PlayerSession {
     }
   }
 
-  /**
-   * Each update: whether the clock counts and shows (it does not in the demo). A second is up when the
-   * countdown reaches zero; the clock then runs down, and once the player's time has run out each
-   * further second costs the player one point of health, until none is left.
-   */
-  updateStageClock(): boolean {
-    if (this.mode.kind === 'attract') {
-      return false;
-    }
-
-    if (this.clock.tick(GameParameters.stage.updatesPerClockSecond)) {
-      this.passStageSecond();
-    }
-
-    return true;
-  }
-
-  private passStageSecond(): void {
-    if (this.clock.secondsRemaining !== 0) {
-      this.clock.secondsRemaining--;
-
-      return;
-    }
-
-    const { player } = this.game.entities;
-
-    if (player.health > 0) {
-      player.health--;
-    }
-  }
-
-  /** A stage starts: the clock holds the street's time limit less its restart point's penalty. */
-  startStageClock(): void {
-    // The registry has refused any limit that is not a whole number of tens of seconds.
-    const { timeLimitSeconds: limit } = this.street;
-    // Each restart point of the street states its own penalty.
-    const { streetId, checkpoint } = this.active;
-    const restartPoint = restartAt(streetById(this.game.streets, streetId), checkpoint);
-
-    if (restartPoint === undefined) {
-      throw new RangeError(`Street ${String(streetId)} has no restart point ${String(checkpoint)}`);
-    }
-
-    const penalty = restartPoint.timePenaltySeconds;
-
-    this.clock.secondsRemaining =
-      limit >= penalty ? limit - penalty : GameParameters.stage.minimumPenalizedSeconds;
-  }
-
   /** The active player died: one life less; whether none is left (the high-score table follows). */
   takeLife(): boolean {
     this.active.lives--;
@@ -296,33 +274,6 @@ export class PlayerSession {
   /** Whether the game is over: the player whose turn it is has no life left (after the hand-over). */
   get gameOver(): boolean {
     return this.active.lives === 0;
-  }
-
-  /**
-   * One check of the street's end: while the stage is held, the clear delay starts once the street
-   * is empty (`emptyAtEnd` asks, only then); then it counts down. True when it has run down: the
-   * checkpoint starts again at the opening of the next street.
-   */
-  stageCleared(emptyAtEnd: () => boolean): boolean {
-    const { completion } = this.active;
-
-    if (completion.kind !== 'clearing') {
-      if (emptyAtEnd()) {
-        this.active.completion = startClearing();
-      }
-
-      return false;
-    }
-
-    this.active.completion = stepClearing(completion.remaining);
-
-    if (this.active.completion.kind !== 'finished') {
-      return false;
-    }
-
-    this.active.checkpoint = 0;
-
-    return true;
   }
 
   /** `player` leaves their street, by a lost life or because it is finished. */

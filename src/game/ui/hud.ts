@@ -1,13 +1,12 @@
+import { panelNameOf, type PlayerSession } from '../players.js';
 import { ActorSize, isSize } from '../entities/actor-size.js';
-import { hudLayout, type PanelName, panelNameOf } from '../ui/hud-layout.js';
-import { isNoScore, type Score } from './score-value.js';
+import { hudLayout, type PanelName } from './hud-layout.js';
+import type { Score } from '../score.js';
 import { GameParameters } from '../parameters.js';
-
-import type { PlayerSession } from './players.js';
 import type { Entity, EntityPool } from '../entities/pool.js';
-import type { HighScores } from './high-scores.js';
+import type { HighScores } from '../lobby/high-scores.js';
 import type { TextLayer } from '../rendering/renderer.js';
-import type { HudShown } from '../ui/hud-shown.js';
+import type { HudShown } from './hud-shown.js';
 
 /** What the HUD needs of the game: what the screen shows, the players, the entity pool and the high scores. */
 type GameHudContext = {
@@ -200,7 +199,7 @@ export class GameHud {
 
     this.showScore('second', leader.score);
 
-    if (!isNoScore(leader.score)) {
+    if (leader.score !== 0) {
       this.leaderName = leader.name;
     }
 

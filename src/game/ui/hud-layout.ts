@@ -1,4 +1,3 @@
-import { PlayerOrdinal } from '../session/player-ordinal.js';
 import { GLYPH_SIZE } from './font.js';
 
 /** The screen holds this many glyph cells: the game's picture is as large as they are. */
@@ -50,15 +49,6 @@ export const PANELS: Readonly<Record<PanelName, ReturnType<typeof playerPanelAt>
   second: playerPanelAt(TEXT_GRID.columns - PLAYER_PANEL_WIDTH),
 };
 export const PANEL_NAMES: readonly PanelName[] = ['first', 'second'];
-
-/** The name of the panel of the player whose turn it is; none before a game starts. */
-export function panelNameOf(ordinal: PlayerOrdinal): PanelName | undefined {
-  if (ordinal === PlayerOrdinal.First) {
-    return 'first';
-  }
-
-  return ordinal === PlayerOrdinal.Second ? 'second' : undefined;
-}
 
 /** The clock and the stamina bars share a column, centred on the screen (a half cell rounds right). */
 const CLOCK_DIGITS = 3;

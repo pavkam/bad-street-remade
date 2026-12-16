@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { otherPlayerOrdinal, PlayerOrdinal } from '../dist/game/session/player-ordinal.js';
+import { otherPlayerOrdinal, PlayerOrdinal } from '../dist/game/players.js';
 
 test('the turn passes between the two players', () => {
   assert.equal(otherPlayerOrdinal(PlayerOrdinal.First), PlayerOrdinal.Second);
@@ -24,7 +24,7 @@ test('a game that has not started cannot swap players, and starting one fixes th
     assert.equal(session.activePlayerOrdinal, PlayerOrdinal.None);
 
     if (players > 0) {
-      game.match.startGame(game.match.players.mode);
+      game.startGame(game.session.mode);
 
       assert.equal(session.activePlayerOrdinal, PlayerOrdinal.First);
     }

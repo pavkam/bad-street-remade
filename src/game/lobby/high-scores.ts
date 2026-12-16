@@ -1,9 +1,10 @@
 import { GameParameters } from '../parameters.js';
 import { NAME_LENGTH, NameEntry } from './name-entry.js';
 import { highScoreHeadings, highScoreRows } from '../ui/screen-text.js';
-import type { Score } from './score-value.js';
+import type { Score } from '../score.js';
 import { requiredAt } from '../required.js';
-import type { FlowStep, PlayerSession } from './players.js';
+import type { FlowStep } from '../controller.js';
+import type { PlayerSession } from '../players.js';
 import type { GameInput } from '../input/controls.js';
 import type { TextLayer } from '../rendering/renderer.js';
 

@@ -1,10 +1,9 @@
 import type { Street } from './street.js';
 import { GameBoundary } from '../boundary.js';
-import type { BadstrGame } from '../controller.js';
+import type { BadstrGame, FlowStep } from '../controller.js';
 import type { GameComponents } from '../components.js';
-import type { FlowStep } from '../session/players.js';
 import { EntityKind } from '../actors/kinds.js';
-import { STAGE_HELD } from '../session/stage-completion.js';
+import { STAGE_HELD, startClearing, stepClearing } from '../players.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { GameParameters } from '../parameters.js';
 import { stageComplete, stageStart, timeBonus } from '../ui/screen-text.js';
@@ -112,7 +111,9 @@ export class StagePlay {
       // Until the street has scrolled in, the panel shows the clock as it was, not the new street's
       // full time. A key that leaves during the scroll leaves it so, for the menu.
       this.state.hudShown.holdReading();
-      this.state.session.startStageClock();
+      const { session } = this.state;
+
+      session.clock.start(session.street, session.active.checkpoint);
       this.state.hud.resetClockFlash();
       this.state.hud.showClock();
     }
@@ -261,11 +262,7 @@ export class StagePlay {
       return afterTable === 'to-menu' ? 'to-menu' : 'restart-stage';
     }
 
-    const cleared = session.stageCleared(
-      () => this.state.stage.heldAtEnd && this.state.entities.countActiveNonplayerEntities() === 0,
-    );
-
-    if (!cleared) {
+    if (!this.streetFinished()) {
       return 'continue';
     }
 
@@ -273,6 +270,32 @@ export class StagePlay {
     this.resetStageScreen();
 
     return 'restart-stage';
+  }
+
+  /**
+   * One check of the street's end: once the street is empty at its end the clear delay starts, then it
+   * counts down. True when it has run down: the checkpoint starts again at the opening of the next street.
+   */
+  private streetFinished(): boolean {
+    const { active } = this.state.session;
+
+    if (active.completion.kind !== 'clearing') {
+      if (this.state.stage.heldAtEnd && this.state.entities.countActiveNonplayerEntities() === 0) {
+        active.completion = startClearing();
+      }
+
+      return false;
+    }
+
+    active.completion = stepClearing(active.completion.remaining);
+
+    if (active.completion.kind !== 'finished') {
+      return false;
+    }
+
+    active.checkpoint = 0;
+
+    return true;
   }
 
   /** A stage is over: its flying pieces stop, the street's edge holds, the clock shows lit. */
@@ -301,15 +324,19 @@ export class StagePlay {
 
   /** The timer, the low-time blink and the stamina panels. */
   private updateStatusPanels(): void {
-    if (this.state.session.updateStageClock()) {
-      this.state.hud.showClock();
+    const { session, hud, entities } = this.state;
+
+    // The demo has no clock and no stamina bars.
+    if (!session.isDemo) {
+      session.clock.update(entities.player);
+      hud.showClock();
     }
 
-    this.state.hud.blinkLowTimeWarning();
+    hud.blinkLowTimeWarning();
 
-    if (!this.state.session.isDemo) {
-      this.state.hud.showPlayerStamina();
-      this.state.hud.updateOpponentStaminaPanel();
+    if (!session.isDemo) {
+      hud.showPlayerStamina();
+      hud.updateOpponentStaminaPanel();
     }
   }
 

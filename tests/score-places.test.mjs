@@ -1,14 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  addPoints,
-  isInExtraLifeBand,
-  isNoScore,
-  NO_SCORE,
-  placesOf,
-} from '../dist/game/session/score-value.js';
+import { addPoints, isInExtraLifeBand, placesOf, PlayerScore } from '../dist/game/score.js';
 import { GameParameters } from '../dist/game/parameters.js';
-import { PlayerScore } from '../dist/game/session/score.js';
 import { addPacked, packedFromPoints, timeBonusPacked } from './adapters/bcd-score.mjs';
 import { departures } from './pins/time-bonus/time-bonus-departures.mjs';
 
@@ -139,8 +132,6 @@ test("the approved departures are the original's values for player two and what 
 });
 
 test('a score has six decimal places, wraps past 999,999 and is none when zero', () => {
-  assert.ok(isNoScore(NO_SCORE));
-  assert.ok(!isNoScore(1));
   assert.deepEqual(placesOf(450_301), [4, 5, 0, 3, 0, 1]);
   assert.deepEqual(placesOf(7), [0, 0, 0, 0, 0, 7]);
   assert.equal(addPoints(999_999, 1), 0);

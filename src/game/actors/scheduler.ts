@@ -2,7 +2,7 @@ import { advanceAnimation } from './action-cycle.js';
 import { GameParameters } from '../parameters.js';
 import type { ActorSpawner } from '../actors/spawner.js';
 import type { EntityPool } from '../entities/pool.js';
-import type { PlayerSession } from '../session/players.js';
+import type { PlayerSession } from '../players.js';
 import type { ActorRoster } from './registry.js';
 import { PlayerActor } from './player/actor.js';
 import type { ControlSource } from '../input/controls.js';

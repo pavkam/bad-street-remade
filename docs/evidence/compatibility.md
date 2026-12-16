@@ -181,10 +181,10 @@ means behaviour changed, not that the fixture is stale.
 
 ### Session rules kept as the original computed them
 
-These rules look odd but are verified; each is a named rule in `src/game/session` and is pinned.
+These rules look odd but are verified; each is a named rule in `src/game` and is pinned.
 
 - **Stage completion byte.** A street's end is one byte (250 while played, 25 down to 0 once the last
-  opponent is gone, the wrap past 0 ends it); `session/stage-completion.ts` is its only reader and
+  opponent is gone, the wrap past 0 ends it); `src/game/players.ts` is its only reader and
   keeps the pinned unreachable values (1, 0x80, 0xff) behaving as in the original.
 - **Player turn.** Ordinals 1 and 2 trade places on a lost life. The original swapped them with an
   exclusive-or of 3, which also maps 0 to 3; ordinal 0 (no game) never reaches the swap
@@ -194,7 +194,7 @@ These rules look odd but are verified; each is a named rule in `src/game/session
   at least 30 seconds (`GameParameters.stage`).
 - **Time bonus and lives bar.** An extra life earned during a ones addition (with fewer than five lives)
   redraws the lives bar, restarts the rounds at the lives drawn and adds 5,000 points on top of the
-  tens addition, for both players (`PlayerScore.awardTimeBonus` in `session/score.ts`). The original gave
+  tens addition, for both players (`PlayerScore.awardTimeBonus` in `src/game/score.ts`). The original gave
   player one that (the cell left of the bar, 0x50), and player two 7,300 and a stray glyph: see
   [Approved departures](#approved-departures-from-the-original). The cases are in
   `tests/pins/time-bonus/time-bonus-cases.mjs`; the ones that departed are in `time-bonus-departures.mjs`.

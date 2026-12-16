@@ -174,7 +174,7 @@ function stageClockTicks() {
         player.health = health;
 
         for (let tick = 0; tick < 50 * 3 + 7; tick++) {
-          updateStageClockOf(session, () => finished++);
+          updateStageClockOf(game, () => finished++);
 
           if (tick % 25 === 0) {
             trace.push([secondsOf(session), session.updatesToNextStageSecond, player.health]);

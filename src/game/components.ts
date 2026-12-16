@@ -1,7 +1,7 @@
 import { Cast } from './actors/cast.js';
 import { type ActorClasses, ActorRoster } from './actors/registry.js';
 import type { ActorContext } from './actors/context.js';
-import type { PurseBonus } from './actors/granny/purse-bonus.js';
+import { PurseBonus } from './actors/granny/purse-bonus.js';
 import { type ActorFamily, FAMILIES } from './actors/families.js';
 import type { ActorSpawn } from './actors/entry.js';
 import { GameInput } from './input/controls.js';
@@ -22,11 +22,10 @@ import { StatusPanel } from './rendering/status-panel.js';
 import { SpriteLayer } from './rendering/sprites.js';
 import { StreetScenery } from './rendering/panorama.js';
 import { HudShown } from './ui/hud-shown.js';
-import { Match } from './session/match.js';
-import type { GameHud } from './session/hud.js';
-import type { PlayerSession } from './session/players.js';
-import type { PlayerScore } from './session/score.js';
-import type { HighScores } from './session/high-scores.js';
+import { GameHud } from './ui/hud.js';
+import { PlayerSession, type SessionMode } from './players.js';
+import { PlayerScore } from './score.js';
+import { HighScores } from './lobby/high-scores.js';
 import { type RandomInteger, randomInteger as sampleRandomInteger } from './random.js';
 import { GameKeyboard } from './input/keyboard.js';
 import { GameTiming } from './clock.js';
@@ -79,8 +78,6 @@ export class GameComponents {
   readonly screenText: TextLayer;
   /** Draws the picture: the layers above and the actors' sprites. */
   readonly renderer: Renderer;
-  /** The players, score, purse, high scores and HUD; see Match. */
-  readonly match: Match;
   readonly session: PlayerSession;
   readonly purse: PurseBonus;
   readonly audio: ScorePlayer;
@@ -115,19 +112,21 @@ export class GameComponents {
     this.audio = new ScorePlayer(new CueBook(this.cast.sounds.cues, this.cast.sounds.instruments));
     this.input = new GameInput({ randomInteger: this.randomInteger });
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
-    this.match = new Match({
-      entities: this.entities,
-      streets: this.streets,
+    this.session = new PlayerSession({ streets: this.streets });
+    this.purse = new PurseBonus(() => this.session.activePlayerOrdinal);
+    this.score = new PlayerScore({ session: this.session, audio: this.audio });
+    this.highScores = new HighScores({
+      session: this.session,
+      input: this.input,
+      screenText: this.screenText,
+    });
+    this.hud = new GameHud({
+      session: this.session,
+      entities,
       hudShown: this.hudShown,
       screenText: this.screenText,
-      audio: this.audio,
-      input: this.input,
+      highScores: this.highScores,
     });
-    this.session = this.match.players;
-    this.purse = this.match.purse;
-    this.score = this.match.score;
-    this.highScores = this.match.highScores;
-    this.hud = this.match.hud;
     // The actors and what they draw on, then the context they are made with. An actor reaches the
     // other actors through its context, which holds the roster, so the roster gets the context last:
     // the one cycle that is real.
@@ -179,6 +178,13 @@ export class GameComponents {
       session: this.session,
       stage: this.stage,
     });
+  }
+
+  /** A game or the demo begins: the players, the grannies' purses, then the panels that show them. */
+  startGame(mode: SessionMode): void {
+    this.session.startGame(mode);
+    this.purse.reset();
+    this.hud.showNewGame();
   }
 
   /**
