@@ -80,7 +80,7 @@ function* enterFightCloud(
 export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.transformedHitReaction;
 
-  actor.state.actionMode = ActionMode.Locked;
+  actor.setInterruption(ActionMode.Locked);
   actor.face('attacker');
   yield actor.presentFrame(move.flinch);
   actor.alignLinkedAnchor(move.alignPose);

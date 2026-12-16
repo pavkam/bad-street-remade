@@ -25,7 +25,7 @@ export class PlayerReactionMoves {
   *heavyKnockdown(): ActorSequence {
     const move = COMBAT_MOVES.heavyKnockdown;
 
-    this.player.state.actionMode = ActionMode.Locked;
+    this.player.setInterruption(ActionMode.Locked);
     this.player.face('attacker-direction');
     this.player.loseStamina(move.healthCost);
 
@@ -54,7 +54,7 @@ export class PlayerReactionMoves {
     const move = COMBAT_MOVES.spinningHitReaction;
 
     this.player.restoreMusicAfterImpactSound();
-    this.player.state.actionMode = ActionMode.Locked;
+    this.player.setInterruption(ActionMode.Locked);
     this.player.face('backward');
     this.player.alignLinkedAnchor(move.alignPose);
     yield this.player.presentFrame(move.struck);
@@ -84,7 +84,7 @@ export class PlayerReactionMoves {
     const move = COMBAT_MOVES.impactReaction;
 
     this.player.restoreMusicAfterImpactSound();
-    this.player.state.actionMode = ActionMode.Locked;
+    this.player.setInterruption(ActionMode.Locked);
     this.player.alignLinkedAnchor(move.alignPose);
     yield this.player.presentFrame(move.struck);
     this.player.sound(move.hitCue);
@@ -102,7 +102,7 @@ export class PlayerReactionMoves {
     const move = COMBAT_MOVES.deathAnimation;
 
     this.player.restoreMusicAfterImpactSound();
-    this.player.state.actionMode = ActionMode.Locked;
+    this.player.setInterruption(ActionMode.Locked);
 
     yield* this.player.presentFrames(move.fall);
 
@@ -128,7 +128,7 @@ export class PlayerReactionMoves {
   *slidingKnockdown(): ActorSequence {
     const move = moves.slidingKnockdown;
 
-    this.player.state.actionMode = ActionMode.Locked;
+    this.player.setInterruption(ActionMode.Locked);
     this.player.face('attacker');
 
     yield* this.player.presentFrames(move.slide);

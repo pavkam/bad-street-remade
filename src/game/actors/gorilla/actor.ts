@@ -37,7 +37,7 @@ export class GorillaActor extends CombatantActor {
   protected *approach(): ActorSequence {
     for (;;) {
       this.disableLinkedCommandBypass();
-      this.state.actionMode = ActionMode.ForcedOnly;
+      this.setInterruption(ActionMode.ForcedOnly);
       this.face('linked');
       yield* this.walk();
       this.react('interruptible', () => this.isPlayerWithinProjectileRange(), {
@@ -65,7 +65,7 @@ export class GorillaActor extends CombatantActor {
 
     this.disableLinkedCommandBypass();
     this.face('linked');
-    this.state.actionMode = ActionMode.ForcedOnly;
+    this.setInterruption(ActionMode.ForcedOnly);
 
     if (this.passesEntryLimit()) {
       yield* this.walk();
@@ -117,7 +117,7 @@ export class GorillaActor extends CombatantActor {
   protected *projectileAttack(): ActorSequence {
     const move = moves.projectileAttack;
 
-    this.state.actionMode = ActionMode.ForcedOnly;
+    this.setInterruption(ActionMode.ForcedOnly);
     this.face('linked');
     this.enableLinkedCommandBypass();
     yield this.presentFrame(move.windUp);
@@ -140,7 +140,7 @@ export class GorillaActor extends CombatantActor {
     yield this.presentFrame(move.windUp);
 
     if (this.replaceAsset(move.leapVariant)) {
-      this.state.actionMode = ActionMode.Locked;
+      this.setInterruption(ActionMode.Locked);
       yield this.presentFrame(move.crouch);
       yield this.presentFrame(move.tuck);
 
@@ -156,7 +156,7 @@ export class GorillaActor extends CombatantActor {
       this.replaceAsset(move.restoreVariant);
     }
 
-    this.state.actionMode = ActionMode.Interruptible;
+    this.setInterruption(ActionMode.Interruptible);
     yield this.presentFrame(move.recover);
   }
 
@@ -168,7 +168,7 @@ export class GorillaActor extends CombatantActor {
     const move = moves.leap;
 
     yield this.presentFrame(move.windUp);
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
 
     if (this.replaceAsset(move.leapVariant)) {
       yield this.presentFrame(move.crouch);
@@ -182,7 +182,7 @@ export class GorillaActor extends CombatantActor {
       this.replaceAsset(move.restoreVariant);
     }
 
-    this.state.actionMode = ActionMode.Interruptible;
+    this.setInterruption(ActionMode.Interruptible);
   }
 
   enableLinkedCommandBypass(): void {

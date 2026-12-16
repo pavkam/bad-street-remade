@@ -10,7 +10,7 @@ export function* heldStrikeReaction(actor: CombatantActor): ActorSequence {
   actor.react('always', () => actor.linkedRecoveryReady(), {
     create: () => finishHeldStrikeReaction(actor),
   });
-  actor.state.actionMode = ActionMode.Locked;
+  actor.setInterruption(ActionMode.Locked);
   actor.face('attacker');
   actor.nudge(move.pullShift);
   actor.alignLinkedAnchor(move.alignPose);

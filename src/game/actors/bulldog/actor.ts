@@ -37,7 +37,7 @@ export class BulldogActor extends CombatantActor {
     this.triggerEntityTimeoutAction();
     this.loseStamina(move.healthCost);
     this.award(move.scoreAward);
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
     this.face('attacker');
     yield* knockedBack(this, move);
   }

@@ -87,7 +87,7 @@ export class BasketBallerActor extends CombatantActor {
   }
 
   protected *retreat(): ActorSequence {
-    this.state.actionMode = ActionMode.ForcedOnly;
+    this.setInterruption(ActionMode.ForcedOnly);
     this.face('linked');
     this.face('reverse');
     yield* this.walk();

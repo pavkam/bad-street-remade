@@ -38,14 +38,14 @@ export class FattyActor extends CombatantActor {
     const move = moves.strike;
 
     yield this.presentFrame(move.charge);
-    this.state.actionMode = ActionMode.ForcedOnly;
+    this.setInterruption(ActionMode.ForcedOnly);
 
     do {
       yield this.presentFrame(move.bump);
       this.strike(move.hit);
     } while (this.sharedCountLeft(move.bumps));
 
-    this.state.actionMode = ActionMode.Interruptible;
+    this.setInterruption(ActionMode.Interruptible);
     this.face('linked');
     this.face('reverse');
     yield* this.walk();
@@ -58,11 +58,11 @@ export class FattyActor extends CombatantActor {
   }
 
   protected *retreat(): ActorSequence {
-    this.state.actionMode = ActionMode.ForcedOnly;
+    this.setInterruption(ActionMode.ForcedOnly);
     this.face('linked');
     this.face('reverse');
     yield* this.walk();
-    this.state.actionMode = ActionMode.Interruptible;
+    this.setInterruption(ActionMode.Interruptible);
     yield this.refresh();
   }
 }

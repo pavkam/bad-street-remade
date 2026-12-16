@@ -23,7 +23,7 @@ export abstract class ProjectileActor extends EffectActor {
   }
 
   protected *flyUntilHit(move: ProjectileMove): ActorSequence {
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
     this.leaveAtScreenEdge(() => this.expire(move));
 
     do {

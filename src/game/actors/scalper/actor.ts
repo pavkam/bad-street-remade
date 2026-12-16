@@ -63,7 +63,7 @@ export abstract class ScalperBaseActor extends Actor {
   }
 
   protected *patrol(): ActorSequence {
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
     this.clearLinkAndConditionallyPlaceEntityOnRight();
     this.face('linked');
     this.watchForPlayer();

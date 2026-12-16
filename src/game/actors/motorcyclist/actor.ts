@@ -26,7 +26,7 @@ export class MotorcyclistActor extends EffectActor {
   protected *impact(): ActorSequence {
     const move = moves.impact;
 
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(ActionMode.Locked);
     this.sound(move.impactCue);
     this.leaveAtScreenEdge(() => this.finishMotorcyclistImpact());
     yield this.presentFrame(move.flungFirst);
