@@ -1,7 +1,7 @@
-// Bundles a game page of your own: node tools/build-page.mjs <entry.ts> <out.js> [name=folder ...]
+// Bundles a game page of your own: node tools/build/build-page.mjs <entry.ts> <out.js> [name=folder ...]
 //
 //   npm run build   # first: the generated modules and dist/ it reads
-//   node tools/build-page.mjs examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures sounds:lurker=examples/lurker/sounds
+//   node tools/build/build-page.mjs examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures sounds:lurker=examples/lurker/sounds
 //   npm start       # then open /dist/lurker-page.html
 //
 // The entry is a TypeScript module (an example's, or your own) that exports `start()`, which makes a BrowserGame with its own
@@ -16,7 +16,7 @@ import { bundlePage, GENERATED, inRoot } from './page-bundle.mjs';
 const [entry, outfile, ...folders] = process.argv.slice(2);
 
 if (entry === undefined || outfile === undefined) {
-  throw new Error('Usage: node tools/build-page.mjs <entry.ts> <out.js> [name=folder ...]');
+  throw new Error('Usage: node tools/build/build-page.mjs <entry.ts> <out.js> [name=folder ...]');
 }
 
 try {
@@ -25,7 +25,7 @@ try {
   throw new Error('dist/ has no generated modules: run npm run build first');
 }
 
-const { spriteFiles } = await import('../dist/game/actors/sheets.js');
+const { spriteFiles } = await import('../../dist/game/actors/sheets.js');
 
 /** The folders of one kind: `name=folder` for pictures, `sounds:name=folder` for sounds. */
 function foldersOf(kind) {

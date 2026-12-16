@@ -4,7 +4,7 @@
 // these, so a change to how a screen or the status panel is drawn can pass every replay and still
 // paint them wrongly.
 //
-//   node tools/compare-journeys.mjs <old build> <new build> [--random N] [--only text] [--jobs N] [--save directory]
+//   node tools/gates/compare-journeys.mjs <old build> <new build> [--random N] [--only text] [--jobs N] [--save directory]
 //     [--except left,top,width,height]
 //
 // A build is a checkout whose `npm run build` has been run. Both builds play every journey with the
@@ -24,7 +24,7 @@
 // in a one-player game started after a two-player game, and every replay passed. 7a296020 is the
 // build before that change and 0a201677 a build with the fault;
 //
-//   node tools/compare-journeys.mjs <7a296020> <0a201677> --only 'one player after two'
+//   node tools/gates/compare-journeys.mjs <7a296020> <0a201677> --only 'one player after two'
 //
 // reports 359 of 1163 presents different, the first at the one-player game's stage start. A journey
 // for a suspected fault should be tried the same way, on a build that has it: the same journey with
@@ -35,7 +35,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { encodeIndexedPng } from './indexed-png.mjs';
+import { encodeIndexedPng } from '../build/indexed-png.mjs';
 
 /** Steps (presents, boundaries, clock ticks and input waits) a script may wait for one condition. */
 const PATIENCE = 400_000;
@@ -1093,7 +1093,7 @@ const [oldRoot, newRoot] = args;
 
 if (oldRoot === undefined || newRoot === undefined) {
   console.error(
-    'Usage: node tools/compare-journeys.mjs <old build> <new build> [--random N] [--only text] [--jobs N] [--save directory]',
+    'Usage: node tools/gates/compare-journeys.mjs <old build> <new build> [--random N] [--only text] [--jobs N] [--save directory]',
   );
   process.exit(2);
 }

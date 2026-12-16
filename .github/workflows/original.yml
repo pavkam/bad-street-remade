@@ -6,7 +6,7 @@ on:
   push:
     paths:
       - 'tools/reference/**'
-      - 'tools/verify-reference.mjs'
+      - 'tools/gates/verify-reference.mjs'
       - 'tests/replays/observations.json'
       - 'tests/replays/random.json'
       - 'tests/fixtures/sound-frames.json'

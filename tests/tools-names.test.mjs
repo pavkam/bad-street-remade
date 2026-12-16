@@ -53,7 +53,7 @@ const scripts = [
     .map((name) => `tests/replays/${name}`),
 ];
 
-// A specifier with a ${} in it names a file the script makes itself (tools/build-page.mjs): not checked.
+// A specifier with a ${} in it names a file the script makes itself (tools/build/build-page.mjs): not checked.
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*)['"](\.{1,2}\/[^'"$]+)['"]/g;
 const PATH_LITERAL =
   /['"`]((?:assets|tests|tools|src|docs)\/[A-Za-z0-9_\-./]+\.[A-Za-z0-9]+)['"`]/g;

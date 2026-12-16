@@ -70,10 +70,10 @@ A stretch is a generator over the scene; it yields scheduling signals and perfor
 
 The beats of [`src/street.ts`](../src/street.ts): `arriveAt(scene, landmark, leaving?)` waits for a landmark and lets what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling`. The player enters before the first stretch; the engine does it.
 
-A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five entities (the player among them) and the street has room for two enemies at once (a motorcyclist takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped:
+A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five entities (the player among them) and the street has room for two enemies at once (a motorcyclist takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/gates/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped:
 
 ```js
-import { checkStreetArtwork } from './tools/artwork-check.mjs';
+import { checkStreetArtwork } from './tools/gates/artwork-check.mjs';
 import { FAMILIES } from './dist/game/actors/families.js';
 import { rolesOf } from './dist/game/actors/family-tables.js';
 

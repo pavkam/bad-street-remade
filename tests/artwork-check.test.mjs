@@ -10,10 +10,10 @@ import { mafioso } from '../dist/game/actors/mafioso/mafioso.js';
 import { motorcyclist } from '../dist/game/actors/motorcyclist/motorcyclist.js';
 import { basketBaller } from '../dist/game/actors/basket-baller/basket-baller.js';
 import { SIZE_MEASURES } from '../dist/game/entities/street-room.js';
-import { checkStreetArtwork, checkStreetEntry } from '../tools/artwork-check.mjs';
+import { checkStreetArtwork, checkStreetEntry } from '../tools/gates/artwork-check.mjs';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 
-// The development-time artwork and entity-slot check (tools/artwork-check.mjs). It changes
+// The development-time artwork and entity-slot check (tools/gates/artwork-check.mjs). It changes
 // nothing in play; these tests pin what it reports for the shipped streets and for small authored ones.
 const roles = rolesOf(FAMILIES);
 const artworkOf = (kind) => roles[kind];

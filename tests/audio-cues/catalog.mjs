@@ -79,7 +79,7 @@ export function nativePatchesFromArchive(instruments) {
 // The original-content hashes use byte-era note and duration codes. The browser only
 // receives named pitches, hertz, gate lengths and arranged bars from the build.
 export async function originalScoreRecords(root) {
-  const codec = await import(pathToFileURL(resolve(root, 'tools/score-codec.mjs')));
+  const codec = await import(pathToFileURL(resolve(root, 'tools/build/score-codec.mjs')));
   const { SoundCueId } = await import(
     pathToFileURL(resolve(root, 'dist/game/audio/sound-cues.js'))
   );

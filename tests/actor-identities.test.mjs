@@ -6,7 +6,7 @@ import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
 import { actorPoses, sharedPoses, spriteFiles } from '../dist/game/actors/sheets.js';
-import { shippedArtwork } from '../tools/shipped-artwork.mjs';
+import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
 import { moves as basketBaller } from '../dist/game/actors/basket-baller/moves.js';
 import { moves as granny } from '../dist/game/actors/granny/moves.js';
 import { moves as gorilla } from '../dist/game/actors/gorilla/moves.js';

@@ -12,9 +12,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { spriteFiles } from '../dist/game/actors/sheets.js';
-import { decodeIndexedPng, encodeIndexedPng } from '../tools/indexed-png.mjs';
-import { readPictureFolder } from '../tools/picture-folder.mjs';
-import { shippedArtwork } from '../tools/shipped-artwork.mjs';
+import { decodeIndexedPng, encodeIndexedPng } from '../tools/build/indexed-png.mjs';
+import { readPictureFolder } from '../tools/build/picture-folder.mjs';
+import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
 
 // A wrong picture file stops the build with the file's name and what is wrong with it. Each test
 // damages one file of a copy of assets/graphics and builds the artwork from the copy.

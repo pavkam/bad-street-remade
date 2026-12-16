@@ -16,7 +16,7 @@ import { actorPoses, SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
 import { ActorSize } from '../dist/game/entities/street-room.js';
 import { pictureRecord, spritesWithPictures } from '../dist/resources.js';
-import { pictureFolder, readPictureFolder } from '../tools/picture-folder.mjs';
+import { pictureFolder, readPictureFolder } from '../tools/build/picture-folder.mjs';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { startCast } from './adapters/play-stage.mjs';

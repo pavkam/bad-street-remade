@@ -1,6 +1,6 @@
 // Compares two builds of the game under injected impacts and signals.
 //
-//   node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns] [--new-unit field=N]... [--dropped-field name]...
+//   node tools/gates/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns] [--new-unit field=N]... [--dropped-field name]...
 //
 // --dropped-field name: a field the new build no longer has (a value that moved into a part, a counter
 // that went). It is left out of every row of both builds and named in the result, so the baseline build
@@ -701,7 +701,7 @@ const [oldDirectory, newDirectory, ...options] = process.argv.slice(2);
 
 if (!oldDirectory || !newDirectory) {
   console.error(
-    'Usage: node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns] [--new-unit field=N] [--dropped-field name]',
+    'Usage: node tools/gates/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns] [--new-unit field=N] [--dropped-field name]',
   );
   process.exit(2);
 }
