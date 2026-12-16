@@ -51,11 +51,7 @@ if (option === '--write') {
 } else if (option === '--case') {
   for (const [key, record] of Object.entries(records)) {
     console.log(key, record.renders, 'renders', record.holds.length, 'holds');
-    console.log(
-      record.holds
-        .map(([at, count, , cells]) => `from ${at} x${count} ${cells.join(',')}`)
-        .join('\n'),
-    );
+    console.log(record.holds.join('\n'));
   }
 } else {
   assert.deepEqual(
