@@ -4,13 +4,13 @@ import { requiredAt, requiredNamed } from '../encoding.js';
 import { PlayingPart, type VoiceSignal, type VoiceState } from './part.js';
 import { type GameSpeaker, SpeakerMixer } from './speaker.js';
 
-/** Music tracks come first, then the effect tracks; each group has one track per voice. */
-const VOICES = 3;
-const FIRST_EFFECT_TRACK = VOICES;
+/** The score has three voices; each has a music track and an effect track. */
+type Voice = 0 | 1 | 2;
+
+type Voices<T> = readonly [T, T, T];
+
 /** Voices step from the highest so the lead voice, which the others follow, advances last. */
-const VOICE_STEP_ORDER = [2, 1, 0] as const;
-/** The music's first track is the lead the other voices follow. */
-const MUSIC_LEAD_TRACK = 0;
+const VOICE_STEP_ORDER = [2, 1, 0] as const satisfies readonly Voice[];
 /** Audio ticks run this many sequencer steps. */
 const STEPS_PER_TICK = 2;
 const STEPS_PER_MUSIC_FADE = 8;
@@ -92,12 +92,8 @@ function voiceOf(instruments: ScoreInstruments, patch: string): PlayingPart {
   return new PlayingPart(instrument);
 }
 
-function openingParts(instruments: ScoreInstruments): PlayingPart[] {
-  return [...titleParts(instruments), ...parkedVoices(instruments)];
-}
-
 /** The music's own parts, each started at its authored entrance into the final refrain. */
-function titleParts(instruments: ScoreInstruments): PlayingPart[] {
+function titleParts(instruments: ScoreInstruments): Voices<PlayingPart> {
   const music = soundCue(SoundCueId.StreetTheme);
   const voice = (patch: string): PlayingPart => voiceOf(instruments, patch);
 
@@ -126,11 +122,17 @@ function titleParts(instruments: ScoreInstruments): PlayingPart[] {
     return player.resume(start.state);
   });
 
-  return parts;
+  const [lead, second, third, ...others] = parts;
+
+  if (lead === undefined || second === undefined || third === undefined || others.length > 0) {
+    throw new Error(`The street theme has ${String(parts.length)} parts, not three voices`);
+  }
+
+  return [lead, second, third];
 }
 
 /** A first effect beginning with a hold inherits these three distinct parked voices. */
-function parkedVoices(instruments: ScoreInstruments): PlayingPart[] {
+function parkedVoices(instruments: ScoreInstruments): Voices<PlayingPart> {
   const voice = (patch: string): PlayingPart => voiceOf(instruments, patch);
 
   return [
@@ -163,6 +165,10 @@ function parkedVoices(instruments: ScoreInstruments): PlayingPart[] {
   ];
 }
 
+function newSignal(): VoiceSignal {
+  return { frequencyHz: 0, triggered: false };
+}
+
 function priorityOf(cue: SoundCueId): number {
   return requiredNamed(CUE_PRIORITIES, cue);
 }
@@ -178,17 +184,12 @@ export class ScorePlayer {
   readonly speaker: SpeakerMixer = new SpeakerMixer(this);
   speakerVoiceCursor = 0;
 
-  readonly tracks = openingParts(SCORE_INSTRUMENTS);
+  /** The music's parts, one per voice; the first is the lead the other voices follow. */
+  readonly music = titleParts(SCORE_INSTRUMENTS);
+  /** The effects' parts, one per voice. */
+  readonly effects = parkedVoices(SCORE_INSTRUMENTS);
 
-  /** The music's lead voice, whose pitch the other voices' parts follow. */
-  private get leadTrack(): PlayingPart {
-    return requiredAt(this.tracks, MUSIC_LEAD_TRACK);
-  }
-
-  readonly signals: VoiceSignal[] = Array.from({ length: VOICES }, () => ({
-    frequencyHz: 0,
-    triggered: false,
-  }));
+  readonly signals: Voices<VoiceSignal> = [newSignal(), newSignal(), newSignal()];
 
   private resumeDelay = EFFECT_RELEASE_STEPS;
   private fadeSteps = 0;
@@ -266,7 +267,8 @@ export class ScorePlayer {
         const effect = soundCue(cue);
 
         for (const [voice, part] of effect.parts.entries()) {
-          const track = requiredAt(this.tracks, FIRST_EFFECT_TRACK + voice);
+          // A cue's part count is its own data, so this index is checked.
+          const track = requiredAt(this.effects, voice);
 
           track.stop();
           track.start(effect, part);
@@ -276,16 +278,16 @@ export class ScorePlayer {
       }
     }
 
-    const first = music ? 0 : FIRST_EFFECT_TRACK;
-    const { leadTrack } = this;
+    const parts = music ? this.music : this.effects;
+    const [leadTrack] = this.music;
     let hadActivePart = false;
     let stillPlaying = false;
 
     for (const voice of VOICE_STEP_ORDER) {
-      const part = requiredAt(this.tracks, first + voice);
+      const part = parts[voice];
 
       hadActivePart ||= part.active;
-      part.advance(SCORE_INSTRUMENTS, leadTrack, requiredAt(this.signals, voice));
+      part.advance(SCORE_INSTRUMENTS, leadTrack, this.signals[voice]);
       stillPlaying ||= part.active;
     }
 
