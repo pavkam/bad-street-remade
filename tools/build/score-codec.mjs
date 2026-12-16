@@ -352,6 +352,23 @@ export function parseCue(file, text, patches) {
     );
   }
 
+  const patterns = [...phrases.values()].map((phrase) => phrase.events);
+  const hasNotes = (commands) =>
+    commands.some(
+      (command) =>
+        command.kind === 'playPattern' &&
+        patterns[command.pattern].some(
+          (event) => event.kind === 'note' && event.spelling !== 'hold',
+        ),
+    );
+
+  // The speaker plays the first and the third voice; a cue written on the second alone would be silent.
+  if (tracks.length > 1 && hasNotes(tracks[1]) && !tracks.some((t, i) => i !== 1 && hasNotes(t))) {
+    throw new Error(
+      `${file}: only the second track has notes, and the speaker never plays the second track: write them on the first or the third`,
+    );
+  }
+
   // The voices a cue does not write are silent: the first track is the first voice, and so on.
   for (let voice = tracks.length; voice < 3; voice += 1) {
     tracks.push([{ kind: 'stop' }]);
