@@ -4,7 +4,7 @@ import type { ScreenLabels } from './screen-labels.js';
 import type { ScreenLine } from './screen-text.js';
 
 /** A run of glyphs a screen shows: where it starts, which glyphs, and the colour they are drawn in. */
-export interface ShownText {
+interface ShownText {
   readonly place: TextPlace;
   readonly tiles: readonly number[];
   readonly colour: SceneColor;

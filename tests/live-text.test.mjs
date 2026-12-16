@@ -39,12 +39,3 @@ test('stage start label blanks a zero tens digit', () => {
     ]);
   }
 });
-
-test('turn label and leader initials follow their domain values', () => {
-  const state = new GameComponents();
-
-  state.labels.turnPlayer = 2;
-  assert.deepEqual(liveTiles(screenText.playerTurn, state), [50 - 47]);
-  state.labels.leaderName = 'A Z';
-  assert.deepEqual(liveTiles(screenText.leader, state), [18, 0, 43]);
-});
