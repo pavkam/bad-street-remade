@@ -1,5 +1,5 @@
 import { FAMILIES } from './families.js';
-import { type ActorSheets, sheetsOf } from './family-tables.js';
+import { type ActorSheets, sheetsOf } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { Pose } from './shared/pose-sheet.js';
 

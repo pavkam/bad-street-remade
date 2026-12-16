@@ -12,9 +12,9 @@ import type { GameInput } from '../input.js';
 import type { DemoPlayer } from '../lobby/demo.js';
 import type { PlayerScore } from '../score.js';
 import type { PlayerSession } from '../players.js';
-import type { ActorRoster } from './registry.js';
+import type { ActorRoster } from './roster.js';
 import type { PurseBonus } from './granny.js';
-import type { ActorSheets, RoleDefinition } from './family-tables.js';
+import type { ActorSheets, RoleDefinition } from './cast.js';
 import type { InteractionDefinition, InteractionId } from './interactions.js';
 
 /**

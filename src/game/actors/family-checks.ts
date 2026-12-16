@@ -9,7 +9,7 @@ import score from '../audio/compiled-score.js';
 import { CUE_PRIORITIES, SoundCueId } from '../audio/sound-cues.js';
 import type { InteractionId } from './interactions.js';
 import type { ActorFamily, FamilyKind } from './families.js';
-import { type ActorSheets, sheetsOf } from './family-tables.js';
+import { type ActorSheets, sheetsOf } from './cast.js';
 
 /** The parts a fighter's shared reactions and walks show, which its sheet declares as reaction roles. */
 const FIGHTER_ROLES = ['stance', 'walkSecond', 'walkThird', 'recoil', 'grounded', 'reel'] as const;

@@ -5,7 +5,7 @@ import type { ActorKind } from './kinds.js';
 import type { PoseSheet } from './shared/pose-sheet.js';
 import type { FamilySounds } from '../audio/cue-book.js';
 import type { HitDefinition, InteractionId } from './interactions.js';
-import type { ActorClass } from './registry.js';
+import type { ActorClass } from './roster.js';
 import { basketBaller } from './basket-baller.js';
 import { bomb } from './bomb.js';
 import { bulldog } from './bulldog.js';

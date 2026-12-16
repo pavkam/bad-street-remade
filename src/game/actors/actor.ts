@@ -2,8 +2,9 @@ import { requiredNamed } from '../required.js';
 import { ActorSize, isSize } from '../playfield/actor-size.js';
 import type { RoomRequest } from '../streets/street-room.js';
 import type { InteractionId } from './interactions.js';
-import { poseOf } from './pose-ref.js';
-import type { PoseRef } from './shared/pose-sheet.js';
+import type { ActorSheets } from './cast.js';
+import { fightCloudSheet } from './shared/fight-cloud.js';
+import type { Pose, PoseRef } from './shared/pose-sheet.js';
 import {
   toFractions,
   UNITS_PER_COLUMN,
@@ -19,8 +20,6 @@ import {
   partnerOf,
   type Slot,
 } from '../playfield/slots.js';
-import { PassCount } from './action-script.js';
-import type { ReactionPhase } from './reactions.js';
 import { ButtonSet } from '../input.js';
 import {
   ActorDirection,
@@ -47,7 +46,7 @@ import type { SoundCueId } from '../audio/sound-cues.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../playfield/landmarks.js';
 import { refreshAction } from './action-cycle.js';
 import { step } from './shared/frames.js';
-import { ActorEngine } from './actor-engine.js';
+import { ActorEngine, PassCount, type ReactionPhase } from './actor-engine.js';
 
 export type { ActorServices, ActorUpdate } from './actor-engine.js';
 
@@ -614,4 +613,32 @@ export abstract class Actor extends ActorEngine {
   protected unknownStart(mode: SpawnBehavior): never {
     throw new RangeError(`The ${this.state.role ?? 'actor'} has no start named '${mode}'`);
   }
+}
+
+/** The poses that belong to no kind: any actor may show them. */
+const sharedPoses: ReadonlySet<Pose> = new Set(Object.values(fightCloudSheet.poses));
+
+/**
+ * The pose a step shows on an actor wearing the sheet of `kind`: a pose object is shown as it
+ * is, a reaction role is the pose that sheet gives that part. A move table that several kinds play
+ * must name parts, so a pose object of another sheet (except a pose of a shared sheet) is refused: it would show another kind's picture and hurt box.
+ */
+export function poseOf(ref: PoseRef, kind: ActorKind, sheets: ActorSheets): Pose {
+  if (typeof ref === 'string') {
+    const found = sheets.poses[kind]?.reactions[ref];
+
+    if (found === undefined) {
+      throw new RangeError(`Kind ${kind} has no ${ref} pose`);
+    }
+
+    return found;
+  }
+
+  if (sheets.sheetOfPose.get(ref) !== kind && !sharedPoses.has(ref)) {
+    throw new RangeError(
+      `Kind ${kind} cannot show a pose of kind ${String(sheets.sheetOfPose.get(ref))}: the move needs a reaction role`,
+    );
+  }
+
+  return ref;
 }

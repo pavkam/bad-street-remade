@@ -6,7 +6,7 @@ import { worldCoordinate, wrapPage } from '../playfield/coordinates.js';
 
 import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose, PoseGeometry } from '../actors/shared/pose-sheet.js';
-import type { ActorRoster } from '../actors/registry.js';
+import type { ActorRoster } from '../actors/roster.js';
 import { heldStanding, Interruption, type Slot, type Slots } from './slots.js';
 
 /*

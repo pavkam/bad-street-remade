@@ -13,8 +13,8 @@ import { ActionLock, PLAYER_SLOT, type Slot, type Slots } from '../playfield/slo
 
 import { requiredNamed } from '../required.js';
 
-import type { RoleDefinition } from './family-tables.js';
-import type { ActorRoster } from './registry.js';
+import type { RoleDefinition } from './cast.js';
+import type { ActorRoster } from './roster.js';
 import { ActorKind } from './kinds.js';
 
 /** The street's answer to a request for room: the standing granted, or none and what a denied spawn does. */

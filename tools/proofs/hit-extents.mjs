@@ -5,7 +5,7 @@
 import { actorPoses } from '../../dist/game/actors/sheets.js';
 import { UNINITIALIZED_POSE_GEOMETRY } from '../../dist/game/playfield/geometry.js';
 import { FAMILIES } from '../../dist/game/actors/families.js';
-import { interactionsOf } from '../../dist/game/actors/family-tables.js';
+import { interactionsOf } from '../../dist/game/actors/cast.js';
 
 const poses = [UNINITIALIZED_POSE_GEOMETRY];
 

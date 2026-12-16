@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
-import { interactionsOf, rolesOf } from '../dist/game/actors/family-tables.js';
+import { interactionsOf, rolesOf } from '../dist/game/actors/cast.js';
 import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { startCast } from './adapters/play-stage.mjs';

@@ -15,7 +15,7 @@ import { ActorSize } from '../playfield/actor-size.js';
 import type { ActorInteraction } from './actor.js';
 import type { ActorFamily, FamilyKind } from './families.js';
 import type { HitDefinition } from './interactions.js';
-import type { ActorClass } from './registry.js';
+import type { ActorClass } from './roster.js';
 import {
   type FighterPoses,
   type Pose,
