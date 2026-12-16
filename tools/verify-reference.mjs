@@ -138,6 +138,13 @@ try {
       assert.deepEqual(draws, frozenRandom[id], `${id}: independent random requests changed`);
     }
 
+    // The cue cells and the passes of the main loop, frame by frame (tests/replays/sound-frames.mjs).
+    assert.deepEqual(
+      captures.sound,
+      JSON.parse(readFileSync(join(candidate, 'tests/fixtures/sound-frames.json'), 'utf8')),
+      'independent sound observations changed',
+    );
+
     const { verifyCandidate } = await import(
       pathToFileURL(join(candidate, 'tools/reference/compare-candidate.mjs')).href
     );
