@@ -1,6 +1,6 @@
 import type { EntityPool } from '../entities/pool.js';
 import { Encounter, type EncounterContext, type EncounterState } from '../streets/encounter.js';
-import type { Street } from '../streets/street.js';
+import { restartAt, type Street } from '../streets/street.js';
 import type { PlayerSession } from '../session/players.js';
 
 /** What the stage director needs of the game: the entity timeouts, the streets and what an encounter reads. */
@@ -54,13 +54,15 @@ export class StageDirector {
     const street = this.game.streets.find((candidate) => candidate.id === streetId);
 
     // A street the game does not list, or a restart point it does not have, is no stage.
-    if (!street?.checkpoints[checkpoint]) {
+    const restart = street && restartAt(street, checkpoint);
+
+    if (!restart) {
       this.running = null;
 
       return false;
     }
 
-    this.running = new Encounter(this.game.encounters, street, checkpoint);
+    this.running = new Encounter(this.game.encounters, street, restart.index);
 
     return true;
   }

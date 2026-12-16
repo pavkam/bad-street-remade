@@ -128,10 +128,17 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
       assert.equal(game.session.active.stageNumber, 10);
     }
 
-    // A restart point the street does not have is an error, not another street's penalty.
+    // A restart point the street does not have is an error, not another street's penalty; street 6
+    // alone is entered at a third one, after street 5 or 10 (tests/clear-delay-death.test.mjs).
     const game = new GameComponents();
 
     Object.assign(game.session.active, { streetId: variant, checkpoint: restartPoints.length });
-    assert.throws(() => game.session.startStageClock(), RangeError);
+
+    if (variant === 6) {
+      game.session.startStageClock();
+      assert.equal(game.session.clock.secondsRemaining, seconds - 40);
+    } else {
+      assert.throws(() => game.session.startStageClock(), RangeError);
+    }
   }
 });

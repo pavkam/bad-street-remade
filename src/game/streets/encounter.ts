@@ -1,3 +1,4 @@
+import { restartAt } from './street.js';
 import { ActorSize, isSize } from '../entities/street-room.js';
 import type { EntityAssets } from '../entities/assets.js';
 import { EntityKind } from '../entities/kinds.js';
@@ -136,7 +137,12 @@ export class Encounter extends Script<boolean> {
 
   /** Earns the next restart point: the checkpoint is the player's, not the street's. */
   advanceCheckpoint(): void {
-    this.game.session.active.checkpoint++;
+    const player = this.game.session.active;
+    const restart = restartAt(this.street, player.checkpoint);
+
+    // The next one after the checkpoint the stage opened as, which is not the player's number when
+    // that was a restart point the street does not list (see `restartAt`).
+    player.checkpoint = (restart?.index ?? player.checkpoint) + 1;
   }
 
   private spawnPlayer(): ScriptSignal {
