@@ -6,7 +6,7 @@ import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toSubpixels, wrapStep } from '../entities/coordinates.js';
 import { type Entity, heldArtwork, linkedOf } from '../entities/pool.js';
-import { ActionScript } from './action-script.js';
+import { ActionScript, PassCount } from './action-script.js';
 import { type ReactionPhase, Reactions } from './reactions.js';
 import { ButtonSet } from '../input/control-button.js';
 import {
@@ -435,6 +435,11 @@ export abstract class Actor {
    */
   setInterruption(interruption: Interruption): void {
     this.state.actionMode = interruption;
+  }
+
+  /** The passes of a counted stretch that belongs to one place in one action (see PassCount). */
+  countedPasses(passes: number): PassCount {
+    return new PassCount(passes);
   }
 
   /** Whether another pass of a counted stretch follows, after `passes` passes in all (see ActionScript). */
