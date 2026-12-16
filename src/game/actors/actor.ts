@@ -1,10 +1,10 @@
-import { requiredNamed, signedByte } from '../encoding.js';
+import { asSigned, requiredNamed } from '../encoding.js';
 import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork-rules.js';
 import type { ActorContext } from './context.js';
 import type { InteractionId } from './interactions.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
-import { toSubpixels, wrapStep } from '../entities/coordinates.js';
+import { toFractions, wrapStep } from '../entities/coordinates.js';
 import { type Entity, heldArtwork, linkedOf } from '../entities/pool.js';
 import { ActionScript } from './action-script.js';
 import { type ReactionPhase, Reactions } from './reactions.js';
@@ -169,7 +169,7 @@ export abstract class Actor {
     if (frame.motion === 'stop') {
       this.state.motionUpdatesLeft = undefined;
     } else if (frame.motion !== 'preserve') {
-      this.state.motionSpeed = toSubpixels(frame.motion.speed) * this.state.direction;
+      this.state.motionSpeed = toFractions(frame.motion.speed) * this.state.direction;
       this.state.motionUpdatesLeft = MotionUpdates.Continuous;
     }
 
@@ -302,7 +302,7 @@ export abstract class Actor {
       facing === Facing.Right
         ? spawn.xOffset
         : wrapPage(heldArtwork(this.state).width - spawn.xOffset - heldArtwork(created).width);
-    const signed = signedByte(offset);
+    const signed = asSigned(offset);
 
     created.x = worldCoordinate(this.state.x + signed);
     created.y = wrapPage(this.state.y + spawn.yOffset);

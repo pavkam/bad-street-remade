@@ -1,4 +1,4 @@
-import { BYTE_MASK, signedByte } from '../encoding.js';
+import { asSigned, BYTE_MASK } from '../encoding.js';
 
 /*
  * The wrap rules of positions. A position quantity (a pose anchor, an artwork width, a projected
@@ -14,16 +14,16 @@ import { BYTE_MASK, signedByte } from '../encoding.js';
  */
 
 /** Speeds and the fractional part of x are kept in 256ths of a world unit (a unit fraction). */
-const SUBPIXELS_PER_UNIT = 256;
+const FRACTIONS_PER_UNIT = 256;
 
 /** A speed in world units per tick as stored on an entity (`motionSpeed`). */
-export function toSubpixels(units: number): number {
-  return units * SUBPIXELS_PER_UNIT;
+export function toFractions(units: number): number {
+  return units * FRACTIONS_PER_UNIT;
 }
 
-/** World units from a stored subpixel quantity (`motionSpeed` or `xFraction`). */
-export function fromSubpixels(subpixels: number): number {
-  return subpixels / SUBPIXELS_PER_UNIT;
+/** World units from a stored fraction quantity (`motionSpeed` or `xFraction`). */
+export function fromFractions(fractions: number): number {
+  return fractions / FRACTIONS_PER_UNIT;
 }
 
 /**
@@ -33,7 +33,7 @@ export function fromSubpixels(subpixels: number): number {
  * step, except that a negative step moves one unit less far (see `pendingStepDistance`).
  */
 export function wrapStep(value: number): number {
-  return signedByte(value & BYTE_MASK);
+  return asSigned(value & BYTE_MASK);
 }
 
 /**
