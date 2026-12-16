@@ -1,0 +1,14 @@
+import { type GorillaShared, newGorillaShared } from './gorilla/shared.js';
+
+/**
+ * Values that all actors of a kind share, one record for the game. Each part is declared in its own
+ * family's folder, which says what the family shares and why; a family's code reads only its part.
+ */
+export interface SharedByKind {
+  readonly gorilla: GorillaShared;
+}
+
+/** The shared values of a new game. */
+export function newSharedByKind(): SharedByKind {
+  return { gorilla: newGorillaShared() };
+}

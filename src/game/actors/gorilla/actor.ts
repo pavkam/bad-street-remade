@@ -186,11 +186,11 @@ export class GorillaActor extends CombatantActor {
   }
 
   enableLinkedCommandBypass(): void {
-    this.game.entities.linkedCommandBypass = true;
+    this.game.sharedByKind.gorilla.linkedCommandBypass = true;
   }
 
   disableLinkedCommandBypass(): void {
-    this.game.entities.linkedCommandBypass = false;
+    this.game.sharedByKind.gorilla.linkedCommandBypass = false;
   }
 
   /** The gorilla's blow lands as it touches down: the frame shakes briefly. */
