@@ -7,7 +7,7 @@ import { karateGuy } from '../game/actors/karate/karate.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { scalper } from '../game/actors/scalper/scalper.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
-import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import type { StreetDefinition } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 import {
@@ -40,21 +40,21 @@ export type FourthStreetEntry = 'opening' | 'second-encounter' | 'final-encounte
 // Each landmark is named for the encounter it releases. The opening, the second encounter
 // and the final stretch each have their own run of landmarks.
 const landmarks = {
-  grannyAndGorilla: { at: { percent: 21.19 } },
-  gorillaAmbush: { at: { percent: 25.42 } },
-  bulldogAmbush: { at: { percent: 29.66 } },
-  secondGrannyAndGorilla: { at: { percent: 33.9 } },
-  lastGorillaBeforeKarate: { at: { percent: 38.14 } },
-  karateFight: { at: { percent: 42.8 } },
-  bulldogAndGranny: { at: { percent: 63.56 } },
-  marginMafioso: { at: { percent: 67.8 } },
-  bulldogAndSlowMafioso: { at: { percent: 78.39 } },
-  fattyFight: { at: { percent: 82.2 } },
-  finalGranny: { at: { percent: 88.98 } },
-  slowMafiosoWave: { at: { percent: 93.22 } },
-  finalMarginMafioso: { at: { percent: 95.34 } },
-  finalFatty: { at: { percent: 97.46 } },
-} as const satisfies Record<string, StreetLandmark>;
+  grannyAndGorilla: 21.19,
+  gorillaAmbush: 25.42,
+  bulldogAmbush: 29.66,
+  secondGrannyAndGorilla: 33.9,
+  lastGorillaBeforeKarate: 38.14,
+  karateFight: 42.8,
+  bulldogAndGranny: 63.56,
+  marginMafioso: 67.8,
+  bulldogAndSlowMafioso: 78.39,
+  fattyFight: 82.2,
+  finalGranny: 88.98,
+  slowMafiosoWave: 93.22,
+  finalMarginMafioso: 95.34,
+  finalFatty: 97.46,
+} as const;
 
 const opening: Stretch = function* (scene) {
   yield scene.spawn(mafioso.cast, 'Opening rush', rushFromLeft);

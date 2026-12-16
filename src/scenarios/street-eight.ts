@@ -4,7 +4,7 @@ import { granny } from '../game/actors/granny/granny.js';
 import { karateGuy } from '../game/actors/karate/karate.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { scalper } from '../game/actors/scalper/scalper.js';
-import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import type { StreetDefinition } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 import {
@@ -34,13 +34,13 @@ export const eighthStreet = {
 export type EighthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 
 const landmarks = {
-  bulldogAmbush: { at: { percent: 31.61 } },
-  grannyAndRepeatedMafiosi: { at: { percent: 37.36 } },
-  karateFight: { at: { percent: 45.98 } },
-  repeatedMafioso: { at: { percent: 68.97 } },
-  karatePairFight: { at: { percent: 80.46 } },
-  karateTrio: { at: { percent: 94.83 } },
-} as const satisfies Record<string, StreetLandmark>;
+  bulldogAmbush: 31.61,
+  grannyAndRepeatedMafiosi: 37.36,
+  karateFight: 45.98,
+  repeatedMafioso: 68.97,
+  karatePairFight: 80.46,
+  karateTrio: 94.83,
+} as const;
 
 const opening: Stretch = function* (scene) {
   yield scene.spawn(karateGuy.cast, 'Opening karate guy');
