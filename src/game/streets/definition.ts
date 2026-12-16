@@ -15,7 +15,7 @@ export type ScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';
 export type StrikeFamily = 'combination' | 'repeated' | 'rising' | 'heldLinked' | 'jumpKick';
 
 /** What the player's attack buttons do on a street. */
-export interface PlayerStrikes {
+export interface StreetStrikes {
   readonly family: StrikeFamily;
   /** Whether the street lets the player sweep (the attack button with left held). */
   readonly sweep: boolean;
@@ -33,10 +33,10 @@ export interface StreetDefinition {
    */
   readonly fastMomentum: boolean;
   /**
-   * The strikes the player has here; none on a street where the attack buttons only recover or
-   * react (the startup street, before the first playable one).
+   * The strikes the player has here; undefined on a street where the attack buttons only recover
+   * or react (the startup street). Stated on every street, so that one cannot be left out by mistake.
    */
-  readonly strikes?: PlayerStrikes;
+  readonly strikes: StreetStrikes | undefined;
   /** The picture it draws, how far it scrolls and where it restarts. */
   readonly scenery: StreetScenery;
   readonly colors: StreetPalette;
