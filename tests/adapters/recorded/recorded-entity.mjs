@@ -90,9 +90,9 @@ const TO_BYTE = {
   // The table is the built-in FAMILIES' in their order; a game with other families is not mapped.
   interactionDescriptor: (hit) => (hit === undefined ? 0 : recordedHitIndex(hit)),
   // The target was recorded as its slot number, 255 for none.
-  targetSlot: (target) => (target === undefined ? 255 : target.slot),
+  targetSlot: (target) => (target === undefined ? 255 : target.index),
   // The link was recorded as a slot number (a scalper's count shared the byte; see linkTo).
-  linkedSlot: (linked) => linked.slot,
+  linkedSlot: (linked) => linked.index,
 };
 const FROM_BYTE = {
   // Variant 2 is the speech bubble's picture and a transformed actor's wide one: the role tells which.
@@ -116,8 +116,8 @@ const FROM_BYTE = {
 // Storage that nothing read and that was removed; the fixtures were recorded without it (see
 // docs/evidence/removed-actor-routines.md), so the adapter leaves it out of every record it presents.
 const REMOVED_FIELDS = [
-  // The entity's own slot number is new; the fixtures never recorded it.
-  'slot',
+  // The slot's own number is new; the fixtures never recorded it.
+  'index',
   // The prop's line count was one flag on the renderer (adapters/recorded/prop-doubled-lines.mjs).
   'doubledLines',
   // The scalper's count of encounters had no field of its own; it shared the link's byte.
@@ -174,7 +174,7 @@ const PART_FIELDS = {
 // The record's fields in the order the recordings hold them, under the names the record had before
 // what was last seen became one value (`seen`).
 const FIELD_ORDER = [
-  'slot',
+  'index',
   'blowDirection',
   'role',
   'timeoutStepsLeft',
@@ -367,7 +367,7 @@ function poolFieldsWithShared(pool, shared) {
 
     // The recordings hold the player's slot, which is the first one (docs/evidence/removed-actor-routines.md).
     if (field === 'items') {
-      fields.push(['playerEntitySlot', pool.player.slot]);
+      fields.push(['playerEntitySlot', pool.player.index]);
     }
 
     for (const name of SHARED_AFTER[field] ?? []) {
@@ -419,7 +419,7 @@ export function recordedError(message) {
   // A kind named in a message was a number in the original ("Kind gorilla-attack has no stance pose" was "Kind 8 ...").
   return (
     message
-      .replaceAll('entity kind undefined', 'entity kind 255')
+      .replaceAll('actor kind undefined', 'entity kind 255')
       // A fighter's size was read off its artwork once (a place freed in the middle of its script has neither).
       .replace('The actor holds no size', 'The actor holds no artwork')
       // Every class worded a start it does not know like this before `Actor.unknownStart` named the kind too.
@@ -468,14 +468,14 @@ export function setRecordedMotion(entity, rate, movingLeft) {
  */
 export function trackStoppedHeading(motion) {
   const setFacing = motion.setFacing.bind(motion);
-  const stop = motion.stopEntityHorizontalMotion.bind(motion);
+  const stop = motion.stopHorizontalMotion.bind(motion);
 
   motion.setFacing = (entity, mirrored) => {
     setFacing(entity, mirrored);
     entity[STOPPED_HEADING] = entity.direction === -1;
   };
 
-  motion.stopEntityHorizontalMotion = (entity) => {
+  motion.stopHorizontalMotion = (entity) => {
     if (entity.motion.speed !== 0) {
       entity[STOPPED_HEADING] = entity.motion.speed < 0;
     }

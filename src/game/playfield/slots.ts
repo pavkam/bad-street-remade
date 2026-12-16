@@ -1,15 +1,15 @@
 import type { ActorSpawn } from '../actors/entry.js';
 import { ActorSize, SIZE_MEASURES, type Standing, standingOf } from './actor-size.js';
-import { EntityKind } from '../actors/kinds.js';
+import { ActorKind } from '../actors/kinds.js';
 import { ActorDirection, BoundaryMode, Facing, type MotionFrames } from './motion-rules.js';
 import { requiredAt } from '../required.js';
 import { GameParameters } from '../parameters.js';
-import { standingRow } from './playfield.js';
+import { standingRow } from './landmarks.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose } from '../actors/sheets.js';
 
-/** Slots in the entity pool: the player's and the other actors'. */
-export const ENTITY_CAPACITY = 5;
+/** How many actors the street holds at once: the player and four others. */
+export const SLOT_COUNT = 5;
 
 /**
  * The slot the player stands in. The player only ever stands in the first slot; between the player's
@@ -24,11 +24,11 @@ export const PLAYER_SLOT = 0;
 export const MAX_ROOM_HOLDERS = 2;
 
 /**
- * What the player last saw of an entity: the values the last render step committed. They are written
+ * What the player last saw of an actor: the values the last render step committed. They are written
  * together (the snapshot of the geometry and the projection of the positions) and read by the hits,
  * the placement and the drawing instead of the actor's fresh choice, so an actor that changes its
  * pose, facing or position during an update is judged by what was drawn until the next render step.
- * A launched entity has seen nothing yet, so it carries the last occupant of its slot.
+ * A launched actor has seen nothing yet, so it carries the last occupant of its slot.
  */
 export interface Seen {
   /** `shownPose` as it was at the start of the update. */
@@ -110,16 +110,16 @@ export interface Timeout {
 }
 
 /** The size and place an actor holds; an actor in a free slot has none and cannot be measured. */
-export function heldStanding(actor: Entity): Standing {
-  if (actor.standing === undefined) {
+export function heldStanding(slot: Slot): Standing {
+  if (slot.standing === undefined) {
     throw new RangeError('The actor holds no size');
   }
 
-  return actor.standing;
+  return slot.standing;
 }
 
 /**
- * How long a new actor waits before it acts, in frames (`Entity.actionLockTicks`, counted down once
+ * How long a new actor waits before it acts, in frames (`Slot.actionLockTicks`, counted down once
  * a frame): a prop or a bubble waits one, so it anchors the street's first band of lines on its
  * first update; an actor another actor makes waits two, and while it waits it does nothing, not
  * even advance its animation (`isLocked`); every other actor acts at once.
@@ -127,21 +127,21 @@ export function heldStanding(actor: Entity): Standing {
 export const ActionLock = { None: 0, Prop: 1, MadeByActor: 2 } as const;
 
 /** Whether the actor does nothing yet, not even advance its animation: another actor made it. */
-export function isLocked(actor: Entity): boolean {
-  return actor.actionLockTicks >= ActionLock.MadeByActor;
+export function isLocked(slot: Slot): boolean {
+  return slot.actionLockTicks >= ActionLock.MadeByActor;
 }
 
 /**
  * Whether the actor has had its first update since it was made or placed: only then does a prop
  * anchor the first band of the street's lines (the renderer asks).
  */
-export function hasActed(actor: Entity): boolean {
-  return actor.actionLockTicks === ActionLock.None;
+export function hasActed(slot: Slot): boolean {
+  return slot.actionLockTicks === ActionLock.None;
 }
 
 /** The width of the picture of the size an actor holds, in world units. */
-export function heldWidth(actor: Entity): number {
-  return SIZE_MEASURES[heldStanding(actor).size].width;
+export function heldWidth(slot: Slot): number {
+  return SIZE_MEASURES[heldStanding(slot).size].width;
 }
 
 /**
@@ -176,10 +176,14 @@ export const HoldState = {
 
 export type HoldState = (typeof HoldState)[keyof typeof HoldState];
 
-/** Everything the game knows about one on-screen actor: the pool holds five of them. */
-export interface Entity {
-  /** The entity's place in the pool (its index in `items`). */
-  readonly slot: number;
+/**
+ * One of the five places an actor can take in the street, and everything the game knows of the actor in it.
+ * The slot stays when its actor leaves: a free one keeps the last values, and whoever holds a slot as its
+ * target or partner means the actor that stands there now.
+ */
+export interface Slot {
+  /** The slot's place in `items`. */
+  readonly index: number;
   /**
    * Whether a prop-sized actor's picture is drawn with each row on two lines. A prop's arrival
    * sets it; the actors that fly (bomb, heart, banana) clear it for themselves.
@@ -187,8 +191,8 @@ export interface Entity {
   doubledLines: boolean;
   /** The blow that last struck this actor, and where its attacker stood; see `Blow`. */
   blow: Blow;
-  /** An EntityKind or a kind registered beside the built-in ones; a free slot has none. */
-  role: EntityKind | undefined;
+  /** An ActorKind or a kind registered beside the built-in ones; a free slot has none. */
+  role: ActorKind | undefined;
   /** The actor's timer and whether it has run out; see `Timeout`. */
   timeout: Timeout;
   health: number;
@@ -216,11 +220,11 @@ export interface Entity {
   onFloorRow: boolean;
   /** The spawn the actor came by: an enemy that enters from two edges has one for each. */
   spawn: ActorSpawn | undefined;
-  /** What the last render step left of this entity: what the hits and placement read. */
+  /** What the last render step left of this actor: what the hits and placement read. */
   seen: Seen;
   /**
-   * The pose the entity draws now, resolved from `selectedPose` when its frame phase is pending, or
-   * undefined while nothing is selected. The drawing compares it by identity: a pose is one object.
+   * The pose the actor draws now, resolved from `selectedPose` when its frame phase is pending, or
+   * undefined while nothing is selected. The drawing compares it by idactor: a pose is one object.
    * A new actor wears the pose its slot's last occupant showed until its own first pose is shown, so
    * the change mark cannot be replaced by always copying the selected pose.
    */
@@ -229,7 +233,7 @@ export interface Entity {
    * The actor this one is partnered with: its attacker, spawner or last broadcaster, or the player. Set
    * only through `Actor.takePartner`, which a scalper overrides to keep its encounter count as the original did.
    */
-  partner: Entity | undefined;
+  partner: Slot | undefined;
   /** Where the attack that holds the partner stands (`HoldState`). */
   holdState: HoldState;
   /** Updates left before the actor counts as having acted, one of `ActionLock`; read through `hasActed` and `isLocked`. */
@@ -240,7 +244,7 @@ export interface Entity {
    * Every record starts on the player's record and a spawned actor has none until it strikes;
    * reading it then is an error.
    */
-  target: Entity | undefined;
+  target: Slot | undefined;
   /** How the actor is kept in the playfield; every writer in the game sets one of the named modes. */
   boundaryMode: BoundaryMode;
   /** The side of the street the actor left through while off screen; undefined while it is on screen. */
@@ -275,13 +279,13 @@ export interface Entity {
 /** A side of the street. */
 export type OffscreenSide = 'left' | 'right';
 
-/** The actor an entity is partnered with; every record has one from the pool's construction on. */
-export function partnerOf(entity: Entity): Entity {
-  if (entity.partner === undefined) {
-    throw new Error('The entity has no partner');
+/** The slot an actor is partnered with; every record has one from the pool's construction on. */
+export function partnerOf(slot: Slot): Slot {
+  if (slot.partner === undefined) {
+    throw new Error('The slot has no partner');
   }
 
-  return entity.partner;
+  return slot.partner;
 }
 
 /**
@@ -290,12 +294,12 @@ export function partnerOf(entity: Entity): Entity {
  * 106 sessions); nothing read a record's role or artwork between the construction and that reset
  * or from it to the stage's first clearing of the slots. Each shows `startingPose`.
  */
-function startingEntities(startingPose: Pose): Entity[] {
-  return Array.from({ length: ENTITY_CAPACITY }, (_, slot) => ({
-    slot,
+function startingSlots(startingPose: Pose): Slot[] {
+  return Array.from({ length: SLOT_COUNT }, (_, index) => ({
+    index,
     doubledLines: true,
     blow: { by: undefined, anchorShift: 0, strikerAnchorX: 0, direction: ActorDirection.Right },
-    role: EntityKind.Player,
+    role: ActorKind.Player,
     timeout: { stepsLeft: 0, passed: false },
     health: 0,
     direction: ActorDirection.Right,
@@ -308,7 +312,7 @@ function startingEntities(startingPose: Pose): Entity[] {
     onFloorRow: false,
     spawn: undefined,
     seen: { pose: startingPose, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
-    // A new entity shows frame 0, the first pose, as the original's did.
+    // A new actor shows frame 0, the first pose, as the original's did.
     shownPose: startingPose,
     // Set to the first slot's record in the constructor, once all five exist.
     partner: undefined,
@@ -325,24 +329,24 @@ function startingEntities(startingPose: Pose): Entity[] {
   }));
 }
 
-/** The five entity slots, the allocation and timeout rules over them, and the values actors share. */
-export class EntityPool {
+/** The five slots, the allocation and timeout rules over them, and the values actors share. */
+export class Slots {
   /** `startingPose` is the picture every record shows until an action selects its own. */
   constructor(startingPose: Pose) {
-    this.items = startingEntities(startingPose);
+    this.items = startingSlots(startingPose);
 
     // Every record starts partnered with and targeting, the player's place: the first slot, where the
     // player always spawns in play (each stage resets the pool and spawns the player into it first).
-    for (const entity of this.items) {
-      entity.target = this.player;
-      entity.partner = this.player;
+    for (const slot of this.items) {
+      slot.target = this.player;
+      slot.partner = this.player;
     }
   }
 
-  items: Entity[];
+  items: Slot[];
 
-  /** Frames left until the next timeout step (`GameParameters.entities.timeoutStepFrames`). */
-  private timeoutPrescaler: number = GameParameters.entities.timeoutStepFrames;
+  /** Frames left until the next timeout step (`GameParameters.enemies.timeoutStepFrames`). */
+  private timeoutPrescaler: number = GameParameters.enemies.timeoutStepFrames;
 
   /** The row an actor holding `standing` stands on: the street row less what its picture hangs above it, or the floor row. */
   groundRowOf(standing: Standing): number {
@@ -351,7 +355,7 @@ export class EntityPool {
 
   /**
    * Whether actors moved since the last picture: set where the actions advance, cleared when the
-   * picture's entity positions are prepared. A pending step is taken only while it is set.
+   * picture's positions are prepared. A pending step is taken only while it is set.
    */
   actorsMovedSincePicture = false;
   /**
@@ -362,16 +366,16 @@ export class EntityPool {
    */
   playerAnchorAtSnapshot = 0;
 
-  slot(index: number): Entity {
+  at(index: number): Slot {
     return requiredAt(this.items, index);
   }
 
   /**
-   * The player's entity: the first slot (`PLAYER_SLOT`). Between the player's death and the restart
+   * The player's slot, the first (`PLAYER_SLOT`). Between the player's death and the restart
    * another actor can stand there, so a reader that needs a player tests the role first.
    */
-  get player(): Entity {
-    return this.slot(PLAYER_SLOT);
+  get player(): Slot {
+    return this.at(PLAYER_SLOT);
   }
 
   /**
@@ -379,26 +383,26 @@ export class EntityPool {
    * states the order; every walk over the slots goes through it. A slot is looked at when the loop
    * reaches it, so one that a body of the loop frees or fills further down is seen as it then is.
    */
-  *allSlots(): Generator<Entity> {
-    for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      yield this.slot(slot);
+  *allSlots(): Generator<Slot> {
+    for (let index = SLOT_COUNT - 1; index >= 0; index--) {
+      yield this.at(index);
     }
   }
 
-  /** The slots that hold an entity, in the same order. */
-  *inUse(): Generator<Entity> {
-    for (const entity of this.allSlots()) {
-      if (entity.role !== undefined) {
-        yield entity;
+  /** The slots that hold an actor, in the same order. */
+  *inUse(): Generator<Slot> {
+    for (const slot of this.allSlots()) {
+      if (slot.role !== undefined) {
+        yield slot;
       }
     }
   }
 
-  /** The entities in use that are not the player, in the same order. */
-  *enemies(): Generator<Entity> {
-    for (const entity of this.inUse()) {
-      if (entity !== this.player) {
-        yield entity;
+  /** The actors in use that are not the player, in the same order. */
+  *enemies(): Generator<Slot> {
+    for (const slot of this.inUse()) {
+      if (slot !== this.player) {
+        yield slot;
       }
     }
   }
@@ -408,24 +412,24 @@ export class EntityPool {
    * every slot.
    */
   showSelectedPoses(): void {
-    for (const entity of this.inUse()) {
-      if (entity.poseChanged) {
-        entity.shownPose = entity.selectedPose;
+    for (const slot of this.inUse()) {
+      if (slot.poseChanged) {
+        slot.shownPose = slot.selectedPose;
       }
     }
 
-    for (const entity of this.allSlots()) {
-      entity.poseChanged = false;
+    for (const slot of this.allSlots()) {
+      slot.poseChanged = false;
     }
   }
 
   /**
-   * Frees an entity's slot: a free slot has no role and no size. The room it held is
-   * given back by the caller first (`releaseEntityAssetStorage`), where the original did so.
+   * Frees a slot: a free slot has no role and no size. The room it held is
+   * given back by the caller first (`leaveRoom`), where the original did so.
    */
-  free(entity: Entity): void {
-    entity.role = undefined;
-    entity.standing = undefined;
+  free(slot: Slot): void {
+    slot.role = undefined;
+    slot.standing = undefined;
   }
 
   /**
@@ -433,10 +437,10 @@ export class EntityPool {
    * unlike the street's search it may take slot zero. The slots update from the highest down, so a piece
    * launched into a slot above its launcher's has had its turn of this update and first acts in the next.
    */
-  highestFreeEntity(): Entity | undefined {
-    for (const entity of this.allSlots()) {
-      if (entity.role === undefined) {
-        return entity;
+  highestFree(): Slot | undefined {
+    for (const slot of this.allSlots()) {
+      if (slot.role === undefined) {
+        return slot;
       }
     }
 
@@ -444,17 +448,17 @@ export class EntityPool {
   }
 
   /** Decrement inactive-opponent timeouts every `timeoutStepFrames`th frame; a null timer is disabled. */
-  advanceEntityTimeouts(): void {
+  advanceTimeouts(): void {
     this.timeoutPrescaler--;
 
     if (this.timeoutPrescaler !== 0) {
       return;
     }
 
-    this.timeoutPrescaler = GameParameters.entities.timeoutStepFrames;
+    this.timeoutPrescaler = GameParameters.enemies.timeoutStepFrames;
 
-    for (const entity of this.enemies()) {
-      const stepsLeft = entity.timeout.stepsLeft;
+    for (const slot of this.enemies()) {
+      const stepsLeft = slot.timeout.stepsLeft;
 
       if (stepsLeft === undefined) {
         continue;
@@ -463,21 +467,21 @@ export class EntityPool {
       // A timer that has already run out counts down once more and from then on is disabled.
       const remaining = stepsLeft === 0 ? undefined : stepsLeft - 1;
 
-      entity.timeout.stepsLeft = remaining;
+      slot.timeout.stepsLeft = remaining;
 
       if (remaining === 0) {
-        entity.timeout.passed = true;
+        slot.timeout.passed = true;
       }
     }
   }
 
-  countActiveNonplayerEntities(): number {
+  countEnemies(): number {
     return [...this.enemies()].length;
   }
 
   /** Whether an actor that came by `spawn` is in the street. */
   hasAnyOf(spawn: ActorSpawn): boolean {
-    return [...this.enemies()].some((entity) => entity.spawn === spawn);
+    return [...this.enemies()].some((slot) => slot.spawn === spawn);
   }
 
   /**
@@ -485,17 +489,17 @@ export class EntityPool {
    * from the front, and none is given while MAX_ROOM_HOLDERS actors already use the room of the street.
    * The two searches differ as the original's two do; the recorded plays pin each of them.
    */
-  lowestFreeEntityWithRoom(): Entity | undefined {
+  lowestFreeWithRoom(): Slot | undefined {
     let owners = 0;
 
-    for (const entity of this.allSlots()) {
-      if (entity.standing !== undefined && SIZE_MEASURES[entity.standing.size].usesRoom) {
+    for (const slot of this.allSlots()) {
+      if (slot.standing !== undefined && SIZE_MEASURES[slot.standing.size].usesRoom) {
         owners++;
       }
     }
 
     return owners >= MAX_ROOM_HOLDERS
       ? undefined
-      : this.items.find((entity) => entity.role === undefined);
+      : this.items.find((slot) => slot.role === undefined);
   }
 }

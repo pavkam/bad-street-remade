@@ -77,16 +77,16 @@ export function workspaceStateOf(game) {
   out['cast.effect.recovery.x'] = shared.recovery.x;
   out['cast.effect.recovery.ticksRemaining'] = shared.recovery.ticksRemaining;
   // The jump momentum is a field of the player actor now; the fixtures kept it among the shared values.
-  out['cast.player.jumpMomentum'] = recordedJumpMomentum(game.entities);
+  out['cast.player.jumpMomentum'] = recordedJumpMomentum(game.slots);
   // The vertical phase is a local of the thrown piece now; the fixtures kept the last one chosen.
   out['cast.effect.verticalPhase'] = lastHeightPhase(game.cast.shared);
   // Of the panel only its two countdowns and the followed actor were recorded, not what it shows.
   const { warningCountdown, opponentCountdown } = game.hud;
 
   flatten({ warningCountdown, opponentCountdown }, 'hud', out, 0);
-  out['hud.opponentSlot'] = game.hud.opponent?.slot ?? null;
+  out['hud.opponentSlot'] = game.hud.opponent?.index ?? null;
   // The recordings kept the actor the panel was drawn for; a fresh game's was the first slot.
-  out['hud.previousOpponentSlot'] = game.hud.opponent?.slot ?? null;
+  out['hud.previousOpponentSlot'] = game.hud.opponent?.index ?? null;
   flatten(game.camera, 'camera', out, 0);
   // The fixtures named the follow speed after the units it asked for.
   out['camera.requestedUnitsPerUpdate'] = out['camera.follow'];
@@ -99,7 +99,7 @@ export function workspaceStateOf(game) {
   const { firstBandX, firstBandPastPage } = recordedFirstBand(firstBandOf(game).worldX);
 
   out['renderer.firstBandY'] = firstBandOf(game).y;
-  out['renderer.propDoubledLines'] = game.entities.propDoubledLines;
+  out['renderer.propDoubledLines'] = game.slots.propDoubledLines;
   out['renderer.firstBandX'] = firstBandX;
   out['renderer.firstBandPastPage'] = firstBandPastPage;
 

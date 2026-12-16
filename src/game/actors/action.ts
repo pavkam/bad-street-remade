@@ -1,11 +1,11 @@
 import type { ButtonSet } from '../input.js';
-import type { Facing } from '../entities/motion-rules.js';
-import { HoldState } from '../entities/pool.js';
+import type { Facing } from '../playfield/motion-rules.js';
+import { HoldState } from '../playfield/slots.js';
 import type { ActorSequence } from './actor.js';
 
 /**
  * What a strike does to the one it hits: the reaction a hit asks of its target. A family may bring
- * impacts of its own by name; every consumer matches by identity (`case Impact.Lift`).
+ * impacts of its own by name; every consumer matches by idactor (`case Impact.Lift`).
  */
 export const Impact = {
   Knockdown: 'knockdown',
@@ -30,7 +30,7 @@ export const Impact = {
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- the shipped names, and open so that a family's declaration merges into it
 export interface FamilyImpacts extends Record<(typeof Impact)[keyof typeof Impact], true> {}
 export type Impact = Extract<keyof FamilyImpacts, string>;
-/** Signals actors send each other (not hits), matched by identity. */
+/** Signals actors send each other (not hits), matched by idactor. */
 export const ActorSignal = {
   Jump: 'jump',
   Blast: 'blast',

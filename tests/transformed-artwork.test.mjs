@@ -4,7 +4,7 @@ import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { variantNumber } from './adapters/recorded/recorded-variants.mjs';
 import { transformedHitReaction } from '../dist/game/actors/combat/transform.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { HoldState } from '../dist/game/entities/pool.js';
+import { HoldState } from '../dist/game/playfield/slots.js';
 
 // A struck enemy takes the narrow artwork, then the wide fight cloud one, and goes back to the artwork it
 // had before the transformation: when the hit ends, and when the actor leaves the street while
@@ -17,7 +17,7 @@ function mafioso() {
   const { game } = actorFixture(SpawnPreset.MafiosoFromRight);
   const actor = game.actors.create(1);
 
-  const attacker = game.entities.player;
+  const attacker = game.slots.player;
 
   return { actor, attacker, artwork: () => variantNumber(actor.state.standing) };
 }

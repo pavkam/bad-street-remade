@@ -1,5 +1,5 @@
 import { InteractionId } from '../interactions.js';
-import { EntityKind } from '../../actors/kinds.js';
+import { ActorKind } from '../../actors/kinds.js';
 import { SpawnBehavior } from '../action.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { step } from '../shared/frames.js';
@@ -11,7 +11,7 @@ const poses = sheet.poses;
 /** The knife blade a strike throws out ahead of the mafioso, in the direction he faces. */
 function bladeThrow(behavior: SpawnBehavior): LaunchedSpawn {
   return {
-    kind: EntityKind.MafiosoBlade,
+    kind: ActorKind.MafiosoBlade,
     behavior,
     xOffset: 48,
     yOffset: -1,

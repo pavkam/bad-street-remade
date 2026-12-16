@@ -21,13 +21,13 @@ import {
 } from './recorded/recorded-selectors.mjs';
 import { recordedSelectorOf } from './recorded/recorded-poses.mjs';
 import { kindNumber, recordedNames, roleByte, SpawnPreset } from './recorded/kind-numbers.mjs';
-import { EntityKind } from '../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../dist/game/actors/kinds.js';
 import { moves as mafiosoMoves } from '../../dist/game/actors/mafioso/moves.js';
 import * as attackMoves from '../../dist/game/actors/player/attacks.js';
 import * as movementMoves from '../../dist/game/actors/player/movement.js';
 import * as reactionMoves from '../../dist/game/actors/player/reactions.js';
 import { GameComponents } from '../../dist/game/components.js';
-import { Interruption } from '../../dist/game/entities/pool.js';
+import { Interruption } from '../../dist/game/playfield/slots.js';
 
 const RECORDED_SLOTS = {
   ...RECORDED_THROWN_SLOTS,
@@ -86,6 +86,8 @@ const INLINED_HELPERS = new Set([
  */
 /** The names the pins recorded for actor methods that have since been renamed. */
 const RECORDED_NAMES = {
+  timeOut: 'triggerEntityTimeoutAction',
+  clearLinkAndPlaceOnRight: 'clearLinkAndConditionallyPlaceEntityOnRight',
   endHeldStrikeSound: 'restoreMusicAfterImpactSound',
   // One call, which released the actor from the field and asked about the exit band, is two now.
   isInExitBand: 'clearBoundaryModeAndCheckExitBand',
@@ -144,15 +146,15 @@ const PLUMBING = new Set(['stop', 'start', 'createAnimation', 'replaceBehavior',
 
 /** The actor's whole record, the player's, and the counters shared between entities. */
 function wholeRecord(game, slot) {
-  const { entities } = game;
+  const { slots } = game;
 
   return JSON.stringify([
-    recordedEntity(entities.items[slot]),
-    recordedEntity(entities.items[0]),
+    recordedEntity(slots.items[slot]),
+    recordedEntity(slots.items[0]),
     game.cast.shared.facingSnapshot,
-    recordedJumpMomentum(game.entities),
+    recordedJumpMomentum(game.slots),
     lastHeightPhase(game.cast.shared),
-    recordedInteractionFar(entities),
+    recordedInteractionFar(slots),
   ]);
 }
 
@@ -206,8 +208,8 @@ function recordedPoses(value, kind) {
     pose:
       identity.kind === kind &&
       !(
-        kind === EntityKind.Mafioso &&
-        selectorOfPose(EntityKind.Player, identity) >= FIRST_ABSOLUTE_SELECTOR
+        kind === ActorKind.Mafioso &&
+        selectorOfPose(ActorKind.Player, identity) >= FIRST_ABSOLUTE_SELECTOR
       )
         ? selectorOfPose(kind, identity)
         : {
@@ -256,17 +258,17 @@ export function traceBehavior({
   game.session.mode = { kind: 'players', count: 1 };
   game.session.turn = 'first';
   game.session.active.streetId = 1;
-  game.spawner.resetEntityPool();
-  game.spawner.spawn(game.entities.slot(0), game.spawns[SpawnPreset.Player]);
-  game.spawner.spawn(game.entities.slot(1), game.spawns[preset]);
+  game.spawner.clearSlots();
+  game.spawner.spawn(game.slots.at(0), game.spawns[SpawnPreset.Player]);
+  game.spawner.spawn(game.slots.at(1), game.spawns[preset]);
   occupy.forEach((other, index) => {
-    game.spawner.spawn(game.entities.slot(index + 2), game.spawns[other]);
+    game.spawner.spawn(game.slots.at(index + 2), game.spawns[other]);
   });
-  game.entities.items[0].x = 100;
-  game.entities.items[1].x = 150;
+  game.slots.items[0].x = 100;
+  game.slots.items[1].x = 150;
   setup?.(game);
 
-  const services = game.actionFrames.createEntityActionServices({
+  const services = game.actionFrames.createServices({
     redrawLives() {},
   });
   const actor = game.actors.get(slot);
@@ -374,8 +376,8 @@ export function traceBehavior({
 
   for (let count = 0; count < MAX_YIELDS; count++) {
     const { value, done } = generator.next();
-    const state = game.entities.items[slot];
-    const player = game.entities.items[0];
+    const state = game.slots.items[slot];
+    const player = game.slots.items[0];
 
     steps.push([
       value,
@@ -497,7 +499,7 @@ function recordedArguments(name, args, startArtwork) {
   }
 
   return name === 'alignPartnerAnchor'
-    ? args.map((pose) => localNumber(EntityKind.Player, identityOfPose(pose).name))
+    ? args.map((pose) => localNumber(ActorKind.Player, identityOfPose(pose).name))
     : args;
 }
 

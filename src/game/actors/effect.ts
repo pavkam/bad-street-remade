@@ -1,9 +1,9 @@
 import { RECOVERY_MOVES } from './shared/recovery-moves.js';
-import { partnerOf } from '../entities/pool.js';
+import { partnerOf } from '../playfield/slots.js';
 import { requiredAt } from '../required.js';
-import { wrapPage } from '../entities/coordinates.js';
+import { wrapPage } from '../playfield/coordinates.js';
 import { Actor, type ActorSequence, type BehaviorFactory } from './actor.js';
-import { BoundaryMode, headingOf } from '../entities/motion-rules.js';
+import { BoundaryMode, headingOf } from '../playfield/motion-rules.js';
 
 /** The rows a flying piece falls in one step; each step takes one of them at random, by its place here. */
 const FLYING_PIECE_DROPS: readonly number[] = Object.values({

@@ -19,7 +19,7 @@ for (const [index, next] of successors.entries()) {
       let frame = 0;
 
       await runSession((name, game) => {
-        const { session, stage, entities } = game.components;
+        const { session, stage, slots } = game.components;
 
         if (name === 'menu.ready') {
           game.keyboard.press('Digit3', '3');
@@ -51,7 +51,7 @@ for (const [index, next] of successors.entries()) {
           if (advance) {
             session.active.completion = completionOfByte(0);
           } else {
-            entities.player.health = 0;
+            slots.player.health = 0;
           }
         }
       });

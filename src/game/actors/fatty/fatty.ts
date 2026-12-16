@@ -1,5 +1,5 @@
-import { EntityKind } from '../kinds.js';
-import { ActorSize } from '../../entities/actor-size.js';
+import { ActorKind } from '../kinds.js';
+import { ActorSize } from '../../playfield/actor-size.js';
 import { Impact } from '../action.js';
 import { enemy } from '../enemy.js';
 import { hit, InteractionId } from '../interactions.js';
@@ -8,7 +8,7 @@ import { sheet } from './poses.js';
 
 /** The fatty: it walks at the player and bumps with its belly. */
 export const fatty = enemy({
-  name: EntityKind.Fatty,
+  name: ActorKind.Fatty,
   size: ActorSize.Ordinary,
   poses: sheet,
   enters: { right: { health: 5 } },

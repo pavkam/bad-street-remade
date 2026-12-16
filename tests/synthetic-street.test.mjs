@@ -67,7 +67,7 @@ for (const [checkpoint, advance] of [
 
     await runSession(
       (name, game) => {
-        const { session, stage, entities } = game.components;
+        const { session, stage, slots } = game.components;
 
         if (entries === 0) {
           enterAuthoredStreet(name, game, { checkpoint });
@@ -88,7 +88,7 @@ for (const [checkpoint, advance] of [
           frame++;
           enemies = Math.max(
             enemies,
-            entities.items.filter((actor) => actor.role !== undefined && kindNumber(actor.role) > 1)
+            slots.items.filter((actor) => actor.role !== undefined && kindNumber(actor.role) > 1)
               .length,
           );
 
@@ -98,7 +98,7 @@ for (const [checkpoint, advance] of [
             if (advance) {
               session.active.completion = completionOfByte(0);
             } else {
-              entities.player.health = 0;
+              slots.player.health = 0;
             }
           }
         }

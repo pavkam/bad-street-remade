@@ -6,7 +6,7 @@ import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // The gorilla family's authored values as its consumers see them, in key order. Pinned before the
@@ -16,8 +16,8 @@ const PINNED = '697cdae2bd41f1209a6ff55dfe93e922c215a03298727a9bba7b0f271fed934f
 test('the gorilla family assembles to exactly the values it had as separate tables', async () => {
   const assembled = JSON.stringify({
     sheets: {
-      Gorilla: recordedSheet(actorPoses[EntityKind.Gorilla]),
-      GorillaAttack: recordedSheet(actorPoses[EntityKind.GorillaAttack]),
+      Gorilla: recordedSheet(actorPoses[ActorKind.Gorilla]),
+      GorillaAttack: recordedSheet(actorPoses[ActorKind.GorillaAttack]),
     },
     moves: Object.fromEntries([
       await legacyMoves('gorilla/moves'),

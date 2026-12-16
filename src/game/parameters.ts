@@ -75,7 +75,7 @@ const parameters = {
     transformedHit: { healthCost: 1, scoreAward: 20 },
   },
 
-  entities: {
+  enemies: {
     /**
      * The enemies' timers all step together, once every this many frames, so a spawn's `timeoutFrames`
      * must be a multiple of it.

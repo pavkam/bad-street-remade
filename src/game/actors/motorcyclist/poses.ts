@@ -1,4 +1,4 @@
-import { EntityKind } from '../kinds.js';
+import { ActorKind } from '../kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
@@ -21,5 +21,5 @@ export const sheet = poseSheet(
 );
 
 export const poses = {
-  [EntityKind.Motorcyclist]: sheet,
+  [ActorKind.Motorcyclist]: sheet,
 };

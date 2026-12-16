@@ -4,7 +4,7 @@
 import type { IndexedBitmap } from '../../resources.js';
 import { fontTiles, GLYPH_SIZE } from '../ui/font.js';
 import { TEXT_GRID, type TextPlace } from '../ui/hud-layout.js';
-import { UNITS_PER_COLUMN } from '../entities/coordinates.js';
+import { UNITS_PER_COLUMN } from '../playfield/coordinates.js';
 import palette from './compiled-palette.js';
 
 /** The size of the game's picture. The page shows it larger (see `fitViewport` in canvas-presenter.ts). */

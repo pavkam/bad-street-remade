@@ -1,7 +1,7 @@
-import type { ActorSize } from '../entities/actor-size.js';
+import type { ActorSize } from '../playfield/actor-size.js';
 import type { ActorSpawn } from './entry.js';
 import type { IndexedBitmap } from '../../resources.js';
-import type { EntityKind } from './kinds.js';
+import type { ActorKind } from './kinds.js';
 import type { PoseSheet } from './shared/pose-sheet.js';
 import type { FamilySounds } from '../audio/cue-book.js';
 import type { HitDefinition, InteractionId } from './interactions.js';
@@ -19,16 +19,16 @@ import { props } from './props/props.js';
 import { scalper } from './scalper/scalper.js';
 
 /** One kind of actor: the class that plays it and the size its pictures need in the street. */
-export type ActorKind = {
+export type FamilyKind = {
   readonly actor: ActorClass;
   readonly size: ActorSize;
 } & (
   | {
       /**
        * The kind whose pose sheet this kind shows (itself when absent): a new enemy that wears the
-       * mafioso's pictures names `EntityKind.Mafioso` and gets its poses and reaction poses.
+       * mafioso's pictures names `ActorKind.Mafioso` and gets its poses and reaction poses.
        */
-      readonly sheet?: EntityKind;
+      readonly sheet?: ActorKind;
       readonly poses?: never;
     }
   | {
@@ -47,7 +47,7 @@ export type ActorKind = {
  * family beside the built-in ones (`GameOptions.families`).
  */
 export interface ActorFamily {
-  readonly kinds: Readonly<Record<EntityKind, ActorKind>>;
+  readonly kinds: Readonly<Record<ActorKind, FamilyKind>>;
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
   readonly hits?: Readonly<Record<InteractionId, HitDefinition>>;
   /**

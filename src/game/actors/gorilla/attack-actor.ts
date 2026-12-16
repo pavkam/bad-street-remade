@@ -3,7 +3,7 @@ import { moves } from './attack-moves.js';
 import { SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { EffectActor } from '../effect.js';
-import { Interruption } from '../../entities/pool.js';
+import { Interruption } from '../../playfield/slots.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class GorillaAttackActor extends EffectActor {

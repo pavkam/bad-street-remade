@@ -39,7 +39,7 @@ function twoPlayerCase(spec) {
       ],
     },
     observeFromFrame: 0,
-    onFrame({ session, entities }, frame) {
+    onFrame({ session, slots }, frame) {
       if (frame === 1) {
         session.active.lives = spec.lives[0];
         session.alternate.lives = spec.lives[1];
@@ -58,7 +58,7 @@ function twoPlayerCase(spec) {
           session.active.completion = completionOfByte(0);
           break;
         case 'kill':
-          entities.player.health = 0;
+          slots.player.health = 0;
           break;
         default:
           break;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { poseOf } from '../dist/game/actors/pose-ref.js';
 import { SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 
@@ -10,7 +10,7 @@ import { SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 // which each kind resolves on its own sheet. poseOf refuses a pose of another sheet except the
 // fight cloud poses, which every sheet borrows deliberately; this lists, for every move table,
 // the kinds that play it and resolves every step for each.
-const K = EntityKind;
+const K = ActorKind;
 const PLAYED_BY = {
   'player/moves': [K.Player],
   'mafioso/moves': [K.Mafioso],

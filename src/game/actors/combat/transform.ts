@@ -1,8 +1,8 @@
 import { isLinkedAttackerIdle, isLinkedAttackOver } from '../action.js';
 import type { Actor, ActorFrame, ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
-import { Facing } from '../../entities/motion-rules.js';
-import type { Standing } from '../../entities/actor-size.js';
+import { Facing } from '../../playfield/motion-rules.js';
+import type { Standing } from '../../playfield/actor-size.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 
 /** Gives back `standing`, the size and place the transformation replaced; an actor with no room for it leaves. */
@@ -66,7 +66,7 @@ function* enterFightCloud(
   untransformed: Standing,
 ): ActorSequence {
   // The fight cloud is shifted along when the player faces left.
-  if (actor.game.entities.player.facing === Facing.Left) {
+  if (actor.game.slots.player.facing === Facing.Left) {
     actor.nudge(move.fightCloudShift);
   }
 

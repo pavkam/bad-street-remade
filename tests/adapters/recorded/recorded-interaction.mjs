@@ -5,9 +5,9 @@
 // states; after a facing towards the partner, the comparison face() makes (a comparison origin
 // of 390 and a bearing of 66 world units, as actors/actor.ts).
 import { Actor } from '../../../dist/game/actors/actor.js';
-import { EntityGeometry } from '../../../dist/game/entities/geometry.js';
-import { Facing } from '../../../dist/game/entities/motion-rules.js';
-import { worldCoordinate } from '../../../dist/game/entities/coordinates.js';
+import { Geometry } from '../../../dist/game/playfield/geometry.js';
+import { Facing } from '../../../dist/game/playfield/motion-rules.js';
+import { worldCoordinate } from '../../../dist/game/playfield/coordinates.js';
 import { recordedInteraction } from './projected.mjs';
 
 const COMPARISON_ORIGIN = 390;
@@ -25,16 +25,12 @@ function shadowOf(pool) {
   return shadow;
 }
 
-const hitTest = EntityGeometry.prototype.overlapsEntityInteractionHorizontally;
+const hitTest = Geometry.prototype.reachesAcross;
 
-EntityGeometry.prototype.overlapsEntityInteractionHorizontally = function (
-  entity,
-  candidate,
-  reach,
-) {
+Geometry.prototype.reachesAcross = function (entity, candidate, reach) {
   const result = hitTest.call(this, entity, candidate, reach);
   const extent = this.hurtExtentOf(candidate);
-  const shadow = shadowOf(this.entities);
+  const shadow = shadowOf(this.slots);
 
   shadow.near = extent.low;
   shadow.far = extent.high;
@@ -58,7 +54,7 @@ Actor.prototype.face = function (mode, ...rest) {
           )
         : partner.seen.projectedX;
 
-    shadowOf(this.game.entities).far = worldCoordinate(targetX - COMPARISON_ORIGIN);
+    shadowOf(this.game.slots).far = worldCoordinate(targetX - COMPARISON_ORIGIN);
   }
 
   return face.call(this, mode, ...rest);

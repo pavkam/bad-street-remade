@@ -6,7 +6,7 @@ import {
   WORLD_WIDTH,
   worldCoordinate,
   wrapPage,
-} from '../dist/game/entities/coordinates.js';
+} from '../dist/game/playfield/coordinates.js';
 import { PICTURE_SIZE, unitsToPicture } from '../dist/game/rendering/drawing.js';
 import { PREFILL_COLUMNS } from '../dist/game/streets/street-camera.js';
 

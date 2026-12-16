@@ -1,4 +1,4 @@
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import assert from 'node:assert/strict';
 import { RECORDED_GUARD_SLOTS } from './adapters/recorded/recorded-selectors.mjs';
@@ -24,8 +24,8 @@ const RECORDED_COUNT = Object.entries(actorPoses).reduce(
 );
 
 test("the guard slots are the player's GuardBent and Ready numbers", () => {
-  assert.equal(RECORDED_GUARD_SLOTS.guardDuck, localNumber(EntityKind.Player, 'GuardBent'));
-  assert.equal(RECORDED_GUARD_SLOTS.guardReady, localNumber(EntityKind.Player, 'Ready'));
+  assert.equal(RECORDED_GUARD_SLOTS.guardDuck, localNumber(ActorKind.Player, 'GuardBent'));
+  assert.equal(RECORDED_GUARD_SLOTS.guardReady, localNumber(ActorKind.Player, 'Ready'));
 });
 
 test('every global image number round-trips through its pose, and 255 is no pose', () => {
@@ -61,8 +61,7 @@ test('every pose of a sheet round-trips through the selector an entity of that k
 
 test('a drawing borrowed from another sheet round-trips through the absolute selectors', () => {
   assert.equal(
-    FIRST_ABSOLUTE_SELECTOR -
-      numberOfPose({ kind: EntityKind.Mafioso, name: 'FightCloudLimbLeft' }),
+    FIRST_ABSOLUTE_SELECTOR - numberOfPose({ kind: ActorKind.Mafioso, name: 'FightCloudLimbLeft' }),
     44,
   );
 

@@ -1,11 +1,11 @@
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { moves } from './moves.js';
 import { sameIdentity } from '../action.js';
-import { ActorDirection, Facing } from '../../entities/motion-rules.js';
+import { ActorDirection, Facing } from '../../playfield/motion-rules.js';
 import type { ActorFrame, ActorSequence } from '../actor.js';
-import type { Entity } from '../../entities/pool.js';
+import type { Slot } from '../../playfield/slots.js';
 import type { PlayerActor } from './actor.js';
-import { HoldState, Interruption } from '../../entities/pool.js';
+import { HoldState, Interruption } from '../../playfield/slots.js';
 
 /**
  * Whether the player's heading and facing disagree, which swaps the left and right controls of a
@@ -169,17 +169,17 @@ function selectInteractionDamage(player: PlayerActor): number {
 }
 
 /** The actor the player is attacking; a player that has attacked no one has none. */
-function targetOf(entity: Entity): Entity {
-  if (entity.target === undefined) {
+function targetOf(slot: Slot): Slot {
+  if (slot.target === undefined) {
     throw new RangeError('The player has no target');
   }
 
-  return entity.target;
+  return slot.target;
 }
 
 /** A flag of the target's actor; a target whose place has been freed in the meantime has none. */
 function flagOf(
-  target: Entity,
+  target: Slot,
   player: PlayerActor,
   flag: 'tooHeavyToLift' | 'answersHoldWithBubble',
 ): boolean {
@@ -193,7 +193,7 @@ export function targetIsTooHeavy(player: PlayerActor): boolean {
 
 /** Whether the player's target answers being held with a bubble (the kind's `answersHoldWithBubble`). */
 export function targetIsGentle(player: PlayerActor): boolean {
-  return flagOf(targetOf(player.game.entities.player), player, 'answersHoldWithBubble');
+  return flagOf(targetOf(player.game.slots.player), player, 'answersHoldWithBubble');
 }
 
 export function compareFacingAdjustedPlayerCommand(player: PlayerActor): boolean {

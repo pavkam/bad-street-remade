@@ -51,7 +51,7 @@ type SetAside = SuspendedAction | ActorBehavior;
 /**
  * The action an actor is running: its behavior as a script, the frames it has presented, the action
  * set aside to resume (a running one, or just the behavior to start again) and the count of passes
- * its counted stretches share. It knows nothing of the entity or of what an action does.
+ * its counted stretches share. It knows nothing of the actor or of what an action does.
  *
  * Three places run user code that can write back into the script while it is being changed, and the
  * order of the calls here is the original's because of them:

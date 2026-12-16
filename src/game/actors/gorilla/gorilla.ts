@@ -1,6 +1,6 @@
-import { EntityKind } from '../kinds.js';
-import { ActorSize } from '../../entities/actor-size.js';
-import { ENTER_FROM_RIGHT_X } from '../../entities/playfield.js';
+import { ActorKind } from '../kinds.js';
+import { ActorSize } from '../../playfield/actor-size.js';
+import { ENTER_FROM_RIGHT_X } from '../../playfield/landmarks.js';
 import { enterFacingLeftAt } from '../entry.js';
 import { companion, enemy } from '../enemy.js';
 import { GorillaActor } from './actor.js';
@@ -13,7 +13,7 @@ const GORILLA_ENTRY_NEARER_UNITS = 20;
 
 /** The gorilla: it throws bananas and swings its arms. */
 export const gorilla = enemy({
-  name: EntityKind.Gorilla,
+  name: ActorKind.Gorilla,
   size: ActorSize.Ordinary,
   poses: sheet,
   enters: {
@@ -26,7 +26,7 @@ export const gorilla = enemy({
   hits,
   companions: [
     companion({
-      name: EntityKind.GorillaAttack,
+      name: ActorKind.GorillaAttack,
       size: ActorSize.Prop,
       poses: attackSheet,
       health: 3,

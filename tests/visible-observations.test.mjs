@@ -74,11 +74,11 @@ for (const [change, different] of [
 
       present.call(this, output);
     });
-    const observation = await observeOpening((frame, { entities }) => {
+    const observation = await observeOpening((frame, { slots }) => {
       stageFrame = frame;
 
       if (change === 'actor position' && frame === opening.frames) {
-        entities.player.x++;
+        slots.player.x++;
       }
     });
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { RECORDED_HITS } from './adapters/recorded/hit-numbers.mjs';
 import { createHash } from 'node:crypto';
 import { RECORDED_SPRITE_POSES } from './adapters/recorded/pose-numbers.mjs';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import test from 'node:test';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { GameComponents } from '../dist/game/components.js';
@@ -51,10 +51,10 @@ function overlapsAsRecorded(attacker, target, reach) {
 
 test('the hit test in world units agrees with the original byte arithmetic', () => {
   const game = new GameComponents({ randomInteger: () => 0 });
-  const [attacker, target] = game.entities.items;
-  const player = actorPoses[EntityKind.Player].poses;
+  const [attacker, target] = game.slots.items;
+  const player = actorPoses[ActorKind.Player].poses;
   const attackerPoses = [
-    actorPoses[EntityKind.Mafioso].poses.WalkWide,
+    actorPoses[ActorKind.Mafioso].poses.WalkWide,
     player.Ready,
     player.StrikeRecoil,
   ];
@@ -94,11 +94,8 @@ test('the hit test in world units agrees with the original byte arithmetic', () 
                 cases++;
 
                 if (
-                  game.geometry.overlapsEntityInteractionHorizontally(
-                    game.entities.slot(0),
-                    game.entities.slot(1),
-                    reach,
-                  ) !== expected
+                  game.geometry.reachesAcross(game.slots.at(0), game.slots.at(1), reach) !==
+                  expected
                 ) {
                   assert.fail(`ax ${String(ax)} tx ${String(tx)} mirrored ${String(mirrored)}`);
                 }
@@ -121,7 +118,7 @@ test('the hit test in world units agrees with the original byte arithmetic', () 
 const GROUNDS = [0, 1, 9, 10, 20, 40, 78, 100, 177, 200, 227, 236, 250, 255];
 
 function outcomes(game, bodies) {
-  const [attacker, target] = game.entities.items;
+  const [attacker, target] = game.slots.items;
   const results = [];
 
   // A hit the game has gained since is not in the pinned hash.
@@ -140,11 +137,7 @@ function outcomes(game, bodies) {
             name,
             attackerGround,
             targetGround,
-            game.geometry.overlapsEntityInteractionVertically(
-              game.entities.slot(0),
-              game.entities.slot(1),
-              reach,
-            ),
+            game.geometry.reachesInHeight(game.slots.at(0), game.slots.at(1), reach),
           ]);
         }
       }
@@ -156,8 +149,8 @@ function outcomes(game, bodies) {
 
 test('vertical hit reach near the top and bottom of the picture, as it is today', () => {
   const game = new GameComponents({ randomInteger: () => 0 });
-  const player = actorPoses[EntityKind.Player].poses;
-  const bodies = [player.Ready, player.StrikeRecoil, actorPoses[EntityKind.Mafioso].poses.WalkWide];
+  const player = actorPoses[ActorKind.Player].poses;
+  const bodies = [player.Ready, player.StrikeRecoil, actorPoses[ActorKind.Mafioso].poses.WalkWide];
   const results = outcomes(game, bodies);
   const hash = createHash('sha256').update(JSON.stringify(results)).digest('hex');
 

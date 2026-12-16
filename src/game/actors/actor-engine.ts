@@ -1,5 +1,5 @@
 import type { ActorContext } from './context.js';
-import type { Entity } from '../entities/pool.js';
+import type { Slot } from '../playfield/slots.js';
 import { ActionScript } from './action-script.js';
 import { Reactions } from './reactions.js';
 import {
@@ -12,10 +12,10 @@ import {
   type RequestPolicy,
   type SpawnBehavior,
 } from './action.js';
-import { Interruption } from '../entities/pool.js';
+import { Interruption } from '../playfield/slots.js';
 
 export interface ActorServices {
-  leaveRoom(actor: Entity): void;
+  leaveRoom(actor: Slot): void;
   redrawLives(): void;
 }
 
@@ -38,8 +38,7 @@ export abstract class ActorEngine {
 
   constructor(
     readonly game: ActorContext,
-    readonly slot: number,
-    readonly state: Entity,
+    readonly state: Slot,
   ) {}
 
   get removed(): boolean {

@@ -5,8 +5,8 @@ import {
   SIZE_MEASURES,
   type Standing,
   standingOf,
-} from '../entities/actor-size.js';
-import type { Entity } from '../entities/pool.js';
+} from '../playfield/actor-size.js';
+import type { Slot } from '../playfield/slots.js';
 
 /** A request for room: a size, and the place to try first (the first place unless an actor goes back to its own). */
 export interface RoomRequest {
@@ -14,7 +14,7 @@ export interface RoomRequest {
   readonly prefer?: Place | undefined;
 }
 
-/** Who stands where: all the room needs of an entity. */
+/** Who stands where: all the room needs of an actor. */
 export interface Holder {
   readonly standing: Standing | undefined;
 }
@@ -66,7 +66,7 @@ function inTheWay(first: Covered, second: Covered): boolean {
  * Answers whether the street has room for a size and where. It reads who holds what from the holders'
  * standings.
  */
-export class StreetRoom<Held extends Holder = Entity> {
+export class StreetRoom<Held extends Holder = Slot> {
   constructor(private readonly holders: () => readonly Held[]) {}
 
   /**

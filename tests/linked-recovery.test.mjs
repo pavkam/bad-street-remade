@@ -8,7 +8,7 @@ import { Impact } from '../dist/game/actors/action.js';
 import { ScriptSignal } from '../dist/game/scripting.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { HoldState, Interruption } from '../dist/game/entities/pool.js';
+import { HoldState, Interruption } from '../dist/game/playfield/slots.js';
 
 /**
  * A mafioso struck by `impact`, linked to the player, with its reaction installed; calls are recorded.
@@ -18,7 +18,7 @@ import { HoldState, Interruption } from '../dist/game/entities/pool.js';
 function victimIn(impact) {
   const { game, services } = actorFixture(SpawnPreset.MafiosoFromRight);
   const actor = game.actors.get(1);
-  const player = game.entities.items[0];
+  const player = game.slots.items[0];
   const calls = [];
 
   actor.state.partner = player;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Facing } from '../dist/game/entities/motion-rules.js';
+import { Facing } from '../dist/game/playfield/motion-rules.js';
 import { COMBAT_MOVES } from '../dist/game/actors/shared/combat-moves.js';
 import { ScriptSignal } from '../dist/game/scripting.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
@@ -320,7 +320,7 @@ const SCENARIOS = {
       const actor = game.actors.get(0);
       let holds = 0;
 
-      game.entities.items[0].target = game.entities.items[1];
+      game.slots.items[0].target = game.slots.items[1];
       // The player holds the command through three looks, then lets go and throws.
       const readSelection = actor.readSelection.bind(actor);
 
@@ -342,7 +342,7 @@ const SCENARIOS = {
     script: (actor) => heldLinkedStrike(actor),
     scripted: { interact: [true] },
     setup: (game) => {
-      game.entities.items[0].target = game.entities.items[1];
+      game.slots.items[0].target = game.slots.items[1];
     },
   },
 };

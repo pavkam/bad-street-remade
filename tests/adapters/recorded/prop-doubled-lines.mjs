@@ -3,10 +3,10 @@
 // (`doubledLines`). Importing this adapter plays the flag again where the recordings read it: the setup
 // and the arrival of a prop-sized actor set it on the game's entities (it starts false).
 import { ActorSpawner } from '../../../dist/game/actors/spawner.js';
-import { EntityPool } from '../../../dist/game/entities/pool.js';
-import { ActorSize } from '../../../dist/game/entities/actor-size.js';
+import { Slots } from '../../../dist/game/playfield/slots.js';
+import { ActorSize } from '../../../dist/game/playfield/actor-size.js';
 
-EntityPool.prototype.propDoubledLines = false;
+Slots.prototype.propDoubledLines = false;
 
 const initialize = ActorSpawner.prototype.spawn;
 
@@ -14,7 +14,7 @@ ActorSpawner.prototype.spawn = function initializeAndNoteLines(...args) {
   const result = initialize.apply(this, args);
 
   if (result === 'spawned' && args[0].standing?.size === ActorSize.Prop) {
-    this.entities.propDoubledLines = true;
+    this.slots.propDoubledLines = true;
   }
 
   return result;

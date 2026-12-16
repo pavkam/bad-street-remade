@@ -35,7 +35,7 @@ export class BulldogActor extends CombatantActor {
   protected *timeoutKnockback(): ActorSequence {
     const move = COMBAT_MOVES.timeoutKnockback;
 
-    this.triggerEntityTimeoutAction();
+    this.timeOut();
     this.loseStamina(move.healthCost);
     this.award(move.scoreAward);
     this.face('attacker');
@@ -148,7 +148,7 @@ export class BulldogActor extends CombatantActor {
     yield this.presentFrame(move.land);
   }
 
-  private triggerEntityTimeoutAction(): void {
+  private timeOut(): void {
     this.state.timeout.passed = true;
   }
 }

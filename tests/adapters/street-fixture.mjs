@@ -1,7 +1,7 @@
 // Serves encounter-schedules.json: drives a street scenario on artificial columns and reports its spawn schedule.
 import { createHash } from 'node:crypto';
 import { recordedSpawn } from './recorded/spawn-result.mjs';
-import { EntityKind } from '../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../dist/game/actors/kinds.js';
 import { SpawnBehavior } from '../../dist/game/actors/action.js';
 import { roleByte } from './recorded/kind-numbers.mjs';
 import { spawnNumber } from './recorded/recorded-entity.mjs';
@@ -10,7 +10,7 @@ import { GameComponents } from '../../dist/game/components.js';
 export function scheduleFixture(variant, checkpoint, scenario) {
   const game = new GameComponents({ randomInteger: () => 0 });
 
-  game.spawner.resetEntityPool();
+  game.spawner.clearSlots();
   game.session.active.streetId = variant;
   game.session.active.checkpoint = checkpoint;
 
@@ -19,10 +19,10 @@ export function scheduleFixture(variant, checkpoint, scenario) {
   let tick = 0;
   let recordedColumn = 0;
   let allocations = 0;
-  const capacity = game.entities.lowestFreeEntityWithRoom.bind(game.entities);
+  const capacity = game.slots.lowestFreeWithRoom.bind(game.slots);
   const allocate = game.spawner.spawn.bind(game.spawner);
 
-  game.entities.lowestFreeEntityWithRoom = () => {
+  game.slots.lowestFreeWithRoom = () => {
     // Force short stalls even in waves whose asset mix never fills the shared pool.
     const result = scenario === 'backpressure' && tick % 37 < 3 ? undefined : capacity();
 
@@ -48,10 +48,10 @@ export function scheduleFixture(variant, checkpoint, scenario) {
   };
 
   function removeOpponents() {
-    for (let slot = 0; slot < game.entities.items.length; slot++) {
-      const actor = game.entities.items[slot];
+    for (let slot = 0; slot < game.slots.items.length; slot++) {
+      const actor = game.slots.items[slot];
 
-      if (actor === game.entities.player || actor.role === undefined) {
+      if (actor === game.slots.player || actor.role === undefined) {
         continue;
       }
 
@@ -108,12 +108,12 @@ export function scheduleDigest(level, entry, path) {
 
     spawned += Number(initialized);
 
-    if (spawn.role === EntityKind.Player && accepted) {
+    if (spawn.role === ActorKind.Player && accepted) {
       playerPending = false;
     }
 
     digest.update(
-      JSON.stringify([count, [actor.slot, spawnNumber(spawn), behavior], accepted, initialized]),
+      JSON.stringify([count, [actor.index, spawnNumber(spawn), behavior], accepted, initialized]),
     );
 
     return result;
@@ -123,7 +123,7 @@ export function scheduleDigest(level, entry, path) {
     spawned = 0;
     advance(count);
     const encounter = game.stage.encounter;
-    const actors = game.entities.items.map(({ role, health, timeout, x, y }) => [
+    const actors = game.slots.items.map(({ role, health, timeout, x, y }) => [
       roleByte(role),
       health,
       // The digest was recorded with the flag as the byte the original held.

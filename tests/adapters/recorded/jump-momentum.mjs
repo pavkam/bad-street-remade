@@ -14,15 +14,15 @@ for (const name of ['get', 'of', 'create', 'release', 'clear']) {
   const original = ActorRoster.prototype[name];
 
   ActorRoster.prototype[name] = function noted(...args) {
-    rosters.set(this.game.entities, this);
+    rosters.set(this.game.slots, this);
 
     return original.apply(this, args);
   };
 }
 
-const advance = ActorScheduler.prototype.advanceEntityActionFrames;
+const advance = ActorScheduler.prototype.advanceAnimations;
 
-ActorScheduler.prototype.advanceEntityActionFrames = function decaying(services) {
+ActorScheduler.prototype.advanceAnimations = function decaying(services) {
   advance.call(this, services);
   const player = this.game.actors.get(0);
 
@@ -38,7 +38,7 @@ const begin = GameComponents.prototype.beginScreen;
 
 GameComponents.prototype.beginScreen = function zeroed() {
   begin.call(this);
-  const player = rosters.get(this.entities)?.get(0);
+  const player = rosters.get(this.slots)?.get(0);
 
   if (player instanceof PlayerActor) {
     player.jumpMomentum = 0;

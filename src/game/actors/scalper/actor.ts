@@ -1,9 +1,9 @@
 import { moves } from './moves.js';
 import { type ActionSelection, Impact, SpawnBehavior } from '../action.js';
-import { Facing } from '../../entities/motion-rules.js';
-import type { Entity } from '../../entities/pool.js';
+import { Facing } from '../../playfield/motion-rules.js';
+import type { Slot } from '../../playfield/slots.js';
 import { Actor, type ActorSequence, type Starts } from '../actor.js';
-import { Interruption } from '../../entities/pool.js';
+import { Interruption } from '../../playfield/slots.js';
 
 /** The scalper's carrier counts as in the center from this projected x up to (not including) the end. */
 const CENTER_BAND_START_X = 80;
@@ -64,7 +64,7 @@ export abstract class ScalperBaseActor extends Actor {
 
   protected *patrol(): ActorSequence {
     this.setInterruption(Interruption.ByNothing);
-    this.clearLinkAndConditionallyPlaceEntityOnRight();
+    this.clearLinkAndPlaceOnRight();
     this.face('partner');
     this.watchForPlayer();
 
@@ -139,9 +139,9 @@ export abstract class ScalperBaseActor extends Actor {
    * clears it. Every writer of a link goes through here. (The count itself is a yes or no here: play
    * cannot count to 256, see docs/evidence/removed-actor-routines.md.)
    */
-  override takePartner(other: Entity): void {
+  override takePartner(other: Slot): void {
     super.takePartner(other);
-    this.hadEncounter = other.slot >= 1;
+    this.hadEncounter = other.index >= 1;
   }
 
   /**
@@ -154,7 +154,7 @@ export abstract class ScalperBaseActor extends Actor {
   forgetEncounter(): boolean {
     const hadEncounter = this.hadEncounter;
 
-    this.takePartner(this.game.entities.player);
+    this.takePartner(this.game.slots.player);
 
     return hadEncounter;
   }
@@ -188,9 +188,9 @@ export abstract class ScalperBaseActor extends Actor {
     return near;
   }
 
-  private clearLinkAndConditionallyPlaceEntityOnRight(): boolean {
-    this.takePartner(this.game.entities.player);
-    const leftOfCenter = this.game.entities.player.seen.projectedX < CENTER_SIDE_X;
+  private clearLinkAndPlaceOnRight(): boolean {
+    this.takePartner(this.game.slots.player);
+    const leftOfCenter = this.game.slots.player.seen.projectedX < CENTER_SIDE_X;
 
     if (!leftOfCenter) {
       this.state.x = CARRIER_RIGHT_ENTRY_X;

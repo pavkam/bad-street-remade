@@ -6,9 +6,9 @@ import { showStageCard } from '../../../dist/game/streets/stage-play.js';
 // start) serve hud-panel-scores.json.
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
-import { EntityKind } from '../../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../../dist/game/actors/kinds.js';
 import { GLYPH_SIZE } from '../../../dist/game/ui/font.js';
-import { standingOf } from '../../../dist/game/entities/actor-size.js';
+import { standingOf } from '../../../dist/game/playfield/actor-size.js';
 import { PANEL_ROWS } from '../../../dist/game/ui/hud-layout.js';
 import { STAND_IN_ARTWORK } from '../../adapters/stand-in-artwork.mjs';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
@@ -52,7 +52,7 @@ export function shownBy(hud) {
 
 export function captureHudPanel() {
   const game = new GameComponents({ artwork: STAND_IN_ARTWORK });
-  const { session, hud, entities, renderer } = game;
+  const { session, hud, slots, renderer } = game;
   const values = [];
   const pictures = {};
   const note = (label, result) => {
@@ -63,7 +63,7 @@ export function captureHudPanel() {
       .digest('hex');
   };
 
-  game.spawner.resetEntityPool();
+  game.spawner.clearSlots();
   game.beginScreen();
   // The panel's words are built with the scene; its calls come after.
   game.hud.reset();
@@ -117,15 +117,15 @@ export function captureHudPanel() {
 
   // Three live actors: the player and two fighters to follow.
   for (const [slot, role] of [
-    [entities.player.slot, EntityKind.Mafioso],
-    [1, EntityKind.BasketBaller],
-    [2, EntityKind.MafiosoBlade],
+    [slots.player.index, ActorKind.Mafioso],
+    [1, ActorKind.BasketBaller],
+    [2, ActorKind.MafiosoBlade],
   ]) {
-    entities.items[slot].role = role;
-    entities.items[slot].assetVariant = 0;
+    slots.items[slot].role = role;
+    slots.items[slot].assetVariant = 0;
   }
 
-  const player = entities.player;
+  const player = slots.player;
   let held = MOST;
 
   // A stamina beyond the gauge shows the gauge as it was: the trace offers what the gauge held.
@@ -138,8 +138,8 @@ export function captureHudPanel() {
 
   hud.clearOpponentStaminaPanel();
   note('opponent cleared');
-  const opponents = entities.items.filter(
-    (entity) => entity.role !== undefined && entity !== entities.player,
+  const opponents = slots.items.filter(
+    (entity) => entity.role !== undefined && entity !== slots.player,
   );
 
   for (const [index, entity] of opponents.slice(0, 2).entries()) {
@@ -150,7 +150,7 @@ export function captureHudPanel() {
       held = health <= MOST ? health : held;
       entity.health = held;
       hud.updateOpponentStaminaPanel();
-      note(`opponent ${index} stamina ${health}`, hud.opponent?.slot ?? null);
+      note(`opponent ${index} stamina ${health}`, hud.opponent?.index ?? null);
     }
   }
 
@@ -158,7 +158,7 @@ export function captureHudPanel() {
 
   for (let update = 0; update < 3; update++) {
     hud.updateOpponentStaminaPanel();
-    note(`opponent search ${update}`, [hud.opponent?.slot ?? null, hud.opponentCountdown]);
+    note(`opponent search ${update}`, [hud.opponent?.index ?? null, hud.opponentCountdown]);
   }
 
   for (const count of [1, 2]) {
@@ -230,12 +230,12 @@ export function captureOpponentPanel() {
         // The panel is blank exactly while the previous slot is none: the other pairs no play reaches.
         for (const countdown of [0, 3]) {
           const game = new GameComponents();
-          const { hud, entities } = game;
+          const { hud, slots } = game;
 
           for (let index = 0; index < 5; index++) {
-            const actor = entities.items[index];
+            const actor = slots.items[index];
 
-            actor.role = (liveMask >> index) & 1 ? EntityKind.MafiosoBlade : undefined;
+            actor.role = (liveMask >> index) & 1 ? ActorKind.MafiosoBlade : undefined;
             actor.standing = STANDINGS[index];
             actor.health = 6;
           }
@@ -247,7 +247,7 @@ export function captureOpponentPanel() {
             slot,
             previous,
             countdown,
-            hud.opponent?.slot ?? null,
+            hud.opponent?.index ?? null,
             hud.opponentCountdown,
             shownBy(hud),
           ]);

@@ -1,5 +1,5 @@
 import { ButtonSet } from '../../input.js';
-import { Facing } from '../../entities/motion-rules.js';
+import { Facing } from '../../playfield/motion-rules.js';
 import {
   type ActionIdentity,
   type ActionSelection,

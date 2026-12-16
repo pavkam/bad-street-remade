@@ -6,14 +6,14 @@ import { MafiosoActor } from '../dist/game/actors/mafioso/actor.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { GameComponents } from '../dist/game/components.js';
-import { EntityKind } from '../dist/game/actors/kinds.js';
-import { ActorSize } from '../dist/game/entities/actor-size.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
+import { ActorSize } from '../dist/game/playfield/actor-size.js';
 
 const spawn = (kind) => ({ role: kind, health: 1, entry: ENTER_FROM_RIGHT });
 const kindEntry = {
   actor: MafiosoActor,
   size: ActorSize.Ordinary,
-  sheet: EntityKind.Mafioso,
+  sheet: ActorKind.Mafioso,
 };
 
 test('the shipped families pass the registry check', () => {
@@ -24,7 +24,7 @@ test('a family whose fighters answer with the shared reactions needs their poses
   const kind = 'extra';
   // The mafioso's actor, on a sheet that declares no stance or walk poses.
   const bare = {
-    kinds: { [kind]: { ...kindEntry, sheet: EntityKind.GorillaAttack } },
+    kinds: { [kind]: { ...kindEntry, sheet: ActorKind.GorillaAttack } },
     spawns: { extra: spawn(kind) },
   };
 

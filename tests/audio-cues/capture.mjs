@@ -35,7 +35,7 @@ export async function cueRecorder(root) {
       { sprites: new Map(), hud: new Map() },
       { clock: { readTick: () => tick }, speaker },
     );
-    const actor = new PlayerActor(game.components, 0, game.components.entities.items[0]);
+    const actor = new PlayerActor(game.components, game.components.slots.items[0]);
 
     // Enter just after the title's timer installation, using the shipped startup track cursors.
     game.soundTimerActive = true;

@@ -1,4 +1,4 @@
-import { EntityKind } from './kinds.js';
+import { ActorKind } from './kinds.js';
 import { poses as playerPoses } from './player/poses.js';
 import { poses as mafiosoPoses } from './mafioso/poses.js';
 import { poses as basketBallerPoses } from './basket-baller/poses.js';
@@ -15,7 +15,7 @@ import type { Pose, PoseSheet } from './shared/pose-sheet.js';
 
 export type { Pose, PoseGeometry } from './shared/pose-sheet.js';
 
-/** Every actor's pose sheet by entity kind; each family's sheets are authored in `./poses/`. */
+/** Every actor's pose sheet by actor kind; each family's sheets are authored in `./poses/`. */
 export const actorPoses = {
   ...playerPoses,
   ...mafiosoPoses,
@@ -28,7 +28,7 @@ export const actorPoses = {
   ...motorcyclistPoses,
   ...scalperPoses,
   ...propsPoses,
-} as const satisfies Record<EntityKind, PoseSheet<string>>;
+} as const satisfies Record<ActorKind, PoseSheet<string>>;
 
 /** Pose sheets that belong to no kind: any actor may show their poses. */
 export const sharedSheets = { fightCloud: fightCloudSheet } as const;
@@ -45,7 +45,7 @@ export const sharedPoses: ReadonlySet<Pose> = new Set(
 );
 
 /** The kind whose sheet holds each pose: a pose is one shared object, so this finds its owner. */
-export const sheetOfPose: ReadonlyMap<Pose, EntityKind> = new Map(
+export const sheetOfPose: ReadonlyMap<Pose, ActorKind> = new Map(
   Object.entries(actorPoses).flatMap(([kind, sheet]) =>
     Object.values<Pose>(sheet.poses).map((pose) => [pose, kind] as const),
   ),
@@ -53,15 +53,15 @@ export const sheetOfPose: ReadonlyMap<Pose, EntityKind> = new Map(
 
 /** The pose sheet of every kind a game has, and which kind each pose belongs to. */
 export interface ActorSheets {
-  readonly poses: Readonly<Record<EntityKind, PoseSheet<string>>>;
-  readonly sheetOfPose: ReadonlyMap<Pose, EntityKind>;
+  readonly poses: Readonly<Record<ActorKind, PoseSheet<string>>>;
+  readonly sheetOfPose: ReadonlyMap<Pose, ActorKind>;
 }
 
 /** The sheets of the shipped game: what a game with no family of its own plays. */
 export const SHIPPED_SHEETS: ActorSheets = { poses: actorPoses, sheetOfPose };
 
-/** What a new entity shows before any pose is selected for it: the player's wide walk. */
-export const INITIAL_POSE: Pose = actorPoses[EntityKind.Player].poses.WalkWide;
+/** What a new actor shows before any pose is selected for it: the player's wide walk. */
+export const INITIAL_POSE: Pose = actorPoses[ActorKind.Player].poses.WalkWide;
 
 /** Every pose's bitmap. */
 export const spriteFiles: readonly string[] = spritePoses.flatMap((pose) =>

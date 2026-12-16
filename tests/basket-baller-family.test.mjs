@@ -6,7 +6,7 @@ import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // The basket-baller family's authored values as its consumers see them, in key order. Pinned before the
@@ -16,8 +16,8 @@ const PINNED = '35fb3033431bf2821fd7283e83997204345245eb47cb6ea2993b40088f9da6e2
 test('the basket-baller family assembles to exactly the values it had as separate tables', async () => {
   const assembled = JSON.stringify({
     sheets: {
-      BasketBaller: recordedSheet(actorPoses[EntityKind.BasketBaller]),
-      Basketball: recordedSheet(actorPoses[EntityKind.Basketball]),
+      BasketBaller: recordedSheet(actorPoses[ActorKind.BasketBaller]),
+      Basketball: recordedSheet(actorPoses[ActorKind.Basketball]),
     },
     moves: Object.fromEntries([
       await legacyMoves('basket-baller/moves'),

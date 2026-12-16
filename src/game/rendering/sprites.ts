@@ -1,16 +1,9 @@
-import {
-  type Entity,
-  type EntityPool,
-  hasActed,
-  heldWidth,
-  PLAYER_SLOT,
-} from '../entities/pool.js';
-import { ActorSize, isSize } from '../entities/actor-size.js';
-import { Facing } from '../entities/motion-rules.js';
+import { hasActed, heldWidth, PLAYER_SLOT, type Slot, type Slots } from '../playfield/slots.js';
+import { ActorSize, isSize } from '../playfield/actor-size.js';
+import { Facing } from '../playfield/motion-rules.js';
 import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
-import { requiredAt } from '../required.js';
-import { worldCoordinate, wrapPage } from '../entities/coordinates.js';
-import type { EntityKind } from '../actors/kinds.js';
+import { worldCoordinate, wrapPage } from '../playfield/coordinates.js';
+import type { ActorKind } from '../actors/kinds.js';
 import type { IndexedBitmap } from '../../resources.js';
 import { drawSprite, unitsToPicture } from './drawing.js';
 import type { Layer } from './renderer.js';
@@ -31,7 +24,7 @@ const FIRST_POSE_ORIGIN_CORRECTION = 6;
 /** The slot where launched things go; it is drawn last and so on top. */
 const LAUNCHED_SLOT = 4;
 
-/** Entity slots in the order their sprites are drawn: the others from the highest down, then the launched. */
+/** Slot slots in the order their sprites are drawn: the others from the highest down, then the launched. */
 const SPRITE_DRAW_ORDER: readonly number[] = [
   ...Array.from({ length: LAUNCHED_SLOT }, (_, below) => LAUNCHED_SLOT - 1 - below),
   LAUNCHED_SLOT,
@@ -62,7 +55,7 @@ interface PlacedSprite {
  * even row, as the original aligned its first repaint region; the prop is not drawn when its column
  * or its anchor is zero.
  */
-function propPlace(prop: Entity): { x: number; y: number } | undefined {
+function propPlace(prop: Slot): { x: number; y: number } | undefined {
   if (!hasActed(prop)) {
     return undefined;
   }
@@ -73,25 +66,25 @@ function propPlace(prop: Entity): { x: number; y: number } | undefined {
   return x === 0 || anchor === 0 ? undefined : { x, y: wrapPage(anchor + PROP_ANCHOR_ABOVE_ROW) };
 }
 
-/** Every entity's sprite, over everything else on the screen. */
+/** Every actor's sprite, over everything else on the screen. */
 export class SpriteLayer implements Layer {
   /** The player's drawn pose its origin correction was taken at; undefined while nothing is drawn. */
   private correctedPose: Pose | undefined = INITIAL_POSE;
   private correction = FIRST_POSE_ORIGIN_CORRECTION;
 
   constructor(
-    private readonly entities: Pick<EntityPool, 'items'>,
+    private readonly slots: Pick<Slots, 'at' | 'items'>,
     /** Every pose's picture: the shipped ones and those the game's families bring. */
     private readonly pictures: ReadonlyMap<string, IndexedBitmap>,
   ) {}
 
   draw(picture: IndexedBitmap): void {
-    for (const slot of SPRITE_DRAW_ORDER) {
-      const actor = requiredAt(this.entities.items, slot);
-      const placed = this.place(actor);
+    for (const index of SPRITE_DRAW_ORDER) {
+      const slot = this.slots.at(index);
+      const placed = this.place(slot);
 
       if (placed) {
-        this.drawPose(picture, actor, placed);
+        this.drawPose(picture, slot, placed);
       }
     }
   }
@@ -104,7 +97,7 @@ export class SpriteLayer implements Layer {
    * (taking it there changes 75 recorded presents). An empty slot forgets the drawn pose, so the
    * next frame takes it again.
    */
-  private playerCorrection(player: Entity, empty: boolean): number {
+  private playerCorrection(player: Slot, empty: boolean): number {
     if (this.correctedPose !== player.shownPose) {
       this.correctedPose = player.shownPose;
       this.correction = player.onFloorRow ? PLAYER_POSE_ORIGIN_CORRECTION : 0;
@@ -121,30 +114,30 @@ export class SpriteLayer implements Layer {
    * The box of the slot's sprite, or undefined when nothing is drawn. An empty slot also forgets the
    * pose it showed. A prop has its own rule (`propPlace`).
    */
-  private place(actor: Entity): PlacedSprite | undefined {
-    let role: EntityKind | undefined = actor.role;
+  private place(slot: Slot): PlacedSprite | undefined {
+    let role: ActorKind | undefined = slot.role;
     let x: number;
     let y: number;
 
-    if (isSize(actor.standing, ActorSize.Prop)) {
-      const place = propPlace(actor);
+    if (isSize(slot.standing, ActorSize.Prop)) {
+      const place = propPlace(slot);
 
       x = place?.x ?? 0;
       y = place?.y ?? 0;
-      role = place === undefined ? undefined : actor.role;
+      role = place === undefined ? undefined : slot.role;
     } else {
-      x = gridX(actor.x);
-      y = evenRow(actor.y);
+      x = gridX(slot.x);
+      y = evenRow(slot.y);
     }
 
     const correction =
-      actor.slot === PLAYER_SLOT ? this.playerCorrection(actor, role === undefined) : 0;
+      slot.index === PLAYER_SLOT ? this.playerCorrection(slot, role === undefined) : 0;
 
     if (role === undefined) {
-      actor.shownPose = undefined;
+      slot.shownPose = undefined;
     }
 
-    const pose = actor.shownPose;
+    const pose = slot.shownPose;
 
     if (role === undefined || pose === undefined) {
       return undefined;
@@ -154,13 +147,13 @@ export class SpriteLayer implements Layer {
 
     let right: number;
 
-    if (actor.facing === Facing.Right) {
+    if (slot.facing === Facing.Right) {
       right = worldCoordinate(worldCoordinate(x + drawn.bearing) + drawn.width);
     } else {
       // A mirrored picture is laid out inside the picture's size: its right edge is that width from
       // the origin, less the bearing. The original keeps this as a per-variant table of "frame bottoms"
       // whose ten values equal the variants' widths (tests/artwork-layout.test.mjs).
-      right = worldCoordinate(x + heldWidth(actor) - drawn.bearing);
+      right = worldCoordinate(x + heldWidth(slot) - drawn.bearing);
     }
 
     const bottom = wrapPage(y - drawn.bottomInset - correction);
@@ -168,7 +161,7 @@ export class SpriteLayer implements Layer {
     return { pose, left: right - drawn.width, top: wrapPage(bottom - drawn.height) };
   }
 
-  private drawPose(picture: IndexedBitmap, actor: Entity, { pose, left, top }: PlacedSprite): void {
+  private drawPose(picture: IndexedBitmap, slot: Slot, { pose, left, top }: PlacedSprite): void {
     // A pose that draws nothing holds the actor's place only.
     if (pose.image === undefined) {
       return;
@@ -183,9 +176,9 @@ export class SpriteLayer implements Layer {
     drawSprite(picture, sprite, {
       left: unitsToPicture(left - PICTURE_ORIGIN.units),
       top: top - PICTURE_ORIGIN.rows,
-      mirrored: actor.facing !== Facing.Right,
+      mirrored: slot.facing !== Facing.Right,
       linesPerRow:
-        isSize(actor.standing, ActorSize.Prop) && !actor.doubledLines ? SINGLE_LINE : DOUBLED_LINE,
+        isSize(slot.standing, ActorSize.Prop) && !slot.doubledLines ? SINGLE_LINE : DOUBLED_LINE,
     });
   }
 }

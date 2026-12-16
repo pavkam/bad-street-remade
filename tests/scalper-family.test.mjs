@@ -6,7 +6,7 @@ import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // The scalper family's authored values as its consumers see them, in key order. Pinned before the
@@ -16,8 +16,8 @@ const PINNED = 'a6eeb061d1fa5aa552679c06c859a389309e8fc49bb48ee81a493fdce8cac81f
 test('the scalper family assembles to exactly the values it had as separate tables', async () => {
   const assembled = JSON.stringify({
     sheets: {
-      Scalper: recordedSheet(actorPoses[EntityKind.Scalper]),
-      InvisibleScalper: recordedSheet(actorPoses[EntityKind.InvisibleScalper]),
+      Scalper: recordedSheet(actorPoses[ActorKind.Scalper]),
+      InvisibleScalper: recordedSheet(actorPoses[ActorKind.InvisibleScalper]),
     },
     moves: Object.fromEntries([await legacyMoves('scalper/moves')]),
     spawns: {

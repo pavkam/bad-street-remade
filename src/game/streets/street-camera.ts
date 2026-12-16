@@ -1,4 +1,4 @@
-import { PAGE_WIDTH, STREET_COLUMN_UNITS } from '../entities/coordinates.js';
+import { PAGE_WIDTH, STREET_COLUMN_UNITS } from '../playfield/coordinates.js';
 import type { ScrollGate } from './street.js';
 
 /*

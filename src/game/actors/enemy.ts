@@ -11,9 +11,9 @@ import {
   type EntryPosition,
   type EntrySide,
 } from './entry.js';
-import { ActorSize } from '../entities/actor-size.js';
+import { ActorSize } from '../playfield/actor-size.js';
 import type { ActorInteraction } from './actor.js';
-import type { ActorFamily, ActorKind } from './families.js';
+import type { ActorFamily, FamilyKind } from './families.js';
 import type { HitDefinition } from './interactions.js';
 import type { ActorClass } from './registry.js';
 import {
@@ -105,7 +105,7 @@ export interface Enemy {
 
 /** What one kind adds to a family. */
 interface Built {
-  readonly kind: ActorKind;
+  readonly kind: FamilyKind;
   readonly hits: Readonly<Record<string, HitDefinition>>;
   readonly cues: Readonly<Record<string, FamilyCue>>;
 }

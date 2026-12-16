@@ -1,5 +1,5 @@
-import { EntityKind } from '../kinds.js';
-import { ActorSize } from '../../entities/actor-size.js';
+import { ActorKind } from '../kinds.js';
+import { ActorSize } from '../../playfield/actor-size.js';
 import { companion, enemy } from '../enemy.js';
 import { GrannyActor } from './actor.js';
 import { purseSheet, sheet } from './poses.js';
@@ -7,7 +7,7 @@ import { GrannyPurseActor } from './purse-actor.js';
 
 /** The granny: she walks at the player and swings her purse, which she also throws. */
 export const granny = enemy({
-  name: EntityKind.Granny,
+  name: ActorKind.Granny,
   size: ActorSize.Ordinary,
   poses: sheet,
   // The original has two entries that differ in side, health (4 and 3) and timeout (15 and 20).
@@ -17,7 +17,7 @@ export const granny = enemy({
   },
   companions: [
     companion({
-      name: EntityKind.GrannyPurse,
+      name: ActorKind.GrannyPurse,
       size: ActorSize.Prop,
       poses: purseSheet,
       health: 3,

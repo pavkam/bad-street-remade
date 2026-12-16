@@ -46,7 +46,7 @@ test('a range that crosses the wrap of the rows lands wherever either end lands'
   const reachOf = (height) =>
     interactionTable({ 0: hit(Impact.Combination, { height, near: 0, far: 60, damage: 1 }) })[0];
   const crossing = reachOf({ top: 40, bottom: -80 });
-  const [attacker, target] = game.entities.items;
+  const [attacker, target] = game.slots.items;
 
   for (const entity of [attacker, target]) {
     entity.seen.pose = STAND;
@@ -59,17 +59,9 @@ test('a range that crosses the wrap of the rows lands wherever either end lands'
   for (let ground = 0; ground < 256; ground++) {
     target.seen.groundRow = ground;
     const ends = [reachOf(40), reachOf(-80)].some((end) =>
-      game.geometry.overlapsEntityInteractionVertically(
-        game.entities.slot(0),
-        game.entities.slot(1),
-        end,
-      ),
+      game.geometry.reachesInHeight(game.slots.at(0), game.slots.at(1), end),
     );
-    const range = game.geometry.overlapsEntityInteractionVertically(
-      game.entities.slot(0),
-      game.entities.slot(1),
-      crossing,
-    );
+    const range = game.geometry.reachesInHeight(game.slots.at(0), game.slots.at(1), crossing);
 
     assert.ok(!ends || range, `row ${String(ground)}: an end lands but the range does not`);
     landed += Number(range);
@@ -99,7 +91,7 @@ test('an odd reach acts like its neighbour to the right: the even one above faci
     game.actorContext.interactions.probe = interactionTable({
       probe: hit(Impact.Combination, { height: 40, near, far, damage: 1 }),
     }).probe;
-    const [attacker, target] = game.entities.items;
+    const [attacker, target] = game.slots.items;
 
     for (const entity of [attacker, target]) {
       entity.seen.pose = STAND;
@@ -114,9 +106,9 @@ test('an odd reach acts like its neighbour to the right: the even one above faci
       target.seen.projectedX = 200 + offset;
 
       if (
-        game.geometry.overlapsEntityInteractionHorizontally(
-          game.entities.slot(0),
-          game.entities.slot(1),
+        game.geometry.reachesAcross(
+          game.slots.at(0),
+          game.slots.at(1),
           game.actorContext.interactions.probe,
         )
       ) {

@@ -1,4 +1,4 @@
-import type { EntityKind } from './kinds.js';
+import type { ActorKind } from './kinds.js';
 import { type ActorSheets, sharedPoses } from './sheets.js';
 import type { Pose, PoseRef } from './shared/pose-sheet.js';
 
@@ -7,7 +7,7 @@ import type { Pose, PoseRef } from './shared/pose-sheet.js';
  * is, a reaction role is the pose that sheet gives that part. A move table that several kinds play
  * must name parts, so a pose object of another sheet (except a pose of a shared sheet) is refused: it would show another kind's picture and hurt box.
  */
-export function poseOf(ref: PoseRef, kind: EntityKind, sheets: ActorSheets): Pose {
+export function poseOf(ref: PoseRef, kind: ActorKind, sheets: ActorSheets): Pose {
   if (typeof ref === 'string') {
     const found = sheets.poses[kind]?.reactions[ref];
 

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Actor } from '../dist/game/actors/actor.js';
-import { ActorDirection } from '../dist/game/entities/motion-rules.js';
-import { isLeftOf } from '../dist/game/entities/playfield.js';
+import { ActorDirection } from '../dist/game/playfield/motion-rules.js';
+import { isLeftOf } from '../dist/game/playfield/landmarks.js';
 
 // The original has two rules for which of two actors is on the left: the facing counts from the split
 // of the off-screen stretch (routine 4a3f to 4a64, isLeftOf) and the side of a blow is a plain
@@ -13,7 +13,7 @@ const STREET = 5;
 
 function headingFrom(actorX, playerX) {
   const player = { seen: { projectedX: playerX }, blow: {} };
-  const actor = { state: { seen: { projectedX: actorX } }, game: { entities: { player } } };
+  const actor = { state: { seen: { projectedX: actorX } }, game: { slots: { player } } };
 
   Actor.prototype.setPlayerAttackerHeading.call(actor);
 

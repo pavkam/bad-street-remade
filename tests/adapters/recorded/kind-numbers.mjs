@@ -1,31 +1,31 @@
 // The numbers the recordings hold for entity kinds and spawn presets. The game names both; the
 // original numbered the kinds 0 to 19 in the order of its cast table and the presets 0 to 21. The
 // order below is that numbering, so a recorded role byte or preset number is a place in these lists.
-import { EntityKind } from '../../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../../dist/game/actors/kinds.js';
 import { selectorOfCue } from './cue-numbers.mjs';
 import { hitNumber } from './hit-numbers.mjs';
 
 export const RECORDED_KINDS = [
-  EntityKind.Player,
-  EntityKind.Mafioso,
-  EntityKind.BasketBaller,
-  EntityKind.MafiosoBlade,
-  EntityKind.Granny,
-  EntityKind.Gorilla,
-  EntityKind.Bulldog,
-  EntityKind.KarateGuy,
-  EntityKind.GorillaAttack,
-  EntityKind.GrannyPurse,
-  EntityKind.KarateHands,
-  EntityKind.Basketball,
-  EntityKind.Fatty,
-  EntityKind.SpeechBubble,
-  EntityKind.Motorcyclist,
-  EntityKind.InvisibleScalper,
-  EntityKind.FlyingHeart,
-  EntityKind.InvisibleProjectile,
-  EntityKind.Scalper,
-  EntityKind.Bomb,
+  ActorKind.Player,
+  ActorKind.Mafioso,
+  ActorKind.BasketBaller,
+  ActorKind.MafiosoBlade,
+  ActorKind.Granny,
+  ActorKind.Gorilla,
+  ActorKind.Bulldog,
+  ActorKind.KarateGuy,
+  ActorKind.GorillaAttack,
+  ActorKind.GrannyPurse,
+  ActorKind.KarateHands,
+  ActorKind.Basketball,
+  ActorKind.Fatty,
+  ActorKind.SpeechBubble,
+  ActorKind.Motorcyclist,
+  ActorKind.InvisibleScalper,
+  ActorKind.FlyingHeart,
+  ActorKind.InvisibleProjectile,
+  ActorKind.Scalper,
+  ActorKind.Bomb,
 ];
 
 /** The spawns of the recorded cast, by the name each has in its family (`game.spawns`). */
@@ -82,7 +82,7 @@ export const RECORDED_PRESETS = [
 /** The kind table as it was recorded: member names to numbers (a kind added since is not in it). */
 export function recordedKindEnum() {
   return Object.fromEntries(
-    Object.entries(EntityKind)
+    Object.entries(ActorKind)
       .filter(([, kind]) => RECORDED_KINDS.includes(kind))
       .map(([name, kind]) => [name, kindNumber(kind)]),
   );

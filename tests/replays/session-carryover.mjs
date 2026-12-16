@@ -57,7 +57,7 @@ export async function playCarryover() {
     },
     onBoundary(name, current) {
       const { components, keyboard } = current;
-      const { session, entities } = components;
+      const { session, slots } = components;
 
       if (name === 'stage.setup') {
         staged = true;
@@ -82,7 +82,7 @@ export async function playCarryover() {
       if (name === 'stage.frame.after') {
         if (session.mode.kind === 'demo') {
           if (++demoFrames === DEMO_DEATH_FRAME) {
-            entities.player.health = 0;
+            slots.player.health = 0;
           }
 
           return;
@@ -95,7 +95,7 @@ export async function playCarryover() {
           newGame = false;
         }
 
-        entities.player.health = 0;
+        slots.player.health = 0;
       }
     },
   });

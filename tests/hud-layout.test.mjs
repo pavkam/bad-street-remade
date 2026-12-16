@@ -48,7 +48,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   }
 
   await assert.rejects(game.run(), (error) => error === ready);
-  const { session, hud, entities } = game.components;
+  const { session, hud, slots } = game.components;
 
   session.playerCount = 2;
 
@@ -74,13 +74,13 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   hud.showActivePlayerLives();
   await sample('hidden score and lives');
 
-  const player = entities.player;
-  const opponentSlot = entities.items.findIndex(
+  const player = slots.player;
+  const opponentSlot = slots.items.findIndex(
     (actor) => actor.role !== undefined && actor !== player,
   );
 
   assert.ok(opponentSlot >= 0);
-  const opponent = entities.items[opponentSlot];
+  const opponent = slots.items[opponentSlot];
 
   hud.clearOpponentStaminaPanel();
   await sample('empty opponent panel');

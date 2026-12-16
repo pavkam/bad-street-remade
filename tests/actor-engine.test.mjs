@@ -25,28 +25,28 @@ for (const [preset, descriptor] of Object.entries(actorSpawns)) {
 
       frame++;
       const state = game.components;
-      const player = state.entities.player.slot;
+      const player = state.slots.player.index;
 
       if (frame === 10) {
         if (preset === SpawnPreset.Player) {
           actor = state.actors.get(player);
         } else {
-          for (const [slot, entity] of state.entities.items.entries()) {
+          for (const [slot, entity] of state.slots.items.entries()) {
             if (slot === player || entity.role === undefined) {
               continue;
             }
 
-            state.spawner.leaveRoom(state.entities.slot(slot));
+            state.spawner.leaveRoom(state.slots.at(slot));
             entity.role = undefined;
             entity.standing = undefined;
             state.actors.release(slot);
           }
 
-          const free = state.entities.highestFreeEntity();
+          const free = state.slots.highestFree();
 
           assert.ok(free);
           assert.ok(state.spawner.spawn(free, state.spawns[preset]) === 'spawned');
-          actor = state.actors.get(free.slot);
+          actor = state.actors.get(free.index);
         }
 
         assert.equal(actor.state.role, descriptor.role);

@@ -1,4 +1,4 @@
-import { EntityKind } from '../../actors/kinds.js';
+import { ActorKind } from '../../actors/kinds.js';
 import { SpawnBehavior } from '../action.js';
 import { InteractionId } from '../interactions.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
@@ -85,7 +85,7 @@ export const moves = {
     holdExtend: step(poses.ThrowExtend, { hold: 3 }),
     holdReach: step(poses.ThrowReach, { hold: 3 }),
     dogBubble: {
-      kind: EntityKind.SpeechBubble,
+      kind: ActorKind.SpeechBubble,
       behavior: SpawnBehavior.NiceDogBubble,
       xOffset: 24,
       yOffset: -1,

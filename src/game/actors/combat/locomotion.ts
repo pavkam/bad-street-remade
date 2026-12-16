@@ -4,7 +4,7 @@ import { EFFECT_MOVES } from '../shared/effect-moves.js';
 // The standard walk is the mafioso's stride; every walking family shares it.
 import { moves as mafiosoMoves } from '../mafioso/moves.js';
 import { MOVEMENT_MOVES } from '../shared/movement-moves.js';
-import { Interruption } from '../../entities/pool.js';
+import { Interruption } from '../../playfield/slots.js';
 
 /** A dead actor lies still for its rests, then is removed. */
 export function* timedRemoval(actor: CombatantActor): ActorSequence {

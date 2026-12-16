@@ -6,23 +6,23 @@
 // family the pose it shows (same picture, same hurt box); the recordings and their pins still name the
 // pose the number reached, and the stand-in is not a pose of the recorded tables.
 import { actorPoses, sharedSheets } from '../../../dist/game/actors/sheets.js';
-import { EntityKind } from '../../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../../dist/game/actors/kinds.js';
 import { RECORDED_POSE_ORDER } from './pose-order.mjs';
 
 const STAND_INS = {
-  [`${EntityKind.GrannyPurse}/BlastDiagonal`]: { kind: EntityKind.KarateHands, name: 'Diagonal' },
-  [`${EntityKind.GrannyPurse}/BlastHorizontal`]: {
-    kind: EntityKind.KarateHands,
+  [`${ActorKind.GrannyPurse}/BlastDiagonal`]: { kind: ActorKind.KarateHands, name: 'Diagonal' },
+  [`${ActorKind.GrannyPurse}/BlastHorizontal`]: {
+    kind: ActorKind.KarateHands,
     name: 'Horizontal',
   },
-  [`${EntityKind.InvisibleProjectile}/ScalperUpright`]: {
-    kind: EntityKind.Scalper,
+  [`${ActorKind.InvisibleProjectile}/ScalperUpright`]: {
+    kind: ActorKind.Scalper,
     name: 'WalkUpright',
   },
-  [`${EntityKind.InvisibleProjectile}/ScalperWide`]: { kind: EntityKind.Scalper, name: 'WalkWide' },
-  [`${EntityKind.FlyingHeart}/Burst`]: { kind: EntityKind.InvisibleProjectile, name: 'Hidden' },
-  [`${EntityKind.SpeechBubble}/RiderCrouched`]: {
-    kind: EntityKind.Motorcyclist,
+  [`${ActorKind.InvisibleProjectile}/ScalperWide`]: { kind: ActorKind.Scalper, name: 'WalkWide' },
+  [`${ActorKind.FlyingHeart}/Burst`]: { kind: ActorKind.InvisibleProjectile, name: 'Hidden' },
+  [`${ActorKind.SpeechBubble}/RiderCrouched`]: {
+    kind: ActorKind.Motorcyclist,
     name: 'RideCrouched',
   },
 };
@@ -41,7 +41,7 @@ const NO_PICTURE = { bearing: 0, width: 0, bottomInset: 0, height: 0 };
 const removedPose = (hurt) => ({ ...BLANK, anchor: 48, hurt, drawn: NO_PICTURE });
 
 const REMOVED_POSES = {
-  [EntityKind.InvisibleScalper]: [
+  [ActorKind.InvisibleScalper]: [
     ['BlankE', removedPose({ near: 10, far: 34, floor: 24, ceiling: 80 })],
     ['BlankF', removedPose({ near: 8, far: 26, floor: 28, ceiling: 80 })],
     ['BlankG', removedPose({ near: 16, far: 28, floor: 28, ceiling: 80 })],
@@ -54,7 +54,7 @@ const REMOVED_POSES = {
 // mafioso's last four poses, after its own.
 const CLOUD = sharedSheets.fightCloud.poses;
 const SHARED_POSES = {
-  [EntityKind.Mafioso]: [
+  [ActorKind.Mafioso]: [
     ['FightCloudLimbLeft', CLOUD.LimbLeft],
     ['FightCloudLimbBelow', CLOUD.LimbBelow],
     ['FightCloudLimbRight', CLOUD.LimbRight],

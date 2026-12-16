@@ -246,7 +246,7 @@ export const createScenarios = () => ({
 
         components.session.active.lives = 1;
         setScore(components.session.active, 0x12_3456);
-        components.entities.player.health = 0;
+        components.slots.player.health = 0;
       }
 
       if (name === 'high-score.key') {

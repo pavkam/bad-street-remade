@@ -10,7 +10,7 @@ import { step } from '../dist/game/actors/shared/frames.js';
 import { sheet } from '../dist/game/actors/mafioso/poses.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { street } from '../dist/street.js';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 
@@ -19,7 +19,7 @@ import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.
 const CHARGER_KIND = 'charger';
 const CHARGER_PRESET = 'charger';
 const CHARGER_HIT = 'charger-lunge';
-const MAFIOSO = rolesOf(FAMILIES)[EntityKind.Mafioso];
+const MAFIOSO = rolesOf(FAMILIES)[ActorKind.Mafioso];
 const poses = sheet.poses;
 const RUN = [
   step(poses.WalkWide, { hold: 1, ground: true, speed: 7 }),
@@ -58,7 +58,7 @@ const CHARGER_SPAWN = {
 };
 const CHARGER = {
   kinds: {
-    [CHARGER_KIND]: { actor: ChargerActor, size: MAFIOSO.size, sheet: EntityKind.Mafioso },
+    [CHARGER_KIND]: { actor: ChargerActor, size: MAFIOSO.size, sheet: ActorKind.Mafioso },
   },
   spawns: { [CHARGER_PRESET]: CHARGER_SPAWN },
   hits: {
@@ -98,20 +98,20 @@ test('the full game plays the charger street with the charger family', async () 
 
   await runSession(
     (name, game) => {
-      const { entities } = game.components;
+      const { slots } = game.components;
 
       enterAuthoredStreet(name, game);
 
       if (name === 'stage.frame.after') {
-        const present = entities.items.some((entity) => entity.role === CHARGER_KIND);
+        const present = slots.items.some((entity) => entity.role === CHARGER_KIND);
 
         if (present && entered < 0) {
           entered = frames;
         }
 
-        startHealth ??= entities.items[0].health;
+        startHealth ??= slots.items[0].health;
 
-        if (entities.items[0].health < startHealth && struck < 0) {
+        if (slots.items[0].health < startHealth && struck < 0) {
           struck = frames;
         }
 
@@ -145,7 +145,7 @@ test('the charger street spawns a charger that runs at the player, strikes and t
 
 test('a charger is hit like any combatant, and a timeout sends it off the way a mafioso goes', () => {
   const stage = startCast({ families, cast: [{ preset: CHARGER_PRESET, x: 300 }] });
-  const [, charger] = stage.entities;
+  const [, charger] = stage.slots;
   const healths = new Set();
 
   stage.blow(CHARGER_KIND, Impact.Low);

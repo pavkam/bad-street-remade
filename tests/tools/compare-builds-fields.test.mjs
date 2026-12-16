@@ -14,10 +14,10 @@ import { SpawnPreset } from '../adapters/recorded/kind-numbers.mjs';
 function liveEntity() {
   const game = new GameComponents({ randomInteger: () => 0 });
 
-  game.spawner.resetEntityPool();
-  game.spawner.spawn(game.entities.slot(1), game.spawns[SpawnPreset.Scalper]);
+  game.spawner.clearSlots();
+  game.spawner.spawn(game.slots.at(1), game.spawns[SpawnPreset.Scalper]);
 
-  return game.entities.items[1];
+  return game.slots.items[1];
 }
 
 const CASES = [

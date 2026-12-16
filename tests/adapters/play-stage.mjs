@@ -7,10 +7,10 @@
 //   const stage = startCast({ families, cast: [{ preset: CHARGER_PRESET, x: 300 }] });
 //   stage.update(80);                                     // plays 80 updates
 import { GameComponents } from '../../dist/game/components.js';
-import { ENTITY_CAPACITY } from '../../dist/game/entities/pool.js';
+import { SLOT_COUNT } from '../../dist/game/playfield/slots.js';
 import { SpawnPreset } from './recorded/kind-numbers.mjs';
 
-/** The slot of the first player; enemies follow it, so a cast holds at most ENTITY_CAPACITY - 1 of them. */
+/** The slot of the first player; enemies follow it, so a cast holds at most SLOT_COUNT - 1 of them. */
 const PLAYER_SLOT = 0;
 const DEFAULT_LIMIT = 600;
 
@@ -18,7 +18,7 @@ class PlayedStage {
   constructor(game) {
     this.game = game;
     this.updates = 0;
-    this.services = game.actionFrames.createEntityActionServices({
+    this.services = game.actionFrames.createServices({
       redrawLives() {},
     });
     /** Set by startStreet: the street's encounter is advanced before each update. */
@@ -26,17 +26,17 @@ class PlayedStage {
   }
 
   /** The five entity slots; slot 0 is the player. */
-  get entities() {
-    return this.game.entities.items;
+  get slots() {
+    return this.game.slots.items;
   }
 
   get player() {
-    return this.entities[PLAYER_SLOT];
+    return this.slots[PLAYER_SLOT];
   }
 
   /** The slots whose kind is `kind`. */
   withKind(kind) {
-    return this.entities.filter((entity) => entity.role === kind);
+    return this.slots.filter((entity) => entity.role === kind);
   }
 
   present(kind) {
@@ -56,7 +56,7 @@ class PlayedStage {
 
   /** Strike the first `kind` with `impact` (an `Impact` name): what a hit that reached it asks of it. */
   blow(kind, impact) {
-    this.game.actors.get(this.entities.indexOf(this.first(kind))).requestImpact(impact);
+    this.game.actors.get(this.slots.indexOf(this.first(kind))).requestImpact(impact);
   }
 
   /** Time the first `kind` out, as a street's `triggerEnemyTimeouts` does: it plays its timeout response. */
@@ -72,10 +72,10 @@ class PlayedStage {
       }
 
       this.game.actors.prepareActions();
-      this.game.actionFrames.advanceEntityActionFrames(this.services);
-      this.game.entities.actorsMovedSincePicture = true;
+      this.game.actionFrames.advanceAnimations(this.services);
+      this.game.slots.actorsMovedSincePicture = true;
       this.game.motion.update();
-      this.game.entities.showSelectedPoses();
+      this.game.slots.showSelectedPoses();
       this.updates++;
     }
   }
@@ -108,7 +108,7 @@ export function startStreet({ streets, families, streetId, checkpoint = 0, rando
   const game = newGame({ streets, families, random });
 
   game.session.active.streetId = streetId;
-  game.spawner.resetEntityPool();
+  game.spawner.clearSlots();
 
   const stage = new PlayedStage(game);
 
@@ -126,26 +126,26 @@ export function startStreet({ streets, families, streetId, checkpoint = 0, rando
  * (the player takes slot 0 at `playerX`).
  */
 export function startCast({ families, cast, playerX = 100, streetId = 1, random }) {
-  if (cast.length >= ENTITY_CAPACITY) {
+  if (cast.length >= SLOT_COUNT) {
     throw new RangeError(
-      `A stage holds ${ENTITY_CAPACITY} entities, the player and ${ENTITY_CAPACITY - 1} enemies`,
+      `A stage holds ${SLOT_COUNT} slots, the player and ${SLOT_COUNT - 1} enemies`,
     );
   }
 
   const game = newGame({ families, random });
 
   game.session.active.streetId = streetId;
-  game.spawner.resetEntityPool();
-  game.spawner.spawn(game.entities.slot(PLAYER_SLOT), game.spawns[SpawnPreset.Player]);
-  game.entities.items[PLAYER_SLOT].x = playerX;
+  game.spawner.clearSlots();
+  game.spawner.spawn(game.slots.at(PLAYER_SLOT), game.spawns[SpawnPreset.Player]);
+  game.slots.items[PLAYER_SLOT].x = playerX;
 
   cast.forEach(({ preset, x }, index) => {
     const slot = PLAYER_SLOT + 1 + index;
 
-    game.spawner.spawn(game.entities.slot(slot), game.spawns[preset]);
+    game.spawner.spawn(game.slots.at(slot), game.spawns[preset]);
 
     if (x !== undefined) {
-      game.entities.items[slot].x = x;
+      game.slots.items[slot].x = x;
     }
   });
 

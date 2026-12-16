@@ -51,13 +51,13 @@ for (const checkpoint of [0, 1]) {
 
     await runSession(
       (name, game) => {
-        const { entities } = game.components;
+        const { slots } = game.components;
 
         enterAuthoredStreet(name, game, { checkpoint });
 
         if (name === 'stage.frame.after') {
           frame++;
-          lurkerSeen ||= entities.items.some((entity) => entity.role === LURKER_KIND);
+          lurkerSeen ||= slots.items.some((entity) => entity.role === LURKER_KIND);
 
           return frame === 400;
         }

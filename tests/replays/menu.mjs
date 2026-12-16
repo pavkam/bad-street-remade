@@ -9,11 +9,11 @@ function menuCase(spec) {
     observeFromFrame: 0,
     endAtRender: spec.end,
     schedule: spec.schedule,
-    onFrame({ session, entities }) {
+    onFrame({ session, slots }) {
       // The demo has no players; a game has one or two.
       if (session.playerCount !== 0) {
         session.active.lives = 1;
-        entities.player.health = 0;
+        slots.player.health = 0;
       }
     },
     summary: ({ session }) => [

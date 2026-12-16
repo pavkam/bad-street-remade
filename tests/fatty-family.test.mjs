@@ -6,7 +6,7 @@ import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // The fatty family's authored values as its consumers see them, in key order. Pinned before the
@@ -15,7 +15,7 @@ const PINNED = '178cf4b41fda7cc0f0ed4193064595184b6d13d3eddf1b32b6d35582e9082cc4
 
 test('the fatty family assembles to exactly the values it had as separate tables', async () => {
   const assembled = JSON.stringify({
-    sheets: { Fatty: recordedSheet(actorPoses[EntityKind.Fatty]) },
+    sheets: { Fatty: recordedSheet(actorPoses[ActorKind.Fatty]) },
     moves: Object.fromEntries([await legacyMoves('fatty/moves')]),
     spawns: { Fatty: recordedSpawn(actorSpawns[SpawnPreset.Fatty]) },
   });

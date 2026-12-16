@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
 import { GameComponents } from '../dist/game/components.js';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { replay } from './replays/controller.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
@@ -42,17 +42,17 @@ test(`Level 6 karate strike during a running jump and subsequent restart`, async
       assert.equal(actual.audio, expected.audio, `${where}: timed speaker requests`);
       assert.equal(actual.state, expected.state, `${where}: session and live actors`);
     },
-    (frame, { entities, session }, where) => {
+    (frame, { slots, session }, where) => {
       if (frame === 645) {
-        const attacker = entities.items[2];
+        const attacker = slots.items[2];
 
-        assert.equal(attacker.role, EntityKind.KarateGuy, where);
+        assert.equal(attacker.role, ActorKind.KarateGuy, where);
         assert.equal(recordedFrame(attacker.shownPose), 98, `${where}: karate follow-up sprite`);
       }
 
       if (frame === 796) {
         assert.equal(session.active.lives, 4, where);
-        assert.equal(entities.player.health, 10, where);
+        assert.equal(slots.player.health, 10, where);
       }
 
       if (frame === tape.frames) {
@@ -74,8 +74,8 @@ test('only the corresponding starting action of each linked enemy or effect bloc
   ]) {
     const game = new GameComponents();
 
-    game.spawner.resetEntityPool();
-    assert.ok(game.spawner.spawn(game.entities.slot(1), game.spawns[preset]) === 'spawned');
+    game.spawner.clearSlots();
+    assert.ok(game.spawner.spawn(game.slots.at(1), game.spawns[preset]) === 'spawned');
     const target = game.actors.get(1);
 
     assert.equal(target.initialBehavior(blocks).allowsLinkedFollowup, false, blocks);

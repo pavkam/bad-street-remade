@@ -1,13 +1,13 @@
 import type { Impact } from '../actors/action.js';
 import { ActorSize, SIZE_MEASURES, type Standing } from './actor-size.js';
 import { Facing } from './motion-rules.js';
-import { FLOOR_ROW, HIT_SEAM_X } from './playfield.js';
-import { worldCoordinate, wrapPage } from '../entities/coordinates.js';
+import { FLOOR_ROW, HIT_SEAM_X } from './landmarks.js';
+import { worldCoordinate, wrapPage } from '../playfield/coordinates.js';
 
 import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose, PoseGeometry } from '../actors/sheets.js';
 import type { ActorRoster } from '../actors/registry.js';
-import { type Entity, type EntityPool, heldStanding, Interruption } from './pool.js';
+import { heldStanding, Interruption, type Slot, type Slots } from './slots.js';
 
 /*
  * Coordinate spaces used here.
@@ -18,7 +18,7 @@ import { type Entity, type EntityPool, heldStanding, Interruption } from './pool
  * Interaction extents: `projectedX` is the actor's origin. Interaction tests add a margin, and
  * every sum wraps at the world's 512 units (see `horizontalExtent`).
  *
- * Rows and heights (see entities/coordinates.ts): `y` is a row, counted downward from the top of the
+ * Rows and heights (see coordinates.ts): `y` is a row, counted downward from the top of the
  * page. Pose `floor` and `ceiling` and an interaction's `height` are heights, counted upward from
  * an actor's ground row, in the same rows.
  */
@@ -59,7 +59,7 @@ function horizontalExtent(
 }
 
 /**
- * What an entity with no pose is measured by (it has none while its artwork changes). The original
+ * What an actor with no pose is measured by (it has none while its artwork changes). The original
  * had no such state: it read the bytes that follow its table of poses, as the pose at index FF, and
  * these are the values it observes there.
  */
@@ -70,14 +70,14 @@ export const UNINITIALIZED_POSE_GEOMETRY: PoseGeometry = {
   drawn: { bearing: 48, width: 0, bottomInset: 38, height: 25 },
 };
 
-/** Measures where each entity is, what it touches and what it overlaps. */
-export class EntityGeometry {
+/** Measures where each actor is, what it touches and what it overlaps. */
+export class Geometry {
   constructor(
-    private readonly entities: EntityPool,
+    private readonly slots: Slots,
     private readonly actors: ActorRoster,
   ) {}
 
-  /** An entity with no pose is measured by `UNINITIALIZED_POSE_GEOMETRY`. */
+  /** An actor with no pose is measured by `UNINITIALIZED_POSE_GEOMETRY`. */
   private frameAnchor(pose: Pose | undefined): number {
     return this.frameDefinition(pose).anchor;
   }
@@ -98,26 +98,26 @@ export class EntityGeometry {
     return wrapPage(this.mirrorOffset(standing, pose));
   }
 
-  measureNearAnchor(actor: Entity, pose: Pose | undefined): number {
-    if (actor.seen.facing === Facing.Right) {
+  measureNearAnchor(slot: Slot, pose: Pose | undefined): number {
+    if (slot.seen.facing === Facing.Right) {
       return 0;
     }
 
-    return this.mirrorShift(heldStanding(actor), pose);
+    return this.mirrorShift(heldStanding(slot), pose);
   }
 
-  measureFarAnchor(actor: Entity, pose: Pose | undefined): number {
+  measureFarAnchor(slot: Slot, pose: Pose | undefined): number {
     const width =
-      actor.seen.facing === Facing.Left
-        ? SIZE_MEASURES[heldStanding(actor).size].width
+      slot.seen.facing === Facing.Left
+        ? SIZE_MEASURES[heldStanding(slot).size].width
         : this.frameAnchor(pose);
 
-    // A byte: an entity with no pose has anchor 384, which reads as 128.
+    // A byte: an actor with no pose has anchor 384, which reads as 128.
     return wrapPage(width);
   }
 
   /** Where `candidate` can be hit along x, in world units wrapped to the world. */
-  hurtExtentOf(target: Entity): HorizontalExtent {
+  hurtExtentOf(target: Slot): HorizontalExtent {
     const hurt = this.frameDefinition(target.seen.pose).hurt;
 
     return horizontalExtent(
@@ -133,32 +133,24 @@ export class EntityGeometry {
    * Does the interaction's horizontal reach touch the candidate's hurt span? The edge that
    * faces the actor is the one tested: the far edge when the candidate is left of the actor.
    */
-  overlapsEntityInteractionHorizontally(
-    actor: Entity,
-    target: Entity,
-    reach: InteractionDefinition,
-  ): boolean {
+  reachesAcross(slot: Slot, target: Slot, reach: InteractionDefinition): boolean {
     const reachExtent = horizontalExtent(
-      actor.seen.projectedX,
-      actor.seen.facing !== Facing.Right,
-      this.frameAnchor(actor.seen.pose),
+      slot.seen.projectedX,
+      slot.seen.facing !== Facing.Right,
+      this.frameAnchor(slot.seen.pose),
       reach.near,
       reach.far,
     );
     const hurtExtent = this.hurtExtentOf(target);
     // Plain, as the original's reach test (routine 351d) and not from the split as the facing is
     // (`isLeftOf`; see `setPlayerAttackerHeading`).
-    const edge = target.seen.projectedX < actor.seen.projectedX ? hurtExtent.high : hurtExtent.low;
+    const edge = target.seen.projectedX < slot.seen.projectedX ? hurtExtent.high : hurtExtent.low;
 
     return edge >= reachExtent.low && edge < reachExtent.high;
   }
 
   /** Height bounds include the original extra lower-edge subtraction. */
-  overlapsEntityInteractionVertically(
-    attacker: Entity,
-    target: Entity,
-    reach: InteractionDefinition,
-  ): boolean {
+  reachesInHeight(attacker: Slot, target: Slot, reach: InteractionDefinition): boolean {
     const hurt = this.frameDefinition(target.seen.pose).hurt;
     // A pose sheet states floor and ceiling in 0 to 255 (checked where the sheet is built).
     const floorDistance = hurt.floor;
@@ -181,7 +173,7 @@ export class EntityGeometry {
     return reachTop <= lowEdge || reachBottom >= highEdge;
   }
 
-  candidateAcceptsInteractionAction(candidate: Entity, interactionAction: Impact): boolean {
+  candidateAcceptsInteractionAction(candidate: Slot, interactionAction: Impact): boolean {
     if (candidate.actionMode >= Interruption.ByNothing) {
       return false;
     }
@@ -191,21 +183,21 @@ export class EntityGeometry {
 
   /** The actor the interaction reaches: the player for an enemy; for the player, the first enemy that accepts its action,
    * from the highest slot down (the pool's order, which the recordings pin). */
-  findEntityForInteraction(actor: Entity, interaction: InteractionDefinition): Entity | undefined {
-    const { player } = this.entities;
+  findStruck(slot: Slot, interaction: InteractionDefinition): Slot | undefined {
+    const { player } = this.slots;
 
-    if (actor !== player) {
+    if (slot !== player) {
       if (player.actionMode >= Interruption.ByNothing) {
         return undefined;
       }
 
-      return this.overlapsEntityInteractionHorizontally(actor, player, interaction) &&
-        this.overlapsEntityInteractionVertically(actor, player, interaction)
+      return this.reachesAcross(slot, player, interaction) &&
+        this.reachesInHeight(slot, player, interaction)
         ? player
         : undefined;
     }
 
-    for (const candidate of this.entities.inUse()) {
+    for (const candidate of this.slots.inUse()) {
       if (
         candidate === player ||
         !this.candidateAcceptsInteractionAction(candidate, interaction.action)
@@ -214,8 +206,8 @@ export class EntityGeometry {
       }
 
       if (
-        this.overlapsEntityInteractionHorizontally(actor, candidate, interaction) &&
-        this.overlapsEntityInteractionVertically(actor, candidate, interaction)
+        this.reachesAcross(slot, candidate, interaction) &&
+        this.reachesInHeight(slot, candidate, interaction)
       ) {
         return candidate;
       }
@@ -232,15 +224,15 @@ export class EntityGeometry {
    * the others' are computed on the test side. Every actor that stands on the street row (which
    * hangs 0 above it) still has its picture marked as changed, as the original's update marked it.
    */
-  updateFloorStanding(actor: Entity): void {
-    const { size } = heldStanding(actor);
+  updateFloorStanding(slot: Slot): void {
+    const { size } = heldStanding(slot);
 
     if (SIZE_MEASURES[size].hangsAbove !== undefined) {
-      actor.poseChanged = true;
+      slot.poseChanged = true;
     }
 
     // Only the player's variant stands on the floor row. (The original compared the lane, or for a
     // variant without one the variant's own number, with the player's number; no lane equals it.)
-    actor.onFloorRow = size === ActorSize.Player && actor.y === FLOOR_ROW;
+    slot.onFloorRow = size === ActorSize.Player && slot.y === FLOOR_ROW;
   }
 }

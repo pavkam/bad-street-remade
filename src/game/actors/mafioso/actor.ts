@@ -2,10 +2,10 @@ import { standardWalk } from '../combat/locomotion.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { moves } from './moves.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
-import { Facing } from '../../entities/motion-rules.js';
+import { Facing } from '../../playfield/motion-rules.js';
 import type { ActorSequence, BehaviorFactory, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
-import { Interruption } from '../../entities/pool.js';
+import { Interruption } from '../../playfield/slots.js';
 
 /** What decides this enemy's choices; odds are percent: `chance(45)` is true in 45 rolls of a hundred. */
 export const choices = {

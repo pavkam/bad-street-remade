@@ -1,5 +1,5 @@
-import { EntityKind } from '../kinds.js';
-import { ActorSize } from '../../entities/actor-size.js';
+import { ActorKind } from '../kinds.js';
+import { ActorSize } from '../../playfield/actor-size.js';
 import { companion, enemy } from '../enemy.js';
 import { MafiosoActor } from './actor.js';
 import { MafiosoBladeActor } from './blade-actor.js';
@@ -8,7 +8,7 @@ import { bladeSheet, sheet } from './poses.js';
 
 /** The mafioso: it walks at the player and strikes with a knife, whose blade is a kind of its own. */
 export const mafioso = enemy({
-  name: EntityKind.Mafioso,
+  name: ActorKind.Mafioso,
   size: ActorSize.Ordinary,
   poses: sheet,
   // The original has two entries that differ in side, health (3 and 4) and timeout (40 and 30).
@@ -19,7 +19,7 @@ export const mafioso = enemy({
   hits,
   companions: [
     companion({
-      name: EntityKind.MafiosoBlade,
+      name: ActorKind.MafiosoBlade,
       size: ActorSize.Prop,
       poses: bladeSheet,
       health: 3,

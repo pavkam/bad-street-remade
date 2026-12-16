@@ -2,7 +2,7 @@ import type { ActionSelection } from '../action.js';
 import type { ActorFrame, ActorInteraction, ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 import type { SoundCueId } from '../../audio/sound-cues.js';
-import { Interruption } from '../../entities/pool.js';
+import { Interruption } from '../../playfield/slots.js';
 
 /** What a straight projectile does: its picture and speed each update, what it hits and the sounds it makes. */
 interface ProjectileMove {

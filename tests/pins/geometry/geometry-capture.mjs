@@ -15,7 +15,7 @@ import { poseOfRecordedFrame, setRecordedFrames } from '../../adapters/recorded/
 import { createHash } from 'node:crypto';
 import { setRecordedHeightFrame } from '../../adapters/recorded/recorded-height.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
-import { SIZE_MEASURES } from '../../../dist/game/entities/actor-size.js';
+import { SIZE_MEASURES } from '../../../dist/game/playfield/actor-size.js';
 import { edgeOwnerState, FULL_CELLS, ownerCell } from '../asset-allocation/owner-cells.mjs';
 import {
   recordedEntity,
@@ -25,7 +25,7 @@ import {
   trackStoppedHeading,
 } from '../../adapters/recorded/recorded-entity.mjs';
 import { recordedLane, variantAt } from '../../adapters/recorded/recorded-variants.mjs';
-import { FLOOR_ROW } from '../../../dist/game/entities/playfield.js';
+import { FLOOR_ROW } from '../../../dist/game/playfield/landmarks.js';
 import { boundaryResponseHeldOf, responseCountOf } from '../../adapters/session-probe.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed
@@ -79,22 +79,22 @@ function recordedWithIdleByte(actor) {
 }
 
 function randomizeEntities(game, random) {
-  const entities = game.entities;
+  const slots = game.slots;
 
-  entities.actorsMovedSincePicture = random(2) === 1;
+  slots.actorsMovedSincePicture = random(2) === 1;
   // The player stands in the first slot; the draw stays so every other fed value is as it was recorded.
   random(5);
-  entities.playerAnchorAtSnapshot = pick(random, [0, 24]);
+  slots.playerAnchorAtSnapshot = pick(random, [0, 24]);
   // The pin gives the original's four lane baselines random values; a variant's ground row is then
   // the baseline of its recorded lane a band lower (the game's variants hang a set height above the street line).
   const laneBaselines = [random(256), random(256), random(256), random(256)];
 
-  entities.groundRowOf = (standing) =>
+  slots.groundRowOf = (standing) =>
     SIZE_MEASURES[standing.size].hangsAbove === undefined
       ? FLOOR_ROW
       : (laneBaselines[recordedLane(standing)] + PROP_ANCHOR_ABOVE_OWNER) & 255;
 
-  for (const actor of entities.items) {
+  for (const actor of slots.items) {
     setRecorded(actor, 'role', random(4) === 0 ? 255 : random(20));
     actor.x = pick(random, [
       0,
@@ -180,14 +180,14 @@ function randomizeEntities(game, random) {
 }
 
 function state(game) {
-  const { entities } = game;
+  const { slots } = game;
 
   return JSON.stringify([
-    entities.items.map(recordedWithIdleByte),
-    Number(entities.actorsMovedSincePicture),
-    recordedInteractionNear(entities),
-    recordedInteractionFar(entities),
-    entities.playerAnchorAtSnapshot,
+    slots.items.map(recordedWithIdleByte),
+    Number(slots.actorsMovedSincePicture),
+    recordedInteractionNear(slots),
+    recordedInteractionFar(slots),
+    slots.playerAnchorAtSnapshot,
     edgeOwnerState(game),
     recordedFirstBand(firstBandOf(game).worldX).firstBandX,
     firstBandOf(game).y,
@@ -199,33 +199,26 @@ function state(game) {
 
 const ACTIONS = {
   horizontalOverlap: (game, random) =>
-    game.geometry.overlapsEntityInteractionHorizontally(
-      game.entities.slot(random(5)),
-      game.entities.slot(random(5)),
+    game.geometry.reachesAcross(
+      game.slots.at(random(5)),
+      game.slots.at(random(5)),
       RECORDED_INTERACTIONS[random(INTERACTIONS)],
     ),
   verticalOverlap: (game, random) =>
-    game.geometry.overlapsEntityInteractionVertically(
-      game.entities.slot(random(5)),
-      game.entities.slot(random(5)),
+    game.geometry.reachesInHeight(
+      game.slots.at(random(5)),
+      game.slots.at(random(5)),
       RECORDED_INTERACTIONS[random(INTERACTIONS)],
     ),
   nearAnchor: (game, random) =>
-    game.geometry.measureNearAnchor(
-      game.entities.slot(random(5)),
-      poseOfRecordedFrame(frame(random)),
-    ),
+    game.geometry.measureNearAnchor(game.slots.at(random(5)), poseOfRecordedFrame(frame(random))),
   farAnchor: (game, random) =>
-    game.geometry.measureFarAnchor(
-      game.entities.slot(random(5)),
-      poseOfRecordedFrame(frame(random)),
-    ),
-  frameFromHeight: (game, random) =>
-    game.geometry.updateFloorStanding(game.entities.slot(random(5))),
+    game.geometry.measureFarAnchor(game.slots.at(random(5)), poseOfRecordedFrame(frame(random))),
+  frameFromHeight: (game, random) => game.geometry.updateFloorStanding(game.slots.at(random(5))),
   scrollLeft: (game, random) => game.motion.scrollActorsLeft(random(60)),
-  advanceMotion: (game) => game.motion.advanceEntityHorizontalMotionAndFacing(),
-  snapshotGeometry: (game) => game.motion.snapshotEntityGeometryAndFacing(),
-  projectPositions: (game) => game.motion.updateProjectedEntityPositions(),
+  advanceMotion: (game) => game.motion.advanceHorizontalMotionAndFacing(),
+  snapshotGeometry: (game) => game.motion.snapshotGeometryAndFacing(),
+  projectPositions: (game) => game.motion.projectPositions(),
   renderGeometry: (game) => game.motion.update(),
 };
 
@@ -234,8 +227,8 @@ function extents(game) {
   const table = {};
 
   for (const candidateFrame of [0, 13, 26, 127, 128, 129, 141, 255]) {
-    const actor = game.entities.items[0];
-    const candidate = game.entities.items[1];
+    const actor = game.slots.items[0];
+    const candidate = game.slots.items[1];
 
     actor.seen.facing = 0;
     actor.seen.projectedX = 0;
@@ -243,9 +236,9 @@ function extents(game) {
     candidate.seen.facing = 0;
     candidate.seen.projectedX = 0;
     setRecordedFrames(candidate, { geometry: candidateFrame });
-    const horizontal = game.geometry.overlapsEntityInteractionHorizontally(
-      game.entities.slot(0),
-      game.entities.slot(1),
+    const horizontal = game.geometry.reachesAcross(
+      game.slots.at(0),
+      game.slots.at(1),
       RECORDED_INTERACTIONS[0],
     );
 
@@ -257,11 +250,7 @@ function extents(game) {
       actor.seen.groundRow = height;
 
       if (
-        game.geometry.overlapsEntityInteractionVertically(
-          game.entities.slot(0),
-          game.entities.slot(1),
-          RECORDED_INTERACTIONS[0],
-        )
+        game.geometry.reachesInHeight(game.slots.at(0), game.slots.at(1), RECORDED_INTERACTIONS[0])
       ) {
         edges.push(height);
       }
@@ -269,8 +258,8 @@ function extents(game) {
 
     table[candidateFrame] = {
       horizontal,
-      near: recordedInteractionNear(game.entities),
-      far: recordedInteractionFar(game.entities),
+      near: recordedInteractionNear(game.slots),
+      far: recordedInteractionFar(game.slots),
       vertical: edges.length === 0 ? [] : [edges[0], edges[edges.length - 1], edges.length],
     };
   }

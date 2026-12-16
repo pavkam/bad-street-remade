@@ -1,9 +1,9 @@
-import { STREET_ROW } from '../../entities/playfield.js';
+import { STREET_ROW } from '../../playfield/landmarks.js';
 import { moves } from './speech-bubble-moves.js';
 import { SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { EffectActor } from '../effect.js';
-import { Interruption } from '../../entities/pool.js';
+import { Interruption } from '../../playfield/slots.js';
 
 /** A bubble stays for this many steps of its drift. */
 const DRIFT_STEPS = 9;
@@ -62,7 +62,7 @@ export class SpeechBubbleActor extends EffectActor {
   }
 
   private placeBesidePlayer(): number {
-    const player = this.game.entities.player;
+    const player = this.game.slots.player;
 
     this.state.x = player.x + OFFSET_UNITS;
 
