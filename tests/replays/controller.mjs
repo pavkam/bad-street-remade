@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { BadstrGame } from '../../dist/game/controller.js';
 import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
+import { withFrozenStageCard } from '../adapters/recorded/frozen-stage-card.mjs';
 
 import { replayClock } from './clock.mjs';
 import { assertTapeInput } from './tape-input.mjs';
@@ -158,6 +159,7 @@ export async function replayInput(input, graphics, drawRandom, observe, inspectF
   });
 
   withSceneryDraws(game.components);
+  withFrozenStageCard(game);
 
   try {
     await game.run();
