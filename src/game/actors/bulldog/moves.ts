@@ -1,6 +1,6 @@
 import { InteractionId } from '../interactions.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
-import { step } from '../shared/frames.js';
+import { hop, step } from '../shared/frames.js';
 import { sheet } from './poses.js';
 
 const poses = sheet.poses;
@@ -34,7 +34,7 @@ export const moves = {
   },
   hop: {
     pushOff: step(poses.SitWide, { hold: 2, speed: 4.5 }),
-    arc: [2, 1, 0, -1, -2].map((shift) => step(poses.SitUpright, { shift })),
+    arc: hop([2, 1]).map((shift) => step(poses.SitUpright, { shift })),
     land: step(poses.SitWide, { hold: 2 }),
   },
 } as const;
