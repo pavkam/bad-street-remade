@@ -541,9 +541,8 @@ export abstract class Actor {
 
     this.control.defaultSelection = selection;
     this.control.lastSelection = selection;
-    this.control.desiredSelection = selection;
+    this.control.next = null;
     this.control.pending = null;
-    this.control.immediate = false;
     this.control.death = 'none';
     this.setInterruption(selection.interruption);
     this.beginBehavior(selection.behavior);
@@ -620,7 +619,7 @@ export abstract class Actor {
   }
 
   readSelection(_controls: ControlSource): ActionSelection {
-    return this.control.desiredSelection ?? this.defaultSelection;
+    return this.control.next?.selection ?? this.defaultSelection;
   }
 
   requestSignal(signal: ActorSignal, policy: Exclude<RequestPolicy, 'none'> = 'interrupt'): void {

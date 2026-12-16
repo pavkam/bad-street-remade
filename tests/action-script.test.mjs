@@ -3,6 +3,8 @@
 // action is cancelled, and starting an action clears `removed` after the old one was cancelled.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { beginAction } from '../dist/game/actors/action-cycle.js';
+import { Interruption } from '../dist/game/actors/action.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { ScriptSignal } from '../dist/game/scripting.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
@@ -68,4 +70,31 @@ test('a set-aside action survives the action that replaces it and is cancelled w
   assert.deepEqual(cancelled, []);
   actor.dispose();
   assert.deepEqual(cancelled.sort(), ['first', 'second']);
+});
+
+test('an action that refreshes in the update it began reads the selection it began, not the default', () => {
+  const { actor, services } = mafioso();
+  const read = [];
+  const begun = actor.select(
+    function* refreshOnce() {
+      if (read.length === 0) {
+        yield actor.refresh();
+      }
+
+      yield ScriptSignal.Pause;
+    },
+    'refresh once',
+    { interruption: Interruption.ByAnything },
+  );
+  const readSelection = actor.readSelection.bind(actor);
+
+  actor.readSelection = (controls) => {
+    read.push(readSelection(controls));
+
+    return read.at(-1);
+  };
+
+  assert.notEqual(begun, actor.defaultSelection);
+  beginAction(actor, begun, services);
+  assert.equal(read[0], begun);
 });

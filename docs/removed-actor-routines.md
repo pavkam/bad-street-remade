@@ -676,8 +676,8 @@ Removed in the commit "An actor says which blows and signals it reacts to" (work
 react to an impact or a signal returned a selection of `restoreAssetAndRefresh` marked `acceptsRequest: false`; the hit search
 (`candidateAcceptsInteractionAction`) and `prepareAction` read the flag. Now `impactResponse` and `signalResponse` return
 nothing for what the actor does not react to (`Actor.reactsToImpact` asks), and a pending request without a selection is kept
-and ignored exactly as the unaccepted one was (it stays pending, leaves `desiredSelection` and `immediate` alone, and its policy
-still sets `requestPolicy`).
+and ignored exactly as the unaccepted one was (it stays pending, leaves `next` alone, and its policy
+still sets `interruptRequested`).
 
 Writer trace. The only readers of the flag were `prepareAction` (the pending request) and `candidateAcceptsInteractionAction`.
 A selection that said `acceptsRequest: false` could therefore be started by no request. Other paths start selections: the
