@@ -8,7 +8,7 @@ import { scoreOf } from '../adapters/session-probe.mjs';
 import { watchPinnedFrames } from './composition-pins.mjs';
 import { replay } from './controller.mjs';
 import { BOMB, FLYING_HEART, landmarks } from './landmarks.mjs';
-import { exceptionOf } from './composition-exceptions.mjs';
+import { assertExceptionsUsed, assertPictures } from './composition-exceptions.mjs';
 import { scenarios } from './scenarios.mjs';
 
 // Independent original-game pixels and state, frozen browser timing, and original RNG requests.
@@ -156,65 +156,66 @@ export function defineGameplayReplays(shard, shards) {
   }
 
   for (const { scenario, graphics } of shardOf(shard, shards)) {
-    // A frame the whole-frame composition shows differently from the original is listed in composition-exceptions.mjs: its tape is reported as a todo, not failed.
-    const exception = exceptionOf(scenario.id);
-    const todo =
-      exception &&
-      `${exception.rule}: frames ${exception.frames.join(', ')} (composition-exceptions.mjs)`;
+    // An interval holding a frame the whole-frame composition shows differently from the original is
+    // compared with the digests pinned in composition-exceptions.mjs; the rest of the tape as always.
+    test(`${graphics} level ${scenario.level}, checkpoint ${scenario.checkpoint}: ${scenario.name}`, async () => {
+      const fixture = records[`${scenario.id}/${graphics}`];
+      const tape = random[scenario.id];
+      let draws = 0;
+      let intervals = 0;
+      const used = new Set();
+      const composition = watchPinnedFrames(scenario.id, graphics);
 
-    test(
-      `${graphics} level ${scenario.level}, checkpoint ${scenario.checkpoint}: ${scenario.name}`,
-      { todo },
-      async () => {
-        const fixture = records[`${scenario.id}/${graphics}`];
-        const tape = random[scenario.id];
-        let draws = 0;
-        let intervals = 0;
-        const composition = watchPinnedFrames(scenario.id, graphics);
+      try {
+        await replay(
+          scenario,
+          graphics,
+          (frame, limit, where) => {
+            const next = tape[draws++];
 
-        try {
-          await replay(
-            scenario,
-            graphics,
-            (frame, limit, where) => {
-              const next = tape[draws++];
+            assert.ok(next, `${where}: unexpected random request ${draws}, bound ${limit}`);
+            assert.deepEqual(
+              [frame, limit],
+              next.slice(0, 2),
+              `${where}: random request ${draws} frame and bound`,
+            );
 
-              assert.ok(next, `${where}: unexpected random request ${draws}, bound ${limit}`);
-              assert.deepEqual(
-                [frame, limit],
-                next.slice(0, 2),
-                `${where}: random request ${draws} frame and bound`,
-              );
+            return next[2];
+          },
+          (actual, where) => {
+            const interval = fixture.intervals[intervals++];
+            const firstFrame = intervals === 1 ? 1 : fixture.intervals[intervals - 2].frame + 1;
+            const label = `${where}, interval ${firstFrame}–${actual.frame}`;
 
-              return next[2];
-            },
-            (actual, where) => {
-              const interval = fixture.intervals[intervals++];
-              const firstFrame = intervals === 1 ? 1 : fixture.intervals[intervals - 2].frame + 1;
-              const label = `${where}, interval ${firstFrame}–${actual.frame}`;
+            assert.equal(actual.frame, interval.frame, `${label}: interval ends`);
+            assert.equal(actual.tick, interval.tick, `${label}: clock`);
+            assert.equal(actual.state, interval.state, `${label}: session and live actors`);
+            const exception = assertPictures(
+              assert,
+              scenario.id,
+              firstFrame,
+              actual,
+              interval,
+              label,
+            );
 
-              assert.equal(actual.frame, interval.frame, `${label}: interval ends`);
-              assert.equal(actual.tick, interval.tick, `${label}: clock`);
-              assert.equal(actual.state, interval.state, `${label}: session and live actors`);
-              assert.equal(actual.pixels, interval.pixels, `${label}: gameplay pixels`);
-              assert.equal(
-                actual.presentations,
-                interval.presentations,
-                `${label}: timed video presentations`,
-              );
-              assert.equal(actual.audio, interval.audio, `${label}: timed speaker requests`);
-            },
-            (frame, components, where) => checkFrame(scenario, frame, components, where),
-          );
-        } finally {
-          composition.stop();
-        }
+            if (exception) {
+              used.add(exception);
+            }
 
-        composition.check();
+            assert.equal(actual.audio, interval.audio, `${label}: timed speaker requests`);
+          },
+          (frame, components, where) => checkFrame(scenario, frame, components, where),
+        );
+      } finally {
+        composition.stop();
+      }
 
-        assert.equal(draws, tape.length, 'Consumed the complete random tape');
-        assert.equal(intervals, fixture.intervals.length, 'Consumed the complete recording');
-      },
-    );
+      composition.check();
+
+      assertExceptionsUsed(assert, scenario.id, used, scenario.id);
+      assert.equal(draws, tape.length, 'Consumed the complete random tape');
+      assert.equal(intervals, fixture.intervals.length, 'Consumed the complete recording');
+    });
   }
 }
