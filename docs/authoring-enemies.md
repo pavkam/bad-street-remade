@@ -42,6 +42,8 @@ The sources are listed below; tests import the same modules from the built `dist
 | `GameComponents`                                                       | `src/game/components.ts`               |
 | `BadstrGame`, `GameEnvironment`                                        | `src/game/controller.ts`               |
 
+**Lint.** Code in `src/` is held to `npm run verify`'s ESLint: every function and method states its return type (a behaviour generator returns `ActorSequence`, `initialBehavior` and the responses `ActionSelection`), every `if`/`for` has braces, a blank line stands between a block and the statement after it, and imports are type-only where they are only types, their named members sorted inside the braces. `npx eslint --fix` mends the blank lines and the sorting; for the rest it names the rule.
+
 ## Files an enemy touches
 
 | What                                | File                                                                                                                                                                | Kind             |
