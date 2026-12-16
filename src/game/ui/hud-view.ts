@@ -1,12 +1,12 @@
 import { numberTiles } from './font.js';
-import { hudInk, hudLayout } from './hud-layout.js';
+import { hudInk, hudLayout, type PanelName, PANELS } from './hud-layout.js';
 import type { PlayerOrdinal } from '../session/player-ordinal.js';
 import { requiredAt } from '../encoding.js';
 import { Ink } from '../rendering/palette.js';
 import { TileGrid } from '../rendering/video-format.js';
 import type { Score } from '../session/score-value.js';
 import type { ScreenLine } from './screen-text.js';
-import type { TileContext, TileRectangle } from '../rendering/tiles.js';
+import type { TileContext, TileRectangle } from '../rendering/scene/repaint-box.js';
 import { type HudCells, hudCells, scoreTiles } from './hud-picture.js';
 
 /** What the lives bar reports after a redraw; the time bonus counts its rounds by it (see PlayerScore). */
@@ -61,14 +61,14 @@ export class HudView {
     );
   }
 
-  showScore(destination: number, score: Score): void {
+  showScore(panel: PanelName, score: Score): void {
     const before = this.cells();
 
-    this.game.renderer.hudShown.scores[destination === hudLayout.playerOne.score ? 0 : 1] = score;
+    this.game.renderer.hudShown.panels[panel].score = score;
 
     this.repaintChangedGlyphs(
       before,
-      scoreTiles(score).map((_, cursor) => destination + cursor),
+      scoreTiles(score).map((_, cursor) => PANELS[panel].score + cursor),
     );
   }
 
@@ -175,8 +175,8 @@ export class HudView {
     }
   }
 
-  showLives(rightCell: number, lives: number): DrawnLivesBar {
-    this.game.renderer.hudShown.lives[rightCell === hudLayout.playerOne.livesRight ? 0 : 1] = lives;
+  showLives(panel: PanelName, lives: number): DrawnLivesBar {
+    this.game.renderer.hudShown.panels[panel].lives = lives;
 
     for (const area of hudLayout.livesRedraw) {
       this.game.invalidateTiles(area);

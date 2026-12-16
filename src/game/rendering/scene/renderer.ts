@@ -1,49 +1,30 @@
 /*
- * The scene renderer's state: the tile planes (glyph, colour and edge-mask cells) and the work,
- * backdrop and video layers the tiles and sprites are painted into. The picture is composed whole each frame (`compose.ts`): the HUD rows from the
- * tile planes, the street from its panorama, then the sprites. What is kept between frames is
- * named here: the invalidation union and the cells whose picture is held, the backdrop the street
- * scrolls over, what each slot drew, and the player's origin correction.
+ * The scene renderer's state: the layers the picture is painted into and what is kept between
+ * frames: the repaint box, the backdrop the street scrolls over, what each slot drew, and the
+ * player's origin correction. The picture is composed whole each frame (`compose.ts`): the panel's
+ * rows from its record, the street from its panorama, then the sprites.
  */
 import { Screen } from '../screen.js';
 import { HitResponse } from './hit-response.js';
-import { EdgeMaskTiles, TILE_PLANE_CELLS } from './edge-mask.js';
-import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
+import { EdgeMaskTiles } from './edge-mask.js';
+import { TileGrid } from '../video-format.js';
 import { Facing } from '../../entities/motion-rules.js';
 import { paintStreetLine, type StreetEntry } from './panorama.js';
 import { BackdropText } from '../../ui/backdrop-text.js';
 import type { ScreenLabels } from '../../ui/screen-labels.js';
 import { fillPixels } from '../pixels.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
-import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
-import { SCENE_BACKGROUND_COLOR } from './setup.js';
-import { RepaintBox } from './repaint-box.js';
+import { RepaintBox, type TileRectangle } from './repaint-box.js';
 import { HudShown } from '../../ui/hud-shown.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
 import type { StreetCamera } from '../../world/street-camera.js';
-import { renderTileRectangleLines } from '../raster/tile-lines.js';
 import type { SpriteRenderer } from '../sprites/renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import type { TileRectangle } from '../tiles.js';
-import {
-  EVEN_ROW_MASK,
-  type PlayerOrigin,
-  SPRITE_DRAW_ORDER,
-  type SpriteMemory,
-  type TileCursor,
-} from './view.js';
-
-const TILE_SIDE = Screen.tileSize;
-
-/** The entries of one tile's palette (`TileGrid.PaletteEntries` of them), in order. */
-const PaletteSlot = { Background: 0, ForegroundA: 1, ForegroundB: 2, GlyphBit: 3 } as const;
+import { EVEN_ROW_MASK, type PlayerOrigin, SPRITE_DRAW_ORDER, type SpriteMemory } from './view.js';
 
 /** The player's origin correction before its first pose change. */
 const PLAYER_ORIGIN_CORRECTION = 6;
-/** The scene's own palette: the HUD rows, an empty scene and the stage cards draw with it. */
-const SCENE_FOREGROUND_A_COLOR = 1;
-const SCENE_FOREGROUND_B_COLOR = 0;
 
 /**
  * What the scene renderer draws with: the camera's scroll, the entity table the sprite composition
@@ -61,21 +42,7 @@ export interface SceneRendererParts {
 /** SceneRenderer owns the tile planes, invalidation and held cells, and the draw of a rectangle's background. */
 export class SceneRenderer {
   street: StreetEntry | undefined;
-  /** Mutable tile planes are renderer state; bitmap images remain shared read-only artwork. */
-  primaryTiles = new Uint8Array(TILE_PLANE_CELLS);
-  overlayTiles = new Uint8Array(TILE_PLANE_CELLS);
   glyphs: readonly IndexedBitmap[] = [];
-
-  readGlyphRow(glyph: number, row: number): number {
-    const image = requiredAt(this.glyphs, glyph);
-    let mask = 0;
-
-    for (let x = 0; x < TILE_SIDE; x++) {
-      mask = (mask << 1) | requiredAt(image.pixels, row * TILE_SIDE + x);
-    }
-
-    return mask;
-  }
 
   /** What the status panel shows (see `HudShown`); rebuilt with the panel. */
   readonly hudShown = new HudShown();
@@ -113,34 +80,13 @@ export class SceneRenderer {
   /** The tiles of the edge mask, and who held the prop. */
   readonly edgeMask = new EdgeMaskTiles();
 
-  /** Where each line is in the work buffers; replaced when the buffers are initialised. */
-  palettes: number[] = Array.from({ length: TileGrid.Columns * TileGrid.PaletteEntries }, () => 0);
-  tileColorModes: number[] = Array.from({ length: TileGrid.Columns }, () => 0);
   backgroundColor = 0;
-  foregroundColorA = 0;
-  foregroundColorB = 0;
-  paletteBackground = 0;
-  paletteForegroundA = 0;
-  paletteForegroundB = 0;
   /** The first artwork cell's owner x across both pages of the world (0 to 511); 0 when it has none. */
   firstBandWorldX = 0;
 
   firstBandY = 0;
   /** The camera column (mod 256) the street was last scrolled to. */
   framePulse = 0;
-  /**
-   * Where the tile walk of the current rectangle stands: the tile and colour rows and line it is on,
-   * its first column and width, and its palette row.
-   */
-  cursor: TileCursor = {
-    tileLine: 0,
-    tileRow: 0,
-    colorRow: 0,
-    firstTileColumn: 0,
-    rectangleWidth: 0,
-    paletteRow: 0,
-  };
-
   constructor(readonly parts: SceneRendererParts) {
     this.backdrop = new BackdropText(parts.labels);
   }
@@ -164,8 +110,12 @@ export class SceneRenderer {
     this.propDoubledLines = false;
   }
 
-  /** Draw the background of `area` (byte columns and rows) into the picture: tiles above the street, the panorama in it. */
-  drawBackgroundRectangle(buffers: VideoBuffers, area: TileRectangle): void {
+  /**
+   * Draw the background of `area` (byte columns and lines) into the picture: the street's panorama
+   * below the status panel, or where there is no street, and in the panel's rows, the plain
+   * `background` colour. Columns are painted in whole tiles.
+   */
+  drawBackgroundRectangle(buffers: VideoBuffers, area: TileRectangle, background: number): void {
     const right = Math.min(area.right, TileGrid.Columns * TileGrid.SceneTileWidth);
     const bottom = Math.min(area.bottom, TileGrid.Rows * TileGrid.TileHeight);
 
@@ -173,82 +123,27 @@ export class SceneRenderer {
       return;
     }
 
-    const { street } = this;
+    const first =
+      Math.floor(area.left / TileGrid.SceneTileWidth) *
+      TileGrid.SceneTileWidth *
+      Screen.pixelsPerColumn;
+    const last =
+      Math.ceil(right / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth * Screen.pixelsPerColumn;
 
-    if (bottom > Screen.street.top) {
-      // The status panel's rows are tiles; below them the street is its picture, or without a street
-      // the plain background (the planes hold nothing there).
-      if (area.top < Screen.street.top) {
-        this.renderTileRectangle(buffers, { ...area, right, bottom: Screen.street.top });
+    for (let line = area.top; line < bottom; line++) {
+      if (this.street && line >= Screen.street.top) {
+        paintStreetLine(
+          this.street,
+          this.parts.camera.viewportLeftUnits,
+          buffers,
+          line,
+          first,
+          last,
+        );
+      } else {
+        fillPixels(buffers.video, lineOffset(line) + first, last - first, background);
       }
-
-      const left = Math.floor(area.left / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
-      const tileRight = Math.ceil(right / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
-
-      for (let line = Math.max(Screen.street.top, area.top); line < bottom; line++) {
-        const first = left * Screen.pixelsPerColumn;
-        const last = tileRight * Screen.pixelsPerColumn;
-
-        if (street) {
-          paintStreetLine(street, this.parts.camera.viewportLeftUnits, buffers, line, first, last);
-        } else {
-          fillPixels(buffers.video, lineOffset(line) + first, last - first, this.paletteBackground);
-        }
-      }
-
-      return;
     }
-
-    this.renderTileRectangle(buffers, { ...area, right, bottom });
-  }
-
-  private renderTileRectangle(buffers: VideoBuffers, area: TileRectangle): void {
-    const row = Math.floor(area.top / TileGrid.TileHeight) * TileGrid.Columns;
-
-    this.cursor.tileLine = area.top % TileGrid.TileHeight;
-    this.cursor.tileRow = row;
-
-    this.cursor.colorRow = row;
-    const first = Math.floor(area.left / TileGrid.SceneTileWidth);
-    const last = Math.floor((area.right - 1) / TileGrid.SceneTileWidth);
-    const width = last - first + 1;
-    const tiles = {
-      left: first * TileGrid.SceneTileWidth,
-      right: Math.ceil(area.right / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth,
-      top: area.top,
-      bottom: area.bottom,
-    };
-
-    this.cursor.firstTileColumn = first;
-    this.cursor.rectangleWidth = width;
-
-    const palettes = first * TileGrid.PaletteEntries;
-
-    this.cursor.paletteRow = palettes;
-
-    for (let cell = 0; cell < width; cell++) {
-      const color = this.inkOf(row + first + cell);
-      const at = (first + cell) * TileGrid.PaletteEntries;
-      const special = SPECIAL_TILE_COLOR_BIT & color;
-
-      this.palettes[at + PaletteSlot.Background] = this.paletteBackground;
-      this.palettes[at + PaletteSlot.ForegroundA] = this.paletteForegroundA;
-      this.palettes[at + PaletteSlot.ForegroundB] = this.paletteForegroundB;
-      this.palettes[at + PaletteSlot.GlyphBit] = (special ^ LOW_NIBBLE_MASK) & color;
-      this.tileColorModes[first + cell] = special;
-    }
-
-    renderTileRectangleLines(this, buffers, tiles);
-  }
-
-  /** The glyph the picture shows for a tile cell: what the plane holds, except the gauge, which the repaint box holds. */
-  glyphOf(cell: number): number {
-    return requiredAt(this.primaryTiles, cell);
-  }
-
-  /** The ink the picture shows for a tile cell: what the plane holds, except the gauge, which the repaint box holds. */
-  inkOf(cell: number): number {
-    return requiredAt(this.overlayTiles, cell);
   }
 
   /** Fold a rectangle the tile writers asked to have redrawn into the repaint box. */
@@ -270,17 +165,5 @@ export class SceneRenderer {
   /** The picture takes the planes of the cells inside the box. */
   refreshShownInk(): void {
     this.repaintBox.repaintAtFrameEnd();
-  }
-
-  useScenePalette(): void {
-    this.paletteBackground = SCENE_BACKGROUND_COLOR;
-    this.paletteForegroundA = SCENE_FOREGROUND_A_COLOR;
-    this.paletteForegroundB = SCENE_FOREGROUND_B_COLOR;
-  }
-
-  useStagePalette(): void {
-    this.paletteBackground = this.backgroundColor;
-    this.paletteForegroundA = this.foregroundColorA;
-    this.paletteForegroundB = this.foregroundColorB;
   }
 }

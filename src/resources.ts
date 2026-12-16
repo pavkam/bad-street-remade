@@ -16,6 +16,8 @@ export interface GameArtwork {
   title: IndexedBitmap;
   /** Every pose's picture, by the pose's image name (`player/walk-wide`). */
   sprites: ReadonlyMap<string, IndexedBitmap>;
+  /** The status panel's bar pieces, by name (`HudPicture`). */
+  hud: ReadonlyMap<string, IndexedBitmap>;
 }
 
 /** Where one picture's pixels are in the blob of a built module, and its size. */
@@ -35,6 +37,7 @@ export interface BuiltPictures {
 export interface BuiltArtwork extends BuiltPictures {
   readonly glyphs: readonly PictureEntry[];
   readonly sprites: Readonly<Record<string, PictureEntry>>;
+  readonly hud: Readonly<Record<string, PictureEntry>>;
   readonly splash: { readonly offset: number; readonly length: number };
   readonly title: PictureEntry;
 }
@@ -70,6 +73,9 @@ export function artworkOf(module: BuiltArtwork): GameArtwork {
     title: pictureOf(module, module.title),
     sprites: new Map(
       Object.entries(module.sprites).map(([name, entry]) => [name, pictureOf(module, entry)]),
+    ),
+    hud: new Map(
+      Object.entries(module.hud).map(([name, entry]) => [name, pictureOf(module, entry)]),
     ),
   };
 }

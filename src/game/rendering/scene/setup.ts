@@ -11,7 +11,7 @@ import type { ScreenLabels } from '../../ui/screen-labels.js';
 import type { PlayerSession } from '../../session/players.js';
 import type { SceneRenderer } from './renderer.js';
 import { Ink } from '../palette.js';
-import type { TileContext } from '../tiles.js';
+import type { TileContext } from './repaint-box.js';
 
 /** The colour slot the HUD rows, an empty scene and the stage, score and table screens use as background. */
 export const SCENE_BACKGROUND_COLOR = 6;
@@ -66,8 +66,6 @@ export class SceneSetup {
     this.resetViewportAndSceneTiles();
     this.game.camera.resetViewport();
     this.game.stage.encounter.scrollGate = 'scrolling';
-    this.game.renderer.paletteForegroundA = 0;
-    this.game.renderer.paletteForegroundB = 0;
     this.game.renderer.backgroundColor = color;
   }
 

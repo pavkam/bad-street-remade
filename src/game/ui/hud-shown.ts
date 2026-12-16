@@ -1,7 +1,7 @@
 import type { PlayerOrdinal } from '../session/player-ordinal.js';
 import { numberTiles } from './font.js';
 import type { Score } from '../session/score-value.js';
-import { hudInk, hudLayout } from './hud-layout.js';
+import { hudInk, hudLayout, type PanelName } from './hud-layout.js';
 
 /**
  * A stamina gauge as drawn: its frame (every segment filled, closed by the end cap), then the segments
@@ -26,6 +26,15 @@ export function gaugeSegments(gauge: GaugeValue): SegmentState[] {
     return segment < (gauge.filled ?? 0) ? 'filled' : 'depleted';
   });
 }
+
+/** What one player's panel shows: its turn label, its score and its lives bar (undefined while not drawn). */
+export interface PanelShown {
+  turnLabel: boolean;
+  score: Score | undefined;
+  lives: number | undefined;
+}
+
+const blankPanel = (): PanelShown => ({ turnLabel: false, score: undefined, lives: undefined });
 
 /**
  * What the status panel shows of the clock, kept as values: the seconds on the digits and the ink they
@@ -54,8 +63,6 @@ export class HudShown {
    * stage number is shown (the panel was just built, or the demo plays, which draws none).
    */
   stageNumber: { player: PlayerOrdinal; number: number } | undefined = undefined;
-  /** Whether each panel (first, second) shows its turn label; a label drawn for no panel shows on neither. */
-  turnLabels: [boolean, boolean] = [false, false];
   /** Whether a turn label stands on the unassigned indicator (a player with no panel drew one). */
   unassignedTurn = false;
 
@@ -71,10 +78,8 @@ export class HudShown {
    */
   readonly opponentShown: SegmentState[] = gaugeSegments({ framed: false, filled: undefined });
 
-  /** The scores as the panels show them (a score appears when it is drawn, not when it is counted): first and second panel. */
-  scores: [Score | undefined, Score | undefined] = [undefined, undefined];
-  /** The lives bars as the panels show them: first and second panel. */
-  lives: [number | undefined, number | undefined] = [undefined, undefined];
+  /** What each player's panel shows (a score appears when it is drawn, not when it is counted). */
+  panels: Record<PanelName, PanelShown> = { first: blankPanel(), second: blankPanel() };
   /** The leader's initials as the panel shows them; undefined while the leader's line is not drawn. */
   leaderName: string | undefined = undefined;
   /** Whether the opponent's label is on the panel (it is framed for a live opponent). */
@@ -86,14 +91,12 @@ export class HudShown {
     this.opponentLabelShown = false;
     this.playerGauge = { framed: false, filled: undefined };
     this.opponentGauge = { framed: false, filled: undefined };
-    this.scores = [undefined, undefined];
-    this.lives = [undefined, undefined];
+    this.panels = { first: blankPanel(), second: blankPanel() };
     this.leaderName = undefined;
     this.clockSeconds = undefined;
     this.clockInk = hudInk.blank;
     this.entryReading = undefined;
     this.stageNumber = undefined;
-    this.turnLabels = [false, false];
     this.unassignedTurn = false;
   }
 

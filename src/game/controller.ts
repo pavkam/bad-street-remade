@@ -4,6 +4,7 @@ import { StagePlay } from './flow/stage-play.js';
 import { TitleMenu } from './flow/title-menu.js';
 import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
+import { hudPictureKey } from './ui/hud-pictures.js';
 import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../resources.js';
 import { UPDATES_PER_FRAME } from './units.js';
 import { GameBoundary } from './boundary.js';
@@ -67,7 +68,7 @@ export class BadstrGame {
   private soundTicks = 0;
   private soundTimerActive = false;
   private stopped = false;
-  /** Every pose's picture: the shipped ones and those the game's families bring. */
+  /** Every pose's picture (the shipped ones and those the game's families bring) and the panel's bar pieces. */
   private readonly sprites: ReadonlyMap<string, IndexedBitmap>;
   constructor(
     readonly assets: GameArtwork,
@@ -78,7 +79,13 @@ export class BadstrGame {
       streets: environment.streets,
       families: environment.families,
     });
-    this.sprites = spritesWithPictures(assets.sprites, environment.families ?? FAMILIES);
+    this.sprites = new Map([
+      ...spritesWithPictures(assets.sprites, environment.families ?? FAMILIES),
+      ...[...assets.hud].map(([name, picture]): [string, IndexedBitmap] => [
+        hudPictureKey(name),
+        picture,
+      ]),
+    ]);
     this.keyboard = this.components.keyboard;
     this.actions = this.components.actionFrames.createEntityActionServices({
       controls: this.keyboard,

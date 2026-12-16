@@ -1,6 +1,7 @@
 // The recordings drew a screen's text into the tile planes, cell by cell, asking for a repaint of each
 // cell that changed (the writer the game had before its screens were lines of text on a backdrop and
 // its status panel was painted from values). This is that writer, for the recording of screen text.
+import './tile-planes.mjs';
 import { TileGrid } from '../../../dist/game/rendering/video-format.js';
 
 const BYTE_MASK = 0xff;
