@@ -14,6 +14,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
   game.stage.startActiveStreet();
   let stalled = false;
   let tick = 0;
+  let recordedColumn = 0;
   let allocations = 0;
   const capacity = game.entities.checkSpawnCapacityAndFindSlot.bind(game.entities);
   const allocate = game.entityAssets.initializeEntityFromDescriptor.bind(game.entityAssets);
@@ -66,10 +67,18 @@ export function scheduleFixture(variant, checkpoint, scenario) {
     get stalled() {
       return stalled;
     },
+    get recordedColumn() {
+      return recordedColumn;
+    },
     advance(frame) {
       tick = frame;
-      game.camera.worldColumn =
-        Math.min(250, Math.floor(frame / 3)) + (scenario === 'wrapped-world' ? 256 : 0);
+      const column = Math.min(250, Math.floor(frame / 3));
+
+      // The original held the column in a byte, so a column past 256 meant the same street column
+      // again; the game keeps a plain number and no street goes past 256, so the pin gives it the
+      // wrapped column and keeps the byte's other form for its digest.
+      recordedColumn = column + (scenario === 'wrapped-world' ? 256 : 0);
+      game.camera.worldColumn = column;
 
       if (frame % (scenario === 'backpressure' ? 37 : 11) === 0) {
         removeOpponents();
@@ -82,7 +91,8 @@ export function scheduleFixture(variant, checkpoint, scenario) {
 
 /** Hash every allocation attempt and per-update encounter state of one schedule path. */
 export function scheduleDigest(level, entry, path) {
-  const { game, advance } = scheduleFixture(level, entry, path);
+  const fixture = scheduleFixture(level, entry, path);
+  const { game, advance } = fixture;
   const digest = createHash('sha256');
   let count = 0;
   // The entities the encounter brought into the pool during the update it is advanced in.
@@ -129,7 +139,7 @@ export function scheduleDigest(level, entry, path) {
     digest.update(
       JSON.stringify([
         count,
-        game.camera.worldColumn,
+        fixture.recordedColumn,
         spawned,
         game.session.active.checkpoint,
         encounter.scrollGate,
