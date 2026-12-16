@@ -258,7 +258,10 @@ async function noteHeightPhases(here) {
   effect.EffectActor.prototype.chooseRandomHeightPhase = function noted() {
     const phase = choose.call(this);
 
-    lastHeightPhases.set(this.game.sharedByKind, phase);
+    // A build from before the shared values had a record keeps the phase itself; nothing is noted there.
+    if (this.game.sharedByKind !== undefined) {
+      lastHeightPhases.set(this.game.sharedByKind, phase);
+    }
 
     return phase;
   };
