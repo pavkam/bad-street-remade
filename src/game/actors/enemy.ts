@@ -8,6 +8,7 @@ import {
   ENTER_AT_OWNER,
   ENTER_FROM_LEFT,
   ENTER_FROM_RIGHT,
+  type EntryPosition,
   type EntrySide,
 } from '../entities/entry.js';
 import type { ActorSize } from '../entities/street-room.js';
@@ -29,6 +30,8 @@ import {
 /** How an enemy comes into a street from one edge: its health, and how long it waits there. */
 export interface Entrance {
   readonly health: number;
+  /** Where it stands when it comes in, where that is not the edge of the street (a game's `start` states it). */
+  readonly entry?: EntryPosition;
   /** Seconds before the street's timer sends it away, in whole steps of 0.32; none: it stays. */
   readonly timeoutSeconds?: number;
 }
@@ -74,7 +77,8 @@ export interface EnemyDeclaration<
   Hits extends string,
   Cues extends string,
 > extends KindDeclaration<Poses, Hits, Cues> {
-  readonly enters: Readonly<Partial<Record<EntrySide, Entrance>>>;
+  /** The edges of the street it comes in from; `start` is a place a game puts it (the player). */
+  readonly enters: Readonly<Partial<Record<EntrySide | 'start', Entrance>>>;
   /** The kinds it makes while it fights: the blade it swings, the purse it throws. */
   readonly companions?: readonly Companion[];
   /** The impacts, signals and behaviours it brings that the game does not have. */
@@ -104,10 +108,21 @@ interface Built {
   readonly cues: Readonly<Record<string, FamilyCue>>;
 }
 
+/** Where an enemy comes in from an edge, unless it states its own entry. */
+function entryOf(side: EntrySide | 'start', entrance: Entrance): EntryPosition {
+  const entry = entrance.entry ?? (side === 'start' ? undefined : EDGES[side]);
+
+  if (entry === undefined) {
+    throw new RangeError('An enemy that starts where a game puts it states its entry');
+  }
+
+  return entry;
+}
+
 const EDGES = {
   right: ENTER_FROM_RIGHT,
   left: ENTER_FROM_LEFT,
-} as const satisfies Record<EntrySide, ActorSpawn['entry']>;
+} as const satisfies Record<EntrySide, EntryPosition>;
 
 function isSheet<Poses extends string>(
   poses: Readonly<Record<Poses, PoseDraft>> | PoseSheet<Poses>,
@@ -167,10 +182,17 @@ export function companion<
   const Poses extends string,
   const Hits extends string = never,
   const Cues extends string = never,
->(declaration: KindDeclaration<Poses, Hits, Cues> & { readonly health: number }): Companion {
+>(declaration: KindDeclaration<Poses, Hits, Cues> & Entrance): Companion {
+  const { health, timeoutSeconds, entry = ENTER_AT_OWNER } = declaration;
+
   return {
     name: declaration.name,
-    spawn: { role: declaration.name, health: declaration.health, entry: ENTER_AT_OWNER },
+    spawn: {
+      role: declaration.name,
+      health,
+      entry,
+      ...(timeoutSeconds === undefined ? {} : { timeoutSeconds }),
+    },
     build: (pictures, built) => kindOf(declaration, pictures, built),
   };
 }
@@ -182,26 +204,29 @@ export function enemy<
   const Cues extends string = never,
 >(declaration: EnemyDeclaration<Poses, Hits, Cues>): Enemy {
   const { name, companions = [] } = declaration;
-  const entrances = Object.entries(declaration.enters) as [EntrySide, Entrance][];
-  const presetOf = (side: EntrySide): string =>
+  const entrances = Object.entries(declaration.enters) as [EntrySide | 'start', Entrance][];
+  const edges = entrances.filter(([side]) => side !== 'start') as [EntrySide, Entrance][];
+  const presetOf = (side: EntrySide | 'start'): string =>
     entrances.length === 1 ? name : `${name}-from-${side}`;
   // A street's cast holds the very spawn objects the family registers.
   const spawns: Record<string, ActorSpawn> = {
     ...Object.fromEntries(
-      entrances.map(([side, { health, timeoutSeconds }]) => [
+      entrances.map(([side, entrance]) => [
         presetOf(side),
         {
           role: name,
-          health,
-          entry: EDGES[side],
-          ...(timeoutSeconds === undefined ? {} : { timeoutSeconds }),
+          health: entrance.health,
+          entry: entryOf(side, entrance),
+          ...(entrance.timeoutSeconds === undefined
+            ? {}
+            : { timeoutSeconds: entrance.timeoutSeconds }),
         },
       ]),
     ),
     ...Object.fromEntries(companions.map((one) => [one.name, one.spawn])),
   };
   const cast: EnemyCast = {
-    entries: Object.fromEntries(entrances.map(([side]) => [side, spawns[presetOf(side)]])),
+    entries: Object.fromEntries(edges.map(([side]) => [side, spawns[presetOf(side)]])),
   };
 
   return {
