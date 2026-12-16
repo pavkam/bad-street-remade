@@ -81,7 +81,13 @@ It prints the first differing update and fields of the first differing scenarios
 
 When a change redefines the unit of an entity field (`projectedX` counted in another unit), `--new-unit projectedX=2` divides that field of the new build by 2 before comparing, so the field stays in the comparison and a wrong position still differs.
 
-The bomb, the heart, the purse and the invisible projectile are listed by name as "not played" for the starts the game never makes (the stage's Default start of a bomb or a heart, any start but their own, a death forced while they exist; provenance in `docs/removed-actor-routines.md`); the tool prints their number and stops when a listed name no longer exists.
+The bomb, the heart, the purse and the invisible projectile are listed by name as "not played" for the starts the game never makes:
+
+- the stage's Default start of a bomb or a heart;
+- any start but their own;
+- a death forced while they exist.
+
+The provenance is in `docs/removed-actor-routines.md`. The tool prints how many starts it skips and stops when a listed name no longer exists.
 
 ## Runtime
 
@@ -97,13 +103,13 @@ Every tunable value a designer might change (lives, clock and checkpoint penalti
 
 The [bundled artwork](assets/graphics) includes individual sprites, the one-sheet [screen font](assets/graphics/font.bmp), the 640 × 200 publisher splash, and editable 320 × 200 title pictures for both graphics modes.
 
-Entity records keep the original's byte arithmetic as explicit rules: `x` wraps in a 512-unit world, pixel and row quantities wrap at 256, and health and pending steps are signed ([coordinates](src/game/entities/coordinates.ts)). Each enemy is data plus one behaviour class; the [enemy guide](docs/authoring-enemies.md) walks through a worked example, and [artwork variants](src/game/entities/artwork-rules.ts) claim the sprite budget regions that decide which enemies can share a screen.
+Entity records keep the original's byte arithmetic as explicit rules: `x` wraps in a 512-unit world, position and row quantities wrap at 256, and health and pending steps are signed ([coordinates](src/game/entities/coordinates.ts)). Each enemy is data plus one behaviour class; the [enemy guide](docs/authoring-enemies.md) walks through a worked example, and [artwork variants](src/game/entities/artwork-rules.ts) claim the sprite budget regions that decide which enemies can share a screen.
 
 [Actor spawns](src/game/actors/families.ts) declare starting health, scene position, facing and optional expiry for each named preset.
 
-The [pose sheets](src/game/actors/shared/pose-sheet.ts) (one file per cast family, assembled by [actor-poses.ts](src/game/actors/sheets.ts)) connect named animation poses to their editable bitmaps; each bitmap is named after its pose, as in `sprites/player/short-punch.bmp`, and the build decodes the pictures once (`tools/shipped-artwork.mjs`); `src/resources.ts` keys them by that name, not by a global image number.
+The [pose sheets](src/game/actors/shared/pose-sheet.ts) (one file per cast family, assembled by [sheets.ts](src/game/actors/sheets.ts)) connect named animation poses to their editable bitmaps; each bitmap is named after its pose, as in `sprites/player/short-punch.bmp`, and the build decodes the pictures once (`tools/shipped-artwork.mjs`); `src/resources.ts` keys them by that name, not by a global image number.
 
-The build checks that every sprite belongs to a pose, including the deliberately blank images.
+The build checks that every sprite belongs to a pose. A pose that draws nothing has no picture (`NO_PICTURE`, named `Hidden` by convention).
 
 Each of the five [street panoramas](assets/graphics/panoramas) has a CGA and an EGA version. Stages five apart share a street, so 1 and 6 use the same pair. Each street has one shared opening panorama, and a checkpoint entry is a rectangular patch over it that supplies the section that differs when play resumes.
 
