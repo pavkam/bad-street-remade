@@ -220,7 +220,7 @@ export function legacySharedFields(shared) {
 // Where the pool declared the fields that moved to the shared record: after these fields, in this order.
 const SHARED_AFTER = {
   timeoutPrescaler: ['jumpMomentum', 'linkedCommandBypass'],
-  playerAnchorCorrection: [
+  playerAnchorAtSnapshot: [
     'verticalPhase',
     'grannyThrowChancePercent',
     'facingSnapshot',
@@ -234,9 +234,11 @@ function poolFieldsWithShared(pool, shared) {
   const fields = [];
 
   for (const [field, value] of Object.entries(pool)) {
-    // The recordings count the updates pending as a number: 0 or 1.
+    // The recordings count the updates pending as a number (0 or 1) and know the anchor by its old name.
     fields.push(
-      field === 'actorsMovedSincePicture' ? ['framesPending', Number(value)] : [field, value],
+      field === 'actorsMovedSincePicture'
+        ? ['framesPending', Number(value)]
+        : [field === 'playerAnchorAtSnapshot' ? 'playerAnchorCorrection' : field, value],
     );
 
     for (const name of SHARED_AFTER[field] ?? []) {
