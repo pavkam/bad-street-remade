@@ -38,7 +38,7 @@ export interface HighScoreServices {
 /** What the high-score table needs of the game: the players, input and the overlay tiles. */
 export type HighScoresContext = TileContext &
   ScreenTextContext & {
-    readonly session: Pick<PlayerSession, 'mode' | 'active'>;
+    readonly session: Pick<PlayerSession, 'isDemo' | 'active'>;
     readonly input: Pick<GameInput, 'controls'>;
   };
 
@@ -205,7 +205,7 @@ export class HighScores {
         return true;
       }
 
-      if (this.game.session.mode.kind !== 'attract' && services.readFire()) {
+      if (!this.game.session.isDemo && services.readFire()) {
         return false;
       }
     }
