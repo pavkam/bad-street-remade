@@ -10,7 +10,7 @@ export class MotorcyclistActor extends EffectActor {
       case SpawnBehavior.Default:
         return this.select(this.beginFixedRecovery.bind(this), 'spawn:default');
       default:
-        throw new Error(`Unsupported initial behavior: ${mode}`);
+        return this.unknownStart(mode);
     }
   }
 
