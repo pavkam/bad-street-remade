@@ -3,7 +3,7 @@ import test from 'node:test';
 import { build } from 'esbuild';
 import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
-import { ProjectileActor } from '../dist/game/actors/props/projectile-actor.js';
+import { ProjectileActor } from '../dist/game/actors/projectile.js';
 import { street } from '../dist/street.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { rolesOf, sheetsOf } from '../dist/game/actors/family-tables.js';

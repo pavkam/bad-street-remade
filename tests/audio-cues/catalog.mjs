@@ -9,11 +9,7 @@ import {
   recordedPriorities,
   selectorOfCue,
 } from '../adapters/recorded/cue-numbers.mjs';
-import {
-  legacyMoveName,
-  removedMoves,
-  thrownObjectMoves,
-} from '../adapters/recorded/legacy-names.mjs';
+import { legacyMoveName, removedMoves } from '../adapters/recorded/legacy-names.mjs';
 
 // Names for the original instrument slots belong to the historical correspondence.
 const originalPatchOrder = [
@@ -145,8 +141,6 @@ const MOVES_MODULE = {
   combat: 'game/actors/shared/combat-moves.js',
   recovery: 'game/actors/shared/recovery-moves.js',
   player: 'game/actors/player/moves.js',
-  'speech-bubble': 'game/actors/props/speech-bubble-moves.js',
-  'thrown-object': 'game/actors/props/thrown-object-moves.js',
 };
 
 /**
@@ -172,6 +166,12 @@ const CUES_IN_CLASS = {
   motorcyclist: {
     motorcyclistImpact: { impactCue: SoundCueId.Knockback },
     finishMotorcyclistImpact: { finishCue: SoundCueId.FuseImpact },
+  },
+  'thrown-object': {
+    bombFuse: { blastCue: SoundCueId.FuseImpact },
+    collectableApproach: { pickupCue: SoundCueId.ExtraLife },
+    travelingImpact: { hitCue: SoundCueId.Silence },
+    finishTravelingImpact: { expireCue: SoundCueId.Silence },
   },
 };
 
@@ -206,13 +206,7 @@ export async function catalog(root) {
     const movesModule = MOVES_MODULE[family] ?? `data/actor-animations/${family}.js`;
     const { ANIMATION_CONTENT, ...exports } = CUES_IN_CLASS[family]
       ? { moves: CUES_IN_CLASS[family] }
-      : family === 'thrown-object'
-        ? {
-            THROWN_OBJECT_MOVES: await thrownObjectMoves(
-              async (name) => (await module(`game/actors/props/${name}.js`)).moves,
-            ),
-          }
-        : await module(movesModule);
+      : await module(movesModule);
 
     // Moves authored as named parts (e.g. PLAYER_MOVES) name each cue request `<name>Cue`;
     // older entries list theirs in a `sounds` array. Moves are scanned first, in source order.

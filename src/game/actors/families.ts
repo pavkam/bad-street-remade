@@ -7,16 +7,19 @@ import type { FamilySounds } from '../audio/cue-book.js';
 import type { HitDefinition, InteractionId } from './interactions.js';
 import type { ActorClass } from './registry.js';
 import { basketBaller } from './basket-baller.js';
+import { bomb } from './bomb.js';
 import { bulldog } from './bulldog.js';
 import { fatty } from './fatty.js';
+import { flyingHeart } from './flying-heart.js';
 import { gorilla } from './gorilla.js';
 import { granny } from './granny.js';
 import { karateGuy } from './karate-guy.js';
 import { mafioso } from './mafioso.js';
 import { motorcyclist } from './motorcyclist.js';
 import { player } from './player/player.js';
-import { props } from './props/props.js';
+import { invisibleProjectile } from './projectile.js';
 import { scalper } from './scalper.js';
+import { speechBubble } from './speech-bubble.js';
 
 /** One kind of actor: the class that plays it and the size its pictures need in the street. */
 export type FamilyKind = {
@@ -74,5 +77,8 @@ export const FAMILIES: readonly ActorFamily[] = [
   fatty,
   motorcyclist,
   scalper,
-  props,
+  speechBubble,
+  flyingHeart,
+  invisibleProjectile,
+  bomb,
 ].map((one) => one.family());

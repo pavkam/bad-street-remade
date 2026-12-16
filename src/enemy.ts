@@ -15,7 +15,7 @@ export { type ActorSequence, type Starts } from './game/actors/actor.js';
 export { CombatantActor } from './game/actors/combatant.js';
 export { standardExit, standardWalk, fourFrameExit } from './game/actors/combat/locomotion.js';
 export { EffectActor } from './game/actors/effect.js';
-export { ProjectileActor } from './game/actors/props/projectile-actor.js';
+export { ProjectileActor } from './game/actors/projectile.js';
 export { step } from './game/actors/shared/frames.js';
 export { SoundCueId } from './game/audio/sound-cues.js';
 export { ActorSize } from './game/playfield/actor-size.js';

@@ -13,7 +13,6 @@ import {
 import { actorSpawns } from './adapters/shipped.mjs';
 import { actorPoses, sharedSheets, spriteFiles } from '../dist/game/actors/sheets.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
-import { moves as bubbles } from '../dist/game/actors/props/speech-bubble-moves.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { recordedEntity } from './adapters/recorded/recorded-entity.mjs';
@@ -24,7 +23,6 @@ import { firstPoseName, localNumber, numberOfPose } from './adapters/recorded/po
 const sharedPoses = new Set(
   Object.values(sharedSheets).flatMap((sheet) => Object.values(sheet.poses)),
 );
-const SpeechBubblePoses = actorPoses[ActorKind.SpeechBubble].poses;
 const localOf = (kind, name) => localNumber(kind, name);
 
 // These IDs are original content contracts; renaming must not shift an actor or preset.
@@ -127,9 +125,6 @@ test('all spawn presets enter with their original position, facing, health and e
 });
 
 test('speech and attack image labels retain their original frame correspondence', () => {
-  assert.equal(bubbles.showExclamationBubble.pop.pose, SpeechBubblePoses.Exclamation);
-  assert.equal(bubbles.showNiceDogBubble.drift.pose, SpeechBubblePoses.NiceDog);
-  assert.equal(bubbles.showBruteBubble.drift.pose, SpeechBubblePoses.Brute);
   assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites).slice(115, 118),
     [

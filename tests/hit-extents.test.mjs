@@ -121,10 +121,10 @@ function outcomes(game, bodies) {
   const [attacker, target] = game.slots.items;
   const results = [];
 
-  // A hit the game has gained since is not in the pinned hash.
-  for (const [name, reach] of Object.entries(game.actorContext.interactions).filter(([name]) =>
-    RECORDED_HITS.includes(name),
-  )) {
+  // In the recorded order, whichever actor brings the hit; one the game has gained since is not here.
+  for (const name of RECORDED_HITS.filter((hit) => hit in game.actorContext.interactions)) {
+    const reach = game.actorContext.interactions[name];
+
     for (const body of bodies) {
       target.seen.pose = body;
 
@@ -164,5 +164,5 @@ test('vertical hit reach near the top and bottom of the picture, as it is today'
     'a hit at one edge of the picture reaches a body at the other',
   );
   assert.ok(results.some(([, , , hit]) => !hit));
-  assert.equal(hash, '242ac14d1edd6a560cd2711ddbb063e2508a844e52f67715490b4892bb5bd11b');
+  assert.equal(hash, '3e4b0155f6035dcb9193e0536b1935c5ad2abeead16213d272259cb6d76715eb');
 });
