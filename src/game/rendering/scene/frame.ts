@@ -146,10 +146,10 @@ export class SceneFrames {
   collectChangedEntityRectangles(): void {
     const { entities, renderer } = this.game;
 
-    for (const { slot, entity: actor } of entities.allSlots()) {
-      const view = requiredAt(renderer.entityViews, slot);
+    for (const actor of entities.allSlots()) {
+      const view = requiredAt(renderer.entityViews, actor.slot);
 
-      view.dirty = this.updateDrawnState(view, actor, slot);
+      view.dirty = this.updateDrawnState(view, actor);
 
       if (!view.dirty) {
         continue;
@@ -167,7 +167,7 @@ export class SceneFrames {
       }
 
       this.widenDirtyBox(view);
-      this.mergeTouchingDirtyBoxes(view, slot);
+      this.mergeTouchingDirtyBoxes(view, actor.slot);
     }
   }
 
@@ -177,10 +177,10 @@ export class SceneFrames {
    * artwork cell's owner and leaves its role and facing to the later check; the player's view also
    * takes a new origin correction when its frame changes.
    */
-  private updateDrawnState(view: EntityRenderView, actor: Entity, slot: number): boolean {
+  private updateDrawnState(view: EntityRenderView, actor: Entity): boolean {
     const { renderer } = this.game;
 
-    if (slot === PROP_SLOT && actor.artwork === ArtworkVariant.Prop) {
+    if (actor.slot === PROP_SLOT && actor.artwork === ArtworkVariant.Prop) {
       const anchorY = renderer.propAnchorY();
 
       // The prop stands where the first artwork cell's owner is, a row one band below the anchor.
@@ -204,7 +204,7 @@ export class SceneFrames {
       pose: actor.shownPose,
     });
 
-    if (slot === 0 && oldPose !== actor.shownPose) {
+    if (actor.slot === 0 && oldPose !== actor.shownPose) {
       view.originCorrection = actor.onFloorLine ? PLAYER_POSE_ORIGIN_CORRECTION : 0;
     }
 

@@ -354,13 +354,13 @@ export abstract class Actor {
   broadcast(signal: ActorSignal): void {
     this.requireKnown('signals', signal);
 
-    for (const { slot, entity: other } of this.game.entities.inUse()) {
-      if (slot === this.slot || other.artwork === ArtworkVariant.Prop) {
+    for (const other of this.game.entities.inUse()) {
+      if (other === this.state || other.artwork === ArtworkVariant.Prop) {
         continue;
       }
 
-      this.game.actors.create(slot).requestSignal(signal);
-      this.game.actors.create(slot).linkedTo(this.state);
+      this.game.actors.create(other.slot).requestSignal(signal);
+      this.game.actors.create(other.slot).linkedTo(this.state);
     }
 
     this.state.linkedState = LinkedState.Active;
@@ -513,7 +513,7 @@ export abstract class Actor {
 
   remove(): ScriptSignal {
     this.services.releaseAsset(this.slot);
-    this.game.entities.free(this.slot);
+    this.game.entities.free(this.state);
     this.removed = true;
 
     return ScriptSignal.Continue;

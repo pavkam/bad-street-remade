@@ -313,46 +313,44 @@ export class EntityPool {
    * states the order; every walk over the slots goes through it. A slot is looked at when the loop
    * reaches it, so one that a body of the loop frees or fills further down is seen as it then is.
    */
-  *allSlots(): Generator<{ slot: number; entity: Entity }> {
+  *allSlots(): Generator<Entity> {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      yield { slot, entity: this.slot(slot) };
+      yield this.slot(slot);
     }
   }
 
   /** The slots that hold an entity, in the same order. */
-  *inUse(): Generator<{ slot: number; entity: Entity }> {
-    for (const occupied of this.allSlots()) {
-      if (occupied.entity.role !== undefined) {
-        yield occupied;
+  *inUse(): Generator<Entity> {
+    for (const entity of this.allSlots()) {
+      if (entity.role !== undefined) {
+        yield entity;
       }
     }
   }
 
   /** The entities in use that are not the player, in the same order. */
-  *enemies(): Generator<{ slot: number; entity: Entity }> {
-    for (const occupied of this.inUse()) {
-      if (occupied.slot !== this.playerEntitySlot) {
-        yield occupied;
+  *enemies(): Generator<Entity> {
+    for (const entity of this.inUse()) {
+      if (entity.slot !== this.playerEntitySlot) {
+        yield entity;
       }
     }
   }
 
   /**
-   * Frees a slot: a free slot has no role and no artwork. The shared artwork it held is given back
-   * by the caller first (`releaseEntityAssetStorage`), where the original did so.
+   * Frees an entity's slot: a free slot has no role and no artwork. The shared artwork it held is
+   * given back by the caller first (`releaseEntityAssetStorage`), where the original did so.
    */
-  free(slot: number): void {
-    const entity = this.slot(slot);
-
+  free(entity: Entity): void {
     entity.role = undefined;
     entity.artwork = undefined;
   }
 
   /** An unused role marks a free slot. The original search includes slot zero. */
   findFreeEntitySlot(): SlotSearch {
-    for (const { slot, entity } of this.allSlots()) {
+    for (const entity of this.allSlots()) {
       if (entity.role === undefined) {
-        return { found: true, slot };
+        return { found: true, slot: entity.slot };
       }
     }
 
@@ -369,7 +367,7 @@ export class EntityPool {
 
     this.timeoutPrescaler = GameParameters.entities.timeoutStepUpdates;
 
-    for (const { entity } of this.enemies()) {
+    for (const entity of this.enemies()) {
       const stepsLeft = entity.timeout.stepsLeft;
 
       if (stepsLeft === undefined) {
@@ -398,7 +396,7 @@ export class EntityPool {
     let active = 0;
     let matching = 0;
 
-    for (const { entity } of this.enemies()) {
+    for (const entity of this.enemies()) {
       active++;
 
       if (entity.spawnPreset === preset) {
@@ -417,7 +415,7 @@ export class EntityPool {
   checkSpawnCapacityAndFindSlot(): SpawnCapacity {
     let occupiedAssets = 0;
 
-    for (const { entity } of this.allSlots()) {
+    for (const entity of this.allSlots()) {
       if (entity.artwork?.shared === true) {
         occupiedAssets++;
       }
