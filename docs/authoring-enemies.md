@@ -389,7 +389,7 @@ A behaviour is a generator. Effects (`presentFrame`, `strike`, `loseStamina`, `a
 shows a pose for its hold, `refresh()` hands control back to action selection, `remove()` frees the
 slot. `this.select(method, 'label', options)` builds an `ActionSelection`. The options are
 `allowsLinkedFollowup` and `facingOnRefresh` (see section 9). Per-spawn variants come from
-`SpawnBehavior`: `starts` lists them by name, and a start that needs a policy is `{ play, policy }` (`MafiosoActor.starts`). The action is recorded as `spawn:default` for the plain start and `spawn:` and the name in capitals for another (`spawn:FastApproach`).
+`SpawnBehavior`: `starts` lists them by name, and a start that needs a policy is `{ play, policy }` (`MafiosoActor.starts`). The action is recorded as `spawn:` and the name of the start (`spawn:default`, `spawn:fast-approach`).
 
 Move decisions that depend on the player or on chance go through `this` helpers
 (`horizontalPlayerDistance()`, in world units, and `chance(percent)`, whose odds are written in `GameParameters.enemies`). Never call `Math.random` in an actor; the game
