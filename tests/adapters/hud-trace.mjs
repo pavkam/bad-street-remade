@@ -68,7 +68,7 @@ export function traceHud() {
   note('leader');
 
   for (const seconds of [0, 5, 99, 100, 7, 120, 7]) {
-    session.stageSecondsRemaining = seconds;
+    session.clock.secondsRemaining = seconds;
     hud.updateStageTimerTiles();
     note(`clock ${seconds}`);
   }
@@ -77,7 +77,7 @@ export function traceHud() {
   note('clock ink reset');
 
   for (const seconds of [30, 9, 9, 9]) {
-    session.stageSecondsRemaining = seconds;
+    session.clock.secondsRemaining = seconds;
     hud.updateStageTimerTiles();
 
     for (let update = 0; update < 14; update++) {
@@ -133,7 +133,7 @@ export function traceHud() {
 
   for (const count of [1, 2]) {
     session.mode = { kind: 'players', count };
-    session.stageSecondsRemaining = 45;
+    session.clock.secondsRemaining = 45;
     hud.initializePlayerSessionState();
     note(`start of a ${count}-player game`, [session.active.lives, session.alternate.lives]);
   }

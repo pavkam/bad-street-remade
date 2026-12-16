@@ -10,13 +10,20 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadOriginalAssets } from './reference/observations/extra.mjs';
 import { recordStageCards } from './reference/observations/stage-card.mjs';
+import { recordStageCount } from './reference/observations/stage-count.mjs';
 import { stageCardCases } from '../tests/replays/stage-card-cases.mjs';
+import { stageCountCases } from '../tests/replays/stage-count-cases.mjs';
 
 const subjects = {
   'stage-cards': {
     fixture: new URL('../tests/fixtures/stage-cards.json', import.meta.url),
     cases: stageCardCases,
     record: recordStageCards,
+  },
+  'stage-count': {
+    fixture: new URL('../tests/fixtures/stage-count.json', import.meta.url),
+    cases: stageCountCases,
+    record: recordStageCount,
   },
 };
 const [archiveArgument, subjectName, option, only] = process.argv.slice(2);
@@ -51,11 +58,7 @@ if (option === '--write') {
 } else if (option === '--case') {
   for (const [key, record] of Object.entries(records)) {
     console.log(key, record.renders, 'renders', record.holds.length, 'holds');
-    console.log(
-      record.holds
-        .map(([at, count, , cells]) => `from ${at} x${count} ${cells.join(',')}`)
-        .join('\n'),
-    );
+    console.log(record.holds.join('\n'));
   }
 } else {
   assert.deepEqual(

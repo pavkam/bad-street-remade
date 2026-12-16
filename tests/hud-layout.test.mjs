@@ -108,7 +108,7 @@ for (const graphics of ['cga', 'ega']) {
         [[0, 1, 0], 10],
         [[0, 0, 9], 9],
       ]) {
-        session.stageSecondsRemaining = seconds;
+        session.clock.secondsRemaining = seconds;
         hud.updateStageTimerTiles();
         hud.blinkLowTimeWarning();
         await sample(`clock ${digits.join('')}`);

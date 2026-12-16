@@ -172,7 +172,7 @@ export class BadstrGame {
 
     // The frame is paced, then the updates it stood for pass on the stage clock.
     await this.components.timing.paceGameFrame(this.environment.clock);
-    this.components.session.advanceStageClock(UPDATES_PER_FRAME);
+    this.components.session.clock.advance(UPDATES_PER_FRAME);
     this.serviceSoundTimer();
     this.environment.present(this.buffers.video, this.components.renderer.profile);
     this.boundary(GameBoundary.FrameAfter);
@@ -259,7 +259,7 @@ export class BadstrGame {
     resetSessionWorkspace(state);
     state.renderer.response.holdStreetEdge();
     state.session.offerOpeningStreets();
-    state.session.playerCount = 1;
+    state.session.playGame(1);
     state.scenes.resetSceneRendererState();
     state.scenes.initializeSceneResourceAndHudTemplate();
     state.renderer.renderingEnabled = true;

@@ -5,12 +5,12 @@ import { createHash } from 'node:crypto';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { trackCompletion } from '../../adapters/stage-completion.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
-import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import {
   additionOf,
   boundaryResponseHeldOf,
   entryScoreOf,
+  initializeStageTimerDigitsOf,
   leaderCharactersOf,
   nameTilesOf,
   progressOf,
@@ -20,6 +20,8 @@ import {
   setProgress,
   setScore,
   setSeconds,
+  stageOutcomeOf,
+  updateStageClockOf,
 } from '../../adapters/session-probe.mjs';
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -36,7 +38,6 @@ export async function sessionRuleScenarios() {
     highScoreInsertion: await highScoreInsertion(),
     hudScore: hudScore(),
     sessionInitialization: sessionInitialization(),
-    resetToMenu: resetToMenu(),
   };
 }
 
@@ -124,7 +125,8 @@ function stageClockStart() {
       const calls = [];
 
       Object.assign(game.session.active, { streetId: variant, checkpoint });
-      game.session.initializeStageTimerDigits(
+      initializeStageTimerDigitsOf(
+        game.session,
         () => calls.push('dirty'),
         () => calls.push('draw'),
       );
@@ -152,7 +154,7 @@ function stageClockTicks() {
         player.health = health;
 
         for (let tick = 0; tick < 50 * 3 + 7; tick++) {
-          session.updateStageClock(() => finished++);
+          updateStageClockOf(session, () => finished++);
 
           if (tick % 25 === 0) {
             trace.push([secondsOf(session), session.updatesToNextStageSecond, player.health]);
@@ -255,7 +257,7 @@ function lifecycle() {
         : undefined;
       stage.encounter.scrollGate = script.gate;
       stage.encounter.finished = true;
-      const outcome = await session.stageOutcome({
+      const outcome = await stageOutcomeOf(game, {
         pollKey: () => script.key,
         redrawLives: () => calls.push('lives'),
         markTimerTilesDirty: () => calls.push('timer'),
@@ -381,30 +383,4 @@ function sessionInitialization() {
   }
 
   return rows;
-}
-
-function resetToMenu() {
-  const game = new GameComponents();
-  const { session, hud } = game;
-
-  setScore(session.active, 0x12_3456);
-  setScore(session.alternate, 0x65_4321);
-  setSeconds(session, 321);
-  session.active.lives = 3;
-  session.alternate.lives = 2;
-  session.activePlayerOrdinal = 2;
-  session.playerCount = 2;
-  hud.warningCountdown = 4;
-  resetSessionWorkspace(game);
-
-  return [
-    scoreOf(session.active),
-    scoreOf(session.alternate),
-    secondsOf(session),
-    session.active.lives,
-    session.alternate.lives,
-    session.activePlayerOrdinal,
-    session.playerCount,
-    hud.warningCountdown,
-  ];
 }

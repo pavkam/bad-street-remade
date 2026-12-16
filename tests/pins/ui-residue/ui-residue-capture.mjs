@@ -12,6 +12,7 @@ import {
   directionConflictTable,
   entryScoreOf,
   entryTimeoutOf,
+  initializeStageTimerDigitsOf,
   menuStageOf,
   nameTilesOf,
   playerControlsOf,
@@ -103,7 +104,8 @@ function players() {
     for (let checkpoint = 0; checkpoint < 8; checkpoint++) {
       game.session.active.streetId = variant;
       game.session.active.checkpoint = checkpoint;
-      game.session.initializeStageTimerDigits(
+      initializeStageTimerDigitsOf(
+        game.session,
         () => {},
         () => {},
       );
@@ -133,7 +135,7 @@ function players() {
     chain,
     // The original's 20-byte spawn record per player, which the game no longer keeps (nothing reads it).
     spawnMemoryLength: 20,
-    menuStageCharacter: menuStageOf(game.session),
+    menuStageCharacter: menuStageOf(game.labels),
   };
 }
 
