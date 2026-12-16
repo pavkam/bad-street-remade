@@ -47,7 +47,12 @@ export interface Blow {
    * when the hit asks for no alignment. A new record shifts by 0.
    */
   anchorShift: number | undefined;
-  /** The attacker's place on its page when it struck, kept level with the street as it scrolls. */
+  /**
+   * The attacker's place on its page when it struck, kept level with the street as it scrolls. Like
+   * the pending step (`horizontalDelta`) it is one byte, as in the original: a blow struck from the
+   * second page lines its victim up by the place on the page, and an anchor correction past 127
+   * world units in either direction becomes a step the other way (a short walk, not a long one).
+   */
   strikerAnchorX: number;
   /** The heading of the attacker that struck the actor (or, for the player, the side the opponent is on). */
   direction: ActorDirection;

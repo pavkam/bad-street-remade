@@ -813,3 +813,17 @@ Removed: the temporary `actor.artwork = undefined` / put-back in `replaceEntityA
 ## A spawn answers with one word (#1063)
 
 Removed: `SpawnResult.entity` (the slot asked for) and the pair `initialized` / `accepted`. Readers in `src`: `Encounter.spawnPlayer`, `Encounter.spawn` and `Actor.launch` read only `accepted`; nothing read `entity` (the caller passes the record) or `initialized` outside tests. The three pairs the function returned are the three words: 'spawned' (initialized, accepted), 'dropped' (accepted, nothing created: the slot already holds artwork, or the variant has a twin and both places are taken) and 'retry' (not accepted: no place and no twin; the script waits). "Initialized but not accepted" never occurred. The pins and the street fixture read the booleans through `tests/adapters/recorded/spawn-result.mjs`.
+
+## Wraps the data cannot reach are plain arithmetic (#1113)
+
+Removed: `wrapPage` and `asSigned` at five places, and `asSigned` itself (`wrapStep` holds its one line). Writers and readers, from the data of the shipped game (pose anchors 24 to 96, artwork widths 48 and 96, thrown offsets 0 to 48, enemy reach 54 to 64, hurt floors and ceilings 0 to 254):
+
+- `Actor.launch`, left-facing offset: `width - xOffset - width2` lies between -96 and 96, and `wrapPage` then `asSigned` is the identity on -128 to 127, so the pair is the sum. Facing right the offset is 0 to 48.
+- `isPlayerWithinMarginalReach`: `enemyReach + 16` is at most 80.
+- `overlapsEntityInteractionVertically`: the hurt floor and ceiling of every pose are checked where the sheet is built (`poseSheet` refuses one outside 0 to 255, naming the pose), so the wraps of the two cannot change them.
+- `snapshotEntityGeometryAndFacing`: `onFloorLine` is set only for the player standing on the floor row (236), so the ground row is 227.
+- `riseForKick` / `descendFromKick`: a jump kick starts on the floor row (every move ends there), the launch lifts the player 44 rows to 192, the window is 224 and the way back 192.
+
+The inline modulo of `scrollActorsLeft` is `wrapPage` now: both give the same value for a scroll under 256 units. The probe over every gameplay and camera replay (both profiles) saw none of these wraps change a value; pins and tapes are unchanged except that `geometry.json` holds an actor on the floor line on the floor row (its chains re-recorded from the code before the change, the commit before this one).
+
+Kept although the shipped poses never reach it: `measureFarAnchor` wraps its anchor, because the pose that is no pose (the original's frame FF, `UNINITIALIZED_POSE_GEOMETRY`, used while an entity's artwork changes) has anchor 384, which reads as 128; the probe's first reading said 96 at most and the pin (which draws that frame) showed it wrong.

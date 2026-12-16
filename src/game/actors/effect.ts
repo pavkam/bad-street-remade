@@ -87,6 +87,7 @@ export abstract class EffectActor extends Actor {
   applyRandomHeightOffsetAndResetMotionPhase(): void {
     const actor = this.state;
 
+    // A ball that drops past the page's bottom row comes back at its top.
     actor.y = wrapPage(
       requiredAt(VERTICAL_MOTION_STEPS, this.game.sharedByKind.effect.verticalPhase) + actor.y,
     );
