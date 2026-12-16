@@ -25,9 +25,6 @@ const STARTING_SCORES: Readonly<Record<string, number>> = {
   WIL: 1730,
 };
 
-/** The best row is the first: the table keeps its rows best first. */
-const BEST_RANK = 0;
-
 /** The ranked rows of the table, best first: a new score takes its place and the last row falls off. */
 export class HighScoreTable {
   readonly rows: HighScoreEntry[] = Object.entries(STARTING_SCORES).map(([name, points]) => ({
@@ -35,9 +32,9 @@ export class HighScoreTable {
     name,
   }));
 
-  /** The best score, which the HUD shows beside the players' scores. */
+  /** The best score, which the HUD shows beside the players' scores (the first row: rows are kept best first). */
   get leader(): HighScoreEntry {
-    return requiredAt(this.rows, BEST_RANK);
+    return requiredAt(this.rows, 0);
   }
 
   /**

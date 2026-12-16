@@ -76,7 +76,7 @@ export class PlayerSession {
   /**
    * The player whose turn it is: player two when the ordinal says so, else player one (also before a
    * game starts, when the demo uses the first record). A player stays in their own record
-   * for the whole game, whichever hand-over the original's two swapped blocks were at. The two records are interchangeable at a game's start: the
+   * for the whole game. The two records are interchangeable at a game's start: the
    * session setup (`startGame` and the title menu) sets every field of both
    * before anything reads one, and the stage number is read only by the stage card.
    */
