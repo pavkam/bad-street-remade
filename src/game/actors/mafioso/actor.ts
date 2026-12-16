@@ -135,7 +135,7 @@ export class MafiosoActor extends CombatantActor {
         if (!this.chance(choices.patrol.skipSecondStrikePercent)) {
           yield* this.secondStrike();
         }
-      } else if (!this.sharedCountLeft(choices.patrol.patrolLaps)) {
+      } else if (!this.carriedCountLeft(choices.patrol.patrolLaps)) {
         yield this.refresh();
 
         return;
@@ -176,7 +176,7 @@ export class MafiosoActor extends CombatantActor {
 
     do {
       yield* this.fourthStrike();
-    } while (this.sharedCountLeft(move.fourthStrikes));
+    } while (this.carriedCountLeft(move.fourthStrikes));
 
     yield this.refresh();
   }
@@ -208,7 +208,7 @@ export class MafiosoActor extends CombatantActor {
 
     do {
       yield* this.fastWalk();
-    } while (this.sharedCountLeft(move.retreatWalks));
+    } while (this.carriedCountLeft(move.retreatWalks));
 
     yield this.refresh();
   }
@@ -237,7 +237,7 @@ export class MafiosoActor extends CombatantActor {
     if (!this.chance(choices.slowAttack.skipRepeatsPercent)) {
       do {
         yield* this.fourthStrike();
-      } while (this.sharedCountLeft(move.fourthStrikes));
+      } while (this.carriedCountLeft(move.fourthStrikes));
     }
 
     this.face('linked');
@@ -245,7 +245,7 @@ export class MafiosoActor extends CombatantActor {
 
     do {
       yield* this.fastWalk();
-    } while (this.sharedCountLeft(move.retreatWalks));
+    } while (this.carriedCountLeft(move.retreatWalks));
 
     yield this.refresh();
   }
@@ -274,7 +274,7 @@ export class MafiosoActor extends CombatantActor {
 
     do {
       yield* this.fourthStrike();
-    } while (this.sharedCountLeft(move.fourthStrikes));
+    } while (this.carriedCountLeft(move.fourthStrikes));
 
     yield this.refresh();
   }
