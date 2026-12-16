@@ -295,7 +295,7 @@ export function captureAssetAllocation() {
           // A direct variant hangs at no height; the recorded run failed reading the lane table at its
           // "no lane" byte, which is this error now.
           ok =
-            error.message === 'A size in the street hangs a set height above the street line'
+            error.message === 'A size in the street hangs a set height above the street row'
               ? 'RangeError: Missing data at index 255'
               : String(error);
         }
