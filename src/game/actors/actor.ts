@@ -381,17 +381,12 @@ export abstract class Actor {
 
   /**
    * Takes the artwork `variant`, or goes back to the one held before the last replacement
-   * (`'previous'`) or before the transformation (`'untransformed'`).
+   * (`'previous'`).
    */
-  replaceAsset(variant: AssetVariantDefinition | 'previous' | 'untransformed'): boolean {
-    const wanted = {
-      previous: this.state.previousArtwork,
-      untransformed: this.state.untransformedArtwork,
-    };
-
+  replaceAsset(variant: AssetVariantDefinition | 'previous'): boolean {
     return this.game.entityAssets.replaceEntityAssetVariant(
       this.slot,
-      typeof variant === 'string' ? wanted[variant] : variant,
+      variant === 'previous' ? this.state.previousArtwork : variant,
     );
   }
 
