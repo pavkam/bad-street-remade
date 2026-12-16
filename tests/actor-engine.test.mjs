@@ -43,14 +43,11 @@ for (const graphics of ['cga', 'ega']) {
               state.actors.release(slot);
             }
 
-            const free = state.entities.findFreeEntitySlot();
+            const free = state.entities.findFreeEntity();
 
-            assert.ok(free.found);
+            assert.ok(free);
             assert.ok(
-              state.entityAssets.initializeEntityFromDescriptor(
-                state.entities.slot(free.slot),
-                preset,
-              ).initialized,
+              state.entityAssets.initializeEntityFromDescriptor(free, preset) === 'spawned',
             );
             actor = state.actors.get(free.slot);
           }

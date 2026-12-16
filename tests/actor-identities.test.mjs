@@ -112,7 +112,7 @@ test('all spawn presets enter with their original position, facing, health and e
 
     game.entityAssets.resetEntityPool();
     assert.ok(
-      game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(0), preset).initialized,
+      game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(0), preset) === 'spawned',
     );
     const { role, health, timeout, x, y, facing, geometryFacing, direction } = recordedEntity(
       game.entities.items[0],

@@ -1,5 +1,6 @@
 // Serves encounter-schedules.json: drives a street scenario on artificial columns and reports its spawn schedule.
 import { createHash } from 'node:crypto';
+import { recordedSpawn } from './recorded/spawn-result.mjs';
 import { presetNumber, roleByte } from './recorded/kind-numbers.mjs';
 import { GameComponents } from '../../dist/game/components.js';
 import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
@@ -16,18 +17,14 @@ export function scheduleFixture(variant, checkpoint, scenario) {
   let tick = 0;
   let recordedColumn = 0;
   let allocations = 0;
-  const capacity = game.entities.checkSpawnCapacityAndFindSlot.bind(game.entities);
+  const capacity = game.entities.findSpawnEntity.bind(game.entities);
   const allocate = game.entityAssets.initializeEntityFromDescriptor.bind(game.entityAssets);
 
-  game.entities.checkSpawnCapacityAndFindSlot = () => {
-    const available = capacity();
+  game.entities.findSpawnEntity = () => {
     // Force short stalls even in waves whose asset mix never fills the shared pool.
-    const result =
-      scenario === 'backpressure' && tick % 37 < 3
-        ? { available: false, occupiedAssets: available.occupiedAssets }
-        : available;
+    const result = scenario === 'backpressure' && tick % 37 < 3 ? undefined : capacity();
 
-    if (!result.available) {
+    if (result === undefined) {
       stalled = true;
     }
 
@@ -40,7 +37,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
 
     // Both outcomes are meaningful: accepted can be true without creating an actor.
     if (scenario === 'allocation-results' && allocations % 7 <= 1) {
-      result = { entity: actor.slot, initialized: false, accepted: allocations % 2 === 0 };
+      result = allocations % 2 === 0 ? 'dropped' : 'retry';
     } else {
       result = allocate(actor, preset, command);
     }
@@ -105,9 +102,11 @@ export function scheduleDigest(level, entry, path) {
   game.entityAssets.initializeEntityFromDescriptor = (...args) => {
     const result = allocate(...args);
 
-    spawned += Number(result.initialized);
+    const { initialized, accepted } = recordedSpawn(result);
 
-    if (args[1] === SpawnPreset.Player && result.accepted) {
+    spawned += Number(initialized);
+
+    if (args[1] === SpawnPreset.Player && accepted) {
       playerPending = false;
     }
 
@@ -117,8 +116,8 @@ export function scheduleDigest(level, entry, path) {
         args.map((arg, position) =>
           position === 1 ? presetNumber(arg) : position === 0 ? arg.slot : arg,
         ),
-        result.accepted,
-        result.initialized,
+        accepted,
+        initialized,
       ]),
     );
 

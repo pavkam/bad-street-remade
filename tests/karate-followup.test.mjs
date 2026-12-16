@@ -80,7 +80,7 @@ test('only the corresponding starting action of each linked enemy or effect bloc
 
     game.entityAssets.resetEntityPool();
     assert.ok(
-      game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(1), preset).initialized,
+      game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(1), preset) === 'spawned',
     );
     const target = game.actors.get(1);
 
