@@ -1,7 +1,7 @@
 /*
  * One frame of the scene, as it appears on screen.
  *
- * Each update the camera advances and the street's underlay scrolls with it, then the whole picture
+ * Each update the camera advances and the street's backdrop scrolls with it, then the whole picture
  * is composed (`compose.ts`): the HUD rows, the street, and every entity's sprite over them. The
  * shake of a hit response (`beginShake`, `endShake`) moves the street down a few rows; when to
  * shake, the noise and the pacing of the frame belong to the frame loop (controller.ts).
@@ -139,7 +139,7 @@ export class SceneFrames {
 
   /**
    * When the camera has moved right, scroll the street lines the picture is composed over (the
-   * underlay holds what the screen showed before the street, which scrolls with it). A wrap of the
+   * backdrop holds what the screen showed before the street, which scrolls with it). A wrap of the
    * camera column does not scroll.
    */
   private followCameraScroll(buffers: VideoBuffers): void {
