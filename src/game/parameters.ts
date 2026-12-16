@@ -52,29 +52,6 @@ const parameters = {
     momentumDecay: { normal: 2, fast: 3 },
   },
 
-  reactions: {
-    /**
-     * What each blow costs the one it hits (`healthCost`, in health points) and what it scores the
-     * attacker (`scoreAward`, in points), by the reaction it starts. The player's fatal blows
-     * (heavyKnockdown) cost health only.
-     */
-    heavyKnockdown: { healthCost: 5 },
-    timeoutKnockback: { healthCost: 3, scoreAward: 50 },
-    lowHit: { healthCost: 2, scoreAward: 175 },
-    upperHit: { healthCost: 2, scoreAward: 150 },
-    heldLift: { healthCost: 2, scoreAward: 425 },
-    heldCombo: { healthCost: 1, scoreAward: 25 },
-    airborneHit: { healthCost: 2, scoreAward: 220 },
-    linkedHit: { healthCost: 1, scoreAward: 225 },
-    forwardHit: { healthCost: 2, scoreAward: 350 },
-    stagger: { healthCost: 2, scoreAward: 150 },
-    stoppedHit: { healthCost: 2, scoreAward: 150 },
-    smallHit: { healthCost: 1, scoreAward: 25 },
-    heldStrike: { healthCost: 1, scoreAward: 25 },
-    finishHeldStrike: { healthCost: 3, scoreAward: 550 },
-    transformedHit: { healthCost: 1, scoreAward: 20 },
-  },
-
   enemies: {
     /**
      * The enemies' timers all step together, once every this many frames, so a spawn's `timeoutFrames`

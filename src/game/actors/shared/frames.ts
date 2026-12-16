@@ -1,6 +1,13 @@
 import type { ActorFrame, ActorMotion } from '../actor.js';
 import type { PoseRef } from './pose-sheet.js';
 
+/** A frame, optionally preceded by a horizontal shift in the actor's facing. */
+export interface ShiftedFrame {
+  readonly frame: ActorFrame;
+  /** Nudge in world units applied just before the pose is shown; positive is forward. Absent means no nudge. */
+  readonly shiftBefore?: number;
+}
+
 /** How a step of a move holds, shifts and moves its pose. */
 interface StepOptions {
   /** Frames the pose stays up (1 if omitted). */

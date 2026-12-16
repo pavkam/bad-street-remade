@@ -5,13 +5,14 @@ import { Interruption } from '../playfield/slots.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence, BehaviorFactory, Starts } from './actor.js';
+import { type BlowPrice, payBlow } from './combat/knockback.js';
 import { standardWalk } from './combat/locomotion.js';
+import { sheet as playerSheet } from './player/poses.js';
 import { CombatantActor } from './combatant.js';
 import { EffectActor } from './effect.js';
 import { companion, enemy } from './enemy.js';
 import { hit, InteractionId } from './interactions.js';
 import { Band, UNTOUCHABLE } from './shared/bodies.js';
-import { COMBAT_MOVES } from './shared/combat-moves.js';
 import { step } from './shared/frames.js';
 import { type Pose, poseSheet } from './shared/pose-sheet.js';
 
@@ -70,6 +71,8 @@ const SKIP_SLASHES_PERCENT = 75;
 const SKIP_FLINCH_PERCENT = 25;
 /** Laps he patrols, in all, before he leaves. */
 const PATROL_LAPS = 9;
+/** What a blow that staggers him costs and scores. */
+const STAGGER: BlowPrice = { stamina: 2, score: 150 };
 const SLASHES = 4;
 const SLOW_SLASHES = 5;
 const RETREAT_WALKS = 3;
@@ -118,17 +121,19 @@ class MafiosoActor extends CombatantActor {
   }
 
   protected *staggerReaction(): ActorSequence {
-    const move = COMBAT_MOVES.staggerReaction;
-
     this.react('always', () => !this.partnerCommandMatches(), {
       create: () => this.refreshInput(),
     });
     this.face('attacker');
-    this.loseStamina(move.healthCost);
-    this.award(move.scoreAward);
-    this.alignPartnerAnchor(move.alignPose);
-    yield this.presentFrame(move.struck);
-    yield* this.playSteps(move.steps);
+    payBlow(this, STAGGER);
+    this.alignPartnerAnchor(playerSheet.poses.StrikeExtended);
+    yield this.presentFrame(step(poses.KnifeLow, { ground: true }));
+    yield* this.playSteps([
+      { frame: step(poses.WalkWide, { hold: 2 }), shiftBefore: 14 },
+      { frame: step(poses.KnifeLow, { hold: 3 }), shiftBefore: -14 },
+      { frame: step(poses.WalkWide, { hold: 3 }), shiftBefore: 14 },
+      { frame: step(poses.WalkWide, { hold: 3 }), shiftBefore: 5 },
+    ]);
     yield this.refresh();
   }
 

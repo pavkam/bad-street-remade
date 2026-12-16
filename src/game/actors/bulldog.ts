@@ -6,9 +6,8 @@ import type { ActorSequence, Starts } from './actor.js';
 import { CombatantActor } from './combatant.js';
 import { enemy } from './enemy.js';
 import { hit, InteractionId } from './interactions.js';
-import { knockedBack } from './combat/knockback.js';
+import { type BlowPrice, knockedBack, payBlow } from './combat/knockback.js';
 import { Band, body, Span } from './shared/bodies.js';
-import { COMBAT_MOVES } from './shared/combat-moves.js';
 import { hop, step } from './shared/frames.js';
 import { poseSheet } from './shared/pose-sheet.js';
 
@@ -45,6 +44,8 @@ const { poses } = sheet;
 /** How often, in percent, he skips the barking and the turning on the spot after a leap. */
 const SKIP_BARK_PERCENT = 75;
 const BARKS = 5;
+/** The kick that sends him away for good. */
+const KICKED_AWAY: BlowPrice = { stamina: 3, score: 50 };
 /** The leap's height gained in each frame: he rises, hangs at the top (0), then falls. */
 // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per frame
 const LEAP = [9, 7, 5, 1, 0, -1, -5, -7] as const;
@@ -70,13 +71,10 @@ class BulldogActor extends CombatantActor {
   }
 
   protected *timeoutKnockback(): ActorSequence {
-    const move = COMBAT_MOVES.timeoutKnockback;
-
     this.timeOut();
-    this.loseStamina(move.healthCost);
-    this.award(move.scoreAward);
+    payBlow(this, KICKED_AWAY);
     this.face('attacker');
-    yield* knockedBack(this, move);
+    yield* knockedBack(this);
   }
 
   private timeOut(): void {

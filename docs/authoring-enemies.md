@@ -101,7 +101,7 @@ This is where the shipped enemies live. A family of your own touches none of the
 
 A shipped enemy is one file (`src/game/actors/bulldog.ts` is a short one): its poses, the numbers of its choices, its class with each move written where it is played, what it makes while it fights, and its declaration. What it decides by chance, and how many laps it patrols, has a name above the class and a line that says what happens when it is so. Odds are percent: `this.chance(45)` is true in 45 rolls of a hundred.
 
-What every fighter shares (the health and score of each hit reaction, the jump's momentum) is in `src/game/parameters.ts`, pinned by `tests/parameters.test.mjs`; the skid and fall arcs are in `src/game/actors/shared/combat-moves.ts`. The shared repeat counter `carriedCountLeft(passes)` takes the true number of passes.
+What a blow does to any fighter is in `src/game/actors/combat/`: each reaction with its steps, the stamina it costs and the points it scores. The jump's momentum is in `src/game/parameters.ts`. The shared repeat counter `carriedCountLeft(passes)` takes the true number of passes.
 
 ## 1. Poses
 

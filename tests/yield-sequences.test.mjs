@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Facing } from '../dist/game/playfield/motion-rules.js';
-import { COMBAT_MOVES } from '../dist/game/actors/shared/combat-moves.js';
+import { ActorSize } from '../dist/game/playfield/actor-size.js';
 import { ScriptSignal } from '../dist/game/scripting.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { Impact } from '../dist/game/actors/action.js';
@@ -371,12 +371,10 @@ const DETAILED_EXTRA = {
     preset: SpawnPreset.MafiosoFromRight,
     script: (actor) =>
       (function* () {
-        const move = COMBAT_MOVES.transformedHitReaction;
-
-        actor.changeSize(move.transformSize);
+        actor.changeSize({ size: ActorSize.Tall });
         const untransformed = actor.state.previousStanding;
 
-        actor.changeSize(move.fightCloudSize);
+        actor.changeSize({ size: ActorSize.Wide });
         yield* restoreTransformedAsset(actor, untransformed);
       })(),
   },

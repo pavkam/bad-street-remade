@@ -13,7 +13,7 @@ import {
   stoppedHitReaction,
   upperHitReaction,
 } from './combat/knockback.js';
-import type { ShiftedFrame } from './shared/types.js';
+import type { ShiftedFrame } from './shared/frames.js';
 import { PAGE_WIDTH, wrapPage, wrapStep } from '../playfield/coordinates.js';
 import {
   type ActionPolicy,

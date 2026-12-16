@@ -10,7 +10,6 @@ import { CombatantActor } from './combatant.js';
 import { companion, enemy } from './enemy.js';
 import { ProjectileActor, STRAIGHT_THROW } from './projectile.js';
 import { UNTOUCHABLE } from './shared/bodies.js';
-import { ReactionSize } from './shared/combat-moves.js';
 import { step } from './shared/frames.js';
 import { poseSheet } from './shared/pose-sheet.js';
 
@@ -200,7 +199,7 @@ class GrannyActor extends CombatantActor {
 
     this.setInterruption(Interruption.ByNothing);
 
-    if (this.changeSize(ReactionSize.Narrow)) {
+    if (this.changeSize({ size: ActorSize.Tall })) {
       yield* this.liftOff();
     }
 

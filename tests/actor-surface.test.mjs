@@ -68,6 +68,6 @@ test('the guide lists what CombatantActor and EffectActor add', () => {
   );
   assert.deepEqual(
     sorted(documentedNames(effect)),
-    sorted(sourceMembers(read('../src/game/actors/effect.ts'))),
+    sorted(sourceMembers(read('../src/game/actors/effect.ts').split('export abstract class')[1])),
   );
 });
