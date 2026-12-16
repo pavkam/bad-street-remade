@@ -41,7 +41,7 @@ export class MafiosoActor extends CombatantActor {
           facingOnRefresh: Facing.Right,
         });
       default:
-        throw new Error(`Unsupported initial behavior: ${mode}`);
+        return this.unknownStart(mode);
     }
   }
 

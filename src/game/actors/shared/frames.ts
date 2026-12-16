@@ -5,7 +5,7 @@ import type { PoseRef } from './pose-sheet.js';
 export interface StepOptions {
   /** Game updates the pose stays up (1 if omitted); see src/game/units.ts. */
   readonly hold?: number;
-  /** Rows the actor is raised by (negative: lowered) while the pose shows. */
+  /** Rows added to the actor's row for this step; negative is up, and it accumulates (see the guide's "Jumping"). */
   readonly shift?: number;
   /** Drop the actor back to ground level. */
   readonly ground?: true;

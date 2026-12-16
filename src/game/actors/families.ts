@@ -5,6 +5,7 @@ import { EntityKind } from '../entities/kinds.js';
 import { SpawnPreset } from '../entities/spawn-presets.js';
 import { CombatantActor } from './combatant.js';
 import { actorPoses, type ActorSheets, SHIPPED_SHEETS, spriteFiles } from './sheets.js';
+import { type FamilyNames, knownNamesOf, SHIPPED_NAMES } from './names.js';
 import type { PoseSheet } from './shared/pose-sheet.js';
 import {
   type HitDefinition,
@@ -91,6 +92,8 @@ export interface ActorFamily {
   readonly kinds: Readonly<Record<EntityKind, ActorKind>>;
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
   readonly hits?: Readonly<Record<InteractionId, HitDefinition>>;
+  /** The impacts, signals and behaviours the family brings beside the shipped ones (names.ts). */
+  readonly names?: FamilyNames;
   /**
    * The bitmaps of the sheets the family's kinds bring, by the pose's `image` name
    * (`hopper/walk.bmp`): exactly the pictures its poses name, no more and no fewer.
@@ -305,6 +308,13 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
   const presets = new Map<string, ActorSpawn>();
   const presetOfSpawn = new Map<ActorSpawn, string>();
   const hits = new Set<InteractionId>();
+  const declared = new Map<string, string>();
+
+  for (const family of families) {
+    checkDeclaredNames(family, declared);
+  }
+
+  const impacts = knownNamesOf(families).impacts;
 
   for (const { kinds: own, spawns, hits: ownHits = {}, pictures = {} } of families) {
     checkPictures(own, pictures);
@@ -337,12 +347,43 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
       presetOfSpawn.set(spawn, preset);
     }
 
-    for (const hit of Object.keys(ownHits)) {
+    for (const [hit, { impact }] of Object.entries(ownHits)) {
       if (hits.has(hit)) {
         throw new RangeError(`Hit ${hit} is registered by two families`);
       }
 
+      if (!impacts.has(impact)) {
+        throw new RangeError(
+          `Hit ${hit} of the family of ${kindsOf(own)} asks for the impact '${impact}', which is not an Impact and which no family declares in names.impacts`,
+        );
+      }
+
       hits.add(hit);
+    }
+  }
+}
+
+/** The kinds of a family, for a message that names it. */
+function kindsOf(kinds: Readonly<Record<EntityKind, ActorKind>>): string {
+  return Object.keys(kinds).join(', ');
+}
+
+/** A name a family declares is not a shipped one and not another family's. */
+function checkDeclaredNames(
+  { kinds, names = {} }: ActorFamily,
+  declared: Map<string, string>,
+): void {
+  for (const group of ['impacts', 'signals', 'behaviors'] as const) {
+    for (const name of names[group] ?? []) {
+      const key = `${group}:${name}`;
+
+      if (SHIPPED_NAMES[group].has(name) || declared.has(key)) {
+        throw new RangeError(
+          `The family of ${kindsOf(kinds)} declares the ${group.slice(0, -1)} '${name}', which is already ${SHIPPED_NAMES[group].has(name) ? 'a shipped name' : 'declared by another family'}`,
+        );
+      }
+
+      declared.set(key, name);
     }
   }
 }

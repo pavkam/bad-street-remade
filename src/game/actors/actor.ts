@@ -21,7 +21,6 @@ import {
 import type { ControlSource } from '../input/controls.js';
 import { type ScriptSequence, ScriptSignal } from '../scripting.js';
 import { EntityKind } from '../entities/kinds.js';
-import type { SpawnPreset } from '../entities/spawn-presets.js';
 import {
   type ActionIdentity,
   type ActionPolicy,
@@ -37,6 +36,7 @@ import {
   sameIdentity,
   SpawnBehavior,
 } from './action.js';
+import type { KnownNames } from './names.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { additionForPoints } from '../session/score-value.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../world/playfield.js';
@@ -87,7 +87,8 @@ export function isDepleted(health: number): boolean {
 }
 
 export interface LinkedSpawn {
-  readonly preset: SpawnPreset;
+  /** The name of the spawn preset: a shipped one (`SpawnPreset`) or one a family brings. */
+  readonly preset: string;
   readonly behavior: SpawnBehavior;
   readonly xOffset: number;
   readonly yOffset: number;
@@ -351,6 +352,8 @@ export abstract class Actor {
   }
 
   broadcast(signal: ActorSignal): void {
+    this.requireKnown('signals', signal);
+
     for (const { slot, entity: other } of this.game.entities.inUse()) {
       if (slot === this.slot || other.artwork === ArtworkVariant.Prop) {
         continue;
@@ -534,9 +537,30 @@ export abstract class Actor {
     yield this.refresh();
   }
 
+  /**
+   * Stops with a message naming the kind and the name when `name` is neither shipped nor declared
+   * by a family (`FamilyNames`): the types accept any string, so this is where a misspelling shows.
+   */
+  private requireKnown(group: keyof KnownNames, name: string): void {
+    if (!this.game.names[group].has(name)) {
+      throw new RangeError(
+        `The ${this.state.role ?? 'actor'} was given the ${group.slice(0, -1)} '${name}', which is not a shipped one and which no family declares in names.${group}`,
+      );
+    }
+  }
+
+  /**
+   * For an `initialBehavior` that does not read the start it was given: stops with a message
+   * naming the kind and the name, instead of starting as another would.
+   */
+  protected unknownStart(mode: SpawnBehavior): never {
+    throw new RangeError(`The ${this.state.role ?? 'actor'} has no start named '${mode}'`);
+  }
+
   // ---- The engine side: starting, running and replacing the script (internal) ---------------------
 
   initializeBehavior(mode: SpawnBehavior): void {
+    this.requireKnown('behaviors', mode);
     const selection = this.initialBehavior(mode);
 
     this.control.defaultSelection = selection;
@@ -624,6 +648,7 @@ export abstract class Actor {
   }
 
   requestSignal(signal: ActorSignal, policy: Exclude<RequestPolicy, 'none'> = 'interrupt'): void {
+    this.requireKnown('signals', signal);
     this.control.pending = { selection: this.signalResponse(signal), policy };
   }
 
@@ -633,6 +658,7 @@ export abstract class Actor {
   }
 
   requestImpact(impact: Impact): void {
+    this.requireKnown('impacts', impact);
     this.control.pending = { selection: this.impactResponse(impact), policy: 'forced' };
   }
 

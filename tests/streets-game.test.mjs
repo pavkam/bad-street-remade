@@ -15,7 +15,7 @@ for (const graphics of ['cga', 'ega']) {
     for (let checkpoint = 0; checkpoint <= lastCheckpoint; checkpoint++) {
       const advance = checkpoint === 0;
 
-      test(`${graphics}: level ${level} checkpoint ${checkpoint} ${advance ? 'enters its successor' : 'restarts after death'}`, async () => {
+      test(`${graphics}: street ${level} checkpoint ${checkpoint} ${advance ? 'enters its successor' : 'restarts after death'}`, async () => {
         let entries = 0;
         let frame = 0;
 
