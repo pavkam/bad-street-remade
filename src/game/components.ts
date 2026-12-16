@@ -21,7 +21,6 @@ import { Renderer, TextLayer } from './rendering/renderer.js';
 import { StatusPanel } from './rendering/status-panel.js';
 import { SpriteLayer } from './rendering/sprites.js';
 import { StreetScenery } from './rendering/panorama.js';
-import { HudShown } from './ui/hud-shown.js';
 import { GameHud } from './ui/hud.js';
 import { PlayerSession, type SessionMode } from './players.js';
 import { PlayerScore } from './score.js';
@@ -82,8 +81,6 @@ export class GameComponents {
   readonly streetRun: StreetRun;
   /** Whether the next frame shakes. */
   readonly response = new HitResponse();
-  /** What the status panel shows. */
-  readonly hudShown = new HudShown();
   /** The street the screen shows behind everything else, if any. */
   readonly scenery: StreetScenery;
   /** The text the screen shows. */
@@ -96,6 +93,7 @@ export class GameComponents {
   readonly input: GameInput;
   /** Holds the buttons in the demo; its gestures go on from one demo to the next. */
   readonly demoPlayer: DemoPlayer;
+  /** What the status panel shows. */
   readonly hud: GameHud;
   readonly stage: StageDirector;
   readonly timing = new GameTiming();
@@ -115,28 +113,26 @@ export class GameComponents {
 
     this.scenery = new StreetScenery(artwork?.panoramas, this.camera);
     this.screenText = new TextLayer(glyphs);
-    // From the back to the front: a sprite is drawn over the text and over the panel.
-    this.renderer = new Renderer([
-      new StatusPanel(this.hudShown, { glyphs, hud: artwork?.hud ?? new Map() }),
-      this.scenery,
-      this.screenText,
-      new SpriteLayer(entities, spritesWithPictures(artwork?.sprites ?? new Map(), this.families)),
-    ]);
     // The session's own parts: each takes only what it uses, built in dependency order.
     this.audio = new ScorePlayer(new CueBook(this.cast.sounds.cues, this.cast.sounds.instruments));
     this.input = new GameInput();
     this.demoPlayer = new DemoPlayer(this.randomInteger);
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
     this.session = new PlayerSession({ streets: this.streets });
-    this.purse = new PurseBonus(() => this.session.activePlayerOrdinal);
+    this.purse = new PurseBonus(() => this.session.turn);
     this.score = new PlayerScore({ session: this.session, audio: this.audio });
     this.hud = new GameHud({
       session: this.session,
       entities,
-      hudShown: this.hudShown,
-      screenText: this.screenText,
       highScores: this.highScores,
     });
+    // From the back to the front: a sprite is drawn over the text and over the panel.
+    this.renderer = new Renderer([
+      new StatusPanel(this.hud, { glyphs, hud: artwork?.hud ?? new Map() }),
+      this.scenery,
+      this.screenText,
+      new SpriteLayer(entities, spritesWithPictures(artwork?.sprites ?? new Map(), this.families)),
+    ]);
     // The actors and what they draw on, then the context they are made with. An actor reaches the
     // other actors through its context, which holds the roster, so the roster gets the context last:
     // the one cycle that is real.

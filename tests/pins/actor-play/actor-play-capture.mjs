@@ -1,4 +1,4 @@
-// Serves actor-play.json: records actor behaviour in play as digests of entity records (via adapters/recorded-entity.mjs).
+import { ordinalOfTurn } from '../../adapters/session-probe.mjs'; // Serves actor-play.json: records actor behaviour in play as digests of entity records (via adapters/recorded-entity.mjs).
 import { createHash } from 'node:crypto';
 import { BadstrGame } from '../../../dist/game/controller.js';
 import { loadRuntimeArtwork } from '../../adapters/artwork.mjs';
@@ -147,7 +147,7 @@ async function twoPlayerAlternation() {
     }
 
     if (name === 'stage.enter') {
-      entries.push([session.activePlayerOrdinal, session.active.lives, session.alternate.lives]);
+      entries.push([ordinalOfTurn(session.turn), session.active.lives, session.alternate.lives]);
 
       return entries.length === 4;
     }

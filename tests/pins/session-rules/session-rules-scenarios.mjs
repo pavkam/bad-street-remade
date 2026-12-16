@@ -266,7 +266,7 @@ function lifecycle() {
       const calls = [];
 
       session.playerCount = script.players;
-      session.activePlayerOrdinal = 1;
+      session.turn = 'first';
       session.active.lives = script.lives;
       session.alternate.lives = script.alternateLives;
       const recorded = trackCompletion(session, script.countdown);

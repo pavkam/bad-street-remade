@@ -1,3 +1,4 @@
+import { turnOfOrdinal } from './adapters/session-probe.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { addPoints, isInExtraLifeBand, placesOf, PlayerScore } from '../dist/game/score.js';
@@ -49,7 +50,7 @@ test('every award below 10,000 adds as the original for scores spread over the w
 function timeBonusOf({ player, score, lives, seconds }) {
   const active = { score, lives };
   const scoring = new PlayerScore({
-    session: { active, activePlayerOrdinal: player },
+    session: { active, turn: turnOfOrdinal(player) },
     audio: { playExtraLife() {} },
   });
 

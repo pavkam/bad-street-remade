@@ -13,19 +13,15 @@ import { LEAVE_KEY } from '../input.js';
  * message. False in the demo, which shows no message.
  */
 export function showStageCard(
-  state: Pick<GameComponents, 'hudShown' | 'screenText' | 'session'>,
+  state: Pick<GameComponents, 'hud' | 'screenText' | 'session'>,
 ): boolean {
-  const { hudShown, screenText, session } = state;
+  const { hud, screenText, session } = state;
 
   if (session.isDemo) {
     return false;
   }
 
-  hudShown.stageNumber = {
-    player: session.activePlayerOrdinal,
-    number: session.active.stageNumber,
-  };
-
+  hud.showStageNumber();
   screenText.show(stageStart(session.active.stageNumber), GameParameters.colours.text);
 
   return true;
@@ -76,7 +72,7 @@ export class StagePlay {
     if (!this.state.session.isDemo) {
       // Until the street has scrolled in, the panel shows the clock as it was, not the new street's
       // full time. A key that leaves during the scroll leaves it so, for the menu.
-      this.state.hudShown.holdReading();
+      this.state.hud.holdClock();
       const { session } = this.state;
 
       session.clock.start(session.street, session.active.checkpoint);
@@ -90,7 +86,7 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    this.state.hudShown.releaseReading();
+    this.state.hud.releaseClock();
 
     if (this.state.audio.playing === SoundCueId.Knockdown) {
       this.state.audio.playMusic();
@@ -325,7 +321,7 @@ export class StagePlay {
 
     if (this.state.session.clock.secondsRemaining !== 0) {
       this.state.screenText.show(
-        timeBonus(this.state.hudShown.clockText()),
+        timeBonus(this.state.hud.clockText()),
         GameParameters.colours.text,
       );
     }

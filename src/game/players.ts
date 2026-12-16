@@ -2,25 +2,9 @@ import { GameParameters } from './parameters.js';
 import { StageClock } from './streets/stage-clock.js';
 import { type Street, streetById } from './streets/street.js';
 import type { Score } from './score.js';
-import type { PanelName } from './ui/hud-layout.js';
 
-/** Which player's turn it is on the panels: none before a game starts, then player one or two. */
-export const PlayerOrdinal = { None: 0, First: 1, Second: 2 } as const;
-export type PlayerOrdinal = (typeof PlayerOrdinal)[keyof typeof PlayerOrdinal];
-
-/** The turn passes between the two players. */
-export function otherPlayerOrdinal(ordinal: PlayerOrdinal): PlayerOrdinal {
-  return ordinal === PlayerOrdinal.First ? PlayerOrdinal.Second : PlayerOrdinal.First;
-}
-
-/** The name of the panel of the player whose turn it is; none before a game starts. */
-export function panelNameOf(ordinal: PlayerOrdinal): PanelName | undefined {
-  if (ordinal === PlayerOrdinal.First) {
-    return 'first';
-  }
-
-  return ordinal === PlayerOrdinal.Second ? 'second' : undefined;
-}
+/** The two players. Each has a panel at their side of the screen. */
+export type PlayerName = 'first' | 'second';
 
 /**
  * Where a player is with their street. A new game has `not-started` it; it is played (`held`) until
@@ -141,19 +125,19 @@ export class PlayerSession {
   readonly players: readonly [PlayerState, PlayerState] = [newPlayer(), newPlayer()];
 
   /**
-   * The player whose turn it is: player two when the ordinal says so, else player one (also before a
-   * game starts, when the demo uses the first record). A player stays in their own record
+   * The player whose turn it is: player one also before a game
+   * starts, when the demo uses the first record. A player stays in their own record
    * for the whole game. The two records are interchangeable at a game's start: the
    * session setup (`startGame` and the title menu) sets every field of both
    * before anything reads one, and the stage number is read only by the stage card.
    */
   get active(): PlayerState {
-    return this.players[this.activePlayerOrdinal === PlayerOrdinal.Second ? 1 : 0];
+    return this.players[this.turn === 'second' ? 1 : 0];
   }
 
   /** The other player. */
   get alternate(): PlayerState {
-    return this.players[this.activePlayerOrdinal === PlayerOrdinal.Second ? 0 : 1];
+    return this.players[this.turn === 'second' ? 0 : 1];
   }
 
   /**
@@ -172,8 +156,8 @@ export class PlayerSession {
     return this.mode.kind === 'players' && this.mode.count === 2;
   }
 
-  /** Whose turn it is on the panels: none before a game starts, and it stays where the last game left it. */
-  activePlayerOrdinal: PlayerOrdinal = PlayerOrdinal.None;
+  /** Whose turn it is: nobody's before the first game, and it stays where the last game left it. */
+  turn: PlayerName | undefined = undefined;
   /** The stage clock; the HUD draws it. */
   readonly clock = new StageClock();
   furthestStreetId = 0;
@@ -197,7 +181,7 @@ export class PlayerSession {
     if (mode.kind === 'demo') {
       this.active.streetId = FIRST_STREET;
     } else {
-      this.activePlayerOrdinal = PlayerOrdinal.First;
+      this.turn = 'first';
       this.clock.secondsRemaining = 0;
     }
   }
@@ -212,7 +196,7 @@ export class PlayerSession {
       return false;
     }
 
-    this.activePlayerOrdinal = otherPlayerOrdinal(this.activePlayerOrdinal);
+    this.turn = this.turn === 'first' ? 'second' : 'first';
     this.active.earnsTimeBonus = false;
 
     return true;

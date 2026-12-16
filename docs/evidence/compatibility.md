@@ -192,9 +192,9 @@ These rules look odd but are verified; each is a named rule in `src/game` and is
 - **Stage completion byte.** A street's end is one byte (250 while played, 25 down to 0 once the last
   opponent is gone, the wrap past 0 ends it); `src/game/players.ts` is its only reader and
   keeps the pinned unreachable values (1, 0x80, 0xff) behaving as in the original.
-- **Player turn.** Ordinals 1 and 2 trade places on a lost life. The original swapped them with an
-  exclusive-or of 3, which also maps 0 to 3; ordinal 0 (no game) never reaches the swap
-  (`tests/player-ordinal.test.mjs`).
+- **Player turn.** The turn passes between the two players on a lost life. The original numbered them 1 and
+  2 and swapped them with an exclusive-or of 3, which also maps 0 (nobody's turn) to 3; nobody's turn never
+  reaches the swap (`tests/player-turn.test.mjs`).
 - **Stage counter.** Two digits, wrapping to 0 after 99; the street's time limit, a whole number of seconds from 1 to 999
   (the clock panel has three digits), counts down from its value minus the checkpoint penalty (0, 30, 40, 60);
   `street()` refuses a street whose penalty leaves nothing.

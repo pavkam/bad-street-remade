@@ -254,7 +254,7 @@ export function traceBehavior({
   const game = new GameComponents({ randomInteger: random ?? ((limit) => (++draws * 37) % limit) });
 
   game.session.mode = { kind: 'players', count: 1 };
-  game.session.activePlayerOrdinal = 1;
+  game.session.turn = 'first';
   game.session.active.streetId = 1;
   game.spawner.resetEntityPool();
   game.spawner.spawn(game.entities.slot(0), SpawnPreset.Player);

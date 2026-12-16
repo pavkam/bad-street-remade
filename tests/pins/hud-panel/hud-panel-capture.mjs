@@ -1,6 +1,6 @@
 import { showStageCard } from '../../../dist/game/streets/stage-play.js';
 // Drives the status panel through its calls and records, after each, what it shows (its values,
-// HudShown) and the digest of its rows of the composed picture. Serves hud-panel-values.json and
+// GameHud) and the digest of its rows of the composed picture. Serves hud-panel-values.json and
 // hud-panel-pictures.json; the stage label and the opponent panel serve hud-panel-labels.json and
 // hud-panel-opponent.json; the score screens (the high-score entry, the leader's line, a new game's
 // start) serve hud-panel-scores.json.
@@ -16,6 +16,7 @@ import {
   entryScoreOf,
   leaderCharactersOf,
   nameTilesOf,
+  ordinalOfTurn,
   scoreOf,
   secondsOf,
   setOpponentPanel,
@@ -30,14 +31,17 @@ const MOST = 10;
 
 /** What the panel shows now, as plain values. */
 export function shownBy(hud) {
-  const shown = hud.game.hudShown;
+  const shown = hud;
 
   return {
     labelsBuilt: shown.labelsBuilt,
     clock: shown.clockText(),
     clockSeconds: shown.clockSeconds,
     clockDark: shown.clockDark,
-    stageNumber: shown.stageNumber === undefined ? null : { ...shown.stageNumber },
+    stageNumber:
+      shown.stageNumber === undefined
+        ? null
+        : { ...shown.stageNumber, player: ordinalOfTurn(shown.stageNumber.player) },
     playerGauge: shown.playerGauge ?? null,
     opponentGauge: shown.opponentGauge ?? null,
     first: { ...shown.panels.first },
@@ -62,7 +66,7 @@ export function captureHudPanel() {
   game.spawner.resetEntityPool();
   game.beginScreen();
   // The panel's words are built with the scene; its calls come after.
-  game.hudShown.reset();
+  game.hud.reset();
   note('backdrop');
   session.mode = { kind: 'players', count: 2 };
 
@@ -86,7 +90,7 @@ export function captureHudPanel() {
   }
 
   session.mode = { kind: 'players', count: 1 };
-  session.activePlayerOrdinal = 1;
+  session.turn = 'first';
   hud.showPlayerTurnLabel();
   note('turn label single player');
   hud.showHighScoreLeader();

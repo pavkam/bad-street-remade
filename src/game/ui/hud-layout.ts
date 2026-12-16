@@ -1,4 +1,5 @@
 import { GLYPH_SIZE } from './font.js';
+import type { PlayerName } from '../players.js';
 
 /** The screen holds this many glyph cells: the game's picture is as large as they are. */
 export const TEXT_GRID = { columns: 40, rows: 25 } as const;
@@ -43,12 +44,11 @@ function playerPanelAt(firstColumn: number): Record<keyof typeof PANEL_OFFSETS, 
 }
 
 /** The two player panels by name: the first player's at the left edge, the second's at the right. */
-export type PanelName = 'first' | 'second';
-export const PANELS: Readonly<Record<PanelName, ReturnType<typeof playerPanelAt>>> = {
+export const PANELS: Readonly<Record<PlayerName, ReturnType<typeof playerPanelAt>>> = {
   first: playerPanelAt(0),
   second: playerPanelAt(TEXT_GRID.columns - PLAYER_PANEL_WIDTH),
 };
-export const PANEL_NAMES: readonly PanelName[] = ['first', 'second'];
+export const PANEL_NAMES: readonly PlayerName[] = ['first', 'second'];
 
 /** The clock and the stamina bars share a column, centred on the screen (a half cell rounds right). */
 const CLOCK_DIGITS = 3;

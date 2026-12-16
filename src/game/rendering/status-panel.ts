@@ -1,4 +1,3 @@
-import { panelNameOf } from '../players.js';
 import { numberText } from '../ui/font.js';
 import {
   along,
@@ -13,7 +12,7 @@ import { placesOf, type Score } from '../score.js';
 import { GameParameters } from '../parameters.js';
 import { copyPicture, fillLines, writeText } from './drawing.js';
 import type { Layer } from './renderer.js';
-import type { HudShown } from '../ui/hud-shown.js';
+import type { GameHud } from '../ui/hud.js';
 
 import type { GameArtwork, IndexedBitmap } from '../../resources.js';
 
@@ -35,17 +34,17 @@ type HudPictureName = (typeof hudPictureNames)[number];
 /** The letters of the leader's initials. */
 const INITIALS = 3;
 
-/** A score as text: its digits, the leading zeros blank and the last place always shown. */
+/** A score as text: its digits, the leading zeros blank and the last place always hud. */
 function scoreText(score: Score): string {
   return placesOf(score)
     .join('')
     .replace(/^0+(?=\d)/, (zeros) => ' '.repeat(zeros.length));
 }
 
-/** The status panel at the top of the screen, painted from the values it shows (`HudShown`). */
+/** The status panel at the top of the screen, painted from the values it shows (`GameHud`). */
 export class StatusPanel implements Layer {
   constructor(
-    private readonly shown: HudShown,
+    private readonly hud: GameHud,
     private readonly artwork: Pick<GameArtwork, 'glyphs' | 'hud'>,
   ) {}
 
@@ -55,7 +54,7 @@ export class StatusPanel implements Layer {
    * they share cells.
    */
   draw(picture: IndexedBitmap): void {
-    const { shown, artwork } = this;
+    const { hud, artwork } = this;
 
     const text = (at: TextPlace, content: string, colour: number): void => {
       writeText(picture, artwork.glyphs, content, at, {
@@ -91,30 +90,30 @@ export class StatusPanel implements Layer {
 
     fillLines(picture, 0, PANEL_HEIGHT, GameParameters.colours.ground);
 
-    if (shown.labelsBuilt) {
+    if (hud.labelsBuilt) {
       for (const label of hudLayout.labels) {
         text(label.at, label.text, GameParameters.colours.text);
       }
     }
 
     for (const [index, name] of PANEL_NAMES.entries()) {
-      if (shown.panels[name].turnLabel) {
+      if (hud.panels[name].turnLabel) {
         text(PANELS[name].turn, `${String(index + 1)}UP  S»`, GameParameters.colours.text);
       }
     }
 
-    const stagePanel = shown.stageNumber && panelNameOf(shown.stageNumber.player);
+    const stagePanel = hud.stageNumber?.player;
 
-    if (shown.stageNumber && stagePanel) {
+    if (hud.stageNumber && stagePanel) {
       text(
         along(PANELS[stagePanel].stageOnes, 1 - STAGE_NUMBER_CELLS),
-        numberText(shown.stageNumber.number, STAGE_NUMBER_CELLS),
+        numberText(hud.stageNumber.number, STAGE_NUMBER_CELLS),
         GameParameters.colours.highlight,
       );
     }
 
     for (const name of PANEL_NAMES) {
-      const { score } = shown.panels[name];
+      const { score } = hud.panels[name];
 
       if (score !== undefined) {
         text(PANELS[name].score, scoreText(score), GameParameters.colours.highlight);
@@ -122,26 +121,26 @@ export class StatusPanel implements Layer {
     }
 
     // The leader's initials stand on the second panel's turn cells and cover its label.
-    if (shown.leaderName !== undefined) {
+    if (hud.leaderName !== undefined) {
       text(
         PANELS.second.turn,
-        `${shown.leaderName.slice(0, INITIALS).padEnd(INITIALS)}    `,
+        `${hud.leaderName.slice(0, INITIALS).padEnd(INITIALS)}    `,
         GameParameters.colours.text,
       );
     }
 
-    if (shown.opponentGauge !== undefined) {
+    if (hud.opponentGauge !== undefined) {
       text(hudLayout.opponentLabel, 'ENEMY', GameParameters.colours.text);
     }
 
     text(
       hudLayout.timer.at,
-      shown.clockText(),
-      shown.clockReading().dark ? GameParameters.colours.ground : GameParameters.colours.highlight,
+      hud.clockText(),
+      hud.clockReading().dark ? GameParameters.colours.ground : GameParameters.colours.highlight,
     );
 
     for (const name of PANEL_NAMES) {
-      const { lives } = shown.panels[name];
+      const { lives } = hud.panels[name];
 
       if (lives !== undefined && lives > 0) {
         for (let life = 0; life < lives; life++) {
@@ -152,7 +151,7 @@ export class StatusPanel implements Layer {
       }
     }
 
-    gauge(hudLayout.stamina.player, shown.playerGauge);
-    gauge(hudLayout.stamina.opponent, shown.opponentGauge);
+    gauge(hudLayout.stamina.player, hud.playerGauge);
+    gauge(hudLayout.stamina.opponent, hud.opponentGauge);
   }
 }

@@ -60,7 +60,7 @@ export class Lobby {
 
     components.beginScreen();
     components.response.holdStreetEdge();
-    components.hudShown.reset();
+    components.hud.reset();
     components.session.offerOpeningStreets();
     components.startGame({ kind: 'players', count: 1 });
   }
