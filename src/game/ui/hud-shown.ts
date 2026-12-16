@@ -69,6 +69,18 @@ export class HudShown {
     return digit >= 0 && digit < hudLayout.timer.digits ? this.entryReading?.ink : undefined;
   }
 
+  /** The tile of each digit of the clock as the picture shows it: held while the street scrolls in, else the clock's. */
+  clockPictureTiles(): readonly number[] {
+    const tiles = this.clockTiles();
+
+    return tiles.map((tile, digit) => this.heldGlyph(digit) ?? tile);
+  }
+
+  /** The ink of the clock's digits as the picture shows it. */
+  clockPictureInk(): number {
+    return this.heldInk(0) ?? this.clockInk;
+  }
+
   /** The tile of each digit of the clock as shown now (blank tiles before the first write). */
   clockTiles(): readonly number[] {
     return this.clockSeconds === undefined

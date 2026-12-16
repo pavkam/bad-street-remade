@@ -16,7 +16,6 @@ import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 import { RepaintBox } from './repaint-box.js';
 import { HudShown } from '../../ui/hud-shown.js';
-import { hudLayout } from '../../ui/hud-layout.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
 import type { StreetCamera } from '../../world/street-camera.js';
@@ -235,24 +234,14 @@ export class SceneRenderer {
     renderTileRectangleLines(this, buffers, tiles);
   }
 
-  /** The glyph the picture shows for a tile cell: what the plane holds, except for the held cells. */
+  /** The glyph the picture shows for a tile cell: what the plane holds, except the gauge, which the repaint box holds. */
   glyphOf(cell: number): number {
-    const clockDigit = cell - hudLayout.timer.at;
-
-    return (
-      this.hudShown.heldGlyph(clockDigit) ??
-      this.repaintBox.glyphOf(cell) ??
-      requiredAt(this.primaryTiles, cell)
-    );
+    return this.repaintBox.glyphOf(cell) ?? requiredAt(this.primaryTiles, cell);
   }
 
-  /** The ink the picture shows for a tile cell: what the plane holds, except for the held cells. */
+  /** The ink the picture shows for a tile cell: what the plane holds, except the gauge, which the repaint box holds. */
   inkOf(cell: number): number {
-    return (
-      this.hudShown.heldInk(cell - hudLayout.timer.at) ??
-      this.repaintBox.inkOf(cell) ??
-      requiredAt(this.overlayTiles, cell)
-    );
+    return this.repaintBox.inkOf(cell) ?? requiredAt(this.overlayTiles, cell);
   }
 
   /** Fold a rectangle the tile writers asked to have redrawn into the repaint box. */
