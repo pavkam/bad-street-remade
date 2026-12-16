@@ -58,7 +58,7 @@ export interface ActorFrame {
 export type ActorSequence = ScriptSequence;
 
 export interface ActorServices {
-  releaseAsset(slot: number): void;
+  releaseAsset(actor: Entity): void;
   readonly controls: ControlSource;
   redrawLives(): void;
 }
@@ -274,20 +274,18 @@ export abstract class Actor {
   }
 
   launch(spawn: LinkedSpawn): boolean {
-    const free = this.game.entities.findFreeEntitySlot();
+    const created = this.game.entities.findFreeEntity();
 
     if (
-      !free.found ||
-      !this.game.entityAssets.initializeEntityFromDescriptor(
-        free.slot,
+      created === undefined ||
+      this.game.entityAssets.initializeEntityFromDescriptor(
+        created,
         spawn.preset,
         spawn.behavior,
-      ).accepted
+      ) === 'retry'
     ) {
       return false;
     }
-
-    const created = this.game.entities.slot(free.slot);
 
     created.actionMode = Interruption.ByNothing;
     created.actionLockTicks = NEW_ACTOR_LOCK_FRAMES;
@@ -316,13 +314,11 @@ export abstract class Actor {
   strike(interaction: ActorInteraction): boolean {
     const definition = requiredNamed(this.game.interactions, interaction.definition);
 
-    const found = this.game.geometry.findEntityForInteraction(this.slot, definition);
+    const linked = this.game.geometry.findEntityForInteraction(this.state, definition);
 
-    if (!found.found) {
+    if (linked === undefined) {
       return false;
     }
-
-    const linked = this.game.entities.slot(found.slot);
 
     if (linked !== this.game.entities.player) {
       this.game.hud.opponentSlot = linked.slot;
@@ -385,7 +381,7 @@ export abstract class Actor {
    */
   replaceAsset(variant: AssetVariantDefinition | 'previous'): boolean {
     return this.game.entityAssets.replaceEntityAssetVariant(
-      this.slot,
+      this.state,
       variant === 'previous' ? this.state.previousArtwork : variant,
     );
   }
@@ -512,7 +508,7 @@ export abstract class Actor {
   }
 
   remove(): ScriptSignal {
-    this.services.releaseAsset(this.slot);
+    this.services.releaseAsset(this.state);
     this.game.entities.free(this.state);
     this.removed = true;
 
