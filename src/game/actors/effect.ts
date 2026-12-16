@@ -92,24 +92,24 @@ export abstract class EffectActor extends Actor {
     const actor = this.state;
 
     actor.y = wrapPage(
-      requiredAt(VERTICAL_MOTION_STEPS, this.game.entities.verticalPhase) + actor.y,
+      requiredAt(VERTICAL_MOTION_STEPS, this.game.sharedByKind.effect.verticalPhase) + actor.y,
     );
     actor.motionUpdatesLeft = MOTION_UPDATES_AFTER_STEP;
   }
 
   beginRecovery(): void {
-    this.game.entities.recovery = {
+    this.game.sharedByKind.effect.recovery = {
       x: this.state.x,
       ticksRemaining: RECOVERY_WAIT_STEPS,
     };
   }
 
   restartRecoveryCountdown(): void {
-    this.game.entities.recovery.ticksRemaining = RECOVERY_RESTART_WAIT_STEPS;
+    this.game.sharedByKind.effect.recovery.ticksRemaining = RECOVERY_RESTART_WAIT_STEPS;
   }
 
   advanceRecovery(): { ticksRemaining: number; finished: boolean } {
-    const recovery = this.game.entities.recovery;
+    const recovery = this.game.sharedByKind.effect.recovery;
 
     this.state.x = recovery.x;
     recovery.ticksRemaining = Math.max(0, recovery.ticksRemaining - 1);
@@ -129,7 +129,7 @@ export abstract class EffectActor extends Actor {
   chooseRandomHeightPhase(): number {
     const index = this.game.randomInteger(VERTICAL_MOTION_STEPS.length);
 
-    this.game.entities.verticalPhase = index;
+    this.game.sharedByKind.effect.verticalPhase = index;
 
     return index;
   }
@@ -139,7 +139,7 @@ export abstract class EffectActor extends Actor {
   }
 
   saveWhenFacingChanges(): boolean {
-    if (this.state.facing === this.game.entities.facingSnapshot) {
+    if (this.state.facing === this.game.sharedByKind.effect.facingSnapshot) {
       return false;
     }
 
@@ -150,7 +150,7 @@ export abstract class EffectActor extends Actor {
   }
 
   snapshotFacing(): boolean {
-    this.game.entities.facingSnapshot = this.state.facing;
+    this.game.sharedByKind.effect.facingSnapshot = this.state.facing;
     this.state.boundaryMode = BoundaryMode.None;
 
     return true;
