@@ -28,7 +28,9 @@ The sources are listed below; tests import the same modules from the built `dist
 
 | Name                                                                   | Module                                 |
 | ---------------------------------------------------------------------- | -------------------------------------- |
-| `FAMILIES`, `rolesOf`, `interactionsOf`, `ActorFamily`                 | `src/game/actors/families.ts`          |
+| `FAMILIES`, `ActorFamily`                                              | `src/game/actors/families.ts`          |
+| `rolesOf`, `interactionsOf`, `sheetsOf` (the tables a list makes)      | `src/game/actors/family-tables.ts`     |
+| `checkFamilies` (what is an error, and what its message says)          | `src/game/actors/family-checks.ts`     |
 | `EffectActor` (the base of things that are not fighters: a projectile) | `src/game/actors/effect.ts`            |
 | `ENTER_FROM_RIGHT`, `ENTER_FROM_LEFT`, `ENTER_AT_OWNER`                | `src/game/entities/entry.ts`           |
 | `ArtworkVariant`                                                       | `src/game/entities/artwork-rules.ts`   |

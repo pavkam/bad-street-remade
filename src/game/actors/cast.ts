@@ -1,13 +1,13 @@
+import type { ActorFamily } from './families.js';
 import {
   actorClassesOf,
-  type ActorFamily,
-  checkFamilies,
   interactionsOf,
   rolesOf,
   sheetsOf,
   soundsOf,
   spawnsOf,
-} from './families.js';
+} from './family-tables.js';
+import { checkFamilies } from './family-checks.js';
 import { knownNamesOf } from './names.js';
 import type { ActorClasses } from './registry.js';
 import type { ActorContext } from './context.js';
