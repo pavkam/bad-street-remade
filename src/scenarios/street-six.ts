@@ -33,6 +33,10 @@ export const sixthStreet = {
   fastMomentum: true,
   strikes: { family: 'combination', sweep: false },
   scenery: GREY_STOOPS,
+  // Streets 5 and 10 come before this one and have a third restart point. Entered there, the
+  // original plays this street from its opening with that point's 40 seconds off the clock
+  // (tools/reference/observations/unlisted-restart-point.mjs).
+  unlistedRestartPoint: { timePenaltySeconds: 40 },
   colors: DEFAULT_STREET_PALETTE,
 } as const satisfies StreetDefinition;
 

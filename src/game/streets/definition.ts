@@ -1,7 +1,7 @@
 import type { ScriptSequence } from '../scripting.js';
 import type { StreetPalette } from './appearance.js';
 import type { EncounterScene } from './encounter.js';
-import type { StreetScenery } from './scenery.js';
+import type { StreetScenery, UnlistedRestartPoint } from './scenery.js';
 import type { StreetPosition } from './progress.js';
 
 /** The names a street's restart points can have; each street lists its own, in the order the player earns them. */
@@ -39,6 +39,8 @@ export interface StreetDefinition {
   readonly strikes: StreetStrikes | undefined;
   /** The picture it draws, how far it scrolls and where it restarts. */
   readonly scenery: StreetScenery;
+  /** Set for a street that can be entered at a restart point after its last one (see `UnlistedRestartPoint`). */
+  readonly unlistedRestartPoint?: UnlistedRestartPoint;
   readonly colors: StreetPalette;
 }
 

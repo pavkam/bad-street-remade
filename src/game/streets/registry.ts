@@ -1,6 +1,7 @@
 import type { EncounterContext } from './encounter.js';
 import type { StreetDefinition, StreetScenario } from './definition.js';
 import { Encounter } from './encounter.js';
+import { restartAt } from './scenery.js';
 import { Ink } from '../rendering/palette.js';
 import { hudLayout } from '../ui/hud-layout.js';
 import { DECIMAL_BASE } from '../encoding.js';
@@ -76,12 +77,12 @@ export class StreetRegistry {
   /** Build the encounter that plays street `streetId` from the restart point earned at `checkpointIndex`. */
   create(game: EncounterContext, streetId: number, checkpointIndex: number): Encounter | null {
     const scenario = this.scenarios.find(({ definition }) => definition.id === streetId);
-    const checkpoint = scenario?.definition.scenery.checkpoints[checkpointIndex];
+    const restart = scenario && restartAt(scenario.definition, checkpointIndex);
 
-    if (!scenario || !checkpoint) {
+    if (!scenario || !restart) {
       return null;
     }
 
-    return new Encounter(game, scenario, checkpoint.name);
+    return new Encounter(game, scenario, restart.opens.name);
   }
 }

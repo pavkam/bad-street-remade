@@ -1,3 +1,4 @@
+import { restartAt } from './scenery.js';
 import { ActorSize, isSize } from '../entities/street-room.js';
 import type { EntityAssets } from '../entities/assets.js';
 import { EntityKind } from '../entities/kinds.js';
@@ -121,7 +122,12 @@ export class Encounter extends Script<boolean> {
 
   /** Checkpoints remain per-player session progress while encounter ownership moves into levels. */
   advanceCheckpoint(): void {
-    this.game.session.active.checkpoint++;
+    const player = this.game.session.active;
+    const restart = restartAt(this.definition, player.checkpoint);
+
+    // The next one after the checkpoint the stage opened as, which is not the player's number when
+    // that was a restart point the street does not list (see `restartAt`).
+    player.checkpoint = (restart?.index ?? player.checkpoint) + 1;
   }
 
   spawnPlayer(_label: string): ScriptSignal {

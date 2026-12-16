@@ -24,6 +24,47 @@ export interface StreetScenery {
   readonly checkpoints: readonly SceneryCheckpoint[];
 }
 
+/**
+ * A restart point after a street's last listed one that the street can still be entered at, from
+ * its opening and with this many seconds off the clock. A life lost while the clear delay runs
+ * takes the player on to the next street with the restart point they had reached on the one they won.
+ */
+export interface UnlistedRestartPoint {
+  readonly timePenaltySeconds: number;
+}
+
+/**
+ * How a stage starts at the player's restart point `checkpoint`: the listed checkpoint it opens as
+ * and the seconds it takes off the clock; undefined for a restart point the street cannot be
+ * entered at.
+ */
+export function restartAt(
+  street: {
+    readonly scenery: StreetScenery;
+    readonly unlistedRestartPoint?: UnlistedRestartPoint | undefined;
+  },
+  checkpoint: number,
+): { index: number; opens: SceneryCheckpoint; timePenaltySeconds: number } | undefined {
+  const { scenery, unlistedRestartPoint: unlisted } = street;
+  const listed = scenery.checkpoints[checkpoint];
+
+  if (listed) {
+    return { index: checkpoint, opens: listed, timePenaltySeconds: listed.timePenaltySeconds };
+  }
+
+  const opening = scenery.checkpoints[0];
+
+  if (
+    opening === undefined ||
+    unlisted === undefined ||
+    checkpoint !== scenery.checkpoints.length
+  ) {
+    return undefined;
+  }
+
+  return { index: 0, opens: opening, timePenaltySeconds: unlisted.timePenaltySeconds };
+}
+
 /** The column that holds the background at a checkpoint of a street. */
 export function endColumnOf(scenery: StreetScenery, checkpoint: number): number {
   return scenery.checkpoints[checkpoint]?.endColumn ?? scenery.endColumn;

@@ -2,6 +2,7 @@ import { DECIMAL_BASE } from '../encoding.js';
 
 import type { EntityPool } from '../entities/pool.js';
 import type { StreetRegistry } from '../streets/registry.js';
+import { restartAt } from '../streets/scenery.js';
 import { NO_SCORE, type Score } from './score-value.js';
 import {
   afterLeavingStage,
@@ -240,7 +241,7 @@ export class PlayerSession {
     const { timeLimitSeconds: limit } = this.game.streets.definition(this.active.streetId);
     // Each restart point of the street states its own penalty.
     const { streetId, checkpoint } = this.active;
-    const restartPoint = this.game.streets.definition(streetId).scenery.checkpoints[checkpoint];
+    const restartPoint = restartAt(this.game.streets.definition(streetId), checkpoint);
 
     if (restartPoint === undefined) {
       throw new RangeError(`Street ${String(streetId)} has no restart point ${String(checkpoint)}`);

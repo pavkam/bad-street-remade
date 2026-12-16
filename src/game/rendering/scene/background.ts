@@ -1,5 +1,10 @@
 import { getPanorama, panoramaColumns } from './panorama.js';
-import { endColumnOf, type StreetScenery } from '../../streets/scenery.js';
+import {
+  endColumnOf,
+  restartAt,
+  type StreetScenery,
+  type UnlistedRestartPoint,
+} from '../../streets/scenery.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { EntityMotion } from '../../entities/motion.js';
 import type { SceneRenderer } from './renderer.js';
@@ -23,28 +28,31 @@ export class BackgroundWorld {
   constructor(private readonly game: BackgroundWorldContext) {}
 
   /** Enter the street at the active checkpoint; the column its first visible column is. */
-  enterStreet(scenery: StreetScenery): number {
+  enterStreet(scenery: StreetScenery, unlistedRestartPoint?: UnlistedRestartPoint): number {
     const { streetId, checkpoint } = this.game.session.active;
-    const panorama = getPanorama(scenery.panorama, checkpoint);
-    const opens = scenery.checkpoints[checkpoint];
+    const restart = restartAt({ scenery, unlistedRestartPoint }, checkpoint);
+    const panorama = restart && getPanorama(scenery.panorama, restart.index);
     const art = panoramaColumns(scenery.panorama);
 
-    if (!panorama || !opens || !art) {
+    if (!panorama || !art) {
       throw new RangeError(
         `Missing panorama '${scenery.panorama}' for street ${String(streetId)} checkpoint ${String(checkpoint)}`,
       );
     }
 
-    if (art.endColumn !== scenery.endColumn || art.firstColumns[checkpoint] !== opens.firstColumn) {
+    if (
+      art.endColumn !== scenery.endColumn ||
+      art.firstColumns[restart.index] !== restart.opens.firstColumn
+    ) {
       throw new RangeError(
         `Street ${String(streetId)} and the manifest of '${scenery.panorama}' disagree on its columns`,
       );
     }
 
-    this.endColumn = endColumnOf(scenery, checkpoint);
-    this.game.renderer.street = { panorama, firstColumn: opens.firstColumn };
+    this.endColumn = endColumnOf(scenery, restart.index);
+    this.game.renderer.street = { panorama, firstColumn: restart.opens.firstColumn };
 
-    return opens.firstColumn;
+    return restart.opens.firstColumn;
   }
 
   /** The end gate: once the camera reaches the street's last column the background is held. */
