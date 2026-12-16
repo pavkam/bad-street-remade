@@ -1,3 +1,4 @@
+import { GameParameters } from '../parameters.js';
 import { RECOVERY_MOVES } from './shared/recovery-moves.js';
 import { linkedOf, VERTICAL_MOTION_STEPS } from '../entities/pool.js';
 import { requiredAt } from '../encoding.js';
@@ -7,12 +8,6 @@ import { BoundaryMode, headingOf } from '../entities/motion-rules.js';
 
 /** The row of the top of the play area: a flying piece that has risen above it is out of play (rows count down the screen). */
 const CEILING_ROW = 20;
-/** Updates a flying piece keeps moving on its own after each vertical step (see `MotionUpdates`). */
-const MOTION_UPDATES_AFTER_STEP = 20;
-/** Steps the recovery waits before the actor appears, one counted off per pass of its waiting frame. */
-const RECOVERY_WAIT_STEPS = 31;
-/** Steps of the shorter wait that follows once the recovery has restarted. */
-const RECOVERY_RESTART_WAIT_STEPS = 11;
 
 /** Shared behavior for this actor family. */
 export abstract class EffectActor extends Actor {
@@ -94,18 +89,19 @@ export abstract class EffectActor extends Actor {
     actor.y = wrapPage(
       requiredAt(VERTICAL_MOTION_STEPS, this.game.sharedByKind.effect.verticalPhase) + actor.y,
     );
-    actor.motionUpdatesLeft = MOTION_UPDATES_AFTER_STEP;
+    actor.motionUpdatesLeft = GameParameters.effects.motionUpdatesAfterStep;
   }
 
   beginRecovery(): void {
     this.game.sharedByKind.effect.recovery = {
       x: this.state.x,
-      ticksRemaining: RECOVERY_WAIT_STEPS,
+      ticksRemaining: GameParameters.effects.recoveryWaitSteps,
     };
   }
 
   restartRecoveryCountdown(): void {
-    this.game.sharedByKind.effect.recovery.ticksRemaining = RECOVERY_RESTART_WAIT_STEPS;
+    this.game.sharedByKind.effect.recovery.ticksRemaining =
+      GameParameters.effects.recoveryRestartWaitSteps;
   }
 
   advanceRecovery(): { ticksRemaining: number; finished: boolean } {

@@ -1,3 +1,4 @@
+import { GameParameters } from '../../parameters.js';
 import { moves } from './speech-bubble-moves.js';
 import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
@@ -7,8 +8,6 @@ import { EffectActor } from '../effect.js';
 const BUBBLE_START_HEIGHT = 143;
 /** How far right of the player (in world units) a speech bubble appears. */
 const BUBBLE_OFFSET_FROM_PLAYER = 24;
-
-const SPEECH_BUBBLE_DRIFT_STEPS = 9;
 
 /** Owns its behavior methods and mutable action context. */
 export class SpeechBubbleActor extends EffectActor {
@@ -39,7 +38,7 @@ export class SpeechBubbleActor extends EffectActor {
   protected *showNiceDogBubble(): ActorSequence {
     this.placeAtBubbleHeight();
 
-    for (let frame = 0; frame < SPEECH_BUBBLE_DRIFT_STEPS; frame++) {
+    for (let frame = 0; frame < GameParameters.effects.speechBubbleDriftSteps; frame++) {
       yield this.presentFrame(moves.showNiceDogBubble.drift);
     }
 
@@ -49,7 +48,7 @@ export class SpeechBubbleActor extends EffectActor {
   protected *showBruteBubble(): ActorSequence {
     this.placeAtBubbleHeight();
 
-    for (let frame = 0; frame < SPEECH_BUBBLE_DRIFT_STEPS; frame++) {
+    for (let frame = 0; frame < GameParameters.effects.speechBubbleDriftSteps; frame++) {
       yield this.presentFrame(moves.showBruteBubble.drift);
     }
 

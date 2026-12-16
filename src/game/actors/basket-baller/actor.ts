@@ -1,6 +1,6 @@
+import { GameParameters } from '../../parameters.js';
 import { fourFrameExit } from '../combat/locomotion.js';
 import { moves } from './moves.js';
-import { tuning } from './tuning.js';
 import {
   type ActionSelection,
   ActorSignal,
@@ -11,6 +11,9 @@ import {
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
+
+/** What decides this enemy's choices (see `GameParameters.enemies`). */
+const choices = GameParameters.enemies.basketBaller;
 
 /** Owns its behavior methods and mutable action context. */
 export class BasketBallerActor extends CombatantActor {
@@ -59,7 +62,7 @@ export class BasketBallerActor extends CombatantActor {
           yield* this.walk();
         } while (this.passesEntryLimit());
 
-        if (!this.chance(tuning.patrol.throwAtOncePercent)) {
+        if (!this.chance(choices.patrol.throwAtOncePercent)) {
           this.face('linked');
           yield* this.walk();
           yield* this.walk();

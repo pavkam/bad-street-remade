@@ -1,5 +1,5 @@
+import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
-import { tuning } from './tuning.js';
 import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { Entity } from '../../entities/pool.js';
@@ -11,8 +11,8 @@ import {
   CENTER_SIDE_X,
 } from '../../world/playfield.js';
 
-/** World units within which the player is close enough to count as near. */
-const CLOSE_PLAYER_DISTANCE = 60;
+/** What decides this enemy's choices (see `GameParameters.enemies`). */
+const choices = GameParameters.enemies.scalper;
 
 /** Shared behavior for this actor family. */
 export abstract class ScalperBaseActor extends Actor {
@@ -105,7 +105,7 @@ export abstract class ScalperBaseActor extends Actor {
       yield this.presentFrame(move.openCoat);
 
       // Preserve both attempts and the allocation gate: it makes the bomb/life drops exclusive.
-      if (!this.chance(tuning.playerEncounter.skipBombPercent) && !this.launch(move.bomb)) {
+      if (!this.chance(choices.playerEncounter.skipBombPercent) && !this.launch(move.bomb)) {
         yield this.presentFrame(move.emptyHanded);
         yield* this.leaveScene();
 
@@ -183,7 +183,7 @@ export abstract class ScalperBaseActor extends Actor {
       return true;
     }
 
-    const near = this.horizontalPlayerDistance() < CLOSE_PLAYER_DISTANCE;
+    const near = this.horizontalPlayerDistance() < choices.nearRange;
 
     if (near) {
       this.state.hadEncounter = true;

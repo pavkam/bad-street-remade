@@ -19,7 +19,7 @@ for (const profile of ['cga', 'ega']) {
   test(`${profile} street PNGs reproduce every playable crop on both original entries`, () => {
     for (const [checkpoint, entry] of [
       street.entries.opening,
-      street.entries.checkpoint,
+      street.entries['second-encounter'],
     ].entries()) {
       const pixels = readStreet(profile, entry);
       const digest = createHash('sha256');
@@ -45,7 +45,7 @@ for (const profile of ['cga', 'ega']) {
 
   test(`${profile} checkpoint patch changes 200 lower-edge pixels then scrolls away`, () => {
     const opening = readStreet(profile, street.entries.opening);
-    const restart = readStreet(profile, street.entries.checkpoint);
+    const restart = readStreet(profile, street.entries['second-encounter']);
     let pixelsChanged = 0;
 
     for (let i = 0; i < opening.length; i++) {
@@ -61,7 +61,7 @@ for (const profile of ['cga', 'ega']) {
     assert.equal(pixelsChanged, 200);
 
     for (let column = 80; column <= 87; column++) {
-      const entry = street.entries.checkpoint;
+      const entry = street.entries['second-encounter'];
       const difference = Buffer.compare(
         project(opening, entry, column),
         project(restart, entry, column),

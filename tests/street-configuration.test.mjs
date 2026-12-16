@@ -72,7 +72,15 @@ test('level timers apply each checkpoint penalty and progression rolls the displ
   for (const [variant, seconds] of timeLimits.entries()) {
     assert.equal(ORIGINAL_STREETS.definition(variant).timeLimitSeconds, seconds);
 
-    for (const [checkpoint, penalty] of [0, 30, 40, 60].entries()) {
+    const restartPoints = ORIGINAL_STREETS.definition(variant).scenery.checkpoints;
+
+    // The restart points state the penalties the original's table gave by order: 0, 30 and 40.
+    assert.deepEqual(
+      restartPoints.map(({ timePenaltySeconds }) => timePenaltySeconds),
+      [0, 30, 40].slice(0, restartPoints.length),
+    );
+
+    for (const [checkpoint, { timePenaltySeconds: penalty }] of restartPoints.entries()) {
       const game = new GameComponents();
 
       Object.assign(game.session.active, { streetId: variant, checkpoint, stageNumber: 9 });
@@ -89,5 +97,18 @@ test('level timers apply each checkpoint penalty and progression rolls the displ
       assert.deepEqual(game.session.advanceStageState(), { streetId: successors[variant] });
       assert.equal(game.session.active.stageNumber, 10);
     }
+
+    // A restart point the street does not have is an error, not another street's penalty.
+    const game = new GameComponents();
+
+    Object.assign(game.session.active, { streetId: variant, checkpoint: restartPoints.length });
+    assert.throws(
+      () =>
+        game.session.initializeStageTimerDigits(
+          () => {},
+          () => {},
+        ),
+      RangeError,
+    );
   }
 });

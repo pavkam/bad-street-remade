@@ -1,5 +1,6 @@
 // Serves ui-residue.json and screen-text.json: the menu, HUD and card tiles as the original wrote them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
+import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { recordedLaneBaselines } from '../../adapters/recorded/recorded-variants.mjs';
 import { STREET_LINE_ROW } from '../../../dist/game/entities/pool.js';
 import { installUnreachableCues, startCue, startedCue } from '../../adapters/audio-cue.mjs';
@@ -91,7 +92,7 @@ function controls() {
 }
 
 function players() {
-  const game = new GameComponents(() => 0);
+  const game = gameWithRecordedPenalties(() => 0);
 
   const lanes = [recordedLaneBaselines(STREET_LINE_ROW)];
   const limits = [];

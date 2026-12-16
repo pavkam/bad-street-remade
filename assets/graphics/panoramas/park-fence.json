@@ -22,11 +22,11 @@
       "firstColumn": 0,
       "playableColumn": 40
     },
-    "checkpoint": {
+    "second-encounter": {
       "firstColumn": 40,
       "playableColumn": 80
     },
-    "checkpoint2": {
+    "final-encounter": {
       "firstColumn": 100,
       "playableColumn": 140
     }

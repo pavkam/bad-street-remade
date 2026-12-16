@@ -1,10 +1,13 @@
+import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
 import { linkedOf } from '../../entities/pool.js';
-import { tuning } from './tuning.js';
 import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorFrame, ActorSequence, LinkedSpawn } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
+
+/** What decides this enemy's choices (see `GameParameters.enemies`). */
+const choices = GameParameters.enemies.karate;
 
 /** Owns its behavior methods and mutable action context. */
 export class KarateGuyActor extends CombatantActor {
@@ -49,7 +52,7 @@ export class KarateGuyActor extends CombatantActor {
   protected *nearAttack(): ActorSequence {
     const move = moves.nearAttack;
 
-    if (this.chance(tuning.nearAttack.rollInsteadPercent)) {
+    if (this.chance(choices.nearAttack.rollInsteadPercent)) {
       yield* this.patrol();
 
       return;

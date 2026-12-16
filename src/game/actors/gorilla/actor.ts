@@ -1,13 +1,11 @@
+import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
-import { tuning } from './tuning.js';
 import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
-/** The player is close enough for the projectile attack within this many world units. */
-const PROJECTILE_RANGE_UNITS = 66;
-/** The player is close enough to leap at within this many world units. */
-const LEAP_RANGE_UNITS = 90;
+/** What decides this enemy's choices (see `GameParameters.enemies`). */
+const choices = GameParameters.enemies.gorilla;
 
 /** Owns its behavior methods and mutable action context. */
 export class GorillaActor extends CombatantActor {
@@ -74,7 +72,7 @@ export class GorillaActor extends CombatantActor {
     for (;;) {
       yield* this.jumpAttack();
 
-      if (this.chance(tuning.boundaryApproach.jumpAgainPercent)) {
+      if (this.chance(choices.boundaryApproach.jumpAgainPercent)) {
         continue;
       }
 
@@ -197,11 +195,11 @@ export class GorillaActor extends CombatantActor {
 
   /** Whether the player is close enough for the projectile attack. */
   isPlayerWithinProjectileRange(): boolean {
-    return this.horizontalPlayerDistance() < PROJECTILE_RANGE_UNITS;
+    return this.horizontalPlayerDistance() < choices.projectileRange;
   }
 
   /** Whether the player is close enough to leap at. */
   isPlayerWithinLeapRange(): boolean {
-    return this.horizontalPlayerDistance() < LEAP_RANGE_UNITS;
+    return this.horizontalPlayerDistance() < choices.leapRange;
   }
 }
