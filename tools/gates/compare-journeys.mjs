@@ -903,14 +903,22 @@ function randomJourney(index) {
 
 async function loadBuild(root) {
   const load = (path) => import(pathToFileURL(resolve(root, path)).href);
-  const [{ BadstrGame }, { default: palette }, { BUNDLED_ARTWORK }, completion, probe] =
-    await Promise.all([
-      load('dist/game/controller.js'),
-      load('dist/game/rendering/compiled-palette.js'),
-      load('dist/resources.js'),
-      load('tests/adapters/stage-completion.mjs'),
-      load('tests/adapters/session-probe.mjs'),
-    ]);
+  const [
+    { BadstrGame },
+    { default: palette },
+    { BUNDLED_ARTWORK },
+    completion,
+    probe,
+    recordedMenu,
+  ] = await Promise.all([
+    load('dist/game/controller.js'),
+    load('dist/game/rendering/compiled-palette.js'),
+    load('dist/resources.js'),
+    load('tests/adapters/stage-completion.mjs'),
+    load('tests/adapters/session-probe.mjs'),
+    // The journeys press the original's menu keys; a build from before 2026-12-16 still has that menu.
+    load('tests/adapters/recorded/recorded-menu.mjs').catch(() => undefined),
+  ]);
 
   return {
     BadstrGame,
@@ -918,6 +926,7 @@ async function loadBuild(root) {
     artwork: BUNDLED_ARTWORK,
     completion: completion.completionOfByte,
     progress: (player) => probe.setProgress(player, 1),
+    withRecordedMenu: recordedMenu?.withRecordedMenu ?? ((game) => game),
   };
 }
 
@@ -1012,6 +1021,7 @@ async function play(build, journey, keep) {
     },
   });
 
+  build.withRecordedMenu(game);
   context.game = game;
   context.script = journey.script(makeHand(context));
 

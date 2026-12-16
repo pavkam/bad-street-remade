@@ -6,6 +6,7 @@ import { recordedEntity } from '../../adapters/recorded/recorded-entity.mjs';
 import { withSceneryDraws } from '../../adapters/recorded/dos-scenery-draws.mjs';
 import { withFrozenStageCard } from '../../adapters/recorded/frozen-stage-card.mjs';
 import { RECORDED_HALF } from '../../graphics.mjs';
+import { withRecordedMenu } from '../../adapters/recorded/recorded-menu.mjs';
 
 // Records, frame by frame, how the actors behave in whole games: a two-player game with
 // alternating turns, deaths, respawns and continues, and a one-player stage with held attacks while
@@ -92,6 +93,7 @@ async function play(seed, onBoundary) {
 
   withSceneryDraws(game.components);
   withFrozenStageCard(game);
+  withRecordedMenu(game);
 
   try {
     await game.run();

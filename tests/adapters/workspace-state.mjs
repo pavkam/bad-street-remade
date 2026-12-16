@@ -9,6 +9,8 @@ import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
 import { firstBandOf, recordedFirstBand } from './recorded/first-band.mjs';
 import { ownerRecords } from '../pins/asset-allocation/owner-cells.mjs';
 
+import { recordedDevice } from './recorded/recorded-menu.mjs';
+
 const SKIPPED = new Set([
   'game',
   'view',
@@ -65,6 +67,7 @@ export function workspaceStateOf(game) {
   const out = {};
 
   flatten(game.input, 'input', out, 0);
+  out['input.inputDevice'] = recordedDevice(game.input);
   // The demo's player is its own object now; the fixtures kept its gesture with the input.
   const { pollsLeft: demoPollsRemaining, held: heldDemoButtons } = game.demoPlayer;
 

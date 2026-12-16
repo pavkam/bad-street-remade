@@ -28,7 +28,7 @@ test(`the promenade is played from the menu to its end gate and hands on`, async
 
   await openGame(page, url);
   await page.clock.runFor(6.5 * SECOND);
-  await page.keyboard.press('Digit4');
+  await page.keyboard.press('Digit3');
   await page.clock.runFor(6 * SECOND);
 
   const stage = async () => (await readGameState(page)).stageNumber;

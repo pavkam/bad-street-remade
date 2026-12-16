@@ -1,3 +1,4 @@
+import { deviceNamed, setRecordedDevice } from '../../adapters/recorded/recorded-menu.mjs';
 // Serves ui-residue.json and screen-text.json: the menu, HUD and card tiles as the original wrote them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
 import palette from '../../../dist/game/rendering/compiled-palette.js';
@@ -10,7 +11,6 @@ import * as soundCues from '../../../dist/game/audio/sound-cues.js';
 import { recordedPriorities, selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 import {
   activeLowSource,
-  deviceNamed,
   directionConflictTable,
   entryScoreOf,
   entryTimeoutOf,
@@ -78,7 +78,7 @@ function controls() {
   const rows = [];
 
   for (let device = 0; device < 2; device++) {
-    game.input.inputDevice = deviceNamed(device);
+    setRecordedDevice(game.input, deviceNamed(device));
 
     for (let read = 0; read < 600; read++) {
       const raw = random(256);

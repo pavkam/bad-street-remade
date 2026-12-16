@@ -5,6 +5,7 @@ import { displayedDigitsOf, recordedStageNumberOf } from '../adapters/session-pr
 import { replayClock } from './clock.mjs';
 import { frameRecorder } from './frame-record.mjs';
 import { replayDisplay } from './picture-mode.mjs';
+import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 
 // What a session carries from one game to the next. A two-player game ends on player two's turn, the
 // menu idles into the demo, the demo's player dies, and a new game starts from the menu with the keys of
@@ -102,6 +103,8 @@ export async function playCarryover(pictures) {
       }
     },
   });
+
+  withRecordedMenu(game);
 
   try {
     await game.run();

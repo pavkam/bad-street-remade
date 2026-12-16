@@ -10,6 +10,7 @@ import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 import { replayCanvas } from '../../replays/visible.mjs';
 import { setProgress, setScore } from '../../adapters/session-probe.mjs';
 import { RECORDED_HALF } from '../../graphics.mjs';
+import { withRecordedMenu } from '../../adapters/recorded/recorded-menu.mjs';
 
 const artwork = BUNDLED_ARTWORK;
 const PRESENT_BUDGET = 9000;
@@ -77,6 +78,7 @@ export async function capture(script) {
 
   withSceneryDraws(game.components);
   withFrozenStageCard(game);
+  withRecordedMenu(game);
 
   await assert.rejects(game.run(), (error) => error === stop);
 

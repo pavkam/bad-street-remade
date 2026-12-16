@@ -61,7 +61,7 @@ test(`Stage 1 scrolls 176 pixels across 22 street columns with Right held`, asyn
   await expect.poll(async () => (await canvas.boundingBox()).height).toBe(720);
 
   await advance(117 + FROZEN_CARD_EXTRA_FRAMES);
-  await page.keyboard.press('Digit4');
+  await page.keyboard.press('Digit3');
   await advance(108 - FROZEN_CARD_EXTRA_FRAMES);
   await page.keyboard.down('ArrowRight');
 

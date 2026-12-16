@@ -1,3 +1,8 @@
+import {
+  deviceIndexOf,
+  deviceNamed,
+  setRecordedDevice,
+} from '../../adapters/recorded/recorded-menu.mjs';
 import { maskOf } from '../../adapters/buttons.mjs';
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
 // The stage labels and the opponent panel moved to tests/pins/hud-panel (they read the panel's values).
@@ -7,8 +12,6 @@ import { GameComponents } from '../../../dist/game/components.js';
 import { runSession } from '../../adapters/street-game-fixture.mjs';
 import {
   activeLowSource,
-  deviceIndexOf,
-  deviceNamed,
   displayedDigitsOf,
   menuDeviceMarkerOf,
   menuPlayerMarkerOf,
@@ -83,37 +86,40 @@ async function menuSelections() {
     let step = 0;
     let record;
 
-    await runSession((name, game) => {
-      const { session, input } = game.components;
-      // The menu holds what it offers as chosen (the street, the players).
-      const { menu } = game;
+    await runSession(
+      (name, game) => {
+        const { session, input } = game.components;
+        // The menu holds what it offers as chosen (the street, the players).
+        const { menu } = game;
 
-      if (name === 'menu.ready') {
-        const key = script[step++];
+        if (name === 'menu.ready') {
+          const key = script[step++];
 
-        game.keyboard.press(`Digit${key}`, key);
-        game.keyboard.release(`Digit${key}`);
-      }
+          game.keyboard.press(`Digit${key}`, key);
+          game.keyboard.release(`Digit${key}`);
+        }
 
-      if (name === 'stage.enter') {
-        record = [
-          session.active.streetId,
-          recordedStreetOf(session.alternate),
-          stageNumberOf(session.active),
-          recordedStageNumberOf(session.alternate),
-          menuStageOf(menu),
-          session.playerCount,
-          deviceIndexOf(input),
-          session.furthestStreetId,
-          menuPlayerMarkerOf(menu),
-          menuDeviceMarkerOf(menu),
-        ];
+        if (name === 'stage.enter') {
+          record = [
+            session.active.streetId,
+            recordedStreetOf(session.alternate),
+            stageNumberOf(session.active),
+            recordedStageNumberOf(session.alternate),
+            menuStageOf(menu),
+            session.playerCount,
+            deviceIndexOf(input),
+            session.furthestStreetId,
+            menuPlayerMarkerOf(menu),
+            menuDeviceMarkerOf(menu),
+          ];
 
-        return true;
-      }
+          return true;
+        }
 
-      return false;
-    });
+        return false;
+      },
+      { recordedMenu: true },
+    );
     rows.push([script.join(''), record]);
   }
 
@@ -131,7 +137,7 @@ function controls() {
         choice === deviceNamed(device) ? activeLow : 0xff,
       );
 
-      input.inputDevice = deviceNamed(device);
+      setRecordedDevice(input, deviceNamed(device));
       const trace = [];
 
       for (let poll = 0; poll < 3; poll++) {

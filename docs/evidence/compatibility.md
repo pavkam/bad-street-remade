@@ -58,6 +58,12 @@ of what it touches stays pinned.
   114,600 becomes 110,000). The pins `timeBonusOutsideCorner` and `hudScoreDecimal` in
   `tests/fixtures/session-rules.json` hold every row outside the corner (digests computed from commit
   2235a630, before the change). Provenance: the executable's time-bonus loop; the lives redraw and its cell.
+- **No joystick in the menu** (task #1397, approved by Alex on 2026-12-16). The original's third option
+  switched between KEYBOARD and JOYSTICK, and START was the fourth. The game reads the keyboard only, so the
+  option is gone and START is 3. The recordings press the original's keys: `withRecordedMenu`
+  (`tests/adapters/recorded/recorded-menu.mjs`) gives a replay the original's two lines and keys, and
+  everything else of the menu is compared as before. The game's own options are in `tests/live-text.test.mjs`,
+  its menu pictures in `tests/browser-e2e/menu.json`.
 - **The pictures of the game** (Alex, 2026-12-16). The recordings decide how the game plays: state, random
   draws, clock and sound are compared, the pictures of play are not. The streets are being repainted, and
   the drawing does not copy the original's faults: a sprite is always drawn whole and where it stands, and

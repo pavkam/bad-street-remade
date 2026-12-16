@@ -9,6 +9,7 @@ import { withFrozenStageCard } from '../adapters/recorded/frozen-stage-card.mjs'
 import { replayClock } from './clock.mjs';
 import { assertTapeInput } from './tape-input.mjs';
 import { gameObservation, replayCanvas } from './visible.mjs';
+import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 
 const artwork = BUNDLED_ARTWORK;
 const FRAMES_PER_INTERVAL = 32;
@@ -189,6 +190,7 @@ export async function replayInput(
 
   withSceneryDraws(game.components);
   withFrozenStageCard(game);
+  withRecordedMenu(game);
 
   try {
     await game.run();

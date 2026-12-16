@@ -1,7 +1,6 @@
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
-import { otherInputDevice } from '../input.js';
 import { menuKey } from '../ui/menu-options.js';
 import type { SessionMode } from '../players.js';
 import { menu } from '../ui/screen-text.js';
@@ -11,13 +10,10 @@ type TitleMenuContext = Pick<
   BadstrGame,
   'boundary' | 'pollKey' | 'readFire' | 'renderFramesFor'
 > & {
-  readonly components: Pick<
-    GameComponents,
-    'session' | 'input' | 'screenText' | 'hud' | 'beginScreen'
-  >;
+  readonly components: Pick<GameComponents, 'session' | 'screenText' | 'hud' | 'beginScreen'>;
 };
 
-/** The title menu: choose the street, the number of players and the controls, or idle into the demo. */
+/** The title menu: choose the street and the number of players, or idle into the demo. */
 export class TitleMenu {
   /** The street the menu offers to start on. */
   private street = 1;
@@ -66,14 +62,13 @@ export class TitleMenu {
 
     this.idlePolls = 0;
     state.screenText.clear();
-    // The menu shows a JOYSTICK choice, but the browser game reads the keyboard for both.
     state.screenText.show(
-      menu({ street: this.street, players: this.players, controls: state.input.inputDevice }),
+      menu({ street: this.street, players: this.players }),
       GameParameters.colours.text,
     );
   }
 
-  /** The keys of the first three options change the street, the player count or the controls; true when `key` did. */
+  /** The keys of the first two options change the street or the player count; true when `key` did. */
   private changeSetting(key: string): boolean {
     const state = this.game.components;
 
@@ -94,11 +89,6 @@ export class TitleMenu {
       case menuKey('players'):
         this.players = this.players === 1 ? 2 : 1;
         state.session.playGame(this.players);
-
-        return true;
-
-      case menuKey('controls'):
-        state.input.inputDevice = otherInputDevice(state.input.inputDevice);
 
         return true;
 

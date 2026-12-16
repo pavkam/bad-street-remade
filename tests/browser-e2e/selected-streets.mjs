@@ -22,7 +22,7 @@ export async function replaySelectedStreet(page, level, observe, url) {
   const streetFrame =
     (await shownFrames(page)) + RECORDED_FRAMES_TO_STREET - FROZEN_CARD_EXTRA_FRAMES;
 
-  await page.keyboard.press('Digit4');
+  await page.keyboard.press('Digit3');
   await advance(9);
   await observe('announcement', canvas);
 

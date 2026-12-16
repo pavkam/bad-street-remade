@@ -4,6 +4,7 @@ import { BadstrGame } from '../../dist/game/controller.js';
 import { gameKey } from './frame-keys.mjs';
 import { replayClock } from './clock.mjs';
 import { replayDisplay } from './picture-mode.mjs';
+import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 
 // Plays one case on the game as tools/reference/observations/frame-recording.mjs plays it on the original:
 // the same menu keys, the same keys at each poll of the high-score name entry, the same seeds at the same
@@ -120,6 +121,8 @@ export async function replayFrames(kase, random, onPicture, pictures) {
       }
     },
   });
+
+  withRecordedMenu(game);
 
   try {
     await game.run();

@@ -104,7 +104,7 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
     }
   }
 
-  await page.keyboard.press('Digit4');
+  await page.keyboard.press('Digit3');
   await page.clock.runFor(600);
 
   await page.clock.runFor(5500);
