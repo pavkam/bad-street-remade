@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { crop, readImage, writeImage } from './png-image.mjs';
+import { crop, gameIndices, readImage, writeImage } from './png-image.mjs';
 
 const directory = new URL('../../assets/graphics/panoramas/', import.meta.url);
 const width = 320;
 const height = 168;
 const columnWidth = 8;
-const profiles = ['cga', 'ega'];
+// The panoramas are one picture: the EGA run of the original is the one baked and checked.
+const profiles = ['ega'];
 /** The pictures of streets 2 to 5, named for what they show (street 1's is in png-image.mjs). */
 export const PICTURE_NAMES = {
   2: 'brick-rowhouses',
@@ -19,10 +20,10 @@ export const PICTURE_NAMES = {
 export const ENTRY_NAMES = ['opening', 'second-encounter', 'final-encounter'];
 
 /** The file name of the patch picture of one entry of a street's manifest: its key, no table. */
-export function patchImageName(prefix, entryName, profile) {
+export function patchImageName(prefix, entryName) {
   assert.notEqual(entryName, 'opening', 'the opening has no patch picture');
 
-  return `${prefix}-${entryName}-${profile}.png`;
+  return `${prefix}-${entryName}.png`;
 }
 
 export class StreetStrips {
@@ -103,10 +104,13 @@ function pictures(runs, checkpoint) {
 }
 
 function checkImage(filename, bounds, pixels, bake) {
+  // The reference run numbers colours as the DOS pictures do; the files hold the game's indices.
+  const indices = gameIndices(pixels);
+
   if (bake) {
-    writeImage(filename, bounds.width, bounds.height, pixels);
+    writeImage(filename, bounds.width, bounds.height, indices);
   }
-  assert.ok(readImage(filename, bounds).equals(pixels), filename);
+  assert.ok(readImage(filename, bounds).equals(indices), filename);
 }
 
 export function verifyStreetArtwork(runs, bake = false) {
@@ -128,15 +132,12 @@ export function verifyStreetArtwork(runs, bake = false) {
       );
     }
     const opening = pictures(routes, 0);
-    const size = { width: opening.cga.width, height };
-    const images = {};
+    const size = { width: opening.ega.width, height };
     const entries = {};
-    for (const profile of profiles) {
-      const filename = `${prefix}-${profile}.png`;
-      images[profile] = filename;
-      checkImage(filename, size, opening[profile].pixels, bake);
-    }
-    for (const route of routes.filter(({ profile }) => profile === 'cga')) {
+    const image = `${prefix}.png`;
+
+    checkImage(image, size, opening.ega.pixels, bake);
+    for (const route of routes.filter(({ profile }) => profile === 'ega')) {
       const { origin, checkpoint } = route;
       const name = ENTRY_NAMES[checkpoint];
       const entry = { firstColumn: origin, playableColumn: origin + width / columnWidth };
@@ -150,12 +151,11 @@ export function verifyStreetArtwork(runs, bake = false) {
       const captured = pictures(routes, checkpoint);
       const region = changedBounds(opening, captured);
       if (region) {
-        const art = {};
-        entry.patch = { ...region, images: art };
-        for (const profile of profiles) {
-          const filename = patchImageName(prefix, name, profile);
-          art[profile] = filename;
-          const picture = captured[profile];
+        const filename = patchImageName(prefix, name);
+
+        entry.patch = { ...region, image: filename };
+        {
+          const picture = captured.ega;
           const pixels = crop(
             picture.pixels,
             picture.width,
@@ -174,7 +174,7 @@ export function verifyStreetArtwork(runs, bake = false) {
       viewport: { width, height },
       columnWidth,
       endColumn: size.width / columnWidth,
-      images,
+      image,
       entries,
     };
     const path = new URL(`${prefix}.json`, directory);
