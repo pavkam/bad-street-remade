@@ -111,7 +111,7 @@ For a guided tour of `src/` (how a frame is produced and where each kind of cont
 
 Every tunable value a designer might change (lives, clock and checkpoint penalties, the time-bonus rounds, menu, table and attract waits) is in [parameters.ts](src/game/parameters.ts), one documented object per subject and pinned by `tests/parameters.test.mjs`; byte wraps and layout geometry stay beside their code.
 
-[Streets](src/game/streets) own progression and select the street, cast and encounters; a [street registry](src/game/streets/registry.ts) holds the ten streets and a game or test can be given a registry with another street, and likewise a list of actor families with another enemy. [Actors](src/game/actors) own movement choices, reactions and lifecycle.
+[Streets](src/game/streets) own progression and select the street, cast and encounters; each street is one value made by [`street()`](src/game/streets/street.ts); [`ORIGINAL_STREETS`](src/scenarios/original-streets.ts) lists the ten and a game or test can be given a list with another street, and likewise a list of actor families with another enemy. [Actors](src/game/actors) own movement choices, reactions and lifecycle.
 
 The [bundled artwork](assets/graphics) includes individual sprites, the one-sheet [screen font](assets/graphics/font.png), the 640 × 200 publisher splash, and the editable 320 × 200 title picture, all indexed PNGs of one 256-colour palette.
 

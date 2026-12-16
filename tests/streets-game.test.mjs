@@ -41,7 +41,7 @@ for (const [index, next] of successors.entries()) {
           const variant = entries === 2 && advance ? next : level;
 
           assert.equal(session.active.streetId, variant);
-          assert.equal(activeEncounter(stage).definition.id, variant);
+          assert.equal(activeEncounter(stage).street.id, variant);
           assert.equal(session.active.checkpoint, checkpoint);
 
           return entries === 2;

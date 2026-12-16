@@ -1,4 +1,4 @@
-import type { ScrollGate } from '../streets/definition.js';
+import type { ScrollGate } from '../streets/street.js';
 import {
   RUN_FOLLOW_STARTS_AT_X,
   RUN_FOLLOW_STOPS_BELOW_X,

@@ -1,25 +1,26 @@
 import { bulldog } from '../game/actors/bulldog/spawn.js';
-import { PARK_FENCE } from './sceneries.js';
 import { granny } from '../game/actors/granny/spawn.js';
 import { karateGuy } from '../game/actors/karate/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
-import type { StreetDefinition } from '../game/streets/definition.js';
-import type { EncounterScene } from '../game/streets/encounter.js';
-import type { ScriptSequence } from '../game/scripting.js';
 import {
   arriveAt,
   fromLeft,
   fromRight,
   marginFromRight,
   patrolling,
-  playFrom,
   repeatedFromRight,
-  type Stretch,
-} from './street-beats.js';
+  street,
+} from '../street.js';
 
-/** The progression visits variant 8 after variant 9, as the original stage order does. */
-export const eighthStreet = {
+const bulldogAmbush = 31.61;
+const grannyAndRepeatedMafiosi = 37.36;
+const karateFight = 45.98;
+const repeatedMafioso = 68.97;
+const karatePairFight = 80.46;
+const karateTrio = 94.83;
+
+export const eighthStreet = street({
   id: 8,
   nextId: 10,
   timeLimitSeconds: 140,
@@ -28,82 +29,68 @@ export const eighthStreet = {
   enemyReach: 64,
   fastMomentum: true,
   strikes: { family: 'rising', sweep: false },
-  scenery: PARK_FENCE,
-} as const satisfies StreetDefinition;
+  panorama: 'park-fence',
+  checkpoints: [
+    {
+      *play(scene) {
+        yield scene.spawn(karateGuy, 'Opening karate guy');
+        yield scene.spawn(mafioso, 'Margin mafioso', marginFromRight);
+        yield scene.waitPast(bulldogAmbush);
+        scene.triggerEnemyTimeouts(mafioso, fromRight);
+        yield scene.spawn(bulldog, 'Bulldog ambush');
+        yield* arriveAt(scene, grannyAndRepeatedMafiosi);
+        yield scene.spawn(granny, 'Granny', fromLeft);
+        do {
+          yield scene.spawn(mafioso, 'Repeated mafioso wave', repeatedFromRight);
+        } while (yield scene.repeatThrough(karateFight));
 
-export type EighthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
+        scene.pauseScrolling();
+        yield scene.spawn(karateGuy, 'Checkpoint karate guy', patrolling);
+        // Grannies keep arriving for as long as the karate guy is alive.
+        do {
+          yield scene.spawn(granny, 'Granny reinforcement', fromRight);
+        } while (yield scene.repeatWhileEnemiesRemain(karateGuy, 'Karate guy reinforcements'));
 
-const landmarks = {
-  bulldogAmbush: 31.61,
-  grannyAndRepeatedMafiosi: 37.36,
-  karateFight: 45.98,
-  repeatedMafioso: 68.97,
-  karatePairFight: 80.46,
-  karateTrio: 94.83,
-} as const;
+        scene.triggerEnemyTimeouts();
+        scene.resumeAtNextCheckpoint();
+      },
+    },
+    {
+      at: 22.99,
+      timePenaltySeconds: 30,
+      *play(scene) {
+        do {
+          yield scene.spawn(karateGuy, 'Karate guy wave');
+        } while (yield scene.repeatThrough(repeatedMafioso));
 
-const opening: Stretch = function* (scene) {
-  yield scene.spawn(karateGuy, 'Opening karate guy');
-  yield scene.spawn(mafioso, 'Margin mafioso', marginFromRight);
-  yield scene.waitPast(landmarks.bulldogAmbush);
-  scene.triggerEnemyTimeouts(mafioso, fromRight);
-  yield scene.spawn(bulldog, 'Bulldog ambush');
-  yield* arriveAt(scene, landmarks.grannyAndRepeatedMafiosi);
-  yield scene.spawn(granny, 'Granny', fromLeft);
-  do {
-    yield scene.spawn(mafioso, 'Repeated mafioso wave', repeatedFromRight);
-  } while (yield scene.repeatThrough(landmarks.karateFight));
+        scene.triggerEnemyTimeouts();
+        yield scene.spawn(mafioso, 'Repeated mafioso', repeatedFromRight);
+        do {
+          yield scene.spawn(karateGuy, 'Second karate guy wave');
+        } while (yield scene.repeatThrough(karatePairFight));
 
-  scene.pauseScrolling();
-  yield scene.spawn(karateGuy, 'Checkpoint karate guy', patrolling);
-  // Grannies keep arriving for as long as the karate guy is alive.
-  do {
-    yield scene.spawn(granny, 'Granny reinforcement', fromRight);
-  } while (yield scene.repeatWhileEnemiesRemain(karateGuy, 'Karate guy reinforcements'));
+        scene.triggerEnemyTimeouts();
+        scene.pauseScrolling();
+        yield scene.spawn(karateGuy, 'Patrolling karate guard', patrolling);
+        yield scene.spawn(karateGuy, 'Second karate guard');
+        yield scene.waitForEnemies(karateGuy, 'Clear the karate guys');
+        scene.resumeAtNextCheckpoint();
+      },
+    },
+    {
+      at: 57.47,
+      timePenaltySeconds: 40,
+      *play(scene) {
+        yield scene.spawn(scalper, 'Final scalper');
+        do {
+          yield scene.spawn(mafioso, 'Repeated mafioso wave', repeatedFromRight);
+        } while (yield scene.repeatThrough(karateTrio));
 
-  scene.triggerEnemyTimeouts();
-  scene.resumeAtNextCheckpoint();
-};
-
-const secondEncounter: Stretch = function* (scene) {
-  do {
-    yield scene.spawn(karateGuy, 'Karate guy wave');
-  } while (yield scene.repeatThrough(landmarks.repeatedMafioso));
-
-  scene.triggerEnemyTimeouts();
-  yield scene.spawn(mafioso, 'Repeated mafioso', repeatedFromRight);
-  do {
-    yield scene.spawn(karateGuy, 'Second karate guy wave');
-  } while (yield scene.repeatThrough(landmarks.karatePairFight));
-
-  scene.triggerEnemyTimeouts();
-  scene.pauseScrolling();
-  yield scene.spawn(karateGuy, 'Patrolling karate guard', patrolling);
-  yield scene.spawn(karateGuy, 'Second karate guard');
-  yield scene.waitForEnemies(karateGuy, 'Clear the karate guys');
-  scene.resumeAtNextCheckpoint();
-};
-
-const finalEncounter: Stretch = function* (scene) {
-  yield scene.spawn(scalper, 'Final scalper');
-  do {
-    yield scene.spawn(mafioso, 'Repeated mafioso wave', repeatedFromRight);
-  } while (yield scene.repeatThrough(landmarks.karateTrio));
-
-  scene.triggerEnemyTimeouts();
-  yield scene.spawn(karateGuy, 'First patrolling karate guy', patrolling);
-  yield scene.spawn(karateGuy, 'Second patrolling karate guy', patrolling);
-  yield scene.spawn(karateGuy, 'Third patrolling karate guy', patrolling);
-};
-
-export function* playEighthStreet(
-  scene: EncounterScene,
-  entry: EighthStreetEntry,
-): ScriptSequence<boolean> {
-  yield scene.spawnPlayer('Enter the eighth street');
-  yield* playFrom(scene, entry, {
-    opening,
-    'second-encounter': secondEncounter,
-    'final-encounter': finalEncounter,
-  });
-}
+        scene.triggerEnemyTimeouts();
+        yield scene.spawn(karateGuy, 'First patrolling karate guy', patrolling);
+        yield scene.spawn(karateGuy, 'Second patrolling karate guy', patrolling);
+        yield scene.spawn(karateGuy, 'Third patrolling karate guy', patrolling);
+      },
+    },
+  ],
+});

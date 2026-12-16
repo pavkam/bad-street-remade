@@ -1,3 +1,4 @@
+import { streetById } from '../../dist/game/streets/street.js';
 import assert from 'node:assert/strict';
 import { hitResponseOf } from '../adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
@@ -84,7 +85,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, picture
       if (name === 'frame.before' && !started && camera.stepUnits === 8) {
         assert.equal(camera.worldColumn, expected.origin, `${label} checkpoint origin`);
         assert.equal(
-          recordedStreet(current.components.streets.definition(level)).backgroundLayout,
+          recordedStreet(streetById(current.components.streets, level)).backgroundLayout,
           expected.layout,
           `${label} layout`,
         );

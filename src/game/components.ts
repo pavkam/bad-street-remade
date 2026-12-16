@@ -30,20 +30,20 @@ import { type RandomInteger, randomInteger as sampleRandomInteger } from './rand
 import { GameKeyboard } from './input/keyboard.js';
 import { GameTiming } from './clock.js';
 import { SpriteRenderer } from './rendering/sprites/renderer.js';
-import type { StreetRegistry } from './streets/registry.js';
+import type { Street } from './streets/street.js';
 import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
 
 /** What a game is built from: its streets and its families of actors. */
 export interface GameComponentsOptions {
   /** The playable streets; the original ten by default. */
-  readonly streets?: StreetRegistry | undefined;
+  readonly streets?: readonly Street[] | undefined;
   /** The families of actors, which bring their kinds, spawns and hits; the original's by default. */
   readonly families?: readonly ActorFamily[] | undefined;
 }
 
 /** Components are composed once per game and own independently initialized domain records. */
 export class GameComponents {
-  readonly streets: StreetRegistry;
+  readonly streets: readonly Street[];
   private readonly actorClasses: ActorClasses;
   /** The spawn presets of the game's families, by preset name. */
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
@@ -201,7 +201,6 @@ export class GameComponents {
       renderer: this.renderer,
       session: this.session,
       stage: this.stage,
-      streets: this.streets,
     });
     this.scene = new SceneFrames({
       background: this.background,

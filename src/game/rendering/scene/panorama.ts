@@ -111,12 +111,10 @@ async function readStreet(street: CompiledStreet): Promise<readonly Panorama[]> 
 }
 
 const panoramas = new Map<string, readonly Panorama[]>();
-const columnsOf = new Map<string, { endColumn: number; firstColumns: readonly number[] }>();
 
 await Promise.all(
   streetArt.map(async (street) => {
     panoramas.set(street.name, await readStreet(street));
-    columnsOf.set(street.name, { endColumn: street.endColumn, firstColumns: street.firstColumns });
   }),
 );
 
@@ -125,11 +123,15 @@ export function getPanorama(name: string, checkpoint: number): Panorama | undefi
   return panoramas.get(name)?.[checkpoint];
 }
 
-/** The columns the artwork's manifest states for a picture: where its end gate holds and where each checkpoint opens. */
-export function panoramaColumns(
-  name: string,
-): { readonly endColumn: number; readonly firstColumns: readonly number[] } | undefined {
-  return columnsOf.get(name);
+/** The length of the picture named `name` in world columns: its width. */
+export function panoramaLength(name: string): number {
+  const panorama = panoramas.get(name)?.[0];
+
+  if (!panorama) {
+    throw new RangeError(`No panorama '${name}'`);
+  }
+
+  return panorama.width / COLUMN_PIXELS;
 }
 
 /** A panorama and the first world column of the checkpoint that shows it. */

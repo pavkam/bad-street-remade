@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FAMILIES } from '../dist/game/actors/families.js';
-import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { makeStomper, STOMPER_CAST, STOMPER_KIND } from '../dist/examples/stomper/stomper.js';
-import { promenadeScenario } from '../dist/examples/promenade/street.js';
+import { promenadeStreet } from '../dist/examples/promenade/street.js';
 import { readPictureFolder } from '../tools/picture-folder.mjs';
 import { readSoundFolder } from '../tools/sound-folder.mjs';
 import { Impact } from '../dist/game/actors/action.js';
@@ -13,7 +12,7 @@ const pictures = await readPictureFolder('examples/stomper/pictures');
 const sounds = await readSoundFolder('examples/stomper/sounds');
 const stomper = makeStomper(pictures, sounds);
 const families = [...FAMILIES, stomper];
-const streets = new StreetRegistry([promenadeScenario(11, 1, STOMPER_CAST)]);
+const streets = [promenadeStreet(11, 1, STOMPER_CAST)];
 
 test('the stomper walks in, stamps and hurts the player', () => {
   const play = startStreet({ streets, families, streetId: 11 });

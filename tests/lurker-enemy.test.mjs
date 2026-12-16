@@ -3,25 +3,21 @@ import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { GameComponents } from '../dist/game/components.js';
-import { StreetRegistry } from '../dist/game/streets/registry.js';
-import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 import { tenthStreet } from '../dist/scenarios/street-ten.js';
-import { lurkerStreetScenario } from '../dist/examples/lurker/street.js';
+import { lurkerStreet } from '../dist/examples/lurker/street.js';
 import { LURKER_KIND, LURKER_PRESET, PEBBLE_KIND } from '../dist/examples/lurker/lurker.js';
 import { lurkers } from './adapters/lurker-family.mjs';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 
 const families = [...FAMILIES, lurkers];
-const scenario = lurkerStreetScenario(lurkers, 11, 1);
-const streets = new StreetRegistry([
-  ...ORIGINAL_SCENARIOS.map((original) =>
-    original.definition === tenthStreet
-      ? { ...original, definition: { ...tenthStreet, nextId: 11 } }
-      : original,
+const streets = [
+  ...ORIGINAL_STREETS.map((original) =>
+    original === tenthStreet ? { ...tenthStreet, nextId: 11 } : original,
   ),
-  scenario,
-]);
+  lurkerStreet(lurkers, 11, 1),
+];
 
 test('progression: street 10 leads to 11, which leads to 1', () => {
   const game = new GameComponents(() => 0, { streets, families });

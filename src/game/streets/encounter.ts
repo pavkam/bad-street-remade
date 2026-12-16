@@ -9,15 +9,16 @@ import { castEntry, type EnemyCast, type EntrySide } from '../entities/entry.js'
 import { SpawnPreset } from '../entities/spawn-presets.js';
 import { SpawnBehavior } from '../actors/action.js';
 import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
-import type {
-  ScrollGate,
-  StreetCheckpoint,
-  StreetDefinition,
-  StreetScenario,
-} from './definition.js';
+import { panoramaLength } from '../rendering/scene/panorama.js';
+import type { ScrollGate, Street } from './street.js';
 
 /** A percentage counts the whole street as this. */
-const WHOLE_STREET_PERCENT = 100;
+export const WHOLE_STREET_PERCENT = 100;
+
+/** How many world columns a street scrolls before the end gate holds the picture: its picture's width. */
+export function streetLength(street: Street): number {
+  return panoramaLength(street.panorama);
+}
 
 /**
  * The world column of a place along a street, given as a percentage of its length (0 is where the
@@ -25,14 +26,13 @@ const WHOLE_STREET_PERCENT = 100;
  * reproduces every authored column: the error of a two-decimal percentage is at most 0.005% of a
  * street, about a hundredth of a column.
  */
-export function columnAt(street: StreetDefinition, percent: number): number {
-  return Math.round((street.scenery.endColumn * percent) / WHOLE_STREET_PERCENT);
+export function columnAt(street: Street, percent: number): number {
+  return Math.round((streetLength(street) * percent) / WHOLE_STREET_PERCENT);
 }
 
 export type EncounterScene = Pick<
   Encounter,
-  | 'definition'
-  | 'spawnPlayer'
+  | 'street'
   | 'spawn'
   | 'repeatThrough'
   | 'repeatWhileEnemiesRemain'
@@ -74,16 +74,15 @@ export interface EncounterContext {
 
 /** Owns encounter execution. Actor allocation, drawing and audio remain in the verified engine. */
 export class Encounter extends Script<boolean> {
-  readonly definition: StreetDefinition;
   readonly encounter: EncounterState;
 
+  /** Plays `street` from its restart point number `firstCheckpoint`. */
   constructor(
     protected readonly game: EncounterContext,
-    private readonly scenario: StreetScenario,
-    private readonly entryCheckpoint: StreetCheckpoint,
+    readonly street: Street,
+    private readonly firstCheckpoint: number,
   ) {
     super();
-    this.definition = scenario.definition;
     this.encounter = {
       unavailableSpawn: 'retry',
       scrollGate: 'scrolling',
@@ -91,8 +90,13 @@ export class Encounter extends Script<boolean> {
     };
   }
 
-  protected override execute(): ScriptSequence<boolean> {
-    return this.scenario.play(this, this.entryCheckpoint);
+  /** The street's stretches from the restart point on, after the player has entered. */
+  protected override *execute(): ScriptSequence<boolean> {
+    yield this.spawnPlayer();
+
+    for (const checkpoint of this.street.checkpoints.slice(this.firstCheckpoint)) {
+      yield* checkpoint.play(this);
+    }
   }
 
   advance(): void {
@@ -135,7 +139,7 @@ export class Encounter extends Script<boolean> {
     this.game.session.active.checkpoint++;
   }
 
-  spawnPlayer(_label: string): ScriptSignal {
+  private spawnPlayer(): ScriptSignal {
     return this.retry(() => {
       const free = this.game.entities.findSpawnEntity();
 
@@ -193,7 +197,7 @@ export class Encounter extends Script<boolean> {
   }
 
   waitPast(landmark: number): ScriptSignal {
-    return this.absoluteProgressWait(columnAt(this.definition, landmark));
+    return this.absoluteProgressWait(columnAt(this.street, landmark));
   }
 
   pauseScrolling(): void {
@@ -230,7 +234,7 @@ export class Encounter extends Script<boolean> {
   }
 
   repeatThrough(landmark: number): ScriptSignal {
-    return this.repeatUntilProgress(columnAt(this.definition, landmark));
+    return this.repeatUntilProgress(columnAt(this.street, landmark));
   }
 
   private repeatUntilProgress(column: number): ScriptSignal {
