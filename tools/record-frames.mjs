@@ -11,8 +11,10 @@ import { pathToFileURL } from 'node:url';
 import { loadOriginalAssets } from './reference/observations/extra.mjs';
 import { recordStageCards } from './reference/observations/stage-card.mjs';
 import { recordStageCount } from './reference/observations/stage-count.mjs';
+import { recordTwoPlayers } from './reference/observations/two-players.mjs';
 import { stageCardCases } from '../tests/replays/stage-card-cases.mjs';
 import { stageCountCases } from '../tests/replays/stage-count-cases.mjs';
+import { twoPlayerCases } from '../tests/replays/two-player-cases.mjs';
 
 const subjects = {
   'stage-cards': {
@@ -24,6 +26,11 @@ const subjects = {
     fixture: new URL('../tests/fixtures/stage-count.json', import.meta.url),
     cases: stageCountCases,
     record: recordStageCount,
+  },
+  'two-players': {
+    fixture: new URL('../tests/fixtures/two-players.json', import.meta.url),
+    cases: twoPlayerCases,
+    record: recordTwoPlayers,
   },
 };
 const [archiveArgument, subjectName, option, only] = process.argv.slice(2);
