@@ -1,3 +1,4 @@
+import { PictureError } from './indexed-png.mjs';
 import { PNG } from 'pngjs';
 
 // Reads the authored pictures (uncompressed indexed BMP files) at build time and in the Node tools.
@@ -32,13 +33,7 @@ const NO_COMPRESSION = 0;
 /** The colours of a sprite picture's palette. */
 export const SPRITE_PALETTE_COLORS = 16;
 
-/** A picture's problem, with the file it is in. */
-export class PictureError extends Error {
-  constructor(file, reason) {
-    super(`${file}: ${reason}`);
-    this.name = 'PictureError';
-  }
-}
+export { PictureError } from './indexed-png.mjs';
 
 /** Read an uncompressed indexed BMP without any colour conversion losing palette indices. */
 export function decodeIndexedBitmap(bytes, file) {
@@ -118,7 +113,7 @@ const hex = (rgb) => `#${rgb.toString(16).padStart(6, '0')}`;
 
 /**
  * The colours of a sprite picture's palette, in palette order, as 0xRRGGBB: what a shipped sprite's
- * bitmap holds (the game draws index i in the ink `EGA_SPRITE_INKS[i]`). Index 3 is a second black
+ * bitmap holds (the legacy bitmaps drew index i in the ink of the same number). Index 3 is a second black
  * that is drawn, and 12 and 13 are the same red.
  */
 export const SPRITE_PALETTE_RGB = [

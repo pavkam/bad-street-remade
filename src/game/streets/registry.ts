@@ -1,7 +1,7 @@
 import type { EncounterContext } from './encounter.js';
 import type { StreetDefinition, StreetScenario } from './definition.js';
 import { Encounter } from './encounter.js';
-import { Ink } from '../rendering/raster/sprite-colours.js';
+import { Ink } from '../rendering/palette.js';
 import { hudLayout } from '../ui/hud-layout.js';
 
 /** Street zero precedes the first playable street; it has no encounter script. */

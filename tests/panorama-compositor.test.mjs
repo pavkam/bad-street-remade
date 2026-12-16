@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { Panorama } from '../dist/game/rendering/scene/panorama.js';
 import { TileGrid } from '../dist/game/rendering/video-format.js';
+import { RGBI_RGB as rgb } from './adapters/ega-registers.mjs';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { rgb } from '../tools/artwork/png-image.mjs';
 import { composedPixels } from './pins/street-composition/street-composition.mjs';
 import { decodeVideoFrame } from '../dist/game/rendering/display.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
@@ -112,7 +112,8 @@ for (const level of [1, 6]) {
           // the covered sprite and the checkpoint background are both black.
           const behindActor = (94 - 32) * panorama.width + start + 135;
 
-          pixels.fill(5, behindActor, behindActor + 2);
+          // Magenta, the game's index 4.
+          pixels.fill(4, behindActor, behindActor + 2);
           expected = ink === 3 ? [0, 170, 170, 255] : [0, 0, 0, 255];
           renderer.street = {
             firstColumn,

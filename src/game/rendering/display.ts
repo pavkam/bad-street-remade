@@ -1,5 +1,6 @@
 import { requiredAt } from '../encoding.js';
-import { type Colour, GAME_COLOURS, Picture, type Presentation } from './video-format.js';
+import { Ink, PALETTE } from './palette.js';
+import { Picture, type Presentation } from './video-format.js';
 
 export interface DisplayFrame {
   readonly width: number;
@@ -7,16 +8,20 @@ export interface DisplayFrame {
   readonly pixels: Uint8ClampedArray<ArrayBuffer>;
 }
 const OPAQUE_ALPHA = 255;
-/** The palette entries that hold black and white. */
-const BLACK_ENTRY = 0;
-const WHITE_ENTRY = 1;
+const BYTE_BITS = 8;
+const BYTE_MASK = 255;
 
-/** A colour as red, green, blue and an opaque alpha. */
-function rgbaOf({ red, green, blue }: Colour): number[] {
-  return [red, green, blue, OPAQUE_ALPHA];
+/** A packed 0xRRGGBB colour as red, green, blue and an opaque alpha. */
+function rgbaOf(packed: number): number[] {
+  return [
+    (packed >>> (2 * BYTE_BITS)) & BYTE_MASK,
+    (packed >>> BYTE_BITS) & BYTE_MASK,
+    packed & BYTE_MASK,
+    OPAQUE_ALPHA,
+  ];
 }
 
-const COLORS = GAME_COLOURS.map(rgbaOf);
+const COLORS = PALETTE.map(rgbaOf);
 
 /** Map every palette index of a picture to its colour. */
 function paintPicture(
@@ -52,13 +57,13 @@ export function decodeMonochromeFrame(
 ): DisplayFrame {
   return paintPicture(
     indices,
-    [requiredAt(COLORS, BLACK_ENTRY), requiredAt(COLORS, WHITE_ENTRY)],
+    [requiredAt(COLORS, Ink.black), requiredAt(COLORS, Ink.white)],
     Picture.MonochromeWidth,
     reuse,
   );
 }
 
-/** Show the game picture: pixels are indices into the 16-colour palette. */
+/** Show the game picture: pixels are indices into the palette. */
 export function decodePictureFrame(
   indices: Uint8Array,
   reuse?: Uint8ClampedArray<ArrayBuffer>,
