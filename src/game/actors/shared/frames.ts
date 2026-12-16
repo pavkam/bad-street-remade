@@ -32,3 +32,16 @@ export function motionOptions(motion: ActorMotion): Pick<StepOptions, 'speed' | 
 
   return typeof motion === 'object' ? { speed: motion.speed } : {};
 }
+
+/**
+ * A hop: the height gained on each update on the way up, `hang` updates (one if omitted) hanging at
+ * the top, then the same heights lost in reverse. It ends where it began, so it is described by its
+ * climb alone.
+ */
+export function hop(climb: readonly number[], hang = 1): readonly number[] {
+  return [
+    ...climb,
+    ...Array<number>(hang).fill(0),
+    ...[...climb].reverse().map((height) => 0 - height),
+  ];
+}

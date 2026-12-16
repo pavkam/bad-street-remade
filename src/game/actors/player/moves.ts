@@ -2,7 +2,7 @@ import { SpawnPreset } from '../../entities/spawn-presets.js';
 import { SpawnBehavior } from '../action.js';
 import { InteractionId } from '../interactions.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
-import { motionOptions, step } from '../shared/frames.js';
+import { hop, motionOptions, step } from '../shared/frames.js';
 import { sheet } from './poses.js';
 import type { ActorFrame, ActorMotion } from '../actor.js';
 import type { PoseRef } from '../shared/pose-sheet.js';
@@ -15,14 +15,6 @@ const LAUNCH_SHIFT = 6;
 const CLIMB_SHIFT = 5;
 
 const rising = (height: number): ActorFrame => step(poses.Rising, { shift: height });
-
-/**
- * A hop: the height gained on each update on the way up, one update hanging at the top, then the same
- * heights lost in reverse. It ends where it began, so it is described by its climb alone.
- */
-function hop(climb: readonly number[]): readonly number[] {
-  return [...climb, 0, ...[...climb].reverse().map((height) => 0 - height)];
-}
 
 /** The climbs of the player's hops, each as the height gained on every update (27, 42, 21 and 19 in all). */
 const LOW_TUCKED_CLIMB = [1, 15, 8, 2, 1];
