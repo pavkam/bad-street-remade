@@ -78,6 +78,7 @@ export function workspaceStateOf(game) {
   const { firstBandX, firstBandPastPage } = recordedFirstBand(game.renderer.firstBandWorldX);
 
   delete out['renderer.firstBandWorldX'];
+  out['renderer.firstBandY'] = game.renderer.firstBandY ?? 0;
   out['renderer.firstBandX'] = firstBandX;
   out['renderer.firstBandPastPage'] = firstBandPastPage;
 

@@ -7,8 +7,6 @@
  * shake, the noise and the pacing of the frame belong to the frame loop (controller.ts).
  * `renderer.ts` keeps the state these steps share.
  */
-import { requiredAt, toByte } from '../../encoding.js';
-import { PROP_ANCHOR_ABOVE_OWNER } from '../../world/playfield.js';
 import { Screen } from '../screen.js';
 import { composePicture } from './compose.js';
 import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
@@ -100,18 +98,6 @@ export class SceneFrames {
     if (changed) {
       renderer.edgeMask.prepare((spot) => this.game.room.holderOf(spot)?.slot);
       entities.actorsMovedSincePicture = false;
-    }
-
-    const firstOwner = renderer.edgeMask.propHolder;
-
-    if (firstOwner !== undefined && requiredAt(entities.items, firstOwner).actionLockTicks === 0) {
-      // The anchor lies one band above the owner's row (a byte, as the geometry pin records it).
-      renderer.firstBandY = toByte(
-        requiredAt(entities.items, firstOwner).seen.height - PROP_ANCHOR_ABOVE_OWNER,
-      );
-      renderer.firstBandWorldX = requiredAt(entities.items, firstOwner).x;
-    } else {
-      renderer.firstBandWorldX = 0;
     }
 
     this.game.motion.updateProjectedEntityPositions();
