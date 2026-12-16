@@ -346,10 +346,16 @@ export function parseCue(file, text, patches) {
     }
   }
 
-  if (tracks.length !== 3 || !block?.ended) {
+  if (tracks.length < 1 || tracks.length > 3 || !block?.ended) {
     throw new Error(
-      `${file}:${text.trimEnd().split('\n').length}: expected three tracks ending in stop or loop`,
+      `${file}:${text.trimEnd().split('\n').length}: expected one to three tracks ending in stop or loop`,
     );
+  }
+
+  // The voices a cue does not write are silent: the first track is the first voice, and so on.
+  for (let voice = tracks.length; voice < 3; voice += 1) {
+    tracks.push([{ kind: 'stop' }]);
+    trackNames.add(`silent-${String(voice + 1)}`);
   }
 
   return {

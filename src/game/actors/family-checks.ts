@@ -3,6 +3,7 @@ import type { IndexedBitmap } from '../../resources.js';
 import type { EntityKind } from '../entities/kinds.js';
 import { CombatantActor } from './combatant.js';
 import { type ActorSheets, spriteFiles } from './sheets.js';
+import type { Pose } from './shared/pose-sheet.js';
 import { knownNamesOf, SHIPPED_NAMES } from './names.js';
 import { SCORE_INSTRUMENTS } from '../audio/music.js';
 import { CUE_PRIORITIES, SoundCueId } from '../audio/sound-cues.js';
@@ -196,6 +197,16 @@ function checkPictures(
     for (const { image } of Object.values<{ image: string | undefined }>(poses?.poses ?? {})) {
       if (image !== undefined) {
         named.set(image, poses?.folder ?? '');
+      }
+    }
+  }
+
+  for (const { artwork, poses } of Object.values(kinds)) {
+    for (const [name, { image, drawn }] of Object.entries<Pose>(poses?.poses ?? {})) {
+      if (image !== undefined && drawn.width > artwork.width) {
+        throw new RangeError(
+          `The picture ${image} (pose ${name}) is ${String(drawn.width)} units wide, but the artwork variant of its kind holds ${String(artwork.width)}`,
+        );
       }
     }
   }

@@ -126,7 +126,7 @@ renderer draws artScale 1 only for now and refuses a sheet with another, with an
 A pose is an object: `sheet.poses.WalkWide` is the mafioso's, with its picture, anchor, hurt box and drawn size. A step shows exactly that object, wherever the actor's own sheet is.
 
 A sheet that takes part in the shared hit reactions declares which of its poses plays each
-`ReactionRole`, as the third argument of `poseSheet`. A fighter (a `CombatantActor`) needs eight: `stance`,
+`ReactionRole`, as the third argument of `poseSheet`. A new fighter states three poses in the option `fighter: { stand, hurt, fallen }` and only the roles that differ (the Stomper: `{ walkSecond: 'Walk' }`); the rest follow (`stance` and the steps of the walk are `stand`; `recoil`, `reel`, `head` and `flinch` are `hurt`; `grounded` is `fallen`). A shipped sheet states all of them. A fighter (a `CombatantActor`) needs eight: `stance`,
 `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head` and `flinch` (several roles may name the same pose);
 `walkFourth` only when its walk has four poses; the other roles belong to thrown things, the scalper and the
 motorcyclist (`ReactionRole` in `pose-sheet.ts`). The shared moves name the role and `poseOf`
@@ -138,7 +138,7 @@ sprite budget region and how far it hangs above the street line (`hangsAbove`, i
 
 ### Bringing your own pictures
 
-A new enemy with new pictures brings its sheet and its bitmaps itself; nothing in `sheets.ts`, `resources.ts` or the sprite budget is edited. The Stomper's five pictures are `examples/stomper/pictures/stomper/{stand,walk,stomp,hurt,down}.bmp`, and its sheet names five poses for the eight roles (`Hurt` is `recoil`, `reel`, `head` and `flinch`). A pose with the figure's numbers: `{ anchor: 20, hurt: { near: 8, far: 30, floor: 24, ceiling: 80 } }` is a 40-unit-wide picture whose origin is its middle and whose body is a little narrower and lower than the picture. From [`tests/hopper-enemy.test.mjs`](../tests/hopper-enemy.test.mjs), with the bitmaps in a folder of the family's own (`tests/assets/hopper/hopper/*.bmp`, `tests/assets/hopper/spark/*.bmp`, the test art the Hopper is drawn from):
+A new enemy with new pictures brings its sheet and its bitmaps itself; nothing in `sheets.ts`, `resources.ts` or the sprite budget is edited. The Stomper's five pictures are `examples/stomper/pictures/stomper/{stand,walk,stomp,hurt}.bmp` and `down.png`, and its sheet names five poses for the eight roles (`Hurt` is `recoil`, `reel`, `head` and `flinch`). A pose may be `{}`: its origin is then the middle of its picture (the feet are under it) and it can be hit anywhere on the picture, which is cropped to the figure. State `anchor` or `hurt` only where the figure differs, as `{ anchor: 20, hurt: { near: 8, far: 30, floor: 24, ceiling: 80 } }` for a 40-unit-wide figure whose body is a little narrower and lower than its picture; a pose that draws nothing states both. From [`tests/hopper-enemy.test.mjs`](../tests/hopper-enemy.test.mjs), with the bitmaps in a folder of the family's own (`tests/assets/hopper/hopper/*.bmp`, `tests/assets/hopper/spark/*.bmp`, the test art the Hopper is drawn from):
 
 ```js
 const pictures = await readPictureFolder('tests/assets/hopper'); // tools/picture-folder.mjs: every .bmp below it, decoded, by name ('hopper/stand.bmp')
@@ -155,13 +155,15 @@ const HOPPER = {
 - A kind has `poses` (its own sheet) **or** `sheet` (the name of the kind whose sheet it wears), never both. The shipped sheets keep their kinds and are the same objects in every game.
 - A sheet that the shared hit reactions and the standard exit play must declare the reaction roles (section 1): `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head`, `flinch`. A kind that lacks one throws, naming it, the first time the reaction runs.
 - The family's `pictures` are exactly the bitmaps its own sheets name. A pose whose picture is missing, a picture no pose names and a picture named like a shipped one are errors that name the sheet and the file when the game is built (`checkFamilies`).
-- Bitmaps are 8-bit indexed BMPs with the 16-colour palette of the shipped sprites, which is the EGA's in its usual order
-  (0 black, 1 blue, 2 green, 3 cyan, 4 red, 5 magenta, 6 brown, 7 light grey, 8 dark grey, 9 light blue ... 14 yellow, 15 white),
-  and colour 0 is transparent, like the shipped ones. Draw with any editor that keeps an indexed palette, or copy the 118-byte
-  header (it holds that palette) of a shipped or example bitmap and write the pixels after it, rows from the bottom up, each row
-  padded to four bytes. **Crop every bitmap to its opaque pixels**: touch all four edges, because the picture's size is its
-  bitmap's (section 1, "What the bitmaps can and cannot tell"). One pixel is two world units, so the 40 x 76 unit Stomper is a
-  20 x 38 pixel bitmap; the table of artwork variants speaks in units (`LowerLeft` fits up to 42 x 82 units, 21 x 41 pixels).
+- A picture is a `.bmp` or a `.png` of the pose's file name (`down.png` draws the pose `Down`; both for one pose is an error).
+  A PNG is drawn in the sixteen colours of the shipped sprites, which are the EGA's (0 black, 1 blue, 2 green, 3 cyan,
+  4 red, 5 magenta, 6 brown, 7 light grey, 8 dark grey, 9 light blue ... 14 yellow, 15 white) and transparency for the
+  background; a pixel of another colour stops the build with the file, the pixel, its colour and the sixteen allowed.
+  A BMP is 8-bit indexed with that palette (copy the 118-byte header of an example bitmap), colour 0 transparent.
+  **Crop every picture to its opaque pixels**: they touch all four edges, because the picture's size is its bitmap's
+  (section 1, "What the bitmaps can and cannot tell"). One pixel is two world units, so the 40 x 76 unit Stomper is a
+  20 x 38 pixel picture. A picture wider than the artwork variant of its kind (`LowerLeft` holds 48 units, 24 pixels; the
+  shipped figures of that variant are at most 84 units tall) is an error that names the picture, its width and the limit.
 - In Node (a test), `readPictureFolder(directory)` gives the decoded bitmaps. In the page see [A page of your own](#a-page-of-your-own) below: one command bundles it.
 
 ### Bringing your own sounds
@@ -175,7 +177,7 @@ sounds: {
 },
 ```
 
-The smallest cue is [`examples/stomper/sounds/stomper-thud.score`](../examples/stomper/sounds/stomper-thud.score), 14 lines: `cue stomper-thud`, one phrase of notes whose steps add up to one of the supported lengths (1, 2, 3, 4, 6, 7, 8, 9, 12, 18, 24, 36, 48 or 72; `C2/3 G1/9` is 12), and the three tracks the sound has (a voice that stays silent is a track of `stop` alone). A phrase needs no `@instrument` (the cue then plays with no glide or vibrato); the shipped instruments are in `assets/music/instruments.patches`, and the notation is the one of [assets/music/README.md](../assets/music/README.md). A move or behaviour asks for the cue as for any cue: `this.sound('lurker-pounce')`. `checkFamilies` stops on a cue named like a shipped one or another family's, on a score whose name is not the cue's, on a `like` that is not a shipped cue and on an instrument that takes a shipped one's name. In Node (a test) `readSoundFolder(directory)` (`tools/sound-folder.mjs`) compiles the folder; in the page it is `import sounds from 'badstr:sounds:<name>'`, compiled when the page is built. The shipped cues, their order and their scores do not change (`tests/family-sounds.test.mjs`).
+The smallest cue is [`examples/stomper/sounds/stomper-thud.score`](../examples/stomper/sounds/stomper-thud.score), 8 lines: `cue stomper-thud`, one phrase of notes whose steps add up to one of the supported lengths (1, 2, 3, 4, 6, 7, 8, 9, 12, 18, 24, 36, 48 or 72; `C2/3 G1/9` is 12), and one track that plays it and stops (a cue has three voices; the ones a file does not write are silent). A phrase needs no `@instrument` (the cue then plays with no glide or vibrato); the shipped instruments are in `assets/music/instruments.patches`, and the notation is the one of [assets/music/README.md](../assets/music/README.md). A move or behaviour asks for the cue as for any cue: `this.sound('lurker-pounce')`. `checkFamilies` stops on a cue named like a shipped one or another family's, on a score whose name is not the cue's, on a `like` that is not a shipped cue and on an instrument that takes a shipped one's name. In Node (a test) `readSoundFolder(directory)` (`tools/sound-folder.mjs`) compiles the folder; in the page it is `import sounds from 'badstr:sounds:<name>'`, compiled when the page is built. The shipped cues, their order and their scores do not change (`tests/family-sounds.test.mjs`).
 
 ### A page of your own
 
@@ -242,14 +244,14 @@ The original shared a pool of sprite tiles between the enemies on screen; the ga
 
 The tile numbers are bookkeeping only for the edge mask (`artworkCells`); the browser draws each pose from its own bitmap. An author chooses one of the named variants, by the size of the figure and whom it may share the screen with, and never places a rectangle. The shipped ones, by the size of the picture in world units:
 
-| Variant                   | Width it is laid out for | Fits                                                                                      | Who may share the screen             |
-| ------------------------- | ------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------ |
-| `LowerLeft`, `LowerRight` | 48                       | An ordinary figure, up to about 42 wide and 82 tall (the shipped enemies and the Lurker). | Two of them, or one with a tall one. |
-| `TallLeft`, `TallRight`   | 48                       | A narrow figure that stands the height of the field (the basket baller).                  | The same, two at most.               |
-| `UpperBand`               | 96                       | A wide, low-hanging picture across the top (the speech bubble).                           | Gives way to a tall enemy.           |
-| `FullField`               | 96                       | A figure of the whole field (the motorcyclist).                                           | Nothing else.                        |
-| `Player`                  | 72                       | The player's own pictures.                                                                | One holder.                          |
-| `Prop`                    | 24                       | A thrown or held thing up to about 24 wide (the pebble is 16).                            | One prop at a time, of any kind.     |
+| Variant                   | Width it is laid out for | Fits                                                                                         | Who may share the screen             |
+| ------------------------- | ------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `LowerLeft`, `LowerRight` | 48                       | An ordinary figure, up to 48 wide and, as the shipped enemies are, 84 tall (the Lurker too). | Two of them, or one with a tall one. |
+| `TallLeft`, `TallRight`   | 48                       | A narrow figure that stands the height of the field (the basket baller).                     | The same, two at most.               |
+| `UpperBand`               | 96                       | A wide, low-hanging picture across the top (the speech bubble).                              | Gives way to a tall enemy.           |
+| `FullField`               | 96                       | A figure of the whole field (the motorcyclist).                                              | Nothing else.                        |
+| `Player`                  | 72                       | The player's own pictures.                                                                   | One holder.                          |
+| `Prop`                    | 24                       | A thrown or held thing up to about 24 wide (the pebble is 16).                               | One prop at a time, of any kind.     |
 
 A picture wider than its variant is not refused (the game plays it; nothing checks the width): choose the variant by the table, not by what plays. A footprint no variant gives (an enemy wider than `LowerLeft`) would be a new variant, which is a design decision about who may share the screen.
 
@@ -646,7 +648,7 @@ const entered = play.until(() => play.present(BRAWLER_KIND)); // updates it took
 A stage offers `entities` (the five slots), `player`, `withKind(kind)`, `present(kind)`, `first(kind)`, `blow(kind, impact)`,
 `timeout(kind)`, `update(n)`, `until(done, limit)` and `game` (the `GameComponents`, for `game.actors.get(slot)` and the rest). Both
 examples above are used as written by the two worked tests. To play a whole game with your families,
-give `BadstrGame` `{ streets, families }`; `runSession(graphics, onBoundary, { streets, families })` in `tests/adapters/street-game-fixture.mjs` runs it on a bounded clock and calls `onBoundary(name, game)` at `menu.ready` (press `Digit4`, `'4'` to start), `stage.setup` (`enterAuthoredStreet(name, game, { streetId, checkpoint })` of the same file presses the key and sets `game.components.session.active` up for your street: its `streetId`, `checkpoint`, a `completion` of `completionOfByte(250)` and a `stageNumber`; without that completion the game replaces your street with street 6), `stage.enter` and `stage.frame.after` (once per frame; return `true` to end the session).
+give `BadstrGame` `{ streets, families }`; `runSession(graphics, onBoundary, { streets, families })` in `tests/adapters/street-game-fixture.mjs` runs it on a bounded clock and calls `onBoundary(name, game)` at `menu.ready` (press `Digit4`, `'4'` to start), `stage.setup` (`enterAuthoredStreet(name, game, { streetId, checkpoint })` of the same file presses the key and sets `game.components.session.active` up for your street: its `streetId`, `checkpoint`, a `completion` of `STAGE_HELD` (`game/session/stage-completion.ts`: played until its last opponent is gone) and a `stageNumber`; without that completion the game replaces your street with street 6), `stage.enter` and `stage.frame.after` (once per frame; return `true` to end the session).
 
 ### Testing your enemy
 

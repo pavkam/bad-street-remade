@@ -1,3 +1,5 @@
+import { PNG } from 'pngjs';
+
 // Reads the authored pictures (uncompressed indexed BMP files) at build time and in the Node tools.
 // A picture that is wrong stops the build with its file name and what is wrong with it: every
 // function takes the name to put in front of the reason.
@@ -108,4 +110,44 @@ export function decodeSpritePicture(bytes, file) {
   }
 
   return bitmap;
+}
+
+const BYTE = 256;
+const OPAQUE = 255;
+const hex = (rgb) => `#${rgb.toString(16).padStart(6, '0')}`;
+
+/**
+ * A sprite picture drawn as a PNG in the sixteen colours of the sprite palette (`egaColours`, 0xRRGGBB
+ * each, in palette order): a pixel is the index of its colour, and a transparent pixel (or the first
+ * colour, black, which the sprites use as their transparent colour) is index 0. A pixel of any other
+ * colour stops with the file, the pixel, the colour and the sixteen that are allowed.
+ */
+export function decodeSpritePng(bytes, file, egaColours) {
+  let png;
+
+  try {
+    png = PNG.sync.read(Buffer.from(bytes));
+  } catch (error) {
+    throw new PictureError(file, `Not a readable PNG (${error.message})`);
+  }
+
+  const { width, height, data } = png;
+  const pixels = new Uint8Array(width * height);
+
+  for (let at = 0; at < pixels.length; at++) {
+    const [red, green, blue, alpha] = data.subarray(at * 4, at * 4 + 4);
+    const rgb = (red * BYTE + green) * BYTE + blue;
+    const index = alpha < OPAQUE ? 0 : egaColours.indexOf(rgb);
+
+    if (index < 0) {
+      throw new PictureError(
+        file,
+        `The pixel at column ${String(at % width)}, row ${String(Math.floor(at / width))} is ${hex(rgb)}, which is not one of the sixteen sprite colours (${egaColours.map(hex).join(' ')}); use exactly those, and transparency for the background`,
+      );
+    }
+
+    pixels[at] = index;
+  }
+
+  return { width, height, pixels, palette: [...egaColours] };
 }
