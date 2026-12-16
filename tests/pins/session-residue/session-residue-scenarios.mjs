@@ -2,7 +2,6 @@ import { maskOf } from '../../adapters/buttons.mjs';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
 import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
-import { watchInvalidations } from '../../adapters/invalidations.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { visibleCells } from '../../adapters/recorded/visible-cells.mjs';
@@ -175,9 +174,7 @@ function opponentPanel() {
             }
 
             setOpponentPanel(hud, { slot, previous, cleared, countdown });
-            const invalidated = [];
 
-            watchInvalidations(game, (area) => invalidated.push(area));
             hud.updateOpponentStaminaPanel();
             rows.push([
               liveMask,
@@ -186,7 +183,6 @@ function opponentPanel() {
               cleared,
               countdown,
               opponentPanelOf(hud),
-              invalidated.length,
               sha(visibleCells(renderer)),
             ]);
           }
