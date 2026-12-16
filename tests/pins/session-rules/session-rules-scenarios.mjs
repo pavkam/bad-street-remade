@@ -88,7 +88,7 @@ function timeBonusMatrix() {
           game.score.awardTimeBonus(game.session.stageSecondsRemaining, () => {
             redraws++;
 
-            return game.hud.drawActivePlayerLives();
+            return game.hud.showActivePlayerLives();
           });
 
           if (inCorner) {
@@ -373,8 +373,8 @@ function hudScore() {
         session.playerCount = players;
         session.activePlayerOrdinal = ordinal;
         setScore(session.active, score);
-        hud.drawActivePlayerScore();
-        hud.drawHighScoreLeader();
+        hud.showActivePlayerScore();
+        hud.showHighScoreLeader();
         rows.push([
           ordinal,
           score,

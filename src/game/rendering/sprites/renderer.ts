@@ -2,7 +2,7 @@ import { columnToPicture, Screen } from '../screen.js';
 import { SPRITE_ORIGIN } from '../../world/projection.js';
 import { requiredAt } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import type { TileRectangle } from '../scene/repaint-box.js';
+import type { TileRectangle } from '../scene/view.js';
 import palette from '../compiled-palette.js';
 import type { SpanPainter, SpriteSpan } from './spans.js';
 

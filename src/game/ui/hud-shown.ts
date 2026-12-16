@@ -72,11 +72,6 @@ export class HudShown {
   playerGauge: GaugeValue = { framed: false, filled: undefined };
   /** The opponent's stamina gauge, as the game last drew it. */
   opponentGauge: GaugeValue = { framed: false, filled: undefined };
-  /**
-   * What the opponent's gauge segments show in the picture, which lags the gauge above (rule
-   * picture-holds-cells, see `RepaintBox`).
-   */
-  readonly opponentShown: SegmentState[] = gaugeSegments({ framed: false, filled: undefined });
 
   /** What each player's panel shows (a score appears when it is drawn, not when it is counted). */
   panels: Record<PanelName, PanelShown> = { first: blankPanel(), second: blankPanel() };

@@ -15,7 +15,6 @@ const SKIPPED = new Set([
   'instances',
   // What the whole-frame composition keeps between frames; the recording predates it
   // (renderer-initial-state.test.mjs checks the starting values).
-  'repaintBox',
   'spriteMemory',
   'playerOrigin',
   'streetScrolled',
@@ -24,7 +23,6 @@ const SKIPPED = new Set([
   // The HUD holds the tracked actors themselves; the recording numbers them by slot.
   'opponent',
   'previousOpponent',
-  'invalidated',
 ]);
 
 /** The renderer state that no longer exists: the composition's views, repaint rectangles, cache source and clip, and the profile of the two looks. */

@@ -1,7 +1,6 @@
 import type { Pose } from '../../actors/sheets.js';
 import type { EntityKind } from '../../entities/kinds.js';
 import type { Facing } from '../../entities/motion-rules.js';
-import { BYTE_MASK } from '../../encoding.js';
 import { SPRITE_ORIGIN } from '../../world/projection.js';
 
 /** An entity's picture is placed this many byte columns and rows (the sprite origin) from its position. */
@@ -21,8 +20,13 @@ export const SPRITE_DRAW_ORDER: readonly number[] = [
   LAUNCHED_SLOT,
 ];
 
-/** The union box with nothing in it: its left and top are past the picture, so any real rectangle widens it. */
-export const EMPTY_BOX = { left: BYTE_MASK, right: 0, top: BYTE_MASK, bottom: 0 } as const;
+/** A rectangle of the picture, in byte columns and lines; `right` and `bottom` are exclusive. */
+export interface TileRectangle {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
 
 /**
  * The player's origin correction, which is taken from its pose when its drawn pose changes and kept
