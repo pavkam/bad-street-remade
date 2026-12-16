@@ -21,7 +21,6 @@ import { SceneFrames } from './rendering/scene/frame.js';
 import { SceneSetup } from './rendering/scene/setup.js';
 import { Match } from './session/match.js';
 import type { GameHud } from './session/hud.js';
-import { ScreenLabels } from './ui/screen-labels.js';
 import type { PlayerSession } from './session/players.js';
 import type { PlayerScore } from './session/score.js';
 import type { HighScores } from './session/high-scores.js';
@@ -63,7 +62,6 @@ export class GameComponents {
   readonly entityAssets: EntityAssets;
   readonly entities: EntityPool;
   readonly camera = new StreetCamera();
-  readonly labels: ScreenLabels;
   readonly background: BackgroundWorld;
   readonly renderer: SceneRenderer;
   /** The players, score, purse, high scores and HUD; see Match. */
@@ -87,10 +85,7 @@ export class GameComponents {
     // arrives as a getter once it exists.
     const spriteRenderer = (): SpriteRenderer => this.spriteRenderer;
 
-    const labels = new ScreenLabels();
-
     this.renderer = new SceneRenderer({
-      labels,
       camera: this.camera,
       entities,
       get spriteRenderer(): SpriteRenderer {
@@ -107,7 +102,6 @@ export class GameComponents {
     this.input = new GameInput({ randomInteger: this.randomInteger });
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
     this.match = new Match({
-      labels,
       entities: this.entities,
       streets: this.streets,
       renderer: this.renderer,
@@ -115,7 +109,6 @@ export class GameComponents {
       input: this.input,
     });
     this.session = this.match.players;
-    this.labels = this.match.labels;
     this.purse = this.match.purse;
     this.score = this.match.score;
     this.highScores = this.match.highScores;
@@ -177,7 +170,6 @@ export class GameComponents {
     this.scenes = new SceneSetup({
       camera: this.camera,
       entities: this.entities,
-      labels: this.labels,
       renderer: this.renderer,
       session: this.session,
       stage: this.stage,

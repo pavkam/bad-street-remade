@@ -9,7 +9,6 @@ import { EdgeMaskTiles } from './edge-mask.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { StreetEntry } from './panorama.js';
 import { BackdropText } from '../../ui/backdrop-text.js';
-import type { ScreenLabels } from '../../ui/screen-labels.js';
 import { HudShown } from '../../ui/hud-shown.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
@@ -31,7 +30,6 @@ export interface SceneRendererParts {
   readonly entities: Pick<EntityPool, 'items'>;
   readonly spriteRenderer: Pick<SpriteRenderer, 'paintSprite'>;
   /** What the live glyphs of the screen's text read. */
-  readonly labels: ScreenLabels;
 }
 
 /** SceneRenderer holds what the scene keeps between frames: the street, the backdrop text, the sprite memory and the hit response. */
@@ -63,13 +61,11 @@ export class SceneRenderer {
   /** The frame shake the game requests, with the street-edge latch (see `HitResponse`). */
   readonly response = new HitResponse();
 
-  /** Whether the scene draws at all; the session turns it on once the HUD template is built. */
-  renderingEnabled = false;
   /** The tiles of the edge mask, and who held the prop. */
   readonly edgeMask = new EdgeMaskTiles();
 
   backgroundColor = 0;
   constructor(readonly parts: SceneRendererParts) {
-    this.backdrop = new BackdropText(parts.labels);
+    this.backdrop = new BackdropText();
   }
 }

@@ -4,7 +4,7 @@ import { ButtonSet } from './control-button.js';
 import type { RandomInteger } from '../random.js';
 
 /** The controls the player chose in the menu. */
-type InputDevice = 'keyboard' | 'joystick';
+export type InputDevice = 'keyboard' | 'joystick';
 
 /** The other device: the menu's third option switches between the two. */
 export function otherInputDevice(device: InputDevice): InputDevice {
