@@ -1,5 +1,5 @@
 import { moves } from './moves.js';
-import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
+import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
@@ -17,7 +17,9 @@ export class MotorcyclistActor extends EffectActor {
   override impactResponse(impact: Impact): ActionSelection {
     switch (impact) {
       case Impact.Light:
-        return this.select(this.impact.bind(this), 'impact:Light');
+        return this.select(this.impact.bind(this), 'impact:Light', {
+          interruption: Interruption.ByNothing,
+        });
       default:
         return super.impactResponse(impact);
     }
@@ -26,7 +28,6 @@ export class MotorcyclistActor extends EffectActor {
   protected *impact(): ActorSequence {
     const move = moves.impact;
 
-    this.state.actionMode = ActionMode.Locked;
     this.sound(move.impactCue);
     this.leaveAtScreenEdge(() => this.finishMotorcyclistImpact());
     yield this.presentFrame(move.flungFirst);

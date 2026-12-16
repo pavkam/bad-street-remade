@@ -7,6 +7,7 @@ import {
   type ActionSelection,
   ActorSignal,
   Impact,
+  Interruption,
   SpawnBehavior,
 } from '../action.js';
 import type { ActorSequence } from '../actor.js';
@@ -161,6 +162,12 @@ export class PlayerActor extends CombatantActor {
     return this.reactionMoves[name].bind(this.reactionMoves);
   }
 
+  /** A street without moves: the attack button knocks the player forward as it does an enemy. */
+  private *knockedForward(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
+    yield* forwardHitReaction(this);
+  }
+
   private attackMoveset(): {
     primary: () => ActorSequence;
     secondary: () => ActorSequence;
@@ -175,7 +182,7 @@ export class PlayerActor extends CombatantActor {
 
     if (level === null) {
       return {
-        primary: () => forwardHitReaction(this),
+        primary: () => this.knockedForward(),
         secondary: this.restoreAssetAndRefresh.bind(this),
         sweep: false,
         risingKick: false,

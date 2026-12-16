@@ -1,5 +1,5 @@
 import { moves } from './heart-moves.js';
-import { ActionMode, type ActionSelection } from '../action.js';
+import { type ActionSelection, Interruption } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 import type { ScriptSequence } from '../../scripting.js';
@@ -16,7 +16,9 @@ const MAXIMUM_PLAYER_HEALTH = 10;
 export class FlyingHeartActor extends EffectActor {
   /** A heart is only ever launched to be collected (the scalper's `SpawnBehavior.Collectable`). */
   override initialBehavior(): ActionSelection {
-    return this.select(this.collectableApproach.bind(this), 'spawn:Collectable');
+    return this.select(this.collectableApproach.bind(this), 'spawn:Collectable', {
+      interruption: Interruption.ByNothing,
+    });
   }
 
   /** The pickup bobs up and down until the player touches it (true) or the bobbing runs out. */
@@ -42,7 +44,6 @@ export class FlyingHeartActor extends EffectActor {
     const move = moves.collectableApproach;
 
     this.game.renderer.drawPropWithSingleLines();
-    this.state.actionMode = ActionMode.Locked;
     this.leaveAtScreenEdge(() => this.removeParticle());
 
     for (;;) {

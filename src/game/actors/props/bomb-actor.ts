@@ -1,5 +1,5 @@
 import { moves } from './bomb-moves.js';
-import { ActionMode, type ActionSelection, ActorSignal, Impact } from '../action.js';
+import { type ActionSelection, ActorSignal, Impact, Interruption } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 import { requiredAt } from '../../encoding.js';
@@ -18,7 +18,9 @@ export class BombActor extends EffectActor {
   override impactResponse(impact: Impact): ActionSelection {
     switch (impact) {
       case Impact.Knockback:
-        return this.select(this.bonusBounce.bind(this), 'impact:Knockback');
+        return this.select(this.bonusBounce.bind(this), 'impact:Knockback', {
+          interruption: Interruption.ByNothing,
+        });
       default:
         return super.impactResponse(impact);
     }
@@ -27,7 +29,7 @@ export class BombActor extends EffectActor {
   protected *bombFuse(): ActorSequence {
     const move = moves.bombFuse;
 
-    this.state.actionMode = ActionMode.Interruptible;
+    this.setInterruption(Interruption.ByAnything);
     this.game.renderer.drawPropWithSingleLines();
     this.leaveAtScreenEdge(() => this.removeParticle());
     yield this.presentFrame(move.drop);
@@ -49,7 +51,6 @@ export class BombActor extends EffectActor {
   protected *bonusBounce(): ActorSequence {
     const move = moves.bonusBounce;
 
-    this.state.actionMode = ActionMode.Locked;
     this.copyPlayerMotionDirection();
     this.award(move.scoreAward);
     this.leaveAtScreenEdge(() => this.removeParticle());

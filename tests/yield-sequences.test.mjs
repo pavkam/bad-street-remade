@@ -5,6 +5,7 @@ import { Facing } from '../dist/game/entities/motion-rules.js';
 import { COMBAT_MOVES } from '../dist/game/actors/shared/combat-moves.js';
 import { ScriptSignal } from '../dist/game/scripting.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
+import { Impact } from '../dist/game/actors/action.js';
 import { traceBehavior, traceDigest } from './adapters/yield-trace.mjs';
 import {
   finishComboReaction,
@@ -47,55 +48,66 @@ import {
 const SCENARIOS = {
   'transformed hit: curls, spins and gets up': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
   },
   'transformed hit: spins until stamina is gone': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [true, true], isStaminaDepleted: [true, true, false] },
   },
   'transformed hit: no curled variant free': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [true, false, true] },
   },
   'transformed hit: no transform variant free': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [false] },
   },
   'transformed hit: cannot restore, leaves': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [true, true, false] },
   },
   'transformed hit: a fatty struggles free': {
     preset: SpawnPreset.Fatty,
+    start: (actor) => actor.impactResponse(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [true, true] },
   },
   'transformed hit: a fatty lands without restoring': {
     preset: SpawnPreset.Fatty,
+    start: (actor) => actor.impactResponse(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [true, false] },
   },
   'lift: slammed': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
     scripted: { replaceAsset: [true, true], linkedCommandMatches: [true, true, true] },
   },
   'lift: a fatty struggles free': {
     preset: SpawnPreset.Fatty,
+    start: (actor) => actor.impactResponse(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
     scripted: { replaceAsset: [true, true] },
   },
   'lift: a fatty cannot restore': {
     preset: SpawnPreset.Fatty,
+    start: (actor) => actor.impactResponse(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
     scripted: { replaceAsset: [true, false] },
   },
   'lift: no held variant free': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
     scripted: { replaceAsset: [false] },
   },
@@ -183,6 +195,7 @@ const SCENARIOS = {
   },
   'combo: held until the link is ready, then pulled and pushed': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Combination),
     script: (actor) => heldComboReaction(actor),
     scripted: { repeat: [true, false, true, true, false], isStaminaDepleted: [true, false] },
   },
@@ -192,44 +205,54 @@ const SCENARIOS = {
   },
   'held strike: sways and lunges while stamina lasts': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.HeldStrike),
     script: (actor) => heldStrikeReaction(actor),
     scripted: { isStaminaDepleted: [true, false, false] },
   },
   'held strike: finishes with a skid': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.HeldStrike),
     script: (actor) => finishHeldStrikeReaction(actor),
   },
   'knockback: linked knockback slides while the link is active': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Knockback),
     script: (actor) => linkedKnockback(actor),
     scripted: { linkedActionActive: [true, true, false] },
   },
   'hit: low': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Low),
     script: (actor) => lowHitReaction(actor),
   },
   'hit: upper': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Upper),
     script: (actor) => upperHitReaction(actor),
   },
   'hit: forward': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Forward),
     script: (actor) => forwardHitReaction(actor),
   },
   'hit: stopped': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Stagger),
     script: (actor) => stoppedHitReaction(actor),
   },
   'hit: small': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Light),
     script: (actor) => smallHitReaction(actor),
   },
   'hit: airborne': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Airborne),
     script: (actor) => airborneHitReaction(actor),
   },
   'hit: linked': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.impactResponse(Impact.Linked),
     script: (actor) => linkedHitReaction(actor),
   },
   'hit: grounded and refreshed': {
@@ -238,6 +261,7 @@ const SCENARIOS = {
   },
   'knockback: bulldog times out': {
     preset: SpawnPreset.Bulldog,
+    start: (actor) => actor.impactResponse(Impact.Knockback),
     method: 'timeoutKnockback',
     scripted: { linkedActionActive: [true, false] },
   },
@@ -266,6 +290,7 @@ const SCENARIOS = {
   },
   'removal: a dead actor lies still, then is removed': {
     preset: SpawnPreset.MafiosoFromRight,
+    start: (actor) => actor.deathResponse(),
     script: (actor) => timedRemoval(actor),
     scripted: { repeat: [true, true, false] },
   },

@@ -42,7 +42,14 @@ const MAX_YIELDS = 400;
  * (the facing, the direction and the last selection) is in each recorded step instead. The digests
  * are recorded with this rule on the code that still had the methods.
  */
-const CYCLE_STEPS = new Set(['refreshAction', 'selectFacing', 'startSelection']);
+const CYCLE_STEPS = new Set([
+  'refreshAction',
+  'selectFacing',
+  'startSelection',
+  // The pins saw the write of the interruption as a field write, not as a call; the detailed
+  // record after the next call or yield still shows it.
+  'setInterruption',
+]);
 
 /**
  * The one-caller helpers that #597 step 2 writes into their callers. The detailed trace does not
@@ -168,6 +175,7 @@ export function traceBehavior({
   via,
   script,
   scripted = {},
+  start,
   occupy = [],
   random,
   setup,
@@ -238,6 +246,7 @@ export function traceBehavior({
           ),
           JSON.stringify(
             recordedNames(recordedVariants(recordedPoses(buttonsAsBytes(recorded), kind))),
+            withoutInterruption,
           ) ?? 'undefined',
         ]);
 
@@ -249,6 +258,11 @@ export function traceBehavior({
 
   if (via) {
     helper.player = proxy;
+  }
+
+  // The engine starts an action by its selection, which says what may interrupt it.
+  if (start) {
+    actor.setInterruption(start(actor).interruption);
   }
 
   const generator = script ? script(proxy) : helper[method].call(via ? helper : proxy);
@@ -298,6 +312,11 @@ function recordedIdentity(identity) {
 }
 
 /** The arguments of a call as they were recorded: the pose a linked anchor lines up with was the player's pose number. */
+/** A selection did not say what may interrupt it when the pins were recorded. */
+function withoutInterruption(key, value) {
+  return key === 'interruption' ? undefined : value;
+}
+
 function recordedArguments(name, args) {
   if (name === 'react') {
     // The options (setAside) did not exist when the pins were recorded: the reaction's test saved the action.

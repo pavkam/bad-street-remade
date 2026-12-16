@@ -57,12 +57,15 @@ export type ActionIdentity =
   | { readonly kind: 'input'; readonly buttons: ButtonSet }
   | { readonly kind: 'intent'; readonly name: string };
 export interface ActionPolicy {
+  /** What may interrupt the action once it starts; anything unless the selection says otherwise. */
+  readonly interruption?: Interruption;
   readonly acceptsRequest?: boolean;
   readonly facingOnRefresh?: Facing;
   /** The karate follow-up is allowed unless the linked action specifically blocks it. */
   readonly allowsLinkedFollowup?: boolean;
 }
 export interface ActionSelection extends ActionPolicy {
+  readonly interruption: Interruption;
   readonly allowsLinkedFollowup: boolean;
   readonly behavior: ActorActionBehavior;
   readonly identity: ActionIdentity;
@@ -109,10 +112,15 @@ export function sameIdentity(
     : left.kind === 'intent' && right.kind === 'intent' && left.name === right.name;
 }
 
-export enum ActionMode {
-  Interruptible = 0,
-  ForcedOnly = 1,
-  Locked = 2,
+/**
+ * What may interrupt the running action, from the most to the least. The order matters: a hit
+ * reaches an action that anything may interrupt and one that only hits may; a death waits for
+ * an action that nothing may interrupt.
+ */
+export enum Interruption {
+  ByAnything = 0,
+  ByHitsOnly = 1,
+  ByNothing = 2,
 }
 
 /**

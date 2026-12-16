@@ -1,6 +1,6 @@
 import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { EntityKind } from './kinds.js';
-import { ActionMode, LinkedState } from '../actors/action.js';
+import { Interruption, LinkedState } from '../actors/action.js';
 import { ActorDirection, BoundaryMode, Facing, type MotionUpdates } from './motion-rules.js';
 import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
@@ -69,7 +69,7 @@ export interface Entity {
    */
   direction: ActorDirection;
   horizontalDelta: number;
-  actionMode: ActionMode;
+  actionMode: Interruption;
   x: number;
   y: number;
   facing: Facing;
@@ -210,7 +210,7 @@ export class EntityPool {
     health: 0,
     direction: ActorDirection.Right,
     horizontalDelta: 0,
-    actionMode: ActionMode.Interruptible,
+    actionMode: Interruption.ByAnything,
     x: 0,
     y: 0,
     facing: Facing.Right,
@@ -266,7 +266,7 @@ export class EntityPool {
       actor.health = 0;
       actor.direction = ActorDirection.Right;
       actor.horizontalDelta = 0;
-      actor.actionMode = ActionMode.Interruptible;
+      actor.actionMode = Interruption.ByAnything;
       actor.x = 0;
       actor.y = 0;
       actor.facing = Facing.Right;
