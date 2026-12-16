@@ -3,10 +3,6 @@
     "rows": 400,
     "digest": "a9ec0bc66af9a4b7d0ccf3a2728f614795b7bdc4ff81944628ebcddc5153dd78"
   },
-  "stageLabels": {
-    "rows": 600,
-    "digest": "a7fe21225580c1ddd432c0c2fadeb7e895d97c86425b762a83f44c898dbb5d18"
-  },
   "menuSelections": [
     ["4", [1, 0, 1, 0, 49, 1, 0, 3, 49, 47]],
     ["14", [2, 1, 2, 1, 50, 1, 0, 3, 49, 47]],
@@ -21,10 +17,6 @@
     ["334", [1, 0, 1, 0, 49, 1, 0, 3, 49, 47]],
     ["1234", [2, 1, 2, 1, 50, 2, 1, 3, 50, 83]]
   ],
-  "opponentPanelVisible": {
-    "rows": 216,
-    "digest": "b12afba8ca5553f93c40c083a207135bb5336ca03e3b394a035d9e0d614c41b8"
-  },
   "controls": {
     "rows": 512,
     "digest": "475cbae9d0d566e81e7c811b35970d315130972a964fc1ed9477f89488c37b43"

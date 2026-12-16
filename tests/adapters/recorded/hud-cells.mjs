@@ -20,7 +20,8 @@ const SCENE_BACKGROUND = 6;
 const CELL_COUNT = (hudLayout.unassignedIndicator.row + 2) * Screen.tileColumns;
 
 /** The index of a glyph cell in the planes, row by row. */
-export const cellOf = ({ column, row }) => row * Screen.tileColumns + column;
+const cellOf = ({ column, row }) => row * Screen.tileColumns + column;
+
 /** The cells of the status panel's rows. */
 export const PANEL_CELLS = PANEL_ROWS * Screen.tileColumns;
 const numberTiles = (value, cells) => fontTiles(numberText(value, cells));

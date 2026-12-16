@@ -14,7 +14,7 @@ const STREET_INK = 7;
 const STREET_FIRST_CELL = 184;
 
 /** The cells of the row in the planes. */
-export const EDGE_ROW = { first: 120, cells: 40 };
+const EDGE_ROW = { first: 120, cells: 40 };
 
 const load = SceneSetup.prototype.loadSceneResourceAndResetViewport;
 
