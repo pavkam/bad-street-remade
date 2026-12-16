@@ -179,7 +179,7 @@ not re-record the original.
 `npm run prepare:archive -- <directory>` makes a prepared archive: a clone of the tag whose revision and seven original
 files are checked, with its packages installed and the reference built. `npm run verify:archive -- --archive <directory>`
 builds this tree and runs, against that archive, the title and splash pixels, the street camera and its artwork, the street
-hit cues and end gates and both cue recordings (all 23 cues, every phrasing step): the steps `verify:reference` runs
+hit cues and end gates, the high-score name entry (recorded again and equal to `tests/fixtures/name-entry.json`) and both cue recordings (all 23 cues, every phrasing step): the steps `verify:reference` runs
 first, from the same list (`tools/reference/archive.mjs`), so that a tool fault shows before the long replays.
 
 `npm run verify:reference` builds two temporary copies with their own lockfiles (the working tree
