@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { gamePalette } from '../tools/build/game-palette.mjs';
 import palette from '../dist/game/rendering/compiled-palette.js';
-import { Ink } from '../dist/game/rendering/palette.js';
+import { GameParameters } from '../dist/game/parameters.js';
 
 const file = JSON.parse(readFileSync('assets/graphics/palette.json', 'utf8'));
 
@@ -12,12 +12,13 @@ test('the game draws with the 256 colours of the palette file', async () => {
   assert.deepEqual([...palette.colours], await gamePalette(process.cwd()));
 });
 
-test('the named colours are the first sixteen entries of the palette file, in its order', () => {
+test('the colours the game paints itself are those the palette file names so', () => {
+  const { ground, stageGround, text, highlight } = GameParameters.colours;
+
   assert.deepEqual(
-    Object.keys(Ink),
-    file.colours.slice(0, 16).map(({ name }) => name),
+    [ground, stageGround, text, highlight].map((index) => file.colours[index].name),
+    ['blue', 'darkGrey', 'yellow', 'white'],
   );
-  assert.deepEqual(Object.values(Ink), [...Array(16).keys()]);
 });
 
 test('the transparent index is the one the file states, and shows black', () => {

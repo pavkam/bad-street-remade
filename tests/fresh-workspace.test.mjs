@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { Ink } from '../dist/game/rendering/palette.js';
+import { GameParameters } from '../dist/game/parameters.js';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
@@ -22,7 +22,7 @@ const DEAD_VALUES = ['camera.phaseUnits', 'renderer.backgroundColor'];
 function builtGame() {
   const game = new GameComponents({ randomInteger: () => 0 });
 
-  game.beginScreen(Ink.blue);
+  game.beginScreen(GameParameters.colours.ground);
 
   return game;
 }
@@ -52,7 +52,7 @@ test('the scene setup after the session screen leaves the same state with or wit
   const game = builtGame();
 
   game.renderer.resetSceneRendererState();
-  game.beginScreen(Ink.blue);
+  game.beginScreen(GameParameters.colours.ground);
   game.renderer.hudShown.reset();
 
   assert.deepEqual(workspaceStateOf(game), afterResetThenInit);

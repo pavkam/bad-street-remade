@@ -8,7 +8,6 @@ import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { GameParameters } from '../parameters.js';
 import { stageComplete, stageStart, timeBonus } from '../ui/screen-text.js';
-import { Ink } from '../rendering/palette.js';
 import { LEAVE_KEY } from '../input/controls.js';
 
 /**
@@ -27,7 +26,7 @@ export function showStageCard(state: Pick<GameComponents, 'renderer' | 'session'
     number: session.active.stageNumber,
   };
 
-  renderer.showText(stageStart(session.active.stageNumber), Ink.yellow);
+  renderer.showText(stageStart(session.active.stageNumber), GameParameters.colours.text);
 
   return true;
 }
@@ -93,7 +92,7 @@ export class StagePlay {
   private async enterStage(): Promise<FlowStep> {
     this.game.boundary(GameBoundary.StageSetup);
     this.state.hud.showPlayerTurnLabel();
-    this.state.beginScreen(Ink.blue);
+    this.state.beginScreen(GameParameters.colours.ground);
 
     if ((await this.startDueStreet()) === 'to-menu') {
       return 'to-menu';
@@ -164,7 +163,7 @@ export class StagePlay {
 
   /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
   private async setUpStageScene(street: Street): Promise<FlowStep> {
-    this.state.beginScreen(Ink.darkGrey);
+    this.state.beginScreen(GameParameters.colours.stageGround);
     const entryColumn = this.state.background.enterStreet(street);
 
     this.state.stage.advanceEncounters();
@@ -329,10 +328,13 @@ export class StagePlay {
 
   /** Show the stage-complete banner and the time bonus; 'to-menu' when a key skips the wait. */
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
-    this.state.renderer.showText(stageComplete, Ink.yellow);
+    this.state.renderer.showText(stageComplete, GameParameters.colours.text);
 
     if (this.state.session.clock.secondsRemaining !== 0) {
-      this.state.renderer.showText(timeBonus(this.state.renderer.hudShown.clockText()), Ink.yellow);
+      this.state.renderer.showText(
+        timeBonus(this.state.renderer.hudShown.clockText()),
+        GameParameters.colours.text,
+      );
     }
 
     // The bar is drawn when the lives change, as in the original. In play it already shows them; the
@@ -350,7 +352,7 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    this.state.beginScreen(Ink.blue);
+    this.state.beginScreen(GameParameters.colours.ground);
 
     return 'continue';
   }

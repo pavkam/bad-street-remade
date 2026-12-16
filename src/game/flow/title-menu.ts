@@ -2,7 +2,6 @@ import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
-import { Ink } from '../rendering/palette.js';
 import { otherInputDevice } from '../input/controls.js';
 import { menuKey } from '../ui/menu-options.js';
 import type { SessionMode } from '../session/players.js';
@@ -43,7 +42,7 @@ export class TitleMenu {
     state.session.playGame(this.players);
 
     state.session.selectStartingStage(this.street);
-    state.beginScreen(Ink.blue);
+    state.beginScreen(GameParameters.colours.ground);
     state.hud.showHighScoreLeader();
 
     for (;;) {
@@ -71,7 +70,7 @@ export class TitleMenu {
     // The menu shows a JOYSTICK choice, but the browser game reads the keyboard for both.
     state.renderer.showText(
       menu({ street: this.street, players: this.players, controls: state.input.inputDevice }),
-      Ink.yellow,
+      GameParameters.colours.text,
     );
   }
 

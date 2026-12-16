@@ -1,7 +1,7 @@
 import { numberText, textWidth } from './font.js';
 import { STAGE_NUMBER_CELLS } from './hud-layout.js';
 import { MENU_OPTIONS_IN_ORDER, menuKey, type MenuOptionName } from './menu-options.js';
-import { Ink, type SceneColor } from '../rendering/palette.js';
+import { GameParameters } from '../parameters.js';
 import { SCORE_PLACES } from '../session/score-value.js';
 import { Screen } from '../rendering/screen.js';
 
@@ -13,11 +13,11 @@ export interface ScreenLine {
   readonly row: number;
   readonly text: string;
   /** The colour it is drawn in, where it is not the screen's usual one. */
-  readonly colour?: SceneColor;
+  readonly colour?: number;
 }
 
 /** The only place that spells a position as a column and a row; every screen below states a rule or a named exception. */
-function line(column: number, row: number, text: string, colour?: SceneColor): ScreenLine {
+function line(column: number, row: number, text: string, colour?: number): ScreenLine {
   return colour === undefined ? { column, row, text } : { column, row, text, colour };
 }
 
@@ -82,7 +82,7 @@ export interface MenuChoices {
 export function menu({ street, players, controls }: MenuChoices): ScreenLine[] {
   return [
     // Exception: the title is white where the rest is yellow.
-    line(MENU_TITLE.column, MENU_TITLE.row, 'BAD STREET BRAWLER', Ink.white),
+    line(MENU_TITLE.column, MENU_TITLE.row, 'BAD STREET BRAWLER', GameParameters.colours.highlight),
     ...menuOption('stage', `STAGE ${String(street)}`),
     ...menuOption('players', `${String(players)} PLAYER${players === 1 ? '' : 'S'}`),
     ...menuOption('controls', controls === 'keyboard' ? 'KEYBOARD' : 'JOYSTICK'),

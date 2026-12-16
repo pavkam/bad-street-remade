@@ -5,7 +5,6 @@ import { GameComponents } from '../dist/game/components.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { scoreOf } from './adapters/session-probe.mjs';
 import { street as authored, streetById } from '../dist/game/streets/street.js';
-import { Ink } from '../dist/game/rendering/palette.js';
 import { ORIGINAL_EGA_PALETTE, RGBI_RGB } from './adapters/ega-registers.mjs';
 
 test('street lookup returns authored definitions and preserves startup metadata', () => {
@@ -41,13 +40,13 @@ test('street lookup returns authored definitions and preserves startup metadata'
   }
 });
 
-test('named scene colors match the actual game palette rather than standard BIOS slots', () => {
+test('the game colors match the actual game palette rather than standard BIOS slots', () => {
   const colors = [
-    [Ink.magenta, 0xaa00aa],
-    [Ink.green, 0x00aa00],
-    [Ink.darkGrey, 0x555555],
-    [Ink.lightGrey, 0xaaaaaa],
-    [Ink.lightCyan, 0x55ffff],
+    [4, 0xaa00aa],
+    [5, 0x00aa00],
+    [11, 0x555555],
+    [12, 0xaaaaaa],
+    [15, 0x55ffff],
   ];
 
   for (const [slot, rgb] of colors) {

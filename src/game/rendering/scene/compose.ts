@@ -4,7 +4,7 @@
  * screen, then every entity's sprite over them in draw order. Only the
  * player's origin correction, which `renderer.ts` keeps, comes from earlier frames.
  */
-import { Ink } from '../palette.js';
+import { GameParameters } from '../../parameters.js';
 import { Screen, unitsToPicture } from '../screen.js';
 import { PLAYER_SLOT } from '../../entities/entity-slots.js';
 import { ActorSize, isSize } from '../../entities/street-room.js';
@@ -217,7 +217,7 @@ export function composePicture(
   const { street } = renderer;
   const { picture } = layers;
 
-  fillLines(picture, 0, Screen.panelHeight, Ink.blue);
+  fillLines(picture, 0, Screen.panelHeight, GameParameters.colours.ground);
   paintHud(renderer, sprites, picture);
 
   if (street === undefined) {
