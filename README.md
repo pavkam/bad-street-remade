@@ -27,9 +27,19 @@ npx playwright install chromium --only-shell
 npm run test:e2e:browser
 ```
 
-`verify` checks types, lint, formatting, native behavior and gameplay replays. To run only the controller replays, use `npm run test:scenes`. The [Chromium suite](tests/browser-e2e/README.md) drives the shipped page through a Stage 1 fight worth 225 points, exit and restart, a 22-column walk across the skyline, and menu-selected walks and attacks on Stages 2 and 3.
+Which command when:
 
-GitHub Actions runs `npm run verify`, the Chromium suite and the reference run on every push and pull request.
+| Command                    | When                                                     | What it compares                                                                                      | Time        |
+| -------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------- |
+| `npm run check:rules`      | after every edit of the game                             | every recorded tape, once: state, random requests, clock, speaker and the original's sound, no pixels | 3 s         |
+| `npm run verify`           | before every commit                                      | types, lint, format, all tests, and a sample of the pictures (one street, one screen, both profiles)  | about 1 min |
+| `npm run check:pictures`   | changes of `src/game/rendering`, assets and poses; CI    | every picture of every recording in both profiles against the original (the same tests with pixels)   | about 1 min |
+| `npm run check:tools`      | changes of `tools/` or `tests/adapters`                  | the tests of `tools/compare-builds.mjs`                                                               | about 1 min |
+| `npm run verify:reference` | the recordings or the original evidence; behind the lock | the original itself, re-recorded, and the candidate against it (`verify:candidate` is a part of it)   | 20 minutes  |
+
+`npm run test:scenes` runs the rules replays alone with the karate tape. The [Chromium suite](tests/browser-e2e/README.md) drives the shipped page through a Stage 1 fight worth 225 points, exit and restart, a 22-column walk across the skyline, and menu-selected walks and attacks on Stages 2 and 3.
+
+GitHub Actions runs `npm run verify`, `npm run check:pictures`, the Chromium suite and the reference run on every push and pull request.
 
 Each [controller replay](tests/replays/scenarios.mjs) records its starting state and the frame of every key press or release. All ten streets have opening and ending coverage in both graphics modes. The routes exercise attacks, mutually exclusive bomb and extra-life drops, death, checkpoint restart, the time bonus and the order of later levels, including Level 10 looping to variant 6.
 
@@ -79,7 +89,7 @@ The candidate replays the reference inputs and compares its output to the captur
 
 Both play the same fighters, crowds, thrown objects and street openings with the same random numbers and a random input script, while seven random interventions per run hit entities with any impact (lifts, knockbacks, transformations, links) or signal, free their slots in the middle of a script, run their timers out or kill them; every spawn preset and behavior is also killed at several updates.
 
-It prints the first differing update and fields of the first differing scenarios and exits 1 when any differ (about 6,500 scenarios). Use it for refactorings of the actors, which must change nothing: `tests/compare-builds.test.mjs` shows that it turns red when a transformed actor stops saving or restoring its artwork.
+It prints the first differing update and fields of the first differing scenarios and exits 1 when any differ (about 6,500 scenarios). Use it for refactorings of the actors, which must change nothing: `tests/tools/compare-builds.test.mjs` (`npm run check:tools`) shows that it turns red when a transformed actor stops saving or restoring its artwork.
 
 When a change redefines the unit of an entity field (`projectedX` counted in another unit), `--new-unit projectedX=2` divides that field of the new build by 2 before comparing, so the field stays in the comparison and a wrong position still differs.
 

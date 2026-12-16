@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { drawsOf } from './replays/frame-record.mjs';
+import { compared, PROFILES } from './replays/picture-mode.mjs';
 import { stageCountCases } from './replays/stage-count-cases.mjs';
 import { replayStageCount } from './replays/stage-count.mjs';
 
@@ -14,14 +15,12 @@ const fixture = JSON.parse(
 );
 
 for (const spec of stageCountCases) {
-  for (const graphics of ['cga', 'ega']) {
+  for (const graphics of PROFILES) {
     test(`stage count ${spec.id} (${graphics}) is the original's`, async () => {
       const original = fixture[`${spec.id}/${graphics}`];
       const played = await replayStageCount(spec, graphics, drawsOf(original.random));
 
-      assert.deepEqual(played.holds, original.holds);
-      assert.deepEqual(played.intervals, original.intervals);
-      assert.equal(played.renders, original.renders);
+      assert.deepEqual(compared(played), compared(original));
     });
   }
 }

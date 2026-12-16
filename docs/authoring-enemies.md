@@ -9,6 +9,12 @@ from the real code or from them:
 - [`tests/authoring-trial.test.mjs`](../tests/authoring-trial.test.mjs): a "charger" family on the
   mafioso's poses, and a one-enemy street that spawns it, played through `BadstrGame` itself.
 
+Two families are written out in `src/examples/`: the Stomper ([`stomper.ts`](../src/examples/stomper/stomper.ts), 112 lines:
+five pictures, two moves, one hit and one sound of its own, put on the promenade street and played by
+[`tests/stomper-enemy.test.mjs`](../tests/stomper-enemy.test.mjs)) is the smallest whole one; the Lurker
+([`lurker.ts`](../src/examples/lurker/lurker.ts)) adds a thrown thing, its own start and a page. Read the Stomper
+first: what follows says what each part of it is.
+
 ## Terms
 
 - **Entity and slot.** What the game draws and updates is an entity in one of **five slots**
@@ -22,31 +28,57 @@ from the real code or from them:
 - **Hit.** A named attack reach and effect (`InteractionDefinition`).
 - **Units.** Distance is in world units (`src/game/world/projection.ts`; x runs 0..511 and wraps, y 0..255; two units to a shipped bitmap pixel): positions, a pose's anchor, hurt box and picture measures, a hit's `near`/`far`, `horizontalPlayerDistance()`, a street's `enemyReach`, a step's `speed` (units per update; the mafioso walks at 3.75, the charger at 7). Time is in updates (fifty a second) for `hold`, and in seconds for an enemy's `timeoutSeconds` and a street's `timeLimitSeconds` (`src/game/units.ts`).
 
+## Where a family of your own lives
+
+Nothing of a family of your own is added to the shipped folders. By the example of the Stomper and the Lurker:
+
+```text
+src/examples/<name>/<name>.ts          make<Name>(pictures, sounds): ActorFamily, the actor class inside it
+src/examples/<name>/street.ts          a street scenario that takes the family's cast (the streets guide)
+examples/<name>/pictures/<folder>/*.bmp   one bitmap per picture, the folder is the sheet's name
+examples/<name>/sounds/*.score             one file per cue of its own, and optionally instruments.patches
+tests/<name>-enemy.test.mjs            readPictureFolder + readSoundFolder, make<Name>, play it
+```
+
+The family is a function of its decoded pictures and compiled sounds, because the sheet reads the size of
+each bitmap while it is built; the actor class and the moves (data that names poses) stand inside it for the
+same reason. The spawn it registers is a constant of the module (`STOMPER_SPAWN`), because a street's cast must
+hold that very object (section 6): `STOMPER_CAST = { entries: { right: STOMPER_SPAWN } }`.
+
 ## Imports
 
 The sources are listed below; tests import the same modules from the built `dist/` tree, and code in `src/` imports them relatively:
 
-| Name                                                                   | Module                                 |
-| ---------------------------------------------------------------------- | -------------------------------------- |
-| `FAMILIES`, `ActorFamily`                                              | `src/game/actors/families.ts`          |
-| `rolesOf`, `interactionsOf`, `sheetsOf` (the tables a list makes)      | `src/game/actors/family-tables.ts`     |
-| `checkFamilies` (what is an error, and what its message says)          | `src/game/actors/family-checks.ts`     |
-| `EffectActor` (the base of things that are not fighters: a projectile) | `src/game/actors/effect.ts`            |
-| `ENTER_FROM_RIGHT`, `ENTER_FROM_LEFT`, `ENTER_AT_OWNER`                | `src/game/entities/entry.ts`           |
-| `ArtworkVariant`                                                       | `src/game/entities/artwork-rules.ts`   |
-| `CombatantActor`                                                       | `src/game/actors/combatant.ts`         |
-| `Impact`, `SpawnBehavior`, `Interruption`, `ActionSelection`           | `src/game/actors/action.ts`            |
-| `standardWalk`, `standardExit`, `fourFrameExit`                        | `src/game/actors/combat/locomotion.ts` |
-| `step`                                                                 | `src/game/actors/shared/frames.ts`     |
-| `EntityKind`                                                           | `src/game/entities/kinds.ts`           |
-| `Facing`                                                               | `src/game/entities/motion-rules.ts`    |
-| `ENTITY_CAPACITY`                                                      | `src/game/entities/entity-slots.ts`    |
-| `GameComponents`                                                       | `src/game/components.ts`               |
-| `BadstrGame`, `GameEnvironment`                                        | `src/game/controller.ts`               |
+| Name                                                                               | Module                                               |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `FAMILIES`, `ActorFamily`                                                          | `src/game/actors/families.ts`                        |
+| `rolesOf`, `interactionsOf`, `sheetsOf` (the tables a list makes)                  | `src/game/actors/family-tables.ts`                   |
+| `checkFamilies` (what is an error, and what its message says)                      | `src/game/actors/family-checks.ts`                   |
+| `EffectActor` (the base of things that are not fighters: a projectile)             | `src/game/actors/effect.ts`                          |
+| `ENTER_FROM_RIGHT`, `ENTER_FROM_LEFT`, `ENTER_AT_OWNER`, `ActorSpawn`, `EnemyCast` | `src/game/entities/entry.ts`                         |
+| `ActorSequence` (what a behaviour generator returns), `Starts`                     | `src/game/actors/actor.ts`                           |
+| `poseSheet`, `ReactionRole`                                                        | `src/game/actors/shared/pose-sheet.ts`               |
+| `SoundCueId`                                                                       | `src/game/audio/sound-cues.ts`                       |
+| `BuiltSounds` (the compiled sound folder)                                          | `src/game/audio/cue-book.ts`                         |
+| `requiredNamed`                                                                    | `src/game/encoding.ts`                               |
+| `IndexedBitmap`, `pictureRecord` (the page's pictures as a record)                 | `src/resources.ts`                                   |
+| `readPictureFolder`, `readSoundFolder` (Node: tests)                               | `tools/picture-folder.mjs`, `tools/sound-folder.mjs` |
+| `ArtworkVariant`                                                                   | `src/game/entities/artwork-rules.ts`                 |
+| `CombatantActor`                                                                   | `src/game/actors/combatant.ts`                       |
+| `Impact`, `SpawnBehavior`, `Interruption`, `ActionSelection`                       | `src/game/actors/action.ts`                          |
+| `standardWalk`, `standardExit`, `fourFrameExit`                                    | `src/game/actors/combat/locomotion.ts`               |
+| `step`                                                                             | `src/game/actors/shared/frames.ts`                   |
+| `EntityKind`                                                                       | `src/game/entities/kinds.ts`                         |
+| `Facing`                                                                           | `src/game/entities/motion-rules.ts`                  |
+| `ENTITY_CAPACITY`                                                                  | `src/game/entities/entity-slots.ts`                  |
+| `GameComponents`                                                                   | `src/game/components.ts`                             |
+| `BadstrGame`, `GameEnvironment`                                                    | `src/game/controller.ts`                             |
 
 **Lint.** Code in `src/` is held to `npm run verify`'s ESLint: every function and method states its return type (a behaviour generator returns `ActorSequence`, `initialBehavior` and the responses `ActionSelection`), every `if`/`for` has braces, a blank line stands between a block and the statement after it, and imports are type-only where they are only types, their named members sorted inside the braces. `npx eslint --fix` mends the blank lines and the sorting; for the rest it names the rule.
 
 ## Files an enemy touches
+
+This is where the shipped enemies live. A family of your own touches none of these files (see "Where a family of your own lives").
 
 | What                                | File                                                                                                                                                                | Kind             |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
@@ -94,8 +126,10 @@ renderer draws artScale 1 only for now and refuses a sheet with another, with an
 A pose is an object: `sheet.poses.WalkWide` is the mafioso's, with its picture, anchor, hurt box and drawn size. A step shows exactly that object, wherever the actor's own sheet is.
 
 A sheet that takes part in the shared hit reactions declares which of its poses plays each
-`ReactionRole` (`stance`, `walkSecond`, `walkThird`, `walkFourth`, `recoil`, `grounded`, `reel`, `head`,
-`flinch`) as the third argument of `poseSheet`; the shared moves name the role and `poseOf`
+`ReactionRole`, as the third argument of `poseSheet`. A fighter (a `CombatantActor`) needs eight: `stance`,
+`walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head` and `flinch` (several roles may name the same pose);
+`walkFourth` only when its walk has four poses; the other roles belong to thrown things, the scalper and the
+motorcyclist (`ReactionRole` in `pose-sheet.ts`). The shared moves name the role and `poseOf`
 resolves it on the actor's own sheet (`tests/reaction-slots.test.mjs` lists them per sheet). A step shows a
 pose (`poses.WalkWide`), or a role (`'recoil'`), which is the pose the actor's own sheet gives that part; a pose of another sheet is simply that sheet's pose (the fight cloud drawings are on a shared sheet in `sheets.ts`, `sharedSheets`). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it by naming the kind whose sheet it wears (`sheet: EntityKind.Mafioso` in its `kinds` entry), which gives it that sheet's poses and reaction poses.
 
@@ -104,7 +138,7 @@ sprite budget region and how far it hangs above the street line (`hangsAbove`, i
 
 ### Bringing your own pictures
 
-A new enemy with new pictures brings its sheet and its bitmaps itself; nothing in `sheets.ts`, `resources.ts` or the sprite budget is edited. From [`tests/hopper-enemy.test.mjs`](../tests/hopper-enemy.test.mjs), with the bitmaps in a folder of the family's own (`tests/assets/hopper/hopper/*.bmp`, `tests/assets/hopper/spark/*.bmp`, the test art the Hopper is drawn from):
+A new enemy with new pictures brings its sheet and its bitmaps itself; nothing in `sheets.ts`, `resources.ts` or the sprite budget is edited. The Stomper's five pictures are `examples/stomper/pictures/stomper/{stand,walk,stomp,hurt,down}.bmp`, and its sheet names five poses for the eight roles (`Hurt` is `recoil`, `reel`, `head` and `flinch`). A pose with the figure's numbers: `{ anchor: 20, hurt: { near: 8, far: 30, floor: 24, ceiling: 80 } }` is a 40-unit-wide picture whose origin is its middle and whose body is a little narrower and lower than the picture. From [`tests/hopper-enemy.test.mjs`](../tests/hopper-enemy.test.mjs), with the bitmaps in a folder of the family's own (`tests/assets/hopper/hopper/*.bmp`, `tests/assets/hopper/spark/*.bmp`, the test art the Hopper is drawn from):
 
 ```js
 const pictures = await readPictureFolder('tests/assets/hopper'); // tools/picture-folder.mjs: every .bmp below it, decoded, by name ('hopper/stand.bmp')
@@ -121,7 +155,13 @@ const HOPPER = {
 - A kind has `poses` (its own sheet) **or** `sheet` (the name of the kind whose sheet it wears), never both. The shipped sheets keep their kinds and are the same objects in every game.
 - A sheet that the shared hit reactions and the standard exit play must declare the reaction roles (section 1): `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head`, `flinch`. A kind that lacks one throws, naming it, the first time the reaction runs.
 - The family's `pictures` are exactly the bitmaps its own sheets name. A pose whose picture is missing, a picture no pose names and a picture named like a shipped one are errors that name the sheet and the file when the game is built (`checkFamilies`).
-- Bitmaps are 8-bit indexed with the sprite's 16-colour palette, colour 0 transparent, like the shipped ones.
+- Bitmaps are 8-bit indexed BMPs with the 16-colour palette of the shipped sprites, which is the EGA's in its usual order
+  (0 black, 1 blue, 2 green, 3 cyan, 4 red, 5 magenta, 6 brown, 7 light grey, 8 dark grey, 9 light blue ... 14 yellow, 15 white),
+  and colour 0 is transparent, like the shipped ones. Draw with any editor that keeps an indexed palette, or copy the 118-byte
+  header (it holds that palette) of a shipped or example bitmap and write the pixels after it, rows from the bottom up, each row
+  padded to four bytes. **Crop every bitmap to its opaque pixels**: touch all four edges, because the picture's size is its
+  bitmap's (section 1, "What the bitmaps can and cannot tell"). One pixel is two world units, so the 40 x 76 unit Stomper is a
+  20 x 38 pixel bitmap; the table of artwork variants speaks in units (`LowerLeft` fits up to 42 x 82 units, 21 x 41 pixels).
 - In Node (a test), `readPictureFolder(directory)` gives the decoded bitmaps. In the page see [A page of your own](#a-page-of-your-own) below: one command bundles it.
 
 ### Bringing your own sounds
@@ -135,7 +175,7 @@ sounds: {
 },
 ```
 
-and a move or behaviour asks for it as for any cue: `this.sound('lurker-pounce')`. `checkFamilies` stops on a cue named like a shipped one or another family's, on a score whose name is not the cue's, on a `like` that is not a shipped cue and on an instrument that takes a shipped one's name. In Node (a test) `readSoundFolder(directory)` (`tools/sound-folder.mjs`) compiles the folder; in the page it is `import sounds from 'badstr:sounds:<name>'`, compiled when the page is built. The shipped cues, their order and their scores do not change (`tests/family-sounds.test.mjs`).
+The smallest cue is [`examples/stomper/sounds/stomper-thud.score`](../examples/stomper/sounds/stomper-thud.score), 14 lines: `cue stomper-thud`, one phrase of notes whose steps add up to one of the supported lengths (1, 2, 3, 4, 6, 7, 8, 9, 12, 18, 24, 36, 48 or 72; `C2/3 G1/9` is 12), and the three tracks the sound has (a voice that stays silent is a track of `stop` alone). A phrase needs no `@instrument` (the cue then plays with no glide or vibrato); the shipped instruments are in `assets/music/instruments.patches`, and the notation is the one of [assets/music/README.md](../assets/music/README.md). A move or behaviour asks for the cue as for any cue: `this.sound('lurker-pounce')`. `checkFamilies` stops on a cue named like a shipped one or another family's, on a score whose name is not the cue's, on a `like` that is not a shipped cue and on an instrument that takes a shipped one's name. In Node (a test) `readSoundFolder(directory)` (`tools/sound-folder.mjs`) compiles the folder; in the page it is `import sounds from 'badstr:sounds:<name>'`, compiled when the page is built. The shipped cues, their order and their scores do not change (`tests/family-sounds.test.mjs`).
 
 ### A page of your own
 
@@ -233,7 +273,7 @@ Pose anchors, hurt boxes and drawn sizes are world units too, whatever resolutio
 | `timeoutSeconds`            | seconds, in multiples of 0.32                                                       | An enemy's timer counts down once every 16 updates, so a time that is not a whole number of those steps (`0.32 s` = 16 of 50 updates) is refused with an error that says so (`GameParameters.entities.timeoutStepUpdates`). The shipped ones are 4.8, 6.4, 9.6, 12.8, 25.6 and 28.8 seconds. |
 | `enemyReach` of the street  | world units                                                                         | How near the player must be before a shipped enemy acts on it (`isPlayerWithinStageReach()`; `isPlayerWithinMarginalReach()` adds 16). An enemy of your own may use it or its own distance (`horizontalPlayerDistance()`).                                                                   |
 
-A move is a named list of steps. `step(pose, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `ShiftedFrame`s. In the examples `poses` is the sheet's poses (`import { sheet } from '.../actors/mafioso/poses'; const poses = sheet.poses`), and `step` comes from `src/game/actors/shared/frames.ts`. From
+A move is a named list of steps. `step(pose, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `ShiftedFrame`s. In the examples `poses` is the sheet's poses (`import { sheet } from '.../actors/mafioso/poses'; const poses = sheet.poses`), and `step` comes from `src/game/actors/shared/frames.ts`. A family with pictures of its own has no sheet at module level: it builds the sheet in its `make...` function and writes its moves there, after it (`const poses = sheet.poses; const MOVES = { walk: ..., stomp: ... }` in the Stomper). From
 `src/game/actors/mafioso/moves.ts`:
 
 ```ts
@@ -562,7 +602,7 @@ new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
   variant and the kind whose pose sheet it shows (`sheet`, itself when absent).
 - **Preset.** `spawns` is keyed by preset name; `ActorSpawn` has the kind, starting health, entry
   position and facing, and `timeoutSeconds` (counted by the engine in steps of sixteen updates, so a multiple of 0.32 s; `ActorSpawn` in `entities/entry.ts`) for actors with a
-  timer. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow.
+  timer. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow. Write the spawn as a constant of the module before the family (`STOMPER_SPAWN`) and the cast from it (`STOMPER_CAST = { entries: { right: STOMPER_SPAWN } }`); reading it back as `family.spawns[PRESET]` is typed as possibly missing. A street takes the cast as an argument and spawns it with `yield scene.spawn(cast, 'Stomper', { from: 'right' })` (the promenade of `src/examples/promenade/street.ts` takes an optional cast for its opening stretch; [docs/authoring-streets.md](authoring-streets.md) describes `spawn` and the stretches of a street).
 - **Leaving.** A `CombatantActor` that is not told otherwise walks off to the left when its timer runs out (`standardExit`); a family overrides `timeoutResponse` only to leave another way.
 - **Constructor.** `GameComponents(randomInteger?, { streets?, families? })`, and `BadstrGame`
   takes the same two as `GameEnvironment.streets` and `GameEnvironment.families`. The defaults are
@@ -604,7 +644,7 @@ const entered = play.until(() => play.present(BRAWLER_KIND)); // updates it took
 A stage offers `entities` (the five slots), `player`, `withKind(kind)`, `present(kind)`, `first(kind)`, `blow(kind, impact)`,
 `timeout(kind)`, `update(n)`, `until(done, limit)` and `game` (the `GameComponents`, for `game.actors.get(slot)` and the rest). Both
 examples above are used as written by the two worked tests. To play a whole game with your families,
-give `BadstrGame` `{ streets, families }`; `runSession(graphics, onBoundary, { streets, families })` in `tests/adapters/street-game-fixture.mjs` runs it on a bounded clock and calls `onBoundary(name, game)` at `menu.ready` (press `Digit4`, `'4'` to start), `stage.setup` (set `game.components.session.active` to `{ streetId, checkpoint, completionCountdown: 250, stageNumber }`: without a countdown the game replaces your street with street 6), `stage.enter` and `stage.frame.after` (once per frame; return `true` to end the session).
+give `BadstrGame` `{ streets, families }`; `runSession(graphics, onBoundary, { streets, families })` in `tests/adapters/street-game-fixture.mjs` runs it on a bounded clock and calls `onBoundary(name, game)` at `menu.ready` (press `Digit4`, `'4'` to start), `stage.setup` (`enterAuthoredStreet(name, game, { streetId, checkpoint })` of the same file presses the key and sets `game.components.session.active` up for your street: its `streetId`, `checkpoint`, a `completion` of `completionOfByte(250)` and a `stageNumber`; without that completion the game replaces your street with street 6), `stage.enter` and `stage.frame.after` (once per frame; return `true` to end the session).
 
 ### Testing your enemy
 
@@ -623,7 +663,7 @@ A test for "stands the first blow, falls to the second, burrows away on a timeou
 does all three.
 
 Assert on state, not on the implementation: the enemy moved, the hit descriptor reached the player,
-health fell, the role became undefined (a free slot has none), the pose it shows (`shownPose`) is the one its step named. Positions
+health fell (`stage.player.health`; `stage.player.blow.by !== undefined` says a hit has landed on the player), the role became undefined (a free slot has none), the pose it shows (`shownPose`) is the one its step named. Positions
 and `projectedX` only advance when the geometry step runs; `update` includes it. Also assert that the
 shipped families are unchanged. For anything that reaches the picture or sound, run
 `npm run verify` and `npm run test:e2e:browser`; a change to an existing enemy needs

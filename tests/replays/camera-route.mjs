@@ -49,16 +49,20 @@ export function cameraRecording() {
     segments,
     display(bytes, tick) {
       firstTick ??= tick;
-      display.event(tick - firstTick);
-      display.bytes(bytes);
 
-      if (nextFrame === 40 || nextFrame === 56) {
+      // Without pictures (the rules check) only the presentation is counted.
+      if (bytes && (nextFrame === 40 || nextFrame === 56)) {
         // The completed opening crop, then the displaced and restored impact views.
         playfield.push(
           createHash('sha256')
             .update(bytes.subarray(32 * 320 * 4))
             .digest('base64'),
         );
+      }
+
+      if (bytes) {
+        display.event(tick - firstTick);
+        display.bytes(bytes);
       }
 
       presented++;

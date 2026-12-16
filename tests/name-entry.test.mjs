@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { compared, PROFILES } from './replays/picture-mode.mjs';
 import { nameCases } from './replays/name-cases.mjs';
 import { replayNameEntry } from './replays/name-entry.mjs';
 
@@ -12,7 +13,7 @@ const fixture = JSON.parse(
 );
 
 for (const spec of nameCases) {
-  for (const graphics of ['cga', 'ega']) {
+  for (const graphics of PROFILES) {
     test(`name entry ${spec.id} (${graphics}) is the original's`, async () => {
       const original = fixture[`${spec.id}/${graphics}`];
       const played = await replayNameEntry(spec, graphics, original.random);
@@ -31,7 +32,7 @@ for (const spec of nameCases) {
           nameBytes: original.nameBytes,
         },
       );
-      assert.deepEqual(played.intervals, original.intervals);
+      assert.deepEqual(compared(played), compared(original));
     });
   }
 }
