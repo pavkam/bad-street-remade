@@ -8,7 +8,6 @@ import {
   Interruption,
   SpawnBehavior,
 } from '../action.js';
-import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
@@ -33,10 +32,8 @@ export class BasketBallerActor extends CombatantActor {
     }
   }
 
-  override timeoutResponse(): ActionSelection {
-    return this.select(() => fourFrameExit(this), 'timeout', {
-      facingOnRefresh: Facing.Left,
-    });
+  protected override *whenTimedOut(): ActorSequence {
+    yield* fourFrameExit(this);
   }
 
   protected *patrol(): ActorSequence {
