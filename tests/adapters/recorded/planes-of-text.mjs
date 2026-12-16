@@ -2,7 +2,7 @@
 // of lines on the backdrop. The plane the recordings saw is the plane with the lines written in.
 import './tile-planes.mjs';
 import { fontTiles } from '../../../dist/game/ui/font.js';
-import { TileGrid } from '../../../dist/game/rendering/video-format.js';
+import { Screen } from '../../../dist/game/rendering/screen.js';
 
 /** The renderer's primary plane with the text of its backdrop written into the cells. */
 export function planeWithText(renderer) {
@@ -10,7 +10,7 @@ export function planeWithText(renderer) {
 
   for (const { column, row, text } of renderer.backdrop.texts) {
     for (const [index, tile] of fontTiles(text).entries()) {
-      plane[row * TileGrid.Columns + column + index] = tile;
+      plane[row * Screen.tileColumns + column + index] = tile;
     }
   }
 

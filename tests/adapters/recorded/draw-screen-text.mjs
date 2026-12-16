@@ -2,20 +2,20 @@
 // cell that changed (the writer the game had before its screens were lines of text on a backdrop and
 // its status panel was painted from values). This is that writer, for the recording of screen text.
 import './tile-planes.mjs';
-import { TileGrid } from '../../../dist/game/rendering/video-format.js';
+import { Screen } from '../../../dist/game/rendering/screen.js';
 
 const BYTE_MASK = 0xff;
 const WORD_MASK = 0xffff;
 
 function invalidateTileRectangle(index, invalidate) {
-  const top = Math.floor(index / TileGrid.Columns) * TileGrid.TileHeight;
-  const left = (index % TileGrid.Columns) * TileGrid.SceneTileWidth;
+  const top = Math.floor(index / Screen.tileColumns) * Screen.tileSize;
+  const left = (index % Screen.tileColumns) * Screen.sceneTileWidth;
 
   invalidate({
     left,
-    right: left + TileGrid.SceneTileWidth,
+    right: left + Screen.sceneTileWidth,
     top,
-    bottom: top + TileGrid.TileHeight,
+    bottom: top + Screen.tileSize,
   });
 }
 
@@ -35,7 +35,7 @@ function writePrimaryTile(state, index, tile, invalidate) {
 /** Draw lines of text into the primary plane, and their colour into the overlay plane when given; each cell that changed is reported to `invalidate`. */
 export function drawScreenText(state, lines, origin = 0, color, invalidate = () => undefined) {
   for (const line of lines) {
-    const start = origin + line.row * TileGrid.Columns + line.column;
+    const start = origin + line.row * Screen.tileColumns + line.column;
     let cursor = start;
 
     for (const glyph of line.glyphs) {

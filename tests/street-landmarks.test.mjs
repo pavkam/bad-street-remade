@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
-import { columnAt, streetLength } from '../dist/game/streets/encounter.js';
+import { columnAt } from '../dist/game/streets/encounter.js';
+import { panoramaLength } from '../dist/game/rendering/scene/panorama.js';
 
 // The world column each landmark was authored at before streets were written as percentages
 // (afterWorldColumn in the street files, as recorded in the encounter-schedules fixture).
@@ -113,7 +114,10 @@ const RECORDED_RESTART_COLUMNS = [
 const RECORDED_END_GATES = [116, 148, 174, 236, 223];
 
 test('a street is as long as its picture is wide', () => {
-  assert.deepEqual(ORIGINAL_STREETS.map(streetLength), LENGTHS);
+  assert.deepEqual(
+    ORIGINAL_STREETS.map(({ panorama }) => panoramaLength(panorama)),
+    LENGTHS,
+  );
 });
 
 test('every restart point and end gate resolves to its recorded world column', () => {

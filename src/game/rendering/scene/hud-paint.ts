@@ -9,7 +9,7 @@ import {
 } from '../../ui/hud-layout.js';
 import { placesOf, type Score } from '../../session/score-value.js';
 import { Ink } from '../palette.js';
-import { Picture } from '../video-format.js';
+import { Screen } from '../screen.js';
 import { writeText } from '../text-writer.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 
@@ -81,7 +81,7 @@ export function paintHud(
     return;
   }
 
-  const picture = { width: Picture.Width, height: Picture.Height, pixels: buffers.video };
+  const picture = { width: Screen.width, height: Screen.height, pixels: buffers.video };
   const { hudShown: shown } = renderer;
   const text = (at: TextPlace, content: string, colour: number): void => {
     writeText(picture, renderer.glyphs, content, at, {

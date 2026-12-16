@@ -60,7 +60,7 @@ const MASK_CELLS: readonly { readonly cell: number; readonly spot: Spot }[] = [
 ];
 
 /** What the room says of a spot: the slot of the actor that fills it, if any. */
-export type SpotHolder = (spot: Spot) => number | undefined;
+type SpotHolder = (spot: Spot) => number | undefined;
 
 /**
  * The tiles the mask rows show. A spot of the street shows its cells' tiles once an actor has filled it
