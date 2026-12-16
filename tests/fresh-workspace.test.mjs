@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
+import { Ink } from '../dist/game/rendering/palette.js';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { SCENE_BACKGROUND_COLOR } from '../dist/game/rendering/scene/renderer.js';
 import { GameComponents } from '../dist/game/components.js';
 import { withoutGoneState, workspaceStateOf } from './adapters/workspace-state.mjs';
 
@@ -22,7 +22,7 @@ const DEAD_VALUES = ['camera.phaseUnits', 'renderer.backgroundColor'];
 function builtGame() {
   const game = new GameComponents(() => 0);
 
-  game.renderer.beginScreen(SCENE_BACKGROUND_COLOR);
+  game.beginScreen(Ink.blue);
 
   return game;
 }
@@ -52,7 +52,7 @@ test('the scene setup after the session screen leaves the same state with or wit
   const game = builtGame();
 
   game.renderer.resetSceneRendererState();
-  game.renderer.beginScreen(SCENE_BACKGROUND_COLOR);
+  game.beginScreen(Ink.blue);
   game.renderer.hudShown.reset();
 
   assert.deepEqual(workspaceStateOf(game), afterResetThenInit);

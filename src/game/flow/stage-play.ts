@@ -1,4 +1,3 @@
-import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/renderer.js';
 import { type Street, streetById } from '../streets/street.js';
 import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
@@ -11,9 +10,6 @@ import { GameParameters } from '../parameters.js';
 import { stageComplete, stageStart, timeBonus } from '../ui/screen-text.js';
 import { Ink } from '../rendering/palette.js';
 import { LEAVE_KEY } from '../input/controls.js';
-
-/** The plain ground of every street: what shows where a street picture has no art, before the street enters. */
-const STREET_GROUND_COLOR = Ink.darkGrey;
 
 /**
  * The stage card: the stage number in the player's panel and, in a game that is played, the start
@@ -69,6 +65,7 @@ type StagePlayContext = Pick<
     | 'score'
     | 'highScores'
     | 'entityAssets'
+    | 'beginScreen'
     | 'actors'
   >;
 };
@@ -99,7 +96,7 @@ export class StagePlay {
   private async enterStage(): Promise<FlowStep> {
     this.game.boundary(GameBoundary.StageSetup);
     this.state.hud.showPlayerTurnLabel();
-    this.state.renderer.beginScreen(SCENE_BACKGROUND_COLOR);
+    this.state.beginScreen(Ink.blue);
 
     if ((await this.startDueStreet()) === 'to-menu') {
       return 'to-menu';
@@ -166,7 +163,7 @@ export class StagePlay {
 
   /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
   private async setUpStageScene(street: Street): Promise<FlowStep> {
-    this.state.renderer.beginScreen(STREET_GROUND_COLOR);
+    this.state.beginScreen(Ink.darkGrey);
     const entryColumn = this.state.background.enterStreet(street);
 
     this.state.stage.advanceEncounters();
@@ -351,7 +348,7 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    this.state.renderer.beginScreen(SCENE_BACKGROUND_COLOR);
+    this.state.beginScreen(Ink.blue);
 
     return 'continue';
   }

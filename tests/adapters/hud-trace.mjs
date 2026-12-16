@@ -1,7 +1,7 @@
 // Drives the HUD through its draws and records, after each call, the tile layers. Serves
 // hud-trace.json, which pins what the HUD shows and when.
 import { createHash } from 'node:crypto';
-import { SCENE_BACKGROUND_COLOR } from '../../dist/game/rendering/scene/renderer.js';
+import { Ink } from '../../dist/game/rendering/palette.js';
 import './recorded/edge-mask-row.mjs';
 import { planeWithHud } from './recorded/planes-of-hud.mjs';
 import { kindOfNumber } from './recorded/kind-numbers.mjs';
@@ -39,7 +39,7 @@ export function traceHud(afterCall) {
   };
 
   game.entityAssets.resetEntityPool();
-  game.renderer.beginScreen(SCENE_BACKGROUND_COLOR);
+  game.beginScreen(Ink.blue);
   note('backdrop');
   session.mode = { kind: 'players', count: 2 };
 

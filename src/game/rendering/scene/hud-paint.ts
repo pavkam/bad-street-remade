@@ -11,7 +11,7 @@ import { placesOf, type Score } from '../../session/score-value.js';
 import { Ink } from '../palette.js';
 import { Screen } from '../screen.js';
 import { writeText } from '../text-writer.js';
-import { SCENE_BACKGROUND_COLOR, type SceneRenderer } from './renderer.js';
+import type { SceneRenderer } from './renderer.js';
 
 import type { TextPlace } from '../text-writer.js';
 import type { IndexedBitmap } from '../../../resources.js';
@@ -85,7 +85,7 @@ export function paintHud(
   const text = (at: TextPlace, content: string, colour: number): void => {
     writeText(picture, renderer.glyphs, content, at, {
       foreground: colour,
-      background: SCENE_BACKGROUND_COLOR,
+      background: Ink.blue,
     });
   };
 
@@ -157,11 +157,7 @@ export function paintHud(
     text(hudLayout.opponentLabel, 'ENEMY', Ink.yellow);
   }
 
-  text(
-    hudLayout.timer.at,
-    shown.clockText(),
-    shown.clockReading().dark ? SCENE_BACKGROUND_COLOR : Ink.white,
-  );
+  text(hudLayout.timer.at, shown.clockText(), shown.clockReading().dark ? Ink.blue : Ink.white);
 
   for (const name of PANEL_NAMES) {
     const { lives } = shown.panels[name];
