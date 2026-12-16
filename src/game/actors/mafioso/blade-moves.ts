@@ -4,8 +4,8 @@ import { bladeSheet } from './poses.js';
 
 const poses = bladeSheet.poses;
 
-const UPPER_CUT = { definition: InteractionId.BladeUpperCut, anchor: null } as const;
-const LOWER_CUT = { definition: InteractionId.BladeLowerCut, anchor: null } as const;
+const UPPER_CUT = { definition: InteractionId.BladeUpperCut, contactAhead: null } as const;
+const LOWER_CUT = { definition: InteractionId.BladeLowerCut, contactAhead: null } as const;
 
 /** How far back along the facing the blade jumps between the two halves of a crossing cut. */
 const CROSSING_SHIFT = -80;

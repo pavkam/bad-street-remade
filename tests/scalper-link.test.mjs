@@ -149,7 +149,7 @@ const SCENARIOS = {
     // The strike's reach is not under test, only what a strike writes into the struck actor: the
     // scalper stands where the player's blow lands.
     standInFront(game, 1, player);
-    const struck = player.strike({ definition: InteractionId.Knockdown, anchor: null });
+    const struck = player.strike({ definition: InteractionId.Knockdown, contactAhead: null });
 
     return [...counted, struck, scalper.forgetEncounter()];
   },

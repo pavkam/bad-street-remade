@@ -89,6 +89,6 @@ export const moves = {
     holdFirst: step(attackPoses.ArmLevel, { hold: 2 }),
     reachSecond: step(attackPoses.ArmRaised),
     holdSecond: step(attackPoses.ArmRaised, { hold: 2 }),
-    hit: { definition: InteractionId.Arms, anchor: null },
+    hit: { definition: InteractionId.Arms, contactAhead: null },
   },
 } as const;

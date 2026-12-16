@@ -1,5 +1,5 @@
 import { selectorOfCue } from './recorded/cue-numbers.mjs';
-import { recordedYOffsets } from './recorded/recorded-offsets.mjs';
+import { recordedAuthoring } from './recorded/recorded-authoring.mjs';
 import {
   buttonsAsBytes,
   recordedIdentity as buttonsRecordedIdentity,
@@ -418,8 +418,12 @@ function recordedArguments(name, args, startArtwork) {
     return args.map((percent) => 200 - 2 * percent);
   }
 
+  if (name === 'strike') {
+    return args.map((hit) => recordedAuthoring(hit));
+  }
+
   if (name === 'launch') {
-    return args.map((spawn) => recordedYOffsets(spawn));
+    return args.map((spawn) => recordedAuthoring(spawn));
   }
 
   if (name === 'carriedCountLeft') {

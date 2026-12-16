@@ -8,6 +8,6 @@ const poses = ballSheet.poses;
 export const moves = {
   throwBasketball: {
     flight: step(poses.Ball, { speed: 21.0 }),
-    hit: { definition: InteractionId.Basketball, anchor: null },
+    hit: { definition: InteractionId.Basketball, contactAhead: null },
   },
 } as const;

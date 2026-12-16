@@ -336,8 +336,8 @@ A hit is what an attack reaches and does. A family declares it signed, in `hits`
 - Write the numbers signed, as above. `interactionsOf(families)` hands them on as the engine reads them (`InteractionDefinition`:
   the same signed world units; the sums they enter wrap where they are made, so `-10` and `502` are the same reach) and the shipped hits
   (`interactionsOf(FAMILIES)`) go through the same `interactionTable` in `src/game/actors/interactions.ts`.
-- A behaviour strikes with `this.strike({ definition: BRAWLER_HIT })`: `definition` is the hit's name; an optional `anchor` names the
-  linked entity's anchor the reach is measured from instead of the actor's own.
+- A behaviour strikes with `this.strike({ definition: BRAWLER_HIT })`: `definition` is the hit's name; an optional `contactAhead` says how far
+  ahead of the striker the held target is lined up (where the fist or the foot meets it); `null` leaves the target where it is.
 - The hit's name is its key in `interactionsOf(families)`; the struck actor remembers the hit that struck it.
   A family names its own (`'spark'`); a name two families both bring is an error.
 - `impact` is the `Impact` the target is asked to do: the table below. `damage` is the health it costs the
@@ -452,7 +452,7 @@ class SparkActor extends ProjectileActor {
   starts = { [SpawnBehavior.Default]: () => this.flyUntilHit(moves.spark) };
 }
 
-// moves.spark = { flight: step(pose, { speed: 14 }), hit: { definition, anchor: null }, hitCue, expireCue }
+// moves.spark = { flight: step(pose, { speed: 14 }), hit: { definition, contactAhead: null }, hitCue, expireCue }
 ```
 
 `ProjectileActor` (`src/game/actors/props/projectile-actor.ts`) is a thing thrown straight ahead, and the granny's purse and the invisible projectile are the same code.

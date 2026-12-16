@@ -30,7 +30,7 @@ export const moves = {
   },
   linkedAttack: {
     bite: step(poses.SitWide, { ground: true }),
-    hit: { definition: InteractionId.Bite, anchor: null },
+    hit: { definition: InteractionId.Bite, contactAhead: null },
   },
   hop: {
     pushOff: step(poses.SitWide, { hold: 2, speed: 4.5 }),
