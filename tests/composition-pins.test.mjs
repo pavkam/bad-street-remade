@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { pins } from './replays/composition-pins.mjs';
-import { PICTURE_PROFILES } from './replays/gameplay-suite.mjs';
+import { PICTURE_PROFILES } from './replays/picture-mode.mjs';
 import { scenarios } from './replays/scenarios.mjs';
 
 // A pinned frame is hashed while the gameplay replay of its tape and profile runs. A pin that names

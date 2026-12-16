@@ -8,11 +8,6 @@ import test from 'node:test';
 // together must name every shard of its one count, once.
 const SUITES = [
   { directory: 'tests', pattern: /^gameplay-rules-\d+\.test\.mjs$/, what: 'the rules check' },
-  {
-    directory: 'tests/pictures',
-    pattern: /^gameplay-pictures-\d+\.test\.mjs$/,
-    what: 'the picture comparison',
-  },
 ];
 
 for (const { directory, pattern, what } of SUITES) {

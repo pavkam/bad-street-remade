@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { drawsOf } from './replays/frame-record.mjs';
+import { compared, PROFILES } from './replays/picture-mode.mjs';
 import { menuCases } from './replays/menu-cases.mjs';
 import { replayMenu } from './replays/menu.mjs';
 
@@ -12,14 +13,12 @@ import { replayMenu } from './replays/menu.mjs';
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/menu.json', import.meta.url), 'utf8'));
 
 for (const spec of menuCases) {
-  for (const graphics of ['cga', 'ega']) {
+  for (const graphics of PROFILES) {
     test(`menu ${spec.id} (${graphics}) is the original's`, async () => {
       const original = fixture[`${spec.id}/${graphics}`];
       const played = await replayMenu(spec, graphics, drawsOf(original.random));
 
-      assert.deepEqual(played.holds, original.holds);
-      assert.deepEqual(played.intervals, original.intervals);
-      assert.equal(played.renders, original.renders);
+      assert.deepEqual(compared(played), compared(original));
     });
   }
 }
