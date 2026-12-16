@@ -20,6 +20,7 @@ import { columnAt } from './progress.js';
 
 export type EncounterScene = Pick<
   Encounter,
+  | 'definition'
   | 'spawnPlayer'
   | 'spawn'
   | 'repeatThrough'
