@@ -168,7 +168,7 @@ export const lurker = enemy({
       }
 
       *approach(): ActorSequence {
-        this.face('linked');
+        this.face('partner');
         this.react(
           'interruptible',
           () => this.horizontalPlayerDistance() < lurkerTuning.pounceRange,

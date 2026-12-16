@@ -8,11 +8,13 @@ import { GameComponents } from '../../../dist/game/components.js';
 import { ActorDirection, Facing } from '../../../dist/game/entities/motion-rules.js';
 import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
 
+// The names the recordings hold for the two modes that face the partner.
+const RECORDED_MODES = { partner: 'linked', 'partner-bearing': 'linked-bearing' };
 const MODES = [
   'forward',
   'backward',
-  'linked',
-  'linked-bearing',
+  'partner',
+  'partner-bearing',
   'attacker-direction',
   'attacker',
   'reverse',
@@ -43,7 +45,7 @@ export function captureActorFacing() {
   const state = game.entities.items[1];
   const linked = game.entities.items[2];
 
-  actor.linkedTo(linked);
+  actor.takePartner(linked);
   const result = {};
 
   for (const mode of MODES) {
@@ -82,7 +84,7 @@ export function captureActorFacing() {
       }
     }
 
-    result[mode] = { rows, digest: hash.digest('hex') };
+    result[RECORDED_MODES[mode] ?? mode] = { rows, digest: hash.digest('hex') };
   }
 
   return result;

@@ -24,7 +24,7 @@ test('a gorilla that keeps its arms swinging does it for the arms of the other g
 
   // Each arm was linked to an action its linked actor is no longer doing.
   for (const arm of [firstArm, secondArm]) {
-    arm.control.linkedIdentity = { kind: 'intent', name: 'swing' };
+    arm.control.partnerIdentity = { kind: 'intent', name: 'swing' };
   }
 
   assert.equal(firstArm.shouldKeepSwinging(), false);

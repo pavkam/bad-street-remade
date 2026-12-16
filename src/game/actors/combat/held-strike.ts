@@ -52,7 +52,7 @@ export function* heldStrikeReaction(actor: CombatantActor): ActorSequence {
 export function* finishHeldStrikeReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.finishHeldStrikeReaction;
 
-  actor.face('linked');
+  actor.face('partner');
   actor.face('reverse');
   actor.face('backward');
   actor.loseStamina(move.healthCost);

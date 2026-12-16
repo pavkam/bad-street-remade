@@ -28,7 +28,7 @@ test('projectile follow-ups use the linked target recovery policy for physical i
   const actor = game.actors.get(1);
   const player = game.actors.get(0);
 
-  actor.state.linked = game.entities.items[0];
+  actor.state.partner = game.entities.items[0];
 
   for (let buttons = 0; buttons <= ControlButton.All; buttons++) {
     player.control.lastSelection = player.control.defaultSelection;

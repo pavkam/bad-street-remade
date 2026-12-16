@@ -22,7 +22,7 @@ export class FattyActor extends CombatantActor {
   }
 
   protected *approach(): ActorSequence {
-    this.face('linked');
+    this.face('partner');
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
       create: () => this.bump(),
     });
@@ -46,7 +46,7 @@ export class FattyActor extends CombatantActor {
     } while (bumps.another());
 
     this.setInterruption(Interruption.ByAnything);
-    this.face('linked');
+    this.face('partner');
     this.face('reverse');
     yield* this.walk();
     yield* this.walk();
@@ -59,7 +59,7 @@ export class FattyActor extends CombatantActor {
 
   protected *retreat(): ActorSequence {
     this.setInterruption(Interruption.ByHitsOnly);
-    this.face('linked');
+    this.face('partner');
     this.face('reverse');
     yield* this.walk();
     this.setInterruption(Interruption.ByAnything);

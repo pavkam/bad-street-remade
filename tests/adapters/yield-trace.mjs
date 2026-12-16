@@ -427,6 +427,13 @@ function withoutInterruption(key, value) {
 }
 
 function recordedArguments(name, args, startArtwork) {
+  if (name === 'face') {
+    // The two modes that face the partner were called linked.
+    return args.map(
+      (mode) => ({ partner: 'linked', 'partner-bearing': 'linked-bearing' })[mode] ?? mode,
+    );
+  }
+
   if (name === 'react') {
     // The options (setAside) did not exist when the pins were recorded: the reaction's test saved the action.
     return args.slice(0, 3);

@@ -19,7 +19,7 @@ function struckByBomb() {
   const victim = game.actors.get(1);
 
   Object.assign(victim.state.blow, { anchorShift: 44, strikerAnchorX: 120 });
-  victim.linkedTo(bomb);
+  victim.takePartner(bomb);
 
   return { game, victim, bomb };
 }

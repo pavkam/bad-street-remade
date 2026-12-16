@@ -9,7 +9,7 @@ import {
   targetIsTooHeavy,
 } from './reactions.js';
 import type { PlayerActor } from './actor.js';
-import { Interruption, LinkedState } from '../../entities/pool.js';
+import { HoldState, Interruption } from '../../entities/pool.js';
 
 // Player attacks: the strikes of every level and the measures they use on their target.
 
@@ -45,7 +45,7 @@ export function* forwardThrow(player: PlayerActor): ActorSequence {
     yield player.presentFrame(move.holdReach);
   } while (player.commandUnchanged());
 
-  player.state.linkedState = LinkedState.Released;
+  player.state.holdState = HoldState.Released;
   yield player.refresh();
 }
 
@@ -115,7 +115,7 @@ export function* liftStrike(player: PlayerActor): ActorSequence {
     yield player.presentFrame(move.kneeDrive);
   } while (player.commandUnchanged());
 
-  player.state.linkedState = LinkedState.Released;
+  player.state.holdState = HoldState.Released;
   player.nudge(move.pullBackShift);
   yield player.presentFrame(move.finish);
   yield player.refresh();
@@ -243,7 +243,7 @@ export function* repeatedStrike(player: PlayerActor): ActorSequence {
     yield player.presentFrame(move.beforeNextSwing);
   }
 
-  player.state.linkedState = LinkedState.Released;
+  player.state.holdState = HoldState.Released;
 
   yield* player.presentFrames(move.finish);
 
@@ -311,7 +311,7 @@ function* holdAndThrow(player: PlayerActor, move: typeof moves.heldLinkedStrike)
   }
 
   player.sound(move.throwCue);
-  player.state.linkedState = LinkedState.Released;
+  player.state.holdState = HoldState.Released;
   player.nudge(move.throwShift);
   yield player.presentFrame(move.throwPose);
   player.nudge(move.recoverShift);

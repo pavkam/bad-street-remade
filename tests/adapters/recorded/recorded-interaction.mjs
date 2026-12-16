@@ -46,10 +46,10 @@ const face = Actor.prototype.face;
 
 Actor.prototype.face = function (mode, ...rest) {
   // The comparison reads positions that facing does not change, so it can be taken first.
-  if (mode === 'linked' || mode === 'linked-bearing') {
-    const { linked } = this.state;
+  if (mode === 'partner' || mode === 'partner-bearing') {
+    const { partner: linked } = this.state;
     const targetX =
-      mode === 'linked-bearing'
+      mode === 'partner-bearing'
         ? worldCoordinate(
             linked.seen.projectedX +
               (linked.facing === Facing.Right ? LINKED_BEARING_DISTANCE : -LINKED_BEARING_DISTANCE),
