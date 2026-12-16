@@ -38,7 +38,7 @@ export function prepareAction(actor: Actor): void {
 
 function requestLifecycleAction(actor: Actor): void {
   if (isDepleted(actor.state.health)) {
-    if (actor.control.death === 'immediate' || actor.control.death === 'guarded') {
+    if (actor.control.death === 'immediate') {
       return;
     }
 
@@ -74,10 +74,11 @@ function startSelection(actor: Actor, selection: ActionSelection): boolean {
   if (
     isDepleted(actor.state.health) &&
     actor.state.actionMode < Interruption.ByNothing &&
-    actor.control.death !== 'immediate' &&
-    actor.control.death !== 'guarded'
+    actor.control.death !== 'immediate'
   ) {
-    actor.control.death = 'guarded';
+    // A depleted actor that may be interrupted dies instead of starting this action (the end of a combo
+    // refreshes into the next action after the health ran out): the death is chosen from here on.
+    actor.control.death = 'immediate';
 
     return false;
   }
