@@ -12,14 +12,13 @@ import {
   panelNameOf,
   PANELS,
   STAGE_NUMBER_CELLS,
-  UNASSIGNED_INDICATOR,
 } from '../../../dist/game/ui/hud-layout.js';
 import { gaugeSegments } from '../../../dist/game/ui/hud-shown.js';
 
 /** The ink numbers of the planes' cells: the text's, the plain one and the bars'; the clock's dark one is the scene's background. */
 const hudInk = { blank: 1, text: 7, depleted: 10, filled: 13 };
 const SCENE_BACKGROUND = 6;
-const CELL_COUNT = (UNASSIGNED_INDICATOR.row + 2) * TileGrid.Columns;
+const CELL_COUNT = (hudLayout.unassignedIndicator.row + 2) * TileGrid.Columns;
 
 /** The index of a glyph cell in the planes, row by row. */
 export const cellOf = ({ column, row }) => row * TileGrid.Columns + column;

@@ -28,7 +28,7 @@ export function gaugeSegments(gauge: GaugeValue): SegmentState[] {
 }
 
 /** What one player's panel shows: its turn label, its score and its lives bar (undefined while not drawn). */
-export interface PanelShown {
+interface PanelShown {
   turnLabel: boolean;
   score: Score | undefined;
   lives: number | undefined;
