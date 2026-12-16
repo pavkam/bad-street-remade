@@ -17,7 +17,6 @@ export const sheet = poseSheet(
     },
   },
   { recoveryHidden: 'Hidden', recoveryRide: 'RideForward', recoveryCrouched: 'RideCrouched' },
-  undefined,
   { common: { anchor: 96 } },
 );
 

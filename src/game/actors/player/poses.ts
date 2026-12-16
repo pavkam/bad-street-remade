@@ -49,7 +49,6 @@ export const sheet = poseSheet(
     SweepTurn: { anchor: 32, hurt: { near: 6, far: 20, floor: 30, ceiling: 74 } },
   },
   {},
-  undefined,
   { common: { anchor: 36 } },
 );
 

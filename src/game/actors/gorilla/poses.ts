@@ -35,7 +35,6 @@ export const sheet = poseSheet(
     reel: 'ArmDrawn',
     head: 'Landing',
   },
-  undefined,
   { common: { anchor: 48, hurt: body(Span.broad, Band.standing) } },
 );
 

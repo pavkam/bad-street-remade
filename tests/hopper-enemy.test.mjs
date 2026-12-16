@@ -63,8 +63,7 @@ function makeHopper(pictures, artScale) {
       head: 'Hurt',
       flinch: 'Crouch',
     },
-    pictures,
-    { artScale },
+    { pictures, artScale },
   );
   const sparkSheet = poseSheet(
     'spark',
@@ -73,8 +72,7 @@ function makeHopper(pictures, artScale) {
       Dim: { anchor: 10, hurt: { near: 0, far: 20, floor: 0, ceiling: 36 } },
     },
     {},
-    pictures,
-    { artScale },
+    { pictures, artScale },
   );
   const poses = hopperSheet.poses;
 
@@ -374,7 +372,7 @@ test('a picture the family lacks, has left over or names like a shipped one is a
     /brings its own sheet and also wears/,
   );
   assert.throws(
-    () => poseSheet('hopper', { Gone: { anchor: 2, hurt: BODY } }, {}, pictures),
+    () => poseSheet('hopper', { Gone: { anchor: 2, hurt: BODY } }, {}, { pictures }),
     /No bitmap for pose hopper\/gone/,
   );
   assert.throws(

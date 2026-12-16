@@ -16,7 +16,6 @@ export const sheet = poseSheet(
     OpenCoat: { hurt: { near: 6, far: 22, floor: 28, ceiling: 72 } },
   },
   { stance: 'WalkUpright', walkSecond: 'WalkWide', walkThird: 'WalkForward', openCoat: 'OpenCoat' },
-  undefined,
   { common: { anchor: 48 } },
 );
 
