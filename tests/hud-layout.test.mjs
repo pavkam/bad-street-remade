@@ -91,7 +91,7 @@ for (const graphics of ['cga', 'ega']) {
 
       hud.clearOpponentStaminaPanel();
       await sample('empty opponent panel');
-      hud.opponentSlot = opponentSlot;
+      hud.opponent = opponent;
 
       for (const health of [10, 4, 0]) {
         player.health = health;

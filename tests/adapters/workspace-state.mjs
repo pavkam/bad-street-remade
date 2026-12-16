@@ -16,6 +16,9 @@ const SKIPPED = new Set([
   'spriteMemory',
   'playerOrigin',
   'streetScrolled',
+  // The HUD holds the tracked actors themselves; the recording numbers them by slot.
+  'opponent',
+  'previousOpponent',
   'invalidated',
 ]);
 
@@ -63,6 +66,8 @@ export function workspaceStateOf(game) {
   flatten(game.input, 'input', out, 0);
   flatten(game.cast.sharedByKind, 'cast', out, 0);
   flatten(game.hud, 'hud', out, 0);
+  out['hud.opponentSlot'] = game.hud.opponent?.slot ?? null;
+  out['hud.previousOpponentSlot'] = game.hud.previousOpponent?.slot ?? null;
   flatten(game.camera, 'camera', out, 0);
   flatten(game.renderer, 'renderer', out, 0);
 
