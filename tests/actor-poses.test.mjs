@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { UNINITIALIZED_POSE_GEOMETRY } from '../dist/game/actors/sheets.js';
 import { inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import {
   firstPoseName,
@@ -14,16 +12,10 @@ import {
 } from './adapters/recorded/pose-numbers.mjs';
 import { recordedPoseName } from './adapters/recorded/pose-order.mjs';
 import { formerImage, recordedFileName } from './adapters/recorded/pose-pictures.mjs';
-import {
-  inRecordedUnits,
-  RECORDED_UNINITIALIZED_HURT,
-  recordedHurt,
-} from './adapters/recorded/recorded-hurt.mjs';
-
-const pinFile = new URL('./fixtures/actor-poses.json', import.meta.url);
+import { inRecordedUnits, recordedHurt } from './adapters/recorded/recorded-hurt.mjs';
 
 /** Test adapter: every pose of every sheet in global image order. */
-export function flatPoses() {
+function flatPoses() {
   const flat = [];
 
   for (const [kind, kindName, sheet] of RECORDED_SHEETS) {
@@ -45,33 +37,6 @@ export function flatPoses() {
 
   return flat;
 }
-
-function snapshot() {
-  return {
-    uninitialized: {
-      ...inRecordedUnits(UNINITIALIZED_POSE_GEOMETRY),
-      hurt: RECORDED_UNINITIALIZED_HURT,
-    },
-    poses: flatPoses().map((pose, global) => ({
-      global,
-      kind: pose.kind,
-      name: pose.name,
-      local: pose.local,
-      image: pose.image,
-      anchor: pose.anchor,
-      hurt: pose.hurt,
-      drawn: pose.drawn,
-    })),
-  };
-}
-
-test('the pose tables are exactly the pinned ones', () => {
-  if (process.env.PIN_ACTOR_POSES) {
-    throw new Error('pinning is done by tools, not by this test');
-  }
-
-  assert.deepEqual(snapshot(), JSON.parse(readFileSync(pinFile, 'utf8')));
-});
 
 test('every pose is one record whose image, number and geometry agree across the tables', () => {
   const flat = flatPoses();

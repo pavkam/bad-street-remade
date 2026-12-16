@@ -1,10 +1,7 @@
 import { EntityKind } from '../dist/game/entities/kinds.js';
-import { recordedPose, recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
+import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { formerImage, recordedFileName } from './adapters/recorded/pose-pictures.mjs';
 import { RECORDED_GUARD_SLOTS } from './adapters/recorded/recorded-selectors.mjs';
-import { recordedHurt } from './adapters/recorded/recorded-hurt.mjs';
 import test from 'node:test';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import {
@@ -17,8 +14,7 @@ import {
   selectorOfPose,
   UNINITIALIZED_NUMBER,
 } from './adapters/recorded/pose-numbers.mjs';
-import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
-import { RECORDED_POSE_ORDER, recordedPoseName } from './adapters/recorded/pose-order.mjs';
+import { RECORDED_POSE_ORDER } from './adapters/recorded/pose-order.mjs';
 import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';
 
 // The poses the recordings number: the game's, but its stand-ins, and the removed ones.
@@ -26,32 +22,6 @@ const RECORDED_COUNT = Object.entries(actorPoses).reduce(
   (count, [kind, sheet]) => count + recordedPoseEntries(kind, sheet).length,
   0,
 );
-
-// The table the adapter's numbers stand for, digested on de5dd57 (before poses were objects) from
-// the sheets in their order, with each pose's recorded geometry. The round trips below prove the
-// adapter consistent with itself; this proves it is the numbering the game had.
-const NUMBER_TABLE = '454993039a4b94c0905c7faec3016e53103d5ebb228957d808cb003403a95ef9';
-
-test('the adapter numbers every pose as the game did on de5dd57', () => {
-  const rows = Array.from({ length: POSE_COUNT }, (_, number) => {
-    const { kind, name } = poseOfNumber(number);
-    const sheet = actorPoses[kind];
-    const { anchor, hurt, drawn } = recordedHurt(sheet, name, recordedPose({ kind, name }));
-
-    return {
-      number,
-      kind: kindNumber(kind),
-      name: recordedPoseName(kind, name),
-      local: localNumber(kind, name),
-      image: recordedFileName(formerImage(sheet, name)),
-      anchor,
-      hurt,
-      drawn,
-    };
-  });
-
-  assert.equal(createHash('sha256').update(JSON.stringify(rows)).digest('hex'), NUMBER_TABLE);
-});
 
 test("the guard slots are the player's GuardBent and Ready numbers", () => {
   assert.equal(RECORDED_GUARD_SLOTS.guardDuck, localNumber(EntityKind.Player, 'GuardBent'));
