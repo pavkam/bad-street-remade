@@ -19,6 +19,8 @@ import { toColumns } from '../../world/projection.js';
 import type { EntityKind } from '../../entities/kinds.js';
 import { drawSpans } from '../raster/sprite-spans.js';
 import type { IndexedBitmap } from '../../../resources.js';
+import { Picture } from '../video-format.js';
+import { writeText } from '../text-writer.js';
 import { keepBackdrop, type VideoBuffers } from '../video-buffers.js';
 import type { SceneRenderer } from './renderer.js';
 import { EVEN_ROW_MASK, SPRITE_DRAW_ORDER, SPRITE_MARGIN_ROWS } from './view.js';
@@ -260,6 +262,18 @@ function drawSprites(
   }
 }
 
+/** The screen's text over the background, in the stage's background colour. */
+function paintShownText(renderer: SceneRenderer, buffers: VideoBuffers): void {
+  const picture = { width: Picture.Width, height: Picture.Height, pixels: buffers.video };
+
+  for (const { place, tiles, colour } of renderer.shown) {
+    writeText(picture, renderer.glyphs, tiles, place, {
+      foreground: colour,
+      background: renderer.backgroundColor,
+    });
+  }
+}
+
 /** Compose the whole picture into the video layer. */
 export function composePicture(
   renderer: SceneRenderer,
@@ -283,6 +297,8 @@ export function composePicture(
     top: Screen.hud.bottom,
     bottom: Screen.height,
   });
+
+  paintShownText(renderer, buffers);
 
   // Before the street enters, the tiles' picture is what the street later scrolls over.
   if (renderer.street === undefined) {
