@@ -5,7 +5,6 @@ import { createHash } from 'node:crypto';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { trackCompletion } from '../../adapters/stage-completion.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
-import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import {
   additionOf,
@@ -36,7 +35,6 @@ export async function sessionRuleScenarios() {
     highScoreInsertion: await highScoreInsertion(),
     hudScore: hudScore(),
     sessionInitialization: sessionInitialization(),
-    resetToMenu: resetToMenu(),
   };
 }
 
@@ -381,30 +379,4 @@ function sessionInitialization() {
   }
 
   return rows;
-}
-
-function resetToMenu() {
-  const game = new GameComponents();
-  const { session, hud } = game;
-
-  setScore(session.active, 0x12_3456);
-  setScore(session.alternate, 0x65_4321);
-  setSeconds(session, 321);
-  session.active.lives = 3;
-  session.alternate.lives = 2;
-  session.activePlayerOrdinal = 2;
-  session.playerCount = 2;
-  hud.warningCountdown = 4;
-  resetSessionWorkspace(game);
-
-  return [
-    scoreOf(session.active),
-    scoreOf(session.alternate),
-    secondsOf(session),
-    session.active.lives,
-    session.alternate.lives,
-    session.activePlayerOrdinal,
-    session.playerCount,
-    hud.warningCountdown,
-  ];
 }

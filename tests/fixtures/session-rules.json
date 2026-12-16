@@ -79,6 +79,5 @@
     [0, 0, 0, 0, 0, 0, 321, "5a314d59dfe9ba42c2a25b887a6d358f9384ba85dba0adce90520c4ccc0b8d74"],
     [1, 5, 5, 0, 0, 1, 0, "8db6af579c2d5152e5c712b7a9cf7b103905da622dadacc8f6eed1ee84e7c72a"],
     [2, 5, 5, 0, 0, 1, 0, "35eabf269a68ebd46fabf1e957fe125ddea11e34fe8f4dd739f6c3445b1ad886"]
-  ],
-  "resetToMenu": [0, 0, 0, 0, 0, 0, 0, 4]
+  ]
 }

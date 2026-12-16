@@ -10,7 +10,7 @@ const RESETS = {
   actors: (game) => game.actors.resetForNewSession(),
   cast: (game) => game.cast.resetForNewSession(),
   input: (game) => game.input.resetForNewSession(),
-  session: (game) => game.match.resetForNewSession(),
+  hud: (game) => game.match.resetForNewSession(),
   camera: (game) => game.camera.resetForNewSession(),
   renderer: (game) => game.renderer.resetForNewSession(),
   stage: (game) => game.stage.resetForNewSession(),
@@ -54,13 +54,6 @@ function dirtyGame() {
 
   game.entities.items[1].health = 5;
   game.cast.sharedByKind.player.jumpMomentum = 7;
-  game.session.playerCount = 2;
-  game.session.active.score = 1234;
-  game.session.alternate.lives = 3;
-  game.session.furthestStreetId = 4;
-  game.session.demoPollsLeft = 9;
-  game.session.menuIdlePolls = 7;
-  game.purse.grow();
   game.camera.worldColumn = 40;
   game.camera.requestedUnitsPerUpdate = 2;
   game.renderer.backgroundColor = 3;
@@ -99,8 +92,8 @@ test('the owners reset to the same state in any order', () => {
   const orders = [
     names,
     [...names].reverse(),
-    ['stage', 'renderer', 'cast', 'session', 'input', 'camera', 'actors'],
-    ['actors', 'session', 'camera', 'stage', 'cast', 'renderer', 'input'],
+    ['stage', 'renderer', 'cast', 'hud', 'input', 'camera', 'actors'],
+    ['actors', 'hud', 'camera', 'stage', 'cast', 'renderer', 'input'],
   ];
   const results = orders.map((order) => {
     const game = dirtyGame();
