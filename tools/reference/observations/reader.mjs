@@ -142,7 +142,8 @@ if (taggedSelected.length) {
 
 assert.equal(originalCount, taggedSelected.length * profiles.length, 'incomplete original replay');
 
-// Record each candidate-side tape on the original through the tag's scene reference. The tap
+// Record each candidate-side tape through the tag's scene reference (pixels, state, random
+// requests: the original; clock, presentations, speaker: the tag's controller). The tap
 // forwards every rendered frame to the same observer as the tagged recorder.
 const originalAssets = extraSelected.length ? loadOriginalAssets(root) : undefined;
 
