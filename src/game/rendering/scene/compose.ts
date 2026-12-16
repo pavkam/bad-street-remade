@@ -14,8 +14,9 @@ import { Facing } from '../../entities/motion-rules.js';
 import type { Pose } from '../../actors/sheets.js';
 import { type Entity, heldWidth } from '../../entities/pool.js';
 import { PROP_ANCHOR_ABOVE_OWNER } from '../../world/playfield.js';
-import { requiredAt, toByte } from '../../encoding.js';
-import { toColumns } from '../../world/projection.js';
+import { requiredAt } from '../../encoding.js';
+import { STREET_COLUMN_UNITS } from '../../world/street-camera.js';
+import { worldCoordinate, wrapPage } from '../../world/projection.js';
 import type { EntityKind } from '../../entities/kinds.js';
 import { drawSpans } from '../raster/sprite-spans.js';
 import type { IndexedBitmap } from '../../../resources.js';
@@ -33,30 +34,32 @@ import { EVEN_ROW_MASK, SPRITE_DRAW_ORDER, SPRITE_MARGIN_ROWS } from './view.js'
 /** A sprite row drawn once (a prop without doubled lines) or on two picture lines. */
 const SINGLE_LINE = 1;
 const DOUBLED_LINE = 2;
-/** An entity x of eight scene units is four byte columns of the playfield. */
-const SCENE_UNITS_PER_COLUMN = 8;
-const COLUMN_UNITS = 4;
+/** Rule: sprites stand on a grid of eight world units across (the original placed them by half-byte columns). */
+const SPRITE_GRID_UNITS = 8;
 const PLAYER_SLOT = 0;
 /** The player's pose on the floor line moves its origin by this much; in the air there is no correction. */
 const PLAYER_POSE_ORIGIN_CORRECTION = 8;
 
-/** The byte column of a world x: four-unit columns, counted across both pages. */
-function column(worldX: number): number {
-  return Math.floor(worldX / SCENE_UNITS_PER_COLUMN) * COLUMN_UNITS;
+/** Where a sprite stands across the world: its x on the grid, counted across both pages. */
+function gridX(worldX: number): number {
+  return Math.floor(worldX / SPRITE_GRID_UNITS) * SPRITE_GRID_UNITS;
 }
 
-/** A camera step moves the street by four byte columns. */
-const SCROLL_COLUMNS = 4;
+/** Rule: sprite rows are even (the original cleared the lowest bit of a row). */
+function evenRow(row: number): number {
+  return row & EVEN_ROW_MASK;
+}
 
 /** What a slot would draw now: the facts that decide whether it changed, and its box. */
 interface PlacedSprite {
   role: EntityKind;
-  column: number;
-  row: number;
+  /** Where it stands: across in world units, down in rows. */
+  x: number;
+  y: number;
   facing: Facing;
   pose: Pose;
-  /** The right edge, top and bottom of its box in byte columns and rows. */
-  right: number;
+  /** Its picture's left edge, in world units, and its top and bottom in rows. */
+  left: number;
   top: number;
   bottom: number;
 }
@@ -86,7 +89,7 @@ function playerOriginCorrection(renderer: SceneRenderer, player: Entity, empty: 
  * free to act. The anchor lies one band above its row and on an even row, as the original aligned
  * its first repaint region; the prop is not drawn when its column or its anchor is zero.
  */
-function propPlace(renderer: SceneRenderer): { column: number; row: number } | undefined {
+function propPlace(renderer: SceneRenderer): { x: number; y: number } | undefined {
   const { propHolder } = renderer.edgeMask;
 
   if (propHolder === undefined) {
@@ -99,12 +102,10 @@ function propPlace(renderer: SceneRenderer): { column: number; row: number } | u
     return undefined;
   }
 
-  const anchor = toByte(holder.seen.height - PROP_ANCHOR_ABOVE_OWNER) & EVEN_ROW_MASK;
-  const prop = column(holder.x);
+  const anchor = evenRow(wrapPage(holder.seen.height - PROP_ANCHOR_ABOVE_OWNER));
+  const x = gridX(holder.x);
 
-  return prop === 0 || anchor === 0
-    ? undefined
-    : { column: prop, row: toByte(anchor + PROP_ANCHOR_ABOVE_OWNER) };
+  return x === 0 || anchor === 0 ? undefined : { x, y: wrapPage(anchor + PROP_ANCHOR_ABOVE_OWNER) };
 }
 
 /**
@@ -115,18 +116,18 @@ function propPlace(renderer: SceneRenderer): { column: number; row: number } | u
 function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | undefined {
   const actor = requiredAt(renderer.parts.entities.items, slot);
   let role: EntityKind | undefined = actor.role;
-  let origin: number;
-  let row: number;
+  let x: number;
+  let y: number;
 
   if (isSize(actor.standing, ActorSize.Prop)) {
     const place = propPlace(renderer);
 
-    origin = place?.column ?? 0;
-    row = place?.row ?? 0;
+    x = place?.x ?? 0;
+    y = place?.y ?? 0;
     role = place === undefined ? undefined : actor.role;
   } else {
-    origin = column(actor.x);
-    row = actor.y & EVEN_ROW_MASK;
+    x = gridX(actor.x);
+    y = evenRow(actor.y);
   }
 
   const correction =
@@ -152,29 +153,27 @@ function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | unde
     );
   }
 
-  // The rules hold the picture's measures in world units; the picture is placed in scene columns.
-  const bearing = toColumns(drawn.bearing);
   let right: number;
 
   if (actor.facing === Facing.Right) {
-    right = toByte(toByte(origin + bearing) + toColumns(drawn.width));
+    right = worldCoordinate(worldCoordinate(x + drawn.bearing) + drawn.width);
   } else {
     // A mirrored picture is laid out inside the picture's size: its right edge is that width from
     // the origin, less the bearing. The original keeps this as a per-variant table of "frame bottoms"
     // whose ten values equal the variants' widths (tests/artwork-layout.test.mjs).
-    right = toByte(origin + toColumns(heldWidth(actor)) - bearing);
+    right = worldCoordinate(x + heldWidth(actor) - drawn.bearing);
   }
 
-  const bottom = toByte(row - drawn.bottomInset - correction);
+  const bottom = wrapPage(y - drawn.bottomInset - correction);
 
   return {
     role,
-    column: origin,
-    row,
+    x,
+    y,
     facing: actor.facing,
     pose,
-    right,
-    top: toByte(bottom - drawn.height),
+    left: right - drawn.width,
+    top: wrapPage(bottom - drawn.height),
     bottom,
   };
 }
@@ -208,7 +207,7 @@ function drawSprite(
   renderer.parts.spriteRenderer.paintSprite(
     bitmap,
     {
-      x: box.right - toColumns(pose.drawn.width) + place.lag,
+      x: box.left + place.lag,
       y: box.top,
       mirrored: entity.facing !== Facing.Right,
       rowCount,
@@ -216,7 +215,7 @@ function drawSprite(
     (spans, layout) => {
       drawSpans(buffers.video, spans, layout);
     },
-    { left: 0, right: Screen.columns, top: place.top, bottom: place.bottom },
+    { left: 0, right: Screen.width, top: place.top, bottom: place.bottom },
   );
 }
 
@@ -256,11 +255,11 @@ function drawSprites(
       memory.role === placed.role &&
       memory.pose === placed.pose &&
       memory.facing === placed.facing &&
-      memory.row === placed.row &&
-      memory.column === toByte(placed.column + (scrolled ? SCROLL_COLUMNS : 0));
+      memory.y === placed.y &&
+      memory.x === worldCoordinate(placed.x + (scrolled ? STREET_COLUMN_UNITS : 0));
     // Rule hud-rows-do-not-scroll: the HUD rows do not scroll, so the part of an unchanged sprite
     // over them stays where it was while the street (and the rest of the sprite) moves on.
-    const lag = unchanged ? memory.hudLag + (scrolled ? SCROLL_COLUMNS : 0) : 0;
+    const lag = unchanged ? memory.hudLag + (scrolled ? STREET_COLUMN_UNITS : 0) : 0;
     const bottom = unchanged ? Screen.height : repaintBottom(memory.bottom, placed.bottom);
 
     drawSprite(renderer, sprites, buffers, slot, placed, {
@@ -279,8 +278,8 @@ function drawSprites(
 
     Object.assign(memory, {
       role: placed.role,
-      column: placed.column,
-      row: placed.row,
+      x: placed.x,
+      y: placed.y,
       facing: placed.facing,
       pose: placed.pose,
       bottom: placed.bottom,
