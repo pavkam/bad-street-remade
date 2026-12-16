@@ -6,7 +6,7 @@ import { CombatantActor } from './combatant.js';
 import { type ActorSheets, spriteFiles } from './sheets.js';
 import type { Pose } from './shared/pose-sheet.js';
 import { knownNamesOf, SHIPPED_NAMES } from './names.js';
-import { SCORE_INSTRUMENTS } from '../audio/music.js';
+import score from '../audio/compiled-score.js';
 import { CUE_PRIORITIES, SoundCueId } from '../audio/sound-cues.js';
 import type { InteractionId } from './interactions.js';
 import type { ActorFamily, ActorKind } from './families.js';
@@ -139,7 +139,7 @@ function checkSounds(
   }
 
   for (const name of Object.keys(sounds?.instruments ?? {})) {
-    if (name in SCORE_INSTRUMENTS || instruments.has(name)) {
+    if (name in score.instruments || instruments.has(name)) {
       throw new RangeError(
         `The family of ${kindsOf(kinds)} brings the instrument '${name}', which is already taken`,
       );

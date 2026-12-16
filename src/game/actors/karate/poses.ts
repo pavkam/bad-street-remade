@@ -1,6 +1,6 @@
 import { EntityKind } from '../../entities/kinds.js';
 import { Band, body, Span, UNTOUCHABLE } from '../shared/bodies.js';
-import { NO_PICTURE, poseSheet } from '../shared/pose-sheet.js';
+import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The KarateGuy's poses. */
 export const sheet = poseSheet(
@@ -12,7 +12,7 @@ export const sheet = poseSheet(
     Hidden: {
       anchor: 48,
       hurt: body(Span.broad, Band.low),
-      picture: NO_PICTURE,
+      picture: null,
     },
     Standing: { hurt: body(Span.broad, Band.standing), bearing: 2 },
     Grounded: {},

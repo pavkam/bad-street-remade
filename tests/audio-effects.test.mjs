@@ -1,18 +1,37 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { fillImpactNoise, NOISE_BURST_MILLISECONDS } from '../dist/game/audio/impact-noise.js';
+import { WebAudioSpeaker } from '../dist/game/audio/web-audio-speaker.js';
+import { GameParameters } from '../dist/game/parameters.js';
 import { GameComponents } from '../dist/game/components.js';
 import { recordedVoice, startCue } from './adapters/audio-cue.mjs';
+
+/** Play one impact on a speaker whose audio context hands out `samples` as the noise buffer. */
+function playImpactInto(samples) {
+  const speaker = new WebAudioSpeaker();
+  const source = { connect() {}, start() {}, stop() {} };
+
+  speaker.graph = {
+    context: {
+      sampleRate: 48000,
+      currentTime: 0,
+      createBuffer: () => ({ getChannelData: () => samples }),
+      createBufferSource: () => source,
+    },
+    toneGain: { gain: { setValueAtTime() {} } },
+    outputGain: {},
+  };
+  speaker.playNoise(GameParameters.audio.impact.milliseconds);
+}
 
 test('impact noise retains the original pulse count, low-frequency body and full-strength tail', (t) => {
   let randomIndex = 0;
 
   // A repeatable distribution spans the pulse lengths without a production RNG seed.
   t.mock.method(Math, 'random', () => ((randomIndex++ * 37) % 251) / 251);
-  const samples = new Float32Array((48000 * NOISE_BURST_MILLISECONDS) / 1000);
+  const samples = new Float32Array((48000 * GameParameters.audio.impact.milliseconds) / 1000);
 
-  fillImpactNoise(samples);
+  playImpactInto(samples);
   let transitions = 0;
 
   for (let index = 1; index < samples.length; index++) {
