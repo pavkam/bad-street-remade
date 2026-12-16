@@ -6,7 +6,7 @@ import { granny } from '../game/actors/granny/spawn.js';
 import { karateGuy } from '../game/actors/karate/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
-import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import type { StreetDefinition } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 import {
@@ -36,14 +36,14 @@ export const ninthStreet = {
 export type NinthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 
 const landmarks = {
-  karateAndGranny: { at: { percent: 23.31 } },
-  patrollingKarateGuy: { at: { percent: 27.54 } },
-  karateAndMafioso: { at: { percent: 33.9 } },
-  gorillaFight: { at: { percent: 42.8 } },
-  scalperAndMafioso: { at: { percent: 74.15 } },
-  fattyFight: { at: { percent: 82.2 } },
-  closingKarateGuy: { at: { percent: 99.15 } },
-} as const satisfies Record<string, StreetLandmark>;
+  karateAndGranny: 23.31,
+  patrollingKarateGuy: 27.54,
+  karateAndMafioso: 33.9,
+  gorillaFight: 42.8,
+  scalperAndMafioso: 74.15,
+  fattyFight: 82.2,
+  closingKarateGuy: 99.15,
+} as const;
 
 const opening: Stretch = function* (scene) {
   yield scene.spawn(gorilla, 'Opening gorilla');

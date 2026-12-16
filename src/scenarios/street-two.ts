@@ -4,7 +4,7 @@ import { granny } from '../game/actors/granny/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
-import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import type { StreetDefinition } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 import {
@@ -34,16 +34,16 @@ export const secondStreet = {
 export type SecondStreetEntry = 'opening' | 'second-encounter';
 
 const landmarks = {
-  patrolWave: { at: { percent: 33.78 } },
-  rushingMafioso: { at: { percent: 40.54 } },
-  scalperPatrol: { at: { percent: 47.3 } },
-  returningPatrol: { at: { percent: 54.05 } },
-  checkpointApproach: { at: { percent: 60.81 } },
-  gorillaFight: { at: { percent: 68.92 } },
-  crossingPair: { at: { percent: 74.32 } },
-  scalperWave: { at: { percent: 84.46 } },
-  lastGorilla: { at: { percent: 94.59 } },
-} as const satisfies Record<string, StreetLandmark>;
+  patrolWave: 33.78,
+  rushingMafioso: 40.54,
+  scalperPatrol: 47.3,
+  returningPatrol: 54.05,
+  checkpointApproach: 60.81,
+  gorillaFight: 68.92,
+  crossingPair: 74.32,
+  scalperWave: 84.46,
+  lastGorilla: 94.59,
+} as const;
 
 const opening: Stretch = function* (scene) {
   yield scene.spawn(mafioso, 'First mafioso', fromRight);

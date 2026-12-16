@@ -4,7 +4,6 @@
 import type {
   StreetCheckpoint,
   StreetDefinition,
-  StreetLandmark,
   StreetScenario,
 } from 'badstr/game/streets/definition.js';
 import type { EncounterScene } from 'badstr/game/streets/encounter.js';
@@ -29,8 +28,8 @@ export function promenadeStreet(id: number, nextId: number): StreetDefinition {
 }
 
 const landmarks = {
-  halfway: { at: { percent: 50 } },
-} as const satisfies Record<string, StreetLandmark>;
+  halfway: 50,
+} as const;
 
 function openingWith(enemy: EnemyCast | undefined): Stretch {
   return function* (scene) {

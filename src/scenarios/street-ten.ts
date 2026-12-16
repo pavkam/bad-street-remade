@@ -6,7 +6,7 @@ import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { motorcyclist } from '../game/actors/motorcyclist/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
-import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import type { StreetDefinition } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 import {
@@ -37,12 +37,12 @@ export const tenthStreet = {
 export type TenthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 
 const landmarks = {
-  basketBaller: { at: { percent: 21.46 } },
-  motorcyclistFight: { at: { percent: 40.34 } },
-  motorcyclistWave: { at: { percent: 42.49 } },
-  basketBallerFight: { at: { percent: 73.82 } },
-  motorcyclistFinale: { at: { percent: 93.56 } },
-} as const satisfies Record<string, StreetLandmark>;
+  basketBaller: 21.46,
+  motorcyclistFight: 40.34,
+  motorcyclistWave: 42.49,
+  basketBallerFight: 73.82,
+  motorcyclistFinale: 93.56,
+} as const;
 
 const opening: Stretch = function* (scene) {
   yield scene.spawn(mafioso, 'Opening mafioso', repeatedFromRight);
