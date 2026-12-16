@@ -335,6 +335,40 @@ All enemy families share one base class, `Actor` (`src/game/actors/actor.ts`), r
 
 `initialBehavior(mode)` is what the enemy does when it appears. The other four answer a hit, a signal from another actor (a blast, a throw release), the loss of all stamina and the stage timer running out; each returns the action to take. `impactResponse` and `signalResponse` return nothing for what the actor does not react to: a blow of that kind passes through it, and a signal changes nothing.
 
+**One complete override each.** An enemy that shrugs off its first blow and answers a timeout in its own way
+(the tests/lurker-enemy.test.mjs enemy does this):
+
+```ts
+class LurkerActor extends CombatantActor {
+  private blowsTaken = 0;
+
+  override impactResponse(impact: Impact): ActionSelection | undefined {
+    this.blowsTaken++;
+
+    if (this.blowsTaken === 1) {
+      // `reaction` selects a behaviour that nothing interrupts, as the shared hit reactions are.
+      return this.reaction(() => this.staggered(), 'impact:first');
+    }
+
+    return super.impactResponse(impact); // the shared reaction of this impact, on this enemy's own poses
+  }
+
+  override timeoutResponse(): ActionSelection {
+    return this.select(() => this.burrowAway(), 'timeout:burrow');
+  }
+}
+```
+
+`impactResponse(impact)` is called when a hit reached the actor, with the `Impact` of that hit. It returns an
+`ActionSelection` the actor takes at once in place of what it was doing, or `undefined` for "this blow does
+not touch me": the hit does not land on it at all (no damage, no reaction). `super` in a `CombatantActor`
+holds the shared reaction of each shipped impact (`Knockdown` is the same as a timeout) and returns
+`undefined` for an impact it does not know, so a family's own impact name needs its own answer. `timeoutResponse()`
+takes no argument and always returns a selection; `super` walks off to the left and leaves. The label
+(`'timeout:burrow'`) names the action: the actor compares it with the label of its `initialBehavior`
+selection to tell whether it is still doing its first thing, so give each behaviour its own. The response only
+chooses the reaction; health is taken off by the `damage` of the hit.
+
 A `CombatantActor` supplies all four; an `Actor` or `EffectActor` that leaves out `impactResponse` or `signalResponse` does not react to any (it cannot be hit), and one that leaves out `deathResponse` or `timeoutResponse` lands and refreshes when it happens.
 
 **Verbs** (you call them from a behaviour; one line each, grouped by what they do). A verb returns nothing, or a flag, unless it says it returns a scheduling signal to `yield`.
