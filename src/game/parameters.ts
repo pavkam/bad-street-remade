@@ -103,7 +103,7 @@ const parameters = {
   menu: {
     /** The title menu polls its keys every this many updates. */
     pollUpdates: 3,
-    /** After this many idle polls the attract demo starts. */
+    /** After this many idle polls the demo starts. */
     idlePollsBeforeDemo: 160,
   },
 
@@ -163,7 +163,7 @@ const parameters = {
     titleSeconds: 3,
   },
 
-  attractDemo: {
+  demo: {
     /**
      * The demo ends after this many polls (the same number as the menu's `idlePollsBeforeDemo`: the
      * original went on counting where the menu's count stopped).

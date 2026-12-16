@@ -1,19 +1,18 @@
 import type { ActorServices } from './actors/actor.js';
 import { checkDrawable } from './actors/family-checks.js';
-import { AttractDemo } from './lobby/demo.js';
+import { Demo } from './lobby/demo.js';
 import { StagePlay } from './streets/stage-play.js';
-import { TitleMenu } from './lobby/title-menu.js';
+import { Lobby } from './lobby/lobby.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
 import {
   type GameClock,
   UPDATES_PER_FRAME,
   updatesLeftAfterFrame,
-  waitNominalSecondsOrKey,
   waitTimerTickChanges,
 } from './clock.js';
-import { ButtonSet, type GameKeyboard, LEAVE_KEY } from './input.js';
+import { type GameKeyboard, LEAVE_KEY } from './input.js';
 import { GameComponents, type GameOptions } from './components.js';
-import type { HighScoreServices } from './lobby/high-scores.js';
+import { HighScoreScreen } from './lobby/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
 import { GameParameters } from './parameters.js';
 
@@ -63,10 +62,10 @@ export class BadstrGame {
   readonly keyboard: GameKeyboard;
   /** What each actor is given with its update: leaving its room, redrawing the lives (see ActorServices). */
   readonly actorServices: ActorServices;
-  readonly highScores: HighScoreServices;
-  private readonly menu = new TitleMenu(this);
+  readonly lobby = new Lobby(this);
   private readonly stagePlay = new StagePlay(this);
-  readonly attract = new AttractDemo(this);
+  readonly demo = new Demo(this);
+  readonly highScoreScreen = new HighScoreScreen(this);
   private soundTicks = 0;
   private soundTimerActive = false;
   private stopped = false;
@@ -80,20 +79,6 @@ export class BadstrGame {
     this.actorServices = this.components.actionFrames.createEntityActionServices({
       redrawLives: () => this.components.hud.showActivePlayerLives(),
     });
-    this.highScores = {
-      renderFrame: () => this.renderFrame(),
-      beginScreen: () => this.components.beginScreen(),
-      waitWithSceneUpdates: (delay) => this.waitWithSceneUpdates(delay),
-      checkAttractExit: () => this.attract.checkExit(),
-      pollKey: () => this.pollKey(),
-      readNameKey: () => {
-        this.boundary('high-score.key');
-
-        return this.pollKey();
-      },
-      readFire: () => this.readFire(),
-      yieldInput: () => environment.yieldInput(),
-    };
   }
 
   /** Tells the environment's observer (tests and tools; the game never reads it) where the loop is. */
@@ -201,62 +186,19 @@ export class BadstrGame {
     return 'continue';
   }
 
-  /** Present bundled opening artwork in the original order before entering the menu loop. */
-  async run(): Promise<void> {
-    const state = this.components;
-
-    state.input.heldButtons = ButtonSet.none;
-    this.environment.present(this.assets.splash);
-    await waitNominalSecondsOrKey(
-      this.environment.clock,
-      GameParameters.startup.splashSeconds,
-      () => this.pollKey(),
-    );
+  /** From here on the music and the cues follow the clock. */
+  startSoundTimer(): void {
     this.soundTicks = this.environment.clock.readTick();
     this.soundTimerActive = true;
-
-    state.audio.playMusic();
-    this.environment.present(this.assets.title);
-    await waitNominalSecondsOrKey(this.environment.clock, GameParameters.startup.titleSeconds, () =>
-      this.pollKey(),
-    );
-    state.audio.playMusic();
-    await this.runSessionLoop();
   }
 
-  async runSessionLoop(): Promise<void> {
-    const state = this.components;
-
-    this.prepareFirstMenu();
+  /** The opening, then for as long as the page wants it: the lobby, and what was chosen there. */
+  async run(): Promise<void> {
+    await this.lobby.open();
 
     for (;;) {
-      state.response.clear();
-      state.beginScreen();
-      state.response.holdStreetEdge();
-      state.hud.resetClockFlash();
-      state.audio.playMusic();
-      const choice = await this.menu.run();
-
-      if (choice.kind === 'attract') {
-        this.attract.begin();
-      }
-
-      state.startGame(choice);
+      this.components.startGame(await this.lobby.choose());
       await this.stagePlay.playStages();
     }
-  }
-
-  /**
-   * The first menu stands under the status panel of a new game for one player: full lives, no points,
-   * the best score. Every later menu has the panel the game or the demo before it left.
-   */
-  private prepareFirstMenu(): void {
-    const state = this.components;
-
-    state.beginScreen();
-    state.response.holdStreetEdge();
-    state.hudShown.reset();
-    state.session.offerOpeningStreets();
-    state.startGame({ kind: 'players', count: 1 });
   }
 }

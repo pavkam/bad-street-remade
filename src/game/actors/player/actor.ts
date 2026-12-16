@@ -244,7 +244,7 @@ export class PlayerActor extends CombatantActor {
   override readSelection(): ActionSelection {
     let buttons: ButtonSet;
 
-    if (this.game.session.mode.kind === 'attract') {
+    if (this.game.session.isDemo) {
       buttons = this.game.demoPlayer.readButtons();
     } else {
       buttons = this.game.input.poll();

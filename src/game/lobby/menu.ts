@@ -1,17 +1,87 @@
 import type { BadstrGame } from '../controller.js';
-import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
-import { menuKey } from '../ui/menu-options.js';
 import type { SessionMode } from '../players.js';
-import { menu } from '../ui/screen-text.js';
+import { TEXT_GRID } from '../ui/hud-layout.js';
+import { textWidth } from '../ui/font.js';
+import { centred, line, type ScreenLine } from '../ui/screen-text.js';
 
-/** What the title menu needs of the game: its polling, drawing and the session components. */
-type TitleMenuContext = Pick<
-  BadstrGame,
-  'boundary' | 'pollKey' | 'readFire' | 'renderFramesFor'
-> & {
-  readonly components: Pick<GameComponents, 'session' | 'screenText' | 'hud' | 'beginScreen'>;
-};
+/**
+ * The title menu's options, top to bottom. An option's number on screen and the key that picks it
+ * are its place in this list, so the text and the keys read one list.
+ */
+const MENU_OPTIONS_IN_ORDER = ['stage', 'players', 'start'] as const;
+
+type MenuOptionName = (typeof MENU_OPTIONS_IN_ORDER)[number];
+
+/** The key that picks a menu option: its number, counted from one. */
+function menuKey(option: MenuOptionName): string {
+  return String(MENU_OPTIONS_IN_ORDER.indexOf(option) + 1);
+}
+
+/** The menu's options are stacked, two rows apart, from row 10, numbered in `MENU_OPTIONS_IN_ORDER`. */
+const MENU_OPTIONS = { firstRow: 10, rowStep: 2, keyColumn: 13, labelColumn: 17 } as const;
+
+/** An option is its number and its label. */
+function menuOption(name: MenuOptionName, label: string): ScreenLine[] {
+  const row = MENU_OPTIONS.firstRow + MENU_OPTIONS_IN_ORDER.indexOf(name) * MENU_OPTIONS.rowStep;
+
+  return [
+    line(MENU_OPTIONS.keyColumn, row, menuKey(name)),
+    line(MENU_OPTIONS.labelColumn, row, label),
+  ];
+}
+
+/** Credits list each role, right-aligned to one column, beside its names, which share a second. */
+const CREDITS = { firstRow: 19, roleEndColumn: 15, nameColumn: 17 } as const;
+
+function credits(
+  roles: readonly (readonly [role: string, names: readonly string[]])[],
+): ScreenLine[] {
+  let row: number = CREDITS.firstRow;
+
+  return roles.flatMap(([role, names]) => {
+    const block = [
+      line(CREDITS.roleEndColumn - textWidth(role), row, role),
+      ...names.map((name, index) => line(CREDITS.nameColumn, row + index, name)),
+    ];
+
+    row += names.length;
+
+    return block;
+  });
+}
+
+/** The footer fills the bottom rows, each centred. */
+function footer(...texts: string[]): ScreenLine[] {
+  const firstRow = TEXT_GRID.rows - texts.length;
+
+  return texts.map((text, index) => line(centred(textWidth(text)), firstRow + index, text));
+}
+
+/** Where the menu's title starts: one cell left of centre, authored by column. */
+const MENU_TITLE = { column: 10, row: 5 } as const;
+
+/** What the menu shows as chosen: the street and the number of players. */
+export interface MenuChoices {
+  readonly street: number;
+  readonly players: 1 | 2;
+}
+
+/** The menu. "PLAYER" takes an S unless exactly one player is chosen. The menu numbers streets from one. */
+export function menu({ street, players }: MenuChoices): ScreenLine[] {
+  return [
+    // Exception: the title is white where the rest is yellow.
+    line(MENU_TITLE.column, MENU_TITLE.row, 'BAD STREET BRAWLER', GameParameters.colours.highlight),
+    ...menuOption('stage', `STAGE ${String(street)}`),
+    ...menuOption('players', `${String(players)} PLAYER${players === 1 ? '' : 'S'}`),
+    ...menuOption('start', 'START'),
+    ...credits([
+      ['PROGRAM', ['ANDREW DAVIE', 'DAVID PENTECOST']],
+      ['ART', ['RUSSEL COMTE']],
+    ]),
+    ...footer('COPYRIGHT ©1987 BEAM SOFTWARE', 'ALL RIGHTS RESERVED'),
+  ];
+}
 
 /** The title menu: choose the street and the number of players, or idle into the demo. */
 export class TitleMenu {
@@ -22,7 +92,7 @@ export class TitleMenu {
   /** Polls the menu has gone without a key; at `menu.idlePollsBeforeDemo` the demo starts. */
   private idlePolls = 0;
 
-  constructor(private readonly game: TitleMenuContext) {}
+  constructor(private readonly game: BadstrGame) {}
 
   /**
    * Opens the menu, for the first time or after the demo or a game, and runs it until a choice is
@@ -119,7 +189,7 @@ export class TitleMenu {
       this.idlePolls++;
 
       if (this.idlePolls === GameParameters.menu.idlePollsBeforeDemo) {
-        return { kind: 'attract' };
+        return { kind: 'demo' };
       }
     }
   }

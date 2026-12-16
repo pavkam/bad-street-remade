@@ -102,10 +102,10 @@ export interface PlayerState {
   /** Stages passed so far, shown on the panel as two digits. */
   stageNumber: number;
 }
-/** A session is either the original attract sequence or a player session. */
+/** A session is either the demo or a player session. */
 export type SessionMode =
   | {
-      kind: 'attract';
+      kind: 'demo';
     }
   | {
       kind: 'players';
@@ -160,11 +160,11 @@ export class PlayerSession {
    * Whether the demo or a game of one or two players is on: the one form of the number of players (the
    * demo has none). The title menu keeps the player count it offers and puts it here when it opens.
    */
-  mode: SessionMode = { kind: 'attract' };
+  mode: SessionMode = { kind: 'demo' };
 
   /** Whether the demo is on: no player has the controls. */
   get isDemo(): boolean {
-    return this.mode.kind === 'attract';
+    return this.mode.kind === 'demo';
   }
 
   /** Whether both players are in the game (not one player, and not the demo). */
@@ -189,12 +189,12 @@ export class PlayerSession {
     this.mode = mode;
 
     for (const player of this.players) {
-      const lives = mode.kind === 'attract' ? player.lives : GameParameters.player.startingLives;
+      const lives = mode.kind === 'demo' ? player.lives : GameParameters.player.startingLives;
 
       Object.assign(player, newPlayer({ ...player, lives }));
     }
 
-    if (mode.kind === 'attract') {
+    if (mode.kind === 'demo') {
       this.active.streetId = FIRST_STREET;
     } else {
       this.activePlayerOrdinal = PlayerOrdinal.First;

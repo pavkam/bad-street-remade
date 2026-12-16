@@ -1,16 +1,16 @@
 import { type ButtonName, ButtonSet } from '../input.js';
 import { requiredAt } from '../required.js';
 import type { BadstrGame, FlowStep } from '../controller.js';
-import type { GameComponents, RandomInteger } from '../components.js';
+import type { RandomInteger } from '../components.js';
 import { GameParameters } from '../parameters.js';
 
 /** What the demo player does: the buttons it holds for a number of player-action polls. */
-interface AttractGesture {
+interface Gesture {
   readonly buttons: ButtonSet;
   readonly polls: number;
 }
 
-interface WeightedGesture extends AttractGesture {
+interface WeightedGesture extends Gesture {
   /** How many of the equally likely draws pick this gesture. */
   readonly weight: number;
 }
@@ -32,7 +32,7 @@ const tap = (buttons: ButtonSet, { weight = 1 }: { weight?: number } = {}): Weig
   hold(buttons, { polls: 1, weight });
 
 const buttons = (...held: ButtonName[]): ButtonSet => ButtonSet.of(...held);
-const gestureValues = GameParameters.attractDemo.gestures;
+const gestureValues = GameParameters.demo.gestures;
 const walkRight = hold(buttons('right'), gestureValues.walkRight);
 const walkLeft = hold(buttons('left'), gestureValues.walkLeft);
 const jump = tap(buttons('up'), gestureValues.jump);
@@ -59,12 +59,12 @@ const GESTURES = [
 ];
 
 // Preserve the draw order as well as the odds, since the enemies share this random source.
-const DRAWS: readonly AttractGesture[] = GESTURES.flatMap((gesture) =>
+const DRAWS: readonly Gesture[] = GESTURES.flatMap((gesture) =>
   Array.from({ length: gesture.weight }, () => gesture),
 );
 
 /** The demo player's next gesture, drawn with `randomInteger`. */
-export function drawAttractGesture(randomInteger: (count: number) => number): AttractGesture {
+export function drawGesture(randomInteger: (count: number) => number): Gesture {
   return requiredAt(DRAWS, randomInteger(DRAWS.length));
 }
 
@@ -79,7 +79,7 @@ export class DemoPlayer {
   /** The buttons held at this poll. */
   readButtons(): ButtonSet {
     if (this.pollsLeft === 0) {
-      const gesture = drawAttractGesture(this.randomInteger);
+      const gesture = drawGesture(this.randomInteger);
 
       this.held = gesture.buttons;
       this.pollsLeft = gesture.polls;
@@ -91,27 +91,19 @@ export class DemoPlayer {
   }
 }
 
-/** What the attract demo needs of the game: its waits and key polling, and the session and high-score tables. */
-type AttractDemoContext = Pick<
-  BadstrGame,
-  'readFire' | 'waitWithSceneUpdates' | 'pollKey' | 'highScores'
-> & {
-  readonly components: Pick<GameComponents, 'session' | 'highScores'>;
-};
-
-/** The attract demo: any key or fire leaves it, and its end shows the high-score table. */
-export class AttractDemo {
+/** The demo: any key or fire leaves it, and its end shows the high-score table. */
+export class Demo {
   /**
    * How long the demo, or the table it ends on, still runs: in polls, one per `checkExit`, so a frame
    * of the demo and a wait of the table count alike. See `timeIsUp`.
    */
   private pollsLeft = 0;
 
-  constructor(private readonly game: AttractDemoContext) {}
+  constructor(private readonly game: BadstrGame) {}
 
   /** The demo starts: it runs for its own length. */
   begin(): void {
-    this.pollsLeft = GameParameters.attractDemo.durationPolls;
+    this.pollsLeft = GameParameters.demo.durationPolls;
   }
 
   /**
@@ -119,9 +111,7 @@ export class AttractDemo {
    * out and the table was shown. Outside the demo it does nothing.
    */
   async checkExit(): Promise<FlowStep> {
-    const state = this.game.components;
-
-    if (!state.session.isDemo) {
+    if (!this.game.components.session.isDemo) {
       return 'continue';
     }
 
@@ -145,7 +135,7 @@ export class AttractDemo {
    */
   private timeIsUp(): boolean {
     if (this.pollsLeft === 0) {
-      this.pollsLeft = GameParameters.attractDemo.repeatDurationPolls;
+      this.pollsLeft = GameParameters.demo.repeatDurationPolls;
 
       return false;
     }
@@ -157,17 +147,12 @@ export class AttractDemo {
 
   /** End the demo: show the high-score table and wait for a key. */
   async finish(): Promise<void> {
-    const state = this.game.components;
-
     // The demo's points are nobody's: its table ranks nothing.
-    if (
-      (await state.highScores.runHighScoreScreen(this.game.highScores, undefined)).step ===
-      'to-menu'
-    ) {
+    if ((await this.game.highScoreScreen.run(undefined)) === 'to-menu') {
       return;
     }
 
-    for (let remaining = GameParameters.attractDemo.exitWaits; remaining > 0; remaining--) {
+    for (let remaining = GameParameters.demo.exitWaits; remaining > 0; remaining--) {
       if (
         (await this.game.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ===
           'to-menu' ||

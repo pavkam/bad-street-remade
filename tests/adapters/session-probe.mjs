@@ -184,21 +184,19 @@ export function updateStageClockOf({ session, entities }, redraw) {
 export function stageOutcomeOf(components, services) {
   components.hud.showActivePlayerLives = () => services.redrawLives();
   components.hud.resetClockFlash = () => services.markTimerTilesDirty();
-  components.highScores.runHighScoreScreen = async () => {
-    const { returnToMenu } = await services.enterHighScore();
-
-    return { step: returnToMenu ? 'to-menu' : 'continue' };
+  const highScoreScreen = {
+    run: async () => ((await services.enterHighScore()).returnToMenu ? 'to-menu' : 'continue'),
   };
 
   // The recordings name the two ways out of a stage differently: by a key, and by the demo's end.
   let demoEnded = false;
-  const attract = {
+  const demo = {
     finish: async () => {
       demoEnded = true;
     },
   };
 
-  return new StagePlay({ components, pollKey: () => services.pollKey(), attract })
+  return new StagePlay({ components, pollKey: () => services.pollKey(), demo, highScoreScreen })
     .outcomeAfterCheck()
     .then((outcome) => {
       if (outcome !== 'to-menu') {
@@ -214,10 +212,10 @@ export function stageOutcomeOf(components, services) {
 Object.defineProperty(PlayerSession.prototype, 'playerCount', {
   configurable: true,
   get() {
-    return this.mode.kind === 'attract' ? 0 : this.mode.count;
+    return this.mode.kind === 'demo' ? 0 : this.mode.count;
   },
   set(count) {
-    this.mode = count === 0 ? { kind: 'attract' } : { kind: 'players', count };
+    this.mode = count === 0 ? { kind: 'demo' } : { kind: 'players', count };
   },
 });
 

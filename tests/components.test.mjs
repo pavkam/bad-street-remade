@@ -13,13 +13,13 @@ test('components own independent entity, audio, camera and high-score records', 
   first.entities.items[0].x = 511;
   first.audio.music.arpeggio.frequencyHz = 1234;
   first.camera.worldColumn = 9;
-  first.highScores.table.rows[0].name = 'ZZZ';
+  first.highScores.rows[0].name = 'ZZZ';
 
   assert.equal(second.entities.items[0].x, previous);
   assert.notEqual(first.entities.items[0], second.entities.items[0]);
   assert.notEqual(first.audio.music.arpeggio, second.audio.music.arpeggio);
   assert.equal(second.camera.worldColumn, 0);
-  assert.notEqual(first.highScores.table.rows[0].name, second.highScores.table.rows[0].name);
+  assert.notEqual(first.highScores.rows[0].name, second.highScores.rows[0].name);
 });
 
 test('player switching exchanges complete records and preserves the original progress-copy quirk', () => {
@@ -53,7 +53,7 @@ test('player switching exchanges complete records and preserves the original pro
   assert.equal(progressOf(session.active), 9);
   assert.equal(progressOf(session.alternate), 9);
   session.playerCount = 0;
-  assert.deepEqual(session.mode, { kind: 'attract' });
+  assert.deepEqual(session.mode, { kind: 'demo' });
 });
 
 test('a poll gives the last press, works every hotkey and leaves the held buttons alone', () => {

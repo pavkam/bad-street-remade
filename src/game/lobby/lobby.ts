@@ -1,0 +1,67 @@
+import { waitNominalSecondsOrKey } from '../clock.js';
+import type { BadstrGame } from '../controller.js';
+import { GameParameters } from '../parameters.js';
+import type { IndexedBitmap } from '../../resources.js';
+import type { SessionMode } from '../players.js';
+import { TitleMenu } from './menu.js';
+
+/** What is on the screen before a game: the opening pictures once, then the menu between games. */
+export class Lobby {
+  readonly menu: TitleMenu;
+
+  constructor(private readonly game: BadstrGame) {
+    this.menu = new TitleMenu(game);
+  }
+
+  /** The publisher's splash, the title picture with its music, and what the first menu stands under. */
+  async open(): Promise<void> {
+    const { assets, components } = this.game;
+
+    await this.showPicture(assets.splash, GameParameters.startup.splashSeconds);
+    this.game.startSoundTimer();
+    components.audio.playMusic();
+    await this.showPicture(assets.title, GameParameters.startup.titleSeconds);
+    components.audio.playMusic();
+    this.prepareFirstMenu();
+  }
+
+  /** Shows the menu; gives what was chosen there: a game for one or two players, or the demo. */
+  async choose(): Promise<SessionMode> {
+    const { components, demo } = this.game;
+
+    components.response.clear();
+    components.beginScreen();
+    components.response.holdStreetEdge();
+    components.hud.resetClockFlash();
+    components.audio.playMusic();
+    const choice = await this.menu.run();
+
+    if (choice.kind === 'demo') {
+      demo.begin();
+    }
+
+    return choice;
+  }
+
+  /** Shows a picture for so many seconds, or until a key. */
+  private async showPicture(picture: IndexedBitmap, seconds: number): Promise<void> {
+    const { environment } = this.game;
+
+    environment.present(picture);
+    await waitNominalSecondsOrKey(environment.clock, seconds, () => this.game.pollKey());
+  }
+
+  /**
+   * The first menu stands under the status panel of a new game for one player: full lives, no points,
+   * the best score. Every later menu has the panel the game or the demo before it left.
+   */
+  private prepareFirstMenu(): void {
+    const { components } = this.game;
+
+    components.beginScreen();
+    components.response.holdStreetEdge();
+    components.hudShown.reset();
+    components.session.offerOpeningStreets();
+    components.startGame({ kind: 'players', count: 1 });
+  }
+}

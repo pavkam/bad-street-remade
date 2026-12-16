@@ -455,7 +455,7 @@ function scripted() {
 
   const idleToDemo = function* (h) {
     h.step('menu idle');
-    yield* h.until(() => h.parts.session.mode.kind === 'attract', 'the demo');
+    yield* h.until(() => h.parts.session.isDemo, 'the demo');
     h.step('demo');
   };
 

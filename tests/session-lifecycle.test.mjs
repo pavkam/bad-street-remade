@@ -74,7 +74,7 @@ for (const insert of [false, true]) {
       if (name === 'stage.frame.after' && ++frames === 5) {
         session.active.lives = 1;
         entities.player.health = 0;
-        scoresBefore = structuredClone(highScores.table.rows);
+        scoresBefore = structuredClone(highScores.rows);
 
         if (insert) {
           setScore(session.active, 0x99_9999);
@@ -92,9 +92,9 @@ for (const insert of [false, true]) {
         assert.equal(typed, insert ? keys.length : 0);
 
         if (insert) {
-          assert.deepEqual(nameTilesOf(highScores.table.rows[0].name), [18, 19, 21]);
+          assert.deepEqual(nameTilesOf(highScores.rows[0].name), [18, 19, 21]);
         } else {
-          assert.deepEqual(highScores.table.rows, scoresBefore);
+          assert.deepEqual(highScores.rows, scoresBefore);
         }
 
         return true;
@@ -113,14 +113,14 @@ for (const cause of ['countdown', 'death', 'key']) {
 
       // The menu is left idle: its next poll starts the demo.
       if (name === 'menu.ready' && !finished) {
-        game.menu.idlePolls = GameParameters.menu.idlePollsBeforeDemo - 1;
+        game.lobby.menu.idlePolls = GameParameters.menu.idlePollsBeforeDemo - 1;
       }
 
       if (name === 'stage.frame.after' && ++frames === 5) {
-        assert.equal(session.mode.kind, 'attract');
+        assert.equal(session.mode.kind, 'demo');
 
         if (cause === 'countdown') {
-          game.attract.pollsLeft = 1;
+          game.demo.pollsLeft = 1;
         }
 
         if (cause === 'death') {
@@ -149,7 +149,7 @@ for (const recorded of bonusCases) {
       const { session } = game.components;
 
       if (name === 'menu.ready') {
-        game.menu.players = bonus.player;
+        game.lobby.menu.players = bonus.player;
         game.keyboard.press('Digit3', '3');
       }
 

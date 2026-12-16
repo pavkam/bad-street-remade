@@ -90,7 +90,7 @@ async function menuSelections() {
       (name, game) => {
         const { session, input } = game.components;
         // The menu holds what it offers as chosen (the street, the players).
-        const { menu } = game;
+        const { menu } = game.lobby;
 
         if (name === 'menu.ready') {
           const key = script[step++];

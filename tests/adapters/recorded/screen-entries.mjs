@@ -3,13 +3,9 @@
 // builds the recorded entries from them: the lines as glyph numbers, and with `marker` (a stored
 // character code, tile + 47) the live cells replaced by what that code reads.
 import { fontTiles } from '../../../dist/game/ui/font.js';
-import {
-  highScoreHeadings,
-  menu,
-  stageComplete,
-  stageStart,
-  timeBonus,
-} from '../../../dist/game/ui/screen-text.js';
+import { highScoreHeadings } from '../../../dist/game/lobby/high-scores.js';
+import { menu } from '../../../dist/game/lobby/menu.js';
+import { stageComplete, stageStart, timeBonus } from '../../../dist/game/ui/screen-text.js';
 import { recordedMenuLines } from './recorded-menu.mjs';
 
 const CODE_TO_TILE = 47;

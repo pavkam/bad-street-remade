@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { highScoreTable } from '../dist/game/ui/screen-text.js';
+import { highScoreTable } from '../dist/game/lobby/high-scores.js';
 
 // The table a new game starts with, as stored before it moved into session/high-scores.ts.
 const EXPECTED = [
@@ -18,7 +18,7 @@ const EXPECTED = [
 ];
 
 test('a new game starts with the original high-score table, best first', () => {
-  const { rows } = new GameComponents().highScores.table;
+  const { rows } = new GameComponents().highScores;
 
   assert.deepEqual(
     rows,
@@ -28,5 +28,5 @@ test('a new game starts with the original high-score table, best first', () => {
 });
 
 test('the starting table has a row for every rank the screen draws', () => {
-  assert.equal(new GameComponents().highScores.table.rows.length, highScoreTable.ranks);
+  assert.equal(new GameComponents().highScores.rows.length, highScoreTable.ranks);
 });

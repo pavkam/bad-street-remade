@@ -56,7 +56,7 @@ test('the game parameters keep their original values', () => {
     },
     colours: { ground: 6, text: 7, highlight: 1 },
     startup: { splashSeconds: 3, titleSeconds: 3 },
-    attractDemo: {
+    demo: {
       durationPolls: 160,
       repeatDurationPolls: 255,
       exitWaits: 100,

@@ -17,7 +17,7 @@ export function showStageCard(
 ): boolean {
   const { hudShown, screenText, session } = state;
 
-  if (session.mode.kind === 'attract') {
+  if (session.isDemo) {
     return false;
   }
 
@@ -34,45 +34,12 @@ export function showStageCard(
 /** What happens after a frame: play goes on, the stage restarts, or the game leaves for the menu. */
 type LifecycleOutcome = FlowStep | 'restart-stage';
 
-/** What a stage needs of the game: its drawing, waits and the stage components. */
-type StagePlayContext = Pick<
-  BadstrGame,
-  | 'actorServices'
-  | 'boundary'
-  | 'waitWithSceneUpdates'
-  | 'renderFrame'
-  | 'pollKey'
-  | 'highScores'
-  | 'attract'
-> & {
-  readonly components: Pick<
-    GameComponents,
-    | 'session'
-    | 'hud'
-    | 'hudShown'
-    | 'screenText'
-    | 'entities'
-    | 'camera'
-    | 'stage'
-    | 'streetRun'
-    | 'response'
-    | 'audio'
-    | 'actionFrames'
-    | 'streets'
-    | 'score'
-    | 'highScores'
-    | 'spawner'
-    | 'beginScreen'
-    | 'actors'
-  >;
-};
-
 /** Playing the stages: each stage's cards, scene set-up, frame loop and time-bonus screen. */
 export class StagePlay {
-  constructor(private readonly game: StagePlayContext) {}
+  constructor(private readonly game: BadstrGame) {}
 
   /** The game's parts the stage uses. */
-  private get state(): StagePlayContext['components'] {
+  private get state(): GameComponents {
     return this.game.components;
   }
 
@@ -178,7 +145,7 @@ export class StagePlay {
 
       if (
         (await this.game.waitWithSceneUpdates(0)) === 'to-menu' ||
-        (await this.game.attract.checkExit()) === 'to-menu'
+        (await this.game.demo.checkExit()) === 'to-menu'
       ) {
         return 'to-menu';
       }
@@ -193,7 +160,7 @@ export class StagePlay {
     for (;;) {
       this.followPlayer();
 
-      if ((await this.game.attract.checkExit()) === 'to-menu') {
+      if ((await this.game.demo.checkExit()) === 'to-menu') {
         return 'to-menu';
       }
 
@@ -227,7 +194,7 @@ export class StagePlay {
 
     if (this.state.entities.player.role !== EntityKind.Player) {
       if (session.isDemo) {
-        await this.game.attract.finish();
+        await this.game.demo.finish();
 
         return 'to-menu';
       }
@@ -239,10 +206,7 @@ export class StagePlay {
 
       if (exhausted) {
         this.state.hud.resetClockFlash();
-        ({ step: afterTable } = await this.state.highScores.runHighScoreScreen(
-          this.game.highScores,
-          session.active.score,
-        ));
+        afterTable = await this.game.highScoreScreen.run(session.active.score);
       }
 
       const loser = session.active;

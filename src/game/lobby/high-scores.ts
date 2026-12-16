@@ -1,12 +1,134 @@
 import { GameParameters } from '../parameters.js';
-import { NAME_LENGTH, NameEntry } from './name-entry.js';
-import { highScoreHeadings, highScoreRows } from '../ui/screen-text.js';
-import type { Score } from '../score.js';
+import { LEAVE_KEY } from '../input.js';
+import { isTypedNameCharacter, textWidth } from '../ui/font.js';
+import { TEXT_GRID } from '../ui/hud-layout.js';
+import { line, type ScreenLine } from '../ui/screen-text.js';
+import { type Score, SCORE_PLACES } from '../score.js';
 import { requiredAt } from '../required.js';
-import type { FlowStep } from '../controller.js';
-import type { PlayerSession } from '../players.js';
-import type { GameInput } from '../input.js';
-import type { TextLayer } from '../rendering/renderer.js';
+import type { BadstrGame, FlowStep } from '../controller.js';
+
+/** The key that erases the last typed character. */
+const ERASE_KEY = '\b';
+/** The keys that end the name early: Enter and the key that leaves any screen. */
+const END_ENTRY_KEYS: ReadonlySet<string> = new Set(['\r', LEAVE_KEY]);
+
+/** Characters in a high-score name. */
+const NAME_LENGTH = 3;
+
+/** What a key did to the name: 'edited' changed the letters, 'ignored' changed nothing, 'finished' ends the entry. */
+type KeyResult = 'edited' | 'ignored' | 'finished';
+
+/** A name being typed into the table's row `rank` (its `row` is changed as the keys come): the letters typed and the idle wait. */
+export class NameEntry {
+  /** The letters typed so far: the cursor's cell. */
+  letters = 0;
+  /** Polls since the last key; the name is taken as typed when they reach the entry's idle limit. */
+  idlePolls = 0;
+  constructor(
+    readonly rank: number,
+    private readonly row: { name: string },
+  ) {}
+
+  /** Apply one key: erase, end the entry, or type a character the font accepts (lowercase is not folded). */
+  press(key: string): KeyResult {
+    if (key === ERASE_KEY) {
+      if (this.letters === 0) {
+        return 'ignored';
+      }
+
+      this.letters--;
+      this.row.name = withCharacter(this.row.name, this.letters, ' ');
+
+      return 'edited';
+    }
+
+    if (END_ENTRY_KEYS.has(key)) {
+      return 'finished';
+    }
+
+    if (key.length !== 1 || !isTypedNameCharacter(key)) {
+      return 'ignored';
+    }
+
+    // A full name takes no more letters, but the key still counts as an edit (the cursor is redrawn).
+    if (this.letters < NAME_LENGTH) {
+      this.row.name = withCharacter(this.row.name, this.letters, key);
+      this.letters++;
+    }
+
+    return 'edited';
+  }
+
+  /** Mark the end of a short name: '?' when nothing was typed, else a blank. */
+  finish(): void {
+    if (this.letters < NAME_LENGTH) {
+      this.row.name = withCharacter(this.row.name, this.letters, this.letters === 0 ? '?' : ' ');
+    }
+  }
+}
+
+/** `name` with the character at `position` replaced. */
+function withCharacter(name: string, position: number, character: string): string {
+  return name.slice(0, position) + character + name.slice(position + 1);
+}
+
+/** The ten ranked rows start at row 10; rank, name and points each have a column. */
+export const highScoreTable = {
+  firstRow: 10,
+  ranks: 10,
+  rankColumn: 7,
+  nameColumn: 16,
+  pointsColumn: 22,
+} as const;
+
+/** The high-score title sits this many rows above the table. */
+const TITLE_ROWS_ABOVE_TABLE = 3;
+
+/**
+ * The title sits three rows above the table, centred (rounding a half cell left); the column heads
+ * start at the name column on the row above the table.
+ */
+export const highScoreHeadings = [
+  line(
+    Math.floor((TEXT_GRID.columns - textWidth('THE TOP TEN')) / 2),
+    highScoreTable.firstRow - TITLE_ROWS_ABOVE_TABLE,
+    'THE TOP TEN',
+  ),
+  line(highScoreTable.nameColumn, highScoreTable.firstRow - 1, 'NAME   SCORE'),
+];
+
+/** A row of the table: a rank and a score are right-aligned in the places of a score. */
+interface TableRow {
+  readonly name: string;
+  readonly score: number;
+}
+
+/** Where the name being typed has its cursor: the rank of its row, the cell, and whether the underscore shows. */
+interface NameCursor {
+  readonly rank: number;
+  readonly letters: number;
+  readonly underscore: boolean;
+}
+
+/**
+ * The ten ranked rows. The cell of the name being typed shows the cursor, an underscore or a blank
+ * (the name's own character there is not shown).
+ */
+export function highScoreRows(rows: readonly TableRow[], cursor?: NameCursor): ScreenLine[] {
+  return rows.flatMap(({ name, score }, rank) => {
+    const row = highScoreTable.firstRow + rank;
+    const shown = rank === cursor?.rank && cursor.letters < name.length ? cursor : undefined;
+    const letters = Array.from(name).map((character, place) =>
+      place === shown?.letters ? (shown.underscore ? '_' : ' ') : character,
+    );
+
+    return [
+      line(highScoreTable.rankColumn, row, String(rank + 1).padStart(SCORE_PLACES)),
+      line(highScoreTable.nameColumn, row, letters.join('')),
+      line(highScoreTable.pointsColumn, row, String(score).padStart(SCORE_PLACES)),
+    ];
+  });
+}
 
 /** One row of the table: a score and the initials of the player who earned it (spaces are blank). */
 interface HighScoreEntry {
@@ -62,51 +184,28 @@ export class HighScoreTable {
   }
 }
 
-export interface HighScoreServices {
-  renderFrame(): Promise<void>;
-  /** Empties the screen for the table. */
-  beginScreen(): void;
-  waitWithSceneUpdates(delay: number): Promise<FlowStep>;
-  checkAttractExit(): Promise<FlowStep>;
-  pollKey(): string | undefined;
-  readNameKey(): string | undefined;
-  readFire(): boolean;
-  yieldInput(): Promise<void>;
-}
-/** What the high-score table needs of the game: the players, input and the overlay tiles. */
-interface HighScoresContext {
-  readonly session: Pick<PlayerSession, 'isDemo'>;
-  readonly input: Pick<GameInput, 'controls'>;
-  readonly screenText: Pick<TextLayer, 'show' | 'clear'>;
-}
-
-/** The high-score table: ranking a new score, entering its name and drawing the table. */
-export class HighScores {
+/** The high-score screen: ranking a new score, entering its name and showing the table. */
+export class HighScoreScreen {
   /** The name being typed; undefined unless one is being entered. */
   nameEntry: NameEntry | undefined;
-  readonly table = new HighScoreTable();
-
-  /** The best score, which the HUD shows beside the players' scores. */
-  get leader(): HighScoreEntry {
-    return this.table.leader;
-  }
-
   /** Whether the next blink shows the underscore; the phase carries over between cells. */
   private cursorBlinkedOn = false;
-  constructor(private readonly game: HighScoresContext) {}
+
+  constructor(private readonly game: BadstrGame) {}
+
   /**
    * Draws the table; the name being typed shows `cursor` in its next cell (the blink alternates it,
    * an edit blanks it).
    */
-  private drawHighScoreTable(cursor: 'underscore' | 'blank' = 'blank'): void {
-    const { screenText } = this.game;
+  private drawTable(cursor: 'underscore' | 'blank' = 'blank'): void {
+    const { screenText, highScores } = this.game.components;
     const typing = this.nameEntry;
 
     screenText.clear();
     screenText.show(highScoreHeadings, GameParameters.colours.text);
     screenText.show(
       highScoreRows(
-        this.table.rows,
+        highScores.rows,
         typing && {
           rank: typing.rank,
           letters: typing.letters,
@@ -117,37 +216,38 @@ export class HighScores {
     );
   }
 
-  private async blinkHighScoreNameEntry(services: HighScoreServices): Promise<void> {
-    await services.renderFrame();
+  private async blinkCursor(): Promise<void> {
+    await this.game.renderFrame();
     this.cursorBlinkedOn = !this.cursorBlinkedOn;
 
-    this.drawHighScoreTable(this.cursorBlinkedOn ? 'underscore' : 'blank');
+    this.drawTable(this.cursorBlinkedOn ? 'underscore' : 'blank');
   }
 
   /** Blink once, then again while a key is held: the original waits a key out before polling for the next. */
-  private async blinkUntilKeysReleased(services: HighScoreServices): Promise<void> {
+  private async blinkUntilKeysReleased(): Promise<void> {
     do {
-      await this.blinkHighScoreNameEntry(services);
-    } while (services.pollKey() !== undefined);
+      await this.blinkCursor();
+    } while (this.game.pollKey() !== undefined);
   }
 
   /** Takes the name for the row at `rank` from the keys, until Enter, fire or the idle limit; the finished entry. */
-  async collectHighScoreName(rank: number, services: HighScoreServices): Promise<NameEntry> {
+  async takeName(rank: number): Promise<NameEntry> {
     // The rank comes from `HighScoreTable.insert`, so the row exists.
-    const typing = new NameEntry(rank, requiredAt(this.table.rows, rank));
+    const typing = new NameEntry(rank, requiredAt(this.game.components.highScores.rows, rank));
 
     this.nameEntry = typing;
-    this.drawHighScoreTable();
-    await this.blinkUntilKeysReleased(services);
+    this.drawTable();
+    await this.blinkUntilKeysReleased();
 
     // The name is taken as typed once the player has been idle this long; any key restarts the wait.
     while (++typing.idlePolls !== GameParameters.highScores.nameEntryIdlePolls) {
-      if (services.readFire()) {
+      if (this.game.readFire()) {
         break;
       }
 
-      await this.blinkHighScoreNameEntry(services);
-      const key = services.readNameKey();
+      await this.blinkCursor();
+      this.game.boundary('high-score.key');
+      const key = this.game.pollKey();
 
       if (key === undefined) {
         continue;
@@ -162,10 +262,10 @@ export class HighScores {
 
       // The original redraws the cursor after an edit only; a key that changed nothing is just waited out.
       if (pressed === 'edited') {
-        this.drawHighScoreTable();
+        this.drawTable();
       }
 
-      await this.blinkUntilKeysReleased(services);
+      await this.blinkUntilKeysReleased();
     }
 
     this.finishName(typing);
@@ -180,43 +280,37 @@ export class HighScores {
   private finishName(typing: NameEntry): void {
     typing.finish();
     this.nameEntry = undefined;
-    this.drawHighScoreTable();
+    this.drawTable();
   }
 
   /**
    * The whole high-score screen: ranks `score`, takes a name for it if it ranks, and shows the table.
    * With no score (the demo's end) the table is only shown.
    */
-  async runHighScoreScreen(
-    services: HighScoreServices,
-    score: Score | undefined,
-  ): Promise<{
-    step: FlowStep;
-    inserted: boolean;
-  }> {
-    services.beginScreen();
-    this.drawHighScoreTable();
-    const rank = score === undefined ? undefined : this.table.insert(score);
+  async run(score: Score | undefined): Promise<FlowStep> {
+    const { components, environment } = this.game;
+
+    components.beginScreen();
+    this.drawTable();
+    const rank = score === undefined ? undefined : components.highScores.insert(score);
     const inserted = rank !== undefined;
 
     if (inserted) {
-      this.drawHighScoreTable();
+      this.drawTable();
 
-      while (services.readFire()) {
-        await services.yieldInput();
+      while (this.game.readFire()) {
+        await environment.yieldInput();
       }
 
-      await this.collectHighScoreName(rank, services);
+      await this.takeName(rank);
     }
 
-    const step = await this.showTable(inserted, services);
-
-    return { step, inserted };
+    return this.showTable(inserted);
   }
 
   /** Leave the table up until a key, fire or the end of the wait; 'to-menu' when a key or the demo's end leaves it. */
-  private async showTable(inserted: boolean, services: HighScoreServices): Promise<FlowStep> {
-    if (inserted && this.game.input.controls.attack) {
+  private async showTable(inserted: boolean): Promise<FlowStep> {
+    if (inserted && this.game.components.input.controls.attack) {
       return 'continue';
     }
 
@@ -226,14 +320,14 @@ export class HighScores {
 
     for (let remaining = waits; remaining > 0; remaining--) {
       if (
-        (await services.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ===
+        (await this.game.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ===
           'to-menu' ||
-        (await services.checkAttractExit()) === 'to-menu'
+        (await this.game.demo.checkExit()) === 'to-menu'
       ) {
         return 'to-menu';
       }
 
-      if (!this.game.session.isDemo && services.readFire()) {
+      if (!this.game.components.session.isDemo && this.game.readFire()) {
         return 'continue';
       }
     }

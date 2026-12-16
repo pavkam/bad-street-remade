@@ -138,7 +138,7 @@ for (const cause of ['timeout', 'key', 'fire']) {
       onBoundary(name, current) {
         if (name === 'stage.frame.after') {
           frames++;
-          assert.equal(current.components.session.mode.kind, 'attract');
+          assert.equal(current.components.session.mode.kind, 'demo');
 
           if (frames === 14 && cause === 'key') {
             current.keyboard.press('KeyA', 'a');
@@ -154,9 +154,9 @@ for (const cause of ['timeout', 'key', 'fire']) {
         }
       },
     });
-    const finish = game.attract.finish.bind(game.attract);
+    const finish = game.demo.finish.bind(game.demo);
 
-    t.mock.method(game.attract, 'finish', () => {
+    t.mock.method(game.demo, 'finish', () => {
       expiries++;
 
       return finish();

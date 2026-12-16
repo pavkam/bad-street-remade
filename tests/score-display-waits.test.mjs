@@ -89,8 +89,8 @@ async function observe(scenario) {
   const session = game.components.session;
 
   if (scenario.attract) {
-    session.mode = { kind: 'attract' };
-    game.attract.pollsLeft = scenario.attract;
+    session.mode = { kind: 'demo' };
+    game.demo.pollsLeft = scenario.attract;
   }
 
   const score = scenario.ranked ? 0x34_5678 : 0;
@@ -110,18 +110,15 @@ async function observe(scenario) {
   };
 
   if (scenario.attract) {
-    await game.attract.finish();
+    await game.demo.finish();
   } else {
-    assert.deepEqual(
-      await game.components.highScores.runHighScoreScreen(
-        game.highScores,
-        game.components.session.active.score,
-      ),
-      {
-        step: scenario.keyAt ? 'to-menu' : 'continue',
-        inserted: Boolean(scenario.ranked),
-      },
+    const lowest = game.components.highScores.rows.at(-1);
+
+    assert.equal(
+      await game.highScoreScreen.run(game.components.session.active.score),
+      scenario.keyAt ? 'to-menu' : 'continue',
     );
+    assert.equal(!game.components.highScores.rows.includes(lowest), Boolean(scenario.ranked));
   }
 
   assert.equal(waits, scenario.waits, scenario.name);
@@ -133,7 +130,7 @@ async function observe(scenario) {
     tones,
     pixels: frames.digest('base64'),
     sound: sound.digest('base64'),
-    attract: game.attract.pollsLeft,
+    attract: game.demo.pollsLeft,
   };
 }
 
