@@ -22,7 +22,7 @@ export class MafiosoBladeActor extends EffectActor {
 
   /** The blade vanishes as soon as the swing that spawned it is no longer the owner's command. */
   private beginLinkedImpact(): void {
-    this.react('always', () => !this.linkedCommandMatches(), {
+    this.react('always', () => !this.partnerCommandMatches(), {
       create: () => this.finishCrossingImpact(),
     });
   }

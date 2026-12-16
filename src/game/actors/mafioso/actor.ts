@@ -57,13 +57,13 @@ export class MafiosoActor extends CombatantActor {
   protected *staggerReaction(): ActorSequence {
     const move = COMBAT_MOVES.staggerReaction;
 
-    this.react('always', () => !this.linkedCommandMatches(), {
+    this.react('always', () => !this.partnerCommandMatches(), {
       create: () => this.refreshInput(),
     });
     this.face('attacker');
     this.loseStamina(move.healthCost);
     this.award(move.scoreAward);
-    this.alignLinkedAnchor(move.alignPose);
+    this.alignPartnerAnchor(move.alignPose);
     yield this.presentFrame(move.struck);
     yield* this.playSteps(move.steps);
     yield this.refresh();
@@ -74,7 +74,7 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected *approach(): ActorSequence {
-    this.face('linked');
+    this.face('partner');
     this.face('reverse');
     yield* standardWalk(this);
     yield* standardWalk(this);
@@ -83,7 +83,7 @@ export class MafiosoActor extends CombatantActor {
     });
 
     for (;;) {
-      this.face('linked');
+      this.face('partner');
       yield* standardWalk(this);
     }
   }
@@ -105,7 +105,7 @@ export class MafiosoActor extends CombatantActor {
   protected *patrol(): ActorSequence {
     const move = moves.patrol;
 
-    this.face('linked');
+    this.face('partner');
 
     for (;;) {
       yield* standardWalk(this);
@@ -138,7 +138,7 @@ export class MafiosoActor extends CombatantActor {
 
     const beyondEntryLimit = this.isBeyondEntryLimit();
 
-    this.face('linked');
+    this.face('partner');
 
     if (beyondEntryLimit) {
       yield* this.fastWalk();
@@ -152,14 +152,14 @@ export class MafiosoActor extends CombatantActor {
   protected *marginAttack(): ActorSequence {
     const move = moves.marginAttack;
 
-    this.face('linked');
+    this.face('partner');
     yield this.presentFrame(move.raiseBlade);
     yield this.presentFrame(move.closeIn);
     yield* this.upperThrust();
     yield this.presentFrame(move.afterUpperThrust);
     yield* this.overheadSwing();
     yield this.presentFrame(move.afterOverheadSwing);
-    this.face('linked');
+    this.face('partner');
     yield* this.lowerThrust();
 
     do {
@@ -178,7 +178,7 @@ export class MafiosoActor extends CombatantActor {
     this.react('interruptible', () => this.isPlayerWithinStageReach(), { create: attack });
 
     for (;;) {
-      this.face('linked');
+      this.face('partner');
       yield* this.fastWalk();
     }
   }
@@ -194,7 +194,7 @@ export class MafiosoActor extends CombatantActor {
     yield* this.lowerThrust();
     yield* this.upperThrust();
     yield this.presentFrame(move.recover);
-    this.face('linked');
+    this.face('partner');
     this.face('reverse');
 
     do {
@@ -211,7 +211,7 @@ export class MafiosoActor extends CombatantActor {
 
     for (;;) {
       yield* this.fastWalk();
-      this.face('linked');
+      this.face('partner');
     }
   }
 
@@ -231,7 +231,7 @@ export class MafiosoActor extends CombatantActor {
       } while (this.carriedCountLeft(move.crossSlashes));
     }
 
-    this.face('linked');
+    this.face('partner');
     this.face('reverse');
 
     do {
@@ -253,7 +253,7 @@ export class MafiosoActor extends CombatantActor {
     yield this.presentFrame(move.afterUpperThrust);
     yield* this.overheadSwing();
     yield this.presentFrame(move.afterOverheadSwing);
-    this.face('linked');
+    this.face('partner');
     yield* this.lowerThrust();
 
     do {
@@ -268,7 +268,7 @@ export class MafiosoActor extends CombatantActor {
     const move = moves.briefInterruption;
 
     if (!this.chance(choices.briefInterruption.skipFlinchPercent)) {
-      this.face('linked');
+      this.face('partner');
 
       yield* this.presentFrames(move.flinch);
     }
@@ -320,7 +320,7 @@ export class MafiosoActor extends CombatantActor {
 
     this.sound(move.strikeCue);
     this.setInterruption(Interruption.ByHitsOnly);
-    this.face('linked');
+    this.face('partner');
     yield this.presentFrame(move.windUp);
 
     if (this.launch(move.blade)) {
@@ -328,7 +328,7 @@ export class MafiosoActor extends CombatantActor {
 
       yield* this.presentFrames(move.slashOut);
 
-      this.face('linked');
+      this.face('partner');
       this.face('reverse');
 
       yield* this.presentFrames(move.turnBack);

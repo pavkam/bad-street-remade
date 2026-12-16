@@ -121,7 +121,7 @@ function makeHopper(pictures, artScale) {
     starts = { [SpawnBehavior.Default]: () => this.approach() };
 
     *approach() {
-      this.face('linked');
+      this.face('partner');
       this.react('interruptible', () => this.horizontalPlayerDistance() < 120, {
         create: () => this.attack(),
       });

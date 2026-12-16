@@ -10,7 +10,7 @@ import { replay } from './replays/controller.mjs';
 import { assertPictures } from './replays/composition-exceptions.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
 
-// DOS 5e2d checks the linked actor's saved action. The second callback (5e3d) returns
+// DOS 5e2d checks the partner's saved action. The second callback (5e3d) returns
 // carry clear for every action. The interpreter branches on carry at 4ca6.
 // Each recorded interval includes every gameplay frame from the original executable.
 const tape = JSON.parse(readFileSync(new URL('./fixtures/karate-followup.json', import.meta.url)));

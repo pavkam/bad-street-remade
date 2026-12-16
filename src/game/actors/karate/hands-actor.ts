@@ -15,7 +15,7 @@ export class KarateHandsActor extends EffectActor {
     this.setInterruption(Interruption.ByNothing);
     const move = moves.firstLinkedImpact;
 
-    this.react('always', () => !this.linkedCommandMatches(), {
+    this.react('always', () => !this.partnerCommandMatches(), {
       create: () => this.finishLinkedImpact(),
     });
     yield this.presentFrame(move.reach);
@@ -33,7 +33,7 @@ export class KarateHandsActor extends EffectActor {
     this.setInterruption(Interruption.ByNothing);
     const move = moves.secondLinkedImpact;
 
-    this.react('always', () => !this.linkedCommandMatches(), {
+    this.react('always', () => !this.partnerCommandMatches(), {
       create: () => this.finishLinkedImpact(),
     });
     yield this.presentFrame(move.reach);

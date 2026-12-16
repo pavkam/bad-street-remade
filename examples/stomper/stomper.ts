@@ -30,7 +30,7 @@ export const stomper = enemy({
 
     return class StomperActor extends CombatantActor {
       *begin(): ActorSequence {
-        this.face('linked');
+        this.face('partner');
         this.react('interruptible', () => this.horizontalPlayerDistance() < STOMP_REACH, {
           create: () => this.stomp(),
         });

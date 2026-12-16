@@ -17,8 +17,8 @@ function ownerOf(state) {
   const game = new GameComponents();
   const owner = game.actors.create(2);
 
-  game.entities.items[2].linked = game.entities.items[3];
-  game.entities.items[3].linkedState = state;
+  game.entities.items[2].partner = game.entities.items[3];
+  game.entities.items[3].holdState = state;
 
   return owner;
 }
@@ -46,7 +46,7 @@ test('the attacker has moved on once it is idle or acting, not when it let go or
 
 test('an attack is in progress from the moment it begins until it lets go', () => {
   assert.deepEqual(
-    STATES.map((state) => ownerOf(state).linkedActionActive()),
+    STATES.map((state) => ownerOf(state).partnerActionActive()),
     [false, false, true, true],
   );
 });

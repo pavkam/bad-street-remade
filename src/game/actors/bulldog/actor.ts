@@ -45,7 +45,7 @@ export class BulldogActor extends CombatantActor {
 
     for (;;) {
       yield* this.hop();
-      this.face('linked');
+      this.face('partner');
     }
   }
 

@@ -1,4 +1,4 @@
-// What a resumed action leaves as the actor's last selection (the identity the linked actors and the
+// What a resumed action leaves as the actor's last selection (the identity the partners and the
 // timeout compare): the selection that interrupted it when a request did, otherwise the spawn's default.
 import assert from 'node:assert/strict';
 import test from 'node:test';

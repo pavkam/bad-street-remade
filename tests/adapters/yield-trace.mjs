@@ -102,6 +102,12 @@ const RECORDED_NAMES = {
   shouldKeepSwinging: 'compareLinkedCommandUnlessBypassed',
   carriedCountLeft: 'repeat',
   isBeyondEntryLimit: 'passesEntryLimit',
+  alignPartnerAnchor: 'alignLinkedAnchor',
+  partnerCommandMatches: 'linkedCommandMatches',
+  partnerActionActive: 'linkedActionActive',
+  partnerAllowsFollowup: 'linkedActorAllowsFollowup',
+  copyPartnerMovementFacing: 'copyLinkedMovementFacing',
+  takePartner: 'linkedTo',
   roamAndReturn: 'useNormalBoundaryMode',
   keepInsideStreet: 'useReactiveBoundaryMode',
   changeSize: 'replaceAsset',
@@ -427,6 +433,13 @@ function withoutInterruption(key, value) {
 }
 
 function recordedArguments(name, args, startArtwork) {
+  if (name === 'face') {
+    // The two modes that face the partner were called linked.
+    return args.map(
+      (mode) => ({ partner: 'linked', 'partner-bearing': 'linked-bearing' })[mode] ?? mode,
+    );
+  }
+
   if (name === 'react') {
     // The options (setAside) did not exist when the pins were recorded: the reaction's test saved the action.
     return args.slice(0, 3);
@@ -479,7 +492,7 @@ function recordedArguments(name, args, startArtwork) {
     return args.map(selectorOfCue);
   }
 
-  return name === 'alignLinkedAnchor'
+  return name === 'alignPartnerAnchor'
     ? args.map((pose) => localNumber(EntityKind.Player, identityOfPose(pose).name))
     : args;
 }

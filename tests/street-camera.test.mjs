@@ -74,7 +74,7 @@ function writeSample(hash, value) {
 for (const level of [1, 6]) {
   const scenario = scenarios.find((scenario) => scenario.id === `ending-${level}`);
 
-  test(`street ${level} prefill presents all 40 columns and linked actor positions`, async () => {
+  test(`street ${level} prefill presents all 40 columns and partner positions`, async () => {
     const seen = [];
     const hash = createHash('sha256');
 

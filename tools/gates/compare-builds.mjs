@@ -860,7 +860,7 @@ const differing = [];
 /**
  * Where the old build stops and the game plays on: a blow reads the width of a linked actor that has
  * left (a bomb after its blast, a freed slot). The original reads the byte that stays in the slot; the
- * old build threw, the game answers the last width (9a07b022, Actor.linkedWidth). Such a run is compared
+ * old build threw, the game answers the last width (9a07b022, Actor.partnerWidth). Such a run is compared
  * up to the stop, and counted.
  */
 const OLD_BUILD_STOP = 'THROW The actor holds no artwork';

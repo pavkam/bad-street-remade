@@ -72,9 +72,9 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
   };
 }
 
-/** The way the scalper turns when it faces its linked actor: left of it, or right. */
+/** The way the scalper turns when it faces its partner: left of it, or right. */
 function facingLinked(scalper) {
-  scalper.face('linked');
+  scalper.face('partner');
 
   return scalper.state.facing === Facing.Left ? 'left' : 'right';
 }

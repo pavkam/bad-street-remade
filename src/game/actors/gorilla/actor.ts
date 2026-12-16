@@ -22,7 +22,7 @@ export class GorillaActor extends CombatantActor {
     for (;;) {
       this.letArmsEnd();
       this.setInterruption(Interruption.ByHitsOnly);
-      this.face('linked');
+      this.face('partner');
       yield* this.walk();
       this.react('interruptible', () => this.isPlayerWithinProjectileRange(), {
         create: () => this.nearAttack(),
@@ -48,7 +48,7 @@ export class GorillaActor extends CombatantActor {
     const move = moves.boundaryApproach;
 
     this.letArmsEnd();
-    this.face('linked');
+    this.face('partner');
     this.setInterruption(Interruption.ByHitsOnly);
 
     if (this.isBeyondEntryLimit()) {
@@ -93,7 +93,7 @@ export class GorillaActor extends CombatantActor {
   }
 
   protected *boundaryTurn(): ActorSequence {
-    this.face('linked');
+    this.face('partner');
     yield this.presentFrame(moves.boundaryTurn.turned);
     yield this.refresh();
   }
@@ -102,7 +102,7 @@ export class GorillaActor extends CombatantActor {
     const move = moves.projectileAttack;
 
     this.setInterruption(Interruption.ByHitsOnly);
-    this.face('linked');
+    this.face('partner');
     this.keepArmsSwinging();
     yield this.presentFrame(move.windUp);
 
