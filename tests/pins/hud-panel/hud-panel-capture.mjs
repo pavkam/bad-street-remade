@@ -1,4 +1,5 @@
 import { Ink } from '../../../dist/game/rendering/palette.js';
+import { showStageCard } from '../../../dist/game/flow/stage-play.js';
 // Drives the status panel through its calls and records, after each, what it shows (its values,
 // HudShown) and the digest of its rows of the composed picture. Serves hud-panel-values.json and
 // hud-panel-pictures.json; the stage label and the opponent panel serve hud-panel-labels.json and
@@ -202,12 +203,12 @@ export function captureStageLabels() {
     for (const mode of ['attract', 'players']) {
       for (let number = 0; number < 100; number++) {
         const game = new GameComponents();
-        const { session, scenes, renderer } = game;
+        const { session, renderer } = game;
 
         session.mode = mode === 'attract' ? { kind: 'attract' } : { kind: 'players', count: 2 };
         session.activePlayerOrdinal = ordinal;
         setStageNumber(session.active, number);
-        const drawn = scenes.prepareStageStartMessage();
+        const drawn = showStageCard(game);
 
         rows.push([
           ordinal,
