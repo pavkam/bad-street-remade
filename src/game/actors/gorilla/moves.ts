@@ -15,6 +15,7 @@ const LEAP_FLIGHT = {
   crouch: step(poses.LeapExtended, { ground: true }),
   tuck: step(poses.LeapTucked),
   /** Rises fast, then slows to the top of the arc. */
+  // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per update
   ascent: [19, 10, 6, 3, 2, 0].map((shift) => step(poses.LeapTucked, { shift })),
   descent: [
     step(poses.Landing),

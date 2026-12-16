@@ -17,10 +17,12 @@ const CLIMB_SHIFT = 5;
 const rising = (height: number): ActorFrame => step(poses.Rising, { shift: height });
 
 /** The climbs of the player's hops, each as the height gained on every update (27, 42, 21 and 19 in all). */
+/* eslint-disable @typescript-eslint/no-magic-numbers -- the original's heights, one per update */
 const LOW_TUCKED_CLIMB = [1, 15, 8, 2, 1];
 const HIGH_RAISED_CLIMB = [24, 10, 6, 2];
 const LOW_RAISED_CLIMB = [16, 4, 1];
 const KICK_CLIMB = [16, 2, 1];
+/* eslint-enable @typescript-eslint/no-magic-numbers */
 
 /** Vertical displacement of each update of a jump; the first update may set the horizontal speed. */
 function jumpArc(
