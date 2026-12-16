@@ -34,7 +34,7 @@ function speechBubble(behavior: SpawnBehavior): {
     preset: SpawnPreset.SpeechBubble,
     behavior,
     xOffset: 0,
-    yOffset: 1,
+    yOffset: -1,
     inheritFacing: false,
   };
 }
@@ -100,7 +100,7 @@ export const moves = {
       preset: SpawnPreset.GrannyPurse,
       behavior: SpawnBehavior.Default,
       xOffset: 10,
-      yOffset: -45,
+      yOffset: 45,
       inheritFacing: true,
     },
   },

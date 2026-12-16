@@ -89,7 +89,7 @@ export const moves = {
       preset: SpawnPreset.SpeechBubble,
       behavior: SpawnBehavior.NiceDogBubble,
       xOffset: 24,
-      yOffset: 1,
+      yOffset: -1,
       inheritFacing: false,
     },
   },
