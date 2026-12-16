@@ -60,9 +60,6 @@ test('a new renderer starts with the recorded values', () => {
   delete recorded.lastTileColumn;
   // The display profile the renderer chose (null until then) went with the CGA look (#1151).
   delete recorded.profile;
-  assert.ok(recorded.palettes.slice(160).every((entry) => entry === 0));
-  recorded.palettes = recorded.palettes.slice(0, 160);
-
   // The picture is composed whole each frame: the per-slot views with their repaint boxes, the
   // background cache selector, the copy band and the pending and flush rectangles are gone. The
   // pending rectangle (the whole playfield until the first frame) is the invalidation union.
@@ -94,19 +91,27 @@ test('a new renderer starts with the recorded values', () => {
   delete recorded.rendererResponseCount;
   delete recorded.boundaryResponseHeld;
 
-  // The tile walk's six position fields are grouped in one cursor.
-  recorded.cursor = {};
-
-  for (const key of [
+  // The tile planes and the walk over them (planes, palette rows, colour modes, the walk's six
+  // position fields) are gone, and with them the palette colours they were drawn with: the picture
+  // is painted from records, the background colour is a parameter (#1188).
+  for (const name of [
+    'primaryTiles',
+    'overlayTiles',
+    'palettes',
+    'tileColorModes',
     'tileLine',
     'tileRow',
     'colorRow',
     'firstTileColumn',
     'rectangleWidth',
     'paletteRow',
+    'foregroundColorA',
+    'foregroundColorB',
+    'paletteBackground',
+    'paletteForegroundA',
+    'paletteForegroundB',
   ]) {
-    recorded.cursor[key] = recorded[key];
-    delete recorded[key];
+    delete recorded[name];
   }
 
   assert.deepEqual(initial(), recorded);

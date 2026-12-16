@@ -1,4 +1,4 @@
-import type { TileRectangle } from '../rendering/tiles.js';
+import type { TileRectangle } from '../rendering/scene/repaint-box.js';
 import { PlayerOrdinal } from '../session/player-ordinal.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { fontTiles } from './font.js';

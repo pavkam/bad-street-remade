@@ -1,5 +1,6 @@
 // The composed pixels of the status panel's rows after every call of the HUD trace (hud-trace.mjs).
 import { createHash } from 'node:crypto';
+import './recorded/tile-planes.mjs';
 import { traceHud } from './hud-trace.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { composePicture } from '../../dist/game/rendering/scene/compose.js';

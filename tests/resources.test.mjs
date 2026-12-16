@@ -5,15 +5,10 @@ import { loadRuntimeArtwork } from './adapters/artwork.mjs';
 
 const artwork = loadRuntimeArtwork();
 
-test('renderer owns its tile planes and shares read-only bitmap assets', () => {
+test('the renderer shares read-only bitmap assets', () => {
   const first = new GameComponents();
-  const second = new GameComponents();
 
   first.renderer.glyphs = artwork.glyphs;
   assert.equal('resources' in first, false);
   assert.equal(first.renderer.glyphs, artwork.glyphs);
-  first.renderer.primaryTiles[0] = 5;
-  first.renderer.overlayTiles[0] = 7;
-  assert.equal(second.renderer.primaryTiles[0], 0);
-  assert.equal(second.renderer.overlayTiles[0], 0);
 });
