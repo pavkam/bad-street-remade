@@ -28,7 +28,6 @@ export function* heldLiftReaction(actor: CombatantActor): ActorSequence {
   actor.react('always', () => !actor.linkedCommandMatches(), {
     create: () => finishLiftReaction(actor),
   });
-  actor.setInterruption(Interruption.ByNothing);
   actor.face('attacker');
   actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.grabbed);
@@ -76,7 +75,6 @@ export function* heldComboReaction(actor: CombatantActor): ActorSequence {
     actor.react('always', () => actor.linkedRecoveryReady(), {
       create: () => finishComboReaction(actor),
     });
-    actor.setInterruption(Interruption.ByNothing);
     actor.face('attacker');
     actor.loseStamina(move.healthCost);
     actor.award(move.scoreAward);
