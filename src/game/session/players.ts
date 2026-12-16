@@ -23,8 +23,6 @@ import { STAGE_NUMBER_CELLS } from '../ui/hud-layout.js';
 const REMEMBERED_STREETS = { offeredAtStart: 3, trackedBelow: 8 } as const;
 /** The stage counter shows two digits, so it wraps back to zero after 99. */
 const STAGE_NUMBER_LIMIT = DECIMAL_BASE ** STAGE_NUMBER_CELLS;
-/** A street's time limit counts down from a whole number of tens of seconds. */
-const TIME_LIMIT_STEP_SECONDS = 10;
 
 /** What a step of the game's flow decides: carry on, or leave for the title menu. */
 export type FlowStep = 'continue' | 'to-menu';
@@ -235,9 +233,8 @@ export class PlayerSession {
 
   /** A stage starts: the clock holds the street's time limit less its restart point's penalty. */
   startStageClock(): void {
-    const { timeLimitSeconds } = this.game.streets.definition(this.active.streetId);
-    // Time limits count in tens of seconds: a limit is rounded down to a multiple of ten.
-    const limit = Math.floor(timeLimitSeconds / TIME_LIMIT_STEP_SECONDS) * TIME_LIMIT_STEP_SECONDS;
+    // The registry has refused any limit that is not a whole number of tens of seconds.
+    const { timeLimitSeconds: limit } = this.game.streets.definition(this.active.streetId);
     // Each restart point of the street states its own penalty.
     const { streetId, checkpoint } = this.active;
     const restartPoint = this.game.streets.definition(streetId).scenery.checkpoints[checkpoint];

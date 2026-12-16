@@ -23,13 +23,25 @@ const STARTUP_STREET_DEFINITION = {
   },
 } as const satisfies StreetDefinition;
 
+/** A street's time limit counts down from a whole number of tens of seconds (the clock panel's unit). */
+const TIME_LIMIT_STEP_SECONDS = 10;
+
 /**
  * The streets a game can play and how they follow one another. Progression is the `nextId` of
  * each definition, so a registry with one more scenario (and an earlier street pointing at it)
  * has one more level.
  */
 export class StreetRegistry {
-  constructor(private readonly scenarios: readonly StreetScenario[]) {}
+  /** Throws a RangeError for a street whose time limit is not a multiple of ten seconds. */
+  constructor(private readonly scenarios: readonly StreetScenario[]) {
+    for (const { definition } of scenarios) {
+      if (definition.timeLimitSeconds % TIME_LIMIT_STEP_SECONDS !== 0) {
+        throw new RangeError(
+          `Street ${String(definition.id)} has a time limit of ${String(definition.timeLimitSeconds)} seconds; it must be a multiple of ${String(TIME_LIMIT_STEP_SECONDS)}`,
+        );
+      }
+    }
+  }
 
   get definitions(): readonly StreetDefinition[] {
     return this.scenarios.map((scenario) => scenario.definition);

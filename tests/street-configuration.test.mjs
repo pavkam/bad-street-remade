@@ -2,7 +2,8 @@ import { recordedStreet } from './adapters/recorded/recorded-streets.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_SCENARIOS, ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { STREET_DEFINITIONS } from './adapters/shipped.mjs';
 import { DEFAULT_STREET_PALETTE, GREEN_STREET_PALETTE } from '../dist/game/streets/appearance.js';
 import { Ink } from '../dist/game/rendering/raster/sprite-colours.js';
@@ -67,6 +68,19 @@ test('named scene colors match the actual game palette rather than standard BIOS
 // Time limits and successors were checked against the archived original stage table.
 const timeLimits = [0, 160, 150, 150, 150, 150, 120, 130, 140, 150, 150];
 const successors = [1, 2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
+
+test('a street whose time limit is not a multiple of ten is refused, not rounded', () => {
+  const scenario = ORIGINAL_SCENARIOS[0];
+  const withLimit = (timeLimitSeconds) => [
+    { ...scenario, definition: { ...scenario.definition, timeLimitSeconds } },
+  ];
+
+  assert.doesNotThrow(() => new StreetRegistry(withLimit(90)));
+
+  for (const limit of [95, 91, 5]) {
+    assert.throws(() => new StreetRegistry(withLimit(limit)), RangeError, String(limit));
+  }
+});
 
 test('street timers apply each checkpoint penalty and progression rolls the display to 10', () => {
   for (const [variant, seconds] of timeLimits.entries()) {
