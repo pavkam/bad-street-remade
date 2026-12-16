@@ -6,6 +6,7 @@ import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { cameraInput, cameraRecording } from './camera-route.mjs';
 import { replayClock } from './clock.mjs';
 import { entryState } from './scenarios.mjs';
+import { PICTURES } from './picture-mode.mjs';
 import { replayCanvas } from './visible.mjs';
 import { recordedStreet } from '../adapters/recorded/recorded-streets.mjs';
 import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
@@ -13,7 +14,18 @@ import { withFrozenStageCard } from '../adapters/recorded/frozen-stage-card.mjs'
 
 const artwork = BUNDLED_ARTWORK;
 
-export async function verifyCameraRoute(expected, inputAt = cameraInput) {
+/** The segment of a recording as compared: without pictures, without the digests of the pictures. */
+function viewOf(segment, pictures) {
+  if (pictures) {
+    return segment;
+  }
+
+  return Object.fromEntries(
+    Object.entries(segment).filter(([key]) => key !== 'viewport' && key !== 'playfield'),
+  );
+}
+
+export async function verifyCameraRoute(expected, inputAt = cameraInput, pictures = PICTURES) {
   const { level, checkpoint, graphics } = expected;
   let menuSteps = checkpoint === 0 && level <= 3 ? level - 1 : 0;
   const clock = replayClock();
@@ -25,7 +37,9 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
   let bootFrames = 0;
   const prefilled = Symbol('playable viewport');
   const label = `level ${level} checkpoint ${checkpoint} ${graphics}`;
-  const canvas = replayCanvas((image) => recording.display(image.data, clock.readTick()));
+  const canvas = pictures
+    ? replayCanvas((image) => recording.display(image.data, clock.readTick()))
+    : undefined;
   const game = new BadstrGame(artwork, {
     graphics,
     clock,
@@ -43,8 +57,10 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       assert.fail(`${label}: unexpected input wait`);
     },
     present(bytes, mode) {
-      if (started) {
+      if (started && canvas) {
         canvas.present(bytes, mode);
+      } else if (started) {
+        recording.display(undefined, clock.readTick());
       }
     },
     onBoundary(name, current) {
@@ -123,7 +139,11 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       const start = segment > 0 ? expected.segments[segment - 1].frame + 1 : 1;
       const where = `${label} camera frames ${start}–${frame}, column ${camera.worldColumn}`;
 
-      assert.deepEqual(actual, expected.segments[segment], where);
+      assert.deepEqual(
+        viewOf(actual, pictures),
+        viewOf(expected.segments[segment], pictures),
+        where,
+      );
       segment++;
     }
   }
@@ -162,6 +182,6 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
     assert.equal(segment, expected.segments.length, `${label} completed intervals`);
     assert.equal(draw, expected.draws.length, `${label} random count`);
   } finally {
-    await canvas.dispose();
+    await canvas?.dispose();
   }
 }
