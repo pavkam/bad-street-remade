@@ -14,7 +14,7 @@ export type TitleMenuContext = Pick<
 > & {
   readonly components: Pick<
     GameComponents,
-    'session' | 'input' | 'scenes' | 'renderer' | 'hud' | 'labels' | 'invalidateTiles'
+    'session' | 'input' | 'scenes' | 'renderer' | 'hud' | 'labels'
   >;
 };
 
@@ -42,7 +42,7 @@ export class TitleMenu {
 
     state.session.selectStartingStage(this.street);
     state.scenes.prepareStageBackdrop();
-    state.hud.drawHighScoreLeader();
+    state.hud.showHighScoreLeader();
 
     for (;;) {
       this.drawMenu();

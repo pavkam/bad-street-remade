@@ -14,7 +14,7 @@ import { BackdropText } from '../../ui/backdrop-text.js';
 import type { ScreenLabels } from '../../ui/screen-labels.js';
 import { fillPixels } from '../pixels.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
-import { RepaintBox, type TileRectangle } from './repaint-box.js';
+import type { TileRectangle } from './view.js';
 import { HudShown } from '../../ui/hud-shown.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
@@ -39,15 +39,13 @@ export interface SceneRendererParts {
   readonly labels: ScreenLabels;
 }
 
-/** SceneRenderer owns the tile planes, invalidation and held cells, and the draw of a rectangle's background. */
+/** SceneRenderer owns what the scene shows and the draw of a rectangle's background. */
 export class SceneRenderer {
   street: StreetEntry | undefined;
   glyphs: readonly IndexedBitmap[] = [];
 
   /** What the status panel shows (see `HudShown`); rebuilt with the panel. */
   readonly hudShown = new HudShown();
-  /** Rule repaint-box (see `repaint-box.ts`): the rectangle of what was asked to repaint, and what the gauge's cells show. */
-  readonly repaintBox = new RepaintBox(this.hudShown);
   /** What each slot drew last frame (see `SpriteMemory`). */
   spriteMemory: SpriteMemory[] = Array.from({ length: SPRITE_DRAW_ORDER.length }, () => ({
     role: undefined,
@@ -144,26 +142,5 @@ export class SceneRenderer {
         fillPixels(buffers.video, lineOffset(line) + first, last - first, background);
       }
     }
-  }
-
-  /** Fold a rectangle the tile writers asked to have redrawn into the repaint box. */
-  invalidate(rectangle: TileRectangle): void {
-    this.repaintBox.invalidate(rectangle);
-  }
-
-  /** The street has scrolled this frame: the box is replaced, and the sprites that rode with it are unchanged. */
-  scrollInvalidation(): void {
-    this.streetScrolled = true;
-    this.repaintBox.scrolled();
-  }
-
-  /** Before the street scrolls, the box is shown if it stays inside the HUD rows. */
-  repaintHudInvalidation(): void {
-    this.repaintBox.repaintBeforeScroll(this.renderingEnabled);
-  }
-
-  /** The picture takes the planes of the cells inside the box. */
-  refreshShownInk(): void {
-    this.repaintBox.repaintAtFrameEnd();
   }
 }

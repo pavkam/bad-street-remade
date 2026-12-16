@@ -49,7 +49,6 @@ export type StagePlayContext = Pick<
     | 'highScores'
     | 'entityAssets'
     | 'actors'
-    | 'invalidateTiles'
   >;
 };
 
@@ -78,7 +77,7 @@ export class StagePlay {
   /** Show the stage's cards and prepare its scene; 'to-menu' when a key or the demo's end leaves. */
   private async enterStage(): Promise<FlowStep> {
     this.game.boundary(GameBoundary.StageSetup);
-    this.state.hud.drawPlayerTurnLabel();
+    this.state.hud.showPlayerTurnLabel();
     this.state.scenes.prepareStageBackdrop();
 
     if ((await this.leaveClearedStage()) === 'to-menu') {
@@ -130,8 +129,8 @@ export class StagePlay {
     if (!this.state.session.isDemo) {
       this.state.renderer.hudShown.holdReading();
       this.state.session.startStageClock();
-      this.state.hud.markTimerTileCellsDirty();
-      this.state.hud.updateStageTimerTiles();
+      this.state.hud.resetClockFlash();
+      this.state.hud.showClock();
     }
 
     this.state.entityAssets.resetEntityPool();
@@ -223,10 +222,10 @@ export class StagePlay {
       const exhausted = session.takeLife();
       let returnToMenu = false;
 
-      this.state.hud.drawActivePlayerLives();
+      this.state.hud.showActivePlayerLives();
 
       if (exhausted) {
-        this.state.hud.markTimerTileCellsDirty();
+        this.state.hud.resetClockFlash();
         ({ returnToMenu } = await this.state.highScores.runHighScoreScreen(this.game.highScores));
       }
 
@@ -263,13 +262,13 @@ export class StagePlay {
     this.state.renderer.response.clear();
     this.state.renderer.response.holdStreetEdge();
     this.state.session.leaveStage();
-    this.state.hud.markTimerTileCellsDirty();
+    this.state.hud.resetClockFlash();
   }
 
   /** Start of a frame: the score, the street cues, the camera and the encounter follow the player. */
   private followPlayer(): void {
     if (!this.state.session.isDemo) {
-      this.state.hud.drawActivePlayerScore();
+      this.state.hud.showActivePlayerScore();
     }
 
     this.state.background.holdAtStreetEnd();
@@ -282,13 +281,13 @@ export class StagePlay {
   /** The timer, the low-time blink and the stamina panels. */
   private updateStatusPanels(): void {
     if (this.state.session.updateStageClock()) {
-      this.state.hud.updateStageTimerTiles();
+      this.state.hud.showClock();
     }
 
     this.state.hud.blinkLowTimeWarning();
 
     if (!this.state.session.isDemo) {
-      this.state.hud.drawPlayerStamina();
+      this.state.hud.showPlayerStamina();
       this.state.hud.updateOpponentStaminaPanel();
     }
   }
@@ -311,9 +310,9 @@ export class StagePlay {
     }
 
     this.state.score.awardTimeBonus(this.state.session.clock.secondsRemaining, () =>
-      this.state.hud.drawActivePlayerLives(),
+      this.state.hud.showActivePlayerLives(),
     );
-    this.state.hud.drawActivePlayerScore();
+    this.state.hud.showActivePlayerScore();
 
     if (await this.game.waitWithSceneUpdates(GameParameters.stage.completeBannerUpdates)) {
       return 'to-menu';

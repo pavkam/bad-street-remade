@@ -43,18 +43,18 @@ export function traceHud(afterCall) {
 
   for (const ordinal of [1, 2, 0]) {
     session.activePlayerOrdinal = ordinal;
-    hud.drawPlayerTurnLabel();
+    hud.showPlayerTurnLabel();
     note(`turn label ${ordinal}`);
 
     for (const score of [0, 7, 120, 99999, 999999]) {
       setScore(score);
-      hud.drawActivePlayerScore();
+      hud.showActivePlayerScore();
       note(`score ${ordinal} ${score}`);
     }
 
     for (const lives of [5, 3, 1, 0, 4]) {
       session.active.lives = lives;
-      const bar = hud.drawActivePlayerLives();
+      const bar = hud.showActivePlayerLives();
 
       // The pinned name of the cell before the bar is the original's "next cell"; the game no longer
       // reports it (the time bonus stopped reading it, see PlayerScore), so it is derived here.
@@ -68,23 +68,23 @@ export function traceHud(afterCall) {
 
   session.mode = { kind: 'players', count: 1 };
   session.activePlayerOrdinal = 1;
-  hud.drawPlayerTurnLabel();
+  hud.showPlayerTurnLabel();
   note('turn label single player');
-  hud.drawHighScoreLeader();
+  hud.showHighScoreLeader();
   note('leader');
 
   for (const seconds of [0, 5, 99, 100, 7, 120, 7]) {
     session.clock.secondsRemaining = seconds;
-    hud.updateStageTimerTiles();
+    hud.showClock();
     note(`clock ${seconds}`);
   }
 
-  hud.markTimerTileCellsDirty();
+  hud.resetClockFlash();
   note('clock ink reset');
 
   for (const seconds of [30, 9, 9, 9]) {
     session.clock.secondsRemaining = seconds;
-    hud.updateStageTimerTiles();
+    hud.showClock();
 
     for (let update = 0; update < 14; update++) {
       hud.blinkLowTimeWarning();
@@ -106,7 +106,7 @@ export function traceHud(afterCall) {
 
   for (const health of [10, 7, 0, 11, 255, 3]) {
     player.health = health;
-    hud.drawPlayerStamina();
+    hud.showPlayerStamina();
     note(`player stamina ${health}`);
   }
 

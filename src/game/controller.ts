@@ -89,7 +89,7 @@ export class BadstrGame {
     this.keyboard = this.components.keyboard;
     this.actions = this.components.actionFrames.createEntityActionServices({
       controls: this.keyboard,
-      redrawLives: () => this.components.hud.drawActivePlayerLives(),
+      redrawLives: () => this.components.hud.showActivePlayerLives(),
     });
     this.frameEnvironment = {
       present: () => environment.present(this.buffers.video, 'picture'),
@@ -244,7 +244,7 @@ export class BadstrGame {
     for (;;) {
       state.renderer.response.clear();
       state.renderer.response.holdStreetEdge();
-      state.hud.markTimerTileCellsDirty();
+      state.hud.resetClockFlash();
       state.audio.playMusic();
       await this.menu.run();
       state.match.startGame();

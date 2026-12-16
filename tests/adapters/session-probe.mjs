@@ -155,8 +155,8 @@ export function updateStageClockOf(session, redraw) {
  * calls of `services` ({ pollKey, redrawLives, markTimerTilesDirty, enterHighScore }).
  */
 export function stageOutcomeOf(components, services) {
-  components.hud.drawActivePlayerLives = () => services.redrawLives();
-  components.hud.markTimerTileCellsDirty = () => services.markTimerTilesDirty();
+  components.hud.showActivePlayerLives = () => services.redrawLives();
+  components.hud.resetClockFlash = () => services.markTimerTilesDirty();
   components.highScores.runHighScoreScreen = () => services.enterHighScore();
 
   return new StagePlay({

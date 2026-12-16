@@ -7,7 +7,6 @@ import { requiredAt } from '../encoding.js';
 import type { FlowStep, PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
 import { type HighScoreEntry, HighScoreTable } from './high-score-table.js';
-import type { TileContext } from '../rendering/scene/repaint-box.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
 
 export interface HighScoreServices {
@@ -22,12 +21,11 @@ export interface HighScoreServices {
   yieldInput(): Promise<void>;
 }
 /** What the high-score table needs of the game: the players, input and the overlay tiles. */
-export type HighScoresContext = TileContext &
-  ScreenTextContext & {
-    readonly session: Pick<PlayerSession, 'isDemo' | 'active'>;
-    readonly input: Pick<GameInput, 'controls'>;
-    readonly renderer: Pick<SceneRenderer, 'backdrop'>;
-  };
+export type HighScoresContext = ScreenTextContext & {
+  readonly session: Pick<PlayerSession, 'isDemo' | 'active'>;
+  readonly input: Pick<GameInput, 'controls'>;
+  readonly renderer: Pick<SceneRenderer, 'backdrop'>;
+};
 
 /** The high-score table: ranking a new score, entering its name and drawing the table. */
 export class HighScores {

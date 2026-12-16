@@ -192,5 +192,5 @@ export function paintHud(
   }
 
   gauge(hudLayout.stamina.player, shown.playerGauge, gaugeSegments(shown.playerGauge));
-  gauge(hudLayout.stamina.opponent, shown.opponentGauge, shown.opponentShown);
+  gauge(hudLayout.stamina.opponent, shown.opponentGauge, gaugeSegments(shown.opponentGauge));
 }
