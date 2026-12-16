@@ -87,6 +87,7 @@ export class Cast {
   resetForNewSession(): void {
     this.actors.clear();
     this.entities.resetForNewSession();
+    this.sharedByKind.player.jumpMomentum = 0;
   }
 
   /** Makes the actors' context from the cast and the rest of the game and gives it to the roster. */
@@ -95,6 +96,7 @@ export class Cast {
       actionFrames: new ActorScheduler({
         actors: this.actors,
         entities: this.entities,
+        sharedByKind: this.sharedByKind,
         entityAssets: this.entityAssets,
         session: game.session,
         streets: game.streets,

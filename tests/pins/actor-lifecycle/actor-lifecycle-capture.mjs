@@ -108,7 +108,7 @@ function record(stage, { updates, seed, interventions = [] }) {
           events.join(' '),
           slots.join(' | '),
           selectorOfCue(stage.game.audio.playing),
-          stage.game.entities.jumpMomentum,
+          stage.game.cast.sharedByKind.player.jumpMomentum,
         ].join(' // '),
       );
 
