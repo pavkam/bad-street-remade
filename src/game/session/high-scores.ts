@@ -76,7 +76,7 @@ export interface HighScoreServices {
 }
 /** What the high-score table needs of the game: the players, input and the overlay tiles. */
 interface HighScoresContext {
-  readonly session: Pick<PlayerSession, 'isDemo' | 'active'>;
+  readonly session: Pick<PlayerSession, 'isDemo'>;
   readonly input: Pick<GameInput, 'controls'>;
   readonly renderer: Pick<SceneRenderer, 'backdrop'>;
 }
@@ -184,16 +184,20 @@ export class HighScores {
     this.drawHighScoreTable();
   }
 
-  /** The whole high-score screen: ranks the finished game's score, takes a name for it if it ranks, and shows the table. */
-  async runHighScoreScreen(services: HighScoreServices): Promise<{
+  /**
+   * The whole high-score screen: ranks `score`, takes a name for it if it ranks, and shows the table.
+   * With no score (the demo's end) the table is only shown.
+   */
+  async runHighScoreScreen(
+    services: HighScoreServices,
+    score: Score | undefined,
+  ): Promise<{
     returnToMenu: boolean;
     inserted: boolean;
   }> {
     services.loadScene(SCENE_BACKGROUND_COLOR);
-    const playerScore = this.game.session.active.score;
-
     this.drawHighScoreTable();
-    const rank = this.table.insert(playerScore);
+    const rank = score === undefined ? undefined : this.table.insert(score);
     const inserted = rank !== undefined;
 
     if (inserted) {

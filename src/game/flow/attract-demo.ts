@@ -2,7 +2,6 @@ import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
 import type { FlowStep } from '../session/players.js';
-import { NO_SCORE } from '../session/score-value.js';
 
 /** What the attract demo needs of the game: its waits and key polling, and the session and high-score tables. */
 type AttractDemoContext = Pick<
@@ -60,9 +59,8 @@ export class AttractDemo {
   async finish(): Promise<void> {
     const state = this.game.components;
 
-    state.session.active.score = NO_SCORE;
-
-    if ((await state.highScores.runHighScoreScreen(this.game.highScores)).returnToMenu) {
+    // The demo's points are nobody's: its table ranks nothing.
+    if ((await state.highScores.runHighScoreScreen(this.game.highScores, undefined)).returnToMenu) {
       return;
     }
 
