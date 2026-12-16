@@ -1,6 +1,5 @@
-import type { StreetScenery } from '../streets/scenery.js';
 import { SCENE_BACKGROUND_COLOR, STREET_GROUND_COLOR } from '../rendering/scene/setup.js';
-import type { StreetRegistry } from '../streets/registry.js';
+import { type Street, streetById } from '../streets/street.js';
 import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
@@ -91,9 +90,9 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    const definition = this.resetStageState();
+    const street = this.resetStageState();
 
-    if ((await this.setUpStageScene(definition.scenery)) === 'to-menu') {
+    if ((await this.setUpStageScene(street)) === 'to-menu') {
       return 'to-menu';
     }
 
@@ -122,8 +121,8 @@ export class StagePlay {
     return 'continue';
   }
 
-  /** Reset the timer, entity pool, attack progress and spawn stream; returns the stage's definition. */
-  private resetStageState(): ReturnType<StreetRegistry['definition']> {
+  /** Reset the timer, entity pool, attack progress and spawn stream; returns the stage's street. */
+  private resetStageState(): Street {
     if (!this.state.session.isDemo) {
       this.state.renderer.hudShown.holdReading();
       this.state.session.startStageClock();
@@ -134,17 +133,16 @@ export class StagePlay {
     this.state.entityAssets.resetEntityPool();
     this.state.scenes.resetStageAttackProgress();
     this.state.stage.startActiveStreet();
-    const definition = this.state.streets.definition(this.state.session.active.streetId);
 
-    return definition;
+    return streetById(this.state.streets, this.state.session.active.streetId);
   }
 
   /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
-  private async setUpStageScene(scenery: StreetScenery): Promise<FlowStep> {
+  private async setUpStageScene(street: Street): Promise<FlowStep> {
     this.state.stage.encounter.scrollGate = 'background-held';
     this.state.camera.stepUnits = 0;
     this.state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
-    const entryColumn = this.state.background.enterStreet(scenery);
+    const entryColumn = this.state.background.enterStreet(street);
 
     this.state.renderer.backgroundColor = STREET_GROUND_COLOR;
     this.state.stage.advanceEncounters();

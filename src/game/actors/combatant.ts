@@ -1,3 +1,4 @@
+import { streetById } from '../streets/street.js';
 import { standardExit, timedRemoval } from './combat/locomotion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { transformedHitReaction } from './combat/transform.js';
@@ -154,7 +155,7 @@ export abstract class CombatantActor extends Actor {
 
   /** Whether the player is closer than the stage's reach plus a margin. */
   isPlayerWithinMarginalReach(): boolean {
-    const { enemyReach } = this.game.streets.definition(this.game.session.active.streetId);
+    const { enemyReach } = streetById(this.game.streets, this.game.session.active.streetId);
     const threshold = enemyReach + REACH_MARGIN_UNITS;
 
     return this.horizontalPlayerDistance() < threshold;
@@ -207,7 +208,7 @@ export abstract class CombatantActor extends Actor {
   isPlayerWithinStageReach(): boolean {
     return (
       this.horizontalPlayerDistance() <
-      this.game.streets.definition(this.game.session.active.streetId).enemyReach
+      streetById(this.game.streets, this.game.session.active.streetId).enemyReach
     );
   }
 

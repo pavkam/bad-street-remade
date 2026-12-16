@@ -1,61 +1,37 @@
 // A street written from docs/authoring-streets.md alone, to see whether the guide is enough: the grey
-// stoops' picture and restart points, a minute on the clock and no enemy, so a
-// player who only walks right reaches the end gate. Where it stands in the order is the caller's.
-import type {
-  StreetCheckpoint,
-  StreetDefinition,
-  StreetScenario,
-} from 'badstr/game/streets/definition.js';
-import type { EncounterScene } from 'badstr/game/streets/encounter.js';
+// stoops' picture and restart points, a minute on the clock and no enemy, so a player who only walks
+// right reaches the end gate. Where it stands in the order is the caller's.
 import type { EnemyCast } from 'badstr/game/entities/entry.js';
-import type { ScriptSequence } from 'badstr/game/scripting.js';
-import { GREY_STOOPS } from 'badstr/scenarios/sceneries.js';
-import { arriveAt, playFrom, type Stretch } from 'badstr/scenarios/street-beats.js';
+import { arriveAt, street, type Street } from 'badstr/street.js';
 
-export type PromenadeEntry = Extract<StreetCheckpoint, 'opening' | 'second-encounter'>;
+const halfway = 50;
 
-/** The street as a definition; `id` and `nextId` place it in a registry. */
-export function promenadeStreet(id: number, nextId: number): StreetDefinition {
-  return {
+/** The street; `id` and `nextId` place it in the list of streets, `enemy` is the one that walks in. */
+export function promenadeStreet(id: number, nextId: number, enemy?: EnemyCast): Street {
+  return street({
     id,
     nextId,
     timeLimitSeconds: 60,
     enemyReach: 60,
-    fastMomentum: false,
     strikes: { family: 'combination', sweep: true },
-    scenery: GREY_STOOPS,
-  };
-}
+    panorama: 'grey-stoops',
+    checkpoints: [
+      {
+        *play(scene) {
+          if (enemy) {
+            yield scene.spawn(enemy, 'Stomper', { from: 'right' });
+          }
 
-const landmarks = {
-  halfway: 50,
-} as const;
-
-function openingWith(enemy: EnemyCast | undefined): Stretch {
-  return function* (scene) {
-    if (enemy) {
-      yield scene.spawn(enemy, 'Stomper', { from: 'right' });
-    }
-
-    yield* arriveAt(scene, landmarks.halfway);
-  };
-}
-
-/** The second stretch has nothing to do either: the street ends when the generator has returned and the camera is at the gate. */
-const secondEncounter: Stretch = function* () {
-  // No yield: a stretch of a street with no enemy is over at once.
-};
-
-/** The street's scenario. */
-export function promenadeScenario(id: number, nextId: number, enemy?: EnemyCast): StreetScenario {
-  return {
-    definition: promenadeStreet(id, nextId),
-    *play(scene: EncounterScene, entry: StreetCheckpoint): ScriptSequence<boolean> {
-      yield scene.spawnPlayer('Enter the promenade');
-      yield* playFrom(scene, entry as PromenadeEntry, {
-        opening: openingWith(enemy),
-        'second-encounter': secondEncounter,
-      });
-    },
-  };
+          yield* arriveAt(scene, halfway);
+        },
+      },
+      {
+        at: 34.48,
+        timePenaltySeconds: 30,
+        *play() {
+          // Nothing to do: the street ends when the camera is at the gate.
+        },
+      },
+    ],
+  });
 }

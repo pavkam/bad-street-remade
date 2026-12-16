@@ -1,6 +1,6 @@
 import { BUNDLED_ARTWORK, type GameArtwork } from './resources.js';
 import type { ActorFamily } from './game/actors/families.js';
-import type { StreetRegistry } from './game/streets/registry.js';
+import type { Street } from './game/streets/street.js';
 import { BadstrGame, type GameEnvironment, GameExit } from './game/controller.js';
 import { type GameClock, MILLISECONDS_PER_SECOND } from './game/clock.js';
 import { NOMINAL_TICKS_PER_SECOND } from './game/units.js';
@@ -25,7 +25,7 @@ export class BrowserGame implements GameEnvironment, GameClock {
   readonly clock = this;
   readonly speaker = new WebAudioSpeaker();
   /** The streets and families to play; a page of its own sets them in a subclass, the original's when absent. */
-  readonly streets?: StreetRegistry;
+  readonly streets?: readonly Street[];
   readonly families?: readonly ActorFamily[] | undefined;
   private readonly listeners = new AbortController();
   private readonly heldKeys = new Set<GameKey>();

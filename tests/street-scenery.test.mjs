@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { panoramaColumns } from '../dist/game/rendering/scene/panorama.js';
-import { endColumnOf } from '../dist/game/streets/scenery.js';
+import { columnAt } from '../dist/game/streets/encounter.js';
+import { panoramaLength } from '../dist/game/rendering/scene/panorama.js';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
-import { STREET_DEFINITIONS } from './adapters/shipped.mjs';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
 const manifests = new Map(
@@ -16,40 +15,35 @@ const manifests = new Map(
     ]),
 );
 
-// The street states its picture and columns; the manifest states them for the artwork tools. They
-// are one fact, so they must agree.
-for (const definition of [ORIGINAL_STREETS.definition(0), ...STREET_DEFINITIONS]) {
-  const { scenery } = definition;
+// The street names its picture and says where its restart points lie in percent; the manifest states
+// the columns for the artwork tools. They are one fact, so they must agree.
+for (const street of ORIGINAL_STREETS) {
+  test(`street ${street.id} names a picture and restart points its manifest states in columns`, () => {
+    const manifest = manifests.get(street.panorama);
 
-  test(`street ${definition.id} names a picture and columns its manifest states too`, () => {
-    const manifest = manifests.get(scenery.panorama);
+    assert.ok(manifest, `no manifest for ${street.panorama}`);
+    assert.equal(panoramaLength(street.panorama), manifest.endColumn);
 
-    assert.ok(manifest, `no manifest for ${scenery.panorama}`);
-    assert.equal(scenery.endColumn, manifest.endColumn);
-    assert.deepEqual(
-      scenery.checkpoints.map(({ firstColumn }) => firstColumn),
-      Object.values(manifest.entries)
-        .slice(0, scenery.checkpoints.length)
-        .map(({ firstColumn }) => firstColumn),
-    );
+    const entries = Object.values(manifest.entries);
 
-    for (const [index, entry] of Object.values(manifest.entries).entries()) {
-      assert.equal(endColumnOf(scenery, index), entry.endColumn ?? manifest.endColumn);
+    for (const [index, checkpoint] of street.checkpoints.entries()) {
+      assert.equal(
+        columnAt(street, checkpoint.at ?? 0),
+        entries[index].firstColumn,
+        `first ${index}`,
+      );
+      assert.equal(
+        columnAt(street, checkpoint.gate ?? 100),
+        entries[index].endColumn ?? manifest.endColumn,
+        `gate ${index}`,
+      );
     }
-
-    assert.deepEqual(panoramaColumns(scenery.panorama), {
-      endColumn: manifest.endColumn,
-      firstColumns: Object.values(manifest.entries).map(({ firstColumn }) => firstColumn),
-    });
   });
 }
 
 test('the five pictures are each drawn by the street and the one five places later', () => {
   for (let id = 1; id <= 5; id++) {
-    assert.equal(
-      ORIGINAL_STREETS.definition(id).scenery,
-      ORIGINAL_STREETS.definition(id + 5).scenery,
-    );
+    assert.equal(ORIGINAL_STREETS[id - 1].panorama, ORIGINAL_STREETS[id + 4].panorama);
   }
 
   assert.equal(manifests.size, 5);
