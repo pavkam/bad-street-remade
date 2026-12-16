@@ -38,7 +38,7 @@ export class TitleMenu {
     state.session.alternate.completion = STAGE_HELD;
     state.session.selectStartingStage(state.session.menuStreet);
     state.scenes.prepareStageBackdrop(this.game.invalidateTiles);
-    state.hud.drawHighScoreLeader(this.game.invalidateTiles);
+    state.hud.drawHighScoreLeader();
 
     state.hud.view.blankMenuTitleInk();
 

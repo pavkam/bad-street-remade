@@ -18,19 +18,22 @@ export interface DrawnLivesBar {
   cellBeforeBar: number;
 }
 
+/** What the view draws on: the tile layers, and the one function that marks drawn tiles for redraw. */
+export type HudViewContext = TileContext & { readonly invalidate: InvalidateTiles };
+
 /**
  * Draws the status panel's readouts from domain values: scores, the clock, stamina gauges and
  * lives bars. It owns the tile cells of each named region and the redraws they ask for.
  */
 export class HudView {
-  constructor(private readonly game: TileContext) {}
+  constructor(private readonly game: HudViewContext) {}
 
-  showScore(destination: number, score: Score, invalidate: InvalidateTiles): void {
-    drawScore(this.game, destination, score, invalidate);
+  showScore(destination: number, score: Score): void {
+    drawScore(this.game, destination, score, this.game.invalidate);
   }
 
   /** The clock is a right-aligned number: leading zeros stay blank and the ones place always shows. */
-  showClock(seconds: number, invalidate: InvalidateTiles): void {
+  showClock(seconds: number): void {
     const tiles = numberTiles(seconds, hudLayout.timer.digits);
 
     for (let digit = hudLayout.timer.digits - 1; digit >= 0; digit--) {
@@ -41,7 +44,7 @@ export class HudView {
       }
 
       this.game.renderer.primaryTiles[hudLayout.timer.at + digit] = tile;
-      invalidate(hudLayout.timer.dirty);
+      this.game.invalidate(hudLayout.timer.dirty);
     }
   }
 
@@ -55,7 +58,7 @@ export class HudView {
   }
 
   /** Toggle the clock between the text ink and the blank ink, which makes it blink. */
-  flashClock(invalidate: InvalidateTiles): void {
+  flashClock(): void {
     const ink = requiredAt(this.game.renderer.overlayTiles, hudLayout.timer.at) ^ hudInk.text;
 
     this.game.renderer.overlayTiles.fill(
@@ -64,11 +67,11 @@ export class HudView {
       hudLayout.timer.at + hudLayout.timer.digits,
     );
 
-    invalidate(hudLayout.timer.dirty);
+    this.game.invalidate(hudLayout.timer.dirty);
   }
 
   /** The stage-complete screen shows the seconds left by copying the clock's digits to its bonus line. */
-  copyClockToTimeBonus(invalidate: InvalidateTiles): void {
+  copyClockToTimeBonus(): void {
     const { primaryTiles } = this.game.renderer;
 
     for (let digit = hudLayout.timer.digits - 1; digit >= 0; digit--) {
@@ -78,7 +81,7 @@ export class HudView {
       );
     }
 
-    invalidate(hudLayout.timeBonusDigits.dirty);
+    this.game.invalidate(hudLayout.timeBonusDigits.dirty);
   }
 
   /** The menu leaves the rows holding the title's second half in the blank ink. */
@@ -91,20 +94,20 @@ export class HudView {
   }
 
   /** An empty gauge: the full row of segments in the filled ink, closed by the end cap. */
-  showStaminaFrame(destination: number, invalidate: InvalidateTiles): void {
+  showStaminaFrame(destination: number): void {
     for (let cell: number = hudLayout.stamina.segments; cell >= 0; cell--) {
       writePrimaryTile(
         this.game,
         destination + cell,
         cell === hudLayout.stamina.segments ? GlyphTile.staminaEnd : GlyphTile.staminaSegment,
-        invalidate,
+        this.game.invalidate,
       );
       this.game.renderer.overlayTiles[destination + cell] = hudInk.filled;
     }
   }
 
   /** Fill as many segments as there is stamina; a value beyond the gauge leaves it as it was. */
-  showStamina(destination: number, stamina: number, invalidate: InvalidateTiles): void {
+  showStamina(destination: number, stamina: number): void {
     if (stamina > hudLayout.stamina.segments) {
       return;
     }
@@ -114,12 +117,12 @@ export class HudView {
         this.game,
         destination + cell,
         cell < stamina ? hudInk.filled : hudInk.depleted,
-        invalidate,
+        this.game.invalidate,
       );
     }
   }
 
-  showLives(rightCell: number, lives: number, invalidate: InvalidateTiles): DrawnLivesBar {
+  showLives(rightCell: number, lives: number): DrawnLivesBar {
     const { primaryTiles, overlayTiles } = this.game.renderer;
     const hasLives = lives > 0;
     // An empty bar has no end cap and clears one fewer cell on the left.
@@ -134,7 +137,7 @@ export class HudView {
     }
 
     for (const area of hudLayout.livesRedraw) {
-      invalidate(area);
+      this.game.invalidate(area);
     }
 
     return { lives, cellBeforeBar: leftCell - 1 };

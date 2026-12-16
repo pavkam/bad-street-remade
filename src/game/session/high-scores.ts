@@ -4,16 +4,11 @@ import { fontTiles, GlyphTile, isTypedNameCharacter } from '../ui/font.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { highScoreTable, screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
+import type { HudViewContext } from '../ui/hud-view.js';
 import type { FlowStep, PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
 import { compareScores, type Score, scoreFromPoints } from './score-value.js';
-import {
-  drawScore,
-  drawScreenText,
-  type InvalidateTiles,
-  type TileContext,
-  writePrimaryTile,
-} from '../rendering/tiles.js';
+import { drawScore, drawScreenText, writePrimaryTile } from '../rendering/tiles.js';
 
 /** The key that erases the last typed character. */
 const ERASE_KEY = '\b';
@@ -30,7 +25,6 @@ const HIGHLIGHT_LAST_TILE = 20;
 const HIGHLIGHT_INK = 7;
 
 export interface HighScoreServices {
-  invalidate: InvalidateTiles;
   renderFrame(): Promise<void>;
   /** Loads the plain scene the table is drawn on: the colour, and the tiles to redraw. */
   loadScene(color: number): void;
@@ -84,7 +78,7 @@ function withCharacter(name: string, position: number, character: string): strin
 }
 
 /** What the high-score table needs of the game: the players, input and the overlay tiles. */
-export type HighScoresContext = TileContext &
+export type HighScoresContext = HudViewContext &
   ScreenTextContext & {
     readonly session: Pick<PlayerSession, 'mode' | 'active'>;
     readonly input: Pick<GameInput, 'controls'>;
@@ -109,16 +103,16 @@ export class HighScores {
   cursorBlinkedOn = false;
   highlightCell = 0;
   constructor(private readonly game: HighScoresContext) {}
-  drawHighScoreTable(invalidate: InvalidateTiles): void {
-    drawScreenText(this.game, screenText.highScoreTitle, invalidate);
-    drawScreenText(this.game, screenText.highScoreColumns, invalidate);
+  drawHighScoreTable(): void {
+    drawScreenText(this.game, screenText.highScoreTitle, this.game.invalidate);
+    drawScreenText(this.game, screenText.highScoreColumns, this.game.invalidate);
 
     for (const [rank, entry] of this.entries.slice(0, highScoreTable.ranks).entries()) {
       const rowStart = (highScoreTable.firstRow + rank) * TileGrid.Columns;
 
       const rankNumber = scoreFromPoints(rank + 1);
 
-      drawScore(this.game, rowStart + highScoreTable.rankColumn, rankNumber, invalidate);
+      drawScore(this.game, rowStart + highScoreTable.rankColumn, rankNumber, this.game.invalidate);
 
       const nameTiles = fontTiles(entry.name);
       const cursor = this.nameCursor;
@@ -133,11 +127,16 @@ export class HighScores {
           this.game,
           rowStart + highScoreTable.nameColumn + character,
           tile,
-          invalidate,
+          this.game.invalidate,
         );
       }
 
-      drawScore(this.game, rowStart + highScoreTable.pointsColumn, entry.score, invalidate);
+      drawScore(
+        this.game,
+        rowStart + highScoreTable.pointsColumn,
+        entry.score,
+        this.game.invalidate,
+      );
     }
   }
 
@@ -149,7 +148,7 @@ export class HighScores {
       this.nameCursor.shown = this.cursorBlinkedOn ? 'underscore' : 'blank';
     }
 
-    this.drawHighScoreTable(services.invalidate);
+    this.drawHighScoreTable();
   }
 
   async collectHighScoreName(rank: number, services: HighScoreServices): Promise<void> {
@@ -162,7 +161,7 @@ export class HighScores {
 
     while (!finished) {
       this.nameCursor = { rank, position: this.highScoreNameCursor, shown: 'blank' };
-      this.drawHighScoreTable(services.invalidate);
+      this.drawHighScoreTable();
       do {
         await this.blinkHighScoreNameEntry(services);
       } while (services.pollKey() !== undefined);
@@ -200,7 +199,7 @@ export class HighScores {
       }
     }
 
-    this.finishName(entry, services);
+    this.finishName(entry);
   }
 
   /**
@@ -237,7 +236,7 @@ export class HighScores {
   }
 
   /** Mark the end of a short name ('?' when empty), remove the cursor and highlight the row. */
-  private finishName(entry: HighScoreEntry, services: HighScoreServices): void {
+  private finishName(entry: HighScoreEntry): void {
     const count = this.highScoreNameCursor;
 
     if (count < NAME_LENGTH) {
@@ -245,7 +244,7 @@ export class HighScores {
     }
 
     this.nameCursor = undefined;
-    this.drawHighScoreTable(services.invalidate);
+    this.drawHighScoreTable();
     const highlight = this.highlightCell;
 
     for (let tile = HIGHLIGHT_LAST_TILE; tile >= 0; tile--) {
@@ -264,13 +263,13 @@ export class HighScores {
     this.highlightCell =
       (highScoreTable.firstRow + highScoreTable.ranks) * TileGrid.Columns +
       highScoreTable.rankColumn;
-    this.drawHighScoreTable(services.invalidate);
+    this.drawHighScoreTable();
     const rank = this.moveUpPastLowerScores(playerScore);
     const inserted = rank !== highScoreTable.ranks;
 
     if (inserted) {
       this.entries[rank] = { score: playerScore, name: BLANK_NAME };
-      this.drawHighScoreTable(services.invalidate);
+      this.drawHighScoreTable();
 
       while (services.readFire()) {
         await services.yieldInput();
