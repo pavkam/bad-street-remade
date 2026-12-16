@@ -1,55 +1,26 @@
-import { type AssetVariantDefinition, placeVariant } from '../entities/artwork-rules.js';
-import { castEntry, type EnemyCast, type EntrySide } from '../entities/entry.js';
-import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS } from '../entities/entity-slots.js';
-import { EntityKind } from '../entities/kinds.js';
-import { type ScriptSequence, ScriptSignal } from '../scripting.js';
-import type { SpawnOptions } from './encounter.js';
-import type { StreetCheckpoint, StreetScenario } from './definition.js';
+import { placeVariant } from '../dist/game/entities/artwork-rules.js';
+import { castEntry } from '../dist/game/entities/entry.js';
+import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS } from '../dist/game/entities/entity-slots.js';
+import { EntityKind } from '../dist/game/entities/kinds.js';
+import { ScriptSignal } from '../dist/game/scripting.js';
 
 /**
- * A development-time check of a street's encounter against the three limits an author cannot see in
- * the script, in the order the engine tests them when it spawns: at most two actors may hold shared
- * artwork at once (every enemy and the speech bubble do), the five entity slots (the player takes
- * one), and the artwork budget (the motorcyclist's picture covers the whole field, so it fits only
- * beside nobody). The game plays no part in it and its
- * behaviour is unchanged: when a limit is hit the engine retries the spawn on the next update, or
- * skips it in a repeating wave, and this check says which spawns that happens to.
+ * An author's tool (see docs/authoring-streets.md): a development-time check of a street's
+ * encounter against the three limits an author cannot see in the script, in the order the engine
+ * tests them when it spawns: at most two actors may hold shared artwork at once (every enemy and
+ * the speech bubble do), the five entity slots (the player takes one), and the artwork budget (the
+ * motorcyclist's picture covers the whole field, so it fits only beside nobody). The game plays no
+ * part in it and its behaviour is unchanged: when a limit is hit the engine retries the spawn on
+ * the next update, or skips it in a repeating wave, and this check says which spawns that happens
+ * to.
  *
  * The script is run against a recording scene. A wave is a run of spawns with no wait, repeat or
- * timeout between them; it starts empty apart from the player. That under-reports: actors left alive by
- * an earlier wave are not counted, because only play knows when they leave.
+ * timeout between them; it starts empty apart from the player. That under-reports: actors left
+ * alive by an earlier wave are not counted, because only play knows when they leave.
  */
 
-/** What a kind needs of the artwork budget; a game passes its own kinds' artwork beside the originals. */
-export interface KindArtwork {
-  readonly artwork: AssetVariantDefinition;
-}
-
-export type ArtworkFindingKind = 'enemy-limit' | 'entity-cap' | 'artwork-region';
-
-/** One spawn the limits keep from being on screen together with the rest of its wave. */
-export interface ArtworkFinding {
-  readonly kind: ArtworkFindingKind;
-  readonly streetId: number;
-  readonly entry: StreetCheckpoint;
-  /** The label of the wave's first spawn. */
-  readonly wave: string;
-  /** What the engine does with the spawn: retry until room, or skip it (the wave repeats). */
-  readonly outcome: 'waits' | 'skipped';
-  readonly spawn: string;
-  /** The spawns of the wave already holding what this one needs. */
-  readonly conflictsWith: readonly string[];
-  readonly message: string;
-}
-
-interface WaveSpawn {
-  readonly label: string;
-  readonly kind: EntityKind;
-  readonly artwork: AssetVariantDefinition;
-}
-
 /** The name of an entity kind in messages: the kind's own name. */
-function kindName(kind: EntityKind): string {
+function kindName(kind) {
   const found = Object.entries(EntityKind).find(([, value]) => value === kind);
 
   return found ? found[0] : `kind ${kind}`;
@@ -57,29 +28,31 @@ function kindName(kind: EntityKind): string {
 
 /** Records a scenario's calls: spawns grouped into waves, and where each wave ends. */
 class RecordingScene {
-  readonly waves: { spawns: WaveSpawn[]; repeats: boolean }[] = [];
-  private open: { spawns: WaveSpawn[]; repeats: boolean } | undefined;
+  waves = [];
+  open = undefined;
 
-  constructor(private readonly artworkOf: (kind: EntityKind) => KindArtwork | undefined) {}
+  constructor(artworkOf) {
+    this.artworkOf = artworkOf;
+  }
 
-  private closeWave(repeats: boolean): void {
+  closeWave(repeats) {
     if (this.open) {
       this.open.repeats = repeats;
       this.open = undefined;
     }
   }
 
-  private pause(repeats = false): ScriptSignal {
+  pause(repeats = false) {
     this.closeWave(repeats);
 
     return ScriptSignal.Continue;
   }
 
-  spawnPlayer(): ScriptSignal {
+  spawnPlayer() {
     return ScriptSignal.Continue;
   }
 
-  spawn(cast: EnemyCast, label: string, options: SpawnOptions = {}): ScriptSignal {
+  spawn(cast, label, options = {}) {
     const { role } = castEntry(cast, options.from);
     const known = this.artworkOf(role);
 
@@ -98,51 +71,47 @@ class RecordingScene {
     return ScriptSignal.Continue;
   }
 
-  waitPast(): ScriptSignal {
+  waitPast() {
     return this.pause();
   }
 
-  waitForEnemies(_cast: EnemyCast, _label: string, _which?: { from?: EntrySide }): ScriptSignal {
+  waitForEnemies() {
     return this.pause();
   }
 
-  repeatThrough(): ScriptSignal {
+  repeatThrough() {
     return this.pause(true);
   }
 
-  repeatWhileEnemiesRemain(): ScriptSignal {
+  repeatWhileEnemiesRemain() {
     return this.pause(true);
   }
 
-  triggerEnemyTimeouts(): void {
+  triggerEnemyTimeouts() {
     this.closeWave(false);
   }
 
-  pauseScrolling(): void {
+  pauseScrolling() {
     // Scrolling and checkpoints do not change what can be on screen.
   }
 
-  resumeScrolling(): void {
+  resumeScrolling() {
     // Scrolling and checkpoints do not change what can be on screen.
   }
 
-  advanceCheckpoint(): void {
+  advanceCheckpoint() {
     // Scrolling and checkpoints do not change what can be on screen.
   }
 
-  resumeAtNextCheckpoint(): void {
+  resumeAtNextCheckpoint() {
     // Scrolling and checkpoints do not change what can be on screen.
   }
 }
 
-/** Run a scenario's script from one entry against the recording scene; a repeating wave runs once. */
-function recordWaves(
-  scenario: StreetScenario,
-  entry: StreetCheckpoint,
-  artworkOf: (kind: EntityKind) => KindArtwork | undefined,
-): RecordingScene {
+/** Run a scenario's script from one entry against the recording scene; a repeat runs once. */
+function recordWaves(scenario, entry, artworkOf) {
   const scene = new RecordingScene(artworkOf);
-  const script: ScriptSequence<boolean> = scenario.play(scene, entry);
+  const script = scenario.play(scene, entry);
 
   // A repeat call is answered false, so each wave body runs once.
   for (let step = script.next(); step.done !== true; step = script.next(false)) {
@@ -153,23 +122,19 @@ function recordWaves(
 }
 
 /** The findings of one street entry. `artworkOf` is the game's role table (kind to artwork). */
-export function checkStreetEntry(
-  scenario: StreetScenario,
-  entry: StreetCheckpoint,
-  artworkOf: (kind: EntityKind) => KindArtwork | undefined,
-): ArtworkFinding[] {
-  const findings: ArtworkFinding[] = [];
+export function checkStreetEntry(scenario, entry, artworkOf) {
+  const findings = [];
   const streetId = scenario.definition.id;
 
   for (const wave of recordWaves(scenario, entry, artworkOf).waves) {
-    const held: { artwork: AssetVariantDefinition; label: string }[] = [];
+    const held = [];
     const first = wave.spawns[0]?.label ?? '';
     const outcome = wave.repeats ? 'skipped' : 'waits';
 
     for (const [index, spawn] of wave.spawns.entries()) {
       const describe = `${spawn.label} (${kindName(spawn.kind)})`;
 
-      // The engine's first test: two holders of shared artwork are all that may exist (the spawn finds no room).
+      // The engine's first test: two holders of shared artwork are all that may exist.
       const holders = held.filter((other) => other.artwork.shared);
 
       if (spawn.artwork.shared && holders.length >= MAX_SHARED_ASSET_OWNERS) {
@@ -187,7 +152,7 @@ export function checkStreetEntry(
         continue;
       }
 
-      // The second: the player holds one slot, so the player and four others fit; the fifth spawn is the first that does not.
+      // The second: the player holds one slot, so four others fit; the fifth spawn does not.
       if (index + 1 > ENTITY_CAPACITY - 1) {
         findings.push({
           kind: 'entity-cap',
@@ -231,10 +196,7 @@ export function checkStreetEntry(
 }
 
 /** The findings of every entry of a street. */
-export function checkStreetArtwork(
-  scenario: StreetScenario,
-  artworkOf: (kind: EntityKind) => KindArtwork | undefined,
-): ArtworkFinding[] {
+export function checkStreetArtwork(scenario, artworkOf) {
   return scenario.definition.scenery.checkpoints.flatMap(({ name }) =>
     checkStreetEntry(scenario, name, artworkOf),
   );
