@@ -6,7 +6,6 @@
 // of 390 and a bearing of 66 world units, as actors/actor.ts).
 import { Actor } from '../../../dist/game/actors/actor.js';
 import { EntityGeometry } from '../../../dist/game/entities/geometry.js';
-import { EntityPool } from '../../../dist/game/entities/pool.js';
 import { Facing } from '../../../dist/game/entities/motion-rules.js';
 import { worldCoordinate } from '../../../dist/game/world/projection.js';
 import { recordedInteraction } from './projected.mjs';
@@ -61,13 +60,6 @@ Actor.prototype.face = function (mode, ...rest) {
   }
 
   return face.call(this, mode, ...rest);
-};
-
-const reset = EntityPool.prototype.resetForNewSession;
-
-EntityPool.prototype.resetForNewSession = function () {
-  reset.call(this);
-  Object.assign(shadowOf(this), { near: 0, far: 0 });
 };
 
 /** The recorded near scratch byte (the hurt extent's low edge, a pixel byte). */
