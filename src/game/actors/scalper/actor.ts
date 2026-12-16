@@ -11,9 +11,6 @@ import {
   CENTER_SIDE_X,
 } from '../../world/playfield.js';
 
-/** World units within which the player is close enough to count as near. */
-const CLOSE_PLAYER_DISTANCE = 60;
-
 /** Shared behavior for this actor family. */
 export abstract class ScalperBaseActor extends Actor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
@@ -186,7 +183,7 @@ export abstract class ScalperBaseActor extends Actor {
       return true;
     }
 
-    const near = this.horizontalPlayerDistance() < CLOSE_PLAYER_DISTANCE;
+    const near = this.horizontalPlayerDistance() < GameParameters.ranges.scalperNear;
 
     if (near) {
       this.state.hadEncounter = true;

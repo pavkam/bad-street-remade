@@ -152,6 +152,28 @@ const parameters = {
     },
   },
 
+  /** How far the gorilla and the scalper judge the player, in world units. */
+  ranges: {
+    /** The player is close enough for the gorilla's projectile attack within this distance. */
+    gorillaProjectile: 66,
+    /** The player is close enough for the gorilla to leap at within this distance. */
+    gorillaLeap: 90,
+    /** The player is near the scalper within this distance. */
+    scalperNear: 60,
+  },
+
+  /** The waits of the flying pieces and of the actors that reappear, in game updates. */
+  effects: {
+    /** A flying piece keeps moving on its own this long after each vertical step (see `MotionUpdates`). */
+    motionUpdatesAfterStep: 20,
+    /** The recovery waits this many steps before the actor appears, one counted off per pass of its waiting frame. */
+    recoveryWaitSteps: 31,
+    /** The shorter wait that follows once the recovery has restarted. */
+    recoveryRestartWaitSteps: 11,
+    /** A speech bubble drifts this many steps each way. */
+    speechBubbleDriftSteps: 9,
+  },
+
   entities: {
     /**
      * An opponent's inactivity timeout counts down once every this many updates, so a spawn's

@@ -59,6 +59,13 @@ test('the game parameters keep their original values', () => {
       granny: { patrol: { patrolLaps: 6 }, rewardCheck: { showOffPercent: 1 } },
       basketBaller: { patrol: { throwAtOncePercent: 90 } },
     },
+    ranges: { gorillaProjectile: 66, gorillaLeap: 90, scalperNear: 60 },
+    effects: {
+      motionUpdatesAfterStep: 20,
+      recoveryWaitSteps: 31,
+      recoveryRestartWaitSteps: 11,
+      speechBubbleDriftSteps: 9,
+    },
     entities: { timeoutStepUpdates: 16 },
     timeBonus: { rounds: 10 },
     hud: { lowTimeSeconds: 10, lowTimeFlashUpdates: 3, opponentSearchDelayUpdates: 9 },
