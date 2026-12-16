@@ -75,7 +75,7 @@ function randomizeEntities(game, random) {
 
   entities.actorsMovedSincePicture = random(2) === 1;
   entities.playerEntitySlot = random(5);
-  entities.playerAnchorCorrection = pick(random, [0, 24]);
+  entities.playerAnchorAtSnapshot = pick(random, [0, 24]);
   // The pin gives the original's four lane baselines random values; a variant's ground row is then
   // the baseline of its recorded lane a band lower (the game's variants hang a set height above the street line).
   const laneBaselines = [random(256), random(256), random(256), random(256)];
@@ -170,7 +170,7 @@ function state(game) {
     Number(entities.actorsMovedSincePicture),
     recordedInteractionNear(entities),
     recordedInteractionFar(entities),
-    entities.playerAnchorCorrection,
+    entities.playerAnchorAtSnapshot,
     edgeOwnerState(game),
     renderer.firstBandX,
     renderer.firstBandY,

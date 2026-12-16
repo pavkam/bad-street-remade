@@ -121,7 +121,7 @@ export class EntityMotion {
 
   /** The player stays between the street's left limit and its right limit (or wraps back to the start). */
   private keepPlayerInsideStreet(actor: Entity): void {
-    const anchor = this.entities.playerAnchorCorrection;
+    const anchor = this.entities.playerAnchorAtSnapshot;
     const position = worldCoordinate(actor.x + anchor);
 
     if (position < STREET_LEFT_EDGE || position > PLAYER_WRAPPED_LEFT_FROM) {
@@ -225,7 +225,7 @@ export class EntityMotion {
       actor.x = worldCoordinate(actor.x + (facing === Facing.Left ? -correction : correction));
     }
 
-    this.entities.playerAnchorCorrection =
+    this.entities.playerAnchorAtSnapshot =
       this.entities.slot(this.entities.playerEntitySlot).committedFacing === Facing.Right
         ? 0
         : STREET_LEFT_EDGE;
