@@ -208,10 +208,9 @@ export class StagePlay {
 
       this.updateStatusPanels();
 
-      do {
-        await this.game.renderFrame();
-        this.game.boundary(GameBoundary.StageFrameAfter);
-      } while (state.entities.actorsMovedSincePicture);
+      // One picture: preparing it clears the flag the actions set, so it is never shown twice.
+      await this.game.renderFrame();
+      this.game.boundary(GameBoundary.StageFrameAfter);
 
       this.prepareNextFrame();
     }
