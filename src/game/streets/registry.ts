@@ -26,7 +26,7 @@ const STARTUP_STREET_DEFINITION = {
 } as const satisfies StreetDefinition;
 
 /** The longest time limit the clock panel can show: all its digit cells at nine. */
-const LONGEST_TIME_LIMIT_SECONDS = 10 ** hudLayout.timer.digits - 1;
+const LONGEST_TIME_LIMIT_SECONDS = Number('9'.repeat(hudLayout.timer.digits));
 
 /**
  * The streets a game can play and how they follow one another. Progression is the `nextId` of
