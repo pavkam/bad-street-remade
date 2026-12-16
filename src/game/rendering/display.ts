@@ -1,12 +1,5 @@
-import { CGA_INK_COLOURS } from './cga-ink.js';
 import { requiredAt } from '../encoding.js';
-import {
-  CGA_COLOURS,
-  type Colour,
-  EGA_COLOURS,
-  Picture,
-  type Presentation,
-} from './video-format.js';
+import { type Colour, GAME_COLOURS, Picture, type Presentation } from './video-format.js';
 
 export interface DisplayFrame {
   readonly width: number;
@@ -14,18 +7,16 @@ export interface DisplayFrame {
   readonly pixels: Uint8ClampedArray<ArrayBuffer>;
 }
 const OPAQUE_ALPHA = 255;
-/** The palette entries that hold black and white in both profiles. */
+/** The palette entries that hold black and white. */
 const BLACK_ENTRY = 0;
-const WHITE_ENTRY = 15;
+const WHITE_ENTRY = 1;
 
 /** A colour as red, green, blue and an opaque alpha. */
 function rgbaOf({ red, green, blue }: Colour): number[] {
   return [red, green, blue, OPAQUE_ALPHA];
 }
 
-const RGBA_COLORS = CGA_COLOURS.map(rgbaOf);
-
-const EGA_COLORS = EGA_COLOURS.map(rgbaOf);
+const COLORS = GAME_COLOURS.map(rgbaOf);
 
 /** Map every palette index of a picture to its colour. */
 function paintPicture(
@@ -61,28 +52,18 @@ export function decodeMonochromeFrame(
 ): DisplayFrame {
   return paintPicture(
     indices,
-    [requiredAt(RGBA_COLORS, BLACK_ENTRY), requiredAt(RGBA_COLORS, WHITE_ENTRY)],
+    [requiredAt(COLORS, BLACK_ENTRY), requiredAt(COLORS, WHITE_ENTRY)],
     Picture.MonochromeWidth,
     reuse,
   );
 }
 
-/** Show a CGA picture: pixels are the ink numbers 0 to 3, shown as the colours of `CGA_INK_COLOURS`. */
-export function decodeCgaFrame(
+/** Show the game picture: pixels are indices into the 16-colour palette. */
+export function decodePictureFrame(
   indices: Uint8Array,
   reuse?: Uint8ClampedArray<ArrayBuffer>,
 ): DisplayFrame {
-  const colors = CGA_INK_COLOURS.map((entry) => requiredAt(RGBA_COLORS, entry));
-
-  return paintPicture(indices, colors, Picture.Width, reuse);
-}
-
-/** Show an EGA picture: pixels are indices into the 16-colour palette. */
-export function decodeEgaFrame(
-  indices: Uint8Array,
-  reuse?: Uint8ClampedArray<ArrayBuffer>,
-): DisplayFrame {
-  return paintPicture(indices, EGA_COLORS, Picture.Width, reuse);
+  return paintPicture(indices, COLORS, Picture.Width, reuse);
 }
 
 export function decodeVideoFrame(
@@ -91,11 +72,9 @@ export function decodeVideoFrame(
   reuse?: Uint8ClampedArray<ArrayBuffer>,
 ): DisplayFrame {
   switch (presentation) {
-    case 'ega':
-      return decodeEgaFrame(indices, reuse);
+    case 'picture':
+      return decodePictureFrame(indices, reuse);
     case 'splash':
       return decodeMonochromeFrame(indices, reuse);
-    case 'cga':
-      return decodeCgaFrame(indices, reuse);
   }
 }

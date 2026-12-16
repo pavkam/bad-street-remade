@@ -452,7 +452,6 @@ test('the game draws the hopper from the pictures its family brings', async () =
     let shown;
 
     await runSession(
-      'ega',
       (name, game) => {
         enterAuthoredStreet(name, game);
 

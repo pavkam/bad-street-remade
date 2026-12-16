@@ -26,7 +26,7 @@ function viewOf(segment, pictures) {
 }
 
 export async function verifyCameraRoute(expected, inputAt = cameraInput, pictures = PICTURES) {
-  const { level, checkpoint, graphics } = expected;
+  const { level, checkpoint } = expected;
   let menuSteps = checkpoint === 0 && level <= 3 ? level - 1 : 0;
   const clock = replayClock();
   const recording = cameraRecording();
@@ -36,12 +36,11 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, picture
   let segment = 0;
   let bootFrames = 0;
   const prefilled = Symbol('playable viewport');
-  const label = `level ${level} checkpoint ${checkpoint} ${graphics}`;
+  const label = `level ${level} checkpoint ${checkpoint}`;
   const canvas = pictures
     ? replayCanvas((image) => recording.display(image.data, clock.readTick()))
     : undefined;
   const game = new BadstrGame(artwork, {
-    graphics,
     clock,
     randomInteger(bound) {
       const sample = expected.draws[draw++];

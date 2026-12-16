@@ -61,7 +61,7 @@ function tableOf({ highScores }) {
  * plays it on the original: every presented picture from the seed on is recorded (the same record
  * the original's gives), and onPicture(image) sees it too. Returns that record.
  */
-export async function replayNameEntry(spec, graphics, random, onPicture, pictures) {
+export async function replayNameEntry(spec, random, onPicture, pictures) {
   let drawn = 0;
   const recorder = nameRecorder();
   const complete = Symbol('menu again');
@@ -74,7 +74,6 @@ export async function replayNameEntry(spec, graphics, random, onPicture, picture
   let lastEntry;
 
   const game = new BadstrGame(BUNDLED_ARTWORK, {
-    graphics,
     randomInteger(limit) {
       const [bound, value] =
         random[drawn++] ?? assert.fail('more random draws than the original made');

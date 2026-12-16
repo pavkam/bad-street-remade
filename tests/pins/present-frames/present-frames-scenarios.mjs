@@ -9,6 +9,7 @@ import { BadstrGame } from '../../../dist/game/controller.js';
 import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 import { replayCanvas } from '../../replays/visible.mjs';
 import { setProgress, setScore } from '../../adapters/session-probe.mjs';
+import { RECORDED_HALF } from '../../graphics.mjs';
 
 const artwork = BUNDLED_ARTWORK;
 const PRESENT_BUDGET = 9000;
@@ -28,7 +29,7 @@ function seededDraws() {
  * Run the controller with a scripted keyboard and record the hash of every picture handed to the
  * shipped presenter. The hash is of the displayed RGBA, which is all the player sees.
  */
-export async function capture(graphics, script) {
+export async function capture(script) {
   const stop = Symbol('scenario complete');
   const hashes = [];
   let tick = 0;
@@ -45,7 +46,6 @@ export async function capture(graphics, script) {
     },
   };
   const game = new BadstrGame(artwork, {
-    graphics,
     randomInteger: seededDraws(),
     clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
     speaker: { playTone() {}, playNoise() {}, silence() {} },
@@ -272,13 +272,11 @@ export const createScenarios = () => ({
 export async function presentFrameScenarios() {
   const result = {};
 
-  for (const graphics of ['cga', 'ega']) {
-    for (const name of Object.keys(createScenarios())) {
-      const script = createScenarios()[name];
+  for (const name of Object.keys(createScenarios())) {
+    const script = createScenarios()[name];
 
-      // The high-score tape keeps state between calls, so give each run a fresh copy.
-      result[`${name}/${graphics}`] = await capture(graphics, script);
-    }
+    // The high-score tape keeps state between calls, so give each run a fresh copy.
+    result[`${name}/${RECORDED_HALF}`] = await capture(script);
   }
 
   return result;

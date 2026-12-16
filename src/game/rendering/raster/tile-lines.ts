@@ -28,9 +28,6 @@ function glyphBitSet(mask: number, pixel: number): boolean {
   return ((mask >>> (LEFTMOST_BIT - pixel)) & 1) !== 0;
 }
 
-/** The picture value of a tile colour at a pixel of a screen line; each profile has its own rule. */
-export type TilePixel = (color: number, line: number, pixel: number) => number;
-
 /**
  * The colour of one pixel of a tile line. A glyph row picks the colour: with four colours each
  * pixel pair takes the palette entry its two-bit field names; with two, a set bit (leftmost
@@ -58,13 +55,12 @@ function tileColor(
 
 /**
  * Expand the tile rectangle `area` line by line, into the picture and
- * remember it in the underlay beside it (the street scrolls over it). Both
- * profiles share this walk: only the picture value of a tile colour (`tilePixel`) differs.
+ * remember it in the underlay beside it (the street scrolls over it). A tile colour is its own
+ * picture value.
  */
 export function renderTileRectangleLines(
   renderer: SceneRenderer,
   buffers: VideoBuffers,
-  tilePixel: TilePixel,
   area: TileRectangle,
 ): void {
   const width = renderer.cursor.rectangleWidth;
@@ -83,9 +79,11 @@ export function renderTileRectangleLines(
       const target = destination + cell * TILE_WIDTH;
 
       for (let pixel = 0; pixel < TILE_WIDTH; pixel++) {
-        buffers.video[target + pixel] = tilePixel(
-          tileColor(renderer.palettes, palette, mask, fourColors, pixel),
-          line,
+        buffers.video[target + pixel] = tileColor(
+          renderer.palettes,
+          palette,
+          mask,
+          fourColors,
           pixel,
         );
       }

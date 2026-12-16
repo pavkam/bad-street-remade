@@ -11,7 +11,6 @@ function shakesOf(request, frames) {
   const noises = [];
   const presents = [];
   const game = new BadstrGame(BUNDLED_ARTWORK, {
-    graphics: 'cga',
     clock: replayClock(),
     randomInteger: () => 0,
     speaker: { playTone() {}, playNoise: (ms) => noises.push(ms), silence() {} },

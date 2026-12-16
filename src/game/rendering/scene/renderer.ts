@@ -9,7 +9,7 @@ import { Screen } from '../screen.js';
 import { HitResponse } from './hit-response.js';
 import { EDGE_MASK, TILE_PLANE_CELLS } from './edge-mask.js';
 import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
-import { type DisplayProfile, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
+import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { Facing } from '../../entities/motion-rules.js';
 import { paintStreetLine, type StreetEntry } from './panorama.js';
 import type { VideoBuffers } from '../video-buffers.js';
@@ -19,8 +19,7 @@ import { heldCellList } from './held-cells.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
 import type { StreetCamera } from '../../world/street-camera.js';
-import type { CgaRenderer } from '../raster/cga.js';
-import type { EgaRenderer } from '../raster/ega.js';
+import { renderTileRectangleLines } from '../raster/tile-lines.js';
 import type { SpriteRenderer } from '../sprites/renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { TileRectangle } from '../tiles.js';
@@ -50,14 +49,12 @@ const SCENE_FOREGROUND_A_COLOR = 1;
 const SCENE_FOREGROUND_B_COLOR = 0;
 
 /**
- * What the scene renderer draws with: the camera's scroll, the two profiles' tile and span code, the
- * entity table the sprite composition reads, and the sprite painter. The profile
- * renderers and the sprite painter are built after it (they hold it), so they arrive as getters.
+ * What the scene renderer draws with: the camera's scroll, the entity table the sprite composition
+ * reads, and the sprite painter. The sprite painter is built after it (it holds it), so it arrives
+ * as a getter.
  */
 export interface SceneRendererParts {
   readonly camera: Pick<StreetCamera, 'viewportLeftUnits'>;
-  readonly ega: Pick<EgaRenderer, 'renderEgaRectangleIntoWorkBuffer' | 'drawEgaSpans'>;
-  readonly cga: Pick<CgaRenderer, 'renderCgaRectangleIntoWorkBuffer'>;
   readonly entities: Pick<EntityPool, 'items'>;
   readonly spriteRenderer: Pick<SpriteRenderer, 'paintSprite'>;
 }
@@ -111,7 +108,6 @@ export class SceneRenderer {
   streetScrolled = false;
   /** The player's origin correction (see `PlayerOrigin`). */
   playerOrigin: PlayerOrigin = { pose: INITIAL_POSE, correction: PLAYER_ORIGIN_CORRECTION };
-  profile: DisplayProfile | null = null;
   /** The frame shake the game requests, with the street-edge latch (see `HitResponse`). */
   readonly response = new HitResponse();
 
@@ -129,7 +125,7 @@ export class SceneRenderer {
     tile: 0,
   }));
 
-  /** Where each line is in the work buffers; replaced when a profile initialises its buffers. */
+  /** Where each line is in the work buffers; replaced when the buffers are initialised. */
   palettes: number[] = Array.from({ length: TileGrid.Columns * TileGrid.PaletteEntries }, () => 0);
   tileColorModes: number[] = Array.from({ length: TileGrid.Columns }, () => 0);
   backgroundColor = 0;
@@ -260,11 +256,7 @@ export class SceneRenderer {
       this.tileColorModes[first + cell] = special;
     }
 
-    if (buffers.kind === 'ega') {
-      this.parts.ega.renderEgaRectangleIntoWorkBuffer(buffers, tiles);
-    } else {
-      this.parts.cga.renderCgaRectangleIntoWorkBuffer(buffers, tiles);
-    }
+    renderTileRectangleLines(this, buffers, tiles);
   }
 
   /** Fold a rectangle the tile writers asked to have redrawn into the invalidation union. */

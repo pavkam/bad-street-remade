@@ -40,6 +40,8 @@ test('a new renderer starts with the recorded values', () => {
   // Storage since removed: the tile-rectangle's last column (never read) and the palette row's
   // second 160 entries (the CGA odd-line half, never addressed). Both were recorded as zeros.
   delete recorded.lastTileColumn;
+  // The display profile the renderer chose (null until then) went with the CGA look (#1151).
+  delete recorded.profile;
   assert.ok(recorded.palettes.slice(160).every((entry) => entry === 0));
   recorded.palettes = recorded.palettes.slice(0, 160);
 

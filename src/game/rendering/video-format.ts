@@ -1,12 +1,9 @@
 import { Screen } from './screen.js';
 
-/** The two display profiles the game draws for. Each has its own palette and art. */
-export type DisplayProfile = 'cga' | 'ega';
+/** What a frame shows: the game picture, or the monochrome publisher splash. */
+export type Presentation = 'picture' | 'splash';
 
-/** What a frame shows: a game picture of one profile, or the monochrome publisher splash. */
-export type Presentation = DisplayProfile | 'splash';
-
-/** Both profiles draw into a 320 × 200 picture with one palette index per pixel. */
+/** The game draws into a 320 × 200 picture with one palette index per pixel. */
 export const Picture = {
   Width: Screen.width,
   Height: Screen.height,
@@ -54,8 +51,11 @@ const COLOURS = {
   white: colour(BRIGHT, BRIGHT, BRIGHT),
 } as const;
 
-/** The CGA profile's colours by index (the index bits are blue, green, red, intensity). */
-export const CGA_COLOURS: readonly Colour[] = [
+/**
+ * The sixteen colours in the order the picture files number them (the index bits are blue, green,
+ * red, intensity). The game's own order is `GAME_COLOURS`.
+ */
+export const FILE_COLOURS: readonly Colour[] = [
   COLOURS.black,
   COLOURS.blue,
   COLOURS.green,
@@ -75,12 +75,12 @@ export const CGA_COLOURS: readonly Colour[] = [
 ];
 
 /**
- * The 16 colours of the EGA profile, by palette index. They are the RGBI colours the game's own
+ * The 16 colours of the game, by palette index. They are the RGBI colours the game's own
  * palette selects: the original's register values reduced to their red, green, blue and intensity
  * bits (tests/ega-registers.mjs holds that table and proves this one against it). Palette indices
  * 8 and 10 are the same red.
  */
-export const EGA_COLOURS: readonly Colour[] = [
+export const GAME_COLOURS: readonly Colour[] = [
   COLOURS.black,
   COLOURS.white,
   COLOURS.red,
@@ -104,8 +104,8 @@ function packed({ red, green, blue }: Colour): number {
   return (red * BYTE_VALUES + green) * BYTE_VALUES + blue;
 }
 
-export const CGA_RGB: readonly number[] = CGA_COLOURS.map(packed);
-export const EGA_RGB: readonly number[] = EGA_COLOURS.map(packed);
+export const FILE_RGB: readonly number[] = FILE_COLOURS.map(packed);
+export const GAME_RGB: readonly number[] = GAME_COLOURS.map(packed);
 
 /**
  * A tile colour with this bit set (colours 8 to 15) is drawn in two colours from its glyph's bit

@@ -1,7 +1,5 @@
-import type { DisplayProfile } from '../video-format.js';
-
-/** A picture's palette indices, row by row, as gzip-compressed base64 text, for each profile. */
-type PackedPixels = Readonly<Record<DisplayProfile, string>>;
+/** A picture's palette indices, row by row, as gzip-compressed base64 text. */
+type PackedPixels = string;
 
 /** The rectangle of the street a checkpoint redraws over its opening panorama. */
 interface CompiledCheckpointPatch {
