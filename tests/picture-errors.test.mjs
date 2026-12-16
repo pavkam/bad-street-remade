@@ -12,7 +12,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { spriteFiles } from '../dist/game/actors/sheets.js';
-import { decodeIndexedBitmap } from '../tools/bitmap.mjs';
 import { decodeIndexedPng, encodeIndexedPng } from '../tools/indexed-png.mjs';
 import { readPictureFolder } from '../tools/picture-folder.mjs';
 import { shippedArtwork } from '../tools/shipped-artwork.mjs';
@@ -20,7 +19,7 @@ import { shippedArtwork } from '../tools/shipped-artwork.mjs';
 // A wrong picture file stops the build with the file's name and what is wrong with it. Each test
 // damages one file of a copy of assets/graphics and builds the artwork from the copy.
 
-const FIRST_SPRITE = `sprites/${spriteFiles[0]}`;
+const FIRST_SPRITE = `sprites/${spriteFiles[0].replace(/\.bmp$/, '.png')}`;
 
 /** The shipped artwork of a copy of the pictures in which `damage` has changed the file `file`. */
 async function builtWith(file, damage) {
@@ -53,6 +52,20 @@ const refuses = (file, damage, reason) =>
     file,
   );
 
+/** The same picture with another width, or another first pixel, as a PNG again. */
+const redrawn =
+  (file, { width, pixel }) =>
+  (bytes) => {
+    const picture = decodeIndexedPng(bytes, file);
+    const size = { width: width ?? picture.width, height: picture.height };
+    const pixels = new Uint8Array(size.width * size.height);
+
+    pixels.set(picture.pixels.subarray(0, Math.min(pixels.length, picture.pixels.length)));
+    pixels[0] = pixel ?? pixels[0];
+
+    return encodeIndexedPng({ ...size, pixels, palette: picture.palette });
+  };
+
 const field = (bytes, offset, value, size = 4) => {
   const copy = bytes.slice();
   const view = new DataView(copy.buffer);
@@ -68,8 +81,6 @@ const field = (bytes, offset, value, size = 4) => {
   return copy;
 };
 
-const COMPRESSION = 30;
-
 test('the undamaged copy builds, and builds the artwork the game ships', async () => {
   const built = await builtWith(FIRST_SPRITE);
 
@@ -78,34 +89,39 @@ test('the undamaged copy builds, and builds the artwork the game ships', async (
 });
 
 test('a truncated picture file is refused with its name', () =>
-  refuses(FIRST_SPRITE, (bytes) => bytes.subarray(0, 10), /Truncated bitmap header/));
+  refuses(FIRST_SPRITE, (bytes) => bytes.subarray(0, 10), /Damaged PNG|Not a PNG/));
 
-test('a file that is not an indexed uncompressed bitmap is refused with its name', () =>
-  refuses(FIRST_SPRITE, (bytes) => field(bytes, COMPRESSION, 1), /Unsupported or damaged/));
+test('a file that is not a PNG is refused with its name', () =>
+  refuses(FIRST_SPRITE, (bytes) => field(bytes, 0, 0, 1), /Not a PNG file/));
 
-test('a bitmap that is not a bitmap at all is refused with its name', () =>
-  refuses(FIRST_SPRITE, (bytes) => field(bytes, 0, 0, 1), /Unsupported or damaged/));
+test('a picture whose pixels are cut short is refused with its name', () =>
+  refuses(FIRST_SPRITE, (bytes) => bytes.subarray(0, bytes.length - 20), /Damaged PNG/));
 
-test('a bitmap whose rows run past the end of the file is refused with its name', () =>
-  refuses(FIRST_SPRITE, (bytes) => bytes.subarray(0, bytes.length - 1), /Unsupported or damaged/));
+test('a picture that is not an 8-bit indexed PNG is refused with its name', () =>
+  // The header chunk's bit depth (byte 24) is 4 instead of 8.
+  refuses(FIRST_SPRITE, (bytes) => field(bytes, 24, 4, 1), /8-bit indexed PNG/));
 
-test('a pixel that names a colour the palette does not have is refused with its name', () =>
+test('a pixel that is not a colour of the game is refused with its name', () =>
   refuses(
     FIRST_SPRITE,
-    (bytes) => field(bytes, new DataView(bytes.buffer).getUint32(10, true), 255, 1),
-    /missing palette color/,
+    redrawn(FIRST_SPRITE, { pixel: 40 }),
+    /The pixel at column 0, row 0 is index 40; the game draws with the indices 0 to 15/,
   ));
 
-test('a sprite picture with a palette of the wrong size is refused with its name', () =>
+test('a sprite saved with another palette is refused with its name', () =>
   refuses(
     FIRST_SPRITE,
     (bytes) => {
-      const bitmap = decodeIndexedBitmap(bytes, 'x');
+      const picture = decodeIndexedPng(bytes, 'x');
+      const palette = [...picture.palette];
 
-      // Keep the file valid but claim only two colours.
-      return field(bytes, 46, bitmap.palette.length - 1);
+      const used = picture.pixels.find((pixel) => pixel !== 255);
+
+      palette[used] += 1;
+
+      return encodeIndexedPng({ ...picture, palette });
     },
-    /palette colours/,
+    /save the picture with the game's palette/,
   ));
 
 test('a picture no pose names is refused with its name', async () => {
@@ -116,11 +132,11 @@ test('a picture no pose names is refused with its name', async () => {
     symlinkSync(join(process.cwd(), 'dist'), join(root, 'dist'));
     cpSync(
       join(root, 'assets/graphics', FIRST_SPRITE),
-      join(root, 'assets/graphics/sprites/stray.bmp'),
+      join(root, 'assets/graphics/sprites/stray.png'),
     );
     await assert.rejects(
       shippedArtwork(root, spriteFiles),
-      /assets\/graphics\/sprites\/stray\.bmp: No pose names this picture/,
+      /assets\/graphics\/sprites\/stray\.png: No pose names this picture/,
     );
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -143,20 +159,6 @@ test('a picture a pose names but the folder lacks is refused with its name', asy
   }
 });
 
-/** The same picture with another width, or another first pixel, as a PNG again. */
-const redrawn =
-  (file, { width, pixel }) =>
-  (bytes) => {
-    const picture = decodeIndexedPng(bytes, file);
-    const size = { width: width ?? picture.width, height: picture.height };
-    const pixels = new Uint8Array(size.width * size.height);
-
-    pixels.set(picture.pixels.subarray(0, Math.min(pixels.length, picture.pixels.length)));
-    pixels[0] = pixel ?? pixels[0];
-
-    return encodeIndexedPng({ ...size, pixels, palette: picture.palette });
-  };
-
 test('a font sheet of the wrong size is refused with its name', () =>
   refuses('font.png', redrawn('font.png', { width: 120 }), /font sheet must be/));
 
@@ -177,8 +179,8 @@ test('a family picture that does not decode is refused with its name', async () 
 
   try {
     mkdirSync(join(folder, 'hopper'));
-    writeFileSync(join(folder, 'hopper/walk.bmp'), Uint8Array.of(1, 2, 3));
-    await assert.rejects(readPictureFolder(folder), /hopper\/walk\.bmp: Truncated bitmap header/);
+    writeFileSync(join(folder, 'hopper/walk.png'), Uint8Array.of(1, 2, 3));
+    await assert.rejects(readPictureFolder(folder), /hopper\/walk\.png: Not a PNG file/);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }

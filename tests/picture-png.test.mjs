@@ -3,28 +3,25 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { PNG } from 'pngjs';
-import { EGA_RGB } from '../dist/game/rendering/video-format.js';
-import { EGA_SPRITE_INKS } from '../dist/game/rendering/raster/sprite-colours.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { makeStomper } from '../dist/examples/stomper/stomper.js';
-import { SPRITE_PALETTE_RGB } from '../tools/bitmap.mjs';
+import { gamePalette, TRANSPARENT_INDEX } from '../tools/game-palette.mjs';
+import { encodeIndexedPng } from '../tools/indexed-png.mjs';
 import { readPictureFolder } from '../tools/picture-folder.mjs';
 import { readSoundFolder } from '../tools/sound-folder.mjs';
 
-/** A PNG of the given colours (0xRRGGBB, or null for transparent), width by rows of them. */
-function png(width, colours) {
-  const image = new PNG({ width, height: colours.length / width });
+const palette = await gamePalette(process.cwd());
 
-  colours.forEach((rgb, at) => {
-    image.data.set(
-      rgb === null ? [0, 0, 0, 0] : [rgb >> 16, (rgb >> 8) & 255, rgb & 255, 255],
-      at * 4,
-    );
+/** A PNG of the given palette indices, `width` to a row, with the game's palette. */
+function png(width, pixels, colours = palette) {
+  return encodeIndexedPng({
+    width,
+    height: pixels.length / width,
+    pixels: Uint8Array.from(pixels),
+    palette: colours,
+    transparent: TRANSPARENT_INDEX,
   });
-
-  return PNG.sync.write(image);
 }
 
 async function folderWith(files) {
@@ -39,58 +36,48 @@ async function folderWith(files) {
   return directory;
 }
 
-test('a PNG in the sixteen colours is the picture of its name, transparency is index 0', async () => {
-  const directory = await folderWith({
-    'stand.png': png(2, [
-      null,
-      SPRITE_PALETTE_RGB[4],
-      SPRITE_PALETTE_RGB[14],
-      SPRITE_PALETTE_RGB[1],
-    ]),
-  });
+test('a family picture is the PNG of its name: a pixel is the colour it is drawn in', async () => {
+  const directory = await folderWith({ 'stand.png': png(2, [TRANSPARENT_INDEX, 2, 7, 1]) });
   const { 'thing/stand.bmp': stand } = await readPictureFolder(directory);
 
   assert.deepEqual([stand.width, stand.height], [2, 2]);
-  assert.deepEqual([...stand.pixels], [0, 4, 14, 1]);
+  assert.deepEqual([...stand.pixels], [TRANSPARENT_INDEX, 2, 7, 1]);
 });
 
-test('a PNG pixel is drawn in the colour it has: its index shows the ink of that colour', async () => {
-  const colours = [...new Set(SPRITE_PALETTE_RGB)];
-  const directory = await folderWith({ 'stand.png': png(colours.length, colours) });
-  const { 'thing/stand.bmp': stand } = await readPictureFolder(directory);
-
-  assert.deepEqual(
-    [...stand.pixels].map((index) => EGA_RGB[EGA_SPRITE_INKS[index]]),
-    colours,
-  );
-});
-
-test('a colour that is not one of the sixteen stops with the file, the pixel and the colour', async () => {
-  const directory = await folderWith({ 'stand.png': png(2, [null, 0x123456]) });
+test('a pixel that is not a colour of the game stops with the file and the pixel', async () => {
+  const directory = await folderWith({ 'stand.png': png(2, [TRANSPARENT_INDEX, 40]) });
 
   await assert.rejects(
     readPictureFolder(directory),
-    /stand\.png: The pixel at column 1, row 0 is #123456, which is not one of the sixteen sprite colours/,
+    /stand\.png: The pixel at column 1, row 0 is index 40; the game draws with the indices 0 to 15/,
   );
 });
 
-test('a picture drawn as both a .bmp and a .png is an error', async () => {
-  const directory = await folderWith({
-    'stand.png': png(1, [SPRITE_PALETTE_RGB[4]]),
-    'stand.bmp': new Uint8Array(0),
-  });
+test('a picture saved with another palette is refused with the first pixel that is wrong', async () => {
+  const renumbered = [...palette];
 
-  await assert.rejects(readPictureFolder(directory), /stand\.bmp is there twice/);
+  [renumbered[2], renumbered[3]] = [renumbered[3], renumbered[2]];
+
+  const directory = await folderWith({ 'stand.png': png(2, [1, 2], renumbered) });
+
+  await assert.rejects(
+    readPictureFolder(directory),
+    /stand\.png: The pixel at column 1, row 0 is index 2, whose colour in the file is #00aaaa but the game's is #aa0000/,
+  );
+});
+
+test('a bitmap in a picture folder is refused: pictures are PNGs', async () => {
+  const directory = await folderWith({ 'stand.bmp': new Uint8Array(0) });
+
+  await assert.rejects(readPictureFolder(directory), /stand\.bmp: A picture is an indexed PNG/);
 });
 
 test('a picture wider than the variant of its kind is an error naming it, its size and the limit', async () => {
   const pictures = await readPictureFolder('examples/stomper/pictures');
-  const stomper = makeStomper(pictures, await readSoundFolder('examples/stomper/sounds'));
+  const sounds = await readSoundFolder('examples/stomper/sounds');
+  const stomper = makeStomper(pictures, sounds);
   const wide = { ...pictures['stomper/stand.bmp'], width: 40, pixels: new Uint8Array(40 * 38) };
-  const tooWide = makeStomper(
-    { ...pictures, 'stomper/stand.bmp': wide },
-    await readSoundFolder('examples/stomper/sounds'),
-  );
+  const tooWide = makeStomper({ ...pictures, 'stomper/stand.bmp': wide }, sounds);
 
   assert.doesNotThrow(() => checkFamilies([...FAMILIES, stomper]));
   assert.throws(

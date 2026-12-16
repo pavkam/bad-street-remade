@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { PNG } from 'pngjs';
 import { decodeIndexedBitmap } from './bitmap.mjs';
-import { gamePalette } from './game-palette.mjs';
+import { gamePalette, TRANSPARENT_INDEX } from './game-palette.mjs';
 import { encodeIndexedPng } from './indexed-png.mjs';
 
 const root = process.cwd();
@@ -92,6 +92,34 @@ if (step === 'panoramas') {
 
     write(name, picture, picture.pixels);
   }
+} else if (step === 'sprites') {
+  // A sprite pixel was an index of the sprite palette that the drawing turned into an ink; it is now
+  // that ink. Index 0 drew nothing (now the transparent index) and index 3 is the black that is drawn.
+  const { EGA_SPRITE_INKS } = await import(
+    pathToFileURL(join(root, 'dist/game/rendering/raster/sprite-colours.js')).href
+  );
+  const inkOfIndex = EGA_SPRITE_INKS.map((ink, index) => (index === 0 ? TRANSPARENT_INDEX : ink));
+
+  for (const folder of process.argv.slice(3)) {
+    for (const file of readdirSync(folder, { recursive: true }).filter((name) =>
+      name.endsWith('.bmp'),
+    )) {
+      const path = join(folder, file);
+      const picture = decodeIndexedBitmap(new Uint8Array(readFileSync(path)), path);
+
+      writeFileSync(
+        path.replace(/\.bmp$/, '.png'),
+        encodeIndexedPng({
+          width: picture.width,
+          height: picture.height,
+          pixels: picture.pixels.map((index) => inkOfIndex[index]),
+          palette,
+          transparent: TRANSPARENT_INDEX,
+        }),
+      );
+      rmSync(path);
+    }
+  }
 } else {
-  throw new Error('Usage: node tools/convert-pictures.mjs panoramas|screens');
+  throw new Error('Usage: node tools/convert-pictures.mjs panoramas|screens|sprites <folder>...');
 }
