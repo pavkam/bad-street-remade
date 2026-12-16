@@ -48,7 +48,7 @@ export class ActorSpawner {
     private readonly actors: ActorRoster,
     private readonly roles: Readonly<Record<EntityKind, EntityRoleDefinition>>,
     private readonly spawns: Readonly<Record<string, ActorSpawn>>,
-    private readonly renderer: Pick<SceneRenderer, 'edgeMask'>,
+    private readonly renderer: Pick<SceneRenderer, 'propHolder'>,
   ) {}
 
   /** The actor leaves its place: it holds no standing from here on, so the street's room counts the place free. */
@@ -127,7 +127,7 @@ export class ActorSpawner {
   resetEntityPool(): void {
     this.actors.clear();
 
-    this.renderer.edgeMask.forgetHolders();
+    this.renderer.propHolder = undefined;
 
     for (const entity of this.entities.allSlots()) {
       this.entities.free(entity);

@@ -3,6 +3,8 @@
 // the owner (the holder of the prop's place) when it draws; importing this adapter makes every picture's
 // preparation note them on the renderer again (`firstBandWorldX` 0 when the owner is not free to act, and
 // `firstBandY` kept from the last time it was), as it once did.
+// First, so that its owners are in place when this adapter reads them.
+import '../../pins/asset-allocation/owner-cells.mjs';
 import { SceneFrames } from '../../../dist/game/rendering/scene/frame.js';
 import { SceneRenderer } from '../../../dist/game/rendering/scene/renderer.js';
 import { PROP_ANCHOR_ABOVE_OWNER } from '../../../dist/game/world/playfield.js';
@@ -24,7 +26,7 @@ SceneFrames.prototype.prepareEntitiesForRendering = function prepareAndNoteFirst
   prepareEntitiesForRendering.call(this);
 
   const { renderer, entities } = this.game;
-  const owner = renderer.edgeMask.propHolder;
+  const owner = renderer.propHolder;
 
   if (owner !== undefined && entities.items[owner].actionLockTicks === 0) {
     renderer.firstBandY = (entities.items[owner].seen.height - PROP_ANCHOR_ABOVE_OWNER) & BYTE;

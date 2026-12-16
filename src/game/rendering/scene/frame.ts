@@ -32,8 +32,8 @@ interface SceneFramesContext {
   readonly camera: Pick<StreetCamera, 'takeScroll'>;
   readonly renderer: SceneRenderer;
   readonly entities: EntityPool;
-  /** The street's room: the edge mask asks it who fills each spot. */
-  readonly room: Pick<StreetRoom, 'holderOf'>;
+  /** The street's room: it knows who holds the prop's place. */
+  readonly room: Pick<StreetRoom, 'propHolder'>;
   readonly motion: Pick<
     EntityMotion,
     | 'updateProjectedEntityPositions'
@@ -90,7 +90,7 @@ export class SceneFrames {
     this.game.motion.advanceEntityHorizontalMotionAndFacing();
 
     if (changed) {
-      renderer.edgeMask.prepare((spot) => this.game.room.holderOf(spot)?.slot);
+      renderer.propHolder = this.game.room.propHolder()?.slot;
       entities.actorsMovedSincePicture = false;
     }
 

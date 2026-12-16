@@ -4,7 +4,6 @@
  * street from its panorama, then the sprites.
  */
 import { HitResponse } from './hit-response.js';
-import { EdgeMaskTiles } from './edge-mask.js';
 import type { StreetEntry } from './panorama.js';
 import type { ScreenLine } from '../../ui/screen-text.js';
 import { HudShown } from '../../ui/hud-shown.js';
@@ -46,8 +45,11 @@ export class SceneRenderer {
   /** The frame shake the game requests, with the street-edge latch (see `HitResponse`). */
   readonly response = new HitResponse();
 
-  /** The tiles of the edge mask, and who held the prop. */
-  readonly edgeMask = new EdgeMaskTiles();
+  /**
+   * The slot that held the prop when a picture whose actors had moved was last prepared: it says where
+   * the prop is drawn. The game starts with the player's slot there.
+   */
+  propHolder: number | undefined = 0;
 
   backgroundColor = 0;
   constructor(readonly parts: SceneRendererParts) {}
@@ -63,10 +65,10 @@ export class SceneRenderer {
     this.shownText.length = 0;
   }
 
-  /** Begins a screen on `ground`: no street, no text, nothing held of the edge mask. */
+  /** Begins a screen on `ground`: no street, no text and no prop. */
   beginScreen(ground: number): void {
     this.street = undefined;
-    this.edgeMask.forgetHolders();
+    this.propHolder = undefined;
     this.clearText();
     this.backgroundColor = ground;
   }
