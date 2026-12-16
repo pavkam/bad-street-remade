@@ -3,7 +3,7 @@ import type { StreetDefinition, StreetScenario } from './definition.js';
 import { Encounter } from './encounter.js';
 import { Ink } from '../rendering/raster/sprite-colours.js';
 
-/** Variant zero precedes the first playable level; it has no encounter script. */
+/** Street zero precedes the first playable street; it has no encounter script. */
 const STARTUP_STREET_DEFINITION = {
   id: 0,
   nextId: 1,

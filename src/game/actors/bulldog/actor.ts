@@ -16,7 +16,7 @@ export class BulldogActor extends CombatantActor {
       case SpawnBehavior.Default:
         return this.select(this.approach.bind(this), 'spawn:default');
       default:
-        throw new Error(`Unsupported initial behavior: ${mode}`);
+        return this.unknownStart(mode);
     }
   }
 

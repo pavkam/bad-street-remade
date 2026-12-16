@@ -12,7 +12,7 @@ import { ninthStreet, playNinthStreet } from './street-nine.js';
 import { playTenthStreet, tenthStreet } from './street-ten.js';
 
 /**
- * Every playable street by original variant. IDs identify original content variants; the
+ * Every playable street, by id: the street's number in the original's content table. The
  * displayed stage number advances independently, following each definition's `nextId`.
  */
 export const ORIGINAL_SCENARIOS: readonly StreetScenario[] = [

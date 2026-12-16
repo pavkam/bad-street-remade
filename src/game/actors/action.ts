@@ -21,31 +21,33 @@ export const Impact = {
   Low: 'low',
   Transform: 'transform',
 } as const;
-export type Impact = (typeof Impact)[keyof typeof Impact];
+export type Impact = string;
 /** Signals actors send each other (not hits), matched by identity. */
 export const ActorSignal = {
   Jump: 'jump',
   Blast: 'blast',
   ThrowRelease: 'throw-release',
 } as const;
-export type ActorSignal = (typeof ActorSignal)[keyof typeof ActorSignal];
-export enum SpawnBehavior {
-  Default = 'default',
-  Patrol = 'patrol',
-  FastApproach = 'fast-approach',
-  MarginApproach = 'margin-approach',
-  SlowApproach = 'slow-approach',
-  RepeatedApproach = 'repeated-approach',
-  UpperImpact = 'upper-impact',
-  LowerImpact = 'lower-impact',
-  CrossingImpact = 'crossing-impact',
-  SecondaryImpact = 'secondary-impact',
-  LinkedAttack = 'linked-attack',
-  NiceDogBubble = 'nice-dog-bubble',
-  ExclamationBubble = 'exclamation-bubble',
-  Collectable = 'collectable',
-  Bomb = 'bomb',
-}
+export type ActorSignal = string;
+export const SpawnBehavior = {
+  Default: 'default',
+  Patrol: 'patrol',
+  FastApproach: 'fast-approach',
+  MarginApproach: 'margin-approach',
+  SlowApproach: 'slow-approach',
+  RepeatedApproach: 'repeated-approach',
+  UpperImpact: 'upper-impact',
+  LowerImpact: 'lower-impact',
+  CrossingImpact: 'crossing-impact',
+  SecondaryImpact: 'secondary-impact',
+  LinkedAttack: 'linked-attack',
+  NiceDogBubble: 'nice-dog-bubble',
+  ExclamationBubble: 'exclamation-bubble',
+  Collectable: 'collectable',
+  Bomb: 'bomb',
+} as const;
+/** A way of entering: one of these, or a name a family brings and its own actor class reads. */
+export type SpawnBehavior = string;
 export interface ActorBehavior {
   readonly create: () => ActorSequence;
 }

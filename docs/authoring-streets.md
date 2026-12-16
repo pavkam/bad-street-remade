@@ -8,10 +8,11 @@ A street is three things: a **definition** (identity, successor, time limit, pal
 
 ## Terms
 
-- **Entry.** Three lists use the word, for three different things: a scenario's `entries` are the
-  **checkpoints** the street can be entered at (`'opening'`, `'second-encounter'`, ...); a panorama manifest's
-  `entries` are the **art** of each of those entries (which columns show, and an optional patch); and an enemy
-  cast's `entries` are the **edges** an enemy comes in from (`right`, `left`). The `entry` argument of a scenario is the first kind.
+- **Entry.** Three lists use the word, for three different things: the street's **checkpoints** it can be entered at
+  (`'opening'`, `'second-encounter'`, ...), which are the names of its scenery's `checkpoints` and nowhere else; a
+  panorama manifest's `entries` are the **art** of each of those (which columns show, and an optional patch); and an
+  enemy cast's `entries` are the **edges** an enemy comes in from (`right`, `left`). The `entry` argument of a
+  scenario is the first kind: one of the names in the street's `scenery.checkpoints`.
 - **Wave.** One group of spawns a scenario repeats: `do { spawn... } while (yield repeatThrough(landmark))` runs
   again until the camera passes the landmark, or while an enemy of a preset is alive. A spawn that finds no
   room inside a repeating wave is skipped; outside one, it waits.
@@ -49,7 +50,7 @@ export interface StreetDefinition {
   readonly timeLimitSeconds: number;
   /** How close the player must be for an enemy of this street to act on it, in world units. */
   readonly enemyReach: number;
-  /** Whether enemies of this street move at the faster momentum of the second half. */
+  /** Whether the player's jump momentum fades faster here (3 an update, not 2). */
   readonly fastMomentum: boolean;
   /** The picture it draws, how far it scrolls and where it restarts. */
   readonly scenery: StreetScenery;
@@ -72,9 +73,9 @@ const syntheticStreet = {
 ```
 
 - **id** identifies the content; it is also what the menu's starting-stage choice selects.
-- **nextId** is the whole of progression. Street 10 has `nextId: 6`, which is the loop; the order 7 → 9 → 8 → 10 is data too. The displayed stage number only counts streets played (it wraps at 100), so the eighth street shown is variant 9. [tests/stage-display.test.mjs](../tests/stage-display.test.mjs) pins both sequences.
+- **nextId** is the whole of progression. Street 10 has `nextId: 6`, which is the loop; the order 7 → 9 → 8 → 10 is data too. The displayed stage number only counts streets played (it wraps at 100), so the eighth street shown is street 9. [tests/stage-display.test.mjs](../tests/stage-display.test.mjs) pins both sequences.
 - **timeLimitSeconds** starts the countdown shown in the HUD when the street is entered. The original values are 160 for street 1 and 120 for street 6, for example; see each `src/scenarios/level-*.ts`.
-- **enemyReach** and **fastMomentum** are the original per-variant rules: the original streets use 54, 60, 60 and then 64 world units for reach (27, 30, 30 and 32 scene columns of two units), and fast momentum from street 6 on (pinned in [tests/street-configuration.test.mjs](../tests/street-configuration.test.mjs)).
+- **enemyReach** is how near the player must be, in world units, before the shipped enemies act on it (`isPlayerWithinStageReach()`; an enemy of your own may use it or measure its own distance). The original streets use 54, 60, 60 and then 64 (27, 30, 30 and 32 scene columns of two units); a smaller reach makes a street's enemies wait longer. **fastMomentum** is about the player, not the enemies: the player's running-jump momentum fades 3 an update instead of 2 (`GameParameters.jump.momentumDecay`), so a jump carries less far. The original has it from street 6 on (pinned in [tests/street-configuration.test.mjs](../tests/street-configuration.test.mjs)).
 - **colors** is a `StreetPalette` of three scene colors (`primary` and `secondary` foreground slots and the `backdrop`), in [src/game/streets/appearance.ts](../src/game/streets/appearance.ts). `DEFAULT_STREET_PALETTE` serves eight streets; `GREEN_STREET_PALETTE` changes only the primary slot. These are scene color indices; each graphics profile maps them to its own colors, so one definition serves CGA and EGA.
 - **scenery** is the street's whole background, stated once ([src/game/streets/scenery.ts](../src/game/streets/scenery.ts)): `panorama` names the picture under `assets/graphics/panoramas` (`'grey-stoops'`), `endColumn` is the world column where the end gate holds the picture, and `checkpoints` lists the restart points in the order the player earns them, each with the world column it opens at, the seconds it takes off the time limit (`timePenaltySeconds`: 0 at the opening, 30 and 40 at the later two in the shipped streets) and an `endColumn` of its own where the gate holds earlier. The five scenery objects of the shipped ten are in [src/scenarios/sceneries.ts](../src/scenarios/sceneries.ts); the checkpoints a street offers are exactly its scenery's. The picture's manifest states the same columns for the artwork tools, and entering a street throws if the two disagree ([tests/street-scenery.test.mjs](../tests/street-scenery.test.mjs) checks every shipped street).
 
@@ -198,20 +199,19 @@ The shipped ten streets use five pictures: a street and the one five places late
 
 ## 4. Registering the street
 
-Streets are a `StreetRegistry` ([src/game/streets/registry.ts](../src/game/streets/registry.ts)); the shipped ten are listed in [src/scenarios/original-streets.ts](../src/scenarios/original-streets.ts), where a scenario lists the checkpoints it supports:
+Streets are a `StreetRegistry` ([src/game/streets/registry.ts](../src/game/streets/registry.ts)); the shipped ten are listed in [src/scenarios/original-streets.ts](../src/scenarios/original-streets.ts), where a scenario is its definition and its `play`; the checkpoints it supports are its scenery's, so there is no second list:
 
 ```ts
-const TWO_ENTRIES = ['opening', 'second-encounter'] as const;
 export const ORIGINAL_SCENARIOS: readonly StreetScenario[] = [
-  { definition: firstStreet, entries: TWO_ENTRIES, play: playFirstStreet },
+  { definition: firstStreet, play: playFirstStreet },
   // ...
-  { definition: tenthStreet, entries: ALL_ENTRIES, play: playTenthStreet },
+  { definition: tenthStreet, play: playTenthStreet },
 ];
 ```
 
 To add a street to the game: write a new file in `src/scenarios/` (named like the others, for example `street-eleven`) exporting the definition and `play` generator, append it to `ORIGINAL_SCENARIOS` (rename the list if it stops being the original ten), point the street that should lead to it at its id (`nextId`) and, for a loop, point it back.
 
-The street is then reachable by progression and from the stage-select menu. The menu only offers streets up to the furthest one reached, and the game remembers that record for variants below 8 only (`REMEMBERED_STREETS.trackedBelow` in `src/game/session/players.ts`, an original rule), so a street numbered 8 or more is never added to the menu's range.
+The street is then reachable by progression and from the stage-select menu. The menu only offers streets up to the furthest one reached, and the game remembers that record for streets below 8 only (`REMEMBERED_STREETS.trackedBelow` in `src/game/session/players.ts`, an original rule), so a street numbered 8 or more is never added to the menu's range.
 
 A registry can also be built in a test and given to a game without changing the original ten:
 
@@ -224,7 +224,6 @@ const streets = new StreetRegistry([
   ),
   {
     definition: syntheticStreet,
-    entries: ['opening', 'second-encounter'],
     play: playSyntheticStreet,
   },
 ]);
@@ -238,6 +237,6 @@ await runSession(graphics, onBoundary, { streets });
 
 0. **Play it at the component level.** [`tests/adapters/play-stage.mjs`](../tests/adapters/play-stage.mjs) `startStreet({ streets, families, streetId, checkpoint })` enters the street without the menu and `stage.update(n)` / `stage.until(done)` play it in the game's update order (see the enemies guide, section 8). [`tests/authoring-trial.test.mjs`](../tests/authoring-trial.test.mjs) is the worked example: a one-enemy street with its own family, played both ways.
 1. **Play it through the real controller.** [tests/synthetic-street.test.mjs](../tests/synthetic-street.test.mjs) enters the street at each checkpoint, checks the street and checkpoint at `stage.enter`, lets 60 frames run and asserts the cast spawned, then either completes the street (the next street is entered) or kills the player (the same street restarts). Copy it and change the definition, cast and expectations. Run it in both profiles.
-2. **Walk progression.** `advanceStageState()` on a game built with your registry returns each next variant; assert the loop closes.
+2. **Walk progression.** `advanceStageState()` on a game built with your registry returns each next street; assert the loop closes.
 3. **Record a tape for the street.** Full-route coverage uses recorded input tapes: [tests/replays/ending-routes.mjs](../tests/replays/ending-routes.mjs) lists them (route id, level, checkpoint, frame count and key presses) and [tests/replays/scenarios.mjs](../tests/replays/scenarios.mjs) turns them into replays checked frame by frame against fixed observations. For a street that exists only in this game there is no DOS original to compare with: record the tape from the candidate, review the frames, and check in the observations as a new regression fixture. Never edit the observations of the original streets to make a test pass. See README's "Check gameplay" for how tapes and observations are produced.
 4. **Run the gates.** `npm run verify` and `npm run test:e2e:browser`; `npm run verify:reference` compares only the original ten streets and must stay green when a street is added.

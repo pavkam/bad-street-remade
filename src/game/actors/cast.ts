@@ -7,6 +7,7 @@ import {
   sheetsOf,
   spawnsOf,
 } from './families.js';
+import { knownNamesOf } from './names.js';
 import type { ActorClasses } from './registry.js';
 import type { ActorContext } from './context.js';
 import { newSharedByKind, type SharedByKind } from './shared-by-kind.js';
@@ -25,6 +26,7 @@ export class Cast {
   readonly roles: ActorContext['roles'];
   readonly sheets: ActorContext['sheets'];
   readonly interactions: ActorContext['interactions'];
+  readonly names: ActorContext['names'];
   /** The values all actors of a kind share. */
   readonly sharedByKind: SharedByKind = newSharedByKind();
 
@@ -33,6 +35,7 @@ export class Cast {
     this.roles = rolesOf(families);
     this.sheets = sheetsOf(families);
     this.interactions = interactionsOf(families);
+    this.names = knownNamesOf(families);
     this.actorClasses = actorClassesOf(families);
     this.spawns = spawnsOf(families);
   }

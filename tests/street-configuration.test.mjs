@@ -9,7 +9,7 @@ import { Ink } from '../dist/game/rendering/raster/sprite-colours.js';
 import { CGA_RGB } from '../dist/game/rendering/video-format.js';
 import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
 
-test('level lookup returns authored definitions and preserves startup metadata', () => {
+test('street lookup returns authored definitions and preserves startup metadata', () => {
   const game = new GameComponents();
 
   assert.equal('stages' in game, false);
@@ -68,7 +68,7 @@ test('named scene colors match the actual game palette rather than standard BIOS
 const timeLimits = [0, 160, 150, 150, 150, 150, 120, 130, 140, 150, 150];
 const successors = [1, 2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
 
-test('level timers apply each checkpoint penalty and progression rolls the display to 10', () => {
+test('street timers apply each checkpoint penalty and progression rolls the display to 10', () => {
   for (const [variant, seconds] of timeLimits.entries()) {
     assert.equal(ORIGINAL_STREETS.definition(variant).timeLimitSeconds, seconds);
 

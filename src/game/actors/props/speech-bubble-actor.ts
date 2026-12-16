@@ -27,7 +27,7 @@ export class SpeechBubbleActor extends EffectActor {
           allowsLinkedFollowup: false,
         });
       default:
-        throw new Error(`Unsupported initial behavior: ${mode}`);
+        return this.unknownStart(mode);
     }
   }
 
