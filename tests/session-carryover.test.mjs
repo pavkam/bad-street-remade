@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { compared, PROFILES } from './replays/picture-mode.mjs';
 import { playCarryover } from './replays/session-carryover.mjs';
 
 // A two-player game ended on player two's turn, the demo, and a new game: what the session carries from
@@ -12,13 +13,11 @@ const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/session-carryover.json', import.meta.url), 'utf8'),
 );
 
-for (const graphics of ['cga', 'ega']) {
+for (const graphics of PROFILES) {
   test(`a game ended by player two, the demo and a new game present as before (${graphics})`, async () => {
     const played = await playCarryover(graphics);
 
     assert.deepEqual(played.trace, fixture[graphics].trace);
-    assert.equal(played.renders, fixture[graphics].renders);
-    assert.deepEqual(played.intervals, fixture[graphics].intervals);
-    assert.deepEqual(played.holds, fixture[graphics].holds);
+    assert.deepEqual(compared(played), compared(fixture[graphics]));
   });
 }

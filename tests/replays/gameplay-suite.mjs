@@ -9,6 +9,7 @@ import { watchPinnedFrames } from './composition-pins.mjs';
 import { replay } from './controller.mjs';
 import { BOMB, FLYING_HEART, landmarks } from './landmarks.mjs';
 import { scenarios } from './scenarios.mjs';
+import { PICTURES, PROFILES } from './picture-mode.mjs';
 import { soundWatcher } from './sound-frames.mjs';
 
 // Independent original-game pixels and state, frozen browser timing, and original RNG requests.
@@ -111,14 +112,6 @@ function checkFrame(scenario, frame, components, where) {
   }
 }
 
-/**
- * The graphics profiles a tape is replayed in. The rules check plays one: the recorded session and
- * live-actor state, clock and speaker requests are the same in both (every tape, every interval), and
- * the pictures are what the profiles differ in.
- */
-export const RULES_PROFILES = ['cga'];
-export const PICTURE_PROFILES = ['cga', 'ega'];
-
 /** The scenarios and profiles one shard replays; shards balance by recording length. */
 function shardOf(shard, shards, profiles) {
   const entries = scenarios.flatMap((scenario) =>
@@ -144,11 +137,14 @@ function shardOf(shard, shards, profiles) {
 
 /**
  * Register the replay tests of one shard of the full set (the shards together are every tape and
- * profile). Without `pictures` it is the rules check: no picture is composed, and what is compared with
- * the original is what decides the game (random requests, session and actor state, clock, speaker).
+ * profile). Without pictures (picture-mode.mjs) it is the rules check: no picture is composed, and what
+ * is compared with the original is what decides the game (random requests, session and actor state,
+ * clock, speaker, the sound frame by frame). The picture comparison adds pixels and presentations, in
+ * both profiles.
  */
-export function defineGameplayReplays(shard, shards, { pictures = false } = {}) {
-  const profiles = pictures ? PICTURE_PROFILES : RULES_PROFILES;
+export function defineGameplayReplays(shard, shards) {
+  const pictures = PICTURES;
+  const profiles = PROFILES;
 
   if (shard === 0) {
     test('a portable ending tape covers each of the ten content variants', () => {
