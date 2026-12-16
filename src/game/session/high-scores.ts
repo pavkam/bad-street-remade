@@ -2,8 +2,8 @@ import { GameParameters } from '../parameters.js';
 import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
 import { Ink } from '../rendering/palette.js';
 import { NAME_LENGTH, NameEntry } from './name-entry.js';
+import { highScoreHeadings, highScoreRows } from '../ui/screen-text.js';
 import type { Score } from './score-value.js';
-import { highScoreRows, screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import type { FlowStep, PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
@@ -67,19 +67,19 @@ export interface HighScoreServices {
   renderFrame(): Promise<void>;
   /** Loads the plain scene the table is drawn on: the colour. */
   loadScene(color: number): void;
-  waitWithSceneUpdates(delay: number): Promise<boolean>;
+  waitWithSceneUpdates(delay: number): Promise<FlowStep>;
   checkAttractExit(): Promise<FlowStep>;
   pollKey(): string | undefined;
   readNameKey(): string | undefined;
   readFire(): boolean;
   yieldInput(): Promise<void>;
 }
-/** What the high-score table needs of the game: the players, input and the text it shows. */
-type HighScoresContext = ScreenTextContext & {
-  readonly session: Pick<PlayerSession, 'isDemo' | 'active'>;
+/** What the high-score table needs of the game: the players, input and the overlay tiles. */
+interface HighScoresContext {
+  readonly session: Pick<PlayerSession, 'isDemo'>;
   readonly input: Pick<GameInput, 'controls'>;
   readonly renderer: Pick<SceneRenderer, 'showText' | 'clearText'>;
-};
+}
 
 /** The high-score table: ranking a new score, entering its name and drawing the table. */
 export class HighScores {
@@ -104,8 +104,7 @@ export class HighScores {
     const typing = this.nameEntry;
 
     renderer.clearText();
-    renderer.showText(screenText.highScoreTitle, Ink.yellow);
-    renderer.showText(screenText.highScoreColumns, Ink.yellow);
+    renderer.showText(highScoreHeadings, Ink.yellow);
     renderer.showText(
       highScoreRows(
         this.table.rows,
@@ -185,16 +184,20 @@ export class HighScores {
     this.drawHighScoreTable();
   }
 
-  /** The whole high-score screen: ranks the finished game's score, takes a name for it if it ranks, and shows the table. */
-  async runHighScoreScreen(services: HighScoreServices): Promise<{
-    returnToMenu: boolean;
+  /**
+   * The whole high-score screen: ranks `score`, takes a name for it if it ranks, and shows the table.
+   * With no score (the demo's end) the table is only shown.
+   */
+  async runHighScoreScreen(
+    services: HighScoreServices,
+    score: Score | undefined,
+  ): Promise<{
+    step: FlowStep;
     inserted: boolean;
   }> {
     services.loadScene(SCENE_BACKGROUND_COLOR);
-    const playerScore = this.game.session.active.score;
-
     this.drawHighScoreTable();
-    const rank = this.table.insert(playerScore);
+    const rank = score === undefined ? undefined : this.table.insert(score);
     const inserted = rank !== undefined;
 
     if (inserted) {
@@ -207,15 +210,15 @@ export class HighScores {
       await this.collectHighScoreName(rank, services);
     }
 
-    const returnToMenu = await this.showTable(inserted, services);
+    const step = await this.showTable(inserted, services);
 
-    return { returnToMenu, inserted };
+    return { step, inserted };
   }
 
-  /** Leave the table up until a key, fire or the end of the wait; true when the demo should exit. */
-  private async showTable(inserted: boolean, services: HighScoreServices): Promise<boolean> {
+  /** Leave the table up until a key, fire or the end of the wait; 'to-menu' when a key or the demo's end leaves it. */
+  private async showTable(inserted: boolean, services: HighScoreServices): Promise<FlowStep> {
     if (inserted && this.game.input.controls.attack) {
-      return false;
+      return 'continue';
     }
 
     const waits = inserted
@@ -224,17 +227,18 @@ export class HighScores {
 
     for (let remaining = waits; remaining > 0; remaining--) {
       if (
-        (await services.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ||
+        (await services.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ===
+          'to-menu' ||
         (await services.checkAttractExit()) === 'to-menu'
       ) {
-        return true;
+        return 'to-menu';
       }
 
       if (!this.game.session.isDemo && services.readFire()) {
-        return false;
+        return 'continue';
       }
     }
 
-    return false;
+    return 'continue';
   }
 }

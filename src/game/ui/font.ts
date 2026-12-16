@@ -87,11 +87,6 @@ export const FONT_GLYPH_COUNT = GlyphTile.scoreLabelEnd + 1;
 /** Tile codes of characters from `'0'` to `'Z'` are their ASCII code minus this offset. */
 const ASCII_TILE_OFFSET = 47;
 
-/** The tile that draws decimal digit `digit`; digits past nine continue into the bar pieces that stand where punctuation would be. */
-export function digitTile(digit: number): number {
-  return GlyphTile.digitZero + digit;
-}
-
 /**
  * Whether a typed character is one the high-score name entry accepts: every code from `'0'` through
  * `'Z'`, so also the seven punctuation codes `:` `;` `<` `=` `>` `?` `@` between `'9'` and `'A'`,
@@ -119,31 +114,33 @@ export function characterTile(character: string): number {
   return character.charCodeAt(0) - ASCII_TILE_OFFSET;
 }
 
-/**
- * The tiles of a whole number printed in `cells` glyph cells: right-aligned, blank-padded and, like
- * the panels, keeping only its last `cells` digits.
- */
-export function numberTiles(value: number, cells: number): number[] {
-  return fontTiles(numberText(value, cells));
-}
-
 /** A whole number as text in `cells` places: right-aligned, blank-padded, keeping only its last `cells` digits. */
 export function numberText(value: number, cells: number): string {
   return String(value % DECIMAL_BASE ** cells).padStart(cells, ' ');
 }
 
-const copyrightSign = [GlyphTile.copyrightLeft, GlyphTile.copyrightRight];
+/**
+ * Characters outside `'0'` to `'Z'` that the font draws: the copyright sign (two cells), the times sign
+ * that ends the time bonus line, the underscore of the name entry and the mark that closes a score label.
+ */
+const SPECIAL_CHARACTERS: Readonly<Record<string, readonly number[]>> = {
+  '©': [GlyphTile.copyrightLeft, GlyphTile.copyrightRight],
+  '×': [GlyphTile.timesSign],
+  _: [GlyphTile.underscore],
+  '»': [GlyphTile.scoreLabelEnd],
+};
 
-/** Tiles that draw `text`: spaces, digits, capitals and the copyright sign. */
+/** How many glyph cells `text` covers (the copyright sign takes two). */
+export function textWidth(text: string): number {
+  return fontTiles(text).length;
+}
+
+/** Tiles that draw `text`: spaces, digits, capitals and the special characters. */
 export function fontTiles(text: string): number[] {
   const tiles: number[] = [];
 
   for (const character of text) {
-    if (character === '©') {
-      tiles.push(...copyrightSign);
-    } else {
-      tiles.push(characterTile(character));
-    }
+    tiles.push(...(SPECIAL_CHARACTERS[character] ?? [characterTile(character)]));
   }
 
   return tiles;

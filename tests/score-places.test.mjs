@@ -55,14 +55,13 @@ test('every award below 10,000 adds as the original for scores spread over the w
 /** The game's time bonus for a player with a score, lives and seconds, through the real rule. */
 function timeBonusOf({ player, score, lives, seconds }) {
   const active = { score, lives };
-  const redraws = [];
   const scoring = new PlayerScore({
-    session: { active },
-    audio: { playExtraLife: () => redraws.push('life') },
+    session: { active, activePlayerOrdinal: player },
+    audio: { playExtraLife() {} },
   });
 
-  // Player 0 has no panel, so no lives bar is ever drawn and the ten rounds always complete.
-  scoring.awardTimeBonus(seconds, () => (player === 0 ? undefined : { lives: active.lives }));
+  // Player 0 is nobody's turn: the ten rounds always complete.
+  scoring.awardTimeBonus(seconds);
 
   return { points: active.score, lives: active.lives };
 }

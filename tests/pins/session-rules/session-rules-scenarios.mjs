@@ -73,24 +73,23 @@ function timeBonusMatrix() {
           const award = game.score.award.bind(game.score);
 
           // Each round adds ones, tens, hundreds in that order: the first of three is the ones.
-          game.score.award = (addition, redraw) => {
+          game.score.award = (addition) => {
             const isOnes = additions++ % 3 === 0;
+            const result = award(addition);
 
-            return award(addition, () => {
+            if (result.bonusLife) {
               inCorner ||= isOnes && player === 2;
-              redraw();
-            });
+              redraws++;
+            }
+
+            return result;
           };
 
           game.session.activePlayerOrdinal = player;
           game.session.active.lives = lives;
           setScore(game.session.active, score);
           setSeconds(game.session, seconds);
-          game.score.awardTimeBonus(game.session.stageSecondsRemaining, () => {
-            redraws++;
-
-            return game.hud.showActivePlayerLives();
-          });
+          game.score.awardTimeBonus(game.session.stageSecondsRemaining);
 
           if (inCorner) {
             continue;
@@ -122,13 +121,12 @@ function awardMatrix() {
     for (const lives of [0, 3, 4, 5]) {
       for (const start of starts) {
         const game = new GameComponents();
-        let redraws = 0;
 
         game.session.active.lives = lives;
         setScore(game.session.active, start);
         const low = (((points % 100) / 10) | 0) * 16 + (points % 10);
         const middle = ((Math.floor(points / 100) / 10) | 0) * 16 + (Math.floor(points / 100) % 10);
-        const result = game.score.award(additionOf({ low, middle }), () => redraws++);
+        const result = game.score.award(additionOf({ low, middle }));
 
         rows.push([
           points,
@@ -138,7 +136,7 @@ function awardMatrix() {
           result.bonusLife,
           result.lives,
           selectorOfCue(game.audio.playing),
-          redraws,
+          result.bonusLife ? 1 : 0,
         ]);
       }
     }
@@ -329,23 +327,27 @@ async function highScoreInsertion() {
 
         session.mode = attract ? { kind: 'attract' } : { kind: 'players', count: 1 };
         setScore(session.active, score);
-        const result = await highScores.runHighScoreScreen({
-          renderFrame: async () => {},
-          loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color),
-          waitWithSceneUpdates: async () => ++waits === 5 && waitsReturn,
-          checkAttractExit: async () => false,
-          pollKey: () => undefined,
-          readNameKey: () => undefined,
-          // Released first, then pressed to accept the highlighted entry, then released.
-          readFire: () => ++fire === 2,
-          yieldInput: async () => {},
-        });
+        const result = await highScores.runHighScoreScreen(
+          {
+            renderFrame: async () => {},
+            loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color),
+            waitWithSceneUpdates: async () =>
+              ++waits === 5 && waitsReturn ? 'to-menu' : 'continue',
+            checkAttractExit: async () => false,
+            pollKey: () => undefined,
+            readNameKey: () => undefined,
+            // Released first, then pressed to accept the highlighted entry, then released.
+            readFire: () => ++fire === 2,
+            yieldInput: async () => {},
+          },
+          session.active.score,
+        );
 
         rows.push([
           attract,
           score,
           waitsReturn,
-          result,
+          { returnToMenu: result.step === 'to-menu', inserted: result.inserted },
           waits,
           scoreOf(session.active),
           rowsWithSpare(highScores.table).map(entryScoreOf),
@@ -369,20 +371,14 @@ function hudScore() {
     for (const score of scores) {
       for (const players of [0, 1, 2]) {
         const game = new GameComponents();
-        const { session, hud, renderer, labels } = game;
+        const { session, hud, renderer } = game;
 
         session.playerCount = players;
         session.activePlayerOrdinal = ordinal;
         setScore(session.active, score);
         hud.showActivePlayerScore();
         hud.showHighScoreLeader();
-        rows.push([
-          ordinal,
-          score,
-          players,
-          leaderCharactersOf(labels),
-          sha(planeWithHud(renderer)),
-        ]);
+        rows.push([ordinal, score, players, leaderCharactersOf(hud), sha(planeWithHud(renderer))]);
       }
     }
   }
@@ -401,7 +397,7 @@ function sessionInitialization() {
     setScore(session.active, 0x12_3456);
     setScore(session.alternate, 0x65_4321);
     setSeconds(session, 321);
-    game.match.startGame();
+    game.match.startGame(game.match.players.mode);
     rows.push([
       players,
       session.active.lives,

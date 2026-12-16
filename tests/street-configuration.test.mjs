@@ -95,8 +95,8 @@ test('a street of 95 seconds counts, takes its restart penalty and pays its bonu
 
     const plain = new GameComponents();
 
-    plain.score.awardTimeBonus(seconds, () => undefined);
-    game.score.awardTimeBonus(game.session.clock.secondsRemaining, () => undefined);
+    plain.score.awardTimeBonus(seconds);
+    game.score.awardTimeBonus(game.session.clock.secondsRemaining);
 
     assert.notDeepEqual(scoreOf(game.session.active), scoreOf(new GameComponents().session.active));
     assert.deepEqual(scoreOf(game.session.active), scoreOf(plain.session.active), String(seconds));

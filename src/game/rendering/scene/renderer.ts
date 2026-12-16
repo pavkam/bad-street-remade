@@ -8,10 +8,8 @@ import { HitResponse } from './hit-response.js';
 import { EdgeMaskTiles } from './edge-mask.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { StreetEntry } from './panorama.js';
-import type { ScreenLabels } from '../../ui/screen-labels.js';
 import type { ScreenLine } from '../../ui/screen-text.js';
 import type { SceneColor } from '../palette.js';
-import type { TextPlace } from '../text-writer.js';
 import { HudShown } from '../../ui/hud-shown.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
@@ -23,6 +21,11 @@ import { type PlayerOrigin, SPRITE_DRAW_ORDER, type SpriteMemory } from './view.
 /** The player's origin correction before its first pose change. */
 const PLAYER_ORIGIN_CORRECTION = 6;
 
+/** A line a screen shows, in the colour it is drawn in. */
+interface ShownText extends ScreenLine {
+  readonly colour: SceneColor;
+}
+
 /**
  * What the scene renderer draws with: the camera's scroll, the entity table the sprite composition
  * reads, and the sprite painter. The sprite painter is built after it (it holds it), so it arrives
@@ -33,14 +36,6 @@ interface SceneRendererParts {
   readonly entities: Pick<EntityPool, 'items'>;
   readonly spriteRenderer: Pick<SpriteRenderer, 'paintSprite'>;
   /** What the live glyphs of the screen's text read. */
-  readonly labels: ScreenLabels;
-}
-
-/** A run of glyphs a screen shows: where it starts, which glyphs, and the colour they are drawn in. */
-interface ShownText {
-  readonly place: TextPlace;
-  readonly tiles: readonly number[];
-  readonly colour: SceneColor;
 }
 
 /** SceneRenderer holds what the scene keeps between frames: the street, the backdrop text, the sprite memory and the hit response. */
@@ -75,24 +70,16 @@ export class SceneRenderer {
   /** The frame shake the game requests, with the street-edge latch (see `HitResponse`). */
   readonly response = new HitResponse();
 
-  /** Whether the scene draws at all; the session turns it on once the HUD template is built. */
-  renderingEnabled = false;
   /** The tiles of the edge mask, and who held the prop. */
   readonly edgeMask = new EdgeMaskTiles();
 
   backgroundColor = 0;
   constructor(readonly parts: SceneRendererParts) {}
 
-  /** Shows `lines` in `colour`, except a line that has its own; live values are read now. */
+  /** Shows `lines` in `colour`, except a line that has its own. */
   showText(lines: readonly ScreenLine[], colour: SceneColor): void {
     for (const line of lines) {
-      this.shownText.push({
-        place: { column: line.column, row: line.row },
-        tiles: line.glyphs.map((glyph) =>
-          typeof glyph === 'number' ? glyph : glyph({ labels: this.parts.labels }),
-        ),
-        colour: line.colour ?? colour,
-      });
+      this.shownText.push({ ...line, colour: line.colour ?? colour });
     }
   }
 
