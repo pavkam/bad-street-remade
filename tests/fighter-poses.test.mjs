@@ -40,3 +40,23 @@ test('a pose named for a role that the sheet does not have is an error naming it
     /The recoil of stomper is Hit, which is not one of its poses/,
   );
 });
+
+test('a pose that states nothing has its origin in the middle of its picture and is hit anywhere on it', () => {
+  const { poses: own } = poseSheet('stomper', { Stand: {} }, {}, pictures);
+  const { width, height } = own.Stand.drawn;
+
+  assert.equal(own.Stand.anchor, width / 2);
+  assert.deepEqual(own.Stand.hurt, {
+    near: -width / 2,
+    far: width / 2,
+    floor: 0,
+    ceiling: height,
+  });
+});
+
+test('a pose that draws nothing has to state where its body is', () => {
+  assert.throws(
+    () => poseSheet('stomper', { Gone: { picture: null } }, {}, pictures),
+    /states its anchor and its hurt box/,
+  );
+});

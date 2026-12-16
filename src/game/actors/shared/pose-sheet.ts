@@ -157,8 +157,13 @@ export type PoseRef = Pose | ReactionRole;
  * that draws nothing.
  */
 export interface PoseDraft {
-  readonly anchor: number;
-  readonly hurt: PoseGeometry['hurt'];
+  /** Where the origin is; the middle of the picture where it is not stated (the feet are under it). */
+  readonly anchor?: number;
+  /**
+   * Where the pose can be hit; the whole picture, from its left edge (behind the origin) to its right
+   * edge and from its lowest line to its top, where it is not stated.
+   */
+  readonly hurt?: PoseGeometry['hurt'];
   /** Gap from the origin to the picture's near edge when facing right. */
   readonly bearing?: number;
   /** Lines between the ground line and the picture's lowest line. */
@@ -202,8 +207,16 @@ export function poseSheet<const Name extends string>(
         sizeOfPicture(pictures[image]);
   const names = Object.keys(poses) as Name[];
 
+  const records = Object.fromEntries(
+    names.map((name) => {
+      const image = pictureOf(folder, name, poses[name], poses);
+
+      return [name, { image, artScale, ...geometryOf(image, poses[name], sizeOf, artScale) }];
+    }),
+  ) as Record<Name, Pose>;
+
   for (const name of names) {
-    const { floor, ceiling } = poses[name].hurt;
+    const { floor, ceiling } = records[name].hurt;
 
     // The rules take the hurt heights as rows of one page, with no wrap (`overlapsEntityInteractionVertically`).
     for (const [edge, rows] of [
@@ -217,14 +230,6 @@ export function poseSheet<const Name extends string>(
       }
     }
   }
-
-  const records = Object.fromEntries(
-    names.map((name) => {
-      const image = pictureOf(folder, name, poses[name], poses);
-
-      return [name, { image, artScale, ...geometryOf(image, poses[name], sizeOf, artScale) }];
-    }),
-  ) as Record<Name, Pose>;
 
   const stated = Object.entries(reactions) as [ReactionRole, Name][];
   const fighter = options.fighter;
@@ -292,10 +297,16 @@ function geometryOf(
     return pose;
   }
 
-  const { anchor, hurt } = pose;
-
   if (image === undefined) {
-    return { anchor, hurt, drawn: { bearing: 0, width: 0, bottomInset: 0, height: 0 } };
+    if (pose.anchor === undefined || pose.hurt === undefined) {
+      throw new RangeError('A pose that draws nothing states its anchor and its hurt box');
+    }
+
+    return {
+      anchor: pose.anchor,
+      hurt: pose.hurt,
+      drawn: { bearing: 0, width: 0, bottomInset: 0, height: 0 },
+    };
   }
 
   const size = sizeOf(image);
@@ -304,15 +315,23 @@ function geometryOf(
     throw new RangeError(`No bitmap for pose ${image}`);
   }
 
+  const drawn = {
+    bearing: pose.bearing ?? 0,
+    width: pose.width ?? worldUnitsOf(size.width, artScale, image),
+    bottomInset: pose.bottomInset ?? 0,
+    height: pose.height ?? worldUnitsOf(size.rows, artScale, image),
+  };
+  const anchor = pose.anchor ?? Math.floor(drawn.width / 2);
+
   return {
     anchor,
-    hurt,
-    drawn: {
-      bearing: pose.bearing ?? 0,
-      width: pose.width ?? worldUnitsOf(size.width, artScale, image),
-      bottomInset: pose.bottomInset ?? 0,
-      height: pose.height ?? worldUnitsOf(size.rows, artScale, image),
+    hurt: pose.hurt ?? {
+      near: -anchor,
+      far: drawn.width - anchor,
+      floor: drawn.bottomInset,
+      ceiling: drawn.bottomInset + drawn.height,
     },
+    drawn,
   };
 }
 

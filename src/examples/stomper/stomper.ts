@@ -27,8 +27,6 @@ export const STOMPER_SPAWN: ActorSpawn = {
 };
 export const STOMPER_CAST: EnemyCast = { entries: { right: STOMPER_SPAWN } };
 
-const BODY = { near: 8, far: 30, floor: 24, ceiling: 80 };
-
 export function makeStomper(
   pictures: Readonly<Record<string, IndexedBitmap>>,
   sounds: BuiltSounds,
@@ -36,11 +34,11 @@ export function makeStomper(
   const sheet = poseSheet(
     'stomper',
     {
-      Stand: { anchor: 20, hurt: BODY },
-      Walk: { anchor: 20, hurt: BODY },
-      Stomp: { anchor: 20, hurt: BODY },
-      Hurt: { anchor: 20, hurt: BODY },
-      Down: { anchor: 20, hurt: { near: 8, far: 36, floor: 4, ceiling: 26 } },
+      Stand: {},
+      Walk: {},
+      Stomp: {},
+      Hurt: {},
+      Down: {},
     },
     { walkSecond: 'Walk' },
     pictures,
