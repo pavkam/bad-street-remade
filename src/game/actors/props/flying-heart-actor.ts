@@ -1,5 +1,5 @@
 import { GameParameters } from '../../parameters.js';
-import { STREET_ROW } from '../../world/playfield.js';
+import { STREET_ROW } from '../../entities/playfield.js';
 import type { ActionSelection } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';

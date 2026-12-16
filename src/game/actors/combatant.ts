@@ -14,8 +14,7 @@ import {
   upperHitReaction,
 } from './combat/knockback.js';
 import type { ShiftedFrame } from './shared/types.js';
-import { wrapStep } from '../entities/coordinates.js';
-import { PAGE_WIDTH, wrapPage } from '../world/projection.js';
+import { PAGE_WIDTH, wrapPage, wrapStep } from '../entities/coordinates.js';
 import {
   type ActionPolicy,
   type ActionSelection,
@@ -26,7 +25,7 @@ import {
 import { type HoldState, Interruption, partnerOf } from '../entities/pool.js';
 import type { Pose } from './sheets.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
-import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../world/playfield.js';
+import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../entities/playfield.js';
 import {
   Actor,
   type ActorInteraction,

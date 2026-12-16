@@ -1,14 +1,19 @@
-import { PAGE_WIDTH } from './projection.js';
-import type { ScrollGate } from '../streets/street.js';
-import {
-  RUN_FOLLOW_STARTS_AT_X,
-  RUN_FOLLOW_STOPS_BELOW_X,
-  WALK_FOLLOW_STARTS_AT_X,
-  WALK_FOLLOW_STOPS_BELOW_X,
-} from './playfield.js';
+import { PAGE_WIDTH, STREET_COLUMN_UNITS } from '../entities/coordinates.js';
+import type { ScrollGate } from './street.js';
 
-/** Units across one street column: the camera scrolls whole columns of scenery. */
-export const STREET_COLUMN_UNITS = 8;
+/*
+ * Where the camera follows the player. Each speed starts at one x and stops a little below it, so
+ * the camera does not flicker between two speeds at the edge.
+ */
+/** The camera starts to follow at walking speed when the player reaches this x. */
+const WALK_FOLLOW_STARTS_AT_X = 190;
+/** ...and stops when the player falls back below this one. */
+const WALK_FOLLOW_STOPS_BELOW_X = 188;
+/** It follows at running speed from this x. */
+const RUN_FOLLOW_STARTS_AT_X = 205;
+/** ...and drops back to walking below this one. */
+const RUN_FOLLOW_STOPS_BELOW_X = 203;
+
 /** The street is drawn one screen's width of columns ahead of the camera. */
 export const PREFILL_COLUMNS = 40;
 

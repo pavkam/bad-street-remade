@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { StreetCamera } from '../dist/game/world/street-camera.js';
+import { StreetCamera } from '../dist/game/streets/street-camera.js';
 
 // The camera column is a plain number: a street longer than the original's byte (255 columns) passes
 // its landmarks in order and none comes back (docs/evidence/removed-actor-routines.md, "The camera column's wrap at 256").

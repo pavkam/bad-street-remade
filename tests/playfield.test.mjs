@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import * as playfield from '../dist/game/world/playfield.js';
-import { WORLD_WIDTH, worldCoordinate } from '../dist/game/world/projection.js';
+import * as playfield from '../dist/game/entities/playfield.js';
+import { WORLD_WIDTH, worldCoordinate } from '../dist/game/entities/coordinates.js';
 
 // The landmarks were 25 bare numbers in eight files. These are the recorded values; each relation
 // the playfield computes is checked against the number it replaced.
@@ -10,7 +10,6 @@ test('every landmark has the value it had as a bare number', () => {
     Object.fromEntries(Object.entries(playfield).filter(([, value]) => typeof value === 'number')),
     {
       STREET_LEFT_EDGE: 24,
-      PROP_ANCHOR_ABOVE_OWNER: 42,
       STREET_ROW: 227,
       FLOOR_ROW: 236,
       PLAYER_RIGHT_EDGE: 292,
@@ -27,14 +26,6 @@ test('every landmark has the value it had as a bare number', () => {
       EXIT_BAND_START_X: 338,
       EXIT_BAND_END_X: 442,
       SECOND_PAGE_ENTRY_LIMIT_UNITS: 37,
-      CENTER_BAND_START_X: 80,
-      CENTER_BAND_END_X: 242,
-      CENTER_SIDE_X: 158,
-      CARRIER_RIGHT_ENTRY_X: 479,
-      WALK_FOLLOW_STARTS_AT_X: 190,
-      WALK_FOLLOW_STOPS_BELOW_X: 188,
-      RUN_FOLLOW_STARTS_AT_X: 205,
-      RUN_FOLLOW_STOPS_BELOW_X: 203,
     },
   );
 });
@@ -94,5 +85,4 @@ test('an actor stands on the floor row, or on the street line less what its pict
   assert.equal(playfield.standingRow(undefined), 236);
   assert.equal(playfield.standingRow(0), 227);
   assert.equal(playfield.standingRow(30), 197);
-  assert.deepEqual([...playfield.FLYING_PIECE_DROPS], [18, 14, 10, 6]);
 });

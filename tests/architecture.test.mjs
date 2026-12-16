@@ -67,7 +67,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     assert.ok(inputs.includes(`src/scenarios/street-${name}.ts`));
   }
 
-  const stages = readFileSync('src/game/world/stage.ts', 'utf8');
+  const stages = readFileSync('src/game/streets/stage.ts', 'utf8');
 
   assert.doesNotMatch(
     stages,

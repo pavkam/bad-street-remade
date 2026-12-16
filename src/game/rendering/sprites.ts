@@ -3,14 +3,16 @@ import { ActorSize, isSize } from '../entities/street-room.js';
 import { Facing } from '../entities/motion-rules.js';
 import type { Pose } from '../actors/sheets.js';
 import { type Entity, type EntityPool, hasActed, heldWidth } from '../entities/pool.js';
-import { PROP_ANCHOR_ABOVE_OWNER } from '../world/playfield.js';
 import { requiredAt } from '../required.js';
-import { worldCoordinate, wrapPage } from '../world/projection.js';
+import { worldCoordinate, wrapPage } from '../entities/coordinates.js';
 import type { EntityKind } from '../entities/kinds.js';
 import type { IndexedBitmap } from '../../resources.js';
 import { drawSprite, unitsToPicture } from './drawing.js';
 import type { Layer } from './renderer.js';
 import { INITIAL_POSE } from '../actors/sheets.js';
+
+/** How far above the row it stands on a prop's anchor lies. */
+const PROP_ANCHOR_ABOVE_ROW = 42;
 
 /** A sprite row drawn once (a prop without doubled lines) or on two picture lines. */
 const SINGLE_LINE = 1;
@@ -61,10 +63,10 @@ function propPlace(prop: Entity): { x: number; y: number } | undefined {
     return undefined;
   }
 
-  const anchor = evenRow(wrapPage(prop.seen.height - PROP_ANCHOR_ABOVE_OWNER));
+  const anchor = evenRow(wrapPage(prop.seen.height - PROP_ANCHOR_ABOVE_ROW));
   const x = gridX(prop.x);
 
-  return x === 0 || anchor === 0 ? undefined : { x, y: wrapPage(anchor + PROP_ANCHOR_ABOVE_OWNER) };
+  return x === 0 || anchor === 0 ? undefined : { x, y: wrapPage(anchor + PROP_ANCHOR_ABOVE_ROW) };
 }
 
 /** Every entity's sprite, over everything else on the screen. */

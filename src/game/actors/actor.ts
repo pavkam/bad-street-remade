@@ -3,7 +3,13 @@ import { ActorSize, isSize, type RoomRequest } from '../entities/street-room.js'
 import type { InteractionId } from './interactions.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
-import { toFractions, wrapStep } from '../entities/coordinates.js';
+import {
+  toFractions,
+  UNITS_PER_COLUMN,
+  worldCoordinate,
+  wrapPage,
+  wrapStep,
+} from '../entities/coordinates.js';
 import {
   ActionLock,
   type Entity,
@@ -37,8 +43,7 @@ import {
   SpawnBehavior,
 } from './action.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
-import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../world/playfield.js';
-import { UNITS_PER_COLUMN, worldCoordinate, wrapPage } from '../world/projection.js';
+import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../entities/playfield.js';
 import { refreshAction } from './action-cycle.js';
 import { COMBAT_MOVES } from './shared/combat-moves.js';
 import { ActorEngine } from './actor-engine.js';

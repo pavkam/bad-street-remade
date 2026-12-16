@@ -1,5 +1,5 @@
 import { GameParameters } from '../../parameters.js';
-import { STREET_ROW } from '../../world/playfield.js';
+import { STREET_ROW } from '../../entities/playfield.js';
 import { moves } from './speech-bubble-moves.js';
 import { SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';

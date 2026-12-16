@@ -2,8 +2,15 @@ import { ActorSize, isSize } from './street-room.js';
 import { BoundaryMode, Facing, headingOf, MotionUpdates } from './motion-rules.js';
 
 import type { HitResponse } from './hit-response.js';
-import { fromFractions, pendingStepDistance, toFractions } from './coordinates.js';
-import { RULE_GRID_UNITS, WORLD_WIDTH, worldCoordinate, wrapPage } from '../world/projection.js';
+import {
+  fromFractions,
+  pendingStepDistance,
+  RULE_GRID_UNITS,
+  toFractions,
+  WORLD_WIDTH,
+  worldCoordinate,
+  wrapPage,
+} from './coordinates.js';
 
 import type { EntityGeometry } from './geometry.js';
 import { type Entity, type EntityPool, heldStanding } from './pool.js';
@@ -16,7 +23,7 @@ import {
   REENTRY_FROM_LEFT_X,
   REENTRY_FROM_RIGHT_X,
   STREET_LEFT_EDGE,
-} from '../world/playfield.js';
+} from './playfield.js';
 
 // Original motion data measures fractions in 1/256 of a scene coordinate.
 const HALF_WORLD_WIDTH = WORLD_WIDTH / 2;

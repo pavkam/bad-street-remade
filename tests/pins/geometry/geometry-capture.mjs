@@ -2,7 +2,11 @@ import { RECORDED_INTERACTIONS } from '../../adapters/recorded/hit-numbers.mjs';
 // Serves geometry.json: entity geometry, movement and render geometry decisions, mapped through adapters/recorded-entity.mjs.
 import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { projectedFromPixels } from '../../adapters/recorded/projected.mjs';
-import { firstBandOf, recordedFirstBand } from '../../adapters/recorded/first-band.mjs';
+import {
+  firstBandOf,
+  PROP_ANCHOR_ABOVE_OWNER,
+  recordedFirstBand,
+} from '../../adapters/recorded/first-band.mjs';
 import {
   recordedInteractionFar,
   recordedInteractionNear,
@@ -21,7 +25,7 @@ import {
   trackStoppedHeading,
 } from '../../adapters/recorded/recorded-entity.mjs';
 import { recordedLane, variantAt } from '../../adapters/recorded/recorded-variants.mjs';
-import { FLOOR_ROW, PROP_ANCHOR_ABOVE_OWNER } from '../../../dist/game/world/playfield.js';
+import { FLOOR_ROW } from '../../../dist/game/entities/playfield.js';
 import { boundaryResponseHeldOf, responseCountOf } from '../../adapters/session-probe.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed

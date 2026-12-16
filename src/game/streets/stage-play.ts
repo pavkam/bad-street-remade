@@ -1,4 +1,4 @@
-import type { Street } from '../streets/street.js';
+import type { Street } from './street.js';
 import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';

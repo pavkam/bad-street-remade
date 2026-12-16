@@ -1,4 +1,4 @@
-import { worldCoordinate } from './projection.js';
+import { worldCoordinate } from './coordinates.js';
 
 /*
  * Where things are along x. The world is a ring of 512 units that wraps (`WORLD_WIDTH`, two pages of
@@ -68,27 +68,6 @@ export const EXIT_BAND_END_X = 442;
 /** On the second page it has cleared its side once it is more than this many units past the page start. */
 export const SECOND_PAGE_ENTRY_LIMIT_UNITS = 37;
 
-/** The scalper's carrier counts as in the center from this projected x up to (not including) the end. */
-export const CENTER_BAND_START_X = 80;
-export const CENTER_BAND_END_X = 242;
-/** The player is left of the center when its projected x is below this. */
-export const CENTER_SIDE_X = 158;
-/** Where the scalper's carrier re-enters on the right. */
-export const CARRIER_RIGHT_ENTRY_X = 479;
-
-/*
- * Where the camera follows the player. Each speed starts at one x and stops a little below it, so
- * the camera does not flicker between two speeds at the edge.
- */
-/** The camera starts to follow at walking speed when the player reaches this x. */
-export const WALK_FOLLOW_STARTS_AT_X = 190;
-/** ...and stops when the player falls back below this one. */
-export const WALK_FOLLOW_STOPS_BELOW_X = 188;
-/** It follows at running speed from this x. */
-export const RUN_FOLLOW_STARTS_AT_X = 205;
-/** ...and drops back to walking below this one. */
-export const RUN_FOLLOW_STOPS_BELOW_X = 203;
-
 /**
  * Whether place `a` is left of place `b`. On a ring there is no global left and right, so both are
  * measured from the point where the ring is cut open, the split between the two off-screen sides
@@ -104,19 +83,11 @@ export function isLeftOf(a: number, b: number): boolean {
  * the top of the 256-row page.
  */
 
-/** How far above the row of the first owner cell a prop's anchor lies. */
-export const PROP_ANCHOR_ABOVE_OWNER = 42;
 /** The street row: the row an actor standing on the street has its feet on. */
 export const STREET_ROW = 227;
 
 /** The floor row: where an actor whose artwork hangs above nothing (the player) stands and starts. */
 export const FLOOR_ROW = 236;
-
-/** The rows a flying piece falls in one step, from the quickest fall to the slowest. */
-const FLYING_PIECE_DROP = { quickest: 18, quick: 14, slow: 10, slowest: 6 } as const;
-
-/** The same, as the list each step takes one of at random. */
-export const FLYING_PIECE_DROPS: readonly number[] = Object.values(FLYING_PIECE_DROP);
 
 /** The row an actor stands on: the street row less what its picture hangs above it, or the floor row. */
 export function standingRow(hangsAbove: number | undefined): number {

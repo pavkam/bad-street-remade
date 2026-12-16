@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { AttractDemo } from '../dist/game/flow/attract-demo.js';
-import { TitleMenu } from '../dist/game/flow/title-menu.js';
+import { AttractDemo } from '../dist/game/lobby/attract-demo.js';
+import { TitleMenu } from '../dist/game/lobby/title-menu.js';
 import { recordedStreetOf, scoreOf } from './adapters/session-probe.mjs';
 import { byteOfCompletion } from './adapters/stage-completion.mjs';
 

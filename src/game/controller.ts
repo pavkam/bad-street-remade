@@ -1,8 +1,8 @@
 import type { ActorServices } from './actors/actor.js';
 import { checkDrawable } from './actors/family-checks.js';
-import { AttractDemo } from './flow/attract-demo.js';
-import { StagePlay } from './flow/stage-play.js';
-import { TitleMenu } from './flow/title-menu.js';
+import { AttractDemo } from './lobby/attract-demo.js';
+import { StagePlay } from './streets/stage-play.js';
+import { TitleMenu } from './lobby/title-menu.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
 import { UPDATES_PER_FRAME } from './units.js';
 import { GameBoundary } from './boundary.js';
@@ -24,8 +24,8 @@ import {
 /**
  * The game's loop. `BadstrGame` runs the title, the menu, the stages and the demo on a `GameEnvironment`
  * (clock, speaker, picture, waits) that the host provides: `BrowserGame` in src/game.ts in the page, a
- * scripted one in tests. The flow classes in ./flow/ play one part each (menu, stage, demo); the state they
- * share is in `GameComponents`. Each flow class takes `BadstrGame` as a `Pick` of the members it uses (its
+ * scripted one in tests. The menu and the demo (./lobby/) and the stage (./streets/stage-play.ts) play one part each; the state
+ * they share is in `GameComponents`. Each of them takes `BadstrGame` as a `Pick` of the members it uses (its
  * `...Context` type), so what it needs of the game is listed at the top of its file; the list is a
  * statement of need, not a second interface to implement.
  */
