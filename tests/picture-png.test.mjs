@@ -3,6 +3,9 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { GameComponents } from '../dist/game/components.js';
+import { decodeVideoFrame } from '../dist/game/rendering/display.js';
+import { drawSpans } from '../dist/game/rendering/raster/sprite-spans.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { makeStomper } from '../dist/examples/stomper/stomper.js';
@@ -44,13 +47,42 @@ test('a family picture is the PNG of its name: a pixel is the colour it is drawn
   assert.deepEqual([...stand.pixels], [TRANSPARENT_INDEX, 2, 7, 1]);
 });
 
-test('a pixel that is not a colour of the game stops with the file and the pixel', async () => {
-  const directory = await folderWith({ 'stand.png': png(2, [TRANSPARENT_INDEX, 40]) });
+test('a colour that is not in the palette of the file stops with the file and the pixel', async () => {
+  const directory = await folderWith({
+    'stand.png': png(2, [TRANSPARENT_INDEX, 40], palette.slice(0, 16)),
+  });
 
   await assert.rejects(
     readPictureFolder(directory),
-    /stand\.png: The pixel at column 1, row 0 is index 40; the game draws with the indices 0 to 15/,
+    /stand\.png: .*index 255, the palette has 16 colours/,
   );
+});
+
+test('a picture may draw with any of the 256 colours and the screen shows that colour', async () => {
+  const colour = 40;
+  const directory = await folderWith({ 'stand.png': png(2, [colour, colour, colour, colour]) });
+  const { 'thing/stand': stand } = await readPictureFolder(directory);
+  const game = new GameComponents();
+  const surface = new Uint8Array(320 * 200);
+  const clip = { left: 0, right: 160, top: 0, bottom: 200 };
+
+  game.spriteRenderer.paintSprite(
+    stand,
+    { x: 12, y: 50, mirrored: false, rowCount: 2 },
+    (spans, layout) => drawSpans(surface, spans, layout),
+    clip,
+  );
+
+  const shown = surface.findIndex((pixel) => pixel !== 0);
+  const { pixels } = decodeVideoFrame(surface, 'picture');
+  const rgb = [...pixels.subarray(shown * 4, shown * 4 + 3)];
+
+  assert.equal(surface[shown], colour);
+  assert.deepEqual(rgb, [
+    (palette[colour] >> 16) & 255,
+    (palette[colour] >> 8) & 255,
+    palette[colour] & 255,
+  ]);
 });
 
 test('a picture saved with another palette is refused with the first pixel that is wrong', async () => {

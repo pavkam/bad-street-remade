@@ -124,10 +124,7 @@ export async function shippedArtwork(root, spriteFiles) {
   const actual = await bitmapNames(join(root, SPRITE_FOLDER));
 
   for (const name of actual.filter((file) => !named.includes(file))) {
-    throw new PictureError(
-      `${SPRITE_FOLDER}/${name}.png`,
-      'No pose names this picture',
-    );
+    throw new PictureError(`${SPRITE_FOLDER}/${name}.png`, 'No pose names this picture');
   }
 
   for (const name of named.filter((file) => !actual.includes(file))) {

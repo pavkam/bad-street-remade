@@ -340,7 +340,7 @@ function worldUnitsOf(pixels: number, artScale: number, image: string): number {
   return units;
 }
 
-/** Kebab-case file name of a PascalCase pose name. */
+/** Kebab-case picture name of a PascalCase pose name. */
 function poseFileName(pose: string): string {
-  return `${pose.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}`;
+  return pose.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 }

@@ -4,7 +4,7 @@ import { recordedPoseName } from './pose-order.mjs';
 
 /** Kebab-case file name of a PascalCase pose name. */
 function kebab(name) {
-  return `${name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}`;
+  return name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 }
 
 /** The pinned image name of a pose (named as the recordings name it). */
