@@ -31,14 +31,13 @@ export interface VoiceSignal {
 
 /** A voice's saved performance: what it was sounding and the vibrato phase it carries on from. */
 interface VoiceState {
-  readonly note?: string;
-  readonly octave?: number;
-  readonly targetHz?: number;
-  readonly frequencyHz?: number;
-  readonly vibratoHz?: number;
-  readonly vibratoSteps?: number;
-  readonly vibratoRising?: boolean;
-  readonly previousVibratoTargetHz?: number;
+  readonly octave: number;
+  readonly targetHz: number;
+  readonly frequencyHz: number;
+  readonly vibratoHz: number;
+  readonly vibratoSteps: number;
+  readonly vibratoRising: boolean;
+  readonly previousVibratoTargetHz: number;
 }
 
 /** Where a voice is in its track: a bar (a named phrase) and the next event of that phrase. */
@@ -159,7 +158,7 @@ class VibratoWave {
   }
 }
 
-/** One voice of the score: where it is in its track, the note it holds and the pitch it sounds. */
+/** One voice of the score: where it is in its track and the pitch it sounds. */
 export class PlayingPart {
   private readonly cursor = new TrackCursor();
   private readonly wave = new VibratoWave();
@@ -168,26 +167,23 @@ export class PlayingPart {
   private remainingSteps = 0;
   private legato = false;
   private gateOpen = false;
-  private note = 'hold';
   private targetHz = 0;
   private frequencyHz = 0;
   private octave = 0;
-  constructor(private instrument: ScoreInstrument) {}
-
-  /** Carry on from a saved performance; whatever the state leaves out keeps its value. */
-  resume(state: VoiceState): this {
-    const { wave } = this;
-
-    this.note = state.note ?? this.note;
-    this.octave = state.octave ?? this.octave;
-    this.targetHz = state.targetHz ?? this.targetHz;
-    this.frequencyHz = state.frequencyHz ?? this.frequencyHz;
-    wave.hz = state.vibratoHz ?? wave.hz;
-    wave.stepsLeft = state.vibratoSteps ?? wave.stepsLeft;
-    wave.rising = state.vibratoRising ?? wave.rising;
-    wave.previousTargetHz = state.previousVibratoTargetHz ?? wave.previousTargetHz;
-
-    return this;
+  /** A voice given a saved performance carries on from it. */
+  constructor(
+    private instrument: ScoreInstrument,
+    saved?: VoiceState,
+  ) {
+    if (saved !== undefined) {
+      this.octave = saved.octave;
+      this.targetHz = saved.targetHz;
+      this.frequencyHz = saved.frequencyHz;
+      this.wave.hz = saved.vibratoHz;
+      this.wave.stepsLeft = saved.vibratoSteps;
+      this.wave.rising = saved.vibratoRising;
+      this.wave.previousTargetHz = saved.previousVibratoTargetHz;
+    }
   }
 
   get active(): boolean {
@@ -304,14 +300,11 @@ export class PlayingPart {
 
   private startNote(event: NoteEvent, musicLead: PlayingPart): void {
     if (event.kind === 'tone') {
-      this.note = event.name;
       this.octave = event.octave + this.instrument.transpose;
       this.targetHz = isTabulatedOctave(this.octave)
         ? sweepFrequency(event.frequencyHz * 2 ** this.instrument.transpose)
         : 0;
       this.gateOpen = true;
-    } else {
-      this.note = 'hold';
     }
 
     if (!this.legato) {
