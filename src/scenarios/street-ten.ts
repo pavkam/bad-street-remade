@@ -4,8 +4,14 @@ import { granny } from '../game/actors/granny/granny.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { motorcyclist } from '../game/actors/motorcyclist/motorcyclist.js';
 import { scalper } from '../game/actors/scalper/scalper.js';
-import { fightCheckpointGuard } from './checkpoint-fight.js';
-import { arriveAt, fromRight, marginFromRight, repeatedFromRight, street } from '../street.js';
+import {
+  arriveAt,
+  fightCheckpointGuard,
+  fromRight,
+  marginFromRight,
+  repeatedFromRight,
+  street,
+} from '../street.js';
 
 const basketBallerWave = 21.46;
 const motorcyclistFight = 40.34;

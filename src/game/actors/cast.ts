@@ -8,7 +8,6 @@ import {
   spawnsOf,
 } from './family-tables.js';
 import { checkFamilies } from './family-checks.js';
-import { knownNamesOf } from './names.js';
 import type { ActorClasses } from './registry.js';
 import type { ActorContext, SharedValues } from './context.js';
 import { Facing } from '../entities/motion-rules.js';
@@ -29,7 +28,6 @@ export class Cast {
   readonly roles: ActorContext['roles'];
   readonly sheets: ActorContext['sheets'];
   readonly interactions: ActorContext['interactions'];
-  readonly names: ActorContext['names'];
   /** The values that actors of one kind share, as a game starts. */
   readonly shared: SharedValues = {
     armsKeepSwinging: false,
@@ -43,7 +41,6 @@ export class Cast {
     this.roles = rolesOf(families);
     this.sheets = sheetsOf(families);
     this.interactions = interactionsOf(families);
-    this.names = knownNamesOf(families);
     this.actorClasses = actorClassesOf(families);
     this.spawns = spawnsOf(families);
     this.sounds = soundsOf(families);

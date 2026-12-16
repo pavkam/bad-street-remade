@@ -49,6 +49,12 @@ export class StreetCamera {
     this.phaseUnits = phaseUnits;
   }
 
+  /** The camera at rest at the street's start: no step, no follow request, the viewport reset. */
+  atRest(): void {
+    this.resetViewport();
+    this.requestedUnitsPerUpdate = Follow.Still;
+  }
+
   beginPrefill(entryColumn: number): number {
     this.worldColumn = entryColumn;
     this.stepUnits = STREET_COLUMN_UNITS;

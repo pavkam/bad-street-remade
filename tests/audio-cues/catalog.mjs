@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { hertzPerUnit } from './capture.mjs';
 import { installUnreachableCues } from '../adapters/audio-cue.mjs';
 import {
+  RECORDED_CUES,
   recordedCueSelectors,
   recordedPriorities,
   selectorOfCue,
@@ -93,7 +94,10 @@ export async function originalScoreRecords(root) {
         codec.cueNames(SoundCueId),
         unreachableDirectory,
       ));
-  const cues = [...read].sort((a, b) => selectorOfCue(a.name) - selectorOfCue(b.name));
+  // The cues the recordings hold; a cue added since has no recording to be compared with.
+  const cues = read
+    .filter(({ name }) => RECORDED_CUES.includes(name))
+    .sort((a, b) => selectorOfCue(a.name) - selectorOfCue(b.name));
   const spellings = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const durationCode = new Map([
     [3, 0],

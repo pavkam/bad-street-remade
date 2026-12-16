@@ -2,7 +2,7 @@ import { RECORDED_STREETS, recordedStreet } from './adapters/recorded/recorded-s
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { scoreOf } from './adapters/session-probe.mjs';
 import { street as authored, streetById } from '../dist/game/streets/street.js';
 import { Ink } from '../dist/game/rendering/palette.js';
@@ -13,8 +13,8 @@ test('street lookup returns authored definitions and preserves startup metadata'
 
   assert.equal('stages' in game, false);
 
-  for (const definition of ORIGINAL_STREETS) {
-    assert.equal(streetById(ORIGINAL_STREETS, definition.id), definition);
+  for (const definition of ORIGINAL_TEN) {
+    assert.equal(streetById(ORIGINAL_TEN, definition.id), definition);
     assert.equal(recordedStreet(definition).backgroundLayout, (definition.id - 1) % 5);
   }
 
@@ -29,7 +29,7 @@ test('street lookup returns authored definitions and preserves startup metadata'
 
   // The reach was the original per-variant timer table and the fast momentum began at variant 6.
   assert.deepEqual(
-    ORIGINAL_STREETS.map((definition) => [
+    ORIGINAL_TEN.map((definition) => [
       recordedStreet(definition).enemyReach,
       definition.fastMomentum ?? false,
     ]),
@@ -37,7 +37,7 @@ test('street lookup returns authored definitions and preserves startup metadata'
   );
 
   for (const variant of [-1, 11, 255, NaN]) {
-    assert.throws(() => streetById(ORIGINAL_STREETS, variant), /Unknown street/);
+    assert.throws(() => streetById(ORIGINAL_TEN, variant), /Unknown street/);
   }
 });
 
@@ -63,8 +63,7 @@ const timeLimits = [0, 160, 150, 150, 150, 150, 120, 130, 140, 150, 150];
 const successors = [1, 2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
 
 test('a street refuses a time limit the clock cannot count or the panel cannot show', () => {
-  const withLimit = (timeLimitSeconds) => () =>
-    authored({ ...ORIGINAL_STREETS[0], timeLimitSeconds });
+  const withLimit = (timeLimitSeconds) => () => authored({ ...ORIGINAL_TEN[0], timeLimitSeconds });
 
   for (const limit of [1, 95, 90, 999]) {
     assert.doesNotThrow(withLimit(limit), String(limit));
@@ -76,7 +75,7 @@ test('a street refuses a time limit the clock cannot count or the panel cannot s
 });
 
 test('a street of 95 seconds counts, takes its restart penalty and pays its bonus from whole seconds', () => {
-  const [first] = ORIGINAL_STREETS;
+  const [first] = ORIGINAL_TEN;
   const streets = [{ ...first, timeLimitSeconds: 95 }];
   const { checkpoints } = first;
 

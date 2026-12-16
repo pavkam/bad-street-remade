@@ -2,7 +2,6 @@ import type { ActorSize } from '../entities/street-room.js';
 import type { ActorSpawn } from '../entities/entry.js';
 import type { IndexedBitmap } from '../../resources.js';
 import type { EntityKind } from '../entities/kinds.js';
-import type { FamilyNames } from './names.js';
 import type { PoseSheet } from './shared/pose-sheet.js';
 import type { FamilySounds } from '../audio/cue-book.js';
 import type { HitDefinition, InteractionId } from './interactions.js';
@@ -51,8 +50,6 @@ export interface ActorFamily {
   readonly kinds: Readonly<Record<EntityKind, ActorKind>>;
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
   readonly hits?: Readonly<Record<InteractionId, HitDefinition>>;
-  /** The impacts, signals and behaviours the family brings beside the shipped ones (names.ts). */
-  readonly names?: FamilyNames;
   /**
    * The bitmaps of the sheets the family's kinds bring, by the pose's `image` name
    * (`hopper/walk`): exactly the pictures its poses name, no more and no fewer.

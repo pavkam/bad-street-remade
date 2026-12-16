@@ -1,0 +1,2596 @@
+[
+  [
+    "backdrop",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": false
+      },
+      "second": {
+        "turnLabel": false
+      },
+      "leaderName": null
+    },
+    null
+  ],
+  [
+    "turn label 1",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true
+      },
+      "second": {
+        "turnLabel": false
+      },
+      "leaderName": null
+    },
+    null
+  ],
+  [
+    "score 1 0",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 0
+      },
+      "second": {
+        "turnLabel": false
+      },
+      "leaderName": null
+    },
+    null
+  ],
+  [
+    "score 1 7",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 7
+      },
+      "second": {
+        "turnLabel": false
+      },
+      "leaderName": null
+    },
+    null
+  ],
+  [
+    "score 1 120",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 120
+      },
+      "second": {
+        "turnLabel": false
+      },
+      "leaderName": null
+    },
+    null
+  ],
+  [
+    "score 1 99999",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 99999
+      },
+      "second": {
+        "turnLabel": false
+      },
+      "leaderName": null
+    },
+    null
+  ],
+  [
+    "score 1 999999",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999
+      },
+      "second": {
+        "turnLabel": false
+      },
+      "leaderName": null
+    },
+    null
+  ],
+  [
+    "lives 1 5",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 5
+      },
+      "second": {
+        "turnLabel": false
+      },
+      "leaderName": null
+    },
+    {
+      "lives": 5
+    }
+  ],
+  [
+    "lives 1 3",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 3
+      },
+      "second": {
+        "turnLabel": false
+      },
+      "leaderName": null
+    },
+    {
+      "lives": 3
+    }
+  ],
+  [
+    "lives 1 1",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 1
+      },
+      "second": {
+        "turnLabel": false
+      },
+      "leaderName": null
+    },
+    {
+      "lives": 1
+    }
+  ],
+  [
+    "lives 1 0",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 0
+      },
+      "second": {
+        "turnLabel": false
+      },
+      "leaderName": null
+    },
+    {
+      "lives": 0
+    }
+  ],
+  [
+    "lives 1 4",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false
+      },
+      "leaderName": null
+    },
+    {
+      "lives": 4
+    }
+  ],
+  [
+    "turn label 2",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": false,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": true
+      },
+      "leaderName": null
+    },
+    null
+  ],
+  [
+    "score 2 0",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": false,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": true,
+        "score": 0
+      },
+      "leaderName": null
+    },
+    null
+  ],
+  [
+    "score 2 7",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": false,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": true,
+        "score": 7
+      },
+      "leaderName": null
+    },
+    null
+  ],
+  [
+    "score 2 120",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": false,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": true,
+        "score": 120
+      },
+      "leaderName": null
+    },
+    null
+  ],
+  [
+    "score 2 99999",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": false,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": true,
+        "score": 99999
+      },
+      "leaderName": null
+    },
+    null
+  ],
+  [
+    "score 2 999999",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": false,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": true,
+        "score": 999999
+      },
+      "leaderName": null
+    },
+    null
+  ],
+  [
+    "lives 2 5",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": false,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 5
+      },
+      "leaderName": null
+    },
+    {
+      "lives": 5
+    }
+  ],
+  [
+    "lives 2 3",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": false,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 3
+      },
+      "leaderName": null
+    },
+    {
+      "lives": 3
+    }
+  ],
+  [
+    "lives 2 1",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": false,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 1
+      },
+      "leaderName": null
+    },
+    {
+      "lives": 1
+    }
+  ],
+  [
+    "lives 2 0",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": false,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 0
+      },
+      "leaderName": null
+    },
+    {
+      "lives": 0
+    }
+  ],
+  [
+    "lives 2 4",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": false,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "leaderName": null
+    },
+    {
+      "lives": 4
+    }
+  ],
+  [
+    "turn label single player",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "leaderName": null
+    },
+    null
+  ],
+  [
+    "leader",
+    {
+      "labelsBuilt": true,
+      "clock": "   ",
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "clock 0",
+    {
+      "labelsBuilt": true,
+      "clock": "  0",
+      "clockSeconds": 0,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "clock 5",
+    {
+      "labelsBuilt": true,
+      "clock": "  5",
+      "clockSeconds": 5,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "clock 99",
+    {
+      "labelsBuilt": true,
+      "clock": " 99",
+      "clockSeconds": 99,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "clock 100",
+    {
+      "labelsBuilt": true,
+      "clock": "100",
+      "clockSeconds": 100,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "clock 7",
+    {
+      "labelsBuilt": true,
+      "clock": "  7",
+      "clockSeconds": 7,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "clock 120",
+    {
+      "labelsBuilt": true,
+      "clock": "120",
+      "clockSeconds": 120,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "clock 7",
+    {
+      "labelsBuilt": true,
+      "clock": "  7",
+      "clockSeconds": 7,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "clock ink reset",
+    {
+      "labelsBuilt": true,
+      "clock": "  7",
+      "clockSeconds": 7,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "warning 30 update 0",
+    {
+      "labelsBuilt": true,
+      "clock": " 30",
+      "clockSeconds": 30,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 30 update 1",
+    {
+      "labelsBuilt": true,
+      "clock": " 30",
+      "clockSeconds": 30,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 30 update 2",
+    {
+      "labelsBuilt": true,
+      "clock": " 30",
+      "clockSeconds": 30,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 30 update 3",
+    {
+      "labelsBuilt": true,
+      "clock": " 30",
+      "clockSeconds": 30,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 30 update 4",
+    {
+      "labelsBuilt": true,
+      "clock": " 30",
+      "clockSeconds": 30,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 30 update 5",
+    {
+      "labelsBuilt": true,
+      "clock": " 30",
+      "clockSeconds": 30,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 30 update 6",
+    {
+      "labelsBuilt": true,
+      "clock": " 30",
+      "clockSeconds": 30,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 30 update 7",
+    {
+      "labelsBuilt": true,
+      "clock": " 30",
+      "clockSeconds": 30,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 30 update 8",
+    {
+      "labelsBuilt": true,
+      "clock": " 30",
+      "clockSeconds": 30,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 30 update 9",
+    {
+      "labelsBuilt": true,
+      "clock": " 30",
+      "clockSeconds": 30,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 30 update 10",
+    {
+      "labelsBuilt": true,
+      "clock": " 30",
+      "clockSeconds": 30,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 30 update 11",
+    {
+      "labelsBuilt": true,
+      "clock": " 30",
+      "clockSeconds": 30,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 30 update 12",
+    {
+      "labelsBuilt": true,
+      "clock": " 30",
+      "clockSeconds": 30,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 30 update 13",
+    {
+      "labelsBuilt": true,
+      "clock": " 30",
+      "clockSeconds": 30,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 9 update 0",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "warning 9 update 1",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "warning 9 update 2",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 9 update 3",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "warning 9 update 4",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "warning 9 update 5",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 9 update 6",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "warning 9 update 7",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "warning 9 update 8",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 9 update 9",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "warning 9 update 10",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "warning 9 update 11",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 9 update 12",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "warning 9 update 13",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "warning 9 update 0",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 9 update 1",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "warning 9 update 2",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "warning 9 update 3",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 9 update 4",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "warning 9 update 5",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "warning 9 update 6",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 9 update 7",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "warning 9 update 8",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "warning 9 update 9",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 9 update 10",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "warning 9 update 11",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "warning 9 update 12",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 9 update 13",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "warning 9 update 0",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "warning 9 update 1",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 9 update 2",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "warning 9 update 3",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "warning 9 update 4",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 9 update 5",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "warning 9 update 6",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "warning 9 update 7",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 9 update 8",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "warning 9 update 9",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "warning 9 update 10",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": true,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "warning 9 update 11",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "warning 9 update 12",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "warning 9 update 13",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    0
+  ],
+  [
+    "player stamina 10",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "player stamina 7",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "player stamina 0",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "player stamina 11",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "player stamina 255",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "player stamina 3",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "opponent cleared",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ],
+  [
+    "opponent 0 stamina 10",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": 10,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "opponent 0 stamina 6",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": 6,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "opponent 0 stamina 0",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": 0,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "opponent 0 stamina 12",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": 0,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    1
+  ],
+  [
+    "opponent 1 stamina 10",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": 10,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "opponent 1 stamina 6",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": 6,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "opponent 1 stamina 0",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": 0,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "opponent 1 stamina 12",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": 0,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    2
+  ],
+  [
+    "opponent search 0",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": 0,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    [2, 9]
+  ],
+  [
+    "opponent search 1",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": 0,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    [2, 9]
+  ],
+  [
+    "opponent search 2",
+    {
+      "labelsBuilt": true,
+      "clock": "  9",
+      "clockSeconds": 9,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": null,
+      "opponentGauge": 0,
+      "first": {
+        "turnLabel": true,
+        "score": 999999,
+        "lives": 4
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820,
+        "lives": 4
+      },
+      "leaderName": "AMB"
+    },
+    [2, 9]
+  ],
+  [
+    "start of a 1-player game",
+    {
+      "labelsBuilt": true,
+      "clock": "  0",
+      "clockSeconds": 0,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": 10,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 0,
+        "lives": 5
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 9820
+      },
+      "leaderName": "AMB"
+    },
+    [5, 5]
+  ],
+  [
+    "start of a 2-player game",
+    {
+      "labelsBuilt": true,
+      "clock": "  0",
+      "clockSeconds": 0,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": 10,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 0,
+        "lives": 5
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 0,
+        "lives": 5
+      },
+      "leaderName": "AMB"
+    },
+    [5, 5]
+  ],
+  [
+    "start of the attract demo",
+    {
+      "labelsBuilt": true,
+      "clock": "  0",
+      "clockSeconds": 0,
+      "clockDark": false,
+      "stageNumber": null,
+      "playerGauge": 10,
+      "opponentGauge": null,
+      "first": {
+        "turnLabel": true,
+        "score": 0,
+        "lives": 5
+      },
+      "second": {
+        "turnLabel": false,
+        "score": 0,
+        "lives": 5
+      },
+      "leaderName": "AMB"
+    },
+    null
+  ]
+]

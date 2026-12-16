@@ -26,7 +26,7 @@ import {
   type LinkedState,
   sameIdentity,
 } from './action.js';
-import { type Entity, heldWidth, linkedOf } from '../entities/pool.js';
+import { linkedOf } from '../entities/pool.js';
 import type { Pose } from './sheets.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
 import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../world/playfield.js';
@@ -202,15 +202,6 @@ export abstract class CombatantActor extends Actor {
 
     // A byte, see `Blow.strikerAnchorX`: a correction past 127 turns into a step the other way.
     this.state.horizontalDelta = wrapStep(this.state.horizontalDelta + correction);
-  }
-
-  /** The linked actor's width: the one it holds, or the last it held when it has left. */
-  private noteLinkedWidth(linked: Entity): number {
-    if (linked.standing !== undefined) {
-      this.linkedWidth = heldWidth(linked);
-    }
-
-    return this.linkedWidth;
   }
 
   /** Whether the player is closer than the stage's reach (`enemyReach`, world units). */

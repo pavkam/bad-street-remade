@@ -18,7 +18,6 @@ import { StageDirector } from './world/stage.js';
 import { BackgroundWorld } from './rendering/scene/background.js';
 import { SceneRenderer } from './rendering/scene/renderer.js';
 import { SceneFrames } from './rendering/scene/frame.js';
-import { SceneSetup } from './rendering/scene/setup.js';
 import { Match } from './session/match.js';
 import type { GameHud } from './session/hud.js';
 import type { PlayerSession } from './session/players.js';
@@ -28,6 +27,7 @@ import { type RandomInteger, randomInteger as sampleRandomInteger } from './rand
 import { GameKeyboard } from './input/keyboard.js';
 import { GameTiming } from './clock.js';
 import { SpriteRenderer } from './rendering/sprites/renderer.js';
+import type { Panoramas } from './rendering/scene/panorama.js';
 import type { Street } from './streets/street.js';
 import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
 
@@ -37,6 +37,8 @@ export interface GameComponentsOptions {
   readonly streets?: readonly Street[] | undefined;
   /** The families of actors, which bring their kinds, spawns and hits; the original's by default. */
   readonly families?: readonly ActorFamily[] | undefined;
+  /** The street pictures (`GameArtwork.panoramas`); a game without them plays but shows no street. */
+  readonly panoramas?: Panoramas | undefined;
 }
 
 /** Components are composed once per game and own independently initialized domain records. */
@@ -48,7 +50,6 @@ export class GameComponents {
   readonly spriteRenderer: SpriteRenderer;
   readonly keyboard: GameKeyboard;
   readonly score: PlayerScore;
-  readonly scenes: SceneSetup;
   readonly scene: SceneFrames;
   readonly frames: EntityFrames;
   readonly motion: EntityMotion;
@@ -137,7 +138,6 @@ export class GameComponents {
       roles: this.cast.roles,
       sheets: this.cast.sheets,
       interactions: this.cast.interactions,
-      names: this.cast.names,
       entities,
       shared: this.cast.shared,
       actors: this.actors,
@@ -167,14 +167,8 @@ export class GameComponents {
         spawns: this.spawns,
       },
     });
-    this.scenes = new SceneSetup({
-      camera: this.camera,
-      entities: this.entities,
-      renderer: this.renderer,
-      session: this.session,
-      stage: this.stage,
-    });
     this.background = new BackgroundWorld({
+      panoramas: options.panoramas,
       camera: this.camera,
       motion: this.motion,
       renderer: this.renderer,
@@ -189,5 +183,19 @@ export class GameComponents {
       room: this.entityAssets.room,
       motion: this.motion,
     });
+  }
+
+  /**
+   * Begins a screen on `ground`: no actors, the camera at rest at the street's start and its scroll
+   * released, then the renderer's own part (no street, no text). The status panel keeps what it shows.
+   */
+  beginScreen(ground: number): void {
+    for (const entity of this.entities.allSlots()) {
+      this.entities.free(entity);
+    }
+
+    this.camera.atRest();
+    this.stage.encounter.resumeScrolling();
+    this.renderer.beginScreen(ground);
   }
 }

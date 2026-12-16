@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { GameComponents } from '../dist/game/components.js';
-import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { tenthStreet } from '../dist/scenarios/street-ten.js';
 import { lurkerStreet } from '../dist/examples/lurker/street.js';
 import {
@@ -18,7 +18,7 @@ import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.
 
 const families = [...FAMILIES, lurkers];
 const streets = [
-  ...ORIGINAL_STREETS.map((original) =>
+  ...ORIGINAL_TEN.map((original) =>
     original === tenthStreet ? { ...tenthStreet, nextId: 11 } : original,
   ),
   lurkerStreet(lurker, 11, 1),

@@ -1,5 +1,4 @@
 import { GameParameters } from '../parameters.js';
-import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
 import { Ink } from '../rendering/palette.js';
 import { NAME_LENGTH, NameEntry } from './name-entry.js';
 import { highScoreHeadings, highScoreRows } from '../ui/screen-text.js';
@@ -66,7 +65,7 @@ export class HighScoreTable {
 export interface HighScoreServices {
   renderFrame(): Promise<void>;
   /** Loads the plain scene the table is drawn on: the colour. */
-  loadScene(color: number): void;
+  beginScreen(color: number): void;
   waitWithSceneUpdates(delay: number): Promise<FlowStep>;
   checkAttractExit(): Promise<FlowStep>;
   pollKey(): string | undefined;
@@ -195,7 +194,7 @@ export class HighScores {
     step: FlowStep;
     inserted: boolean;
   }> {
-    services.loadScene(SCENE_BACKGROUND_COLOR);
+    services.beginScreen(Ink.blue);
     this.drawHighScoreTable();
     const rank = score === undefined ? undefined : this.table.insert(score);
     const inserted = rank !== undefined;

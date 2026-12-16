@@ -6,8 +6,15 @@ import { RECORDED_KINDS, RECORDED_PRESETS } from './adapters/recorded/kind-numbe
 import { actorSpawns } from './adapters/shipped.mjs';
 
 test('stable kinds distinguish an actor identity from its original spawn presets', () => {
-  assert.deepEqual(Object.values(EntityKind).sort(), [...RECORDED_KINDS].sort());
-  assert.deepEqual(Object.values(SpawnPreset).sort(), [...RECORDED_PRESETS].sort());
+  // Every kind and preset of the original is still there under its name; the game may have more.
+  assert.deepEqual(
+    RECORDED_KINDS.filter((kind) => !Object.values(EntityKind).includes(kind)),
+    [],
+  );
+  assert.deepEqual(
+    RECORDED_PRESETS.filter((preset) => !Object.values(SpawnPreset).includes(preset)),
+    [],
+  );
   assert.equal(actorSpawns[SpawnPreset.MafiosoFromRight].role, EntityKind.Mafioso);
   assert.equal(actorSpawns[SpawnPreset.MafiosoFromLeft].role, EntityKind.Mafioso);
   assert.equal(actorSpawns[SpawnPreset.MafiosoFromRight].health, 3);

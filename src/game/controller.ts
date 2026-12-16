@@ -1,4 +1,5 @@
 import { type ActorFamily, FAMILIES } from './actors/families.js';
+import { Ink } from './rendering/palette.js';
 import { checkDrawable } from './actors/family-checks.js';
 import { AttractDemo } from './flow/attract-demo.js';
 import { StagePlay } from './flow/stage-play.js';
@@ -80,6 +81,7 @@ export class BadstrGame {
     this.components = new GameComponents(environment.randomInteger ?? randomInteger, {
       streets: environment.streets,
       families: environment.families,
+      panoramas: assets.panoramas,
     });
     checkDrawable(environment.families ?? FAMILIES);
     this.sprites = new Map([
@@ -99,7 +101,7 @@ export class BadstrGame {
     };
     this.highScores = {
       renderFrame: () => this.renderFrame(),
-      loadScene: (color) => this.components.scenes.loadSceneResourceAndResetViewport(color),
+      beginScreen: (color) => this.components.beginScreen(color),
       waitWithSceneUpdates: (delay) => this.waitWithSceneUpdates(delay),
       checkAttractExit: () => this.attract.checkExit(),
       pollKey: () => this.pollKey(),
@@ -244,10 +246,11 @@ export class BadstrGame {
   async runSessionLoop(): Promise<void> {
     const state = this.components;
 
-    this.prepareSessionScreen();
+    this.prepareFirstMenu();
 
     for (;;) {
       state.renderer.response.clear();
+      state.beginScreen(Ink.blue);
       state.renderer.response.holdStreetEdge();
       state.hud.resetClockFlash();
       state.audio.playMusic();
@@ -262,14 +265,17 @@ export class BadstrGame {
     }
   }
 
-  private prepareSessionScreen(): void {
+  /**
+   * The first menu stands under the status panel of a new game for one player: full lives, no points,
+   * the best score. Every later menu has the panel the game or the demo before it left.
+   */
+  private prepareFirstMenu(): void {
     const state = this.components;
 
-    state.scenes.prepareStageBackdrop();
+    state.beginScreen(Ink.blue);
     state.renderer.response.holdStreetEdge();
+    state.renderer.hudShown.reset();
     state.session.offerOpeningStreets();
-    state.session.playGame(1);
-    state.scenes.initializeSceneResourceAndHudTemplate();
-    state.match.startGame(state.session.mode);
+    state.match.startGame({ kind: 'players', count: 1 });
   }
 }

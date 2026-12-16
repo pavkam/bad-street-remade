@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { setScrollGate } from './adapters/engine-views.mjs';
 import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
 import { EntityKind } from '../dist/game/entities/kinds.js';
@@ -184,11 +185,14 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
 test('a pending hit draws four samples on each scenery command, in shared combat RNG order', () => {
   const bounds = [];
   const game = withSceneryDraws(
-    new GameComponents((limit) => {
-      bounds.push(limit);
+    new GameComponents(
+      (limit) => {
+        bounds.push(limit);
 
-      return (bounds.length * 7 + 9) % limit;
-    }),
+        return (bounds.length * 7 + 9) % limit;
+      },
+      { panoramas: BUNDLED_ARTWORK.panoramas },
+    ),
   );
 
   game.session.active.streetId = 1;

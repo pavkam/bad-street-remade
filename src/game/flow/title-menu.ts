@@ -13,7 +13,10 @@ type TitleMenuContext = Pick<
   BadstrGame,
   'boundary' | 'pollKey' | 'readFire' | 'renderFramesFor'
 > & {
-  readonly components: Pick<GameComponents, 'session' | 'input' | 'scenes' | 'renderer' | 'hud'>;
+  readonly components: Pick<
+    GameComponents,
+    'session' | 'input' | 'renderer' | 'hud' | 'beginScreen'
+  >;
 };
 
 /** The title menu: choose the street, the number of players and the controls, or idle into the demo. */
@@ -40,7 +43,7 @@ export class TitleMenu {
     state.session.playGame(this.players);
 
     state.session.selectStartingStage(this.street);
-    state.scenes.prepareStageBackdrop();
+    state.beginScreen(Ink.blue);
     state.hud.showHighScoreLeader();
 
     for (;;) {

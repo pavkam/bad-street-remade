@@ -135,28 +135,14 @@ export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
   // The panel was drawn for `previous` (the recordings kept it apart from the followed actor): it is framed
   // exactly when there was one. The old fields could also hold a previous slot on a panel that was never
   // framed (11 of the 216 cases of opponentPanelVisible); no play reaches that. After the constructor the
-  // followed actor and the previous one are slot 0 with no frame, and prepareSessionScreen's startGame
-  // (session.playGame(1) first, so not the demo) clears both before any update can run; so does every
+  // followed actor and the previous one are slot 0 with no frame, and prepareFirstMenu's startGame
+  // (for one player, so not the demo) clears both before any update can run; so does every
   // startGame after the menu (a game after the demo, a new game after game over). The demo never updates the
   // panel (stage-play skips it), and a two-player hand-over runs no startGame: the panel keeps what the
   // last update left, which is framed or cleared. Proof of the digest: this probe on 917080f5, the code
   // before the previous slot went, gives the same digest as the code after.
   hud.game.renderer.hudShown.opponentGauge = previous === 255 ? undefined : 10;
   hud.opponentCountdown = countdown;
-}
-
-/** The panel as the recordings name it: framed once an opponent's label and gauge frame are shown. */
-export function opponentPanelState(hud) {
-  return hud.game.renderer.hudShown.opponentGauge !== undefined ? 'framed' : 'blank';
-}
-
-export function opponentPanelOf(hud) {
-  return [
-    hud.opponent?.slot ?? 255,
-    hud.game.renderer.hudShown.opponentGauge !== undefined ? (hud.opponent?.slot ?? 255) : 255,
-    hud.game.renderer.hudShown.opponentGauge === undefined,
-    hud.opponentCountdown,
-  ];
 }
 
 // The stage clock's cells under the names the pins and tests use; the clock object holds them.

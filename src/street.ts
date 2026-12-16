@@ -24,6 +24,21 @@ export function* arriveAt(
   scene.triggerEnemyTimeouts(leaving);
 }
 
+/**
+ * A checkpoint fight: the street stops scrolling, one guard steps in, and the fight lasts until
+ * every enemy of the guard's kind is beaten. The caller decides what happens just before (which
+ * leftovers time out) and just after (when scrolling resumes; the engine earns the checkpoint).
+ */
+export function* fightCheckpointGuard(
+  scene: EncounterScene,
+  guard: EnemyCast,
+  labels: { guard: string; cleared: string },
+): ScriptSequence<boolean> {
+  scene.pauseScrolling();
+  yield scene.spawn(guard, labels.guard);
+  yield scene.waitForEnemies(guard, labels.cleared);
+}
+
 /*
  * How enemies come onto the street, the same on every street. They name the side an enemy enters
  * from and how it then moves; an enemy without a side (a scalper, a bulldog) takes only the move.

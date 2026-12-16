@@ -6,7 +6,7 @@
 // the game once wrote them (a spawn, a change of size, a leave, a reset) and read where it once read them
 // (the prepared picture), and lets a pin write an owner of its own.
 import { EntityAssets } from '../../../dist/game/entities/assets.js';
-import { SceneSetup } from '../../../dist/game/rendering/scene/setup.js';
+import { SceneRenderer } from '../../../dist/game/rendering/scene/renderer.js';
 import { artworkCellTile, EdgeMaskTiles } from '../../../dist/game/rendering/scene/edge-mask.js';
 import { SIZE_MEASURES } from '../../../dist/game/entities/street-room.js';
 
@@ -137,12 +137,12 @@ EntityAssets.prototype.resetEntityPool = function (...args) {
   return reset.apply(this, args);
 };
 
-const clear = SceneSetup.prototype.clearActorAndArtworkOwners;
+const begin = SceneRenderer.prototype.beginScreen;
 
-SceneSetup.prototype.clearActorAndArtworkOwners = function (...args) {
-  forget(this.game.renderer.edgeMask);
+SceneRenderer.prototype.beginScreen = function (...args) {
+  forget(this.edgeMask);
 
-  return clear.apply(this, args);
+  return begin.apply(this, args);
 };
 
 function forget(edgeMask) {

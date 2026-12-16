@@ -851,12 +851,28 @@ if (missing.length > 0) {
 
 const all = everything.filter((scenario) => !notPlayed.has(scenario.id));
 const differing = [];
+/**
+ * Where the old build stops and the game plays on: a blow reads the width of a linked actor that has
+ * left (a bomb after its blast, a freed slot). The original reads the byte that stays in the slot; the
+ * old build threw, the game answers the last width (9a07b022, Actor.linkedWidth). Such a run is compared
+ * up to the stop, and counted.
+ */
+const OLD_BUILD_STOP = 'THROW The actor holds no artwork';
+let stoppedOld = 0;
+
+/** Whether two runs agree: in every update, or in every update before the old build's known stop. */
+function agree(before, after) {
+  if (before.at(-1) !== OLD_BUILD_STOP || after.at(-1) === OLD_BUILD_STOP) {
+    return JSON.stringify(before) === JSON.stringify(after);
+  }
+
+  stoppedOld++;
+
+  return JSON.stringify(before.slice(0, -1)) === JSON.stringify(after.slice(0, before.length - 1));
+}
 
 for (const scenario of all) {
-  if (
-    JSON.stringify(runOn(oldBuild, scenario, false)) !==
-    JSON.stringify(runOn(newBuild, scenario, false))
-  ) {
+  if (!agree(runOn(oldBuild, scenario, false), runOn(newBuild, scenario, false))) {
     differing.push(scenario);
   }
 }
@@ -885,5 +901,6 @@ if (droppedFields.size > 0) {
 }
 
 console.log(`not played: ${notPlayed.size}`);
+console.log(`compared up to the old build's stop (a linked actor that has left): ${stoppedOld}`);
 console.log(`${all.length} scenarios, ${differing.length} differ`);
 process.exitCode = differing.length > 0 ? 1 : 0;
