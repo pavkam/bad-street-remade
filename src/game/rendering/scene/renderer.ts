@@ -66,8 +66,6 @@ export class SceneRenderer {
   /** The frame shake the game requests, with the street-edge latch (see `HitResponse`). */
   readonly response = new HitResponse();
 
-  /** Whether the scene draws at all; the session turns it on once the HUD template is built. */
-  renderingEnabled = false;
   /**
    * Whether the street prop is drawn with doubled lines. A session and a prop's arrival set it; an
    * impact effect clears it, so the prop is drawn with single lines until the next set.

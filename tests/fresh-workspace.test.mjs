@@ -21,7 +21,6 @@ const DEAD_VALUES = ['camera.phaseUnits', 'renderer.backgroundColor'];
 function builtGame() {
   const game = new GameComponents(() => 0);
 
-  game.renderer.renderingEnabled = false;
   game.scenes.prepareStageBackdrop();
 
   return game;
