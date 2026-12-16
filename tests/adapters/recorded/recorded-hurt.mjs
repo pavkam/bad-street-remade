@@ -2,6 +2,8 @@
 // doubles the number in one byte before indexing the table), so each now states that box as its own.
 // The tables were recorded with the boxes the original authored for those poses, which no code read;
 // this puts them back for the pins, keyed by the sheet's folder and the pose's name.
+import { recordedPoseName } from './pose-order.mjs';
+
 const RECORDED_UNREAD_HURT = {
   'invisible-scalper/BlankF': { near: 5, far: 17, floor: 12, ceiling: 20 },
   'invisible-scalper/BlankG': { near: 5, far: 17, floor: 12, ceiling: 40 },
@@ -50,7 +52,7 @@ export function inRecordedUnits(pose) {
 
 /** The pose as the tables recorded it: with the hurt box authored for it, not the one it is hit by. */
 export function recordedHurt(sheet, name, pose) {
-  const hurt = RECORDED_UNREAD_HURT[`${sheet.folder}/${name}`];
+  const hurt = RECORDED_UNREAD_HURT[`${sheet.folder}/${recordedPoseName(sheet.folder, name)}`];
   const recorded = inRecordedUnits(pose);
 
   return hurt === undefined ? recorded : { ...recorded, hurt };

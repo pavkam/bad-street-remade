@@ -1,3 +1,4 @@
+import { CGA_PALETTE_ENTRIES } from './cga-ink.js';
 import { requiredAt } from '../encoding.js';
 import {
   CGA_COLOURS,
@@ -29,13 +30,6 @@ function rgbaOf({ red, green, blue }: Colour): number[] {
 const RGBA_COLORS = CGA_COLOURS.map(rgbaOf);
 
 const EGA_COLORS = EGA_COLOURS.map(rgbaOf);
-
-/**
- * The entries of the sixteen-colour table that the three non-background CGA colours show in each
- * palette selection; the intense bit moves all three up by eight.
- */
-const CGA_PALETTE_ONE_ENTRIES = [3, 5, 7] as const;
-const CGA_PALETTE_ZERO_ENTRIES = [2, 4, 6] as const;
 
 /** Map every palette index of a picture to its colour. */
 function paintPicture(
@@ -83,7 +77,7 @@ export function decodeCgaFrame(
   const bright = palette & CGA_PALETTE_BRIGHT ? INTENSE_OFFSET : 0;
   const colors = [
     background,
-    ...(palette & CGA_PALETTE_SELECTION ? CGA_PALETTE_ONE_ENTRIES : CGA_PALETTE_ZERO_ENTRIES).map(
+    ...(palette & CGA_PALETTE_SELECTION ? CGA_PALETTE_ENTRIES.one : CGA_PALETTE_ENTRIES.zero).map(
       (entry) => entry + bright,
     ),
   ].map((index) => requiredAt(RGBA_COLORS, index));

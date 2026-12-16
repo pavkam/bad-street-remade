@@ -305,6 +305,21 @@ function withRemovedMoves(authored, removed) {
   );
 }
 
+/** The player's table ends with the held guard, which the game no longer has (held-guard.mjs). */
+async function withHeldGuard(moves) {
+  const { step } = await import('../../../dist/game/actors/shared/frames.js');
+  const { actorPoses } = await import('../../../dist/game/actors/sheets.js');
+  const poses = actorPoses[EntityKind.Player].poses;
+
+  return {
+    ...moves,
+    heldGuard: {
+      duck: { frame: step(poses.GuardBent, { hold: 2 }), shiftBefore: -20 },
+      ready: { frame: step(poses.Ready), shiftBefore: 20 },
+    },
+  };
+}
+
 export async function legacyMoves(module) {
   const { export: exportName, keys } = LEGACY_MOVES[module];
   const ownerKind = OWNER_KINDS[module];
@@ -315,7 +330,7 @@ export async function legacyMoves(module) {
   const moves = await withRecordedTuning(
     module,
     module === 'player/moves'
-      ? withRemovedMoves(authored, (await removedMoves()).player)
+      ? await withHeldGuard(withRemovedMoves(authored, (await removedMoves()).player))
       : authored,
   );
 
@@ -375,4 +390,26 @@ export function legacyMoveName(modulePath, key) {
   const module = modulePath.replace(/^game\/actors\//, '').replace(/\.js$/, '');
 
   return LEGACY_MOVES[module]?.keys[key] ?? key;
+}
+
+// The shared transformed-hit table named its fight cloud parts "curl" things before the cloud was
+// named; the pin hashes them under those names, in their places.
+const RECORDED_FIGHT_CLOUD_KEYS = {
+  fightCloudShift: 'curlShift',
+  fightCloudVariant: 'curledVariant',
+  enterFightCloud: 'curlUp',
+  spinInFightCloud: 'curlSpin',
+};
+
+/** The shared combat moves with the transformed hit's fight cloud keys under their recorded names. */
+export function recordedCombatMoves(combat) {
+  return {
+    ...combat,
+    transformedHitReaction: Object.fromEntries(
+      Object.entries(combat.transformedHitReaction).map(([key, value]) => [
+        RECORDED_FIGHT_CLOUD_KEYS[key] ?? key,
+        value,
+      ]),
+    ),
+  };
 }

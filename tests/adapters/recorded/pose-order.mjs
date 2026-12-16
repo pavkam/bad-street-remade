@@ -55,10 +55,10 @@ export const RECORDED_POSE_ORDER = {
     'KnifeRetracted',
     'BladeOverhead',
     'StrikeRecover',
-    'CurledForward',
-    'CurledSide',
-    'CurledBack',
-    'CurledLow',
+    'FightCloudLimbLeft',
+    'FightCloudLimbBelow',
+    'FightCloudLimbRight',
+    'FightCloudLimbTop',
   ],
   [EntityKind.BasketBaller]: [
     'DribbleAtHip',
@@ -84,7 +84,7 @@ export const RECORDED_POSE_ORDER = {
     'PurseRaised',
     'Head',
     'PurseDrawn',
-    'Blank',
+    'Hidden',
   ],
   [EntityKind.Gorilla]: [
     'KnuckleStand',
@@ -107,20 +107,20 @@ export const RECORDED_POSE_ORDER = {
     'Bark',
     'CrouchTurn',
     'FaceFront',
-    'Blank',
+    'Hidden',
   ],
   [EntityKind.KarateGuy]: [
     'RollSide',
     'RollTucked',
     'RollFront',
-    'Blank',
+    'Hidden',
     'Standing',
     'Grounded',
-    'Followup',
+    'ThrowCrouch',
     'Block',
     'Strike',
   ],
-  [EntityKind.GorillaAttack]: ['ArmFirst', 'ArmSecond', 'Banana'],
+  [EntityKind.GorillaAttack]: ['ArmLevel', 'ArmRaised', 'Banana'],
   [EntityKind.GrannyPurse]: ['Purse'],
   [EntityKind.KarateHands]: ['Diagonal', 'Horizontal'],
   [EntityKind.Basketball]: ['Ball'],
@@ -153,19 +153,31 @@ export const RECORDED_POSE_ORDER = {
     'BlankI',
   ],
   [EntityKind.FlyingHeart]: ['Winged', 'Heart'],
-  [EntityKind.InvisibleProjectile]: ['Blank'],
+  [EntityKind.InvisibleProjectile]: ['Hidden'],
   [EntityKind.Scalper]: ['WalkUpright', 'WalkWide', 'WalkForward', 'OpenCoat'],
   [EntityKind.Bomb]: ['FuseFirst', 'FuseSecond', 'Explosion'],
 };
 
 // The recordings name the invisible scalper's first four poses by their place in its sheet; the game
-// names them for the visible scalper's poses they stand for (tests/fixtures/actor-poses.json keeps
-// the recorded names).
+// names them for the visible scalper's poses they stand for, and the empty pose of four families is
+// Hidden (tests/fixtures/actor-poses.json keeps the recorded names).
 const RECORDED_POSE_NAMES = {
   [`${EntityKind.InvisibleScalper}/WalkUpright`]: 'BlankA',
   [`${EntityKind.InvisibleScalper}/WalkWide`]: 'BlankB',
   [`${EntityKind.InvisibleScalper}/WalkForward`]: 'BlankC',
   [`${EntityKind.InvisibleScalper}/OpenCoat`]: 'BlankD',
+  [`${EntityKind.Mafioso}/FightCloudLimbLeft`]: 'CurledForward',
+  [`${EntityKind.Mafioso}/FightCloudLimbBelow`]: 'CurledSide',
+  [`${EntityKind.Mafioso}/FightCloudLimbRight`]: 'CurledBack',
+  [`${EntityKind.Mafioso}/FightCloudLimbTop`]: 'CurledLow',
+  [`${EntityKind.GorillaAttack}/ArmLevel`]: 'ArmFirst',
+  [`${EntityKind.GorillaAttack}/ArmRaised`]: 'ArmSecond',
+  [`${EntityKind.KarateGuy}/ThrowCrouch`]: 'Followup',
+  // The empty pose of four families, which the recordings call Blank.
+  [`${EntityKind.Bulldog}/Hidden`]: 'Blank',
+  [`${EntityKind.Granny}/Hidden`]: 'Blank',
+  [`${EntityKind.KarateGuy}/Hidden`]: 'Blank',
+  [`${EntityKind.InvisibleProjectile}/Hidden`]: 'Blank',
 };
 
 /** The name a pose has in the recordings and their pins. */

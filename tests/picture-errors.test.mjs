@@ -74,7 +74,7 @@ const PALETTE = 54;
 test('the undamaged copy builds, and builds the artwork the game ships', async () => {
   const built = await builtWith(FIRST_SPRITE);
 
-  assert.equal(Object.keys(built.sprites).length, 121);
+  assert.equal(Object.keys(built.sprites).length, 120);
   assert.equal(built.glyphs.length, 47);
 });
 
@@ -99,7 +99,7 @@ test('a pixel that names a colour the palette does not have is refused with its 
 
 test('a sprite picture with a palette of the wrong size is refused with its name', () =>
   refuses(
-    'sprites/blank.bmp',
+    FIRST_SPRITE,
     (bytes) => {
       const bitmap = decodeIndexedBitmap(bytes, 'x');
 

@@ -1,6 +1,6 @@
 import { EntityKind } from '../../entities/kinds.js';
 import { Band, body, Span, UNTOUCHABLE } from '../shared/bodies.js';
-import { BLANK_PICTURE, poseSheet } from '../shared/pose-sheet.js';
+import { NO_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 
 /** The KarateGuy's poses. */
 export const sheet = poseSheet(
@@ -9,14 +9,14 @@ export const sheet = poseSheet(
     RollSide: { anchor: 48, hurt: body(Span.broad, Band.low) },
     RollTucked: { anchor: 48, hurt: body(Span.broad, Band.low) },
     RollFront: { anchor: 48, hurt: body(Span.broad, Band.low) },
-    Blank: {
+    Hidden: {
       anchor: 48,
       hurt: body(Span.broad, Band.low),
-      picture: BLANK_PICTURE,
+      picture: NO_PICTURE,
     },
     Standing: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 2 },
     Grounded: { anchor: 48, hurt: body(Span.broad, Band.low) },
-    Followup: { anchor: 48, hurt: body(Span.broad, Band.standing), bottomInset: 16 },
+    ThrowCrouch: { anchor: 48, hurt: body(Span.broad, Band.standing), bottomInset: 16 },
     Block: { anchor: 48, hurt: body(Span.broad, Band.standing) },
     Strike: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 8 },
   },
@@ -26,7 +26,7 @@ export const sheet = poseSheet(
     walkThird: 'RollFront',
     recoil: 'Standing',
     grounded: 'Grounded',
-    reel: 'Followup',
+    reel: 'ThrowCrouch',
     head: 'Strike',
   },
 );

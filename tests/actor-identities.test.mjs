@@ -24,6 +24,7 @@ import {
   RECORDED_PRESETS,
 } from './adapters/recorded/kind-numbers.mjs';
 import { recordedFrame } from './adapters/recorded/recorded-poses.mjs';
+import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import { firstPoseName, localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
 
 const SpeechBubblePoses = actorPoses[EntityKind.SpeechBubble].poses;
@@ -151,8 +152,8 @@ test('speech and attack image labels retain their original frame correspondence'
   assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites).slice(101, 104),
     [
-      'sprites/gorilla-attack/arm-first.bmp',
-      'sprites/gorilla-attack/arm-second.bmp',
+      'sprites/gorilla-attack/arm-level.bmp',
+      'sprites/gorilla-attack/arm-raised.bmp',
       'sprites/gorilla-attack/banana.bmp',
     ].map(bitmapFile),
   );
@@ -204,7 +205,15 @@ test('all 142 named poses select their individual source image on the rendered f
 
     assert.equal(numberOfPose({ kind, name: firstPoseName(kind) }), frame, name);
 
-    for (const pose of Object.keys(sheet.poses)) {
+    for (const [pose] of recordedPoseEntries(kind, sheet)) {
+      // A pose the game no longer has holds its place in the recorded order and draws nothing.
+      if (!(pose in sheet.poses)) {
+        assert.equal(numberOfPose({ kind, name: pose }), frame, `${name}.${pose}`);
+        blanks.push(frame++);
+
+        continue;
+      }
+
       Object.assign(actor, { role: kind, selectedPose: sheet.poses[pose], poseChanged: true });
       game.frames.updateEntitySpriteFrames();
       const where = `${name}.${pose}`;
@@ -213,7 +222,7 @@ test('all 142 named poses select their individual source image on the rendered f
       assert.equal(recordedFrame(actor.shownPose), frame, where);
       assert.deepEqual(
         inPoseOrder(BUNDLED_ARTWORK.sprites)[frame],
-        bitmapFile(`sprites/${sheet.poses[pose].image}`),
+        bitmapFile(`sprites/${sheet.poses[pose].image ?? 'blank.bmp'}`),
         where,
       );
       const { width, height, pixels } = images[frame];

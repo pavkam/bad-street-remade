@@ -9,7 +9,7 @@ import { ASSET_VARIANTS } from './adapters/recorded/recorded-variants.mjs';
 // on its own sheet. A step that names a pose object shows that sheet's pose, so it is right only for
 // the one kind that owns the sheet; a table played by more kinds must name parts (reaction roles),
 // which each kind resolves on its own sheet. poseOf refuses a pose of another sheet except the
-// mafioso's curled poses, which every sheet borrows deliberately; this lists, for every move table,
+// fight cloud poses, which every sheet borrows deliberately; this lists, for every move table,
 // the kinds that play it and resolves every step for each.
 const K = EntityKind;
 const PLAYED_BY = {
@@ -77,14 +77,14 @@ for (const [module, played] of Object.entries(PLAYED_BY)) {
   });
 }
 
-test("the shared reactions name parts for fighters; a pose object is the player's own or a curled one", async () => {
+test("the shared reactions name parts for fighters; a pose object is the player's own or a fight cloud one", async () => {
   for (const name of SHARED) {
     const exports = await import(`../dist/game/actors/shared/${name}.js`);
 
     for (const tables of Object.values(exports).filter((value) => typeof value === 'object')) {
       for (const { pose } of stepsOf(tables)) {
         if (typeof pose !== 'string') {
-          const ownerOrCurled = [K.Player, K.Mafioso, K.Motorcyclist].some((kind) => {
+          const ownerOrFightCloud = [K.Player, K.Mafioso, K.Motorcyclist].some((kind) => {
             try {
               poseOf(pose, kind, SHIPPED_SHEETS);
 
@@ -94,7 +94,7 @@ test("the shared reactions name parts for fighters; a pose object is the player'
             }
           });
 
-          assert.ok(ownerOrCurled, `${name}: ${pose.image}`);
+          assert.ok(ownerOrFightCloud, `${name}: ${pose.image}`);
         }
       }
     }

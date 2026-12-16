@@ -39,8 +39,8 @@ export const sheet = poseSheet(
 
 /** The GorillaAttack's poses. */
 export const attackSheet = poseSheet('gorilla-attack', {
-  ArmFirst: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 6 },
-  ArmSecond: { anchor: 24, hurt: UNTOUCHABLE },
+  ArmLevel: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 6 },
+  ArmRaised: { anchor: 24, hurt: UNTOUCHABLE },
   Banana: {
     anchor: 24,
     hurt: UNTOUCHABLE,
