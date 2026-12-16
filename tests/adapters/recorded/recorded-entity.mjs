@@ -49,7 +49,6 @@ const STOPPED_HEADING = Symbol('the heading a recording gave an actor that is no
 const TO_BYTE = {
   assetVariant: variantNumber,
   previousAssetVariant: variantNumber,
-  retainedAssetVariant: variantNumber,
   // The side an opponent left through while off screen: 0 unset, 1 left, 255 right.
   boundaryState: (side) => lookup(BOUNDARY_SIDE_BYTES, side, 'boundary side'),
   // The original held one byte: 0 to 127 moved the actor (127 for good), 128 and up held it still.
@@ -89,7 +88,6 @@ const TO_BYTE = {
 const FROM_BYTE = {
   assetVariant: variantOf,
   previousAssetVariant: variantOf,
-  retainedAssetVariant: variantOf,
   boundaryState: (byte) => lookup(BOUNDARY_SIDE_NAMES, byte, 'boundary side byte'),
   role: (byte) => (byte === 255 ? undefined : kindOfNumber(byte)),
   descriptorKind: (byte) => presetOfNumber(byte),
@@ -119,6 +117,10 @@ const REMOVED_FIELDS = [
   'callbackParameter',
   'renderMode',
   'workspaceCell',
+  // The artwork before a transformation is carried by the transformation's own moves (#1037); the
+  // recordings held it as the retained variant, which only a transformation wrote and only its own
+  // restore read.
+  'untransformedArtwork',
 ];
 
 // Fields that were renamed: the recorded name and the record's current name.
@@ -129,7 +131,6 @@ const RENAMED = {
   descriptorKind: 'spawnPreset',
   assetVariant: 'artwork',
   previousAssetVariant: 'previousArtwork',
-  retainedAssetVariant: 'untransformedArtwork',
   motionPhase: 'motionUpdatesLeft',
   framePhase: 'poseChanged',
   boundaryState: 'offscreenSide',
@@ -199,7 +200,6 @@ const FIELD_ORDER = [
   'struckBy',
   'anchorShift',
   'strikerAnchorX',
-  'untransformedArtwork',
   'heightSnapshot',
 ];
 
