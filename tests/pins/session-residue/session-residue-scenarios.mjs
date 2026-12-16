@@ -306,8 +306,7 @@ function workspaceReset() {
       facing: 1,
       artwork: variantAt(3),
       motionUpdatesLeft: 4,
-      motionHeading: -1,
-      motionRate: 2,
+      motionSpeed: -2,
       actionMode: 4,
     });
     setRecordedHeightFrame(actor, 6);
@@ -347,8 +346,8 @@ function workspaceReset() {
       variantNumber(actor.artwork),
       recordedHeightFrame(actor),
       actor.motionUpdatesLeft,
-      actor.motionHeading === -1,
-      actor.motionRate,
+      actor.motionSpeed < 0,
+      Math.abs(actor.motionSpeed),
       actor.actionMode,
     ]),
     // The second is the original's register of the entity being advanced, 0 after a reset.

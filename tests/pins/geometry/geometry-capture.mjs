@@ -15,6 +15,8 @@ import {
   recordedEntity,
   setRecorded,
   setRecordedFrameDuration,
+  setRecordedMotion,
+  trackStoppedHeading,
 } from '../../adapters/recorded/recorded-entity.mjs';
 import { recordedLane, variantAt } from '../../adapters/recorded/recorded-variants.mjs';
 import { FLOOR_ROW, LANE_BAND_HEIGHT } from '../../../dist/game/entities/pool.js';
@@ -123,8 +125,9 @@ function randomizeEntities(game, random) {
     actor.artwork = variantAt(random(10));
     setRecordedHeightFrame(actor, pick(random, [0, 3, 12, 36, random(40)]));
     drawMotionPhase(actor, random);
-    actor.motionRate = random(3000);
-    setRecorded(actor, 'movingLeft', random(2) === 1);
+    const rate = random(3000);
+
+    setRecordedMotion(actor, rate, random(2) === 1);
     // A frame's duration is set together with its copy and only counts down from there, so the
     // copy equals the duration (the frame's first update) or is above it. The motion step reads
     // only whether they are equal, and a duration of 0 moves nothing either way, so 0 is drawn
@@ -252,6 +255,7 @@ export function captureGeometry() {
   const game = new GameComponents(() => 0);
 
   trackHitResponse(game);
+  trackStoppedHeading(game.motion, game.entities);
   const random = lcg(223);
   const chains = Object.fromEntries(
     Object.keys(ACTIONS).map((name) => [name, createHash('sha256')]),

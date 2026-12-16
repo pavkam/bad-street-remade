@@ -1,6 +1,6 @@
 import { type ActionSelection, Interruption, LinkedState, sameIdentity } from './action.js';
 import { type Actor, type ActorServices, type ActorUpdate, isDepleted } from './actor.js';
-import { ActorDirection, BoundaryMode, Facing, headingOf } from '../entities/motion-rules.js';
+import { BoundaryMode, Facing, headingOf } from '../entities/motion-rules.js';
 
 /**
  * The cycle every actor runs once per update: prepare the request, then advance the animation,
@@ -83,8 +83,7 @@ function startSelection(actor: Actor, selection: ActionSelection): boolean {
   }
 
   actor.setInterruption(selection.interruption);
-  actor.state.motionRate = 0;
-  actor.state.motionHeading = ActorDirection.Right;
+  actor.state.motionSpeed = 0;
   actor.state.linkedState = LinkedState.Idle;
   actor.state.boundaryMode = BoundaryMode.Offscreen;
   actor.state.motionUpdatesLeft = undefined;
