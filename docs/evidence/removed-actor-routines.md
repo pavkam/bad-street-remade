@@ -838,6 +838,10 @@ The inline modulo of `scrollActorsLeft` is `wrapPage` now: both give the same va
 
 Kept although the shipped poses never reach it: `measureFarAnchor` wraps its anchor, because the pose that is no pose (the original's frame FF, `UNINITIALIZED_POSE_GEOMETRY`, used while an entity's artwork changes) has anchor 384, which reads as 128; the probe's first reading said 96 at most and the pin (which draws that frame) showed it wrong.
 
+## The engine earns the restart points; a street's script no longer calls for them (#1280)
+
+Removed: `Encounter.advanceCheckpoint` and `Encounter.resumeAtNextCheckpoint` (and the two names in `EncounterScene`); the ten street scripts called one or the other as the last statement of every stretch but the last (sixteen calls, one fewer than the stretches of each street: two in streets 3, 4, 5, 8, 9 and 10, one in streets 1, 2, 6 and 7, checked before the change). Now `Encounter.execute` adds 1 to the active player's checkpoint when a stretch that is not the last ends, in the same update as before (the next stretch continues in that update), so a script cannot call it once too often or not at all. `resumeAtNextCheckpoint` also released the scroll gate: the scripts now call `resumeScrolling()` there. Trace of the writers of `active.checkpoint` (item 4 above is the only one that changed). Restore with `git show <the commit before>:src/game/streets/encounter.ts` and the street files.
+
 ## The vertical phase of a thrown piece is the piece's own (#1226)
 
 Removed: `EffectShared.verticalPhase` (the byte at 0x5a73 of the original's data, which the pool held as `verticalPhase`). Writers and readers, from the original and from `src`:

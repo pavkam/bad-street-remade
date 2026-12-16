@@ -128,7 +128,7 @@ a picture drawn twice as large (one pixel for one unit), 4 four times. The sheet
 and height from the bitmap's size (a size that is not a whole number of units is refused), and the
 authored numbers stay the same whatever the scale: `tests/hopper-enemy.test.mjs` plays the Hopper from
 its pictures drawn at 2x (`tests/assets/hopper-2x`) and gets the same game, update by update. The
-renderer draws artScale 1 only for now and refuses a sheet with another, with an error that names it.
+renderer draws artScale 1 only for now: the game refuses a family with another when it is built, with an error that names the kind and the picture.
 
 `poseSheet` turns each pose into one record, `{ image, anchor, hurt, drawn }`, in `actorPoses[kind].poses`.
 A pose is an object: `sheet.poses.WalkWide` is the mafioso's, with its picture, anchor, hurt box and drawn size. A step shows exactly that object, wherever the actor's own sheet is.
@@ -428,7 +428,7 @@ class BrawlerActor extends CombatantActor {
 A behaviour is a generator. Effects (`presentFrame`, `strike`, `loseStamina`, `award`, `face`,
 `alignLinkedAnchor`) are method calls, and the generator yields a scheduling signal: `presentFrame(frame)`
 shows a pose for its hold, `refresh()` hands control back to action selection, `remove()` frees the
-slot. `this.select(method, 'label', options)` builds an `ActionSelection`. The options are
+slot. A step that is called and not yielded does nothing, and a sequence that is called without `yield*` never runs: `npm run lint` reports both (`tools/eslint-rules/yield-script-steps.mjs`). `this.select(method, 'label', options)` builds an `ActionSelection`. The options are
 `allowsLinkedFollowup` and `facingOnRefresh` (see section 9). Per-spawn variants come from
 `SpawnBehavior`: `starts` lists them by name, and a start that needs a policy is `{ play, policy }` (`MafiosoActor.starts`). The action is recorded as `spawn:` and the name of the start (`spawn:default`, `spawn:fast-approach`).
 

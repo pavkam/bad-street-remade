@@ -77,7 +77,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     setScore(session.active, 0x99_9999);
     session.active.lives = 3;
     hud.showActivePlayerScore();
-    assert.equal(hud.showActivePlayerLives(), undefined);
+    hud.showActivePlayerLives();
     await sample('hidden score and lives');
 
     const player = entities.player;

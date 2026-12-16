@@ -75,7 +75,7 @@ export interface PlayerState {
   stageNumber: number;
 }
 /** A session is either the original attract sequence or a player session. */
-type SessionMode =
+export type SessionMode =
   | {
       kind: 'attract';
     }
@@ -150,11 +150,16 @@ export class PlayerSession {
 
   /**
    * A game, or the demo, begins: every rule of a new game is here. A game starts with player one's
-   * turn and every player's lives full, the stage clock at zero, neither player's street started. The demo keeps the turn, the
-   * lives and the clock it had. Scores and checkpoints start over in both.
+   * turn and every player's lives full, the stage clock at zero. The demo plays the first street with
+   * what the last game left: its turn, its lives and its clock. In both, scores and checkpoints start
+   * over and neither player's street is started.
    */
-  startGame(): void {
-    if (this.mode.kind !== 'attract') {
+  startGame(mode: SessionMode): void {
+    this.mode = mode;
+
+    if (mode.kind === 'attract') {
+      this.active.streetId = FIRST_STREET;
+    } else {
       this.activePlayerOrdinal = PlayerOrdinal.First;
       this.clock.secondsRemaining = 0;
 
@@ -174,12 +179,6 @@ export class PlayerSession {
   /** A game of one or two players: the title menu offers this many, and a stage starts with them. */
   playGame(count: 1 | 2): void {
     this.mode = { kind: 'players', count };
-  }
-
-  /** The menu has idled long enough: the demo takes over, on the first street. */
-  enterDemo(): void {
-    this.mode = { kind: 'attract' };
-    this.active.streetId = FIRST_STREET;
   }
 
   switchPlayerState(): boolean {

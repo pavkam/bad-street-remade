@@ -28,7 +28,6 @@ export const firstStreet = street({
         yield scene.spawn(mafioso.cast, 'First opponent', fromRight);
         yield* arriveAt(scene, reinforcements);
         yield scene.spawn(mafioso.cast, 'Reinforcement', fromRight);
-        scene.resumeAtNextCheckpoint();
       },
     },
     {
@@ -47,7 +46,7 @@ export const firstStreet = street({
 - **timeLimitSeconds** is the countdown when the street is entered, a whole number of seconds from 1 to 999; `street()` throws a `RangeError` for any other.
 - **enemyReach** is how near the player must be, in world units, before the shipped enemies act. **fastMomentum** is about the player: the running-jump momentum fades faster (`GameParameters.jump.momentumDecay`). **strikes** names the player's attacks here: a `family` and whether the player may `sweep`.
 - **panorama** names the picture under [`assets/graphics/panoramas`](../assets/graphics/panoramas); its width is the street's length in world columns.
-- **checkpoints** are the restart points in the order the player earns them. `at` says where one lies along the street, in percent of its length like every landmark (left out at the opening, which lies at 0); `timePenaltySeconds` is taken off the time limit when a stage starts there (left out: 0); `gate` says where the end gate holds the picture when it is not the street's end. A stage that starts at checkpoint _n_ plays the stretches from _n_ on.
+- **checkpoints** are the restart points in the order the player earns them. `at` says where one lies along the street, in percent of its length like every landmark (left out at the opening, which lies at 0); `timePenaltySeconds` is taken off the time limit when a stage starts there (left out: 0); `gate` says where the end gate holds the picture when it is not the street's end; `patch` names the manifest entry whose rectangle the picture shows redrawn from there on (left out: the opening as it is). A stage that starts at checkpoint _n_ plays the stretches from _n_ on; the engine earns the next restart point when a stretch ends (the last stretch earns none), so a stretch holds no call for it.
 
 A position is a percent of the street's length with two decimals; the engine turns it into the nearest column (`columnAt` in [encounter.ts](../src/game/streets/encounter.ts)), so two decimals reach every original column. Write each one as a constant of its own above the street.
 
@@ -65,21 +64,21 @@ A stretch is a generator over the scene; it yields scheduling signals and perfor
 | `do { ... } while (yield repeatWhileEnemiesRemain(cast, label))` | A wave that repeats while an actor of that cast is alive.                                                                                                                                                     |
 | `yield waitForEnemies(cast, label)`                              | Waits until none of that cast is alive.                                                                                                                                                                       |
 | `pauseScrolling()` / `resumeScrolling()`                         | Hold the camera for a fight and release it (`fightCheckpointGuard` is a whole fight).                                                                                                                         |
-| `advanceCheckpoint()` / `resumeAtNextCheckpoint()`               | Earns the next restart point; the second also releases scrolling.                                                                                                                                             |
 | `triggerEnemyTimeouts(cast?)`                                    | Makes lingering enemies (all, or one cast) leave; the player and props are exempt.                                                                                                                            |
 
 The beats of [`src/street.ts`](../src/street.ts): `arriveAt(scene, landmark, leaving?)` waits for a landmark and lets what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling`. The player enters before the first stretch; the engine does it.
 
-A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five entities (the player among them) and the street has room for two enemies at once (a motorcyclist takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/gates/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped:
+A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five entities (the player among them) and the street has room for two enemies at once (a motorcyclist takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/gates/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped. Given the game's spawns it also refuses a spawn, wait or repeat that names a cast the game does not have (by street and label, as play would), and a stretch that makes no end in 10,000 calls (a loop that waits for a yes the check never gives). Run it on every new street:
 
 ```js
 import { checkStreetArtwork } from './tools/gates/artwork-check.mjs';
 import { FAMILIES } from './dist/game/actors/families.js';
-import { rolesOf } from './dist/game/actors/family-tables.js';
+import { rolesOf, spawnsOf } from './dist/game/actors/family-tables.js';
 
-const roles = rolesOf([...FAMILIES, myFamily]);
+const families = [...FAMILIES, myFamily];
+const roles = rolesOf(families);
 
-for (const finding of checkStreetArtwork(myStreet, (kind) => roles[kind])) {
+for (const finding of checkStreetArtwork(myStreet, (kind) => roles[kind], spawnsOf(families))) {
   console.log(finding.message);
 }
 ```
@@ -88,7 +87,7 @@ for (const finding of checkStreetArtwork(myStreet, (kind) => roles[kind])) {
 
 ## The picture
 
-A street draws one of the panoramas in [assets/graphics/panoramas](../assets/graphics/panoramas) by name; the shipped ten use five, and a street and the one five places later name the same one. A picture of your own is a PNG and a manifest there: [assets/README.md](../assets/README.md#add-a-panorama) lists the steps. The manifest's `entries` give the restart points' first and playable columns and an optional `patch`; the street states the same places in percent, and [tests/street-scenery.test.mjs](../tests/street-scenery.test.mjs) checks that the two agree for the shipped ten. The camera can scroll one column past the art where the original repeats the scenery (`SCENERY_LOOP_COLUMNS` in `panorama.ts`); a new street that scrolls past its art needs that period measured. [tools/artwork/README.md](../tools/artwork/README.md) explains how the originals were measured.
+A street draws one of the panoramas in [assets/graphics/panoramas](../assets/graphics/panoramas) by name; the shipped ten use five, and a street and the one five places later name the same one. A picture of your own is a PNG and a manifest there: [assets/README.md](../assets/README.md#add-a-panorama) lists the steps. The manifest's `entries` give the restart points' first and playable columns and an optional `patch` (a stretch that shows it names the entry, `patch: 'second-encounter'`, and a name the picture lacks is an error); the street states the same places in percent, and [tests/street-scenery.test.mjs](../tests/street-scenery.test.mjs) checks that the two agree for the shipped ten. The camera can scroll one column past the art where the original repeats the scenery (`SCENERY_LOOP_COLUMNS` in `panorama.ts`); a new street that scrolls past its art needs that period measured. [tools/artwork/README.md](../tools/artwork/README.md) explains how the originals were measured.
 
 ## Adding it
 

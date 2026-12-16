@@ -43,11 +43,12 @@ export const firstStreet = street({
         scene.pauseScrolling();
         yield scene.spawn(mafioso.cast, 'Checkpoint guard', rushFromRight);
         yield scene.waitForEnemies(mafioso.cast, 'Clear the checkpoint', fromRight);
-        scene.resumeAtNextCheckpoint();
+        scene.resumeScrolling();
       },
     },
     {
       at: 34.48,
+      patch: 'second-encounter',
       timePenaltySeconds: 30,
       *play(scene) {
         yield scene.spawn(mafioso.cast, 'First opponent after checkpoint', fromRight);

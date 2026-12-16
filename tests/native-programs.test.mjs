@@ -13,7 +13,7 @@ test('a full actor pool has no spawn capacity', () => {
     actor.standing = standingOf(ActorSize.Tall, 0);
   }
 
-  assert.equal(game.entities.findSpawnEntity(), undefined);
+  assert.equal(game.entities.lowestFreeEntityWithRoom(), undefined);
 });
 
 test('actor allocation selects the highest free slot', () => {
@@ -25,7 +25,7 @@ test('actor allocation selects the highest free slot', () => {
 
   for (const slot of [0, 2, 4]) {
     game.entities.items[slot].role = undefined;
-    assert.equal(game.entities.findFreeEntity(), game.entities.slot(slot));
+    assert.equal(game.entities.highestFreeEntity(), game.entities.slot(slot));
   }
 });
 

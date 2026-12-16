@@ -5,6 +5,7 @@ import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs'
 import { afterDeparture } from './pins/time-bonus/time-bonus-departures.mjs';
 import { nameTilesOf, scoreOf, setProgress, setScore } from './adapters/session-probe.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
+import { GameParameters } from '../dist/game/parameters.js';
 
 test(`two-player deaths hand control back with independent remaining lives`, async () => {
   let stageEntries = 0;
@@ -110,9 +111,9 @@ for (const cause of ['countdown', 'death', 'key']) {
     await runSession((name, game) => {
       const { session, entities } = game.components;
 
-      if (name === 'menu.ready') {
-        session.playerCount = 0;
-        game.keyboard.press('Digit4', '4');
+      // The menu is left idle: its next poll starts the demo.
+      if (name === 'menu.ready' && !finished) {
+        game.menu.idlePolls = GameParameters.menu.idlePollsBeforeDemo - 1;
       }
 
       if (name === 'stage.frame.after' && ++frames === 5) {
@@ -148,7 +149,7 @@ for (const recorded of bonusCases) {
       const { session } = game.components;
 
       if (name === 'menu.ready') {
-        session.playerCount = bonus.player;
+        game.menu.players = bonus.player;
         game.keyboard.press('Digit4', '4');
       }
 

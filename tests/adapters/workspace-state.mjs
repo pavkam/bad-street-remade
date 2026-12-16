@@ -102,7 +102,7 @@ export function workspaceStateOf(game) {
   // The fixtures recorded the edge mask as eight owner records; the adapter plays them.
   for (const key of Object.keys(out)) {
     // The text the screen shows is a record the recordings predate (they held its cells).
-    if (key.startsWith('renderer.edgeMask.') || key.startsWith('renderer.backdrop.')) {
+    if (key.startsWith('renderer.edgeMask.') || key.startsWith('renderer.shownText')) {
       delete out[key];
     }
   }
@@ -113,7 +113,9 @@ export function workspaceStateOf(game) {
     out[`renderer.ownerCells.${String(index)}.tile`] = record.tile;
   }
 
-  flatten(game.stage.encounter, 'stage', out, 0);
+  const { unavailableSpawn, scrollGate, finished } = game.stage.encounter;
+
+  flatten({ unavailableSpawn, scrollGate, finished }, 'stage', out, 0);
   // The opponent panel is derived from the previous slot (a getter), so the flatten does not see it.
   out['hud.opponentPanel'] = game.hud.opponent === undefined ? 'blank' : 'framed';
   out.actors = [0, 1, 2, 3, 4].map((slot) => game.actors.get(slot) !== undefined);

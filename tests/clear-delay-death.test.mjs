@@ -4,8 +4,8 @@
 // (tools/reference/observations/unlisted-restart-point.mjs).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { activeEncounter } from './adapters/engine-views.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
+import { setScrollGate } from './adapters/engine-views.mjs';
 import { stageOutcomeOf } from './adapters/session-probe.mjs';
 import { GameComponents } from '../dist/game/components.js';
 
@@ -36,8 +36,6 @@ async function loseALifeInTheClearDelay(street, checkpoint, wonAtFrame) {
         clock: session.clock.secondsRemaining,
         firstColumn: renderer.street.firstColumn,
       });
-      activeEncounter(stage).advanceCheckpoint();
-      seen.earned = session.active.checkpoint;
 
       return true;
     }
@@ -51,7 +49,7 @@ async function loseALifeInTheClearDelay(street, checkpoint, wonAtFrame) {
 
       if (frames >= wonAtFrame) {
         stage.encounter.finished = true;
-        stage.encounter.scrollGate = 'background-held';
+        setScrollGate(stage.encounter, 'background-held');
 
         for (const enemy of [...entities.enemies()]) {
           enemy.role = undefined;
@@ -77,8 +75,6 @@ for (const street of [5, 10]) {
       restartPoint: 2,
       clock: 80,
       firstColumn: 0,
-      // The checkpoint the opening earns is the street's own second one.
-      earned: 1,
     });
   });
 }
@@ -89,7 +85,7 @@ async function playerOneLosesALife(completion) {
   const { session } = game;
 
   session.playGame(2);
-  session.startGame();
+  session.startGame(session.mode);
   session.selectStartingStage(3);
   session.players.forEach((player) => {
     player.lives = 3;
