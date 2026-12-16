@@ -110,7 +110,7 @@ function randomizeEntities(game, random) {
       random(512),
       random(512),
     ]);
-    actor.xFraction = random(256);
+    actor.motion.fraction = random(256);
     actor.y = pick(random, [0, 41, 235, 236, random(256)]);
     actor.seen.projectedX = projectedFromPixels(
       pick(random, [0, 1, 63, 64, 190, 191, 192, 255, random(256)]),

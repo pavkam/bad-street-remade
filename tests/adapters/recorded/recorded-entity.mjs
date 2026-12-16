@@ -150,6 +150,11 @@ const PART_FIELDS = {
   struckBy: ['blow', 'by'],
   anchorShift: ['blow', 'anchorShift'],
   strikerAnchorX: ['blow', 'strikerAnchorX'],
+  xFraction: ['motion', 'fraction'],
+  motionUpdatesLeft: ['motion', 'updatesLeft'],
+  motionSpeed: ['motion', 'speed'],
+  frameDuration: ['shownFrame', 'updatesLeft'],
+  frameStarted: ['shownFrame', 'justStarted'],
 };
 
 // The record's fields in the order the recordings hold them, under the names the record had before
@@ -204,9 +209,14 @@ function flatRecord(entity) {
     return entity;
   }
 
-  const { seen, blow, timeout, ...rest } = entity;
+  const { seen, blow, timeout, motion, shownFrame, ...rest } = entity;
   const flat = {
     ...rest,
+    xFraction: motion.fraction,
+    motionUpdatesLeft: motion.updatesLeft,
+    motionSpeed: motion.speed,
+    frameDuration: shownFrame.updatesLeft,
+    frameStarted: shownFrame.justStarted,
     timeoutStepsLeft: timeout.stepsLeft,
     timedOut: timeout.passed,
     blowDirection: blow.direction,
@@ -276,7 +286,7 @@ export function recordedEntity(entity) {
     if (key === 'motionUpdatesLeft') {
       // One signed speed holds what the original kept as a heading flag and a rate, in that order after
       // the countdown. A stopped actor's heading is kept only by trackStoppedHeading.
-      const speed = entity.motionSpeed;
+      const speed = entity.motion.speed;
 
       copy.movingLeft = speed < 0 || (speed === 0 && entity[STOPPED_HEADING] === true);
       copy.motionRate = Math.abs(speed);
@@ -292,15 +302,15 @@ export function recordedEntity(entity) {
  * recordings only ever drew those two forms (see docs/removed-actor-routines.md).
  */
 export function recordedFrameDurationCopy(entity) {
-  return entity.frameStarted || entity.frameDuration === 0
-    ? entity.frameDuration
-    : entity.frameDuration + 1;
+  const { justStarted, updatesLeft } = entity.shownFrame;
+
+  return justStarted || updatesLeft === 0 ? updatesLeft : updatesLeft + 1;
 }
 
 /** Sets the frame's duration and its recorded copy: equal to it, or the duration plus one. */
 export function setRecordedFrameDuration(entity, duration, copy) {
-  entity.frameDuration = duration;
-  entity.frameStarted = copy === duration;
+  entity.shownFrame.updatesLeft = duration;
+  entity.shownFrame.justStarted = copy === duration;
 }
 
 /**
@@ -425,7 +435,7 @@ export function setRecorded(entity, field, byte) {
 
 /** Sets the motion as the original held it, a rate and a heading flag: one signed speed here. */
 export function setRecordedMotion(entity, rate, movingLeft) {
-  entity.motionSpeed = movingLeft ? -rate : rate;
+  entity.motion.speed = movingLeft ? -rate : rate;
   // A recording can hold a heading with no rate; only the test keeps it, the game has no use for it
   // (see trackStoppedHeading).
   entity[STOPPED_HEADING] = movingLeft;
@@ -448,8 +458,8 @@ export function trackStoppedHeading(motion, entities) {
   motion.stopEntityHorizontalMotion = (slot) => {
     const entity = entities.slot(slot);
 
-    if (entity.motionSpeed !== 0) {
-      entity[STOPPED_HEADING] = entity.motionSpeed < 0;
+    if (entity.motion.speed !== 0) {
+      entity[STOPPED_HEADING] = entity.motion.speed < 0;
     }
 
     stop(slot);
@@ -458,5 +468,5 @@ export function trackStoppedHeading(motion, entities) {
 
 /** The motion as the original held it: [the heading flag, the rate]. */
 export function recordedMotion(entity) {
-  return [entity.motionSpeed < 0, Math.abs(entity.motionSpeed)];
+  return [entity.motion.speed < 0, Math.abs(entity.motion.speed)];
 }

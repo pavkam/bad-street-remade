@@ -52,6 +52,32 @@ export interface Blow {
   direction: ActorDirection;
 }
 
+/** An actor's horizontal motion: how long it goes on, how fast, and the part of a unit it has not yet moved. */
+export interface Motion {
+  /** How many more updates the actor keeps moving on its own, or `MotionUpdates.Continuous`; undefined holds it still. */
+  updatesLeft: MotionUpdates;
+  /**
+   * The horizontal motion in progress, in 256ths of a world unit per update, negative to the left: the last speed
+   * frame's speed turned to the direction presented, 0 at every selection, turned by a street-edge
+   * turn. A launched actor copies it beside its creator's direction, so the two differ for such an
+   * actor (a speech bubble).
+   */
+  speed: number;
+  /** The fractional part of x, in 256ths of a world unit. */
+  fraction: number;
+}
+
+/** The frame an actor shows: how long is left of it and whether it has had an update yet. */
+export interface ShownFrame {
+  /** Updates left of the shown frame. */
+  updatesLeft: number;
+  /**
+   * Whether the shown frame is on its first update: set when a frame is presented, cleared by the
+   * first countdown or a reset. Motion moves the actor by the whole frame's distance then.
+   */
+  justStarted: boolean;
+}
+
 /** An actor's timer. */
 export interface Timeout {
   /**
@@ -132,8 +158,6 @@ export interface Entity {
   onFloorLine: boolean;
   /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
   spawnPreset: string | undefined;
-  /** The fractional part of x, in 256ths of a world unit. */
-  xFraction: number;
   /** What the last render step left of this entity: what the hits and placement read. */
   seen: Seen;
   /**
@@ -167,15 +191,8 @@ export interface Entity {
   boundaryMode: BoundaryMode;
   /** The side of the street the actor left through while off screen; undefined while it is on screen. */
   offscreenSide: OffscreenSide | undefined;
-  /** How many more updates the actor keeps moving on its own, or `MotionUpdates.Continuous`; undefined holds it still. */
-  motionUpdatesLeft: MotionUpdates;
-  /**
-   * The horizontal motion in progress, in 256ths of a world unit per update, negative to the left: the last speed
-   * frame's speed turned to the direction presented, 0 at every selection, turned by a street-edge
-   * turn. A launched actor copies it beside its creator's direction, so the two differ for such an
-   * actor (a speech bubble).
-   */
-  motionSpeed: number;
+  /** The actor's horizontal motion; see `Motion`. */
+  motion: Motion;
   /**
    * The pose the actor's script chose last; undefined for an actor that has chosen none. It stays
    * undefined (not the sheet's first pose) because the game plays on it: giving every new actor its
@@ -192,13 +209,8 @@ export interface Entity {
    * A new pose, a new facing and a height-lane artwork set it.
    */
   poseChanged: boolean;
-  /** Updates left of the shown frame. */
-  frameDuration: number;
-  /**
-   * Whether the shown frame is on its first update: set when a frame is presented, cleared by the
-   * first countdown or a reset. Motion moves the actor by the whole frame's distance then.
-   */
-  frameStarted: boolean;
+  /** The frame the actor shows; see `ShownFrame`. */
+  shownFrame: ShownFrame;
   /**
    * The artwork variant held before the last replacement; replaceAsset('previous') returns to it. It is
    * a field because actions that start after the borrowing one is gone read it, and after the fatty's
@@ -252,7 +264,6 @@ export class EntityPool {
     artwork: ArtworkVariant.TallLeft,
     onFloorLine: false,
     spawnPreset: undefined,
-    xFraction: 0,
     seen: { pose: INITIAL_POSE, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
     // A new entity shows frame 0, the first pose, as the original's did.
     shownPose: INITIAL_POSE,
@@ -264,12 +275,10 @@ export class EntityPool {
     target: undefined,
     boundaryMode: BoundaryMode.None,
     offscreenSide: undefined,
-    motionUpdatesLeft: 0,
-    motionSpeed: 0,
+    motion: { updatesLeft: 0, speed: 0, fraction: 0 },
     selectedPose: INITIAL_POSE,
     poseChanged: true,
-    frameDuration: 0,
-    frameStarted: false,
+    shownFrame: { updatesLeft: 0, justStarted: false },
     previousArtwork: ArtworkVariant.TallLeft,
     untransformedArtwork: ArtworkVariant.TallLeft,
   }));

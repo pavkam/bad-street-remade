@@ -168,10 +168,10 @@ export abstract class Actor {
 
   presentFrame(frame: ActorFrame): ScriptSignal {
     if (frame.motion === 'stop') {
-      this.state.motionUpdatesLeft = undefined;
+      this.state.motion.updatesLeft = undefined;
     } else if (frame.motion !== 'preserve') {
-      this.state.motionSpeed = toFractions(frame.motion.speed) * this.state.direction;
-      this.state.motionUpdatesLeft = MotionUpdates.Continuous;
+      this.state.motion.speed = toFractions(frame.motion.speed) * this.state.direction;
+      this.state.motion.updatesLeft = MotionUpdates.Continuous;
     }
 
     const { role } = this.state;
@@ -187,8 +187,8 @@ export abstract class Actor {
       this.state.poseChanged = true;
     }
 
-    this.state.frameDuration = frame.hold;
-    this.state.frameStarted = true;
+    this.state.shownFrame.updatesLeft = frame.hold;
+    this.state.shownFrame.justStarted = true;
 
     if (frame.verticalStep === 'ground') {
       const variant = this.state.artwork;
@@ -293,8 +293,8 @@ export abstract class Actor {
     created.actionLockTicks = NEW_ACTOR_LOCK_FRAMES;
     created.direction = this.state.direction;
     this.game.actors.create(free.slot).linkedTo(this.state);
-    created.motionUpdatesLeft = this.state.motionUpdatesLeft;
-    created.motionSpeed = this.state.motionSpeed;
+    created.motion.updatesLeft = this.state.motion.updatesLeft;
+    created.motion.speed = this.state.motion.speed;
     const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;
 
     created.facing = facing;
