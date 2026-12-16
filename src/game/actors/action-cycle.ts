@@ -36,14 +36,16 @@ export function prepareAction(actor: Actor): void {
 
 function requestLifecycleAction(actor: Actor): void {
   if (isDepleted(actor.state.health)) {
-    if (actor.control.death === 'immediate') {
+    if (actor.control.dying) {
       return;
     }
 
+    // An action that may not be broken in on is not broken by the death either: the death waits as
+    // the next action, and is asked for again each update until the action ends and starts it.
     const immediate = actor.state.actionMode < Interruption.ByNothing;
 
     actor.control.next = { selection: actor.deathResponse(), now: immediate };
-    actor.control.death = immediate ? 'immediate' : 'queued';
+    actor.control.dying = immediate;
 
     if (immediate) {
       return;
@@ -70,11 +72,11 @@ function startSelection(actor: Actor, selection: ActionSelection): boolean {
   if (
     isDepleted(actor.state.health) &&
     actor.state.actionMode < Interruption.ByNothing &&
-    actor.control.death !== 'immediate'
+    !actor.control.dying
   ) {
     // A depleted actor that may be interrupted dies instead of starting this action (the end of a combo
     // refreshes into the next action after the health ran out): the death is chosen from here on.
-    actor.control.death = 'immediate';
+    actor.control.dying = true;
 
     return false;
   }
