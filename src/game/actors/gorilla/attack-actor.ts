@@ -35,7 +35,7 @@ export class GorillaAttackActor extends EffectActor {
     this.state.doubledLines = false;
     const phase = this.chooseRandomHeightPhase();
 
-    this.copyLinkedMovementFacing();
+    this.copyPartnerMovementFacing();
     this.leaveAtScreenEdge(() => this.removeParticle());
 
     for (;;) {
@@ -62,6 +62,6 @@ export class GorillaAttackActor extends EffectActor {
   }
 
   shouldKeepSwinging(): boolean {
-    return this.game.shared.armsKeepSwinging || this.linkedCommandMatches();
+    return this.game.shared.armsKeepSwinging || this.partnerCommandMatches();
   }
 }

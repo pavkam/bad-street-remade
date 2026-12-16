@@ -109,8 +109,8 @@ export abstract class EffectActor extends Actor {
     return { ticksRemaining: recovery.ticksRemaining, finished: recovery.ticksRemaining === 0 };
   }
 
-  /** The motion heads the way the linked actor faces. */
-  copyLinkedMovementFacing(): void {
+  /** The motion heads the way the partner faces. */
+  copyPartnerMovementFacing(): void {
     this.state.motion.speed =
       Math.abs(this.state.motion.speed) * headingOf(partnerOf(this.state).facing);
   }

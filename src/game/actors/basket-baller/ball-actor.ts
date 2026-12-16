@@ -16,7 +16,7 @@ export class BasketballActor extends EffectActor {
 
     const phase = this.chooseRandomHeightPhase();
 
-    this.copyLinkedMovementFacing();
+    this.copyPartnerMovementFacing();
     this.leaveAtScreenEdge(() => this.removeParticle());
 
     // The ball keeps flying until it drops below the floor row or hits something.

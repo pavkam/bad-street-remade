@@ -35,11 +35,7 @@ test('projectile follow-ups use the linked target recovery policy for physical i
     player.control.lastSelection = player.readSelection({
       readHeldButtons: () => buttonsOf(buttons),
     });
-    assert.equal(
-      actor.linkedActorAllowsFollowup(),
-      buttons !== ControlButton.Down,
-      `input ${buttons}`,
-    );
+    assert.equal(actor.partnerAllowsFollowup(), buttons !== ControlButton.Down, `input ${buttons}`);
   }
 
   for (const impact of Object.values(Impact)) {
@@ -50,6 +46,6 @@ test('projectile follow-ups use the linked target recovery policy for physical i
     }
 
     player.control.lastSelection = response;
-    assert.equal(actor.linkedActorAllowsFollowup(), true, `impact ${impact}`);
+    assert.equal(actor.partnerAllowsFollowup(), true, `impact ${impact}`);
   }
 });

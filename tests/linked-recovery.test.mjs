@@ -53,7 +53,7 @@ function victimIn(impact) {
   return { actor, player, services, calls };
 }
 
-/** One update with the player's linked state at `state`: the reaction's test, then the response. */
+/** One update with the player's hold state at `state`: the reaction's test, then the response. */
 function update({ actor, player, services }, state) {
   player.holdState = state;
   actor.beforeFrame(services);

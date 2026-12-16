@@ -98,7 +98,7 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
 
   actor.face('attacker');
   yield actor.presentFrame(move.flinch);
-  actor.alignLinkedAnchor(move.alignPose);
+  actor.alignPartnerAnchor(move.alignPose);
   yield actor.presentFrame(move.crouch);
   actor.nudge(move.riseShift);
   yield actor.presentFrame(move.rise);

@@ -28,15 +28,15 @@ function* slamDown(
 export function* heldLiftReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.heldLiftReaction;
 
-  actor.react('always', () => !actor.linkedCommandMatches(), {
+  actor.react('always', () => !actor.partnerCommandMatches(), {
     create: () => finishLiftReaction(actor),
   });
   actor.face('attacker');
-  actor.alignLinkedAnchor(move.alignPose);
+  actor.alignPartnerAnchor(move.alignPose);
   yield actor.presentFrame(move.grabbed);
 
   if (actor.changeSize(move.heldSize)) {
-    actor.react('always', () => !actor.linkedCommandMatches(), {
+    actor.react('always', () => !actor.partnerCommandMatches(), {
       create: () => restoreLiftAsset(actor),
     });
     yield* actor.playSteps(move.lift);
@@ -82,7 +82,7 @@ export function* heldComboReaction(actor: CombatantActor): ActorSequence {
 
     do {
       actor.nudge(move.pullShift);
-      actor.alignLinkedAnchor(move.alignPose);
+      actor.alignPartnerAnchor(move.alignPose);
       yield actor.presentFrame(move.pulled);
       actor.nudge(move.pushShift);
       yield actor.presentFrame(move.pushed);
