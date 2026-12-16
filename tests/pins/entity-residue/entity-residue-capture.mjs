@@ -110,7 +110,7 @@ export function captureEntityResidue() {
   // full-field variant lists channels 4 to 7; the others end at a terminator or reach channels 8 to 15.
   const shortBanks = Array.from(
     { length: 10 },
-    (_, variant) => variantAt(variant)?.size === 'motorcyclist',
+    (_, variant) => variantAt(variant)?.size === 'both-places',
   );
 
   return {

@@ -127,7 +127,7 @@ export class EntityAssets {
    * Where the street has room for the requested size beside the actors now (`StreetRoom.ask`), after a
    * speech bubble has given way. A spawn that finds no room is dropped when its size is a walker (an
    * ordinary or tall enemy: the encounter goes on without it) and waits for room when it is not (the
-   * motorcyclist, a prop, a bubble); `SIZE_MEASURES` says which and why. Measured on the 88 recorded
+   * motorcyclist, a prop, a bubble); `SIZE_MEASURES` says which, with the reason. Measured on the 88 recorded
    * plays: 36 spawns are dropped, every one while the motorcyclist holds the street (28 ordinary, 8 tall).
    */
   askForRoom(request: RoomRequest, replacing?: Entity): RoomOutcome {
