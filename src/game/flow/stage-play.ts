@@ -9,10 +9,11 @@ import { EntityKind } from '../entities/kinds.js';
 import type { SceneColor } from '../rendering/palette.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
-import { drawScreenText } from '../rendering/tiles.js';
 import { EDGE_MASK } from '../rendering/scene/edge-mask.js';
 import { GameParameters } from '../parameters.js';
 import { screenText } from '../ui/screen-text.js';
+import { shownText } from '../ui/shown-text.js';
+import { Ink } from '../rendering/palette.js';
 
 /** What happens after a frame: play goes on, the stage restarts, or the game leaves for the demo or the menu. */
 export type LifecycleOutcome = 'continue' | 'restart-stage' | 'attract' | 'end-demo';
@@ -309,11 +310,11 @@ export class StagePlay {
 
   /** Show the stage-complete banner and the time bonus; 'to-menu' when a key skips the wait. */
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
-    drawScreenText(this.state, screenText.stageComplete);
+    this.state.renderer.shown.push(...shownText(this.state, screenText.stageComplete, Ink.yellow));
 
     if (this.state.session.clock.secondsRemaining !== 0) {
       this.state.hud.view.copyClockToTimeBonus();
-      drawScreenText(this.state, screenText.timeBonus);
+      this.state.renderer.shown.push(...shownText(this.state, screenText.timeBonus, Ink.yellow));
     }
 
     this.state.score.awardTimeBonus(this.state.session.clock.secondsRemaining, () =>
