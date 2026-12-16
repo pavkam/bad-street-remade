@@ -30,7 +30,7 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
   const game = new GameComponents({ randomInteger: () => 0 });
 
   game.session.mode = { kind: 'players', count: 1 };
-  game.session.activePlayerOrdinal = 1;
+  game.session.turn = 'first';
   game.session.active.streetId = 1;
   game.spawner.resetEntityPool();
   const spawn = (slot, preset) => game.spawner.spawn(game.entities.slot(slot), preset);

@@ -142,7 +142,7 @@ export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
   // panel (stage-play skips it), and a two-player hand-over runs no startGame: the panel keeps what the
   // last update left, which is framed or cleared. Proof of the digest: this probe on 917080f5, the code
   // before the previous slot went, gives the same digest as the code after.
-  hud.game.hudShown.opponentGauge = previous === 255 ? undefined : 10;
+  hud.opponentGauge = previous === 255 ? undefined : 10;
   hud.opponentCountdown = countdown;
 }
 
@@ -216,6 +216,22 @@ Object.defineProperty(PlayerSession.prototype, 'playerCount', {
   },
   set(count) {
     this.mode = count === 0 ? { kind: 'demo' } : { kind: 'players', count };
+  },
+});
+
+// Whose turn it is as the recordings number it: 0 nobody, 1 and 2 the players. The game names them.
+const TURNS = [undefined, 'first', 'second'];
+
+export const turnOfOrdinal = (ordinal) => TURNS[ordinal];
+export const ordinalOfTurn = (turn) => TURNS.indexOf(turn);
+
+Object.defineProperty(PlayerSession.prototype, 'activePlayerOrdinal', {
+  configurable: true,
+  get() {
+    return ordinalOfTurn(this.turn);
+  },
+  set(ordinal) {
+    this.turn = turnOfOrdinal(ordinal);
   },
 });
 
@@ -381,7 +397,7 @@ export function nameTilesOf(name) {
 
 // The leader's initials as stored characters (font tile + 47).
 export function leaderCharactersOf(hud) {
-  return fontTiles(hud.leaderName).map((tile) => tile + 47);
+  return fontTiles(hud.leaderInitials).map((tile) => tile + 47);
 }
 
 // The ASCII digits the stage panel shows for a player's stage number.

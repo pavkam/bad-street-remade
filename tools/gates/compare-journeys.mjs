@@ -218,7 +218,8 @@ function makeHand(context) {
           if (frames % 25 === 0) {
             hand.step('game over');
             session.active.lives = 1;
-            session.active.score = scores[session.activePlayerOrdinal] ?? 120;
+            session.active.score =
+              scores[session.activePlayerOrdinal ?? { first: 1, second: 2 }[session.turn]] ?? 120;
             entities.player.health = 0;
           }
         }

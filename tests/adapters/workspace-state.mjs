@@ -19,10 +19,6 @@ const SKIPPED = new Set([
   'instances',
   // The column the camera last composed the picture at; the recording kept it on the renderer.
   'pictureColumn',
-  // The HUD holds the tracked actors themselves; the recording numbers them by slot.
-  'opponent',
-  // The leader's initials the HUD keeps (the recordings held them in the labels, which are not part of this state).
-  'leaderName',
 ]);
 
 /** The renderer state that no longer exists: the composition's views, repaint rectangles, cache source and clip, and the profile of the two looks. */
@@ -84,7 +80,10 @@ export function workspaceStateOf(game) {
   out['cast.player.jumpMomentum'] = recordedJumpMomentum(game.entities);
   // The vertical phase is a local of the thrown piece now; the fixtures kept the last one chosen.
   out['cast.effect.verticalPhase'] = lastHeightPhase(game.cast.shared);
-  flatten(game.hud, 'hud', out, 0);
+  // Of the panel only its two countdowns and the followed actor were recorded, not what it shows.
+  const { warningCountdown, opponentCountdown } = game.hud;
+
+  flatten({ warningCountdown, opponentCountdown }, 'hud', out, 0);
   out['hud.opponentSlot'] = game.hud.opponent?.slot ?? null;
   // The recordings kept the actor the panel was drawn for; a fresh game's was the first slot.
   out['hud.previousOpponentSlot'] = game.hud.opponent?.slot ?? null;

@@ -1,6 +1,6 @@
 import { GameParameters } from './parameters.js';
 import type { ScorePlayer } from './audio/score-player.js';
-import { PlayerOrdinal, type PlayerSession } from './players.js';
+import type { PlayerSession } from './players.js';
 
 /**
  * A player's score: whole points, 0 to 999,999 (six decimal places on the panel).
@@ -60,7 +60,7 @@ interface ScoreResult {
 
 /** What scoring reads of the game: the players, and the sound sequence it requests. */
 interface PlayerScoreContext {
-  readonly session: Pick<PlayerSession, 'active' | 'activePlayerOrdinal'>;
+  readonly session: Pick<PlayerSession, 'active' | 'turn'>;
   readonly audio: Pick<ScorePlayer, 'playExtraLife'>;
 }
 
@@ -85,7 +85,7 @@ export class PlayerScore {
       earnedLife ||= bonusLife;
 
       // While it is nobody's turn (a demo before the first game) the count runs all its rounds.
-      if (!bonusLife || this.game.session.activePlayerOrdinal === PlayerOrdinal.None) {
+      if (!bonusLife || this.game.session.turn === undefined) {
         return 0;
       }
 

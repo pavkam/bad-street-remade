@@ -28,7 +28,7 @@ test('player switching exchanges complete records and preserves the original pro
 
   session.playerCount = 2;
   assert.deepEqual(session.mode, { kind: 'players', count: 2 });
-  session.activePlayerOrdinal = 1;
+  session.turn = 'first';
   Object.assign(session.active, {
     lives: 4,
     streetId: 2,

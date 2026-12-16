@@ -53,7 +53,7 @@ test('the scene setup after the session screen leaves the same state with or wit
   // A prop was drawn on doubled lines from the first scene on.
   game.entities.propDoubledLines = true;
   game.beginScreen();
-  game.hudShown.reset();
+  game.hud.reset();
 
   assert.deepEqual(workspaceStateOf(game), afterResetThenInit);
 });

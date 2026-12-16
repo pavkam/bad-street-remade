@@ -68,7 +68,7 @@ export interface ActorContext {
   /** Awarding score. */
   readonly score: Pick<PlayerScore, 'award'>;
   /** Which player is active, the street being played and the session mode. */
-  readonly session: Pick<PlayerSession, 'active' | 'activePlayerOrdinal' | 'isDemo' | 'street'>;
+  readonly session: Pick<PlayerSession, 'active' | 'turn' | 'isDemo' | 'street'>;
   /** The controls the player's actor reads. */
   readonly input: Pick<GameInput, 'controls' | 'poll'>;
   /** Who holds the buttons in the demo. */

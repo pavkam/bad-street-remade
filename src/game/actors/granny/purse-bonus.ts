@@ -1,4 +1,4 @@
-import { PlayerOrdinal } from '../../players.js';
+import type { PlayerName } from '../../players.js';
 
 /** The bonus counter grows to this many counts and no further. */
 const MAXIMUM_PROGRESS = 27;
@@ -28,11 +28,11 @@ export class PurseBonus {
     { progress: 0, lastSeen: 0 },
   ];
 
-  constructor(private readonly turn: () => PlayerOrdinal) {}
+  constructor(private readonly turn: () => PlayerName | undefined) {}
 
   /** The counts of one player; before a game starts (the demo) they are the first player's. */
-  of(ordinal: PlayerOrdinal): PurseCount {
-    return this.counts[ordinal === PlayerOrdinal.Second ? 1 : 0];
+  of(player: PlayerName | undefined): PurseCount {
+    return this.counts[player === 'second' ? 1 : 0];
   }
 
   /** The counts of the player whose turn it is. */
