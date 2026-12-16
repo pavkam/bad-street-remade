@@ -3,6 +3,7 @@ import type { ScorePlayer } from '../audio/score-player.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { GameInput } from '../input/controls.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
+import type { InvalidateTiles } from '../rendering/tiles.js';
 import type { StreetRegistry } from '../streets/registry.js';
 import { ScreenLabels } from '../ui/screen-labels.js';
 import { GameHud } from './hud.js';
@@ -17,6 +18,8 @@ export interface MatchParts {
   readonly renderer: SceneRenderer;
   readonly audio: ScorePlayer;
   readonly input: GameInput;
+  /** Marks tiles for redraw at the next scene frame (see `GameComponents.invalidateTiles`). */
+  readonly invalidate: InvalidateTiles;
 }
 
 /**
@@ -45,6 +48,7 @@ export class Match {
       session: this.players,
       input: parts.input,
       renderer: parts.renderer,
+      invalidate: parts.invalidate,
       labels: this.labels,
     });
     this.hud = new GameHud({
@@ -52,6 +56,7 @@ export class Match {
       session: this.players,
       entities: parts.entities,
       renderer: parts.renderer,
+      invalidate: parts.invalidate,
       highScores: this.highScores,
       labels: this.labels,
     });

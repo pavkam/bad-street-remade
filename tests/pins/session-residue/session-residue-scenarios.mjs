@@ -181,7 +181,8 @@ function opponentPanel() {
             setOpponentPanel(hud, { slot, previous, cleared, countdown });
             const invalidated = [];
 
-            hud.updateOpponentStaminaPanel((area) => invalidated.push(area));
+            game.invalidateTiles = (area) => invalidated.push(area);
+            hud.updateOpponentStaminaPanel();
             rows.push([
               liveMask,
               slot,

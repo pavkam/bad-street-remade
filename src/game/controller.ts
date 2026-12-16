@@ -85,13 +85,12 @@ export class BadstrGame {
     this.keyboard = this.components.keyboard;
     this.actions = this.components.actionFrames.createEntityActionServices({
       controls: this.keyboard,
-      redrawLives: () => this.components.hud.drawActivePlayerLives(this.invalidateTiles),
+      redrawLives: () => this.components.hud.drawActivePlayerLives(),
     });
     this.frameEnvironment = {
       present: () => environment.present(this.buffers.video, this.components.renderer.profile),
     };
     this.highScores = {
-      invalidate: this.invalidateTiles,
       renderFrame: () => this.renderFrame(),
       loadScene: (color) =>
         this.components.scenes.loadSceneResourceAndResetViewport(color, this.invalidateTiles),
@@ -108,10 +107,9 @@ export class BadstrGame {
     };
   }
 
-  // Dirty rectangles are accumulated here; rendering happens at the next scene frame.
+  /** Dirty rectangles accumulate in the components; rendering happens at the next scene frame. */
   readonly invalidateTiles: InvalidateTiles = (rectangle) => {
-    this.components.renderer.setCurrentRectangle(rectangle);
-    this.components.scene.includeCurrentRectangleInBounds(this.components.renderer.pendingBounds);
+    this.components.invalidateTiles(rectangle);
   };
 
   boundary(boundary: GameBoundary): void {
@@ -255,7 +253,7 @@ export class BadstrGame {
       state.hud.markTimerTileCellsDirty();
       state.audio.playMusic();
       await this.menu.run();
-      state.hud.initializePlayerSessionState(this.invalidateTiles);
+      state.hud.initializePlayerSessionState();
       await this.stagePlay.playStages();
     }
   }
@@ -272,6 +270,6 @@ export class BadstrGame {
     state.scenes.resetSceneRendererState();
     state.scenes.initializeSceneResourceAndHudTemplate(this.invalidateTiles);
     state.renderer.renderingEnabled = true;
-    state.hud.initializePlayerSessionState(this.invalidateTiles);
+    state.hud.initializePlayerSessionState();
   }
 }
