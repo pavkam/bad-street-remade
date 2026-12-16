@@ -162,6 +162,9 @@ export interface RoomRequest {
   readonly prefer?: Place | undefined;
 }
 
+/** A spot of the street a picture fills: the prop's, the player's, or the top row above a place. */
+export type Spot = 'prop' | 'player' | { readonly top: Place };
+
 /** Who stands where: all the room needs of an entity. */
 export interface Holder {
   readonly standing: Standing | undefined;
@@ -217,6 +220,24 @@ function inTheWay(first: Covered, second: Covered): boolean {
 export class StreetRoom<Held extends Holder = Entity> {
   constructor(private readonly holders: () => readonly Held[]) {}
 
+  /** The holder whose picture fills a spot of the street now, if any (the edge mask asks this per place). */
+  holderOf(spot: Spot): Held | undefined {
+    return this.holders().find(({ standing }) => {
+      if (standing === undefined) {
+        return false;
+      }
+
+      if (spot === 'prop' || spot === 'player') {
+        return standing.size === spot;
+      }
+
+      return (
+        SIZE_MEASURES[standing.size].usesRoom &&
+        coveredBy(standing.size, standing.place).top.includes(spot.top)
+      );
+    });
+  }
+
   /**
    * Where a request would stand beside the holders now, or who is in the way. A size that takes one
    * place tries the place asked for first, then the other. A holder named `replacing` is not in the way
@@ -251,30 +272,4 @@ export class StreetRoom<Held extends Holder = Entity> {
 
     return { standing: undefined, blockers };
   }
-}
-
-/**
- * The tile cells of the sprite pool whose owner anything reads, and which of them a standing holds.
- * The glyph 255 edge mask shows the tiles of cells 0 to 3 and 10 to 13, and cell 0's owner places the
- * prop's anchor. The renderer keeps one owner record for each of them, in this order.
- */
-export const EDGE_MASK_ARTWORK_CELLS = [0, 1, 2, 3, 10, 11, 12, 13] as const;
-
-/** The cells a standing's picture covers among `EDGE_MASK_ARTWORK_CELLS`: those of the top row above its places. */
-export function maskCellsOf({ size, place }: Standing): readonly number[] {
-  switch (size) {
-    case ActorSize.Prop:
-      return [0];
-    case ActorSize.Player:
-      return [1, 2, 3];
-    default:
-      return coveredBy(size, place).top.flatMap((above) => (above === 0 ? [10, 11] : [12, 13]));
-  }
-}
-
-/** The position of a cell's owner record, or undefined when nothing reads that cell. */
-export function ownerRecordSlot(cell: number): number | undefined {
-  const slot = (EDGE_MASK_ARTWORK_CELLS as readonly number[]).indexOf(cell);
-
-  return slot < 0 ? undefined : slot;
 }

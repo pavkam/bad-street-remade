@@ -8,8 +8,7 @@
  */
 import { Screen } from '../screen.js';
 import { HitResponse } from './hit-response.js';
-import { EDGE_MASK, TILE_PLANE_CELLS } from './edge-mask.js';
-import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/street-room.js';
+import { EDGE_MASK, EdgeMaskTiles, TILE_PLANE_CELLS } from './edge-mask.js';
 import { type DisplayProfile, Picture, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
 import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './panorama.js';
@@ -26,7 +25,6 @@ import type { SpriteRenderer } from '../sprites/renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { TileRectangle } from '../tiles.js';
 import {
-  type AssetTileOwner,
   type BackgroundSource,
   EMPTY_BOX,
   type EntityRenderView,
@@ -106,12 +104,8 @@ export class SceneRenderer {
    * impact effect clears it, so the prop is drawn with single lines until the next set.
    */
   propDoubledLines = false;
-  /** One record for each of EDGE_MASK_ARTWORK_CELLS, in that order. */
-  ownerCells: AssetTileOwner[] = EDGE_MASK_ARTWORK_CELLS.map(() => ({
-    savedOwner: 0,
-    owner: 0,
-    tile: 0,
-  }));
+  /** The tiles of the edge mask, and who held the prop. */
+  readonly edgeMask = new EdgeMaskTiles();
 
   /** An empty view has its box inverted (left > right, top > bottom) so any real box widens it. */
   entityViews: EntityRenderView[] = Array.from({ length: SPRITE_DRAW_ORDER.length }, (_, slot) => ({

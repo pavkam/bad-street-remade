@@ -30,17 +30,8 @@ function newGame() {
   return game;
 }
 
-/**
- * Gives a variant's cells to `owner`. The two variants the game no longer has (the lower band and the
- * three columns) are laid over their recorded tiles here; the others go through the game's rule.
- */
+/** Gives a variant's recorded cells to `owner`, as the game once did when an actor took it. */
 function assignOwner(game, variant, owner) {
-  if (variant !== 3 && variant !== 6) {
-    game.entityAssets.assignOwnerRecords(variantAt(variant), owner);
-
-    return;
-  }
-
   for (const { cell } of recordedCells(variant)) {
     const record = ownerCell(game, cell);
 
