@@ -6,7 +6,7 @@ import { LURKER_PRESET, lurkers, PEBBLE_KIND } from './adapters/lurker-family.mj
 
 const PEBBLE_PRESET = PEBBLE_KIND;
 
-import { SpawnPreset } from '../dist/game/actors/kinds.js';
+import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 
 // Impact, ActorSignal and SpawnBehavior are literal unions in the types (a family adds its names by
@@ -20,7 +20,7 @@ test('a declared start its class does not read stops', () => {
   const start = (family, behavior) => {
     const { game } = stage(family);
 
-    return game.spawner.spawn(game.entities.slot(2), PEBBLE_PRESET, behavior);
+    return game.spawner.spawn(game.entities.slot(2), game.spawns[PEBBLE_PRESET], behavior);
   };
 
   assert.throws(() => start(lurkers, 'other'), /The pebble has no start named 'other'/);
@@ -44,7 +44,7 @@ test('every shipped class stops on a declared start it does not read, naming its
     const { game } = startCast({ families, cast: [] });
 
     assert.throws(
-      () => game.spawner.spawn(game.entities.slot(2), preset, 'unread'),
+      () => game.spawner.spawn(game.entities.slot(2), game.spawns[preset], 'unread'),
       /has no start named 'unread'/,
       preset,
     );

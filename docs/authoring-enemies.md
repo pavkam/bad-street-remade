@@ -1,6 +1,6 @@
 # Authoring an enemy
 
-An enemy is data (sprite poses, moves, hits, a spawn preset) plus one behaviour class. Nothing in the
+An enemy is data (sprite poses, moves, hits, a spawn) plus one behaviour class. Nothing in the
 engine, renderer or entity pool changes. Two tests are the worked examples, and every snippet below is
 from the real code or from them:
 
@@ -22,9 +22,9 @@ first: what follows says what each part of it is.
   the player, the enemies on screen and the things they throw (a blade, a purse, a bubble) share them, so a
   scenario can only have four others alive at once, and a spawn that finds no free slot waits (see the streets guide).
 - **Kind.** The name of an entity's class of thing (`EntityKind`: `'mafioso'`, `'granny'`, a blade, ...). `Entity.role` holds it, undefined for a free slot.
-- **Family.** What a game registers: the kinds, spawn presets and hits that belong together (`ActorFamily`).
-- **Preset.** A named way to appear: a kind, its starting health and where it enters (`ActorSpawn`).
-  A scenario's **cast** (`EnemyCast`) names the presets it may use, one per **entry** side (`right`, `left`).
+- **Family.** What a game registers: the kinds, spawns and hits that belong together (`ActorFamily`).
+- **Spawn.** A way to appear: a kind, its starting health and where it enters (`ActorSpawn`).
+  A scenario's **cast** (`EnemyCast`) holds the spawns it may use, one per **entry** side (`right`, `left`).
 - **Hit.** A named attack reach and effect (`InteractionDefinition`).
 - **Units.** Distance is in world units (`src/game/entities/coordinates.ts`; x runs 0..511 and wraps, y 0..255; two units to a shipped bitmap pixel): positions, a pose's anchor, hurt box and picture measures, a hit's `near`/`far`, `horizontalPlayerDistance()`, a street's `enemyReach`, a step's `speed` (units per frame; the mafioso walks at 3.75, the charger at 7). Time is in frames, 18 a second (`hold`, an enemy's `timeoutFrames`), and in seconds only for a street's `timeLimitSeconds` (`src/game/parameters.ts`).
 
@@ -293,7 +293,7 @@ export const MAFIOSO_MOVES = {
 
 A step with a nudge is a `ShiftedFrame { frame, shiftBefore? }`: `shiftBefore` shifts the actor along its
 facing just before the pose shows (positive is forward). A move that throws something names it as a
-`LaunchedSpawn` (`preset`, `behavior`, `xOffset`, `yOffset`, `inheritFacing`), as `bladeThrow` does. Sound
+`LaunchedSpawn` (`kind`, `behavior`, `xOffset`, `yOffset`, `inheritFacing`), as `bladeThrow` does. Sound
 goes in the move too, as a cue (`SoundCueId`, `src/game/audio/sound-cues.ts`; a family's own: Bringing your own sounds), so the order of sound requests
 is part of the authored move. Thresholds that the actor rolls against live in the move
 (`declineThreshold: 110`), next to the poses they govern, and the behaviour method reads them.
@@ -441,7 +441,7 @@ injects its random source and the replays rely on the order of draws.
 
 An enemy that throws names the thrown thing as a `LaunchedSpawn` (section 2) and calls `this.launch(launchedSpawn)` in its behaviour; it returns `false` when there is no free slot (see Terms) or the street has no room for the thrown thing, and the throw then does not happen, so branch on it as the mafioso does.
 
-A thrown thing is its own kind with its own actor class, which runs by itself once spawned; `preset` is its spawn preset, and the existing ones are in `SpawnPreset` (`src/game/actors/kinds.ts`). Two behave differently, so pick by reading their class:
+A thrown thing is its own kind with its own actor class, which runs by itself once spawned; `kind` names it, and the existing ones are in `EntityKind` (`src/game/actors/kinds.ts`). Two behave differently, so pick by reading their class:
 
 - `MafiosoBlade` is a short strike the mafioso puts `xOffset` units ahead of itself; it does not fly.
 - `Basketball` (`src/game/actors/basket-baller/ball-actor.ts`) flies at its own speed and takes a random vertical offset from the game's random source each update, until it hits or rises above row 20. A test whose random source returns `0` therefore loses it above the street at once; use the real source or a recorded sequence when asserting that a ball reaches the player.
@@ -464,7 +464,7 @@ It locks the action so nothing the player does redirects or stops it, shows `fli
 
 The kind is registered as in section 6, with its own sheet (or a shipped kind's, `sheet: EntityKind.FlyingHeart`) and its size: a prop's size is `ActorSize.Prop`, **of which only one can be on screen at a time** (a bomb, a heart, a blade and every other prop share it), so a thrower whose projectile is still flying cannot throw a second one and `launch` returns `false`.
 
-Its preset enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` and `yOffset` of the `LaunchedSpawn`, not by an entry position. The spawn's `behavior` is one of the names in `SpawnBehavior` (`Default` is the plain one) or a name of the family's own, which its actor's `initialBehavior(mode)` reads.
+Its spawn enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` and `yOffset` of the `LaunchedSpawn`, not by an entry position. The spawn's `behavior` is one of the names in `SpawnBehavior` (`Default` is the plain one) or a name of the family's own, which its actor's `initialBehavior(mode)` reads.
 
 ### What `Actor` offers
 
@@ -566,8 +566,8 @@ Count your own passes (a bark three times, a walk twice) with `countedPasses(pas
 ## 6. Registering
 
 A game is built from its families of actors (and its streets), both injectable. Nothing global is
-edited. A family (`ActorFamily` in `src/game/actors/families.ts`) brings its kinds, the presets it
-spawns and its hits; the game derives its roles, spawn presets, hit table and actor classes from the
+edited. A family (`ActorFamily` in `src/game/actors/families.ts`) brings its kinds, its
+spawns and its hits; the game derives its roles, spawns, hit table and actor classes from the
 list it is given:
 
 ```js
@@ -594,7 +594,7 @@ new GameComponents({ randomInteger: random, families: [...FAMILIES, BRAWLER] });
 ```
 
 - **Names.** A family brings its own names and says `'hopper'` where the shipped game says `EntityKind.Mafioso`:
-  - kinds, spawn presets (`LaunchedSpawn.preset` too) and hits: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, `hits: { spark: ... }`. A name two families both bring is an error naming it when the game is built.
+  - kinds, spawns (a thrown thing has one, named like its kind) and hits: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, `hits: { spark: ... }`. A name two families both bring is an error naming it when the game is built.
   - impacts, signals and spawn behaviours: literal unions of the shipped names (`Impact.Knockdown`), so a misspelt name does not compile. Add your own by declaration merging into the shipped list, from the import you already have (`declare module 'badstr/enemy.js' { interface FamilyBehaviors { tumble: true } }`, also `FamilyImpacts` and `FamilySignals`), and write the constant `as const` so it keeps its literal type. Nothing else declares it. Two families that bring the same name mean the same thing: the name is one entry, and each family's actors answer it.
   - a start the enemy does not list is `this.unknownStart(mode)`; an `initialBehavior` of one's own returns it for a name it does not read.
   - `sound(cue)` takes the shipped `SoundCueId` names, each with a score (`assets/music/<name>.score`) and a place in the order of cues, and the cues the family itself brings (`sounds`, see Bringing your own sounds): a cue of one's own is a score file in the family's folder and the shipped cue it sounds like.
@@ -603,9 +603,9 @@ new GameComponents({ randomInteger: random, families: [...FAMILIES, BRAWLER] });
 
 - **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are keyed by kind name; the family's `kinds` entry holds the actor class, the size
   and the kind whose pose sheet it shows (`sheet`, itself when absent).
-- **Preset.** `spawns` is keyed by preset name; `ActorSpawn` has the kind, starting health, entry
+- **Spawns.** `spawns` is keyed by name; `ActorSpawn` has the kind, starting health, entry
   position and facing, and `timeoutFrames` (a multiple of 16; `ActorSpawn` in `actors/entry.ts`) for actors with a
-  timer. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow. `enemy()` makes the spawns once, so the family it gives and the cast it holds (`stomper.cast`) share the objects. A street takes the cast as an argument and spawns it with `yield scene.spawn(cast, 'Stomper', { from: 'right' })` (the promenade of `examples/promenade/street.ts` takes an optional cast for its opening stretch; [docs/authoring-streets.md](authoring-streets.md) describes `spawn` and the stretches of a street).
+  timer. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow. `enemy()` makes the spawns once, so the family it gives and the cast it holds (`stomper.cast`) share the objects. A street takes the cast as an argument and spawns it with `yield scene.spawn(cast, 'Stomper', { from: 'right' })` (the promenade of `examples/promenade/street.ts` takes an optional cast for its opening stretch; [docs/authoring-streets.md](authoring-streets.md) describes `spawn` and the stretches of a street).
 - **Leaving.** A `CombatantActor` that is not told otherwise walks off to the left when its timer runs out (`standardExit`); a family overrides `whenTimedOut` only to leave another way.
 - **Constructor.** `GameComponents(randomInteger?, { streets?, families? })`, and `BadstrGame`
   takes the same two as `GameEnvironment.streets` and `GameEnvironment.families`. The defaults are
@@ -623,7 +623,7 @@ street and initialize the slot directly:
 game.spawner.spawn(1, BRAWLER_PRESET);
 ```
 
-The player is slot 0. Spawning respects the street's room, so a preset whose size would
+The player is slot 0. Spawning respects the street's room, so a spawn whose size would
 overlap one already on screen is retried later, as for built-in enemies.
 
 ## 8. Testing

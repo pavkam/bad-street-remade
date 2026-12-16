@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
 import { ScriptSignal } from '../dist/game/scripting.js';
-import { SpawnPreset } from '../dist/game/actors/kinds.js';
+import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { HoldState, Interruption } from '../dist/game/entities/pool.js';
 

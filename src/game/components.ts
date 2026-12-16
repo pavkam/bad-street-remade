@@ -136,7 +136,7 @@ export class GameComponents {
     // the one cycle that is real.
     this.actors = new ActorRoster({ entities, actorClasses: this.actorClasses });
     this.geometry = new EntityGeometry(entities, this.actors);
-    this.spawner = new ActorSpawner(entities, this.actors, this.cast.roles, this.spawns);
+    this.spawner = new ActorSpawner(entities, this.actors, this.cast.roles);
     this.actionFrames = new ActorScheduler({
       actors: this.actors,
       entities,
@@ -147,6 +147,7 @@ export class GameComponents {
       roles: this.cast.roles,
       sheets: this.cast.sheets,
       interactions: this.cast.interactions,
+      spawns: this.spawns,
       entities,
       shared: this.cast.shared,
       actors: this.actors,

@@ -1,5 +1,5 @@
 import { InteractionId } from '../interactions.js';
-import { SpawnPreset } from '../../actors/kinds.js';
+import { EntityKind } from '../../actors/kinds.js';
 import { SpawnBehavior } from '../action.js';
 import { step } from '../shared/frames.js';
 import { sheet } from './poses.js';
@@ -8,14 +8,14 @@ const poses = sheet.poses;
 
 /** Where the hand-blast spawns relative to the fighter, facing the way he faces. */
 function handBlast(behavior: SpawnBehavior): {
-  readonly preset: SpawnPreset;
+  readonly kind: EntityKind;
   readonly behavior: SpawnBehavior;
   readonly xOffset: number;
   readonly yOffset: number;
   readonly inheritFacing: boolean;
 } {
   return {
-    preset: SpawnPreset.KarateHands,
+    kind: EntityKind.KarateHands,
     behavior,
     xOffset: 48,
     yOffset: 41,

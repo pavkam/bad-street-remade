@@ -2,7 +2,7 @@
 // it and every granny rolls against it, so a second granny's patrol changes what the first rolls.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SpawnPreset } from '../dist/game/actors/kinds.js';
+import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 test('the first granny rolls against the chance the second granny set', () => {
@@ -10,7 +10,8 @@ test('the first granny rolls against the chance the second granny set', () => {
   const { game } = actorFixture(SpawnPreset.GrannyFromRight, () => draw);
 
   assert.equal(
-    game.spawner.spawn(game.entities.slot(2), SpawnPreset.GrannyFromRight) === 'spawned',
+    game.spawner.spawn(game.entities.slot(2), game.spawns[SpawnPreset.GrannyFromRight]) ===
+      'spawned',
     true,
   );
   const first = game.actors.create(1);

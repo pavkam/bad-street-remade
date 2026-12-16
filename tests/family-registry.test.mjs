@@ -49,24 +49,6 @@ test('a family that brings the next kind, preset and hit is accepted', () => {
   );
 });
 
-test('a spawn object shared by two presets is rejected, because a scenario finds the preset by it', () => {
-  const kind = 'extra';
-  const shared = spawn(kind);
-  const extra = {
-    kinds: { [kind]: kindEntry },
-    spawns: { first: shared, second: shared },
-  };
-
-  assert.throws(
-    () => checkFamilies([...FAMILIES, extra]),
-    /One spawn object is registered as presets/,
-  );
-  assert.throws(
-    () => new GameComponents({ randomInteger: () => 0, families: [...FAMILIES, extra] }),
-    RangeError,
-  );
-});
-
 test('two families that bring the same kind name collide with an error, not silently', () => {
   const make = (preset) => ({
     kinds: { charger: kindEntry },
@@ -89,7 +71,7 @@ test('a kind, a preset or a hit claimed by two families is rejected', () => {
   );
   assert.throws(
     () => checkFamilies([...FAMILIES, own, { kinds: {}, spawns: { extra: spawn(kind) } }]),
-    /preset extra is registered by two families/,
+    /Spawn extra is registered by two families/,
   );
   assert.throws(
     () =>

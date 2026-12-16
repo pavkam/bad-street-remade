@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { EntityKind, SpawnPreset } from '../dist/game/actors/kinds.js';
+import { EntityKind } from '../dist/game/actors/kinds.js';
+import {
+  kindNumber,
+  presetNumber,
+  presetOfNumber,
+  RECORDED_PRESETS,
+  SpawnPreset,
+} from './adapters/recorded/kind-numbers.mjs';
 import { actorSpawns } from './adapters/shipped.mjs';
 import { actorPoses, sharedPoses, spriteFiles } from '../dist/game/actors/sheets.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
@@ -16,12 +23,6 @@ import { moves as bubbles } from '../dist/game/actors/props/speech-bubble-moves.
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { recordedEntity } from './adapters/recorded/recorded-entity.mjs';
-import {
-  kindNumber,
-  presetNumber,
-  presetOfNumber,
-  RECORDED_PRESETS,
-} from './adapters/recorded/kind-numbers.mjs';
 import { recordedFrame } from './adapters/recorded/recorded-poses.mjs';
 import { recordedPose, recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import { firstPoseName, localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
@@ -111,7 +112,7 @@ test('all spawn presets enter with their original position, facing, health and e
     const game = new GameComponents();
 
     game.spawner.resetEntityPool();
-    assert.ok(game.spawner.spawn(game.entities.slot(0), preset) === 'spawned');
+    assert.ok(game.spawner.spawn(game.entities.slot(0), game.spawns[preset]) === 'spawned');
     const { role, health, timeout, x, y, facing, geometryFacing, direction } = recordedEntity(
       game.entities.items[0],
     );
@@ -125,14 +126,14 @@ test('all spawn presets enter with their original position, facing, health and e
 });
 
 test('linked attack and drop names agree with their spawning characters', () => {
-  assert.equal(basketBaller.patrol.ball.preset, SpawnPreset.Basketball);
-  assert.equal(granny.projectileAttack.purse.preset, SpawnPreset.GrannyPurse);
-  assert.equal(gorilla.projectileAttack.attack.preset, SpawnPreset.GorillaAttack);
-  assert.equal(gorilla.jumpAttack.shockwave.preset, SpawnPreset.GorillaAttack);
-  assert.equal(karateGuy.firstProjectile.blast.preset, SpawnPreset.KarateHands);
-  assert.equal(mafioso.overheadSwing.blade.preset, SpawnPreset.MafiosoBlade);
+  assert.equal(basketBaller.patrol.ball.kind, SpawnPreset.Basketball);
+  assert.equal(granny.projectileAttack.purse.kind, SpawnPreset.GrannyPurse);
+  assert.equal(gorilla.projectileAttack.attack.kind, SpawnPreset.GorillaAttack);
+  assert.equal(gorilla.jumpAttack.shockwave.kind, SpawnPreset.GorillaAttack);
+  assert.equal(karateGuy.firstProjectile.blast.kind, SpawnPreset.KarateHands);
+  assert.equal(mafioso.overheadSwing.blade.kind, SpawnPreset.MafiosoBlade);
   assert.deepEqual(
-    [scalper.playerEncounter.bomb, scalper.playerEncounter.heart].map(({ preset }) => preset),
+    [scalper.playerEncounter.bomb, scalper.playerEncounter.heart].map(({ kind }) => kind),
     [SpawnPreset.Bomb, SpawnPreset.FlyingHeart],
   );
 });

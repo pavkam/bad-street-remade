@@ -42,7 +42,6 @@ export class ActorSpawner {
     private readonly entities: EntityPool,
     private readonly actors: ActorRoster,
     private readonly roles: Readonly<Record<EntityKind, EntityRoleDefinition>>,
-    private readonly spawns: Readonly<Record<string, ActorSpawn>>,
   ) {}
 
   /** The actor leaves its place: it holds no standing from here on, so the street's room counts the place free. */
@@ -147,16 +146,10 @@ export class ActorSpawner {
 
   spawn(
     actor: Entity,
-    preset: string,
+    spawn: ActorSpawn,
     behavior: SpawnBehavior = SpawnBehavior.Default,
   ): SpawnResult {
-    const definition = this.spawns[preset];
-
-    if (definition === undefined) {
-      throw new RangeError(`Missing spawn preset ${preset}`);
-    }
-
-    const role = definition.role;
+    const { role } = spawn;
 
     if (actor.standing !== undefined) {
       throw new RangeError(
@@ -164,13 +157,13 @@ export class ActorSpawner {
       );
     }
 
-    actor.health = definition.health;
+    actor.health = spawn.health;
 
     // The player only ever stands in the first slot (PLAYER_SLOT). Another actor may take that slot
     // while no player lives, so the reverse is not checked.
     if (role === EntityKind.Player && actor.slot !== PLAYER_SLOT) {
       throw new RangeError(
-        `The player spawns into the first slot (slot ${String(PLAYER_SLOT)}) only, not slot ${String(actor.slot)}: ${preset}.`,
+        `The player spawns into the first slot (slot ${String(PLAYER_SLOT)}) only, not slot ${String(actor.slot)}.`,
       );
     }
 
@@ -182,7 +175,7 @@ export class ActorSpawner {
       return whenDenied === 'waits' ? 'retry' : 'dropped';
     }
 
-    actor.spawnPreset = preset;
+    actor.spawn = spawn;
     actor.role = role;
 
     actor.standing = standing;
@@ -194,7 +187,7 @@ export class ActorSpawner {
 
     this.resetMotionAndFrames(actor, standing);
     this.initializeEntityActionState(actor, behavior);
-    this.placeAtEntry(actor, definition, standing);
+    this.placeAtEntry(actor, spawn, standing);
 
     return 'spawned';
   }
@@ -215,12 +208,12 @@ export class ActorSpawner {
   }
 
   /** Puts the actor at its entry point, facing the way it walks in, on the row of its lane. */
-  private placeAtEntry(actor: Entity, definition: ActorSpawn, standing: Standing): void {
-    const { x, facing } = definition.entry;
+  private placeAtEntry(actor: Entity, spawn: ActorSpawn, standing: Standing): void {
+    const { x, facing } = spawn.entry;
     const row = this.entities.groundRowOf(standing);
 
     actor.timeout.stepsLeft =
-      definition.timeoutFrames === undefined ? undefined : timeoutSteps(definition.timeoutFrames);
+      spawn.timeoutFrames === undefined ? undefined : timeoutSteps(spawn.timeoutFrames);
     actor.x = x;
     actor.facing = facing;
     actor.seen.facing = facing;

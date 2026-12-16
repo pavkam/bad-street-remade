@@ -1,4 +1,3 @@
-import type { ActorSpawn } from './entry.js';
 import type { IndexedBitmap } from '../../resources.js';
 import { EntityKind } from './kinds.js';
 import { RULE_GRID_UNITS } from '../entities/coordinates.js';
@@ -47,14 +46,12 @@ function checkFighterRoles(
 
 /**
  * Rejects a set of families that cannot be told apart at run time, with a message naming what
- * clashes: a kind, a spawn preset or a hit claimed twice, a spawn object registered under two
- * presets (a scenario finds its preset by that object).
+ * clashes: a kind, a spawn or a hit claimed twice.
  */
 export function checkFamilies(families: readonly ActorFamily[]): void {
   const sheets = sheetsOf(families);
   const kinds = new Set<EntityKind>();
-  const presets = new Map<string, ActorSpawn>();
-  const presetOfSpawn = new Map<ActorSpawn, string>();
+  const spawnNames = new Set<string>();
   const hits = new Set<InteractionId>();
   const cues = new Set<string>();
   const instruments = new Set<string>();
@@ -76,21 +73,12 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
       kinds.add(kind);
     }
 
-    for (const [preset, spawn] of Object.entries(spawns)) {
-      const other = presetOfSpawn.get(spawn);
-
-      if (presets.has(preset)) {
-        throw new RangeError(`Spawn preset ${preset} is registered by two families`);
+    for (const name of Object.keys(spawns)) {
+      if (spawnNames.has(name)) {
+        throw new RangeError(`Spawn ${name} is registered by two families`);
       }
 
-      if (other !== undefined) {
-        throw new RangeError(
-          `One spawn object is registered as presets ${other} and ${preset}; give each preset its own, as a scenario finds the preset by the object`,
-        );
-      }
-
-      presets.set(preset, spawn);
-      presetOfSpawn.set(spawn, preset);
+      spawnNames.add(name);
     }
 
     for (const [hit, reach] of Object.entries(ownHits)) {

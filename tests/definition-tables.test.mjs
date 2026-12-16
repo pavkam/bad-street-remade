@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import { RECORDED_INTERACTIONS } from './adapters/recorded/hit-numbers.mjs';
 import { impactNumber } from './adapters/recorded/event-numbers.mjs';
-import { RECORDED_KINDS } from './adapters/recorded/kind-numbers.mjs';
+import { RECORDED_KINDS, SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { variantNumber } from './adapters/recorded/recorded-variants.mjs';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { SpawnPreset } from '../dist/game/actors/kinds.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { rolesOf } from '../dist/game/actors/family-tables.js';
 import { purseThrowChancePercent } from '../dist/game/actors/granny/moves.js';

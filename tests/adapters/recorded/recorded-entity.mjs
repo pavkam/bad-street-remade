@@ -1,4 +1,4 @@
-// Test adapter: entity records hold signed game units, the fixtures were recorded from the original
+import { actorSpawns } from '../shipped.mjs'; // Test adapter: entity records hold signed game units, the fixtures were recorded from the original
 // byte form. These helpers convert a record, or one field, between the two so expectations never
 // change. Each migrated field adds its pair here.
 import { recordedInteractionFar, recordedInteractionNear } from './recorded-interaction.mjs';
@@ -19,6 +19,11 @@ import { recordedJumpMomentum } from './jump-momentum.mjs';
 export { recordedJumpMomentum };
 import { selectorOfCue } from './cue-numbers.mjs';
 import { RECORDED_INTERACTIONS } from './hit-numbers.mjs';
+
+/** The number the recordings hold for the spawn an actor came by. */
+export function spawnNumber(spawn) {
+  return presetNumber(Object.keys(actorSpawns).find((name) => actorSpawns[name] === spawn));
+}
 
 const ORIGINAL_HITS = RECORDED_INTERACTIONS;
 const LINKED_STATE_BYTES = { released: 0, idle: 1, active: 254, selected: 255 };
@@ -60,7 +65,7 @@ const TO_BYTE = {
   // The original marked a free slot with the role byte 255.
   role: (role) => (role === undefined ? 255 : kindNumber(role)),
   // The original numbered the spawn presets; a free slot recorded the first, 0.
-  descriptorKind: (preset) => (preset === undefined ? 0 : presetNumber(preset)),
+  descriptorKind: (spawn) => (spawn === undefined ? 0 : spawnNumber(spawn)),
   // The original marked "no frame yet" with the byte 255.
   // A record that has selected no pose yet was recorded with the byte 255 instead of Resolved (1).
   framePhase: (changed, entity) => (changed ? 0 : entity.selectedPose === undefined ? 255 : 1),
@@ -95,7 +100,7 @@ const FROM_BYTE = {
   previousAssetVariant: (byte, entity) => variantOf(byte, entity.role),
   boundaryState: (byte) => lookup(BOUNDARY_SIDE_NAMES, byte, 'boundary side byte'),
   role: (byte) => (byte === 255 ? undefined : kindOfNumber(byte)),
-  descriptorKind: (byte) => presetOfNumber(byte),
+  descriptorKind: (byte) => actorSpawns[presetOfNumber(byte)],
   framePhase: (byte) => byte === 0,
   motionPhase: (byte) => (byte >= 128 ? undefined : byte === 127 ? 'continuous' : byte),
   direction: (byte) => (byte === 255 ? -1 : 1),
@@ -135,7 +140,7 @@ const RENAMED = {
   side: 'blowDirection',
   geometryFacing: 'committedFacing',
   initialYOrYCopy: 'groundRow',
-  descriptorKind: 'spawnPreset',
+  descriptorKind: 'spawn',
   assetVariant: 'standing',
   previousAssetVariant: 'previousStanding',
   motionPhase: 'motionUpdatesLeft',
@@ -184,7 +189,7 @@ const FIELD_ORDER = [
   'groundRow',
   'standing',
   'onFloorRow',
-  'spawnPreset',
+  'spawn',
   'xFraction',
   'projectedX',
   'committedPose',

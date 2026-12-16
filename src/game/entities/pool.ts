@@ -1,3 +1,4 @@
+import type { ActorSpawn } from '../actors/entry.js';
 import { ActorSize, SIZE_MEASURES, type Standing, standingOf } from './actor-size.js';
 import { EntityKind } from '../actors/kinds.js';
 import { ActorDirection, BoundaryMode, Facing, type MotionFrames } from './motion-rules.js';
@@ -213,8 +214,8 @@ export interface Entity {
    * no size held and the row at the floor; the freeing writes only the role and the standing).
    */
   onFloorRow: boolean;
-  /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
-  spawnPreset: string | undefined;
+  /** The spawn the actor came by: an enemy that enters from two edges has one for each. */
+  spawn: ActorSpawn | undefined;
   /** What the last render step left of this entity: what the hits and placement read. */
   seen: Seen;
   /**
@@ -305,7 +306,7 @@ function startingEntities(startingPose: Pose): Entity[] {
     facing: Facing.Right,
     standing: standingOf(ActorSize.Tall, 0),
     onFloorRow: false,
-    spawnPreset: undefined,
+    spawn: undefined,
     seen: { pose: startingPose, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
     // A new entity shows frame 0, the first pose, as the original's did.
     shownPose: startingPose,
@@ -474,22 +475,9 @@ export class EntityPool {
     return [...this.enemies()].length;
   }
 
-  countActiveEntitiesAndPresetMatches(preset: string): {
-    active: number;
-    matching: number;
-  } {
-    let active = 0;
-    let matching = 0;
-
-    for (const entity of this.enemies()) {
-      active++;
-
-      if (entity.spawnPreset === preset) {
-        matching++;
-      }
-    }
-
-    return { active, matching };
+  /** Whether an actor that came by `spawn` is in the street. */
+  hasAnyOf(spawn: ActorSpawn): boolean {
+    return [...this.enemies()].some((entity) => entity.spawn === spawn);
   }
 
   /**

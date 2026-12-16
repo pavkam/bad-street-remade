@@ -1,9 +1,11 @@
 // Serves encounter-schedules.json: drives a street scenario on artificial columns and reports its spawn schedule.
 import { createHash } from 'node:crypto';
 import { recordedSpawn } from './recorded/spawn-result.mjs';
-import { presetNumber, roleByte } from './recorded/kind-numbers.mjs';
+import { EntityKind } from '../../dist/game/actors/kinds.js';
+import { SpawnBehavior } from '../../dist/game/actors/action.js';
+import { roleByte } from './recorded/kind-numbers.mjs';
+import { spawnNumber } from './recorded/recorded-entity.mjs';
 import { GameComponents } from '../../dist/game/components.js';
-import { SpawnPreset } from '../../dist/game/actors/kinds.js';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
   const game = new GameComponents({ randomInteger: () => 0 });
@@ -31,7 +33,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
     return result;
   };
 
-  game.spawner.spawn = (actor, preset, command) => {
+  game.spawner.spawn = (actor, spawn, behavior) => {
     allocations++;
     let result;
 
@@ -39,7 +41,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
     if (scenario === 'allocation-results' && allocations % 7 <= 1) {
       result = allocations % 2 === 0 ? 'dropped' : 'retry';
     } else {
-      result = allocate(actor, preset, command);
+      result = allocate(actor, spawn, behavior);
     }
 
     return result;
@@ -99,26 +101,19 @@ export function scheduleDigest(level, entry, path) {
   let playerPending = true;
   const allocate = game.spawner.spawn.bind(game.spawner);
 
-  game.spawner.spawn = (...args) => {
-    const result = allocate(...args);
+  game.spawner.spawn = (actor, spawn, behavior = SpawnBehavior.Default) => {
+    const result = allocate(actor, spawn, behavior);
 
     const { initialized, accepted } = recordedSpawn(result);
 
     spawned += Number(initialized);
 
-    if (args[1] === SpawnPreset.Player && accepted) {
+    if (spawn.role === EntityKind.Player && accepted) {
       playerPending = false;
     }
 
     digest.update(
-      JSON.stringify([
-        count,
-        args.map((arg, position) =>
-          position === 1 ? presetNumber(arg) : position === 0 ? arg.slot : arg,
-        ),
-        accepted,
-        initialized,
-      ]),
+      JSON.stringify([count, [actor.slot, spawnNumber(spawn), behavior], accepted, initialized]),
     );
 
     return result;

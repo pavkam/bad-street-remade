@@ -1,4 +1,5 @@
-// Serves entity-residue.json: entity byte-arithmetic outcomes, mapped through adapters/recorded-entity.mjs and adapters/session-probe.mjs.
+import assert from 'node:assert/strict';
+import { actorSpawns } from '../../adapters/shipped.mjs'; // Serves entity-residue.json: entity byte-arithmetic outcomes, mapped through adapters/recorded-entity.mjs and adapters/session-probe.mjs.
 import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
 import { createHash } from 'node:crypto';
 import { kindOfNumber, presetOfNumber } from '../../adapters/recorded/kind-numbers.mjs';
@@ -37,6 +38,16 @@ function digest(parts) {
   return hash.digest('hex');
 }
 
+/** The actors in the street beside the player, and those of them that came by `spawn`. */
+function countsOf(entities, spawn) {
+  const enemies = [...entities.enemies()];
+  const matching = enemies.filter((entity) => entity.spawn === spawn).length;
+
+  assert.equal(entities.hasAnyOf(spawn), matching > 0);
+
+  return { active: enemies.length, matching };
+}
+
 function newGame() {
   return new GameComponents({ randomInteger: () => 0 });
 }
@@ -70,7 +81,7 @@ export function captureEntityResidue() {
       actor.role = recorded >= 128 ? undefined : kindOfNumber(recorded);
       setRecorded(actor, 'timeout', [0, 1, 2, 255, random(256)][random(5)]);
       actor.timeout.passed = random(2) === 1;
-      actor.spawnPreset = presetOfNumber(random(22));
+      actor.spawn = actorSpawns[presetOfNumber(random(22))];
     }
 
     const found = pool.entities.highestFreeEntity();
@@ -85,7 +96,7 @@ export function captureEntityResidue() {
     rules.counts.push(
       JSON.stringify([
         pool.entities.countActiveNonplayerEntities(),
-        pool.entities.countActiveEntitiesAndPresetMatches(presetOfNumber(random(22))),
+        countsOf(pool.entities, actorSpawns[presetOfNumber(random(22))]),
       ]),
     );
     pool.entities.advanceEntityTimeouts();

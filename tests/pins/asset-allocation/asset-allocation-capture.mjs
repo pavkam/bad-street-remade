@@ -1,9 +1,14 @@
-// Serves asset-allocation.json: the sprite-budget claims and renderer owner cells (via owner-cells.mjs).
+import { spawnNumber } from '../../adapters/recorded/recorded-entity.mjs'; // Serves asset-allocation.json: the sprite-budget claims and renderer owner cells (via owner-cells.mjs).
 import { createHash } from 'node:crypto';
 import { recordedSpawn } from '../../adapters/recorded/spawn-result.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
-import { presetNumber, RECORDED_PRESETS, roleByte } from '../../adapters/recorded/kind-numbers.mjs';
-import { EntityKind, SpawnPreset } from '../../../dist/game/actors/kinds.js';
+import {
+  presetNumber,
+  RECORDED_PRESETS,
+  roleByte,
+  SpawnPreset,
+} from '../../adapters/recorded/kind-numbers.mjs';
+import { EntityKind } from '../../../dist/game/actors/kinds.js';
 import {
   recordedCells,
   requestOf,
@@ -110,8 +115,16 @@ function ownerSnapshot(game) {
 }
 
 function actorSnapshot(game, slot) {
-  const { role, standing, previousStanding, x, y, health, partner, spawnPreset } =
-    game.entities.items[slot];
+  const {
+    role,
+    standing,
+    previousStanding,
+    x,
+    y,
+    health,
+    partner,
+    spawn: own,
+  } = game.entities.items[slot];
 
   return [
     roleByte(role),
@@ -121,7 +134,7 @@ function actorSnapshot(game, slot) {
     y,
     health,
     partner.slot,
-    presetNumber(spawnPreset ?? SpawnPreset.Player),
+    spawnNumber(own ?? game.spawns[SpawnPreset.Player]),
   ].join(',');
 }
 
@@ -209,7 +222,7 @@ export function captureAssetAllocation() {
       const fresh = newGame();
 
       occupy(fresh, [first, second, FREE, FREE, FREE]);
-      const result = fresh.spawner.spawn(fresh.entities.slot(2), preset);
+      const result = fresh.spawner.spawn(fresh.entities.slot(2), fresh.spawns[preset]);
 
       spawn.push(
         [
@@ -260,13 +273,13 @@ export function captureAssetAllocation() {
     [SpawnPreset.Bomb, SpawnPreset.Bomb],
   ]) {
     const fresh = newGame();
-    const a = fresh.spawner.spawn(fresh.entities.slot(1), first);
-    const b = fresh.spawner.spawn(fresh.entities.slot(2), second);
+    const a = fresh.spawner.spawn(fresh.entities.slot(1), fresh.spawns[first]);
+    const b = fresh.spawner.spawn(fresh.entities.slot(2), fresh.spawns[second]);
 
     fresh.spawner.leaveRoom(fresh.entities.slot(1));
     fresh.entities.items[1].standing = undefined;
     fresh.entities.items[1].role = undefined;
-    const c = fresh.spawner.spawn(fresh.entities.slot(3), second);
+    const c = fresh.spawner.spawn(fresh.entities.slot(3), fresh.spawns[second]);
 
     props[`${presetNumber(first)}>${presetNumber(second)}`] = [a, b, c].map(
       (result) => `${recordedSpawn(result).initialized}/${recordedSpawn(result).accepted}`,
