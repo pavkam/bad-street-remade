@@ -400,7 +400,7 @@ export function legacyMoveName(modulePath, key) {
 // named; the pin hashes them under those names, in their places.
 const RECORDED_FIGHT_CLOUD_KEYS = {
   fightCloudShift: 'curlShift',
-  fightCloudVariant: 'curledVariant',
+  fightCloudSize: 'curledVariant',
   enterFightCloud: 'curlUp',
   spinInFightCloud: 'curlSpin',
 };

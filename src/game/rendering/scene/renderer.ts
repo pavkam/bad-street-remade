@@ -9,7 +9,7 @@
 import { Screen } from '../screen.js';
 import { HitResponse } from './hit-response.js';
 import { EDGE_MASK, TILE_PLANE_CELLS } from './edge-mask.js';
-import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
+import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/street-room.js';
 import { type DisplayProfile, Picture, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
 import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './panorama.js';

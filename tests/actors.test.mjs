@@ -28,9 +28,9 @@ function fixture(behavior = SpawnBehavior.Default) {
       assert.fail('Effect changed lives');
     },
   });
-  const release = services.releaseAsset;
+  const release = services.leaveRoom;
 
-  services.releaseAsset = (actor) => {
+  services.leaveRoom = (actor) => {
     releases.push(actor.slot);
     release(actor);
   };
@@ -67,9 +67,9 @@ test('native actor instances are discarded when a slot is reused or the pool is 
 
   assert.ok(first);
   assert.equal(first.state, game.entities.items[1]);
-  game.entityAssets.releaseEntityAssetStorage(game.entities.slot(1));
+  game.entityAssets.leaveRoom(game.entities.slot(1));
   game.entities.items[1].role = undefined;
-  game.entities.items[1].artwork = undefined;
+  game.entities.items[1].standing = undefined;
   game.entityAssets.initializeEntityFromDescriptor(
     game.entities.slot(1),
     SpawnPreset.SpeechBubble,

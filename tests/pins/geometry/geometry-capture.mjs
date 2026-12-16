@@ -10,6 +10,7 @@ import { poseOfRecordedFrame, setRecordedFrames } from '../../adapters/recorded/
 import { createHash } from 'node:crypto';
 import { setRecordedHeightFrame } from '../../adapters/recorded/recorded-height.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
+import { SIZE_MEASURES } from '../../../dist/game/entities/street-room.js';
 import { edgeOwnerState, FULL_CELLS, ownerCell } from '../asset-allocation/owner-cells.mjs';
 import {
   recordedEntity,
@@ -83,10 +84,10 @@ function randomizeEntities(game, random) {
   // the baseline of its recorded lane a band lower (the game's variants hang a set height above the street line).
   const laneBaselines = [random(256), random(256), random(256), random(256)];
 
-  entities.groundRowOf = (artwork) =>
-    artwork.hangsAbove === undefined
+  entities.groundRowOf = (standing) =>
+    SIZE_MEASURES[standing.size].hangsAbove === undefined
       ? FLOOR_ROW
-      : (laneBaselines[recordedLane(artwork)] + LANE_BAND_HEIGHT) & 255;
+      : (laneBaselines[recordedLane(standing)] + LANE_BAND_HEIGHT) & 255;
 
   for (const actor of entities.items) {
     setRecorded(actor, 'role', random(4) === 0 ? 255 : random(20));
@@ -123,7 +124,7 @@ function randomizeEntities(game, random) {
     setRecordedFrames(actor, { geometry, rendered: frame(random) });
     actor.seen.facing = random(2);
     actor.facing = random(2);
-    actor.artwork = variantAt(random(10));
+    actor.standing = variantAt(random(10), actor.role);
     setRecordedHeightFrame(actor, pick(random, [0, 3, 12, 36, random(40)]));
     drawMotionPhase(actor, random);
     const rate = random(3000);

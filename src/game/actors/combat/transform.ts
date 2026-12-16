@@ -2,17 +2,14 @@ import { isLinkedAttackerIdle, isLinkedAttackOver } from '../action.js';
 import type { Actor, ActorFrame, ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { Facing } from '../../entities/motion-rules.js';
-import type { AssetVariantDefinition } from '../../entities/artwork-rules.js';
+import type { Standing } from '../../entities/street-room.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 
-/** Gives back `artwork`, the one the transformation replaced; an actor whose variant is gone leaves. */
-export function* restoreTransformedAsset(
-  actor: Actor,
-  artwork: AssetVariantDefinition,
-): ActorSequence {
+/** Gives back `standing`, the size and place the transformation replaced; an actor with no room for it leaves. */
+export function* restoreTransformedAsset(actor: Actor, standing: Standing): ActorSequence {
   const move = COMBAT_MOVES.restoreTransformedAsset;
 
-  if (!actor.replaceAsset(artwork)) {
+  if (!actor.changeSize({ size: standing.size, prefer: standing.place })) {
     yield actor.remove();
   } else {
     yield actor.presentFrame(move.recover);
@@ -52,7 +49,7 @@ function* fattyThrown(
 ): ActorSequence {
   actor.restoreMusicAfterImpactSound();
 
-  if (!actor.replaceAsset(move.restoreVariant)) {
+  if (!actor.changeSize(move.restoreSize)) {
     yield actor.presentFrame(move.landing);
     yield actor.refresh();
 
@@ -66,7 +63,7 @@ function* fattyThrown(
 function* enterFightCloud(
   actor: CombatantActor,
   move: typeof COMBAT_MOVES.transformedHitReaction,
-  untransformed: AssetVariantDefinition,
+  untransformed: Standing,
 ): ActorSequence {
   // The fight cloud is shifted along when the player faces left.
   if (actor.game.entities.player.facing === Facing.Left) {
@@ -85,15 +82,15 @@ function* enterFightCloud(
   yield* spinInFightCloud(actor, move);
 }
 
-/** The artwork the actor held before its last replacement. */
-function heldBefore(actor: Actor): AssetVariantDefinition {
-  const { previousArtwork } = actor.state;
+/** The size and place the actor held before its last change of size. */
+function heldBefore(actor: Actor): Standing {
+  const { previousStanding } = actor.state;
 
-  if (previousArtwork === undefined) {
-    throw new RangeError('The actor held no artwork before the replacement');
+  if (previousStanding === undefined) {
+    throw new RangeError('The actor held no size before the change');
   }
 
-  return previousArtwork;
+  return previousStanding;
 }
 
 export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
@@ -106,8 +103,8 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
   actor.nudge(move.riseShift);
   yield actor.presentFrame(move.rise);
 
-  if (actor.replaceAsset(move.transformVariant)) {
-    // The transformation keeps the artwork the actor had before it, to return to when the interruption
+  if (actor.changeSize(move.transformSize)) {
+    // The transformation keeps the size and place the actor had before it, to return to when the interruption
     // ends: only the transformation's own moves restore it, so they carry it.
     const untransformed = heldBefore(actor);
 
@@ -120,7 +117,7 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
       return;
     }
 
-    if (actor.replaceAsset(move.fightCloudVariant)) {
+    if (actor.changeSize(move.fightCloudSize)) {
       yield* enterFightCloud(actor, move, untransformed);
     }
 
@@ -133,10 +130,7 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
   yield actor.refresh();
 }
 
-function* leaveTransformedHit(
-  actor: CombatantActor,
-  untransformed: AssetVariantDefinition,
-): ActorSequence {
+function* leaveTransformedHit(actor: CombatantActor, untransformed: Standing): ActorSequence {
   actor.leaveAtScreenEdge(() => restoreTransformedAsset(actor, untransformed));
 
   for (;;) {

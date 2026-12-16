@@ -160,7 +160,7 @@ function opponentPanel() {
               const live = (liveMask >> index) & 1;
 
               actor.role = live ? EntityKind.MafiosoBlade : undefined;
-              actor.artwork = variantAt(variants[index]);
+              actor.standing = variantAt(variants[index], actor.role);
               actor.health = 6;
             }
 

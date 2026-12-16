@@ -1,8 +1,8 @@
-import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
+import { ActorSize, SIZE_MEASURES, type Standing, standingOf } from './street-room.js';
 import { EntityKind } from './kinds.js';
 import { Interruption, LinkedState } from '../actors/action.js';
 import { ActorDirection, BoundaryMode, Facing, type MotionUpdates } from './motion-rules.js';
-import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS, PLAYER_SLOT } from './entity-slots.js';
+import { ENTITY_CAPACITY, MAX_ROOM_HOLDERS, PLAYER_SLOT } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
 import { GameParameters } from '../parameters.js';
 import { standingRow } from '../world/playfield.js';
@@ -90,13 +90,18 @@ export interface Timeout {
   passed: boolean;
 }
 
-/** The artwork an actor holds; an actor in a free slot has none and cannot be measured. */
-export function heldArtwork(actor: Entity): AssetVariantDefinition {
-  if (actor.artwork === undefined) {
-    throw new RangeError('The actor holds no artwork');
+/** The size and place an actor holds; an actor in a free slot has none and cannot be measured. */
+export function heldStanding(actor: Entity): Standing {
+  if (actor.standing === undefined) {
+    throw new RangeError('The actor holds no size');
   }
 
-  return actor.artwork;
+  return actor.standing;
+}
+
+/** The width of the picture of the size an actor holds, in world units. */
+export function heldWidth(actor: Entity): number {
+  return SIZE_MEASURES[heldStanding(actor).size].width;
 }
 
 /** Everything the game knows about one on-screen actor: the pool holds five of them. */
@@ -120,15 +125,15 @@ export interface Entity {
   x: number;
   y: number;
   facing: Facing;
-  /** The artwork the actor holds; undefined for a free slot. */
-  artwork: AssetVariantDefinition | undefined;
+  /** The size the actor has and the place it stands in; undefined for a free slot. */
+  standing: Standing | undefined;
   /**
    * Whether the player stands on the floor line. The original kept a height frame for every actor
    * (12 for the player on the floor line); only this is read (docs/removed-actor-routines.md). It is
-   * not computed where it is read (the held artwork is the player's and the row is the floor row)
+   * not computed where it is read (the held size is the player's and the row is the floor row)
    * because it lags in one place: a freed slot keeps the value of its last standing, and the origin
    * correction of the player's slot reads it then (10 sightings over the gameplay replays, all with
-   * no artwork held and the row at the floor; the freeing writes only the role and the artwork).
+   * no size held and the row at the floor; the freeing writes only the role and the standing).
    */
   onFloorLine: boolean;
   /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
@@ -181,11 +186,11 @@ export interface Entity {
   /** The frame the actor shows; see `ShownFrame`. */
   shownFrame: ShownFrame;
   /**
-   * The artwork variant held before the last replacement; replaceAsset('previous') returns to it. It is
+   * The standing held before the last change of size; changeSize('previous') returns to it. It is
    * a field because actions that start after the borrowing one is gone read it, and after the fatty's
    * restore it names the held variant again (the original's quirk).
    */
-  previousArtwork: AssetVariantDefinition | undefined;
+  previousStanding: Standing | undefined;
 }
 /** A side of the street. */
 export type OffscreenSide = 'left' | 'right';
@@ -228,7 +233,7 @@ export class EntityPool {
     x: 0,
     y: 0,
     facing: Facing.Right,
-    artwork: ArtworkVariant.TallLeft,
+    standing: standingOf(ActorSize.Tall, 0),
     onFloorLine: false,
     spawnPreset: undefined,
     seen: { pose: INITIAL_POSE, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
@@ -245,15 +250,15 @@ export class EntityPool {
     selectedPose: INITIAL_POSE,
     poseChanged: true,
     shownFrame: { updatesLeft: 0, justStarted: false },
-    previousArtwork: ArtworkVariant.TallLeft,
+    previousStanding: standingOf(ActorSize.Tall, 0),
   }));
 
   /** Updates left until the next timeout step (`GameParameters.entities.timeoutStepUpdates`). */
   timeoutPrescaler: number = GameParameters.entities.timeoutStepUpdates;
 
-  /** The row an actor holding `artwork` stands on: the street line less what its picture hangs above it, or the floor line. */
-  groundRowOf(artwork: AssetVariantDefinition): number {
-    return standingRow(artwork.hangsAbove);
+  /** The row an actor holding `standing` stands on: the street line less what its picture hangs above it, or the floor line. */
+  groundRowOf(standing: Standing): number {
+    return standingRow(SIZE_MEASURES[standing.size].hangsAbove);
   }
 
   /**
@@ -311,12 +316,12 @@ export class EntityPool {
   }
 
   /**
-   * Frees an entity's slot: a free slot has no role and no artwork. The shared artwork it held is
+   * Frees an entity's slot: a free slot has no role and no size. The room it held is
    * given back by the caller first (`releaseEntityAssetStorage`), where the original did so.
    */
   free(entity: Entity): void {
     entity.role = undefined;
-    entity.artwork = undefined;
+    entity.standing = undefined;
   }
 
   /** The highest free slot (an unused role), the launch's search; the original search includes slot zero. */
@@ -381,20 +386,19 @@ export class EntityPool {
   }
 
   /**
-   * The entity a new actor takes: the first free one, unless MAX_SHARED_ASSET_OWNERS actors already
-   * hold shared artwork. Spawned actors fill the pool from the front (the lowest free slot) while
-   * artwork conflicts are scanned from the back.
+   * The entity a new actor takes: the first free one, unless MAX_ROOM_HOLDERS actors already
+   * use the room of the street. Spawned actors fill the pool from the front (the lowest free slot).
    */
   findSpawnEntity(): Entity | undefined {
     let owners = 0;
 
     for (const entity of this.allSlots()) {
-      if (entity.artwork?.shared === true) {
+      if (entity.standing !== undefined && SIZE_MEASURES[entity.standing.size].usesRoom) {
         owners++;
       }
     }
 
-    return owners >= MAX_SHARED_ASSET_OWNERS
+    return owners >= MAX_ROOM_HOLDERS
       ? undefined
       : this.items.find((entity) => entity.role === undefined);
   }

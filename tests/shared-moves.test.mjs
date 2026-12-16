@@ -17,7 +17,7 @@ test('the shared reactions assemble to exactly the values they had as separate t
   // The reactions and the walks were recorded as the player's and the others' own pose numbers; the
   // motorcyclist's recovery by the motorcyclist's.
   const assembled = {
-    AssetVariantId: recordedSelectors(combat.AssetVariantId, EntityKind.Player),
+    AssetVariantId: recordedSelectors(combat.ReactionSize, EntityKind.Player),
     COMBAT_MOVES: recordedSelectors(recordedCombatMoves(combat.COMBAT_MOVES), EntityKind.Player),
     MOVEMENT_MOVES: recordedSelectors(movement.MOVEMENT_MOVES, EntityKind.Player),
     EFFECT_MOVES: recordedSelectors(effects.EFFECT_MOVES, EntityKind.Player),

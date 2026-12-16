@@ -53,9 +53,9 @@ export function scheduleFixture(variant, checkpoint, scenario) {
         continue;
       }
 
-      game.entityAssets.releaseEntityAssetStorage(actor);
+      game.entityAssets.leaveRoom(actor);
       actor.role = undefined;
-      actor.artwork = undefined;
+      actor.standing = undefined;
     }
   }
 

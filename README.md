@@ -105,7 +105,7 @@ Every tunable value a designer might change (lives, clock and checkpoint penalti
 
 The [bundled artwork](assets/graphics) includes individual sprites, the one-sheet [screen font](assets/graphics/font.bmp), the 640 × 200 publisher splash, and editable 320 × 200 title pictures for both graphics modes.
 
-Entity records keep the original's byte arithmetic as explicit rules: `x` wraps in a 512-unit world, position and row quantities wrap at 256, and health and pending steps are signed ([coordinates](src/game/entities/coordinates.ts)). Each enemy is data plus one behaviour class; the [enemy guide](docs/authoring-enemies.md) walks through a worked example, and [artwork variants](src/game/entities/artwork-rules.ts) claim the sprite budget regions that decide which enemies can share a screen.
+Entity records keep the original's byte arithmetic as explicit rules: `x` wraps in a 512-unit world, position and row quantities wrap at 256, and health and pending steps are signed ([coordinates](src/game/entities/coordinates.ts)). Each enemy is data plus one behaviour class; the [enemy guide](docs/authoring-enemies.md) walks through a worked example, and [sizes and places](src/game/entities/street-room.ts) decide which enemies can share a screen: the street has room for two.
 
 [Actor spawns](src/game/actors/families.ts) declare starting health, scene position, facing and optional expiry for each named preset.
 

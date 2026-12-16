@@ -12,7 +12,7 @@ import { poseSheet } from '../../game/actors/shared/pose-sheet.js';
 import { step } from '../../game/actors/shared/frames.js';
 import type { BuiltSounds } from '../../game/audio/cue-book.js';
 import { SoundCueId } from '../../game/audio/sound-cues.js';
-import { ArtworkVariant } from '../../game/entities/artwork-rules.js';
+import { ActorSize } from '../../game/entities/street-room.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../../game/entities/entry.js';
 import { requiredNamed } from '../../game/encoding.js';
 import type { IndexedBitmap } from '../../resources.js';
@@ -210,8 +210,8 @@ export function makeLurker(
 
   return {
     kinds: {
-      [LURKER_KIND]: { actor: LurkerActor, artwork: ArtworkVariant.LowerLeft, poses: lurkerSheet },
-      [PEBBLE_KIND]: { actor: PebbleActor, artwork: ArtworkVariant.Prop, poses: pebbleSheet },
+      [LURKER_KIND]: { actor: LurkerActor, size: ActorSize.Ordinary, poses: lurkerSheet },
+      [PEBBLE_KIND]: { actor: PebbleActor, size: ActorSize.Prop, poses: pebbleSheet },
     },
     spawns: {
       [LURKER_PRESET]: {

@@ -1,4 +1,4 @@
-import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork-rules.js';
+import { ActorSize } from '../entities/street-room.js';
 import type { ActorSpawn } from '../entities/entry.js';
 import type { IndexedBitmap } from '../../resources.js';
 import { EntityKind } from '../entities/kinds.js';
@@ -61,10 +61,10 @@ import {
 } from './props/spawn.js';
 import { hits as propsHits } from './props/hits.js';
 
-/** One kind of actor: the class that plays it and the artwork variant its pictures occupy. */
+/** One kind of actor: the class that plays it and the size its pictures need in the street. */
 export interface ActorKind {
   readonly actor: ActorClass;
-  readonly artwork: AssetVariantDefinition;
+  readonly size: ActorSize;
   /**
    * The kind whose pose sheet this kind shows (itself when absent): a new enemy that wears the
    * mafioso's pictures names `EntityKind.Mafioso` and gets its poses and reaction poses.
@@ -106,7 +106,7 @@ function family(declaration: ActorFamily): ActorFamily {
 
 const player = family({
   kinds: {
-    [EntityKind.Player]: { actor: PlayerActor, artwork: ArtworkVariant.Player },
+    [EntityKind.Player]: { actor: PlayerActor, size: ActorSize.Player },
   },
   spawns: {
     [SpawnPreset.Player]: playerSpawn,
@@ -116,8 +116,8 @@ const player = family({
 
 const mafioso = family({
   kinds: {
-    [EntityKind.Mafioso]: { actor: MafiosoActor, artwork: ArtworkVariant.LowerLeft },
-    [EntityKind.MafiosoBlade]: { actor: MafiosoBladeActor, artwork: ArtworkVariant.Prop },
+    [EntityKind.Mafioso]: { actor: MafiosoActor, size: ActorSize.Ordinary },
+    [EntityKind.MafiosoBlade]: { actor: MafiosoBladeActor, size: ActorSize.Prop },
   },
   spawns: {
     [SpawnPreset.MafiosoFromRight]: mafiosoFromRight,
@@ -129,8 +129,8 @@ const mafioso = family({
 
 const basketBaller = family({
   kinds: {
-    [EntityKind.BasketBaller]: { actor: BasketBallerActor, artwork: ArtworkVariant.TallLeft },
-    [EntityKind.Basketball]: { actor: BasketballActor, artwork: ArtworkVariant.Prop },
+    [EntityKind.BasketBaller]: { actor: BasketBallerActor, size: ActorSize.Tall },
+    [EntityKind.Basketball]: { actor: BasketballActor, size: ActorSize.Prop },
   },
   spawns: {
     [SpawnPreset.BasketBaller]: basketBallerSpawn,
@@ -141,8 +141,8 @@ const basketBaller = family({
 
 const granny = family({
   kinds: {
-    [EntityKind.Granny]: { actor: GrannyActor, artwork: ArtworkVariant.LowerLeft },
-    [EntityKind.GrannyPurse]: { actor: GrannyPurseActor, artwork: ArtworkVariant.Prop },
+    [EntityKind.Granny]: { actor: GrannyActor, size: ActorSize.Ordinary },
+    [EntityKind.GrannyPurse]: { actor: GrannyPurseActor, size: ActorSize.Prop },
   },
   spawns: {
     [SpawnPreset.GrannyFromRight]: grannyFromRight,
@@ -153,8 +153,8 @@ const granny = family({
 
 const gorilla = family({
   kinds: {
-    [EntityKind.Gorilla]: { actor: GorillaActor, artwork: ArtworkVariant.LowerLeft },
-    [EntityKind.GorillaAttack]: { actor: GorillaAttackActor, artwork: ArtworkVariant.Prop },
+    [EntityKind.Gorilla]: { actor: GorillaActor, size: ActorSize.Ordinary },
+    [EntityKind.GorillaAttack]: { actor: GorillaAttackActor, size: ActorSize.Prop },
   },
   spawns: {
     [SpawnPreset.Gorilla]: gorillaSpawn,
@@ -165,7 +165,7 @@ const gorilla = family({
 
 const bulldog = family({
   kinds: {
-    [EntityKind.Bulldog]: { actor: BulldogActor, artwork: ArtworkVariant.LowerLeft },
+    [EntityKind.Bulldog]: { actor: BulldogActor, size: ActorSize.Ordinary },
   },
   spawns: {
     [SpawnPreset.Bulldog]: bulldogSpawn,
@@ -175,8 +175,8 @@ const bulldog = family({
 
 const karate = family({
   kinds: {
-    [EntityKind.KarateGuy]: { actor: KarateGuyActor, artwork: ArtworkVariant.LowerLeft },
-    [EntityKind.KarateHands]: { actor: KarateHandsActor, artwork: ArtworkVariant.Prop },
+    [EntityKind.KarateGuy]: { actor: KarateGuyActor, size: ActorSize.Ordinary },
+    [EntityKind.KarateHands]: { actor: KarateHandsActor, size: ActorSize.Prop },
   },
   spawns: {
     [SpawnPreset.KarateGuy]: karateSpawn,
@@ -187,7 +187,7 @@ const karate = family({
 
 const fatty = family({
   kinds: {
-    [EntityKind.Fatty]: { actor: FattyActor, artwork: ArtworkVariant.LowerLeft },
+    [EntityKind.Fatty]: { actor: FattyActor, size: ActorSize.Ordinary },
   },
   spawns: {
     [SpawnPreset.Fatty]: fattySpawn,
@@ -197,7 +197,7 @@ const fatty = family({
 
 const motorcyclist = family({
   kinds: {
-    [EntityKind.Motorcyclist]: { actor: MotorcyclistActor, artwork: ArtworkVariant.FullField },
+    [EntityKind.Motorcyclist]: { actor: MotorcyclistActor, size: ActorSize.Motorcyclist },
   },
   spawns: {
     [SpawnPreset.Motorcyclist]: motorcyclistSpawn,
@@ -207,10 +207,10 @@ const motorcyclist = family({
 
 const scalper = family({
   kinds: {
-    [EntityKind.Scalper]: { actor: ScalperActor, artwork: ArtworkVariant.LowerLeft },
+    [EntityKind.Scalper]: { actor: ScalperActor, size: ActorSize.Ordinary },
     [EntityKind.InvisibleScalper]: {
       actor: InvisibleScalperActor,
-      artwork: ArtworkVariant.LowerLeft,
+      size: ActorSize.Ordinary,
     },
   },
   spawns: {
@@ -221,13 +221,13 @@ const scalper = family({
 
 const props = family({
   kinds: {
-    [EntityKind.SpeechBubble]: { actor: SpeechBubbleActor, artwork: ArtworkVariant.UpperBand },
-    [EntityKind.FlyingHeart]: { actor: FlyingHeartActor, artwork: ArtworkVariant.Prop },
+    [EntityKind.SpeechBubble]: { actor: SpeechBubbleActor, size: ActorSize.Bubble },
+    [EntityKind.FlyingHeart]: { actor: FlyingHeartActor, size: ActorSize.Prop },
     [EntityKind.InvisibleProjectile]: {
       actor: InvisibleProjectileActor,
-      artwork: ArtworkVariant.Prop,
+      size: ActorSize.Prop,
     },
-    [EntityKind.Bomb]: { actor: BombActor, artwork: ArtworkVariant.Prop },
+    [EntityKind.Bomb]: { actor: BombActor, size: ActorSize.Prop },
   },
   spawns: {
     [SpawnPreset.SpeechBubble]: propsSpeechBubble,

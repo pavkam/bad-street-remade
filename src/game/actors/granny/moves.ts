@@ -1,7 +1,7 @@
 import { SpawnPreset } from '../../entities/spawn-presets.js';
 import { SpawnBehavior } from '../action.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
-import { AssetVariantId } from '../shared/combat-moves.js';
+import { ReactionSize } from '../shared/combat-moves.js';
 import { motionOptions, step } from '../shared/frames.js';
 import { sheet } from './poses.js';
 import type { ActorFrame, ActorMotion } from '../actor.js';
@@ -55,8 +55,8 @@ export const moves = {
     quickenShake: [...purseSwing(3), ...purseSwing(2)],
     shakeFast: purseSwing(1),
     fastShakes: 3,
-    liftOffVariant: AssetVariantId.Narrow,
-    restoreVariant: 'previous',
+    liftOffSize: ReactionSize.Narrow,
+    restoreSize: 'previous',
     /** The purse rises, accelerating sideways as it goes. */
     lift: [
       ...purseRun(-5, ['preserve', 'preserve', 'preserve', 'preserve']),

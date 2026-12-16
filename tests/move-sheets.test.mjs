@@ -3,7 +3,6 @@ import test from 'node:test';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { poseOf } from '../dist/game/actors/pose-ref.js';
 import { SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
-import { ASSET_VARIANTS } from './adapters/recorded/recorded-variants.mjs';
 
 // Several kinds play one move table (both scalpers, the thrown objects, every fighter's stride), each
 // on its own sheet. A step that names a pose object shows that sheet's pose, so it is right only for
@@ -37,10 +36,6 @@ const PLAYED_BY = {
 const SHARED = ['combat-moves', 'movement-moves', 'effect-moves', 'recovery-moves'];
 
 function stepsOf(value, found = []) {
-  if (ASSET_VARIANTS.includes(value)) {
-    return found;
-  }
-
   if (Array.isArray(value)) {
     value.forEach((item) => stepsOf(item, found));
   } else if (value !== null && typeof value === 'object') {
