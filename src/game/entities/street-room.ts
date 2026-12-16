@@ -162,9 +162,6 @@ export interface RoomRequest {
   readonly prefer?: Place | undefined;
 }
 
-/** A spot of the street a picture fills: the prop's, the player's, or the top row above a place. */
-export type Spot = 'prop' | 'player' | { readonly top: Place };
-
 /** Who stands where: all the room needs of an entity. */
 export interface Holder {
   readonly standing: Standing | undefined;
@@ -220,22 +217,9 @@ function inTheWay(first: Covered, second: Covered): boolean {
 export class StreetRoom<Held extends Holder = Entity> {
   constructor(private readonly holders: () => readonly Held[]) {}
 
-  /** The holder whose picture fills a spot of the street now, if any (the edge mask asks this per place). */
-  holderOf(spot: Spot): Held | undefined {
-    return this.holders().find(({ standing }) => {
-      if (standing === undefined) {
-        return false;
-      }
-
-      if (spot === 'prop' || spot === 'player') {
-        return standing.size === spot;
-      }
-
-      return (
-        SIZE_MEASURES[standing.size].usesRoom &&
-        coveredBy(standing.size, standing.place).top.includes(spot.top)
-      );
-    });
+  /** The actor that holds the prop's place now, if any. */
+  propHolder(): Held | undefined {
+    return this.holders().find(({ standing }) => isSize(standing, ActorSize.Prop));
   }
 
   /**

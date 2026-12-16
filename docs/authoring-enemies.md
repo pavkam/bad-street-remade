@@ -240,9 +240,9 @@ The original shared a buffer of sprite tiles between the enemies on screen, two 
 - **Waiting or dropped, per size.** Each size says what a refused request does and why (`whenDenied` in `SIZE_MEASURES`, with the reason beside it). An ordinary or tall enemy that arrives with no room is dropped: the encounter goes on without it. In the recorded plays this happens 36 times, every one while the motorcyclist holds the street (28 ordinary, 8 tall). The motorcyclist, a bubble, a transformed actor's wide picture and a prop wait and ask again on the next update.
 - **Props and the player** are held by one actor each, whatever the kind.
 - **Swaps.** A move that changes an actor's size (the gorilla's leap, a lift, the fight cloud) asks for the other size by the same rules and does without it when refused; in the recorded plays only the gorilla is ever refused, beside a karate guy's fire blast or another tall gorilla.
-- **Where an enemy stands vertically** (how far above the street row each size hangs: `hangsAbove`), **the widths** used to mirror a pose and hold a linked enemy, and the glyph-255 edge mask's owner records.
+- **Where an enemy stands vertically** (how far above the street row each size hangs: `hangsAbove`) and **the widths** used to mirror a pose and hold a linked enemy.
 
-The browser draws each pose from its own bitmap; the tile numbers of the original are bookkeeping that only the edge mask still reads. An author chooses one of the named sizes by the size of the figure and whom it may share the screen with, and never places a rectangle. The shipped ones, by the size of the picture in world units:
+The browser draws each pose from its own bitmap. An author chooses one of the named sizes by the size of the figure and whom it may share the screen with, and never places a rectangle. The shipped ones, by the size of the picture in world units:
 
 | Size             | Width it is laid out for | Fits                                                                                         | Who may share the street                            |
 | ---------------- | ------------------------ | -------------------------------------------------------------------------------------------- | --------------------------------------------------- |

@@ -76,7 +76,7 @@ function playerOriginCorrection(renderer: SceneRenderer, player: Entity, empty: 
  * its first repaint region; the prop is not drawn when its column or its anchor is zero.
  */
 function propPlace(renderer: SceneRenderer): { x: number; y: number } | undefined {
-  const { propHolder } = renderer.edgeMask;
+  const { propHolder } = renderer;
 
   if (propHolder === undefined) {
     return undefined;
