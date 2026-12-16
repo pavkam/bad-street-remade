@@ -27,6 +27,7 @@ import { TileGrid } from '../../../dist/game/rendering/video-format.js';
 import { highScoreTable } from '../../../dist/game/ui/screen-text.js';
 import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 import { inPoseOrder } from '../../adapters/artwork.mjs';
+import { RECORDED_HALF } from '../../graphics.mjs';
 
 // Records the audio priorities and cue playback, control decoding, player lifecycle numbers, the
 // high-score entry flow and the decoded artwork palettes, so their numeric operands can be named
@@ -211,12 +212,14 @@ function artwork() {
   const decoded = BUNDLED_ARTWORK;
 
   return {
-    title: Object.fromEntries(
-      Object.entries(decoded.title).map(([profile, picture]) => [
-        profile,
-        [picture.width, picture.height, picture.palette, sha([...picture.pixels])],
-      ]),
-    ),
+    title: {
+      [RECORDED_HALF]: [
+        decoded.title.width,
+        decoded.title.height,
+        decoded.title.palette,
+        sha([...decoded.title.pixels]),
+      ],
+    },
     glyphs: sha(decoded.glyphs.map((glyph) => [glyph.palette, [...glyph.pixels]])),
     sprites: sha(
       inPoseOrder(decoded.sprites).map((sprite) => [

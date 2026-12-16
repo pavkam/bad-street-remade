@@ -8,7 +8,7 @@ import { scenarios } from './replays/scenarios.mjs';
 const opening = { ...scenarios.find(({ id }) => id === 'opening-1'), frames: 32 };
 const fixture = (name) =>
   JSON.parse(readFileSync(new URL(`./replays/${name}.json`, import.meta.url)));
-const expected = fixture('observations').records['opening-1/cga'].intervals[0];
+const expected = fixture('observations').records['opening-1/ega'].intervals[0];
 const draws = fixture('random')['opening-1'];
 const present = BrowserGame.prototype.present;
 
@@ -18,7 +18,7 @@ for (const [change, different] of [
   ['actor position', ['state']],
   ['late splash', ['presentations']],
 ]) {
-  test(`the first CGA opening interval observes ${change}`, async (t) => {
+  test(`the first opening interval observes ${change}`, async (t) => {
     let stageFrame = 0;
     let splash;
     let displayed = 0;
@@ -54,7 +54,6 @@ for (const [change, different] of [
 
     await replay(
       opening,
-      'cga',
       (frame, limit) => {
         const next = draws[draw++];
 
