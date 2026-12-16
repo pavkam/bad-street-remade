@@ -153,7 +153,7 @@ export class ActorSpawner {
 
     if (slot.standing !== undefined) {
       throw new RangeError(
-        `Slot ${String(slot.index)} holds an slot; a spawn takes a free slot (the pool's searches)`,
+        `Slot ${String(slot.index)} holds an actor; a spawn takes a free slot (the pool's searches)`,
       );
     }
 

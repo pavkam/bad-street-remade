@@ -1,318 +1,377 @@
-import { moves } from './moves.js';
-import { ActorSignal } from '../action.js';
-import type { ActorSequence } from '../actor.js';
-import { lowerForKick, raiseAfterKick, swing } from './movement.js';
-import {
-  compareFacingAdjustedPlayerCommand,
-  settle,
-  targetIsGentle,
-  targetIsTooHeavy,
-} from './reactions.js';
-import type { PlayerActor } from './actor.js';
+import { SoundCueId } from '../../audio/sound-cues.js';
+import { GameParameters } from '../../parameters.js';
 import { HoldState, Interruption } from '../../playfield/slots.js';
+import { ActorSignal, SpawnBehavior } from '../action.js';
+import type { ActorSequence } from '../actor.js';
+import { InteractionId } from '../interactions.js';
+import { ActorKind } from '../kinds.js';
+import { hop, step } from '../shared/frames.js';
+import { attackStillHeld, settle } from './movement.js';
+import type { PlayerActor } from './player.js';
+import { sheet } from './poses.js';
+import { targetIsGentle, targetIsTooHeavy } from './reactions.js';
 
-// Player attacks: the strikes of every level and the measures they use on their target.
+// Player attacks: the strikes of every level. A strike that lands lunges forward and gives the ground back.
 
+const { poses } = sheet;
+
+/** The height the rising strike gains on each update, 19 in all. */
+// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per frame
+const RISING_CLIMB = [16, 2, 1];
+/** How far it carries him forward in its first two updates, and in each of the rest. */
+const LAUNCH_SHIFT = 6;
+const CLIMB_SHIFT = 5;
+const RISING_STEPS = hop(RISING_CLIMB).map((height, update) => ({
+  frame: step(poses.Rising, { shift: height }),
+  shiftBefore: update < 2 ? LAUNCH_SHIFT : CLIMB_SHIFT,
+}));
+
+/** Jumps straight up and hits low on every step, then lands. */
 export function* risingStrike(player: PlayerActor): ActorSequence {
-  const move = moves.risingStrike;
-
-  yield player.presentFrame(move.windUp);
-  yield* player.playSteps(move.arc, move.hit);
-  yield* settle(player, move.landing);
+  yield player.presentFrame(step(poses.Ready, { hold: 2, stop: true }));
+  yield* player.playSteps(RISING_STEPS, { definition: InteractionId.Low, contactAhead: 34 });
+  yield* settle(player);
 }
 
+/** Reaches out and grabs: a miss whiffs, a catch holds and may draw the dog's compliment. */
 export function* forwardThrow(player: PlayerActor): ActorSequence {
-  const move = moves.forwardThrow;
-
   player.broadcast(ActorSignal.ThrowRelease);
-  yield player.presentFrame(move.grab);
+  yield player.presentFrame(step(poses.ThrowReach));
 
-  if (!player.strike(move.hit)) {
-    yield* player.presentFrames(move.whiff);
-
+  if (!player.strike({ definition: InteractionId.Knockback, contactAhead: 44 })) {
+    yield player.presentFrame(step(poses.ThrowExtend, { hold: 3 }));
+    yield player.presentFrame(step(poses.ThrowReach, { hold: 3 }));
     yield player.refresh();
 
     return;
   }
 
   if (targetIsGentle(player)) {
-    player.launch(move.dogBubble);
+    player.launch({
+      kind: ActorKind.SpeechBubble,
+      behavior: SpawnBehavior.NiceDogBubble,
+      xOffset: 24,
+      yOffset: -1,
+      inheritFacing: false,
+    });
   }
 
-  yield player.presentFrame(move.holdExtend);
+  yield player.presentFrame(step(poses.ThrowExtend, { hold: 3 }));
 
   do {
-    yield player.presentFrame(move.holdReach);
+    yield player.presentFrame(step(poses.ThrowReach, { hold: 3 }));
   } while (player.commandUnchanged());
 
   player.state.holdState = HoldState.Released;
   yield player.refresh();
 }
 
+/** How far the sweep crouches back before it slides forward again. */
+const SWEEP_SHIFT = 42;
+
+/** Crouches back, slides forward into a low kick, then recovers. */
 export function* sweep(player: PlayerActor): ActorSequence {
-  const move = moves.sweep;
-
   player.broadcast(ActorSignal.ThrowRelease);
-  yield player.presentFrame(move.guard);
+  yield player.presentFrame(step(poses.SweepGuard, { hold: 2 }));
   player.setInterruption(Interruption.ByNothing);
-  player.nudge(move.crouchShift);
-  yield player.presentFrame(move.crouch);
-  player.nudge(move.returnShift);
+  player.nudge(-SWEEP_SHIFT);
+  yield player.presentFrame(step(poses.GuardBent, { hold: 2 }));
+  player.nudge(SWEEP_SHIFT);
   player.setInterruption(Interruption.ByAnything);
-  yield player.presentFrame(move.turn);
-  yield player.presentFrame(move.kick);
+  yield player.presentFrame(step(poses.SweepTurn, { hold: 2 }));
+  yield player.presentFrame(step(poses.SideKick));
 
-  if (player.strike(move.hit)) {
-    player.sound(move.hitCue);
+  if (player.strike({ definition: InteractionId.Upper, contactAhead: 44 })) {
+    player.sound(SoundCueId.Knockback);
   }
 
-  yield player.presentFrame(move.kickHold);
+  yield player.presentFrame(step(poses.SideKick, { hold: 3 }));
 
   do {
-    yield player.presentFrame(move.recover);
+    yield player.presentFrame(step(poses.Ready));
   } while (player.commandUnchanged());
 
-  yield* settle(player, move.settle);
+  yield* settle(player);
 }
 
+const RAISED_DROP_SHIFT = 6;
+
+/** A straight strike that lifts the target; one too heavy to lift makes him collapse. */
 export function* raisedStrike(player: PlayerActor): ActorSequence {
-  const move = moves.raisedStrike;
+  yield player.presentFrame(step(poses.StrikeExtended));
 
-  yield player.presentFrame(move.strike);
-
-  if (player.strike(move.hit)) {
-    yield* player.playSteps(move.follow);
+  if (player.strike({ definition: InteractionId.Lift, contactAhead: 50 })) {
+    yield* player.playSteps([
+      { frame: step(poses.StrikeExtended, { hold: 2 }) },
+      { frame: step(poses.StrikeRecoil, { hold: 2 }), shiftBefore: 4 },
+      { frame: step(poses.LiftOverhead, { hold: 4 }), shiftBefore: 8 },
+      { frame: step(poses.JumpRaised, { hold: 2 }), shiftBefore: 2 },
+    ]);
 
     if (targetIsTooHeavy(player)) {
-      yield* collapseUnderWeight(player, move.tooHeavy);
+      yield* collapseUnderWeight(player);
 
       return;
     }
 
-    player.nudge(move.dropShift);
-    yield player.presentFrame(move.drop);
+    player.nudge(RAISED_DROP_SHIFT);
+    yield player.presentFrame(step(poses.Squat));
   }
 
-  yield* settle(player, move.settle);
+  yield* settle(player);
 }
 
+/** How far most strikes lunge at the target. */
+const LUNGE_SHIFT = 4;
+
+/** Holds the target and drives the knee into it for as long as the buttons are held. */
 export function* liftStrike(player: PlayerActor): ActorSequence {
-  const move = moves.liftStrike;
+  player.nudge(LUNGE_SHIFT);
+  yield player.presentFrame(step(poses.StrikeExtended));
 
-  player.nudge(move.lungeShift);
-  yield player.presentFrame(move.strike);
-
-  if (!player.strike(move.hit)) {
-    player.nudge(move.pullBackShift);
-    yield* settle(player, move.missSettle);
+  if (!player.strike({ definition: InteractionId.Combination, contactAhead: 31 })) {
+    player.nudge(-LUNGE_SHIFT);
+    yield* settle(player);
 
     return;
   }
 
   do {
-    player.sound(move.hitCue);
-    yield player.presentFrame(move.drive);
-    yield player.presentFrame(move.kneeDrive);
+    player.sound(SoundCueId.LiftStrike);
+    yield player.presentFrame(step(poses.StrikeExtended, { hold: 2 }));
+    yield player.presentFrame(step(poses.KneeDrive, { hold: 2 }));
   } while (player.commandUnchanged());
 
   player.state.holdState = HoldState.Released;
-  player.nudge(move.pullBackShift);
-  yield player.presentFrame(move.finish);
+  player.nudge(-LUNGE_SHIFT);
+  yield player.presentFrame(step(poses.Ready));
   yield player.refresh();
 }
 
 export function* turningStrike(player: PlayerActor): ActorSequence {
-  const move = moves.turningStrike;
+  player.nudge(LUNGE_SHIFT);
+  yield player.presentFrame(step(poses.StrikeExtended, { hold: 2 }));
 
-  player.nudge(move.lungeShift);
-  yield player.presentFrame(move.strike);
-
-  if (player.strike(move.hit)) {
-    yield* player.playSteps(move.follow);
+  if (player.strike({ definition: InteractionId.Airborne, contactAhead: 52 })) {
+    yield* player.playSteps([
+      { frame: step(poses.StrikeExtended, { hold: 3 }) },
+      { frame: step(poses.StrikeRecoil, { hold: 3 }), shiftBefore: -20 },
+      { frame: step(poses.KneeRaised, { hold: 3 }), shiftBefore: 14 },
+      { frame: step(poses.Ready, { hold: 3 }), shiftBefore: 12 },
+    ]);
   } else {
-    player.nudge(move.missShift);
+    player.nudge(-LUNGE_SHIFT);
   }
 
-  yield* settle(player, move.settle);
+  yield* settle(player);
 }
+
+/** How far he leans back from a target that he has hold of. */
+const RECOIL_SHIFT = 20;
 
 export function* forwardStrike(player: PlayerActor): ActorSequence {
-  const move = moves.forwardStrike;
-
   player.broadcast(ActorSignal.ThrowRelease);
-  player.nudge(move.lungeShift);
-  yield player.presentFrame(move.strike);
+  player.nudge(LUNGE_SHIFT);
+  yield player.presentFrame(step(poses.StrikeExtended, { hold: 2 }));
 
-  if (player.strike(move.hit)) {
-    yield player.presentFrame(move.extension);
-    player.nudge(move.recoilShift);
-    yield player.presentFrame(move.recoil);
-    player.sound(move.hitCue);
-    player.nudge(move.bendShift);
-    yield player.presentFrame(move.bend);
-    player.nudge(move.pullBackShift);
-    yield player.presentFrame(move.returnPose);
+  if (player.strike({ definition: InteractionId.Linked, contactAhead: 52 })) {
+    yield player.presentFrame(step(poses.StrikeExtended, { hold: 4 }));
+    player.nudge(-RECOIL_SHIFT);
+    yield player.presentFrame(step(poses.StrikeRecoil, { hold: 3 }));
+    player.sound(SoundCueId.ForwardStrike);
+    player.nudge(RECOIL_SHIFT);
+    yield player.presentFrame(step(poses.BentForward, { hold: 3 }));
+    player.nudge(-LUNGE_SHIFT);
+    yield player.presentFrame(step(poses.StrikeRecoil, { hold: 3 }));
   } else {
-    player.nudge(move.pullBackShift);
+    player.nudge(-LUNGE_SHIFT);
   }
 
-  yield* settle(player, move.settle);
+  yield* settle(player);
 }
 
+/** How far he draws back before the long punch. */
+const REACH_SHIFT = 10;
+
 export function* extendedStrike(player: PlayerActor): ActorSequence {
-  const move = moves.extendedStrike;
-
-  player.nudge(move.reachShift);
+  player.nudge(-REACH_SHIFT);
   player.broadcast(ActorSignal.ThrowRelease);
-  yield player.presentFrame(move.reach);
-  player.nudge(move.punchShift);
-  yield player.presentFrame(move.punch);
+  yield player.presentFrame(step(poses.OverheadReach, { hold: 2 }));
+  player.nudge(REACH_SHIFT);
+  yield player.presentFrame(step(poses.AirPunch, { hold: 2 }));
 
-  if (player.strike(move.hit)) {
-    player.sound(move.hitCue);
-    yield player.presentFrame(move.followThrough);
+  if (player.strike({ definition: InteractionId.Forward, contactAhead: 44 })) {
+    player.sound(SoundCueId.LowHit);
+    yield player.presentFrame(step(poses.AirPunch, { hold: 2 }));
   }
 
-  yield* settle(player, move.settle);
+  yield* settle(player);
 }
 
 export function* combinationStrike(player: PlayerActor): ActorSequence {
-  const move = moves.combinationStrike;
-
-  player.sound(move.strikeCue);
-  yield player.presentFrame(move.strike);
-  player.strike(move.hit);
-
-  yield* player.presentFrames(move.followThrough);
-
-  yield* settle(player, move.settle);
+  player.sound(SoundCueId.Punch);
+  yield player.presentFrame(step(poses.ShortPunch));
+  player.strike({ definition: InteractionId.Stagger, contactAhead: 44 });
+  yield player.presentFrame(step(poses.ShortPunch, { hold: 2 }));
+  yield player.presentFrame(step(poses.Ready, { hold: 2 }));
+  yield player.presentFrame(step(poses.AlternatePunch, { hold: 3 }));
+  yield player.presentFrame(step(poses.Ready));
+  yield* settle(player);
 }
+
+/** The flight of the kick; each of its frames can hit. */
+const KICK_FLIGHT = [
+  step(poses.FlyingKick, { shift: -9 }),
+  step(poses.FlyingKick),
+  step(poses.FlyingKick),
+  step(poses.FlyingKick, { shift: -3 }),
+] as const;
 
 export function* jumpKick(player: PlayerActor): ActorSequence {
-  const move = moves.jumpKick;
+  const { kickDrop } = GameParameters.jump;
 
-  player.sound(move.takeoffCue);
+  player.sound(SoundCueId.Jump);
   player.broadcast(ActorSignal.ThrowRelease);
+  yield player.presentFrame(step(poses.JumpRaised, { shift: 24, speed: 3 }));
+  yield player.presentFrame(step(poses.JumpRaised, { shift: 10 }));
+  yield player.presentFrame(step(poses.JumpRaised, { shift: 6 }));
+  yield player.presentFrame(step(poses.JumpRaised, { shift: 4 }));
 
-  yield* player.presentFrames(move.launch);
+  // He flies lower while the kick can hit. The launch has lifted him far enough off the ground that
+  // the drop never takes him past the end of the page.
+  player.state.y += kickDrop;
 
-  // The player's vertical position is raised by a fixed height step while the kick can hit.
-  lowerForKick(player);
-
-  for (const frame of move.kick) {
+  for (const frame of KICK_FLIGHT) {
     yield player.presentFrame(frame);
-    player.strike(move.hit);
+    player.strike({ definition: InteractionId.Light, contactAhead: null });
   }
 
-  raiseAfterKick(player);
-
-  yield* player.presentFrames(move.descent);
-
-  yield player.presentFrame(move.landing);
-  yield* settle(player, move.settle);
+  player.state.y -= kickDrop;
+  yield player.presentFrame(step(poses.JumpRaised, { shift: 8 }));
+  yield player.presentFrame(step(poses.JumpRaised, { shift: -6 }));
+  yield player.presentFrame(step(poses.JumpRaised, { shift: -10 }));
+  yield player.presentFrame(step(poses.JumpRaised, { shift: -24 }));
+  yield player.presentFrame(step(poses.WalkUpright, { hold: 2 }));
+  yield* settle(player);
 }
 
+/** Strikes once, then swings the target to and fro for as long as the buttons are held. */
 export function* repeatedStrike(player: PlayerActor): ActorSequence {
-  const move = moves.repeatedStrike;
-
   player.face('forward');
-  yield player.presentFrame(move.strike);
+  yield player.presentFrame(step(poses.StrikeExtended));
 
-  if (!player.strike(move.hit)) {
-    yield* settle(player, move.missSettle);
+  if (!player.strike({ definition: InteractionId.HeldStrike, contactAhead: 48 })) {
+    yield* settle(player);
 
     return;
   }
 
-  yield* swing(player, move, move.firstSwing);
+  yield* swing(player, { windUp: 4, swing: 4, recover: 4 });
 
   for (;;) {
     player.face('forward');
-    yield player.presentFrame(move.readyBetweenSwings);
+    yield player.presentFrame(step(poses.StrikeRecoil, { hold: 2 }));
 
-    if (!compareFacingAdjustedPlayerCommand(player)) {
+    if (!attackStillHeld(player)) {
       break;
     }
 
-    yield* swing(player, move, move.nextSwing);
+    yield* swing(player, { windUp: 1, swing: 3, recover: 2 });
 
-    if (!compareFacingAdjustedPlayerCommand(player)) {
+    if (!attackStillHeld(player)) {
       break;
     }
 
-    yield player.presentFrame(move.beforeNextSwing);
+    yield player.presentFrame(step(poses.StrikeRecoil));
   }
 
   player.state.holdState = HoldState.Released;
-
-  yield* player.presentFrames(move.finish);
-
+  yield player.presentFrame(step(poses.StrikeRecoil, { hold: 2 }));
+  yield player.presentFrame(step(poses.Ready, { hold: 2 }));
   yield player.refresh();
 }
 
+const SWING_SHIFT = 18;
+
+/** One swing of the repeated strike, each part held for so many frames: wind up, swing, recover facing back. */
+function* swing(
+  player: PlayerActor,
+  hold: { readonly windUp: number; readonly swing: number; readonly recover: number },
+): ActorSequence {
+  yield player.presentFrame(step(poses.StrikeRecoil, { hold: hold.windUp }));
+  player.nudge(SWING_SHIFT);
+  yield player.presentFrame(step(poses.StrikeRaised, { hold: hold.swing }));
+  player.face('backward');
+  player.nudge(-SWING_SHIFT);
+  yield player.presentFrame(step(poses.StrikeRecoil, { hold: hold.recover }));
+}
+
+/** How far he steps under the target to lift it, forward to throw it, and back afterwards. */
+const LIFT_SHIFT = 10;
+const THROW_SHIFT = 20;
+const AFTER_THROW_SHIFT = -14;
+
+/** Grabs the target, lifts it overhead and throws it; under one too heavy to lift he collapses. */
 export function* heldLinkedStrike(player: PlayerActor): ActorSequence {
-  const move = moves.heldLinkedStrike;
-
   player.setInterruption(Interruption.ByNothing);
-  player.nudge(move.lungeShift);
-  yield player.presentFrame(move.strike);
+  player.nudge(LUNGE_SHIFT);
+  yield player.presentFrame(step(poses.StrikeExtended, { stop: true }));
 
-  if (player.strike(move.hit)) {
-    yield player.presentFrame(move.grab);
-    player.nudge(move.recoilShift);
-    yield player.presentFrame(move.recoil);
-    player.sound(move.liftCue);
-    player.nudge(move.liftShift);
+  if (player.strike({ definition: InteractionId.Transform, contactAhead: 50 })) {
+    yield player.presentFrame(step(poses.StrikeExtended, { hold: 2 }));
+    player.nudge(-RECOIL_SHIFT);
+    yield player.presentFrame(step(poses.StrikeRecoil, { hold: 2 }));
+    player.sound(SoundCueId.HeldStrike);
+    player.nudge(LIFT_SHIFT);
     player.setInterruption(Interruption.ByAnything);
 
     if (targetIsTooHeavy(player)) {
-      yield* collapseUnderWeight(player, move.tooHeavy);
+      yield* collapseUnderWeight(player);
 
       return;
     }
 
-    yield* holdAndThrow(player, move);
+    yield* holdAndThrow(player);
   }
 
-  yield* settle(player, move.settle);
+  yield* settle(player);
+}
+
+/** The target is heaved up and held for as long as the buttons are held, then thrown. */
+function* holdAndThrow(player: PlayerActor): ActorSequence {
+  yield player.presentFrame(step(poses.GrabOverhead, { hold: 3 }));
+  yield player.presentFrame(step(poses.LiftOverhead, { hold: 3 }));
+
+  for (;;) {
+    player.sound(SoundCueId.HeldStrike);
+    yield player.presentFrame(step(poses.GrabOverhead, { hold: 2 }));
+
+    if (!attackStillHeld(player)) {
+      break;
+    }
+
+    yield player.presentFrame(step(poses.LiftOverhead, { hold: 2 }));
+
+    if (!attackStillHeld(player)) {
+      break;
+    }
+  }
+
+  player.sound(SoundCueId.HeldStrikeFinale);
+  player.state.holdState = HoldState.Released;
+  player.nudge(THROW_SHIFT);
+  yield player.presentFrame(step(poses.StrikeExtended, { hold: 2 }));
+  player.nudge(AFTER_THROW_SHIFT);
 }
 
 /** A victim too heavy to lift: the strain costs the player health and he collapses. */
-function* collapseUnderWeight(
-  player: PlayerActor,
-  tooHeavy: typeof moves.raisedStrike.tooHeavy,
-): ActorSequence {
-  yield player.presentFrame(tooHeavy.strain);
-  player.loseStamina(tooHeavy.healthCost);
-  player.sound(tooHeavy.hurtCue);
-
-  yield* player.presentFrames(tooHeavy.collapse);
-
+function* collapseUnderWeight(player: PlayerActor): ActorSequence {
+  yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
+  player.loseStamina(1);
+  player.sound(SoundCueId.Knockback);
+  yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
+  yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
+  yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
+  yield player.presentFrame(step(poses.FallingSeated));
   yield player.refresh();
-}
-
-/** The target is heaved up and held for as long as the command is held, then thrown. */
-function* holdAndThrow(player: PlayerActor, move: typeof moves.heldLinkedStrike): ActorSequence {
-  yield* player.presentFrames(move.heave);
-
-  for (;;) {
-    player.sound(move.liftCue);
-    yield player.presentFrame(move.hold);
-
-    if (!compareFacingAdjustedPlayerCommand(player)) {
-      break;
-    }
-
-    yield player.presentFrame(move.holdLifted);
-
-    if (!compareFacingAdjustedPlayerCommand(player)) {
-      break;
-    }
-  }
-
-  player.sound(move.throwCue);
-  player.state.holdState = HoldState.Released;
-  player.nudge(move.throwShift);
-  yield player.presentFrame(move.throwPose);
-  player.nudge(move.recoverShift);
 }

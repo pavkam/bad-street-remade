@@ -4,7 +4,7 @@ import type { ActorSpawner } from '../actors/spawner.js';
 import type { Slots } from '../playfield/slots.js';
 import type { PlayerSession } from '../players.js';
 import type { ActorRoster } from './registry.js';
-import { PlayerActor } from './player/actor.js';
+import { PlayerActor } from './player/player.js';
 import type { ActorServices } from './actor.js';
 
 interface ActorActionEnvironment {

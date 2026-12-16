@@ -2,7 +2,7 @@
 // pins recorded it as a value shared by the game that the stage start zeroed and that went on
 // decaying after the player was gone (nobody reads it then): this lets the actor that held it last
 // go on decaying it, and zeroes it where the original's stage start did, for the recordings.
-import { PlayerActor } from '../../../dist/game/actors/player/actor.js';
+import { PlayerActor } from '../../../dist/game/actors/player/player.js';
 import { ActorRoster } from '../../../dist/game/actors/registry.js';
 import { ActorScheduler } from '../../../dist/game/actors/scheduler.js';
 import { GameParameters } from '../../../dist/game/parameters.js';

@@ -1,22 +1,18 @@
+import { SoundCueId } from '../../audio/sound-cues.js';
+import { Interruption, type Slot } from '../../playfield/slots.js';
+import type { ActorSequence } from '../actor.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
-import { moves } from './moves.js';
-import { sameIdentity } from '../action.js';
-import { ActorDirection, Facing } from '../../playfield/motion-rules.js';
-import type { ActorFrame, ActorSequence } from '../actor.js';
-import type { Slot } from '../../playfield/slots.js';
-import type { PlayerActor } from './actor.js';
-import { HoldState, Interruption } from '../../playfield/slots.js';
-
-/**
- * Whether the player's heading and facing disagree, which swaps the left and right controls of a
- * held attack command: a heading to the left disagrees with facing right, a heading to the right
- * with facing left.
- */
-export function headingOpposesFacing(direction: number, facing: Facing): boolean {
-  return direction === ActorDirection.Left ? facing === Facing.Right : facing === Facing.Left;
-}
+import { step } from '../shared/frames.js';
+import type { PlayerActor } from './player.js';
+import { sheet } from './poses.js';
 
 // Player reactions: being struck, falling, sliding and dying.
+
+const { poses } = sheet;
+
+const SLIDE_STAMINA_COST = 5;
+/** He lies dead for this many rounds of two frames. */
+const DEATH_HOLD_CYCLES = 22;
 
 export function* heavyKnockdown(player: PlayerActor): ActorSequence {
   const move = COMBAT_MOVES.heavyKnockdown;
@@ -117,42 +113,36 @@ export function* deathAnimation(player: PlayerActor): ActorSequence {
   yield player.remove();
 }
 
-/** Holds the ready pose until the command changes, then hands control back to the player. */
-export function* settle(player: PlayerActor, pose: ActorFrame): ActorSequence {
-  do {
-    player.state.holdState = HoldState.Released;
-    yield player.presentFrame(pose);
-  } while (player.commandUnchanged());
-
-  yield player.refresh();
-}
-
+/** He slides to a stop on the ground; with no stamina left the fall is fatal. */
 export function* slidingKnockdown(player: PlayerActor): ActorSequence {
-  const move = moves.slidingKnockdown;
-
   player.setInterruption(Interruption.ByNothing);
   player.face('attacker');
-
-  yield* player.presentFrames(move.slide);
-
-  player.loseStamina(move.healthCost);
+  yield player.presentFrame(step(poses.Grounded, { ground: true, speed: 12 }));
+  yield player.presentFrame(step(poses.Grounded, { speed: 9 }));
+  yield player.presentFrame(step(poses.Grounded, { speed: 6 }));
+  yield player.presentFrame(step(poses.Grounded, { speed: 3 }));
+  yield player.presentFrame(step(poses.Grounded, { stop: true }));
+  player.loseStamina(SLIDE_STAMINA_COST);
 
   if (player.isStaminaDepleted()) {
-    player.sound(move.knockdownCue);
+    player.sound(SoundCueId.Knockdown);
 
-    const deathHoldCycles = player.countedPasses(move.deathHoldCycles);
+    const cycles = player.countedPasses(DEATH_HOLD_CYCLES);
 
     do {
-      yield player.presentFrame(move.deathPose);
-    } while (deathHoldCycles.another());
+      yield player.presentFrame(step(poses.Grounded, { hold: 2 }));
+    } while (cycles.another());
 
     yield player.remove();
 
     return;
   }
 
-  yield* player.presentFrames(move.getUp);
-
+  yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
+  yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
+  yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
+  yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
+  yield player.presentFrame(step(poses.FallingSeated, { hold: 2 }));
   yield player.refresh();
 }
 
@@ -194,25 +184,4 @@ export function targetIsTooHeavy(player: PlayerActor): boolean {
 /** Whether the player's target answers being held with a bubble (the kind's `answersHoldWithBubble`). */
 export function targetIsGentle(player: PlayerActor): boolean {
   return flagOf(targetOf(player.game.slots.player), player, 'answersHoldWithBubble');
-}
-
-export function compareFacingAdjustedPlayerCommand(player: PlayerActor): boolean {
-  const identity = player.control.lastSelection?.identity;
-  const current = player.readSelection().identity;
-
-  if (identity?.kind !== 'input') {
-    return sameIdentity(current, identity);
-  }
-
-  let expected = identity.buttons;
-
-  if (expected.attack) {
-    const reversed = headingOpposesFacing(player.state.direction, player.state.facing);
-
-    if (reversed && expected.horizontal) {
-      expected = expected.mirrored();
-    }
-  }
-
-  return current.kind === 'input' && current.buttons.equals(expected);
 }
