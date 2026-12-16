@@ -113,13 +113,13 @@ Every tunable value a designer might change (lives, clock and checkpoint penalti
 
 [Streets](src/game/streets) own progression and select the street, cast and encounters; a [street registry](src/game/streets/registry.ts) holds the ten streets and a game or test can be given a registry with another street, and likewise a list of actor families with another enemy. [Actors](src/game/actors) own movement choices, reactions and lifecycle.
 
-The [bundled artwork](assets/graphics) includes individual sprites, the one-sheet [screen font](assets/graphics/font.bmp), the 640 × 200 publisher splash, and editable 320 × 200 title pictures for both graphics modes.
+The [bundled artwork](assets/graphics) includes individual sprites, the one-sheet [screen font](assets/graphics/font.png), the 640 × 200 publisher splash, and the editable 320 × 200 title picture, all indexed PNGs of one 256-colour palette.
 
 Entity records keep the original's byte arithmetic as explicit rules: `x` wraps in a 512-unit world, position and row quantities wrap at 256, and health and pending steps are signed ([coordinates](src/game/entities/coordinates.ts)). Each enemy is data plus one behaviour class; the [enemy guide](docs/authoring-enemies.md) walks through a worked example, and [sizes and places](src/game/entities/street-room.ts) decide which enemies can share a screen: the street has room for two.
 
 [Actor spawns](src/game/actors/families.ts) declare starting health, scene position, facing and optional expiry for each named preset.
 
-The [pose sheets](src/game/actors/shared/pose-sheet.ts) (one file per cast family, assembled by [sheets.ts](src/game/actors/sheets.ts)) connect named animation poses to their editable bitmaps; each bitmap is named after its pose, as in `sprites/player/short-punch.bmp`, and the build decodes the pictures once (`tools/shipped-artwork.mjs`); `src/resources.ts` keys them by that name, not by a global image number.
+The [pose sheets](src/game/actors/shared/pose-sheet.ts) (one file per cast family, assembled by [sheets.ts](src/game/actors/sheets.ts)) connect named animation poses to their editable bitmaps; each bitmap is named after its pose, as in `sprites/player/short-punch.png`, and the build decodes the pictures once (`tools/shipped-artwork.mjs`); `src/resources.ts` keys them by that name, not by a global image number.
 
 The build checks that every sprite belongs to a pose. A pose that draws nothing has no picture (`NO_PICTURE`, named `Hidden` by convention).
 
