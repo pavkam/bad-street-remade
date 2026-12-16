@@ -46,3 +46,21 @@ test('an action set aside by a request resumes with the requesting selection as 
   beginAction(actor, interrupter, services);
   assert.equal(actor.control.lastSelection, interrupter);
 });
+
+// The one difference to when this was written (a field filled at the spawn and left behind by the last
+// request): a later set-aside by a reaction no longer resumes with that request's selection. Over the
+// suite and the 6308 compare-builds scenarios it did not occur (4217 resumes).
+test('a reaction setting an action aside after a request did resumes with the default again', () => {
+  const { actor, services } = mafioso();
+  const interrupter = actor.select(function* () {
+    actor.setAsideAction();
+    yield actor.resume();
+  }, 'interrupter');
+
+  actor.servicesValue = services;
+  actor.beginBehavior(waitsForever);
+  actor.advance(services);
+  actor.control.interruptRequested = true;
+  beginAction(actor, interrupter, services);
+  assert.deepEqual(actor.control.lastSelection.identity, actor.initialBehavior('default').identity);
+});

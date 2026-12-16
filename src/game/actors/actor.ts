@@ -501,7 +501,8 @@ export abstract class Actor extends ActorEngine {
     return this.script.carriedCountLeft(passes);
   }
 
-  setAsideAction(): boolean {
+  setAsideAction(resumeWith?: ActionSelection): boolean {
+    this.control.resumeSelection = resumeWith ?? null;
     this.script.setAside();
 
     return true;
@@ -558,7 +559,8 @@ export abstract class Actor extends ActorEngine {
   resume(): ScriptSignal {
     const setAside = this.script.takeSetAside();
 
-    this.control.lastSelection = this.control.resumeSelection;
+    this.control.lastSelection =
+      this.control.resumeSelection ?? this.initialBehavior(SpawnBehavior.Default);
     this.script.restore(setAside);
     this.removed = this.advance(this.services).removed;
 
