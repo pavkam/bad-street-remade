@@ -136,6 +136,11 @@ export class GameHud {
     return this.view.showLives(panel.livesRight, this.game.session.active.lives);
   }
 
+  /** The lives of a player on the panel of that player (a game's start draws both). */
+  private drawLivesOn(panel: typeof hudLayout.playerOne, lives: number): void {
+    this.view.showLives(panel.livesRight, lives);
+  }
+
   drawPlayerStamina(): void {
     this.view.showStamina(hudLayout.stamina.player, this.game.entities.player.health);
   }
@@ -253,18 +258,20 @@ export class GameHud {
 
   /** Give both players five lives and draw the lives, timer, stamina frame and high-score leader. */
   private drawStartingPanels(): void {
-    this.game.session.active.lives = GameParameters.player.startingLives;
-    this.game.session.alternate.lives = GameParameters.player.startingLives;
+    const { session } = this.game;
 
-    if (this.game.session.playerCount !== 1) {
-      this.game.session.activePlayerOrdinal = PlayerOrdinal.Second;
-      this.drawActivePlayerLives();
+    // A new game starts with player one's turn.
+    session.activePlayerOrdinal = PlayerOrdinal.First;
+    session.active.lives = GameParameters.player.startingLives;
+    session.alternate.lives = GameParameters.player.startingLives;
+
+    if (session.playerCount !== 1) {
+      this.drawLivesOn(hudLayout.playerTwo, session.alternate.lives);
     } else {
       drawScreenText(this.game, screenText.blankPanel, hudLayout.singlePlayerBlank);
     }
 
-    this.game.session.activePlayerOrdinal = PlayerOrdinal.First;
-    this.drawActivePlayerLives();
+    this.drawLivesOn(hudLayout.playerOne, session.active.lives);
 
     this.game.session.stageSecondsRemaining = 0;
 

@@ -102,17 +102,22 @@ export class PlayerSession {
     createPlayerState(),
   ];
 
-  /** Which of `players` has the turn (0 or 1); not the panel ordinal, which `activePlayerOrdinal` holds. */
-  private turn: 0 | 1 = 0;
-
-  /** The player whose turn it is. */
+  /**
+   * The player whose turn it is: player two when the ordinal says so, else player one (also before a
+   * game starts, when the demo uses the first record). The original kept the live player in one block
+   * of memory and swapped the two blocks at each hand-over, so which of its blocks a player was in
+   * depended on the games before; a game then restarted the ordinal at one without swapping back. Here
+   * a player stays in their record. The two records are interchangeable at a game's start: the
+   * session setup (`GameHud.initializePlayerSessionState` and the title menu) sets every field of both
+   * before anything reads one, and the stage number is read only by the stage card.
+   */
   get active(): PlayerState {
-    return this.players[this.turn];
+    return this.players[this.activePlayerOrdinal === PlayerOrdinal.Second ? 1 : 0];
   }
 
   /** The other player. */
   get alternate(): PlayerState {
-    return this.players[this.turn === 0 ? 1 : 0];
+    return this.players[this.activePlayerOrdinal === PlayerOrdinal.Second ? 0 : 1];
   }
 
   /** Whether the demo or a game of one or two players is on; the one truth `playerCount` is read from. */
@@ -131,6 +136,7 @@ export class PlayerSession {
     this.mode = count === 0 ? { kind: 'attract' } : { kind: 'players', count };
   }
 
+  /** Whose turn it is on the panels: none before a game starts, and it stays where the last game left it. */
   activePlayerOrdinal: PlayerOrdinal = PlayerOrdinal.None;
   /** The player count the menu had when the demo took over; the menu gets it back (see `leaveDemo`). */
   savedPlayerCountBeforeDemo = 0;
@@ -197,10 +203,9 @@ export class PlayerSession {
       return false;
     }
 
-    this.activePlayerOrdinal = otherPlayerOrdinal(this.activePlayerOrdinal);
     const incomingPassedStage = this.alternate.hasPassedStage;
 
-    this.turn = this.turn === 0 ? 1 : 0;
+    this.activePlayerOrdinal = otherPlayerOrdinal(this.activePlayerOrdinal);
     // The incoming player's passed stage is copied to both records; it is deliberately not a swap.
     this.active.hasPassedStage = incomingPassedStage;
     this.alternate.hasPassedStage = incomingPassedStage;

@@ -166,13 +166,15 @@ for (const graphics of ['cga', 'ega']) {
         assert.ok(frames < 220, 'stage completion never awarded the time bonus');
 
         if (frames === 5) {
+          // Player two's turn: the stage in progress moves into player two's record, which the ordinal names.
+          session.activePlayerOrdinal = bonus.player;
+          Object.assign(session.active, session.players[0]);
           Object.assign(session.active, {
             completion: completionOfByte(0),
             lives: bonus.lives,
           });
           setProgress(session.active, 1);
           setScore(session.active, packedScore(bonus.score));
-          session.activePlayerOrdinal = bonus.player;
           session.stageSecondsRemaining = bonus.seconds;
         }
       });
