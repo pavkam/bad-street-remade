@@ -1,6 +1,5 @@
 import { PlayerOrdinal } from '../session/player-ordinal.js';
 import { TileGrid } from '../rendering/video-format.js';
-import { fontTiles } from './font.js';
 
 import type { TextPlace } from '../rendering/text-writer.js';
 
@@ -57,19 +56,14 @@ const CLOCK_DIGITS = 3;
 const GAUGE_COLUMN = Math.ceil((TileGrid.Columns - CLOCK_DIGITS) / 2);
 
 /** The labels of the gauges end one cell before them. */
-function labelBeforeGauge(text: string, row: number): { at: TextPlace; glyphs: number[] } {
-  const glyphs = fontTiles(text);
-
-  return { at: { column: GAUGE_COLUMN - 1 - glyphs.length, row }, glyphs };
+function labelBeforeGauge(text: string, row: number): { at: TextPlace; text: string } {
+  return { at: { column: GAUGE_COLUMN - 1 - text.length, row }, text };
 }
 
 const STAMINA_SEGMENTS = 10;
 const CLOCK_ROW = 0;
 const PLAYER_STAMINA_ROW = 1;
 const OPPONENT_STAMINA_ROW = 2;
-
-/** Where the stage-complete screen's time bonus line takes the clock's digits, in glyph cells. */
-const TIME_BONUS_DIGITS: TextPlace = { column: 25, row: 12 };
 
 // Positions are glyph cells; the rules above place everything the two panels and the gauges share.
 export const hudLayout = {
@@ -86,8 +80,4 @@ export const hudLayout = {
     segments: STAMINA_SEGMENTS,
   },
   opponentLabel: labelBeforeGauge('ENEMY', OPPONENT_STAMINA_ROW).at,
-  // Exception: the stage-complete screen copies the clock's three digits to this spot of the time bonus line.
-  timeBonusDigits: { at: TIME_BONUS_DIGITS },
 } as const;
-
-export const hudInk = { blank: 1, text: 7 } as const;

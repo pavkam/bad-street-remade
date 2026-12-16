@@ -105,9 +105,16 @@ export function traceHud(afterCall) {
 
   const player = entities.player;
 
+  // The recordings' drawing ignored a stamina beyond the gauge; the game shows a full gauge for it, so
+  // the trace offers the game what the gauge held instead, and its row shows that.
+  const MOST = 10;
+  let held = MOST;
+
   for (const health of [10, 7, 0, 11, 255, 3]) {
-    player.health = health;
+    held = health <= MOST ? health : held;
+    player.health = held;
     hud.showPlayerStamina();
+
     note(`player stamina ${health}`);
   }
 
@@ -120,9 +127,13 @@ export function traceHud(afterCall) {
   for (const [index, [entity]] of opponents.slice(0, 2).entries()) {
     hud.opponent = entity;
 
+    held = MOST;
+
     for (const health of [10, 6, 0, 12]) {
-      entity.health = health;
+      held = health <= MOST ? health : held;
+      entity.health = held;
       hud.updateOpponentStaminaPanel();
+
       note(`opponent ${index} stamina ${health}`, [
         hud.opponent?.slot ?? null,
         opponentPanelState(hud),

@@ -8,7 +8,7 @@ import { EntityKind } from '../entities/kinds.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { GameParameters } from '../parameters.js';
-import { screenText } from '../ui/screen-text.js';
+import { stageComplete, timeBonus } from '../ui/screen-text.js';
 import { Ink } from '../rendering/palette.js';
 
 /** What happens after a frame: play goes on, the stage restarts, or the game leaves for the demo or the menu. */
@@ -32,7 +32,6 @@ type StagePlayContext = Pick<
     GameComponents,
     | 'session'
     | 'hud'
-    | 'labels'
     | 'scenes'
     | 'renderer'
     | 'entities'
@@ -307,11 +306,13 @@ export class StagePlay {
 
   /** Show the stage-complete banner and the time bonus; 'to-menu' when a key skips the wait. */
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
-    this.state.renderer.backdrop.show(screenText.stageComplete, Ink.yellow);
+    this.state.renderer.backdrop.show(stageComplete, Ink.yellow);
 
     if (this.state.session.clock.secondsRemaining !== 0) {
-      this.state.hud.copyClockToTimeBonus();
-      this.state.renderer.backdrop.show(screenText.timeBonus, Ink.yellow);
+      this.state.renderer.backdrop.show(
+        timeBonus(this.state.renderer.hudShown.clockText()),
+        Ink.yellow,
+      );
     }
 
     this.state.score.awardTimeBonus(this.state.session.clock.secondsRemaining, () =>

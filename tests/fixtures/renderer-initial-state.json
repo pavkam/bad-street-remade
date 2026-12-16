@@ -251,7 +251,6 @@
   "rectangleWidth": 0,
   "paletteRow": 0,
   "firstBandPastPage": false,
-  "renderingEnabled": false,
   "boundaryResponseHeld": false,
   "propDoubledLines": false
 }

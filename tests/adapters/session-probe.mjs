@@ -141,21 +141,20 @@ export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
   // panel (stage-play skips it), and a two-player hand-over runs no startGame: the panel keeps what the
   // last update left, which is framed or cleared. Proof of the digest: this probe on 917080f5, the code
   // before the previous slot went, gives the same digest as the code after.
-  hud.game.renderer.hudShown.opponentGauge.framed = previous !== 255;
-  hud.game.renderer.hudShown.opponentLabelShown = previous !== 255;
+  hud.game.renderer.hudShown.opponentGauge = previous === 255 ? undefined : 10;
   hud.opponentCountdown = countdown;
 }
 
 /** The panel as the recordings name it: framed once an opponent's label and gauge frame are shown. */
 export function opponentPanelState(hud) {
-  return hud.game.renderer.hudShown.opponentGauge.framed ? 'framed' : 'blank';
+  return hud.game.renderer.hudShown.opponentGauge !== undefined ? 'framed' : 'blank';
 }
 
 export function opponentPanelOf(hud) {
   return [
     hud.opponent?.slot ?? 255,
-    hud.game.renderer.hudShown.opponentGauge.framed ? (hud.opponent?.slot ?? 255) : 255,
-    !hud.game.renderer.hudShown.opponentGauge.framed,
+    hud.game.renderer.hudShown.opponentGauge !== undefined ? (hud.opponent?.slot ?? 255) : 255,
+    hud.game.renderer.hudShown.opponentGauge === undefined,
     hud.opponentCountdown,
   ];
 }
@@ -218,18 +217,18 @@ Object.defineProperty(PlayerSession.prototype, 'playerCount', {
   },
 });
 
-// The menu's stored characters (read from the labels it draws with): ASCII "1" (49) is the first street, 48 + count the player digit,
+// The menu's stored characters (read from what the menu has chosen: `street`, `players`): ASCII "1" (49) is the first street, 48 + count the player digit,
 // and 47 (blank) or 83 ("S") the plural marker.
-export function menuStageOf(labels) {
-  return 48 + labels.menuStreet;
+export function menuStageOf(menu) {
+  return 48 + menu.street;
 }
 
-export function menuPlayerMarkerOf(labels) {
-  return 48 + labels.menuPlayers;
+export function menuPlayerMarkerOf(menu) {
+  return 48 + menu.players;
 }
 
-export function menuDeviceMarkerOf(labels) {
-  return labels.menuPlayers === 1 ? 47 : 83;
+export function menuDeviceMarkerOf(menu) {
+  return menu.players === 1 ? 47 : 83;
 }
 
 // The player records used to hold the stage "progress" as a byte: 0 before any stage was passed,
@@ -382,8 +381,8 @@ export function nameTilesOf(name) {
 }
 
 // The leader's initials as stored characters (font tile + 47).
-export function leaderCharactersOf(labels) {
-  return fontTiles(labels.leaderName).map((tile) => tile + 47);
+export function leaderCharactersOf(hud) {
+  return fontTiles(hud.leaderName).map((tile) => tile + 47);
 }
 
 // The ASCII digits the stage panel shows for a player's stage number.

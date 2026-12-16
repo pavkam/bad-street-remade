@@ -368,20 +368,14 @@ function hudScore() {
     for (const score of scores) {
       for (const players of [0, 1, 2]) {
         const game = new GameComponents();
-        const { session, hud, renderer, labels } = game;
+        const { session, hud, renderer } = game;
 
         session.playerCount = players;
         session.activePlayerOrdinal = ordinal;
         setScore(session.active, score);
         hud.showActivePlayerScore();
         hud.showHighScoreLeader();
-        rows.push([
-          ordinal,
-          score,
-          players,
-          leaderCharactersOf(labels),
-          sha(planeWithHud(renderer)),
-        ]);
+        rows.push([ordinal, score, players, leaderCharactersOf(hud), sha(planeWithHud(renderer))]);
       }
     }
   }

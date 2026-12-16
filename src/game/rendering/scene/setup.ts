@@ -1,9 +1,8 @@
-import { screenText } from '../../ui/screen-text.js';
+import { stageStart } from '../../ui/screen-text.js';
 
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { StageDirector } from '../../world/stage.js';
 import type { EntityPool } from '../../entities/pool.js';
-import type { ScreenLabels } from '../../ui/screen-labels.js';
 import type { PlayerSession } from '../../session/players.js';
 import type { SceneRenderer } from './renderer.js';
 import { Ink } from '../palette.js';
@@ -17,7 +16,6 @@ export const STREET_GROUND_COLOR = Ink.darkGrey;
 export interface SceneSetupContext {
   readonly camera: Pick<StreetCamera, 'stepUnits' | 'resetViewport' | 'requestedUnitsPerUpdate'>;
   readonly entities: Pick<EntityPool, 'items' | 'free' | 'allSlots'>;
-  readonly labels: ScreenLabels;
   readonly renderer: SceneRenderer;
   readonly session: Pick<PlayerSession, 'active' | 'mode' | 'activePlayerOrdinal'>;
   readonly stage: Pick<StageDirector, 'encounter'>;
@@ -81,8 +79,7 @@ export class SceneSetup {
     }
 
     this.updateStageNumberPanels();
-    this.game.labels.labelledStageNumber = this.game.session.active.stageNumber;
-    this.game.renderer.backdrop.show(screenText.stageStart, Ink.yellow);
+    this.game.renderer.backdrop.show(stageStart(this.game.session.active.stageNumber), Ink.yellow);
 
     return true;
   }
