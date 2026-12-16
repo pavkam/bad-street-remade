@@ -11,7 +11,8 @@ import type { EntityPool } from '../../entities/pool.js';
 import type { ScreenLabels } from '../../ui/screen-labels.js';
 import type { PlayerSession } from '../../session/players.js';
 import type { SceneRenderer } from './renderer.js';
-import { drawScreenText, type TileContext } from '../tiles.js';
+import { Ink } from '../palette.js';
+import type { TileContext } from '../tiles.js';
 import { EDGE_MASK } from './edge-mask.js';
 
 /** The colour slot the HUD rows, an empty scene and the stage, score and table screens use as background. */
@@ -141,7 +142,7 @@ export class SceneSetup {
 
     this.updateStageNumberPanels();
     this.game.labels.labelledStageNumber = this.game.session.active.stageNumber;
-    drawScreenText(this.game, screenText.stageStart);
+    this.game.renderer.backdrop.show(screenText.stageStart, Ink.yellow);
 
     return true;
   }
