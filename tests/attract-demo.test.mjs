@@ -9,6 +9,7 @@ import { PlayerActor } from '../dist/game/actors/player/actor.js';
 import { loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { replayCanvas } from './replays/visible.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
+import { withRecordedMenu } from './adapters/recorded/recorded-menu.mjs';
 
 const artwork = loadRuntimeArtwork();
 const reference = JSON.parse(
@@ -160,6 +161,7 @@ for (const cause of ['timeout', 'key', 'fire']) {
 
       return finish();
     });
+    withRecordedMenu(game);
     await assert.rejects(game.run(), (error) => error === completed);
     // Frozen game at dos-verification-v1, run with these same controls and draws.
     assert.deepEqual(

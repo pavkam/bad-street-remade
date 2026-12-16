@@ -18,7 +18,7 @@ const colorIndices = new Map(rgb.map((color, index) => [color, index]));
 
 function selectEntry(name, game, level, checkpoint) {
   if (name === 'menu.ready') {
-    game.keyboard.press('Digit4', '4');
+    game.keyboard.press('Digit3', '3');
   } else if (name === 'stage.setup') {
     assignPlayerState(game.components.session.active, entryState({ level, checkpoint }));
   }

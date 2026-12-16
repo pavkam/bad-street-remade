@@ -7,6 +7,7 @@ import { replayDisplay } from './picture-mode.mjs';
 import { entryScoreOf, entryTimeoutOf, nameTilesOf, setScore } from '../adapters/session-probe.mjs';
 import { nameRecorder } from './name-record.mjs';
 import { packedFromPoints } from '../adapters/bcd-score.mjs';
+import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 
 const FIRST_SEED_FRAME = 5;
 const SECOND_DEATH_DELAY = 5;
@@ -152,6 +153,8 @@ export async function replayNameEntry(spec, random, onPicture, pictures) {
       }
     },
   });
+
+  withRecordedMenu(game);
 
   try {
     await game.run();

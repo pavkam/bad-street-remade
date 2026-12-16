@@ -4,8 +4,6 @@ import { MENU_OPTIONS_IN_ORDER, menuKey, type MenuOptionName } from './menu-opti
 import { GameParameters } from '../parameters.js';
 import { SCORE_PLACES } from '../score.js';
 
-import type { InputDevice } from '../input.js';
-
 /** One run of text on the screen; `column` and `row` count glyph cells from the upper left. */
 export interface ScreenLine {
   readonly column: number;
@@ -70,21 +68,19 @@ function footer(...texts: string[]): ScreenLine[] {
 /** Where the menu's title starts: one cell left of centre, authored by column. */
 const MENU_TITLE = { column: 10, row: 5 } as const;
 
-/** What the menu shows as chosen: the street, the number of players and the controls. */
+/** What the menu shows as chosen: the street and the number of players. */
 export interface MenuChoices {
   readonly street: number;
   readonly players: 1 | 2;
-  readonly controls: InputDevice;
 }
 
 /** The menu. "PLAYER" takes an S unless exactly one player is chosen. The menu numbers streets from one. */
-export function menu({ street, players, controls }: MenuChoices): ScreenLine[] {
+export function menu({ street, players }: MenuChoices): ScreenLine[] {
   return [
     // Exception: the title is white where the rest is yellow.
     line(MENU_TITLE.column, MENU_TITLE.row, 'BAD STREET BRAWLER', GameParameters.colours.highlight),
     ...menuOption('stage', `STAGE ${String(street)}`),
     ...menuOption('players', `${String(players)} PLAYER${players === 1 ? '' : 'S'}`),
-    ...menuOption('controls', controls === 'keyboard' ? 'KEYBOARD' : 'JOYSTICK'),
     ...menuOption('start', 'START'),
     ...credits([
       ['PROGRAM', ['ANDREW DAVIE', 'DAVID PENTECOST']],

@@ -13,6 +13,7 @@ import { replayCanvas } from './visible.mjs';
 import { recordedStreet } from '../adapters/recorded/recorded-streets.mjs';
 import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
 import { withFrozenStageCard } from '../adapters/recorded/frozen-stage-card.mjs';
+import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 
 const artwork = BUNDLED_ARTWORK;
 
@@ -107,6 +108,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, picture
 
   withSceneryDraws(game.components);
   withFrozenStageCard(game);
+  withRecordedMenu(game);
   const { streetRun, camera, stage } = game.components;
 
   function observe() {

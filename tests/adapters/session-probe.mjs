@@ -8,6 +8,7 @@ import { buttonsOf, maskOf } from './buttons.mjs';
 import { packedFromPoints } from './bcd-score.mjs';
 import { hitResponseOf } from './recorded/dos-hit-response.mjs';
 import { completionOfByte } from './stage-completion.mjs';
+import { recordedDevice } from './recorded/recorded-menu.mjs';
 
 // The only place that knows how a score and the stage clock are stored. Scenarios and
 // expectations speak in packed decimal scores (0x123456 is 123,456 points) and whole seconds.
@@ -320,7 +321,7 @@ export function playerControlsOf(input) {
 
 /** One poll that finds the buttons of `source`, a control source in the original's stored form. */
 function pollFrom(input, source) {
-  input.heldButtons = source.readHeldButtons(input.inputDevice);
+  input.heldButtons = source.readHeldButtons(recordedDevice(input));
   input.poll();
 }
 
@@ -368,17 +369,6 @@ export function directionConflictOf(controls) {
 
 export function directionConflictTable() {
   return Array.from({ length: 16 }, (_, mask) => directionConflictOf(mask).value);
-}
-
-// The input device was a number: 0 keyboard, 1 joystick.
-const DEVICES = ['keyboard', 'joystick'];
-
-export function deviceNamed(index) {
-  return DEVICES[index];
-}
-
-export function deviceIndexOf(input) {
-  return DEVICES.indexOf(input.inputDevice);
 }
 
 // The name-entry timer was a 16-bit word counting up from 57568 to its wrap at zero.

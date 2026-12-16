@@ -5,6 +5,8 @@ import { replaySelectedStreet } from './selected-streets.mjs';
 import { RECORDED_HALF } from '../graphics.mjs';
 
 const baseline = JSON.parse(readFileSync(new URL('./baseline.json', import.meta.url), 'utf8'));
+// The menu is the game's own (no joystick); the recorded one is compared in tests/replays/menu.mjs.
+const ownMenu = JSON.parse(readFileSync(new URL('./menu.json', import.meta.url), 'utf8'));
 const walkMilliseconds = 900;
 const attackMilliseconds = 400;
 const frozenCardMilliseconds = Math.ceil((FROZEN_CARD_EXTRA_FRAMES * 1000) / 18);
@@ -21,15 +23,15 @@ async function enterFirstStage(page) {
   await page.clock.runFor(3250);
   await expectFrame(canvas, 'Title artwork', frames.title);
   await page.clock.runFor(3250);
-  await expectFrame(canvas, 'One-player menu', frames.menu);
+  await expectFrame(canvas, 'One-player menu', ownMenu.menu);
   await page.keyboard.press('Digit2');
   await page.clock.runFor(300);
-  await expectFrame(canvas, 'Two-player menu', frames.twoPlayers);
+  await expectFrame(canvas, 'Two-player menu', ownMenu.twoPlayers);
   await page.keyboard.press('Digit2');
   await page.clock.runFor(300);
-  await expectFrame(canvas, 'One-player selection restored', frames.menu);
+  await expectFrame(canvas, 'One-player selection restored', ownMenu.menu);
   await page.clock.runFor(frozenCardMilliseconds);
-  await page.keyboard.press('Digit4');
+  await page.keyboard.press('Digit3');
   await page.clock.runFor(500);
   await expectFrame(canvas, 'Stage 1 announcement', frames.stageIntro);
   await page.clock.runFor(5500 - frozenCardMilliseconds);
@@ -111,7 +113,11 @@ for (const level of [2, 3]) {
   const direction = level === 2 ? 'left' : 'right';
 
   test(`selects stage ${level} in the menu, walks ${direction} and attacks`, async ({ page }) => {
-    const expected = selections.records[`${level}-${RECORDED_HALF}`];
+    const expected = {
+      ...selections.records[`${level}-${RECORDED_HALF}`],
+      menu: ownMenu.menu,
+      selectedMenu: ownMenu.selectedMenu[level],
+    };
 
     await replaySelectedStreet(page, level, async (phase, canvas) => {
       const where = `Stage ${level} ${phase}`;

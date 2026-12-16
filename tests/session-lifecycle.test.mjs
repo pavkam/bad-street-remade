@@ -20,7 +20,7 @@ test(`two-player deaths hand control back with independent remaining lives`, asy
         game.keyboard.press('Digit2', '2');
         openedPlayers = true;
       } else {
-        game.keyboard.press('Digit4', '4');
+        game.keyboard.press('Digit3', '3');
       }
     }
 
@@ -68,7 +68,7 @@ for (const insert of [false, true]) {
       const { session, entities, highScores } = game.components;
 
       if (name === 'menu.ready') {
-        game.keyboard.press('Digit4', '4');
+        game.keyboard.press('Digit3', '3');
       }
 
       if (name === 'stage.frame.after' && ++frames === 5) {
@@ -150,7 +150,7 @@ for (const recorded of bonusCases) {
 
       if (name === 'menu.ready') {
         game.menu.players = bonus.player;
-        game.keyboard.press('Digit4', '4');
+        game.keyboard.press('Digit3', '3');
       }
 
       if (name !== 'stage.frame.after') {

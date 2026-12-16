@@ -73,14 +73,6 @@ export class ButtonSet {
   }
 }
 
-/** The controls the player chose in the menu. */
-export type InputDevice = 'keyboard' | 'joystick';
-
-/** The other device: the menu's third option switches between the two. */
-export function otherInputDevice(device: InputDevice): InputDevice {
-  return device === 'keyboard' ? 'joystick' : 'keyboard';
-}
-
 /**
  * The key that gets a player out of what is on the screen: it leaves a stage for the menu, ends a
  * wait (a stage card, the time bonus, the high-score table) and ends the typing of a name. No screen
@@ -90,7 +82,6 @@ export const LEAVE_KEY = '1';
 
 /** The held buttons, now and as the game last looked. */
 export class GameInput {
-  inputDevice: InputDevice = 'keyboard';
   /**
    * The buttons held down right now: the keyboard updates it the moment a key goes down or up, so it
    * can change between two polls. `controls` is what the last poll found.

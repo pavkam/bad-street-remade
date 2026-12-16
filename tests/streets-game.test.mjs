@@ -22,7 +22,7 @@ for (const [index, next] of successors.entries()) {
         const { session, stage, entities } = game.components;
 
         if (name === 'menu.ready') {
-          game.keyboard.press('Digit4', '4');
+          game.keyboard.press('Digit3', '3');
         }
 
         if (name === 'stage.setup' && entries === 0) {

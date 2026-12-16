@@ -59,7 +59,7 @@ async function observe(scenario) {
     },
     onBoundary(name, current) {
       if (name === 'menu.ready') {
-        current.keyboard.press('Digit4', '4');
+        current.keyboard.press('Digit3', '3');
       }
 
       if (name === 'stage.enter') {

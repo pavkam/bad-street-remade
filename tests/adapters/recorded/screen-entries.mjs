@@ -10,6 +10,7 @@ import {
   stageStart,
   timeBonus,
 } from '../../../dist/game/ui/screen-text.js';
+import { recordedMenuLines } from './recorded-menu.mjs';
 
 const CODE_TO_TILE = 47;
 const CONTROLS_ROW = 14;
@@ -53,8 +54,8 @@ function glyphLines(lines, liveCells, marker, shown = { players: 1 }) {
 /** The recorded entries, by name (the menu's controls were two entries of their own). */
 export function recordedScreens(marker) {
   const shown = { street: 1, players: 1 };
-  const keyboard = menu({ ...shown, controls: 'keyboard' });
-  const joystick = menu({ ...shown, controls: 'joystick' });
+  const keyboard = recordedMenuLines(menu(shown), 'keyboard');
+  const joystick = recordedMenuLines(menu(shown), 'joystick');
   // The controls' option is the one on the menu's third row of options.
   const isControls = ({ row }) => row === CONTROLS_ROW;
   const body = keyboard.filter((line) => !isControls(line));

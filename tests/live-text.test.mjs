@@ -9,7 +9,7 @@ const textOf = (lines, text) => lines.find((line) => line.text.includes(text))?.
 test('menu text shows the street, the player count and the plural S', () => {
   for (const street of [1, 2, 8]) {
     for (const players of [1, 2]) {
-      const lines = menu({ street, players, controls: 'keyboard' });
+      const lines = menu({ street, players });
 
       assert.equal(textOf(lines, 'STAGE'), `STAGE ${String(street)}`);
       assert.equal(textOf(lines, 'PLAYER'), `${String(players)} PLAYER${players === 1 ? '' : 'S'}`);
@@ -17,14 +17,20 @@ test('menu text shows the street, the player count and the plural S', () => {
   }
 });
 
-test('the menu names the controls', () => {
-  assert.equal(
-    textOf(menu({ street: 1, players: 1, controls: 'keyboard' }), 'KEYBOARD'),
-    'KEYBOARD',
-  );
-  assert.equal(
-    textOf(menu({ street: 1, players: 1, controls: 'joystick' }), 'JOYSTICK'),
-    'JOYSTICK',
+test('the menu offers a street, the players and START, numbered from one', () => {
+  const options = menu({ street: 1, players: 1 }).filter(({ row }) => row >= 10 && row < 19);
+
+  // An approved departure: the original had KEYBOARD or JOYSTICK on 3 and START on 4.
+  assert.deepEqual(
+    options.map(({ column, row, text }) => [column, row, text]),
+    [
+      [13, 10, '1'],
+      [17, 10, 'STAGE 1'],
+      [13, 12, '2'],
+      [17, 12, '1 PLAYER'],
+      [13, 14, '3'],
+      [17, 14, 'START'],
+    ],
   );
 });
 

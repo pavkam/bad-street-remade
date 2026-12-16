@@ -35,7 +35,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     },
     onBoundary(name, current) {
       if (name === 'menu.ready') {
-        current.keyboard.press('Digit4', '4');
+        current.keyboard.press('Digit3', '3');
       }
 
       if (name === 'stage.frame.after') {

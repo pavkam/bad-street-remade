@@ -79,7 +79,7 @@ for (const level of [1, 6]) {
 
     await runSession((name, game) => {
       if (name === 'menu.ready') {
-        game.keyboard.press('Digit4', '4');
+        game.keyboard.press('Digit3', '3');
       } else if (name === 'stage.setup') {
         assignPlayerState(game.components.session.active, entryState(scenario));
       } else if (name === 'frame.after' && game.components.camera.stepUnits === 8) {

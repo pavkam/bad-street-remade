@@ -16,7 +16,7 @@ for (const [preset, descriptor] of Object.entries(actorSpawns)) {
 
     await runSession((name, game) => {
       if (name === 'menu.ready') {
-        game.keyboard.press('Digit4', '4');
+        game.keyboard.press('Digit3', '3');
       }
 
       if (name !== 'stage.frame.after') {
