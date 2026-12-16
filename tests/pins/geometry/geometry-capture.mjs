@@ -73,7 +73,7 @@ function recordedWithIdleByte(actor) {
 function randomizeEntities(game, random) {
   const entities = game.entities;
 
-  entities.framesPending = random(2);
+  entities.actorsMovedSincePicture = random(2) === 1;
   entities.playerEntitySlot = random(5);
   entities.playerAnchorCorrection = pick(random, [0, 24]);
   // The pin gives the original's four lane baselines random values; a variant's ground row is then
@@ -167,7 +167,7 @@ function state(game) {
 
   return JSON.stringify([
     entities.items.map(recordedWithIdleByte),
-    entities.framesPending,
+    Number(entities.actorsMovedSincePicture),
     recordedInteractionNear(entities),
     recordedInteractionFar(entities),
     entities.playerAnchorCorrection,

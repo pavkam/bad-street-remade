@@ -1,7 +1,6 @@
 import { type Impact, Interruption } from '../actors/action.js';
 import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
-import { ENTITY_CAPACITY } from './entity-slots.js';
 import { Facing } from './motion-rules.js';
 import { worldCoordinate, wrapPage } from '../world/projection.js';
 
@@ -25,12 +24,14 @@ import { type EntityPool, FLOOR_ROW, heldArtwork, type SlotSearch } from './pool
  */
 
 /**
- * Added to `projectedX` before interaction extents are compared. The original added it so that its
- * one-byte arithmetic never went below zero; the sum still wraps at the world's width, so the point
- * where an extent wraps lies at a projected x of 384 (the world's width less this margin), where
- * opponents enter, and not at 0.
+ * Where interaction extents are cut when they are compared: positions are measured from this x, so
+ * an extent that crosses it has its low bound above its high bound and never matches. It lies in the
+ * stretch where opponents enter, between the entry from the right and the entry from the left, so
+ * an opponent that has just entered can neither hit nor be hit until it has cleared it (the
+ * original behaves so; its one-byte arithmetic put the cut here by adding a margin, and the
+ * recordings pin it).
  */
-const INTERACTION_X_MARGIN = 128;
+const HIT_SEAM_X = 384;
 
 export interface HorizontalExtent {
   /** Lower bound of the extent, in world units wrapped to the world. */
@@ -44,8 +45,8 @@ export interface HorizontalExtent {
  * the direction it faces. A mirrored actor first moves its origin by the pose anchor to the other
  * side of its picture, then measures the same distances to the left. Distances are signed world
  * units: a sum wraps at the world's width, so a distance and the same distance plus 512 give the
- * same extent. An extent that straddles the wrap point at projected x 384 has its low bound above
- * its high bound and never matches: the original behaves so, and enemies enter just there.
+ * same extent. An extent that straddles the seam (`HIT_SEAM_X`) has its low bound above its
+ * high bound and never matches.
  */
 function horizontalExtent(
   projectedX: number,
@@ -54,7 +55,7 @@ function horizontalExtent(
   near: number,
   far: number,
 ): HorizontalExtent {
-  let origin = worldCoordinate(projectedX + INTERACTION_X_MARGIN);
+  let origin = worldCoordinate(projectedX - HIT_SEAM_X);
 
   if (mirrored) {
     origin = worldCoordinate(origin + anchor);
@@ -103,7 +104,8 @@ export class EntityGeometry {
 
   measureFarAnchor(entity: number, pose: Pose | undefined): number {
     const actor = this.entities.slot(entity);
-    const width = actor.committedFacing ? heldArtwork(actor).width : this.frameAnchor(pose);
+    const width =
+      actor.committedFacing === Facing.Left ? heldArtwork(actor).width : this.frameAnchor(pose);
 
     return wrapPage(width);
   }
@@ -180,7 +182,8 @@ export class EntityGeometry {
     return this.actors.create(candidate).impactResponse(interactionAction).behavior.acceptsRequest;
   }
 
-  /** The actor the interaction reaches: the player for an enemy; for the player, the first enemy that accepts its action. */
+  /** The actor the interaction reaches: the player for an enemy; for the player, the first enemy that accepts its action,
+   * from the highest slot down (the pool's order, which the recordings pin). */
   findEntityForInteraction(entity: number, interaction: InteractionDefinition): SlotSearch {
     const player = this.entities.playerEntitySlot;
 
@@ -195,9 +198,8 @@ export class EntityGeometry {
         : { found: false };
     }
 
-    for (let candidate = ENTITY_CAPACITY - 1; candidate >= 0; candidate--) {
+    for (const { slot: candidate } of this.entities.inUse()) {
       if (
-        this.entities.slot(candidate).role === undefined ||
         candidate === player ||
         !this.candidateAcceptsInteractionAction(candidate, interaction.action)
       ) {

@@ -1,6 +1,5 @@
 import type { PurseBonus } from '../actors/granny/purse-bonus.js';
 import { DECIMAL_BASE, requiredAt } from '../encoding.js';
-import { ENTITY_CAPACITY } from '../entities/entity-slots.js';
 import { EntityKind } from '../entities/kinds.js';
 
 import type { EntityPool } from '../entities/pool.js';
@@ -88,7 +87,7 @@ function createPlayerState(): PlayerState {
 export interface PlayerSessionContext {
   readonly entities: Pick<
     EntityPool,
-    'slot' | 'player' | 'playerEntitySlot' | 'countActiveNonplayerEntities'
+    'allSlots' | 'player' | 'playerEntitySlot' | 'countActiveNonplayerEntities'
   >;
   readonly streets: Pick<StreetRegistry, 'definition'>;
   readonly renderer: Pick<SceneRenderer, 'response'>;
@@ -365,8 +364,8 @@ export class PlayerSession {
   }
 
   private leaveStage(services: LifecycleServices): void {
-    for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      this.game.entities.slot(entity).motionUpdatesLeft = 0;
+    for (const { entity } of this.game.entities.allSlots()) {
+      entity.motionUpdatesLeft = 0;
     }
 
     this.game.renderer.response.clear();

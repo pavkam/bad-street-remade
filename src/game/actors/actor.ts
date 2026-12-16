@@ -506,8 +506,7 @@ export abstract class Actor {
 
   remove(): ScriptSignal {
     this.services.releaseAsset(this.slot);
-    this.state.artwork = undefined;
-    this.state.role = undefined;
+    this.game.entities.free(this.slot);
     this.removed = true;
 
     return ScriptSignal.Continue;

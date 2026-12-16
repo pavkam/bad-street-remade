@@ -88,7 +88,11 @@ export class EntityMotion {
     const delta = actor.horizontalDelta;
     const updatesLeft = actor.motionUpdatesLeft;
 
-    if (this.entities.framesPending !== 0 && delta !== 0) {
+    // A pending step (a nudge from an action or an anchor correction) takes the place of the update's
+    // own motion: while actors have moved since the last picture and a step is pending, the actor
+    // takes the step and its fixed-point motion does not run that update, nor does its motion count
+    // down. The step is taken once and cleared.
+    if (this.entities.actorsMovedSincePicture && delta !== 0) {
       actor.horizontalDelta = 0;
       actor.x = worldCoordinate(actor.x + pendingStepDistance(delta));
     } else if (updatesLeft !== undefined) {
