@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  EVIDENCE_COMMIT,
+  prepareArchive,
+  resolveTag,
+  verifyArchive,
+} from './reference/archive.mjs';
 
-const tag = 'dos-verification-v1';
-const evidenceCommit = '30da342def0e045a49adff4ea7f76b03e1b8fe8d';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const originalOnly = process.argv.includes('--original-only');
 
@@ -38,33 +41,7 @@ function copyCandidate(destination) {
   }
 }
 
-function checkOriginalFiles(checkout) {
-  const manifest = JSON.parse(readFileSync(join(checkout, 'decompiled/executable.json'), 'utf8'));
-
-  for (const { name, sha256 } of manifest.files) {
-    const bytes = readFileSync(join(checkout, 'game', name));
-
-    if (createHash('sha256').update(bytes).digest('hex') !== sha256) {
-      throw new Error(`Evidence checksum failed for ${name}`);
-    }
-  }
-}
-
-let resolved;
-
-try {
-  resolved = execFileSync('git', ['rev-parse', '--verify', `refs/tags/${tag}^{commit}`], {
-    cwd: root,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'ignore'],
-  }).trim();
-} catch {
-  throw new Error(`Missing reference tag. Run git fetch origin tag ${tag} and retry.`);
-}
-
-if (resolved !== evidenceCommit) {
-  throw new Error(`Expected ${tag} at ${evidenceCommit}, found ${resolved}`);
-}
+resolveTag(root);
 
 const temporary = mkdtempSync(join(tmpdir(), 'badstr-reference-'));
 
@@ -93,29 +70,14 @@ const candidate = join(temporary, 'candidate');
 const install = ['ci', '--no-audit', '--no-fund'];
 
 try {
-  run(
-    'git',
-    ['clone', '--quiet', '--no-hardlinks', '--branch', tag, '--single-branch', root, reference],
-    root,
-  );
-  // Check the checkout itself as well: another Git process may have moved the tag during clone.
-  const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: reference, encoding: 'utf8' });
-
-  if (revision.trim() !== evidenceCommit) {
-    throw new Error(`Cloned reference at unexpected revision ${revision.trim()}`);
-  }
-
-  checkOriginalFiles(reference);
+  prepareArchive(root, reference);
 
   if (!originalOnly) {
     copyCandidate(candidate);
     run('npm', install, candidate);
     run('npm', ['run', 'build'], candidate);
-  }
-
-  run('npm', install, reference);
-
-  if (!originalOnly) {
+    // The steps that need only the archive come before the long replays: a tool fault shows first.
+    verifyArchive(reference, candidate);
     run('npm', ['test'], reference);
     const { captureObservations } = await import(
       pathToFileURL(join(candidate, 'tools/reference/observations/capture.mjs')).href
@@ -142,37 +104,7 @@ try {
       pathToFileURL(join(candidate, 'tools/reference/compare-candidate.mjs')).href
     );
 
-    await verifyCandidate(reference, captures, evidenceCommit);
-    run(process.execPath, ['tools/reference/observations/opening.mjs', reference], candidate);
-    run(
-      process.execPath,
-      ['tests/replays/original-camera.mjs', '--archive', reference, '--check-art'],
-      candidate,
-    );
-    run(
-      process.execPath,
-      ['tools/artwork/verify-street-cues.mjs', '--archive', reference],
-      candidate,
-    );
-    const python = join(reference, '.analysis/venv/bin/python');
-    const cueRecorder = join(candidate, 'tests/audio-cues/capture-original.py');
-
-    for (const [fixture, options] of [
-      ['original.tsv', []],
-      ['phrasing.tsv', ['--phrasing']],
-    ]) {
-      const recorded = execFileSync(python, [cueRecorder, reference, ...options], {
-        encoding: 'utf8',
-      });
-
-      assert.equal(
-        recorded,
-        readFileSync(join(candidate, 'tests/audio-cues', fixture), 'utf8'),
-        fixture,
-      );
-    }
-
-    console.log('Matched original playback for all 23 cues and all recorded phrasing steps.');
+    await verifyCandidate(reference, captures, EVIDENCE_COMMIT);
     run('.analysis/venv/bin/python', ['tools/verification/actors/verify_karate.py'], reference);
   }
 
