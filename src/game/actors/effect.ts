@@ -1,7 +1,7 @@
 import { GameParameters } from '../parameters.js';
 import { RECOVERY_MOVES } from './shared/recovery-moves.js';
 import { linkedOf } from '../entities/pool.js';
-import { VERTICAL_MOTION_STEPS } from '../world/playfield.js';
+import { FLYING_PIECE_DROPS } from '../world/playfield.js';
 import { requiredAt } from '../encoding.js';
 import { wrapPage } from '../world/projection.js';
 import { Actor, type ActorSequence, type BehaviorFactory } from './actor.js';
@@ -86,7 +86,7 @@ export abstract class EffectActor extends Actor {
 
     // A ball that drops past the page's bottom row comes back at its top.
     actor.y = wrapPage(
-      requiredAt(VERTICAL_MOTION_STEPS, this.game.sharedByKind.effect.verticalPhase) + actor.y,
+      requiredAt(FLYING_PIECE_DROPS, this.game.sharedByKind.effect.verticalPhase) + actor.y,
     );
     actor.motion.updatesLeft = GameParameters.effects.motionUpdatesAfterStep;
   }
@@ -123,7 +123,7 @@ export abstract class EffectActor extends Actor {
    * always "set".
    */
   chooseRandomHeightPhase(): number {
-    const index = this.game.randomInteger(VERTICAL_MOTION_STEPS.length);
+    const index = this.game.randomInteger(FLYING_PIECE_DROPS.length);
 
     this.game.sharedByKind.effect.verticalPhase = index;
 

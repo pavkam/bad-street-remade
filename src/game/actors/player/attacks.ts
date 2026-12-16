@@ -1,7 +1,7 @@
 import { moves } from './moves.js';
 import { ActorSignal, Interruption, LinkedState } from '../action.js';
 import type { ActorSequence } from '../actor.js';
-import { descendFromKick, riseForKick, swing } from './movement.js';
+import { lowerForKick, raiseAfterKick, swing } from './movement.js';
 import {
   compareFacingAdjustedPlayerCommand,
   settle,
@@ -196,14 +196,14 @@ export function* jumpKick(player: PlayerActor): ActorSequence {
   yield* player.presentFrames(move.launch);
 
   // The player's vertical position is raised by a fixed height step while the kick can hit.
-  riseForKick(player);
+  lowerForKick(player);
 
   for (const frame of move.kick) {
     yield player.presentFrame(frame);
     player.strike(move.hit);
   }
 
-  descendFromKick(player);
+  raiseAfterKick(player);
 
   yield* player.presentFrames(move.descent);
 

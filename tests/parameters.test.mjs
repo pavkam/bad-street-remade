@@ -17,7 +17,7 @@ test('the game parameters keep their original values', () => {
       momentumCap: 255,
       momentumStep: 65,
       longJumpMomentum: 195,
-      kickRise: 32,
+      kickDrop: 32,
       momentumDecay: { normal: 2, fast: 3 },
     },
     reactions: {

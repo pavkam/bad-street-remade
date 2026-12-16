@@ -1,7 +1,7 @@
 import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
 import { artworkCellTile } from './edge-mask.js';
 import { requiredAt, toByte } from '../../encoding.js';
-import { LANE_BAND_HEIGHT } from '../../world/playfield.js';
+import { PROP_ANCHOR_ABOVE_OWNER } from '../../world/playfield.js';
 import { PAGE_UNITS } from './view.js';
 
 import type { EntityMotion } from '../../entities/motion.js';
@@ -61,7 +61,7 @@ export class RenderPreparation {
     if (isOwned(firstOwner) && requiredAt(entities.items, firstOwner).actionLockTicks === 0) {
       // The anchor lies one band above the owner's row (a byte, as the geometry pin records it).
       renderer.firstBandY = toByte(
-        requiredAt(entities.items, firstOwner).seen.height - LANE_BAND_HEIGHT,
+        requiredAt(entities.items, firstOwner).seen.height - PROP_ANCHOR_ABOVE_OWNER,
       );
       renderer.firstBandX = toByte(requiredAt(entities.items, firstOwner).x);
       renderer.firstBandPastPage = requiredAt(entities.items, firstOwner).x >= PAGE_UNITS;
