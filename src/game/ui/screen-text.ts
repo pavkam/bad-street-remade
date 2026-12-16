@@ -1,13 +1,11 @@
-import type { PlayerSession } from '../session/players.js';
 import type { ScreenLabels } from './screen-labels.js';
 import { characterTile, digitTile, fontTiles, GlyphTile, numberTiles } from './font.js';
 import { STAGE_NUMBER_CELLS } from './hud-layout.js';
 import { MENU_OPTIONS_IN_ORDER, menuKey, type MenuOptionName } from './menu-options.js';
 import { TileGrid } from '../rendering/video-format.js';
 
-/** What the live glyphs read of the game: the menu choices and the HUD labels. */
+/** What the live glyphs read of the game: the labels the menu and the HUD set before they draw. */
 export interface ScreenTextContext {
-  readonly session: Pick<PlayerSession, 'menuStreet' | 'menuPlayers'>;
   readonly labels: ScreenLabels;
 }
 
@@ -44,11 +42,11 @@ function centred(cells: number): number {
 // ---- Live values -------------------------------------------------------------------------------
 
 /** The menu numbers streets from one; `menuStreet` is the zero-based street. */
-const street: LiveGlyph = (game) => digitTile(game.session.menuStreet + 1);
-const playerCount: LiveGlyph = (game) => digitTile(game.session.menuPlayers);
+const street: LiveGlyph = (game) => digitTile(game.labels.menuStreet + 1);
+const playerCount: LiveGlyph = (game) => digitTile(game.labels.menuPlayers);
 /** "PLAYER" takes an S unless exactly one player is chosen. */
 const plural: LiveGlyph = (game) =>
-  game.session.menuPlayers === 1 ? GlyphTile.blank : characterTile('S');
+  game.labels.menuPlayers === 1 ? GlyphTile.blank : characterTile('S');
 const activePlayer: LiveGlyph = (game) => digitTile(game.labels.turnPlayer);
 /** The stage label is the stage number in two cells; a zero tens digit stays blank. */
 const stageDigit =

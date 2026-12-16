@@ -4,7 +4,8 @@ import type { StreetRegistry } from '../streets/registry.js';
 import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
-import type { FlowStep, LifecycleOutcome } from '../session/players.js';
+import type { FlowStep } from '../session/players.js';
+import { EntityKind } from '../entities/kinds.js';
 import type { SceneColor } from '../rendering/raster/sprite-colours.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
@@ -12,6 +13,12 @@ import { drawScreenText } from '../rendering/tiles.js';
 import { EDGE_MASK } from '../rendering/scene/edge-mask.js';
 import { GameParameters } from '../parameters.js';
 import { screenText } from '../ui/screen-text.js';
+
+/** What happens after a frame: play goes on, the stage restarts, or the game leaves for the demo or the menu. */
+export type LifecycleOutcome = 'continue' | 'restart-stage' | 'attract' | 'end-demo';
+
+/** The '1' key leaves a stage for the attract demo (the menu's one-player key, still down). */
+const LEAVE_STAGE_KEY = '1';
 
 /** What a stage needs of the game: its drawing, waits and the stage components. */
 export type StagePlayContext = Pick<
@@ -126,10 +133,9 @@ export class StagePlay {
     const state = this.game.components;
 
     if (state.session.mode.kind !== 'attract') {
-      state.session.initializeStageTimerDigits(
-        () => state.hud.markTimerTileCellsDirty(),
-        () => state.hud.updateStageTimerTiles(),
-      );
+      state.session.startStageClock();
+      state.hud.markTimerTileCellsDirty();
+      state.hud.updateStageTimerTiles();
     }
 
     state.entityAssets.resetEntityPool();
@@ -178,8 +184,6 @@ export class StagePlay {
   }
 
   private async runStageFrames(): Promise<LifecycleOutcome> {
-    const state = this.game.components;
-
     for (;;) {
       this.followPlayer();
 
@@ -187,13 +191,7 @@ export class StagePlay {
         return 'attract';
       }
 
-      const outcome = await state.session.stageOutcome({
-        pollKey: () => this.game.pollKey(),
-        redrawLives: () => state.hud.drawActivePlayerLives(),
-        markTimerTilesDirty: () => state.hud.markTimerTileCellsDirty(),
-        streetHeldAtEnd: () => state.stage.heldAtEnd,
-        enterHighScore: () => state.highScores.runHighScoreScreen(this.game.highScores),
-      });
+      const outcome = await this.outcomeAfterCheck();
 
       if (outcome === 'end-demo') {
         await this.game.attract.finish();
@@ -215,6 +213,72 @@ export class StagePlay {
     }
   }
 
+  /**
+   * What the stage does after the demo's exit check: a key leaves for the demo, a dead player costs a
+   * life (and ends the demo, or the game on the last one), and a cleared street starts again on the
+   * next. The session answers and changes the players; this owns what the screens and the entities do.
+   */
+  async outcomeAfterCheck(): Promise<LifecycleOutcome> {
+    const state = this.game.components;
+    const { session } = state;
+
+    if (this.game.pollKey() === LEAVE_STAGE_KEY) {
+      return 'attract';
+    }
+
+    if (state.entities.player.role !== EntityKind.Player) {
+      if (session.mode.kind === 'attract') {
+        return 'end-demo';
+      }
+
+      const exhausted = session.takeLife();
+      let returnToMenu = false;
+
+      state.hud.drawActivePlayerLives();
+
+      if (exhausted) {
+        state.hud.markTimerTileCellsDirty();
+        ({ returnToMenu } = await state.highScores.runHighScoreScreen(this.game.highScores));
+      }
+
+      session.switchPlayerState();
+
+      if (session.gameOver) {
+        return 'attract';
+      }
+
+      this.leaveStage();
+
+      return returnToMenu ? 'attract' : 'restart-stage';
+    }
+
+    const cleared = session.stageCleared(
+      () => state.stage.heldAtEnd && state.entities.countActiveNonplayerEntities() === 0,
+    );
+
+    if (!cleared) {
+      return 'continue';
+    }
+
+    this.leaveStage();
+
+    return 'restart-stage';
+  }
+
+  /** A stage is over: its flying pieces stop, the street's edge holds, the clock panel is redrawn. */
+  private leaveStage(): void {
+    const state = this.game.components;
+
+    for (const { entity } of state.entities.allSlots()) {
+      entity.motion.updatesLeft = 0;
+    }
+
+    state.renderer.response.clear();
+    state.renderer.response.holdStreetEdge();
+    state.session.leaveStage();
+    state.hud.markTimerTileCellsDirty();
+  }
+
   /** Start of a frame: the score, the street cues, the camera and the encounter follow the player. */
   private followPlayer(): void {
     const state = this.game.components;
@@ -234,7 +298,10 @@ export class StagePlay {
   private updateStatusPanels(): void {
     const state = this.game.components;
 
-    state.session.updateStageClock(() => state.hud.updateStageTimerTiles());
+    if (state.session.updateStageClock()) {
+      state.hud.updateStageTimerTiles();
+    }
+
     state.hud.blinkLowTimeWarning();
 
     if (state.session.mode.kind !== 'attract') {
@@ -259,12 +326,12 @@ export class StagePlay {
 
     drawScreenText(state, screenText.stageComplete);
 
-    if (state.session.stageSecondsRemaining !== 0) {
+    if (state.session.clock.secondsRemaining !== 0) {
       state.hud.view.copyClockToTimeBonus();
       drawScreenText(state, screenText.timeBonus);
     }
 
-    state.score.awardTimeBonus(state.session.stageSecondsRemaining, () =>
+    state.score.awardTimeBonus(state.session.clock.secondsRemaining, () =>
       state.hud.drawActivePlayerLives(),
     );
     state.hud.drawActivePlayerScore();

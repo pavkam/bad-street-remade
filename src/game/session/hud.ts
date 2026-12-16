@@ -24,9 +24,8 @@ export type GameHudContext = TileContext &
       | 'alternate'
       | 'players'
       | 'activePlayerOrdinal'
-      | 'playerCount'
       | 'isTwoPlayerGame'
-      | 'stageSecondsRemaining'
+      | 'clock'
     >;
     readonly entities: Pick<EntityPool, 'slot' | 'player' | 'playerEntitySlot' | 'enemies'>;
     readonly highScores: Pick<HighScores, 'leader'>;
@@ -100,7 +99,7 @@ export class GameHud {
   }
 
   updateStageTimerTiles(): void {
-    this.view.showClock(this.game.session.stageSecondsRemaining);
+    this.view.showClock(this.game.session.clock.secondsRemaining);
   }
 
   markTimerTileCellsDirty(): void {
@@ -111,7 +110,7 @@ export class GameHud {
   blinkLowTimeWarning(): void {
     if (
       this.game.session.mode.kind === 'attract' ||
-      this.game.session.stageSecondsRemaining >= GameParameters.hud.lowTimeSeconds
+      this.game.session.clock.secondsRemaining >= GameParameters.hud.lowTimeSeconds
     ) {
       return;
     }
@@ -134,6 +133,11 @@ export class GameHud {
     }
 
     return this.view.showLives(panel.livesRight, this.game.session.active.lives);
+  }
+
+  /** The lives of a player on the panel of that player (a game's start draws both). */
+  private drawLivesOn(panel: typeof hudLayout.playerOne, lives: number): void {
+    this.view.showLives(panel.livesRight, lives);
   }
 
   drawPlayerStamina(): void {
@@ -253,20 +257,22 @@ export class GameHud {
 
   /** Give both players five lives and draw the lives, timer, stamina frame and high-score leader. */
   private drawStartingPanels(): void {
-    this.game.session.active.lives = GameParameters.player.startingLives;
-    this.game.session.alternate.lives = GameParameters.player.startingLives;
+    const { session } = this.game;
 
-    if (this.game.session.playerCount !== 1) {
-      this.game.session.activePlayerOrdinal = PlayerOrdinal.Second;
-      this.drawActivePlayerLives();
+    // A new game starts with player one's turn.
+    session.activePlayerOrdinal = PlayerOrdinal.First;
+    session.active.lives = GameParameters.player.startingLives;
+    session.alternate.lives = GameParameters.player.startingLives;
+
+    if (session.isTwoPlayerGame) {
+      this.drawLivesOn(hudLayout.playerTwo, session.alternate.lives);
     } else {
       drawScreenText(this.game, screenText.blankPanel, hudLayout.singlePlayerBlank);
     }
 
-    this.game.session.activePlayerOrdinal = PlayerOrdinal.First;
-    this.drawActivePlayerLives();
+    this.drawLivesOn(hudLayout.playerOne, session.active.lives);
 
-    this.game.session.stageSecondsRemaining = 0;
+    this.game.session.clock.secondsRemaining = 0;
 
     this.updateStageTimerTiles();
     this.view.showStaminaFrame(hudLayout.stamina.player);
@@ -275,7 +281,7 @@ export class GameHud {
   }
 
   private drawStartingScores(): void {
-    if (this.game.session.playerCount !== 1) {
+    if (this.game.session.isTwoPlayerGame) {
       this.view.showScore(hudLayout.playerTwo.score, this.game.session.alternate.score);
     }
 

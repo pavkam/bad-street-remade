@@ -33,10 +33,7 @@ export interface SceneSetupContext extends Pick<TileContext, 'invalidateTiles'> 
   readonly sharedByKind: Pick<SharedByKind, 'player'>;
   readonly labels: ScreenLabels;
   readonly renderer: SceneRenderer;
-  readonly session: Pick<
-    PlayerSession,
-    'active' | 'mode' | 'activePlayerOrdinal' | 'menuStreet' | 'menuPlayers'
-  >;
+  readonly session: Pick<PlayerSession, 'active' | 'mode' | 'activePlayerOrdinal'>;
   readonly stage: Pick<StageDirector, 'encounter'>;
 }
 

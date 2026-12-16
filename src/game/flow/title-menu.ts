@@ -11,7 +11,7 @@ import { screenText } from '../ui/screen-text.js';
 /** What the title menu needs of the game: its polling, drawing and the session components. */
 export type TitleMenuContext = Pick<
   BadstrGame,
-  'boundary' | 'pollKey' | 'readFire' | 'renderFramesFor'
+  'boundary' | 'pollKey' | 'readFire' | 'renderFramesFor' | 'attract'
 > & {
   readonly components: Pick<
     GameComponents,
@@ -21,20 +21,32 @@ export type TitleMenuContext = Pick<
 
 /** The title menu: choose the street, the number of players and the controls, or idle into the demo. */
 export class TitleMenu {
+  /** The street the menu offers to start on, counted from zero. */
+  private street = 0;
+  /** The number of players the menu offers; the demo interrupts the menu and leaves this as it is. */
+  private players: 1 | 2 = 1;
+  /** Polls the menu has gone without a key; at `menu.idlePollsBeforeDemo` the demo starts. */
+  private idlePolls = 0;
+
   constructor(private readonly game: TitleMenuContext) {}
 
+  /**
+   * Opens the menu, for the first time or after the demo or a game, and runs it until a choice is
+   * made. The session plays the menu's player count again: the demo took it over, and every way out
+   * of the demo (a key, the demo player's death, the end of the score table) leads back here.
+   */
   async run(): Promise<void> {
     this.game.boundary(GameBoundary.MenuEnter);
     const state = this.game.components;
 
-    state.session.leaveDemo();
+    state.session.playGame(this.players);
 
     state.session.alternate.streetId = 0;
     state.session.active.hasPassedStage = false;
     state.session.alternate.hasPassedStage = false;
     state.session.active.completion = STAGE_HELD;
     state.session.alternate.completion = STAGE_HELD;
-    state.session.selectStartingStage(state.session.menuStreet);
+    state.session.selectStartingStage(this.street);
     state.scenes.prepareStageBackdrop();
     state.hud.drawHighScoreLeader();
 
@@ -58,8 +70,9 @@ export class TitleMenu {
   private drawMenu(): void {
     const state = this.game.components;
 
-    state.session.menuIdlePolls = 0;
-    state.session.menuPlayers = state.session.playerCount;
+    this.idlePolls = 0;
+    state.labels.menuStreet = this.street;
+    state.labels.menuPlayers = this.players;
     drawScreenText(state, screenText.menu);
     drawScreenText(
       state,
@@ -76,20 +89,21 @@ export class TitleMenu {
 
     switch (key) {
       case menuKey('stage'): {
-        let selected = state.session.menuStreet + 1;
+        let selected = this.street + 1;
 
         if (selected === state.session.furthestStreetId) {
           selected = 0;
         }
 
         state.session.selectStartingStage(selected);
-        state.session.menuStreet = selected;
+        this.street = selected;
 
         return true;
       }
 
       case menuKey('players'):
-        state.session.playerCount = state.session.playerCount === 1 ? 2 : 1;
+        this.players = this.players === 1 ? 2 : 1;
+        state.session.playGame(this.players);
 
         return true;
 
@@ -124,10 +138,11 @@ export class TitleMenu {
 
       await this.game.renderFramesFor(GameParameters.menu.pollUpdates);
 
-      state.session.menuIdlePolls++;
+      this.idlePolls++;
 
-      if (state.session.menuIdlePolls === GameParameters.menu.idlePollsBeforeDemo) {
-        state.session.startDemo();
+      if (this.idlePolls === GameParameters.menu.idlePollsBeforeDemo) {
+        state.session.enterDemo();
+        this.game.attract.begin();
 
         return 'demo';
       }

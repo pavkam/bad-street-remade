@@ -1,5 +1,4 @@
 import { buttonsOf, maskOf } from '../../adapters/buttons.mjs';
-import { byteOfCompletion, completionOfByte } from '../../adapters/stage-completion.mjs';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
 import { hitResponseOf, trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
@@ -26,11 +25,8 @@ import {
   progressOf,
   readFireHistoryOf,
   responseCountOf,
-  scoreOf,
   setFireByte,
   setOpponentPanel,
-  setProgress,
-  setScore,
   setStageNumber,
   stageNumberOf,
 } from '../../adapters/session-probe.mjs';
@@ -121,7 +117,7 @@ async function menuSelections() {
     let record;
 
     await runSession('cga', (name, game) => {
-      const { session, input } = game.components;
+      const { session, input, labels } = game.components;
 
       if (name === 'menu.ready') {
         const key = script[step++];
@@ -136,12 +132,12 @@ async function menuSelections() {
           session.alternate.streetId,
           stageNumberOf(session.active),
           stageNumberOf(session.alternate),
-          menuStageOf(session),
+          menuStageOf(labels),
           session.playerCount,
           deviceIndexOf(input),
           session.furthestStreetId,
-          menuPlayerMarkerOf(session),
-          menuDeviceMarkerOf(session),
+          menuPlayerMarkerOf(labels),
+          menuDeviceMarkerOf(labels),
         ];
 
         return true;
@@ -254,35 +250,8 @@ function workspaceReset() {
   const game = new GameComponents();
 
   trackHitResponse(game);
-  const { session, hud, input, renderer } = game;
+  const { hud, input, renderer } = game;
 
-  // The purse counters are the grannies' state now, kept apart from the player records.
-  for (const ordinal of [1, 2]) {
-    Object.assign(game.purse.of(ordinal), { progress: 3, lastSeen: 2 });
-  }
-
-  for (const player of [session.active, session.alternate]) {
-    Object.assign(player, {
-      lives: 4,
-      streetId: 6,
-      checkpoint: 2,
-      completion: completionOfByte(77),
-    });
-    setProgress(player, 5);
-    setStageNumber(player, 37);
-    setScore(player, 0x12_3456);
-    spawnMemories.set(player, '9'.repeat(ORIGINAL_SPAWN_BYTES));
-  }
-
-  Object.assign(session, {
-    activePlayerOrdinal: 2,
-    savedPlayerCountBeforeDemo: 2,
-    stageSecondsRemaining: 88,
-    updatesToNextStageSecond: 9,
-    furthestStreetId: 7,
-    demoPollsLeft: 44,
-  });
-  session.playerCount = 2;
   Object.assign(hud, {
     opponentSlot: 4,
     previousOpponentSlot: 3,
@@ -295,21 +264,8 @@ function workspaceReset() {
   hitResponseOf(renderer).request(9);
   holdBoundaryResponse(renderer);
   resetSessionWorkspace(game);
-  purseOwner = game;
 
   return {
-    active: observePlayer(session.active, true),
-    // A reset leaves the alternate stage digits unset, and the menu rewrites them before display.
-    alternate: observePlayer(session.alternate, false),
-    session: [
-      session.activePlayerOrdinal,
-      session.savedPlayerCountBeforeDemo,
-      session.stageSecondsRemaining,
-      session.updatesToNextStageSecond,
-      session.furthestStreetId,
-      session.demoPollsLeft,
-      session.playerCount,
-    ],
     hud: opponentPanelOf(hud),
     input: [
       deviceIndexOf(input),
@@ -320,37 +276,4 @@ function workspaceReset() {
     timing: recordedWaitAfterReset(),
     renderer: [responseCountOf(renderer), boundaryResponseHeldOf(renderer)],
   };
-}
-
-// The original keeps one spawn byte per spawnable actor kind in each player record. Nothing in the
-// game reads it, so the game no longer holds it; the pin keeps the bytes it set, as the fixture
-// observed them.
-const ORIGINAL_SPAWN_BYTES = 20;
-const spawnMemories = new WeakMap();
-
-// The counters the original keeps in each player's record: the active record is the one whose
-// turn it is (before a game starts, the first player's), the alternate the other.
-let purseOwner;
-
-function purseCountsOf(player) {
-  const { session, purse } = purseOwner;
-  const turn = session.activePlayerOrdinal === 2 ? 2 : 1;
-  const ordinal = player === session.active ? turn : 3 - turn;
-  const { progress, lastSeen } = purse.of(ordinal);
-
-  return [progress, lastSeen];
-}
-
-function observePlayer(player, showsStage) {
-  return [
-    player.lives,
-    player.streetId,
-    progressOf(player),
-    player.checkpoint,
-    byteOfCompletion(player.completion),
-    ...purseCountsOf(player),
-    scoreOf(player),
-    spawnMemories.get(player) ?? '0'.repeat(ORIGINAL_SPAWN_BYTES),
-    showsStage ? stageNumberOf(player) : null,
-  ];
 }

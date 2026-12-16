@@ -25,7 +25,7 @@ export interface MatchParts {
 /**
  * Who is playing and what the screen says about them: the players and their turn, the score, the
  * grannies' purse, the high-score table, the HUD and the labels the table and the HUD both draw. It
- * hides the order they are built in: the purse reads whose turn it is while the players reset it, the
+ * hides the order they are built in: the purse reads whose turn it is, the
  * HUD shows the table's leader, and the labels are what the HUD and the table share.
  */
 export class Match {
@@ -38,10 +38,8 @@ export class Match {
 
   constructor(parts: MatchParts) {
     this.players = new PlayerSession({
-      purse: this.purse,
       entities: parts.entities,
       streets: parts.streets,
-      renderer: parts.renderer,
     });
     this.score = new PlayerScore({ session: this.players, audio: parts.audio });
     this.highScores = new HighScores({
@@ -62,9 +60,13 @@ export class Match {
     });
   }
 
-  /** A new session starts with no player, no score and a blank opponent panel. */
+  /**
+   * A new session starts with a blank opponent panel. The players need no reset: the controller
+   * resets once, on the state it has just built, so they hold their first values already (no player,
+   * no score, no progress, no demo bookkeeping; `tests/session-carryover.test.mjs` plays the later
+   * games).
+   */
   resetForNewSession(): void {
-    this.players.resetForNewSession();
     this.hud.resetForNewSession();
   }
 }
