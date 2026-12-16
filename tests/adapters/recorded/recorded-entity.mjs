@@ -373,11 +373,15 @@ export function recordedPool(pool, shared = {}) {
 /** An error message with a free slot's role printed as the original's byte ("kind undefined" was "kind 255"). */
 export function recordedError(message) {
   // A kind named in a message was a number in the original ("Kind gorilla-attack has no stance pose" was "Kind 8 ...").
-  return message
-    .replaceAll('entity kind undefined', 'entity kind 255')
-    .replace(/\b([Kk]ind) ([a-z]+(?:-[a-z]+)*)\b/g, (text, word, name) =>
-      RECORDED_KINDS.includes(name) ? `${word} ${String(kindNumber(name))}` : text,
-    );
+  return (
+    message
+      .replaceAll('entity kind undefined', 'entity kind 255')
+      // Every class worded a start it does not know like this before `Actor.unknownStart` named the kind too.
+      .replace(/^The \S+ has no start named '([^']+)'$/, 'Unsupported initial behavior: $1')
+      .replace(/\b([Kk]ind) ([a-z]+(?:-[a-z]+)*)\b/g, (text, word, name) =>
+        RECORDED_KINDS.includes(name) ? `${word} ${String(kindNumber(name))}` : text,
+      )
+  );
 }
 
 /** The cue a build holds as playing, as the recordings number it. */
