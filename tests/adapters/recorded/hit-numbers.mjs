@@ -3,7 +3,7 @@
 // no move requests (the recordings index past them, the geometry pin draws over all of them), which
 // the game does not have: their definitions are here.
 import { FAMILIES } from '../../../dist/game/actors/families.js';
-import { interactionsOf } from '../../../dist/game/actors/family-tables.js';
+import { interactionsOf } from '../../../dist/game/actors/cast.js';
 import { Impact } from '../../../dist/game/actors/action.js';
 import { InteractionId } from '../../../dist/game/actors/interactions.js';
 

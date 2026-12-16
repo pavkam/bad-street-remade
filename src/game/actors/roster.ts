@@ -1,8 +1,12 @@
-import { prepareAction } from './action-cycle.js';
+import { advanceAnimation, prepareAction } from './action-cycle.js';
+import { GameParameters } from '../parameters.js';
+import type { PlayerSession } from '../players.js';
+import type { Slot, Slots } from '../playfield/slots.js';
+import type { Actor, ActorServices } from './actor.js';
 import type { ActorContext } from './context.js';
 import type { ActorKind } from './kinds.js';
-import type { Slot, Slots } from '../playfield/slots.js';
-import type { Actor } from './actor.js';
+import { PlayerActor } from './player/player.js';
+import type { ActorSpawner } from './spawner.js';
 
 /** What the roster constructs for an actor of one kind. */
 export type ActorClass = new (game: ActorContext, state: Slot) => Actor;
@@ -82,6 +86,46 @@ export class ActorRoster {
   prepareActions(): void {
     for (const slot of this.game.slots.inUse()) {
       prepareAction(this.of(slot));
+    }
+  }
+}
+
+interface ActorActionEnvironment {
+  redrawLives(): void;
+}
+
+/** What the scheduler needs of the game: the actors and their pool and assets, and the street being played. */
+interface ActorSchedulerContext {
+  readonly actors: Pick<ActorRoster, 'of' | 'get'>;
+  readonly slots: Pick<Slots, 'inUse'>;
+  readonly spawner: Pick<ActorSpawner, 'leaveRoom'>;
+  readonly session: Pick<PlayerSession, 'street'>;
+}
+
+/** Only schedules actors; each actor owns its requests, lifecycle, decisions and animation. */
+export class ActorScheduler {
+  constructor(private readonly game: ActorSchedulerContext) {}
+
+  createServices(environment: ActorActionEnvironment): ActorServices {
+    return {
+      leaveRoom: (actor) => this.game.spawner.leaveRoom(actor),
+      redrawLives: () => environment.redrawLives(),
+    };
+  }
+
+  advanceAnimations(services: ActorServices): void {
+    for (const slot of this.game.slots.inUse()) {
+      advanceAnimation(this.game.actors.of(slot), services);
+    }
+
+    const decay = this.game.session.street.fastMomentum
+      ? GameParameters.jump.momentumDecay.fast
+      : GameParameters.jump.momentumDecay.normal;
+
+    const player = this.game.actors.get(0);
+
+    if (player instanceof PlayerActor && player.state.role !== undefined) {
+      player.loseJumpMomentum(decay);
     }
   }
 }

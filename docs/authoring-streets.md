@@ -73,7 +73,7 @@ A **wave** is a run of spawns with no wait, repeat or timeout between them. The 
 ```js
 import { checkStreetArtwork } from './tools/gates/artwork-check.mjs';
 import { FAMILIES } from './dist/game/actors/families.js';
-import { rolesOf, spawnsOf } from './dist/game/actors/family-tables.js';
+import { rolesOf, spawnsOf } from './dist/game/actors/cast.js';
 
 const families = [...FAMILIES, myFamily];
 const roles = rolesOf(families);

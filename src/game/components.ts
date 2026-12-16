@@ -1,5 +1,6 @@
 import { Cast } from './actors/cast.js';
-import { type ActorClasses, ActorRoster } from './actors/registry.js';
+import { checkFamilies } from './actors/family-checks.js';
+import { type ActorClasses, ActorRoster, ActorScheduler } from './actors/roster.js';
 import type { ActorContext } from './actors/context.js';
 import { PurseBonus } from './actors/granny.js';
 import { type ActorFamily, FAMILIES } from './actors/families.js';
@@ -10,7 +11,6 @@ import { ScorePlayer } from './audio/score-player.js';
 import { INITIAL_POSE } from './actors/player/poses.js';
 import { Slots } from './playfield/slots.js';
 import { ActorSpawner } from './actors/spawner.js';
-import { ActorScheduler } from './actors/scheduler.js';
 import { Geometry } from './playfield/geometry.js';
 import { SlotMotion } from './playfield/motion.js';
 import { StreetCamera } from './streets/street-camera.js';
@@ -103,6 +103,7 @@ export class GameComponents {
     const slots = new Slots(INITIAL_POSE);
 
     this.slots = slots;
+    checkFamilies(this.families);
     this.cast = new Cast(this.families);
     this.spawns = this.cast.spawns;
     this.actorClasses = this.cast.actorClasses;

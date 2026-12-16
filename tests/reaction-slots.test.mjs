@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorPoses, SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
-import { poseOf } from '../dist/game/actors/pose-ref.js';
+import { poseOf } from '../dist/game/actors/actor.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
   localNumber,

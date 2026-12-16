@@ -6,7 +6,7 @@ import { variantNumber } from './adapters/recorded/recorded-variants.mjs';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { FAMILIES } from '../dist/game/actors/families.js';
-import { rolesOf } from '../dist/game/actors/family-tables.js';
+import { rolesOf } from '../dist/game/actors/cast.js';
 import { purseThrowChancePercent } from '../dist/game/actors/granny.js';
 
 // Oracle copied from the verified original tables before they were reorganised. Entries are the raw

@@ -3,7 +3,7 @@
 // recorded entity records). Serves game-numbering.json. The poses are in pose-tables.json.
 import { createHash } from 'node:crypto';
 import { FAMILIES } from '../../../dist/game/actors/families.js';
-import { rolesOf } from '../../../dist/game/actors/family-tables.js';
+import { rolesOf } from '../../../dist/game/actors/cast.js';
 import { InteractionId } from '../../../dist/game/actors/interactions.js';
 import { actorSpawns } from '../../adapters/shipped.mjs';
 import { impactNumber } from '../../adapters/recorded/event-numbers.mjs';

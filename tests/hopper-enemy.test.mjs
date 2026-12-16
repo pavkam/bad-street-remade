@@ -6,7 +6,7 @@ import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { ProjectileActor } from '../dist/game/actors/projectile.js';
 import { street } from '../dist/street.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
-import { rolesOf, sheetsOf } from '../dist/game/actors/family-tables.js';
+import { rolesOf, sheetsOf } from '../dist/game/actors/cast.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
 import { SoundCueId } from '../dist/game/audio/sound-cues.js';
