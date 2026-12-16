@@ -13,7 +13,7 @@
  */
 
 /** World units across one scene column. */
-const UNITS_PER_COLUMN = 2;
+export const UNITS_PER_COLUMN = 2;
 
 /**
  * The grid the game's rules measure positions on: an actor's place is cut down to a whole number of
@@ -48,7 +48,7 @@ export function worldCoordinate(value: number): number {
 
 /**
  * Where a sprite's anchor lies inside its image: the artwork is drawn this far left of and above
- * the entity's position. A sprite's extent is therefore offset by these margins in scene columns
+ * the entity's position. A sprite's extent is therefore offset by these margins in world units
  * and rows (the entity views keep their boxes in that offset space).
  */
-export const SPRITE_ORIGIN = { columns: 12, rows: 50 } as const;
+export const SPRITE_ORIGIN = { units: 24, rows: 50 } as const;

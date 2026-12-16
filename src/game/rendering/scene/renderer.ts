@@ -47,8 +47,8 @@ export class SceneRenderer {
   /** What each slot drew last frame (see `SpriteMemory`). */
   spriteMemory: SpriteMemory[] = Array.from({ length: SPRITE_DRAW_ORDER.length }, () => ({
     role: undefined,
-    column: 0,
-    row: 0,
+    x: 0,
+    y: 0,
     facing: Facing.Right,
     // The original's views start at frame 0, the first pose.
     pose: INITIAL_POSE,

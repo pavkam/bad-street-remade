@@ -64,11 +64,11 @@ test('a picture may draw with any of the 256 colours and the screen shows that c
   const { 'thing/stand': stand } = await readPictureFolder(directory);
   const game = new GameComponents();
   const surface = new Uint8Array(320 * 200);
-  const clip = { left: 0, right: 160, top: 0, bottom: 200 };
+  const clip = { left: 0, right: 320, top: 0, bottom: 200 };
 
   game.spriteRenderer.paintSprite(
     stand,
-    { x: 12, y: 50, mirrored: false, rowCount: 2 },
+    { x: 24, y: 50, mirrored: false, rowCount: 2 },
     (spans, layout) => drawSpans(surface, spans, layout),
     clip,
   );

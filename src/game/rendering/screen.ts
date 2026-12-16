@@ -1,3 +1,5 @@
+import { UNITS_PER_COLUMN } from '../world/projection.js';
+
 /**
  * The logical picture: every frame is drawn into one 320 × 200 grid of palette
  * indices, and presenters scale that picture to whatever they have (see viewport.ts).
@@ -40,9 +42,9 @@ const bounds: Region = {
   bottom: HEIGHT,
 };
 
-/** The picture's pixels across the given scene columns. */
-export function columnToPicture(columns: number): number {
-  return columns * PIXELS_PER_COLUMN;
+/** The picture's pixels across the given world units: the one factor from the world to the picture. */
+export function unitsToPicture(units: number): number {
+  return (units * PIXELS_PER_COLUMN) / UNITS_PER_COLUMN;
 }
 
 export const Screen = {
