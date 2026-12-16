@@ -11,7 +11,7 @@ for (const profile of ['cga', 'ega']) {
     street.entries.opening,
     street.entries['second-encounter'],
   ].entries()) {
-    test(`level 1 and 6 share the authored ${profile} panorama at entry ${checkpoint}`, () => {
+    test(`streets 1 and 6 share the authored ${profile} panorama at entry ${checkpoint}`, () => {
       const picture = getPanorama('grey-stoops', checkpoint, profile);
 
       assert.equal(
@@ -24,7 +24,7 @@ for (const profile of ['cga', 'ega']) {
   }
 }
 
-test('only mapped level and checkpoint combinations select a panorama', () => {
+test('only mapped street and checkpoint combinations select a panorama', () => {
   assert.equal(getPanorama('no-such-street', 0, 'ega'), undefined);
   assert.equal(getPanorama('grey-stoops', 2, 'cga'), undefined);
 });

@@ -139,7 +139,7 @@ for (const graphics of ['cga', 'ega']) {
   }
 
   for (const bonus of bonusCases) {
-    test(`${graphics}: player ${bonus.player} enters level 2 with ${bonus.finalScore} points and ${bonus.finalLives} lives after the time bonus`, async () => {
+    test(`${graphics}: player ${bonus.player} enters street 2 with ${bonus.finalScore} points and ${bonus.finalLives} lives after the time bonus`, async () => {
       let frames = 0;
 
       await runSession(graphics, (name, game) => {

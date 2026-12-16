@@ -65,7 +65,7 @@ for (const graphics of ['cga', 'ega']) {
     [0, true],
     [1, false],
   ]) {
-    test(`${graphics}: synthetic level 11 checkpoint ${checkpoint} ${advance ? 'plays on to level 6' : 'restarts after death'}`, async () => {
+    test(`${graphics}: synthetic street 11 checkpoint ${checkpoint} ${advance ? 'plays on to street 6' : 'restarts after death'}`, async () => {
       let entries = 0;
       let frame = 0;
       let enemies = 0;
