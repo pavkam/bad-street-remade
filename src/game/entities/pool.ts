@@ -1,6 +1,5 @@
 import { ActorSize, SIZE_MEASURES, type Standing, standingOf } from './street-room.js';
 import { EntityKind } from './kinds.js';
-import { Interruption, LinkedState } from '../actors/action.js';
 import { ActorDirection, BoundaryMode, Facing, type MotionUpdates } from './motion-rules.js';
 import { ENTITY_CAPACITY, MAX_ROOM_HOLDERS, PLAYER_SLOT } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
@@ -116,6 +115,38 @@ export function hasActed(actor: Entity): boolean {
 export function heldWidth(actor: Entity): number {
   return SIZE_MEASURES[heldStanding(actor).size].width;
 }
+
+/**
+ * What may interrupt the running action, from the most to the least. The order matters: a hit
+ * reaches an action that anything may interrupt and one that only hits may; a death waits for
+ * an action that nothing may interrupt.
+ */
+export enum Interruption {
+  ByAnything = 0,
+  ByHitsOnly = 1,
+  ByNothing = 2,
+}
+
+/**
+ * Where the attack that holds a linked actor stands. Every writer stores one of these four (the
+ * original kept them as the bytes 0, 1, 254 and 255 and compared them by order).
+ */
+export const LinkedState = {
+  /**
+   * The attacker has let go of its target. RULE (play reaches both, traced on #930: 40 against 8 tests
+   * of a transformed victim over every tape): a transformed victim of a released attacker leaves its
+   * fight cloud as it is; one whose attacker has gone on to a new action (Idle) first restores its artwork.
+   */
+  Released: 'released',
+  /** Nothing in progress: the attacker started its next action. */
+  Idle: 'idle',
+  /** An attack has begun and no target has been chosen. */
+  Active: 'active',
+  /** The attack has chosen its target. */
+  Selected: 'selected',
+} as const;
+
+export type LinkedState = (typeof LinkedState)[keyof typeof LinkedState];
 
 /** Everything the game knows about one on-screen actor: the pool holds five of them. */
 export interface Entity {

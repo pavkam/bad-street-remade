@@ -1,10 +1,11 @@
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { moves } from './moves.js';
-import { Interruption, LinkedState, sameIdentity } from '../action.js';
+import { sameIdentity } from '../action.js';
 import { ActorDirection, Facing } from '../../entities/motion-rules.js';
 import type { ActorFrame, ActorSequence } from '../actor.js';
 import type { Entity } from '../../entities/pool.js';
 import type { PlayerActor } from './actor.js';
+import { Interruption, LinkedState } from '../../entities/pool.js';
 
 /**
  * Whether the player's heading and facing disagree, which swaps the left and right controls of a

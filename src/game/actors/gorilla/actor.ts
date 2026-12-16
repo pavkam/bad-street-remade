@@ -1,8 +1,9 @@
 import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
-import { Impact, Interruption, SpawnBehavior } from '../action.js';
+import { Impact, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
+import { Interruption } from '../../entities/pool.js';
 
 /** What decides this enemy's choices (see `GameParameters.enemies`). */
 const choices = GameParameters.enemies.gorilla;

@@ -4,7 +4,7 @@ import type { InteractionId } from './interactions.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toFractions, wrapStep } from '../entities/coordinates.js';
-import { type Entity, heldWidth, linkedOf } from '../entities/pool.js';
+import { type Entity, heldWidth, Interruption, linkedOf, LinkedState } from '../entities/pool.js';
 import { PassCount } from './action-script.js';
 import type { ReactionPhase } from './reactions.js';
 import { ButtonSet } from '../input/control-button.js';
@@ -26,8 +26,6 @@ import {
   type ActorBehavior,
   type ActorSignal,
   type Impact,
-  Interruption,
-  LinkedState,
   sameIdentity,
   SpawnBehavior,
 } from './action.js';

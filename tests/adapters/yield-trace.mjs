@@ -1,5 +1,4 @@
 import { selectorOfCue } from './recorded/cue-numbers.mjs';
-import { Interruption } from '../../dist/game/actors/action.js';
 import { lastHeightPhase } from './recorded/last-height-phase.mjs';
 import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
 import { recordedAuthoring } from './recorded/recorded-authoring.mjs';
@@ -33,6 +32,7 @@ import * as movementMoves from '../../dist/game/actors/player/movement.js';
 import * as reactionMoves from '../../dist/game/actors/player/reactions.js';
 import { GameComponents } from '../../dist/game/components.js';
 import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
+import { Interruption } from '../../dist/game/entities/pool.js';
 
 const RECORDED_SLOTS = {
   ...RECORDED_THROWN_SLOTS,

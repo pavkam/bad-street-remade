@@ -10,10 +10,10 @@ import {
   type ActorSignal,
   createActorControl,
   type Impact,
-  Interruption,
   type RequestPolicy,
   type SpawnBehavior,
 } from './action.js';
+import { Interruption } from '../entities/pool.js';
 
 export interface ActorServices {
   leaveRoom(actor: Entity): void;

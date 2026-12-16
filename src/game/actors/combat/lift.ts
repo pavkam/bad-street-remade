@@ -1,9 +1,9 @@
-import { Interruption } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { holdUntilLetGo } from './held-strike.js';
 import { struggleFree } from './transform.js';
+import { Interruption } from '../../entities/pool.js';
 
 /** The lifted actor is thrown down: the slam costs it health and scores for the attacker. */
 function* slamDown(
