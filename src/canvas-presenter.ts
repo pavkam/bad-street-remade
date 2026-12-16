@@ -78,8 +78,6 @@ export class CanvasPresenter {
     const { width, height } = fitViewport(
       { width: stage.clientWidth, height: stage.clientHeight },
       ratio,
-      // Exactly 4:3, centred and letterboxed.
-      'fit',
     );
 
     canvas.style.width = `${String(width)}px`;
