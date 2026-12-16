@@ -11,11 +11,17 @@ const COMPILED_SCORE_DIGEST = '40b0255350c511231e55fe4287177557314f4c6428879ffd7
 
 // The digest was taken with the cues in the order of their recorded selectors; the build lists them by
 // name now, so they are put back in the recorded order before hashing. (The cues once also carried
-// their selector; the game no longer needs it.)
+// their selector; the game no longer needs it.) A cue now also says where the game enters it
+// (`enterAfterSteps`, which the digest never held); it is left out of what is hashed.
 const inRecordedOrder = {
   ...compiled,
   cues: Object.fromEntries(
-    Object.entries(compiled.cues).sort(([a], [b]) => selectorOfCue(a) - selectorOfCue(b)),
+    Object.entries(compiled.cues)
+      .sort(([a], [b]) => selectorOfCue(a) - selectorOfCue(b))
+      .map(([name, cue]) => [
+        name,
+        Object.fromEntries(Object.entries(cue).filter(([field]) => field !== 'enterAfterSteps')),
+      ]),
   ),
 };
 

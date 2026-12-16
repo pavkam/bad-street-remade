@@ -7,7 +7,7 @@ import {
 } from './music.js';
 import { CUE_PRIORITIES, SoundCueId } from './sound-cues.js';
 import { requiredAt, requiredNamed } from '../encoding.js';
-import { PlayingPart, type VoiceSignal, type VoiceState } from './part.js';
+import { PlayingPart, type VoiceSignal } from './part.js';
 import { type GameSpeaker, SpeakerMixer } from './speaker.js';
 
 /** The score has three voices; each has a music track and an effect track. */
@@ -65,25 +65,6 @@ class ThemeWait {
  */
 const units = (count: number): number => count * FREQUENCY_STEP_HZ;
 
-/**
- * The title starts the street theme at its last refrain: this many steps into the score, at the
- * seventh `walking-line` of the arpeggio, the first `bass-pulse` and the first `fanfare-call`. Playing
- * the score that far gives the original's saved performance of the arpeggio and the pulse, notes,
- * releases and vibrato phase; of the melody it gives the place only.
- */
-const TITLE_ENTRANCE_STEPS = 1160;
-
-/**
- * The melody's pitch and vibrato at that place as the original saved them, which silent play of the
- * score does not reach (it arrives eight units later, with the vibrato half a swing on).
- */
-const TITLE_MELODY_STATE: VoiceState = {
-  frequencyHz: units(8114),
-  vibratoHz: units(8114),
-  vibratoSteps: 2,
-  vibratoRising: true,
-};
-
 /** An instrument with no gate, slide or vibrato: a voice takes its own from the score's first event. */
 const UNSET_INSTRUMENT: ScoreInstrument = {
   transpose: 0,
@@ -102,13 +83,17 @@ function voiceOf(instruments: ScoreInstruments, patch: string): PlayingPart {
   return new PlayingPart(instrument);
 }
 
-/** The music's own parts: the theme played silently from its start up to the title's entrance. */
+/**
+ * The music's own parts: the theme played silently from its start up to where the title enters it
+ * (`enter after` in its score), with every voice's vibrato armed as at the start.
+ */
 function titleParts(instruments: ScoreInstruments): Voices<PlayingPart> {
   const music = soundCue(SoundCueId.StreetTheme);
   const parts = music.parts.map((part) => {
     const player = new PlayingPart(UNSET_INSTRUMENT);
 
     player.start(music, part);
+    player.rearmVibrato();
 
     return player;
   });
@@ -121,18 +106,20 @@ function titleParts(instruments: ScoreInstruments): Voices<PlayingPart> {
   const voices: Voices<PlayingPart> = [lead, second, third];
   const signals = [newSignal(), newSignal(), newSignal()] as const;
 
-  for (let step = 0; step < TITLE_ENTRANCE_STEPS; step++) {
+  for (let step = 0; step < music.enterAfterSteps; step++) {
     for (const voice of VOICE_STEP_ORDER) {
       voices[voice].advance(instruments, lead, signals[voice]);
     }
   }
 
-  third.resume(TITLE_MELODY_STATE);
-
   return voices;
 }
 
-/** A first effect beginning with a hold inherits these three distinct parked voices. */
+/**
+ * A first effect beginning with a hold inherits these three distinct parked voices: the original's voices
+ * as they stood before any effect had played. One hears them as the short buzz at the start of the
+ * knockdown, whose first rests keep sounding the parked pitches and their vibrato.
+ */
 function parkedVoices(instruments: ScoreInstruments): Voices<PlayingPart> {
   const voice = (patch: string): PlayingPart => voiceOf(instruments, patch);
 

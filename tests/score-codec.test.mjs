@@ -24,6 +24,23 @@ test('extra life resolves a shared patch phrase, pitched parts and the silent tr
   );
 });
 
+test('a cue says after how many steps the game enters it, before its phrases', () => {
+  assert.equal(parseCue(file, example, library).enterAfterSteps, 0);
+  assert.equal(
+    parseCue(file, example.replace('cue extra-life', 'cue extra-life\nenter after 40'), library)
+      .enterAfterSteps,
+    40,
+  );
+  assert.throws(
+    () => parseCue(file, example.replace('cue extra-life', 'cue extra-life\nenter 40'), library),
+    /extra-life.score:2:.*enter after/,
+  );
+  assert.throws(
+    () => parseCue(file, `${example}\nenter after 3`, library),
+    /extra-life.score:\d+:.*enter after/,
+  );
+});
+
 test('score errors identify the file, line and offending duration, instrument, label or phrase', () => {
   for (const [from, to, message] of [
     ['C4/72', 'C4/255', 'unsupported duration'],
