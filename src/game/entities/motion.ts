@@ -205,12 +205,7 @@ export class EntityMotion {
       const height = actor.y;
 
       actor.heightSnapshot = height;
-      actor.groundRow = wrapPage(
-        height -
-          (actor.artwork === ArtworkVariant.Player && actor.onFloorLine
-            ? PLAYER_MOVING_GROUND_OFFSET
-            : 0),
-      );
+      actor.groundRow = wrapPage(height - (actor.onFloorLine ? PLAYER_MOVING_GROUND_OFFSET : 0));
       actor.committedPose = actor.shownPose;
       const facing = actor.facing;
 
