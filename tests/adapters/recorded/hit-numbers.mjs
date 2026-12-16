@@ -74,14 +74,3 @@ export function hitNumber(name) {
 
   return number;
 }
-
-/** The number a recording holds for a hit's definition, by identity. */
-export function hitNumberOfDefinition(definition) {
-  const number = RECORDED_INTERACTIONS.indexOf(definition);
-
-  if (number < 0) {
-    throw new RangeError('The definition is not a recorded hit');
-  }
-
-  return number;
-}
