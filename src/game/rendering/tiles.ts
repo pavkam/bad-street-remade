@@ -8,7 +8,7 @@ import { placesOf, type Score } from '../session/score-value.js';
 
 /** What drawing tiles needs of the game: the two tile layers. */
 export interface TileContext {
-  readonly renderer: Pick<SceneRenderer, 'primaryTiles' | 'overlayTiles' | 'hudShown'>;
+  readonly renderer: Pick<SceneRenderer, 'primaryTiles' | 'overlayTiles' | 'hudShown' | 'backdrop'>;
   /** Marks a rectangle of tiles for redraw at the next scene frame. */
   readonly invalidateTiles: InvalidateTiles;
 }
