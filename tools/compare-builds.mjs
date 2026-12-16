@@ -210,6 +210,26 @@ function playUpdate(stage) {
   }
 }
 
+/**
+ * Sets an entity moving on every update, in the place the build keeps the countdown: the entity's
+ * `motion` part, or (an older build) a field of the record under one of its two names.
+ */
+function motionStarter(motionRules) {
+  // A build from before the rename calls the countdown a phase.
+  const { Continuous } = motionRules.MotionUpdates ?? motionRules.MotionPhase;
+  const field = motionRules.MotionUpdates ? 'motionUpdatesLeft' : 'motionPhase';
+
+  return (entity) => {
+    const [record, key] = entity.motion ? [entity.motion, 'updatesLeft'] : [entity, field];
+
+    if (!(key in record)) {
+      throw new Error(`The build keeps the motion countdown somewhere else than ${key}`);
+    }
+
+    record[key] = Continuous;
+  };
+}
+
 async function load(directory) {
   const root = resolve(directory);
   const here = (path) => import(pathToFileURL(`${root}/${path}`).href);
@@ -237,9 +257,7 @@ async function load(directory) {
     startCast: stage.startCast,
     startStreet: stage.startStreet,
     GameComponents: components.GameComponents,
-    // A build from before the rename calls the countdown a phase.
-    MotionUpdates: motion.MotionUpdates ?? motion.MotionPhase,
-    motionField: motion.MotionUpdates ? 'motionUpdatesLeft' : 'motionPhase',
+    startMotion: motionStarter(motion),
     heldButtons: heldButtonsOf(buttons),
     recordedEntity: recorded?.recordedEntity,
     freeRecordedSlot: recorded?.freeRecordedSlot,
@@ -557,7 +575,7 @@ function spawnScenarios(oldBuild) {
                 game.entities.items[1].actionMode = LOCKED;
               }
 
-              game.entities.items[1][build.motionField] = build.MotionUpdates.Continuous;
+              build.startMotion(game.entities.items[1]);
               const services = game.actionFrames.createEntityActionServices({
                 controls: { readHeldButtons: () => build.heldButtons(hold) },
                 redrawLives() {},
