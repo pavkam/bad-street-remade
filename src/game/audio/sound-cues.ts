@@ -30,7 +30,8 @@ export const SoundCueId = {
   Recovery: 'recovery',
   Knockdown: 'knockdown',
 } as const;
-export type SoundCueId = (typeof SoundCueId)[keyof typeof SoundCueId];
+/** The name of a cue: a shipped one (the constants above) or one a family brings (cue-book.ts). */
+export type SoundCueId = string;
 
 /**
  * Which cue wins over which, as one list: the groups from the weakest to the strongest, the cues of a group
@@ -67,9 +68,9 @@ const CUES_WEAKEST_FIRST = [
 ] as const;
 
 /** The place of each cue in the list (0 is the weakest group): what a request is compared by. */
-export const CUE_PRIORITIES: Readonly<Record<SoundCueId, number>> = placesOf(CUES_WEAKEST_FIRST);
+export const CUE_PRIORITIES: Readonly<Record<string, number>> = placesOf(CUES_WEAKEST_FIRST);
 
-function placesOf(groups: readonly (readonly SoundCueId[])[]): Record<SoundCueId, number> {
+function placesOf(groups: readonly (readonly SoundCueId[])[]): Record<string, number> {
   const places = new Map<SoundCueId, number>();
 
   groups.forEach((group, place) => {
@@ -88,5 +89,5 @@ function placesOf(groups: readonly (readonly SoundCueId[])[]): Record<SoundCueId
     }
   }
 
-  return Object.fromEntries(places) as Record<SoundCueId, number>;
+  return Object.fromEntries(places);
 }

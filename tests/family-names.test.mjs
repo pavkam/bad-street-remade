@@ -1,27 +1,21 @@
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
 import { checkFamilies, FAMILIES } from '../dist/game/actors/families.js';
 import {
   LURKER_KIND,
   LURKER_PRESET,
-  makeLurker,
   PEBBLE_KIND,
   PEBBLE_PRESET,
   POUNCE_HIT,
   TUMBLE,
 } from '../dist/examples/lurker/lurker.js';
-import { readPictureFolder } from '../tools/picture-folder.mjs';
+import { lurkers } from './adapters/lurker-family.mjs';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { startCast } from './adapters/play-stage.mjs';
 
 // Impact, ActorSignal and SpawnBehavior are plain strings in the types, so the game stops on a name
 // that is neither shipped nor declared by a family (FamilyNames), with a message that names it.
-const pictures = await readPictureFolder(
-  fileURLToPath(new URL('../examples/lurker/pictures', import.meta.url)),
-);
-const lurkers = makeLurker(pictures);
 const withNames = (names, hits = lurkers.hits) => ({ ...lurkers, names, hits });
 const hitWith = (impact) => ({
   ...lurkers.hits,

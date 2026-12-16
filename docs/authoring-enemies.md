@@ -122,15 +122,29 @@ const HOPPER = {
 - Bitmaps are 8-bit indexed with the sprite's 16-colour palette, colour 0 transparent, like the shipped ones.
 - In Node (a test), `readPictureFolder(directory)` gives the decoded bitmaps. In the page see [A page of your own](#a-page-of-your-own) below: one command bundles it.
 
+### Bringing your own sounds
+
+A family can bring cues of its own: a folder of `.score` files (the notation of [assets/music/README.md](../assets/music/README.md)), one cue per file, named like the file, and an optional `instruments.patches` beside them with instruments of its own (a name no shipped patch has). Where each cue belongs in the order of cues is stated by the family, as the shipped cue it sounds like; a cue is equal to that cue, so it does not interrupt it and is not interrupted by it, and every stronger cue wins over it and every weaker one gives way (`CUES_WEAKEST_FIRST` in `sound-cues.ts`). From [`src/examples/lurker/lurker.ts`](../src/examples/lurker/lurker.ts), whose sound is [`examples/lurker/sounds/lurker-pounce.score`](../examples/lurker/sounds/lurker-pounce.score):
+
+```ts
+sounds: {
+  cues: { 'lurker-pounce': { score: requiredNamed(sounds.cues, 'lurker-pounce'), like: SoundCueId.Jump } },
+  instruments: sounds.instruments,
+},
+```
+
+and a move or behaviour asks for it as for any cue: `this.sound('lurker-pounce')`. `checkFamilies` stops on a cue named like a shipped one or another family's, on a score whose name is not the cue's, on a `like` that is not a shipped cue and on an instrument that takes a shipped one's name. In Node (a test) `readSoundFolder(directory)` (`tools/sound-folder.mjs`) compiles the folder; in the page it is `import sounds from 'badstr:sounds:<name>'`, compiled when the page is built. The shipped cues, their order and their scores do not change (`tests/family-sounds.test.mjs`).
+
 ### A page of your own
 
-A family and its pictures reach the real page through a page entry of their own, not through the shipped one. [`src/examples/lurker/page.ts`](../src/examples/lurker/page.ts) is the whole recipe, tried in a browser (`tests/browser-e2e/lurker-page.spec.mjs`):
+A family, its pictures and its sounds reach the real page through a page entry of their own, not through the shipped one. [`src/examples/lurker/page.ts`](../src/examples/lurker/page.ts) is the whole recipe, tried in a browser (`tests/browser-e2e/lurker-page.spec.mjs`):
 
 ```ts
 import pictures from 'badstr:pictures:lurker'; // every bitmap below the folder, decoded at bundling
+import sounds from 'badstr:sounds:lurker'; // every score file in its folder, compiled at bundling
 import { BrowserGame } from '../../game.js';
 
-const lurkers = makeLurker(pictureRecord(pictures)); // pictureRecord: src/resources.ts
+const lurkers = makeLurker(pictureRecord(pictures), sounds); // pictureRecord: src/resources.ts
 
 export class LurkerGame extends BrowserGame {
   override readonly families = [...FAMILIES, lurkers];
@@ -144,7 +158,7 @@ export function start(): LurkerGame {
 
 ```sh
 npm run build   # first: dist/ and the generated modules the bundler reads
-node tools/build-page.mjs src/examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures
+node tools/build-page.mjs src/examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures sounds:lurker=examples/lurker/sounds
 npm start       # then open /dist/lurker-page.html
 ```
 
@@ -235,7 +249,7 @@ export const MAFIOSO_MOVES = {
 A step with a nudge is a `ShiftedFrame { frame, shiftBefore? }`: `shiftBefore` shifts the actor along its
 facing just before the pose shows (positive is forward). A move that throws something names it as a
 `LinkedSpawn` (`preset`, `behavior`, `xOffset`, `yOffset`, `inheritFacing`), as `bladeThrow` does. Sound
-goes in the move too, as a cue (`SoundCueId`, `src/game/audio/sound-cues.ts`), so the order of sound requests
+goes in the move too, as a cue (`SoundCueId`, `src/game/audio/sound-cues.ts`; a family's own: Bringing your own sounds), so the order of sound requests
 is part of the authored move. Thresholds that the actor rolls against live in the move
 (`declineThreshold: 110`), next to the poses they govern, and the behaviour method reads them.
 
@@ -540,7 +554,7 @@ new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
   - kinds, spawn presets (`LinkedSpawn.preset` too) and hits: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, `hits: { spark: ... }`. A name two families both bring is an error naming it when the game is built.
   - impacts, signals and spawn behaviours: strings in the types, the shipped ones constants (`Impact.Knockdown`). Declare your own in `names: { impacts, signals, behaviors }`. A name that is neither shipped nor declared stops the game with a message naming the kind and the name: a hit's impact when the game is built, a blow, a signal or a start as it is used.
   - an `initialBehavior` that does not read a start it is given returns `this.unknownStart(mode)`.
-  - sound cues are not the family's to bring: `sound(cue)` takes the shipped `SoundCueId` names, each with a score (`assets/music/<name>.score`) and a place in that order; a cue of one's own would be a new score file and a name in the group it sounds like, which is data and not the engine.
+  - `sound(cue)` takes the shipped `SoundCueId` names, each with a score (`assets/music/<name>.score`) and a place in the order of cues, and the cues the family itself brings (`sounds`, see Bringing your own sounds): a cue of one's own is a score file in the family's folder and the shipped cue it sounds like.
 
   The numbers the DOS recordings hold for kinds, presets, hits, impacts, cues and poses are tables of the tests (`tests/adapters/recorded/`).
 
