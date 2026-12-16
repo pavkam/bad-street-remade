@@ -94,15 +94,22 @@ export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
     throw new RangeError('The panel is blank exactly while the previous slot is none');
   }
 
-  hud.opponentSlot = slot === 255 ? undefined : slot;
-  hud.previousOpponentSlot = previous === 255 ? undefined : previous;
+  // The recording numbers the actors by slot (255: none); the game holds the actors themselves.
+  // A number that names no pool slot becomes a record without a role: a tracked actor that is gone.
+  const actorOf = (number) =>
+    number === 255
+      ? undefined
+      : (hud.game.entities.items[number] ?? { slot: number, role: undefined });
+
+  hud.opponent = actorOf(slot);
+  hud.previousOpponent = actorOf(previous);
   hud.opponentCountdown = countdown;
 }
 
 export function opponentPanelOf(hud) {
   return [
-    hud.opponentSlot ?? 255,
-    hud.previousOpponentSlot ?? 255,
+    hud.opponent?.slot ?? 255,
+    hud.previousOpponent?.slot ?? 255,
     hud.opponentPanel === 'blank',
     hud.opponentCountdown,
   ];
