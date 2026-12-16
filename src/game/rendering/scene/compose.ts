@@ -203,9 +203,7 @@ function drawSprite(
   }
 
   const rowCount =
-    isSize(entity.standing, ActorSize.Prop) && !renderer.propDoubledLines
-      ? SINGLE_LINE
-      : DOUBLED_LINE;
+    isSize(entity.standing, ActorSize.Prop) && !entity.doubledLines ? SINGLE_LINE : DOUBLED_LINE;
 
   renderer.parts.spriteRenderer.paintSprite(
     bitmap,

@@ -30,11 +30,6 @@ export interface SceneSetupContext extends Pick<TileContext, 'invalidateTiles'> 
 /** Builds the scene's starting picture: clears owners and tiles, lays out the HUD template and the stage backdrop, and writes the stage number panels and start message. */
 export class SceneSetup {
   constructor(private readonly game: SceneSetupContext) {}
-  /** The renderer's state before the first scene: the polling parameters and the prop's line count. */
-  resetSceneRendererState(): void {
-    this.game.renderer.drawPropWithDoubledLines();
-  }
-
   resetStageAttackProgress(): void {
     this.game.sharedByKind.player.jumpMomentum = 0;
   }

@@ -68,11 +68,6 @@ export class SceneRenderer {
 
   /** Whether the scene draws at all; the session turns it on once the HUD template is built. */
   renderingEnabled = false;
-  /**
-   * Whether the street prop is drawn with doubled lines. A session and a prop's arrival set it; an
-   * impact effect clears it, so the prop is drawn with single lines until the next set.
-   */
-  propDoubledLines = false;
   /** The tiles of the edge mask, and who held the prop. */
   readonly edgeMask = new EdgeMaskTiles();
 
@@ -81,14 +76,6 @@ export class SceneRenderer {
   framePulse = 0;
   constructor(readonly parts: SceneRendererParts) {
     this.backdrop = new BackdropText(parts.labels);
-  }
-
-  drawPropWithDoubledLines(): void {
-    this.propDoubledLines = true;
-  }
-
-  drawPropWithSingleLines(): void {
-    this.propDoubledLines = false;
   }
 
   /** Fold a rectangle the panel asked to have repainted into the repaint box. */

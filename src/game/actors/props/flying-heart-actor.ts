@@ -40,7 +40,7 @@ export class FlyingHeartActor extends EffectActor {
   protected *collectableApproach(): ActorSequence {
     const move = moves.collectableApproach;
 
-    this.game.renderer.drawPropWithSingleLines();
+    this.state.doubledLines = false;
     this.leaveAtScreenEdge(() => this.removeParticle());
 
     for (;;) {

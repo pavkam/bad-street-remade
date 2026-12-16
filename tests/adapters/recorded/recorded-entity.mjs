@@ -109,6 +109,8 @@ const FROM_BYTE = {
 const REMOVED_FIELDS = [
   // The entity's own slot number is new; the fixtures never recorded it.
   'slot',
+  // The prop's line count was one flag on the renderer (adapters/recorded/prop-doubled-lines.mjs).
+  'doubledLines',
   // The scalper's count of encounters had no field of its own; it shared the link's byte.
   'linkCount',
   'hadEncounter',
