@@ -1,7 +1,7 @@
 import { expect, test } from 'playwright/test';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { openGame } from './page.mjs';
+import { openGame, readGameState } from './page.mjs';
 
 // The promenade (src/examples/promenade), a street written from docs/authoring-streets.md alone, in a
 // page of its own bundled by tools/build-page.mjs: from the title menu to its end gate. It has no
@@ -34,11 +34,11 @@ for (const profile of ['cga', 'ega']) {
     await page.keyboard.press('Digit4');
     await page.clock.runFor(6 * SECOND);
 
-    const stage = () => page.evaluate(() => globalThis.promenade.stageNumber());
+    const stage = async () => (await readGameState(page)).stageNumber;
 
     expect(await stage()).toBe(1);
     // The clock started from the promenade's minute (the original's first street has 160 seconds).
-    const seconds0 = await page.evaluate(() => globalThis.promenade.secondsRemaining());
+    const { secondsRemaining: seconds0 } = await readGameState(page);
 
     expect(seconds0).toBeGreaterThan(0);
     expect(seconds0).toBeLessThanOrEqual(60);
