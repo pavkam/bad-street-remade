@@ -115,7 +115,7 @@ export interface SceneFrameEnvironment {
 export interface SceneFramesContext {
   readonly background: Pick<BackgroundWorld, 'advanceCamera'>;
   readonly camera: Pick<StreetCamera, 'worldColumn'>;
-  readonly entities: Pick<EntityPool, 'items'>;
+  readonly entities: Pick<EntityPool, 'items' | 'allSlots'>;
   readonly renderer: SceneRenderer;
   readonly renderPreparation: Pick<RenderPreparation, 'prepareEntitiesForRendering'>;
 }
@@ -148,9 +148,8 @@ export class SceneFrames {
   collectChangedEntityRectangles(): void {
     const { entities, renderer } = this.game;
 
-    for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
+    for (const { slot, entity: actor } of entities.allSlots()) {
       const view = requiredAt(renderer.entityViews, slot);
-      const actor = requiredAt(entities.items, slot);
 
       view.dirty = this.updateDrawnState(view, actor, slot);
 
@@ -411,7 +410,7 @@ export class SceneFrames {
       return;
     }
 
-    for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
+    for (const { slot } of this.game.entities.allSlots()) {
       const view = requiredAt(renderer.entityViews, slot);
 
       if (view.box.left === EMPTY_BOX.left) {

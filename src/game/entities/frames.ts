@@ -1,5 +1,3 @@
-import { ENTITY_CAPACITY } from './entity-slots.js';
-
 import type { EntityPool } from './pool.js';
 
 /** Shows each entity the pose its actor selected. */
@@ -17,8 +15,8 @@ export class EntityFrames {
       }
     }
 
-    for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      this.entities.slot(slot).poseChanged = false;
+    for (const { entity } of this.entities.allSlots()) {
+      entity.poseChanged = false;
     }
   }
 }
