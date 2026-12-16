@@ -1,7 +1,6 @@
 import { HighScoreTable } from '../../dist/game/session/high-score-table.js';
-import { scoreFromPoints } from '../../dist/game/session/score-value.js';
 
-const BLANK_ROW = { score: scoreFromPoints(0), name: '   ' };
+const BLANK_ROW = { score: 0, name: '   ' };
 
 /**
  * The table as the original kept it: the ranked rows, then one spare row, where a new score started
