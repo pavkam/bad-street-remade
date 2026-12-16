@@ -13,7 +13,7 @@ const GAUGE = { first: hudLayout.stamina.opponent, count: hudLayout.stamina.segm
 const REVEALED_COLUMNS = 4;
 
 /**
- * Rule repaint-box (picture-holds-cells): the original repainted a rectangle around what it had
+ * Rule picture-holds-cells: the original repainted a rectangle around what it had
  * written in a frame, so a cell of the opponent's stamina gauge that was written without a repaint
  * request (the gauge's frame is written in the filled ink silently) keeps its old picture until
  * a later frame's rectangle covers it. This class keeps the rectangle and what the gauge's cells
