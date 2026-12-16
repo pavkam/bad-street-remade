@@ -1,11 +1,13 @@
 import { TileGrid } from '../rendering/video-format.js';
 import { characterTile, fontTiles, GlyphTile, numberTiles } from './font.js';
-import { screenText } from './screen-text.js';
 import { placesOf, type Score } from '../session/score-value.js';
 import {
   hudInk,
   hudLayout,
+  LEADER_INITIALS_CELL,
+  PANEL_NAMES,
   PANEL_ROWS,
+  PANELS,
   playerPanel,
   STAGE_NUMBER_CELLS,
   UNASSIGNED_INDICATOR,
@@ -47,9 +49,6 @@ function placeOf(cell: number): TextPlace {
 function turnLabelTiles(player: number): number[] {
   return [GlyphTile.digitZero + player, ...fontTiles('UP  S'), GlyphTile.scoreLabelEnd];
 }
-
-/** The leader's initials stand here, on the first row of the second panel's side. */
-const LEADER_CELL = screenText.leader[0].row * TileGrid.Columns + screenText.leader[0].column;
 
 /** One piece of a bar: the picture the panel copies into a glyph cell, and what the cell holds on the plane. */
 export interface HudBar {
@@ -121,10 +120,10 @@ export function hudBars(
   opponentSegments = shown.opponentShown,
 ): readonly HudBar[] {
   return [
-    ...[hudLayout.playerOne, hudLayout.playerTwo].flatMap((panel, index) => {
-      const lives = shown.lives[index];
+    ...PANEL_NAMES.flatMap((name) => {
+      const { lives } = shown.panels[name];
 
-      return lives === undefined ? [] : livesBars(panel.livesRight, lives);
+      return lives === undefined ? [] : livesBars(PANELS[name].livesRight, lives);
     }),
     ...gaugeBars(
       hudLayout.stamina.player,
@@ -158,11 +157,11 @@ export function hudLines(shown: HudShown): readonly HudLine[] {
     }
   }
 
-  for (const [index, panel] of [hudLayout.playerOne, hudLayout.playerTwo].entries()) {
-    if (shown.turnLabels[index]) {
+  for (const [index, name] of PANEL_NAMES.entries()) {
+    if (shown.panels[name].turnLabel) {
       lines.push({
         tiles: turnLabelTiles(index + 1),
-        place: placeOf(panel.turn),
+        place: placeOf(PANELS[name].turn),
         ink: hudInk.text,
       });
     }
@@ -179,11 +178,15 @@ export function hudLines(shown: HudShown): readonly HudLine[] {
     });
   }
 
-  for (const [index, panel] of [hudLayout.playerOne, hudLayout.playerTwo].entries()) {
-    const score = shown.scores[index];
+  for (const name of PANEL_NAMES) {
+    const { score } = shown.panels[name];
 
     if (score !== undefined) {
-      lines.push({ tiles: scoreTiles(score), place: placeOf(panel.score), ink: hudInk.blank });
+      lines.push({
+        tiles: scoreTiles(score),
+        place: placeOf(PANELS[name].score),
+        ink: hudInk.blank,
+      });
     }
   }
 
@@ -193,7 +196,7 @@ export function hudLines(shown: HudShown): readonly HudLine[] {
         ...[0, 1, 2].map((index) => characterTile(shown.leaderName?.charAt(index) ?? ' ')),
         ...fontTiles('    '),
       ],
-      place: placeOf(LEADER_CELL),
+      place: placeOf(LEADER_INITIALS_CELL),
       ink: hudInk.text,
     });
   }
