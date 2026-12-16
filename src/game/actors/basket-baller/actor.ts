@@ -1,15 +1,10 @@
 import { GameParameters } from '../../parameters.js';
 import { fourFrameExit } from '../combat/locomotion.js';
 import { moves } from './moves.js';
-import {
-  type ActionSelection,
-  ActorSignal,
-  Impact,
-  Interruption,
-  SpawnBehavior,
-} from '../action.js';
+import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
+import { Interruption } from '../../entities/pool.js';
 
 /** What decides this enemy's choices (see `GameParameters.enemies`). */
 const choices = GameParameters.enemies.basketBaller;
@@ -40,11 +35,11 @@ export class BasketBallerActor extends CombatantActor {
     const move = moves.patrol;
 
     for (;;) {
-      if (this.passesEntryLimit()) {
+      if (this.isBeyondEntryLimit()) {
         do {
           this.face('linked');
           yield* this.walk();
-        } while (this.passesEntryLimit());
+        } while (this.isBeyondEntryLimit());
 
         if (!this.chance(choices.patrol.throwAtOncePercent)) {
           this.face('linked');
@@ -53,7 +48,7 @@ export class BasketBallerActor extends CombatantActor {
         }
       }
 
-      if (this.passesEntryLimit()) {
+      if (this.isBeyondEntryLimit()) {
         continue;
       }
 

@@ -112,7 +112,7 @@ const RECORDED_COUNTS = {
   turns: 'extraTurns',
   walks: 'extraWalks',
   runs: 'extraRuns',
-  fourthStrikes: 'fourthStrikeRepeats',
+  crossSlashes: 'fourthStrikeRepeats',
   bumps: 'extraBumps',
   sputters: 'extraSputters',
   bobs: 'extraBobs',

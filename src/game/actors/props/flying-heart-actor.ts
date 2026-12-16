@@ -1,12 +1,13 @@
 import { GameParameters } from '../../parameters.js';
 import { STREET_LINE_ROW } from '../../world/playfield.js';
-import { type ActionSelection, Interruption } from '../action.js';
+import type { ActionSelection } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 import type { ScriptSequence } from '../../scripting.js';
 import { InteractionId } from '../interactions.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { step } from '../shared/frames.js';
+import { Interruption } from '../../entities/pool.js';
 
 /** A heart's own sheet has two drawings that its hover and bob alternate between. */
 const HeartImage = { First: 'thrownFirst', Second: 'thrownSecond' } as const;

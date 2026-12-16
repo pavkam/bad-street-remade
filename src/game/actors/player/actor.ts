@@ -1,4 +1,3 @@
-import { streetById } from '../../streets/street.js';
 import type { ControlSource } from '../../input/controls.js';
 import { ButtonSet } from '../../input/control-button.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -145,7 +144,7 @@ export class PlayerActor extends CombatantActor {
     sweep: boolean;
     risingKick: boolean;
   } {
-    const { family, sweep } = streetById(this.game.streets, this.streetId).strikes;
+    const { family, sweep } = this.game.session.street.strikes;
     const pair = FAMILY_STRIKES[family];
 
     return {

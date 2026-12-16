@@ -8,7 +8,7 @@ import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
 export function scheduleFixture(variant, checkpoint, scenario) {
   const game = new GameComponents(() => 0);
 
-  game.entityAssets.resetEntityPool();
+  game.spawner.resetEntityPool();
   game.session.active.streetId = variant;
   game.session.active.checkpoint = checkpoint;
 
@@ -18,7 +18,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
   let recordedColumn = 0;
   let allocations = 0;
   const capacity = game.entities.lowestFreeEntityWithRoom.bind(game.entities);
-  const allocate = game.entityAssets.initializeEntityFromDescriptor.bind(game.entityAssets);
+  const allocate = game.spawner.spawn.bind(game.spawner);
 
   game.entities.lowestFreeEntityWithRoom = () => {
     // Force short stalls even in waves whose asset mix never fills the shared pool.
@@ -31,7 +31,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
     return result;
   };
 
-  game.entityAssets.initializeEntityFromDescriptor = (actor, preset, command) => {
+  game.spawner.spawn = (actor, preset, command) => {
     allocations++;
     let result;
 
@@ -53,7 +53,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
         continue;
       }
 
-      game.entityAssets.leaveRoom(actor);
+      game.spawner.leaveRoom(actor);
       actor.role = undefined;
       actor.standing = undefined;
     }
@@ -97,9 +97,9 @@ export function scheduleDigest(level, entry, path) {
   // Whether the street's own player spawn is still to come: the original held this as a flag until the
   // player spawn was accepted.
   let playerPending = true;
-  const allocate = game.entityAssets.initializeEntityFromDescriptor.bind(game.entityAssets);
+  const allocate = game.spawner.spawn.bind(game.spawner);
 
-  game.entityAssets.initializeEntityFromDescriptor = (...args) => {
+  game.spawner.spawn = (...args) => {
     const result = allocate(...args);
 
     const { initialized, accepted } = recordedSpawn(result);

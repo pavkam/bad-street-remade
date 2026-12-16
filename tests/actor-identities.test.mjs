@@ -111,10 +111,8 @@ test('all spawn presets enter with their original position, facing, health and e
     const preset = presetOfNumber(number);
     const game = new GameComponents();
 
-    game.entityAssets.resetEntityPool();
-    assert.ok(
-      game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(0), preset) === 'spawned',
-    );
+    game.spawner.resetEntityPool();
+    assert.ok(game.spawner.spawn(game.entities.slot(0), preset) === 'spawned');
     const { role, health, timeout, x, y, facing, geometryFacing, direction } = recordedEntity(
       game.entities.items[0],
     );
@@ -133,7 +131,7 @@ test('linked attack and drop names agree with their spawning characters', () => 
   assert.equal(gorilla.projectileAttack.attack.preset, SpawnPreset.GorillaAttack);
   assert.equal(gorilla.jumpAttack.shockwave.preset, SpawnPreset.GorillaAttack);
   assert.equal(karateGuy.firstProjectile.blast.preset, SpawnPreset.KarateHands);
-  assert.equal(mafioso.firstStrike.blade.preset, SpawnPreset.MafiosoBlade);
+  assert.equal(mafioso.overheadSwing.blade.preset, SpawnPreset.MafiosoBlade);
   assert.deepEqual(
     [scalper.playerEncounter.bomb, scalper.playerEncounter.heart].map(({ preset }) => preset),
     [SpawnPreset.Bomb, SpawnPreset.FlyingHeart],

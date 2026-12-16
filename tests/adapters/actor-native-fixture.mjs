@@ -11,18 +11,11 @@ export function actorFixture(preset, random) {
   game.session.mode = { kind: 'players', count: 1 };
   game.session.activePlayerOrdinal = 1;
   game.session.active.streetId = 1;
-  game.entityAssets.resetEntityPool();
-  assert.equal(
-    game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(0), SpawnPreset.Player) ===
-      'spawned',
-    true,
-  );
+  game.spawner.resetEntityPool();
+  assert.equal(game.spawner.spawn(game.entities.slot(0), SpawnPreset.Player) === 'spawned', true);
 
   if (preset !== SpawnPreset.Player) {
-    assert.equal(
-      game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(1), preset) === 'spawned',
-      true,
-    );
+    assert.equal(game.spawner.spawn(game.entities.slot(1), preset) === 'spawned', true);
   }
 
   game.entities.items[0].x = 100;

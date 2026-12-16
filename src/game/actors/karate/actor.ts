@@ -1,7 +1,7 @@
 import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
-import { linkedOf } from '../../entities/pool.js';
-import { Impact, Interruption, SpawnBehavior } from '../action.js';
+import { Interruption, linkedOf } from '../../entities/pool.js';
+import { Impact, SpawnBehavior } from '../action.js';
 import type { ActorFrame, ActorSequence, LinkedSpawn, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
@@ -141,7 +141,7 @@ export class KarateGuyActor extends CombatantActor {
       this.setInterruption(Interruption.ByNothing);
       this.face('left');
 
-      this.stopHoldingInsideField();
+      this.roamFreely();
 
       if (this.isInExitBand()) {
         yield this.remove();

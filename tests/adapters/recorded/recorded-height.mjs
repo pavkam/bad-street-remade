@@ -1,5 +1,5 @@
 import { SIZE_MEASURES } from '../../../dist/game/entities/street-room.js';
-import { EntityAssets } from '../../../dist/game/entities/assets.js';
+import { ActorSpawner } from '../../../dist/game/actors/spawner.js';
 import { EntityGeometry } from '../../../dist/game/entities/geometry.js';
 
 // The original kept a height frame for every entity: three frames for each two rows the entity's row
@@ -39,10 +39,10 @@ EntityGeometry.prototype.updateFloorStanding = function (actor) {
   );
 };
 
-for (const name of ['initializeEntityFromDescriptor', 'changeSize']) {
-  const original = EntityAssets.prototype[name];
+for (const name of ['spawn', 'changeSize']) {
+  const original = ActorSpawner.prototype[name];
 
-  EntityAssets.prototype[name] = function (actor, ...rest) {
+  ActorSpawner.prototype[name] = function (actor, ...rest) {
     const before = HEIGHT_FRAMES.get(actor);
 
     HEIGHT_FRAMES.delete(actor);
@@ -59,9 +59,9 @@ for (const name of ['initializeEntityFromDescriptor', 'changeSize']) {
   };
 }
 
-const reset = EntityAssets.prototype.resetEntityPool;
+const reset = ActorSpawner.prototype.resetEntityPool;
 
-EntityAssets.prototype.resetEntityPool = function (...args) {
+ActorSpawner.prototype.resetEntityPool = function (...args) {
   for (const actor of this.entities.items) {
     HEIGHT_FRAMES.delete(actor);
   }

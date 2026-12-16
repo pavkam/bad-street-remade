@@ -1,8 +1,9 @@
 import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
-import { Impact, Interruption, SpawnBehavior } from '../action.js';
+import { Impact, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
+import { Interruption } from '../../entities/pool.js';
 
 /** What decides this enemy's choices (see `GameParameters.enemies`). */
 const choices = GameParameters.enemies.gorilla;
@@ -50,7 +51,7 @@ export class GorillaActor extends CombatantActor {
     this.face('linked');
     this.setInterruption(Interruption.ByHitsOnly);
 
-    if (this.passesEntryLimit()) {
+    if (this.isBeyondEntryLimit()) {
       yield* this.walk();
       yield this.refresh();
 
@@ -64,7 +65,7 @@ export class GorillaActor extends CombatantActor {
         continue;
       }
 
-      this.react('interruptible', () => this.passesEntryLimit(), {
+      this.react('interruptible', () => this.isBeyondEntryLimit(), {
         create: () => this.boundaryTurn(),
       });
 

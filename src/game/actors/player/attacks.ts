@@ -1,5 +1,5 @@
 import { moves } from './moves.js';
-import { ActorSignal, Interruption, LinkedState } from '../action.js';
+import { ActorSignal } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { lowerForKick, raiseAfterKick, swing } from './movement.js';
 import {
@@ -9,6 +9,7 @@ import {
   targetIsTooHeavy,
 } from './reactions.js';
 import type { PlayerActor } from './actor.js';
+import { Interruption, LinkedState } from '../../entities/pool.js';
 
 // Player attacks: the strikes of every level and the measures they use on their target.
 

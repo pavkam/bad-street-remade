@@ -1,9 +1,10 @@
 import { GameParameters } from '../../parameters.js';
 import { fourFrameExit } from '../combat/locomotion.js';
 import { moves, purseThrowChancePercent } from './moves.js';
-import { Interruption, SpawnBehavior } from '../action.js';
+import { SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
+import { Interruption } from '../../entities/pool.js';
 
 /** What decides this enemy's choices (see `GameParameters.enemies`). */
 const choices = GameParameters.enemies.granny;
@@ -29,7 +30,7 @@ export class GrannyActor extends CombatantActor {
       yield* this.rewardCheck();
 
       if (this.chance(this.throwChancePercent)) {
-        if (!this.passesEntryLimit()) {
+        if (!this.isBeyondEntryLimit()) {
           yield* this.turn();
           yield* this.projectileAttack();
         }
@@ -71,7 +72,7 @@ export class GrannyActor extends CombatantActor {
 
     yield* this.presentFrames(move.shakeSlowly);
 
-    if (!this.passesEntryLimit()) {
+    if (!this.isBeyondEntryLimit()) {
       this.launch(move.exclamationBubble);
     }
 

@@ -1,6 +1,6 @@
 import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
-import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
+import { type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { Entity } from '../../entities/pool.js';
 import { Actor, type ActorSequence, type Starts } from '../actor.js';
@@ -10,6 +10,7 @@ import {
   CENTER_BAND_START_X,
   CENTER_SIDE_X,
 } from '../../world/playfield.js';
+import { Interruption } from '../../entities/pool.js';
 
 /** What decides this enemy's choices (see `GameParameters.enemies`). */
 const choices = GameParameters.enemies.scalper;

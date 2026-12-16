@@ -1,14 +1,13 @@
-import { type Impact, Interruption } from '../actors/action.js';
+import type { Impact } from '../actors/action.js';
 import { ActorSize, SIZE_MEASURES, type Standing } from './street-room.js';
-import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
 import { Facing } from './motion-rules.js';
 import { FLOOR_ROW, HIT_SEAM_X } from '../world/playfield.js';
 import { worldCoordinate, wrapPage } from '../world/projection.js';
 
 import type { InteractionDefinition } from '../actors/interactions.js';
-import type { Pose } from '../actors/sheets.js';
+import type { Pose, PoseGeometry } from '../actors/sheets.js';
 import type { ActorRoster } from '../actors/registry.js';
-import { type Entity, type EntityPool, heldStanding } from './pool.js';
+import { type Entity, type EntityPool, heldStanding, Interruption } from './pool.js';
 
 /*
  * Coordinate spaces used here.
@@ -19,9 +18,9 @@ import { type Entity, type EntityPool, heldStanding } from './pool.js';
  * Interaction extents: `projectedX` is the actor's origin. Interaction tests add a margin, and
  * every sum wraps at the world's 512 units (see `horizontalExtent`).
  *
- * Heights: `y` counts scene lines downward from the top of the playfield. Pose `floor` and
- * `ceiling` and an interaction's `height` count upward from an actor's ground line, in the same
- * lines.
+ * Rows and heights (see world/projection.ts): `y` is a row, counted downward from the top of the
+ * page. Pose `floor` and `ceiling` and an interaction's `height` are heights, counted upward from
+ * an actor's ground row, in the same rows.
  */
 
 export interface HorizontalExtent {
@@ -58,6 +57,17 @@ function horizontalExtent(
     ? { low: worldCoordinate(origin - far), high: worldCoordinate(origin - near) }
     : { low: worldCoordinate(origin + near), high: worldCoordinate(origin + far) };
 }
+
+/**
+ * What the game reads for a frame index that is past the end of the table: the original reads
+ * frame FF's geometry from the bytes following the table. These are the values it observes.
+ */
+export const UNINITIALIZED_POSE_GEOMETRY: PoseGeometry = {
+  anchor: 384,
+  // The box the game hits it by: frame FF doubles to the table's pose 127, whose box this is.
+  hurt: { near: 10, far: 34, floor: 24, ceiling: 80 },
+  drawn: { bearing: 48, width: 0, bottomInset: 38, height: 25 },
+};
 
 /** Measures where each entity is, what it touches and what it overlaps. */
 export class EntityGeometry {
@@ -135,6 +145,8 @@ export class EntityGeometry {
       reach.far,
     );
     const hurtExtent = this.hurtExtentOf(target);
+    // Plain, as the original's reach test (routine 351d) and not from the split as the facing is
+    // (`isLeftOf`; see `setPlayerAttackerHeading`).
     const edge = target.seen.projectedX < actor.seen.projectedX ? hurtExtent.high : hurtExtent.low;
 
     return edge >= reachExtent.low && edge < reachExtent.high;
@@ -212,11 +224,11 @@ export class EntityGeometry {
   }
 
   /**
-   * Whether the player stands on the floor line. The original kept this as the player's height frame
-   * (12 on the floor line, else 0), and also kept a
+   * Whether the player stands on the floor row. The original kept this as the player's height frame
+   * (12 on the floor row, else 0), and also kept a
    * height-driven frame for every other actor (three frames for each two rows it hung above its
    * ground row, at most 60), but only the player's is read (see docs/evidence/removed-actor-routines.md), so
-   * the others' are computed on the test side. Every actor that stands on the street line (which
+   * the others' are computed on the test side. Every actor that stands on the street row (which
    * hangs 0 above it) still has its picture marked as changed, as the original's update marked it.
    */
   updateFloorStanding(actor: Entity): void {

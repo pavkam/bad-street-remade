@@ -19,12 +19,12 @@ function opponent() {
 test('the side an opponent left by survives changes of its boundary mode', () => {
   const { game, actor } = opponent();
 
-  actor.boundaryMode = BoundaryMode.Offscreen;
+  actor.boundaryMode = BoundaryMode.Returning;
   actor.x = LEFT_HALF_OFFSCREEN;
   game.motion.advanceEntityHorizontalMotionAndFacing();
   assert.equal(actor.offscreenSide, 'left');
 
-  for (const mode of [BoundaryMode.None, BoundaryMode.EdgeBound, BoundaryMode.Offscreen]) {
+  for (const mode of [BoundaryMode.Free, BoundaryMode.KeptInside, BoundaryMode.Returning]) {
     actor.boundaryMode = mode;
     actor.x = LEFT_HALF_OFFSCREEN;
     game.motion.advanceEntityHorizontalMotionAndFacing();
