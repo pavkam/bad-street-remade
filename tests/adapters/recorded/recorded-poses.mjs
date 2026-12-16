@@ -61,31 +61,8 @@ export function recordedSelectorOf(pose, role) {
     : numberOfPose(identity) - firstNumberOfSheet(ROLES[role]?.sheet ?? identity.kind);
 }
 
-/** The pose a recorded selector of an entity of `role` selected. */
-export function poseOfRecordedSelector(selector, role) {
-  if (selector === UNINITIALIZED_NUMBER) {
-    return undefined;
-  }
-
-  if (selector >= FIRST_ABSOLUTE_SELECTOR) {
-    return poseObject(
-      poseOfNumber(
-        selector -
-          (FIRST_ABSOLUTE_SELECTOR -
-            numberOfPose({ kind: EntityKind.Mafioso, name: 'FightCloudLimbLeft' })),
-      ),
-    );
-  }
-
-  return poseObject(poseOfNumber(firstNumberOfSheet(ROLES[role].sheet) + selector));
-}
-
-/** Sets the entity's three recorded numbers as the poses they stand for. */
-export function setRecordedFrames(entity, { selector, rendered, geometry }) {
-  if (selector !== undefined) {
-    entity.selectedPose = poseOfRecordedSelector(selector, entity.role);
-  }
-
+/** Sets the entity's recorded rendered and geometry numbers as the poses they stand for. */
+export function setRecordedFrames(entity, { rendered, geometry }) {
   if (rendered !== undefined) {
     entity.shownPose = poseOfRecordedFrame(rendered);
   }
