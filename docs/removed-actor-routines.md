@@ -745,7 +745,7 @@ actor flips it), so `tests/adapters/recorded/recorded-entity.mjs` rebuilds `movi
 keeps the heading of a stopped actor on the test side.
 
 The wrap: the displacement of a frame was taken modulo half the world (256 units). Scan of every frame with a motion in the move
-tables (`tools/proofs/motion-scan.mjs`: it walks every export of `dist/game` for frames with a hold and a motion): 47 frames; the largest
+tables (the script that walked every export of `dist/game` for frames with a hold and a motion was run once; it is in commit ea40459, `git show ea40459:tools/proofs/motion-scan.mjs`, and was removed after: nothing in `npm test` ran it and its result is here): 47 frames; the largest
 speed times hold is 45 (the transformed hit's first spin, speed 45, hold 1), then 27, 24 (the fatty's charge, 6 times 4), 24, 21,
 21, 18. `presentFrame` takes only table frames, and `frameDuration` is only ever set from a frame's hold (`actor.ts`), so the
 modulo never changed a displacement. Restore by `git show <the commit before>:src/game/entities/motion.ts`.
