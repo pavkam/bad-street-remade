@@ -68,19 +68,14 @@ export class EntityAssets {
     this.assignAssetVariantStorageOwner(variant, undefined);
   }
 
-  /** Retain the current artwork allocation before acquiring and configuring its replacement. */
+  /** Gives the actor the requested artwork, if it fits where the other actors' artwork leaves room. */
   replaceEntityAssetVariant(actor: Entity, requested: AssetVariantDefinition | undefined): boolean {
     if (requested === undefined) {
       throw new RangeError('No artwork was requested');
     }
 
-    const previous = actor.artwork;
-
-    actor.previousArtwork = previous;
-    actor.artwork = undefined;
-    const allocation = this.selectAvailableAssetVariant(requested);
-
-    actor.artwork = previous;
+    actor.previousArtwork = actor.artwork;
+    const allocation = this.selectAvailableAssetVariant(requested, actor);
 
     if (!allocation.available) {
       return false;
@@ -128,9 +123,16 @@ export class EntityAssets {
    * none (the motorcyclist, a prop, a bubble). Measured on the 88 recorded plays: 36 spawns are
    * dropped (a mafioso, granny, fatty or basket baller arriving while a motorcyclist holds the field).
    */
-  selectAvailableAssetVariant(requested: AssetVariantDefinition): AssetAvailability {
+  selectAvailableAssetVariant(
+    requested: AssetVariantDefinition,
+    replacing?: Entity,
+  ): AssetAvailability {
     this.removeSpeechBubbleOverlapping(requested);
-    const { placed } = placeVariant(requested, this.entities.items);
+    // An actor asking for a replacement does not block itself: its own artwork is given back first.
+    const { placed } = placeVariant(
+      requested,
+      this.entities.items.filter((holder) => holder !== replacing),
+    );
 
     if (placed !== undefined) {
       return { available: true, variant: placed, retryLater: false };
