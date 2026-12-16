@@ -1,5 +1,5 @@
 {
-  "comment": "The game palette: 256 colours. 0 to 15 are the game colours in the order the game names them (index 8 and 10 show the same light red; the DOS pictures tell them apart, so both stay). 16 to 255 are the VGA default palette (grey ramp, then nine groups of 24 hues), written from memory of the standard table and not checked against a VGA card. 255 is the transparent index: it draws nothing.",
+  "comment": "The game palette: 256 colours. 0 to 15 are the game colours in the order the game names them (index 8 and 10 show the same light red; the DOS pictures tell them apart, so both stay). 16 to 255 are the VGA default palette (grey ramp, then nine groups of 24 hues), checked on 2026-12-16 against the rule of the VGA BIOS table: the grey ramp, then nine groups of 24 hues, 6 bit levels widened to 8 bits as x<<2|x>>4. 255 is the transparent index: it draws nothing.",
   "transparent": 255,
   "colours": [
     {
