@@ -88,7 +88,7 @@ export class EntityMotion {
     const delta = actor.horizontalDelta;
     const updatesLeft = actor.motionUpdatesLeft;
 
-    if (this.entities.framesPending !== 0 && delta !== 0) {
+    if (this.entities.actorsMovedSincePicture && delta !== 0) {
       actor.horizontalDelta = 0;
       actor.x = worldCoordinate(actor.x + pendingStepDistance(delta));
     } else if (updatesLeft !== undefined) {

@@ -256,7 +256,11 @@ export class EntityPool {
     return artwork.hangsAbove === undefined ? FLOOR_ROW : STREET_LINE_ROW - artwork.hangsAbove;
   }
 
-  framesPending = 0;
+  /**
+   * Whether actors moved since the last picture: set where the actions advance, cleared when the
+   * picture's entity positions are prepared. A pending step is taken only while it is set.
+   */
+  actorsMovedSincePicture = false;
   playerAnchorCorrection = 0;
 
   /** Returns every actor slot and the pool's shared counters to their state before the first game. */
@@ -282,7 +286,7 @@ export class EntityPool {
     }
 
     this.playerEntitySlot = 0;
-    this.framesPending = 0;
+    this.actorsMovedSincePicture = false;
   }
 
   slot(index: number): Entity {

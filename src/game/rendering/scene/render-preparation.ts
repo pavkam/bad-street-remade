@@ -34,7 +34,7 @@ export class RenderPreparation {
   /** Owner grids, entity positions and visibility bits retain their original aliases. */
   prepareEntitiesForRendering(): void {
     const { renderer, entities } = this.game;
-    const changed = entities.framesPending !== 0;
+    const changed = entities.actorsMovedSincePicture;
 
     if (changed) {
       this.game.motion.snapshotEntityGeometryAndFacing();
@@ -53,7 +53,7 @@ export class RenderPreparation {
         }
       }
 
-      entities.framesPending = 0;
+      entities.actorsMovedSincePicture = false;
     }
 
     const firstOwner = requiredAt(renderer.ownerCells, LEAD_SLOT).savedOwner;

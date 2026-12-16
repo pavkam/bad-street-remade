@@ -159,7 +159,7 @@ export class StagePlay {
     state.stage.advanceEncounters();
     state.actionFrames.advanceEntityActionFrames(this.game.actions);
     state.frames.showSelectedPoses();
-    state.entities.framesPending++;
+    state.entities.actorsMovedSincePicture = true;
     const firstPlayableColumn = state.camera.beginPrefill(entryColumn);
 
     do {
@@ -211,7 +211,7 @@ export class StagePlay {
       do {
         await this.game.renderFrame();
         this.game.boundary(GameBoundary.StageFrameAfter);
-      } while (state.entities.framesPending !== 0);
+      } while (state.entities.actorsMovedSincePicture);
 
       this.prepareNextFrame();
     }
@@ -251,7 +251,7 @@ export class StagePlay {
 
     state.actionFrames.advanceEntityActionFrames(this.game.actions);
     state.frames.showSelectedPoses();
-    state.entities.framesPending++;
+    state.entities.actorsMovedSincePicture = true;
     state.actors.prepareActions();
   }
 
