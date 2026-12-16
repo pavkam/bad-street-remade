@@ -197,7 +197,7 @@ const ACTIONS = {
     game.geometry.measureNearAnchor(random(5), poseOfRecordedFrame(frame(random))),
   farAnchor: (game, random) =>
     game.geometry.measureFarAnchor(random(5), poseOfRecordedFrame(frame(random))),
-  frameFromHeight: (game, random) => game.geometry.updateEntityFrameFromHeight(random(5)),
+  frameFromHeight: (game, random) => game.geometry.updateFloorStanding(random(5)),
   scrollLeft: (game, random) => game.motion.scrollActorsLeft(random(60)),
   advanceMotion: (game) => game.motion.advanceEntityHorizontalMotionAndFacing(),
   snapshotGeometry: (game) => game.motion.snapshotEntityGeometryAndFacing(),

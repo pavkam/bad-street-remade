@@ -7,6 +7,10 @@ import { hitResponseOf, trackHitResponse } from '../../adapters/recorded/dos-hit
 import { variantAt, variantNumber } from '../../adapters/recorded/recorded-variants.mjs';
 import { recordedWaitAfterReset } from '../../adapters/recorded/recorded-waits.mjs';
 import { createHash } from 'node:crypto';
+import {
+  recordedHeightFrame,
+  setRecordedHeightFrame,
+} from '../../adapters/recorded/recorded-height.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
 import { runSession } from '../../adapters/street-game-fixture.mjs';
@@ -292,7 +296,7 @@ function workspaceReset() {
   Object.assign(input, { inputDevice: 'joystick' });
   setFireByte(input, 200);
   input.controls = buttonsOf(31);
-  entities.items.forEach((actor, index) =>
+  entities.items.forEach((actor, index) => {
     Object.assign(actor, {
       role: kindOfNumber(index),
       health: 5 + index,
@@ -300,13 +304,13 @@ function workspaceReset() {
       y: 80,
       facing: 1,
       artwork: variantAt(3),
-      animationFrame: 6,
       motionUpdatesLeft: 4,
       motionHeading: -1,
       motionRate: 2,
       actionMode: 4,
-    }),
-  );
+    });
+    setRecordedHeightFrame(actor, 6);
+  });
   entities.playerEntitySlot = 3;
   hitResponseOf(renderer).request(9);
   holdBoundaryResponse(renderer);
@@ -333,33 +337,19 @@ function workspaceReset() {
       null,
       playerControlsOf(input).map(({ fire, controls }) => [fire, controls]),
     ],
-    entities: entities.items.map(
-      ({
-        role,
-        health,
-        x,
-        y,
-        facing,
-        artwork,
-        animationFrame,
-        motionUpdatesLeft,
-        motionHeading,
-        motionRate,
-        actionMode,
-      }) => [
-        roleByte(role),
-        health,
-        x,
-        y,
-        facing,
-        variantNumber(artwork),
-        animationFrame,
-        motionUpdatesLeft,
-        motionHeading === -1,
-        motionRate,
-        actionMode,
-      ],
-    ),
+    entities: entities.items.map((actor) => [
+      roleByte(actor.role),
+      actor.health,
+      actor.x,
+      actor.y,
+      actor.facing,
+      variantNumber(actor.artwork),
+      recordedHeightFrame(actor),
+      actor.motionUpdatesLeft,
+      actor.motionHeading === -1,
+      actor.motionRate,
+      actor.actionMode,
+    ]),
     // The second is the original's register of the entity being advanced, 0 after a reset.
     slots: [entities.playerEntitySlot, 0],
     timing: recordedWaitAfterReset(),

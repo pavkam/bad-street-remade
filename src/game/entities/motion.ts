@@ -203,7 +203,7 @@ export class EntityMotion {
       actor.heightSnapshot = height;
       actor.groundRow = wrapPage(
         height -
-          (actor.artwork === ArtworkVariant.Player && actor.animationFrame !== 0
+          (actor.artwork === ArtworkVariant.Player && actor.onFloorLine
             ? PLAYER_MOVING_GROUND_OFFSET
             : 0),
       );

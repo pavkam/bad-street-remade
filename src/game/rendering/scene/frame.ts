@@ -64,11 +64,7 @@ function viewColumn(worldX: number): number {
 
 /** The camera column is a byte: the street's scroll position repeats every 256 columns. */
 const CAMERA_COLUMN_PERIOD = 256;
-/**
- * The player's pose 12 sets its origin correction to 8 instead of its frame number (the other
- * frames use the frame number itself).
- */
-const PLAYER_POSE_WITH_OWN_ORIGIN = 12;
+/** The player's pose on the floor line moves its origin by this much; in the air there is no correction. */
 const PLAYER_POSE_ORIGIN_CORRECTION = 8;
 
 /** The last entity slot is the street prop, which is placed from a background region. */
@@ -212,10 +208,7 @@ export class SceneFrames {
     });
 
     if (slot === 0 && oldPose !== actor.shownPose) {
-      view.originCorrection =
-        actor.animationFrame === PLAYER_POSE_WITH_OWN_ORIGIN
-          ? PLAYER_POSE_ORIGIN_CORRECTION
-          : actor.animationFrame;
+      view.originCorrection = actor.onFloorLine ? PLAYER_POSE_ORIGIN_CORRECTION : 0;
     }
 
     return changed;
