@@ -5,6 +5,7 @@ import test from 'node:test';
 import { EntityKind } from '../../dist/game/entities/kinds.js';
 import { kindNumber, kindOfNumber } from '../adapters/recorded/kind-numbers.mjs';
 import { scoreOf } from '../adapters/session-probe.mjs';
+import { watchPinnedFrames } from './composition-pins.mjs';
 import { replay } from './controller.mjs';
 import { BOMB, FLYING_HEART, landmarks } from './landmarks.mjs';
 import { scenarios } from './scenarios.mjs';
@@ -156,40 +157,47 @@ export function defineGameplayReplays(shard, shards) {
       const tape = random[scenario.id];
       let draws = 0;
       let intervals = 0;
+      const composition = watchPinnedFrames(scenario.id, graphics);
 
-      await replay(
-        scenario,
-        graphics,
-        (frame, limit, where) => {
-          const next = tape[draws++];
+      try {
+        await replay(
+          scenario,
+          graphics,
+          (frame, limit, where) => {
+            const next = tape[draws++];
 
-          assert.ok(next, `${where}: unexpected random request ${draws}, bound ${limit}`);
-          assert.deepEqual(
-            [frame, limit],
-            next.slice(0, 2),
-            `${where}: random request ${draws} frame and bound`,
-          );
+            assert.ok(next, `${where}: unexpected random request ${draws}, bound ${limit}`);
+            assert.deepEqual(
+              [frame, limit],
+              next.slice(0, 2),
+              `${where}: random request ${draws} frame and bound`,
+            );
 
-          return next[2];
-        },
-        (actual, where) => {
-          const interval = fixture.intervals[intervals++];
-          const firstFrame = intervals === 1 ? 1 : fixture.intervals[intervals - 2].frame + 1;
-          const label = `${where}, interval ${firstFrame}–${actual.frame}`;
+            return next[2];
+          },
+          (actual, where) => {
+            const interval = fixture.intervals[intervals++];
+            const firstFrame = intervals === 1 ? 1 : fixture.intervals[intervals - 2].frame + 1;
+            const label = `${where}, interval ${firstFrame}–${actual.frame}`;
 
-          assert.equal(actual.frame, interval.frame, `${label}: interval ends`);
-          assert.equal(actual.tick, interval.tick, `${label}: clock`);
-          assert.equal(actual.state, interval.state, `${label}: session and live actors`);
-          assert.equal(actual.pixels, interval.pixels, `${label}: gameplay pixels`);
-          assert.equal(
-            actual.presentations,
-            interval.presentations,
-            `${label}: timed video presentations`,
-          );
-          assert.equal(actual.audio, interval.audio, `${label}: timed speaker requests`);
-        },
-        (frame, components, where) => checkFrame(scenario, frame, components, where),
-      );
+            assert.equal(actual.frame, interval.frame, `${label}: interval ends`);
+            assert.equal(actual.tick, interval.tick, `${label}: clock`);
+            assert.equal(actual.state, interval.state, `${label}: session and live actors`);
+            assert.equal(actual.pixels, interval.pixels, `${label}: gameplay pixels`);
+            assert.equal(
+              actual.presentations,
+              interval.presentations,
+              `${label}: timed video presentations`,
+            );
+            assert.equal(actual.audio, interval.audio, `${label}: timed speaker requests`);
+          },
+          (frame, components, where) => checkFrame(scenario, frame, components, where),
+        );
+      } finally {
+        composition.stop();
+      }
+
+      composition.check();
 
       assert.equal(draws, tape.length, 'Consumed the complete random tape');
       assert.equal(intervals, fixture.intervals.length, 'Consumed the complete recording');
