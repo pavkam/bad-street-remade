@@ -1,6 +1,6 @@
 import { Screen, unitsToPicture } from '../screen.js';
 import { SPRITE_ORIGIN } from '../../world/projection.js';
-import { requiredAt } from '../../encoding.js';
+import { requiredAt } from '../../required.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import palette from '../compiled-palette.js';
 import { fillPixels, lineOffset } from '../video-buffers.js';

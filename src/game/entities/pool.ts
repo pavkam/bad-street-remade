@@ -2,7 +2,7 @@ import { ActorSize, SIZE_MEASURES, type Standing, standingOf } from './street-ro
 import { EntityKind } from './kinds.js';
 import { ActorDirection, BoundaryMode, Facing, type MotionUpdates } from './motion-rules.js';
 import { ENTITY_CAPACITY, MAX_ROOM_HOLDERS, PLAYER_SLOT } from './entity-slots.js';
-import { requiredAt } from '../encoding.js';
+import { requiredAt } from '../required.js';
 import { GameParameters } from '../parameters.js';
 import { standingRow } from '../world/playfield.js';
 import type { InteractionDefinition } from '../actors/interactions.js';

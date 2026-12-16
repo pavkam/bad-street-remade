@@ -1,4 +1,4 @@
-import { requiredAt } from './game/encoding.js';
+import { requiredAt } from './game/required.js';
 import palette from './game/rendering/compiled-palette.js';
 import { Ink } from './game/rendering/palette.js';
 import { Screen } from './game/rendering/screen.js';
@@ -16,14 +16,14 @@ interface DisplayFrame {
 
 const OPAQUE_ALPHA = 255;
 const BYTE_BITS = 8;
-const BYTE_MASK = 255;
+const CHANNEL_MASK = 255;
 
 /** A packed 0xRRGGBB colour as red, green, blue and an opaque alpha. */
 function rgbaOf(packed: number): number[] {
   return [
-    (packed >>> (2 * BYTE_BITS)) & BYTE_MASK,
-    (packed >>> BYTE_BITS) & BYTE_MASK,
-    packed & BYTE_MASK,
+    (packed >>> (2 * BYTE_BITS)) & CHANNEL_MASK,
+    (packed >>> BYTE_BITS) & CHANNEL_MASK,
+    packed & CHANNEL_MASK,
     OPAQUE_ALPHA,
   ];
 }

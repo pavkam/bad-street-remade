@@ -14,7 +14,7 @@ import {
 import { ActorDirection, BoundaryMode, headingOf } from '../entities/motion-rules.js';
 import { PLAYER_SLOT } from '../entities/entity-slots.js';
 
-import { requiredNamed } from '../encoding.js';
+import { requiredNamed } from '../required.js';
 
 import type { EntityRoleDefinition } from './family-tables.js';
 import type { ActorRoster } from './registry.js';
