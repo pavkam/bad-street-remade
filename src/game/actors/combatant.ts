@@ -25,7 +25,7 @@ import {
   type LinkedState,
   sameIdentity,
 } from './action.js';
-import { heldArtwork, linkedOf } from '../entities/pool.js';
+import { heldWidth, linkedOf } from '../entities/pool.js';
 import type { Pose } from './sheets.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
 import { FIRST_PAGE_ENTRY_LIMIT_X, SECOND_PAGE_ENTRY_LIMIT_UNITS } from '../world/playfield.js';
@@ -184,7 +184,7 @@ export abstract class CombatantActor extends Actor {
           this.game.geometry.measureNearAnchor(this.state, pose) -
           ownX
         : this.state.blow.strikerAnchorX +
-          heldArtwork(linked).width -
+          heldWidth(linked) -
           this.state.blow.anchorShift -
           this.game.geometry.measureFarAnchor(this.state, pose) -
           ownX;

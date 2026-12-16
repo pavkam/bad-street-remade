@@ -435,7 +435,7 @@ const RECORDED_KEYS = {
   // The shake-off of a victim too heavy to lift was the fatty's struggle.
   shakeOff: 'fattyStruggle',
   fightCloudShift: 'curlShift',
-  fightCloudVariant: 'curledVariant',
+  fightCloudSize: 'curledVariant',
   enterFightCloud: 'curlUp',
   spinInFightCloud: 'curlSpin',
 };

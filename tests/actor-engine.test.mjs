@@ -36,9 +36,9 @@ for (const [preset, descriptor] of Object.entries(actorSpawns)) {
               continue;
             }
 
-            state.entityAssets.releaseEntityAssetStorage(state.entities.slot(slot));
+            state.entityAssets.leaveRoom(state.entities.slot(slot));
             entity.role = undefined;
-            entity.artwork = undefined;
+            entity.standing = undefined;
             state.actors.release(slot);
           }
 

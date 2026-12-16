@@ -7,7 +7,6 @@ import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 import { buttonsOf } from '../../adapters/buttons.mjs';
 import { createHash } from 'node:crypto';
 import { ORIGINAL_STREETS } from '../../../dist/scenarios/original-streets.js';
-import { ArtworkVariant } from '../../../dist/game/entities/artwork-rules.js';
 import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
 import { startCast, startStreet } from '../../adapters/play-stage.mjs';
 import { entityRow, watchLifecycle } from '../../adapters/lifecycle-trace.mjs';
@@ -223,7 +222,7 @@ function endings() {
             apply: (stage) => {
               // The street's timer runs out on the enemies; props (thrown objects) never time out.
               for (const entity of stage.entities.slice(1)) {
-                if (entity.role !== undefined && entity.artwork !== ArtworkVariant.Prop) {
+                if (entity.role !== undefined && entity.standing.size !== 'prop') {
                   entity.timeout.passed = true;
                 }
               }

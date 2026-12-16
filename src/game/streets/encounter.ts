@@ -1,4 +1,4 @@
-import { ArtworkVariant } from '../entities/artwork-rules.js';
+import { ActorSize, isSize } from '../entities/street-room.js';
 import type { EntityAssets } from '../entities/assets.js';
 import { EntityKind } from '../entities/kinds.js';
 import type { EntityPool } from '../entities/pool.js';
@@ -109,7 +109,7 @@ export class Encounter extends Script<boolean> {
     const requestedPreset: string | undefined = cast && this.presetOf(cast, which.from);
 
     for (const entity of this.game.entities.enemies()) {
-      if (entity.artwork === ArtworkVariant.Prop) {
+      if (isSize(entity.standing, ActorSize.Prop)) {
         continue;
       }
 

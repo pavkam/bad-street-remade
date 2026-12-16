@@ -37,21 +37,16 @@ function bake(profile) {
     assert.equal(previous, street.endColumn);
     if (entry.patch) {
       const p = entry.patch;
-      writeImage(
-        p.images[profile],
-        p.width,
-        p.height,
-        crop(pixels, width, p.x, p.y, p.width, p.height),
-      );
+      writeImage(p.image, p.width, p.height, crop(pixels, width, p.x, p.y, p.width, p.height));
     } else {
-      writeImage(street.images[profile], width, height, pixels);
+      writeImage(street.image, width, height, pixels);
     }
   }
 }
 
 function checkRoute(profile, level, checkpoint, entry, openingLogical) {
-  const art = readStreet(profile, entry);
-  const opening = readStreet(profile, street.entries.opening);
+  const art = readStreet(entry);
+  const opening = readStreet(street.entries.opening);
   const trueInk = sweep(create, profile, level, checkpoint);
   const lowInk = sweep(create, profile, level, checkpoint, 'low-ink');
   const highInk = sweep(create, profile, level, checkpoint, 'high-ink');
