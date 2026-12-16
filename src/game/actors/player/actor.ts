@@ -12,9 +12,12 @@ import {
 } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { PlayerAttackMoves } from './attacks.js';
-import { PlayerMovementMoves } from './movement.js';
+import { heldCrouch, idle, runningJump, standingJump, walkWhileHeld } from './movement.js';
 import { PlayerReactionMoves } from './reactions.js';
 import { CombatantActor } from '../combatant.js';
+
+/** A move of the player: the script of one action. */
+type PlayerMove = (player: PlayerActor) => ActorSequence;
 
 /** The strikes a level pairs: its own primary attack and the one on forward plus attack. */
 type StrikeFamily = 'combination' | 'repeated' | 'rising' | 'heldLinked' | 'jumpKick';
@@ -29,8 +32,6 @@ type AttackMoveName = {
     ? Name
     : never;
 }[keyof PlayerAttackMoves];
-
-type MovementMoveName = 'idle' | 'heldCrouch' | 'runningJump' | 'standingJump' | 'walkWhileHeld';
 
 type ReactionMoveName =
   | 'heavyKnockdown'
@@ -71,7 +72,6 @@ const STREET_STRIKES: readonly ({ family: StrikeFamily; sweep: boolean } | null)
 
 export class PlayerActor extends CombatantActor {
   readonly attackMoves = new PlayerAttackMoves(this);
-  readonly movementMoves = new PlayerMovementMoves(this);
   readonly reactionMoves = new PlayerReactionMoves(this);
 
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
@@ -117,7 +117,7 @@ export class PlayerActor extends CombatantActor {
   override signalResponse(signal: ActorSignal): ActionSelection | undefined {
     switch (signal) {
       case ActorSignal.Jump:
-        return this.select(this.movementMoves.heldCrouch.bind(this.movementMoves), 'signal:Jump', {
+        return this.select(this.bound(heldCrouch), 'signal:Jump', {
           facingOnRefresh: Facing.Right,
         });
       case ActorSignal.Blast:
@@ -152,8 +152,8 @@ export class PlayerActor extends CombatantActor {
     return this.attackMoves[name].bind(this.attackMoves);
   }
 
-  private movementMove(name: MovementMoveName): () => ActorSequence {
-    return this.movementMoves[name].bind(this.movementMoves);
+  private bound(move: PlayerMove): () => ActorSequence {
+    return () => move(this);
   }
 
   private reactionMove(name: ReactionMoveName): () => ActorSequence {
@@ -230,7 +230,7 @@ export class PlayerActor extends CombatantActor {
     move: (method: () => ActorSequence) => ActionSelection,
   ): ActionSelection {
     const moveset = this.attackMoveset();
-    const idle = this.movementMove('idle');
+    const stand = this.bound(idle);
 
     if ((up && down) || (left && right)) {
       return this.noMove(identity);
@@ -242,25 +242,25 @@ export class PlayerActor extends CombatantActor {
 
     if (up) {
       if (left) {
-        return move(idle);
+        return move(stand);
       }
 
       if (right) {
-        return move(moveset.risingKick ? this.attackMove('jumpKick') : idle);
+        return move(moveset.risingKick ? this.attackMove('jumpKick') : stand);
       }
 
       return move(moveset.primary);
     }
 
     if (left) {
-      return move(moveset.sweep ? this.attackMove('sweep') : idle);
+      return move(moveset.sweep ? this.attackMove('sweep') : stand);
     }
 
     if (right) {
       return this.streetId === 0 ? this.noMove(identity) : move(moveset.secondary);
     }
 
-    return move(idle);
+    return move(stand);
   }
 
   /** What the held directions alone do. */
@@ -274,14 +274,14 @@ export class PlayerActor extends CombatantActor {
     }
 
     if (down) {
-      return this.movementMove('heldCrouch');
+      return this.bound(heldCrouch);
     }
 
     if (up) {
-      return left || right ? this.movementMove('runningJump') : this.movementMove('standingJump');
+      return left || right ? this.bound(runningJump) : this.bound(standingJump);
     }
 
-    return left || right ? this.movementMove('walkWhileHeld') : this.movementMove('idle');
+    return left || right ? this.bound(walkWhileHeld) : this.bound(idle);
   }
 
   override readSelection(controls: ControlSource): ActionSelection {
