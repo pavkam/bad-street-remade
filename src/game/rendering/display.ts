@@ -1,4 +1,4 @@
-import { CGA_PALETTE_ENTRIES } from './cga-ink.js';
+import { CGA_INK_COLOURS } from './cga-ink.js';
 import { requiredAt } from '../encoding.js';
 import {
   CGA_COLOURS,
@@ -14,13 +14,9 @@ export interface DisplayFrame {
   readonly pixels: Uint8ClampedArray<ArrayBuffer>;
 }
 const OPAQUE_ALPHA = 255;
-const CGA_PALETTE_BRIGHT = 16;
-const CGA_PALETTE_SELECTION = 1;
 /** The palette entries that hold black and white in both profiles. */
 const BLACK_ENTRY = 0;
 const WHITE_ENTRY = 15;
-/** The bit that selects the intense half of the sixteen-colour palette. */
-const INTENSE_OFFSET = 8;
 
 /** A colour as red, green, blue and an opaque alpha. */
 function rgbaOf({ red, green, blue }: Colour): number[] {
@@ -64,23 +60,12 @@ export function decodeMonochromeFrame(
   );
 }
 
-/**
- * Show a CGA picture: pixels are palette indices 0 to 3, the background colour then the three
- * colours of the selected palette.
- */
+/** Show a CGA picture: pixels are the ink numbers 0 to 3, shown as the colours of `CGA_INK_COLOURS`. */
 export function decodeCgaFrame(
   indices: Uint8Array,
-  palette = CGA_PALETTE_SELECTION,
-  background = 0,
   reuse?: Uint8ClampedArray<ArrayBuffer>,
 ): DisplayFrame {
-  const bright = palette & CGA_PALETTE_BRIGHT ? INTENSE_OFFSET : 0;
-  const colors = [
-    background,
-    ...(palette & CGA_PALETTE_SELECTION ? CGA_PALETTE_ENTRIES.one : CGA_PALETTE_ENTRIES.zero).map(
-      (entry) => entry + bright,
-    ),
-  ].map((index) => requiredAt(RGBA_COLORS, index));
+  const colors = CGA_INK_COLOURS.map((entry) => requiredAt(RGBA_COLORS, entry));
 
   return paintPicture(indices, colors, Picture.Width, reuse);
 }
@@ -104,6 +89,6 @@ export function decodeVideoFrame(
     case 'splash':
       return decodeMonochromeFrame(indices, reuse);
     case 'cga':
-      return decodeCgaFrame(indices, CGA_PALETTE_SELECTION, 0, reuse);
+      return decodeCgaFrame(indices, reuse);
   }
 }

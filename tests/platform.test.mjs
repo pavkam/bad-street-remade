@@ -9,7 +9,7 @@ test('CGA decoding preserves line order, pixel order and the original palette', 
   // Pixels are palette indices: line 0 counts up and line 1 counts down.
   video.set([0, 1, 2, 3], 0);
   video.set([3, 2, 1, 0], 320);
-  const frame = decodeCgaFrame(video, 1, 0);
+  const frame = decodeCgaFrame(video);
   const rgb = (x, y) => [...frame.pixels.subarray((y * 320 + x) * 4, (y * 320 + x) * 4 + 3)];
 
   assert.deepEqual(

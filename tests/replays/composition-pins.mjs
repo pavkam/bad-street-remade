@@ -161,7 +161,7 @@ export function watchPinnedFrames(tape, graphics) {
     },
     check() {
       for (const pin of mine) {
-        // A frame listed as a composition exception shows our picture, pinned with its interval.
+        // A frame listed as a composition exception shows our picture: its interval's picture digests are left out of the gates.
         if (isListedFrame(tape, pin.frame)) {
           continue;
         }
