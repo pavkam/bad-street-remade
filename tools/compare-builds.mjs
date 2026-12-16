@@ -296,6 +296,7 @@ async function load(directory) {
     startMotion: motionStarter(motion),
     heldButtons: heldButtonsOf(buttons),
     recordedEntity: recorded?.recordedEntity,
+    recordedJumpMomentum: recorded?.recordedJumpMomentum,
     freeRecordedSlot: recorded?.freeRecordedSlot,
     recordedError: recorded?.recordedError,
     recordedCue: recorded?.recordedCue,
@@ -307,12 +308,12 @@ async function load(directory) {
  * The values all actors of a kind share, wherever the build keeps them: in a record shared by kind,
  * or (an older build) as fields of the entity pool.
  */
-function sharedCounters(game) {
+function sharedCounters(game, build) {
   const pool = game.entities;
   const kinds = game.cast?.sharedByKind;
 
   return [
-    kinds?.player.jumpMomentum ?? pool.jumpMomentum,
+    kinds?.player?.jumpMomentum ?? build.recordedJumpMomentum?.(pool) ?? pool.jumpMomentum,
     (kinds?.effect.recovery ?? pool.recovery)?.ticksRemaining,
     kinds ? (kinds.effect.verticalPhase ?? lastHeightPhases.get(kinds) ?? 0) : pool.verticalPhase,
     kinds?.effect.facingSnapshot ?? pool.facingSnapshot,
@@ -445,7 +446,7 @@ function play(build, stage, seed, updates, interventions, keepRows) {
     const rows = stage.entities.map(rowOf);
     const shared = [
       recordedCue(stage.game.audio.playing ?? stage.game.audio.soundSequence),
-      ...sharedCounters(stage.game),
+      ...sharedCounters(stage.game, build),
     ].join('#');
 
     records.push(

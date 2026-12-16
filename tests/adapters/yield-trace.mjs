@@ -1,6 +1,7 @@
 import { selectorOfCue } from './recorded/cue-numbers.mjs';
 import { Interruption } from '../../dist/game/actors/action.js';
 import { lastHeightPhase } from './recorded/last-height-phase.mjs';
+import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
 import { recordedAuthoring } from './recorded/recorded-authoring.mjs';
 import {
   buttonsAsBytes,
@@ -145,7 +146,7 @@ function wholeRecord(game, slot) {
     recordedEntity(entities.items[slot]),
     recordedEntity(entities.items[0]),
     game.cast.sharedByKind.effect.facingSnapshot,
-    game.cast.sharedByKind.player.jumpMomentum,
+    recordedJumpMomentum(game.entities),
     lastHeightPhase(game.cast.sharedByKind),
     recordedInteractionFar(entities),
   ]);
@@ -251,7 +252,6 @@ export function traceBehavior({
   game.session.mode = { kind: 'players', count: 1 };
   game.session.activePlayerOrdinal = 1;
   game.session.active.streetId = 1;
-  game.scenes.resetStageAttackProgress();
   game.entityAssets.resetEntityPool();
   game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(0), SpawnPreset.Player);
   game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(1), preset);
