@@ -59,7 +59,7 @@ export type FlowStep = 'continue' | 'to-menu';
 export interface PlayerState {
   lives: number;
   score: Score;
-  /** The street being played (its `StreetDefinition.id`). */
+  /** The street being played (its `Street.id`). */
   streetId: number;
   /** Where the player is with that street: not started, played, being won, or won. */
   completion: StageCompletion;
@@ -88,7 +88,7 @@ function createPlayerState(): PlayerState {
   return {
     lives: 0,
     score: NO_SCORE,
-    streetId: 0,
+    streetId: FIRST_STREET,
     completion: STAGE_NOT_STARTED,
     earnsTimeBonus: false,
     checkpoint: 0,

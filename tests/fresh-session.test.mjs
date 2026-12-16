@@ -4,7 +4,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { AttractDemo } from '../dist/game/flow/attract-demo.js';
 import { TitleMenu } from '../dist/game/flow/title-menu.js';
-import { scoreOf } from './adapters/session-probe.mjs';
+import { recordedStreetOf, scoreOf } from './adapters/session-probe.mjs';
 import { byteOfCompletion } from './adapters/stage-completion.mjs';
 
 // The session used to be reset once, before the title menu, on the state the controller had just
@@ -20,7 +20,7 @@ const { fresh, resetLeftDifferent } = JSON.parse(
 function player(record) {
   return {
     lives: record.lives,
-    streetId: record.streetId,
+    streetId: recordedStreetOf(record),
     passedStage: record.earnsTimeBonus,
     completion: byteOfCompletion(record.completion),
     checkpoint: record.checkpoint,
