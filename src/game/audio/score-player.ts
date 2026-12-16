@@ -131,6 +131,27 @@ function titleParts(instruments: ScoreInstruments): Voices<PlayingPart> {
   return voices;
 }
 
+/** The pitches each voice was left on, in `FREQUENCY_STEP_HZ` steps: where it was heading, where it sounded, where its vibrato was and where it had last been heading. */
+const PARKED_STEPS = {
+  arpeggio: { target: 4288, sounding: 4544, vibrato: 4544, previousTarget: 192 },
+  pulse: { target: 7216, sounding: 7216, vibrato: 7216, previousTarget: 48 },
+  melody: { target: 5088, sounding: 4992, vibrato: 4992, previousTarget: 224 },
+} as const;
+
+function parkedPitches(steps: (typeof PARKED_STEPS)[Voice]): {
+  targetHz: number;
+  frequencyHz: number;
+  vibratoHz: number;
+  previousVibratoTargetHz: number;
+} {
+  return {
+    targetHz: units(steps.target),
+    frequencyHz: units(steps.sounding),
+    vibratoHz: units(steps.vibrato),
+    previousVibratoTargetHz: units(steps.previousTarget),
+  };
+}
+
 /**
  * What one hears of these: at the very start of the knockdown, before its own notes begin, the three
  * voices still sound the pitches they were left on, each with its vibrato running: a C on the
@@ -145,28 +166,19 @@ function parkedVoices(instruments: ScoreInstruments): Voices<PlayingPart> {
     arpeggio: voice('knockdown-vibrato').resume({
       note: 'C',
       octave: 4,
-      targetHz: units(4288),
-      frequencyHz: units(4544),
-      vibratoHz: units(4544),
+      ...parkedPitches(PARKED_STEPS.arpeggio),
       vibratoSteps: 2,
-      previousVibratoTargetHz: units(192),
     }),
     pulse: voice('knockdown-vibrato').resume({
       note: 'A',
       octave: 4,
-      targetHz: units(7216),
-      frequencyHz: units(7216),
-      vibratoHz: units(7216),
+      ...parkedPitches(PARKED_STEPS.pulse),
       vibratoSteps: 1,
       vibratoRising: true,
-      previousVibratoTargetHz: units(48),
     }),
     melody: voice('knockdown-vibrato').resume({
       octave: 4,
-      targetHz: units(5088),
-      frequencyHz: units(4992),
-      vibratoHz: units(4992),
-      previousVibratoTargetHz: units(224),
+      ...parkedPitches(PARKED_STEPS.melody),
     }),
   };
 }
