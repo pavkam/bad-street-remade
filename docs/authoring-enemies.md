@@ -9,10 +9,10 @@ from the real code or from them:
 - [`tests/authoring-trial.test.mjs`](../tests/authoring-trial.test.mjs): a "charger" family on the
   mafioso's poses, and a one-enemy street that spawns it, played through `BadstrGame` itself.
 
-Two families are written out in `src/examples/`: the Stomper ([`stomper.ts`](../src/examples/stomper/stomper.ts), 112 lines:
+Two families are written out in `examples/`: the Stomper ([`stomper.ts`](../examples/stomper/stomper.ts), 112 lines:
 five pictures, two moves, one hit and one sound of its own, put on the promenade street and played by
 [`tests/stomper-enemy.test.mjs`](../tests/stomper-enemy.test.mjs)) is the smallest whole one; the Lurker
-([`lurker.ts`](../src/examples/lurker/lurker.ts)) adds a thrown thing, its own start and a page. Read the Stomper
+([`lurker.ts`](../examples/lurker/lurker.ts)) adds a thrown thing, its own start and a page. Read the Stomper
 first: what follows says what each part of it is.
 
 ## Terms
@@ -33,8 +33,8 @@ first: what follows says what each part of it is.
 Nothing of a family of your own is added to the shipped folders. By the example of the Stomper and the Lurker:
 
 ```text
-src/examples/<name>/<name>.ts          make<Name>(pictures, sounds): ActorFamily, the actor class inside it
-src/examples/<name>/street.ts          a street scenario that takes the family's cast (the streets guide)
+examples/<name>/<name>.ts          make<Name>(pictures, sounds): ActorFamily, the actor class inside it
+examples/<name>/street.ts          a street scenario that takes the family's cast (the streets guide)
 examples/<name>/pictures/<folder>/*.png   one picture per file, the folder is the sheet's name
 examples/<name>/sounds/*.score             one file per cue of its own, and optionally instruments.patches
 tests/<name>-enemy.test.mjs            readPictureFolder + readSoundFolder, make<Name>, play it
@@ -167,7 +167,7 @@ const HOPPER = {
 
 ### Bringing your own sounds
 
-A family can bring cues of its own: a folder of `.score` files (the notation of [assets/music/README.md](../assets/music/README.md)), one cue per file, named like the file, and an optional `instruments.patches` beside them with instruments of its own (a name no shipped patch has). Where each cue belongs in the order of cues is stated by the family, as the shipped cue it sounds like; a cue is equal to that cue, so it does not interrupt it and is not interrupted by it, and every stronger cue wins over it and every weaker one gives way (`CUES_WEAKEST_FIRST` in `sound-cues.ts`). From [`src/examples/lurker/lurker.ts`](../src/examples/lurker/lurker.ts), whose sound is [`examples/lurker/sounds/lurker-pounce.score`](../examples/lurker/sounds/lurker-pounce.score):
+A family can bring cues of its own: a folder of `.score` files (the notation of [assets/music/README.md](../assets/music/README.md)), one cue per file, named like the file, and an optional `instruments.patches` beside them with instruments of its own (a name no shipped patch has). Where each cue belongs in the order of cues is stated by the family, as the shipped cue it sounds like; a cue is equal to that cue, so it does not interrupt it and is not interrupted by it, and every stronger cue wins over it and every weaker one gives way (`CUES_WEAKEST_FIRST` in `sound-cues.ts`). From [`examples/lurker/lurker.ts`](../examples/lurker/lurker.ts), whose sound is [`examples/lurker/sounds/lurker-pounce.score`](../examples/lurker/sounds/lurker-pounce.score):
 
 ```ts
 sounds: {
@@ -180,7 +180,7 @@ The smallest cue is [`examples/stomper/sounds/stomper-thud.score`](../examples/s
 
 ### A page of your own
 
-A family, its pictures and its sounds reach the real page through a page entry of their own, not through the shipped one. [`src/examples/lurker/page.ts`](../src/examples/lurker/page.ts) is the whole recipe, tried in a browser (`tests/browser-e2e/lurker-page.spec.mjs`):
+A family, its pictures and its sounds reach the real page through a page entry of their own, not through the shipped one. [`examples/lurker/page.ts`](../examples/lurker/page.ts) is the whole recipe, tried in a browser (`tests/browser-e2e/lurker-page.spec.mjs`):
 
 ```ts
 import pictures from 'badstr:pictures:lurker'; // every bitmap below the folder, decoded at bundling
@@ -201,7 +201,7 @@ export function start(): LurkerGame {
 
 ```sh
 npm run build   # first: dist/ and the generated modules the bundler reads
-node tools/build-page.mjs src/examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures sounds:lurker=examples/lurker/sounds
+node tools/build-page.mjs examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures sounds:lurker=examples/lurker/sounds
 npm start       # then open /dist/lurker-page.html
 ```
 
@@ -604,7 +604,7 @@ new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
   and the kind whose pose sheet it shows (`sheet`, itself when absent).
 - **Preset.** `spawns` is keyed by preset name; `ActorSpawn` has the kind, starting health, entry
   position and facing, and `timeoutSeconds` (counted by the engine in steps of sixteen updates, so a multiple of 0.32 s; `ActorSpawn` in `entities/entry.ts`) for actors with a
-  timer. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow. Write the spawn as a constant of the module before the family (`STOMPER_SPAWN`) and the cast from it (`STOMPER_CAST = { entries: { right: STOMPER_SPAWN } }`); reading it back as `family.spawns[PRESET]` is typed as possibly missing. A street takes the cast as an argument and spawns it with `yield scene.spawn(cast, 'Stomper', { from: 'right' })` (the promenade of `src/examples/promenade/street.ts` takes an optional cast for its opening stretch; [docs/authoring-streets.md](authoring-streets.md) describes `spawn` and the stretches of a street).
+  timer. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow. Write the spawn as a constant of the module before the family (`STOMPER_SPAWN`) and the cast from it (`STOMPER_CAST = { entries: { right: STOMPER_SPAWN } }`); reading it back as `family.spawns[PRESET]` is typed as possibly missing. A street takes the cast as an argument and spawns it with `yield scene.spawn(cast, 'Stomper', { from: 'right' })` (the promenade of `examples/promenade/street.ts` takes an optional cast for its opening stretch; [docs/authoring-streets.md](authoring-streets.md) describes `spawn` and the stretches of a street).
 - **Leaving.** A `CombatantActor` that is not told otherwise walks off to the left when its timer runs out (`standardExit`); a family overrides `timeoutResponse` only to leave another way.
 - **Constructor.** `GameComponents(randomInteger?, { streets?, families? })`, and `BadstrGame`
   takes the same two as `GameEnvironment.streets` and `GameEnvironment.families`. The defaults are
