@@ -1,3 +1,4 @@
+import { type EffectShared, newEffectShared } from './effect-shared.js';
 import { type GorillaShared, newGorillaShared } from './gorilla/shared.js';
 import { type GrannyShared, newGrannyShared } from './granny/shared.js';
 
@@ -6,11 +7,12 @@ import { type GrannyShared, newGrannyShared } from './granny/shared.js';
  * family's folder, which says what the family shares and why; a family's code reads only its part.
  */
 export interface SharedByKind {
+  readonly effect: EffectShared;
   readonly gorilla: GorillaShared;
   readonly granny: GrannyShared;
 }
 
 /** The shared values of a new game. */
 export function newSharedByKind(): SharedByKind {
-  return { gorilla: newGorillaShared(), granny: newGrannyShared() };
+  return { effect: newEffectShared(), gorilla: newGorillaShared(), granny: newGrannyShared() };
 }
