@@ -91,14 +91,14 @@ export function hudLines(shown: HudShown): readonly HudLine[] {
     }
   }
 
-  const turnPanel = shown.turnPlayer === undefined ? undefined : playerPanel(shown.turnPlayer);
-
-  if (shown.turnPlayer !== undefined && turnPanel !== undefined) {
-    lines.push({
-      tiles: turnLabelTiles(shown.turnPlayer),
-      place: placeOf(turnPanel.turn),
-      ink: hudInk.text,
-    });
+  for (const [index, panel] of [hudLayout.playerOne, hudLayout.playerTwo].entries()) {
+    if (shown.turnLabels[index]) {
+      lines.push({
+        tiles: turnLabelTiles(index + 1),
+        place: placeOf(panel.turn),
+        ink: hudInk.text,
+      });
+    }
   }
 
   const stagePanel =
