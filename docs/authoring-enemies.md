@@ -162,11 +162,7 @@ const HOPPER = {
 - A kind has `poses` (its own sheet) **or** `sheet` (the name of the kind whose sheet it wears), never both. The shipped sheets keep their kinds and are the same objects in every game.
 - A sheet that the shared hit reactions and the standard exit play must declare the reaction roles (section 1): `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head`, `flinch`. A kind that lacks one throws, naming it, the first time the reaction runs.
 - The family's `pictures` are exactly the bitmaps its own sheets name. A pose whose picture is missing, a picture no pose names and a picture named like a shipped one are errors that name the sheet and the file when the game is built (`checkFamilies`).
-- A picture is a `.png` of the pose's picture name (`down.png` draws the pose `Down`; a `.bmp` is refused).
-  It is an 8-bit indexed PNG saved with the game's palette (`assets/graphics/palette.json`: 256 colours, the first sixteen named
-  in the game's order); a pixel is the colour it is drawn in, any of the 256, and index 255 is transparent (the file makes it
-  so in its `tRNS` chunk). A picture whose palette gives an index another colour, or whose pixel has no colour in its palette,
-  stops the build with the file and the pixel.
+- A picture is a `.png` of the pose's picture name (`down.png` draws the pose `Down`), in the format [assets/README.md](../assets/README.md) describes: an 8-bit indexed PNG in the game's palette, index 255 transparent.
   **Crop every picture to its opaque pixels**: they touch all four edges, because the picture's size is its bitmap's
   (section 1, "What the bitmaps can and cannot tell"). One pixel is two world units, so the 40 x 76 unit Stomper is a
   20 x 38 pixel picture. A picture wider than the size of its kind (`Ordinary` holds 48 units, 24 pixels; the
