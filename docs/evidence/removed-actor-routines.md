@@ -128,7 +128,7 @@ draw counts unchanged); `renderer-initial-state.json` lost the two keys.
 ## Owner records of artwork cells nothing reads
 
 Removed: 18 of the renderer's 26 `ownerCells` records (cells 4 to 9 and 14 to 25), the `offset` field
-of every record, and the writes to them in `EntityAssets.assignAssetVariantStorageOwner`,
+of every record, and the writes to them in `ActorSpawner.assignAssetVariantStorageOwner`,
 `resetEntityPool`, `SceneSetup.resetAuxiliaryPoolsAndStageLookup` and the per-cell loop of
 `RenderGeometry.deriveEntityAndBackgroundRenderGeometry`. The eight records that remain are
 `EDGE_MASK_ARTWORK_CELLS` (cells 0 to 3 and 10 to 13). Restore from the parent of the commit that
@@ -459,7 +459,7 @@ Restore with `git show <parent of the commit adding this entry>:src/game/entitie
 
 ## `EntityRole.Unused`, `EntityRole.Player` and `isUnusedEntityRole` (#739)
 
-Removed from `src/game/entities/entity-slots.ts`. A free slot has no role (`role` is `undefined`); the player's role is `EntityKind.Player`. Writer trace (`rg "role = " src`): the only writers of the free value were `Actor.remove`, `EntityAssets.releaseEntityAssetStorage`'s speech-bubble release, the pool reset and the scene reset (`scene/setup.ts`); spawning writes a kind below 128. Every reader asked one question, "is the slot free?" (the pool's free-slot search and `inUse()`, `hud`, `geometry` candidates, the render views), so each now compares with undefined. The recorded 255 lives in the entity adapter (`tests/adapters/recorded/recorded-entity.mjs`), and the captures that wrote 255 write undefined or go through `setRecorded`.
+Removed from `src/game/entities/entity-slots.ts`. A free slot has no role (`role` is `undefined`); the player's role is `EntityKind.Player`. Writer trace (`rg "role = " src`): the only writers of the free value were `Actor.remove`, `ActorSpawner.releaseEntityAssetStorage`'s speech-bubble release, the pool reset and the scene reset (`scene/setup.ts`); spawning writes a kind below 128. Every reader asked one question, "is the slot free?" (the pool's free-slot search and `inUse()`, `hud`, `geometry` candidates, the render views), so each now compares with undefined. The recorded 255 lives in the entity adapter (`tests/adapters/recorded/recorded-entity.mjs`), and the captures that wrote 255 write undefined or go through `setRecorded`.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/entities/entity-slots.ts`.
 
@@ -505,14 +505,14 @@ Restore with `git show <the commit before this one>:src/game/entities/artwork-ru
 
 ## The `TallLeft` denial flag of the allocator
 
-Removed from `EntityAssets.findEntityUsingAssetVariantOrGroup` (`src/game/entities/assets.ts`) in the commit
+Removed from `ActorSpawner.findEntityUsingAssetVariantOrGroup` (`src/game/entities/assets.ts`) in the commit
 that adds this entry: the clause `retryLater: variant === ArtworkVariant.TallLeft` of a denied try, and with it the
 allocator's scan loop (now `placeVariant` in `artwork-rules.ts`). The rule is now
 "a denied request waits when its variant has no twin".
 
 Writers traced, not observed:
 
-1. **Readers.** `retryLater` has one reader, `initializeEntityFromDescriptor` (`accepted: !retryLater`); the
+1. **Readers.** `retryLater` has one reader, `spawn` (`accepted: !retryLater`); the
    flag of the first try was always discarded when the variant had a twin, because the twin was tried next and
    its result returned.
 2. **When the clause could be true.** Only when the variant being tried is `TallLeft` as the _twin_ of a request,
@@ -521,7 +521,7 @@ Writers traced, not observed:
    before, which is whichever the actor was granted: a tall actor may hold `TallRight`, and a request to return
    to it denies as `TallRight` then `TallLeft`).
 3. **That last case is real.** A basket baller or a gorilla that took `TallRight` and asks for `'previous'`
-   makes the request `TallRight`. Its reader is the swap, not `initializeEntityFromDescriptor`: `replaceAsset`
+   makes the request `TallRight`. Its reader is the swap, not `spawn`: `replaceAsset`
    returns `available`, never `retryLater`. So the flag is dead for swaps and for spawns.
    The pin (`tests/fixtures/asset-allocation.json`) records the flag for a `TallRight` request; its capture
    maps that one request (`outcome` in `asset-allocation-capture.mjs`).
@@ -792,7 +792,7 @@ The original has no such routine either: its game start (0d06 in the tag's `prog
 
 Removed: `EntityPool.playerEntitySlot` (the original's cell `g_0000_7577`); `EntityPool.player` is the record of `PLAYER_SLOT` (0), and every comparison with the number reads "is this the player" (`entity === pool.player`). The pool's walks over the enemies skip that record.
 
-Writers of the cell in the original (`decompiled/catalogue.json` of the tag): two. `0000:2812` (in `resetEntityPool`, `0000:27d0`) writes 0; `0000:2876` (in the descriptor initialiser `0000:2819`) writes the spawned slot, only for the player's role. Its readers (14 sites) compare a slot with it or fetch the player's record. TypeScript: the one spawn of the player's role is `SpawnPreset.Player`, started by `Encounter.spawnPlayer` as the first act of a stage, after the stage's `resetEntityPool` has freed every slot, into the first free slot of the pool, which is the first (the search takes the lowest slot free: `findSpawnEntity`, once `checkSpawnCapacityAndFindSlot`). A hook on `initializeEntityFromDescriptor` over the session, name-entry, title, attract, streets and lifecycle tests saw 56 player spawns: every one into slot 0, with the pool empty before it.
+Writers of the cell in the original (`decompiled/catalogue.json` of the tag): two. `0000:2812` (in `resetEntityPool`, `0000:27d0`) writes 0; `0000:2876` (in the descriptor initialiser `0000:2819`) writes the spawned slot, only for the player's role. Its readers (14 sites) compare a slot with it or fetch the player's record. TypeScript: the one spawn of the player's role is `SpawnPreset.Player`, started by `Encounter.spawnPlayer` as the first act of a stage, after the stage's `resetEntityPool` has freed every slot, into the first free slot of the pool, which is the first (the search takes the lowest slot free: `findSpawnEntity`, once `checkSpawnCapacityAndFindSlot`). A hook on `spawn` over the session, name-entry, title, attract, streets and lifecycle tests saw 56 player spawns: every one into slot 0, with the pool empty before it.
 
 Between the player's death and the restart another actor can stand in the first slot: level 10's final encounter (street-ten) spawns its motorcyclist there after the player has died (input-only tapes "level 10, checkpoint 0: lost life after the checkpoint", recorded on DOS). The original's cell stayed 0 then too (its writers run only on a player spawn and on the pool clear), so `entities.player` names the same record then as the cell did. The readers of `entities.player` in that moment read health, position, direction or facing; the only one that needs a kind is the stage loop's death test (`stage-play.ts`), which tests the role first. The spawn refuses the player in any other slot (a `RangeError`); it does not refuse other actors in the first.
 

@@ -4,10 +4,11 @@
 // fires and the response that runs is the recovering one.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact, Interruption, LinkedState } from '../dist/game/actors/action.js';
+import { Impact } from '../dist/game/actors/action.js';
 import { ScriptSignal } from '../dist/game/scripting.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
+import { Interruption, LinkedState } from '../dist/game/entities/pool.js';
 
 /**
  * A mafioso struck by `impact`, linked to the player, with its reaction installed; calls are recorded.

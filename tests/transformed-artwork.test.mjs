@@ -3,8 +3,8 @@ import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { variantNumber } from './adapters/recorded/recorded-variants.mjs';
 import { transformedHitReaction } from '../dist/game/actors/combat/transform.js';
-import { LinkedState } from '../dist/game/actors/action.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
+import { LinkedState } from '../dist/game/entities/pool.js';
 
 // A struck enemy takes the narrow artwork, then the wide fight cloud one, and goes back to the artwork it
 // had before the transformation: when the hit ends, and when the actor leaves the street while

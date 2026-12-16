@@ -1,13 +1,12 @@
 import { ActorSize, SIZE_MEASURES, type Standing, standingOf } from './street-room.js';
 import { EntityKind } from './kinds.js';
-import { Interruption, LinkedState } from '../actors/action.js';
 import { ActorDirection, BoundaryMode, Facing, type MotionUpdates } from './motion-rules.js';
 import { ENTITY_CAPACITY, MAX_ROOM_HOLDERS, PLAYER_SLOT } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
 import { GameParameters } from '../parameters.js';
 import { standingRow } from '../world/playfield.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
-import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
+import type { Pose } from '../actors/sheets.js';
 
 /**
  * What the player last saw of an entity: the values the last render step committed. They are written
@@ -29,7 +28,7 @@ export interface Seen {
    * down to the grid, plus the mirror offset while it faces left.
    */
   projectedX: number;
-  /** The row the actor stands on, as hits measure it: its row, less the player's moving offset. */
+  /** The ground row, as hits measure heights up from it: `y`, less the player's moving offset. */
   groundRow: number;
   /**
    * `y` as it was at the last update that had a frame pending. The street prop's first band reads it
@@ -130,6 +129,38 @@ export function heldWidth(actor: Entity): number {
   return SIZE_MEASURES[heldStanding(actor).size].width;
 }
 
+/**
+ * What may interrupt the running action, from the most to the least. The order matters: a hit
+ * reaches an action that anything may interrupt and one that only hits may; a death waits for
+ * an action that nothing may interrupt.
+ */
+export enum Interruption {
+  ByAnything = 0,
+  ByHitsOnly = 1,
+  ByNothing = 2,
+}
+
+/**
+ * Where the attack that holds a linked actor stands. Every writer stores one of these four (the
+ * original kept them as the bytes 0, 1, 254 and 255 and compared them by order).
+ */
+export const LinkedState = {
+  /**
+   * The attacker has let go of its target. RULE (play reaches both, traced on #930: 40 against 8 tests
+   * of a transformed victim over every tape): a transformed victim of a released attacker leaves its
+   * fight cloud as it is; one whose attacker has gone on to a new action (Idle) first restores its artwork.
+   */
+  Released: 'released',
+  /** Nothing in progress: the attacker started its next action. */
+  Idle: 'idle',
+  /** An attack has begun and no target has been chosen. */
+  Active: 'active',
+  /** The attack has chosen its target. */
+  Selected: 'selected',
+} as const;
+
+export type LinkedState = (typeof LinkedState)[keyof typeof LinkedState];
+
 /** Everything the game knows about one on-screen actor: the pool holds five of them. */
 export interface Entity {
   /** The entity's place in the pool (its index in `items`). */
@@ -154,13 +185,14 @@ export interface Entity {
   horizontalDelta: number;
   actionMode: Interruption;
   x: number;
+  /** The row the actor stands on (its feet), counted downward from the top of the page. */
   y: number;
   facing: Facing;
   /** The size the actor has and the place it stands in; undefined for a free slot. */
   standing: Standing | undefined;
   /**
-   * Whether the player stands on the floor line. The original kept a height frame for every actor
-   * (12 for the player on the floor line); only this is read (docs/evidence/removed-actor-routines.md). It is
+   * Whether the player stands on the floor row. The original kept a height frame for every actor
+   * (12 for the player on the floor row); only this is read (docs/evidence/removed-actor-routines.md). It is
    * not computed where it is read (the held size is the player's and the row is the floor row)
    * because it lags in one place: a freed slot keeps the value of its last standing, and the origin
    * correction of the player's slot reads it then (10 sightings over the gameplay replays, all with
@@ -236,24 +268,14 @@ export function linkedOf(entity: Entity): Entity {
   return entity.linked;
 }
 
-/** The five entity slots, the allocation and timeout rules over them, and the values actors share. */
-export class EntityPool {
-  constructor() {
-    // Every record starts linked to, and targeting, the player's place: the first slot, where the
-    // player always spawns in play (each stage resets the pool and spawns the player into it first).
-    for (const entity of this.items) {
-      entity.target = this.player;
-      entity.linked = this.player;
-    }
-  }
-
-  /**
-   * The five records in their starting state, which is also the state a session starts in: the session's
-   * reset ran once, on a pool just built, and left every field as it stands here (traced on #1037 over
-   * 106 sessions); nothing read a record's role or artwork between the construction and that reset
-   * or from it to the stage's first clearing of the slots.
-   */
-  items: Entity[] = Array.from({ length: ENTITY_CAPACITY }, (_, slot) => ({
+/**
+ * The five records in their starting state, which is also the state a session starts in: the session's
+ * reset ran once, on a pool just built, and left every field as it stands here (traced on #1037 over
+ * 106 sessions); nothing read a record's role or artwork between the construction and that reset
+ * or from it to the stage's first clearing of the slots. Each shows `startingPose`.
+ */
+function startingEntities(startingPose: Pose): Entity[] {
+  return Array.from({ length: ENTITY_CAPACITY }, (_, slot) => ({
     slot,
     doubledLines: true,
     blow: { by: undefined, anchorShift: 0, strikerAnchorX: 0, direction: ActorDirection.Right },
@@ -269,9 +291,9 @@ export class EntityPool {
     standing: standingOf(ActorSize.Tall, 0),
     onFloorLine: false,
     spawnPreset: undefined,
-    seen: { pose: INITIAL_POSE, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
+    seen: { pose: startingPose, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
     // A new entity shows frame 0, the first pose, as the original's did.
-    shownPose: INITIAL_POSE,
+    shownPose: startingPose,
     // Set to the first slot's record in the constructor, once all five exist.
     linked: undefined,
     linkedState: LinkedState.Released,
@@ -280,16 +302,33 @@ export class EntityPool {
     boundaryMode: BoundaryMode.Free,
     offscreenSide: undefined,
     motion: { updatesLeft: 0, speed: 0, fraction: 0 },
-    selectedPose: INITIAL_POSE,
+    selectedPose: startingPose,
     poseChanged: true,
     shownFrame: { updatesLeft: 0, justStarted: false },
     previousStanding: standingOf(ActorSize.Tall, 0),
   }));
+}
+
+/** The five entity slots, the allocation and timeout rules over them, and the values actors share. */
+export class EntityPool {
+  /** `startingPose` is the picture every record shows until an action selects its own. */
+  constructor(startingPose: Pose) {
+    this.items = startingEntities(startingPose);
+
+    // Every record starts linked to, and targeting, the player's place: the first slot, where the
+    // player always spawns in play (each stage resets the pool and spawns the player into it first).
+    for (const entity of this.items) {
+      entity.target = this.player;
+      entity.linked = this.player;
+    }
+  }
+
+  items: Entity[];
 
   /** Updates left until the next timeout step (`GameParameters.entities.timeoutStepUpdates`). */
   private timeoutPrescaler: number = GameParameters.entities.timeoutStepUpdates;
 
-  /** The row an actor holding `standing` stands on: the street line less what its picture hangs above it, or the floor line. */
+  /** The row an actor holding `standing` stands on: the street row less what its picture hangs above it, or the floor row. */
   groundRowOf(standing: Standing): number {
     return standingRow(SIZE_MEASURES[standing.size].hangsAbove);
   }

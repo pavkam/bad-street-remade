@@ -106,7 +106,7 @@ export function isLeftOf(a: number, b: number): boolean {
 
 /** How far above the row of the first owner cell a prop's anchor lies. */
 export const PROP_ANCHOR_ABOVE_OWNER = 42;
-/** The street line: the row an actor standing on the street has its feet on. */
+/** The street row: the row an actor standing on the street has its feet on. */
 export const STREET_LINE_ROW = 227;
 
 /** The floor row: where an actor whose artwork hangs above nothing (the player) stands and starts. */
@@ -118,7 +118,7 @@ const FLYING_PIECE_DROP = { quickest: 18, quick: 14, slow: 10, slowest: 6 } as c
 /** The same, as the list each step takes one of at random. */
 export const FLYING_PIECE_DROPS: readonly number[] = Object.values(FLYING_PIECE_DROP);
 
-/** The row an actor stands on: the street line less what its picture hangs above it, or the floor row. */
+/** The row an actor stands on: the street row less what its picture hangs above it, or the floor row. */
 export function standingRow(hangsAbove: number | undefined): number {
   return hangsAbove === undefined ? FLOOR_ROW : STREET_LINE_ROW - hangsAbove;
 }

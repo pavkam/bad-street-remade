@@ -1,7 +1,7 @@
 /**
  * The places a pose can be hit, named where the picture shows the shape. A pose's body is a span
  * across (`near` to `far` from the origin along the facing) and a band up (`floor` to `ceiling`
- * above the ground line), all in world units. Poses whose body is none of these state their own
+ * above the ground row), all in world units. Poses whose body is none of these state their own
  * numbers; a body that looks alike is not a reason to share it unless the picture shows the same
  * thing.
  */

@@ -1,6 +1,6 @@
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { Facing } from '../entities/motion-rules.js';
-import type { EntityAssets } from '../entities/assets.js';
+import type { ActorSpawner } from '../actors/spawner.js';
 import type { EntityKind } from '../entities/kinds.js';
 import type { EntityGeometry } from '../entities/geometry.js';
 import type { EntityPool } from '../entities/pool.js';
@@ -10,7 +10,6 @@ import type { GameHud } from '../session/hud.js';
 import type { GameInput } from '../input/controls.js';
 import type { PlayerScore } from '../session/score.js';
 import type { PlayerSession } from '../session/players.js';
-import type { Street } from '../streets/street.js';
 import type { ActorRoster } from './registry.js';
 import type { PurseBonus } from './granny/purse-bonus.js';
 import type { EntityRoleDefinition } from './family-tables.js';
@@ -55,10 +54,7 @@ export interface ActorContext {
   /** The other actors, by entity slot. */
   readonly actors: Pick<ActorRoster, 'create' | 'get' | 'of'>;
   /** Spawning, changing an actor's size and taking an actor out of the street's room. */
-  readonly entityAssets: Pick<
-    EntityAssets,
-    'initializeEntityFromDescriptor' | 'leaveRoom' | 'changeSize'
-  >;
+  readonly spawner: Pick<ActorSpawner, 'spawn' | 'leaveRoom' | 'changeSize'>;
   /** Anchors, frames and finding the entity an interaction reaches. */
   readonly geometry: Pick<
     EntityGeometry,
@@ -70,10 +66,8 @@ export interface ActorContext {
   readonly purse: Pick<PurseBonus, 'grow' | 'spend' | 'chanceSteps' | 'noteGrowth'>;
   /** Awarding score. */
   readonly score: Pick<PlayerScore, 'award'>;
-  /** Which player and street are active, and the session mode. */
-  readonly session: Pick<PlayerSession, 'active' | 'activePlayerOrdinal' | 'mode'>;
-  /** Street definitions, for the stage's reach. */
-  readonly streets: readonly Street[];
+  /** Which player is active, the street being played and the session mode. */
+  readonly session: Pick<PlayerSession, 'active' | 'activePlayerOrdinal' | 'mode' | 'street'>;
   /** The controls the player's actor reads, live or from the attract demo. */
   readonly input: Pick<GameInput, 'controls' | 'readActiveControls' | 'readDemoButtons'>;
   /** The second player's slot, for the status panel an actor addresses. */

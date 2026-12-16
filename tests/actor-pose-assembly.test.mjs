@@ -12,7 +12,7 @@ import {
 const ABSOLUTE_SELECTOR_OFFSET = 44;
 
 import { framesOf, RECORDED_REACTION_SLOTS } from './adapters/recorded/recorded-selectors.mjs';
-import { UNINITIALIZED_POSE_GEOMETRY } from '../dist/game/actors/sheets.js';
+import { UNINITIALIZED_POSE_GEOMETRY } from '../dist/game/entities/geometry.js';
 import {
   inRecordedUnits,
   RECORDED_UNINITIALIZED_HURT,

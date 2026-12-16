@@ -88,6 +88,9 @@ export function workspaceStateOf(game) {
   // The recordings kept the actor the panel was drawn for; a fresh game's was the first slot.
   out['hud.previousOpponentSlot'] = game.hud.opponent?.slot ?? null;
   flatten(game.camera, 'camera', out, 0);
+  // The fixtures named the follow speed after the units it asked for.
+  out['camera.requestedUnitsPerUpdate'] = out['camera.follow'];
+  delete out['camera.follow'];
   flatten(game.renderer, 'renderer', out, 0);
 
   // The fixtures recorded the first band's x as a byte and a page flag.

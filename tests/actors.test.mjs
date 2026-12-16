@@ -11,13 +11,9 @@ import { framesPresented, isRunning } from './adapters/engine-views.mjs';
 function fixture(behavior = SpawnBehavior.Default) {
   const game = new GameComponents(() => 0);
 
-  game.entityAssets.resetEntityPool();
+  game.spawner.resetEntityPool();
   game.entities.items[0].x = 500;
-  const result = game.entityAssets.initializeEntityFromDescriptor(
-    game.entities.slot(1),
-    SpawnPreset.SpeechBubble,
-    behavior,
-  );
+  const result = game.spawner.spawn(game.entities.slot(1), SpawnPreset.SpeechBubble, behavior);
 
   assert.equal(result, 'spawned');
   game.entities.items[1].motion.updatesLeft = MotionUpdates.Continuous;
@@ -67,19 +63,15 @@ test('native actor instances are discarded when a slot is reused or the pool is 
 
   assert.ok(first);
   assert.equal(first.state, game.entities.items[1]);
-  game.entityAssets.leaveRoom(game.entities.slot(1));
+  game.spawner.leaveRoom(game.entities.slot(1));
   game.entities.items[1].role = undefined;
   game.entities.items[1].standing = undefined;
-  game.entityAssets.initializeEntityFromDescriptor(
-    game.entities.slot(1),
-    SpawnPreset.SpeechBubble,
-    SpawnBehavior.NiceDogBubble,
-  );
+  game.spawner.spawn(game.entities.slot(1), SpawnPreset.SpeechBubble, SpawnBehavior.NiceDogBubble);
   assert.notEqual(game.actors.get(1), first);
   assert.equal(isRunning(first), false);
   game.actionFrames.advanceEntityActionFrames(services);
   assert.notEqual(game.actors.get(1), first);
-  game.entityAssets.resetEntityPool();
+  game.spawner.resetEntityPool();
   assert.equal(game.actors.get(1), undefined);
 });
 

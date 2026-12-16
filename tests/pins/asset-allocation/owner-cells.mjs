@@ -5,8 +5,8 @@
 // plays them: importing it makes every game of the process keep a shadow of the records, written where
 // the game once wrote them (a spawn, a change of size, a leave, a reset) and read where it once read them
 // (the prepared picture), and lets a pin write an owner of its own.
-import { EntityAssets } from '../../../dist/game/entities/assets.js';
-import { SceneSetup } from '../../../dist/game/rendering/scene/setup.js';
+import { ActorSpawner } from '../../../dist/game/actors/spawner.js';
+import { SceneRenderer } from '../../../dist/game/rendering/scene/renderer.js';
 import { artworkCellTile, EdgeMaskTiles } from '../../../dist/game/rendering/scene/edge-mask.js';
 import { SIZE_MEASURES } from '../../../dist/game/entities/street-room.js';
 
@@ -81,9 +81,9 @@ function assign(edgeMask, standing, owner) {
   }
 }
 
-const initialize = EntityAssets.prototype.initializeEntityFromDescriptor;
+const initialize = ActorSpawner.prototype.spawn;
 
-EntityAssets.prototype.initializeEntityFromDescriptor = function (actor, ...rest) {
+ActorSpawner.prototype.spawn = function (actor, ...rest) {
   const before = actor.standing;
   const result = initialize.call(this, actor, ...rest);
 
@@ -94,18 +94,18 @@ EntityAssets.prototype.initializeEntityFromDescriptor = function (actor, ...rest
   return result;
 };
 
-const leave = EntityAssets.prototype.leaveRoom;
+const leave = ActorSpawner.prototype.leaveRoom;
 
-EntityAssets.prototype.leaveRoom = function (actor) {
+ActorSpawner.prototype.leaveRoom = function (actor) {
   const { standing } = actor;
 
   leave.call(this, actor);
   assign(this.renderer.edgeMask, standing, undefined);
 };
 
-const change = EntityAssets.prototype.changeSize;
+const change = ActorSpawner.prototype.changeSize;
 
-EntityAssets.prototype.changeSize = function (actor, request) {
+ActorSpawner.prototype.changeSize = function (actor, request) {
   let left = false;
   const leaving = actor.standing;
   const wrapped = this.leaveRoom;
@@ -129,20 +129,20 @@ EntityAssets.prototype.changeSize = function (actor, request) {
   }
 };
 
-const reset = EntityAssets.prototype.resetEntityPool;
+const reset = ActorSpawner.prototype.resetEntityPool;
 
-EntityAssets.prototype.resetEntityPool = function (...args) {
+ActorSpawner.prototype.resetEntityPool = function (...args) {
   forget(this.renderer.edgeMask);
 
   return reset.apply(this, args);
 };
 
-const clear = SceneSetup.prototype.clearActorAndArtworkOwners;
+const begin = SceneRenderer.prototype.beginScreen;
 
-SceneSetup.prototype.clearActorAndArtworkOwners = function (...args) {
-  forget(this.game.renderer.edgeMask);
+SceneRenderer.prototype.beginScreen = function (...args) {
+  forget(this.edgeMask);
 
-  return clear.apply(this, args);
+  return begin.apply(this, args);
 };
 
 function forget(edgeMask) {

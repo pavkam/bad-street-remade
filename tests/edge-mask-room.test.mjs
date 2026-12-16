@@ -46,7 +46,7 @@ function operations(game) {
     for (const size of entity.standing.size === 'bubble' ? [] : SWAPS) {
       operationsNow.push([
         `swap ${String(entity.slot)} ${size}`,
-        () => game.entityAssets.changeSize(entity, { size }),
+        () => game.spawner.changeSize(entity, { size }),
       ]);
     }
   }
@@ -58,19 +58,19 @@ function spawn(game, preset) {
   const entity = game.entities.items.slice(1).find((item) => item.standing === undefined);
 
   if (entity !== undefined) {
-    game.entityAssets.initializeEntityFromDescriptor(entity, preset);
+    game.spawner.spawn(entity, preset);
   }
 }
 
 function leave(game, entity) {
-  game.entityAssets.leaveRoom(entity);
+  game.spawner.leaveRoom(entity);
   entity.role = undefined;
 }
 
 function check(game, path) {
   for (const [cell, spot] of CELL_SPOTS) {
     assert.equal(
-      game.entityAssets.room.holderOf(spot)?.slot,
+      game.spawner.room.holderOf(spot)?.slot,
       ownerCell(game, cell).owner,
       `cell ${String(cell)} after ${path.join(', ')}`,
     );
@@ -86,14 +86,14 @@ test('the edge mask spots name the same actors as the owner records did, after a
       return;
     }
 
-    game.entityAssets.resetEntityPool();
+    game.spawner.resetEntityPool();
 
     for (const name of path) {
       operations(game).find(([candidate]) => candidate === name)?.[1]();
     }
 
     for (const [name] of operations(game)) {
-      game.entityAssets.resetEntityPool();
+      game.spawner.resetEntityPool();
 
       for (const earlier of path) {
         operations(game).find(([candidate]) => candidate === earlier)?.[1]();

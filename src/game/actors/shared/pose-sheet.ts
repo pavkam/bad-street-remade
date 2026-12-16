@@ -20,7 +20,7 @@ export interface PoseGeometry {
   readonly anchor: number;
   /**
    * Where the pose can be hit, as distances from the origin along the facing direction
-   * (`near` to `far`) and as heights above the ground line (`floor` to `ceiling`), all in world units.
+   * (`near` to `far`) and as heights above the ground row (`floor` to `ceiling`), all in world units.
    */
   readonly hurt: {
     readonly near: number;
@@ -38,7 +38,7 @@ export interface PoseGeometry {
     /** Gap from the origin to the picture's near edge when facing right. */
     readonly bearing: number;
     readonly width: number;
-    /** Lines between the actor's ground line and the picture's lowest line. */
+    /** Rows between the actor's ground row and the picture's lowest row. */
     readonly bottomInset: number;
     readonly height: number;
   };
@@ -173,7 +173,7 @@ export interface PoseDraft {
   readonly hurt?: PoseGeometry['hurt'];
   /** Gap from the origin to the picture's near edge when facing right. */
   readonly bearing?: number;
-  /** Lines between the ground line and the picture's lowest line. */
+  /** Rows between the ground row and the picture's lowest row. */
   readonly bottomInset?: number;
   /** Drawn width, where it differs from the bitmap's. */
   readonly width?: number;

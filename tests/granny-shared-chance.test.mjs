@@ -10,10 +10,7 @@ test('the first granny rolls against the chance the second granny set', () => {
   const { game } = actorFixture(SpawnPreset.GrannyFromRight, () => draw);
 
   assert.equal(
-    game.entityAssets.initializeEntityFromDescriptor(
-      game.entities.slot(2),
-      SpawnPreset.GrannyFromRight,
-    ) === 'spawned',
+    game.spawner.spawn(game.entities.slot(2), SpawnPreset.GrannyFromRight) === 'spawned',
     true,
   );
   const first = game.actors.create(1);

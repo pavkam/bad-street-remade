@@ -4,7 +4,7 @@
 // edge-mask-row-is-plain, src/game/rendering/scene/edge-mask.ts). Importing this adapter makes every
 // scene load write them into the planes again, as it once did.
 import './tile-planes.mjs';
-import { SceneSetup } from '../../../dist/game/rendering/scene/setup.js';
+import { SceneRenderer } from '../../../dist/game/rendering/scene/renderer.js';
 import { GameHud } from '../../../dist/game/session/hud.js';
 import { hudCells } from './hud-cells.mjs';
 
@@ -16,12 +16,12 @@ const STREET_FIRST_CELL = 184;
 /** The cells of the row in the planes. */
 export const EDGE_ROW = { first: 120, cells: 40 };
 
-const load = SceneSetup.prototype.loadSceneResourceAndResetViewport;
+const begin = SceneRenderer.prototype.beginScreen;
 
-SceneSetup.prototype.loadSceneResourceAndResetViewport = function loadWithEdgeRow(color) {
-  load.call(this, color);
+SceneRenderer.prototype.beginScreen = function beginWithEdgeRow(color) {
+  begin.call(this, color);
 
-  const { primaryTiles, overlayTiles } = this.game.renderer;
+  const { primaryTiles, overlayTiles } = this;
 
   primaryTiles.fill(GLYPH, EDGE_ROW.first, EDGE_ROW.first + EDGE_ROW.cells);
   overlayTiles.fill(INK, EDGE_ROW.first, EDGE_ROW.first + EDGE_ROW.cells);
