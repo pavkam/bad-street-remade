@@ -1,6 +1,7 @@
 import type { ActorSpawn } from '../entities/entry.js';
 import type { IndexedBitmap } from '../../resources.js';
-import type { EntityKind } from '../entities/kinds.js';
+import { EntityKind } from '../entities/kinds.js';
+import { RULE_GRID_UNITS } from '../world/projection.js';
 import { SIZE_MEASURES } from '../entities/street-room.js';
 import { CombatantActor } from './combatant.js';
 import { type ActorSheets, spriteFiles } from './sheets.js';
@@ -11,30 +12,35 @@ import type { InteractionId } from './interactions.js';
 import type { ActorFamily, ActorKind } from './families.js';
 import { sheetsOf } from './family-tables.js';
 
-/** The poses the standard exit and walk show, which a sheet declares as reaction roles. */
-const STANDARD_WALK_ROLES = ['stance', 'walkSecond', 'walkThird'] as const;
+/** The parts a fighter's shared reactions and walks show, which its sheet declares as reaction roles. */
+const FIGHTER_ROLES = ['stance', 'walkSecond', 'walkThird', 'recoil', 'grounded', 'reel'] as const;
 
 /**
- * An actor that does not choose its own timeout response walks off with the standard exit, which
- * plays the stride of the stance and the two walk poses of the sheet it wears.
+ * A fighter (a `CombatantActor`) answers blows and walks off with the shared reactions, which show
+ * the parts of the sheet it wears: a sheet missing one is refused when the game is built, not
+ * when the first blow lands.
+ *
+ * `head` and `flinch` are not asked. The fatty's and the gorilla's sheets have none, so a kind that
+ * lacks them still fails by name when the reaction that shows them runs.
  */
-function checkStandardExit(
+function checkFighterRoles(
   kind: EntityKind,
   { actor, sheet }: ActorKind,
   sheets: ActorSheets,
 ): void {
-  const walksOff =
-    actor.prototype instanceof CombatantActor &&
-    Reflect.get(actor.prototype, 'whenTimedOut') ===
-      Reflect.get(CombatantActor.prototype, 'whenTimedOut');
   // A sheet number a family invents has no sheet here yet; its poses are checked where they load.
   const wearing = sheets.poses[sheet ?? kind];
   const declared: Readonly<Partial<Record<string, unknown>>> = wearing?.reactions ?? {};
-  const missing = STANDARD_WALK_ROLES.filter((role) => declared[role] === undefined);
+  const missing = FIGHTER_ROLES.filter((role) => declared[role] === undefined);
 
-  if (walksOff && missing.length > 0) {
+  // The player answers blows with moves of its own, not the shared reactions.
+  if (
+    kind !== EntityKind.Player &&
+    actor.prototype instanceof CombatantActor &&
+    missing.length > 0
+  ) {
     throw new RangeError(
-      `Entity kind ${kind} leaves by the standard exit, which shows the ${missing.join(' and ')} poses of its sheet: declare them as the third argument of poseSheet`,
+      `Entity kind ${kind} is a fighter, whose shared reactions show the ${missing.join(', ')} poses of its sheet: state them as the third argument of poseSheet, or the three of its \`fighter\``,
     );
   }
 }
@@ -65,7 +71,7 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
         throw new RangeError(`Entity kind ${kind} is registered by two families`);
       }
 
-      checkStandardExit(kind, entry, sheets);
+      checkFighterRoles(kind, entry, sheets);
 
       kinds.add(kind);
     }
@@ -87,9 +93,20 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
       presetOfSpawn.set(spawn, preset);
     }
 
-    for (const hit of Object.keys(ownHits)) {
+    for (const [hit, reach] of Object.entries(ownHits)) {
       if (hits.has(hit)) {
         throw new RangeError(`Hit ${hit} is registered by two families`);
+      }
+
+      for (const [edge, units] of [
+        ['near', reach.near],
+        ['far', reach.far],
+      ] as const) {
+        if (units % RULE_GRID_UNITS !== 0) {
+          throw new RangeError(
+            `Hit ${hit}: the ${edge} of its reach is ${String(units)}, but positions move on a grid of ${String(RULE_GRID_UNITS)} units: write an even distance`,
+          );
+        }
       }
 
       hits.add(hit);

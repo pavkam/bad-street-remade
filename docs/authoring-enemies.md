@@ -42,19 +42,19 @@ tests/<name>-enemy.test.mjs            readPictureFolder + readSoundFolder, <nam
 
 An enemy is one `enemy({ ... })` from `src/enemy.ts` (the one import an author needs), which also gives `step`, `Impact`, `ActorSize`,
 `SoundCueId`, `CombatantActor` and `ActorSequence`: everything the Stomper writes. The declaration states the name
-(the kind, the folder of its pictures, the name of its spawn and the prefix of its cues), the size, the poses, where
+(the kind, the folder of its pictures, the name of its spawn and the prefix of its cues), the poses, where
 it enters with what health, its hits and its cues. Its class is made by `actor: ({ poses, hits, sounds }) => class`
 once the pictures are read (the sheet reads the size of each bitmap), so the moves, which are data that names
 poses, stand inside it; the three are typed by what the declaration says, and a name it does not have
 (`poses.Stnad`, `hits.stmop`) does not compile (`examples/stomper/typos.check.ts`). A street takes `stomper.cast` and
 the game `stomper.family(pictures, sounds)`. An actor with one way of entering writes `*begin()`; several are
-`starts`, by name. A small enemy writes its poses in the declaration; a larger one keeps them in its own `poses.ts`
+`starts`, by name. An enemy that states no `size` is an `Ordinary` figure (a picture wider than its size holds stops the build, naming it); a `companion` always states its size. A small enemy writes its poses in the declaration; a larger one keeps them in its own `poses.ts`
 and hands the sheet over (`poses: sheet`), and what else an enemy makes while it fights (a blade, a purse) is
 a `companion({ name, size, poses, health, actor })` in `companions`.
 
 ## Imports
 
-The sources are listed below; tests import the same modules from the built `dist/` tree, and code in `src/` imports them relatively:
+An enemy imports from `src/enemy.ts` alone (it also gives `Interruption`, `EffectActor`, `standardWalk`, `standardExit`, `fourFrameExit`, the `ENTER_*` entries, `EntityKind` and `Facing`), and a test of it from `src/enemy-testing.ts` (`FAMILIES`, `checkFamilies`, `GameComponents`, `BadstrGame`). The sources of the rest are listed below; tests import the same modules from the built `dist/` tree, and code in `src/` imports them relatively:
 
 | Name                                                                                                                                                                                                                      | Module                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -161,7 +161,7 @@ const HOPPER = {
 
 - `poseSheet(folder, poses, reactions, { pictures })` reads the width and height of each pose's bitmap from the decoded `pictures`, so `drawn` is the bitmap's; `folder` and the pose name give the file (`StepWide` in the folder `hopper` is the file `step-wide.png`, kebab-case, and its picture is named `hopper` + `/` + that). Two poses may share a picture (`picture: 'Hurt'`), and a frame that draws nothing is `picture: NO_PICTURE` (conventionally named `Hidden`) and has no bitmap.
 - A kind has `poses` (its own sheet) **or** `sheet` (the name of the kind whose sheet it wears), never both. The shipped sheets keep their kinds and are the same objects in every game.
-- A sheet that the shared hit reactions and the standard exit play must declare the reaction roles (section 1): `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head`, `flinch`. A kind that lacks one throws, naming it, the first time the reaction runs.
+- A sheet that the shared hit reactions and the standard exit play must declare the reaction roles (section 1): `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head`, `flinch`. A fighter whose sheet lacks `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded` or `reel` is refused when the game is built, naming them (`checkFamilies`); `head` and `flinch` are not checked (the fatty's and the gorilla's sheets have none), so a kind that lacks one of them fails by name when that reaction runs.
 - The family's `pictures` are exactly the bitmaps its own sheets name. A pose whose picture is missing, a picture no pose names and a picture named like a shipped one are errors that name the sheet and the file when the game is built (`checkFamilies`).
 - A picture is a `.png` of the pose's picture name (`down.png` draws the pose `Down`), in the format [assets/README.md](../assets/README.md) describes: an 8-bit indexed PNG in the game's palette, index 255 transparent.
   **Crop every picture to its opaque pixels**: they touch all four edges, because the picture's size is its bitmap's
@@ -330,7 +330,7 @@ A hit is what an attack reaches and does. A family declares it signed, in `hits`
   range whose ends meet). Positions move on the rule grid of two world units (`RULE_GRID_UNITS`), so a
   horizontal boundary between two grid lines acts like the next grid line to the right: facing right a reach
   from 15 acts as from 16 and one to 51 as to 52, facing left (distances run leftwards) 15 acts as 14 and
-  51 as 50. Write even distances and the question does not arise (`tests/strike-ranges.test.mjs` pins it);
+  51 as 50. A family's hit whose `near` or `far` is odd is refused when the game is built (`checkFamilies`), naming it; write even distances (`tests/strike-ranges.test.mjs` pins what an odd one would do);
   heights may be any whole number. `tests/adapters/strike-probe.mjs` (`strikeWindow`,
   `approachLands`) shows where a hit lands on a pose and whether a walker at a given speed can
   step over its window; the attacker may be any entity, a thrown object included.
@@ -342,8 +342,7 @@ A hit is what an attack reaches and does. A family declares it signed, in `hits`
 - The hit's name is its key in `interactionsOf(families)`; the struck actor remembers the hit that struck it.
   A family names its own (`'spark'`); a name two families both bring is an error.
 - `impact` is the `Impact` the target is asked to do: the table below. `damage` is the health it costs the
-  player (an enemy loses health inside its own reaction, below). Both must be set; a hit without damage is a
-  missing-data error when the player reacts to it.
+  player (an enemy loses health inside its own reaction, below); a hit that costs none states no damage.
 - The vertical reach must overlap the target's `hurt` box. The first version of the test used a
   mafioso-height strike that never connected; check the numbers against the pose you strike from.
 
@@ -434,7 +433,7 @@ slot. A step that is called and not yielded does nothing, and a sequence that is
 `SpawnBehavior`: `starts` lists them by name, and a start that needs a policy is `{ play, policy }` (`MafiosoActor.starts`). The action is recorded as `spawn:` and the name of the start (`spawn:default`, `spawn:fast-approach`).
 
 Move decisions that depend on the player or on chance go through `this` helpers
-(`horizontalPlayerDistance()`, in world units, and `chance(percent)`, whose odds are written in `GameParameters.enemies`). Never call `Math.random` in an actor; the game
+(`horizontalPlayerDistance()`, in world units, and `chance(percent)`, whose odds are written in `GameParameters.enemies`). Never call `Math.random` in an actor (lint refuses it in `src/game` and the examples); the game
 injects its random source and the replays rely on the order of draws.
 
 ### Throwing something
@@ -682,7 +681,7 @@ These come from the original and are covered by replays and the reference. They 
 - **Facing at refresh.** What an action does when it ends (`refresh()`) depends on which way the actor faces
   at that moment. A selection that must come back turned a fixed way says so with
   `facingOnRefresh: Facing.Left` (see `MafiosoActor.starts`), and `face(...)` is the only way to
-  change facing in a behaviour. Never write `state.facing` or `direction` directly.
+  change facing in a behaviour. Never write `state.facing` or `direction` directly (lint refuses it in the actors).
 - **Linked follow-ups.** An actor that throws or owns another entity (a blade, a purse, a bubble) is linked
   to it through `linked` (always set with `Actor.linkedTo`, which the scalper overrides to keep a scalper's encounter count as the original's shared byte), and its next selection waits for the linked state to be idle
   (`whenHoldEnds`). A selection that must not accept a follow-up while it

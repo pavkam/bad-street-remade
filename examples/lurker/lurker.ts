@@ -75,7 +75,6 @@ const pebble = companion({
 
 export const lurker = enemy({
   name: 'lurker',
-  size: ActorSize.Ordinary,
   poses: {
     CrawlWide: { anchor: 20, hurt: BODY },
     CrawlMid: { anchor: 20, hurt: BODY },

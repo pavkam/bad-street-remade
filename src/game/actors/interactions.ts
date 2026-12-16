@@ -51,14 +51,16 @@ export type InteractionId = string;
  * Positions move on the rule grid (`RULE_GRID_UNITS`, two units), so a horizontal boundary between
  * two grid lines acts like the next grid line to the right (higher x). Facing right a reach from 15
  * acts as from 16 and one to 51 as to 52; facing left the distances run leftwards, so 15 acts as 14
- * and 51 as 50. Write even distances to avoid the question. Heights are not on the grid.
+ * and 51 as 50. A family's reach that is not on the grid is refused when the game is built (`checkFamilies`):
+ * write even distances. Heights are not on the grid.
  */
 export interface HitDefinition {
   readonly impact: Impact;
   readonly height: number | HeightRange;
   readonly near: number;
   readonly far: number;
-  readonly damage: number;
+  /** The health the blow costs the player; none if omitted. */
+  readonly damage?: number;
 }
 
 /**
@@ -82,7 +84,7 @@ export function hit(
     readonly damage?: number;
   },
 ): HitDefinition {
-  return { impact, damage: 0, ...reach };
+  return { impact, ...reach };
 }
 
 /** A hit as the geometry code reads it: signed world units; the sums they enter wrap where they are made. */
@@ -122,7 +124,7 @@ export function interactionTable(
           near: definition.near,
           far: definition.far,
           action: definition.impact,
-          damage: definition.damage,
+          damage: definition.damage ?? 0,
         },
       ];
     }),
