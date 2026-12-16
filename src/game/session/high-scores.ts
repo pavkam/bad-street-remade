@@ -67,7 +67,7 @@ export interface HighScoreServices {
   renderFrame(): Promise<void>;
   /** Loads the plain scene the table is drawn on: the colour. */
   loadScene(color: number): void;
-  waitWithSceneUpdates(delay: number): Promise<boolean>;
+  waitWithSceneUpdates(delay: number): Promise<FlowStep>;
   checkAttractExit(): Promise<FlowStep>;
   pollKey(): string | undefined;
   readNameKey(): string | undefined;
@@ -192,7 +192,7 @@ export class HighScores {
     services: HighScoreServices,
     score: Score | undefined,
   ): Promise<{
-    returnToMenu: boolean;
+    step: FlowStep;
     inserted: boolean;
   }> {
     services.loadScene(SCENE_BACKGROUND_COLOR);
@@ -210,15 +210,15 @@ export class HighScores {
       await this.collectHighScoreName(rank, services);
     }
 
-    const returnToMenu = await this.showTable(inserted, services);
+    const step = await this.showTable(inserted, services);
 
-    return { returnToMenu, inserted };
+    return { step, inserted };
   }
 
-  /** Leave the table up until a key, fire or the end of the wait; true when the demo should exit. */
-  private async showTable(inserted: boolean, services: HighScoreServices): Promise<boolean> {
+  /** Leave the table up until a key, fire or the end of the wait; 'to-menu' when a key or the demo's end leaves it. */
+  private async showTable(inserted: boolean, services: HighScoreServices): Promise<FlowStep> {
     if (inserted && this.game.input.controls.attack) {
-      return false;
+      return 'continue';
     }
 
     const waits = inserted
@@ -227,17 +227,18 @@ export class HighScores {
 
     for (let remaining = waits; remaining > 0; remaining--) {
       if (
-        (await services.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ||
+        (await services.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ===
+          'to-menu' ||
         (await services.checkAttractExit()) === 'to-menu'
       ) {
-        return true;
+        return 'to-menu';
       }
 
       if (!this.game.session.isDemo && services.readFire()) {
-        return false;
+        return 'continue';
       }
     }
 
-    return false;
+    return 'continue';
   }
 }

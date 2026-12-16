@@ -196,13 +196,20 @@ export function updateStageClockOf(session, redraw) {
 export function stageOutcomeOf(components, services) {
   components.hud.showActivePlayerLives = () => services.redrawLives();
   components.hud.resetClockFlash = () => services.markTimerTilesDirty();
-  components.highScores.runHighScoreScreen = () => services.enterHighScore();
+  components.highScores.runHighScoreScreen = async () => {
+    const { returnToMenu } = await services.enterHighScore();
 
+    return { step: returnToMenu ? 'to-menu' : 'continue' };
+  };
+
+  // The recordings name the two ways out of a stage differently.
   return new StagePlay({
     components,
     pollKey: () => services.pollKey(),
     highScores: undefined,
-  }).outcomeAfterCheck();
+  })
+    .outcomeAfterCheck()
+    .then((outcome) => ({ 'to-menu': 'attract', 'demo-over': 'end-demo' })[outcome] ?? outcome);
 }
 
 // The number of players as the pins and tests set and read it: 0 is the demo. The game keeps one form,

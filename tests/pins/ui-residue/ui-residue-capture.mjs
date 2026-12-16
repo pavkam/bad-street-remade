@@ -163,7 +163,7 @@ async function highScores() {
         async renderFrame() {},
         loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color),
         async waitWithSceneUpdates() {
-          return false;
+          return 'continue';
         },
         async checkAttractExit() {
           return false;
@@ -191,7 +191,7 @@ async function highScores() {
       outcomes.push([
         points,
         name,
-        result,
+        { returnToMenu: result.step === 'to-menu', inserted: result.inserted },
         rowsWithSpare(game.highScores.table).map(({ score, name: letters }) => [
           entryScoreOf({ score }),
           nameTilesOf(letters),

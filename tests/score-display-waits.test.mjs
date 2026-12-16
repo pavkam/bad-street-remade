@@ -118,7 +118,7 @@ async function observe(scenario) {
         game.components.session.active.score,
       ),
       {
-        returnToMenu: Boolean(scenario.keyAt),
+        step: scenario.keyAt ? 'to-menu' : 'continue',
         inserted: Boolean(scenario.ranked),
       },
     );
