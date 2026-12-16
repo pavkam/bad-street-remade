@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
+import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
 import { BadstrGame } from '../dist/game/controller.js';
 import { scoreOf, setScore } from './adapters/session-probe.mjs';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
@@ -79,6 +80,8 @@ async function observe(graphics, scenario) {
       }
     },
   });
+
+  withFrozenStageCard(game);
 
   await assert.rejects(game.run(), (error) => error === start);
   observing = true;

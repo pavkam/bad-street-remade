@@ -10,10 +10,6 @@ import { packedFromPoints } from '../adapters/bcd-score.mjs';
 
 const FIRST_SEED_FRAME = 5;
 const SECOND_DEATH_DELAY = 5;
-// KNOWN DIFFERENCE (#1010): the original holds the "STAGE n" card for 75 updates, 25 renders; the game
-// holds it for 90, 30 presents. Those five presents are not recorded, so the rest compares.
-const ORIGINAL_CARD_RENDERS = 25;
-const CARD_PRESENTS = 30;
 const KEY_CODES = {
   A: 'KeyA',
   B: 'KeyB',
@@ -66,7 +62,6 @@ function tableOf({ highScores }) {
  */
 export async function replayNameEntry(spec, graphics, random, onPicture) {
   let drawn = 0;
-  let sinceSetup = null;
   const recorder = nameRecorder();
   const complete = Symbol('menu again');
   const clock = replayClock();
@@ -99,15 +94,7 @@ export async function replayNameEntry(spec, graphics, random, onPicture) {
     present(video, mode) {
       browser.present(video, mode);
 
-      let skipped = false;
-
-      if (sinceSetup !== null) {
-        sinceSetup++;
-        skipped = sinceSetup > ORIGINAL_CARD_RENDERS;
-        sinceSetup = sinceSetup < CARD_PRESENTS ? sinceSetup : null;
-      }
-
-      if (frame >= FIRST_SEED_FRAME && !skipped) {
+      if (frame >= FIRST_SEED_FRAME) {
         const { highScores } = game.components;
 
         // The original's cells keep the last entry's end: the game's entry object does too.
@@ -119,10 +106,6 @@ export async function replayNameEntry(spec, graphics, random, onPicture) {
     },
     onBoundary(name, current) {
       const { components, keyboard } = current;
-
-      if (name === GameBoundary.StageSetup && frame >= FIRST_SEED_FRAME) {
-        sinceSetup = 0;
-      }
 
       if (name === GameBoundary.MenuReady) {
         if (++menuRequests === 1) {

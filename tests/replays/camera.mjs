@@ -9,6 +9,7 @@ import { entryState } from './scenarios.mjs';
 import { replayCanvas } from './visible.mjs';
 import { recordedStreet } from '../adapters/recorded/recorded-streets.mjs';
 import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
+import { withFrozenStageCard } from '../adapters/recorded/frozen-stage-card.mjs';
 
 const artwork = BUNDLED_ARTWORK;
 
@@ -88,6 +89,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
   });
 
   withSceneryDraws(game.components);
+  withFrozenStageCard(game);
   const { background, camera, stage, renderer } = game.components;
 
   function observe() {
