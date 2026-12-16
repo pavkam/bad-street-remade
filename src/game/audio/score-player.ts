@@ -13,8 +13,45 @@ type Voices<T> = readonly [T, T, T];
 const VOICE_STEP_ORDER = [2, 1, 0] as const satisfies readonly Voice[];
 /** Audio ticks run this many sequencer steps. */
 const STEPS_PER_TICK = 2;
-const STEPS_PER_MUSIC_FADE = 8;
-const EFFECT_RELEASE_STEPS = 15;
+
+/** After an effect the street theme waits this many steps before it starts again. */
+const THEME_WAIT_STEPS = 15;
+/** The wait grows back to that, one step for every this many steps the theme plays. */
+const THEME_RECOVERY_STEPS = 8;
+
+/**
+ * How long the street theme must still wait before it starts again. It is the full wait after every
+ * step of an effect, counts down while the theme is held back, and after the theme restarts grows
+ * back to the full wait (so a request that ends before its first step finds a shorter wait).
+ */
+class ThemeWait {
+  private steps = THEME_WAIT_STEPS;
+  private stepsSinceGrowth = 0;
+
+  /** A step of an effect: whatever follows waits the full time. */
+  effectStep(): void {
+    this.steps = THEME_WAIT_STEPS;
+  }
+
+  /** A step of the held-back theme; whether it is still held back after it. */
+  holdBack(): boolean {
+    if (this.steps === 0) {
+      return false;
+    }
+
+    this.steps--;
+
+    return true;
+  }
+
+  /** A step of the playing theme. */
+  themeStep(): void {
+    if (this.steps < THEME_WAIT_STEPS && ++this.stepsSinceGrowth === THEME_RECOVERY_STEPS) {
+      this.stepsSinceGrowth = 0;
+      this.steps++;
+    }
+  }
+}
 
 /**
  * A frequency of the saved title performance, counted in `FREQUENCY_STEP_HZ` steps: every frequency
@@ -191,14 +228,7 @@ export class ScorePlayer {
 
   readonly signals: Voices<VoiceSignal> = [newSignal(), newSignal(), newSignal()];
 
-  /**
-   * Steps the street theme waits after an effect before it starts again (it counts down), and then
-   * the steps it has faded in (it counts back up to `EFFECT_RELEASE_STEPS`, one every
-   * `STEPS_PER_MUSIC_FADE` steps); the one number is both, so it is not a plain countdown.
-   */
-  private resumeDelay = EFFECT_RELEASE_STEPS;
-  /** Steps into the current fade step, from zero to `STEPS_PER_MUSIC_FADE`. */
-  private fadeSteps = 0;
+  private readonly themeWait = new ThemeWait();
 
   /** The cue that is playing: the street theme between effects, silence before the title starts it. */
   get playing(): SoundCueId {
@@ -256,9 +286,7 @@ export class ScorePlayer {
    */
   private resumeMusic(cue: SoundCueId): boolean {
     if (this.started !== cue) {
-      if (this.resumeDelay > 0) {
-        this.resumeDelay--;
-
+      if (this.themeWait.holdBack()) {
         return false;
       }
 
@@ -266,21 +294,14 @@ export class ScorePlayer {
       this.quietVoices();
     }
 
-    if (this.resumeDelay < EFFECT_RELEASE_STEPS) {
-      this.fadeSteps++;
-
-      if (this.fadeSteps === STEPS_PER_MUSIC_FADE) {
-        this.fadeSteps = 0;
-        this.resumeDelay++;
-      }
-    }
+    this.themeWait.themeStep();
 
     return true;
   }
 
   /** An effect's step: its first step starts the cue's parts and plays no voice yet (false). */
   private startEffect(cue: SoundCueId): boolean {
-    this.resumeDelay = EFFECT_RELEASE_STEPS;
+    this.themeWait.effectStep();
 
     if (this.started === cue) {
       return true;
