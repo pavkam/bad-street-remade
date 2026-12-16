@@ -1,12 +1,11 @@
 import type { StreetScenery } from '../streets/scenery.js';
-import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
+import { SCENE_BACKGROUND_COLOR, STREET_GROUND_COLOR } from '../rendering/scene/setup.js';
 import type { StreetRegistry } from '../streets/registry.js';
 import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import type { FlowStep } from '../session/players.js';
 import { EntityKind } from '../entities/kinds.js';
-import type { SceneColor } from '../rendering/palette.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { GameParameters } from '../parameters.js';
@@ -94,9 +93,7 @@ export class StagePlay {
 
     const definition = this.resetStageState();
 
-    if (
-      (await this.setUpStageScene(definition.scenery, definition.colors.backdrop)) === 'to-menu'
-    ) {
+    if ((await this.setUpStageScene(definition.scenery)) === 'to-menu') {
       return 'to-menu';
     }
 
@@ -143,13 +140,13 @@ export class StagePlay {
   }
 
   /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
-  private async setUpStageScene(scenery: StreetScenery, color: SceneColor): Promise<FlowStep> {
+  private async setUpStageScene(scenery: StreetScenery): Promise<FlowStep> {
     this.state.stage.encounter.scrollGate = 'background-held';
     this.state.camera.stepUnits = 0;
     this.state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
     const entryColumn = this.state.background.enterStreet(scenery);
 
-    this.state.renderer.backgroundColor = color;
+    this.state.renderer.backgroundColor = STREET_GROUND_COLOR;
     this.state.stage.advanceEncounters();
     this.state.actionFrames.advanceEntityActionFrames(this.game.actions);
     this.state.frames.showSelectedPoses();

@@ -2,7 +2,6 @@ import { bulldog } from '../game/actors/bulldog/spawn.js';
 import { GREY_STOOPS } from './sceneries.js';
 import { granny } from '../game/actors/granny/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
-import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
@@ -28,7 +27,6 @@ export const firstStreet = {
   fastMomentum: false,
   strikes: { family: 'combination', sweep: true },
   scenery: GREY_STOOPS,
-  colors: DEFAULT_STREET_PALETTE,
 } as const satisfies StreetDefinition;
 
 export type FirstStreetEntry = 'opening' | 'second-encounter';

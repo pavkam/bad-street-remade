@@ -6,7 +6,6 @@ import { granny } from '../game/actors/granny/spawn.js';
 import { karateGuy } from '../game/actors/karate/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
-import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
@@ -32,7 +31,6 @@ export const ninthStreet = {
   fastMomentum: true,
   strikes: { family: 'heldLinked', sweep: false },
   scenery: BRICK_SHOPFRONTS,
-  colors: DEFAULT_STREET_PALETTE,
 } as const satisfies StreetDefinition;
 
 export type NinthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';

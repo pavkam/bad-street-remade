@@ -10,7 +10,6 @@ import { step } from '../dist/game/actors/shared/frames.js';
 import { sheet } from '../dist/game/actors/mafioso/poses.js';
 import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
-import { sixthStreet } from '../dist/scenarios/street-six.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
@@ -78,7 +77,6 @@ const chargerStreet = {
   fastMomentum: true,
   strikes: { family: 'combination', sweep: true },
   scenery: GREY_STOOPS,
-  colors: sixthStreet.colors,
 };
 
 function* playChargerStreet(scene) {

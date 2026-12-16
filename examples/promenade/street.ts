@@ -1,8 +1,6 @@
 // A street written from docs/authoring-streets.md alone, to see whether the guide is enough: the grey
-// stoops' picture and restart points, a palette of its own, a minute on the clock and no enemy, so a
+// stoops' picture and restart points, a minute on the clock and no enemy, so a
 // player who only walks right reaches the end gate. Where it stands in the order is the caller's.
-import { Ink } from 'badstr/game/rendering/palette.js';
-import type { StreetPalette } from 'badstr/game/streets/appearance.js';
 import type {
   StreetCheckpoint,
   StreetDefinition,
@@ -17,12 +15,6 @@ import { arriveAt, playFrom, type Stretch } from 'badstr/scenarios/street-beats.
 
 export type PromenadeEntry = Extract<StreetCheckpoint, 'opening' | 'second-encounter'>;
 
-const palette = {
-  primary: Ink.lightGreen,
-  secondary: Ink.lightGrey,
-  backdrop: Ink.darkGrey,
-} as const satisfies StreetPalette;
-
 /** The street as a definition; `id` and `nextId` place it in a registry. */
 export function promenadeStreet(id: number, nextId: number): StreetDefinition {
   return {
@@ -33,7 +25,6 @@ export function promenadeStreet(id: number, nextId: number): StreetDefinition {
     fastMomentum: false,
     strikes: { family: 'combination', sweep: true },
     scenery: GREY_STOOPS,
-    colors: palette,
   };
 }
 

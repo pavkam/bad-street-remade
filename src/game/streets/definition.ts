@@ -1,5 +1,4 @@
 import type { ScriptSequence } from '../scripting.js';
-import type { StreetPalette } from './appearance.js';
 import type { EncounterScene } from './encounter.js';
 import type { StreetScenery } from './scenery.js';
 import type { StreetPosition } from './progress.js';
@@ -39,7 +38,6 @@ export interface StreetDefinition {
   readonly strikes: StreetStrikes | undefined;
   /** The picture it draws, how far it scrolls and where it restarts. */
   readonly scenery: StreetScenery;
-  readonly colors: StreetPalette;
 }
 
 /**
