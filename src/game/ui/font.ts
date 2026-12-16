@@ -1,3 +1,5 @@
+import { DECIMAL_BASE } from '../encoding.js';
+
 /**
  * The screen font. The scene's tile plane stores one byte per 8 × 8 cell, and each byte selects a
  * glyph. `assets/graphics/font.png` holds the drawn glyphs (digits, the question mark and the
@@ -46,6 +48,11 @@ const BAR_FILLED = 0b10111111;
 const UNDERSCORE_ROW = 6;
 const UNDERSCORE_MASK = 0b01111111;
 const GLYPH_ROWS = 8;
+/** The rows of the bars' filled body between their dotted edges: the stamina bar's seven, the lives bar's five. */
+const STAMINA_BODY_ROWS = 5;
+const LIVES_BODY_ROWS = 3;
+/** A bar's dotted top and bottom edge. */
+const BAR_EDGE_ROWS = 2;
 
 /** A cell's eight row masks, with `masks` placed from row `first` and the rest blank. */
 function rowsFrom(first: number, masks: readonly number[]): readonly number[] {
@@ -65,14 +72,14 @@ function repeated(mask: number, count: number): number[] {
 export const RULE_GLYPH_ROWS: ReadonlyMap<number, readonly number[]> = new Map([
   [
     GlyphTile.staminaSegment,
-    rowsFrom(0, [BAR_DOTTED_EDGE, ...repeated(BAR_FILLED, 5), BAR_DOTTED_EDGE]),
+    rowsFrom(0, [BAR_DOTTED_EDGE, ...repeated(BAR_FILLED, STAMINA_BODY_ROWS), BAR_DOTTED_EDGE]),
   ],
-  [GlyphTile.staminaEnd, rowsFrom(0, repeated(BAR_EDGE, 7))],
+  [GlyphTile.staminaEnd, rowsFrom(0, repeated(BAR_EDGE, STAMINA_BODY_ROWS + BAR_EDGE_ROWS))],
   [
     GlyphTile.lifeSegment,
-    rowsFrom(2, [BAR_DOTTED_EDGE, ...repeated(BAR_FILLED, 3), BAR_DOTTED_EDGE]),
+    rowsFrom(2, [BAR_DOTTED_EDGE, ...repeated(BAR_FILLED, LIVES_BODY_ROWS), BAR_DOTTED_EDGE]),
   ],
-  [GlyphTile.livesEnd, rowsFrom(2, repeated(BAR_EDGE, 5))],
+  [GlyphTile.livesEnd, rowsFrom(2, repeated(BAR_EDGE, LIVES_BODY_ROWS + BAR_EDGE_ROWS))],
   [GlyphTile.underscore, rowsFrom(UNDERSCORE_ROW, [UNDERSCORE_MASK])],
 ]);
 
@@ -118,7 +125,7 @@ export function characterTile(character: string): number {
  * the panels, keeping only its last `cells` digits.
  */
 export function numberTiles(value: number, cells: number): number[] {
-  return fontTiles(String(value % 10 ** cells).padStart(cells, ' '));
+  return fontTiles(String(value % DECIMAL_BASE ** cells).padStart(cells, ' '));
 }
 
 const copyrightSign = [GlyphTile.copyrightLeft, GlyphTile.copyrightRight];

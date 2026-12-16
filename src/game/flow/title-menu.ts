@@ -2,7 +2,7 @@ import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
-import { drawScreenText } from '../rendering/tiles.js';
+import { Ink } from '../rendering/palette.js';
 import { otherInputDevice } from '../input/controls.js';
 import { menuKey } from '../ui/menu-options.js';
 import { screenText } from '../ui/screen-text.js';
@@ -67,13 +67,14 @@ export class TitleMenu {
     this.idlePolls = 0;
     state.labels.menuStreet = this.street;
     state.labels.menuPlayers = this.players;
-    drawScreenText(state, screenText.menu);
-    drawScreenText(
-      state,
+    state.renderer.backdrop.clear();
+    state.renderer.backdrop.show(screenText.menu, Ink.yellow);
+    state.renderer.backdrop.show(
       // The menu shows a JOYSTICK choice, but the browser game reads the keyboard for both.
       state.input.inputDevice === 'keyboard'
         ? screenText.keyboardControls
         : screenText.joystickControls,
+      Ink.yellow,
     );
   }
 
