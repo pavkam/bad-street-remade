@@ -4,8 +4,13 @@ import { AttractDemo } from './lobby/attract-demo.js';
 import { StagePlay } from './streets/stage-play.js';
 import { TitleMenu } from './lobby/title-menu.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
-import { UPDATES_PER_FRAME } from './units.js';
-import { GameBoundary } from './boundary.js';
+import {
+  type GameClock,
+  UPDATES_PER_FRAME,
+  updatesLeftAfterFrame,
+  waitNominalSecondsOrKey,
+  waitTimerTickChanges,
+} from './clock.js';
 import { ButtonSet } from './input/control-button.js';
 import { LEAVE_KEY } from './input/controls.js';
 import { GameComponents, type GameOptions } from './components.js';
@@ -13,12 +18,21 @@ import type { GameKeyboard } from './input/keyboard.js';
 import type { HighScoreServices } from './lobby/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
 import { GameParameters } from './parameters.js';
-import {
-  type GameClock,
-  updatesLeftAfterFrame,
-  waitNominalSecondsOrKey,
-  waitTimerTickChanges,
-} from './clock.js';
+
+/**
+ * The points of the game's loop that tests and tools can observe through `onBoundary`: to press keys,
+ * stop at a frame or take a picture there. The game never reads one, and without an observer it
+ * behaves the same.
+ */
+export type GameBoundary =
+  | 'frame.before'
+  | 'frame.after'
+  | 'menu.enter'
+  | 'menu.ready'
+  | 'stage.setup'
+  | 'stage.enter'
+  | 'stage.frame.after'
+  | 'high-score.key';
 
 /**
  * The game's loop. `BadstrGame` runs the title, the menu, the stages and the demo on a `GameEnvironment`
@@ -76,7 +90,7 @@ export class BadstrGame {
       checkAttractExit: () => this.attract.checkExit(),
       pollKey: () => this.pollKey(),
       readNameKey: () => {
-        this.boundary(GameBoundary.HighScoreKey);
+        this.boundary('high-score.key');
 
         return this.pollKey();
       },
@@ -85,7 +99,7 @@ export class BadstrGame {
     };
   }
 
-  /** Tells the environment's observer (tests and tools; the game never reads it) where the loop is: the points are listed in boundary.ts. */
+  /** Tells the environment's observer (tests and tools; the game never reads it) where the loop is. */
   boundary(boundary: GameBoundary): void {
     this.environment.onBoundary?.(boundary, this);
   }
@@ -133,7 +147,7 @@ export class BadstrGame {
     }
 
     this.serviceSoundTimer();
-    this.boundary(GameBoundary.FrameBefore);
+    this.boundary('frame.before');
     const { streetRun, renderer, response } = this.components;
 
     streetRun.update();
@@ -161,7 +175,7 @@ export class BadstrGame {
     this.components.session.clock.advance(UPDATES_PER_FRAME);
     this.serviceSoundTimer();
     this.environment.present(renderer.picture);
-    this.boundary(GameBoundary.FrameAfter);
+    this.boundary('frame.after');
   }
 
   /** Draw frames until the updates are covered (at least one frame, even for none). */

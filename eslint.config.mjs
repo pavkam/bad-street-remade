@@ -64,10 +64,10 @@ export default tseslint.config(
   },
   {
     // A game draws every random number from the source it is given, in the order the original does, and
-    // the replays rely on that order: only the source itself (random.ts) and the speaker's noise, which
+    // the replays rely on that order: only the source itself (randomInteger in components.ts) and the speaker's noise, which
     // no replay compares, call Math.random.
     files: ['src/game/**/*.ts', 'examples/**/*.ts'],
-    ignores: ['src/game/random.ts', 'src/game/audio/web-audio-speaker.ts'],
+    ignores: ['src/game/audio/web-audio-speaker.ts'],
     rules: {
       'no-restricted-properties': [
         'error',
@@ -108,8 +108,8 @@ export default tseslint.config(
       '@typescript-eslint/no-magic-numbers': [
         'error',
         {
-          // 100 is the whole of a percentage.
-          ignore: [-1, 0, 1, 2, 100],
+          // 10 is the base of a decimal place, 100 the whole of a percentage.
+          ignore: [-1, 0, 1, 2, 10, 100],
           ignoreArrayIndexes: true,
           ignoreNumericLiteralTypes: true,
           ignoreEnums: true,

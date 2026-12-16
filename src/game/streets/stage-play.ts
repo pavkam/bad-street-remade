@@ -1,5 +1,4 @@
 import type { Street } from './street.js';
-import { GameBoundary } from '../boundary.js';
 import type { BadstrGame, FlowStep } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import { EntityKind } from '../actors/kinds.js';
@@ -92,7 +91,7 @@ export class StagePlay {
 
   /** Show the stage's cards and prepare its scene; 'to-menu' when a key or the demo's end leaves. */
   private async enterStage(): Promise<FlowStep> {
-    this.game.boundary(GameBoundary.StageSetup);
+    this.game.boundary('stage.setup');
     this.state.hud.showPlayerTurnLabel();
     this.state.beginScreen();
 
@@ -131,7 +130,7 @@ export class StagePlay {
     }
 
     this.state.session.active.completion = STAGE_HELD;
-    this.game.boundary(GameBoundary.StageEnter);
+    this.game.boundary('stage.enter');
 
     return 'continue';
   }
@@ -208,7 +207,7 @@ export class StagePlay {
 
       // One picture: preparing it clears the flag the actions set, so it is never shown twice.
       await this.game.renderFrame();
-      this.game.boundary(GameBoundary.StageFrameAfter);
+      this.game.boundary('stage.frame.after');
 
       this.prepareNextFrame();
     }

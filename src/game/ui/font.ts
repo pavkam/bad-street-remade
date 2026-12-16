@@ -111,12 +111,9 @@ export function characterTile(character: string): number {
   return character.charCodeAt(0) - ASCII_TILE_OFFSET;
 }
 
-/** The base of the digits a number is shown in: the score, the stage counter and the clock. */
-export const DECIMAL_BASE = 10;
-
 /** A whole number as text in `cells` places: right-aligned, blank-padded, keeping only its last `cells` digits. */
 export function numberText(value: number, cells: number): string {
-  return String(value % DECIMAL_BASE ** cells).padStart(cells, ' ');
+  return String(value % 10 ** cells).padStart(cells, ' ');
 }
 
 /**

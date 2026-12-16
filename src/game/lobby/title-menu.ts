@@ -1,4 +1,3 @@
-import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
@@ -36,7 +35,7 @@ export class TitleMenu {
    * Gives what was chosen: a game of so many players, or the demo once the menu has idled long enough.
    */
   async run(): Promise<SessionMode> {
-    this.game.boundary(GameBoundary.MenuEnter);
+    this.game.boundary('menu.enter');
     const state = this.game.components;
 
     state.session.playGame(this.players);
@@ -52,7 +51,7 @@ export class TitleMenu {
         // Drain buffered keys before accepting the next menu choice.
       }
 
-      this.game.boundary(GameBoundary.MenuReady);
+      this.game.boundary('menu.ready');
 
       const choice = await this.waitForMenuChoice();
 

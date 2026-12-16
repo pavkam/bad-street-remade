@@ -26,12 +26,24 @@ import { GameHud } from './ui/hud.js';
 import { PlayerSession, type SessionMode } from './players.js';
 import { PlayerScore } from './score.js';
 import { HighScores } from './lobby/high-scores.js';
-import { type RandomInteger, randomInteger as sampleRandomInteger } from './random.js';
 import { GameKeyboard } from './input/keyboard.js';
 import { GameTiming } from './clock.js';
 import { type GameArtwork, spritesWithPictures } from '../resources.js';
 import type { Street } from './streets/street.js';
 import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
+
+/** A source of random numbers: an integer from 0 up to, not including, `exclusiveMaximum`. */
+export type RandomInteger = (exclusiveMaximum: number) => number;
+
+/** The browser's random numbers: what a game draws from unless it is given a source. */
+export function randomInteger(exclusiveMaximum: number): number {
+  if (!Number.isSafeInteger(exclusiveMaximum) || exclusiveMaximum <= 0) {
+    throw new RangeError('Random bounds must be positive safe integers');
+  }
+
+  // eslint-disable-next-line no-restricted-properties -- the one place the game's numbers come from
+  return Math.floor(Math.random() * exclusiveMaximum);
+}
 
 /** What a game is built from: its streets and its families of actors, its pictures and its random numbers. */
 export interface GameOptions {
@@ -89,7 +101,7 @@ export class GameComponents {
   constructor(options: GameOptions = {}) {
     this.streets = options.streets ?? ORIGINAL_STREETS;
     this.families = options.families ?? FAMILIES;
-    this.randomInteger = options.randomInteger ?? sampleRandomInteger;
+    this.randomInteger = options.randomInteger ?? randomInteger;
     const entities = new EntityPool(INITIAL_POSE);
 
     this.entities = entities;

@@ -1,5 +1,4 @@
 import { rowsWithSpare } from '../adapters/spare-row.mjs';
-import { GameBoundary } from '../../dist/game/boundary.js';
 import { packedFromPoints } from '../adapters/bcd-score.mjs';
 import { entryScoreOf, entryTimeoutOf, nameTilesOf, setScore } from '../adapters/session-probe.mjs';
 import { compactRecord, frameRecorder } from './frame-record.mjs';
@@ -24,7 +23,7 @@ function gameOverCase(spec) {
   return {
     id: spec.id,
     menuKeys: [['Digit4', '4']],
-    pollKeys: { boundary: GameBoundary.HighScoreKey, keys: [['Enter', '\r']] },
+    pollKeys: { boundary: 'high-score.key', keys: [['Enter', '\r']] },
     schedule: spec.schedule,
     onFrame({ session, entities }, frame) {
       if (frame === FIRST_SEED_FRAME) {

@@ -4,7 +4,7 @@ import type { ActorSpawner } from '../actors/spawner.js';
 import type { EntityKind } from './kinds.js';
 import type { EntityGeometry } from '../entities/geometry.js';
 import type { EntityPool } from '../entities/pool.js';
-import type { RandomInteger } from '../random.js';
+import type { RandomInteger } from '../components.js';
 import type { HitResponse } from '../entities/hit-response.js';
 import type { GameHud } from '../ui/hud.js';
 import type { GameInput } from '../input/controls.js';

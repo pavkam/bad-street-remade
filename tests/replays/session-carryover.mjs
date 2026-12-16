@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { BadstrGame } from '../../dist/game/controller.js';
-import { GameBoundary } from '../../dist/game/boundary.js';
 import { displayedDigitsOf, recordedStageNumberOf } from '../adapters/session-probe.mjs';
 import { replayClock } from './clock.mjs';
 import { frameRecorder } from './frame-record.mjs';
@@ -63,11 +62,11 @@ export async function playCarryover(pictures) {
       const { components, keyboard } = current;
       const { session, entities } = components;
 
-      if (name === GameBoundary.StageSetup) {
+      if (name === 'stage.setup') {
         staged = true;
       }
 
-      if (name === GameBoundary.MenuReady) {
+      if (name === 'menu.ready') {
         menuRequests++;
         trace.push(['menu', menuRequests, playersOf(session)]);
 
@@ -83,7 +82,7 @@ export async function playCarryover(pictures) {
         }
       }
 
-      if (name === GameBoundary.StageFrameAfter) {
+      if (name === 'stage.frame.after') {
         if (session.mode.kind === 'attract') {
           if (++demoFrames === DEMO_DEATH_FRAME) {
             entities.player.health = 0;

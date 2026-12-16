@@ -1,4 +1,3 @@
-import { DECIMAL_BASE } from '../ui/font.js';
 import type { ScriptSequence } from '../scripting.js';
 import { hudLayout } from '../ui/hud-layout.js';
 import type { EncounterScene } from './encounter.js';
@@ -83,7 +82,7 @@ export function restartAt(
 }
 
 /** The longest time limit the clock panel can show: all its digit cells at nine. */
-const LONGEST_TIME_LIMIT_SECONDS = DECIMAL_BASE ** hudLayout.timer.digits - 1;
+const LONGEST_TIME_LIMIT_SECONDS = 10 ** hudLayout.timer.digits - 1;
 
 /**
  * A street as its author states it. Throws a RangeError for a street whose time limit the clock

@@ -1,7 +1,7 @@
 import { GameParameters } from '../parameters.js';
 import type { EntityKind } from './kinds.js';
 import { Facing } from '../entities/motion-rules.js';
-import { seconds } from '../units.js';
+import { seconds } from '../clock.js';
 import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from '../entities/playfield.js';
 
 /**

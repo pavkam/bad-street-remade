@@ -1,4 +1,3 @@
-import { GameBoundary } from '../../dist/game/boundary.js';
 import { compactRecord, frameRecorder } from './frame-record.mjs';
 import { replayFrames } from './frame-replay.mjs';
 import { packedFromPoints } from '../adapters/bcd-score.mjs';
@@ -33,7 +32,7 @@ function countCase(spec) {
   return {
     id: spec.id,
     menuKeys: [['Digit4', '4']],
-    pollKeys: { boundary: GameBoundary.HighScoreKey, keys: [['Enter', '\r']] },
+    pollKeys: { boundary: 'high-score.key', keys: [['Enter', '\r']] },
     onFrame({ session, entities }, frame) {
       if (frame === FIRST_SEED_FRAME) {
         session.active.lives = spec.lives;
