@@ -8,7 +8,7 @@ import { FAMILIES } from '../dist/game/actors/families.js';
 import { rolesOf } from '../dist/game/actors/family-tables.js';
 import { step } from '../dist/game/actors/shared/frames.js';
 import { sheet } from '../dist/game/actors/mafioso/poses.js';
-import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { street } from '../dist/street.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
@@ -69,7 +69,7 @@ const charger = { entries: { right: CHARGER_SPAWN } };
 const families = [...FAMILIES, CHARGER];
 
 const streets = [
-  ...ORIGINAL_STREETS,
+  ...ORIGINAL_TEN,
   street({
     id: 11,
     nextId: 6,
