@@ -27,6 +27,4 @@ export const TileGrid = {
   SceneTileWidth: Screen.tileSize / Screen.pixelsPerColumn,
   PixelTileWidth: Screen.tileSize,
   TileHeight: Screen.tileSize,
-  /** Entries of a tile's palette: background, two foregrounds, and the colour of a set glyph bit. */
-  PaletteEntries: 4,
 } as const;

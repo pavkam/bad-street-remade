@@ -53,8 +53,8 @@ export class GameComponents {
   readonly scenes: SceneSetup;
   readonly scene: SceneFrames;
   /**
-   * Marks the tiles of a rectangle for redraw: rectangles accumulate here and the next scene frame
-   * draws them. The HUD and the high-score table draw through it.
+   * Marks a rectangle of the picture for repaint: rectangles accumulate here and the next scene frame
+   * repaints them. The HUD and the high-score table draw through it.
    */
   readonly invalidateTiles: InvalidateTiles = (rectangle) => {
     this.renderer.invalidate(rectangle);
