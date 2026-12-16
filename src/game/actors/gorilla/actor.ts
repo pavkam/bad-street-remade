@@ -4,6 +4,9 @@ import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../ac
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
+/** What decides this enemy's choices (see `GameParameters.enemies`). */
+const choices = GameParameters.enemies.gorilla;
+
 /** Owns its behavior methods and mutable action context. */
 export class GorillaActor extends CombatantActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
@@ -69,7 +72,7 @@ export class GorillaActor extends CombatantActor {
     for (;;) {
       yield* this.jumpAttack();
 
-      if (this.chance(GameParameters.enemies.gorilla.boundaryApproach.jumpAgainPercent)) {
+      if (this.chance(choices.boundaryApproach.jumpAgainPercent)) {
         continue;
       }
 
@@ -192,11 +195,11 @@ export class GorillaActor extends CombatantActor {
 
   /** Whether the player is close enough for the projectile attack. */
   isPlayerWithinProjectileRange(): boolean {
-    return this.horizontalPlayerDistance() < GameParameters.ranges.gorillaProjectile;
+    return this.horizontalPlayerDistance() < choices.projectileRange;
   }
 
   /** Whether the player is close enough to leap at. */
   isPlayerWithinLeapRange(): boolean {
-    return this.horizontalPlayerDistance() < GameParameters.ranges.gorillaLeap;
+    return this.horizontalPlayerDistance() < choices.leapRange;
   }
 }

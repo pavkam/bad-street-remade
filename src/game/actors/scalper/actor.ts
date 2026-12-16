@@ -11,6 +11,9 @@ import {
   CENTER_SIDE_X,
 } from '../../world/playfield.js';
 
+/** What decides this enemy's choices (see `GameParameters.enemies`). */
+const choices = GameParameters.enemies.scalper;
+
 /** Shared behavior for this actor family. */
 export abstract class ScalperBaseActor extends Actor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
@@ -102,10 +105,7 @@ export abstract class ScalperBaseActor extends Actor {
       yield this.presentFrame(move.openCoat);
 
       // Preserve both attempts and the allocation gate: it makes the bomb/life drops exclusive.
-      if (
-        !this.chance(GameParameters.enemies.scalper.playerEncounter.skipBombPercent) &&
-        !this.launch(move.bomb)
-      ) {
+      if (!this.chance(choices.playerEncounter.skipBombPercent) && !this.launch(move.bomb)) {
         yield this.presentFrame(move.emptyHanded);
         yield* this.leaveScene();
 
@@ -183,7 +183,7 @@ export abstract class ScalperBaseActor extends Actor {
       return true;
     }
 
-    const near = this.horizontalPlayerDistance() < GameParameters.ranges.scalperNear;
+    const near = this.horizontalPlayerDistance() < choices.nearRange;
 
     if (near) {
       this.state.hadEncounter = true;
