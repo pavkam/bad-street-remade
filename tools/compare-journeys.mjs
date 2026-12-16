@@ -41,6 +41,8 @@ const PRESENT_BUDGET = 40_000;
  * wait for a held key to be released and present nothing until it is.
  */
 const QUIET_STEPS = 2000;
+/** Steps without a present after which a journey fails as stalled. */
+const STALL_STEPS = 5000;
 const DONE = Symbol('journey done');
 
 function seeded(seed) {
@@ -115,6 +117,15 @@ function makeHand(context) {
 
       yield* hand.until(() => (context.seen[name] ?? 0) > seen, name);
     },
+    /** Releases `code` if the game has stopped presenting, and waits until it presents again. */
+    *letGo(code) {
+      if (context.stall >= QUIET_STEPS) {
+        const before = context.presents.length;
+
+        hand.release(code);
+        yield* hand.until(() => context.presents.length > before, 'a present after the release');
+      }
+    },
     *tap(code, held = 6) {
       hand.press(code);
       yield* hand.presents(held);
@@ -171,6 +182,7 @@ function makeHand(context) {
       let typed = 0;
       let wait = 0;
       let held;
+      let heldAt = 0;
       let left = false;
 
       while ((context.seen['menu.enter'] ?? 0) === menus) {
@@ -196,8 +208,18 @@ function makeHand(context) {
           } else if (typed < names.length && ++wait >= 9) {
             wait = 0;
             held = names[typed++];
+            heldAt = context.presents.length;
             hand.press(held);
           }
+        }
+
+        // The key that ends a name has no name-entry poll after it to be released at.
+        if (
+          held !== undefined &&
+          (context.presents.length - heldAt >= 40 || context.quiet >= QUIET_STEPS)
+        ) {
+          hand.release(held);
+          held = undefined;
         }
 
         if (leave !== undefined && !left && typed >= names.length && typed > 0) {
@@ -210,6 +232,11 @@ function makeHand(context) {
         }
 
         yield;
+      }
+
+      // Enter ends a name and, held, leaves the table: the menu can open before the release above.
+      if (held !== undefined) {
+        hand.release(held);
       }
     },
   };
@@ -708,6 +735,7 @@ function randomJourney(index) {
           }
 
           yield* h.presents(1);
+          yield* h.letGo(code);
         }
 
         h.release(code);
@@ -746,6 +774,7 @@ async function play(build, journey, keep) {
   const context = {
     presents: [],
     quiet: 0,
+    stall: 0,
     seen: {},
     label: 'opening',
     completion: build.completion,
@@ -764,6 +793,13 @@ async function play(build, journey, keep) {
 
     stepping = true;
     context.quiet++;
+    context.stall++;
+
+    if (context.stall > STALL_STEPS) {
+      stepping = false;
+
+      throw new Error(`stalled: nothing presented for ${String(STALL_STEPS)} steps`);
+    }
 
     try {
       if (context.script.next().done) {
@@ -801,6 +837,7 @@ async function play(build, journey, keep) {
       );
       labels.push(context.label);
       context.quiet = 0;
+      context.stall = 0;
 
       if (context.presents.length > PRESENT_BUDGET) {
         throw new Error('the journey exceeded its presentation budget');
