@@ -67,9 +67,6 @@ export const PANELS: Readonly<Record<PanelName, typeof playerOne>> = {
 };
 export const PANEL_NAMES: readonly PanelName[] = ['first', 'second'];
 
-/** The leader's initials stand on the second panel's turn cells: whichever is drawn last shows. */
-export const LEADER_INITIALS_CELL = playerTwo.turn;
-
 /** The name of the panel of the player whose turn it is; none before a game starts. */
 export function panelNameOf(ordinal: PlayerOrdinal): PanelName | undefined {
   if (ordinal === PlayerOrdinal.First) {
