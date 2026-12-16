@@ -6,7 +6,7 @@ import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import type { Street } from '../streets/street.js';
 import { GameHud } from './hud.js';
 import { HighScores } from './high-scores.js';
-import { PlayerSession } from './players.js';
+import { PlayerSession, type SessionMode } from './players.js';
 import { PlayerScore } from './score.js';
 
 /** What the session is built on: the entities, the streets, the renderer, the audio and the controls. */
@@ -50,8 +50,8 @@ export class Match {
   }
 
   /** A game or the demo begins: the players, the grannies' purses, then the panels that show them. */
-  startGame(): void {
-    this.players.startGame();
+  startGame(mode: SessionMode): void {
+    this.players.startGame(mode);
     this.purse.reset();
     this.hud.showNewGame();
   }

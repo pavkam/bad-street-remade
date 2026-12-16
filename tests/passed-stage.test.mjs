@@ -15,7 +15,7 @@ test('the active player earns the time bonus exactly when the active record of t
       const { session } = new GameComponents(() => 0);
 
       session.playGame(count);
-      session.startGame();
+      session.startGame(session.mode);
       session.alternate.lives = 3;
 
       for (const [index, step] of STEPS.entries()) {
