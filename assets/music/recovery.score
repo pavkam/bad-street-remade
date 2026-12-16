@@ -13,9 +13,9 @@ phrase middle-rise
   C3/1~ B4/48~ B4/48
 
 phrase high-answer
-  hold@4/1 hold/18
+  sustain@4/1 sustain/18
   @recovery-high
-  G#5/1~ B6/72 hold/24
+  G#5/1~ B6/72 sustain/24
 
 track answer
   high-answer

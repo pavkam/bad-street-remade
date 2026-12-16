@@ -475,7 +475,7 @@ _Act on others and on the world_
 - `broadcast(signal)`: send a signal to every other actor on screen.
 - `loseStamina(damage)`: take health from this actor, never below zero.
 - `award(points)`: add to the player's score.
-- `sound(cue)`: ask for a cue (`SoundCueId`); it plays only if its priority is higher than the one playing.
+- `sound(cue)`: ask for a cue (`SoundCueId`); it plays only if its cue comes later in the order of cues (`CUES_WEAKEST_FIRST` in `sound-cues.ts`: groups from the weakest to the strongest, an equal cue does not interrupt) than the one playing.
 - `replaceAsset(variant)`: borrow another artwork variant, or give it back with `'previous'`; returns `false` when the artwork cannot be had.
 - `linkedTo(other)`: record that this actor is linked to `other` (its attacker, spawner or last broadcaster, or the player). Every write of a link goes through it; the scalper overrides it to keep its encounter count, which the original holds in the same byte.
 - `setPlayerAttackerHeading()`: make the player react as if hit from this actor's side.
@@ -540,7 +540,7 @@ new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
   - kinds, spawn presets (`LinkedSpawn.preset` too) and hits: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, `hits: { spark: ... }`. A name two families both bring is an error naming it when the game is built.
   - impacts, signals and spawn behaviours: strings in the types, the shipped ones constants (`Impact.Knockdown`). Declare your own in `names: { impacts, signals, behaviors }`. A name that is neither shipped nor declared stops the game with a message naming the kind and the name: a hit's impact when the game is built, a blow, a signal or a start as it is used.
   - an `initialBehavior` that does not read a start it is given returns `this.unknownStart(mode)`.
-  - sound cues are not the family's to bring: `sound(cue)` takes the shipped `SoundCueId` names, each with a score and a priority of the original's.
+  - sound cues are not the family's to bring: `sound(cue)` takes the shipped `SoundCueId` names, each with a score (`assets/music/<name>.score`) and a place in that order; a cue of one's own would be a new score file and a name in the group it sounds like, which is data and not the engine.
 
   The numbers the DOS recordings hold for kinds, presets, hits, impacts, cues and poses are tables of the tests (`tests/adapters/recorded/`).
 

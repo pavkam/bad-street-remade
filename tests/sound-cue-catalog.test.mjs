@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { placeOfRung } from './adapters/audio-cue.mjs';
 import { priorityRanks } from './adapters/priority-ranks.mjs';
 import { readFileSync } from 'node:fs';
 import * as soundCues from '../dist/game/audio/sound-cues.js';
@@ -104,7 +105,7 @@ test('the cue catalog keeps every selector, score name and priority', () => {
   const priorities = recordedPriorities(soundCues);
 
   for (const { selector, priority } of Object.values(UNREACHABLE)) {
-    priorities[selector] = priority;
+    priorities[selector] = placeOfRung(priority);
   }
 
   assert.deepEqual(

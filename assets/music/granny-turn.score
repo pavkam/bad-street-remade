@@ -2,7 +2,7 @@ cue granny-turn
 
 phrase octave-drop
   @octave-wrap
-  G6/3~ G5/9 hold/6
+  G6/3~ G5/9 sustain/6
 
 track octave-drop
   octave-drop
