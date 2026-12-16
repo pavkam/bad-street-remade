@@ -12,7 +12,6 @@ import { HudShown } from '../../ui/hud-shown.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
 import type { StreetCamera } from '../../world/street-camera.js';
-import type { SpriteRenderer } from '../sprites/renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { PlayerOrigin } from './view.js';
 
@@ -24,15 +23,10 @@ interface ShownText extends ScreenLine {
   readonly colour: SceneColor;
 }
 
-/**
- * What the scene renderer draws with: the camera's scroll, the entity table the sprite composition
- * reads, and the sprite painter. The sprite painter is built after it (it holds it), so it arrives
- * as a getter.
- */
+/** What the scene renderer draws from: the camera's scroll and the entities whose sprites it shows. */
 interface SceneRendererParts {
   readonly camera: Pick<StreetCamera, 'viewportLeftUnits'>;
   readonly entities: Pick<EntityPool, 'items'>;
-  readonly spriteRenderer: Pick<SpriteRenderer, 'paintSprite'>;
 }
 
 /** SceneRenderer holds what the scene keeps between frames: the street, the text a screen shows and the hit response. */

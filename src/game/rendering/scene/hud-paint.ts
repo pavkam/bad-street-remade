@@ -10,10 +10,10 @@ import {
 import { placesOf, type Score } from '../../session/score-value.js';
 import { Ink } from '../palette.js';
 import { Screen } from '../screen.js';
-import { writeText } from '../text-writer.js';
+import { copyPicture, writeText } from '../drawing.js';
 import type { SceneRenderer } from './renderer.js';
 
-import type { TextPlace } from '../text-writer.js';
+import type { TextPlace } from '../../ui/hud-layout.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { VideoBuffers } from '../video-buffers.js';
 
@@ -38,24 +38,6 @@ const INITIALS = 3;
 /** The key a panel picture has among the pictures a frame is composed with. */
 export function hudPictureKey(name: string): string {
   return `hud/${name}`;
-}
-
-/** Copy a whole picture into another at `at` (its upper left), every pixel as it is. */
-function copyPicture(
-  target: IndexedBitmap,
-  source: IndexedBitmap,
-  at: { readonly left: number; readonly top: number },
-): void {
-  if (at.left + source.width > target.width || at.top + source.height > target.height) {
-    throw new RangeError('The picture does not fit where it is copied');
-  }
-
-  for (let y = 0; y < source.height; y++) {
-    target.pixels.set(
-      source.pixels.subarray(y * source.width, (y + 1) * source.width),
-      (at.top + y) * target.width + at.left,
-    );
-  }
 }
 
 /** A score as text: its digits, the leading zeros blank and the last place always shown. */
