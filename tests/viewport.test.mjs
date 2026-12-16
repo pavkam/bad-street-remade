@@ -4,45 +4,18 @@ import { fitViewport } from '../dist/game/rendering/viewport.js';
 import { Screen } from '../dist/game/rendering/screen.js';
 
 // The picture is 320 × 200 shown 4:3 (a pixel is 1.2 times as tall as wide), at the largest scale
-// that fits; letterboxing centres whatever is left.
+// that fits.
 const cases = [
-  // name, area, ratio, scale, scaleY, width, height, offsetX, offsetY
-  ['exactly 4:3 at 3x', { width: 960, height: 720 }, 1, 3, 3.6, 960, 720, 0, 0],
-  [
-    'uses the whole height',
-    { width: 1000, height: 700 },
-    1,
-    700 / 240,
-    (700 / 240) * 1.2,
-    933,
-    700,
-    33.5,
-    0,
-  ],
-  [
-    'at ratio 2 rounds to a device pixel',
-    { width: 1000, height: 700 },
-    2,
-    1400 / 240,
-    (1400 / 240) * 1.2,
-    933.5,
-    700,
-    33.25,
-    0,
-  ],
-  ['no room draws nothing', { width: 0, height: 0 }, 1, 0, 0, 0, 0, 0, 0],
+  // name, area, ratio, width, height
+  ['exactly 4:3 at 3x', { width: 960, height: 720 }, 1, 960, 720],
+  ['uses the whole height', { width: 1000, height: 700 }, 1, 933, 700],
+  ['at ratio 2 rounds to a device pixel', { width: 1000, height: 700 }, 2, 933.5, 700],
+  ['no room draws nothing', { width: 0, height: 0 }, 1, 0, 0],
 ];
 
-for (const [name, area, ratio, scale, scaleY, width, height, offsetX, offsetY] of cases) {
+for (const [name, area, ratio, width, height] of cases) {
   test(`viewport: ${name}`, () => {
-    const fit = fitViewport(area, ratio);
-
-    assert.ok(Math.abs(fit.scale - scale) < 1e-9, `scale ${fit.scale}`);
-    assert.ok(Math.abs(fit.scaleY - scaleY) < 1e-9, `scaleY ${fit.scaleY}`);
-    assert.deepEqual(
-      [fit.width, fit.height, fit.offsetX, fit.offsetY],
-      [width, height, offsetX, offsetY],
-    );
+    assert.deepEqual(fitViewport(area, ratio), { width, height });
   });
 }
 
