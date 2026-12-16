@@ -115,7 +115,7 @@ export function beginAction(
 }
 
 export function refreshAction(actor: Actor, services: ActorServices): ActorUpdate {
-  const selection = actor.readSelection(services.controls);
+  const selection = actor.readSelection();
   const input = selection.identity;
 
   actor.control.lastSelection = selection;

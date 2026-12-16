@@ -2,7 +2,6 @@ import type { ActorContext } from './context.js';
 import type { Entity } from '../entities/pool.js';
 import { ActionScript } from './action-script.js';
 import { Reactions } from './reactions.js';
-import type { ControlSource } from '../input/controls.js';
 import {
   type ActionSelection,
   type ActorBehavior,
@@ -17,7 +16,6 @@ import { Interruption } from '../entities/pool.js';
 
 export interface ActorServices {
   leaveRoom(actor: Entity): void;
-  readonly controls: ControlSource;
   redrawLives(): void;
 }
 
@@ -151,7 +149,7 @@ export abstract class ActorEngine {
    * What starts when an action ends: the action queued for it, else the default one, not the last (an
    * actor that is not told anything starts over; the last selection only answers what it was doing).
    */
-  readSelection(_controls: ControlSource): ActionSelection {
+  readSelection(): ActionSelection {
     return this.control.next?.selection ?? this.defaultSelection;
   }
 

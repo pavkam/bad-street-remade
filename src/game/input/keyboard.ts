@@ -1,4 +1,4 @@
-import type { ButtonName, ButtonSet } from './control-button.js';
+import type { ButtonName } from './control-button.js';
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { GameInput } from './controls.js';
 import type { GameKey } from './key-codes.js';
@@ -74,10 +74,6 @@ export class GameKeyboard {
     if (button !== undefined) {
       this.game.input.heldButtons = this.game.input.heldButtons.without(button);
     }
-  }
-
-  readHeldButtons(): ButtonSet {
-    return this.game.input.heldButtons;
   }
 
   pollKeys(speaker: { silence(): void }): KeyPollResult {

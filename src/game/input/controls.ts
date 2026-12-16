@@ -18,12 +18,6 @@ export function otherInputDevice(device: InputDevice): InputDevice {
  */
 export const LEAVE_KEY = '1';
 
-/** Where the controls come from. The keyboard serves both menu choices. */
-export interface ControlSource {
-  /** The buttons held right now. */
-  readHeldButtons(device: InputDevice): ButtonSet;
-}
-
 /** What the controls need of the game: the random source of the attract demo's gestures. */
 interface GameInputContext {
   readonly randomInteger: RandomInteger;
@@ -62,17 +56,10 @@ export class GameInput {
     return this.heldDemoButtons;
   }
 
-  /**
-   * Poll the chosen device: the buttons it finds held become `controls`.
-   */
-  readActiveControls(source: ControlSource): void {
-    this.controls = source.readHeldButtons(this.inputDevice);
-  }
+  /** Takes the buttons held right now as `controls`, and gives them. */
+  poll(): ButtonSet {
+    this.controls = this.heldButtons;
 
-  /** Polls the device and says whether fire is down. */
-  pollFire(source: ControlSource): boolean {
-    this.readActiveControls(source);
-
-    return this.controls.attack;
+    return this.controls;
   }
 }

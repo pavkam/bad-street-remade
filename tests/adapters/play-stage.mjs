@@ -6,7 +6,6 @@
 //
 //   const stage = startCast({ families, cast: [{ preset: CHARGER_PRESET, x: 300 }] });
 //   stage.update(80);                                     // plays 80 updates
-import { sourceOf } from './buttons.mjs';
 import { GameComponents } from '../../dist/game/components.js';
 import { ENTITY_CAPACITY } from '../../dist/game/entities/pool.js';
 import { SpawnPreset } from '../../dist/game/actors/kinds.js';
@@ -20,7 +19,6 @@ class PlayedStage {
     this.game = game;
     this.updates = 0;
     this.services = game.actionFrames.createEntityActionServices({
-      controls: sourceOf(0),
       redrawLives() {},
     });
     /** Set by startStreet: the street's encounter is advanced before each update. */

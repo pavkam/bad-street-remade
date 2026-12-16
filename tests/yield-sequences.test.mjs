@@ -325,7 +325,7 @@ const SCENARIOS = {
       const readSelection = actor.readSelection.bind(actor);
 
       // Only the held command's look (in reactions.ts) is scripted; the refresh reads the real controls.
-      actor.readSelection = (controls) =>
+      actor.readSelection = () =>
         /player\/reactions\.js/.test(callerOf(new Error()))
           ? {
               identity:
@@ -333,7 +333,7 @@ const SCENARIOS = {
                   ? actor.control.lastSelection?.identity
                   : { kind: 'intent', name: 'let go' },
             }
-          : readSelection(controls);
+          : readSelection();
     },
   },
   'player: held linked strike strains against a fatty': {

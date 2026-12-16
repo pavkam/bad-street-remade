@@ -1,4 +1,3 @@
-import type { ControlSource } from '../../input/controls.js';
 import { ButtonSet } from '../../input/control-button.js';
 import { Facing } from '../../entities/motion-rules.js';
 import {
@@ -242,14 +241,13 @@ export class PlayerActor extends CombatantActor {
     return left || right ? this.bound(walkWhileHeld) : this.bound(idle);
   }
 
-  override readSelection(controls: ControlSource): ActionSelection {
+  override readSelection(): ActionSelection {
     let buttons: ButtonSet;
 
     if (this.game.session.mode.kind === 'attract') {
       buttons = this.game.input.readDemoButtons();
     } else {
-      this.game.input.readActiveControls(controls);
-      buttons = this.game.input.controls;
+      buttons = this.game.input.poll();
 
       if (buttons.opposing) {
         return this.control.lastSelection ?? this.defaultSelection;

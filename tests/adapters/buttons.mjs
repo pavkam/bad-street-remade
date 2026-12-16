@@ -39,9 +39,12 @@ export function maskOf(buttons) {
   );
 }
 
-/** A control source that holds the given byte (or the byte `read()` returns on each poll). */
-export function sourceOf(read) {
-  return { readHeldButtons: () => buttonsOf(typeof read === 'function' ? read() : read) };
+/** From now on the game finds these buttons held whenever it polls: the byte, or what `read()` gives then. */
+export function holdButtons({ input }, read) {
+  Object.defineProperty(input, 'heldButtons', {
+    configurable: true,
+    get: () => buttonsOf(typeof read === 'function' ? read() : read),
+  });
 }
 
 /** An action identity as the pins recorded it: an input identity holds the byte, not the set. */

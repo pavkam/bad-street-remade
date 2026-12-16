@@ -198,7 +198,7 @@ export function targetIsGentle(player: PlayerActor): boolean {
 
 export function compareFacingAdjustedPlayerCommand(player: PlayerActor): boolean {
   const identity = player.control.lastSelection?.identity;
-  const current = player.readSelection(player.services.controls).identity;
+  const current = player.readSelection().identity;
 
   if (identity?.kind !== 'input') {
     return sameIdentity(current, identity);

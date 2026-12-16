@@ -3,7 +3,7 @@ import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 // update: the scalper's real drop, the player's real forward throw (down and attack) and the granny's real
 // throw, each with the positions, pose, sounds, score and health it shows. Recorded on 948b6ea, before
 // the thrown objects were split into one class each, so the split is held to what was played before it.
-import { buttonsOf } from '../../adapters/buttons.mjs';
+import { holdButtons } from '../../adapters/buttons.mjs';
 import { kindNumber } from '../../adapters/recorded/kind-numbers.mjs';
 import { EntityKind, SpawnPreset } from '../../../dist/game/actors/kinds.js';
 import { startCast } from '../../adapters/play-stage.mjs';
@@ -55,7 +55,7 @@ function play({ preset, x, playerX, roll, updates, holds = [], health, purseProg
     stage.game.purse.current.lastSeen = purseProgress;
   }
 
-  stage.services.controls.readHeldButtons = () => buttonsOf(held);
+  holdButtons(stage.game, () => held);
   const rows = [];
 
   for (let update = 0; update < updates; update++) {

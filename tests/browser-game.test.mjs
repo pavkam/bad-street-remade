@@ -215,9 +215,9 @@ test('sessions own input, native audio and timers, then release everything befor
 
     h.elements.canvas.dispatchEvent(down);
     assert.equal(down.defaultPrevented, true);
-    assert.equal(active.keyboard.readHeldButtons().left, true);
+    assert.equal(active.components.input.heldButtons.left, true);
     h.window.dispatchEvent(new Event('blur'));
-    assert.equal(active.keyboard.readHeldButtons().left, false);
+    assert.equal(active.components.input.heldButtons.left, false);
     assert.equal(active.pollKey(), 'ArrowLeft');
     end();
     await session;
@@ -378,10 +378,10 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   for (const code of keys) {
     assert.equal(send('keydown', code, '!'), true, code);
     assert.equal(active.pollKey(), modifiers.has(code) ? undefined : '!', code);
-    assert.equal(maskOf(active.keyboard.readHeldButtons()), buttons[code] ?? 0, code);
+    assert.equal(maskOf(active.components.input.heldButtons), buttons[code] ?? 0, code);
     assert.equal(send('keyup', code, '!'), true, code);
     assert.equal(send('keyup', code, '!'), false, 'duplicate keyup');
-    assert.equal(maskOf(active.keyboard.readHeldButtons()), 0, code);
+    assert.equal(maskOf(active.components.input.heldButtons), 0, code);
   }
 
   assert.equal(send('keydown', 'NumpadEnter', 'Enter'), false);
@@ -412,7 +412,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   send('keydown', 'ArrowLeft', 'ArrowLeft');
   send('keydown', 'ArrowDown', 'ArrowDown');
   h.window.dispatchEvent(new Event('blur'));
-  assert.equal(maskOf(active.keyboard.readHeldButtons()), 0);
+  assert.equal(maskOf(active.components.input.heldButtons), 0);
   assert.equal(send('keyup', 'ArrowDown', 'ArrowDown'), false);
   assert.equal(active.pollKey(), 'ArrowDown');
   send('keydown', 'KeyX', 'x', { ctrlKey: true });
