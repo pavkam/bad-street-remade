@@ -14,11 +14,15 @@ import { FREQUENCY_STEP_HZ } from './music.js';
 
 /** The width of one band of pitches that sound as one note. */
 export const PITCH_BAND_HZ = 15.650051197720618;
-/** Below this the speaker is silent: exactly three bands. */
-export const AUDIBLE_FLOOR_HZ = 3 * PITCH_BAND_HZ;
+/** The speaker is silent below this many bands. */
+const SILENT_BELOW_BANDS = 3;
 
-/** A sweep wraps round at this pitch: exactly 256 bands. */
-const SWEEP_PERIOD_HZ = 256 * PITCH_BAND_HZ;
+/** Below this the speaker is silent. */
+export const AUDIBLE_FLOOR_HZ = SILENT_BELOW_BANDS * PITCH_BAND_HZ;
+
+/** A sweep wraps round after this many bands. */
+const SWEEP_WRAPS_AT_BANDS = 256;
+const SWEEP_PERIOD_HZ = SWEEP_WRAPS_AT_BANDS * PITCH_BAND_HZ;
 
 /** A pitch moved by a sweep: wrapped into the sweep's range, on the grid every pitch sits on. */
 export function sweepFrequency(hz: number): number {
