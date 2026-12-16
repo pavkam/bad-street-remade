@@ -13,10 +13,7 @@
   },
   "columnWidth": 8,
   "endColumn": 236,
-  "images": {
-    "cga": "brick-shopfronts-cga.png",
-    "ega": "brick-shopfronts-ega.png"
-  },
+  "image": "brick-shopfronts.png",
   "entries": {
     "opening": {
       "firstColumn": 0,

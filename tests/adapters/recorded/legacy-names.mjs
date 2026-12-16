@@ -324,6 +324,32 @@ async function withHeldGuard(moves) {
   };
 }
 
+/**
+ * The player's moves with the record of a victim too heavy to lift spread into the four fields the
+ * pins recorded, in its place (fattyStrain, fattyHealthCost, fattyHurtCue, fattyCollapse).
+ */
+function withRecordedFattyFields(moves) {
+  return Object.fromEntries(
+    Object.entries(moves).map(([name, move]) => [
+      name,
+      move.tooHeavy === undefined
+        ? move
+        : Object.fromEntries(
+            Object.entries(move).flatMap(([key, value]) =>
+              key === 'tooHeavy'
+                ? [
+                    ['fattyStrain', value.strain],
+                    ['fattyHealthCost', value.healthCost],
+                    ['fattyHurtCue', value.hurtCue],
+                    ['fattyCollapse', value.collapse],
+                  ]
+                : [[key, value]],
+            ),
+          ),
+    ]),
+  );
+}
+
 export async function legacyMoves(module) {
   const { export: exportName, keys } = LEGACY_MOVES[module];
   const ownerKind = OWNER_KINDS[module];
@@ -334,7 +360,9 @@ export async function legacyMoves(module) {
   const moves = await withRecordedTuning(
     module,
     module === 'player/moves'
-      ? await withHeldGuard(withRemovedMoves(authored, (await removedMoves()).player))
+      ? await withHeldGuard(
+          withRemovedMoves(withRecordedFattyFields(authored), (await removedMoves()).player),
+        )
       : authored,
   );
 
@@ -398,7 +426,9 @@ export function legacyMoveName(modulePath, key) {
 
 // The shared transformed-hit table named its fight cloud parts "curl" things before the cloud was
 // named; the pin hashes them under those names, in their places.
-const RECORDED_FIGHT_CLOUD_KEYS = {
+const RECORDED_KEYS = {
+  // The shake-off of a victim too heavy to lift was the fatty's struggle.
+  shakeOff: 'fattyStruggle',
   fightCloudShift: 'curlShift',
   fightCloudVariant: 'curledVariant',
   enterFightCloud: 'curlUp',
@@ -410,14 +440,19 @@ const RECORDED_FIGHT_CLOUD_KEYS = {
  * the restore with the artwork it was told to give back by name (the transformation carries it now).
  */
 export function recordedCombatMoves(combat) {
+  const recorded = (move) =>
+    Object.fromEntries(
+      Object.entries(move).map(([key, value]) => [RECORDED_KEYS[key] ?? key, value]),
+    );
+
   return {
     ...combat,
-    restoreTransformedAsset: { restoreVariant: 'untransformed', ...combat.restoreTransformedAsset },
-    transformedHitReaction: Object.fromEntries(
-      Object.entries(combat.transformedHitReaction).map(([key, value]) => [
-        RECORDED_FIGHT_CLOUD_KEYS[key] ?? key,
-        value,
-      ]),
+    ...Object.fromEntries(
+      Object.entries(combat)
+        .filter(([, move]) => move.shakeOff !== undefined)
+        .map(([name, move]) => [name, recorded(move)]),
     ),
+    restoreTransformedAsset: { restoreVariant: 'untransformed', ...combat.restoreTransformedAsset },
+    transformedHitReaction: recorded(combat.transformedHitReaction),
   };
 }
