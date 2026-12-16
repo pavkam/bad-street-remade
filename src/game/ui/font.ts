@@ -3,7 +3,7 @@ import { DECIMAL_BASE } from '../encoding.js';
 /**
  * The screen font. Text is a run of tile codes, one per 8 × 8 cell, and each code selects a glyph. `assets/graphics/font.png` holds the drawn glyphs (digits, the question mark and the
  * times sign, capitals, the copyright sign and the score label's end) packed one after another, 16
- * cells to a row, in the order of `fontSheetTiles` in `tools/shipped-artwork.mjs`. The sheet is not
+ * cells to a row, in the order of `fontSheetTiles` in `tools/build/shipped-artwork.mjs`. The sheet is not
  * indexed by tile code: the stamina and lives bars and the underscore are drawn by rule (`RULE_GLYPH_ROWS`) and
  * have no cell, and a tile code only meets the sheet through that list.
  *

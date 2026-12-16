@@ -43,7 +43,7 @@ function closureOf(entries) {
 const entries = readdirSync('tests')
   .filter((name) => name.endsWith('.test.mjs'))
   .map((name) => `tests/${name}`);
-const closure = closureOf([...entries, 'tools/build.mjs', 'tools/serve.mjs']);
+const closure = closureOf([...entries, 'tools/build/build.mjs', 'tools/build/serve.mjs']);
 
 test('the default suite imports only shipped inputs and never the original-only tools', () => {
   assert.ok(closure.length > entries.length);

@@ -28,12 +28,12 @@ interface PictureEntry {
   readonly offset: number;
 }
 
-/** What the build emits for a set of pictures (tools/picture-pack.mjs): one blob and where to find things in it. */
+/** What the build emits for a set of pictures (tools/build/picture-pack.mjs): one blob and where to find things in it. */
 interface BuiltPictures {
   readonly data: Uint8Array;
 }
 
-/** The pictures of the build's artwork module: the shipped game (tools/shipped-artwork.mjs). */
+/** The pictures of the build's artwork module: the shipped game (tools/build/shipped-artwork.mjs). */
 export interface BuiltArtwork extends BuiltPictures {
   readonly glyphs: readonly PictureEntry[];
   readonly sprites: Readonly<Record<string, PictureEntry>>;

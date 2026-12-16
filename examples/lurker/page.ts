@@ -1,7 +1,7 @@
 // A page of its own: the shipped game with one more street (the Lurker's, first in the order) and
 // one more family. Bundle it with
 //
-//   node tools/build-page.mjs examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures sounds:lurker=examples/lurker/sounds
+//   node tools/build/build-page.mjs examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures sounds:lurker=examples/lurker/sounds
 //
 // and open dist/lurker-page.html from `npm start`. The game is the one `npm run build` makes except for what this
 // file passes to it: `streets` and `families` are the members of `GameEnvironment` a game fills in.

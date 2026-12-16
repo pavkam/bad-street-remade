@@ -545,7 +545,7 @@ fighters' borrowed poses for those roles).
 Writers traced:
 
 1. **TypeScript writers.** An actor receives an impact only through `requestImpact`, called with the impact a hit's
-   definition names (`InteractionId` hits), by `tools/compare-builds.mjs` (a random member of the build's impact list) and by
+   definition names (`InteractionId` hits), by `tools/gates/compare-builds.mjs` (a random member of the build's impact list) and by
    tests. The only hit that named `Impact.Guard` was removed with the entry "The `guard` hit" above (no move or actor named it;
    its trace there). `rg "Impact.Guard|heldGuard|guardDuck|guardReady" src tools tests` at the parent commit finds the members
    removed here, the test adapters, and `tests/yield-sequences.test.mjs` (two pins that run `heldGuard`).

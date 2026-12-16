@@ -7,7 +7,7 @@ import { twoPlayerCases } from './replays/two-player-cases.mjs';
 import { replayTwoPlayers } from './replays/two-players.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
 
-// The original's recording of each case (node tools/record-frames.mjs <archive> two-players) holds, from
+// The original's recording of each case (node tools/reference/record-frames.mjs <archive> two-players) holds, from
 // the first render of the game, digests of 32 renders and the screens that stay (cards, game over):
 // first render, how many, picture and cells (lives of both players, player to move, both scores, both
 // stage digits). The game plays the same keys with the same draws and must produce the same record.

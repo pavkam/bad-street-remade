@@ -149,7 +149,7 @@ the same way.
 death are written into its memory, and the original runs by itself through the death, the end of the
 game, the name entry and the table back to the menu. [name-entry.mjs](../../tools/reference/observations/name-entry.mjs)
 records every render (picture, lives, active player, and the name entry's cursor, byte offset and timeout
-cells), the table and the random draws; `node tools/record-name-entries.mjs <archive>` records it again and
+cells), the table and the random draws; `node tools/reference/record-name-entries.mjs <archive>` records it again and
 requires the same result. [name-entry.test.mjs](../../tests/name-entry.test.mjs) plays the same keys with the same
 draws on the game. The cases are in [name-cases.mjs](../../tests/replays/name-cases.mjs): a typed name, a
 correction with backspace, a refused key, Enter at once, no key until the timeout (7,967 polls), the second
@@ -169,7 +169,7 @@ reference leaves the timer interrupt off, so its sequencer never ran; the record
 state, pictures and draws of all tapes byte-equal (the recording asserts it). The game's `ScorePlayer.current` and
 `.started` are the two cells; `npm run check:rules` compares every tape in the replays it makes (and so does `npm run verify`). The replays hold the frozen
 controller's longer stage card for their clock baselines, and the comparison takes those extra passes out
-([frozen-stage-card.mjs](../../tests/adapters/recorded/frozen-stage-card.mjs)). `node tools/record-sound-frames.mjs <archive>`
+([frozen-stage-card.mjs](../../tests/adapters/recorded/frozen-stage-card.mjs)). `node tools/reference/record-sound-frames.mjs <archive>`
 records it again; `npm run verify:reference` compares the captures it makes anyway.
 
 ## Outside the browser profile

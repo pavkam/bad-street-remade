@@ -71,7 +71,7 @@ function emit(text) {
   log.push(text);
 }
 
-const build = await run({ name: 'build', command: 'node', args: ['tools/build.mjs'] });
+const build = await run({ name: 'build', command: 'node', args: ['tools/build/build.mjs'] });
 
 emit(build.output.toString());
 const builtDist = build.code === 0 ? fingerprint('dist') : '';

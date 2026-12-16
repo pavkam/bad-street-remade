@@ -23,7 +23,7 @@ Start from a copy of [`examples/stomper`](../examples/stomper) (an enemy: `stomp
 
 1. Draw the PNG in your family's picture folder, `pictures/<enemy>/<pose>.png` ([`examples/lurker/pictures`](../examples/lurker/pictures)): indexed with the game palette, index 255 transparent, cropped so the figure touches all four edges.
 2. Name the pose in the enemy: `poses: { Pounce: { anchor: 20, hurt: BODY } }` in CamelCase; `anchor` and `hurt` only where the figure differs from its picture ([the poses](../docs/authoring-enemies.md#1-poses)).
-3. Hand the folder to the game: `readPictureFolder('examples/lurker/pictures')` in a test, or `node tools/build-page.mjs <page.ts> <out.js> <name>=<folder>` for the page ([a page of your own](../docs/authoring-enemies.md#a-page-of-your-own)).
+3. Hand the folder to the game: `readPictureFolder('examples/lurker/pictures')` in a test, or `node tools/build/build-page.mjs <page.ts> <out.js> <name>=<folder>` for the page ([a page of your own](../docs/authoring-enemies.md#a-page-of-your-own)).
 
 To change a shipped sprite, replace its file. To add one to a shipped family anyway, add the file and the pose in `src/game/actors/<family>/poses.ts`, then update the pinned pose tables (`npm run verify` names them).
 

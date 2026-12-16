@@ -3,17 +3,20 @@
 // for the 23 tagged tapes and the candidate's own, in both profiles, and compares it with
 // tests/fixtures/sound-frames.json. It takes as long as the observations (minutes); npm run verify:reference
 // does it with the captures it makes anyway.
-//   node tools/record-sound-frames.mjs <archive>           compare with the fixture (exit 1 when it differs)
-//   node tools/record-sound-frames.mjs <archive> --write   write the fixture when there is none yet
+//   node tools/reference/record-sound-frames.mjs <archive>           compare with the fixture (exit 1 when it differs)
+//   node tools/reference/record-sound-frames.mjs <archive> --write   write the fixture when there is none yet
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { captureObservations } from './reference/observations/capture.mjs';
+import { captureObservations } from './observations/capture.mjs';
 
-const FIXTURE = new URL('../tests/fixtures/sound-frames.json', import.meta.url);
+const FIXTURE = new URL('../../tests/fixtures/sound-frames.json', import.meta.url);
 const [archiveArgument, option] = process.argv.slice(2);
 
-assert.ok(archiveArgument, 'usage: node tools/record-sound-frames.mjs <archive> [--write]');
+assert.ok(
+  archiveArgument,
+  'usage: node tools/reference/record-sound-frames.mjs <archive> [--write]',
+);
 const { sound } = await captureObservations(resolve(archiveArgument));
 
 if (option === '--write') {

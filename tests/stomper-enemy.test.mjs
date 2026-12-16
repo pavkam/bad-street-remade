@@ -3,8 +3,8 @@ import test from 'node:test';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { stomper } from '../dist/examples/stomper/stomper.js';
 import { promenadeStreet } from '../dist/examples/promenade/street.js';
-import { readPictureFolder } from '../tools/picture-folder.mjs';
-import { readSoundFolder } from '../tools/sound-folder.mjs';
+import { readPictureFolder } from '../tools/build/picture-folder.mjs';
+import { readSoundFolder } from '../tools/build/sound-folder.mjs';
 import { Impact } from '../dist/game/actors/action.js';
 import { startStreet } from './adapters/play-stage.mjs';
 

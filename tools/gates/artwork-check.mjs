@@ -1,8 +1,8 @@
-import { SIZE_MEASURES, StreetRoom } from '../dist/game/entities/street-room.js';
-import { castEntry } from '../dist/game/entities/entry.js';
-import { ENTITY_CAPACITY, MAX_ROOM_HOLDERS } from '../dist/game/entities/entity-slots.js';
-import { EntityKind } from '../dist/game/entities/kinds.js';
-import { ScriptSignal } from '../dist/game/scripting.js';
+import { SIZE_MEASURES, StreetRoom } from '../../dist/game/entities/street-room.js';
+import { castEntry } from '../../dist/game/entities/entry.js';
+import { ENTITY_CAPACITY, MAX_ROOM_HOLDERS } from '../../dist/game/entities/entity-slots.js';
+import { EntityKind } from '../../dist/game/entities/kinds.js';
+import { ScriptSignal } from '../../dist/game/scripting.js';
 
 /**
  * An author's tool (see docs/authoring-streets.md): a development-time check of a street's

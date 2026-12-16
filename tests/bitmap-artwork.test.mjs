@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
-import { decodeIndexedPng } from '../tools/indexed-png.mjs';
+import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
 import { createHash } from 'node:crypto';
 
