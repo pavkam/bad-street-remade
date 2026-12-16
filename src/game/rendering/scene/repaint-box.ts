@@ -104,9 +104,8 @@ export class RepaintBox {
     const drawn = gaugeSegments(this.hud.opponentGauge);
 
     for (let segment = 0; segment < GAUGE.count; segment++) {
-      const cell = GAUGE.first + segment;
-      const row = Math.floor(cell / TileGrid.Columns);
-      const column = cell % TileGrid.Columns;
+      const { row } = GAUGE.first;
+      const column = GAUGE.first.column + segment;
 
       if (row >= firstRow && row <= lastRow && column >= firstColumn && column <= lastColumn) {
         this.hud.opponentShown[segment] = drawn[segment] ?? 'empty';

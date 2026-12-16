@@ -1,7 +1,7 @@
 import type { PlayerOrdinal } from '../session/player-ordinal.js';
 import { numberTiles } from './font.js';
 import type { Score } from '../session/score-value.js';
-import { hudInk, hudLayout, type PanelName } from './hud-layout.js';
+import { hudLayout, type PanelName } from './hud-layout.js';
 
 /**
  * A stamina gauge as drawn: its frame (every segment filled, closed by the end cap), then the segments
@@ -45,17 +45,17 @@ const blankPanel = (): PanelShown => ({ turnLabel: false, score: undefined, live
 export class HudShown {
   /** The seconds on the clock's digits; undefined while the digits are blank (before the first write). */
   clockSeconds: number | undefined = undefined;
-  /** The ink of the clock's digits: the blank ink hides them, the text ink shows them. */
-  clockInk: number = hudInk.blank;
+  /** Whether the clock's digits are dark, drawn in the background colour (the low-time warning alternates it). */
+  clockDark = false;
 
   /**
    * Rule clock-waits-for-street. A stage starts the clock at its full time while the street scrolls
    * in, and the picture keeps showing what the clock showed until the street has scrolled in: at the
    * first start 0, after a cleared stage the seconds that were left, after a lost life or at a
    * checkpoint start the seconds on the clock when the life was lost; the new time appears when the
-   * entry ends. The reading and ink held for that time; undefined when the picture follows the clock.
+   * entry ends. The reading held for that time; undefined when the picture follows the clock.
    */
-  private entryReading: { seconds: number | undefined; ink: number } | undefined = undefined;
+  private entryReading: { seconds: number | undefined; dark: boolean } | undefined = undefined;
 
   /**
    * The stage number the panels show: whose panel carries it (a player without a panel has the
@@ -85,7 +85,7 @@ export class HudShown {
   /** Whether the opponent's label is on the panel (it is framed for a live opponent). */
   opponentLabelShown = false;
 
-  /** The status panel is rebuilt: its words are on it, the clock is blank and in the blank ink. */
+  /** The status panel is rebuilt: its words are on it, the clock is blank and lit. */
   reset(): void {
     this.labelsBuilt = true;
     this.opponentLabelShown = false;
@@ -94,15 +94,15 @@ export class HudShown {
     this.panels = { first: blankPanel(), second: blankPanel() };
     this.leaderName = undefined;
     this.clockSeconds = undefined;
-    this.clockInk = hudInk.blank;
+    this.clockDark = false;
     this.entryReading = undefined;
     this.stageNumber = undefined;
     this.unassignedTurn = false;
   }
 
-  /** A stage entry begins: the picture keeps the clock's reading and ink as they stand now until the street is in. */
+  /** A stage entry begins: the picture keeps the clock's reading as it stands now until the street is in. */
   holdReading(): void {
-    this.entryReading = { seconds: this.clockSeconds, ink: this.clockInk };
+    this.entryReading = { seconds: this.clockSeconds, dark: this.clockDark };
   }
 
   /** The street has scrolled in: the picture follows the clock again. */
@@ -110,9 +110,9 @@ export class HudShown {
     this.entryReading = undefined;
   }
 
-  /** The clock as the picture shows it: its reading and ink, held while the street scrolls in. */
-  clockReading(): { seconds: number | undefined; ink: number } {
-    return this.entryReading ?? { seconds: this.clockSeconds, ink: this.clockInk };
+  /** The clock as the picture shows it: its reading, held while the street scrolls in. */
+  clockReading(): { seconds: number | undefined; dark: boolean } {
+    return this.entryReading ?? { seconds: this.clockSeconds, dark: this.clockDark };
   }
 
   /** The tile of each digit of the clock as shown now (blank tiles before the first write). */
