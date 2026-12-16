@@ -318,6 +318,17 @@ export class EntityPool {
     }
   }
 
+  /**
+   * Frees a slot: a free slot has no role and no artwork. The shared artwork it held is given back
+   * by the caller first (`releaseEntityAssetStorage`), where the original did so.
+   */
+  free(slot: number): void {
+    const entity = this.slot(slot);
+
+    entity.role = undefined;
+    entity.artwork = undefined;
+  }
+
   /** An unused role marks a free slot. The original search includes slot zero. */
   findFreeEntitySlot(): SlotSearch {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {

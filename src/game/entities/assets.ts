@@ -122,8 +122,7 @@ export class EntityAssets {
       }
 
       this.releaseEntityAssetStorage(entity);
-      actor.role = undefined;
-      actor.artwork = undefined;
+      this.entities.free(entity);
       break;
     }
   }
@@ -164,9 +163,8 @@ export class EntityAssets {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       const actor = this.entities.slot(entity);
 
+      this.entities.free(entity);
       actor.motionUpdatesLeft = undefined;
-      actor.role = undefined;
-      actor.artwork = undefined;
       actor.xFraction = 0;
       actor.x = 0;
     }
