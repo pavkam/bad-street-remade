@@ -29,7 +29,7 @@ import {
   Interruption,
   LinkedState,
   sameIdentity,
-  SpawnBehavior,
+  type SpawnBehavior,
 } from './action.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { additionForPoints } from '../session/score-value.js';
@@ -113,8 +113,8 @@ export abstract class Actor extends ActorEngine {
   // ---- The hooks a family writes ---------------------------------------------------------------
 
   /**
-   * The ways the actor can enter, by the name of the start. The action is recorded as `spawn:default`
-   * for the plain start and `spawn:` and the name in capitals (`spawn:FastApproach`) for the others.
+   * The ways the actor can enter, by the name of the start. The action is recorded as `spawn:` and
+   * the name of the start (`spawn:default`, `spawn:fast-approach`).
    */
   protected readonly starts: Starts = {};
 
@@ -128,16 +128,8 @@ export abstract class Actor extends ActorEngine {
 
     const { play, policy } =
       typeof start === 'function' ? { play: start, policy: undefined } : start;
-    const name = mode
-      .split('-')
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join('');
 
-    return this.select(
-      play,
-      mode === SpawnBehavior.Default ? 'spawn:default' : `spawn:${name}`,
-      policy,
-    );
+    return this.select(play, `spawn:${mode}`, policy);
   }
 
   /** What a blow of this kind does to the actor; none (the default) when it does not react to it. */
