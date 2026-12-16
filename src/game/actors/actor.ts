@@ -316,13 +316,11 @@ export abstract class Actor {
   strike(interaction: ActorInteraction): boolean {
     const definition = requiredNamed(this.game.interactions, interaction.definition);
 
-    const found = this.game.geometry.findEntityForInteraction(this.slot, definition);
+    const linked = this.game.geometry.findEntityForInteraction(this.state, definition);
 
-    if (!found.found) {
+    if (linked === undefined) {
       return false;
     }
-
-    const linked = this.game.entities.slot(found.slot);
 
     if (linked !== this.game.entities.player) {
       this.game.hud.opponentSlot = linked.slot;

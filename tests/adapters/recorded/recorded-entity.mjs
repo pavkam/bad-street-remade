@@ -451,23 +451,21 @@ export function setRecordedMotion(entity, rate, movingLeft) {
  * change sets it, and stopping the motion leaves it. The game keeps one signed speed, which has no
  * side at 0, so a test that compares the heading of stopped actors wraps the motion with this.
  */
-export function trackStoppedHeading(motion, entities) {
+export function trackStoppedHeading(motion) {
   const setFacing = motion.setFacing.bind(motion);
   const stop = motion.stopEntityHorizontalMotion.bind(motion);
 
-  motion.setFacing = (slot, mirrored) => {
-    setFacing(slot, mirrored);
-    entities.slot(slot)[STOPPED_HEADING] = entities.slot(slot).direction === -1;
+  motion.setFacing = (entity, mirrored) => {
+    setFacing(entity, mirrored);
+    entity[STOPPED_HEADING] = entity.direction === -1;
   };
 
-  motion.stopEntityHorizontalMotion = (slot) => {
-    const entity = entities.slot(slot);
-
+  motion.stopEntityHorizontalMotion = (entity) => {
     if (entity.motion.speed !== 0) {
       entity[STOPPED_HEADING] = entity.motion.speed < 0;
     }
 
-    stop(slot);
+    stop(entity);
   };
 }
 
