@@ -68,15 +68,13 @@ const CLOCK_ROW = 0;
 const PLAYER_STAMINA_ROW = 1;
 const OPPONENT_STAMINA_ROW = 2;
 
-/** Where the turn marker waits, in glyph cells: by column and row, on the fifth row. */
-export const UNASSIGNED_INDICATOR: TextPlace = { column: 35, row: 4 };
 /** Where the stage-complete screen's time bonus line takes the clock's digits, in glyph cells. */
 const TIME_BONUS_DIGITS: TextPlace = { column: 25, row: 12 };
 
 // Positions are glyph cells; the rules above place everything the two panels and the gauges share.
 export const hudLayout = {
   // Exception: the turn marker waits here, on the fifth row, before a player takes control.
-  unassignedIndicator: UNASSIGNED_INDICATOR,
+  unassignedIndicator: { column: 35, row: 4 },
   labels: [labelBeforeGauge('TIME', CLOCK_ROW), labelBeforeGauge('PLAYER', SCORE_ROW)],
   timer: {
     at: { column: GAUGE_COLUMN, row: CLOCK_ROW },

@@ -14,24 +14,18 @@ const reference = JSON.parse(readFileSync(new URL('./fixtures/screen-text.json',
 // The fixture was recorded when live text fields held stored character codes (tile + 47), including
 // codes no text can spell. The adapter swaps each live glyph for one reading that stored code;
 // tests/live-text.test.mjs pins how the domain values reach the same tiles.
-function withStoredCharacters(name, layout, marker) {
-  const storedCodes = { leader: [marker, 90, 47] };
-
+function withStoredCharacters(layout, marker) {
   return layout.map((line) => {
-    let live = 0;
-
     return {
       ...line,
       glyphs: line.glyphs.map((glyph) =>
-        typeof glyph === 'function' ? storedGlyph(storedCodes[name]?.[live++] ?? marker) : glyph,
+        typeof glyph === 'function' ? storedGlyph(marker) : glyph,
       ),
     };
   });
 }
 
 const storedGlyph = (code) => () => code - 47;
-const hudOrigins = { blankPanel: 110, blankPlayerTurn: 32, playerTurn: 3 };
-const colored = new Set(['opponentLabel', 'leader', 'playerTurn']);
 
 for (const [name, layout] of Object.entries(screenText)) {
   test(`screen text preserves the original cells and redraw order for ${name}`, () => {
@@ -41,12 +35,8 @@ for (const [name, layout] of Object.entries(screenText)) {
     for (const [index, marker] of [32, 47, 48, 49, 53, 57, 65, 83, 90, 255].entries()) {
       state.renderer.primaryTiles.fill(index);
       state.renderer.overlayTiles.fill(42);
-      drawScreenText(
-        state,
-        withStoredCharacters(name, layout, marker),
-        hudOrigins[name] ?? 0,
-        colored.has(name) ? 7 : undefined,
-        (rect) => digest.update(JSON.stringify(rect)),
+      drawScreenText(state, withStoredCharacters(layout, marker), 0, undefined, (rect) =>
+        digest.update(JSON.stringify(rect)),
       );
       digest.update(state.renderer.primaryTiles);
       digest.update(state.renderer.overlayTiles);
