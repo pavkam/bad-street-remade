@@ -87,7 +87,7 @@ export function* heldComboReaction(actor: CombatantActor): ActorSequence {
       yield actor.presentFrame(move.pulled);
       actor.nudge(move.pushShift);
       yield actor.presentFrame(move.pushed);
-    } while (actor.sharedCountLeft(move.cycles) || actor.isStaminaDepleted());
+    } while (actor.carriedCountLeft(move.cycles) || actor.isStaminaDepleted());
   }
 }
 

@@ -443,8 +443,8 @@ export abstract class Actor {
   }
 
   /** Whether another pass of a counted stretch follows, after `passes` passes in all (see ActionScript). */
-  sharedCountLeft(passes: number): boolean {
-    return this.script.sharedCountLeft(passes);
+  carriedCountLeft(passes: number): boolean {
+    return this.script.carriedCountLeft(passes);
   }
 
   setAsideAction(): boolean {

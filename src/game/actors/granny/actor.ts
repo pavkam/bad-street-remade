@@ -45,7 +45,7 @@ export class GrannyActor extends CombatantActor {
       }
 
       yield* this.walk();
-    } while (this.sharedCountLeft(tuning.patrol.patrolLaps));
+    } while (this.carriedCountLeft(tuning.patrol.patrolLaps));
 
     yield this.refresh();
   }
@@ -84,7 +84,7 @@ export class GrannyActor extends CombatantActor {
 
     do {
       yield* this.presentFrames(move.shakeFast);
-    } while (this.sharedCountLeft(move.fastShakes));
+    } while (this.carriedCountLeft(move.fastShakes));
 
     this.setInterruption(Interruption.ByNothing);
 
@@ -103,7 +103,7 @@ export class GrannyActor extends CombatantActor {
 
     do {
       yield* this.presentFrames(move.hover);
-    } while (this.sharedCountLeft(move.hovers));
+    } while (this.carriedCountLeft(move.hovers));
 
     yield* this.presentFrames(move.descent);
 
@@ -125,7 +125,7 @@ export class GrannyActor extends CombatantActor {
       this.face('linked');
 
       yield* this.presentFrames(move.turn);
-    } while (this.sharedCountLeft(move.turns));
+    } while (this.carriedCountLeft(move.turns));
   }
 
   protected *projectileAttack(): ActorSequence {
