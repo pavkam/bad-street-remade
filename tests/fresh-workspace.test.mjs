@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { workspaceStateOf } from './adapters/workspace-state.mjs';
+import { withoutGoneState, workspaceStateOf } from './adapters/workspace-state.mjs';
 
 // The controller used to return every owner of session state to its starting values once, on the
 // state it had just built (resetSessionWorkspace). The record was made on c276d00a, before those
@@ -10,9 +10,12 @@ import { workspaceStateOf } from './adapters/workspace-state.mjs';
 // first), the same after the resets, and that after the scene setup that follows them. The resets
 // changed exactly two values, and the scene setup writes both again before anything reads them
 // (docs/removed-actor-routines.md): so the built game holds the state the resets left.
-const { built, afterReset, afterResetThenInit } = JSON.parse(
+const recorded = JSON.parse(
   readFileSync(new URL('./fixtures/fresh-workspace.json', import.meta.url), 'utf8'),
 );
+const built = withoutGoneState(recorded.built);
+const afterReset = withoutGoneState(recorded.afterReset);
+const afterResetThenInit = withoutGoneState(recorded.afterResetThenInit);
 const DEAD_VALUES = ['camera.phaseUnits', 'renderer.backgroundColor'];
 
 function builtGame() {
