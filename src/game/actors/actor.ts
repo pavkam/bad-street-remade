@@ -412,7 +412,6 @@ export abstract class Actor extends ActorEngine {
   ): ActionSelection {
     return {
       ...policy,
-      interruption: policy.interruption ?? Interruption.ByAnything,
       allowsLinkedFollowup: policy.allowsLinkedFollowup ?? true,
       identity: typeof identity === 'string' ? { kind: 'intent', name: identity } : identity,
       behavior: {
@@ -445,8 +444,9 @@ export abstract class Actor extends ActorEngine {
   }
 
   /**
-   * Changes, from this point of the action on, what may interrupt it. A selection declares it for
-   * the whole action; this is for a move whose answer changes in the middle.
+   * Says, from this point of the action on, what may interrupt it. An action says it itself: it
+   * begins broken by anything, and a script that is not (a blow's reaction, a thrown blade) says so
+   * in its first line; one whose answer changes in the middle says it again there.
    */
   setInterruption(interruption: Interruption): void {
     this.state.actionMode = interruption;

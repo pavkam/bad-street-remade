@@ -52,7 +52,6 @@ export class MafiosoActor extends CombatantActor {
     switch (signal) {
       case ActorSignal.Jump:
         return this.select(this.briefInterruption.bind(this), 'signal:Jump', {
-          interruption: Interruption.ByNothing,
           facingOnRefresh: Facing.Right,
         });
       default:
@@ -270,6 +269,7 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected *briefInterruption(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     const move = moves.briefInterruption;
 
     if (!this.chance(choices.briefInterruption.skipFlinchPercent)) {
