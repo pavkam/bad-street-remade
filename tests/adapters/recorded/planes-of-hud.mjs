@@ -1,6 +1,7 @@
 // The recordings held the status panel's glyphs as cells of the tile plane; the game keeps what the panel
 // shows as values (HudShown). The plane the recordings saw is the plane with the cells of the values
 // written in. (The ink plane of the recordings also held ink under blank glyphs, which nothing reads.)
+import './tile-planes.mjs';
 import { hudCells } from '../../../dist/game/ui/hud-picture.js';
 import { hudLayout } from '../../../dist/game/ui/hud-layout.js';
 

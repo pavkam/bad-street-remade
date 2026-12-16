@@ -8,7 +8,7 @@ import { GameParameters } from '../parameters.js';
 import type { PlayerSession } from './players.js';
 import type { Entity, EntityPool } from '../entities/pool.js';
 import type { HighScores } from './high-scores.js';
-import type { TileContext } from '../rendering/tiles.js';
+import type { TileContext } from '../rendering/scene/repaint-box.js';
 
 /** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
 export type GameHudContext = TileContext &

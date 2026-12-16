@@ -8,6 +8,10 @@ import type { IndexedBitmap } from '../../../resources.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import type { SceneRenderer } from './renderer.js';
 
+/** The scene's own two foreground colours, which the bars' pairs of pixels name beside the background and the ink. */
+const SCENE_FOREGROUND_A_COLOR = 1;
+const SCENE_FOREGROUND_B_COLOR = 0;
+
 /** The pixels a pair of neighbouring glyph pixels name: two bits, the left pixel's the high one. */
 const PAIR_ENTRIES = 4;
 
@@ -58,9 +62,9 @@ export function paintHud(renderer: SceneRenderer, buffers: VideoBuffers): void {
   for (const line of hudLines(renderer.hudShown)) {
     if ((line.ink & SPECIAL_TILE_COLOR_BIT) !== 0) {
       writeBars(picture, renderer.glyphs, line.tiles, line.place, [
-        renderer.paletteBackground,
-        renderer.paletteForegroundA,
-        renderer.paletteForegroundB,
+        SCENE_BACKGROUND_COLOR,
+        SCENE_FOREGROUND_A_COLOR,
+        SCENE_FOREGROUND_B_COLOR,
         line.ink & (SPECIAL_TILE_COLOR_BIT ^ LOW_NIBBLE_MASK),
       ]);
     } else {

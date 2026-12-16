@@ -20,7 +20,7 @@ import { SceneRenderer } from './rendering/scene/renderer.js';
 import { SceneFrames } from './rendering/scene/frame.js';
 import { SceneSetup } from './rendering/scene/setup.js';
 import { Match } from './session/match.js';
-import type { InvalidateTiles } from './rendering/tiles.js';
+import type { InvalidateTiles } from './rendering/scene/repaint-box.js';
 import type { GameHud } from './session/hud.js';
 import { ScreenLabels } from './ui/screen-labels.js';
 import type { PlayerSession } from './session/players.js';
