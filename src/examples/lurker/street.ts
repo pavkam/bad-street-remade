@@ -13,7 +13,6 @@ import type {
   StreetScenario,
 } from '../../game/streets/definition.js';
 import type { EncounterScene } from '../../game/streets/encounter.js';
-import { percent } from '../../game/streets/progress.js';
 import type { ScriptSequence } from '../../game/scripting.js';
 import { BRICK_ROWHOUSES } from '../../scenarios/sceneries.js';
 import {
@@ -48,10 +47,10 @@ function lurkerStreet(id: number, nextId: number): StreetDefinition {
 }
 
 const landmarks = {
-  first: { name: 'First lurker', at: percent(20) },
-  second: { name: 'Second lurker pair', at: percent(45) },
-  restartFight: { name: 'Restart fight', at: percent(60) },
-  last: { name: 'Last lurkers', at: percent(85) },
+  first: { name: 'First lurker', at: { percent: 20 } },
+  second: { name: 'Second lurker pair', at: { percent: 45 } },
+  restartFight: { name: 'Restart fight', at: { percent: 60 } },
+  last: { name: 'Last lurkers', at: { percent: 85 } },
 } as const satisfies Record<string, StreetLandmark>;
 
 /** The street's scenario, for a Lurker family (the pictures it needs are decoded by the caller). */

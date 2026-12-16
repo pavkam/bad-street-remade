@@ -72,6 +72,7 @@ const parameters = {
     /** The knocked-back victim flies back, and the one pushed away is pushed on: shifts per update. */
     knockback: { backShift: -2, awayShift: 6 },
     /** The player's fall to the ground: the height gained (negative is a drop) in each update of the arc. */
+    // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per update
     fall: { backRise: [16, 8, 5], seatedArc: [3, 1, 0, -1, -3, -5, -8, -16] },
   },
 
