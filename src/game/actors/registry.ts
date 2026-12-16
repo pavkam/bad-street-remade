@@ -54,6 +54,11 @@ export class ActorRoster {
     this.instances.clear();
   }
 
+  /** The actor of an entity: the one its slot holds, made when the slot has none yet. */
+  of(entity: Entity): Actor {
+    return this.create(entity.slot);
+  }
+
   create(slot: number): Actor {
     const current = this.instances.get(slot);
 

@@ -69,7 +69,7 @@ for (const [change, different] of [
         stageFrame = frame;
 
         if (change === 'actor position' && frame === opening.frames) {
-          entities.items[entities.playerEntitySlot].x++;
+          entities.player.x++;
         }
       },
     );

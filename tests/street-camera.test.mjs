@@ -148,7 +148,7 @@ for (const level of [1, 6]) {
 
 test('camera speed requests retain both hysteresis bands and apply whole-column pulses', () => {
   const game = new GameComponents();
-  const player = game.entities.items[game.entities.playerEntitySlot];
+  const player = game.entities.player;
   const observed = [];
 
   for (const x of [187, 188, 189, 190, 190, 204, 205, 205, 203, 202, 188, 187, 255, 256, 0, 0]) {

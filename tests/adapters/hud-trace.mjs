@@ -88,7 +88,7 @@ export function traceHud() {
 
   // Three live actors: the player and two fighters to follow.
   for (const [slot, role] of [
-    [entities.playerEntitySlot, 1],
+    [entities.player.slot, 1],
     [1, 2],
     [2, 3],
   ]) {
@@ -96,7 +96,7 @@ export function traceHud() {
     entities.items[slot].assetVariant = 0;
   }
 
-  const player = entities.items[entities.playerEntitySlot];
+  const player = entities.player;
 
   for (const health of [10, 7, 0, 11, 255, 3]) {
     player.health = health;
@@ -108,7 +108,7 @@ export function traceHud() {
   note('opponent cleared');
   const opponents = entities.items
     .map((entity, slot) => [entity, slot])
-    .filter(([entity, slot]) => entity.role !== undefined && slot !== entities.playerEntitySlot);
+    .filter(([entity]) => entity.role !== undefined && entity !== entities.player);
 
   for (const [index, [entity, slot]] of opponents.slice(0, 2).entries()) {
     hud.opponentSlot = slot;

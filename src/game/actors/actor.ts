@@ -292,7 +292,7 @@ export abstract class Actor {
     created.actionMode = Interruption.ByNothing;
     created.actionLockTicks = NEW_ACTOR_LOCK_FRAMES;
     created.direction = this.state.direction;
-    this.game.actors.create(free.slot).linkedTo(this.state);
+    this.game.actors.of(created).linkedTo(this.state);
     created.motion.updatesLeft = this.state.motion.updatesLeft;
     created.motion.speed = this.state.motion.speed;
     const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;
@@ -307,7 +307,7 @@ export abstract class Actor {
 
     created.x = worldCoordinate(this.state.x + signed);
     created.y = wrapPage(this.state.y + spawn.yOffset);
-    this.game.actors.create(free.slot).control.linkedIdentity =
+    this.game.actors.of(created).control.linkedIdentity =
       this.control.lastSelection?.identity ?? null;
 
     return true;
@@ -324,8 +324,8 @@ export abstract class Actor {
 
     const linked = this.game.entities.slot(found.slot);
 
-    if (found.slot !== this.game.entities.playerEntitySlot) {
-      this.game.hud.opponentSlot = found.slot;
+    if (linked !== this.game.entities.player) {
+      this.game.hud.opponentSlot = linked.slot;
     }
 
     if (linked.role === EntityKind.Granny) {
@@ -335,12 +335,12 @@ export abstract class Actor {
     linked.blow.direction = this.state.direction;
     linked.blow.anchorShift = interaction.anchor ?? undefined;
     linked.blow.strikerAnchorX = wrapPage(this.state.x);
-    this.game.actors.create(found.slot).requestImpact(definition.action);
+    this.game.actors.of(linked).requestImpact(definition.action);
     linked.blow.by = definition;
-    this.game.actors.create(found.slot).linkedTo(this.state);
+    this.game.actors.of(linked).linkedTo(this.state);
     this.state.linkedState = LinkedState.Selected;
     this.state.target = linked;
-    this.game.actors.create(found.slot).control.linkedIdentity =
+    this.game.actors.of(linked).control.linkedIdentity =
       this.control.lastSelection?.identity ?? null;
 
     return true;
@@ -359,8 +359,8 @@ export abstract class Actor {
         continue;
       }
 
-      this.game.actors.create(other.slot).requestSignal(signal);
-      this.game.actors.create(other.slot).linkedTo(this.state);
+      this.game.actors.of(other).requestSignal(signal);
+      this.game.actors.of(other).linkedTo(this.state);
     }
 
     this.state.linkedState = LinkedState.Active;
@@ -477,10 +477,10 @@ export abstract class Actor {
    * stretch. Whether any play strikes from there is not established, so both stay as they are.
    */
   setPlayerAttackerHeading(): void {
-    const player = this.game.entities.playerEntitySlot;
+    const { player } = this.game.entities;
 
-    this.game.entities.slot(player).blow.direction =
-      this.state.seen.projectedX < this.game.entities.slot(player).seen.projectedX
+    player.blow.direction =
+      this.state.seen.projectedX < player.seen.projectedX
         ? ActorDirection.Right
         : ActorDirection.Left;
   }

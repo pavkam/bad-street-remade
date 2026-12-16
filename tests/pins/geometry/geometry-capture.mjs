@@ -78,7 +78,6 @@ function randomizeEntities(game, random) {
   entities.actorsMovedSincePicture = random(2) === 1;
   // The player stands in the first slot; the draw stays so every other fed value is as it was recorded.
   random(5);
-  entities.playerEntitySlot = 0;
   entities.playerAnchorAtSnapshot = pick(random, [0, 24]);
   // The pin gives the original's four lane baselines random values; a variant's ground row is then
   // the baseline of its recorded lane a band lower (the game's variants hang a set height above the street line).

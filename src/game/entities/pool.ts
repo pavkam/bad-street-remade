@@ -2,7 +2,7 @@ import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js'
 import { EntityKind } from './kinds.js';
 import { Interruption, LinkedState } from '../actors/action.js';
 import { ActorDirection, BoundaryMode, Facing, type MotionUpdates } from './motion-rules.js';
-import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
+import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS, PLAYER_SLOT } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
 import { GameParameters } from '../parameters.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
@@ -277,7 +277,6 @@ export class EntityPool {
     previousArtwork: ArtworkVariant.TallLeft,
   }));
 
-  playerEntitySlot = 0;
   /** Updates left until the next timeout step (`GameParameters.entities.timeoutStepUpdates`). */
   timeoutPrescaler: number = GameParameters.entities.timeoutStepUpdates;
 
@@ -303,9 +302,9 @@ export class EntityPool {
     return requiredAt(this.items, index);
   }
 
-  /** The player's entity. */
+  /** The player's entity: the first slot (`PLAYER_SLOT`). */
   get player(): Entity {
-    return this.slot(this.playerEntitySlot);
+    return this.slot(PLAYER_SLOT);
   }
 
   /**
@@ -331,7 +330,7 @@ export class EntityPool {
   /** The entities in use that are not the player, in the same order. */
   *enemies(): Generator<Entity> {
     for (const entity of this.inUse()) {
-      if (entity.slot !== this.playerEntitySlot) {
+      if (entity !== this.player) {
         yield entity;
       }
     }

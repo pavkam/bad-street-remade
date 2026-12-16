@@ -2,7 +2,6 @@ import { moves } from './bomb-moves.js';
 import { type ActionSelection, ActorSignal, Impact, Interruption } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
-import { requiredAt } from '../../encoding.js';
 
 /**
  * The scalper's bomb. It fuses and explodes where it lands, and when the player's grab reaches it
@@ -63,9 +62,6 @@ export class BombActor extends EffectActor {
   }
 
   copyPlayerMotionDirection(): void {
-    this.state.direction = requiredAt(
-      this.game.entities.items,
-      this.game.entities.playerEntitySlot,
-    ).direction;
+    this.state.direction = this.game.entities.player.direction;
   }
 }

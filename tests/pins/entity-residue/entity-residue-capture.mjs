@@ -60,7 +60,6 @@ export function captureEntityResidue() {
     pool.entities.timeoutPrescaler = [3, 1, 2, 16, 1 + random(16)][random(5)];
     // The player stands in the first slot; the draw stays so every other fed value is as it was recorded.
     random(5);
-    pool.entities.playerEntitySlot = 0;
 
     recordedRoles.length = 0;
 

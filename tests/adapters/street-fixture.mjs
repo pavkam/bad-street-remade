@@ -52,7 +52,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
     for (let slot = 0; slot < game.entities.items.length; slot++) {
       const actor = game.entities.items[slot];
 
-      if (slot === game.entities.playerEntitySlot || actor.role === undefined) {
+      if (actor === game.entities.player || actor.role === undefined) {
         continue;
       }
 
