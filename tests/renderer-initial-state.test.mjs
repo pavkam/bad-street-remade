@@ -4,11 +4,21 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
+import { ownerRecords } from './pins/asset-allocation/owner-cells.mjs';
 
 // The starting values of the scene renderer, captured before they moved from a defaults table
 // into the renderer's own field initialisers.
 const initial = () => {
-  const fields = { ...new GameComponents().renderer };
+  const game = new GameComponents();
+  const fields = { ...game.renderer };
+
+  // The edge mask was eight owner records; the pin adapter plays them.
+  delete fields.edgeMask;
+  fields.ownerCells = ownerRecords(game).map(({ savedOwner, owner, tile }) => ({
+    savedOwner,
+    owner,
+    tile,
+  }));
 
   // Owners, the collaborators it draws through and the per-profile scroll rows are not starting values.
   for (const name of ['parts', 'rows', 'street']) {
