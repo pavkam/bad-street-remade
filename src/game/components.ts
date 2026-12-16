@@ -5,6 +5,7 @@ import type { PurseBonus } from './actors/granny/purse-bonus.js';
 import { type ActorFamily, FAMILIES } from './actors/families.js';
 import type { ActorSpawn } from './entities/entry.js';
 import { GameInput } from './input/controls.js';
+import { CueBook } from './audio/cue-book.js';
 import { ScorePlayer } from './audio/score-player.js';
 import { EntityPool } from './entities/pool.js';
 import { EntityAssets } from './entities/assets.js';
@@ -127,7 +128,7 @@ export class GameComponents {
     this.spawns = this.cast.spawns;
     this.actorClasses = this.cast.actorClasses;
     // The session's own parts: each takes only what it uses, built in dependency order.
-    this.audio = new ScorePlayer();
+    this.audio = new ScorePlayer(new CueBook(this.cast.sounds.cues, this.cast.sounds.instruments));
     this.speaker = this.audio.speaker;
     this.input = new GameInput({ randomInteger: this.randomInteger });
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });

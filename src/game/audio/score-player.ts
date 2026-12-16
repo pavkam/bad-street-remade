@@ -5,8 +5,9 @@ import {
   type ScoreInstruments,
   soundCue,
 } from './music.js';
-import { CUE_PRIORITIES, SoundCueId } from './sound-cues.js';
-import { requiredAt, requiredNamed } from '../encoding.js';
+import { CueBook } from './cue-book.js';
+import { SoundCueId } from './sound-cues.js';
+import { requiredAt } from '../encoding.js';
 import { PlayingPart, type VoiceSignal } from './part.js';
 import { type GameSpeaker, SpeakerMixer } from './speaker.js';
 
@@ -157,11 +158,10 @@ function newSignal(): VoiceSignal {
   return { frequencyHz: 0, triggered: false };
 }
 
-function priorityOf(cue: SoundCueId): number {
-  return requiredNamed(CUE_PRIORITIES, cue);
-}
-
 export class ScorePlayer {
+  /** @param book The cues the game can play: the shipped ones and the ones its families bring. */
+  constructor(private readonly book: CueBook = new CueBook()) {}
+
   /** The cue being played (the street theme between effects); silence until the title starts it. */
   private current: SoundCueId = SoundCueId.Silence;
   /** The cue whose voices have been started; silence forces the next step to start `current` afresh. */
@@ -188,7 +188,7 @@ export class ScorePlayer {
 
   /** Asks for an effect: it starts from its beginning only when its priority is above the cue playing. */
   play(cue: SoundCueId): void {
-    if (priorityOf(cue) > priorityOf(this.current)) {
+    if (this.book.place(cue) > this.book.place(this.current)) {
       this.current = cue;
       this.started = SoundCueId.Silence;
     }
@@ -232,8 +232,8 @@ export class ScorePlayer {
   }
 
   /**
-   * The music's step: after an effect it waits out its resume delay, then restarts the theme and fades
-   * the delay back up. False while the delay holds the music back.
+   * The music's step: after an effect the theme is held back for its wait, then restarts (and the wait
+   * grows back, see `ThemeWait`). False while it is held back.
    */
   private resumeMusic(cue: SoundCueId): boolean {
     if (this.started !== cue) {
@@ -260,7 +260,7 @@ export class ScorePlayer {
 
     this.started = cue;
     this.quietVoices();
-    const effect = soundCue(cue);
+    const effect = this.book.score(cue);
 
     for (const [voice, part] of effect.parts.entries()) {
       // A cue's part count is its own data, so this index is checked.
@@ -284,7 +284,7 @@ export class ScorePlayer {
       const part = parts[voice];
 
       hadActivePart ||= part.active;
-      part.advance(SCORE_INSTRUMENTS, leadTrack, this.signals[voice]);
+      part.advance(this.book.instruments, leadTrack, this.signals[voice]);
       stillPlaying ||= part.active;
     }
 

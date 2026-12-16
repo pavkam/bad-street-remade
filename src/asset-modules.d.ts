@@ -4,6 +4,8 @@ type BuiltArtwork = import('./resources.js').BuiltArtwork;
 
 type BuiltFamilyPictures = import('./resources.js').BuiltFamilyPictures;
 
+type BuiltSounds = import('./game/audio/cue-book.js').BuiltSounds;
+
 declare module 'badstr:artwork' {
   /** Every picture the game ships, decoded when the game is built (tools/shipped-artwork.mjs). */
   const artwork: BuiltArtwork;
@@ -16,4 +18,11 @@ declare module 'badstr:pictures:*' {
   const pictures: BuiltFamilyPictures;
 
   export default pictures;
+}
+
+declare module 'badstr:sounds:*' {
+  /** The cues and instruments of a family's folder, compiled when the page is built (`soundFolder` in tools/sound-folder.mjs). */
+  const sounds: BuiltSounds;
+
+  export default sounds;
 }
