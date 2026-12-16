@@ -1,13 +1,14 @@
 import { GameParameters } from '../parameters.js';
 import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
 import { fontTiles, GlyphTile } from '../ui/font.js';
+import { hudInk } from '../ui/hud-layout.js';
 import { NAME_LENGTH, NameEntry } from './name-entry.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { highScoreTable, screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import type { FlowStep, PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
-import { compareScores, type Score, scoreFromPoints } from './score-value.js';
+import { compareScores, type Score, SCORE_PLACES, scoreFromPoints } from './score-value.js';
 import {
   drawScore,
   drawScreenText,
@@ -16,9 +17,12 @@ import {
 } from '../rendering/tiles.js';
 
 const BLANK_NAME = ' '.repeat(NAME_LENGTH);
-/** The finished name's row is highlighted across this many tiles after its first one, in ink 7. */
-const HIGHLIGHT_LAST_TILE = 20;
-const HIGHLIGHT_INK = 7;
+/**
+ * The finished name's row is highlighted from the rank number to the last digit of the points: this
+ * many tiles after the first one.
+ */
+const HIGHLIGHT_LAST_TILE =
+  highScoreTable.pointsColumn + SCORE_PLACES - 1 - highScoreTable.rankColumn;
 
 export interface HighScoreServices {
   renderFrame(): Promise<void>;
@@ -183,7 +187,7 @@ export class HighScores {
     const highlight = this.highlightCellOf(typing.rank);
 
     for (let tile = HIGHLIGHT_LAST_TILE; tile >= 0; tile--) {
-      this.game.renderer.overlayTiles[highlight + tile] = HIGHLIGHT_INK;
+      this.game.renderer.overlayTiles[highlight + tile] = hudInk.text;
     }
   }
 

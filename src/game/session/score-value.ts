@@ -26,7 +26,8 @@ const PLACE_BASE = 16;
 const LARGEST_DECIMAL_PLACE = 9;
 /** The decimal adjust of a place that passed nine: the six values from ten to fifteen. */
 const DECIMAL_ADJUST = 6;
-const SCORE_PLACES = 6;
+/** A score is six decimal places. */
+export const SCORE_PLACES = 6;
 /** Places counted from the ones place, which is the last of the six. */
 const HUNDREDS_PLACE = 2;
 const THOUSANDS_PLACE = 3;
