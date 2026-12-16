@@ -162,6 +162,7 @@ Use Node.js 22.18 or later in the 22.x series and run `npm ci` first.
 | Only the controller replays                                 | `npm run test:scenes`                                                                                                                                                                                                                                                  | Built `dist` (the command builds)                                          |
 | Coverage matrix drift                                       | `node tests/replays/coverage-matrix.mjs --write` regenerates it; the test fails on drift                                                                                                                                                                               | —                                                                          |
 | Candidate against the frozen original (before queueing)     | `npm run verify:candidate`                                                                                                                                                                                                                                             | Built `dist`, the tag fetched                                              |
+| Steps against a prepared checkout of the tag alone          | `npm run prepare:archive -- <directory>` once, then `npm run verify:archive -- --archive <directory>` (about a minute)                                                                                                                                                 |
 | Whole original comparison                                   | `git fetch origin tag dos-verification-v1` then `npm run verify:reference`                                                                                                                                                                                             | Git, Python 3 with venv and pip, network for the tag's locked dependencies |
 | Instruction oracle only                                     | `npm run test:original`                                                                                                                                                                                                                                                | the same                                                                   |
 | Shipped page in Chromium                                    | `npx playwright install chromium --only-shell` then `npm run test:e2e:browser`                                                                                                                                                                                         | Playwright 1.66.0 Chromium headless shell                                  |
@@ -174,6 +175,12 @@ and first entries from the tag's files (nothing is installed there), and replays
 against the frozen observations. It needs no lock, no Python and takes a few minutes; run it on the exact head
 before queueing a reference run (a first entry the candidate does not honour fails within seconds). It does
 not re-record the original.
+
+`npm run prepare:archive -- <directory>` makes a prepared archive: a clone of the tag whose revision and seven original
+files are checked, with its packages installed and the reference built. `npm run verify:archive -- --archive <directory>`
+builds this tree and runs, against that archive, the title and splash pixels, the street camera and its artwork, the street
+hit cues and end gates, the high-score name entry (recorded again and equal to `tests/fixtures/name-entry.json`) and both cue recordings (all 23 cues, every phrasing step): the steps `verify:reference` runs
+first, from the same list (`tools/reference/archive.mjs`), so that a tool fault shows before the long replays.
 
 `npm run verify:reference` builds two temporary copies with their own lockfiles (the working tree
 including local edits, and the tag), runs the archived suite and the x86 recorder, compares the candidate

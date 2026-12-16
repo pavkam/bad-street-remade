@@ -12,6 +12,32 @@ class BehaviorScript extends Script {
   }
 }
 
+/**
+ * The passes of a counted stretch of one action: `const barks = this.countedPasses(move.barks);`, then
+ * `do { ... } while (barks.another());`. RULE (the original's loop tests after its second pass, so a
+ * counted stretch never runs fewer than two passes): fewer than two is an error, not a second pass.
+ */
+export class PassCount {
+  private passesDone = 0;
+
+  constructor(private readonly passes: number) {
+    if (!Number.isInteger(passes) || passes < LEAST_PASSES) {
+      throw new RangeError(
+        `A counted stretch runs at least ${String(LEAST_PASSES)} passes, not ${String(passes)}`,
+      );
+    }
+  }
+
+  /** Called after each pass: whether another follows. */
+  another(): boolean {
+    this.passesDone++;
+
+    return this.passesDone < this.passes;
+  }
+}
+
+const LEAST_PASSES = 2;
+
 /** A running action that was set aside: where its script had got to. */
 interface SuspendedAction {
   readonly sequence: Script;
@@ -160,15 +186,23 @@ export class ActionScript {
 
   /**
    * Whether another pass of a counted stretch follows, after `passes` passes in all. The count is one
-   * per actor, shared by every stretch it runs, and only a new selection (begin) starts it again: a
+   * per actor, carried from stretch to stretch, and only a new selection (begin) starts it again: a
    * reaction that replaces the action in the middle of a count does not, so the next stretch carries
    * on with what is left. The original does the same, and the shipped moves depend on it: the
    * granny's patrol laps are used up by the shakes, hovers and turns inside its reward check; the
    * gorilla's throws leave their count to its retreat walks; the scalper's player encounter, which a
-   * reaction starts, finishes the walks its patrol had begun. A new enemy should count its own passes
-   * with an ordinary `for` loop and not use this.
+   * reaction starts, finishes the walks its patrol had begun.
+   *
+   * A stretch that an interruption can set aside and take up again also needs it, because the
+   * interrupting selection starts the count again and the resumed stretch then counts from its start
+   * (more passes than it had left): the mafioso's strikes and retreat walks, which the player's jump
+   * sets aside (`briefInterruption`, which resumes). A count local to the stretch would carry on where
+   * it was. The trace over the tapes found none of these stretches taken up again, so it missed
+   * it; the pins that play it do (actor lifecycle street 4 entry 0 seed 5 and the two-player
+   * alternation digest).
+   * A stretch that starts fresh and that nothing takes up again counts with `countedPasses`.
    */
-  sharedCountLeft(passes: number): boolean {
+  carriedCountLeft(passes: number): boolean {
     // The count is stored as the passes after the first two (the first call sets it, true).
     if (!this.repetition) {
       this.repetition = { remaining: passes - 2 };

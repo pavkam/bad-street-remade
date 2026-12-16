@@ -10,6 +10,7 @@ import type { GameInput } from '../input/controls.js';
 import type { PlayerScore } from '../session/score.js';
 import type { PlayerSession } from '../session/players.js';
 import type { StreetRegistry } from '../streets/registry.js';
+import type { KnownNames } from './names.js';
 import type { ActorRoster } from './registry.js';
 import type { PurseBonus } from './granny/purse-bonus.js';
 import type { EntityRoleDefinition } from './families.js';
@@ -27,6 +28,8 @@ export interface ActorContext {
   readonly roles: Readonly<Record<EntityKind, EntityRoleDefinition>>;
   /** The pose sheet of every kind, and which kind each pose belongs to. */
   readonly sheets: ActorSheets;
+  /** The impacts, signals and behaviours in use: the shipped ones and the families'. */
+  readonly names: KnownNames;
   /** Hit reach, by interaction id. */
   readonly interactions: Readonly<Record<InteractionId, InteractionDefinition>>;
   /** The five entity slots. */

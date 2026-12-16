@@ -1,6 +1,7 @@
 import { GameParameters } from '../parameters.js';
 import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
-import { fontTiles, GlyphTile, isTypedNameCharacter } from '../ui/font.js';
+import { fontTiles, GlyphTile } from '../ui/font.js';
+import { NAME_LENGTH, NameEntry } from './name-entry.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { highScoreTable, screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
@@ -14,15 +15,6 @@ import {
   writePrimaryTile,
 } from '../rendering/tiles.js';
 
-/** The key that erases the last typed character. */
-const ERASE_KEY = '\b';
-/**
- * The keys that end the name early: Enter and the '1' key (the menu's one-player key, which the
- * original's key test also accepts here).
- */
-const END_ENTRY_KEYS: ReadonlySet<string> = new Set(['\r', '1']);
-/** Characters in a high-score name. */
-const NAME_LENGTH = 3;
 const BLANK_NAME = ' '.repeat(NAME_LENGTH);
 /** The finished name's row is highlighted across this many tiles after its first one, in ink 7. */
 const HIGHLIGHT_LAST_TILE = 20;
@@ -69,18 +61,6 @@ function startingHighScores(): HighScoreEntry[] {
   return [...ranked, { score: scoreFromPoints(0), name: BLANK_NAME }];
 }
 
-/** The cell a name is being typed into, and what its blinking cursor currently shows. */
-interface NameCursor {
-  rank: number;
-  position: number;
-  shown: 'underscore' | 'blank';
-}
-
-/** `name` with the character at `position` replaced. */
-function withCharacter(name: string, position: number, character: string): string {
-  return name.slice(0, position) + character + name.slice(position + 1);
-}
-
 /** What the high-score table needs of the game: the players, input and the overlay tiles. */
 export type HighScoresContext = TileContext &
   ScreenTextContext & {
@@ -90,12 +70,8 @@ export type HighScoresContext = TileContext &
 
 /** The high-score table: ranking a new score, entering its name and drawing the table. */
 export class HighScores {
-  highScoreNameCursor = 0;
-  /** The name cell being typed into; undefined unless a name is being entered. */
-  nameCursor: NameCursor | undefined;
-
-  /** Polls since the last key during name entry; undefined until a name is entered. */
-  idlePolls: number | undefined;
+  /** The name being typed; undefined unless one is being entered. */
+  nameEntry: NameEntry | undefined;
   entries: HighScoreEntry[] = startingHighScores();
 
   /** The best score, which the HUD shows beside the players' scores. */
@@ -105,7 +81,6 @@ export class HighScores {
 
   /** Whether the next blink shows the underscore; the phase carries over between cells. */
   cursorBlinkedOn = false;
-  highlightCell = 0;
   constructor(private readonly game: HighScoresContext) {}
   drawHighScoreTable(): void {
     drawScreenText(this.game, screenText.highScoreTitle);
@@ -119,11 +94,11 @@ export class HighScores {
       drawScore(this.game, rowStart + highScoreTable.rankColumn, rankNumber);
 
       const nameTiles = fontTiles(entry.name);
-      const cursor = this.nameCursor;
+      const typing = this.nameEntry;
 
-      if (cursor?.rank === rank && cursor.position < NAME_LENGTH) {
-        nameTiles[cursor.position] =
-          cursor.shown === 'underscore' ? GlyphTile.underscore : GlyphTile.blank;
+      if (typing?.rank === rank && typing.letters < NAME_LENGTH) {
+        nameTiles[typing.letters] =
+          typing.shown === 'underscore' ? GlyphTile.underscore : GlyphTile.blank;
       }
 
       for (const [character, tile] of nameTiles.entries()) {
@@ -138,8 +113,8 @@ export class HighScores {
     await services.renderFrame();
     this.cursorBlinkedOn = !this.cursorBlinkedOn;
 
-    if (this.nameCursor) {
-      this.nameCursor.shown = this.cursorBlinkedOn ? 'underscore' : 'blank';
+    if (this.nameEntry) {
+      this.nameEntry.shown = this.cursorBlinkedOn ? 'underscore' : 'blank';
     }
 
     this.drawHighScoreTable();
@@ -152,105 +127,69 @@ export class HighScores {
     } while (services.pollKey() !== undefined);
   }
 
-  async collectHighScoreName(rank: number, services: HighScoreServices): Promise<void> {
-    // The rank comes from `insertHighScore` (below the table's rows), so the entry exists.
-    const entry = requiredAt(this.entries, rank);
+  /** Takes the name for the row at `rank` from the keys, until Enter, fire or the idle limit; the finished entry. */
+  async collectHighScoreName(rank: number, services: HighScoreServices): Promise<NameEntry> {
+    // The rank comes from `insertHighScore` (below the table's rows), so the row exists.
+    const typing = new NameEntry(rank, requiredAt(this.entries, rank));
 
-    this.highScoreNameCursor = 0;
-    this.idlePolls = 0;
-    let finished = false;
+    this.nameEntry = typing;
+    this.drawCursor(typing);
+    await this.blinkUntilKeysReleased(services);
 
-    while (!finished) {
-      this.nameCursor = { rank, position: this.highScoreNameCursor, shown: 'blank' };
-      this.drawHighScoreTable();
-      await this.blinkUntilKeysReleased(services);
-
-      for (;;) {
-        this.idlePolls++;
-
-        // The name is taken as typed once the player has been idle this long; any key restarts the wait.
-        if (this.idlePolls === GameParameters.highScores.nameEntryIdlePolls) {
-          finished = true;
-          break;
-        }
-
-        if (services.readFire()) {
-          finished = true;
-          break;
-        }
-
-        await this.blinkHighScoreNameEntry(services);
-        const key = services.readNameKey();
-
-        if (key === undefined) {
-          continue;
-        }
-
-        this.idlePolls = 0;
-        const typed = this.typeNameKey(entry, key);
-
-        if (typed === 'ignored') {
-          // A key that changes nothing still restarts the wait, and is waited out like any other.
-          await this.blinkUntilKeysReleased(services);
-          continue;
-        }
-
-        finished = typed === 'finished';
+    // The name is taken as typed once the player has been idle this long; any key restarts the wait.
+    while (++typing.idlePolls !== GameParameters.highScores.nameEntryIdlePolls) {
+      if (services.readFire()) {
         break;
       }
-    }
 
-    this.finishName(entry);
-  }
+      await this.blinkHighScoreNameEntry(services);
+      const key = services.readNameKey();
 
-  /**
-   * Apply one key to the name being entered. 'edited' redraws the cursor, 'finished' ends the entry
-   * and 'ignored' keeps polling. The cursor position is the number of letters typed.
-   */
-  private typeNameKey(entry: HighScoreEntry, key: string): 'ignored' | 'edited' | 'finished' {
-    if (key === ERASE_KEY) {
-      if (this.highScoreNameCursor === 0) {
-        return 'ignored';
+      if (key === undefined) {
+        continue;
       }
 
-      this.highScoreNameCursor--;
-      entry.name = withCharacter(entry.name, this.highScoreNameCursor, ' ');
+      typing.idlePolls = 0;
+      const result = typing.press(key);
 
-      return 'edited';
+      if (result === 'finished') {
+        break;
+      }
+
+      // The original redraws the cursor after an edit only; a key that changed nothing is just waited out.
+      if (result === 'edited') {
+        this.drawCursor(typing);
+      }
+
+      await this.blinkUntilKeysReleased(services);
     }
 
-    if (END_ENTRY_KEYS.has(key)) {
-      return 'finished';
-    }
+    this.finishName(typing);
 
-    // Only the keys `isTypedNameCharacter` accepts are typed; lowercase is not folded to capitals.
-    if (key.length !== 1 || !isTypedNameCharacter(key)) {
-      return 'ignored';
-    }
-
-    if (this.highScoreNameCursor < NAME_LENGTH) {
-      entry.name = withCharacter(entry.name, this.highScoreNameCursor, key);
-      this.highScoreNameCursor++;
-    }
-
-    return 'edited';
+    return typing;
   }
 
-  /** Mark the end of a short name ('?' when empty), remove the cursor and highlight the row. */
-  private finishName(entry: HighScoreEntry): void {
-    const count = this.highScoreNameCursor;
-
-    if (count < NAME_LENGTH) {
-      entry.name = withCharacter(entry.name, count, count === 0 ? '?' : ' ');
-    }
-
-    this.nameCursor = undefined;
+  /** The table with the cursor's cell blank, as after an edit. */
+  private drawCursor(typing: NameEntry): void {
+    typing.shown = 'blank';
     this.drawHighScoreTable();
-    const highlight = this.highlightCell;
+  }
+
+  /** Mark the end of a short name, remove the cursor and highlight the row. */
+  private finishName(typing: NameEntry): void {
+    typing.finish();
+    this.nameEntry = undefined;
+    this.drawHighScoreTable();
+    const highlight = this.highlightCellOf(typing.rank);
 
     for (let tile = HIGHLIGHT_LAST_TILE; tile >= 0; tile--) {
       this.game.renderer.overlayTiles[highlight + tile] = HIGHLIGHT_INK;
     }
+  }
+
+  /** The first tile of the table row at `rank`: the rank number, which the highlight starts from. */
+  private highlightCellOf(rank: number): number {
+    return (highScoreTable.firstRow + rank) * TileGrid.Columns + highScoreTable.rankColumn;
   }
 
   /** The whole high-score screen: ranks the finished game's score, takes a name for it if it ranks, and shows the table. */
@@ -261,9 +200,6 @@ export class HighScores {
     services.loadScene(SCENE_BACKGROUND_COLOR);
     const playerScore = this.game.session.active.score;
 
-    this.highlightCell =
-      (highScoreTable.firstRow + highScoreTable.ranks) * TileGrid.Columns +
-      highScoreTable.rankColumn;
     this.drawHighScoreTable();
     const rank = this.moveUpPastLowerScores(playerScore);
     const inserted = rank !== highScoreTable.ranks;
@@ -285,8 +221,8 @@ export class HighScores {
   }
 
   /**
-   * The new score starts in the spare entry below the table and moves up past lower scores, taking
-   * the highlight with it. Returns its rank.
+   * The new score starts in the spare entry below the table and moves up past lower scores. Returns
+   * its rank.
    */
   private moveUpPastLowerScores(playerScore: Score): number {
     let rank: number = highScoreTable.ranks;
@@ -300,7 +236,6 @@ export class HighScores {
 
       this.entries[rank] = { score: previousEntry.score, name: previousEntry.name };
       rank--;
-      this.highlightCell -= TileGrid.Columns;
     }
 
     return rank;

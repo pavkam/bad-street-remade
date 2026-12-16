@@ -45,6 +45,27 @@ class PlayedStage {
     return this.withKind(kind).length > 0;
   }
 
+  /** The first entity of `kind` on the stage; an error naming the kind when there is none. */
+  first(kind) {
+    const entity = this.withKind(kind)[0];
+
+    if (entity === undefined) {
+      throw new RangeError(`No ${kind} on the stage`);
+    }
+
+    return entity;
+  }
+
+  /** Strike the first `kind` with `impact` (an `Impact` name): what a hit that reached it asks of it. */
+  blow(kind, impact) {
+    this.game.actors.get(this.entities.indexOf(this.first(kind))).requestImpact(impact);
+  }
+
+  /** Time the first `kind` out, as a street's `triggerEnemyTimeouts` does: it plays its timeout response. */
+  timeout(kind) {
+    this.first(kind).timedOut = true;
+  }
+
   /** Play `count` updates in the game's order: encounter, actions, geometry, sprite frames. */
   update(count = 1) {
     for (let n = 0; n < count; n++) {

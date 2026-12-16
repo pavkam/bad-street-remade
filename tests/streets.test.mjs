@@ -26,7 +26,7 @@ for (const definition of STREET_DEFINITIONS.filter((d) => !selected || d.id === 
     ? ['opening', 'second-encounter']
     : ['opening', 'second-encounter', 'final-encounter'];
 
-  test(`Level ${definition.id}: authored activation and restart entries`, () => {
+  test(`Street ${definition.id}: authored activation and restart entries`, () => {
     for (const [checkpoint, entry] of entries.entries()) {
       const game = new GameComponents();
 
@@ -45,14 +45,14 @@ for (const definition of STREET_DEFINITIONS.filter((d) => !selected || d.id === 
 
   for (const [checkpoint] of entries.entries()) {
     for (const scenario of ['ordinary', 'backpressure', 'allocation-results', 'wrapped-world']) {
-      test(`Level ${definition.id} checkpoint ${checkpoint}: complete schedule under ${scenario}`, () => {
+      test(`Street ${definition.id} checkpoint ${checkpoint}: complete schedule under ${scenario}`, () => {
         const current = scheduleFixture(definition.id, checkpoint, scenario);
 
         for (let tick = 0; tick < 960 && !current.game.stage.encounter.finished; tick++) {
           current.advance(tick);
         }
 
-        assert.equal(current.game.stage.encounter.finished, true, 'The level schedule completes');
+        assert.equal(current.game.stage.encounter.finished, true, 'The street schedule completes');
 
         if (scenario === 'backpressure') {
           assert.ok(current.stalled, 'Capacity stalls were exercised');

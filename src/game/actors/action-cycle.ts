@@ -12,7 +12,7 @@ export function prepareAction(actor: Actor): void {
   actor.state.actionLockTicks = Math.max(0, actor.state.actionLockTicks - 1);
   const request = actor.control.pending;
 
-  actor.control.requestPolicy = request?.policy ?? 'none';
+  actor.control.interruptRequested = request?.policy === 'interrupt';
   const mode = actor.state.actionMode;
 
   if (
@@ -22,8 +22,7 @@ export function prepareAction(actor: Actor): void {
   ) {
     // An actor that does not react to the request keeps it pending and leaves everything else as it is.
     if (request.selection) {
-      actor.control.desiredSelection = request.selection;
-      actor.control.immediate = true;
+      actor.control.next = { selection: request.selection, now: true };
       actor.state.frameDuration = 0;
       actor.state.frameStarted = false;
     }
@@ -32,20 +31,18 @@ export function prepareAction(actor: Actor): void {
   }
 
   actor.control.pending = null;
-  actor.control.desiredSelection = actor.defaultSelection;
-  actor.control.immediate = false;
+  actor.control.next = null;
 }
 
 function requestLifecycleAction(actor: Actor): void {
   if (isDepleted(actor.state.health)) {
-    if (actor.control.death === 'immediate' || actor.control.death === 'guarded') {
+    if (actor.control.death === 'immediate') {
       return;
     }
 
     const immediate = actor.state.actionMode < Interruption.ByNothing;
 
-    actor.control.desiredSelection = actor.deathResponse();
-    actor.control.immediate = immediate;
+    actor.control.next = { selection: actor.deathResponse(), now: immediate };
     actor.control.death = immediate ? 'immediate' : 'queued';
 
     if (immediate) {
@@ -53,7 +50,7 @@ function requestLifecycleAction(actor: Actor): void {
     }
   }
 
-  if (!actor.state.timedOut || actor.control.immediate) {
+  if (!actor.state.timedOut || actor.control.next?.now) {
     return;
   }
 
@@ -61,8 +58,7 @@ function requestLifecycleAction(actor: Actor): void {
     sameIdentity(actor.control.lastSelection?.identity, actor.defaultSelection.identity) &&
     actor.state.actionMode === Interruption.ByAnything;
 
-  actor.control.desiredSelection = actor.timeoutResponse();
-  actor.control.immediate = immediate;
+  actor.control.next = { selection: actor.timeoutResponse(), now: immediate };
 }
 
 function selectFacing(actor: Actor, selection: ActionSelection): void {
@@ -74,10 +70,11 @@ function startSelection(actor: Actor, selection: ActionSelection): boolean {
   if (
     isDepleted(actor.state.health) &&
     actor.state.actionMode < Interruption.ByNothing &&
-    actor.control.death !== 'immediate' &&
-    actor.control.death !== 'guarded'
+    actor.control.death !== 'immediate'
   ) {
-    actor.control.death = 'guarded';
+    // A depleted actor that may be interrupted dies instead of starting this action (the end of a combo
+    // refreshes into the next action after the health ran out): the death is chosen from here on.
+    actor.control.death = 'immediate';
 
     return false;
   }
@@ -97,11 +94,11 @@ export function beginAction(
   selection: ActionSelection,
   services: ActorServices,
 ): ActorUpdate {
-  actor.control.desiredSelection = selection;
-  actor.control.immediate = false;
+  // A value, not none: a refresh in this same update reads the selection just begun, not the default.
+  actor.control.next = { selection, now: false };
   actor.control.lastSelection = selection;
 
-  if (actor.control.requestPolicy === 'interrupt') {
+  if (actor.control.interruptRequested) {
     actor.setAsideAction();
     actor.control.resumeSelection = selection;
   }
@@ -157,8 +154,10 @@ export function advanceAnimation(actor: Actor, services: ActorServices): void {
   requestLifecycleAction(actor);
   let result: ActorUpdate;
 
-  if (actor.control.immediate) {
-    result = beginAction(actor, actor.control.desiredSelection ?? actor.defaultSelection, services);
+  const next = actor.control.next;
+
+  if (next?.now) {
+    result = beginAction(actor, next.selection, services);
   } else {
     actor.beforeFrame(services);
     result = actor.advance(services);

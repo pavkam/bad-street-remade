@@ -10,7 +10,7 @@ export class FattyActor extends CombatantActor {
       case SpawnBehavior.Default:
         return this.select(this.approach.bind(this), 'spawn:default');
       default:
-        throw new Error(`Unsupported initial behavior: ${mode}`);
+        return this.unknownStart(mode);
     }
   }
 
@@ -42,10 +42,12 @@ export class FattyActor extends CombatantActor {
     yield this.presentFrame(move.charge);
     this.setInterruption(Interruption.ByHitsOnly);
 
+    const bumps = this.countedPasses(move.bumps);
+
     do {
       yield this.presentFrame(move.bump);
       this.strike(move.hit);
-    } while (this.sharedCountLeft(move.bumps));
+    } while (bumps.another());
 
     this.setInterruption(Interruption.ByAnything);
     this.face('linked');

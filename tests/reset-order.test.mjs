@@ -1,12 +1,13 @@
 // No owner's reset reads another owner's state (traced on #743), so the resets can run in any order:
 // a game with dirty values in every owner ends in the same state after four different orders. The one
-// order that is kept anyway: the cast clears its actors before the entity records go.
+// order that is kept anyway: the roster clears its actors before the entity records go (inside its reset).
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 const RESETS = {
+  actors: (game) => game.actors.resetForNewSession(),
   cast: (game) => game.cast.resetForNewSession(),
   input: (game) => game.input.resetForNewSession(),
   session: (game) => game.match.resetForNewSession(),
@@ -98,8 +99,8 @@ test('the owners reset to the same state in any order', () => {
   const orders = [
     names,
     [...names].reverse(),
-    ['stage', 'renderer', 'cast', 'session', 'input', 'camera'],
-    ['session', 'camera', 'stage', 'cast', 'renderer', 'input'],
+    ['stage', 'renderer', 'cast', 'session', 'input', 'camera', 'actors'],
+    ['actors', 'session', 'camera', 'stage', 'cast', 'renderer', 'input'],
   ];
   const results = orders.map((order) => {
     const game = dirtyGame();

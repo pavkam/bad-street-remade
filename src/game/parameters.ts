@@ -20,9 +20,9 @@ const parameters = {
     minimumPenalizedSeconds: 30,
     /** Game updates in one second on the stage clock: a stage second is 17 frames (`units.ts`). */
     updatesPerClockSecond: 50,
-    /** The "STAGE n" message stays up this long. */
-    startMessageUpdates: 90,
-    /** The stage-complete banner stays up this long. */
+    /** The "STAGE n" message stays up this long: 25 frames (the original's wait at `0000:0c8a`, `MOV AL,0x4b`). */
+    startMessageUpdates: 75,
+    /** The stage-complete banner stays up this long (the original's wait at `0000:0bd2`, `AL=0x96`). */
     completeBannerUpdates: 150,
     /** The finished stage keeps running this long after its last opponent is gone. */
     clearDelayUpdates: 25,
@@ -204,7 +204,7 @@ const parameters = {
     nameEntryIdlePolls: 7968,
     /** The table stays up this long after a score that made it into the table. */
     rankedScoreWaits: 89,
-    /** ...and after one that did not. */
+    /** ...and after one that did not (the original's loop at `0000:242d`: a wait of `AL=3`, repeated `0x46` times). */
     unrankedScoreWaits: 70,
     /**
      * Each wait of the table lasts this many scene updates; a key or fire is checked between waits.
@@ -246,7 +246,7 @@ const parameters = {
      * reloads with this and runs down again, so a table left up ends the demo again after this many polls.
      */
     repeatDurationPolls: 255,
-    /** The demo's score table checks for a key this many times before the demo restarts. */
+    /** The demo's score table checks for a key this many times before the demo restarts (the original's loop at `0000:0721`: a wait of `AL=1`, repeated `0x64` times). */
     exitWaits: 100,
     /**
      * What the demo player does. A gesture holds its buttons for `polls` player-action polls (movement

@@ -1,14 +1,27 @@
+import { canRecoverFromLinkedAttack, hasLinkedAttackerMovedOn } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { skidAway } from './knockback.js';
 
+/** A hold that ends when the attacker may be left: finished as the move says, or at once once the attacker has moved on. */
+export function holdUntilLetGo(actor: CombatantActor, finish: () => ActorSequence): void {
+  actor.whenHoldEnds({
+    ends: canRecoverFromLinkedAttack,
+    movedOn: hasLinkedAttackerMovedOn,
+    finish,
+    recover: () => refreshAtOnce(actor),
+  });
+}
+
+function* refreshAtOnce(actor: CombatantActor): ActorSequence {
+  yield actor.refresh();
+}
+
 export function* heldStrikeReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.heldStrikeReaction;
 
-  actor.react('always', () => actor.linkedRecoveryReady(), {
-    create: () => finishHeldStrikeReaction(actor),
-  });
+  holdUntilLetGo(actor, () => finishHeldStrikeReaction(actor));
   actor.face('attacker');
   actor.nudge(move.pullShift);
   actor.alignLinkedAnchor(move.alignPose);

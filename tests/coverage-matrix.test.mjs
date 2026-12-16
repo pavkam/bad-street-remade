@@ -52,25 +52,25 @@ test('no recorded observation or random tape lacks a registered tape', () => {
   }
 });
 
-test('every level has opening and ending coverage in both profiles', () => {
+test('every street has opening and ending coverage in both profiles', () => {
   const table = matrix();
 
   for (const category of ['opening', 'ending']) {
     for (const [level, cells] of Object.entries(table[category])) {
       for (const [profile, ids] of Object.entries(cells)) {
-        assert.ok(ids.length > 0, `level ${level} ${profile} has no ${category} tape`);
+        assert.ok(ids.length > 0, `street ${level} ${profile} has no ${category} tape`);
       }
     }
   }
 });
 
-test('every level has an input-only clear', () => {
+test('every street has an input-only clear', () => {
   const clear = matrix()['input-only'];
   const gaps = Object.entries(clear)
     .filter(([, cells]) => cells.cga.length === 0 || cells.ega.length === 0)
     .map(([level]) => Number(level));
 
-  // A level joins this list only while its clear is missing; none is open now (Level 9's clear loses one life).
+  // A street joins this list only while its clear is missing; none is open now (street 9's clear loses one life).
   assert.deepEqual(gaps, []);
   assert.equal(categories.length, Object.keys(matrix()).length);
 });

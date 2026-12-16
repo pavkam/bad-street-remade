@@ -10,9 +10,11 @@ import { MOVEMENT_MOVES } from '../shared/movement-moves.js';
 export function* timedRemoval(actor: CombatantActor): ActorSequence {
   const move = EFFECT_MOVES.timedRemoval;
 
+  const rests = actor.countedPasses(move.rests);
+
   do {
     yield actor.presentFrame(move.lieStill);
-  } while (actor.sharedCountLeft(move.rests));
+  } while (rests.another());
 
   yield actor.remove();
 }

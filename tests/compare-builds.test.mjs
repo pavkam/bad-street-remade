@@ -9,6 +9,15 @@ import test from 'node:test';
 // do. Two builds are made from this one (a copy of dist and the stage adapter) and one of them is
 // mutated where the actors save and restore the artwork of a transformed actor, a step the recorded
 // replays and the hand-written pins do not reach.
+//
+// Seeds: each seed is 46 scenarios (about 4.5 s). Measured on the build of the day, seed 1 alone shows
+// the first mutation in 28 of its 46 scenarios (from update 32) and the second in 31 (from update 29),
+// so two seeds, one to spare. The unit factor differs at update 0 in all 46 of seed 1, so two seeds
+// again. Two copies of one build get three seeds: the seed picks the player's column from three and
+// the side from two, and three seeds play every column.
+const MUTATION_SEEDS = 2;
+const AGREEMENT_SEEDS = 3;
+const UNIT_SEEDS = 2;
 const root = new URL('../', import.meta.url).pathname;
 const TRANSFORM = 'dist/game/actors/combat/transform.js';
 
@@ -17,7 +26,7 @@ function copyOfBuild(directory) {
   cpSync(join(root, 'tests/adapters'), join(directory, 'tests/adapters'), { recursive: true });
 }
 
-function compare(oldBuild, newBuild, ...more) {
+function compare(oldBuild, newBuild, seeds, ...more) {
   return spawnSync(
     'node',
     [
@@ -25,7 +34,7 @@ function compare(oldBuild, newBuild, ...more) {
       oldBuild,
       newBuild,
       '--seeds',
-      '10',
+      String(seeds),
       '--skip-spawns',
       ...more,
     ],
@@ -60,7 +69,7 @@ test('compare-builds finds no difference between two copies of one build', () =>
   try {
     copyOfBuild(join(directory, 'old'));
     copyOfBuild(join(directory, 'new'));
-    const result = compare(join(directory, 'old'), join(directory, 'new'));
+    const result = compare(join(directory, 'old'), join(directory, 'new'), AGREEMENT_SEEDS);
 
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.match(result.stdout, /scenarios, 0 differ/);
@@ -83,7 +92,7 @@ for (const [name, mutate] of [
       copyOfBuild(join(directory, 'old'));
       copyOfBuild(join(directory, 'new'));
       mutate(join(directory, 'new'));
-      const result = compare(join(directory, 'old'), join(directory, 'new'));
+      const result = compare(join(directory, 'old'), join(directory, 'new'), MUTATION_SEEDS);
 
       assert.equal(result.status, 1, result.stdout + result.stderr);
       assert.doesNotMatch(result.stdout, /scenarios, 0 differ/);
@@ -103,6 +112,7 @@ test('compare-builds divides a field of the new build by its --new-unit factor a
     const result = compare(
       join(directory, 'old'),
       join(directory, 'new'),
+      UNIT_SEEDS,
       '--new-unit',
       'projectedX=2',
     );

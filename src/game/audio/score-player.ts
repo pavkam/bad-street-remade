@@ -243,47 +243,66 @@ export class ScorePlayer {
     }
 
     const music = cue === SoundCueId.StreetTheme;
+    const voicesPlay = music ? this.resumeMusic(cue) : this.startEffect(cue);
 
-    if (music) {
-      if (this.started !== cue) {
-        if (this.resumeDelay > 0) {
-          this.resumeDelay--;
+    if (voicesPlay) {
+      this.playVoices(music);
+    }
+  }
 
-          return;
-        }
+  /**
+   * The music's step: after an effect it waits out its resume delay, then restarts the theme and fades
+   * the delay back up. False while the delay holds the music back.
+   */
+  private resumeMusic(cue: SoundCueId): boolean {
+    if (this.started !== cue) {
+      if (this.resumeDelay > 0) {
+        this.resumeDelay--;
 
-        this.started = cue;
-        this.quietVoices();
+        return false;
       }
 
-      if (this.resumeDelay < EFFECT_RELEASE_STEPS) {
-        this.fadeSteps++;
+      this.started = cue;
+      this.quietVoices();
+    }
 
-        if (this.fadeSteps === STEPS_PER_MUSIC_FADE) {
-          this.fadeSteps = 0;
-          this.resumeDelay++;
-        }
-      }
-    } else {
-      this.resumeDelay = EFFECT_RELEASE_STEPS;
+    if (this.resumeDelay < EFFECT_RELEASE_STEPS) {
+      this.fadeSteps++;
 
-      if (this.started !== cue) {
-        this.started = cue;
-        this.quietVoices();
-        const effect = soundCue(cue);
-
-        for (const [voice, part] of effect.parts.entries()) {
-          // A cue's part count is its own data, so this index is checked.
-          const track = requiredAt(this.effects, voice);
-
-          track.stop();
-          track.start(effect, part);
-        }
-
-        return;
+      if (this.fadeSteps === STEPS_PER_MUSIC_FADE) {
+        this.fadeSteps = 0;
+        this.resumeDelay++;
       }
     }
 
+    return true;
+  }
+
+  /** An effect's step: its first step starts the cue's parts and plays no voice yet (false). */
+  private startEffect(cue: SoundCueId): boolean {
+    this.resumeDelay = EFFECT_RELEASE_STEPS;
+
+    if (this.started === cue) {
+      return true;
+    }
+
+    this.started = cue;
+    this.quietVoices();
+    const effect = soundCue(cue);
+
+    for (const [voice, part] of effect.parts.entries()) {
+      // A cue's part count is its own data, so this index is checked.
+      const track = requiredAt(this.effects, voice);
+
+      track.stop();
+      track.start(effect, part);
+    }
+
+    return false;
+  }
+
+  /** Advances the three voices of the music or of the effect, in the original's voice order. */
+  private playVoices(music: boolean): void {
     const parts = music ? this.music : this.effects;
     const [leadTrack] = this.music;
     let hadActivePart = false;

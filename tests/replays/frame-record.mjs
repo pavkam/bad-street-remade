@@ -32,8 +32,8 @@ function shortDigest(picture) {
   return createHash('sha256').update(picture).digest('base64').slice(0, 11);
 }
 
-/** `{ runs: true }` also keeps the renders as runs of equal ones. */
-export function frameRecorder({ runs: keepRuns = false } = {}) {
+/** `{ holds: 3 }` also keeps the runs of at least three equal renders. */
+export function frameRecorder({ holds = 0 } = {}) {
   const pictures = digest();
   const state = digest();
   const intervals = [];
@@ -53,14 +53,14 @@ export function frameRecorder({ runs: keepRuns = false } = {}) {
       pictures.bytes(picture);
       state.event(summary);
 
-      if (keepRuns) {
+      if (holds) {
         const picture11 = shortDigest(picture);
         const last = runs.at(-1);
 
-        if (last && last[0] === picture11 && JSON.stringify(last[1]) === JSON.stringify(summary)) {
-          last[2]++;
+        if (last && last[2] === picture11 && JSON.stringify(last[3]) === JSON.stringify(summary)) {
+          last[1]++;
         } else {
-          runs.push([picture11, summary, 1]);
+          runs.push([renders, 1, picture11, summary]);
         }
       }
 
@@ -68,13 +68,15 @@ export function frameRecorder({ runs: keepRuns = false } = {}) {
         closeInterval();
       }
     },
-    /** The record: the renders, their intervals, and the runs when they were asked for. */
+    /** The record: the renders, their intervals, and the holds when they were asked for. */
     finish() {
       if (renders % RENDERS_PER_INTERVAL !== 0) {
         closeInterval();
       }
 
-      return keepRuns ? { renders, intervals, runs } : { renders, intervals };
+      return holds
+        ? { renders, intervals, holds: runs.filter(([, count]) => count >= holds) }
+        : { renders, intervals };
     },
   };
 }

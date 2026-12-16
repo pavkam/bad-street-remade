@@ -387,9 +387,17 @@ untouched. Measured on the 144 tape replays (instrumented copy, #649): 0 wraps i
 
 Restore with `git show <parent of the commit adding this entry>:src/game/entities/geometry.ts`.
 
-## Not removed: the shared pass counter (`Actor.repeat`, now `sharedCountLeft`, #670)
+## The shared pass counter (`Actor.repeat`, now `carriedCountLeft`, #670, #930 item 15)
 
-Turning every counted stretch into a plain `for` loop was tried and is wrong, so the counter stays. One counter per actor is observable: an instrumented run of the random comparison (7,690 scenarios) found a count started at one call site and continued at another in the granny (the patrol's laps used up by the shakes, hovers and turns inside its reward check), the gorilla (the throws' count left to the retreat walks) and the scalper (the player encounter, started by a reaction, finishes the patrol's walks); and converting only the mafioso's loops turned the lifecycle pin red (street 4, entry 0, seed 5), because its patrol-laps count leaks into the reaction behaviors that call it again. combat/ is shared by every combatant, so reading a family is not enough to prove it safe. New enemies count with a `for` loop; the shipped ones keep the original's counter.
+Removed from the ordinary stretches, kept where it is carried. A stretch that starts fresh, that nothing continues and that nothing sets aside and takes up again counts with its own `PassCount` (`this.countedPasses(passes)`, at least two passes, fewer throws): the bomb's fuse, the bulldog's barks, the fatty's bumps, the basketball player's throw (`throwUpdates`), the dead actor's rests (`timedRemoval`), the lift's `slamDown`, and the player's death hold and knockdowns (`deathHold`, `lieDown`).
+
+Writer trace, our code (`rg carriedCountLeft src`): the one count per actor is written by the first call of a stretch (null becomes passes minus 2) and by `begin()`, which clears it on every new selection; a reaction that replaces the action does not clear it. Each converted stretch is the only place its action calls it between two `begin()`s, and none is reached with the count live: the trace over all 88 recordings (23,016 starts, `trace-all`) saw every start of these stretches with the count empty, and no one of them left half way and taken up again. The reading agrees per start path: the fatty's bumps run at `ByHitsOnly`, the basketball player's throw ends in `refresh()` and its `ThrowRelease` signal starts a new selection (the count is dropped either way, nothing resumes it), the lift's slam, the dead actor and the player's death and knockdowns lock (`ByNothing`), so no signal sets them aside; the bomb and the bulldog's barks can be replaced but nothing resumes them (the only resuming actions are the mafioso's `briefInterruption`, the bulldog's and the effect actors' own recoveries, none of which sets these stretches aside). The original (tag `dos-verification-v1`) has one counter byte for every actor; the count loops of these routines test it after their second pass, which `PassCount` keeps.
+
+Kept, under the name that says it is carried: the granny (patrol laps used up by the shakes, hovers and turns inside its reward check), the gorilla (the throws' count left to the retreat walks), the scalper (the player encounter, started by a reaction, finishes the patrol's walks), the flying heart and the held combination's reaction (set aside by a reaction and replaced), and the lift's `|| isStaminaDepleted()` loop. An instrumented run of the random comparison (7,690 scenarios) found those counts started at one call site and continued at another.
+
+Kept for another reason, the mafioso's five counted stretches (the fourth-strike loops of the margin, slow and repeated attacks and the retreat walks of the fast and slow attacks) and its patrol laps: the player's jump inside a retreat. Every mafioso strike ends at `ByAnything`, so the player's `Jump` signal selects `briefInterruption` (`ByNothing`, the stretch set aside); that selection's `begin()` clears the count, and `briefInterruption` ends with `resume()`, so the resumed retreat counts from its start again: more passes than it had left (measured: pass 2, 3 and 4 of a three-pass stretch with the count empty in between, five times in the pins). A count local to the stretch carries on where it was, which turns two pins red when only the fast attack's retreat is converted: `actor lifecycle: street 4 entry 0 seed 5` (updates 280 to 319) and the digest of `two-player alternation and held attacks` in `tests/actor-play.test.mjs`. No recorded tape jumps at a mafioso inside these stretches, so the trace over the tapes found none taken up again; the pins play it and no tape does. This is the reason the counter exists; the other four stretches have the same exposure by reading and stay with it although no pin shows it.
+
+Restore the old form with `git show <parent of the commit adding each converted stretch>:<file>` (the commits are named "... count their own passes").
 
 ## The sound no-restart flag (`Actor.sound`, #670 item 1)
 
@@ -668,8 +676,8 @@ Removed in the commit "An actor says which blows and signals it reacts to" (work
 react to an impact or a signal returned a selection of `restoreAssetAndRefresh` marked `acceptsRequest: false`; the hit search
 (`candidateAcceptsInteractionAction`) and `prepareAction` read the flag. Now `impactResponse` and `signalResponse` return
 nothing for what the actor does not react to (`Actor.reactsToImpact` asks), and a pending request without a selection is kept
-and ignored exactly as the unaccepted one was (it stays pending, leaves `desiredSelection` and `immediate` alone, and its policy
-still sets `requestPolicy`).
+and ignored exactly as the unaccepted one was (it stays pending, leaves `next` alone, and its policy
+still sets `interruptRequested`).
 
 Writer trace. The only readers of the flag were `prepareAction` (the pending request) and `candidateAcceptsInteractionAction`.
 A selection that said `acceptsRequest: false` could therefore be started by no request. Other paths start selections: the
@@ -696,13 +704,13 @@ Trace. The only writer that raises the count is `playerEncounterTriggered`, and 
 nothing else). The test raises the count only when it returns `near`, true, and a true test fires the reaction and removes it
 in the same call (`Reactions.fire`). The reaction's response, `playerEncounter`, replaces the script in the same
 `advanceAnimation` (`beforeFrame` replaces, `advance` ticks it to its first pause), and its first statement is
-`clearLinkCount()` unless a timeout event is pending (`hasTimeoutEvent`); a pending timeout makes the test return true before it
+`forgetEncounter()` unless a timeout event is pending (`hasTimeoutEvent`); a pending timeout makes the test return true before it
 counts (`playerEncounterTriggered` returns at its first line), and `timedOut` is set only by the stage's timer step and by the
 street script, both before the actors' pass of the update. A scalper has no `'interruptible'` reaction that could replace the
 response in between, the one `'always'` slot holds either the encounter watch or the screen-edge exit, and an immediate request
 or the lock of a launch (`actionLockTicks`) skip `beforeFrame` altogether, so the test is not asked then. Every path that
 starts the reaction therefore clears the count at once; the count is a slot number (at most 4) plus one when it is cleared, and
-never reaches 256. A yes or no holds everything the readers use (`clearLinkCount` only asks whether it is at least 1).
+never reaches 256. A yes or no holds everything the readers use (`forgetEncounter` only asks whether it is at least 1).
 Every other scenario of the file stays word for word and passes.
 
 Restore with `git show <the commit before this one>:src/game/actors/scalper/actor.ts` and the test file.
@@ -745,7 +753,7 @@ actor flips it), so `tests/adapters/recorded/recorded-entity.mjs` rebuilds `movi
 keeps the heading of a stopped actor on the test side.
 
 The wrap: the displacement of a frame was taken modulo half the world (256 units). Scan of every frame with a motion in the move
-tables (`tools/proofs/motion-scan.mjs`: it walks every export of `dist/game` for frames with a hold and a motion): 47 frames; the largest
+tables (the script that walked every export of `dist/game` for frames with a hold and a motion was run once; it is in commit ea40459, `git show ea40459:tools/proofs/motion-scan.mjs`, and was removed after: nothing in `npm test` ran it and its result is here): 47 frames; the largest
 speed times hold is 45 (the transformed hit's first spin, speed 45, hold 1), then 27, 24 (the fatty's charge, 6 times 4), 24, 21,
 21, 18. `presentFrame` takes only table frames, and `frameDuration` is only ever set from a frame's hold (`actor.ts`), so the
 modulo never changed a displacement. Restore by `git show <the commit before>:src/game/entities/motion.ts`.

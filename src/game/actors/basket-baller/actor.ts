@@ -22,7 +22,7 @@ export class BasketBallerActor extends CombatantActor {
       case SpawnBehavior.Default:
         return this.select(this.patrol.bind(this), 'spawn:default');
       default:
-        throw new Error(`Unsupported initial behavior: ${mode}`);
+        return this.unknownStart(mode);
     }
   }
 
@@ -78,9 +78,11 @@ export class BasketBallerActor extends CombatantActor {
       yield this.presentFrame(move.raiseBall);
 
       if (this.launch(move.ball)) {
+        const throwUpdates = this.countedPasses(move.throwUpdates);
+
         do {
           yield this.presentFrame(move.throwBall);
-        } while (this.sharedCountLeft(move.throwUpdates));
+        } while (throwUpdates.another());
       }
 
       this.face('reverse');

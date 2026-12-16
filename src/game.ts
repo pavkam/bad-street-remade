@@ -1,4 +1,6 @@
 import { BUNDLED_ARTWORK, type GameArtwork } from './resources.js';
+import type { ActorFamily } from './game/actors/families.js';
+import type { StreetRegistry } from './game/streets/registry.js';
 import { BadstrGame, type GameEnvironment, GameExit } from './game/controller.js';
 import { type GameClock, MILLISECONDS_PER_SECOND } from './game/clock.js';
 import { NOMINAL_TICKS_PER_SECOND } from './game/units.js';
@@ -25,6 +27,9 @@ export interface BrowserGameElements {
 export class BrowserGame implements GameEnvironment, GameClock {
   readonly clock = this;
   readonly speaker = new WebAudioSpeaker();
+  /** The streets and families to play; a page of its own sets them in a subclass, the original's when absent. */
+  readonly streets?: StreetRegistry;
+  readonly families?: readonly ActorFamily[] | undefined;
   graphics: DisplayProfile = 'cga';
   private readonly listeners = new AbortController();
   private readonly heldKeys = new Set<GameKey>();
@@ -55,8 +60,10 @@ export class BrowserGame implements GameEnvironment, GameClock {
     this.watchViewport(options);
   }
 
-  static fromDocument(): BrowserGame {
-    return new BrowserGame({
+  static fromDocument<Game extends BrowserGame = BrowserGame>(
+    this: new (elements: BrowserGameElements) => Game,
+  ): Game {
+    return new this({
       canvas: requiredElement('#game', HTMLCanvasElement),
       start: requiredElement('#start', HTMLButtonElement),
       status: requiredElement('#status', HTMLElement),
