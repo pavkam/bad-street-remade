@@ -1,4 +1,3 @@
-import { restartAt } from './street.js';
 import { ActorSize, isSize } from '../entities/street-room.js';
 import type { EntityAssets } from '../entities/assets.js';
 import { EntityKind } from '../entities/kinds.js';
@@ -37,8 +36,6 @@ export type EncounterScene = Pick<
   | 'pauseScrolling'
   | 'waitForEnemies'
   | 'resumeScrolling'
-  | 'advanceCheckpoint'
-  | 'resumeAtNextCheckpoint'
 >;
 
 /** Which enemies of a family: those that entered from one edge, or all of a one-entry family. */
@@ -50,10 +47,35 @@ interface SpawnOptions extends EnemyFilter {
   readonly behavior?: SpawnBehavior;
 }
 
-export interface EncounterState {
-  unavailableSpawn: 'retry' | 'skip';
-  scrollGate: ScrollGate;
-  finished: boolean;
+export class EncounterState {
+  unavailableSpawn: 'retry' | 'skip' = 'retry';
+  finished = false;
+  private gate: ScrollGate = 'scrolling';
+
+  /** Whether the street scrolls, waits for a fight or is held at its end. */
+  get scrollGate(): ScrollGate {
+    return this.gate;
+  }
+
+  /** A fight holds the street still until it is fought. */
+  pauseScrolling(): void {
+    this.gate = 'encounter-paused';
+  }
+
+  /** The street scrolls again. */
+  resumeScrolling(): void {
+    this.gate = 'scrolling';
+  }
+
+  /** The camera has reached the street's last column: the background stays. */
+  holdAtEnd(): void {
+    this.gate = 'background-held';
+  }
+
+  /** What this state is now, kept after its encounter. */
+  copy(): EncounterState {
+    return Object.assign(new EncounterState(), this);
+  }
 }
 
 /** What an encounter reads of the game: the camera, the actors' pool and assets, the player and the spawn presets. */
@@ -79,19 +101,24 @@ export class Encounter extends Script<boolean> {
     private readonly firstCheckpoint: number,
   ) {
     super();
-    this.encounter = {
-      unavailableSpawn: 'retry',
-      scrollGate: 'scrolling',
-      finished: false,
-    };
+    this.encounter = new EncounterState();
   }
 
   /** The street's stretches from the restart point on, after the player has entered. */
   protected override *execute(): ScriptSequence<boolean> {
     yield this.spawnPlayer();
 
-    for (const checkpoint of this.street.checkpoints.slice(this.firstCheckpoint)) {
-      yield* checkpoint.play(this);
+    const stretches = this.street.checkpoints.slice(this.firstCheckpoint);
+
+    for (const [index, stretch] of stretches.entries()) {
+      yield* stretch.play(this);
+
+      // A stretch that ends has earned the restart point that begins the next; the last earns none.
+      // The number is counted from the stretch the stage opened on, which is not the player's own
+      // number when that named a restart point the street does not list (see `restartAt`).
+      if (index < stretches.length - 1) {
+        this.game.session.active.checkpoint = this.firstCheckpoint + index + 1;
+      }
     }
   }
 
@@ -103,13 +130,15 @@ export class Encounter extends Script<boolean> {
     this.encounter.finished = this.tick().finished;
   }
 
-  /** The name of the preset of the spawn that `cast` enters by. */
-  private presetOf(cast: EnemyCast, from?: EntrySide): string {
+  /** The name of the preset of the spawn that `cast` enters by; the street's `label` names it in the error. */
+  private presetOf(cast: EnemyCast, label: string, from?: EntrySide): string {
     const spawn = castEntry(cast, from);
     const preset = Object.keys(this.game.spawns).find((name) => this.game.spawns[name] === spawn);
 
     if (preset === undefined) {
-      throw new RangeError('The enemy cast is not registered with the game');
+      throw new RangeError(
+        `Street ${String(this.street.id)} names "${label}", a cast the game does not have`,
+      );
     }
 
     return preset;
@@ -117,7 +146,8 @@ export class Encounter extends Script<boolean> {
 
   /** The original street's timeout request excludes the player and the transient body variant. */
   triggerEnemyTimeouts(cast?: EnemyCast, which: EnemyFilter = {}): void {
-    const requestedPreset: string | undefined = cast && this.presetOf(cast, which.from);
+    const requestedPreset: string | undefined =
+      cast && this.presetOf(cast, 'a timeout', which.from);
 
     for (const entity of this.game.entities.enemies()) {
       if (isSize(entity.standing, ActorSize.Prop)) {
@@ -128,16 +158,6 @@ export class Encounter extends Script<boolean> {
         entity.timeout.passed = true;
       }
     }
-  }
-
-  /** Earns the next restart point: the checkpoint is the player's, not the street's. */
-  advanceCheckpoint(): void {
-    const player = this.game.session.active;
-    const restart = restartAt(this.street, player.checkpoint);
-
-    // The next one after the checkpoint the stage opened as, which is not the player's number when
-    // that was a restart point the street does not list (see `restartAt`).
-    player.checkpoint = (restart?.index ?? player.checkpoint) + 1;
   }
 
   private spawnPlayer(): ScriptSignal {
@@ -165,10 +185,11 @@ export class Encounter extends Script<boolean> {
 
   /**
    * Spawns `cast` where it enters (`from` names the edge when the family has two), as `behavior`. The
-   * label names the spawn for whoever reads the street (and for the artwork check); play ignores it.
+   * label names the spawn for whoever reads the street, in the error for a cast the game does not have
+   * and in the artwork check; play otherwise ignores it.
    */
-  spawn(cast: EnemyCast, _label: string, options: SpawnOptions = {}): ScriptSignal {
-    const preset = this.presetOf(cast, options.from);
+  spawn(cast: EnemyCast, label: string, options: SpawnOptions = {}): ScriptSignal {
+    const preset = this.presetOf(cast, label, options.from);
     const command = options.behavior ?? SpawnBehavior.Default;
 
     return this.retry(() => {
@@ -202,17 +223,12 @@ export class Encounter extends Script<boolean> {
   }
 
   pauseScrolling(): void {
-    this.encounter.scrollGate = 'encounter-paused';
+    this.encounter.pauseScrolling();
   }
 
-  /** Release the scroll gate without earning the checkpoint yet; a spawn may sit between the two. */
+  /** Releases the scroll gate. */
   resumeScrolling(): void {
-    this.encounter.scrollGate = 'scrolling';
-  }
-
-  resumeAtNextCheckpoint(): void {
-    this.resumeScrolling();
-    this.advanceCheckpoint();
+    this.encounter.resumeScrolling();
   }
 
   private absoluteProgressWait(column: number): ScriptSignal {
@@ -222,8 +238,8 @@ export class Encounter extends Script<boolean> {
     );
   }
 
-  waitForEnemies(cast: EnemyCast, _label: string, which: EnemyFilter = {}): ScriptSignal {
-    const preset = this.presetOf(cast, which.from);
+  waitForEnemies(cast: EnemyCast, label: string, which: EnemyFilter = {}): ScriptSignal {
+    const preset = this.presetOf(cast, label, which.from);
 
     return this.retry(() => {
       const waiting = this.game.entities.countActiveEntitiesAndPresetMatches(preset).matching !== 0;
@@ -244,8 +260,8 @@ export class Encounter extends Script<boolean> {
     return this.repeatWave(repeat);
   }
 
-  repeatWhileEnemiesRemain(cast: EnemyCast, _label: string, which: EnemyFilter = {}): ScriptSignal {
-    const preset = this.presetOf(cast, which.from);
+  repeatWhileEnemiesRemain(cast: EnemyCast, label: string, which: EnemyFilter = {}): ScriptSignal {
+    const preset = this.presetOf(cast, label, which.from);
 
     const repeat = this.game.entities.countActiveEntitiesAndPresetMatches(preset).matching !== 0;
 

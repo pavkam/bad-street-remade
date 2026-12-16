@@ -8,7 +8,7 @@ import { GameComponents } from '../../dist/game/components.js';
 import { PANELS } from '../../dist/game/ui/hud-layout.js';
 import { cellOf } from './recorded/hud-cells.mjs';
 import { fontTiles } from '../../dist/game/ui/font.js';
-import { TileGrid } from '../../dist/game/rendering/video-format.js';
+import { Screen } from '../../dist/game/rendering/screen.js';
 import { opponentPanelState } from './session-probe.mjs';
 
 const sha = (bytes) =>
@@ -16,7 +16,7 @@ const sha = (bytes) =>
 
 const MAX_LIVES = 5;
 /** Where the recordings put the turn label of a turn that belonged to no player: the fifth row, column 35. */
-const UNASSIGNED_TURN_CELL = 4 * TileGrid.Columns + 35;
+const UNASSIGNED_TURN_CELL = 4 * Screen.tileColumns + 35;
 
 /** The cell left of the cells the lives bar blanks (an empty bar blanks one fewer). */
 function cellBeforeBar(ordinal, lives) {

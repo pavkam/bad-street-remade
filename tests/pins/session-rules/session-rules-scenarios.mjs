@@ -1,4 +1,5 @@
 import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
+import { setScrollGate } from '../../adapters/engine-views.mjs';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 // Serves session-rules.json: lives, progress, player switching and the stage counter (via adapters/session-probe.mjs).
 import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
@@ -281,7 +282,7 @@ function lifecycle() {
 
       session.active.checkpoint = 2;
       entities.player.role = script.playing ? EntityKind.Player : undefined;
-      stage.encounter.scrollGate = script.gate;
+      setScrollGate(stage.encounter, script.gate);
       stage.encounter.finished = true;
       const outcome = await stageOutcomeOf(game, {
         pollKey: () => script.key,

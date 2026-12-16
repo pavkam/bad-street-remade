@@ -78,7 +78,7 @@ export interface HighScoreServices {
 interface HighScoresContext {
   readonly session: Pick<PlayerSession, 'isDemo'>;
   readonly input: Pick<GameInput, 'controls'>;
-  readonly renderer: Pick<SceneRenderer, 'backdrop'>;
+  readonly renderer: Pick<SceneRenderer, 'showText' | 'clearText'>;
 }
 
 /** The high-score table: ranking a new score, entering its name and drawing the table. */
@@ -100,12 +100,12 @@ export class HighScores {
    * an edit blanks it).
    */
   private drawHighScoreTable(cursor: 'underscore' | 'blank' = 'blank'): void {
-    const { backdrop } = this.game.renderer;
+    const renderer = this.game.renderer;
     const typing = this.nameEntry;
 
-    backdrop.clear();
-    backdrop.show(highScoreHeadings, Ink.yellow);
-    backdrop.show(
+    renderer.clearText();
+    renderer.showText(highScoreHeadings, Ink.yellow);
+    renderer.showText(
       highScoreRows(
         this.table.rows,
         typing && {

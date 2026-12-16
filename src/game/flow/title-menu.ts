@@ -64,9 +64,9 @@ export class TitleMenu {
     const state = this.game.components;
 
     this.idlePolls = 0;
-    state.renderer.backdrop.clear();
+    state.renderer.clearText();
     // The menu shows a JOYSTICK choice, but the browser game reads the keyboard for both.
-    state.renderer.backdrop.show(
+    state.renderer.showText(
       menu({ street: this.street, players: this.players, controls: state.input.inputDevice }),
       Ink.yellow,
     );

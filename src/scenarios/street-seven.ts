@@ -44,7 +44,7 @@ export const seventhStreet = street({
         } while (yield scene.repeatWhileEnemiesRemain(gorilla.cast, 'Gorilla reinforcements'));
 
         scene.triggerEnemyTimeouts();
-        scene.resumeAtNextCheckpoint();
+        scene.resumeScrolling();
       },
     },
     {

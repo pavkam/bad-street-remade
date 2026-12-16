@@ -461,7 +461,8 @@ test('the game draws the hopper from the pictures its family brings', async () =
 
   assert.ok(own !== undefined && other !== undefined, 'the hopper stood in the street');
 
-  // Until the renderer can draw a picture at a larger resolution it says so, rather than drawing it wrong.
+  // Until the renderer can draw a picture at a larger resolution the game says so when it is built,
+  // rather than at the first frame that shows it.
   const double = makeHopper(pictures2x, 2).family;
 
   await assert.rejects(

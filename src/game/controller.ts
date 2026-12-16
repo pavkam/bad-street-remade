@@ -1,4 +1,5 @@
 import { type ActorFamily, FAMILIES } from './actors/families.js';
+import { checkDrawable } from './actors/family-checks.js';
 import { AttractDemo } from './flow/attract-demo.js';
 import { StagePlay } from './flow/stage-play.js';
 import { TitleMenu } from './flow/title-menu.js';
@@ -80,6 +81,7 @@ export class BadstrGame {
       streets: environment.streets,
       families: environment.families,
     });
+    checkDrawable(environment.families ?? FAMILIES);
     this.sprites = new Map([
       ...spritesWithPictures(assets.sprites, environment.families ?? FAMILIES),
       ...[...assets.hud].map(([name, picture]): [string, IndexedBitmap] => [

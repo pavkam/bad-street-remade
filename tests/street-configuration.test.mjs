@@ -1,4 +1,4 @@
-import { recordedStreet } from './adapters/recorded/recorded-streets.mjs';
+import { RECORDED_STREETS, recordedStreet } from './adapters/recorded/recorded-streets.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
@@ -18,7 +18,7 @@ test('street lookup returns authored definitions and preserves startup metadata'
     assert.equal(recordedStreet(definition).backgroundLayout, (definition.id - 1) % 5);
   }
 
-  assert.deepEqual(recordedStreet(streetById(ORIGINAL_STREETS, 0)), {
+  assert.deepEqual(recordedStreet(streetById(RECORDED_STREETS, 0)), {
     id: 0,
     nextId: 1,
     timeLimitSeconds: 0,
@@ -105,9 +105,9 @@ test('a street of 95 seconds counts, takes its restart penalty and pays its bonu
 
 test('street timers apply each checkpoint penalty and progression rolls the display to 10', () => {
   for (const [variant, seconds] of timeLimits.entries()) {
-    assert.equal(streetById(ORIGINAL_STREETS, variant).timeLimitSeconds, seconds);
+    assert.equal(streetById(RECORDED_STREETS, variant).timeLimitSeconds, seconds);
 
-    const restartPoints = streetById(ORIGINAL_STREETS, variant).checkpoints;
+    const restartPoints = streetById(RECORDED_STREETS, variant).checkpoints;
 
     // The restart points state the penalties the original's table gave by order: 0, 30 and 40.
     assert.deepEqual(
@@ -116,7 +116,7 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
     );
 
     for (const [checkpoint, { timePenaltySeconds: penalty = 0 }] of restartPoints.entries()) {
-      const game = new GameComponents();
+      const game = new GameComponents(undefined, { streets: RECORDED_STREETS });
 
       Object.assign(game.session.active, { streetId: variant, checkpoint, stageNumber: 9 });
 
@@ -130,7 +130,7 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
 
     // A restart point the street does not have is an error, not another street's penalty; street 6
     // alone is entered at a third one, after street 5 or 10 (tests/clear-delay-death.test.mjs).
-    const game = new GameComponents();
+    const game = new GameComponents(undefined, { streets: RECORDED_STREETS });
 
     Object.assign(game.session.active, { streetId: variant, checkpoint: restartPoints.length });
 

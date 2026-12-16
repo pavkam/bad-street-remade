@@ -1,5 +1,5 @@
 import type { EntityPool } from '../entities/pool.js';
-import { Encounter, type EncounterContext, type EncounterState } from '../streets/encounter.js';
+import { Encounter, type EncounterContext, EncounterState } from '../streets/encounter.js';
 import { restartAt, type Street } from '../streets/street.js';
 import type { PlayerSession } from '../session/players.js';
 
@@ -14,11 +14,7 @@ interface StageDirectorContext {
 /** Assembles the current street's encounter and exposes its encounter state to the rest of the engine. */
 export class StageDirector {
   private running: Encounter | null = null;
-  private dormantEncounter: EncounterState = {
-    unavailableSpawn: 'retry',
-    scrollGate: 'scrolling',
-    finished: false,
-  };
+  private dormantEncounter = new EncounterState();
 
   constructor(private readonly game: StageDirectorContext) {}
 
@@ -28,7 +24,7 @@ export class StageDirector {
 
   /** Preserve the last visible encounter values until the next encounter starts. */
   reset(): void {
-    this.dormantEncounter = { ...this.encounter };
+    this.dormantEncounter = this.encounter.copy();
     this.running?.cancel();
     this.running = null;
   }
