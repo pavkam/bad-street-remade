@@ -11,7 +11,6 @@ import type {
 } from '../../game/streets/definition.js';
 import type { EncounterScene } from '../../game/streets/encounter.js';
 import type { EnemyCast } from '../../game/entities/entry.js';
-import { percent } from '../../game/streets/progress.js';
 import type { ScriptSequence } from '../../game/scripting.js';
 import { GREY_STOOPS } from '../../scenarios/sceneries.js';
 import { arriveAt, playFrom, type Stretch } from '../../scenarios/street-beats.js';
@@ -39,7 +38,7 @@ export function promenadeStreet(id: number, nextId: number): StreetDefinition {
 }
 
 const landmarks = {
-  halfway: { name: 'Halfway', at: percent(50) },
+  halfway: { name: 'Halfway', at: { percent: 50 } },
 } as const satisfies Record<string, StreetLandmark>;
 
 function openingWith(enemy: EnemyCast | undefined): Stretch {

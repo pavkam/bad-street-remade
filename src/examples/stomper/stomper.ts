@@ -59,12 +59,15 @@ export function makeStomper(
     },
   };
 
+  /** How close the player must come (world units) for the stomper to stomp. */
+  const STOMP_REACH = 60;
+
   class StomperActor extends CombatantActor {
     starts = { [SpawnBehavior.Default]: (): ActorSequence => this.approach() };
 
     *approach(): ActorSequence {
       this.face('linked');
-      this.react('interruptible', () => this.horizontalPlayerDistance() < 60, {
+      this.react('interruptible', () => this.horizontalPlayerDistance() < STOMP_REACH, {
         create: () => this.stomp(),
       });
 

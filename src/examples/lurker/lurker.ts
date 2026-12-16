@@ -102,6 +102,7 @@ export function makeLurker(
     },
     pounce: {
       crouch: step(poses.CrawlLow, { hold: 2, ground: true, stop: true }),
+      // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the height gained on each update of the leap
       leap: [10, 6, 2, -2, -6, -10].map((shift) => step(poses.Pounce, { shift, speed: 8 })),
       land: step(poses.CrawlWide, { hold: 3, ground: true, stop: true }),
     },
