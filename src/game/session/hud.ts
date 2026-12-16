@@ -136,21 +136,14 @@ export class GameHud {
     return { lives };
   }
 
-  /**
-   * The stamina a gauge shows: as many segments as there is stamina, and none of a gauge that is not
-   * shown. Rule gauge-keeps-an-overfull-value: a value beyond the gauge leaves it as it was. No
-   * actor has more health than the gauge has segments (the player's and the presets' health is 10 at
-   * most, damage only lowers it; the HUD trace pins what a larger value does).
-   */
-  private fillGauge(shown: number | undefined, stamina: number): number | undefined {
-    return shown !== undefined && stamina <= hudLayout.stamina.segments ? stamina : shown;
-  }
-
+  /** The player's gauge shows the stamina, up to a full gauge; a gauge that is not shown stays so. */
   showPlayerStamina(): void {
-    this.shown.playerGauge = this.fillGauge(
-      this.shown.playerGauge,
-      this.game.entities.player.health,
-    );
+    if (this.shown.playerGauge !== undefined) {
+      this.shown.playerGauge = Math.min(
+        this.game.entities.player.health,
+        hudLayout.stamina.segments,
+      );
+    }
   }
 
   private clearOpponentStaminaPanel(): void {
@@ -197,11 +190,8 @@ export class GameHud {
       return;
     }
 
-    // A gauge not yet shown (nobody was followed) appears, full, with its label when an actor is followed.
-    this.shown.opponentGauge = this.fillGauge(
-      this.shown.opponentGauge ?? hudLayout.stamina.segments,
-      opponent.health,
-    );
+    // The gauge appears, with its label, when an actor is followed.
+    this.shown.opponentGauge = Math.min(opponent.health, hudLayout.stamina.segments);
   }
 
   showHighScoreLeader(): void {
