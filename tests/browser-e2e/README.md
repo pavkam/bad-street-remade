@@ -20,9 +20,13 @@ Each case starts in a fresh browser context. Playwright seeds `Math.random` befo
 
 The additional recordings in [selected-streets.json](selected-streets.json) came from the shipped page and browser bundle built in a clean `dos-verification-v1` checkout at `30da342def0e045a49adff4ea7f76b03e1b8fe8d`. Both the capture and CI drive [the same keyboard route](selected-streets.mjs) in Playwright 1.66.0's Chromium headless shell. The [controller replay clock](../replays/clock.mjs) supplies integer ticks. Chromium advances to absolute deadlines at 18 Hz.
 
-Starting from Play, the menu appears at tick 117. Press 1 once for stage 2 or twice for stage 3, allowing 6 ticks per selection. Press 4, sample the announcement 9 ticks later and the first street after another 99 ticks. Hold Left on stage 2 or Right on stage 3 for 16 ticks, add Enter for 7 ticks, then release both controls and advance 9 ticks. Every sample includes the full 320 × 200 Canvas. The street sample also checks the brick wall or park fence at (4,116). Player head pixels on row 100 mark the walk from x=134 to 95 on stage 2 and x=139 to 161 on stage 3, followed by the stage 3 attack at x=185.
+Starting from Play, the menu appears at tick 117. Press 1 once for stage 2 or twice for stage 3, allowing 6 ticks per selection. Press 4, sample the announcement 9 ticks later and the first street 108 pictures after the key (the recorded page showed them in 108 ticks). Hold Left on stage 2 or Right on stage 3 for 16 ticks, add Enter for 7 ticks, then release both controls and advance 9 ticks. Every sample includes the full 320 × 200 Canvas. The street sample also checks the brick wall or park fence at (4,116). Player head pixels on row 100 mark the walk from x=134 to 95 on stage 2 and x=139 to 161 on stage 3, followed by the stage 3 attack at x=185.
 
 The [camera calibration](../replays/camera.md) covers every reachable checkpoint, including both scroll speeds, encounter holds, hit shake and street ends in both graphics profiles.
+
+## The "STAGE n" card
+
+The recorded pages held the card 30 pictures; the original holds it 25 and the game does too ([stage cards recorded on the original](../fixtures/stage-cards.json)). No recorded picture changed for it: the tests wait the five pictures (`FROZEN_CARD_EXTRA_FRAMES`) in the menu before they choose the stage and five less at the card, so the street, the walk and the attack come at the recorded moments. The game then shows 103 pictures from the choice to the sampled street of stages 2 and 3, the recorded page 108.
 
 ## Web Audio
 
