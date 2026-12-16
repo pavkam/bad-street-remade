@@ -9,8 +9,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 
 /**
  * The names of every picture below a family's picture folder, as the poses name them
- * (`hopper/stand.bmp` is the file `hopper/stand.png`: a picture's name keeps the extension the
- * shipped pictures had).
+ * (`hopper/stand` is the file `hopper/stand.png`).
  */
 async function pictureFiles(directory) {
   const files = new Map();
@@ -24,7 +23,7 @@ async function pictureFiles(directory) {
     }
 
     if (file.endsWith('.png')) {
-      files.set(`${file.slice(0, -'.png'.length).split(sep).join('/')}.bmp`, file);
+      files.set(file.slice(0, -'.png'.length).split(sep).join('/'), file);
     }
   }
 

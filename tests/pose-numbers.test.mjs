@@ -2,7 +2,7 @@ import { EntityKind } from '../dist/game/entities/kinds.js';
 import { recordedPose, recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { formerImage } from './adapters/recorded/pose-pictures.mjs';
+import { formerImage, recordedFileName } from './adapters/recorded/pose-pictures.mjs';
 import { RECORDED_GUARD_SLOTS } from './adapters/recorded/recorded-selectors.mjs';
 import { recordedHurt } from './adapters/recorded/recorded-hurt.mjs';
 import test from 'node:test';
@@ -43,7 +43,7 @@ test('the adapter numbers every pose as the game did on de5dd57', () => {
       kind: kindNumber(kind),
       name: recordedPoseName(kind, name),
       local: localNumber(kind, name),
-      image: formerImage(sheet, name),
+      image: recordedFileName(formerImage(sheet, name)),
       anchor,
       hurt,
       drawn,

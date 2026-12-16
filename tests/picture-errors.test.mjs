@@ -19,7 +19,7 @@ import { shippedArtwork } from '../tools/shipped-artwork.mjs';
 // A wrong picture file stops the build with the file's name and what is wrong with it. Each test
 // damages one file of a copy of assets/graphics and builds the artwork from the copy.
 
-const FIRST_SPRITE = `sprites/${spriteFiles[0].replace(/\.bmp$/, '.png')}`;
+const FIRST_SPRITE = `sprites/${spriteFiles[0]}.png`;
 
 /** The shipped artwork of a copy of the pictures in which `damage` has changed the file `file`. */
 async function builtWith(file, damage) {

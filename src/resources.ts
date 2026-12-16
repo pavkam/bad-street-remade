@@ -14,7 +14,7 @@ export interface GameArtwork {
   glyphs: readonly IndexedBitmap[];
   splash: Uint8Array;
   title: IndexedBitmap;
-  /** Every pose's picture, by the pose's image name (`player/walk-wide.bmp`). */
+  /** Every pose's picture, by the pose's image name (`player/walk-wide`). */
   sprites: ReadonlyMap<string, IndexedBitmap>;
 }
 
