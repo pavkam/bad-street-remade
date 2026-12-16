@@ -36,7 +36,9 @@ export type GameHudContext = TileContext &
 
 /** Draws and updates the HUD: scores, lives, timer, stamina bars and the high-score leader. */
 export class GameHud {
+  /** Updates to pass before the low-time clock flashes again; it flashes when this is zero. */
   warningCountdown = 0;
+  /** Updates to pass before the panel looks for an opponent again; zero looks, and only a find reloads it. */
   opponentCountdown = 0;
   /** The actor the opponent panel follows; undefined while nobody is tracked. */
   opponentSlot: number | undefined = 0;
