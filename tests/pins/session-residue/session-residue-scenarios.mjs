@@ -45,12 +45,12 @@ function stageNumbers() {
 
       active.streetId = variant;
       setStageNumber(active, number);
-      const result = game.session.advanceStageState();
+      game.session.advanceStageState();
 
       rows.push([
         number,
         variant,
-        result.streetId,
+        active.streetId,
         stageNumberOf(active),
         displayedDigitsOf(active),
         progressOf(active),

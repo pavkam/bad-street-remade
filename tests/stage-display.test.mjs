@@ -12,7 +12,8 @@ test('the displayed stage number counts streets while the street id follows prog
   game.session.selectStartingStage(0);
 
   for (let step = 0; step < 14; step++) {
-    const { streetId } = game.session.advanceStageState();
+    game.session.advanceStageState();
+    const { streetId } = game.session.active;
 
     walked.push([streetId, game.session.active.stageNumber]);
   }

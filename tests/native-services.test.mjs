@@ -1,3 +1,4 @@
+import { refreshed } from './adapters/speaker-refresh.mjs';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -76,14 +77,14 @@ test('the speaker is asked for frequencies, cycles pending voices and silences a
     silence: () => events.push(['silence']),
   };
 
-  assert.deepEqual(game.audio.refreshSpeaker(speaker), {
+  assert.deepEqual(refreshed(game.audio, speaker), {
     voice: null,
     frequencyHz: null,
   });
   const voice = game.audio.signals.arpeggio;
 
   Object.assign(voice, { frequencyHz: 469.50153593161855, triggered: true });
-  assert.deepEqual(game.audio.refreshSpeaker(speaker), {
+  assert.deepEqual(refreshed(game.audio, speaker), {
     voice: 'arpeggio',
     frequencyHz: 469.50153593161855,
   });
@@ -94,7 +95,7 @@ test('the speaker is asked for frequencies, cycles pending voices and silences a
     frequencyHz: 524.2767151236407,
     triggered: true,
   });
-  assert.deepEqual(game.audio.refreshSpeaker(speaker), {
+  assert.deepEqual(refreshed(game.audio, speaker), {
     voice: 'melody',
     frequencyHz: 524.2767151236407,
   });
@@ -109,7 +110,7 @@ test('a released tone refreshes on a band crossing and again as its pitch settle
   const game = new GameComponents();
   const speaker = { playTone() {}, silence() {} };
   const signal = game.audio.signals.arpeggio;
-  const tick = () => game.audio.refreshSpeaker(speaker).frequencyHz;
+  const tick = () => refreshed(game.audio, speaker).frequencyHz;
   // Two adjacent measured frequencies on opposite sides of a refresh boundary.
   const bandEdgeHz = 135 * 15.650051197720618;
   const previousHz = 34559 * 0.061133012491096164;

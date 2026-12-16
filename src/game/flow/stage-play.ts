@@ -32,11 +32,8 @@ export function showStageCard(state: Pick<GameComponents, 'renderer' | 'session'
   return true;
 }
 
-/**
- * What happens after a frame: play goes on, the stage restarts, the game leaves for the menu, or the
- * demo's player is gone and the demo's table is shown before the menu.
- */
-type LifecycleOutcome = FlowStep | 'restart-stage' | 'demo-over';
+/** What happens after a frame: play goes on, the stage restarts, or the game leaves for the menu. */
+type LifecycleOutcome = FlowStep | 'restart-stage';
 
 /** What a stage needs of the game: its drawing, waits and the stage components. */
 type StagePlayContext = Pick<
@@ -109,10 +106,13 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    // Until the street has scrolled in, the panel shows the clock as it was, not the new street's
-    // full time. A key that leaves during the scroll leaves it so, for the menu.
     if (!this.state.session.isDemo) {
+      // Until the street has scrolled in, the panel shows the clock as it was, not the new street's
+      // full time. A key that leaves during the scroll leaves it so, for the menu.
       this.state.renderer.hudShown.holdReading();
+      this.state.session.startStageClock();
+      this.state.hud.resetClockFlash();
+      this.state.hud.showClock();
     }
 
     const street = this.resetStageState();
@@ -154,14 +154,8 @@ export class StagePlay {
     return 'continue';
   }
 
-  /** Reset the timer, entity pool, attack progress and spawn stream; returns the stage's street. */
+  /** Reset the entity pool, attack progress and spawn stream; returns the stage's street. */
   private resetStageState(): Street {
-    if (!this.state.session.isDemo) {
-      this.state.session.startStageClock();
-      this.state.hud.resetClockFlash();
-      this.state.hud.showClock();
-    }
-
     this.state.spawner.resetEntityPool();
     this.state.stage.startActiveStreet();
 
@@ -203,12 +197,6 @@ export class StagePlay {
 
       const outcome = await this.outcomeAfterCheck();
 
-      if (outcome === 'demo-over') {
-        await this.game.attract.finish();
-
-        return 'to-menu';
-      }
-
       if (outcome !== 'continue') {
         return outcome;
       }
@@ -237,7 +225,9 @@ export class StagePlay {
 
     if (this.state.entities.player.role !== EntityKind.Player) {
       if (session.isDemo) {
-        return 'demo-over';
+        await this.game.attract.finish();
+
+        return 'to-menu';
       }
 
       const exhausted = session.takeLife();
