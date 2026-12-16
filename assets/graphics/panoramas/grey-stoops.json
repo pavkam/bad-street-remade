@@ -7,7 +7,7 @@
   "images": { "cga": "grey-stoops-cga.png", "ega": "grey-stoops-ega.png" },
   "entries": {
     "opening": { "firstColumn": 0, "playableColumn": 40 },
-    "checkpoint": {
+    "second-encounter": {
       "firstColumn": 40,
       "playableColumn": 80,
       "patch": {
@@ -16,8 +16,8 @@
         "width": 32,
         "height": 24,
         "images": {
-          "cga": "grey-stoops-first-checkpoint-cga.png",
-          "ega": "grey-stoops-first-checkpoint-ega.png"
+          "cga": "grey-stoops-second-encounter-cga.png",
+          "ega": "grey-stoops-second-encounter-ega.png"
         }
       }
     }

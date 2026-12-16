@@ -168,8 +168,8 @@ The shipped ten streets use five pictures: a street and the one five places late
   "images": { "cga": "poster-walls-cga.png", "ega": "poster-walls-ega.png" },
   "entries": {
     "opening": { "firstColumn": 0, "playableColumn": 40 },
-    "checkpoint": { "firstColumn": 54, "playableColumn": 94 },
-    "checkpoint2": {
+    "second-encounter": { "firstColumn": 54, "playableColumn": 94 },
+    "final-encounter": {
       "firstColumn": 132,
       "playableColumn": 172,
       "endColumn": 223,
@@ -179,8 +179,8 @@ The shipped ten streets use five pictures: a street and the one five places late
         "width": 728,
         "height": 112,
         "images": {
-          "cga": "poster-walls-second-checkpoint-cga.png",
-          "ega": "poster-walls-second-checkpoint-ega.png"
+          "cga": "poster-walls-final-encounter-cga.png",
+          "ega": "poster-walls-final-encounter-ega.png"
         }
       }
     }
