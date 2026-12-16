@@ -120,7 +120,7 @@ a picture drawn twice as large (one pixel for one unit), 4 four times. The sheet
 and height from the bitmap's size (a size that is not a whole number of units is refused), and the
 authored numbers stay the same whatever the scale: `tests/hopper-enemy.test.mjs` plays the Hopper from
 its pictures drawn at 2x (`tests/assets/hopper-2x`) and gets the same game, update by update. The
-renderer draws artScale 1 only for now and refuses a sheet with another, with an error that names it.
+renderer draws artScale 1 only for now: the game refuses a family with another when it is built, with an error that names the kind and the picture.
 
 `poseSheet` turns each pose into one record, `{ image, anchor, hurt, drawn }`, in `actorPoses[kind].poses`.
 A pose is an object: `sheet.poses.WalkWide` is the mafioso's, with its picture, anchor, hurt box and drawn size. A step shows exactly that object, wherever the actor's own sheet is.
