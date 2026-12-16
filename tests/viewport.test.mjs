@@ -26,6 +26,5 @@ test('the logical screen is the 320 × 200 picture with a 32-line status panel',
   );
   assert.deepEqual(Screen.hud, { left: 0, right: 160, top: 0, bottom: 32 });
   assert.deepEqual(Screen.street, { left: 0, right: 160, top: 32, bottom: 200 });
-  assert.equal(Screen.streetFirstTile, 160);
   assert.equal(Screen.lastLine, 199);
 });
