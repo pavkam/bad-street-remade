@@ -5,7 +5,7 @@
  * request is made once and then held, until a hit reaction's skid releases it.
  *
  * The DOS game counted this down from 20, 5 or 10 updates; every length above zero came to the same
- * one shake at the next frame (trace in docs/removed-actor-routines.md). The countdown is kept by
+ * one shake at the next frame (trace in docs/evidence/removed-actor-routines.md). The countdown is kept by
  * the test adapter `tests/adapters/recorded/dos-hit-response.mjs` for the pins and the recorded
  * random sequences.
  */

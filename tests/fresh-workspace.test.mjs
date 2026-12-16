@@ -9,7 +9,7 @@ import { withoutGoneState, workspaceStateOf } from './adapters/workspace-state.m
 // resets were deleted: the built game (after the title backdrop is prepared, as the controller does
 // first), the same after the resets, and that after the scene setup that follows them. The resets
 // changed exactly two values, and the scene setup writes both again before anything reads them
-// (docs/removed-actor-routines.md): so the built game holds the state the resets left.
+// (docs/evidence/removed-actor-routines.md): so the built game holds the state the resets left.
 const recorded = JSON.parse(
   readFileSync(new URL('./fixtures/fresh-workspace.json', import.meta.url), 'utf8'),
 );
