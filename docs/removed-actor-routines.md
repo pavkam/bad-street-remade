@@ -661,3 +661,26 @@ those an actor other than the player. What this does not prove: that a stale pic
 1000:347c cannot occur; only the 88 recordings (and these replays) show that it does not.
 
 Restore with `git show <the commit before this one>:src/game/entities/geometry.ts`.
+
+## `unsupportedResponse` and `acceptsRequest`: a response that is none
+
+Removed in the commit "An actor says which blows and signals it reacts to" (work/interruption). Before, an actor that did not
+react to an impact or a signal returned a selection of `restoreAssetAndRefresh` marked `acceptsRequest: false`; the hit search
+(`candidateAcceptsInteractionAction`) and `prepareAction` read the flag. Now `impactResponse` and `signalResponse` return
+nothing for what the actor does not react to (`Actor.reactsToImpact` asks), and a pending request without a selection is kept
+and ignored exactly as the unaccepted one was (it stays pending, leaves `desiredSelection` and `immediate` alone, and its policy
+still sets `requestPolicy`).
+
+Writer trace. The only readers of the flag were `prepareAction` (the pending request) and `candidateAcceptsInteractionAction`.
+A selection that said `acceptsRequest: false` could therefore be started by no request. Other paths start selections: the
+lifecycle (`deathResponse`, `timeoutResponse`), a refresh (the player's input selection, a reaction's `create`), and a spawn;
+none of them read the flag. So the flag mattered for impacts and signals alone, and those are exactly the places that return
+nothing now. The original has the same shape: a cell of a command bank without a command is no response
+(`updateEntityRequestedActions`, `candidateAcceptsInteractionAction` at the tag), see the scalper entry above.
+
+`restoreAssetAndRefresh` itself stays: it is started by the player's input that means no move (up with down, left with right,
+right on street 0), by the player's street without moves (the secondary attack), by `airborneHitReaction` (a reaction's
+`create`) and by the base `deathResponse` and `timeoutResponse` of an actor that has none of its own (effects: the speech
+bubble's 0.96 s timer is the only effect timer and its action never refreshes; nothing lowers an effect's health).
+
+Restore with `git show <the commit before this one>:src/game/actors/actor.ts`.

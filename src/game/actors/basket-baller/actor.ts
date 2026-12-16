@@ -23,18 +23,16 @@ export class BasketBallerActor extends CombatantActor {
     }
   }
 
-  override impactResponse(impact: Impact): ActionSelection {
+  override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Linked:
-        return this.unsupportedResponse('impact:Linked', {
-          facingOnRefresh: Facing.Left,
-        });
+        return undefined;
       default:
         return super.impactResponse(impact);
     }
   }
 
-  override signalResponse(signal: ActorSignal): ActionSelection {
+  override signalResponse(signal: ActorSignal): ActionSelection | undefined {
     switch (signal) {
       case ActorSignal.ThrowRelease:
         return this.select(this.retreat.bind(this), 'signal:ThrowRelease', {

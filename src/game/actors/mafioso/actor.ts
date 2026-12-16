@@ -42,7 +42,7 @@ export class MafiosoActor extends CombatantActor {
     }
   }
 
-  override impactResponse(impact: Impact): ActionSelection {
+  override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Stagger:
         return this.reaction(this.staggerReaction.bind(this), 'impact:Stagger');
@@ -51,7 +51,7 @@ export class MafiosoActor extends CombatantActor {
     }
   }
 
-  override signalResponse(signal: ActorSignal): ActionSelection {
+  override signalResponse(signal: ActorSignal): ActionSelection | undefined {
     switch (signal) {
       case ActorSignal.Jump:
         return this.select(this.briefInterruption.bind(this), 'signal:Jump', {
