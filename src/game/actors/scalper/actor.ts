@@ -28,7 +28,7 @@ export abstract class ScalperBaseActor extends Actor {
     }
   }
 
-  override impactResponse(impact: Impact): ActionSelection {
+  override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Knockdown:
         return this.select(this.patrol.bind(this), 'impact:Knockdown', {

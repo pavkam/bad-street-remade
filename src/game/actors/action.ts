@@ -49,9 +49,6 @@ export enum SpawnBehavior {
 export interface ActorBehavior {
   readonly create: () => ActorSequence;
 }
-interface ActorActionBehavior extends ActorBehavior {
-  readonly acceptsRequest: boolean;
-}
 
 export type ActionIdentity =
   | { readonly kind: 'input'; readonly buttons: ButtonSet }
@@ -59,7 +56,6 @@ export type ActionIdentity =
 export interface ActionPolicy {
   /** What may interrupt the action once it starts; anything unless the selection says otherwise. */
   readonly interruption?: Interruption;
-  readonly acceptsRequest?: boolean;
   readonly facingOnRefresh?: Facing;
   /** The karate follow-up is allowed unless the linked action specifically blocks it. */
   readonly allowsLinkedFollowup?: boolean;
@@ -67,7 +63,7 @@ export interface ActionPolicy {
 export interface ActionSelection extends ActionPolicy {
   readonly interruption: Interruption;
   readonly allowsLinkedFollowup: boolean;
-  readonly behavior: ActorActionBehavior;
+  readonly behavior: ActorBehavior;
   readonly identity: ActionIdentity;
 }
 export type RequestPolicy = 'none' | 'interrupt' | 'forced';
@@ -76,7 +72,8 @@ export interface ActorControl {
   lastSelection: ActionSelection | null;
   desiredSelection: ActionSelection | null;
   pending: {
-    readonly selection: ActionSelection;
+    /** What the request asks for; none when the actor does not react to it. */
+    readonly selection: ActionSelection | undefined;
     readonly policy: Exclude<RequestPolicy, 'none'>;
   } | null;
   immediate: boolean;

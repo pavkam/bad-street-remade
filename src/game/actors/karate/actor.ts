@@ -19,16 +19,12 @@ export class KarateGuyActor extends CombatantActor {
     }
   }
 
-  override impactResponse(impact: Impact): ActionSelection {
+  override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Lift:
-        return this.unsupportedResponse('impact:Lift', {
-          facingOnRefresh: Facing.Left,
-        });
       case Impact.Stagger:
-        return this.unsupportedResponse('impact:Stagger');
       case Impact.Knockback:
-        return this.unsupportedResponse('impact:Knockback');
+        return undefined;
       default:
         return super.impactResponse(impact);
     }

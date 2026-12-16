@@ -15,7 +15,7 @@ export class BombActor extends EffectActor {
     return this.select(this.bombFuse.bind(this), 'spawn:Bomb');
   }
 
-  override impactResponse(impact: Impact): ActionSelection {
+  override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Knockback:
         return this.select(this.bonusBounce.bind(this), 'impact:Knockback', {

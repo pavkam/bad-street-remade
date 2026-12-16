@@ -179,7 +179,7 @@ export class EntityGeometry {
       return false;
     }
 
-    return this.actors.create(candidate).impactResponse(interactionAction).behavior.acceptsRequest;
+    return this.actors.create(candidate).reactsToImpact(interactionAction);
   }
 
   /** The actor the interaction reaches: the player for an enemy; for the player, the first enemy that accepts its action,

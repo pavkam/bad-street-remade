@@ -20,7 +20,8 @@ export function prepareAction(actor: Actor): void {
     ((request.policy === 'interrupt' && mode === Interruption.ByAnything) ||
       (request.policy === 'forced' && mode < Interruption.ByNothing))
   ) {
-    if (request.selection.behavior.acceptsRequest) {
+    // An actor that does not react to the request keeps it pending and leaves everything else as it is.
+    if (request.selection) {
       actor.control.desiredSelection = request.selection;
       actor.control.immediate = true;
       actor.state.frameDuration = 0;
