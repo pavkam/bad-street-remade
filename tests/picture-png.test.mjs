@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { decodeVideoFrame } from '../dist/game/rendering/display.js';
+import { decodeVideoFrame } from '../dist/canvas-presenter.js';
 import { drawSpans } from '../dist/game/rendering/sprites/renderer.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
-import { makeStomper } from '../dist/examples/stomper/stomper.js';
+import { stomper } from '../dist/examples/stomper/stomper.js';
 import { gamePalette, TRANSPARENT_INDEX } from '../tools/game-palette.mjs';
 import { encodeIndexedPng } from '../tools/indexed-png.mjs';
 import { readPictureFolder } from '../tools/picture-folder.mjs';
@@ -107,11 +107,11 @@ test('a bitmap in a picture folder is refused: pictures are PNGs', async () => {
 test('a picture wider than the variant of its kind is an error naming it, its size and the limit', async () => {
   const pictures = await readPictureFolder('examples/stomper/pictures');
   const sounds = await readSoundFolder('examples/stomper/sounds');
-  const stomper = makeStomper(pictures, sounds);
+  const own = stomper.family(pictures, sounds);
   const wide = { ...pictures['stomper/stand'], width: 40, pixels: new Uint8Array(40 * 38) };
-  const tooWide = makeStomper({ ...pictures, 'stomper/stand': wide }, sounds);
+  const tooWide = stomper.family({ ...pictures, 'stomper/stand': wide }, sounds);
 
-  assert.doesNotThrow(() => checkFamilies([...FAMILIES, stomper]));
+  assert.doesNotThrow(() => checkFamilies([...FAMILIES, own]));
   assert.throws(
     () => checkFamilies([...FAMILIES, tooWide]),
     /stomper\/stand \(pose Stand\) is 80 units wide, but the size of its kind holds 48/,

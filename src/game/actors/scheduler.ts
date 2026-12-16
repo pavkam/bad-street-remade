@@ -5,7 +5,7 @@ import type { EntityPool } from '../entities/pool.js';
 import type { PlayerSession } from '../session/players.js';
 import { type Street, streetById } from '../streets/street.js';
 import type { ActorRoster } from './registry.js';
-import type { SharedByKind } from './shared-by-kind.js';
+import { PlayerActor } from './player/actor.js';
 import type { ControlSource } from '../input/controls.js';
 import type { ActorServices } from './actor.js';
 
@@ -16,10 +16,9 @@ interface ActorActionEnvironment {
 
 /** Only schedules actors; each actor owns its requests, lifecycle, decisions and animation. */
 /** What the scheduler needs of the game: the actors and their pool and assets, the player and the streets. */
-export interface ActorSchedulerContext {
-  readonly actors: Pick<ActorRoster, 'of'>;
+interface ActorSchedulerContext {
+  readonly actors: Pick<ActorRoster, 'of' | 'get'>;
   readonly entities: Pick<EntityPool, 'slot' | 'inUse'>;
-  readonly sharedByKind: Pick<SharedByKind, 'player'>;
   readonly entityAssets: Pick<EntityAssets, 'leaveRoom'>;
   readonly session: Pick<PlayerSession, 'active'>;
   readonly streets: readonly Street[];
@@ -44,8 +43,10 @@ export class ActorScheduler {
       ? GameParameters.jump.momentumDecay.fast
       : GameParameters.jump.momentumDecay.normal;
 
-    const player = this.game.sharedByKind.player;
+    const player = this.game.actors.get(0);
 
-    player.jumpMomentum = Math.max(0, player.jumpMomentum - decay);
+    if (player instanceof PlayerActor && player.state.role !== undefined) {
+      player.loseJumpMomentum(decay);
+    }
   }
 }

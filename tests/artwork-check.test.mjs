@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { rolesOf } from '../dist/game/actors/family-tables.js';
-import { bulldog } from '../dist/game/actors/bulldog/spawn.js';
-import { fatty } from '../dist/game/actors/fatty/spawn.js';
-import { gorilla } from '../dist/game/actors/gorilla/spawn.js';
-import { karateGuy } from '../dist/game/actors/karate/spawn.js';
-import { mafioso } from '../dist/game/actors/mafioso/spawn.js';
-import { motorcyclist } from '../dist/game/actors/motorcyclist/spawn.js';
-import { basketBaller } from '../dist/game/actors/basket-baller/spawn.js';
+import { bulldog } from '../dist/game/actors/bulldog/bulldog.js';
+import { fatty } from '../dist/game/actors/fatty/fatty.js';
+import { gorilla } from '../dist/game/actors/gorilla/gorilla.js';
+import { karateGuy } from '../dist/game/actors/karate/karate.js';
+import { mafioso } from '../dist/game/actors/mafioso/mafioso.js';
+import { motorcyclist } from '../dist/game/actors/motorcyclist/motorcyclist.js';
+import { basketBaller } from '../dist/game/actors/basket-baller/basket-baller.js';
 import { SIZE_MEASURES } from '../dist/game/entities/street-room.js';
 import { checkStreetArtwork, checkStreetEntry } from '../tools/artwork-check.mjs';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
@@ -86,8 +86,8 @@ test('the shipped streets report exactly the listed waits and skips', () => {
 test("a wave of two ordinary enemies fits: the lower quads are each other's twin", () => {
   const found = checkStreetEntry(
     street(function* play(scene) {
-      yield scene.spawn(mafioso, 'First', { from: 'right' });
-      yield scene.spawn(gorilla, 'Second');
+      yield scene.spawn(mafioso.cast, 'First', { from: 'right' });
+      yield scene.spawn(gorilla.cast, 'Second');
       yield scene.waitPast(50);
     }),
     0,
@@ -100,9 +100,9 @@ test("a wave of two ordinary enemies fits: the lower quads are each other's twin
 test('a third ordinary enemy names the street, the wave and who holds its tiles', () => {
   const [finding, ...rest] = checkStreetEntry(
     street(function* play(scene) {
-      yield scene.spawn(mafioso, 'Lead mafioso', { from: 'right' });
-      yield scene.spawn(bulldog, 'Bulldog');
-      yield scene.spawn(fatty, 'Fatty');
+      yield scene.spawn(mafioso.cast, 'Lead mafioso', { from: 'right' });
+      yield scene.spawn(bulldog.cast, 'Bulldog');
+      yield scene.spawn(fatty.cast, 'Fatty');
       yield scene.waitPast(50);
     }),
     0,
@@ -126,9 +126,9 @@ test('a tall sprite fits beside one ordinary enemy but not two, and a repeating 
   const found = checkStreetEntry(
     street(function* play(scene) {
       do {
-        yield scene.spawn(mafioso, 'Mafioso', { from: 'left' });
-        yield scene.spawn(gorilla, 'Gorilla');
-        yield scene.spawn(basketBaller, 'Baller');
+        yield scene.spawn(mafioso.cast, 'Mafioso', { from: 'left' });
+        yield scene.spawn(gorilla.cast, 'Gorilla');
+        yield scene.spawn(basketBaller.cast, 'Baller');
       } while (yield scene.repeatThrough(50));
     }),
     0,
@@ -144,9 +144,9 @@ test('a tall sprite fits beside one ordinary enemy but not two, and a repeating 
 test('the full-field motorcyclist conflicts with one other enemy, and with two it is the enemy limit', () => {
   const found = checkStreetEntry(
     street(function* play(scene) {
-      yield scene.spawn(karateGuy, 'Karate');
-      yield scene.spawn(gorilla, 'Gorilla');
-      yield scene.spawn(motorcyclist, 'Rider');
+      yield scene.spawn(karateGuy.cast, 'Karate');
+      yield scene.spawn(gorilla.cast, 'Gorilla');
+      yield scene.spawn(motorcyclist.cast, 'Rider');
       yield scene.waitPast(50);
     }),
     0,
@@ -162,8 +162,8 @@ test('the full-field motorcyclist conflicts with one other enemy, and with two i
 test('the full-field motorcyclist conflicts with every other enemy', () => {
   const [finding] = checkStreetEntry(
     street(function* play(scene) {
-      yield scene.spawn(karateGuy, 'Karate');
-      yield scene.spawn(motorcyclist, 'Rider');
+      yield scene.spawn(karateGuy.cast, 'Karate');
+      yield scene.spawn(motorcyclist.cast, 'Rider');
       yield scene.waitPast(50);
     }),
     0,
@@ -188,7 +188,7 @@ test('more spawns in a wave than the entity slots hold are named', () => {
   const found = checkStreetEntry(
     street(function* play(scene) {
       for (const label of ['A', 'B', 'C', 'D', 'E', 'F']) {
-        yield scene.spawn(mafioso, label, { from: 'right' });
+        yield scene.spawn(mafioso.cast, label, { from: 'right' });
       }
     }),
     0,
@@ -207,11 +207,11 @@ test('more spawns in a wave than the entity slots hold are named', () => {
 test('a wait between two spawns starts a new wave', () => {
   const found = checkStreetEntry(
     street(function* play(scene) {
-      yield scene.spawn(mafioso, 'A', { from: 'right' });
-      yield scene.spawn(mafioso, 'B', { from: 'right' });
-      yield scene.waitForEnemies(mafioso, 'wait', { from: 'right' });
-      yield scene.spawn(mafioso, 'C', { from: 'right' });
-      yield scene.spawn(mafioso, 'D', { from: 'right' });
+      yield scene.spawn(mafioso.cast, 'A', { from: 'right' });
+      yield scene.spawn(mafioso.cast, 'B', { from: 'right' });
+      yield scene.waitForEnemies(mafioso.cast, 'wait', { from: 'right' });
+      yield scene.spawn(mafioso.cast, 'C', { from: 'right' });
+      yield scene.spawn(mafioso.cast, 'D', { from: 'right' });
     }),
     0,
     artworkOf,

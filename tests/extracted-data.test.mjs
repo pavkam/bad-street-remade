@@ -55,6 +55,7 @@ test('the publisher splash and both title pictures match the frozen opening disp
 
   assert.deepEqual(readdirSync('assets/graphics').sort(), [
     'font.png',
+    'hud',
     'palette.json',
     'panoramas',
     'splash.png',

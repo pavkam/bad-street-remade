@@ -8,9 +8,9 @@
  *  - A sweep wraps round at 256 bands, which is why a falling effect jumps back up an octave.
  *
  * `PITCH_BAND_HZ` is a measured number: no whole-number division of a clock gives it to the bit. Every
- * pitch a voice sounds is a whole number of `FREQUENCY_STEP_HZ`.
+ * pitch a voice sounds is a whole number of `frequencyStepHz` of the compiled score (measured from the recorded scores).
  */
-import { FREQUENCY_STEP_HZ } from './music.js';
+import score from './compiled-score.js';
 
 /** The width of one band of pitches that sound as one note. */
 export const PITCH_BAND_HZ = 15.650051197720618;
@@ -30,7 +30,7 @@ export function sweepFrequency(hz: number): number {
   const positive = folded < 0 ? folded + SWEEP_PERIOD_HZ : folded;
 
   // Snap glides approached from either direction to the same measured frequency.
-  const snapped = Math.round(positive / FREQUENCY_STEP_HZ) * FREQUENCY_STEP_HZ;
+  const snapped = Math.round(positive / score.frequencyStepHz) * score.frequencyStepHz;
 
   return snapped === SWEEP_PERIOD_HZ ? 0 : snapped;
 }
@@ -40,12 +40,12 @@ export function sweepFrequency(hz: number): number {
  * floating-point division rounds just below the whole band number.
  */
 export function pitchBand(hz: number): number {
-  return Math.floor((hz + FREQUENCY_STEP_HZ / 2) / PITCH_BAND_HZ);
+  return Math.floor((hz + score.frequencyStepHz / 2) / PITCH_BAND_HZ);
 }
 
 /** Whether two pitches are a whole number of bands apart, which one hears as the same note. */
 export function sameNoteWithinBands(firstHz: number, secondHz: number): boolean {
   const bands = (firstHz - secondHz) / PITCH_BAND_HZ;
 
-  return Math.abs(bands - Math.round(bands)) < FREQUENCY_STEP_HZ / (2 * PITCH_BAND_HZ);
+  return Math.abs(bands - Math.round(bands)) < score.frequencyStepHz / (2 * PITCH_BAND_HZ);
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { decodePictureFrame } from '../dist/game/rendering/display.js';
+import { decodePictureFrame } from '../dist/canvas-presenter.js';
 
 test('The game picture uses the original 16-color RGBI palette at 320 × 200', () => {
   const pixels = new Uint8Array(64000);

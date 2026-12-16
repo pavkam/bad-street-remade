@@ -33,10 +33,10 @@ const SUPPRESS_MENU_NUMBERS: ReadonlySet<GameKey> = new Set([
 ]);
 
 /** A poll either finds the exit key (Ctrl+X) or the last key pressed since the previous poll. */
-export type KeyPollResult = { exited: true } | { exited: false; key: string | undefined };
+type KeyPollResult = { exited: true } | { exited: false; key: string | undefined };
 
 /** What the keyboard needs of the game: the held buttons and the sound switches. */
-export interface GameKeyboardContext {
+interface GameKeyboardContext {
   readonly input: Pick<GameInput, 'heldButtons'>;
   readonly audio: Pick<ScorePlayer, 'soundEnabled' | 'musicEnabled'>;
 }

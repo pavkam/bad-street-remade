@@ -110,7 +110,6 @@ export function startStreet({ streets, families, streetId, checkpoint = 0, rando
   const game = newGame({ streets, families, random });
 
   game.session.active.streetId = streetId;
-  game.scenes.resetStageAttackProgress();
   game.entityAssets.resetEntityPool();
 
   const stage = new PlayedStage(game);
@@ -138,7 +137,6 @@ export function startCast({ families, cast, playerX = 100, streetId = 1, random 
   const game = newGame({ families, random });
 
   game.session.active.streetId = streetId;
-  game.scenes.resetStageAttackProgress();
   game.entityAssets.resetEntityPool();
   game.entityAssets.initializeEntityFromDescriptor(
     game.entities.slot(PLAYER_SLOT),

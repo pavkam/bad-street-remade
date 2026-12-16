@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { composedPixels } from './pins/street-composition/street-composition.mjs';
-import { decodeVideoFrame } from '../dist/game/rendering/display.js';
+import { decodeVideoFrame } from '../dist/canvas-presenter.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { entryState } from './replays/scenarios.mjs';
 import { RECORDED_HALF } from './graphics.mjs';

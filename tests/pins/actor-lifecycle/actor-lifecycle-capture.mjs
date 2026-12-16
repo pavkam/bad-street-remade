@@ -1,4 +1,5 @@
 import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
+import { recordedJumpMomentum } from '../../adapters/recorded/jump-momentum.mjs';
 // Serves actor-lifecycle.json: the order in which actors run, suspend, resume and cancel their scripts,
 // recorded update by update (through adapters/lifecycle-trace.mjs) in fights with every kind of enemy,
 // in timeouts and deaths, and in the opening of a street. Each update records the actor methods and
@@ -107,7 +108,7 @@ function record(stage, { updates, seed, interventions = [] }) {
           events.join(' '),
           slots.join(' | '),
           selectorOfCue(stage.game.audio.playing),
-          stage.game.cast.sharedByKind.player.jumpMomentum,
+          recordedJumpMomentum(stage.game.entities),
         ].join(' // '),
       );
 

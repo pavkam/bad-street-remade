@@ -6,20 +6,20 @@ import { poseSheet } from '../shared/pose-sheet.js';
 export const sheet = poseSheet(
   'basket-baller',
   {
-    DribbleAtHip: { anchor: 40, hurt: { near: 12, far: 22, floor: 20, ceiling: 124 }, bearing: 2 },
-    DribbleRaised: { anchor: 40, hurt: { near: 8, far: 20, floor: 20, ceiling: 124 } },
-    DribbleMid: { anchor: 40, hurt: { near: 8, far: 24, floor: 20, ceiling: 124 } },
-    DribbleLow: { anchor: 40, hurt: { near: 10, far: 22, floor: 20, ceiling: 124 } },
+    DribbleAtHip: { hurt: { near: 12, far: 22, floor: 20, ceiling: 124 }, bearing: 2 },
+    DribbleRaised: { hurt: { near: 8, far: 20, floor: 20, ceiling: 124 } },
+    DribbleMid: { hurt: { near: 8, far: 24, floor: 20, ceiling: 124 } },
+    DribbleLow: { hurt: { near: 10, far: 22, floor: 20, ceiling: 124 } },
     Upright: { anchor: 48, hurt: { near: 12, far: 30, floor: 20, ceiling: 124 } },
-    Grounded: { anchor: 40, hurt: { near: 6, far: 46, floor: 6, ceiling: 22 } },
+    Grounded: { hurt: { near: 6, far: 46, floor: 6, ceiling: 22 } },
     SideOn: {
       anchor: 40,
       hurt: { near: 12, far: 30, floor: 20, ceiling: 124 },
       picture: 'Upright',
     },
-    BallRaised: { anchor: 40, hurt: { near: 18, far: 38, floor: 20, ceiling: 124 } },
-    Head: { anchor: 40, hurt: { near: 8, far: 20, floor: 20, ceiling: 60 }, bearing: 4 },
-    RaisedKnee: { anchor: 40, hurt: { near: 6, far: 22, floor: 20, ceiling: 110 } },
+    BallRaised: { hurt: { near: 18, far: 38, floor: 20, ceiling: 124 } },
+    Head: { hurt: { near: 8, far: 20, floor: 20, ceiling: 60 }, bearing: 4 },
+    RaisedKnee: { hurt: { near: 6, far: 22, floor: 20, ceiling: 110 } },
   },
   {
     stance: 'DribbleAtHip',
@@ -32,6 +32,7 @@ export const sheet = poseSheet(
     head: 'Head',
     flinch: 'RaisedKnee',
   },
+  { common: { anchor: 40 } },
 );
 
 /** The Basketball's poses. */

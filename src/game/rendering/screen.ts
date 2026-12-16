@@ -2,7 +2,7 @@ import { UNITS_PER_COLUMN } from '../world/projection.js';
 
 /**
  * The logical picture: every frame is drawn into one 320 × 200 grid of palette
- * indices, and presenters scale that picture to whatever they have (see viewport.ts).
+ * indices, and presenters scale that picture to whatever they have (see `fitViewport` in canvas-presenter.ts).
  * Positions on it come from the regions below, never from literals at the point of use.
  *
  * Scene code counts horizontally in columns of `pixelsPerColumn` pixels (the unit the DOS
@@ -46,6 +46,9 @@ const bounds: Region = {
 export function unitsToPicture(units: number): number {
   return (units * PIXELS_PER_COLUMN) / UNITS_PER_COLUMN;
 }
+
+/** What a frame shows: the game picture, or the monochrome publisher splash. */
+export type Presentation = 'picture' | 'splash';
 
 export const Screen = {
   width: WIDTH,

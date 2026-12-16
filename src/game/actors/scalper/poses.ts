@@ -1,6 +1,6 @@
 import { EntityKind } from '../../entities/kinds.js';
 import { Band, body, Span } from '../shared/bodies.js';
-import { NO_PICTURE, poseSheet } from '../shared/pose-sheet.js';
+import { poseSheet } from '../shared/pose-sheet.js';
 
 // The hurt box of a pose numbered 128 or more is the box of the player's pose 128 lower: the
 // original doubles the number in one byte before indexing the table, and the game really hits
@@ -10,37 +10,38 @@ import { NO_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 export const sheet = poseSheet(
   'scalper',
   {
-    WalkUpright: { anchor: 48, hurt: { near: 14, far: 32, floor: 76, ceiling: 116 }, bearing: 4 },
-    WalkWide: { anchor: 48, hurt: { near: 8, far: 26, floor: 74, ceiling: 122 } },
-    WalkForward: { anchor: 48, hurt: { near: 20, far: 34, floor: 28, ceiling: 78 } },
-    OpenCoat: { anchor: 48, hurt: { near: 6, far: 22, floor: 28, ceiling: 72 } },
+    WalkUpright: { hurt: { near: 14, far: 32, floor: 76, ceiling: 116 }, bearing: 4 },
+    WalkWide: { hurt: { near: 8, far: 26, floor: 74, ceiling: 122 } },
+    WalkForward: { hurt: { near: 20, far: 34, floor: 28, ceiling: 78 } },
+    OpenCoat: { hurt: { near: 6, far: 22, floor: 28, ceiling: 72 } },
   },
   { stance: 'WalkUpright', walkSecond: 'WalkWide', walkThird: 'WalkForward', openCoat: 'OpenCoat' },
+  { common: { anchor: 48 } },
 );
 
 /** The InvisibleScalper's poses. */
-const invisibleSheet = poseSheet(
+export const invisibleSheet = poseSheet(
   'invisible-scalper',
   {
     WalkUpright: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
-      picture: NO_PICTURE,
+      picture: null,
     },
     WalkWide: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
-      picture: NO_PICTURE,
+      picture: null,
     },
     WalkForward: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
-      picture: NO_PICTURE,
+      picture: null,
     },
     OpenCoat: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
-      picture: NO_PICTURE,
+      picture: null,
     },
   },
   { stance: 'WalkUpright', walkSecond: 'WalkWide', walkThird: 'WalkForward', openCoat: 'OpenCoat' },

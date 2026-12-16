@@ -1,5 +1,4 @@
 import { GameParameters } from '../parameters.js';
-import { fillImpactNoise } from './impact-noise.js';
 import type { GameSpeaker } from './speaker.js';
 import { MILLISECONDS_PER_SECOND } from '../clock.js';
 
@@ -73,7 +72,7 @@ export class WebAudioSpeaker implements GameSpeaker {
     const count = Math.ceil((context.sampleRate * durationMilliseconds) / MILLISECONDS_PER_SECOND);
     const buffer = context.createBuffer(1, count, context.sampleRate);
 
-    fillImpactNoise(buffer.getChannelData(0));
+    this.fillImpactNoise(buffer.getChannelData(0));
 
     const noise = context.createBufferSource();
 
@@ -89,6 +88,33 @@ export class WebAudioSpeaker implements GameSpeaker {
     };
 
     noise.start();
+  }
+
+  /** Fill a Web Audio buffer with the impact's sustained, irregular pulse texture. */
+  private fillImpactNoise(samples: Float32Array): void {
+    const { pulses, shortestPulseMilliseconds, longestPulseMilliseconds } =
+      GameParameters.audio.impact;
+    const durations = Array.from(
+      { length: pulses },
+      () =>
+        shortestPulseMilliseconds +
+        Math.random() * (longestPulseMilliseconds - shortestPulseMilliseconds),
+    );
+    const total = durations.reduce((sum, duration) => sum + duration, 0);
+    let elapsed = 0;
+    let start = 0;
+
+    // Normalize to the requested duration. Keep full strength to the end: an early
+    // fade turns the rough impact into a short, bright click.
+    for (const duration of durations) {
+      elapsed += duration;
+      const end = Math.round((elapsed / total) * samples.length);
+      const middle = Math.round((start + end) / 2);
+
+      samples.fill(1, start, middle);
+      samples.fill(-1, middle, end);
+      start = end;
+    }
   }
 
   /** Stop every sound and release the audio context. */

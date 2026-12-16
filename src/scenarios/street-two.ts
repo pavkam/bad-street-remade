@@ -1,7 +1,7 @@
-import { gorilla } from '../game/actors/gorilla/spawn.js';
-import { granny } from '../game/actors/granny/spawn.js';
-import { mafioso } from '../game/actors/mafioso/spawn.js';
-import { scalper } from '../game/actors/scalper/spawn.js';
+import { gorilla } from '../game/actors/gorilla/gorilla.js';
+import { granny } from '../game/actors/granny/granny.js';
+import { mafioso } from '../game/actors/mafioso/mafioso.js';
+import { scalper } from '../game/actors/scalper/scalper.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
 import {
   arriveAt,
@@ -34,25 +34,25 @@ export const secondStreet = street({
   checkpoints: [
     {
       *play(scene) {
-        yield scene.spawn(mafioso, 'First mafioso', fromRight);
-        yield scene.spawn(granny, 'Opening granny', fromRight);
+        yield scene.spawn(mafioso.cast, 'First mafioso', fromRight);
+        yield scene.spawn(granny.cast, 'Opening granny', fromRight);
         yield* arriveAt(scene, patrolWave);
         do {
-          yield scene.spawn(mafioso, 'Patrol wave', patrolFromRight);
+          yield scene.spawn(mafioso.cast, 'Patrol wave', patrolFromRight);
         } while (yield scene.repeatThrough(rushingMafioso));
 
         scene.triggerEnemyTimeouts();
-        yield scene.spawn(mafioso, 'Rushing mafioso', rushFromRight);
+        yield scene.spawn(mafioso.cast, 'Rushing mafioso', rushFromRight);
         yield* arriveAt(scene, scalperPatrol);
-        yield scene.spawn(mafioso, 'Scalper escort', rushFromRight);
-        yield scene.spawn(scalper, 'Scalper patrol', patrolling);
+        yield scene.spawn(mafioso.cast, 'Scalper escort', rushFromRight);
+        yield scene.spawn(scalper.cast, 'Scalper patrol', patrolling);
         yield scene.waitPast(returningPatrol);
-        scene.triggerEnemyTimeouts(mafioso, fromRight);
-        yield scene.spawn(mafioso, 'Returning patrol', patrolFromRight);
+        scene.triggerEnemyTimeouts(mafioso.cast, fromRight);
+        yield scene.spawn(mafioso.cast, 'Returning patrol', patrolFromRight);
         yield* arriveAt(scene, checkpointApproach);
-        yield scene.spawn(mafioso, 'Checkpoint approach', rushFromRight);
+        yield scene.spawn(mafioso.cast, 'Checkpoint approach', rushFromRight);
         yield* arriveAt(scene, gorillaFight);
-        yield* fightCheckpointGuard(scene, gorilla, {
+        yield* fightCheckpointGuard(scene, gorilla.cast, {
           guard: 'Checkpoint gorilla',
           cleared: 'Clear the gorilla',
         });
@@ -64,21 +64,21 @@ export const secondStreet = street({
       timePenaltySeconds: 30,
       *play(scene) {
         scene.triggerEnemyTimeouts();
-        yield scene.spawn(mafioso, 'Opening rush', rushFromRight);
-        yield scene.spawn(mafioso, 'Crossing patrol', patrolFromLeft);
+        yield scene.spawn(mafioso.cast, 'Opening rush', rushFromRight);
+        yield scene.spawn(mafioso.cast, 'Crossing patrol', patrolFromLeft);
         yield* arriveAt(scene, crossingPair);
-        yield scene.spawn(mafioso, 'Returning mafioso', fromLeft);
-        yield scene.spawn(mafioso, 'Second rush', rushFromRight);
+        yield scene.spawn(mafioso.cast, 'Returning mafioso', fromLeft);
+        yield scene.spawn(mafioso.cast, 'Second rush', rushFromRight);
         yield* arriveAt(scene, scalperWave);
-        yield scene.spawn(scalper, 'Scalper');
+        yield scene.spawn(scalper.cast, 'Scalper');
         do {
-          yield scene.spawn(mafioso, 'Mafioso wave', rushFromRight);
+          yield scene.spawn(mafioso.cast, 'Mafioso wave', rushFromRight);
         } while (yield scene.repeatThrough(lastGorilla));
 
         scene.triggerEnemyTimeouts();
-        yield scene.spawn(mafioso, 'Final rush', rushFromRight);
-        yield scene.spawn(gorilla, 'Last gorilla');
-        yield scene.waitForEnemies(gorilla, 'Clear the gorilla');
+        yield scene.spawn(mafioso.cast, 'Final rush', rushFromRight);
+        yield scene.spawn(gorilla.cast, 'Last gorilla');
+        yield scene.waitForEnemies(gorilla.cast, 'Clear the gorilla');
         scene.triggerEnemyTimeouts();
       },
     },

@@ -67,7 +67,7 @@ export interface HitDefinition {
  * standing near the top or bottom of the picture) wraps with it; the geometry reads such a range as
  * covering both ends of the page.
  */
-export interface HeightRange {
+interface HeightRange {
   readonly top: number;
   readonly bottom: number;
 }

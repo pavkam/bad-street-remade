@@ -11,7 +11,6 @@ export function actorFixture(preset, random) {
   game.session.mode = { kind: 'players', count: 1 };
   game.session.activePlayerOrdinal = 1;
   game.session.active.streetId = 1;
-  game.scenes.resetStageAttackProgress();
   game.entityAssets.resetEntityPool();
   assert.equal(
     game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(0), SpawnPreset.Player) ===

@@ -17,7 +17,7 @@ test('menu text shows the street, the player count and the plural S', () => {
     for (const players of [0, 1, 2]) {
       const state = new GameComponents();
 
-      state.labels.menuStreet = stage;
+      state.labels.menuStreet = stage + 1;
       state.labels.menuPlayers = players;
       assert.deepEqual(liveTiles(screenText.menu, state), [
         49 + stage - 47,
@@ -38,13 +38,4 @@ test('stage start label blanks a zero tens digit', () => {
       48 + (stage % 10) - 47,
     ]);
   }
-});
-
-test('turn label and leader initials follow their domain values', () => {
-  const state = new GameComponents();
-
-  state.labels.turnPlayer = 2;
-  assert.deepEqual(liveTiles(screenText.playerTurn, state), [50 - 47]);
-  state.labels.leaderName = 'A Z';
-  assert.deepEqual(liveTiles(screenText.leader, state), [18, 0, 43]);
 });

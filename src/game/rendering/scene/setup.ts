@@ -1,17 +1,12 @@
-import { Screen } from '../screen.js';
-import { HudView } from '../../ui/hud-view.js';
-import { hudLayout } from '../../ui/hud-layout.js';
 import { screenText } from '../../ui/screen-text.js';
 
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { StageDirector } from '../../world/stage.js';
-import type { SharedByKind } from '../../actors/shared-by-kind.js';
 import type { EntityPool } from '../../entities/pool.js';
 import type { ScreenLabels } from '../../ui/screen-labels.js';
 import type { PlayerSession } from '../../session/players.js';
 import type { SceneRenderer } from './renderer.js';
 import { Ink } from '../palette.js';
-import type { TileContext } from './repaint-box.js';
 
 /** The colour slot the HUD rows, an empty scene and the stage, score and table screens use as background. */
 export const SCENE_BACKGROUND_COLOR = 6;
@@ -19,10 +14,9 @@ export const SCENE_BACKGROUND_COLOR = 6;
 export const STREET_GROUND_COLOR = Ink.darkGrey;
 
 /** What the scene setup reads of the game: the scene renderer's records, the street's stage and camera, the entities and the session's HUD facts. */
-interface SceneSetupContext extends Pick<TileContext, 'invalidateTiles'> {
+interface SceneSetupContext {
   readonly camera: Pick<StreetCamera, 'stepUnits' | 'resetViewport' | 'requestedUnitsPerUpdate'>;
   readonly entities: Pick<EntityPool, 'items' | 'free' | 'allSlots'>;
-  readonly sharedByKind: Pick<SharedByKind, 'player'>;
   readonly labels: ScreenLabels;
   readonly renderer: SceneRenderer;
   readonly session: Pick<PlayerSession, 'active' | 'mode' | 'activePlayerOrdinal'>;
@@ -32,9 +26,6 @@ interface SceneSetupContext extends Pick<TileContext, 'invalidateTiles'> {
 /** Builds the scene's starting picture: clears owners and tiles, lays out the HUD template and the stage backdrop, and writes the stage number panels and start message. */
 export class SceneSetup {
   constructor(private readonly game: SceneSetupContext) {}
-  resetStageAttackProgress(): void {
-    this.game.sharedByKind.player.jumpMomentum = 0;
-  }
 
   clearActorAndArtworkOwners(): void {
     this.game.renderer.edgeMask.forgetHolders();
@@ -42,13 +33,10 @@ export class SceneSetup {
     for (const entity of this.game.entities.allSlots()) {
       this.game.entities.free(entity);
     }
-
-    this.resetStageAttackProgress();
   }
 
   clearSceneTileViewport(): void {
     this.game.renderer.backdrop.clear();
-    this.game.invalidateTiles({ ...Screen.bounds });
   }
 
   resetViewportAndSceneTiles(): void {
@@ -68,7 +56,6 @@ export class SceneSetup {
 
   buildHudTileTemplate(): void {
     this.game.renderer.hudShown.reset();
-    this.game.invalidateTiles(hudLayout.panel);
   }
 
   initializeSceneResourceAndHudTemplate(): void {
@@ -82,10 +69,10 @@ export class SceneSetup {
   }
 
   updateStageNumberPanels(): void {
-    new HudView(this.game).showStageNumber(
-      this.game.session.activePlayerOrdinal,
-      this.game.session.active.stageNumber,
-    );
+    this.game.renderer.hudShown.stageNumber = {
+      player: this.game.session.activePlayerOrdinal,
+      number: this.game.session.active.stageNumber,
+    };
   }
 
   prepareStageStartMessage(): boolean {

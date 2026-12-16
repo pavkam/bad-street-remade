@@ -3,7 +3,6 @@ import type { ScorePlayer } from '../audio/score-player.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { GameInput } from '../input/controls.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
-import type { InvalidateTiles } from '../rendering/scene/repaint-box.js';
 import type { Street } from '../streets/street.js';
 import type { ScreenLabels } from '../ui/screen-labels.js';
 import { GameHud } from './hud.js';
@@ -12,7 +11,7 @@ import { PlayerSession } from './players.js';
 import { PlayerScore } from './score.js';
 
 /** What the session is built on: the entities, the streets, the renderer, the audio and the controls. */
-export interface MatchParts {
+interface MatchParts {
   readonly entities: EntityPool;
   readonly streets: readonly Street[];
   readonly renderer: SceneRenderer;
@@ -20,8 +19,6 @@ export interface MatchParts {
   readonly labels: ScreenLabels;
   readonly audio: ScorePlayer;
   readonly input: GameInput;
-  /** Marks tiles for redraw at the next scene frame (see `GameComponents.invalidateTiles`). */
-  readonly invalidateTiles: InvalidateTiles;
 }
 
 /**
@@ -49,14 +46,12 @@ export class Match {
       session: this.players,
       input: parts.input,
       renderer: parts.renderer,
-      invalidateTiles: parts.invalidateTiles,
       labels: this.labels,
     });
     this.hud = new GameHud({
       session: this.players,
       entities: parts.entities,
       renderer: parts.renderer,
-      invalidateTiles: parts.invalidateTiles,
       highScores: this.highScores,
       labels: this.labels,
     });
@@ -66,6 +61,6 @@ export class Match {
   startGame(): void {
     this.players.startGame();
     this.purse.reset();
-    this.hud.drawNewGame();
+    this.hud.showNewGame();
   }
 }

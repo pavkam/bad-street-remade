@@ -93,8 +93,10 @@ export class Encounter extends Script<boolean> {
       yield* stretch.play(this);
 
       // A stretch that ends has earned the restart point that begins the next; the last earns none.
+      // The number is counted from the stretch the stage opened on, which is not the player's own
+      // number when that named a restart point the street does not list (see `restartAt`).
       if (index < stretches.length - 1) {
-        this.game.session.active.checkpoint++;
+        this.game.session.active.checkpoint = this.firstCheckpoint + index + 1;
       }
     }
   }

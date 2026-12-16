@@ -1,10 +1,10 @@
-import { bulldog } from '../game/actors/bulldog/spawn.js';
-import { fatty } from '../game/actors/fatty/spawn.js';
-import { gorilla } from '../game/actors/gorilla/spawn.js';
-import { granny } from '../game/actors/granny/spawn.js';
-import { karateGuy } from '../game/actors/karate/spawn.js';
-import { mafioso } from '../game/actors/mafioso/spawn.js';
-import { scalper } from '../game/actors/scalper/spawn.js';
+import { bulldog } from '../game/actors/bulldog/bulldog.js';
+import { fatty } from '../game/actors/fatty/fatty.js';
+import { gorilla } from '../game/actors/gorilla/gorilla.js';
+import { granny } from '../game/actors/granny/granny.js';
+import { karateGuy } from '../game/actors/karate/karate.js';
+import { mafioso } from '../game/actors/mafioso/mafioso.js';
+import { scalper } from '../game/actors/scalper/scalper.js';
 import {
   arriveAt,
   fromLeft,
@@ -34,25 +34,25 @@ export const ninthStreet = street({
   checkpoints: [
     {
       *play(scene) {
-        yield scene.spawn(gorilla, 'Opening gorilla');
-        yield scene.spawn(gorilla, 'Patrolling gorilla', patrolling);
+        yield scene.spawn(gorilla.cast, 'Opening gorilla');
+        yield scene.spawn(gorilla.cast, 'Patrolling gorilla', patrolling);
         yield* arriveAt(scene, karateAndGranny);
-        yield scene.spawn(karateGuy, 'Karate guy');
-        yield scene.spawn(granny, 'Granny', fromRight);
+        yield scene.spawn(karateGuy.cast, 'Karate guy');
+        yield scene.spawn(granny.cast, 'Granny', fromRight);
         yield scene.waitPast(patrollingKarateGuy);
-        scene.triggerEnemyTimeouts(granny, fromRight);
-        yield scene.spawn(karateGuy, 'Patrolling karate guy', patrolling);
+        scene.triggerEnemyTimeouts(granny.cast, fromRight);
+        yield scene.spawn(karateGuy.cast, 'Patrolling karate guy', patrolling);
         yield* arriveAt(scene, karateAndMafioso);
-        yield scene.spawn(karateGuy, 'Second patrolling karate guy', patrolling);
-        yield scene.spawn(mafioso, 'Repeated mafioso', repeatedFromRight);
+        yield scene.spawn(karateGuy.cast, 'Second patrolling karate guy', patrolling);
+        yield scene.spawn(mafioso.cast, 'Repeated mafioso', repeatedFromRight);
         yield scene.waitPast(gorillaFight);
         // Unlike most fights, nothing is timed out when scrolling pauses.
         scene.pauseScrolling();
-        yield scene.spawn(gorilla, 'Checkpoint gorilla', patrolling);
+        yield scene.spawn(gorilla.cast, 'Checkpoint gorilla', patrolling);
         // Patrolling karate guys keep arriving for as long as the gorilla is alive.
         do {
-          yield scene.spawn(karateGuy, 'Reinforcing karate guy', patrolling);
-        } while (yield scene.repeatWhileEnemiesRemain(gorilla, 'Gorilla reinforcements'));
+          yield scene.spawn(karateGuy.cast, 'Reinforcing karate guy', patrolling);
+        } while (yield scene.repeatWhileEnemiesRemain(gorilla.cast, 'Gorilla reinforcements'));
 
         // Scrolling resumes before the leftovers time out, and the checkpoint is earned last.
         scene.resumeScrolling();
@@ -63,23 +63,23 @@ export const ninthStreet = street({
       at: 25.85,
       timePenaltySeconds: 30,
       *play(scene) {
-        yield scene.spawn(karateGuy, 'Checkpoint karate guy', patrolling);
+        yield scene.spawn(karateGuy.cast, 'Checkpoint karate guy', patrolling);
         do {
-          yield scene.spawn(gorilla, 'Gorilla wave', patrolling);
+          yield scene.spawn(gorilla.cast, 'Gorilla wave', patrolling);
         } while (yield scene.repeatThrough(scalperAndMafioso));
 
         scene.triggerEnemyTimeouts();
-        yield scene.spawn(scalper, 'Scalper');
-        yield scene.spawn(mafioso, 'Repeated mafioso', repeatedFromRight);
+        yield scene.spawn(scalper.cast, 'Scalper');
+        yield scene.spawn(mafioso.cast, 'Repeated mafioso', repeatedFromRight);
         yield* arriveAt(scene, fattyFight);
         scene.pauseScrolling();
-        yield scene.spawn(fatty, 'First checkpoint fatty');
-        yield scene.spawn(fatty, 'Second checkpoint fatty');
-        yield scene.spawn(gorilla, 'Checkpoint gorilla', patrolling);
+        yield scene.spawn(fatty.cast, 'First checkpoint fatty');
+        yield scene.spawn(fatty.cast, 'Second checkpoint fatty');
+        yield scene.spawn(gorilla.cast, 'Checkpoint gorilla', patrolling);
         // The fatties' wait is reissued for as long as the gorilla survives them.
         do {
-          yield scene.waitForEnemies(fatty, 'Clear the fatties');
-        } while (yield scene.repeatWhileEnemiesRemain(gorilla, 'Gorilla reinforcements'));
+          yield scene.waitForEnemies(fatty.cast, 'Clear the fatties');
+        } while (yield scene.repeatWhileEnemiesRemain(gorilla.cast, 'Gorilla reinforcements'));
 
         scene.resumeScrolling();
       },
@@ -88,17 +88,17 @@ export const ninthStreet = street({
       at: 65.25,
       timePenaltySeconds: 40,
       *play(scene) {
-        yield scene.spawn(mafioso, 'Final margin mafioso', marginFromRight);
-        yield scene.spawn(granny, 'Final granny', fromLeft);
-        yield scene.spawn(bulldog, 'Final bulldog');
-        yield scene.spawn(scalper, 'Final scalper');
+        yield scene.spawn(mafioso.cast, 'Final margin mafioso', marginFromRight);
+        yield scene.spawn(granny.cast, 'Final granny', fromLeft);
+        yield scene.spawn(bulldog.cast, 'Final bulldog');
+        yield scene.spawn(scalper.cast, 'Final scalper');
         do {
-          yield scene.spawn(karateGuy, 'Patrolling karate wave', patrolling);
+          yield scene.spawn(karateGuy.cast, 'Patrolling karate wave', patrolling);
         } while (yield scene.repeatThrough(closingKarateGuy));
 
-        yield scene.spawn(karateGuy, 'Closing karate guy', patrolling);
-        yield scene.spawn(fatty, 'Closing fatty');
-        yield scene.spawn(mafioso, 'Closing margin mafioso', marginFromRight);
+        yield scene.spawn(karateGuy.cast, 'Closing karate guy', patrolling);
+        yield scene.spawn(fatty.cast, 'Closing fatty');
+        yield scene.spawn(mafioso.cast, 'Closing margin mafioso', marginFromRight);
       },
     },
   ],

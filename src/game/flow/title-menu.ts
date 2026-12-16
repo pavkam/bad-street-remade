@@ -8,20 +8,20 @@ import { menuKey } from '../ui/menu-options.js';
 import { screenText } from '../ui/screen-text.js';
 
 /** What the title menu needs of the game: its polling, drawing and the session components. */
-export type TitleMenuContext = Pick<
+type TitleMenuContext = Pick<
   BadstrGame,
   'boundary' | 'pollKey' | 'readFire' | 'renderFramesFor' | 'attract'
 > & {
   readonly components: Pick<
     GameComponents,
-    'session' | 'input' | 'scenes' | 'renderer' | 'hud' | 'labels' | 'invalidateTiles'
+    'session' | 'input' | 'scenes' | 'renderer' | 'hud' | 'labels'
   >;
 };
 
 /** The title menu: choose the street, the number of players and the controls, or idle into the demo. */
 export class TitleMenu {
-  /** The street the menu offers to start on, counted from zero. */
-  private street = 0;
+  /** The street the menu offers to start on. */
+  private street = 1;
   /** The number of players the menu offers; the demo interrupts the menu and leaves this as it is. */
   private players: 1 | 2 = 1;
   /** Polls the menu has gone without a key; at `menu.idlePollsBeforeDemo` the demo starts. */
@@ -42,7 +42,7 @@ export class TitleMenu {
 
     state.session.selectStartingStage(this.street);
     state.scenes.prepareStageBackdrop();
-    state.hud.drawHighScoreLeader();
+    state.hud.showHighScoreLeader();
 
     for (;;) {
       this.drawMenu();
@@ -84,8 +84,8 @@ export class TitleMenu {
       case menuKey('stage'): {
         let selected = this.street + 1;
 
-        if (selected === state.session.furthestStreetId) {
-          selected = 0;
+        if (selected > state.session.furthestStreetId) {
+          selected = 1;
         }
 
         state.session.selectStartingStage(selected);

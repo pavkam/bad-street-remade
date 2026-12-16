@@ -7,17 +7,12 @@ import { EffectActor } from '../effect.js';
 /** Owns its behavior methods and mutable action context. */
 export class GorillaAttackActor extends EffectActor {
   protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: {
-      play: () => this.spinBanana(),
-      policy: { interruption: Interruption.ByNothing },
-    },
-    [SpawnBehavior.LinkedAttack]: {
-      play: () => this.swingGorillaArms(),
-      policy: { interruption: Interruption.ByNothing },
-    },
+    [SpawnBehavior.Default]: () => this.spinBanana(),
+    [SpawnBehavior.LinkedAttack]: () => this.swingGorillaArms(),
   };
 
   protected *swingGorillaArms(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     const move = gorillaMoves.swingArms;
 
     this.react('always', () => !this.shouldKeepSwinging(), {
@@ -33,21 +28,23 @@ export class GorillaAttackActor extends EffectActor {
   }
 
   protected *spinBanana(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     const move = moves.spinBanana;
 
     this.state.doubledLines = false;
-    this.chooseRandomHeightPhase();
+    const phase = this.chooseRandomHeightPhase();
+
     this.copyLinkedMovementFacing();
     this.leaveAtScreenEdge(() => this.removeParticle());
 
     for (;;) {
       if (!this.isAboveHighRowLimit()) {
-        this.applyRandomHeightOffsetAndResetMotionPhase();
+        this.applyRandomHeightOffsetAndResetMotionPhase(phase);
         this.face('forward');
         yield this.presentFrame(move.forwardSpin);
 
         if (!this.strike(move.hit) && !this.isAboveHighRowLimit()) {
-          this.applyRandomHeightOffsetAndResetMotionPhase();
+          this.applyRandomHeightOffsetAndResetMotionPhase(phase);
           this.face('backward');
           yield this.presentFrame(move.backwardSpin);
 
@@ -64,6 +61,6 @@ export class GorillaAttackActor extends EffectActor {
   }
 
   shouldKeepSwinging(): boolean {
-    return this.game.sharedByKind.gorilla.armsKeepSwinging || this.linkedCommandMatches();
+    return this.game.shared.armsKeepSwinging || this.linkedCommandMatches();
   }
 }

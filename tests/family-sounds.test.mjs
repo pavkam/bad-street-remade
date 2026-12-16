@@ -3,8 +3,7 @@ import test from 'node:test';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { SoundCueId } from '../dist/game/audio/sound-cues.js';
-import { LURKER_PRESET, POUNCE_CUE } from '../dist/examples/lurker/lurker.js';
-import { lurkers, lurkerSounds } from './adapters/lurker-family.mjs';
+import { LURKER_PRESET, lurkers, lurkerSounds, POUNCE_CUE } from './adapters/lurker-family.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 
 // A family brings its own sounds: score files in its folder, each placed like a shipped cue. The shipped

@@ -1,6 +1,6 @@
 import { getPanorama } from './panorama.js';
 import { columnAt, WHOLE_STREET_PERCENT } from '../../streets/encounter.js';
-import type { Street } from '../../streets/street.js';
+import { restartAt, type Street } from '../../streets/street.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { EntityMotion } from '../../entities/motion.js';
 import type { SceneRenderer } from './renderer.js';
@@ -24,8 +24,9 @@ export class BackgroundWorld {
   /** Enter the street at the active checkpoint; the column its first visible column is. */
   enterStreet(street: Street): number {
     const { streetId, checkpoint } = this.game.session.active;
-    const panorama = getPanorama(street.panorama, checkpoint);
-    const opens = street.checkpoints[checkpoint];
+    const restart = restartAt(street, checkpoint);
+    const panorama = restart && getPanorama(street.panorama, restart.index);
+    const opens = restart?.opens;
 
     if (!panorama || !opens) {
       throw new RangeError(

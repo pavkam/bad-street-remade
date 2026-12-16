@@ -1,7 +1,13 @@
 import { GameBoundary } from '../../dist/game/boundary.js';
 import { packedFromPoints } from '../adapters/bcd-score.mjs';
 import { completionOfByte } from '../adapters/stage-completion.mjs';
-import { displayedDigitsOf, scoreOf, setScore, setSeconds } from '../adapters/session-probe.mjs';
+import {
+  displayedDigitsOf,
+  recordedStageNumberOf,
+  scoreOf,
+  setScore,
+  setSeconds,
+} from '../adapters/session-probe.mjs';
 import { compactRecord, frameRecorder } from './frame-record.mjs';
 import { replayFrames } from './frame-replay.mjs';
 import { twoPlayerRule } from './two-player-cases.mjs';
@@ -70,7 +76,7 @@ function twoPlayerCase(spec) {
         activeOut ? '-' : scoreBytes(session.active),
         over ? '-' : scoreBytes(session.alternate),
         displayedDigitsOf(session.active)[1],
-        displayedDigitsOf(session.alternate)[1],
+        (recordedStageNumberOf(session.alternate) % 10) + 48,
       ];
     },
     recorder: () => frameRecorder({ holds: 3 }),

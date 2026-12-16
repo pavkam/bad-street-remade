@@ -3,8 +3,8 @@ import { checkDrawable } from './actors/family-checks.js';
 import { AttractDemo } from './flow/attract-demo.js';
 import { StagePlay } from './flow/stage-play.js';
 import { TitleMenu } from './flow/title-menu.js';
-import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
+import { hudPictureKey } from './rendering/scene/hud-paint.js';
 import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../resources.js';
 import { UPDATES_PER_FRAME } from './units.js';
 import { GameBoundary } from './boundary.js';
@@ -14,7 +14,7 @@ import type { Street } from './streets/street.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
-import type { Presentation } from './rendering/display.js';
+import type { Presentation } from './rendering/screen.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
@@ -68,7 +68,7 @@ export class BadstrGame {
   private soundTicks = 0;
   private soundTimerActive = false;
   private stopped = false;
-  /** Every pose's picture: the shipped ones and those the game's families bring. */
+  /** Every pose's picture (the shipped ones and those the game's families bring) and the panel's bar pieces. */
   private readonly sprites: ReadonlyMap<string, IndexedBitmap>;
   constructor(
     readonly assets: GameArtwork,
@@ -80,11 +80,17 @@ export class BadstrGame {
       families: environment.families,
     });
     checkDrawable(environment.families ?? FAMILIES);
-    this.sprites = spritesWithPictures(assets.sprites, environment.families ?? FAMILIES);
+    this.sprites = new Map([
+      ...spritesWithPictures(assets.sprites, environment.families ?? FAMILIES),
+      ...[...assets.hud].map(([name, picture]): [string, IndexedBitmap] => [
+        hudPictureKey(name),
+        picture,
+      ]),
+    ]);
     this.keyboard = this.components.keyboard;
     this.actions = this.components.actionFrames.createEntityActionServices({
       controls: this.keyboard,
-      redrawLives: () => this.components.hud.drawActivePlayerLives(),
+      redrawLives: () => this.components.hud.showActivePlayerLives(),
     });
     this.frameEnvironment = {
       present: () => environment.present(this.buffers.video, 'picture'),
@@ -220,7 +226,9 @@ export class BadstrGame {
 
     this.buffers.backdrop.fill(0);
     this.buffers.video.fill(0);
-    placeTitlePicture(this.assets.title, this.buffers);
+    // The first menu redraw can uncover the title, so the backdrop holds it as well.
+    this.buffers.video.set(this.assets.title.pixels);
+    this.buffers.backdrop.set(this.assets.title.pixels);
     state.audio.playMusic();
     this.environment.present(this.buffers.video, 'picture');
     await waitNominalSecondsOrKey(this.environment.clock, GameParameters.startup.titleSeconds, () =>
@@ -239,7 +247,7 @@ export class BadstrGame {
     for (;;) {
       state.renderer.response.clear();
       state.renderer.response.holdStreetEdge();
-      state.hud.markTimerTileCellsDirty();
+      state.hud.resetClockFlash();
       state.audio.playMusic();
       await this.menu.run();
       state.match.startGame();

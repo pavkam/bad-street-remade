@@ -6,17 +6,12 @@ import { EffectActor } from '../effect.js';
 /** Owns its behavior methods and mutable action context. */
 export class KarateHandsActor extends EffectActor {
   protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: {
-      play: () => this.firstLinkedImpact(),
-      policy: { interruption: Interruption.ByNothing },
-    },
-    [SpawnBehavior.SecondaryImpact]: {
-      play: () => this.secondLinkedImpact(),
-      policy: { interruption: Interruption.ByNothing },
-    },
+    [SpawnBehavior.Default]: () => this.firstLinkedImpact(),
+    [SpawnBehavior.SecondaryImpact]: () => this.secondLinkedImpact(),
   };
 
   protected *firstLinkedImpact(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     const move = moves.firstLinkedImpact;
 
     this.react('always', () => !this.linkedCommandMatches(), {
@@ -34,6 +29,7 @@ export class KarateHandsActor extends EffectActor {
   }
 
   protected *secondLinkedImpact(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     const move = moves.secondLinkedImpact;
 
     this.react('always', () => !this.linkedCommandMatches(), {

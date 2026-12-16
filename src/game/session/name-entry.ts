@@ -12,7 +12,7 @@ const END_ENTRY_KEYS: ReadonlySet<string> = new Set(['\r', '1']);
 export const NAME_LENGTH = 3;
 
 /** What a key did to the name: 'edited' changed the letters, 'ignored' changed nothing, 'finished' ends the entry. */
-export type KeyResult = 'edited' | 'ignored' | 'finished';
+type KeyResult = 'edited' | 'ignored' | 'finished';
 
 /** A name being typed into the table's row `rank` (its `row` is changed as the keys come): the letters typed and the idle wait. */
 export class NameEntry {

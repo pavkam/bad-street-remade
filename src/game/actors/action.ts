@@ -56,21 +56,18 @@ export type ActionIdentity =
   | { readonly kind: 'input'; readonly buttons: ButtonSet }
   | { readonly kind: 'intent'; readonly name: string };
 export interface ActionPolicy {
-  /** What may interrupt the action once it starts; anything unless the selection says otherwise. */
-  readonly interruption?: Interruption;
   readonly facingOnRefresh?: Facing;
   /** The karate follow-up is allowed unless the linked action specifically blocks it. */
   readonly allowsLinkedFollowup?: boolean;
 }
 export interface ActionSelection extends ActionPolicy {
-  readonly interruption: Interruption;
   readonly allowsLinkedFollowup: boolean;
   readonly behavior: ActorBehavior;
   readonly identity: ActionIdentity;
 }
 export type RequestPolicy = 'none' | 'interrupt' | 'forced';
 /** What an actor starts next, and whether that is now (this update) or when its action ends. */
-export interface NextAction {
+interface NextAction {
   readonly selection: ActionSelection;
   readonly now: boolean;
 }

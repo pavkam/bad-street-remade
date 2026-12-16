@@ -34,7 +34,6 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
   game.session.mode = { kind: 'players', count: 1 };
   game.session.activePlayerOrdinal = 1;
   game.session.active.streetId = 1;
-  game.scenes.resetStageAttackProgress();
   game.entityAssets.resetEntityPool();
   const spawn = (slot, preset) =>
     game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(slot), preset);
