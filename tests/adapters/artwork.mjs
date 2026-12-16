@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { RECORDED_SPRITE_FILES } from './recorded/pose-numbers.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { decodeIndexedBitmap } from '../../tools/bitmap.mjs';
+import { decodeIndexedPng } from '../../tools/indexed-png.mjs';
 
 /** The 1 x 1 picture the recordings gave every pose that draws nothing; the game has none. */
 const RECORDED_BLANK = 'blank.bmp';
@@ -33,5 +34,7 @@ export function bitmapFile(file) {
       ? `tests/fixtures/${RECORDED_BLANK}`
       : `assets/graphics/${file}`;
 
-  return decodeIndexedBitmap(readFileSync(path), file);
+  return file.endsWith('.png')
+    ? decodeIndexedPng(readFileSync(path), file)
+    : decodeIndexedBitmap(readFileSync(path), file);
 }

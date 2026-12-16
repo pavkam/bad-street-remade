@@ -2,10 +2,11 @@
 // files' own numbering, into the game's one format: an 8-bit indexed PNG whose pixel is the game's
 // palette index (tools/indexed-png.mjs, tools/game-palette.mjs). Run from the repository root after a
 // build:  node tools/convert-pictures.mjs panoramas
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { PNG } from 'pngjs';
+import { decodeIndexedBitmap } from './bitmap.mjs';
 import { gamePalette } from './game-palette.mjs';
 import { encodeIndexedPng } from './indexed-png.mjs';
 
@@ -53,6 +54,44 @@ if (step === 'panoramas') {
 
     writeFileSync(join(directory, file), encodeIndexedPng({ width, height, pixels, palette }));
   }
+} else if (step === 'screens') {
+  const directory = join(root, 'assets/graphics');
+  const read = (name) =>
+    decodeIndexedBitmap(new Uint8Array(readFileSync(join(directory, name))), name);
+  const write = (name, picture, pixels) => {
+    writeFileSync(
+      join(directory, `${name}.png`),
+      encodeIndexedPng({ width: picture.width, height: picture.height, pixels, palette }),
+    );
+    rmSync(join(directory, `${name}.bmp`));
+  };
+
+  // The title's colours are looked up by their colour in the game's palette (its own index order was
+  // already the game's).
+  const title = read('title.bmp');
+
+  write(
+    'title',
+    title,
+    title.pixels.map((pixel) => {
+      // Keep a pixel's own index where its colour is the game's colour of that index.
+      const index =
+        GAME_RGB[pixel] === title.palette[pixel] ? pixel : GAME_RGB.indexOf(title.palette[pixel]);
+
+      if (index < 0) {
+        throw new Error('title.bmp: a colour outside the game palette');
+      }
+
+      return index;
+    }),
+  );
+
+  // The splash and the font are shapes of one bit: index 0 is the background, index 1 the shape.
+  for (const name of ['splash', 'font']) {
+    const picture = read(`${name}.bmp`);
+
+    write(name, picture, picture.pixels);
+  }
 } else {
-  throw new Error('Usage: node tools/convert-pictures.mjs panoramas');
+  throw new Error('Usage: node tools/convert-pictures.mjs panoramas|screens');
 }

@@ -12,7 +12,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { spriteFiles } from '../dist/game/actors/sheets.js';
-import { decodeIndexedBitmap, decodeSpritePicture } from '../tools/bitmap.mjs';
+import { decodeIndexedBitmap } from '../tools/bitmap.mjs';
+import { decodeIndexedPng, encodeIndexedPng } from '../tools/indexed-png.mjs';
 import { readPictureFolder } from '../tools/picture-folder.mjs';
 import { shippedArtwork } from '../tools/shipped-artwork.mjs';
 
@@ -67,9 +68,7 @@ const field = (bytes, offset, value, size = 4) => {
   return copy;
 };
 
-const WIDTH = 18;
 const COMPRESSION = 30;
-const PALETTE = 54;
 
 test('the undamaged copy builds, and builds the artwork the game ships', async () => {
   const built = await builtWith(FIRST_SPRITE);
@@ -144,38 +143,34 @@ test('a picture a pose names but the folder lacks is refused with its name', asy
   }
 });
 
+/** The same picture with another width, or another first pixel, as a PNG again. */
+const redrawn =
+  (file, { width, pixel }) =>
+  (bytes) => {
+    const picture = decodeIndexedPng(bytes, file);
+    const size = { width: width ?? picture.width, height: picture.height };
+    const pixels = new Uint8Array(size.width * size.height);
+
+    pixels.set(picture.pixels.subarray(0, Math.min(pixels.length, picture.pixels.length)));
+    pixels[0] = pixel ?? pixels[0];
+
+    return encodeIndexedPng({ ...size, pixels, palette: picture.palette });
+  };
+
 test('a font sheet of the wrong size is refused with its name', () =>
-  refuses('font.bmp', (bytes) => field(bytes, WIDTH, 8), /font sheet must be/));
+  refuses('font.png', redrawn('font.png', { width: 120 }), /font sheet must be/));
+
+test('a font sheet of more than one bit is refused with its name', () =>
+  refuses('font.png', redrawn('font.png', { pixel: 2 }), /font sheet must be/));
 
 test('a title picture of the wrong size is refused with its name', () =>
-  refuses('title-cga.bmp', (bytes) => field(bytes, WIDTH, 8), /title picture must be/));
-
-test('a title picture with a colour outside the profile palette is refused with its name', () =>
-  refuses('title-ega.bmp', (bytes) => field(bytes, PALETTE, 0x010203), /outside the ega palette/));
+  refuses('title.png', redrawn('title.png', { width: 312 }), /title picture must be/));
 
 test('a splash of the wrong size is refused with its name', () =>
-  refuses('splash.bmp', (bytes) => field(bytes, WIDTH, 8), /splash must be/));
+  refuses('splash.png', redrawn('splash.png', { width: 632 }), /splash must be/));
 
 test('a splash that is not monochrome is refused with its name', () =>
-  refuses(
-    'splash.bmp',
-    (bytes) => {
-      // A third colour in the palette, and a pixel that uses it.
-      const offset = new DataView(bytes.buffer).getUint32(10, true);
-      const grown = new Uint8Array(bytes.length + 4);
-
-      grown.set(bytes.subarray(0, offset));
-      grown.set(bytes.subarray(offset), offset + 4);
-
-      return field(
-        field(field(field(grown, 2, grown.length), 10, offset + 4), 46, 3),
-        offset + 4,
-        2,
-        1,
-      );
-    },
-    /Splash artwork must be monochrome/,
-  ));
+  refuses('splash.png', redrawn('splash.png', { pixel: 2 }), /Splash artwork must be monochrome/));
 
 test('a family picture that does not decode is refused with its name', async () => {
   const folder = mkdtempSync(join(tmpdir(), 'badstr-family-'));
@@ -184,10 +179,6 @@ test('a family picture that does not decode is refused with its name', async () 
     mkdirSync(join(folder, 'hopper'));
     writeFileSync(join(folder, 'hopper/walk.bmp'), Uint8Array.of(1, 2, 3));
     await assert.rejects(readPictureFolder(folder), /hopper\/walk\.bmp: Truncated bitmap header/);
-    assert.throws(
-      () => decodeSpritePicture(readFileSync('assets/graphics/font.bmp'), 'font.bmp'),
-      /font\.bmp: A sprite picture has 16 palette colours, this one has 2/,
-    );
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }

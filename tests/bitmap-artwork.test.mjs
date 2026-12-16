@@ -142,8 +142,8 @@ test('animation selection updates image IDs without packed entity tile caches', 
 });
 
 test('the page and Node get the pictures the authored files hold, decoded when the game is built', () => {
-  const files = readdirSync('assets/graphics', { recursive: true }).filter((file) =>
-    file.endsWith('.bmp'),
+  const files = readdirSync('assets/graphics', { recursive: true }).filter(
+    (file) => file.endsWith('.bmp') || (file.endsWith('.png') && !file.startsWith('panoramas')),
   );
   const artwork = BUNDLED_ARTWORK;
 
@@ -158,15 +158,13 @@ test('the page and Node get the pictures the authored files hold, decoded when t
   }
 
   assert.equal(files.filter((file) => file.startsWith('sprites')).length, artwork.sprites.size);
-  assert.equal(bitmapFile('splash.bmp').pixels.length, artwork.splash.length);
-  assert.deepEqual([...artwork.splash], [...bitmapFile('splash.bmp').pixels]);
+  assert.equal(bitmapFile('splash.png').pixels.length, artwork.splash.length);
+  assert.deepEqual([...artwork.splash], [...bitmapFile('splash.png').pixels]);
 
-  for (const profile of ['cga', 'ega']) {
-    const file = bitmapFile(`title-${profile}.bmp`);
+  const title = bitmapFile('title.png');
 
-    assert.equal(artwork.title[profile].width, file.width);
-    assert.equal(artwork.title[profile].height, file.height);
-  }
+  assert.equal(artwork.title.width, title.width);
+  assert.equal(artwork.title.height, title.height);
 
   // The page holds decoded pixels: no bitmap file, no decoder, no base64 text of a picture.
   const bundle = readFileSync('dist/browser-bundle.js', 'utf8');
