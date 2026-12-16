@@ -135,11 +135,10 @@ export function renderMatrix() {
     '',
     'A cell lists the tapes with an original-game observation (pixels, state, random requests) and a',
     'random tape. The game has one look, so the observations are those of the original in EGA. The rules',
-    'check, `tests/gameplay-rules-*.test.mjs` (one test per tape), and the picture comparison,',
-    '`npm run check:pictures` (the same tests with pictures), replay',
+    'check, `tests/gameplay-rules-*.test.mjs` (one test per tape), replays',
     'every listed tape, as does `tests/karate-followup.test.mjs`, against its observed state and random',
     'requests (the original), its sound frame by frame (the original) and its clock and speaker requests',
-    '(the tag controller, not DOS); the picture comparison adds the pixels and presentations. **gap** marks no recorded',
+    '(the tag controller, not DOS); the pictures are not compared. **gap** marks no recorded',
     'tape. Levels are content variants; the display order swaps variants 8 and 9.',
     '',
   ];

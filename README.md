@@ -21,7 +21,7 @@ Run `npm run verify` before every commit. The browser suite needs Chromium once:
 | -------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------- |
 | `npm run check:rules`      | after every edit of the game                             | every recorded tape, once: state, random requests, clock, speaker and the original's sound, no pixels | 3 s         |
 | `npm run verify`           | before every commit                                      | types, lint, format, all tests, and a sample of the pictures (one street, one screen)                 | about 1 min |
-| `npm run check:pictures`   | changes of `src/game/rendering`, assets and poses; CI    | every picture of every recording against the original (the same tests with pixels)                    | about 1 min |
+| `npm run check:pictures`   | changes of `src/game/rendering`, assets and poses; CI    | the pictures of the screens and the camera routes against the original                                | about 1 min |
 | `npm run test:e2e:browser` | changes the browser sees: the page, resources, input     | the shipped page played in Chromium ([the suite](tests/browser-e2e/README.md))                        | about 1 min |
 | `npm run check:tools`      | changes of `tools/` or `tests/adapters`                  | the tests of `tools/gates/compare-builds.mjs`                                                         | about 1 min |
 | `npm run verify:reference` | the recordings or the original evidence; behind the lock | the original itself, re-recorded, and the candidate against it (`verify:candidate` is a part of it)   | 20 minutes  |

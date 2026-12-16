@@ -27,11 +27,9 @@ const initial = () => {
   }
 
   // State the full-frame composition keeps between frames, which the recording predates: the cells whose
-  // picture is held, what the sprite slots drew last, the player's origin correction and the scroll flag.
+  // picture is held, the player's origin correction.
   for (const name of [
-    'spriteMemory',
     'playerOrigin',
-    'streetScrolled',
     // The text the screen shows is a record the recording predates (it was cells of the planes).
     'shownText',
     // What the status panel shows, kept as values (the recording read it back from the tile planes).

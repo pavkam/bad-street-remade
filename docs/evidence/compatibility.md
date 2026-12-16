@@ -58,21 +58,11 @@ of what it touches stays pinned.
   114,600 becomes 110,000). The pins `timeBonusOutsideCorner` and `hudScoreDecimal` in
   `tests/fixtures/session-rules.json` hold every row outside the corner (digests computed from commit
   2235a630, before the change). Provenance: the executable's time-bonus loop; the lives redraw and its cell.
-- **Frames of the whole-frame composition** (approved 2026-12-16). Four stage frames of two tapes show
-  another picture than the original, listed in `tests/replays/composition-exceptions.mjs`: frame 305 of
-  `death-6-cp1` (a sprite crossing the top of a repaint box restarts its doubled lines there; 152 pixels)
-  and frames 651 to 653 of `death-8-deep` (a doubled sprite line on the last row of a repaint rectangle
-  is painted off screen and shows after a later scroll; 262 to 286 pixels). The gates leave out only the
-  picture digests of the 32-frame interval holding a listed frame; state, random draws and sound are
-  compared as before.
-- **The enemy's stamina gauge shows its value at once** (approved by Alex on 2026-12-16). In the
-  original the gauge's cells were written in the filled ink when a new opponent was framed, without a
-  request to repaint them, so a gauge kept the segments of an earlier value until a later repaint
-  rectangle covered them. The game paints the gauge from its value in every frame. 469 presents of
-  21 recorded tapes differ from the build before by a few segments of that gauge (the original's own
-  four listed frames above are not among them); they are
-  listed by tape and stage frame under the rule `enemy-gauge-shows-now` in
-  `tests/replays/composition-exceptions.mjs`, and the gates treat them as the frames above.
+- **The pictures of the game** (Alex, 2026-12-16). The recordings decide how the game plays: state, random
+  draws, clock and sound are compared, the pictures of play are not. The streets are being repainted, and
+  the drawing does not copy the original's faults: a sprite is always drawn whole and where it stands, and
+  the enemy's stamina gauge shows its value at once. `verify:candidate` reports how many intervals of
+  the tapes look different.
 
 ## Known differences, not yet decided by Alex
 

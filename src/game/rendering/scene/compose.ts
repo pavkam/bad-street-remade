@@ -1,11 +1,8 @@
 /*
  * The scene picture, composed whole each frame: the panel's rows from its values on the scene's
  * background, the street from its panorama (or the stage's plain background), the text of the
- * screen, then every entity's sprite over them in draw order. Only what `renderer.ts` keeps (the
- * sprite memory and the player's origin correction) comes from earlier frames.
- *
- * Every picture the game presents on the recorded tapes matches the incremental compositor this
- * replaced, except the frames listed in tests/replays/composition-exceptions.mjs.
+ * screen, then every entity's sprite over them in draw order. Only the
+ * player's origin correction, which `renderer.ts` keeps, comes from earlier frames.
  */
 import { Ink } from '../palette.js';
 import { Screen } from '../screen.js';
@@ -16,8 +13,7 @@ import type { Pose } from '../../actors/sheets.js';
 import { type Entity, hasActed, heldWidth } from '../../entities/pool.js';
 import { PROP_ANCHOR_ABOVE_OWNER } from '../../world/playfield.js';
 import { requiredAt } from '../../required.js';
-import { STREET_COLUMN_UNITS } from '../../world/street-camera.js';
-import { SPRITE_ORIGIN, worldCoordinate, wrapPage } from '../../world/projection.js';
+import { worldCoordinate, wrapPage } from '../../world/projection.js';
 import type { EntityKind } from '../../entities/kinds.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { drawSpans } from '../sprites/renderer.js';
@@ -46,18 +42,11 @@ function evenRow(row: number): number {
   return row & EVEN_ROW_MASK;
 }
 
-/** What a slot would draw now: the facts that decide whether it changed, and its box. */
+/** What a slot draws now: its pose, and where its picture's left edge (world units) and top (rows) lie. */
 interface PlacedSprite {
-  role: EntityKind;
-  /** Where it stands: across in world units, down in rows. */
-  x: number;
-  y: number;
-  facing: Facing;
   pose: Pose;
-  /** Its picture's left edge, in world units, and its top and bottom in rows. */
   left: number;
   top: number;
-  bottom: number;
 }
 
 /**
@@ -157,16 +146,7 @@ function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | unde
 
   const bottom = wrapPage(y - drawn.bottomInset - correction);
 
-  return {
-    role,
-    x,
-    y,
-    facing: actor.facing,
-    pose,
-    left: right - drawn.width,
-    top: wrapPage(bottom - drawn.height),
-    bottom,
-  };
+  return { pose, left: right - drawn.width, top: wrapPage(bottom - drawn.height) };
 }
 
 /** Draw one sprite into the picture. */
@@ -176,7 +156,6 @@ function drawSprite(
   buffers: VideoBuffers,
   slot: number,
   box: PlacedSprite,
-  place: { lag: number; top: number; bottom: number },
 ): void {
   const entity = requiredAt(renderer.parts.entities.items, slot);
   const { pose } = box;
@@ -198,7 +177,7 @@ function drawSprite(
   renderer.parts.spriteRenderer.paintSprite(
     bitmap,
     {
-      x: box.left + place.lag,
+      x: box.left,
       y: box.top,
       mirrored: entity.facing !== Facing.Right,
       rowCount,
@@ -206,77 +185,22 @@ function drawSprite(
     (spans, layout) => {
       drawSpans(buffers.video, spans, layout);
     },
-    { left: 0, right: Screen.width, top: place.top, bottom: place.bottom },
+    { left: 0, right: Screen.width, top: 0, bottom: Screen.height },
   );
 }
 
-/**
- * The lines a changed sprite is repainted down to: the original repainted a box around the old and
- * the new extent, so lines below the lower of the two bottoms were left alone. With a bottom that
- * wrapped past the end of the byte row that box is short of the sprite (rule sprite-repaint-bottom,
- * clear-5 frames 1269, 1310 and 1334 of the recorded pins).
- */
-function repaintBottom(previousBottom: number, bottom: number): number {
-  // An entity's picture is placed the sprite origin's rows above its position.
-  const line = Math.max(previousBottom, bottom) - SPRITE_ORIGIN.rows;
-
-  return line < 0 || line >= Screen.height ? Screen.height : line;
-}
-
-/** Draw every entity's sprite over the picture, back to front, with the two rules that need what the slot drew last frame. */
+/** Draw every entity's sprite over the picture, back to front. */
 function drawSprites(
   renderer: SceneRenderer,
   sprites: ReadonlyMap<string, IndexedBitmap>,
   buffers: VideoBuffers,
 ): void {
-  const scrolled = renderer.streetScrolled;
-
-  renderer.streetScrolled = false;
-
   for (const slot of SPRITE_DRAW_ORDER) {
-    const memory = requiredAt(renderer.spriteMemory, slot);
     const placed = placeSprite(renderer, slot);
 
-    if (!placed) {
-      Object.assign(memory, { role: undefined, bottom: 0, hudLag: 0 });
-      continue;
+    if (placed) {
+      drawSprite(renderer, sprites, buffers, slot, placed);
     }
-
-    // The sprite is unchanged when it is where the street's scroll carried it from last frame.
-    const unchanged =
-      memory.role === placed.role &&
-      memory.pose === placed.pose &&
-      memory.facing === placed.facing &&
-      memory.y === placed.y &&
-      memory.x === worldCoordinate(placed.x + (scrolled ? STREET_COLUMN_UNITS : 0));
-    // Rule hud-rows-do-not-scroll: the HUD rows do not scroll, so the part of an unchanged sprite
-    // over them stays where it was while the street (and the rest of the sprite) moves on.
-    const lag = unchanged ? memory.hudLag + (scrolled ? STREET_COLUMN_UNITS : 0) : 0;
-    const bottom = unchanged ? Screen.height : repaintBottom(memory.bottom, placed.bottom);
-
-    drawSprite(renderer, sprites, buffers, slot, placed, {
-      lag: 0,
-      top: lag > 0 ? Screen.panelHeight : 0,
-      bottom,
-    });
-
-    if (lag > 0) {
-      drawSprite(renderer, sprites, buffers, slot, placed, {
-        lag,
-        top: 0,
-        bottom: Screen.panelHeight,
-      });
-    }
-
-    Object.assign(memory, {
-      role: placed.role,
-      x: placed.x,
-      y: placed.y,
-      facing: placed.facing,
-      pose: placed.pose,
-      bottom: placed.bottom,
-      hudLag: lag,
-    });
   }
 }
 
