@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { drawsOf } from './replays/frame-record.mjs';
-import { compared, PROFILES } from './replays/picture-mode.mjs';
+import { compared } from './replays/picture-mode.mjs';
 import { gameOverCases } from './replays/table-cases.mjs';
 import { replayGameOver } from './replays/game-over.mjs';
+import { RECORDED_HALF } from './graphics.mjs';
 
 // The original's recording of each case (node tools/record-frames.mjs <archive> game-over) holds, from stage
 // frame 5, digests of 32 renders, the screens that stay (the game over, the name entry) and the table at
@@ -14,13 +15,11 @@ const fixture = JSON.parse(
 );
 
 for (const spec of gameOverCases) {
-  for (const graphics of PROFILES) {
-    test(`game over ${spec.id} (${graphics}) is the original's`, async () => {
-      const original = fixture[`${spec.id}/${graphics}`];
-      const played = await replayGameOver(spec, graphics, drawsOf(original.random));
+  test(`game over ${spec.id} is the original's`, async () => {
+    const original = fixture[`${spec.id}/${RECORDED_HALF}`];
+    const played = await replayGameOver(spec, drawsOf(original.random));
 
-      assert.deepEqual(compared(played), compared(original));
-      assert.equal(played.table, original.table);
-    });
-  }
+    assert.deepEqual(compared(played), compared(original));
+    assert.equal(played.table, original.table);
+  });
 }

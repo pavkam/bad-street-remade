@@ -1,6 +1,6 @@
 # Street viewport calibration
 
-[Camera observations](camera-observations.json) record 26 reachable level/checkpoint starts in both CGA and EGA. The source is `dos-verification-v1` at `30da342def0e045a49adff4ea7f76b03e1b8fe8d`. Across 52 runs the original completed 8,204 camera frames and made 8,256 presentations, including 52 extra displaced views during impact. [The candidate test](../camera-replays.test.mjs) compares the shipped Canvas presenter and controller with those recordings.
+[Camera observations](camera-observations.json) record 26 reachable level/checkpoint starts in both original modes (CGA and EGA); the game is replayed against the EGA routes. The source is `dos-verification-v1` at `30da342def0e045a49adff4ea7f76b03e1b8fe8d`. Across 52 runs the original completed 8,204 camera frames and made 8,256 presentations, including 52 extra displaced views during impact. [The candidate test](../camera-replays.test.mjs) compares the shipped Canvas presenter and controller with those recordings.
 
 ## Origins and ends
 

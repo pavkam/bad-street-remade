@@ -21,112 +21,48 @@ import { isListedFrame } from './composition-exceptions.mjs';
 export const pins = [
   {
     tape: 'death-8-deep',
-    graphics: 'cga',
-    frame: 721,
-    rule: 'work-surface-spill',
-    sha1: '3a8b600edd4bb44454ed721ca1d693ca5c13b573',
-  },
-  {
-    tape: 'death-8-deep',
-    graphics: 'cga',
-    frame: 722,
-    rule: 'work-surface-spill',
-    sha1: '1a8ad19656b0b07605bbf57124143471878fd69f',
-  },
-  {
-    tape: 'death-8-deep',
-    graphics: 'cga',
-    frame: 723,
-    rule: 'work-surface-spill',
-    sha1: '1a8ad19656b0b07605bbf57124143471878fd69f',
-  },
-  {
-    tape: 'death-8-deep',
-    graphics: 'ega',
     frame: 721,
     rule: 'work-surface-spill',
     sha1: 'fe76ce78517b2f5e0663b2ae5e27cefff7a26d99',
   },
   {
     tape: 'death-8-deep',
-    graphics: 'ega',
     frame: 722,
     rule: 'work-surface-spill',
     sha1: '657207de4b7ae7e581770494a7e44e3e9789e60d',
   },
   {
     tape: 'death-8-deep',
-    graphics: 'ega',
     frame: 723,
     rule: 'work-surface-spill',
     sha1: '657207de4b7ae7e581770494a7e44e3e9789e60d',
   },
   {
     tape: 'clear-5',
-    graphics: 'cga',
-    frame: 1269,
-    rule: 'repaint-box-miss',
-    sha1: 'b0e0da2a51898febddad3cfa4826e955add4a2a9',
-  },
-  {
-    tape: 'clear-5',
-    graphics: 'cga',
-    frame: 1310,
-    rule: 'repaint-box-miss',
-    sha1: 'f67246acf4ab245c0bb7a7a5d007f5bc727c7e31',
-  },
-  {
-    tape: 'clear-5',
-    graphics: 'cga',
-    frame: 1334,
-    rule: 'repaint-box-miss',
-    sha1: '36363ef7e2d82fcc27ce0c3d41d7568363e99191',
-  },
-  {
-    tape: 'clear-5',
-    graphics: 'ega',
     frame: 1269,
     rule: 'repaint-box-miss',
     sha1: '79856a728141801245e5265f5f465272207151be',
   },
   {
     tape: 'clear-5',
-    graphics: 'ega',
     frame: 1310,
     rule: 'repaint-box-miss',
     sha1: '8e12a6332df5b56d64c6ef416c50c1ae47a7528d',
   },
   {
     tape: 'clear-5',
-    graphics: 'ega',
     frame: 1334,
     rule: 'repaint-box-miss',
     sha1: 'a784f19999cbaf3916cf0a90bdf8d89a121465f9',
   },
   {
     tape: 'death-6-cp1',
-    graphics: 'cga',
-    frame: 375,
-    rule: 'repaint-box-parity',
-    sha1: '923ca54ba12e33deaa95bce70d512170570fea7f',
-  },
-  {
-    tape: 'death-6-cp1',
-    graphics: 'ega',
     frame: 375,
     rule: 'repaint-box-parity',
     sha1: '020ba2539605f6385c5b808a38cbd7be4bf95107',
   },
   {
     tape: 'death-9-deep',
-    graphics: 'cga',
-    frame: 916,
-    rule: 'hud-rows-do-not-scroll',
-    sha1: 'a5cb0dd86b042f625b102426215a34cdb134b088',
-  },
-  {
-    tape: 'death-9-deep',
-    graphics: 'ega',
     frame: 916,
     rule: 'hud-rows-do-not-scroll',
     sha1: '040fa8dcbe6dd3bb83643f291434259c18ec97e1',
@@ -134,12 +70,12 @@ export const pins = [
 ];
 
 /**
- * Hash the pinned frames of one tape and profile while a replay runs: call this before the replay,
+ * Hash the pinned frames of one tape while a replay runs: call this before the replay,
  * `stop` after it (also when it fails) and `check` once it has finished. A tape with no pinned
  * frame costs nothing.
  */
-export function watchPinnedFrames(tape, graphics) {
-  const mine = pins.filter((pin) => pin.tape === tape && pin.graphics === graphics);
+export function watchPinnedFrames(tape) {
+  const mine = pins.filter((pin) => pin.tape === tape);
   const found = new Map();
   const original = BadstrGame.prototype.renderFrame;
   let drawn = 0;

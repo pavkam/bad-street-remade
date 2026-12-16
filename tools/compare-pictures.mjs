@@ -35,7 +35,6 @@ for (const scenario of scenarios) {
 
     await replay(
       scenario,
-      graphics,
       () => tape[draws++][2],
       () => {},
       undefined,

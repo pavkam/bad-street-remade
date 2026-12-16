@@ -30,7 +30,6 @@ export async function compareCandidate(serializedContract) {
 
       await replayInput(
         input,
-        profile,
         (frame, bound, where) => {
           const draw = random[drawIndex++];
           const location = `${label}, ${where}: random request ${drawIndex}`;

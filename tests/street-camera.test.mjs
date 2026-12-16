@@ -12,7 +12,7 @@ import { replay } from './replays/controller.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
 import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
 import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
-import { PROFILES } from './graphics.mjs';
+import { RECORDED_HALF } from './graphics.mjs';
 
 const random = JSON.parse(readFileSync(new URL('./replays/random.json', import.meta.url)));
 const { records } = JSON.parse(
@@ -71,80 +71,77 @@ function writeSample(hash, value) {
 for (const level of [1, 6]) {
   const scenario = scenarios.find((scenario) => scenario.id === `ending-${level}`);
 
-  for (const profile of PROFILES) {
-    test(`street ${level} ${profile} prefill presents all 40 columns and linked actor positions`, async () => {
-      const seen = [];
-      const hash = createHash('sha256');
+  test(`street ${level} prefill presents all 40 columns and linked actor positions`, async () => {
+    const seen = [];
+    const hash = createHash('sha256');
 
-      await runSession(profile, (name, game) => {
-        if (name === 'menu.ready') {
-          game.keyboard.press('Digit4', '4');
-        } else if (name === 'stage.setup') {
-          assignPlayerState(game.components.session.active, entryState(scenario));
-        } else if (name === 'frame.after' && game.components.camera.stepUnits === 8) {
-          const sample = cameraSample(game.components);
+    await runSession((name, game) => {
+      if (name === 'menu.ready') {
+        game.keyboard.press('Digit4', '4');
+      } else if (name === 'stage.setup') {
+        assignPlayerState(game.components.session.active, entryState(scenario));
+      } else if (name === 'frame.after' && game.components.camera.stepUnits === 8) {
+        const sample = cameraSample(game.components);
 
-          seen.push(sample[0]);
-          assert.equal(game.components.camera.viewportLeftUnits, (sample[0] - 40) * 8);
-          writeSample(hash, sample);
+        seen.push(sample[0]);
+        assert.equal(game.components.camera.viewportLeftUnits, (sample[0] - 40) * 8);
+        writeSample(hash, sample);
+      }
+
+      return name === 'stage.enter';
+    });
+    const origin = level === 1 ? 0 : 40;
+
+    assert.deepEqual(
+      seen,
+      Array.from({ length: 40 }, (_, i) => origin + i + 1),
+    );
+    assert.equal(hash.digest('hex'), before[level].prefill);
+  });
+
+  test(`street ${level} camera follows the recorded controls, gates and ordered random draws`, async () => {
+    const hash = createHash('sha256');
+    const gates = [];
+    const tape = random[scenario.id];
+    const original = records[`${scenario.id}/${RECORDED_HALF}`].intervals;
+    let draw = 0;
+    let interval = 0;
+    let previous;
+
+    await replay(
+      scenario,
+      (frame, limit) => {
+        const [at, bound, value] = tape[draw++];
+
+        assert.deepEqual([frame, limit], [at, bound]);
+        writeSample(hash, ['draw', frame, limit, value]);
+
+        return value;
+      },
+      (observed) => {
+        const expected = original[interval++];
+
+        for (const key of ['frame', 'tick', 'state', 'pixels', 'presentations', 'audio']) {
+          assert.deepEqual(observed[key], expected[key], key);
         }
+      },
+      (frame, game) => {
+        const sample = cameraSample(game);
 
-        return name === 'stage.enter';
-      });
-      const origin = level === 1 ? 0 : 40;
+        writeSample(hash, [frame, ...sample]);
+        const gate = game.stage.encounter.scrollGate;
 
-      assert.deepEqual(
-        seen,
-        Array.from({ length: 40 }, (_, i) => origin + i + 1),
-      );
-      assert.equal(hash.digest('hex'), before[level].prefill);
-    });
-
-    test(`street ${level} ${profile} camera follows the recorded controls, gates and ordered random draws`, async () => {
-      const hash = createHash('sha256');
-      const gates = [];
-      const tape = random[scenario.id];
-      const original = records[`${scenario.id}/${profile}`].intervals;
-      let draw = 0;
-      let interval = 0;
-      let previous;
-
-      await replay(
-        scenario,
-        profile,
-        (frame, limit) => {
-          const [at, bound, value] = tape[draw++];
-
-          assert.deepEqual([frame, limit], [at, bound]);
-          writeSample(hash, ['draw', frame, limit, value]);
-
-          return value;
-        },
-        (observed) => {
-          const expected = original[interval++];
-
-          for (const key of ['frame', 'tick', 'state', 'pixels', 'presentations', 'audio']) {
-            assert.deepEqual(observed[key], expected[key], key);
-          }
-        },
-        (frame, game) => {
-          const sample = cameraSample(game);
-
-          writeSample(hash, [frame, ...sample]);
-          const gate = game.stage.encounter.scrollGate;
-
-          if (gate !== previous) {
-            gates.push([frame, sample[0], gate]);
-            previous = gate;
-          }
-        },
-      );
-      assert.equal(draw, tape.length);
-      assert.equal(interval, original.length);
-      assert.deepEqual(gates, before[level].gates);
-      assert.equal(hash.digest('hex'), before[level].trace);
-    });
-  }
+        if (gate !== previous) {
+          gates.push([frame, sample[0], gate]);
+          previous = gate;
+        }
+      },
+    );
+    assert.equal(draw, tape.length);
+    assert.equal(interval, original.length);
+    assert.deepEqual(gates, before[level].gates);
+    assert.equal(hash.digest('hex'), before[level].trace);
+  });
 }
 
 test('camera speed requests retain both hysteresis bands and apply whole-column pulses', () => {
