@@ -26,7 +26,7 @@ export interface SceneFrameEnvironment {
   present(): void;
 }
 /** What the scene frames read of the game: the renderer, the entities and their motion, the camera and its background. */
-export interface SceneFramesContext {
+interface SceneFramesContext {
   readonly background: Pick<BackgroundWorld, 'advanceCamera'>;
   readonly camera: Pick<StreetCamera, 'takeScroll'>;
   readonly renderer: SceneRenderer;

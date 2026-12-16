@@ -15,11 +15,6 @@ import type { ScrollGate, Street } from './street.js';
 /** A percentage counts the whole street as this. */
 export const WHOLE_STREET_PERCENT = 100;
 
-/** How many world columns a street scrolls before the end gate holds the picture: its picture's width. */
-export function streetLength(street: Street): number {
-  return panoramaLength(street.panorama);
-}
-
 /**
  * The world column of a place along a street, given as a percentage of its length (0 is where the
  * street starts, 100 its end gate). Percentages carry two decimals, so rounding to the nearest column
@@ -27,7 +22,7 @@ export function streetLength(street: Street): number {
  * street, about a hundredth of a column.
  */
 export function columnAt(street: Street, percent: number): number {
-  return Math.round((streetLength(street) * percent) / WHOLE_STREET_PERCENT);
+  return Math.round((panoramaLength(street.panorama) * percent) / WHOLE_STREET_PERCENT);
 }
 
 export type EncounterScene = Pick<
@@ -46,11 +41,11 @@ export type EncounterScene = Pick<
 >;
 
 /** Which enemies of a family: those that entered from one edge, or all of a one-entry family. */
-export interface EnemyFilter {
+interface EnemyFilter {
   readonly from?: EntrySide;
 }
 
-export interface SpawnOptions extends EnemyFilter {
+interface SpawnOptions extends EnemyFilter {
   readonly behavior?: SpawnBehavior;
 }
 

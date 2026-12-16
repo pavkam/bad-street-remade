@@ -10,14 +10,14 @@ const SPRITE_X_ORIGIN = unitsToPicture(SPRITE_ORIGIN.units);
 const SPRITE_Y_ORIGIN = SPRITE_ORIGIN.rows;
 
 /** Where a sprite goes and what clips it: across in world units, down in picture lines. */
-export interface SpriteClip {
+interface SpriteClip {
   left: number;
   right: number;
   top: number;
   bottom: number;
 }
 
-export interface SpritePlacement {
+interface SpritePlacement {
   /** Across, in world units. */
   x: number;
   y: number;

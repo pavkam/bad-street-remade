@@ -11,7 +11,7 @@ import { UNITS_PER_COLUMN } from '../world/projection.js';
  */
 
 /** A rectangle in scene columns and picture lines; `right` and `bottom` are exclusive. */
-export interface Region {
+interface Region {
   readonly left: number;
   readonly right: number;
   readonly top: number;

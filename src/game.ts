@@ -15,7 +15,7 @@ const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music
 
 type BrowserPhase = 'loading' | 'ready' | 'running' | 'disposed';
 
-export interface BrowserGameElements {
+interface BrowserGameElements {
   canvas: HTMLCanvasElement;
   start: HTMLButtonElement;
   status: HTMLElement;
