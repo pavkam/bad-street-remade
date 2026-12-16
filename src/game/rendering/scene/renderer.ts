@@ -26,7 +26,6 @@ import type { TileRectangle } from '../tiles.js';
 import {
   EMPTY_BOX,
   EVEN_ROW_MASK,
-  PAGE_UNITS,
   type PlayerOrigin,
   SPRITE_DRAW_ORDER,
   type SpriteMemory,
@@ -131,13 +130,8 @@ export class SceneRenderer {
   paletteBackground = 0;
   paletteForegroundA = 0;
   paletteForegroundB = 0;
-  /** Whether the first artwork cell's owner lies beyond the first 256 units of the world. */
-  firstBandPastPage = false;
-  firstBandX = 0;
-  /** The first artwork cell's owner x across both pages of the world (0 to 511). */
-  get firstBandWorldX(): number {
-    return this.firstBandX + (this.firstBandPastPage ? PAGE_UNITS : 0);
-  }
+  /** The first artwork cell's owner x across both pages of the world (0 to 511); 0 when it has none. */
+  firstBandWorldX = 0;
 
   firstBandY = 0;
   /** The camera column (mod 256) the street was last scrolled to. */
@@ -162,12 +156,12 @@ export class SceneRenderer {
   }
 
   /**
-   * Where the prop's anchor row lies. The first artwork cell's owner places it (firstBandX and
+   * Where the prop's anchor row lies. The first artwork cell's owner places it (firstBandWorldX and
    * firstBandY); a placed or active anchor is aligned to an even row, as the original aligned its
    * first repaint region.
    */
   propAnchorY(): number {
-    const placed = this.firstBandX !== 0 || this.firstBandPastPage;
+    const placed = this.firstBandWorldX !== 0;
 
     return placed ? this.firstBandY & EVEN_ROW_MASK : this.firstBandY;
   }

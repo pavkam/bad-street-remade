@@ -1,6 +1,5 @@
 import { requiredAt, toByte } from '../../encoding.js';
 import { PROP_ANCHOR_ABOVE_OWNER } from '../../world/playfield.js';
-import { PAGE_UNITS } from './view.js';
 
 import type { EntityMotion } from '../../entities/motion.js';
 import type { EntityPool } from '../../entities/pool.js';
@@ -47,11 +46,9 @@ export class RenderPreparation {
       renderer.firstBandY = toByte(
         requiredAt(entities.items, firstOwner).seen.height - PROP_ANCHOR_ABOVE_OWNER,
       );
-      renderer.firstBandX = toByte(requiredAt(entities.items, firstOwner).x);
-      renderer.firstBandPastPage = requiredAt(entities.items, firstOwner).x >= PAGE_UNITS;
+      renderer.firstBandWorldX = requiredAt(entities.items, firstOwner).x;
     } else {
-      renderer.firstBandX = 0;
-      renderer.firstBandPastPage = false;
+      renderer.firstBandWorldX = 0;
     }
 
     this.game.motion.updateProjectedEntityPositions();
