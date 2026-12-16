@@ -530,10 +530,10 @@ export abstract class Actor extends ActorEngine {
   }
 
   /**
-   * Which side the player is struck from. This compares the two projected positions plainly, not
-   * with `isLeftOf` as `face` does: the two decisions differ only when the actors lie on
-   * either side of the split (`OFFSCREEN_SPLIT_X`), that is when one of them stands in the off-screen
-   * stretch. Whether any play strikes from there is not established, so both stay as they are.
+   * Which side the player is struck from. The original compares the two position bytes plainly here
+   * (routine 502f) and from the split for the facing (4a3f to 4a64, `isLeftOf`), so the two rules
+   * differ when one of the two stands in the off-screen stretch, on either side of the split
+   * (`OFFSCREEN_SPLIT_X`). Both stay as they are; `tests/side-rules.test.mjs` pins the case.
    */
   setPlayerAttackerHeading(): void {
     const { player } = this.game.entities;

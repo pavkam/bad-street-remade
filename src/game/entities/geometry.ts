@@ -135,6 +135,8 @@ export class EntityGeometry {
       reach.far,
     );
     const hurtExtent = this.hurtExtentOf(target);
+    // Plain, as the original's reach test (routine 351d) and not from the split as the facing is
+    // (`isLeftOf`; see `setPlayerAttackerHeading`).
     const edge = target.seen.projectedX < actor.seen.projectedX ? hurtExtent.high : hurtExtent.low;
 
     return edge >= reachExtent.low && edge < reachExtent.high;
