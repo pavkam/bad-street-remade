@@ -306,7 +306,7 @@ export class StagePlay {
     this.state.renderer.backdrop.show(screenText.stageComplete, Ink.yellow);
 
     if (this.state.session.clock.secondsRemaining !== 0) {
-      this.state.hud.view.copyClockToTimeBonus();
+      this.state.hud.copyClockToTimeBonus();
       this.state.renderer.backdrop.show(screenText.timeBonus, Ink.yellow);
     }
 
