@@ -30,7 +30,6 @@ import type { HighScores } from './session/high-scores.js';
 import { type RandomInteger, randomInteger as sampleRandomInteger } from './random.js';
 import { GameKeyboard } from './input/keyboard.js';
 import { GameTiming } from './clock.js';
-import type { SpeakerMixer } from './audio/speaker.js';
 import { CgaRenderer } from './rendering/raster/cga.js';
 import { EgaRenderer } from './rendering/raster/ega.js';
 import { SpriteRenderer } from './rendering/sprites/renderer.js';
@@ -54,7 +53,6 @@ export class GameComponents {
   readonly spriteRenderer: SpriteRenderer;
   readonly ega: EgaRenderer;
   readonly cga: CgaRenderer;
-  readonly speaker: SpeakerMixer;
   readonly keyboard: GameKeyboard;
   readonly score: PlayerScore;
   readonly scenes: SceneSetup;
@@ -129,7 +127,6 @@ export class GameComponents {
     this.actorClasses = this.cast.actorClasses;
     // The session's own parts: each takes only what it uses, built in dependency order.
     this.audio = new ScorePlayer(new CueBook(this.cast.sounds.cues, this.cast.sounds.instruments));
-    this.speaker = this.audio.speaker;
     this.input = new GameInput({ randomInteger: this.randomInteger });
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
     this.match = new Match({
