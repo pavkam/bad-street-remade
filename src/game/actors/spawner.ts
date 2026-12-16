@@ -51,7 +51,7 @@ export class ActorSpawner {
     private readonly renderer: Pick<SceneRenderer, 'edgeMask'>,
   ) {}
 
-  /** The actor leaves its place: the owner records of its cells are no longer its own. */
+  /** The actor leaves its place: it holds no standing from here on, so the street's room counts the place free. */
   leaveRoom(actor: Entity): void {
     const standing = actor.standing;
 
