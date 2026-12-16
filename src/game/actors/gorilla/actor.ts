@@ -4,11 +4,6 @@ import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../ac
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
-/** The player is close enough for the projectile attack within this many world units. */
-const PROJECTILE_RANGE_UNITS = 66;
-/** The player is close enough to leap at within this many world units. */
-const LEAP_RANGE_UNITS = 90;
-
 /** Owns its behavior methods and mutable action context. */
 export class GorillaActor extends CombatantActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
@@ -197,11 +192,11 @@ export class GorillaActor extends CombatantActor {
 
   /** Whether the player is close enough for the projectile attack. */
   isPlayerWithinProjectileRange(): boolean {
-    return this.horizontalPlayerDistance() < PROJECTILE_RANGE_UNITS;
+    return this.horizontalPlayerDistance() < GameParameters.ranges.gorillaProjectile;
   }
 
   /** Whether the player is close enough to leap at. */
   isPlayerWithinLeapRange(): boolean {
-    return this.horizontalPlayerDistance() < LEAP_RANGE_UNITS;
+    return this.horizontalPlayerDistance() < GameParameters.ranges.gorillaLeap;
   }
 }
