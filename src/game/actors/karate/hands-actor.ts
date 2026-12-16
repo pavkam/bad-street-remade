@@ -1,5 +1,5 @@
 import { moves } from './hands-moves.js';
-import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
+import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
@@ -19,7 +19,7 @@ export class KarateHandsActor extends EffectActor {
   protected *firstLinkedImpact(): ActorSequence {
     const move = moves.firstLinkedImpact;
 
-    this.setInterruption(ActionMode.Locked);
+    this.setInterruption(Interruption.ByNothing);
     this.react('always', () => !this.linkedCommandMatches(), {
       create: () => this.finishLinkedImpact(),
     });
@@ -37,7 +37,7 @@ export class KarateHandsActor extends EffectActor {
   protected *secondLinkedImpact(): ActorSequence {
     const move = moves.secondLinkedImpact;
 
-    this.setInterruption(ActionMode.Locked);
+    this.setInterruption(Interruption.ByNothing);
     this.react('always', () => !this.linkedCommandMatches(), {
       create: () => this.finishLinkedImpact(),
     });

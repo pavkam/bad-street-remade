@@ -1,4 +1,4 @@
-import { ActionMode } from '../action.js';
+import { Interruption } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
@@ -28,7 +28,7 @@ export function* heldLiftReaction(actor: CombatantActor): ActorSequence {
   actor.react('always', () => !actor.linkedCommandMatches(), {
     create: () => finishLiftReaction(actor),
   });
-  actor.setInterruption(ActionMode.Locked);
+  actor.setInterruption(Interruption.ByNothing);
   actor.face('attacker');
   actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.grabbed);
@@ -76,7 +76,7 @@ export function* heldComboReaction(actor: CombatantActor): ActorSequence {
     actor.react('always', () => actor.linkedRecoveryReady(), {
       create: () => finishComboReaction(actor),
     });
-    actor.setInterruption(ActionMode.Locked);
+    actor.setInterruption(Interruption.ByNothing);
     actor.face('attacker');
     actor.loseStamina(move.healthCost);
     actor.award(move.scoreAward);
@@ -92,6 +92,6 @@ export function* heldComboReaction(actor: CombatantActor): ActorSequence {
 }
 
 export function* finishComboReaction(actor: CombatantActor): ActorSequence {
-  actor.setInterruption(ActionMode.Interruptible);
+  actor.setInterruption(Interruption.ByAnything);
   yield actor.refresh();
 }

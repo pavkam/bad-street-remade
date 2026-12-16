@@ -1,5 +1,5 @@
 import { moves } from './heart-moves.js';
-import { ActionMode, type ActionSelection } from '../action.js';
+import { type ActionSelection, Interruption } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 import type { ScriptSequence } from '../../scripting.js';
@@ -42,7 +42,7 @@ export class FlyingHeartActor extends EffectActor {
     const move = moves.collectableApproach;
 
     this.game.renderer.drawPropWithSingleLines();
-    this.setInterruption(ActionMode.Locked);
+    this.setInterruption(Interruption.ByNothing);
     this.leaveAtScreenEdge(() => this.removeParticle());
 
     for (;;) {

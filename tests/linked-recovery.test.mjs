@@ -4,7 +4,7 @@
 // response that runs is the changed one.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ActionMode, LinkedState } from '../dist/game/actors/action.js';
+import { Interruption, LinkedState } from '../dist/game/actors/action.js';
 import { heldStrikeReaction } from '../dist/game/actors/combat/held-strike.js';
 import { heldComboReaction } from '../dist/game/actors/combat/lift.js';
 import { transformedHitReaction } from '../dist/game/actors/combat/transform.js';
@@ -65,7 +65,7 @@ test('a held combo whose linked attack is over recovers by refreshing, and stays
 
   update(victim, LinkedState.Idle);
   assert.equal(victim.calls[0], 'refresh');
-  assert.equal(victim.actor.state.actionMode, ActionMode.Locked);
+  assert.equal(victim.actor.state.actionMode, Interruption.ByNothing);
 });
 
 test('a transformed hit whose link is idle restores the artwork, not the spin that leaves the screen', () => {

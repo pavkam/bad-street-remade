@@ -1,6 +1,6 @@
 import { moves as gorillaMoves } from './moves.js';
 import { moves } from './attack-moves.js';
-import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
+import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
@@ -20,7 +20,7 @@ export class GorillaAttackActor extends EffectActor {
   protected *swingGorillaArms(): ActorSequence {
     const move = gorillaMoves.swingArms;
 
-    this.setInterruption(ActionMode.Locked);
+    this.setInterruption(Interruption.ByNothing);
     this.react('always', () => !this.compareLinkedCommandUnlessBypassed(), {
       create: () => this.removeParticle(),
     });
@@ -39,7 +39,7 @@ export class GorillaAttackActor extends EffectActor {
     this.game.renderer.drawPropWithSingleLines();
     this.chooseRandomHeightPhase();
     this.copyLinkedMovementFacing();
-    this.setInterruption(ActionMode.Locked);
+    this.setInterruption(Interruption.ByNothing);
     this.leaveAtScreenEdge(() => this.removeParticle());
 
     for (;;) {

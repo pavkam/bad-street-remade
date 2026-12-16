@@ -1,5 +1,5 @@
 import { moves } from './blade-moves.js';
-import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
+import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
@@ -31,7 +31,7 @@ export class MafiosoBladeActor extends EffectActor {
     this.react('always', () => !this.linkedCommandMatches(), {
       create: () => this.finishCrossingImpact(),
     });
-    this.setInterruption(ActionMode.Locked);
+    this.setInterruption(Interruption.ByNothing);
   }
 
   protected *doubleLinkedImpact(): ActorSequence {

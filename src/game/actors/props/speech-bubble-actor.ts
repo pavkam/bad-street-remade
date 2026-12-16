@@ -1,5 +1,5 @@
 import { moves } from './speech-bubble-moves.js';
-import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
+import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
@@ -35,7 +35,7 @@ export class SpeechBubbleActor extends EffectActor {
     this.placeAtBubbleHeight();
 
     for (let frame = 0; frame < SPEECH_BUBBLE_DRIFT_STEPS; frame++) {
-      this.setInterruption(ActionMode.Locked);
+      this.setInterruption(Interruption.ByNothing);
       yield this.presentFrame(moves.showNiceDogBubble.drift);
     }
 
@@ -46,7 +46,7 @@ export class SpeechBubbleActor extends EffectActor {
     this.placeAtBubbleHeight();
 
     for (let frame = 0; frame < SPEECH_BUBBLE_DRIFT_STEPS; frame++) {
-      this.setInterruption(ActionMode.Locked);
+      this.setInterruption(Interruption.ByNothing);
       yield this.presentFrame(moves.showBruteBubble.drift);
     }
 
@@ -56,7 +56,7 @@ export class SpeechBubbleActor extends EffectActor {
   protected *showExclamationBubble(): ActorSequence {
     this.placeAtBubbleHeight();
     this.placeBesidePlayer();
-    this.setInterruption(ActionMode.Locked);
+    this.setInterruption(Interruption.ByNothing);
     yield this.presentFrame(moves.showExclamationBubble.pop);
     yield this.remove();
   }

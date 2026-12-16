@@ -1,7 +1,7 @@
 import { moves } from './moves.js';
 import { linkedOf } from '../../entities/pool.js';
 import { tuning } from './tuning.js';
-import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
+import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorFrame, ActorSequence, LinkedSpawn } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
@@ -160,7 +160,7 @@ export class KarateGuyActor extends CombatantActor {
 
   protected *exit(): ActorSequence {
     for (;;) {
-      this.setInterruption(ActionMode.Locked);
+      this.setInterruption(Interruption.ByNothing);
       this.face('left');
 
       if (this.clearBoundaryModeAndCheckExitBand()) {

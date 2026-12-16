@@ -1,5 +1,5 @@
 import { moves } from './moves.js';
-import { ActionMode, type ActionSelection, ActorSignal, SpawnBehavior } from '../action.js';
+import { type ActionSelection, ActorSignal, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
@@ -38,14 +38,14 @@ export class FattyActor extends CombatantActor {
     const move = moves.strike;
 
     yield this.presentFrame(move.charge);
-    this.setInterruption(ActionMode.ForcedOnly);
+    this.setInterruption(Interruption.ByHitsOnly);
 
     do {
       yield this.presentFrame(move.bump);
       this.strike(move.hit);
     } while (this.sharedCountLeft(move.bumps));
 
-    this.setInterruption(ActionMode.Interruptible);
+    this.setInterruption(Interruption.ByAnything);
     this.face('linked');
     this.face('reverse');
     yield* this.walk();
@@ -58,11 +58,11 @@ export class FattyActor extends CombatantActor {
   }
 
   protected *retreat(): ActorSequence {
-    this.setInterruption(ActionMode.ForcedOnly);
+    this.setInterruption(Interruption.ByHitsOnly);
     this.face('linked');
     this.face('reverse');
     yield* this.walk();
-    this.setInterruption(ActionMode.Interruptible);
+    this.setInterruption(Interruption.ByAnything);
     yield this.refresh();
   }
 }

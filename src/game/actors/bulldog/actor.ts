@@ -1,6 +1,6 @@
 import { knockedBack } from '../combat/knockback.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
-import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
+import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
@@ -37,7 +37,7 @@ export class BulldogActor extends CombatantActor {
     this.triggerEntityTimeoutAction();
     this.loseStamina(move.healthCost);
     this.award(move.scoreAward);
-    this.setInterruption(ActionMode.Locked);
+    this.setInterruption(Interruption.ByNothing);
     this.face('attacker');
     yield* knockedBack(this, move);
   }
