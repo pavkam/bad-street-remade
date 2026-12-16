@@ -1,7 +1,7 @@
 import type { PurseBonus } from '../actors/granny/purse-bonus.js';
 import { ArtworkVariant } from '../entities/artwork-rules.js';
 import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
-import { type DrawnLivesBar, HudView, type HudViewContext } from '../ui/hud-view.js';
+import { type DrawnLivesBar, HudView } from '../ui/hud-view.js';
 import { screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { ENTITY_CAPACITY } from '../entities/entity-slots.js';
 import { isNoScore, NO_SCORE } from './score-value.js';
@@ -12,10 +12,10 @@ import { STAGE_CLEARED } from './stage-completion.js';
 import type { PlayerSession } from './players.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { HighScores } from './high-scores.js';
-import { drawScreenText } from '../rendering/tiles.js';
+import { drawScreenText, type TileContext } from '../rendering/tiles.js';
 
 /** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
-export type GameHudContext = HudViewContext &
+export type GameHudContext = TileContext &
   ScreenTextContext & {
     readonly session: Pick<
       PlayerSession,
@@ -77,7 +77,6 @@ export class GameHud {
     drawScreenText(
       this.game,
       screenText.playerTurn,
-      this.game.invalidate,
       panel?.turn ?? hudLayout.unassignedIndicator,
       hudInk.text,
     );
@@ -86,7 +85,6 @@ export class GameHud {
       drawScreenText(
         this.game,
         screenText.blankPlayerTurn,
-        this.game.invalidate,
         (panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne).turn,
       );
     }
@@ -134,7 +132,7 @@ export class GameHud {
   }
 
   clearOpponentStaminaPanel(): void {
-    drawScreenText(this.game, screenText.blankPanel, this.game.invalidate, hudLayout.opponentLabel);
+    drawScreenText(this.game, screenText.blankPanel, hudLayout.opponentLabel);
     this.opponentSlot = undefined;
     this.previousOpponentSlot = undefined;
     this.opponentPanel = 'blank';
@@ -190,7 +188,7 @@ export class GameHud {
         return;
       }
 
-      drawScreenText(this.game, screenText.opponentLabel, this.game.invalidate, 0, hudInk.text);
+      drawScreenText(this.game, screenText.opponentLabel, 0, hudInk.text);
       this.view.showStaminaFrame(hudLayout.stamina.opponent);
       this.opponentPanel = 'framed';
     }
@@ -223,7 +221,7 @@ export class GameHud {
       this.game.labels.leaderName = leader.name;
     }
 
-    drawScreenText(this.game, screenText.leader, this.game.invalidate, 0, hudInk.text);
+    drawScreenText(this.game, screenText.leader, 0, hudInk.text);
   }
 
   initializePlayerSessionState(): void {
@@ -253,12 +251,7 @@ export class GameHud {
       this.game.session.activePlayerOrdinal = PlayerOrdinal.Second;
       this.drawActivePlayerLives();
     } else {
-      drawScreenText(
-        this.game,
-        screenText.blankPanel,
-        this.game.invalidate,
-        hudLayout.singlePlayerBlank,
-      );
+      drawScreenText(this.game, screenText.blankPanel, hudLayout.singlePlayerBlank);
     }
 
     this.game.session.activePlayerOrdinal = PlayerOrdinal.First;

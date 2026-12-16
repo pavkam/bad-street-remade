@@ -5,7 +5,6 @@ import { requiredAt } from '../encoding.js';
 import type { Score } from '../session/score-value.js';
 import {
   drawScore,
-  type InvalidateTiles,
   type TileContext,
   writeOverlayTile,
   writePrimaryTile,
@@ -18,18 +17,15 @@ export interface DrawnLivesBar {
   cellBeforeBar: number;
 }
 
-/** What the view draws on: the tile layers, and the one function that marks drawn tiles for redraw. */
-export type HudViewContext = TileContext & { readonly invalidate: InvalidateTiles };
-
 /**
  * Draws the status panel's readouts from domain values: scores, the clock, stamina gauges and
  * lives bars. It owns the tile cells of each named region and the redraws they ask for.
  */
 export class HudView {
-  constructor(private readonly game: HudViewContext) {}
+  constructor(private readonly game: TileContext) {}
 
   showScore(destination: number, score: Score): void {
-    drawScore(this.game, destination, score, this.game.invalidate);
+    drawScore(this.game, destination, score);
   }
 
   /** The clock is a right-aligned number: leading zeros stay blank and the ones place always shows. */
@@ -44,7 +40,7 @@ export class HudView {
       }
 
       this.game.renderer.primaryTiles[hudLayout.timer.at + digit] = tile;
-      this.game.invalidate(hudLayout.timer.dirty);
+      this.game.invalidateTiles(hudLayout.timer.dirty);
     }
   }
 
@@ -67,7 +63,7 @@ export class HudView {
       hudLayout.timer.at + hudLayout.timer.digits,
     );
 
-    this.game.invalidate(hudLayout.timer.dirty);
+    this.game.invalidateTiles(hudLayout.timer.dirty);
   }
 
   /** The stage-complete screen shows the seconds left by copying the clock's digits to its bonus line. */
@@ -81,7 +77,7 @@ export class HudView {
       );
     }
 
-    this.game.invalidate(hudLayout.timeBonusDigits.dirty);
+    this.game.invalidateTiles(hudLayout.timeBonusDigits.dirty);
   }
 
   /** The menu leaves the rows holding the title's second half in the blank ink. */
@@ -100,7 +96,6 @@ export class HudView {
         this.game,
         destination + cell,
         cell === hudLayout.stamina.segments ? GlyphTile.staminaEnd : GlyphTile.staminaSegment,
-        this.game.invalidate,
       );
       this.game.renderer.overlayTiles[destination + cell] = hudInk.filled;
     }
@@ -117,7 +112,6 @@ export class HudView {
         this.game,
         destination + cell,
         cell < stamina ? hudInk.filled : hudInk.depleted,
-        this.game.invalidate,
       );
     }
   }
@@ -137,7 +131,7 @@ export class HudView {
     }
 
     for (const area of hudLayout.livesRedraw) {
-      this.game.invalidate(area);
+      this.game.invalidateTiles(area);
     }
 
     return { lives, cellBeforeBar: leftCell - 1 };

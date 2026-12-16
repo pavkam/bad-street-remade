@@ -22,7 +22,6 @@ import {
 } from '../../adapters/session-probe.mjs';
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const noRedraw = () => {};
 
 /** Every scenario returns plain numbers or digests so any storage layout can reproduce them. */
 export async function sessionRuleScenarios() {
@@ -62,7 +61,7 @@ function timeBonusMatrix() {
           game.score.awardTimeBonus(game.session.stageSecondsRemaining, () => {
             redraws++;
 
-            return game.hud.drawActivePlayerLives(noRedraw);
+            return game.hud.drawActivePlayerLives();
           });
           rows.push([
             player,
@@ -300,7 +299,7 @@ async function highScoreInsertion() {
         setScore(session.active, score);
         const result = await highScores.runHighScoreScreen({
           renderFrame: async () => {},
-          loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color, noRedraw),
+          loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color),
           waitWithSceneUpdates: async () => ++waits === 5 && waitsReturn,
           checkAttractExit: async () => false,
           pollKey: () => undefined,
@@ -340,8 +339,8 @@ function hudScore() {
         session.playerCount = players;
         session.activePlayerOrdinal = ordinal;
         setScore(session.active, score);
-        hud.drawActivePlayerScore(noRedraw);
-        hud.drawHighScoreLeader(noRedraw);
+        hud.drawActivePlayerScore();
+        hud.drawHighScoreLeader();
         rows.push([
           ordinal,
           score,
@@ -367,7 +366,7 @@ function sessionInitialization() {
     setScore(session.active, 0x12_3456);
     setScore(session.alternate, 0x65_4321);
     setSeconds(session, 321);
-    hud.initializePlayerSessionState(noRedraw);
+    hud.initializePlayerSessionState();
     rows.push([
       players,
       session.active.lives,

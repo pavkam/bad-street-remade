@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { screenText } from '../dist/game/ui/screen-text.js';
 import { GameComponents } from '../dist/game/components.js';
+import { watchInvalidations } from './adapters/invalidations.mjs';
 import { drawScreenText } from '../dist/game/rendering/tiles.js';
 
 // Recorded from the unmodified dos-verification-v1 TypeScript renderer. Include dirty
@@ -37,13 +38,14 @@ for (const [name, layout] of Object.entries(screenText)) {
     const state = new GameComponents();
     const digest = createHash('sha256');
 
+    watchInvalidations(state, (rect) => digest.update(JSON.stringify(rect)));
+
     for (const [index, marker] of [32, 47, 48, 49, 53, 57, 65, 83, 90, 255].entries()) {
       state.renderer.primaryTiles.fill(index);
       state.renderer.overlayTiles.fill(42);
       drawScreenText(
         state,
         withStoredCharacters(name, layout, marker),
-        (rect) => digest.update(JSON.stringify(rect)),
         hudOrigins[name] ?? 0,
         colored.has(name) ? 7 : undefined,
       );

@@ -19,7 +19,7 @@ export interface MatchParts {
   readonly audio: ScorePlayer;
   readonly input: GameInput;
   /** Marks tiles for redraw at the next scene frame (see `GameComponents.invalidateTiles`). */
-  readonly invalidate: InvalidateTiles;
+  readonly invalidateTiles: InvalidateTiles;
 }
 
 /**
@@ -48,7 +48,7 @@ export class Match {
       session: this.players,
       input: parts.input,
       renderer: parts.renderer,
-      invalidate: parts.invalidate,
+      invalidateTiles: parts.invalidateTiles,
       labels: this.labels,
     });
     this.hud = new GameHud({
@@ -56,7 +56,7 @@ export class Match {
       session: this.players,
       entities: parts.entities,
       renderer: parts.renderer,
-      invalidate: parts.invalidate,
+      invalidateTiles: parts.invalidateTiles,
       highScores: this.highScores,
       labels: this.labels,
     });
