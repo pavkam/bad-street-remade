@@ -1,8 +1,8 @@
 /*
- * The scene renderer's state: the layers the picture is painted into and what is kept between
- * frames: the repaint box, the backdrop the street scrolls over, what each slot drew, and the
- * player's origin correction. The picture is composed whole each frame (`compose.ts`): the panel's
- * rows from its record, the street from its panorama, then the sprites.
+ * The scene renderer's state: what the picture is composed from each frame (`compose.ts`): the street,
+ * the text a screen shows, the status panel's values, what each slot drew last frame and the
+ * player's origin correction. The picture itself is composed whole: the panel from its values, the
+ * street from its panorama, then the sprites.
  */
 import { HitResponse } from './hit-response.js';
 import { EdgeMaskTiles } from './edge-mask.js';
@@ -37,7 +37,7 @@ interface SceneRendererParts {
   readonly spriteRenderer: Pick<SpriteRenderer, 'paintSprite'>;
 }
 
-/** SceneRenderer holds what the scene keeps between frames: the street, the backdrop text, the sprite memory and the hit response. */
+/** SceneRenderer holds what the scene keeps between frames: the street, the text a screen shows, the sprite memory and the hit response. */
 export class SceneRenderer {
   street: StreetEntry | undefined;
   glyphs: readonly IndexedBitmap[] = [];

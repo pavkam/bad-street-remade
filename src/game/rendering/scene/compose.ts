@@ -1,12 +1,11 @@
 /*
- * The scene picture, composed whole each frame: the panel's rows from its record on the scene's
+ * The scene picture, composed whole each frame: the panel's rows from its values on the scene's
  * background, the street from its panorama (or the stage's plain background), the text of the
- * screen, then every entity's sprite over them in draw order. Nothing is kept from the previous frame's picture except what the rules named
- * in `renderer.ts` and below say the original showed.
+ * screen, then every entity's sprite over them in draw order. Only what `renderer.ts` keeps (the
+ * sprite memory and the player's origin correction) comes from earlier frames.
  *
- * Verification: every picture the game presents on every recorded tape matches
- * the incremental compositor this replaced (repaint boxes, saved background cache, owner cells),
- * except the frames listed in tests/composition-exceptions.mjs.
+ * Every picture the game presents on the recorded tapes matches the incremental compositor this
+ * replaced, except the frames listed in tests/replays/composition-exceptions.mjs.
  */
 import { Ink } from '../palette.js';
 import { Screen } from '../screen.js';
