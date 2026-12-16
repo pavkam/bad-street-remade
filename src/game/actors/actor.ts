@@ -32,7 +32,6 @@ import {
   type SpawnBehavior,
 } from './action.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
-import { additionForPoints } from '../session/score-value.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../world/playfield.js';
 import { worldCoordinate, wrapPage } from '../world/projection.js';
 import { refreshAction } from './action-cycle.js';
@@ -373,7 +372,7 @@ export abstract class Actor extends ActorEngine {
   }
 
   award(points: number): void {
-    this.game.score.award(additionForPoints(points), () => this.services.redrawLives());
+    this.game.score.award(points, () => this.services.redrawLives());
   }
 
   loseStamina(damage: number): void {

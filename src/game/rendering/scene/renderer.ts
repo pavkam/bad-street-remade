@@ -15,6 +15,8 @@ import type { VideoBuffers } from '../video-buffers.js';
 import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 import { heldCellList } from './held-cells.js';
+import { HudShown } from '../../ui/hud-shown.js';
+import { hudLayout } from '../../ui/hud-layout.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
 import type { StreetCamera } from '../../world/street-camera.js';
@@ -25,7 +27,6 @@ import type { TileRectangle } from '../tiles.js';
 import {
   EMPTY_BOX,
   EVEN_ROW_MASK,
-  PAGE_UNITS,
   type PlayerOrigin,
   SPRITE_DRAW_ORDER,
   type SpriteMemory,
@@ -90,6 +91,8 @@ export class SceneRenderer {
   private readonly heldMask = new Uint8Array(TILE_PLANE_CELLS);
   private readonly heldGlyphs = new Uint8Array(TILE_PLANE_CELLS);
   private readonly heldInks = new Uint8Array(TILE_PLANE_CELLS);
+  /** What the status panel shows of the clock (see `HudShown`); rebuilt with the panel. */
+  readonly hudShown = new HudShown();
   /** What each slot drew last frame (see `SpriteMemory`). */
   spriteMemory: SpriteMemory[] = Array.from({ length: SPRITE_DRAW_ORDER.length }, () => ({
     role: undefined,
@@ -128,13 +131,8 @@ export class SceneRenderer {
   paletteBackground = 0;
   paletteForegroundA = 0;
   paletteForegroundB = 0;
-  /** Whether the first artwork cell's owner lies beyond the first 256 units of the world. */
-  firstBandPastPage = false;
-  firstBandX = 0;
-  /** The first artwork cell's owner x across both pages of the world (0 to 511). */
-  get firstBandWorldX(): number {
-    return this.firstBandX + (this.firstBandPastPage ? PAGE_UNITS : 0);
-  }
+  /** The first artwork cell's owner x across both pages of the world (0 to 511); 0 when it has none. */
+  firstBandWorldX = 0;
 
   firstBandY = 0;
   /** The camera column (mod 256) the street was last scrolled to. */
@@ -159,12 +157,12 @@ export class SceneRenderer {
   }
 
   /**
-   * Where the prop's anchor row lies. The first artwork cell's owner places it (firstBandX and
+   * Where the prop's anchor row lies. The first artwork cell's owner places it (firstBandWorldX and
    * firstBandY); a placed or active anchor is aligned to an even row, as the original aligned its
    * first repaint region.
    */
   propAnchorY(): number {
-    const placed = this.firstBandX !== 0 || this.firstBandPastPage;
+    const placed = this.firstBandWorldX !== 0;
 
     return placed ? this.firstBandY & EVEN_ROW_MASK : this.firstBandY;
   }
@@ -265,16 +263,39 @@ export class SceneRenderer {
 
   /** The glyph the picture shows for a tile cell: what the plane holds, except for the held cells. */
   glyphOf(cell: number): number {
-    return requiredAt(this.heldMask, cell)
-      ? requiredAt(this.heldGlyphs, cell)
-      : requiredAt(this.primaryTiles, cell);
+    const clockDigit = cell - hudLayout.timer.at;
+
+    return (
+      this.hudShown.heldGlyph(clockDigit) ??
+      (requiredAt(this.heldMask, cell)
+        ? requiredAt(this.heldGlyphs, cell)
+        : requiredAt(this.primaryTiles, cell))
+    );
+  }
+
+  /** A stage entry begins: the clock's cells keep showing what they show until the street has scrolled in. */
+  holdClockPicture(): void {
+    const { at, digits } = hudLayout.timer;
+
+    this.hudShown.holdPicture(
+      Array.from({ length: digits }, (_, digit) => this.glyphOf(at + digit)),
+      Array.from({ length: digits }, (_, digit) => this.inkOf(at + digit)),
+    );
+  }
+
+  /** The street has scrolled in: the clock's cells show the planes again. */
+  releaseClockPicture(): void {
+    this.hudShown.releasePicture();
   }
 
   /** The ink the picture shows for a tile cell: what the plane holds, except for the held cells. */
   inkOf(cell: number): number {
-    return requiredAt(this.heldMask, cell)
-      ? requiredAt(this.heldInks, cell)
-      : requiredAt(this.overlayTiles, cell);
+    return (
+      this.hudShown.heldInk(cell - hudLayout.timer.at) ??
+      (requiredAt(this.heldMask, cell)
+        ? requiredAt(this.heldInks, cell)
+        : requiredAt(this.overlayTiles, cell))
+    );
   }
 
   /**

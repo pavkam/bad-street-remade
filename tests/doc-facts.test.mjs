@@ -15,7 +15,9 @@ const docs = tracked.filter(
 );
 const text = (file) => readFileSync(file, 'utf8');
 const code = tracked
-  .filter((file) => /^(?:src|tests|tools|\.github)\//.test(file) || file === 'package.json')
+  .filter(
+    (file) => /^(?:src|examples|tests|tools|\.github)\//.test(file) || file === 'package.json',
+  )
   .filter((file) => /\.(?:ts|mjs|js|json|yml)$/.test(file))
   .map(text)
   .join('\n');

@@ -11,7 +11,7 @@ import { recordedHurt } from './recorded-hurt.mjs';
 import { recordedPoseEntries } from './pose-stand-ins.mjs';
 import { RECORDED_POSE_ORDER, recordedPoseName } from './pose-order.mjs';
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
-import { formerImage } from './pose-pictures.mjs';
+import { formerImage, recordedFileName } from './pose-pictures.mjs';
 
 // A pin hashes the move tables as they were recorded: every step carried the selector number as
 // `image`. Steps now carry a pose reference (`pose`): an own-sheet number, the part it plays in a
@@ -93,7 +93,7 @@ export function recordedSheet(sheet) {
     poses: Object.fromEntries(
       recordedPoseEntries(sheet.folder, sheet).map(([name, pose]) => [
         recordedPoseName(sheet.folder, name),
-        recordedHurt(sheet, name, { ...pose, image: formerImage(sheet, name) }),
+        recordedHurt(sheet, name, { ...pose, image: recordedFileName(formerImage(sheet, name)) }),
       ]),
     ),
     frames: framesOf(sheet),

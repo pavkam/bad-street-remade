@@ -297,25 +297,25 @@ test('a beaten hopper plays the shared reactions on its own poses', () => {
   }
 
   assert.equal(stage.present(ids.kinds.hopper), false, 'it died and left');
-  assert.ok(shown.has('hopper/down.bmp'), 'lying on its own picture');
+  assert.ok(shown.has('hopper/down'), 'lying on its own picture');
 });
 
 test('the family brings its pictures: each pose is the size of its bitmap', () => {
-  assert.equal(poses.StepWide.image, 'hopper/step-wide.bmp');
+  assert.equal(poses.StepWide.image, 'hopper/step-wide');
   assert.deepEqual(poses.StepWide.drawn, { bearing: 0, width: 42, bottomInset: 0, height: 82 });
   assert.deepEqual(sparkSheet.poses.Bright.drawn.width, 20);
   assert.equal(sparkSheet.poses.Bright.drawn.height, 18);
   assert.deepEqual(Object.keys(pictures).sort(), [
-    'hopper/crouch.bmp',
-    'hopper/down.bmp',
-    'hopper/hurt.bmp',
-    'hopper/jump.bmp',
-    'hopper/stand.bmp',
-    'hopper/step-near.bmp',
-    'hopper/step-wide.bmp',
-    'hopper/throw.bmp',
-    'spark/bright.bmp',
-    'spark/dim.bmp',
+    'hopper/crouch',
+    'hopper/down',
+    'hopper/hurt',
+    'hopper/jump',
+    'hopper/stand',
+    'hopper/step-near',
+    'hopper/step-wide',
+    'hopper/throw',
+    'spark/bright',
+    'spark/dim',
   ]);
 });
 
@@ -351,16 +351,16 @@ test('a picture the family lacks, has left over or names like a shipped one is a
   const check = (family) => checkFamilies([...FAMILIES, family]);
 
   assert.throws(
-    () => check({ ...HOPPER, pictures: without('hopper/jump.bmp') }),
-    /Family sheet "hopper" names the picture hopper\/jump\.bmp, which the family does not bring/,
+    () => check({ ...HOPPER, pictures: without('hopper/jump') }),
+    /Family sheet "hopper" names the picture hopper\/jump, which the family does not bring/,
   );
   assert.throws(
     () =>
       check({
         ...HOPPER,
-        pictures: { ...pictures, 'hopper/extra.bmp': pictures['hopper/down.bmp'] },
+        pictures: { ...pictures, 'hopper/extra': pictures['hopper/down'] },
       }),
-    /brings the picture hopper\/extra\.bmp, which no pose of its sheets names/,
+    /brings the picture hopper\/extra, which no pose of its sheets names/,
   );
   assert.throws(
     () =>
@@ -375,13 +375,11 @@ test('a picture the family lacks, has left over or names like a shipped one is a
   );
   assert.throws(
     () => poseSheet('hopper', { Gone: { anchor: 2, hurt: BODY } }, {}, pictures),
-    /No bitmap for pose hopper\/gone\.bmp/,
+    /No bitmap for pose hopper\/gone/,
   );
   assert.throws(
     () =>
-      spritesWithPictures(new Map([['hopper/down.bmp', {}]]), [
-        { ...HOPPER, kinds: {}, spawns: {} },
-      ]),
+      spritesWithPictures(new Map([['hopper/down', {}]]), [{ ...HOPPER, kinds: {}, spawns: {} }]),
     /brought twice/,
   );
 });

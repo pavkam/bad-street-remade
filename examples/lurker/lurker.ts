@@ -3,19 +3,19 @@
 // pounces when close, shrugs off a first blow and falls to a second, and burrows away when its time
 // is up. Its pictures are copies of shipped ones under new names (examples/lurker/pictures). The
 // street it appears in is street.ts; page.ts plays both in a page of their own.
-import { type ActionSelection, Impact, SpawnBehavior } from '../../game/actors/action.js';
-import type { ActorSequence, Starts } from '../../game/actors/actor.js';
-import type { ActorFamily } from '../../game/actors/families.js';
-import { CombatantActor } from '../../game/actors/combatant.js';
-import { ProjectileActor } from '../../game/actors/props/projectile-actor.js';
-import { poseSheet } from '../../game/actors/shared/pose-sheet.js';
-import { step } from '../../game/actors/shared/frames.js';
-import type { BuiltSounds } from '../../game/audio/cue-book.js';
-import { SoundCueId } from '../../game/audio/sound-cues.js';
-import { ActorSize } from '../../game/entities/street-room.js';
-import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../../game/entities/entry.js';
-import { requiredNamed } from '../../game/encoding.js';
-import type { IndexedBitmap } from '../../resources.js';
+import { type ActionSelection, Impact, SpawnBehavior } from 'badstr/game/actors/action.js';
+import type { ActorSequence, Starts } from 'badstr/game/actors/actor.js';
+import type { ActorFamily } from 'badstr/game/actors/families.js';
+import { CombatantActor } from 'badstr/game/actors/combatant.js';
+import { ProjectileActor } from 'badstr/game/actors/props/projectile-actor.js';
+import { poseSheet } from 'badstr/game/actors/shared/pose-sheet.js';
+import { step } from 'badstr/game/actors/shared/frames.js';
+import type { BuiltSounds } from 'badstr/game/audio/cue-book.js';
+import { SoundCueId } from 'badstr/game/audio/sound-cues.js';
+import { ActorSize } from 'badstr/game/entities/street-room.js';
+import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from 'badstr/game/entities/entry.js';
+import { requiredNamed } from 'badstr/game/encoding.js';
+import type { IndexedBitmap } from 'badstr/resources.js';
 
 export const LURKER_KIND = 'lurker';
 export const PEBBLE_KIND = 'pebble';

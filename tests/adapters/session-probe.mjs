@@ -4,23 +4,28 @@ import { PlayerSession } from '../../dist/game/session/players.js';
 import { StagePlay } from '../../dist/game/flow/stage-play.js';
 import { GameInput } from '../../dist/game/input/controls.js';
 import { buttonsOf, maskOf } from './buttons.mjs';
-import { packedFromPlaces, placesOfPacked } from './bcd-score.mjs';
+import { packedFromPoints } from './bcd-score.mjs';
 import { hitResponseOf } from './recorded/dos-hit-response.mjs';
 import { completionOfByte } from './stage-completion.mjs';
 
 // The only place that knows how a score and the stage clock are stored. Scenarios and
 // expectations speak in packed decimal scores (0x123456 is 123,456 points) and whole seconds.
 export function scoreOf(player) {
-  return packedFromPlaces(player.score);
+  return packedFromPoints(player.score);
 }
 
 export function setScore(player, score) {
-  player.score = placesOfPacked(score);
+  player.score = pointsOfPacked(score);
 }
 
-/** The addend for two packed decimal bytes, as the places an award adds. */
+/** The points a packed decimal score or award holds (0x123456 is 123,456 points). */
+export function pointsOfPacked(packed) {
+  return Number(packed.toString(16));
+}
+
+/** The points of an award given as two packed decimal bytes. */
 export function additionOf({ low, middle }) {
-  return placesOfPacked((middle << 8) | low);
+  return pointsOfPacked((middle << 8) | low);
 }
 
 export function secondsOf(session) {
@@ -32,7 +37,7 @@ export function setSeconds(session, seconds) {
 }
 
 export function entryScoreOf(entry) {
-  return packedFromPlaces(entry.score);
+  return packedFromPoints(entry.score);
 }
 
 // A stage number counts the stages passed; the panel shows it as two decimal digits.

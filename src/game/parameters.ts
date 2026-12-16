@@ -13,6 +13,11 @@ const parameters = {
     startingLives: 5,
     /** The player's health at the start of a life and after collecting a heart. */
     maxHealth: 10,
+    /** A score inside one of these bands (first and last points) earns a bonus life: 50,000 to 59,999 and 100,000 to 109,999. */
+    extraLifeBands: [
+      { first: 50_000, last: 59_999 },
+      { first: 100_000, last: 109_999 },
+    ],
   },
 
   stage: {
@@ -190,6 +195,11 @@ const parameters = {
   timeBonus: {
     /** The seconds left are credited in this many rounds of ones, tens and hundreds. */
     rounds: 10,
+    /**
+     * Points on top of the tens addition after an extra life earned in a ones addition drew the lives
+     * bar (0x50 in the original's byte, player one's cell; approved for both players, #734).
+     */
+    extraLifePoints: 5000,
   },
 
   hud: {

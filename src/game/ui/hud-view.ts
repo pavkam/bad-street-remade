@@ -10,11 +10,9 @@ import {
   writePrimaryTile,
 } from '../rendering/tiles.js';
 
-/** What the lives bar reports after a redraw; the time bonus feeds on both values (see PlayerScore). */
+/** What the lives bar reports after a redraw; the time bonus counts its rounds by it (see PlayerScore). */
 export interface DrawnLivesBar {
   lives: number;
-  /** The tile cell just left of the bar's blanked cells. */
-  cellBeforeBar: number;
 }
 
 /**
@@ -28,24 +26,32 @@ export class HudView {
     drawScore(this.game, destination, score);
   }
 
-  /** The clock is a right-aligned number: leading zeros stay blank and the ones place always shows. */
+  /**
+   * The clock is a right-aligned number: leading zeros stay blank and the ones place always shows. Only
+   * the digits that differ from the ones shown are written, and each asks for a repaint.
+   */
   showClock(seconds: number): void {
+    const { hudShown, primaryTiles } = this.game.renderer;
     const tiles = numberTiles(seconds, hudLayout.timer.digits);
+    const shown = hudShown.clockTiles();
 
     for (let digit = hudLayout.timer.digits - 1; digit >= 0; digit--) {
       const tile = requiredAt(tiles, digit);
 
-      if (requiredAt(this.game.renderer.primaryTiles, hudLayout.timer.at + digit) === tile) {
+      if (requiredAt(shown, digit) === tile) {
         continue;
       }
 
-      this.game.renderer.primaryTiles[hudLayout.timer.at + digit] = tile;
+      primaryTiles[hudLayout.timer.at + digit] = tile;
       this.game.invalidateTiles(hudLayout.timer.dirty);
     }
+
+    hudShown.clockSeconds = seconds;
   }
 
   /** Return the clock's cells (and the cells after them) to the blank ink, which hides their digits. */
   resetClockInk(): void {
+    this.game.renderer.hudShown.clockInk = hudInk.blank;
     this.game.renderer.overlayTiles.fill(
       hudInk.blank,
       hudLayout.timer.at,
@@ -55,8 +61,10 @@ export class HudView {
 
   /** Toggle the clock between the text ink and the blank ink, which makes it blink. */
   flashClock(): void {
-    const ink = requiredAt(this.game.renderer.overlayTiles, hudLayout.timer.at) ^ hudInk.text;
+    const { hudShown } = this.game.renderer;
+    const ink = hudShown.clockInk ^ hudInk.text;
 
+    hudShown.clockInk = ink;
     this.game.renderer.overlayTiles.fill(
       ink,
       hudLayout.timer.at,
@@ -68,13 +76,11 @@ export class HudView {
 
   /** The stage-complete screen shows the seconds left by copying the clock's digits to its bonus line. */
   copyClockToTimeBonus(): void {
-    const { primaryTiles } = this.game.renderer;
+    const { hudShown, primaryTiles } = this.game.renderer;
+    const shown = hudShown.clockTiles();
 
     for (let digit = hudLayout.timer.digits - 1; digit >= 0; digit--) {
-      primaryTiles[hudLayout.timeBonusDigits.at + digit] = requiredAt(
-        primaryTiles,
-        hudLayout.timer.at + digit,
-      );
+      primaryTiles[hudLayout.timeBonusDigits.at + digit] = requiredAt(shown, digit);
     }
 
     this.game.invalidateTiles(hudLayout.timeBonusDigits.dirty);
@@ -134,6 +140,6 @@ export class HudView {
       this.game.invalidateTiles(area);
     }
 
-    return { lives, cellBeforeBar: leftCell - 1 };
+    return { lives };
   }
 }

@@ -4,11 +4,11 @@ import { TileGrid } from './video-format.js';
 import { BYTE_MASK, requiredAt, WORD_MASK } from '../encoding.js';
 
 import type { SceneRenderer } from './scene/renderer.js';
-import type { Score } from '../session/score-value.js';
+import { placesOf, type Score } from '../session/score-value.js';
 
 /** What drawing tiles needs of the game: the two tile layers. */
 export interface TileContext {
-  readonly renderer: Pick<SceneRenderer, 'primaryTiles' | 'overlayTiles'>;
+  readonly renderer: Pick<SceneRenderer, 'primaryTiles' | 'overlayTiles' | 'hudShown'>;
   /** Marks a rectangle of tiles for redraw at the next scene frame. */
   readonly invalidateTiles: InvalidateTiles;
 }
@@ -85,12 +85,14 @@ export function drawScreenText(
 export function drawScore(state: TileContext, destination: number, score: Score): void {
   let significant = false;
 
-  for (const [cursor, digit] of score.entries()) {
+  const places = placesOf(score);
+
+  for (const [cursor, digit] of places.entries()) {
     significant ||= digit !== 0;
     writePrimaryTile(
       state,
       destination + cursor,
-      significant || cursor === score.length - 1 ? GlyphTile.digitZero + digit : GlyphTile.blank,
+      significant || cursor === places.length - 1 ? GlyphTile.digitZero + digit : GlyphTile.blank,
     );
   }
 }

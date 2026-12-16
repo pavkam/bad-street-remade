@@ -13,7 +13,7 @@ import {
   RECORDED_SPRITE_POSES,
 } from './adapters/recorded/pose-numbers.mjs';
 import { recordedPoseName } from './adapters/recorded/pose-order.mjs';
-import { formerImage } from './adapters/recorded/pose-pictures.mjs';
+import { formerImage, recordedFileName } from './adapters/recorded/pose-pictures.mjs';
 import {
   inRecordedUnits,
   RECORDED_UNINITIALIZED_HURT,
@@ -34,7 +34,7 @@ export function flatPoses() {
         kind,
         name: recordedPoseName(kindName, name),
         local: localNumber(kindName, name),
-        image: formerImage(sheet, name),
+        image: recordedFileName(formerImage(sheet, name)),
         picture: image,
         anchor,
         hurt,

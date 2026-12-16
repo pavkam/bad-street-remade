@@ -9,7 +9,7 @@ import { requiredAt } from '../encoding.js';
 import type { FlowStep, PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
 import { type HighScoreEntry, HighScoreTable } from './high-score-table.js';
-import { SCORE_PLACES, scoreFromPoints } from './score-value.js';
+import { SCORE_PLACES } from './score-value.js';
 import {
   drawScore,
   drawScreenText,
@@ -67,7 +67,7 @@ export class HighScores {
     for (const [rank, entry] of this.table.rows.entries()) {
       const rowStart = (highScoreTable.firstRow + rank) * TileGrid.Columns;
 
-      const rankNumber = scoreFromPoints(rank + 1);
+      const rankNumber = rank + 1;
 
       drawScore(this.game, rowStart + highScoreTable.rankColumn, rankNumber);
 

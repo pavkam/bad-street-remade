@@ -35,7 +35,7 @@ export function recordedIdentity({ kind, name }) {
 // frames. Nothing in the game or in the original shows them (docs/removed-actor-routines.md, "The
 // invisible scalper's last five poses"), but they hold their places in the recorded order, so every
 // later number stays what it was. Their geometry is as the game had it.
-const BLANK = { image: 'blank.bmp', artScale: 1 };
+const BLANK = { image: 'blank', artScale: 1 };
 const NO_PICTURE = { bearing: 0, width: 0, bottomInset: 0, height: 0 };
 const removedPose = (hurt) => ({ ...BLANK, anchor: 48, hurt, drawn: NO_PICTURE });
 
@@ -61,7 +61,7 @@ const SHARED_POSES = {
   ],
 };
 
-/** The recordings gave a pose that draws nothing the 1 x 1 picture `blank.bmp`. */
+/** The recordings gave a pose that draws nothing the 1 x 1 picture `blank`. */
 function withRecordedImage(pose) {
   return pose.image === undefined ? { ...pose, image: BLANK.image } : pose;
 }

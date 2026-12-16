@@ -13,6 +13,7 @@ export const GENERATED = {
   shippedScore: inRoot('dist/game/audio/compiled-score.shipped.js'),
   streetPictures: inRoot('dist/game/rendering/scene/compiled-street-art.js'),
   spriteSizes: inRoot('dist/game/actors/shared/compiled-sprite-sizes.js'),
+  palette: inRoot('dist/game/rendering/compiled-palette.js'),
 };
 
 export const bundleOptions = {
@@ -25,7 +26,7 @@ export const bundleOptions = {
 };
 
 /**
- * Bundles a page's entry module (a TypeScript file below src/) into one browser module: the
+ * Bundles a page's entry module (a TypeScript file; the game it names as `badstr/...` is the built one in dist/) into one browser module: the
  * shipped artwork and score, and the pictures of each family folder, `{ name: directory }`, as
  * `import pictures from 'badstr:pictures:<name>'`, and the sounds of each, `soundFolders`, as
  * `import sounds from 'badstr:sounds:<name>'`. Needs the generated modules of `npm run build`.
@@ -49,6 +50,9 @@ export async function bundlePage({
         setup(builder) {
           builder.onResolve({ filter: /^\.\/compiled-street-art\.js$/ }, () => ({
             path: GENERATED.streetPictures,
+          }));
+          builder.onResolve({ filter: /^\.\/compiled-palette\.js$/ }, () => ({
+            path: GENERATED.palette,
           }));
           builder.onResolve({ filter: /compiled-sprite-sizes\.js$/ }, () => ({
             path: GENERATED.spriteSizes,

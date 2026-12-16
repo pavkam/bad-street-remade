@@ -5,7 +5,13 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 import jsdoc from 'eslint-plugin-jsdoc';
 
-const maintainedFiles = ['src/**/*.ts', 'tests/**/*.mjs', 'tools/*.mjs', '*.mjs'];
+const maintainedFiles = [
+  'src/**/*.ts',
+  'examples/**/*.ts',
+  'tests/**/*.mjs',
+  'tools/*.mjs',
+  '*.mjs',
+];
 
 export default tseslint.config(
   {
@@ -13,10 +19,16 @@ export default tseslint.config(
   },
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   { ...js.configs.recommended, files: maintainedFiles },
-  ...tseslint.configs.strictTypeChecked.map((config) => ({ ...config, files: ['src/**/*.ts'] })),
-  ...tseslint.configs.stylisticTypeChecked.map((config) => ({ ...config, files: ['src/**/*.ts'] })),
+  ...tseslint.configs.strictTypeChecked.map((config) => ({
+    ...config,
+    files: ['src/**/*.ts', 'examples/**/*.ts'],
+  })),
+  ...tseslint.configs.stylisticTypeChecked.map((config) => ({
+    ...config,
+    files: ['src/**/*.ts', 'examples/**/*.ts'],
+  })),
   {
-    files: ['src/**/*.ts'],
+    files: ['src/**/*.ts', 'examples/**/*.ts'],
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
       globals: globals.browser,

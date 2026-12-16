@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
+import { recordedFirstBand } from './adapters/recorded/first-band.mjs';
 import { ownerRecords } from './pins/asset-allocation/owner-cells.mjs';
 
 // The starting values of the scene renderer, captured before they moved from a defaults table
@@ -9,6 +10,9 @@ import { ownerRecords } from './pins/asset-allocation/owner-cells.mjs';
 const initial = () => {
   const game = new GameComponents();
   const fields = { ...game.renderer };
+
+  Object.assign(fields, recordedFirstBand(fields.firstBandWorldX));
+  delete fields.firstBandWorldX;
 
   // The edge mask was eight owner records; the pin adapter plays them.
   delete fields.edgeMask;
@@ -33,6 +37,8 @@ const initial = () => {
     'spriteMemory',
     'playerOrigin',
     'streetScrolled',
+    // What the status panel shows, kept as values (the recording read it back from the tile planes).
+    'hudShown',
   ]) {
     delete fields[name];
   }
