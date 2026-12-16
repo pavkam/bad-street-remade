@@ -1,6 +1,7 @@
 import { GameParameters } from '../parameters.js';
 import { RECOVERY_MOVES } from './shared/recovery-moves.js';
-import { linkedOf, VERTICAL_MOTION_STEPS } from '../entities/pool.js';
+import { linkedOf } from '../entities/pool.js';
+import { VERTICAL_MOTION_STEPS } from '../world/playfield.js';
 import { requiredAt } from '../encoding.js';
 import { wrapPage } from '../world/projection.js';
 import { Actor, type ActorSequence, type BehaviorFactory } from './actor.js';

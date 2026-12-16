@@ -1,7 +1,7 @@
 import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
 import { artworkCellTile } from './edge-mask.js';
 import { requiredAt, toByte } from '../../encoding.js';
-import { LANE_BAND_HEIGHT } from '../../entities/pool.js';
+import { LANE_BAND_HEIGHT } from '../../world/playfield.js';
 import { PAGE_UNITS } from './view.js';
 
 import type { EntityMotion } from '../../entities/motion.js';

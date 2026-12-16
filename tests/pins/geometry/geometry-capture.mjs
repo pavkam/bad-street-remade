@@ -19,7 +19,7 @@ import {
   trackStoppedHeading,
 } from '../../adapters/recorded/recorded-entity.mjs';
 import { recordedLane, variantAt } from '../../adapters/recorded/recorded-variants.mjs';
-import { FLOOR_ROW, LANE_BAND_HEIGHT } from '../../../dist/game/entities/pool.js';
+import { FLOOR_ROW, LANE_BAND_HEIGHT } from '../../../dist/game/world/playfield.js';
 import { boundaryResponseHeldOf, responseCountOf } from '../../adapters/session-probe.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed

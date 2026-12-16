@@ -5,6 +5,7 @@ import { ActorDirection, BoundaryMode, Facing, type MotionUpdates } from './moti
 import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS, PLAYER_SLOT } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
 import { GameParameters } from '../parameters.js';
+import { standingRow } from '../world/playfield.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
 import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
 
@@ -88,17 +89,6 @@ export interface Timeout {
   /** The actor has timed out (its timer ran down, or its encounter ended): it leaves when it can. */
   passed: boolean;
 }
-
-/** One band of the picture's height: the distance the prop's anchor and the first owner cell differ by. */
-export const LANE_BAND_HEIGHT = 42;
-/** The street line: the row an actor standing on the street has its feet on. */
-export const STREET_LINE_ROW = 227;
-
-/** The floor row: where an actor whose artwork variant has no height lane stands and starts. */
-export const FLOOR_ROW = 236;
-
-/** The rows the vertical motion phase (0 to 3) moves an actor by. */
-export const VERTICAL_MOTION_STEPS = [18, 14, 10, 6] as const;
 
 /** The artwork an actor holds; an actor in a free slot has none and cannot be measured. */
 export function heldArtwork(actor: Entity): AssetVariantDefinition {
@@ -282,7 +272,7 @@ export class EntityPool {
 
   /** The row an actor holding `artwork` stands on: the street line less what its picture hangs above it, or the floor line. */
   groundRowOf(artwork: AssetVariantDefinition): number {
-    return artwork.hangsAbove === undefined ? FLOOR_ROW : STREET_LINE_ROW - artwork.hangsAbove;
+    return standingRow(artwork.hangsAbove);
   }
 
   /**

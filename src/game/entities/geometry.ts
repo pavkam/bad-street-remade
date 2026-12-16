@@ -2,13 +2,13 @@ import { type Impact, Interruption } from '../actors/action.js';
 import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
 import { Facing } from './motion-rules.js';
-import { HIT_SEAM_X } from '../world/playfield.js';
+import { FLOOR_ROW, HIT_SEAM_X } from '../world/playfield.js';
 import { worldCoordinate, wrapPage } from '../world/projection.js';
 
 import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose } from '../actors/sheets.js';
 import type { ActorRoster } from '../actors/registry.js';
-import { type Entity, type EntityPool, FLOOR_ROW, heldArtwork } from './pool.js';
+import { type Entity, type EntityPool, heldArtwork } from './pool.js';
 
 /*
  * Coordinate spaces used here.

@@ -14,6 +14,9 @@ test('every landmark has the value it had as a bare number', () => {
     Object.fromEntries(Object.entries(playfield).filter(([, value]) => typeof value === 'number')),
     {
       STREET_LEFT_EDGE: 24,
+      LANE_BAND_HEIGHT: 42,
+      STREET_LINE_ROW: 227,
+      FLOOR_ROW: 236,
       PLAYER_RIGHT_EDGE: 292,
       OPPONENT_RIGHT_EDGE: 336,
       PLAYER_WRAPPED_LEFT_FROM: 364,
@@ -92,4 +95,11 @@ test('left of is decided from the cut of the ring, not from zero', () => {
       );
     }
   }
+});
+
+test('an actor stands on the floor row, or on the street line less what its picture hangs above it', () => {
+  assert.equal(playfield.standingRow(undefined), 236);
+  assert.equal(playfield.standingRow(0), 227);
+  assert.equal(playfield.standingRow(30), 197);
+  assert.deepEqual([...playfield.VERTICAL_MOTION_STEPS], [18, 14, 10, 6]);
 });
