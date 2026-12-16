@@ -5,6 +5,8 @@ import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
 import { watchInvalidations } from '../../adapters/invalidations.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
+import { visibleCells } from '../../adapters/recorded/visible-cells.mjs';
+import { planeWithHud } from '../../adapters/recorded/planes-of-hud.mjs';
 import { planeWithText } from '../../adapters/recorded/planes-of-text.mjs';
 import { runSession } from '../../adapters/street-game-fixture.mjs';
 import {
@@ -33,7 +35,7 @@ export async function sessionResidueScenarios() {
     stageNumbers: stageNumbers(),
     stageLabels: stageLabels(),
     menuSelections: await menuSelections(),
-    opponentPanel: opponentPanel(),
+    opponentPanelVisible: opponentPanel(),
     controls: controls(),
     demoGestures: demoGestures(),
   };
@@ -80,7 +82,13 @@ function stageLabels() {
         setStageNumber(session.active, number);
         const drawn = scenes.prepareStageStartMessage();
 
-        rows.push([ordinal, mode, number, drawn, sha(planeWithText(renderer))]);
+        rows.push([
+          ordinal,
+          mode,
+          number,
+          drawn,
+          sha(planeWithHud(renderer, planeWithText(renderer))),
+        ]);
       }
     }
   }
@@ -179,7 +187,7 @@ function opponentPanel() {
               countdown,
               opponentPanelOf(hud),
               invalidated.length,
-              sha([...renderer.primaryTiles, ...renderer.overlayTiles]),
+              sha(visibleCells(renderer)),
             ]);
           }
         }

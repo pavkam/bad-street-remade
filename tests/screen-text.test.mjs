@@ -5,7 +5,7 @@ import test from 'node:test';
 import { screenText } from '../dist/game/ui/screen-text.js';
 import { GameComponents } from '../dist/game/components.js';
 import { watchInvalidations } from './adapters/invalidations.mjs';
-import { drawScreenText } from '../dist/game/rendering/tiles.js';
+import { drawScreenText } from './adapters/recorded/draw-screen-text.mjs';
 
 // Recorded from the unmodified dos-verification-v1 TypeScript renderer. Include dirty
 // rectangles in order, full glyph and color planes, and live fields outside normal play.

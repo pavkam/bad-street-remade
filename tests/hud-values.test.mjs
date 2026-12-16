@@ -39,7 +39,6 @@ const ORIGINAL = {
     timer: {
       at: 19,
       digits: 3,
-      resetColorCells: 8,
       dirty: {
         left: 76,
         right: 88,
@@ -61,10 +60,6 @@ const ORIGINAL = {
         top: 96,
         bottom: 104,
       },
-    },
-    menuBlankInkRows: {
-      from: 200,
-      to: 280,
     },
     singlePlayerBlank: 110,
     livesRedraw: [

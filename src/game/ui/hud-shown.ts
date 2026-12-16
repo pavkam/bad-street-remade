@@ -3,10 +3,14 @@ import { numberTiles } from './font.js';
 import type { Score } from '../session/score-value.js';
 import { hudInk, hudLayout } from './hud-layout.js';
 
-/** A stamina gauge as drawn: its frame (every segment filled, closed by the end cap), then the segments filled. */
+/**
+ * A stamina gauge as drawn: its frame (every segment filled, closed by the end cap), then the segments
+ * filled. The ink of the segments outlasts the frame (a cleared gauge keeps it; a rebuilt panel has
+ * none, undefined), and the redraws ask for what changed against it.
+ */
 export interface GaugeValue {
   framed: boolean;
-  filled: number;
+  filled: number | undefined;
 }
 
 /** How a gauge segment shows: filled, depleted, or not at all (no frame is drawn). */
@@ -19,7 +23,7 @@ export function gaugeSegments(gauge: GaugeValue): SegmentState[] {
       return 'empty';
     }
 
-    return segment < gauge.filled ? 'filled' : 'depleted';
+    return segment < (gauge.filled ?? 0) ? 'filled' : 'depleted';
   });
 }
 
@@ -52,18 +56,20 @@ export class HudShown {
   stageNumber: { player: PlayerOrdinal; number: number } | undefined = undefined;
   /** Whether each panel (first, second) shows its turn label; a label drawn for no panel shows on neither. */
   turnLabels: [boolean, boolean] = [false, false];
+  /** Whether a turn label stands on the unassigned indicator (a player with no panel drew one). */
+  unassignedTurn = false;
 
   /** Whether the panel's fixed words (TIME, PLAYER) are on it: from the panel's first build. */
   labelsBuilt = false;
   /** The player's stamina gauge: whether its frame is drawn and how many segments are filled. */
-  playerGauge: GaugeValue = { framed: false, filled: 0 };
+  playerGauge: GaugeValue = { framed: false, filled: undefined };
   /** The opponent's stamina gauge, as the game last drew it. */
-  opponentGauge: GaugeValue = { framed: false, filled: 0 };
+  opponentGauge: GaugeValue = { framed: false, filled: undefined };
   /**
    * What the opponent's gauge segments show in the picture, which lags the gauge above (rule
    * picture-holds-cells, see `RepaintBox`).
    */
-  readonly opponentShown: SegmentState[] = gaugeSegments({ framed: false, filled: 0 });
+  readonly opponentShown: SegmentState[] = gaugeSegments({ framed: false, filled: undefined });
 
   /** The scores as the panels show them (a score appears when it is drawn, not when it is counted): first and second panel. */
   scores: [Score | undefined, Score | undefined] = [undefined, undefined];
@@ -78,8 +84,8 @@ export class HudShown {
   reset(): void {
     this.labelsBuilt = true;
     this.opponentLabelShown = false;
-    this.playerGauge = { framed: false, filled: 0 };
-    this.opponentGauge = { framed: false, filled: 0 };
+    this.playerGauge = { framed: false, filled: undefined };
+    this.opponentGauge = { framed: false, filled: undefined };
     this.scores = [undefined, undefined];
     this.lives = [undefined, undefined];
     this.leaderName = undefined;
@@ -88,6 +94,7 @@ export class HudShown {
     this.entryReading = undefined;
     this.stageNumber = undefined;
     this.turnLabels = [false, false];
+    this.unassignedTurn = false;
   }
 
   /** A stage entry begins: the picture keeps the clock's reading and ink as they stand now until the street is in. */

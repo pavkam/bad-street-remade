@@ -102,7 +102,6 @@ export const hudLayout = {
   timer: {
     at: cell(GAUGE_COLUMN, CLOCK_ROW),
     digits: CLOCK_DIGITS,
-    resetColorCells: 8,
     dirty: glyphArea(GAUGE_COLUMN, CLOCK_ROW, CLOCK_DIGITS),
   },
   stamina: {
@@ -113,8 +112,6 @@ export const hudLayout = {
   opponentLabel: labelBeforeGauge('ENEMY', OPPONENT_STAMINA_ROW).at,
   // Exception: the stage-complete screen copies the clock's three digits to this spot of the time bonus line.
   timeBonusDigits: { at: cell(25, 12), dirty: glyphArea(25, 12, CLOCK_DIGITS) },
-  // Exception: the menu leaves these two rows (the title's second half) in the blank ink.
-  menuBlankInkRows: { from: cell(0, 5), to: cell(0, 7) },
   // A single-player game blanks the second player's score row where it would be.
   singlePlayerBlank: cell(playerTwoFirstColumn + PANEL_OFFSETS.score, LIVES_ROW),
   // A lives change repaints the cells a lives bar can cover on both sides, including in

@@ -1,17 +1,13 @@
-import { GlyphTile, numberTiles } from './font.js';
-import { hudInk, hudLayout, playerPanel, STAGE_NUMBER_CELLS } from './hud-layout.js';
+import { numberTiles } from './font.js';
+import { hudInk, hudLayout } from './hud-layout.js';
 import type { PlayerOrdinal } from '../session/player-ordinal.js';
-import { GameParameters } from '../parameters.js';
 import { requiredAt } from '../encoding.js';
 import { Ink } from '../rendering/palette.js';
 import { TileGrid } from '../rendering/video-format.js';
 import type { Score } from '../session/score-value.js';
-import {
-  drawScore,
-  type TileContext,
-  writeOverlayTile,
-  writePrimaryTile,
-} from '../rendering/tiles.js';
+import type { ScreenLine } from './screen-text.js';
+import type { TileContext, TileRectangle } from '../rendering/tiles.js';
+import { type HudCells, hudCells, scoreTiles } from './hud-picture.js';
 
 /** What the lives bar reports after a redraw; the time bonus counts its rounds by it (see PlayerScore). */
 export interface DrawnLivesBar {
@@ -19,15 +15,61 @@ export interface DrawnLivesBar {
 }
 
 /**
- * Draws the status panel's readouts from domain values: scores, the clock, stamina gauges and
- * lives bars. It owns the tile cells of each named region and the redraws they ask for.
+/** The rectangle of one glyph cell of the tile grid, which a repaint asks for. */
+function cellRectangle(cell: number): TileRectangle {
+  const top = Math.floor(cell / TileGrid.Columns) * TileGrid.TileHeight;
+  const left = (cell % TileGrid.Columns) * TileGrid.SceneTileWidth;
+
+  return { left, right: left + TileGrid.SceneTileWidth, top, bottom: top + TileGrid.TileHeight };
+}
+
+/**
+ * Keeps the status panel's values (`HudShown`) and asks for the repaints their changes need. The
+ * panel's picture is painted from the values; a change that alters a cell's glyph (or, for a gauge,
+ * its ink) asks for that cell to be repainted, which the repaint box (picture-holds-cells) reads.
  */
 export class HudView {
   constructor(private readonly game: TileContext) {}
 
+  /** The cells the values show now. */
+  private cells(): HudCells {
+    return hudCells(this.game.renderer.hudShown);
+  }
+
+  /** Ask for a repaint of each of the cells, in this order, whose glyph is not what it was. */
+  private repaintChangedGlyphs(before: HudCells, cells: Iterable<number>): void {
+    const after = this.cells();
+
+    for (const cell of cells) {
+      if (before.glyphs[cell] !== after.glyphs[cell]) {
+        this.game.invalidateTiles(cellRectangle(cell));
+      }
+    }
+  }
+
+  /** Change the values, then repaint the cells of the lines of text that the change altered. */
+  changeText(lines: readonly ScreenLine[], origin: number, change: () => void): void {
+    const before = this.cells();
+
+    change();
+
+    this.repaintChangedGlyphs(
+      before,
+      lines.flatMap((line) =>
+        line.glyphs.map((_, index) => origin + line.row * TileGrid.Columns + line.column + index),
+      ),
+    );
+  }
+
   showScore(destination: number, score: Score): void {
-    drawScore(this.game, destination, score);
+    const before = this.cells();
+
     this.game.renderer.hudShown.scores[destination === hudLayout.playerOne.score ? 0 : 1] = score;
+
+    this.repaintChangedGlyphs(
+      before,
+      scoreTiles(score).map((_, cursor) => destination + cursor),
+    );
   }
 
   /**
@@ -35,7 +77,7 @@ export class HudView {
    * the digits that differ from the ones shown are written, and each asks for a repaint.
    */
   showClock(seconds: number): void {
-    const { hudShown, primaryTiles } = this.game.renderer;
+    const { hudShown } = this.game.renderer;
     const tiles = numberTiles(seconds, hudLayout.timer.digits);
     const shown = hudShown.clockTiles();
 
@@ -46,7 +88,6 @@ export class HudView {
         continue;
       }
 
-      primaryTiles[hudLayout.timer.at + digit] = tile;
       this.game.invalidateTiles(hudLayout.timer.dirty);
     }
 
@@ -58,28 +99,12 @@ export class HudView {
    * one) and the other panel's number is blank; the record keeps whose panel shows which number.
    */
   showStageNumber(player: PlayerOrdinal, stageNumber: number): void {
-    const { hudShown, primaryTiles } = this.game.renderer;
-    const panel = playerPanel(player);
-    const destination = panel?.stageOnes ?? hudLayout.unassignedIndicator;
-    const other = (panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne)
-      .stageOnes;
-    const [tens, ones] = numberTiles(stageNumber, STAGE_NUMBER_CELLS);
-
-    primaryTiles[destination] = ones ?? 0;
-    primaryTiles[destination - 1] = tens ?? 0;
-    primaryTiles[other - 1] = 0;
-    primaryTiles[other] = 0;
-    hudShown.stageNumber = { player, number: stageNumber };
+    this.game.renderer.hudShown.stageNumber = { player, number: stageNumber };
   }
 
   /** Return the clock's cells (and the cells after them) to the blank ink, which hides their digits. */
   resetClockInk(): void {
     this.game.renderer.hudShown.clockInk = hudInk.blank;
-    this.game.renderer.overlayTiles.fill(
-      hudInk.blank,
-      hudLayout.timer.at,
-      hudLayout.timer.at + hudLayout.timer.resetColorCells,
-    );
   }
 
   /** Toggle the clock between the text ink and the blank ink, which makes it blink. */
@@ -88,11 +113,6 @@ export class HudView {
     const ink = hudShown.clockInk ^ hudInk.text;
 
     hudShown.clockInk = ink;
-    this.game.renderer.overlayTiles.fill(
-      ink,
-      hudLayout.timer.at,
-      hudLayout.timer.at + hudLayout.timer.digits,
-    );
 
     this.game.invalidateTiles(hudLayout.timer.dirty);
   }
@@ -118,18 +138,18 @@ export class HudView {
     const { hudShown } = this.game.renderer;
     const gauge =
       destination === hudLayout.stamina.player ? hudShown.playerGauge : hudShown.opponentGauge;
+    const before = this.cells();
 
     gauge.framed = true;
     gauge.filled = hudLayout.stamina.segments;
 
-    for (let cell: number = hudLayout.stamina.segments; cell >= 0; cell--) {
-      writePrimaryTile(
-        this.game,
-        destination + cell,
-        cell === hudLayout.stamina.segments ? GlyphTile.staminaEnd : GlyphTile.staminaSegment,
-      );
-      this.game.renderer.overlayTiles[destination + cell] = hudInk.filled;
-    }
+    this.repaintChangedGlyphs(
+      before,
+      Array.from(
+        { length: hudLayout.stamina.segments + 1 },
+        (_, cell) => destination + cell,
+      ).reverse(),
+    );
   }
 
   /** Fill as many segments as there is stamina; a value beyond the gauge leaves it as it was. */
@@ -139,35 +159,23 @@ export class HudView {
     }
 
     const { hudShown } = this.game.renderer;
+    const before = this.cells();
 
     (destination === hudLayout.stamina.player
       ? hudShown.playerGauge
       : hudShown.opponentGauge
     ).filled = stamina;
 
+    const after = this.cells();
+
     for (let cell = 0; cell < hudLayout.stamina.segments; cell++) {
-      writeOverlayTile(
-        this.game,
-        destination + cell,
-        cell < stamina ? hudInk.filled : hudInk.depleted,
-      );
+      if (before.inks[destination + cell] !== after.inks[destination + cell]) {
+        this.game.invalidateTiles(cellRectangle(destination + cell));
+      }
     }
   }
 
   showLives(rightCell: number, lives: number): DrawnLivesBar {
-    const { primaryTiles, overlayTiles } = this.game.renderer;
-    const hasLives = lives > 0;
-    // An empty bar has no end cap and clears one fewer cell on the left.
-    const leftCell = rightCell - GameParameters.player.maxLives - Number(hasLives);
-
-    primaryTiles.fill(0, leftCell, rightCell + 1);
-
-    if (hasLives) {
-      primaryTiles.fill(GlyphTile.lifeSegment, rightCell - lives, rightCell);
-      primaryTiles[rightCell] = GlyphTile.livesEnd;
-      overlayTiles.fill(hudInk.filled, rightCell - lives, rightCell + 1);
-    }
-
     this.game.renderer.hudShown.lives[rightCell === hudLayout.playerOne.livesRight ? 0 : 1] = lives;
 
     for (const area of hudLayout.livesRedraw) {
