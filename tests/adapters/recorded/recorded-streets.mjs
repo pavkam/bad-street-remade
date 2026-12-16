@@ -11,6 +11,26 @@ const LAYOUT_PICTURES = [
   'poster-walls',
 ];
 
+import { ORIGINAL_STREETS } from '../../../dist/scenarios/original-streets.js';
+
+/**
+ * The street the original started a game on: street zero, before the first one played, which is won
+ * and left at the first stage entry. The game starts on the first street now and has no such street;
+ * the pins that start a game, or walk the streets, from the recorded state name it through this list.
+ */
+export const STARTUP_STREET = {
+  id: 0,
+  nextId: 1,
+  timeLimitSeconds: 0,
+  enemyReach: 0,
+  fastMomentum: false,
+  strikes: undefined,
+  panorama: 'grey-stoops',
+  checkpoints: [{ play: () => [] }],
+};
+
+export const RECORDED_STREETS = [STARTUP_STREET, ...ORIGINAL_STREETS];
+
 export function recordedStreet({ panorama, ...definition }) {
   delete definition.strikes;
   delete definition.checkpoints;
