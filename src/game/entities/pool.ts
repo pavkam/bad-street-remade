@@ -149,7 +149,7 @@ export interface Entity {
   /** How many more updates the actor keeps moving on its own, or `MotionUpdates.Continuous`; undefined holds it still. */
   motionUpdatesLeft: MotionUpdates;
   /**
-   * The horizontal motion in progress, in subpixels per update, negative to the left: the last speed
+   * The horizontal motion in progress, in 256ths of a world unit per update, negative to the left: the last speed
    * frame's speed turned to the direction presented, 0 at every selection, turned by a street-edge
    * turn. A launched actor copies it beside its creator's direction, so the two differ for such an
    * actor (a speech bubble).
