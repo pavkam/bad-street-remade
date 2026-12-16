@@ -1,4 +1,3 @@
-import { Interruption } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
@@ -10,7 +9,6 @@ export function* heldStrikeReaction(actor: CombatantActor): ActorSequence {
   actor.react('always', () => actor.linkedRecoveryReady(), {
     create: () => finishHeldStrikeReaction(actor),
   });
-  actor.setInterruption(Interruption.ByNothing);
   actor.face('attacker');
   actor.nudge(move.pullShift);
   actor.alignLinkedAnchor(move.alignPose);

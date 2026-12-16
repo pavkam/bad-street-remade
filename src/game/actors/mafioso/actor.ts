@@ -45,7 +45,7 @@ export class MafiosoActor extends CombatantActor {
   override impactResponse(impact: Impact): ActionSelection {
     switch (impact) {
       case Impact.Stagger:
-        return this.select(this.staggerReaction.bind(this), 'impact:Stagger');
+        return this.reaction(this.staggerReaction.bind(this), 'impact:Stagger');
       default:
         return super.impactResponse(impact);
     }
@@ -55,6 +55,7 @@ export class MafiosoActor extends CombatantActor {
     switch (signal) {
       case ActorSignal.Jump:
         return this.select(this.briefInterruption.bind(this), 'signal:Jump', {
+          interruption: Interruption.ByNothing,
           facingOnRefresh: Facing.Right,
         });
       default:
@@ -68,7 +69,6 @@ export class MafiosoActor extends CombatantActor {
     this.react('always', () => !this.linkedCommandMatches(), {
       create: () => this.refreshInput(),
     });
-    this.setInterruption(Interruption.ByNothing);
     this.face('attacker');
     this.loseStamina(move.healthCost);
     this.award(move.scoreAward);
@@ -278,8 +278,6 @@ export class MafiosoActor extends CombatantActor {
 
   protected *briefInterruption(): ActorSequence {
     const move = moves.briefInterruption;
-
-    this.setInterruption(Interruption.ByNothing);
 
     if (!this.chance(tuning.briefInterruption.skipFlinchPercent)) {
       this.face('linked');

@@ -1,4 +1,3 @@
-import { Interruption } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
@@ -8,7 +7,6 @@ export function* skidAway(
   actor: CombatantActor,
   skid: typeof COMBAT_MOVES.lowHitReaction.skid,
 ): ActorSequence {
-  actor.setInterruption(Interruption.ByNothing);
   actor.useReactiveBoundaryMode();
   actor.game.renderer.response.releaseStreetEdge();
   actor.nudge(skid.launch.shiftBefore);
@@ -43,7 +41,6 @@ export function* knockedBack(
 }
 
 export function* linkedKnockback(actor: CombatantActor): ActorSequence {
-  actor.setInterruption(Interruption.ByNothing);
   actor.face('attacker');
   yield* knockedBack(actor, COMBAT_MOVES.linkedKnockback);
 }
@@ -51,7 +48,6 @@ export function* linkedKnockback(actor: CombatantActor): ActorSequence {
 export function* lowHitReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.lowHitReaction;
 
-  actor.setInterruption(Interruption.ByNothing);
   actor.face('attacker');
   actor.sound(move.hitCue);
   yield actor.presentFrame(move.struck);
@@ -65,7 +61,6 @@ export function* lowHitReaction(actor: CombatantActor): ActorSequence {
 export function* upperHitReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.upperHitReaction;
 
-  actor.setInterruption(Interruption.ByNothing);
   actor.face('attacker');
   actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.struck);
@@ -82,7 +77,6 @@ export function* airborneHitReaction(actor: CombatantActor): ActorSequence {
   actor.react('always', () => !actor.linkedCommandMatches(), {
     create: () => actor.restoreAssetAndRefresh(),
   });
-  actor.setInterruption(Interruption.ByNothing);
   actor.face('attacker');
   actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.crouch);
@@ -106,7 +100,6 @@ export function* linkedHitReaction(actor: CombatantActor): ActorSequence {
   actor.react('always', () => !actor.linkedCommandMatches(), {
     create: () => groundAndRefresh(actor),
   });
-  actor.setInterruption(Interruption.ByNothing);
   actor.face('attacker');
   actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.struck);
@@ -128,7 +121,6 @@ export function* groundAndRefresh(actor: CombatantActor): ActorSequence {
 export function* forwardHitReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.forwardHitReaction;
 
-  actor.setInterruption(Interruption.ByNothing);
   actor.face('attacker');
   actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.struck);
@@ -141,7 +133,6 @@ export function* forwardHitReaction(actor: CombatantActor): ActorSequence {
 export function* stoppedHitReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.stoppedHitReaction;
 
-  actor.setInterruption(Interruption.ByNothing);
   actor.face('attacker');
   actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.struck);
@@ -154,7 +145,6 @@ export function* stoppedHitReaction(actor: CombatantActor): ActorSequence {
 export function* smallHitReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.smallHitReaction;
 
-  actor.setInterruption(Interruption.ByNothing);
   actor.face('attacker');
   actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);

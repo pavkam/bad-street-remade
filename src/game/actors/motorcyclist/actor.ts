@@ -17,7 +17,9 @@ export class MotorcyclistActor extends EffectActor {
   override impactResponse(impact: Impact): ActionSelection {
     switch (impact) {
       case Impact.Light:
-        return this.select(this.impact.bind(this), 'impact:Light');
+        return this.select(this.impact.bind(this), 'impact:Light', {
+          interruption: Interruption.ByNothing,
+        });
       default:
         return super.impactResponse(impact);
     }
@@ -26,7 +28,6 @@ export class MotorcyclistActor extends EffectActor {
   protected *impact(): ActorSequence {
     const move = moves.impact;
 
-    this.setInterruption(Interruption.ByNothing);
     this.sound(move.impactCue);
     this.leaveAtScreenEdge(() => this.finishMotorcyclistImpact());
     yield this.presentFrame(move.flungFirst);
