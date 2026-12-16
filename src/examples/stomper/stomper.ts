@@ -8,7 +8,7 @@ import { poseSheet } from '../../game/actors/shared/pose-sheet.js';
 import { step } from '../../game/actors/shared/frames.js';
 import type { BuiltSounds } from '../../game/audio/cue-book.js';
 import { SoundCueId } from '../../game/audio/sound-cues.js';
-import { ArtworkVariant } from '../../game/entities/artwork-rules.js';
+import { ActorSize } from '../../game/entities/street-room.js';
 import { type ActorSpawn, type EnemyCast, ENTER_FROM_RIGHT } from '../../game/entities/entry.js';
 import { requiredNamed } from '../../game/encoding.js';
 import type { IndexedBitmap } from '../../resources.js';
@@ -84,7 +84,7 @@ export function makeStomper(
 
   return {
     kinds: {
-      [STOMPER_KIND]: { actor: StomperActor, artwork: ArtworkVariant.LowerLeft, poses: sheet },
+      [STOMPER_KIND]: { actor: StomperActor, size: ActorSize.Ordinary, poses: sheet },
     },
     spawns: { [STOMPER_PRESET]: STOMPER_SPAWN },
     hits: {

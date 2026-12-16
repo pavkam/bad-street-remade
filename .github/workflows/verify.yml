@@ -16,7 +16,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
-      # The pictures of every recording, both profiles, which verify only samples.
+      # The pictures of every recording, which verify only samples.
       - run: npm run check:pictures
 
   browser:
@@ -36,18 +36,3 @@ jobs:
           name: browser-failures
           path: test-results/browser
           if-no-files-found: ignore
-
-  original:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22.18.0
-          cache: npm
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: npm run verify:reference

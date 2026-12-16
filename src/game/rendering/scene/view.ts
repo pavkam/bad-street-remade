@@ -22,13 +22,6 @@ export const SPRITE_DRAW_ORDER = [3, 2, 1, 0, 4] as const;
 /** The union box with nothing in it: its left and top are past the picture, so any real rectangle widens it. */
 export const EMPTY_BOX = { left: BYTE_MASK, right: 0, top: BYTE_MASK, bottom: 0 } as const;
 
-/** The owner of one artwork cell and the tile it shows. */
-export interface AssetTileOwner {
-  /** The entity slot that owns the cell, or undefined for a cell nobody owns. */
-  savedOwner: number | undefined;
-  owner: number | undefined;
-  tile: number;
-}
 /**
  * The player's origin correction, which is taken from its pose when its drawn pose changes and kept
  * until the next change (it is not a function of the current pose).

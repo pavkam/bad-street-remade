@@ -73,7 +73,7 @@ export function* upperHitReaction(actor: CombatantActor): ActorSequence {
 export function* airborneHitReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.airborneHitReaction;
 
-  actor.replaceAsset(move.airborneVariant);
+  actor.changeSize(move.airborneSize);
   actor.react('always', () => !actor.linkedCommandMatches(), {
     create: () => actor.restoreAssetAndRefresh(),
   });
@@ -90,7 +90,7 @@ export function* airborneHitReaction(actor: CombatantActor): ActorSequence {
   actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);
   yield actor.presentFrame(move.landing);
-  actor.replaceAsset(move.restoreVariant);
+  actor.changeSize(move.restoreSize);
   yield actor.refresh();
 }
 

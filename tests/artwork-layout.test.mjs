@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { artworkCells, artworkRegionsOverlap } from '../dist/game/entities/artwork-rules.js';
+import { newRoom, occupy } from './adapters/room-probe.mjs';
 import {
-  ASSET_VARIANTS,
   recordedCells,
-  recordedLane,
   recordedRegionsOverlap,
+  recordedVariantTable,
+  requestOf,
+  variantAt,
+  variantNumber,
 } from './adapters/recorded/recorded-variants.mjs';
 
 // Pins the ten artwork variants' sizes, lanes, tile cells and conflicts, recorded from the layout
@@ -87,24 +89,24 @@ const CONFLICTS = [
   [7, 7],
 ];
 
-test('each artwork variant keeps its sprite size, lanes and linked-anchor width', () => {
+const NUMBERS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+test('each recorded variant keeps its sprite size, lanes and linked-anchor width in its size', () => {
   assert.deepEqual(
-    // The variants hold their width in world units; the original held it in pixels, and the
-    // linked anchor was that width in scene units: what the variant's width is now.
-    ASSET_VARIANTS.map((variant) => ({
-      width: variant.width / 2,
-      heightLane: recordedLane(variant),
-      spawnLane: recordedLane(variant),
-      linkedAnchorWidth: variant.width,
+    recordedVariantTable().map(({ width, heightLane, spawnLane, linkedAnchorWidth }) => ({
+      width,
+      heightLane,
+      spawnLane,
+      linkedAnchorWidth,
     })),
     VARIANTS,
   );
 });
 
-test('each artwork variant owns the same tile cells with the same column offsets', () => {
+test('each recorded variant owns the same tile cells with the same column offsets', () => {
   for (const [variant, expected] of Object.entries(CELLS)) {
     assert.equal(
-      recordedCells(ASSET_VARIANTS[Number(variant)])
+      recordedCells(Number(variant))
         .map(({ cell, columnOffset }) => `${cell}:${columnOffset}`)
         .join(' '),
       expected,
@@ -118,7 +120,7 @@ test('the shared variants conflict exactly where their tile cells overlap', () =
 
   for (let first = 0; first < 8; first++) {
     for (let second = 0; second < 8; second++) {
-      if (recordedRegionsOverlap(ASSET_VARIANTS[first], ASSET_VARIANTS[second])) {
+      if (recordedRegionsOverlap(first, second)) {
         actual.push([first, second]);
       }
     }
@@ -131,30 +133,33 @@ test('the shared variants conflict exactly where their tile cells overlap', () =
 // are the variants' pixel widths, so the drawing reads the width (src/game/rendering/scene/frame.ts).
 const ORIGINAL_FRAME_BOTTOMS = [24, 24, 48, 48, 24, 24, 36, 48, 36, 12];
 
-test("the game's footprints own the recorded tiles and conflict exactly where the recorded rectangles do", () => {
-  // Every variant the game still has (the two nobody selected are only in the recorded table).
-  const live = ASSET_VARIANTS.filter((_, number) => number !== 3 && number !== 6);
+test("the street's room gives what the recorded rectangles allow, beside every one holder", () => {
+  // Variants the game still has; the two nobody selected are only in the recorded table.
+  const live = NUMBERS.filter((number) => number !== 3 && number !== 6 && number < 8);
 
-  for (const first of live) {
-    assert.deepEqual(
-      artworkCells(first),
-      recordedCells(first),
-      `cells of variant ${ASSET_VARIANTS.indexOf(first)}`,
-    );
+  for (const held of live) {
+    for (const asked of live) {
+      const game = newRoom();
 
-    for (const second of live) {
-      assert.equal(
-        artworkRegionsOverlap(first, second),
-        recordedRegionsOverlap(first, second) && first.shared && second.shared,
-        `variants ${ASSET_VARIANTS.indexOf(first)} and ${ASSET_VARIANTS.indexOf(second)}`,
-      );
+      occupy(game, [undefined, variantAt(held)]);
+      const { standing } = game.entityAssets.askForRoom(requestOf(asked));
+      const granted = standing === undefined ? undefined : variantNumber(standing);
+
+      // What is given never overlaps what is held; a request that overlaps nothing is given as asked.
+      if (granted !== undefined) {
+        assert.equal(recordedRegionsOverlap(held, granted), false, `${asked} beside ${held}`);
+      }
+
+      if (!recordedRegionsOverlap(held, asked)) {
+        assert.equal(granted, asked, `${asked} beside ${held}`);
+      }
     }
   }
 });
 
 test("the original frame-bottom table is the variants' widths", () => {
   assert.deepEqual(
-    ASSET_VARIANTS.map(({ width }) => width / 2),
+    recordedVariantTable().map(({ width }) => width),
     ORIGINAL_FRAME_BOTTOMS,
   );
 });

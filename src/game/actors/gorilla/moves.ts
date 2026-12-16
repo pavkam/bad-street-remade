@@ -4,7 +4,7 @@ import { SpawnBehavior } from '../action.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { step } from '../shared/frames.js';
 import { attackSheet, sheet } from './poses.js';
-import { AssetVariantId } from '../shared/combat-moves.js';
+import { ReactionSize } from '../shared/combat-moves.js';
 
 const attackPoses = attackSheet.poses;
 
@@ -27,8 +27,8 @@ const LEAP_FLIGHT = {
   ],
   touchdown: step(poses.WalkTall),
   landingCue: SoundCueId.Landing,
-  leapVariant: AssetVariantId.Narrow,
-  restoreVariant: 'previous',
+  leapSize: ReactionSize.Narrow,
+  restoreSize: 'previous',
 } as const;
 
 /** Gorilla moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */

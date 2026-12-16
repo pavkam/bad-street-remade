@@ -224,7 +224,8 @@ against every recording and removes both copies. It takes tens of minutes, longe
 machine, run it under one lock so two references do not compete for the CPU, for example
 `/usr/bin/lockf -t 7200 /tmp/badstr-reference.lock npm run verify:reference`; the lock is a convention of
 shared machines, not part of the project. GitHub Actions runs `npm run verify`,
-`npm run test:e2e:browser` and `npm run verify:reference` (`.github/workflows/verify.yml`).
+`npm run check:pictures` and `npm run test:e2e:browser` on every push (`.github/workflows/verify.yml`), and
+`npm run verify:reference` when the recordings or their tools change and once a week (`.github/workflows/original.yml`).
 
 New expectation data is recorded from the original (pixels, state, random requests) and from the tag's frozen controller (clock, presentations, speaker requests), never regenerated from the candidate: add the tape to
 the registry, record it with `capture.mjs` in a disposable tag clone, merge the new keys, and confirm that
