@@ -60,7 +60,7 @@ const CHARGER_SPAWN = {
 };
 const CHARGER = {
   kinds: {
-    [CHARGER_KIND]: { actor: ChargerActor, artwork: MAFIOSO.artwork, sheet: EntityKind.Mafioso },
+    [CHARGER_KIND]: { actor: ChargerActor, size: MAFIOSO.size, sheet: EntityKind.Mafioso },
   },
   spawns: { [CHARGER_PRESET]: CHARGER_SPAWN },
   hits: {

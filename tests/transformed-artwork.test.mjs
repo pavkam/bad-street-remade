@@ -19,7 +19,7 @@ function mafioso() {
 
   const attacker = game.entities.player;
 
-  return { actor, attacker, artwork: () => variantNumber(actor.state.artwork) };
+  return { actor, attacker, artwork: () => variantNumber(actor.state.standing) };
 }
 
 /** The attacker's state ends the hold: the reaction the transformation installed answers with its behavior. */

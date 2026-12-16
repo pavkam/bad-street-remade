@@ -1,4 +1,4 @@
-import { ArtworkVariant } from './artwork-rules.js';
+import { ActorSize, isSize } from './street-room.js';
 import { BoundaryMode, Facing, headingOf, MotionUpdates } from './motion-rules.js';
 
 import type { HitResponse } from '../rendering/scene/hit-response.js';
@@ -6,7 +6,7 @@ import { fromFractions, pendingStepDistance, toFractions } from './coordinates.j
 import { RULE_GRID_UNITS, WORLD_WIDTH, worldCoordinate, wrapPage } from '../world/projection.js';
 
 import type { EntityGeometry } from './geometry.js';
-import { type Entity, type EntityPool, heldArtwork } from './pool.js';
+import { type Entity, type EntityPool, heldStanding } from './pool.js';
 import {
   OFFSCREEN_SPLIT_X,
   OPPONENT_RIGHT_EDGE,
@@ -133,7 +133,7 @@ export class EntityMotion {
   private turnOpponentAtStreetEdge(actor: Entity): void {
     const mode = actor.boundaryMode;
 
-    if (mode < BoundaryMode.EdgeBound || actor.artwork === ArtworkVariant.Prop) {
+    if (mode < BoundaryMode.EdgeBound || isSize(actor.standing, ActorSize.Prop)) {
       return;
     }
 
@@ -210,7 +210,7 @@ export class EntityMotion {
 
       actor.seen.facing = facing;
       // Turning around moves the origin to the other side of the picture.
-      const correction = this.geometry.mirrorShift(heldArtwork(actor), actor.seen.pose);
+      const correction = this.geometry.mirrorShift(heldStanding(actor), actor.seen.pose);
 
       // Turning around at the world's end carries the actor across the seam.
       actor.x = worldCoordinate(actor.x + (facing === Facing.Left ? -correction : correction));
@@ -225,7 +225,7 @@ export class EntityMotion {
       let x = RULE_GRID_UNITS * Math.floor(actor.x / RULE_GRID_UNITS);
 
       if (actor.seen.facing === Facing.Left) {
-        x += this.geometry.mirrorOffset(heldArtwork(actor), actor.seen.pose);
+        x += this.geometry.mirrorOffset(heldStanding(actor), actor.seen.pose);
       }
 
       // Every picture is placed on the ring: one that starts left of the world's start appears at its far end.

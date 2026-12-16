@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { RECORDED_SPRITE_FILES } from './recorded/pose-numbers.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { decodeIndexedBitmap } from '../../tools/bitmap.mjs';
+import { decodeIndexedPng } from '../../tools/indexed-png.mjs';
+import { legacySprite } from './legacy-sprites.mjs';
 
 /** The 1 x 1 picture the recordings gave every pose that draws nothing; the game has none. */
 const RECORDED_BLANK = 'blank.bmp';
@@ -16,8 +18,8 @@ export function inPoseOrder(sprites) {
     name === RECORDED_BLANK
       ? bitmapFile(`sprites/${RECORDED_BLANK}`)
       : sprites instanceof Map
-        ? sprites.get(name)
-        : sprites[name];
+        ? legacySprite(sprites.get(name))
+        : legacySprite(sprites[name]);
 
   return RECORDED_SPRITE_FILES.map(get);
 }
@@ -28,10 +30,14 @@ export function loadRuntimeArtwork() {
 
 /** A picture file under assets/graphics, decoded as the build decodes it. */
 export function bitmapFile(file) {
-  const path =
-    file === `sprites/${RECORDED_BLANK}`
-      ? `tests/fixtures/${RECORDED_BLANK}`
-      : `assets/graphics/${file}`;
+  if (file === `sprites/${RECORDED_BLANK}`) {
+    return decodeIndexedBitmap(readFileSync(`tests/fixtures/${RECORDED_BLANK}`), file);
+  }
 
-  return decodeIndexedBitmap(readFileSync(path), file);
+  const picture = decodeIndexedPng(
+    readFileSync(`assets/graphics/${file.replace(/\.bmp$/, '.png')}`),
+    file,
+  );
+
+  return file.startsWith('sprites/') ? legacySprite(picture) : picture;
 }

@@ -6,11 +6,12 @@ import { presetNumber, RECORDED_PRESETS, roleByte } from '../../adapters/recorde
 import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import {
-  ASSET_VARIANTS,
   recordedCells,
+  requestOf,
   variantAt,
   variantNumber,
 } from '../../adapters/recorded/recorded-variants.mjs';
+import { SIZE_MEASURES } from '../../../dist/game/entities/street-room.js';
 import { edgeOwnerState, ownerCell } from './owner-cells.mjs';
 import { propDoubledLinesOf } from '../../adapters/session-probe.mjs';
 
@@ -29,17 +30,8 @@ function newGame() {
   return game;
 }
 
-/**
- * Gives a variant's cells to `owner`. The two variants the game no longer has (the lower band and the
- * three columns) are laid over their recorded tiles here; the others go through the game's rule.
- */
+/** Gives a variant's recorded cells to `owner`, as the game once did when an actor took it. */
 function assignOwner(game, variant, owner) {
-  if (variant !== ASSET_VARIANTS[3] && variant !== ASSET_VARIANTS[6]) {
-    game.entityAssets.assignAssetVariantStorageOwner(variant, owner);
-
-    return;
-  }
-
   for (const { cell } of recordedCells(variant)) {
     const record = ownerCell(game, cell);
 
@@ -53,9 +45,24 @@ function occupy(game, variants, role = EntityKind.Mafioso) {
   for (const [slot, variant] of variants.entries()) {
     const actor = game.entities.items[slot];
 
-    actor.artwork = variantAt(variant);
+    actor.standing = variantAt(variant, role);
     actor.role = variant === FREE ? undefined : role;
   }
+}
+
+/** The recorded variant a denied request names: the other half's (the twin), or its own. */
+const TWINS = { 0: 1, 1: 0, 4: 5, 5: 4 };
+
+/** The street's answer to a recorded request, in the recorded form: granted or not, the variant number, whether it waits. */
+function ask(game, request, replacing) {
+  const answer = game.entityAssets.askForRoom(requestOf(request), replacing);
+
+  return {
+    available: answer.standing !== undefined,
+    number:
+      answer.standing === undefined ? (TWINS[request] ?? request) : variantNumber(answer.standing),
+    retryLater: answer.standing === undefined && answer.whenDenied === 'waits',
+  };
 }
 
 /**
@@ -65,10 +72,9 @@ function occupy(game, variants, role = EntityKind.Mafioso) {
  * now marks a denial blocked when the request has no twin, which differs only for that request.
  */
 function outcome(result, request) {
-  const blocked =
-    result.retryLater || (!result.available && variantAt(request) === ASSET_VARIANTS[1]);
+  const blocked = result.retryLater || (!result.available && request === 1);
 
-  return `${result.available ? 'free' : 'denied'}:${variantNumber(result.variant)}:${blocked ? 'blocked' : 'open'}`;
+  return `${result.available ? 'free' : 'denied'}:${result.number}:${blocked ? 'blocked' : 'open'}`;
 }
 
 function digest(parts) {
@@ -105,13 +111,13 @@ function ownerSnapshot(game) {
 }
 
 function actorSnapshot(game, slot) {
-  const { role, artwork, previousArtwork, x, y, health, linked, spawnPreset } =
+  const { role, standing, previousStanding, x, y, health, linked, spawnPreset } =
     game.entities.items[slot];
 
   return [
     roleByte(role),
-    variantNumber(artwork),
-    variantNumber(previousArtwork),
+    variantNumber(standing),
+    variantNumber(previousStanding),
     x,
     y,
     health,
@@ -128,9 +134,7 @@ export function captureAssetAllocation() {
 
   for (const resident of VARIANTS) {
     occupy(game, [resident, FREE, FREE, FREE, FREE]);
-    singleOccupant[resident] = REQUESTS.map((request) =>
-      outcome(game.entityAssets.selectAvailableAssetVariant(variantAt(request)), request),
-    );
+    singleOccupant[resident] = REQUESTS.map((request) => outcome(ask(game, request), request));
   }
 
   // 2. Every mix of residents in the five slots, for every request.
@@ -140,9 +144,7 @@ export function captureAssetAllocation() {
     occupy(game, residents);
 
     for (const request of REQUESTS) {
-      selection.push(
-        outcome(game.entityAssets.selectAvailableAssetVariant(variantAt(request)), request),
-      );
+      selection.push(outcome(ask(game, request), request));
     }
   }
 
@@ -166,17 +168,17 @@ export function captureAssetAllocation() {
       const releasedBefore = ownerSnapshot(fresh);
 
       for (const [slot, [variant, role]] of states.entries()) {
-        fresh.entities.items[slot].artwork = variantAt(variant);
+        fresh.entities.items[slot].standing = variantAt(variant, role);
         fresh.entities.items[slot].role = variant === FREE ? undefined : role;
       }
 
-      const result = fresh.entityAssets.selectAvailableAssetVariant(variantAt(request));
+      const result = ask(fresh, request);
 
       eviction.push(
         [
           outcome(result, request),
           fresh.entities.items
-            .map((actor) => `${roleByte(actor.role)}:${variantNumber(actor.artwork)}`)
+            .map((actor) => `${roleByte(actor.role)}:${variantNumber(actor.standing)}`)
             .join(' '),
           ownerSnapshot(fresh) === releasedBefore,
         ].join('|'),
@@ -190,11 +192,11 @@ export function captureAssetAllocation() {
   for (const variant of VARIANTS.slice(0, 10)) {
     const fresh = newGame();
 
-    assignOwner(fresh, variantAt(variant), 3);
+    assignOwner(fresh, variant, 3);
     const owned = ownerSnapshot(fresh);
 
-    fresh.entities.items[3].artwork = variantAt(variant);
-    fresh.entityAssets.releaseEntityAssetStorage(fresh.entities.slot(3));
+    fresh.entities.items[3].standing = variantAt(variant);
+    fresh.entityAssets.leaveRoom(fresh.entities.slot(3));
     cells[variant] = { owned, released: ownerSnapshot(fresh) };
   }
 
@@ -241,12 +243,14 @@ export function captureAssetAllocation() {
 
     for (const [slot, [role, variant]] of residents.entries()) {
       fresh.entities.items[slot].role = role;
-      fresh.entities.items[slot].artwork = variantAt(variant);
+      fresh.entities.items[slot].standing = variantAt(variant, role);
     }
 
     const entity = fresh.entities.findSpawnEntity();
     // The recording also holds how many actors hold shared artwork.
-    const owners = fresh.entities.items.filter((actor) => actor.artwork?.shared === true).length;
+    const owners = fresh.entities.items.filter(
+      (actor) => actor.standing !== undefined && SIZE_MEASURES[actor.standing.size].usesRoom,
+    ).length;
 
     capacity.push(`${entity !== undefined}:${entity?.slot}:${owners}`);
   }
@@ -263,8 +267,8 @@ export function captureAssetAllocation() {
     const a = fresh.entityAssets.initializeEntityFromDescriptor(fresh.entities.slot(1), first);
     const b = fresh.entityAssets.initializeEntityFromDescriptor(fresh.entities.slot(2), second);
 
-    fresh.entityAssets.releaseEntityAssetStorage(fresh.entities.slot(1));
-    fresh.entities.items[1].artwork = undefined;
+    fresh.entityAssets.leaveRoom(fresh.entities.slot(1));
+    fresh.entities.items[1].standing = undefined;
     fresh.entities.items[1].role = undefined;
     const c = fresh.entityAssets.initializeEntityFromDescriptor(fresh.entities.slot(3), second);
 
@@ -282,24 +286,21 @@ export function captureAssetAllocation() {
         const fresh = newGame();
 
         occupy(fresh, [FREE, own, other, FREE, FREE]);
-        assignOwner(fresh, variantAt(own), 1);
+        assignOwner(fresh, own, 1);
         let ok;
 
         try {
-          ok = fresh.entityAssets.replaceEntityAssetVariant(
-            fresh.entities.slot(1),
-            variantAt(request),
-          );
+          ok = fresh.entityAssets.changeSize(fresh.entities.slot(1), requestOf(request));
         } catch (error) {
           // A direct variant hangs at no height; the recorded run failed reading the lane table at its
           // "no lane" byte, which is this error now.
           ok =
-            error.message === 'A shared artwork variant hangs a set height above the street line'
+            error.message === 'A size in the street hangs a set height above the street line'
               ? 'RangeError: Missing data at index 255'
               : String(error);
         }
 
-        if (ok === true && variantAt(request) === ASSET_VARIANTS[6]) {
+        if (ok === true && request === 6) {
           // The recorded three-column rectangle did not own cell 13; the game's stand-in for it (the
           // full field, which has the same conflicts) does. Nothing owned the cell before the swap.
           ownerCell(fresh, 13).owner = undefined;

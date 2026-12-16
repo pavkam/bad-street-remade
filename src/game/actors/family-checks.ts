@@ -1,6 +1,7 @@
 import type { ActorSpawn } from '../entities/entry.js';
 import type { IndexedBitmap } from '../../resources.js';
 import type { EntityKind } from '../entities/kinds.js';
+import { SIZE_MEASURES } from '../entities/street-room.js';
 import { CombatantActor } from './combatant.js';
 import { type ActorSheets, spriteFiles } from './sheets.js';
 import type { Pose } from './shared/pose-sheet.js';
@@ -201,11 +202,11 @@ function checkPictures(
     }
   }
 
-  for (const { artwork, poses } of Object.values(kinds)) {
+  for (const { size, poses } of Object.values(kinds)) {
     for (const [name, { image, drawn }] of Object.entries<Pose>(poses?.poses ?? {})) {
-      if (image !== undefined && drawn.width > artwork.width) {
+      if (image !== undefined && drawn.width > SIZE_MEASURES[size].width) {
         throw new RangeError(
-          `The picture ${image} (pose ${name}) is ${String(drawn.width)} units wide, but the artwork variant of its kind holds ${String(artwork.width)}`,
+          `The picture ${image} (pose ${name}) is ${String(drawn.width)} units wide, but the size of its kind holds ${String(SIZE_MEASURES[size].width)}`,
         );
       }
     }

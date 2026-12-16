@@ -1,39 +1,49 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { PNG } from 'pngjs';
+import { decodeIndexedPng, encodeIndexedPng } from '../indexed-png.mjs';
+import { gamePalette } from '../game-palette.mjs';
 
 const directory = new URL('../../assets/graphics/panoramas/', import.meta.url);
 export const street = JSON.parse(readFileSync(new URL('grey-stoops.json', directory)));
-export const rgb = [
+const palette = await gamePalette(new URL('../../', import.meta.url).pathname);
+// The sixteen colours in the order the DOS pictures and the reference run number them.
+const FILE_RGB = [
   0x000000, 0x0000aa, 0x00aa00, 0x00aaaa, 0xaa0000, 0xaa00aa, 0xaa5500, 0xaaaaaa, 0x555555,
   0x5555ff, 0x55ff55, 0x55ffff, 0xff5555, 0xff55ff, 0xffff55, 0xffffff,
 ];
+const GAME_RGB = palette.slice(0, FILE_RGB.length);
 
-// Work in visible RGBI colors. Two EGA palette slots may display the same RGB.
+/** The pixels of a panorama picture: the game's palette indices, row by row. */
 export function readImage(filename, bounds) {
-  const { width, height, data } = PNG.sync.read(readFileSync(new URL(filename, directory)));
+  const { width, height, pixels } = decodeIndexedPng(
+    new Uint8Array(readFileSync(new URL(filename, directory))),
+    filename,
+  );
+
   assert.equal(width, bounds.width, filename);
   assert.equal(height, bounds.height, filename);
-  const pixels = Buffer.alloc(width * height);
-  for (let i = 0; i < pixels.length; i++) {
-    const color = rgb.indexOf(data.readUIntBE(i * 4, 3));
-    assert.ok(
-      color >= 0 && data[i * 4 + 3] === 255,
-      `Unexpected pixel at ${filename} ${i % width},${Math.floor(i / width)}`,
-    );
-    pixels[i] = color;
-  }
-  return pixels;
+
+  return Buffer.from(pixels);
+}
+
+/**
+ * The original's own numbering of a picture's colours (the order the DOS pictures and the reference
+ * run give them: black, blue, green, ...), for comparing a panorama picture with what the original
+ * drew. A game colour shown twice (the second light red) is the one file colour.
+ */
+export function fileColours(pixels) {
+  return Buffer.from(Uint8Array.from(pixels, (pixel) => FILE_RGB.indexOf(GAME_RGB[pixel])));
+}
+
+/** The game's index of each colour of the original's numbering: the first slot that shows it. */
+export function gameIndices(pixels) {
+  return Buffer.from(Uint8Array.from(pixels, (pixel) => GAME_RGB.indexOf(FILE_RGB[pixel])));
 }
 
 export function writeImage(filename, width, height, pixels) {
-  const data = Buffer.alloc(width * height * 4, 255);
-  for (let i = 0; i < pixels.length; i++) {
-    data.writeUIntBE(rgb[pixels[i]], i * 4, 3);
-  }
   writeFileSync(
     new URL(filename, directory),
-    PNG.sync.write({ width, height, data }, { colorType: 2 }),
+    encodeIndexedPng({ width, height, pixels: new Uint8Array(pixels), palette }),
   );
 }
 
@@ -46,11 +56,11 @@ export function crop(pixels, stride, x, y, width, height) {
   return result;
 }
 
-export function readStreet(profile, entry) {
-  const pixels = readImage(street.images[profile], street.size);
+export function readStreet(entry) {
+  const pixels = readImage(street.image, street.size);
   if (entry.patch) {
     const patch = entry.patch;
-    const overlay = readImage(patch.images[profile], patch);
+    const overlay = readImage(patch.image, patch);
     for (let row = 0; row < patch.height; row++) {
       pixels.set(
         overlay.subarray(row * patch.width, (row + 1) * patch.width),
@@ -60,7 +70,6 @@ export function readStreet(profile, entry) {
   }
   return pixels;
 }
-
 // At entry the original scrolls the previous presentation off the left edge.
 // It advances eight displayed pixels per new world column, including during prefill.
 export function project(pixels, entry, column, carryIn) {

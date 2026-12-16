@@ -15,7 +15,7 @@ import { step } from '../dist/game/actors/shared/frames.js';
 import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';
 import { actorPoses, SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
-import { ArtworkVariant } from '../dist/game/entities/artwork-rules.js';
+import { ActorSize } from '../dist/game/entities/street-room.js';
 import { pictureRecord, spritesWithPictures } from '../dist/resources.js';
 import { pictureFolder, readPictureFolder } from '../tools/picture-folder.mjs';
 import { StreetRegistry } from '../dist/game/streets/registry.js';
@@ -148,10 +148,10 @@ function makeHopper(pictures, artScale) {
     kinds: {
       [ids.kinds.hopper]: {
         actor: HopperActor,
-        artwork: ArtworkVariant.LowerLeft,
+        size: ActorSize.Ordinary,
         poses: hopperSheet,
       },
-      [ids.kinds.spark]: { actor: SparkActor, artwork: ArtworkVariant.Prop, poses: sparkSheet },
+      [ids.kinds.spark]: { actor: SparkActor, size: ActorSize.Prop, poses: sparkSheet },
     },
     spawns: {
       [ids.presets.hopper]: { role: ids.kinds.hopper, health: 2, entry: ENTER_FROM_RIGHT },

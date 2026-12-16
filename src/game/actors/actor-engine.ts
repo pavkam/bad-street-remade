@@ -17,7 +17,7 @@ import {
 import type { KnownNames } from './names.js';
 
 export interface ActorServices {
-  releaseAsset(actor: Entity): void;
+  leaveRoom(actor: Entity): void;
   readonly controls: ControlSource;
   redrawLives(): void;
 }
