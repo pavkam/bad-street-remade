@@ -15,7 +15,7 @@ import type { Pose } from '../../actors/sheets.js';
 import { type Entity, heldArtwork } from '../../entities/pool.js';
 import { LANE_BAND_HEIGHT } from '../../world/playfield.js';
 import { requiredAt, toByte } from '../../encoding.js';
-import { toPixels } from '../../world/projection.js';
+import { toColumns } from '../../world/projection.js';
 import type { EntityKind } from '../../entities/kinds.js';
 import { drawCgaSpans } from '../raster/cga-spans.js';
 import type { IndexedBitmap } from '../../../resources.js';
@@ -122,16 +122,16 @@ function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | unde
   }
 
   // The rules hold the picture's measures in world units; the picture is placed in scene columns.
-  const bearing = toPixels(drawn.bearing);
+  const bearing = toColumns(drawn.bearing);
   let right: number;
 
   if (actor.facing === Facing.Right) {
-    right = toByte(toByte(origin + bearing) + toPixels(drawn.width));
+    right = toByte(toByte(origin + bearing) + toColumns(drawn.width));
   } else {
     // A mirrored picture is laid out inside the variant's artwork: its right edge is the artwork's
     // width from the origin, less the bearing. The original keeps this as a per-variant table of
     // "frame bottoms" whose ten values equal the variants' widths (tests/artwork-layout.test.mjs).
-    right = toByte(origin + toPixels(heldArtwork(actor).width) - bearing);
+    right = toByte(origin + toColumns(heldArtwork(actor).width) - bearing);
   }
 
   const bottom = toByte(row - drawn.bottomInset - correction);
@@ -179,7 +179,7 @@ function drawSprite(
   renderer.parts.spriteRenderer.paintSprite(
     bitmap,
     {
-      x: box.right - toPixels(pose.drawn.width) + place.lag,
+      x: box.right - toColumns(pose.drawn.width) + place.lag,
       y: box.top,
       mirrored: entity.facing !== Facing.Right,
       rowCount,

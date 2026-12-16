@@ -16,7 +16,7 @@ import { RenderPreparation } from './rendering/scene/render-preparation.js';
 import { EntityFrames } from './entities/frames.js';
 import { StreetCamera } from './world/street-camera.js';
 import { StageDirector } from './world/stage.js';
-import { BackgroundWorld } from './world/background.js';
+import { BackgroundWorld } from './rendering/scene/background.js';
 import { SceneRenderer } from './rendering/scene/renderer.js';
 import { SceneFrames } from './rendering/scene/frame.js';
 import { SceneSetup } from './rendering/scene/setup.js';
