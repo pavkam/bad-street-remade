@@ -37,7 +37,7 @@ export function strikeWindow(
   for (let pixels = -SWEEP_PIXELS; pixels <= SWEEP_PIXELS; pixels++) {
     target.seen.projectedX = projectedFromPixels(100 + pixels);
 
-    if (game.geometry.overlapsEntityInteractionHorizontally(ATTACKER, TARGET, interaction)) {
+    if (game.geometry.overlapsEntityInteractionHorizontally(attacker, target, interaction)) {
       across.push(pixels * WORLD_UNITS_PER_PIXEL);
     }
   }
@@ -48,7 +48,7 @@ export function strikeWindow(
   for (let rows = -SWEEP_ROWS; rows <= SWEEP_ROWS; rows++) {
     target.seen.groundRow = 128 + rows;
 
-    if (game.geometry.overlapsEntityInteractionVertically(ATTACKER, TARGET, interaction)) {
+    if (game.geometry.overlapsEntityInteractionVertically(attacker, target, interaction)) {
       up.push(rows);
     }
   }

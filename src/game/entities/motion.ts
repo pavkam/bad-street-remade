@@ -33,24 +33,20 @@ export class EntityMotion {
 
   scrollActorsLeft(distance: number): void {
     for (const actor of this.entities.inUse()) {
-      // Linked anchors repeat every 256 scene units. The actor itself traverses both halves.
-      actor.blow.strikerAnchorX =
-        (actor.blow.strikerAnchorX - distance + HALF_WORLD_WIDTH) % HALF_WORLD_WIDTH;
+      // The striker's anchor is a byte (see `Blow.strikerAnchorX`). The actor itself traverses the
+      // whole ring: one at the world's left end is carried to the right end by the scroll.
+      actor.blow.strikerAnchorX = wrapPage(actor.blow.strikerAnchorX - distance);
       actor.x = worldCoordinate(actor.x - distance);
     }
   }
 
-  stopEntityHorizontalMotion(entity: number): void {
-    const actor = this.entities.slot(entity);
-
+  stopEntityHorizontalMotion(actor: Entity): void {
     actor.motion.updatesLeft = 0;
     actor.motion.fraction = 0;
     actor.motion.speed = 0;
   }
 
-  setFacing(entity: number, mirrored: boolean): void {
-    const actor = this.entities.slot(entity);
-
+  setFacing(actor: Entity, mirrored: boolean): void {
     actor.facing = mirrored ? Facing.Left : Facing.Right;
     actor.direction = headingOf(actor.facing);
     actor.motion.speed = Math.abs(actor.motion.speed) * actor.direction;
@@ -94,6 +90,7 @@ export class EntityMotion {
     // down. The step is taken once and cleared.
     if (this.entities.actorsMovedSincePicture && delta !== 0) {
       actor.horizontalDelta = 0;
+      // An actor taking a step at the world's end comes out at the other end of the ring.
       actor.x = worldCoordinate(actor.x + pendingStepDistance(delta));
     } else if (updatesLeft !== undefined) {
       if (updatesLeft !== MotionUpdates.Continuous) {
@@ -107,6 +104,7 @@ export class EntityMotion {
       const distance = actor.shownFrame.justStarted
         ? fromFractions(actor.motion.speed * actor.shownFrame.updatesLeft)
         : 0;
+      // An opponent that walks out of the street and round the ring reaches the far side by this wrap.
       const position = worldCoordinate(actor.x + fromFractions(actor.motion.fraction) + distance);
 
       actor.x = Math.floor(position);
@@ -121,6 +119,7 @@ export class EntityMotion {
   /** The player stays between the street's left limit and its right limit (or wraps back to the start). */
   private keepPlayerInsideStreet(actor: Entity): void {
     const anchor = this.entities.playerAnchorAtSnapshot;
+    // The player starts at 460 (past the wrap limit): its first step brings it to the street's left edge.
     const position = worldCoordinate(actor.x + anchor);
 
     if (position < STREET_LEFT_EDGE || position > PLAYER_WRAPPED_LEFT_FROM) {
@@ -138,17 +137,13 @@ export class EntityMotion {
       return;
     }
 
-    const near = worldCoordinate(
-      actor.x + this.geometry.measureNearAnchor(actor.slot, actor.seen.pose),
-    );
+    const near = worldCoordinate(actor.x + this.geometry.measureNearAnchor(actor, actor.seen.pose));
 
     const outsideLeft = near < STREET_LEFT_EDGE || near >= OPPONENT_WRAPPED_LEFT_FROM;
     let outsideRight = false;
 
     if (!outsideLeft) {
-      const far = worldCoordinate(
-        actor.x + this.geometry.measureFarAnchor(actor.slot, actor.seen.pose),
-      );
+      const far = worldCoordinate(actor.x + this.geometry.measureFarAnchor(actor, actor.seen.pose));
 
       outsideRight = far >= OPPONENT_RIGHT_EDGE;
     }
@@ -158,7 +153,7 @@ export class EntityMotion {
     }
 
     this.screen.response.requestShakeAtStreetEdge();
-    this.setFacing(actor.slot, outsideRight);
+    this.setFacing(actor, outsideRight);
   }
 
   /**
@@ -187,10 +182,10 @@ export class EntityMotion {
     }
 
     actor.x = right ? REENTRY_FROM_RIGHT_X : REENTRY_FROM_LEFT_X;
-    this.setFacing(actor.slot, right);
+    this.setFacing(actor, right);
 
     if (actor.boundaryMode === BoundaryMode.None) {
-      this.stopEntityHorizontalMotion(actor.slot);
+      this.stopEntityHorizontalMotion(actor);
     }
 
     if (right && actor.boundaryMode !== BoundaryMode.None) {
@@ -204,9 +199,8 @@ export class EntityMotion {
       const height = actor.y;
 
       actor.seen.height = height;
-      actor.seen.groundRow = wrapPage(
-        height - (actor.onFloorLine ? PLAYER_MOVING_GROUND_OFFSET : 0),
-      );
+      // `onFloorLine` is set only for the player standing on the floor row (236), so the ground row is 227.
+      actor.seen.groundRow = height - (actor.onFloorLine ? PLAYER_MOVING_GROUND_OFFSET : 0);
       actor.seen.pose = actor.shownPose;
       const facing = actor.facing;
 
@@ -218,6 +212,7 @@ export class EntityMotion {
       // Turning around moves the origin to the other side of the picture.
       const correction = this.geometry.mirrorShift(heldArtwork(actor), actor.seen.pose);
 
+      // Turning around at the world's end carries the actor across the seam.
       actor.x = worldCoordinate(actor.x + (facing === Facing.Left ? -correction : correction));
     }
 
@@ -233,6 +228,7 @@ export class EntityMotion {
         x += this.geometry.mirrorOffset(heldArtwork(actor), actor.seen.pose);
       }
 
+      // Every picture is placed on the ring: one that starts left of the world's start appears at its far end.
       actor.seen.projectedX = worldCoordinate(x);
     }
   }

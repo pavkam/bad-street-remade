@@ -2,13 +2,13 @@ import { type Impact, Interruption } from '../actors/action.js';
 import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
 import { Facing } from './motion-rules.js';
-import { HIT_SEAM_X } from '../world/playfield.js';
+import { FLOOR_ROW, HIT_SEAM_X } from '../world/playfield.js';
 import { worldCoordinate, wrapPage } from '../world/projection.js';
 
 import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose } from '../actors/sheets.js';
 import type { ActorRoster } from '../actors/registry.js';
-import { type EntityPool, FLOOR_ROW, heldArtwork, type SlotSearch } from './pool.js';
+import { type Entity, type EntityPool, heldArtwork } from './pool.js';
 
 /*
  * Coordinate spaces used here.
@@ -46,6 +46,8 @@ function horizontalExtent(
   near: number,
   far: number,
 ): HorizontalExtent {
+  // The ring is cut at the seam (`HIT_SEAM_X`): an extent that straddles it never matches, so a blow
+  // cannot land across it.
   let origin = worldCoordinate(projectedX - HIT_SEAM_X);
 
   if (mirrored) {
@@ -65,11 +67,11 @@ export class EntityGeometry {
   ) {}
 
   /** No pose is the original's frame FF, a real overread used while an entity's asset changes. */
-  frameAnchor(pose: Pose | undefined): number {
+  private frameAnchor(pose: Pose | undefined): number {
     return this.frameDefinition(pose).anchor;
   }
 
-  frameDefinition(pose: Pose | undefined): PoseGeometry {
+  private frameDefinition(pose: Pose | undefined): PoseGeometry {
     return pose ?? UNINITIALIZED_POSE_GEOMETRY;
   }
 
@@ -80,12 +82,12 @@ export class EntityGeometry {
 
   /** The same offset wrapped to the page, as the original stores it. */
   mirrorShift(variant: AssetVariantDefinition, pose: Pose | undefined): number {
+    // A negative offset is stored as a byte (-4 is 252), and the sums that follow rely on that: a mirrored
+    // actor's anchors come out on the other side of its picture, as in the original.
     return wrapPage(this.mirrorOffset(variant, pose));
   }
 
-  measureNearAnchor(entity: number, pose: Pose | undefined): number {
-    const actor = this.entities.slot(entity);
-
+  measureNearAnchor(actor: Entity, pose: Pose | undefined): number {
     if (actor.seen.facing === Facing.Right) {
       return 0;
     }
@@ -93,17 +95,16 @@ export class EntityGeometry {
     return this.mirrorShift(heldArtwork(actor), pose);
   }
 
-  measureFarAnchor(entity: number, pose: Pose | undefined): number {
-    const actor = this.entities.slot(entity);
+  measureFarAnchor(actor: Entity, pose: Pose | undefined): number {
     const width =
       actor.seen.facing === Facing.Left ? heldArtwork(actor).width : this.frameAnchor(pose);
 
+    // A byte: the pose that is no pose (the original's frame FF) has anchor 384, which reads as 128.
     return wrapPage(width);
   }
 
   /** Where `candidate` can be hit along x, in world units wrapped to the world. */
-  hurtExtentOf(candidate: number): HorizontalExtent {
-    const target = this.entities.slot(candidate);
+  hurtExtentOf(target: Entity): HorizontalExtent {
     const hurt = this.frameDefinition(target.seen.pose).hurt;
 
     return horizontalExtent(
@@ -120,12 +121,10 @@ export class EntityGeometry {
    * faces the actor is the one tested: the far edge when the candidate is left of the actor.
    */
   overlapsEntityInteractionHorizontally(
-    entity: number,
-    candidate: number,
+    actor: Entity,
+    target: Entity,
     reach: InteractionDefinition,
   ): boolean {
-    const actor = this.entities.slot(entity);
-    const target = this.entities.slot(candidate);
     const reachExtent = horizontalExtent(
       actor.seen.projectedX,
       actor.seen.facing !== Facing.Right,
@@ -133,7 +132,7 @@ export class EntityGeometry {
       reach.near,
       reach.far,
     );
-    const hurtExtent = this.hurtExtentOf(candidate);
+    const hurtExtent = this.hurtExtentOf(target);
     const edge = target.seen.projectedX < actor.seen.projectedX ? hurtExtent.high : hurtExtent.low;
 
     return edge >= reachExtent.low && edge < reachExtent.high;
@@ -141,18 +140,20 @@ export class EntityGeometry {
 
   /** Height bounds include the original extra lower-edge subtraction. */
   overlapsEntityInteractionVertically(
-    entity: number,
-    candidate: number,
+    attacker: Entity,
+    target: Entity,
     reach: InteractionDefinition,
   ): boolean {
-    const target = this.entities.slot(candidate);
     const hurt = this.frameDefinition(target.seen.pose).hurt;
-    const floorDistance = wrapPage(hurt.floor);
-    const ceilingDistance = wrapPage(hurt.ceiling);
+    // A pose sheet states floor and ceiling in 0 to 255 (checked where the sheet is built).
+    const floorDistance = hurt.floor;
+    const ceilingDistance = hurt.ceiling;
     const ground = target.seen.groundRow;
     const lowEdge = wrapPage(ground - floorDistance);
     const highEdge = wrapPage(ground - ceilingDistance - (ground >= floorDistance ? 1 : 0));
-    const attackerGround = this.entities.slot(entity).seen.groundRow;
+    const attackerGround = attacker.seen.groundRow;
+    // An attacker high on the page (ground row under 86) has its reach top wrap to the page's bottom;
+    // the crossing branch below then tests both ends of the row space.
     const reachTop = wrapPage(reach.height + attackerGround);
     const reachBottom = wrapPage(reach.heightBottom + attackerGround);
 
@@ -165,31 +166,31 @@ export class EntityGeometry {
     return reachTop <= lowEdge || reachBottom >= highEdge;
   }
 
-  candidateAcceptsInteractionAction(candidate: number, interactionAction: Impact): boolean {
-    if (this.entities.slot(candidate).actionMode >= Interruption.ByNothing) {
+  candidateAcceptsInteractionAction(candidate: Entity, interactionAction: Impact): boolean {
+    if (candidate.actionMode >= Interruption.ByNothing) {
       return false;
     }
 
-    return this.actors.create(candidate).reactsToImpact(interactionAction);
+    return this.actors.of(candidate).reactsToImpact(interactionAction);
   }
 
   /** The actor the interaction reaches: the player for an enemy; for the player, the first enemy that accepts its action,
    * from the highest slot down (the pool's order, which the recordings pin). */
-  findEntityForInteraction(entity: number, interaction: InteractionDefinition): SlotSearch {
-    const player = this.entities.player.slot;
+  findEntityForInteraction(actor: Entity, interaction: InteractionDefinition): Entity | undefined {
+    const { player } = this.entities;
 
-    if (entity !== player) {
-      if (this.entities.slot(player).actionMode >= Interruption.ByNothing) {
-        return { found: false };
+    if (actor !== player) {
+      if (player.actionMode >= Interruption.ByNothing) {
+        return undefined;
       }
 
-      return this.overlapsEntityInteractionHorizontally(entity, player, interaction) &&
-        this.overlapsEntityInteractionVertically(entity, player, interaction)
-        ? { found: true, slot: player }
-        : { found: false };
+      return this.overlapsEntityInteractionHorizontally(actor, player, interaction) &&
+        this.overlapsEntityInteractionVertically(actor, player, interaction)
+        ? player
+        : undefined;
     }
 
-    for (const { slot: candidate } of this.entities.inUse()) {
+    for (const candidate of this.entities.inUse()) {
       if (
         candidate === player ||
         !this.candidateAcceptsInteractionAction(candidate, interaction.action)
@@ -198,14 +199,14 @@ export class EntityGeometry {
       }
 
       if (
-        this.overlapsEntityInteractionHorizontally(entity, candidate, interaction) &&
-        this.overlapsEntityInteractionVertically(entity, candidate, interaction)
+        this.overlapsEntityInteractionHorizontally(actor, candidate, interaction) &&
+        this.overlapsEntityInteractionVertically(actor, candidate, interaction)
       ) {
-        return { found: true, slot: candidate };
+        return candidate;
       }
     }
 
-    return { found: false };
+    return undefined;
   }
 
   /**
@@ -217,8 +218,7 @@ export class EntityGeometry {
    * the street line too, which hangs 0 above it) still has its picture marked as changed, as the
    * original's update marked it.
    */
-  updateFloorStanding(entity: number): void {
-    const actor = this.entities.slot(entity);
+  updateFloorStanding(actor: Entity): void {
     const variant = heldArtwork(actor);
 
     if (variant.hangsAbove !== undefined) {

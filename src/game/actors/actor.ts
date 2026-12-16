@@ -1,13 +1,12 @@
-import { asSigned, requiredNamed } from '../encoding.js';
+import { requiredNamed } from '../encoding.js';
 import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork-rules.js';
-import type { ActorContext } from './context.js';
 import type { InteractionId } from './interactions.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toFractions, wrapStep } from '../entities/coordinates.js';
 import { type Entity, heldArtwork, linkedOf } from '../entities/pool.js';
-import { ActionScript, PassCount } from './action-script.js';
-import { type ReactionPhase, Reactions } from './reactions.js';
+import { PassCount } from './action-script.js';
+import type { ReactionPhase } from './reactions.js';
 import { ButtonSet } from '../input/control-button.js';
 import {
   ActorDirection,
@@ -18,7 +17,6 @@ import {
   MotionUpdates,
   oppositeFacing,
 } from '../entities/motion-rules.js';
-import type { ControlSource } from '../input/controls.js';
 import { type ScriptSequence, ScriptSignal } from '../scripting.js';
 import { EntityKind } from '../entities/kinds.js';
 import {
@@ -26,23 +24,22 @@ import {
   type ActionPolicy,
   type ActionSelection,
   type ActorBehavior,
-  type ActorControl,
   type ActorSignal,
-  createActorControl,
   type Impact,
   Interruption,
   LinkedState,
-  type RequestPolicy,
   sameIdentity,
-  SpawnBehavior,
+  type SpawnBehavior,
 } from './action.js';
-import type { KnownNames } from './names.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { additionForPoints } from '../session/score-value.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../world/playfield.js';
 import { worldCoordinate, wrapPage } from '../world/projection.js';
 import { refreshAction } from './action-cycle.js';
 import { COMBAT_MOVES } from './shared/combat-moves.js';
+import { ActorEngine } from './actor-engine.js';
+
+export type { ActorServices, ActorUpdate } from './actor-engine.js';
 
 export type ActorMotion = 'stop' | 'preserve' | { readonly speed: number };
 
@@ -56,17 +53,6 @@ export interface ActorFrame {
 }
 
 export type ActorSequence = ScriptSequence;
-
-export interface ActorServices {
-  releaseAsset(slot: number): void;
-  readonly controls: ControlSource;
-  redrawLives(): void;
-}
-
-export interface ActorUpdate {
-  readonly kind: 'actor';
-  readonly removed: boolean;
-}
 
 /** Every decision asks for one draw of this many equally likely values (see `chance`). */
 const CHANCE_DRAW_VALUES = 200;
@@ -112,35 +98,39 @@ export type ActorFacing =
 export type { ActorBehavior } from './action.js';
 export type BehaviorFactory = () => ActorSequence;
 
+/** How an actor enters: the script it plays, alone or with the policy it starts under. */
+export type Start =
+  BehaviorFactory | { readonly play: BehaviorFactory; readonly policy: ActionPolicy };
+export type Starts = Readonly<Record<string, Start>>;
+
 /**
  * One actor drives one entity record (its slot in the pool) with a running script. A family extends it
  * (through CombatantActor, EffectActor or ScalperBaseActor) and writes the hooks; its moves call the
- * verbs. The engine side at the end is how the roster runs the script; families do not call it.
+ * verbs. The engine side, `ActorEngine` in `actor-engine.ts`, is how the roster runs the script; families
+ * do not call it.
  */
-export abstract class Actor {
-  readonly control: ActorControl = createActorControl();
-  protected servicesValue: ActorServices | undefined;
-  protected readonly reactions = new Reactions();
-
-  protected readonly script = new ActionScript();
-
-  constructor(
-    readonly game: ActorContext,
-    readonly slot: number,
-    readonly state: Entity,
-  ) {}
-
-  get removed(): boolean {
-    return this.script.removed;
-  }
-
-  set removed(removed: boolean) {
-    this.script.removed = removed;
-  }
-
+export abstract class Actor extends ActorEngine {
   // ---- The hooks a family writes ---------------------------------------------------------------
 
-  abstract initialBehavior(mode: SpawnBehavior): ActionSelection;
+  /**
+   * The ways the actor can enter, by the name of the start. The action is recorded as `spawn:` and
+   * the name of the start (`spawn:default`, `spawn:fast-approach`).
+   */
+  protected readonly starts: Starts = {};
+
+  /** Selects the start `mode` names; a name the actor does not list stops (`unknownStart`). */
+  override initialBehavior(mode: SpawnBehavior): ActionSelection {
+    const start = Object.hasOwn(this.starts, mode) ? this.starts[mode] : undefined;
+
+    if (start === undefined) {
+      return this.unknownStart(mode);
+    }
+
+    const { play, policy } =
+      typeof start === 'function' ? { play: start, policy: undefined } : start;
+
+    return this.select(play, `spawn:${mode}`, policy);
+  }
 
   /** What a blow of this kind does to the actor; none (the default) when it does not react to it. */
   impactResponse(_impact: Impact): ActionSelection | undefined {
@@ -215,6 +205,7 @@ export abstract class Actor {
   }
 
   nudge(delta: number): void {
+    // A byte, see `Blow.strikerAnchorX`.
     this.state.horizontalDelta = wrapStep(
       this.state.horizontalDelta + (this.state.direction === ActorDirection.Right ? delta : -delta),
     );
@@ -256,6 +247,7 @@ export abstract class Actor {
         // Faces the linked actor, or the point a fixed distance ahead of it (its bearing): it faces
         // left unless it is left of that place on the ring (`isLeftOf`).
         const linked = linkedOf(state);
+        // A bearing past the world's end aims at the other end of the ring.
         const targetX =
           mode === 'linked-bearing'
             ? worldCoordinate(
@@ -274,20 +266,18 @@ export abstract class Actor {
   }
 
   launch(spawn: LinkedSpawn): boolean {
-    const free = this.game.entities.findFreeEntitySlot();
+    const created = this.game.entities.findFreeEntity();
 
     if (
-      !free.found ||
-      !this.game.entityAssets.initializeEntityFromDescriptor(
-        free.slot,
+      created === undefined ||
+      this.game.entityAssets.initializeEntityFromDescriptor(
+        created,
         spawn.preset,
         spawn.behavior,
-      ).accepted
+      ) === 'retry'
     ) {
       return false;
     }
-
-    const created = this.game.entities.slot(free.slot);
 
     created.actionMode = Interruption.ByNothing;
     created.actionLockTicks = NEW_ACTOR_LOCK_FRAMES;
@@ -299,13 +289,15 @@ export abstract class Actor {
 
     created.facing = facing;
     created.seen.facing = facing;
+    // Facing left, the thrown thing is placed from the thrower's far edge back to its own far edge.
     const offset =
       facing === Facing.Right
         ? spawn.xOffset
-        : wrapPage(heldArtwork(this.state).width - spawn.xOffset - heldArtwork(created).width);
-    const signed = asSigned(offset);
+        : heldArtwork(this.state).width - spawn.xOffset - heldArtwork(created).width;
 
-    created.x = worldCoordinate(this.state.x + signed);
+    // The thrown thing appears across the world's seam when its thrower stands within reach of it.
+    created.x = worldCoordinate(this.state.x + offset);
+    // Rows count down the page: one thrown from the bottom row appears at the top (as the ball does, below).
     created.y = wrapPage(this.state.y + spawn.yOffset);
     this.game.actors.of(created).control.linkedIdentity =
       this.control.lastSelection?.identity ?? null;
@@ -316,13 +308,11 @@ export abstract class Actor {
   strike(interaction: ActorInteraction): boolean {
     const definition = requiredNamed(this.game.interactions, interaction.definition);
 
-    const found = this.game.geometry.findEntityForInteraction(this.slot, definition);
+    const linked = this.game.geometry.findEntityForInteraction(this.state, definition);
 
-    if (!found.found) {
+    if (linked === undefined) {
       return false;
     }
-
-    const linked = this.game.entities.slot(found.slot);
 
     if (linked !== this.game.entities.player) {
       this.game.hud.opponentSlot = linked.slot;
@@ -334,6 +324,7 @@ export abstract class Actor {
 
     linked.blow.direction = this.state.direction;
     linked.blow.anchorShift = interaction.anchor ?? undefined;
+    // A byte, see `Blow.strikerAnchorX`.
     linked.blow.strikerAnchorX = wrapPage(this.state.x);
     this.game.actors.of(linked).requestImpact(definition.action);
     linked.blow.by = definition;
@@ -385,7 +376,7 @@ export abstract class Actor {
    */
   replaceAsset(variant: AssetVariantDefinition | 'previous'): boolean {
     return this.game.entityAssets.replaceEntityAssetVariant(
-      this.slot,
+      this.state,
       variant === 'previous' ? this.state.previousArtwork : variant,
     );
   }
@@ -512,7 +503,7 @@ export abstract class Actor {
   }
 
   remove(): ScriptSignal {
-    this.services.releaseAsset(this.slot);
+    this.services.releaseAsset(this.state);
     this.game.entities.free(this.state);
     this.removed = true;
 
@@ -538,127 +529,11 @@ export abstract class Actor {
   }
 
   /**
-   * Stops with a message naming the kind and the name when `name` is neither shipped nor declared
-   * by a family (`FamilyNames`): the types accept any string, so this is where a misspelling shows.
-   */
-  private requireKnown(group: keyof KnownNames, name: string): void {
-    if (!this.game.names[group].has(name)) {
-      throw new RangeError(
-        `The ${this.state.role ?? 'actor'} was given the ${group.slice(0, -1)} '${name}', which is not a shipped one and which no family declares in names.${group}`,
-      );
-    }
-  }
-
-  /**
    * For an `initialBehavior` that does not read the start it was given: stops with a message
    * naming the kind and the name, instead of starting as another would.
    */
   protected unknownStart(mode: SpawnBehavior): never {
     throw new RangeError(`The ${this.state.role ?? 'actor'} has no start named '${mode}'`);
-  }
-
-  // ---- The engine side: starting, running and replacing the script (internal) ---------------------
-
-  initializeBehavior(mode: SpawnBehavior): void {
-    this.requireKnown('behaviors', mode);
-    const selection = this.initialBehavior(mode);
-
-    this.control.defaultSelection = selection;
-    this.control.lastSelection = selection;
-    this.control.next = null;
-    this.control.pending = null;
-    this.control.death = 'none';
-    this.setInterruption(selection.interruption);
-    this.beginBehavior(selection.behavior);
-    // Fixed recovery resumes with the neutral selection until an interruption replaces it.
-    this.control.resumeSelection = this.initialBehavior(SpawnBehavior.Default);
-  }
-
-  beginBehavior(behavior: ActorBehavior): void {
-    this.reactions.remove('always');
-    this.script.begin(behavior);
-  }
-
-  beforeFrame(services: ActorServices): void {
-    this.servicesValue = services;
-    this.script.replacement = null;
-    const always = this.reactions.fire('always');
-
-    if (always) {
-      if (always.setAside) {
-        this.setAsideAction();
-      }
-
-      this.script.replacement = always.respond;
-    }
-
-    const interruptible =
-      this.state.actionMode < Interruption.ByNothing ? this.reactions.fire('interruptible') : null;
-
-    if (interruptible) {
-      if (interruptible.setAside) {
-        this.setAsideAction();
-      }
-
-      this.script.replacement = interruptible.respond;
-    }
-
-    if (this.script.replacement) {
-      this.script.replace(this.script.replacement);
-    }
-  }
-
-  advance(services: ActorServices): ActorUpdate {
-    if (!this.script.running) {
-      throw new Error('Actor has no active animation');
-    }
-
-    this.servicesValue = services;
-    this.script.tick();
-
-    return { kind: 'actor', removed: this.removed };
-  }
-
-  get services(): ActorServices {
-    if (!this.servicesValue) {
-      throw new Error('Actor is outside a simulation update');
-    }
-
-    return this.servicesValue;
-  }
-
-  dispose(): void {
-    this.script.dispose();
-    this.reactions.removeAll();
-  }
-
-  get defaultSelection(): ActionSelection {
-    const selection = this.control.defaultSelection;
-
-    if (!selection) {
-      throw new Error('Actor has no default behavior');
-    }
-
-    return selection;
-  }
-
-  readSelection(_controls: ControlSource): ActionSelection {
-    return this.control.next?.selection ?? this.defaultSelection;
-  }
-
-  requestSignal(signal: ActorSignal, policy: Exclude<RequestPolicy, 'none'> = 'interrupt'): void {
-    this.requireKnown('signals', signal);
-    this.control.pending = { selection: this.signalResponse(signal), policy };
-  }
-
-  /** Whether a blow of this kind lands on the actor: whether it has a reaction to it. */
-  reactsToImpact(impact: Impact): boolean {
-    return this.impactResponse(impact) !== undefined;
-  }
-
-  requestImpact(impact: Impact): void {
-    this.requireKnown('impacts', impact);
-    this.control.pending = { selection: this.impactResponse(impact), policy: 'forced' };
   }
 
   get streetId(): number {

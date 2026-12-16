@@ -11,33 +11,33 @@ import {
   SpawnBehavior,
 } from '../action.js';
 import type { ActorSequence } from '../actor.js';
-import { PlayerAttackMoves } from './attacks.js';
-import { PlayerMovementMoves } from './movement.js';
-import { PlayerReactionMoves } from './reactions.js';
+import {
+  combinationStrike,
+  extendedStrike,
+  forwardStrike,
+  forwardThrow,
+  heldLinkedStrike,
+  jumpKick,
+  liftStrike,
+  raisedStrike,
+  repeatedStrike,
+  risingStrike,
+  sweep,
+  turningStrike,
+} from './attacks.js';
+import { heldCrouch, idle, runningJump, standingJump, walkWhileHeld } from './movement.js';
+import {
+  deathAnimation,
+  heavyKnockdown,
+  impactReaction,
+  slidingKnockdown,
+  spinningHitReaction,
+} from './reactions.js';
 import { CombatantActor } from '../combatant.js';
+import type { StrikeFamily } from '../../streets/definition.js';
 
-/** The strikes a level pairs: its own primary attack and the one on forward plus attack. */
-type StrikeFamily = 'combination' | 'repeated' | 'rising' | 'heldLinked' | 'jumpKick';
-
-/**
- * The player's strikes by stage level. Levels 1 to 5 introduce one family each and let the player
- * sweep; levels 6 to 10 repeat the same families without the sweep. The intro stage has no strikes
- * of its own (its attacks only recover or react). The rising kick is a jump kick family's.
- */
-type AttackMoveName = {
-  [Name in keyof PlayerAttackMoves]: PlayerAttackMoves[Name] extends () => ActorSequence
-    ? Name
-    : never;
-}[keyof PlayerAttackMoves];
-
-type MovementMoveName = 'idle' | 'heldCrouch' | 'runningJump' | 'standingJump' | 'walkWhileHeld';
-
-type ReactionMoveName =
-  | 'heavyKnockdown'
-  | 'slidingKnockdown'
-  | 'deathAnimation'
-  | 'spinningHitReaction'
-  | 'impactReaction';
+/** A move of the player: the script of one action. */
+type PlayerMove = (player: PlayerActor) => ActorSequence;
 
 interface HeldDirections {
   up: boolean;
@@ -47,33 +47,15 @@ interface HeldDirections {
 }
 
 /** The primary and the forward-plus-attack strike of each strike family. */
-const FAMILY_STRIKES = {
-  combination: { primary: 'combinationStrike', secondary: 'forwardStrike' },
-  repeated: { primary: 'repeatedStrike', secondary: 'liftStrike' },
-  rising: { primary: 'risingStrike', secondary: 'turningStrike' },
-  heldLinked: { primary: 'heldLinkedStrike', secondary: 'extendedStrike' },
-  jumpKick: { primary: 'jumpKick', secondary: 'raisedStrike' },
-} as const satisfies Record<StrikeFamily, { primary: AttackMoveName; secondary: AttackMoveName }>;
-
-const STREET_STRIKES: readonly ({ family: StrikeFamily; sweep: boolean } | null)[] = [
-  null,
-  { family: 'combination', sweep: true },
-  { family: 'repeated', sweep: true },
-  { family: 'rising', sweep: true },
-  { family: 'heldLinked', sweep: true },
-  { family: 'jumpKick', sweep: true },
-  { family: 'combination', sweep: false },
-  { family: 'repeated', sweep: false },
-  { family: 'rising', sweep: false },
-  { family: 'heldLinked', sweep: false },
-  { family: 'jumpKick', sweep: false },
-];
+const FAMILY_STRIKES: Record<StrikeFamily, { primary: PlayerMove; secondary: PlayerMove }> = {
+  combination: { primary: combinationStrike, secondary: forwardStrike },
+  repeated: { primary: repeatedStrike, secondary: liftStrike },
+  rising: { primary: risingStrike, secondary: turningStrike },
+  heldLinked: { primary: heldLinkedStrike, secondary: extendedStrike },
+  jumpKick: { primary: jumpKick, secondary: raisedStrike },
+};
 
 export class PlayerActor extends CombatantActor {
-  readonly attackMoves = new PlayerAttackMoves(this);
-  readonly movementMoves = new PlayerMovementMoves(this);
-  readonly reactionMoves = new PlayerReactionMoves(this);
-
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
@@ -86,15 +68,15 @@ export class PlayerActor extends CombatantActor {
   override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Knockdown:
-        return this.struckBy('slidingKnockdown', 'impact:Knockdown');
+        return this.struckBy(slidingKnockdown, 'impact:Knockdown');
       case Impact.Linked:
-        return this.struckBy('heavyKnockdown', 'impact:Linked');
+        return this.struckBy(heavyKnockdown, 'impact:Linked');
       case Impact.Airborne:
         return undefined;
       case Impact.Lift:
-        return this.struckBy('spinningHitReaction', 'impact:Lift');
+        return this.struckBy(spinningHitReaction, 'impact:Lift');
       case Impact.Combination:
-        return this.struckBy('impactReaction', 'impact:Combination');
+        return this.struckBy(impactReaction, 'impact:Combination');
       case Impact.Light:
         return this.inputSelection(ButtonSet.of('attack'));
       case Impact.Stagger:
@@ -117,47 +99,35 @@ export class PlayerActor extends CombatantActor {
   override signalResponse(signal: ActorSignal): ActionSelection | undefined {
     switch (signal) {
       case ActorSignal.Jump:
-        return this.select(this.movementMoves.heldCrouch.bind(this.movementMoves), 'signal:Jump', {
+        return this.select(this.bound(heldCrouch), 'signal:Jump', {
           facingOnRefresh: Facing.Right,
         });
       case ActorSignal.Blast:
-        return this.select(
-          this.reactionMoves.heavyKnockdown.bind(this.reactionMoves),
-          'signal:Blast',
-          {
-            facingOnRefresh: Facing.Right,
-          },
-        );
+        return this.select(this.bound(heavyKnockdown), 'signal:Blast', {
+          facingOnRefresh: Facing.Right,
+        });
       case ActorSignal.ThrowRelease:
         return undefined;
     }
   }
 
   override deathResponse(): ActionSelection {
-    return this.select(this.reactionMoves.deathAnimation.bind(this.reactionMoves), 'death');
+    return this.select(this.bound(deathAnimation), 'death');
   }
 
   override timeoutResponse(): ActionSelection {
-    return this.select(this.reactionMoves.slidingKnockdown.bind(this.reactionMoves), 'timeout', {
+    return this.select(this.bound(slidingKnockdown), 'timeout', {
       facingOnRefresh: Facing.Left,
     });
   }
 
   /** A reaction to a blow: the player is turned left when the move ends. */
-  private struckBy(name: ReactionMoveName, identity: string): ActionSelection {
-    return this.select(this.reactionMove(name), identity, { facingOnRefresh: Facing.Left });
+  private struckBy(move: PlayerMove, identity: string): ActionSelection {
+    return this.select(this.bound(move), identity, { facingOnRefresh: Facing.Left });
   }
 
-  private attackMove(name: AttackMoveName): () => ActorSequence {
-    return this.attackMoves[name].bind(this.attackMoves);
-  }
-
-  private movementMove(name: MovementMoveName): () => ActorSequence {
-    return this.movementMoves[name].bind(this.movementMoves);
-  }
-
-  private reactionMove(name: ReactionMoveName): () => ActorSequence {
-    return this.reactionMoves[name].bind(this.reactionMoves);
+  private bound(move: PlayerMove): () => ActorSequence {
+    return () => move(this);
   }
 
   /** A street without moves: the attack button knocks the player forward as it does an enemy. */
@@ -168,32 +138,29 @@ export class PlayerActor extends CombatantActor {
 
   private attackMoveset(): {
     primary: () => ActorSequence;
-    secondary: () => ActorSequence;
+    secondary: (() => ActorSequence) | undefined;
     sweep: boolean;
     risingKick: boolean;
   } {
-    const level = STREET_STRIKES[this.streetId];
+    const strikes = this.game.streets.definition(this.streetId).strikes;
 
-    if (level === undefined) {
-      throw new Error('Player has no level moveset');
-    }
-
-    if (level === null) {
+    if (strikes === undefined) {
       return {
         primary: () => this.knockedForward(),
-        secondary: this.restoreAssetAndRefresh.bind(this),
+        secondary: undefined,
         sweep: false,
         risingKick: false,
       };
     }
 
-    const { family, sweep } = level;
-    const strikes = FAMILY_STRIKES[family];
+    const { family, sweep } = strikes;
+    const pair = FAMILY_STRIKES[family];
 
     return {
-      primary: this.attackMove(strikes.primary),
-      secondary: this.attackMove(strikes.secondary),
+      primary: this.bound(pair.primary),
+      secondary: this.bound(pair.secondary),
       sweep,
+      // The rising kick (attack with up and right) belongs to the jump kick family alone.
       risingKick: family === 'jumpKick',
     };
   }
@@ -230,58 +197,58 @@ export class PlayerActor extends CombatantActor {
     move: (method: () => ActorSequence) => ActionSelection,
   ): ActionSelection {
     const moveset = this.attackMoveset();
-    const idle = this.movementMove('idle');
+    const stand = this.bound(idle);
 
     if ((up && down) || (left && right)) {
       return this.noMove(identity);
     }
 
     if (down) {
-      return move(this.attackMove('forwardThrow'));
+      return move(this.bound(forwardThrow));
     }
 
     if (up) {
       if (left) {
-        return move(idle);
+        return move(stand);
       }
 
       if (right) {
-        return move(moveset.risingKick ? this.attackMove('jumpKick') : idle);
+        return move(moveset.risingKick ? this.bound(jumpKick) : stand);
       }
 
       return move(moveset.primary);
     }
 
     if (left) {
-      return move(moveset.sweep ? this.attackMove('sweep') : idle);
+      return move(moveset.sweep ? this.bound(sweep) : stand);
     }
 
     if (right) {
-      return this.streetId === 0 ? this.noMove(identity) : move(moveset.secondary);
+      return moveset.secondary ? move(moveset.secondary) : this.noMove(identity);
     }
 
-    return move(idle);
+    return move(stand);
   }
 
   /** What the held directions alone do. */
   private movementChoice({ up, down, left, right }: HeldDirections): () => ActorSequence {
     if (left && right) {
-      return this.reactionMove('heavyKnockdown');
+      return this.bound(heavyKnockdown);
     }
 
     if (up && down) {
-      return left ? this.reactionMove('slidingKnockdown') : this.reactionMove('deathAnimation');
+      return left ? this.bound(slidingKnockdown) : this.bound(deathAnimation);
     }
 
     if (down) {
-      return this.movementMove('heldCrouch');
+      return this.bound(heldCrouch);
     }
 
     if (up) {
-      return left || right ? this.movementMove('runningJump') : this.movementMove('standingJump');
+      return left || right ? this.bound(runningJump) : this.bound(standingJump);
     }
 
-    return left || right ? this.movementMove('walkWhileHeld') : this.movementMove('idle');
+    return left || right ? this.bound(walkWhileHeld) : this.bound(idle);
   }
 
   override readSelection(controls: ControlSource): ActionSelection {

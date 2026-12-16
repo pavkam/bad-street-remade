@@ -59,9 +59,17 @@ test('a range that crosses the wrap of the rows lands wherever either end lands'
   for (let ground = 0; ground < 256; ground++) {
     target.seen.groundRow = ground;
     const ends = [reachOf(-40), reachOf(80)].some((end) =>
-      game.geometry.overlapsEntityInteractionVertically(0, 1, end),
+      game.geometry.overlapsEntityInteractionVertically(
+        game.entities.slot(0),
+        game.entities.slot(1),
+        end,
+      ),
     );
-    const range = game.geometry.overlapsEntityInteractionVertically(0, 1, crossing);
+    const range = game.geometry.overlapsEntityInteractionVertically(
+      game.entities.slot(0),
+      game.entities.slot(1),
+      crossing,
+    );
 
     assert.ok(!ends || range, `row ${String(ground)}: an end lands but the range does not`);
     landed += Number(range);
@@ -107,8 +115,8 @@ test('an odd reach acts like its neighbour to the right: the even one above faci
 
       if (
         game.geometry.overlapsEntityInteractionHorizontally(
-          0,
-          1,
+          game.entities.slot(0),
+          game.entities.slot(1),
           game.actorContext.interactions.probe,
         )
       ) {

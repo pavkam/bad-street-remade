@@ -39,7 +39,7 @@ Each [controller replay](tests/replays/scenarios.mjs) records its starting state
 | Streets 4, 5, 7 and 10 | Start at a saved checkpoint and play the remaining encounters and street transition.                                                                                        |
 | Streets 6, 8 and 9     | Start at a checkpoint. At a recorded frame, mark the spawn schedule complete in both implementations. The player must clear the remaining encounter and scroll to the exit. |
 
-The [ending tapes](tests/replays/ending-routes.mjs) identify each setup and expected arrival frame. Input-only clears from the opening cover streets 4, 5, 6, 7 and 10 (earning their checkpoints), and death-and-continue tapes cover all ten streets, including restarts from checkpoints 1 and 2.
+The [ending tapes](tests/replays/ending-routes.mjs) identify each setup and expected arrival frame. Input-only clears from the opening cover streets 4 to 10 (earning their checkpoints; the clear of street 9 loses one life on purpose), and death-and-continue tapes cover all ten streets, including restarts from checkpoints 1 and 2.
 
 The [coverage matrix](docs/replay-coverage-matrix.md) is generated from the registry and lists every tape and gap; [compatibility results](docs/compatibility.md) state what each recording proves. A separate [street 6 replay](tests/karate-followup.test.mjs) checks a running jump, the karate follow-up and the subsequent checkpoint restart.
 
@@ -79,7 +79,7 @@ The candidate replays the reference inputs and compares its output to the captur
 
 Both play the same fighters, crowds, thrown objects and street openings with the same random numbers and a random input script, while seven random interventions per run hit entities with any impact (lifts, knockbacks, transformations, links) or signal, free their slots in the middle of a script, run their timers out or kill them; every spawn preset and behavior is also killed at several updates.
 
-It prints the first differing update and fields of the first differing scenarios and exits 1 when any differ (about 6,000 scenarios in a couple of minutes). Use it for refactorings of the actors, which must change nothing: `tests/compare-builds.test.mjs` shows that it turns red when a transformed actor stops saving or restoring its artwork.
+It prints the first differing update and fields of the first differing scenarios and exits 1 when any differ (about 6,500 scenarios). Use it for refactorings of the actors, which must change nothing: `tests/compare-builds.test.mjs` shows that it turns red when a transformed actor stops saving or restoring its artwork.
 
 When a change redefines the unit of an entity field (`projectedX` counted in another unit), `--new-unit projectedX=2` divides that field of the new build by 2 before comparing, so the field stays in the comparison and a wrong position still differs.
 
@@ -95,9 +95,9 @@ The provenance is in `docs/removed-actor-routines.md`. The tool prints how many 
 
 For a guided tour of `src/` (how a frame is produced and where each kind of content lives), read the [architecture guide](docs/architecture.md).
 
-[BrowserGame](src/game.ts) owns keyboard events, Canvas and timing, and hands sound to a [Web Audio speaker](src/game/audio/web-audio-speaker.ts). [BadstrGame](src/game/controller.ts) runs the session loop, the clock and key polling; the title menu, the stage loop and the attract demo are separate flows in [src/game/flow](src/game/flow).
+[BrowserGame](src/game.ts) owns keyboard events and timing, [CanvasPresenter](src/canvas-presenter.ts) the Canvas, and hands sound to a [Web Audio speaker](src/game/audio/web-audio-speaker.ts). [BadstrGame](src/game/controller.ts) runs the session loop, the clock and key polling; the title menu, the stage loop and the attract demo are separate flows in [src/game/flow](src/game/flow).
 
-[Session state](src/game/session) holds players, scores, the HUD and the high-score table; the clock and the stage counter are drawn as formatted numbers, the turn passes between a [player ordinal](src/game/session/player-ordinal.ts) pair, and the player's restart point in a street is its `checkpoint`.
+[Session state](src/game/session) holds players, scores, the HUD and the high-score table; the clock and the stage counter are drawn as formatted numbers, the turn is the [player ordinal](src/game/session/player-ordinal.ts) (a player stays in their own record), and the player's restart point in a street is its `checkpoint`.
 
 Every tunable value a designer might change (lives, clock and checkpoint penalties, the time-bonus rounds, menu, table and attract waits) is in [parameters.ts](src/game/parameters.ts), one documented object per subject and pinned by `tests/parameters.test.mjs`; byte wraps and layout geometry stay beside their code.
 
@@ -117,7 +117,7 @@ Each of the five [street panoramas](assets/graphics/panoramas) has a CGA and an 
 
 Where the original repeats the scenery past the drawn art, the camera reads the repeat instead of failing. Both profiles draw into a 320 × 200 picture of palette indices, which the presenter maps to Canvas colours. The [artwork guide](tools/artwork/README.md) explains how to edit or rebuild them and check every scroll phase against DOS.
 
-Removed original routines are listed, with the trace that justified each deletion, in [removed-actor-routines](docs/removed-actor-routines.md). The scene renderer's state lives in [renderer.ts](src/game/rendering/scene/renderer.ts) and is reset per session by [setup.ts](src/game/rendering/scene/setup.ts).
+Removed original routines are listed, with the trace that justified each deletion, in [removed-actor-routines](docs/removed-actor-routines.md). The scene renderer's state lives in [renderer.ts](src/game/rendering/scene/renderer.ts); [setup.ts](src/game/rendering/scene/setup.ts) loads a street's picture and resets its viewport.
 
 The [HUD layout](src/game/ui/hud-layout.ts) positions both player panels, the timer and stamina bars in glyph columns and rows. The [font](src/game/ui/font.ts) names each tile code and maps characters to it.
 

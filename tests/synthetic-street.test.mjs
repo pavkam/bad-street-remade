@@ -11,7 +11,7 @@ import { granny } from '../dist/game/actors/granny/spawn.js';
 import { mafioso } from '../dist/game/actors/mafioso/spawn.js';
 import { sixthStreet } from '../dist/scenarios/street-six.js';
 import { tenthStreet } from '../dist/scenarios/street-ten.js';
-import { runSession } from './adapters/street-game-fixture.mjs';
+import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
 import { activeEncounter } from './adapters/engine-views.mjs';
 
@@ -23,6 +23,7 @@ const syntheticStreet = {
   timeLimitSeconds: 90,
   enemyReach: 64,
   fastMomentum: true,
+  strikes: { family: 'combination', sweep: true },
   scenery: GREY_STOOPS,
   colors: sixthStreet.colors,
 };
@@ -75,17 +76,8 @@ for (const graphics of ['cga', 'ega']) {
         (name, game) => {
           const { session, stage, entities } = game.components;
 
-          if (name === 'menu.ready') {
-            game.keyboard.press('Digit4', '4');
-          }
-
-          if (name === 'stage.setup' && entries === 0) {
-            Object.assign(session.active, {
-              streetId: 11,
-              checkpoint,
-              completion: completionOfByte(250),
-              stageNumber: 10,
-            });
+          if (entries === 0) {
+            enterAuthoredStreet(name, game, { checkpoint });
           }
 
           if (name === 'stage.enter') {

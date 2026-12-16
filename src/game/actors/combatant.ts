@@ -16,7 +16,7 @@ import {
 import { EntityKind } from '../entities/kinds.js';
 import type { ShiftedFrame } from './shared/types.js';
 import { wrapStep } from '../entities/coordinates.js';
-import { PAGE_WIDTH, worldCoordinate, wrapPage } from '../world/projection.js';
+import { PAGE_WIDTH, wrapPage } from '../world/projection.js';
 import {
   type ActionPolicy,
   type ActionSelection,
@@ -45,7 +45,14 @@ const REACH_MARGIN_UNITS = 16;
 
 /** Shared behavior for this actor family. */
 export abstract class CombatantActor extends Actor {
+  /** The blows an enemy of the family is not moved by: the switch below leaves them unanswered. */
+  protected readonly unanswered: readonly Impact[] = [];
+
   override impactResponse(impact: Impact): ActionSelection | undefined {
+    if (this.unanswered.includes(impact)) {
+      return undefined;
+    }
+
     switch (impact) {
       case Impact.Knockdown:
         return this.timeoutResponse();
@@ -141,13 +148,10 @@ export abstract class CombatantActor extends Actor {
     }
   }
 
-  /**
-   * Whether the player is closer than the stage's reach plus a margin; the sum wraps around the
-   * world like every position.
-   */
+  /** Whether the player is closer than the stage's reach plus a margin. */
   isPlayerWithinMarginalReach(): boolean {
     const { enemyReach } = this.game.streets.definition(this.game.session.active.streetId);
-    const threshold = worldCoordinate(enemyReach + REACH_MARGIN_UNITS);
+    const threshold = enemyReach + REACH_MARGIN_UNITS;
 
     return this.horizontalPlayerDistance() < threshold;
   }
@@ -159,6 +163,7 @@ export abstract class CombatantActor extends Actor {
    * page (x wrapped to a byte).
    */
   passesEntryLimit(): boolean {
+    // An actor on the second page is measured from the page's start, not from the world's.
     const pageX = wrapPage(this.state.x);
 
     if (this.state.x >= PAGE_WIDTH) {
@@ -175,19 +180,21 @@ export abstract class CombatantActor extends Actor {
     }
 
     const linked = linkedOf(this.state);
+    // A byte, see `Blow.strikerAnchorX`.
     const ownX = wrapPage(this.state.x);
     const correction =
       linked.seen.facing === Facing.Right
         ? this.state.blow.strikerAnchorX +
           this.state.blow.anchorShift -
-          this.game.geometry.measureNearAnchor(this.slot, pose) -
+          this.game.geometry.measureNearAnchor(this.state, pose) -
           ownX
         : this.state.blow.strikerAnchorX +
           heldArtwork(linked).width -
           this.state.blow.anchorShift -
-          this.game.geometry.measureFarAnchor(this.slot, pose) -
+          this.game.geometry.measureFarAnchor(this.state, pose) -
           ownX;
 
+    // A byte, see `Blow.strikerAnchorX`: a correction past 127 turns into a step the other way.
     this.state.horizontalDelta = wrapStep(this.state.horizontalDelta + correction);
   }
 

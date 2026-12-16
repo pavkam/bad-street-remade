@@ -18,196 +18,193 @@ export function headingOpposesFacing(direction: number, facing: Facing): boolean
   return direction === ActorDirection.Left ? facing === Facing.Right : facing === Facing.Left;
 }
 
-/** Player reactions: being struck, falling, sliding and dying. */
-export class PlayerReactionMoves {
-  constructor(private readonly player: PlayerActor) {}
+// Player reactions: being struck, falling, sliding and dying.
 
-  *heavyKnockdown(): ActorSequence {
-    const move = COMBAT_MOVES.heavyKnockdown;
+export function* heavyKnockdown(player: PlayerActor): ActorSequence {
+  const move = COMBAT_MOVES.heavyKnockdown;
 
-    this.player.setInterruption(Interruption.ByNothing);
-    this.player.face('attacker-direction');
-    this.player.loseStamina(move.healthCost);
+  player.setInterruption(Interruption.ByNothing);
+  player.face('attacker-direction');
+  player.loseStamina(move.healthCost);
 
-    yield* this.player.presentFrames(move.fall);
+  yield* player.presentFrames(move.fall);
 
-    if (this.player.isStaminaDepleted()) {
-      this.player.sound(move.knockdownCue);
+  if (player.isStaminaDepleted()) {
+    player.sound(move.knockdownCue);
 
-      const deathHoldCycles = this.player.countedPasses(move.deathHoldCycles);
-
-      do {
-        yield this.player.presentFrame(move.deathHold);
-      } while (deathHoldCycles.another());
-
-      yield this.player.remove();
-
-      return;
-    }
-
-    const lieDownCycles = this.player.countedPasses(move.lieDownCycles);
+    const deathHoldCycles = player.countedPasses(move.deathHoldCycles);
 
     do {
-      yield this.player.presentFrame(move.lieDown);
-    } while (lieDownCycles.another());
+      yield player.presentFrame(move.deathHold);
+    } while (deathHoldCycles.another());
 
-    yield this.player.refresh();
+    yield player.remove();
+
+    return;
   }
 
-  *spinningHitReaction(): ActorSequence {
-    const move = COMBAT_MOVES.spinningHitReaction;
+  const lieDownCycles = player.countedPasses(move.lieDownCycles);
 
-    this.player.restoreMusicAfterImpactSound();
-    this.player.setInterruption(Interruption.ByNothing);
-    this.player.face('backward');
-    this.player.alignLinkedAnchor(move.alignPose);
-    yield this.player.presentFrame(move.struck);
-    yield this.player.presentFrame(move.opening);
+  do {
+    yield player.presentFrame(move.lieDown);
+  } while (lieDownCycles.another());
 
-    for (const turn of move.turns) {
-      this.player.face('forward');
-      yield this.player.presentFrame(turn.front);
-      this.player.face('backward');
+  yield player.refresh();
+}
 
-      yield* this.player.presentFrames(turn.back);
-    }
+export function* spinningHitReaction(player: PlayerActor): ActorSequence {
+  const move = COMBAT_MOVES.spinningHitReaction;
 
-    yield this.player.presentFrame(move.falling);
-    this.player.sound(move.hitCue);
-    this.player.loseStamina(this.selectInteractionDamage());
-    yield this.player.presentFrame(move.fallen);
+  player.restoreMusicAfterImpactSound();
+  player.setInterruption(Interruption.ByNothing);
+  player.face('backward');
+  player.alignLinkedAnchor(move.alignPose);
+  yield player.presentFrame(move.struck);
+  yield player.presentFrame(move.opening);
+
+  for (const turn of move.turns) {
+    player.face('forward');
+    yield player.presentFrame(turn.front);
+    player.face('backward');
+
+    yield* player.presentFrames(turn.back);
+  }
+
+  yield player.presentFrame(move.falling);
+  player.sound(move.hitCue);
+  player.loseStamina(selectInteractionDamage(player));
+  yield player.presentFrame(move.fallen);
+
+  do {
+    yield player.presentFrame(move.getUp);
+  } while (player.commandUnchanged());
+
+  yield player.refresh();
+}
+
+export function* impactReaction(player: PlayerActor): ActorSequence {
+  const move = COMBAT_MOVES.impactReaction;
+
+  player.restoreMusicAfterImpactSound();
+  player.setInterruption(Interruption.ByNothing);
+  player.alignLinkedAnchor(move.alignPose);
+  yield player.presentFrame(move.struck);
+  player.sound(move.hitCue);
+  player.loseStamina(selectInteractionDamage(player));
+  yield player.presentFrame(move.fallen);
+
+  do {
+    yield player.presentFrame(move.getUp);
+  } while (player.commandUnchanged());
+
+  yield player.refresh();
+}
+
+export function* deathAnimation(player: PlayerActor): ActorSequence {
+  const move = COMBAT_MOVES.deathAnimation;
+
+  player.restoreMusicAfterImpactSound();
+  player.setInterruption(Interruption.ByNothing);
+
+  yield* player.presentFrames(move.fall);
+
+  player.sound(move.knockdownCue);
+
+  const lieDownCycles = player.countedPasses(move.lieDownCycles);
+
+  do {
+    yield player.presentFrame(move.lieDown);
+  } while (lieDownCycles.another());
+
+  yield player.remove();
+}
+
+/** Holds the ready pose until the command changes, then hands control back to the player. */
+export function* settle(player: PlayerActor, pose: ActorFrame): ActorSequence {
+  do {
+    player.state.linkedState = LinkedState.Released;
+    yield player.presentFrame(pose);
+  } while (player.commandUnchanged());
+
+  yield player.refresh();
+}
+
+export function* slidingKnockdown(player: PlayerActor): ActorSequence {
+  const move = moves.slidingKnockdown;
+
+  player.setInterruption(Interruption.ByNothing);
+  player.face('attacker');
+
+  yield* player.presentFrames(move.slide);
+
+  player.loseStamina(move.healthCost);
+
+  if (player.isStaminaDepleted()) {
+    player.sound(move.knockdownCue);
+
+    const deathHoldCycles = player.countedPasses(move.deathHoldCycles);
 
     do {
-      yield this.player.presentFrame(move.getUp);
-    } while (this.player.commandUnchanged());
+      yield player.presentFrame(move.deathPose);
+    } while (deathHoldCycles.another());
 
-    yield this.player.refresh();
+    yield player.remove();
+
+    return;
   }
 
-  *impactReaction(): ActorSequence {
-    const move = COMBAT_MOVES.impactReaction;
+  yield* player.presentFrames(move.getUp);
 
-    this.player.restoreMusicAfterImpactSound();
-    this.player.setInterruption(Interruption.ByNothing);
-    this.player.alignLinkedAnchor(move.alignPose);
-    yield this.player.presentFrame(move.struck);
-    this.player.sound(move.hitCue);
-    this.player.loseStamina(this.selectInteractionDamage());
-    yield this.player.presentFrame(move.fallen);
+  yield player.refresh();
+}
 
-    do {
-      yield this.player.presentFrame(move.getUp);
-    } while (this.player.commandUnchanged());
+function selectInteractionDamage(player: PlayerActor): number {
+  const struckBy = player.state.blow.by;
 
-    yield this.player.refresh();
+  // Every damage read follows a strike, which sets struckBy (the only caller of requestImpact is
+  // Actor.strike); the original would have read the first hit's damage here.
+  if (struckBy === undefined) {
+    throw new RangeError('The player has not been struck by a hit');
   }
 
-  *deathAnimation(): ActorSequence {
-    const move = COMBAT_MOVES.deathAnimation;
+  return struckBy.damage;
+}
 
-    this.player.restoreMusicAfterImpactSound();
-    this.player.setInterruption(Interruption.ByNothing);
-
-    yield* this.player.presentFrames(move.fall);
-
-    this.player.sound(move.knockdownCue);
-
-    const lieDownCycles = this.player.countedPasses(move.lieDownCycles);
-
-    do {
-      yield this.player.presentFrame(move.lieDown);
-    } while (lieDownCycles.another());
-
-    yield this.player.remove();
+/** The actor the player is attacking; a player that has attacked no one has none. */
+function targetOf(entity: Entity): Entity {
+  if (entity.target === undefined) {
+    throw new RangeError('The player has no target');
   }
 
-  /** Holds the ready pose until the command changes, then hands control back to the player. */
-  *settle(pose: ActorFrame): ActorSequence {
-    do {
-      this.player.state.linkedState = LinkedState.Released;
-      yield this.player.presentFrame(pose);
-    } while (this.player.commandUnchanged());
+  return entity.target;
+}
 
-    yield this.player.refresh();
+export function targetRoleIsFatty(player: PlayerActor): boolean {
+  return targetOf(player.state).role === EntityKind.Fatty;
+}
+
+/** Whether the player's current target is the bulldog. */
+export function playerTargetIsBulldog(player: PlayerActor): boolean {
+  return targetOf(player.game.entities.player).role === EntityKind.Bulldog;
+}
+
+export function compareFacingAdjustedPlayerCommand(player: PlayerActor): boolean {
+  const identity = player.control.lastSelection?.identity;
+  const current = player.readSelection(player.services.controls).identity;
+
+  if (identity?.kind !== 'input') {
+    return sameIdentity(current, identity);
   }
 
-  *slidingKnockdown(): ActorSequence {
-    const move = moves.slidingKnockdown;
+  let expected = identity.buttons;
 
-    this.player.setInterruption(Interruption.ByNothing);
-    this.player.face('attacker');
+  if (expected.attack) {
+    const reversed = headingOpposesFacing(player.state.direction, player.state.facing);
 
-    yield* this.player.presentFrames(move.slide);
-
-    this.player.loseStamina(move.healthCost);
-
-    if (this.player.isStaminaDepleted()) {
-      this.player.sound(move.knockdownCue);
-
-      const deathHoldCycles = this.player.countedPasses(move.deathHoldCycles);
-
-      do {
-        yield this.player.presentFrame(move.deathPose);
-      } while (deathHoldCycles.another());
-
-      yield this.player.remove();
-
-      return;
+    if (reversed && expected.horizontal) {
+      expected = expected.mirrored();
     }
-
-    yield* this.player.presentFrames(move.getUp);
-
-    yield this.player.refresh();
   }
 
-  selectInteractionDamage(): number {
-    const struckBy = this.player.state.blow.by;
-
-    // Every damage read follows a strike, which sets struckBy (the only caller of requestImpact is
-    // Actor.strike); the original would have read the first hit's damage here.
-    if (struckBy === undefined) {
-      throw new RangeError('The player has not been struck by a hit');
-    }
-
-    return struckBy.damage;
-  }
-
-  /** The actor the player is attacking; a player that has attacked no one has none. */
-  private targetOf(player: Entity): Entity {
-    if (player.target === undefined) {
-      throw new RangeError('The player has no target');
-    }
-
-    return player.target;
-  }
-
-  targetRoleIsFatty(): boolean {
-    return this.targetOf(this.player.state).role === EntityKind.Fatty;
-  }
-
-  /** Whether the player's current target is the bulldog. */
-  playerTargetIsBulldog(): boolean {
-    return this.targetOf(this.player.game.entities.player).role === EntityKind.Bulldog;
-  }
-
-  compareFacingAdjustedPlayerCommand(): boolean {
-    const identity = this.player.control.lastSelection?.identity;
-    const current = this.player.readSelection(this.player.services.controls).identity;
-
-    if (identity?.kind !== 'input') {
-      return sameIdentity(current, identity);
-    }
-
-    let expected = identity.buttons;
-
-    if (expected.attack) {
-      const reversed = headingOpposesFacing(this.player.state.direction, this.player.state.facing);
-
-      if (reversed && expected.horizontal) {
-        expected = expected.mirrored();
-      }
-    }
-
-    return current.kind === 'input' && current.buttons.equals(expected);
-  }
+  return current.kind === 'input' && current.buttons.equals(expected);
 }

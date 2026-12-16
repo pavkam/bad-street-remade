@@ -224,7 +224,7 @@ export class ScorePlayer {
     }
   }
 
-  advanceStep(): void {
+  private advanceStep(): void {
     const cue = this.current;
 
     if (cue === SoundCueId.Silence) {
@@ -326,7 +326,10 @@ export class ScorePlayer {
    * they take turns. Silences the speaker when neither does. Gives the voice that played and its
    * frequency.
    */
-  refreshSpeaker(speaker: GameSpeaker): { voice: number | null; frequencyHz: number | null } {
+  private refreshSpeaker(speaker: GameSpeaker): {
+    voice: number | null;
+    frequencyHz: number | null;
+  } {
     // The inner part advances in the score but never drives a speaker refresh.
     // Both outer envelopes refresh before the alternating choice is made.
     const firstHz = this.firstEnvelope.offer(this.signals[OUTER_VOICES.first]);

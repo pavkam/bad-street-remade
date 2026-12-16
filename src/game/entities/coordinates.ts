@@ -1,4 +1,4 @@
-import { asSigned, BYTE_MASK } from '../encoding.js';
+import { BYTE_MASK } from '../encoding.js';
 
 /*
  * The wrap rules of positions. A position quantity (a pose anchor, an artwork width, a projected
@@ -26,6 +26,9 @@ export function fromFractions(fractions: number): number {
   return fractions / FRACTIONS_PER_UNIT;
 }
 
+/** The first stored value that stands for a negative step. */
+const HIGH_BIT = 0x80;
+
 /**
  * A pending horizontal step (`horizontalDelta`) in world units: a whole number from -128 to 127.
  * Successive nudges and anchor corrections add to it and it wraps past either end (a step of 127
@@ -33,7 +36,9 @@ export function fromFractions(fractions: number): number {
  * step, except that a negative step moves one unit less far (see `pendingStepDistance`).
  */
 export function wrapStep(value: number): number {
-  return asSigned(value & BYTE_MASK);
+  const stored = value & BYTE_MASK;
+
+  return stored >= HIGH_BIT ? stored - (BYTE_MASK + 1) : stored;
 }
 
 /**

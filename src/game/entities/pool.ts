@@ -5,6 +5,7 @@ import { ActorDirection, BoundaryMode, Facing, type MotionUpdates } from './moti
 import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS, PLAYER_SLOT } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
 import { GameParameters } from '../parameters.js';
+import { standingRow } from '../world/playfield.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
 import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
 
@@ -46,7 +47,12 @@ export interface Blow {
    * when the hit asks for no alignment. A new record shifts by 0.
    */
   anchorShift: number | undefined;
-  /** The attacker's place on its page when it struck, kept level with the street as it scrolls. */
+  /**
+   * The attacker's place on its page when it struck, kept level with the street as it scrolls. Like
+   * the pending step (`horizontalDelta`) it is one byte, as in the original: a blow struck from the
+   * second page lines its victim up by the place on the page, and an anchor correction past 127
+   * world units in either direction becomes a step the other way (a short walk, not a long one).
+   */
   strikerAnchorX: number;
   /** The heading of the attacker that struck the actor (or, for the player, the side the opponent is on). */
   direction: ActorDirection;
@@ -89,17 +95,6 @@ export interface Timeout {
   passed: boolean;
 }
 
-/** One band of the picture's height: the distance the prop's anchor and the first owner cell differ by. */
-export const LANE_BAND_HEIGHT = 42;
-/** The street line: the row an actor standing on the street has its feet on. */
-export const STREET_LINE_ROW = 227;
-
-/** The floor row: where an actor whose artwork variant has no height lane stands and starts. */
-export const FLOOR_ROW = 236;
-
-/** The rows the vertical motion phase (0 to 3) moves an actor by. */
-export const VERTICAL_MOTION_STEPS = [18, 14, 10, 6] as const;
-
 /** The artwork an actor holds; an actor in a free slot has none and cannot be measured. */
 export function heldArtwork(actor: Entity): AssetVariantDefinition {
   if (actor.artwork === undefined) {
@@ -108,25 +103,6 @@ export function heldArtwork(actor: Entity): AssetVariantDefinition {
 
   return actor.artwork;
 }
-
-export type SlotSearch =
-  | {
-      found: true;
-      slot: number;
-    }
-  | {
-      found: false;
-    };
-type SpawnCapacity =
-  | {
-      available: true;
-      slot: number;
-      occupiedAssets: number;
-    }
-  | {
-      available: false;
-      occupiedAssets: number;
-    };
 
 /** Everything the game knows about one on-screen actor: the pool holds five of them. */
 export interface Entity {
@@ -278,11 +254,11 @@ export class EntityPool {
   }));
 
   /** Updates left until the next timeout step (`GameParameters.entities.timeoutStepUpdates`). */
-  timeoutPrescaler: number = GameParameters.entities.timeoutStepUpdates;
+  private timeoutPrescaler: number = GameParameters.entities.timeoutStepUpdates;
 
   /** The row an actor holding `artwork` stands on: the street line less what its picture hangs above it, or the floor line. */
   groundRowOf(artwork: AssetVariantDefinition): number {
-    return artwork.hangsAbove === undefined ? FLOOR_ROW : STREET_LINE_ROW - artwork.hangsAbove;
+    return standingRow(artwork.hangsAbove);
   }
 
   /**
@@ -348,15 +324,15 @@ export class EntityPool {
     entity.artwork = undefined;
   }
 
-  /** An unused role marks a free slot. The original search includes slot zero. */
-  findFreeEntitySlot(): SlotSearch {
+  /** The highest free slot (an unused role), the launch's search; the original search includes slot zero. */
+  findFreeEntity(): Entity | undefined {
     for (const entity of this.allSlots()) {
       if (entity.role === undefined) {
-        return { found: true, slot: entity.slot };
+        return entity;
       }
     }
 
-    return { found: false };
+    return undefined;
   }
 
   /** Decrement inactive-opponent timeouts every `timeoutStepUpdates`th pass; a null timer is disabled. */
@@ -410,29 +386,21 @@ export class EntityPool {
   }
 
   /**
-   * A new actor needs a free slot, and at most MAX_SHARED_ASSET_OWNERS actors may hold shared
-   * artwork at once. Slots are counted from the last and the free slot is the first, so spawned
-   * actors fill the pool from the front while artwork conflicts are scanned from the back.
+   * The entity a new actor takes: the first free one, unless MAX_SHARED_ASSET_OWNERS actors already
+   * hold shared artwork. Spawned actors fill the pool from the front (the lowest free slot) while
+   * artwork conflicts are scanned from the back.
    */
-  checkSpawnCapacityAndFindSlot(): SpawnCapacity {
-    let occupiedAssets = 0;
+  findSpawnEntity(): Entity | undefined {
+    let owners = 0;
 
     for (const entity of this.allSlots()) {
       if (entity.artwork?.shared === true) {
-        occupiedAssets++;
+        owners++;
       }
     }
 
-    if (occupiedAssets >= MAX_SHARED_ASSET_OWNERS) {
-      return { available: false, occupiedAssets };
-    }
-
-    for (let slot = 0; slot < ENTITY_CAPACITY; slot++) {
-      if (this.slot(slot).role === undefined) {
-        return { available: true, slot, occupiedAssets };
-      }
-    }
-
-    return { available: false, occupiedAssets };
+    return owners >= MAX_SHARED_ASSET_OWNERS
+      ? undefined
+      : this.items.find((entity) => entity.role === undefined);
   }
 }

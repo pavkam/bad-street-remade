@@ -11,6 +11,16 @@ export type StreetCheckpoint = (typeof STREET_CHECKPOINTS)[number];
 
 export type ScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';
 
+/** The strikes of a stage: the attack and the forward-plus-attack of a family of the player's moves. */
+export type StrikeFamily = 'combination' | 'repeated' | 'rising' | 'heldLinked' | 'jumpKick';
+
+/** What the player's attack buttons do on a street. */
+export interface StreetStrikes {
+  readonly family: StrikeFamily;
+  /** Whether the street lets the player sweep (the attack button with left held). */
+  readonly sweep: boolean;
+}
+
 export interface StreetDefinition {
   readonly id: number;
   readonly nextId: number;
@@ -22,6 +32,11 @@ export interface StreetDefinition {
    * 3 an update instead of 2), so a running jump carries less far. It does not touch enemies.
    */
   readonly fastMomentum: boolean;
+  /**
+   * The strikes the player has here; undefined on a street where the attack buttons only recover
+   * or react (the startup street). Stated on every street, so that one cannot be left out by mistake.
+   */
+  readonly strikes: StreetStrikes | undefined;
   /** The picture it draws, how far it scrolls and where it restarts. */
   readonly scenery: StreetScenery;
   readonly colors: StreetPalette;
