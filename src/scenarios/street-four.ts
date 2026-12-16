@@ -1,10 +1,10 @@
 import { bulldog } from '../game/actors/bulldog/spawn.js';
 import { BRICK_SHOPFRONTS } from './sceneries.js';
-import { fatty } from '../game/actors/fatty/spawn.js';
+import { fatty } from '../game/actors/fatty/fatty.js';
 import { gorilla } from '../game/actors/gorilla/spawn.js';
 import { granny } from '../game/actors/granny/spawn.js';
 import { karateGuy } from '../game/actors/karate/spawn.js';
-import { mafioso } from '../game/actors/mafioso/spawn.js';
+import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
@@ -59,7 +59,7 @@ const landmarks = {
 } as const satisfies Record<string, StreetLandmark>;
 
 const opening: Stretch = function* (scene) {
-  yield scene.spawn(mafioso, 'Opening rush', rushFromLeft);
+  yield scene.spawn(mafioso.cast, 'Opening rush', rushFromLeft);
   yield scene.spawn(gorilla, 'Opening gorilla');
   yield* arriveAt(scene, landmarks.grannyAndGorilla);
   yield scene.spawn(granny, 'Granny', fromRight);
@@ -94,35 +94,35 @@ const secondEncounter: Stretch = function* (scene) {
   yield scene.spawn(bulldog, 'Bulldog');
   yield scene.spawn(granny, 'Granny with bulldog', fromLeft);
   yield* arriveAt(scene, landmarks.marginMafioso);
-  yield scene.spawn(mafioso, 'Margin mafioso', marginFromRight);
+  yield scene.spawn(mafioso.cast, 'Margin mafioso', marginFromRight);
   do {
-    yield scene.spawn(mafioso, 'Mafioso wave', rushFromRight);
+    yield scene.spawn(mafioso.cast, 'Mafioso wave', rushFromRight);
   } while (yield scene.repeatThrough(landmarks.bulldogAndSlowMafioso));
 
   scene.triggerEnemyTimeouts();
   yield scene.spawn(bulldog, 'Bulldog with slow mafioso');
-  yield scene.spawn(mafioso, 'Slow mafioso', slowFromRight);
+  yield scene.spawn(mafioso.cast, 'Slow mafioso', slowFromRight);
   yield* arriveAt(scene, landmarks.fattyFight);
   scene.pauseScrolling();
   yield scene.spawn(gorilla, 'Gorilla beside the fatty');
-  yield scene.spawn(fatty, 'Fatty checkpoint guard');
-  yield scene.waitForEnemies(fatty, 'Clear the fatty');
+  yield scene.spawn(fatty.cast, 'Fatty checkpoint guard');
+  yield scene.waitForEnemies(fatty.cast, 'Clear the fatty');
   scene.resumeAtNextCheckpoint();
 };
 
 const finalEncounter: Stretch = function* (scene) {
   yield scene.spawn(scalper, 'Final scalper');
-  yield scene.spawn(mafioso, 'Final rush', rushFromRight);
+  yield scene.spawn(mafioso.cast, 'Final rush', rushFromRight);
   yield scene.waitPast(landmarks.finalGranny);
   yield scene.spawn(granny, 'Final granny', fromRight);
   yield scene.waitPast(landmarks.slowMafiosoWave);
   do {
-    yield scene.spawn(mafioso, 'Slow mafioso wave', slowFromRight);
+    yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
   } while (yield scene.repeatThrough(landmarks.finalMarginMafioso));
 
-  yield scene.spawn(mafioso, 'Final margin mafioso', marginFromRight);
+  yield scene.spawn(mafioso.cast, 'Final margin mafioso', marginFromRight);
   yield scene.waitPast(landmarks.finalFatty);
-  yield scene.spawn(fatty, 'Final fatty');
+  yield scene.spawn(fatty.cast, 'Final fatty');
 };
 
 export function* playFourthStreet(

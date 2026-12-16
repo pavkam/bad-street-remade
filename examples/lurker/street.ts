@@ -1,7 +1,7 @@
 // A street of its own, written from docs/authoring-streets.md: the brick rowhouses' picture and
 // restart points, a palette of its own, a ninety-second limit, and the Lurker (lurker.ts) as its
 // cast. Where it stands in the order is the caller's: a test puts it eleventh, the page first.
-import { mafioso } from 'badstr/game/actors/mafioso/spawn.js';
+import { mafioso } from 'badstr/game/actors/mafioso/mafioso.js';
 import type { ActorFamily } from 'badstr/game/actors/families.js';
 import type { EnemyCast } from 'badstr/game/entities/entry.js';
 import { Ink } from 'badstr/game/rendering/palette.js';
@@ -71,7 +71,7 @@ export function lurkerStreetScenario(
     yield scene.spawn(lurker, 'Lone lurker', fromRight);
     yield* arriveAt(scene, landmarks.first);
     yield scene.spawn(lurker, 'First lurker', fromRight);
-    yield scene.spawn(mafioso, 'Escort', rushFromRight);
+    yield scene.spawn(mafioso.cast, 'Escort', rushFromRight);
     yield* arriveAt(scene, landmarks.second);
     yield scene.spawn(lurker, 'Second pair lurker', fromRight);
     yield* arriveAt(scene, landmarks.restartFight);
@@ -83,7 +83,7 @@ export function lurkerStreetScenario(
 
   const secondEncounter: Stretch = function* (scene) {
     yield scene.spawn(lurker, 'Late lurker', fromRight);
-    yield scene.spawn(mafioso, 'Late mafioso', rushFromRight);
+    yield scene.spawn(mafioso.cast, 'Late mafioso', rushFromRight);
     yield* arriveAt(scene, landmarks.last);
     yield scene.spawn(lurker, 'Last lurker', fromRight);
   };

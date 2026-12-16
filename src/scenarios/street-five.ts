@@ -1,9 +1,9 @@
 import { basketBaller } from '../game/actors/basket-baller/spawn.js';
 import { POSTER_WALLS } from './sceneries.js';
 import { bulldog } from '../game/actors/bulldog/spawn.js';
-import { fatty } from '../game/actors/fatty/spawn.js';
+import { fatty } from '../game/actors/fatty/fatty.js';
 import { granny } from '../game/actors/granny/spawn.js';
-import { mafioso } from '../game/actors/mafioso/spawn.js';
+import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { motorcyclist } from '../game/actors/motorcyclist/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
@@ -44,18 +44,18 @@ const landmarks = {
 } as const satisfies Record<string, StreetLandmark>;
 
 const opening: Stretch = function* (scene) {
-  yield scene.spawn(fatty, 'Opening fatty');
-  yield scene.spawn(mafioso, 'Opening mafioso', slowFromRight);
+  yield scene.spawn(fatty.cast, 'Opening fatty');
+  yield scene.spawn(mafioso.cast, 'Opening mafioso', slowFromRight);
   yield scene.waitPast(landmarks.slowMafiosoWave);
-  scene.triggerEnemyTimeouts(mafioso, fromRight);
+  scene.triggerEnemyTimeouts(mafioso.cast, fromRight);
   do {
-    yield scene.spawn(mafioso, 'Slow mafioso wave', slowFromRight);
+    yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
   } while (yield scene.repeatThrough(landmarks.mafiosoCheckpointFight));
 
   scene.pauseScrolling();
-  yield scene.spawn(mafioso, 'First checkpoint mafioso', repeatedFromRight);
-  yield scene.spawn(mafioso, 'Second checkpoint mafioso', repeatedFromRight);
-  yield scene.waitForEnemies(mafioso, 'Clear the mafiosi', fromRight);
+  yield scene.spawn(mafioso.cast, 'First checkpoint mafioso', repeatedFromRight);
+  yield scene.spawn(mafioso.cast, 'Second checkpoint mafioso', repeatedFromRight);
+  yield scene.waitForEnemies(mafioso.cast, 'Clear the mafiosi', fromRight);
   // The scalper arrives after scrolling resumes, and only then is the checkpoint earned.
   scene.resumeScrolling();
   yield scene.spawn(scalper, 'Checkpoint scalper');
@@ -65,13 +65,13 @@ const opening: Stretch = function* (scene) {
 const secondEncounter: Stretch = function* (scene) {
   yield scene.spawn(granny, 'Checkpoint granny', fromLeft);
   do {
-    yield scene.spawn(mafioso, 'Slow mafioso wave', slowFromRight);
+    yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
   } while (yield scene.repeatThrough(landmarks.bulldogAndRepeatedMafiosi));
 
   scene.triggerEnemyTimeouts();
   yield scene.spawn(bulldog, 'Bulldog');
   do {
-    yield scene.spawn(mafioso, 'Repeated mafioso wave', repeatedFromRight);
+    yield scene.spawn(mafioso.cast, 'Repeated mafioso wave', repeatedFromRight);
   } while (yield scene.repeatThrough(landmarks.basketBallerFight));
 
   yield* fightCheckpointGuard(scene, basketBaller, {
@@ -88,7 +88,7 @@ const secondEncounter: Stretch = function* (scene) {
 const finalEncounter: Stretch = function* (scene) {
   yield scene.spawn(granny, 'Final granny', fromLeft);
   do {
-    yield scene.spawn(mafioso, 'Slow mafioso wave', slowFromRight);
+    yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
   } while (yield scene.repeatThrough(landmarks.motorcyclistFinale));
 
   scene.triggerEnemyTimeouts();

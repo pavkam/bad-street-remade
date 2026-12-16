@@ -8,7 +8,7 @@ import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 import { STREET_DEFINITIONS } from './adapters/shipped.mjs';
 import { GameComponents } from '../dist/game/components.js';
 import { granny } from '../dist/game/actors/granny/spawn.js';
-import { mafioso } from '../dist/game/actors/mafioso/spawn.js';
+import { mafioso } from '../dist/game/actors/mafioso/mafioso.js';
 import { sixthStreet } from '../dist/scenarios/street-six.js';
 import { tenthStreet } from '../dist/scenarios/street-ten.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
@@ -30,11 +30,11 @@ const syntheticStreet = {
 
 function* playSyntheticStreet(scene) {
   yield scene.spawnPlayer('Enter the synthetic street');
-  yield scene.spawn(mafioso, 'Margin mafioso', {
+  yield scene.spawn(mafioso.cast, 'Margin mafioso', {
     from: 'right',
     behavior: SpawnBehavior.MarginApproach,
   });
-  yield scene.spawn(mafioso, 'Rushing mafioso', {
+  yield scene.spawn(mafioso.cast, 'Rushing mafioso', {
     from: 'left',
     behavior: SpawnBehavior.FastApproach,
   });
