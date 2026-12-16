@@ -1,4 +1,4 @@
-import { DECIMAL_BASE } from '../encoding.js';
+import { DECIMAL_BASE } from '../ui/font.js';
 
 /**
  * A player's score: whole points, 0 to 999,999 (six decimal places on the panel).

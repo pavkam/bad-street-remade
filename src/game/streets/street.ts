@@ -1,4 +1,4 @@
-import { DECIMAL_BASE } from '../encoding.js';
+import { DECIMAL_BASE } from '../ui/font.js';
 import type { ScriptSequence } from '../scripting.js';
 import { hudLayout } from '../ui/hud-layout.js';
 import type { EncounterScene } from './encounter.js';
