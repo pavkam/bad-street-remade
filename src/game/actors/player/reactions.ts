@@ -3,16 +3,13 @@ import { moves } from './moves.js';
 import { Interruption, LinkedState, sameIdentity } from '../action.js';
 import { ActorDirection, Facing } from '../../entities/motion-rules.js';
 import type { ActorFrame, ActorSequence } from '../actor.js';
-import { EntityKind } from '../../entities/kinds.js';
 import type { Entity } from '../../entities/pool.js';
 import type { PlayerActor } from './actor.js';
 
 /**
  * Whether the player's heading and facing disagree, which swaps the left and right controls of a
- * held attack command. A heading to the left (direction byte 255, negative)
- * disagrees with facing right; any other heading (0, right) is compared with the facing byte itself
- * (right 0, left 1), so a heading to the right disagrees with facing left. The original never
- * compares with 255 there: the heading byte is 0 or 255, so the left case is the first branch.
+ * held attack command: a heading to the left disagrees with facing right, a heading to the right
+ * with facing left.
  */
 export function headingOpposesFacing(direction: number, facing: Facing): boolean {
   return direction === ActorDirection.Left ? facing === Facing.Right : facing === Facing.Left;
@@ -179,13 +176,23 @@ function targetOf(entity: Entity): Entity {
   return entity.target;
 }
 
-export function targetRoleIsFatty(player: PlayerActor): boolean {
-  return targetOf(player.state).role === EntityKind.Fatty;
+/** A flag of the target's actor; a target whose place has been freed in the meantime has none. */
+function flagOf(
+  target: Entity,
+  player: PlayerActor,
+  flag: 'tooHeavyToLift' | 'answersHoldWithBubble',
+): boolean {
+  return target.role !== undefined && player.game.actors.of(target)[flag];
 }
 
-/** Whether the player's current target is the bulldog. */
-export function playerTargetIsBulldog(player: PlayerActor): boolean {
-  return targetOf(player.game.entities.player).role === EntityKind.Bulldog;
+/** Whether the player's target is too heavy to lift (the kind's `tooHeavyToLift`). */
+export function targetIsTooHeavy(player: PlayerActor): boolean {
+  return flagOf(targetOf(player.state), player, 'tooHeavyToLift');
+}
+
+/** Whether the player's target answers being held with a bubble (the kind's `answersHoldWithBubble`). */
+export function targetIsGentle(player: PlayerActor): boolean {
+  return flagOf(targetOf(player.game.entities.player), player, 'answersHoldWithBubble');
 }
 
 export function compareFacingAdjustedPlayerCommand(player: PlayerActor): boolean {

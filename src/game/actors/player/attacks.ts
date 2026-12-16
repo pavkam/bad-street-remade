@@ -4,9 +4,9 @@ import type { ActorSequence } from '../actor.js';
 import { descendFromKick, riseForKick, swing } from './movement.js';
 import {
   compareFacingAdjustedPlayerCommand,
-  playerTargetIsBulldog,
   settle,
-  targetRoleIsFatty,
+  targetIsGentle,
+  targetIsTooHeavy,
 } from './reactions.js';
 import type { PlayerActor } from './actor.js';
 
@@ -34,7 +34,7 @@ export function* forwardThrow(player: PlayerActor): ActorSequence {
     return;
   }
 
-  if (playerTargetIsBulldog(player)) {
+  if (targetIsGentle(player)) {
     player.launch(move.dogBubble);
   }
 
@@ -82,14 +82,8 @@ export function* raisedStrike(player: PlayerActor): ActorSequence {
   if (player.strike(move.hit)) {
     yield* player.playSteps(move.follow);
 
-    if (targetRoleIsFatty(player)) {
-      yield player.presentFrame(move.fattyStrain);
-      player.loseStamina(move.fattyHealthCost);
-      player.sound(move.fattyHurtCue);
-
-      yield* player.presentFrames(move.fattyCollapse);
-
-      yield player.refresh();
+    if (targetIsTooHeavy(player)) {
+      yield* collapseUnderWeight(player, move.tooHeavy);
 
       return;
     }
@@ -270,8 +264,8 @@ export function* heldLinkedStrike(player: PlayerActor): ActorSequence {
     player.nudge(move.liftShift);
     player.setInterruption(Interruption.ByAnything);
 
-    if (targetRoleIsFatty(player)) {
-      yield* strainAgainstFatty(player, move);
+    if (targetIsTooHeavy(player)) {
+      yield* collapseUnderWeight(player, move.tooHeavy);
 
       return;
     }
@@ -282,16 +276,16 @@ export function* heldLinkedStrike(player: PlayerActor): ActorSequence {
   yield* settle(player, move.settle);
 }
 
-/** A fatty is too heavy to lift: the strain costs the player health and he collapses. */
-function* strainAgainstFatty(
+/** A victim too heavy to lift: the strain costs the player health and he collapses. */
+function* collapseUnderWeight(
   player: PlayerActor,
-  move: typeof moves.heldLinkedStrike,
+  tooHeavy: typeof moves.raisedStrike.tooHeavy,
 ): ActorSequence {
-  yield player.presentFrame(move.fattyStrain);
-  player.loseStamina(move.fattyHealthCost);
-  player.sound(move.fattyHurtCue);
+  yield player.presentFrame(tooHeavy.strain);
+  player.loseStamina(tooHeavy.healthCost);
+  player.sound(tooHeavy.hurtCue);
 
-  yield* player.presentFrames(move.fattyCollapse);
+  yield* player.presentFrames(tooHeavy.collapse);
 
   yield player.refresh();
 }

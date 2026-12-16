@@ -12,7 +12,7 @@ import { composePicture } from './compose.js';
 import { EDGE_MASK } from './edge-mask.js';
 import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
 
-import type { BackgroundWorld } from '../../world/background.js';
+import type { BackgroundWorld } from './background.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { RenderPreparation } from './render-preparation.js';
 import type { SceneRenderer } from './renderer.js';

@@ -32,7 +32,7 @@ export class HighScoreTable {
     name,
   }));
 
-  /** The best score, which the HUD shows beside the players' scores. */
+  /** The best score, which the HUD shows beside the players' scores (the first row: rows are kept best first). */
   get leader(): HighScoreEntry {
     return requiredAt(this.rows, 0);
   }
