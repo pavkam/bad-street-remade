@@ -5,16 +5,18 @@ import { EntityKind } from '../dist/game/entities/kinds.js';
 import { ScriptSignal } from '../dist/game/scripting.js';
 
 /**
- * An author's tool (see docs/authoring-streets.md): a development-time check of a street's encounter against the three limits an author cannot see in
- * the script, in the order the engine tests them when it spawns: at most two actors may hold shared
- * artwork at once (every enemy and the speech bubble do), the five entity slots (the player takes
- * one), and the artwork budget (the motorcyclist's picture covers the whole field, so it fits only
- * beside nobody). The game plays no part in it and its behaviour is unchanged: when a limit is hit the engine retries the spawn on the next update, or
- * skips it in a repeating wave, and this check says which spawns that happens to.
+ * An author's tool (see docs/authoring-streets.md): a development-time check of a street's
+ * encounter against the three limits an author cannot see in the script, in the order the engine
+ * tests them when it spawns: at most two actors may hold shared artwork at once (every enemy and
+ * the speech bubble do), the five entity slots (the player takes one), and the artwork budget (the
+ * motorcyclist's picture covers the whole field, so it fits only beside nobody). The game plays no
+ * part in it and its behaviour is unchanged: when a limit is hit the engine retries the spawn on
+ * the next update, or skips it in a repeating wave, and this check says which spawns that happens
+ * to.
  *
  * The script is run against a recording scene. A wave is a run of spawns with no wait, repeat or
- * timeout between them; it starts empty apart from the player. That under-reports: actors left alive by
- * an earlier wave are not counted, because only play knows when they leave.
+ * timeout between them; it starts empty apart from the player. That under-reports: actors left
+ * alive by an earlier wave are not counted, because only play knows when they leave.
  */
 
 /** The name of an entity kind in messages: the kind's own name. */
@@ -106,7 +108,7 @@ class RecordingScene {
   }
 }
 
-/** Run a scenario's script from one entry against the recording scene; a repeating wave runs once. */
+/** Run a scenario's script from one entry against the recording scene; a repeat runs once. */
 function recordWaves(scenario, entry, artworkOf) {
   const scene = new RecordingScene(artworkOf);
   const script = scenario.play(scene, entry);
@@ -132,7 +134,7 @@ export function checkStreetEntry(scenario, entry, artworkOf) {
     for (const [index, spawn] of wave.spawns.entries()) {
       const describe = `${spawn.label} (${kindName(spawn.kind)})`;
 
-      // The engine's first test: two holders of shared artwork are all that may exist (the spawn finds no room).
+      // The engine's first test: two holders of shared artwork are all that may exist.
       const holders = held.filter((other) => other.artwork.shared);
 
       if (spawn.artwork.shared && holders.length >= MAX_SHARED_ASSET_OWNERS) {
@@ -150,7 +152,7 @@ export function checkStreetEntry(scenario, entry, artworkOf) {
         continue;
       }
 
-      // The second: the player holds one slot, so the player and four others fit; the fifth spawn is the first that does not.
+      // The second: the player holds one slot, so four others fit; the fifth spawn does not.
       if (index + 1 > ENTITY_CAPACITY - 1) {
         findings.push({
           kind: 'entity-cap',

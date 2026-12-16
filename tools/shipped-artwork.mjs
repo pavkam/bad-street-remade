@@ -32,7 +32,10 @@ export function fontSheetTiles(font) {
   );
 }
 
-/** The font sheet cut into one 8 x 8 picture per tile code (see `fontSheetTiles`), the rule-drawn tiles from their rows. */
+/**
+ * The font sheet cut into one 8 x 8 picture per tile code (see `fontSheetTiles`); the rule-drawn
+ * tiles come from their rows.
+ */
 function fontGlyphs(sheet, font, tileSize) {
   const sheetTiles = fontSheetTiles(font);
   const rows = Math.ceil(sheetTiles.length / FONT_SHEET_COLUMNS);

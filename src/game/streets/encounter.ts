@@ -128,9 +128,7 @@ export class Encounter extends Script<boolean> {
     this.game.session.active.checkpoint++;
   }
 
-  spawnPlayer(label: string): ScriptSignal {
-    this.currentLabel = label;
-
+  spawnPlayer(_label: string): ScriptSignal {
     return this.retry(() => {
       const free = this.game.entities.checkSpawnCapacityAndFindSlot();
 
@@ -153,12 +151,13 @@ export class Encounter extends Script<boolean> {
     });
   }
 
-  /** Spawns `cast` where it enters (`from` names the edge when the family has two), as `behavior`. */
-  spawn(cast: EnemyCast, label: string, options: SpawnOptions = {}): ScriptSignal {
+  /**
+   * Spawns `cast` where it enters (`from` names the edge when the family has two), as `behavior`. The
+   * label names the spawn for whoever reads the street (and for the artwork check); play ignores it.
+   */
+  spawn(cast: EnemyCast, _label: string, options: SpawnOptions = {}): ScriptSignal {
     const preset = this.presetOf(cast, options.from);
     const command = options.behavior ?? SpawnBehavior.Default;
-
-    this.currentLabel = label;
 
     return this.retry(() => {
       const free = this.game.entities.checkSpawnCapacityAndFindSlot();
@@ -187,7 +186,7 @@ export class Encounter extends Script<boolean> {
   }
 
   waitPast(landmark: StreetLandmark): ScriptSignal {
-    return this.absoluteProgressWait(columnAt(this.definition, landmark.at), landmark.name);
+    return this.absoluteProgressWait(columnAt(this.definition, landmark.at));
   }
 
   pauseScrolling(): void {
@@ -204,19 +203,15 @@ export class Encounter extends Script<boolean> {
     this.advanceCheckpoint();
   }
 
-  protected absoluteProgressWait(column: number, label: string): ScriptSignal {
-    this.currentLabel = label;
-
+  protected absoluteProgressWait(column: number): ScriptSignal {
     // This is the world-column counter, including the original 40-column background prefill.
     return this.retry(() =>
       this.game.camera.hasPassedColumn(column) ? ScriptSignal.Continue : ScriptSignal.Wait,
     );
   }
 
-  waitForEnemies(cast: EnemyCast, label: string, which: EnemyFilter = {}): ScriptSignal {
+  waitForEnemies(cast: EnemyCast, _label: string, which: EnemyFilter = {}): ScriptSignal {
     const preset = this.presetOf(cast, which.from);
-
-    this.currentLabel = label;
 
     return this.retry(() => {
       const waiting = this.game.entities.countActiveEntitiesAndPresetMatches(preset).matching !== 0;
@@ -228,20 +223,18 @@ export class Encounter extends Script<boolean> {
   }
 
   repeatThrough(landmark: StreetLandmark): ScriptSignal {
-    return this.repeatUntilProgress(columnAt(this.definition, landmark.at), landmark.name);
+    return this.repeatUntilProgress(columnAt(this.definition, landmark.at));
   }
 
-  protected repeatUntilProgress(column: number, label: string): ScriptSignal {
-    this.currentLabel = label;
+  protected repeatUntilProgress(column: number): ScriptSignal {
     const repeat = !this.game.camera.hasPassedColumn(column);
 
     return this.repeatWave(repeat);
   }
 
-  repeatWhileEnemiesRemain(cast: EnemyCast, label: string, which: EnemyFilter = {}): ScriptSignal {
+  repeatWhileEnemiesRemain(cast: EnemyCast, _label: string, which: EnemyFilter = {}): ScriptSignal {
     const preset = this.presetOf(cast, which.from);
 
-    this.currentLabel = label;
     const repeat = this.game.entities.countActiveEntitiesAndPresetMatches(preset).matching !== 0;
 
     return this.repeatWave(repeat);
