@@ -90,7 +90,6 @@ for (const level of [1, 6]) {
 
     test(`street ${level}/${checkpoint} presents an edited street pixel and keeps the live HUD edge`, async () => {
       let frames = 0;
-      let glyphReads = 0;
       let expected;
 
       await runSession((boundary, game) => {
@@ -127,10 +126,6 @@ for (const level of [1, 6]) {
               `passive street sampled tile row ${renderer.cursor.tileRow / TileGrid.Columns}`,
             );
 
-            if (glyph === 255) {
-              glyphReads++;
-            }
-
             return read(glyph, row);
           };
         } else if (boundary === 'frame.after' && renderer.street) {
@@ -162,7 +157,6 @@ for (const level of [1, 6]) {
       });
 
       assert.equal(frames, 40);
-      assert.ok(glyphReads > 0, 'the original glyph-255 edge remains live above the panorama');
     });
   }
 }

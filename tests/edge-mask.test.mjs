@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { artworkCellTile, EDGE_MASK } from '../dist/game/rendering/scene/edge-mask.js';
+import { artworkCellTile } from '../dist/game/rendering/scene/edge-mask.js';
 
 // The tile each artwork cell of the sprite pool shows in the edge mask, as the original's table gave it
 // (the tiles run down the columns of each grid, the cells along its rows).
@@ -14,11 +14,4 @@ test('artwork cells map to the original tiles', () => {
     ORIGINAL_TABLE,
   );
   assert.throws(() => artworkCellTile(26), RangeError);
-});
-
-test('the edge mask keeps its recorded cells', () => {
-  assert.deepEqual(
-    { ...EDGE_MASK },
-    { glyph: 255, firstCell: 1016, rowFirstCell: 120, rowColor: 6 },
-  );
 });

@@ -7,13 +7,14 @@
  */
 import { Screen } from '../screen.js';
 import { HitResponse } from './hit-response.js';
-import { EDGE_MASK, EdgeMaskTiles, TILE_PLANE_CELLS } from './edge-mask.js';
+import { EdgeMaskTiles, TILE_PLANE_CELLS } from './edge-mask.js';
 import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { Facing } from '../../entities/motion-rules.js';
 import { paintStreetLine, type StreetEntry } from './panorama.js';
 import { BackdropText } from '../../ui/backdrop-text.js';
 import type { ScreenLabels } from '../../ui/screen-labels.js';
-import type { VideoBuffers } from '../video-buffers.js';
+import { fillPixels } from '../pixels.js';
+import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 import { RepaintBox } from './repaint-box.js';
@@ -66,10 +67,6 @@ export class SceneRenderer {
   glyphs: readonly IndexedBitmap[] = [];
 
   readGlyphRow(glyph: number, row: number): number {
-    if (glyph === EDGE_MASK.glyph) {
-      return requiredAt(this.primaryTiles, EDGE_MASK.firstCell + row);
-    }
-
     const image = requiredAt(this.glyphs, glyph);
     let mask = 0;
 
@@ -176,10 +173,11 @@ export class SceneRenderer {
       return;
     }
 
-    const street = this.street;
+    const { street } = this;
 
-    if (street && bottom > Screen.street.top) {
-      // HUD and the live glyph-255 band finish on row 31.
+    if (bottom > Screen.street.top) {
+      // The status panel's rows are tiles; below them the street is its picture, or without a street
+      // the plain background (the planes hold nothing there).
       if (area.top < Screen.street.top) {
         this.renderTileRectangle(buffers, { ...area, right, bottom: Screen.street.top });
       }
@@ -188,14 +186,14 @@ export class SceneRenderer {
       const tileRight = Math.ceil(right / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
 
       for (let line = Math.max(Screen.street.top, area.top); line < bottom; line++) {
-        paintStreetLine(
-          street,
-          this.parts.camera.viewportLeftUnits,
-          buffers,
-          line,
-          left * Screen.pixelsPerColumn,
-          tileRight * Screen.pixelsPerColumn,
-        );
+        const first = left * Screen.pixelsPerColumn;
+        const last = tileRight * Screen.pixelsPerColumn;
+
+        if (street) {
+          paintStreetLine(street, this.parts.camera.viewportLeftUnits, buffers, line, first, last);
+        } else {
+          fillPixels(buffers.video, lineOffset(line) + first, last - first, this.paletteBackground);
+        }
       }
 
       return;

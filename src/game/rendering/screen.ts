@@ -71,6 +71,4 @@ export const Screen = {
   hud: above(bounds, HUD_HEIGHT),
   /** Everything below the status panel: the scrolling street. */
   street: below(bounds, HUD_HEIGHT),
-  /** The index of the first tile of the street in the grid, counting row by row. */
-  streetFirstTile: (HUD_HEIGHT / TILE_SIZE) * (WIDTH / TILE_SIZE),
 } as const;
