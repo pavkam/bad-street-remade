@@ -71,12 +71,6 @@ class ThemeWait {
   }
 }
 
-/**
- * A frequency of the saved title performance, counted in `frequencyStepHz` steps: every frequency
- * a voice sounds is a whole number of them, and `sweepFrequency` snaps to them (see `pc-speaker-model.ts`).
- */
-const units = (count: number): number => count * score.frequencyStepHz;
-
 /** An instrument with no gate, slide or vibrato: a voice takes its own from the score's first event. */
 const UNSET_INSTRUMENT: ScoreInstrument = {
   transpose: 0,
@@ -131,51 +125,39 @@ function titleParts(instruments: ScoreInstruments): Voices<PlayingPart> {
   return voices;
 }
 
-/** The pitches each voice was left on, in `frequencyStepHz` steps: where it was heading, where it sounded, where its vibrato was and where it had last been heading. */
-const PARKED_STEPS = {
-  arpeggio: { target: 4288, sounding: 4544, vibrato: 4544, previousTarget: 192 },
-  pulse: { target: 7216, sounding: 7216, vibrato: 7216, previousTarget: 48 },
-  melody: { target: 5088, sounding: 4992, vibrato: 4992, previousTarget: 224 },
-} as const;
-
-function parkedPitches(steps: (typeof PARKED_STEPS)[Voice]): {
-  targetHz: number;
-  frequencyHz: number;
-  vibratoHz: number;
-  previousVibratoTargetHz: number;
-} {
-  return {
-    targetHz: units(steps.target),
-    frequencyHz: units(steps.sounding),
-    vibratoHz: units(steps.vibrato),
-    previousVibratoTargetHz: units(steps.previousTarget),
-  };
-}
-
 /**
  * What one hears of these: at the very start of the knockdown, before its own notes begin, the three
  * voices still sound the pitches they were left on, each with its vibrato running: a C on the
  * arpeggio, an A on the pulse (both in the fourth octave) and a pitch between notes on the melody. The numbers are
- * the voices' timer values as they stood before any effect had played, and every recorded tick of
+ * the voices' pitches as the original's timer values gave them before any effect had played, and every recorded tick of
  * the knockdown (tests/audio-cues) depends on them to the last unit.
  */
 function parkedVoices(instruments: ScoreInstruments): Voices<PlayingPart> {
   return {
     arpeggio: voiceOf(instruments, 'knockdown-vibrato', {
       octave: 4,
-      ...parkedPitches(PARKED_STEPS.arpeggio),
+      targetHz: 262.1383575618203,
+      frequencyHz: 277.78840875954097,
+      vibratoHz: 277.78840875954097,
+      previousVibratoTargetHz: 11.737538398290464,
       vibratoSteps: 2,
       vibratoRising: false,
     }),
     pulse: voiceOf(instruments, 'knockdown-vibrato', {
       octave: 4,
-      ...parkedPitches(PARKED_STEPS.pulse),
+      targetHz: 441.1358181357499,
+      frequencyHz: 441.1358181357499,
+      vibratoHz: 441.1358181357499,
+      previousVibratoTargetHz: 2.934384599572616,
       vibratoSteps: 1,
       vibratoRising: true,
     }),
     melody: voiceOf(instruments, 'knockdown-vibrato', {
       octave: 4,
-      ...parkedPitches(PARKED_STEPS.melody),
+      targetHz: 311.0447675546973,
+      frequencyHz: 305.17599835555205,
+      vibratoHz: 305.17599835555205,
+      previousVibratoTargetHz: 13.693794798005541,
       vibratoSteps: 0,
       vibratoRising: false,
     }),
@@ -382,13 +364,9 @@ export class ScorePlayer {
 
   /**
    * One refresh of the speaker: each outer voice offers its tone, and when both have something new
-   * they take turns. Silences the speaker when neither does. Gives the voice that played and its
-   * frequency.
+   * they take turns. Silences the speaker when neither does.
    */
-  private refreshSpeaker(speaker: GameSpeaker): {
-    voice: Voice | null;
-    frequencyHz: number | null;
-  } {
+  private refreshSpeaker(speaker: GameSpeaker): void {
     // The inner part advances in the score but never drives a speaker refresh.
     // Both outer envelopes refresh before the alternating choice is made.
     const firstHz = this.firstEnvelope.offer(this.signals[SPEAKER_VOICES.first]);
@@ -400,13 +378,11 @@ export class ScorePlayer {
     if (frequencyHz === null) {
       speaker.silence();
 
-      return { voice: null, frequencyHz: null };
+      return;
     }
 
     this.speakerVoiceCursor = useLast ? SPEAKER_VOICES.last : SPEAKER_VOICES.first;
     speaker.playTone(frequencyHz);
-
-    return { voice: this.speakerVoiceCursor, frequencyHz };
   }
 
   /** The impact's noise on the speaker: how long it lasts, none when the sound is off. */
