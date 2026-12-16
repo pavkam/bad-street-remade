@@ -17,6 +17,8 @@ const FAULTS = [
     file: 'dist/game/parameters.js',
     from: 'declinePercent: 45',
     to: 'declinePercent: 44',
+    // A single tape holds this choice; the rule itself is pinned directly.
+    alsoRun: ['tests/tuning-odds.test.mjs', 'tests/parameters.test.mjs'],
   },
   {
     name: 'a timer',
@@ -42,8 +44,10 @@ const tests = readdirSync('tests')
   .filter((name) => /^gameplay-rules-\d+\.test\.mjs$/.test(name))
   .map((name) => `tests/${name}`);
 
-function runRules() {
-  const run = spawnSync('node', ['--test', '--test-concurrency=3', ...tests], { encoding: 'utf8' });
+function runRules(extra = []) {
+  const run = spawnSync('node', ['--test', '--test-concurrency=3', ...tests, ...extra], {
+    encoding: 'utf8',
+  });
   const failed = [...run.stdout.matchAll(/^✖ (.+?) \(/gm)].map((match) => match[1]);
 
   return { green: run.status === 0, failed: [...new Set(failed)] };
@@ -74,7 +78,7 @@ for (const fault of FAULTS) {
   );
 
   try {
-    const result = runRules();
+    const result = runRules(fault.alsoRun);
 
     missed += result.green ? 1 : 0;
     console.log(
