@@ -16,7 +16,7 @@ for (const { name, viewport, ratio } of windows) {
     test('the canvas keeps 4:3, whole device pixels, inside the page, and the picture is unchanged', async ({
       page,
     }) => {
-      const canvas = await openGame(page, 'cga');
+      const canvas = await openGame(page);
       const box = await canvas.boundingBox();
       const stage = await page.locator('main').boundingBox();
 
@@ -36,7 +36,7 @@ test.describe('resizing the window', () => {
   test.use({ viewport: { width: 1280, height: 1100 }, deviceScaleFactor: 1 });
 
   test('refits the canvas to the new room', async ({ page }) => {
-    const canvas = await openGame(page, 'ega');
+    const canvas = await openGame(page);
     const before = await canvas.boundingBox();
 
     await page.setViewportSize({ width: 700, height: 560 });

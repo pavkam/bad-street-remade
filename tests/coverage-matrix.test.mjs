@@ -9,6 +9,7 @@ import {
   registeredTapes,
   renderMatrix,
 } from './replays/coverage-matrix.mjs';
+import { RECORDED_HALF } from './graphics.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const { records } = read('./replays/observations.json');
@@ -23,7 +24,7 @@ test('the checked-in coverage matrix is the one generated from the registry', ()
   );
 });
 
-test('every registered tape has a row, both profile observations and a random tape', () => {
+test('every registered tape has a row, an original observation and a random tape', () => {
   const rows = renderMatrix();
 
   for (const tape of tapes) {
@@ -31,9 +32,10 @@ test('every registered tape has a row, both profile observations and a random ta
     assert.ok(factsOf(tape).length > 0, `${tape.id} establishes no matrix fact`);
     assert.ok(random[tape.id], `${tape.id} has no random tape`);
 
-    for (const profile of ['cga', 'ega']) {
-      assert.ok(records[`${tape.id}/${profile}`], `${tape.id}/${profile} has no observation`);
-    }
+    assert.ok(
+      records[`${tape.id}/${RECORDED_HALF}`],
+      `${tape.id}/${RECORDED_HALF} has no observation`,
+    );
   }
 });
 
@@ -52,14 +54,12 @@ test('no recorded observation or random tape lacks a registered tape', () => {
   }
 });
 
-test('every street has opening and ending coverage in both profiles', () => {
+test('every street has opening and ending coverage', () => {
   const table = matrix();
 
   for (const category of ['opening', 'ending']) {
-    for (const [level, cells] of Object.entries(table[category])) {
-      for (const [profile, ids] of Object.entries(cells)) {
-        assert.ok(ids.length > 0, `street ${level} ${profile} has no ${category} tape`);
-      }
+    for (const [level, ids] of Object.entries(table[category])) {
+      assert.ok(ids.length > 0, `street ${level} has no ${category} tape`);
     }
   }
 });
@@ -67,7 +67,7 @@ test('every street has opening and ending coverage in both profiles', () => {
 test('every street has an input-only clear', () => {
   const clear = matrix()['input-only'];
   const gaps = Object.entries(clear)
-    .filter(([, cells]) => cells.cga.length === 0 || cells.ega.length === 0)
+    .filter(([, ids]) => ids.length === 0)
     .map(([level]) => Number(level));
 
   // A street joins this list only while its clear is missing; none is open now (street 9's clear loses one life).

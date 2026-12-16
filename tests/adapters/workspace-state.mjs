@@ -21,9 +21,9 @@ const SKIPPED = new Set([
   'invalidated',
 ]);
 
-/** The renderer state the composition removed (the views, the repaint rectangles, the cache source, the clip). */
+/** The renderer state that no longer exists: the composition's views, repaint rectangles, cache source and clip, and the profile of the two looks. */
 export const GONE_RENDERER_STATE =
-  /^renderer\.(entityViews|pendingBounds|flushBounds|backgroundSource|clip|copy)/;
+  /^renderer\.(entityViews|pendingBounds|flushBounds|backgroundSource|clip|copy|profile$)/;
 
 /** A recorded workspace without the renderer state that no longer exists. */
 export function withoutGoneState(record) {
