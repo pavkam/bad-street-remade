@@ -31,6 +31,7 @@ export function promenadeStreet(id: number, nextId: number): StreetDefinition {
     timeLimitSeconds: 60,
     enemyReach: 60,
     fastMomentum: false,
+    strikes: { family: 'combination', sweep: true },
     scenery: GREY_STOOPS,
     colors: palette,
   };
