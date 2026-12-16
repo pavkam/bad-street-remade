@@ -319,7 +319,8 @@ export class StagePlay {
       );
     }
 
-    // The lives bar follows a life earned here; otherwise it goes on showing what it showed.
+    // The bar is drawn when the lives change, as in the original. In play it already shows them; the
+    // recordings that set the lives by hand show the old bar through the count.
     if (this.state.score.awardTimeBonus(this.state.session.clock.secondsRemaining)) {
       this.state.hud.showActivePlayerLives();
     }
