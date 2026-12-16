@@ -68,6 +68,10 @@ export async function replayFrames(kase, graphics, random, onPicture) {
         recorder.render(new Uint8Array(image.data), kase.summary(components));
         renders++;
 
+        if (renders === kase.endAtRender) {
+          throw complete;
+        }
+
         for (const { render, key, hold = 1 } of kase.schedule ?? []) {
           if (render === renders) {
             game.keyboard.press(...gameKey(key));
@@ -85,15 +89,21 @@ export async function replayFrames(kase, graphics, random, onPicture) {
     onBoundary(name, current) {
       const { components, keyboard } = current;
 
-      if (name === GameBoundary.StageSetup) {
+      // The title and the splash are presented before the menu; the original's renders start at the menu.
+      if (
+        name === GameBoundary.StageSetup ||
+        (name === GameBoundary.MenuEnter && kase.observeBeforeStage)
+      ) {
         staged = true;
       }
 
-      if (name === GameBoundary.MenuReady) {
+      if (name === GameBoundary.MenuReady && kase.menuKeys) {
         if (menuRequests < kase.menuKeys.length) {
-          const [code, character] = kase.menuKeys[menuRequests++];
+          const key = kase.menuKeys[menuRequests++];
 
-          keyboard.press(code, character);
+          if (key !== null) {
+            keyboard.press(...key);
+          }
         } else {
           throw complete;
         }
