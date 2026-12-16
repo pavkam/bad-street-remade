@@ -3,7 +3,6 @@ import { GameParameters } from '../parameters.js';
 import type { EntityAssets } from '../entities/assets.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { PlayerSession } from '../session/players.js';
-import { type Street, streetById } from '../streets/street.js';
 import type { ActorRoster } from './registry.js';
 import { PlayerActor } from './player/actor.js';
 import type { ControlSource } from '../input/controls.js';
@@ -15,13 +14,12 @@ interface ActorActionEnvironment {
 }
 
 /** Only schedules actors; each actor owns its requests, lifecycle, decisions and animation. */
-/** What the scheduler needs of the game: the actors and their pool and assets, the player and the streets. */
+/** What the scheduler needs of the game: the actors and their pool and assets, and the street being played. */
 interface ActorSchedulerContext {
   readonly actors: Pick<ActorRoster, 'of' | 'get'>;
   readonly entities: Pick<EntityPool, 'slot' | 'inUse'>;
   readonly entityAssets: Pick<EntityAssets, 'leaveRoom'>;
-  readonly session: Pick<PlayerSession, 'active'>;
-  readonly streets: readonly Street[];
+  readonly session: Pick<PlayerSession, 'street'>;
 }
 
 export class ActorScheduler {
@@ -39,7 +37,7 @@ export class ActorScheduler {
       advanceAnimation(this.game.actors.of(entity), services);
     }
 
-    const decay = streetById(this.game.streets, this.game.session.active.streetId).fastMomentum
+    const decay = this.game.session.street.fastMomentum
       ? GameParameters.jump.momentumDecay.fast
       : GameParameters.jump.momentumDecay.normal;
 

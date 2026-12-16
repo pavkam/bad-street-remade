@@ -132,7 +132,6 @@ export class GameComponents {
       entities,
       entityAssets: this.entityAssets,
       session: this.session,
-      streets: this.streets,
     });
     this.actorContext = {
       roles: this.cast.roles,
@@ -147,7 +146,6 @@ export class GameComponents {
       score: this.score,
       session: this.session,
       purse: this.purse,
-      streets: this.streets,
       input: this.input,
       hud: this.hud,
       renderer: this.renderer,

@@ -1,4 +1,4 @@
-import { type Street, streetById } from '../streets/street.js';
+import type { Street } from '../streets/street.js';
 import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
@@ -158,7 +158,7 @@ export class StagePlay {
     this.state.entityAssets.resetEntityPool();
     this.state.stage.startActiveStreet();
 
-    return streetById(this.state.streets, this.state.session.active.streetId);
+    return this.state.session.street;
   }
 
   /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
