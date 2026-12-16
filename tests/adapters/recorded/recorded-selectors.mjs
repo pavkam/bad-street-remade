@@ -1,5 +1,5 @@
 import { recordedNames } from './kind-numbers.mjs';
-import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import { EntityKind } from '../../../dist/game/actors/kinds.js';
 import { recordedVariants } from './recorded-variants.mjs';
 import {
   FIRST_ABSOLUTE_SELECTOR,

@@ -3,7 +3,7 @@ import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import type { FlowStep } from '../session/players.js';
-import { EntityKind } from '../entities/kinds.js';
+import { EntityKind } from '../actors/kinds.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { GameParameters } from '../parameters.js';
@@ -55,7 +55,6 @@ type StagePlayContext = Pick<
     | 'screenText'
     | 'entities'
     | 'camera'
-    | 'frames'
     | 'stage'
     | 'streetRun'
     | 'response'
@@ -320,7 +319,7 @@ export class StagePlay {
    */
   private advanceActors(): void {
     this.state.actionFrames.advanceEntityActionFrames(this.game.actorServices);
-    this.state.frames.showSelectedPoses();
+    this.state.entities.showSelectedPoses();
     this.state.entities.actorsMovedSincePicture = true;
   }
 

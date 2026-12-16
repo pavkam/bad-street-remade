@@ -1,4 +1,4 @@
-import { SpawnPreset } from '../../entities/spawn-presets.js';
+import { SpawnPreset } from '../../actors/kinds.js';
 import { SpawnBehavior } from '../action.js';
 import { step } from '../shared/frames.js';
 import { sheet } from './poses.js';

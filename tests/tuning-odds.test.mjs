@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { GameParameters } from '../dist/game/parameters.js';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
+import { SpawnPreset } from '../dist/game/actors/kinds.js';
 
 // Every tuned odds, beside the draw threshold it was before it was written as percent (the pins
 // derive the same number from the tuning, so this table is the independent check). A decision was

@@ -1,12 +1,26 @@
-import { ActorSize, SIZE_MEASURES, type Standing, standingOf } from './street-room.js';
-import { EntityKind } from './kinds.js';
+import { ActorSize, SIZE_MEASURES, type Standing, standingOf } from './actor-size.js';
+import { EntityKind } from '../actors/kinds.js';
 import { ActorDirection, BoundaryMode, Facing, type MotionUpdates } from './motion-rules.js';
-import { ENTITY_CAPACITY, MAX_ROOM_HOLDERS, PLAYER_SLOT } from './entity-slots.js';
 import { requiredAt } from '../required.js';
 import { GameParameters } from '../parameters.js';
 import { standingRow } from './playfield.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose } from '../actors/sheets.js';
+
+/** Slots in the entity pool: the player's and the other actors'. */
+export const ENTITY_CAPACITY = 5;
+
+/**
+ * The slot the player stands in. The player only ever stands in the first slot; between the player's
+ * death and the restart another actor can stand there (level 10's final encounter, recorded on DOS).
+ * Its spawn is the first of a stage and takes the first free slot of an emptied pool (traced over
+ * 56 spawns of the test runs; the original writes its player-slot cell only there and when it
+ * clears the pool).
+ */
+export const PLAYER_SLOT = 0;
+
+/** The street has room for this many actors that use it; a spawn waits otherwise. */
+export const MAX_ROOM_HOLDERS = 2;
 
 /**
  * What the player last saw of an entity: the values the last render step committed. They are written
@@ -242,7 +256,7 @@ export interface Entity {
   selectedPose: Pose | undefined;
   /**
    * The selected pose changed since the shown one was taken. An update runs the actions, then shows
-   * the selected pose of every changed actor and clears the marks (`EntityFrames.showSelectedPoses`),
+   * the selected pose of every changed actor and clears the marks (`showSelectedPoses`),
    * then chooses the next actions: a pose an action chose shows in that same update, a mark set later
    * (when the next actions are prepared, or from the height frame) waits for the following one.
    * A new pose, a new facing and a height-lane artwork set it.
@@ -385,6 +399,22 @@ export class EntityPool {
       if (entity !== this.player) {
         yield entity;
       }
+    }
+  }
+
+  /**
+   * Shows the selected pose of every actor in use whose pose changed, then clears the change marks of
+   * every slot.
+   */
+  showSelectedPoses(): void {
+    for (const entity of this.inUse()) {
+      if (entity.poseChanged) {
+        entity.shownPose = entity.selectedPose;
+      }
+    }
+
+    for (const entity of this.allSlots()) {
+      entity.poseChanged = false;
     }
   }
 

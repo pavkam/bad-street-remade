@@ -2,7 +2,7 @@
 // it and every granny rolls against it, so a second granny's patrol changes what the first rolls.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
+import { SpawnPreset } from '../dist/game/actors/kinds.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 test('the first granny rolls against the chance the second granny set', () => {

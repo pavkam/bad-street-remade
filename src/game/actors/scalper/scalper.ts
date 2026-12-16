@@ -1,6 +1,6 @@
-import { EntityKind } from '../../entities/kinds.js';
-import { ActorSize } from '../../entities/street-room.js';
-import { ENTER_FROM_LEFT, enterFacingLeftAt } from '../../entities/entry.js';
+import { EntityKind } from '../kinds.js';
+import { ActorSize } from '../../entities/actor-size.js';
+import { ENTER_FROM_LEFT, enterFacingLeftAt } from '../entry.js';
 import { ENTER_FROM_RIGHT_X } from '../../entities/playfield.js';
 import { companion, enemy } from '../enemy.js';
 import { InvisibleScalperActor, ScalperActor } from './actor.js';

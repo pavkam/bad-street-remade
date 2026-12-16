@@ -1,7 +1,7 @@
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { Facing } from '../entities/motion-rules.js';
 import type { ActorSpawner } from '../actors/spawner.js';
-import type { EntityKind } from '../entities/kinds.js';
+import type { EntityKind } from './kinds.js';
 import type { EntityGeometry } from '../entities/geometry.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { RandomInteger } from '../random.js';

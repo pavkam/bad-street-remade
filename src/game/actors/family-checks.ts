@@ -1,8 +1,8 @@
-import type { ActorSpawn } from '../entities/entry.js';
+import type { ActorSpawn } from './entry.js';
 import type { IndexedBitmap } from '../../resources.js';
-import { EntityKind } from '../entities/kinds.js';
+import { EntityKind } from './kinds.js';
 import { RULE_GRID_UNITS } from '../entities/coordinates.js';
-import { SIZE_MEASURES } from '../entities/street-room.js';
+import { SIZE_MEASURES } from '../entities/actor-size.js';
 import { CombatantActor } from './combatant.js';
 import { type ActorSheets, spriteFiles } from './sheets.js';
 import type { Pose } from './shared/pose-sheet.js';

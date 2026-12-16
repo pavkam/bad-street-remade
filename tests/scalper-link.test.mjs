@@ -5,9 +5,8 @@ import test from 'node:test';
 import { ActorSignal, SpawnBehavior } from '../dist/game/actors/action.js';
 import { InteractionId } from '../dist/game/actors/interactions.js';
 import { GameComponents } from '../dist/game/components.js';
-import { EntityKind } from '../dist/game/entities/kinds.js';
+import { EntityKind, SpawnPreset } from '../dist/game/actors/kinds.js';
 import { Facing } from '../dist/game/entities/motion-rules.js';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 
 // The scalper counts its encounters with the player in the same byte every actor uses for the slot
 // it is linked to (the original has one field). Any link written into a scalper therefore also

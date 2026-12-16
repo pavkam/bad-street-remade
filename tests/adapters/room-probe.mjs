@@ -2,8 +2,8 @@
 // { size, place } where the size is one of ordinary, tall, wide, bubble, motorcyclist, prop, player and the
 // place (0 or 1) is set for ordinary and tall holders only.
 import { GameComponents } from '../../dist/game/components.js';
-import { standingOf } from '../../dist/game/entities/street-room.js';
-import { EntityKind } from '../../dist/game/entities/kinds.js';
+import { standingOf } from '../../dist/game/entities/actor-size.js';
+import { EntityKind } from '../../dist/game/actors/kinds.js';
 
 const ROLES = {
   ordinary: EntityKind.Mafioso,

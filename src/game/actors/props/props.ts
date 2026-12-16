@@ -1,6 +1,6 @@
-import { EntityKind } from '../../entities/kinds.js';
-import { ActorSize } from '../../entities/street-room.js';
-import { ENTER_AT_OWNER } from '../../entities/entry.js';
+import { EntityKind } from '../kinds.js';
+import { ActorSize } from '../../entities/actor-size.js';
+import { ENTER_AT_OWNER } from '../entry.js';
 import { companion, enemy } from '../enemy.js';
 import { BombActor } from './bomb-actor.js';
 import { FlyingHeartActor } from './flying-heart-actor.js';

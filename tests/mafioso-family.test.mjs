@@ -6,8 +6,7 @@ import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { EntityKind } from '../dist/game/entities/kinds.js';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
+import { EntityKind, SpawnPreset } from '../dist/game/actors/kinds.js';
 
 // The mafioso family's authored values as its consumers see them, in key order. Pinned before the
 // family moved into src/game/actors/mafioso/ and was rebuilt as declarations.

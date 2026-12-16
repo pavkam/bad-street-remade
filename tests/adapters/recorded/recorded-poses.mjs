@@ -5,7 +5,7 @@
 // a pose of another sheet that a part reached by number: see actors/pose-ref.ts).
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
 import { recordedPose } from './pose-stand-ins.mjs';
-import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import { EntityKind } from '../../../dist/game/actors/kinds.js';
 import { FAMILIES } from '../../../dist/game/actors/families.js';
 import { rolesOf } from '../../../dist/game/actors/family-tables.js';
 import {

@@ -1,5 +1,5 @@
 import type { Impact } from '../actors/action.js';
-import { ActorSize, SIZE_MEASURES, type Standing } from './street-room.js';
+import { ActorSize, SIZE_MEASURES, type Standing } from './actor-size.js';
 import { Facing } from './motion-rules.js';
 import { FLOOR_ROW, HIT_SEAM_X } from './playfield.js';
 import { worldCoordinate, wrapPage } from '../entities/coordinates.js';

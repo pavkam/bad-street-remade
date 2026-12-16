@@ -1,4 +1,4 @@
-import { EntityKind } from '../dist/game/entities/kinds.js';
+import { EntityKind } from '../dist/game/actors/kinds.js';
 import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import assert from 'node:assert/strict';
 import { RECORDED_GUARD_SLOTS } from './adapters/recorded/recorded-selectors.mjs';

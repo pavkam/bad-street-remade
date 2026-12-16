@@ -1,4 +1,4 @@
-import { ActorSize, isSize } from './street-room.js';
+import { ActorSize, isSize } from './actor-size.js';
 import { BoundaryMode, Facing, headingOf, MotionUpdates } from './motion-rules.js';
 
 import type { HitResponse } from './hit-response.js';

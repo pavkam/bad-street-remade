@@ -1,6 +1,6 @@
-import { EntityKind } from '../../entities/kinds.js';
-import { ActorSize } from '../../entities/street-room.js';
-import { enterFacingRightAt } from '../../entities/entry.js';
+import { EntityKind } from '../kinds.js';
+import { ActorSize } from '../../entities/actor-size.js';
+import { enterFacingRightAt } from '../entry.js';
 import { GameParameters } from '../../parameters.js';
 import { PLAYER_START_X } from '../../entities/playfield.js';
 import { enemy } from '../enemy.js';

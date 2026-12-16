@@ -1,5 +1,5 @@
 import { actorPoses } from '../dist/game/actors/sheets.js';
-import { ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
+import { ENTER_FROM_RIGHT } from '../dist/game/actors/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
@@ -11,7 +11,7 @@ import { startCast } from './adapters/play-stage.mjs';
 import { moves as MAFIOSO_MOVES } from '../dist/game/actors/mafioso/moves.js';
 import { sheet } from '../dist/game/actors/mafioso/poses.js';
 import { step } from '../dist/game/actors/shared/frames.js';
-import { EntityKind } from '../dist/game/entities/kinds.js';
+import { EntityKind } from '../dist/game/actors/kinds.js';
 
 // Proves a new enemy can be authored from a sprite set, moves, a hit and one behaviour class,
 // and spawned by a scenario, without editing the engine, renderer or pool: every piece is

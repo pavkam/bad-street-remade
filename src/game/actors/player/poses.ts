@@ -1,4 +1,4 @@
-import { EntityKind } from '../../entities/kinds.js';
+import { EntityKind } from '../kinds.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The Player's poses. */

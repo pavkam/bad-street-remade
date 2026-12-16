@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { EntityKind } from '../dist/game/entities/kinds.js';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
+import { EntityKind, SpawnPreset } from '../dist/game/actors/kinds.js';
 import { actorSpawns } from './adapters/shipped.mjs';
 import { actorPoses, sharedPoses, spriteFiles } from '../dist/game/actors/sheets.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
@@ -215,7 +214,7 @@ test('all 142 named poses select their individual source image on the rendered f
       }
 
       Object.assign(actor, { role: kind, selectedPose: shown, poseChanged: true });
-      game.frames.showSelectedPoses();
+      game.entities.showSelectedPoses();
       const where = `${name}.${pose}`;
 
       assert.equal(actor.shownPose, shown, where);

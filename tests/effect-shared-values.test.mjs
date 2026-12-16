@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Facing } from '../dist/game/entities/motion-rules.js';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
+import { SpawnPreset } from '../dist/game/actors/kinds.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 function twoBubbles() {

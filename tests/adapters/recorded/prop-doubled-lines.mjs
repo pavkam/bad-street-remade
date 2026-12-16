@@ -4,7 +4,7 @@
 // and the arrival of a prop-sized actor set it on the game's entities (it starts false).
 import { ActorSpawner } from '../../../dist/game/actors/spawner.js';
 import { EntityPool } from '../../../dist/game/entities/pool.js';
-import { ActorSize } from '../../../dist/game/entities/street-room.js';
+import { ActorSize } from '../../../dist/game/entities/actor-size.js';
 
 EntityPool.prototype.propDoubledLines = false;
 

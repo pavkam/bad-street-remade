@@ -1,5 +1,5 @@
 import { refreshed } from './adapters/speaker-refresh.mjs';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
+import { SpawnPreset } from '../dist/game/actors/kinds.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GameComponents } from '../dist/game/components.js';

@@ -1,5 +1,5 @@
-import { EntityKind } from '../../entities/kinds.js';
-import { ActorSize } from '../../entities/street-room.js';
+import { EntityKind } from '../kinds.js';
+import { ActorSize } from '../../entities/actor-size.js';
 import { Impact } from '../action.js';
 import { companion, enemy } from '../enemy.js';
 import { hit, InteractionId } from '../interactions.js';

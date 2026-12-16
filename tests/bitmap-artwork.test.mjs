@@ -1,4 +1,4 @@
-import { EntityKind } from '../dist/game/entities/kinds.js';
+import { EntityKind } from '../dist/game/actors/kinds.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -40,7 +40,7 @@ test('each sprite is an independent image with original dimensions and pixels', 
   );
   assert.equal(existsSync('assets/graphics/sprites.bmp'), false);
 
-  for (const file of ['src/game/actors/sheets.ts', 'src/game/entities/street-room.ts']) {
+  for (const file of ['src/game/actors/sheets.ts', 'src/game/entities/actor-size.ts']) {
     assert.doesNotMatch(
       readFileSync(file, 'utf8'),
       /rowWidths|SpriteFrameDefinition|SPRITE_FRAMES|atlas/,
@@ -96,17 +96,16 @@ test('animation selection updates image IDs without packed entity tile caches', 
   const { LimbLeft: FightCloudLimbLeft } = sharedSheets.fightCloud.poses;
 
   Object.assign(actor, { role: EntityKind.Player, poseChanged: true, selectedPose: second });
-  game.frames.showSelectedPoses();
+  game.entities.showSelectedPoses();
   assert.equal(actor.shownPose, second);
   actor.poseChanged = false;
   actor.selectedPose = third;
-  game.frames.showSelectedPoses();
+  game.entities.showSelectedPoses();
   assert.equal(actor.shownPose, second);
   actor.poseChanged = true;
   actor.selectedPose = FightCloudLimbLeft;
-  game.frames.showSelectedPoses();
+  game.entities.showSelectedPoses();
   assert.equal(actor.shownPose, FightCloudLimbLeft);
-  assert.equal('copyEntityFrameTilesForward' in game.frames, false);
 });
 
 test('the page and Node get the pictures the authored files hold, decoded when the game is built', () => {

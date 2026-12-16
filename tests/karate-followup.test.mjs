@@ -4,8 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
 import { GameComponents } from '../dist/game/components.js';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { EntityKind } from '../dist/game/entities/kinds.js';
+import { EntityKind, SpawnPreset } from '../dist/game/actors/kinds.js';
 import { replay } from './replays/controller.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
 

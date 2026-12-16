@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
+import { SpawnPreset } from '../dist/game/actors/kinds.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { framesPresented } from './adapters/engine-views.mjs';
 

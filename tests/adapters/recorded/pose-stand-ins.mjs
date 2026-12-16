@@ -6,7 +6,7 @@
 // family the pose it shows (same picture, same hurt box); the recordings and their pins still name the
 // pose the number reached, and the stand-in is not a pose of the recorded tables.
 import { actorPoses, sharedSheets } from '../../../dist/game/actors/sheets.js';
-import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import { EntityKind } from '../../../dist/game/actors/kinds.js';
 import { RECORDED_POSE_ORDER } from './pose-order.mjs';
 
 const STAND_INS = {

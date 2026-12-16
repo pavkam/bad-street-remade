@@ -10,8 +10,8 @@ import {
   ENTER_FROM_RIGHT,
   type EntryPosition,
   type EntrySide,
-} from '../entities/entry.js';
-import { ActorSize } from '../entities/street-room.js';
+} from './entry.js';
+import { ActorSize } from '../entities/actor-size.js';
 import type { ActorInteraction } from './actor.js';
 import type { ActorFamily, ActorKind } from './families.js';
 import type { HitDefinition } from './interactions.js';

@@ -4,7 +4,7 @@
 // position of a pose when every sheet is laid end to end, kinds ascending). 255 was "no image
 // yet". These helpers are the only place that order and those offsets live in the tests; a pose is
 // named by its sheet's entity kind and its name, `{ kind, name }`.
-import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import { EntityKind } from '../../../dist/game/actors/kinds.js';
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
 import { kindNumber } from './kind-numbers.mjs';
 import { RECORDED_POSE_ORDER } from './pose-order.mjs';

@@ -2,8 +2,7 @@
 // throwing, no arm in play ends because its gorilla's action changed.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { EntityKind } from '../dist/game/entities/kinds.js';
+import { EntityKind, SpawnPreset } from '../dist/game/actors/kinds.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 test('a gorilla that keeps its arms swinging does it for the arms of the other gorilla too', () => {

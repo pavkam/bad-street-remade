@@ -1,4 +1,4 @@
-import { ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
+import { ENTER_FROM_RIGHT } from '../dist/game/actors/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
@@ -10,7 +10,7 @@ import { step } from '../dist/game/actors/shared/frames.js';
 import { sheet } from '../dist/game/actors/mafioso/poses.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { street } from '../dist/street.js';
-import { EntityKind } from '../dist/game/entities/kinds.js';
+import { EntityKind } from '../dist/game/actors/kinds.js';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 

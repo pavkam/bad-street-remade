@@ -1,15 +1,19 @@
-import { PLAYER_SLOT } from '../entities/entity-slots.js';
-import { ActorSize, isSize } from '../entities/street-room.js';
+import {
+  type Entity,
+  type EntityPool,
+  hasActed,
+  heldWidth,
+  PLAYER_SLOT,
+} from '../entities/pool.js';
+import { ActorSize, isSize } from '../entities/actor-size.js';
 import { Facing } from '../entities/motion-rules.js';
-import type { Pose } from '../actors/sheets.js';
-import { type Entity, type EntityPool, hasActed, heldWidth } from '../entities/pool.js';
+import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
 import { requiredAt } from '../required.js';
 import { worldCoordinate, wrapPage } from '../entities/coordinates.js';
-import type { EntityKind } from '../entities/kinds.js';
+import type { EntityKind } from '../actors/kinds.js';
 import type { IndexedBitmap } from '../../resources.js';
 import { drawSprite, unitsToPicture } from './drawing.js';
 import type { Layer } from './renderer.js';
-import { INITIAL_POSE } from '../actors/sheets.js';
 
 /** How far above the row it stands on a prop's anchor lies. */
 const PROP_ANCHOR_ABOVE_ROW = 42;

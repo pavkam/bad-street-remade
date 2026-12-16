@@ -2,7 +2,7 @@ import { isLinkedAttackerIdle, isLinkedAttackOver } from '../action.js';
 import type { Actor, ActorFrame, ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { Facing } from '../../entities/motion-rules.js';
-import type { Standing } from '../../entities/street-room.js';
+import type { Standing } from '../../entities/actor-size.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 
 /** Gives back `standing`, the size and place the transformation replaced; an actor with no room for it leaves. */

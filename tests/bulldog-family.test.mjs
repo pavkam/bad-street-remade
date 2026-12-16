@@ -4,8 +4,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { EntityKind } from '../dist/game/entities/kinds.js';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
+import { EntityKind, SpawnPreset } from '../dist/game/actors/kinds.js';
 import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 

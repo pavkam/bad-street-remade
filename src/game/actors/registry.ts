@@ -1,6 +1,6 @@
 import { prepareAction } from './action-cycle.js';
 import type { ActorContext } from './context.js';
-import type { EntityKind } from '../entities/kinds.js';
+import type { EntityKind } from './kinds.js';
 import type { Entity, EntityPool } from '../entities/pool.js';
 import type { Actor } from './actor.js';
 

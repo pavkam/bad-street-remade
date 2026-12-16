@@ -1,5 +1,6 @@
 import { requiredNamed } from '../required.js';
-import { ActorSize, isSize, type RoomRequest } from '../entities/street-room.js';
+import { ActorSize, isSize } from '../entities/actor-size.js';
+import type { RoomRequest } from '../streets/street-room.js';
 import type { InteractionId } from './interactions.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
@@ -31,7 +32,7 @@ import {
   oppositeFacing,
 } from '../entities/motion-rules.js';
 import { type ScriptSequence, ScriptSignal } from '../scripting.js';
-import { EntityKind } from '../entities/kinds.js';
+import { EntityKind } from './kinds.js';
 import {
   type ActionIdentity,
   type ActionPolicy,

@@ -3,15 +3,14 @@ import { createHash } from 'node:crypto';
 import { recordedSpawn } from '../../adapters/recorded/spawn-result.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { presetNumber, RECORDED_PRESETS, roleByte } from '../../adapters/recorded/kind-numbers.mjs';
-import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
-import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import { EntityKind, SpawnPreset } from '../../../dist/game/actors/kinds.js';
 import {
   recordedCells,
   requestOf,
   variantAt,
   variantNumber,
 } from '../../adapters/recorded/recorded-variants.mjs';
-import { SIZE_MEASURES } from '../../../dist/game/entities/street-room.js';
+import { SIZE_MEASURES } from '../../../dist/game/entities/actor-size.js';
 import { edgeOwnerState, ownerCell } from './owner-cells.mjs';
 import { propDoubledLinesOf } from '../../adapters/session-probe.mjs';
 
