@@ -59,7 +59,7 @@ export class PlayerActor extends CombatantActor {
   /**
    * How much momentum the player's jumps have built, 0 to 255. The player is the only actor that
    * reads it and there is one at a time; the stage start clears it with the actors, and the
-   * scheduler lets it decay every update.
+   * scheduler lets it decay every update while the player is in play.
    */
   jumpMomentum = 0;
 

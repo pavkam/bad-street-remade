@@ -45,7 +45,7 @@ export class ActorScheduler {
 
     const player = this.game.actors.get(0);
 
-    if (player instanceof PlayerActor) {
+    if (player instanceof PlayerActor && player.state.role !== undefined) {
       player.loseJumpMomentum(decay);
     }
   }
