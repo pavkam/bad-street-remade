@@ -8,6 +8,7 @@ import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../re
 import { UPDATES_PER_FRAME } from './units.js';
 import { GameBoundary } from './boundary.js';
 import { ButtonSet } from './input/control-button.js';
+import { LEAVE_KEY } from './input/controls.js';
 
 import type { Street } from './streets/street.js';
 import type { FlowStep } from './session/players.js';
@@ -198,7 +199,7 @@ export class BadstrGame {
     let remaining = delay;
 
     do {
-      if (this.pollKey() === '1') {
+      if (this.pollKey() === LEAVE_KEY) {
         return 'to-menu';
       }
 
