@@ -255,9 +255,6 @@ export class EntityPool {
 
   framesPending = 0;
   playerAnchorCorrection = 0;
-  verticalPhase = 0;
-  facingSnapshot = Facing.Right;
-  recovery = { x: 0, ticksRemaining: 0 };
 
   /** Returns every actor slot and the pool's shared counters to their state before the first game. */
   resetForNewSession(): void {
