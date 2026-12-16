@@ -216,8 +216,10 @@ export class ScorePlayer {
 
   /** The cue being played (the street theme between effects); silence until the title starts it. */
   private current: SoundCueId = SoundCueId.Silence;
-  /** The cue whose voices have been started; silence forces the next step to start `current` afresh. */
+  /** The cue whose voices were started last. */
   private started: SoundCueId = SoundCueId.Silence;
+  /** The next step starts `current` afresh, also when its voices are the ones started last. */
+  private restartPending = false;
   soundEnabled = true;
   musicEnabled = true;
   /** What each outer voice has asked of the speaker so far. */
@@ -240,24 +242,31 @@ export class ScorePlayer {
     return this.current;
   }
 
-  /** Asks for an effect: it starts from its beginning only when its priority is above the cue playing. */
+  /*
+   * The three ways to change what is playing:
+   *
+   *                   only if stronger    from its beginning
+   *   play            yes                 always
+   *   playMusic       no                  unless the theme was started last
+   *   playExtraLife   no                  unless the fanfare was started last
+   */
+
+  /** Asks for an effect. */
   play(cue: SoundCueId): void {
     if (this.book.place(cue) > this.book.place(this.current)) {
       this.current = cue;
-      this.started = SoundCueId.Silence;
+      this.restartPending = true;
     }
   }
 
-  /** Goes back to the street theme; the theme restarts only if it was not the cue last started. */
+  /** Goes back to the street theme. */
   playMusic(): void {
     this.current = SoundCueId.StreetTheme;
   }
 
   /**
-   * The extra-life fanfare takes over whatever is playing, whatever its priority. Unlike `play` it does
-   * not restart: a second life awarded while the fanfare still plays (or has just ended) selects the
-   * cue that has already been started, because the original's award routine stored the cue directly, with no
-   * priority test or restart.
+   * The extra-life fanfare. A second life awarded while it still plays, or has just ended, does not
+   * start it again: the original's award stored the cue directly.
    */
   playExtraLife(): void {
     this.current = SoundCueId.ExtraLife;
@@ -290,12 +299,13 @@ export class ScorePlayer {
    * grows back, see `ThemeWait`). False while it is held back.
    */
   private resumeMusic(cue: SoundCueId): boolean {
-    if (this.started !== cue) {
+    if (this.restartPending || this.started !== cue) {
       if (this.themeWait.holdBack()) {
         return false;
       }
 
       this.started = cue;
+      this.restartPending = false;
       this.quietVoices();
     }
 
@@ -308,11 +318,12 @@ export class ScorePlayer {
   private startEffect(cue: SoundCueId): boolean {
     this.themeWait.effectStep();
 
-    if (this.started === cue) {
+    if (!this.restartPending && this.started === cue) {
       return true;
     }
 
     this.started = cue;
+    this.restartPending = false;
     this.quietVoices();
     const effect = this.book.score(cue);
 

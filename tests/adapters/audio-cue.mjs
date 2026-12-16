@@ -62,6 +62,8 @@ export function startCue(audio, cue, started) {
 
   if (started !== undefined) {
     audio.started = held(started);
+    // The original forced a fresh start by storing silence as the cue started.
+    audio.restartPending = audio.started === held(0);
   }
 }
 
@@ -79,5 +81,9 @@ export function recordedVoice(voice) {
 
 /** The cue whose voices have been started. */
 export function startedCue(audio) {
-  return 'started' in audio ? audio.started : audio.initializedSoundSequence;
+  if (!('started' in audio)) {
+    return audio.initializedSoundSequence;
+  }
+
+  return audio.restartPending ? 'silence' : audio.started;
 }
