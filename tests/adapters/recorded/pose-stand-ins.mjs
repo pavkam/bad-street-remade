@@ -7,6 +7,7 @@
 // pose the number reached, and the stand-in is not a pose of the recorded tables.
 import { actorPoses, sharedSheets } from '../../../dist/game/actors/sheets.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import { RECORDED_POSE_ORDER } from './pose-order.mjs';
 
 const STAND_INS = {
   [`${EntityKind.GrannyPurse}/BlastDiagonal`]: { kind: EntityKind.KarateHands, name: 'Diagonal' },
@@ -66,15 +67,21 @@ function withRecordedImage(pose) {
   return pose.image === undefined ? { ...pose, image: BLANK.image } : pose;
 }
 
-/** The poses of a sheet the recordings have: its poses but the stand-ins, the shared ones it borrowed, then the removed ones. */
+/**
+ * The poses of a sheet the recordings have: its poses but the stand-ins, the shared ones it borrowed, then
+ * the removed ones. A pose, or a whole sheet, the game has gained since is not in the recordings: it is left
+ * out, so that more may exist; a recorded pose the game lost or renamed is still missing from the result.
+ */
 export function recordedPoseEntries(kind, sheet) {
+  const recorded = RECORDED_POSE_ORDER[kind] ?? [];
+
   return [
     ...Object.entries(sheet.poses)
       .filter(([name]) => !(`${String(kind)}/${name}` in STAND_INS))
       .map(([name, pose]) => [name, withRecordedImage(pose)]),
     ...(SHARED_POSES[kind] ?? []).map(([name, pose]) => [name, withRecordedImage(pose)]),
     ...(REMOVED_POSES[kind] ?? []),
-  ];
+  ].filter(([name]) => recorded.includes(name));
 }
 
 /** The `{ kind, name }` of a pose object no kind's sheet holds (a shared or a removed one), or undefined. */

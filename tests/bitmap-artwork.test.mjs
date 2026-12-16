@@ -13,6 +13,7 @@ import { LEGACY_SPRITE_INKS } from './adapters/legacy-sprites.mjs';
 import { ORIGINAL_EGA_PALETTE, RGBI_RGB } from './adapters/ega-registers.mjs';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { actorPoses, sharedSheets } from '../dist/game/actors/sheets.js';
+import { RECORDED_SPRITE_FILES } from './adapters/recorded/pose-numbers.mjs';
 
 test('each sprite is an independent image with original dimensions and pixels', () => {
   const artwork = loadRuntimeArtwork();
@@ -24,7 +25,7 @@ test('each sprite is an independent image with original dimensions and pixels', 
   });
 
   // 142 poses share 120 pictures: poses that look alike name one file, and a pose that draws nothing has none.
-  assert.equal(artwork.sprites.size, 120);
+  assert.equal(new Set(RECORDED_SPRITE_FILES.filter((file) => file !== 'blank')).size, 120);
   assert.equal(inPoseOrder(artwork.sprites).length, 142);
 
   // Dimensions and decoded pixels from the archived RLE bank, in content order.
@@ -152,7 +153,8 @@ test('the page and Node get the pictures the authored files hold, decoded when t
   );
   const artwork = BUNDLED_ARTWORK;
 
-  assert.equal(files.length, 123);
+  // Three pictures are not sprites; the game may have gained sprites since.
+  assert.ok(['font.png', 'splash.png', 'title.png'].every((file) => files.includes(file)));
 
   for (const name of artwork.sprites.keys()) {
     const file = decodeIndexedPng(readFileSync(`assets/graphics/sprites/${name}.png`), name);

@@ -17,11 +17,20 @@ import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js
 import { ActorSize } from '../dist/game/entities/street-room.js';
 import { pictureRecord, spritesWithPictures } from '../dist/resources.js';
 import { pictureFolder, readPictureFolder } from '../tools/build/picture-folder.mjs';
-import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 import { traceMove } from './adapters/move-trace.mjs';
-import { HOPPER_PICTURES, pictures, pictures2x } from './adapters/hopper-family.mjs';
+import { fileURLToPath } from 'node:url';
+
+// The Hopper's pictures are plain test art from tests/assets/hopper, and the same drawn twice as large
+// (tests/assets/hopper-2x, from the same draw.mjs): a family states artScale 2 for them and plays the
+// same game.
+const HOPPER_PICTURES = fileURLToPath(new URL('./assets/hopper', import.meta.url));
+const pictures = await readPictureFolder(HOPPER_PICTURES);
+const pictures2x = await readPictureFolder(
+  fileURLToPath(new URL('./assets/hopper-2x', import.meta.url)),
+);
 
 // The second worked enemy of docs/authoring-enemies.md: it throws a projectile of its own kind,
 // jumps on an arc of its own and brings its own pictures and pose sheets from its own folder
@@ -394,7 +403,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
   const HOPPER_SPAWN = HOPPER.spawns[ids.presets.hopper];
   const cast = { entries: { right: HOPPER_SPAWN } };
   const streets = [
-    ...ORIGINAL_STREETS,
+    ...ORIGINAL_TEN,
     street({
       id: 11,
       nextId: 6,
