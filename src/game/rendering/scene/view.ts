@@ -6,7 +6,6 @@ import { SPRITE_ORIGIN } from '../../world/projection.js';
 /** An entity's picture is placed this many rows (the sprite origin) above its position. */
 export const SPRITE_MARGIN_ROWS = SPRITE_ORIGIN.rows;
 
-/** The world is two pages of 256 scene units; a position past the first page is the low byte and a page flag. */
 /** Row addresses snap to even rows by clearing the lowest bit of the byte. */
 export const EVEN_ROW_MASK = 254;
 
@@ -18,14 +17,6 @@ export const SPRITE_DRAW_ORDER: readonly number[] = [
   ...Array.from({ length: LAUNCHED_SLOT }, (_, below) => LAUNCHED_SLOT - 1 - below),
   LAUNCHED_SLOT,
 ];
-
-/** A rectangle of the picture, in byte columns and lines; `right` and `bottom` are exclusive. */
-export interface TileRectangle {
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-}
 
 /**
  * The player's origin correction, which is taken from its pose when its drawn pose changes and kept
