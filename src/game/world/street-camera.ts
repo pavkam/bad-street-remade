@@ -22,7 +22,7 @@ type FollowSpeed = (typeof Follow)[keyof typeof Follow];
 export class StreetCamera {
   worldColumn = 0;
   stepUnits: 0 | 1 | 2 | 3 | 4 | 8 = 0;
-  phaseUnits = 0;
+  private phaseUnits = 0;
   requestedUnitsPerUpdate: FollowSpeed = Follow.Still;
 
   /** Passive scenery crops on whole columns. Partial steps still move the actors and their clipping phase. */

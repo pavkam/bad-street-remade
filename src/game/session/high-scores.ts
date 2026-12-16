@@ -38,7 +38,7 @@ export interface HighScoreServices {
 /** What the high-score table needs of the game: the players, input and the overlay tiles. */
 export type HighScoresContext = TileContext &
   ScreenTextContext & {
-    readonly session: Pick<PlayerSession, 'mode' | 'active'>;
+    readonly session: Pick<PlayerSession, 'isDemo' | 'active'>;
     readonly input: Pick<GameInput, 'controls'>;
   };
 
@@ -54,7 +54,7 @@ export class HighScores {
   }
 
   /** Whether the next blink shows the underscore; the phase carries over between cells. */
-  cursorBlinkedOn = false;
+  private cursorBlinkedOn = false;
   constructor(private readonly game: HighScoresContext) {}
   /**
    * Draws the table; the name being typed shows `cursor` in its next cell (the blink alternates it,
@@ -87,7 +87,7 @@ export class HighScores {
     }
   }
 
-  async blinkHighScoreNameEntry(services: HighScoreServices): Promise<void> {
+  private async blinkHighScoreNameEntry(services: HighScoreServices): Promise<void> {
     await services.renderFrame();
     this.cursorBlinkedOn = !this.cursorBlinkedOn;
 
@@ -205,7 +205,7 @@ export class HighScores {
         return true;
       }
 
-      if (this.game.session.mode.kind !== 'attract' && services.readFire()) {
+      if (!this.game.session.isDemo && services.readFire()) {
         return false;
       }
     }

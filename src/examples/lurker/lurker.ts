@@ -4,7 +4,7 @@
 // is up. Its pictures are copies of shipped ones under new names (examples/lurker/pictures). The
 // street it appears in is street.ts; page.ts plays both in a page of their own.
 import { type ActionSelection, Impact, SpawnBehavior } from '../../game/actors/action.js';
-import type { ActorSequence } from '../../game/actors/actor.js';
+import type { ActorSequence, Starts } from '../../game/actors/actor.js';
 import type { ActorFamily } from '../../game/actors/families.js';
 import { CombatantActor } from '../../game/actors/combatant.js';
 import { ProjectileActor } from '../../game/actors/props/projectile-actor.js';
@@ -21,7 +21,8 @@ export const LURKER_KIND = 'lurker';
 export const PEBBLE_KIND = 'pebble';
 export const LURKER_PRESET = 'lurker';
 export const PEBBLE_PRESET = 'pebble';
-export const PEBBLE_HIT = 'pebble';
+const PEBBLE_HIT = 'pebble';
+
 export const POUNCE_HIT = 'pounce';
 /** The Lurker's own sound (examples/lurker/sounds/lurker-pounce.score). */
 export const POUNCE_CUE = 'lurker-pounce';
@@ -29,7 +30,7 @@ export const POUNCE_CUE = 'lurker-pounce';
 export const TUMBLE = 'tumble';
 
 /** What decides the Lurker's choices (a family from outside brings its own values). */
-export const lurkerTuning = {
+const lurkerTuning = {
   /** He pounces again at once instead of crawling on. */
   pounceAgainPercent: 40,
   /** He throws a pebble when the player is closer than this (world units). */
@@ -126,9 +127,9 @@ export function makeLurker(
   class LurkerActor extends CombatantActor {
     private blowsTaken = 0;
 
-    override initialBehavior(): ActionSelection {
-      return this.select(this.approach.bind(this), 'spawn:default');
-    }
+    protected override readonly starts: Starts = {
+      [SpawnBehavior.Default]: () => this.approach(),
+    };
 
     override impactResponse(impact: Impact): ActionSelection | undefined {
       this.blowsTaken++;
@@ -196,16 +197,10 @@ export function makeLurker(
   }
 
   class PebbleActor extends ProjectileActor {
-    override initialBehavior(mode: SpawnBehavior): ActionSelection {
-      switch (mode) {
-        case SpawnBehavior.Default:
-          return this.select(() => this.flyUntilHit(moves.pebble), 'spawn:default');
-        case TUMBLE:
-          return this.select(() => this.flyUntilHit(moves.tumblingPebble), 'spawn:default');
-        default:
-          return this.unknownStart(mode);
-      }
-    }
+    protected override readonly starts: Starts = {
+      [SpawnBehavior.Default]: () => this.flyUntilHit(moves.pebble),
+      [TUMBLE]: () => this.flyUntilHit(moves.tumblingPebble),
+    };
   }
 
   return {

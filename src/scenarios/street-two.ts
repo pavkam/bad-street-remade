@@ -29,6 +29,7 @@ export const secondStreet = {
   // The second and third streets engage from 60 units.
   enemyReach: 60,
   fastMomentum: false,
+  strikes: { family: 'repeated', sweep: true },
   scenery: BRICK_ROWHOUSES,
   colors: DEFAULT_STREET_PALETTE,
 } as const satisfies StreetDefinition;

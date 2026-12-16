@@ -95,7 +95,7 @@ The provenance is in `docs/removed-actor-routines.md`. The tool prints how many 
 
 For a guided tour of `src/` (how a frame is produced and where each kind of content lives), read the [architecture guide](docs/architecture.md).
 
-[BrowserGame](src/game.ts) owns keyboard events, Canvas and timing, and hands sound to a [Web Audio speaker](src/game/audio/web-audio-speaker.ts). [BadstrGame](src/game/controller.ts) runs the session loop, the clock and key polling; the title menu, the stage loop and the attract demo are separate flows in [src/game/flow](src/game/flow).
+[BrowserGame](src/game.ts) owns keyboard events and timing, [CanvasPresenter](src/canvas-presenter.ts) the Canvas, and hands sound to a [Web Audio speaker](src/game/audio/web-audio-speaker.ts). [BadstrGame](src/game/controller.ts) runs the session loop, the clock and key polling; the title menu, the stage loop and the attract demo are separate flows in [src/game/flow](src/game/flow).
 
 [Session state](src/game/session) holds players, scores, the HUD and the high-score table; the clock and the stage counter are drawn as formatted numbers, the turn is the [player ordinal](src/game/session/player-ordinal.ts) (a player stays in their own record), and the player's restart point in a street is its `checkpoint`.
 

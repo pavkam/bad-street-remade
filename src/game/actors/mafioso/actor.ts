@@ -10,7 +10,7 @@ import {
   SpawnBehavior,
 } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
-import type { ActorSequence } from '../actor.js';
+import type { ActorSequence, BehaviorFactory, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
 /** What decides this enemy's choices (see `GameParameters.enemies`). */
@@ -18,32 +18,26 @@ const choices = GameParameters.enemies.mafioso;
 
 /** Owns its behavior methods and mutable action context. */
 export class MafiosoActor extends CombatantActor {
-  override initialBehavior(mode: SpawnBehavior): ActionSelection {
-    switch (mode) {
-      case SpawnBehavior.Default:
-        return this.select(this.approach.bind(this), 'spawn:default');
-      case SpawnBehavior.Patrol:
-        return this.select(this.patrol.bind(this), 'spawn:Patrol');
-      case SpawnBehavior.FastApproach:
-        return this.select(this.fastApproach.bind(this), 'spawn:FastApproach', {
-          allowsLinkedFollowup: false,
-        });
-      case SpawnBehavior.MarginApproach:
-        return this.select(this.marginApproach.bind(this), 'spawn:MarginApproach', {
-          facingOnRefresh: Facing.Left,
-        });
-      case SpawnBehavior.SlowApproach:
-        return this.select(this.slowApproach.bind(this), 'spawn:SlowApproach', {
-          facingOnRefresh: Facing.Left,
-        });
-      case SpawnBehavior.RepeatedApproach:
-        return this.select(this.repeatedApproach.bind(this), 'spawn:RepeatedApproach', {
-          facingOnRefresh: Facing.Right,
-        });
-      default:
-        return this.unknownStart(mode);
-    }
-  }
+  protected override readonly starts: Starts = {
+    [SpawnBehavior.Default]: () => this.approach(),
+    [SpawnBehavior.Patrol]: () => this.patrol(),
+    [SpawnBehavior.FastApproach]: {
+      play: () => this.fastApproach(),
+      policy: { allowsLinkedFollowup: false },
+    },
+    [SpawnBehavior.MarginApproach]: {
+      play: () => this.marginApproach(),
+      policy: { facingOnRefresh: Facing.Left },
+    },
+    [SpawnBehavior.SlowApproach]: {
+      play: () => this.slowApproach(),
+      policy: { facingOnRefresh: Facing.Left },
+    },
+    [SpawnBehavior.RepeatedApproach]: {
+      play: () => this.repeatedApproach(),
+      policy: { facingOnRefresh: Facing.Right },
+    },
+  };
 
   override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
@@ -182,9 +176,12 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected *fastApproach(): ActorSequence {
-    this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      create: () => this.fastAttack(),
-    });
+    yield* this.chase(() => this.fastAttack());
+  }
+
+  /** Walks fast towards the player, facing it before every stride, and strikes with `attack` once in reach. */
+  protected *chase(attack: BehaviorFactory): ActorSequence {
+    this.react('interruptible', () => this.isPlayerWithinStageReach(), { create: attack });
 
     for (;;) {
       this.face('linked');
@@ -251,14 +248,7 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected *repeatedApproach(): ActorSequence {
-    this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      create: () => this.repeatedAttack(),
-    });
-
-    for (;;) {
-      this.face('linked');
-      yield* this.fastWalk();
-    }
+    yield* this.chase(() => this.repeatedAttack());
   }
 
   protected *repeatedAttack(): ActorSequence {

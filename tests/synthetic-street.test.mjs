@@ -23,6 +23,7 @@ const syntheticStreet = {
   timeLimitSeconds: 90,
   enemyReach: 64,
   fastMomentum: true,
+  strikes: { family: 'combination', sweep: true },
   scenery: GREY_STOOPS,
   colors: sixthStreet.colors,
 };

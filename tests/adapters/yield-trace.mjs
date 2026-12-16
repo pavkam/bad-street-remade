@@ -24,6 +24,9 @@ import { recordedSelectorOf } from './recorded/recorded-poses.mjs';
 import { kindNumber, recordedNames, roleByte } from './recorded/kind-numbers.mjs';
 import { EntityKind } from '../../dist/game/entities/kinds.js';
 import { moves as mafiosoMoves } from '../../dist/game/actors/mafioso/moves.js';
+import * as attackMoves from '../../dist/game/actors/player/attacks.js';
+import * as movementMoves from '../../dist/game/actors/player/movement.js';
+import * as reactionMoves from '../../dist/game/actors/player/reactions.js';
 import { GameComponents } from '../../dist/game/components.js';
 import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
 
@@ -94,6 +97,31 @@ const RECORDED_NAMES = {
   // The pins recorded the draw against its threshold: `randomAtLeast(200 - 2 * percent)`.
   chance: 'randomAtLeast',
 };
+
+/**
+ * The pins saw a player's move chosen by name (attackMove('sweep'), movementMove('idle'),
+ * reactionMove('heavyKnockdown')); the player now binds the function itself (bound(sweep)).
+ */
+function recordedMoveChoice(move) {
+  for (const [name, functions] of [
+    ['attackMove', attackMoves],
+    ['movementMove', movementMoves],
+    ['reactionMove', reactionMoves],
+  ]) {
+    if (functions[move.name] === move) {
+      return { name, args: [move.name] };
+    }
+  }
+
+  throw new Error(`bound() was given ${move.name}, which is no move of the player`);
+}
+
+/**
+ * The pins ran the player's movement and reaction moves on the actor itself, not on the traced copy,
+ * so what those moves call was not recorded (the attack moves, and what the scenario names, were).
+ * They are functions of the actor now; their calls are told by the file they come from.
+ */
+const UNRECORDED_CALLERS = /player\/(movement|reactions)\.js/;
 
 const PLUMBING = new Set(['stop', 'start', 'createAnimation', 'replaceBehavior', 'transition']);
 
@@ -247,6 +275,10 @@ export function traceBehavior({
           return value.apply(receiver, args);
         }
 
+        if (UNRECORDED_CALLERS.test(new Error().stack ?? '')) {
+          return value.apply(receiver, args);
+        }
+
         if (name === 'countedPasses') {
           return recordedPassCount(value.apply(receiver, args), args[0], queues, log);
         }
@@ -258,7 +290,11 @@ export function traceBehavior({
           return value.apply(receiver, args);
         }
 
-        const recordedName = RECORDED_NAMES[name] ?? name;
+        const call =
+          name === 'bound'
+            ? recordedMoveChoice(args[0])
+            : { name: RECORDED_NAMES[name] ?? name, args };
+        const recordedName = call.name;
         const queue = queues[recordedName];
         const kind = actor.game.roles[actor.state.role].sheet;
         const result = queue && queue.length > 0 ? queue.shift() : value.apply(receiver, args);
@@ -271,7 +307,10 @@ export function traceBehavior({
           JSON.stringify(
             recordedNames(
               recordedVariants(
-                recordedPoses(recordedArguments(name, buttonsAsBytes(args), startArtwork), kind),
+                recordedPoses(
+                  recordedArguments(name, buttonsAsBytes(call.args), startArtwork),
+                  kind,
+                ),
               ),
             ),
           ),

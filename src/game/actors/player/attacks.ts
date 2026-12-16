@@ -1,316 +1,323 @@
 import { moves } from './moves.js';
 import { ActorSignal, Interruption, LinkedState } from '../action.js';
 import type { ActorSequence } from '../actor.js';
+import { descendFromKick, riseForKick, swing } from './movement.js';
+import {
+  compareFacingAdjustedPlayerCommand,
+  playerTargetIsBulldog,
+  settle,
+  targetRoleIsFatty,
+} from './reactions.js';
 import type { PlayerActor } from './actor.js';
 
-/** Player attacks: the strikes of every level and the measures they use on their target. */
-export class PlayerAttackMoves {
-  constructor(private readonly player: PlayerActor) {}
+// Player attacks: the strikes of every level and the measures they use on their target.
 
-  *risingStrike(): ActorSequence {
-    const move = moves.risingStrike;
+export function* risingStrike(player: PlayerActor): ActorSequence {
+  const move = moves.risingStrike;
 
-    yield this.player.presentFrame(move.windUp);
-    yield* this.player.playSteps(move.arc, move.hit);
-    yield* this.player.reactionMoves.settle(move.landing);
+  yield player.presentFrame(move.windUp);
+  yield* player.playSteps(move.arc, move.hit);
+  yield* settle(player, move.landing);
+}
+
+export function* forwardThrow(player: PlayerActor): ActorSequence {
+  const move = moves.forwardThrow;
+
+  player.broadcast(ActorSignal.ThrowRelease);
+  yield player.presentFrame(move.grab);
+
+  if (!player.strike(move.hit)) {
+    yield* player.presentFrames(move.whiff);
+
+    yield player.refresh();
+
+    return;
   }
 
-  *forwardThrow(): ActorSequence {
-    const move = moves.forwardThrow;
+  if (playerTargetIsBulldog(player)) {
+    player.launch(move.dogBubble);
+  }
 
-    this.player.broadcast(ActorSignal.ThrowRelease);
-    yield this.player.presentFrame(move.grab);
+  yield player.presentFrame(move.holdExtend);
 
-    if (!this.player.strike(move.hit)) {
-      yield* this.player.presentFrames(move.whiff);
+  do {
+    yield player.presentFrame(move.holdReach);
+  } while (player.commandUnchanged());
 
-      yield this.player.refresh();
+  player.state.linkedState = LinkedState.Released;
+  yield player.refresh();
+}
+
+export function* sweep(player: PlayerActor): ActorSequence {
+  const move = moves.sweep;
+
+  player.broadcast(ActorSignal.ThrowRelease);
+  yield player.presentFrame(move.guard);
+  player.setInterruption(Interruption.ByNothing);
+  player.nudge(move.crouchShift);
+  yield player.presentFrame(move.crouch);
+  player.nudge(move.returnShift);
+  player.setInterruption(Interruption.ByAnything);
+  yield player.presentFrame(move.turn);
+  yield player.presentFrame(move.kick);
+
+  if (player.strike(move.hit)) {
+    player.sound(move.hitCue);
+  }
+
+  yield player.presentFrame(move.kickHold);
+
+  do {
+    yield player.presentFrame(move.recover);
+  } while (player.commandUnchanged());
+
+  yield* settle(player, move.settle);
+}
+
+export function* raisedStrike(player: PlayerActor): ActorSequence {
+  const move = moves.raisedStrike;
+
+  yield player.presentFrame(move.strike);
+
+  if (player.strike(move.hit)) {
+    yield* player.playSteps(move.follow);
+
+    if (targetRoleIsFatty(player)) {
+      yield player.presentFrame(move.fattyStrain);
+      player.loseStamina(move.fattyHealthCost);
+      player.sound(move.fattyHurtCue);
+
+      yield* player.presentFrames(move.fattyCollapse);
+
+      yield player.refresh();
 
       return;
     }
 
-    if (this.player.reactionMoves.playerTargetIsBulldog()) {
-      this.player.launch(move.dogBubble);
-    }
-
-    yield this.player.presentFrame(move.holdExtend);
-
-    do {
-      yield this.player.presentFrame(move.holdReach);
-    } while (this.player.commandUnchanged());
-
-    this.player.state.linkedState = LinkedState.Released;
-    yield this.player.refresh();
+    player.nudge(move.dropShift);
+    yield player.presentFrame(move.drop);
   }
 
-  *sweep(): ActorSequence {
-    const move = moves.sweep;
+  yield* settle(player, move.settle);
+}
 
-    this.player.broadcast(ActorSignal.ThrowRelease);
-    yield this.player.presentFrame(move.guard);
-    this.player.setInterruption(Interruption.ByNothing);
-    this.player.nudge(move.crouchShift);
-    yield this.player.presentFrame(move.crouch);
-    this.player.nudge(move.returnShift);
-    this.player.setInterruption(Interruption.ByAnything);
-    yield this.player.presentFrame(move.turn);
-    yield this.player.presentFrame(move.kick);
+export function* liftStrike(player: PlayerActor): ActorSequence {
+  const move = moves.liftStrike;
 
-    if (this.player.strike(move.hit)) {
-      this.player.sound(move.hitCue);
-    }
+  player.nudge(move.lungeShift);
+  yield player.presentFrame(move.strike);
 
-    yield this.player.presentFrame(move.kickHold);
+  if (!player.strike(move.hit)) {
+    player.nudge(move.pullBackShift);
+    yield* settle(player, move.missSettle);
 
-    do {
-      yield this.player.presentFrame(move.recover);
-    } while (this.player.commandUnchanged());
-
-    yield* this.player.reactionMoves.settle(move.settle);
+    return;
   }
 
-  *raisedStrike(): ActorSequence {
-    const move = moves.raisedStrike;
+  do {
+    player.sound(move.hitCue);
+    yield player.presentFrame(move.drive);
+    yield player.presentFrame(move.kneeDrive);
+  } while (player.commandUnchanged());
 
-    yield this.player.presentFrame(move.strike);
+  player.state.linkedState = LinkedState.Released;
+  player.nudge(move.pullBackShift);
+  yield player.presentFrame(move.finish);
+  yield player.refresh();
+}
 
-    if (this.player.strike(move.hit)) {
-      yield* this.player.playSteps(move.follow);
+export function* turningStrike(player: PlayerActor): ActorSequence {
+  const move = moves.turningStrike;
 
-      if (this.player.reactionMoves.targetRoleIsFatty()) {
-        yield this.player.presentFrame(move.fattyStrain);
-        this.player.loseStamina(move.fattyHealthCost);
-        this.player.sound(move.fattyHurtCue);
+  player.nudge(move.lungeShift);
+  yield player.presentFrame(move.strike);
 
-        yield* this.player.presentFrames(move.fattyCollapse);
-
-        yield this.player.refresh();
-
-        return;
-      }
-
-      this.player.nudge(move.dropShift);
-      yield this.player.presentFrame(move.drop);
-    }
-
-    yield* this.player.reactionMoves.settle(move.settle);
+  if (player.strike(move.hit)) {
+    yield* player.playSteps(move.follow);
+  } else {
+    player.nudge(move.missShift);
   }
 
-  *liftStrike(): ActorSequence {
-    const move = moves.liftStrike;
+  yield* settle(player, move.settle);
+}
 
-    this.player.nudge(move.lungeShift);
-    yield this.player.presentFrame(move.strike);
+export function* forwardStrike(player: PlayerActor): ActorSequence {
+  const move = moves.forwardStrike;
 
-    if (!this.player.strike(move.hit)) {
-      this.player.nudge(move.pullBackShift);
-      yield* this.player.reactionMoves.settle(move.missSettle);
+  player.broadcast(ActorSignal.ThrowRelease);
+  player.nudge(move.lungeShift);
+  yield player.presentFrame(move.strike);
+
+  if (player.strike(move.hit)) {
+    yield player.presentFrame(move.extension);
+    player.nudge(move.recoilShift);
+    yield player.presentFrame(move.recoil);
+    player.sound(move.hitCue);
+    player.nudge(move.bendShift);
+    yield player.presentFrame(move.bend);
+    player.nudge(move.pullBackShift);
+    yield player.presentFrame(move.returnPose);
+  } else {
+    player.nudge(move.pullBackShift);
+  }
+
+  yield* settle(player, move.settle);
+}
+
+export function* extendedStrike(player: PlayerActor): ActorSequence {
+  const move = moves.extendedStrike;
+
+  player.nudge(move.reachShift);
+  player.broadcast(ActorSignal.ThrowRelease);
+  yield player.presentFrame(move.reach);
+  player.nudge(move.punchShift);
+  yield player.presentFrame(move.punch);
+
+  if (player.strike(move.hit)) {
+    player.sound(move.hitCue);
+    yield player.presentFrame(move.followThrough);
+  }
+
+  yield* settle(player, move.settle);
+}
+
+export function* combinationStrike(player: PlayerActor): ActorSequence {
+  const move = moves.combinationStrike;
+
+  player.sound(move.strikeCue);
+  yield player.presentFrame(move.strike);
+  player.strike(move.hit);
+
+  yield* player.presentFrames(move.followThrough);
+
+  yield* settle(player, move.settle);
+}
+
+export function* jumpKick(player: PlayerActor): ActorSequence {
+  const move = moves.jumpKick;
+
+  player.sound(move.takeoffCue);
+  player.broadcast(ActorSignal.ThrowRelease);
+
+  yield* player.presentFrames(move.launch);
+
+  // The player's vertical position is raised by a fixed height step while the kick can hit.
+  riseForKick(player);
+
+  for (const frame of move.kick) {
+    yield player.presentFrame(frame);
+    player.strike(move.hit);
+  }
+
+  descendFromKick(player);
+
+  yield* player.presentFrames(move.descent);
+
+  yield player.presentFrame(move.landing);
+  yield* settle(player, move.settle);
+}
+
+export function* repeatedStrike(player: PlayerActor): ActorSequence {
+  const move = moves.repeatedStrike;
+
+  player.face('forward');
+  yield player.presentFrame(move.strike);
+
+  if (!player.strike(move.hit)) {
+    yield* settle(player, move.missSettle);
+
+    return;
+  }
+
+  yield* swing(player, move, move.firstSwing);
+
+  for (;;) {
+    player.face('forward');
+    yield player.presentFrame(move.readyBetweenSwings);
+
+    if (!compareFacingAdjustedPlayerCommand(player)) {
+      break;
+    }
+
+    yield* swing(player, move, move.nextSwing);
+
+    if (!compareFacingAdjustedPlayerCommand(player)) {
+      break;
+    }
+
+    yield player.presentFrame(move.beforeNextSwing);
+  }
+
+  player.state.linkedState = LinkedState.Released;
+
+  yield* player.presentFrames(move.finish);
+
+  yield player.refresh();
+}
+
+export function* heldLinkedStrike(player: PlayerActor): ActorSequence {
+  const move = moves.heldLinkedStrike;
+
+  player.setInterruption(Interruption.ByNothing);
+  player.nudge(move.lungeShift);
+  yield player.presentFrame(move.strike);
+
+  if (player.strike(move.hit)) {
+    yield player.presentFrame(move.grab);
+    player.nudge(move.recoilShift);
+    yield player.presentFrame(move.recoil);
+    player.sound(move.liftCue);
+    player.nudge(move.liftShift);
+    player.setInterruption(Interruption.ByAnything);
+
+    if (targetRoleIsFatty(player)) {
+      yield* strainAgainstFatty(player, move);
 
       return;
     }
 
-    do {
-      this.player.sound(move.hitCue);
-      yield this.player.presentFrame(move.drive);
-      yield this.player.presentFrame(move.kneeDrive);
-    } while (this.player.commandUnchanged());
-
-    this.player.state.linkedState = LinkedState.Released;
-    this.player.nudge(move.pullBackShift);
-    yield this.player.presentFrame(move.finish);
-    yield this.player.refresh();
+    yield* holdAndThrow(player, move);
   }
 
-  *turningStrike(): ActorSequence {
-    const move = moves.turningStrike;
+  yield* settle(player, move.settle);
+}
 
-    this.player.nudge(move.lungeShift);
-    yield this.player.presentFrame(move.strike);
+/** A fatty is too heavy to lift: the strain costs the player health and he collapses. */
+function* strainAgainstFatty(
+  player: PlayerActor,
+  move: typeof moves.heldLinkedStrike,
+): ActorSequence {
+  yield player.presentFrame(move.fattyStrain);
+  player.loseStamina(move.fattyHealthCost);
+  player.sound(move.fattyHurtCue);
 
-    if (this.player.strike(move.hit)) {
-      yield* this.player.playSteps(move.follow);
-    } else {
-      this.player.nudge(move.missShift);
+  yield* player.presentFrames(move.fattyCollapse);
+
+  yield player.refresh();
+}
+
+/** The target is heaved up and held for as long as the command is held, then thrown. */
+function* holdAndThrow(player: PlayerActor, move: typeof moves.heldLinkedStrike): ActorSequence {
+  yield* player.presentFrames(move.heave);
+
+  for (;;) {
+    player.sound(move.liftCue);
+    yield player.presentFrame(move.hold);
+
+    if (!compareFacingAdjustedPlayerCommand(player)) {
+      break;
     }
 
-    yield* this.player.reactionMoves.settle(move.settle);
-  }
+    yield player.presentFrame(move.holdLifted);
 
-  *forwardStrike(): ActorSequence {
-    const move = moves.forwardStrike;
-
-    this.player.broadcast(ActorSignal.ThrowRelease);
-    this.player.nudge(move.lungeShift);
-    yield this.player.presentFrame(move.strike);
-
-    if (this.player.strike(move.hit)) {
-      yield this.player.presentFrame(move.extension);
-      this.player.nudge(move.recoilShift);
-      yield this.player.presentFrame(move.recoil);
-      this.player.sound(move.hitCue);
-      this.player.nudge(move.bendShift);
-      yield this.player.presentFrame(move.bend);
-      this.player.nudge(move.pullBackShift);
-      yield this.player.presentFrame(move.returnPose);
-    } else {
-      this.player.nudge(move.pullBackShift);
+    if (!compareFacingAdjustedPlayerCommand(player)) {
+      break;
     }
-
-    yield* this.player.reactionMoves.settle(move.settle);
   }
 
-  *extendedStrike(): ActorSequence {
-    const move = moves.extendedStrike;
-
-    this.player.nudge(move.reachShift);
-    this.player.broadcast(ActorSignal.ThrowRelease);
-    yield this.player.presentFrame(move.reach);
-    this.player.nudge(move.punchShift);
-    yield this.player.presentFrame(move.punch);
-
-    if (this.player.strike(move.hit)) {
-      this.player.sound(move.hitCue);
-      yield this.player.presentFrame(move.followThrough);
-    }
-
-    yield* this.player.reactionMoves.settle(move.settle);
-  }
-
-  *combinationStrike(): ActorSequence {
-    const move = moves.combinationStrike;
-
-    this.player.sound(move.strikeCue);
-    yield this.player.presentFrame(move.strike);
-    this.player.strike(move.hit);
-
-    yield* this.player.presentFrames(move.followThrough);
-
-    yield* this.player.reactionMoves.settle(move.settle);
-  }
-
-  *jumpKick(): ActorSequence {
-    const move = moves.jumpKick;
-
-    this.player.sound(move.takeoffCue);
-    this.player.broadcast(ActorSignal.ThrowRelease);
-
-    yield* this.player.presentFrames(move.launch);
-
-    // The player's vertical position is raised by a fixed height step while the kick can hit.
-    this.player.movementMoves.riseForKick();
-
-    for (const frame of move.kick) {
-      yield this.player.presentFrame(frame);
-      this.player.strike(move.hit);
-    }
-
-    this.player.movementMoves.descendFromKick();
-
-    yield* this.player.presentFrames(move.descent);
-
-    yield this.player.presentFrame(move.landing);
-    yield* this.player.reactionMoves.settle(move.settle);
-  }
-
-  *repeatedStrike(): ActorSequence {
-    const move = moves.repeatedStrike;
-
-    this.player.face('forward');
-    yield this.player.presentFrame(move.strike);
-
-    if (!this.player.strike(move.hit)) {
-      yield* this.player.reactionMoves.settle(move.missSettle);
-
-      return;
-    }
-
-    yield* this.player.movementMoves.swing(move, move.firstSwing);
-
-    for (;;) {
-      this.player.face('forward');
-      yield this.player.presentFrame(move.readyBetweenSwings);
-
-      if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
-        break;
-      }
-
-      yield* this.player.movementMoves.swing(move, move.nextSwing);
-
-      if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
-        break;
-      }
-
-      yield this.player.presentFrame(move.beforeNextSwing);
-    }
-
-    this.player.state.linkedState = LinkedState.Released;
-
-    yield* this.player.presentFrames(move.finish);
-
-    yield this.player.refresh();
-  }
-
-  *heldLinkedStrike(): ActorSequence {
-    const move = moves.heldLinkedStrike;
-
-    this.player.setInterruption(Interruption.ByNothing);
-    this.player.nudge(move.lungeShift);
-    yield this.player.presentFrame(move.strike);
-
-    if (this.player.strike(move.hit)) {
-      yield this.player.presentFrame(move.grab);
-      this.player.nudge(move.recoilShift);
-      yield this.player.presentFrame(move.recoil);
-      this.player.sound(move.liftCue);
-      this.player.nudge(move.liftShift);
-      this.player.setInterruption(Interruption.ByAnything);
-
-      if (this.player.reactionMoves.targetRoleIsFatty()) {
-        yield* this.strainAgainstFatty(move);
-
-        return;
-      }
-
-      yield* this.holdAndThrow(move);
-    }
-
-    yield* this.player.reactionMoves.settle(move.settle);
-  }
-
-  /** A fatty is too heavy to lift: the strain costs the player health and he collapses. */
-  private *strainAgainstFatty(move: typeof moves.heldLinkedStrike): ActorSequence {
-    yield this.player.presentFrame(move.fattyStrain);
-    this.player.loseStamina(move.fattyHealthCost);
-    this.player.sound(move.fattyHurtCue);
-
-    yield* this.player.presentFrames(move.fattyCollapse);
-
-    yield this.player.refresh();
-  }
-
-  /** The target is heaved up and held for as long as the command is held, then thrown. */
-  private *holdAndThrow(move: typeof moves.heldLinkedStrike): ActorSequence {
-    yield* this.player.presentFrames(move.heave);
-
-    for (;;) {
-      this.player.sound(move.liftCue);
-      yield this.player.presentFrame(move.hold);
-
-      if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
-        break;
-      }
-
-      yield this.player.presentFrame(move.holdLifted);
-
-      if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
-        break;
-      }
-    }
-
-    this.player.sound(move.throwCue);
-    this.player.state.linkedState = LinkedState.Released;
-    this.player.nudge(move.throwShift);
-    yield this.player.presentFrame(move.throwPose);
-    this.player.nudge(move.recoverShift);
-  }
+  player.sound(move.throwCue);
+  player.state.linkedState = LinkedState.Released;
+  player.nudge(move.throwShift);
+  yield player.presentFrame(move.throwPose);
+  player.nudge(move.recoverShift);
 }
