@@ -10,7 +10,7 @@ import {
   placeVariant,
 } from './artwork-rules.js';
 import { ActorDirection, BoundaryMode, headingOf } from './motion-rules.js';
-import { ENTITY_CAPACITY } from './entity-slots.js';
+import { ENTITY_CAPACITY, PLAYER_SLOT } from './entity-slots.js';
 
 import { requiredAt, requiredNamed } from '../encoding.js';
 
@@ -203,6 +203,14 @@ export class EntityAssets {
 
     if (actor.artwork !== undefined) {
       return { initialized: false, accepted: true, entity };
+    }
+
+    // The player only ever stands in the first slot (PLAYER_SLOT). Another actor may take that slot
+    // while no player lives, so the reverse is not checked.
+    if (role === EntityKind.Player && entity !== PLAYER_SLOT) {
+      throw new RangeError(
+        `The player spawns into the first slot (slot ${String(PLAYER_SLOT)}) only, not slot ${String(entity)}: ${preset}.`,
+      );
     }
 
     const allocation = this.selectAvailableAssetVariant(requiredNamed(this.roles, role).artwork);
