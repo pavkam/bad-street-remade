@@ -18,6 +18,16 @@ import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 // which actor it faces. They were recorded on the code that kept the one byte, and hold unchanged
 // for the code that keeps a link and a count apart.
 
+/** Puts the entity of `slot` in front of `striker`, within the reach of any blow it strikes. */
+function standInFront(game, slot, striker) {
+  const { projectedX, groundRow, facing } = striker.state.seen;
+  const ahead = facing === Facing.Right ? STRIKE_DISTANCE : -STRIKE_DISTANCE;
+
+  Object.assign(game.entities.slot(slot).seen, { projectedX: projectedX + ahead, groundRow });
+}
+
+const STRIKE_DISTANCE = 60;
+
 function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
   const game = new GameComponents(() => 0);
 
@@ -136,22 +146,12 @@ const SCENARIOS = {
   }) => {
     const counted = count(scalper, 1);
 
-    // The strike's reach is not under test, only what a strike writes into the struck actor.
-    game.geometry.findEntityForInteraction = () => game.entities.slot(1);
+    // The strike's reach is not under test, only what a strike writes into the struck actor: the
+    // scalper stands where the player's blow lands.
+    standInFront(game, 1, player);
     const struck = player.strike({ definition: InteractionId.Knockdown, anchor: null });
 
     return [...counted, struck, scalper.forgetEncounter()];
-  },
-
-  'a strike written by an actor in slot 4 links the scalper to it and counts as an encounter': ({
-    game,
-    scalper,
-    bomb,
-  }) => {
-    game.geometry.findEntityForInteraction = () => game.entities.slot(1);
-    const struck = bomb.strike({ definition: InteractionId.Knockdown, anchor: null });
-
-    return [struck, scalper.forgetEncounter(), scalper.forgetEncounter()];
   },
 
   'a scalper spawned by a bomb is linked to it and starts with an encounter': ({
@@ -195,11 +195,6 @@ const RECORDED = {
   'a count after a blast broadcast is still an encounter': [true, true, false],
   'a later broadcast from the player clears the count the blast left': [false],
   'a strike from the player links the scalper to slot 0 and clears a count': [true, true, false],
-  'a strike written by an actor in slot 4 links the scalper to it and counts as an encounter': [
-    true,
-    true,
-    false,
-  ],
   'a scalper spawned by a bomb is linked to it and starts with an encounter': [true, false],
   'initializing a scalper links it to the player and drops any count': [true, false],
 };

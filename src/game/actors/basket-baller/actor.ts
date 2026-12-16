@@ -9,7 +9,7 @@ import {
   SpawnBehavior,
 } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
-import type { ActorSequence } from '../actor.js';
+import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
 /** What decides this enemy's choices (see `GameParameters.enemies`). */
@@ -17,23 +17,12 @@ const choices = GameParameters.enemies.basketBaller;
 
 /** Owns its behavior methods and mutable action context. */
 export class BasketBallerActor extends CombatantActor {
-  override initialBehavior(mode: SpawnBehavior): ActionSelection {
-    switch (mode) {
-      case SpawnBehavior.Default:
-        return this.select(this.patrol.bind(this), 'spawn:default');
-      default:
-        return this.unknownStart(mode);
-    }
-  }
+  protected override readonly starts: Starts = {
+    [SpawnBehavior.Default]: () => this.patrol(),
+  };
 
-  override impactResponse(impact: Impact): ActionSelection | undefined {
-    switch (impact) {
-      case Impact.Linked:
-        return undefined;
-      default:
-        return super.impactResponse(impact);
-    }
-  }
+  /** Not held by a linked strike. */
+  protected override readonly unanswered = [Impact.Linked];
 
   override signalResponse(signal: ActorSignal): ActionSelection | undefined {
     switch (signal) {

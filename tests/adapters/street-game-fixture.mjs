@@ -1,6 +1,7 @@
 // Shared lifecycle harness (street-camera, session-lifecycle, levels-game, synthetic-level): the full game on a bounded clock, zero random draws and silent audio.
 import assert from 'node:assert/strict';
 import { BadstrGame } from '../../dist/game/controller.js';
+import { completionOfByte } from './stage-completion.mjs';
 import { loadRuntimeArtwork } from './artwork.mjs';
 
 const artwork = loadRuntimeArtwork();
@@ -46,4 +47,24 @@ export async function runSession(graphics, onBoundary, environment = {}) {
   }
 
   assert.fail('session ended before its expected boundary');
+}
+
+/**
+ * What the games of authored streets (street 11) do at the first two boundaries: the menu takes '4'
+ * (start), and the stage that follows is set up on the street, at its restart point, with the
+ * street's start-of-play completion and a displayed stage number of 10.
+ */
+export function enterAuthoredStreet(name, game, { streetId = 11, checkpoint = 0 } = {}) {
+  if (name === 'menu.ready') {
+    game.keyboard.press('Digit4', '4');
+  }
+
+  if (name === 'stage.setup') {
+    Object.assign(game.components.session.active, {
+      streetId,
+      checkpoint,
+      completion: completionOfByte(250),
+      stageNumber: 10,
+    });
+  }
 }

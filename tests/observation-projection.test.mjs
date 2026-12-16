@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { digest, namedState, originalPixels, recordPresentation } from './projection.mjs';
+import {
+  digest,
+  namedState,
+  originalPixels,
+  recordPresentation,
+} from '../tools/reference/observations/projection.mjs';
 
 function visible(video, bios = { mode: 4, background: 0, palette: 1 }) {
   return originalPixels(video, bios, new Uint8Array(320 * 200 * 4));
@@ -15,6 +20,7 @@ test('CGA ignores 384 padding bytes and detects a changed pixel on either bank',
   for (const bank of [0, 8192]) {
     bytes.fill(255, bank + 8000, bank + 8192);
   }
+
   assert.notEqual(createHash('sha256').update(bytes).digest('base64'), untouched);
   assert.deepEqual(visible(bytes), expected);
 
@@ -27,6 +33,7 @@ test('CGA ignores 384 padding bytes and detects a changed pixel on either bank',
     bytes[offset] = 1;
     const changed = visible(bytes);
     const position = (y * 320 + 319) * 4;
+
     assert.deepEqual([...changed.subarray(position, position + 4)], [0, 170, 170, 255]);
     assert.notDeepEqual(changed, expected);
     bytes[offset] = 0;
@@ -41,6 +48,7 @@ test('identical EGA indexes and a changed live palette produce different display
   indexes[0] = 7;
   palette[7] = 0x3f;
   const white = visible(indexes, bios);
+
   palette[7] = 4;
   const red = visible(indexes, bios);
 
@@ -91,6 +99,7 @@ test('moving one presentation tick or changing the order of same-tick speaker re
     const hash = digest();
 
     recordPresentation(hash, tick, { width: 1, height: 1, data: pixels });
+
     return hash.finish();
   };
 
@@ -101,8 +110,10 @@ test('moving one presentation tick or changing the order of same-tick speaker re
     for (const event of events) {
       hash.event(event);
     }
+
     return hash.finish();
   };
+
   const requests = [
     [209, 'tone', 220],
     [209, 'noise', 80],

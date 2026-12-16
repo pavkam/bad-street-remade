@@ -3,7 +3,7 @@ import { fourFrameExit } from '../combat/locomotion.js';
 import { moves, purseThrowChancePercent } from './moves.js';
 import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
-import type { ActorSequence } from '../actor.js';
+import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
 /** What decides this enemy's choices (see `GameParameters.enemies`). */
@@ -11,14 +11,9 @@ const choices = GameParameters.enemies.granny;
 
 /** Owns its behavior methods and mutable action context. */
 export class GrannyActor extends CombatantActor {
-  override initialBehavior(mode: SpawnBehavior): ActionSelection {
-    switch (mode) {
-      case SpawnBehavior.Default:
-        return this.select(this.patrol.bind(this), 'spawn:default');
-      default:
-        return this.unknownStart(mode);
-    }
-  }
+  protected override readonly starts: Starts = {
+    [SpawnBehavior.Default]: () => this.patrol(),
+  };
 
   override timeoutResponse(): ActionSelection {
     return this.select(() => fourFrameExit(this), 'timeout', {

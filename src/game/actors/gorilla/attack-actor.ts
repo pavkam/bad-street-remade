@@ -1,25 +1,21 @@
 import { moves as gorillaMoves } from './moves.js';
 import { moves } from './attack-moves.js';
-import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
-import type { ActorSequence } from '../actor.js';
+import { Interruption, SpawnBehavior } from '../action.js';
+import type { ActorSequence, Starts } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class GorillaAttackActor extends EffectActor {
-  override initialBehavior(mode: SpawnBehavior): ActionSelection {
-    switch (mode) {
-      case SpawnBehavior.Default:
-        return this.select(this.spinBanana.bind(this), 'spawn:default', {
-          interruption: Interruption.ByNothing,
-        });
-      case SpawnBehavior.LinkedAttack:
-        return this.select(this.swingGorillaArms.bind(this), 'spawn:LinkedAttack', {
-          interruption: Interruption.ByNothing,
-        });
-      default:
-        return this.unknownStart(mode);
-    }
-  }
+  protected override readonly starts: Starts = {
+    [SpawnBehavior.Default]: {
+      play: () => this.spinBanana(),
+      policy: { interruption: Interruption.ByNothing },
+    },
+    [SpawnBehavior.LinkedAttack]: {
+      play: () => this.swingGorillaArms(),
+      policy: { interruption: Interruption.ByNothing },
+    },
+  };
 
   protected *swingGorillaArms(): ActorSequence {
     const move = gorillaMoves.swingArms;

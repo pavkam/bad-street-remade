@@ -45,7 +45,14 @@ const REACH_MARGIN_UNITS = 16;
 
 /** Shared behavior for this actor family. */
 export abstract class CombatantActor extends Actor {
+  /** The blows an enemy of the family is not moved by: the switch below leaves them unanswered. */
+  protected readonly unanswered: readonly Impact[] = [];
+
   override impactResponse(impact: Impact): ActionSelection | undefined {
+    if (this.unanswered.includes(impact)) {
+      return undefined;
+    }
+
     switch (impact) {
       case Impact.Knockdown:
         return this.timeoutResponse();

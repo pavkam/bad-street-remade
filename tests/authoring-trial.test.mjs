@@ -1,8 +1,7 @@
-import { completionOfByte } from './adapters/stage-completion.mjs';
 import { ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact } from '../dist/game/actors/action.js';
+import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { standardExit } from '../dist/game/actors/combat/locomotion.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
@@ -14,7 +13,7 @@ import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 import { sixthStreet } from '../dist/scenarios/street-six.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
-import { runSession } from './adapters/street-game-fixture.mjs';
+import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
 
 // The authoring trial: a family and a street written from docs/authoring-enemies.md and
@@ -32,9 +31,7 @@ const RUN = [
 
 /** Runs at the player on the mafioso's poses and strikes once when close; the timer sends it off. */
 class ChargerActor extends CombatantActor {
-  initialBehavior() {
-    return this.select(() => this.charge(), 'spawn:default');
-  }
+  starts = { [SpawnBehavior.Default]: () => this.charge() };
 
   *charge() {
     this.face('linked');
@@ -79,6 +76,7 @@ const chargerStreet = {
   timeLimitSeconds: 60,
   enemyReach: 60,
   fastMomentum: true,
+  strikes: { family: 'combination', sweep: true },
   scenery: GREY_STOOPS,
   colors: sixthStreet.colors,
 };
@@ -104,20 +102,9 @@ test('the full game plays the charger street with the charger family', async () 
   await runSession(
     'ega',
     (name, game) => {
-      const { session, entities } = game.components;
+      const { entities } = game.components;
 
-      if (name === 'menu.ready') {
-        game.keyboard.press('Digit4', '4');
-      }
-
-      if (name === 'stage.setup') {
-        Object.assign(session.active, {
-          streetId: 11,
-          checkpoint: 0,
-          completion: completionOfByte(250),
-          stageNumber: 10,
-        });
-      }
+      enterAuthoredStreet(name, game);
 
       if (name === 'stage.frame.after') {
         const present = entities.items.some((entity) => entity.role === CHARGER_KIND);

@@ -65,11 +65,11 @@ export class EntityGeometry {
   ) {}
 
   /** No pose is the original's frame FF, a real overread used while an entity's asset changes. */
-  frameAnchor(pose: Pose | undefined): number {
+  private frameAnchor(pose: Pose | undefined): number {
     return this.frameDefinition(pose).anchor;
   }
 
-  frameDefinition(pose: Pose | undefined): PoseGeometry {
+  private frameDefinition(pose: Pose | undefined): PoseGeometry {
     return pose ?? UNINITIALIZED_POSE_GEOMETRY;
   }
 

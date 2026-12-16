@@ -2,7 +2,7 @@ import { actorPoses } from '../dist/game/actors/sheets.js';
 import { ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact } from '../dist/game/actors/action.js';
+import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { interactionsOf, rolesOf } from '../dist/game/actors/family-tables.js';
 import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
@@ -26,9 +26,7 @@ const RECOVER = step(poses.WalkStep, { hold: 2 });
 
 /** Walks left on the mafioso's poses until the player is in reach, then strikes once and stops. */
 class BrawlerActor extends CombatantActor {
-  initialBehavior() {
-    return this.select(this.approach.bind(this), 'spawn:default');
-  }
+  starts = { [SpawnBehavior.Default]: () => this.approach() };
 
   *approach() {
     this.face('linked');
