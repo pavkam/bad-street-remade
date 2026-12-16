@@ -36,11 +36,11 @@ export const fifthStreet = {
 export type FifthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 
 const landmarks = {
-  slowMafiosoWave: { name: 'Slow mafioso wave', at: { percent: 23.61 } },
-  mafiosoCheckpointFight: { name: 'Mafioso checkpoint fight', at: { percent: 40.34 } },
-  bulldogAndRepeatedMafiosi: { name: 'Bulldog and repeated mafiosi', at: { percent: 64.38 } },
-  basketBallerFight: { name: 'Basket baller fight', at: { percent: 73.82 } },
-  motorcyclistFinale: { name: 'Motorcyclist finale', at: { percent: 94.42 } },
+  slowMafiosoWave: { at: { percent: 23.61 } },
+  mafiosoCheckpointFight: { at: { percent: 40.34 } },
+  bulldogAndRepeatedMafiosi: { at: { percent: 64.38 } },
+  basketBallerFight: { at: { percent: 73.82 } },
+  motorcyclistFinale: { at: { percent: 94.42 } },
 } as const satisfies Record<string, StreetLandmark>;
 
 const opening: Stretch = function* (scene) {
