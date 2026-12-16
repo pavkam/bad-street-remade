@@ -27,9 +27,7 @@ export class TitleMenu {
     this.game.boundary(GameBoundary.MenuEnter);
     const state = this.game.components;
 
-    if (state.session.mode.kind === 'attract') {
-      state.session.playerCount = state.session.savedPlayerCountBeforeDemo;
-    }
+    state.session.leaveDemo();
 
     state.session.alternate.streetId = 0;
     state.session.active.hasPassedStage = false;
@@ -129,10 +127,7 @@ export class TitleMenu {
       state.session.menuIdlePolls++;
 
       if (state.session.menuIdlePolls === GameParameters.menu.idlePollsBeforeDemo) {
-        state.session.savedPlayerCountBeforeDemo = state.session.playerCount;
-        state.session.playerCount = 0;
-        state.session.active.streetId = 0;
-        state.session.demoPollsLeft = GameParameters.attractDemo.durationPolls;
+        state.session.startDemo();
 
         return 'demo';
       }
