@@ -7,8 +7,8 @@ import { street } from '../dist/street.js';
 import { streetById } from '../dist/game/streets/street.js';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 import { GameComponents } from '../dist/game/components.js';
-import { granny } from '../dist/game/actors/granny/spawn.js';
-import { mafioso } from '../dist/game/actors/mafioso/spawn.js';
+import { granny } from '../dist/game/actors/granny/granny.js';
+import { mafioso } from '../dist/game/actors/mafioso/mafioso.js';
 import { tenthStreet } from '../dist/scenarios/street-ten.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { activeEncounter } from './adapters/engine-views.mjs';
@@ -16,15 +16,15 @@ import { activeEncounter } from './adapters/engine-views.mjs';
 // A street authored as one value. It borrows the sixth street's panorama and cast, follows the
 // tenth street and hands on to the sixth.
 function* playSyntheticStreet(scene) {
-  yield scene.spawn(mafioso, 'Margin mafioso', {
+  yield scene.spawn(mafioso.cast, 'Margin mafioso', {
     from: 'right',
     behavior: SpawnBehavior.MarginApproach,
   });
-  yield scene.spawn(mafioso, 'Rushing mafioso', {
+  yield scene.spawn(mafioso.cast, 'Rushing mafioso', {
     from: 'left',
     behavior: SpawnBehavior.FastApproach,
   });
-  yield scene.spawn(granny, 'Granny', { from: 'right' });
+  yield scene.spawn(granny.cast, 'Granny', { from: 'right' });
   scene.triggerEnemyTimeouts();
 }
 
@@ -115,3 +115,43 @@ test('finishing street 10 enters the synthetic street, which loops to street 6',
   assert.deepEqual(game.session.advanceStageState(), { streetId: 11 });
   assert.deepEqual(game.session.advanceStageState(), { streetId: 6 });
 });
+
+// The engine earns a restart point when a stretch that is not the last ends: a stage opened at
+// restart point n has earned n + 1 once its first stretch is over, whatever the street's script says;
+// the last stretch earns none. A restart point the street does not list opens as the opening does,
+// and the point it earns is counted from there (street 6 entered at a third point earns its second).
+const instantStretch = { play: () => [] };
+const unlistedStreet = {
+  ...syntheticStreet,
+  id: 12,
+  checkpoints: [instantStretch, { ...instantStretch, at: 34.48, timePenaltySeconds: 30 }],
+  unlistedRestartPoint: { timePenaltySeconds: 0 },
+};
+
+for (const [checkpoint, earned] of [
+  [0, 1],
+  [1, 1],
+  [2, 1],
+]) {
+  test(`the synthetic street entered at restart point ${String(checkpoint)} has earned point ${String(earned)} when its first stretch is over`, async () => {
+    let frame = 0;
+    let reached;
+
+    await runSession(
+      (name, game) => {
+        if (frame === 0) {
+          enterAuthoredStreet(name, game, { streetId: unlistedStreet.id, checkpoint });
+        }
+
+        if (name === 'stage.frame.after' && ++frame === 60) {
+          reached = game.components.session.active.checkpoint;
+
+          return true;
+        }
+      },
+      { streets: [...streets, unlistedStreet] },
+    );
+
+    assert.equal(reached, earned);
+  });
+}

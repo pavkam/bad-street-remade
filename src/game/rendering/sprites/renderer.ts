@@ -2,7 +2,7 @@ import { Screen, unitsToPicture } from '../screen.js';
 import { SPRITE_ORIGIN } from '../../world/projection.js';
 import { requiredAt } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import { TRANSPARENT } from '../palette.js';
+import palette from '../compiled-palette.js';
 import { fillPixels, lineOffset } from '../video-buffers.js';
 
 const PIXELS_PER_COLUMN = Screen.pixelsPerColumn;
@@ -61,7 +61,7 @@ export function drawSpans(
 export class SpriteRenderer {
   /**
    * Paint an independent image inside `clip`. Its dimensions supply geometry;
-   * the `TRANSPARENT` index draws nothing.
+   * the palette's `transparent` index draws nothing.
    */
   paintSprite(
     image: IndexedBitmap,
@@ -99,7 +99,7 @@ export class SpriteRenderer {
           end++;
         }
 
-        if (color !== TRANSPARENT) {
+        if (color !== palette.transparent) {
           const spanLeft = placement.mirrored
             ? right - end * PIXELS_PER_COLUMN
             : left + x * PIXELS_PER_COLUMN;

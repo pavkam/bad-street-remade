@@ -1,13 +1,13 @@
 import { EntityKind } from '../../entities/kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import { NO_PICTURE, poseSheet } from '../shared/pose-sheet.js';
+import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The Granny's poses. */
 export const sheet = poseSheet(
   'granny',
   {
-    WalkWide: { anchor: 48, hurt: { near: 16, far: 36, floor: 10, ceiling: 64 }, bearing: 8 },
-    WalkUpright: { anchor: 48, hurt: { near: 18, far: 36, floor: 10, ceiling: 64 }, bearing: 12 },
+    WalkWide: { hurt: { near: 16, far: 36, floor: 10, ceiling: 64 }, bearing: 8 },
+    WalkUpright: { hurt: { near: 18, far: 36, floor: 10, ceiling: 64 }, bearing: 12 },
     StepForward: {
       anchor: 48,
       hurt: { near: 16, far: 36, floor: 10, ceiling: 64 },
@@ -21,15 +21,15 @@ export const sheet = poseSheet(
       picture: 'WalkUpright',
     },
     LeanForward: { anchor: 40, hurt: { near: 14, far: 38, floor: 10, ceiling: 64 }, bearing: 8 },
-    Grounded: { anchor: 48, hurt: { near: 26, far: 40, floor: 10, ceiling: 40 } },
-    Seated: { anchor: 48, hurt: { near: 26, far: 40, floor: 10, ceiling: 50 } },
-    PurseRaised: { anchor: 48, hurt: { near: 34, far: 48, floor: 10, ceiling: 64 }, bearing: 8 },
-    Head: { anchor: 48, hurt: { near: 0, far: 0, floor: 0, ceiling: 0 }, bearing: 14 },
-    PurseDrawn: { anchor: 48, hurt: { near: 34, far: 48, floor: 10, ceiling: 64 } },
+    Grounded: { hurt: { near: 26, far: 40, floor: 10, ceiling: 40 } },
+    Seated: { hurt: { near: 26, far: 40, floor: 10, ceiling: 50 } },
+    PurseRaised: { hurt: { near: 34, far: 48, floor: 10, ceiling: 64 }, bearing: 8 },
+    Head: { hurt: { near: 0, far: 0, floor: 0, ceiling: 0 }, bearing: 14 },
+    PurseDrawn: { hurt: { near: 34, far: 48, floor: 10, ceiling: 64 } },
     Hidden: {
       anchor: 48,
       hurt: { near: 34, far: 48, floor: 0, ceiling: 0 },
-      picture: NO_PICTURE,
+      picture: null,
     },
   },
   {
@@ -43,10 +43,11 @@ export const sheet = poseSheet(
     head: 'Head',
     flinch: 'PurseDrawn',
   },
+  { common: { anchor: 48 } },
 );
 
 /** The GrannyPurse's poses. */
-const purseSheet = poseSheet(
+export const purseSheet = poseSheet(
   'granny-purse',
   {
     Purse: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 16 },

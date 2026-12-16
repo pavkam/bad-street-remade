@@ -4,7 +4,7 @@ import type { ActorBehavior } from './action.js';
 export type ReactionPhase = 'always' | 'interruptible';
 
 /** A reaction that fired: what replaces the action, and whether the action it interrupts is kept. */
-export interface FiredReaction {
+interface FiredReaction {
   readonly respond: ActorBehavior;
   /** Keep the action it interrupts, to resume it later (setAsideAction), before replacing it. */
   readonly setAside: boolean;

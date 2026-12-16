@@ -13,6 +13,10 @@ import {
   RECORDED_KINDS,
 } from './kind-numbers.mjs';
 import { recordedHeightFrame } from './recorded-height.mjs';
+import { lastHeightPhase } from './last-height-phase.mjs';
+import { recordedJumpMomentum } from './jump-momentum.mjs';
+
+export { recordedJumpMomentum };
 import { selectorOfCue } from './cue-numbers.mjs';
 import { RECORDED_INTERACTIONS } from './hit-numbers.mjs';
 
@@ -320,14 +324,14 @@ export function setRecordedFrameDuration(entity, duration, copy) {
  * The values all actors of a kind share, under the names the pool held them by (the pool's own
  * fields are listed in `recordedPool` at the place they were declared).
  */
-export function legacySharedFields(shared) {
+export function legacySharedFields(shared, pool) {
   return {
-    jumpMomentum: shared.player?.jumpMomentum,
-    linkedCommandBypass: shared.gorilla?.armsKeepSwinging,
-    verticalPhase: shared.effect?.verticalPhase,
-    grannyThrowChancePercent: shared.granny?.throwChancePercent,
-    facingSnapshot: shared.effect?.facingSnapshot,
-    recovery: shared.effect?.recovery,
+    jumpMomentum: recordedJumpMomentum(pool),
+    linkedCommandBypass: shared.armsKeepSwinging,
+    verticalPhase: lastHeightPhase(shared),
+    grannyThrowChancePercent: shared.throwChancePercent,
+    facingSnapshot: shared.facingSnapshot,
+    recovery: shared.recovery,
   };
 }
 
@@ -344,7 +348,7 @@ const SHARED_AFTER = {
 
 /** The pool's fields in the order the pool declared them, with the shared record's values put back. */
 function poolFieldsWithShared(pool, shared) {
-  const legacy = legacySharedFields(shared);
+  const legacy = legacySharedFields(shared, pool);
   const fields = [];
 
   for (const [field, value] of Object.entries(pool)) {

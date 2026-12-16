@@ -8,7 +8,6 @@ import {
   Interruption,
   SpawnBehavior,
 } from '../action.js';
-import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
@@ -27,18 +26,14 @@ export class BasketBallerActor extends CombatantActor {
   override signalResponse(signal: ActorSignal): ActionSelection | undefined {
     switch (signal) {
       case ActorSignal.ThrowRelease:
-        return this.select(this.retreat.bind(this), 'signal:ThrowRelease', {
-          interruption: Interruption.ByHitsOnly,
-        });
+        return this.select(this.retreat.bind(this), 'signal:ThrowRelease');
       default:
         return super.signalResponse(signal);
     }
   }
 
-  override timeoutResponse(): ActionSelection {
-    return this.select(() => fourFrameExit(this), 'timeout', {
-      facingOnRefresh: Facing.Left,
-    });
+  protected override *whenTimedOut(): ActorSequence {
+    yield* fourFrameExit(this);
   }
 
   protected *patrol(): ActorSequence {
@@ -87,6 +82,7 @@ export class BasketBallerActor extends CombatantActor {
   }
 
   protected *retreat(): ActorSequence {
+    this.setInterruption(Interruption.ByHitsOnly);
     this.face('linked');
     this.face('reverse');
     yield* this.walk();

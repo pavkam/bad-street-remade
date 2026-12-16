@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fitViewport } from '../dist/game/rendering/viewport.js';
+import { fitViewport } from '../dist/canvas-presenter.js';
 import { Screen } from '../dist/game/rendering/screen.js';
 
 // The picture is 320 × 200 shown 4:3 (a pixel is 1.2 times as tall as wide), at the largest scale

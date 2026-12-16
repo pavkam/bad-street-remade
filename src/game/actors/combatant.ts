@@ -29,7 +29,7 @@ import {
 import { heldWidth, linkedOf } from '../entities/pool.js';
 import type { Pose } from './sheets.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
-import { FIRST_PAGE_ENTRY_LIMIT_X, SECOND_PAGE_ENTRY_LIMIT_UNITS } from '../world/playfield.js';
+import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../world/playfield.js';
 import {
   Actor,
   type ActorInteraction,
@@ -38,8 +38,6 @@ import {
   isDepleted,
 } from './actor.js';
 
-/** The sound sequence number an impact response plays; music resumes after it. */
-const IMPACT_SOUND_SEQUENCE = SoundCueId.HeldStrike;
 /** World units added to a stage's enemy reach to decide whether the player is within marginal reach. */
 const REACH_MARGIN_UNITS = 16;
 
@@ -97,16 +95,24 @@ export abstract class CombatantActor extends Actor {
     identity: string,
     policy: ActionPolicy = {},
   ): ActionSelection {
-    return this.select(behavior, identity, { ...policy, interruption: Interruption.ByNothing });
+    return this.select(() => this.unbroken(behavior), identity, policy);
   }
 
-  /** What an enemy does when the street's timer runs out on it: walks off to the left and leaves. */
-  override timeoutResponse(): ActionSelection {
-    return this.select(() => standardExit(this), 'timeout', { facingOnRefresh: Facing.Left });
+  /** The behavior, said to be broken by nothing from its first moment. */
+  private *unbroken(behavior: BehaviorFactory): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
+    yield* behavior();
   }
 
-  override deathResponse(): ActionSelection {
-    return this.reaction(() => timedRemoval(this), 'death');
+  /** What an enemy does when the street's timer runs out on it: walks off and leaves. */
+  protected override *whenTimedOut(): ActorSequence {
+    yield* standardExit(this);
+  }
+
+  /** What an enemy does when its stamina is gone: nothing interrupts it, and it is removed. */
+  protected override *whenDead(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
+    yield* timedRemoval(this);
   }
 
   /** Shows each step's pose after its shift, striking with `hit` after every pose when given. */
@@ -137,9 +143,12 @@ export abstract class CombatantActor extends Actor {
     return isDepleted(this.state.health);
   }
 
-  /** Ends the impact-response sound sequence by returning to the music, if it is the one playing. */
-  restoreMusicAfterImpactSound(): void {
-    if (this.game.audio.playing === IMPACT_SOUND_SEQUENCE) {
+  /**
+   * Ends the sound of a held strike, which plays on until the hold is over: the music comes back,
+   * if the held strike's is the sound playing.
+   */
+  endHeldStrikeSound(): void {
+    if (this.game.audio.playing === SoundCueId.HeldStrike) {
       this.game.audio.playMusic();
     }
   }
@@ -166,7 +175,8 @@ export abstract class CombatantActor extends Actor {
       return SECOND_PAGE_ENTRY_LIMIT_UNITS < pageX;
     }
 
-    return pageX < FIRST_PAGE_ENTRY_LIMIT_X;
+    // On the first page the actor has cleared its side once it is left of the street's left edge.
+    return pageX < STREET_LEFT_EDGE;
   }
 
   /** Lines the linked actor's anchor up with `pose`'s: the held and pushed victims use the player's. */

@@ -36,7 +36,7 @@ export function placesOf(score: Score): number[] {
 }
 
 /** A band of scores in which a life is awarded: its first and last points. */
-export interface ExtraLifeBand {
+interface ExtraLifeBand {
   readonly first: number;
   readonly last: number;
 }

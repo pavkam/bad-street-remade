@@ -148,7 +148,7 @@ test('animation selection updates image IDs without packed entity tile caches', 
 
 test('the page and Node get the pictures the authored files hold, decoded when the game is built', () => {
   const files = readdirSync('assets/graphics', { recursive: true }).filter(
-    (file) => file.endsWith('.png') && !file.startsWith('panoramas'),
+    (file) => file.endsWith('.png') && !file.startsWith('panoramas') && !file.startsWith('hud'),
   );
   const artwork = BUNDLED_ARTWORK;
 

@@ -10,7 +10,7 @@ const PURSE_COST = 2;
 const CHANCE_STEP_SHIFT = 2;
 
 /** One player's progress towards a granny's purse. */
-export interface PurseCount {
+interface PurseCount {
   /** How much the player has interacted with grannies, less what thrown purses spent. */
   progress: number;
   /** What the progress was when the granny last looked, to tell whether it has grown since. */

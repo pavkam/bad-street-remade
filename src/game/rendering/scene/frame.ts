@@ -107,7 +107,6 @@ export class SceneFrames {
     const { renderer } = this.game;
 
     this.updateScene();
-    renderer.repaintHudInvalidation();
     this.followCameraScroll(buffers);
     composePicture(renderer, sprites, buffers);
   }
@@ -123,6 +122,6 @@ export class SceneFrames {
     }
 
     scrollStreetLines(buffers);
-    this.game.renderer.scrollInvalidation();
+    this.game.renderer.streetScrolled = true;
   }
 }

@@ -1,4 +1,7 @@
 import { selectorOfCue } from './recorded/cue-numbers.mjs';
+import { Interruption } from '../../dist/game/actors/action.js';
+import { lastHeightPhase } from './recorded/last-height-phase.mjs';
+import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
 import { recordedAuthoring } from './recorded/recorded-authoring.mjs';
 import {
   buttonsAsBytes,
@@ -53,6 +56,9 @@ const CYCLE_STEPS = new Set([
   // The pins saw the write of the interruption as a field write, not as a call; the detailed
   // record after the next call or yield still shows it.
   'setInterruption',
+  // The release half of clearBoundaryModeAndCheckExitBand; its write shows in the record the question
+  // after it takes.
+  'stopHoldingInsideField',
 ]);
 
 /**
@@ -85,6 +91,9 @@ const INLINED_HELPERS = new Set([
  */
 /** The names the pins recorded for actor methods that have since been renamed. */
 const RECORDED_NAMES = {
+  endHeldStrikeSound: 'restoreMusicAfterImpactSound',
+  // One call, which released the actor from the field and asked about the exit band, is two now.
+  isInExitBand: 'clearBoundaryModeAndCheckExitBand',
   // The flag was the call currentRoleIsFatty().
   tooHeavyToLift: 'currentRoleIsFatty',
   // The gorilla's signal to its arms was the linked-command bypass.
@@ -136,9 +145,9 @@ function wholeRecord(game, slot) {
   return JSON.stringify([
     recordedEntity(entities.items[slot]),
     recordedEntity(entities.items[0]),
-    game.cast.sharedByKind.effect.facingSnapshot,
-    game.cast.sharedByKind.player.jumpMomentum,
-    game.cast.sharedByKind.effect.verticalPhase,
+    game.cast.shared.facingSnapshot,
+    recordedJumpMomentum(game.entities),
+    lastHeightPhase(game.cast.shared),
     recordedInteractionFar(entities),
   ]);
 }
@@ -243,7 +252,6 @@ export function traceBehavior({
   game.session.mode = { kind: 'players', count: 1 };
   game.session.activePlayerOrdinal = 1;
   game.session.active.streetId = 1;
-  game.scenes.resetStageAttackProgress();
   game.entityAssets.resetEntityPool();
   game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(0), SpawnPreset.Player);
   game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(1), preset);
@@ -279,6 +287,11 @@ export function traceBehavior({
 
       if (name === 'countedPasses') {
         return recordedPassCount(value.apply(receiver, args), args[0], queues, log);
+      }
+
+      // The scripted answer of the one call that was recorded stood in for all of it, the release too.
+      if (name === 'stopHoldingInsideField' && queues.clearBoundaryModeAndCheckExitBand?.length) {
+        return undefined;
       }
 
       if (
@@ -341,9 +354,10 @@ export function traceBehavior({
     helper.player = proxy;
   }
 
-  // The engine starts an action by its selection, which says what may interrupt it.
+  // Every scenario that names a start is a reaction to a blow or to dying, which the actor says nothing
+  // may interrupt in the first line of its behavior (Combatant.reaction); the script is run bare here.
   if (start) {
-    actor.setInterruption(start(actor).interruption);
+    actor.setInterruption(Interruption.ByNothing);
   }
 
   const generator = script ? script(proxy) : helper[method].call(via ? helper : proxy);
@@ -412,6 +426,11 @@ function recordedArguments(name, args, startArtwork) {
   if (name === 'beginBehavior') {
     // A started behavior was the one of a selection, which said that it accepted a request.
     return args.map(() => ({ acceptsRequest: true }));
+  }
+
+  if (name === 'applyRandomHeightOffsetAndResetMotionPhase') {
+    // The phase was read from a value shared by kind; it is the argument now.
+    return [];
   }
 
   if (name === 'chance') {

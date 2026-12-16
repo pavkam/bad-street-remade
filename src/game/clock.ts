@@ -24,11 +24,12 @@ export async function waitTimerTickChanges(clock: GameClock, ticks: number): Pro
   return previous;
 }
 
-export interface FramePacing {
+interface FramePacing {
   waited: boolean;
   reset: boolean;
   elapsed: number;
 }
+
 export async function waitNominalSecondsOrKey(
   clock: GameClock,
   seconds: number,

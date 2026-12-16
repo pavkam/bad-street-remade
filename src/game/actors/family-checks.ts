@@ -6,7 +6,7 @@ import { CombatantActor } from './combatant.js';
 import { type ActorSheets, spriteFiles } from './sheets.js';
 import type { Pose } from './shared/pose-sheet.js';
 import { knownNamesOf, SHIPPED_NAMES } from './names.js';
-import { SCORE_INSTRUMENTS } from '../audio/music.js';
+import score from '../audio/compiled-score.js';
 import { CUE_PRIORITIES, SoundCueId } from '../audio/sound-cues.js';
 import type { InteractionId } from './interactions.js';
 import type { ActorFamily, ActorKind } from './families.js';
@@ -26,7 +26,8 @@ function checkStandardExit(
 ): void {
   const walksOff =
     actor.prototype instanceof CombatantActor &&
-    actor.prototype.timeoutResponse === CombatantActor.prototype.timeoutResponse;
+    Reflect.get(actor.prototype, 'whenTimedOut') ===
+      Reflect.get(CombatantActor.prototype, 'whenTimedOut');
   // A sheet number a family invents has no sheet here yet; its poses are checked where they load.
   const wearing = sheets.poses[sheet ?? kind];
   const declared: Readonly<Partial<Record<string, unknown>>> = wearing?.reactions ?? {};
@@ -69,7 +70,6 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
         throw new RangeError(`Entity kind ${kind} is registered by two families`);
       }
 
-      checkOwnSheet(kind, entry);
       checkStandardExit(kind, entry, sheets);
 
       kinds.add(kind);
@@ -158,7 +158,7 @@ function checkSounds(
   }
 
   for (const name of Object.keys(sounds?.instruments ?? {})) {
-    if (name in SCORE_INSTRUMENTS || instruments.has(name)) {
+    if (name in score.instruments || instruments.has(name)) {
       throw new RangeError(
         `The family of ${kindsOf(kinds)} brings the instrument '${name}', which is already taken`,
       );
@@ -190,15 +190,6 @@ function checkDeclaredNames(
 
       declared.set(key, name);
     }
-  }
-}
-
-/** A kind wears a sheet or brings one. */
-function checkOwnSheet(kind: EntityKind, { poses, sheet }: ActorKind): void {
-  if (poses !== undefined && sheet !== undefined) {
-    throw new RangeError(
-      `Entity kind ${kind} brings its own sheet and also wears the sheet of kind ${sheet}: choose one`,
-    );
   }
 }
 

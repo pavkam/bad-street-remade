@@ -3,7 +3,7 @@ import { requiredAt } from '../encoding.js';
 import { GameParameters } from '../parameters.js';
 
 /** What the demo player does: the buttons it holds for a number of player-action polls. */
-export interface AttractGesture {
+interface AttractGesture {
   readonly buttons: ButtonSet;
   readonly polls: number;
 }

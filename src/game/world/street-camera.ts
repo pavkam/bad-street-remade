@@ -1,8 +1,8 @@
+import { PAGE_WIDTH } from './projection.js';
 import type { ScrollGate } from '../streets/street.js';
 import {
   RUN_FOLLOW_STARTS_AT_X,
   RUN_FOLLOW_STOPS_BELOW_X,
-  SECOND_PAGE_STARTS_AT_X,
   WALK_FOLLOW_STARTS_AT_X,
   WALK_FOLLOW_STOPS_BELOW_X,
 } from './playfield.js';
@@ -11,7 +11,6 @@ import {
 export const STREET_COLUMN_UNITS = 8;
 /** The street is drawn one screen's width of columns ahead of the camera. */
 export const PREFILL_COLUMNS = 40;
-const COLUMN_UNITS = STREET_COLUMN_UNITS;
 
 /** How fast the camera is asked to follow the player, in units per update. */
 const Follow = { Still: 0, Walk: 1, Run: 2 } as const;
@@ -41,10 +40,10 @@ export class StreetCamera {
 
   /** Passive scenery crops on whole columns. Partial steps still move the actors and their clipping phase. */
   get viewportLeftUnits(): number {
-    return (this.worldColumn - PREFILL_COLUMNS) * COLUMN_UNITS;
+    return (this.worldColumn - PREFILL_COLUMNS) * STREET_COLUMN_UNITS;
   }
 
-  resetViewport(phaseUnits = COLUMN_UNITS - 1): void {
+  resetViewport(phaseUnits = STREET_COLUMN_UNITS - 1): void {
     this.worldColumn = 0;
     this.stepUnits = 0;
     this.phaseUnits = phaseUnits;
@@ -52,7 +51,7 @@ export class StreetCamera {
 
   beginPrefill(entryColumn: number): number {
     this.worldColumn = entryColumn;
-    this.stepUnits = COLUMN_UNITS;
+    this.stepUnits = STREET_COLUMN_UNITS;
 
     return entryColumn + PREFILL_COLUMNS;
   }
@@ -68,7 +67,8 @@ export class StreetCamera {
   }
 
   followPlayer(playerX: number): void {
-    if (playerX >= SECOND_PAGE_STARTS_AT_X) {
+    // A player on the second page of the world is always followed at running speed.
+    if (playerX >= PAGE_WIDTH) {
       this.requestedUnitsPerUpdate = Follow.Run;
     } else if (this.requestedUnitsPerUpdate === Follow.Still) {
       this.requestedUnitsPerUpdate =
@@ -86,7 +86,7 @@ export class StreetCamera {
     // The step applied is compared with the step asked for. A steady request of less than a column
     // therefore alternates a full column and rest.
     if (this.requestedUnitsPerUpdate !== this.stepUnits) {
-      this.stepUnits = this.requestedUnitsPerUpdate > this.stepUnits ? COLUMN_UNITS : 0;
+      this.stepUnits = this.requestedUnitsPerUpdate > this.stepUnits ? STREET_COLUMN_UNITS : 0;
     }
   }
 
@@ -100,7 +100,7 @@ export class StreetCamera {
     const nextPhase = this.phaseUnits - distance;
     const crossedColumn = nextPhase < 0;
 
-    this.phaseUnits = crossedColumn ? nextPhase + COLUMN_UNITS : nextPhase;
+    this.phaseUnits = crossedColumn ? nextPhase + STREET_COLUMN_UNITS : nextPhase;
 
     if (crossedColumn) {
       this.worldColumn++;

@@ -6,10 +6,10 @@ A street is **one value in one file**, made by `street()`: its identity, success
 
 ## The street
 
-Everything an author imports about a street is in [`src/street.ts`](../src/street.ts): `street()`, the type of the scene a stretch plays on (`EncounterScene`) and the beats streets share. The enemies come from their own modules (`src/game/actors/<family>/spawn.ts`).
+Everything an author imports about a street is in [`src/street.ts`](../src/street.ts): `street()`, the type of the scene a stretch plays on (`EncounterScene`) and the beats streets share. The enemies come from their own modules (`src/game/actors/<family>/<family>.ts`), whose `cast` is what a stretch spawns.
 
 ```ts
-import { mafioso } from '../game/actors/mafioso/spawn.js';
+import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { arriveAt, fromRight, street } from '../street.js';
 
 const reinforcements = 43.1;
@@ -25,9 +25,9 @@ export const firstStreet = street({
   checkpoints: [
     {
       *play(scene) {
-        yield scene.spawn(mafioso, 'First opponent', fromRight);
+        yield scene.spawn(mafioso.cast, 'First opponent', fromRight);
         yield* arriveAt(scene, reinforcements);
-        yield scene.spawn(mafioso, 'Reinforcement', fromRight);
+        yield scene.spawn(mafioso.cast, 'Reinforcement', fromRight);
       },
     },
     {
@@ -35,7 +35,7 @@ export const firstStreet = street({
       timePenaltySeconds: 30,
       *play(scene) {
         yield* arriveAt(scene, returningPatrol);
-        yield scene.spawn(mafioso, 'Returning patrol', fromRight);
+        yield scene.spawn(mafioso.cast, 'Returning patrol', fromRight);
       },
     },
   ],

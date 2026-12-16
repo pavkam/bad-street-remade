@@ -30,7 +30,7 @@ export interface VoiceSignal {
 }
 
 /** A voice's saved performance: what it was sounding and the vibrato phase it carries on from. */
-export interface VoiceState {
+interface VoiceState {
   readonly note?: string;
   readonly octave?: number;
   readonly targetHz?: number;

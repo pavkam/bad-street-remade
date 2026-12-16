@@ -169,25 +169,25 @@ export class GorillaActor extends CombatantActor {
   }
 
   keepArmsSwinging(): void {
-    this.game.sharedByKind.gorilla.armsKeepSwinging = true;
+    this.game.shared.armsKeepSwinging = true;
   }
 
   letArmsEnd(): void {
-    this.game.sharedByKind.gorilla.armsKeepSwinging = false;
+    this.game.shared.armsKeepSwinging = false;
   }
 
   /** The gorilla's blow lands as it touches down: the frame shakes briefly. */
-  requestBlowResponse(): void {
+  private requestBlowResponse(): void {
     this.game.renderer.response.requestShake();
   }
 
   /** Whether the player is close enough for the projectile attack. */
-  isPlayerWithinProjectileRange(): boolean {
+  private isPlayerWithinProjectileRange(): boolean {
     return this.horizontalPlayerDistance() < choices.projectileRange;
   }
 
   /** Whether the player is close enough to leap at. */
-  isPlayerWithinLeapRange(): boolean {
+  private isPlayerWithinLeapRange(): boolean {
     return this.horizontalPlayerDistance() < choices.leapRange;
   }
 }

@@ -6,8 +6,13 @@ import { GameComponents } from '../dist/game/components.js';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 import { tenthStreet } from '../dist/scenarios/street-ten.js';
 import { lurkerStreet } from '../dist/examples/lurker/street.js';
-import { LURKER_KIND, LURKER_PRESET, PEBBLE_KIND } from '../dist/examples/lurker/lurker.js';
-import { lurkers } from './adapters/lurker-family.mjs';
+import {
+  lurker,
+  LURKER_KIND,
+  LURKER_PRESET,
+  lurkers,
+  PEBBLE_KIND,
+} from './adapters/lurker-family.mjs';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 
@@ -16,7 +21,7 @@ const streets = [
   ...ORIGINAL_STREETS.map((original) =>
     original === tenthStreet ? { ...tenthStreet, nextId: 11 } : original,
   ),
-  lurkerStreet(lurkers, 11, 1),
+  lurkerStreet(lurker, 11, 1),
 ];
 
 test('progression: street 10 leads to 11, which leads to 1', () => {

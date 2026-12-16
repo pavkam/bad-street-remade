@@ -150,6 +150,25 @@ of what it touches stays pinned.
   is painted off screen and shows after a later scroll; 262 to 286 pixels). The gates leave out only the
   picture digests of the 32-frame interval holding a listed frame; state, random draws and sound are
   compared as before.
+- **The enemy's stamina gauge shows its value at once** (approved by Alex on 2026-12-16). In the
+  original the gauge's cells were written in the filled ink when a new opponent was framed, without a
+  request to repaint them, so a gauge kept the segments of an earlier value until a later repaint
+  rectangle covered them. The game paints the gauge from its value in every frame. 469 presents of
+  21 recorded tapes differ from the build before by a few segments of that gauge (the original's own
+  four listed frames above are not among them); they are
+  listed by tape and stage frame under the rule `enemy-gauge-shows-now` in
+  `tests/replays/composition-exceptions.mjs`, and the gates treat them as the frames above.
+
+## Known differences, not yet decided by Alex
+
+- **The restart point earned on street 6 after a life lost in the clear delay of street 5 or 10**
+  (task #1258). A life lost while the clear delay runs takes the player on to the next street with the
+  restart point reached on the one they won, so street 6, which has two restart points, is entered at a
+  third: the original plays it from its opening with 80 seconds on the clock, and so does the game
+  (`tools/reference/observations/unlisted-restart-point.mjs`). The checkpoint that opening then earns is
+  the street's own second point in the game. The original counts on to a fourth point, reading street 7's
+  table entries: a later life lost on street 6 restarts there with 60 seconds on the clock, the picture
+  from column 62 and the street's script 8 bytes into its second stretch.
 
 ## Outside the browser profile
 

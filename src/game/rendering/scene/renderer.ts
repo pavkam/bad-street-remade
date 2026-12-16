@@ -10,7 +10,6 @@ import { Facing } from '../../entities/motion-rules.js';
 import type { StreetEntry } from './panorama.js';
 import { BackdropText } from '../../ui/backdrop-text.js';
 import type { ScreenLabels } from '../../ui/screen-labels.js';
-import { RepaintBox, type TileRectangle } from './repaint-box.js';
 import { HudShown } from '../../ui/hud-shown.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
@@ -35,15 +34,13 @@ interface SceneRendererParts {
   readonly labels: ScreenLabels;
 }
 
-/** SceneRenderer holds what the scene keeps between frames: the street, the repaint box, the backdrop text, the sprite memory and the hit response. */
+/** SceneRenderer holds what the scene keeps between frames: the street, the backdrop text, the sprite memory and the hit response. */
 export class SceneRenderer {
   street: StreetEntry | undefined;
   glyphs: readonly IndexedBitmap[] = [];
 
   /** What the status panel shows (see `HudShown`); rebuilt with the panel. */
   readonly hudShown = new HudShown();
-  /** Rule repaint-box (see `repaint-box.ts`): the rectangle of what was asked to repaint, and what the gauge's cells show. */
-  readonly repaintBox = new RepaintBox(this.hudShown);
   /** What each slot drew last frame (see `SpriteMemory`). */
   spriteMemory: SpriteMemory[] = Array.from({ length: SPRITE_DRAW_ORDER.length }, () => ({
     role: undefined,
@@ -74,26 +71,5 @@ export class SceneRenderer {
   backgroundColor = 0;
   constructor(readonly parts: SceneRendererParts) {
     this.backdrop = new BackdropText(parts.labels);
-  }
-
-  /** Fold a rectangle the panel asked to have repainted into the repaint box. */
-  invalidate(rectangle: TileRectangle): void {
-    this.repaintBox.invalidate(rectangle);
-  }
-
-  /** The street has scrolled this frame: the box is replaced, and the sprites that rode with it are unchanged. */
-  scrollInvalidation(): void {
-    this.streetScrolled = true;
-    this.repaintBox.scrolled();
-  }
-
-  /** Before the street scrolls, the box is shown if it stays inside the HUD rows. */
-  repaintHudInvalidation(): void {
-    this.repaintBox.repaintBeforeScroll(this.renderingEnabled);
-  }
-
-  /** At the frame's end the picture takes what the panel shows in the cells inside the box. */
-  refreshShownInk(): void {
-    this.repaintBox.repaintAtFrameEnd();
   }
 }

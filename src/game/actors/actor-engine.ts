@@ -83,7 +83,7 @@ export abstract class ActorEngine {
     this.control.next = null;
     this.control.pending = null;
     this.control.death = 'none';
-    this.state.actionMode = selection.interruption;
+    this.state.actionMode = Interruption.ByAnything;
     this.beginBehavior(selection.behavior);
     // Fixed recovery resumes with the neutral selection until an interruption replaces it.
     this.control.resumeSelection = this.initialBehavior(SpawnBehavior.Default);

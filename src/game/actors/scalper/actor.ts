@@ -32,10 +32,8 @@ export abstract class ScalperBaseActor extends Actor {
     }
   }
 
-  override timeoutResponse(): ActionSelection {
-    return this.select(this.patrol.bind(this), 'timeout', {
-      facingOnRefresh: Facing.Left,
-    });
+  protected override *whenTimedOut(): ActorSequence {
+    yield* this.patrol();
   }
 
   protected watchForPlayer(): void {
@@ -152,7 +150,7 @@ export abstract class ScalperBaseActor extends Actor {
     return hadEncounter;
   }
 
-  hasTimeoutEvent(): boolean {
+  private hasTimeoutEvent(): boolean {
     return this.state.timeout.passed;
   }
 
@@ -181,7 +179,7 @@ export abstract class ScalperBaseActor extends Actor {
     return near;
   }
 
-  clearLinkAndConditionallyPlaceEntityOnRight(): boolean {
+  private clearLinkAndConditionallyPlaceEntityOnRight(): boolean {
     this.linkedTo(this.game.entities.player);
     const leftOfCenter = this.game.entities.player.seen.projectedX < CENTER_SIDE_X;
 

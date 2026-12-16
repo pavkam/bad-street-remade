@@ -3,6 +3,8 @@
 // request, the renderer's colours and hit response, the stage's gate, and the actors alive.
 import './recorded/prop-doubled-lines.mjs';
 import { maskOf } from './buttons.mjs';
+import { lastHeightPhase } from './recorded/last-height-phase.mjs';
+import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
 import { recordedFirstBand } from './recorded/first-band.mjs';
 import { ownerRecords } from '../pins/asset-allocation/owner-cells.mjs';
 
@@ -14,7 +16,6 @@ const SKIPPED = new Set([
   'instances',
   // What the whole-frame composition keeps between frames; the recording predates it
   // (renderer-initial-state.test.mjs checks the starting values).
-  'repaintBox',
   'spriteMemory',
   'playerOrigin',
   'streetScrolled',
@@ -24,8 +25,6 @@ const SKIPPED = new Set([
   'hudShown',
   // The HUD holds the tracked actors themselves; the recording numbers them by slot.
   'opponent',
-  'previousOpponent',
-  'invalidated',
 ]);
 
 /** The renderer state that no longer exists: the composition's views, repaint rectangles, cache source and clip, and the profile of the two looks. */
@@ -70,10 +69,22 @@ export function workspaceStateOf(game) {
   const out = {};
 
   flatten(game.input, 'input', out, 0);
-  flatten(game.cast.sharedByKind, 'cast', out, 0);
+  // The values that actors of one kind share were recorded under the name of the kind they belong to.
+  const { shared } = game.cast;
+
+  out['cast.gorilla.armsKeepSwinging'] = shared.armsKeepSwinging;
+  out['cast.granny.throwChancePercent'] = shared.throwChancePercent;
+  out['cast.effect.facingSnapshot'] = shared.facingSnapshot;
+  out['cast.effect.recovery.x'] = shared.recovery.x;
+  out['cast.effect.recovery.ticksRemaining'] = shared.recovery.ticksRemaining;
+  // The jump momentum is a field of the player actor now; the fixtures kept it among the shared values.
+  out['cast.player.jumpMomentum'] = recordedJumpMomentum(game.entities);
+  // The vertical phase is a local of the thrown piece now; the fixtures kept the last one chosen.
+  out['cast.effect.verticalPhase'] = lastHeightPhase(game.cast.shared);
   flatten(game.hud, 'hud', out, 0);
   out['hud.opponentSlot'] = game.hud.opponent?.slot ?? null;
-  out['hud.previousOpponentSlot'] = game.hud.previousOpponent?.slot ?? null;
+  // The recordings kept the actor the panel was drawn for; a fresh game's was the first slot.
+  out['hud.previousOpponentSlot'] = game.hud.opponent?.slot ?? null;
   flatten(game.camera, 'camera', out, 0);
   flatten(game.renderer, 'renderer', out, 0);
 
@@ -102,7 +113,7 @@ export function workspaceStateOf(game) {
 
   flatten(game.stage.encounter, 'stage', out, 0);
   // The opponent panel is derived from the previous slot (a getter), so the flatten does not see it.
-  out['hud.opponentPanel'] = game.hud.opponentPanel;
+  out['hud.opponentPanel'] = game.hud.opponent === undefined ? 'blank' : 'framed';
   out.actors = [0, 1, 2, 3, 4].map((slot) => game.actors.get(slot) !== undefined);
 
   return out;

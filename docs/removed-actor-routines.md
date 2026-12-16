@@ -839,3 +839,19 @@ Kept although the shipped poses never reach it: `measureFarAnchor` wraps its anc
 ## The engine earns the restart points; a street's script no longer calls for them (#1280)
 
 Removed: `Encounter.advanceCheckpoint` and `Encounter.resumeAtNextCheckpoint` (and the two names in `EncounterScene`); the ten street scripts called one or the other as the last statement of every stretch but the last (sixteen calls, one fewer than the stretches of each street: two in streets 3, 4, 5, 8, 9 and 10, one in streets 1, 2, 6 and 7, checked before the change). Now `Encounter.execute` adds 1 to the active player's checkpoint when a stretch that is not the last ends, in the same update as before (the next stretch continues in that update), so a script cannot call it once too often or not at all. `resumeAtNextCheckpoint` also released the scroll gate: the scripts now call `resumeScrolling()` there. Trace of the writers of `active.checkpoint` (item 4 above is the only one that changed). Restore with `git show <the commit before>:src/game/streets/encounter.ts` and the street files.
+
+## The vertical phase of a thrown piece is the piece's own (#1226)
+
+Removed: `EffectShared.verticalPhase` (the byte at 0x5a73 of the original's data, which the pool held as `verticalPhase`). Writers and readers, from the original and from `src`:
+
+- Original, over every instruction of the disassembly (`decompiled/program.json` at `dos-verification-v1`): exactly one write, `MOV [0x5a73],AL` in routine 5a67 (a random 0 to 3 from the bounded byte generator), and exactly one read, `MOV CL,byte ptr [0x5a73]` in routine 5a74 (adds the 5a8d table entry it selects to the entity's row and sets the motion phase to 20). No other operand names 0x5a72 to 0x5a74, so no word access or neighbour touches it.
+- `src`: the writer is `EffectActor.chooseRandomHeightPhase` (the ball and the banana call it as they are thrown), the reader `applyRandomHeightOffsetAndResetMotionPhase` (the same two scripts); the piece now holds the value in a local and hands it to the reader.
+- Two live pieces cannot read each other's: the pieces that call the pair (the basketball, the gorilla's banana) are thrown pieces, and no two of them are ever alive together, because the room for a piece holds one (`tests/effect-shared-values.test.mjs`: every pair of them answers `retry`). A piece reads only what it wrote itself, after it wrote it.
+
+Pins: the last chosen phase stays recorded where the pins record the shared values (the yield and entity records, the fixtures, `compare-builds`): `tests/adapters/recorded/last-height-phase.mjs` notes it as it is chosen and the adapters read it from there. No fixture was edited.
+
+## The jump momentum is a field of the player (#1226)
+
+Removed: `PlayerShared` and `SharedByKind.player`, and `SceneSetup.resetStageAttackProgress` (the stage start's zeroing). Readers and writers in `src`: the jump (`selectJumpArc`, `hasShortJumpMomentum`, `hasUnsaturatedJumpMomentum`) reads and adds to it, the scheduler decays it once per update; all of them are the player actor's, and there is one player at a time. It is zero whenever a player actor begins, because the stage start frees every entity and a new actor is made at the spawn that follows (the street entries are the only `spawnPlayer` calls), so a value never passes from one player's turn or life to the next: the zeroing had nothing left to do. Only a player in play decays it: the shared value went on decaying after the player left, which nothing could read.
+
+Pins: `tests/adapters/recorded/jump-momentum.mjs` hands the pins the field of the slot's actor (0 with none), lets that actor go on decaying it after the player is gone and zeroes it where the stage start cleared the entities, so every recorded value is the one the shared value held. No fixture was edited.

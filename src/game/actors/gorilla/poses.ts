@@ -6,19 +6,19 @@ import { poseSheet } from '../shared/pose-sheet.js';
 export const sheet = poseSheet(
   'gorilla',
   {
-    KnuckleStand: { anchor: 48, hurt: body(Span.broad, Band.standing) },
-    WalkBent: { anchor: 48, hurt: body(Span.broad, Band.standing) },
-    WalkTall: { anchor: 48, hurt: body(Span.broad, Band.standing) },
+    KnuckleStand: {},
+    WalkBent: {},
+    WalkTall: {},
     LeapTucked: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
       bottomInset: 42,
       picture: 'KnuckleStand',
     },
-    LeapExtended: { anchor: 48, hurt: body(Span.broad, Band.standing) },
-    Grounded: { anchor: 48, hurt: body(Span.broad, Band.standing) },
-    ArmDrawn: { anchor: 48, hurt: body(Span.broad, Band.standing) },
-    ArmExtended: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 2 },
+    LeapExtended: {},
+    Grounded: {},
+    ArmDrawn: {},
+    ArmExtended: { bearing: 2 },
     Landing: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
@@ -35,6 +35,7 @@ export const sheet = poseSheet(
     reel: 'ArmDrawn',
     head: 'Landing',
   },
+  { common: { anchor: 48, hurt: body(Span.broad, Band.standing) } },
 );
 
 /** The GorillaAttack's poses. */

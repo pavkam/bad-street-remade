@@ -2,7 +2,7 @@ import { DECIMAL_BASE } from '../encoding.js';
 import { GameParameters } from '../parameters.js';
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { PlayerSession } from './players.js';
-import type { DrawnLivesBar } from '../ui/hud-view.js';
+import type { DrawnLivesBar } from './hud.js';
 import { addPoints, isInExtraLifeBand, type Score } from './score-value.js';
 
 /** The seconds left are credited a decimal place at a time; a clock past 999 wraps as the panel does. */
@@ -28,14 +28,14 @@ const LivesBarRedrawRule = {
   roundsAfterRedraw: (bar: DrawnLivesBar): number => bar.lives,
 } as const;
 
-export interface ScoreResult {
+interface ScoreResult {
   bonusLife: boolean;
   lives: number;
   score: Score;
 }
 
 /** What scoring reads of the game: the players, and the sound sequence it requests. */
-export interface PlayerScoreContext {
+interface PlayerScoreContext {
   readonly session: Pick<PlayerSession, 'active'>;
   readonly audio: Pick<ScorePlayer, 'playExtraLife'>;
 }

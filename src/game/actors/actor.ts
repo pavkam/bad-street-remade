@@ -29,7 +29,7 @@ import {
   Interruption,
   LinkedState,
   sameIdentity,
-  type SpawnBehavior,
+  SpawnBehavior,
 } from './action.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../world/playfield.js';
@@ -88,7 +88,7 @@ export interface ActorInteraction {
    */
   readonly contactAhead?: number | null;
 }
-export type ActorFacing =
+type ActorFacing =
   | 'forward'
   | 'backward'
   | 'linked'
@@ -121,6 +121,12 @@ export abstract class Actor extends ActorEngine {
    */
   protected readonly starts: Starts = {};
 
+  /**
+   * The script of an actor with one way of entering: it is the start named `default`, so an actor
+   * that writes `*begin()` has no `starts` to list. (Several ways to enter are `starts`.)
+   */
+  protected begin?(): ActorSequence;
+
   /** Whether the player cannot lift this kind: he strains against it and collapses, and it shakes off a transformation. */
   readonly tooHeavyToLift: boolean = false;
 
@@ -129,7 +135,12 @@ export abstract class Actor extends ActorEngine {
 
   /** Selects the start `mode` names; a name the actor does not list stops (`unknownStart`). */
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
-    const start = Object.hasOwn(this.starts, mode) ? this.starts[mode] : undefined;
+    const begin = this.begin?.bind(this);
+    const start = Object.hasOwn(this.starts, mode)
+      ? this.starts[mode]
+      : mode === SpawnBehavior.Default
+        ? begin
+        : undefined;
 
     if (start === undefined) {
       return this.unknownStart(mode);
@@ -151,16 +162,24 @@ export abstract class Actor extends ActorEngine {
     return undefined;
   }
 
-  /** The action an actor takes when its stamina is gone: it lands and carries on. */
+  /** The action an actor takes when its stamina is gone: what `whenDead` says. */
   deathResponse(): ActionSelection {
-    return this.select(this.restoreAssetAndRefresh.bind(this), 'death');
+    return this.select(() => this.whenDead(), 'death');
   }
 
-  /** The action an actor takes when the stage's timer runs out on it: it lands and carries on. */
+  /** The action an actor takes when the stage's timer runs out on it: what `whenTimedOut` says, facing left. */
   timeoutResponse(): ActionSelection {
-    return this.select(this.restoreAssetAndRefresh.bind(this), 'timeout', {
-      facingOnRefresh: Facing.Left,
-    });
+    return this.select(() => this.whenTimedOut(), 'timeout', { facingOnRefresh: Facing.Left });
+  }
+
+  /** What an actor does when its stamina is gone; an enemy overrides it. Lands and carries on. */
+  protected *whenDead(): ActorSequence {
+    yield* this.restoreAssetAndRefresh();
+  }
+
+  /** What an actor does when the stage's timer runs out on it; an enemy overrides it. Lands and carries on. */
+  protected *whenTimedOut(): ActorSequence {
+    yield* this.restoreAssetAndRefresh();
   }
 
   // ---- The verbs its moves use -------------------------------------------------------------------
@@ -401,7 +420,6 @@ export abstract class Actor extends ActorEngine {
   ): ActionSelection {
     return {
       ...policy,
-      interruption: policy.interruption ?? Interruption.ByAnything,
       allowsLinkedFollowup: policy.allowsLinkedFollowup ?? true,
       identity: typeof identity === 'string' ? { kind: 'intent', name: identity } : identity,
       behavior: {
@@ -426,7 +444,38 @@ export abstract class Actor extends ActorEngine {
 
   /** The reaction that runs `exit` once the actor is in the band at the edge of the screen. */
   leaveAtScreenEdge(exit: BehaviorFactory): void {
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), { create: exit });
+    // The write is the rule, not the test: the actor that waits for the edge is not held inside the
+    // field, and it is made so on every update because a knockback in between holds it again.
+    this.react(
+      'always',
+      () => {
+        this.stopHoldingInsideField();
+
+        return this.isInExitBand();
+      },
+      { create: exit },
+    );
+  }
+
+  /** Lets the actor go beyond the edges of the field (nothing keeps it inside). */
+  stopHoldingInsideField(): void {
+    this.state.boundaryMode = BoundaryMode.None;
+  }
+
+  /** Whether the actor, as it was last drawn, stands in the band at the edge of the screen where it leaves. */
+  isInExitBand(): boolean {
+    const x = this.state.seen.projectedX;
+
+    return x > EXIT_BAND_START_X && x < EXIT_BAND_END_X;
+  }
+
+  /** Lands, gives back the borrowed size and refreshes: the recovery of an actor that cannot be hit this way. */
+  *restoreAssetAndRefresh(): ActorSequence {
+    const move = COMBAT_MOVES.restoreAssetAndRefresh;
+
+    yield this.presentFrame(move.landing);
+    this.changeSize(move.restoreSize);
+    yield this.refresh();
   }
 
   stopReaction(phase: ReactionPhase): void {
@@ -434,8 +483,9 @@ export abstract class Actor extends ActorEngine {
   }
 
   /**
-   * Changes, from this point of the action on, what may interrupt it. A selection declares it for
-   * the whole action; this is for a move whose answer changes in the middle.
+   * Says, from this point of the action on, what may interrupt it. An action says it itself: it
+   * begins broken by anything, and a script that is not (a blow's reaction, a thrown blade) says so
+   * in its first line; one whose answer changes in the middle says it again there.
    */
   setInterruption(interruption: Interruption): void {
     this.state.actionMode = interruption;
@@ -523,23 +573,7 @@ export abstract class Actor extends ActorEngine {
     return ScriptSignal.Continue;
   }
 
-  // ---- Shared by the shipped families; a new enemy has no use for them ----------------------------
-
-  clearBoundaryModeAndCheckExitBand(): boolean {
-    this.state.boundaryMode = BoundaryMode.None;
-    const x = this.state.seen.projectedX;
-
-    return x > EXIT_BAND_START_X && x < EXIT_BAND_END_X;
-  }
-
-  /** Lands, gives back the borrowed size and refreshes: the recovery of an actor that cannot be hit this way. */
-  *restoreAssetAndRefresh(): ActorSequence {
-    const move = COMBAT_MOVES.restoreAssetAndRefresh;
-
-    yield this.presentFrame(move.landing);
-    this.changeSize(move.restoreSize);
-    yield this.refresh();
-  }
+  // ---- For the family checks, not for moves -----------------------------------------------------
 
   /**
    * For an `initialBehavior` that does not read the start it was given: stops with a message

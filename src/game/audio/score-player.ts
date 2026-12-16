@@ -1,16 +1,12 @@
-import {
-  FREQUENCY_STEP_HZ,
-  SCORE_INSTRUMENTS,
-  type ScoreInstrument,
-  type ScoreInstruments,
-  soundCue,
-} from './music.js';
+import score from './compiled-score.js';
+import { GameParameters } from '../parameters.js';
+import { type ScoreInstrument, type ScoreInstruments, soundCue } from './music.js';
 import { CueBook } from './cue-book.js';
 import { SoundCueId } from './sound-cues.js';
 import { requiredAt } from '../encoding.js';
 import { PlayingPart, type VoiceSignal } from './part.js';
-import { NOISE_BURST_MILLISECONDS } from './impact-noise.js';
-import { type GameSpeaker, VoiceEnvelope } from './speaker.js';
+import type { GameSpeaker } from './speaker.js';
+import { AUDIBLE_FLOOR_HZ, pitchBand, sameNoteWithinBands } from './pc-speaker-model.js';
 
 /**
  * The score has three voices, named for what the street theme plays on each: its tracks in this
@@ -76,10 +72,10 @@ class ThemeWait {
 }
 
 /**
- * A frequency of the saved title performance, counted in `FREQUENCY_STEP_HZ` steps: every frequency
+ * A frequency of the saved title performance, counted in `frequencyStepHz` steps: every frequency
  * a voice sounds is a whole number of them, and `sweepFrequency` snaps to them (see `pc-speaker-model.ts`).
  */
-const units = (count: number): number => count * FREQUENCY_STEP_HZ;
+const units = (count: number): number => count * score.frequencyStepHz;
 
 /** An instrument with no gate, slide or vibrato: a voice takes its own from the score's first event. */
 const UNSET_INSTRUMENT: ScoreInstrument = {
@@ -131,7 +127,7 @@ function titleParts(instruments: ScoreInstruments): Voices<PlayingPart> {
   return voices;
 }
 
-/** The pitches each voice was left on, in `FREQUENCY_STEP_HZ` steps: where it was heading, where it sounded, where its vibrato was and where it had last been heading. */
+/** The pitches each voice was left on, in `frequencyStepHz` steps: where it was heading, where it sounded, where its vibrato was and where it had last been heading. */
 const PARKED_STEPS = {
   arpeggio: { target: 4288, sounding: 4544, vibrato: 4544, previousTarget: 192 },
   pulse: { target: 7216, sounding: 7216, vibrato: 7216, previousTarget: 48 },
@@ -187,6 +183,43 @@ function newSignal(): VoiceSignal {
   return { frequencyHz: 0, triggered: false };
 }
 
+/**
+ * What a voice asks of the speaker. A slide sounds like many short notes: the speaker is asked again
+ * each time the pitch moves into another band, once more to settle on its exact pitch, and while a
+ * new note is held. Interruptions can occur between any two of these ticks. Both remembered values
+ * are voice frequencies in Hz.
+ */
+class VoiceEnvelope {
+  private lastFrequencyHz = 0;
+  private settledFrequencyHz = 0;
+  offer(signal: VoiceSignal): number | null {
+    const { frequencyHz } = signal;
+
+    if (frequencyHz < AUDIBLE_FLOOR_HZ) {
+      return null;
+    }
+
+    const enteredNewBand = pitchBand(frequencyHz) !== pitchBand(this.lastFrequencyHz);
+    const needsAdjustment = !sameNoteWithinBands(frequencyHz, this.settledFrequencyHz);
+
+    if (!enteredNewBand && !needsAdjustment && !signal.triggered) {
+      return null;
+    }
+
+    this.lastFrequencyHz = frequencyHz;
+
+    if (!enteredNewBand) {
+      this.settledFrequencyHz = frequencyHz;
+
+      if (!needsAdjustment) {
+        signal.triggered = false;
+      }
+    }
+
+    return frequencyHz;
+  }
+}
+
 export class ScorePlayer {
   /** @param book The cues the game can play: the shipped ones and the ones its families bring. */
   constructor(private readonly book: CueBook = new CueBook()) {}
@@ -204,9 +237,9 @@ export class ScorePlayer {
   private speakerVoiceCursor: SpeakerVoice = SPEAKER_VOICES.first;
 
   /** The music's parts, one per voice; the arpeggio is the lead the other voices follow. */
-  readonly music = titleParts(SCORE_INSTRUMENTS);
+  readonly music = titleParts(score.instruments);
   /** The effects' parts, one per voice. */
-  readonly effects = parkedVoices(SCORE_INSTRUMENTS);
+  readonly effects = parkedVoices(score.instruments);
 
   readonly signals: Voices<VoiceSignal> = voicesOf(newSignal);
 
@@ -379,8 +412,8 @@ export class ScorePlayer {
       return 0;
     }
 
-    speaker.playNoise(NOISE_BURST_MILLISECONDS);
+    speaker.playNoise(GameParameters.audio.impact.milliseconds);
 
-    return NOISE_BURST_MILLISECONDS;
+    return GameParameters.audio.impact.milliseconds;
   }
 }

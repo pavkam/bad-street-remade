@@ -113,7 +113,7 @@ Every tunable value a designer might change (lives, clock and checkpoint penalti
 
 [Streets](src/game/streets) own progression and select the street, cast and encounters; each street is one value made by [`street()`](src/game/streets/street.ts); [`ORIGINAL_STREETS`](src/scenarios/original-streets.ts) lists the ten and a game or test can be given a list with another street, and likewise a list of actor families with another enemy. [Actors](src/game/actors) own movement choices, reactions and lifecycle.
 
-The [bundled artwork](assets/graphics) includes individual sprites, the one-sheet [screen font](assets/graphics/font.png), the 640 × 200 publisher splash, and the editable 320 × 200 title picture, all indexed PNGs of one 256-colour palette.
+The [bundled artwork](assets/graphics) includes individual sprites, the [pieces of the status panel's bars](assets/graphics/hud) (named in [hud-paint.ts](src/game/rendering/scene/hud-paint.ts)), the one-sheet [screen font](assets/graphics/font.png), the 640 × 200 publisher splash, and the editable 320 × 200 title picture, all indexed PNGs of one 256-colour palette.
 
 Entity records keep the original's byte arithmetic as explicit rules: `x` wraps in a 512-unit world, position and row quantities wrap at 256, and health and pending steps are signed ([coordinates](src/game/entities/coordinates.ts)). Each enemy is data plus one behaviour class; the [enemy guide](docs/authoring-enemies.md) walks through a worked example, and [sizes and places](src/game/entities/street-room.ts) decide which enemies can share a screen: the street has room for two.
 
@@ -121,7 +121,7 @@ Entity records keep the original's byte arithmetic as explicit rules: `x` wraps 
 
 The [pose sheets](src/game/actors/shared/pose-sheet.ts) (one file per cast family, assembled by [sheets.ts](src/game/actors/sheets.ts)) connect named animation poses to their editable bitmaps; each bitmap is named after its pose, as in `sprites/player/short-punch.png`, and the build decodes the pictures once (`tools/shipped-artwork.mjs`); `src/resources.ts` keys them by that name, not by a global image number.
 
-The build checks that every sprite belongs to a pose. A pose that draws nothing has no picture (`NO_PICTURE`, named `Hidden` by convention).
+The build checks that every sprite belongs to a pose. A pose that draws nothing has no picture (`picture: null`, named `Hidden` by convention).
 
 Each of the five [street panoramas](assets/graphics/panoramas) is one picture. Stages five apart share a street, so 1 and 6 use the same one. Each street has one shared opening panorama, and a checkpoint entry is a rectangular patch over it that supplies the section that differs when play resumes.
 
@@ -135,7 +135,7 @@ The [screen layouts](src/game/ui/screen-text.ts) place words and live values by 
 
 The [ten street scenarios](src/scenarios) (see [Authoring a street](docs/authoring-streets.md) to add one) name the cast, street landmarks and checkpoint fights. A stage can wait until a landmark passes, repeat a wave, pause for a fight, and resume from an earned checkpoint. The scripts run as ordinary TypeScript generators.
 
-The demo player's moves are chosen in [src/game/input/attract-demo.ts](src/game/input/attract-demo.ts) (the demo's flow is `src/game/flow/attract-demo.ts`): weighted gestures. Each gesture specifies the buttons to hold and how many times the player should read them before choosing again. The seven-poll walk to the right has three of the sixteen possible draws.
+The demo player's moves are chosen in [src/game/input/attract-gestures.ts](src/game/input/attract-gestures.ts) (the demo's flow is `src/game/flow/attract-demo.ts`): weighted gestures. Each gesture specifies the buttons to hold and how many times the player should read them before choosing again. The seven-poll walk to the right has three of the sixteen possible draws.
 
 The game uses native randomness and monotonic time. Verification supplies recorded draws and a controlled clock. It covers the exercised paths and compares sound requests. Electrical speaker waveforms, Tandy video and analog joysticks are outside the supported browser profiles. [Compatibility results](docs/compatibility.md) state exactly what is verified, how to reproduce it and the known gaps.
 

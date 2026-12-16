@@ -241,9 +241,39 @@ function motionStarter(motionRules) {
   };
 }
 
+/**
+ * The last vertical phase a thrown piece chose, per game, for the builds whose pieces keep it in a
+ * local (an older build holds it as a value shared by kind, which this does not replace).
+ */
+const lastHeightPhases = new WeakMap();
+
+async function noteHeightPhases(here) {
+  const effect = await here('dist/game/actors/effect.js').catch(() => undefined);
+  const choose = effect?.EffectActor?.prototype.chooseRandomHeightPhase;
+
+  if (choose === undefined) {
+    return;
+  }
+
+  effect.EffectActor.prototype.chooseRandomHeightPhase = function noted() {
+    const phase = choose.call(this);
+
+    const record = this.game.shared ?? this.game.sharedByKind;
+
+    // An old build (rv-comb) keeps the phase elsewhere and has no record to key by.
+    if (record) {
+      lastHeightPhases.set(record, phase);
+    }
+
+    return phase;
+  };
+}
+
 async function load(directory) {
   const root = resolve(directory);
   const here = (path) => import(pathToFileURL(`${root}/${path}`).href);
+
+  await noteHeightPhases(here);
   const recorded = await here('tests/adapters/recorded/recorded-entity.mjs')
     .catch(() => here('tests/adapters/recorded-entity.mjs'))
     .catch(() => undefined);
@@ -271,6 +301,7 @@ async function load(directory) {
     startMotion: motionStarter(motion),
     heldButtons: heldButtonsOf(buttons),
     recordedEntity: recorded?.recordedEntity,
+    recordedJumpMomentum: recorded?.recordedJumpMomentum,
     freeRecordedSlot: recorded?.freeRecordedSlot,
     recordedError: recorded?.recordedError,
     recordedCue: recorded?.recordedCue,
@@ -282,20 +313,24 @@ async function load(directory) {
  * The values all actors of a kind share, wherever the build keeps them: in a record shared by kind,
  * or (an older build) as fields of the entity pool.
  */
-function sharedCounters(game) {
+function sharedCounters(game, build) {
   const pool = game.entities;
+  // A build keeps them as plain values of the cast, or (an older one) by kind, or as pool fields.
+  const shared = game.cast?.shared;
   const kinds = game.cast?.sharedByKind;
 
   return [
-    kinds?.player.jumpMomentum ?? pool.jumpMomentum,
-    (kinds?.effect.recovery ?? pool.recovery)?.ticksRemaining,
-    kinds?.effect.verticalPhase ?? pool.verticalPhase,
-    kinds?.effect.facingSnapshot ?? pool.facingSnapshot,
-    kinds?.gorilla.armsKeepSwinging ?? pool.linkedCommandBypass,
+    kinds?.player?.jumpMomentum ?? build.recordedJumpMomentum?.(pool) ?? pool.jumpMomentum,
+    (shared?.recovery ?? kinds?.effect.recovery ?? pool.recovery)?.ticksRemaining,
+    shared || kinds
+      ? (kinds?.effect.verticalPhase ?? lastHeightPhases.get(shared ?? kinds) ?? 0)
+      : pool.verticalPhase,
+    shared?.facingSnapshot ?? kinds?.effect.facingSnapshot ?? pool.facingSnapshot,
+    shared?.armsKeepSwinging ?? kinds?.gorilla.armsKeepSwinging ?? pool.linkedCommandBypass,
     // The original's threshold a draw must reach: 200 less twice the chance in percent. A draw is at
     // most 199, so the 201 the original's table holds for "never" is the same as 200 (no chance).
-    kinds
-      ? 200 - 2 * kinds.granny.throwChancePercent
+    shared || kinds
+      ? 200 - 2 * (shared?.throwChancePercent ?? kinds.granny.throwChancePercent)
       : Math.min(200, pool.rewardThreshold ?? 200 - 2 * pool.grannyThrowChancePercent),
   ];
 }
@@ -420,7 +455,7 @@ function play(build, stage, seed, updates, interventions, keepRows) {
     const rows = stage.entities.map(rowOf);
     const shared = [
       recordedCue(stage.game.audio.playing ?? stage.game.audio.soundSequence),
-      ...sharedCounters(stage.game),
+      ...sharedCounters(stage.game, build),
     ].join('#');
 
     records.push(

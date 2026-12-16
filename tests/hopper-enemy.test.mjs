@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { EntityKind } from '../dist/game/entities/kinds.js';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
@@ -61,8 +60,7 @@ function makeHopper(pictures, artScale) {
       head: 'Hurt',
       flinch: 'Crouch',
     },
-    pictures,
-    { artScale },
+    { pictures, artScale },
   );
   const sparkSheet = poseSheet(
     'spark',
@@ -71,8 +69,7 @@ function makeHopper(pictures, artScale) {
       Dim: { anchor: 10, hurt: { near: 0, far: 20, floor: 0, ceiling: 36 } },
     },
     {},
-    pictures,
-    { artScale },
+    { pictures, artScale },
   );
   const poses = hopperSheet.poses;
 
@@ -361,18 +358,7 @@ test('a picture the family lacks, has left over or names like a shipped one is a
     /brings the picture hopper\/extra, which no pose of its sheets names/,
   );
   assert.throws(
-    () =>
-      check({
-        ...HOPPER,
-        kinds: {
-          ...HOPPER.kinds,
-          [ids.kinds.hopper]: { ...HOPPER.kinds[ids.kinds.hopper], sheet: EntityKind.Mafioso },
-        },
-      }),
-    /brings its own sheet and also wears/,
-  );
-  assert.throws(
-    () => poseSheet('hopper', { Gone: { anchor: 2, hurt: BODY } }, {}, pictures),
+    () => poseSheet('hopper', { Gone: { anchor: 2, hurt: BODY } }, {}, { pictures }),
     /No bitmap for pose hopper\/gone/,
   );
   assert.throws(

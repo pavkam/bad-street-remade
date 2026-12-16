@@ -9,6 +9,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { replay } from './replays/controller.mjs';
+import { assertPictures } from './replays/composition-exceptions.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
@@ -106,6 +107,7 @@ for (const level of [1, 6]) {
     const original = records[`${scenario.id}/${RECORDED_HALF}`].intervals;
     let draw = 0;
     let interval = 0;
+    let firstFrame = 1;
     let previous;
 
     await replay(
@@ -121,9 +123,12 @@ for (const level of [1, 6]) {
       (observed) => {
         const expected = original[interval++];
 
-        for (const key of ['frame', 'tick', 'state', 'pixels', 'presentations', 'audio']) {
+        for (const key of ['frame', 'tick', 'state', 'audio']) {
           assert.deepEqual(observed[key], expected[key], key);
         }
+
+        assertPictures(assert, scenario.id, firstFrame, observed, expected, `interval ${interval}`);
+        firstFrame = observed.frame + 1;
       },
       (frame, game) => {
         const sample = cameraSample(game);

@@ -1,8 +1,7 @@
 import { GameParameters } from '../../parameters.js';
 import { fourFrameExit } from '../combat/locomotion.js';
 import { moves, purseThrowChancePercent } from './moves.js';
-import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
-import { Facing } from '../../entities/motion-rules.js';
+import { Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
@@ -15,10 +14,8 @@ export class GrannyActor extends CombatantActor {
     [SpawnBehavior.Default]: () => this.patrol(),
   };
 
-  override timeoutResponse(): ActionSelection {
-    return this.select(() => fourFrameExit(this), 'timeout', {
-      facingOnRefresh: Facing.Left,
-    });
+  protected override *whenTimedOut(): ActorSequence {
+    yield* fourFrameExit(this);
   }
 
   protected *patrol(): ActorSequence {
@@ -26,7 +23,7 @@ export class GrannyActor extends CombatantActor {
     yield* this.walk();
     yield* this.walk();
     this.face('linked-bearing');
-    this.selectRewardChance();
+    this.setPurseChanceForAllGrannies();
 
     do {
       yield* this.rewardCheck();
@@ -141,26 +138,28 @@ export class GrannyActor extends CombatantActor {
 
   /** The chance every granny rolls against (see `GrannyShared`). */
   get throwChancePercent(): number {
-    return this.game.sharedByKind.granny.throwChancePercent;
+    return this.game.shared.throwChancePercent;
   }
 
-  /** The chance of throwing the purse grows with the bonus counter, one step per four counts. */
-  selectRewardChance(): void {
-    this.game.sharedByKind.granny.throwChancePercent = purseThrowChancePercent(
-      this.game.purse.chanceSteps,
-    );
+  /**
+   * The chance of throwing the purse grows with the bonus counter, one step per four counts. It is
+   * one chance for all grannies, as in the original: the one to start her patrol last sets it, and
+   * every granny rolls against it (tests/granny-shared-chance.test.mjs).
+   */
+  setPurseChanceForAllGrannies(): void {
+    this.game.shared.throwChancePercent = purseThrowChancePercent(this.game.purse.chanceSteps);
   }
 
   /**
    * The bonus counter is capped at the maximum bonus (27) where it grows and floored at 0 where it
    * is spent. Remembers it and says whether it grew since the last look.
    */
-  recordBonusProgress(): boolean {
+  private recordBonusProgress(): boolean {
     return this.game.purse.noteGrowth();
   }
 
   /** Throwing the purse spends two counts of the bonus counter, down to zero. */
-  spendBonusProgress(): void {
+  private spendBonusProgress(): void {
     this.game.purse.spend();
   }
 }

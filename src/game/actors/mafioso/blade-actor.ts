@@ -1,33 +1,22 @@
 import { moves } from './blade-moves.js';
-import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
+import { Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class MafiosoBladeActor extends EffectActor {
   protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: {
-      play: () => this.doubleLinkedImpact(),
-      policy: { interruption: Interruption.ByNothing },
-    },
-    [SpawnBehavior.UpperImpact]: {
-      play: () => this.upperLinkedImpact(),
-      policy: { interruption: Interruption.ByNothing },
-    },
+    [SpawnBehavior.Default]: () => this.doubleLinkedImpact(),
+    [SpawnBehavior.UpperImpact]: () => this.upperLinkedImpact(),
     [SpawnBehavior.LowerImpact]: {
       play: () => this.lowerLinkedImpact(),
-      policy: { interruption: Interruption.ByNothing, allowsLinkedFollowup: false },
+      policy: { allowsLinkedFollowup: false },
     },
-    [SpawnBehavior.CrossingImpact]: {
-      play: () => this.crossingLinkedImpact(),
-      policy: { interruption: Interruption.ByNothing },
-    },
+    [SpawnBehavior.CrossingImpact]: () => this.crossingLinkedImpact(),
   };
 
-  override deathResponse(): ActionSelection {
-    return this.select(this.crossingLinkedImpact.bind(this), 'death', {
-      interruption: Interruption.ByNothing,
-    });
+  protected override *whenDead(): ActorSequence {
+    yield* this.crossingLinkedImpact();
   }
 
   /** The blade vanishes as soon as the swing that spawned it is no longer the owner's command. */
@@ -38,6 +27,7 @@ export class MafiosoBladeActor extends EffectActor {
   }
 
   protected *doubleLinkedImpact(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     const move = moves.doubleLinkedImpact;
 
     this.beginLinkedImpact();
@@ -51,6 +41,7 @@ export class MafiosoBladeActor extends EffectActor {
   }
 
   protected *upperLinkedImpact(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     const move = moves.upperLinkedImpact;
 
     this.beginLinkedImpact();
@@ -61,6 +52,7 @@ export class MafiosoBladeActor extends EffectActor {
   }
 
   protected *lowerLinkedImpact(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     const move = moves.lowerLinkedImpact;
 
     this.beginLinkedImpact();
@@ -71,6 +63,7 @@ export class MafiosoBladeActor extends EffectActor {
   }
 
   protected *crossingLinkedImpact(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     const move = moves.crossingLinkedImpact;
 
     this.beginLinkedImpact();

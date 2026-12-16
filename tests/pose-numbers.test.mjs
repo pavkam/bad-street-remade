@@ -139,7 +139,7 @@ test('a sheet states no order: the same poses declared in another order are the 
     Object.entries(declared).sort(([a], [b]) => a.localeCompare(b)),
   );
   const asRecords = (poses) => {
-    const { poses: records } = poseSheet('player', poses, {}, undefined, {});
+    const { poses: records } = poseSheet('player', poses, {}, {});
 
     return Object.fromEntries(Object.entries(records).sort(([a], [b]) => a.localeCompare(b)));
   };

@@ -22,7 +22,7 @@ const FAULTS = [
   },
   {
     name: 'a timer',
-    file: 'dist/game/actors/mafioso/spawn.js',
+    file: 'dist/game/actors/mafioso/mafioso.js',
     from: 'timeoutSeconds: 12.8',
     to: 'timeoutSeconds: 12.48',
   },

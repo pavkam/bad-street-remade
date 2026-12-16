@@ -1,32 +1,27 @@
 import { GameParameters } from '../../parameters.js';
 import { STREET_LINE_ROW } from '../../world/playfield.js';
 import { moves } from './speech-bubble-moves.js';
-import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
+import { Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class SpeechBubbleActor extends EffectActor {
   protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: {
-      play: () => this.showBruteBubble(),
-      policy: { interruption: Interruption.ByNothing },
-    },
-    [SpawnBehavior.NiceDogBubble]: {
-      play: () => this.showNiceDogBubble(),
-      policy: { interruption: Interruption.ByNothing },
-    },
+    [SpawnBehavior.Default]: () => this.showBruteBubble(),
+    [SpawnBehavior.NiceDogBubble]: () => this.showNiceDogBubble(),
     [SpawnBehavior.ExclamationBubble]: {
       play: () => this.showExclamationBubble(),
-      policy: { interruption: Interruption.ByNothing, allowsLinkedFollowup: false },
+      policy: { allowsLinkedFollowup: false },
     },
   };
 
-  override deathResponse(): ActionSelection {
-    return this.select(this.beginFixedRecovery.bind(this), 'death');
+  protected override *whenDead(): ActorSequence {
+    yield* this.beginFixedRecovery();
   }
 
   protected *showNiceDogBubble(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     this.placeAtBubbleHeight();
 
     for (let frame = 0; frame < GameParameters.effects.speechBubbleDriftSteps; frame++) {
@@ -37,6 +32,7 @@ export class SpeechBubbleActor extends EffectActor {
   }
 
   protected *showBruteBubble(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     this.placeAtBubbleHeight();
 
     for (let frame = 0; frame < GameParameters.effects.speechBubbleDriftSteps; frame++) {
@@ -47,17 +43,18 @@ export class SpeechBubbleActor extends EffectActor {
   }
 
   protected *showExclamationBubble(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     this.placeAtBubbleHeight();
     this.placeBesidePlayer();
     yield this.presentFrame(moves.showExclamationBubble.pop);
     yield this.remove();
   }
 
-  placeAtBubbleHeight(): void {
+  private placeAtBubbleHeight(): void {
     this.state.y = STREET_LINE_ROW - GameParameters.effects.speechBubbleStartHeight;
   }
 
-  placeBesidePlayer(): number {
+  private placeBesidePlayer(): number {
     const player = this.game.entities.player;
 
     this.state.x = player.x + GameParameters.effects.speechBubbleOffsetUnits;

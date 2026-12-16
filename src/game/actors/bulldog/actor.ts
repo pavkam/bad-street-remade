@@ -144,7 +144,7 @@ export class BulldogActor extends CombatantActor {
     yield this.presentFrame(move.land);
   }
 
-  triggerEntityTimeoutAction(): void {
+  private triggerEntityTimeoutAction(): void {
     this.state.timeout.passed = true;
   }
 }

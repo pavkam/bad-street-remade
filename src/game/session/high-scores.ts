@@ -1,14 +1,67 @@
 import { GameParameters } from '../parameters.js';
 import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
 import { Ink } from '../rendering/palette.js';
-import { NameEntry } from './name-entry.js';
+import { NAME_LENGTH, NameEntry } from './name-entry.js';
+import type { Score } from './score-value.js';
 import { highScoreRows, screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import type { FlowStep, PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
-import { type HighScoreEntry, HighScoreTable } from './high-score-table.js';
-import type { TileContext } from '../rendering/scene/repaint-box.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
+
+/** One row of the table: a score and the initials of the player who earned it (spaces are blank). */
+interface HighScoreEntry {
+  score: Score;
+  name: string;
+}
+
+/** The name of a row nobody has typed into yet. */
+const BLANK_NAME = ' '.repeat(NAME_LENGTH);
+
+/** The initials and points a new game starts with, best first (the original game's table). */
+const STARTING_SCORES: Readonly<Record<string, number>> = {
+  AMB: 9820,
+  NSB: 9780,
+  BOG: 8180,
+  RIC: 8160,
+  TEX: 7770,
+  RAY: 6070,
+  NMB: 6010,
+  DAV: 5760,
+  BSB: 2250,
+  WIL: 1730,
+};
+
+/** The ranked rows of the table, best first: a new score takes its place and the last row falls off. */
+export class HighScoreTable {
+  readonly rows: HighScoreEntry[] = Object.entries(STARTING_SCORES).map(([name, points]) => ({
+    score: points,
+    name,
+  }));
+
+  /** The best score, which the HUD shows beside the players' scores (the first row: rows are kept best first). */
+  get leader(): HighScoreEntry {
+    return requiredAt(this.rows, 0);
+  }
+
+  /**
+   * Puts a score in at its rank, below every score at least as high, with a blank name to type into;
+   * the rows below it move down and the last falls off. Gives the rank, or undefined when the score
+   * is too low to rank.
+   */
+  insert(score: Score): number | undefined {
+    const rank = this.rows.findIndex((row) => score > row.score);
+
+    if (rank < 0) {
+      return undefined;
+    }
+
+    this.rows.splice(rank, 0, { score, name: BLANK_NAME });
+    this.rows.pop();
+
+    return rank;
+  }
+}
 
 export interface HighScoreServices {
   renderFrame(): Promise<void>;
@@ -22,12 +75,11 @@ export interface HighScoreServices {
   yieldInput(): Promise<void>;
 }
 /** What the high-score table needs of the game: the players, input and the text it shows. */
-export type HighScoresContext = TileContext &
-  ScreenTextContext & {
-    readonly session: Pick<PlayerSession, 'isDemo' | 'active'>;
-    readonly input: Pick<GameInput, 'controls'>;
-    readonly renderer: Pick<SceneRenderer, 'backdrop'>;
-  };
+type HighScoresContext = ScreenTextContext & {
+  readonly session: Pick<PlayerSession, 'isDemo' | 'active'>;
+  readonly input: Pick<GameInput, 'controls'>;
+  readonly renderer: Pick<SceneRenderer, 'backdrop'>;
+};
 
 /** The high-score table: ranking a new score, entering its name and drawing the table. */
 export class HighScores {

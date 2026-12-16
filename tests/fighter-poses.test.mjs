@@ -9,9 +9,12 @@ const poses = { Stand: body, Walk: body, Hurt: body, Down: body };
 const fighter = { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' };
 
 test('a fighter states three poses and the reaction roles it does not state follow', () => {
-  const { poses: own, reactions } = poseSheet('stomper', poses, { walkSecond: 'Walk' }, pictures, {
-    fighter,
-  });
+  const { poses: own, reactions } = poseSheet(
+    'stomper',
+    poses,
+    { walkSecond: 'Walk' },
+    { pictures, fighter },
+  );
 
   assert.deepEqual(
     Object.fromEntries(Object.entries(reactions).map(([role, pose]) => [role, pose])),
@@ -29,20 +32,20 @@ test('a fighter states three poses and the reaction roles it does not state foll
 });
 
 test('a sheet that states no fighter has only the roles it states', () => {
-  const { reactions } = poseSheet('stomper', poses, { stance: 'Stand' }, pictures);
+  const { reactions } = poseSheet('stomper', poses, { stance: 'Stand' }, { pictures });
 
   assert.deepEqual(Object.keys(reactions), ['stance']);
 });
 
 test('a pose named for a role that the sheet does not have is an error naming it', () => {
   assert.throws(
-    () => poseSheet('stomper', poses, {}, pictures, { fighter: { ...fighter, hurt: 'Hit' } }),
+    () => poseSheet('stomper', poses, {}, { pictures, fighter: { ...fighter, hurt: 'Hit' } }),
     /The recoil of stomper is Hit, which is not one of its poses/,
   );
 });
 
 test('a pose that states nothing has its origin in the middle of its picture and is hit anywhere on it', () => {
-  const { poses: own } = poseSheet('stomper', { Stand: {} }, {}, pictures);
+  const { poses: own } = poseSheet('stomper', { Stand: {} }, {}, { pictures });
   const { width, height } = own.Stand.drawn;
 
   assert.equal(own.Stand.anchor, width / 2);
@@ -56,7 +59,7 @@ test('a pose that states nothing has its origin in the middle of its picture and
 
 test('a pose that draws nothing has to state where its body is', () => {
   assert.throws(
-    () => poseSheet('stomper', { Gone: { picture: null } }, {}, pictures),
+    () => poseSheet('stomper', { Gone: { picture: null } }, {}, { pictures }),
     /states its anchor and its hurt box/,
   );
 });

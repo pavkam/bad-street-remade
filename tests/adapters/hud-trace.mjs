@@ -1,12 +1,13 @@
-// Drives the HUD through its draws and records, after each call, the tile layers and the rectangles
-// it asked to redraw, in order. Serves hud-trace.json, which pins what the HUD shows and when.
+// Drives the HUD through its draws and records, after each call, the tile layers. Serves
+// hud-trace.json, which pins what the HUD shows and when.
 import { createHash } from 'node:crypto';
 import './recorded/edge-mask-row.mjs';
 import { planeWithHud } from './recorded/planes-of-hud.mjs';
 import { kindOfNumber } from './recorded/kind-numbers.mjs';
-import { watchInvalidations } from './invalidations.mjs';
 import { GameComponents } from '../../dist/game/components.js';
-import { playerPanel } from '../../dist/game/ui/hud-layout.js';
+import { PANELS } from '../../dist/game/ui/hud-layout.js';
+import { cellOf } from './recorded/hud-cells.mjs';
+import { opponentPanelState } from './session-probe.mjs';
 
 const sha = (bytes) =>
   createHash('sha256').update(Uint8Array.from(bytes)).digest('hex').slice(0, 16);
@@ -15,21 +16,20 @@ const MAX_LIVES = 5;
 
 /** The cell left of the cells the lives bar blanks (an empty bar blanks one fewer). */
 function cellBeforeBar(ordinal, lives) {
-  return playerPanel(ordinal).livesRight - MAX_LIVES - Number(lives > 0) - 1;
+  return (
+    cellOf(PANELS[ordinal === 1 ? 'first' : 'second'].livesRight) -
+    MAX_LIVES -
+    Number(lives > 0) -
+    1
+  );
 }
 
 export function traceHud(afterCall) {
   const game = new GameComponents(() => 0);
   const { session, hud, entities, renderer } = game;
-  let rectangles = [];
-  const invalidate = (rectangle) =>
-    rectangles.push([rectangle.left, rectangle.top, rectangle.right, rectangle.bottom]);
-
-  watchInvalidations(game, invalidate);
   const trace = [];
   const note = (label, result) => {
-    trace.push([label, sha(planeWithHud(renderer)), rectangles, result ?? null]);
-    rectangles = [];
+    trace.push([label, sha(planeWithHud(renderer)), result ?? null]);
     afterCall?.(label, game);
   };
 
@@ -44,18 +44,18 @@ export function traceHud(afterCall) {
 
   for (const ordinal of [1, 2, 0]) {
     session.activePlayerOrdinal = ordinal;
-    hud.drawPlayerTurnLabel();
+    hud.showPlayerTurnLabel();
     note(`turn label ${ordinal}`);
 
     for (const score of [0, 7, 120, 99999, 999999]) {
       setScore(score);
-      hud.drawActivePlayerScore();
+      hud.showActivePlayerScore();
       note(`score ${ordinal} ${score}`);
     }
 
     for (const lives of [5, 3, 1, 0, 4]) {
       session.active.lives = lives;
-      const bar = hud.drawActivePlayerLives();
+      const bar = hud.showActivePlayerLives();
 
       // The pinned name of the cell before the bar is the original's "next cell"; the game no longer
       // reports it (the time bonus stopped reading it, see PlayerScore), so it is derived here.
@@ -69,23 +69,23 @@ export function traceHud(afterCall) {
 
   session.mode = { kind: 'players', count: 1 };
   session.activePlayerOrdinal = 1;
-  hud.drawPlayerTurnLabel();
+  hud.showPlayerTurnLabel();
   note('turn label single player');
-  hud.drawHighScoreLeader();
+  hud.showHighScoreLeader();
   note('leader');
 
   for (const seconds of [0, 5, 99, 100, 7, 120, 7]) {
     session.clock.secondsRemaining = seconds;
-    hud.updateStageTimerTiles();
+    hud.showClock();
     note(`clock ${seconds}`);
   }
 
-  hud.markTimerTileCellsDirty();
+  hud.resetClockFlash();
   note('clock ink reset');
 
   for (const seconds of [30, 9, 9, 9]) {
     session.clock.secondsRemaining = seconds;
-    hud.updateStageTimerTiles();
+    hud.showClock();
 
     for (let update = 0; update < 14; update++) {
       hud.blinkLowTimeWarning();
@@ -107,7 +107,7 @@ export function traceHud(afterCall) {
 
   for (const health of [10, 7, 0, 11, 255, 3]) {
     player.health = health;
-    hud.drawPlayerStamina();
+    hud.showPlayerStamina();
     note(`player stamina ${health}`);
   }
 
@@ -123,7 +123,10 @@ export function traceHud(afterCall) {
     for (const health of [10, 6, 0, 12]) {
       entity.health = health;
       hud.updateOpponentStaminaPanel();
-      note(`opponent ${index} stamina ${health}`, [hud.opponent?.slot ?? null, hud.opponentPanel]);
+      note(`opponent ${index} stamina ${health}`, [
+        hud.opponent?.slot ?? null,
+        opponentPanelState(hud),
+      ]);
     }
   }
 
@@ -134,7 +137,7 @@ export function traceHud(afterCall) {
     note(`opponent search ${update}`, [
       hud.opponent?.slot ?? null,
       hud.opponentCountdown,
-      hud.opponentPanel,
+      opponentPanelState(hud),
     ]);
   }
 
