@@ -6,7 +6,7 @@ import type { Entity } from './pool.js';
  *
  * - an ordinary walker takes one place;
  * - a tall one takes one place and also fills the top row above it;
- * - the motorcyclist takes both places and the whole top row;
+ * - a size that takes both places (the motorcyclist) takes the whole top row too, so nothing else fits beside it;
  * - a speech bubble takes no place but needs the top row of both, so it fits only beside ordinary
  *   walkers, and gives way to anything that needs the top row;
  * - a transformed actor's wide picture takes no place either and needs the top row of both, but
@@ -23,7 +23,7 @@ export const ActorSize = {
   Tall: 'tall',
   Wide: 'wide',
   Bubble: 'bubble',
-  Motorcyclist: 'motorcyclist',
+  BothPlaces: 'both-places',
   Prop: 'prop',
   Player: 'player',
 } as const;
@@ -33,7 +33,7 @@ export type ActorSize = (typeof ActorSize)[keyof typeof ActorSize];
 export type Place = 0 | 1;
 export const PLACES: readonly Place[] = [0, 1];
 
-/** What happens to a spawn that finds no room: the encounter drops it, or holds it back until there is room. */
+/** What happens to a spawn that finds no room: the encounter drops it, or holds it back until there is room. Each size says why where it names its choice. */
 export type WhenDenied = 'dropped' | 'waits';
 
 interface SizeMeasures {
@@ -52,66 +52,62 @@ interface SizeMeasures {
   /** Whether it needs the top row above its place, above both places, or not at all. */
   readonly topRow: 'none' | 'its place' | 'both places';
   readonly whenDenied: WhenDenied;
-  /** Why a spawn that finds no room is dropped or waits. */
-  readonly why: string;
 }
 
-const HALF_STREET = 48;
-const WHOLE_STREET = 96;
+/** The width of the picture of an actor that takes one place, in world units. */
+const ONE_PLACE_WIDTH = 48;
+/** The width of the picture of an actor that takes both places, in world units. */
+const BOTH_PLACES_WIDTH = 96;
 const PLAYER_WIDTH = 72;
 const PROP_WIDTH = 24;
 const ON_THE_STREET = 0;
 const SPEECH_BUBBLE_HANGS_ABOVE = 84;
 
-const WALKER_DROPPED =
-  'a walker that arrives when both places are taken is not missed: the encounter goes on without it';
-const ROOM_WAITS = 'the encounter holds it back until the street has room for it';
-
 export const SIZE_MEASURES: Readonly<Record<ActorSize, SizeMeasures>> = {
   [ActorSize.Ordinary]: {
-    width: HALF_STREET,
+    width: ONE_PLACE_WIDTH,
     hangsAbove: ON_THE_STREET,
     usesRoom: true,
     places: 1,
     topRow: 'none',
+    // A walker that arrives when both places are taken is not missed: the encounter goes on without it.
     whenDenied: 'dropped',
-    why: WALKER_DROPPED,
   },
   [ActorSize.Tall]: {
-    width: HALF_STREET,
+    width: ONE_PLACE_WIDTH,
     hangsAbove: ON_THE_STREET,
     usesRoom: true,
     places: 1,
     topRow: 'its place',
+    // A walker that arrives when both places are taken is not missed: the encounter goes on without it.
     whenDenied: 'dropped',
-    why: WALKER_DROPPED,
   },
   [ActorSize.Wide]: {
-    width: WHOLE_STREET,
+    width: BOTH_PLACES_WIDTH,
     hangsAbove: SPEECH_BUBBLE_HANGS_ABOVE,
     usesRoom: true,
     places: 0,
     topRow: 'both places',
+    // A transformed actor asks again when something leaves.
     whenDenied: 'waits',
-    why: 'a transformed actor asks again when something leaves',
   },
   [ActorSize.Bubble]: {
-    width: WHOLE_STREET,
+    width: BOTH_PLACES_WIDTH,
     hangsAbove: SPEECH_BUBBLE_HANGS_ABOVE,
     usesRoom: true,
     places: 0,
     topRow: 'both places',
+    // A bubble has no use without its speaker: the encounter holds it back until the top row is free.
     whenDenied: 'waits',
-    why: 'a bubble has no use without its speaker: the encounter holds it back until the top row is free',
   },
-  [ActorSize.Motorcyclist]: {
-    width: WHOLE_STREET,
+  [ActorSize.BothPlaces]: {
+    width: BOTH_PLACES_WIDTH,
     hangsAbove: ON_THE_STREET,
     usesRoom: true,
     places: 2,
     topRow: 'both places',
+    // The encounter holds it back until the street has room for it.
     whenDenied: 'waits',
-    why: ROOM_WAITS,
   },
   [ActorSize.Prop]: {
     width: PROP_WIDTH,
@@ -119,8 +115,8 @@ export const SIZE_MEASURES: Readonly<Record<ActorSize, SizeMeasures>> = {
     usesRoom: false,
     places: 0,
     topRow: 'none',
+    // There is one prop at a time: the next waits for the one in the air.
     whenDenied: 'waits',
-    why: 'there is one prop at a time: the next waits for the one in the air',
   },
   [ActorSize.Player]: {
     width: PLAYER_WIDTH,
@@ -128,8 +124,8 @@ export const SIZE_MEASURES: Readonly<Record<ActorSize, SizeMeasures>> = {
     usesRoom: false,
     places: 0,
     topRow: 'none',
+    // There is one player.
     whenDenied: 'waits',
-    why: 'there is one player',
   },
 };
 

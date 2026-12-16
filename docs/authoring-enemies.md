@@ -181,7 +181,7 @@ The sizes a kind can choose (`ActorSize`):
 - `Tall`: a tall, narrow sprite, one place and the top row above it (the basket baller).
 - `Bubble`: a wide picture across the top of the street, no place of its own (the speech bubble). It gives way to anything that needs the top row.
 - `Wide`: the wide picture of a transformed actor in its fight cloud (the shared reactions use it; a kind does not choose it).
-- `Motorcyclist`: both places and the whole top row; nothing else can be drawn with it.
+- `BothPlaces`: both places and the whole top row; nothing else can be drawn with it (the motorcyclist).
 - `Player`: the player's own sprite, held by at most one actor.
 - `Prop`: any thrown or attached thing (blade, purse, hands, arm, banana, ball, bomb, heart); one at a time, whatever kind.
 
@@ -193,7 +193,7 @@ The original shared a buffer of sprite tiles between the enemies on screen, two 
 
 - **At most two enemies at once.** `MAX_ROOM_HOLDERS` (original routine `0000:1297`, which counts the shared holders at DS:7602 and refuses when it finds two) is tested before the slots. The speech bubble counts as one.
 - **Which two fit.** The ordinary enemy takes one place, the tall one a place and the top row above it, the bubble and the transformed actor's wide picture the top row of both places, the motorcyclist everything. The first place is tried first, then the second, and a request to come back (after a swap) asks for the place it had. So any two ordinary or tall enemies fit; the motorcyclist fits only alone; a bubble gives way to a tall enemy.
-- **Waiting or dropped, per size.** Each size says what a refused request does and why (`whenDenied` and `why` in `SIZE_MEASURES`). An ordinary or tall enemy that arrives with no room is dropped: the encounter goes on without it. In the recorded plays this happens 36 times, every one while the motorcyclist holds the street (28 ordinary, 8 tall). The motorcyclist, a bubble, a transformed actor's wide picture and a prop wait and ask again on the next update.
+- **Waiting or dropped, per size.** Each size says what a refused request does and why (`whenDenied` in `SIZE_MEASURES`, with the reason beside it). An ordinary or tall enemy that arrives with no room is dropped: the encounter goes on without it. In the recorded plays this happens 36 times, every one while the motorcyclist holds the street (28 ordinary, 8 tall). The motorcyclist, a bubble, a transformed actor's wide picture and a prop wait and ask again on the next update.
 - **Props and the player** are held by one actor each, whatever the kind.
 - **Swaps.** A move that changes an actor's size (the gorilla's leap, a lift, the fight cloud) asks for the other size by the same rules and does without it when refused; in the recorded plays only the gorilla is ever refused, beside a karate guy's fire blast or another tall gorilla.
 - **Where an enemy stands vertically** (how far above the street line each size hangs: `hangsAbove`), **the widths** used to mirror a pose and hold a linked enemy, and the glyph-255 edge mask's owner records.
@@ -205,7 +205,7 @@ The browser draws each pose from its own bitmap; the tile numbers of the origina
 | `Ordinary`       | 48                       | An ordinary figure, up to about 42 wide and 82 tall (the shipped enemies and the Lurker). | Two of them, or one with a tall one.                |
 | `Tall`           | 48                       | A narrow figure that stands the height of the field (the basket baller).                  | The same, two at most.                              |
 | `Bubble`, `Wide` | 96                       | A wide, low-hanging picture across the top (the speech bubble).                           | Beside walkers; a bubble gives way to a tall enemy. |
-| `Motorcyclist`   | 96                       | A figure of the whole field (the motorcyclist).                                           | Nothing else.                                       |
+| `BothPlaces`     | 96                       | A figure of the whole field (the motorcyclist).                                           | Nothing else.                                       |
 | `Player`         | 72                       | The player's own pictures.                                                                | One holder.                                         |
 | `Prop`           | 24                       | A thrown or held thing up to about 24 wide (the pebble is 16).                            | One prop at a time, of any kind.                    |
 

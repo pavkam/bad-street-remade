@@ -20,7 +20,6 @@ SIZE_MEASURES[LOWER_BAND] = {
   places: 2,
   topRow: 'none',
   whenDenied: 'waits',
-  why: 'recorded variant 3',
 };
 SIZE_MEASURES[THREE_COLUMNS] = {
   width: 3 * TILE_COLUMN_UNITS,
@@ -29,7 +28,6 @@ SIZE_MEASURES[THREE_COLUMNS] = {
   places: 2,
   topRow: 'both places',
   whenDenied: 'waits',
-  why: 'recorded variant 6',
 };
 
 const SHARED = { name: 'shared', firstCell: 10, tilesPerRow: 4 };
@@ -51,7 +49,7 @@ export const RECORDED_STANDINGS = [
   standingOf('ordinary', 0),
   standingOf('ordinary', 1),
   standingOf(THREE_COLUMNS),
-  standingOf('motorcyclist'),
+  standingOf('both-places'),
   standingOf('player'),
   standingOf('prop'),
 ];

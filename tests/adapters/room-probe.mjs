@@ -10,7 +10,7 @@ const ROLES = {
   tall: EntityKind.BasketBaller,
   wide: EntityKind.Gorilla,
   bubble: EntityKind.SpeechBubble,
-  motorcyclist: EntityKind.Motorcyclist,
+  'both-places': EntityKind.Motorcyclist,
   prop: EntityKind.Bomb,
   player: EntityKind.Player,
 };

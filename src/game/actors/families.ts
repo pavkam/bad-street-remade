@@ -197,7 +197,7 @@ const fatty = family({
 
 const motorcyclist = family({
   kinds: {
-    [EntityKind.Motorcyclist]: { actor: MotorcyclistActor, size: ActorSize.Motorcyclist },
+    [EntityKind.Motorcyclist]: { actor: MotorcyclistActor, size: ActorSize.BothPlaces },
   },
   spawns: {
     [SpawnPreset.Motorcyclist]: motorcyclistSpawn,
