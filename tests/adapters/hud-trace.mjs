@@ -2,6 +2,7 @@
 // it asked to redraw, in order. Serves hud-trace.json, which pins what the HUD shows and when.
 import { createHash } from 'node:crypto';
 import { kindOfNumber } from './recorded/kind-numbers.mjs';
+import { watchInvalidations } from './invalidations.mjs';
 import { GameComponents } from '../../dist/game/components.js';
 
 const sha = (bytes) =>
@@ -13,7 +14,8 @@ export function traceHud() {
   let rectangles = [];
   const invalidate = (rectangle) =>
     rectangles.push([rectangle.left, rectangle.top, rectangle.right, rectangle.bottom]);
-  game.invalidateTiles = invalidate;
+
+  watchInvalidations(game, invalidate);
   const trace = [];
   const note = (label, result) => {
     trace.push([
@@ -31,7 +33,7 @@ export function traceHud() {
   };
 
   game.entityAssets.resetEntityPool();
-  game.scenes.prepareStageBackdrop(invalidate);
+  game.scenes.prepareStageBackdrop();
   note('backdrop');
   session.mode = { kind: 'players', count: 2 };
 

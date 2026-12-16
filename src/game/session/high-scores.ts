@@ -4,11 +4,15 @@ import { fontTiles, GlyphTile, isTypedNameCharacter } from '../ui/font.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { highScoreTable, screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
-import type { HudViewContext } from '../ui/hud-view.js';
 import type { FlowStep, PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
 import { compareScores, type Score, scoreFromPoints } from './score-value.js';
-import { drawScore, drawScreenText, writePrimaryTile } from '../rendering/tiles.js';
+import {
+  drawScore,
+  drawScreenText,
+  type TileContext,
+  writePrimaryTile,
+} from '../rendering/tiles.js';
 
 /** The key that erases the last typed character. */
 const ERASE_KEY = '\b';
@@ -78,7 +82,7 @@ function withCharacter(name: string, position: number, character: string): strin
 }
 
 /** What the high-score table needs of the game: the players, input and the overlay tiles. */
-export type HighScoresContext = HudViewContext &
+export type HighScoresContext = TileContext &
   ScreenTextContext & {
     readonly session: Pick<PlayerSession, 'mode' | 'active'>;
     readonly input: Pick<GameInput, 'controls'>;
@@ -104,15 +108,15 @@ export class HighScores {
   highlightCell = 0;
   constructor(private readonly game: HighScoresContext) {}
   drawHighScoreTable(): void {
-    drawScreenText(this.game, screenText.highScoreTitle, this.game.invalidate);
-    drawScreenText(this.game, screenText.highScoreColumns, this.game.invalidate);
+    drawScreenText(this.game, screenText.highScoreTitle);
+    drawScreenText(this.game, screenText.highScoreColumns);
 
     for (const [rank, entry] of this.entries.slice(0, highScoreTable.ranks).entries()) {
       const rowStart = (highScoreTable.firstRow + rank) * TileGrid.Columns;
 
       const rankNumber = scoreFromPoints(rank + 1);
 
-      drawScore(this.game, rowStart + highScoreTable.rankColumn, rankNumber, this.game.invalidate);
+      drawScore(this.game, rowStart + highScoreTable.rankColumn, rankNumber);
 
       const nameTiles = fontTiles(entry.name);
       const cursor = this.nameCursor;
@@ -123,20 +127,10 @@ export class HighScores {
       }
 
       for (const [character, tile] of nameTiles.entries()) {
-        writePrimaryTile(
-          this.game,
-          rowStart + highScoreTable.nameColumn + character,
-          tile,
-          this.game.invalidate,
-        );
+        writePrimaryTile(this.game, rowStart + highScoreTable.nameColumn + character, tile);
       }
 
-      drawScore(
-        this.game,
-        rowStart + highScoreTable.pointsColumn,
-        entry.score,
-        this.game.invalidate,
-      );
+      drawScore(this.game, rowStart + highScoreTable.pointsColumn, entry.score);
     }
   }
 

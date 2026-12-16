@@ -19,7 +19,6 @@ export type StagePlayContext = Pick<
   BadstrGame,
   | 'actions'
   | 'boundary'
-  | 'invalidateTiles'
   | 'waitWithSceneUpdates'
   | 'renderFrame'
   | 'pollKey'
@@ -45,6 +44,7 @@ export type StagePlayContext = Pick<
     | 'highScores'
     | 'entityAssets'
     | 'actors'
+    | 'invalidateTiles'
   >;
 };
 
@@ -71,14 +71,14 @@ export class StagePlay {
 
     this.game.boundary(GameBoundary.StageSetup);
     state.hud.drawPlayerTurnLabel();
-    state.scenes.prepareStageBackdrop(this.game.invalidateTiles);
+    state.scenes.prepareStageBackdrop();
 
     if ((await this.leaveClearedStage()) === 'to-menu') {
       return 'to-menu';
     }
 
     if (
-      state.scenes.prepareStageStartMessage(this.game.invalidateTiles) &&
+      state.scenes.prepareStageStartMessage() &&
       (await this.game.waitWithSceneUpdates(GameParameters.stage.startMessageUpdates))
     ) {
       return 'to-menu';
@@ -150,10 +150,7 @@ export class StagePlay {
 
     state.stage.encounter.scrollGate = 'background-held';
     state.camera.stepUnits = 0;
-    state.scenes.loadSceneResourceAndResetViewport(
-      SCENE_BACKGROUND_COLOR,
-      this.game.invalidateTiles,
-    );
+    state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
     const entryColumn = state.background.enterStreet(scenery);
 
     // The band compositor takes ownership of these eight live edge-mask rows.
@@ -262,11 +259,11 @@ export class StagePlay {
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
     const state = this.game.components;
 
-    drawScreenText(state, screenText.stageComplete, this.game.invalidateTiles);
+    drawScreenText(state, screenText.stageComplete);
 
     if (state.session.stageSecondsRemaining !== 0) {
       state.hud.view.copyClockToTimeBonus();
-      drawScreenText(state, screenText.timeBonus, this.game.invalidateTiles);
+      drawScreenText(state, screenText.timeBonus);
     }
 
     state.score.awardTimeBonus(state.session.stageSecondsRemaining, () =>
@@ -278,10 +275,7 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    state.scenes.loadSceneResourceAndResetViewport(
-      SCENE_BACKGROUND_COLOR,
-      this.game.invalidateTiles,
-    );
+    state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
 
     return 'continue';
   }

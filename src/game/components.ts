@@ -147,8 +147,7 @@ export class GameComponents {
       renderer: this.renderer,
       audio: this.audio,
       input: this.input,
-      // Looked up at each call, so a test can put its own recorder in its place.
-      invalidate: (rectangle) => this.invalidateTiles(rectangle),
+      invalidateTiles: this.invalidateTiles,
     });
     this.session = this.match.players;
     this.labels = this.match.labels;
@@ -175,6 +174,7 @@ export class GameComponents {
       renderer: this.renderer,
       session: this.session,
       stage: this.stage,
+      invalidateTiles: this.invalidateTiles,
     });
     this.background = new BackgroundWorld({
       camera: this.camera,

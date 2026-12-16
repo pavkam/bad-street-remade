@@ -11,11 +11,11 @@ import { screenText } from '../ui/screen-text.js';
 /** What the title menu needs of the game: its polling, drawing and the session components. */
 export type TitleMenuContext = Pick<
   BadstrGame,
-  'boundary' | 'invalidateTiles' | 'pollKey' | 'readFire' | 'renderFramesFor'
+  'boundary' | 'pollKey' | 'readFire' | 'renderFramesFor'
 > & {
   readonly components: Pick<
     GameComponents,
-    'session' | 'input' | 'scenes' | 'renderer' | 'hud' | 'labels'
+    'session' | 'input' | 'scenes' | 'renderer' | 'hud' | 'labels' | 'invalidateTiles'
   >;
 };
 
@@ -37,7 +37,7 @@ export class TitleMenu {
     state.session.active.completion = STAGE_HELD;
     state.session.alternate.completion = STAGE_HELD;
     state.session.selectStartingStage(state.session.menuStreet);
-    state.scenes.prepareStageBackdrop(this.game.invalidateTiles);
+    state.scenes.prepareStageBackdrop();
     state.hud.drawHighScoreLeader();
 
     state.hud.view.blankMenuTitleInk();
@@ -62,14 +62,13 @@ export class TitleMenu {
 
     state.session.menuIdlePolls = 0;
     state.session.menuPlayers = state.session.playerCount;
-    drawScreenText(state, screenText.menu, this.game.invalidateTiles);
+    drawScreenText(state, screenText.menu);
     drawScreenText(
       state,
       // The menu shows a JOYSTICK choice, but the browser game reads the keyboard for both.
       state.input.inputDevice === 'keyboard'
         ? screenText.keyboardControls
         : screenText.joystickControls,
-      this.game.invalidateTiles,
     );
   }
 
