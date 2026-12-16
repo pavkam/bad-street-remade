@@ -39,7 +39,7 @@ Which command when:
 
 `npm run test:scenes` runs the rules replays alone with the karate tape. The [Chromium suite](tests/browser-e2e/README.md) drives the shipped page through a Stage 1 fight worth 225 points, exit and restart, a 22-column walk across the skyline, and menu-selected walks and attacks on Stages 2 and 3.
 
-GitHub Actions runs `npm run verify`, `npm run check:pictures`, the Chromium suite and the reference run on every push and pull request.
+GitHub Actions runs `npm run verify`, `npm run check:pictures` and the Chromium suite on every push and pull request, and the reference run when the recordings or their tools change, once a week, and by hand (`.github/workflows/original.yml`).
 
 Each [controller replay](tests/replays/scenarios.mjs) records its starting state and the frame of every key press or release. All ten streets have opening and ending coverage in both graphics modes. The routes exercise attacks, mutually exclusive bomb and extra-life drops, death, checkpoint restart, the time bonus and the order of later levels, including Level 10 looping to variant 6.
 
