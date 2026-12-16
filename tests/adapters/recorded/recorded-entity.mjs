@@ -203,10 +203,54 @@ export function setRecordedFrameDuration(entity, duration, copy) {
 }
 
 /** A copy of the pool with the migrated pool fields in their recorded byte form. */
-export function recordedPool(pool) {
-  const recorded = {};
+/**
+ * The values all actors of a kind share, under the names the pool held them by (the pool's own
+ * fields are listed in `recordedPool` at the place they were declared).
+ */
+export function legacySharedFields(shared) {
+  return {
+    jumpMomentum: shared.player?.jumpMomentum,
+    linkedCommandBypass: shared.gorilla?.linkedCommandBypass,
+    verticalPhase: shared.effect?.verticalPhase,
+    grannyThrowChancePercent: shared.granny?.throwChancePercent,
+    facingSnapshot: shared.effect?.facingSnapshot,
+    recovery: shared.effect?.recovery,
+  };
+}
+
+// Where the pool declared the fields that moved to the shared record: after these fields, in this order.
+const SHARED_AFTER = {
+  timeoutPrescaler: ['jumpMomentum', 'linkedCommandBypass'],
+  playerAnchorCorrection: [
+    'verticalPhase',
+    'grannyThrowChancePercent',
+    'facingSnapshot',
+    'recovery',
+  ],
+};
+
+/** The pool's fields in the order the pool declared them, with the shared record's values put back. */
+function poolFieldsWithShared(pool, shared) {
+  const legacy = legacySharedFields(shared);
+  const fields = [];
 
   for (const [field, value] of Object.entries(pool)) {
+    fields.push([field, value]);
+
+    for (const name of SHARED_AFTER[field] ?? []) {
+      if (!(name in pool) && legacy[name] !== undefined) {
+        fields.push([name, legacy[name]]);
+      }
+    }
+  }
+
+  return fields;
+}
+
+export function recordedPool(pool, shared = {}) {
+  const recorded = {};
+
+  for (const [field, value] of poolFieldsWithShared(pool, shared)) {
     // The granny's chance was recorded as the threshold a draw of 200 must reach: 200 minus twice
     // the percent. The recordings only hold the starting 200 (no chance); a table threshold of 200
     // or more, which can never be reached, is stored as no chance and does not come back.
