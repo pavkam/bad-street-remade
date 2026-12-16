@@ -113,7 +113,7 @@ Every tunable value a designer might change (lives, clock and checkpoint penalti
 
 [Streets](src/game/streets) own progression and select the street, cast and encounters; a [street registry](src/game/streets/registry.ts) holds the ten streets and a game or test can be given a registry with another street, and likewise a list of actor families with another enemy. [Actors](src/game/actors) own movement choices, reactions and lifecycle.
 
-The [bundled artwork](assets/graphics) includes individual sprites, the [pieces of the status panel's bars](assets/graphics/hud) (named in [hud-pictures.ts](src/game/ui/hud-pictures.ts)), the one-sheet [screen font](assets/graphics/font.png), the 640 × 200 publisher splash, and the editable 320 × 200 title picture, all indexed PNGs of one 256-colour palette.
+The [bundled artwork](assets/graphics) includes individual sprites, the [pieces of the status panel's bars](assets/graphics/hud) (named in [hud-paint.ts](src/game/rendering/scene/hud-paint.ts)), the one-sheet [screen font](assets/graphics/font.png), the 640 × 200 publisher splash, and the editable 320 × 200 title picture, all indexed PNGs of one 256-colour palette.
 
 Entity records keep the original's byte arithmetic as explicit rules: `x` wraps in a 512-unit world, position and row quantities wrap at 256, and health and pending steps are signed ([coordinates](src/game/entities/coordinates.ts)). Each enemy is data plus one behaviour class; the [enemy guide](docs/authoring-enemies.md) walks through a worked example, and [sizes and places](src/game/entities/street-room.ts) decide which enemies can share a screen: the street has room for two.
 

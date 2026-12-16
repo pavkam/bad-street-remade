@@ -6,7 +6,7 @@
 import './tile-planes.mjs';
 import { SceneSetup } from '../../../dist/game/rendering/scene/setup.js';
 import { GameHud } from '../../../dist/game/session/hud.js';
-import { hudCells } from '../../../dist/game/ui/hud-picture.js';
+import { hudCells } from './hud-cells.mjs';
 
 const GLYPH = 255;
 const INK = 6;

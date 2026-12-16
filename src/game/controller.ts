@@ -4,7 +4,7 @@ import { StagePlay } from './flow/stage-play.js';
 import { TitleMenu } from './flow/title-menu.js';
 import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
-import { hudPictureKey } from './ui/hud-pictures.js';
+import { hudPictureKey } from './rendering/scene/hud-paint.js';
 import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../resources.js';
 import { UPDATES_PER_FRAME } from './units.js';
 import { GameBoundary } from './boundary.js';
