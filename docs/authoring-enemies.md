@@ -357,7 +357,7 @@ It locks the action so nothing the player does redirects or stops it, shows `fli
 
 The kind is registered as in section 6, with its own sheet (or a shipped kind's, `sheet: EntityKind.FlyingHeart`) and its artwork variant: a prop's variant is `ArtworkVariant.Prop`, **of which only one can be on screen at a time** (a bomb, a heart, a blade and every other prop share it), so a thrower whose projectile is still flying cannot throw a second one and `launch` returns `false`.
 
-Its preset enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` and `yOffset` of the `LinkedSpawn`, not by an entry position. The spawn's `behavior` is one of the names in `SpawnBehavior`; `Default` is the plain one.
+Its preset enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` and `yOffset` of the `LinkedSpawn`, not by an entry position. The spawn's `behavior` is one of the names in `SpawnBehavior` (`Default` is the plain one) or a name of the family's own, which its actor's `initialBehavior(mode)` reads.
 
 ### What `Actor` offers
 
@@ -482,7 +482,7 @@ const BRAWLER = {
 new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
 ```
 
-- **Names.** A family brings its own names: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, and says `'hopper'` where the shipped game says `EntityKind.Mafioso`. A name two families both bring is an error naming it when the game is built, never a silent clash. A hit is a name too (`hits: { spark: ... }`, `definition: 'spark'`). Impacts, signals and sound cues are names too (a cue is the name of its score file). The numbers the DOS recordings hold for kinds, presets, hits, impacts, cues and poses are tables of the tests (`tests/adapters/recorded/`).
+- **Names.** A family brings its own names: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, and says `'hopper'` where the shipped game says `EntityKind.Mafioso`. A name two families both bring is an error naming it when the game is built, never a silent clash. A hit is a name too (`hits: { spark: ... }`, `definition: 'spark'`). A preset (`LinkedSpawn.preset`), an impact (`Impact`), a signal (`ActorSignal`) and a spawn behaviour (`SpawnBehavior`) are names too: each is a string in the types, the shipped ones are constants (`Impact.Knockdown`) and a family adds its own beside them (the Lurker's pebble enters with the behaviour `'tumble'`, which only its own `PebbleActor.initialBehavior` reads). Only sound cues are not the family's to bring: `sound(cue)` takes the shipped `SoundCueId` names, each with a score and a priority of the original's. The numbers the DOS recordings hold for kinds, presets, hits, impacts, cues and poses are tables of the tests (`tests/adapters/recorded/`).
 - **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are keyed by kind name; the family's `kinds` entry holds the actor class, the artwork
   variant and the kind whose pose sheet it shows (`sheet`, itself when absent).
 - **Preset.** `spawns` is keyed by preset name; `ActorSpawn` has the kind, starting health, entry
