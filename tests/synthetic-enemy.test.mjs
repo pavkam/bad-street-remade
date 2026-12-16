@@ -43,7 +43,7 @@ class BrawlerActor extends CombatantActor {
 
   *lunge() {
     yield this.presentFrame(LUNGE);
-    this.strike({ definition: BRAWLER_HIT, anchor: null });
+    this.strike({ definition: BRAWLER_HIT, contactAhead: null });
     yield this.presentFrame(RECOVER);
     yield this.remove();
   }
