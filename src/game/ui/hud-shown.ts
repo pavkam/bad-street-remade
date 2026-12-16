@@ -1,5 +1,5 @@
 import type { PlayerOrdinal } from '../session/player-ordinal.js';
-import { GlyphTile, numberTiles } from './font.js';
+import { numberTiles } from './font.js';
 import type { Score } from '../session/score-value.js';
 import { hudInk, hudLayout } from './hud-layout.js';
 
@@ -9,25 +9,18 @@ export interface GaugeValue {
   filled: number;
 }
 
-/** The glyph and ink of each of a gauge's cells (its segments, then the end cap) for a value. */
-export function gaugeCells(gauge: GaugeValue): { glyphs: number[]; inks: number[] } {
-  const segments = hudLayout.stamina.segments;
+/** How a gauge segment shows: filled, depleted, or not at all (no frame is drawn). */
+export type SegmentState = 'filled' | 'depleted' | 'empty';
 
-  if (!gauge.framed) {
-    return {
-      glyphs: Array.from({ length: segments + 1 }, () => GlyphTile.blank),
-      inks: Array.from({ length: segments + 1 }, () => hudInk.blank),
-    };
-  }
+/** What each of a gauge's segments shows for a value. */
+export function gaugeSegments(gauge: GaugeValue): SegmentState[] {
+  return Array.from({ length: hudLayout.stamina.segments }, (_, segment) => {
+    if (!gauge.framed) {
+      return 'empty';
+    }
 
-  return {
-    glyphs: Array.from({ length: segments + 1 }, (_, cell) =>
-      cell === segments ? GlyphTile.staminaEnd : GlyphTile.staminaSegment,
-    ),
-    inks: Array.from({ length: segments + 1 }, (_, cell) =>
-      cell < gauge.filled || cell === segments ? hudInk.filled : hudInk.depleted,
-    ),
-  };
+    return segment < gauge.filled ? 'filled' : 'depleted';
+  });
 }
 
 /**
@@ -67,13 +60,10 @@ export class HudShown {
   /** The opponent's stamina gauge, as the game last drew it. */
   opponentGauge: GaugeValue = { framed: false, filled: 0 };
   /**
-   * The cells of the opponent's gauge segments as the picture shows them, which lag the gauge above
-   * (rule picture-holds-cells, see `RepaintBox`): the glyph and ink of each segment.
+   * What the opponent's gauge segments show in the picture, which lags the gauge above (rule
+   * picture-holds-cells, see `RepaintBox`).
    */
-  readonly opponentShown = {
-    glyphs: Array.from({ length: hudLayout.stamina.segments }, () => 0),
-    inks: Array.from({ length: hudLayout.stamina.segments }, () => 0),
-  };
+  readonly opponentShown: SegmentState[] = gaugeSegments({ framed: false, filled: 0 });
 
   /** The scores as the panels show them (a score appears when it is drawn, not when it is counted): first and second panel. */
   scores: [Score | undefined, Score | undefined] = [undefined, undefined];
@@ -110,34 +100,9 @@ export class HudShown {
     this.entryReading = undefined;
   }
 
-  /** The glyph the picture shows for a digit of the clock while the reading is held, or undefined when it follows the clock. */
-  heldGlyph(digit: number): number | undefined {
-    const held = this.entryReading;
-
-    if (held === undefined) {
-      return undefined;
-    }
-
-    return held.seconds === undefined
-      ? 0
-      : numberTiles(held.seconds, hudLayout.timer.digits)[digit];
-  }
-
-  /** The ink the picture shows for the clock's digits while the reading is held, or undefined when it follows the clock. */
-  heldInk(digit: number): number | undefined {
-    return digit >= 0 && digit < hudLayout.timer.digits ? this.entryReading?.ink : undefined;
-  }
-
-  /** The tile of each digit of the clock as the picture shows it: held while the street scrolls in, else the clock's. */
-  clockPictureTiles(): readonly number[] {
-    const tiles = this.clockTiles();
-
-    return tiles.map((tile, digit) => this.heldGlyph(digit) ?? tile);
-  }
-
-  /** The ink of the clock's digits as the picture shows it. */
-  clockPictureInk(): number {
-    return this.heldInk(0) ?? this.clockInk;
+  /** The clock as the picture shows it: its reading and ink, held while the street scrolls in. */
+  clockReading(): { seconds: number | undefined; ink: number } {
+    return this.entryReading ?? { seconds: this.clockSeconds, ink: this.clockInk };
   }
 
   /** The tile of each digit of the clock as shown now (blank tiles before the first write). */
