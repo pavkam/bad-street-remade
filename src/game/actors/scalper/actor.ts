@@ -1,6 +1,5 @@
 import { moves } from './moves.js';
 import { tuning } from './tuning.js';
-import { toByte } from '../../encoding.js';
 import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { Entity } from '../../entities/pool.js';
@@ -135,28 +134,29 @@ export abstract class ScalperBaseActor extends Actor {
   /**
    * RULE (the original's aliasing, pinned by tests/scalper-link.test.mjs, traced on #526): the link
    * and a scalper's encounter count are one byte there, so linking a scalper to a slot above 0 leaves
-   * it counting as having had an encounter (a bomb's blast, for one), and linking it to slot 0 (the
-   * player) clears the count. Every writer of a link goes through here.
+   * it as having had an encounter (a bomb's blast, for one), and linking it to slot 0 (the player)
+   * clears it. Every writer of a link goes through here. (The count itself is a yes or no here: play
+   * cannot count to 256, see docs/removed-actor-routines.md.)
    */
   override linkedTo(other: Entity): void {
     super.linkedTo(other);
-    this.state.linkCount = other.slot;
+    this.state.hadEncounter = other.slot >= 1;
   }
 
-  /** The count of encounters with the player: every scalper has one from its spawn on. */
-  private get linkCount(): number {
-    const { linkCount } = this.state;
+  /** Whether the scalper has had an encounter: every scalper knows from its spawn on. */
+  private get hadEncounter(): boolean {
+    const { hadEncounter } = this.state;
 
-    if (linkCount === undefined) {
-      throw new Error('A scalper has a link count from its spawn');
+    if (hadEncounter === undefined) {
+      throw new Error('A scalper knows from its spawn whether it has had an encounter');
     }
 
-    return linkCount;
+    return hadEncounter;
   }
 
-  /** Clears the link count and says whether it had counted at least one near-player encounter. */
+  /** Forgets the encounter and says whether there had been one near the player. */
   clearLinkCount(): boolean {
-    const hadEncounter = this.linkCount >= 1;
+    const hadEncounter = this.hadEncounter;
 
     this.linkedTo(this.game.entities.player);
 
@@ -170,7 +170,7 @@ export abstract class ScalperBaseActor extends Actor {
   /**
    * Whether the scalper's encounter reaction should fire. It fires at once while a timeout event is
    * pending or the scalper stands in the center band; otherwise only when the player is close, and
-   * then it also counts the encounter in the link count.
+   * then it also notes the encounter.
    */
   playerEncounterTriggered(): boolean {
     if (this.hasTimeoutEvent()) {
@@ -186,7 +186,7 @@ export abstract class ScalperBaseActor extends Actor {
     const near = this.horizontalPlayerDistance() < CLOSE_PLAYER_DISTANCE;
 
     if (near) {
-      this.state.linkCount = toByte(this.linkCount + 1);
+      this.state.hadEncounter = true;
     }
 
     return near;
