@@ -21,8 +21,7 @@ import { pictureFolder, readPictureFolder } from '../tools/picture-folder.mjs';
 import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 import { sixthStreet } from '../dist/scenarios/street-six.js';
-import { completionOfByte } from './adapters/stage-completion.mjs';
-import { runSession } from './adapters/street-game-fixture.mjs';
+import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 import { traceMove } from './adapters/move-trace.mjs';
 import { HOPPER_PICTURES, pictures, pictures2x } from './adapters/hopper-family.mjs';
@@ -455,18 +454,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
     await runSession(
       'ega',
       (name, game) => {
-        if (name === 'menu.ready') {
-          game.keyboard.press('Digit4', '4');
-        }
-
-        if (name === 'stage.setup') {
-          Object.assign(game.components.session.active, {
-            streetId: 11,
-            checkpoint: 0,
-            completion: completionOfByte(250),
-            stageNumber: 10,
-          });
-        }
+        enterAuthoredStreet(name, game);
 
         if (name === 'stage.frame.after') {
           const here = game.components.entities.items.some(

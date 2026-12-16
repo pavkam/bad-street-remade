@@ -9,9 +9,8 @@ import { tenthStreet } from '../dist/scenarios/street-ten.js';
 import { lurkerStreetScenario } from '../dist/examples/lurker/street.js';
 import { LURKER_KIND, LURKER_PRESET, PEBBLE_KIND } from '../dist/examples/lurker/lurker.js';
 import { lurkers } from './adapters/lurker-family.mjs';
-import { completionOfByte } from './adapters/stage-completion.mjs';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
-import { runSession } from './adapters/street-game-fixture.mjs';
+import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 
 const families = [...FAMILIES, lurkers];
 const scenario = lurkerStreetScenario(lurkers, 11, 1);
@@ -51,20 +50,9 @@ for (const graphics of ['cga', 'ega']) {
       await runSession(
         graphics,
         (name, game) => {
-          const { session, entities } = game.components;
+          const { entities } = game.components;
 
-          if (name === 'menu.ready') {
-            game.keyboard.press('Digit4', '4');
-          }
-
-          if (name === 'stage.setup') {
-            Object.assign(session.active, {
-              streetId: 11,
-              checkpoint,
-              completion: completionOfByte(250),
-              stageNumber: 10,
-            });
-          }
+          enterAuthoredStreet(name, game, { checkpoint });
 
           if (name === 'stage.frame.after') {
             frame++;
