@@ -15,9 +15,11 @@ function* slamDown(
   actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);
 
+  const slamCycles = actor.countedPasses(move.slamCycles);
+
   do {
     yield actor.presentFrame(move.slam);
-  } while (actor.sharedCountLeft(move.slamCycles));
+  } while (slamCycles.another());
 
   actor.replaceAsset(move.restoreVariant);
 }
