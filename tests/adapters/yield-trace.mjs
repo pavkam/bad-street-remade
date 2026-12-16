@@ -1,5 +1,6 @@
 import { selectorOfCue } from './recorded/cue-numbers.mjs';
 import { Interruption } from '../../dist/game/actors/action.js';
+import { lastHeightPhase } from './recorded/last-height-phase.mjs';
 import { recordedAuthoring } from './recorded/recorded-authoring.mjs';
 import {
   buttonsAsBytes,
@@ -145,7 +146,7 @@ function wholeRecord(game, slot) {
     recordedEntity(entities.items[0]),
     game.cast.sharedByKind.effect.facingSnapshot,
     game.cast.sharedByKind.player.jumpMomentum,
-    game.cast.sharedByKind.effect.verticalPhase,
+    lastHeightPhase(game.cast.sharedByKind),
     recordedInteractionFar(entities),
   ]);
 }
@@ -425,6 +426,11 @@ function recordedArguments(name, args, startArtwork) {
   if (name === 'beginBehavior') {
     // A started behavior was the one of a selection, which said that it accepted a request.
     return args.map(() => ({ acceptsRequest: true }));
+  }
+
+  if (name === 'applyRandomHeightOffsetAndResetMotionPhase') {
+    // The phase was read from a value shared by kind; it is the argument now.
+    return [];
   }
 
   if (name === 'chance') {

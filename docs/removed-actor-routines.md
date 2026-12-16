@@ -835,3 +835,13 @@ Removed: `wrapPage` and `asSigned` at five places, and `asSigned` itself (`wrapS
 The inline modulo of `scrollActorsLeft` is `wrapPage` now: both give the same value for a scroll under 256 units. The probe over every gameplay and camera replay (both profiles) saw none of these wraps change a value; pins and tapes are unchanged except that `geometry.json` holds an actor on the floor line on the floor row (its chains re-recorded from the code before the change, the commit before this one).
 
 Kept although the shipped poses never reach it: `measureFarAnchor` wraps its anchor, because the pose that is no pose (the original's frame FF, `UNINITIALIZED_POSE_GEOMETRY`, used while an entity's artwork changes) has anchor 384, which reads as 128; the probe's first reading said 96 at most and the pin (which draws that frame) showed it wrong.
+
+## The vertical phase of a thrown piece is the piece's own (#1226)
+
+Removed: `EffectShared.verticalPhase` (the byte at 0x5a73 of the original's data, which the pool held as `verticalPhase`). Writers and readers, from the original and from `src`:
+
+- Original, over every instruction of the disassembly (`decompiled/program.json` at `dos-verification-v1`): exactly one write, `MOV [0x5a73],AL` in routine 5a67 (a random 0 to 3 from the bounded byte generator), and exactly one read, `MOV CL,byte ptr [0x5a73]` in routine 5a74 (adds the 5a8d table entry it selects to the entity's row and sets the motion phase to 20). No other operand names 0x5a72 to 0x5a74, so no word access or neighbour touches it.
+- `src`: the writer is `EffectActor.chooseRandomHeightPhase` (the ball and the banana call it as they are thrown), the reader `applyRandomHeightOffsetAndResetMotionPhase` (the same two scripts); the piece now holds the value in a local and hands it to the reader.
+- Two live pieces cannot read each other's: the pieces that call the pair (the basketball, the gorilla's banana) are thrown pieces, and no two of them are ever alive together, because the room for a piece holds one (`tests/effect-shared-values.test.mjs`: every pair of them answers `retry`). A piece reads only what it wrote itself, after it wrote it.
+
+Pins: the last chosen phase stays recorded where the pins record the shared values (the yield and entity records, the fixtures, `compare-builds`): `tests/adapters/recorded/last-height-phase.mjs` notes it as it is chosen and the adapters read it from there. No fixture was edited.

@@ -81,13 +81,11 @@ export abstract class EffectActor extends Actor {
   }
 
   /** Moves the actor by the current vertical motion step (wrapping within a page) and restarts its motion phase. */
-  applyRandomHeightOffsetAndResetMotionPhase(): void {
+  applyRandomHeightOffsetAndResetMotionPhase(phase: number): void {
     const actor = this.state;
 
     // A ball that drops past the page's bottom row comes back at its top.
-    actor.y = wrapPage(
-      requiredAt(FLYING_PIECE_DROPS, this.game.sharedByKind.effect.verticalPhase) + actor.y,
-    );
+    actor.y = wrapPage(requiredAt(FLYING_PIECE_DROPS, phase) + actor.y);
     actor.motion.updatesLeft = GameParameters.effects.motionUpdatesAfterStep;
   }
 
@@ -119,15 +117,12 @@ export abstract class EffectActor extends Actor {
   }
 
   /**
-   * Stores a random 0 to 3 as the vertical phase The decision it hands the script is
-   * always "set".
+   * Chooses, at random, which of the vertical steps a thrown piece takes each update; the piece
+   * keeps it. No other piece can read it: two thrown pieces are never alive together (the room for
+   * a piece holds one, tests/effect-shared-values.test.mjs).
    */
   chooseRandomHeightPhase(): number {
-    const index = this.game.randomInteger(FLYING_PIECE_DROPS.length);
-
-    this.game.sharedByKind.effect.verticalPhase = index;
-
-    return index;
+    return this.game.randomInteger(FLYING_PIECE_DROPS.length);
   }
 
   saveFixedAction(create: BehaviorFactory): void {

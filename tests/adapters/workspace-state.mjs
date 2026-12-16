@@ -3,6 +3,7 @@
 // request, the renderer's colours and hit response, the stage's gate, and the actors alive.
 import './recorded/prop-doubled-lines.mjs';
 import { maskOf } from './buttons.mjs';
+import { lastHeightPhase } from './recorded/last-height-phase.mjs';
 import { recordedFirstBand } from './recorded/first-band.mjs';
 import { ownerRecords } from '../pins/asset-allocation/owner-cells.mjs';
 
@@ -69,6 +70,8 @@ export function workspaceStateOf(game) {
 
   flatten(game.input, 'input', out, 0);
   flatten(game.cast.sharedByKind, 'cast', out, 0);
+  // The vertical phase is a local of the thrown piece now; the fixtures kept the last one chosen.
+  out['cast.effect.verticalPhase'] = lastHeightPhase(game.cast.sharedByKind);
   flatten(game.hud, 'hud', out, 0);
   out['hud.opponentSlot'] = game.hud.opponent?.slot ?? null;
   out['hud.previousOpponentSlot'] = game.hud.previousOpponent?.slot ?? null;
