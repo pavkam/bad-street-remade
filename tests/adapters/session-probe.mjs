@@ -176,43 +176,83 @@ export function menuDeviceMarkerOf(labels) {
 }
 
 // The player records used to hold the stage "progress" as a byte: 0 before any stage was passed,
-// else the ASCII digit after the passed stage's ones digit (49 + digit).
-// The game keeps only whether a stage was passed; the digit is rebuilt here, following the three
-// ways the original wrote it: a stage passed (the ones digit of the stage number just completed), a
-// player switch (the incoming player's value is copied to both records) and a test setting it.
+// else the ASCII digit after the passed stage's ones digit (49 + digit), one in each record.
+// The game keeps one value on the session (PlayerSession.hasPassedStage); this adapter plays the
+// original's two records, following its three writers: a stage passed (the ones digit of the stage
+// number just completed, in the active record), a hand-over (the incoming record's value is copied to
+// both) and a test setting it. A new game clears both. After each writer the session's value is the
+// active record's, so a pin that sets an unreachable pair (the incoming record passed) still sees the
+// original's results; for the states a game can reach, tests/passed-stage.test.mjs shows the two agree.
 const passedDigits = new WeakMap();
-const { advanceStageState, switchPlayerState } = PlayerSession.prototype;
+const passedRecords = new WeakMap();
+const sessionOfRecord = new WeakMap();
+const { advanceStageState, switchPlayerState, startGame } = PlayerSession.prototype;
+
+for (const name of ['active', 'alternate']) {
+  const { get } = Object.getOwnPropertyDescriptor(PlayerSession.prototype, name);
+
+  Object.defineProperty(PlayerSession.prototype, name, {
+    configurable: true,
+    get() {
+      const record = get.call(this);
+
+      sessionOfRecord.set(record, this);
+
+      return record;
+    },
+  });
+}
 
 PlayerSession.prototype.advanceStageState = function advanceAndRememberDigit() {
   const player = this.active;
   const digit = player.stageNumber % 10;
   const result = advanceStageState.call(this);
 
+  passedRecords.set(player, true);
   passedDigits.set(player, digit);
 
   return result;
 };
 
 PlayerSession.prototype.switchPlayerState = function switchAndCopyDigit() {
+  const passed = passedRecords.get(this.alternate) ?? false;
   const digit = passedDigits.get(this.alternate);
   const switched = switchPlayerState.call(this);
 
   if (switched) {
-    passedDigits.set(this.active, digit);
-    passedDigits.set(this.alternate, digit);
+    for (const record of this.players) {
+      passedRecords.set(record, passed);
+      passedDigits.set(record, digit);
+    }
+
+    this.hasPassedStage = passed;
   }
 
   return switched;
 };
 
+PlayerSession.prototype.startGame = function startAndClearRecords() {
+  startGame.call(this);
+
+  for (const record of this.players) {
+    passedRecords.set(record, false);
+  }
+};
+
 export function progressOf(player) {
-  return player.hasPassedStage ? 49 + (passedDigits.get(player) ?? 0) : 0;
+  return (passedRecords.get(player) ?? false) ? 49 + (passedDigits.get(player) ?? 0) : 0;
 }
 
 /** Sets the recorded progress byte: 0 for no stage passed, else 49 + the passed stage's ones digit. */
 export function setProgress(player, progress) {
-  player.hasPassedStage = progress !== 0;
+  const session = sessionOfRecord.get(player);
+
+  passedRecords.set(player, progress !== 0);
   passedDigits.set(player, progress - 49);
+
+  if (session !== undefined && session.active === player) {
+    session.hasPassedStage = progress !== 0;
+  }
 }
 
 // The original kept a positive mask and a byte of the last eight fire samples for each player
@@ -220,7 +260,7 @@ export function setProgress(player, progress) {
 // same values, so the game keeps one mask and whether fire is down; this adapter watches the polls
 // and keeps the byte itself, for the pins that record it, and shows the one set as two players.
 const fireBytes = new WeakMap();
-const { readActiveControls, resetForNewSession } = GameInput.prototype;
+const { readActiveControls } = GameInput.prototype;
 
 GameInput.prototype.readActiveControls = function readAndRecordFire(source) {
   const previous = fireByteOf(this);
@@ -229,19 +269,8 @@ GameInput.prototype.readActiveControls = function readAndRecordFire(source) {
   fireBytes.set(this, (previous >> 1) | (this.controls.attack ? 0x80 : 0));
 };
 
-GameInput.prototype.resetForNewSession = function resetAndForgetFire() {
-  resetForNewSession.call(this);
-  fireBytes.set(this, 0);
-};
-
 export function fireByteOf(input) {
   return fireBytes.get(input) ?? 0;
-}
-
-export function setFireByte(input, byte) {
-  fireBytes.set(input, byte);
-  input.controls =
-    (byte & 0x80) !== 0 ? input.controls.with('attack') : input.controls.without('attack');
 }
 
 /** The two players' controls as the original stored them: the same mask and fire byte twice. */

@@ -176,7 +176,7 @@ export class EntityGeometry {
   /** The actor the interaction reaches: the player for an enemy; for the player, the first enemy that accepts its action,
    * from the highest slot down (the pool's order, which the recordings pin). */
   findEntityForInteraction(entity: number, interaction: InteractionDefinition): SlotSearch {
-    const player = this.entities.playerEntitySlot;
+    const player = this.entities.player.slot;
 
     if (entity !== player) {
       if (this.entities.slot(player).actionMode >= Interruption.ByNothing) {

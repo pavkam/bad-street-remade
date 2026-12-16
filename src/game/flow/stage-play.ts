@@ -117,10 +117,7 @@ export class StagePlay {
       return 'continue';
     }
 
-    if (
-      this.state.session.active.hasPassedStage &&
-      (await this.awardRemainingTimeBonus()) === 'to-menu'
-    ) {
+    if (this.state.session.hasPassedStage && (await this.awardRemainingTimeBonus()) === 'to-menu') {
       return 'to-menu';
     }
 
@@ -263,8 +260,8 @@ export class StagePlay {
 
   /** A stage is over: its flying pieces stop, the street's edge holds, the clock panel is redrawn. */
   private leaveStage(): void {
-    for (const { entity } of this.state.entities.allSlots()) {
-      entity.motionUpdatesLeft = 0;
+    for (const entity of this.state.entities.allSlots()) {
+      entity.motion.updatesLeft = 0;
     }
 
     this.state.renderer.response.clear();

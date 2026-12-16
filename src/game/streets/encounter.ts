@@ -54,11 +54,7 @@ export interface EncounterContext {
   readonly camera: Pick<StreetCamera, 'hasPassedColumn'>;
   readonly entities: Pick<
     EntityPool,
-    | 'checkSpawnCapacityAndFindSlot'
-    | 'countActiveEntitiesAndPresetMatches'
-    | 'enemies'
-    | 'items'
-    | 'playerEntitySlot'
+    'checkSpawnCapacityAndFindSlot' | 'countActiveEntitiesAndPresetMatches' | 'enemies' | 'items'
   >;
   readonly entityAssets: Pick<EntityAssets, 'initializeEntityFromDescriptor'>;
   readonly session: Pick<PlayerSession, 'active'>;
@@ -112,13 +108,13 @@ export class Encounter extends Script<boolean> {
   triggerEnemyTimeouts(cast?: EnemyCast, which: EnemyFilter = {}): void {
     const requestedPreset: string | undefined = cast && this.presetOf(cast, which.from);
 
-    for (const { entity } of this.game.entities.enemies()) {
+    for (const entity of this.game.entities.enemies()) {
       if (entity.artwork === ArtworkVariant.Prop) {
         continue;
       }
 
       if (requestedPreset === undefined || entity.spawnPreset === requestedPreset) {
-        entity.timedOut = true;
+        entity.timeout.passed = true;
       }
     }
   }

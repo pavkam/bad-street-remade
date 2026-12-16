@@ -58,7 +58,8 @@ export function captureEntityResidue() {
   for (let round = 0; round < 20000; round++) {
     // The prescaler is always 1 to 16 when a pass starts (it resets at zero): no other start value is fed.
     pool.entities.timeoutPrescaler = [3, 1, 2, 16, 1 + random(16)][random(5)];
-    pool.entities.playerEntitySlot = random(5);
+    // The player stands in the first slot; the draw stays so every other fed value is as it was recorded.
+    random(5);
 
     recordedRoles.length = 0;
 
@@ -69,7 +70,7 @@ export function captureEntityResidue() {
       recordedRoles.push(recorded);
       actor.role = recorded >= 128 ? undefined : kindOfNumber(recorded);
       setRecorded(actor, 'timeout', [0, 1, 2, 255, random(256)][random(5)]);
-      actor.timedOut = random(2) === 1;
+      actor.timeout.passed = random(2) === 1;
       actor.spawnPreset = presetOfNumber(random(22));
     }
 

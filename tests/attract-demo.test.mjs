@@ -5,7 +5,6 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { BadstrGame } from '../dist/game/controller.js';
 import { GameComponents } from '../dist/game/components.js';
-import { resetSessionWorkspace } from '../dist/game/session/reset.js';
 import { PlayerActor } from '../dist/game/actors/player/actor.js';
 import { loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { replayCanvas } from './replays/visible.mjs';
@@ -54,10 +53,15 @@ test('the attract player holds each original choice for its measured number of i
     }
   }
 
-  game.input.readDemoButtons();
-  resetSessionWorkspace(game);
-  game.input.readDemoButtons();
-  assert.equal(draws, choices.length + 2, 'a fresh session immediately draws its own move');
+  let freshDraws = 0;
+  const fresh = new GameComponents(() => {
+    freshDraws++;
+
+    return 0;
+  });
+
+  fresh.input.readDemoButtons();
+  assert.equal(freshDraws, 1, 'a new game draws its own move at once');
 });
 
 for (const graphics of ['cga', 'ega']) {

@@ -63,7 +63,7 @@ class PlayedStage {
 
   /** Time the first `kind` out, as a street's `triggerEnemyTimeouts` does: it plays its timeout response. */
   timeout(kind) {
-    this.first(kind).timedOut = true;
+    this.first(kind).timeout.passed = true;
   }
 
   /** Play `count` updates in the game's order: encounter, actions, geometry, sprite frames. */

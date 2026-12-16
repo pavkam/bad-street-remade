@@ -10,9 +10,15 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadOriginalAssets } from './reference/observations/extra.mjs';
 import { recordStageCards } from './reference/observations/stage-card.mjs';
+import { recordMenu } from './reference/observations/menu.mjs';
+import { recordGameOver } from './reference/observations/game-over.mjs';
 import { recordStageCount } from './reference/observations/stage-count.mjs';
+import { recordTwoPlayers } from './reference/observations/two-players.mjs';
 import { stageCardCases } from '../tests/replays/stage-card-cases.mjs';
+import { menuCases } from '../tests/replays/menu-cases.mjs';
+import { gameOverCases } from '../tests/replays/table-cases.mjs';
 import { stageCountCases } from '../tests/replays/stage-count-cases.mjs';
+import { twoPlayerCases } from '../tests/replays/two-player-cases.mjs';
 
 const subjects = {
   'stage-cards': {
@@ -24,6 +30,21 @@ const subjects = {
     fixture: new URL('../tests/fixtures/stage-count.json', import.meta.url),
     cases: stageCountCases,
     record: recordStageCount,
+  },
+  'two-players': {
+    fixture: new URL('../tests/fixtures/two-players.json', import.meta.url),
+    cases: twoPlayerCases,
+    record: recordTwoPlayers,
+  },
+  'game-over': {
+    fixture: new URL('../tests/fixtures/game-over.json', import.meta.url),
+    cases: gameOverCases,
+    record: recordGameOver,
+  },
+  menu: {
+    fixture: new URL('../tests/fixtures/menu.json', import.meta.url),
+    cases: menuCases,
+    record: recordMenu,
   },
 };
 const [archiveArgument, subjectName, option, only] = process.argv.slice(2);

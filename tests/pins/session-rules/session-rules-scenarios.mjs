@@ -146,7 +146,7 @@ function stageClockTicks() {
       for (const health of [0, 1, 5, 10]) {
         const game = new GameComponents();
         const { session, entities } = game;
-        const player = entities.items[entities.playerEntitySlot];
+        const player = entities.player;
         const trace = [];
         let finished = 0;
 
@@ -253,9 +253,7 @@ function lifecycle() {
       const recorded = trackCompletion(session, script.countdown);
 
       session.active.checkpoint = 2;
-      entities.items[entities.playerEntitySlot].role = script.playing
-        ? EntityKind.Player
-        : undefined;
+      entities.player.role = script.playing ? EntityKind.Player : undefined;
       stage.encounter.scrollGate = script.gate;
       stage.encounter.finished = true;
       const outcome = await stageOutcomeOf(game, {
@@ -364,13 +362,13 @@ function sessionInitialization() {
 
   for (const players of [0, 1, 2]) {
     const game = new GameComponents();
-    const { session, hud, renderer } = game;
+    const { session, renderer } = game;
 
     session.playerCount = players;
     setScore(session.active, 0x12_3456);
     setScore(session.alternate, 0x65_4321);
     setSeconds(session, 321);
-    hud.initializePlayerSessionState();
+    game.match.startGame();
     rows.push([
       players,
       session.active.lives,

@@ -158,7 +158,7 @@ async function twoPlayerAlternation(graphics) {
       game.keyboard[frames % 60 < 30 ? 'press' : 'release']('ArrowRight', '');
 
       if (frames % 90 === 45) {
-        entities.items[entities.playerEntitySlot].health = 0;
+        entities.player.health = 0;
       }
 
       rows.push(entities.items.map(entityRow).join('|'));
@@ -215,9 +215,9 @@ async function heldAttacksAgainstFacing(graphics, stagePresses) {
       // Bring a live enemy next to the player as an attack starts, so the attack lands and its hold
       // loops (which compare the held command) run.
       if (frames % 25 === 2 && held.includes('Enter')) {
-        const player = entities.items[entities.playerEntitySlot];
+        const player = entities.player;
         const enemy = entities.items.find(
-          (entity, slot) => slot !== entities.playerEntitySlot && entity.role !== undefined,
+          (entity) => entity !== entities.player && entity.role !== undefined,
         );
 
         if (enemy) {
@@ -229,7 +229,7 @@ async function heldAttacksAgainstFacing(graphics, stagePresses) {
       // Turn the player round in the middle of a hold, so the heading it set is opposite to its
       // facing while the attack command is still held.
       if (frames % 25 === 12 && held.includes('Enter')) {
-        const player = entities.items[entities.playerEntitySlot];
+        const player = entities.player;
 
         player.facing = 1 - player.facing;
       }

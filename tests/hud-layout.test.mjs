@@ -81,7 +81,7 @@ for (const graphics of ['cga', 'ega']) {
       assert.equal(hud.drawActivePlayerLives(), undefined);
       await sample('hidden score and lives');
 
-      const player = entities.items[entities.playerEntitySlot];
+      const player = entities.player;
       const opponentSlot = entities.items.findIndex(
         (actor) => actor.role !== undefined && actor !== player,
       );

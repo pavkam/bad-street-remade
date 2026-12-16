@@ -50,7 +50,6 @@ export class Match {
       labels: this.labels,
     });
     this.hud = new GameHud({
-      purse: this.purse,
       session: this.players,
       entities: parts.entities,
       renderer: parts.renderer,
@@ -60,13 +59,10 @@ export class Match {
     });
   }
 
-  /**
-   * A new session starts with a blank opponent panel. The players need no reset: the controller
-   * resets once, on the state it has just built, so they hold their first values already (no player,
-   * no score, no progress, no demo bookkeeping; `tests/session-carryover.test.mjs` plays the later
-   * games).
-   */
-  resetForNewSession(): void {
-    this.hud.resetForNewSession();
+  /** A game or the demo begins: the players, the grannies' purses, then the panels that show them. */
+  startGame(): void {
+    this.players.startGame();
+    this.purse.reset();
+    this.hud.drawNewGame();
   }
 }

@@ -17,11 +17,11 @@ const { fresh, resetLeftDifferent } = JSON.parse(
   readFileSync(new URL('./fixtures/fresh-session.json', import.meta.url), 'utf8'),
 );
 
-function player(record) {
+function player(record, passedStage) {
   return {
     lives: record.lives,
     streetId: record.streetId,
-    passedStage: record.hasPassedStage,
+    passedStage,
     completion: byteOfCompletion(record.completion),
     checkpoint: record.checkpoint,
     score: scoreOf(record),
@@ -32,7 +32,10 @@ function player(record) {
 test('a newly built game has the session state that the deleted reset left', () => {
   const { session, purse } = new GameComponents();
 
-  assert.deepEqual(session.players.map(player), fresh.players);
+  assert.deepEqual(
+    session.players.map((record) => player(record, session.hasPassedStage)),
+    fresh.players,
+  );
   assert.equal(session.activePlayerOrdinal, fresh.ordinal);
   assert.equal(session.clock.secondsRemaining, fresh.stageSecondsRemaining);
   assert.equal(session.clock.updatesToNextSecond, fresh.updatesToNextStageSecond);

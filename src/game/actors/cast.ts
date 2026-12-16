@@ -43,9 +43,4 @@ export class Cast {
     this.spawns = spawnsOf(families);
     this.sounds = soundsOf(families);
   }
-
-  /** A new session starts with the shared values back at their starting values. */
-  resetForNewSession(): void {
-    this.sharedByKind.player.jumpMomentum = 0;
-  }
 }

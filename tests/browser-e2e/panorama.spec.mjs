@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'playwright/test';
 import { PNG } from 'pngjs';
 import { replayClock } from '../replays/clock.mjs';
-import { openGame } from './page.mjs';
+import { FROZEN_CARD_EXTRA_FRAMES, openGame } from './page.mjs';
 
 const frozen = JSON.parse(readFileSync(new URL('./panorama.json', import.meta.url)));
 const width = 320;
@@ -62,9 +62,9 @@ for (const profile of ['cga', 'ega']) {
     await page.addStyleTag({ content: 'main { flex: none; width: 960px; height: 720px; }' });
     await expect.poll(async () => (await canvas.boundingBox()).height).toBe(720);
 
-    await advance(117);
+    await advance(117 + FROZEN_CARD_EXTRA_FRAMES);
     await page.keyboard.press('Digit4');
-    await advance(108);
+    await advance(108 - FROZEN_CARD_EXTRA_FRAMES);
     await page.keyboard.down('ArrowRight');
 
     async function check(frame) {

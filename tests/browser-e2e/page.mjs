@@ -1,4 +1,16 @@
 import { expect } from 'playwright/test';
+import { GameParameters } from '../../dist/game/parameters.js';
+import { UPDATES_PER_FRAME } from '../../dist/game/units.js';
+import { FROZEN_STAGE_CARD_UPDATES } from '../adapters/recorded/frozen-stage-card.mjs';
+
+/**
+ * The frames the "STAGE n" card of the recorded pages stood longer than the original's, and than the
+ * game's. The pictures here were captured from the tag's page. A test that goes through the card waits
+ * these frames in the menu, before it chooses the stage, and as many less at the card: everything from the
+ * first picture of the street on then happens at the recorded moment.
+ */
+export const FROZEN_CARD_EXTRA_FRAMES =
+  (FROZEN_STAGE_CARD_UPDATES - GameParameters.stage.startMessageUpdates) / UPDATES_PER_FRAME;
 
 export async function openGame(page, profile, url = process.env.BADSTR_URL) {
   // Seed only this browser context, before the shipped module or its audio code runs.
@@ -9,6 +21,19 @@ export async function openGame(page, profile, url = process.env.BADSTR_URL) {
       state = (Math.imul(state, 1_664_525) + 1_013_904_223) >>> 0;
 
       return state / 0x1_0000_0000;
+    };
+  });
+  // Count the pictures the game puts on its canvas.
+  await page.addInitScript(() => {
+    const { prototype } = globalThis.CanvasRenderingContext2D;
+    const { putImageData } = prototype;
+
+    globalThis.shownFrames = 0;
+
+    prototype.putImageData = function (...args) {
+      globalThis.shownFrames++;
+
+      return putImageData.apply(this, args);
     };
   });
   await page.clock.install({ time: new Date('2000-01-01T12:00:00Z') });
@@ -26,6 +51,11 @@ export async function openGame(page, profile, url = process.env.BADSTR_URL) {
   await expect(graphics).toBeDisabled();
 
   return canvas;
+}
+
+/** How many pictures the game has shown since the page was opened. */
+export function shownFrames(page) {
+  return page.evaluate(() => globalThis.shownFrames);
 }
 
 export async function readFrame(canvas) {
