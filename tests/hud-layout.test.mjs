@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
 import { BadstrGame } from '../dist/game/controller.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { setScore } from './adapters/session-probe.mjs';
@@ -44,6 +45,8 @@ for (const graphics of ['cga', 'ega']) {
       },
     });
     const observed = {};
+
+    withFrozenStageCard(game);
 
     async function sample(name) {
       await game.renderFrame();

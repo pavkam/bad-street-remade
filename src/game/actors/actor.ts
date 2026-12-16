@@ -6,7 +6,7 @@ import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toFractions, wrapStep } from '../entities/coordinates.js';
 import { type Entity, heldArtwork, linkedOf } from '../entities/pool.js';
-import { ActionScript } from './action-script.js';
+import { ActionScript, PassCount } from './action-script.js';
 import { type ReactionPhase, Reactions } from './reactions.js';
 import { ButtonSet } from '../input/control-button.js';
 import {
@@ -21,7 +21,6 @@ import {
 import type { ControlSource } from '../input/controls.js';
 import { type ScriptSequence, ScriptSignal } from '../scripting.js';
 import { EntityKind } from '../entities/kinds.js';
-import type { SpawnPreset } from '../entities/spawn-presets.js';
 import {
   type ActionIdentity,
   type ActionPolicy,
@@ -37,6 +36,7 @@ import {
   sameIdentity,
   SpawnBehavior,
 } from './action.js';
+import type { KnownNames } from './names.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { additionForPoints } from '../session/score-value.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../world/playfield.js';
@@ -87,7 +87,8 @@ export function isDepleted(health: number): boolean {
 }
 
 export interface LinkedSpawn {
-  readonly preset: SpawnPreset;
+  /** The name of the spawn preset: a shipped one (`SpawnPreset`) or one a family brings. */
+  readonly preset: string;
   readonly behavior: SpawnBehavior;
   readonly xOffset: number;
   readonly yOffset: number;
@@ -351,6 +352,8 @@ export abstract class Actor {
   }
 
   broadcast(signal: ActorSignal): void {
+    this.requireKnown('signals', signal);
+
     for (const { slot, entity: other } of this.game.entities.inUse()) {
       if (slot === this.slot || other.artwork === ArtworkVariant.Prop) {
         continue;
@@ -439,9 +442,14 @@ export abstract class Actor {
     this.state.actionMode = interruption;
   }
 
+  /** The passes of a counted stretch that belongs to one place in one action (see PassCount). */
+  countedPasses(passes: number): PassCount {
+    return new PassCount(passes);
+  }
+
   /** Whether another pass of a counted stretch follows, after `passes` passes in all (see ActionScript). */
-  sharedCountLeft(passes: number): boolean {
-    return this.script.sharedCountLeft(passes);
+  carriedCountLeft(passes: number): boolean {
+    return this.script.carriedCountLeft(passes);
   }
 
   setAsideAction(): boolean {
@@ -534,16 +542,36 @@ export abstract class Actor {
     yield this.refresh();
   }
 
+  /**
+   * Stops with a message naming the kind and the name when `name` is neither shipped nor declared
+   * by a family (`FamilyNames`): the types accept any string, so this is where a misspelling shows.
+   */
+  private requireKnown(group: keyof KnownNames, name: string): void {
+    if (!this.game.names[group].has(name)) {
+      throw new RangeError(
+        `The ${this.state.role ?? 'actor'} was given the ${group.slice(0, -1)} '${name}', which is not a shipped one and which no family declares in names.${group}`,
+      );
+    }
+  }
+
+  /**
+   * For an `initialBehavior` that does not read the start it was given: stops with a message
+   * naming the kind and the name, instead of starting as another would.
+   */
+  protected unknownStart(mode: SpawnBehavior): never {
+    throw new RangeError(`The ${this.state.role ?? 'actor'} has no start named '${mode}'`);
+  }
+
   // ---- The engine side: starting, running and replacing the script (internal) ---------------------
 
   initializeBehavior(mode: SpawnBehavior): void {
+    this.requireKnown('behaviors', mode);
     const selection = this.initialBehavior(mode);
 
     this.control.defaultSelection = selection;
     this.control.lastSelection = selection;
-    this.control.desiredSelection = selection;
+    this.control.next = null;
     this.control.pending = null;
-    this.control.immediate = false;
     this.control.death = 'none';
     this.setInterruption(selection.interruption);
     this.beginBehavior(selection.behavior);
@@ -620,10 +648,11 @@ export abstract class Actor {
   }
 
   readSelection(_controls: ControlSource): ActionSelection {
-    return this.control.desiredSelection ?? this.defaultSelection;
+    return this.control.next?.selection ?? this.defaultSelection;
   }
 
   requestSignal(signal: ActorSignal, policy: Exclude<RequestPolicy, 'none'> = 'interrupt'): void {
+    this.requireKnown('signals', signal);
     this.control.pending = { selection: this.signalResponse(signal), policy };
   }
 
@@ -633,6 +662,7 @@ export abstract class Actor {
   }
 
   requestImpact(impact: Impact): void {
+    this.requireKnown('impacts', impact);
     this.control.pending = { selection: this.impactResponse(impact), policy: 'forced' };
   }
 

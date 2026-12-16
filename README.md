@@ -31,17 +31,17 @@ npm run test:e2e:browser
 
 GitHub Actions runs `npm run verify`, the Chromium suite and the reference run on every push and pull request.
 
-Each [controller replay](tests/replays/scenarios.mjs) records its starting state and the frame of every key press or release. All ten content variants have opening and ending coverage in both graphics modes. The routes exercise attacks, mutually exclusive bomb and extra-life drops, death, checkpoint restart, the time bonus and the order of later levels, including Level 10 looping to variant 6.
+Each [controller replay](tests/replays/scenarios.mjs) records its starting state and the frame of every key press or release. All ten streets have opening and ending coverage in both graphics modes. The routes exercise attacks, mutually exclusive bomb and extra-life drops, death, checkpoint restart, the time bonus and the order of later levels, including Level 10 looping to variant 6.
 
-| Ending route            | Starting conditions                                                                                                                                                         |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Variants 1, 2 and 3     | Play from the title and menu through the level and into its successor.                                                                                                      |
-| Variants 4, 5, 7 and 10 | Start at a saved checkpoint and play the remaining encounters and level transition.                                                                                         |
-| Variants 6, 8 and 9     | Start at a checkpoint. At a recorded frame, mark the spawn schedule complete in both implementations. The player must clear the remaining encounter and scroll to the exit. |
+| Ending route           | Starting conditions                                                                                                                                                         |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Streets 1, 2 and 3     | Play from the title and menu through the street and into its successor.                                                                                                     |
+| Streets 4, 5, 7 and 10 | Start at a saved checkpoint and play the remaining encounters and street transition.                                                                                        |
+| Streets 6, 8 and 9     | Start at a checkpoint. At a recorded frame, mark the spawn schedule complete in both implementations. The player must clear the remaining encounter and scroll to the exit. |
 
-The [ending tapes](tests/replays/ending-routes.mjs) identify each setup and expected arrival frame. Input-only clears from the opening cover Levels 4, 5, 6, 7 and 10 (earning their checkpoints), and death-and-continue tapes cover all ten levels, including restarts from checkpoints 1 and 2.
+The [ending tapes](tests/replays/ending-routes.mjs) identify each setup and expected arrival frame. Input-only clears from the opening cover streets 4, 5, 6, 7 and 10 (earning their checkpoints), and death-and-continue tapes cover all ten streets, including restarts from checkpoints 1 and 2.
 
-The [coverage matrix](docs/replay-coverage-matrix.md) is generated from the registry and lists every tape and gap; [compatibility results](docs/compatibility.md) state what each recording proves. A separate [Level 6 replay](tests/karate-followup.test.mjs) checks a running jump, the karate follow-up and the subsequent checkpoint restart.
+The [coverage matrix](docs/replay-coverage-matrix.md) is generated from the registry and lists every tape and gap; [compatibility results](docs/compatibility.md) state what each recording proves. A separate [street 6 replay](tests/karate-followup.test.mjs) checks a running jump, the karate follow-up and the subsequent checkpoint restart.
 
 The tests check every displayed gameplay frame, live actor and player state, the sequence of random draws, timed presentations and speaker requests against [fixed observations](tests/replays/observations.json). Gameplay pixels, state and random choices come from the original routines. Timed audio and presentations come from the restored TypeScript baseline.
 
@@ -60,10 +60,12 @@ To check local source and artwork changes against that reference, use a Git chec
 ```sh
 git fetch origin tag dos-verification-v1
 npm run verify:candidate   # required before queueing a reference run: replays every tape against the frozen original, a few minutes, no lock
+npm run prepare:archive -- /path/to/archive   # once: clone of the tag, packages, reference built (minutes)
+npm run verify:archive -- --archive /path/to/archive   # about a minute: title, street camera and artwork (streets 2 to 5 and the grey stoops of 1 and 6), hit cues, the name entry, both cue recordings
 npm run verify:reference
 ```
 
-`npm run verify:candidate` builds the working tree, takes the tag's tape definitions and first entries from the tag's files and compares every recording in both graphics profiles with the frozen observations. It does not re-record the original, so it never replaces `verify:reference`; it finds a changed behaviour or a first entry the candidate does not honour in minutes.
+`npm run verify:candidate` builds the working tree, takes the tag's tape definitions and first entries from the tag's files and compares every recording in both graphics profiles with the frozen observations. `npm run verify:archive` runs the steps against the original that need only a prepared checkout of the tag (the same ones `verify:reference` runs first, before its long replays), so a tool fault shows in a minute instead of after the replays. Neither re-records the original, so neither replaces `verify:reference`; it finds a changed behaviour or a first entry the candidate does not honour in minutes.
 
 This command builds two temporary copies with their own lockfiles. One contains the current working game, including local edits, new non-ignored files and deletions. The other checks the original file hashes and runs the archived suite and x86 recorder at the pinned evidence tag.
 

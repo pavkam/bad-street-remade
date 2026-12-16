@@ -18,7 +18,7 @@ import { GameParameters } from './parameters.js';
  *    18 frames.
  *  - update: the unit the game's counters (waits, banners, an enemy's timeout) are written in, a
  *    third of a frame (`UPDATES_PER_FRAME`): a counter is lowered by three each frame and stops at
- *    zero. `startMessageUpdates: 90` is 30 frames.
+ *    zero. `startMessageUpdates: 75` is 25 frames.
  *  - stage second: the stage clock lowers a counter of `UPDATES_PER_SECOND` (50) updates; 50 is
  *    16 frames of three and two over, so the clock changes every 17 frames, not 16.67: a stage
  *    second is 17 frames, 0.944 of a real second. A 150 second stage lasts 2,550 frames.

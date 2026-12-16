@@ -79,7 +79,7 @@ export class PlayerActor extends CombatantActor {
       case SpawnBehavior.Default:
         return this.inputSelection(ButtonSet.none);
       default:
-        throw new Error(`Unsupported initial behavior: ${mode}`);
+        return this.unknownStart(mode);
     }
   }
 

@@ -70,6 +70,8 @@ const INLINED_HELPERS = new Set([
   'playerFacesRight',
   // Installs the same reaction the scripts used to install with react.
   'leaveAtScreenEdge',
+  // Installs the reaction that the scripts installed with react, its test setting its own response.
+  'whenHoldEnds',
 ]);
 
 /**
@@ -83,7 +85,7 @@ const RECORDED_NAMES = {
   keepArmsSwinging: 'enableLinkedCommandBypass',
   letArmsEnd: 'disableLinkedCommandBypass',
   shouldKeepSwinging: 'compareLinkedCommandUnlessBypassed',
-  sharedCountLeft: 'repeat',
+  carriedCountLeft: 'repeat',
   strike: 'interact',
   launch: 'spawn',
   loseStamina: 'hurt',
@@ -172,6 +174,24 @@ function recordedPoses(value, kind) {
   };
 }
 
+/**
+ * The pins recorded a counted stretch as a call after each pass, `repeat`, with the passes less two and
+ * the answer. The passes of a stretch are a local count now: this stands in for it, answers from the
+ * scripted list when the scenario has one, and records the call it replaces.
+ */
+function recordedPassCount(count, passes, queues, log) {
+  return {
+    another() {
+      const scripted = queues.repeat;
+      const answer = scripted && scripted.length > 0 ? scripted.shift() : count.another();
+
+      log.push(['repeat', JSON.stringify([passes - 2]), JSON.stringify(answer)]);
+
+      return answer;
+    },
+  };
+}
+
 export function traceBehavior({
   preset,
   method,
@@ -224,6 +244,10 @@ export function traceBehavior({
       return (...args) => {
         if (isGenerator) {
           return value.apply(receiver, args);
+        }
+
+        if (name === 'countedPasses') {
+          return recordedPassCount(value.apply(receiver, args), args[0], queues, log);
         }
 
         if (
@@ -341,7 +365,7 @@ function recordedArguments(name, args) {
     return args.map((percent) => 200 - 2 * percent);
   }
 
-  if (name === 'sharedCountLeft') {
+  if (name === 'carriedCountLeft') {
     // The pins recorded the stored count; the call now states the passes a reader sees (two more).
     return args.map((passes) => passes - 2);
   }

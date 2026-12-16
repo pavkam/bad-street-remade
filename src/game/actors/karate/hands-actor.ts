@@ -16,7 +16,7 @@ export class KarateHandsActor extends EffectActor {
           interruption: Interruption.ByNothing,
         });
       default:
-        throw new Error(`Unsupported initial behavior: ${mode}`);
+        return this.unknownStart(mode);
     }
   }
 

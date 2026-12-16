@@ -18,7 +18,7 @@ const artworkOf = (kind) => roles[kind];
 
 /** A street whose script is `play`, with one entry. */
 function street(play) {
-  return { definition: { id: 99 }, entries: ['opening'], play };
+  return { definition: { id: 99 }, play };
 }
 
 /**

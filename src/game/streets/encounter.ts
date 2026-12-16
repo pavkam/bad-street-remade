@@ -108,7 +108,7 @@ export class Encounter extends Script<boolean> {
     return found[0];
   }
 
-  /** The original level's timeout request excludes the player and the transient body variant. */
+  /** The original street's timeout request excludes the player and the transient body variant. */
   triggerEnemyTimeouts(cast?: EnemyCast, which: EnemyFilter = {}): void {
     const requestedPreset: string | undefined = cast && this.presetOf(cast, which.from);
 

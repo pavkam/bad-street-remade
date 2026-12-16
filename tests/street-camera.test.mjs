@@ -69,7 +69,7 @@ for (const level of [1, 6]) {
   const scenario = scenarios.find((scenario) => scenario.id === `ending-${level}`);
 
   for (const profile of ['cga', 'ega']) {
-    test(`level ${level} ${profile} prefill presents all 40 columns and linked actor positions`, async () => {
+    test(`street ${level} ${profile} prefill presents all 40 columns and linked actor positions`, async () => {
       const seen = [];
       const hash = createHash('sha256');
 
@@ -97,7 +97,7 @@ for (const level of [1, 6]) {
       assert.equal(hash.digest('hex'), before[level].prefill);
     });
 
-    test(`level ${level} ${profile} camera follows the recorded controls, gates and ordered random draws`, async () => {
+    test(`street ${level} ${profile} camera follows the recorded controls, gates and ordered random draws`, async () => {
       const hash = createHash('sha256');
       const gates = [];
       const tape = random[scenario.id];

@@ -53,7 +53,7 @@ test('stage identities and reachable checkpoints select the authored street scen
   );
 });
 
-test('Level One scripts run code and retain original palette/layout values without importing the schedule graph', () => {
+test('Street one scripts run code and retain original palette/layout values without importing the schedule graph', () => {
   const source = readFileSync('src/scenarios/street-one.ts', 'utf8');
 
   assert.doesNotMatch(source, /STAGE_STEPS|STAGE_SCRIPTS|stageStep\d|stage-scripts/);

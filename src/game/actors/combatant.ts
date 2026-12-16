@@ -1,6 +1,6 @@
 import { standardExit, timedRemoval } from './combat/locomotion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
-import { restoreTransformedAsset, transformedHitReaction } from './combat/transform.js';
+import { transformedHitReaction } from './combat/transform.js';
 import { heldComboReaction, heldLiftReaction } from './combat/lift.js';
 import { heldStrikeReaction } from './combat/held-strike.js';
 import {
@@ -20,12 +20,10 @@ import { PAGE_WIDTH, worldCoordinate, wrapPage } from '../world/projection.js';
 import {
   type ActionPolicy,
   type ActionSelection,
-  canRecoverFromLinkedAttack,
   Impact,
   Interruption,
   isLinkedAttackInProgress,
-  isLinkedAttackOver,
-  LinkedState,
+  type LinkedState,
   sameIdentity,
 } from './action.js';
 import { heldArtwork, linkedOf } from '../entities/pool.js';
@@ -212,32 +210,21 @@ export abstract class CombatantActor extends Actor {
     return isLinkedAttackInProgress(linkedOf(this.state).linkedState);
   }
 
-  linkedRecoveryReady(): boolean {
-    const linked = linkedOf(this.state).linkedState;
-    const ready = linked === LinkedState.Idle || linked === LinkedState.Active;
-
-    if (ready) {
-      this.reactions.respondWith('always', {
-        create: () => this.refreshSelection(),
-      });
-    }
-
-    return canRecoverFromLinkedAttack(linked);
-  }
-
-  private *refreshSelection(): ActorSequence {
-    yield this.refresh();
-  }
-
-  linkedRecoveryIdle(): boolean {
-    const linked = linkedOf(this.state).linkedState;
-
-    if (linked === LinkedState.Idle) {
-      this.reactions.respondWith('always', {
-        create: () => restoreTransformedAsset(this),
-      });
-    }
-
-    return isLinkedAttackOver(linked);
+  /**
+   * The reaction that ends a hold on this actor: it fires once the attacker's linked state satisfies
+   * `ends`, and runs `recover` if the attacker has `movedOn` by then, `finish` if not. Every state that has
+   * moved on also ends the hold (tests/linked-state.test.mjs), so the reaction fires in the update that
+   * sees it and the response, which starts in that same update, asks the state itself.
+   */
+  whenHoldEnds(hold: {
+    readonly ends: (state: LinkedState) => boolean;
+    readonly movedOn: (state: LinkedState) => boolean;
+    readonly finish: BehaviorFactory;
+    readonly recover: BehaviorFactory;
+  }): void {
+    this.react('always', () => hold.ends(linkedOf(this.state).linkedState), {
+      create: () =>
+        hold.movedOn(linkedOf(this.state).linkedState) ? hold.recover() : hold.finish(),
+    });
   }
 }

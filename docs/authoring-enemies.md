@@ -42,6 +42,8 @@ The sources are listed below; tests import the same modules from the built `dist
 | `GameComponents`                                                       | `src/game/components.ts`               |
 | `BadstrGame`, `GameEnvironment`                                        | `src/game/controller.ts`               |
 
+**Lint.** Code in `src/` is held to `npm run verify`'s ESLint: every function and method states its return type (a behaviour generator returns `ActorSequence`, `initialBehavior` and the responses `ActionSelection`), every `if`/`for` has braces, a blank line stands between a block and the statement after it, and imports are type-only where they are only types, their named members sorted inside the braces. `npx eslint --fix` mends the blank lines and the sorting; for the rest it names the rule.
+
 ## Files an enemy touches
 
 | What                                | File                                                                                                                                                                | Kind             |
@@ -57,7 +59,7 @@ The sources are listed below; tests import the same modules from the built `dist
 
 What an enemy decides by chance, and how many laps it patrols, is written in `GameParameters.enemies.<family>` (`src/game/parameters.ts`, next to every other tunable) as one object grouped by the move it governs (see `mafioso` there), never as a number in the actor's code. Odds are percent: `this.chance(45)` is true in 45 rolls of a hundred, and the doc of each field says what happens when it is.
 
-What every fighter shares (the health and score of each hit reaction, the skid and fall arcs, the jump's momentum) is in `src/game/parameters.ts`, pinned by `tests/parameters.test.mjs`. The shared repeat counter `sharedCountLeft(passes)` takes the true number of passes.
+What every fighter shares (the health and score of each hit reaction, the skid and fall arcs, the jump's momentum) is in `src/game/parameters.ts`, pinned by `tests/parameters.test.mjs`. The shared repeat counter `carriedCountLeft(passes)` takes the true number of passes.
 
 ## 1. Poses
 
@@ -118,7 +120,41 @@ const HOPPER = {
 - A sheet that the shared hit reactions and the standard exit play must declare the reaction roles (section 1): `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head`, `flinch`. A kind that lacks one throws, naming it, the first time the reaction runs.
 - The family's `pictures` are exactly the bitmaps its own sheets name. A pose whose picture is missing, a picture no pose names and a picture named like a shipped one are errors that name the sheet and the file when the game is built (`checkFamilies`).
 - Bitmaps are 8-bit indexed with the sprite's 16-colour palette, colour 0 transparent, like the shipped ones.
-- In the page, `pictureFolder('hopper', directory)` in `tools/picture-folder.mjs` is an esbuild plugin: `import pictures from 'badstr:pictures:hopper'` is every bitmap below the folder, decoded when the page is built (found by looking in the folder: no list to edit), and `pictureRecord` (`src/resources.ts`) turns it into the decoded bitmaps a family's `pictures` holds. A bitmap that is damaged or has the wrong palette stops the build with its file name and what is wrong.
+- In Node (a test), `readPictureFolder(directory)` gives the decoded bitmaps. In the page see [A page of your own](#a-page-of-your-own) below: one command bundles it.
+
+### A page of your own
+
+A family and its pictures reach the real page through a page entry of their own, not through the shipped one. [`src/examples/lurker/page.ts`](../src/examples/lurker/page.ts) is the whole recipe, tried in a browser (`tests/browser-e2e/lurker-page.spec.mjs`):
+
+```ts
+import pictures from 'badstr:pictures:lurker'; // every bitmap below the folder, decoded at bundling
+import { BrowserGame } from '../../game.js';
+
+const lurkers = makeLurker(pictureRecord(pictures)); // pictureRecord: src/resources.ts
+
+export class LurkerGame extends BrowserGame {
+  override readonly families = [...FAMILIES, lurkers];
+  override readonly streets = new StreetRegistry([lurkerStreetScenario(lurkers, 1, 2), ...rest]);
+}
+
+export function start(): LurkerGame {
+  return LurkerGame.fromDocument();
+}
+```
+
+```sh
+npm run build   # first: dist/ and the generated modules the bundler reads
+node tools/build-page.mjs src/examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures
+npm start       # then open /dist/lurker-page.html
+```
+
+`build-page.mjs` takes the entry, the output and each `name=folder`; it writes the bundle and a page beside it
+(the output's name with `.html`: the shipped `index.html` with its script calling your `start()`). `streets` and
+`families` are the two members of `GameEnvironment` a game fills in; both are the original's when absent. A
+bitmap that is damaged or has the wrong palette stops the bundling with its file name and what is wrong.
+The shipped page (`npm run build`) does not change. The Lurker's street takes the first street's place here
+only so that the menu starts in it; a game that wants it later keeps the original ten and reaches it through
+`nextId`.
 
 ### Artwork and entry positions
 
@@ -148,13 +184,38 @@ The original shared a pool of sprite tiles between the enemies on screen; the ga
 - **Swaps.** A move that changes an actor's artwork (the gorilla's leap, a lift, the fight cloud) asks for another variant by the same rules and does without it when refused; in the recorded plays only the gorilla is ever refused, beside a karate guy's fire blast or another tall gorilla.
 - **Where an enemy stands vertically** (how far above the street line each variant hangs: `hangsAbove`), **the widths** used to mirror a pose and hold a linked enemy, and the glyph-255 edge mask's owner records.
 
-The tile numbers are bookkeeping only for the edge mask (`artworkCells`); the browser draws each pose from its own bitmap. An author chooses one of the named variants, by the size of the figure and whom it may share the screen with, and never places a rectangle. A footprint no variant gives (an enemy wider than `LowerLeft`) would be a new variant, which is a design decision about who may share the screen.
+The tile numbers are bookkeeping only for the edge mask (`artworkCells`); the browser draws each pose from its own bitmap. An author chooses one of the named variants, by the size of the figure and whom it may share the screen with, and never places a rectangle. The shipped ones, by the size of the picture in world units:
+
+| Variant                   | Width it is laid out for | Fits                                                                                      | Who may share the screen             |
+| ------------------------- | ------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------ |
+| `LowerLeft`, `LowerRight` | 48                       | An ordinary figure, up to about 42 wide and 82 tall (the shipped enemies and the Lurker). | Two of them, or one with a tall one. |
+| `TallLeft`, `TallRight`   | 48                       | A narrow figure that stands the height of the field (the basket baller).                  | The same, two at most.               |
+| `UpperBand`               | 96                       | A wide, low-hanging picture across the top (the speech bubble).                           | Gives way to a tall enemy.           |
+| `FullField`               | 96                       | A figure of the whole field (the motorcyclist).                                           | Nothing else.                        |
+| `Player`                  | 72                       | The player's own pictures.                                                                | One holder.                          |
+| `Prop`                    | 24                       | A thrown or held thing up to about 24 wide (the pebble is 16).                            | One prop at a time, of any kind.     |
+
+A picture wider than its variant is not refused (the game plays it; nothing checks the width): choose the variant by the table, not by what plays. A footprint no variant gives (an enemy wider than `LowerLeft`) would be a new variant, which is a design decision about who may share the screen.
 
 ## 2. Moves
 
 Units, stated once (`src/game/units.ts`): distances are world units (a scene column is two); `hold` is in game updates (fifty a second); `speed` is world units per update; `shift` is in rows, and `shiftBefore` in world units. Times thought of in seconds (an enemy's `timeoutSeconds`) are written in seconds and must be a whole number of updates.
 
 Pose anchors, hurt boxes and drawn sizes are world units too, whatever resolution the pictures are drawn at (section 1).
+
+**The numbers of a move and a pose, in plain words.**
+
+| Number                      | Unit                                                                                | What it does                                                                                                                                                                                                                                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hold`                      | updates (50 a second; a frame is 3 updates, so 17 updates ≈ a third of a second)    | How long the step's picture stays up. The sum of an action's holds is how long it takes.                                                                                                                                                                                                     |
+| `speed`                     | world units per update, sideways                                                    | Set by the step that names it and kept by the steps after it until one sets another or says `stop`. 3 to 4 is a walk, 6 to 14 a rush or a thrown thing.                                                                                                                                      |
+| `shift`                     | rows (the unit of `y` and of heights), for that step only, added to the actor's row | **Negative is up**, and it accumulates: an arc must come back to zero or end on `ground: true`.                                                                                                                                                                                              |
+| `anchor`                    | world units from the picture's left edge                                            | Where the actor's origin is in the picture when it faces right; facing left mirrors around it. Put it under the feet.                                                                                                                                                                        |
+| `hurt` `near`/`far`         | world units along the facing from the origin                                        | The body a hit can land on: `near` to `far` ahead (a negative `near` reaches behind).                                                                                                                                                                                                        |
+| `hurt` `floor`/`ceiling`    | rows above the ground                                                               | The body's lowest and highest point: a standing figure `24` to `80`, one lying down `4` to `26`.                                                                                                                                                                                             |
+| hit `height`, `near`, `far` | rows (negative is above the ground), world units along the facing from the anchor   | Where a strike reaches; it lands when it overlaps a `hurt` box (section 3).                                                                                                                                                                                                                  |
+| `timeoutSeconds`            | seconds, in multiples of 0.32                                                       | An enemy's timer counts down once every 16 updates, so a time that is not a whole number of those steps (`0.32 s` = 16 of 50 updates) is refused with an error that says so (`GameParameters.entities.timeoutStepUpdates`). The shipped ones are 4.8, 6.4, 9.6, 12.8, 25.6 and 28.8 seconds. |
+| `enemyReach` of the street  | world units                                                                         | How near the player must be before a shipped enemy acts on it (`isPlayerWithinStageReach()`; `isPlayerWithinMarginalReach()` adds 16). An enemy of your own may use it or its own distance (`horizontalPlayerDistance()`).                                                                   |
 
 A move is a named list of steps. `step(pose, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `ShiftedFrame`s. In the examples `poses` is the sheet's poses (`import { sheet } from '.../actors/mafioso/poses'; const poses = sheet.poses`), and `step` comes from `src/game/actors/shared/frames.ts`. From
 `src/game/actors/mafioso/moves.ts`:
@@ -222,11 +283,37 @@ A hit is what an attack reaches and does. A family declares it signed, in `hits`
   linked entity's anchor the reach is measured from instead of the actor's own.
 - The hit's name is its key in `interactionsOf(families)`; the struck actor remembers the hit that struck it.
   A family names its own (`'spark'`); a name two families both bring is an error.
-- `action` is the `Impact` the target is asked to do (`Knockdown`, `Stagger`, `Combination`, ...).
-  `damage` is the health it costs the player. Both must be set; a hit without damage is a
+- `impact` is the `Impact` the target is asked to do: the table below. `damage` is the health it costs the
+  player (an enemy loses health inside its own reaction, below). Both must be set; a hit without damage is a
   missing-data error when the player reacts to it.
 - The vertical reach must overlap the target's `hurt` box. The first version of the test used a
   mafioso-height strike that never connected; check the numbers against the pose you strike from.
+
+**What each `Impact` asks of its target.** A `CombatantActor` answers each shipped impact with a shared
+reaction on its own poses (the reaction roles of section 1). Most cost the enemy health and score inside the
+reaction (`loseStamina`, `award`: the amounts are the reaction's, not the hit's; read the reaction for the number). The player
+answers the shipped impacts only; an impact a family brings is for its own enemies to answer in
+`impactResponse`.
+
+| `Impact`      | What the target does                                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `Knockdown`   | Leaves as it does on a timeout: no health cost, no reaction poses (what a knockdown does to the player is the player's own). |
+| `Light`       | A small hit: turns to the attacker and skids away along the ground, then carries on.                                         |
+| `Low`         | Struck, flinches, skids away.                                                                                                |
+| `Upper`       | Struck high, skids away.                                                                                                     |
+| `Stagger`     | Struck, then a few steps of its own that stop where it is.                                                                   |
+| `Forward`     | Struck, then steps forward.                                                                                                  |
+| `Knockback`   | Flies back, lands and slides while the attacker still holds it, then gets up.                                                |
+| `Linked`      | Held by the attacker's move: drops, reels, skids away; ends early when the attacker lets go.                                 |
+| `Airborne`    | Thrown into the air (takes the airborne artwork variant), tumbles, lands, and gets its own artwork back.                     |
+| `Lift`        | Lifted by a grab (takes the held variant) and released when the attacker lets go.                                            |
+| `Combination` | Pulled in again and again while the attacker's combination goes on, one health cost each; ends when it ends.                 |
+| `HeldStrike`  | Held and struck over and over (it sways to and fro) until the attacker finishes with a slam.                                 |
+| `Transform`   | Drawn into the fight cloud and spun there until the attack that holds it ends.                                               |
+
+Which impact a family picks for its hits is a choice of the reaction it wants to see; the shipped enemies' hits
+(`src/game/actors/*/hits.ts`) show which they use for what. An impact the target does not react to
+(`impactResponse` returns `undefined`) lets the hit pass through it.
 
 ## 4. Reaction slots
 
@@ -323,7 +410,7 @@ It locks the action so nothing the player does redirects or stops it, shows `fli
 
 The kind is registered as in section 6, with its own sheet (or a shipped kind's, `sheet: EntityKind.FlyingHeart`) and its artwork variant: a prop's variant is `ArtworkVariant.Prop`, **of which only one can be on screen at a time** (a bomb, a heart, a blade and every other prop share it), so a thrower whose projectile is still flying cannot throw a second one and `launch` returns `false`.
 
-Its preset enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` and `yOffset` of the `LinkedSpawn`, not by an entry position. The spawn's `behavior` is one of the names in `SpawnBehavior`; `Default` is the plain one.
+Its preset enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` and `yOffset` of the `LinkedSpawn`, not by an entry position. The spawn's `behavior` is one of the names in `SpawnBehavior` (`Default` is the plain one) or a name of the family's own, which its actor's `initialBehavior(mode)` reads.
 
 ### What `Actor` offers
 
@@ -334,6 +421,41 @@ All enemy families share one base class, `Actor` (`src/game/actors/actor.ts`), r
 - **Hooks:** `initialBehavior`, `impactResponse`, `signalResponse`, `deathResponse`, `timeoutResponse`.
 
 `initialBehavior(mode)` is what the enemy does when it appears. The other four answer a hit, a signal from another actor (a blast, a throw release), the loss of all stamina and the stage timer running out; each returns the action to take. `impactResponse` and `signalResponse` return nothing for what the actor does not react to: a blow of that kind passes through it, and a signal changes nothing.
+
+**One complete override each.** An enemy that shrugs off its first blow and answers a timeout in its own way
+(the tests/lurker-enemy.test.mjs enemy does this):
+
+```ts
+class LurkerActor extends CombatantActor {
+  private blowsTaken = 0;
+
+  override impactResponse(impact: Impact): ActionSelection | undefined {
+    this.blowsTaken++;
+
+    if (this.blowsTaken === 1) {
+      // `reaction` selects a behaviour that nothing interrupts, as the shared hit reactions are.
+      return this.reaction(() => this.staggered(), 'impact:first');
+    }
+
+    return super.impactResponse(impact); // the shared reaction of this impact, on this enemy's own poses
+  }
+
+  override timeoutResponse(): ActionSelection {
+    return this.select(() => this.burrowAway(), 'timeout:burrow');
+  }
+}
+```
+
+`impactResponse(impact)` is called when a hit reached the actor, with the `Impact` of that hit. It returns an
+`ActionSelection` the actor takes at once in place of what it was doing, or `undefined` for "this blow does
+not touch me": the hit does not land on it at all (no damage, no reaction). `super` in a `CombatantActor`
+holds the shared reaction of each shipped impact (`Knockdown` is the same as a timeout) and returns
+`undefined` for an impact it does not know, so a family's own impact name needs its own answer. `timeoutResponse()`
+takes no argument and always returns a selection; `super` walks off to the left and leaves. The label
+(`'timeout:burrow'`) names the action: the actor compares it with the label of its `initialBehavior`
+selection to tell whether it is still doing its first thing, so give each behaviour its own. The response only
+chooses the reaction: a shared reaction takes health off inside itself, and one of your own takes none unless it
+calls `loseStamina` (the Lurker's stagger costs nothing). A hit's `damage` is what it costs the player.
 
 A `CombatantActor` supplies all four; an `Actor` or `EffectActor` that leaves out `impactResponse` or `signalResponse` does not react to any (it cannot be hit), and one that leaves out `deathResponse` or `timeoutResponse` lands and refreshes when it happens.
 
@@ -361,7 +483,7 @@ _Act on others and on the world_
 _Decide and react_
 
 - `select(behavior, label, policy)`: build the action a hook returns (see section 5).
-- `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` should only ask. (The shipped `linkedRecoveryReady` and `linkedRecoveryIdle` also set the response the waiting reaction will run, in place, whatever they answer, as the original does; a new enemy has no use for that.) `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
+- `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` should only ask. `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
 - The first selection counts from the spawn: the interruption an actor's first selection declares applies as soon as the actor is placed, not only from its first update.
 - `setInterruption(interruption)`: from this point of the action on, what may interrupt it: anything (`Interruption.ByAnything`, what a selection says unless it declares otherwise), hits only (`ByHitsOnly`) or nothing (`ByNothing`).
 - `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen.
@@ -369,7 +491,7 @@ _Decide and react_
   The draw has 200 values, so odds come in half percents (`chance(44.5)`); a chance of 0 or less never happens and 100 or more always does. It is one request for a draw whatever the odds.
 - `horizontalPlayerDistance()`: how far the player is along the street, in world units.
 - `linkedCommandMatches()`: whether the linked actor is still doing the action this one was linked to.
-- A move that repeats a count of times is an ordinary `for` loop in the generator; its counter is a local, so it survives a suspension and a resume. (`sharedCountLeft(passes)` is the original's one shared counter, kept for the shipped moves; see below. Do not use it.)
+- `countedPasses(passes)`: the passes of a stretch that repeats a count of times, local to that place of the action, so it survives a suspension and a resume: `const barks = this.countedPasses(move.barks); do { ... } while (barks.another());`. A counted stretch runs at least two passes (the original's loop tests after its second pass), so fewer than two is an error. (`carriedCountLeft(passes)` is the original's one shared counter, kept for the moves that hand a count on; see below. Do not use it.)
 
 _End the action_
 
@@ -378,11 +500,11 @@ _End the action_
 - `remove()`: free the slot and its artwork; yields a signal.
 - `setAsideAction()`: keep the current action so a reaction may interrupt it and `resume()` it later (a side effect, so it is a call of its own, never a `react` test).
 
-`CombatantActor` (`src/game/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignLinkedAnchor(pose)`, `linkedRecoveryReady()` and `linkedRecoveryIdle()` (tests for a linked follow-up), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `useNormalBoundaryMode()` and `useReactiveBoundaryMode()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `passesEntryLimit()`, `commandUnchanged()`, `linkedActionActive()`, `currentRoleIsFatty()` and `restoreMusicAfterImpactSound()`. `EffectActor` (`src/game/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyLinkedMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
+`CombatantActor` (`src/game/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignLinkedAnchor(pose)`, `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `useNormalBoundaryMode()` and `useReactiveBoundaryMode()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `passesEntryLimit()`, `commandUnchanged()`, `linkedActionActive()`, `currentRoleIsFatty()` and `restoreMusicAfterImpactSound()`. `EffectActor` (`src/game/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyLinkedMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
 
 `tests/actor-surface.test.mjs` keeps the hook list, the four verb groups and the `CombatantActor` and `EffectActor` lists above in step with the classes. The shipped families also use `clearBoundaryModeAndCheckExitBand()` and `restoreAssetAndRefresh()`, which sit in a part of `Actor` of their own and are not for new enemies.
 
-Count your own passes (a bark three times, a walk twice) with an ordinary `for` loop in the generator. `sharedCountLeft(passes)` is not for new enemies: it is the original's one counter per actor, which the shipped moves of the granny, the gorilla and the scalper hand on from one stretch to the next, and its comment says how.
+Count your own passes (a bark three times, a walk twice) with `countedPasses(passes)`. `carriedCountLeft(passes)` is not for new enemies: it is the original's one counter per actor, which the shipped moves of the granny, the gorilla and the scalper hand on from one stretch to the next, and its comment says how.
 
 ## 6. Registering
 
@@ -414,7 +536,14 @@ const BRAWLER = {
 new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
 ```
 
-- **Names.** A family brings its own names: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, and says `'hopper'` where the shipped game says `EntityKind.Mafioso`. A name two families both bring is an error naming it when the game is built, never a silent clash. A hit is a name too (`hits: { spark: ... }`, `definition: 'spark'`). Impacts, signals and sound cues are names too (a cue is the name of its score file). The numbers the DOS recordings hold for kinds, presets, hits, impacts, cues and poses are tables of the tests (`tests/adapters/recorded/`).
+- **Names.** A family brings its own names and says `'hopper'` where the shipped game says `EntityKind.Mafioso`:
+  - kinds, spawn presets (`LinkedSpawn.preset` too) and hits: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, `hits: { spark: ... }`. A name two families both bring is an error naming it when the game is built.
+  - impacts, signals and spawn behaviours: strings in the types, the shipped ones constants (`Impact.Knockdown`). Declare your own in `names: { impacts, signals, behaviors }`. A name that is neither shipped nor declared stops the game with a message naming the kind and the name: a hit's impact when the game is built, a blow, a signal or a start as it is used.
+  - an `initialBehavior` that does not read a start it is given returns `this.unknownStart(mode)`.
+  - sound cues are not the family's to bring: `sound(cue)` takes the shipped `SoundCueId` names, each with a score and a priority of the original's.
+
+  The numbers the DOS recordings hold for kinds, presets, hits, impacts, cues and poses are tables of the tests (`tests/adapters/recorded/`).
+
 - **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are keyed by kind name; the family's `kinds` entry holds the actor class, the artwork
   variant and the kind whose pose sheet it shows (`sheet`, itself when absent).
 - **Preset.** `spawns` is keyed by preset name; `ActorSpawn` has the kind, starting health, entry
@@ -458,10 +587,26 @@ const play = startStreet({ streets, families, streetId: 11, checkpoint: 0 });
 const entered = play.until(() => play.present(BRAWLER_KIND)); // updates it took, or null after 600
 ```
 
-A stage offers `entities` (the five slots), `player`, `withKind(kind)`, `present(kind)`, `update(n)`,
-`until(done, limit)` and `game` (the `GameComponents`, for `game.actors.get(slot)` and the rest). Both
+A stage offers `entities` (the five slots), `player`, `withKind(kind)`, `present(kind)`, `first(kind)`, `blow(kind, impact)`,
+`timeout(kind)`, `update(n)`, `until(done, limit)` and `game` (the `GameComponents`, for `game.actors.get(slot)` and the rest). Both
 examples above are used as written by the two worked tests. To play a whole game with your families,
 give `BadstrGame` `{ streets, families }`; `runSession(graphics, onBoundary, { streets, families })` in `tests/adapters/street-game-fixture.mjs` runs it on a bounded clock and calls `onBoundary(name, game)` at `menu.ready` (press `Digit4`, `'4'` to start), `stage.setup` (set `game.components.session.active` to `{ streetId, checkpoint, completionCountdown: 250, stageNumber }`: without a countdown the game replaces your street with street 6), `stage.enter` and `stage.frame.after` (once per frame; return `true` to end the session).
+
+### Testing your enemy
+
+Three calls make a stage do what a game would. Each names the kind, not a slot:
+
+```js
+stage.blow(KIND, Impact.Low); // a hit of this impact reached the first KIND: it plays its reaction
+stage.timeout(KIND); // its time ran out, as `scene.triggerEnemyTimeouts()` does in a street
+stage.first(KIND); // the entity itself (an error naming the kind when none is on the stage)
+```
+
+A test for "stands the first blow, falls to the second, burrows away on a timeout" is a `blow`, some
+`update`s and an assertion on `shownPose?.image` or `health`, then a second `blow`; then `timeout` and
+`until(() => !stage.present(KIND))`. A blow only asks for the reaction; to take health off, set
+`first(KIND).health` as the hit would. [`tests/authoring-trial.test.mjs`](../tests/authoring-trial.test.mjs)
+does all three.
 
 Assert on state, not on the implementation: the enemy moved, the hit descriptor reached the player,
 health fell, the role became undefined (a free slot has none), the pose it shows (`shownPose`) is the one its step named. Positions
@@ -483,7 +628,7 @@ These come from the original and are covered by replays and the reference. They 
   change facing in a behaviour. Never write `state.facing` or `direction` directly.
 - **Linked follow-ups.** An actor that throws or owns another entity (a blade, a purse, a bubble) is linked
   to it through `linked` (always set with `Actor.linkedTo`, which the scalper overrides to keep a scalper's encounter count as the original's shared byte), and its next selection waits for the linked state to be idle
-  (`linkedRecoveryReady`, `linkedRecoveryIdle`). A selection that must not accept a follow-up while it
+  (`whenHoldEnds`). A selection that must not accept a follow-up while it
   runs passes `allowsLinkedFollowup: false` (the mafioso's fast approach does). Spawn linked entities
   only through `LinkedSpawn` data in the move, and align with `alignLinkedAnchor`, which applies the
   original's one-byte wrap.

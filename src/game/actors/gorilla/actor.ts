@@ -16,7 +16,7 @@ export class GorillaActor extends CombatantActor {
       case SpawnBehavior.Patrol:
         return this.select(this.boundaryApproach.bind(this), 'spawn:Patrol');
       default:
-        throw new Error(`Unsupported initial behavior: ${mode}`);
+        return this.unknownStart(mode);
     }
   }
 
@@ -50,7 +50,7 @@ export class GorillaActor extends CombatantActor {
 
     do {
       yield* this.walk();
-    } while (this.sharedCountLeft(move.retreatWalks));
+    } while (this.carriedCountLeft(move.retreatWalks));
 
     yield this.refresh();
   }
@@ -120,7 +120,7 @@ export class GorillaActor extends CombatantActor {
     while (this.launch(move.attack)) {
       yield* this.presentFrames(move.throwSequence);
 
-      if (!this.sharedCountLeft(move.throws)) {
+      if (!this.carriedCountLeft(move.throws)) {
         break;
       }
     }

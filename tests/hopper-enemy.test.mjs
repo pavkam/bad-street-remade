@@ -428,7 +428,6 @@ test('the game draws the hopper from the pictures its family brings', async () =
     ...ORIGINAL_SCENARIOS,
     {
       definition: hopperStreet,
-      entries: ['opening'],
       *play(scene) {
         yield scene.spawnPlayer('Enter the hopper street');
         yield scene.spawn(cast, 'Hopper', { from: 'right' });

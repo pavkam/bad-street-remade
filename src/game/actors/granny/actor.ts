@@ -16,7 +16,7 @@ export class GrannyActor extends CombatantActor {
       case SpawnBehavior.Default:
         return this.select(this.patrol.bind(this), 'spawn:default');
       default:
-        throw new Error(`Unsupported initial behavior: ${mode}`);
+        return this.unknownStart(mode);
     }
   }
 
@@ -48,7 +48,7 @@ export class GrannyActor extends CombatantActor {
       }
 
       yield* this.walk();
-    } while (this.sharedCountLeft(choices.patrol.patrolLaps));
+    } while (this.carriedCountLeft(choices.patrol.patrolLaps));
 
     yield this.refresh();
   }
@@ -87,7 +87,7 @@ export class GrannyActor extends CombatantActor {
 
     do {
       yield* this.presentFrames(move.shakeFast);
-    } while (this.sharedCountLeft(move.fastShakes));
+    } while (this.carriedCountLeft(move.fastShakes));
 
     this.setInterruption(Interruption.ByNothing);
 
@@ -106,7 +106,7 @@ export class GrannyActor extends CombatantActor {
 
     do {
       yield* this.presentFrames(move.hover);
-    } while (this.sharedCountLeft(move.hovers));
+    } while (this.carriedCountLeft(move.hovers));
 
     yield* this.presentFrames(move.descent);
 
@@ -128,7 +128,7 @@ export class GrannyActor extends CombatantActor {
       this.face('linked');
 
       yield* this.presentFrames(move.turn);
-    } while (this.sharedCountLeft(move.turns));
+    } while (this.carriedCountLeft(move.turns));
   }
 
   protected *projectileAttack(): ActorSequence {

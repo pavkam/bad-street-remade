@@ -39,15 +39,15 @@ test("the street's own list sets the order and must match the stretches", () => 
 
   Array.from(
     playFrom(sceneOf('opening', 'second-encounter', 'final-encounter'), 'opening', {
-      *'final-encounter' () {
+      *'final-encounter'() {
         log.push('final');
         yield 0;
       },
-      *opening () {
+      *opening() {
         log.push('opening');
         yield 0;
       },
-      *'second-encounter' () {
+      *'second-encounter'() {
         log.push('second');
         yield 0;
       },

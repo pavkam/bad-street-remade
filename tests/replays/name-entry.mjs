@@ -10,10 +10,6 @@ import { packedFromPoints } from '../adapters/bcd-score.mjs';
 
 const FIRST_SEED_FRAME = 5;
 const SECOND_DEATH_DELAY = 5;
-// KNOWN DIFFERENCE (#1010): the original holds the "STAGE n" card for 75 updates, 25 renders; the game
-// holds it for 90, 30 presents. Those five presents are not recorded, so the rest compares.
-const ORIGINAL_CARD_RENDERS = 25;
-const CARD_PRESENTS = 30;
 const KEY_CODES = {
   A: 'KeyA',
   B: 'KeyB',
@@ -38,11 +34,15 @@ const KEY_CHARACTERS = {
 const NAME_BYTES = 6;
 
 /** The summary of a render, as nameRecorder takes it: the original's bytes as the game holds them. */
-function summaryOf({ session, highScores }, nameOffset) {
+function summaryOf({ session }, entry) {
   return [
     session.active.lives,
     session.activePlayerOrdinal,
-    [highScores.highScoreNameCursor, nameOffset, entryTimeoutOf(highScores)],
+    [
+      entry?.letters ?? 0,
+      entry ? entry.rank * NAME_BYTES + entry.letters : 0,
+      entryTimeoutOf(entry),
+    ],
   ];
 }
 
@@ -62,7 +62,6 @@ function tableOf({ highScores }) {
  */
 export async function replayNameEntry(spec, graphics, random, onPicture) {
   let drawn = 0;
-  let sinceSetup = null;
   const recorder = nameRecorder();
   const complete = Symbol('menu again');
   const clock = replayClock();
@@ -74,7 +73,7 @@ export async function replayNameEntry(spec, graphics, random, onPicture) {
   let frame = 0;
   let secondDeathFrame = null;
   let polls = 0;
-  let nameOffset = 0;
+  let lastEntry;
 
   const game = new BadstrGame(BUNDLED_ARTWORK, {
     graphics,
@@ -95,31 +94,18 @@ export async function replayNameEntry(spec, graphics, random, onPicture) {
     present(video, mode) {
       browser.present(video, mode);
 
-      let skipped = false;
-
-      if (sinceSetup !== null) {
-        sinceSetup++;
-        skipped = sinceSetup > ORIGINAL_CARD_RENDERS;
-        sinceSetup = sinceSetup < CARD_PRESENTS ? sinceSetup : null;
-      }
-
-      if (frame >= FIRST_SEED_FRAME && !skipped) {
+      if (frame >= FIRST_SEED_FRAME) {
         const { highScores } = game.components;
 
-        if (highScores.nameCursor) {
-          nameOffset = highScores.nameCursor.rank * NAME_BYTES + highScores.highScoreNameCursor;
-        }
+        // The original's cells keep the last entry's end: the game's entry object does too.
+        lastEntry = highScores.nameEntry ?? lastEntry;
 
         onPicture?.(image);
-        recorder.render(new Uint8Array(image.data), summaryOf(game.components, nameOffset));
+        recorder.render(new Uint8Array(image.data), summaryOf(game.components, lastEntry));
       }
     },
     onBoundary(name, current) {
       const { components, keyboard } = current;
-
-      if (name === GameBoundary.StageSetup && frame >= FIRST_SEED_FRAME) {
-        sinceSetup = 0;
-      }
 
       if (name === GameBoundary.MenuReady) {
         if (++menuRequests === 1) {

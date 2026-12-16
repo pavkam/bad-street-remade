@@ -34,18 +34,22 @@ export class PlayerReactionMoves {
     if (this.player.isStaminaDepleted()) {
       this.player.sound(move.knockdownCue);
 
+      const deathHoldCycles = this.player.countedPasses(move.deathHoldCycles);
+
       do {
         yield this.player.presentFrame(move.deathHold);
-      } while (this.player.sharedCountLeft(move.deathHoldCycles));
+      } while (deathHoldCycles.another());
 
       yield this.player.remove();
 
       return;
     }
 
+    const lieDownCycles = this.player.countedPasses(move.lieDownCycles);
+
     do {
       yield this.player.presentFrame(move.lieDown);
-    } while (this.player.sharedCountLeft(move.lieDownCycles));
+    } while (lieDownCycles.another());
 
     yield this.player.refresh();
   }
@@ -108,9 +112,11 @@ export class PlayerReactionMoves {
 
     this.player.sound(move.knockdownCue);
 
+    const lieDownCycles = this.player.countedPasses(move.lieDownCycles);
+
     do {
       yield this.player.presentFrame(move.lieDown);
-    } while (this.player.sharedCountLeft(move.lieDownCycles));
+    } while (lieDownCycles.another());
 
     yield this.player.remove();
   }
@@ -138,9 +144,11 @@ export class PlayerReactionMoves {
     if (this.player.isStaminaDepleted()) {
       this.player.sound(move.knockdownCue);
 
+      const deathHoldCycles = this.player.countedPasses(move.deathHoldCycles);
+
       do {
         yield this.player.presentFrame(move.deathPose);
-      } while (this.player.sharedCountLeft(move.deathHoldCycles));
+      } while (deathHoldCycles.another());
 
       yield this.player.remove();
 

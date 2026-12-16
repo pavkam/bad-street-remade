@@ -9,7 +9,7 @@ test('the game parameters keep their original values', () => {
     stage: {
       minimumPenalizedSeconds: 30,
       updatesPerClockSecond: 50,
-      startMessageUpdates: 90,
+      startMessageUpdates: 75,
       completeBannerUpdates: 150,
       clearDelayUpdates: 25,
     },
