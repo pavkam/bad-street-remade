@@ -141,9 +141,14 @@ export class GrannyActor extends CombatantActor {
     yield this.presentFrame(move.follow);
   }
 
+  /** The chance every granny rolls against (see `GrannyShared`). */
+  get grannyThrowChancePercent(): number {
+    return this.game.sharedByKind.granny.throwChancePercent;
+  }
+
   /** The chance of throwing the purse grows with the bonus counter, one step per four counts. */
   selectRewardChance(): void {
-    this.game.entities.grannyThrowChancePercent = purseThrowChancePercent(
+    this.game.sharedByKind.granny.throwChancePercent = purseThrowChancePercent(
       this.game.purse.chanceSteps,
     );
   }
