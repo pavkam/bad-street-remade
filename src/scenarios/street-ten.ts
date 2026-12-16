@@ -39,11 +39,11 @@ export const tenthStreet = {
 export type TenthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 
 const landmarks = {
-  basketBaller: { name: 'Basket baller', at: { percent: 21.46 } },
-  motorcyclistFight: { name: 'Motorcyclist fight', at: { percent: 40.34 } },
-  motorcyclistWave: { name: 'Motorcyclist wave', at: { percent: 42.49 } },
-  basketBallerFight: { name: 'Basket baller fight', at: { percent: 73.82 } },
-  motorcyclistFinale: { name: 'Motorcyclist finale', at: { percent: 93.56 } },
+  basketBaller: { at: { percent: 21.46 } },
+  motorcyclistFight: { at: { percent: 40.34 } },
+  motorcyclistWave: { at: { percent: 42.49 } },
+  basketBallerFight: { at: { percent: 73.82 } },
+  motorcyclistFinale: { at: { percent: 93.56 } },
 } as const satisfies Record<string, StreetLandmark>;
 
 const opening: Stretch = function* (scene) {

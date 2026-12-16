@@ -116,13 +116,16 @@ test('every landmark of every street resolves to its original world column', () 
     const street = ORIGINAL_SCENARIOS[index].definition;
     const source = readFileSync(`src/scenarios/street-${name}.ts`, 'utf8');
 
-    for (const [label, column] of Object.entries(ORIGINAL_COLUMNS[name])) {
-      const match = new RegExp(
-        `name: '${label.replace(/'/g, "\\\\'")}', at: \\{ percent: ([0-9.]+) \\}`,
-      ).exec(source);
+    // The columns were recorded by the landmarks' old display names; they come in the order the street writes them.
+    const authored = [...source.matchAll(/: \{ at: \{ percent: ([0-9.]+) \} \}/g)];
+    const recorded = Object.entries(ORIGINAL_COLUMNS[name]);
 
-      assert.ok(match, `${name}: ${label} is authored as a percentage`);
-      assert.equal(columnAt(street, { percent: Number(match[1]) }), column, `${name}: ${label}`);
+    assert.equal(authored.length, recorded.length, `street ${name}: every landmark is authored`);
+
+    for (const [position, [label, column]] of recorded.entries()) {
+      const percent = Number(authored[position][1]);
+
+      assert.equal(columnAt(street, { percent }), column, `${name}: ${label}`);
       checked++;
     }
   }

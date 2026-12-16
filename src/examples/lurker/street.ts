@@ -47,10 +47,10 @@ function lurkerStreet(id: number, nextId: number): StreetDefinition {
 }
 
 const landmarks = {
-  first: { name: 'First lurker', at: { percent: 20 } },
-  second: { name: 'Second lurker pair', at: { percent: 45 } },
-  restartFight: { name: 'Restart fight', at: { percent: 60 } },
-  last: { name: 'Last lurkers', at: { percent: 85 } },
+  first: { at: { percent: 20 } },
+  second: { at: { percent: 45 } },
+  restartFight: { at: { percent: 60 } },
+  last: { at: { percent: 85 } },
 } as const satisfies Record<string, StreetLandmark>;
 
 /** The street's scenario, for a Lurker family (the pictures it needs are decoded by the caller). */

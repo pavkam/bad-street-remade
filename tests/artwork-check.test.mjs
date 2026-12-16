@@ -88,7 +88,7 @@ test("a wave of two ordinary enemies fits: the lower quads are each other's twin
     street(function* play(scene) {
       yield scene.spawn(mafioso, 'First', { from: 'right' });
       yield scene.spawn(gorilla, 'Second');
-      yield scene.waitPast({ name: 'x', at: 50 });
+      yield scene.waitPast({ at: 50 });
     }),
     'opening',
     artworkOf,
@@ -103,7 +103,7 @@ test('a third ordinary enemy names the street, the wave and who holds its tiles'
       yield scene.spawn(mafioso, 'Lead mafioso', { from: 'right' });
       yield scene.spawn(bulldog, 'Bulldog');
       yield scene.spawn(fatty, 'Fatty');
-      yield scene.waitPast({ name: 'x', at: 50 });
+      yield scene.waitPast({ at: 50 });
     }),
     'opening',
     artworkOf,
@@ -126,7 +126,7 @@ test('a tall sprite fits beside one ordinary enemy but not two, and a repeating 
         yield scene.spawn(mafioso, 'Mafioso', { from: 'left' });
         yield scene.spawn(gorilla, 'Gorilla');
         yield scene.spawn(basketBaller, 'Baller');
-      } while (yield scene.repeatThrough({ name: 'x', at: 50 }));
+      } while (yield scene.repeatThrough({ at: 50 }));
     }),
     'opening',
     artworkOf,
@@ -144,7 +144,7 @@ test('the full-field motorcyclist conflicts with one other enemy, and with two i
       yield scene.spawn(karateGuy, 'Karate');
       yield scene.spawn(gorilla, 'Gorilla');
       yield scene.spawn(motorcyclist, 'Rider');
-      yield scene.waitPast({ name: 'x', at: 50 });
+      yield scene.waitPast({ at: 50 });
     }),
     'opening',
     artworkOf,
@@ -161,7 +161,7 @@ test('the full-field motorcyclist conflicts with every other enemy', () => {
     street(function* play(scene) {
       yield scene.spawn(karateGuy, 'Karate');
       yield scene.spawn(motorcyclist, 'Rider');
-      yield scene.waitPast({ name: 'x', at: 50 });
+      yield scene.waitPast({ at: 50 });
     }),
     'opening',
     artworkOf,

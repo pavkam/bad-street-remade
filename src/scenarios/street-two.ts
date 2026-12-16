@@ -36,15 +36,15 @@ export const secondStreet = {
 export type SecondStreetEntry = 'opening' | 'second-encounter';
 
 const landmarks = {
-  patrolWave: { name: 'Patrol wave', at: { percent: 33.78 } },
-  rushingMafioso: { name: 'Rushing mafioso', at: { percent: 40.54 } },
-  scalperPatrol: { name: 'Scalper patrol', at: { percent: 47.3 } },
-  returningPatrol: { name: 'Returning patrol', at: { percent: 54.05 } },
-  checkpointApproach: { name: 'Checkpoint approach', at: { percent: 60.81 } },
-  gorillaFight: { name: 'Gorilla fight', at: { percent: 68.92 } },
-  crossingPair: { name: 'Crossing pair', at: { percent: 74.32 } },
-  scalperWave: { name: 'Scalper wave', at: { percent: 84.46 } },
-  lastGorilla: { name: 'Last gorilla', at: { percent: 94.59 } },
+  patrolWave: { at: { percent: 33.78 } },
+  rushingMafioso: { at: { percent: 40.54 } },
+  scalperPatrol: { at: { percent: 47.3 } },
+  returningPatrol: { at: { percent: 54.05 } },
+  checkpointApproach: { at: { percent: 60.81 } },
+  gorillaFight: { at: { percent: 68.92 } },
+  crossingPair: { at: { percent: 74.32 } },
+  scalperWave: { at: { percent: 84.46 } },
+  lastGorilla: { at: { percent: 94.59 } },
 } as const satisfies Record<string, StreetLandmark>;
 
 const opening: Stretch = function* (scene) {

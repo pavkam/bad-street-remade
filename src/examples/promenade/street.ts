@@ -38,7 +38,7 @@ export function promenadeStreet(id: number, nextId: number): StreetDefinition {
 }
 
 const landmarks = {
-  halfway: { name: 'Halfway', at: { percent: 50 } },
+  halfway: { at: { percent: 50 } },
 } as const satisfies Record<string, StreetLandmark>;
 
 function openingWith(enemy: EnemyCast | undefined): Stretch {

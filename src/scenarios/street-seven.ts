@@ -36,10 +36,10 @@ export const seventhStreet = {
 export type SeventhStreetEntry = 'opening' | 'second-encounter';
 
 const landmarks = {
-  openingMafiosoWave: { name: 'Opening mafioso wave', at: { percent: 40.54 } },
-  gorillaFight: { name: 'Gorilla fight', at: { percent: 68.92 } },
-  secondMafiosoWave: { name: 'Second mafioso wave', at: { percent: 81.08 } },
-  closingGorilla: { name: 'Closing gorilla', at: { percent: 97.3 } },
+  openingMafiosoWave: { at: { percent: 40.54 } },
+  gorillaFight: { at: { percent: 68.92 } },
+  secondMafiosoWave: { at: { percent: 81.08 } },
+  closingGorilla: { at: { percent: 97.3 } },
 } as const satisfies Record<string, StreetLandmark>;
 
 const opening: Stretch = function* (scene) {

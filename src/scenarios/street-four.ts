@@ -42,20 +42,20 @@ export type FourthStreetEntry = 'opening' | 'second-encounter' | 'final-encounte
 // Each landmark is named for the encounter it releases. The opening, the second encounter
 // and the final stretch each have their own run of landmarks.
 const landmarks = {
-  grannyAndGorilla: { name: 'Granny and gorilla', at: { percent: 21.19 } },
-  gorillaAmbush: { name: 'Gorilla ambush', at: { percent: 25.42 } },
-  bulldogAmbush: { name: 'Bulldog ambush', at: { percent: 29.66 } },
-  secondGrannyAndGorilla: { name: 'Second granny and gorilla', at: { percent: 33.9 } },
-  lastGorillaBeforeKarate: { name: 'Last gorilla before the karate guy', at: { percent: 38.14 } },
-  karateFight: { name: 'Karate fight', at: { percent: 42.8 } },
-  bulldogAndGranny: { name: 'Bulldog and granny', at: { percent: 63.56 } },
-  marginMafioso: { name: 'Margin mafioso', at: { percent: 67.8 } },
-  bulldogAndSlowMafioso: { name: 'Bulldog and slow mafioso', at: { percent: 78.39 } },
-  fattyFight: { name: 'Fatty fight', at: { percent: 82.2 } },
-  finalGranny: { name: 'Final granny', at: { percent: 88.98 } },
-  slowMafiosoWave: { name: 'Slow mafioso wave', at: { percent: 93.22 } },
-  finalMarginMafioso: { name: 'Final margin mafioso', at: { percent: 95.34 } },
-  finalFatty: { name: 'Final fatty', at: { percent: 97.46 } },
+  grannyAndGorilla: { at: { percent: 21.19 } },
+  gorillaAmbush: { at: { percent: 25.42 } },
+  bulldogAmbush: { at: { percent: 29.66 } },
+  secondGrannyAndGorilla: { at: { percent: 33.9 } },
+  lastGorillaBeforeKarate: { at: { percent: 38.14 } },
+  karateFight: { at: { percent: 42.8 } },
+  bulldogAndGranny: { at: { percent: 63.56 } },
+  marginMafioso: { at: { percent: 67.8 } },
+  bulldogAndSlowMafioso: { at: { percent: 78.39 } },
+  fattyFight: { at: { percent: 82.2 } },
+  finalGranny: { at: { percent: 88.98 } },
+  slowMafiosoWave: { at: { percent: 93.22 } },
+  finalMarginMafioso: { at: { percent: 95.34 } },
+  finalFatty: { at: { percent: 97.46 } },
 } as const satisfies Record<string, StreetLandmark>;
 
 const opening: Stretch = function* (scene) {
