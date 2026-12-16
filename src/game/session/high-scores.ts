@@ -145,6 +145,13 @@ export class HighScores {
     this.drawHighScoreTable();
   }
 
+  /** Blink once, then again while a key is held: the original waits a key out before polling for the next. */
+  private async blinkUntilKeysReleased(services: HighScoreServices): Promise<void> {
+    do {
+      await this.blinkHighScoreNameEntry(services);
+    } while (services.pollKey() !== undefined);
+  }
+
   async collectHighScoreName(rank: number, services: HighScoreServices): Promise<void> {
     // The rank comes from `insertHighScore` (below the table's rows), so the entry exists.
     const entry = requiredAt(this.entries, rank);
@@ -156,9 +163,7 @@ export class HighScores {
     while (!finished) {
       this.nameCursor = { rank, position: this.highScoreNameCursor, shown: 'blank' };
       this.drawHighScoreTable();
-      do {
-        await this.blinkHighScoreNameEntry(services);
-      } while (services.pollKey() !== undefined);
+      await this.blinkUntilKeysReleased(services);
 
       for (;;) {
         this.idlePolls++;
@@ -185,6 +190,8 @@ export class HighScores {
         const typed = this.typeNameKey(entry, key);
 
         if (typed === 'ignored') {
+          // A key that changes nothing still restarts the wait, and is waited out like any other.
+          await this.blinkUntilKeysReleased(services);
           continue;
         }
 
