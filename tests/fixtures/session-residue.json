@@ -25,6 +25,10 @@
     "rows": 216,
     "digest": "c1e48011f7419e31585e7da0ee04405ca773bc0afbad12ca2243fc667d90b9f2"
   },
+  "opponentPanelVisible": {
+    "rows": 216,
+    "digest": "9ffea1233a46a7506950c9c44beda4aca81443b8575ec64deae266d6ab585883"
+  },
   "controls": {
     "rows": 512,
     "digest": "475cbae9d0d566e81e7c811b35970d315130972a964fc1ed9477f89488c37b43"

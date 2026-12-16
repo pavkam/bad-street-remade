@@ -5,6 +5,7 @@ import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
 import { watchInvalidations } from '../../adapters/invalidations.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
+import { visibleCells } from '../../adapters/recorded/visible-cells.mjs';
 import { planeWithText } from '../../adapters/recorded/planes-of-text.mjs';
 import { runSession } from '../../adapters/street-game-fixture.mjs';
 import {
@@ -34,6 +35,7 @@ export async function sessionResidueScenarios() {
     stageLabels: stageLabels(),
     menuSelections: await menuSelections(),
     opponentPanel: opponentPanel(),
+    opponentPanelVisible: opponentPanel(visibleCells),
     controls: controls(),
     demoGestures: demoGestures(),
   };
@@ -144,7 +146,9 @@ async function menuSelections() {
   return rows;
 }
 
-function opponentPanel() {
+function opponentPanel(
+  planesOf = (renderer) => [...renderer.primaryTiles, ...renderer.overlayTiles],
+) {
   const rows = [];
   const variants = [0, 9, 2, 0, 9];
 
@@ -179,7 +183,7 @@ function opponentPanel() {
               countdown,
               opponentPanelOf(hud),
               invalidated.length,
-              sha([...renderer.primaryTiles, ...renderer.overlayTiles]),
+              sha(planesOf(renderer)),
             ]);
           }
         }
