@@ -1,5 +1,5 @@
 import { PlayerOrdinal } from '../session/player-ordinal.js';
-import { TileGrid } from '../rendering/video-format.js';
+import { Screen } from '../rendering/screen.js';
 
 import type { TextPlace } from '../rendering/text-writer.js';
 
@@ -38,7 +38,7 @@ function playerPanelAt(firstColumn: number): Record<keyof typeof PANEL_OFFSETS, 
 export type PanelName = 'first' | 'second';
 export const PANELS: Readonly<Record<PanelName, ReturnType<typeof playerPanelAt>>> = {
   first: playerPanelAt(0),
-  second: playerPanelAt(TileGrid.Columns - PLAYER_PANEL_WIDTH),
+  second: playerPanelAt(Screen.tileColumns - PLAYER_PANEL_WIDTH),
 };
 export const PANEL_NAMES: readonly PanelName[] = ['first', 'second'];
 
@@ -53,7 +53,7 @@ export function panelNameOf(ordinal: PlayerOrdinal): PanelName | undefined {
 
 /** The clock and the stamina bars share a column, centred on the screen (a half cell rounds right). */
 const CLOCK_DIGITS = 3;
-const GAUGE_COLUMN = Math.ceil((TileGrid.Columns - CLOCK_DIGITS) / 2);
+const GAUGE_COLUMN = Math.ceil((Screen.tileColumns - CLOCK_DIGITS) / 2);
 
 /** The labels of the gauges end one cell before them. */
 function labelBeforeGauge(text: string, row: number): { at: TextPlace; text: string } {

@@ -8,7 +8,6 @@ import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { composePicture } from '../../dist/game/rendering/scene/compose.js';
 import { createVideoBuffers } from '../../dist/game/rendering/video-buffers.js';
 import { PANEL_ROWS } from '../../dist/game/ui/hud-layout.js';
-import { TileGrid } from '../../dist/game/rendering/video-format.js';
 import { Screen } from '../../dist/game/rendering/screen.js';
 
 /** The digest of the panel's rows of the composed picture after each call, by the call's label. */
@@ -37,7 +36,7 @@ export function panelPictures() {
     renderer.primaryTiles.fill(0, EDGE_ROW.first, EDGE_ROW.first + EDGE_ROW.cells);
     composePicture(renderer, hudPictures, buffers);
 
-    const rows = buffers.video.subarray(0, PANEL_ROWS * TileGrid.TileHeight * Screen.width);
+    const rows = buffers.video.subarray(0, PANEL_ROWS * Screen.tileSize * Screen.width);
 
     pictures[label] = createHash('sha256').update(rows).digest('hex');
   });

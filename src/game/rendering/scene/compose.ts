@@ -18,12 +18,10 @@ import { requiredAt } from '../../encoding.js';
 import { STREET_COLUMN_UNITS } from '../../world/street-camera.js';
 import { worldCoordinate, wrapPage } from '../../world/projection.js';
 import type { EntityKind } from '../../entities/kinds.js';
-import { drawSpans } from '../raster/sprite-spans.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import { Picture } from '../video-format.js';
+import { drawSpans } from '../sprites/renderer.js';
 import { writeText } from '../text-writer.js';
-import { fillPixels } from '../pixels.js';
-import { keepBackdrop, lineOffset, type VideoBuffers } from '../video-buffers.js';
+import { fillPixels, keepBackdrop, lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { paintHud } from './hud-paint.js';
 import { paintStreetLine } from './panorama.js';
 import type { SceneRenderer } from './renderer.js';
@@ -65,8 +63,11 @@ interface PlacedSprite {
 
 /**
  * The player's origin correction is taken whenever its drawn pose changes, and kept in between
- * (found by comparing recorded frames: it is not derived from the current pose). An empty slot
- * forgets the drawn pose, so the next frame takes it again.
+ * (found by comparing recorded frames: it is not derived from the current pose). It is taken when
+ * the picture is composed, because only then has this update's geometry said whether the player
+ * stands on the floor line; at the moment the pose is shown that is still last update's answer
+ * (taking it there changes 75 recorded presents). An empty slot forgets the drawn pose, so the
+ * next frame takes it again.
  */
 function playerOriginCorrection(renderer: SceneRenderer, player: Entity, empty: boolean): number {
   const origin = renderer.playerOrigin;
@@ -289,7 +290,7 @@ function drawSprites(
 
 /** The screen's text over the background, in the stage's background colour. */
 function paintShownText(renderer: SceneRenderer, buffers: VideoBuffers): void {
-  const picture = { width: Picture.Width, height: Picture.Height, pixels: buffers.video };
+  const picture = { width: Screen.width, height: Screen.height, pixels: buffers.video };
 
   for (const { column, row, text, colour } of renderer.backdrop.texts) {
     writeText(
@@ -307,7 +308,7 @@ function paintShownText(renderer: SceneRenderer, buffers: VideoBuffers): void {
 
 /** Fill the picture's lines from `top` up to `bottom` with one colour. */
 function fillLines(buffers: VideoBuffers, top: number, bottom: number, colour: number): void {
-  fillPixels(buffers.video, lineOffset(top), (bottom - top) * Picture.Width, colour);
+  fillPixels(buffers.video, lineOffset(top), (bottom - top) * Screen.width, colour);
 }
 
 /** The street's rows: its panorama over the backdrop, or the stage's plain background without a street. */
@@ -315,19 +316,19 @@ function paintStreet(renderer: SceneRenderer, buffers: VideoBuffers): void {
   const { street } = renderer;
 
   if (street === undefined) {
-    fillLines(buffers, Screen.street.top, Picture.Height, renderer.backgroundColor);
+    fillLines(buffers, Screen.street.top, Screen.height, renderer.backgroundColor);
 
     return;
   }
 
-  for (let line = Screen.street.top; line < Picture.Height; line++) {
+  for (let line = Screen.street.top; line < Screen.height; line++) {
     paintStreetLine(
       street,
       renderer.parts.camera.viewportLeftUnits,
       buffers,
       line,
       0,
-      Picture.Width,
+      Screen.width,
     );
   }
 }

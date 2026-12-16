@@ -1,7 +1,5 @@
 import { Screen } from '../screen.js';
-import { copyPixels } from '../pixels.js';
-import { lineOffset, type VideoBuffers } from '../video-buffers.js';
-import { TileGrid } from '../video-format.js';
+import { copyPixels, lineOffset, type VideoBuffers } from '../video-buffers.js';
 import streetArt, { type CompiledStreet } from './compiled-street-art.js';
 
 /** A rectangle of a panorama that a checkpoint redraws. */
@@ -13,7 +11,7 @@ interface PicturePatch {
   readonly pixels: Uint8Array;
 }
 
-const COLUMN_PIXELS = TileGrid.PixelTileWidth;
+const COLUMN_PIXELS = Screen.tileSize;
 /**
  * The camera can scroll one column past the artwork: Encounter 5 played from the opening earns its
  * second checkpoint after the last drawn column, releases the scroll gate and shows column 233
@@ -159,7 +157,7 @@ export function paintStreetLine(
   copyPixels(buffers.backdrop, buffers.video, row + left, row + left, right - left);
 
   // Pixels before the entry's first column are not the street's yet.
-  let x = Math.min(right, Math.max(left, firstColumn * TileGrid.PixelTileWidth - viewportLeft));
+  let x = Math.min(right, Math.max(left, firstColumn * Screen.tileSize - viewportLeft));
   const raster = panorama.raster();
   const source = (line - Screen.street.top) * panorama.width;
 

@@ -21,7 +21,7 @@ export interface GameArtwork {
 }
 
 /** Where one picture's pixels are in the blob of a built module, and its size. */
-export interface PictureEntry {
+interface PictureEntry {
   readonly width: number;
   readonly height: number;
   /** The first pixel's place in `data`. */
@@ -29,7 +29,7 @@ export interface PictureEntry {
 }
 
 /** What the build emits for a set of pictures (tools/picture-pack.mjs): one blob and where to find things in it. */
-export interface BuiltPictures {
+interface BuiltPictures {
   readonly data: Uint8Array;
 }
 

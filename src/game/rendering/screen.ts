@@ -11,7 +11,7 @@ import { UNITS_PER_COLUMN } from '../world/projection.js';
  */
 
 /** A rectangle in scene columns and picture lines; `right` and `bottom` are exclusive. */
-export interface Region {
+interface Region {
   readonly left: number;
   readonly right: number;
   readonly top: number;
@@ -42,6 +42,9 @@ const bounds: Region = {
   bottom: HEIGHT,
 };
 
+/** What a frame shows: the game picture, or the monochrome publisher splash. */
+export type Presentation = 'picture' | 'splash';
+
 /** The picture's pixels across the given world units: the one factor from the world to the picture. */
 export function unitsToPicture(units: number): number {
   return (units * PIXELS_PER_COLUMN) / UNITS_PER_COLUMN;
@@ -60,6 +63,8 @@ export const Screen = {
   tileSize: TILE_SIZE,
   tileColumns: WIDTH / TILE_SIZE,
   tileRows: HEIGHT / TILE_SIZE,
+  /** Scene columns across one tile. */
+  sceneTileWidth: TILE_SIZE / PIXELS_PER_COLUMN,
   /** The last picture line. */
   lastLine: HEIGHT - 1,
   /**

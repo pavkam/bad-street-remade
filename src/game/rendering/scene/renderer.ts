@@ -25,7 +25,7 @@ const PLAYER_ORIGIN_CORRECTION = 6;
  * reads, and the sprite painter. The sprite painter is built after it (it holds it), so it arrives
  * as a getter.
  */
-export interface SceneRendererParts {
+interface SceneRendererParts {
   readonly camera: Pick<StreetCamera, 'viewportLeftUnits'>;
   readonly entities: Pick<EntityPool, 'items'>;
   readonly spriteRenderer: Pick<SpriteRenderer, 'paintSprite'>;

@@ -8,7 +8,7 @@ import type { PlayerSession } from '../../session/players.js';
 import type { StageDirector } from '../../world/stage.js';
 
 /** What the background reads of the game: the camera, the scrolling actors, the renderer's response counters and the stage. */
-export interface BackgroundWorldContext {
+interface BackgroundWorldContext {
   readonly camera: Pick<StreetCamera, 'advance' | 'worldColumn'>;
   readonly motion: Pick<EntityMotion, 'scrollActorsLeft'>;
   readonly renderer: Pick<SceneRenderer, 'street'>;

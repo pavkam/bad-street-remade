@@ -2,7 +2,7 @@
 // from the panel's values (HudShown): the lines of text the panel shows written in order, then its
 // bars, then what stands on the unassigned indicator for a player who has no panel. The game paints
 // the panel from the values directly; this is the planes' view of them, for the pins made on planes.
-import { TileGrid } from '../../../dist/game/rendering/video-format.js';
+import { Screen } from '../../../dist/game/rendering/screen.js';
 import { characterTile, fontTiles, GlyphTile, numberText } from '../../../dist/game/ui/font.js';
 import { placesOf } from '../../../dist/game/session/score-value.js';
 import {
@@ -17,12 +17,12 @@ import {
 /** The ink numbers of the planes' cells: the text's, the plain one and the bars'; the clock's dark one is the scene's background. */
 const hudInk = { blank: 1, text: 7, depleted: 10, filled: 13 };
 const SCENE_BACKGROUND = 6;
-const CELL_COUNT = (hudLayout.unassignedIndicator.row + 2) * TileGrid.Columns;
+const CELL_COUNT = (hudLayout.unassignedIndicator.row + 2) * Screen.tileColumns;
 
 /** The index of a glyph cell in the planes, row by row. */
-export const cellOf = ({ column, row }) => row * TileGrid.Columns + column;
+export const cellOf = ({ column, row }) => row * Screen.tileColumns + column;
 /** The cells of the status panel's rows. */
-export const PANEL_CELLS = PANEL_ROWS * TileGrid.Columns;
+export const PANEL_CELLS = PANEL_ROWS * Screen.tileColumns;
 const numberTiles = (value, cells) => fontTiles(numberText(value, cells));
 const blanks = (count) => Array.from({ length: count }, () => GlyphTile.blank);
 
@@ -51,7 +51,7 @@ function lines(shown) {
   const line = (cell, tiles, ink) => result.push({ cell, tiles, ink });
 
   for (let row = 0; row < PANEL_ROWS; row++) {
-    line(row * TileGrid.Columns, blanks(TileGrid.Columns), hudInk.blank);
+    line(row * Screen.tileColumns, blanks(Screen.tileColumns), hudInk.blank);
   }
 
   if (shown.labelsBuilt) {

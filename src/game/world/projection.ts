@@ -28,11 +28,6 @@ export const WORLD_WIDTH = 512;
 /** A page, and every position and row measured on it, wraps around after this many units. */
 export const PAGE_WIDTH = 256;
 
-/** Scene columns from world units. */
-export function toColumns(units: number): number {
-  return units / UNITS_PER_COLUMN;
-}
-
 /**
  * A quantity reduced to the page, also for negative values: the one wrap that every sum of positions,
  * offsets, extent edges and rows goes through, so a sum past either edge comes back on the page.

@@ -3,7 +3,7 @@ import { fontTiles } from '../ui/font.js';
 import type { IndexedBitmap } from '../../resources.js';
 
 /** The colours of a run of text: its glyphs' set pixels, and what fills the cell around them. */
-export interface TextInk {
+interface TextInk {
   readonly foreground: number;
   readonly background: number;
 }

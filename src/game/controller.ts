@@ -13,7 +13,7 @@ import type { Street } from './streets/street.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
-import type { Presentation } from './rendering/video-format.js';
+import type { Presentation } from './rendering/screen.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
