@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 // Frames of recorded tapes where the whole-frame composition (src/game/rendering/scene/compose.ts) shows
 // another picture than the original. The picture of every other presented frame of every tape, in both
 // profiles, is the one the original shows (the 64,332-present study in tests/prototypes/full-redraw).
@@ -12,6 +14,11 @@
 // contains a listed frame, and say which exception they used; the state, the random draws, the sounds
 // and every other interval of the tape are compared with the original as before. An exception whose
 // interval no longer differs from the original is an error, so a listed frame cannot go stale.
+const GAUGE_RULE = 'enemy-gauge-shows-now';
+
+/** Our picture of every interval holding a gauge frame: tape, then the interval's last stage frame. */
+const gaugePins = JSON.parse(readFileSync(new URL('./gauge-pins.json', import.meta.url), 'utf8'));
+
 export const compositionExceptions = [
   {
     tape: 'death-6-cp1',
@@ -29,242 +36,85 @@ export const compositionExceptions = [
       'a doubled sprite line on the last row of a repaint rectangle is painted off screen and shows ' +
       "only after a later scroll: three frames of the player's lines, 262 to 286 pixels",
   },
-  // Approved by Alex on 2026-12-16: the enemy's gauge shows the right value at once (the original's
-  // repaint boxes left it lagging). 469 presents differ from the build before the change, listed by tape and
-  // stage frame as the full-redraw oracle and the candidate tapes find them.
-  {
-    tape: 'clear-10',
-    frames: [119, 152],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 2 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'clear-4',
-    frames: [649, 650, 1045, 1046],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 4 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'clear-5',
-    frames: [1159, 1347],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 2 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'clear-6',
-    frames: [
-      279, 280, 423, 424, 451, 452, 710, 711, 712, 713, 714, 715, 716, 717, 718, 719, 767, 908, 909,
-      910, 911, 912, 913, 914, 915, 916, 917,
-    ],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 27 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'clear-7',
-    frames: [
-      32, 111, 191, 223, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 507, 659, 707,
-      951,
-    ],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 20 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'clear-8',
-    frames: [
-      212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 288, 289, 1367, 1368, 1424, 1425,
-      1476, 1477,
-    ],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 20 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'clear-9',
-    frames: [
-      151, 152, 187, 188, 198, 199, 207, 208, 209, 210, 211, 212, 213, 246, 247, 354, 355, 714, 715,
-      772, 773, 774, 775, 776, 777, 778, 1282, 1283, 3169, 3170, 3171, 3172, 3173, 3174, 3175, 3306,
-      3307, 3308, 3309, 3310, 3311, 3312,
-    ],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 42 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'death-10-cp2',
-    frames: [119, 152],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 2 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'death-6-cp1',
-    frames: [279, 280],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 2 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'death-8-deep',
-    frames: [330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 541, 614, 615, 761, 762],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 17 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'death-9-deep',
-    frames: [
-      151, 152, 187, 188, 198, 199, 207, 208, 209, 210, 211, 212, 213, 246, 247, 354, 355, 714, 715,
-      772, 773, 774, 775, 776, 777, 778, 1274, 1275,
-    ],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 28 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'ending-1',
-    frames: [
-      96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 189, 190, 191, 192, 193, 194, 195, 196, 197,
-      198, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 561, 562, 563, 564, 565, 566, 567, 568,
-      569, 570, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 702, 778, 779, 780, 781, 782, 783,
-      784, 785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795,
-    ],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 69 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'ending-10',
-    frames: [249],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 1 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'ending-3',
-    frames: [
-      351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369,
-      370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388,
-      389, 390, 391, 392, 393, 394, 395, 396, 397, 780, 781, 882, 883, 961, 962, 963, 964, 965, 966,
-      967, 968, 969, 970, 971, 972,
-    ],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 63 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'ending-4',
-    frames: [138, 139, 149, 150, 161, 162, 281, 282],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 8 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'ending-5',
-    frames: [
-      113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 179, 180, 181, 182, 183, 184, 185, 186,
-      187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 300, 301, 302, 303, 304, 305, 306, 307, 308,
-      309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327,
-      328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346,
-      347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365,
-      366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384,
-      385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 427,
-    ],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 133 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'ending-6',
-    frames: [95, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 11 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'ending-7',
-    frames: [455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 12 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'ending-9',
-    frames: [113, 114],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 2 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'karate-followup',
-    frames: [130],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 1 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'opening-10',
-    frames: [124],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 1 stage frames, a few segments of the gauge each',
-  },
-  {
-    tape: 'victory',
-    frames: [555],
-    rule: 'enemy-gauge-shows-now',
-    approved: '2026-12-16',
-    summary:
-      "the enemy's stamina gauge shows its value at once; the original keeps the segments of an earlier value " +
-      'until a later repaint rectangle covers them: 1 stage frames, a few segments of the gauge each',
-  },
 ];
+
+// Approved by Alex on 2026-12-16: the enemy's stamina gauge shows its value at once (the original's repaint
+// boxes left segments of an earlier value on screen until a later rectangle covered them). Per tape, the stage
+// frames whose present differs from the build before the change, found by the full-redraw oracle and by
+// recording every tape of the candidate gate: 468 stage frames (469 presents; one frame presents twice). Every
+// differing pixel of every one of them lies in the gauge's ten segments. The original's pictures of the intervals holding them are not compared; our
+// own are pinned in gauge-pins.json (the interval digests, by tape and last stage frame of the interval).
+const gaugeFrames = {
+  'clear-10': [119, 152],
+  'clear-4': [649, 650, 1045, 1046],
+  'clear-5': [1159, 1347],
+  'clear-6': [
+    279, 280, 423, 424, 451, 452, 710, 711, 712, 713, 714, 715, 716, 717, 718, 719, 767, 908, 909,
+    910, 911, 912, 913, 914, 915, 916, 917,
+  ],
+  'clear-7': [
+    32, 111, 191, 223, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 507, 659, 707,
+    951,
+  ],
+  'clear-8': [
+    212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 288, 289, 1367, 1368, 1424, 1425,
+    1476, 1477,
+  ],
+  'clear-9': [
+    151, 152, 187, 188, 198, 199, 207, 208, 209, 210, 211, 212, 213, 246, 247, 354, 355, 714, 715,
+    772, 773, 774, 775, 776, 777, 778, 1282, 1283, 3169, 3170, 3171, 3172, 3173, 3174, 3175, 3306,
+    3307, 3308, 3309, 3310, 3311, 3312,
+  ],
+  'death-10-cp2': [119, 152],
+  'death-6-cp1': [279, 280],
+  'death-8-deep': [
+    330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 541, 614, 615, 761, 762,
+  ],
+  'death-9-deep': [
+    151, 152, 187, 188, 198, 199, 207, 208, 209, 210, 211, 212, 213, 246, 247, 354, 355, 714, 715,
+    772, 773, 774, 775, 776, 777, 778, 1274, 1275,
+  ],
+  'ending-1': [
+    96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198,
+    345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 561, 562, 563, 564, 565, 566, 567, 568, 569,
+    570, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 702, 778, 779, 780, 781, 782, 783, 784,
+    785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795,
+  ],
+  'ending-10': [249],
+  'ending-3': [
+    351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369,
+    370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388,
+    389, 390, 391, 392, 393, 394, 395, 396, 397, 780, 781, 882, 883, 961, 962, 963, 964, 965, 966,
+    967, 968, 969, 970, 971, 972,
+  ],
+  'ending-4': [138, 139, 149, 150, 161, 162, 281, 282],
+  'ending-5': [
+    113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 179, 180, 181, 182, 183, 184, 185, 186,
+    187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 300, 301, 302, 303, 304, 305, 306, 307, 308,
+    309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327,
+    328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346,
+    347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365,
+    366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384,
+    385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 427,
+  ],
+  'ending-6': [95, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152],
+  'ending-7': [455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466],
+  'ending-9': [113, 114],
+  'karate-followup': [130],
+  'opening-10': [124],
+  victory: [555],
+};
+
+compositionExceptions.push(
+  ...Object.entries(gaugeFrames).map(([tape, frames]) => ({
+    tape,
+    frames,
+    rule: GAUGE_RULE,
+    approved: '2026-12-16',
+    summary:
+      "the enemy's stamina gauge shows its value at once, not the segments of an earlier value",
+  })),
+);
 
 /**
  * Compare the picture digests of one interval of a tape with the original's. An interval holding a
@@ -274,10 +124,9 @@ export const compositionExceptions = [
  * strict assert.
  */
 export function assertPictures(assert, tape, first, actual, dos, label) {
-  const exception = compositionExceptions.find(
-    (entry) =>
-      entry.tape === tape && entry.frames.some((frame) => frame >= first && frame <= actual.frame),
-  );
+  const holds = (entry) =>
+    entry.tape === tape && entry.frames.some((frame) => frame >= first && frame <= actual.frame);
+  const exception = compositionExceptions.find(holds);
 
   if (!exception) {
     assert.equal(actual.pixels, dos.pixels, `${label}: gameplay pixels`);
@@ -290,6 +139,19 @@ export function assertPictures(assert, tape, first, actual, dos, label) {
 
   assert.notEqual(actual.pixels, dos.pixels, stale);
   assert.notEqual(actual.presentations, dos.presentations, stale);
+
+  // Where the gauge shows its value at once, the picture we show is pinned instead.
+  if (compositionExceptions.some((entry) => entry.rule === GAUGE_RULE && holds(entry))) {
+    const pinned = gaugePins[tape]?.[actual.frame];
+
+    assert.ok(pinned, `${label}: no pinned picture of this interval (gauge-pins.json)`);
+    assert.equal(actual.pixels, pinned.pixels, `${label}: gameplay pixels (pinned)`);
+    assert.equal(
+      actual.presentations,
+      pinned.presentations,
+      `${label}: video presentations (pinned)`,
+    );
+  }
 
   return exception;
 }
