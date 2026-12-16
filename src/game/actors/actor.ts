@@ -1,4 +1,4 @@
-import { requiredNamed } from '../encoding.js';
+import { requiredNamed } from '../required.js';
 import { ActorSize, isSize, type RoomRequest } from '../entities/street-room.js';
 import type { InteractionId } from './interactions.js';
 import { poseOf } from './pose-ref.js';

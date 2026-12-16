@@ -50,7 +50,7 @@ function overlapsAsRecorded(attacker, target, reach) {
 }
 
 test('the hit test in world units agrees with the original byte arithmetic', () => {
-  const game = new GameComponents(() => 0);
+  const game = new GameComponents({ randomInteger: () => 0 });
   const [attacker, target] = game.entities.items;
   const player = actorPoses[EntityKind.Player].poses;
   const attackerPoses = [
@@ -155,7 +155,7 @@ function outcomes(game, bodies) {
 }
 
 test('vertical hit reach near the top and bottom of the picture, as it is today', () => {
-  const game = new GameComponents(() => 0);
+  const game = new GameComponents({ randomInteger: () => 0 });
   const player = actorPoses[EntityKind.Player].poses;
   const bodies = [player.Ready, player.StrikeRecoil, actorPoses[EntityKind.Mafioso].poses.WalkWide];
   const results = outcomes(game, bodies);

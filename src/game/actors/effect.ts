@@ -2,7 +2,7 @@ import { GameParameters } from '../parameters.js';
 import { RECOVERY_MOVES } from './shared/recovery-moves.js';
 import { linkedOf } from '../entities/pool.js';
 import { FLYING_PIECE_DROPS } from '../world/playfield.js';
-import { requiredAt } from '../encoding.js';
+import { requiredAt } from '../required.js';
 import { wrapPage } from '../world/projection.js';
 import { Actor, type ActorSequence, type BehaviorFactory } from './actor.js';
 import { BoundaryMode, headingOf } from '../entities/motion-rules.js';

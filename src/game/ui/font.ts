@@ -1,5 +1,3 @@
-import { DECIMAL_BASE } from '../encoding.js';
-
 /**
  * The screen font. Text is a run of tile codes, one per 8 × 8 cell, and each code selects a glyph. `assets/graphics/font.png` holds the drawn glyphs (digits, the question mark and the
  * times sign, capitals, the copyright sign and the score label's end) packed one after another, 16
@@ -110,6 +108,9 @@ export function characterTile(character: string): number {
 
   return character.charCodeAt(0) - ASCII_TILE_OFFSET;
 }
+
+/** The base of the digits a number is shown in: the score, the stage counter and the clock. */
+export const DECIMAL_BASE = 10;
 
 /** A whole number as text in `cells` places: right-aligned, blank-padded, keeping only its last `cells` digits. */
 export function numberText(value: number, cells: number): string {

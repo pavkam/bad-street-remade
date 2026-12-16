@@ -250,7 +250,7 @@ export function traceBehavior({
   detailed = false,
 }) {
   let draws = 0;
-  const game = new GameComponents(random ?? ((limit) => (++draws * 37) % limit));
+  const game = new GameComponents({ randomInteger: random ?? ((limit) => (++draws * 37) % limit) });
 
   game.session.mode = { kind: 'players', count: 1 };
   game.session.activePlayerOrdinal = 1;

@@ -6,7 +6,9 @@ import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
 
 export function actorFixture(preset, random) {
   let randomCalls = 0;
-  const game = new GameComponents(random ?? ((limit) => (++randomCalls * 37) % limit));
+  const game = new GameComponents({
+    randomInteger: random ?? ((limit) => (++randomCalls * 37) % limit),
+  });
 
   game.session.mode = { kind: 'players', count: 1 };
   game.session.activePlayerOrdinal = 1;

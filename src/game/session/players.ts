@@ -1,4 +1,4 @@
-import { DECIMAL_BASE } from '../encoding.js';
+import { DECIMAL_BASE } from '../ui/font.js';
 
 import type { EntityPool } from '../entities/pool.js';
 import { restartAt, type Street, streetById } from '../streets/street.js';

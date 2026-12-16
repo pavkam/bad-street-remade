@@ -609,7 +609,9 @@ function spawnScenarios(oldBuild) {
           list.push({
             id: spawnId(presetName, behavior, kill, [hold, playerX], street),
             run(build, keepRows) {
-              const game = new build.GameComponents(() => 0);
+              // Older builds take the random numbers as the first argument, newer ones as the option of that name.
+              const random = Object.assign(() => 0, { randomInteger: () => 0 });
+              const game = new build.GameComponents(random);
 
               // Builds before the spawner was named have it as entityAssets, and spawn as initializeEntityFromDescriptor.
               const spawner = game.spawner ?? game.entityAssets;

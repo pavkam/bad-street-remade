@@ -1,4 +1,4 @@
-import { DECIMAL_BASE } from '../encoding.js';
+import { DECIMAL_BASE } from '../ui/font.js';
 import { GameParameters } from '../parameters.js';
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { PlayerSession } from './players.js';

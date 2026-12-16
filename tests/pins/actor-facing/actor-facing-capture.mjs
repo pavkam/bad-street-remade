@@ -30,7 +30,7 @@ const FACINGS = [Facing.Left, Facing.Right];
  * per mode. The comparison is a table recorded from the code before the facing rules were moved.
  */
 export function captureActorFacing() {
-  const game = new GameComponents(() => 0);
+  const game = new GameComponents({ randomInteger: () => 0 });
 
   game.session.mode = { kind: 'players', count: 1 };
   game.session.activePlayerOrdinal = 1;
