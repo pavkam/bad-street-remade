@@ -21,7 +21,6 @@ const PLAYED_BY = {
   // The arms' swing is played by the arms' own entity.
   'gorilla/moves': { swingArms: [K.GorillaAttack], '*': [K.Gorilla] },
   'gorilla/attack-moves': [K.GorillaAttack],
-  'bulldog/moves': [K.Bulldog],
   'karate/moves': [K.KarateGuy],
   'karate/hands-moves': [K.KarateHands],
   'fatty/moves': [K.Fatty],

@@ -1,6 +1,10 @@
 import type { ActorKind } from './kinds.js';
-import { type ActorSheets, sharedPoses } from './sheets.js';
+import type { ActorSheets } from './family-tables.js';
+import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { Pose, PoseRef } from './shared/pose-sheet.js';
+
+/** The poses that belong to no kind: any actor may show them. */
+const sharedPoses: ReadonlySet<Pose> = new Set(Object.values(fightCloudSheet.poses));
 
 /**
  * The pose a step shows on an actor wearing the sheet of `kind`: a pose object is shown as it

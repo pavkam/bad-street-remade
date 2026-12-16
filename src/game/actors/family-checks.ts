@@ -3,13 +3,13 @@ import { ActorKind } from './kinds.js';
 import { RULE_GRID_UNITS } from '../playfield/coordinates.js';
 import { SIZE_MEASURES } from '../playfield/actor-size.js';
 import { CombatantActor } from './combatant.js';
-import { type ActorSheets, spriteFiles } from './sheets.js';
+import { actorPoses, spriteFiles } from './sheets.js';
 import type { Pose } from './shared/pose-sheet.js';
 import score from '../audio/compiled-score.js';
 import { CUE_PRIORITIES, SoundCueId } from '../audio/sound-cues.js';
 import type { InteractionId } from './interactions.js';
 import type { ActorFamily, FamilyKind } from './families.js';
-import { sheetsOf } from './family-tables.js';
+import { type ActorSheets, sheetsOf } from './family-tables.js';
 
 /** The parts a fighter's shared reactions and walks show, which its sheet declares as reaction roles. */
 const FIGHTER_ROLES = ['stance', 'walkSecond', 'walkThird', 'recoil', 'grounded', 'reel'] as const;
@@ -167,6 +167,9 @@ function kindsOf(kinds: Readonly<Record<ActorKind, FamilyKind>>): string {
   return Object.keys(kinds).join(', ');
 }
 
+/** The sheets of the shipped game, whose pictures the build reads (and refuses a pose without one). */
+const shippedSheets: ReadonlySet<unknown> = new Set(Object.values(actorPoses));
+
 /**
  * The pictures a family brings are exactly the ones its own sheets name: a pose whose picture is
  * missing, a picture no pose names, and a name a shipped picture already has are errors that say
@@ -177,8 +180,9 @@ function checkPictures(
   pictures: Readonly<Record<string, IndexedBitmap>>,
 ): void {
   const named = new Map<string, string>();
+  const brought = Object.values(kinds).filter(({ poses }) => !shippedSheets.has(poses));
 
-  for (const { poses } of Object.values(kinds)) {
+  for (const { poses } of brought) {
     for (const { image } of Object.values<{ image: string | undefined }>(poses?.poses ?? {})) {
       if (image !== undefined) {
         named.set(image, poses?.folder ?? '');
@@ -186,7 +190,7 @@ function checkPictures(
     }
   }
 
-  for (const { size, poses } of Object.values(kinds)) {
+  for (const { size, poses } of brought) {
     for (const [name, { image, drawn }] of Object.entries<Pose>(poses?.poses ?? {})) {
       if (image !== undefined && drawn.width > SIZE_MEASURES[size].width) {
         throw new RangeError(

@@ -1,8 +1,7 @@
 import type { ActorSize } from '../playfield/actor-size.js';
 import type { ActorSpawn } from './entry.js';
 import type { ActorKind } from './kinds.js';
-import { actorPoses, type ActorSheets, SHIPPED_SHEETS } from './sheets.js';
-import type { PoseSheet } from './shared/pose-sheet.js';
+import type { Pose, PoseSheet } from './shared/pose-sheet.js';
 import type { FamilyCue } from '../audio/cue-book.js';
 import type { ScoreInstruments } from '../audio/score.js';
 import {
@@ -47,31 +46,25 @@ export function soundsOf(families: readonly ActorFamily[]): {
   };
 }
 
-/**
- * The pose sheet of every kind of `families`, by kind, and which kind each pose belongs to: the
- * shipped sheets (the same objects as ever) and the sheets the families' kinds bring.
- */
+/** The pose sheet of every kind a game has, and which kind each pose belongs to. */
+export interface ActorSheets {
+  readonly poses: Readonly<Record<ActorKind, PoseSheet<string>>>;
+  readonly sheetOfPose: ReadonlyMap<Pose, ActorKind>;
+}
+
+/** The sheets the kinds of `families` bring, by kind. */
 export function sheetsOf(families: readonly ActorFamily[]): ActorSheets {
-  const brought = families.flatMap(({ kinds }) =>
+  const sheets = families.flatMap(({ kinds }) =>
     Object.entries(kinds).flatMap(([kind, { poses }]) =>
       poses === undefined ? [] : [[kind, poses] as const],
     ),
   );
 
-  if (brought.length === 0) {
-    return SHIPPED_SHEETS;
-  }
-
-  const poses: Record<ActorKind, PoseSheet<string>> = {
-    ...actorPoses,
-    ...Object.fromEntries(brought),
-  };
-
   return {
-    poses,
+    poses: Object.fromEntries(sheets),
     sheetOfPose: new Map(
-      Object.entries(poses).flatMap(([kind, sheet]) =>
-        Object.values(sheet.poses).map((pose) => [pose, kind] as const),
+      sheets.flatMap(([kind, sheet]) =>
+        Object.values<Pose>(sheet.poses).map((pose) => [pose, kind] as const),
       ),
     ),
   };

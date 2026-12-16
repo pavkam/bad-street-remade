@@ -16,7 +16,6 @@ const RECORDED_THRESHOLDS = {
   scalper: { playerEncounter: { skipBombPercent: 150 } },
   gorilla: { boundaryApproach: { jumpAgainPercent: 100 } },
   karate: { nearAttack: { rollInsteadPercent: 190 } },
-  bulldog: { nearAttack: { skipBarkPercent: 50 } },
   granny: { rewardCheck: { showOffPercent: 198 } },
   'basket-baller': { patrol: { throwAtOncePercent: 20 } },
 };
@@ -35,7 +34,7 @@ test('every percent is the draw threshold it replaced', async () => {
     }
   }
 
-  assert.equal(checked, 12);
+  assert.equal(checked, 11);
 });
 
 test('chance(percent) is the draw being at least 200 - 2 * percent, one draw each', () => {

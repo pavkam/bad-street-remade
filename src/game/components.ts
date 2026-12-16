@@ -7,7 +7,7 @@ import type { ActorSpawn } from './actors/entry.js';
 import { GameInput, GameKeyboard } from './input.js';
 import { CueBook } from './audio/cue-book.js';
 import { ScorePlayer } from './audio/score-player.js';
-import { INITIAL_POSE } from './actors/sheets.js';
+import { INITIAL_POSE } from './actors/player/poses.js';
 import { Slots } from './playfield/slots.js';
 import { ActorSpawner } from './actors/spawner.js';
 import { ActorScheduler } from './actors/scheduler.js';

@@ -1,12 +1,11 @@
 import { GameParameters } from '../../parameters.js';
-import { actorPoses } from '../sheets.js';
+import { sheet as playerSheet } from '../player/poses.js';
 import { fightCloudSheet } from './fight-cloud.js';
-import { ActorKind } from '../kinds.js';
 import { ActorSize } from '../../playfield/actor-size.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from './frames.js';
 
-const player = actorPoses[ActorKind.Player].poses;
+const player = playerSheet.poses;
 const fightCloud = fightCloudSheet.poses;
 
 /** The sizes the reactions swap to; `'previous'` swaps back to the size and place before. */

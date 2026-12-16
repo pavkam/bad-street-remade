@@ -7,7 +7,7 @@ import type { FamilySounds } from '../audio/cue-book.js';
 import type { HitDefinition, InteractionId } from './interactions.js';
 import type { ActorClass } from './registry.js';
 import { basketBaller } from './basket-baller/basket-baller.js';
-import { bulldog } from './bulldog/bulldog.js';
+import { bulldog } from './bulldog.js';
 import { fatty } from './fatty/fatty.js';
 import { gorilla } from './gorilla/gorilla.js';
 import { granny } from './granny/granny.js';

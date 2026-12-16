@@ -1,7 +1,8 @@
 import { hasActed, heldWidth, PLAYER_SLOT, type Slot, type Slots } from '../playfield/slots.js';
 import { ActorSize, isSize } from '../playfield/actor-size.js';
 import { Facing } from '../playfield/motion-rules.js';
-import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
+import { INITIAL_POSE } from '../actors/player/poses.js';
+import type { Pose } from '../actors/shared/pose-sheet.js';
 import { worldCoordinate, wrapPage } from '../playfield/coordinates.js';
 import type { ActorKind } from '../actors/kinds.js';
 import type { IndexedBitmap } from '../../resources.js';

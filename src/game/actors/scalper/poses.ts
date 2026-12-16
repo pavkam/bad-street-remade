@@ -1,4 +1,3 @@
-import { ActorKind } from '../kinds.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
@@ -46,8 +45,3 @@ export const invisibleSheet = poseSheet(
   },
   { stance: 'WalkUpright', walkSecond: 'WalkWide', walkThird: 'WalkForward', openCoat: 'OpenCoat' },
 );
-
-export const poses = {
-  [ActorKind.Scalper]: sheet,
-  [ActorKind.InvisibleScalper]: invisibleSheet,
-};

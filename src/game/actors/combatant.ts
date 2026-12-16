@@ -23,7 +23,7 @@ import {
   sameIdentity,
 } from './action.js';
 import { type HoldState, Interruption, partnerOf } from '../playfield/slots.js';
-import type { Pose } from './sheets.js';
+import type { Pose } from './shared/pose-sheet.js';
 import { BoundaryMode, Facing } from '../playfield/motion-rules.js';
 import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../playfield/landmarks.js';
 import {

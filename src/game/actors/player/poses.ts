@@ -1,4 +1,3 @@
-import { ActorKind } from '../kinds.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The Player's poses. */
@@ -52,6 +51,5 @@ export const sheet = poseSheet(
   { common: { anchor: 36 } },
 );
 
-export const poses = {
-  [ActorKind.Player]: sheet,
-};
+/** What a new actor shows before any pose is selected for it. */
+export const INITIAL_POSE = sheet.poses.WalkWide;

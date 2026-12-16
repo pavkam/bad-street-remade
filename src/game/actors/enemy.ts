@@ -45,8 +45,8 @@ interface EnemyParts<Poses extends string, Hits extends string, Cues extends str
 }
 
 /**
- * What one kind of actor is, stated once. A small enemy writes its poses here; a larger one keeps
- * them in its own `poses.ts` and hands the sheet over.
+ * What one kind of actor is, stated once. An enemy of a game writes its poses here; a
+ * shipped one builds its sheet above its class, which names the poses, and hands it over.
  */
 interface KindDeclaration<Poses extends string, Hits extends string, Cues extends string> {
   /**
@@ -142,7 +142,6 @@ function kindOf<Poses extends string, Hits extends string, Cues extends string>(
   const hitNames = Object.keys(declaration.hits ?? {}) as Hits[];
   const cueNames = Object.keys(declaration.sounds ?? {}) as Cues[];
   const cueOf = (cue: Cues): string => `${name}-${cue}`;
-  // A sheet handed over is read statically (sheets.ts); drafts become the kind's own sheet.
   const sheet = isSheet(poses)
     ? poses
     : poseSheet(name, poses, declaration.reactions, {
@@ -165,7 +164,7 @@ function kindOf<Poses extends string, Hits extends string, Cues extends string>(
     kind: {
       actor,
       size: declaration.size ?? ActorSize.Ordinary,
-      ...(isSheet(poses) ? {} : { poses: sheet }),
+      poses: sheet,
     },
     hits: declaration.hits ?? {},
     cues:

@@ -1,4 +1,3 @@
-import { ActorKind } from '../kinds.js';
 import { Band, body, Span, UNTOUCHABLE } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
@@ -45,8 +44,3 @@ export const handsSheet = poseSheet('karate-hands', {
     bottomInset: 4,
   },
 });
-
-export const poses = {
-  [ActorKind.KarateGuy]: sheet,
-  [ActorKind.KarateHands]: handsSheet,
-};

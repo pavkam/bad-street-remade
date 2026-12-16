@@ -1,5 +1,5 @@
 import { basketBaller } from '../game/actors/basket-baller/basket-baller.js';
-import { bulldog } from '../game/actors/bulldog/bulldog.js';
+import { bulldog } from '../game/actors/bulldog.js';
 import { fatty } from '../game/actors/fatty/fatty.js';
 import { granny } from '../game/actors/granny/granny.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';

@@ -14,9 +14,8 @@ import type { PlayerScore } from '../score.js';
 import type { PlayerSession } from '../players.js';
 import type { ActorRoster } from './registry.js';
 import type { PurseBonus } from './granny/purse-bonus.js';
-import type { RoleDefinition } from './family-tables.js';
+import type { ActorSheets, RoleDefinition } from './family-tables.js';
 import type { InteractionDefinition, InteractionId } from './interactions.js';
-import type { ActorSheets } from './sheets.js';
 
 /**
  * What actors of one kind share, one value for all of them, as in the original (which held each
