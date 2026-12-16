@@ -278,17 +278,11 @@ callback or table entry selects 3; the TypeScript writers likewise set None, Off
 
 ## GameActor.repeatWhileHeld and GameActor.attackHeld
 
-Removed in the base-class work (#597 step 1); both were methods of `game-actor.ts` that nothing calls.
-Trace: `repeatWhileHeld` repeated a behavior while the player's command was unchanged, `attackHeld`
-asked whether the attack button was in the command. No TypeScript caller (`git grep -nE "repeatWhileHeld|attackHeld" 1796537 -- src tests docs` finds only the two definitions), no behavior
-generator, move table or actor class of a family names them, and no original callback selects them (the
-original's repeat routines that the shipped behaviors use are `repeat` and `commandUnchanged`, which stay).
-Their only other reader was `ControlButton`, imported for `attackHeld`. The lifecycle pin
-(`tests/fixtures/actor-lifecycle.json`) is unchanged.
+Removed in ec9654c9 (#597 step 1): two methods of our own `game-actor.ts` that nothing called; the original's repeat routines the behaviors use stay. Restore with `git show ec9654c9^:src/game/actors/game-actor.ts`.
 
 ## Actor.createAnimation and Actor.transition
 
-Removed with the merge of `Actor`, `ActorWorld` and `GameActor` into one class (#597 step 5): the two abstract hooks that `Actor` declared and `GameActor` was the only class to implement (`createAnimation` returned `new BehaviorScript(behavior.create)`; `transition('refresh' | 'resume', services)` ran `refreshAction` or resumed the suspended action). Their bodies are now in `Actor.start`, `Actor.refresh` and `Actor.resume`, in the same order of effects. Trace: `git grep -nE "createAnimation|transition\(" 6ca55d3 -- src tests` finds the declarations in `actor.ts` and `game-actor.ts` and the two calls in `actor.ts` (`start`, `refresh`, `resume`); no family, scenario or test overrides or calls either (the trace adapter only lists the two names among the plumbing it leaves out of its digests). The class files `actor-world.ts` and `game-actor.ts` are gone; `git show 6ca55d3:src/game/actors/game-actor.ts` restores them.
+Removed in e21d3341 (#597 step 5): two abstract hooks of our own `Actor`, with one implementer; their bodies are `Actor.start`, `Actor.refresh` and `Actor.resume`, in the same order of effects. `git show 6ca55d3:src/game/actors/game-actor.ts` restores the classes.
 
 ## Stamina drain upper bound (`FIRST_NEGATIVE_HEALTH`, session)
 
@@ -453,9 +447,7 @@ Restore with `git show <parent of the commit adding this entry>:src/game/input/c
 
 ## `FrameState.Uninitialized` (#739)
 
-Removed from `src/game/entities/motion-rules.ts`: the constant `FrameState = { Uninitialized: 255 }`. Writer and reader trace (`rg FrameState` over `src`, `tests` and `tools` at the parent commit): no TypeScript writer stores it and no reader compares with it; no selector, callback table or recorded fixture names it (the entity record's frame bytes are `framePhase`, written with `FramePhase`, and `animationFrame`). It was a name for a byte of the original that the browser game never holds.
-
-Restore with `git show <parent of the commit adding this entry>:src/game/entities/motion-rules.ts`.
+Removed in a5b5be4f: a constant naming a byte (255) of the original that no TypeScript code wrote or read. Restore with `git show a5b5be4f^:src/game/entities/motion-rules.ts`.
 
 ## `MotionPhase.Inactive` and the idle byte values (#739)
 
@@ -641,7 +633,7 @@ Restore with `git show <the commit before this one>:src/game/actors/player/attac
 
 ## `framePhase` is the flag `poseChanged`
 
-Removed from `src/game/entities/motion-rules.ts`: `FramePhase = { Pending, Resolved }` and the entity's third value, "no phase yet" (the byte 255). The field is `Entity.poseChanged`: true while the selected pose has changed since the shown one was taken. Trace (`rg "framePhase|FramePhase"` at the parent commit): the only reader is `EntityFrames.updateEntitySpriteFrames` (`framePhase === Pending` copies the selected pose to the shown one), run once per update, followed at once by the settle that turns every pending phase into resolved (the two are now one method, `EntityFrames.showSelectedPoses`); the writers set Pending (a new selected pose, a changed facing, a height-lane artwork in `updateEntityFrameFromHeight`, a new entity from the pool's start or a shared-artwork allocation) or Resolved (the settle, a new actor's reset). Nothing reads 255: it differed from Resolved only for an actor that had selected no pose yet. The entity adapter (`tests/adapters/recorded/recorded-entity.mjs`) records a changed pose as 0, an unchanged one as 1 and an unchanged one with no selected pose as 255; the geometry, yield-sequence, lifecycle and entity pins, which hold those bytes, are unchanged.
+Replaced in 832c4ecc: `FramePhase` with its third value (255, "no phase yet", which nothing read) is the flag `Entity.poseChanged`; the recorded form still presents 0, 1 and 255 (`tests/adapters/recorded/recorded-entity.mjs`) and the pins are unchanged.
 
 ## The height frame of every actor but the player (#848)
 
@@ -672,26 +664,7 @@ Restore with `git show <the commit before this one>:src/game/entities/geometry.t
 
 ## `unsupportedResponse` and `acceptsRequest`: a response that is none
 
-Removed in the commit "An actor says which blows and signals it reacts to" (work/interruption). Before, an actor that did not
-react to an impact or a signal returned a selection of `restoreAssetAndRefresh` marked `acceptsRequest: false`; the hit search
-(`candidateAcceptsInteractionAction`) and `prepareAction` read the flag. Now `impactResponse` and `signalResponse` return
-nothing for what the actor does not react to (`Actor.reactsToImpact` asks), and a pending request without a selection is kept
-and ignored exactly as the unaccepted one was (it stays pending, leaves `next` alone, and its policy
-still sets `interruptRequested`).
-
-Writer trace. The only readers of the flag were `prepareAction` (the pending request) and `candidateAcceptsInteractionAction`.
-A selection that said `acceptsRequest: false` could therefore be started by no request. Other paths start selections: the
-lifecycle (`deathResponse`, `timeoutResponse`), a refresh (the player's input selection, a reaction's `create`), and a spawn;
-none of them read the flag. So the flag mattered for impacts and signals alone, and those are exactly the places that return
-nothing now. The original has the same shape: a cell of a command bank without a command is no response
-(`updateEntityRequestedActions`, `candidateAcceptsInteractionAction` at the tag), see the scalper entry above.
-
-`restoreAssetAndRefresh` itself stays: it is started by the player's input that means no move (up with down, left with right,
-right on street 0), by the player's street without moves (the secondary attack), by `airborneHitReaction` (a reaction's
-`create`) and by the base `deathResponse` and `timeoutResponse` of an actor that has none of its own (effects: the speech
-bubble's 0.96 s timer is the only effect timer and its action never refreshes; nothing lowers an effect's health).
-
-Restore with `git show <the commit before this one>:src/game/actors/actor.ts`.
+Removed in 2206f89c (work/interruption): the `acceptsRequest: false` flag of a selection. `impactResponse` and `signalResponse` now return nothing for what an actor does not react to (`Actor.reactsToImpact` asks), and a request without a selection stays pending and is ignored exactly as before; the original has the same shape (a command-bank cell without a command is no response). Restore with `git show 2206f89c^:src/game/actors/actor.ts`.
 
 ## The scalper's encounter count is a yes or no (`linkCount` became `hadEncounter`)
 
@@ -797,17 +770,11 @@ Tests: `tests/entity-pool.test.mjs` says what the reset guaranteed: a new game h
 
 ## The artwork before a transformation is carried by the transformation, not the record (#1037)
 
-Removed: `Entity.untransformedArtwork`, `replaceAsset('untransformed')` and `COMBAT_MOVES.restoreTransformedAsset.restoreVariant`. `transformedHitReaction` takes the artwork the actor held before the transformation (`heldBefore`: the record's `previousArtwork` right after the replacement) and hands it to `enterFightCloud`, `leaveTransformedHit` and `restoreTransformedAsset`.
-
-Writer trace: the one writer was `transformedHitReaction` after its first successful `replaceAsset` (a pool's literal gave it the first artwork variant, which no reader saw). Readers: `Actor.replaceAsset('untransformed')`, whose only caller was `restoreTransformedAsset`, and that is called only in the call tree of `transformedHitReaction`: its own tail, `enterFightCloud`'s `recover` callback and `leaveTransformedHit`'s screen-edge callback (the fatty's path restores by `'previous'`, unchanged). Every one of them is created by that call, so each can hold the value in a variable of it. The record's other held variant, `previousArtwork`, stays: the actions that start after a borrowing one is gone (granny, gorilla, lift) read it from the record.
-
-The original (tag `dos-verification-v1`): the retained variant cell was written only by the transformation's move and read only by its restore. The recorded form no longer presents it (`recorded-entity.mjs`, REMOVED_FIELDS); the two keys of the pins that held it were deleted (deletions only) and the hash chains over the recorded rows were re-recorded from d367fb7 before this change (`geometry.json` chains, `yield-sequences-detailed.json`); the new code matches them. The trace adapter records the way back by name as before. `tests/compare-builds.test.mjs` loses the mutation "does not keep the artwork it had before a transformation" (no line holds it any more) and keeps the one that sends the actor back to the previous artwork. Restore with `git show <the commit before>:src/game/entities/pool.ts`, `src/game/actors/actor.ts`, `src/game/actors/combat/transform.ts` and `src/game/actors/shared/combat-moves.ts`.
+Removed in 2e28cc09: `Entity.untransformedArtwork`, `replaceAsset('untransformed')` and `COMBAT_MOVES.restoreTransformedAsset.restoreVariant`; `transformedHitReaction` hands the artwork it held (`heldBefore`) to `enterFightCloud`, `leaveTransformedHit` and `restoreTransformedAsset`. The original wrote that cell only in the transformation's move and read it only in its restore. The recorded form omits it (`recorded-entity.mjs`, REMOVED_FIELDS); two keys of the pins were deleted and the hash chains of `geometry.json` and `yield-sequences-detailed.json` re-recorded from d367fb7 before the change.
 
 ## The scalper's encounter count belongs to the scalper, not the record; the floor-line flag stays (#1037)
 
-Removed: `Entity.hadEncounter`; `ScalperBaseActor` holds it (`private hadEncounter = false`), and the getter that threw when it was unset goes. Writer trace: `ScalperBaseActor.linkedTo` (every link write, as the section above says) and `playerEncounterTriggered` (a near player); reader: `forgetEncounter`; no other class or module touched it (`git grep hadEncounter`). The scalper's actor lives as long as its occupant (`ActorRoster.create` at the spawn and every launch, released with the slot), and the spawn links it to the player (`initializeEntityActionState`) before any reader runs, so the value never outlives or precedes its actor; the guard that threw for an unset value never fired in any test. The recorded form never held it (REMOVED_FIELDS keeps the name for builds before this change). `tests/compare-builds-fields.test.mjs` loses its test that the form leaves the field out: no record has one now.
-
-`onFloorLine` stays on the record: computed at its two readers (the held artwork is the player's and the row is the floor row) it is not equal over the gameplay replays (1 to 5 and karate-followup, a probe at both readers): it lags in the freed player slot, whose last standing it keeps (the freeing writes only the role and the artwork), and the origin correction of the player's slot reads it there: 10 sightings, all slot 0, no artwork held, row at the floor. The comment at the field says so.
+Moved in a8a80d92: `Entity.hadEncounter` is `ScalperBaseActor.hadEncounter` (writers `linkedTo` and `playerEncounterTriggered`, reader `forgetEncounter`; the actor lives as long as its occupant). `onFloorLine` stays on the record: computed at its readers it differs in the freed player slot, which keeps its last standing (10 sightings in the replays, all slot 0).
 
 ## The players' session reset: a game is built in its first state (#1038)
 
