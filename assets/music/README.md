@@ -1,5 +1,7 @@
 # Editing the BADSTR score
 
+The noise of an impact (the screen shake) is the one sound that is not a score: it is `GameParameters.audio.impact`, made by `src/game/audio/web-audio-speaker.ts`.
+
 Each `.score` file owns one game cue and is named after it: `extra-life.score` is `SoundCueId.ExtraLife` in `src/game/audio/sound-cues.ts`, and its first line is `cue extra-life`. The selector actors and the session request it by comes from that name, so a file needs no number. Cues no actor requests are test evidence and live in [`tests/audio-cues/unreachable-cues/`](../../tests/audio-cues/unreachable-cues/README.md); they stay out of the browser bundle. Give phrases and tracks local names. Instruments are shared across cues and declared in `instruments.patches`. The build compiles these files into the same JavaScript data module for the browser bundle and Node.
 
 The tempo is 36 steps a second: the sequencer takes one step every 27.78 ms and the speaker is refreshed after every second step (18 times a second). In the street theme, `C2/8 E2/8 G2/8` plays three notes, each eight sequencer steps long. The pitch is written before instrument transposition. Twelve steps take one third of a second on the accepted game clock. The mixer hears the result after every second step.
