@@ -58,9 +58,9 @@ EntityAssets.prototype.resetEntityPool = function (...args) {
 
 /** The height frame the original held for this actor: the game's own for the player, the tracked one else. */
 export function recordedHeightFrame(actor) {
-  return actor.artwork === ArtworkVariant.Player
-    ? actor.animationFrame
-    : (HEIGHT_FRAMES.get(actor) ?? 0);
+  // A record the game's own value describes (the player's, or one that no update has touched) has no
+  // tracked entry; a released record keeps the value it had.
+  return HEIGHT_FRAMES.get(actor) ?? actor.animationFrame;
 }
 
 /** Give an actor a recorded height frame (a pin that starts from an arbitrary state). */
