@@ -22,10 +22,10 @@ Every picture is an 8-bit indexed PNG saved with `palette.json`: a pixel is the 
 Start from a copy of [`examples/stomper`](../examples/stomper) (an enemy: `stomper.ts`, `pictures/stomper/`, `sounds/`); rename the folder, the files and the `name` of the enemy, which must be the name of its picture folder. [`tests/stomper-enemy.test.mjs`](../tests/stomper-enemy.test.mjs) plays it in a street and is the template for trying yours.
 
 1. Draw the PNG in your family's picture folder, `pictures/<enemy>/<pose>.png` ([`examples/lurker/pictures`](../examples/lurker/pictures)): indexed with the game palette, index 255 transparent, cropped so the figure touches all four edges.
-2. Name the pose in the enemy: `poses: { Pounce: { anchor: 20, hurt: BODY } }` in CamelCase; `anchor` and `hurt` only where the figure differs from its picture ([the poses](../docs/authoring-enemies.md#1-poses)).
+2. Name the pose in the enemy: `poses: { Pounce: { anchor: 20, hurt: BODY } }` in CamelCase; `anchor` and `hurt` only where the figure differs from its picture ([the poses](../docs/authoring-enemies.md#poses)).
 3. Hand the folder to the game: `readPictureFolder('examples/lurker/pictures')` in a test, or `node tools/build/build-page.mjs <page.ts> <out.js> <name>=<folder>` for the page ([a page of your own](../docs/authoring-enemies.md#a-page-of-your-own)).
 
-To put a sprite in the shipped set, add the file under `graphics/sprites/<family>/` and the pose in `src/game/actors/<family>/poses.ts`; a new family also needs its kind in `src/game/actors/kinds.ts`, its `poses` in `src/game/actors/sheets.ts` and its place in `FAMILIES`.
+To put a sprite in the shipped set, add the file under `graphics/sprites/<family>/` and the pose in the enemy's file, `src/game/actors/<enemy>.ts`; a new enemy also needs its kind in `src/game/actors/kinds.ts` and its place in `FAMILIES` (`families.ts`).
 
 ## Add a sound
 

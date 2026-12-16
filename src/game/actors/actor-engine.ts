@@ -385,7 +385,11 @@ export class ActionScript {
   }
 }
 
-/** When a reaction is looked at: before every update, or only while the action can be interrupted. */
+/**
+ * When a reaction is looked at. Both are asked between two steps, when the hold of the step shown has run
+ * out: `always` whatever the action allows, until a new action begins; `interruptible` unless nothing may
+ * interrupt the action.
+ */
 export type ReactionPhase = 'always' | 'interruptible';
 
 /** A reaction that fired: what replaces the action, and whether the action it interrupts is kept. */
@@ -402,7 +406,7 @@ interface Reaction {
 }
 
 /**
- * The reactions an actor has installed: one per phase. Before each update a reaction whose test holds
+ * The reactions an actor has installed: one per phase. Between two steps a reaction whose test holds
  * fires once and is removed.
  */
 export class Reactions {
