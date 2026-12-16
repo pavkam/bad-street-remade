@@ -4,62 +4,57 @@ import { actorSpawns } from './adapters/shipped.mjs';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { framesPresented } from './adapters/engine-views.mjs';
-import { PROFILES } from './graphics.mjs';
 
-for (const graphics of PROFILES) {
-  for (const [preset, descriptor] of Object.entries(actorSpawns)) {
-    if (Object.values(actorSpawns).find(({ role }) => role === descriptor.role) !== descriptor) {
-      continue;
-    }
+for (const [preset, descriptor] of Object.entries(actorSpawns)) {
+  if (Object.values(actorSpawns).find(({ role }) => role === descriptor.role) !== descriptor) {
+    continue;
+  }
 
-    test(`${graphics}: actor ${descriptor.role} spawns and presents a frame in the controller`, async () => {
-      let frame = 0;
-      let actor;
+  test(`actor ${descriptor.role} spawns and presents a frame in the controller`, async () => {
+    let frame = 0;
+    let actor;
 
-      await runSession(graphics, (name, game) => {
-        if (name === 'menu.ready') {
-          game.keyboard.press('Digit4', '4');
-        }
+    await runSession((name, game) => {
+      if (name === 'menu.ready') {
+        game.keyboard.press('Digit4', '4');
+      }
 
-        if (name !== 'stage.frame.after') {
-          return;
-        }
+      if (name !== 'stage.frame.after') {
+        return;
+      }
 
-        frame++;
-        const state = game.components;
-        const player = state.entities.player.slot;
+      frame++;
+      const state = game.components;
+      const player = state.entities.player.slot;
 
-        if (frame === 10) {
-          if (preset === SpawnPreset.Player) {
-            actor = state.actors.get(player);
-          } else {
-            for (const [slot, entity] of state.entities.items.entries()) {
-              if (slot === player || entity.role === undefined) {
-                continue;
-              }
-
-              state.entityAssets.releaseEntityAssetStorage(state.entities.slot(slot));
-              entity.role = undefined;
-              entity.artwork = undefined;
-              state.actors.release(slot);
+      if (frame === 10) {
+        if (preset === SpawnPreset.Player) {
+          actor = state.actors.get(player);
+        } else {
+          for (const [slot, entity] of state.entities.items.entries()) {
+            if (slot === player || entity.role === undefined) {
+              continue;
             }
 
-            const free = state.entities.findFreeEntity();
-
-            assert.ok(free);
-            assert.ok(
-              state.entityAssets.initializeEntityFromDescriptor(free, preset) === 'spawned',
-            );
-            actor = state.actors.get(free.slot);
+            state.entityAssets.releaseEntityAssetStorage(state.entities.slot(slot));
+            entity.role = undefined;
+            entity.artwork = undefined;
+            state.actors.release(slot);
           }
 
-          assert.equal(actor.state.role, descriptor.role);
+          const free = state.entities.findFreeEntity();
+
+          assert.ok(free);
+          assert.ok(state.entityAssets.initializeEntityFromDescriptor(free, preset) === 'spawned');
+          actor = state.actors.get(free.slot);
         }
 
-        assert.ok(frame < 60, 'requested actor never presented a frame');
+        assert.equal(actor.state.role, descriptor.role);
+      }
 
-        return actor && framesPresented(actor) > 0;
-      });
+      assert.ok(frame < 60, 'requested actor never presented a frame');
+
+      return actor && framesPresented(actor) > 0;
     });
-  }
+  });
 }

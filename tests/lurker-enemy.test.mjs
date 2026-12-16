@@ -11,7 +11,6 @@ import { LURKER_KIND, LURKER_PRESET, PEBBLE_KIND } from '../dist/examples/lurker
 import { lurkers } from './adapters/lurker-family.mjs';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
-import { PROFILES } from './graphics.mjs';
 
 const families = [...FAMILIES, lurkers];
 const scenario = lurkerStreetScenario(lurkers, 11, 1);
@@ -42,31 +41,28 @@ for (const checkpoint of [0, 1]) {
   });
 }
 
-for (const graphics of PROFILES) {
-  for (const checkpoint of [0, 1]) {
-    test(`${graphics}: street 11 checkpoint ${checkpoint} through the controller, 400 frames`, async () => {
-      let frame = 0;
-      let lurkerSeen = false;
+for (const checkpoint of [0, 1]) {
+  test(`street 11 checkpoint ${checkpoint} through the controller, 400 frames`, async () => {
+    let frame = 0;
+    let lurkerSeen = false;
 
-      await runSession(
-        graphics,
-        (name, game) => {
-          const { entities } = game.components;
+    await runSession(
+      (name, game) => {
+        const { entities } = game.components;
 
-          enterAuthoredStreet(name, game, { checkpoint });
+        enterAuthoredStreet(name, game, { checkpoint });
 
-          if (name === 'stage.frame.after') {
-            frame++;
-            lurkerSeen ||= entities.items.some((entity) => entity.role === LURKER_KIND);
+        if (name === 'stage.frame.after') {
+          frame++;
+          lurkerSeen ||= entities.items.some((entity) => entity.role === LURKER_KIND);
 
-            return frame === 400;
-          }
-        },
-        { streets, families },
-      );
-      assert.ok(lurkerSeen, 'a lurker stood in the street');
-    });
-  }
+          return frame === 400;
+        }
+      },
+      { streets, families },
+    );
+    assert.ok(lurkerSeen, 'a lurker stood in the street');
+  });
 }
 
 function lurkerStage() {

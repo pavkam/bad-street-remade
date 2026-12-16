@@ -25,7 +25,7 @@ function playersOf(session) {
   return session.mode.kind === 'attract' ? 0 : session.mode.count;
 }
 
-export async function playCarryover(graphics, pictures) {
+export async function playCarryover(pictures) {
   const recorder = frameRecorder({ holds: 3 });
   const complete = Symbol('menu again');
   const clock = replayClock();
@@ -37,7 +37,6 @@ export async function playCarryover(graphics, pictures) {
   const trace = [];
 
   const game = new BadstrGame(BUNDLED_ARTWORK, {
-    graphics,
     randomInteger: () => 0,
     clock,
     speaker: { playTone() {}, playNoise() {}, silence() {} },

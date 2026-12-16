@@ -1,4 +1,3 @@
-import { PROFILES } from '../graphics.mjs';
 import { replayCanvas } from './visible.mjs';
 
 // Whether a replay composes the pictures it presents. The rules check does not (what decides the game
@@ -6,13 +5,6 @@ import { replayCanvas } from './visible.mjs';
 // `npm run check:pictures` (tools/check-pictures.mjs), which sets BADSTR_PICTURES=1 for every test
 // file that imports this module.
 export const PICTURES = process.env.BADSTR_PICTURES === '1';
-
-/**
- * The one graphics profile every replay plays (#1151: the game has one look). Replays still pass it to
- * the game's constructors until the profile parameter leaves their signatures.
- */
-export const PICTURE_PROFILES = PROFILES;
-export { PROFILES };
 
 /**
  * What a replay shows its pictures on: the shipped presenter when `pictures`, otherwise nothing, so no

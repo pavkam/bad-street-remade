@@ -9,7 +9,7 @@ import {
   registeredTapes,
   renderMatrix,
 } from './replays/coverage-matrix.mjs';
-import { GRAPHICS } from './graphics.mjs';
+import { RECORDED_HALF } from './graphics.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const { records } = read('./replays/observations.json');
@@ -32,7 +32,10 @@ test('every registered tape has a row, an original observation and a random tape
     assert.ok(factsOf(tape).length > 0, `${tape.id} establishes no matrix fact`);
     assert.ok(random[tape.id], `${tape.id} has no random tape`);
 
-    assert.ok(records[`${tape.id}/${GRAPHICS}`], `${tape.id}/${GRAPHICS} has no observation`);
+    assert.ok(
+      records[`${tape.id}/${RECORDED_HALF}`],
+      `${tape.id}/${RECORDED_HALF} has no observation`,
+    );
   }
 });
 

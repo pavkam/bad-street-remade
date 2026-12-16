@@ -36,7 +36,6 @@ function harness(t) {
     canvas,
     start: Object.assign(new EventTarget(), { disabled: true, hidden: false }),
     status: { textContent: '' },
-    graphics: { value: 'cga', disabled: false },
   };
   const contexts = [];
   const param = () => ({
@@ -142,7 +141,7 @@ function harness(t) {
   return { browser, elements, window, frames, contexts, requests, intervals };
 }
 
-test('one browser owner loads artwork, reuses pixels and supports both display profiles', async (t) => {
+test('one browser owner loads artwork, reuses pixels and shows the picture and the splash', async (t) => {
   const h = harness(t);
 
   h.browser.initialize();
@@ -151,21 +150,17 @@ test('one browser owner loads artwork, reuses pixels and supports both display p
   const video = new Uint8Array(320 * 200);
 
   video.set([0, 1, 2, 3]);
-  h.browser.present(video, 'cga');
+  h.browser.present(video, 'picture');
   const first = h.frames[0];
 
-  assert.deepEqual([...first.data.slice(0, 8)], [0, 0, 0, 255, 0, 170, 170, 255]);
-  video[0] = 3;
-  h.browser.present(video, 'cga');
+  assert.deepEqual([...first.data.slice(0, 8)], [0, 0, 0, 255, 255, 255, 255, 255]);
+  video[0] = 1;
+  h.browser.present(video, 'picture');
   assert.equal(h.frames[1], first);
-  const ega = new Uint8Array(320 * 200).fill(1);
-
-  h.browser.present(ega, 'ega');
-  assert.equal(h.frames[2], first, 'same dimensions reuse the frame across profiles');
   assert.deepEqual([...first.data.slice(0, 4)], [255, 255, 255, 255]);
   h.browser.present(new Uint8Array(640 * 200), 'splash');
   assert.equal(h.elements.canvas.width, 640);
-  assert.notEqual(h.frames[3], first);
+  assert.notEqual(h.frames[2], first);
 });
 
 test('sessions own input, native audio and timers, then release everything before restart', async (t) => {
@@ -184,14 +179,11 @@ test('sessions own input, native audio and timers, then release everything befor
   });
   h.browser.initialize(embedded);
 
-  for (const profile of ['cga', 'ega']) {
-    h.elements.graphics.value = profile;
+  for (let restart = 0; restart < 2; restart++) {
     const session = h.browser.start();
 
     await new Promise(setImmediate);
     assert.ok(active);
-    assert.equal(h.browser.graphics, profile);
-    assert.equal(h.elements.graphics.disabled, true);
     assert.equal(h.intervals.size, 1);
     const audio = h.contexts.at(-1);
 
@@ -234,7 +226,6 @@ test('sessions own input, native audio and timers, then release everything befor
     assert.equal(h.intervals.size, 0);
     assert.equal(h.elements.start.disabled, false);
     assert.equal(h.elements.start.hidden, false);
-    assert.equal(h.elements.graphics.disabled, false);
   }
 
   assert.equal(started.length, 2);
@@ -271,7 +262,6 @@ test('unavailable audio and cleanup errors still leave the game restartable', as
   assert.equal(warnings.mock.callCount(), 2);
   assert.equal(h.intervals.size, 0);
   assert.equal(h.elements.start.disabled, false);
-  assert.equal(h.elements.graphics.disabled, false);
 });
 
 test('disposing an active session stops its controller and removes input listeners', async (t) => {

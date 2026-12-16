@@ -14,7 +14,6 @@ import { tenthStreet } from '../dist/scenarios/street-ten.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
 import { activeEncounter } from './adapters/engine-views.mjs';
-import { PROFILES } from './graphics.mjs';
 
 // A street authored from a definition and a scenario alone. It borrows the sixth street's
 // panorama and cast, follows the tenth street and hands on to the sixth.
@@ -62,60 +61,56 @@ test('the original registry is unchanged by adding a street to another one', () 
   assert.equal(streets.definition(10).nextId, 11);
 });
 
-for (const graphics of PROFILES) {
-  for (const [checkpoint, advance] of [
-    [0, true],
-    [1, false],
-  ]) {
-    test(`${graphics}: synthetic street 11 checkpoint ${checkpoint} ${advance ? 'plays on to street 6' : 'restarts after death'}`, async () => {
-      let entries = 0;
-      let frame = 0;
-      let enemies = 0;
+for (const [checkpoint, advance] of [
+  [0, true],
+  [1, false],
+]) {
+  test(`synthetic street 11 checkpoint ${checkpoint} ${advance ? 'plays on to street 6' : 'restarts after death'}`, async () => {
+    let entries = 0;
+    let frame = 0;
+    let enemies = 0;
 
-      await runSession(
-        graphics,
-        (name, game) => {
-          const { session, stage, entities } = game.components;
+    await runSession(
+      (name, game) => {
+        const { session, stage, entities } = game.components;
 
-          if (entries === 0) {
-            enterAuthoredStreet(name, game, { checkpoint });
-          }
+        if (entries === 0) {
+          enterAuthoredStreet(name, game, { checkpoint });
+        }
 
-          if (name === 'stage.enter') {
-            entries++;
-            const variant = entries === 2 && advance ? 6 : 11;
+        if (name === 'stage.enter') {
+          entries++;
+          const variant = entries === 2 && advance ? 6 : 11;
 
-            assert.equal(session.active.streetId, variant);
-            assert.equal(activeEncounter(stage).definition.id, variant);
-            assert.equal(session.active.checkpoint, checkpoint);
+          assert.equal(session.active.streetId, variant);
+          assert.equal(activeEncounter(stage).definition.id, variant);
+          assert.equal(session.active.checkpoint, checkpoint);
 
-            return entries === 2;
-          }
+          return entries === 2;
+        }
 
-          if (name === 'stage.frame.after') {
-            frame++;
-            enemies = Math.max(
-              enemies,
-              entities.items.filter(
-                (actor) => actor.role !== undefined && kindNumber(actor.role) > 1,
-              ).length,
-            );
+        if (name === 'stage.frame.after') {
+          frame++;
+          enemies = Math.max(
+            enemies,
+            entities.items.filter((actor) => actor.role !== undefined && kindNumber(actor.role) > 1)
+              .length,
+          );
 
-            if (frame === 60) {
-              assert.ok(enemies > 0, 'the synthetic street spawned its cast');
+          if (frame === 60) {
+            assert.ok(enemies > 0, 'the synthetic street spawned its cast');
 
-              if (advance) {
-                session.active.completion = completionOfByte(0);
-              } else {
-                entities.player.health = 0;
-              }
+            if (advance) {
+              session.active.completion = completionOfByte(0);
+            } else {
+              entities.player.health = 0;
             }
           }
-        },
-        { streets },
-      );
-    });
-  }
+        }
+      },
+      { streets },
+    );
+  });
 }
 
 test('finishing street 10 enters the synthetic street, which loops to street 6', () => {

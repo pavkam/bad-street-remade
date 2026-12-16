@@ -1,5 +1,4 @@
-// The one graphics profile the game has (#1151: one look, one palette). The tests and replays still
-// pass it to the game's constructors and index the recordings by it until the profile parameter leaves
-// the game's signatures; this is the single place that names it.
-export const GRAPHICS = 'ega';
-export const PROFILES = [GRAPHICS];
+// The DOS recordings and the fixtures made from them hold both original graphics modes, keyed by
+// profile. The game has one look now (#1151: one palette, no CGA), so the tests read the EGA half, the
+// one whose colours the game shows; this is the single place that names it.
+export const RECORDED_HALF = 'ega';
