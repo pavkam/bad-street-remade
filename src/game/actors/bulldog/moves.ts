@@ -22,11 +22,11 @@ export const moves = {
     barks: 5,
   },
   leapAttack: {
-    takeoff: step(poses.Leap, { shift: -11, speed: 7.5 }),
+    takeoff: step(poses.Leap, { shift: 11, speed: 7.5 }),
     /** Rises, hangs at the top (0), then falls. */
-    flight: [-9, -7, -5, -1, 0, 1, 5, 7].map((shift) => step(poses.Leap, { shift })),
-    touchdown: step(poses.SitWide, { shift: 11 }),
-    settle: step(poses.SitWide, { hold: 3, shift: 9 }),
+    flight: [9, 7, 5, 1, 0, -1, -5, -7].map((shift) => step(poses.Leap, { shift })),
+    touchdown: step(poses.SitWide, { shift: -11 }),
+    settle: step(poses.SitWide, { hold: 3, shift: -9 }),
   },
   linkedAttack: {
     bite: step(poses.SitWide, { ground: true }),
@@ -34,7 +34,7 @@ export const moves = {
   },
   hop: {
     pushOff: step(poses.SitWide, { hold: 2, speed: 4.5 }),
-    arc: [-2, -1, 0, 1, 2].map((shift) => step(poses.SitUpright, { shift })),
+    arc: [2, 1, 0, -1, -2].map((shift) => step(poses.SitUpright, { shift })),
     land: step(poses.SitWide, { hold: 2 }),
   },
 } as const;

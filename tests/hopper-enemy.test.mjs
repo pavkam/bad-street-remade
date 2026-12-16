@@ -94,15 +94,15 @@ function makeHopper(pictures, artScale) {
         preset: ids.presets.spark,
         behavior: SpawnBehavior.Default,
         xOffset: 24,
-        yOffset: -40,
+        yOffset: 40,
         inheritFacing: true,
       },
       recover: step(poses.Stand, { hold: 2 }),
     },
     jump: {
       crouch: step(poses.Crouch, { hold: 2, ground: true, stop: true }),
-      ascent: [-14, -8, -4, -2, 0].map((shift) => step(poses.Jump, { shift, speed: 6 })),
-      descent: [2, 4, 8, 14].map((shift) => step(poses.StepNear, { shift, speed: 6 })),
+      ascent: [14, 8, 4, 2, 0].map((shift) => step(poses.Jump, { shift, speed: 6 })),
+      descent: [-2, -4, -8, -14].map((shift) => step(poses.StepNear, { shift, speed: 6 })),
       land: step(poses.Crouch, { hold: 2, ground: true, stop: true }),
     },
     spark: {
@@ -158,7 +158,7 @@ function makeHopper(pictures, artScale) {
       [ids.presets.spark]: { role: ids.kinds.spark, health: 1, entry: ENTER_AT_OWNER },
     },
     hits: {
-      [ids.hits.spark]: { impact: Impact.Combination, height: -40, near: 0, far: 20, damage: 1 },
+      [ids.hits.spark]: { impact: Impact.Combination, height: 40, near: 0, far: 20, damage: 1 },
     },
     pictures,
   };

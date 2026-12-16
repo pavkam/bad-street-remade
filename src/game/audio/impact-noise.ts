@@ -1,16 +1,17 @@
-/** How long the impact sound lasts (measured on the original). */
-export const NOISE_BURST_MILLISECONDS = 80;
-/** The impact is 75 irregular pulses of the speaker's cone, not broadband white noise. */
-const IMPACT_PULSE_COUNT = 75;
-const MIN_PULSE_MILLISECONDS = 0.05;
-const MAX_PULSE_MILLISECONDS = 1.85;
+import { GameParameters } from '../parameters.js';
+
+/** How long the impact sound lasts. */
+export const NOISE_BURST_MILLISECONDS = GameParameters.audio.impact.milliseconds;
 
 /** Fill a Web Audio buffer with the impact's sustained, irregular pulse texture. */
 export function fillImpactNoise(samples: Float32Array): void {
+  const { pulses, shortestPulseMilliseconds, longestPulseMilliseconds } =
+    GameParameters.audio.impact;
   const durations = Array.from(
-    { length: IMPACT_PULSE_COUNT },
+    { length: pulses },
     () =>
-      MIN_PULSE_MILLISECONDS + Math.random() * (MAX_PULSE_MILLISECONDS - MIN_PULSE_MILLISECONDS),
+      shortestPulseMilliseconds +
+      Math.random() * (longestPulseMilliseconds - shortestPulseMilliseconds),
   );
   const total = durations.reduce((sum, duration) => sum + duration, 0);
   let elapsed = 0;

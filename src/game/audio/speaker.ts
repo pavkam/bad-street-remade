@@ -1,4 +1,4 @@
-import { AUDIBLE_FLOOR_HZ, refreshBand, sameRefreshOffset } from './pc-speaker-model.js';
+import { AUDIBLE_FLOOR_HZ, pitchBand, sameNoteWithinBands } from './pc-speaker-model.js';
 import type { VoiceSignal } from './part.js';
 
 export interface GameSpeaker {
@@ -7,9 +7,12 @@ export interface GameSpeaker {
   silence(): void;
 }
 
-/** An excursion to another band, settling its exact frequency, and a held
- * onset each sustain one more refresh. Interruptions can occur between any
- * two of these ticks. Both remembered values are voice frequencies in Hz. */
+/**
+ * What a voice asks of the speaker. A slide sounds like many short notes: the speaker is asked again
+ * each time the pitch moves into another band, once more to settle on its exact pitch, and while a
+ * new note is held. Interruptions can occur between any two of these ticks. Both remembered values
+ * are voice frequencies in Hz.
+ */
 export class VoiceEnvelope {
   private lastFrequencyHz = 0;
   private settledFrequencyHz = 0;
@@ -20,16 +23,16 @@ export class VoiceEnvelope {
       return null;
     }
 
-    const crossedBand = refreshBand(frequencyHz) !== refreshBand(this.lastFrequencyHz);
-    const needsAdjustment = !sameRefreshOffset(frequencyHz, this.settledFrequencyHz);
+    const enteredNewBand = pitchBand(frequencyHz) !== pitchBand(this.lastFrequencyHz);
+    const needsAdjustment = !sameNoteWithinBands(frequencyHz, this.settledFrequencyHz);
 
-    if (!crossedBand && !needsAdjustment && !signal.triggered) {
+    if (!enteredNewBand && !needsAdjustment && !signal.triggered) {
       return null;
     }
 
     this.lastFrequencyHz = frequencyHz;
 
-    if (!crossedBand) {
+    if (!enteredNewBand) {
       this.settledFrequencyHz = frequencyHz;
 
       if (!needsAdjustment) {

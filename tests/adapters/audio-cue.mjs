@@ -65,9 +65,16 @@ export function startCue(audio, cue, started) {
   }
 }
 
-/** The outer voice the speaker played last (a private part of the player; the traces record it). */
+/** The outer voice the speaker played last (a private part of the player), as the traces recorded it: 0 or 2. */
 export function speakerVoice(audio) {
-  return audio.speakerVoiceCursor;
+  return recordedVoice(audio.speakerVoiceCursor);
+}
+
+/** A voice as the pins recorded it: the arpeggio 0, the melody 2; none stays null. */
+export function recordedVoice(voice) {
+  const recorded = { arpeggio: 0, melody: 2 };
+
+  return recorded[voice] ?? voice;
 }
 
 /** The cue whose voices have been started. */

@@ -20,17 +20,17 @@ function windowOf(reach) {
 }
 
 test('a strike at one height is the range whose ends meet', () => {
-  const point = windowOf({ height: -40, near: 0, far: 60 });
-  const meeting = windowOf({ height: { top: -40, bottom: -40 }, near: 0, far: 60 });
+  const point = windowOf({ height: 40, near: 0, far: 60 });
+  const meeting = windowOf({ height: { top: 40, bottom: 40 }, near: 0, far: 60 });
 
   assert.deepEqual(meeting, point);
   assert.ok(point.up.length > 0 && point.across.length > 0);
 });
 
 test('a range of heights lands wherever the point of any height in it lands', () => {
-  const span = windowOf({ height: { top: -80, bottom: -20 }, near: 0, far: 60 });
-  const top = windowOf({ height: -80, near: 0, far: 60 });
-  const bottom = windowOf({ height: -20, near: 0, far: 60 });
+  const span = windowOf({ height: { top: 80, bottom: 20 }, near: 0, far: 60 });
+  const top = windowOf({ height: 80, near: 0, far: 60 });
+  const bottom = windowOf({ height: 20, near: 0, far: 60 });
   const union = new Set([...top.up, ...bottom.up]);
 
   for (const rows of union) {
@@ -45,7 +45,7 @@ test('a range that crosses the wrap of the rows lands wherever either end lands'
   const game = new GameComponents(() => 0);
   const reachOf = (height) =>
     interactionTable({ 0: hit(Impact.Combination, { height, near: 0, far: 60 }, 1) })[0];
-  const crossing = reachOf({ top: -40, bottom: 80 });
+  const crossing = reachOf({ top: 40, bottom: -80 });
   const [attacker, target] = game.entities.items;
 
   for (const entity of [attacker, target]) {
@@ -58,7 +58,7 @@ test('a range that crosses the wrap of the rows lands wherever either end lands'
 
   for (let ground = 0; ground < 256; ground++) {
     target.seen.groundRow = ground;
-    const ends = [reachOf(-40), reachOf(80)].some((end) =>
+    const ends = [reachOf(40), reachOf(-80)].some((end) =>
       game.geometry.overlapsEntityInteractionVertically(
         game.entities.slot(0),
         game.entities.slot(1),
@@ -82,7 +82,7 @@ test('an upside-down range is rejected', () => {
   assert.throws(
     () =>
       interactionTable({
-        0: hit(Impact.Combination, { height: { top: -20, bottom: -40 }, near: 0, far: 60 }),
+        0: hit(Impact.Combination, { height: { top: 20, bottom: 40 }, near: 0, far: 60 }),
       }),
     /top of a height range lies below its bottom/,
   );
@@ -97,7 +97,7 @@ test('an odd reach acts like its neighbour to the right: the even one above faci
     const game = new GameComponents(() => 0);
 
     game.actorContext.interactions.probe = interactionTable({
-      probe: hit(Impact.Combination, { height: -40, near, far }, 1),
+      probe: hit(Impact.Combination, { height: 40, near, far }, 1),
     }).probe;
     const [attacker, target] = game.entities.items;
 
@@ -142,15 +142,15 @@ test('an odd reach acts like its neighbour to the right: the even one above faci
     assert.deepEqual(facingLeft, sweep(left[0], left[1], 1), `${String(odd)} facing left`);
   }
 
-  // An odd height needs no grid: any whole row is a row.
+  // An odd height needs no grid: any whole height will do.
   assert.doesNotThrow(() =>
-    interactionTable({ 0: hit(Impact.Combination, { height: -41, near: 0, far: 60 }) }),
+    interactionTable({ 0: hit(Impact.Combination, { height: 41, near: 0, far: 60 }) }),
   );
 });
 
 test('the probe says whether a walker can step over a narrow window', () => {
-  const wide = windowOf({ height: -40, near: -20, far: 80 });
-  const slit = windowOf({ height: -40, near: 30, far: 32 });
+  const wide = windowOf({ height: 40, near: -20, far: 80 });
+  const slit = windowOf({ height: 40, near: 30, far: 32 });
 
   assert.ok(spanOf(wide.across) > spanOf(slit.across));
   assert.ok(approachLands(wide, 7));

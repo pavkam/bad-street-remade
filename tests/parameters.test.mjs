@@ -17,7 +17,7 @@ test('the game parameters keep their original values', () => {
       momentumCap: 255,
       momentumStep: 65,
       longJumpMomentum: 195,
-      kickRise: 32,
+      kickDrop: 32,
       momentumDecay: { normal: 2, fast: 3 },
     },
     reactions: {
@@ -38,7 +38,7 @@ test('the game parameters keep their original values', () => {
       transformedHit: { healthCost: 1, scoreAward: 20 },
       skid: { launchShift: 67, glideShift: 25, stopShift: 7 },
       knockback: { backShift: -2, awayShift: 6 },
-      fall: { backRise: [-16, -8, -5], seatedArc: [-3, -1, 0, 1, 3, 5, 8, 16] },
+      fall: { backRise: [16, 8, 5], seatedArc: [3, 1, 0, -1, -3, -5, -8, -16] },
     },
     enemies: {
       mafioso: {
@@ -64,10 +64,10 @@ test('the game parameters keep their original values', () => {
       recoveryWaitSteps: 31,
       recoveryRestartWaitSteps: 11,
       speechBubbleDriftSteps: 9,
-      speechBubbleStartRow: 143,
+      speechBubbleStartHeight: 84,
       speechBubbleOffsetUnits: 24,
       ceilingRow: 20,
-      pickupTurnRow: 70,
+      pickupTurnHeight: 157,
     },
     entities: { timeoutStepUpdates: 16 },
     timeBonus: { rounds: 10 },
@@ -96,6 +96,15 @@ test('the game parameters keep their original values', () => {
       },
     },
     clock: { maxContiguousTickGap: 9, frameBacklogReset: 18 },
-    audio: { outputVolume: 0.1, highPassHertz: 80 },
+    audio: {
+      outputVolume: 0.1,
+      highPassHertz: 80,
+      impact: {
+        milliseconds: 80,
+        pulses: 75,
+        shortestPulseMilliseconds: 0.05,
+        longestPulseMilliseconds: 1.85,
+      },
+    },
   });
 });
