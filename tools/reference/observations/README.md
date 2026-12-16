@@ -20,33 +20,11 @@ is skipped. Needs the evidence checkout (see Reproduce below); nothing recorded 
    The output is `{ version, records, random }`: `records` holds `<id>/cga` and `<id>/ega`, `random`
    holds the original's accepted random requests for `<id>`. `capture.mjs` writes nothing into the
    repository: it prints.
-4. **Add the keys** of `records` to `tests/replays/observations.json` and `random.<id>` to
-   `tests/replays/random.json`. Nothing does this for you. From the repository root, this adds keys and
-   stops with an error if one exists (an existing recording is never replaced), then formats both files:
-
-   ```sh
-   node -e '
-   const fs = require("node:fs");
-   const file = process.argv[1];
-   const capture = JSON.parse(fs.readFileSync(file, "utf8"));
-   const add = (path, entries) => {
-     const data = JSON.parse(fs.readFileSync(path, "utf8"));
-     const target = path.endsWith("observations.json") ? data.records : data;
-     for (const [key, value] of Object.entries(entries)) {
-       if (key in target) throw new Error(path + " already has " + key);
-       target[key] = value;
-     }
-     fs.writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
-   };
-   add("tests/replays/observations.json", capture.records);
-   add("tests/replays/random.json", capture.random);
-   ' <id>.json
-   npx prettier --write tests/replays/observations.json tests/replays/random.json
-   ```
-
-   Skipped: `coverage-matrix.test.mjs` fails ("has no random tape" or "no observation"), and the replay
-   of the tape fails for want of a recording.
-
+4. **Add the keys:** `node tools/reference/observations/add-tape.mjs <id>.json`, then `npx prettier --write
+tests/replays/observations.json tests/replays/random.json`. It adds `records` to `observations.json` and
+   `random` to `random.json`, and stops before writing either if one of the keys exists (an existing
+   recording is never replaced). Skipped: `coverage-matrix.test.mjs` fails ("has no random tape" or "no
+   observation"), and the replay of the tape fails for want of a recording.
 5. **Regenerate the matrix:** `node tests/replays/coverage-matrix.mjs --write`. Skipped:
    `coverage-matrix.test.mjs` fails and prints this command.
 6. **Update the counts** in [`docs/compatibility.md`](../../../docs/compatibility.md) (tapes, recordings,

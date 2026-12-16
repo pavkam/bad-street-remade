@@ -6,7 +6,7 @@ import { type DisplayProfile, Picture, TileGrid } from './video-format.js';
  * composed, `underlay` the background cache beside it, and `video` the picture that is
  * presented. All three are 320 × 200. The work layer cannot be folded into `video`: only repainted
  * rectangles are copied to `video`, and pixels drawn outside them stay off screen until a later
- * scroll copies the whole street (rule work-surface-spill, pinned in tests/composition-rules.test.mjs).
+ * scroll copies the whole street (rule work-surface-spill, pinned in tests/replays/composition-pins.mjs).
  */
 export interface VideoBuffers {
   kind: DisplayProfile;
