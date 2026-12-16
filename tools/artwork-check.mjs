@@ -31,8 +31,10 @@ class RecordingScene {
   waves = [];
   open = undefined;
 
-  constructor(artworkOf) {
+  constructor(artworkOf, definition) {
     this.artworkOf = artworkOf;
+    /** The street's definition: `playFrom` reads the checkpoint order from its scenery. */
+    this.definition = definition;
   }
 
   closeWave(repeats) {
@@ -110,7 +112,7 @@ class RecordingScene {
 
 /** Run a scenario's script from one entry against the recording scene; a repeat runs once. */
 function recordWaves(scenario, entry, artworkOf) {
-  const scene = new RecordingScene(artworkOf);
+  const scene = new RecordingScene(artworkOf, scenario.definition);
   const script = scenario.play(scene, entry);
 
   // A repeat call is answered false, so each wave body runs once.
