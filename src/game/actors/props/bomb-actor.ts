@@ -61,7 +61,7 @@ export class BombActor extends EffectActor {
     }
   }
 
-  copyPlayerMotionDirection(): void {
+  private copyPlayerMotionDirection(): void {
     this.state.direction = this.game.entities.player.direction;
   }
 }

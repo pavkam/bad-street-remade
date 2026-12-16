@@ -74,11 +74,11 @@ export class FlyingHeartActor extends EffectActor {
   }
 
   /** Whether the actor has dropped below the height at which a thrown pickup turns. */
-  isPastPickupTurnHeight(): boolean {
+  private isPastPickupTurnHeight(): boolean {
     return STREET_LINE_ROW - this.state.y < GameParameters.effects.pickupTurnHeight;
   }
 
-  restorePlayerHealth(): void {
+  private restorePlayerHealth(): void {
     this.game.entities.player.health = GameParameters.player.maxHealth;
   }
 }

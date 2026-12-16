@@ -6,19 +6,19 @@ import { NO_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 export const sheet = poseSheet(
   'karate-guy',
   {
-    RollSide: { anchor: 48, hurt: body(Span.broad, Band.low) },
-    RollTucked: { anchor: 48, hurt: body(Span.broad, Band.low) },
-    RollFront: { anchor: 48, hurt: body(Span.broad, Band.low) },
+    RollSide: {},
+    RollTucked: {},
+    RollFront: {},
     Hidden: {
       anchor: 48,
       hurt: body(Span.broad, Band.low),
       picture: NO_PICTURE,
     },
-    Standing: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 2 },
-    Grounded: { anchor: 48, hurt: body(Span.broad, Band.low) },
-    ThrowCrouch: { anchor: 48, hurt: body(Span.broad, Band.standing), bottomInset: 16 },
-    Block: { anchor: 48, hurt: body(Span.broad, Band.standing) },
-    Strike: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 8 },
+    Standing: { hurt: body(Span.broad, Band.standing), bearing: 2 },
+    Grounded: {},
+    ThrowCrouch: { hurt: body(Span.broad, Band.standing), bottomInset: 16 },
+    Block: { hurt: body(Span.broad, Band.standing) },
+    Strike: { hurt: body(Span.broad, Band.standing), bearing: 8 },
   },
   {
     stance: 'RollSide',
@@ -29,6 +29,8 @@ export const sheet = poseSheet(
     reel: 'ThrowCrouch',
     head: 'Strike',
   },
+  undefined,
+  { common: { anchor: 48, hurt: body(Span.broad, Band.low) } },
 );
 
 /** The KarateHands's poses. */
