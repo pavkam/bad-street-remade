@@ -4,7 +4,7 @@ import type { InteractionId } from './interactions.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toFractions, wrapStep } from '../entities/coordinates.js';
-import { type Entity, heldWidth, linkedOf } from '../entities/pool.js';
+import { ActionLock, type Entity, heldWidth, linkedOf } from '../entities/pool.js';
 import { PassCount } from './action-script.js';
 import type { ReactionPhase } from './reactions.js';
 import { ButtonSet } from '../input/control-button.js';
@@ -57,8 +57,6 @@ export type ActorSequence = ScriptSequence;
 const CHANCE_DRAW_VALUES = 200;
 /** A percent is this many of the draw's values: the draw has two for each percent. */
 const DRAW_VALUES_PER_PERCENT = 2;
-/** Frames a newly spawned actor stays locked before it acts (see `actionLockTicks`). */
-const NEW_ACTOR_LOCK_FRAMES = 2;
 
 /**
  * How far a linked actor's bearing point lies from its projected x: this many world units ahead
@@ -308,7 +306,7 @@ export abstract class Actor extends ActorEngine {
     }
 
     created.actionMode = Interruption.ByNothing;
-    created.actionLockTicks = NEW_ACTOR_LOCK_FRAMES;
+    created.actionLockTicks = ActionLock.MadeByActor;
     created.direction = this.state.direction;
     this.game.actors.of(created).linkedTo(this.state);
     created.motion.updatesLeft = this.state.motion.updatesLeft;
@@ -513,7 +511,8 @@ export abstract class Actor extends ActorEngine {
   }
 
   /**
-   * True in `percent` rolls of a hundred, from one request for a draw. The draw has 200 values, so
+   * True in `percent` rolls of a hundred, from one request for a draw. The draw has 200 values, as
+   * the original's has (it compared the draw with a threshold of 200 less two for each percent), so
    * the odds come in half percents; 0 or less is never, 100 or more is always. A decision's odds
    * are written this way, never as a threshold on the draw.
    */

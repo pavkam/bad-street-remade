@@ -105,11 +105,24 @@ export function heldStanding(actor: Entity): Standing {
 }
 
 /**
+ * How long a new actor waits before it acts, in updates (`Entity.actionLockTicks`, counted down once
+ * an update): a prop or a bubble waits one, so it anchors the street's first band of lines on its
+ * first update; an actor another actor makes waits two, and while it waits it does nothing, not
+ * even advance its animation (`isLocked`); every other actor acts at once.
+ */
+export const ActionLock = { None: 0, Prop: 1, MadeByActor: 2 } as const;
+
+/** Whether the actor does nothing yet, not even advance its animation: another actor made it. */
+export function isLocked(actor: Entity): boolean {
+  return actor.actionLockTicks >= ActionLock.MadeByActor;
+}
+
+/**
  * Whether the actor has had its first update since it was made or placed: only then does a prop
  * anchor the first band of the street's lines (the renderer asks).
  */
 export function hasActed(actor: Entity): boolean {
-  return actor.actionLockTicks === 0;
+  return actor.actionLockTicks === ActionLock.None;
 }
 
 /** The width of the picture of the size an actor holds, in world units. */
@@ -171,10 +184,7 @@ export interface Entity {
    */
   linked: Entity | undefined;
   linkedState: LinkedState;
-  /**
-   * Updates left before the actor counts as having acted: a made actor starts at 2 (and does nothing
-   * while it is 2 or more, a made-this-update pause), a prop or a bubble at 1. Read through `hasActed`.
-   */
+  /** Updates left before the actor counts as having acted, one of `ActionLock`; read through `hasActed` and `isLocked`. */
   actionLockTicks: number;
   /**
    * The record of the slot this actor last struck, whoever occupies that slot now (a reference to the
