@@ -38,7 +38,7 @@ function digest(parts) {
 }
 
 function newGame() {
-  return new GameComponents(() => 0);
+  return new GameComponents({ randomInteger: () => 0 });
 }
 
 export function captureEntityResidue() {

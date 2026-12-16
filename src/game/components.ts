@@ -32,19 +32,23 @@ import type { Panoramas } from './rendering/scene/panorama.js';
 import type { Street } from './streets/street.js';
 import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
 
-/** What a game is built from: its streets and its families of actors. */
-export interface GameComponentsOptions {
+/** What a game is built from: its streets and its families of actors, its pictures and its random numbers. */
+export interface GameOptions {
   /** The playable streets; the original ten by default. */
   readonly streets?: readonly Street[] | undefined;
   /** The families of actors, which bring their kinds, spawns and hits; the original's by default. */
   readonly families?: readonly ActorFamily[] | undefined;
   /** The street pictures (`GameArtwork.panoramas`); a game without them plays but shows no street. */
   readonly panoramas?: Panoramas | undefined;
+  /** The source of random numbers (an integer below its limit); the browser's by default. */
+  readonly randomInteger?: RandomInteger | undefined;
 }
 
 /** Components are composed once per game and own independently initialized domain records. */
 export class GameComponents {
   readonly streets: readonly Street[];
+  readonly families: readonly ActorFamily[];
+  readonly randomInteger: RandomInteger;
   private readonly actorClasses: ActorClasses;
   /** The spawn presets of the game's families, by preset name. */
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
@@ -76,11 +80,10 @@ export class GameComponents {
   readonly stage: StageDirector;
   readonly timing = new GameTiming();
   readonly highScores: HighScores;
-  constructor(
-    readonly randomInteger: RandomInteger = sampleRandomInteger,
-    options: GameComponentsOptions = {},
-  ) {
+  constructor(options: GameOptions = {}) {
     this.streets = options.streets ?? ORIGINAL_STREETS;
+    this.families = options.families ?? FAMILIES;
+    this.randomInteger = options.randomInteger ?? sampleRandomInteger;
     const entities = new EntityPool(INITIAL_POSE);
 
     // The scene renderer draws through the sprite painter, which holds it in turn, so the painter
@@ -96,7 +99,7 @@ export class GameComponents {
     });
     this.spriteRenderer = new SpriteRenderer();
     this.entities = entities;
-    this.cast = new Cast(options.families ?? FAMILIES);
+    this.cast = new Cast(this.families);
     this.spawns = this.cast.spawns;
     this.actorClasses = this.cast.actorClasses;
     // The session's own parts: each takes only what it uses, built in dependency order.

@@ -92,7 +92,7 @@ test('native stage progression preserves the original variant order and rejects 
 });
 
 test('a game given its own copy of the families still selects the authored schedule', () => {
-  const custom = new GameComponents(undefined, { families: [...FAMILIES] });
+  const custom = new GameComponents({ families: [...FAMILIES] });
 
   custom.session.active.streetId = 1;
   custom.stage.startActiveStreet();

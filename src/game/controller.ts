@@ -1,21 +1,17 @@
 import type { ActorServices } from './actors/actor.js';
-import { type ActorFamily, FAMILIES } from './actors/families.js';
 import { Ink } from './rendering/palette.js';
 import { checkDrawable } from './actors/family-checks.js';
 import { AttractDemo } from './flow/attract-demo.js';
 import { StagePlay } from './flow/stage-play.js';
 import { TitleMenu } from './flow/title-menu.js';
-import { type RandomInteger, randomInteger } from './random.js';
 import { hudPictureKey } from './rendering/scene/hud-paint.js';
 import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../resources.js';
 import { UPDATES_PER_FRAME } from './units.js';
 import { GameBoundary } from './boundary.js';
 import { ButtonSet } from './input/control-button.js';
 import { LEAVE_KEY } from './input/controls.js';
-
-import type { Street } from './streets/street.js';
 import type { FlowStep } from './session/players.js';
-import { GameComponents } from './components.js';
+import { GameComponents, type GameOptions } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
 import type { Presentation } from './rendering/screen.js';
@@ -38,12 +34,7 @@ import {
  * `...Context` type), so what it needs of the game is listed at the top of its file; the list is a
  * statement of need, not a second interface to implement.
  */
-export interface GameEnvironment {
-  /** The streets to play; the original ten when absent. */
-  readonly streets?: readonly Street[];
-  /** The families of actors to play; the original's when absent. */
-  readonly families?: readonly ActorFamily[] | undefined;
-  randomInteger?: RandomInteger;
+export interface GameEnvironment extends GameOptions {
   clock: GameClock;
   speaker: GameSpeaker;
   /** Show a picture. */
@@ -80,14 +71,10 @@ export class BadstrGame {
     readonly environment: GameEnvironment,
   ) {
     this.buffers = createVideoBuffers();
-    this.components = new GameComponents(environment.randomInteger ?? randomInteger, {
-      streets: environment.streets,
-      families: environment.families,
-      panoramas: assets.panoramas,
-    });
-    checkDrawable(environment.families ?? FAMILIES);
+    this.components = new GameComponents({ ...environment, panoramas: assets.panoramas });
+    checkDrawable(this.components.families);
     this.sprites = new Map([
-      ...spritesWithPictures(assets.sprites, environment.families ?? FAMILIES),
+      ...spritesWithPictures(assets.sprites, this.components.families),
       ...[...assets.hud].map(([name, picture]): [string, IndexedBitmap] => [
         hudPictureKey(name),
         picture,
@@ -117,6 +104,7 @@ export class BadstrGame {
     };
   }
 
+  /** Tells the environment's observer (tests and tools; the game never reads it) where the loop is: the points are listed in boundary.ts. */
   boundary(boundary: GameBoundary): void {
     this.environment.onBoundary?.(boundary, this);
   }
@@ -230,9 +218,10 @@ export class BadstrGame {
     this.soundTicks = this.environment.clock.readTick();
     this.soundTimerActive = true;
 
+    // The title is shown, and also kept as the backdrop (what lies under the picture where nothing is
+    // drawn: the first menu redraw can uncover it).
     this.buffers.backdrop.fill(0);
     this.buffers.video.fill(0);
-    // The first menu redraw can uncover the title, so the backdrop holds it as well.
     this.buffers.video.set(this.assets.title.pixels);
     this.buffers.backdrop.set(this.assets.title.pixels);
     state.audio.playMusic();

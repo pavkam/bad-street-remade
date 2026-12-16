@@ -44,7 +44,7 @@ export type ActorKind = {
 /**
  * What one family of actors brings to the game: its kinds (by name), the presets it spawns (by
  * name) and its hits (by interaction id). A game or test adds an enemy by passing a
- * family beside the built-in ones (`GameComponentsOptions.families`).
+ * family beside the built-in ones (`GameOptions.families`).
  */
 export interface ActorFamily {
   readonly kinds: Readonly<Record<EntityKind, ActorKind>>;

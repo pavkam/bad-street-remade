@@ -20,7 +20,7 @@ const afterResetThenInit = withoutGoneState(recorded.afterResetThenInit);
 const DEAD_VALUES = ['camera.phaseUnits', 'renderer.backgroundColor'];
 
 function builtGame() {
-  const game = new GameComponents(() => 0);
+  const game = new GameComponents({ randomInteger: () => 0 });
 
   game.beginScreen(Ink.blue);
 

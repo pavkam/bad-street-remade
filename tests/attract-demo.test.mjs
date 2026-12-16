@@ -19,10 +19,12 @@ const reference = JSON.parse(
 // These runs count the selection poll itself. Consecutive identical moves still draw again.
 test('the attract player holds each original choice for its measured number of input polls', () => {
   let draws = 0;
-  const game = new GameComponents((limit) => {
-    assert.equal(limit, 16);
+  const game = new GameComponents({
+    randomInteger: (limit) => {
+      assert.equal(limit, 16);
 
-    return draws++ % limit;
+      return draws++ % limit;
+    },
   });
   const choices = [
     [8, 7],
@@ -55,10 +57,12 @@ test('the attract player holds each original choice for its measured number of i
   }
 
   let freshDraws = 0;
-  const fresh = new GameComponents(() => {
-    freshDraws++;
+  const fresh = new GameComponents({
+    randomInteger: () => {
+      freshDraws++;
 
-    return 0;
+      return 0;
+    },
   });
 
   fresh.input.readDemoButtons();

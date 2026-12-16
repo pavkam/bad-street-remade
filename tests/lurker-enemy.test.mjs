@@ -25,7 +25,7 @@ const streets = [
 ];
 
 test('progression: street 10 leads to 11, which leads to 1', () => {
-  const game = new GameComponents(() => 0, { streets, families });
+  const game = new GameComponents({ randomInteger: () => 0, streets, families });
 
   game.session.active.streetId = 10;
   assert.deepEqual(game.session.advanceStageState(), { streetId: 11 });

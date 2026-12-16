@@ -78,7 +78,7 @@ function check(game, path) {
 }
 
 test('the edge mask spots name the same actors as the owner records did, after any three changes', () => {
-  const game = new GameComponents(() => 0);
+  const game = new GameComponents({ randomInteger: () => 0 });
   let sequences = 0;
 
   function explore(path, steps) {
