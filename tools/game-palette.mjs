@@ -21,6 +21,18 @@ export async function gamePalette(root) {
   return colours.map(({ rgb }) => Number.parseInt(rgb.slice(1), 16));
 }
 
+/**
+ * What the build embeds in the game as `compiled-palette.js`: the 256 colours as 0xRRGGBB numbers and
+ * the transparent index, from the same file.
+ */
+export async function compilePalette(root) {
+  const { transparent } = JSON.parse(
+    await readFile(join(root, 'assets/graphics/palette.json'), 'utf8'),
+  );
+
+  return { colours: await gamePalette(root), transparent };
+}
+
 /** The colours the game draws with so far: indices 0 to 15 (the rest of the palette is unused). */
 const DRAWN_COLOURS = 16;
 

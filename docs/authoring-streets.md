@@ -27,18 +27,18 @@ A street is three things: a **definition** (identity, successor, time limit, pal
 
 A scenario file imports these (relative to `src/scenarios/` with the compiled-output suffix, as the shipped streets do; the paths below are the sources):
 
-| Name                                                                                 | Module                                        |
-| ------------------------------------------------------------------------------------ | --------------------------------------------- |
-| `SpawnBehavior`                                                                      | `src/game/actors/action.ts`                   |
-| a family's spawn (`mafioso`, `granny`, ...)                                          | `src/game/actors/<family>/spawn.ts`           |
-| `StreetDefinition`, `StreetLandmark`, `StreetScenario`, `StreetCheckpoint`           | `src/game/streets/definition.ts`              |
-| `StreetPalette`, `DEFAULT_STREET_PALETTE`                                            | `src/game/streets/appearance.ts`              |
-| `Ink` (the palette's colour names)                                                   | `src/game/rendering/raster/sprite-colours.ts` |
-| the five sceneries (`GREY_STOOPS`, ...)                                              | `src/scenarios/sceneries.ts`                  |
-| `Stretch`, `playFrom`, `arriveAt`, the entrances (`fromRight`, `rushFromRight`, ...) | `src/scenarios/street-beats.ts`               |
-| `percent`                                                                            | `src/game/streets/progress.ts`                |
-| `EncounterScene`                                                                     | `src/game/streets/encounter.ts`               |
-| `ScriptSequence`                                                                     | `src/game/scripting.ts`                       |
+| Name                                                                                 | Module                              |
+| ------------------------------------------------------------------------------------ | ----------------------------------- |
+| `SpawnBehavior`                                                                      | `src/game/actors/action.ts`         |
+| a family's spawn (`mafioso`, `granny`, ...)                                          | `src/game/actors/<family>/spawn.ts` |
+| `StreetDefinition`, `StreetLandmark`, `StreetScenario`, `StreetCheckpoint`           | `src/game/streets/definition.ts`    |
+| `StreetPalette`, `DEFAULT_STREET_PALETTE`                                            | `src/game/streets/appearance.ts`    |
+| `Ink` (the palette's colour names)                                                   | `src/game/rendering/palette.ts`     |
+| the five sceneries (`GREY_STOOPS`, ...)                                              | `src/scenarios/sceneries.ts`        |
+| `Stretch`, `playFrom`, `arriveAt`, the entrances (`fromRight`, `rushFromRight`, ...) | `src/scenarios/street-beats.ts`     |
+| `percent`                                                                            | `src/game/streets/progress.ts`      |
+| `EncounterScene`                                                                     | `src/game/streets/encounter.ts`     |
+| `ScriptSequence`                                                                     | `src/game/scripting.ts`             |
 
 A test imports the same modules from the built `dist/` tree and builds a registry with `StreetRegistry`
 (`src/game/streets/registry.ts`) and `ORIGINAL_SCENARIOS` (`src/scenarios/original-streets.ts`).

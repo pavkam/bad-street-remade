@@ -113,7 +113,7 @@ const hex = (rgb) => `#${rgb.toString(16).padStart(6, '0')}`;
 
 /**
  * The colours of a sprite picture's palette, in palette order, as 0xRRGGBB: what a shipped sprite's
- * bitmap holds (the game draws index i in the ink `EGA_SPRITE_INKS[i]`). Index 3 is a second black
+ * bitmap holds (the legacy bitmaps drew index i in the ink of the same number). Index 3 is a second black
  * that is drawn, and 12 and 13 are the same red.
  */
 export const SPRITE_PALETTE_RGB = [
