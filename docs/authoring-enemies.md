@@ -352,8 +352,8 @@ the current one. `stopReaction(phase)` clears a slot. A new reaction in a phase 
 
 Extend `CombatantActor` (`src/game/actors/combatant.ts`, a family base of `Actor`) for anything that walks, strikes, is hit
 and falls. It supplies the shared hit reactions (`impactResponse`), signal and death handling, health,
-scoring and the linked-anchor helpers. You supply `initialBehavior(mode)`, and override
-`impactResponse`, `signalResponse` or `timeoutResponse` only where this enemy differs. The shared walks, exits, removal and hit reactions are plain functions in `src/game/actors/combat/` that take the actor, so a subclass cannot override them: to change one, select your own behaviour in the response (the walk and exit are `standardWalk(this)` and `standardExit(this)`). From the test:
+scoring and the linked-anchor helpers. You supply `starts`, the ways the enemy can enter, and override
+`impactResponse`, `signalResponse` or `timeoutResponse` only where this enemy differs (a blow it is not moved by is named in `unanswered`). The shared walks, exits, removal and hit reactions are plain functions in `src/game/actors/combat/` that take the actor, so a subclass cannot override them: to change one, select your own behaviour in the response (the walk and exit are `standardWalk(this)` and `standardExit(this)`). From the test:
 
 ```js
 const poses = sheet.poses;
@@ -361,9 +361,7 @@ const LUNGE = step(poses.WalkUpright, { hold: 2 });
 const RECOVER = step(poses.WalkStep, { hold: 2 });
 
 class BrawlerActor extends CombatantActor {
-  initialBehavior() {
-    return this.select(this.approach.bind(this), 'spawn:default');
-  }
+  starts = { [SpawnBehavior.Default]: () => this.approach() };
 
   *approach() {
     this.face('linked');
@@ -391,7 +389,7 @@ A behaviour is a generator. Effects (`presentFrame`, `strike`, `loseStamina`, `a
 shows a pose for its hold, `refresh()` hands control back to action selection, `remove()` frees the
 slot. `this.select(method, 'label', options)` builds an `ActionSelection`. The options are
 `allowsLinkedFollowup` and `facingOnRefresh` (see section 9). Per-spawn variants come from
-`SpawnBehavior` (`MafiosoActor.initialBehavior` switches on it).
+`SpawnBehavior`: `starts` lists them by name, and a start that needs a policy is `{ play, policy }` (`MafiosoActor.starts`). The action is recorded as `spawn:default` for the plain start and `spawn:` and the name in capitals for another (`spawn:FastApproach`).
 
 Move decisions that depend on the player or on chance go through `this` helpers
 (`horizontalPlayerDistance()`, in world units, and `chance(percent)`, whose odds are written in `GameParameters.enemies`). Never call `Math.random` in an actor; the game
@@ -410,9 +408,7 @@ A thrown thing is its own kind with its own actor class, which runs by itself on
 
 ```js
 class SparkActor extends ProjectileActor {
-  initialBehavior() {
-    return this.select(() => this.flyUntilHit(moves.spark), 'spawn:default');
-  }
+  starts = { [SpawnBehavior.Default]: () => this.flyUntilHit(moves.spark) };
 }
 
 // moves.spark = { flight: step(pose, { speed: 14 }), hit: { definition, anchor: null }, hitCue, expireCue }
@@ -430,13 +426,13 @@ Its preset enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` 
 
 ### What `Actor` offers
 
-All enemy families share one base class, `Actor` (`src/game/actors/actor.ts`), read top to bottom in three parts: the hooks a family writes, the verbs its moves call, and the engine side (marked internal) with which the roster runs the script. A family never calls or overrides the engine side.
+All enemy families share one base class, `Actor` (`src/game/actors/actor.ts`), read top to bottom in two parts: the hooks a family writes and the verbs its moves call. It extends `ActorEngine` (`src/game/actors/actor-engine.ts`), the side with which the roster starts, runs and replaces the script. A family never calls or overrides the engine side.
 
-**Hooks** (you write them; only `initialBehavior` is required):
+**Hooks** (you write them; an enemy always writes `starts`, which `initialBehavior` reads):
 
 - **Hooks:** `initialBehavior`, `impactResponse`, `signalResponse`, `deathResponse`, `timeoutResponse`.
 
-`initialBehavior(mode)` is what the enemy does when it appears. The other four answer a hit, a signal from another actor (a blast, a throw release), the loss of all stamina and the stage timer running out; each returns the action to take. `impactResponse` and `signalResponse` return nothing for what the actor does not react to: a blow of that kind passes through it, and a signal changes nothing.
+`starts` is what the enemy does when it appears: a record from the name of the start to the behaviour it plays (`{ [SpawnBehavior.Default]: () => this.approach() }`), or to `{ play, policy }` where the start brings a policy. `initialBehavior(mode)` reads it, and an enemy whose start depends on more than the name may override that instead. The other four answer a hit, a signal from another actor (a blast, a throw release), the loss of all stamina and the stage timer running out; each returns the action to take. `impactResponse` and `signalResponse` return nothing for what the actor does not react to: a blow of that kind passes through it, and a signal changes nothing.
 
 **One complete override each.** An enemy that shrugs off its first blow and answers a timeout in its own way
 (the tests/lurker-enemy.test.mjs enemy does this):
@@ -472,6 +468,8 @@ takes no argument and always returns a selection; `super` walks off to the left 
 selection to tell whether it is still doing its first thing, so give each behaviour its own. The response only
 chooses the reaction: a shared reaction takes health off inside itself, and one of your own takes none unless it
 calls `loseStamina` (the Lurker's stagger costs nothing). A hit's `damage` is what it costs the player.
+
+`unanswered` lists the impacts the shipped answers leave out for this enemy (`protected override readonly unanswered = [Impact.Lift]` is a gorilla that cannot be lifted); an enemy whose answer depends on more than the impact overrides `impactResponse`, as the Lurker does.
 
 A `CombatantActor` supplies all four; an `Actor` or `EffectActor` that leaves out `impactResponse` or `signalResponse` does not react to any (it cannot be hit), and one that leaves out `deathResponse` or `timeoutResponse` lands and refreshes when it happens.
 
@@ -555,7 +553,7 @@ new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
 - **Names.** A family brings its own names and says `'hopper'` where the shipped game says `EntityKind.Mafioso`:
   - kinds, spawn presets (`LinkedSpawn.preset` too) and hits: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, `hits: { spark: ... }`. A name two families both bring is an error naming it when the game is built.
   - impacts, signals and spawn behaviours: strings in the types, the shipped ones constants (`Impact.Knockdown`). Declare your own in `names: { impacts, signals, behaviors }`. A name that is neither shipped nor declared stops the game with a message naming the kind and the name: a hit's impact when the game is built, a blow, a signal or a start as it is used.
-  - an `initialBehavior` that does not read a start it is given returns `this.unknownStart(mode)`.
+  - a start the enemy does not list is `this.unknownStart(mode)`; an `initialBehavior` of one's own returns it for a name it does not read.
   - `sound(cue)` takes the shipped `SoundCueId` names, each with a score (`assets/music/<name>.score`) and a place in the order of cues, and the cues the family itself brings (`sounds`, see Bringing your own sounds): a cue of one's own is a score file in the family's folder and the shipped cue it sounds like.
 
   The numbers the DOS recordings hold for kinds, presets, hits, impacts, cues and poses are tables of the tests (`tests/adapters/recorded/`).
@@ -640,7 +638,7 @@ These come from the original and are covered by replays and the reference. They 
   when needed. Do not reorder or batch the loop.
 - **Facing at refresh.** What an action does when it ends (`refresh()`) depends on which way the actor faces
   at that moment. A selection that must come back turned a fixed way says so with
-  `facingOnRefresh: Facing.Left` (see `MafiosoActor.initialBehavior`), and `face(...)` is the only way to
+  `facingOnRefresh: Facing.Left` (see `MafiosoActor.starts`), and `face(...)` is the only way to
   change facing in a behaviour. Never write `state.facing` or `direction` directly.
 - **Linked follow-ups.** An actor that throws or owns another entity (a blade, a purse, a bubble) is linked
   to it through `linked` (always set with `Actor.linkedTo`, which the scalper overrides to keep a scalper's encounter count as the original's shared byte), and its next selection waits for the linked state to be idle

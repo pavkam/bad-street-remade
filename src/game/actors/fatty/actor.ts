@@ -1,18 +1,13 @@
 import { moves } from './moves.js';
 import { type ActionSelection, ActorSignal, Interruption, SpawnBehavior } from '../action.js';
-import type { ActorSequence } from '../actor.js';
+import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class FattyActor extends CombatantActor {
-  override initialBehavior(mode: SpawnBehavior): ActionSelection {
-    switch (mode) {
-      case SpawnBehavior.Default:
-        return this.select(this.approach.bind(this), 'spawn:default');
-      default:
-        return this.unknownStart(mode);
-    }
-  }
+  protected override readonly starts: Starts = {
+    [SpawnBehavior.Default]: () => this.approach(),
+  };
 
   override signalResponse(signal: ActorSignal): ActionSelection | undefined {
     switch (signal) {

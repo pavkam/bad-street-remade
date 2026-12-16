@@ -1,18 +1,13 @@
 import { moves } from './moves.js';
 import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
-import type { ActorSequence } from '../actor.js';
+import type { ActorSequence, Starts } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class MotorcyclistActor extends EffectActor {
-  override initialBehavior(mode: SpawnBehavior): ActionSelection {
-    switch (mode) {
-      case SpawnBehavior.Default:
-        return this.select(this.beginFixedRecovery.bind(this), 'spawn:default');
-      default:
-        return this.unknownStart(mode);
-    }
-  }
+  protected override readonly starts: Starts = {
+    [SpawnBehavior.Default]: () => this.beginFixedRecovery(),
+  };
 
   override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {

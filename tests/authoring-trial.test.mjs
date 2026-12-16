@@ -2,7 +2,7 @@ import { completionOfByte } from './adapters/stage-completion.mjs';
 import { ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact } from '../dist/game/actors/action.js';
+import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { standardExit } from '../dist/game/actors/combat/locomotion.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
@@ -32,9 +32,7 @@ const RUN = [
 
 /** Runs at the player on the mafioso's poses and strikes once when close; the timer sends it off. */
 class ChargerActor extends CombatantActor {
-  initialBehavior() {
-    return this.select(() => this.charge(), 'spawn:default');
-  }
+  starts = { [SpawnBehavior.Default]: () => this.charge() };
 
   *charge() {
     this.face('linked');
@@ -79,6 +77,7 @@ const chargerStreet = {
   timeLimitSeconds: 60,
   enemyReach: 60,
   fastMomentum: true,
+  strikes: { family: 'combination', sweep: true },
   scenery: GREY_STOOPS,
   colors: sixthStreet.colors,
 };
