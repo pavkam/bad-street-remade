@@ -2,6 +2,7 @@ import type { EncounterContext } from './encounter.js';
 import type { StreetDefinition, StreetScenario } from './definition.js';
 import { Encounter } from './encounter.js';
 import { Ink } from '../rendering/raster/sprite-colours.js';
+import { hudLayout } from '../ui/hud-layout.js';
 
 /** Street zero precedes the first playable street; it has no encounter script. */
 const STARTUP_STREET_DEFINITION = {
@@ -23,8 +24,8 @@ const STARTUP_STREET_DEFINITION = {
   },
 } as const satisfies StreetDefinition;
 
-/** A street's time limit counts down from a whole number of tens of seconds (the clock panel's unit). */
-const TIME_LIMIT_STEP_SECONDS = 10;
+/** The longest time limit the clock panel can show: all its digit cells at nine. */
+const LONGEST_TIME_LIMIT_SECONDS = 10 ** hudLayout.timer.digits - 1;
 
 /**
  * The streets a game can play and how they follow one another. Progression is the `nextId` of
@@ -32,12 +33,20 @@ const TIME_LIMIT_STEP_SECONDS = 10;
  * has one more level.
  */
 export class StreetRegistry {
-  /** Throws a RangeError for a street whose time limit is not a multiple of ten seconds. */
+  /** Throws a RangeError for a street whose time limit the clock cannot count or the panel cannot show. */
   constructor(private readonly scenarios: readonly StreetScenario[]) {
     for (const { definition } of scenarios) {
-      if (definition.timeLimitSeconds % TIME_LIMIT_STEP_SECONDS !== 0) {
+      const { id, timeLimitSeconds } = definition;
+
+      // The startup street (0) is never played and has no limit.
+      if (
+        id !== STARTUP_STREET_DEFINITION.id &&
+        (!Number.isInteger(timeLimitSeconds) ||
+          timeLimitSeconds < 1 ||
+          timeLimitSeconds > LONGEST_TIME_LIMIT_SECONDS)
+      ) {
         throw new RangeError(
-          `Street ${String(definition.id)} has a time limit of ${String(definition.timeLimitSeconds)} seconds; it must be a multiple of ${String(TIME_LIMIT_STEP_SECONDS)}`,
+          `Street ${String(id)} has a time limit of ${String(timeLimitSeconds)} seconds; the clock counts whole seconds from 1 to ${String(LONGEST_TIME_LIMIT_SECONDS)}`,
         );
       }
     }
