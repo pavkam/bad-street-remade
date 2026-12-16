@@ -6,22 +6,22 @@ import {
   SIZE_MEASURES,
   type Standing,
   type WhenDenied,
-} from '../entities/actor-size.js';
+} from '../playfield/actor-size.js';
 import { bubbleGivesWayTo, type RoomRequest, StreetRoom } from '../streets/street-room.js';
-import { ActorDirection, BoundaryMode, headingOf } from '../entities/motion-rules.js';
-import { ActionLock, type Entity, type EntityPool, PLAYER_SLOT } from '../entities/pool.js';
+import { ActorDirection, BoundaryMode, headingOf } from '../playfield/motion-rules.js';
+import { ActionLock, PLAYER_SLOT, type Slot, type Slots } from '../playfield/slots.js';
 
 import { requiredNamed } from '../required.js';
 
-import type { EntityRoleDefinition } from './family-tables.js';
+import type { RoleDefinition } from './family-tables.js';
 import type { ActorRoster } from './registry.js';
-import { EntityKind } from './kinds.js';
+import { ActorKind } from './kinds.js';
 
 /** The street's answer to a request for room: the standing granted, or none and what a denied spawn does. */
 interface RoomOutcome {
   readonly standing: Standing | undefined;
   /** The holders in the way when there is no room. */
-  readonly blockers: Entity[];
+  readonly blockers: Slot[];
   /** Whether a denied spawn is dropped from the encounter's schedule or waits for room (see `SIZE_MEASURES`). */
   readonly whenDenied: WhenDenied;
 }
@@ -36,49 +36,49 @@ type SpawnResult = 'spawned' | 'dropped' | 'retry';
 /** Lets an actor enter the street: it gives the actor its size and place in the street's room, spawns it into a free slot and releases it. */
 export class ActorSpawner {
   /** Who holds what in the street: the room reads the actors' standings. */
-  readonly room = new StreetRoom(() => this.entities.items);
+  readonly room = new StreetRoom(() => this.slots.items);
 
   constructor(
-    private readonly entities: EntityPool,
+    private readonly slots: Slots,
     private readonly actors: ActorRoster,
-    private readonly roles: Readonly<Record<EntityKind, EntityRoleDefinition>>,
+    private readonly roles: Readonly<Record<ActorKind, RoleDefinition>>,
   ) {}
 
   /** The actor leaves its place: it holds no standing from here on, so the street's room counts the place free. */
-  leaveRoom(actor: Entity): void {
-    const standing = actor.standing;
+  leaveRoom(slot: Slot): void {
+    const standing = slot.standing;
 
     if (standing === undefined) {
       throw new RangeError('The slot holds no standing');
     }
 
     // The street's room reads standings: the place is free once the actor holds none.
-    actor.standing = undefined;
+    slot.standing = undefined;
   }
 
   /** Gives the actor the requested size, if there is room for it beside the other actors (itself aside). */
-  changeSize(actor: Entity, request: RoomRequest | undefined): boolean {
+  changeSize(slot: Slot, request: RoomRequest | undefined): boolean {
     if (request === undefined) {
       throw new RangeError('No size was requested');
     }
 
-    actor.previousStanding = actor.standing;
-    const { standing } = this.askForRoom(request, actor);
+    slot.previousStanding = slot.standing;
+    const { standing } = this.askForRoom(request, slot);
 
     if (standing === undefined) {
       return false;
     }
 
-    this.leaveRoom(actor);
-    actor.standing = standing;
+    this.leaveRoom(slot);
+    slot.standing = standing;
 
     if (SIZE_MEASURES[standing.size].hangsAbove === undefined) {
       throw new Error('A size in the street hangs a set height above the street row');
     }
 
-    actor.y = this.entities.groundRowOf(standing);
-    actor.poseChanged = true;
-    actor.onFloorRow = false;
+    slot.y = this.slots.groundRowOf(standing);
+    slot.poseChanged = true;
+    slot.onFloorRow = false;
 
     return true;
   }
@@ -92,13 +92,13 @@ export class ActorSpawner {
       return;
     }
 
-    for (const entity of this.entities.inUse()) {
-      if (!isSize(entity.standing, ActorSize.Bubble)) {
+    for (const slot of this.slots.inUse()) {
+      if (!isSize(slot.standing, ActorSize.Bubble)) {
         continue;
       }
 
-      this.leaveRoom(entity);
-      this.entities.free(entity);
+      this.leaveRoom(slot);
+      this.slots.free(slot);
       break;
     }
   }
@@ -110,60 +110,60 @@ export class ActorSpawner {
    * motorcyclist, a prop, a bubble); `SIZE_MEASURES` says which, with the reason. Measured on the 88 recorded
    * plays: 36 spawns are dropped, every one while the motorcyclist holds the street (28 ordinary, 8 tall).
    */
-  askForRoom(request: RoomRequest, replacing?: Entity): RoomOutcome {
+  askForRoom(request: RoomRequest, replacing?: Slot): RoomOutcome {
     this.bubbleGivesWay(request.size);
     const { standing, blockers } = this.room.ask(request, replacing);
 
     return { standing, blockers, whenDenied: SIZE_MEASURES[request.size].whenDenied };
   }
 
-  resetEntityPool(): void {
+  clearSlots(): void {
     this.actors.clear();
 
-    for (const entity of this.entities.allSlots()) {
-      this.entities.free(entity);
-      entity.motion.framesLeft = undefined;
-      entity.motion.fraction = 0;
-      entity.x = 0;
+    for (const slot of this.slots.allSlots()) {
+      this.slots.free(slot);
+      slot.motion.framesLeft = undefined;
+      slot.motion.fraction = 0;
+      slot.x = 0;
     }
   }
 
-  initializeEntityActionState(actor: Entity, behavior: SpawnBehavior): void {
-    this.actors.release(actor.slot);
+  startActor(slot: Slot, behavior: SpawnBehavior): void {
+    this.actors.release(slot.index);
 
-    actor.direction = ActorDirection.Right;
-    actor.timeout.passed = false;
-    actor.shownFrame.framesLeft = 0;
-    actor.shownFrame.justStarted = false;
-    actor.selectedPose = undefined;
-    actor.poseChanged = false;
-    const created = this.actors.of(actor);
+    slot.direction = ActorDirection.Right;
+    slot.timeout.passed = false;
+    slot.shownFrame.framesLeft = 0;
+    slot.shownFrame.justStarted = false;
+    slot.selectedPose = undefined;
+    slot.poseChanged = false;
+    const created = this.actors.of(slot);
 
     // A new actor starts with the player as its partner.
-    created.takePartner(this.entities.player);
+    created.takePartner(this.slots.player);
     created.initializeBehavior(behavior);
   }
 
   spawn(
-    actor: Entity,
+    slot: Slot,
     spawn: ActorSpawn,
     behavior: SpawnBehavior = SpawnBehavior.Default,
   ): SpawnResult {
     const { role } = spawn;
 
-    if (actor.standing !== undefined) {
+    if (slot.standing !== undefined) {
       throw new RangeError(
-        `Slot ${String(actor.slot)} holds an actor; a spawn takes a free slot (the pool's searches)`,
+        `Slot ${String(slot.index)} holds an slot; a spawn takes a free slot (the pool's searches)`,
       );
     }
 
-    actor.health = spawn.health;
+    slot.health = spawn.health;
 
     // The player only ever stands in the first slot (PLAYER_SLOT). Another actor may take that slot
     // while no player lives, so the reverse is not checked.
-    if (role === EntityKind.Player && actor.slot !== PLAYER_SLOT) {
+    if (role === ActorKind.Player && slot.index !== PLAYER_SLOT) {
       throw new RangeError(
-        `The player spawns into the first slot (slot ${String(PLAYER_SLOT)}) only, not slot ${String(actor.slot)}.`,
+        `The player spawns into the first slot (slot ${String(PLAYER_SLOT)}) only, not slot ${String(slot.index)}.`,
       );
     }
 
@@ -175,50 +175,50 @@ export class ActorSpawner {
       return whenDenied === 'waits' ? 'retry' : 'dropped';
     }
 
-    actor.spawn = spawn;
-    actor.role = role;
+    slot.spawn = spawn;
+    slot.role = role;
 
-    actor.standing = standing;
-    actor.previousStanding = standing;
+    slot.standing = standing;
+    slot.previousStanding = standing;
 
     if (standing.size === ActorSize.Prop) {
-      actor.doubledLines = true;
+      slot.doubledLines = true;
     }
 
-    this.resetMotionAndFrames(actor, standing);
-    this.initializeEntityActionState(actor, behavior);
-    this.placeAtEntry(actor, spawn, standing);
+    this.resetMotionAndFrames(slot, standing);
+    this.startActor(slot, behavior);
+    this.placeAtEntry(slot, spawn, standing);
 
     return 'spawned';
   }
 
   /** A new actor starts still, undrawn and without a target; props and bubbles act at once. */
-  private resetMotionAndFrames(actor: Entity, standing: Standing): void {
-    actor.onFloorRow = false;
-    actor.horizontalDelta = 0;
-    actor.offscreenSide = undefined;
-    actor.boundaryMode = BoundaryMode.Returning;
-    actor.poseChanged = false;
-    actor.selectedPose = undefined;
-    actor.motion.framesLeft = undefined;
-    actor.target = undefined;
-    actor.actionLockTicks = isSize(standing, ActorSize.Prop, ActorSize.Bubble)
+  private resetMotionAndFrames(slot: Slot, standing: Standing): void {
+    slot.onFloorRow = false;
+    slot.horizontalDelta = 0;
+    slot.offscreenSide = undefined;
+    slot.boundaryMode = BoundaryMode.Returning;
+    slot.poseChanged = false;
+    slot.selectedPose = undefined;
+    slot.motion.framesLeft = undefined;
+    slot.target = undefined;
+    slot.actionLockTicks = isSize(standing, ActorSize.Prop, ActorSize.Bubble)
       ? ActionLock.Prop
       : ActionLock.None;
   }
 
   /** Puts the actor at its entry point, facing the way it walks in, on the row of its lane. */
-  private placeAtEntry(actor: Entity, spawn: ActorSpawn, standing: Standing): void {
+  private placeAtEntry(slot: Slot, spawn: ActorSpawn, standing: Standing): void {
     const { x, facing } = spawn.entry;
-    const row = this.entities.groundRowOf(standing);
+    const row = this.slots.groundRowOf(standing);
 
-    actor.timeout.stepsLeft =
+    slot.timeout.stepsLeft =
       spawn.timeoutFrames === undefined ? undefined : timeoutSteps(spawn.timeoutFrames);
-    actor.x = x;
-    actor.facing = facing;
-    actor.seen.facing = facing;
-    actor.direction = headingOf(facing);
-    actor.y = row;
-    actor.seen.groundRow = row;
+    slot.x = x;
+    slot.facing = facing;
+    slot.seen.facing = facing;
+    slot.direction = headingOf(facing);
+    slot.y = row;
+    slot.seen.groundRow = row;
   }
 }

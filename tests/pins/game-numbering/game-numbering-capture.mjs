@@ -27,7 +27,7 @@ export function captureGameNumbering() {
     RECORDED_PRESETS.map((preset) => [presetNumber(preset), recordedSpawn(actorSpawns[preset])]),
   );
   const roles = recordedRoles(RECORDED_KINDS.map((kind) => rolesOf(FAMILIES)[kind]));
-  const entities = JSON.stringify({ variants: recordedVariantTable(), spawns, roles });
+  const slots = JSON.stringify({ variants: recordedVariantTable(), spawns, roles });
 
   return {
     kinds: recordedKindEnum(),
@@ -41,6 +41,6 @@ export function captureGameNumbering() {
       action: impactNumber(action),
       damage,
     })),
-    variantsSpawnsRoles: createHash('sha256').update(entities).digest('hex'),
+    variantsSpawnsRoles: createHash('sha256').update(slots).digest('hex'),
   };
 }

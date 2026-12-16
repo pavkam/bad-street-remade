@@ -1,4 +1,4 @@
-import { EntityKind } from '../../actors/kinds.js';
+import { ActorKind } from '../../actors/kinds.js';
 import { SpawnBehavior } from '../action.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { ReactionSize } from '../shared/combat-moves.js';
@@ -30,14 +30,14 @@ function purseRun(rise: number, motions: readonly ActorMotion[]): readonly Actor
 }
 
 function speechBubble(behavior: SpawnBehavior): {
-  readonly kind: EntityKind;
+  readonly kind: ActorKind;
   readonly behavior: SpawnBehavior;
   readonly xOffset: number;
   readonly yOffset: number;
   readonly inheritFacing: boolean;
 } {
   return {
-    kind: EntityKind.SpeechBubble,
+    kind: ActorKind.SpeechBubble,
     behavior,
     xOffset: 0,
     yOffset: -1,
@@ -107,7 +107,7 @@ export const moves = {
     follow: step(poses.PurseDrawn),
     throwCue: SoundCueId.GrannyProjectile,
     purse: {
-      kind: EntityKind.GrannyPurse,
+      kind: ActorKind.GrannyPurse,
       behavior: SpawnBehavior.Default,
       xOffset: 10,
       yOffset: 45,

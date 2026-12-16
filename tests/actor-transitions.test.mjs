@@ -2,7 +2,7 @@ import { projectedFromPixels } from './adapters/recorded/projected.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { ActorSignal } from '../dist/game/actors/action.js';
 
@@ -14,31 +14,31 @@ for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
         let maximumDrops = 0;
 
         state.randomInteger = (limit) => random % limit;
-        state.entities.items[0].seen.projectedX = projectedFromPixels(100);
-        state.entities.items[1].seen.projectedX = projectedFromPixels(80);
+        state.slots.items[0].seen.projectedX = projectedFromPixels(100);
+        state.slots.items[1].seen.projectedX = projectedFromPixels(80);
 
         if (blocked === 'asset') {
           assert.equal(
-            state.spawner.spawn(state.entities.slot(2), state.spawns[SpawnPreset.GrannyPurse]) ===
+            state.spawner.spawn(state.slots.at(2), state.spawns[SpawnPreset.GrannyPurse]) ===
               'spawned',
             true,
           );
-          state.entities.items[2].actionLockTicks = 2;
+          state.slots.items[2].actionLockTicks = 2;
         } else if (blocked === 'pool') {
-          for (const actor of state.entities.items.slice(2)) {
-            actor.role = EntityKind.MafiosoBlade;
+          for (const actor of state.slots.items.slice(2)) {
+            actor.role = ActorKind.MafiosoBlade;
             actor.actionLockTicks = 2;
           }
         }
 
         for (let tick = 0; tick < 36; tick++) {
           if (blocked === 'timeout' && tick === 1) {
-            state.entities.items[1].timeout.passed = true;
+            state.slots.items[1].timeout.passed = true;
           }
 
-          state.actionFrames.advanceEntityActionFrames(services);
-          const drops = state.entities.items.filter(
-            (actor) => actor.role === EntityKind.FlyingHeart || actor.role === EntityKind.Bomb,
+          state.actionFrames.advanceAnimations(services);
+          const drops = state.slots.items.filter(
+            (actor) => actor.role === ActorKind.FlyingHeart || actor.role === ActorKind.Bomb,
           ).length;
 
           assert.ok(drops <= 1, 'Bomb and life never coexist');
@@ -61,7 +61,7 @@ test('a jump signal interrupts the active Mafioso routine on the next update', (
     }
 
     game.actors.prepareActions();
-    game.actionFrames.advanceEntityActionFrames(services);
+    game.actionFrames.advanceAnimations(services);
   }
 
   assert.equal(actor.control.lastSelection.identity.name, 'signal:Jump');

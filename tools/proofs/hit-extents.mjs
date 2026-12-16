@@ -1,9 +1,9 @@
 // Exhaustive comparison of the original's byte-wise hit tests (written out here in screen pixels and
 // bytes) with the game's signed world-unit form (#654 item 5, #701), and of the jump-momentum arc.
 // Not a game test: it takes a few minutes. Run after `npm run build`:  node tools/proofs/hit-extents.mjs
-// The same oracle runs against the real EntityGeometry in tests/hit-extents.test.mjs on a reduced domain.
+// The same oracle runs against the real Geometry in tests/hit-extents.test.mjs on a reduced domain.
 import { actorPoses } from '../../dist/game/actors/sheets.js';
-import { UNINITIALIZED_POSE_GEOMETRY } from '../../dist/game/entities/geometry.js';
+import { UNINITIALIZED_POSE_GEOMETRY } from '../../dist/game/playfield/geometry.js';
 import { FAMILIES } from '../../dist/game/actors/families.js';
 import { interactionsOf } from '../../dist/game/actors/family-tables.js';
 
@@ -37,7 +37,7 @@ function byteExtent(x, mirrored, anchor, near, far) {
   return [(origin + near) & BYTE, (origin + far) & BYTE];
 }
 
-// The game's form (entities/geometry.ts horizontalExtent): signed world units, wrapped at the world.
+// The game's form (playfield/geometry.ts horizontalExtent): signed world units, wrapped at the world.
 function unitExtent(x, mirrored, anchor, near, far) {
   let origin = worldCoordinate(x + MARGIN_UNITS);
 

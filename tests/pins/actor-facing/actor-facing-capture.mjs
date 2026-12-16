@@ -5,7 +5,7 @@ import {
 } from '../../adapters/recorded/recorded-interaction.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
-import { ActorDirection, Facing } from '../../../dist/game/entities/motion-rules.js';
+import { ActorDirection, Facing } from '../../../dist/game/playfield/motion-rules.js';
 import { SpawnPreset } from '../../adapters/recorded/kind-numbers.mjs';
 
 // The names the recordings hold for the two modes that face the partner.
@@ -37,13 +37,13 @@ export function captureActorFacing() {
   game.session.mode = { kind: 'players', count: 1 };
   game.session.turn = 'first';
   game.session.active.streetId = 1;
-  game.spawner.resetEntityPool();
-  game.spawner.spawn(game.entities.slot(0), game.spawns[SpawnPreset.Player]);
-  game.spawner.spawn(game.entities.slot(1), game.spawns[SpawnPreset.MafiosoFromRight]);
-  game.spawner.spawn(game.entities.slot(2), game.spawns[SpawnPreset.MafiosoFromRight]);
+  game.spawner.clearSlots();
+  game.spawner.spawn(game.slots.at(0), game.spawns[SpawnPreset.Player]);
+  game.spawner.spawn(game.slots.at(1), game.spawns[SpawnPreset.MafiosoFromRight]);
+  game.spawner.spawn(game.slots.at(2), game.spawns[SpawnPreset.MafiosoFromRight]);
   const actor = game.actors.get(1);
-  const state = game.entities.items[1];
-  const linked = game.entities.items[2];
+  const state = game.slots.items[1];
+  const linked = game.slots.items[2];
 
   actor.takePartner(linked);
   const result = {};
@@ -65,7 +65,7 @@ export function captureActorFacing() {
                 state.poseChanged = false;
                 linked.facing = linkedFacing;
                 linked.seen.projectedX = projectedFromPixels(other);
-                setInteractionFar(game.entities, -1);
+                setInteractionFar(game.slots, -1);
                 actor.face(mode);
                 hash.update(
                   JSON.stringify([
@@ -73,7 +73,7 @@ export function captureActorFacing() {
                     state.direction,
                     // The recording held the frame phase: 0 when the facing change marked it, else none.
                     state.poseChanged ? '0' : 'undefined',
-                    recordedInteractionFar(game.entities),
+                    recordedInteractionFar(game.slots),
                   ]),
                 );
                 rows++;

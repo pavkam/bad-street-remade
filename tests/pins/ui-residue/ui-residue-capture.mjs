@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { recordedLaneBaselines } from '../../adapters/recorded/recorded-variants.mjs';
-import { STREET_ROW } from '../../../dist/game/entities/playfield.js';
+import { STREET_ROW } from '../../../dist/game/playfield/landmarks.js';
 import { installUnreachableCues, startCue, startedCue } from '../../adapters/audio-cue.mjs';
 import * as soundCues from '../../../dist/game/audio/sound-cues.js';
 import { recordedPriorities, selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';

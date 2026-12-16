@@ -11,7 +11,7 @@ import { startCast } from './adapters/play-stage.mjs';
 import { moves as MAFIOSO_MOVES } from '../dist/game/actors/mafioso/moves.js';
 import { sheet } from '../dist/game/actors/mafioso/poses.js';
 import { step } from '../dist/game/actors/shared/frames.js';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 
 // Proves a new enemy can be authored from a sprite set, moves, a hit and one behaviour class,
 // and spawned by a scenario, without editing the engine, renderer or pool: every piece is
@@ -19,7 +19,7 @@ import { EntityKind } from '../dist/game/actors/kinds.js';
 const BRAWLER_KIND = 'brawler';
 const BRAWLER_PRESET = 'brawler';
 const BRAWLER_HIT = 'brawler-strike';
-const MAFIOSO = rolesOf(FAMILIES)[EntityKind.Mafioso];
+const MAFIOSO = rolesOf(FAMILIES)[ActorKind.Mafioso];
 const poses = sheet.poses;
 const LUNGE = step(poses.WalkUpright, { hold: 2 });
 const RECOVER = step(poses.WalkStep, { hold: 2 });
@@ -55,7 +55,7 @@ const BRAWLER = {
     [BRAWLER_KIND]: {
       actor: BrawlerActor,
       size: MAFIOSO.size,
-      sheet: EntityKind.Mafioso,
+      sheet: ActorKind.Mafioso,
     },
   },
   spawns: {
@@ -80,7 +80,7 @@ function scenario() {
 test('a brawler authored from poses, moves, a hit and one class walks, strikes and leaves', () => {
   const stage = scenario();
   const { game } = stage;
-  const brawler = game.entities.items[1];
+  const brawler = game.slots.items[1];
 
   assert.equal(brawler.role, BRAWLER_KIND);
   assert.ok(game.actors.get(1) instanceof BrawlerActor);
@@ -92,17 +92,17 @@ test('a brawler authored from poses, moves, a hit and one class walks, strikes a
 
   for (let tick = 0; tick < 60; tick++) {
     stage.update();
-    walked = Math.min(walked, game.entities.items[1].x);
+    walked = Math.min(walked, game.slots.items[1].x);
 
-    if (game.entities.items[0].blow.by === game.actorContext.interactions[BRAWLER_HIT]) {
+    if (game.slots.items[0].blow.by === game.actorContext.interactions[BRAWLER_HIT]) {
       struck.push(tick);
     }
   }
 
   assert.ok(walked < startX, 'the brawler walked towards the player');
   assert.ok(struck.length > 0, "the brawler's hit reached the player");
-  assert.ok(game.entities.items[0].health < 10, 'the hit cost the player health');
-  assert.equal(game.entities.items[1].role, undefined, 'the brawler left the scene');
+  assert.ok(game.slots.items[0].health < 10, 'the hit cost the player health');
+  assert.equal(game.slots.items[1].role, undefined, 'the brawler left the scene');
 });
 
 test('the brawler is drawn from the mafioso sprite set', () => {
@@ -110,11 +110,11 @@ test('the brawler is drawn from the mafioso sprite set', () => {
   const { game } = stage;
 
   stage.update();
-  const brawler = game.entities.items[1];
+  const brawler = game.slots.items[1];
   const { sheet: wornSheet } = rolesOf([...FAMILIES, BRAWLER])[BRAWLER_KIND];
 
-  assert.equal(wornSheet, EntityKind.Mafioso);
-  assert.ok(Object.values(actorPoses[EntityKind.Mafioso].poses).includes(brawler.shownPose));
+  assert.equal(wornSheet, ActorKind.Mafioso);
+  assert.ok(Object.values(actorPoses[ActorKind.Mafioso].poses).includes(brawler.shownPose));
 });
 
 test('registering the brawler leaves the shipped families untouched', () => {

@@ -5,38 +5,38 @@
 // numbers reached on each enemy's sheet, often another sheet's.
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
 import { recordedPose } from './pose-stand-ins.mjs';
-import { EntityKind } from '../../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../../dist/game/actors/kinds.js';
 import { step } from '../../../dist/game/actors/shared/frames.js';
 
 /** Each fighter's duck and ready poses, as the player's guard numbers reached them: [kind, pose]. */
 const GUARD_POSES = {
-  [EntityKind.Mafioso]: {
-    guardDuck: [EntityKind.BasketBaller, 'Grounded'],
-    guardReady: [EntityKind.Mafioso, 'KneeRaised'],
+  [ActorKind.Mafioso]: {
+    guardDuck: [ActorKind.BasketBaller, 'Grounded'],
+    guardReady: [ActorKind.Mafioso, 'KneeRaised'],
   },
-  [EntityKind.BasketBaller]: {
-    guardDuck: [EntityKind.Granny, 'Hidden'],
-    guardReady: [EntityKind.BasketBaller, 'Upright'],
+  [ActorKind.BasketBaller]: {
+    guardDuck: [ActorKind.Granny, 'Hidden'],
+    guardReady: [ActorKind.BasketBaller, 'Upright'],
   },
-  [EntityKind.Granny]: {
-    guardDuck: [EntityKind.Bulldog, 'CrouchWide'],
-    guardReady: [EntityKind.Granny, 'LeanForward'],
+  [ActorKind.Granny]: {
+    guardDuck: [ActorKind.Bulldog, 'CrouchWide'],
+    guardReady: [ActorKind.Granny, 'LeanForward'],
   },
-  [EntityKind.Gorilla]: {
-    guardDuck: [EntityKind.KarateGuy, 'Hidden'],
-    guardReady: [EntityKind.Gorilla, 'LeapExtended'],
+  [ActorKind.Gorilla]: {
+    guardDuck: [ActorKind.KarateGuy, 'Hidden'],
+    guardReady: [ActorKind.Gorilla, 'LeapExtended'],
   },
-  [EntityKind.Bulldog]: {
-    guardDuck: [EntityKind.GrannyPurse, 'Purse'],
-    guardReady: [EntityKind.Bulldog, 'Leap'],
+  [ActorKind.Bulldog]: {
+    guardDuck: [ActorKind.GrannyPurse, 'Purse'],
+    guardReady: [ActorKind.Bulldog, 'Leap'],
   },
-  [EntityKind.KarateGuy]: {
-    guardDuck: [EntityKind.Fatty, 'BellyStrike'],
-    guardReady: [EntityKind.KarateGuy, 'Standing'],
+  [ActorKind.KarateGuy]: {
+    guardDuck: [ActorKind.Fatty, 'BellyStrike'],
+    guardReady: [ActorKind.KarateGuy, 'Standing'],
   },
-  [EntityKind.Fatty]: {
-    guardDuck: [EntityKind.InvisibleScalper, 'BlankH'],
-    guardReady: [EntityKind.Fatty, 'StrikeReady'],
+  [ActorKind.Fatty]: {
+    guardDuck: [ActorKind.InvisibleScalper, 'BlankH'],
+    guardReady: [ActorKind.Fatty, 'StrikeReady'],
   },
 };
 

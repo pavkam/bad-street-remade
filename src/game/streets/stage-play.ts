@@ -1,7 +1,7 @@
 import type { Street } from './street.js';
 import type { BadstrGame, FlowStep } from '../controller.js';
 import type { GameComponents } from '../components.js';
-import { EntityKind } from '../actors/kinds.js';
+import { ActorKind } from '../actors/kinds.js';
 import { STAGE_HELD, startClearing, stepClearing } from '../players.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { GameParameters } from '../parameters.js';
@@ -119,9 +119,9 @@ export class StagePlay {
     return 'continue';
   }
 
-  /** Reset the entity pool, attack progress and spawn stream; returns the stage's street. */
+  /** Reset the slots, attack progress and spawn stream; returns the stage's street. */
   private resetStageState(): Street {
-    this.state.spawner.resetEntityPool();
+    this.state.spawner.clearSlots();
     this.state.stage.startActiveStreet();
 
     return this.state.session.street;
@@ -179,7 +179,7 @@ export class StagePlay {
   /**
    * What the stage does after the demo's exit check: a key leaves for the demo, a dead player costs a
    * life (and ends the demo, or the game on the last one), and a cleared street starts again on the
-   * next. The session answers and changes the players; this owns what the screens and the entities do.
+   * next. The session answers and changes the players; this owns what the screens and the actors do.
    */
   async outcomeAfterCheck(): Promise<LifecycleOutcome> {
     const { session } = this.state;
@@ -188,7 +188,7 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    if (this.state.entities.player.role !== EntityKind.Player) {
+    if (this.state.slots.player.role !== ActorKind.Player) {
       if (session.isDemo) {
         await this.game.demo.finish();
 
@@ -239,7 +239,7 @@ export class StagePlay {
     const { active } = this.state.session;
 
     if (active.completion.kind !== 'clearing') {
-      if (this.state.stage.heldAtEnd && this.state.entities.countActiveNonplayerEntities() === 0) {
+      if (this.state.stage.heldAtEnd && this.state.slots.countEnemies() === 0) {
         active.completion = startClearing();
       }
 
@@ -259,8 +259,8 @@ export class StagePlay {
 
   /** A stage is over: its flying pieces stop, the street's edge holds, the clock shows lit. */
   private resetStageScreen(): void {
-    for (const entity of this.state.entities.allSlots()) {
-      entity.motion.framesLeft = 0;
+    for (const slot of this.state.slots.allSlots()) {
+      slot.motion.framesLeft = 0;
     }
 
     this.state.response.clear();
@@ -275,7 +275,7 @@ export class StagePlay {
     }
 
     this.state.streetRun.holdAtStreetEnd();
-    const { player } = this.state.entities;
+    const { player } = this.state.slots;
 
     this.state.camera.followPlayer(player.x);
     this.state.stage.advanceEncounters();
@@ -283,11 +283,11 @@ export class StagePlay {
 
   /** The timer, the low-time blink and the stamina panels. */
   private updateStatusPanels(): void {
-    const { session, hud, entities } = this.state;
+    const { session, hud, slots } = this.state;
 
     // The demo has no clock and no stamina bars.
     if (!session.isDemo) {
-      session.clock.update(entities.player);
+      session.clock.update(slots.player);
       hud.showClock();
     }
 
@@ -304,9 +304,9 @@ export class StagePlay {
    * picture has them, a step an action asked for is still theirs to take.
    */
   private advanceActors(): void {
-    this.state.actionFrames.advanceEntityActionFrames(this.game.actorServices);
-    this.state.entities.showSelectedPoses();
-    this.state.entities.actorsMovedSincePicture = true;
+    this.state.actionFrames.advanceAnimations(this.game.actorServices);
+    this.state.slots.showSelectedPoses();
+    this.state.slots.actorsMovedSincePicture = true;
   }
 
   /** After a frame is shown: the actors advance and choose their next actions. */

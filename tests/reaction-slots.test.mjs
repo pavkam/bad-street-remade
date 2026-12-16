@@ -7,14 +7,14 @@ import {
   localNumber,
   selectorOfPose,
 } from './adapters/recorded/pose-numbers.mjs';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 
 // Every sheet that takes part in the shared hit reactions (data/actor-animations/combat.ts) must
 // draw the named reaction pose at the slot the reaction uses. A slot is named for the part it plays
 // in the reaction; this table records which drawing each sheet puts there. Reordering a sheet fails
 // here instead of silently changing every hit reaction.
 const reactionPoses = {
-  [EntityKind.Mafioso]: {
+  [ActorKind.Mafioso]: {
     stance: 'WalkWide',
     walkSecond: 'WalkUpright',
     walkThird: 'WalkStep',
@@ -24,7 +24,7 @@ const reactionPoses = {
     head: 'Head',
     flinch: 'KnifeLow',
   },
-  [EntityKind.BasketBaller]: {
+  [ActorKind.BasketBaller]: {
     stance: 'DribbleAtHip',
     walkSecond: 'DribbleRaised',
     walkThird: 'DribbleMid',
@@ -35,7 +35,7 @@ const reactionPoses = {
     head: 'Head',
     flinch: 'RaisedKnee',
   },
-  [EntityKind.Granny]: {
+  [ActorKind.Granny]: {
     stance: 'WalkWide',
     walkSecond: 'WalkUpright',
     walkThird: 'StepForward',
@@ -46,7 +46,7 @@ const reactionPoses = {
     head: 'Head',
     flinch: 'PurseDrawn',
   },
-  [EntityKind.Gorilla]: {
+  [ActorKind.Gorilla]: {
     stance: 'KnuckleStand',
     walkSecond: 'WalkBent',
     walkThird: 'WalkTall',
@@ -55,7 +55,7 @@ const reactionPoses = {
     reel: 'ArmDrawn',
     head: 'Landing',
   },
-  [EntityKind.Bulldog]: {
+  [ActorKind.Bulldog]: {
     stance: 'SitWide',
     walkSecond: 'SitUpright',
     walkThird: 'CrouchWide',
@@ -65,7 +65,7 @@ const reactionPoses = {
     head: 'FaceFront',
     flinch: 'Hidden',
   },
-  [EntityKind.KarateGuy]: {
+  [ActorKind.KarateGuy]: {
     stance: 'RollSide',
     walkSecond: 'RollTucked',
     walkThird: 'RollFront',
@@ -74,7 +74,7 @@ const reactionPoses = {
     reel: 'ThrowCrouch',
     head: 'Strike',
   },
-  [EntityKind.Fatty]: {
+  [ActorKind.Fatty]: {
     stance: 'WalkWide',
     walkSecond: 'WalkUpright',
     walkThird: 'WalkForward',
@@ -118,15 +118,15 @@ test('each reacting sheet declares the named pose for every reaction role it has
 
 test('a sheet without a reaction role refuses it', () => {
   assert.throws(
-    () => poseOf('walkFourth', EntityKind.Mafioso, SHIPPED_SHEETS),
+    () => poseOf('walkFourth', ActorKind.Mafioso, SHIPPED_SHEETS),
     /no walkFourth pose/,
   );
 });
 
 test('the fight cloud poses the transformed hit shows are mafioso sheet poses above the absolute threshold', () => {
-  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'FightCloudLimbLeft' }), 90);
-  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'FightCloudLimbBelow' }), 91);
-  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'FightCloudLimbRight' }), 92);
-  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'FightCloudLimbTop' }), 93);
+  assert.equal(selectorOfPose(-1, { kind: ActorKind.Mafioso, name: 'FightCloudLimbLeft' }), 90);
+  assert.equal(selectorOfPose(-1, { kind: ActorKind.Mafioso, name: 'FightCloudLimbBelow' }), 91);
+  assert.equal(selectorOfPose(-1, { kind: ActorKind.Mafioso, name: 'FightCloudLimbRight' }), 92);
+  assert.equal(selectorOfPose(-1, { kind: ActorKind.Mafioso, name: 'FightCloudLimbTop' }), 93);
   assert.equal(FIRST_ABSOLUTE_SELECTOR, 90);
 });

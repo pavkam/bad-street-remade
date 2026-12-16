@@ -130,7 +130,7 @@ export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
   const actorOf = (number) =>
     number === 255
       ? undefined
-      : (hud.game.entities.items[number] ?? { slot: number, role: undefined });
+      : (hud.game.slots.items[number] ?? { slot: number, role: undefined });
 
   hud.opponent = actorOf(slot);
   // The panel was drawn for `previous` (the recordings kept it apart from the followed actor): it is framed
@@ -179,9 +179,9 @@ export function initializeStageTimerDigitsOf(session, markDirty, drawDigits) {
 }
 
 /** One update of the clock as the stage loop runs it, not in the demo: the panel is drawn after it. */
-export function updateStageClockOf({ session, entities }, redraw) {
+export function updateStageClockOf({ session, slots }, redraw) {
   if (!session.isDemo) {
-    session.clock.update(entities.player);
+    session.clock.update(slots.player);
     redraw();
   }
 }
@@ -420,8 +420,8 @@ export function boundaryResponseHeldOf({ response }) {
   return Number(response.streetEdgeHeld);
 }
 
-export function propDoubledLinesOf(entities) {
-  return Number(entities.propDoubledLines);
+export function propDoubledLinesOf(slots) {
+  return Number(slots.propDoubledLines);
 }
 
 /** The hit response as the original's byte recorded it: the updates left, or 255 for none. */

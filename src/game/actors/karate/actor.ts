@@ -1,5 +1,5 @@
 import { moves } from './moves.js';
-import { Interruption, partnerOf } from '../../entities/pool.js';
+import { Interruption, partnerOf } from '../../playfield/slots.js';
 import { Impact, SpawnBehavior } from '../action.js';
 import type { ActorFrame, ActorSequence, LaunchedSpawn, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
@@ -160,7 +160,7 @@ export class KarateGuyActor extends CombatantActor {
   /** Use the target’s last selected action, even while a new request is pending. */
   partnerAllowsFollowup(): boolean {
     return (
-      this.game.actors.get(partnerOf(this.state).slot)?.control.lastSelection
+      this.game.actors.get(partnerOf(this.state).index)?.control.lastSelection
         ?.allowsLinkedFollowup ?? true
     );
   }

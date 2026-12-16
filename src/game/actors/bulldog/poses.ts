@@ -1,4 +1,4 @@
-import { EntityKind } from '../kinds.js';
+import { ActorKind } from '../kinds.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { type PoseDraft, poseSheet } from '../shared/pose-sheet.js';
 
@@ -40,4 +40,4 @@ export const sheet = poseSheet(
   },
 );
 
-export const poses = { [EntityKind.Bulldog]: sheet };
+export const poses = { [ActorKind.Bulldog]: sheet };

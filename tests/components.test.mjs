@@ -8,15 +8,15 @@ import { pendingKeys } from './adapters/engine-views.mjs';
 test('components own independent entity, audio, camera and high-score records', () => {
   const first = new GameComponents();
   const second = new GameComponents();
-  const previous = second.entities.items[0].x;
+  const previous = second.slots.items[0].x;
 
-  first.entities.items[0].x = 511;
+  first.slots.items[0].x = 511;
   first.audio.music.arpeggio.frequencyHz = 1234;
   first.camera.worldColumn = 9;
   first.highScores.rows[0].name = 'ZZZ';
 
-  assert.equal(second.entities.items[0].x, previous);
-  assert.notEqual(first.entities.items[0], second.entities.items[0]);
+  assert.equal(second.slots.items[0].x, previous);
+  assert.notEqual(first.slots.items[0], second.slots.items[0]);
   assert.notEqual(first.audio.music.arpeggio, second.audio.music.arpeggio);
   assert.equal(second.camera.worldColumn, 0);
   assert.notEqual(first.highScores.rows[0].name, second.highScores.rows[0].name);

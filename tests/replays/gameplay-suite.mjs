@@ -2,7 +2,7 @@ import { byteOfCompletion } from '../adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { EntityKind } from '../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../dist/game/actors/kinds.js';
 import { kindNumber, kindOfNumber } from '../adapters/recorded/kind-numbers.mjs';
 import { scoreOf } from '../adapters/session-probe.mjs';
 import { replay } from './controller.mjs';
@@ -19,7 +19,7 @@ const sounds = JSON.parse(
   readFileSync(new URL('../fixtures/sound-frames.json', import.meta.url), 'utf8'),
 );
 
-function checkEnding(scenario, frame, { session, entities, stage, camera }, where) {
+function checkEnding(scenario, frame, { session, slots, stage, camera }, where) {
   const player = session.active;
   const { arrival, successor, display } = scenario.ending;
   // The successor opens one gameplay frame after the last countdown tick.
@@ -36,8 +36,8 @@ function checkEnding(scenario, frame, { session, entities, stage, camera }, wher
     assert.equal(byteOfCompletion(player.completion), 250, where);
     assert.equal(camera.worldColumn, scenario.finishSpawnSchedule.worldColumn, where);
     assert.deepEqual(
-      entities.items
-        .filter((e) => e.role !== undefined && e.role !== EntityKind.Player)
+      slots.items
+        .filter((e) => e.role !== undefined && e.role !== ActorKind.Player)
         .map(({ role, health }) => [kindNumber(role), health]),
       scenario.finishSpawnSchedule.actors,
       where,
@@ -49,8 +49,8 @@ function checkEnding(scenario, frame, { session, entities, stage, camera }, wher
     assert.equal(stage.encounter.finished, true, where);
     assert.equal(stage.encounter.scrollGate, 'background-held', where);
     assert.deepEqual(
-      entities.items.filter((e) => e.role !== undefined).map((e) => e.role),
-      [EntityKind.Player],
+      slots.items.filter((e) => e.role !== undefined).map((e) => e.role),
+      [ActorKind.Player],
       where,
     );
   }
@@ -62,7 +62,7 @@ function checkEnding(scenario, frame, { session, entities, stage, camera }, wher
 }
 
 function checkFrame(scenario, frame, components, where) {
-  const { session, entities, camera } = components;
+  const { session, slots, camera } = components;
 
   if (scenario.ending) {
     checkEnding(scenario, frame, components, where);
@@ -81,7 +81,7 @@ function checkFrame(scenario, frame, components, where) {
     return;
   }
 
-  const actors = entities.items.filter((actor) => actor.role !== undefined);
+  const actors = slots.items.filter((actor) => actor.role !== undefined);
   const drops = actors
     .filter(
       (actor) => actor.role === kindOfNumber(FLYING_HEART) || actor.role === kindOfNumber(BOMB),
@@ -98,7 +98,7 @@ function checkFrame(scenario, frame, components, where) {
       checkpoint: player.checkpoint,
       lives: player.lives,
       worldColumn: camera.worldColumn,
-      health: entities.player.health,
+      health: slots.player.health,
       // The marks below list the score as low, middle and high packed-decimal bytes.
       score: [scoreOf(player) & 255, (scoreOf(player) >> 8) & 255, (scoreOf(player) >> 16) & 255],
       actors: actors.map(({ role, health }) => [kindNumber(role), health]),

@@ -8,14 +8,14 @@ import { GameInput, GameKeyboard } from './input.js';
 import { CueBook } from './audio/cue-book.js';
 import { ScorePlayer } from './audio/score-player.js';
 import { INITIAL_POSE } from './actors/sheets.js';
-import { EntityPool } from './entities/pool.js';
+import { Slots } from './playfield/slots.js';
 import { ActorSpawner } from './actors/spawner.js';
 import { ActorScheduler } from './actors/scheduler.js';
-import { EntityGeometry } from './entities/geometry.js';
-import { EntityMotion } from './entities/motion.js';
+import { Geometry } from './playfield/geometry.js';
+import { SlotMotion } from './playfield/motion.js';
 import { StreetCamera } from './streets/street-camera.js';
 import { StageDirector } from './streets/stage.js';
-import { HitResponse } from './entities/hit-response.js';
+import { HitResponse } from './playfield/hit-response.js';
 import { StreetRun } from './streets/street-run.js';
 import { Renderer, TextLayer } from './rendering/renderer.js';
 import { StatusPanel } from './rendering/status-panel.js';
@@ -65,8 +65,8 @@ export class GameComponents {
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
   readonly keyboard: GameKeyboard;
   readonly score: PlayerScore;
-  readonly motion: EntityMotion;
-  readonly geometry: EntityGeometry;
+  readonly motion: SlotMotion;
+  readonly geometry: Geometry;
   /** The tables the actor families make, and the values actors of a kind share; see Cast. */
   readonly cast: Cast;
   readonly actors: ActorRoster;
@@ -74,7 +74,7 @@ export class GameComponents {
   readonly actorContext: ActorContext;
   readonly actionFrames: ActorScheduler;
   readonly spawner: ActorSpawner;
-  readonly entities: EntityPool;
+  readonly slots: Slots;
   readonly camera = new StreetCamera();
   /** The run along the street: entering it, its update each frame, its end. */
   readonly streetRun: StreetRun;
@@ -100,9 +100,9 @@ export class GameComponents {
     this.streets = options.streets ?? ORIGINAL_STREETS;
     this.families = options.families ?? FAMILIES;
     this.randomInteger = options.randomInteger ?? randomInteger;
-    const entities = new EntityPool(INITIAL_POSE);
+    const slots = new Slots(INITIAL_POSE);
 
-    this.entities = entities;
+    this.slots = slots;
     this.cast = new Cast(this.families);
     this.spawns = this.cast.spawns;
     this.actorClasses = this.cast.actorClasses;
@@ -121,7 +121,7 @@ export class GameComponents {
     this.score = new PlayerScore({ session: this.session, audio: this.audio });
     this.hud = new GameHud({
       session: this.session,
-      entities,
+      slots,
       highScores: this.highScores,
     });
     // From the back to the front: a sprite is drawn over the text and over the panel.
@@ -129,17 +129,17 @@ export class GameComponents {
       new StatusPanel(this.hud, { glyphs, hud: artwork?.hud ?? new Map() }),
       this.scenery,
       this.screenText,
-      new SpriteLayer(entities, spritesWithPictures(artwork?.sprites ?? new Map(), this.families)),
+      new SpriteLayer(slots, spritesWithPictures(artwork?.sprites ?? new Map(), this.families)),
     ]);
     // The actors and what they draw on, then the context they are made with. An actor reaches the
     // other actors through its context, which holds the roster, so the roster gets the context last:
     // the one cycle that is real.
-    this.actors = new ActorRoster({ entities, actorClasses: this.actorClasses });
-    this.geometry = new EntityGeometry(entities, this.actors);
-    this.spawner = new ActorSpawner(entities, this.actors, this.cast.roles);
+    this.actors = new ActorRoster({ slots, actorClasses: this.actorClasses });
+    this.geometry = new Geometry(slots, this.actors);
+    this.spawner = new ActorSpawner(slots, this.actors, this.cast.roles);
     this.actionFrames = new ActorScheduler({
       actors: this.actors,
-      entities,
+      slots,
       spawner: this.spawner,
       session: this.session,
     });
@@ -148,7 +148,7 @@ export class GameComponents {
       sheets: this.cast.sheets,
       interactions: this.cast.interactions,
       spawns: this.spawns,
-      entities,
+      slots,
       shared: this.cast.shared,
       actors: this.actors,
       spawner: this.spawner,
@@ -164,14 +164,14 @@ export class GameComponents {
       randomInteger: this.randomInteger,
     };
     this.actors.supply(this.actorContext);
-    this.motion = new EntityMotion(this.entities, this.geometry, this.response);
+    this.motion = new SlotMotion(this.slots, this.geometry, this.response);
     this.stage = new StageDirector({
-      entities: this.entities,
+      slots: this.slots,
       streets: this.streets,
       session: this.session,
       encounters: {
         camera: this.camera,
-        entities: this.entities,
+        slots: this.slots,
         spawner: this.spawner,
         session: this.session,
         spawns: this.spawns,
@@ -198,8 +198,8 @@ export class GameComponents {
    * with its scroll released. The status panel keeps what it shows.
    */
   beginScreen(): void {
-    for (const entity of this.entities.allSlots()) {
-      this.entities.free(entity);
+    for (const slot of this.slots.allSlots()) {
+      this.slots.free(slot);
     }
 
     this.camera.atRest();

@@ -79,7 +79,7 @@ export class BadstrGame {
     this.components = new GameComponents({ ...environment, artwork: assets });
     checkDrawable(this.components.families);
     this.keyboard = this.components.keyboard;
-    this.actorServices = this.components.actionFrames.createEntityActionServices({
+    this.actorServices = this.components.actionFrames.createServices({
       redrawLives: () => this.components.hud.showActivePlayerLives(),
     });
   }

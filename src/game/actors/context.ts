@@ -1,12 +1,12 @@
 import type { ActorSpawn } from './entry.js';
 import type { ScorePlayer } from '../audio/score-player.js';
-import type { Facing } from '../entities/motion-rules.js';
+import type { Facing } from '../playfield/motion-rules.js';
 import type { ActorSpawner } from '../actors/spawner.js';
-import type { EntityKind } from './kinds.js';
-import type { EntityGeometry } from '../entities/geometry.js';
-import type { EntityPool } from '../entities/pool.js';
+import type { ActorKind } from './kinds.js';
+import type { Geometry } from '../playfield/geometry.js';
+import type { Slots } from '../playfield/slots.js';
 import type { RandomInteger } from '../components.js';
-import type { HitResponse } from '../entities/hit-response.js';
+import type { HitResponse } from '../playfield/hit-response.js';
 import type { GameHud } from '../ui/hud.js';
 import type { GameInput } from '../input.js';
 import type { DemoPlayer } from '../lobby/demo.js';
@@ -14,7 +14,7 @@ import type { PlayerScore } from '../score.js';
 import type { PlayerSession } from '../players.js';
 import type { ActorRoster } from './registry.js';
 import type { PurseBonus } from './granny/purse-bonus.js';
-import type { EntityRoleDefinition } from './family-tables.js';
+import type { RoleDefinition } from './family-tables.js';
 import type { InteractionDefinition, InteractionId } from './interactions.js';
 import type { ActorSheets } from './sheets.js';
 
@@ -43,26 +43,26 @@ export interface SharedValues {
  * keeps it as `game`. Each member is the narrowest slice of its subsystem that actors reach.
  */
 export interface ActorContext {
-  /** The artwork and pose sheet of every entity kind, by kind. */
-  readonly roles: Readonly<Record<EntityKind, EntityRoleDefinition>>;
+  /** The artwork and pose sheet of every actor kind, by kind. */
+  readonly roles: Readonly<Record<ActorKind, RoleDefinition>>;
   /** The pose sheet of every kind, and which kind each pose belongs to. */
   readonly sheets: ActorSheets;
   /** Hit reach, by interaction id. */
   readonly interactions: Readonly<Record<InteractionId, InteractionDefinition>>;
   /** The spawn of every thing an actor throws, by its kind (and of the enemies, by their entries). */
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
-  /** The five entity slots. */
-  readonly entities: EntityPool;
+  /** The five slots. */
+  readonly slots: Slots;
   /** The values that actors of one kind share (see SharedValues). */
   readonly shared: SharedValues;
-  /** The other actors, by entity slot. */
+  /** The other actors, by slot. */
   readonly actors: Pick<ActorRoster, 'create' | 'get' | 'of'>;
   /** Spawning, changing an actor's size and taking an actor out of the street's room. */
   readonly spawner: Pick<ActorSpawner, 'spawn' | 'leaveRoom' | 'changeSize'>;
-  /** Anchors, frames and finding the entity an interaction reaches. */
+  /** Anchors, frames and finding the actor an interaction reaches. */
   readonly geometry: Pick<
-    EntityGeometry,
-    'findEntityForInteraction' | 'measureFarAnchor' | 'measureNearAnchor' | 'updateFloorStanding'
+    Geometry,
+    'findStruck' | 'measureFarAnchor' | 'measureNearAnchor' | 'updateFloorStanding'
   >;
   /** Sound requests and their priorities. */
   readonly audio: Pick<ScorePlayer, 'play' | 'playMusic' | 'playing'>;

@@ -15,7 +15,7 @@
  * | world         |   512 | two pages: `x` wraps here (`worldCoordinate`)                         |
  *
  * The y axis has one word:
- * a row is a place counted downward from the top of the 256-row page (`Entity.y`), and wraps the
+ * a row is a place counted downward from the top of the 256-row page (`Slot.y`), and wraps the
  * same way (`wrapPage`): a sum that runs past the bottom of the page comes back in at the top. A
  * height is a number of rows upward from an actor's ground row, the row its feet stand on.
  * The picture is the renderer's: world units reach it through `unitsToPicture`
@@ -63,7 +63,7 @@ export function worldCoordinate(value: number): number {
 /** Speeds and the fractional part of x are kept in 256ths of a world unit (a unit fraction). */
 const FRACTIONS_PER_UNIT = 256;
 
-/** A speed in world units per tick as stored on an entity (`motion.speed`). */
+/** A speed in world units per tick as stored on an actor (`motion.speed`). */
 export function toFractions(units: number): number {
   return units * FRACTIONS_PER_UNIT;
 }

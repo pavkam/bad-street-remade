@@ -1,6 +1,6 @@
-import { SIZE_MEASURES } from '../../../dist/game/entities/actor-size.js';
+import { SIZE_MEASURES } from '../../../dist/game/playfield/actor-size.js';
 import { ActorSpawner } from '../../../dist/game/actors/spawner.js';
-import { EntityGeometry } from '../../../dist/game/entities/geometry.js';
+import { Geometry } from '../../../dist/game/playfield/geometry.js';
 
 // The original kept a height frame for every entity: three frames for each two rows the entity's row
 // lies at or above its ground row (at most 41 rows), else 0. The game keeps the player's only (it is
@@ -14,9 +14,9 @@ const FRAMES_PER_STEP = 3;
 const MAX_STEP = 41;
 const HEIGHT_FRAMES = new WeakMap();
 
-const update = EntityGeometry.prototype.updateFloorStanding;
+const update = Geometry.prototype.updateFloorStanding;
 
-EntityGeometry.prototype.updateFloorStanding = function (actor) {
+Geometry.prototype.updateFloorStanding = function (actor) {
   update.call(this, actor);
   const standing = actor.standing;
 
@@ -29,7 +29,7 @@ EntityGeometry.prototype.updateFloorStanding = function (actor) {
   const baseline =
     SIZE_MEASURES[standing.size].hangsAbove === undefined
       ? undefined
-      : this.entities.groundRowOf(standing);
+      : this.slots.groundRowOf(standing);
 
   HEIGHT_FRAMES.set(
     actor,
@@ -59,10 +59,10 @@ for (const name of ['spawn', 'changeSize']) {
   };
 }
 
-const reset = ActorSpawner.prototype.resetEntityPool;
+const reset = ActorSpawner.prototype.clearSlots;
 
-ActorSpawner.prototype.resetEntityPool = function (...args) {
-  for (const actor of this.entities.items) {
+ActorSpawner.prototype.clearSlots = function (...args) {
+  for (const actor of this.slots.items) {
     HEIGHT_FRAMES.delete(actor);
   }
 

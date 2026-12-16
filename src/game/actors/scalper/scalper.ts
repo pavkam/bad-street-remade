@@ -1,7 +1,7 @@
-import { EntityKind } from '../kinds.js';
-import { ActorSize } from '../../entities/actor-size.js';
+import { ActorKind } from '../kinds.js';
+import { ActorSize } from '../../playfield/actor-size.js';
 import { ENTER_FROM_LEFT, enterFacingLeftAt } from '../entry.js';
-import { ENTER_FROM_RIGHT_X } from '../../entities/playfield.js';
+import { ENTER_FROM_RIGHT_X } from '../../playfield/landmarks.js';
 import { companion, enemy } from '../enemy.js';
 import { InvisibleScalperActor, ScalperActor } from './actor.js';
 import { invisibleSheet, sheet } from './poses.js';
@@ -11,7 +11,7 @@ const SCALPER_ENTRY_NEARER_UNITS = 40;
 
 /** The scalper: it waits for the player, then shows its coat. */
 export const scalper = enemy({
-  name: EntityKind.Scalper,
+  name: ActorKind.Scalper,
   size: ActorSize.Ordinary,
   poses: sheet,
   enters: {
@@ -23,7 +23,7 @@ export const scalper = enemy({
   },
   companions: [
     companion({
-      name: EntityKind.InvisibleScalper,
+      name: ActorKind.InvisibleScalper,
       size: ActorSize.Ordinary,
       poses: invisibleSheet,
       health: 3,

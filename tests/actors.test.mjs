@@ -3,25 +3,25 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { MotionFrames } from '../dist/game/entities/motion-rules.js';
+import { MotionFrames } from '../dist/game/playfield/motion-rules.js';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
 import { framesPresented, isRunning } from './adapters/engine-views.mjs';
 
 function fixture(behavior = SpawnBehavior.Default) {
   const game = new GameComponents({ randomInteger: () => 0 });
 
-  game.spawner.resetEntityPool();
-  game.entities.items[0].x = 500;
+  game.spawner.clearSlots();
+  game.slots.items[0].x = 500;
   const result = game.spawner.spawn(
-    game.entities.slot(1),
+    game.slots.at(1),
     game.spawns[SpawnPreset.SpeechBubble],
     behavior,
   );
 
   assert.equal(result, 'spawned');
-  game.entities.items[1].motion.framesLeft = MotionFrames.Continuous;
+  game.slots.items[1].motion.framesLeft = MotionFrames.Continuous;
   const releases = [];
-  const services = game.actionFrames.createEntityActionServices({
+  const services = game.actionFrames.createServices({
     redrawLives() {
       assert.fail('Effect changed lives');
     },
@@ -29,7 +29,7 @@ function fixture(behavior = SpawnBehavior.Default) {
   const release = services.leaveRoom;
 
   services.leaveRoom = (actor) => {
-    releases.push(actor.slot);
+    releases.push(actor.index);
     release(actor);
   };
 
@@ -45,7 +45,7 @@ for (const [behavior, totalFrames] of [
     const after = fixture(behavior);
 
     for (let tick = 0; tick < 40; tick++) {
-      after.game.actionFrames.advanceEntityActionFrames(after.services);
+      after.game.actionFrames.advanceAnimations(after.services);
     }
 
     const actor = after.game.actors.get(1);
@@ -60,31 +60,31 @@ for (const [behavior, totalFrames] of [
 test('native actor instances are discarded when a slot is reused or the pool is reset', () => {
   const { game, services } = fixture();
 
-  game.actionFrames.advanceEntityActionFrames(services);
+  game.actionFrames.advanceAnimations(services);
   const first = game.actors.get(1);
 
   assert.ok(first);
-  assert.equal(first.state, game.entities.items[1]);
-  game.spawner.leaveRoom(game.entities.slot(1));
-  game.entities.items[1].role = undefined;
-  game.entities.items[1].standing = undefined;
+  assert.equal(first.state, game.slots.items[1]);
+  game.spawner.leaveRoom(game.slots.at(1));
+  game.slots.items[1].role = undefined;
+  game.slots.items[1].standing = undefined;
   game.spawner.spawn(
-    game.entities.slot(1),
+    game.slots.at(1),
     game.spawns[SpawnPreset.SpeechBubble],
     SpawnBehavior.NiceDogBubble,
   );
   assert.notEqual(game.actors.get(1), first);
   assert.equal(isRunning(first), false);
-  game.actionFrames.advanceEntityActionFrames(services);
+  game.actionFrames.advanceAnimations(services);
   assert.notEqual(game.actors.get(1), first);
-  game.spawner.resetEntityPool();
+  game.spawner.clearSlots();
   assert.equal(game.actors.get(1), undefined);
 });
 
 test('shared recovery starts a native sequence and session reset disposes it', () => {
   const { game, services } = fixture();
 
-  game.actionFrames.advanceEntityActionFrames(services);
+  game.actionFrames.advanceAnimations(services);
   const actor = game.actors.get(1);
 
   assert.ok(isRunning(actor));

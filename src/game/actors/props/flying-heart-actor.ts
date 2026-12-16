@@ -1,5 +1,5 @@
 import { GameParameters } from '../../parameters.js';
-import { STREET_ROW } from '../../entities/playfield.js';
+import { STREET_ROW } from '../../playfield/landmarks.js';
 import type { ActionSelection } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
@@ -7,7 +7,7 @@ import type { ScriptSequence } from '../../scripting.js';
 import { InteractionId } from '../interactions.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { step } from '../shared/frames.js';
-import { Interruption } from '../../entities/pool.js';
+import { Interruption } from '../../playfield/slots.js';
 
 /** A heart's own sheet has two drawings that its hover and bob alternate between. */
 const HeartImage = { First: 'thrownFirst', Second: 'thrownSecond' } as const;
@@ -101,6 +101,6 @@ export class FlyingHeartActor extends EffectActor {
   }
 
   private restorePlayerHealth(): void {
-    this.game.entities.player.health = GameParameters.player.maxHealth;
+    this.game.slots.player.health = GameParameters.player.maxHealth;
   }
 }

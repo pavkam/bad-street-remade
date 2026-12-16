@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { BoundaryMode } from '../dist/game/entities/motion-rules.js';
+import { BoundaryMode } from '../dist/game/playfield/motion-rules.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // An opponent off screen remembers the side of the street it left through, whatever happens to its
@@ -13,7 +13,7 @@ const RIGHT_HALF_OFFSCREEN = 450;
 function opponent() {
   const { game } = actorFixture(SpawnPreset.MafiosoFromRight);
 
-  return { game, actor: game.entities.items[1] };
+  return { game, actor: game.slots.items[1] };
 }
 
 test('the side an opponent left by survives changes of its boundary mode', () => {
@@ -21,18 +21,18 @@ test('the side an opponent left by survives changes of its boundary mode', () =>
 
   actor.boundaryMode = BoundaryMode.Returning;
   actor.x = LEFT_HALF_OFFSCREEN;
-  game.motion.advanceEntityHorizontalMotionAndFacing();
+  game.motion.advanceHorizontalMotionAndFacing();
   assert.equal(actor.offscreenSide, 'left');
 
   for (const mode of [BoundaryMode.Free, BoundaryMode.KeptInside, BoundaryMode.Returning]) {
     actor.boundaryMode = mode;
     actor.x = LEFT_HALF_OFFSCREEN;
-    game.motion.advanceEntityHorizontalMotionAndFacing();
+    game.motion.advanceHorizontalMotionAndFacing();
     assert.equal(actor.offscreenSide, 'left', `still remembered in mode ${mode}`);
   }
 
   actor.x = RIGHT_HALF_OFFSCREEN;
-  game.motion.advanceEntityHorizontalMotionAndFacing();
+  game.motion.advanceHorizontalMotionAndFacing();
   assert.notEqual(actor.x, RIGHT_HALF_OFFSCREEN, 'it came back from the other side and re-entered');
 });
 
@@ -40,8 +40,8 @@ test('the side is forgotten once the opponent is on screen again', () => {
   const { game, actor } = opponent();
 
   actor.x = LEFT_HALF_OFFSCREEN;
-  game.motion.advanceEntityHorizontalMotionAndFacing();
+  game.motion.advanceHorizontalMotionAndFacing();
   actor.x = 100;
-  game.motion.advanceEntityHorizontalMotionAndFacing();
+  game.motion.advanceHorizontalMotionAndFacing();
   assert.equal(actor.offscreenSide, undefined);
 });

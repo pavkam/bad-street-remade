@@ -3,7 +3,7 @@ import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { hop, motionOptions, step } from '../shared/frames.js';
-import { Interruption } from '../../entities/pool.js';
+import { Interruption } from '../../playfield/slots.js';
 
 /** A bomb's own sheet has two fuse drawings and the blast. */
 const BombImage = { First: 'thrownFirst', Second: 'thrownSecond', Blast: 'fuseBlast' } as const;
@@ -99,6 +99,6 @@ export class BombActor extends EffectActor {
     // The bomb takes the player's heading without turning; a `face` mode for it would add a step to the
     // yield traces the replays pin, so this stays the one write of the heading outside the base.
     // eslint-disable-next-line no-restricted-syntax
-    this.state.direction = this.game.entities.player.direction;
+    this.state.direction = this.game.slots.player.direction;
   }
 }

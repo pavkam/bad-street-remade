@@ -6,7 +6,7 @@ import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // The motorcyclist family's authored values as its consumers see them, in key order. Pinned before the
@@ -15,7 +15,7 @@ const PINNED = '57d4ec36d22ff1964b1b429d47530feb69f01d7b25c02b38df26992b29a0c13c
 
 test('the motorcyclist family assembles to exactly the values it had as separate tables', async () => {
   const assembled = JSON.stringify({
-    sheets: { Motorcyclist: recordedSheet(actorPoses[EntityKind.Motorcyclist]) },
+    sheets: { Motorcyclist: recordedSheet(actorPoses[ActorKind.Motorcyclist]) },
     moves: Object.fromEntries([await legacyMoves('motorcyclist/moves')]),
     spawns: { Motorcyclist: recordedSpawn(actorSpawns[SpawnPreset.Motorcyclist]) },
   });

@@ -8,14 +8,14 @@ import {
   roleByte,
   SpawnPreset,
 } from '../../adapters/recorded/kind-numbers.mjs';
-import { EntityKind } from '../../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../../dist/game/actors/kinds.js';
 import {
   recordedCells,
   requestOf,
   variantAt,
   variantNumber,
 } from '../../adapters/recorded/recorded-variants.mjs';
-import { SIZE_MEASURES } from '../../../dist/game/entities/actor-size.js';
+import { SIZE_MEASURES } from '../../../dist/game/playfield/actor-size.js';
 import { edgeOwnerState, ownerCell } from './owner-cells.mjs';
 import { propDoubledLinesOf } from '../../adapters/session-probe.mjs';
 
@@ -29,7 +29,7 @@ const SLOTS = 5;
 function newGame() {
   const game = new GameComponents({ randomInteger: () => 0 });
 
-  game.spawner.resetEntityPool();
+  game.spawner.clearSlots();
 
   return game;
 }
@@ -45,9 +45,9 @@ function assignOwner(game, variant, owner) {
   }
 }
 
-function occupy(game, variants, role = EntityKind.Mafioso) {
+function occupy(game, variants, role = ActorKind.Mafioso) {
   for (const [slot, variant] of variants.entries()) {
-    const actor = game.entities.items[slot];
+    const actor = game.slots.items[slot];
 
     actor.standing = variantAt(variant, role);
     actor.role = variant === FREE ? undefined : role;
@@ -124,7 +124,7 @@ function actorSnapshot(game, slot) {
     health,
     partner,
     spawn: own,
-  } = game.entities.items[slot];
+  } = game.slots.items[slot];
 
   return [
     roleByte(role),
@@ -133,7 +133,7 @@ function actorSnapshot(game, slot) {
     x,
     y,
     health,
-    partner.slot,
+    partner.index,
     spawnNumber(own ?? game.spawns[SpawnPreset.Player]),
   ].join(',');
 }
@@ -162,12 +162,12 @@ export function captureAssetAllocation() {
 
   // 3. Speech-bubble eviction runs before availability is decided.
   const bubbleStates = [
-    [FREE, EntityKind.Mafioso],
-    [2, EntityKind.SpeechBubble],
-    [2, EntityKind.Mafioso],
-    [4, EntityKind.Mafioso],
-    [9, EntityKind.Bomb],
-    [0, EntityKind.BasketBaller],
+    [FREE, ActorKind.Mafioso],
+    [2, ActorKind.SpeechBubble],
+    [2, ActorKind.Mafioso],
+    [4, ActorKind.Mafioso],
+    [9, ActorKind.Bomb],
+    [0, ActorKind.BasketBaller],
   ];
   const eviction = [];
   const shared = newGame();
@@ -176,12 +176,12 @@ export function captureAssetAllocation() {
     for (const request of REQUESTS) {
       const fresh = shared;
 
-      fresh.spawner.resetEntityPool();
+      fresh.spawner.clearSlots();
       const releasedBefore = ownerSnapshot(fresh);
 
       for (const [slot, [variant, role]] of states.entries()) {
-        fresh.entities.items[slot].standing = variantAt(variant, role);
-        fresh.entities.items[slot].role = variant === FREE ? undefined : role;
+        fresh.slots.items[slot].standing = variantAt(variant, role);
+        fresh.slots.items[slot].role = variant === FREE ? undefined : role;
       }
 
       const result = ask(fresh, request);
@@ -189,7 +189,7 @@ export function captureAssetAllocation() {
       eviction.push(
         [
           outcome(result, request),
-          fresh.entities.items
+          fresh.slots.items
             .map((actor) => `${roleByte(actor.role)}:${variantNumber(actor.standing)}`)
             .join(' '),
           ownerSnapshot(fresh) === releasedBefore,
@@ -207,8 +207,8 @@ export function captureAssetAllocation() {
     assignOwner(fresh, variant, 3);
     const owned = ownerSnapshot(fresh);
 
-    fresh.entities.items[3].standing = variantAt(variant);
-    fresh.spawner.leaveRoom(fresh.entities.slot(3));
+    fresh.slots.items[3].standing = variantAt(variant);
+    fresh.spawner.leaveRoom(fresh.slots.at(3));
     cells[variant] = { owned, released: ownerSnapshot(fresh) };
   }
 
@@ -222,7 +222,7 @@ export function captureAssetAllocation() {
       const fresh = newGame();
 
       occupy(fresh, [first, second, FREE, FREE, FREE]);
-      const result = fresh.spawner.spawn(fresh.entities.slot(2), fresh.spawns[preset]);
+      const result = fresh.spawner.spawn(fresh.slots.at(2), fresh.spawns[preset]);
 
       spawn.push(
         [
@@ -231,7 +231,7 @@ export function captureAssetAllocation() {
           recordedSpawn(result).accepted,
           2,
           actorSnapshot(fresh, 2),
-          propDoubledLinesOf(fresh.entities),
+          propDoubledLinesOf(fresh.slots),
           ownerSnapshot(fresh),
         ].join('|'),
       );
@@ -243,25 +243,25 @@ export function captureAssetAllocation() {
   const pool = newGame();
   const states = [
     [undefined, FREE],
-    ...VARIANTS.slice(0, 10).map((variant) => [EntityKind.Mafioso, variant]),
-    [EntityKind.Mafioso, FREE],
+    ...VARIANTS.slice(0, 10).map((variant) => [ActorKind.Mafioso, variant]),
+    [ActorKind.Mafioso, FREE],
   ];
 
   for (const residents of configurations(SLOTS, states)) {
     const fresh = pool;
 
     for (const [slot, [role, variant]] of residents.entries()) {
-      fresh.entities.items[slot].role = role;
-      fresh.entities.items[slot].standing = variantAt(variant, role);
+      fresh.slots.items[slot].role = role;
+      fresh.slots.items[slot].standing = variantAt(variant, role);
     }
 
-    const entity = fresh.entities.lowestFreeEntityWithRoom();
+    const entity = fresh.slots.lowestFreeWithRoom();
     // The recording also holds how many actors hold shared artwork.
-    const owners = fresh.entities.items.filter(
+    const owners = fresh.slots.items.filter(
       (actor) => actor.standing !== undefined && SIZE_MEASURES[actor.standing.size].usesRoom,
     ).length;
 
-    capacity.push(`${entity !== undefined}:${entity?.slot}:${owners}`);
+    capacity.push(`${entity !== undefined}:${entity?.index}:${owners}`);
   }
 
   // 7. The bomb and the extra-life heart cannot both exist, and neither can other props.
@@ -273,13 +273,13 @@ export function captureAssetAllocation() {
     [SpawnPreset.Bomb, SpawnPreset.Bomb],
   ]) {
     const fresh = newGame();
-    const a = fresh.spawner.spawn(fresh.entities.slot(1), fresh.spawns[first]);
-    const b = fresh.spawner.spawn(fresh.entities.slot(2), fresh.spawns[second]);
+    const a = fresh.spawner.spawn(fresh.slots.at(1), fresh.spawns[first]);
+    const b = fresh.spawner.spawn(fresh.slots.at(2), fresh.spawns[second]);
 
-    fresh.spawner.leaveRoom(fresh.entities.slot(1));
-    fresh.entities.items[1].standing = undefined;
-    fresh.entities.items[1].role = undefined;
-    const c = fresh.spawner.spawn(fresh.entities.slot(3), fresh.spawns[second]);
+    fresh.spawner.leaveRoom(fresh.slots.at(1));
+    fresh.slots.items[1].standing = undefined;
+    fresh.slots.items[1].role = undefined;
+    const c = fresh.spawner.spawn(fresh.slots.at(3), fresh.spawns[second]);
 
     props[`${presetNumber(first)}>${presetNumber(second)}`] = [a, b, c].map(
       (result) => `${recordedSpawn(result).initialized}/${recordedSpawn(result).accepted}`,
@@ -299,7 +299,7 @@ export function captureAssetAllocation() {
         let ok;
 
         try {
-          ok = fresh.spawner.changeSize(fresh.entities.slot(1), requestOf(request));
+          ok = fresh.spawner.changeSize(fresh.slots.at(1), requestOf(request));
         } catch (error) {
           // A direct variant hangs at no height; the recorded run failed reading the lane table at its
           // "no lane" byte, which is this error now.

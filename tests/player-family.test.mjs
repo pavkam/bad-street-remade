@@ -6,7 +6,7 @@ import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // The player family's authored values as its consumers see them, in key order. Pinned before the
@@ -15,7 +15,7 @@ const PINNED = '81b39707393b596f5bd228c25764720c0023f2a06a5e625a729dc540cbfe4d53
 
 test('the player family assembles to exactly the values it had as separate tables', async () => {
   const assembled = JSON.stringify({
-    sheets: { Player: recordedSheet(actorPoses[EntityKind.Player]) },
+    sheets: { Player: recordedSheet(actorPoses[ActorKind.Player]) },
     moves: Object.fromEntries([await legacyMoves('player/moves')]),
     spawns: { Player: recordedSpawn(actorSpawns[SpawnPreset.Player]) },
   });

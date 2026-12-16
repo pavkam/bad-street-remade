@@ -25,11 +25,11 @@ function gameOverCase(spec) {
     menuKeys: [['Digit4', '4']],
     pollKeys: { boundary: 'high-score.key', keys: [['Enter', '\r']] },
     schedule: spec.schedule,
-    onFrame({ session, entities }, frame) {
+    onFrame({ session, slots }, frame) {
       if (frame === FIRST_SEED_FRAME) {
         session.active.lives = 1;
         setScore(session.active, packedFromPoints(spec.points));
-        entities.player.health = 0;
+        slots.player.health = 0;
       }
     },
     summary({ session }, { highScoreScreen }) {

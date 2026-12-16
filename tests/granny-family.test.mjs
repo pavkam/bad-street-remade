@@ -6,7 +6,7 @@ import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // The granny family's authored values as its consumers see them, in key order. Pinned before the
@@ -16,8 +16,8 @@ const PINNED = 'b5a8d3b0c6afeb65e5d0139212742c5c7a6d735fbcf297605ddb4d23982cd511
 test('the granny family assembles to exactly the values it had as separate tables', async () => {
   const assembled = JSON.stringify({
     sheets: {
-      Granny: recordedSheet(actorPoses[EntityKind.Granny]),
-      GrannyPurse: recordedSheet(actorPoses[EntityKind.GrannyPurse]),
+      Granny: recordedSheet(actorPoses[ActorKind.Granny]),
+      GrannyPurse: recordedSheet(actorPoses[ActorKind.GrannyPurse]),
     },
     moves: Object.fromEntries([await legacyMoves('granny/moves')]),
     spawns: {

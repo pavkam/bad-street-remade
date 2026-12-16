@@ -2,7 +2,7 @@ import { moves } from './moves.js';
 import { type ActionSelection, ActorSignal, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
-import { Interruption } from '../../entities/pool.js';
+import { Interruption } from '../../playfield/slots.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class FattyActor extends CombatantActor {

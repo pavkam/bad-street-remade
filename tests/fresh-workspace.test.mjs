@@ -51,7 +51,7 @@ test('the scene setup after the session screen leaves the same state with or wit
   const game = builtGame();
 
   // A prop was drawn on doubled lines from the first scene on.
-  game.entities.propDoubledLines = true;
+  game.slots.propDoubledLines = true;
   game.beginScreen();
   game.hud.reset();
 

@@ -20,8 +20,8 @@ export function strikeWindow(
   { attackerPose, targetPose, game = new GameComponents({ randomInteger: () => 0 }) },
 ) {
   const interaction = game.actorContext.interactions[hit];
-  const attacker = game.entities.items[ATTACKER];
-  const target = game.entities.items[TARGET];
+  const attacker = game.slots.items[ATTACKER];
+  const target = game.slots.items[TARGET];
 
   for (const entity of [attacker, target]) {
     entity.seen.facing = 0;
@@ -37,7 +37,7 @@ export function strikeWindow(
   for (let pixels = -SWEEP_PIXELS; pixels <= SWEEP_PIXELS; pixels++) {
     target.seen.projectedX = projectedFromPixels(100 + pixels);
 
-    if (game.geometry.overlapsEntityInteractionHorizontally(attacker, target, interaction)) {
+    if (game.geometry.reachesAcross(attacker, target, interaction)) {
       across.push(pixels * WORLD_UNITS_PER_PIXEL);
     }
   }
@@ -48,7 +48,7 @@ export function strikeWindow(
   for (let rows = -SWEEP_ROWS; rows <= SWEEP_ROWS; rows++) {
     target.seen.groundRow = 128 + rows;
 
-    if (game.geometry.overlapsEntityInteractionVertically(attacker, target, interaction)) {
+    if (game.geometry.reachesInHeight(attacker, target, interaction)) {
       up.push(rows);
     }
   }

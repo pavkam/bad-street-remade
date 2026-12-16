@@ -5,13 +5,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { COMBAT_MOVES } from '../dist/game/actors/shared/combat-moves.js';
-import { Facing } from '../dist/game/entities/motion-rules.js';
+import { Facing } from '../dist/game/playfield/motion-rules.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 function struckByBomb() {
   const { game } = actorFixture(SpawnPreset.MafiosoFromRight);
-  const bomb = game.entities.slot(4);
+  const bomb = game.slots.at(4);
 
   game.spawner.spawn(bomb, game.spawns[SpawnPreset.Bomb]);
   bomb.seen.facing = Facing.Left;
@@ -35,7 +35,7 @@ test('a partner that has left answers the width it last held', () => {
   const { game, victim, bomb } = struckByBomb();
   const alive = correction(victim);
 
-  game.entities.free(bomb);
+  game.slots.free(bomb);
   assert.equal(correction(victim), alive);
 });
 
@@ -44,6 +44,6 @@ test('a width noted when it linked answers although it was never read', () => {
   const expected = correction(read.victim);
   const unread = struckByBomb();
 
-  unread.game.entities.free(unread.bomb);
+  unread.game.slots.free(unread.bomb);
   assert.equal(correction(unread.victim), expected);
 });

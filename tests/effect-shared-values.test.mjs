@@ -4,7 +4,7 @@
 // pieces cannot be alive together, so a piece keeps its own vertical phase.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Facing } from '../dist/game/entities/motion-rules.js';
+import { Facing } from '../dist/game/playfield/motion-rules.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
@@ -12,7 +12,7 @@ function twoBubbles() {
   const { game } = actorFixture(SpawnPreset.SpeechBubble);
 
   assert.equal(
-    game.spawner.spawn(game.entities.slot(2), game.spawns[SpawnPreset.SpeechBubble]),
+    game.spawner.spawn(game.slots.at(2), game.spawns[SpawnPreset.SpeechBubble]),
     'spawned',
   );
 
@@ -46,7 +46,7 @@ test('no second thrown piece can be alive beside one: the room for a piece holds
       const { game } = actorFixture(first);
 
       assert.equal(
-        game.spawner.spawn(game.entities.slot(2), game.spawns[second]),
+        game.spawner.spawn(game.slots.at(2), game.spawns[second]),
         'retry',
         `${first} then ${second}`,
       );

@@ -1,4 +1,4 @@
-import { EntityKind } from '../../actors/kinds.js';
+import { ActorKind } from '../../actors/kinds.js';
 import { SpawnBehavior } from '../action.js';
 import { step } from '../shared/frames.js';
 import { sheet } from './poses.js';
@@ -13,7 +13,7 @@ export const moves = {
     throwBall: step(poses.RaisedKnee),
     throwUpdates: 7,
     ball: {
-      kind: EntityKind.Basketball,
+      kind: ActorKind.Basketball,
       behavior: SpawnBehavior.Default,
       xOffset: 48,
       yOffset: 41,

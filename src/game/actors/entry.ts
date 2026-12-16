@@ -1,7 +1,7 @@
 import { GameParameters } from '../parameters.js';
-import type { EntityKind } from './kinds.js';
-import { Facing } from '../entities/motion-rules.js';
-import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from '../entities/playfield.js';
+import type { ActorKind } from './kinds.js';
+import { Facing } from '../playfield/motion-rules.js';
+import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from '../playfield/landmarks.js';
 
 /**
  * Where an actor first stands, in world units along the street, and which way it faces. Authors
@@ -14,24 +14,24 @@ export interface EntryPosition {
 
 /** What a preset spawns: the kind, its health, where it enters and how long it waits. */
 export interface ActorSpawn {
-  /** The entity kind (an EntityKind, or a kind registered beside the built-in ones). */
-  readonly role: EntityKind;
+  /** The actor kind (an ActorKind, or a kind registered beside the built-in ones). */
+  readonly role: ActorKind;
   readonly health: number;
   readonly entry: EntryPosition;
   /**
    * How many frames the actor stays before the street's timer sends it away, a multiple of 16: the timers
-   * step together (`GameParameters.entities.timeoutStepFrames`). Omit it for actors without a timer.
+   * step together (`GameParameters.enemies.timeoutStepFrames`). Omit it for actors without a timer.
    */
   readonly timeoutFrames?: number;
 }
 
 /** The timer steps of a spawn's timeout, which must be a whole number of them. */
 export function timeoutSteps(timeoutFrames: number): number {
-  const steps = timeoutFrames / GameParameters.entities.timeoutStepFrames;
+  const steps = timeoutFrames / GameParameters.enemies.timeoutStepFrames;
 
   if (!Number.isInteger(steps)) {
     throw new RangeError(
-      `A timeout of ${String(timeoutFrames)} frames is not a multiple of ${String(GameParameters.entities.timeoutStepFrames)}`,
+      `A timeout of ${String(timeoutFrames)} frames is not a multiple of ${String(GameParameters.enemies.timeoutStepFrames)}`,
     );
   }
 

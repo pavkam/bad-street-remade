@@ -99,16 +99,14 @@ function record(stage, { updates, seed, interventions = [] }) {
         counts[name] = (counts[name] ?? 0) + 1;
       }
 
-      const slots = [...stage.entities.keys()]
-        .reverse()
-        .map((slot) => entityRow(stage.entities[slot]));
+      const slots = [...stage.slots.keys()].reverse().map((slot) => entityRow(stage.slots[slot]));
 
       block.push(
         [
           events.join(' '),
           slots.join(' | '),
           selectorOfCue(stage.game.audio.playing),
-          recordedJumpMomentum(stage.game.entities),
+          recordedJumpMomentum(stage.game.slots),
         ].join(' // '),
       );
 
@@ -222,7 +220,7 @@ function endings() {
             at: TIMEOUT_AT,
             apply: (stage) => {
               // The street's timer runs out on the enemies; props (thrown objects) never time out.
-              for (const entity of stage.entities.slice(1)) {
+              for (const entity of stage.slots.slice(1)) {
                 if (entity.role !== undefined && entity.standing.size !== 'prop') {
                   entity.timeout.passed = true;
                 }
@@ -234,7 +232,7 @@ function endings() {
 
       const death = startCast({ cast, random: lcg(seed + 300) });
       // Only the enemies the cast started with lose their stamina: a slot can hold a thrown object by then.
-      const starting = death.entities.map((entity) => entity.role);
+      const starting = death.slots.map((entity) => entity.role);
 
       results[`death cast ${index} seed ${seed}`] = record(death, {
         updates: 260,
@@ -242,8 +240,8 @@ function endings() {
         interventions: DEATH_AT.slice(0, cast.length).map((at, slot) => ({
           at,
           apply: (stage) => {
-            if (stage.entities[slot + 1].role === starting[slot + 1]) {
-              stage.entities[slot + 1].health = 0;
+            if (stage.slots[slot + 1].role === starting[slot + 1]) {
+              stage.slots[slot + 1].health = 0;
             }
           },
         })),

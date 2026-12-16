@@ -6,7 +6,7 @@ import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // The props family's authored values as its consumers see them, in key order. Pinned before the
@@ -16,10 +16,10 @@ const PINNED = 'ffe1c0d67cf5c42dde565e4beed5ef56af6f15318b002b023243d62575ceaab6
 test('the props family assembles to exactly the values it had as separate tables', async () => {
   const assembled = JSON.stringify({
     sheets: {
-      SpeechBubble: recordedSheet(actorPoses[EntityKind.SpeechBubble]),
-      FlyingHeart: recordedSheet(actorPoses[EntityKind.FlyingHeart]),
-      InvisibleProjectile: recordedSheet(actorPoses[EntityKind.InvisibleProjectile]),
-      Bomb: recordedSheet(actorPoses[EntityKind.Bomb]),
+      SpeechBubble: recordedSheet(actorPoses[ActorKind.SpeechBubble]),
+      FlyingHeart: recordedSheet(actorPoses[ActorKind.FlyingHeart]),
+      InvisibleProjectile: recordedSheet(actorPoses[ActorKind.InvisibleProjectile]),
+      Bomb: recordedSheet(actorPoses[ActorKind.Bomb]),
     },
     moves: Object.fromEntries([
       await legacyMoves('props/speech-bubble-moves'),

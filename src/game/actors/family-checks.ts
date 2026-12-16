@@ -1,14 +1,14 @@
 import type { IndexedBitmap } from '../../resources.js';
-import { EntityKind } from './kinds.js';
-import { RULE_GRID_UNITS } from '../entities/coordinates.js';
-import { SIZE_MEASURES } from '../entities/actor-size.js';
+import { ActorKind } from './kinds.js';
+import { RULE_GRID_UNITS } from '../playfield/coordinates.js';
+import { SIZE_MEASURES } from '../playfield/actor-size.js';
 import { CombatantActor } from './combatant.js';
 import { type ActorSheets, spriteFiles } from './sheets.js';
 import type { Pose } from './shared/pose-sheet.js';
 import score from '../audio/compiled-score.js';
 import { CUE_PRIORITIES, SoundCueId } from '../audio/sound-cues.js';
 import type { InteractionId } from './interactions.js';
-import type { ActorFamily, ActorKind } from './families.js';
+import type { ActorFamily, FamilyKind } from './families.js';
 import { sheetsOf } from './family-tables.js';
 
 /** The parts a fighter's shared reactions and walks show, which its sheet declares as reaction roles. */
@@ -23,8 +23,8 @@ const FIGHTER_ROLES = ['stance', 'walkSecond', 'walkThird', 'recoil', 'grounded'
  * lacks them still fails by name when the reaction that shows them runs.
  */
 function checkFighterRoles(
-  kind: EntityKind,
-  { actor, sheet }: ActorKind,
+  kind: ActorKind,
+  { actor, sheet }: FamilyKind,
   sheets: ActorSheets,
 ): void {
   // A sheet number a family invents has no sheet here yet; its poses are checked where they load.
@@ -34,12 +34,12 @@ function checkFighterRoles(
 
   // The player answers blows with moves of its own, not the shared reactions.
   if (
-    kind !== EntityKind.Player &&
+    kind !== ActorKind.Player &&
     actor.prototype instanceof CombatantActor &&
     missing.length > 0
   ) {
     throw new RangeError(
-      `Entity kind ${kind} is a fighter, whose shared reactions show the ${missing.join(', ')} poses of its sheet: state them as the third argument of poseSheet, or the three of its \`fighter\``,
+      `Slot kind ${kind} is a fighter, whose shared reactions show the ${missing.join(', ')} poses of its sheet: state them as the third argument of poseSheet, or the three of its \`fighter\``,
     );
   }
 }
@@ -50,7 +50,7 @@ function checkFighterRoles(
  */
 export function checkFamilies(families: readonly ActorFamily[]): void {
   const sheets = sheetsOf(families);
-  const kinds = new Set<EntityKind>();
+  const kinds = new Set<ActorKind>();
   const spawnNames = new Set<string>();
   const hits = new Set<InteractionId>();
   const cues = new Set<string>();
@@ -65,7 +65,7 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
 
     for (const [kind, entry] of Object.entries(own)) {
       if (kinds.has(kind)) {
-        throw new RangeError(`Entity kind ${kind} is registered by two families`);
+        throw new RangeError(`Slot kind ${kind} is registered by two families`);
       }
 
       checkFighterRoles(kind, entry, sheets);
@@ -163,7 +163,7 @@ function checkSounds(
 }
 
 /** The kinds of a family, for a message that names it. */
-function kindsOf(kinds: Readonly<Record<EntityKind, ActorKind>>): string {
+function kindsOf(kinds: Readonly<Record<ActorKind, FamilyKind>>): string {
   return Object.keys(kinds).join(', ');
 }
 
@@ -173,7 +173,7 @@ function kindsOf(kinds: Readonly<Record<EntityKind, ActorKind>>): string {
  * which sheet and which file.
  */
 function checkPictures(
-  kinds: Readonly<Record<EntityKind, ActorKind>>,
+  kinds: Readonly<Record<ActorKind, FamilyKind>>,
   pictures: Readonly<Record<string, IndexedBitmap>>,
 ): void {
   const named = new Map<string, string>();

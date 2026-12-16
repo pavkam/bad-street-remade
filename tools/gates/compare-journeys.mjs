@@ -104,7 +104,12 @@ function makeHand(context) {
       return context.game;
     },
     get parts() {
-      return context.game.components;
+      const { components } = context.game;
+
+      // A build from before #1389 calls the slots its entities.
+      components.slots ??= components.entities;
+
+      return components;
     },
     step(name) {
       context.label = name;
@@ -175,7 +180,7 @@ function makeHand(context) {
      */
     *die({ last = false, score } = {}) {
       yield* hand.boundary('stage.frame.after');
-      const { session, entities } = hand.parts;
+      const { session, slots } = hand.parts;
 
       if (last) {
         session.active.lives = 1;
@@ -185,7 +190,7 @@ function makeHand(context) {
         session.active.score = score;
       }
 
-      entities.player.health = 0;
+      slots.player.health = 0;
     },
     /** End the stage at the next frame with these seconds left on its clock. */
     *clear(seconds, set = {}) {
@@ -213,14 +218,14 @@ function makeHand(context) {
       while ((context.seen['menu.enter'] ?? 0) === menus) {
         if ((context.seen['stage.frame.after'] ?? 0) > frames) {
           frames = context.seen['stage.frame.after'];
-          const { session, entities } = hand.parts;
+          const { session, slots } = hand.parts;
 
           if (frames % 25 === 0) {
             hand.step('game over');
             session.active.lives = 1;
             session.active.score =
               scores[session.activePlayerOrdinal ?? { first: 1, second: 2 }[session.turn]] ?? 120;
-            entities.player.health = 0;
+            slots.player.health = 0;
           }
         }
 
@@ -689,7 +694,7 @@ function scripted() {
         h.press('Enter');
         yield* h.frames(25);
         h.release('Enter');
-        h.parts.entities.player.health = 10;
+        h.parts.slots.player.health = 10;
       }
 
       yield* h.gameOver();
@@ -724,10 +729,10 @@ function scripted() {
         yield* h.clear(31, { streetId: street - 1, stageNumber: street - 1 });
         h.step(`street ${String(street)}`);
         yield* h.boundary('stage.enter');
-        const { entities, hud, session } = h.parts;
+        const { slots, hud, session } = h.parts;
         const fighters = () =>
           [1, 2, 3, 4]
-            .map((slot) => entities.items[slot])
+            .map((slot) => slots.items[slot])
             .filter(
               (entity) => entity.role !== undefined && !/bubble|bomb|heart/.test(entity.role),
             );
@@ -737,7 +742,7 @@ function scripted() {
 
         for (let frame = 0; frame < 1500 && pair.length < 2; frame++) {
           yield* h.boundary('stage.frame.after');
-          entities.player.health = 10;
+          slots.player.health = 10;
           session.clock.secondsRemaining = 99;
           pair = fighters().slice(0, 2);
 
@@ -778,14 +783,14 @@ function scripted() {
 
             for (let frame = 0; frame < 14; frame++) {
               yield* h.boundary('stage.frame.after');
-              entities.player.health = 10;
+              slots.player.health = 10;
               session.clock.secondsRemaining = 99;
               pair.forEach((enemy, index) => {
                 enemy.health = stamina[index];
               });
 
               if (frame === 0) {
-                entities.player.x = (target.x + 512 - 12 - 6 * (attempt % 5)) % 512;
+                slots.player.x = (target.x + 512 - 12 - 6 * (attempt % 5)) % 512;
               }
 
               if (frame === 2) {
@@ -804,7 +809,7 @@ function scripted() {
 
           for (let frame = 0; frame < 25; frame++) {
             yield* h.boundary('stage.frame.after');
-            entities.player.health = 10;
+            slots.player.health = 10;
             pair.forEach((enemy, index) => {
               enemy.health = stamina[index];
             });
@@ -861,12 +866,12 @@ function randomJourney(index) {
         const dice = random();
 
         if (dice < 0.06) {
-          h.parts.entities.player.health = 0;
+          h.parts.slots.player.health = 0;
           h.step('random keys after a death');
         } else if (dice < 0.09) {
           h.parts.session.active.lives = 1;
           h.parts.session.active.score = pick([90, 3000, 45_670]);
-          h.parts.entities.player.health = 0;
+          h.parts.slots.player.health = 0;
           h.step('random keys after a last life');
         } else if (dice < 0.12 && mode === 'play') {
           h.press('Digit1');

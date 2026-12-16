@@ -6,8 +6,8 @@
 // once read them (the update before a picture), and lets a pin write an owner of its own.
 import { ActorSpawner } from '../../../dist/game/actors/spawner.js';
 import { GameComponents } from '../../../dist/game/components.js';
-import { EntityMotion } from '../../../dist/game/entities/motion.js';
-import { SIZE_MEASURES } from '../../../dist/game/entities/actor-size.js';
+import { SlotMotion } from '../../../dist/game/playfield/motion.js';
+import { SIZE_MEASURES } from '../../../dist/game/playfield/actor-size.js';
 
 // The fixtures were recorded when the renderer still held all 26 cells; the 18 others were read by
 // nothing, so only these appear in them.
@@ -46,20 +46,20 @@ function coveredCells({ size, place }) {
 const SHADOWS = new WeakMap();
 
 /** The records of a game, by its entities. */
-function shadowOf(entities) {
-  let records = SHADOWS.get(entities);
+function shadowOf(slots) {
+  let records = SHADOWS.get(slots);
 
   if (records === undefined) {
     records = EDGE_CELLS.map(() => ({ owner: 0, savedOwner: 0, tile: 0 }));
-    SHADOWS.set(entities, records);
+    SHADOWS.set(slots, records);
   }
 
   return records;
 }
 
-function assign(entities, standing, owner) {
+function assign(slots, standing, owner) {
   for (const cell of coveredCells(standing)) {
-    shadowOf(entities)[EDGE_CELLS.indexOf(cell)].owner = owner;
+    shadowOf(slots)[EDGE_CELLS.indexOf(cell)].owner = owner;
   }
 }
 
@@ -70,7 +70,7 @@ ActorSpawner.prototype.spawn = function (actor, ...rest) {
   const result = initialize.call(this, actor, ...rest);
 
   if (before === undefined && actor.standing !== undefined) {
-    assign(this.entities, actor.standing, actor.slot);
+    assign(this.slots, actor.standing, actor.index);
   }
 
   return result;
@@ -82,7 +82,7 @@ ActorSpawner.prototype.leaveRoom = function (actor) {
   const { standing } = actor;
 
   leave.call(this, actor);
-  assign(this.entities, standing, undefined);
+  assign(this.slots, standing, undefined);
 };
 
 const change = ActorSpawner.prototype.changeSize;
@@ -106,15 +106,15 @@ ActorSpawner.prototype.changeSize = function (actor, request) {
     delete this.leaveRoom;
 
     if (left && actor.standing !== undefined && leaving !== undefined) {
-      assign(this.entities, actor.standing, actor.slot);
+      assign(this.slots, actor.standing, actor.index);
     }
   }
 };
 
-const reset = ActorSpawner.prototype.resetEntityPool;
+const reset = ActorSpawner.prototype.clearSlots;
 
-ActorSpawner.prototype.resetEntityPool = function (...args) {
-  forget(this.entities);
+ActorSpawner.prototype.clearSlots = function (...args) {
+  forget(this.slots);
 
   return reset.apply(this, args);
 };
@@ -122,13 +122,13 @@ ActorSpawner.prototype.resetEntityPool = function (...args) {
 const begin = GameComponents.prototype.beginScreen;
 
 GameComponents.prototype.beginScreen = function (...args) {
-  forget(this.entities);
+  forget(this.slots);
 
   return begin.apply(this, args);
 };
 
-function forget(entities) {
-  for (const record of shadowOf(entities)) {
+function forget(slots) {
+  for (const record of shadowOf(slots)) {
     record.savedOwner = undefined;
     record.owner = undefined;
   }
@@ -136,16 +136,16 @@ function forget(entities) {
 
 // A prepared picture whose actors moved: each cell takes its owner as the saved one and, owned, its tile
 // (the pins' owners are their own).
-const prepare = EntityMotion.prototype.update;
+const prepare = SlotMotion.prototype.update;
 
-EntityMotion.prototype.update = function () {
-  const { entities } = this;
-  const moved = entities.actorsMovedSincePicture;
+SlotMotion.prototype.update = function () {
+  const { slots } = this;
+  const moved = slots.actorsMovedSincePicture;
 
   prepare.call(this);
 
   if (moved) {
-    for (const [index, record] of shadowOf(entities).entries()) {
+    for (const [index, record] of shadowOf(slots).entries()) {
       record.savedOwner = record.owner;
 
       if (record.owner !== undefined) {
@@ -157,12 +157,12 @@ EntityMotion.prototype.update = function () {
 
 /** The record of an artwork cell, or undefined for a cell nothing reads. */
 export function ownerCell(game, cell) {
-  return shadowOf(game.entities)[EDGE_CELLS.indexOf(cell)];
+  return shadowOf(game.slots)[EDGE_CELLS.indexOf(cell)];
 }
 
 /** The eight records, in the order the renderer once held them: owner, saved owner (undefined for none) and tile. */
 export function ownerRecords(game) {
-  return shadowOf(game.entities);
+  return shadowOf(game.slots);
 }
 
 /** [owner, savedOwner, tile] of every record. */
@@ -170,7 +170,7 @@ export function edgeOwnerState(game) {
   // The original's byte for "no owner" is 255; the game holds undefined.
   const recorded = (owner) => owner ?? 255;
 
-  return shadowOf(game.entities).map(({ owner, savedOwner, tile }) => [
+  return shadowOf(game.slots).map(({ owner, savedOwner, tile }) => [
     recorded(owner),
     recorded(savedOwner),
     tile,

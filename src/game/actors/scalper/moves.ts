@@ -1,4 +1,4 @@
-import { EntityKind } from '../../actors/kinds.js';
+import { ActorKind } from '../../actors/kinds.js';
 import { SpawnBehavior } from '../action.js';
 import { step } from '../shared/frames.js';
 
@@ -18,14 +18,14 @@ export const moves = {
     /** Shown after a drop has been offered. */
     offered: step('openCoat', { hold: 4, stop: true }),
     bomb: {
-      kind: EntityKind.Bomb,
+      kind: ActorKind.Bomb,
       behavior: SpawnBehavior.Bomb,
       xOffset: 34,
       yOffset: -1,
       inheritFacing: true,
     },
     heart: {
-      kind: EntityKind.FlyingHeart,
+      kind: ActorKind.FlyingHeart,
       behavior: SpawnBehavior.Collectable,
       xOffset: 34,
       yOffset: -11,

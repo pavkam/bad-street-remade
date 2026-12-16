@@ -39,11 +39,11 @@ function digest(parts) {
 }
 
 /** The actors in the street beside the player, and those of them that came by `spawn`. */
-function countsOf(entities, spawn) {
-  const enemies = [...entities.enemies()];
+function countsOf(slots, spawn) {
+  const enemies = [...slots.enemies()];
   const matching = enemies.filter((entity) => entity.spawn === spawn).length;
 
-  assert.equal(entities.hasAnyOf(spawn), matching > 0);
+  assert.equal(slots.hasAnyOf(spawn), matching > 0);
 
   return { active: enemies.length, matching };
 }
@@ -55,8 +55,8 @@ function newGame() {
 export function captureEntityResidue() {
   const game = newGame();
   const start = plain({
-    ...recordedPool(game.entities, game.cast.shared),
-    items: game.entities.items.map(recordedEntity),
+    ...recordedPool(game.slots, game.cast.shared),
+    items: game.slots.items.map(recordedEntity),
   });
 
   // Pool rules over pseudo-random pools.
@@ -67,13 +67,13 @@ export function captureEntityResidue() {
 
   for (let round = 0; round < 20000; round++) {
     // The prescaler is always 1 to 16 when a pass starts (it resets at zero): no other start value is fed.
-    pool.entities.timeoutPrescaler = [3, 1, 2, 16, 1 + random(16)][random(5)];
+    pool.slots.timeoutPrescaler = [3, 1, 2, 16, 1 + random(16)][random(5)];
     // The player stands in the first slot; the draw stays so every other fed value is as it was recorded.
     random(5);
 
     recordedRoles.length = 0;
 
-    for (const actor of pool.entities.items) {
+    for (const actor of pool.slots.items) {
       // The original treated every role with the high bit as a free slot; only 255 is ever written.
       const recorded = random(3) === 0 ? 255 : [128, 200, random(20)][random(3)];
 
@@ -84,8 +84,8 @@ export function captureEntityResidue() {
       actor.spawn = actorSpawns[presetOfNumber(random(22))];
     }
 
-    const found = pool.entities.highestFreeEntity();
-    const free = found === undefined ? { found: false } : { found: true, slot: found.slot };
+    const found = pool.slots.highestFree();
+    const free = found === undefined ? { found: false } : { found: true, slot: found.index };
 
     // The original search also returned the slot's role byte; the fixture digest includes the high-bit
     // role the pool was filled with, so the adapter adds it back.
@@ -95,15 +95,15 @@ export function captureEntityResidue() {
     // Presets are 0 to 21: the match count is only asked about a preset the game spawns.
     rules.counts.push(
       JSON.stringify([
-        pool.entities.countActiveNonplayerEntities(),
-        countsOf(pool.entities, actorSpawns[presetOfNumber(random(22))]),
+        pool.slots.countEnemies(),
+        countsOf(pool.slots, actorSpawns[presetOfNumber(random(22))]),
       ]),
     );
-    pool.entities.advanceEntityTimeouts();
+    pool.slots.advanceTimeouts();
     rules.timeouts.push(
       JSON.stringify([
-        pool.entities.timeoutPrescaler,
-        pool.entities.items.map((actor) => {
+        pool.slots.timeoutPrescaler,
+        pool.slots.items.map((actor) => {
           const { timeout, timeoutTrigger } = recordedEntity(actor);
 
           return [timeout, timeoutTrigger];

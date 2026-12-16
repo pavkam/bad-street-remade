@@ -1,5 +1,5 @@
-import { EntityKind } from '../kinds.js';
-import { ActorSize } from '../../entities/actor-size.js';
+import { ActorKind } from '../kinds.js';
+import { ActorSize } from '../../playfield/actor-size.js';
 import { Impact } from '../action.js';
 import { companion, enemy } from '../enemy.js';
 import { hit, InteractionId } from '../interactions.js';
@@ -9,7 +9,7 @@ import { ballSheet, sheet } from './poses.js';
 
 /** The basket baller: it dribbles at the player and throws the ball. */
 export const basketBaller = enemy({
-  name: EntityKind.BasketBaller,
+  name: ActorKind.BasketBaller,
   size: ActorSize.Tall,
   poses: sheet,
   enters: { right: { health: 6 } },
@@ -23,7 +23,7 @@ export const basketBaller = enemy({
   },
   companions: [
     companion({
-      name: EntityKind.Basketball,
+      name: ActorKind.Basketball,
       size: ActorSize.Prop,
       poses: ballSheet,
       health: 3,

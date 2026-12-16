@@ -6,7 +6,7 @@ import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // The mafioso family's authored values as its consumers see them, in key order. Pinned before the
@@ -16,8 +16,8 @@ const PINNED = 'b2f044ea911174bbc325579fdfe44b45a7f743cc1ea28b65ebddd67ecab301f6
 test('the mafioso family assembles to exactly the values it had as separate tables', async () => {
   const assembled = JSON.stringify({
     sheets: {
-      Mafioso: recordedSheet(actorPoses[EntityKind.Mafioso]),
-      MafiosoBlade: recordedSheet(actorPoses[EntityKind.MafiosoBlade]),
+      Mafioso: recordedSheet(actorPoses[ActorKind.Mafioso]),
+      MafiosoBlade: recordedSheet(actorPoses[ActorKind.MafiosoBlade]),
     },
     moves: Object.fromEntries([
       await legacyMoves('mafioso/moves'),

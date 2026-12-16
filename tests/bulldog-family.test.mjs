@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
@@ -15,7 +15,7 @@ const PINNED = 'c9311cd9c788cdd90658a41fd8e43e28719fdd5055f810ab30edf14cf8e06c29
 
 test('the bulldog family assembles to exactly the values it had as separate tables', async () => {
   const assembled = JSON.stringify({
-    sheet: recordedSheet(actorPoses[EntityKind.Bulldog]),
+    sheet: recordedSheet(actorPoses[ActorKind.Bulldog]),
     moves: (await legacyMoves('bulldog/moves'))[1],
     spawn: recordedSpawn(actorSpawns[SpawnPreset.Bulldog]),
   });

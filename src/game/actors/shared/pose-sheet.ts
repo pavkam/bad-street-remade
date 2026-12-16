@@ -232,7 +232,7 @@ function checkArtScale(folder: string, artScale: number): void {
   }
 }
 
-/** The rules take the hurt heights as rows of one page, with no wrap (`overlapsEntityInteractionVertically`). */
+/** The rules take the hurt heights as rows of one page, with no wrap (`reachesInHeight`). */
 function checkHurtRows(folder: string, records: Readonly<Record<string, Pose>>): void {
   for (const [name, { hurt }] of Object.entries(records)) {
     for (const [edge, rows] of [

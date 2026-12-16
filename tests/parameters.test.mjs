@@ -44,7 +44,7 @@ test('the game parameters keep their original values', () => {
       finishHeldStrike: { healthCost: 3, scoreAward: 550 },
       transformedHit: { healthCost: 1, scoreAward: 20 },
     },
-    entities: { timeoutStepFrames: 16 },
+    enemies: { timeoutStepFrames: 16 },
     timeBonus: { rounds: 10, extraLifePoints: 5000 },
     hud: { lowTimeSeconds: 10, lowTimeFlashFrames: 3, opponentSearchDelayFrames: 9 },
     menu: { idleFramesBeforeDemo: 160 },

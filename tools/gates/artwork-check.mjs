@@ -1,8 +1,8 @@
-import { SIZE_MEASURES } from '../../dist/game/entities/actor-size.js';
+import { SIZE_MEASURES } from '../../dist/game/playfield/actor-size.js';
 import { StreetRoom } from '../../dist/game/streets/street-room.js';
 import { castEntry } from '../../dist/game/actors/entry.js';
-import { ENTITY_CAPACITY, MAX_ROOM_HOLDERS } from '../../dist/game/entities/pool.js';
-import { EntityKind } from '../../dist/game/actors/kinds.js';
+import { SLOT_COUNT, MAX_ROOM_HOLDERS } from '../../dist/game/playfield/slots.js';
+import { ActorKind } from '../../dist/game/actors/kinds.js';
 import { ScriptSignal } from '../../dist/game/scripting.js';
 
 /**
@@ -22,7 +22,7 @@ import { ScriptSignal } from '../../dist/game/scripting.js';
 
 /** The name of an entity kind in messages: the kind's own name. */
 function kindName(kind) {
-  const found = Object.entries(EntityKind).find(([, value]) => value === kind);
+  const found = Object.entries(ActorKind).find(([, value]) => value === kind);
 
   return found ? found[0] : `kind ${kind}`;
 }
@@ -175,7 +175,7 @@ export function checkStreetEntry(street, entry, artworkOf, spawns) {
       }
 
       // The second: the player holds one slot, so four others fit; the fifth spawn does not.
-      if (index + 1 > ENTITY_CAPACITY - 1) {
+      if (index + 1 > SLOT_COUNT - 1) {
         findings.push({
           kind: 'entity-cap',
           streetId,
@@ -186,7 +186,7 @@ export function checkStreetEntry(street, entry, artworkOf, spawns) {
           conflictsWith: wave.spawns
             .slice(0, index)
             .map((other) => `${other.label} (${kindName(other.kind)})`),
-          message: `street ${String(streetId)} (restart point ${String(entry)}), wave "${first}": ${describe} is spawn ${String(index + 1)} of the wave, but the player and ${String(ENTITY_CAPACITY - 1)} others fill the ${String(ENTITY_CAPACITY)} entity slots; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
+          message: `street ${String(streetId)} (restart point ${String(entry)}), wave "${first}": ${describe} is spawn ${String(index + 1)} of the wave, but the player and ${String(SLOT_COUNT - 1)} others fill the ${String(SLOT_COUNT)} entity slots; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
         });
 
         continue;

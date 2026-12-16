@@ -1,5 +1,5 @@
 import { requiredNamed } from '../required.js';
-import { ActorSize, isSize } from '../entities/actor-size.js';
+import { ActorSize, isSize } from '../playfield/actor-size.js';
 import type { RoomRequest } from '../streets/street-room.js';
 import type { InteractionId } from './interactions.js';
 import { poseOf } from './pose-ref.js';
@@ -10,15 +10,15 @@ import {
   worldCoordinate,
   wrapPage,
   wrapStep,
-} from '../entities/coordinates.js';
+} from '../playfield/coordinates.js';
 import {
   ActionLock,
-  type Entity,
   heldWidth,
   HoldState,
   Interruption,
   partnerOf,
-} from '../entities/pool.js';
+  type Slot,
+} from '../playfield/slots.js';
 import { PassCount } from './action-script.js';
 import type { ReactionPhase } from './reactions.js';
 import { ButtonSet } from '../input.js';
@@ -30,9 +30,9 @@ import {
   headingOf,
   MotionFrames,
   oppositeFacing,
-} from '../entities/motion-rules.js';
+} from '../playfield/motion-rules.js';
 import { type ScriptSequence, ScriptSignal } from '../scripting.js';
-import { EntityKind } from './kinds.js';
+import { ActorKind } from './kinds.js';
 import {
   type ActionIdentity,
   type ActionPolicy,
@@ -44,7 +44,7 @@ import {
   SpawnBehavior,
 } from './action.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
-import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../entities/playfield.js';
+import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../playfield/landmarks.js';
 import { refreshAction } from './action-cycle.js';
 import { COMBAT_MOVES } from './shared/combat-moves.js';
 import { ActorEngine } from './actor-engine.js';
@@ -54,7 +54,7 @@ export type { ActorServices, ActorUpdate } from './actor-engine.js';
 export type ActorMotion = 'stop' | 'preserve' | { readonly speed: number };
 
 export interface ActorFrame {
-  /** Which pose the frame shows; the entity keeps the pose it resolves to (see poseOf). */
+  /** Which pose the frame shows; the actor keeps the pose it resolves to (see poseOf). */
   readonly pose: PoseRef;
   /** Updates the frame stays on. */
   readonly hold: number;
@@ -85,7 +85,7 @@ export function isDepleted(health: number): boolean {
 
 export interface LaunchedSpawn {
   /** What appears: a kind with one spawn, named like it (a `companion`, a thrown thing). */
-  readonly kind: EntityKind;
+  readonly kind: ActorKind;
   readonly behavior: SpawnBehavior;
   readonly xOffset: number;
   /** World units above the thrower's anchor where the thrown thing appears (negative: below it). */
@@ -119,7 +119,7 @@ export type Start =
 export type Starts = Readonly<Record<string, Start>>;
 
 /**
- * One actor drives one entity record (its slot in the pool) with a running script. A family extends it
+ * One actor drives one slot (its slot in the pool) with a running script. A family extends it
  * (through CombatantActor, EffectActor or ScalperBaseActor) and writes the hooks; its moves call the
  * verbs. The engine side, `ActorEngine` in `actor-engine.ts`, is how the roster runs the script; families
  * do not call it.
@@ -227,7 +227,7 @@ export abstract class Actor extends ActorEngine {
         throw new Error('Actor has no size');
       }
 
-      this.state.y = this.game.entities.groundRowOf(standing);
+      this.state.y = this.game.slots.groundRowOf(standing);
     } else {
       this.state.y = wrapPage(this.state.y + frame.verticalStep);
     }
@@ -308,7 +308,7 @@ export abstract class Actor extends ActorEngine {
   }
 
   launch(spawn: LaunchedSpawn): boolean {
-    const created = this.game.entities.highestFreeEntity();
+    const created = this.game.slots.highestFree();
     const thrown = requiredNamed(this.game.spawns, spawn.kind);
 
     if (
@@ -347,17 +347,17 @@ export abstract class Actor extends ActorEngine {
   strike(interaction: ActorInteraction): boolean {
     const definition = requiredNamed(this.game.interactions, interaction.definition);
 
-    const struck = this.game.geometry.findEntityForInteraction(this.state, definition);
+    const struck = this.game.geometry.findStruck(this.state, definition);
 
     if (struck === undefined) {
       return false;
     }
 
-    if (struck !== this.game.entities.player) {
+    if (struck !== this.game.slots.player) {
       this.game.hud.opponent = struck;
     }
 
-    if (struck.role === EntityKind.Granny) {
+    if (struck.role === ActorKind.Granny) {
       this.game.purse.grow();
     }
 
@@ -377,13 +377,13 @@ export abstract class Actor extends ActorEngine {
   }
 
   /** This actor is now partnered with `other`: its attacker, spawner or last broadcaster, or the player. */
-  takePartner(other: Entity): void {
+  takePartner(other: Slot): void {
     this.state.partner = other;
     this.notePartnerWidth(other);
   }
 
   broadcast(signal: ActorSignal): void {
-    for (const other of this.game.entities.inUse()) {
+    for (const other of this.game.slots.inUse()) {
       if (other === this.state || isSize(other.standing, ActorSize.Prop)) {
         continue;
       }
@@ -538,7 +538,7 @@ export abstract class Actor extends ActorEngine {
 
   /** How far the player is along the street, in world units. */
   horizontalPlayerDistance(): number {
-    return Math.abs(this.state.seen.projectedX - this.game.entities.player.seen.projectedX);
+    return Math.abs(this.state.seen.projectedX - this.game.slots.player.seen.projectedX);
   }
 
   /**
@@ -548,7 +548,7 @@ export abstract class Actor extends ActorEngine {
    * (`OFFSCREEN_SPLIT_X`). Both stay as they are; `tests/side-rules.test.mjs` pins the case.
    */
   setPlayerAttackerHeading(): void {
-    const { player } = this.game.entities;
+    const { player } = this.game.slots;
 
     player.blow.direction =
       this.state.seen.projectedX < player.seen.projectedX
@@ -560,7 +560,7 @@ export abstract class Actor extends ActorEngine {
   partnerCommandMatches(): boolean {
     return sameIdentity(
       this.control.partnerIdentity ?? { kind: 'input', buttons: ButtonSet.none },
-      this.game.actors.get(partnerOf(this.state).slot)?.control.lastSelection?.identity,
+      this.game.actors.get(partnerOf(this.state).index)?.control.lastSelection?.identity,
     );
   }
 
@@ -585,7 +585,7 @@ export abstract class Actor extends ActorEngine {
 
   remove(): ScriptSignal {
     this.services.leaveRoom(this.state);
-    this.game.entities.free(this.state);
+    this.game.slots.free(this.state);
     this.removed = true;
 
     return ScriptSignal.Continue;
@@ -601,7 +601,7 @@ export abstract class Actor extends ActorEngine {
   private partnerWidth = 0;
 
   /** The partner's width: the one it holds, or the last it held when it has left. */
-  protected notePartnerWidth(partner: Entity): number {
+  protected notePartnerWidth(partner: Slot): number {
     if (partner.standing !== undefined) {
       this.partnerWidth = heldWidth(partner);
     }

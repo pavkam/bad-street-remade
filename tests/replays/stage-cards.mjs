@@ -15,7 +15,7 @@ function cardCase(spec) {
     id: spec.id,
     menuKeys: [...spec.menu].map(menuKey),
     observeFromFrame: 0,
-    onFrame({ session, entities }, frame) {
+    onFrame({ session, slots }, frame) {
       if (frame === 1) {
         session.active.lives = spec.lives;
 
@@ -25,7 +25,7 @@ function cardCase(spec) {
       }
 
       if (frame === nextKill) {
-        entities.player.health = 0;
+        slots.player.health = 0;
         nextKill++;
       }
     },

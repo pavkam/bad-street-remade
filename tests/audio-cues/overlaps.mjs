@@ -31,7 +31,7 @@ export async function captureOverlaps(root) {
         { clock: { readTick: () => tick }, speaker },
       );
       const audio = game.components.audio;
-      const actor = new PlayerActor(game.components, 0, game.components.entities.items[0]);
+      const actor = new PlayerActor(game.components, game.components.slots.items[0]);
 
       game.soundTimerActive = true;
       startCue(audio, 1);

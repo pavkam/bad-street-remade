@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { setScrollGate } from './adapters/engine-views.mjs';
 import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
@@ -58,7 +58,7 @@ function cameraSample(game) {
     camera.follow,
     game.stage.encounter.scrollGate,
     game.session.active.checkpoint,
-    game.entities.items.map((actor) =>
+    game.slots.items.map((actor) =>
       actor.role === undefined
         ? null
         : [kindNumber(actor.role), actor.x, actor.blow.strikerAnchorX],
@@ -148,7 +148,7 @@ for (const level of [1, 6]) {
 
 test('camera speed requests retain both hysteresis bands and apply whole-column pulses', () => {
   const game = new GameComponents();
-  const player = game.entities.player;
+  const player = game.slots.player;
   const observed = [];
 
   for (const x of [187, 188, 189, 190, 190, 204, 205, 205, 203, 202, 188, 187, 255, 256, 0, 0]) {
@@ -216,10 +216,10 @@ test('partial camera steps preserve columns and actor positions through a pause 
     [2, 511, 255],
     [3, 17, 19],
   ]) {
-    Object.assign(game.entities.items[slot], {
-      role: slot === 3 ? undefined : EntityKind.Player,
+    Object.assign(game.slots.items[slot], {
+      role: slot === 3 ? undefined : ActorKind.Player,
       x,
-      blow: { ...game.entities.items[slot].blow, strikerAnchorX: anchor },
+      blow: { ...game.slots.items[slot].blow, strikerAnchorX: anchor },
     });
   }
 
@@ -250,7 +250,7 @@ test('partial camera steps preserve columns and actor positions through a pause 
     events.push([
       game.camera.worldColumn,
       game.camera.phaseUnits,
-      game.entities.items.slice(0, 4).map((actor) => [actor.x, actor.blow.strikerAnchorX]),
+      game.slots.items.slice(0, 4).map((actor) => [actor.x, actor.blow.strikerAnchorX]),
     ]);
   }
 

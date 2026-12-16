@@ -186,7 +186,7 @@ function rowOf(entity) {
       if ('image' in value) {
         fields.push(`${key}=${value.image}`);
       } else if (key === 'linked') {
-        fields.push(`linked=${value.slot}`);
+        fields.push(`linked=${value.index ?? value.slot}`);
       }
     } else {
       const factor = unitFactors.get(key);
@@ -306,7 +306,9 @@ async function load(directory) {
     here('dist/scenarios/original-streets.js'),
     here('tests/adapters/play-stage.mjs'),
     here('dist/game/components.js'),
-    here('dist/game/entities/motion-rules.js'),
+    here('dist/game/playfield/motion-rules.js').catch(() =>
+      here('dist/game/entities/motion-rules.js'),
+    ),
     // A build from before the buttons had a module has no set: it is handed the byte.
     here('dist/game/input.js')
       .catch(() => here('dist/game/input/control-button.js'))
@@ -322,9 +324,9 @@ async function load(directory) {
     signals: valuesByName(action.ActorSignal),
     behaviors: Object.values(action.SpawnBehavior),
     streets: streets.ORIGINAL_STREETS,
-    startCast: stage.startCast,
-    startStreet: stage.startStreet,
-    GameComponents: components.GameComponents,
+    startCast: (options) => stageWithSlots(stage.startCast(options)),
+    startStreet: (options) => stageWithSlots(stage.startStreet(options)),
+    newGame: (options) => gameWithSlots(new components.GameComponents(options)),
     startMotion: motionStarter(motion),
     heldButtons: heldButtonsOf(buttons),
     recordedEntity: recorded?.recordedEntity,
@@ -336,12 +338,33 @@ async function load(directory) {
   };
 }
 
+/** A game under the names it has now: a build from before #1389 calls the slots its entities. */
+function gameWithSlots(game) {
+  const spawner = game.spawner ?? game.entityAssets;
+  const { actionFrames } = game;
+
+  game.slots ??= game.entities;
+  spawner.clearSlots ??= spawner.resetEntityPool;
+  actionFrames.createServices ??= actionFrames.createEntityActionServices;
+  actionFrames.advanceAnimations ??= actionFrames.advanceEntityActionFrames;
+
+  return game;
+}
+
+/** The same for a stage of the build's play-stage adapter. */
+function stageWithSlots(stage) {
+  gameWithSlots(stage.game);
+  stage.slots ??= stage.entities;
+
+  return stage;
+}
+
 /**
  * The values all actors of a kind share, wherever the build keeps them: in a record shared by kind,
  * or (an older build) as fields of the entity pool.
  */
 function sharedCounters(game, build) {
-  const pool = game.entities;
+  const pool = game.slots;
   // A build keeps them as plain values of the cast, or (an older one) by kind, or as pool fields.
   const shared = game.cast?.shared;
   const kinds = game.cast?.sharedByKind;
@@ -365,12 +388,12 @@ function sharedCounters(game, build) {
 /** Whether the build itself counts the slot as in use: it asks its own pool, not a constant of the tool. */
 function slotInUse(stage, slot) {
   // A build from before the pool could say it holds a free slot as the original's role byte.
-  if (typeof stage.game.entities.inUse !== 'function') {
-    return stage.entities[slot].role !== UNUSED_ROLE;
+  if (typeof stage.game.slots.inUse !== 'function') {
+    return stage.slots[slot].role !== UNUSED_ROLE;
   }
 
-  for (const occupied of stage.game.entities.inUse()) {
-    if (occupied.slot === slot) {
+  for (const occupied of stage.game.slots.inUse()) {
+    if ((occupied.index ?? occupied.slot) === slot) {
       return true;
     }
   }
@@ -385,7 +408,7 @@ function slotInUse(stage, slot) {
  * silently go on with an intervention that did not happen.
  */
 function freeSlot(build, stage, slot) {
-  const entity = stage.entities[slot];
+  const entity = stage.slots[slot];
 
   if (build.freeRecordedSlot) {
     build.freeRecordedSlot(entity);
@@ -412,7 +435,7 @@ function interventionsFor(build, seed, cast) {
       at,
       // What an intervention picks (the impact, the signal, the side) is drawn when it happens.
       apply(stage) {
-        const entity = stage.entities[slot];
+        const entity = stage.slots[slot];
         const actor = stage.game.actors.get(slot);
 
         if (!entity || !slotInUse(stage, slot)) {
@@ -431,7 +454,7 @@ function interventionsFor(build, seed, cast) {
         } else if (kind === 2) {
           freeSlot(build, stage, slot);
         } else if (kind === 3) {
-          stage.entities[0].health = 0;
+          stage.slots[0].health = 0;
         } else if (kind === 5 || kind === 6) {
           actor?.requestImpact(build.impacts[random(build.impacts.length)]);
         } else if (kind === 7) {
@@ -439,10 +462,10 @@ function interventionsFor(build, seed, cast) {
         } else if (kind === 8) {
           if (actor) {
             actor.requestImpact(build.impacts[random(build.impacts.length)]);
-            stage.entities[0].x = entity.x + (random(2) ? 12 : -12);
+            stage.slots[0].x = entity.x + (random(2) ? 12 : -12);
           }
         } else {
-          entity.x = Math.max(0, stage.entities[0].x + (random(2) ? 20 : -20));
+          entity.x = Math.max(0, stage.slots[0].x + (random(2) ? 20 : -20));
         }
       },
     });
@@ -479,7 +502,7 @@ function play(build, stage, seed, updates, interventions, keepRows) {
       break;
     }
 
-    const rows = stage.entities.map(rowOf);
+    const rows = stage.slots.map(rowOf);
     const shared = [
       recordedCue(stage.game.audio.playing ?? stage.game.audio.soundSequence),
       ...sharedCounters(stage.game, build),
@@ -596,14 +619,22 @@ function scenarios(seeds) {
 
 /**
  * The argument that names an entity to the game's spawn: builds before #1063 took the slot number, later
- * ones take the record, and their pool hands out the free record to spawn into (`lowestFreeEntityWithRoom`, earlier `findSpawnEntity`).
+ * ones take the record, and their pool hands out the free record to spawn into (`lowestFreeWithRoom`, earlier `lowestFreeEntityWithRoom`, `findSpawnEntity`).
  */
 function slotOrRecord(game, slot) {
   const takesRecord =
-    typeof game.entities.lowestFreeEntityWithRoom === 'function' ||
-    typeof game.entities.findSpawnEntity === 'function';
+    typeof game.slots.lowestFreeWithRoom === 'function' ||
+    typeof game.slots.lowestFreeEntityWithRoom === 'function' ||
+    typeof game.slots.findSpawnEntity === 'function';
 
-  return takesRecord ? game.entities.slot(slot) : slot;
+  return takesRecord ? game.slots.items[slot] : slot;
+}
+
+/** What the spawner takes: the spawn itself, or (a build from before #1388) its name, which it looks up. */
+function spawnOrName(game, spawner, name) {
+  return spawner.spawns === undefined && game.spawns?.[name] !== undefined
+    ? game.spawns[name]
+    : name;
 }
 
 /** The name of one spawn scenario. */
@@ -632,22 +663,22 @@ function spawnScenarios(oldBuild) {
             run(build, keepRows) {
               // Older builds take the random numbers as the first argument, newer ones as the option of that name.
               const random = Object.assign(() => 0, { randomInteger: () => 0 });
-              const game = new build.GameComponents(random);
+              const game = build.newGame(random);
 
               // Builds before the spawner was named have it as entityAssets, and spawn as initializeEntityFromDescriptor.
               const spawner = game.spawner ?? game.entityAssets;
 
-              spawner.resetEntityPool();
+              spawner.clearSlots();
               // Builds before the street line was named still keep their height lanes in a table to fill.
               game.session.initializeEntityHeightLanes?.();
               game.session.selectStartingStage(street);
-              game.entities.items[0].x = playerX;
+              game.slots.items[0].x = playerX;
 
               try {
                 const spawned = (spawner.spawn ?? spawner.initializeEntityFromDescriptor).call(
                   spawner,
                   slotOrRecord(game, 1),
-                  build.presets[presetName],
+                  spawnOrName(game, spawner, build.presets[presetName]),
                   behavior,
                 );
 
@@ -660,11 +691,11 @@ function spawnScenarios(oldBuild) {
               }
 
               if (LAUNCHED_LOCKED.has(presetName)) {
-                game.entities.items[1].actionMode = LOCKED;
+                game.slots.items[1].actionMode = LOCKED;
               }
 
-              build.startMotion(game.entities.items[1]);
-              const services = game.actionFrames.createEntityActionServices({
+              build.startMotion(game.slots.items[1]);
+              const services = game.actionFrames.createServices({
                 controls: {},
                 redrawLives() {},
               });
@@ -674,17 +705,17 @@ function spawnScenarios(oldBuild) {
 
               for (let update = 0; update < SPAWN_UPDATES; update++) {
                 if (update === kill) {
-                  game.entities.items[1].health = 0;
+                  game.slots.items[1].health = 0;
                 }
 
                 try {
-                  game.actionFrames.advanceEntityActionFrames(services);
+                  game.actionFrames.advanceAnimations(services);
                 } catch (error) {
                   records.push(thrown(error));
                   break;
                 }
 
-                const rows = [rowOf(game.entities.items[1])];
+                const rows = [rowOf(game.slots.items[1])];
 
                 records.push(
                   keepRows
@@ -784,7 +815,7 @@ const [oldBuild, newBuild] = await Promise.all([load(oldDirectory), load(newDire
  */
 function provePlayerMoves(build, label) {
   const stage = build.startCast({ cast: [], playerX: 100, random: lcg(1) });
-  const before = stage.entities[0].x;
+  const before = stage.slots[0].x;
 
   holdButtons(stage, () => build.heldButtons(BUTTONS.right));
 
@@ -792,7 +823,7 @@ function provePlayerMoves(build, label) {
     playUpdate(stage);
   }
 
-  if (stage.entities[0].x === before) {
+  if (stage.slots[0].x === before) {
     throw new Error(`The ${label} build did not move the player with the right button held`);
   }
 }

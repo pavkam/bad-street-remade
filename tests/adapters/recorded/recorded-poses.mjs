@@ -5,7 +5,7 @@
 // a pose of another sheet that a part reached by number: see actors/pose-ref.ts).
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
 import { recordedPose } from './pose-stand-ins.mjs';
-import { EntityKind } from '../../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../../dist/game/actors/kinds.js';
 import { FAMILIES } from '../../../dist/game/actors/families.js';
 import { rolesOf } from '../../../dist/game/actors/family-tables.js';
 import {
@@ -47,17 +47,17 @@ export function recordedSelectorOf(pose, role) {
   }
 
   // A new entity has selected nothing: selector 0, whatever sheet it wears.
-  if (pose === actorPoses[EntityKind.Player].poses[firstPoseName(EntityKind.Player)]) {
+  if (pose === actorPoses[ActorKind.Player].poses[firstPoseName(ActorKind.Player)]) {
     return 0;
   }
 
   const identity = identityOfPose(pose);
   const fightCloud =
-    identity.kind === EntityKind.Mafioso &&
-    selectorOfPose(EntityKind.Player, identity) >= FIRST_ABSOLUTE_SELECTOR;
+    identity.kind === ActorKind.Mafioso &&
+    selectorOfPose(ActorKind.Player, identity) >= FIRST_ABSOLUTE_SELECTOR;
 
   return fightCloud
-    ? selectorOfPose(EntityKind.Player, identity)
+    ? selectorOfPose(ActorKind.Player, identity)
     : numberOfPose(identity) - firstNumberOfSheet(ROLES[role]?.sheet ?? identity.kind);
 }
 

@@ -9,7 +9,7 @@ import {
   targetIsTooHeavy,
 } from './reactions.js';
 import type { PlayerActor } from './actor.js';
-import { HoldState, Interruption } from '../../entities/pool.js';
+import { HoldState, Interruption } from '../../playfield/slots.js';
 
 // Player attacks: the strikes of every level and the measures they use on their target.
 

@@ -1,4 +1,4 @@
-import { EntityKind } from '../kinds.js';
+import { ActorKind } from '../kinds.js';
 import { Band, body, Span, UNTOUCHABLE } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
@@ -52,6 +52,6 @@ export const attackSheet = poseSheet('gorilla-attack', {
 });
 
 export const poses = {
-  [EntityKind.Gorilla]: sheet,
-  [EntityKind.GorillaAttack]: attackSheet,
+  [ActorKind.Gorilla]: sheet,
+  [ActorKind.GorillaAttack]: attackSheet,
 };

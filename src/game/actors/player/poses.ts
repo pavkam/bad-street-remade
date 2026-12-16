@@ -1,4 +1,4 @@
-import { EntityKind } from '../kinds.js';
+import { ActorKind } from '../kinds.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The Player's poses. */
@@ -53,5 +53,5 @@ export const sheet = poseSheet(
 );
 
 export const poses = {
-  [EntityKind.Player]: sheet,
+  [ActorKind.Player]: sheet,
 };

@@ -1,5 +1,5 @@
 import { InteractionId } from '../interactions.js';
-import { EntityKind } from '../../actors/kinds.js';
+import { ActorKind } from '../../actors/kinds.js';
 import { SpawnBehavior } from '../action.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { step } from '../shared/frames.js';
@@ -54,7 +54,7 @@ export const moves = {
     throws: 3,
     recover: step(poses.KnuckleStand),
     attack: {
-      kind: EntityKind.GorillaAttack,
+      kind: ActorKind.GorillaAttack,
       behavior: SpawnBehavior.LinkedAttack,
       xOffset: 48,
       yOffset: 41,
@@ -66,7 +66,7 @@ export const moves = {
     windUp: step(poses.KnuckleStand, { stop: true }),
     /** A shockwave particle is thrown out as he comes down. */
     shockwave: {
-      kind: EntityKind.GorillaAttack,
+      kind: ActorKind.GorillaAttack,
       behavior: SpawnBehavior.Default,
       xOffset: 24,
       yOffset: 49,

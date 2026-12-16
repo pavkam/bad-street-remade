@@ -13,7 +13,7 @@ test(`two-player deaths hand control back with independent remaining lives`, asy
   let frames = 0;
 
   await runSession((name, game) => {
-    const { session, entities } = game.components;
+    const { session, slots } = game.components;
 
     if (name === 'menu.ready') {
       if (!openedPlayers) {
@@ -44,7 +44,7 @@ test(`two-player deaths hand control back with independent remaining lives`, asy
       frames++;
 
       if (frames === 5 || frames === 120) {
-        entities.player.health = 0;
+        slots.player.health = 0;
       }
     }
   });
@@ -65,7 +65,7 @@ for (const insert of [false, true]) {
     let scoresBefore;
 
     await runSession((name, game) => {
-      const { session, entities, highScores } = game.components;
+      const { session, slots, highScores } = game.components;
 
       if (name === 'menu.ready') {
         game.keyboard.press('Digit3', '3');
@@ -73,7 +73,7 @@ for (const insert of [false, true]) {
 
       if (name === 'stage.frame.after' && ++frames === 5) {
         session.active.lives = 1;
-        entities.player.health = 0;
+        slots.player.health = 0;
         scoresBefore = structuredClone(highScores.rows);
 
         if (insert) {
@@ -109,7 +109,7 @@ for (const cause of ['countdown', 'death', 'key']) {
     let finished = false;
 
     await runSession((name, game) => {
-      const { session, entities } = game.components;
+      const { session, slots } = game.components;
 
       // The menu is left idle: its next poll starts the demo.
       if (name === 'menu.ready' && !finished) {
@@ -124,7 +124,7 @@ for (const cause of ['countdown', 'death', 'key']) {
         }
 
         if (cause === 'death') {
-          entities.player.health = 0;
+          slots.player.health = 0;
         }
 
         if (cause === 'key') {

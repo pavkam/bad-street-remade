@@ -46,7 +46,7 @@ const INTERACTIONS = [
 // The game holds a reach as signed world units; the original held it as a byte of pixels.
 const recordedByte = (units) => (units / 2) & 255;
 
-// Artwork variant per entity kind, in EntityKind order.
+// Artwork variant per entity kind, in ActorKind order.
 const ROLES = [8, 4, 0, 9, 4, 4, 4, 4, 9, 9, 9, 9, 4, 2, 7, 4, 9, 9, 4, 9];
 
 // Damage a hit does to the player, by hit definition.

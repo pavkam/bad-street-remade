@@ -16,12 +16,12 @@ test('native starting records own their state and retain the original gameplay d
   assert.equal(first.audio.soundEnabled, true);
   assert.equal(first.audio.musicEnabled, true);
   assert.deepEqual(
-    first.entities.items.map((actor) => actor.health),
+    first.slots.items.map((actor) => actor.health),
     [0, 0, 0, 0, 0],
   );
-  first.entities.items[0].health = 9;
+  first.slots.items[0].health = 9;
   setScore(first.session.active, 0x12);
-  assert.notEqual(first.entities.items[0], second.entities.items[0]);
+  assert.notEqual(first.slots.items[0], second.slots.items[0]);
   assert.equal(scoreOf(second.session.active), 0);
 });
 

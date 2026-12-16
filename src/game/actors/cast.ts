@@ -10,11 +10,11 @@ import {
 import { checkFamilies } from './family-checks.js';
 import type { ActorClasses } from './registry.js';
 import type { ActorContext, SharedValues } from './context.js';
-import { Facing } from '../entities/motion-rules.js';
+import { Facing } from '../playfield/motion-rules.js';
 import type { ActorSpawn } from './entry.js';
 
 /**
- * The tables a list of actor families makes: the entity kinds and their classes, the sprite sheets,
+ * The tables a list of actor families makes: the actor kinds and their classes, the sprite sheets,
  * the hits, the spawn presets, and the values all actors of a kind share. It is the only place a
  * family list is read; the roster, the artwork and the scheduler that use the tables are built from
  * them by the game (GameComponents).

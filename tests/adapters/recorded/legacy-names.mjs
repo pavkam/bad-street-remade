@@ -1,4 +1,4 @@
-import { EntityKind } from '../../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../../dist/game/actors/kinds.js';
 import { RECORDED_HITS } from './hit-numbers.mjs';
 import { recordedNames } from './kind-numbers.mjs';
 import { recordedAuthoring } from './recorded-authoring.mjs';
@@ -19,7 +19,7 @@ export async function removedMoves() {
   const { actorPoses } = await import('../../../dist/game/actors/sheets.js');
   const { InteractionId } = await import('../../../dist/game/actors/interactions.js');
   const { SoundCueId } = await import('../../../dist/game/audio/sound-cues.js');
-  const poses = actorPoses[EntityKind.Player].poses;
+  const poses = actorPoses[ActorKind.Player].poses;
   const settle = step(poses.Ready, { ground: true, stop: true });
 
   return {
@@ -195,23 +195,23 @@ export const LEGACY_HIT_NAMES = {
 // The kind whose entity shows each module's poses: a pose of that sheet was recorded by its number
 // in the sheet, any other as an absolute selector.
 const OWNER_KINDS = {
-  'player/moves': EntityKind.Player,
-  'mafioso/moves': EntityKind.Mafioso,
-  'mafioso/blade-moves': EntityKind.MafiosoBlade,
-  'basket-baller/moves': EntityKind.BasketBaller,
-  'basket-baller/ball-moves': EntityKind.Basketball,
-  'granny/moves': EntityKind.Granny,
+  'player/moves': ActorKind.Player,
+  'mafioso/moves': ActorKind.Mafioso,
+  'mafioso/blade-moves': ActorKind.MafiosoBlade,
+  'basket-baller/moves': ActorKind.BasketBaller,
+  'basket-baller/ball-moves': ActorKind.Basketball,
+  'granny/moves': ActorKind.Granny,
   // swingArms is played by the arms' own entity, the rest by the gorilla.
-  'gorilla/moves': [EntityKind.Gorilla, EntityKind.GorillaAttack],
-  'gorilla/attack-moves': EntityKind.GorillaAttack,
-  'bulldog/moves': EntityKind.Bulldog,
-  'karate/moves': EntityKind.KarateGuy,
-  'karate/hands-moves': EntityKind.KarateHands,
-  'fatty/moves': EntityKind.Fatty,
-  'motorcyclist/moves': EntityKind.Motorcyclist,
-  'scalper/moves': EntityKind.Scalper,
-  'props/speech-bubble-moves': EntityKind.SpeechBubble,
-  'props/thrown-object-moves': EntityKind.Bomb,
+  'gorilla/moves': [ActorKind.Gorilla, ActorKind.GorillaAttack],
+  'gorilla/attack-moves': ActorKind.GorillaAttack,
+  'bulldog/moves': ActorKind.Bulldog,
+  'karate/moves': ActorKind.KarateGuy,
+  'karate/hands-moves': ActorKind.KarateHands,
+  'fatty/moves': ActorKind.Fatty,
+  'motorcyclist/moves': ActorKind.Motorcyclist,
+  'scalper/moves': ActorKind.Scalper,
+  'props/speech-bubble-moves': ActorKind.SpeechBubble,
+  'props/thrown-object-moves': ActorKind.Bomb,
 };
 
 // The odds and lap counts moved out of the moves into the enemy's `choices` (its actor.ts), as percent. The pins
@@ -310,7 +310,7 @@ function withRemovedMoves(authored, removed) {
 async function withHeldGuard(moves) {
   const { step } = await import('../../../dist/game/actors/shared/frames.js');
   const { actorPoses } = await import('../../../dist/game/actors/sheets.js');
-  const poses = actorPoses[EntityKind.Player].poses;
+  const poses = actorPoses[ActorKind.Player].poses;
 
   return {
     ...moves,

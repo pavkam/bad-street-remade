@@ -1,7 +1,7 @@
 # Authoring an enemy
 
 An enemy is data (sprite poses, moves, hits, a spawn) plus one behaviour class. Nothing in the
-engine, renderer or entity pool changes. Two tests are the worked examples, and every snippet below is
+engine, renderer or slot changes. Two tests are the worked examples, and every snippet below is
 from the real code or from them:
 
 - [`tests/synthetic-enemy.test.mjs`](../tests/synthetic-enemy.test.mjs): a "brawler" that reuses the
@@ -17,16 +17,16 @@ first: what follows says what each part of it is.
 
 ## Terms
 
-- **Entity and slot.** What the game draws and updates is an entity in one of **five slots**
-  (`ENTITY_CAPACITY` in `src/game/entities/pool.ts`); slot 0 is the player. The five are all there is:
+- **Slot.** What the game draws and updates stands in one of **five slots**
+  (`SLOT_COUNT` in `src/game/playfield/slots.ts`); slot 0 is the player. The five are all there is:
   the player, the enemies on screen and the things they throw (a blade, a purse, a bubble) share them, so a
   scenario can only have four others alive at once, and a spawn that finds no free slot waits (see the streets guide).
-- **Kind.** The name of an entity's class of thing (`EntityKind`: `'mafioso'`, `'granny'`, a blade, ...). `Entity.role` holds it, undefined for a free slot.
+- **Kind.** The name of an actor's class of thing (`ActorKind`: `'mafioso'`, `'granny'`, a blade, ...). `Slot.role` holds it, undefined for a free slot.
 - **Family.** What a game registers: the kinds, spawns and hits that belong together (`ActorFamily`).
 - **Spawn.** A way to appear: a kind, its starting health and where it enters (`ActorSpawn`).
   A scenario's **cast** (`EnemyCast`) holds the spawns it may use, one per **entry** side (`right`, `left`).
 - **Hit.** A named attack reach and effect (`InteractionDefinition`).
-- **Units.** Distance is in world units (`src/game/entities/coordinates.ts`; x runs 0..511 and wraps, y 0..255; two units to a shipped bitmap pixel): positions, a pose's anchor, hurt box and picture measures, a hit's `near`/`far`, `horizontalPlayerDistance()`, a street's `enemyReach`, a step's `speed` (units per frame; the mafioso walks at 3.75, the charger at 7). Time is in frames, 18 a second (`hold`, an enemy's `timeoutFrames`), and in seconds only for a street's `timeLimitSeconds` (`src/game/parameters.ts`).
+- **Units.** Distance is in world units (`src/game/playfield/coordinates.ts`; x runs 0..511 and wraps, y 0..255; two units to a shipped bitmap pixel): positions, a pose's anchor, hurt box and picture measures, a hit's `near`/`far`, `horizontalPlayerDistance()`, a street's `enemyReach`, a step's `speed` (units per frame; the mafioso walks at 3.75, the charger at 7). Time is in frames, 18 a second (`hold`, an enemy's `timeoutFrames`), and in seconds only for a street's `timeLimitSeconds` (`src/game/parameters.ts`).
 
 ## Where a family of your own lives
 
@@ -54,7 +54,7 @@ a `companion({ name, size, poses, health, actor })` in `companions`.
 
 ## Imports
 
-An enemy imports from `src/enemy.ts` alone (it also gives `Interruption`, `EffectActor`, `standardWalk`, `standardExit`, `fourFrameExit`, the `ENTER_*` entries, `EntityKind` and `Facing`), and a test of it from `src/enemy-testing.ts` (`FAMILIES`, `checkFamilies`, `GameComponents`, `BadstrGame`). The sources of the rest are listed below; tests import the same modules from the built `dist/` tree, and code in `src/` imports them relatively:
+An enemy imports from `src/enemy.ts` alone (it also gives `Interruption`, `EffectActor`, `standardWalk`, `standardExit`, `fourFrameExit`, the `ENTER_*` entries, `ActorKind` and `Facing`), and a test of it from `src/enemy-testing.ts` (`FAMILIES`, `checkFamilies`, `GameComponents`, `BadstrGame`). The sources of the rest are listed below; tests import the same modules from the built `dist/` tree, and code in `src/` imports them relatively:
 
 | Name                                                                                                                                                                                                                      | Module                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -71,16 +71,16 @@ An enemy imports from `src/enemy.ts` alone (it also gives `Interruption`, `Effec
 | `requiredNamed`                                                                                                                                                                                                           | `src/game/required.ts`                                           |
 | `IndexedBitmap`, `pictureRecord` (the page's pictures as a record)                                                                                                                                                        | `src/resources.ts`                                               |
 | `readPictureFolder`, `readSoundFolder` (Node: tests)                                                                                                                                                                      | `tools/build/picture-folder.mjs`, `tools/build/sound-folder.mjs` |
-| `ActorSize`                                                                                                                                                                                                               | `src/game/entities/actor-size.ts`                                |
+| `ActorSize`                                                                                                                                                                                                               | `src/game/playfield/actor-size.ts`                               |
 | `StreetRoom` (who may stand on the street)                                                                                                                                                                                | `src/game/streets/street-room.ts`                                |
 | `CombatantActor`                                                                                                                                                                                                          | `src/game/actors/combatant.ts`                                   |
 | `Impact`, `SpawnBehavior`, `ActionSelection`                                                                                                                                                                              | `src/game/actors/action.ts`                                      |
-| `Interruption`                                                                                                                                                                                                            | `src/game/entities/pool.ts`                                      |
+| `Interruption`                                                                                                                                                                                                            | `src/game/playfield/slots.ts`                                    |
 | `standardWalk`, `standardExit`, `fourFrameExit`                                                                                                                                                                           | `src/game/actors/combat/locomotion.ts`                           |
 | `step`                                                                                                                                                                                                                    | `src/game/actors/shared/frames.ts`                               |
-| `EntityKind`                                                                                                                                                                                                              | `src/game/actors/kinds.ts`                                       |
-| `Facing`                                                                                                                                                                                                                  | `src/game/entities/motion-rules.ts`                              |
-| `ENTITY_CAPACITY`                                                                                                                                                                                                         | `src/game/entities/pool.ts`                                      |
+| `ActorKind`                                                                                                                                                                                                               | `src/game/actors/kinds.ts`                                       |
+| `Facing`                                                                                                                                                                                                                  | `src/game/playfield/motion-rules.ts`                             |
+| `SLOT_COUNT`                                                                                                                                                                                                              | `src/game/playfield/slots.ts`                                    |
 | `GameComponents`                                                                                                                                                                                                          | `src/game/components.ts`                                         |
 | `BadstrGame`, `GameEnvironment`                                                                                                                                                                                           | `src/game/controller.ts`                                         |
 
@@ -95,7 +95,7 @@ This is where the shipped enemies live. A family of your own touches none of the
 | Pictures, anchors, hit areas                     | `src/game/actors/<family>/poses.ts` (assembled in `src/game/actors/sheets.ts`)                                                                                      | authored content |
 | Moves (timed poses, sounds, scores)              | `src/game/actors/<family>/moves.ts`; shared reactions in `src/game/actors/shared/` (`combat-moves.ts`, `movement-moves.ts`, `effect-moves.ts`, `recovery-moves.ts`) | authored content |
 | Where it enters, its health, its hits, its kinds | `src/game/actors/<family>/<family>.ts`: its `enemy({ ... })`, listed in `src/game/actors/families.ts`                                                               | authored content |
-| How much of the street it needs                  | `src/game/entities/actor-size.ts`, `size` in its `enemy({ ... })`                                                                                                   | engine rule      |
+| How much of the street it needs                  | `src/game/playfield/actor-size.ts`, `size` in its `enemy({ ... })`                                                                                                  | engine rule      |
 | What its attacks hit                             | `src/game/actors/interactions.ts`                                                                                                                                   | engine rule      |
 | Its behaviour                                    | `src/game/actors/<family>/actor.ts`, named in `actor` of its `enemy({ ... })`                                                                                       | code             |
 
@@ -141,9 +141,9 @@ A sheet that takes part in the shared hit reactions declares which of its poses 
 `walkFourth` only when its walk has four poses; the other roles belong to thrown things, the scalper and the
 motorcyclist (`ReactionRole` in `pose-sheet.ts`). The shared moves name the role and `poseOf`
 resolves it on the actor's own sheet (`tests/reaction-slots.test.mjs` lists them per sheet). A step shows a
-pose (`poses.WalkWide`), or a role (`'recoil'`), which is the pose the actor's own sheet gives that part; a pose of another sheet is simply that sheet's pose (the fight cloud drawings are on a shared sheet in `sheets.ts`, `sharedSheets`). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it by naming the kind whose sheet it wears (`sheet: EntityKind.Mafioso` in its `kinds` entry), which gives it that sheet's poses and reaction poses.
+pose (`poses.WalkWide`), or a role (`'recoil'`), which is the pose the actor's own sheet gives that part; a pose of another sheet is simply that sheet's pose (the fight cloud drawings are on a shared sheet in `sheets.ts`, `sharedSheets`). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it by naming the kind whose sheet it wears (`sheet: ActorKind.Mafioso` in its `kinds` entry), which gives it that sheet's poses and reaction poses.
 
-A role (`EntityRoleDefinition`) is `{ size, sheet }`: the size that decides how much of the street it needs and how far it hangs above the street row (`hangsAbove`, in `src/game/entities/actor-size.ts`), and the kind whose sheet it wears.
+A role (`RoleDefinition`) is `{ size, sheet }`: the size that decides how much of the street it needs and how far it hangs above the street row (`hangsAbove`, in `src/game/playfield/actor-size.ts`), and the kind whose sheet it wears.
 
 ### Bringing your own pictures
 
@@ -218,7 +218,7 @@ only so that the menu starts in it; a game that wants it later keeps the origina
 
 ### Size and entry positions
 
-A kind's `size` says how much of the street it needs. The street has room for two: every actor that uses the room stands in one of two places (the first or the second) for as long as it exists, and a spawn asks the street (`StreetRoom`, `src/game/entities/actor-size.ts`) whether there is room for its size and where.
+A kind's `size` says how much of the street it needs. The street has room for two: every actor that uses the room stands in one of two places (the first or the second) for as long as it exists, and a spawn asks the street (`StreetRoom`, `src/game/playfield/actor-size.ts`) whether there is room for its size and where.
 
 The sizes a kind can choose (`ActorSize`):
 
@@ -264,17 +264,17 @@ Pose anchors, hurt boxes and drawn sizes are world units too, whatever resolutio
 
 **The numbers of a move and a pose, in plain words.**
 
-| Number                      | Unit                                                                        | What it does                                                                                                                                                                                                                                                                         |
-| --------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `hold`                      | frames (18 a second, so 9 frames are half a second)                         | How long the step's picture stays up. The sum of an action's holds is how long it takes.                                                                                                                                                                                             |
-| `speed`                     | world units per frame, sideways                                             | Set by the step that names it and kept by the steps after it until one sets another or says `stop`. 3 to 4 is a walk, 6 to 14 a rush or a thrown thing.                                                                                                                              |
-| `shift`                     | world units of height gained for that step (a negative number is a drop)    | It accumulates: an arc must come back to zero or end on `ground: true`.                                                                                                                                                                                                              |
-| `anchor`                    | world units from the picture's left edge                                    | Where the actor's origin is in the picture when it faces right; facing left mirrors around it. Put it under the feet.                                                                                                                                                                |
-| `hurt` `near`/`far`         | world units along the facing from the origin                                | The body a hit can land on: `near` to `far` ahead (a negative `near` reaches behind).                                                                                                                                                                                                |
-| `hurt` `floor`/`ceiling`    | rows above the ground                                                       | The body's lowest and highest point: a standing figure `24` to `80`, one lying down `4` to `26`.                                                                                                                                                                                     |
-| hit `height`, `near`, `far` | world units above the ground (up is positive), world units along the facing | Where a strike reaches; it lands when it overlaps a `hurt` box (section 3).                                                                                                                                                                                                          |
-| `timeoutFrames`             | frames, a multiple of 16                                                    | How long an enemy stays before it is sent away. All timers step together every 16 frames (`GameParameters.entities.timeoutStepFrames`), so another number is refused with an error that says so. The shipped ones are 240, 320, 480, 640, 1,280 and 1,440 frames (13 to 80 seconds). |
-| `enemyReach` of the street  | world units                                                                 | How near the player must be before a shipped enemy acts on it (`isPlayerWithinStageReach()`; `isPlayerWithinMarginalReach()` adds 16). An enemy of your own may use it or its own distance (`horizontalPlayerDistance()`).                                                           |
+| Number                      | Unit                                                                        | What it does                                                                                                                                                                                                                                                                        |
+| --------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hold`                      | frames (18 a second, so 9 frames are half a second)                         | How long the step's picture stays up. The sum of an action's holds is how long it takes.                                                                                                                                                                                            |
+| `speed`                     | world units per frame, sideways                                             | Set by the step that names it and kept by the steps after it until one sets another or says `stop`. 3 to 4 is a walk, 6 to 14 a rush or a thrown thing.                                                                                                                             |
+| `shift`                     | world units of height gained for that step (a negative number is a drop)    | It accumulates: an arc must come back to zero or end on `ground: true`.                                                                                                                                                                                                             |
+| `anchor`                    | world units from the picture's left edge                                    | Where the actor's origin is in the picture when it faces right; facing left mirrors around it. Put it under the feet.                                                                                                                                                               |
+| `hurt` `near`/`far`         | world units along the facing from the origin                                | The body a hit can land on: `near` to `far` ahead (a negative `near` reaches behind).                                                                                                                                                                                               |
+| `hurt` `floor`/`ceiling`    | rows above the ground                                                       | The body's lowest and highest point: a standing figure `24` to `80`, one lying down `4` to `26`.                                                                                                                                                                                    |
+| hit `height`, `near`, `far` | world units above the ground (up is positive), world units along the facing | Where a strike reaches; it lands when it overlaps a `hurt` box (section 3).                                                                                                                                                                                                         |
+| `timeoutFrames`             | frames, a multiple of 16                                                    | How long an enemy stays before it is sent away. All timers step together every 16 frames (`GameParameters.enemies.timeoutStepFrames`), so another number is refused with an error that says so. The shipped ones are 240, 320, 480, 640, 1,280 and 1,440 frames (13 to 80 seconds). |
+| `enemyReach` of the street  | world units                                                                 | How near the player must be before a shipped enemy acts on it (`isPlayerWithinStageReach()`; `isPlayerWithinMarginalReach()` adds 16). An enemy of your own may use it or its own distance (`horizontalPlayerDistance()`).                                                          |
 
 A move is a named list of steps. `step(pose, { hold, shift, ground, speed, stop })` shows a pose for `hold` frames (1 if omitted), raised by `shift`, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `ShiftedFrame`s. In the examples `poses` is the sheet's poses (`import { sheet } from '.../actors/mafioso/poses'; const poses = sheet.poses`), and `step` comes from `src/game/actors/shared/frames.ts`. A family with pictures of its own has no sheet at module level: it builds the sheet in its `make...` function and writes its moves there, after it (`const poses = sheet.poses; const MOVES = { walk: ..., stomp: ... }` in the Stomper). From
 `src/game/actors/mafioso/moves.ts`:
@@ -334,7 +334,7 @@ A hit is what an attack reaches and does. A family declares it signed, in `hits`
   51 as 50. A family's hit whose `near` or `far` is odd is refused when the game is built (`checkFamilies`), naming it; write even distances (`tests/strike-ranges.test.mjs` pins what an odd one would do);
   heights may be any whole number. `tests/adapters/strike-probe.mjs` (`strikeWindow`,
   `approachLands`) shows where a hit lands on a pose and whether a walker at a given speed can
-  step over its window; the attacker may be any entity, a thrown object included.
+  step over its window; the attacker may be any actor, a thrown object included.
 - Write the numbers signed, as above. `interactionsOf(families)` hands them on as the engine reads them (`InteractionDefinition`:
   the same signed world units; the sums they enter wrap where they are made, so `-10` and `502` are the same reach) and the shipped hits
   (`interactionsOf(FAMILIES)`) go through the same `interactionTable` in `src/game/actors/interactions.ts`.
@@ -441,7 +441,7 @@ injects its random source and the replays rely on the order of draws.
 
 An enemy that throws names the thrown thing as a `LaunchedSpawn` (section 2) and calls `this.launch(launchedSpawn)` in its behaviour; it returns `false` when there is no free slot (see Terms) or the street has no room for the thrown thing, and the throw then does not happen, so branch on it as the mafioso does.
 
-A thrown thing is its own kind with its own actor class, which runs by itself once spawned; `kind` names it, and the existing ones are in `EntityKind` (`src/game/actors/kinds.ts`). Two behave differently, so pick by reading their class:
+A thrown thing is its own kind with its own actor class, which runs by itself once spawned; `kind` names it, and the existing ones are in `ActorKind` (`src/game/actors/kinds.ts`). Two behave differently, so pick by reading their class:
 
 - `MafiosoBlade` is a short strike the mafioso puts `xOffset` units ahead of itself; it does not fly.
 - `Basketball` (`src/game/actors/basket-baller/ball-actor.ts`) flies at its own speed and takes a random vertical offset from the game's random source each update, until it hits or rises above row 20. A test whose random source returns `0` therefore loses it above the street at once; use the real source or a recorded sequence when asserting that a ball reaches the player.
@@ -462,7 +462,7 @@ It locks the action so nothing the player does redirects or stops it, shows `fli
 
 `ProjectileActor` extends `EffectActor` (`src/game/actors/effect.ts`), the base for things that are not fighters. A projectile that flies another way (the ball's random height, the banana's alternating faces) extends `EffectActor` and writes its own loop.
 
-The kind is registered as in section 6, with its own sheet (or a shipped kind's, `sheet: EntityKind.FlyingHeart`) and its size: a prop's size is `ActorSize.Prop`, **of which only one can be on screen at a time** (a bomb, a heart, a blade and every other prop share it), so a thrower whose projectile is still flying cannot throw a second one and `launch` returns `false`.
+The kind is registered as in section 6, with its own sheet (or a shipped kind's, `sheet: ActorKind.FlyingHeart`) and its size: a prop's size is `ActorSize.Prop`, **of which only one can be on screen at a time** (a bomb, a heart, a blade and every other prop share it), so a thrower whose projectile is still flying cannot throw a second one and `launch` returns `false`.
 
 Its spawn enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` and `yOffset` of the `LaunchedSpawn`, not by an entry position. The spawn's `behavior` is one of the names in `SpawnBehavior` (`Default` is the plain one) or a name of the family's own, which its actor's `initialBehavior(mode)` reads.
 
@@ -576,7 +576,7 @@ const BRAWLER = {
     [BRAWLER_KIND]: {
       actor: BrawlerActor,
       size: MAFIOSO.size,
-      sheet: EntityKind.Mafioso, // its poses, reaction poses and first frame
+      sheet: ActorKind.Mafioso, // its poses, reaction poses and first frame
     },
   },
   spawns: {
@@ -593,7 +593,7 @@ const BRAWLER = {
 new GameComponents({ randomInteger: random, families: [...FAMILIES, BRAWLER] });
 ```
 
-- **Names.** A family brings its own names and says `'hopper'` where the shipped game says `EntityKind.Mafioso`:
+- **Names.** A family brings its own names and says `'hopper'` where the shipped game says `ActorKind.Mafioso`:
   - kinds, spawns (a thrown thing has one, named like its kind) and hits: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, `hits: { spark: ... }`. A name two families both bring is an error naming it when the game is built.
   - impacts, signals and spawn behaviours: literal unions of the shipped names (`Impact.Knockdown`), so a misspelt name does not compile. Add your own by declaration merging into the shipped list, from the import you already have (`declare module 'badstr/enemy.js' { interface FamilyBehaviors { tumble: true } }`, also `FamilyImpacts` and `FamilySignals`), and write the constant `as const` so it keeps its literal type. Nothing else declares it. Two families that bring the same name mean the same thing: the name is one entry, and each family's actors answer it.
   - a start the enemy does not list is `this.unknownStart(mode)`; an `initialBehavior` of one's own returns it for a name it does not read.
@@ -601,7 +601,7 @@ new GameComponents({ randomInteger: random, families: [...FAMILIES, BRAWLER] });
 
   The numbers the DOS recordings hold for kinds, presets, hits, impacts, cues and poses are tables of the tests (`tests/adapters/recorded/`).
 
-- **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are keyed by kind name; the family's `kinds` entry holds the actor class, the size
+- **Kind.** `Slot.role`, `ActorSpawn.role` and the roles are keyed by kind name; the family's `kinds` entry holds the actor class, the size
   and the kind whose pose sheet it shows (`sheet`, itself when absent).
 - **Spawns.** `spawns` is keyed by name; `ActorSpawn` has the kind, starting health, entry
   position and facing, and `timeoutFrames` (a multiple of 16; `ActorSpawn` in `actors/entry.ts`) for actors with a
@@ -616,11 +616,11 @@ new GameComponents({ randomInteger: random, families: [...FAMILIES, BRAWLER] });
 
 Streets are authored as stage generators in `src/scenarios/` and made by `street()` and listed in `ORIGINAL_STREETS`
 (see `tests/synthetic-street.test.mjs`). A scenario asks for a family (`scene.spawn(mafioso, label, { from: 'left' })`), and the pool initializes the
-entity from the game's spawns, which in turn builds the actor from its kind's class. A test can skip the
+actor from the game's spawns, which in turn builds the actor from its kind's class. A test can skip the
 street and initialize the slot directly:
 
 ```js
-game.spawner.spawn(1, BRAWLER_PRESET);
+game.spawner.spawn(game.slots.at(1), game.spawns[BRAWLER_PRESET]);
 ```
 
 The player is slot 0. Spawning respects the street's room, so a spawn whose size would
@@ -644,7 +644,7 @@ const play = startStreet({ streets, families, streetId: 11, checkpoint: 0 });
 const entered = play.until(() => play.present(BRAWLER_KIND)); // updates it took, or null after 600
 ```
 
-A stage offers `entities` (the five slots), `player`, `withKind(kind)`, `present(kind)`, `first(kind)`, `blow(kind, impact)`,
+A stage offers `slots` (all five), `player`, `withKind(kind)`, `present(kind)`, `first(kind)`, `blow(kind, impact)`,
 `timeout(kind)`, `update(n)`, `until(done, limit)` and `game` (the `GameComponents`, for `game.actors.get(slot)` and the rest). Both
 examples above are used as written by the two worked tests. To play a whole game with your families,
 give `BadstrGame` `{ streets, families }`; `runSession(graphics, onBoundary, { streets, families })` in `tests/adapters/street-game-fixture.mjs` runs it on a bounded clock and calls `onBoundary(name, game)` at `menu.ready` (press `Digit4`, `'4'` to start), `stage.setup` (`enterAuthoredStreet(name, game, { streetId, checkpoint })` of the same file presses the key and sets `game.components.session.active` up for your street: its `streetId`, `checkpoint`, a `completion` of `STAGE_HELD` (`game/players.ts`: played until its last opponent is gone) and a `stageNumber`), `stage.enter` and `stage.frame.after` (once per frame; return `true` to end the session).
@@ -656,7 +656,7 @@ Three calls make a stage do what a game would. Each names the kind, not a slot:
 ```js
 stage.blow(KIND, Impact.Low); // a hit of this impact reached the first KIND: it plays its reaction
 stage.timeout(KIND); // its time ran out, as `scene.triggerEnemyTimeouts()` does in a street
-stage.first(KIND); // the entity itself (an error naming the kind when none is on the stage)
+stage.first(KIND); // its slot (an error naming the kind when none is on the stage)
 ```
 
 A test for "stands the first blow, falls to the second, burrows away on a timeout" is a `blow`, some
@@ -676,17 +676,17 @@ shipped families are unchanged. For anything that reaches the picture or sound, 
 
 These come from the original and are covered by replays and the reference. They hold for every enemy.
 
-- **Update order.** Actors advance in descending slot order, every update, over the same entity record
+- **Update order.** Actors advance in descending slot order, every update, over the same slot
   that movement, geometry and drawing use. Do not cache another actor's fields across a yield; read them
   when needed. Do not reorder or batch the loop.
 - **Facing at refresh.** What an action does when it ends (`refresh()`) depends on which way the actor faces
   at that moment. A selection that must come back turned a fixed way says so with
   `facingOnRefresh: Facing.Left` (see `MafiosoActor.starts`), and `face(...)` is the only way to
   change facing in a behaviour. Never write `state.facing` or `direction` directly (lint refuses it in the actors).
-- **Linked follow-ups.** An actor that throws or owns another entity (a blade, a purse, a bubble) is linked
+- **Linked follow-ups.** An actor that throws or owns another actor (a blade, a purse, a bubble) is linked
   to it through `linked` (always set with `Actor.takePartner`, which the scalper overrides to keep a scalper's encounter count as the original's shared byte), and its next selection waits for the hold state to be idle
   (`whenHoldEnds`). A selection that must not accept a follow-up while it
-  runs passes `allowsLinkedFollowup: false` (the mafioso's fast approach does). Spawn linked entities
+  runs passes `allowsLinkedFollowup: false` (the mafioso's fast approach does). Spawn linked actors
   only through `LaunchedSpawn` data in the move, and align with `alignPartnerAnchor`, which applies the
   original's one-byte wrap.
 - **Suspension.** A reaction that interrupts an action may set it aside (`setAsideAction`), and the saved
@@ -714,4 +714,4 @@ Over the 128 poses that have a picture, `hurt.near`/`far`/`floor`/`ceiling`, `an
 
 ## What an actor may use of the game
 
-An actor reaches the game only through its `game`, an `ActorContext` (`src/game/actors/context.ts`) that `GameComponents` builds once and hands to every `ActorClass`. It names the whole authoring surface: the definition tables for hit reach and sizes, the entity pool, the other actors by slot, spawning and size changes, geometry (anchors, frames, who a hit reaches), sound requests, scoring, the active player and street, the controls the player's actor reads, the shake of the next frame, and the random source. Each member is the narrowest slice of its subsystem; a family that needs more adds the member to `ActorContext`, which is the one place the surface grows, and the compiler rejects any other reach into the game.
+An actor reaches the game only through its `game`, an `ActorContext` (`src/game/actors/context.ts`) that `GameComponents` builds once and hands to every `ActorClass`. It names the whole authoring surface: the definition tables for hit reach and sizes, the slots, the other actors by slot, spawning and size changes, geometry (anchors, frames, who a hit reaches), sound requests, scoring, the active player and street, the controls the player's actor reads, the shake of the next frame, and the random source. Each member is the narrowest slice of its subsystem; a family that needs more adds the member to `ActorContext`, which is the one place the surface grows, and the compiler rejects any other reach into the game.

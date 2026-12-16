@@ -1,4 +1,4 @@
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -71,24 +71,24 @@ test('glyph and interface artwork matches the original character rows', () => {
 test('animation selection updates image IDs without packed entity tile caches', () => {
   const game = new GameComponents();
 
-  game.entities.items.forEach((actor) => {
+  game.slots.items.forEach((actor) => {
     actor.role = undefined;
   });
-  const actor = game.entities.items[0];
+  const actor = game.slots.items[0];
 
-  const { WalkUpright: second, WalkFrontFoot: third } = actorPoses[EntityKind.Player].poses;
+  const { WalkUpright: second, WalkFrontFoot: third } = actorPoses[ActorKind.Player].poses;
   const { LimbLeft: FightCloudLimbLeft } = sharedSheets.fightCloud.poses;
 
-  Object.assign(actor, { role: EntityKind.Player, poseChanged: true, selectedPose: second });
-  game.entities.showSelectedPoses();
+  Object.assign(actor, { role: ActorKind.Player, poseChanged: true, selectedPose: second });
+  game.slots.showSelectedPoses();
   assert.equal(actor.shownPose, second);
   actor.poseChanged = false;
   actor.selectedPose = third;
-  game.entities.showSelectedPoses();
+  game.slots.showSelectedPoses();
   assert.equal(actor.shownPose, second);
   actor.poseChanged = true;
   actor.selectedPose = FightCloudLimbLeft;
-  game.entities.showSelectedPoses();
+  game.slots.showSelectedPoses();
   assert.equal(actor.shownPose, FightCloudLimbLeft);
 });
 

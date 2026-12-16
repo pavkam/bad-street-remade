@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { recordedHeightFrame } from '../adapters/recorded/recorded-height.mjs';
 import { scoreOf } from '../adapters/session-probe.mjs';
 import { BrowserGame } from '../../dist/game.js';
-import { EntityKind } from '../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../dist/game/actors/kinds.js';
 
-const actorNames = new Map(Object.entries(EntityKind).map(([name, id]) => [id, name]));
+const actorNames = new Map(Object.entries(ActorKind).map(([name, id]) => [id, name]));
 
-export function gameObservation({ session, entities, camera }) {
+export function gameObservation({ session, slots, camera }) {
   const { active } = session;
   const scorePoints = Number(scoreOf(active).toString(16));
 
@@ -22,7 +22,7 @@ export function gameObservation({ session, entities, camera }) {
     scorePoints,
     timeSeconds: session.clock.secondsRemaining,
     worldColumn: camera.worldColumn,
-    actors: entities.items.flatMap((actor, slot) => {
+    actors: slots.items.flatMap((actor, slot) => {
       if (actor.role === undefined) {
         return [];
       }

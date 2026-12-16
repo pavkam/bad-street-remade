@@ -33,14 +33,14 @@ function countCase(spec) {
     id: spec.id,
     menuKeys: [['Digit4', '4']],
     pollKeys: { boundary: 'high-score.key', keys: [['Enter', '\r']] },
-    onFrame({ session, entities }, frame) {
+    onFrame({ session, slots }, frame) {
       if (frame === FIRST_SEED_FRAME) {
         session.active.lives = spec.lives;
         setScore(session.active, packedFromPoints(spec.points));
         setSeconds(session, spec.seconds);
         session.active.completion = completionOfByte(0);
       } else if (displayedDigitsOf(session.active)[1] === SECOND_STREET_DIGIT) {
-        entities.player.health = 0;
+        slots.player.health = 0;
       }
     },
     summary: ({ session }) => [

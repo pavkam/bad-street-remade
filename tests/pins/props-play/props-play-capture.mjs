@@ -5,11 +5,11 @@ import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 // the thrown objects were split into one class each, so the split is held to what was played before it.
 import { holdButtons } from '../../adapters/buttons.mjs';
 import { kindNumber, SpawnPreset } from '../../adapters/recorded/kind-numbers.mjs';
-import { EntityKind } from '../../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../../dist/game/actors/kinds.js';
 import { startCast } from '../../adapters/play-stage.mjs';
 
 const BUTTONS = { up: 1, down: 2, left: 4, right: 8, attack: 16 };
-const PROPS = [EntityKind.Bomb, EntityKind.FlyingHeart, EntityKind.GrannyPurse];
+const PROPS = [ActorKind.Bomb, ActorKind.FlyingHeart, ActorKind.GrannyPurse];
 
 /** A roll that always takes the low branch, and one that always takes the high branch. */
 const LOW = () => 0;
@@ -23,7 +23,7 @@ function poseName(entity) {
 
 /** One update's row: the thrown object (if any), the player, the score and the sound being played. */
 function row(stage) {
-  const prop = stage.entities.find((entity, slot) => slot > 0 && PROPS.includes(entity.role));
+  const prop = stage.slots.find((entity, slot) => slot > 0 && PROPS.includes(entity.role));
   const { player } = stage;
   const thing =
     prop === undefined

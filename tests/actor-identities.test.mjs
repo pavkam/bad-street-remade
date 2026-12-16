@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import {
   kindNumber,
   presetNumber,
@@ -27,7 +27,7 @@ import { recordedFrame } from './adapters/recorded/recorded-poses.mjs';
 import { recordedPose, recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import { firstPoseName, localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
 
-const SpeechBubblePoses = actorPoses[EntityKind.SpeechBubble].poses;
+const SpeechBubblePoses = actorPoses[ActorKind.SpeechBubble].poses;
 const localOf = (kind, name) => localNumber(kind, name);
 
 // These IDs are original content contracts; renaming must not shift an actor or preset.
@@ -58,12 +58,12 @@ test('named actor classes retain every original content ID and spawn identity', 
   const game = new GameComponents();
 
   // The original's kinds keep their names and their order; a kind added since follows them.
-  assert.deepEqual(Object.keys(EntityKind).slice(0, identities.length), identities);
+  assert.deepEqual(Object.keys(ActorKind).slice(0, identities.length), identities);
 
   for (const [id, name] of identities.entries()) {
-    assert.equal(kindNumber(EntityKind[name]), id);
+    assert.equal(kindNumber(ActorKind[name]), id);
     game.actors.release(1);
-    game.entities.items[1].role = EntityKind[name];
+    game.slots.items[1].role = ActorKind[name];
     assert.equal(game.actors.create(1).constructor.name, `${name}Actor`);
   }
 
@@ -111,10 +111,10 @@ test('all spawn presets enter with their original position, facing, health and e
     const preset = presetOfNumber(number);
     const game = new GameComponents();
 
-    game.spawner.resetEntityPool();
-    assert.ok(game.spawner.spawn(game.entities.slot(0), game.spawns[preset]) === 'spawned');
+    game.spawner.clearSlots();
+    assert.ok(game.spawner.spawn(game.slots.at(0), game.spawns[preset]) === 'spawned');
     const { role, health, timeout, x, y, facing, geometryFacing, direction } = recordedEntity(
-      game.entities.items[0],
+      game.slots.items[0],
     );
 
     assert.deepEqual(
@@ -158,9 +158,9 @@ test('speech and attack image labels retain their original frame correspondence'
       'sprites/gorilla-attack/banana',
     ].map(bitmapFile),
   );
-  assert.equal(localOf(EntityKind.GorillaAttack, 'Banana'), 2);
-  assert.equal(localOf(EntityKind.MafiosoBlade, 'Diagonal'), 1);
-  assert.equal(localOf(EntityKind.Bomb, 'Explosion'), 2);
+  assert.equal(localOf(ActorKind.GorillaAttack, 'Banana'), 2);
+  assert.equal(localOf(ActorKind.MafiosoBlade, 'Diagonal'), 1);
+  assert.equal(localOf(ActorKind.Bomb, 'Explosion'), 2);
   assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites)[107],
     bitmapFile('sprites/basketball/ball'),
@@ -171,7 +171,7 @@ test('speech and attack image labels retain their original frame correspondence'
 test('player filenames are local and all blank lifecycle images remain present', () => {
   assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites).slice(0, 33),
-    Object.values(actorPoses[EntityKind.Player].poses).map(({ image }) =>
+    Object.values(actorPoses[ActorKind.Player].poses).map(({ image }) =>
       bitmapFile(`sprites/${image}`),
     ),
   );
@@ -192,13 +192,13 @@ test('player filenames are local and all blank lifecycle images remain present',
 
 test('all 142 named poses select their individual source image on the rendered frame', () => {
   const game = new GameComponents();
-  const actor = game.entities.items[0];
+  const actor = game.slots.items[0];
   const images = inPoseOrder(loadRuntimeArtwork().sprites);
   const blanks = [];
   let frame = 0;
 
   for (const name of identities) {
-    const kind = EntityKind[name];
+    const kind = ActorKind[name];
     const sheet = actorPoses[kind];
 
     assert.equal(numberOfPose({ kind, name: firstPoseName(kind) }), frame, name);
@@ -215,7 +215,7 @@ test('all 142 named poses select their individual source image on the rendered f
       }
 
       Object.assign(actor, { role: kind, selectedPose: shown, poseChanged: true });
-      game.entities.showSelectedPoses();
+      game.slots.showSelectedPoses();
       const where = `${name}.${pose}`;
 
       assert.equal(actor.shownPose, shown, where);

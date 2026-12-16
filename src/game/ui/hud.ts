@@ -1,19 +1,19 @@
 import type { PlayerName, PlayerSession } from '../players.js';
-import { ActorSize, isSize } from '../entities/actor-size.js';
+import { ActorSize, isSize } from '../playfield/actor-size.js';
 import { numberText } from './font.js';
 import { hudLayout } from './hud-layout.js';
 import type { Score } from '../score.js';
 import { GameParameters } from '../parameters.js';
-import type { Entity, EntityPool } from '../entities/pool.js';
+import type { Slot, Slots } from '../playfield/slots.js';
 import type { HighScoreTable } from '../lobby/high-scores.js';
 
-/** What the HUD needs of the game: the players, the entity pool and the high scores. */
+/** What the HUD needs of the game: the players, the slots and the high scores. */
 interface GameHudContext {
   readonly session: Pick<
     PlayerSession,
     'isDemo' | 'active' | 'alternate' | 'turn' | 'isTwoPlayerGame' | 'clock'
   >;
-  readonly entities: Pick<EntityPool, 'slot' | 'player' | 'enemies'>;
+  readonly slots: Pick<Slots, 'at' | 'player' | 'enemies'>;
   readonly highScores: Pick<HighScoreTable, 'leader'>;
 }
 
@@ -73,10 +73,10 @@ export class GameHud {
    */
   opponentCountdown = 0;
   /** The actor the opponent panel follows; undefined while nobody is tracked. */
-  opponent: Entity | undefined;
+  opponent: Slot | undefined;
   constructor(private readonly game: GameHudContext) {
     // A new game tracks the first slot, whether or not an actor lives there.
-    this.opponent = game.entities.slot(0);
+    this.opponent = game.slots.at(0);
   }
 
   /** The status panel is rebuilt: its words are on it, the clock is blank and lit. */
@@ -206,7 +206,7 @@ export class GameHud {
   /** The player's gauge shows the stamina, up to a full gauge; a gauge that is not shown stays so. */
   showPlayerStamina(): void {
     if (this.playerGauge !== undefined) {
-      this.playerGauge = Math.min(this.game.entities.player.health, hudLayout.stamina.segments);
+      this.playerGauge = Math.min(this.game.slots.player.health, hudLayout.stamina.segments);
     }
   }
 
@@ -216,7 +216,7 @@ export class GameHud {
   }
 
   /** The tracked opponent, or undefined when nobody is tracked or the actor is gone. */
-  private liveOpponent(): Entity | undefined {
+  private liveOpponent(): Slot | undefined {
     return this.opponent?.role === undefined ? undefined : this.opponent;
   }
 
@@ -230,12 +230,12 @@ export class GameHud {
       return;
     }
 
-    for (const entity of this.game.entities.enemies()) {
-      if (isSize(entity.standing, ActorSize.Prop, ActorSize.Wide, ActorSize.Bubble)) {
+    for (const slot of this.game.slots.enemies()) {
+      if (isSize(slot.standing, ActorSize.Prop, ActorSize.Wide, ActorSize.Bubble)) {
         continue;
       }
 
-      this.opponent = entity;
+      this.opponent = slot;
       this.opponentCountdown = GameParameters.hud.opponentSearchDelayFrames;
       break;
     }

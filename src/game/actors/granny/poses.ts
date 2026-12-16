@@ -1,4 +1,4 @@
-import { EntityKind } from '../kinds.js';
+import { ActorKind } from '../kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
@@ -69,6 +69,6 @@ export const purseSheet = poseSheet(
 );
 
 export const poses = {
-  [EntityKind.Granny]: sheet,
-  [EntityKind.GrannyPurse]: purseSheet,
+  [ActorKind.Granny]: sheet,
+  [ActorKind.GrannyPurse]: purseSheet,
 };

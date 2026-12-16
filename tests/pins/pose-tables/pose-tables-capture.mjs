@@ -1,7 +1,7 @@
 // What the pose tables of the game say, by name (in the game's own units), and what the recordings
 // number of them. Serves pose-tables.json (the poses) and pose-numbering.json (the numbers).
 import { actorPoses, sharedSheets } from '../../../dist/game/actors/sheets.js';
-import { UNINITIALIZED_POSE_GEOMETRY } from '../../../dist/game/entities/geometry.js';
+import { UNINITIALIZED_POSE_GEOMETRY } from '../../../dist/game/playfield/geometry.js';
 import {
   inRecordedUnits,
   RECORDED_UNINITIALIZED_HURT,

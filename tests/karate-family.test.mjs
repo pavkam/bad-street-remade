@@ -6,7 +6,7 @@ import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // The karate family's authored values as its consumers see them, in key order. Pinned before the
@@ -16,8 +16,8 @@ const PINNED = '4caa77e73946836d25d030426d904c47ae51611c5d6f54908f8ac76ac7539d63
 test('the karate family assembles to exactly the values it had as separate tables', async () => {
   const assembled = JSON.stringify({
     sheets: {
-      KarateGuy: recordedSheet(actorPoses[EntityKind.KarateGuy]),
-      KarateHands: recordedSheet(actorPoses[EntityKind.KarateHands]),
+      KarateGuy: recordedSheet(actorPoses[ActorKind.KarateGuy]),
+      KarateHands: recordedSheet(actorPoses[ActorKind.KarateHands]),
     },
     moves: Object.fromEntries([
       await legacyMoves('karate/moves'),

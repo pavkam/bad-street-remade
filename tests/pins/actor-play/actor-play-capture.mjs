@@ -135,7 +135,7 @@ async function twoPlayerAlternation() {
   let openedPlayers = false;
   let frames = 0;
   const sounds = await play(11, (name, game) => {
-    const { session, entities } = game.components;
+    const { session, slots } = game.components;
 
     if (name === 'menu.ready') {
       if (!openedPlayers) {
@@ -160,10 +160,10 @@ async function twoPlayerAlternation() {
       game.keyboard[frames % 60 < 30 ? 'press' : 'release']('ArrowRight', '');
 
       if (frames % 90 === 45) {
-        entities.player.health = 0;
+        slots.player.health = 0;
       }
 
-      rows.push(entities.items.map(entityRow).join('|'));
+      rows.push(slots.items.map(entityRow).join('|'));
     }
 
     return false;
@@ -196,7 +196,7 @@ async function heldAttacksAgainstFacing(stagePresses) {
   let pressed = 0;
   let frames = 0;
   const sounds = await play(23 + stagePresses, (name, game) => {
-    const { entities } = game.components;
+    const { slots } = game.components;
 
     if (name === 'menu.ready') {
       game.keyboard.press(
@@ -217,9 +217,9 @@ async function heldAttacksAgainstFacing(stagePresses) {
       // Bring a live enemy next to the player as an attack starts, so the attack lands and its hold
       // loops (which compare the held command) run.
       if (frames % 25 === 2 && held.includes('Enter')) {
-        const player = entities.player;
-        const enemy = entities.items.find(
-          (entity) => entity !== entities.player && entity.role !== undefined,
+        const player = slots.player;
+        const enemy = slots.items.find(
+          (entity) => entity !== slots.player && entity.role !== undefined,
         );
 
         if (enemy) {
@@ -231,12 +231,12 @@ async function heldAttacksAgainstFacing(stagePresses) {
       // Turn the player round in the middle of a hold, so the heading it set is opposite to its
       // facing while the attack command is still held.
       if (frames % 25 === 12 && held.includes('Enter')) {
-        const player = entities.player;
+        const player = slots.player;
 
         player.facing = 1 - player.facing;
       }
 
-      rows.push(entities.items.map(entityRow).join('|'));
+      rows.push(slots.items.map(entityRow).join('|'));
 
       return frames === 900;
     }

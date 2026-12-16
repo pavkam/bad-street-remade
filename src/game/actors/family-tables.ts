@@ -1,6 +1,6 @@
-import type { ActorSize } from '../entities/actor-size.js';
+import type { ActorSize } from '../playfield/actor-size.js';
 import type { ActorSpawn } from './entry.js';
-import type { EntityKind } from './kinds.js';
+import type { ActorKind } from './kinds.js';
 import { actorPoses, type ActorSheets, SHIPPED_SHEETS } from './sheets.js';
 import type { PoseSheet } from './shared/pose-sheet.js';
 import type { FamilyCue } from '../audio/cue-book.js';
@@ -15,13 +15,13 @@ import type { ActorClasses } from './registry.js';
 import type { ActorFamily } from './families.js';
 
 /** What the room and action code know about a kind: its size and where its sprites start. */
-export interface EntityRoleDefinition {
+export interface RoleDefinition {
   readonly size: ActorSize;
   /** The kind whose pose sheet this role shows (its own kind unless it wears another's pictures). */
-  readonly sheet: EntityKind;
+  readonly sheet: ActorKind;
 }
 
-/** The actor class of every entity kind of `families`, by kind. */
+/** The actor class of every actor kind of `families`, by kind. */
 export function actorClassesOf(families: readonly ActorFamily[]): ActorClasses {
   return Object.fromEntries(
     families.flatMap(({ kinds }) =>
@@ -62,7 +62,7 @@ export function sheetsOf(families: readonly ActorFamily[]): ActorSheets {
     return SHIPPED_SHEETS;
   }
 
-  const poses: Record<EntityKind, PoseSheet<string>> = {
+  const poses: Record<ActorKind, PoseSheet<string>> = {
     ...actorPoses,
     ...Object.fromEntries(brought),
   };
@@ -80,7 +80,7 @@ export function sheetsOf(families: readonly ActorFamily[]): ActorSheets {
 /** The role of every kind of `families`, by kind. */
 export function rolesOf(
   families: readonly ActorFamily[],
-): Readonly<Record<EntityKind, EntityRoleDefinition>> {
+): Readonly<Record<ActorKind, RoleDefinition>> {
   return Object.fromEntries(
     families.flatMap(({ kinds }) =>
       Object.entries(kinds).map(

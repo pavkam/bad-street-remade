@@ -1,8 +1,8 @@
 import { requiredNamed } from '../required.js';
-import { ActorSize, isSize } from '../entities/actor-size.js';
+import { ActorSize, isSize } from '../playfield/actor-size.js';
 import type { ActorSpawner } from '../actors/spawner.js';
-import { EntityKind } from '../actors/kinds.js';
-import type { EntityPool } from '../entities/pool.js';
+import { ActorKind } from '../actors/kinds.js';
+import type { Slots } from '../playfield/slots.js';
 import type { PlayerSession } from '../players.js';
 import type { StreetCamera } from './street-camera.js';
 import type { GameComponents } from '../components.js';
@@ -89,10 +89,7 @@ export class EncounterState {
 /** What an encounter reads of the game: the camera, the actors' pool and assets, the player and the spawn presets. */
 export interface EncounterContext {
   readonly camera: Pick<StreetCamera, 'hasPassedColumn'>;
-  readonly entities: Pick<
-    EntityPool,
-    'lowestFreeEntityWithRoom' | 'hasAnyOf' | 'enemies' | 'items'
-  >;
+  readonly slots: Pick<Slots, 'lowestFreeWithRoom' | 'hasAnyOf' | 'enemies' | 'items'>;
   readonly spawner: Pick<ActorSpawner, 'spawn'>;
   readonly session: Pick<PlayerSession, 'active'>;
   readonly spawns: GameComponents['spawns'];
@@ -155,22 +152,22 @@ export class Encounter extends Script<boolean> {
   triggerEnemyTimeouts(cast?: EnemyCast, which: EnemyFilter = {}): void {
     const requested = cast && this.spawnOf(cast, 'a timeout', which.from);
 
-    for (const entity of this.game.entities.enemies()) {
-      if (isSize(entity.standing, ActorSize.Prop)) {
+    for (const slot of this.game.slots.enemies()) {
+      if (isSize(slot.standing, ActorSize.Prop)) {
         continue;
       }
 
-      if (requested === undefined || entity.spawn === requested) {
-        entity.timeout.passed = true;
+      if (requested === undefined || slot.spawn === requested) {
+        slot.timeout.passed = true;
       }
     }
   }
 
   private spawnPlayer(): ScriptSignal {
-    const player = requiredNamed(this.game.spawns, EntityKind.Player);
+    const player = requiredNamed(this.game.spawns, ActorKind.Player);
 
     return this.retry(() => {
-      const free = this.game.entities.lowestFreeEntityWithRoom();
+      const free = this.game.slots.lowestFreeWithRoom();
 
       if (free === undefined) {
         return ScriptSignal.Wait;
@@ -197,7 +194,7 @@ export class Encounter extends Script<boolean> {
     const command = options.behavior ?? SpawnBehavior.Default;
 
     return this.retry(() => {
-      const free = this.game.entities.lowestFreeEntityWithRoom();
+      const free = this.game.slots.lowestFreeWithRoom();
       let accepted = false;
 
       if (free !== undefined) {
@@ -205,7 +202,7 @@ export class Encounter extends Script<boolean> {
 
         accepted = initialized !== 'retry';
 
-        if (accepted && free.role === EntityKind.Player) {
+        if (accepted && free.role === ActorKind.Player) {
           return ScriptSignal.Pause;
         }
       }
@@ -242,7 +239,7 @@ export class Encounter extends Script<boolean> {
     const spawn = this.spawnOf(cast, label, which.from);
 
     return this.retry(() => {
-      const waiting = this.game.entities.hasAnyOf(spawn);
+      const waiting = this.game.slots.hasAnyOf(spawn);
 
       this.encounter.unavailableSpawn = waiting ? 'skip' : 'retry';
 
@@ -263,7 +260,7 @@ export class Encounter extends Script<boolean> {
   repeatWhileEnemiesRemain(cast: EnemyCast, label: string, which: EnemyFilter = {}): ScriptSignal {
     const spawn = this.spawnOf(cast, label, which.from);
 
-    const repeat = this.game.entities.hasAnyOf(spawn);
+    const repeat = this.game.slots.hasAnyOf(spawn);
 
     return this.repeatWave(repeat);
   }

@@ -1,11 +1,11 @@
-import type { EntityPool } from '../entities/pool.js';
+import type { Slots } from '../playfield/slots.js';
 import { Encounter, type EncounterContext, EncounterState } from './encounter.js';
 import { restartAt, type Street } from './street.js';
 import type { PlayerSession } from '../players.js';
 
-/** What the stage director needs of the game: the entity timeouts, the streets and what an encounter reads. */
+/** What the stage director needs of the game: the enemies' timeouts, the streets and what an encounter reads. */
 interface StageDirectorContext {
-  readonly entities: Pick<EntityPool, 'advanceEntityTimeouts'>;
+  readonly slots: Pick<Slots, 'advanceTimeouts'>;
   readonly streets: readonly Street[];
   readonly encounters: EncounterContext;
   readonly session: Pick<PlayerSession, 'active'>;
@@ -64,7 +64,7 @@ export class StageDirector {
   }
 
   advanceEncounters(): void {
-    this.game.entities.advanceEntityTimeouts();
+    this.game.slots.advanceTimeouts();
 
     if (!this.running) {
       throw new Error('No encounter has been started');

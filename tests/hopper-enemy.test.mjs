@@ -14,7 +14,7 @@ import { step } from '../dist/game/actors/shared/frames.js';
 import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';
 import { actorPoses, SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/game/actors/entry.js';
-import { ActorSize } from '../dist/game/entities/actor-size.js';
+import { ActorSize } from '../dist/game/playfield/actor-size.js';
 import { pictureRecord, spritesWithPictures } from '../dist/resources.js';
 import { pictureFolder, readPictureFolder } from '../tools/build/picture-folder.mjs';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
@@ -343,7 +343,7 @@ test('the shipped sheets are the same objects with or without the family', () =>
 test('the new kinds are registered without touching the shipped ones', () => {
   const game = scenario().game;
 
-  assert.equal(game.entities.items[1].role, ids.kinds.hopper);
+  assert.equal(game.slots.items[1].role, ids.kinds.hopper);
   assert.equal(rolesOf([...FAMILIES, HOPPER])[ids.kinds.spark].sheet, ids.kinds.spark);
   assert.equal(ACTOR_CLASSES[ids.kinds.hopper], undefined);
   assert.equal(actorSpawns[ids.presets.hopper], undefined);
@@ -445,7 +445,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
         enterAuthoredStreet(name, game);
 
         if (name === 'stage.frame.after') {
-          const here = game.components.entities.items.some(
+          const here = game.components.slots.items.some(
             (entity) => entity.role === ids.kinds.hopper,
           );
 

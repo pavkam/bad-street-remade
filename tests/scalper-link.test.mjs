@@ -4,9 +4,9 @@ import test from 'node:test';
 import { ActorSignal, SpawnBehavior } from '../dist/game/actors/action.js';
 import { InteractionId } from '../dist/game/actors/interactions.js';
 import { GameComponents } from '../dist/game/components.js';
-import { EntityKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { Facing } from '../dist/game/entities/motion-rules.js';
+import { Facing } from '../dist/game/playfield/motion-rules.js';
 
 // The scalper counts its encounters with the player in the same byte every actor uses for the slot
 // it is linked to (the original has one field). Any link written into a scalper therefore also
@@ -22,7 +22,7 @@ function standInFront(game, slot, striker) {
   const { projectedX, groundRow, facing } = striker.state.seen;
   const ahead = facing === Facing.Right ? STRIKE_DISTANCE : -STRIKE_DISTANCE;
 
-  Object.assign(game.entities.slot(slot).seen, { projectedX: projectedX + ahead, groundRow });
+  Object.assign(game.slots.at(slot).seen, { projectedX: projectedX + ahead, groundRow });
 }
 
 const STRIKE_DISTANCE = 60;
@@ -33,8 +33,8 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
   game.session.mode = { kind: 'players', count: 1 };
   game.session.turn = 'first';
   game.session.active.streetId = 1;
-  game.spawner.resetEntityPool();
-  const spawn = (slot, preset) => game.spawner.spawn(game.entities.slot(slot), game.spawns[preset]);
+  game.spawner.clearSlots();
+  const spawn = (slot, preset) => game.spawner.spawn(game.slots.at(slot), game.spawns[preset]);
 
   spawn(0, SpawnPreset.Player);
   spawn(scalperAt, SpawnPreset.Scalper);
@@ -43,7 +43,7 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
     spawn(bombAt, SpawnPreset.Bomb);
   }
 
-  const items = game.entities.items;
+  const items = game.slots.items;
 
   // Facing is compared after both positions are measured from page column 195, so the player, the
   // scalper and the bomb sit on one side of it: the scalper faces left to the player, right to the bomb.
@@ -54,7 +54,7 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
     items[bombAt].seen.projectedX = projectedFromPixels(190);
   }
 
-  const services = game.actionFrames.createEntityActionServices({
+  const services = game.actionFrames.createServices({
     redrawLives() {},
   });
 
@@ -164,7 +164,7 @@ const SCENARIOS = {
       inheritFacing: false,
     });
     const created = game.actors.get(
-      game.entities.items.findIndex(({ role }) => role === EntityKind.Scalper),
+      game.slots.items.findIndex(({ role }) => role === ActorKind.Scalper),
     );
 
     return [created.forgetEncounter(), created.forgetEncounter()];
@@ -174,7 +174,7 @@ const SCENARIOS = {
     const counted = count(scalper, 1);
 
     scalper.remove();
-    game.spawner.spawn(game.entities.slot(1), game.spawns[SpawnPreset.Scalper]);
+    game.spawner.spawn(game.slots.at(1), game.spawns[SpawnPreset.Scalper]);
 
     return [...counted, game.actors.get(1).forgetEncounter()];
   },

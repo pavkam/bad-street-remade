@@ -1,5 +1,5 @@
 import { recordedNames } from './kind-numbers.mjs';
-import { EntityKind } from '../../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../../dist/game/actors/kinds.js';
 import { recordedVariants } from './recorded-variants.mjs';
 import {
   FIRST_ABSOLUTE_SELECTOR,
@@ -34,9 +34,9 @@ export const RECORDED_THROWN_SLOTS = { thrownFirst: 0, thrownSecond: 1, fuseBlas
 
 // The recovery played the motorcyclist's own pose numbers on whichever sheet recovered.
 export const RECORDED_RECOVERY_SLOTS = {
-  recoveryHidden: localNumber(EntityKind.Motorcyclist, 'Hidden'),
-  recoveryRide: localNumber(EntityKind.Motorcyclist, 'RideForward'),
-  recoveryCrouched: localNumber(EntityKind.Motorcyclist, 'RideCrouched'),
+  recoveryHidden: localNumber(ActorKind.Motorcyclist, 'Hidden'),
+  recoveryRide: localNumber(ActorKind.Motorcyclist, 'RideForward'),
+  recoveryCrouched: localNumber(ActorKind.Motorcyclist, 'RideCrouched'),
 };
 
 // The guard played the player's pose numbers 22 and 4 on every enemy's sheet.
@@ -181,7 +181,7 @@ function recordedPoseSelectors(value, ownerKind) {
     )
     .map(([key, inner]) =>
       key === 'alignPose'
-        ? ['alignShift', localNumber(EntityKind.Player, identityOfPose(inner).name)]
+        ? ['alignShift', localNumber(ActorKind.Player, identityOfPose(inner).name)]
         : key === 'pose' && 'hold' in value
           ? ['image', recordedSelector(inner, ownerKind)]
           : [key, recordedPoseSelectors(inner, ownerKind)],

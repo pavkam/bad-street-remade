@@ -7,7 +7,7 @@ import test from 'node:test';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { ScriptSignal } from '../dist/game/scripting.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { Interruption } from '../dist/game/entities/pool.js';
+import { Interruption } from '../dist/game/playfield/slots.js';
 
 function mafioso() {
   const { game, services } = actorFixture(SpawnPreset.MafiosoFromRight);
