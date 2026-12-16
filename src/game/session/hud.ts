@@ -133,7 +133,7 @@ export class GameHud {
     this.view.showStamina(hudLayout.stamina.player, this.game.entities.player.health);
   }
 
-  clearOpponentStaminaPanel(): void {
+  private clearOpponentStaminaPanel(): void {
     drawScreenText(this.game, screenText.blankPanel, hudLayout.opponentLabel);
     this.opponentSlot = undefined;
     this.previousOpponentSlot = undefined;

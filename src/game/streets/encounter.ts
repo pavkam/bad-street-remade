@@ -69,7 +69,7 @@ export class Encounter extends Script<boolean> {
   constructor(
     protected readonly game: EncounterContext,
     private readonly scenario: StreetScenario,
-    readonly entryCheckpoint: StreetCheckpoint,
+    private readonly entryCheckpoint: StreetCheckpoint,
   ) {
     super();
     this.definition = scenario.definition;
