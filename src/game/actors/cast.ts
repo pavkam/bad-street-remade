@@ -10,6 +10,7 @@ import {
   spawnsOf,
 } from './families.js';
 import { ActorScheduler } from './scheduler.js';
+import { newSharedByKind, type SharedByKind } from './shared-by-kind.js';
 import type { ActorSpawn } from '../entities/entry.js';
 import { EntityAssets } from '../entities/assets.js';
 import { EntityFrames } from '../entities/frames.js';
@@ -47,6 +48,8 @@ export class Cast {
   readonly frames: EntityFrames;
   readonly geometry: EntityGeometry;
   readonly entityAssets: EntityAssets;
+  /** The values all actors of a kind share. */
+  readonly sharedByKind: SharedByKind = newSharedByKind();
 
   private readonly roles: ActorContext['roles'];
   private readonly sheets: ActorContext['sheets'];
@@ -101,6 +104,7 @@ export class Cast {
         sheets: this.sheets,
         interactions: this.interactions,
         entities: this.entities,
+        sharedByKind: this.sharedByKind,
         actors: this.actors,
         entityAssets: this.entityAssets,
         geometry: this.geometry,
