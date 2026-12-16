@@ -87,6 +87,10 @@ const RECORDED_NAMES = {
   requestBlowResponse: 'shortenRendererResponse',
   // The pins recorded the draw against its threshold: `randomAtLeast(200 - 2 * percent)`.
   chance: 'randomAtLeast',
+  // The gorillas' shared flag was the pool's linkedCommandBypass: three methods named it.
+  keepArmsSwinging: 'enableLinkedCommandBypass',
+  letArmsEnd: 'disableLinkedCommandBypass',
+  shouldKeepSwinging: 'compareLinkedCommandUnlessBypassed',
 };
 
 const PLUMBING = new Set(['stop', 'start', 'createAnimation', 'replaceBehavior', 'transition']);

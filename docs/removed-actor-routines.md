@@ -725,6 +725,6 @@ The original held the column in one byte (tag `dos-verification-v1`, `docs/globa
 | 4, 9 (brick shopfronts) | 236        |                              |
 | 5, 10 (poster walls)    | 233        | 223                          |
 
-The highest is 236, below 256, so `% 256` never changed a value. Keeping it would break the first street longer than 255 columns (a landmark at column 20 would count as not yet passed once the column reached 276). `tests/street-camera-columns.test.mjs` walks the camera over 300 columns and checks that landmarks pass in order and stay passed. A recorded pin that drives columns past 255 would wrap in its adapter; none does.
+The highest is 236, below 256, so `% 256` never changed a value. Keeping it would break the first street longer than 255 columns (a landmark at column 20 would count as not yet passed once the column reached 276). `tests/street-camera-columns.test.mjs` walks the camera over 300 columns and checks that landmarks pass in order and stay passed. One recorded pin drives columns past 255: the `wrapped-world` scenarios of `tests/encounter-schedules.test.mjs` set the column plus 256. Its adapter (`tests/adapters/street-fixture.mjs`) gives the game the column without the 256 and keeps the byte's form (column plus 256) for the recorded digest.
 
 Restore with `git show <the commit before this one>:src/game/world/street-camera.ts` (and `src/game/rendering/scene/frame.ts`).
