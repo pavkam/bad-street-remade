@@ -3,7 +3,6 @@ import { GREY_STOOPS } from './sceneries.js';
 import { granny } from '../game/actors/granny/spawn.js';
 import { karateGuy } from '../game/actors/karate/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
-import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
@@ -33,7 +32,6 @@ export const sixthStreet = {
   fastMomentum: true,
   strikes: { family: 'combination', sweep: false },
   scenery: GREY_STOOPS,
-  colors: DEFAULT_STREET_PALETTE,
 } as const satisfies StreetDefinition;
 
 export type SixthStreetEntry = 'opening' | 'second-encounter';

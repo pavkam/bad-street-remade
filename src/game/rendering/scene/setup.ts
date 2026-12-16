@@ -15,6 +15,8 @@ import type { TileContext } from './repaint-box.js';
 
 /** The colour slot the HUD rows, an empty scene and the stage, score and table screens use as background. */
 export const SCENE_BACKGROUND_COLOR = 6;
+/** The plain ground of every street: what shows where a street picture has no art, before the street enters. */
+export const STREET_GROUND_COLOR = Ink.darkGrey;
 
 /** What the scene setup reads of the game: the scene renderer's records, the street's stage and camera, the entities and the session's HUD facts. */
 export interface SceneSetupContext extends Pick<TileContext, 'invalidateTiles'> {

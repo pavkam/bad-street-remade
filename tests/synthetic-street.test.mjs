@@ -9,7 +9,6 @@ import { STREET_DEFINITIONS } from './adapters/shipped.mjs';
 import { GameComponents } from '../dist/game/components.js';
 import { granny } from '../dist/game/actors/granny/spawn.js';
 import { mafioso } from '../dist/game/actors/mafioso/spawn.js';
-import { sixthStreet } from '../dist/scenarios/street-six.js';
 import { tenthStreet } from '../dist/scenarios/street-ten.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
@@ -25,7 +24,6 @@ const syntheticStreet = {
   fastMomentum: true,
   strikes: { family: 'combination', sweep: true },
   scenery: GREY_STOOPS,
-  colors: sixthStreet.colors,
 };
 
 function* playSyntheticStreet(scene) {

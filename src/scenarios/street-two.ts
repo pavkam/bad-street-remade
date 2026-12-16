@@ -4,7 +4,6 @@ import { granny } from '../game/actors/granny/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
-import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
@@ -30,7 +29,6 @@ export const secondStreet = {
   fastMomentum: false,
   strikes: { family: 'repeated', sweep: true },
   scenery: BRICK_ROWHOUSES,
-  colors: DEFAULT_STREET_PALETTE,
 } as const satisfies StreetDefinition;
 
 export type SecondStreetEntry = 'opening' | 'second-encounter';
