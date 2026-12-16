@@ -36,8 +36,6 @@ const DOUBLED_LINE = 2;
 /** An entity x of eight scene units is four byte columns of the playfield. */
 const SCENE_UNITS_PER_COLUMN = 8;
 const COLUMN_UNITS = 4;
-/** The last entity slot is the street prop, which is placed from a background region. */
-const PROP_SLOT = 4;
 const PLAYER_SLOT = 0;
 /** The player's pose on the floor line moves its origin by this much; in the air there is no correction. */
 const PLAYER_POSE_ORIGIN_CORRECTION = 8;
@@ -84,9 +82,35 @@ function playerOriginCorrection(renderer: SceneRenderer, player: Entity, empty: 
 }
 
 /**
+ * Where the street prop is drawn: from whoever holds its place in the street, once that actor is
+ * free to act. The anchor lies one band above its row and on an even row, as the original aligned
+ * its first repaint region; the prop is not drawn when its column or its anchor is zero.
+ */
+function propPlace(renderer: SceneRenderer): { column: number; row: number } | undefined {
+  const { propHolder } = renderer.edgeMask;
+
+  if (propHolder === undefined) {
+    return undefined;
+  }
+
+  const holder = requiredAt(renderer.parts.entities.items, propHolder);
+
+  if (holder.actionLockTicks !== 0) {
+    return undefined;
+  }
+
+  const anchor = toByte(holder.seen.height - PROP_ANCHOR_ABOVE_OWNER) & EVEN_ROW_MASK;
+  const prop = column(holder.x);
+
+  return prop === 0 || anchor === 0
+    ? undefined
+    : { column: prop, row: toByte(anchor + PROP_ANCHOR_ABOVE_OWNER) };
+}
+
+/**
  * The box of the slot's sprite, from its entity alone, or undefined when nothing is drawn. An empty
- * slot also resets its entity's drawn frame. The street prop's column and row come from the first
- * artwork cell's owner, and it is empty while that owner is not placed.
+ * slot also resets its entity's drawn frame. The street prop's column and row come from its holder
+ * (`propPlace`), and it is empty while nobody holds it.
  */
 function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | undefined {
   const actor = requiredAt(renderer.parts.entities.items, slot);
@@ -94,12 +118,12 @@ function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | unde
   let origin: number;
   let row: number;
 
-  if (slot === PROP_SLOT && isSize(actor.standing, ActorSize.Prop)) {
-    const anchorY = renderer.propAnchorY();
+  if (isSize(actor.standing, ActorSize.Prop)) {
+    const place = propPlace(renderer);
 
-    origin = column(renderer.firstBandWorldX);
-    row = toByte(anchorY + PROP_ANCHOR_ABOVE_OWNER);
-    role = origin === 0 || anchorY === 0 ? undefined : actor.role;
+    origin = place?.column ?? 0;
+    row = place?.row ?? 0;
+    role = place === undefined ? undefined : actor.role;
   } else {
     origin = column(actor.x);
     row = actor.y & EVEN_ROW_MASK;
