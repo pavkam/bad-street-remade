@@ -33,7 +33,7 @@ import {
 } from './action.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../world/playfield.js';
-import { worldCoordinate, wrapPage } from '../world/projection.js';
+import { UNITS_PER_COLUMN, worldCoordinate, wrapPage } from '../world/projection.js';
 import { refreshAction } from './action-cycle.js';
 import { COMBAT_MOVES } from './shared/combat-moves.js';
 import { ActorEngine } from './actor-engine.js';
@@ -62,9 +62,12 @@ const NEW_ACTOR_LOCK_FRAMES = 2;
 
 /**
  * How far a linked actor's bearing point lies from its projected x: this many world units ahead
- * when facing right and as many behind when facing left.
+ * when facing right and as many behind when facing left. The original reads it from a table of two
+ * bytes indexed by the linked actor's facing (1000:4ad5 of the facing routine, 4a08 to 4a64): +33
+ * and -33 scene columns, which are 66 world units.
  */
-const LINKED_BEARING_UNITS = 66;
+const LINKED_BEARING_COLUMNS = 33;
+const LINKED_BEARING_UNITS = LINKED_BEARING_COLUMNS * UNITS_PER_COLUMN;
 
 /** An actor with no health left (zero or below) has no stamina. */
 export function isDepleted(health: number): boolean {

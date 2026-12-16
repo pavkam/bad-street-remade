@@ -56,7 +56,7 @@ function cameraSample(game) {
     camera.worldColumn,
     camera.phaseUnits,
     camera.stepUnits,
-    camera.requestedUnitsPerUpdate,
+    camera.follow,
     game.stage.encounter.scrollGate,
     game.session.active.checkpoint,
     game.entities.items.map((actor) =>
@@ -159,7 +159,7 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
   for (const x of [187, 188, 189, 190, 190, 204, 205, 205, 203, 202, 188, 187, 255, 256, 0, 0]) {
     player.x = x;
     game.camera.followPlayer(player.x);
-    observed.push([game.camera.requestedUnitsPerUpdate, game.camera.stepUnits]);
+    observed.push([game.camera.follow, game.camera.stepUnits]);
   }
 
   assert.deepEqual(observed, [
