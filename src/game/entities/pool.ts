@@ -155,6 +155,13 @@ export interface Entity {
    * actor (a speech bubble).
    */
   motionSpeed: number;
+  /**
+   * The pose the actor's script chose last; undefined for an actor that has chosen none. It stays
+   * undefined (not the sheet's first pose) because the game plays on it: giving every new actor its
+   * first pose at the spawn changed 154 touched tests, among them the actor lifecycle from update 0 and
+   * the Level 6 karate replay, since the geometry the hits read comes from the shown pose, which a
+   * new actor takes from its slot's last occupant (see `shownPose`).
+   */
   selectedPose: Pose | undefined;
   /**
    * The selected pose changed since the shown one was taken. An update runs the actions, then shows
