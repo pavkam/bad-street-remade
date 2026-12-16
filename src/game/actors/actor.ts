@@ -257,12 +257,12 @@ export abstract class Actor {
         const targetX =
           mode === 'linked-bearing'
             ? worldCoordinate(
-                linked.projectedX +
+                linked.seen.projectedX +
                   (linked.facing === Facing.Right ? LINKED_BEARING_UNITS : -LINKED_BEARING_UNITS),
               )
-            : linked.projectedX;
+            : linked.seen.projectedX;
 
-        state.facing = isLeftOf(state.projectedX, targetX) ? Facing.Right : Facing.Left;
+        state.facing = isLeftOf(state.seen.projectedX, targetX) ? Facing.Right : Facing.Left;
         state.direction = headingOf(state.facing);
         break;
       }
@@ -297,7 +297,7 @@ export abstract class Actor {
     const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;
 
     created.facing = facing;
-    created.committedFacing = facing;
+    created.seen.facing = facing;
     const offset =
       facing === Facing.Right
         ? spawn.xOffset
@@ -461,7 +461,7 @@ export abstract class Actor {
 
   /** How far the player is along the street, in world units. */
   horizontalPlayerDistance(): number {
-    return Math.abs(this.state.projectedX - this.game.entities.player.projectedX);
+    return Math.abs(this.state.seen.projectedX - this.game.entities.player.seen.projectedX);
   }
 
   /**
@@ -474,7 +474,7 @@ export abstract class Actor {
     const player = this.game.entities.playerEntitySlot;
 
     this.game.entities.slot(player).blowDirection =
-      this.state.projectedX < this.game.entities.slot(player).projectedX
+      this.state.seen.projectedX < this.game.entities.slot(player).seen.projectedX
         ? ActorDirection.Right
         : ActorDirection.Left;
   }
@@ -517,7 +517,7 @@ export abstract class Actor {
 
   clearBoundaryModeAndCheckExitBand(): boolean {
     this.state.boundaryMode = BoundaryMode.None;
-    const x = this.state.projectedX;
+    const x = this.state.seen.projectedX;
 
     return x > EXIT_BAND_START_X && x < EXIT_BAND_END_X;
   }

@@ -140,7 +140,7 @@ export class EntityMotion {
     }
 
     const near = worldCoordinate(
-      actor.x + this.geometry.measureNearAnchor(entity, actor.committedPose),
+      actor.x + this.geometry.measureNearAnchor(entity, actor.seen.pose),
     );
 
     const outsideLeft = near < STREET_LEFT_EDGE || near >= OPPONENT_WRAPPED_LEFT_FROM;
@@ -148,7 +148,7 @@ export class EntityMotion {
 
     if (!outsideLeft) {
       const far = worldCoordinate(
-        actor.x + this.geometry.measureFarAnchor(entity, actor.committedPose),
+        actor.x + this.geometry.measureFarAnchor(entity, actor.seen.pose),
       );
 
       outsideRight = far >= OPPONENT_RIGHT_EDGE;
@@ -204,24 +204,26 @@ export class EntityMotion {
     for (const { entity: actor } of this.entities.inUse()) {
       const height = actor.y;
 
-      actor.heightSnapshot = height;
-      actor.groundRow = wrapPage(height - (actor.onFloorLine ? PLAYER_MOVING_GROUND_OFFSET : 0));
-      actor.committedPose = actor.shownPose;
+      actor.seen.height = height;
+      actor.seen.groundRow = wrapPage(
+        height - (actor.onFloorLine ? PLAYER_MOVING_GROUND_OFFSET : 0),
+      );
+      actor.seen.pose = actor.shownPose;
       const facing = actor.facing;
 
-      if (facing === actor.committedFacing) {
+      if (facing === actor.seen.facing) {
         continue;
       }
 
-      actor.committedFacing = facing;
+      actor.seen.facing = facing;
       // Turning around moves the origin to the other side of the picture.
-      const correction = this.geometry.mirrorShift(heldArtwork(actor), actor.committedPose);
+      const correction = this.geometry.mirrorShift(heldArtwork(actor), actor.seen.pose);
 
       actor.x = worldCoordinate(actor.x + (facing === Facing.Left ? -correction : correction));
     }
 
     this.entities.playerAnchorAtSnapshot =
-      this.entities.slot(this.entities.playerEntitySlot).committedFacing === Facing.Right
+      this.entities.slot(this.entities.playerEntitySlot).seen.facing === Facing.Right
         ? 0
         : STREET_LEFT_EDGE;
   }
@@ -230,11 +232,11 @@ export class EntityMotion {
     for (const { entity: actor } of this.entities.inUse()) {
       let x = RULE_GRID_UNITS * Math.floor(actor.x / RULE_GRID_UNITS);
 
-      if (actor.committedFacing === Facing.Left) {
-        x += this.geometry.mirrorOffset(heldArtwork(actor), actor.committedPose);
+      if (actor.seen.facing === Facing.Left) {
+        x += this.geometry.mirrorOffset(heldArtwork(actor), actor.seen.pose);
       }
 
-      actor.projectedX = worldCoordinate(x);
+      actor.seen.projectedX = worldCoordinate(x);
     }
   }
 }

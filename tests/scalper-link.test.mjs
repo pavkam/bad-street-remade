@@ -39,11 +39,11 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
 
   // Facing is compared after both positions are measured from page column 195, so the player, the
   // scalper and the bomb sit on one side of it: the scalper faces left to the player, right to the bomb.
-  items[0].projectedX = projectedFromPixels(near ? 140 : 100);
-  items[scalperAt].projectedX = projectedFromPixels(150);
+  items[0].seen.projectedX = projectedFromPixels(near ? 140 : 100);
+  items[scalperAt].seen.projectedX = projectedFromPixels(150);
 
   if (bombAt !== undefined) {
-    items[bombAt].projectedX = projectedFromPixels(190);
+    items[bombAt].seen.projectedX = projectedFromPixels(190);
   }
 
   const services = game.actionFrames.createEntityActionServices({
