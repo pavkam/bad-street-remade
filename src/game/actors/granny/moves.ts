@@ -59,10 +59,10 @@ export const moves = {
     restoreVariant: 'previous',
     /** The purse rises, accelerating sideways as it goes. */
     lift: [
-      ...purseRun(-5, ['preserve', 'preserve', 'preserve', 'preserve']),
+      ...purseRun(5, ['preserve', 'preserve', 'preserve', 'preserve']),
       ...[{ speed: 1.5 }, { speed: 3.0 }, { speed: 6.0 }].map((motion, index) =>
         step(index % 2 === 0 ? poses.PurseDrawn : poses.PurseRaised, {
-          shift: -5,
+          shift: 5,
           ...motionOptions(motion),
         }),
       ),
@@ -71,13 +71,13 @@ export const moves = {
     hovers: 12,
     /** The purse settles back down, slowing and stopping. */
     descent: [
-      step(poses.PurseRaised, { shift: 5, speed: 3.0 }),
-      step(poses.PurseDrawn, { shift: 5, speed: 1.5 }),
-      step(poses.PurseRaised, { shift: 5, stop: true }),
-      step(poses.PurseDrawn, { shift: 5 }),
-      step(poses.PurseRaised, { shift: 5 }),
-      step(poses.PurseDrawn, { shift: 5 }),
-      step(poses.PurseRaised, { shift: 5 }),
+      step(poses.PurseRaised, { shift: -5, speed: 3.0 }),
+      step(poses.PurseDrawn, { shift: -5, speed: 1.5 }),
+      step(poses.PurseRaised, { shift: -5, stop: true }),
+      step(poses.PurseDrawn, { shift: -5 }),
+      step(poses.PurseRaised, { shift: -5 }),
+      step(poses.PurseDrawn, { shift: -5 }),
+      step(poses.PurseRaised, { shift: -5 }),
     ],
     walkStep: step(poses.WalkWide, { hold: 4 }),
     shakeDown: [...purseSwing(2), ...purseSwing(3), ...purseSwing(4)],

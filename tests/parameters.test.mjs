@@ -38,7 +38,7 @@ test('the game parameters keep their original values', () => {
       transformedHit: { healthCost: 1, scoreAward: 20 },
       skid: { launchShift: 67, glideShift: 25, stopShift: 7 },
       knockback: { backShift: -2, awayShift: 6 },
-      fall: { backRise: [-16, -8, -5], seatedArc: [-3, -1, 0, 1, 3, 5, 8, 16] },
+      fall: { backRise: [16, 8, 5], seatedArc: [3, 1, 0, -1, -3, -5, -8, -16] },
     },
     enemies: {
       mafioso: {

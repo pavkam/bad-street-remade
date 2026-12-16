@@ -5,19 +5,19 @@ import type { ActorMotion } from '../actor.js';
 
 /** Vertical step and sideways speed of each update of the ride-through (the rider bounces along). */
 const BOUNCE: readonly (readonly [step: number, speed: ActorMotion])[] = [
-  [-8, { speed: 15.0 }],
-  [-6, { speed: 12.0 }],
-  [3, 'preserve'],
-  [-4, 'preserve'],
-  [3, 'preserve'],
-  [1, 'preserve'],
-  [-2, 'preserve'],
-  [3, 'preserve'],
+  [8, { speed: 15.0 }],
+  [6, { speed: 12.0 }],
   [-3, 'preserve'],
-  [-2, 'preserve'],
-  [1, 'preserve'],
-  [5, 'preserve'],
-  [9, 'preserve'],
+  [4, 'preserve'],
+  [-3, 'preserve'],
+  [-1, 'preserve'],
+  [2, 'preserve'],
+  [-3, 'preserve'],
+  [3, 'preserve'],
+  [2, 'preserve'],
+  [-1, 'preserve'],
+  [-5, 'preserve'],
+  [-9, 'preserve'],
 ];
 
 /** Motorcyclist recovery routines (the wait for the player to move, then the ride-through). */
