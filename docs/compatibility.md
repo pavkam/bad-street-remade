@@ -197,7 +197,7 @@ first, from the same list (`tools/reference/archive.mjs`), so that a tool fault 
 
 `npm run verify:reference` builds two temporary copies with their own lockfiles (the working tree
 including local edits, and the tag), runs the archived suite and the x86 recorder, compares the candidate
-against every recording and removes both copies. It takes about 17 minutes on an idle machine (measured on 16 December 2026), longer when the machine is busy. When several agents share a
+against every recording and removes both copies. It takes tens of minutes, longer when the machine is busy. When several agents share a
 machine, run it under one lock so two references do not compete for the CPU, for example
 `/usr/bin/lockf -t 7200 /tmp/badstr-reference.lock npm run verify:reference`; the lock is a convention of
 shared machines, not part of the project. GitHub Actions runs `npm run verify`,
