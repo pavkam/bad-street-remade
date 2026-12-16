@@ -125,7 +125,6 @@ export abstract class EffectActor extends Actor {
   }
 
   saveFixedAction(create: BehaviorFactory): void {
-    this.control.resumeSelection = null;
     this.script.setAsideBehavior({ create });
   }
 
