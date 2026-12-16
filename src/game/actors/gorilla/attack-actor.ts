@@ -21,7 +21,7 @@ export class GorillaAttackActor extends EffectActor {
     const move = gorillaMoves.swingArms;
 
     this.state.actionMode = ActionMode.Locked;
-    this.react('always', () => !this.compareLinkedCommandUnlessBypassed(), {
+    this.react('always', () => !this.shouldKeepSwinging(), {
       create: () => this.removeParticle(),
     });
     yield this.presentFrame(move.reachFirst);
@@ -65,7 +65,7 @@ export class GorillaAttackActor extends EffectActor {
     }
   }
 
-  compareLinkedCommandUnlessBypassed(): boolean {
-    return this.game.sharedByKind.gorilla.linkedCommandBypass || this.linkedCommandMatches();
+  shouldKeepSwinging(): boolean {
+    return this.game.sharedByKind.gorilla.armsKeepSwinging || this.linkedCommandMatches();
   }
 }

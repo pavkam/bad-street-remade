@@ -196,7 +196,6 @@ export function setRecordedFrameDuration(entity, duration, copy) {
   entity.frameStarted = copy === duration;
 }
 
-/** A copy of the pool with the migrated pool fields in their recorded byte form. */
 /**
  * The values all actors of a kind share, under the names the pool held them by (the pool's own
  * fields are listed in `recordedPool` at the place they were declared).
@@ -204,7 +203,7 @@ export function setRecordedFrameDuration(entity, duration, copy) {
 export function legacySharedFields(shared) {
   return {
     jumpMomentum: shared.player?.jumpMomentum,
-    linkedCommandBypass: shared.gorilla?.linkedCommandBypass,
+    linkedCommandBypass: shared.gorilla?.armsKeepSwinging,
     verticalPhase: shared.effect?.verticalPhase,
     grannyThrowChancePercent: shared.granny?.throwChancePercent,
     facingSnapshot: shared.effect?.facingSnapshot,
@@ -241,6 +240,7 @@ function poolFieldsWithShared(pool, shared) {
   return fields;
 }
 
+/** A copy of the pool with the migrated pool fields in their recorded byte form. */
 export function recordedPool(pool, shared = {}) {
   const recorded = {};
 

@@ -29,7 +29,7 @@ export interface ActorContext {
   readonly sheets: ActorSheets;
   /** Hit reach, by interaction id. */
   readonly interactions: Readonly<Record<InteractionId, InteractionDefinition>>;
-  /** The five entity slots and the counters actors share (jump momentum, reward threshold, …). */
+  /** The five entity slots. */
   readonly entities: EntityPool;
   /** The values all actors of a kind share. */
   readonly sharedByKind: SharedByKind;
