@@ -2,7 +2,6 @@
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
 import {
   type ActorSequence,
-  ActorSize,
   CombatantActor,
   enemy,
   Impact,
@@ -15,7 +14,6 @@ const STOMP_REACH = 60;
 
 export const stomper = enemy({
   name: 'stomper',
-  size: ActorSize.Ordinary,
   // The pictures are stomper/stand, walk, stomp, hurt and down; a pose states only what its picture cannot tell.
   poses: { Stand: {}, Walk: {}, Stomp: {}, Hurt: {}, Down: {} },
   fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' },
