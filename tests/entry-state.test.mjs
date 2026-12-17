@@ -52,7 +52,7 @@ test('every tagged entry reaches the player in full', () => {
 
     if (entry.completionCountdown !== undefined) {
       // A checkpoint entry is a street being played: held, not cleared.
-      assert.deepEqual(player.completion, { kind: 'held' }, id);
+      assert.equal(player.stage, 'held', id);
     }
   }
 });

@@ -56,7 +56,7 @@ async function loseALifeInTheClearDelay(street, checkpoint, wonAtFrame) {
         }
       }
 
-      if (session.active.completion.kind === 'clearing') {
+      if (session.active.stage === 'clearing') {
         seen.wasClearing = true;
       }
     }
@@ -90,7 +90,7 @@ async function playerOneLosesALife(completion) {
   session.players.forEach((player) => {
     player.lives = 3;
   });
-  session.active.completion = completion;
+  Object.assign(session.active, completion);
   game.slots.player.role = undefined;
   const lose = () =>
     stageOutcomeOf(game, {
@@ -109,29 +109,29 @@ async function playerOneLosesALife(completion) {
 // A street is won from the moment its last opponent is gone, and it is the player who lost the life
 // who leaves it: the hand-over does not move that to the other player.
 test('a life lost in the clear delay wins the street for the player who lost it', async () => {
-  const { one, two } = await playerOneLosesALife({ kind: 'clearing', remaining: 12 });
+  const { one, two } = await playerOneLosesALife({ stage: 'clearing', clearDelayLeft: 12 });
 
-  assert.deepEqual(one.completion, { kind: 'cleared' });
-  assert.deepEqual(two.completion, { kind: 'not-started' });
+  assert.equal(one.stage, 'cleared');
+  assert.equal(two.stage, 'not-started');
 });
 
 test('a life lost before the last opponent is gone leaves the street to be played again', async () => {
-  const { one } = await playerOneLosesALife({ kind: 'held' });
+  const { one } = await playerOneLosesALife({ stage: 'held' });
 
-  assert.deepEqual(one.completion, { kind: 'held' });
+  assert.equal(one.stage, 'held');
 });
 
 // The time bonus is for the turn in which the street was reached: after a hand-over it is gone.
 test('a street won with the last breath pays no time bonus when the turn comes back', async () => {
   const { session, lose, one, two } = await playerOneLosesALife({
-    kind: 'clearing',
-    remaining: 12,
+    stage: 'clearing',
+    clearDelayLeft: 12,
   });
 
   one.earnsTimeBonus = true;
-  two.completion = { kind: 'held' };
+  two.stage = 'held';
   assert.equal(await lose(), 'restart-stage');
   assert.equal(session.active, one);
-  assert.deepEqual(one.completion, { kind: 'cleared' });
+  assert.equal(one.stage, 'cleared');
   assert.equal(one.earnsTimeBonus, false);
 });

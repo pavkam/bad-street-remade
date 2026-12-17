@@ -30,8 +30,7 @@ import { HitResponse } from './actors/hit-response.js';
 import { StreetRun } from './streets/street-run.js';
 import { GameHud, StatusPanel } from './hud/hud.js';
 import { SpriteLayer } from './rendering/sprites.js';
-import { PlayerSession, type SessionMode } from './players.js';
-import { PlayerScore } from './score.js';
+import { PlayerSession, type SessionMode } from './player-state.js';
 import { Demo, DemoPlayer } from './lobby/demo.js';
 import { HighScoreScreen, HighScoreTable } from './lobby/high-scores.js';
 import { ORIGINAL_STREETS } from './streets/original-streets.js';
@@ -70,7 +69,6 @@ export class GameComponents {
   readonly families: readonly ActorFamily[];
   readonly randomInteger: RandomInteger;
   readonly keyboard: GameKeyboard;
-  readonly score: PlayerScore;
   readonly motion: SlotMotion;
   readonly geometry: Geometry;
   /** The tables the actor families make, and the values actors of a kind share; see Cast. */
@@ -121,9 +119,8 @@ export class GameComponents {
     this.input = new GameInput();
     this.demoPlayer = new DemoPlayer(this.randomInteger);
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
-    this.session = new PlayerSession({ streets: this.streets });
+    this.session = new PlayerSession({ streets: this.streets, audio: this.audio });
     this.purse = new PurseBonus(() => this.session.turn);
-    this.score = new PlayerScore({ session: this.session, audio: this.audio });
     this.hud = new GameHud({
       session: this.session,
       slots,
@@ -159,7 +156,6 @@ export class GameComponents {
       spawner: this.spawner,
       geometry: this.geometry,
       audio: this.audio,
-      score: this.score,
       session: this.session,
       purse: this.purse,
       input: this.input,

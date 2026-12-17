@@ -1,9 +1,8 @@
 // The status panel at the top of the screen: where its readouts sit, what it shows and when that
 // changes (GameHud), and how it is drawn (StatusPanel).
-import type { PlayerName, PlayerSession } from '../players.js';
+import type { PlayerName, PlayerSession } from '../player-state.js';
 import { ActorSize, isSize } from '../actors/actor-size.js';
 import { along, GLYPH_SIZE, numberText, TEXT_GRID, type TextPlace } from '../rendering/font.js';
-import { placesOf, type Score } from '../score.js';
 import { GameParameters } from '../parameters.js';
 import type { Slot, Slots } from '../actors/slots.js';
 import type { HighScoreTable } from '../lobby/high-scores.js';
@@ -88,7 +87,7 @@ interface GameHudContext {
 /** What one player's panel shows: its turn label, its score and its lives bar (undefined while not drawn). */
 interface PanelShown {
   turnLabel: boolean;
-  score: Score | undefined;
+  score: number | undefined;
   lives: number | undefined;
 }
 
@@ -184,7 +183,7 @@ export class GameHud {
       : numberText(seconds, hudLayout.timer.digits);
   }
 
-  private showScore(panel: PlayerName, score: Score): void {
+  private showScore(panel: PlayerName, score: number): void {
     this.panels[panel].score = score;
   }
 
@@ -386,14 +385,14 @@ export const hudPictureNames = [
 
 type HudPictureName = (typeof hudPictureNames)[number];
 
+/** A score has six decimal places on the panel, as many as `PlayerState.scorePlaces` keeps. */
+const SCORE_DIGITS = 6;
 /** The letters of the leader's initials. */
 const INITIALS = 3;
 
 /** A score as text: its digits, the leading zeros blank and the last place always hud. */
-function scoreText(score: Score): string {
-  return placesOf(score)
-    .join('')
-    .replace(/^0+(?=\d)/, (zeros) => ' '.repeat(zeros.length));
+function scoreText(score: number): string {
+  return numberText(score, SCORE_DIGITS);
 }
 
 /** The status panel at the top of the screen, painted from the values it shows (`GameHud`). */

@@ -52,14 +52,17 @@ export async function cueRecorder(root) {
           const { score, session } = game.components;
 
           // The same recording drives both the current build and the archived original checkout.
-          const current = score.award !== undefined;
+          const current = session.award !== undefined;
 
           session.active.score = current ? 50_000 : [0, 0, 5];
           session.active.lives = 2;
-          const award = score.award ?? score.addPackedBcdScore;
           const addition = current ? 1 : { low: 1, middle: 0 };
 
-          assert.ok(award.call(score, addition, () => {}).bonusLife);
+          if (current) {
+            assert.ok(session.award(addition));
+          } else {
+            assert.ok(score.addPackedBcdScore(addition, () => {}).bonusLife);
+          }
         } else if (action === 'noise') {
           // The impact's noise, as the frame loop asks for it; an archived build asks its score player.
           if (game.components.audio.playNoiseBurst) {

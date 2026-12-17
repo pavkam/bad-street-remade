@@ -95,7 +95,7 @@ for (const [checkpoint, advance] of [
             assert.ok(enemies > 0, 'the synthetic street spawned its cast');
 
             if (advance) {
-              session.active.completion = completionOfByte(0);
+              Object.assign(session.active, completionOfByte(0));
             } else {
               slots.player.health = 0;
             }

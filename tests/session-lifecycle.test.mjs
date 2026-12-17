@@ -173,7 +173,7 @@ for (const recorded of bonusCases) {
         session.activePlayerOrdinal = bonus.player;
         Object.assign(session.active, session.players[0]);
         Object.assign(session.active, {
-          completion: completionOfByte(0),
+          ...completionOfByte(0),
           lives: bonus.lives,
         });
         setProgress(session.active, 1);

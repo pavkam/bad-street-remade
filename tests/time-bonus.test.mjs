@@ -22,7 +22,7 @@ test('the remaining-time award preserves each player’s score and extra lives',
     game.session.activePlayerOrdinal = bonus.player;
     game.session.active.lives = bonus.lives;
     setScore(game.session.active, packedScore(bonus.score));
-    game.score.awardTimeBonus(bonus.seconds);
+    game.session.awardTimeBonus(bonus.seconds);
 
     const description = `P${bonus.player}, starting score ${bonus.score}, lives ${bonus.lives}, time ${bonus.seconds}`;
 

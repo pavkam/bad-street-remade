@@ -3,7 +3,7 @@ import { ActorSize, isSize } from '../actors/actor-size.js';
 import type { ActorSpawner } from '../actors/spawner.js';
 import { ActorKind } from '../actors/kinds.js';
 import type { Slots } from '../actors/slots.js';
-import type { PlayerSession } from '../players.js';
+import type { PlayerSession } from '../player-state.js';
 import type { StreetCamera } from './street-camera.js';
 import type { Cast } from '../actors/cast.js';
 import { type ActorSpawn, castEntry, type EnemyCast, type EntrySide } from '../actors/entry.js';

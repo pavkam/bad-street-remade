@@ -61,26 +61,26 @@ function timeBonusMatrix() {
           let redraws = 0;
           let additions = 0;
           let inCorner = false;
-          const award = game.score.award.bind(game.score);
+          const award = game.session.award.bind(game.session);
 
           // Each round adds ones, tens, hundreds in that order: the first of three is the ones.
-          game.score.award = (addition) => {
+          game.session.award = (addition) => {
             const isOnes = additions++ % 3 === 0;
-            const result = award(addition);
+            const bonusLife = award(addition);
 
-            if (result.bonusLife) {
+            if (bonusLife) {
               inCorner ||= isOnes && player === 2;
               redraws++;
             }
 
-            return result;
+            return bonusLife;
           };
 
           game.session.activePlayerOrdinal = player;
           game.session.active.lives = lives;
           setScore(game.session.active, score);
           setSeconds(game.session, seconds);
-          game.score.awardTimeBonus(game.session.stageSecondsRemaining);
+          game.session.awardTimeBonus(game.session.stageSecondsRemaining);
 
           if (inCorner) {
             continue;
@@ -117,7 +117,8 @@ function awardMatrix() {
         setScore(game.session.active, start);
         const low = (((points % 100) / 10) | 0) * 16 + (points % 10);
         const middle = ((Math.floor(points / 100) / 10) | 0) * 16 + (Math.floor(points / 100) % 10);
-        const result = game.score.award(additionOf({ low, middle }));
+        const bonusLife = game.session.award(additionOf({ low, middle }));
+        const result = { bonusLife, lives: game.session.active.lives };
 
         rows.push([
           points,

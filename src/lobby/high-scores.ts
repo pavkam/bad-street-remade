@@ -7,7 +7,7 @@ import {
   TEXT_GRID,
   textWidth,
 } from '../rendering/font.js';
-import { type Score, SCORE_PLACES } from '../score.js';
+import { PlayerState } from '../player-state.js';
 import { requiredAt } from '../utils.js';
 import type { BadstrGame, FlowStep } from '../game.js';
 
@@ -127,16 +127,16 @@ function highScoreRows(rows: readonly TableRow[], cursor?: NameCursor): ScreenLi
     );
 
     return [
-      line(highScoreTable.rankColumn, row, String(rank + 1).padStart(SCORE_PLACES)),
+      line(highScoreTable.rankColumn, row, String(rank + 1).padStart(PlayerState.scorePlaces)),
       line(highScoreTable.nameColumn, row, letters.join('')),
-      line(highScoreTable.pointsColumn, row, String(score).padStart(SCORE_PLACES)),
+      line(highScoreTable.pointsColumn, row, String(score).padStart(PlayerState.scorePlaces)),
     ];
   });
 }
 
 /** One row of the table: a score and the initials of the player who earned it (spaces are blank). */
 interface HighScoreEntry {
-  score: Score;
+  score: number;
   name: string;
 }
 
@@ -174,7 +174,7 @@ export class HighScoreTable {
    * the rows below it move down and the last falls off. Gives the rank, or undefined when the score
    * is too low to rank.
    */
-  insert(score: Score): number | undefined {
+  insert(score: number): number | undefined {
     const rank = this.rows.findIndex((row) => score > row.score);
 
     if (rank < 0) {
@@ -291,7 +291,7 @@ export class HighScoreScreen {
    * The whole high-score screen: ranks `score`, takes a name for it if it ranks, and shows the table.
    * With no score (the demo's end) the table is only shown.
    */
-  async run(score: Score | undefined): Promise<FlowStep> {
+  async run(score: number | undefined): Promise<FlowStep> {
     const { components, environment } = this.game;
 
     components.beginScreen();

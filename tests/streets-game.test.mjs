@@ -31,7 +31,7 @@ for (const [index, next] of successors.entries()) {
           Object.assign(session.active, {
             streetId: level,
             checkpoint,
-            completion: completionOfByte(250),
+            ...completionOfByte(250),
             stageNumber: displayed,
           });
         }
@@ -49,7 +49,7 @@ for (const [index, next] of successors.entries()) {
 
         if (name === 'stage.frame.after' && ++frame === 5) {
           if (advance) {
-            session.active.completion = completionOfByte(0);
+            Object.assign(session.active, completionOfByte(0));
           } else {
             slots.player.health = 0;
           }

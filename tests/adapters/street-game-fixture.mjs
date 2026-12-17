@@ -4,7 +4,6 @@ import { BadstrGame } from '../../dist/game.js';
 import { StopRun, testHost } from '../../dist/testing.js';
 import { loadRuntimeArtwork } from './artwork.mjs';
 import { withRecordedMenu } from './recorded/recorded-menu.mjs';
-import { STAGE_HELD } from '../../dist/players.js';
 
 const artwork = loadRuntimeArtwork();
 
@@ -45,7 +44,7 @@ export function enterAuthoredStreet(name, game, { streetId = 11, checkpoint = 0 
     Object.assign(game.components.session.active, {
       streetId,
       checkpoint,
-      completion: STAGE_HELD,
+      stage: 'held',
       stageNumber: 10,
     });
   }

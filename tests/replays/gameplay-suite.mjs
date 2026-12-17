@@ -33,7 +33,7 @@ function checkEnding(scenario, frame, { session, slots, stage, camera }, where) 
 
   if (frame === scenario.finishSpawnSchedule?.afterFrame) {
     assert.equal(stage.encounter.finished, false, where);
-    assert.equal(byteOfCompletion(player.completion), 250, where);
+    assert.equal(byteOfCompletion(player), 250, where);
     assert.equal(camera.worldColumn, scenario.finishSpawnSchedule.worldColumn, where);
     assert.deepEqual(
       slots.items
@@ -45,7 +45,7 @@ function checkEnding(scenario, frame, { session, slots, stage, camera }, where) 
   }
 
   if (remaining >= 0 && remaining <= 25) {
-    assert.equal(byteOfCompletion(player.completion), remaining, `${where}: level-clear countdown`);
+    assert.equal(byteOfCompletion(player), remaining, `${where}: level-clear countdown`);
     assert.equal(stage.encounter.finished, true, where);
     assert.equal(stage.encounter.scrollGate, 'background-held', where);
     assert.deepEqual(
