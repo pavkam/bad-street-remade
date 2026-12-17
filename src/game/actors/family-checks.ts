@@ -38,7 +38,7 @@ function checkFighterRoles(
     missing.length > 0
   ) {
     throw new RangeError(
-      `Slot kind ${kind} is a fighter, whose shared reactions show the ${missing.join(', ')} poses of its sheet: state them as the third argument of poseSheet, or the three of its \`fighter\``,
+      `Kind ${kind} is a fighter, whose shared reactions show the ${missing.join(', ')} poses of its sheet: state them as the third argument of poseSheet, or the three of its \`fighter\``,
     );
   }
 }
@@ -64,7 +64,7 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
 
     for (const [kind, entry] of Object.entries(own)) {
       if (kinds.has(kind)) {
-        throw new RangeError(`Slot kind ${kind} is registered by two families`);
+        throw new RangeError(`Kind ${kind} is registered by two families`);
       }
 
       checkFighterRoles(kind, entry, sheets);
