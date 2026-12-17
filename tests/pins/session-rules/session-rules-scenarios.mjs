@@ -44,7 +44,7 @@ export async function sessionRuleScenarios() {
  * earned inside a ones addition: the tens addition that follows took the lives-bar cell (109, 7,300
  * points in DOS); the plain score gives 5,000 as for player one (approved 2026-12-16, task #734).
  * Those rows are left out, so that every other row stays pinned; the departure has its own table
- * (tests/pins/time-bonus/time-bonus-departures.mjs) and exhaustive proof (tests/score-places.test.mjs).
+ * (tests/pins/time-bonus/time-bonus-cases.mjs) and exhaustive proof (tests/score-places.test.mjs).
  */
 function timeBonusMatrix() {
   const scores = [
