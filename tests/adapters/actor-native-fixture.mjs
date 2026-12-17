@@ -13,22 +13,22 @@ export function actorFixture(preset, random) {
   useMode(game, 1);
   game.session.turn = 'first';
   game.session.active.streetId = 1;
-  game.spawner.clearSlots();
+  game.playfield.spawner.clearSlots();
   assert.equal(
-    game.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Player]) === 'spawned',
+    game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Player]) === 'spawned',
     true,
   );
 
   if (preset !== SpawnPreset.Player) {
     assert.equal(
-      game.spawner.spawn(game.slots.at(1), game.cast.spawns[preset]) === 'spawned',
+      game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[preset]) === 'spawned',
       true,
     );
   }
 
   game.slots.items[0].x = 100;
   game.slots.items[1].x = 150;
-  const services = game.actionFrames.createServices({ redrawLives() {} });
+  const services = game.playfield.createServices({ redrawLives() {} });
 
   return { game, services };
 }

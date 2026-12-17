@@ -8,7 +8,7 @@
 //   stage.update(80);                                     // plays 80 updates
 import { useMode } from './session-probe.mjs';
 import { Game } from '../../dist/game.js';
-import { SLOT_COUNT } from '../../dist/units/slots.js';
+import { SLOT_COUNT } from '../../dist/streets/playfield/slots.js';
 import { SpawnPreset } from './recorded/kind-numbers.mjs';
 
 /** The slot of the first player; enemies follow it, so a cast holds at most SLOT_COUNT - 1 of them. */
@@ -19,7 +19,7 @@ class PlayedStage {
   constructor(game) {
     this.game = game;
     this.updates = 0;
-    this.services = game.actionFrames.createServices({
+    this.services = game.playfield.createServices({
       redrawLives() {},
     });
     /** Set by startStreet: the street's encounter is advanced before each update. */
@@ -73,9 +73,9 @@ class PlayedStage {
       }
 
       this.game.actors.prepareActions();
-      this.game.actionFrames.advanceAnimations(this.services);
+      this.game.playfield.advanceAnimations(this.services);
       this.game.slots.actorsMovedSincePicture = true;
-      this.game.motion.update();
+      this.game.playfield.motion.update();
       this.game.slots.showSelectedPoses();
       this.updates++;
     }
@@ -109,7 +109,7 @@ export function startStreet({ streets, families, streetId, checkpoint = 0, rando
   const game = newGame({ streets, families, random });
 
   game.session.active.streetId = streetId;
-  game.spawner.clearSlots();
+  game.playfield.spawner.clearSlots();
 
   const stage = new PlayedStage(game);
 
@@ -136,14 +136,14 @@ export function startCast({ families, cast, playerX = 100, streetId = 1, random 
   const game = newGame({ families, random });
 
   game.session.active.streetId = streetId;
-  game.spawner.clearSlots();
-  game.spawner.spawn(game.slots.at(PLAYER_SLOT), game.cast.spawns[SpawnPreset.Player]);
+  game.playfield.spawner.clearSlots();
+  game.playfield.spawner.spawn(game.slots.at(PLAYER_SLOT), game.cast.spawns[SpawnPreset.Player]);
   game.slots.items[PLAYER_SLOT].x = playerX;
 
   cast.forEach(({ preset, x }, index) => {
     const slot = PLAYER_SLOT + 1 + index;
 
-    game.spawner.spawn(game.slots.at(slot), game.cast.spawns[preset]);
+    game.playfield.spawner.spawn(game.slots.at(slot), game.cast.spawns[preset]);
 
     if (x !== undefined) {
       game.slots.items[slot].x = x;

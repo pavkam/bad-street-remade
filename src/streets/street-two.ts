@@ -2,14 +2,7 @@ import { gorilla } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';
 import { mafioso } from '../units/enemies/mafioso.js';
 import { scalper } from '../units/enemies/scalper.js';
-import {
-  fromLeft,
-  fromRight,
-  patrolFromLeft,
-  patrolFromRight,
-  patrolling,
-  rushFromRight,
-} from '../units/entry.js';
+import { fromLeft, fromRight, patrolFromLeft, patrolFromRight, patrolling, rushFromRight } from './entry.js';
 import streetPicture from '../../assets/graphics/panoramas/street-2.png';
 import { Street } from './street.js';
 

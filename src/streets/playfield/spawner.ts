@@ -1,15 +1,16 @@
-import { type ActorSpawn, timeoutSteps } from './entry.js';
-import { SpawnBehavior } from './action.js';
-import { ActorSize, isSize, SIZE_MEASURES, type Standing, type WhenDenied } from './actor-size.js';
-import { bubbleGivesWayTo, type RoomRequest, StreetRoom } from '../streets/street-room.js';
-import { ActorDirection, BoundaryMode, headingOf } from './facing.js';
-import { ActionLock, PLAYER_SLOT, type Slot, type Slots } from './slots.js';
+import { type ActorSpawn, timeoutSteps } from '../entry.js';
+import { SpawnBehavior } from '../../units/action.js';
+import { ActorSize, isSize, SIZE_MEASURES, type Standing, type WhenDenied } from '../../units/actor-size.js';
+import { bubbleGivesWayTo, type RoomRequest, StreetRoom } from './room.js';
+import { ActorDirection, BoundaryMode, headingOf } from '../../units/facing.js';
+import { ActionLock, type Slot } from '../../units/state.js';
+import { PLAYER_SLOT, type Slots } from './slots.js';
 
-import { requiredNamed } from '../utils.js';
+import { requiredNamed } from '../../utils.js';
 
-import type { RoleDefinition } from './cast.js';
+import type { RoleDefinition } from '../../units/cast.js';
 import type { ActorRoster } from './roster.js';
-import { ActorKind } from './kinds.js';
+import { ActorKind } from '../../units/kinds.js';
 
 /** The street's answer to a request for room: the standing granted, or none and what a denied spawn does. */
 interface RoomOutcome {
@@ -25,7 +26,7 @@ interface RoomOutcome {
  * there is no room: the street's script goes on); or must 'retry'
  * (there is no room yet and the size waits for it: the script waits).
  */
-type SpawnResult = 'spawned' | 'dropped' | 'retry';
+export type SpawnResult = 'spawned' | 'dropped' | 'retry';
 
 /** Lets an actor enter the street: it gives the actor its size and place in the street's room, spawns it into a free slot and releases it. */
 export class ActorSpawner {

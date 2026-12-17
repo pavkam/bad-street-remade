@@ -2,14 +2,7 @@ import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
 import { karateGuy } from '../units/enemies/karate-guy.js';
 import { mafioso } from '../units/enemies/mafioso.js';
-import {
-  fromLeft,
-  fromRight,
-  marginFromRight,
-  repeatedFromRight,
-  rushFromLeft,
-  slowFromRight,
-} from '../units/entry.js';
+import { fromLeft, fromRight, marginFromRight, repeatedFromRight, rushFromLeft, slowFromRight } from './entry.js';
 import streetPicture from '../../assets/graphics/panoramas/street-6.png';
 import { Street } from './street.js';
 

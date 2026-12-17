@@ -1,10 +1,10 @@
 import { ActorSize, SIZE_MEASURES, type Standing } from './actor-size.js';
 import { Facing } from './facing.js';
-import { FLOOR_ROW } from './landmarks.js';
+import { FLOOR_ROW } from '../streets/landmarks.js';
 import { wrapPage } from './world.js';
 
 import type { Pose, PoseGeometry } from './shared/pose-sheet.js';
-import { heldStanding, type Slot } from './slots.js';
+import { heldStanding, type Slot } from './state.js';
 
 /**
  * What an actor with no pose is measured by (it has none while its artwork changes). The original

@@ -3,7 +3,7 @@ import { recovery } from '../../sounds/recovery.js';
 import { BoundaryMode } from '../facing.js';
 import { ActorKind } from '../kinds.js';
 import { ActorSize } from '../actor-size.js';
-import { Interruption } from '../slots.js';
+import { Interruption } from '../state.js';
 import { fuseImpact } from '../../sounds/fuse-impact.js';
 import { knockback } from '../../sounds/knockback.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';

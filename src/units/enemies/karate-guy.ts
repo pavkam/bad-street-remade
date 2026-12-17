@@ -1,6 +1,6 @@
 import { karateHands } from '../projectiles/karate-hands.js';
 import { ActorKind } from '../kinds.js';
-import { Interruption, partnerOf } from '../slots.js';
+import { Interruption, partnerOf } from '../state.js';
 import { Impact } from '../../combat/impact.js';
 import { SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';

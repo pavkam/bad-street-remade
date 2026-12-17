@@ -1,11 +1,5 @@
-import {
-  hasActed,
-  heldWidth,
-  PLAYER_SLOT,
-  type Slot,
-  SLOT_COUNT,
-  type Slots,
-} from '../units/slots.js';
+import { hasActed, heldWidth, type Slot } from '../units/state.js';
+import { PLAYER_SLOT, SLOT_COUNT, type Slots } from '../streets/playfield/slots.js';
 import { ActorSize, isSize } from '../units/actor-size.js';
 import { Facing } from '../units/facing.js';
 import { INITIAL_POSE } from '../units/player/poses.js';

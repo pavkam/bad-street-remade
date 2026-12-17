@@ -1,29 +1,13 @@
-import { ActorSize, isSize } from './actor-size.js';
-import { BoundaryMode, Facing, headingOf, MotionFrames } from './facing.js';
+import { ActorSize, isSize } from '../../units/actor-size.js';
+import { BoundaryMode, Facing, headingOf, MotionFrames } from '../../units/facing.js';
 
-import type { HitResponse } from './hit-response.js';
-import {
-  fromFractions,
-  pendingStepDistance,
-  RULE_GRID_UNITS,
-  toFractions,
-  WORLD_WIDTH,
-  worldCoordinate,
-  wrapPage,
-} from './world.js';
+import type { StreetShake } from '../shake.js';
+import { fromFractions, pendingStepDistance, RULE_GRID_UNITS, toFractions, WORLD_WIDTH, worldCoordinate, wrapPage } from '../../units/world.js';
 
-import type { Geometry } from './geometry.js';
-import { heldStanding, type Slot, type Slots } from './slots.js';
-import {
-  OFFSCREEN_SPLIT_X,
-  OPPONENT_RIGHT_EDGE,
-  OPPONENT_WRAPPED_LEFT_FROM,
-  PLAYER_RIGHT_EDGE,
-  PLAYER_WRAPPED_LEFT_FROM,
-  REENTRY_FROM_LEFT_X,
-  REENTRY_FROM_RIGHT_X,
-  STREET_LEFT_EDGE,
-} from './landmarks.js';
+import type { Geometry } from '../../units/geometry.js';
+import { heldStanding, type Slot } from '../../units/state.js';
+import { type Slots } from './slots.js';
+import { OFFSCREEN_SPLIT_X, OPPONENT_RIGHT_EDGE, OPPONENT_WRAPPED_LEFT_FROM, PLAYER_RIGHT_EDGE, PLAYER_WRAPPED_LEFT_FROM, REENTRY_FROM_LEFT_X, REENTRY_FROM_RIGHT_X, STREET_LEFT_EDGE } from '../landmarks.js';
 
 // Original motion data measures fractions in 1/256 of a scene coordinate.
 const HALF_WORLD_WIDTH = WORLD_WIDTH / 2;
@@ -35,7 +19,7 @@ export class SlotMotion {
   constructor(
     private readonly slots: Slots,
     private readonly geometry: Geometry,
-    private readonly response: Pick<HitResponse, 'requestShakeAtStreetEdge'>,
+    private readonly response: Pick<StreetShake, 'requestShakeAtStreetEdge'>,
   ) {}
 
   /** One frame's update of every actor: what is seen of it, its step across the street, its projected place. */

@@ -1,8 +1,8 @@
-import { TIMEOUT_STEP_FRAMES } from './slots.js';
-import type { ActorKind } from './kinds.js';
-import { Facing } from './facing.js';
+import { TIMEOUT_STEP_FRAMES } from './playfield/slots.js';
+import type { ActorKind } from '../units/kinds.js';
+import { Facing } from '../units/facing.js';
 import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from './landmarks.js';
-import { SpawnBehavior } from './action.js';
+import { SpawnBehavior } from '../units/action.js';
 
 /**
  * Where an actor first stands, in world units along the street, and which way it faces. Authors

@@ -1,7 +1,7 @@
 import { wrapPage } from '../world.js';
 import { requiredAt } from '../../utils.js';
 import { headingOf } from '../facing.js';
-import { Interruption, partnerOf } from '../slots.js';
+import { Interruption, partnerOf } from '../state.js';
 import type { GameSound } from '../../sounds/game-sound.js';
 import type { ActionSelection } from '../action.js';
 import { Actor, type ActorFrame, type ActorSequence } from '../actor.js';

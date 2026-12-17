@@ -1,6 +1,6 @@
 import { standardWalk } from '../dist/units/enemies/walks.js';
 import { actorPoses, FAMILIES } from '../dist/units/families.js';
-import { ENTER_FROM_RIGHT } from '../dist/units/entry.js';
+import { ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/combat/impact.js';

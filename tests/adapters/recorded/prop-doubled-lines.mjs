@@ -2,8 +2,8 @@
 // a prop's arrival set it, a flying prop's action cleared it. The game keeps it per entity
 // (`doubledLines`). Importing this adapter plays the flag again where the recordings read it: the setup
 // and the arrival of a prop-sized actor set it on the game's entities (it starts false).
-import { ActorSpawner } from '../../../dist/units/spawner.js';
-import { Slots } from '../../../dist/units/slots.js';
+import { ActorSpawner } from '../../../dist/streets/playfield/spawner.js';
+import { Slots } from '../../../dist/streets/playfield/slots.js';
 import { ActorSize } from '../../../dist/units/actor-size.js';
 
 Slots.prototype.propDoubledLines = false;

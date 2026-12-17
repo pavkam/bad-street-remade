@@ -1,5 +1,5 @@
 /**
- * The screen's answer to a blow: whether the next frame shakes. Three things on screen ask for a
+ * Whether the next frame shakes. Three things on screen ask for a
  * shake: a hit on the player (a blast or a break-free), the gorilla's blow as it lands, and a sprite
  * leaving through the street edge. The next frame shakes once however many ask before it. The edge
  * request is made once and then held, until a hit reaction's skid releases it.
@@ -9,7 +9,7 @@
  * the test adapter `tests/adapters/recorded/dos-hit-response.mjs` for the pins and the recorded
  * random sequences.
  */
-export class HitResponse {
+export class StreetShake {
   /** Whether the next frame shakes. */
   shakeRequested = false;
   /**

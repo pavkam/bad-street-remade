@@ -18,7 +18,7 @@ import { checkFamilies } from '../dist/units/family-checks.js';
 import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
 import { step } from '../dist/units/shared/frames.js';
 import { poseSheet } from '../dist/units/shared/pose-sheet.js';
-import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/units/entry.js';
+import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
 import { ActorSize } from '../dist/units/actor-size.js';
 import { pictureFolder, readPictureFolder } from '../tools/build/picture-folder.mjs';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';

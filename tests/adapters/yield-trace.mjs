@@ -28,7 +28,7 @@ import * as attackMoves from '../../dist/units/player/attacks.js';
 import * as movementMoves from '../../dist/units/player/movement.js';
 import * as reactionMoves from '../../dist/units/player/reactions.js';
 import { Game } from '../../dist/game.js';
-import { Interruption } from '../../dist/units/slots.js';
+import { Interruption } from '../../dist/units/state.js';
 
 const RECORDED_SLOTS = {
   ...RECORDED_THROWN_SLOTS,
@@ -272,17 +272,17 @@ export function traceBehavior({
   useMode(game, 1);
   game.session.turn = 'first';
   game.session.active.streetId = 1;
-  game.spawner.clearSlots();
-  game.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Player]);
-  game.spawner.spawn(game.slots.at(1), game.cast.spawns[preset]);
+  game.playfield.spawner.clearSlots();
+  game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Player]);
+  game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[preset]);
   occupy.forEach((other, index) => {
-    game.spawner.spawn(game.slots.at(index + 2), game.cast.spawns[other]);
+    game.playfield.spawner.spawn(game.slots.at(index + 2), game.cast.spawns[other]);
   });
   game.slots.items[0].x = 100;
   game.slots.items[1].x = 150;
   setup?.(game);
 
-  const services = game.actionFrames.createServices({
+  const services = game.playfield.createServices({
     redrawLives() {},
   });
   const actor = game.actors.get(slot);

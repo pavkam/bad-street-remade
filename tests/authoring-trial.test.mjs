@@ -1,5 +1,5 @@
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
-import { ENTER_FROM_RIGHT } from '../dist/units/entry.js';
+import { ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
 import { actorPoses, FAMILIES } from '../dist/units/families.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';

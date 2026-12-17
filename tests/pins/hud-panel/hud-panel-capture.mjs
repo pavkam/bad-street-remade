@@ -73,7 +73,7 @@ export function captureHudPanel() {
       .digest('hex');
   };
 
-  game.spawner.clearSlots();
+  game.playfield.spawner.clearSlots();
   game.beginScreen();
   // The panel's words are built with the scene; its calls come after.
   game.hud.reset();

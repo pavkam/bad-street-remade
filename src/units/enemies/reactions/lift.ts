@@ -1,5 +1,5 @@
 import { ActorSize } from '../../actor-size.js';
-import { Interruption } from '../../slots.js';
+import { Interruption } from '../../state.js';
 import type { ActorSequence } from '../../actor.js';
 import type { Fighter } from '../fighter.js';
 import { sheet as playerSheet } from '../../player/poses.js';

@@ -1,15 +1,15 @@
 import { gorillaAttack } from '../projectiles/gorilla-attack.js';
 import { ActorKind } from '../kinds.js';
 import { ActorSize } from '../actor-size.js';
-import { ENTER_FROM_RIGHT_X } from '../landmarks.js';
-import { Interruption } from '../slots.js';
+import { ENTER_FROM_RIGHT_X } from '../../streets/landmarks.js';
+import { Interruption } from '../state.js';
 import { landing } from '../../sounds/landing.js';
 import { Impact } from '../../combat/impact.js';
 import { SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
-import { enterFacingLeftAt } from '../entry.js';
+import { enterFacingLeftAt } from '../../streets/entry.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';

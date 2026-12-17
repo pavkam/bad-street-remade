@@ -1,4 +1,5 @@
-import type { Slot, Slots } from '../units/slots.js';
+import type { Slot } from '../units/state.js';
+import type { Slots } from '../streets/playfield/slots.js';
 import type { BlowPrice, Combat, Combatant, Strike } from './index.js';
 import type { InteractionDefinition, InteractionId } from './hits.js';
 import { Reach } from './reach.js';

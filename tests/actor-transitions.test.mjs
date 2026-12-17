@@ -19,7 +19,7 @@ for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
 
         if (blocked === 'asset') {
           assert.equal(
-            state.spawner.spawn(state.slots.at(2), state.cast.spawns[SpawnPreset.GrannyPurse]) ===
+            state.playfield.spawner.spawn(state.slots.at(2), state.cast.spawns[SpawnPreset.GrannyPurse]) ===
               'spawned',
             true,
           );
@@ -36,7 +36,7 @@ for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
             state.slots.items[1].timeout.passed = true;
           }
 
-          state.actionFrames.advanceAnimations(services);
+          state.playfield.advanceAnimations(services);
           const drops = state.slots.items.filter(
             (actor) => actor.role === ActorKind.FlyingHeart || actor.role === ActorKind.Bomb,
           ).length;
@@ -61,7 +61,7 @@ test('a jump signal interrupts the active Mafioso routine on the next update', (
     }
 
     game.actors.prepareActions();
-    game.actionFrames.advanceAnimations(services);
+    game.playfield.advanceAnimations(services);
   }
 
   assert.equal(actor.control.lastSelection.identity.name, 'signal:Jump');

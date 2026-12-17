@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { impact } from '../dist/sounds/impact.js';
-import { TIMEOUT_STEP_FRAMES } from '../dist/units/slots.js';
+import { TIMEOUT_STEP_FRAMES } from '../dist/streets/playfield/slots.js';
 import { IDLE_FRAMES_BEFORE_DEMO } from '../dist/lobby/menu.js';
 import { NAME_ENTRY_IDLE_POLLS } from '../dist/lobby/high-scores.js';
 import { GameParameters } from '../dist/parameters.js';

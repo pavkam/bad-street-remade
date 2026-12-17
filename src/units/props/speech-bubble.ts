@@ -1,10 +1,10 @@
 import { ActorSize } from '../actor-size.js';
-import { STREET_ROW } from '../landmarks.js';
-import { Interruption } from '../slots.js';
+import { STREET_ROW } from '../../streets/landmarks.js';
+import { Interruption } from '../state.js';
 import { SpawnBehavior } from '../action.js';
 import { Actor, type ActorFrame, type ActorSequence, type Starts } from '../actor.js';
 import { enemy } from '../declaration.js';
-import { ENTER_AT_OWNER } from '../entry.js';
+import { ENTER_AT_OWNER } from '../../streets/entry.js';
 import { ActorKind } from '../kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';

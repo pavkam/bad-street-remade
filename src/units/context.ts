@@ -1,17 +1,17 @@
 import type { Combat, FighterBlows } from '../combat/index.js';
-import type { ActorSpawn } from './entry.js';
+import type { ActorSpawn } from '../streets/entry.js';
 import type { SoundSystem } from '../audio/index.js';
 import type { GameSound } from '../sounds/game-sound.js';
 import type { Facing } from './facing.js';
-import type { ActorSpawner } from './spawner.js';
+import type { ActorSpawner } from '../streets/playfield/spawner.js';
 import type { ActorKind } from './kinds.js';
 import type { Geometry } from './geometry.js';
-import type { Slots } from './slots.js';
+import type { Slots } from '../streets/playfield/slots.js';
 import type { RandomInteger } from '../utils.js';
-import type { HitResponse } from './hit-response.js';
+import type { StreetShake } from '../streets/shake.js';
 import type { Controls } from './controls.js';
 import type { Street } from '../streets/street.js';
-import type { ActorRoster } from './roster.js';
+import type { ActorRoster } from '../streets/playfield/roster.js';
 import type { PurseBonus } from './enemies/granny.js';
 import type { ActorSheets, RoleDefinition } from './cast.js';
 
@@ -88,7 +88,7 @@ export interface ActorContext {
   /** The buttons the player's actor reads: the keyboard's, or the demo player's. */
   readonly controls: Controls;
   /** The shake of the next frame, which a blow asks for. */
-  readonly response: HitResponse;
+  readonly response: StreetShake;
   /** The game's random source (injectable in tests). */
   readonly randomInteger: RandomInteger;
 }

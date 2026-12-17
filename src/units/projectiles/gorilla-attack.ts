@@ -6,7 +6,7 @@ import { ActorSize } from '../actor-size.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import type { ActorSequence, Starts } from '../actor.js';
-import { Interruption } from '../slots.js';
+import { Interruption } from '../state.js';
 import { step } from '../shared/frames.js';
 import { companion } from '../declaration.js';
 import { hit, InteractionId } from '../../combat/hits.js';

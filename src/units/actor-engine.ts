@@ -1,5 +1,5 @@
 import type { ActorContext } from './context.js';
-import { Interruption, type Slot } from './slots.js';
+import { Interruption, type Slot } from './state.js';
 import type { ActorFrame, ActorSequence, BehaviorFactory } from './actor.js';
 import { type ActionSelection, type ActorBehavior, type ActorControl, createActorControl, type RequestPolicy, type SpawnBehavior } from './action.js';
 import { type ActorSignal } from '../combat/signal.js';

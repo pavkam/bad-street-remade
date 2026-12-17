@@ -11,7 +11,7 @@ test('no second motorcyclist can be alive beside one: he takes both places', () 
   const { game } = actorFixture(SpawnPreset.Motorcyclist);
 
   assert.equal(
-    game.spawner.spawn(game.slots.at(2), game.cast.spawns[SpawnPreset.Motorcyclist]),
+    game.playfield.spawner.spawn(game.slots.at(2), game.cast.spawns[SpawnPreset.Motorcyclist]),
     'retry',
   );
 });
@@ -22,7 +22,7 @@ test('no second thrown piece can be alive beside one: the room for a piece holds
       const { game } = actorFixture(first);
 
       assert.equal(
-        game.spawner.spawn(game.slots.at(2), game.cast.spawns[second]),
+        game.playfield.spawner.spawn(game.slots.at(2), game.cast.spawns[second]),
         'retry',
         `${first} then ${second}`,
       );

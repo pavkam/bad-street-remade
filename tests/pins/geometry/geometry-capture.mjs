@@ -25,7 +25,7 @@ import {
   trackStoppedHeading,
 } from '../../adapters/recorded/recorded-entity.mjs';
 import { recordedLane, variantAt } from '../../adapters/recorded/recorded-variants.mjs';
-import { FLOOR_ROW } from '../../../dist/units/landmarks.js';
+import { FLOOR_ROW } from '../../../dist/streets/landmarks.js';
 import { boundaryResponseHeldOf, responseCountOf } from '../../adapters/session-probe.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed
@@ -211,15 +211,15 @@ const ACTIONS = {
       RECORDED_INTERACTIONS[random(INTERACTIONS)],
     ),
   nearAnchor: (game, random) =>
-    game.geometry.measureNearAnchor(game.slots.at(random(5)), poseOfRecordedFrame(frame(random))),
+    game.playfield.geometry.measureNearAnchor(game.slots.at(random(5)), poseOfRecordedFrame(frame(random))),
   farAnchor: (game, random) =>
-    game.geometry.measureFarAnchor(game.slots.at(random(5)), poseOfRecordedFrame(frame(random))),
-  frameFromHeight: (game, random) => game.geometry.updateFloorStanding(game.slots.at(random(5))),
-  scrollLeft: (game, random) => game.motion.scrollActorsLeft(random(60)),
-  advanceMotion: (game) => game.motion.advanceHorizontalMotionAndFacing(),
-  snapshotGeometry: (game) => game.motion.snapshotGeometryAndFacing(),
-  projectPositions: (game) => game.motion.projectPositions(),
-  renderGeometry: (game) => game.motion.update(),
+    game.playfield.geometry.measureFarAnchor(game.slots.at(random(5)), poseOfRecordedFrame(frame(random))),
+  frameFromHeight: (game, random) => game.playfield.geometry.updateFloorStanding(game.slots.at(random(5))),
+  scrollLeft: (game, random) => game.playfield.motion.scrollActorsLeft(random(60)),
+  advanceMotion: (game) => game.playfield.motion.advanceHorizontalMotionAndFacing(),
+  snapshotGeometry: (game) => game.playfield.motion.snapshotGeometryAndFacing(),
+  projectPositions: (game) => game.playfield.motion.projectPositions(),
+  renderGeometry: (game) => game.playfield.motion.update(),
 };
 
 /** Hit extents of the frame an interaction would test, facing right with the actor at the origin. */
@@ -271,7 +271,7 @@ export function captureGeometry() {
   const game = new Game({ randomInteger: () => 0 });
 
   trackHitResponse(game);
-  trackStoppedHeading(game.motion);
+  trackStoppedHeading(game.playfield.motion);
   const random = lcg(223);
   const chains = Object.fromEntries(
     Object.keys(ACTIONS).map((name) => [name, createHash('sha256')]),

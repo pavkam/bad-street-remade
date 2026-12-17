@@ -2,7 +2,7 @@ import { type ActionSelection, sameIdentity } from './action.js';
 import { type Actor, type ActorServices, type ActorUpdate, isDepleted } from './actor.js';
 import { BoundaryMode, Facing, headingOf } from './facing.js';
 import { HoldState } from '../combat/hold.js';
-import { Interruption, isLocked } from './slots.js';
+import { Interruption, isLocked } from './state.js';
 
 /**
  * The cycle every actor runs once per frame: prepare the request, then advance the animation,

@@ -183,7 +183,7 @@ const PLAYS = {
             stage.player.x = (playerX + 2 * Math.abs((frame % 240) - 120)) % 512;
 
             if (frame === 600 && !stage.present(preset)) {
-              stage.game.spawner.spawn(stage.game.slots.at(1), stage.game.cast.spawns[preset]);
+              stage.game.playfield.spawner.spawn(stage.game.slots.at(1), stage.game.cast.spawns[preset]);
             }
           });
         },
@@ -196,7 +196,8 @@ const PLAYS = {
         `mafioso, ${behavior}: the player at ${playerX}`,
         () => {
           const stage = startCast({ cast: [], playerX, random: seeded(playerX) });
-          const { spawner, slots, actors } = stage.game;
+          const { slots, actors } = stage.game;
+          const { spawner } = stage.game.playfield;
           const { spawns } = stage.game.cast;
 
           return play(stage, 2400, (frame) => {
@@ -226,7 +227,8 @@ const PLAYS = {
       `${preset}, ${behavior}: alone with the player`,
       () => {
         const stage = startCast({ cast: [], playerX: 120, random: seeded(1) });
-        const { spawner, slots } = stage.game;
+        const { slots } = stage.game;
+        const { spawner } = stage.game.playfield;
         const { spawns } = stage.game.cast;
 
         spawner.spawn(slots.at(1), spawns[preset], SpawnBehavior[behavior]);

@@ -142,7 +142,7 @@ test("the street's room gives what the recorded rectangles allow, beside every o
       const game = newRoom();
 
       occupy(game, [undefined, variantAt(held)]);
-      const { standing } = game.spawner.askForRoom(requestOf(asked));
+      const { standing } = game.playfield.spawner.askForRoom(requestOf(asked));
       const granted = standing === undefined ? undefined : variantNumber(standing);
 
       // What is given never overlaps what is held; a request that overlaps nothing is given as asked.

@@ -1,7 +1,7 @@
 import { grannyPurse } from '../projectiles/granny-purse.js';
 import { ActorKind } from '../kinds.js';
 import { ActorSize } from '../actor-size.js';
-import { Interruption } from '../slots.js';
+import { Interruption } from '../state.js';
 import { grannyProjectile } from '../../sounds/granny-projectile.js';
 import { grannyTurn } from '../../sounds/granny-turn.js';
 import { SpawnBehavior } from '../action.js';

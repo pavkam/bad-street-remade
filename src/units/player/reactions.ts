@@ -1,7 +1,7 @@
 import { requiredNamed } from '../../utils.js';
 import { knockdown } from '../../sounds/knockdown.js';
 import { spinningHit } from '../../sounds/spinning-hit.js';
-import { Interruption, type Slot } from '../slots.js';
+import { Interruption, type Slot } from '../state.js';
 import type { ActorSequence } from '../actor.js';
 import { step } from '../shared/frames.js';
 import type { PlayerActor } from './player.js';

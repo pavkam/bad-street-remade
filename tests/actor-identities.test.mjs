@@ -109,8 +109,8 @@ test('all spawn presets enter with their original position, facing, health and e
     const preset = presetOfNumber(number);
     const game = new Game();
 
-    game.spawner.clearSlots();
-    assert.ok(game.spawner.spawn(game.slots.at(0), game.cast.spawns[preset]) === 'spawned');
+    game.playfield.spawner.clearSlots();
+    assert.ok(game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[preset]) === 'spawned');
     const { role, health, timeout, x, y, facing, geometryFacing, direction } = recordedEntity(
       game.slots.items[0],
     );

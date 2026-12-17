@@ -7,7 +7,7 @@ import { airborneHitReaction, forwardHitReaction, linkedHitReaction, linkedKnock
 import { type ActionPolicy, type ActionSelection } from '../action.js';
 import { Impact } from '../../combat/impact.js';
 import { type HoldState, isLinkedAttackInProgress } from '../../combat/hold.js';
-import { Interruption, partnerOf } from '../slots.js';
+import { Interruption, partnerOf } from '../state.js';
 import { BoundaryMode, Facing } from '../facing.js';
 import type { ActorSequence, BehaviorFactory } from '../actor.js';
 
