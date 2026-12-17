@@ -3,7 +3,7 @@
 //
 // The browser game takes no part: it draws nothing for scenery. The original consumes four draws of
 // bound 100 (a group) at every check of the scenery while a hit is on screen, and more groups at the
-// first check of a new column. The draws sit at one place: inside `StreetRun.holdAtStreetEnd`,
+// first check of a new column. The draws sit at one place: inside `StageDirector.holdAtStreetEnd`,
 // before the end-gate rule, which runs once per stage update (and once per prefill step). A runner
 // that compares random sequences calls `withSceneryDraws(game)` (or the components
 // themselves) right after building the game: the game's own `enterStreet` and `holdAtStreetEnd` are
@@ -19,19 +19,19 @@ const NO_CUES = { extraHitGroupsOnEntry: 0, extraHitGroupsByColumn: {} };
 
 /** Restore the scenery draws on one game's components; returns them. */
 export function withSceneryDraws(components) {
-  const { streetRun, camera, randomInteger } = components;
+  const { stage, camera, randomInteger } = components;
   const hit = trackHitResponse(components);
 
-  if (streetRun.sceneryDrawsRestored) {
+  if (stage.sceneryDrawsRestored) {
     return components;
   }
 
-  const enterStreet = streetRun.enterStreet.bind(streetRun);
-  const holdAtStreetEnd = streetRun.holdAtStreetEnd.bind(streetRun);
+  const enterStreet = stage.enterStreet.bind(stage);
+  const holdAtStreetEnd = stage.holdAtStreetEnd.bind(stage);
   let cues;
   let lastChecked;
 
-  streetRun.enterStreet = (scenery) => {
+  stage.enterStreet = (scenery) => {
     const column = enterStreet(scenery);
 
     // Streets 6 to 10 show the dusk repaint of the picture whose draws the original recorded.
@@ -51,7 +51,7 @@ export function withSceneryDraws(components) {
     return column;
   };
 
-  streetRun.holdAtStreetEnd = () => {
+  stage.holdAtStreetEnd = () => {
     if (cues) {
       const column = camera.worldColumn;
 
@@ -77,7 +77,7 @@ export function withSceneryDraws(components) {
     holdAtStreetEnd();
   };
 
-  streetRun.sceneryDrawsRestored = true;
+  stage.sceneryDrawsRestored = true;
 
   return components;
 }

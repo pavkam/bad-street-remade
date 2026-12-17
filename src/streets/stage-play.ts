@@ -157,14 +157,14 @@ export class StagePlay {
   /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
   private async setUpStageScene(street: Street): Promise<FlowStep> {
     this.game.beginScreen();
-    const entryColumn = this.game.streetRun.enterStreet(street);
+    const entryColumn = this.game.stage.enterStreet(street);
 
     this.game.stage.advanceEncounters();
     this.advanceActors();
     const firstPlayableColumn = this.game.camera.beginPrefill(entryColumn);
 
     do {
-      this.game.streetRun.holdAtStreetEnd();
+      this.game.stage.holdAtStreetEnd();
 
       if (
         (await this.game.waitFrames(1)) === 'to-menu' ||
@@ -299,7 +299,7 @@ export class StagePlay {
       this.game.hud.showActivePlayerScore();
     }
 
-    this.game.streetRun.holdAtStreetEnd();
+    this.game.stage.holdAtStreetEnd();
     const { player } = this.game.slots;
 
     this.game.camera.followPlayer(player.x);

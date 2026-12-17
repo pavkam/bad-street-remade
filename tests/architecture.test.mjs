@@ -65,7 +65,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     assert.ok(inputs.includes(`src/streets/street-${name}.ts`));
   }
 
-  const stages = readFileSync('src/streets/stage.ts', 'utf8');
+  const stages = readFileSync('src/streets/street.ts', 'utf8');
 
   assert.doesNotMatch(
     stages,
@@ -118,7 +118,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     /ScriptResponse|ScriptDecision|currentStep/,
   );
   assert.doesNotMatch(
-    readFileSync('src/streets/encounter.ts', 'utf8'),
+    readFileSync('src/streets/street.ts', 'utf8'),
     /LevelStep|private perform|export function spawn/,
   );
 
