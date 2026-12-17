@@ -1,7 +1,4 @@
 import * as shippedSounds from '../../../dist/sounds/index.js';
-import { unusedOctaveSweep } from '../../audio-cues/unreachable-cues/unused-octave-sweep.mjs';
-import { unusedRisingSlide } from '../../audio-cues/unreachable-cues/unused-rising-slide.mjs';
-import { unusedSustainedFifth } from '../../audio-cues/unreachable-cues/unused-sustained-fifth.mjs';
 import { CUE_PRIORITIES } from './cue-priorities.mjs';
 
 // The numbers the recordings hold for sound cues (their selectors). The game's sounds have neither a number nor
@@ -51,7 +48,7 @@ export function nameSounds(exported) {
   }
 }
 
-nameSounds({ ...shippedSounds, unusedOctaveSweep, unusedRisingSlide, unusedSustainedFifth });
+nameSounds(shippedSounds);
 
 /** The recorded name of a sound; undefined for one the recordings do not have. */
 export function nameOfSound(sound) {

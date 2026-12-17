@@ -23,6 +23,9 @@ export async function soundsOf(root) {
       (name) => import(new URL(`../audio-cues/unreachable-cues/${name}.mjs`, import.meta.url)),
     ),
   );
+
+  unreachable.forEach(nameSounds);
+
   const all = [shipped, ...unreachable].flatMap((exported) => Object.values(exported));
   const sounds = RECORDED_CUES.map((name) => all.find((sound) => nameOfSound(sound) === name));
   const missing = RECORDED_CUES.filter((name, cue) => name !== 'silence' && !sounds[cue]);
