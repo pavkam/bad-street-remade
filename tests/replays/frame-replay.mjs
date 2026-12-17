@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
+import { BUNDLED_ARTWORK } from '../../dist/rendering/artwork.js';
 import { Game } from '../../dist/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { pendingKeys } from '../adapters/engine-views.mjs';
@@ -37,7 +37,7 @@ export async function replayFrames(kase, random) {
   let staged = false;
 
   const game = new Game(
-    { artwork: ORIGINAL_ARTWORK },
+    { artwork: BUNDLED_ARTWORK },
     {
       randomInteger(limit) {
         const [bound, value] =
