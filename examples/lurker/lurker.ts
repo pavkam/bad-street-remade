@@ -3,7 +3,8 @@
 // pounces when close, shrugs off a first blow and falls to a second, and burrows away when its time
 // is up. Its pictures are copies of shipped ones under new names (examples/lurker/pictures). The
 // street it appears in is street.ts; page.ts plays both in a page of their own.
-import { type ActionSelection, Impact, SpawnBehavior } from 'badstr/units/action.js';
+import { type ActionSelection, SpawnBehavior } from 'badstr/units/action.js';
+import { Impact } from 'badstr/combat/impact.js';
 import type { ActorSequence, Starts } from 'badstr/units/actor.js';
 import { ActorSize } from 'badstr/units/actor-size.js';
 import { Fighter } from 'badstr/units/enemies/fighter.js';

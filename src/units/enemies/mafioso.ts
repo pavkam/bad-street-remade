@@ -1,17 +1,19 @@
+import type { BlowPrice } from '../../combat/index.js';
 import { mafiosoBlade } from '../projectiles/mafioso-blade.js';
 import { ActorKind } from '../kinds.js';
 import { Facing } from '../facing.js';
 import { Interruption } from '../slots.js';
 import { mafiosoMiddleStrike } from '../../sounds/mafioso-middle-strike.js';
 import { mafiosoOuterStrike } from '../../sounds/mafioso-outer-strike.js';
-import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
+import { type ActionSelection, SpawnBehavior } from '../action.js';
+import { ActorSignal } from '../../combat/signal.js';
+import { Impact } from '../../combat/impact.js';
 import type { ActorSequence, BehaviorFactory, Starts } from '../actor.js';
-import { type BlowPrice, payBlow } from './reactions/knockback.js';
 import { standardWalk } from './walks.js';
 import { sheet as playerSheet } from '../player/poses.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
-import { hit, InteractionId } from '../interactions.js';
+import { hit, InteractionId } from '../../combat/hits.js';
 import { Band } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { type Pose, poseSheet } from '../shared/pose-sheet.js';
@@ -117,7 +119,7 @@ class MafiosoActor extends Fighter {
       create: () => this.refreshInput(),
     });
     this.face('attacker');
-    payBlow(this, STAGGER);
+    this.payBlow(STAGGER);
     this.alignPartnerAnchor(playerSheet.poses.StrikeExtended);
     yield this.presentFrame(step(poses.KnifeLow, { ground: true }));
     yield* this.playSteps([

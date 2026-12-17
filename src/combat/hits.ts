@@ -1,4 +1,4 @@
-import { Impact } from './action.js';
+import { Impact } from './impact.js';
 
 /**
  * Hit definitions, named by the move that delivers them. The first thirteen are the player's hits

@@ -1,10 +1,12 @@
 import { ActorKind } from '../kinds.js';
 import { Interruption } from '../slots.js';
-import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
+import { type ActionSelection, SpawnBehavior } from '../action.js';
+import { ActorSignal } from '../../combat/signal.js';
+import { Impact } from '../../combat/impact.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
-import { hit, InteractionId } from '../interactions.js';
+import { hit, InteractionId } from '../../combat/hits.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';

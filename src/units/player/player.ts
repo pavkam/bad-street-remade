@@ -1,6 +1,8 @@
 import { ButtonSet } from '../controls.js';
 import { Facing } from '../facing.js';
-import { type ActionIdentity, type ActionSelection, ActorSignal, Impact, sameIdentity, SpawnBehavior } from '../action.js';
+import { type ActionIdentity, type ActionSelection, sameIdentity, SpawnBehavior } from '../action.js';
+import { ActorSignal } from '../../combat/signal.js';
+import { Impact } from '../../combat/impact.js';
 import { Actor, type ActorSequence } from '../actor.js';
 import { combinationStrike, extendedStrike, forwardStrike, forwardThrow, heldLinkedStrike, jumpKick, liftStrike, raisedStrike, repeatedStrike, risingStrike, turningStrike } from './attacks.js';
 import { heldCrouch, idle, runningJump, standingJump, walkWhileHeld } from './movement.js';
@@ -13,7 +15,7 @@ import {
 } from './reactions.js';
 import { enemy } from '../declaration.js';
 import { enterFacingRightAt } from '../entry.js';
-import { hit, InteractionId } from '../interactions.js';
+import { hit, InteractionId } from '../../combat/hits.js';
 import { ActorKind } from '../kinds.js';
 import { GameParameters } from '../../parameters.js';
 import { ActorSize } from '../actor-size.js';

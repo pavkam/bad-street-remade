@@ -2,7 +2,7 @@
 // compiles only because every line marked `@ts-expect-error` is one (`npm run check`).
 import { Fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
-import { Impact } from 'badstr/units/action.js';
+import { Impact } from 'badstr/combat/impact.js';
 
 /** Reads a value, so that the name it came from has to exist. */
 const used = (_value: unknown): void => undefined;

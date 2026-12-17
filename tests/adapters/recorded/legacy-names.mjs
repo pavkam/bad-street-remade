@@ -13,7 +13,7 @@ import { RECORDED_HITS } from './hit-numbers.mjs';
 export async function removedMoves() {
   const { step } = await import('../../../dist/units/shared/frames.js');
   const { actorPoses } = await import('../../../dist/units/families.js');
-  const { InteractionId } = await import('../../../dist/units/interactions.js');
+  const { InteractionId } = await import('../../../dist/combat/hits.js');
   const poses = actorPoses[ActorKind.Player].poses;
   const settle = step(poses.Ready, { ground: true, stop: true });
 

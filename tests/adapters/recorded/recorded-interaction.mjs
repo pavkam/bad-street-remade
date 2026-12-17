@@ -1,11 +1,11 @@
 // The original kept two scratch bytes beside the entity table: the edges of the hurt extent the last
 // hit test looked at, and (the far one) the last facing comparison. Its code reads them only in the
 // routines that write them, so the game keeps no such fields; the pins and recordings still hold
-// them, so this shadows them from the same results: after a hit test, the hurt extent the geometry
+// them, so this shadows them from the same results: after a hit test, the hurt extent `Reach`
 // states; after a facing towards the partner, the comparison face() makes (a comparison origin
 // of 390 and a bearing of 66 world units, as units/actor.ts).
 import { Actor } from '../../../dist/units/actor.js';
-import { Geometry } from '../../../dist/units/geometry.js';
+import { Reach } from '../../../dist/combat/reach.js';
 import { Facing } from '../../../dist/units/facing.js';
 import { worldCoordinate } from '../../../dist/units/world.js';
 import { recordedInteraction } from './projected.mjs';
@@ -25,9 +25,9 @@ function shadowOf(pool) {
   return shadow;
 }
 
-const hitTest = Geometry.prototype.reachesAcross;
+const hitTest = Reach.prototype.reachesAcross;
 
-Geometry.prototype.reachesAcross = function (entity, candidate, reach) {
+Reach.prototype.reachesAcross = function (entity, candidate, reach) {
   const result = hitTest.call(this, entity, candidate, reach);
   const extent = this.hurtExtentOf(candidate);
   const shadow = shadowOf(this.slots);

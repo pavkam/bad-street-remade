@@ -128,7 +128,7 @@ function lcg(seed) {
 }
 
 /** Where a build may keep the modules of its fighters, the newest place first. */
-const UNIT_FOLDERS = ['units/projectiles', 'units', 'actors'];
+const UNIT_FOLDERS = ['units/projectiles', 'units', 'actors', 'combat'];
 
 /** The unit factors of the build being run (see --new-unit): field name to its factor. */
 let unitFactors = new Map();
@@ -341,8 +341,14 @@ async function load(directory) {
       spawnPresets.SpawnPreset ??
       (await here('tests/adapters/recorded/kind-numbers.mjs')).SpawnPreset,
     // The guard impact no hit delivers is left out where a build still has it, so the draws index the same list.
-    impacts: valuesByName(action.Impact, ['Guard']),
-    signals: valuesByName(action.ActorSignal),
+    // Impacts and signals moved out of the actions into src/combat on 2026-12-17.
+    impacts: valuesByName(
+      (await unitModule(root, 'impact.js').catch(() => action)).Impact,
+      ['Guard'],
+    ),
+    signals: valuesByName(
+      (await unitModule(root, 'signal.js').catch(() => action)).ActorSignal,
+    ),
     behaviors: Object.values(action.SpawnBehavior),
     // The shipped list moved from its own module into the game's on 2026-12-17.
     streets: components.SHIPPED_STREETS ?? streets.ORIGINAL_STREETS,

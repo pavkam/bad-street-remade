@@ -1,3 +1,4 @@
+import { CombatEngine } from './combat/engine.js';
 import { type GameClock, type RandomInteger, randomInteger } from './utils.js';
 import type { Bitmap } from './rendering/drawing.js';
 import { Screen } from './rendering/screen.js';
@@ -103,6 +104,8 @@ export class Game {
   readonly keyboard: GameKeyboard;
   readonly motion: SlotMotion;
   readonly geometry: Geometry;
+  /** How the units fight each other. */
+  readonly combat: CombatEngine;
   /** The tables the actor families make, and the values actors of a kind share; see Cast. */
   readonly cast: Cast;
   readonly actors: ActorRoster;
@@ -112,7 +115,6 @@ export class Game {
   readonly spawner: ActorSpawner;
   readonly slots: Slots;
   readonly camera = new Camera();
-  /** The run along the street: entering it, its update each frame, its end. */
   /** Whether the next frame shakes. */
   readonly response = new HitResponse();
   /** The street the screen shows behind everything else, if any. */
@@ -211,7 +213,15 @@ export class Game {
     // other actors through its context, which holds the roster, so the roster gets the context last:
     // the one cycle that is real.
     this.actors = new ActorRoster({ slots, actorClasses: this.cast.actorClasses });
-    this.geometry = new Geometry(slots, this.actors);
+    this.geometry = new Geometry();
+    this.combat = new CombatEngine({
+      slots,
+      unitIn: (slot) => this.actors.of(slot),
+      hits: this.cast.interactions,
+      onStruck: (struck) => {
+        this.hud.gauges.opponent = struck;
+      },
+    });
     this.spawner = new ActorSpawner(slots, this.actors, this.cast.roles);
     this.actionFrames = new ActorScheduler(
       this.withSession({ actors: this.actors, slots, spawner: this.spawner, play: this.play }),
@@ -219,20 +229,17 @@ export class Game {
     this.actorContext = this.withSession({
       roles: this.cast.roles,
       sheets: this.cast.sheets,
-      interactions: this.cast.interactions,
       spawns: this.cast.spawns,
       slots,
       shared: this.cast.shared,
       actors: this.actors,
       spawner: this.spawner,
       geometry: this.geometry,
+      combat: this.combat,
       audio: this.audio,
       purse: this.purse,
       play: this.play,
       controls: this.controls,
-      onStruck: (struck) => {
-        this.hud.gauges.opponent = struck;
-      },
       response: this.response,
       randomInteger: this.randomInteger,
     });

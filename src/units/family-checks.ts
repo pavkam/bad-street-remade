@@ -4,7 +4,7 @@ import { RULE_GRID_UNITS } from './world.js';
 import { SIZE_MEASURES } from './actor-size.js';
 import { Fighter } from './enemies/fighter.js';
 import type { Pose } from './shared/pose-sheet.js';
-import type { InteractionId } from './interactions.js';
+import type { InteractionId } from '../combat/hits.js';
 import { type ActorFamily, actorPoses, type FamilyKind, spriteFiles } from './families.js';
 import { type ActorSheets, sheetsOf } from './cast.js';
 

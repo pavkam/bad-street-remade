@@ -4,8 +4,8 @@
 // the game does not have: their definitions are here.
 import { FAMILIES } from '../../../dist/units/families.js';
 import { interactionsOf } from '../../../dist/units/cast.js';
-import { Impact } from '../../../dist/units/action.js';
-import { InteractionId } from '../../../dist/units/interactions.js';
+import { Impact } from '../../../dist/combat/impact.js';
+import { InteractionId } from '../../../dist/combat/hits.js';
 
 export const RECORDED_HITS = [
   InteractionId.Knockdown,

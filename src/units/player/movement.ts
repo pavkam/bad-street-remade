@@ -1,9 +1,10 @@
 import { GameParameters } from '../../parameters.js';
 import { ActorDirection, Facing } from '../facing.js';
-import { HoldState } from '../slots.js';
+import { HoldState } from '../../combat/hold.js';
 import { jump } from '../../sounds/jump.js';
 import { landing } from '../../sounds/landing.js';
-import { ActorSignal, sameIdentity } from '../action.js';
+import { ActorSignal } from '../../combat/signal.js';
+import { sameIdentity } from '../action.js';
 import type { ActorFrame, ActorMotion, ActorSequence } from '../actor.js';
 import { hop, motionOptions, step } from '../shared/frames.js';
 import type { PlayerActor } from './player.js';

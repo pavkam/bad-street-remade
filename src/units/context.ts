@@ -1,3 +1,4 @@
+import type { Combat } from '../combat/index.js';
 import type { ActorSpawn } from './entry.js';
 import type { SoundSystem } from '../audio/index.js';
 import type { GameSound } from '../sounds/game-sound.js';
@@ -5,7 +6,7 @@ import type { Facing } from './facing.js';
 import type { ActorSpawner } from './spawner.js';
 import type { ActorKind } from './kinds.js';
 import type { Geometry } from './geometry.js';
-import type { Slot, Slots } from './slots.js';
+import type { Slots } from './slots.js';
 import type { RandomInteger } from '../utils.js';
 import type { HitResponse } from './hit-response.js';
 import type { Controls } from './controls.js';
@@ -13,7 +14,6 @@ import type { Street } from '../streets/street.js';
 import type { ActorRoster } from './roster.js';
 import type { PurseBonus } from './enemies/granny.js';
 import type { ActorSheets, RoleDefinition } from './cast.js';
-import type { InteractionDefinition, InteractionId } from './interactions.js';
 
 /**
  * What actors of one kind share, one value for all of them, as in the original (which held each
@@ -50,8 +50,6 @@ export interface ActorContext {
   readonly roles: Readonly<Record<ActorKind, RoleDefinition>>;
   /** The pose sheet of every kind, and which kind each pose belongs to. */
   readonly sheets: ActorSheets;
-  /** Hit reach, by interaction id. */
-  readonly interactions: Readonly<Record<InteractionId, InteractionDefinition>>;
   /** The spawn of every thing an actor throws, by its kind (and of the enemies, by their entries). */
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
   /** The five slots. */
@@ -62,10 +60,12 @@ export interface ActorContext {
   readonly actors: Pick<ActorRoster, 'create' | 'get' | 'of'>;
   /** Spawning, changing an actor's size and taking an actor out of the street's room. */
   readonly spawner: Pick<ActorSpawner, 'spawn' | 'leaveRoom' | 'changeSize'>;
-  /** Anchors, frames and finding the actor an interaction reaches. */
+  /** What strikes, warns and pays: how the units fight each other. */
+  readonly combat: Combat;
+  /** Where an actor's anchors are, and whether the player stands on the floor. */
   readonly geometry: Pick<
     Geometry,
-    'findStruck' | 'measureFarAnchor' | 'measureNearAnchor' | 'updateFloorStanding'
+    'measureFarAnchor' | 'measureNearAnchor' | 'updateFloorStanding'
   >;
   /** What plays the actors' sounds (see `Actor.sound`). */
   readonly audio: Pick<SoundSystem<GameSound>, 'playEffect' | 'stopEffect' | 'playing'>;
@@ -75,8 +75,6 @@ export interface ActorContext {
   readonly play: ActorPlay;
   /** The buttons the player's actor reads: the keyboard's, or the demo player's. */
   readonly controls: Controls;
-  /** An actor struck this one: whoever shows the opponent follows it. */
-  readonly onStruck: (struck: Slot) => void;
   /** The shake of the next frame, which a blow asks for. */
   readonly response: HitResponse;
   /** The game's random source (injectable in tests). */

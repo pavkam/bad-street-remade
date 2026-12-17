@@ -1,5 +1,5 @@
 import { ActorSize } from '../actor-size.js';
-import type { Impact } from '../action.js';
+import type { Impact } from '../../combat/impact.js';
 
 /**
  * What an enemy is like, apart from its pictures and its moves. An enemy states only what differs from

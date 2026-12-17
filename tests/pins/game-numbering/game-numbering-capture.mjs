@@ -4,7 +4,7 @@
 import { createHash } from 'node:crypto';
 import { FAMILIES } from '../../../dist/units/families.js';
 import { rolesOf } from '../../../dist/units/cast.js';
-import { InteractionId } from '../../../dist/units/interactions.js';
+import { InteractionId } from '../../../dist/combat/hits.js';
 import { actorSpawns } from '../../adapters/shipped.mjs';
 import { impactNumber } from '../../adapters/recorded/event-numbers.mjs';
 import { RECORDED_INTERACTIONS } from '../../adapters/recorded/hit-numbers.mjs';

@@ -1,16 +1,9 @@
 import type { ActorContext } from './context.js';
 import { Interruption, type Slot } from './slots.js';
 import type { ActorFrame, ActorSequence, BehaviorFactory } from './actor.js';
-import {
-  type ActionSelection,
-  type ActorBehavior,
-  type ActorControl,
-  type ActorSignal,
-  createActorControl,
-  type Impact,
-  type RequestPolicy,
-  type SpawnBehavior,
-} from './action.js';
+import { type ActionSelection, type ActorBehavior, type ActorControl, createActorControl, type RequestPolicy, type SpawnBehavior } from './action.js';
+import { type ActorSignal } from '../combat/signal.js';
+import { type Impact } from '../combat/impact.js';
 
 export interface ActorServices {
   leaveRoom(actor: Slot): void;

@@ -36,7 +36,7 @@ function byteExtent(x, mirrored, anchor, near, far) {
   return [(origin + near) & BYTE, (origin + far) & BYTE];
 }
 
-// The game's form (units/geometry.ts horizontalExtent): signed world units, wrapped at the world.
+// The game's form (combat/reach.ts horizontalExtent): signed world units, wrapped at the world.
 function unitExtent(x, mirrored, anchor, near, far) {
   let origin = worldCoordinate(x + MARGIN_UNITS);
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact } from '../dist/units/action.js';
+import { Impact } from '../dist/combat/impact.js';
 import { FAMILIES } from '../dist/units/families.js';
 import { Game } from '../dist/game.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';

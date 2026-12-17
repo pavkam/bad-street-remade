@@ -1,11 +1,12 @@
 import { karateHands } from '../projectiles/karate-hands.js';
 import { ActorKind } from '../kinds.js';
 import { Interruption, partnerOf } from '../slots.js';
-import { Impact, SpawnBehavior } from '../action.js';
+import { Impact } from '../../combat/impact.js';
+import { SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
-import { hit, InteractionId } from '../interactions.js';
+import { hit, InteractionId } from '../../combat/hits.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { type Pose, poseSheet } from '../shared/pose-sheet.js';

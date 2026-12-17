@@ -4,14 +4,15 @@ import { headingOf } from '../facing.js';
 import { Interruption, partnerOf } from '../slots.js';
 import type { GameSound } from '../../sounds/game-sound.js';
 import type { ActionSelection } from '../action.js';
-import { Actor, type ActorFrame, type ActorInteraction, type ActorSequence } from '../actor.js';
-import { InteractionId } from '../interactions.js';
+import { Actor, type ActorFrame, type ActorSequence } from '../actor.js';
+import { type Strike } from '../../combat/index.js';
+import { InteractionId } from '../../combat/hits.js';
 import { step } from '../shared/frames.js';
 
 /** What a straight projectile does: its picture and speed each update, what it hits and the sounds it makes. */
 interface ProjectileMove {
   readonly flight: ActorFrame;
-  readonly hit: ActorInteraction;
+  readonly hit: Strike;
   readonly hitSound?: GameSound;
   readonly expirySound?: GameSound;
 }

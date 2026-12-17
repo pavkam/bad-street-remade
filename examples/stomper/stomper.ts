@@ -3,7 +3,7 @@
 import type { ActorSequence } from 'badstr/units/actor.js';
 import { Fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
-import { Impact } from 'badstr/units/action.js';
+import { Impact } from 'badstr/combat/impact.js';
 import { step } from 'badstr/units/shared/frames.js';
 import type { GameSound } from 'badstr/sounds/game-sound.js';
 import { jump } from 'badstr/sounds/jump.js';

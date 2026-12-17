@@ -4,12 +4,7 @@ import { Facing } from './facing.js';
 import type { ActorContext, SharedValues } from './context.js';
 import type { ActorSpawn } from './entry.js';
 import type { ActorFamily } from './families.js';
-import {
-  type HitDefinition,
-  type InteractionDefinition,
-  type InteractionId,
-  interactionTable,
-} from './interactions.js';
+import { type HitDefinition, type InteractionDefinition, type InteractionId, interactionTable } from '../combat/hits.js';
 import type { ActorKind } from './kinds.js';
 import type { ActorClasses } from './roster.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
@@ -26,7 +21,8 @@ export class Cast {
   readonly actorClasses: ActorClasses;
   readonly roles: ActorContext['roles'];
   readonly sheets: ActorContext['sheets'];
-  readonly interactions: ActorContext['interactions'];
+  /** What every hit reaches and does, by name. */
+  readonly interactions: Readonly<Record<InteractionId, InteractionDefinition>>;
   /** The values that actors of one kind share, as a game starts. */
   readonly shared: SharedValues = {
     armsKeepSwinging: false,
