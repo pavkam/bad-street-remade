@@ -11,7 +11,7 @@ import { motorcyclist } from '../dist/units/enemies/motorcyclist.js';
 import { basketBaller } from '../dist/units/enemies/basket-baller.js';
 import { SIZE_MEASURES } from '../dist/units/unit-size.js';
 import { checkStreetArtwork, checkStreetEntry } from '../tools/gates/artwork-check.mjs';
-import { SHIPPED_STREETS } from '../dist/game.js';
+import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 
 // The development-time artwork and entity-slot check (tools/gates/artwork-check.mjs). It changes
 // nothing in play; these tests pin what it reports for the shipped streets and for small authored ones.

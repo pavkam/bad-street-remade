@@ -6,7 +6,7 @@ import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { trackCompletion } from '../../adapters/stage-completion.mjs';
-import { Game } from '../../../dist/game.js';
+import { Game } from '../../../dist/game/game.js';
 import { UnitKind } from '../../../dist/units/kinds.js';
 import {
   additionOf,

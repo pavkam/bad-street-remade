@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { SoundPriority } from '../dist/units/sound-priority.js';
 import {
   extraLife,

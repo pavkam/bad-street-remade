@@ -1,7 +1,7 @@
 import { beginAction } from '../dist/units/action-cycle.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { MotionFrames } from '../dist/units/facing.js';
 import { SpawnBehavior } from '../dist/units/action.js';

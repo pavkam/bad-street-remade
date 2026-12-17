@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { decodePicture } from '../../dist/rendering/presenter.js';
-import { Game } from '../../dist/game.js';
+import { Game } from '../../dist/game/game.js';
 import { BUNDLED_ARTWORK } from '../../dist/rendering/artwork.js';
 import { impact } from '../../dist/sounds/impact.js';
-import { testHost } from '../../dist/testing.js';
+import { testHost } from '../../dist/testing/test-host.js';
 import { seededRandom } from './seeded-random.mjs';
 
 /** What a page's canvas holds, as readFrame (page.mjs) reads it. */

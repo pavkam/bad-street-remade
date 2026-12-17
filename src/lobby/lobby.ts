@@ -1,4 +1,4 @@
-import type { Game } from '../game.js';
+import type { Game } from '../game/game.js';
 import { GameParameters } from '../parameters.js';
 import type { Bitmap } from '../rendering/drawing.js';
 import type { Session } from '../session/index.js';

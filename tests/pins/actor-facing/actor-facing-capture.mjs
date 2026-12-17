@@ -5,7 +5,7 @@ import {
   setInteractionFar,
 } from '../../adapters/recorded/recorded-interaction.mjs';
 import { createHash } from 'node:crypto';
-import { Game } from '../../../dist/game.js';
+import { Game } from '../../../dist/game/game.js';
 import { Facing, UnitDirection } from '../../../dist/units/facing.js';
 import { SpawnPreset } from '../../adapters/recorded/kind-numbers.mjs';
 

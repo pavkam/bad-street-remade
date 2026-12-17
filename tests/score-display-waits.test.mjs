@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { scoreOf, setScore, useMode } from './adapters/session-probe.mjs';
 import { ORIGINAL_ARTWORK } from './adapters/original-artwork.mjs';

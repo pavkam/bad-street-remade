@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { STREET_CUES } from './adapters/recorded/dos-street-cues.mjs';
 import { originalPictureOf } from './adapters/original-artwork.mjs';
-import { SHIPPED_STREETS } from '../dist/game.js';
+import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 
 // The scenery checks are written as streets of checkpoints (src/world/street-cues.ts) and the
 // columns are stated by each street (src/streets/street-*.ts). This digest was taken of the plain

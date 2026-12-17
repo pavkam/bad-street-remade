@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game.js';
-import { testHost } from '../dist/testing.js';
+import { Game } from '../dist/game/game.js';
+import { testHost } from '../dist/testing/test-host.js';
 import { STAND_IN_ARTWORK } from './adapters/stand-in-artwork.mjs';
 
 /** Ends the name of a ranked score with one key, held; how many frames the table then stays up. */

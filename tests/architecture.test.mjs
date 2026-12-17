@@ -44,7 +44,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     relative('.', resolve('dist', source)).replaceAll('\\', '/'),
   );
 
-  assert.ok(inputs.includes('src/game.ts'));
+  assert.ok(inputs.includes('src/game/game.ts'));
   assert.ok(inputs.includes('src/rendering/panorama.ts'));
   assert.ok(inputs.some((source) => source.endsWith('assets/graphics/panoramas/street-1.png')));
   assert.ok(inputs.every((source) => !source.includes('assets/graphics/city/')));
@@ -147,6 +147,9 @@ test('production functions and browser dependencies contain no CPU execution sca
   }
 
   for (const stale of [
+    'src/game.ts',
+    'src/page.ts',
+    'src/testing.ts',
     'src/browser.ts',
     'src/browser',
     'src/formats',

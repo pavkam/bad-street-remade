@@ -1,4 +1,4 @@
-import { SHIPPED_STREETS } from '../../dist/game.js';
+import { SHIPPED_STREETS } from '../../dist/streets/shipped-streets.js';
 
 /**
  * The ten streets of the original, whatever else the shipped list holds. The pins that say what the

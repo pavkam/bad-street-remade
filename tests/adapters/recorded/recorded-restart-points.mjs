@@ -1,4 +1,5 @@
-import { Game, SHIPPED_STREETS } from '../../../dist/game.js';
+import { Game } from '../../../dist/game/game.js';
+import { SHIPPED_STREETS } from '../../../dist/streets/shipped-streets.js';
 import { Street } from '../../../dist/streets/street.js';
 
 // The pins of the stage clock set a street's checkpoint to 0 up to 7, beyond the restart points it

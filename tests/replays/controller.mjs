@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
-import { Game } from '../../dist/game.js';
+import { Game } from '../../dist/game/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
 import { withFrozenStageCard } from '../adapters/recorded/frozen-stage-card.mjs';

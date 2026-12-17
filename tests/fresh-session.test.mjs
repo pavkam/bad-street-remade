@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { TitleMenu } from '../dist/lobby/menu.js';
 import { recordedStreetOf, scoreOf } from './adapters/session-probe.mjs';
 import { byteOfCompletion } from './adapters/stage-completion.mjs';

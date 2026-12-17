@@ -29,7 +29,7 @@ import { kindNumber, recordedNames, roleByte, SpawnPreset } from './recorded/kin
 import { UnitKind } from '../../dist/units/kinds.js';
 import { STRIDE } from '../../dist/units/enemies/walks.js';
 import { Idle } from '../../dist/units/player/actions/index.js';
-import { Game } from '../../dist/game.js';
+import { Game } from '../../dist/game/game.js';
 import { Interruption } from '../../dist/units/state.js';
 
 const RECORDED_SLOTS = {

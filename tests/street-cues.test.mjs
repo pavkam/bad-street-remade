@@ -4,7 +4,8 @@ import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Game, SHIPPED_STREETS } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
+import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 import { recordedStreet } from './adapters/recorded/recorded-streets.mjs';
 import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
 

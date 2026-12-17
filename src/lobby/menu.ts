@@ -1,5 +1,5 @@
 import { Screen } from '../rendering/screen.js';
-import type { Game } from '../game.js';
+import type { Game } from '../game/game.js';
 import type { Session } from '../session/index.js';
 import { line, type ScreenLine, textWidth } from '../rendering/font.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';

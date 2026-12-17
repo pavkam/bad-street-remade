@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
-import { testHost } from '../dist/testing.js';
+import { testHost } from '../dist/testing/test-host.js';
 import { maskOf } from './adapters/buttons.mjs';
 import { pendingKeys } from './adapters/engine-views.mjs';
 import { keyboardSteps, scanCodes } from './replays/keyboard-cases.mjs';

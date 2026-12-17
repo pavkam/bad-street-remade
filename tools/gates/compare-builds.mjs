@@ -345,11 +345,16 @@ async function load(directory) {
     // An older build keeps its presets in a file of their own.
     here('dist/entities/spawn-presets.js').catch(() => unitModule(root, 'kinds.js')),
     unitModule(root, 'action.js'),
-    here('dist/streets/original-streets.js').catch(() => ({})),
+    here('dist/streets/shipped-streets.js')
+      .catch(() => here('dist/streets/original-streets.js'))
+      .catch(() => ({})),
     here('tests/adapters/play-stage.mjs'),
     // The game's wiring moved into the page's module on 2026-12-17.
-    here('dist/game.js').then((game) =>
-      game.GameComponents || game.Game ? game : here('dist/components.js'),
+    // The game moved into a folder of its own later that day.
+    here('dist/game/game.js').catch(() =>
+      here('dist/game.js').then((game) =>
+        game.GameComponents || game.Game ? game : here('dist/components.js'),
+      ),
     ),
     unitModule(root, 'facing.js').catch(() => here('dist/entities/motion-rules.js')),
     // A build from before the buttons had a module has no set: it is handed the byte.
@@ -377,7 +382,7 @@ async function load(directory) {
     signals: valuesByName(signals.UnitSignal ?? signals.ActorSignal),
     behaviors: Object.values(action.SpawnBehavior),
     // The shipped list moved from its own module into the game's on 2026-12-17.
-    streets: components.SHIPPED_STREETS ?? streets.ORIGINAL_STREETS,
+    streets: streets.SHIPPED_STREETS ?? components.SHIPPED_STREETS ?? streets.ORIGINAL_STREETS,
     startCast: (options) => stageWithSlots(stage.startCast(options)),
     startStreet: (options) => stageWithSlots(stage.startStreet(options)),
     // One Game since 2026-12-17; before, GameComponents held the parts.

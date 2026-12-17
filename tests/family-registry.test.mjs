@@ -5,7 +5,7 @@ import { Impact } from '../dist/combat/impact.js';
 import { UNIT_CLASSES } from './adapters/shipped.mjs';
 import { FAMILIES } from '../dist/units/families.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { UnitSize } from '../dist/units/unit-size.js';
 

@@ -1,4 +1,5 @@
-import type { FlowStep, Game } from '../game.js';
+import type { FlowStep } from '../game/index.js';
+import type { Game } from '../game/game.js';
 
 /** The demo's score table checks for a key this many times before the demo restarts. */
 const EXIT_WAITS = 100;

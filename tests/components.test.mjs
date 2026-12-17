@@ -1,8 +1,8 @@
 import { maskOf } from './adapters/buttons.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from '../dist/game.js';
-import { testHost } from '../dist/testing.js';
+import { Game } from '../dist/game/game.js';
+import { testHost } from '../dist/testing/test-host.js';
 import { progressOf, setProgress, useMode } from './adapters/session-probe.mjs';
 import { pendingKeys } from './adapters/engine-views.mjs';
 

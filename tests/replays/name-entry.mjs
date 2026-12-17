@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { rowsWithSpare } from '../adapters/spare-row.mjs';
 import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
-import { Game } from '../../dist/game.js';
+import { Game } from '../../dist/game/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { replayClock } from './clock.mjs';
 import {

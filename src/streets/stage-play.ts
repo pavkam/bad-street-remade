@@ -1,11 +1,12 @@
 import type { Street } from './street.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
-import type { FlowStep, Game } from '../game.js';
+import type { FlowStep } from '../game/index.js';
+import type { Game } from '../game/game.js';
 import { UnitKind } from '../units/kinds.js';
 import { knockdown } from '../sounds/index.js';
 import { line, numberText, type ScreenLine } from '../rendering/font.js';
 import { STAGE_NUMBER_CELLS } from '../hud/player-panel.js';
-import { LEAVE_KEY } from '../parameters.js';
+import { LEAVE_KEY } from '../game/keys.js';
 
 /** The "STAGE n" message stays up this long. */
 export const START_MESSAGE_FRAMES = 25;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { progressOf, startGame } from './adapters/session-probe.mjs';
 
 // The original kept "a stage was passed" in both players' records and a hand-over copied the incoming

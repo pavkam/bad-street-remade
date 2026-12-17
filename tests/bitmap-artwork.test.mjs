@@ -2,7 +2,7 @@ import { UnitKind } from '../dist/units/kinds.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
 import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
@@ -140,9 +140,9 @@ test('the page and Node get the pictures the authored files hold, decoded when t
   assert.doesNotMatch(bundle, /data:image\/bmp/);
   assert.doesNotMatch(bundle, /decodeIndexedBitmap|Unsupported or damaged indexed bitmap/);
   assert.equal(existsSync('dist/assets'), false);
-  assert.doesNotMatch(readFileSync('src/game.ts', 'utf8'), /\bfetch\s*\(/);
+  assert.doesNotMatch(readFileSync('src/game/game.ts', 'utf8'), /\bfetch\s*\(/);
   assert.doesNotMatch(
-    readFileSync('src/game.ts', 'utf8'),
+    readFileSync('src/game/game.ts', 'utf8'),
     /spriteRows|fontTiles|SPRITE_FRAMES|rowWidths|atob|base64/,
   );
 });

@@ -7,7 +7,7 @@
 //   const stage = startCast({ families, cast: [{ preset: CHARGER_PRESET, x: 300 }] });
 //   stage.update(80);                                     // plays 80 updates
 import { useMode } from './session-probe.mjs';
-import { Game } from '../../dist/game.js';
+import { Game } from '../../dist/game/game.js';
 import { SLOT_COUNT } from '../../dist/streets/playfield/slots.js';
 import { SpawnPreset } from './recorded/kind-numbers.mjs';
 

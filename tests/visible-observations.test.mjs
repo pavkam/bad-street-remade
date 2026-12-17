@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { BrowserGame } from '../dist/page.js';
+import { BrowserGame } from '../dist/page/browser-game.js';
 import { replay } from './replays/controller.mjs';
 import { scenarios } from './replays/scenarios.mjs';
 

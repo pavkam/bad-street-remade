@@ -5,7 +5,7 @@ import { UnitKind } from '../../dist/units/kinds.js';
 import { SpawnBehavior } from '../../dist/units/action.js';
 import { roleByte } from './recorded/kind-numbers.mjs';
 import { spawnNumber } from './recorded/recorded-entity.mjs';
-import { Game } from '../../dist/game.js';
+import { Game } from '../../dist/game/game.js';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
   const game = new Game({ randomInteger: () => 0 });

@@ -14,7 +14,7 @@ const LAYOUT_PICTURES = [
   'poster-walls',
 ];
 
-import { SHIPPED_STREETS } from '../../../dist/game.js';
+import { SHIPPED_STREETS } from '../../../dist/streets/shipped-streets.js';
 import { Street } from '../../../dist/streets/street.js';
 
 /**
