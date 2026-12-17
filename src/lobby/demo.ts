@@ -1,7 +1,35 @@
 import { type ButtonName, ButtonSet } from '../keyboard.js';
 import { requiredAt } from '../utils.js';
 import type { BadstrGame, FlowStep, RandomInteger } from '../game.js';
-import { GameParameters } from '../parameters.js';
+
+/**
+ * The demo ends after this many polls (the same number as the menu's `IDLE_FRAMES_BEFORE_DEMO`: the
+ * original went on counting where the menu's count stopped).
+ */
+const DURATION_POLLS = 160;
+/**
+ * The table shown when the demo ends polls for a key too. Its countdown, already at zero, then
+ * reloads with this and runs down again, so a table left up ends the demo again after this many polls.
+ */
+const REPEAT_DURATION_POLLS = 255;
+/** The demo's score table checks for a key this many times before the demo restarts. */
+const EXIT_WAITS = 100;
+/**
+ * What the demo player does. A gesture holds its buttons for `polls` player-action polls (movement
+ * and animation can take several frames between them; a tap is one poll), and `weight` is how
+ * many of the equally likely draws pick it. The order of the gestures is below and matters: the
+ * enemies share the random source.
+ */
+const GESTURE_VALUES = {
+  walkRight: { polls: 7, weight: 3 },
+  walkLeft: { polls: 6, weight: 1 },
+  jump: { weight: 1 },
+  jumpForward: { weight: 1 },
+  duck: { polls: 6, weight: 1 },
+  upAttack: { weight: 4 },
+  forwardAttack: { weight: 2 },
+  backAttack: { weight: 3 },
+} as const;
 
 /** What the demo player does: the buttons it holds for a number of player-action polls. */
 interface Gesture {
@@ -31,15 +59,14 @@ const tap = (buttons: ButtonSet, { weight = 1 }: { weight?: number } = {}): Weig
   hold(buttons, { polls: 1, weight });
 
 const buttons = (...held: ButtonName[]): ButtonSet => ButtonSet.of(...held);
-const gestureValues = GameParameters.demo.gestures;
-const walkRight = hold(buttons('right'), gestureValues.walkRight);
-const walkLeft = hold(buttons('left'), gestureValues.walkLeft);
-const jump = tap(buttons('up'), gestureValues.jump);
-const jumpForward = tap(buttons('up', 'right'), gestureValues.jumpForward);
-const duck = hold(buttons('down'), gestureValues.duck);
-const upAttack = tap(buttons('up', 'attack'), gestureValues.upAttack);
-const forwardAttack = tap(buttons('right', 'attack'), gestureValues.forwardAttack);
-const backAttack = tap(buttons('left', 'attack'), gestureValues.backAttack);
+const walkRight = hold(buttons('right'), GESTURE_VALUES.walkRight);
+const walkLeft = hold(buttons('left'), GESTURE_VALUES.walkLeft);
+const jump = tap(buttons('up'), GESTURE_VALUES.jump);
+const jumpForward = tap(buttons('up', 'right'), GESTURE_VALUES.jumpForward);
+const duck = hold(buttons('down'), GESTURE_VALUES.duck);
+const upAttack = tap(buttons('up', 'attack'), GESTURE_VALUES.upAttack);
+const forwardAttack = tap(buttons('right', 'attack'), GESTURE_VALUES.forwardAttack);
+const backAttack = tap(buttons('left', 'attack'), GESTURE_VALUES.backAttack);
 
 /**
  * The gestures in a fixed order. One draw of `DRAWS.length` values picks the gesture: a gesture
@@ -102,7 +129,7 @@ export class Demo {
 
   /** The demo starts: it runs for its own length. */
   begin(): void {
-    this.pollsLeft = GameParameters.demo.durationPolls;
+    this.pollsLeft = DURATION_POLLS;
   }
 
   /**
@@ -134,7 +161,7 @@ export class Demo {
    */
   private timeIsUp(): boolean {
     if (this.pollsLeft === 0) {
-      this.pollsLeft = GameParameters.demo.repeatDurationPolls;
+      this.pollsLeft = REPEAT_DURATION_POLLS;
 
       return false;
     }
@@ -151,7 +178,7 @@ export class Demo {
       return;
     }
 
-    for (let remaining = GameParameters.demo.exitWaits; remaining > 0; remaining--) {
+    for (let remaining = EXIT_WAITS; remaining > 0; remaining--) {
       if ((await this.game.waitFrames(1)) === 'to-menu' || this.game.readFire()) {
         return;
       }

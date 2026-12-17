@@ -3,12 +3,24 @@
 import type { PlayerName, PlayerSession } from '../player-state.js';
 import { ActorSize, isSize } from '../actors/actor-size.js';
 import { along, type Font, numberText, type TextPlace } from '../rendering/font.js';
-import { GameParameters } from '../parameters.js';
 import type { Slot, Slots } from '../actors/slots.js';
 import type { HighScoreTable } from '../lobby/high-scores.js';
-import { copyPicture, fillLines, GLYPH_SIZE, TEXT_GRID } from '../rendering/drawing.js';
+import {
+  copyPicture,
+  fillLines,
+  GLYPH_SIZE,
+  SCREEN_COLOURS,
+  TEXT_GRID,
+} from '../rendering/drawing.js';
 import type { GameArtwork, Layer } from '../rendering/renderer.js';
 import type { Bitmap } from '../rendering/drawing.js';
+
+/** The clock flashes below this many seconds. */
+const LOW_TIME_SECONDS = 10;
+/** The clock flashes once every this many frames. */
+const LOW_TIME_FLASH_FRAMES = 3;
+/** The opponent panel waits this many frames before it looks for another opponent. */
+const OPPONENT_SEARCH_DELAY_FRAMES = 9;
 
 // The status panel has three rows: the timer and its labels in the middle of the screen, a player's
 // panel at each side. Rows: 0 is the turn marker and the clock, 1 the score and the stamina bars,
@@ -241,10 +253,7 @@ export class GameHud {
   }
 
   blinkLowTimeWarning(): void {
-    if (
-      this.game.session.isDemo ||
-      this.game.session.clock.secondsRemaining >= GameParameters.hud.lowTimeSeconds
-    ) {
+    if (this.game.session.isDemo || this.game.session.clock.secondsRemaining >= LOW_TIME_SECONDS) {
       return;
     }
 
@@ -254,7 +263,7 @@ export class GameHud {
       return;
     }
 
-    this.warningCountdown = GameParameters.hud.lowTimeFlashFrames - 1;
+    this.warningCountdown = LOW_TIME_FLASH_FRAMES - 1;
     this.clockDark = !this.clockDark;
   }
 
@@ -303,7 +312,7 @@ export class GameHud {
       }
 
       this.opponent = slot;
-      this.opponentCountdown = GameParameters.hud.opponentSearchDelayFrames;
+      this.opponentCountdown = OPPONENT_SEARCH_DELAY_FRAMES;
       break;
     }
   }
@@ -414,7 +423,7 @@ export class StatusPanel implements Layer {
     const text = (at: TextPlace, content: string, colour: number): void => {
       font.draw(picture, at, content, {
         foreground: colour,
-        background: GameParameters.colours.ground,
+        background: SCREEN_COLOURS.ground,
       });
     };
 
@@ -443,17 +452,17 @@ export class StatusPanel implements Layer {
       bar(along(first, hudLayout.stamina.segments), 'stamina-end');
     };
 
-    fillLines(picture, 0, PANEL_HEIGHT, GameParameters.colours.ground);
+    fillLines(picture, 0, PANEL_HEIGHT, SCREEN_COLOURS.ground);
 
     if (hud.labelsBuilt) {
       for (const label of hudLayout.labels) {
-        text(label.at, label.text, GameParameters.colours.text);
+        text(label.at, label.text, SCREEN_COLOURS.text);
       }
     }
 
     for (const [index, name] of PANEL_NAMES.entries()) {
       if (hud.panels[name].turnLabel) {
-        text(PANELS[name].turn, `${String(index + 1)}UP  S»`, GameParameters.colours.text);
+        text(PANELS[name].turn, `${String(index + 1)}UP  S»`, SCREEN_COLOURS.text);
       }
     }
 
@@ -463,7 +472,7 @@ export class StatusPanel implements Layer {
       text(
         along(PANELS[stagePanel].stageOnes, 1 - STAGE_NUMBER_CELLS),
         numberText(hud.stageNumber.number, STAGE_NUMBER_CELLS),
-        GameParameters.colours.highlight,
+        SCREEN_COLOURS.highlight,
       );
     }
 
@@ -471,7 +480,7 @@ export class StatusPanel implements Layer {
       const { score } = hud.panels[name];
 
       if (score !== undefined) {
-        text(PANELS[name].score, scoreText(score), GameParameters.colours.highlight);
+        text(PANELS[name].score, scoreText(score), SCREEN_COLOURS.highlight);
       }
     }
 
@@ -480,18 +489,18 @@ export class StatusPanel implements Layer {
       text(
         PANELS.second.turn,
         `${hud.leaderName.slice(0, INITIALS).padEnd(INITIALS)}    `,
-        GameParameters.colours.text,
+        SCREEN_COLOURS.text,
       );
     }
 
     if (hud.opponentGauge !== undefined) {
-      text(hudLayout.opponentLabel, 'ENEMY', GameParameters.colours.text);
+      text(hudLayout.opponentLabel, 'ENEMY', SCREEN_COLOURS.text);
     }
 
     text(
       hudLayout.timer.at,
       hud.clockText(),
-      hud.clockReading().dark ? GameParameters.colours.ground : GameParameters.colours.highlight,
+      hud.clockReading().dark ? SCREEN_COLOURS.ground : SCREEN_COLOURS.highlight,
     );
 
     for (const name of PANEL_NAMES) {

@@ -3,6 +3,21 @@ import type { ScorePlayer } from './audio/score-player.js';
 import { StageClock } from './streets/stage-clock.js';
 import { type Street, streetById } from './streets/street.js';
 
+/** The finished stage keeps running this long after its last opponent is gone. */
+const CLEAR_DELAY_FRAMES = 25;
+/** The seconds left are credited in this many rounds of ones, tens and hundreds. */
+const TIME_BONUS_ROUNDS = 10;
+/**
+ * Points on top of the tens addition after an extra life earned in a ones addition drew the lives
+ * bar. Approved departure: both players earn it (player two's original 7,300 and its stray digit are gone).
+ */
+const EXTRA_LIFE_POINTS = 5000;
+/** A score inside one of these bands (first and last points) earns a bonus life: 50,000 to 59,999 and 100,000 to 109,999. */
+const EXTRA_LIFE_BANDS = [
+  { first: 50_000, last: 59_999 },
+  { first: 100_000, last: 109_999 },
+] as const;
+
 /** The two players. Each has a panel at their side of the screen. */
 export type PlayerName = 'first' | 'second';
 
@@ -70,7 +85,7 @@ export class PlayerState {
   /** The street's last opponent is gone: the clear delay starts. */
   startClearing(): void {
     this.stage = 'clearing';
-    this.clearDelayLeft = GameParameters.stage.clearDelayFrames;
+    this.clearDelayLeft = CLEAR_DELAY_FRAMES;
   }
 
   /** One frame of the clear delay: it counts down to zero, and the frame after that finishes the street (true). */
@@ -109,11 +124,9 @@ export class PlayerState {
     this.score = (this.score + points) % SCORE_LIMIT;
   }
 
-  /** Whether the score is in one of the bands where a life is awarded (`GameParameters.player.extraLifeBands`). */
+  /** Whether the score is in one of the bands where a life is awarded. */
   inExtraLifeBand(): boolean {
-    return GameParameters.player.extraLifeBands.some(
-      ({ first, last }) => this.score >= first && this.score <= last,
-    );
+    return EXTRA_LIFE_BANDS.some(({ first, last }) => this.score >= first && this.score <= last);
   }
 
   /** Adds the points, and a life if they bring the score into an extra-life band; whether one was added. */
@@ -310,7 +323,7 @@ export class PlayerSession {
    *
    * A bonus life earned while the time bonus is counted does two things to the count: the rounds left
    * start again at the new number of lives, and if a ones addition earned it, the tens addition that
-   * follows is worth `timeBonus.extraLifePoints` more. Verified original behaviour (executable's
+   * follows is worth `EXTRA_LIFE_POINTS` more. Verified original behaviour (executable's
    * time-bonus loop; see tests/pins/time-bonus/time-bonus-cases.mjs), where both came from redrawing the
    * lives bar. Approved departure (Alex, 2026-12-16): in the original player two's extra points were
    * 7,300 and left a stray digit glyph in the score; both players get player one's 5,000.
@@ -321,7 +334,7 @@ export class PlayerSession {
     const hundreds = Math.floor(seconds / 100) % 10;
     const tens = Math.floor(seconds / 10) % 10;
     const ones = seconds % 10;
-    let roundsLeft: number = GameParameters.timeBonus.rounds;
+    let roundsLeft: number = TIME_BONUS_ROUNDS;
 
     /** One addition; the points it gives on top to a tens addition that follows. */
     const credit = (points: number): number => {
@@ -336,7 +349,7 @@ export class PlayerSession {
 
       roundsLeft = this.active.lives;
 
-      return GameParameters.timeBonus.extraLifePoints;
+      return EXTRA_LIFE_POINTS;
     };
 
     while (roundsLeft > 0) {

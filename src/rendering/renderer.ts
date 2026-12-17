@@ -1,6 +1,5 @@
-import { type Bitmap, createPicture, lineStart, PICTURE_SIZE } from './drawing.js';
+import { type Bitmap, createPicture, lineStart, PICTURE_SIZE, SCREEN_COLOURS } from './drawing.js';
 import type { Panoramas } from './panorama.js';
-import { GameParameters } from '../parameters.js';
 import { PANEL_HEIGHT } from '../hud/hud.js';
 import type { Font, ScreenLine } from './font.js';
 
@@ -88,7 +87,7 @@ export class TextLayer implements Layer {
     for (const { column, row, text, colour } of this.lines) {
       this.font.draw(picture, { column, row }, text, {
         foreground: colour,
-        background: GameParameters.colours.ground,
+        background: SCREEN_COLOURS.ground,
       });
     }
   }

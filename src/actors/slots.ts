@@ -3,10 +3,15 @@ import { ActorSize, SIZE_MEASURES, type Standing, standingOf } from './actor-siz
 import { ActorKind } from './kinds.js';
 import { ActorDirection, BoundaryMode, Facing, type MotionFrames } from './facing.js';
 import { requiredAt } from '../utils.js';
-import { GameParameters } from '../parameters.js';
 import { standingRow } from './landmarks.js';
 import type { InteractionDefinition } from './interactions.js';
 import type { Pose } from './shared/pose-sheet.js';
+
+/**
+ * The enemies' timers all step together, once every this many frames, so a spawn's `timeoutFrames`
+ * must be a multiple of it.
+ */
+export const TIMEOUT_STEP_FRAMES = 16;
 
 /** How many actors the street holds at once: the player and four others. */
 export const SLOT_COUNT = 5;
@@ -345,8 +350,8 @@ export class Slots {
 
   items: Slot[];
 
-  /** Frames left until the next timeout step (`GameParameters.enemies.timeoutStepFrames`). */
-  private timeoutPrescaler: number = GameParameters.enemies.timeoutStepFrames;
+  /** Frames left until the next timeout step (`TIMEOUT_STEP_FRAMES`). */
+  private timeoutPrescaler: number = TIMEOUT_STEP_FRAMES;
 
   /** The row an actor holding `standing` stands on: the street row less what its picture hangs above it, or the floor row. */
   groundRowOf(standing: Standing): number {
@@ -455,7 +460,7 @@ export class Slots {
       return;
     }
 
-    this.timeoutPrescaler = GameParameters.enemies.timeoutStepFrames;
+    this.timeoutPrescaler = TIMEOUT_STEP_FRAMES;
 
     for (const slot of this.enemies()) {
       const stepsLeft = slot.timeout.stepsLeft;

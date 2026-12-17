@@ -5,7 +5,7 @@ import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs'
 import { afterDeparture } from './pins/time-bonus/time-bonus-departures.mjs';
 import { nameTilesOf, scoreOf, setProgress, setScore } from './adapters/session-probe.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
-import { GameParameters } from '../dist/parameters.js';
+import { IDLE_FRAMES_BEFORE_DEMO } from '../dist/lobby/menu.js';
 
 test(`two-player deaths hand control back with independent remaining lives`, async () => {
   let stageEntries = 0;
@@ -113,7 +113,7 @@ for (const cause of ['countdown', 'death', 'key']) {
 
       // The menu is left idle: its next poll starts the demo.
       if (name === 'menu.ready' && !finished) {
-        game.lobby.menu.idleFrames = GameParameters.menu.idleFramesBeforeDemo - 1;
+        game.lobby.menu.idleFrames = IDLE_FRAMES_BEFORE_DEMO - 1;
       }
 
       if (name === 'stage.frame.after' && ++frames === 5) {

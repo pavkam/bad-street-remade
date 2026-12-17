@@ -7,13 +7,25 @@ import { GameParameters } from '../dist/parameters.js';
 // was read, so a number nobody has explained shows at once.
 const doc = readFileSync(new URL('../docs/evidence/original-numbers.md', import.meta.url), 'utf8');
 
-/** How the table writes a value: a colour (under `colours.`) as #rrggbb, any other as the code does. */
-function written(path, value) {
-  if (path.startsWith('colours.')) {
-    return `#${value.toString(16).padStart(6, '0')}`;
-  }
-
+/** How the table writes a value: as the code does. */
+function written(value) {
   return Array.isArray(value) ? JSON.stringify(value) : String(value);
+}
+
+/**
+ * The original column equals the code, or says what the original had (a value first, then why), or is
+ * `n/a` for a browser-only value, or the note says DIFFERS first.
+ */
+function assertOriginal(label, code, original, note) {
+  const same = original === '=' || original === code || original.startsWith(`${code} `);
+
+  if (original === 'n/a') {
+    assert.match(note, /^browser only/, `${label}: only browser-side values have no original`);
+  } else if (!same) {
+    assert.match(note, /^DIFFERS/, `${label}: original ${original} differs from the code ${code}`);
+  } else {
+    assert.doesNotMatch(note, /^DIFFERS/, label);
+  }
 }
 
 /** The leaves of the parameters: a number or an array of numbers, by dotted path. */
@@ -60,23 +72,15 @@ test('every game parameter has a row in docs/evidence/original-numbers.md, and n
 
 test('the code column is the value in the code', () => {
   for (const [path, value] of leaves(GameParameters)) {
-    assert.equal(rows.get(path)?.[1], written(path, value), path);
+    assert.equal(rows.get(path)?.[1], written(value), path);
   }
 });
 
 test('the original column equals the code, or the row says why it does not', () => {
   for (const [path, value] of leaves(GameParameters)) {
     const [, code, original, , note] = rows.get(path);
-    const same = original === '=' || original === code || original.startsWith(`${code} `);
 
-    if (original === 'n/a') {
-      assert.match(note, /^browser only/, `${path}: only browser-side values have no original`);
-    } else if (!same) {
-      assert.match(note, /^DIFFERS/, `${path}: original ${original} differs from the code ${code}`);
-    } else {
-      assert.doesNotMatch(note, /^DIFFERS/, `${path}`);
-    }
-
+    assertOriginal(path, code, original, note);
     assert.ok(value !== undefined);
   }
 });
@@ -84,7 +88,7 @@ test('the original column equals the code, or the row says why it does not', () 
 test('a number that stands beside its code is there with the value of its row', () => {
   const lines = besideCodeDoc.split('\n').filter((line) => line.startsWith('| `'));
 
-  assert.equal(lines.length, 47);
+  assert.equal(lines.length, 84);
 
   for (const line of lines) {
     const [where, code, original, , note] = line
@@ -103,7 +107,6 @@ test('a number that stands beside its code is there with the value of its row', 
       ),
       `${where} is ${code}`,
     );
-    assert.equal(original, '=', where);
-    assert.doesNotMatch(note, /^DIFFERS/, where);
+    assertOriginal(where, code, original, note);
   }
 });

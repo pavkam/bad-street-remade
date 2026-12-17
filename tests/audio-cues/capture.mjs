@@ -12,7 +12,7 @@ export async function cueRecorder(root) {
   installUnreachableCues(await module('audio/sound-cues.js'));
   const { BadstrGame } = await module('game.js');
   const { PlayerActor } = await module('actors/player/player.js');
-  const { GameParameters } = await module('parameters.js');
+  const { IMPACT_NOISE } = await module('audio/web-audio-speaker.js');
 
   return function replay(cue, length, actions = {}) {
     let tick = 0;
@@ -68,7 +68,7 @@ export async function cueRecorder(root) {
           if (game.components.audio.playNoiseBurst) {
             game.components.audio.playNoiseBurst(speaker);
           } else if (game.components.audio.soundEnabled) {
-            speaker.playNoise(GameParameters.audio.impact.milliseconds);
+            speaker.playNoise(IMPACT_NOISE.milliseconds);
           }
         } else {
           game.keyboard.press(action);

@@ -1,7 +1,13 @@
 import { STREET_COLUMN_UNITS } from '../streets/coordinates.js';
 import type { StreetCamera } from '../streets/street-camera.js';
-import { createPicture, fillLines, lineStart, PICTURE_SIZE, unitsToPicture } from './drawing.js';
-import { GameParameters } from '../parameters.js';
+import {
+  createPicture,
+  fillLines,
+  lineStart,
+  PICTURE_SIZE,
+  SCREEN_COLOURS,
+  unitsToPicture,
+} from './drawing.js';
 import { PANEL_HEIGHT } from '../hud/hud.js';
 import type { Bitmap } from '../rendering/drawing.js';
 import type { Layer } from './renderer.js';
@@ -105,7 +111,7 @@ export class StreetScenery implements Layer {
     const { entry } = this;
 
     if (entry === undefined) {
-      fillLines(picture, PANEL_HEIGHT, picture.height, GameParameters.colours.ground);
+      fillLines(picture, PANEL_HEIGHT, picture.height, SCREEN_COLOURS.ground);
     } else {
       if (!this.streetShown) {
         this.keepBackdrop(picture);

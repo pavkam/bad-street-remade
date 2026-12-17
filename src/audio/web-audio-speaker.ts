@@ -1,5 +1,20 @@
-import { GameParameters } from '../parameters.js';
 import type { GameSpeaker } from './speaker.js';
+
+/** The gain of the one output the tone and the noise share (1 is full scale). */
+const OUTPUT_VOLUME = 0.1;
+/** Sound below this frequency is filtered out of the output. */
+const HIGH_PASS_HERTZ = 80;
+
+/** The impact sound: a rough burst of short pulses of the speaker's cone, not smooth noise. */
+export const IMPACT_NOISE = {
+  /** How long it lasts (measured on the original's recordings). */
+  milliseconds: 80,
+  /** How many irregular pulses make it up. */
+  pulses: 75,
+  /** The shortest and the longest a pulse can be, before the burst is stretched to its length. */
+  shortestPulseMilliseconds: 0.05,
+  longestPulseMilliseconds: 1.85,
+} as const;
 
 /** The nodes of one running audio graph: a square-wave tone and noise bursts through one output. */
 interface AudioGraph {
@@ -30,9 +45,9 @@ export class WebAudioSpeaker implements GameSpeaker {
       this.graph = { context, oscillator, toneGain, outputGain };
       oscillator.type = 'square';
       toneGain.gain.value = 0;
-      outputGain.gain.value = GameParameters.audio.outputVolume;
+      outputGain.gain.value = OUTPUT_VOLUME;
       coupling.type = 'highpass';
-      coupling.frequency.value = GameParameters.audio.highPassHertz;
+      coupling.frequency.value = HIGH_PASS_HERTZ;
       oscillator.connect(toneGain).connect(outputGain);
       outputGain.connect(coupling).connect(context.destination);
       oscillator.start();
@@ -91,8 +106,7 @@ export class WebAudioSpeaker implements GameSpeaker {
 
   /** Fill a Web Audio buffer with the impact's sustained, irregular pulse texture. */
   private fillImpactNoise(samples: Float32Array): void {
-    const { pulses, shortestPulseMilliseconds, longestPulseMilliseconds } =
-      GameParameters.audio.impact;
+    const { pulses, shortestPulseMilliseconds, longestPulseMilliseconds } = IMPACT_NOISE;
     const durations = Array.from(
       { length: pulses },
       () =>

@@ -1,4 +1,4 @@
-import { GameParameters } from '../../../dist/parameters.js';
+import { START_MESSAGE_FRAMES } from '../../../dist/streets/stage-play.js';
 
 /**
  * How long the recordings hold the "STAGE n" card: 30 frames. The original holds it 25
@@ -17,7 +17,7 @@ export function withFrozenStageCard(game) {
   const wait = game.waitFrames.bind(game);
 
   game.waitFrames = (frames) =>
-    wait(frames === GameParameters.stage.startMessageFrames ? FROZEN_STAGE_CARD_FRAMES : frames);
+    wait(frames === START_MESSAGE_FRAMES ? FROZEN_STAGE_CARD_FRAMES : frames);
 
   return game;
 }

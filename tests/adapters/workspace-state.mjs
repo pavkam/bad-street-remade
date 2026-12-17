@@ -2,7 +2,6 @@
 // buttons, the demo's moves, the player's jump momentum, the opponent panel, the camera's place and
 // request, the renderer's colours and hit response, the stage's gate, and the actors alive.
 import './recorded/prop-doubled-lines.mjs';
-import { GameParameters } from '../../dist/parameters.js';
 import { maskOf } from './buttons.mjs';
 import { lastHeightPhase } from './recorded/last-height-phase.mjs';
 import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
@@ -10,7 +9,7 @@ import { firstBandOf, recordedFirstBand } from './recorded/first-band.mjs';
 import { ownerRecords } from '../pins/asset-allocation/owner-cells.mjs';
 
 import { recordedDevice } from './recorded/recorded-menu.mjs';
-import { colourOf } from '../../dist/rendering/drawing.js';
+import { colourOf, SCREEN_COLOURS } from '../../dist/rendering/drawing.js';
 import { recordedNumber } from './recorded/game-colours.mjs';
 
 const SKIPPED = new Set([
@@ -94,7 +93,7 @@ export function workspaceStateOf(game) {
   out['camera.requestedUnitsPerUpdate'] = out['camera.follow'];
   delete out['camera.follow'];
   // The recordings kept the requested shake and the colour behind a screen on the renderer.
-  out['renderer.backgroundColor'] = recordedNumber(colourOf(GameParameters.colours.ground));
+  out['renderer.backgroundColor'] = recordedNumber(colourOf(SCREEN_COLOURS.ground));
   flatten(game.response, 'renderer.response', out, 1);
 
   // The fixtures recorded the first band's x as a byte and a page flag.

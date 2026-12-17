@@ -21,9 +21,8 @@ import {
   progressOf,
 } from '../../adapters/session-probe.mjs';
 import { GameComponents } from '../../../dist/game.js';
-import { GameParameters } from '../../../dist/parameters.js';
 import { TEXT_GRID } from '../../../dist/rendering/drawing.js';
-import { highScoreTable } from '../../../dist/lobby/high-scores.js';
+import { highScoreTable, NAME_ENTRY_IDLE_POLLS } from '../../../dist/lobby/high-scores.js';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
 
 // Records the audio priorities and cue playback, control decoding, player lifecycle numbers, the
@@ -194,9 +193,7 @@ async function highScores() {
         entryTimeoutOf(entry),
         entry?.letters ?? 0,
         // The last key the original read: the one the entry took last, or the timeout it ran out on.
-        entry?.idlePolls === GameParameters.highScores.nameEntryIdlePolls
-          ? 'timeout'
-          : (lastKey ?? null),
+        entry?.idlePolls === NAME_ENTRY_IDLE_POLLS ? 'timeout' : (lastKey ?? null),
       ]);
     }
   }

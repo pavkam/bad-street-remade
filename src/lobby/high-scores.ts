@@ -1,10 +1,16 @@
-import { GameParameters } from '../parameters.js';
 import { LEAVE_KEY } from '../keyboard.js';
 import { isTypedNameCharacter, line, type ScreenLine, textWidth } from '../rendering/font.js';
-import { TEXT_GRID } from '../rendering/drawing.js';
+import { SCREEN_COLOURS, TEXT_GRID } from '../rendering/drawing.js';
 import { PlayerState } from '../player-state.js';
 import { requiredAt } from '../utils.js';
 import type { BadstrGame, FlowStep } from '../game.js';
+
+/** Name entry ends on its own after this many polls without a key. */
+export const NAME_ENTRY_IDLE_POLLS = 7968;
+/** The table stays up this many frames after a score that made it into the table. */
+const RANKED_SCORE_FRAMES = 89;
+/** ...and after one that did not. */
+const UNRANKED_SCORE_FRAMES = 70;
 
 /** The key that erases the last typed character. */
 const ERASE_KEY = '\b';
@@ -201,7 +207,7 @@ export class HighScoreScreen {
     const typing = this.nameEntry;
 
     screenText.clear();
-    screenText.show(highScoreHeadings, GameParameters.colours.text);
+    screenText.show(highScoreHeadings, SCREEN_COLOURS.text);
     screenText.show(
       highScoreRows(
         highScores.rows,
@@ -211,7 +217,7 @@ export class HighScoreScreen {
           underscore: cursor === 'underscore',
         },
       ),
-      GameParameters.colours.text,
+      SCREEN_COLOURS.text,
     );
   }
 
@@ -239,7 +245,7 @@ export class HighScoreScreen {
     await this.blinkUntilKeysReleased();
 
     // The name is taken as typed once the player has been idle this long; any key restarts the wait.
-    while (++typing.idlePolls !== GameParameters.highScores.nameEntryIdlePolls) {
+    while (++typing.idlePolls !== NAME_ENTRY_IDLE_POLLS) {
       if (this.game.readFire()) {
         break;
       }
@@ -313,9 +319,7 @@ export class HighScoreScreen {
       return 'continue';
     }
 
-    const frames = inserted
-      ? GameParameters.highScores.rankedScoreFrames
-      : GameParameters.highScores.unrankedScoreFrames;
+    const frames = inserted ? RANKED_SCORE_FRAMES : UNRANKED_SCORE_FRAMES;
 
     for (let remaining = frames; remaining > 0; remaining--) {
       if (

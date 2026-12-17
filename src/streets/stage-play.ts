@@ -1,11 +1,16 @@
 import type { Street } from './street.js';
+import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import type { BadstrGame, FlowStep, GameComponents } from '../game.js';
 import { ActorKind } from '../actors/kinds.js';
 import { SoundCueId } from '../audio/sound-cues.js';
-import { GameParameters } from '../parameters.js';
 import { line, numberText, type ScreenLine } from '../rendering/font.js';
 import { STAGE_NUMBER_CELLS } from '../hud/hud.js';
 import { LEAVE_KEY } from '../keyboard.js';
+
+/** The "STAGE n" message stays up this long. */
+export const START_MESSAGE_FRAMES = 25;
+/** The stage-complete banner stays up this long. */
+const COMPLETE_BANNER_FRAMES = 50;
 
 /** Where the stage banners start, in glyph cells (authored by column, not centred). */
 const STAGE_BANNER = {
@@ -51,7 +56,7 @@ export function showStageCard(
   }
 
   hud.showStageNumber();
-  screenText.show(stageStart(session.active.stageNumber), GameParameters.colours.text);
+  screenText.show(stageStart(session.active.stageNumber), SCREEN_COLOURS.text);
 
   return true;
 }
@@ -93,7 +98,7 @@ export class StagePlay {
 
     if (
       showStageCard(this.state) &&
-      (await this.game.waitFrames(GameParameters.stage.startMessageFrames)) === 'to-menu'
+      (await this.game.waitFrames(START_MESSAGE_FRAMES)) === 'to-menu'
     ) {
       return 'to-menu';
     }
@@ -344,13 +349,10 @@ export class StagePlay {
 
   /** Show the stage-complete banner and the time bonus; 'to-menu' when a key skips the wait. */
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
-    this.state.screenText.show(stageComplete, GameParameters.colours.text);
+    this.state.screenText.show(stageComplete, SCREEN_COLOURS.text);
 
     if (this.state.session.clock.secondsRemaining !== 0) {
-      this.state.screenText.show(
-        timeBonus(this.state.hud.clockText()),
-        GameParameters.colours.text,
-      );
+      this.state.screenText.show(timeBonus(this.state.hud.clockText()), SCREEN_COLOURS.text);
     }
 
     // The bar is drawn when the lives change, as in the original. In play it already shows them; the
@@ -361,7 +363,7 @@ export class StagePlay {
 
     this.state.hud.showActivePlayerScore();
 
-    if ((await this.game.waitFrames(GameParameters.stage.completeBannerFrames)) === 'to-menu') {
+    if ((await this.game.waitFrames(COMPLETE_BANNER_FRAMES)) === 'to-menu') {
       return 'to-menu';
     }
 

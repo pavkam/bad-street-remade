@@ -2,8 +2,7 @@ import { refreshed } from './adapters/speaker-refresh.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { WebAudioSpeaker } from '../dist/audio/web-audio-speaker.js';
-import { GameParameters } from '../dist/parameters.js';
+import { IMPACT_NOISE, WebAudioSpeaker } from '../dist/audio/web-audio-speaker.js';
 import { GameComponents } from '../dist/game.js';
 import { recordedVoice, startCue } from './adapters/audio-cue.mjs';
 
@@ -22,7 +21,7 @@ function playImpactInto(samples) {
     toneGain: { gain: { setValueAtTime() {} } },
     outputGain: {},
   };
-  speaker.playNoise(GameParameters.audio.impact.milliseconds);
+  speaker.playNoise(IMPACT_NOISE.milliseconds);
 }
 
 test('impact noise retains the original pulse count, low-frequency body and full-strength tail', (t) => {
@@ -30,7 +29,7 @@ test('impact noise retains the original pulse count, low-frequency body and full
 
   // A repeatable distribution spans the pulse lengths without a production RNG seed.
   t.mock.method(Math, 'random', () => ((randomIndex++ * 37) % 251) / 251);
-  const samples = new Float32Array((48000 * GameParameters.audio.impact.milliseconds) / 1000);
+  const samples = new Float32Array((48000 * IMPACT_NOISE.milliseconds) / 1000);
 
   playImpactInto(samples);
   let transitions = 0;

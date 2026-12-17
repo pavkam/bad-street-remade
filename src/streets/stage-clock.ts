@@ -1,5 +1,7 @@
-import { GameParameters } from '../parameters.js';
 import type { Street } from './street.js';
+
+/** Frames in one second on the stage clock; a real second is 18 (`GameParameters.clock`). */
+const FRAMES_PER_CLOCK_SECOND = 17;
 
 /**
  * The stage clock: whole seconds left, and the frames until the next second is up. One clock serves
@@ -39,7 +41,7 @@ export class StageClock {
       return;
     }
 
-    this.framesToNextSecond = GameParameters.stage.framesPerClockSecond;
+    this.framesToNextSecond = FRAMES_PER_CLOCK_SECOND;
 
     if (this.secondsRemaining !== 0) {
       this.secondsRemaining--;
