@@ -36,7 +36,7 @@ test('the game parameters keep their original values', () => {
       rankedScoreFrames: 89,
       unrankedScoreFrames: 70,
     },
-    colours: { ground: 6, text: 7, highlight: 1 },
+    colours: { ground: 0x0000aa, text: 0xffff55, highlight: 0xffffff },
     startup: { splashSeconds: 3, titleSeconds: 3 },
     demo: {
       durationPolls: 160,

@@ -10,7 +10,7 @@ import { ActorKind } from '../../../dist/game/actors/kinds.js';
 import { GLYPH_SIZE } from '../../../dist/game/ui/font.js';
 import { standingOf } from '../../../dist/game/playfield/actor-size.js';
 import { PANEL_ROWS } from '../../../dist/game/ui/hud-layout.js';
-import { STAND_IN_ARTWORK } from '../../adapters/stand-in-artwork.mjs';
+import { STAND_IN_ARTWORK, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import {
   entryScoreOf,
@@ -25,6 +25,8 @@ import {
   setStageNumber,
 } from '../../adapters/session-probe.mjs';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
+import { colourOf } from '../../../dist/game/rendering/drawing.js';
+import { recordedNumber } from '../../adapters/recorded/game-colours.mjs';
 
 /** The most segments a stamina gauge shows; a stamina above it shows the last one it held. */
 const MOST = 10;
@@ -59,7 +61,11 @@ export function captureHudPanel() {
     values.push([label, shownBy(hud), result ?? null]);
     renderer.render();
     pictures[label] = createHash('sha256')
-      .update(renderer.picture.pixels.subarray(0, PANEL_ROWS * GLYPH_SIZE * renderer.picture.width))
+      .update(
+        standInNumbers(
+          renderer.picture.pixels.subarray(0, PANEL_ROWS * GLYPH_SIZE * renderer.picture.width),
+        ),
+      )
       .digest('hex');
   };
 
@@ -211,7 +217,12 @@ export function captureStageLabels() {
           number,
           drawn,
           shownBy(game.hud),
-          screenText.lines.map(({ column, row, text, colour }) => [column, row, text, colour]),
+          screenText.lines.map(({ column, row, text, colour }) => [
+            column,
+            row,
+            text,
+            recordedNumber(colourOf(colour)),
+          ]),
         ]);
       }
     }
@@ -262,7 +273,12 @@ export function captureOpponentPanel() {
 /** What the panel shows and what text the screen shows. */
 const screenOf = (game) => [
   shownBy(game.hud),
-  game.screenText.lines.map(({ column, row, text, colour }) => [column, row, text, colour]),
+  game.screenText.lines.map(({ column, row, text, colour }) => [
+    column,
+    row,
+    text,
+    recordedNumber(colourOf(colour)),
+  ]),
 ];
 
 export async function captureHighScoreScreen() {

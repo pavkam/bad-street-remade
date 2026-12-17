@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 
 import { GameComponents } from '../dist/game/components.js';
 import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/game/ui/font.js';
-import { bitmapFile, loadRuntimeArtwork } from './adapters/artwork.mjs';
+import { bitmapFile, fileBitmap, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { actorPoses, sharedSheets } from '../dist/game/actors/families.js';
 import { RECORDED_SPRITE_FILES } from './adapters/recorded/pose-numbers.mjs';
 
@@ -37,7 +37,8 @@ function glyphRow(glyphs, glyph, row) {
   let mask = 0;
 
   for (let x = 0; x < 8; x++) {
-    mask = (mask << 1) | glyphs[glyph].pixels[row * 8 + x];
+    // A glyph's pixel is set where it is not a hole.
+    mask = (mask << 1) | Number(glyphs[glyph].pixels[row * 8 + x] !== 0);
   }
 
   return mask;
@@ -65,7 +66,10 @@ test('glyph and interface artwork matches the original character rows', () => {
 
   const zero = artwork.glyphs[GlyphTile.digitZero];
 
-  assert.deepEqual([...zero.pixels.slice(0, 8)], [0, 0, 1, 1, 1, 1, 0, 0]);
+  assert.deepEqual(
+    [...zero.pixels.slice(0, 8)].map((pixel) => Number(pixel !== 0)),
+    [0, 0, 1, 1, 1, 1, 0, 0],
+  );
 });
 
 test('animation selection updates image IDs without packed entity tile caches', () => {
@@ -102,19 +106,14 @@ test('the page and Node get the pictures the authored files hold, decoded when t
   assert.ok(['font.png', 'splash.png', 'title.png'].every((file) => files.includes(file)));
 
   for (const name of artwork.sprites.keys()) {
-    const file = decodeIndexedPng(readFileSync(`assets/graphics/sprites/${name}.png`), name);
+    const path = `assets/graphics/sprites/${name}.png`;
 
-    assert.equal(file.transparent, 255, name);
-    assert.deepEqual(
-      artwork.sprites.get(name),
-      { width: file.width, height: file.height, pixels: file.pixels },
-      name,
-    );
+    assert.equal(decodeIndexedPng(readFileSync(path), name).transparent, 255, name);
+    assert.deepEqual(artwork.sprites.get(name), fileBitmap(path), name);
   }
 
   assert.equal(files.filter((file) => file.startsWith('sprites')).length, artwork.sprites.size);
-  assert.equal(bitmapFile('splash.png').pixels.length, artwork.splash.pixels.length);
-  assert.deepEqual([...artwork.splash.pixels], [...bitmapFile('splash.png').pixels]);
+  assert.deepEqual(artwork.splash, fileBitmap('assets/graphics/splash.png'));
 
   const title = bitmapFile('title.png');
 

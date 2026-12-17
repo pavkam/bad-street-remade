@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BadstrGame } from '../dist/game/controller.js';
 import { ORIGINAL_ARTWORK } from './adapters/original-artwork.mjs';
-import { STAND_IN_ARTWORK } from './adapters/stand-in-artwork.mjs';
+import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mjs';
 import { trackHitResponse } from './adapters/recorded/dos-hit-response.mjs';
 import { replayClock } from './replays/clock.mjs';
 
@@ -104,7 +104,7 @@ test('a shake shows the street four rows lower under the panel for one frame, th
     async yieldInput() {
       assert.fail('unexpected input wait');
     },
-    present: ({ pixels }) => shown.push(pixels.slice()),
+    present: ({ pixels }) => shown.push(standInNumbers(pixels)),
   });
   const { scenery, response, renderer } = game.components;
 

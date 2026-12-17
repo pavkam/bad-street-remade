@@ -12,7 +12,7 @@ import { INITIAL_POSE } from '../actors/player/poses.js';
 import type { Pose } from '../actors/shared/pose-sheet.js';
 import { worldCoordinate, wrapPage } from '../playfield/coordinates.js';
 import type { ActorKind } from '../actors/kinds.js';
-import type { IndexedBitmap } from '../../resources.js';
+import type { Bitmap } from '../../resources.js';
 import { drawSprite, unitsToPicture } from './drawing.js';
 import type { Layer } from './renderer.js';
 
@@ -83,10 +83,10 @@ export class SpriteLayer implements Layer {
   constructor(
     private readonly slots: Pick<Slots, 'at' | 'items'>,
     /** Every pose's picture: the shipped ones and those the game's families bring. */
-    private readonly pictures: ReadonlyMap<string, IndexedBitmap>,
+    private readonly pictures: ReadonlyMap<string, Bitmap>,
   ) {}
 
-  draw(picture: IndexedBitmap): void {
+  draw(picture: Bitmap): void {
     for (const index of SPRITE_DRAW_ORDER) {
       const slot = this.slots.at(index);
       const placed = this.place(slot);
@@ -169,7 +169,7 @@ export class SpriteLayer implements Layer {
     return { pose, left: right - drawn.width, top: wrapPage(bottom - drawn.height) };
   }
 
-  private drawPose(picture: IndexedBitmap, slot: Slot, { pose, left, top }: PlacedSprite): void {
+  private drawPose(picture: Bitmap, slot: Slot, { pose, left, top }: PlacedSprite): void {
     // A pose that draws nothing holds the actor's place only.
     if (pose.image === undefined) {
       return;

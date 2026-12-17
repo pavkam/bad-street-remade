@@ -10,6 +10,8 @@ import { firstBandOf, recordedFirstBand } from './recorded/first-band.mjs';
 import { ownerRecords } from '../pins/asset-allocation/owner-cells.mjs';
 
 import { recordedDevice } from './recorded/recorded-menu.mjs';
+import { colourOf } from '../../dist/game/rendering/drawing.js';
+import { recordedNumber } from './recorded/game-colours.mjs';
 
 const SKIPPED = new Set([
   'game',
@@ -92,7 +94,7 @@ export function workspaceStateOf(game) {
   out['camera.requestedUnitsPerUpdate'] = out['camera.follow'];
   delete out['camera.follow'];
   // The recordings kept the requested shake and the colour behind a screen on the renderer.
-  out['renderer.backgroundColor'] = GameParameters.colours.ground;
+  out['renderer.backgroundColor'] = recordedNumber(colourOf(GameParameters.colours.ground));
   flatten(game.response, 'renderer.response', out, 1);
 
   // The fixtures recorded the first band's x as a byte and a page flag.

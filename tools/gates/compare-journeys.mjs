@@ -51,6 +51,35 @@ const QUIET_STEPS = 2000;
 const STALL_STEPS = 5000;
 const DONE = Symbol('journey done');
 
+/**
+ * The colours (0xRRGGBB a pixel) a build shows for a picture, whatever it holds: palette numbers (a
+ * build from before pictures held colours, with its `palette`) or colours as the canvas holds them.
+ */
+function shownColours(video, palette) {
+  if (!(video instanceof Uint32Array)) {
+    return Uint32Array.from(video, (number) => palette[number]);
+  }
+
+  const bytes = new Uint8Array(video.buffer, video.byteOffset, video.length * 4);
+
+  return Uint32Array.from(
+    { length: video.length },
+    (_, at) => (bytes[at * 4] << 16) | (bytes[at * 4 + 1] << 8) | bytes[at * 4 + 2],
+  );
+}
+
+/** A picture of colours as an indexed PNG: its own palette of the colours it has (at most 256). */
+function pngOf(colours) {
+  const palette = [...new Set(colours)];
+
+  return encodeIndexedPng({
+    width: 320,
+    height: 200,
+    pixels: Uint8Array.from(colours, (colour) => palette.indexOf(colour)),
+    palette,
+  });
+}
+
 /** The picture as it is compared: without the rectangle --except names. */
 function compared(video) {
   if (except === undefined || video.length !== 320 * 200) {
@@ -58,7 +87,7 @@ function compared(video) {
   }
 
   const [left, top, width, height] = except.split(',').map(Number);
-  const copy = Uint8Array.from(video);
+  const copy = video.slice();
 
   for (let y = top; y < top + height; y++) {
     copy.fill(0, y * 320 + left, y * 320 + left + width);
@@ -920,7 +949,8 @@ async function loadBuild(root) {
     recordedMenu,
   ] = await Promise.all([
     load('dist/game/controller.js'),
-    load('dist/game/rendering/compiled-palette.js'),
+    // A build whose pictures hold colours has no palette.
+    load('dist/game/rendering/compiled-palette.js').catch(() => ({ default: { colours: [] } })),
     load('dist/resources.js'),
     load('dist/game/rendering/panorama.js'),
     load('tests/adapters/stage-completion.mjs'),
@@ -933,7 +963,12 @@ async function loadBuild(root) {
     BadstrGame,
     palette: palette.colours,
     // Both builds draw the original streets, so a repainted background is not a difference of play.
-    artwork: { ...BUNDLED_ARTWORK, panoramas: originalPanoramas(Panorama) },
+    artwork: {
+      ...BUNDLED_ARTWORK,
+      panoramas: originalPanoramas(Panorama, {
+        numbers: !(BUNDLED_ARTWORK.title.pixels instanceof Uint32Array),
+      }),
+    },
     completion: completion.completionOfByte,
     progress: (player) => probe.setProgress(player, 1),
     withRecordedMenu: recordedMenu?.withRecordedMenu ?? ((game) => game),
@@ -1001,10 +1036,10 @@ async function play(build, journey, keep) {
     },
     // A build from before 2026-12-16 presents the pixels alone.
     present(shown) {
-      const video = shown.pixels ?? shown;
+      const video = shownColours(shown.pixels ?? shown, build.palette);
 
       if (context.presents.length === keep) {
-        picture = Uint8Array.from(video);
+        picture = video;
       }
 
       context.presents.push(
@@ -1078,15 +1113,7 @@ async function compare(oldRoot, newRoot, journeys, save) {
           if (picture?.length === 320 * 200) {
             const file = `${journey.name} - ${kind} - ${String(present)} - ${side}.png`;
 
-            writeFileSync(
-              join(save, file.replaceAll(/[/:]/g, '')),
-              encodeIndexedPng({
-                width: 320,
-                height: 200,
-                pixels: picture,
-                palette: build.palette,
-              }),
-            );
+            writeFileSync(join(save, file.replaceAll(/[/:]/g, '')), pngOf(picture));
           }
         }
       }

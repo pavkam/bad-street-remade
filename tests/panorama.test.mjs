@@ -3,10 +3,15 @@ import test from 'node:test';
 import { Panorama, panoramaOf } from '../dist/game/rendering/panorama.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { pixelAt } from './adapters/engine-views.mjs';
+import { colourOf } from '../dist/game/rendering/drawing.js';
+import { RECORDED_COLOURS, recordedNumbers } from './adapters/recorded/game-colours.mjs';
 
 // The panorama answers pixelAt (the opening, with a checkpoint patch over it), the display raster, and the scroll-past-the-art rule.
-const opening = Uint8Array.from([0, 3, 5, 7, 3, 5, 7, 0]);
-const patch = { x: 1, y: 1, width: 2, height: 1, pixels: Uint8Array.from([0, 0]) };
+// Colours given by their recorded numbers, so the rows read as numbers.
+const colours = (...numbers) =>
+  Uint32Array.from(numbers, (number) => colourOf(RECORDED_COLOURS[number]));
+const opening = colours(0, 3, 5, 7, 3, 5, 7, 0);
+const patch = { x: 1, y: 1, width: 2, height: 1, pixels: colours(0, 0) };
 
 test('a patch replaces its rectangle of the opening and nothing else', () => {
   const plain = new Panorama(4, 2, opening);
@@ -24,16 +29,16 @@ test('a patch replaces its rectangle of the opening and nothing else', () => {
   assert.equal(pixelAt(patched, 1, 0), pixelAt(plain, 1, 0));
 });
 
-test('a row is copied from the opening with the patch over it, as palette indices', () => {
+test('a row is copied from the opening with the patch over it, as colours', () => {
   const panorama = new Panorama(4, 2, opening, patch);
-  const target = new Uint8Array(6);
+  const target = colours(0, 0, 0, 0, 0, 0);
 
   panorama.copyRow(1, 0, 4, target, 1);
-  assert.deepEqual([...target], [0, 3, 0, 0, 0, 0]);
+  assert.deepEqual([...recordedNumbers(target)], [0, 3, 0, 0, 0, 0]);
 
   panorama.copyRow(1, 2, 2, target, 0);
-  assert.deepEqual([...target].slice(0, 2), [0, 0]);
-  assert.deepEqual([...opening.subarray(4)], [3, 5, 7, 0]);
+  assert.deepEqual([...recordedNumbers(target)].slice(0, 2), [0, 0]);
+  assert.deepEqual([...recordedNumbers(opening.subarray(4))], [3, 5, 7, 0]);
 });
 
 test('a name or a patch the picture does not have is an error', () => {

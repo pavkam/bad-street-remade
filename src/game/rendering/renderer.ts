@@ -2,14 +2,14 @@ import { createPicture, lineStart, PICTURE_SIZE, writeText } from './drawing.js'
 import { GameParameters } from '../parameters.js';
 import { PANEL_HEIGHT } from '../ui/hud-layout.js';
 import type { ScreenLine } from '../ui/screen-text.js';
-import type { IndexedBitmap } from '../../resources.js';
+import type { Bitmap } from '../../resources.js';
 
 /** The rows the frame shake displaces. */
 const SHAKE_ROWS = 4;
 
 /** One of the things the screen shows. It draws into the picture, over what the layers before it drew. */
 export interface Layer {
-  draw(picture: IndexedBitmap): void;
+  draw(picture: Bitmap): void;
 }
 
 /** Draws the game's picture: every layer, whole and in order, each frame. */
@@ -17,7 +17,7 @@ export class Renderer {
   /** The picture as it was last drawn. */
   readonly picture = createPicture(PICTURE_SIZE.width, PICTURE_SIZE.height);
   /** The rows a shake pushed off the bottom of the picture. */
-  private shaken = new Uint8Array(0);
+  private shaken = new Uint32Array(0);
 
   /** `layers` go from the back to the front. */
   constructor(private readonly layers: readonly Layer[]) {}
@@ -57,7 +57,7 @@ export class TextLayer implements Layer {
   /** The lines in the order they were shown, each in its colour; drawn every frame until `clear`. */
   readonly lines: (ScreenLine & { readonly colour: number })[] = [];
 
-  constructor(private readonly glyphs: readonly IndexedBitmap[]) {}
+  constructor(private readonly glyphs: readonly Bitmap[]) {}
 
   /** Shows `lines` too, in `colour`, except a line that has its own. */
   show(lines: readonly ScreenLine[], colour: number): void {
@@ -70,7 +70,7 @@ export class TextLayer implements Layer {
     this.lines.length = 0;
   }
 
-  draw(picture: IndexedBitmap): void {
+  draw(picture: Bitmap): void {
     for (const { column, row, text, colour } of this.lines) {
       writeText(
         picture,

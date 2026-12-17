@@ -15,7 +15,7 @@ What `npm run build` and the page bundles read and produce.
 - `build/page-bundle.mjs`, `build/build-page.mjs`: the page bundle step `npm run build` uses, and a command that runs it for a game page of your own (its streets, families and picture folders); see [A page of your own](../docs/authoring-enemies.md#a-page-of-your-own).
 - `build/sprite-sizes.mjs`: the size of every sprite bitmap, which the shipped pose sheets read while they load.
 - `build/sound-folder.mjs`: a family's own sounds, for Node (`readSoundFolder`) and for the page.
-- `build/panorama-artwork.mjs`: compiles each street's panorama and checkpoint patches to palette indices.
+- `build/panorama-artwork.mjs`: compiles each street's panorama and checkpoint patches.
 - `build/score-codec.mjs`: compiles the cues and instruments under `assets/music` into the score module.
 
 ## The gates and comparisons (gates/)

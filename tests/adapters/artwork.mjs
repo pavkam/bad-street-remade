@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { RECORDED_SPRITE_FILES } from './recorded/pose-numbers.mjs';
 import { ORIGINAL_ARTWORK } from './original-artwork.mjs';
 import { decodeIndexedPng } from '../../tools/build/indexed-png.mjs';
+import { bitmapOf } from '../../dist/game/rendering/drawing.js';
 import { LEGACY_SPRITE_PALETTE, legacySprite } from './legacy-sprites.mjs';
 
 /** The 1 x 1 picture the recordings gave every pose that draws nothing; the game has none. */
@@ -40,4 +41,14 @@ export function bitmapFile(file) {
   );
 
   return file.startsWith('sprites/') ? legacySprite(picture) : picture;
+}
+
+/** A picture file as the game holds it: each pixel the colour the file gives its number, the file's transparent number a hole. */
+export function fileBitmap(path) {
+  const { width, height, pixels, palette, transparent } = decodeIndexedPng(
+    readFileSync(path),
+    path,
+  );
+
+  return bitmapOf(width, height, pixels, palette, transparent);
 }

@@ -7,6 +7,15 @@ import { GameParameters } from '../dist/game/parameters.js';
 // was read, so a number nobody has explained shows at once.
 const doc = readFileSync(new URL('../docs/evidence/original-numbers.md', import.meta.url), 'utf8');
 
+/** How the table writes a value: a colour (under `colours.`) as #rrggbb, any other as the code does. */
+function written(path, value) {
+  if (path.startsWith('colours.')) {
+    return `#${value.toString(16).padStart(6, '0')}`;
+  }
+
+  return Array.isArray(value) ? JSON.stringify(value) : String(value);
+}
+
 /** The leaves of the parameters: a number or an array of numbers, by dotted path. */
 function leaves(object, prefix = '') {
   return Object.entries(object).flatMap(([key, value]) => {
@@ -51,11 +60,7 @@ test('every game parameter has a row in docs/evidence/original-numbers.md, and n
 
 test('the code column is the value in the code', () => {
   for (const [path, value] of leaves(GameParameters)) {
-    assert.equal(
-      rows.get(path)?.[1],
-      Array.isArray(value) ? JSON.stringify(value) : String(value),
-      path,
-    );
+    assert.equal(rows.get(path)?.[1], written(path, value), path);
   }
 });
 

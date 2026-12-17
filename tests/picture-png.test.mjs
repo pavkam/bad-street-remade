@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { decodePicture } from '../dist/canvas-presenter.js';
-import { drawSprite } from '../dist/game/rendering/drawing.js';
+import { colourOf, drawSprite, HOLE } from '../dist/game/rendering/drawing.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { stomper } from '../dist/examples/stomper/stomper.js';
@@ -43,7 +43,10 @@ test('a family picture is the PNG of its name: a pixel is the colour it is drawn
   const { 'thing/stand': stand } = await readPictureFolder(directory);
 
   assert.deepEqual([stand.width, stand.height], [2, 2]);
-  assert.deepEqual([...stand.pixels], [TRANSPARENT_INDEX, 2, 7, 1]);
+  assert.deepEqual(
+    [...stand.pixels],
+    [HOLE, colourOf(palette[2]), colourOf(palette[7]), colourOf(palette[1])],
+  );
 });
 
 test('a colour that is not in the palette of the file stops with the file and the pixel', async () => {
@@ -61,7 +64,7 @@ test('a picture may draw with any of the 256 colours and the screen shows that c
   const colour = 40;
   const directory = await folderWith({ 'stand.png': png(2, [colour, colour, colour, colour]) });
   const { 'thing/stand': stand } = await readPictureFolder(directory);
-  const picture = { width: 320, height: 200, pixels: new Uint8Array(320 * 200) };
+  const picture = { width: 320, height: 200, pixels: new Uint32Array(320 * 200) };
 
   drawSprite(picture, stand, {
     left: 0,
@@ -74,7 +77,7 @@ test('a picture may draw with any of the 256 colours and the screen shows that c
   const { pixels } = decodePicture(picture);
   const rgb = [...pixels.subarray(shown * 4, shown * 4 + 3)];
 
-  assert.equal(picture.pixels[shown], colour);
+  assert.equal(picture.pixels[shown], colourOf(palette[colour]));
   assert.deepEqual(rgb, [
     (palette[colour] >> 16) & 255,
     (palette[colour] >> 8) & 255,
@@ -105,7 +108,7 @@ test('a picture wider than the variant of its kind is an error naming it, its si
   const pictures = await readPictureFolder('examples/stomper/pictures');
   const sounds = await readSoundFolder('examples/stomper/sounds');
   const own = stomper.family(pictures, sounds);
-  const wide = { ...pictures['stomper/stand'], width: 40, pixels: new Uint8Array(40 * 38) };
+  const wide = { ...pictures['stomper/stand'], width: 40, pixels: new Uint32Array(40 * 38) };
   const tooWide = stomper.family({ ...pictures, 'stomper/stand': wide }, sounds);
 
   assert.doesNotThrow(() => checkFamilies([...FAMILIES, own]));

@@ -2,7 +2,7 @@ import type { ActorSize } from '../playfield/actor-size.js';
 import { type ActorSheets, sheetsOf } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { ActorSpawn } from './entry.js';
-import type { IndexedBitmap } from '../../resources.js';
+import type { Bitmap } from '../../resources.js';
 import type { ActorKind } from './kinds.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
 import type { FamilySounds } from '../audio/cue-book.js';
@@ -59,7 +59,7 @@ export interface ActorFamily {
    * The bitmaps of the sheets the family's kinds bring, by the pose's `image` name
    * (`hopper/walk`): exactly the pictures its poses name, no more and no fewer.
    */
-  readonly pictures?: Readonly<Record<string, IndexedBitmap>>;
+  readonly pictures?: Readonly<Record<string, Bitmap>>;
   /**
    * The cues the family brings (scores compiled from its folder) and, for each, the shipped cue it ranks
    * with; the instruments they use besides the shipped ones (cue-book.ts).

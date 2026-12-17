@@ -1,4 +1,4 @@
-import type { IndexedBitmap } from '../../resources.js';
+import type { Bitmap } from '../../resources.js';
 import type { BuiltSounds, FamilyCue } from '../audio/cue-book.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { requiredNamed } from '../required.js';
@@ -91,7 +91,7 @@ interface EnemyDeclaration<
 interface Companion {
   readonly name: string;
   readonly spawn: ActorSpawn;
-  build(pictures?: Readonly<Record<string, IndexedBitmap>>, sounds?: BuiltSounds): Built;
+  build(pictures?: Readonly<Record<string, Bitmap>>, sounds?: BuiltSounds): Built;
 }
 
 /** An enemy as the game uses it. */
@@ -100,7 +100,7 @@ export interface Enemy {
   /** How a street lets it in. */
   readonly cast: EnemyCast;
   /** The family to add to a game, with the pictures and the built sounds of its folders. */
-  family(pictures?: Readonly<Record<string, IndexedBitmap>>, sounds?: BuiltSounds): ActorFamily;
+  family(pictures?: Readonly<Record<string, Bitmap>>, sounds?: BuiltSounds): ActorFamily;
 }
 
 /** What one kind adds to a family. */
@@ -135,7 +135,7 @@ function isSheet<Poses extends string>(
 /** Makes what one kind adds to a family: its class, its sheet, its hits and its cues. */
 function kindOf<Poses extends string, Hits extends string, Cues extends string>(
   declaration: KindDeclaration<Poses, Hits, Cues>,
-  pictures: Readonly<Record<string, IndexedBitmap>> | undefined,
+  pictures: Readonly<Record<string, Bitmap>> | undefined,
   built: BuiltSounds | undefined,
 ): Built {
   const { name, poses } = declaration;

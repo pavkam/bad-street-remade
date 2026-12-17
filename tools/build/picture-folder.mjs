@@ -31,11 +31,11 @@ async function pictureFiles(directory) {
 }
 
 /**
- * A family's pictures for Node: every PNG below its folder, decoded, by the name a pose gives it.
- * The folder is the whole list; adding a picture to it adds it to the family. A picture that does
- * not decode, or does not draw with the game's palette, stops with its file name and what is wrong.
+ * Every PNG below a family's folder, decoded (its numbers, its colours and the number that is a
+ * hole), by the name a pose gives it. A picture that does not decode, or does not draw with the
+ * game's palette, stops with its file name and what is wrong.
  */
-export async function readPictureFolder(directory) {
+async function decodedFolder(directory) {
   const [files, palette] = await Promise.all([pictureFiles(directory), gamePalette(root)]);
 
   return Object.fromEntries(
@@ -46,9 +46,24 @@ export async function readPictureFolder(directory) {
 
         checkGameColours(picture, path, palette);
 
-        return [name, { width: picture.width, height: picture.height, pixels: picture.pixels }];
+        return [name, picture];
       }),
     ),
+  );
+}
+
+/**
+ * A family's pictures for Node, as the game holds pictures (`Bitmap`), by the name a pose gives
+ * each. The folder is the whole list; adding a picture to it adds it to the family.
+ */
+export async function readPictureFolder(directory) {
+  const { bitmapOf } = await import('../../dist/game/rendering/drawing.js');
+
+  return Object.fromEntries(
+    Object.entries(await decodedFolder(directory)).map(([name, picture]) => [
+      name,
+      bitmapOf(picture.width, picture.height, picture.pixels, picture.palette, picture.transparent),
+    ]),
   );
 }
 
@@ -61,9 +76,9 @@ export function pictureFolder(name, directory) {
   return picturesModule(`badstr:pictures:${name}`, async () => {
     const packer = new PicturePacker();
     const pictures = Object.fromEntries(
-      Object.entries(await readPictureFolder(directory)).map(([file, bitmap]) => [
+      Object.entries(await decodedFolder(directory)).map(([file, picture]) => [
         file,
-        packer.add(bitmap),
+        packer.add({ ...picture, colours: picture.palette }),
       ]),
     );
     const { data } = packer.finish();
