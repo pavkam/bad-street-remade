@@ -9,6 +9,7 @@
 // route lengths) stay; their outputs come from the game. They began as the original's recordings. Then
 // the pins of tests/pins/, each fixture the whole output of its capture (the list at the end).
 //   node tools/baseline/write-baseline.mjs [--replace]
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { replay } from '../../tests/replays/controller.mjs';
@@ -212,8 +213,17 @@ const PINS = [
   ],
 ];
 
+// Each pin plays in a process of its own, as its test does: some pins still import adapters that change
+// the game for the whole process, and one pin's must not reach another's play.
 for (const [fixture, module, name] of PINS) {
-  const played = await (await import(new URL(module, import.meta.url)))[name]();
+  const source = `const { ${name} } = await import(${JSON.stringify(new URL(module, import.meta.url).href)});
+process.stdout.write(JSON.stringify(await ${name}()));`;
+  const played = JSON.parse(
+    execFileSync(process.execPath, ['--input-type=module', '-e', source], {
+      encoding: 'utf8',
+      maxBuffer: 1 << 30,
+    }),
+  );
 
   writeFileSync(
     new URL(`../../tests/fixtures/${fixture}.json`, import.meta.url),
