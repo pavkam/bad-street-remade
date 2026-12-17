@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { digest } from '../../tools/reference/observations/projection.mjs';
+import { digest } from './projection.mjs';
 
 // These are the reachable opening/saved entries, not every padded table index.
 export const checkpointCounts = [2, 2, 3, 3, 3, 2, 2, 3, 3, 3];
