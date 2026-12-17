@@ -14,7 +14,7 @@ import { worldCoordinate, wrapPage } from '../streets/coordinates.js';
 import type { ActorKind } from '../actors/kinds.js';
 import type { Bitmap } from '../rendering/drawing.js';
 import { drawSprite, unitsToPicture } from './drawing.js';
-import type { Layer } from './renderer.js';
+import type { Layer, View } from './screen.js';
 
 /** How far above the row it stands on a prop's anchor lies. */
 const PROP_ANCHOR_ABOVE_ROW = 42;
@@ -76,6 +76,9 @@ function propPlace(prop: Slot): { x: number; y: number } | undefined {
 
 /** Every actor's sprite, over everything else on the screen. */
 export class SpriteLayer implements Layer {
+  /** An actor's place is already on the screen (its motion projects it), so the layer does not scroll itself. */
+  readonly scrollFactor = 0;
+  readonly shakes = true;
   /** The player's drawn pose its origin correction was taken at; undefined while nothing is drawn. */
   private correctedPose: Pose | undefined = INITIAL_POSE;
   private correction = FIRST_POSE_ORIGIN_CORRECTION;
@@ -86,13 +89,13 @@ export class SpriteLayer implements Layer {
     private readonly pictures: ReadonlyMap<string, Bitmap>,
   ) {}
 
-  draw(picture: Bitmap): void {
+  draw(picture: Bitmap, view: View): void {
     for (const index of SPRITE_DRAW_ORDER) {
       const slot = this.slots.at(index);
       const placed = this.place(slot);
 
       if (placed) {
-        this.drawPose(picture, slot, placed);
+        this.drawPose(picture, slot, { ...placed, top: placed.top + view.shakeRows });
       }
     }
   }

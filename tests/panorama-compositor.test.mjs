@@ -18,7 +18,7 @@ for (const level of [1, 6]) {
       let frames = 0;
 
       await runSession((boundary, game) => {
-        const { scenery, renderer } = game.components;
+        const { scenery, screen } = game.components;
 
         if (boundary === 'menu.ready') {
           game.keyboard.press('Digit3', '3');
@@ -37,7 +37,7 @@ for (const level of [1, 6]) {
         } else if (boundary === 'frame.after' && scenery.entry) {
           frames++;
 
-          const { picture } = renderer;
+          const { picture } = screen;
           const edge = picture.width - frames * COLUMN;
           let covered = 0;
 

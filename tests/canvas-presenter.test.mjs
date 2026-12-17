@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { decodePicture } from '../dist/rendering/renderer.js';
+import { decodePicture } from '../dist/rendering/presenter.js';
 import { colourOf } from '../dist/rendering/drawing.js';
 
 test('the presenter shows each pixel as the colour it holds, opaque', () => {

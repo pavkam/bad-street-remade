@@ -10,7 +10,7 @@ import {
 } from './drawing.js';
 import { PANEL_HEIGHT } from '../hud/hud.js';
 import type { Bitmap } from '../rendering/drawing.js';
-import type { Layer } from './renderer.js';
+import type { Layer, View } from './screen.js';
 
 /** How wide a street column is in the picture. */
 const COLUMN_PIXELS = unitsToPicture(STREET_COLUMN_UNITS);
@@ -76,6 +76,8 @@ interface StreetEntry {
  * one plain colour while a screen shows no street.
  */
 export class StreetScenery implements Layer {
+  readonly scrollFactor = 1;
+  readonly shakes = true;
   /** The street the screen shows; undefined on a screen without one. */
   entry: StreetEntry | undefined;
   /**
@@ -83,19 +85,28 @@ export class StreetScenery implements Layer {
    * art shows it, and it scrolls out with the street.
    */
   private readonly backdrop = createPicture(PICTURE_SIZE.width, PICTURE_SIZE.height);
-  /** Whether the last frame showed a street. */
+  /** Whether the picture last drawn showed a street (drawing again does not change it). */
   private streetShown = false;
 
   constructor(
     /** The street pictures; a game without them can play but not show a street. */
     private readonly panoramas: Panoramas | undefined,
-    private readonly camera: Pick<StreetCamera, 'takeScroll' | 'viewportLeftUnits'>,
+    private readonly camera: Pick<StreetCamera, 'takeScroll'>,
   ) {}
 
-  /** The street whose picture is `name` comes in, `firstColumn` first. */
-  enter(name: string, firstColumn: number): void {
+  /**
+   * The street whose picture is `name` comes in, `firstColumn` first. Coming onto a screen without a
+   * street, what `showing` shows below the panel stays behind it as its backdrop.
+   */
+  enter(name: string, firstColumn: number, showing: Bitmap): void {
     if (!this.panoramas) {
       throw new RangeError('This game was built without street pictures');
+    }
+
+    if (!this.streetShown) {
+      const first = lineStart(showing, PANEL_HEIGHT);
+
+      this.backdrop.pixels.set(showing.pixels.subarray(first), first);
     }
 
     this.entry = { panorama: panoramaOf(this.panoramas, name), firstColumn };
@@ -106,32 +117,23 @@ export class StreetScenery implements Layer {
     this.entry = undefined;
   }
 
-  draw(picture: Bitmap): void {
-    const scrolled = this.camera.takeScroll();
+  /** Each update: a camera that moved right since the last carries the backdrop one column out. */
+  followCamera(): void {
+    if (this.camera.takeScroll() && this.entry !== undefined) {
+      this.scrollBackdrop();
+    }
+  }
+
+  draw(picture: Bitmap, view: View): void {
     const { entry } = this;
 
     if (entry === undefined) {
       fillLines(picture, PANEL_HEIGHT, picture.height, SCREEN_COLOURS.ground);
     } else {
-      if (!this.streetShown) {
-        this.keepBackdrop(picture);
-      }
-
-      if (scrolled) {
-        this.scrollBackdrop();
-      }
-
-      this.paint(entry, picture);
+      this.paint(entry, picture, view);
     }
 
     this.streetShown = entry !== undefined;
-  }
-
-  /** The street's first frame: the picture still holds the screen before it, which becomes the backdrop. */
-  private keepBackdrop(picture: Bitmap): void {
-    const first = lineStart(picture, PANEL_HEIGHT);
-
-    this.backdrop.pixels.set(picture.pixels.subarray(first), first);
   }
 
   /** The backdrop moves one street column to the left; the street's art covers what that reveals. */
@@ -146,14 +148,16 @@ export class StreetScenery implements Layer {
   }
 
   /** Each line is the backdrop, then the street's picture over the part of the line that has art. */
-  private paint({ panorama, firstColumn }: StreetEntry, picture: Bitmap): void {
-    const viewportLeft = this.camera.viewportLeftUnits;
-    const streetStart = lineStart(picture, PANEL_HEIGHT);
-
-    picture.pixels.set(this.backdrop.pixels.subarray(streetStart), streetStart);
+  private paint({ panorama, firstColumn }: StreetEntry, picture: Bitmap, view: View): void {
+    const viewportLeft = view.scrollUnits;
 
     for (let line = PANEL_HEIGHT; line < picture.height; line++) {
       const row = lineStart(picture, line);
+      // A shake shows each line the one above it; the lines it uncovers under the panel stay as they are.
+      const shown = line - view.shakeRows >= PANEL_HEIGHT ? line - view.shakeRows : line;
+      const backdrop = lineStart(this.backdrop, shown);
+
+      picture.pixels.set(this.backdrop.pixels.subarray(backdrop, backdrop + picture.width), row);
       // Pixels before the entry's first column are not the street's yet.
       let x = Math.min(picture.width, Math.max(0, firstColumn * COLUMN_PIXELS - viewportLeft));
 
@@ -161,7 +165,7 @@ export class StreetScenery implements Layer {
         const sourceX = panorama.sourceX(viewportLeft + x);
         const run = Math.min(picture.width - x, panorama.width - sourceX);
 
-        panorama.copyRow(line - PANEL_HEIGHT, sourceX, run, picture.pixels, row + x);
+        panorama.copyRow(shown - PANEL_HEIGHT, sourceX, run, picture.pixels, row + x);
         x += run;
       }
     }

@@ -13,7 +13,7 @@ The recorded fixtures and tapes still call a street a "level" or a "variant" and
 ```text
 index.html
   └── BrowserGame  (src/game.ts)        DOM events, Web Audio, the clock
-        ├── CanvasPresenter  (src/rendering/renderer.ts)   the picture on the Canvas and its size
+        ├── CanvasPresenter  (src/rendering/presenter.ts)   the picture on the Canvas and its size
         └── BadstrGame  (src/game.ts)   the session loop and key polling
 
 src/
@@ -27,11 +27,11 @@ src/
   │               coordinates, and the ten streets (street-*.ts)
   ├── actors/     one file per enemy, what they share, the five slots, motion, geometry, landmarks
   ├── hud/        the status panel: its layout, values and drawing
-  ├── rendering/  the Renderer, its layers, drawing, the font
+  ├── rendering/  the Screen and its layers, drawing, the font, the presenter
   └── audio/      score player, speaker
 ```
 
-Only `BrowserGame` (`src/game.ts`) and `CanvasPresenter` (`src/rendering/renderer.ts`) touch the page, and both only inside their methods. Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a presenter, a speaker, a key source). `GameComponents` in `src/game.ts` builds the subsystems; most classes take that `GameComponents` object and reach the others through it, so a class's dependencies are the `this.game.…` expressions in its body.
+Only `BrowserGame` (`src/game.ts`) and `CanvasPresenter` (`src/rendering/presenter.ts`) touch the page, and both only inside their methods. Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a presenter, a speaker, a key source). `GameComponents` in `src/game.ts` builds the subsystems; most classes take that `GameComponents` object and reach the others through it, so a class's dependencies are the `this.game.…` expressions in its body.
 
 ## How a frame is produced
 
@@ -43,7 +43,7 @@ flowchart TD
   encounter --> deaths["player death or stage completion (player-state.ts, streets/stage-play.ts)"]
   deaths --> panels["timer and stamina panels (hud/hud.ts)"]
   panels --> frame["render the frame (game.ts renderFrame)"]
-  frame --> compose["update the street, then draw its layers (streets/street-run.ts, rendering/renderer.ts)"]
+  frame --> compose["update the street, then draw its layers (streets/street-run.ts, rendering/screen.ts)"]
   compose --> present["presenter: the picture's colours onto the Canvas (renderer.ts)"]
   present --> actors["next frame: advance animations, choose actions (actors/roster.ts, action-cycle.ts)"]
   actors --> clock
@@ -53,8 +53,8 @@ flowchart TD
 2. **The stage loop.** [`runStageFrames`](../src/streets/stage-play.ts) is the heart of play. Each pass follows the player (score, street cues, the camera and the encounter), handles death or completion, updates the timer and stamina panels, renders until no frame is pending, and prepares the next frame.
 3. **The encounter.** [`StageDirector`](../src/streets/stage.ts) advances the active street's encounter once a frame. The encounter is a generator written in TypeScript under [`src/streets`](../src/streets): it performs its effects in methods (`spawn`, `waitPast`, `pauseScrolling`…) and yields a small scheduling signal; the [`Encounter`](../src/streets/encounter.ts) that hosts it resumes it on the next update or when a wait is satisfied. An actor's moves are generators too, run by [`ActorScript`](../src/actors/actor-engine.ts) with its own two beats (continue, pause).
 4. **The actors, in slot order.** An actor stands in one of five slots ([`slots.ts`](../src/actors/slots.ts)). Slots are visited from the highest down, and that order is part of the game: [`ActorRoster.prepareActions`](../src/actors/roster.ts) lets each live actor choose its next action, and [`ActorScheduler.advanceAnimations`](../src/actors/roster.ts) advances their animations. An actor is an instance of one class per kind, built by [`ActorRoster.create`](../src/actors/roster.ts) from the class its family names for the kind ([`families.ts`](../src/actors/families.ts)); its data (poses, moves, hits, spawn presets) stays outside the class.
-5. **The frame: first the update, then the picture.** [`StreetRun.update`](../src/streets/street-run.ts) moves the camera on and then the actors ([`SlotMotion.update`](../src/actors/motion.ts): what is seen of each, its step across the street, its projected place). Then the [`Renderer`](../src/rendering/renderer.ts) draws its layers into one 320 × 200 picture of colours, whole and in this order: the status panel from its record of values ([`hud.ts`](../src/hud/hud.ts)), the street from its panorama, or a plain ground on a screen without one ([`panorama.ts`](../src/rendering/panorama.ts)), the text of the screen (title, stage card, high scores) from its record of lines, and every entity's sprite, placed from the entity alone ([`sprites.ts`](../src/rendering/sprites.ts)). Two layers remember something between frames, so a frame is drawn exactly once: the street keeps the screen that was there before it, which scrolls out beside it, and the sprites keep the player's origin correction. The sprite layer also clears the shown pose of an empty slot. A shake moves the finished rows down and back. [`drawing.ts`](../src/rendering/drawing.ts) holds what can be drawn into the picture: a sprite, text and another picture.
-6. **The presenter.** [`CanvasPresenter.present`](../src/rendering/renderer.ts) (called by `BrowserGame.present`) hands the picture to [`decodePicture`](../src/rendering/renderer.ts), which copies its colours as RGBA, and puts the result on the Canvas. Sound requests go to [`speaker.ts`](../src/audio/speaker.ts) in the same order they were made.
+5. **The frame: first the update, then the picture.** [`StreetRun.update`](../src/streets/street-run.ts) moves the camera on and then the actors ([`SlotMotion.update`](../src/actors/motion.ts): what is seen of each, its step across the street, its projected place), and the street's backdrop follows the camera. Then the [`Screen`](../src/rendering/screen.ts) draws its layers into one 320 × 200 picture of colours, whole and in this order: the status panel from its parts' values ([`hud.ts`](../src/hud/hud.ts)), the street from its panorama, or a plain ground on a screen without one ([`panorama.ts`](../src/rendering/panorama.ts)), the text of the screen (title, stage card, high scores) from its record of lines ([`font.ts`](../src/rendering/font.ts)), and every entity's sprite, placed from the entity alone ([`sprites.ts`](../src/rendering/sprites.ts)). Each layer has a scroll factor (0 stays put, 1 moves with the street: only the street, since the actors' places are already on the screen) and says whether a shake moves it; the screen hands each the camera's scroll and shake as its view. Drawing a layer changes nothing it draws from, so a frame can be drawn again: a shake is a frame drawn with the street and the sprites a few lines lower, then drawn again still. The street keeps the screen that was there before it as a backdrop, which scrolls out beside it (taken when the street comes in), and the sprites keep the player's origin correction, a rule of the recordings. The sprite layer also clears the shown pose of an empty slot. [`drawing.ts`](../src/rendering/drawing.ts) holds what can be drawn into the picture: a sprite, a fill and another picture; the font draws text.
+6. **The presenter.** [`CanvasPresenter.present`](../src/rendering/presenter.ts) (called by `BrowserGame.present`) hands the picture to [`decodePicture`](../src/rendering/presenter.ts), which copies its colours as RGBA, and puts the result on the Canvas. Sound requests go to [`speaker.ts`](../src/audio/speaker.ts) in the same order they were made.
 
 Frames outside play (the title, the high-score entry, the demo, the stage cards) use the same loop through [`waitFrames`](../src/game.ts) from [`src/lobby`](../src/lobby) and the stage loop.
 
