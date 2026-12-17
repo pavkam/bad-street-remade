@@ -1,10 +1,10 @@
 import type { Street } from './street.js';
-import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import type { FlowStep, Game } from '../game.js';
 import { UnitKind } from '../units/kinds.js';
 import { knockdown } from '../sounds/index.js';
-import { line, numberText, type ScreenLine } from '../rendering/font.js';
-import { STAGE_NUMBER_CELLS } from '../hud/player-panel.js';
+import { numberText } from '../hud/number-text.js';
+import { STAGE_NUMBER_PLACES } from '../hud/player-panel.js';
+import type { ScreenLine } from '../lobby/text-screen.js';
 import { LEAVE_KEY } from '../parameters.js';
 
 /** The "STAGE n" message stays up this long. */
@@ -12,34 +12,17 @@ export const START_MESSAGE_FRAMES = 25;
 /** The stage-complete banner stays up this long. */
 const COMPLETE_BANNER_FRAMES = 50;
 
-/** Where the stage banners start, in glyph cells (authored by column, not centred). */
-const STAGE_BANNER = {
-  complete: { column: 12, row: 10 },
-  timeBonus: { column: 9, row: 12 },
-  start: { column: 15, row: 10 },
-} as const;
-
-/** Exceptions: the stage banners were authored by column, not centred. */
-export const stageComplete = [
-  line(STAGE_BANNER.complete.column, STAGE_BANNER.complete.row, 'STAGE COMPLETE'),
-];
+/** The banner of a finished stage. */
+export const stageComplete: readonly ScreenLine[] = [{ x: 30, top: 40, text: 'STAGE COMPLETE' }];
 
 /** The time bonus line: the bonus per second and the seconds left (the clock's digits as text). */
 export function timeBonus(clock: string): ScreenLine[] {
-  return [
-    line(STAGE_BANNER.timeBonus.column, STAGE_BANNER.timeBonus.row, `TIME BONUS 10 × ${clock}`),
-  ];
+  return [{ x: 22.5, top: 48, text: `TIME BONUS 10 × ${clock}` }];
 }
 
-/** The banner that opens a stage; its number is two cells, a zero tens digit blank. */
+/** The banner that opens a stage; its number has two places, a zero in the first is blank. */
 export function stageStart(stage: number): ScreenLine[] {
-  return [
-    line(
-      STAGE_BANNER.start.column,
-      STAGE_BANNER.start.row,
-      `STAGE ${numberText(stage, STAGE_NUMBER_CELLS)}`,
-    ),
-  ];
+  return [{ x: 37.5, top: 40, text: `STAGE ${numberText(stage, STAGE_NUMBER_PLACES)}` }];
 }
 
 /**
@@ -54,7 +37,8 @@ export function showStageCard(state: Pick<Game, 'hud' | 'screenText' | 'session'
   }
 
   hud.showStageNumber();
-  screenText.show(stageStart(session.active.stageNumber), SCREEN_COLOURS.text);
+  screenText.clear();
+  screenText.show(stageStart(session.active.stageNumber));
 
   return true;
 }
@@ -170,6 +154,9 @@ export class StagePlay {
     this.game.playfield.act();
     const firstPlayableColumn = this.game.camera.beginPrefill(entryColumn);
 
+    // What the screen said before (the stage card, the menu the demo began from) goes out as the street comes in.
+    this.game.screenText.leaveWith(this.game.camera);
+
     do {
       this.game.stage.holdAtStreetEnd();
 
@@ -182,6 +169,7 @@ export class StagePlay {
     } while (this.game.camera.worldColumn < firstPlayableColumn);
 
     this.game.camera.stepUnits = 0;
+    this.game.screenText.clear();
 
     return 'continue';
   }
@@ -345,10 +333,10 @@ export class StagePlay {
 
   /** Show the stage-complete banner and the time bonus; 'to-menu' when a key skips the wait. */
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
-    this.game.screenText.show(stageComplete, SCREEN_COLOURS.text);
+    this.game.screenText.show(stageComplete);
 
     if (this.game.session.secondsRemaining !== 0) {
-      this.game.screenText.show(timeBonus(this.game.hud.clock.text()), SCREEN_COLOURS.text);
+      this.game.screenText.show(timeBonus(this.game.hud.clock.text()));
     }
 
     // The bar is drawn when the lives change, as in the original. In play it already shows them; the
@@ -364,6 +352,7 @@ export class StagePlay {
     }
 
     this.game.beginScreen();
+    this.game.screenText.clear();
 
     return 'continue';
   }

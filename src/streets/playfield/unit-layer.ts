@@ -1,20 +1,19 @@
-import { hasActed, heldWidth, type Slot } from '../units/state.js';
-import { PLAYER_SLOT, SLOT_COUNT, type Slots } from '../streets/playfield/slots.js';
-import { isSize, UnitSize } from '../units/unit-size.js';
-import { Facing } from '../units/facing.js';
-import { INITIAL_POSE } from '../units/player/poses.js';
-import type { Pose } from '../units/shared/pose-sheet.js';
-import { worldCoordinate, wrapPage } from '../units/world.js';
-import type { UnitKind } from '../units/kinds.js';
-import { type Bitmap, drawSprite } from './drawing.js';
-import { type Layer, Screen, type View } from './screen.js';
+import { hasActed, heldWidth, type Slot } from '../../units/state.js';
+import { PLAYER_SLOT, SLOT_COUNT, type Slots } from './slots.js';
+import { isSize, UnitSize } from '../../units/unit-size.js';
+import { Facing } from '../../units/facing.js';
+import { INITIAL_POSE } from '../../units/player/poses.js';
+import type { Pose } from '../../units/shared/pose-sheet.js';
+import { worldCoordinate, wrapPage } from '../../units/world.js';
+import type { UnitKind } from '../../units/kinds.js';
+import type { Area, Layer, Picture, Surface } from '../../rendering/index.js';
+import type { Camera } from '../camera.js';
 
 /** How far above the row it stands on a prop's anchor lies. */
 const PROP_ANCHOR_ABOVE_ROW = 42;
 
-/** A sprite row drawn once (a prop without doubled lines) or on two picture lines. */
-const SINGLE_LINE = 1;
-const DOUBLED_LINE = 2;
+/** A sprite's pixel is this many world units across, and down; a prop's may be one down. */
+const SPRITE_PIXEL = { width: 2, height: 2, flatHeight: 1 } as const;
 /** Rule: sprites stand on a grid of eight world units across (the original placed them by half-byte columns). */
 const SPRITE_GRID_UNITS = 8;
 /** The player's pose on the floor row moves its origin by this much; in the air there is no correction. */
@@ -31,8 +30,8 @@ const SPRITE_DRAW_ORDER: readonly number[] = [
   LAUNCHED_SLOT,
 ];
 
-/** The world's zero lies this far left of and above the picture's upper left corner. */
-const PICTURE_ORIGIN = { units: 24, rows: 50 } as const;
+/** The part of the world that is seen on the whole screen, the status panel too: a unit may stand over it. */
+const WORLD_VIEW: Area = { left: 24, top: 50, width: 320, height: 200 };
 
 /** Where a sprite stands across the world: its x on the grid, counted across both pages. */
 function gridX(worldX: number): number {
@@ -68,10 +67,7 @@ function propPlace(prop: Slot): { x: number; y: number } | undefined {
 }
 
 /** Every unit's sprite, over everything else on the screen. */
-export class SpriteLayer implements Layer {
-  /** A unit's place is already on the screen (its motion projects it), so the layer does not scroll itself. */
-  readonly scrollFactor = 0;
-  readonly shakes = true;
+export class UnitLayer implements Layer {
   /** The player's drawn pose its origin correction was taken at; undefined while nothing is drawn. */
   private correctedPose: Pose | undefined = INITIAL_POSE;
   private correction = FIRST_POSE_ORIGIN_CORRECTION;
@@ -79,16 +75,22 @@ export class SpriteLayer implements Layer {
   constructor(
     private readonly slots: Pick<Slots, 'at' | 'items'>,
     /** Every pose's picture: the shipped ones and those the game's families bring. */
-    private readonly pictures: ReadonlyMap<string, Bitmap>,
+    private readonly pictures: ReadonlyMap<string, Picture>,
+    private readonly camera: Pick<Camera, 'view'>,
   ) {}
 
-  draw(picture: Bitmap, view: View): void {
+  /** A unit's place is on the screen already (its motion carries it there), so only a shake moves the view. */
+  get view(): Area {
+    return { ...WORLD_VIEW, top: WORLD_VIEW.top + this.camera.view.top };
+  }
+
+  draw(surface: Surface): void {
     for (const index of SPRITE_DRAW_ORDER) {
       const slot = this.slots.at(index);
       const placed = this.place(slot);
 
       if (placed) {
-        this.drawPose(picture, slot, { ...placed, top: placed.top + view.shakeRows });
+        this.drawPose(surface, slot, placed);
       }
     }
   }
@@ -165,7 +167,7 @@ export class SpriteLayer implements Layer {
     return { pose, left: right - drawn.width, top: wrapPage(bottom - drawn.height) };
   }
 
-  private drawPose(picture: Bitmap, slot: Slot, { pose, left, top }: PlacedSprite): void {
+  private drawPose(surface: Surface, slot: Slot, { pose, left, top }: PlacedSprite): void {
     // A pose that draws nothing holds the unit's place only.
     if (pose.image === undefined) {
       return;
@@ -177,13 +179,15 @@ export class SpriteLayer implements Layer {
       throw new RangeError(`No picture for sprite ${pose.image}`);
     }
 
-    drawSprite(picture, sprite, {
-      left: Screen.toScreen(left - PICTURE_ORIGIN.units),
-      top: top - PICTURE_ORIGIN.rows,
+    const flat = isSize(slot.standing, UnitSize.Prop) && !slot.doubledLines;
+
+    surface.picture(sprite, {
+      left,
+      top,
+      width: (sprite.width * SPRITE_PIXEL.width) / pose.artScale,
+      height:
+        (sprite.height * (flat ? SPRITE_PIXEL.flatHeight : SPRITE_PIXEL.height)) / pose.artScale,
       mirrored: slot.facing !== Facing.Right,
-      linesPerRow:
-        isSize(slot.standing, UnitSize.Prop) && !slot.doubledLines ? SINGLE_LINE : DOUBLED_LINE,
-      artScale: pose.artScale,
     });
   }
 }

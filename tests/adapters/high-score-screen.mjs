@@ -1,5 +1,5 @@
 // The high-score screen on parts alone: the game's loop is the functions of `services`.
-import { HighScoreScreen } from '../../dist/lobby/high-scores.js';
+import { HighScoreScreen } from '../../dist/lobby/high-score-screen.js';
 
 /**
  * Runs the screen for `score`; answers as the recordings do: whether a key left for the menu, whether the

@@ -2,7 +2,7 @@
 // them. The game draws colours; the recordings hold numbers: `recordedPicture` turns a picture the
 // game shows back into the numbers, so that every hash recorded from DOS stays as it is. Light red
 // has two numbers (8 and 10); the game's pictures use 10, and so does this table. A hole is 255.
-import { colourOf, HOLE } from '../../../dist/rendering/drawing.js';
+import { colourOf, HOLE } from '../../../dist/rendering/colour.js';
 
 export const RECORDED_COLOURS = [
   0x000000, 0xffffff, 0xaa0000, 0x00aaaa, 0xaa00aa, 0x00aa00, 0x0000aa, 0xffff55, 0xff5555,

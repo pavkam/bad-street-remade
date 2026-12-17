@@ -1,12 +1,11 @@
 import type { UnitContext } from './index.js';
 import type { Strike } from '../combat/index.js';
-import { Screen } from '../rendering/screen.js';
 import { requiredNamed } from '../utils.js';
 import type { RoomRequest } from './unit-size.js';
 import type { UnitSheets } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { Pose, PoseRef } from './shared/pose-sheet.js';
-import { toFractions, worldCoordinate, wrapPage, wrapStep } from './world.js';
+import { RULE_GRID_UNITS, toFractions, worldCoordinate, wrapPage, wrapStep } from './world.js';
 import { heldWidth, type Interruption, partnerOf, type Slot } from './state.js';
 import {
   BoundaryMode,
@@ -62,7 +61,7 @@ export type UnitSequence<Result = void> = Generator<UnitBeat, Result, undefined>
  * when facing right and as many behind when facing left: 33 scene columns, which are 66 world units.
  */
 const PARTNER_BEARING_COLUMNS = 33;
-const PARTNER_BEARING_UNITS = PARTNER_BEARING_COLUMNS * Screen.SCENE_COLUMN_UNITS;
+const PARTNER_BEARING_UNITS = PARTNER_BEARING_COLUMNS * RULE_GRID_UNITS;
 
 /** A unit with no health left (zero or below) has no stamina. */
 export function isDepleted(health: number): boolean {

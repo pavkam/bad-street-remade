@@ -1,14 +1,14 @@
 // The status panel at the top of the screen: its parts (the player panels, the leader's line, the
-// clock and the stamina gauges), the updates that span them, and the layer that draws them in order.
+// clock and the stamina gauges), the updates that span them, and their drawing.
 import type { PlayerName, Session } from '../session/index.js';
 import type { Slots } from '../streets/playfield/slots.js';
-import type { HighScoreTable } from '../lobby/high-scores.js';
-import { type Bitmap, fillLines, SCREEN_COLOURS } from '../rendering/drawing.js';
-import type { Font } from '../rendering/font.js';
-import { type Layer, Screen } from '../rendering/screen.js';
+import type { HighScoreTable } from '../lobby/high-score-table.js';
+import { SCREEN_COLOURS } from '../artwork/colours.js';
+import type { Layer, Surface } from '../rendering/index.js';
 import { HudClock } from './clock.js';
 import { Leader } from './leader.js';
-import type { PanelLook } from './panel-painter.js';
+import { PANEL } from './layout.js';
+import { type PanelLook, PanelPainter } from './panel-painter.js';
 import { PANEL_NAMES, PlayerPanel } from './player-panel.js';
 import { StaminaGauges } from './stamina-gauges.js';
 
@@ -22,27 +22,15 @@ interface HudContext {
   readonly highScores: Pick<HighScoreTable, 'leader'>;
 }
 
-/** The ground colour the panel's parts are drawn on. */
-class PanelGround implements Layer {
-  readonly scrollFactor = 0;
-  readonly shakes = false;
-
-  draw(picture: Bitmap): void {
-    fillLines(picture, 0, Screen.PANEL_HEIGHT, SCREEN_COLOURS.ground);
-  }
-}
-
 /**
- * What the status panel shows, and when that changes. Each part is a layer that holds its own values
+ * What the status panel shows, and when that changes. Each part holds its own values
  * and draws itself from them, not from the players: a score appears when it is shown, not when it is
- * counted. `layers` are the parts from the back to the front.
+ * counted.
  */
-export class Hud {
+export class Hud implements Layer {
   readonly clock: HudClock;
   readonly gauges: StaminaGauges;
   readonly leader: Leader;
-  /** The parts, from the back to the front: the screen draws them. */
-  readonly layers: readonly Layer[];
   readonly panels: Readonly<Record<PlayerName, PlayerPanel>>;
 
   /**
@@ -53,31 +41,37 @@ export class Hud {
 
   constructor(
     private readonly game: HudContext,
-    font: Font,
-    pictures: ReadonlyMap<string, Bitmap>,
+    private readonly look: PanelLook,
   ) {
-    const look: PanelLook = { font, pictures };
     const stageOf = (name: PlayerName): (() => number | undefined) => {
       return () => (this.stageNumber?.player === name ? this.stageNumber.number : undefined);
     };
 
-    this.leader = new Leader(look);
+    this.leader = new Leader();
     this.panels = {
-      first: new PlayerPanel('first', look, stageOf('first')),
-      second: new PlayerPanel('second', look, stageOf('second')),
+      first: new PlayerPanel('first', stageOf('first')),
+      second: new PlayerPanel('second', stageOf('second')),
     };
-    this.clock = new HudClock(game, look);
-    this.gauges = new StaminaGauges(game.slots, look);
-    // Later parts cover earlier ones where they share cells: the leader's initials cover the second
-    // turn label, the gauges the second lives bar.
-    this.layers = [
-      new PanelGround(),
+    this.clock = new HudClock(game);
+    this.gauges = new StaminaGauges(game.slots);
+  }
+
+  draw(surface: Surface): void {
+    const painter = new PanelPainter(surface, this.look);
+
+    surface.fill(SCREEN_COLOURS.ground, PANEL);
+
+    // A later part covers an earlier one: the leader's initials the second turn label, the gauges the
+    // second lives bar.
+    for (const part of [
       this.panels.first,
       this.panels.second,
       this.leader,
       this.clock,
       this.gauges,
-    ];
+    ]) {
+      part.paint(painter);
+    }
   }
 
   /** The status panel is rebuilt: its words are on it, the clock is blank and lit. */

@@ -2,9 +2,8 @@
 // (tests/assets/original-panoramas): what every comparison with a recording, a pinned picture or
 // another build draws, so that a repainted background in assets/ does not change what they compare.
 import { readdirSync, readFileSync } from 'node:fs';
-import { bitmapOf } from '../../dist/rendering/drawing.js';
-import { Panorama } from '../../dist/rendering/panorama.js';
-import { BUNDLED_ARTWORK } from '../../dist/rendering/artwork.js';
+import { bitmapOf } from '../../dist/artwork/pictures.js';
+import { BUNDLED_ARTWORK } from '../../dist/artwork/bundled-artwork.js';
 import { decodeIndexedPng } from '../../tools/build/indexed-png.mjs';
 
 export const ORIGINAL_PANORAMAS = new URL('../assets/original-panoramas/', import.meta.url);
@@ -43,19 +42,21 @@ export function originalStreetPictures() {
 }
 
 /**
- * The original backgrounds as a build holds its own. `PanoramaClass` is the class of the build that
- * draws them (another build's in the journeys). Today a restart point that looks different is a whole
+ * The original backgrounds as a build holds its own. `PanoramaClass` is the class an older
+ * build draws them with (before 2026-12-18); today one is a picture like any other. Today a restart point that looks different is a whole
  * picture of its own, `<street>-<entry>`, the opening with the patch painted in. Two older forms remain
  * for comparing with an older build: `patched` gives each street its opening and the patched restart
  * points (before 2026-12-17), and `numbers` keeps the files' numbers (before pictures held colours).
  */
 export function originalPanoramas(
-  PanoramaClass = Panorama,
+  PanoramaClass,
   { numbers = false, patched = false } = {},
 ) {
   const pixelsOf = ({ width, height, pixels, palette }) =>
     numbers ? pixels : bitmapOf(width, height, pixels, palette).pixels;
   const streets = originalStreetPictures();
+  const panorama = (width, height, pixels) =>
+    PanoramaClass ? new PanoramaClass(width, height, pixels) : { width, height, pixels };
 
   if (patched) {
     return new Map(
@@ -82,7 +83,7 @@ export function originalPanoramas(
 
   return new Map(
     streets.flatMap(({ name, opening, patches }) => [
-      [name, new PanoramaClass(opening.width, opening.height, pixelsOf(opening))],
+      [name, panorama(opening.width, opening.height, pixelsOf(opening))],
       ...patches.map(({ entry, x, y, width, height, picture }) => {
         const pixels = Uint8Array.from(opening.pixels);
 
@@ -95,7 +96,7 @@ export function originalPanoramas(
 
         return [
           `${name}-${entry}`,
-          new PanoramaClass(opening.width, opening.height, pixelsOf({ ...opening, pixels })),
+          panorama(opening.width, opening.height, pixelsOf({ ...opening, pixels })),
         ];
       }),
     ]),

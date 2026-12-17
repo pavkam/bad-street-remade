@@ -6,7 +6,7 @@
 import type { Noise, SoundOutput } from './audio/index.js';
 import { BrowserKeyboard } from './keyboard/browser-keyboard.js';
 import type { KeySource } from './keyboard/index.js';
-import type { Bitmap } from './rendering/drawing.js';
+import type { Picture } from './rendering/index.js';
 import type { Game, GameBoundary, GameEnvironment, GameOptions } from './game.js';
 import type { GameClock } from './utils.js';
 
@@ -70,16 +70,16 @@ export class RecordingSpeaker implements SoundOutput {
  * (the game draws every frame into one picture, so a reference would only show the last).
  */
 export class RecordingPresenter {
-  readonly pictures: Bitmap[] = [];
+  readonly pictures: Picture[] = [];
   presented = 0;
 
   constructor(
     private readonly budget: number,
     private readonly keep = false,
-    private readonly onPicture?: (picture: Bitmap) => void,
+    private readonly onPicture?: (picture: Picture) => void,
   ) {}
 
-  present(picture: Bitmap): void {
+  present(picture: Picture): void {
     if (++this.presented > this.budget) {
       throw new RangeError(`The game showed more than ${String(this.budget)} pictures`);
     }
@@ -99,7 +99,7 @@ export interface TestHostOptions extends Omit<GameOptions, 'artwork'> {
   /** Keep a copy of every picture shown (`presenter.pictures`). */
   readonly keepPictures?: boolean;
   /** Called with each picture as it is shown. */
-  readonly onPicture?: (picture: Bitmap) => void;
+  readonly onPicture?: (picture: Picture) => void;
   /** Called as the game starts to wait for a tick: see `ScriptedClock`. */
   readonly onWait?: (tick: number) => void;
   /** Called with the length of each burst of noise the speaker is asked for. */
