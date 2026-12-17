@@ -5,7 +5,7 @@ import { hitResponseOf } from '../adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { Game } from '../../dist/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
-import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
+import { BUNDLED_ARTWORK } from '../../dist/rendering/artwork.js';
 import { cameraInput, cameraRecording } from './camera-route.mjs';
 import { replayClock } from './clock.mjs';
 import { entryState } from './scenarios.mjs';
@@ -14,7 +14,7 @@ import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
 import { withFrozenStageCard } from '../adapters/recorded/frozen-stage-card.mjs';
 import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 
-const artwork = ORIGINAL_ARTWORK;
+const artwork = BUNDLED_ARTWORK;
 
 /** The segment of a recording as compared: without the digests of its pictures. */
 function viewOf(segment) {
@@ -23,7 +23,12 @@ function viewOf(segment) {
   );
 }
 
-export async function verifyCameraRoute(expected, inputAt = cameraInput) {
+/**
+ * Plays one camera route (its street, restart point, draws and length) and compares it with the route's
+ * baseline; with `check: false` it only returns what it played, for the baseline writer.
+ */
+export async function verifyCameraRoute(expected, inputAt = cameraInput, { check = true } = {}) {
+  const played = {};
   const { level, checkpoint } = expected;
   let menuSteps = checkpoint === 0 && level <= 3 ? level - 1 : 0;
   const clock = replayClock();
@@ -78,12 +83,14 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
         }
 
         if (name === 'frame.before' && !started && camera.stepUnits === 8) {
-          assert.equal(camera.worldColumn, expected.origin, `${label} checkpoint origin`);
-          assert.equal(
-            recordedStreet(streetById(current.streets, level)).backgroundLayout,
-            expected.layout,
-            `${label} layout`,
-          );
+          played.origin = camera.worldColumn;
+          played.layout = recordedStreet(streetById(current.streets, level)).backgroundLayout;
+
+          if (check) {
+            assert.equal(played.origin, expected.origin, `${label} checkpoint origin`);
+            assert.equal(played.layout, expected.layout, `${label} layout`);
+          }
+
           assert.equal(current.session.active.streetId, level);
           assert.equal(current.session.active.checkpoint, checkpoint);
           started = true;
@@ -123,7 +130,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       camera.stepUnits,
     );
 
-    if (frame === expected.firstHold.frame || frame === recording.firstHold?.frame) {
+    if (check && (frame === expected.firstHold.frame || frame === recording.firstHold?.frame)) {
       assert.deepEqual(
         recording.firstHold,
         expected.firstHold,
@@ -136,7 +143,10 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       const start = segment > 0 ? expected.segments[segment - 1].frame + 1 : 1;
       const where = `${label} camera frames ${start}–${frame}, column ${camera.worldColumn}`;
 
-      assert.deepEqual(viewOf(actual), viewOf(expected.segments[segment]), where);
+      if (check) {
+        assert.deepEqual(viewOf(actual), viewOf(expected.segments[segment]), where);
+      }
+
       segment++;
     }
   }
@@ -173,4 +183,10 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
 
   assert.equal(segment, expected.segments.length, `${label} completed intervals`);
   assert.equal(draw, expected.draws.length, `${label} random count`);
+
+  return {
+    ...played,
+    firstHold: recording.firstHold,
+    segments: recording.segments.map(viewOf),
+  };
 }

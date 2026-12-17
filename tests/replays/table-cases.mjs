@@ -1,6 +1,6 @@
 // Games of one player that end with one life and a score, with keys pressed on a schedule: after the
 // render with the given number (counted from stage frame 5), the named key is pressed and released
-// `hold` renders later. Played on the original (tools/reference/observations/game-over.mjs) and on the
+// `hold` renders later. Played on the original (the dos-verification-v1 tag) and on the
 // game (tests/replays/game-over.mjs). The player is killed at stage frame 5; a name entry (a score above
 // the table's last row, 1,730) takes Enter at its first poll.
 // id; points; schedule: [{ render, key, hold }].

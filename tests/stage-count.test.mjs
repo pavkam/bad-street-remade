@@ -5,7 +5,7 @@ import { baselineOf, compared, drawsOf } from './replays/frame-record.mjs';
 import { stageCountCases } from './replays/stage-count-cases.mjs';
 import { replayStageCount } from './replays/stage-count.mjs';
 
-// The original's recording of each case (node tools/reference/record-frames.mjs <archive> stage-count) holds, from
+// The baseline of each case (tools/baseline/write-baseline.mjs; first the original's recording) holds, from
 // stage frame 5 on, digests of 32 renders and the screens that stay (the clear, the next card, the game
 // over): first render, how many, picture and cells (lives, player, score, clock, stage digit). The game
 // plays the same keys with the same draws and must produce the same record.
@@ -14,7 +14,7 @@ const fixture = JSON.parse(
 );
 
 for (const spec of stageCountCases) {
-  test(`stage count ${spec.id} is the original's`, async () => {
+  test(`stage count ${spec.id} keeps its baseline`, async () => {
     const original = fixture[spec.id];
     const played = await replayStageCount(spec, drawsOf(original.random));
 

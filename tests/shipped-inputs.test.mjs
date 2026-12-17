@@ -6,10 +6,9 @@ import test from 'node:test';
 
 // A fresh clone runs "npm ci && npm run build && npm test" with no DOS files and no checkout of
 // the dos-verification-v1 tag. Everything the default suite reads must therefore be shipped
-// authoring input or generated output; only tools/reference and the tag-based camera tool, which
-// "npm run verify:reference" drives, may touch the originals.
+// authoring input or generated output; only the artwork tools named below may touch the originals.
 const SHIPPED_ROOTS = ['assets/', 'src/', 'tests/', 'tools/', 'dist/', 'docs/'];
-const ORIGINAL_ONLY = ['tools/reference/', 'tools/artwork/verify-', 'tools/artwork/original-'];
+const ORIGINAL_ONLY = ['tools/artwork/verify-', 'tools/artwork/original-'];
 // Pure pixel hashing the replays share with the reference tools; it reads no file.
 const PURE_REFERENCE_HELPERS = ['tests/replays/projection.mjs'];
 const IMPORT = /(?:from|import\()\s*['"](\.{1,2}\/[^'"]+)['"]/g;

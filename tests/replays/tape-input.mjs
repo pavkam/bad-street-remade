@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { ORIGINAL_ENTRY_NAMES } from './original-entry.mjs';
 
-// What a tape hands the candidate: the reference tools write these keys (tools/reference/replay-contract.mjs)
+// What a tape hands the candidate: the reference tools write these keys (the dos-verification-v1 tag)
 // and the controller replays them (tests/replays/controller.mjs). Both sides check the same list, so a
 // key renamed or dropped on one side fails when the tape is loaded, not as a different replay.
 export const TAPE_INPUT_KEYS = [

@@ -2,7 +2,7 @@ import { withRecordedSound } from '../adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
-import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
+import { BUNDLED_ARTWORK } from '../../dist/rendering/artwork.js';
 import { Game } from '../../dist/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
@@ -14,7 +14,7 @@ import { gameObservation, replayCanvas } from './visible.mjs';
 import { frameState } from './game-state.mjs';
 import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 
-const artwork = ORIGINAL_ARTWORK;
+const artwork = BUNDLED_ARTWORK;
 const FRAMES_PER_INTERVAL = 32;
 const characters = { Digit1: '1', Digit4: '4', Enter: '\r' };
 
