@@ -5,7 +5,7 @@ import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { type Pose, poseSheet } from '../shared/pose-sheet.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import type { UnitSequence, Starts } from '../unit.js';
+import type { Starts, UnitSequence } from '../unit.js';
 import { Interruption } from '../state.js';
 import { step } from '../shared/frames.js';
 import { companion } from '../declaration.js';

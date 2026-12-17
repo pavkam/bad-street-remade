@@ -7,25 +7,25 @@ import type { UnitSheets } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { Pose, PoseRef } from './shared/pose-sheet.js';
 import { toFractions, worldCoordinate, wrapPage, wrapStep } from './world.js';
-import { heldWidth, Interruption, partnerOf, type Slot } from './state.js';
+import { heldWidth, type Interruption, partnerOf, type Slot } from './state.js';
 import {
-  UnitDirection,
   BoundaryMode,
   Facing,
   facingOf,
   headingOf,
   MotionFrames,
   oppositeFacing,
+  UnitDirection,
 } from './facing.js';
 import type { UnitKind } from './kinds.js';
 import {
   type ActionIdentity,
   type ActionPolicy,
   type ActionSelection,
-  type UnitBehavior,
   NO_ORDER,
   sameIdentity,
   SpawnBehavior,
+  type UnitBehavior,
 } from './action.js';
 import type { UnitSignal } from '../combat/signal.js';
 import type { Impact } from '../combat/impact.js';
@@ -33,7 +33,7 @@ import { type GameSound, Strength } from '../sounds/game-sound.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../streets/landmarks.js';
 import { refreshAction } from './action-cycle.js';
 import { step } from './shared/frames.js';
-import { UnitBeat, UnitEngine, PassCount, type ReactionPhase } from './unit-engine.js';
+import { PassCount, type ReactionPhase, UnitBeat, UnitEngine } from './unit-engine.js';
 
 export type { UnitServices, UnitUpdate } from './unit-engine.js';
 

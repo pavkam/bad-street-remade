@@ -11,7 +11,7 @@ import {
   SpawnPreset,
 } from './adapters/recorded/kind-numbers.mjs';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { unitPoses, sharedSheets, spriteFiles } from '../dist/units/families.js';
+import { sharedSheets, spriteFiles, unitPoses } from '../dist/units/families.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { recordedEntity } from './adapters/recorded/recorded-entity.mjs';

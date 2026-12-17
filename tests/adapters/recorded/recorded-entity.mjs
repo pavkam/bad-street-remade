@@ -420,7 +420,10 @@ export function recordedError(message) {
   return (
     message
       // Units were called actors until 2026-12-17.
-      .replace('No unit class is registered for unit kind', 'No actor class is registered for actor kind')
+      .replace(
+        'No unit class is registered for unit kind',
+        'No actor class is registered for actor kind',
+      )
       .replace('holds a unit;', 'holds an actor;')
       .replace(/^The unit (holds|held) no size/, 'The actor $1 no size')
       .replaceAll('actor kind undefined', 'entity kind 255')

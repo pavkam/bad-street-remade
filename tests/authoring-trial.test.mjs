@@ -1,7 +1,7 @@
 import { CombinationStrike, ForwardStrike, Sweep } from '../dist/units/player/actions/index.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import { ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
-import { unitPoses, FAMILIES } from '../dist/units/families.js';
+import { FAMILIES, unitPoses } from '../dist/units/families.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/combat/impact.js';

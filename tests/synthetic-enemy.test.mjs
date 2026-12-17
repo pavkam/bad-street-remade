@@ -1,12 +1,12 @@
 import { standardWalk } from '../dist/units/enemies/walks.js';
-import { unitPoses, FAMILIES } from '../dist/units/families.js';
+import { FAMILIES, unitPoses } from '../dist/units/families.js';
 import { ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/combat/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { interactionsOf, rolesOf } from '../dist/units/cast.js';
-import { UNIT_CLASSES, actorSpawns } from './adapters/shipped.mjs';
+import { actorSpawns, UNIT_CLASSES } from './adapters/shipped.mjs';
 import { Fighter } from '../dist/units/enemies/fighter.js';
 import { startCast } from './adapters/play-stage.mjs';
 import { step } from '../dist/units/shared/frames.js';

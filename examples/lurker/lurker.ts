@@ -5,7 +5,7 @@
 // street it appears in is street.ts; page.ts plays both in a page of their own.
 import { type ActionSelection, SpawnBehavior } from 'badstr/units/action.js';
 import { Impact } from 'badstr/combat/impact.js';
-import type { UnitSequence, Starts } from 'badstr/units/unit.js';
+import type { Starts, UnitSequence } from 'badstr/units/unit.js';
 import { UnitSize } from 'badstr/units/unit-size.js';
 import { Fighter } from 'badstr/units/enemies/fighter.js';
 import { companion, enemy } from 'badstr/units/declaration.js';

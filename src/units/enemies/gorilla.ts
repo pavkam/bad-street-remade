@@ -6,7 +6,7 @@ import { Interruption } from '../state.js';
 import { landing } from '../../sounds/landing.js';
 import { Impact } from '../../combat/impact.js';
 import { SpawnBehavior } from '../action.js';
-import type { UnitSequence, Starts } from '../unit.js';
+import type { Starts, UnitSequence } from '../unit.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { enterFacingLeftAt } from '../../streets/entry.js';

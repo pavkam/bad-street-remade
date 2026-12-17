@@ -2,7 +2,7 @@ import { UnitSize } from '../unit-size.js';
 import { STREET_ROW } from '../../streets/landmarks.js';
 import { Interruption } from '../state.js';
 import { SpawnBehavior } from '../action.js';
-import { Unit, type UnitFrame, type UnitSequence, type Starts } from '../unit.js';
+import { type Starts, Unit, type UnitFrame, type UnitSequence } from '../unit.js';
 import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../../streets/entry.js';
 import { UnitKind } from '../kinds.js';

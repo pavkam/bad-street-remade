@@ -3,7 +3,7 @@ import { UnitKind } from '../kinds.js';
 import { Interruption, partnerOf } from '../state.js';
 import { Impact } from '../../combat/impact.js';
 import { SpawnBehavior } from '../action.js';
-import type { UnitSequence, Starts } from '../unit.js';
+import type { Starts, UnitSequence } from '../unit.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { hit, InteractionId } from '../../combat/hits.js';

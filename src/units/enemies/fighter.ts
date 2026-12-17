@@ -18,7 +18,7 @@ import { Impact } from '../../combat/impact.js';
 import { type HoldState, isLinkedAttackInProgress } from '../../combat/hold.js';
 import { Interruption, partnerOf } from '../state.js';
 import { BoundaryMode, Facing } from '../facing.js';
-import type { UnitSequence, BehaviorFactory } from '../unit.js';
+import type { BehaviorFactory, UnitSequence } from '../unit.js';
 
 /**
  * An enemy that fights: it walks, strikes, and answers every blow of the player with a reaction of

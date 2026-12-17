@@ -1,8 +1,8 @@
 import type { Pose } from '../../units/shared/pose-sheet.js';
 import { Interruption, type Slot } from '../../units/state.js';
-import { UnitDirection, BoundaryMode, Facing } from '../../units/facing.js';
+import { BoundaryMode, Facing, UnitDirection } from '../../units/facing.js';
 import { UnitKind } from '../../units/kinds.js';
-import { UnitSize, SIZE_MEASURES, type Standing, standingOf } from '../../units/unit-size.js';
+import { SIZE_MEASURES, type Standing, standingOf, UnitSize } from '../../units/unit-size.js';
 import { HoldState } from '../../combat/hold.js';
 import { standingRow } from '../landmarks.js';
 import { requiredAt } from '../../utils.js';

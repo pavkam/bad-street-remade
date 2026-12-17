@@ -15,7 +15,7 @@ import type { PlayerOrders } from './player/index.js';
 import type { Street } from '../streets/street.js';
 import type { UnitRoster } from '../streets/playfield/roster.js';
 import type { PurseBonus } from './enemies/granny.js';
-import type { UnitSheets, RoleDefinition } from './cast.js';
+import type { RoleDefinition, UnitSheets } from './cast.js';
 
 /**
  * What units of one kind share, one value for all of them, as in the original (which held each

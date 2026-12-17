@@ -1,4 +1,4 @@
-import { UnitSize, isSize } from '../../units/unit-size.js';
+import { isSize, UnitSize } from '../../units/unit-size.js';
 import { BoundaryMode, Facing, headingOf, MotionFrames } from '../../units/facing.js';
 
 import type { StreetShake } from '../shake.js';

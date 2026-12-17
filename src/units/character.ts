@@ -1,7 +1,7 @@
 import { heldStrike } from '../sounds/held-strike.js';
 import type { Strike } from '../combat/index.js';
 import { requiredNamed } from '../utils.js';
-import { Unit, type UnitSequence, isDepleted } from './unit.js';
+import { isDepleted, Unit, type UnitSequence } from './unit.js';
 import type { SpawnBehavior } from './action.js';
 import { Facing } from './facing.js';
 import type { UnitKind } from './kinds.js';

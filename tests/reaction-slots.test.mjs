@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { unitPoses, SHIPPED_SHEETS } from '../dist/units/families.js';
+import { SHIPPED_SHEETS, unitPoses } from '../dist/units/families.js';
 import { poseOf } from '../dist/units/unit.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
@@ -117,10 +117,7 @@ test('each reacting sheet declares the named pose for every reaction role it has
 });
 
 test('a sheet without a reaction role refuses it', () => {
-  assert.throws(
-    () => poseOf('walkFourth', UnitKind.Mafioso, SHIPPED_SHEETS),
-    /no walkFourth pose/,
-  );
+  assert.throws(() => poseOf('walkFourth', UnitKind.Mafioso, SHIPPED_SHEETS), /no walkFourth pose/);
 });
 
 test('the fight cloud poses the transformed hit shows are mafioso sheet poses above the absolute threshold', () => {

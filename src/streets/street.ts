@@ -1,13 +1,13 @@
 import type { Playfield } from './playfield/playfield.js';
 import { CLOCK_DIGITS } from '../hud/layout.js';
 import { requiredNamed } from '../utils.js';
-import { UnitSize, isSize } from '../units/unit-size.js';
+import { isSize, UnitSize } from '../units/unit-size.js';
 import { UnitKind } from '../units/kinds.js';
 import type { Slots } from './playfield/slots.js';
 import type { Session } from '../session/index.js';
 import type { Camera } from '../rendering/camera.js';
 import type { Cast } from '../units/cast.js';
-import { type UnitSpawn, castEntry, type EnemyCast, type EntrySide } from './entry.js';
+import { castEntry, type EnemyCast, type EntrySide, type UnitSpawn } from './entry.js';
 import { SpawnBehavior } from '../units/action.js';
 import type { PanoramaPicture, StreetScenery } from '../rendering/panorama.js';
 import type { ActionClass } from '../units/player/actions/index.js';

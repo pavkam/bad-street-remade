@@ -1,10 +1,10 @@
 import {
-  type UnitSize,
   type Place,
   PLACES,
   SIZE_MEASURES,
   type Standing,
   standingOf,
+  type UnitSize,
 } from '../../units/unit-size.js';
 import type { Slot } from '../../units/state.js';
 

@@ -1,4 +1,4 @@
-import { UnitSize, SIZE_MEASURES, type Standing } from './unit-size.js';
+import { SIZE_MEASURES, type Standing, UnitSize } from './unit-size.js';
 import { Facing } from './facing.js';
 import { FLOOR_ROW } from '../streets/landmarks.js';
 import { wrapPage } from './world.js';

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { UnitKind } from '../dist/units/kinds.js';
 import { Game } from '../dist/game.js';
-import { UnitSize, standingOf } from '../dist/units/unit-size.js';
+import { standingOf, UnitSize } from '../dist/units/unit-size.js';
 
 test('a full actor pool has no spawn capacity', () => {
   const game = new Game();

@@ -3,7 +3,7 @@
 // numbers, 255 for none. This turns a pose into those numbers and back, given the kind whose sheet
 // the entity wears (the pose it shows relative to that sheet's start is how the original numbered
 // a pose of another sheet that a part reached by number: see units/unit.ts).
-import { unitPoses, FAMILIES } from '../../../dist/units/families.js';
+import { FAMILIES, unitPoses } from '../../../dist/units/families.js';
 import { recordedPose } from './pose-stand-ins.mjs';
 import { UnitKind } from '../../../dist/units/kinds.js';
 import { rolesOf } from '../../../dist/units/cast.js';

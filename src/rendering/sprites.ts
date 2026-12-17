@@ -1,6 +1,6 @@
 import { hasActed, heldWidth, type Slot } from '../units/state.js';
 import { PLAYER_SLOT, SLOT_COUNT, type Slots } from '../streets/playfield/slots.js';
-import { UnitSize, isSize } from '../units/unit-size.js';
+import { isSize, UnitSize } from '../units/unit-size.js';
 import { Facing } from '../units/facing.js';
 import { INITIAL_POSE } from '../units/player/poses.js';
 import type { Pose } from '../units/shared/pose-sheet.js';

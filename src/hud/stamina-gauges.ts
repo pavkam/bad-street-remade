@@ -1,7 +1,7 @@
 // The stamina gauges under the clock: the player's, and the opponent's with the word ENEMY, which
 // follows the last fighter struck or, failing one, looks for one every few updates.
 import { Screen, type TextPlace } from '../rendering/screen.js';
-import { UnitSize, isSize } from '../units/unit-size.js';
+import { isSize, UnitSize } from '../units/unit-size.js';
 import type { Slot } from '../units/state.js';
 import type { Slots } from '../streets/playfield/slots.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';

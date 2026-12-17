@@ -8,7 +8,7 @@ import { mafiosoOuterStrike } from '../../sounds/mafioso-outer-strike.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
 import { UnitSignal } from '../../combat/signal.js';
 import { Impact } from '../../combat/impact.js';
-import type { UnitSequence, BehaviorFactory, Starts } from '../unit.js';
+import type { BehaviorFactory, Starts, UnitSequence } from '../unit.js';
 import { standardWalk } from './walks.js';
 import { sheet as playerSheet } from '../player/poses.js';
 import { Fighter } from './fighter.js';

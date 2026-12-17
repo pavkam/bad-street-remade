@@ -6,8 +6,5 @@ export const UnitSignal = {
 } as const;
 /** A signal of the shipped cast, or one a family adds to `FamilySignals` (as `FamilyImpacts`). */
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- the shipped names, and open so that a family's declaration merges into it
-export interface FamilySignals extends Record<
-  (typeof UnitSignal)[keyof typeof UnitSignal],
-  true
-> {}
+export interface FamilySignals extends Record<(typeof UnitSignal)[keyof typeof UnitSignal], true> {}
 export type UnitSignal = Extract<keyof FamilySignals, string>;

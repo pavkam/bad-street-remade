@@ -1,6 +1,6 @@
 import type { Attributes } from './enemies/index.js';
 import type { UnitSize } from './unit-size.js';
-import { type UnitSheets, sheetsOf } from './cast.js';
+import { sheetsOf, type UnitSheets } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { UnitSpawn } from '../streets/entry.js';
 import { type Bitmap, type BuiltFamilyPictures, pictureOf } from '../rendering/drawing.js';

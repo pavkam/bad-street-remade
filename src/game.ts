@@ -6,7 +6,7 @@ import { Screen } from './rendering/screen.js';
 import type { GameArtwork } from './rendering/artwork.js';
 import { Font, TextLayer } from './rendering/font.js';
 import { StreetScenery } from './rendering/panorama.js';
-import { type UnitFamily, FAMILIES, spritesWithPictures } from './units/families.js';
+import { FAMILIES, spritesWithPictures, type UnitFamily } from './units/families.js';
 import { StageDirector, type Street, streetById } from './streets/street.js';
 import { GameParameters, LEAVE_KEY } from './parameters.js';
 import type { Button, Keyboard } from './keyboard/index.js';
