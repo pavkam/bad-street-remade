@@ -11,7 +11,7 @@ import { Street } from '../dist/streets/street.js';
 import { FAMILIES, pictureRecord, spritesWithPictures, unitPoses } from '../dist/units/families.js';
 import { rolesOf, sheetsOf } from '../dist/units/cast.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
-import { unitSpawns, UNIT_CLASSES } from './adapters/shipped.mjs';
+import { UNIT_CLASSES, unitSpawns } from './adapters/shipped.mjs';
 import { step } from '../dist/units/shared/frames.js';
 import { poseSheet } from '../dist/units/shared/pose-sheet.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
