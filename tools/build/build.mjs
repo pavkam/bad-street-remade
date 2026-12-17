@@ -59,7 +59,11 @@ await writeModule(GENERATED.spriteSizes, await spriteSizes(root));
 const { spriteFiles } = await import('../../dist/units/families.js');
 
 // The page: the generated modules replace the typed stubs the sources import.
-await bundlePage({ entry: 'src/page/browser-game.ts', outfile: 'dist/browser-bundle.js', spriteFiles });
+await bundlePage({
+  entry: 'src/page/browser-game.ts',
+  outfile: 'dist/browser-bundle.js',
+  spriteFiles,
+});
 
 // The artwork module again, for Node tools and tests: it holds the decoded pictures
 // (BUNDLED_ARTWORK) and takes every other module from dist/ beside it, so a test that replaces a
