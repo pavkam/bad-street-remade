@@ -1,16 +1,16 @@
-import { ActorKind } from './kinds.js';
-import { ActorSize } from './actor-size.js';
-import { Interruption } from './slots.js';
-import { fuseImpact } from '../sounds/fuse-impact.js';
-import { knockback } from '../sounds/knockback.js';
-import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
-import type { ActorSequence, Starts } from './actor.js';
-import { EffectActor } from './effect.js';
-import { enemy } from './enemy.js';
-import { hit, InteractionId } from './interactions.js';
-import { UNTOUCHABLE } from './shared/bodies.js';
-import { step } from './shared/frames.js';
-import { poseSheet } from './shared/pose-sheet.js';
+import { ActorKind } from '../kinds.js';
+import { ActorSize } from '../actor-size.js';
+import { Interruption } from '../slots.js';
+import { fuseImpact } from '../../sounds/fuse-impact.js';
+import { knockback } from '../../sounds/knockback.js';
+import { type ActionSelection, Impact, SpawnBehavior } from '../action.js';
+import type { ActorSequence, Starts } from '../actor.js';
+import { EffectActor } from '../effect.js';
+import { enemy } from '../enemy.js';
+import { hit, InteractionId } from '../interactions.js';
+import { UNTOUCHABLE } from '../shared/bodies.js';
+import { step } from '../shared/frames.js';
+import { poseSheet } from '../shared/pose-sheet.js';
 
 const sheet = poseSheet(
   'motorcyclist',

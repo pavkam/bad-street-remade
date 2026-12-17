@@ -8,20 +8,7 @@ import {
   SpawnBehavior,
 } from '../action.js';
 import type { ActorSequence } from '../actor.js';
-import {
-  combinationStrike,
-  extendedStrike,
-  forwardStrike,
-  forwardThrow,
-  heldLinkedStrike,
-  jumpKick,
-  liftStrike,
-  raisedStrike,
-  repeatedStrike,
-  risingStrike,
-  sweep,
-  turningStrike,
-} from './attacks.js';
+import { combinationStrike, extendedStrike, forwardStrike, forwardThrow, heldLinkedStrike, jumpKick, liftStrike, raisedStrike, repeatedStrike, risingStrike, turningStrike } from './attacks.js';
 import { heldCrouch, idle, runningJump, standingJump, walkWhileHeld } from './movement.js';
 import {
   deathAnimation,
@@ -30,7 +17,7 @@ import {
   slidingKnockdown,
   spinningHitReaction,
 } from './reactions.js';
-import { CombatantActor } from '../combatant.js';
+import { CombatantActor } from '../enemies/fighter.js';
 import { enemy } from '../enemy.js';
 import { enterFacingRightAt } from '../entry.js';
 import { hit, InteractionId } from '../interactions.js';

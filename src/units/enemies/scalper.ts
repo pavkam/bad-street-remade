@@ -1,15 +1,15 @@
-import { ActorKind } from './kinds.js';
-import { ActorSize } from './actor-size.js';
-import { ENTER_FROM_RIGHT_X } from './landmarks.js';
-import { Facing } from './facing.js';
-import { Interruption, type Slot } from './slots.js';
-import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
-import { Actor, type ActorSequence, type Starts } from './actor.js';
-import { companion, enemy } from './enemy.js';
-import { ENTER_FROM_LEFT, enterFacingLeftAt } from './entry.js';
-import { Band, body, Span } from './shared/bodies.js';
-import { step } from './shared/frames.js';
-import { poseSheet } from './shared/pose-sheet.js';
+import { ActorKind } from '../kinds.js';
+import { ActorSize } from '../actor-size.js';
+import { ENTER_FROM_RIGHT_X } from '../landmarks.js';
+import { Facing } from '../facing.js';
+import { Interruption, type Slot } from '../slots.js';
+import { type ActionSelection, Impact, SpawnBehavior } from '../action.js';
+import { Actor, type ActorSequence, type Starts } from '../actor.js';
+import { companion, enemy } from '../enemy.js';
+import { ENTER_FROM_LEFT, enterFacingLeftAt } from '../entry.js';
+import { Band, body, Span } from '../shared/bodies.js';
+import { step } from '../shared/frames.js';
+import { poseSheet } from '../shared/pose-sheet.js';
 
 // The hurt box of a pose numbered 128 or more is the box of the player's pose 128 lower: the
 // original doubles the number in one byte before indexing the table, and the game really hits

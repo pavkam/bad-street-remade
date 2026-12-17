@@ -1,7 +1,7 @@
-import { gorilla } from '../units/gorilla.js';
-import { granny } from '../units/granny.js';
-import { mafioso } from '../units/mafioso.js';
-import { scalper } from '../units/scalper.js';
+import { gorilla } from '../units/enemies/gorilla.js';
+import { granny } from '../units/enemies/granny.js';
+import { mafioso } from '../units/enemies/mafioso.js';
+import { scalper } from '../units/enemies/scalper.js';
 import {
   fromLeft,
   fromRight,

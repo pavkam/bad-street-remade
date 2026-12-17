@@ -130,7 +130,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     );
   }
 
-  const actor = readFileSync('src/units/speech-bubble.ts', 'utf8');
+  const actor = readFileSync('src/units/props/speech-bubble.ts', 'utf8');
 
   assert.doesNotMatch(
     actor,

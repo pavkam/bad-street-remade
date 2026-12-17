@@ -1,6 +1,6 @@
-import { bulldog } from '../units/bulldog.js';
-import { granny } from '../units/granny.js';
-import { mafioso } from '../units/mafioso.js';
+import { bulldog } from '../units/enemies/bulldog.js';
+import { granny } from '../units/enemies/granny.js';
+import { mafioso } from '../units/enemies/mafioso.js';
 import {
   fromLeft,
   fromRight,

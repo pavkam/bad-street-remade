@@ -1,4 +1,4 @@
-import { standardWalk } from '../dist/units/combat/locomotion.js';
+import { standardWalk } from '../dist/units/enemies/walks.js';
 import { actorPoses, FAMILIES } from '../dist/units/families.js';
 import { ENTER_FROM_RIGHT } from '../dist/units/entry.js';
 import assert from 'node:assert/strict';
@@ -6,7 +6,7 @@ import test from 'node:test';
 import { Impact, SpawnBehavior } from '../dist/units/action.js';
 import { interactionsOf, rolesOf } from '../dist/units/cast.js';
 import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
-import { CombatantActor } from '../dist/units/combatant.js';
+import { CombatantActor } from '../dist/units/enemies/fighter.js';
 import { startCast } from './adapters/play-stage.mjs';
 import { step } from '../dist/units/shared/frames.js';
 import { ActorKind } from '../dist/units/kinds.js';

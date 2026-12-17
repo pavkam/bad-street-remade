@@ -23,7 +23,7 @@ import {
 import { recordedSelectorOf } from './recorded/recorded-poses.mjs';
 import { kindNumber, recordedNames, roleByte, SpawnPreset } from './recorded/kind-numbers.mjs';
 import { ActorKind } from '../../dist/units/kinds.js';
-import { STRIDE } from '../../dist/units/combat/locomotion.js';
+import { STRIDE } from '../../dist/units/enemies/walks.js';
 import * as attackMoves from '../../dist/units/player/attacks.js';
 import * as movementMoves from '../../dist/units/player/movement.js';
 import * as reactionMoves from '../../dist/units/player/reactions.js';

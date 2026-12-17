@@ -1,14 +1,14 @@
-import { ActorKind } from './kinds.js';
-import { ActorSize } from './actor-size.js';
-import { Interruption } from './slots.js';
-import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
-import type { ActorSequence, Starts } from './actor.js';
-import { CombatantActor } from './combatant.js';
-import { enemy } from './enemy.js';
-import { hit, InteractionId } from './interactions.js';
-import { Band, body, Span } from './shared/bodies.js';
-import { step } from './shared/frames.js';
-import { poseSheet } from './shared/pose-sheet.js';
+import { ActorKind } from '../kinds.js';
+import { ActorSize } from '../actor-size.js';
+import { Interruption } from '../slots.js';
+import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
+import type { ActorSequence, Starts } from '../actor.js';
+import { CombatantActor } from './fighter.js';
+import { enemy } from '../enemy.js';
+import { hit, InteractionId } from '../interactions.js';
+import { Band, body, Span } from '../shared/bodies.js';
+import { step } from '../shared/frames.js';
+import { poseSheet } from '../shared/pose-sheet.js';
 
 const sheet = poseSheet(
   'fatty',

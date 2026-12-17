@@ -8,34 +8,12 @@ import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { Impact } from '../dist/units/action.js';
 import { heldLinkedStrike } from '../dist/units/player/attacks.js';
 import { traceBehavior, traceDigest } from './adapters/yield-trace.mjs';
-import {
-  finishComboReaction,
-  finishLiftReaction,
-  heldComboReaction,
-  heldLiftReaction,
-  restoreLiftAsset,
-} from '../dist/units/combat/lift.js';
-import { finishHeldStrikeReaction, heldStrikeReaction } from '../dist/units/combat/held-strike.js';
-import {
-  airborneHitReaction,
-  forwardHitReaction,
-  groundAndRefresh,
-  linkedHitReaction,
-  linkedKnockback,
-  lowHitReaction,
-  smallHitReaction,
-  stoppedHitReaction,
-  upperHitReaction,
-} from '../dist/units/combat/knockback.js';
-import { restoreTransformedAsset, transformedHitReaction } from '../dist/units/combat/transform.js';
+import { finishComboReaction, finishLiftReaction, heldComboReaction, heldLiftReaction, restoreLiftAsset } from '../dist/units/enemies/reactions/lift.js';
+import { finishHeldStrikeReaction, heldStrikeReaction } from '../dist/units/enemies/reactions/held-strike.js';
+import { airborneHitReaction, forwardHitReaction, groundAndRefresh, linkedHitReaction, linkedKnockback, lowHitReaction, smallHitReaction, stoppedHitReaction, upperHitReaction } from '../dist/units/enemies/reactions/knockback.js';
+import { restoreTransformedAsset, transformedHitReaction } from '../dist/units/enemies/reactions/transform.js';
 import { heldGuard } from './adapters/recorded/held-guard.mjs';
-import {
-  fourFrameExit,
-  fourFrameWalk,
-  standardExit,
-  standardWalk,
-  timedRemoval,
-} from '../dist/units/combat/locomotion.js';
+import { fourFrameExit, fourFrameWalk, standardExit, standardWalk, timedRemoval } from '../dist/units/enemies/walks.js';
 
 // The long behavior generators, traced as they were before they were split into named
 // sub-generators: every yielded signal, and the entity's record after it and after every call to the

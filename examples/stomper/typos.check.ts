@@ -1,6 +1,6 @@
 // A wrong name in an enemy is an error of the compiler, not of a game that is running: this file
 // compiles only because every line marked `@ts-expect-error` is one (`npm run check`).
-import { CombatantActor } from 'badstr/units/combatant.js';
+import { CombatantActor } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/enemy.js';
 import { Impact } from 'badstr/units/action.js';
 

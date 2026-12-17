@@ -6,9 +6,9 @@
 import { type ActionSelection, Impact, SpawnBehavior } from 'badstr/units/action.js';
 import type { ActorSequence, Starts } from 'badstr/units/actor.js';
 import { ActorSize } from 'badstr/units/actor-size.js';
-import { CombatantActor } from 'badstr/units/combatant.js';
+import { CombatantActor } from 'badstr/units/enemies/fighter.js';
 import { companion, enemy } from 'badstr/units/enemy.js';
-import { ProjectileActor } from 'badstr/units/projectile.js';
+import { ProjectileActor } from 'badstr/units/projectiles/projectile.js';
 import { step } from 'badstr/units/shared/frames.js';
 import type { GameSound } from 'badstr/sounds/game-sound.js';
 import { jump } from 'badstr/sounds/jump.js';

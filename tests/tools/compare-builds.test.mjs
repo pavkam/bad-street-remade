@@ -19,7 +19,7 @@ const MUTATION_SEEDS = 2;
 const AGREEMENT_SEEDS = 3;
 const UNIT_SEEDS = 2;
 const root = new URL('../../', import.meta.url).pathname;
-const TRANSFORM = 'dist/units/combat/transform.js';
+const TRANSFORM = 'dist/units/enemies/reactions/transform.js';
 
 function copyOfBuild(directory) {
   cpSync(join(root, 'dist'), join(directory, 'dist'), { recursive: true });

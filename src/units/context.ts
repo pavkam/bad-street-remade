@@ -11,7 +11,7 @@ import type { HitResponse } from './hit-response.js';
 import type { Controls } from './controls.js';
 import type { Street } from '../streets/street.js';
 import type { ActorRoster } from './roster.js';
-import type { PurseBonus } from './granny.js';
+import type { PurseBonus } from './enemies/granny.js';
 import type { ActorSheets, RoleDefinition } from './cast.js';
 import type { InteractionDefinition, InteractionId } from './interactions.js';
 

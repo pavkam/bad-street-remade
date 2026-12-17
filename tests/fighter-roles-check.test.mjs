@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkFamilies } from '../dist/units/family-checks.js';
 import { FAMILIES } from '../dist/units/families.js';
-import { CombatantActor } from '../dist/units/combatant.js';
+import { CombatantActor } from '../dist/units/enemies/fighter.js';
 import { enemy } from '../dist/units/enemy.js';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';
 

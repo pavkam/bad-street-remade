@@ -1,15 +1,15 @@
-import { ActorKind } from './kinds.js';
-import { ActorSize } from './actor-size.js';
-import { bulldogAttack } from '../sounds/bulldog-attack.js';
-import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
-import type { ActorSequence, Starts } from './actor.js';
-import { CombatantActor } from './combatant.js';
-import { enemy } from './enemy.js';
-import { hit, InteractionId } from './interactions.js';
-import { type BlowPrice, knockedBack, payBlow } from './combat/knockback.js';
-import { Band, body, Span } from './shared/bodies.js';
-import { hop, step } from './shared/frames.js';
-import { poseSheet } from './shared/pose-sheet.js';
+import { ActorKind } from '../kinds.js';
+import { ActorSize } from '../actor-size.js';
+import { bulldogAttack } from '../../sounds/bulldog-attack.js';
+import { type ActionSelection, Impact, SpawnBehavior } from '../action.js';
+import type { ActorSequence, Starts } from '../actor.js';
+import { CombatantActor } from './fighter.js';
+import { enemy } from '../enemy.js';
+import { hit, InteractionId } from '../interactions.js';
+import { type BlowPrice, knockedBack, payBlow } from './reactions/knockback.js';
+import { Band, body, Span } from '../shared/bodies.js';
+import { hop, step } from '../shared/frames.js';
+import { poseSheet } from '../shared/pose-sheet.js';
 
 /** Every pose is hit in the same place; only the drawing differs. */
 const BODY = { anchor: 48, hurt: body(Span.broad, Band.low) } as const;

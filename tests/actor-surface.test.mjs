@@ -64,7 +64,7 @@ test('the guide lists what CombatantActor and EffectActor add', () => {
 
   assert.deepEqual(
     sorted(documentedNames(combatant)),
-    sorted(sourceMembers(read('../src/units/combatant.ts'))),
+    sorted(sourceMembers(read('../src/units/enemies/fighter.ts'))),
   );
   assert.deepEqual(
     sorted(documentedNames(effect)),

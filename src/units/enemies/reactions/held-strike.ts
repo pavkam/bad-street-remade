@@ -1,8 +1,8 @@
-import { canRecoverFromLinkedAttack, hasLinkedAttackerMovedOn } from '../action.js';
-import type { ActorSequence } from '../actor.js';
-import type { CombatantActor } from '../combatant.js';
-import { sheet as playerSheet } from '../player/poses.js';
-import { step } from '../shared/frames.js';
+import { canRecoverFromLinkedAttack, hasLinkedAttackerMovedOn } from '../../action.js';
+import type { ActorSequence } from '../../actor.js';
+import type { CombatantActor } from '../fighter.js';
+import { sheet as playerSheet } from '../../player/poses.js';
+import { step } from '../../shared/frames.js';
 import { type BlowPrice, payBlow, skidAway } from './knockback.js';
 
 /** A hold that ends when the attacker may be left: finished as the move says, or at once once the attacker has moved on. */

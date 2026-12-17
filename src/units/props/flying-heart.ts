@@ -1,17 +1,17 @@
-import { GameParameters } from '../parameters.js';
-import { ActorSize } from './actor-size.js';
-import { STREET_ROW } from './landmarks.js';
-import { Interruption } from './slots.js';
-import { extraLife } from '../sounds/extra-life.js';
-import { type ActionSelection, Impact } from './action.js';
-import type { ActorSequence } from './actor.js';
-import { EffectActor } from './effect.js';
-import { enemy } from './enemy.js';
-import { ENTER_AT_OWNER } from './entry.js';
-import { hit, InteractionId } from './interactions.js';
-import { ActorKind } from './kinds.js';
-import { step } from './shared/frames.js';
-import { poseSheet } from './shared/pose-sheet.js';
+import { GameParameters } from '../../parameters.js';
+import { ActorSize } from '../actor-size.js';
+import { STREET_ROW } from '../landmarks.js';
+import { Interruption } from '../slots.js';
+import { extraLife } from '../../sounds/extra-life.js';
+import { type ActionSelection, Impact } from '../action.js';
+import type { ActorSequence } from '../actor.js';
+import { EffectActor } from '../effect.js';
+import { enemy } from '../enemy.js';
+import { ENTER_AT_OWNER } from '../entry.js';
+import { hit, InteractionId } from '../interactions.js';
+import { ActorKind } from '../kinds.js';
+import { step } from '../shared/frames.js';
+import { poseSheet } from '../shared/pose-sheet.js';
 
 const sheet = poseSheet('flying-heart', {
   Winged: {
