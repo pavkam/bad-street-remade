@@ -82,33 +82,16 @@ test('the CAPS names the docs put in backticks exist in the code', () => {
   assert.deepEqual(missing, []);
 });
 
-test('compatibility.md counts the tapes and recordings the observations hold', () => {
-  const records = Object.values(JSON.parse(text('tests/replays/observations.json')).records);
-  const keys = Object.keys(JSON.parse(text('tests/replays/observations.json')).records);
-  const tapes = new Set(keys.map((key) => key.split('/')[0]));
-  const rows = text('docs/evidence/replay-coverage-matrix.md')
-    .split('\n')
-    .filter((line) => /^\| [a-z0-9-]+ \| \d+ \| /.test(line))
-    .map((line) => line.split('|').map((cell) => cell.trim()));
-  const fromTheTag = rows.filter((row) => row[5] === 'tag tape').length;
-  const framesPerProfile = rows.reduce((sum, row) => sum + Number(row[4]), 0);
-  const intervals = records.reduce((sum, record) => sum + record.intervals.length, 0);
+test('compatibility.md counts the tapes and intervals the baseline holds', () => {
+  const tapes = Object.values(JSON.parse(text('tests/replays/baseline.json')).tapes);
+  const intervals = tapes.reduce((sum, tape) => sum + tape.intervals.length, 0);
+  const frames = tapes.reduce((sum, tape) => sum + tape.intervals.at(-1).frame, 0);
   const number = (digits) => Number(digits.replace(/,/g, ''));
   const page = text('docs/evidence/compatibility.md').replace(/\s+/g, ' ');
   const stated = page.match(
-    /all (\d+) tapes .*?\(([\d,]+) recordings, ([\d,]+) intervals of 32 frames, ([\d,]+) gameplay frames in total, ([\d,]+) per profile\)/,
+    /all (\d+) tapes .*?\(([\d,]+) intervals of 32 frames, ([\d,]+) gameplay frames\)/,
   );
-  const origin = page.match(/(\d+) tapes come from the tag, (\d+) were recorded later/);
 
-  assert.ok(stated, 'the Graphics profiles bullet states the tape and recording counts');
-  assert.ok(origin, 'the Tapes section states where the tapes come from');
-  assert.deepEqual(stated.slice(1).map(number), [
-    tapes.size,
-    keys.length,
-    intervals,
-    framesPerProfile * 2,
-    framesPerProfile,
-  ]);
-  assert.deepEqual(origin.slice(1).map(number), [fromTheTag, rows.length - fromTheTag]);
-  assert.equal(rows.length, tapes.size, 'every tape of the matrix has observations');
+  assert.ok(stated, 'compatibility.md states the tape, interval and frame counts');
+  assert.deepEqual(stated.slice(1).map(number), [tapes.length, intervals, frames]);
 });

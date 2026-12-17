@@ -1,4 +1,3 @@
-import { recordedFrame } from './adapters/recorded/recorded-poses.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -7,20 +6,17 @@ import { Game } from '../dist/game.js';
 import { ActorKind } from '../dist/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { replay } from './replays/controller.mjs';
-import { RECORDED_HALF } from './graphics.mjs';
 
 // DOS 5e2d checks the partner's saved action. The second callback (5e3d) returns
 // carry clear for every action. The interpreter branches on carry at 4ca6.
-// Each recorded interval includes every gameplay frame from the original executable.
+// Its baseline (tests/replays/baseline.json) holds the game's state every 32 frames.
 const tape = JSON.parse(readFileSync(new URL('./fixtures/karate-followup.json', import.meta.url)));
 
-const { records } = JSON.parse(
-  readFileSync(new URL('./replays/observations.json', import.meta.url)),
-);
+const { tapes } = JSON.parse(readFileSync(new URL('./replays/baseline.json', import.meta.url)));
 const random = JSON.parse(readFileSync(new URL('./replays/random.json', import.meta.url)))[tape.id];
 
 test(`Level 6 karate strike during a running jump and subsequent restart`, async () => {
-  const recording = records[`${tape.id}/${RECORDED_HALF}`].intervals;
+  const recording = tapes[tape.id].intervals;
   let draws = 0;
   let intervals = 0;
 
@@ -40,14 +36,18 @@ test(`Level 6 karate strike during a running jump and subsequent restart`, async
       assert.equal(actual.frame, expected.frame, where);
       assert.equal(actual.tick, expected.tick, `${where}: clock`);
       assert.equal(actual.audio, expected.audio, `${where}: timed speaker requests`);
-      assert.equal(actual.state, expected.state, `${where}: session and live actors`);
+      assert.equal(actual.ownState, expected.state, `${where}: session and live actors`);
     },
     (frame, { slots, session }, where) => {
       if (frame === 645) {
         const attacker = slots.items[2];
 
         assert.equal(attacker.role, ActorKind.KarateGuy, where);
-        assert.equal(recordedFrame(attacker.shownPose), 98, `${where}: karate follow-up sprite`);
+        assert.equal(
+          attacker.shownPose.image,
+          'karate-guy/throw-crouch',
+          `${where}: karate follow-up pose`,
+        );
       }
 
       if (frame === 796) {

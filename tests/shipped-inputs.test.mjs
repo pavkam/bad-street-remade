@@ -16,7 +16,7 @@ const ORIGINAL_ONLY = [
   'tests/replays/original-camera.mjs',
 ];
 // Pure pixel hashing the replays share with the reference tools; it reads no file.
-const PURE_REFERENCE_HELPERS = ['tools/reference/observations/projection.mjs'];
+const PURE_REFERENCE_HELPERS = ['tests/replays/projection.mjs'];
 const IMPORT = /(?:from|import\()\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 
 function closureOf(entries) {
@@ -80,9 +80,7 @@ test('the repository ships no original DOS binaries', () => {
   const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n');
 
   assert.deepEqual(
-    tracked.filter(
-      (file) => /\.(exe|com|bin|dat|ovl)$/i.test(file) && !file.startsWith('tools/reference/'),
-    ),
+    tracked.filter((file) => /\.(exe|com|bin|dat|ovl)$/i.test(file)),
     [],
   );
 });
