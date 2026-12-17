@@ -67,7 +67,7 @@ test('a kind, a preset or a hit claimed by two families is rejected', () => {
 
   assert.throws(
     () => checkFamilies([...FAMILIES, own, { kinds: { [kind]: kindEntry }, spawns: {} }]),
-    /kind extra is registered by two families/,
+    /Kind extra is registered by two families/,
   );
   assert.throws(
     () => checkFamilies([...FAMILIES, own, { kinds: {}, spawns: { extra: spawn(kind) } }]),
