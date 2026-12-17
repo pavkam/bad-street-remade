@@ -39,8 +39,8 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 5 | ending-5 (cp 2) |
 | 6 | ending-6 (cp 1), karate-followup (cp 1) |
 | 7 | bomb (cp 1), ending-7 (cp 1) |
-| 8 | ending-8 (cp 2) |
-| 9 | ending-9 (cp 2) |
+| 8 | ending-8 (cp 2), death-8-cp1-entry (cp 1) |
+| 9 | ending-9 (cp 2), death-9-cp1-entry (cp 1) |
 | 10 | ending-10 (cp 2) |
 
 ## Checkpoint earned: a landmark asserts the checkpoint is reached during the tape
@@ -69,8 +69,8 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 5 | death-5, death-5-cp1 |
 | 6 | death-6-cp1, karate-followup |
 | 7 | death-7 |
-| 8 | death-8, death-8-deep |
-| 9 | death-9, death-9-deep |
+| 8 | death-8-cp1-entry, death-8, death-8-deep |
+| 9 | death-9-cp1-entry, death-9, death-9-deep |
 | 10 | death-10, death-10-cp2 |
 
 ## Ending: the street is cleared and its successor opens
@@ -136,6 +136,8 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | clear-10 | 10 | opening, cp 0 | 1173 | candidate-side route searched on the original | observed |
 | clear-8 | 8 | opening, cp 0 | 1715 | candidate-side route searched on the original | observed |
 | clear-9 | 9 | opening, cp 0 | 4232 | candidate-side route searched on the original, loses 1 life (not a no-death clear) | observed |
+| death-8-cp1-entry | 8 | checkpoint, cp 1 | 700 | candidate-side entry at a restart point, recorded on the original | observed |
+| death-9-cp1-entry | 9 | checkpoint, cp 1 | 700 | candidate-side entry at a restart point, recorded on the original | observed |
 | death-10 | 10 | opening, cp 0 | 166 | candidate-side route searched on the original | observed |
 | death-7 | 7 | opening, cp 0 | 241 | candidate-side route searched on the original | observed |
 | death-5 | 5 | opening, cp 0 | 236 | candidate-side route searched on the original | observed |
