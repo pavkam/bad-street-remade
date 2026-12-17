@@ -1,9 +1,9 @@
 import { HoldState } from '../../../combat/hold.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { requiredNamed } from '../../../utils.js';
 import { sameIdentity } from '../../action.js';
-import { ActorDirection, Facing } from '../../facing.js';
+import { UnitDirection, Facing } from '../../facing.js';
 import { Action } from './action.js';
 
 const { poses } = sheet;
@@ -17,7 +17,7 @@ type TargetTrait = 'tooHeavyToLift' | 'answersHoldWithBubble';
  */
 export abstract class Attack extends Action {
   /** How most attacks end: he stands ready on the ground until the order changes, then hands back control. */
-  protected *settle(): ActorSequence {
+  protected *settle(): UnitSequence {
     do {
       this.letGo();
       yield this.show(poses.Ready, { ground: true, stop: true });
@@ -64,5 +64,5 @@ export abstract class Attack extends Action {
  * on with: a heading to the left disagrees with facing right, a heading to the right with facing left.
  */
 export function headingOpposesFacing(direction: number, facing: Facing): boolean {
-  return direction === ActorDirection.Left ? facing === Facing.Right : facing === Facing.Left;
+  return direction === UnitDirection.Left ? facing === Facing.Right : facing === Facing.Left;
 }

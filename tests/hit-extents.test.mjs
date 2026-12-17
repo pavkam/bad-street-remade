@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { RECORDED_HITS } from './adapters/recorded/hit-numbers.mjs';
 import { createHash } from 'node:crypto';
 import { RECORDED_SPRITE_POSES } from './adapters/recorded/pose-numbers.mjs';
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import test from 'node:test';
-import { actorPoses } from '../dist/units/families.js';
+import { unitPoses } from '../dist/units/families.js';
 import { Game } from '../dist/game.js';
 import { projectedFromPixels } from './adapters/recorded/projected.mjs';
 import { inRecordedUnits } from './adapters/recorded/recorded-hurt.mjs';
@@ -52,9 +52,9 @@ function overlapsAsRecorded(attacker, target, reach) {
 test('the hit test in world units agrees with the original byte arithmetic', () => {
   const game = new Game({ randomInteger: () => 0 });
   const [attacker, target] = game.slots.items;
-  const player = actorPoses[ActorKind.Player].poses;
+  const player = unitPoses[UnitKind.Player].poses;
   const attackerPoses = [
-    actorPoses[ActorKind.Mafioso].poses.WalkWide,
+    unitPoses[UnitKind.Mafioso].poses.WalkWide,
     player.Ready,
     player.StrikeRecoil,
   ];
@@ -149,8 +149,8 @@ function outcomes(game, bodies) {
 
 test('vertical hit reach near the top and bottom of the picture, as it is today', () => {
   const game = new Game({ randomInteger: () => 0 });
-  const player = actorPoses[ActorKind.Player].poses;
-  const bodies = [player.Ready, player.StrikeRecoil, actorPoses[ActorKind.Mafioso].poses.WalkWide];
+  const player = unitPoses[UnitKind.Player].poses;
+  const bodies = [player.Ready, player.StrikeRecoil, unitPoses[UnitKind.Mafioso].poses.WalkWide];
   const results = outcomes(game, bodies);
   const hash = createHash('sha256').update(JSON.stringify(results)).digest('hex');
 

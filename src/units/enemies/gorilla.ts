@@ -1,12 +1,12 @@
 import { gorillaAttack } from '../projectiles/gorilla-attack.js';
-import { ActorKind } from '../kinds.js';
-import { ActorSize } from '../actor-size.js';
+import { UnitKind } from '../kinds.js';
+import { UnitSize } from '../unit-size.js';
 import { ENTER_FROM_RIGHT_X } from '../../streets/landmarks.js';
 import { Interruption } from '../state.js';
 import { landing } from '../../sounds/landing.js';
 import { Impact } from '../../combat/impact.js';
 import { SpawnBehavior } from '../action.js';
-import type { ActorSequence, Starts } from '../actor.js';
+import type { UnitSequence, Starts } from '../unit.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { enterFacingLeftAt } from '../../streets/entry.js';
@@ -64,13 +64,13 @@ const RETREAT_WALKS = 3;
 const JUMP_RISE = [19, 10, 6, 3, 2, 0] as const;
 
 /** Walks at the player and swings his arms, or jumps on the spot, throws a banana and leaps at him. */
-class GorillaActor extends Fighter {
+class Gorilla extends Fighter {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
     [SpawnBehavior.Patrol]: () => this.boundaryApproach(),
   };
 
-  protected *approach(): ActorSequence {
+  protected *approach(): UnitSequence {
     for (;;) {
       this.letArmsEnd();
       this.setInterruption(Interruption.ByHitsOnly);
@@ -82,13 +82,13 @@ class GorillaActor extends Fighter {
     }
   }
 
-  protected *walk(): ActorSequence {
+  protected *walk(): UnitSequence {
     yield this.presentFrame(step(poses.WalkBent, { hold: 3, shift: 2, speed: 3 }));
     yield this.presentFrame(step(poses.KnuckleStand, { hold: 3, ground: true }));
     yield this.presentFrame(step(poses.WalkTall, { hold: 3 }));
   }
 
-  protected *nearAttack(): ActorSequence {
+  protected *nearAttack(): UnitSequence {
     yield this.presentFrame(step(poses.KnuckleStand, { hold: 2 }));
     yield* this.projectileAttack();
     this.face('reverse');
@@ -100,7 +100,7 @@ class GorillaActor extends Fighter {
     yield this.refresh();
   }
 
-  protected *boundaryApproach(): ActorSequence {
+  protected *boundaryApproach(): UnitSequence {
     this.letArmsEnd();
     this.face('partner');
     this.setInterruption(Interruption.ByHitsOnly);
@@ -134,7 +134,7 @@ class GorillaActor extends Fighter {
   }
 
   /** Once he has leapt at the player he stalks them until a reaction takes over. */
-  private *stalk(): ActorSequence {
+  private *stalk(): UnitSequence {
     for (;;) {
       if (this.isPlayerWithinMarginalReach()) {
         yield this.presentFrame(step(poses.KnuckleStand));
@@ -146,14 +146,14 @@ class GorillaActor extends Fighter {
     }
   }
 
-  protected *boundaryTurn(): ActorSequence {
+  protected *boundaryTurn(): UnitSequence {
     this.face('partner');
     yield this.presentFrame(step(poses.KnuckleStand, { ground: true, stop: true }));
     yield this.refresh();
   }
 
-  /** The arms are an actor of their own, launched for each swing. */
-  protected *projectileAttack(): ActorSequence {
+  /** The arms are a unit of their own, launched for each swing. */
+  protected *projectileAttack(): UnitSequence {
     this.setInterruption(Interruption.ByHitsOnly);
     this.face('partner');
     this.keepArmsSwinging();
@@ -161,7 +161,7 @@ class GorillaActor extends Fighter {
 
     while (
       this.launch({
-        kind: ActorKind.GorillaAttack,
+        kind: UnitKind.GorillaAttack,
         behavior: SpawnBehavior.LinkedAttack,
         xOffset: 48,
         yOffset: 41,
@@ -182,14 +182,14 @@ class GorillaActor extends Fighter {
   }
 
   /** Jumps on the spot and throws a banana from the top of the jump. */
-  protected *jumpAttack(): ActorSequence {
+  protected *jumpAttack(): UnitSequence {
     yield this.presentFrame(step(poses.KnuckleStand, { stop: true }));
 
-    if (this.changeSize({ size: ActorSize.Tall })) {
+    if (this.changeSize({ size: UnitSize.Tall })) {
       this.setInterruption(Interruption.ByNothing);
       yield* this.rise();
       this.launch({
-        kind: ActorKind.GorillaAttack,
+        kind: UnitKind.GorillaAttack,
         behavior: SpawnBehavior.Default,
         xOffset: 24,
         yOffset: 49,
@@ -202,11 +202,11 @@ class GorillaActor extends Fighter {
     yield this.presentFrame(step(poses.KnuckleStand));
   }
 
-  protected *leap(): ActorSequence {
+  protected *leap(): UnitSequence {
     yield this.presentFrame(step(poses.KnuckleStand, { speed: 7.5 }));
     this.setInterruption(Interruption.ByNothing);
 
-    if (this.changeSize({ size: ActorSize.Tall })) {
+    if (this.changeSize({ size: UnitSize.Tall })) {
       yield* this.rise();
       yield* this.comeDown();
     }
@@ -214,14 +214,14 @@ class GorillaActor extends Fighter {
     this.setInterruption(Interruption.ByAnything);
   }
 
-  private *rise(): ActorSequence {
+  private *rise(): UnitSequence {
     yield this.presentFrame(step(poses.LeapExtended, { ground: true }));
     yield this.presentFrame(step(poses.LeapTucked));
     yield* this.presentFrames(JUMP_RISE.map((shift) => step(poses.LeapTucked, { shift })));
   }
 
   /** The street shakes where he lands. */
-  private *comeDown(): ActorSequence {
+  private *comeDown(): UnitSequence {
     yield this.presentFrame(step(poses.Landing));
     yield this.presentFrame(step(poses.Landing, { shift: -2 }));
     yield this.presentFrame(step(poses.Landing, { shift: -3 }));
@@ -261,7 +261,7 @@ const ENTRY_NEARER_UNITS = 20;
 
 /** The gorilla comes in from the right edge. */
 export const gorilla = enemy({
-  name: ActorKind.Gorilla,
+  name: UnitKind.Gorilla,
   // He is not lifted.
   attributes: { health: 5, timeoutFrames: 1440, unanswered: [Impact.Lift] },
   poses: sheet,
@@ -269,5 +269,5 @@ export const gorilla = enemy({
     right: { entry: enterFacingLeftAt(ENTER_FROM_RIGHT_X - ENTRY_NEARER_UNITS) },
   },
   companions: [gorillaAttack],
-  actor: () => GorillaActor,
+  unit: () => Gorilla,
 });

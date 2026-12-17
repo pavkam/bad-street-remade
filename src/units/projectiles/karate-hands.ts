@@ -1,11 +1,11 @@
 import { Projectile } from './projectile.js';
 import { Impact } from '../../combat/impact.js';
 import { SpawnBehavior } from '../action.js';
-import { ActorKind } from '../kinds.js';
-import { ActorSize } from '../actor-size.js';
+import { UnitKind } from '../kinds.js';
+import { UnitSize } from '../unit-size.js';
 import { type Pose, poseSheet } from '../shared/pose-sheet.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import type { ActorSequence, Starts } from '../actor.js';
+import type { UnitSequence, Starts } from '../unit.js';
 import { Interruption } from '../state.js';
 import { step } from '../shared/frames.js';
 import { companion } from '../declaration.js';
@@ -25,21 +25,21 @@ const handsSheet = poseSheet('karate-hands', {
 });
 
 /** The blast of his hands: it strikes twice where it stands, and is gone when he does something else. */
-class KarateHandsActor extends Projectile {
+class KarateHands extends Projectile {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.firstLinkedImpact(),
     [SpawnBehavior.SecondaryImpact]: () => this.secondLinkedImpact(),
   };
 
-  protected *firstLinkedImpact(): ActorSequence {
+  protected *firstLinkedImpact(): UnitSequence {
     yield* this.blast(handsSheet.poses.Diagonal, InteractionId.DiagonalBlast);
   }
 
-  protected *secondLinkedImpact(): ActorSequence {
+  protected *secondLinkedImpact(): UnitSequence {
     yield* this.blast(handsSheet.poses.Horizontal, InteractionId.HorizontalBlast);
   }
 
-  private *blast(pose: Pose, definition: InteractionId): ActorSequence {
+  private *blast(pose: Pose, definition: InteractionId): UnitSequence {
     const hands = { definition, contactAhead: null };
 
     this.setInterruption(Interruption.ByNothing);
@@ -56,8 +56,8 @@ class KarateHandsActor extends Projectile {
 
 /** The blasts the karate guy fires from his hands. */
 export const karateHands = companion({
-  name: ActorKind.KarateHands,
-  attributes: { size: ActorSize.Prop },
+  name: UnitKind.KarateHands,
+  attributes: { size: UnitSize.Prop },
   poses: handsSheet,
   hits: {
     [InteractionId.DiagonalBlast]: hit(Impact.Combination, {
@@ -73,5 +73,5 @@ export const karateHands = companion({
       damage: 1,
     }),
   },
-  actor: () => KarateHandsActor,
+  unit: () => KarateHands,
 });

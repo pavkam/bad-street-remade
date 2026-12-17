@@ -4,8 +4,8 @@
 // position of a pose when every sheet is laid end to end, kinds ascending). 255 was "no image
 // yet". These helpers are the only place that order and those offsets live in the tests; a pose is
 // named by its sheet's entity kind and its name, `{ kind, name }`.
-import { ActorKind } from '../../../dist/units/kinds.js';
-import { actorPoses } from '../../../dist/units/families.js';
+import { UnitKind } from '../../../dist/units/kinds.js';
+import { unitPoses } from '../../../dist/units/families.js';
 import { kindNumber } from './kind-numbers.mjs';
 import { RECORDED_POSE_ORDER } from './pose-order.mjs';
 import { extraIdentity, recordedIdentity, recordedSpritePose } from './pose-stand-ins.mjs';
@@ -22,13 +22,13 @@ const NUMBERS = new Map(
 
 /** The same offset the absolute selectors were laid out with: the first borrowed drawing is 90. */
 const ABSOLUTE_OFFSET =
-  FIRST_ABSOLUTE_SELECTOR - numberOfPose({ kind: ActorKind.Mafioso, name: 'FightCloudLimbLeft' });
+  FIRST_ABSOLUTE_SELECTOR - numberOfPose({ kind: UnitKind.Mafioso, name: 'FightCloudLimbLeft' });
 
 /** The shipped sheets with the numbers the recordings hold for their kinds, in the recorded order. */
 export const RECORDED_SHEETS = Object.keys(RECORDED_POSE_ORDER).map((kind) => [
   kindNumber(kind),
   kind,
-  actorPoses[kind],
+  unitPoses[kind],
 ]);
 
 /** Every pose object in the global recorded order, the order the original numbered them in. */
@@ -52,7 +52,7 @@ export function firstPoseName(kind) {
 
 /** The `{ kind, name }` of a pose object, found on the sheets by identity. */
 export function identityOfPose(pose) {
-  for (const [kind, sheet] of Object.entries(actorPoses)) {
+  for (const [kind, sheet] of Object.entries(unitPoses)) {
     const name = Object.keys(sheet.poses).find((key) => sheet.poses[key] === pose);
 
     if (name !== undefined) {

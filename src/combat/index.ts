@@ -1,17 +1,17 @@
 import type { InteractionDefinition, InteractionId } from './hits.js';
-import type { ActorDirection } from '../units/facing.js';
+import type { UnitDirection } from '../units/facing.js';
 import type { Slot } from '../units/state.js';
 import type { Impact } from './impact.js';
-import type { ActorSignal } from './signal.js';
+import type { UnitSignal } from './signal.js';
 
 /** What the units and the game know of a fight. The engine (engine.ts) plays it. */
 
-/** The blow that last struck an actor and where its attacker stood. A record starts with no hit. */
+/** The blow that last struck a unit and where its attacker stood. A record starts with no hit. */
 export interface Blow {
-  /** The hit that struck the actor; undefined until one has. */
+  /** The hit that struck the unit; undefined until one has. */
   by: InteractionDefinition | undefined;
   /**
-   * How far from the attacker's anchor the struck actor lines its own up (world units); undefined
+   * How far from the attacker's anchor the struck unit lines its own up (world units); undefined
    * when the hit asks for no alignment. A new record shifts by 0.
    */
   anchorShift: number | undefined;
@@ -22,8 +22,8 @@ export interface Blow {
    * world units in either direction becomes a step the other way (a short walk, not a long one).
    */
   strikerAnchorX: number;
-  /** The heading of the attacker that struck the actor (or, for the player, the side the opponent is on). */
-  direction: ActorDirection;
+  /** The heading of the attacker that struck the unit (or, for the player, the side the opponent is on). */
+  direction: UnitDirection;
 }
 
 /** What a blow takes from its victim, in stamina, and what it scores. */
@@ -68,7 +68,7 @@ export interface Combatant {
   reactsToImpact(impact: Impact): boolean;
   /** A blow landed: the unit reacts to it in its next update. */
   requestImpact(impact: Impact): void;
-  requestSignal(signal: ActorSignal): void;
+  requestSignal(signal: UnitSignal): void;
   /** The unit is struck, before it reacts. */
   whenStruck(): void;
   takePartner(other: Slot): void;
@@ -90,7 +90,7 @@ export interface Combat {
    */
   strike(striker: Combatant, strike: Strike): boolean;
   /** Tells every other unit in the street something; props do not listen. */
-  broadcast(sender: Combatant, signal: ActorSignal): void;
+  broadcast(sender: Combatant, signal: UnitSignal): void;
   /** The victim pays for a blow with its stamina, and the player scores it. */
   pay(victim: Payer, price: BlowPrice): void;
 }

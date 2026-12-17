@@ -1,20 +1,20 @@
 import {
-  type ActorSize,
+  type UnitSize,
   type Place,
   PLACES,
   SIZE_MEASURES,
   type Standing,
   standingOf,
-} from '../../units/actor-size.js';
+} from '../../units/unit-size.js';
 import type { Slot } from '../../units/state.js';
 
-/** A request for room: a size, and the place to try first (the first place unless an actor goes back to its own). */
+/** A request for room: a size, and the place to try first (the first place unless a unit goes back to its own). */
 export interface RoomRequest {
-  readonly size: ActorSize;
+  readonly size: UnitSize;
   readonly prefer?: Place | undefined;
 }
 
-/** Who stands where: all the room needs of an actor. */
+/** Who stands where: all the room needs of a unit. */
 interface Holder {
   readonly standing: Standing | undefined;
 }
@@ -26,22 +26,22 @@ interface RoomAnswer<Held extends Holder> {
 }
 
 /** Whether a speech bubble gives way before this size is placed: the size needs the top row. */
-export function bubbleGivesWayTo(size: ActorSize): boolean {
+export function bubbleGivesWayTo(size: UnitSize): boolean {
   const { usesRoom, topRow } = SIZE_MEASURES[size];
 
   return usesRoom && topRow !== 'none';
 }
 
 /**
- * What an actor of a size covers of the street: the floor of the places it takes and the top row
- * above them. Two actors are in each other's way when they cover the same floor or the same top row.
+ * What a unit of a size covers of the street: the floor of the places it takes and the top row
+ * above them. Two units are in each other's way when they cover the same floor or the same top row.
  */
 interface Covered {
   readonly floor: readonly Place[];
   readonly top: readonly Place[];
 }
 
-function coveredBy(size: ActorSize, place: Place | undefined): Covered {
+function coveredBy(size: UnitSize, place: Place | undefined): Covered {
   const { places, topRow } = SIZE_MEASURES[size];
 
   return {

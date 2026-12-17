@@ -14,12 +14,12 @@ enemy({
   fighter: { stand: 'Stand', hurt: 'Hit', fallen: 'Down' },
   enters: { right: { health: 1 } },
   hits: { stomp: { impact: Impact.Combination, height: 40, near: 10, far: 60, damage: 1 } },
-  actor: ({ poses, hits }) => {
+  unit: ({ poses, hits }) => {
     // @ts-expect-error There is no pose Stnad.
     used(poses.Stnad);
     // @ts-expect-error There is no hit stmop.
     used(hits.stmop);
 
-    return class TyposActor extends Fighter {};
+    return class Typos extends Fighter {};
   },
 });

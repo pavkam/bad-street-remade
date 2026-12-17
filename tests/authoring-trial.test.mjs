@@ -1,7 +1,7 @@
 import { CombinationStrike, ForwardStrike, Sweep } from '../dist/units/player/actions/index.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import { ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
-import { actorPoses, FAMILIES } from '../dist/units/families.js';
+import { unitPoses, FAMILIES } from '../dist/units/families.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/combat/impact.js';
@@ -12,7 +12,7 @@ import { rolesOf } from '../dist/units/cast.js';
 import { step } from '../dist/units/shared/frames.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { Street } from '../dist/streets/street.js';
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 
@@ -21,8 +21,8 @@ import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.
 const CHARGER_KIND = 'charger';
 const CHARGER_PRESET = 'charger';
 const CHARGER_HIT = 'charger-lunge';
-const MAFIOSO = rolesOf(FAMILIES)[ActorKind.Mafioso];
-const poses = actorPoses[ActorKind.Mafioso].poses;
+const MAFIOSO = rolesOf(FAMILIES)[UnitKind.Mafioso];
+const poses = unitPoses[UnitKind.Mafioso].poses;
 const RUN = [
   step(poses.WalkWide, { hold: 1, ground: true, speed: 7 }),
   step(poses.WalkUpright, { hold: 1 }),
@@ -30,7 +30,7 @@ const RUN = [
 ];
 
 /** Runs at the player on the mafioso's poses and strikes once when close; the timer sends it off. */
-class ChargerActor extends Fighter {
+class Charger extends Fighter {
   starts = { [SpawnBehavior.Default]: () => this.charge() };
 
   *charge() {
@@ -60,7 +60,7 @@ const CHARGER_SPAWN = {
 };
 const CHARGER = {
   kinds: {
-    [CHARGER_KIND]: { actor: ChargerActor, size: MAFIOSO.size, sheet: ActorKind.Mafioso },
+    [CHARGER_KIND]: { unit: Charger, size: MAFIOSO.size, sheet: UnitKind.Mafioso },
   },
   spawns: { [CHARGER_PRESET]: CHARGER_SPAWN },
   hits: {

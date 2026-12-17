@@ -17,7 +17,7 @@ export async function cueRecorder(root, replaced = {}, prepare = withRecordedSou
   const shipped = await soundsOf(root);
   const soundFor = (selector) => replaced[selector] ?? shipped(selector);
   const { Game } = await module('game.js');
-  const { PlayerActor } = await module('units/player/player.js');
+  const { PlayerUnit } = await module('units/player/player.js');
   const { impact } = await module('sounds/impact.js');
   // A build from before 2026-12-17 has a keyboard of its own.
   const { BrowserKeyboard } = await module('keyboard/browser-keyboard.js').catch(() => ({}));
@@ -47,7 +47,7 @@ export async function cueRecorder(root, replaced = {}, prepare = withRecordedSou
         keyboard: BrowserKeyboard && new BrowserKeyboard(),
       },
     );
-    const actor = new PlayerActor(game, game.slots.items[0]);
+    const actor = new PlayerUnit(game, game.slots.items[0]);
 
     // Enter just after the title's timer installation, using the shipped startup track cursors.
     game.soundTimerActive = true;

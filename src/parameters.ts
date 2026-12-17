@@ -4,7 +4,7 @@
  * HUD's flash times in hud/hud.ts, the clear delay in session/player.ts, the demo's gestures in
  * session/demo-player.ts), and what decides an enemy's choices stands with the enemy in its own file.
  *
- * Times are in frames, unless a name says seconds: every actor takes one step in a frame, and every counter
+ * Times are in frames, unless a name says seconds: every unit takes one step in a frame, and every counter
  * goes down by one in it. Distances are world units (the world is 512 wide; a scene column is two), and
  * speeds world units per frame, whatever resolution the pictures are drawn at. Every value here is the
  * original game's; tests/parameters.test.mjs pins them, and the ones that moved out.

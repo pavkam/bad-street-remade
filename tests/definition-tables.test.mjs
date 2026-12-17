@@ -46,7 +46,7 @@ const INTERACTIONS = [
 // The game holds a reach as signed world units; the original held it as a byte of pixels.
 const recordedByte = (units) => (units / 2) & 255;
 
-// Artwork variant per entity kind, in ActorKind order.
+// Artwork variant per entity kind, in UnitKind order.
 const ROLES = [8, 4, 0, 9, 4, 4, 4, 4, 9, 9, 9, 9, 4, 2, 7, 4, 9, 9, 4, 9];
 
 // Damage a hit does to the player, by hit definition.
@@ -99,7 +99,7 @@ test('granny reward chances decide every draw as the original table does', () =>
 
         return draw;
       });
-      const actor = game.actors.create(1);
+      const actor = game.units.create(1);
 
       assert.equal(actor.chance(percent), draw >= threshold, `step ${step}, draw ${draw}`);
       assert.deepEqual(requests, [200]);

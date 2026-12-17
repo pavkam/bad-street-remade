@@ -1,9 +1,9 @@
 import type { BlowPrice } from '../../combat/index.js';
-import { ActorKind } from '../kinds.js';
+import { UnitKind } from '../kinds.js';
 import { bulldogAttack } from '../../sounds/bulldog-attack.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
 import { Impact } from '../../combat/impact.js';
-import type { ActorSequence, Starts } from '../actor.js';
+import type { UnitSequence, Starts } from '../unit.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { hit, InteractionId } from '../../combat/hits.js';
@@ -52,7 +52,7 @@ const KICKED_AWAY: BlowPrice = { stamina: 3, score: 50 };
 const LEAP = [9, 7, 5, 1, 0, -1, -5, -7] as const;
 
 /** Trots up to the player, leaps and bites; now and then he stops to bark. */
-class BulldogActor extends Fighter {
+class Bulldog extends Fighter {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
   };
@@ -69,7 +69,7 @@ class BulldogActor extends Fighter {
     }
   }
 
-  protected *timeoutKnockback(): ActorSequence {
+  protected *timeoutKnockback(): UnitSequence {
     this.timeOut();
     this.payBlow(KICKED_AWAY);
     this.face('attacker');
@@ -80,7 +80,7 @@ class BulldogActor extends Fighter {
     this.state.timeout.passed = true;
   }
 
-  protected *approach(): ActorSequence {
+  protected *approach(): UnitSequence {
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
       create: () => this.nearAttack(),
     });
@@ -91,14 +91,14 @@ class BulldogActor extends Fighter {
     }
   }
 
-  protected *hop(): ActorSequence {
+  protected *hop(): UnitSequence {
     this.face('forward');
     yield this.presentFrame(step(poses.SitWide, { hold: 2, speed: 4.5 }));
     yield* this.presentFrames(hop([2, 1]).map((shift) => step(poses.SitUpright, { shift })));
     yield this.presentFrame(step(poses.SitWide, { hold: 2 }));
   }
 
-  protected *nearAttack(): ActorSequence {
+  protected *nearAttack(): UnitSequence {
     yield this.presentFrame(step(poses.SitUpright, { ground: true }));
     yield* this.leapAttack();
 
@@ -111,7 +111,7 @@ class BulldogActor extends Fighter {
     yield this.refresh();
   }
 
-  protected *leapAttack(): ActorSequence {
+  protected *leapAttack(): UnitSequence {
     yield this.presentFrame(step(poses.Leap, { shift: 11, speed: 7.5 }));
     this.biteInFlight();
     yield* this.presentFrames(LEAP.map((shift) => step(poses.Leap, { shift })));
@@ -130,7 +130,7 @@ class BulldogActor extends Fighter {
     );
   }
 
-  protected *linkedAttack(): ActorSequence {
+  protected *linkedAttack(): UnitSequence {
     if (!this.strike({ definition: InteractionId.Bite, contactAhead: null })) {
       this.biteInFlight();
       yield this.resume();
@@ -145,7 +145,7 @@ class BulldogActor extends Fighter {
     yield this.refresh();
   }
 
-  protected *soundAttack(): ActorSequence {
+  protected *soundAttack(): UnitSequence {
     const barks = this.countedPasses(BARKS);
 
     do {
@@ -156,7 +156,7 @@ class BulldogActor extends Fighter {
   }
 
   /** Turns on the spot: scoots one way, looks up, scoots back. */
-  protected *standingAttack(): ActorSequence {
+  protected *standingAttack(): UnitSequence {
     const turn = step(poses.CrouchTurn, { hold: 2, stop: true });
     const scoot = [
       step(poses.SitWide, { hold: 2, speed: 1.5 }),
@@ -176,12 +176,12 @@ class BulldogActor extends Fighter {
 
 /** The bulldog trots in from the left edge, bites, and gives up after a while. */
 export const bulldog = enemy({
-  name: ActorKind.Bulldog,
+  name: UnitKind.Bulldog,
   attributes: { health: 5, timeoutFrames: 480, answersHoldWithBubble: true },
   poses: sheet,
   enters: { left: {} },
   hits: {
     [InteractionId.Bite]: hit(Impact.Combination, { height: 26, near: 14, far: 40, damage: 3 }),
   },
-  actor: () => BulldogActor,
+  unit: () => Bulldog,
 });

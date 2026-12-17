@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { trackCompletion } from '../../adapters/stage-completion.mjs';
 import { Game } from '../../../dist/game.js';
-import { ActorKind } from '../../../dist/units/kinds.js';
+import { UnitKind } from '../../../dist/units/kinds.js';
 import {
   additionOf,
   boundaryResponseHeldOf,
@@ -277,7 +277,7 @@ function lifecycle() {
       const recorded = trackCompletion(session, script.countdown);
 
       session.active.checkpoint = 2;
-      slots.player.role = script.playing ? ActorKind.Player : undefined;
+      slots.player.role = script.playing ? UnitKind.Player : undefined;
       setScrollGate(stage.encounter, script.gate);
       stage.encounter.finished = true;
       const outcome = await stageOutcomeOf(game, {

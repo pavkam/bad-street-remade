@@ -9,18 +9,18 @@ import { Fighter } from '../dist/units/enemies/fighter.js';
 import { Projectile } from '../dist/units/projectiles/projectile.js';
 import { Street } from '../dist/streets/street.js';
 import {
-  actorPoses,
+  unitPoses,
   FAMILIES,
   pictureRecord,
   spritesWithPictures,
 } from '../dist/units/families.js';
 import { rolesOf, sheetsOf } from '../dist/units/cast.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
-import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
+import { UNIT_CLASSES, actorSpawns } from './adapters/shipped.mjs';
 import { step } from '../dist/units/shared/frames.js';
 import { poseSheet } from '../dist/units/shared/pose-sheet.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
-import { ActorSize } from '../dist/units/actor-size.js';
+import { UnitSize } from '../dist/units/unit-size.js';
 import { pictureFolder, readPictureFolder } from '../tools/build/picture-folder.mjs';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
@@ -120,7 +120,7 @@ function makeHopper(pictures, artScale) {
     },
   };
 
-  class HopperActor extends Fighter {
+  class Hopper extends Fighter {
     starts = { [SpawnBehavior.Default]: () => this.approach() };
 
     *approach() {
@@ -147,18 +147,18 @@ function makeHopper(pictures, artScale) {
     }
   }
 
-  class SparkActor extends Projectile {
+  class Spark extends Projectile {
     starts = { [SpawnBehavior.Default]: () => this.flyUntilHit(moves.spark) };
   }
 
   const HOPPER = {
     kinds: {
       [ids.kinds.hopper]: {
-        actor: HopperActor,
-        size: ActorSize.Ordinary,
+        unit: Hopper,
+        size: UnitSize.Ordinary,
         poses: hopperSheet,
       },
-      [ids.kinds.spark]: { actor: SparkActor, size: ActorSize.Prop, poses: sparkSheet },
+      [ids.kinds.spark]: { unit: Spark, size: UnitSize.Prop, poses: sparkSheet },
     },
     spawns: {
       [ids.presets.hopper]: { role: ids.kinds.hopper, health: 2, entry: ENTER_FROM_RIGHT },
@@ -329,7 +329,7 @@ test('the family brings its pictures: each pose is the size of its bitmap', () =
 test('the shipped sheets are the same objects with or without the family', () => {
   const sheets = sheetsOf([...FAMILIES, HOPPER]);
 
-  for (const [kind, sheet] of Object.entries(actorPoses)) {
+  for (const [kind, sheet] of Object.entries(unitPoses)) {
     assert.equal(sheets.poses[kind], sheet);
 
     for (const pose of Object.values(sheet.poses)) {
@@ -346,7 +346,7 @@ test('the new kinds are registered without touching the shipped ones', () => {
 
   assert.equal(game.slots.items[1].role, ids.kinds.hopper);
   assert.equal(rolesOf([...FAMILIES, HOPPER])[ids.kinds.spark].sheet, ids.kinds.spark);
-  assert.equal(ACTOR_CLASSES[ids.kinds.hopper], undefined);
+  assert.equal(UNIT_CLASSES[ids.kinds.hopper], undefined);
   assert.equal(actorSpawns[ids.presets.hopper], undefined);
 });
 

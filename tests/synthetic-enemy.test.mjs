@@ -1,16 +1,16 @@
 import { standardWalk } from '../dist/units/enemies/walks.js';
-import { actorPoses, FAMILIES } from '../dist/units/families.js';
+import { unitPoses, FAMILIES } from '../dist/units/families.js';
 import { ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/combat/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { interactionsOf, rolesOf } from '../dist/units/cast.js';
-import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
+import { UNIT_CLASSES, actorSpawns } from './adapters/shipped.mjs';
 import { Fighter } from '../dist/units/enemies/fighter.js';
 import { startCast } from './adapters/play-stage.mjs';
 import { step } from '../dist/units/shared/frames.js';
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 
 // Proves a new enemy can be authored from a sprite set, moves, a hit and one behaviour class,
 // and spawned by a scenario, without editing the engine, renderer or pool: every piece is
@@ -18,13 +18,13 @@ import { ActorKind } from '../dist/units/kinds.js';
 const BRAWLER_KIND = 'brawler';
 const BRAWLER_PRESET = 'brawler';
 const BRAWLER_HIT = 'brawler-strike';
-const MAFIOSO = rolesOf(FAMILIES)[ActorKind.Mafioso];
-const poses = actorPoses[ActorKind.Mafioso].poses;
+const MAFIOSO = rolesOf(FAMILIES)[UnitKind.Mafioso];
+const poses = unitPoses[UnitKind.Mafioso].poses;
 const LUNGE = step(poses.WalkUpright, { hold: 2 });
 const RECOVER = step(poses.WalkStep, { hold: 2 });
 
 /** Walks left on the mafioso's poses until the player is in reach, then strikes once and stops. */
-class BrawlerActor extends Fighter {
+class Brawler extends Fighter {
   starts = { [SpawnBehavior.Default]: () => this.approach() };
 
   *approach() {
@@ -50,9 +50,9 @@ class BrawlerActor extends Fighter {
 const BRAWLER = {
   kinds: {
     [BRAWLER_KIND]: {
-      actor: BrawlerActor,
+      unit: Brawler,
       size: MAFIOSO.size,
-      sheet: ActorKind.Mafioso,
+      sheet: UnitKind.Mafioso,
     },
   },
   spawns: {
@@ -80,7 +80,7 @@ test('a brawler authored from poses, moves, a hit and one class walks, strikes a
   const brawler = game.slots.items[1];
 
   assert.equal(brawler.role, BRAWLER_KIND);
-  assert.ok(game.actors.get(1) instanceof BrawlerActor);
+  assert.ok(game.units.get(1) instanceof Brawler);
   assert.equal(brawler.standing.size, MAFIOSO.size);
 
   const startX = brawler.x;
@@ -110,13 +110,13 @@ test('the brawler is drawn from the mafioso sprite set', () => {
   const brawler = game.slots.items[1];
   const { sheet: wornSheet } = rolesOf([...FAMILIES, BRAWLER])[BRAWLER_KIND];
 
-  assert.equal(wornSheet, ActorKind.Mafioso);
-  assert.ok(Object.values(actorPoses[ActorKind.Mafioso].poses).includes(brawler.shownPose));
+  assert.equal(wornSheet, UnitKind.Mafioso);
+  assert.ok(Object.values(unitPoses[UnitKind.Mafioso].poses).includes(brawler.shownPose));
 });
 
 test('registering the brawler leaves the shipped families untouched', () => {
   assert.equal(rolesOf(FAMILIES)[BRAWLER_KIND], undefined);
-  assert.equal(ACTOR_CLASSES[BRAWLER_KIND], undefined);
+  assert.equal(UNIT_CLASSES[BRAWLER_KIND], undefined);
   assert.equal(actorSpawns[BRAWLER_PRESET], undefined);
   assert.equal(interactionsOf(FAMILIES)[BRAWLER_HIT], undefined);
 });

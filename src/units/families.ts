@@ -1,13 +1,13 @@
 import type { Attributes } from './enemies/index.js';
-import type { ActorSize } from './actor-size.js';
-import { type ActorSheets, sheetsOf } from './cast.js';
+import type { UnitSize } from './unit-size.js';
+import { type UnitSheets, sheetsOf } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
-import type { ActorSpawn } from '../streets/entry.js';
+import type { UnitSpawn } from '../streets/entry.js';
 import { type Bitmap, type BuiltFamilyPictures, pictureOf } from '../rendering/drawing.js';
-import type { ActorKind } from './kinds.js';
+import type { UnitKind } from './kinds.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
 import type { HitDefinition, InteractionId } from '../combat/hits.js';
-import type { ActorClass } from './actor.js';
+import type { UnitClass } from './unit.js';
 import { basketBaller } from './enemies/basket-baller.js';
 import { bomb } from './props/bomb.js';
 import { bulldog } from './enemies/bulldog.js';
@@ -23,19 +23,19 @@ import { invisibleProjectile } from './projectiles/invisible-projectile.js';
 import { scalper } from './enemies/scalper.js';
 import { speechBubble } from './props/speech-bubble.js';
 
-/** One kind of actor: the class that plays it and the size its pictures need in the street. */
+/** One kind of unit: the class that plays it and the size its pictures need in the street. */
 export type FamilyKind = {
-  readonly actor: ActorClass;
-  readonly size: ActorSize;
+  readonly unit: UnitClass;
+  readonly size: UnitSize;
   /** What differs from `DEFAULT_ATTRIBUTES`, besides the size. */
   readonly attributes?: Partial<Attributes>;
 } & (
   | {
       /**
        * The kind whose pose sheet this kind shows (itself when absent): a new enemy that wears the
-       * mafioso's pictures names `ActorKind.Mafioso` and gets its poses and reaction poses.
+       * mafioso's pictures names `UnitKind.Mafioso` and gets its poses and reaction poses.
        */
-      readonly sheet?: ActorKind;
+      readonly sheet?: UnitKind;
       readonly poses?: never;
     }
   | {
@@ -49,13 +49,13 @@ export type FamilyKind = {
 );
 
 /**
- * What one family of actors brings to the game: its kinds (by name), the presets it spawns (by
+ * What one family of units brings to the game: its kinds (by name), the presets it spawns (by
  * name) and its hits (by interaction id). A game or test adds an enemy by passing a
  * family beside the built-in ones (`GameOptions.families`).
  */
-export interface ActorFamily {
-  readonly kinds: Readonly<Record<ActorKind, FamilyKind>>;
-  readonly spawns: Readonly<Record<string, ActorSpawn>>;
+export interface UnitFamily {
+  readonly kinds: Readonly<Record<UnitKind, FamilyKind>>;
+  readonly spawns: Readonly<Record<string, UnitSpawn>>;
   readonly hits?: Readonly<Record<InteractionId, HitDefinition>>;
   /**
    * The bitmaps of the sheets the family's kinds bring, by the pose's `image` name
@@ -65,7 +65,7 @@ export interface ActorFamily {
 }
 
 /** The families the original game has, in the order of their kinds. */
-export const FAMILIES: readonly ActorFamily[] = [
+export const FAMILIES: readonly UnitFamily[] = [
   player,
   mafioso,
   basketBaller,
@@ -83,17 +83,17 @@ export const FAMILIES: readonly ActorFamily[] = [
 ].map((one) => one.family());
 
 /** The sheets of the shipped game: what a game with no family of its own plays. */
-export const SHIPPED_SHEETS: ActorSheets = sheetsOf(FAMILIES);
+export const SHIPPED_SHEETS: UnitSheets = sheetsOf(FAMILIES);
 
-/** Every shipped actor's pose sheet by actor kind; each stands with its family. */
-export const actorPoses = SHIPPED_SHEETS.poses;
+/** Every shipped unit's pose sheet by unit kind; each stands with its family. */
+export const unitPoses = SHIPPED_SHEETS.poses;
 
-/** Pose sheets that belong to no kind: any actor may show their poses. */
+/** Pose sheets that belong to no kind: any unit may show their poses. */
 export const sharedSheets = { fightCloud: fightCloudSheet } as const;
 
 /** The picture of every shipped pose: the kinds' in their order, then the shared sheets'. */
 export const spriteFiles: readonly string[] = [
-  ...Object.values(actorPoses),
+  ...Object.values(unitPoses),
   ...Object.values(sharedSheets),
 ]
   .flatMap((sheet) => Object.values<Pose>(sheet.poses))
@@ -112,7 +112,7 @@ export function pictureRecord(module: BuiltFamilyPictures): Readonly<Record<stri
  */
 export function spritesWithPictures(
   shipped: ReadonlyMap<string, Bitmap>,
-  families: readonly ActorFamily[],
+  families: readonly UnitFamily[],
 ): ReadonlyMap<string, Bitmap> {
   const brought = families.flatMap(({ pictures = {} }) => Object.entries(pictures));
 

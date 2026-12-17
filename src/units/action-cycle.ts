@@ -1,166 +1,166 @@
 import { type ActionSelection, sameIdentity } from './action.js';
-import { type Actor, type ActorServices, type ActorUpdate, isDepleted } from './actor.js';
+import { type Unit, type UnitServices, type UnitUpdate, isDepleted } from './unit.js';
 import { BoundaryMode, headingOf } from './facing.js';
 import { HoldState } from '../combat/hold.js';
 import { Interruption, isLocked } from './state.js';
 
 /**
- * The cycle every actor runs once per frame: prepare the request, then advance the animation,
+ * The cycle every unit runs once per frame: prepare the request, then advance the animation,
  * starting a new action when one was requested (an interruption, a death, a timeout) or the
- * current one has finished and the actor refreshes. The state it works on lives on the actor.
+ * current one has finished and the unit refreshes. The state it works on lives on the unit.
  */
 
-export function prepareAction(actor: Actor): void {
-  actor.state.actionLockTicks = Math.max(0, actor.state.actionLockTicks - 1);
-  const request = actor.control.pending;
+export function prepareAction(unit: Unit): void {
+  unit.state.actionLockTicks = Math.max(0, unit.state.actionLockTicks - 1);
+  const request = unit.control.pending;
 
-  actor.control.interruptRequested = request?.policy === 'interrupt';
-  const mode = actor.state.actionMode;
+  unit.control.interruptRequested = request?.policy === 'interrupt';
+  const mode = unit.state.actionMode;
 
   if (
     request &&
     ((request.policy === 'interrupt' && mode === Interruption.ByAnything) ||
       (request.policy === 'forced' && mode < Interruption.ByNothing))
   ) {
-    // An actor that does not react to the request keeps it pending and leaves everything else as it is.
+    // A unit that does not react to the request keeps it pending and leaves everything else as it is.
     if (request.selection) {
-      actor.control.next = { selection: request.selection, startsNow: true };
-      actor.state.shownFrame.framesLeft = 0;
-      actor.state.shownFrame.justStarted = false;
+      unit.control.next = { selection: request.selection, startsNow: true };
+      unit.state.shownFrame.framesLeft = 0;
+      unit.state.shownFrame.justStarted = false;
     }
 
     return;
   }
 
-  actor.control.pending = null;
-  actor.control.next = null;
+  unit.control.pending = null;
+  unit.control.next = null;
 }
 
-function requestLifecycleAction(actor: Actor): void {
-  if (isDepleted(actor.state.health)) {
-    if (actor.control.dying) {
+function requestLifecycleAction(unit: Unit): void {
+  if (isDepleted(unit.state.health)) {
+    if (unit.control.dying) {
       return;
     }
 
     // An action that may not be broken in on is not broken by the death either: the death waits as
     // the next action, and is asked for again each update until the action ends and starts it.
-    const immediate = actor.state.actionMode < Interruption.ByNothing;
+    const immediate = unit.state.actionMode < Interruption.ByNothing;
 
-    actor.control.next = { selection: actor.deathResponse(), startsNow: immediate };
-    actor.control.dying = immediate;
+    unit.control.next = { selection: unit.deathResponse(), startsNow: immediate };
+    unit.control.dying = immediate;
 
     if (immediate) {
       return;
     }
   }
 
-  if (!actor.state.timeout.passed || actor.control.next?.startsNow) {
+  if (!unit.state.timeout.passed || unit.control.next?.startsNow) {
     return;
   }
 
   const immediate =
-    sameIdentity(actor.control.lastSelection?.identity, actor.defaultSelection.identity) &&
-    actor.state.actionMode === Interruption.ByAnything;
+    sameIdentity(unit.control.lastSelection?.identity, unit.defaultSelection.identity) &&
+    unit.state.actionMode === Interruption.ByAnything;
 
-  actor.control.next = { selection: actor.timeoutResponse(), startsNow: immediate };
+  unit.control.next = { selection: unit.timeoutResponse(), startsNow: immediate };
 }
 
-function selectFacing(actor: Actor, selection: ActionSelection): void {
-  actor.state.direction = headingOf(actor.state.facing);
-  actor.control.lastSelection = selection;
+function selectFacing(unit: Unit, selection: ActionSelection): void {
+  unit.state.direction = headingOf(unit.state.facing);
+  unit.control.lastSelection = selection;
 }
 
-function startSelection(actor: Actor, selection: ActionSelection): boolean {
+function startSelection(unit: Unit, selection: ActionSelection): boolean {
   if (
-    isDepleted(actor.state.health) &&
-    actor.state.actionMode < Interruption.ByNothing &&
-    !actor.control.dying
+    isDepleted(unit.state.health) &&
+    unit.state.actionMode < Interruption.ByNothing &&
+    !unit.control.dying
   ) {
-    // A depleted actor that may be interrupted dies instead of starting this action (the end of a combo
+    // A depleted unit that may be interrupted dies instead of starting this action (the end of a combo
     // refreshes into the next action after the health ran out): the death is chosen from here on.
-    actor.control.dying = true;
+    unit.control.dying = true;
 
     return false;
   }
 
-  actor.setInterruption(Interruption.ByAnything);
-  actor.state.motion.speed = 0;
-  actor.state.holdState = HoldState.Idle;
-  actor.state.boundaryMode = BoundaryMode.Returning;
-  actor.state.motion.framesLeft = undefined;
-  actor.beginBehavior(selection.behavior);
+  unit.setInterruption(Interruption.ByAnything);
+  unit.state.motion.speed = 0;
+  unit.state.holdState = HoldState.Idle;
+  unit.state.boundaryMode = BoundaryMode.Returning;
+  unit.state.motion.framesLeft = undefined;
+  unit.beginBehavior(selection.behavior);
 
   return true;
 }
 
 export function beginAction(
-  actor: Actor,
+  unit: Unit,
   selection: ActionSelection,
-  services: ActorServices,
-): ActorUpdate {
+  services: UnitServices,
+): UnitUpdate {
   // A value, not none: a refresh in this same update reads the selection just begun, not the default.
-  actor.control.next = { selection, startsNow: false };
-  actor.control.lastSelection = selection;
+  unit.control.next = { selection, startsNow: false };
+  unit.control.lastSelection = selection;
 
-  if (actor.control.interruptRequested) {
-    actor.setAsideAction(selection);
+  if (unit.control.interruptRequested) {
+    unit.setAsideAction(selection);
   }
 
-  selectFacing(actor, selection);
+  selectFacing(unit, selection);
 
-  if (!startSelection(actor, selection)) {
-    return beginAction(actor, actor.deathResponse(), services);
+  if (!startSelection(unit, selection)) {
+    return beginAction(unit, unit.deathResponse(), services);
   }
 
-  return actor.advance(services);
+  return unit.advance(services);
 }
 
-export function refreshAction(actor: Actor, services: ActorServices): ActorUpdate {
-  const selection = actor.readSelection();
+export function refreshAction(unit: Unit, services: UnitServices): UnitUpdate {
+  const selection = unit.readSelection();
 
-  actor.control.lastSelection = selection;
+  unit.control.lastSelection = selection;
   const { facingOnRefresh: facing } = selection;
 
-  if (facing !== undefined && facing !== actor.state.facing) {
-    actor.state.facing = facing;
-    actor.state.poseChanged = true;
+  if (facing !== undefined && facing !== unit.state.facing) {
+    unit.state.facing = facing;
+    unit.state.poseChanged = true;
   }
 
-  selectFacing(actor, selection);
+  selectFacing(unit, selection);
 
-  if (!startSelection(actor, selection)) {
-    return beginAction(actor, actor.deathResponse(), services);
+  if (!startSelection(unit, selection)) {
+    return beginAction(unit, unit.deathResponse(), services);
   }
 
-  return actor.advance(services);
+  return unit.advance(services);
 }
 
-export function advanceAnimation(actor: Actor, services: ActorServices): void {
-  if (isLocked(actor.state)) {
+export function advanceAnimation(unit: Unit, services: UnitServices): void {
+  if (isLocked(unit.state)) {
     return;
   }
 
-  if (actor.state.shownFrame.framesLeft > 0) {
-    actor.state.shownFrame.justStarted = false;
+  if (unit.state.shownFrame.framesLeft > 0) {
+    unit.state.shownFrame.justStarted = false;
 
-    if (--actor.state.shownFrame.framesLeft > 0) {
+    if (--unit.state.shownFrame.framesLeft > 0) {
       return;
     }
   }
 
-  requestLifecycleAction(actor);
-  let update: ActorUpdate;
+  requestLifecycleAction(unit);
+  let update: UnitUpdate;
 
-  const next = actor.control.next;
+  const next = unit.control.next;
 
   if (next?.startsNow) {
-    update = beginAction(actor, next.selection, services);
+    update = beginAction(unit, next.selection, services);
   } else {
-    actor.beforeFrame(services);
-    update = actor.advance(services);
+    unit.beforeFrame(services);
+    update = unit.advance(services);
   }
 
   if (!update.removed) {
-    actor.game.geometry.updateFloorStanding(actor.state);
+    unit.game.geometry.updateFloorStanding(unit.state);
   }
 }

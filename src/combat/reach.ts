@@ -11,15 +11,15 @@ import type { Impact } from './impact.js';
 /*
  * Coordinate spaces used here.
  *
- * World units: an actor's `x`, its `projectedX`, its linked anchors, every reach, every pose's
+ * World units: a unit's `x`, its `projectedX`, its linked anchors, every reach, every pose's
  * anchor and hurt box and every artwork width. The world is 512 units wide and wraps.
  *
- * Interaction extents: `projectedX` is the actor's origin. Interaction tests add a margin, and
+ * Interaction extents: `projectedX` is the unit's origin. Interaction tests add a margin, and
  * every sum wraps at the world's 512 units (see `horizontalExtent`).
  *
  * Rows and heights (see world.ts): `y` is a row, counted downward from the top of the
  * page. Pose `floor` and `ceiling` and an interaction's `height` are heights, counted upward from
- * an actor's ground row, in the same rows.
+ * a unit's ground row, in the same rows.
  */
 
 interface HorizontalExtent {
@@ -30,8 +30,8 @@ interface HorizontalExtent {
 }
 
 /**
- * The span an extent covers along x. `near` and `far` are distances from the actor's origin in
- * the direction it faces. A mirrored actor first moves its origin by the pose anchor to the other
+ * The span an extent covers along x. `near` and `far` are distances from the unit's origin in
+ * the direction it faces. A mirrored unit first moves its origin by the pose anchor to the other
  * side of its picture, then measures the same distances to the left. Distances are signed world
  * units: a sum wraps at the world's width, so a distance and the same distance plus 512 give the
  * same extent. An extent that straddles the seam (`HIT_SEAM_X`) has its low bound above its
@@ -80,7 +80,7 @@ export class Reach {
 
   /**
    * Does the interaction's horizontal reach touch the candidate's hurt span? The edge that
-   * faces the actor is the one tested: the far edge when the candidate is left of the actor.
+   * faces the unit is the one tested: the far edge when the candidate is left of the unit.
    */
   reachesAcross(slot: Slot, target: Slot, reach: InteractionDefinition): boolean {
     const reachExtent = horizontalExtent(
@@ -130,7 +130,7 @@ export class Reach {
     return this.unitIn(candidate).reactsToImpact(interactionAction);
   }
 
-  /** The actor the interaction reaches: the player for an enemy; for the player, the first enemy that accepts its action,
+  /** The unit the interaction reaches: the player for an enemy; for the player, the first enemy that accepts its action,
    * from the highest slot down (the pool's order, which the recordings pin). */
   findStruck(slot: Slot, interaction: InteractionDefinition): Slot | undefined {
     const { player } = this.slots;

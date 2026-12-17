@@ -1,6 +1,6 @@
 // The page that hosts the game: its canvas, its keys, its clock and timers, and its sound. The page
 // (index.html) builds one and starts it; it builds a Game and feeds it keys and ticks.
-import type { ActorFamily } from './units/families.js';
+import type { UnitFamily } from './units/families.js';
 import { BrowserOutput } from './audio/browser-output.js';
 import { Game, type GameEnvironment, GameExit } from './game.js';
 import { BrowserKeyboard } from './keyboard/browser-keyboard.js';
@@ -30,7 +30,7 @@ export class BrowserGame implements GameEnvironment, GameClock {
   keyboard = new BrowserKeyboard();
   /** The streets and families to play; a page of its own sets them in a subclass, the original's when absent. */
   readonly streets?: readonly Street[];
-  readonly families?: readonly ActorFamily[] | undefined;
+  readonly families?: readonly UnitFamily[] | undefined;
   private readonly listeners = new AbortController();
   private readonly canvas: CanvasPresenter;
   private phase: BrowserPhase = 'loading';

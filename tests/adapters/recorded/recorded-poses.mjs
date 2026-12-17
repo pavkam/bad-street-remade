@@ -2,10 +2,10 @@
 // pose of its own sheet by number, any other as an absolute number) and the two global image
 // numbers, 255 for none. This turns a pose into those numbers and back, given the kind whose sheet
 // the entity wears (the pose it shows relative to that sheet's start is how the original numbered
-// a pose of another sheet that a part reached by number: see units/actor.ts).
-import { actorPoses, FAMILIES } from '../../../dist/units/families.js';
+// a pose of another sheet that a part reached by number: see units/unit.ts).
+import { unitPoses, FAMILIES } from '../../../dist/units/families.js';
 import { recordedPose } from './pose-stand-ins.mjs';
-import { ActorKind } from '../../../dist/units/kinds.js';
+import { UnitKind } from '../../../dist/units/kinds.js';
 import { rolesOf } from '../../../dist/units/cast.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
@@ -46,17 +46,17 @@ export function recordedSelectorOf(pose, role) {
   }
 
   // A new entity has selected nothing: selector 0, whatever sheet it wears.
-  if (pose === actorPoses[ActorKind.Player].poses[firstPoseName(ActorKind.Player)]) {
+  if (pose === unitPoses[UnitKind.Player].poses[firstPoseName(UnitKind.Player)]) {
     return 0;
   }
 
   const identity = identityOfPose(pose);
   const fightCloud =
-    identity.kind === ActorKind.Mafioso &&
-    selectorOfPose(ActorKind.Player, identity) >= FIRST_ABSOLUTE_SELECTOR;
+    identity.kind === UnitKind.Mafioso &&
+    selectorOfPose(UnitKind.Player, identity) >= FIRST_ABSOLUTE_SELECTOR;
 
   return fightCloud
-    ? selectorOfPose(ActorKind.Player, identity)
+    ? selectorOfPose(UnitKind.Player, identity)
     : numberOfPose(identity) - firstNumberOfSheet(ROLES[role]?.sheet ?? identity.kind);
 }
 

@@ -1,7 +1,7 @@
 import { forwardStrike as forwardStrikeSound } from '../../../sounds/forward-strike.js';
-import { ActorSignal } from '../../../combat/signal.js';
+import { UnitSignal } from '../../../combat/signal.js';
 import { InteractionId } from '../../../combat/hits.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
 import { LUNGE_SHIFT, RECOIL_SHIFT } from './shifts.js';
@@ -10,8 +10,8 @@ const { poses } = sheet;
 
 /** Takes hold of the target, leans back and butts it. */
 export class ForwardStrike extends Attack {
-  override *perform(): ActorSequence {
-    this.player.broadcast(ActorSignal.ThrowRelease);
+  override *perform(): UnitSequence {
+    this.player.broadcast(UnitSignal.ThrowRelease);
     this.player.nudge(LUNGE_SHIFT);
     yield this.show(poses.StrikeExtended, { hold: 2 });
 

@@ -1,16 +1,16 @@
 import { recordedEntity, setRecorded } from './adapters/recorded/recorded-entity.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import { Game } from '../dist/game.js';
-import { ActorSize, standingOf } from '../dist/units/actor-size.js';
+import { UnitSize, standingOf } from '../dist/units/unit-size.js';
 
 test('a full actor pool has no spawn capacity', () => {
   const game = new Game();
 
   for (const actor of game.slots.items) {
-    actor.role = ActorKind.Player;
-    actor.standing = standingOf(ActorSize.Tall, 0);
+    actor.role = UnitKind.Player;
+    actor.standing = standingOf(UnitSize.Tall, 0);
   }
 
   assert.equal(game.slots.lowestFreeWithRoom(), undefined);
@@ -20,7 +20,7 @@ test('actor allocation selects the highest free slot', () => {
   const game = new Game();
 
   for (const actor of game.slots.items) {
-    actor.role = ActorKind.Player;
+    actor.role = UnitKind.Player;
   }
 
   for (const slot of [0, 2, 4]) {
@@ -36,7 +36,7 @@ test('every sixteenth pass expires opponents and exempts the player, free slots 
   const initial = [1, 1, 255, 1, 2];
 
   for (const [slot, actor] of slots.items.entries()) {
-    actor.role = slot === 3 ? undefined : ActorKind.Player;
+    actor.role = slot === 3 ? undefined : UnitKind.Player;
     setRecorded(actor, 'timeout', initial[slot]);
   }
 

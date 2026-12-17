@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
-import { actorPoses } from '../dist/units/families.js';
+import { unitPoses } from '../dist/units/families.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // The poses and spawns of the mafioso family as the game reads them, in key order, pinned on the build before its files
@@ -15,8 +15,8 @@ const PINNED = '71b9c0fbaac7cc311ffeaf831dcfde1ecffe376c1d3ea5619bcefba6cb9d8de2
 test('the mafioso family assembles to exactly the values it had as separate tables', () => {
   const assembled = JSON.stringify({
     sheets: {
-      Mafioso: recordedSheet(actorPoses[ActorKind.Mafioso]),
-      MafiosoBlade: recordedSheet(actorPoses[ActorKind.MafiosoBlade]),
+      Mafioso: recordedSheet(unitPoses[UnitKind.Mafioso]),
+      MafiosoBlade: recordedSheet(unitPoses[UnitKind.MafiosoBlade]),
     },
     spawns: {
       MafiosoFromRight: recordedSpawn(actorSpawns[SpawnPreset.MafiosoFromRight]),

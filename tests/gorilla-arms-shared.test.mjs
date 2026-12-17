@@ -2,7 +2,7 @@
 // throwing, no arm in play ends because its gorilla's action changed.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
@@ -11,15 +11,15 @@ test('a gorilla that keeps its arms swinging does it for the arms of the other g
 
   // Roles only: the arms and the second gorilla need no artwork for what is asked of them here.
   for (const [slot, role] of [
-    [2, ActorKind.GorillaAttack],
-    [3, ActorKind.Gorilla],
-    [4, ActorKind.GorillaAttack],
+    [2, UnitKind.GorillaAttack],
+    [3, UnitKind.Gorilla],
+    [4, UnitKind.GorillaAttack],
   ]) {
     game.slots.at(slot).role = role;
   }
 
   const [firstGorilla, firstArm, secondGorilla, secondArm] = [1, 2, 3, 4].map((slot) =>
-    game.actors.create(slot),
+    game.units.create(slot),
   );
 
   // Each arm was linked to an action its partner is no longer doing.

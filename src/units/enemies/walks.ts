@@ -1,20 +1,20 @@
-import type { ActorSequence } from '../actor.js';
+import type { UnitSequence } from '../unit.js';
 import type { Fighter } from './fighter.js';
 import { step } from '../shared/frames.js';
 import { Interruption } from '../state.js';
 
-/** A dead actor lies still for this many rests of four frames. */
+/** A dead unit lies still for this many rests of four frames. */
 const RESTS = 3;
 
-/** A dead actor lies still for its rests, then is removed. */
-export function* timedRemoval(actor: Fighter): ActorSequence {
-  const rests = actor.countedPasses(RESTS);
+/** A dead unit lies still for its rests, then is removed. */
+export function* timedRemoval(unit: Fighter): UnitSequence {
+  const rests = unit.countedPasses(RESTS);
 
   do {
-    yield actor.presentFrame(step('grounded', { hold: 4 }));
+    yield unit.presentFrame(step('grounded', { hold: 4 }));
   } while (rests.another());
 
-  yield actor.remove();
+  yield unit.remove();
 }
 
 /** One stride of the standard walk. Many kinds share it, so it names parts of a sheet, not poses. */
@@ -24,37 +24,37 @@ export const STRIDE = [
   step('walkThird', { hold: 2 }),
 ] as const;
 
-export function* standardWalk(actor: Fighter): ActorSequence {
-  yield* actor.presentFrames(STRIDE);
+export function* standardWalk(unit: Fighter): UnitSequence {
+  yield* unit.presentFrames(STRIDE);
 }
 
-export function* fourFrameWalk(actor: Fighter): ActorSequence {
-  yield actor.presentFrame(step('stance', { hold: 2, speed: 6 }));
-  yield actor.presentFrame(step('walkSecond', { hold: 2 }));
-  yield actor.presentFrame(step('walkThird', { hold: 2 }));
-  yield actor.presentFrame(step('walkFourth', { hold: 2 }));
+export function* fourFrameWalk(unit: Fighter): UnitSequence {
+  yield unit.presentFrame(step('stance', { hold: 2, speed: 6 }));
+  yield unit.presentFrame(step('walkSecond', { hold: 2 }));
+  yield unit.presentFrame(step('walkThird', { hold: 2 }));
+  yield unit.presentFrame(step('walkFourth', { hold: 2 }));
 }
 
-export function* standardExit(actor: Fighter): ActorSequence {
-  yield* walkOffLeft(actor, () => standardWalk(actor));
+export function* standardExit(unit: Fighter): UnitSequence {
+  yield* walkOffLeft(unit, () => standardWalk(unit));
 }
 
-export function* fourFrameExit(actor: Fighter): ActorSequence {
-  yield* walkOffLeft(actor, () => fourFrameWalk(actor));
+export function* fourFrameExit(unit: Fighter): UnitSequence {
+  yield* walkOffLeft(unit, () => fourFrameWalk(unit));
 }
 
 /** Walks left, one stride at a time, until clear of the screen, then leaves the scene. */
-function* walkOffLeft(actor: Fighter, stride: () => ActorSequence): ActorSequence {
+function* walkOffLeft(unit: Fighter, stride: () => UnitSequence): UnitSequence {
   for (;;) {
-    actor.setInterruption(Interruption.ByAnything);
-    actor.face('left');
-    actor.stopReaction('interruptible');
-    actor.stopReaction('always');
+    unit.setInterruption(Interruption.ByAnything);
+    unit.face('left');
+    unit.stopReaction('interruptible');
+    unit.stopReaction('always');
 
-    actor.roamFreely();
+    unit.roamFreely();
 
-    if (actor.isInExitBand()) {
-      yield actor.remove();
+    if (unit.isInExitBand()) {
+      yield unit.remove();
 
       return;
     }

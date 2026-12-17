@@ -1,6 +1,6 @@
 # The sounds of the game
 
-Each file is one sound, named after it: the music of the streets (`street-theme.ts`) and the effects. An actor imports the sound it plays and passes it to `this.sound(jump)`; nothing registers it. The sound system that plays them is [`src/audio`](../audio/index.ts).
+Each file is one sound, named after it: the music of the streets (`street-theme.ts`) and the effects. A unit imports the sound it plays and passes it to `this.sound(jump)`; nothing registers it. The sound system that plays them is [`src/audio`](../audio/index.ts).
 
 ```ts
 import { type GameSound, Strength } from './game-sound.js';
@@ -22,7 +22,7 @@ export const whistle: GameSound = {
 };
 ```
 
-- `strength`: an actor's sound is heard only over a weaker one. An equal one does not cut in. `Strength.Blow` is the weakest an effect can have and still be heard over the theme.
+- `strength`: a unit's sound is heard only over a weaker one. An equal one does not cut in. `Strength.Blow` is the weakest an effect can have and still be heard over the theme.
 - `voices`: one to three scripts. Each yields what it plays next, as a move yields its frames, so repeats are loops and shared phrases are constants or functions. A voice that never returns plays until another sound takes over.
 - **The first and the third voice are heard**, taking turns when both have something new. The second is kept in time (it can make the sound last longer) but is never heard.
 

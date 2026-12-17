@@ -1,13 +1,13 @@
 import { knockback } from '../../../sounds/knockback.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import { step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';
-import type { PlayerActor } from '../player.js';
+import type { PlayerUnit } from '../player.js';
 
 const { poses } = sheet;
 
 /** A victim too heavy to lift: the strain costs the player health and he collapses. */
-export function* collapseUnderWeight(player: PlayerActor): ActorSequence {
+export function* collapseUnderWeight(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
   player.loseStamina(1);
   player.sound(knockback);

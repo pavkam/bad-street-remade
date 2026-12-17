@@ -3,23 +3,23 @@ import type { Cast } from '../../units/cast.js';
 import type { Street } from '../street.js';
 import type { StreetShake } from '../shake.js';
 import { PLAYER_SLOT, Slots } from './slots.js';
-import { ActorRoster } from './roster.js';
-import { ActorSpawner, type SpawnResult } from './spawner.js';
+import { UnitRoster } from './roster.js';
+import { UnitSpawner, type SpawnResult } from './spawner.js';
 import { Geometry } from '../../units/geometry.js';
 import { SlotMotion } from './motion.js';
-import type { ActorServices } from '../../units/actor-engine.js';
-import type { ActorSpawn } from '../entry.js';
+import type { UnitServices } from '../../units/unit-engine.js';
+import type { UnitSpawn } from '../entry.js';
 import type { SpawnBehavior } from '../../units/action.js';
 import { advanceAnimation } from '../../units/action-cycle.js';
 import { GameParameters } from '../../parameters.js';
-import { PlayerActor } from '../../units/player/player.js';
+import { PlayerUnit } from '../../units/player/player.js';
 
 /** What the playfield is made from. */
 export interface PlayfieldOptions {
-  /** The pose every place shows before an actor has stood in it. */
+  /** The pose every place shows before a unit has stood in it. */
   readonly startingPose: Pose;
   /** The class and the description of every kind that can stand in the street. */
-  readonly kinds: Pick<Cast, 'actorClasses' | 'roles'>;
+  readonly kinds: Pick<Cast, 'unitClasses' | 'roles'>;
   /** The street being played. */
   readonly street: () => Pick<Street, 'fastMomentum'>;
   readonly shake: StreetShake;
@@ -34,32 +34,32 @@ export interface PlayfieldOptions {
  */
 export class Playfield {
   readonly slots: Slots;
-  readonly actors: ActorRoster;
-  readonly spawner: ActorSpawner;
+  readonly units: UnitRoster;
+  readonly spawner: UnitSpawner;
   readonly geometry = new Geometry();
   readonly motion: SlotMotion;
-  private readonly services: ActorServices;
+  private readonly services: UnitServices;
 
   constructor(private readonly options: PlayfieldOptions) {
     const { startingPose, kinds, shake, redrawLives } = options;
 
     this.slots = new Slots(startingPose);
-    this.actors = new ActorRoster({ slots: this.slots, actorClasses: kinds.actorClasses });
-    this.spawner = new ActorSpawner(this.slots, this.actors, kinds.roles);
+    this.units = new UnitRoster({ slots: this.slots, unitClasses: kinds.unitClasses });
+    this.spawner = new UnitSpawner(this.slots, this.units, kinds.roles);
     this.motion = new SlotMotion(this.slots, this.geometry, shake);
     this.services = this.createServices({ redrawLives });
   }
 
-  /** What an actor may ask for during its update: leaving its room, and showing the lives again. */
-  createServices({ redrawLives }: Pick<ActorServices, 'redrawLives'>): ActorServices {
-    return { leaveRoom: (actor) => this.spawner.leaveRoom(actor), redrawLives };
+  /** What a unit may ask for during its update: leaving its room, and showing the lives again. */
+  createServices({ redrawLives }: Pick<UnitServices, 'redrawLives'>): UnitServices {
+    return { leaveRoom: (unit) => this.spawner.leaveRoom(unit), redrawLives };
   }
 
   /**
    * A unit of the street's script comes in: it takes the lowest free place. 'retry' when every place
    * the street lets its script fill is taken, or when the unit's size waits for room.
    */
-  enter(spawn: ActorSpawn, behavior?: SpawnBehavior): SpawnResult {
+  enter(spawn: UnitSpawn, behavior?: SpawnBehavior): SpawnResult {
     const free = this.slots.lowestFreeWithRoom();
 
     return free === undefined ? 'retry' : this.spawner.spawn(free, spawn, behavior);
@@ -72,19 +72,19 @@ export class Playfield {
   act(): void {
     this.advanceAnimations();
     this.slots.showSelectedPoses();
-    this.slots.actorsMovedSincePicture = true;
+    this.slots.unitsMovedSincePicture = true;
   }
 
   /** Every unit plays one update of its action; the player's jump loses momentum. */
-  advanceAnimations(services: ActorServices = this.services): void {
+  advanceAnimations(services: UnitServices = this.services): void {
     for (const slot of this.slots.inUse()) {
-      advanceAnimation(this.actors.of(slot), services);
+      advanceAnimation(this.units.of(slot), services);
     }
 
     const { momentumDecay } = GameParameters.jump;
-    const player = this.actors.get(PLAYER_SLOT);
+    const player = this.units.get(PLAYER_SLOT);
 
-    if (player instanceof PlayerActor && player.state.role !== undefined) {
+    if (player instanceof PlayerUnit && player.state.role !== undefined) {
       player.loseJumpMomentum(
         this.options.street().fastMomentum ? momentumDecay.fast : momentumDecay.normal,
       );
@@ -93,7 +93,7 @@ export class Playfield {
 
   /** Every unit takes the requests made of it and settles what it does next. */
   chooseActions(): void {
-    this.actors.prepareActions();
+    this.units.prepareActions();
   }
 
   /** Every unit moves on, before the picture is drawn. */
@@ -103,7 +103,7 @@ export class Playfield {
 
   /** The camera moved on by so many world units: everyone is that much further left on the screen. */
   scrollLeft(distance: number): void {
-    this.motion.scrollActorsLeft(distance);
+    this.motion.scrollUnitsLeft(distance);
   }
 
   /** Nobody is shown any more; what the units were doing is kept until the next stage clears it. */

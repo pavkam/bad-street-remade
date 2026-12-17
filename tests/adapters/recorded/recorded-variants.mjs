@@ -4,8 +4,8 @@
 // had, and gives the two variants the game no longer has (3, the lower band, and 6, the three columns)
 // sizes of their own so the pins that sweep all ten still run through the game's room.
 import { firstPoseName, numberOfPose } from './pose-numbers.mjs';
-import { ActorKind } from '../../../dist/units/kinds.js';
-import { SIZE_MEASURES, standingOf } from '../../../dist/units/actor-size.js';
+import { UnitKind } from '../../../dist/units/kinds.js';
+import { SIZE_MEASURES, standingOf } from '../../../dist/units/unit-size.js';
 
 export const TILE_COLUMN_UNITS = 24;
 
@@ -145,7 +145,7 @@ export function variantAt(number, role) {
     return undefined;
   }
 
-  return number === SPEECH_BUBBLE_NUMBER && role === ActorKind.SpeechBubble
+  return number === SPEECH_BUBBLE_NUMBER && role === UnitKind.SpeechBubble
     ? standingOf('bubble')
     : RECORDED_STANDINGS[number];
 }

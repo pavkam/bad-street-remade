@@ -1,5 +1,5 @@
-import { ActorKind } from '../kinds.js';
-import { ActorSize } from '../actor-size.js';
+import { UnitKind } from '../kinds.js';
+import { UnitSize } from '../unit-size.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 import { Projectile, STRAIGHT_THROW } from './projectile.js';
 import type { ActionSelection } from '../action.js';
@@ -33,7 +33,7 @@ const invisibleSheet = poseSheet(
 );
 
 /** The projectile with no visible picture. Nothing in the shipped game throws it; it flies like the purse. */
-class InvisibleProjectileActor extends Projectile {
+class InvisibleProjectile extends Projectile {
   override initialBehavior(): ActionSelection {
     return this.flyFromStart(STRAIGHT_THROW);
   }
@@ -41,8 +41,8 @@ class InvisibleProjectileActor extends Projectile {
 
 /** The projectile nobody sees, and the hit of whatever flies straight. */
 export const invisibleProjectile = unit({
-  name: ActorKind.InvisibleProjectile,
-  attributes: { size: ActorSize.Prop },
+  name: UnitKind.InvisibleProjectile,
+  attributes: { size: UnitSize.Prop },
   poses: invisibleSheet,
   enters: { start: { entry: ENTER_AT_OWNER } },
   hits: {
@@ -53,5 +53,5 @@ export const invisibleProjectile = unit({
       damage: 2,
     }),
   },
-  actor: () => InvisibleProjectileActor,
+  unit: () => InvisibleProjectile,
 });

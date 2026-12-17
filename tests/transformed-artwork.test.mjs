@@ -15,7 +15,7 @@ const ARTWORKS_AFTER_EACH_UPDATE = [4, 4, 4, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2];
 
 function mafioso() {
   const { game } = actorFixture(SpawnPreset.MafiosoFromRight);
-  const actor = game.actors.create(1);
+  const actor = game.units.create(1);
 
   const attacker = game.slots.player;
 

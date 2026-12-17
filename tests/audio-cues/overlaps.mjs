@@ -5,14 +5,14 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 // Same input tape on the accepted pre-migration game and on the candidate.
-// Explicit selections include the otherwise unrequested archive cues. Actor
+// Explicit selections include the otherwise unrequested archive cues. Unit
 // requests exercise priority, and polling drives the actual timer and hotkeys.
 export async function captureOverlaps(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
 
   const soundFor = await soundsOf(root);
   const { Game } = await module('game.js');
-  const { PlayerActor } = await module('units/player/player.js');
+  const { PlayerUnit } = await module('units/player/player.js');
   // A build from before 2026-12-17 has a keyboard of its own.
   const { BrowserKeyboard } = await module('keyboard/browser-keyboard.js').catch(() => ({}));
   const rows = [];
@@ -38,7 +38,7 @@ export async function captureOverlaps(root) {
         },
       );
       const audio = game.audio;
-      const actor = new PlayerActor(game, game.slots.items[0]);
+      const actor = new PlayerUnit(game, game.slots.items[0]);
 
       game.soundTimerActive = true;
       withRecordedSound(game);

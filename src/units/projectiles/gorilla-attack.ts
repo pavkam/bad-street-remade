@@ -1,11 +1,11 @@
 import { Projectile } from './projectile.js';
 import { Impact } from '../../combat/impact.js';
 import { SpawnBehavior } from '../action.js';
-import { ActorKind } from '../kinds.js';
-import { ActorSize } from '../actor-size.js';
+import { UnitKind } from '../kinds.js';
+import { UnitSize } from '../unit-size.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import type { ActorSequence, Starts } from '../actor.js';
+import type { UnitSequence, Starts } from '../unit.js';
 import { Interruption } from '../state.js';
 import { step } from '../shared/frames.js';
 import { companion } from '../declaration.js';
@@ -24,13 +24,13 @@ const attackSheet = poseSheet('gorilla-attack', {
 });
 
 /** What the gorilla launches: one swing of the arms, or a banana. */
-class GorillaAttackActor extends Projectile {
+class GorillaAttack extends Projectile {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.spinBanana(),
     [SpawnBehavior.LinkedAttack]: () => this.swingGorillaArms(),
   };
 
-  protected *swingGorillaArms(): ActorSequence {
+  protected *swingGorillaArms(): UnitSequence {
     const { ArmLevel, ArmRaised } = attackSheet.poses;
 
     this.setInterruption(Interruption.ByNothing);
@@ -47,7 +47,7 @@ class GorillaAttackActor extends Projectile {
   }
 
   /** It turns over in every frame, up and down at random, until it hits or leaves the play area. */
-  protected *spinBanana(): ActorSequence {
+  protected *spinBanana(): UnitSequence {
     const spin = step(attackSheet.poses.Banana, { speed: 15 });
     const banana = { definition: InteractionId.Banana, contactAhead: null };
 
@@ -88,12 +88,12 @@ class GorillaAttackActor extends Projectile {
 
 /** The swing of the gorilla’s arms, and the banana he throws. */
 export const gorillaAttack = companion({
-  name: ActorKind.GorillaAttack,
-  attributes: { size: ActorSize.Prop },
+  name: UnitKind.GorillaAttack,
+  attributes: { size: UnitSize.Prop },
   poses: attackSheet,
   hits: {
     [InteractionId.Banana]: hit(Impact.Combination, { height: 32, near: 0, far: 24, damage: 2 }),
     [InteractionId.Arms]: hit(Impact.Combination, { height: 30, near: 0, far: 34, damage: 3 }),
   },
-  actor: () => GorillaAttackActor,
+  unit: () => GorillaAttack,
 });

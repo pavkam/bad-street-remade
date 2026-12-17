@@ -1,11 +1,11 @@
 import { grannyPurse } from '../projectiles/granny-purse.js';
-import { ActorKind } from '../kinds.js';
-import { ActorSize } from '../actor-size.js';
+import { UnitKind } from '../kinds.js';
+import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
 import { grannyProjectile } from '../../sounds/granny-projectile.js';
 import { grannyTurn } from '../../sounds/granny-turn.js';
 import { SpawnBehavior } from '../action.js';
-import type { ActorFrame, ActorSequence, Starts } from '../actor.js';
+import type { UnitFrame, UnitSequence, Starts } from '../unit.js';
 import { fourFrameExit } from './walks.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
@@ -67,7 +67,7 @@ const HOVERS = 12;
 const TURNS = 3;
 
 /** She shakes the purse, holding each of its two poses for `hold` frames: the fewer, the faster. */
-function shake({ hold }: { readonly hold: number }): readonly ActorFrame[] {
+function shake({ hold }: { readonly hold: number }): readonly UnitFrame[] {
   return [step(poses.PurseDrawn, { hold }), step(poses.PurseRaised, { hold })];
 }
 
@@ -94,7 +94,7 @@ const DESCENT = [
 ] as const;
 
 /** Patrols with her purse. The more the player has hit grannies, the likelier she turns and throws it. */
-class GrannyActor extends Fighter {
+class Granny extends Fighter {
   /** Every blow she takes brings her purse nearer. */
   override whenStruck(): void {
     this.game.purse.grow();
@@ -104,11 +104,11 @@ class GrannyActor extends Fighter {
     [SpawnBehavior.Default]: () => this.patrol(),
   };
 
-  protected override *whenTimedOut(): ActorSequence {
+  protected override *whenTimedOut(): UnitSequence {
     yield* fourFrameExit(this);
   }
 
-  protected *patrol(): ActorSequence {
+  protected *patrol(): UnitSequence {
     this.face('partner');
     yield* this.walk();
     yield* this.walk();
@@ -135,13 +135,13 @@ class GrannyActor extends Fighter {
     yield this.refresh();
   }
 
-  protected *walk(): ActorSequence {
+  protected *walk(): UnitSequence {
     yield this.presentFrame(step(poses.WalkWide, { hold: 2, speed: 3 }));
     yield this.presentFrame(step(poses.WalkUpright, { hold: 2 }));
   }
 
   /** A bubble says that the player has earned more of her purse; otherwise she may show it off. */
-  protected *rewardCheck(): ActorSequence {
+  protected *rewardCheck(): UnitSequence {
     if (this.recordBonusProgress()) {
       this.say(SpawnBehavior.Default);
 
@@ -157,7 +157,7 @@ class GrannyActor extends Fighter {
 
   private say(bubble: SpawnBehavior): void {
     this.launch({
-      kind: ActorKind.SpeechBubble,
+      kind: UnitKind.SpeechBubble,
       behavior: bubble,
       xOffset: 0,
       yOffset: -1,
@@ -166,7 +166,7 @@ class GrannyActor extends Fighter {
   }
 
   /** She shakes the purse, faster and faster, and may rise from the ground, until she walks on. */
-  private *showOff(): ActorSequence {
+  private *showOff(): UnitSequence {
     this.face('partner');
     yield this.presentFrame(step(poses.PurseDrawn, { hold: 4, stop: true }));
     yield this.presentFrame(step(poses.PurseRaised, { hold: 4 }));
@@ -184,7 +184,7 @@ class GrannyActor extends Fighter {
 
     this.setInterruption(Interruption.ByNothing);
 
-    if (this.changeSize({ size: ActorSize.Tall })) {
+    if (this.changeSize({ size: UnitSize.Tall })) {
       yield* this.liftOff();
     }
 
@@ -195,7 +195,7 @@ class GrannyActor extends Fighter {
     yield* this.presentFrames(shake({ hold: 4 }));
   }
 
-  private *liftOff(): ActorSequence {
+  private *liftOff(): UnitSequence {
     yield* this.presentFrames(LIFT);
 
     do {
@@ -208,7 +208,7 @@ class GrannyActor extends Fighter {
     this.changeSize('previous');
   }
 
-  protected *turn(): ActorSequence {
+  protected *turn(): UnitSequence {
     yield this.presentFrame(step(poses.PurseDrawn, { stop: true }));
     yield this.presentFrame(step(poses.PurseRaised, { hold: 2 }));
 
@@ -219,11 +219,11 @@ class GrannyActor extends Fighter {
     } while (this.carriedCountLeft(TURNS));
   }
 
-  protected *projectileAttack(): ActorSequence {
+  protected *projectileAttack(): UnitSequence {
     yield this.presentFrame(step(poses.PurseDrawn));
 
     const thrown = this.launch({
-      kind: ActorKind.GrannyPurse,
+      kind: UnitKind.GrannyPurse,
       behavior: SpawnBehavior.Default,
       xOffset: 10,
       yOffset: 45,
@@ -271,7 +271,7 @@ class GrannyActor extends Fighter {
  * she looks, by the player's bonus counter divided by four (the counter grows as the player hits
  * grannies). The chance is not monotonic: step 0 is never, step 6 is nearly always, and steps 19 to
  * 21 are always. Chances come in half percents because the draw has 200 values (see
- * `Actor.chance`). Provenance: the original's table of thresholds, each one 200 minus twice the
+ * `Unit.chance`). Provenance: the original's table of thresholds, each one 200 minus twice the
  * chance here (those of 200 and more, which can never be reached, are 0 here).
  */
 /* eslint-disable @typescript-eslint/no-magic-numbers -- the original's table, one chance per step */
@@ -308,7 +308,7 @@ type PurseOwner = 'first' | 'second';
 /**
  * How close each player is to a granny throwing a purse. The original keeps these two counters in
  * the player's record, so each player has their own and they change hands with the turn; they are
- * the grannies' state, so they live here. Whoever's turn it is, is the player the actors see.
+ * the grannies' state, so they live here. Whoever's turn it is, is the player the units see.
  */
 export class PurseBonus {
   private readonly counts: [PurseCount, PurseCount] = [
@@ -368,7 +368,7 @@ export class PurseBonus {
 
 /** The granny: she walks at the player and swings her purse, which she also throws. */
 export const granny = enemy({
-  name: ActorKind.Granny,
+  name: UnitKind.Granny,
   poses: sheet,
   // The original has two entries that differ in side, health (4 and 3) and timeout (15 and 20).
   enters: {
@@ -376,5 +376,5 @@ export const granny = enemy({
     left: { health: 3, timeoutFrames: 320 },
   },
   companions: [grannyPurse],
-  actor: () => GrannyActor,
+  unit: () => Granny,
 });

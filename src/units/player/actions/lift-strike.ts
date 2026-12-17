@@ -1,6 +1,6 @@
 import { liftStrike as liftStrikeSound } from '../../../sounds/lift-strike.js';
 import { InteractionId } from '../../../combat/hits.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
 import { LUNGE_SHIFT } from './shifts.js';
@@ -9,7 +9,7 @@ const { poses } = sheet;
 
 /** Holds the target and drives the knee into it for as long as the order stands. */
 export class LiftStrike extends Attack {
-  override *perform(): ActorSequence {
+  override *perform(): UnitSequence {
     this.player.nudge(LUNGE_SHIFT);
     yield this.show(poses.StrikeExtended);
 

@@ -1,5 +1,5 @@
 import { InteractionId } from '../../../combat/hits.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import { step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
@@ -9,7 +9,7 @@ const { poses } = sheet;
 
 /** Catches the target, leans back and turns through it with the knee. */
 export class TurningStrike extends Attack {
-  override *perform(): ActorSequence {
+  override *perform(): UnitSequence {
     this.player.nudge(LUNGE_SHIFT);
     yield this.show(poses.StrikeExtended, { hold: 2 });
 

@@ -2,7 +2,7 @@
 // tick and are cancelled, update by update. The watched names are the surface families and the engine
 // call (the actor's verbs and the cycle's entry points), so the trace holds while the class that
 // implements them is reorganised; a script is named by the order it was first seen in.
-import { ActorScript } from '../../dist/units/actor-engine.js';
+import { UnitScript } from '../../dist/units/unit-engine.js';
 import { Encounter } from '../../dist/streets/street.js';
 import { recordedEntity } from './recorded/recorded-entity.mjs';
 
@@ -74,10 +74,10 @@ const FIELDS = [
  * `stop` puts everything back.
  */
 export function watchLifecycle(stage) {
-  const { actors } = stage.game;
-  const create = actors.create;
+  const { units } = stage.game;
+  const create = units.create;
   // The two engines that run scripts: an actor's action and the street's encounter.
-  const engines = [ActorScript, Encounter].map((engine) => ({
+  const engines = [UnitScript, Encounter].map((engine) => ({
     engine,
     tick: engine.prototype.tick,
     cancel: engine.prototype.cancel,
@@ -114,7 +114,7 @@ export function watchLifecycle(stage) {
     };
   }
 
-  actors.create = function (slot) {
+  units.create = function (slot) {
     const actor = create.call(this, slot);
 
     if (!wrapped.has(actor)) {
@@ -150,7 +150,7 @@ export function watchLifecycle(stage) {
         engine.prototype.cancel = cancel;
       }
 
-      actors.create = create;
+      units.create = create;
     },
   };
 }

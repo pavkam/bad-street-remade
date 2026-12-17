@@ -1,7 +1,7 @@
 import { type Attributes, DEFAULT_ATTRIBUTES } from './enemies/index.js';
 import type { Bitmap } from '../rendering/drawing.js';
 import {
-  type ActorSpawn,
+  type UnitSpawn,
   type EnemyCast,
   ENTER_AT_OWNER,
   ENTER_FROM_LEFT,
@@ -10,9 +10,9 @@ import {
   type EntrySide,
 } from '../streets/entry.js';
 import type { Strike } from '../combat/index.js';
-import type { ActorFamily, FamilyKind } from './families.js';
+import type { UnitFamily, FamilyKind } from './families.js';
 import type { HitDefinition } from '../combat/hits.js';
-import type { ActorClass } from './actor.js';
+import type { UnitClass } from './unit.js';
 import {
   type FighterPoses,
   type Pose,
@@ -40,7 +40,7 @@ interface EnemyParts<Poses extends string, Hits extends string> {
 }
 
 /**
- * What one kind of actor is, stated once. An enemy of a game writes its poses here; a
+ * What one kind of unit is, stated once. An enemy of a game writes its poses here; a
  * shipped one builds its sheet above its class, which names the poses, and hands it over.
  */
 interface KindDeclaration<Poses extends string, Hits extends string> {
@@ -61,7 +61,7 @@ interface KindDeclaration<Poses extends string, Hits extends string> {
   readonly pictureOptions?: Pick<PoseSheetOptions, 'common' | 'artScale'>;
   readonly hits?: Readonly<Record<Hits, HitDefinition>>;
   /** Its class, made once its pictures are read. */
-  readonly actor: (parts: EnemyParts<Poses, Hits>) => ActorClass;
+  readonly unit: (parts: EnemyParts<Poses, Hits>) => UnitClass;
 }
 
 /** A unit that enters by itself: from where, with what, and what it brings besides. */
@@ -79,7 +79,7 @@ interface UnitDeclaration<
 /** A kind that an enemy makes: it appears at its owner. */
 export interface Companion {
   readonly name: string;
-  readonly spawn: ActorSpawn;
+  readonly spawn: UnitSpawn;
   build(pictures?: Readonly<Record<string, Bitmap>>): Built;
 }
 
@@ -89,7 +89,7 @@ export interface DeclaredUnit {
   /** How a street lets it in. */
   readonly cast: EnemyCast;
   /** The family to add to a game, with the pictures of its folder. */
-  family(pictures?: Readonly<Record<string, Bitmap>>): ActorFamily;
+  family(pictures?: Readonly<Record<string, Bitmap>>): UnitFamily;
 }
 
 /** An enemy as a street and a game use it. */
@@ -137,7 +137,7 @@ function kindOf<Poses extends string, Hits extends string>(
         ...declaration.pictureOptions,
         ...(declaration.fighter === undefined ? {} : { fighter: declaration.fighter }),
       });
-  const actor = declaration.actor({
+  const unitClass = declaration.unit({
     poses: sheet.poses,
     hits: Object.fromEntries(
       hitNames.map((hit) => [hit, { definition: hit }]),
@@ -146,7 +146,7 @@ function kindOf<Poses extends string, Hits extends string>(
 
   return {
     kind: {
-      actor,
+      unit: unitClass,
       size: declaration.attributes?.size ?? DEFAULT_ATTRIBUTES.size,
       attributes: declaration.attributes ?? {},
       poses: sheet,
@@ -161,7 +161,7 @@ function spawnOf(
   entry: EntryPosition,
   entrance: Entrance,
   attributes: Partial<Attributes> = {},
-): ActorSpawn {
+): UnitSpawn {
   const { health, timeoutFrames } = { ...DEFAULT_ATTRIBUTES, ...attributes, ...entrance };
 
   return { role, health, entry, ...(timeoutFrames === undefined ? {} : { timeoutFrames }) };
@@ -201,7 +201,7 @@ export function unit<const Poses extends string, const Hits extends string = nev
   const presetOf = (side: EntrySide | 'start'): string =>
     entrances.length === 1 ? name : `${name}-from-${side}`;
   // A street's cast holds the very spawn objects the family registers.
-  const spawns: Record<string, ActorSpawn> = {
+  const spawns: Record<string, UnitSpawn> = {
     ...Object.fromEntries(
       entrances.map(([side, entrance]) => [
         presetOf(side),

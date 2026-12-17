@@ -1,4 +1,4 @@
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 
 import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/rendering/font.js';
 import { bitmapFile, fileBitmap, loadRuntimeArtwork } from './adapters/artwork.mjs';
-import { actorPoses, sharedSheets } from '../dist/units/families.js';
+import { unitPoses, sharedSheets } from '../dist/units/families.js';
 import { RECORDED_SPRITE_FILES } from './adapters/recorded/pose-numbers.mjs';
 
 test('every pose that draws something has a picture of its own file', () => {
@@ -94,10 +94,10 @@ test('animation selection updates image IDs without packed entity tile caches', 
   });
   const actor = game.slots.items[0];
 
-  const { WalkUpright: second, WalkFrontFoot: third } = actorPoses[ActorKind.Player].poses;
+  const { WalkUpright: second, WalkFrontFoot: third } = unitPoses[UnitKind.Player].poses;
   const { LimbLeft: FightCloudLimbLeft } = sharedSheets.fightCloud.poses;
 
-  Object.assign(actor, { role: ActorKind.Player, poseChanged: true, selectedPose: second });
+  Object.assign(actor, { role: UnitKind.Player, poseChanged: true, selectedPose: second });
   game.slots.showSelectedPoses();
   assert.equal(actor.shownPose, second);
   actor.poseChanged = false;

@@ -80,10 +80,10 @@ export default tseslint.config(
     },
   },
   {
-    // What way an actor faces and moves is changed by `face(mode)`, which keeps the two as the original
-    // does; only the base of the actors (actor.ts) and the action cycle write them.
+    // What way a unit faces and moves is changed by `face(mode)`, which keeps the two as the original
+    // does; only the base of the units (unit.ts) and the action cycle write them.
     files: ['src/units/**/*.ts', 'examples/**/*.ts'],
-    ignores: ['src/units/actor.ts', 'src/units/action-cycle.ts'],
+    ignores: ['src/units/unit.ts', 'src/units/action-cycle.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',
@@ -91,7 +91,7 @@ export default tseslint.config(
           selector:
             "AssignmentExpression[left.type='MemberExpression'][left.object.property.name='state'][left.property.name=/^(facing|direction)$/]",
           message:
-            'An actor turns with this.face(mode); it never writes state.facing or state.direction',
+            'A unit turns with this.face(mode); it never writes state.facing or state.direction',
         },
       ],
     },

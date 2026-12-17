@@ -1,4 +1,4 @@
-import { ActorSize, isSize } from '../../units/actor-size.js';
+import { UnitSize, isSize } from '../../units/unit-size.js';
 import { BoundaryMode, Facing, headingOf, MotionFrames } from '../../units/facing.js';
 
 import type { StreetShake } from '../shake.js';
@@ -31,7 +31,7 @@ const HALF_WORLD_WIDTH = WORLD_WIDTH / 2;
 /** The player's feet are 9 rows above its drawn row in every frame but the first (standing). */
 const PLAYER_MOVING_GROUND_OFFSET = 9;
 
-/** Moves every actor each update and keeps it inside the street. */
+/** Moves every unit each update and keeps it inside the street. */
 export class SlotMotion {
   constructor(
     private readonly slots: Slots,
@@ -39,20 +39,20 @@ export class SlotMotion {
     private readonly response: Pick<StreetShake, 'requestShakeAtStreetEdge'>,
   ) {}
 
-  /** One frame's update of every actor: what is seen of it, its step across the street, its projected place. */
+  /** One frame's update of every unit: what is seen of it, its step across the street, its projected place. */
   update(): void {
-    if (this.slots.actorsMovedSincePicture) {
+    if (this.slots.unitsMovedSincePicture) {
       this.snapshotGeometryAndFacing();
     }
 
     this.advanceHorizontalMotionAndFacing();
-    this.slots.actorsMovedSincePicture = false;
+    this.slots.unitsMovedSincePicture = false;
     this.projectPositions();
   }
 
-  scrollActorsLeft(distance: number): void {
+  scrollUnitsLeft(distance: number): void {
     for (const slot of this.slots.inUse()) {
-      // The striker's anchor is a byte (see `Blow.strikerAnchorX`). The actor itself traverses the
+      // The striker's anchor is a byte (see `Blow.strikerAnchorX`). The unit itself traverses the
       // whole ring: one at the world's left end is carried to the right end by the scroll.
       slot.blow.strikerAnchorX = wrapPage(slot.blow.strikerAnchorX - distance);
       slot.x = worldCoordinate(slot.x - distance);
@@ -96,7 +96,7 @@ export class SlotMotion {
   }
 
   /**
-   * Moves the actor by its pending step or by its fixed-point speed. Returns false when the
+   * Moves the unit by its pending step or by its fixed-point speed. Returns false when the
    * player is mid-way through a locked motion phase, which also skips its boundary checks.
    */
   private advanceHorizontalPosition(slot: Slot, isPlayer: boolean): boolean {
@@ -104,12 +104,12 @@ export class SlotMotion {
     const framesLeft = slot.motion.framesLeft;
 
     // A pending step (a nudge from an action or an anchor correction) takes the place of the update's
-    // own motion: while actors have moved since the last picture and a step is pending, the actor
+    // own motion: while units have moved since the last picture and a step is pending, the unit
     // takes the step and its fixed-point motion does not run that update, nor does its motion count
     // down. The step is taken once and cleared.
-    if (this.slots.actorsMovedSincePicture && delta !== 0) {
+    if (this.slots.unitsMovedSincePicture && delta !== 0) {
       slot.horizontalDelta = 0;
-      // An actor taking a step at the world's end comes out at the other end of the ring.
+      // A unit taking a step at the world's end comes out at the other end of the ring.
       slot.x = worldCoordinate(slot.x + pendingStepDistance(delta));
     } else if (framesLeft !== undefined) {
       if (framesLeft !== MotionFrames.Continuous) {
@@ -152,7 +152,7 @@ export class SlotMotion {
   private turnOpponentAtStreetEdge(slot: Slot): void {
     const mode = slot.boundaryMode;
 
-    if (mode < BoundaryMode.KeptInside || isSize(slot.standing, ActorSize.Prop)) {
+    if (mode < BoundaryMode.KeptInside || isSize(slot.standing, UnitSize.Prop)) {
       return;
     }
 
@@ -178,7 +178,7 @@ export class SlotMotion {
   /**
    * An opponent in the off-screen half remembers which side it left by (`offscreenSide`) and
    * re-enters from the opposite side once it has come back through the far edge. The side is kept
-   * apart from the boundary mode: it survives a change of mode while the actor stays off screen.
+   * apart from the boundary mode: it survives a change of mode while the unit stays off screen.
    */
   private trackOpponentOffscreen(slot: Slot): void {
     if (slot.x < HALF_WORLD_WIDTH) {
@@ -231,7 +231,7 @@ export class SlotMotion {
       // Turning around moves the origin to the other side of the picture.
       const correction = this.geometry.mirrorShift(heldStanding(slot), slot.seen.pose);
 
-      // Turning around at the world's end carries the actor across the seam.
+      // Turning around at the world's end carries the unit across the seam.
       slot.x = worldCoordinate(slot.x + (facing === Facing.Left ? -correction : correction));
     }
 

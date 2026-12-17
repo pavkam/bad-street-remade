@@ -6,14 +6,14 @@ import { Screen } from './rendering/screen.js';
 import type { GameArtwork } from './rendering/artwork.js';
 import { Font, TextLayer } from './rendering/font.js';
 import { StreetScenery } from './rendering/panorama.js';
-import { type ActorFamily, FAMILIES, spritesWithPictures } from './units/families.js';
+import { type UnitFamily, FAMILIES, spritesWithPictures } from './units/families.js';
 import { StageDirector, type Street, streetById } from './streets/street.js';
 import { GameParameters, LEAVE_KEY } from './parameters.js';
 import type { Button, Keyboard } from './keyboard/index.js';
 import { Cast } from './units/cast.js';
 import { checkDrawable, checkFamilies } from './units/family-checks.js';
-import type { ActorRoster } from './streets/playfield/roster.js';
-import type { ActorContext, ActorPlay } from './units/context.js';
+import type { UnitRoster } from './streets/playfield/roster.js';
+import type { UnitContext, UnitPlay } from './units/context.js';
 import { ButtonOrders } from './streets/player-orders.js';
 import type { PlayerOrders } from './units/player/index.js';
 import { PurseBonus } from './units/enemies/granny.js';
@@ -88,12 +88,12 @@ const NO_KEYS: Keyboard = {
   nextKey: () => undefined,
 };
 
-/** What a game is built from: its streets and its families of actors, its pictures and its random numbers. */
+/** What a game is built from: its streets and its families of units, its pictures and its random numbers. */
 export interface GameOptions {
   /** The playable streets; the original ten by default. */
   readonly streets?: readonly Street[] | undefined;
-  /** The families of actors, which bring their kinds, spawns and hits; the original's by default. */
-  readonly families?: readonly ActorFamily[] | undefined;
+  /** The families of units, which bring their kinds, spawns and hits; the original's by default. */
+  readonly families?: readonly UnitFamily[] | undefined;
   /** The game's pictures; a game without them plays but cannot draw. */
   readonly artwork?: GameArtwork | undefined;
   /** The source of random numbers (an integer below its limit); the browser's by default. */
@@ -101,14 +101,14 @@ export interface GameOptions {
 }
 
 /**
- * The game: its parts (the session, the actors and their slots, the street, the screen with its HUD
+ * The game: its parts (the session, the units and their slots, the street, the screen with its HUD
  * and text, the sound, the keyboard) and the loop that runs the title, the menu, the stages and the
  * demo on the host's environment (clock, speaker, picture, waits). A game built without an
  * environment holds its parts and can be driven a frame at a time by a test, but cannot run the loop.
  */
 export class Game {
   readonly streets: readonly Street[];
-  readonly families: readonly ActorFamily[];
+  readonly families: readonly UnitFamily[];
   readonly randomInteger: RandomInteger;
   /** The host's keyboard; the game looks at it when it polls. */
   readonly keyboard: Keyboard;
@@ -116,12 +116,12 @@ export class Game {
   readonly playfield: Playfield;
   /** How the units fight each other. */
   readonly combat: CombatEngine;
-  /** The tables the actor families make, and the values actors of a kind share; see Cast. */
+  /** The tables the unit families make, and the values units of a kind share; see Cast. */
   readonly cast: Cast;
   /** The units in the street, by place. */
-  readonly actors: ActorRoster;
-  /** What actors may use of the game; see ActorContext. */
-  readonly actorContext: ActorContext;
+  readonly units: UnitRoster;
+  /** What units may use of the game; see UnitContext. */
+  readonly unitContext: UnitContext;
   /** The five places of the playfield. */
   readonly slots: Slots;
   readonly camera = new Camera();
@@ -131,7 +131,7 @@ export class Game {
   readonly scenery: StreetScenery;
   /** The text the screen shows. */
   readonly screenText: TextLayer;
-  /** The picture and its layers: the panel, the street, the text and the actors' sprites. */
+  /** The picture and its layers: the panel, the street, the text and the units' sprites. */
   readonly screen: Screen;
   /** The playthrough that is on, or the last one while the menu is up (see `startSession`). */
   private current: Session;
@@ -139,8 +139,8 @@ export class Game {
   readonly audio: SoundSystem<GameSound>;
   /** Holds the buttons in the demo; its gestures go on from one demo to the next. */
   readonly demoPlayer: DemoPlayer;
-  /** What the actors read of the game being played. */
-  private readonly play: ActorPlay;
+  /** What the units read of the game being played. */
+  private readonly play: UnitPlay;
   /** What the player is asked to do, by the buttons of the keyboard or of the demo. */
   private readonly orders: PlayerOrders;
   /** What the status panel shows. */
@@ -180,10 +180,10 @@ export class Game {
         this.hud.showActivePlayerLives();
       },
     });
-    const { slots, actors, spawner, geometry } = this.playfield;
+    const { slots, units, spawner, geometry } = this.playfield;
 
     this.slots = slots;
-    this.actors = actors;
+    this.units = units;
     const { artwork } = options;
     const glyphs = artwork?.glyphs ?? [];
 
@@ -230,21 +230,21 @@ export class Game {
     ]);
     this.combat = new CombatEngine({
       slots,
-      unitIn: (slot) => actors.of(slot),
+      unitIn: (slot) => units.of(slot),
       hits: this.cast.interactions,
       onStruck: (struck) => {
         this.hud.gauges.opponent = struck;
       },
     });
-    // An actor reaches the other actors through its context, which holds the roster, so the roster gets
+    // A unit reaches the other units through its context, which holds the roster, so the roster gets
     // the context last: the one cycle that is real.
-    this.actorContext = this.withSession({
+    this.unitContext = this.withSession({
       roles: this.cast.roles,
       sheets: this.cast.sheets,
       spawns: this.cast.spawns,
       slots,
       shared: this.cast.shared,
-      actors,
+      units,
       spawner,
       geometry,
       combat: this.combat,
@@ -256,7 +256,7 @@ export class Game {
       response: this.response,
       randomInteger: this.randomInteger,
     });
-    actors.supply(this.actorContext);
+    units.supply(this.unitContext);
     this.stage = new StageDirector(
       this.withSession({
         playfield: this.playfield,
@@ -347,7 +347,7 @@ export class Game {
   }
 
   /**
-   * Begins an empty screen: no actors, no street, no text, and the camera at rest at the street's start
+   * Begins an empty screen: no units, no street, no text, and the camera at rest at the street's start
    * with its scroll released. The status panel keeps what it shows.
    */
   beginScreen(): void {

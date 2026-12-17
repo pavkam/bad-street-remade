@@ -1,7 +1,7 @@
-import { ActorSize } from '../../actor-size.js';
+import { UnitSize } from '../../unit-size.js';
 import { knockback } from '../../../sounds/knockback.js';
 import { lowHit } from '../../../sounds/low-hit.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import type { Fighter } from '../fighter.js';
 import { sheet as playerSheet } from '../../player/poses.js';
 import { step } from '../../shared/frames.js';
@@ -20,18 +20,18 @@ const STOP_SHIFT = 7;
  * The shove along the ground that ends most hit reactions, ending on the recovery pose. The edge of the
  * street lets go of the view for all but the last step.
  */
-export function* skidAway(actor: Fighter): ActorSequence {
-  actor.keepInsideStreet();
-  actor.game.response.releaseStreetEdge();
-  actor.nudge(LAUNCH_SHIFT);
-  yield actor.presentFrame(step('reel', { hold: 2 }));
-  actor.nudge(GLIDE_SHIFT);
-  yield actor.presentFrame(step('reel', { hold: 2 }));
-  actor.game.response.holdStreetEdge();
-  actor.nudge(STOP_SHIFT);
-  yield actor.presentFrame(step('reel', { hold: 2 }));
-  actor.roamAndReturn();
-  yield actor.presentFrame(step('stance', { ground: true }));
+export function* skidAway(unit: Fighter): UnitSequence {
+  unit.keepInsideStreet();
+  unit.game.response.releaseStreetEdge();
+  unit.nudge(LAUNCH_SHIFT);
+  yield unit.presentFrame(step('reel', { hold: 2 }));
+  unit.nudge(GLIDE_SHIFT);
+  yield unit.presentFrame(step('reel', { hold: 2 }));
+  unit.game.response.holdStreetEdge();
+  unit.nudge(STOP_SHIFT);
+  yield unit.presentFrame(step('reel', { hold: 2 }));
+  unit.roamAndReturn();
+  yield unit.presentFrame(step('stance', { ground: true }));
 }
 
 /** The victim is moved this far before it flies back, and this far before it lands. */
@@ -39,125 +39,125 @@ const BACK_SHIFT = -2;
 const AWAY_SHIFT = 6;
 
 /** Flies back, lands, slides while the attacker keeps hold, then gets up and hands back control. */
-export function* knockedBack(actor: Fighter): ActorSequence {
-  actor.nudge(BACK_SHIFT);
-  actor.alignPartnerAnchor(player.Crouch);
-  yield actor.presentFrame(step('reel', { hold: 2, ground: true }));
-  actor.sound(knockback);
-  actor.nudge(AWAY_SHIFT);
-  yield actor.presentFrame(step('grounded', { hold: 3 }));
+export function* knockedBack(unit: Fighter): UnitSequence {
+  unit.nudge(BACK_SHIFT);
+  unit.alignPartnerAnchor(player.Crouch);
+  yield unit.presentFrame(step('reel', { hold: 2, ground: true }));
+  unit.sound(knockback);
+  unit.nudge(AWAY_SHIFT);
+  yield unit.presentFrame(step('grounded', { hold: 3 }));
 
   do {
-    yield actor.presentFrame(step('grounded', { hold: 3 }));
-  } while (actor.partnerActionActive());
+    yield unit.presentFrame(step('grounded', { hold: 3 }));
+  } while (unit.partnerActionActive());
 
-  yield actor.presentFrame(step('grounded', { hold: 4 }));
-  yield actor.refresh();
+  yield unit.presentFrame(step('grounded', { hold: 4 }));
+  yield unit.refresh();
 }
 
-export function* linkedKnockback(actor: Fighter): ActorSequence {
-  actor.face('attacker');
-  yield* knockedBack(actor);
+export function* linkedKnockback(unit: Fighter): UnitSequence {
+  unit.face('attacker');
+  yield* knockedBack(unit);
 }
 
-export function* lowHitReaction(actor: Fighter): ActorSequence {
-  actor.face('attacker');
-  actor.sound(lowHit);
-  yield actor.presentFrame(step('stance', { ground: true }));
-  actor.payBlow(actor.game.rules.blows.low);
-  yield actor.presentFrame(step('reel', { hold: 2 }));
-  yield* skidAway(actor);
-  yield actor.refresh();
+export function* lowHitReaction(unit: Fighter): UnitSequence {
+  unit.face('attacker');
+  unit.sound(lowHit);
+  yield unit.presentFrame(step('stance', { ground: true }));
+  unit.payBlow(unit.game.rules.blows.low);
+  yield unit.presentFrame(step('reel', { hold: 2 }));
+  yield* skidAway(unit);
+  yield unit.refresh();
 }
 
-export function* upperHitReaction(actor: Fighter): ActorSequence {
-  actor.face('attacker');
-  actor.alignPartnerAnchor(player.Crouch);
-  yield actor.presentFrame(step('reel', { ground: true }));
-  actor.payBlow(actor.game.rules.blows.upper);
-  yield* skidAway(actor);
-  yield actor.refresh();
+export function* upperHitReaction(unit: Fighter): UnitSequence {
+  unit.face('attacker');
+  unit.alignPartnerAnchor(player.Crouch);
+  yield unit.presentFrame(step('reel', { ground: true }));
+  unit.payBlow(unit.game.rules.blows.upper);
+  yield* skidAway(unit);
+  yield unit.refresh();
 }
 
 /** How far a blow throws a victim off its feet. */
 const THROWN_BACK_SHIFT = -33;
 
-export function* airborneHitReaction(actor: Fighter): ActorSequence {
-  actor.changeSize({ size: ActorSize.Tall });
-  actor.react('always', () => !actor.partnerCommandMatches(), {
-    create: () => actor.restoreAssetAndRefresh(),
+export function* airborneHitReaction(unit: Fighter): UnitSequence {
+  unit.changeSize({ size: UnitSize.Tall });
+  unit.react('always', () => !unit.partnerCommandMatches(), {
+    create: () => unit.restoreAssetAndRefresh(),
   });
-  actor.face('attacker');
-  actor.alignPartnerAnchor(player.Ready);
-  yield actor.presentFrame(step('recoil', { ground: true }));
-  yield actor.presentFrame(step('recoil', { shift: 10 }));
-  actor.nudge(THROWN_BACK_SHIFT);
-  yield actor.presentFrame(step('recoil', { hold: 3, shift: -10 }));
-  actor.sound(lowHit);
-  yield actor.presentFrame(step('recoil', { shift: 10 }));
-  yield actor.presentFrame(step('recoil', { shift: 10, speed: 15 }));
-  yield actor.presentFrame(step('recoil', { shift: 5 }));
-  yield actor.presentFrame(step('reel', { shift: 1 }));
-  yield actor.presentFrame(step('reel', { shift: -6 }));
-  yield actor.presentFrame(step('reel', { shift: -10 }));
-  actor.payBlow(actor.game.rules.blows.airborne);
-  yield actor.presentFrame(step('stance', { ground: true, stop: true }));
-  actor.changeSize('previous');
-  yield actor.refresh();
+  unit.face('attacker');
+  unit.alignPartnerAnchor(player.Ready);
+  yield unit.presentFrame(step('recoil', { ground: true }));
+  yield unit.presentFrame(step('recoil', { shift: 10 }));
+  unit.nudge(THROWN_BACK_SHIFT);
+  yield unit.presentFrame(step('recoil', { hold: 3, shift: -10 }));
+  unit.sound(lowHit);
+  yield unit.presentFrame(step('recoil', { shift: 10 }));
+  yield unit.presentFrame(step('recoil', { shift: 10, speed: 15 }));
+  yield unit.presentFrame(step('recoil', { shift: 5 }));
+  yield unit.presentFrame(step('reel', { shift: 1 }));
+  yield unit.presentFrame(step('reel', { shift: -6 }));
+  yield unit.presentFrame(step('reel', { shift: -10 }));
+  unit.payBlow(unit.game.rules.blows.airborne);
+  yield unit.presentFrame(step('stance', { ground: true, stop: true }));
+  unit.changeSize('previous');
+  yield unit.refresh();
 }
 
-export function* linkedHitReaction(actor: Fighter): ActorSequence {
-  actor.react('always', () => !actor.partnerCommandMatches(), {
-    create: () => groundAndRefresh(actor),
+export function* linkedHitReaction(unit: Fighter): UnitSequence {
+  unit.react('always', () => !unit.partnerCommandMatches(), {
+    create: () => groundAndRefresh(unit),
   });
-  actor.face('attacker');
-  actor.alignPartnerAnchor(player.Ready);
-  yield actor.presentFrame(step('recoil', { ground: true }));
-  yield actor.presentFrame(step('recoil', { hold: 2, shift: 10 }));
-  actor.nudge(THROWN_BACK_SHIFT);
-  yield actor.presentFrame(step('recoil', { hold: 3, shift: -10 }));
-  yield actor.presentFrame(step('reel', { hold: 3 }));
-  actor.payBlow(actor.game.rules.blows.linked);
-  yield* skidAway(actor);
-  yield actor.refresh();
+  unit.face('attacker');
+  unit.alignPartnerAnchor(player.Ready);
+  yield unit.presentFrame(step('recoil', { ground: true }));
+  yield unit.presentFrame(step('recoil', { hold: 2, shift: 10 }));
+  unit.nudge(THROWN_BACK_SHIFT);
+  yield unit.presentFrame(step('recoil', { hold: 3, shift: -10 }));
+  yield unit.presentFrame(step('reel', { hold: 3 }));
+  unit.payBlow(unit.game.rules.blows.linked);
+  yield* skidAway(unit);
+  yield unit.refresh();
 }
 
-export function* groundAndRefresh(actor: Fighter): ActorSequence {
-  yield actor.presentFrame(step('stance', { ground: true }));
-  yield actor.refresh();
+export function* groundAndRefresh(unit: Fighter): UnitSequence {
+  yield unit.presentFrame(step('stance', { ground: true }));
+  yield unit.refresh();
 }
 
-export function* forwardHitReaction(actor: Fighter): ActorSequence {
-  actor.face('attacker');
-  actor.alignPartnerAnchor(player.Crouch);
-  yield actor.presentFrame(step('reel', { ground: true }));
-  actor.payBlow(actor.game.rules.blows.forward);
-  yield* actor.playSteps([
+export function* forwardHitReaction(unit: Fighter): UnitSequence {
+  unit.face('attacker');
+  unit.alignPartnerAnchor(player.Crouch);
+  yield unit.presentFrame(step('reel', { ground: true }));
+  unit.payBlow(unit.game.rules.blows.forward);
+  yield* unit.playSteps([
     { frame: step('reel', { shift: 6 }), shiftBefore: 12 },
     { frame: step('reel', { hold: 2, shift: -6 }), shiftBefore: 28 },
     { frame: step('reel'), shiftBefore: 20 },
     { frame: step('reel'), shiftBefore: 10 },
     { frame: step('reel'), shiftBefore: 5 },
   ]);
-  yield actor.refresh();
+  yield unit.refresh();
 }
 
-export function* stoppedHitReaction(actor: Fighter): ActorSequence {
-  actor.face('attacker');
-  actor.alignPartnerAnchor(player.Crouch);
-  yield actor.presentFrame(step('reel', { ground: true, stop: true }));
-  actor.payBlow(actor.game.rules.blows.stopped);
-  yield* actor.playSteps([
+export function* stoppedHitReaction(unit: Fighter): UnitSequence {
+  unit.face('attacker');
+  unit.alignPartnerAnchor(player.Crouch);
+  yield unit.presentFrame(step('reel', { ground: true, stop: true }));
+  unit.payBlow(unit.game.rules.blows.stopped);
+  yield* unit.playSteps([
     { frame: step('reel', { hold: 2 }), shiftBefore: 20 },
     { frame: step('reel', { hold: 3 }), shiftBefore: 14 },
     { frame: step('reel', { hold: 3 }), shiftBefore: 5 },
   ]);
-  yield actor.refresh();
+  yield unit.refresh();
 }
 
-export function* smallHitReaction(actor: Fighter): ActorSequence {
-  actor.face('attacker');
-  actor.payBlow(actor.game.rules.blows.small);
-  yield* skidAway(actor);
-  yield actor.refresh();
+export function* smallHitReaction(unit: Fighter): UnitSequence {
+  unit.face('attacker');
+  unit.payBlow(unit.game.rules.blows.small);
+  yield* skidAway(unit);
+  yield unit.refresh();
 }

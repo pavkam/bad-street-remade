@@ -5,14 +5,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { ActorBeat } from '../dist/units/actor-engine.js';
+import { UnitBeat } from '../dist/units/unit-engine.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { Interruption } from '../dist/units/state.js';
 
 function mafioso() {
   const { game, services } = actorFixture(SpawnPreset.MafiosoFromRight);
 
-  return { actor: game.actors.get(1), services };
+  return { actor: game.units.get(1), services };
 }
 
 /** An action that says it is broken by hits only, and waits. */
@@ -21,7 +21,7 @@ const hitsOnly = (actor) => ({
     actor.setInterruption(Interruption.ByHitsOnly);
 
     for (;;) {
-      yield ActorBeat.Pause;
+      yield UnitBeat.Pause;
     }
   },
 });
@@ -30,7 +30,7 @@ const hitsOnly = (actor) => ({
 const interrupter = (actor, during, after) => ({
   *create() {
     actor.setInterruption(during);
-    yield ActorBeat.Pause;
+    yield UnitBeat.Pause;
     actor.setInterruption(after);
     yield actor.resume();
   },

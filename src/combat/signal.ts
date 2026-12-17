@@ -1,5 +1,5 @@
-/** Signals actors send each other (not hits), matched by identity. */
-export const ActorSignal = {
+/** Signals units send each other (not hits), matched by identity. */
+export const UnitSignal = {
   Jump: 'jump',
   Blast: 'blast',
   ThrowRelease: 'throw-release',
@@ -7,7 +7,7 @@ export const ActorSignal = {
 /** A signal of the shipped cast, or one a family adds to `FamilySignals` (as `FamilyImpacts`). */
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- the shipped names, and open so that a family's declaration merges into it
 export interface FamilySignals extends Record<
-  (typeof ActorSignal)[keyof typeof ActorSignal],
+  (typeof UnitSignal)[keyof typeof UnitSignal],
   true
 > {}
-export type ActorSignal = Extract<keyof FamilySignals, string>;
+export type UnitSignal = Extract<keyof FamilySignals, string>;

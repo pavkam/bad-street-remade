@@ -1,6 +1,6 @@
 // What the pose tables of the game say, by name (in the game's own units), and what the recordings
 // number of them. Serves pose-tables.json (the poses) and pose-numbering.json (the numbers).
-import { actorPoses, sharedSheets } from '../../../dist/units/families.js';
+import { unitPoses, sharedSheets } from '../../../dist/units/families.js';
 import { UNINITIALIZED_POSE_GEOMETRY } from '../../../dist/units/geometry.js';
 import {
   inRecordedUnits,
@@ -25,7 +25,7 @@ export function capturePoseTables() {
   const sheets = {};
 
   for (const kind of Object.keys(RECORDED_POSE_ORDER)) {
-    sheets[kind] = JSON.parse(JSON.stringify(actorPoses[kind]));
+    sheets[kind] = JSON.parse(JSON.stringify(unitPoses[kind]));
   }
 
   return {
@@ -45,7 +45,7 @@ export function capturePoseTables() {
 export function capturePoseNumbering() {
   const rows = Array.from({ length: POSE_COUNT }, (_, number) => {
     const { kind, name } = poseOfNumber(number);
-    const sheet = actorPoses[kind];
+    const sheet = unitPoses[kind];
     const pose = recordedPose({ kind, name });
     const recorded = recordedHurt(sheet, name, pose);
     const row = {

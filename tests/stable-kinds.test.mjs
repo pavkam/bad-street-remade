@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import {
   RECORDED_KINDS,
   RECORDED_PRESETS,
@@ -11,17 +11,17 @@ import { actorSpawns } from './adapters/shipped.mjs';
 test('stable kinds distinguish an actor identity from its original spawn presets', () => {
   // Every kind and preset of the original is still there under its name; the game may have more.
   assert.deepEqual(
-    RECORDED_KINDS.filter((kind) => !Object.values(ActorKind).includes(kind)),
+    RECORDED_KINDS.filter((kind) => !Object.values(UnitKind).includes(kind)),
     [],
   );
   assert.deepEqual(
     RECORDED_PRESETS.filter((preset) => !Object.values(SpawnPreset).includes(preset)),
     [],
   );
-  assert.equal(actorSpawns[SpawnPreset.MafiosoFromRight].role, ActorKind.Mafioso);
-  assert.equal(actorSpawns[SpawnPreset.MafiosoFromLeft].role, ActorKind.Mafioso);
+  assert.equal(actorSpawns[SpawnPreset.MafiosoFromRight].role, UnitKind.Mafioso);
+  assert.equal(actorSpawns[SpawnPreset.MafiosoFromLeft].role, UnitKind.Mafioso);
   assert.equal(actorSpawns[SpawnPreset.MafiosoFromRight].health, 3);
   assert.equal(actorSpawns[SpawnPreset.MafiosoFromLeft].health, 4);
-  assert.equal(actorSpawns[SpawnPreset.GrannyFromRight].role, ActorKind.Granny);
-  assert.equal(actorSpawns[SpawnPreset.GrannyFromLeft].role, ActorKind.Granny);
+  assert.equal(actorSpawns[SpawnPreset.GrannyFromRight].role, UnitKind.Granny);
+  assert.equal(actorSpawns[SpawnPreset.GrannyFromLeft].role, UnitKind.Granny);
 });

@@ -3,7 +3,7 @@ import { worldCoordinate } from '../units/world.js';
 /*
  * Where things are along x. The world is a ring of 512 units that wraps (`WORLD_WIDTH`, two pages of
  * 256), and the street is drawn on its first page; the rest of the ring is off-screen. Every x the
- * rules compare an actor with is a landmark of this one picture, measured in world units:
+ * rules compare a unit with is a landmark of this one picture, measured in world units:
  *
  *    0      24                    292   336 346        364      390       432 434   460      512
  *    |       |<===== the street =====>|    |   |          |        |         |   |       |        |
@@ -32,9 +32,9 @@ export const PLAYER_WRAPPED_LEFT_FROM = 364;
 /** An opponent's near edge from this x on has wrapped below zero: it is past the street's left edge. */
 export const OPPONENT_WRAPPED_LEFT_FROM = 432;
 
-/** An actor that has crossed the off-screen stretch to its left side is put here, past the street's right edge, facing left, to re-enter from the right. */
+/** A unit that has crossed the off-screen stretch to its left side is put here, past the street's right edge, facing left, to re-enter from the right. */
 export const REENTRY_FROM_RIGHT_X = 346;
-/** An actor that has crossed it to its right side is put here, past the street's left edge (wrapped), facing right, to re-enter from the left. */
+/** A unit that has crossed it to its right side is put here, past the street's left edge (wrapped), facing right, to re-enter from the left. */
 export const REENTRY_FROM_LEFT_X = 434;
 /**
  * The ring is cut here when two places are compared (which is left of which), and the off-screen
@@ -61,7 +61,7 @@ export const HIT_SEAM_X = 384;
 /** The player's record starts here, past its wrap limit, so its first motion step places it at the left edge. */
 export const PLAYER_START_X = 460;
 
-/** An actor whose projected x lies strictly between these two is in its exit band. */
+/** A unit whose projected x lies strictly between these two is in its exit band. */
 export const EXIT_BAND_START_X = 338;
 export const EXIT_BAND_END_X = 442;
 
@@ -71,7 +71,7 @@ export const SECOND_PAGE_ENTRY_LIMIT_UNITS = 37;
 /**
  * Whether place `a` is left of place `b`. On a ring there is no global left and right, so both are
  * measured from the point where the ring is cut open, the split between the two off-screen sides
- * (`OFFSCREEN_SPLIT_X`), and compared there; an actor leaving by one side is then never seen to jump
+ * (`OFFSCREEN_SPLIT_X`), and compared there; a unit leaving by one side is then never seen to jump
  * to the other. Equal places are not left of each other.
  */
 export function isLeftOf(a: number, b: number): boolean {
@@ -79,17 +79,17 @@ export function isLeftOf(a: number, b: number): boolean {
 }
 
 /*
- * Where things are along y: the rows of the picture an actor stands on. A row is measured down from
+ * Where things are along y: the rows of the picture a unit stands on. A row is measured down from
  * the top of the 256-row page.
  */
 
-/** The street row: the row an actor standing on the street has its feet on. */
+/** The street row: the row a unit standing on the street has its feet on. */
 export const STREET_ROW = 227;
 
-/** The floor row: where an actor whose artwork hangs above nothing (the player) stands and starts. */
+/** The floor row: where a unit whose artwork hangs above nothing (the player) stands and starts. */
 export const FLOOR_ROW = 236;
 
-/** The row an actor stands on: the street row less what its picture hangs above it, or the floor row. */
+/** The row a unit stands on: the street row less what its picture hangs above it, or the floor row. */
 export function standingRow(hangsAbove: number | undefined): number {
   return hangsAbove === undefined ? FLOOR_ROW : STREET_ROW - hangsAbove;
 }

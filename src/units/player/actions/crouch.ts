@@ -1,4 +1,4 @@
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Action } from './action.js';
 
@@ -6,7 +6,7 @@ const { poses } = sheet;
 
 /** He crouches for as long as he is asked to. */
 export class Crouch extends Action {
-  override *perform(): ActorSequence {
+  override *perform(): UnitSequence {
     do {
       yield this.show(poses.Crouch, { stop: true });
     } while (this.player.commandUnchanged());

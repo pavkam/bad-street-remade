@@ -4,8 +4,8 @@
 // of a freed link threw before this: "The actor holds no size".)
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ActorKind } from '../dist/units/kinds.js';
-import { actorPoses } from '../dist/units/families.js';
+import { UnitKind } from '../dist/units/kinds.js';
+import { unitPoses } from '../dist/units/families.js';
 import { Facing } from '../dist/units/facing.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
@@ -17,7 +17,7 @@ function struckByBomb() {
   game.playfield.spawner.spawn(bomb, game.cast.spawns[SpawnPreset.Bomb]);
   bomb.seen.facing = Facing.Left;
 
-  const victim = game.actors.get(1);
+  const victim = game.units.get(1);
 
   Object.assign(victim.state.blow, { anchorShift: 44, strikerAnchorX: 120 });
   victim.takePartner(bomb);
@@ -27,7 +27,7 @@ function struckByBomb() {
 
 const correction = (victim) => {
   victim.state.horizontalDelta = 0;
-  victim.alignPartnerAnchor(actorPoses[ActorKind.Player].poses.Crouch);
+  victim.alignPartnerAnchor(unitPoses[UnitKind.Player].poses.Crouch);
 
   return victim.state.horizontalDelta;
 };

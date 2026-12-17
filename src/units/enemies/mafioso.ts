@@ -1,14 +1,14 @@
 import type { BlowPrice } from '../../combat/index.js';
 import { mafiosoBlade } from '../projectiles/mafioso-blade.js';
-import { ActorKind } from '../kinds.js';
+import { UnitKind } from '../kinds.js';
 import { Facing } from '../facing.js';
 import { Interruption } from '../state.js';
 import { mafiosoMiddleStrike } from '../../sounds/mafioso-middle-strike.js';
 import { mafiosoOuterStrike } from '../../sounds/mafioso-outer-strike.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
-import { ActorSignal } from '../../combat/signal.js';
+import { UnitSignal } from '../../combat/signal.js';
 import { Impact } from '../../combat/impact.js';
-import type { ActorSequence, BehaviorFactory, Starts } from '../actor.js';
+import type { UnitSequence, BehaviorFactory, Starts } from '../unit.js';
 import { standardWalk } from './walks.js';
 import { sheet as playerSheet } from '../player/poses.js';
 import { Fighter } from './fighter.js';
@@ -72,7 +72,7 @@ const SLOW_SLASHES = 5;
 const RETREAT_WALKS = 3;
 
 /** Walks at the player with a knife, in one of six ways, and strikes with the sequence of cuts that goes with it. */
-class MafiosoActor extends Fighter {
+class Mafioso extends Fighter {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
     [SpawnBehavior.Patrol]: () => this.patrol(),
@@ -103,9 +103,9 @@ class MafiosoActor extends Fighter {
     }
   }
 
-  override signalResponse(signal: ActorSignal): ActionSelection | undefined {
+  override signalResponse(signal: UnitSignal): ActionSelection | undefined {
     switch (signal) {
-      case ActorSignal.Jump:
+      case UnitSignal.Jump:
         return this.select(this.briefInterruption.bind(this), 'signal:Jump', {
           facingOnRefresh: Facing.Right,
         });
@@ -114,7 +114,7 @@ class MafiosoActor extends Fighter {
     }
   }
 
-  protected *staggerReaction(): ActorSequence {
+  protected *staggerReaction(): UnitSequence {
     this.react('always', () => !this.partnerCommandMatches(), {
       create: () => this.refreshInput(),
     });
@@ -131,11 +131,11 @@ class MafiosoActor extends Fighter {
     yield this.refresh();
   }
 
-  protected *refreshInput(): ActorSequence {
+  protected *refreshInput(): UnitSequence {
     yield this.refresh();
   }
 
-  protected *approach(): ActorSequence {
+  protected *approach(): UnitSequence {
     this.face('partner');
     this.face('reverse');
     yield* standardWalk(this);
@@ -150,7 +150,7 @@ class MafiosoActor extends Fighter {
     }
   }
 
-  protected *nearAttack(): ActorSequence {
+  protected *nearAttack(): UnitSequence {
     yield this.presentFrame(step(poses.WalkWide, { hold: 2, stop: true }));
 
     if (!this.chance(DECLINE_PERCENT)) {
@@ -162,7 +162,7 @@ class MafiosoActor extends Fighter {
     yield this.refresh();
   }
 
-  protected *patrol(): ActorSequence {
+  protected *patrol(): UnitSequence {
     this.face('partner');
 
     for (;;) {
@@ -189,7 +189,7 @@ class MafiosoActor extends Fighter {
     }
   }
 
-  protected *enterBladeUp(): ActorSequence {
+  protected *enterBladeUp(): UnitSequence {
     this.react('interruptible', () => this.isPlayerWithinMarginalReach(), {
       create: () => this.marginAttack(),
     });
@@ -207,7 +207,7 @@ class MafiosoActor extends Fighter {
     yield this.refresh();
   }
 
-  protected *marginAttack(): ActorSequence {
+  protected *marginAttack(): UnitSequence {
     this.face('partner');
     yield this.presentFrame(step(poses.BladeRaised, { stop: true }));
     yield this.presentFrame(step(poses.WalkWide, { stop: true }));
@@ -225,12 +225,12 @@ class MafiosoActor extends Fighter {
     yield this.refresh();
   }
 
-  protected *fastApproach(): ActorSequence {
+  protected *fastApproach(): UnitSequence {
     yield* this.chase(() => this.fastAttack());
   }
 
   /** Walks fast towards the player, facing it before every stride, and strikes with `attack` once in reach. */
-  protected *chase(attack: BehaviorFactory): ActorSequence {
+  protected *chase(attack: BehaviorFactory): UnitSequence {
     this.react('interruptible', () => this.isPlayerWithinStageReach(), { create: attack });
 
     for (;;) {
@@ -239,7 +239,7 @@ class MafiosoActor extends Fighter {
     }
   }
 
-  protected *fastAttack(): ActorSequence {
+  protected *fastAttack(): UnitSequence {
     yield this.presentFrame(step(poses.WalkWide, { hold: 3, stop: true }));
     yield* this.upperThrust();
     yield* this.overheadSwing();
@@ -258,7 +258,7 @@ class MafiosoActor extends Fighter {
     yield this.refresh();
   }
 
-  protected *slowApproach(): ActorSequence {
+  protected *slowApproach(): UnitSequence {
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
       create: () => this.slowAttack(),
     });
@@ -269,7 +269,7 @@ class MafiosoActor extends Fighter {
     }
   }
 
-  protected *slowAttack(): ActorSequence {
+  protected *slowAttack(): UnitSequence {
     yield this.presentFrame(step(poses.WalkWide, { stop: true }));
     yield* this.upperThrust();
     yield this.presentFrame(step(poses.WalkWide));
@@ -293,11 +293,11 @@ class MafiosoActor extends Fighter {
     yield this.refresh();
   }
 
-  protected *repeatedApproach(): ActorSequence {
+  protected *repeatedApproach(): UnitSequence {
     yield* this.chase(() => this.repeatedAttack());
   }
 
-  protected *repeatedAttack(): ActorSequence {
+  protected *repeatedAttack(): UnitSequence {
     yield this.presentFrame(step(poses.WalkWide, { stop: true }));
     yield* this.upperThrust();
     yield this.presentFrame(step(poses.WalkWide));
@@ -314,7 +314,7 @@ class MafiosoActor extends Fighter {
   }
 
   /** A jump startles him; then he goes on with what he was doing. */
-  protected *briefInterruption(): ActorSequence {
+  protected *briefInterruption(): UnitSequence {
     this.setInterruption(Interruption.ByNothing);
 
     if (!this.chance(SKIP_FLINCH_PERCENT)) {
@@ -328,10 +328,10 @@ class MafiosoActor extends Fighter {
     yield this.resume();
   }
 
-  /** Throws the blade of a strike out ahead of him; it cuts by itself (MafiosoBladeActor). */
+  /** Throws the blade of a strike out ahead of him; it cuts by itself (MafiosoBlade). */
   private launchBlade(cut: SpawnBehavior): boolean {
     return this.launch({
-      kind: ActorKind.MafiosoBlade,
+      kind: UnitKind.MafiosoBlade,
       behavior: cut,
       xOffset: 48,
       yOffset: -1,
@@ -340,7 +340,7 @@ class MafiosoActor extends Fighter {
   }
 
   /** The blade is thrown once the swing is under way. */
-  protected *overheadSwing(): ActorSequence {
+  protected *overheadSwing(): UnitSequence {
     this.sound(mafiosoOuterStrike);
     this.setInterruption(Interruption.ByHitsOnly);
     yield this.presentFrame(step(poses.BladeOverhead, { hold: 2, stop: true }));
@@ -356,15 +356,15 @@ class MafiosoActor extends Fighter {
     this.setInterruption(Interruption.ByAnything);
   }
 
-  protected *upperThrust(): ActorSequence {
+  protected *upperThrust(): UnitSequence {
     yield* this.thrust(SpawnBehavior.UpperImpact, poses.KnifeRetracted);
   }
 
-  protected *lowerThrust(): ActorSequence {
+  protected *lowerThrust(): UnitSequence {
     yield* this.thrust(SpawnBehavior.LowerImpact, poses.StrikeRecover);
   }
 
-  private *thrust(cut: SpawnBehavior, closing: Pose): ActorSequence {
+  private *thrust(cut: SpawnBehavior, closing: Pose): UnitSequence {
     this.sound(mafiosoMiddleStrike);
     this.setInterruption(Interruption.ByHitsOnly);
     yield this.presentFrame(step(poses.KnifeForward, { stop: true }));
@@ -378,7 +378,7 @@ class MafiosoActor extends Fighter {
   }
 
   /** Slashes out, turns around and slashes back. */
-  protected *crossSlash(): ActorSequence {
+  protected *crossSlash(): UnitSequence {
     const slash = { definition: InteractionId.OuterStrike, contactAhead: null };
 
     this.sound(mafiosoOuterStrike);
@@ -403,7 +403,7 @@ class MafiosoActor extends Fighter {
     this.setInterruption(Interruption.ByAnything);
   }
 
-  protected *fastWalk(): ActorSequence {
+  protected *fastWalk(): UnitSequence {
     yield this.presentFrame(step(poses.WalkWide, { hold: 2, ground: true, speed: 4.5 }));
     yield this.presentFrame(step(poses.WalkUpright, { hold: 2 }));
     yield this.presentFrame(step(poses.WalkStep, { hold: 2 }));
@@ -412,7 +412,7 @@ class MafiosoActor extends Fighter {
 
 /** The mafioso: it walks at the player and strikes with a knife, whose blade is a kind of its own. */
 export const mafioso = enemy({
-  name: ActorKind.Mafioso,
+  name: UnitKind.Mafioso,
   poses: sheet,
   // The original has two entries that differ in side, health (3 and 4) and timeout (40 and 30).
   enters: {
@@ -428,5 +428,5 @@ export const mafioso = enemy({
     }),
   },
   companions: [mafiosoBlade],
-  actor: () => MafiosoActor,
+  unit: () => Mafioso,
 });

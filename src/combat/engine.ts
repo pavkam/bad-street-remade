@@ -6,8 +6,8 @@ import { Reach } from './reach.js';
 import { requiredNamed } from '../utils.js';
 import { wrapPage } from '../units/world.js';
 import { HoldState } from './hold.js';
-import type { ActorSignal } from './signal.js';
-import { ActorSize, isSize } from '../units/actor-size.js';
+import type { UnitSignal } from './signal.js';
+import { UnitSize, isSize } from '../units/unit-size.js';
 
 /** What the engine is made with. */
 export interface CombatOptions {
@@ -58,11 +58,11 @@ export class CombatEngine implements Combat {
     return true;
   }
 
-  broadcast(sender: Combatant, signal: ActorSignal): void {
+  broadcast(sender: Combatant, signal: UnitSignal): void {
     const { slots, unitIn } = this.options;
 
     for (const other of slots.inUse()) {
-      if (other === sender.state || isSize(other.standing, ActorSize.Prop)) {
+      if (other === sender.state || isSize(other.standing, UnitSize.Prop)) {
         continue;
       }
 

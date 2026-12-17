@@ -8,13 +8,13 @@ interface BitmapSize {
 }
 
 /**
- * Where a pose's picture and its body are, relative to the actor. Everything is in world units: a
+ * Where a pose's picture and its body are, relative to the unit. Everything is in world units: a
  * picture states its own resolution once, in its sheet (`PoseSheetOptions.artScale`), and only the
  * renderer turns world units back into the bitmap's pixels.
  */
 export interface PoseGeometry {
   /**
-   * Distance from the picture's left edge to the actor's origin when the pose faces right. Facing
+   * Distance from the picture's left edge to the unit's origin when the pose faces right. Facing
    * left moves the origin to the mirrored point, a shift of the artwork width minus this.
    */
   readonly anchor: number;
@@ -38,7 +38,7 @@ export interface PoseGeometry {
     /** Gap from the origin to the picture's near edge when facing right. */
     readonly bearing: number;
     readonly width: number;
-    /** Rows between the actor's ground row and the picture's lowest row. */
+    /** Rows between the unit's ground row and the picture's lowest row. */
     readonly bottomInset: number;
     readonly height: number;
   };
@@ -120,7 +120,7 @@ export interface PoseSheet<Name extends string> {
  * its poses plays it (`poseSheet`'s third argument, listed per sheet in tests/reaction-slots.test.mjs).
  */
 export type ReactionRole =
-  /** Upright pose the actor starts from and returns to; also the first pose of the walk. */
+  /** Upright pose the unit starts from and returns to; also the first pose of the walk. */
   | 'stance'
   | 'walkSecond'
   | 'walkThird'
@@ -132,7 +132,7 @@ export type ReactionRole =
   | 'grounded'
   /** Reeling backwards while being pushed. */
   | 'reel'
-  /** The head drawn alone, shown while an actor is thrown overhead. */
+  /** The head drawn alone, shown while a unit is thrown overhead. */
   | 'head'
   /** Doubling over from a body blow. */
   | 'flinch'
@@ -152,7 +152,7 @@ export type ReactionRole =
 
 /**
  * Which pose a step shows: a pose object, or the part it plays in a reaction, which `poseOf`
- * resolves on the actor's own sheet.
+ * resolves on the unit's own sheet.
  */
 export type PoseRef = Pose | ReactionRole;
 

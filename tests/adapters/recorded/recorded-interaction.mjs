@@ -3,8 +3,8 @@
 // routines that write them, so the game keeps no such fields; the pins and recordings still hold
 // them, so this shadows them from the same results: after a hit test, the hurt extent `Reach`
 // states; after a facing towards the partner, the comparison face() makes (a comparison origin
-// of 390 and a bearing of 66 world units, as units/actor.ts).
-import { Actor } from '../../../dist/units/actor.js';
+// of 390 and a bearing of 66 world units, as units/unit.ts).
+import { Unit } from '../../../dist/units/unit.js';
 import { Reach } from '../../../dist/combat/reach.js';
 import { Facing } from '../../../dist/units/facing.js';
 import { worldCoordinate } from '../../../dist/units/world.js';
@@ -38,9 +38,9 @@ Reach.prototype.reachesAcross = function (entity, candidate, reach) {
   return result;
 };
 
-const face = Actor.prototype.face;
+const face = Unit.prototype.face;
 
-Actor.prototype.face = function (mode, ...rest) {
+Unit.prototype.face = function (mode, ...rest) {
   // The comparison reads positions that facing does not change, so it can be taken first.
   if (mode === 'partner' || mode === 'partner-bearing') {
     const { partner } = this.state;

@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { recordedHeightFrame } from '../adapters/recorded/recorded-height.mjs';
 import { scoreOf } from '../adapters/session-probe.mjs';
 import { BrowserGame } from '../../dist/page.js';
-import { ActorKind } from '../../dist/units/kinds.js';
+import { UnitKind } from '../../dist/units/kinds.js';
 
-const actorNames = new Map(Object.entries(ActorKind).map(([name, id]) => [id, name]));
+const actorNames = new Map(Object.entries(UnitKind).map(([name, id]) => [id, name]));
 
 export function gameObservation({ session, slots, camera }) {
   const { active } = session;

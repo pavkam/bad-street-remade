@@ -1,5 +1,5 @@
 import { InteractionId } from '../../../combat/hits.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
 
@@ -10,7 +10,7 @@ const SWING_SHIFT = 18;
 
 /** Strikes once, then swings the target to and fro for as long as the order stands. */
 export class RepeatedStrike extends Attack {
-  override *perform(): ActorSequence {
+  override *perform(): UnitSequence {
     this.player.face('forward');
     yield this.show(poses.StrikeExtended);
 
@@ -50,7 +50,7 @@ export class RepeatedStrike extends Attack {
     readonly windUp: number;
     readonly swing: number;
     readonly recover: number;
-  }): ActorSequence {
+  }): UnitSequence {
     yield this.show(poses.StrikeRecoil, { hold: hold.windUp });
     this.player.nudge(SWING_SHIFT);
     yield this.show(poses.StrikeRaised, { hold: hold.swing });

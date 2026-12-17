@@ -1,7 +1,7 @@
 // Serves encounter-schedules.json: drives a street scenario on artificial columns and reports its spawn schedule.
 import { createHash } from 'node:crypto';
 import { recordedSpawn } from './recorded/spawn-result.mjs';
-import { ActorKind } from '../../dist/units/kinds.js';
+import { UnitKind } from '../../dist/units/kinds.js';
 import { SpawnBehavior } from '../../dist/units/action.js';
 import { roleByte } from './recorded/kind-numbers.mjs';
 import { spawnNumber } from './recorded/recorded-entity.mjs';
@@ -108,7 +108,7 @@ export function scheduleDigest(level, entry, path) {
 
     spawned += Number(initialized);
 
-    if (spawn.role === ActorKind.Player && accepted) {
+    if (spawn.role === UnitKind.Player && accepted) {
       playerPending = false;
     }
 

@@ -1,9 +1,9 @@
 import { karateHands } from '../projectiles/karate-hands.js';
-import { ActorKind } from '../kinds.js';
+import { UnitKind } from '../kinds.js';
 import { Interruption, partnerOf } from '../state.js';
 import { Impact } from '../../combat/impact.js';
 import { SpawnBehavior } from '../action.js';
-import type { ActorSequence, Starts } from '../actor.js';
+import type { UnitSequence, Starts } from '../unit.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { hit, InteractionId } from '../../combat/hits.js';
@@ -46,13 +46,13 @@ const { poses } = sheet;
 const ROLL_INSTEAD_PERCENT = 5;
 
 /** Rolls at the player, then stands up and fires two pairs of blasts from his hands. */
-class KarateGuyActor extends Fighter {
+class KarateGuy extends Fighter {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
     [SpawnBehavior.Patrol]: () => this.patrol(),
   };
 
-  protected *approach(): ActorSequence {
+  protected *approach(): UnitSequence {
     this.react('always', () => this.isPlayerWithinMarginalReach(), {
       create: () => this.nearAttack(),
     });
@@ -62,7 +62,7 @@ class KarateGuyActor extends Fighter {
     }
   }
 
-  protected *nearAttack(): ActorSequence {
+  protected *nearAttack(): UnitSequence {
     if (this.chance(ROLL_INSTEAD_PERCENT)) {
       yield* this.patrol();
 
@@ -85,7 +85,7 @@ class KarateGuyActor extends Fighter {
     yield this.refresh();
   }
 
-  protected *patrol(): ActorSequence {
+  protected *patrol(): UnitSequence {
     for (;;) {
       this.face('partner');
       yield* this.walk();
@@ -97,7 +97,7 @@ class KarateGuyActor extends Fighter {
     }
   }
 
-  protected *linkedAttack(): ActorSequence {
+  protected *linkedAttack(): UnitSequence {
     if (this.partnerAllowsFollowup()) {
       this.face('forward');
       yield this.presentFrame(step(poses.ThrowCrouch, { hold: 2 }));
@@ -119,7 +119,7 @@ class KarateGuyActor extends Fighter {
   }
 
   /** One roll, which bumps whoever is in its way. */
-  protected *walk(): ActorSequence {
+  protected *walk(): UnitSequence {
     const bump = { definition: InteractionId.Roll, contactAhead: null };
 
     this.face('forward');
@@ -133,20 +133,20 @@ class KarateGuyActor extends Fighter {
     this.strike(bump);
   }
 
-  protected *firstProjectile(): ActorSequence {
+  protected *firstProjectile(): UnitSequence {
     yield* this.fireBlast(SpawnBehavior.Default, poses.Block);
   }
 
-  protected *secondProjectile(): ActorSequence {
+  protected *secondProjectile(): UnitSequence {
     yield* this.fireBlast(SpawnBehavior.SecondaryImpact, poses.Strike);
   }
 
   /** A blast that cannot spawn leaves the fighter rolling at the player until a reaction takes over. */
-  private *fireBlast(behavior: SpawnBehavior, followThrough: Pose): ActorSequence {
+  private *fireBlast(behavior: SpawnBehavior, followThrough: Pose): UnitSequence {
     yield this.presentFrame(step(poses.Standing));
 
     const launched = this.launch({
-      kind: ActorKind.KarateHands,
+      kind: UnitKind.KarateHands,
       behavior,
       xOffset: 48,
       yOffset: 41,
@@ -167,7 +167,7 @@ class KarateGuyActor extends Fighter {
     yield this.presentFrame(step(followThrough, { hold: 2 }));
   }
 
-  protected override *whenTimedOut(): ActorSequence {
+  protected override *whenTimedOut(): UnitSequence {
     for (;;) {
       this.setInterruption(Interruption.ByNothing);
       this.face('left');
@@ -187,7 +187,7 @@ class KarateGuyActor extends Fighter {
   /** Use the target’s last selected action, even while a new request is pending. */
   partnerAllowsFollowup(): boolean {
     return (
-      this.game.actors.get(partnerOf(this.state).index)?.control.lastSelection
+      this.game.units.get(partnerOf(this.state).index)?.control.lastSelection
         ?.allowsLinkedFollowup ?? true
     );
   }
@@ -195,7 +195,7 @@ class KarateGuyActor extends Fighter {
 
 /** The karate guy rolls in from the right edge. */
 export const karateGuy = enemy({
-  name: ActorKind.KarateGuy,
+  name: UnitKind.KarateGuy,
   // He is not lifted, staggered or knocked back.
   attributes: {
     health: 4,
@@ -208,5 +208,5 @@ export const karateGuy = enemy({
     [InteractionId.Roll]: hit(Impact.Lift, { height: 30, near: 10, far: 40, damage: 2 }),
   },
   companions: [karateHands],
-  actor: () => KarateGuyActor,
+  unit: () => KarateGuy,
 });

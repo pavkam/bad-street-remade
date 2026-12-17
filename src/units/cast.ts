@@ -1,34 +1,34 @@
 import { type Attributes, DEFAULT_ATTRIBUTES } from './enemies/index.js';
-import type { ActorSize } from './actor-size.js';
+import type { UnitSize } from './unit-size.js';
 import { Facing } from './facing.js';
-import type { ActorContext, SharedValues } from './context.js';
-import type { ActorSpawn } from '../streets/entry.js';
-import type { ActorFamily } from './families.js';
+import type { UnitContext, SharedValues } from './context.js';
+import type { UnitSpawn } from '../streets/entry.js';
+import type { UnitFamily } from './families.js';
 import {
   type HitDefinition,
   type InteractionDefinition,
   type InteractionId,
   interactionTable,
 } from '../combat/hits.js';
-import type { ActorKind } from './kinds.js';
-import type { ActorClasses } from './actor.js';
+import type { UnitKind } from './kinds.js';
+import type { UnitClasses } from './unit.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
 
 /**
- * The tables a list of actor families makes: the actor kinds and their classes, the sprite sheets,
- * the hits, the spawn presets, and the values all actors of a kind share. It is the only place a
+ * The tables a list of unit families makes: the unit kinds and their classes, the sprite sheets,
+ * the hits, the spawn presets, and the values all units of a kind share. It is the only place a
  * family list is read; the roster, the artwork and the scheduler that use the tables are built from
  * them by the game (Game).
  */
 export class Cast {
   /** The spawn presets of the game's families, by preset. */
-  readonly spawns: Readonly<Record<string, ActorSpawn>>;
-  readonly actorClasses: ActorClasses;
-  readonly roles: ActorContext['roles'];
-  readonly sheets: ActorContext['sheets'];
+  readonly spawns: Readonly<Record<string, UnitSpawn>>;
+  readonly unitClasses: UnitClasses;
+  readonly roles: UnitContext['roles'];
+  readonly sheets: UnitContext['sheets'];
   /** What every hit reaches and does, by name. */
   readonly interactions: Readonly<Record<InteractionId, InteractionDefinition>>;
-  /** The values that actors of one kind share, as a game starts. */
+  /** The values that units of one kind share, as a game starts. */
   readonly shared: SharedValues = {
     armsKeepSwinging: false,
     throwChancePercent: 0,
@@ -36,41 +36,41 @@ export class Cast {
     recovery: { x: 0, ticksRemaining: 0 },
   };
 
-  constructor(families: readonly ActorFamily[]) {
+  constructor(families: readonly UnitFamily[]) {
     this.roles = rolesOf(families);
     this.sheets = sheetsOf(families);
     this.interactions = interactionsOf(families);
-    this.actorClasses = actorClassesOf(families);
+    this.unitClasses = unitClassesOf(families);
     this.spawns = spawnsOf(families);
   }
 }
 
 /** What the room and action code know about a kind: its size and where its sprites start. */
 export interface RoleDefinition {
-  readonly size: ActorSize;
+  readonly size: UnitSize;
   /** The kind whose pose sheet this role shows (its own kind unless it wears another's pictures). */
-  readonly sheet: ActorKind;
+  readonly sheet: UnitKind;
   /** What its kind is like, the defaults filled in. */
   readonly attributes: Attributes;
 }
 
-/** The actor class of every actor kind of `families`, by kind. */
-export function actorClassesOf(families: readonly ActorFamily[]): ActorClasses {
+/** The unit class of every unit kind of `families`, by kind. */
+export function unitClassesOf(families: readonly UnitFamily[]): UnitClasses {
   return Object.fromEntries(
     families.flatMap(({ kinds }) =>
-      Object.entries(kinds).map(([kind, { actor }]) => [kind, actor] as const),
+      Object.entries(kinds).map(([kind, { unit }]) => [kind, unit] as const),
     ),
   );
 }
 
 /** The pose sheet of every kind a game has, and which kind each pose belongs to. */
-export interface ActorSheets {
-  readonly poses: Readonly<Record<ActorKind, PoseSheet<string>>>;
-  readonly sheetOfPose: ReadonlyMap<Pose, ActorKind>;
+export interface UnitSheets {
+  readonly poses: Readonly<Record<UnitKind, PoseSheet<string>>>;
+  readonly sheetOfPose: ReadonlyMap<Pose, UnitKind>;
 }
 
 /** The sheets the kinds of `families` bring, by kind. */
-export function sheetsOf(families: readonly ActorFamily[]): ActorSheets {
+export function sheetsOf(families: readonly UnitFamily[]): UnitSheets {
   const sheets = families.flatMap(({ kinds }) =>
     Object.entries(kinds).flatMap(([kind, { poses }]) =>
       poses === undefined ? [] : [[kind, poses] as const],
@@ -89,8 +89,8 @@ export function sheetsOf(families: readonly ActorFamily[]): ActorSheets {
 
 /** The role of every kind of `families`, by kind. */
 export function rolesOf(
-  families: readonly ActorFamily[],
-): Readonly<Record<ActorKind, RoleDefinition>> {
+  families: readonly UnitFamily[],
+): Readonly<Record<UnitKind, RoleDefinition>> {
   return Object.fromEntries(
     families.flatMap(({ kinds }) =>
       Object.entries(kinds).map(
@@ -109,8 +109,8 @@ export function rolesOf(
 }
 
 /** Every spawn preset of `families`, by preset name. */
-export function spawnsOf(families: readonly ActorFamily[]): Readonly<Record<string, ActorSpawn>> {
-  return families.reduce<Record<string, ActorSpawn>>(
+export function spawnsOf(families: readonly UnitFamily[]): Readonly<Record<string, UnitSpawn>> {
+  return families.reduce<Record<string, UnitSpawn>>(
     (all, { spawns }) => Object.assign(all, spawns),
     {},
   );
@@ -118,7 +118,7 @@ export function spawnsOf(families: readonly ActorFamily[]): Readonly<Record<stri
 
 /** Every hit of `families` as the geometry code reads it, by name. */
 export function interactionsOf(
-  families: readonly ActorFamily[],
+  families: readonly UnitFamily[],
 ): Readonly<Record<InteractionId, InteractionDefinition>> {
   return interactionTable(
     families.reduce<Record<InteractionId, HitDefinition>>(

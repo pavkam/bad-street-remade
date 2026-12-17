@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 // docs/authoring-enemies.md lists what a new enemy can use; this keeps the lists and the classes in
-// step. Actor has parts marked by comments: hooks, verbs, the family checks; the engine side is its base
-// class, ActorEngine. Character (who lives) and Enemy add verbs of their own under the same comment.
+// step. Unit has parts marked by comments: hooks, verbs, the family checks; the engine side is its base
+// class, UnitEngine. Character (who lives) and Enemy add verbs of their own under the same comment.
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const SOURCE = read('../src/units/actor.ts');
+const SOURCE = read('../src/units/unit.ts');
 const DOC = read('../docs/authoring-enemies.md');
 const VERBS = '// ---- The verbs';
 /** The verbs a class adds to its base: what follows the comment, to the end of the file. */
@@ -18,7 +18,7 @@ function sourceMembers(text, modifiers = /(?:protected |abstract (?:override )?)
   );
 }
 
-/** A hook of Actor may be the engine's own, overridden (`initialBehavior` reads `starts`). */
+/** A hook of Unit may be the engine's own, overridden (`initialBehavior` reads `starts`). */
 function actorMembers(from, to) {
   return sourceMembers(
     SOURCE.split(from)[1].split(to)[0],
@@ -35,7 +35,7 @@ function documentedNames(text, callsOnly = false) {
 
 const sorted = (names) => [...new Set(names)].sort();
 
-test('the documented hooks are the hooks of Actor', () => {
+test('the documented hooks are the hooks of Unit', () => {
   const line = DOC.split('\n').find((text) => text.startsWith('- **Hooks:**'));
 
   assert.ok(line, 'the guide lists the hooks');

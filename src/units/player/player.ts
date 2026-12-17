@@ -1,8 +1,8 @@
 import { Facing } from '../facing.js';
 import { type ActionSelection, NO_ORDER, sameIdentity, SpawnBehavior } from '../action.js';
-import { ActorSignal } from '../../combat/signal.js';
+import { UnitSignal } from '../../combat/signal.js';
 import { Impact } from '../../combat/impact.js';
-import type { ActorSequence } from '../actor.js';
+import type { UnitSequence } from '../unit.js';
 import { Character } from '../character.js';
 import { type ActionClass, Crouch, Idle } from './actions/index.js';
 import {
@@ -16,9 +16,9 @@ import type { PlayerOrder } from './index.js';
 import { unit } from '../declaration.js';
 import { enterFacingRightAt } from '../../streets/entry.js';
 import { hit, InteractionId } from '../../combat/hits.js';
-import { ActorKind } from '../kinds.js';
+import { UnitKind } from '../kinds.js';
 import { GameParameters } from '../../parameters.js';
-import { ActorSize } from '../actor-size.js';
+import { UnitSize } from '../unit-size.js';
 import { PLAYER_START_X } from '../../streets/landmarks.js';
 import { sheet } from './poses.js';
 
@@ -30,10 +30,10 @@ const STAND: PlayerOrder = { action: Idle, identity: NO_ORDER };
  * neither the buttons nor the street. What it answers by itself is what happens to it: a blow, a
  * signal, its death, its time running out.
  */
-export class PlayerActor extends Character {
+export class PlayerUnit extends Character {
   /**
-   * How much momentum the player's jumps have built, 0 to 255. The player is the only actor that
-   * reads it and there is one at a time; the stage start clears it with the actors, and the
+   * How much momentum the player's jumps have built, 0 to 255. The player is the only unit that
+   * reads it and there is one at a time; the stage start clears it with the units, and the
    * scheduler lets it decay every update while the player is in play.
    */
   jumpMomentum = 0;
@@ -90,24 +90,24 @@ export class PlayerActor extends Character {
     }
   }
 
-  override signalResponse(signal: ActorSignal): ActionSelection | undefined {
+  override signalResponse(signal: UnitSignal): ActionSelection | undefined {
     switch (signal) {
-      case ActorSignal.Jump:
+      case UnitSignal.Jump:
         return this.select(this.bound(Crouch), 'signal:Jump', { facingOnRefresh: Facing.Right });
-      case ActorSignal.Blast:
+      case UnitSignal.Blast:
         return this.select(this.bound(HeavyKnockdown), 'signal:Blast', {
           facingOnRefresh: Facing.Right,
         });
-      case ActorSignal.ThrowRelease:
+      case UnitSignal.ThrowRelease:
         return undefined;
     }
   }
 
-  protected override *whenDead(): ActorSequence {
+  protected override *whenDead(): UnitSequence {
     yield* new Death(this).perform();
   }
 
-  protected override *whenTimedOut(): ActorSequence {
+  protected override *whenTimedOut(): UnitSequence {
     yield* new SlidingKnockdown(this).perform();
   }
 
@@ -120,15 +120,15 @@ export class PlayerActor extends Character {
     return this.select(this.bound(reaction), identity, { facingOnRefresh: Facing.Left });
   }
 
-  private bound(ChosenAction: ActionClass): () => ActorSequence {
+  private bound(ChosenAction: ActionClass): () => UnitSequence {
     return () => new ChosenAction(this).perform();
   }
 }
 
 /** The player: the one unit a game starts where it puts it. */
 export const player = unit({
-  name: ActorKind.Player,
-  attributes: { size: ActorSize.Player, health: GameParameters.player.maxHealth },
+  name: UnitKind.Player,
+  attributes: { size: UnitSize.Player, health: GameParameters.player.maxHealth },
   poses: sheet,
   enters: {
     start: { entry: enterFacingRightAt(PLAYER_START_X) },
@@ -148,5 +148,5 @@ export const player = unit({
     [InteractionId.Low]: hit(Impact.Low, { height: 54, near: 32, far: 60 }),
     [InteractionId.Transform]: hit(Impact.Transform, { height: 62, near: 50, far: 90 }),
   },
-  actor: () => PlayerActor,
+  unit: () => PlayerUnit,
 });

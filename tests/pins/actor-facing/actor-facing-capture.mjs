@@ -6,7 +6,7 @@ import {
 } from '../../adapters/recorded/recorded-interaction.mjs';
 import { createHash } from 'node:crypto';
 import { Game } from '../../../dist/game.js';
-import { ActorDirection, Facing } from '../../../dist/units/facing.js';
+import { UnitDirection, Facing } from '../../../dist/units/facing.js';
 import { SpawnPreset } from '../../adapters/recorded/kind-numbers.mjs';
 
 // The names the recordings hold for the two modes that face the partner.
@@ -23,7 +23,7 @@ const MODES = [
 ];
 // Across the wrap of the page (the comparison turns at x = 195) and of the 512-unit world.
 const POSITIONS = [0, 50, 194, 195, 196, 300, 400, 510];
-const HEADINGS = [ActorDirection.Left, ActorDirection.Right];
+const HEADINGS = [UnitDirection.Left, UnitDirection.Right];
 const FACINGS = [Facing.Left, Facing.Right];
 
 /**
@@ -42,7 +42,7 @@ export function captureActorFacing() {
   game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Player]);
   game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[SpawnPreset.MafiosoFromRight]);
   game.playfield.spawner.spawn(game.slots.at(2), game.cast.spawns[SpawnPreset.MafiosoFromRight]);
-  const actor = game.actors.get(1);
+  const actor = game.units.get(1);
   const state = game.slots.items[1];
   const linked = game.slots.items[2];
 

@@ -1,7 +1,7 @@
 import type { Street } from './street.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import type { FlowStep, Game } from '../game.js';
-import { ActorKind } from '../units/kinds.js';
+import { UnitKind } from '../units/kinds.js';
 import { knockdown } from '../sounds/knockdown.js';
 import { line, numberText, type ScreenLine } from '../rendering/font.js';
 import { STAGE_NUMBER_CELLS } from '../hud/player-panel.js';
@@ -213,7 +213,7 @@ export class StagePlay {
   /**
    * What the stage does after the demo's exit check: a key leaves for the demo, a dead player costs a
    * life (and ends the demo, or the game on the last one), and a cleared street starts again on the
-   * next. The session answers and changes the players; this owns what the screens and the actors do.
+   * next. The session answers and changes the players; this owns what the screens and the units do.
    */
   async outcomeAfterCheck(): Promise<LifecycleOutcome> {
     const { session } = this.game;
@@ -222,7 +222,7 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    if (this.game.slots.player.role !== ActorKind.Player) {
+    if (this.game.slots.player.role !== UnitKind.Player) {
       if (session.isDemo) {
         await this.game.demo.finish();
 
@@ -337,7 +337,7 @@ export class StagePlay {
     }
   }
 
-  /** After a frame is shown: the actors advance and choose their next actions. */
+  /** After a frame is shown: the units advance and choose their next actions. */
   private prepareNextFrame(): void {
     this.game.playfield.act();
     this.game.playfield.chooseActions();

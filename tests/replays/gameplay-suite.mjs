@@ -2,7 +2,7 @@ import { byteOfCompletion } from '../adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { ActorKind } from '../../dist/units/kinds.js';
+import { UnitKind } from '../../dist/units/kinds.js';
 import { kindNumber, kindOfNumber } from '../adapters/recorded/kind-numbers.mjs';
 import { scoreOf } from '../adapters/session-probe.mjs';
 import { replay } from './controller.mjs';
@@ -37,7 +37,7 @@ function checkEnding(scenario, frame, { session, slots, stage, camera }, where) 
     assert.equal(camera.worldColumn, scenario.finishSpawnSchedule.worldColumn, where);
     assert.deepEqual(
       slots.items
-        .filter((e) => e.role !== undefined && e.role !== ActorKind.Player)
+        .filter((e) => e.role !== undefined && e.role !== UnitKind.Player)
         .map(({ role, health }) => [kindNumber(role), health]),
       scenario.finishSpawnSchedule.actors,
       where,
@@ -50,7 +50,7 @@ function checkEnding(scenario, frame, { session, slots, stage, camera }, where) 
     assert.equal(stage.encounter.scrollGate, 'background-held', where);
     assert.deepEqual(
       slots.items.filter((e) => e.role !== undefined).map((e) => e.role),
-      [ActorKind.Player],
+      [UnitKind.Player],
       where,
     );
   }

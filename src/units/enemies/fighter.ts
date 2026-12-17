@@ -18,7 +18,7 @@ import { Impact } from '../../combat/impact.js';
 import { type HoldState, isLinkedAttackInProgress } from '../../combat/hold.js';
 import { Interruption, partnerOf } from '../state.js';
 import { BoundaryMode, Facing } from '../facing.js';
-import type { ActorSequence, BehaviorFactory } from '../actor.js';
+import type { UnitSequence, BehaviorFactory } from '../unit.js';
 
 /**
  * An enemy that fights: it walks, strikes, and answers every blow of the player with a reaction of
@@ -78,18 +78,18 @@ export abstract class Fighter extends Enemy {
   }
 
   /** The behavior, said to be broken by nothing from its first moment. */
-  private *unbroken(behavior: BehaviorFactory): ActorSequence {
+  private *unbroken(behavior: BehaviorFactory): UnitSequence {
     this.setInterruption(Interruption.ByNothing);
     yield* behavior();
   }
 
   /** What an enemy does when the street's timer runs out on it: walks off and leaves. */
-  protected override *whenTimedOut(): ActorSequence {
+  protected override *whenTimedOut(): UnitSequence {
     yield* standardExit(this);
   }
 
   /** What an enemy does when its stamina is gone: nothing interrupts it, and it is removed. */
-  protected override *whenDead(): ActorSequence {
+  protected override *whenDead(): UnitSequence {
     this.setInterruption(Interruption.ByNothing);
     yield* timedRemoval(this);
   }
@@ -112,7 +112,7 @@ export abstract class Fighter extends Enemy {
   }
 
   /**
-   * The reaction that ends a hold on this actor: it fires once the attacker's hold state satisfies
+   * The reaction that ends a hold on this unit: it fires once the attacker's hold state satisfies
    * `ends`, and runs `recover` if the attacker has `movedOn` by then, `finish` if not. Every state that has
    * moved on also ends the hold (tests/linked-state.test.mjs), so the reaction fires in the update that
    * sees it and the response, which starts in that same update, asks the state itself.

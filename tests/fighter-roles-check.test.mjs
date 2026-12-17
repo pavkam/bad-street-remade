@@ -14,7 +14,7 @@ test('a fighter without the poses of the shared reactions is refused when the ga
     name: 'stomper',
     poses: { Stand: {}, Walk: {}, Stomp: {}, Hurt: {}, Down: {} },
     enters: { right: { health: 2 } },
-    actor: () => class extends Fighter {},
+    unit: () => class extends Fighter {},
   });
 
   assert.throws(

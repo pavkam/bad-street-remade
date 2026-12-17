@@ -1,8 +1,8 @@
 import { isLinkedAttackerIdle, isLinkedAttackOver } from '../../../combat/hold.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import type { Fighter } from '../fighter.js';
 import { Facing } from '../../facing.js';
-import { ActorSize, type Standing } from '../../actor-size.js';
+import { UnitSize, type Standing } from '../../unit-size.js';
 import { sheet as playerSheet } from '../../player/poses.js';
 import { fightCloudSheet } from '../../shared/fight-cloud.js';
 import { step } from '../../shared/frames.js';
@@ -14,129 +14,129 @@ const RISE_SHIFT = -25;
 const THROW_SHIFT = -40;
 const CLOUD_SHIFT = 50;
 
-/** Gives back `standing`, the size and place the transformation replaced; an actor with no room for it leaves. */
-export function* restoreTransformedAsset(actor: Fighter, standing: Standing): ActorSequence {
-  if (!actor.changeSize({ size: standing.size, prefer: standing.place })) {
-    yield actor.remove();
+/** Gives back `standing`, the size and place the transformation replaced; a unit with no room for it leaves. */
+export function* restoreTransformedAsset(unit: Fighter, standing: Standing): UnitSequence {
+  if (!unit.changeSize({ size: standing.size, prefer: standing.place })) {
+    yield unit.remove();
   } else {
-    yield actor.presentFrame(step('stance', { ground: true, stop: true }));
-    yield actor.refresh();
+    yield unit.presentFrame(step('stance', { ground: true, stop: true }));
+    yield unit.refresh();
   }
 }
 
-/** The victim breaks free of a lift or a transformation: the player is turned, then the actor recovers. */
-export function* struggleFree(actor: Fighter): ActorSequence {
-  actor.setPlayerAttackerHeading();
-  actor.game.response.requestShake();
+/** The victim breaks free of a lift or a transformation: the player is turned, then the unit recovers. */
+export function* struggleFree(unit: Fighter): UnitSequence {
+  unit.setPlayerAttackerHeading();
+  unit.game.response.requestShake();
 
-  yield actor.presentFrame(step('recoil'));
-  yield actor.presentFrame(step('reel'));
-  yield actor.presentFrame(step('recoil', { hold: 2 }));
-  yield actor.presentFrame(step('reel', { hold: 2 }));
-  yield actor.presentFrame(step('recoil', { hold: 3 }));
-  yield actor.refresh();
+  yield unit.presentFrame(step('recoil'));
+  yield unit.presentFrame(step('reel'));
+  yield unit.presentFrame(step('recoil', { hold: 2 }));
+  yield unit.presentFrame(step('reel', { hold: 2 }));
+  yield unit.presentFrame(step('recoil', { hold: 3 }));
+  yield unit.refresh();
 }
 
 /** The victim spins in the fight cloud, hurt and scoring on each round, until a reaction ends the move. */
-function* spinInFightCloud(actor: Fighter): ActorSequence {
+function* spinInFightCloud(unit: Fighter): UnitSequence {
   for (;;) {
-    actor.payBlow(actor.game.rules.blows.cloudRound);
+    unit.payBlow(unit.game.rules.blows.cloudRound);
 
     do {
-      yield actor.presentFrame(step(LimbLeft, { hold: 2 }));
-      yield actor.presentFrame(step(LimbBelow, { hold: 2 }));
-      yield actor.presentFrame(step(LimbRight, { hold: 2 }));
-      yield actor.presentFrame(step(LimbTop, { hold: 2 }));
-    } while (actor.isStaminaDepleted());
+      yield unit.presentFrame(step(LimbLeft, { hold: 2 }));
+      yield unit.presentFrame(step(LimbBelow, { hold: 2 }));
+      yield unit.presentFrame(step(LimbRight, { hold: 2 }));
+      yield unit.presentFrame(step(LimbTop, { hold: 2 }));
+    } while (unit.isStaminaDepleted());
   }
 }
 
 /** A victim too heavy to take into the fight cloud: it lands, or breaks free of the attacker, and the hit is over. */
-function* heavyThrown(actor: Fighter): ActorSequence {
-  actor.endHeldStrikeSound();
+function* heavyThrown(unit: Fighter): UnitSequence {
+  unit.endHeldStrikeSound();
 
-  if (!actor.changeSize('previous')) {
-    yield actor.presentFrame(step('walkSecond', { ground: true }));
-    yield actor.refresh();
+  if (!unit.changeSize('previous')) {
+    yield unit.presentFrame(step('walkSecond', { ground: true }));
+    yield unit.refresh();
 
     return;
   }
 
-  yield* struggleFree(actor);
+  yield* struggleFree(unit);
 }
 
-/** The fight cloud variant is free: the actor goes into the cloud, hands recovery to the idle check and spins. */
-function* enterFightCloud(actor: Fighter, untransformed: Standing): ActorSequence {
+/** The fight cloud variant is free: the unit goes into the cloud, hands recovery to the idle check and spins. */
+function* enterFightCloud(unit: Fighter, untransformed: Standing): UnitSequence {
   // The fight cloud is shifted along when the player faces left.
-  if (actor.game.slots.player.facing === Facing.Left) {
-    actor.nudge(CLOUD_SHIFT);
+  if (unit.game.slots.player.facing === Facing.Left) {
+    unit.nudge(CLOUD_SHIFT);
   }
 
-  actor.whenHoldEnds({
+  unit.whenHoldEnds({
     ends: isLinkedAttackOver,
     movedOn: isLinkedAttackerIdle,
-    finish: () => leaveTransformedHit(actor, untransformed),
-    recover: () => restoreTransformedAsset(actor, untransformed),
+    finish: () => leaveTransformedHit(unit, untransformed),
+    recover: () => restoreTransformedAsset(unit, untransformed),
   });
-  actor.nudge(THROW_SHIFT);
-  yield actor.presentFrame(step(LimbLeft, { shift: 8 }));
+  unit.nudge(THROW_SHIFT);
+  yield unit.presentFrame(step(LimbLeft, { shift: 8 }));
 
-  yield* spinInFightCloud(actor);
+  yield* spinInFightCloud(unit);
 }
 
-/** The size and place the actor held before its last change of size. */
-function heldBefore(actor: Fighter): Standing {
-  const { previousStanding } = actor.state;
+/** The size and place the unit held before its last change of size. */
+function heldBefore(unit: Fighter): Standing {
+  const { previousStanding } = unit.state;
 
   if (previousStanding === undefined) {
-    throw new RangeError('The actor held no size before the change');
+    throw new RangeError('The unit held no size before the change');
   }
 
   return previousStanding;
 }
 
-export function* transformedHitReaction(actor: Fighter): ActorSequence {
-  actor.face('attacker');
-  yield actor.presentFrame(step('recoil'));
-  actor.alignPartnerAnchor(playerSheet.poses.Ready);
-  yield actor.presentFrame(step('recoil', { ground: true }));
-  actor.nudge(RISE_SHIFT);
-  yield actor.presentFrame(step('recoil'));
+export function* transformedHitReaction(unit: Fighter): UnitSequence {
+  unit.face('attacker');
+  yield unit.presentFrame(step('recoil'));
+  unit.alignPartnerAnchor(playerSheet.poses.Ready);
+  yield unit.presentFrame(step('recoil', { ground: true }));
+  unit.nudge(RISE_SHIFT);
+  yield unit.presentFrame(step('recoil'));
 
-  if (actor.changeSize({ size: ActorSize.Tall })) {
-    // The transformation keeps the size and place the actor had before it, to return to when the interruption
+  if (unit.changeSize({ size: UnitSize.Tall })) {
+    // The transformation keeps the size and place the unit had before it, to return to when the interruption
     // ends: only the transformation's own moves restore it, so they carry it.
-    const untransformed = heldBefore(actor);
+    const untransformed = heldBefore(unit);
 
-    actor.nudge(THROW_SHIFT);
-    yield actor.presentFrame(step('stance', { hold: 2, shift: 31 }));
+    unit.nudge(THROW_SHIFT);
+    yield unit.presentFrame(step('stance', { hold: 2, shift: 31 }));
 
-    if (actor.tooHeavyToLift) {
-      yield* heavyThrown(actor);
+    if (unit.tooHeavyToLift) {
+      yield* heavyThrown(unit);
 
       return;
     }
 
-    if (actor.changeSize({ size: ActorSize.Wide })) {
-      yield* enterFightCloud(actor, untransformed);
+    if (unit.changeSize({ size: UnitSize.Wide })) {
+      yield* enterFightCloud(unit, untransformed);
     }
 
-    yield* restoreTransformedAsset(actor, untransformed);
+    yield* restoreTransformedAsset(unit, untransformed);
 
     return;
   }
 
-  yield actor.presentFrame(step('stance', { ground: true, stop: true }));
-  yield actor.refresh();
+  yield unit.presentFrame(step('stance', { ground: true, stop: true }));
+  yield unit.refresh();
 }
 
-function* leaveTransformedHit(actor: Fighter, untransformed: Standing): ActorSequence {
-  actor.leaveAtScreenEdge(() => restoreTransformedAsset(actor, untransformed));
+function* leaveTransformedHit(unit: Fighter, untransformed: Standing): UnitSequence {
+  unit.leaveAtScreenEdge(() => restoreTransformedAsset(unit, untransformed));
 
   for (;;) {
-    yield actor.presentFrame(step(LimbLeft, { speed: 45 }));
-    yield actor.presentFrame(step(LimbBelow));
-    yield actor.presentFrame(step(LimbRight));
-    yield actor.presentFrame(step(LimbTop));
+    yield unit.presentFrame(step(LimbLeft, { speed: 45 }));
+    yield unit.presentFrame(step(LimbBelow));
+    yield unit.presentFrame(step(LimbRight));
+    yield unit.presentFrame(step(LimbTop));
   }
 }

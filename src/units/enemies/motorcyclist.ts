@@ -1,14 +1,14 @@
 import { Enemy } from './enemy.js';
 import { recovery } from '../../sounds/recovery.js';
 import { BoundaryMode } from '../facing.js';
-import { ActorKind } from '../kinds.js';
-import { ActorSize } from '../actor-size.js';
+import { UnitKind } from '../kinds.js';
+import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
 import { fuseImpact } from '../../sounds/fuse-impact.js';
 import { knockback } from '../../sounds/knockback.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
 import { Impact } from '../../combat/impact.js';
-import type { ActorSequence, BehaviorFactory, Starts } from '../actor.js';
+import type { UnitSequence, BehaviorFactory, Starts } from '../unit.js';
 import { enemy } from '../declaration.js';
 import { hit, InteractionId } from '../../combat/hits.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
@@ -34,7 +34,7 @@ const sheet = poseSheet(
 const { poses } = sheet;
 
 const SCORE = 500;
-/** The recovery waits this many steps before the actor appears, one counted off per pass of its waiting frame. */
+/** The recovery waits this many steps before the unit appears, one counted off per pass of its waiting frame. */
 const RECOVERY_WAIT_STEPS = 31;
 /** The shorter wait that follows once the recovery has restarted. */
 const RECOVERY_RESTART_WAIT_STEPS = 11;
@@ -57,7 +57,7 @@ const BOUNCE = [
 ] as const;
 
 /** Rides through the street; a light blow throws him off, and he is gone at the edge of the screen. */
-class MotorcyclistActor extends Enemy {
+class Motorcyclist extends Enemy {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.beginFixedRecovery(),
   };
@@ -72,7 +72,7 @@ class MotorcyclistActor extends Enemy {
   }
 
   /** He is flung away, slower with every frame. */
-  protected *impact(): ActorSequence {
+  protected *impact(): UnitSequence {
     this.setInterruption(Interruption.ByNothing);
     this.sound(knockback);
     this.leaveAtScreenEdge(() => this.finishMotorcyclistImpact());
@@ -86,7 +86,7 @@ class MotorcyclistActor extends Enemy {
     }
   }
 
-  protected *finishMotorcyclistImpact(): ActorSequence {
+  protected *finishMotorcyclistImpact(): UnitSequence {
     this.loseStamina(10);
     this.sound(fuseImpact);
     yield this.presentFrame(step(poses.ImpactRecoil, { hold: 4, stop: true }));
@@ -94,7 +94,7 @@ class MotorcyclistActor extends Enemy {
     yield this.remove();
   }
 
-  protected *beginFixedRecovery(): ActorSequence {
+  protected *beginFixedRecovery(): UnitSequence {
     this.snapshotFacing();
     this.saveFixedAction(() => this.fallingRecovery());
     this.beginRecovery();
@@ -112,7 +112,7 @@ class MotorcyclistActor extends Enemy {
     yield this.resume();
   }
 
-  protected *restartFacingRecovery(): ActorSequence {
+  protected *restartFacingRecovery(): UnitSequence {
     this.beginRecovery();
 
     do {
@@ -133,7 +133,7 @@ class MotorcyclistActor extends Enemy {
     yield this.resume();
   }
 
-  protected *fallingRecovery(): ActorSequence {
+  protected *fallingRecovery(): UnitSequence {
     const impact = { definition: InteractionId.RidingMotorcyclist, contactAhead: 40 };
 
     // Rides in until the player is hit, then bounces away, and starts over.
@@ -197,12 +197,12 @@ class MotorcyclistActor extends Enemy {
 
 /** The motorcyclist rides in from the left edge and through the street. */
 export const motorcyclist = enemy({
-  name: ActorKind.Motorcyclist,
-  attributes: { size: ActorSize.BothPlaces, health: 10 },
+  name: UnitKind.Motorcyclist,
+  attributes: { size: UnitSize.BothPlaces, health: 10 },
   poses: sheet,
   enters: { left: {} },
   hits: {
     [InteractionId.RidingMotorcyclist]: hit(Impact.Knockdown, { height: 32, near: 60, far: 116 }),
   },
-  actor: () => MotorcyclistActor,
+  unit: () => Motorcyclist,
 });

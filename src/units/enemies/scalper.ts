@@ -1,12 +1,12 @@
 import { Enemy } from './enemy.js';
-import { ActorKind } from '../kinds.js';
-import { ActorSize } from '../actor-size.js';
+import { UnitKind } from '../kinds.js';
+import { UnitSize } from '../unit-size.js';
 import { ENTER_FROM_RIGHT_X } from '../../streets/landmarks.js';
 import { Facing } from '../facing.js';
 import { Interruption, type Slot } from '../state.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
 import { Impact } from '../../combat/impact.js';
-import type { ActorSequence, Starts } from '../actor.js';
+import type { UnitSequence, Starts } from '../unit.js';
 import { companion, enemy } from '../declaration.js';
 import { ENTER_FROM_LEFT, enterFacingLeftAt } from '../../streets/entry.js';
 import { Band, body, Span } from '../shared/bodies.js';
@@ -74,7 +74,7 @@ const RUNS = 3;
  * Walks about until he meets the player, opens his coat and drops a bomb or a heart, then runs off.
  * The invisible one does the same without a picture, so a step names a part of the sheet, not a pose.
  */
-class ScalperActor extends Enemy {
+class Scalper extends Enemy {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.patrol(),
     [SpawnBehavior.Patrol]: () => this.patrol(),
@@ -91,7 +91,7 @@ class ScalperActor extends Enemy {
     }
   }
 
-  protected override *whenTimedOut(): ActorSequence {
+  protected override *whenTimedOut(): UnitSequence {
     yield* this.patrol();
   }
 
@@ -101,7 +101,7 @@ class ScalperActor extends Enemy {
     });
   }
 
-  protected *pauseAndPatrol(): ActorSequence {
+  protected *pauseAndPatrol(): UnitSequence {
     for (;;) {
       yield this.presentFrame(step('stance', { hold: 4, stop: true }));
       yield this.presentFrame(step('stance', { hold: 4 }));
@@ -112,7 +112,7 @@ class ScalperActor extends Enemy {
     }
   }
 
-  protected *patrol(): ActorSequence {
+  protected *patrol(): UnitSequence {
     this.setInterruption(Interruption.ByNothing);
     this.clearLinkAndPlaceOnRight();
     this.face('partner');
@@ -125,7 +125,7 @@ class ScalperActor extends Enemy {
     yield* this.pauseAndPatrol();
   }
 
-  protected *leaveScene(): ActorSequence {
+  protected *leaveScene(): UnitSequence {
     this.leaveAtScreenEdge();
 
     for (;;) {
@@ -135,7 +135,7 @@ class ScalperActor extends Enemy {
     }
   }
 
-  protected *playerEncounter(): ActorSequence {
+  protected *playerEncounter(): UnitSequence {
     if (!this.hasTimeoutEvent()) {
       if (this.forgetEncounter()) {
         do {
@@ -170,7 +170,7 @@ class ScalperActor extends Enemy {
 
   private launchBomb(): boolean {
     return this.launch({
-      kind: ActorKind.Bomb,
+      kind: UnitKind.Bomb,
       behavior: SpawnBehavior.Bomb,
       xOffset: 34,
       yOffset: -1,
@@ -180,7 +180,7 @@ class ScalperActor extends Enemy {
 
   private launchHeart(): boolean {
     return this.launch({
-      kind: ActorKind.FlyingHeart,
+      kind: UnitKind.FlyingHeart,
       behavior: SpawnBehavior.Collectable,
       xOffset: 34,
       yOffset: -11,
@@ -188,13 +188,13 @@ class ScalperActor extends Enemy {
     });
   }
 
-  protected *walk(): ActorSequence {
+  protected *walk(): UnitSequence {
     yield this.presentFrame(step('stance', { hold: 2, speed: 3 }));
     yield this.presentFrame(step('walkSecond', { hold: 2 }));
     yield this.presentFrame(step('walkThird', { hold: 2 }));
   }
 
-  protected *run(): ActorSequence {
+  protected *run(): UnitSequence {
     yield this.presentFrame(step('stance', { speed: 6 }));
     yield this.presentFrame(step('walkSecond'));
     yield this.presentFrame(step('walkThird'));
@@ -214,7 +214,7 @@ class ScalperActor extends Enemy {
 
   /**
    * Whether he has met the player. The spawn links him to the player before anything reads it, so it
-   * belongs to the actor, which lives as long as the occupant of the slot.
+   * belongs to the unit, which lives as long as the occupant of the slot.
    */
   private hadEncounter = false;
 
@@ -270,7 +270,7 @@ const ENTRY_NEARER_UNITS = 40;
 
 /** The ticket scalper, and the one nobody sees, who drops a bomb or a heart all the same. */
 export const scalper = enemy({
-  name: ActorKind.Scalper,
+  name: UnitKind.Scalper,
   attributes: { health: 10, timeoutFrames: 128 },
   poses: sheet,
   enters: {
@@ -278,12 +278,12 @@ export const scalper = enemy({
   },
   companions: [
     companion({
-      name: ActorKind.InvisibleScalper,
-      attributes: { size: ActorSize.Ordinary },
+      name: UnitKind.InvisibleScalper,
+      attributes: { size: UnitSize.Ordinary },
       poses: invisibleSheet,
       entry: ENTER_FROM_LEFT,
-      actor: () => ScalperActor,
+      unit: () => Scalper,
     }),
   ],
-  actor: () => ScalperActor,
+  unit: () => Scalper,
 });

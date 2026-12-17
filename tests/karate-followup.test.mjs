@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Game } from '../dist/game.js';
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { replay } from './replays/controller.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
@@ -46,7 +46,7 @@ test(`Level 6 karate strike during a running jump and subsequent restart`, async
       if (frame === 645) {
         const attacker = slots.items[2];
 
-        assert.equal(attacker.role, ActorKind.KarateGuy, where);
+        assert.equal(attacker.role, UnitKind.KarateGuy, where);
         assert.equal(recordedFrame(attacker.shownPose), 98, `${where}: karate follow-up sprite`);
       }
 
@@ -78,7 +78,7 @@ test('only the corresponding starting action of each linked enemy or effect bloc
     assert.ok(
       game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[preset]) === 'spawned',
     );
-    const target = game.actors.get(1);
+    const target = game.units.get(1);
 
     assert.equal(target.initialBehavior(blocks).allowsLinkedFollowup, false, blocks);
     assert.equal(target.initialBehavior(allows).allowsLinkedFollowup, true, allows);

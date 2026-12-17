@@ -1,7 +1,7 @@
 // The stamina gauges under the clock: the player's, and the opponent's with the word ENEMY, which
 // follows the last fighter struck or, failing one, looks for one every few updates.
 import { Screen, type TextPlace } from '../rendering/screen.js';
-import { ActorSize, isSize } from '../units/actor-size.js';
+import { UnitSize, isSize } from '../units/unit-size.js';
 import type { Slot } from '../units/state.js';
 import type { Slots } from '../streets/playfield/slots.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
@@ -30,10 +30,10 @@ export class StaminaGauges extends PanelLayer {
   opponentGauge: number | undefined = undefined;
   /**
    * Updates to pass before the gauge looks for an opponent again; zero looks, and only a find reloads it.
-   * It keeps its count while an actor is followed, so a search after losing one still waits it out.
+   * It keeps its count while a unit is followed, so a search after losing one still waits it out.
    */
   opponentCountdown = 0;
-  /** The actor the opponent gauge follows; undefined while nobody is tracked. */
+  /** The unit the opponent gauge follows; undefined while nobody is tracked. */
   opponent: Slot | undefined;
 
   constructor(
@@ -41,7 +41,7 @@ export class StaminaGauges extends PanelLayer {
     look: PanelLook,
   ) {
     super(look);
-    // A new game tracks the first slot, whether or not an actor lives there.
+    // A new game tracks the first slot, whether or not a unit lives there.
     this.opponent = slots.at(0);
   }
 
@@ -70,7 +70,7 @@ export class StaminaGauges extends PanelLayer {
     this.opponent = undefined;
   }
 
-  /** The tracked opponent, or undefined when nobody is tracked or the actor is gone. */
+  /** The tracked opponent, or undefined when nobody is tracked or the unit is gone. */
   private liveOpponent(): Slot | undefined {
     return this.opponent?.role === undefined ? undefined : this.opponent;
   }
@@ -86,7 +86,7 @@ export class StaminaGauges extends PanelLayer {
     }
 
     for (const slot of this.slots.enemies()) {
-      if (isSize(slot.standing, ActorSize.Prop, ActorSize.Wide, ActorSize.Bubble)) {
+      if (isSize(slot.standing, UnitSize.Prop, UnitSize.Wide, UnitSize.Bubble)) {
         continue;
       }
 
@@ -109,7 +109,7 @@ export class StaminaGauges extends PanelLayer {
       return;
     }
 
-    // The gauge appears, with its label, when an actor is followed.
+    // The gauge appears, with its label, when a unit is followed.
     this.opponentGauge = Math.min(opponent.health, STAMINA_SEGMENTS);
   }
 

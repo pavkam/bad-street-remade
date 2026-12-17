@@ -5,8 +5,8 @@
 // street it appears in is street.ts; page.ts plays both in a page of their own.
 import { type ActionSelection, SpawnBehavior } from 'badstr/units/action.js';
 import { Impact } from 'badstr/combat/impact.js';
-import type { ActorSequence, Starts } from 'badstr/units/actor.js';
-import { ActorSize } from 'badstr/units/actor-size.js';
+import type { UnitSequence, Starts } from 'badstr/units/unit.js';
+import { UnitSize } from 'badstr/units/unit-size.js';
 import { Fighter } from 'badstr/units/enemies/fighter.js';
 import { companion, enemy } from 'badstr/units/declaration.js';
 import { Projectile } from 'badstr/units/projectiles/projectile.js';
@@ -60,10 +60,10 @@ const PEBBLE_BODY = { near: 0, far: 20, floor: 0, ceiling: 36 };
 /** The pebble the Lurker throws: it flies at the player, or tumbles on the way. */
 const pebble = companion({
   name: 'pebble',
-  attributes: { size: ActorSize.Prop, health: 1 },
+  attributes: { size: UnitSize.Prop, health: 1 },
   poses: { Flying: { anchor: 10, hurt: PEBBLE_BODY }, Tumbling: { anchor: 10, hurt: PEBBLE_BODY } },
   hits: { pebble: { impact: Impact.Combination, height: 20, near: 0, far: 20, damage: 1 } },
-  actor: ({ poses, hits }) => {
+  unit: ({ poses, hits }) => {
     const moves = {
       pebble: {
         flight: step(poses.Flying, { speed: 10 }),
@@ -75,7 +75,7 @@ const pebble = companion({
       },
     };
 
-    return class PebbleActor extends Projectile {
+    return class Pebble extends Projectile {
       protected override readonly starts: Starts = {
         [SpawnBehavior.Default]: () => this.flyUntilHit(moves.pebble),
         [TUMBLE]: () => this.flyUntilHit(moves.tumblingPebble),
@@ -111,7 +111,7 @@ export const lurker = enemy({
   hits: { pounce: { impact: Impact.Knockdown, height: 40, near: 10, far: 60, damage: 2 } },
   companions: [pebble],
 
-  actor: ({ poses, hits }) => {
+  unit: ({ poses, hits }) => {
     const moves = {
       crawl: {
         stride: [
@@ -145,7 +145,7 @@ export const lurker = enemy({
       ],
     };
 
-    class LurkerActor extends Fighter {
+    class Lurker extends Fighter {
       private blowsTaken = 0;
 
       protected override readonly starts: Starts = {
@@ -162,21 +162,21 @@ export const lurker = enemy({
         return super.impactResponse(impact);
       }
 
-      protected override *whenTimedOut(): ActorSequence {
+      protected override *whenTimedOut(): UnitSequence {
         yield* this.burrowAway();
       }
 
-      *staggered(): ActorSequence {
+      *staggered(): UnitSequence {
         yield* this.presentFrames(moves.stagger);
         yield this.refresh();
       }
 
-      *burrowAway(): ActorSequence {
+      *burrowAway(): UnitSequence {
         yield* this.presentFrames(moves.burrow);
         yield this.remove();
       }
 
-      *approach(): ActorSequence {
+      *approach(): UnitSequence {
         this.face('partner');
         this.react(
           'interruptible',
@@ -194,7 +194,7 @@ export const lurker = enemy({
         }
       }
 
-      *pebbleThrow(): ActorSequence {
+      *pebbleThrow(): UnitSequence {
         yield this.presentFrame(moves.throwPebble.windUp);
         yield this.presentFrame(moves.throwPebble.release);
         this.launch(moves.throwPebble.pebble);
@@ -202,7 +202,7 @@ export const lurker = enemy({
         yield this.refresh();
       }
 
-      *pounce(): ActorSequence {
+      *pounce(): UnitSequence {
         yield this.presentFrame(moves.pounce.crouch);
         this.sound(pounceSound);
         yield* this.presentFrames(moves.pounce.leap);
@@ -217,6 +217,6 @@ export const lurker = enemy({
       }
     }
 
-    return LurkerActor;
+    return Lurker;
   },
 });

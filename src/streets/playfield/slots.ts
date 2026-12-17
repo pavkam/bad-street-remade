@@ -1,12 +1,12 @@
 import type { Pose } from '../../units/shared/pose-sheet.js';
 import { Interruption, type Slot } from '../../units/state.js';
-import { ActorDirection, BoundaryMode, Facing } from '../../units/facing.js';
-import { ActorKind } from '../../units/kinds.js';
-import { ActorSize, SIZE_MEASURES, type Standing, standingOf } from '../../units/actor-size.js';
+import { UnitDirection, BoundaryMode, Facing } from '../../units/facing.js';
+import { UnitKind } from '../../units/kinds.js';
+import { UnitSize, SIZE_MEASURES, type Standing, standingOf } from '../../units/unit-size.js';
 import { HoldState } from '../../combat/hold.js';
 import { standingRow } from '../landmarks.js';
 import { requiredAt } from '../../utils.js';
-import type { ActorSpawn } from '../entry.js';
+import type { UnitSpawn } from '../entry.js';
 
 /**
  * The enemies' timers all step together, once every this many frames, so a spawn's `timeoutFrames`
@@ -14,19 +14,19 @@ import type { ActorSpawn } from '../entry.js';
  */
 export const TIMEOUT_STEP_FRAMES = 16;
 
-/** How many actors the street holds at once: the player and four others. */
+/** How many units the street holds at once: the player and four others. */
 export const SLOT_COUNT = 5;
 
 /**
  * The slot the player stands in. The player only ever stands in the first slot; between the player's
- * death and the restart another actor can stand there (level 10's final encounter, recorded on DOS).
+ * death and the restart another unit can stand there (level 10's final encounter, recorded on DOS).
  * Its spawn is the first of a stage and takes the first free slot of an emptied pool (traced over
  * 56 spawns of the test runs; the original writes its player-slot cell only there and when it
  * clears the pool).
  */
 export const PLAYER_SLOT = 0;
 
-/** The street has room for this many actors that use it; a spawn waits otherwise. */
+/** The street has room for this many units that use it; a spawn waits otherwise. */
 export const MAX_ROOM_HOLDERS = 2;
 
 /**
@@ -39,21 +39,21 @@ function startingSlots(startingPose: Pose): Slot[] {
   return Array.from({ length: SLOT_COUNT }, (_, index) => ({
     index,
     doubledLines: true,
-    blow: { by: undefined, anchorShift: 0, strikerAnchorX: 0, direction: ActorDirection.Right },
-    role: ActorKind.Player,
+    blow: { by: undefined, anchorShift: 0, strikerAnchorX: 0, direction: UnitDirection.Right },
+    role: UnitKind.Player,
     timeout: { stepsLeft: 0, passed: false },
     health: 0,
-    direction: ActorDirection.Right,
+    direction: UnitDirection.Right,
     horizontalDelta: 0,
     actionMode: Interruption.ByAnything,
     x: 0,
     y: 0,
     facing: Facing.Right,
-    standing: standingOf(ActorSize.Tall, 0),
+    standing: standingOf(UnitSize.Tall, 0),
     onFloorRow: false,
     spawn: undefined,
     seen: { pose: startingPose, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
-    // A new actor shows frame 0, the first pose, as the original's did.
+    // A new unit shows frame 0, the first pose, as the original's did.
     shownPose: startingPose,
     // Set to the first slot's record in the constructor, once all five exist.
     partner: undefined,
@@ -66,11 +66,11 @@ function startingSlots(startingPose: Pose): Slot[] {
     selectedPose: startingPose,
     poseChanged: true,
     shownFrame: { framesLeft: 0, justStarted: false },
-    previousStanding: standingOf(ActorSize.Tall, 0),
+    previousStanding: standingOf(UnitSize.Tall, 0),
   }));
 }
 
-/** The five slots, the allocation and timeout rules over them, and the values actors share. */
+/** The five slots, the allocation and timeout rules over them, and the values units share. */
 export class Slots {
   /** `startingPose` is the picture every record shows until an action selects its own. */
   constructor(startingPose: Pose) {
@@ -89,16 +89,16 @@ export class Slots {
   /** Frames left until the next timeout step (`TIMEOUT_STEP_FRAMES`). */
   private timeoutPrescaler: number = TIMEOUT_STEP_FRAMES;
 
-  /** The row an actor holding `standing` stands on: the street row less what its picture hangs above it, or the floor row. */
+  /** The row a unit holding `standing` stands on: the street row less what its picture hangs above it, or the floor row. */
   groundRowOf(standing: Standing): number {
     return standingRow(SIZE_MEASURES[standing.size].hangsAbove);
   }
 
   /**
-   * Whether actors moved since the last picture: set where the actions advance, cleared when the
+   * Whether units moved since the last picture: set where the actions advance, cleared when the
    * picture's positions are prepared. A pending step is taken only while it is set.
    */
-  actorsMovedSincePicture = false;
+  unitsMovedSincePicture = false;
   /**
    * The player's anchor correction as the last snapshot of the pictures' geometry left it: 0 while
    * the player's record faces right, the street's left edge while it faces left. It is the
@@ -113,7 +113,7 @@ export class Slots {
 
   /**
    * The player's slot, the first (`PLAYER_SLOT`). Between the player's death and the restart
-   * another actor can stand there, so a reader that needs a player tests the role first.
+   * another unit can stand there, so a reader that needs a player tests the role first.
    */
   get player(): Slot {
     return this.at(PLAYER_SLOT);
@@ -130,7 +130,7 @@ export class Slots {
     }
   }
 
-  /** The slots that hold an actor, in the same order. */
+  /** The slots that hold a unit, in the same order. */
   *inUse(): Generator<Slot> {
     for (const slot of this.allSlots()) {
       if (slot.role !== undefined) {
@@ -139,7 +139,7 @@ export class Slots {
     }
   }
 
-  /** The actors in use that are not the player, in the same order. */
+  /** The units in use that are not the player, in the same order. */
   *enemies(): Generator<Slot> {
     for (const slot of this.inUse()) {
       if (slot !== this.player) {
@@ -149,7 +149,7 @@ export class Slots {
   }
 
   /**
-   * Shows the selected pose of every actor in use whose pose changed, then clears the change marks of
+   * Shows the selected pose of every unit in use whose pose changed, then clears the change marks of
    * every slot.
    */
   showSelectedPoses(): void {
@@ -174,7 +174,7 @@ export class Slots {
   }
 
   /**
-   * The highest free slot, which an actor takes for what it launches (a thrown piece, an arm, a blade);
+   * The highest free slot, which a unit takes for what it launches (a thrown piece, an arm, a blade);
    * unlike the street's search it may take slot zero. The slots update from the highest down, so a piece
    * launched into a slot above its launcher's has had its turn of this update and first acts in the next.
    */
@@ -220,14 +220,14 @@ export class Slots {
     return [...this.enemies()].length;
   }
 
-  /** Whether an actor that came by `spawn` is in the street. */
-  hasAnyOf(spawn: ActorSpawn): boolean {
+  /** Whether a unit that came by `spawn` is in the street. */
+  hasAnyOf(spawn: UnitSpawn): boolean {
     return [...this.enemies()].some((slot) => slot.spawn === spawn);
   }
 
   /**
-   * The lowest free slot, which the street's encounters take for the actors they spawn: the pool fills
-   * from the front, and none is given while MAX_ROOM_HOLDERS actors already use the room of the street.
+   * The lowest free slot, which the street's encounters take for the units they spawn: the pool fills
+   * from the front, and none is given while MAX_ROOM_HOLDERS units already use the room of the street.
    * The two searches differ as the original's two do; the recorded plays pin each of them.
    */
   lowestFreeWithRoom(): Slot | undefined {

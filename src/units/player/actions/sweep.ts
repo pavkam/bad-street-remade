@@ -1,8 +1,8 @@
 import { knockback } from '../../../sounds/knockback.js';
-import { ActorSignal } from '../../../combat/signal.js';
+import { UnitSignal } from '../../../combat/signal.js';
 import { InteractionId } from '../../../combat/hits.js';
 import { Interruption } from '../../state.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
 
@@ -13,8 +13,8 @@ const SWEEP_SHIFT = 42;
 
 /** Crouches back, slides forward into a low kick, then recovers. */
 export class Sweep extends Attack {
-  override *perform(): ActorSequence {
-    this.player.broadcast(ActorSignal.ThrowRelease);
+  override *perform(): UnitSequence {
+    this.player.broadcast(UnitSignal.ThrowRelease);
     yield this.show(poses.SweepGuard, { hold: 2 });
     this.player.setInterruption(Interruption.ByNothing);
     this.player.nudge(-SWEEP_SHIFT);

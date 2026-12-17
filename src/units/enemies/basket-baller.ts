@@ -1,11 +1,11 @@
 import { basketball } from '../projectiles/basketball.js';
-import { ActorKind } from '../kinds.js';
-import { ActorSize } from '../actor-size.js';
+import { UnitKind } from '../kinds.js';
+import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
-import { ActorSignal } from '../../combat/signal.js';
+import { UnitSignal } from '../../combat/signal.js';
 import { Impact } from '../../combat/impact.js';
-import type { ActorSequence, Starts } from '../actor.js';
+import type { UnitSequence, Starts } from '../unit.js';
 import { fourFrameExit } from './walks.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
@@ -52,25 +52,25 @@ const THROW_AT_ONCE_PERCENT = 90;
 const THROW_FRAMES = 7;
 
 /** Dribbles up to the player, throws the ball and turns away. */
-class BasketBallerActor extends Fighter {
+class BasketBaller extends Fighter {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.patrol(),
   };
 
-  override signalResponse(signal: ActorSignal): ActionSelection | undefined {
+  override signalResponse(signal: UnitSignal): ActionSelection | undefined {
     switch (signal) {
-      case ActorSignal.ThrowRelease:
+      case UnitSignal.ThrowRelease:
         return this.select(this.retreat.bind(this), 'signal:ThrowRelease');
       default:
         return super.signalResponse(signal);
     }
   }
 
-  protected override *whenTimedOut(): ActorSequence {
+  protected override *whenTimedOut(): UnitSequence {
     yield* fourFrameExit(this);
   }
 
-  protected *patrol(): ActorSequence {
+  protected *patrol(): UnitSequence {
     for (;;) {
       if (this.isBeyondEntryLimit()) {
         do {
@@ -111,7 +111,7 @@ class BasketBallerActor extends Fighter {
 
   private launchBall(): boolean {
     return this.launch({
-      kind: ActorKind.Basketball,
+      kind: UnitKind.Basketball,
       behavior: SpawnBehavior.Default,
       xOffset: 48,
       yOffset: 41,
@@ -119,14 +119,14 @@ class BasketBallerActor extends Fighter {
     });
   }
 
-  protected *walk(): ActorSequence {
+  protected *walk(): UnitSequence {
     yield this.presentFrame(step(poses.DribbleAtHip, { hold: 2, ground: true, speed: 3 }));
     yield this.presentFrame(step(poses.DribbleRaised, { hold: 2 }));
     yield this.presentFrame(step(poses.DribbleMid, { hold: 2 }));
     yield this.presentFrame(step(poses.DribbleLow, { hold: 2 }));
   }
 
-  protected *retreat(): ActorSequence {
+  protected *retreat(): UnitSequence {
     this.setInterruption(Interruption.ByHitsOnly);
     this.face('partner');
     this.face('reverse');
@@ -138,11 +138,11 @@ class BasketBallerActor extends Fighter {
 
 /** The basket baller comes in from the right edge, dribbling. */
 export const basketBaller = enemy({
-  name: ActorKind.BasketBaller,
+  name: UnitKind.BasketBaller,
   // A linked strike does not hold him.
-  attributes: { size: ActorSize.Tall, health: 6, unanswered: [Impact.Linked] },
+  attributes: { size: UnitSize.Tall, health: 6, unanswered: [Impact.Linked] },
   poses: sheet,
   enters: { right: {} },
   companions: [basketball],
-  actor: () => BasketBallerActor,
+  unit: () => BasketBaller,
 });

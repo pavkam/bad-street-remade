@@ -1,6 +1,6 @@
 import { knockdown } from '../../../sounds/knockdown.js';
 import { Interruption } from '../../state.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import { step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';
 import { Reaction } from './reaction.js';
@@ -15,7 +15,7 @@ const SEATED_ARC = [3, 1, 0, -1, -3, -5, -8, -16] as const;
 
 /** A heavy blow throws the player along an arc; the fall is fatal without stamina. */
 export class HeavyKnockdown extends Reaction {
-  override *perform(): ActorSequence {
+  override *perform(): UnitSequence {
     this.player.setInterruption(Interruption.ByNothing);
     this.player.face('attacker-direction');
     this.player.loseStamina(this.player.game.rules.player.knockdownStamina);

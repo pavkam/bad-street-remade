@@ -1,5 +1,5 @@
-import { SIZE_MEASURES } from '../../../dist/units/actor-size.js';
-import { ActorSpawner } from '../../../dist/streets/playfield/spawner.js';
+import { SIZE_MEASURES } from '../../../dist/units/unit-size.js';
+import { UnitSpawner } from '../../../dist/streets/playfield/spawner.js';
 import { Geometry } from '../../../dist/units/geometry.js';
 import { Slots } from '../../../dist/streets/playfield/slots.js';
 
@@ -53,9 +53,9 @@ Geometry.prototype.updateFloorStanding = function (actor) {
 };
 
 for (const name of ['spawn', 'changeSize']) {
-  const original = ActorSpawner.prototype[name];
+  const original = UnitSpawner.prototype[name];
 
-  ActorSpawner.prototype[name] = function (actor, ...rest) {
+  UnitSpawner.prototype[name] = function (actor, ...rest) {
     const before = HEIGHT_FRAMES.get(actor);
 
     HEIGHT_FRAMES.delete(actor);
@@ -72,9 +72,9 @@ for (const name of ['spawn', 'changeSize']) {
   };
 }
 
-const reset = ActorSpawner.prototype.clearSlots;
+const reset = UnitSpawner.prototype.clearSlots;
 
-ActorSpawner.prototype.clearSlots = function (...args) {
+UnitSpawner.prototype.clearSlots = function (...args) {
   for (const actor of this.slots.items) {
     HEIGHT_FRAMES.delete(actor);
   }
