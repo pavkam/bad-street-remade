@@ -6,7 +6,7 @@ const COLOURS = [0x000000, 0xffffff, 0xaa0000, 0x00aaaa];
 const rgbOf = (packed) => [(packed >>> 16) & 255, (packed >>> 8) & 255, packed & 255];
 
 test('picture decoding preserves line order, pixel order and the colours', async () => {
-  const { decodePicture } = await import('../dist/canvas-presenter.js');
+  const { decodePicture } = await import('../dist/rendering/renderer.js');
   const video = new Uint32Array(320 * 200);
 
   // Line 0 shows the colours in order and line 1 backwards.

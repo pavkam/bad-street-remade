@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { decodePicture } from '../../dist/canvas-presenter.js';
+import { decodePicture } from '../../dist/rendering/renderer.js';
 import { BadstrGame, BUNDLED_ARTWORK } from '../../dist/game.js';
 import { GameParameters } from '../../dist/parameters.js';
 import { testHost } from '../../dist/testing.js';

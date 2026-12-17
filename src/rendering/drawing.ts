@@ -91,7 +91,7 @@ export function bitmapOf(
   return { width, height, pixels };
 }
 
-/** The size of the game's picture. The page shows it larger (see `fitViewport` in canvas-presenter.ts). */
+/** The size of the game's picture. The page shows it larger (see `fitViewport` in renderer.ts). */
 export const PICTURE_SIZE = {
   width: TEXT_GRID.columns * GLYPH_SIZE,
   height: TEXT_GRID.rows * GLYPH_SIZE,

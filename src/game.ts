@@ -5,13 +5,12 @@ import {
   type PictureEntry,
   pictureOf,
 } from './rendering/drawing.js';
-import { type GameArtwork, Renderer, TextLayer } from './rendering/renderer.js';
+import { CanvasPresenter, type GameArtwork, Renderer, TextLayer } from './rendering/renderer.js';
 import { Panorama, StreetScenery } from './rendering/panorama.js';
 import { type ActorFamily, FAMILIES, spritesWithPictures } from './actors/families.js';
 import type { Street } from './streets/street.js';
 import { GameParameters } from './parameters.js';
 import { WebAudioSpeaker } from './audio/web-audio-speaker.js';
-import { CanvasPresenter } from './canvas-presenter.js';
 import { GameInput, GameKeyboard, LEAVE_KEY, NAMED_KEYS } from './keyboard.js';
 import { Cast } from './actors/cast.js';
 import { checkDrawable, checkFamilies } from './actors/family-checks.js';
