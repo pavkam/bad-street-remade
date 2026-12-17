@@ -13,7 +13,7 @@ import {
   wrapStep,
 } from '../streets/coordinates.js';
 import { ActionLock, heldWidth, HoldState, Interruption, partnerOf, type Slot } from './slots.js';
-import { ButtonSet } from '../keyboard.js';
+import { ButtonSet } from './controls.js';
 import {
   ActorDirection,
   BoundaryMode,
@@ -343,7 +343,7 @@ export abstract class Actor extends ActorEngine {
     }
 
     if (struck !== this.game.slots.player) {
-      this.game.hud.gauges.opponent = struck;
+      this.game.onStruck(struck);
     }
 
     if (struck.role === ActorKind.Granny) {
@@ -398,7 +398,7 @@ export abstract class Actor extends ActorEngine {
   }
 
   award(points: number): void {
-    if (this.game.session.award(points)) {
+    if (this.game.play.award(points)) {
       this.services.redrawLives();
     }
   }

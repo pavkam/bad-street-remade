@@ -2,7 +2,6 @@ import { ActorKind } from './kinds.js';
 import { ActorSize } from './actor-size.js';
 import { Interruption } from './slots.js';
 import { SoundCueId } from '../audio/sound-cues.js';
-import type { PlayerName } from '../player-state.js';
 import { type ActionSelection, SpawnBehavior } from './action.js';
 import type { ActorFrame, ActorSequence, Starts } from './actor.js';
 import { fourFrameExit } from './combat/locomotion.js';
@@ -325,6 +324,9 @@ interface PurseCount {
   lastSeen: number;
 }
 
+/** The player whose purse counters are used: the first or the second. */
+type PurseOwner = 'first' | 'second';
+
 /**
  * How close each player is to a granny throwing a purse. The original keeps these two counters in
  * the player's record, so each player has their own and they change hands with the turn; they are
@@ -336,10 +338,10 @@ export class PurseBonus {
     { progress: 0, lastSeen: 0 },
   ];
 
-  constructor(private readonly turn: () => PlayerName | undefined) {}
+  constructor(private readonly turn: () => PurseOwner | undefined) {}
 
   /** The counts of one player; before a game starts (the demo) they are the first player's. */
-  of(player: PlayerName | undefined): PurseCount {
+  of(player: PurseOwner | undefined): PurseCount {
     return this.counts[player === 'second' ? 1 : 0];
   }
 

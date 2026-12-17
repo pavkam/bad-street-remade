@@ -151,7 +151,7 @@ export abstract class CombatantActor extends Actor {
 
   /** Whether the player is closer than the stage's reach plus a margin. */
   isPlayerWithinMarginalReach(): boolean {
-    const { enemyReach } = this.game.session.street;
+    const { enemyReach } = this.game.play.street;
     const threshold = enemyReach + REACH_MARGIN_UNITS;
 
     return this.horizontalPlayerDistance() < threshold;
@@ -202,7 +202,7 @@ export abstract class CombatantActor extends Actor {
 
   /** Whether the player is closer than the stage's reach (`enemyReach`, world units). */
   isPlayerWithinStageReach(): boolean {
-    return this.horizontalPlayerDistance() < this.game.session.street.enemyReach;
+    return this.horizontalPlayerDistance() < this.game.play.street.enemyReach;
   }
 
   commandUnchanged(): boolean {

@@ -4,13 +4,11 @@ import type { Facing } from './facing.js';
 import type { ActorSpawner } from './spawner.js';
 import type { ActorKind } from './kinds.js';
 import type { Geometry } from './geometry.js';
-import type { Slots } from './slots.js';
+import type { Slot, Slots } from './slots.js';
 import type { RandomInteger } from '../utils.js';
 import type { HitResponse } from './hit-response.js';
-import type { StaminaGauges } from '../hud/stamina-gauges.js';
-import type { GameInput } from '../keyboard.js';
-import type { DemoPlayer } from '../lobby/demo.js';
-import type { GameSession } from '../game-session.js';
+import type { Controls } from './controls.js';
+import type { Street } from '../streets/street.js';
 import type { ActorRoster } from './roster.js';
 import type { PurseBonus } from './granny.js';
 import type { ActorSheets, RoleDefinition } from './cast.js';
@@ -33,6 +31,14 @@ export interface SharedValues {
   facingSnapshot: Facing;
   /** The effect actors that reappear: where an actor reappears and the steps left before it does. */
   recovery: { x: number; ticksRemaining: number };
+}
+
+/** What actors read of the game being played. */
+export interface ActorPlay {
+  /** The street being played. */
+  readonly street: Street;
+  /** Adds points to the player's score; whether that earned a life. */
+  award(points: number): boolean;
 }
 
 /**
@@ -66,14 +72,12 @@ export interface ActorContext {
   readonly audio: Pick<ScorePlayer, 'play' | 'playMusic' | 'playing'>;
   /** The grannies' purse counters of the player whose turn it is. */
   readonly purse: Pick<PurseBonus, 'grow' | 'spend' | 'chanceSteps' | 'noteGrowth'>;
-  /** Which player is active, the street being played and the session mode. */
-  readonly session: Pick<GameSession, 'active' | 'turn' | 'isDemo' | 'street' | 'award'>;
-  /** The controls the player's actor reads. */
-  readonly input: Pick<GameInput, 'controls' | 'poll'>;
-  /** Who holds the buttons in the demo. */
-  readonly demoPlayer: Pick<DemoPlayer, 'readButtons'>;
-  /** The second player's slot, for the status panel an actor addresses. */
-  readonly hud: { readonly gauges: Pick<StaminaGauges, 'opponent'> };
+  /** What actors read of the game being played, and award for what they score. */
+  readonly play: ActorPlay;
+  /** The buttons the player's actor reads: the keyboard's, or the demo player's. */
+  readonly controls: Controls;
+  /** An actor struck this one: whoever shows the opponent follows it. */
+  readonly onStruck: (struck: Slot) => void;
   /** The shake of the next frame, which a blow asks for. */
   readonly response: HitResponse;
   /** The game's random source (injectable in tests). */

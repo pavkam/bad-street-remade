@@ -278,7 +278,7 @@ _End the action_
 
 Two flags tell the player's moves what they hold, both false unless the class says otherwise: `tooHeavyToLift` (the player strains and collapses) and `answersHoldWithBubble` (a speech bubble appears).
 
-Everything an actor may use of the game is `this.game` ([`context.ts`](../src/actors/context.ts)).
+Everything an actor may use of the game is `this.game` ([`context.ts`](../src/actors/context.ts)). An actor knows nothing of the keyboard, the status panel or the session: the player reads its buttons from `this.game.controls` ([`controls.ts`](../src/actors/controls.ts)), the street and the score are `this.game.play`, and a blow reports whom it struck through `this.game.onStruck`.
 
 ## Names of your own
 
