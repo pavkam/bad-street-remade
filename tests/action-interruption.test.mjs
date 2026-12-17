@@ -4,13 +4,12 @@
 // `interruption` option was removed, and unchanged by it.)
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { UnitBeat } from '../dist/units/unit-script.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { Interruption } from '../dist/units/state.js';
 
 function mafioso() {
-  const { game, services } = actorFixture(SpawnPreset.MafiosoFromRight);
+  const { game, services } = actorFixture('mafioso-from-right');
 
   return { actor: game.units.get(1), services };
 }

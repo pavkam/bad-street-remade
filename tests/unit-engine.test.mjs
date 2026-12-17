@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { unitSpawns } from './adapters/shipped.mjs';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { framesPresented } from './adapters/engine-views.mjs';
 
@@ -28,7 +27,7 @@ for (const [preset, descriptor] of Object.entries(unitSpawns)) {
       const player = state.slots.player.index;
 
       if (frame === 10) {
-        if (preset === SpawnPreset.Player) {
+        if (preset === 'player') {
           actor = state.units.get(player);
         } else {
           for (const [slot, entity] of state.slots.items.entries()) {

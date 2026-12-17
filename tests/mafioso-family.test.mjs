@@ -6,7 +6,6 @@ import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { unitPoses } from '../dist/units/families.js';
 import { unitSpawns } from './adapters/shipped.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // The poses and spawns of the mafioso family as the game reads them, in key order, pinned on the build before its files
 // became one. What it does is pinned by its play: the lifecycles, yield sequences and recordings.
@@ -19,9 +18,9 @@ test('the mafioso family assembles to exactly the values it had as separate tabl
       MafiosoBlade: recordedSheet(unitPoses[UnitKind.MafiosoBlade]),
     },
     spawns: {
-      MafiosoFromRight: recordedSpawn(unitSpawns[SpawnPreset.MafiosoFromRight]),
-      MafiosoBlade: recordedSpawn(unitSpawns[SpawnPreset.MafiosoBlade]),
-      MafiosoFromLeft: recordedSpawn(unitSpawns[SpawnPreset.MafiosoFromLeft]),
+      MafiosoFromRight: recordedSpawn(unitSpawns['mafioso-from-right']),
+      MafiosoBlade: recordedSpawn(unitSpawns['mafioso-blade']),
+      MafiosoFromLeft: recordedSpawn(unitSpawns['mafioso-from-left']),
     },
   });
 

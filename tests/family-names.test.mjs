@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { unitSpawns } from './adapters/shipped.mjs';
 import { FAMILIES } from '../dist/units/families.js';
 import { TUMBLE } from '../dist/examples/lurker/lurker.js';
 import { LURKER_PRESET, lurkers, PEBBLE_KIND } from './adapters/lurker-family.mjs';
 
 const PEBBLE_PRESET = PEBBLE_KIND;
 
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 
 // Impact, UnitSignal and SpawnBehavior are literal unions in the types (a family adds its names by
@@ -36,15 +36,9 @@ test('every shipped class stops on a declared start it does not read, naming its
   const families = [...FAMILIES, { kinds: {}, spawns: {} }];
 
   // The thrown objects and the player's own record take no start: they never read the one they are given.
-  const ignoring = [
-    SpawnPreset.Player,
-    SpawnPreset.GrannyPurse,
-    SpawnPreset.FlyingHeart,
-    SpawnPreset.InvisibleProjectile,
-    SpawnPreset.Bomb,
-  ];
+  const ignoring = ['player', 'granny-purse', 'flying-heart', 'invisible-projectile', 'bomb'];
 
-  for (const preset of Object.values(SpawnPreset).filter((name) => !ignoring.includes(name))) {
+  for (const preset of Object.keys(unitSpawns).filter((name) => !ignoring.includes(name))) {
     const { game } = startCast({ families, cast: [] });
 
     assert.throws(
