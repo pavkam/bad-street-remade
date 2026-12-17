@@ -32,6 +32,25 @@ export interface BlowPrice {
   readonly score: number;
 }
 
+/** The blows the fighters answer alike, each with its price. */
+export type FighterBlows = Readonly<
+  Record<
+    | 'low'
+    | 'upper'
+    | 'airborne'
+    | 'linked'
+    | 'forward'
+    | 'stopped'
+    | 'small'
+    | 'heldStrike'
+    | 'heldStrikeEnd'
+    | 'slam'
+    | 'combination'
+    | 'cloudRound',
+    BlowPrice
+  >
+>;
+
 /** One strike of a move: the hit it looks for a victim with, and where it makes contact. */
 export interface Strike {
   readonly definition: InteractionId;

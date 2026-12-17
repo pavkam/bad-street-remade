@@ -236,6 +236,7 @@ export class Game {
       spawner: this.spawner,
       geometry: this.geometry,
       combat: this.combat,
+      rules: GameParameters,
       audio: this.audio,
       purse: this.purse,
       play: this.play,

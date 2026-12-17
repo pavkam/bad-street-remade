@@ -1,4 +1,3 @@
-import type { BlowPrice } from '../../../combat/index.js';
 import { ActorSize } from '../../actor-size.js';
 import { Interruption } from '../../slots.js';
 import type { ActorSequence } from '../../actor.js';
@@ -10,7 +9,6 @@ import { struggleFree } from './transform.js';
 
 const player = playerSheet.poses;
 
-const SLAM: BlowPrice = { stamina: 2, score: 425 };
 const SLAM_SHIFT = 21;
 /** The slammed actor lies on its head for this many rounds of four frames. */
 const SLAM_CYCLES = 12;
@@ -20,7 +18,7 @@ function* slamDown(actor: Fighter): ActorSequence {
   actor.nudge(SLAM_SHIFT);
   yield actor.presentFrame(step('flinch', { shift: -31 }));
   actor.stopReaction('always');
-  actor.payBlow(SLAM);
+  actor.payBlow(actor.game.rules.blows.slam);
 
   const slamCycles = actor.countedPasses(SLAM_CYCLES);
 
@@ -77,8 +75,6 @@ export function* finishLiftReaction(actor: Fighter): ActorSequence {
   yield actor.refresh();
 }
 
-/** What each round of blows costs and scores. */
-const COMBO: BlowPrice = { stamina: 1, score: 25 };
 /** A round pulls the victim in and pushes it back this many times. */
 const COMBO_CYCLES = 4;
 const COMBO_SHIFT = 13;
@@ -87,7 +83,7 @@ export function* heldComboReaction(actor: Fighter): ActorSequence {
   for (;;) {
     holdUntilLetGo(actor, () => finishComboReaction(actor));
     actor.face('attacker');
-    actor.payBlow(COMBO);
+    actor.payBlow(actor.game.rules.blows.combination);
 
     do {
       actor.nudge(COMBO_SHIFT);

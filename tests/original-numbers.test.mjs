@@ -88,7 +88,7 @@ test('the original column equals the code, or the row says why it does not', () 
 test('a number that stands beside its code is there with the value of its row', () => {
   const lines = besideCodeDoc.split('\n').filter((line) => line.startsWith('| `'));
 
-  assert.equal(lines.length, 82);
+  assert.equal(lines.length, 69);
 
   for (const line of lines) {
     const [where, code, original, , note] = line

@@ -1,6 +1,6 @@
 /**
- * The core game mechanics that several parts share: lives and health, the jump's momentum and the
- * game's speed. Every other tunable value stands as a named constant in the file that uses it (the
+ * The core game mechanics that several parts share: lives and health, what a blow costs and
+ * scores, the jump's momentum and the game's speed. Every other tunable value stands as a named constant in the file that uses it (the
  * HUD's flash times in hud/hud.ts, the clear delay in session/player.ts, the demo's gestures in
  * session/demo-player.ts), and what decides an enemy's choices stands with the enemy in its own file.
  *
@@ -31,6 +31,28 @@ const parameters = {
   player: {
     /** The player's health at the start of a life and after collecting a heart. */
     maxHealth: 10,
+    /** What being knocked off his feet costs him, in health. */
+    knockdownStamina: 5,
+    /** He lies on the ground for this many rounds of four frames before he gets up. */
+    lieDownRounds: 12,
+    /** He lies dead for this many rounds of two frames. */
+    deathHoldRounds: 22,
+  },
+
+  /** What each blow of the player takes from a fighter, in health, and what it scores (`FighterBlows` in combat/index.ts). */
+  blows: {
+    low: { stamina: 2, score: 175 },
+    upper: { stamina: 2, score: 150 },
+    airborne: { stamina: 2, score: 220 },
+    linked: { stamina: 1, score: 225 },
+    forward: { stamina: 2, score: 350 },
+    stopped: { stamina: 2, score: 150 },
+    small: { stamina: 1, score: 25 },
+    heldStrike: { stamina: 1, score: 25 },
+    heldStrikeEnd: { stamina: 3, score: 550 },
+    slam: { stamina: 2, score: 425 },
+    combination: { stamina: 1, score: 25 },
+    cloudRound: { stamina: 1, score: 20 },
   },
 
   jump: {

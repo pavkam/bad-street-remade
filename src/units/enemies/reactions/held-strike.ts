@@ -1,4 +1,3 @@
-import type { BlowPrice } from '../../../combat/index.js';
 import { canRecoverFromLinkedAttack, hasLinkedAttackerMovedOn } from '../../../combat/hold.js';
 import type { ActorSequence } from '../../actor.js';
 import type { Fighter } from '../fighter.js';
@@ -20,10 +19,6 @@ function* refreshAtOnce(actor: Fighter): ActorSequence {
   yield actor.refresh();
 }
 
-/** What each round of the hold costs and scores, and what the blow that ends it does. */
-const HELD_STRIKE: BlowPrice = { stamina: 1, score: 25 };
-const FINISH_HELD_STRIKE: BlowPrice = { stamina: 3, score: 550 };
-
 /** The victim is pulled in, then sways to one side and lunges to the other. */
 const PULL_SHIFT = -12;
 const SWAY_SHIFT = -28;
@@ -42,7 +37,7 @@ export function* heldStrikeReaction(actor: Fighter): ActorSequence {
   yield actor.presentFrame(step('recoil', { hold: 4 }));
 
   for (;;) {
-    actor.payBlow(HELD_STRIKE);
+    actor.payBlow(actor.game.rules.blows.heldStrike);
 
     do {
       actor.face('backward');
@@ -61,7 +56,7 @@ export function* finishHeldStrikeReaction(actor: Fighter): ActorSequence {
   actor.face('partner');
   actor.face('reverse');
   actor.face('backward');
-  actor.payBlow(FINISH_HELD_STRIKE);
+  actor.payBlow(actor.game.rules.blows.heldStrikeEnd);
   yield* skidAway(actor);
   yield actor.refresh();
 }

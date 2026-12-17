@@ -11,13 +11,6 @@ import { sheet } from './poses.js';
 
 const { poses } = sheet;
 
-/** What being knocked off his feet costs. */
-const KNOCKDOWN_STAMINA_COST = 5;
-/** He lies dead for this many rounds of two frames. */
-const DEATH_HOLD_CYCLES = 22;
-/** He lies on the ground for this many rounds of four frames before he gets up. */
-const LIE_DOWN_CYCLES = 12;
-
 /** The fall of a heavy blow: the height gained (negative is a drop) in each update of the arc. */
 /* eslint-disable @typescript-eslint/no-magic-numbers -- the original's heights, one per frame */
 const BACK_RISE = [16, 8, 5] as const;
@@ -28,7 +21,7 @@ const SEATED_ARC = [3, 1, 0, -1, -3, -5, -8, -16] as const;
 export function* heavyKnockdown(player: PlayerActor): ActorSequence {
   player.setInterruption(Interruption.ByNothing);
   player.face('attacker-direction');
-  player.loseStamina(KNOCKDOWN_STAMINA_COST);
+  player.loseStamina(player.game.rules.player.knockdownStamina);
   yield player.presentFrame(step(poses.FallingBack, { ground: true, speed: 4.5 }));
   yield* player.presentFrames(BACK_RISE.map((shift) => step(poses.FallingBack, { shift })));
   yield* player.presentFrames(
@@ -47,7 +40,7 @@ export function* heavyKnockdown(player: PlayerActor): ActorSequence {
     return;
   }
 
-  const rests = player.countedPasses(LIE_DOWN_CYCLES);
+  const rests = player.countedPasses(player.game.rules.player.lieDownRounds);
 
   do {
     yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
@@ -58,7 +51,7 @@ export function* heavyKnockdown(player: PlayerActor): ActorSequence {
 
 /** The player lies on the ground for a while, then the life is over. */
 function* lieDead(player: PlayerActor): ActorSequence {
-  const cycles = player.countedPasses(DEATH_HOLD_CYCLES);
+  const cycles = player.countedPasses(player.game.rules.player.deathHoldRounds);
 
   do {
     yield player.presentFrame(step(poses.Grounded, { hold: 2 }));
@@ -133,7 +126,7 @@ export function* slidingKnockdown(player: PlayerActor): ActorSequence {
   yield player.presentFrame(step(poses.Grounded, { speed: 6 }));
   yield player.presentFrame(step(poses.Grounded, { speed: 3 }));
   yield player.presentFrame(step(poses.Grounded, { stop: true }));
-  player.loseStamina(KNOCKDOWN_STAMINA_COST);
+  player.loseStamina(player.game.rules.player.knockdownStamina);
 
   if (player.isStaminaDepleted()) {
     player.sound(knockdown);

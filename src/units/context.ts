@@ -1,4 +1,4 @@
-import type { Combat } from '../combat/index.js';
+import type { Combat, FighterBlows } from '../combat/index.js';
 import type { ActorSpawn } from './entry.js';
 import type { SoundSystem } from '../audio/index.js';
 import type { GameSound } from '../sounds/game-sound.js';
@@ -32,6 +32,17 @@ export interface SharedValues {
   recovery: { x: number; ticksRemaining: number };
 }
 
+/** The numbers of the game that units play by; the game states them (parameters.ts). */
+export interface UnitRules {
+  readonly player: {
+    /** What being knocked off his feet costs the player, in health. */
+    readonly knockdownStamina: number;
+    readonly lieDownRounds: number;
+    readonly deathHoldRounds: number;
+  };
+  readonly blows: FighterBlows;
+}
+
 /** What actors read of the game being played. */
 export interface ActorPlay {
   /** The street being played. */
@@ -60,6 +71,7 @@ export interface ActorContext {
   readonly actors: Pick<ActorRoster, 'create' | 'get' | 'of'>;
   /** Spawning, changing an actor's size and taking an actor out of the street's room. */
   readonly spawner: Pick<ActorSpawner, 'spawn' | 'leaveRoom' | 'changeSize'>;
+  readonly rules: UnitRules;
   /** What strikes, warns and pays: how the units fight each other. */
   readonly combat: Combat;
   /** Where an actor's anchors are, and whether the player stands on the floor. */
