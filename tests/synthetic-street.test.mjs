@@ -1,7 +1,5 @@
 import { CombinationStrike, ForwardStrike, Sweep } from '../dist/units/player/actions/index.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
-import { completionOfByte } from './adapters/stage-completion.mjs';
-import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/units/action.js';
@@ -12,6 +10,11 @@ import { granny } from '../dist/units/enemies/granny.js';
 import { mafioso } from '../dist/units/enemies/mafioso.js';
 import { tenthStreet } from '../dist/streets/street-ten.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
+import { UnitKind } from '../dist/units/kinds.js';
+
+/** The kinds the count of the street's cast leaves out: the player, and the mafioso every street has. */
+const NOT_CAST = [UnitKind.Player, UnitKind.Mafioso];
+
 import { activeEncounter } from './adapters/engine-views.mjs';
 
 // A street authored as one value. It borrows the sixth street's panorama and cast, follows the
@@ -89,15 +92,16 @@ for (const [checkpoint, advance] of [
           frame++;
           enemies = Math.max(
             enemies,
-            slots.items.filter((actor) => actor.role !== undefined && kindNumber(actor.role) > 1)
-              .length,
+            slots.items.filter(
+              (actor) => actor.role !== undefined && !NOT_CAST.includes(actor.role),
+            ).length,
           );
 
           if (frame === 60) {
             assert.ok(enemies > 0, 'the synthetic street spawned its cast');
 
             if (advance) {
-              Object.assign(session.active, completionOfByte(0));
+              Object.assign(session.active, { stage: 'clearing', clearDelayLeft: 0 });
             } else {
               slots.player.health = 0;
             }
