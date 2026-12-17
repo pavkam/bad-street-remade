@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { WebAudioSpeaker } from '../dist/audio/web-audio-speaker.js';
-import { GameParameters } from '../dist/parameters.js';
-import { GameComponents } from '../dist/components.js';
+import { GameParameters } from '../dist/game/parameters.js';
+import { GameComponents } from '../dist/game/components.js';
 import { recordedVoice, startCue } from './adapters/audio-cue.mjs';
 
 /** Play one impact on a speaker whose audio context hands out `samples` as the noise buffer. */

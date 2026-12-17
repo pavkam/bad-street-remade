@@ -14,20 +14,22 @@ The recorded fixtures and tapes still call a street a "level" or a "variant" and
 index.html
   └── BrowserGame  (src/game.ts)        DOM events, Web Audio, the clock
         ├── CanvasPresenter  (src/canvas-presenter.ts)   the picture on the Canvas and its size
-        └── BadstrGame  (src/controller.ts)   the session loop and key polling
-              ├── lobby/       the opening, title menu, demo, high scores
-              ├── components   one GameComponents object holds every subsystem
-              │     ├── players.ts, score.ts   the players and their turn, the score
-              │     ├── streets/   what a street is, its encounter, the camera, the loop that plays it, the world's coordinates
-              │     ├── actors/    one file per enemy, what they share, the five slots, motion, geometry, the screen's landmarks
-              │     ├── hud/       the status panel: its layout, values and drawing
-              │     ├── rendering/ the Renderer, its layers, drawing, the font
-              │     ├── audio/     score player, speaker
-              │     └── input.ts   the keyboard and the held buttons
-              └── streets/street-*.ts     the ten streets' encounters, beside the engine's street files
+        └── BadstrGame  (src/game/controller.ts)   the session loop and key polling
+
+src/
+  ├── game/       builds the others into a playable game: the loop (controller.ts), the wiring
+  │               (components.ts), the players and the score, scripts, parameters
+  ├── input/      the keyboard and the held buttons
+  ├── lobby/      the opening, title menu, demo, high scores
+  ├── streets/    what a street is, its encounter, the camera, the loop that plays it, the world's
+  │               coordinates, and the ten streets (street-*.ts)
+  ├── actors/     one file per enemy, what they share, the five slots, motion, geometry, landmarks
+  ├── hud/        the status panel: its layout, values and drawing
+  ├── rendering/  the Renderer, its layers, drawing, the font
+  └── audio/      score player, speaker
 ```
 
-`src/game.ts` and `src/canvas-presenter.ts` are the only files that touch the page. Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a presenter, a speaker, a key source). `src/components.ts` builds the subsystems; most classes take that `GameComponents` object and reach the others through it, so a class's dependencies are the `this.game.…` expressions in its body.
+`src/game.ts` and `src/canvas-presenter.ts` are the only files that touch the page. Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a presenter, a speaker, a key source). `src/game/components.ts` builds the subsystems; most classes take that `GameComponents` object and reach the others through it, so a class's dependencies are the `this.game.…` expressions in its body.
 
 ## How a frame is produced
 
@@ -45,14 +47,14 @@ flowchart TD
   actors --> clock
 ```
 
-1. **The clock.** The game runs at 18 frames a second ([`BadstrGame.waitUntilFrameIsDue`](../src/controller.ts)), and every rule counts frames. The browser supplies a clock of 18 ticks a second and tests inject their own.
+1. **The clock.** The game runs at 18 frames a second ([`BadstrGame.waitUntilFrameIsDue`](../src/game/controller.ts)), and every rule counts frames. The browser supplies a clock of 18 ticks a second and tests inject their own.
 2. **The stage loop.** [`runStageFrames`](../src/streets/stage-play.ts) is the heart of play. Each pass follows the player (score, street cues, the camera and the encounter), handles death or completion, updates the timer and stamina panels, renders until no frame is pending, and prepares the next frame.
-3. **The encounter.** [`StageDirector`](../src/streets/stage.ts) advances the active street's encounter once a frame. The encounter is a generator written in TypeScript under [`src/streets`](../src/streets): it performs its effects in methods (`spawn`, `waitPast`, `pauseScrolling`…) and yields a small scheduling signal; [`src/scripting.ts`](../src/scripting.ts) resumes it on the next update or when a wait is satisfied.
+3. **The encounter.** [`StageDirector`](../src/streets/stage.ts) advances the active street's encounter once a frame. The encounter is a generator written in TypeScript under [`src/streets`](../src/streets): it performs its effects in methods (`spawn`, `waitPast`, `pauseScrolling`…) and yields a small scheduling signal; [`src/game/scripting.ts`](../src/game/scripting.ts) resumes it on the next update or when a wait is satisfied.
 4. **The actors, in slot order.** An actor stands in one of five slots ([`slots.ts`](../src/actors/slots.ts)). Slots are visited from the highest down, and that order is part of the game: [`ActorRoster.prepareActions`](../src/actors/roster.ts) lets each live actor choose its next action, and [`ActorScheduler.advanceAnimations`](../src/actors/roster.ts) advances their animations. An actor is an instance of one class per kind, built by [`ActorRoster.create`](../src/actors/roster.ts) from the class its family names for the kind ([`families.ts`](../src/actors/families.ts)); its data (poses, moves, hits, spawn presets) stays outside the class.
 5. **The frame: first the update, then the picture.** [`StreetRun.update`](../src/streets/street-run.ts) moves the camera on and then the actors ([`SlotMotion.update`](../src/actors/motion.ts): what is seen of each, its step across the street, its projected place). Then the [`Renderer`](../src/rendering/renderer.ts) draws its layers into one 320 × 200 picture of colours, whole and in this order: the status panel from its record of values ([`hud.ts`](../src/hud/hud.ts)), the street from its panorama, or a plain ground on a screen without one ([`panorama.ts`](../src/rendering/panorama.ts)), the text of the screen (title, stage card, high scores) from its record of lines, and every entity's sprite, placed from the entity alone ([`sprites.ts`](../src/rendering/sprites.ts)). Two layers remember something between frames, so a frame is drawn exactly once: the street keeps the screen that was there before it, which scrolls out beside it, and the sprites keep the player's origin correction. The sprite layer also clears the shown pose of an empty slot. A shake moves the finished rows down and back. [`drawing.ts`](../src/rendering/drawing.ts) holds what can be drawn into the picture: a sprite, text and another picture.
 6. **The presenter.** [`CanvasPresenter.present`](../src/canvas-presenter.ts) (called by `BrowserGame.present`) hands the picture to [`decodePicture`](../src/canvas-presenter.ts), which copies its colours as RGBA, and puts the result on the Canvas. Sound requests go to [`web-audio-speaker.ts`](../src/audio/web-audio-speaker.ts) in the same order they were made.
 
-Frames outside play (the title, the high-score entry, the demo, the stage cards) use the same loop through [`waitFrames`](../src/controller.ts) from [`src/lobby`](../src/lobby) and the stage loop.
+Frames outside play (the title, the high-score entry, the demo, the stage cards) use the same loop through [`waitFrames`](../src/game/controller.ts) from [`src/lobby`](../src/lobby) and the stage loop.
 
 ## The playfield
 
@@ -73,10 +75,10 @@ The picture, with every landmark numbered, is the header of that file.
 | Spawns and positions                                                                                  | `enters` in the enemy's file; [`entry.ts`](../src/actors/entry.ts) holds the places                                                                                                                                                                                                       | An edge with its health and, if it does not stay for good, its time                                                                                                |
 | Sizes and places (room for two enemies)                                                               | [`actor-size.ts`](../src/actors/actor-size.ts), [`street-room.ts`](../src/streets/street-room.ts)                                                                                                                                                                                         | A size; the street has room for two and each size says whom it fits beside                                                                                         |
 | Sound cues and music                                                                                  | [`sound-cues.ts`](../src/audio/sound-cues.ts), [`score.ts`](../src/audio/score.ts), [`assets/music`](../assets/music)                                                                                                                                                                     | A cue id, a priority and a score file                                                                                                                              |
-| Tunable values (lives, clock and checkpoint penalties, time-bonus rounds, menu, table and demo waits) | [`parameters.ts`](../src/parameters.ts), one documented object per subject, pinned by `tests/parameters.test.mjs`                                                                                                                                                                         | A field of that object; byte wraps and layout geometry stay beside their code                                                                                      |
+| Tunable values (lives, clock and checkpoint penalties, time-bonus rounds, menu, table and demo waits) | [`parameters.ts`](../src/game/parameters.ts), one documented object per subject, pinned by `tests/parameters.test.mjs`                                                                                                                                                                    | A field of that object; byte wraps and layout geometry stay beside their code                                                                                      |
 | The demo player's moves                                                                               | [`lobby/demo.ts`](../src/lobby/demo.ts), with the demo's flow                                                                                                                                                                                                                             | A weighted gesture: the buttons to hold and how many polls to read them before choosing again                                                                      |
 | Screen text, font, HUD layout                                                                         | [`font.ts`](../src/rendering/font.ts) (the glyph manifest: one `font.png` cell per drawn glyph, the grid of text cells and a screen's lines), [`hud.ts`](../src/hud/hud.ts) (the status panel: its layout, values and drawing), [`assets/graphics/font.png`](../assets/graphics/font.png) | Text rows, tile codes, a glyph cell and its manifest entry                                                                                                         |
-| Colours                                                                                               | Each picture's own palette; [`parameters.ts`](../src/parameters.ts)                                                                                                                                                                                                                       | Under `colours`, the few the game paints itself                                                                                                                    |
+| Colours                                                                                               | Each picture's own palette; [`parameters.ts`](../src/game/parameters.ts)                                                                                                                                                                                                                  | Under `colours`, the few the game paints itself                                                                                                                    |
 | Title and splash pictures                                                                             | [`assets/graphics`](../assets/graphics)                                                                                                                                                                                                                                                   | PNG files; the build decodes them ([`tools/build/shipped-artwork.mjs`](../tools/build/shipped-artwork.mjs)) and [`resources.ts`](../src/resources.ts) exposes them |
 
 ## Rules that hold everywhere

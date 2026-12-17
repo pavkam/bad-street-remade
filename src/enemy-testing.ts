@@ -5,5 +5,5 @@
  */
 export { FAMILIES, type ActorFamily } from './actors/families.js';
 export { checkFamilies } from './actors/family-checks.js';
-export { GameComponents } from './components.js';
-export { BadstrGame, type GameEnvironment } from './controller.js';
+export { GameComponents } from './game/components.js';
+export { BadstrGame, type GameEnvironment } from './game/controller.js';

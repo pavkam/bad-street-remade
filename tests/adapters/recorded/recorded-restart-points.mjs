@@ -1,9 +1,9 @@
-import { GameComponents } from '../../../dist/components.js';
+import { GameComponents } from '../../../dist/game/components.js';
 import { ORIGINAL_STREETS } from '../../../dist/streets/original-streets.js';
 
 // The pins of the stage clock set a street's checkpoint to 0 up to 7, beyond the restart points it
 // has, and recorded what the original's penalty table gave: [0, 30, 40, 60] by the checkpoint's
-// low two bits (tag dos-verification-v1, src/players.ts). The game now reads the
+// low two bits (tag dos-verification-v1, src/game/players.ts). The game now reads the
 // penalty from the street's own restart point and rejects a checkpoint it does not list, so this
 // adapter gives every street eight restart points with that table's values for the pins to drive.
 const RECORDED_PENALTIES = [0, 30, 40, 60];

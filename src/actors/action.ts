@@ -1,4 +1,4 @@
-import type { ButtonSet } from '../input.js';
+import type { ButtonSet } from '../input/input.js';
 import type { Facing } from './facing.js';
 import { HoldState } from './slots.js';
 import type { ActorSequence } from './actor.js';

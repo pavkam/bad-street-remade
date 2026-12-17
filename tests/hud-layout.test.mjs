@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
-import { BadstrGame } from '../dist/controller.js';
+import { BadstrGame } from '../dist/game/controller.js';
 import { setScore } from './adapters/session-probe.mjs';
 import { replayClock } from './replays/clock.mjs';
 import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mjs';

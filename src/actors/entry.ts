@@ -1,4 +1,4 @@
-import { GameParameters } from '../parameters.js';
+import { GameParameters } from '../game/parameters.js';
 import type { ActorKind } from './kinds.js';
 import { Facing } from './facing.js';
 import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from './landmarks.js';

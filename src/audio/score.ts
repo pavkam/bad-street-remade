@@ -1,5 +1,5 @@
 /** The shapes of a compiled score (cues, tracks, events, instruments) and the lookup of a cue by name. */
-import { requiredNamed } from '../required.js';
+import { requiredNamed } from '../game/required.js';
 import compiled from './compiled-score.js';
 import type { SoundCueId } from './sound-cues.js';
 

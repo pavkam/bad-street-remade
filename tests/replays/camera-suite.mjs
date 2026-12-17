@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { GameComponents } from '../../dist/components.js';
+import { GameComponents } from '../../dist/game/components.js';
 import { verifyCameraRoute } from './camera.mjs';
 import { checkpointCounts } from './camera-route.mjs';
 import { RECORDED_HALF } from '../graphics.mjs';

@@ -1,4 +1,4 @@
-import { GameParameters } from '../parameters.js';
+import { GameParameters } from '../game/parameters.js';
 import type { GameSpeaker } from './speaker.js';
 
 /** The nodes of one running audio graph: a square-wave tone and noise bursts through one output. */

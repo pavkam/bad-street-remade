@@ -3,7 +3,7 @@ import { StreetRoom } from '../../dist/streets/street-room.js';
 import { castEntry } from '../../dist/actors/entry.js';
 import { SLOT_COUNT, MAX_ROOM_HOLDERS } from '../../dist/actors/slots.js';
 import { ActorKind } from '../../dist/actors/kinds.js';
-import { ScriptSignal } from '../../dist/scripting.js';
+import { ScriptSignal } from '../../dist/game/scripting.js';
 
 /**
  * An author's tool (see docs/authoring-streets.md): a development-time check of a street's

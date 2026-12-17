@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { recordedEntity } from '../adapters/recorded/recorded-entity.mjs';
-import { GameComponents } from '../../dist/components.js';
+import { GameComponents } from '../../dist/game/components.js';
 import { SpawnPreset } from '../adapters/recorded/kind-numbers.mjs';
 
 // tools/gates/compare-builds.mjs compares the entity records of two builds in the form the recordings hold,

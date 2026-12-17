@@ -3,7 +3,7 @@
 // The attacker is any entity: an enemy, the player or a thrown object (its own position,
 // ground row and pose), so a projectile's hit is probed the same way.
 import { projectedFromPixels } from './recorded/projected.mjs';
-import { GameComponents } from '../../dist/components.js';
+import { GameComponents } from '../../dist/game/components.js';
 
 const ATTACKER = 0;
 const TARGET = 1;

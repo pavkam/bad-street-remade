@@ -1,4 +1,4 @@
-import { GameParameters } from '../../../dist/parameters.js';
+import { GameParameters } from '../../../dist/game/parameters.js';
 
 /**
  * How long the recordings hold the "STAGE n" card: 30 frames. The original holds it 25

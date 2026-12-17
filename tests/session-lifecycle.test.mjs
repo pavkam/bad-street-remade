@@ -5,7 +5,7 @@ import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs'
 import { afterDeparture } from './pins/time-bonus/time-bonus-departures.mjs';
 import { nameTilesOf, scoreOf, setProgress, setScore } from './adapters/session-probe.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
-import { GameParameters } from '../dist/parameters.js';
+import { GameParameters } from '../dist/game/parameters.js';
 
 test(`two-player deaths hand control back with independent remaining lives`, async () => {
   let stageEntries = 0;

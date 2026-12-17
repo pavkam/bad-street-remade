@@ -1,10 +1,10 @@
 // The status panel at the top of the screen: where its readouts sit, what it shows and when that
 // changes (GameHud), and how it is drawn (StatusPanel).
-import type { PlayerName, PlayerSession } from '../players.js';
+import type { PlayerName, PlayerSession } from '../game/players.js';
 import { ActorSize, isSize } from '../actors/actor-size.js';
 import { along, GLYPH_SIZE, numberText, TEXT_GRID, type TextPlace } from '../rendering/font.js';
-import { placesOf, type Score } from '../score.js';
-import { GameParameters } from '../parameters.js';
+import { placesOf, type Score } from '../game/score.js';
+import { GameParameters } from '../game/parameters.js';
 import type { Slot, Slots } from '../actors/slots.js';
 import type { HighScoreTable } from '../lobby/high-scores.js';
 import { copyPicture, fillLines, writeText } from '../rendering/drawing.js';

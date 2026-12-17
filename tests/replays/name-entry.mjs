@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { rowsWithSpare } from '../adapters/spare-row.mjs';
 import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
-import { BadstrGame } from '../../dist/controller.js';
+import { BadstrGame } from '../../dist/game/controller.js';
 import { replayClock } from './clock.mjs';
 import { entryScoreOf, entryTimeoutOf, nameTilesOf, setScore } from '../adapters/session-probe.mjs';
 import { nameRecorder } from './name-record.mjs';
