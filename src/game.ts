@@ -186,7 +186,7 @@ export class Game {
     );
     // From the back to the front: a sprite is drawn over the text and over the panel.
     this.screen = new Screen(this.camera, [
-      this.hud,
+      ...this.hud.layers,
       this.scenery,
       this.screenText,
       new SpriteLayer(slots, spritesWithPictures(artwork?.sprites ?? new Map(), this.families)),

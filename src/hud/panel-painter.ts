@@ -1,6 +1,6 @@
 // How the status panel's parts paint: text in the font on the ground colour, and the bar pieces as
 // pictures.
-import type { TextPlace } from '../rendering/screen.js';
+import type { Layer, TextPlace } from '../rendering/screen.js';
 import { type Bitmap, copyPicture, SCREEN_COLOURS } from '../rendering/drawing.js';
 import type { Font } from '../rendering/font.js';
 
@@ -18,6 +18,26 @@ export const hudPictureNames = [
 ] as const;
 
 export type HudPictureName = (typeof hudPictureNames)[number];
+
+/** What the panel's parts draw with: the font and the bar pictures. */
+export interface PanelLook {
+  readonly font: Font;
+  readonly pictures: ReadonlyMap<string, Bitmap>;
+}
+
+/** A part of the status panel: a layer fixed on the screen, above the ones before it. */
+export abstract class PanelLayer implements Layer {
+  readonly scrollFactor = 0;
+  readonly shakes = false;
+
+  constructor(private readonly look: PanelLook) {}
+
+  draw(picture: Bitmap): void {
+    this.paint(new PanelPainter(picture, this.look.font, this.look.pictures));
+  }
+
+  protected abstract paint(painter: PanelPainter): void;
+}
 
 /** Paints onto one frame's picture; a part draws itself through it. */
 export class PanelPainter {
