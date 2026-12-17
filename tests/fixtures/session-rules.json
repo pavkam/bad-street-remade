@@ -1,70 +1,57 @@
 {
   "awards": {
     "rows": 360,
-    "digest": "9cc0d0abf7d1ed5bef27adc36e633975cc7264f109ecdd21c34294fdb41cc682"
+    "digest": "b2e37c70b4b0e5a9efff91a89210881e18b09cd92890d5cd1f3f011f9bf4bdfd"
   },
   "stageClockStart": [
-    [1, 0, 160, "dirty,draw"],
-    [1, 1, 130, "dirty,draw"],
-    [1, 2, 120, "dirty,draw"],
-    [1, 3, 100, "dirty,draw"],
-    [2, 0, 150, "dirty,draw"],
-    [2, 1, 120, "dirty,draw"],
-    [2, 2, 110, "dirty,draw"],
-    [2, 3, 90, "dirty,draw"],
-    [3, 0, 150, "dirty,draw"],
-    [3, 1, 120, "dirty,draw"],
-    [3, 2, 110, "dirty,draw"],
-    [3, 3, 90, "dirty,draw"],
-    [4, 0, 150, "dirty,draw"],
-    [4, 1, 120, "dirty,draw"],
-    [4, 2, 110, "dirty,draw"],
-    [4, 3, 90, "dirty,draw"],
-    [5, 0, 150, "dirty,draw"],
-    [5, 1, 120, "dirty,draw"],
-    [5, 2, 110, "dirty,draw"],
-    [5, 3, 90, "dirty,draw"],
-    [6, 0, 120, "dirty,draw"],
-    [6, 1, 90, "dirty,draw"],
-    [6, 2, 80, "dirty,draw"],
-    [6, 3, 60, "dirty,draw"],
-    [7, 0, 130, "dirty,draw"],
-    [7, 1, 100, "dirty,draw"],
-    [7, 2, 90, "dirty,draw"],
-    [7, 3, 70, "dirty,draw"],
-    [8, 0, 140, "dirty,draw"],
-    [8, 1, 110, "dirty,draw"],
-    [8, 2, 100, "dirty,draw"],
-    [8, 3, 80, "dirty,draw"],
-    [9, 0, 150, "dirty,draw"],
-    [9, 1, 120, "dirty,draw"],
-    [9, 2, 110, "dirty,draw"],
-    [9, 3, 90, "dirty,draw"],
-    [10, 0, 150, "dirty,draw"],
-    [10, 1, 120, "dirty,draw"],
-    [10, 2, 110, "dirty,draw"],
-    [10, 3, 90, "dirty,draw"]
+    [1, 0, 160],
+    [1, 1, 130],
+    [2, 0, 150],
+    [2, 1, 120],
+    [3, 0, 150],
+    [3, 1, 120],
+    [3, 2, 110],
+    [4, 0, 150],
+    [4, 1, 120],
+    [4, 2, 110],
+    [5, 0, 150],
+    [5, 1, 120],
+    [5, 2, 110],
+    [6, 0, 120],
+    [6, 1, 90],
+    [6, 2, 80],
+    [7, 0, 130],
+    [7, 1, 100],
+    [8, 0, 140],
+    [8, 1, 110],
+    [8, 2, 100],
+    [9, 0, 150],
+    [9, 1, 120],
+    [9, 2, 110],
+    [10, 0, 150],
+    [10, 1, 120],
+    [10, 2, 110]
   ],
   "stageClockTicks": {
     "rows": 96,
-    "digest": "cda7d54540371efe089ed44ffc3b59220936db4d3f661467007c776685f04118"
+    "digest": "7b191e3df286304118519e4350e65641016ff8b925180195c517123024a43ac1"
   },
   "playerAlternation": [
-    [1, 0, 1, false, 1, 4, 6, 3, 4660, 0, 9, 5, 489216],
-    [1, 0, 2, false, 2, 4, 6, 3, 4660, 0, 9, 5, 489216],
-    [1, 3, 1, false, 1, 4, 6, 3, 4660, 3, 9, 5, 489216],
-    [1, 3, 2, false, 2, 4, 6, 3, 4660, 3, 9, 5, 489216],
-    [2, 0, 1, false, 1, 4, 6, 3, 4660, 0, 9, 5, 489216],
-    [2, 0, 2, false, 2, 4, 6, 3, 4660, 0, 9, 5, 489216],
-    [2, 3, 1, true, 2, 3, 9, 5, 489216, 4, 9, 3, 4660],
-    [2, 3, 2, true, 1, 3, 9, 5, 489216, 4, 9, 3, 4660]
+    [1, 0, "first", false, "first", [4, true, 3, 1, 1234], [0, true, 5, 0, 77700]],
+    [1, 0, "second", false, "second", [4, true, 3, 1, 1234], [0, true, 5, 0, 77700]],
+    [1, 3, "first", false, "first", [4, true, 3, 1, 1234], [3, true, 5, 0, 77700]],
+    [1, 3, "second", false, "second", [4, true, 3, 1, 1234], [3, true, 5, 0, 77700]],
+    [2, 0, "first", false, "first", [4, true, 3, 1, 1234], [0, true, 5, 0, 77700]],
+    [2, 0, "second", false, "second", [4, true, 3, 1, 1234], [0, true, 5, 0, 77700]],
+    [2, 3, "first", true, "second", [3, false, 5, 0, 77700], [4, true, 3, 1, 1234]],
+    [2, 3, "second", true, "first", [3, false, 5, 0, 77700], [4, true, 3, 1, 1234]]
   ],
   "lifecycle": {
     "rows": 576,
-    "digest": "f7de6113d230c1508f292284002d879c2f82c7349bf79c7188d0265aad72dc9e"
+    "digest": "57f1cd4241b6d899c286a72c34d074cb39e818f8b328df94a438f4b1c596124b"
   },
-  "timeBonusOutsideCorner": {
-    "rows": 2441,
-    "digest": "5efd4653123bd30db69e7bea829465ccd4fbfa9d868c7fd4fe2241e99e2b3ff7"
+  "timeBonus": {
+    "rows": 1800,
+    "digest": "6c691966df36401524202db3febb6c8c06622d8e2bb0e9109ee22a3365475eb2"
   }
 }
