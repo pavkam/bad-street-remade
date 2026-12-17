@@ -1,3 +1,4 @@
+import { LiftStrike, RepeatedStrike } from '../units/player/actions/index.js';
 import { fatty } from '../units/enemies/fatty.js';
 import { gorilla } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';
@@ -13,7 +14,7 @@ export const seventhStreet = new Street({
   timeLimitSeconds: 130,
   enemyReach: 64,
   fastMomentum: true,
-  strikes: { family: 'repeated', sweep: false },
+  attacks: { up: RepeatedStrike, forward: LiftStrike },
   panorama: streetPicture,
   marks: [
     { id: 'opening-mafioso-wave', percent: 40.54 },

@@ -1,68 +1,28 @@
-import type { Button } from '../../keyboard/index.js';
 import { Facing } from '../facing.js';
-import { type ActionIdentity, type ActionSelection, sameIdentity, SpawnBehavior } from '../action.js';
+import { type ActionSelection, NO_ORDER, sameIdentity, SpawnBehavior } from '../action.js';
 import { ActorSignal } from '../../combat/signal.js';
 import { Impact } from '../../combat/impact.js';
 import { Actor, type ActorSequence } from '../actor.js';
-import {
-  combinationStrike,
-  extendedStrike,
-  forwardStrike,
-  forwardThrow,
-  heldLinkedStrike,
-  jumpKick,
-  liftStrike,
-  raisedStrike,
-  repeatedStrike,
-  risingStrike,
-  sweep,
-  turningStrike,
-} from './attacks.js';
-import {
-  heldCrouch,
-  idle,
-  mirrored,
-  opposing,
-  runningJump,
-  standingJump,
-  walkWhileHeld,
-} from './movement.js';
-import {
-  deathAnimation,
-  heavyKnockdown,
-  impactReaction,
-  slidingKnockdown,
-  spinningHitReaction,
-} from './reactions.js';
-import { enemy } from '../declaration.js';
+import { type ActionClass, Crouch, Idle } from './actions/index.js';
+import { Death, HeavyKnockdown, KnockedDown, SlidingKnockdown, SpinningHit } from './reactions/index.js';
+import type { PlayerOrder } from './index.js';
+import { unit } from '../declaration.js';
 import { enterFacingRightAt } from '../../streets/entry.js';
 import { hit, InteractionId } from '../../combat/hits.js';
 import { ActorKind } from '../kinds.js';
 import { GameParameters } from '../../parameters.js';
 import { ActorSize } from '../actor-size.js';
 import { PLAYER_START_X } from '../../streets/landmarks.js';
-import type { StrikeFamily } from '../../streets/street.js';
 import { sheet } from './poses.js';
 
-/** A move of the player: the script of one action. */
-type PlayerMove = (player: PlayerActor) => ActorSequence;
+/** How he starts, and stands while nobody asks for anything. */
+const STAND: PlayerOrder = { action: Idle, identity: NO_ORDER };
 
-interface HeldDirections {
-  up: boolean;
-  down: boolean;
-  left: boolean;
-  right: boolean;
-}
-
-/** The primary and the forward-plus-attack strike of each strike family. */
-const FAMILY_STRIKES: Record<StrikeFamily, { primary: PlayerMove; secondary: PlayerMove }> = {
-  combination: { primary: combinationStrike, secondary: forwardStrike },
-  repeated: { primary: repeatedStrike, secondary: liftStrike },
-  rising: { primary: risingStrike, secondary: turningStrike },
-  heldLinked: { primary: heldLinkedStrike, secondary: extendedStrike },
-  jumpKick: { primary: jumpKick, secondary: raisedStrike },
-};
-
+/**
+ * The player's unit. The game tells it what to do (`PlayerOrders`) and it carries the order out; it knows
+ * neither the buttons nor the street. What it answers by itself is what happens to it: a blow, a
+ * signal, its death, its time running out.
+ */
 export class PlayerActor extends Actor {
   /**
    * How much momentum the player's jumps have built, 0 to 255. The player is the only actor that
@@ -79,22 +39,36 @@ export class PlayerActor extends Actor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.inputSelection(new Set());
+        return this.obey(STAND);
       default:
         return this.unknownStart(mode);
     }
   }
 
+  /** The order now; with none to give, the last one goes on. */
+  override readSelection(): ActionSelection {
+    const order = this.game.orders.current(this.state.facing);
+
+    return order === undefined
+      ? (this.control.lastSelection ?? this.defaultSelection)
+      : this.obey(order);
+  }
+
+  /** Whether the player is still asked for the action that is running. */
+  commandUnchanged(): boolean {
+    return sameIdentity(this.readSelection().identity, this.control.lastSelection?.identity);
+  }
+
   override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Knockdown:
-        return this.struckBy(slidingKnockdown, 'impact:Knockdown');
+        return this.struckBy(SlidingKnockdown, 'impact:Knockdown');
       case Impact.Linked:
-        return this.struckBy(heavyKnockdown, 'impact:Linked');
+        return this.struckBy(HeavyKnockdown, 'impact:Linked');
       case Impact.Lift:
-        return this.struckBy(spinningHitReaction, 'impact:Lift');
+        return this.struckBy(SpinningHit, 'impact:Lift');
       case Impact.Combination:
-        return this.struckBy(impactReaction, 'impact:Combination');
+        return this.struckBy(KnockedDown, 'impact:Combination');
       // The blows only he deals: nothing that fights him strikes with one.
       case Impact.Airborne:
       case Impact.Light:
@@ -112,11 +86,9 @@ export class PlayerActor extends Actor {
   override signalResponse(signal: ActorSignal): ActionSelection | undefined {
     switch (signal) {
       case ActorSignal.Jump:
-        return this.select(this.bound(heldCrouch), 'signal:Jump', {
-          facingOnRefresh: Facing.Right,
-        });
+        return this.select(this.bound(Crouch), 'signal:Jump', { facingOnRefresh: Facing.Right });
       case ActorSignal.Blast:
-        return this.select(this.bound(heavyKnockdown), 'signal:Blast', {
+        return this.select(this.bound(HeavyKnockdown), 'signal:Blast', {
           facingOnRefresh: Facing.Right,
         });
       case ActorSignal.ThrowRelease:
@@ -125,151 +97,29 @@ export class PlayerActor extends Actor {
   }
 
   protected override *whenDead(): ActorSequence {
-    yield* deathAnimation(this);
+    yield* new Death(this).perform();
   }
 
   protected override *whenTimedOut(): ActorSequence {
-    yield* slidingKnockdown(this);
+    yield* new SlidingKnockdown(this).perform();
   }
 
-  /** A reaction to a blow: the player is turned left when the move ends. */
-  private struckBy(move: PlayerMove, identity: string): ActionSelection {
-    return this.select(this.bound(move), identity, { facingOnRefresh: Facing.Left });
+  private obey({ action, identity, ...policy }: PlayerOrder): ActionSelection {
+    return this.select(this.bound(action), identity, policy);
   }
 
-  private bound(move: PlayerMove): () => ActorSequence {
-    return () => move(this);
+  /** A reaction to a blow: the player is turned left when it ends. */
+  private struckBy(reaction: ActionClass, identity: string): ActionSelection {
+    return this.select(this.bound(reaction), identity, { facingOnRefresh: Facing.Left });
   }
 
-  private attackMoveset(): {
-    primary: () => ActorSequence;
-    secondary: () => ActorSequence;
-    sweep: boolean;
-    risingKick: boolean;
-  } {
-    const { family, sweep } = this.game.play.street.strikes;
-    const pair = FAMILY_STRIKES[family];
-
-    return {
-      primary: this.bound(pair.primary),
-      secondary: this.bound(pair.secondary),
-      sweep,
-      // The rising kick (attack with up and right) belongs to the jump kick family alone.
-      risingKick: family === 'jumpKick',
-    };
-  }
-
-  /** Held buttons that mean no move: the player lands and takes the next input. */
-  private noMove(identity: ActionIdentity): ActionSelection {
-    return this.select(this.restoreAssetAndRefresh.bind(this), identity);
-  }
-
-  private inputSelection(buttons: ReadonlySet<Button>): ActionSelection {
-    const identity = { kind: 'input', buttons } as const;
-    const move = (method: () => ActorSequence): ActionSelection =>
-      this.select(method, identity, {
-        allowsLinkedFollowup: !(buttons.size === 1 && buttons.has('down')),
-      });
-    const directions = {
-      up: buttons.has('up'),
-      down: buttons.has('down'),
-      left: buttons.has('left'),
-      right: buttons.has('right'),
-    };
-
-    if (buttons.has('attack')) {
-      return this.attackSelection(directions, identity, move);
-    }
-
-    return move(this.movementChoice(directions));
-  }
-
-  /** What the attack button does with the held directions on this stage. */
-  private attackSelection(
-    { up, down, left, right }: HeldDirections,
-    identity: ActionIdentity,
-    move: (method: () => ActorSequence) => ActionSelection,
-  ): ActionSelection {
-    const moveset = this.attackMoveset();
-    const stand = this.bound(idle);
-
-    if ((up && down) || (left && right)) {
-      return this.noMove(identity);
-    }
-
-    if (down) {
-      return move(this.bound(forwardThrow));
-    }
-
-    if (up) {
-      if (left) {
-        return move(stand);
-      }
-
-      if (right) {
-        return move(moveset.risingKick ? this.bound(jumpKick) : stand);
-      }
-
-      return move(moveset.primary);
-    }
-
-    if (left) {
-      return move(moveset.sweep ? this.bound(sweep) : stand);
-    }
-
-    if (right) {
-      return move(moveset.secondary);
-    }
-
-    return move(stand);
-  }
-
-  /** What the held directions alone do. */
-  private movementChoice({ up, down, left, right }: HeldDirections): () => ActorSequence {
-    if (left && right) {
-      return this.bound(heavyKnockdown);
-    }
-
-    if (up && down) {
-      return left ? this.bound(slidingKnockdown) : this.bound(deathAnimation);
-    }
-
-    if (down) {
-      return this.bound(heldCrouch);
-    }
-
-    if (up) {
-      return left || right ? this.bound(runningJump) : this.bound(standingJump);
-    }
-
-    return left || right ? this.bound(walkWhileHeld) : this.bound(idle);
-  }
-
-  /** Whether the player still asks for the action that is running. */
-  commandUnchanged(): boolean {
-    return sameIdentity(this.readSelection().identity, this.control.lastSelection?.identity);
-  }
-
-  override readSelection(): ActionSelection {
-    const { controls } = this.game;
-    const buttons = controls.readButtons();
-
-    if (controls.heldByPlayer) {
-      if (opposing(buttons)) {
-        return this.control.lastSelection ?? this.defaultSelection;
-      }
-
-      if (buttons.has('attack') && this.state.facing !== Facing.Right) {
-        return this.inputSelection(mirrored(buttons));
-      }
-    }
-
-    return this.inputSelection(buttons);
+  private bound(ChosenAction: ActionClass): () => ActorSequence {
+    return () => new ChosenAction(this).perform();
   }
 }
 
-/** The player: the one actor a game starts where it puts it. */
-export const player = enemy({
+/** The player: the one unit a game starts where it puts it. */
+export const player = unit({
   name: ActorKind.Player,
   attributes: { size: ActorSize.Player, health: GameParameters.player.maxHealth },
   poses: sheet,

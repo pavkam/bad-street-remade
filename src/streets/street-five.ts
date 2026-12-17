@@ -1,3 +1,4 @@
+import { JumpKick, RaisedStrike, Sweep } from '../units/player/actions/index.js';
 import { basketBaller } from '../units/enemies/basket-baller.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { fatty } from '../units/enemies/fatty.js';
@@ -14,7 +15,7 @@ export const fifthStreet = new Street({
   nextId: 6,
   timeLimitSeconds: 150,
   enemyReach: 64,
-  strikes: { family: 'jumpKick', sweep: true },
+  attacks: { up: JumpKick, forward: RaisedStrike, back: Sweep, upForward: JumpKick },
   panorama: streetPicture,
   marks: [
     { id: 'slow-mafioso-wave', percent: 23.61 },

@@ -6,7 +6,7 @@ import { TitleMenu } from '../../dist/lobby/menu.js';
 import { BaseSession } from '../../dist/session/session.js';
 import { TwoPlayerSession } from '../../dist/session/two-player-session.js';
 import { StagePlay } from '../../dist/streets/stage-play.js';
-import { opposing } from '../../dist/units/player/movement.js';
+import { opposing } from '../../dist/streets/player-orders.js';
 import { buttonsOf, holdButtons, maskOf } from './buttons.mjs';
 import { packedFromPoints } from './bcd-score.mjs';
 import { hitResponseOf } from './recorded/dos-hit-response.mjs';

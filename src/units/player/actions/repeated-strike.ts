@@ -1,0 +1,61 @@
+import { InteractionId } from '../../../combat/hits.js';
+import type { ActorSequence } from '../../actor.js';
+import { sheet } from '../poses.js';
+import { Attack } from './attack.js';
+
+const { poses } = sheet;
+
+/** How far the target is swung. */
+const SWING_SHIFT = 18;
+
+/** Strikes once, then swings the target to and fro for as long as the order stands. */
+export class RepeatedStrike extends Attack {
+  override *perform(): ActorSequence {
+    this.player.face('forward');
+    yield this.show(poses.StrikeExtended);
+
+    if (!this.player.strike({ definition: InteractionId.HeldStrike, contactAhead: 48 })) {
+      yield* this.settle();
+
+      return;
+    }
+
+    yield* this.swing({ windUp: 4, swing: 4, recover: 4 });
+
+    for (;;) {
+      this.player.face('forward');
+      yield this.show(poses.StrikeRecoil, { hold: 2 });
+
+      if (!this.stillAsked()) {
+        break;
+      }
+
+      yield* this.swing({ windUp: 1, swing: 3, recover: 2 });
+
+      if (!this.stillAsked()) {
+        break;
+      }
+
+      yield this.show(poses.StrikeRecoil);
+    }
+
+    this.letGo();
+    yield this.show(poses.StrikeRecoil, { hold: 2 });
+    yield this.show(poses.Ready, { hold: 2 });
+    yield this.player.refresh();
+  }
+
+  /** One swing, each part held for so many frames: wind up, swing, recover facing back. */
+  private *swing(hold: {
+    readonly windUp: number;
+    readonly swing: number;
+    readonly recover: number;
+  }): ActorSequence {
+    yield this.show(poses.StrikeRecoil, { hold: hold.windUp });
+    this.player.nudge(SWING_SHIFT);
+    yield this.show(poses.StrikeRaised, { hold: hold.swing });
+    this.player.face('backward');
+    this.player.nudge(-SWING_SHIFT);
+    yield this.show(poses.StrikeRecoil, { hold: hold.recover });
+  }
+}

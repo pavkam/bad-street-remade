@@ -1,0 +1,19 @@
+import { knockdown } from '../../../sounds/knockdown.js';
+import { Interruption } from '../../state.js';
+import type { ActorSequence } from '../../actor.js';
+import { sheet } from '../poses.js';
+import { Reaction } from './reaction.js';
+
+const { poses } = sheet;
+
+/** He falls and stays down. */
+export class Death extends Reaction {
+  override *perform(): ActorSequence {
+    this.player.endHeldStrikeSound();
+    this.player.setInterruption(Interruption.ByNothing);
+    yield this.show(poses.FallingBack, { hold: 2, ground: true });
+    yield this.show(poses.FallingSeated, { hold: 2 });
+    this.player.sound(knockdown);
+    yield* this.lieDead();
+  }
+}

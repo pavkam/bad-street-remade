@@ -6,7 +6,7 @@ import { ActorSize } from '../dist/units/actor-size.js';
 import { ActorBeat } from '../dist/units/actor-engine.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { Impact } from '../dist/combat/impact.js';
-import { heldLinkedStrike } from '../dist/units/player/attacks.js';
+import { HeldLinkedStrike } from '../dist/units/player/actions/index.js';
 import { traceBehavior, traceDigest } from './adapters/yield-trace.mjs';
 import { finishComboReaction, finishLiftReaction, heldComboReaction, heldLiftReaction, restoreLiftAsset } from '../dist/units/enemies/reactions/lift.js';
 import { finishHeldStrikeReaction, heldStrikeReaction } from '../dist/units/enemies/reactions/held-strike.js';
@@ -280,13 +280,13 @@ const SCENARIOS = {
   'player: held linked strike misses': {
     preset: SpawnPreset.MafiosoFromRight,
     slot: 0,
-    script: (actor) => heldLinkedStrike(actor),
+    script: (actor) => new HeldLinkedStrike(actor).perform(),
     scripted: { interact: [false] },
   },
   'player: held linked strike lifts and throws': {
     preset: SpawnPreset.MafiosoFromRight,
     slot: 0,
-    script: (actor) => heldLinkedStrike(actor),
+    script: (actor) => new HeldLinkedStrike(actor).perform(),
     scripted: { interact: [true] },
     setup: (game) => {
       const actor = game.actors.get(0);
@@ -296,9 +296,9 @@ const SCENARIOS = {
       // The player holds the command through three looks, then lets go and throws.
       const readSelection = actor.readSelection.bind(actor);
 
-      // Only the held command's look (in movement.ts) is scripted; the refresh reads the real controls.
+      // Only the held command's look (Attack.stillAsked) is scripted; the refresh reads the real controls.
       actor.readSelection = () =>
-        /player\/movement\.js/.test(callerOf(new Error()))
+        /player\/actions\/attack\.js/.test(callerOf(new Error()))
           ? {
               identity:
                 ++holds < 4
@@ -311,7 +311,7 @@ const SCENARIOS = {
   'player: held linked strike strains against a fatty': {
     preset: SpawnPreset.Fatty,
     slot: 0,
-    script: (actor) => heldLinkedStrike(actor),
+    script: (actor) => new HeldLinkedStrike(actor).perform(),
     scripted: { interact: [true] },
     setup: (game) => {
       game.slots.items[0].target = game.slots.items[1];

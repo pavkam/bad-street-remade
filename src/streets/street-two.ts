@@ -1,3 +1,4 @@
+import { LiftStrike, RepeatedStrike, Sweep } from '../units/player/actions/index.js';
 import { gorilla } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';
 import { mafioso } from '../units/enemies/mafioso.js';
@@ -11,7 +12,7 @@ export const secondStreet = new Street({
   nextId: 3,
   timeLimitSeconds: 150,
   enemyReach: 60,
-  strikes: { family: 'repeated', sweep: true },
+  attacks: { up: RepeatedStrike, forward: LiftStrike, back: Sweep },
   panorama: streetPicture,
   marks: [
     { id: 'patrol-wave', percent: 33.78 },

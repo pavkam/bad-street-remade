@@ -1,3 +1,4 @@
+import { CombinationStrike, ForwardStrike, Sweep } from '../dist/units/player/actions/index.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import { completionOfByte } from './adapters/stage-completion.mjs';
 import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
@@ -34,7 +35,7 @@ const syntheticStreet = new Street({
   timeLimitSeconds: 90,
   enemyReach: 64,
   fastMomentum: true,
-  strikes: { family: 'combination', sweep: true },
+  attacks: { up: CombinationStrike, forward: ForwardStrike, back: Sweep },
   panorama: SHIPPED_PICTURES.get('street-1'),
   checkpoints: [
     { play: playSyntheticStreet },

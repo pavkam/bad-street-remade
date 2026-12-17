@@ -1,4 +1,3 @@
-import type { Button } from '../keyboard/index.js';
 import type { Facing } from './facing.js';
 import type { ActorSequence } from './actor.js';
 
@@ -30,8 +29,19 @@ export interface ActorBehavior {
   readonly create: () => ActorSequence;
 }
 
+/** An order of the player: two with one name are the same order. */
+export interface OrderIdentity {
+  readonly kind: 'order';
+  readonly name: string;
+  /** What the same order is called for a player who has turned round while he carries it out. */
+  readonly turned: string;
+}
+
+/** Nobody asks the player for anything. */
+export const NO_ORDER: OrderIdentity = { kind: 'order', name: 'none', turned: 'none' };
+
 export type ActionIdentity =
-  | { readonly kind: 'input'; readonly buttons: ReadonlySet<Button> }
+  | OrderIdentity
   | { readonly kind: 'intent'; readonly name: string };
 export interface ActionPolicy {
   readonly facingOnRefresh?: Facing;
@@ -87,19 +97,13 @@ export function createActorControl(): ActorControl {
   };
 }
 
-function sameButtons(left: ReadonlySet<Button>, right: ReadonlySet<Button>): boolean {
-  return left.size === right.size && [...left].every((button) => right.has(button));
-}
-
 export function sameIdentity(
   left: ActionIdentity | null | undefined,
   right: ActionIdentity | null | undefined,
 ): boolean {
-  if (left?.kind !== right?.kind || !left || !right) {
+  if (!left || !right) {
     return left === right;
   }
 
-  return left.kind === 'input' && right.kind === 'input'
-    ? sameButtons(left.buttons, right.buttons)
-    : left.kind === 'intent' && right.kind === 'intent' && left.name === right.name;
+  return left.kind === right.kind && left.name === right.name;
 }

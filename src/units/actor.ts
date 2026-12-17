@@ -19,7 +19,7 @@ import {
   oppositeFacing,
 } from './facing.js';
 import { ActorKind } from './kinds.js';
-import { type ActionIdentity, type ActionPolicy, type ActionSelection, type ActorBehavior, sameIdentity, SpawnBehavior } from './action.js';
+import { type ActionIdentity, type ActionPolicy, type ActionSelection, type ActorBehavior, NO_ORDER, sameIdentity, SpawnBehavior } from './action.js';
 import { type ActorSignal } from '../combat/signal.js';
 import { type Impact } from '../combat/impact.js';
 import { type GameSound, Strength } from '../sounds/game-sound.js';
@@ -561,10 +561,10 @@ export abstract class Actor extends ActorEngine {
         : ActorDirection.Left;
   }
 
-  /** Whether the partner is still doing the action this one was partnered with (no input counts as none). */
+  /** Whether the partner is still doing the action this one was partnered with (nobody asking for anything counts as none). */
   partnerCommandMatches(): boolean {
     return sameIdentity(
-      this.control.partnerIdentity ?? { kind: 'input', buttons: new Set() },
+      this.control.partnerIdentity ?? NO_ORDER,
       this.game.actors.get(partnerOf(this.state).index)?.control.lastSelection?.identity,
     );
   }

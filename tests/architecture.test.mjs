@@ -187,17 +187,11 @@ test('production functions and browser dependencies contain no CPU execution sca
   }
 });
 
-test('actors know nothing of the HUD, the lobby, the players or the session, and only the buttons of the keyboard', () => {
-  const outside = /from '(?:\.\.\/)+(?:hud\/|lobby\/|keyboard\/(?!index\.js)|session\/|game\.js)/;
+test('units know nothing of the HUD, the lobby, the players, the session or the keyboard', () => {
+  const outside = /from '(?:\.\.\/)+(?:hud\/|lobby\/|keyboard\/|session\/|game\.js)/;
 
   for (const file of files('src/units').filter((file) => file.endsWith('.ts'))) {
-    const source = readFileSync(file, 'utf8');
-
-    assert.doesNotMatch(source, outside, file);
-
-    for (const [, taken] of source.matchAll(/import (.*) from '(?:\.\.\/)+keyboard\/index\.js'/g)) {
-      assert.equal(taken, 'type { Button }', file);
-    }
+    assert.doesNotMatch(readFileSync(file, 'utf8'), outside, file);
   }
 });
 

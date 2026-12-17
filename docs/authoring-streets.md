@@ -10,6 +10,7 @@ The class [`Street`](../src/streets/street.ts) holds everything about a level: i
 
 ```ts
 import { mafioso } from '../units/enemies/mafioso.js';
+import { CombinationStrike, ForwardStrike, Sweep } from '../units/player/actions/index.js';
 import { fromRight } from './entry.js';
 import streetPicture from '../../assets/graphics/panoramas/street-1.png';
 import { Street } from './street.js';
@@ -19,7 +20,7 @@ export const firstStreet = new Street({
   nextId: 2,
   timeLimitSeconds: 160,
   enemyReach: 54,
-  strikes: { family: 'combination', sweep: true },
+  attacks: { up: CombinationStrike, forward: ForwardStrike, back: Sweep },
   panorama: streetPicture,
   marks: [
     { id: 'reinforcements', percent: 43.1 },
@@ -54,7 +55,7 @@ export const firstStreet = new Street({
 
 - **id** identifies the street; **nextId** is the whole of progression (the order 7 → 9 → 8 → 10 → 6 is data too). The displayed stage number only counts the streets played.
 - **timeLimitSeconds** is the countdown when the street is entered, a whole number of seconds from 1 to 999; the `Street` constructor throws a `RangeError` for any other.
-- **enemyReach** is how near the player must be, in world units, before the shipped enemies act. **fastMomentum** is about the player: the running-jump momentum fades faster (`GameParameters.jump.momentumDecay`). **strikes** names the player's attacks here: a `family` and whether the player may `sweep`.
+- **enemyReach** is how near the player must be, in world units, before the shipped enemies act. **fastMomentum** is about the player: the running-jump momentum fades faster (`GameParameters.jump.momentumDecay`). **attacks** are the player's attacks here, what the attack button does with a direction held: `up` and `forward`, and, where the street has them, `back` and `upForward`. Each is an action of [`src/units/player/actions`](../src/units/player/actions/index.ts), one file each, so a street can bring an attack of its own (a class that extends `Attack`). Down throws on every street, and moving is the same on all of them.
 - **marks** are the places the script names, each declared once with its percent: `arriveAt('reinforcements')`. The ids are a type the street infers from this list, so a mistyped id does not compile.
 - **panorama** is the picture, imported from its file under [`assets/graphics/panoramas`](../assets/graphics/panoramas); its width is the street's length in world columns (`street.columns`).
 - **checkpoints** are the restart points in the order the player earns them. `at` says where one lies along the street, in percent of its length like every mark (left out at the opening, which lies at 0); `timePenaltySeconds` is taken off the time limit when a stage starts there (left out: 0); `gate` says where the end gate holds the picture when it is not the street's end. A stage that starts at checkpoint _n_ plays the stretches from _n_ on; the engine earns the next restart point when a stretch ends (the last stretch earns none), so a stretch holds no call for it.
