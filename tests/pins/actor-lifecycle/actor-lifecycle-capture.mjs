@@ -1,3 +1,4 @@
+import { withRecordedSound } from '../../adapters/recorded/recorded-sound.mjs';
 import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 import { recordedJumpMomentum } from '../../adapters/recorded/jump-momentum.mjs';
 // Serves actor-lifecycle.json: the order in which actors run, suspend, resume and cancel their scripts,
@@ -73,6 +74,7 @@ function record(stage, { updates, seed, interventions = [] }) {
   const blocks = [];
   let block = [];
 
+  withRecordedSound(stage.game);
   holdButtons(stage.game, () => currentHold);
   let currentHold = 0;
 

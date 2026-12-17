@@ -54,5 +54,5 @@ export function selectorOfCue(cue) {
 
 /** The strength of each sound by its selector, as the recordings list them; silence has the theme's. */
 export function recordedPriorities(sounds) {
-  return RECORDED_CUES.map((name, selector) => sounds(selector)?.strength ?? 0);
+  return RECORDED_CUES.map((name, selector) => Math.max(0, sounds(selector)?.strength ?? 0));
 }

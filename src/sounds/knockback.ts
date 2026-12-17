@@ -2,10 +2,10 @@ import { type GameSound, Strength } from './game-sound.js';
 import { wideVibrato } from './instruments.js';
 import { instrument, notes, silent } from './notation.js';
 
-/** A blow pushes someone back. It stands with the theme, so it is never heard, as in the original. */
+/** A blow pushes someone back. */
 export const knockback: GameSound = {
   name: 'knockback',
-  strength: Strength.Theme,
+  strength: Strength.Blow,
   voices: [
     silent,
     function* lowPulse() {

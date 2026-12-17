@@ -18,7 +18,6 @@ import type { SoundOutput, SoundSystem } from './audio/index.js';
 import { Synthesizer } from './audio/synthesizer.js';
 import type { GameSound } from './sounds/game-sound.js';
 import { impact } from './sounds/impact.js';
-import { knockdown } from './sounds/knockdown.js';
 import { streetTheme } from './sounds/street-theme.js';
 import { INITIAL_POSE } from './actors/player/poses.js';
 import { Slots } from './actors/slots.js';
@@ -168,8 +167,7 @@ export class Game {
 
     this.screenText = new TextLayer(font);
     // The session's own parts: each takes only what it uses, built in dependency order.
-    // The original starts with its voices as a knockdown leaves them, which the first effect can carry on from.
-    this.audio = new Synthesizer<GameSound>(environment?.speaker ?? NO_OUTPUT, knockdown);
+    this.audio = new Synthesizer<GameSound>(environment?.speaker ?? NO_OUTPUT);
     this.audio.enqueue(streetTheme);
     this.input = new GameInput();
     this.demoPlayer = new DemoPlayer(this.randomInteger);

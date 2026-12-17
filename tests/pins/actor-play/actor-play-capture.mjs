@@ -1,3 +1,4 @@
+import { withRecordedSound } from '../../adapters/recorded/recorded-sound.mjs';
 import { ordinalOfTurn } from '../../adapters/session-probe.mjs'; // Serves actor-play.json: records actor behaviour in play as digests of entity records (via adapters/recorded-entity.mjs).
 import { createHash } from 'node:crypto';
 import { Game } from '../../../dist/game.js';
@@ -97,6 +98,7 @@ async function play(seed, onBoundary) {
   withSceneryDraws(game);
   withFrozenStageCard(game);
   withRecordedMenu(game);
+  withRecordedSound(game);
 
   try {
     await game.run();

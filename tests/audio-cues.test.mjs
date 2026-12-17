@@ -1,3 +1,4 @@
+import { withRecordedSound } from './adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -87,7 +88,7 @@ test('original half-steps retain pitch, note zero, release and modulation', asyn
     const [cue, track, step, ...originalState] = row.split('\t').map(Number);
 
     if (cue !== previous) {
-      ({ audio } = new Game());
+      ({ audio } = withRecordedSound(new Game()));
       startCue(audio, soundFor(cue));
       previous = cue;
     }

@@ -92,7 +92,6 @@ export const streetTheme: GameSound & Track = {
   // fanfareCall and the arpeggio at its last walkingLine.
   entersAfterSteps: 1160,
   pauseSteps: 15,
-  pauseRegrowsEvery: 8,
   voices: [
     function* arpeggio() {
       for (;;) {

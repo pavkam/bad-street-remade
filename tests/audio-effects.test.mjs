@@ -1,3 +1,4 @@
+import { withRecordedSound } from './adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
@@ -84,7 +85,7 @@ const sounds = await soundsOf('.');
 
 for (const [index, expected] of expectedTraces.entries()) {
   test(`sound sequence ${index + 1} keeps its voice, tone and silence for 64 ticks`, () => {
-    const game = new Game();
+    const game = withRecordedSound(new Game());
 
     startCue(game.audio, sounds(index + 1), undefined);
     const hash = createHash('sha256');

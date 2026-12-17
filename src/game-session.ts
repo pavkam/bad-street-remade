@@ -37,7 +37,7 @@ export type SessionMode =
 /** What a session needs of the game: its streets, and the sound of an extra life. */
 interface GameSessionContext {
   readonly streets: readonly Street[];
-  readonly audio: Pick<SoundSystem<GameSound>, 'playEffect'>;
+  readonly audio: Pick<SoundSystem<GameSound>, 'playing' | 'playEffect'>;
 }
 
 export abstract class GameSession {
@@ -224,8 +224,10 @@ export abstract class GameSession {
     const bonusLife = this.active.award(points);
 
     if (bonusLife) {
-      // It plays over any sound. A second life while it plays, or just after it, does not start it again.
-      this.game.audio.playEffect(extraLife, { restart: false });
+      // It plays over any sound but itself: a second life while it plays does not start it again.
+      if (this.game.audio.playing !== extraLife) {
+        this.game.audio.playEffect(extraLife);
+      }
     }
 
     return bonusLife;

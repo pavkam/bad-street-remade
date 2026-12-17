@@ -2,10 +2,10 @@ import { type GameSound, Strength } from './game-sound.js';
 import { fallingSlide } from './instruments.js';
 import { notes } from './notation.js';
 
-/** The player punches. It stands with the theme, so it is never heard, as in the original. */
+/** The player punches. */
 export const punch: GameSound = {
   name: 'punch',
-  strength: Strength.Theme,
+  strength: Strength.Blow,
   voices: [
     function* descendingFifth() {
       yield fallingSlide;
