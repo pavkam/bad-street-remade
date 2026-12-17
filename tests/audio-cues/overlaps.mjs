@@ -1,5 +1,6 @@
 import { withRecordedSound } from '../adapters/recorded/recorded-sound.mjs';
 import { soundsOf, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
+import { priorityOf } from '../adapters/recorded/cue-numbers.mjs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -44,7 +45,7 @@ export async function captureOverlaps(root) {
         }
 
         if (tick === 17 || tick === 69) {
-          actor.sound(soundFor(lead));
+          actor.sound(soundFor(lead), priorityOf(soundFor(lead)), 'a recorded request');
         }
 
         if (tick === 19 || tick === 90) {

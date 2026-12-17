@@ -1,3 +1,4 @@
+import { nameOfSound } from './adapters/recorded/cue-numbers.mjs';
 import { withRecordedSound } from './adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -37,7 +38,7 @@ function play(stage, frames, beforeFrame = () => undefined) {
     rows.push([
       stage.game.session.active.score,
       // The recorded rows name it.
-      stage.game.audio.playing?.name ?? 'silence',
+      nameOfSound(stage.game.audio.playing) ?? 'silence',
       ...[...stage.game.slots.inUse()].map((slot) => [
         slot.role,
         slot.x,

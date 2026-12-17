@@ -1,6 +1,5 @@
 import type { ActorSpawn } from './entry.js';
 import type { SoundSystem } from '../audio/index.js';
-import type { GameSound } from '../sounds/game-sound.js';
 import type { Facing } from './facing.js';
 import type { ActorSpawner } from './spawner.js';
 import type { ActorKind } from './kinds.js';
@@ -70,7 +69,7 @@ export interface ActorContext {
     'findStruck' | 'measureFarAnchor' | 'measureNearAnchor' | 'updateFloorStanding'
   >;
   /** What plays the actors' sounds (see `Actor.sound`). */
-  readonly audio: Pick<SoundSystem<GameSound>, 'playEffect' | 'stopEffect' | 'playing'>;
+  readonly audio: Pick<SoundSystem, 'play' | 'stop'>;
   /** The grannies' purse counters of the player whose turn it is. */
   readonly purse: Pick<PurseBonus, 'grow' | 'spend' | 'chanceSteps' | 'noteGrowth'>;
   /** What actors read of the game being played, and award for what they score. */

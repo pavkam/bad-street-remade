@@ -1,39 +1,44 @@
-import { type GameSound, Strength } from './game-sound.js';
-import { heldDrone, heldGlide, highStrike, lowStrike } from './instruments.js';
-import { instrument, notes } from './notation.js';
-
-const finaleAttack = instrument({
-  transpose: -1,
-  glide: 3,
-  vibrato: { depth: 40, halfCycleSteps: 4, stepped: true, begins: 'rising' },
-});
+import { Track } from '../audio/index.js';
 
 /** The player throws whom they held. */
-export const heldStrikeFinale: GameSound = {
-  name: 'held-strike-finale',
-  strength: Strength.Finish,
-  voices: [
-    function* strikes() {
-      yield heldDrone;
-      yield* notes('G5/3 G5/2~ G4/2 G5/2~ G4/3 G5/2~ G4/3');
-      yield lowStrike;
-      yield* notes('C2/48~ C2/8');
-    },
-    function* middleFall() {
-      yield finaleAttack;
-      yield* notes('F5/1~ F2/8~');
-      yield heldGlide;
-      yield* notes('F2/8');
-      yield highStrike;
-      yield* notes('C6/48~ C6/8');
-    },
-    function* highFall() {
-      yield finaleAttack;
-      yield* notes('D5/1~ D2/8~');
-      yield heldGlide;
-      yield* notes('D2/8');
-      yield instrument();
-      yield* notes('G4/48~ G4/8');
-    },
-  ],
-};
+export const heldStrikeFinale = new Track([
+  function* (composer) {
+    composer.slide(115);
+    yield composer.G5(3);
+    yield composer.G5(2, { tied: true });
+    yield composer.G4(2);
+    yield composer.G5(2, { tied: true });
+    yield composer.G4(3);
+    yield composer.G5(2, { tied: true });
+    yield composer.G4(3);
+    composer.plain();
+    composer.vibrato({ depth: 9, halfCycleSteps: 4 });
+    yield composer.C2(48, { tied: true });
+    yield composer.C2(8);
+  },
+  function* (composer) {
+    composer.slide(3);
+    composer.vibrato({ depth: 40, halfCycleSteps: 4, stepped: true, begins: 'rising' });
+    yield composer.F4(1, { tied: true });
+    yield composer.F1(8, { tied: true });
+    composer.plain();
+    composer.slide(17);
+    yield composer.F1(8);
+    composer.slide(1);
+    composer.vibrato({ depth: 252, halfCycleSteps: 2 });
+    yield composer.C9(48, { tied: true });
+    yield composer.C9(8);
+  },
+  function* (composer) {
+    composer.slide(3);
+    composer.vibrato({ depth: 40, halfCycleSteps: 4, stepped: true, begins: 'rising' });
+    yield composer.D4(1, { tied: true });
+    yield composer.D1(8, { tied: true });
+    composer.plain();
+    composer.slide(17);
+    yield composer.D1(8);
+    composer.plain();
+    yield composer.G4(48, { tied: true });
+    yield composer.G4(8);
+  },
+]);

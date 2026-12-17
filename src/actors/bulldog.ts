@@ -1,6 +1,7 @@
 import { ActorKind } from './kinds.js';
 import { ActorSize } from './actor-size.js';
-import { bulldogAttack } from '../sounds/bulldog-attack.js';
+import { SoundPriority } from './sound-priority.js';
+import { bulldogAttack } from '../sounds/index.js';
 import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence, Starts } from './actor.js';
 import { CombatantActor } from './combatant.js';
@@ -150,7 +151,7 @@ class BulldogActor extends CombatantActor {
     const barks = this.countedPasses(BARKS);
 
     do {
-      this.sound(bulldogAttack);
+      this.sound(bulldogAttack, SoundPriority.bark, 'the bulldog barks');
       yield this.presentFrame(step(poses.SitUpright, { hold: 3, stop: true }));
       yield this.presentFrame(step(poses.Bark, { hold: 3 }));
     } while (barks.another());
