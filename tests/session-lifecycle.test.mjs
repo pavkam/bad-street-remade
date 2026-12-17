@@ -2,7 +2,6 @@ import { completionOfByte } from './adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs';
-import { afterDeparture } from './pins/time-bonus/time-bonus-departures.mjs';
 import { nameTilesOf, scoreOf, setProgress, setScore } from './adapters/session-probe.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { IDLE_FRAMES_BEFORE_DEMO } from '../dist/lobby/menu.js';
@@ -139,9 +138,7 @@ for (const cause of ['countdown', 'death', 'key']) {
   });
 }
 
-for (const recorded of bonusCases) {
-  const bonus = afterDeparture(recorded);
-
+for (const bonus of bonusCases) {
   test(`player ${bonus.player} enters street 2 with ${bonus.finalScore} points and ${bonus.finalLives} lives after the time bonus`, async () => {
     let frames = 0;
 

@@ -1,16 +1,9 @@
-import { completionOfByte } from '../../adapters/stage-completion.mjs';
-import { hitResponseOf } from '../../adapters/recorded/dos-hit-response.mjs';
-import { withSceneryDraws } from '../../adapters/recorded/dos-scenery-draws.mjs';
-import { withFrozenStageCard } from '../../adapters/recorded/frozen-stage-card.mjs';
-import { withPaddedNumbers } from '../../adapters/recorded/text-cells.mjs';
-// Serves present-frames.json: the frames presented and the sounds requested per scenario.
+// Serves present-frames.json: the pictures presented per scenario, drawn from stand-in artwork.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { Game } from '../../../dist/game/game.js';
 import { BrowserKeyboard } from '../../../dist/keyboard/browser-keyboard.js';
-import { setProgress, setScore } from '../../adapters/session-probe.mjs';
 import { STAND_IN_ARTWORK, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
-import { withRecordedMenu } from '../../adapters/recorded/recorded-menu.mjs';
 
 const PRESENT_BUDGET = 9000;
 
@@ -82,11 +75,6 @@ export async function capture(script) {
     },
   );
 
-  withSceneryDraws(game);
-  withFrozenStageCard(game);
-  withPaddedNumbers(game);
-  withRecordedMenu(game);
-
   await assert.rejects(game.run(), (error) => error === stop);
 
   return { presents: hashes.length, hashes };
@@ -149,7 +137,7 @@ function walkAndFight(game, frame) {
 
 const startStage = (name, game) => {
   if (name === 'menu.ready') {
-    tap(game, 'Digit4', '4');
+    tap(game, 'Digit3', '3');
   }
 };
 
@@ -161,8 +149,8 @@ export const createScenarios = () => ({
       context.stop();
     }
   },
-  // Stage, player and device selections redraw the menu text.
-  menu: menuKeys(['1', '2', '3', '2', '1', '3', '1']),
+  // Stage and player selections redraw the menu text.
+  menu: menuKeys(['1', '2', '2', '1', '1']),
   // The stage card, 40-column prefill, entry scroll and fighting the opening street.
   streetOne: (name, game, context) => {
     startStage(name, game);
@@ -178,7 +166,7 @@ export const createScenarios = () => ({
   // A different street, chosen at the menu.
   streetThree: (name, game, context) => {
     if (name === 'menu.ready') {
-      tap(game, context.menus <= 2 ? 'Digit1' : 'Digit4', context.menus <= 2 ? '1' : '4');
+      tap(game, context.menus <= 2 ? 'Digit1' : 'Digit3', context.menus <= 2 ? '1' : '3');
     }
 
     if (name === 'stage.frame.after') {
@@ -197,7 +185,8 @@ export const createScenarios = () => ({
       Object.assign(game.session.active, {
         streetId: 5,
         stageNumber: 5,
-        ...completionOfByte(250),
+        stage: 'held',
+        clearDelayLeft: 0,
       });
     }
 
@@ -217,7 +206,7 @@ export const createScenarios = () => ({
       walkAndFight(game, context.frame);
 
       if (context.frame === 12 || context.frame === 20) {
-        hitResponseOf(game).request(5);
+        game.response.requestShake();
       }
 
       if (context.frame >= 32) {
@@ -231,9 +220,10 @@ export const createScenarios = () => ({
 
     if (name === 'stage.frame.after' && context.frame === 5) {
       Object.assign(game.session.active, {
-        ...completionOfByte(0),
+        stage: 'clearing',
+        clearDelayLeft: 0,
+        earnsTimeBonus: true,
       });
-      setProgress(game.session.active, 1);
     }
 
     if (name === 'stage.enter' && context.stages === 2) {
@@ -252,7 +242,7 @@ export const createScenarios = () => ({
         const components = game;
 
         components.session.active.lives = 1;
-        setScore(components.session.active, 0x12_3456);
+        components.session.active.score = 123_456;
         components.slots.player.health = 0;
       }
 

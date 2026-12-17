@@ -5,12 +5,20 @@ import { GameParameters } from '../dist/parameters.js';
 import { OnePlayerSession } from '../dist/session/one-player-session.js';
 import { Player } from '../dist/session/player.js';
 import { addPacked, packedFromPoints, timeBonusPacked } from './adapters/bcd-score.mjs';
-import { departures } from './pins/time-bonus/time-bonus-departures.mjs';
 
 // The score is a plain number. The original added it as three packed decimal bytes with a decimal
 // adjust; that arithmetic is kept in tests/adapters/bcd-score.mjs and these tests prove that the
 // plain number gives the same results, for every score and every award, except in the one corner
 // that the lead and Alex approved to change (task #734, 2026-12-16; departures, below).
+
+// The corner (task #734, approved 2026-12-16): the original handed player two's tens addition the tile
+// index of the cell left of the lives bar (109), adding 7,300 points; the game adds 5,000 for both players.
+/** Player, lives and score before, seconds left, the original's final score, the game's. */
+export const departures = [
+  { player: 2, lives: 2, score: 49_999, seconds: 1, dos: 57_304, now: 55_004, finalLives: 5 },
+  { player: 2, lives: 4, score: 99_999, seconds: 1, dos: 107_304, now: 105_004, finalLives: 5 },
+  { player: 2, lives: 0, score: 100_000, seconds: 0, dos: 114_600, now: 110_000, finalLives: 4 },
+];
 
 const SCORES = 1_000_000;
 const scorer = new Player({ lives: 5, streetId: 1, stageNumber: 1 });

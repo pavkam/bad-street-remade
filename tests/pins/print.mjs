@@ -16,7 +16,7 @@ const pins = {
   'entity-residue': ['captureEntityResidue', 'before the entity byte idioms were retyped'],
   geometry: ['captureGeometry', 'before geometry was restated in game units'],
   'props-play': ['captureProps', 'the thrown objects before they were one class each (948b6ea)'],
-  'ui-residue': ['captureUiResidue', 'the unmodified code before the operands were named'],
+  'ui-residue': ['captureUiResidue', "the game's own baseline"],
 };
 const [name, label] = process.argv.slice(2);
 const pin = pins[name ?? ''];
