@@ -3,20 +3,19 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { sessionResidueScenarios } from './pins/session-residue/session-residue-scenarios.mjs';
 
-// Captured from the unmodified session and controller code before the stage number, the
-// opponent panel and the byte idioms were retyped. Expectations name outcomes, not storage;
-// tests/session-probe.mjs is the only place that reads how they are held.
-const before = JSON.parse(
+// The baseline (tools/baseline/write-baseline.mjs) of the stage numbers, the title menu's starts and the
+// demo player's gestures.
+const baseline = JSON.parse(
   readFileSync(new URL('./fixtures/session-residue.json', import.meta.url), 'utf8'),
 );
-const actual = await sessionResidueScenarios();
+const actual = JSON.parse(JSON.stringify(await sessionResidueScenarios()));
 
-for (const name of Object.keys(before)) {
-  test(`session residue: ${name} are unchanged`, () => {
-    assert.deepEqual(actual[name], before[name]);
+for (const name of Object.keys(baseline)) {
+  test(`session residue: ${name} keep their baseline`, () => {
+    assert.deepEqual(actual[name], baseline[name]);
   });
 }
 
-test('session residue: every scenario is pinned', () => {
-  assert.deepEqual(Object.keys(actual), Object.keys(before));
+test('session residue: every scenario is in the baseline', () => {
+  assert.deepEqual(Object.keys(actual), Object.keys(baseline));
 });

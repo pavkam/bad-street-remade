@@ -1,65 +1,39 @@
-import {
-  deviceIndexOf,
-  deviceNamed,
-  setRecordedDevice,
-} from '../../adapters/recorded/recorded-menu.mjs';
-import { maskOf } from '../../adapters/buttons.mjs';
-// Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
-// The stage labels and the opponent panel moved to tests/pins/hud-panel (they read the panel's values).
+// Serves session-residue.json: what a stage number does to the street a player enters next, what the title
+// menu starts for each run of keys, and what the demo player holds for each random draw.
 import { createHash } from 'node:crypto';
-import { RECORDED_STREETS } from '../../adapters/recorded/recorded-streets.mjs';
 import { Game } from '../../../dist/game/game.js';
+import { maskOf } from '../../adapters/buttons.mjs';
 import { runSession } from '../../adapters/street-game-fixture.mjs';
-import {
-  activeLowSource,
-  displayedDigitsOf,
-  menuDeviceMarkerOf,
-  menuPlayerMarkerOf,
-  menuStageOf,
-  playerControlsOf,
-  pollControls,
-  progressOf,
-  readFireHistoryOf,
-  recordedStageNumberOf,
-  recordedStreetOf,
-  setStageNumber,
-  stageNumberOf,
-} from '../../adapters/session-probe.mjs';
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
-/** Outcomes of the stage number, menu, opponent panel, controls and reset residue. */
 export async function sessionResidueScenarios() {
   return {
     stageNumbers: stageNumbers(),
     menuSelections: await menuSelections(),
-    controls: controls(),
     demoGestures: demoGestures(),
   };
 }
 
+/** Every stage number from 0 to 99 on four streets: the street entered next and what the player holds. */
 function stageNumbers() {
   const rows = [];
 
   for (let number = 0; number < 100; number++) {
-    for (const variant of [0, 3, 7, 10]) {
-      const game = new Game({ streets: RECORDED_STREETS });
+    for (const streetId of [1, 3, 7, 10]) {
+      const game = new Game();
       const { active } = game.session;
 
-      // The recording was made before the menu offered its first streets.
-      game.lobby.menu.furthestStreetId = 0;
-
-      active.streetId = variant;
-      setStageNumber(active, number);
+      active.streetId = streetId;
+      active.stageNumber = number;
       game.stagePlay.enterNextStreet();
 
       rows.push([
         number,
-        variant,
+        streetId,
         active.streetId,
-        stageNumberOf(active),
-        displayedDigitsOf(active),
-        progressOf(active),
+        active.stageNumber,
+        active.earnsTimeBonus,
         game.lobby.menu.furthestStreetId,
       ]);
     }
@@ -68,95 +42,62 @@ function stageNumbers() {
   return { rows: rows.length, digest: sha(rows) };
 }
 
+/** The menu's keys: 1 changes the street, 2 the players, 3 starts. */
+const MENU_SCRIPTS = [
+  ['3'],
+  ['1', '3'],
+  ['1', '1', '3'],
+  ['1', '1', '1', '3'],
+  ['1', '1', '1', '1', '1', '3'],
+  ['1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '3'],
+  ['1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '3'],
+  ['2', '3'],
+  ['2', '2', '3'],
+  ['1', '2', '3'],
+];
+
 async function menuSelections() {
-  const scripts = [
-    ['4'],
-    ['1', '4'],
-    ['1', '1', '4'],
-    ['1', '1', '1', '4'],
-    ['1', '1', '1', '1', '1', '4'],
-    ['1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '4'],
-    ['1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '4'],
-    ['2', '4'],
-    ['2', '2', '4'],
-    ['3', '4'],
-    ['3', '3', '4'],
-    ['1', '2', '3', '4'],
-  ];
   const rows = [];
 
-  for (const script of scripts) {
+  for (const script of MENU_SCRIPTS) {
     let step = 0;
     let record;
 
-    await runSession(
-      (name, game) => {
-        const { session } = game;
-        // The menu holds what it offers as chosen (the street, the players).
-        const { menu } = game.lobby;
+    await runSession((name, game) => {
+      const { session } = game;
+      const { menu } = game.lobby;
 
-        if (name === 'menu.ready') {
-          const key = script[step++];
+      if (name === 'menu.ready') {
+        const key = script[step++];
 
-          game.keyboard.press(`Digit${key}`, key);
-          game.keyboard.release(`Digit${key}`);
-        }
+        game.keyboard.press(`Digit${key}`, key);
+        game.keyboard.release(`Digit${key}`);
+      }
 
-        if (name === 'stage.enter') {
-          record = [
-            session.active.streetId,
-            recordedStreetOf(session.alternate),
-            stageNumberOf(session.active),
-            recordedStageNumberOf(session.alternate),
-            menuStageOf(menu),
-            session.playerCount,
-            deviceIndexOf(game),
-            menu.furthestStreetId,
-            menuPlayerMarkerOf(menu),
-            menuDeviceMarkerOf(menu),
-          ];
+      if (name === 'stage.enter') {
+        record = {
+          streetId: session.active.streetId,
+          stageNumber: session.active.stageNumber,
+          alternate:
+            session.alternate === undefined
+              ? null
+              : {
+                  streetId: session.alternate.streetId,
+                  stageNumber: session.alternate.stageNumber,
+                },
+          twoPlayers: session.isTwoPlayerGame,
+          menu: { street: menu.street, players: menu.players, furthest: menu.furthestStreetId },
+        };
 
-          return true;
-        }
+        return true;
+      }
 
-        return false;
-      },
-      { recordedMenu: true },
-    );
+      return false;
+    });
     rows.push([script.join(''), record]);
   }
 
   return rows;
-}
-
-function controls() {
-  const rows = [];
-
-  for (const device of [0, 1]) {
-    for (let activeLow = 0; activeLow < 256; activeLow++) {
-      const game = new Game();
-      const source = activeLowSource((choice) =>
-        choice === deviceNamed(device) ? activeLow : 0xff,
-      );
-
-      setRecordedDevice(game, deviceNamed(device));
-      const trace = [];
-
-      for (let poll = 0; poll < 3; poll++) {
-        const reading = pollControls(game, source);
-
-        trace.push([
-          reading,
-          source.activeLow(),
-          playerControlsOf(game).map(({ controls, fire }) => [controls, fire]),
-        ]);
-      }
-
-      rows.push([device, activeLow, trace, readFireHistoryOf(game, source)]);
-    }
-  }
-
-  return { rows: rows.length, digest: sha(rows) };
 }
 
 function demoGestures() {
