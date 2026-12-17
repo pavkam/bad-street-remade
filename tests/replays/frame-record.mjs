@@ -138,3 +138,8 @@ export function compared({ renders, intervals, holds }) {
     holds: holds?.map(holdWithoutPicture),
   };
 }
+
+/** What a baseline holds of a case to compare with `compared(played)`: it was stored without pictures. */
+export function baselineOf({ renders, intervals, holds }) {
+  return { renders, intervals, holds };
+}

@@ -7,7 +7,6 @@ import { ButtonSet } from '../dist/actors/controls.js';
 import { maskOf } from './adapters/buttons.mjs';
 import { pendingKeys } from './adapters/engine-views.mjs';
 import { keyboardSteps, scanCodes } from './replays/keyboard-cases.mjs';
-import { RECORDED_HALF } from './graphics.mjs';
 
 // The original's key poll routine (tools/reference/record-keyboard.mjs, run at the title menu on the original's
 // own code) answered each poll step of keyboardSteps() with the key delivered, the controls byte (active
@@ -94,10 +93,10 @@ test("keyboard polls and hotkeys are the original's, for every press a page can 
   const answers = play();
   const compared = answers.filter((answer) => answer !== undefined);
 
-  assert.equal(answers.length, fixture[RECORDED_HALF].length);
+  assert.equal(answers.length, fixture.length);
   assert.ok(compared.length > 160, String(compared.length));
   assert.deepEqual(
     compared,
-    fixture[RECORDED_HALF].filter((_, index) => answers[index] !== undefined),
+    fixture.filter((_, index) => answers[index] !== undefined),
   );
 });

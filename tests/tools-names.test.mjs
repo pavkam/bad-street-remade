@@ -56,7 +56,7 @@ const PATH_LITERAL =
 test('the scripts are found', () => {
   assert.ok(scripts.length > 40, `${scripts.length} scripts`);
   assert.ok(scripts.includes('tools/artwork/street-strips.mjs'));
-  assert.ok(scripts.includes('tests/replays/original-camera.mjs'));
+  assert.ok(scripts.includes('tests/replays/camera-suite.mjs'));
 });
 
 test('every tool and replay script parses', () => {

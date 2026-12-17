@@ -9,12 +9,7 @@ import test from 'node:test';
 // authoring input or generated output; only tools/reference and the tag-based camera tool, which
 // "npm run verify:reference" drives, may touch the originals.
 const SHIPPED_ROOTS = ['assets/', 'src/', 'tests/', 'tools/', 'dist/', 'docs/'];
-const ORIGINAL_ONLY = [
-  'tools/reference/',
-  'tools/artwork/verify-',
-  'tools/artwork/original-',
-  'tests/replays/original-camera.mjs',
-];
+const ORIGINAL_ONLY = ['tools/reference/', 'tools/artwork/verify-', 'tools/artwork/original-'];
 // Pure pixel hashing the replays share with the reference tools; it reads no file.
 const PURE_REFERENCE_HELPERS = ['tests/replays/projection.mjs'];
 const IMPORT = /(?:from|import\()\s*['"](\.{1,2}\/[^'"]+)['"]/g;
