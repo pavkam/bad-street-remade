@@ -56,13 +56,14 @@ interface KindDeclaration<Poses extends string, Hits extends string> {
   readonly actor: (parts: EnemyParts<Poses, Hits>) => ActorClass;
 }
 
-/** An enemy: where it comes in from, with what, and what it brings besides. */
-interface EnemyDeclaration<Poses extends string, Hits extends string> extends KindDeclaration<
-  Poses,
-  Hits
-> {
-  /** The edges of the street it comes in from; `start` is a place a game puts it (the player). */
-  readonly enters: Readonly<Partial<Record<EntrySide | 'start', Entrance>>>;
+/** A unit that enters by itself: from where, with what, and what it brings besides. */
+interface UnitDeclaration<
+  Poses extends string,
+  Hits extends string,
+  From extends EntrySide | 'start',
+> extends KindDeclaration<Poses, Hits> {
+  /** The edges of the street it comes in from; `start` is the place a game puts it (the player). */
+  readonly enters: Readonly<Partial<Record<From, Entrance>>>;
   /** The kinds it makes while it fights: the blade it swings, the purse it throws. */
   readonly companions?: readonly Companion[];
 }
@@ -74,14 +75,17 @@ interface Companion {
   build(pictures?: Readonly<Record<string, Bitmap>>): Built;
 }
 
-/** An enemy as the game uses it. */
-export interface DeclaredEnemy {
+/** A unit as the game uses it. */
+export interface DeclaredUnit {
   readonly name: string;
   /** How a street lets it in. */
   readonly cast: EnemyCast;
   /** The family to add to a game, with the pictures of its folder. */
   family(pictures?: Readonly<Record<string, Bitmap>>): ActorFamily;
 }
+
+/** An enemy as a street and a game use it. */
+export type DeclaredEnemy = DeclaredUnit;
 
 /** What one kind adds to a family. */
 interface Built {
@@ -94,7 +98,7 @@ function entryOf(side: EntrySide | 'start', entrance: Entrance): EntryPosition {
   const entry = entrance.entry ?? (side === 'start' ? undefined : EDGES[side]);
 
   if (entry === undefined) {
-    throw new RangeError('An enemy that starts where a game puts it states its entry');
+    throw new RangeError('A unit that starts where a game puts it states its entry');
   }
 
   return entry;
@@ -172,10 +176,17 @@ export function companion<const Poses extends string, const Hits extends string 
   };
 }
 
-/** The enemy of `declaration`. A name that is not one of its poses or hits does not compile. */
+/** The enemy of `declaration`: it comes in from an edge of the street. */
 export function enemy<const Poses extends string, const Hits extends string = never>(
-  declaration: EnemyDeclaration<Poses, Hits>,
+  declaration: UnitDeclaration<Poses, Hits, EntrySide>,
 ): DeclaredEnemy {
+  return unit(declaration);
+}
+
+/** The unit of `declaration`. A name that is not one of its poses or hits does not compile. */
+export function unit<const Poses extends string, const Hits extends string = never>(
+  declaration: UnitDeclaration<Poses, Hits, EntrySide | 'start'>,
+): DeclaredUnit {
   const { name, companions = [] } = declaration;
   const entrances = Object.entries(declaration.enters) as [EntrySide | 'start', Entrance][];
   const edges = entrances.filter(([side]) => side !== 'start') as [EntrySide, Entrance][];

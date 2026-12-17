@@ -1,0 +1,39 @@
+import { knockback } from '../../../sounds/knockback.js';
+import { ActorSignal } from '../../../combat/signal.js';
+import { InteractionId } from '../../../combat/hits.js';
+import { Interruption } from '../../state.js';
+import type { ActorSequence } from '../../actor.js';
+import { sheet } from '../poses.js';
+import { Attack } from './attack.js';
+
+const { poses } = sheet;
+
+/** How far the sweep crouches back before it slides forward again. */
+const SWEEP_SHIFT = 42;
+
+/** Crouches back, slides forward into a low kick, then recovers. */
+export class Sweep extends Attack {
+  override *perform(): ActorSequence {
+    this.player.broadcast(ActorSignal.ThrowRelease);
+    yield this.show(poses.SweepGuard, { hold: 2 });
+    this.player.setInterruption(Interruption.ByNothing);
+    this.player.nudge(-SWEEP_SHIFT);
+    yield this.show(poses.GuardBent, { hold: 2 });
+    this.player.nudge(SWEEP_SHIFT);
+    this.player.setInterruption(Interruption.ByAnything);
+    yield this.show(poses.SweepTurn, { hold: 2 });
+    yield this.show(poses.SideKick);
+
+    if (this.player.strike({ definition: InteractionId.Upper, contactAhead: 44 })) {
+      this.player.sound(knockback);
+    }
+
+    yield this.show(poses.SideKick, { hold: 3 });
+
+    do {
+      yield this.show(poses.Ready);
+    } while (this.player.commandUnchanged());
+
+    yield* this.settle();
+  }
+}

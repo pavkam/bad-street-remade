@@ -48,19 +48,30 @@ export function holdButtons(game, read) {
   held.set(game, read);
 }
 
-/** An action identity as the pins recorded it: an input identity holds the byte, not the set. */
+/** The byte behind an order of the player, whose name is that of the buttons that gave it (player-orders.ts). */
+export function maskOfOrder(name) {
+  return name === 'none' ? 0 : maskOf(name.split('+'));
+}
+
+/** An action identity as the pins recorded it: an order of the player was the byte of the buttons held. */
 export function recordedIdentity(identity) {
-  return identity?.kind === 'input' ? { ...identity, buttons: maskOf(identity.buttons) } : identity;
+  return identity?.kind === 'order'
+    ? { kind: 'input', buttons: maskOfOrder(identity.name) }
+    : identity;
 }
 
 /**
- * A value with every set of buttons in it (inside arrays and plain objects) replaced by its byte, as the pins
- * recorded them. A value holding none is returned as it is, so objects the trace compares by identity
+ * A value with every set of buttons and every order in it (inside arrays and plain objects) replaced by its
+ * byte, as the pins recorded them. A value holding none is returned as it is, so objects the trace compares by identity
  * (a pose, a frame, an artwork variant) stay the same objects.
  */
 export function buttonsAsBytes(value, seen = new Set()) {
   if (value instanceof Set) {
     return maskOf(value);
+  }
+
+  if (value?.kind === 'order') {
+    return recordedIdentity(value);
   }
 
   const plain =

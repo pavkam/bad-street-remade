@@ -3,7 +3,7 @@ import { SHIPPED_PICTURES } from '../shipped-panoramas.mjs';
 
 // The street definitions as they were recorded: the stage's enemy reach was a count of pixels, and
 // is now a distance in world units; the street picked its background by the number of a layout,
-// which is now the street naming its picture. The player's strikes were a table in the
+// which is now the street naming its picture. The player's attacks were a table in the
 // player by street number; they are now the street's own and were not part of the record.
 const UNITS_PER_PIXEL = 2;
 const LAYOUT_PICTURES = [
@@ -29,7 +29,7 @@ export const STARTUP_STREET = Object.assign(Object.create(Street.prototype), {
   timeLimitSeconds: 0,
   enemyReach: 0,
   fastMomentum: false,
-  strikes: undefined,
+  attacks: undefined,
   panorama: SHIPPED_PICTURES.get('street-1'),
   checkpoints: [{ *play() {} }],
 });
@@ -37,7 +37,7 @@ export const STARTUP_STREET = Object.assign(Object.create(Street.prototype), {
 export const RECORDED_STREETS = [STARTUP_STREET, ...SHIPPED_STREETS];
 
 export function recordedStreet({ panorama, ...definition }) {
-  delete definition.strikes;
+  delete definition.attacks;
   delete definition.checkpoints;
 
   return {

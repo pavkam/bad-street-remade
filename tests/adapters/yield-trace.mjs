@@ -3,7 +3,11 @@ import { selectorOfCue } from './recorded/cue-numbers.mjs';
 import { lastHeightPhase } from './recorded/last-height-phase.mjs';
 import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
 import { recordedAuthoring } from './recorded/recorded-authoring.mjs';
-import { buttonsAsBytes, recordedIdentity as buttonsRecordedIdentity } from './buttons.mjs';
+import {
+  buttonsAsBytes,
+  maskOfOrder,
+  recordedIdentity as buttonsRecordedIdentity,
+} from './buttons.mjs';
 import { recordedInteractionFar } from './recorded/recorded-interaction.mjs';
 import { createHash } from 'node:crypto';
 import { recordedPoseName } from './recorded/pose-order.mjs';
@@ -24,9 +28,7 @@ import { recordedSelectorOf } from './recorded/recorded-poses.mjs';
 import { kindNumber, recordedNames, roleByte, SpawnPreset } from './recorded/kind-numbers.mjs';
 import { ActorKind } from '../../dist/units/kinds.js';
 import { STRIDE } from '../../dist/units/enemies/walks.js';
-import * as attackMoves from '../../dist/units/player/attacks.js';
-import * as movementMoves from '../../dist/units/player/movement.js';
-import * as reactionMoves from '../../dist/units/player/reactions.js';
+import { Idle } from '../../dist/units/player/actions/index.js';
 import { Game } from '../../dist/game.js';
 import { Interruption } from '../../dist/units/state.js';
 
@@ -129,32 +131,36 @@ const RECORDED_NAMES = {
   requestBlowResponse: 'shortenRendererResponse',
   // The pins recorded the draw against its threshold: `randomAtLeast(200 - 2 * percent)`.
   chance: 'randomAtLeast',
+  obey: 'inputSelection',
 };
 
 /**
- * The pins saw a player's move chosen by name (attackMove('sweep'), movementMove('idle'),
- * reactionMove('heavyKnockdown')); the player now binds the function itself (bound(sweep)).
+ * The pins saw the player choose a move himself: movementMove('idle'), then movementChoice with the
+ * directions held, then the selection, and inputSelection around it all. The game chooses now and he is
+ * handed the order, so these calls are told from it. No scenario holds a button when he asks, so the
+ * one order they can meet is to stand.
  */
-function recordedMoveChoice(move) {
-  for (const [name, functions] of [
-    ['attackMove', attackMoves],
-    ['movementMove', movementMoves],
-    ['reactionMove', reactionMoves],
-  ]) {
-    if (functions[move.name] === move) {
-      return { name, args: [move.name] };
-    }
+function recordedStand(action) {
+  if (action !== Idle) {
+    throw new Error(`The player was asked for ${action.name}: no scenario holds a button`);
   }
 
-  throw new Error(`bound() was given ${move.name}, which is no move of the player`);
+  const directions = { up: false, down: false, left: false, right: false };
+
+  return [
+    ['movementMove', JSON.stringify(['idle']), 'undefined'],
+    ['movementChoice', JSON.stringify([directions]), 'undefined'],
+  ];
 }
 
 /**
  * The pins ran the player's movement and reaction moves on the actor itself, not on the traced copy,
- * so what those moves call was not recorded (the attack moves, and what the scenario names, were).
- * They are functions of the actor now; their calls are told by the file they come from.
+ * so what those moves call was not recorded (the attack moves, and what the scenario names, were). How
+ * an attack ends and whether its order still stands were movement moves then. Their calls are told by
+ * the file and the method they come from.
  */
-const UNRECORDED_CALLERS = /player\/(movement|reactions)\.js/;
+const UNRECORDED_CALLERS =
+  /player\/(reactions\/|actions\/(idle|crouch|land|walk|jump)\.js)|\.(settle|stillAsked|targetIs) \(/;
 
 const PLUMBING = new Set(['stop', 'start', 'createAnimation', 'replaceBehavior', 'transition']);
 
@@ -326,10 +332,13 @@ export function traceBehavior({
         return value.apply(receiver, args);
       }
 
-      const call =
-        name === 'bound'
-          ? recordedMoveChoice(args[0])
-          : { name: RECORDED_NAMES[name] ?? name, args };
+      if (name === 'bound') {
+        log.push(...recordedStand(args[0]));
+
+        return value.apply(receiver, args);
+      }
+
+      const call = { name: RECORDED_NAMES[name] ?? name, args };
       const recordedName = call.name;
       const queue = queues[recordedName];
       const kind = actor.game.roles[actor.state.role].sheet;
@@ -454,6 +463,11 @@ function recordedArguments(name, args, startArtwork) {
   // An action was read from the control source: an object of functions, so only its braces were recorded.
   if (name === 'readSelection') {
     return [{}];
+  }
+
+  if (name === 'obey') {
+    // The order was a choice of his own among the buttons held.
+    return args.map(({ identity }) => identity.buttons ?? maskOfOrder(identity.name));
   }
 
   if (name === 'face') {

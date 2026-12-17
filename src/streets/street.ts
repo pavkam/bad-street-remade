@@ -10,18 +10,20 @@ import type { Cast } from '../units/cast.js';
 import { type ActorSpawn, castEntry, type EnemyCast, type EntrySide } from './entry.js';
 import { SpawnBehavior } from '../units/action.js';
 import type { PanoramaPicture, StreetScenery } from '../rendering/panorama.js';
+import type { ActionClass } from '../units/player/actions/index.js';
 import { Screen } from '../rendering/screen.js';
 
 export type ScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';
 
-/** The strikes of a stage: the attack and the forward-plus-attack of a family of the player's moves. */
-export type StrikeFamily = 'combination' | 'repeated' | 'rising' | 'heldLinked' | 'jumpKick';
-
-/** What the player's attack buttons do on a street. */
-export interface StreetStrikes {
-  readonly family: StrikeFamily;
-  /** Whether the street lets the player sweep (the attack button with left held). */
-  readonly sweep: boolean;
+/**
+ * The player's attacks on a street: what the attack button does with a direction held. Forward is the way
+ * he faces. Down throws on every street, and a direction a street leaves out has no attack: he stands.
+ */
+export interface StreetAttacks {
+  readonly up: ActionClass;
+  readonly forward: ActionClass;
+  readonly back?: ActionClass;
+  readonly upForward?: ActionClass;
 }
 
 /**
@@ -61,8 +63,8 @@ export interface StreetSpec<Mark extends string = string> {
    * 3 an update instead of 2), so a running jump carries less far. It does not touch enemies.
    */
   readonly fastMomentum?: boolean;
-  /** The strikes the player has here. */
-  readonly strikes: StreetStrikes;
+  /** The attacks the player has here. */
+  readonly attacks: StreetAttacks;
   /** The picture it draws (a file under assets/graphics/panoramas, imported); its width is the street's length. */
   readonly panorama: PanoramaPicture;
   /**
@@ -85,7 +87,7 @@ const LONGEST_TIME_LIMIT_SECONDS = 10 ** CLOCK_DIGITS - 1;
 
 /**
  * A street: everything about a level in one value. Its picture, its parameters (time limit, enemy
- * reach, momentum, strikes), its progression (`nextId`) and its script, the restart points that each
+ * reach, momentum, the player's attacks), its progression (`nextId`) and its script, the restart points that each
  * hold what happens from there to the next. The constructor throws a RangeError for a street whose
  * time limit the clock cannot count, the panel cannot show, or a restart point's penalty uses up.
  */
@@ -95,7 +97,7 @@ export class Street<const Mark extends string = string> {
   readonly timeLimitSeconds: number;
   readonly enemyReach: number;
   readonly fastMomentum?: boolean;
-  readonly strikes: StreetStrikes;
+  readonly attacks: StreetAttacks;
   readonly panorama: PanoramaPicture;
   readonly checkpoints: readonly Checkpoint<Mark>[];
   readonly marks: readonly StreetMark<Mark>[];
@@ -129,7 +131,7 @@ export class Street<const Mark extends string = string> {
     this.nextId = spec.nextId;
     this.timeLimitSeconds = timeLimitSeconds;
     this.enemyReach = spec.enemyReach;
-    this.strikes = spec.strikes;
+    this.attacks = spec.attacks;
     this.panorama = spec.panorama;
     this.checkpoints = spec.checkpoints;
     this.marks = spec.marks ?? [];

@@ -1,3 +1,4 @@
+import { ExtendedStrike, HeldLinkedStrike, Sweep } from '../units/player/actions/index.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { fatty } from '../units/enemies/fatty.js';
 import { gorilla } from '../units/enemies/gorilla.js';
@@ -17,7 +18,7 @@ export const fourthStreet = new Street({
   nextId: 5,
   timeLimitSeconds: 150,
   enemyReach: 64,
-  strikes: { family: 'heldLinked', sweep: true },
+  attacks: { up: HeldLinkedStrike, forward: ExtendedStrike, back: Sweep },
   panorama: streetPicture,
   marks: [
     { id: 'granny-and-gorilla', percent: 21.19 },

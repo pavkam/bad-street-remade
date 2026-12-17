@@ -13,7 +13,9 @@ import type { Button, Keyboard } from './keyboard/index.js';
 import { Cast } from './units/cast.js';
 import { checkDrawable, checkFamilies } from './units/family-checks.js';
 import type { ActorRoster } from './streets/playfield/roster.js';
-import type { ActorContext, ActorPlay, Controls } from './units/context.js';
+import type { ActorContext, ActorPlay } from './units/context.js';
+import { ButtonOrders } from './streets/player-orders.js';
+import type { PlayerOrders } from './units/player/index.js';
 import { PurseBonus } from './units/enemies/granny.js';
 import type { SoundOutput, SoundSystem } from './audio/index.js';
 import { Synthesizer } from './audio/synthesizer.js';
@@ -139,8 +141,8 @@ export class Game {
   readonly demoPlayer: DemoPlayer;
   /** What the actors read of the game being played. */
   private readonly play: ActorPlay;
-  /** Where the player's actor reads its buttons: the keyboard, or the demo. */
-  private readonly controls: Controls;
+  /** What the player is asked to do, by the buttons of the keyboard or of the demo. */
+  private readonly orders: PlayerOrders;
   /** What the status panel shows. */
   readonly hud: Hud;
   readonly stage: StageDirector;
@@ -204,13 +206,16 @@ export class Game {
       },
       award: (points) => this.session.award(points),
     };
-    this.controls = {
-      // The demo plays itself; a person's buttons are polled from the keyboard.
-      get heldByPlayer() {
-        return !session().isDemo;
+    this.orders = new ButtonOrders(
+      {
+        // The demo plays itself; a person's buttons are polled from the keyboard.
+        get heldByPlayer() {
+          return !session().isDemo;
+        },
+        readButtons: () => this.session.readButtons() ?? this.keyboard.heldButtons(),
       },
-      readButtons: () => this.session.readButtons() ?? this.keyboard.heldButtons(),
-    };
+      currentStreet,
+    );
     this.hud = new Hud(
       this.withSession({ slots, highScores: this.highScores }),
       font,
@@ -247,7 +252,7 @@ export class Game {
       audio: this.audio,
       purse: this.purse,
       play: this.play,
-      controls: this.controls,
+      orders: this.orders,
       response: this.response,
       randomInteger: this.randomInteger,
     });

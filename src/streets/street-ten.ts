@@ -1,3 +1,4 @@
+import { JumpKick, RaisedStrike } from '../units/player/actions/index.js';
 import { basketBaller } from '../units/enemies/basket-baller.js';
 import { fatty } from '../units/enemies/fatty.js';
 import { granny } from '../units/enemies/granny.js';
@@ -14,7 +15,7 @@ export const tenthStreet = new Street({
   timeLimitSeconds: 150,
   enemyReach: 64,
   fastMomentum: true,
-  strikes: { family: 'jumpKick', sweep: false },
+  attacks: { up: JumpKick, forward: RaisedStrike, upForward: JumpKick },
   panorama: streetPicture,
   marks: [
     { id: 'basket-baller-wave', percent: 21.46 },

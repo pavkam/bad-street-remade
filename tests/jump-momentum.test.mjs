@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { selectJumpArc } from '../dist/units/player/movement.js';
+import { selectJumpArc } from '../dist/units/player/actions/jump.js';
 import { GameParameters } from '../dist/parameters.js';
 
 // The arc a jump takes for every momentum the player can hold when he jumps, against the original's
@@ -12,7 +12,7 @@ test('every starting jump momentum picks the original arc and saturates at 255',
   assert.equal(GameParameters.jump.momentumCap, 255);
 
   for (let momentum = 0; momentum < 256; momentum++) {
-    const actor = { jumpMomentum: momentum };
+    const actor = { jumpMomentum: momentum, game: { rules: GameParameters } };
     const after = Math.min(momentum + 65, 255);
     const expected = after < 195 ? 'lowTuck' : after < 255 ? 'highRaised' : 'lowRaised';
 
