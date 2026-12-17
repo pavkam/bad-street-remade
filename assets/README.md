@@ -4,15 +4,15 @@ Everything the game draws and plays from files lives here. These files are the g
 
 ## Where each kind of file is
 
-| What                     | Where                                                                      | Name and size                                                                                                             |
-| ------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| A sprite (one pose)      | `graphics/sprites/<family>/<pose>.png`                                     | The pose's name in kebab-case (`WalkWide` is `walk-wide.png`), cropped to its opaque pixels; one pixel is two world units |
-| A status-panel piece     | `graphics/hud/<name>.png`                                                  | 8 × 8: `stamina-filled`, `stamina-depleted`, `stamina-end`, `life`, `lives-end`; named in `src/hud/hud.ts`                |
-| The screen font          | `graphics/font.png`                                                        | 128 × 24: one 8 × 8 cell per glyph; `src/rendering/font.ts` maps characters to cells                                      |
-| The title and the splash | `graphics/title.png`, `graphics/splash.png`                                | 320 × 200 and 640 × 200                                                                                                   |
-| A street's scenery       | `graphics/panoramas/<name>.png` and `<name>.json` (+ `<name>-<entry>.png`) | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)                                   |
-| A sound cue              | `music/<cue>.score`                                                        | The first line is `cue <cue>`; notation in [music/README.md](music/README.md)                                             |
-| The instruments          | `music/instruments.patches`                                                | Shared by every cue                                                                                                       |
+| What                     | Where                                                    | Name and size                                                                                                             |
+| ------------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| A sprite (one pose)      | `graphics/sprites/<family>/<pose>.png`                   | The pose's name in kebab-case (`WalkWide` is `walk-wide.png`), cropped to its opaque pixels; one pixel is two world units |
+| A status-panel piece     | `graphics/hud/<name>.png`                                | 8 × 8: `stamina-filled`, `stamina-depleted`, `stamina-end`, `life`, `lives-end`; named in `src/hud/hud.ts`                |
+| The screen font          | `graphics/font.png`                                      | 128 × 24: one 8 × 8 cell per glyph; `src/rendering/font.ts` maps characters to cells                                      |
+| The title and the splash | `graphics/title.png`, `graphics/splash.png`              | 320 × 200 and 640 × 200                                                                                                   |
+| A street's scenery       | `graphics/panoramas/<name>.png` (+ `<name>-<entry>.png`) | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)                                   |
+| A sound cue              | `music/<cue>.score`                                      | The first line is `cue <cue>`; notation in [music/README.md](music/README.md)                                             |
+| The instruments          | `music/instruments.patches`                              | Shared by every cue                                                                                                       |
 
 Every picture is an 8-bit indexed PNG with its own palette of up to 256 colours: a pixel is the colour its file gives its number, and the file's transparent number (in a sprite) draws nothing. A pixel whose number the palette does not have stops the build with the file. A `.bmp` is refused. Panoramas are opaque.
 
@@ -36,8 +36,8 @@ Pages take the folder as `sounds:<name>=<folder>` of `build-page.mjs`; a test re
 
 ## Add a panorama
 
-1. Paint `graphics/panoramas/<name>.png`: 168 rows, a width of 8 pixels for each world column, opaque, in any colours of the palette.
-2. Copy the manifest of a shipped panorama to `<name>.json` and set `image`, `size.width`, `endColumn` (the width divided by 8) and the `entries`: one per restart point, `opening` first, each with its `firstColumn` and `playableColumn`. Where the street looks different from a restart point on, paint a whole second picture, `<name>-<entry>.png`, and name it in that checkpoint (`panorama`).
+1. Paint `graphics/panoramas/<name>.png`: 168 rows, a width of 8 pixels for each world column (the width is the street's length), opaque, in any colours of the palette.
+2. Where the street looks different from a restart point on, paint a whole second picture, `<name>-<entry>.png`, and name it in that checkpoint (`panorama`).
 3. Name it in a street: copy [`examples/promenade/street.ts`](../examples/promenade/street.ts), set `panorama: '<name>'` and an `id` ([authoring a street](../docs/authoring-streets.md)).
 
 `npm run build` compiles it and the street plays like any other: `startStreet({ streets: [...ORIGINAL_STREETS, yours], streetId })` in a test (see "Testing it" in the street guide). A street of the shipped list is one more `Street` in `src/streets/original-streets.ts`.

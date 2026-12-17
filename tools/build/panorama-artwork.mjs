@@ -3,18 +3,6 @@ import { decodeIndexedPng } from './indexed-png.mjs';
 
 const directory = new URL('../../assets/graphics/panoramas/', import.meta.url);
 
-/** Each street picture's manifest in `from`, by the picture's name. */
-function manifests(from) {
-  return readdirSync(from)
-    .filter((file) => file.endsWith('.json'))
-    .sort()
-    .map((filename) => ({
-      name: filename.replace(/\.json$/, ''),
-      filename,
-      street: JSON.parse(readFileSync(new URL(filename, from))),
-    }));
-}
-
 /**
  * Every street picture in `from` (the shipped folder by default), by its file's name: its size, its
  * numbers row by row and the colours its file gives them. A checkpoint whose street looks different is a
@@ -35,11 +23,19 @@ export function readPanoramaPictures(from = directory) {
 }
 
 /**
- * The length of each street picture in world columns, by its name: what the rules need of a street
- * without its pixels (the module the game's rules import, `compiled-street-lengths`).
+ * The length of each street picture in world columns, by its name: its width over a column's (the
+ * module the game's rules import, `compiled-street-lengths`). Read after the sources are compiled.
  */
-export function streetLengths() {
+export async function streetLengths() {
+  const [{ STREET_COLUMN_UNITS }, { unitsToPicture }] = await Promise.all([
+    import('../../dist/streets/coordinates.js'),
+    import('../../dist/rendering/drawing.js'),
+  ]);
+
   return Object.fromEntries(
-    manifests(directory).map(({ name, street }) => [name, street.size.width / street.columnWidth]),
+    readPanoramaPictures().map(({ name, width }) => [
+      name,
+      width / unitsToPicture(STREET_COLUMN_UNITS),
+    ]),
   );
 }

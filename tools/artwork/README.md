@@ -4,7 +4,7 @@ This is the record of how the original's pictures became the shipped ones. No ch
 
 The two 928 × 168 PNGs are the complete street in displayed CGA and EGA colors. Edit them directly in an image editor. The 32 × 24 checkpoint PNGs replace a section of the lower edge at panorama coordinates (320, 144). All four files are opaque, lossless RGB. Their combined size at this revision is 25,907 bytes. Decoding both complete streets and both patches to RGBA takes 1,253,376 bytes.
 
-[The manifest](../../assets/graphics/panoramas/grey-stoops.json) uses original display pixels. The panorama begins at world x = 0 and display y = 32. A full viewport at world column `c` uses source x = `8 * c - 320`, width 320 and height 168. The last crop spans [608, 928). During entry, new strips appear on the right while the previous presentation scrolls out on the left, including the stage label. Capture the previous playfield at entry to reproduce that transition. The opening prefill advances from 0 to 40 and the checkpoint prefill advances from 40 to 80.
+[The original manifest](../../tests/assets/original-panoramas/grey-stoops.json) uses original display pixels. The panorama begins at world x = 0 and display y = 32. A full viewport at world column `c` uses source x = `8 * c - 320`, width 320 and height 168. The last crop spans [608, 928). During entry, new strips appear on the right while the previous presentation scrolls out on the left, including the stage label. Capture the previous playfield at entry to reproduce that transition. The opening prefill advances from 0 to 40 and the checkpoint prefill advances from 40 to 80.
 
 ## Reproduce offline
 
@@ -29,7 +29,7 @@ A frame digest hashes row-major displayed RGBI color numbers, one byte per pixel
 
 ## Other streets
 
-`assets/graphics/panoramas/brick-rowhouses.json` through `poster-walls.json` describe the other four streets, shared by their paired level variants. Each image uses display pixels and both graphics modes have their own PNG. An entry supplies a patch only when its displayed scenery differs from the opening. The last checkpoint on street five replaces a 728 × 112 region from x=1056, and ends at column 223. The opening reaches 233. The green street for levels three and eight can share its opening image at both checkpoints even though its underlying DOS tile planes differ.
+`tests/assets/original-panoramas/brick-rowhouses.json` through `poster-walls.json` describe the other four streets, shared by their paired level variants. Each image uses display pixels and both graphics modes have their own PNG. An entry supplies a patch only when its displayed scenery differs from the opening. The last checkpoint on street five replaces a 728 × 112 region from x=1056, and ends at column 223. The opening reaches 233. The green street for levels three and eight can share its opening image at both checkpoints even though its underlying DOS tile planes differ.
 
 From a prepared evidence checkout, run `node tests/replays/original-camera.mjs --archive ../bad-street-remade-evidence --check-art` to compare the checked-in images with original underlays. Use `--bake-art` to regenerate the four additional image sets. The recorder compares every retained scanline against the preceding viewport, checks the new right-hand strip, and verifies that the two variants really do share all available pixels at every entry. The normal camera check also compares the full original presentations, with actors, masks, HUD, and hit shake.
 

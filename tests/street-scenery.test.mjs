@@ -3,8 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { columnAt, panoramaLength } from '../dist/streets/encounter.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
+import { ORIGINAL_PANORAMAS as directory } from './adapters/original-artwork.mjs';
 
-const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
 const manifests = new Map(
   readdirSync(directory)
     .filter((file) => file.endsWith('.json'))
@@ -14,8 +14,8 @@ const manifests = new Map(
     ]),
 );
 
-// The street names its picture and says where its restart points lie in percent; the manifest states
-// the columns for the artwork tools. They are one fact, so they must agree.
+// The street names its picture and says where its restart points lie in percent; the original's
+// manifest (tests/assets/original-panoramas) states the same places in columns. They must agree.
 for (const street of ORIGINAL_TEN) {
   test(`street ${street.id} names a picture and restart points its manifest states in columns`, () => {
     const manifest = manifests.get(street.panorama);
@@ -45,7 +45,7 @@ test('the five pictures are each drawn by the street and the one five places lat
     assert.equal(ORIGINAL_TEN[id - 1].panorama, ORIGINAL_TEN[id + 4].panorama);
   }
 
-  // The ten use five pictures, and every one has its manifest; more panoramas may exist beside them.
+  // The ten use five pictures, and every one is an original's; more panoramas may exist beside them.
   const drawn = new Set(ORIGINAL_TEN.map(({ panorama }) => panorama));
 
   assert.equal(drawn.size, 5);

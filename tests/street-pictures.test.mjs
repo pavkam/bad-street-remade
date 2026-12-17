@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { recordedPanorama as getPanorama } from './adapters/recorded/recorded-panoramas.mjs';
 import { fileBitmap } from './adapters/artwork.mjs';
 import { colourAt } from './adapters/engine-views.mjs';
@@ -48,14 +48,12 @@ for (const filename of pictures) {
   });
 }
 
-test("every panorama picture is a street's or one of its checkpoints', and every manifest names its picture", () => {
+test("every panorama picture is a street's or one of its checkpoints'", () => {
   const named = new Set();
 
-  for (const filename of readdirSync(directory).filter((file) => file.endsWith('.json'))) {
-    named.add(JSON.parse(readFileSync(new URL(filename, directory))).image);
-  }
-
   for (const street of ORIGINAL_STREETS) {
+    named.add(`${street.panorama}.png`);
+
     for (const checkpoint of street.checkpoints) {
       named.add(`${checkpoint.panorama ?? street.panorama}.png`);
     }
