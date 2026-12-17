@@ -1,7 +1,8 @@
 import type { Attributes } from './index.js';
 import { requiredNamed } from '../../utils.js';
 import { Character } from '../character.js';
-import { type ReactionPhase, UnitBeat } from '../unit-engine.js';
+import type { ReactionPhase } from '../reactions.js';
+import { UnitBeat } from '../unit-script.js';
 import { SpawnBehavior } from '../action.js';
 import type { BlowPrice } from '../../combat/index.js';
 import { PAGE_WIDTH, wrapPage } from '../world.js';
