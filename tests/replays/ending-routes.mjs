@@ -1055,6 +1055,40 @@ export const openingClearRoutes = openingClears.map(({ keys, ...route }) => ({
 // tools/reference/route-search/death.mjs on the original (tools/reference/observations/README.md).
 const deathContinues = [
   {
+    level: 8,
+    id: 'death-8-cp1-entry',
+    name: 'entry at restart point 1 with no input: the stretch plays, a life is lost and the street restarts there',
+    start: 'checkpoint',
+    checkpoint: 1,
+    checkpointSeed: {
+      variant: 8,
+      difficulty: 1,
+      stageTens: 48,
+      stageOnes: 57,
+      progress: 57,
+      completionCountdown: 250,
+    },
+    frames: 700,
+    keys: {},
+  },
+  {
+    level: 9,
+    id: 'death-9-cp1-entry',
+    name: 'entry at restart point 1 with no input: the stretch plays, a life is lost and the street restarts there',
+    start: 'checkpoint',
+    checkpoint: 1,
+    checkpointSeed: {
+      variant: 9,
+      difficulty: 1,
+      stageTens: 48,
+      stageOnes: 56,
+      progress: 56,
+      completionCountdown: 250,
+    },
+    frames: 700,
+    keys: {},
+  },
+  {
     level: 10,
     start: 'opening',
     checkpoint: 0,

@@ -5,7 +5,7 @@ import { instrument, notes } from './notation.js';
 const finaleAttack = instrument({
   transpose: -1,
   glide: 3,
-  vibrato: { depth: 40, halfCycleSteps: 4, stepped: true },
+  vibrato: { depth: 40, halfCycleSteps: 4, stepped: true, begins: 'rising' },
 });
 
 /** The player throws whom they held. */

@@ -4,7 +4,7 @@ import { instrument, notes } from './notation.js';
 const liftVibrato = instrument({
   transpose: -1,
   glide: 3,
-  vibrato: { depth: 254, halfCycleSteps: 4, stepped: true },
+  vibrato: { depth: 254, halfCycleSteps: 4, stepped: true, begins: 'rising' },
 });
 
 /** The player lifts someone. */
