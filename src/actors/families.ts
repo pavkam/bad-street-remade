@@ -2,7 +2,8 @@ import type { ActorSize } from './actor-size.js';
 import { type ActorSheets, sheetsOf } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { ActorSpawn } from './entry.js';
-import type { Bitmap } from '../resources.js';
+import type { Bitmap } from '../rendering/drawing.js';
+import { type BuiltFamilyPictures, pictureOf } from '../rendering/drawing.js';
 import type { ActorKind } from './kinds.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
 import type { FamilySounds } from '../audio/cue-book.js';
@@ -101,3 +102,37 @@ export const spriteFiles: readonly string[] = [
 ]
   .flatMap((sheet) => Object.values<Pose>(sheet.poses))
   .flatMap(({ image }) => (image === undefined ? [] : [image]));
+
+/** The pictures a family brings, by image name (`badstr:pictures:<name>`, built from its folder). */
+export function pictureRecord(module: BuiltFamilyPictures): Readonly<Record<string, Bitmap>> {
+  return Object.fromEntries(
+    Object.entries(module.pictures).map(([name, entry]) => [name, pictureOf(module, entry)]),
+  );
+}
+
+/**
+ * The sprite pictures a game draws: the shipped ones and the bitmaps each family brings. A picture
+ * named like another is an error naming it.
+ */
+export function spritesWithPictures(
+  shipped: ReadonlyMap<string, Bitmap>,
+  families: readonly ActorFamily[],
+): ReadonlyMap<string, Bitmap> {
+  const brought = families.flatMap(({ pictures = {} }) => Object.entries(pictures));
+
+  if (brought.length === 0) {
+    return shipped;
+  }
+
+  const sprites = new Map(shipped);
+
+  for (const [name, bitmap] of brought) {
+    if (sprites.has(name)) {
+      throw new Error(`The picture ${name} is brought twice`);
+    }
+
+    sprites.set(name, bitmap);
+  }
+
+  return sprites;
+}

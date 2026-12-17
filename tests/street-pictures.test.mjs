@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs';
 import { recordedPanorama as getPanorama } from './adapters/recorded/recorded-panoramas.mjs';
 import { fileBitmap } from './adapters/artwork.mjs';
 import { colourAt } from './adapters/engine-views.mjs';
-import { BUNDLED_ARTWORK } from '../dist/resources.js';
+import { BUNDLED_ARTWORK } from '../dist/game.js';
 import { ORIGINAL_STREETS } from '../dist/streets/original-streets.js';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);

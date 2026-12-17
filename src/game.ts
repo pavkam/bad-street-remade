@@ -1,4 +1,12 @@
-import { type Bitmap, BUNDLED_ARTWORK, type GameArtwork } from './resources.js';
+import built from 'badstr:artwork';
+import {
+  type Bitmap,
+  type BuiltPictures,
+  type PictureEntry,
+  pictureOf,
+} from './rendering/drawing.js';
+import type { GameArtwork } from './rendering/renderer.js';
+import { Panorama } from './rendering/panorama.js';
 import type { ActorFamily } from './actors/families.js';
 import type { Street } from './streets/street.js';
 import { BadstrGame, type GameClock, type GameEnvironment, GameExit } from './controller.js';
@@ -6,6 +14,40 @@ import { GameParameters } from './parameters.js';
 import { WebAudioSpeaker } from './audio/web-audio-speaker.js';
 import { CanvasPresenter } from './canvas-presenter.js';
 import { NAMED_KEYS } from './keyboard.js';
+
+/** The pictures of the build's artwork module: the shipped game (tools/build/shipped-artwork.mjs). */
+export interface BuiltArtwork extends BuiltPictures {
+  readonly glyphs: readonly PictureEntry[];
+  readonly sprites: Readonly<Record<string, PictureEntry>>;
+  readonly hud: Readonly<Record<string, PictureEntry>>;
+  readonly panoramas: Readonly<Record<string, PictureEntry>>;
+  readonly splash: PictureEntry;
+  readonly title: PictureEntry;
+}
+
+/** The game's own pictures, as the build decoded them. */
+function artworkOf(module: BuiltArtwork): GameArtwork {
+  return {
+    glyphs: module.glyphs.map((entry) => pictureOf(module, entry)),
+    splash: pictureOf(module, module.splash),
+    title: pictureOf(module, module.title),
+    sprites: new Map(
+      Object.entries(module.sprites).map(([name, entry]) => [name, pictureOf(module, entry)]),
+    ),
+    hud: new Map(
+      Object.entries(module.hud).map(([name, entry]) => [name, pictureOf(module, entry)]),
+    ),
+    panoramas: new Map(
+      Object.entries(module.panoramas).map(([name, entry]) => {
+        const { width, height, pixels } = pictureOf(module, entry);
+
+        return [name, new Panorama(width, height, pixels)];
+      }),
+    ),
+  };
+}
+
+export const BUNDLED_ARTWORK: GameArtwork = artworkOf(built);
 
 const TICK_MILLISECONDS = 1000 / GameParameters.clock.framesPerSecond;
 const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';

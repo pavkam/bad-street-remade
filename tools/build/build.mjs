@@ -4,14 +4,7 @@ import { readdirSync } from 'node:fs';
 import { build } from 'esbuild';
 import { streetLengths } from './panorama-artwork.mjs';
 import { compileScore, cueNames } from './score-codec.mjs';
-import {
-  authoredContent,
-  bundleOptions,
-  bundlePage,
-  GENERATED,
-  inRoot,
-  root,
-} from './page-bundle.mjs';
+import { bundleOptions, bundlePage, GENERATED, inRoot, root } from './page-bundle.mjs';
 import { shippedArtworkPlugin } from './shipped-artwork.mjs';
 import { spriteSizes } from './sprite-sizes.mjs';
 
@@ -73,13 +66,24 @@ await writeModule(GENERATED.streetLengths, await streetLengths());
 // The page: the generated modules replace the typed stubs the sources import.
 await bundlePage({ entry: 'src/game.ts', outfile: 'dist/browser-bundle.js', spriteFiles });
 
-// The resource module, which Node tools import as well. Both outputs hold the same decoded
-// pictures; only the game bundle is loaded by the page.
+// The page's module again, for Node tools and tests: it holds the decoded pictures
+// (BUNDLED_ARTWORK) and takes every other module from dist/ beside it, so a test that replaces a
+// method of one of the game's classes changes the class the page's game runs. Only the game
+// bundle above is loaded by the page.
+const siblingModules = {
+  name: 'sibling-modules',
+  setup(builder) {
+    builder.onResolve({ filter: /^\.\.?\// }, (args) =>
+      args.kind === 'entry-point' ? undefined : { path: args.path, external: true },
+    );
+  },
+};
+
 await build({
   ...bundleOptions,
-  entryPoints: ['src/resources.ts'],
-  plugins: [shippedArtworkPlugin(root, spriteFiles), authoredContent],
-  outfile: 'dist/resources.js',
+  entryPoints: ['src/game.ts'],
+  plugins: [siblingModules, shippedArtworkPlugin(root, spriteFiles)],
+  outfile: 'dist/game.js',
 });
 
 // The examples are not part of the game: each is transpiled beside the others in dist/examples, where

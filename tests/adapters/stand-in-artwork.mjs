@@ -2,7 +2,7 @@ import { colourOf, HOLE } from '../../dist/rendering/drawing.js';
 import { Panorama } from '../../dist/rendering/panorama.js';
 import { RECORDED_COLOURS } from './recorded/game-colours.mjs';
 import { originalStreetPictures } from './original-artwork.mjs';
-import { BUNDLED_ARTWORK } from '../../dist/resources.js';
+import { BUNDLED_ARTWORK } from '../../dist/game.js';
 
 // Artwork for the tests of the drawing: every shipped picture's name and size, with pixels made up here.
 // A repaint of the game's pictures therefore leaves those tests alone. Neighbouring pixels differ, so a

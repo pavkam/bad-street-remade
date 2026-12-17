@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { bitmapOf } from '../../dist/rendering/drawing.js';
 import { Panorama } from '../../dist/rendering/panorama.js';
-import { BUNDLED_ARTWORK } from '../../dist/resources.js';
+import { BUNDLED_ARTWORK } from '../../dist/game.js';
 import { decodeIndexedPng } from '../../tools/build/indexed-png.mjs';
 
 export const ORIGINAL_PANORAMAS = new URL('../assets/original-panoramas/', import.meta.url);

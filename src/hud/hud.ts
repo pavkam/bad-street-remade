@@ -8,8 +8,8 @@ import { GameParameters } from '../parameters.js';
 import type { Slot, Slots } from '../actors/slots.js';
 import type { HighScoreTable } from '../lobby/high-scores.js';
 import { copyPicture, fillLines, writeText } from '../rendering/drawing.js';
-import type { Layer } from '../rendering/renderer.js';
-import type { Bitmap, GameArtwork } from '../resources.js';
+import type { GameArtwork, Layer } from '../rendering/renderer.js';
+import type { Bitmap } from '../rendering/drawing.js';
 
 // The status panel has three rows: the timer and its labels in the middle of the screen, a player's
 // panel at each side. Rows: 0 is the turn marker and the clock, 1 the score and the stamina bars,

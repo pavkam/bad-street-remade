@@ -1,8 +1,8 @@
-import { createPicture, lineStart, PICTURE_SIZE, writeText } from './drawing.js';
+import { type Bitmap, createPicture, lineStart, PICTURE_SIZE, writeText } from './drawing.js';
+import type { Panoramas } from './panorama.js';
 import { GameParameters } from '../parameters.js';
 import { PANEL_HEIGHT } from '../hud/hud.js';
 import type { ScreenLine } from './font.js';
-import type { Bitmap } from '../resources.js';
 
 /** The rows the frame shake displaces. */
 const SHAKE_ROWS = 4;
@@ -10,6 +10,20 @@ const SHAKE_ROWS = 4;
 /** One of the things the screen shows. It draws into the picture, over what the layers before it drew. */
 export interface Layer {
   draw(picture: Bitmap): void;
+}
+
+/** Shared character, interface and sprite pictures in their visible pixel order. */
+export interface GameArtwork {
+  /** One 8 × 8 picture per font tile code. */
+  glyphs: readonly Bitmap[];
+  splash: Bitmap;
+  title: Bitmap;
+  /** Every pose's picture, by the pose's image name (`player/walk-wide`). */
+  sprites: ReadonlyMap<string, Bitmap>;
+  /** The status panel's bar pieces, by name (`HudPicture`). */
+  hud: ReadonlyMap<string, Bitmap>;
+  /** Every street picture, by its name (`assets/graphics/panoramas`). */
+  panoramas: Panoramas;
 }
 
 /** Draws the game's picture: every layer, whole and in order, each frame. */
