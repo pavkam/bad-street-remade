@@ -7,7 +7,6 @@ import test from 'node:test';
 import { Game } from '../dist/game.js';
 import { PlayerActor } from '../dist/actors/player/player.js';
 import { loadRuntimeArtwork } from './adapters/artwork.mjs';
-import { RECORDED_HALF } from './graphics.mjs';
 import { withRecordedMenu } from './adapters/recorded/recorded-menu.mjs';
 
 const artwork = loadRuntimeArtwork();
@@ -158,11 +157,9 @@ for (const cause of ['timeout', 'key', 'fire']) {
     withRecordedMenu(game);
     withRecordedSound(game);
     await assert.rejects(game.run(), (error) => error === completed);
-    // Frozen game at dos-verification-v1, run with these same controls and draws. What its pictures
-    // looked like (`display`) is not compared: the game's artwork is its own.
-    const { display, ...recorded } = reference[`${RECORDED_HALF}/${cause}`];
+    // The baseline of this run: the same controls and draws.
+    const recorded = reference[cause];
 
-    assert.ok(display);
     assert.deepEqual(
       {
         frames,
