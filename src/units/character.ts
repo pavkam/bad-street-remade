@@ -1,4 +1,4 @@
-import { heldStrike } from '../sounds/held-strike.js';
+import { heldStrike } from '../sounds/index.js';
 import type { Strike } from '../combat/index.js';
 import { requiredNamed } from '../utils.js';
 import { isDepleted, Unit, type UnitSequence } from './unit.js';
@@ -105,7 +105,7 @@ export abstract class Character extends Unit {
 
   /** Ends the sound of a held strike, which plays on until the hold is over. */
   endHeldStrikeSound(): void {
-    this.game.audio.stopEffect(heldStrike);
+    this.game.audio.stop(heldStrike);
   }
 
   /** Takes stamina from it, never below zero. */

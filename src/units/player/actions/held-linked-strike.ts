@@ -1,5 +1,5 @@
-import { heldStrike } from '../../../sounds/held-strike.js';
-import { heldStrikeFinale } from '../../../sounds/held-strike-finale.js';
+import { heldStrike, heldStrikeFinale } from '../../../sounds/index.js';
+import { SoundPriority } from '../../sound-priority.js';
 import { InteractionId } from '../../../combat/hits.js';
 import { Interruption } from '../../state.js';
 import type { UnitSequence } from '../../unit.js';
@@ -26,7 +26,7 @@ export class HeldLinkedStrike extends Attack {
       yield this.show(poses.StrikeExtended, { hold: 2 });
       this.player.nudge(-RECOIL_SHIFT);
       yield this.show(poses.StrikeRecoil, { hold: 2 });
-      this.player.sound(heldStrike);
+      this.player.sound(heldStrike, SoundPriority.heldStrike, 'the player takes hold');
       this.player.nudge(LIFT_SHIFT);
       this.player.setInterruption(Interruption.ByAnything);
 
@@ -48,7 +48,7 @@ export class HeldLinkedStrike extends Attack {
     yield this.show(poses.LiftOverhead, { hold: 3 });
 
     for (;;) {
-      this.player.sound(heldStrike);
+      this.player.sound(heldStrike, SoundPriority.heldStrike, 'the player holds someone up');
       yield this.show(poses.GrabOverhead, { hold: 2 });
 
       if (!this.stillAsked()) {
@@ -62,7 +62,7 @@ export class HeldLinkedStrike extends Attack {
       }
     }
 
-    this.player.sound(heldStrikeFinale);
+    this.player.sound(heldStrikeFinale, SoundPriority.finish, 'the player throws whom he held');
     this.letGo();
     this.player.nudge(THROW_SHIFT);
     yield this.show(poses.StrikeExtended, { hold: 2 });

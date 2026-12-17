@@ -1,4 +1,5 @@
-import { lowHit } from '../../../sounds/low-hit.js';
+import { lowHit } from '../../../sounds/index.js';
+import { SoundPriority } from '../../sound-priority.js';
 import { UnitSignal } from '../../../combat/signal.js';
 import { InteractionId } from '../../../combat/hits.js';
 import type { UnitSequence } from '../../unit.js';
@@ -20,7 +21,7 @@ export class ExtendedStrike extends Attack {
     yield this.show(poses.AirPunch, { hold: 2 });
 
     if (this.player.strike({ definition: InteractionId.Forward, contactAhead: 44 })) {
-      this.player.sound(lowHit);
+      this.player.sound(lowHit, SoundPriority.heavyHit, 'the long punch lands');
       yield this.show(poses.AirPunch, { hold: 2 });
     }
 

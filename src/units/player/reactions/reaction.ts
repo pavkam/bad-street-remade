@@ -1,4 +1,5 @@
-import { spinningHit } from '../../../sounds/spinning-hit.js';
+import { spinningHit } from '../../../sounds/index.js';
+import { SoundPriority } from '../../sound-priority.js';
 import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Action } from '../actions/action.js';
@@ -21,7 +22,7 @@ export abstract class Reaction extends Action {
   /** He falls back, is hurt by whatever struck, and stands ready until the order changes. */
   protected *fallFromBlow(): UnitSequence {
     yield this.show(poses.FallingBack, { ground: true });
-    this.player.sound(spinningHit);
+    this.player.sound(spinningHit, SoundPriority.heavyHit, 'a blow spins the player round');
     this.player.loseStamina(this.damageOfBlow());
     yield this.show(poses.FallingBack, { hold: 2 });
 

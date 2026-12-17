@@ -1,4 +1,5 @@
-import { knockback } from '../../../sounds/knockback.js';
+import { knockback } from '../../../sounds/index.js';
+import { SoundPriority } from '../../sound-priority.js';
 import type { UnitSequence } from '../../unit.js';
 import { step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';
@@ -10,7 +11,7 @@ const { poses } = sheet;
 export function* collapseUnderWeight(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
   player.loseStamina(1);
-  player.sound(knockback);
+  player.sound(knockback, SoundPriority.blow, 'the victim is too heavy to lift');
   yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
   yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
   yield player.presentFrame(step(poses.Grounded, { hold: 4 }));

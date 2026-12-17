@@ -1,4 +1,5 @@
-import { knockback } from '../../../sounds/knockback.js';
+import { knockback } from '../../../sounds/index.js';
+import { SoundPriority } from '../../sound-priority.js';
 import { UnitSignal } from '../../../combat/signal.js';
 import { InteractionId } from '../../../combat/hits.js';
 import { Interruption } from '../../state.js';
@@ -25,7 +26,7 @@ export class Sweep extends Attack {
     yield this.show(poses.SideKick);
 
     if (this.player.strike({ definition: InteractionId.Upper, contactAhead: 44 })) {
-      this.player.sound(knockback);
+      this.player.sound(knockback, SoundPriority.blow, 'the side kick lands');
     }
 
     yield this.show(poses.SideKick, { hold: 3 });

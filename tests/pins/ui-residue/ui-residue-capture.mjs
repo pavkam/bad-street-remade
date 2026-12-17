@@ -71,7 +71,7 @@ async function audio() {
     traces[cue] = sha(rows);
   }
 
-  return { priorities: recordedPriorities(sounds), traces };
+  return { priorities: recordedPriorities(), traces };
 }
 
 function controls() {

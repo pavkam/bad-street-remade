@@ -3,7 +3,8 @@ import { UnitSignal } from '../../combat/signal.js';
 import { Impact } from '../../combat/impact.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
-import { fuseImpact } from '../../sounds/fuse-impact.js';
+import { fuseImpact } from '../../sounds/index.js';
+import { SoundPriority } from '../sound-priority.js';
 import { Unit, type UnitSequence } from '../unit.js';
 import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../../streets/entry.js';
@@ -83,7 +84,7 @@ class Bomb extends Unit {
 
     this.setPlayerAttackerHeading();
     this.game.response.requestShake();
-    this.sound(fuseImpact);
+    this.sound(fuseImpact, SoundPriority.blast, 'the bomb goes off');
     this.broadcast(UnitSignal.Blast);
 
     yield this.presentFrame(step(poses.FuseFirst));

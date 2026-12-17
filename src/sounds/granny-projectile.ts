@@ -1,19 +1,18 @@
-import { type GameSound, Strength } from './game-sound.js';
-import { instrument, notes } from './notation.js';
+import { Track } from '../audio/index.js';
 
 /** The granny throws her purse. */
-export const grannyProjectile: GameSound = {
-  name: 'granny-projectile',
-  strength: Strength.Fanfare,
-  voices: [
-    function* octaveSteps() {
-      yield* notes('G4/2');
-      yield instrument({ glide: 17 });
-      yield* notes('G4/2~ G5/6~ G3/48');
-    },
-    function* fifths() {
-      yield instrument({ transpose: 1, glide: 12 });
-      yield* notes('G4/2~ G5/6~ G3/48');
-    },
-  ],
-};
+export const grannyProjectile = new Track([
+  function* (composer) {
+    yield composer.G4(2);
+    composer.slide(17);
+    yield composer.G4(2, { tied: true });
+    yield composer.G5(6, { tied: true });
+    yield composer.G3(48);
+  },
+  function* (composer) {
+    composer.slide(12);
+    yield composer.G5(2, { tied: true });
+    yield composer.G6(6, { tied: true });
+    yield composer.G4(48);
+  },
+]);

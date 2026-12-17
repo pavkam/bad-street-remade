@@ -5,6 +5,7 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 import jsdoc from 'eslint-plugin-jsdoc';
 import noAliasConstant from './tools/eslint-rules/no-alias-constant.mjs';
+import noMagicNumbers from './tools/eslint-rules/no-magic-numbers.mjs';
 import yieldScriptSteps from './tools/eslint-rules/yield-script-steps.mjs';
 
 const maintainedFiles = [
@@ -14,6 +15,18 @@ const maintainedFiles = [
   'tools/*.mjs',
   '*.mjs',
 ];
+
+/** The numbers that need no name. */
+const unnamedNumbers = {
+  // 10 is the base of a decimal place, 100 the whole of a percentage, 1000 the milliseconds of a second.
+  ignore: [-1, 0, 1, 2, 10, 100, 1000],
+  ignoreArrayIndexes: true,
+  ignoreNumericLiteralTypes: true,
+  ignoreEnums: true,
+  ignoreReadonlyClassProperties: true,
+  ignoreDefaultValues: true,
+  ignoreTypeIndexes: true,
+};
 
 export default tseslint.config(
   {
@@ -58,7 +71,9 @@ export default tseslint.config(
     files: ['src/**/*.ts', 'examples/**/*.ts'],
     plugins: {
       script: { rules: { 'yield-steps': yieldScriptSteps } },
-      names: { rules: { 'no-alias-constant': noAliasConstant } },
+      names: {
+        rules: { 'no-alias-constant': noAliasConstant, 'no-magic-numbers': noMagicNumbers },
+      },
     },
     rules: { 'script/yield-steps': 'error', 'names/no-alias-constant': 'error' },
   },
@@ -104,20 +119,14 @@ export default tseslint.config(
     // Every number in the code has a name that says what it is in the game, or sits beside its key in
     // authored data. Every folder is held to it.
     files: ['src/**/*.ts', 'examples/**/*.ts'],
+    rules: { '@typescript-eslint/no-magic-numbers': ['error', unnamedNumbers] },
+  },
+  {
+    // Where sounds are written, a number given to the composer is a note's length: the same rule, but for those.
+    files: ['src/sounds/**/*.ts', 'examples/**/*.ts'],
     rules: {
-      '@typescript-eslint/no-magic-numbers': [
-        'error',
-        {
-          // 10 is the base of a decimal place, 100 the whole of a percentage, 1000 the milliseconds of a second.
-          ignore: [-1, 0, 1, 2, 10, 100, 1000],
-          ignoreArrayIndexes: true,
-          ignoreNumericLiteralTypes: true,
-          ignoreEnums: true,
-          ignoreReadonlyClassProperties: true,
-          ignoreDefaultValues: true,
-          ignoreTypeIndexes: true,
-        },
-      ],
+      '@typescript-eslint/no-magic-numbers': 'off',
+      'names/no-magic-numbers': ['error', unnamedNumbers],
     },
   },
   prettier,

@@ -1,4 +1,5 @@
-import { liftStrike as liftStrikeSound } from '../../../sounds/lift-strike.js';
+import { liftStrike as liftStrikeSound } from '../../../sounds/index.js';
+import { SoundPriority } from '../../sound-priority.js';
 import { InteractionId } from '../../../combat/hits.js';
 import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
@@ -21,7 +22,7 @@ export class LiftStrike extends Attack {
     }
 
     do {
-      this.player.sound(liftStrikeSound);
+      this.player.sound(liftStrikeSound, SoundPriority.lift, 'the player lifts someone');
       yield this.show(poses.StrikeExtended, { hold: 2 });
       yield this.show(poses.KneeDrive, { hold: 2 });
     } while (this.player.commandUnchanged());

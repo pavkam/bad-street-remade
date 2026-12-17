@@ -24,8 +24,7 @@ const CEILING_ROW = 20;
 /**
  * What an enemy throws or swings: it cannot be hit, strikes by itself and then goes. One that flies
  * straight ahead (the purse, the invisible projectile, whatever a family brings) plays
- * `flyFromStart`: a step an update until its hit lands (with the hit sound) or it leaves the screen
- * (with the expiry sound). One that drops at random as it flies (the ball, the banana) uses the rows below.
+ * `flyFromStart`: a step an update until its hit lands or it leaves the screen. One that drops at random as it flies (the ball, the banana) uses the rows below.
  */
 export abstract class Projectile extends Unit {
   /** What a plain throw does when it appears: fly until it hits. It has no other start. */
@@ -39,13 +38,12 @@ export abstract class Projectile extends Unit {
   }
 
   protected *flyUntilHit(move: ProjectileMove): UnitSequence {
-    this.leaveAtScreenEdge(() => this.expire(move));
+    this.leaveAtScreenEdge();
 
     do {
       yield this.presentFrame(move.flight);
     } while (!this.strike(move.hit));
 
-    this.sound(move.hitSound);
     yield this.remove();
   }
 
@@ -78,10 +76,6 @@ export abstract class Projectile extends Unit {
       Math.abs(this.state.motion.speed) * headingOf(partnerOf(this.state).facing);
   }
 
-  private *expire(move: ProjectileMove): UnitSequence {
-    this.sound(move.expirySound);
-    yield this.remove();
-  }
 }
 
 /** How the granny's purse and the invisible projectile fly; each shows its own `thrownFirst` pose. */

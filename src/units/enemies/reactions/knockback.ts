@@ -1,6 +1,6 @@
 import { UnitSize } from '../../unit-size.js';
-import { knockback } from '../../../sounds/knockback.js';
-import { lowHit } from '../../../sounds/low-hit.js';
+import { knockback, lowHit } from '../../../sounds/index.js';
+import { SoundPriority } from '../../sound-priority.js';
 import type { UnitSequence } from '../../unit.js';
 import type { Fighter } from '../fighter.js';
 import { sheet as playerSheet } from '../../player/poses.js';
@@ -43,7 +43,7 @@ export function* knockedBack(unit: Fighter): UnitSequence {
   unit.nudge(BACK_SHIFT);
   unit.alignPartnerAnchor(player.Crouch);
   yield unit.presentFrame(step('reel', { hold: 2, ground: true }));
-  unit.sound(knockback);
+  unit.sound(knockback, SoundPriority.blow, 'a blow pushes him back');
   unit.nudge(AWAY_SHIFT);
   yield unit.presentFrame(step('grounded', { hold: 3 }));
 
@@ -62,7 +62,7 @@ export function* linkedKnockback(unit: Fighter): UnitSequence {
 
 export function* lowHitReaction(unit: Fighter): UnitSequence {
   unit.face('attacker');
-  unit.sound(lowHit);
+  unit.sound(lowHit, SoundPriority.heavyHit, 'a low blow lands');
   yield unit.presentFrame(step('stance', { ground: true }));
   unit.payBlow(unit.game.rules.blows.low);
   yield unit.presentFrame(step('reel', { hold: 2 }));
@@ -93,7 +93,7 @@ export function* airborneHitReaction(unit: Fighter): UnitSequence {
   yield unit.presentFrame(step('recoil', { shift: 10 }));
   unit.nudge(THROWN_BACK_SHIFT);
   yield unit.presentFrame(step('recoil', { hold: 3, shift: -10 }));
-  unit.sound(lowHit);
+  unit.sound(lowHit, SoundPriority.heavyHit, 'a blow lands in the air');
   yield unit.presentFrame(step('recoil', { shift: 10 }));
   yield unit.presentFrame(step('recoil', { shift: 10, speed: 15 }));
   yield unit.presentFrame(step('recoil', { shift: 5 }));

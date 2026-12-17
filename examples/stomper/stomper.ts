@@ -5,19 +5,19 @@ import { Fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
 import { Impact } from 'badstr/combat/impact.js';
 import { step } from 'badstr/units/shared/frames.js';
-import type { GameSound } from 'badstr/sounds/game-sound.js';
-import { jump } from 'badstr/sounds/jump.js';
-import { notes } from 'badstr/sounds/notation.js';
+import { SoundPriority } from 'badstr/units/sound-priority.js';
+import { Track } from 'badstr/audio/index.js';
 
 /** How close the player must come (world units) for the stomper to stomp. */
 const STOMP_REACH = 60;
 
-/** The stamp, as strong as a jump: it does not interrupt one and is not interrupted by one. */
-export const thud: GameSound = {
-  name: 'stomper-thud',
-  strength: jump.strength,
-  voices: [() => notes('C2/3 G1/9')],
-};
+/** The stamp: two low notes. */
+export const thud = new Track([
+  function* (composer) {
+    yield composer.C2(3);
+    yield composer.G1(9);
+  },
+]);
 
 export const stomper = enemy({
   name: 'stomper',
@@ -48,7 +48,8 @@ export const stomper = enemy({
 
       *stomp(): UnitSequence {
         yield this.presentFrame(step(poses.Stand, { hold: 6, stop: true }));
-        this.sound(thud);
+        // With the priority of a jump: it does not cut across one, nor one across it.
+        this.sound(thud, SoundPriority.jump, 'the stomper stamps');
         this.strike(hits.stomp);
         yield this.presentFrame(step(poses.Stomp, { hold: 8 }));
         yield this.refresh();

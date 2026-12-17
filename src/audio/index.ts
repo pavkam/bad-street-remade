@@ -1,12 +1,20 @@
 /**
- * The sound system, as everything outside it sees it. A game gives it sounds and it plays them on an
- * output; it knows nothing of the game. A sound is data and a script: each voice is a generator that yields
- * what to play next, as a unit's move yields its frames. `Synthesizer` (synthesizer.ts) plays the
- * scripts, `BrowserOutput` (browser-output.ts) is the output of the page; a test brings its own.
+ * The sound system, as everything outside it sees it. A game gives it tracks and it plays them on an
+ * output; it knows nothing of the game. A `Track` (track.ts) is up to three voices, each a generator that
+ * yields its notes, as a unit's move yields its frames. `Synthesizer` (synthesizer.ts) plays them,
+ * `BrowserOutput` (browser-output.ts) is the output of the page; a test brings its own.
  */
 
+import type { Track } from './track.js';
+
+export { Track } from './track.js';
+
 /** The twelve notes of an octave. */
-export type Pitch = 'C' | 'C#' | 'D' | 'D#' | 'E' | 'F' | 'F#' | 'G' | 'G#' | 'A' | 'A#' | 'B';
+export type Pitch =
+  'C' | 'CSharp' | 'D' | 'DSharp' | 'E' | 'F' | 'FSharp' | 'G' | 'GSharp' | 'A' | 'ASharp' | 'B';
+
+/** From the lowest up. From 8 on a pitch is too high for the range and folds back into it, lower. */
+export type Octave = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
 
 /** A pitch that swings around the note. */
 export interface Vibrato {
@@ -20,54 +28,46 @@ export interface Vibrato {
   readonly begins?: 'rising' | 'falling';
 }
 
-/** What a voice does to the notes it is given, until it is given another instrument. */
-export interface Instrument {
-  /** Octaves added to every note. */
-  readonly transpose?: number;
-  /** The pitch slides to each tied note by this many pitch units a step (doubled each octave up). */
-  readonly glide?: number;
-  readonly vibrato?: Vibrato;
+/** What a voice does next, for so many steps. The composer makes it and the voice yields it. */
+export interface Beat {
+  /** A note to strike, a `rest`, or a `hold` of what went before. */
+  readonly sounds: { readonly pitch: Pitch; readonly octave: number } | 'rest' | 'hold';
+  readonly steps: number;
+  readonly tied: boolean;
+  readonly slide: number | undefined;
+  readonly vibrato: Vibrato | undefined;
 }
+
+export interface BeatOptions {
+  /** It sounds through its last step, and the next note slides on from its pitch. */
+  readonly tied?: boolean;
+}
+
+type WriteBeat = (steps: number, options?: BeatOptions) => Beat;
+
+/** A method for every note: `composer.G4(48)` is G in octave 4 for 48 steps, `composer.CSharp5(8)` C sharp in octave 5. */
+type Notes = Readonly<Record<`${Pitch}${Octave}`, WriteBeat>>;
 
 /**
- * What a voice does next: sound a note, hold what it sounds (after a note that has ended: stay silent), or
- * change its instrument, which takes no time. A step is half a tick of the system. A note falls silent on
- * its last step, unless it is tied to the next, or lasts one step only.
+ * What a voice writes its notes with. A note takes time, so it is yielded; `slide`, `vibrato` and `plain`
+ * take none: they say how the notes after them are played. A step is half a tick of the system. A note falls
+ * silent on its last step, unless it is tied, or lasts one step only.
  */
-export type Beat =
-  | {
-      readonly kind: 'note';
-      readonly pitch: Pitch;
-      readonly octave: number;
-      readonly steps: number;
-      readonly tied: boolean;
-    }
-  | { readonly kind: 'hold'; readonly steps: number; readonly tied: boolean }
-  | { readonly kind: 'instrument'; readonly instrument: Instrument };
-
-/** One voice of a sound: called each time the sound starts. A voice that loops never returns. */
-export type Voice = () => Iterable<Beat>;
-
-/**
- * An effect: it plays once, over the track, and ends with the last of its voices.
- *
- * It has one to three voices. The output sounds one tone at a time, so the first and the third take turns;
- * the second is kept in time and is not heard. Nothing is left of the sound before it: an effect always
- * sounds the same, and a hold it begins with is silent.
- */
-export interface Sound {
-  /** What messages and tests call it. */
-  readonly name: string;
-  readonly voices: readonly Voice[];
+export interface Composer extends Notes {
+  /** Keeps what sounds going: a tied note, with its slide and vibrato, or the silence after one that has ended. */
+  readonly hold: WriteBeat;
+  /** Silence. Tied, the next note slides up from the bottom of the range. */
+  readonly rest: WriteBeat;
+  /** From here on the pitch slides to a note after a tied one, by so many pitch units a step, doubled each octave up. */
+  slide(speed: number): void;
+  /** From here on the pitch swings around the notes. */
+  vibrato(vibrato: Vibrato): void;
+  /** From here on the notes are played as they are written: no slide and no vibrato. */
+  plain(): void;
 }
 
-/** Music: it plays while no effect does, and goes on from where an effect stopped it. */
-export interface Track extends Sound {
-  /** Steps of it that are over when it is first heard. */
-  readonly entersAfterSteps: number;
-  /** Steps of silence before it is first heard, and after an effect. */
-  readonly pauseSteps: number;
-}
+/** One part of a track: called each time the track starts. A voice that loops never returns. */
+export type Voice = (composer: Composer) => Iterable<Beat>;
 
 /** A burst of noise: irregular pulses, stretched together to its length. */
 export interface Noise {
@@ -87,22 +87,27 @@ export interface SoundOutput {
   silence(): void;
 }
 
-/** What a game asks of the sound system. `S` is what the game's sounds are, when they say more than a `Sound`. */
-export interface SoundSystem<S extends Sound = Sound> {
+/** What a game asks of the sound system. */
+export interface SoundSystem {
   /** Everything is heard, or nothing is and every sound stands still. */
   readonly soundEnabled: boolean;
-  /** The track is heard, or stands still; effects play either way. */
+  /** The music is heard, or stands still; effects play either way. */
   readonly musicEnabled: boolean;
-  /** The effect playing, or the track when none is; nothing before either was asked for. */
-  readonly playing: S | undefined;
-  /** Puts a track behind the effects, from its beginning. It is heard from `playTrack` on. */
-  enqueue(track: S & Track): void;
-  /** Goes to the track, and ends the effect that plays. One that has not begun leaves the track as it was. */
-  playTrack(): void;
-  /** Plays an effect from its beginning, in the place of what plays. */
-  playEffect(effect: S): void;
+  /** The effect playing, or the music when none is; nothing before either was asked for. */
+  readonly playing: Track | undefined;
+  /** Why the effect that plays was asked for, in the words of who did; nothing while none plays. */
+  readonly reason: string | undefined;
+  /** Puts music behind the effects, from its beginning. It is heard from `playMusic` on. */
+  enqueue(music: Track): void;
+  /** Goes to the music, and ends the effect that plays. One that has not begun leaves the music as it was. */
+  playMusic(): void;
+  /**
+   * Plays an effect from its beginning, over the music or an effect of a lower priority. One of the same
+   * or a higher priority plays on, and this one is not heard. The reason is for whoever looks into what plays.
+   */
+  play(effect: Track, priority: number, reason: string): void;
   /** Ends this effect, if it is the one playing. */
-  stopEffect(effect: S): void;
+  stop(effect: Track): void;
   /** Sounds a burst of noise at once, whatever plays. */
   playNoise(noise: Noise): void;
   toggleSound(): void;

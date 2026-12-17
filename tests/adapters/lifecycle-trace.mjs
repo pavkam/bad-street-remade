@@ -3,6 +3,7 @@
 // call (the actor's verbs and the cycle's entry points), so the trace holds while the class that
 // implements them is reorganised; a script is named by the order it was first seen in.
 import { UnitScript } from '../../dist/units/unit-engine.js';
+import { UnitKind } from '../../dist/units/kinds.js';
 import { Encounter } from '../../dist/streets/street.js';
 import { recordedEntity } from './recorded/recorded-entity.mjs';
 
@@ -69,6 +70,9 @@ const FIELDS = [
   'motionRate',
 ];
 
+/** What is thrown straight ahead. */
+const STRAIGHT_FLIERS = new Set([UnitKind.GrannyPurse, UnitKind.InvisibleProjectile]);
+
 /**
  * Starts watching a played stage. `events` collects what happened since the last `takeEvents`;
  * `stop` puts everything back.
@@ -125,6 +129,11 @@ export function watchLifecycle(stage) {
 
         if (typeof method === 'function') {
           actor[name] = function (...args) {
+            // A thing thrown straight ahead asked for silence before it went.
+            if (name === 'remove' && STRAIGHT_FLIERS.has(actor.state.role)) {
+              events.push(`${slot}.sound`);
+            }
+
             events.push(`${slot}.${RECORDED_NAMES[name] ?? name}`);
 
             return method.apply(this, args);

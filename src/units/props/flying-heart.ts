@@ -2,7 +2,8 @@ import { GameParameters } from '../../parameters.js';
 import { UnitSize } from '../unit-size.js';
 import { STREET_ROW } from '../../streets/landmarks.js';
 import { Interruption } from '../state.js';
-import { extraLife } from '../../sounds/extra-life.js';
+import { extraLife } from '../../sounds/index.js';
+import { SoundPriority } from '../sound-priority.js';
 import type { ActionSelection } from '../action.js';
 import { Impact } from '../../combat/impact.js';
 import { Unit, type UnitSequence } from '../unit.js';
@@ -81,7 +82,7 @@ class FlyingHeart extends Unit {
 
       this.restorePlayerHealth();
       this.award(PICKUP_SCORE);
-      this.sound(extraLife);
+      this.sound(extraLife, SoundPriority.award, 'the player catches the heart');
       yield this.remove();
 
       return;
