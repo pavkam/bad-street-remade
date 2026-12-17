@@ -3,8 +3,8 @@
 import { FAMILIES } from '../../dist/units/families.js';
 import { unitClassesOf, spawnsOf } from '../../dist/units/cast.js';
 
-/** The built-in actor class of every entity kind. */
-export const ACTOR_CLASSES = unitClassesOf(FAMILIES);
+/** The built-in class of every kind of unit. */
+export const UNIT_CLASSES = unitClassesOf(FAMILIES);
 
 /** The built-in spawn presets, by preset name. */
 export const actorSpawns = spawnsOf(FAMILIES);
