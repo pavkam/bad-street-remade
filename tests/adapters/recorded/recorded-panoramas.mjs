@@ -5,7 +5,7 @@ import { originalPictureOf } from '../original-artwork.mjs';
 import { readFileSync } from 'node:fs';
 import { SHIPPED_PANORAMAS } from '../shipped-panoramas.mjs';
 
-const directory = new URL('../../assets/original-panoramas/', import.meta.url);
+const directory = new URL('../../assets/street-layouts/', import.meta.url);
 
 export function recordedPanorama(name, checkpoint) {
   let entries;

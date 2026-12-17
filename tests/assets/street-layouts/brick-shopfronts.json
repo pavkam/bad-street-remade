@@ -4,7 +4,7 @@
     "y": 32
   },
   "size": {
-    "width": 1392,
+    "width": 1888,
     "height": 168
   },
   "viewport": {
@@ -12,20 +12,19 @@
     "height": 168
   },
   "columnWidth": 8,
-  "endColumn": 174,
-  "image": "park-fence.png",
+  "endColumn": 236,
   "entries": {
     "opening": {
       "firstColumn": 0,
       "playableColumn": 40
     },
     "second-encounter": {
-      "firstColumn": 40,
-      "playableColumn": 80
+      "firstColumn": 61,
+      "playableColumn": 101
     },
     "final-encounter": {
-      "firstColumn": 100,
-      "playableColumn": 140
+      "firstColumn": 154,
+      "playableColumn": 194
     }
   }
 }
