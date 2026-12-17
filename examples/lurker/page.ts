@@ -7,9 +7,8 @@
 // file passes to it: `streets` and `families` are the members of `GameEnvironment` a game fills in.
 import pictures from 'badstr:pictures:lurker';
 import sounds from 'badstr:sounds:lurker';
-import { BrowserGame } from 'badstr/game.js';
 import { FAMILIES, pictureRecord } from 'badstr/actors/families.js';
-import { ORIGINAL_STREETS } from 'badstr/streets/original-streets.js';
+import { BrowserGame, SHIPPED_STREETS } from 'badstr/game.js';
 import { lurker } from './lurker.js';
 import { lurkerStreet } from './street.js';
 
@@ -22,7 +21,7 @@ export class LurkerGame extends BrowserGame {
   override readonly families = [...FAMILIES, lurkers];
   override readonly streets = [
     lurkerStreet(lurker, FIRST_STREET, SECOND_STREET),
-    ...ORIGINAL_STREETS.filter((street) => street.id !== FIRST_STREET),
+    ...SHIPPED_STREETS.filter((street) => street.id !== FIRST_STREET),
   ];
 }
 

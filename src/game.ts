@@ -36,11 +36,38 @@ import { SpriteLayer } from './rendering/sprites.js';
 import { DemoGameSession, GameSession, type SessionMode } from './game-session.js';
 import { Demo, DemoPlayer } from './lobby/demo.js';
 import { HighScoreScreen, HighScoreTable } from './lobby/high-scores.js';
-import { ORIGINAL_STREETS } from './streets/original-streets.js';
+import { firstStreet } from './streets/street-one.js';
+import { secondStreet } from './streets/street-two.js';
+import { thirdStreet } from './streets/street-three.js';
+import { fourthStreet } from './streets/street-four.js';
+import { fifthStreet } from './streets/street-five.js';
+import { sixthStreet } from './streets/street-six.js';
+import { seventhStreet } from './streets/street-seven.js';
+import { eighthStreet } from './streets/street-eight.js';
+import { ninthStreet } from './streets/street-nine.js';
+import { tenthStreet } from './streets/street-ten.js';
 import type { ActorServices } from './actors/actor.js';
 import { StagePlay } from './streets/stage-play.js';
 import { Lobby } from './lobby/lobby.js';
 import { type GameSpeaker, IMPACT_NOISE, WebAudioSpeaker } from './audio/speaker.js';
+
+/**
+ * The ten streets of the original game, by the street's number in the original's content table.
+ * The displayed stage number advances independently, following each street's `nextId`. A game with
+ * no streets of its own plays these; one that adds a street spreads them.
+ */
+export const SHIPPED_STREETS: readonly Street[] = [
+  firstStreet,
+  secondStreet,
+  thirdStreet,
+  fourthStreet,
+  fifthStreet,
+  sixthStreet,
+  seventhStreet,
+  eighthStreet,
+  ninthStreet,
+  tenthStreet,
+];
 
 /** What a game is built from: its streets and its families of actors, its pictures and its random numbers. */
 export interface GameOptions {
@@ -97,7 +124,7 @@ export class GameComponents {
   readonly stage: StageDirector;
   readonly highScores = new HighScoreTable();
   constructor(options: GameOptions = {}) {
-    this.streets = options.streets ?? ORIGINAL_STREETS;
+    this.streets = options.streets ?? SHIPPED_STREETS;
     this.families = options.families ?? FAMILIES;
     this.randomInteger = options.randomInteger ?? randomInteger;
     const slots = new Slots(INITIAL_POSE);

@@ -1,5 +1,4 @@
-import { GameComponents } from '../../../dist/game.js';
-import { ORIGINAL_STREETS } from '../../../dist/streets/original-streets.js';
+import { GameComponents, SHIPPED_STREETS } from '../../../dist/game.js';
 import { Street } from '../../../dist/streets/street.js';
 
 // The pins of the stage clock set a street's checkpoint to 0 up to 7, beyond the restart points it
@@ -12,7 +11,7 @@ const RESTART_POINTS = 8;
 
 /** The original streets with eight restart points each, the penalty of each as the recorded table. */
 export function recordedRestartPointStreets() {
-  return ORIGINAL_STREETS.map((street) => {
+  return SHIPPED_STREETS.map((street) => {
     const last = street.checkpoints[street.checkpoints.length - 1];
 
     return new Street({

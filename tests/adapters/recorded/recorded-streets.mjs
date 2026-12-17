@@ -11,7 +11,7 @@ const LAYOUT_PICTURES = [
   'poster-walls',
 ];
 
-import { ORIGINAL_STREETS } from '../../../dist/streets/original-streets.js';
+import { SHIPPED_STREETS } from '../../../dist/game.js';
 import { Street } from '../../../dist/streets/street.js';
 
 /**
@@ -31,7 +31,7 @@ export const STARTUP_STREET = Object.assign(Object.create(Street.prototype), {
   checkpoints: [{ *play() {} }],
 });
 
-export const RECORDED_STREETS = [STARTUP_STREET, ...ORIGINAL_STREETS];
+export const RECORDED_STREETS = [STARTUP_STREET, ...SHIPPED_STREETS];
 
 export function recordedStreet({ panorama, ...definition }) {
   delete definition.strikes;
