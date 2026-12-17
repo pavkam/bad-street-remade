@@ -36,7 +36,7 @@ import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { encodeIndexedPng } from '../build/indexed-png.mjs';
-import { originalPanoramas, withDuskNames } from '../../tests/adapters/original-artwork.mjs';
+import { panoramaStandIns } from '../../tests/adapters/stand-in-artwork.mjs';
 
 /** Steps (presents, boundaries, clock ticks and input waits) a script may wait for one condition. */
 const PATIENCE = 400_000;
@@ -1095,17 +1095,8 @@ async function loadBuild(root) {
         : new gameModule.BadstrGame(artwork, environment),
     newKeyboard: () => keyboard && new keyboard.BrowserKeyboard(),
     palette: palette.colours,
-    // Both builds draw the original streets, so a repainted background is not a difference of play.
-    artwork: {
-      ...BUNDLED_ARTWORK,
-      panoramas: withDuskNames(
-        originalPanoramas(Panorama, {
-          numbers: !(BUNDLED_ARTWORK.title.pixels instanceof Uint32Array),
-          // A build from before 2026-12-17 lays a restart point's patch over the opening.
-          patched: Panorama.length > 3,
-        }),
-      ),
-    },
+    // Both builds draw the same made-up streets, so a repainted background is not a difference of play.
+    artwork: { ...BUNDLED_ARTWORK, panoramas: panoramaStandIns(Panorama) },
     completion: completion.completionOfByte,
     progress: (player) => probe.setProgress(player, 1),
     withRecordedMenu: recordedMenu?.withRecordedMenu ?? ((game) => game),

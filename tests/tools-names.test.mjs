@@ -11,16 +11,11 @@ import { fileURLToPath } from 'node:url';
 // tool runs it): every script parses, every relative import resolves, and every path written as a
 // literal exists in this tree or is one of the paths that live in the evidence tag only.
 //
-// What it cannot see: a name put together from parts (the patch picture file names that stopped the
-// reference before 0ef8ecc were `${prefix}-${entry}-${profile}.png`) or a field read by text. The
-// steps of verify:archive catch those; tests/street-patch-names.test.mjs covers that one.
+// What it cannot see: a name put together from parts or a field read by text.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Paths of the evidence tag (dos-verification-v1), which the scripts read through the prepared archive. */
 const ARCHIVE_ONLY = new Set([
-  // The artwork tools still read the evidence tag's files (tools/artwork/README.md).
-  'tests/scene-reference.mjs',
-  'tests/ega-reference.mjs',
   // compare-builds falls back to the adapter's place before it had a folder, for builds of that age.
   'tests/adapters/recorded-entity.mjs',
 ]);
@@ -55,7 +50,7 @@ const PATH_LITERAL =
 
 test('the scripts are found', () => {
   assert.ok(scripts.length > 40, `${scripts.length} scripts`);
-  assert.ok(scripts.includes('tools/artwork/street-strips.mjs'));
+  assert.ok(scripts.includes('tools/baseline/write-baseline.mjs'));
   assert.ok(scripts.includes('tests/replays/camera-suite.mjs'));
 });
 

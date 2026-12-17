@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { street } from '../tools/artwork/png-image.mjs';
+import { readFileSync } from 'node:fs';
+
+const street = JSON.parse(
+  readFileSync(new URL('./assets/street-layouts/grey-stoops.json', import.meta.url)),
+);
 
 test('street one places its first playable crop and its final edge in display coordinates', () => {
   assert.deepEqual(street.origin, { x: 0, y: 32 });

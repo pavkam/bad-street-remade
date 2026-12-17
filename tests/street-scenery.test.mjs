@@ -1,7 +1,4 @@
-import {
-  ORIGINAL_PANORAMAS as directory,
-  originalPictureOf,
-} from './adapters/original-artwork.mjs';
+import { STREET_LAYOUTS as directory, originalPictureOf } from './adapters/original-artwork.mjs';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -17,7 +14,7 @@ const manifests = new Map(
 );
 
 // The street names its picture and says where its restart points lie in percent; the original's
-// manifest (tests/assets/original-panoramas) states the same places in columns. They must agree.
+// layout (tests/assets/street-layouts) states the same places in columns. They must agree.
 for (const street of ORIGINAL_TEN) {
   test(`street ${street.id} names a picture and restart points its manifest states in columns`, () => {
     // Each street shows a picture of its own, as long as the original picture it showed.
