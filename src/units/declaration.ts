@@ -69,7 +69,7 @@ interface UnitDeclaration<
 }
 
 /** A kind that an enemy makes: it appears at its owner. */
-interface Companion {
+export interface Companion {
   readonly name: string;
   readonly spawn: ActorSpawn;
   build(pictures?: Readonly<Record<string, Bitmap>>): Built;

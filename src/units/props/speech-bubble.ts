@@ -3,7 +3,7 @@ import { STREET_ROW } from '../../streets/landmarks.js';
 import { Interruption } from '../state.js';
 import { SpawnBehavior } from '../action.js';
 import { Actor, type ActorFrame, type ActorSequence, type Starts } from '../actor.js';
-import { enemy } from '../declaration.js';
+import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../../streets/entry.js';
 import { ActorKind } from '../kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
@@ -86,7 +86,7 @@ class SpeechBubbleActor extends Actor {
 }
 
 /** The bubble the granny and the bulldog speak with. */
-export const speechBubble = enemy({
+export const speechBubble = unit({
   name: ActorKind.SpeechBubble,
   attributes: { size: ActorSize.Bubble, timeoutFrames: 48 },
   poses: sheet,

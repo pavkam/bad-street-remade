@@ -6,7 +6,7 @@ import { extraLife } from '../../sounds/extra-life.js';
 import { type ActionSelection } from '../action.js';
 import { Impact } from '../../combat/impact.js';
 import { Actor, type ActorSequence } from '../actor.js';
-import { enemy } from '../declaration.js';
+import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../../streets/entry.js';
 import { hit, InteractionId } from '../../combat/hits.js';
 import { ActorKind } from '../kinds.js';
@@ -120,7 +120,7 @@ class FlyingHeartActor extends Actor {
 }
 
 /** The heart the scalper drops. */
-export const flyingHeart = enemy({
+export const flyingHeart = unit({
   name: ActorKind.FlyingHeart,
   attributes: { size: ActorSize.Prop },
   poses: sheet,

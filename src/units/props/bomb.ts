@@ -5,7 +5,7 @@ import { ActorSize } from '../actor-size.js';
 import { Interruption } from '../state.js';
 import { fuseImpact } from '../../sounds/fuse-impact.js';
 import { Actor, type ActorSequence } from '../actor.js';
-import { enemy } from '../declaration.js';
+import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../../streets/entry.js';
 import { ActorKind } from '../kinds.js';
 import { hop, motionOptions, step } from '../shared/frames.js';
@@ -114,7 +114,7 @@ class BombActor extends Actor {
 }
 
 /** The bomb the scalper drops. */
-export const bomb = enemy({
+export const bomb = unit({
   name: ActorKind.Bomb,
   attributes: { size: ActorSize.Prop },
   poses: sheet,
