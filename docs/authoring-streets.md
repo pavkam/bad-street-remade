@@ -6,7 +6,7 @@ A street is **one value in one file**, an instance of `Street` (`new Street({ â€
 
 ## The street
 
-The class [`Street`](../src/streets/street.ts) holds everything about a level: its picture, its parameters and its script. Its methods answer what the engine asks of it (`restartAt`, `columnAt`). The entrances streets share are in [`src/streets/entry.ts`](../src/streets/entry.ts), and the type of the scene a stretch plays on (`EncounterScene`) is in [`street.ts`](../src/streets/street.ts). The enemies come from their own modules (`src/units/<family>/<family>.ts`), whose `cast` is what a stretch spawns.
+The class [`Street`](../src/streets/street.ts) holds everything about a level: its picture, its parameters and its script. Its methods answer what the engine asks of it (`restartAt`, `columnAt`). The entrances streets share are in [`src/streets/entry.ts`](../src/streets/entry.ts), and the type of the scene a stretch plays on (`EncounterScene`) is in [`street.ts`](../src/streets/street.ts). The enemies come from their own modules (`src/units/enemies/<enemy>.ts`), whose `cast` is what a stretch spawns.
 
 ```ts
 import { mafioso } from '../units/enemies/mafioso.js';
