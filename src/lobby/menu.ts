@@ -1,4 +1,4 @@
-import type { BadstrGame } from '../controller.js';
+import type { BadstrGame } from '../game.js';
 import { GameParameters } from '../parameters.js';
 import type { SessionMode } from '../players.js';
 import { centred, line, type ScreenLine, TEXT_GRID, textWidth } from '../rendering/font.js';

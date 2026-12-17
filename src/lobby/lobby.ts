@@ -1,4 +1,4 @@
-import type { BadstrGame } from '../controller.js';
+import type { BadstrGame } from '../game.js';
 import { GameParameters } from '../parameters.js';
 import type { Bitmap } from '../rendering/drawing.js';
 import type { SessionMode } from '../players.js';

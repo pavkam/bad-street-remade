@@ -1,6 +1,5 @@
 import type { Street } from './street.js';
-import type { BadstrGame, FlowStep } from '../controller.js';
-import type { GameComponents } from '../game.js';
+import type { BadstrGame, FlowStep, GameComponents } from '../game.js';
 import { ActorKind } from '../actors/kinds.js';
 import { STAGE_HELD, startClearing, stepClearing } from '../players.js';
 import { SoundCueId } from '../audio/sound-cues.js';

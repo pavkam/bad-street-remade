@@ -1,6 +1,7 @@
 // Shared lifecycle harness (street-camera, session-lifecycle, levels-game, synthetic-level): the full game on a bounded clock, zero random draws and silent audio.
 import assert from 'node:assert/strict';
-import { BadstrGame } from '../../dist/controller.js';
+import { BadstrGame } from '../../dist/game.js';
+import { StopRun, testHost } from '../../dist/testing.js';
 import { loadRuntimeArtwork } from './artwork.mjs';
 import { withRecordedMenu } from './recorded/recorded-menu.mjs';
 import { STAGE_HELD } from '../../dist/players.js';
@@ -10,32 +11,8 @@ const artwork = loadRuntimeArtwork();
 // Exercise the full controller with a bounded clock and short, explicit scenario setup.
 // `recordedMenu` plays it on the menu of the recordings (START on 4).
 export async function runSession(onBoundary, { recordedMenu = false, ...environment } = {}) {
-  const completed = Symbol('observed lifecycle boundary');
-  let tick = 0;
-  let presentations = 0;
-  const game = new BadstrGame(artwork, {
-    ...environment,
-    randomInteger: () => 0,
-    clock: {
-      readTick: () => tick,
-      async waitForNextTick() {
-        return ++tick;
-      },
-    },
-    speaker: { playTone() {}, playNoise() {}, silence() {} },
-    present() {
-      assert.ok(++presentations < 3000, 'session exceeded its presentation budget');
-    },
-    async waitMilliseconds() {},
-    async yieldInput() {
-      assert.fail('controller requested input outside the scenario');
-    },
-    onBoundary(name, current) {
-      if (onBoundary(name, current)) {
-        throw completed;
-      }
-    },
-  });
+  const host = testHost({ ...environment, randomInteger: () => 0, onBoundary });
+  const game = new BadstrGame(artwork, host.environment);
 
   if (recordedMenu) {
     withRecordedMenu(game);
@@ -44,7 +21,7 @@ export async function runSession(onBoundary, { recordedMenu = false, ...environm
   try {
     await game.run();
   } catch (error) {
-    if (error !== completed) {
+    if (!(error instanceof StopRun)) {
       throw error;
     }
 

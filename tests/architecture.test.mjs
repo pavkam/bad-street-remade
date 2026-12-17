@@ -44,7 +44,6 @@ test('production functions and browser dependencies contain no CPU execution sca
     relative('.', resolve('dist', source)).replaceAll('\\', '/'),
   );
 
-  assert.ok(inputs.includes('src/controller.ts'));
   assert.ok(inputs.includes('src/game.ts'));
   assert.ok(inputs.includes('src/rendering/panorama.ts'));
   assert.ok(inputs.some((source) => source.endsWith('/compiled-street-lengths.js')));

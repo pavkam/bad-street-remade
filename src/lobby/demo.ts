@@ -1,7 +1,6 @@
 import { type ButtonName, ButtonSet } from '../keyboard.js';
 import { requiredAt } from '../utils.js';
-import type { BadstrGame, FlowStep } from '../controller.js';
-import type { RandomInteger } from '../game.js';
+import type { BadstrGame, FlowStep, RandomInteger } from '../game.js';
 import { GameParameters } from '../parameters.js';
 
 /** What the demo player does: the buttons it holds for a number of player-action polls. */

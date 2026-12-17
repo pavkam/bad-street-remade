@@ -10,7 +10,7 @@ export async function captureOverlaps(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
 
   installUnreachableCues(await module('audio/sound-cues.js'));
-  const { BadstrGame } = await module('controller.js');
+  const { BadstrGame } = await module('game.js');
   const { PlayerActor } = await module('actors/player/player.js');
   const rows = [];
 
