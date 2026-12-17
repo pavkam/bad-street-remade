@@ -46,17 +46,7 @@ export interface BuiltArtwork extends BuiltPictures {
   readonly glyphs: readonly PictureEntry[];
   readonly sprites: Readonly<Record<string, PictureEntry>>;
   readonly hud: Readonly<Record<string, PictureEntry>>;
-  readonly panoramas: Readonly<
-    Record<
-      string,
-      {
-        readonly opening: PictureEntry;
-        readonly patches: Readonly<
-          Record<string, PictureEntry & { readonly x: number; readonly y: number }>
-        >;
-      }
-    >
-  >;
+  readonly panoramas: Readonly<Record<string, PictureEntry>>;
   readonly splash: PictureEntry;
   readonly title: PictureEntry;
 }
@@ -97,21 +87,10 @@ export function artworkOf(module: BuiltArtwork): GameArtwork {
       Object.entries(module.hud).map(([name, entry]) => [name, pictureOf(module, entry)]),
     ),
     panoramas: new Map(
-      Object.entries(module.panoramas).map(([name, { opening, patches }]) => {
-        const { width, height, pixels } = pictureOf(module, opening);
+      Object.entries(module.panoramas).map(([name, entry]) => {
+        const { width, height, pixels } = pictureOf(module, entry);
 
-        return [
-          name,
-          {
-            opening: new Panorama(width, height, pixels),
-            patched: new Map(
-              Object.entries(patches).map(([entry, { x, y, ...picture }]) => [
-                entry,
-                new Panorama(width, height, pixels, { x, y, ...pictureOf(module, picture) }),
-              ]),
-            ),
-          },
-        ];
+        return [name, new Panorama(width, height, pixels)];
       }),
     ),
   };

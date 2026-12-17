@@ -16,16 +16,7 @@ export const framesPresented = (actor) => actor.script.framesPresented;
 
 /** The colour at a pixel of a panorama, x from the left and y from the top of the art. */
 export function colourAt(panorama, x, y) {
-  const { opening, patch, width } = panorama;
-  const inPatch =
-    patch !== undefined &&
-    x >= patch.x &&
-    x < patch.x + patch.width &&
-    y >= patch.y &&
-    y < patch.y + patch.height;
-  const ink = inPatch
-    ? patch.pixels[(y - patch.y) * patch.width + x - patch.x]
-    : opening[y * width + x];
+  const ink = x < panorama.width ? panorama.pixels[y * panorama.width + x] : undefined;
 
   if (ink === undefined) {
     throw new RangeError(`Pixel (${String(x)}, ${String(y)}) is outside the panorama`);

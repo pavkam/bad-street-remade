@@ -1,22 +1,27 @@
 {
-  "origin": { "x": 0, "y": 32 },
-  "size": { "width": 928, "height": 168 },
-  "viewport": { "width": 320, "height": 168 },
+  "origin": {
+    "x": 0,
+    "y": 32
+  },
+  "size": {
+    "width": 928,
+    "height": 168
+  },
+  "viewport": {
+    "width": 320,
+    "height": 168
+  },
   "columnWidth": 8,
   "endColumn": 116,
   "image": "grey-stoops.png",
   "entries": {
-    "opening": { "firstColumn": 0, "playableColumn": 40 },
+    "opening": {
+      "firstColumn": 0,
+      "playableColumn": 40
+    },
     "second-encounter": {
       "firstColumn": 40,
-      "playableColumn": 80,
-      "patch": {
-        "x": 320,
-        "y": 144,
-        "width": 32,
-        "height": 24,
-        "image": "grey-stoops-second-encounter.png"
-      }
+      "playableColumn": 80
     }
   }
 }

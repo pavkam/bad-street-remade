@@ -37,7 +37,7 @@ Pages take the folder as `sounds:<name>=<folder>` of `build-page.mjs`; a test re
 ## Add a panorama
 
 1. Paint `graphics/panoramas/<name>.png`: 168 rows, a width of 8 pixels for each world column, opaque, in any colours of the palette.
-2. Copy the manifest of a shipped panorama to `<name>.json` and set `image`, `size.width`, `endColumn` (the width divided by 8) and the `entries`: one per restart point, `opening` first, each with its `firstColumn` and `playableColumn`, and a `patch` rectangle with its own PNG where the picture changes at that restart point.
+2. Copy the manifest of a shipped panorama to `<name>.json` and set `image`, `size.width`, `endColumn` (the width divided by 8) and the `entries`: one per restart point, `opening` first, each with its `firstColumn` and `playableColumn`. Where the street looks different from a restart point on, paint a whole second picture, `<name>-<entry>.png`, and name it in that checkpoint (`panorama`).
 3. Name it in a street: copy [`examples/promenade/street.ts`](../examples/promenade/street.ts), set `panorama: '<name>'` and an `id` ([authoring a street](../docs/authoring-streets.md)).
 
 `npm run build` compiles it and the street plays like any other: `startStreet({ streets: [...ORIGINAL_STREETS, yours], streetId })` in a test (see "Testing it" in the street guide). A street of the shipped list is one more `Street` in `src/streets/original-streets.ts`.

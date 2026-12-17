@@ -6,15 +6,6 @@ import { PANEL_HEIGHT } from '../hud/hud.js';
 import type { Bitmap } from '../resources.js';
 import type { Layer } from './renderer.js';
 
-/** A rectangle of a panorama that a restart point redraws. */
-interface PicturePatch {
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-  readonly pixels: Uint32Array;
-}
-
 /** How wide a street column is in the picture. */
 const COLUMN_PIXELS = unitsToPicture(STREET_COLUMN_UNITS);
 /**
@@ -29,14 +20,13 @@ const COLUMN_PIXELS = unitsToPicture(STREET_COLUMN_UNITS);
  */
 const SCENERY_LOOP_COLUMNS = 230;
 
-/** The street's scenery as one wide picture: its opening art, optionally with a patch redrawn over it. */
+/** A street's scenery as one wide picture. */
 export class Panorama {
-  /** `opening` holds one colour per pixel, row by row. */
+  /** `pixels` holds one colour per pixel, row by row. */
   constructor(
     readonly width: number,
     readonly height: number,
-    private readonly opening: Uint32Array,
-    private readonly patch?: PicturePatch,
+    private readonly pixels: Uint32Array,
   ) {}
 
   /**
@@ -50,44 +40,20 @@ export class Panorama {
   /** Copies `count` pixels of the art's row `row`, from column `x`, into `target` at `at`. */
   copyRow(row: number, x: number, count: number, target: Uint32Array, at: number): void {
     const start = row * this.width + x;
-    const { patch } = this;
 
-    target.set(this.opening.subarray(start, start + count), at);
-
-    if (patch && row >= patch.y && row < patch.y + patch.height) {
-      const from = Math.max(x, patch.x);
-      const to = Math.min(x + count, patch.x + patch.width);
-
-      if (from < to) {
-        const patchStart = (row - patch.y) * patch.width + from - patch.x;
-
-        target.set(patch.pixels.subarray(patchStart, patchStart + to - from), at + from - x);
-      }
-    }
+    target.set(this.pixels.subarray(start, start + count), at);
   }
 }
 
-/** What a street picture shows: its opening, and each patched restart point's picture by the patch's name. */
-interface StreetPictures {
-  readonly opening: Panorama;
-  readonly patched: ReadonlyMap<string, Panorama>;
-}
+/** Every street picture, by its name (the file's): what the build decoded (`GameArtwork.panoramas`). */
+export type Panoramas = ReadonlyMap<string, Panorama>;
 
-/** The pictures of every street picture, by its name: what the build decoded (`GameArtwork.panoramas`). */
-export type Panoramas = ReadonlyMap<string, StreetPictures>;
-
-/**
- * The panorama named `name` among `panoramas`: its opening, or with the redrawn patch `patch` over
- * it. Shared by every street that draws it. A name or a patch it does not have is an error.
- */
-export function panoramaOf(panoramas: Panoramas, name: string, patch?: string): Panorama {
-  const found = panoramas.get(name);
-  const panorama = patch === undefined ? found?.opening : found?.patched.get(patch);
+/** The panorama named `name` among `panoramas`, shared by every street that draws it; a name it does not have is an error. */
+export function panoramaOf(panoramas: Panoramas, name: string): Panorama {
+  const panorama = panoramas.get(name);
 
   if (!panorama) {
-    throw new RangeError(
-      patch === undefined ? `No panorama '${name}'` : `Panorama '${name}' has no patch '${patch}'`,
-    );
+    throw new RangeError(`No panorama '${name}'`);
   }
 
   return panorama;
@@ -120,13 +86,13 @@ export class StreetScenery implements Layer {
     private readonly camera: Pick<StreetCamera, 'takeScroll' | 'viewportLeftUnits'>,
   ) {}
 
-  /** The street whose picture is `name` (with its patch `patch`) comes in, `firstColumn` first. */
-  enter(name: string, patch: string | undefined, firstColumn: number): void {
+  /** The street whose picture is `name` comes in, `firstColumn` first. */
+  enter(name: string, firstColumn: number): void {
     if (!this.panoramas) {
       throw new RangeError('This game was built without street pictures');
     }
 
-    this.entry = { panorama: panoramaOf(this.panoramas, name, patch), firstColumn };
+    this.entry = { panorama: panoramaOf(this.panoramas, name), firstColumn };
   }
 
   /** The screen shows no street from here on. */

@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
-import { readStreetPictures } from './panorama-artwork.mjs';
+import { readPanoramaPictures } from './panorama-artwork.mjs';
 import { PicturePacker, picturesModule } from './picture-pack.mjs';
 
 const TITLE_FILE = 'assets/graphics/title.png';
@@ -104,7 +104,7 @@ function titlePicture(picture, file, size) {
 
 /**
  * Every picture the game ships, decoded and checked: the sprites (exactly the files the poses
- * name), the status panel's bar pieces (exactly the files it names), the font cut into tiles, the street panoramas and their patches, the publisher splash and the title picture. The pixels are
+ * name), the status panel's bar pieces (exactly the files it names), the font cut into tiles, the street panoramas, the publisher splash and the title picture. The pixels are
  * one blob `data`; the rest says where each picture is in it.
  */
 export async function shippedArtwork(root, spriteFiles) {
@@ -189,18 +189,7 @@ export async function shippedArtwork(root, spriteFiles) {
   const title = packer.add({ ...titleFile, colours: titleFile.palette });
 
   const panoramas = Object.fromEntries(
-    readStreetPictures().map(({ name, width, height, opening, patches }) => [
-      name,
-      {
-        opening: packer.add({ width, height, ...opening }),
-        patches: Object.fromEntries(
-          Object.entries(patches).map(([entry, { x, y, ...patch }]) => [
-            entry,
-            { x, y, ...packer.add(patch) },
-          ]),
-        ),
-      },
-    ]),
+    readPanoramaPictures().map(({ name, ...picture }) => [name, packer.add(picture)]),
   );
   const splashEntry = packer.add({ ...splash, colours: splash.palette });
   const { data } = packer.finish();

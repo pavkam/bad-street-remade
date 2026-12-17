@@ -22,11 +22,10 @@ export interface Checkpoint {
   /** Where along the street the first visible column lies, as a percent of its length; the opening is 0. */
   readonly at?: number;
   /**
-   * The part of the street's picture this restart point redraws over the opening: the name of an
-   * entry of its manifest that has a patch (assets/graphics/panoramas). Without one the picture is
-   * the opening as it is.
+   * The picture this restart point shows, where part of the street looks different from here on: a
+   * picture under assets/graphics/panoramas of the street's size. Without one it shows the street's.
    */
-  readonly patch?: string;
+  readonly panorama?: string;
   /** Seconds taken off the street's time limit when a stage starts at this restart point. */
   readonly timePenaltySeconds?: number;
   /** Where the end gate holds the picture when it is not the street's end, as a percent of its length. */

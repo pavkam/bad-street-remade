@@ -48,7 +48,7 @@ export const firstStreet = street({
     },
     {
       at: 34.48,
-      patch: 'second-encounter',
+      panorama: 'grey-stoops-second-encounter',
       timePenaltySeconds: 30,
       *play(scene) {
         yield scene.spawn(mafioso.cast, 'First opponent after checkpoint', fromRight);

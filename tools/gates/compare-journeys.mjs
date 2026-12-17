@@ -980,6 +980,8 @@ async function loadBuild(root) {
       ...BUNDLED_ARTWORK,
       panoramas: originalPanoramas(Panorama, {
         numbers: !(BUNDLED_ARTWORK.title.pixels instanceof Uint32Array),
+        // A build from before 2026-12-17 lays a restart point's patch over the opening.
+        patched: Panorama.length > 3,
       }),
     },
     completion: completion.completionOfByte,

@@ -108,7 +108,7 @@ test('a shake shows the street four rows lower under the panel for one frame, th
   });
   const { scenery, response, renderer } = game.components;
 
-  scenery.enter('grey-stoops', undefined, 0);
+  scenery.enter('grey-stoops', 0);
   await game.renderFrame();
   const still = shown.at(-1);
   const { width } = renderer.picture;

@@ -34,7 +34,7 @@ export class StreetRun {
     const firstColumn = columnAt(street, opens.at ?? 0);
 
     this.endColumn = columnAt(street, opens.gate ?? 100);
-    this.game.scenery.enter(street.panorama, opens.patch, firstColumn);
+    this.game.scenery.enter(opens.panorama ?? street.panorama, firstColumn);
 
     return firstColumn;
   }
