@@ -74,7 +74,8 @@ function timeBonusMatrix() {
               redraws++;
             }
 
-            return bonusLife;
+            // Nobody's bar is never drawn, and the count hears of a life by the bar.
+            return player !== 0 && bonusLife;
           };
 
           game.session.activePlayerOrdinal = player;

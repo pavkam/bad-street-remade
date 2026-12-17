@@ -3,7 +3,7 @@ import { FIRST_STREET, type PlayerName, PlayerState } from './player-state.js';
 import type { ScorePlayer } from './audio/score-player.js';
 import { type Street, streetById } from './streets/street.js';
 
-/** The seconds left are credited in this many rounds of ones, tens and hundreds. */
+/** The time bonus pays the seconds left this many times over, a round at a time. */
 const TIME_BONUS_ROUNDS = 10;
 /**
  * Points on top of the tens addition after an extra life earned in a ones addition drew the lives
@@ -229,46 +229,34 @@ export abstract class GameSession {
   }
 
   /**
-   * Credit the seconds left on the clock to the active player, in rounds of ones, tens and hundreds
-   * additions (a clock past 999 wraps as the panel does); whether a bonus life came of it.
+   * Pays the seconds left on the clock, ten points each, in ten rounds of ones, tens and hundreds;
+   * whether a life came of it.
    *
-   * A bonus life earned while the time bonus is counted does two things to the count: the rounds left
-   * start again at the new number of lives, and if a ones addition earned it, the tens addition that
-   * follows is worth `EXTRA_LIFE_POINTS` more. Verified original behaviour (executable's
-   * time-bonus loop; see tests/pins/time-bonus/time-bonus-cases.mjs), where both came from redrawing the
-   * lives bar. Approved departure (Alex, 2026-12-16): in the original player two's extra points were
-   * 7,300 and left a stray digit glyph in the score; both players get player one's 5,000.
-   * tests/score-places.test.mjs proves the rest over every score and award.
+   * A round that earns a life changes the count: as many rounds follow as the player then has lives,
+   * less this one, and a life earned by the ones adds `EXTRA_LIFE_POINTS` to the tens. So near an
+   * extra life the bonus pays more than its ten points a second. Verified original behaviour (the
+   * executable's time-bonus loop; see tests/pins/time-bonus/time-bonus-cases.mjs), where both came from
+   * redrawing the lives bar. Approved departure (Alex, 2026-12-16): the original added 7,300 points for
+   * player two and left a stray digit glyph in the score; both players get player one's 5,000.
+   * tests/score-places.test.mjs proves the rest over every score.
    */
   awardTimeBonus(seconds: number): boolean {
-    let earnedLife = false;
-    const hundreds = Math.floor(seconds / 100) % 10;
-    const tens = Math.floor(seconds / 10) % 10;
     const ones = seconds % 10;
-    let roundsLeft: number = TIME_BONUS_ROUNDS;
-
-    /** One addition; the points it gives on top to a tens addition that follows. */
-    const credit = (points: number): number => {
-      const bonusLife = this.award(points);
-
-      earnedLife ||= bonusLife;
-
-      // While it is nobody's turn (a demo before the first game) the count runs all its rounds.
-      if (!bonusLife || this.turn === undefined) {
-        return 0;
-      }
-
-      roundsLeft = this.active.lives;
-
-      return EXTRA_LIFE_POINTS;
-    };
+    const tens = (seconds % 100) - ones;
+    const hundreds = seconds - tens - ones;
+    let earnedLife = false;
+    let roundsLeft = TIME_BONUS_ROUNDS;
 
     while (roundsLeft > 0) {
-      const extra = credit(ones);
+      const byOnes = this.award(ones);
+      const byTens = this.award(tens + (byOnes ? EXTRA_LIFE_POINTS : 0));
+      const byHundreds = this.award(hundreds);
 
-      // Only the tens addition inherits what the previous addition's redraw left behind.
-      credit(tens * 10 + extra);
-      credit(hundreds * 100);
+      if (byOnes || byTens || byHundreds) {
+        earnedLife = true;
+        roundsLeft = this.active.lives;
+      }
+
       roundsLeft--;
     }
 

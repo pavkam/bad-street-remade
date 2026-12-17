@@ -58,6 +58,8 @@ test('every award below 10,000 adds as the original for scores spread over the w
 
 const session = new DemoGameSession({ streets: [], audio: { playExtraLife() {} } });
 
+const { award } = session;
+
 /** The game's time bonus for a player with a score, lives and seconds, through the real rule. */
 function timeBonusOf({ player, score, lives, seconds }) {
   session.turn = turnOfOrdinal(player);
@@ -65,8 +67,16 @@ function timeBonusOf({ player, score, lives, seconds }) {
 
   active.score = score;
   active.lives = lives;
+  // Player 0 is nobody's turn, a state of the recordings that no game pays a bonus in: the lives bar is
+  // not drawn, so the count does not hear of a life and the ten rounds always complete.
+  session.award =
+    player === 0
+      ? (points) => {
+          award.call(session, points);
 
-  // Player 0 is nobody's turn: the ten rounds always complete.
+          return false;
+        }
+      : award;
   session.awardTimeBonus(seconds);
 
   return { points: active.score, lives: active.lives };
