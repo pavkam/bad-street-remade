@@ -2,12 +2,11 @@ import { beginAction } from '../dist/units/action-cycle.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../dist/game/game.js';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { MotionFrames } from '../dist/units/facing.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { framesPresented, isRunning } from './adapters/engine-views.mjs';
 
-function fixture(behavior = SpawnBehavior.Default, preset = SpawnPreset.SpeechBubble) {
+function fixture(behavior = SpawnBehavior.Default, preset = 'speech-bubble') {
   const game = new Game({ randomInteger: () => 0 });
 
   game.playfield.spawner.clearSlots();
@@ -66,7 +65,7 @@ test('native actor instances are discarded when a slot is reused or the pool is 
   game.slots.items[1].standing = undefined;
   game.playfield.spawner.spawn(
     game.slots.at(1),
-    game.cast.spawns[SpawnPreset.SpeechBubble],
+    game.cast.spawns['speech-bubble'],
     SpawnBehavior.NiceDogBubble,
   );
   assert.notEqual(game.units.get(1), first);
@@ -78,7 +77,7 @@ test('native actor instances are discarded when a slot is reused or the pool is 
 });
 
 test('the ride-in starts a native sequence and session reset disposes it', () => {
-  const { game, services } = fixture(SpawnBehavior.Default, SpawnPreset.Motorcyclist);
+  const { game, services } = fixture(SpawnBehavior.Default, 'motorcyclist');
 
   game.playfield.advanceAnimations(services);
   const actor = game.units.get(1);

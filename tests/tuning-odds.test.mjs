@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../dist/game/game.js';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 test('chance(percent) is the draw being at least 200 - 2 * percent, one draw each', () => {
   for (const percent of [0, 1, 5, 20, 25, 45, 50, 55, 75, 90, 99, 100]) {
@@ -16,11 +15,8 @@ test('chance(percent) is the draw being at least 200 - 2 * percent, one draw eac
       });
 
       game.playfield.spawner.clearSlots();
-      game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Player]);
-      game.playfield.spawner.spawn(
-        game.slots.at(1),
-        game.cast.spawns[SpawnPreset.MafiosoFromRight],
-      );
+      game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns['player']);
+      game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns['mafioso-from-right']);
 
       const actor = game.units.get(1);
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { RECORDED_INTERACTIONS } from './adapters/recorded/hit-numbers.mjs';
 import { impactNumber } from './adapters/recorded/event-numbers.mjs';
-import { RECORDED_KINDS, SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
+import { RECORDED_KINDS } from './adapters/recorded/kind-numbers.mjs';
 import { variantNumber } from './adapters/recorded/recorded-variants.mjs';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
@@ -94,7 +94,7 @@ test('granny reward chances decide every draw as the original table does', () =>
 
     for (let draw = 0; draw < 200; draw++) {
       const requests = [];
-      const { game } = actorFixture(SpawnPreset.GrannyFromRight, (count) => {
+      const { game } = actorFixture('granny-from-right', (count) => {
         requests.push(count);
 
         return draw;

@@ -1,19 +1,62 @@
 import assert from 'node:assert/strict';
-import { unitSpawns } from '../../adapters/shipped.mjs'; // Serves entity-residue.json: entity byte-arithmetic outcomes, mapped through adapters/recorded-entity.mjs and adapters/session-probe.mjs.
-import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
+import { unitSpawns } from '../../adapters/shipped.mjs';
 import { createHash } from 'node:crypto';
-import { kindOfNumber, presetOfNumber } from '../../adapters/recorded/kind-numbers.mjs';
 import { Game } from '../../../dist/game/game.js';
-import {
-  recordedEntity,
-  recordedPool,
-  setRecorded,
-} from '../../adapters/recorded/recorded-entity.mjs';
-import { directionConflictOf } from '../../adapters/session-probe.mjs';
+import { poolRecord } from '../../adapters/unit-record.mjs';
+import { opposing } from '../../../dist/streets/player-orders.js';
+import { buttonsOf } from '../../adapters/buttons.mjs';
 
-// Records the entity pool's starting state, the short action bank of every artwork
-// variant, and the slot, timeout and counting rules over a fixed pseudo-random pool, so the
-// byte idioms around them can be retyped without changing an outcome.
+// Records the slot pool's starting state and the slot, timeout and counting rules over a fixed
+// pseudo-random pool, in the game's terms.
+
+/** The kinds and spawns the random pools are filled from, in a fixed order. */
+const KINDS = [
+  'player',
+  'mafioso',
+  'basket-baller',
+  'mafioso-blade',
+  'granny',
+  'gorilla',
+  'bulldog',
+  'karate-guy',
+  'gorilla-attack',
+  'granny-purse',
+  'karate-hands',
+  'basketball',
+  'fatty',
+  'speech-bubble',
+  'motorcyclist',
+  'invisible-scalper',
+  'flying-heart',
+  'invisible-projectile',
+  'scalper',
+  'bomb',
+];
+const SPAWNS = [
+  'player',
+  'mafioso-from-right',
+  'basket-baller',
+  'mafioso-blade',
+  'gorilla-attack',
+  'granny-from-right',
+  'gorilla',
+  'bulldog',
+  'karate-guy',
+  'granny-purse',
+  'karate-hands',
+  'basketball',
+  'mafioso-from-left',
+  'granny-from-left',
+  'fatty',
+  'speech-bubble',
+  'motorcyclist',
+  'invisible-scalper',
+  'flying-heart',
+  'invisible-projectile',
+  'scalper',
+  'bomb',
+];
+
 function lcg(seed) {
   let state = seed >>> 0;
 
@@ -54,79 +97,53 @@ function newGame() {
 
 export function captureEntityResidue() {
   const game = newGame();
-  const start = plain({
-    ...recordedPool(game.slots, game.cast.shared),
-    items: game.slots.items.map(recordedEntity),
-  });
+  const start = plain(poolRecord(game.slots, game.cast.shared));
 
   // Pool rules over pseudo-random pools.
   const random = lcg(371);
   const pool = newGame();
   const rules = { free: [], timeouts: [], counts: [], conflicts: [] };
-  const recordedRoles = [];
 
   for (let round = 0; round < 20000; round++) {
     // The prescaler is always 1 to 16 when a pass starts (it resets at zero): no other start value is fed.
     pool.slots.timeoutPrescaler = [3, 1, 2, 16, 1 + random(16)][random(5)];
-    // The player stands in the first slot; the draw stays so every other fed value is as it was recorded.
+    // The player stands in the first slot; the draw stays so the sequence keeps its order.
     random(5);
 
-    recordedRoles.length = 0;
-
     for (const actor of pool.slots.items) {
-      // The original treated every role with the high bit as a free slot; only 255 is ever written.
-      const recorded = random(3) === 0 ? 255 : [128, 200, random(20)][random(3)];
-
-      recordedRoles.push(recorded);
-      actor.role = recorded >= 128 ? undefined : kindOfNumber(recorded);
-      setRecorded(actor, 'timeout', [0, 1, 2, 255, random(256)][random(5)]);
+      // A free slot a third of the time and two thirds of the rest.
+      actor.role =
+        random(3) === 0 ? undefined : [undefined, undefined, KINDS[random(20)]][random(3)];
+      actor.timeout.stepsLeft = [0, 1, 2, undefined, random(256)][random(5)];
       actor.timeout.passed = random(2) === 1;
-      actor.spawn = unitSpawns[presetOfNumber(random(22))];
+      actor.spawn = unitSpawns[SPAWNS[random(22)]];
     }
 
     const found = pool.slots.highestFree();
     const free = found === undefined ? { found: false } : { found: true, slot: found.index };
 
-    // The original search also returned the slot's role byte; the fixture digest includes the high-bit
-    // role the pool was filled with, so the adapter adds it back.
-    rules.free.push(
-      JSON.stringify(free.found ? { ...free, status: recordedRoles[free.slot] } : free),
-    );
-    // Presets are 0 to 21: the match count is only asked about a preset the game spawns.
+    rules.free.push(JSON.stringify(free));
     rules.counts.push(
       JSON.stringify([
         pool.slots.countEnemies(),
-        countsOf(pool.slots, unitSpawns[presetOfNumber(random(22))]),
+        countsOf(pool.slots, unitSpawns[SPAWNS[random(22)]]),
       ]),
     );
     pool.slots.advanceTimeouts();
     rules.timeouts.push(
       JSON.stringify([
         pool.slots.timeoutPrescaler,
-        pool.slots.items.map((actor) => {
-          const { timeout, timeoutTrigger } = recordedEntity(actor);
-
-          return [timeout, timeoutTrigger];
-        }),
+        pool.slots.items.map(({ timeout }) => [timeout.stepsLeft ?? null, timeout.passed]),
       ]),
     );
 
     for (const controls of [random(256), random(32)]) {
-      rules.conflicts.push(JSON.stringify(directionConflictOf(controls)));
+      rules.conflicts.push(JSON.stringify(opposing(buttonsOf(controls & 15))));
     }
   }
 
-  // Whether each artwork variant's sprite channels end in the short action bank, the one result of
-  // the original channel assignment that gameplay reads. In the original channel table only the
-  // full-field variant lists channels 4 to 7; the others end at a terminator or reach channels 8 to 15.
-  const shortBanks = Array.from(
-    { length: 10 },
-    (_, variant) => variantAt(variant)?.size === 'both-places',
-  );
-
   return {
     start,
-    shortBanks,
     rules: Object.fromEntries(Object.entries(rules).map(([name, parts]) => [name, digest(parts)])),
   };
 }

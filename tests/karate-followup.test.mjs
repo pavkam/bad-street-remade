@@ -4,7 +4,6 @@ import test from 'node:test';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Game } from '../dist/game/game.js';
 import { UnitKind } from '../dist/units/kinds.js';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { replay } from './replays/controller.mjs';
 
 // DOS 5e2d checks the partner's saved action. The second callback (5e3d) returns
@@ -68,9 +67,9 @@ test(`Level 6 karate strike during a running jump and subsequent restart`, async
 
 test('only the corresponding starting action of each linked enemy or effect blocks the strike', () => {
   for (const [preset, blocks, allows] of [
-    [SpawnPreset.MafiosoFromRight, SpawnBehavior.FastApproach, SpawnBehavior.MarginApproach],
-    [SpawnPreset.MafiosoBlade, SpawnBehavior.LowerImpact, SpawnBehavior.CrossingImpact],
-    [SpawnPreset.SpeechBubble, SpawnBehavior.ExclamationBubble, SpawnBehavior.NiceDogBubble],
+    ['mafioso-from-right', SpawnBehavior.FastApproach, SpawnBehavior.MarginApproach],
+    ['mafioso-blade', SpawnBehavior.LowerImpact, SpawnBehavior.CrossingImpact],
+    ['speech-bubble', SpawnBehavior.ExclamationBubble, SpawnBehavior.NiceDogBubble],
   ]) {
     const game = new Game();
 

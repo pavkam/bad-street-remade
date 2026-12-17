@@ -8,7 +8,6 @@ import { InteractionId } from '../dist/combat/hits.js';
 import { Game } from '../dist/game/game.js';
 import { Character } from '../dist/units/character.js';
 import { UnitKind } from '../dist/units/kinds.js';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { Facing } from '../dist/units/facing.js';
 
 // The scalper counts its encounters with the player in the same byte every actor uses for the slot
@@ -40,11 +39,11 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
   const spawn = (slot, preset) =>
     game.playfield.spawner.spawn(game.slots.at(slot), game.cast.spawns[preset]);
 
-  spawn(0, SpawnPreset.Player);
-  spawn(scalperAt, SpawnPreset.Scalper);
+  spawn(0, 'player');
+  spawn(scalperAt, 'scalper');
 
   if (bombAt !== undefined) {
-    spawn(bombAt, SpawnPreset.Bomb);
+    spawn(bombAt, 'bomb');
   }
 
   const items = game.slots.items;
@@ -162,7 +161,7 @@ const SCENARIOS = {
     scalper.remove();
     // A bomb throws nothing in the game: the link is what is under test, so it borrows the verb.
     Character.prototype.launch.call(bomb, {
-      kind: SpawnPreset.Scalper,
+      kind: 'scalper',
       behavior: SpawnBehavior.Default,
       xOffset: 0,
       yOffset: 0,
@@ -179,7 +178,7 @@ const SCENARIOS = {
     const counted = count(scalper, 1);
 
     scalper.remove();
-    game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[SpawnPreset.Scalper]);
+    game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns['scalper']);
 
     return [...counted, game.units.get(1).forgetEncounter()];
   },

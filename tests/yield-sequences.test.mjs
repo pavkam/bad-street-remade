@@ -4,7 +4,6 @@ import test from 'node:test';
 import { Facing } from '../dist/units/facing.js';
 import { UnitSize } from '../dist/units/unit-size.js';
 import { UnitBeat } from '../dist/units/unit-script.js';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { Impact } from '../dist/combat/impact.js';
 import { HeldLinkedStrike } from '../dist/units/player/actions/index.js';
 import { traceBehavior, traceDigest } from './adapters/yield-trace.mjs';
@@ -48,102 +47,102 @@ import {
 // actor's own methods. A split keeps the same yields in the same order, so each digest holds.
 const SCENARIOS = {
   'transformed hit: curls, spins and gets up': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
   },
   'transformed hit: spins until stamina is gone': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [true, true], isStaminaDepleted: [true, true, false] },
   },
   'transformed hit: no curled variant free': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [true, false, true] },
   },
   'transformed hit: no transform variant free': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [false] },
   },
   'transformed hit: cannot restore, leaves': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [true, true, false] },
   },
   'transformed hit: a fatty struggles free': {
-    preset: SpawnPreset.Fatty,
+    preset: 'fatty',
     start: (actor) => actor.impactResponse(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [true, true] },
   },
   'transformed hit: a fatty lands without restoring': {
-    preset: SpawnPreset.Fatty,
+    preset: 'fatty',
     start: (actor) => actor.impactResponse(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [true, false] },
   },
   'lift: slammed': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
     scripted: { replaceAsset: [true, true], linkedCommandMatches: [true, true, true] },
   },
   'lift: a fatty struggles free': {
-    preset: SpawnPreset.Fatty,
+    preset: 'fatty',
     start: (actor) => actor.impactResponse(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
     scripted: { replaceAsset: [true, true] },
   },
   'lift: a fatty cannot restore': {
-    preset: SpawnPreset.Fatty,
+    preset: 'fatty',
     start: (actor) => actor.impactResponse(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
     scripted: { replaceAsset: [true, false] },
   },
   'lift: no held variant free': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
     scripted: { replaceAsset: [false] },
   },
   'collectable: picked up at once': {
-    preset: SpawnPreset.FlyingHeart,
+    preset: 'flying-heart',
     method: 'collectableApproach',
     scripted: { interact: [true] },
   },
   'collectable: bobs, then is collected': {
-    preset: SpawnPreset.FlyingHeart,
+    preset: 'flying-heart',
     method: 'collectableApproach',
     scripted: { interact: [false, false, false, true] },
   },
   'collectable: bobs out and is removed': {
-    preset: SpawnPreset.FlyingHeart,
+    preset: 'flying-heart',
     method: 'collectableApproach',
     scripted: { interact: Array(40).fill(false), isPastPickupTurnHeight: [false] },
   },
   'collectable: bobs out and turns around': {
-    preset: SpawnPreset.FlyingHeart,
+    preset: 'flying-heart',
     method: 'collectableApproach',
     scripted: { interact: [...Array(40).fill(false), true], isPastPickupTurnHeight: [true] },
   },
   'granny: earned bonus bubble': {
-    preset: SpawnPreset.GrannyFromRight,
+    preset: 'granny-from-right',
     method: 'rewardCheck',
     scripted: { recordBonusProgress: [true] },
   },
   'granny: no show': {
-    preset: SpawnPreset.GrannyFromRight,
+    preset: 'granny-from-right',
     method: 'rewardCheck',
     scripted: { recordBonusProgress: [false], randomAtLeast: [false] },
   },
   'granny: show-off with lift-off': {
-    preset: SpawnPreset.GrannyFromRight,
+    preset: 'granny-from-right',
     method: 'rewardCheck',
     scripted: {
       recordBonusProgress: [false],
@@ -153,7 +152,7 @@ const SCENARIOS = {
     },
   },
   'granny: show-off without lift-off, entry limit passed': {
-    preset: SpawnPreset.GrannyFromRight,
+    preset: 'granny-from-right',
     method: 'rewardCheck',
     scripted: {
       recordBonusProgress: [false],
@@ -163,12 +162,12 @@ const SCENARIOS = {
     },
   },
   'gorilla: past the entry limit it just walks': {
-    preset: SpawnPreset.Gorilla,
+    preset: 'gorilla',
     method: 'boundaryApproach',
     scripted: { passesEntryLimit: [true] },
   },
   'gorilla: jumps, leaps and stalks': {
-    preset: SpawnPreset.Gorilla,
+    preset: 'gorilla',
     method: 'boundaryApproach',
     scripted: {
       passesEntryLimit: [false],
@@ -178,7 +177,7 @@ const SCENARIOS = {
     },
   },
   'gorilla: jumps again before leaping': {
-    preset: SpawnPreset.Gorilla,
+    preset: 'gorilla',
     method: 'boundaryApproach',
     scripted: {
       passesEntryLimit: [false],
@@ -187,132 +186,132 @@ const SCENARIOS = {
     },
   },
   'lift: the held lift ends when the grab is released': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     script: (actor) => finishLiftReaction(actor),
   },
   'lift: the lift asset is restored': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     script: (actor) => restoreLiftAsset(actor),
   },
   'combo: held until the link is ready, then pulled and pushed': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Combination),
     script: (actor) => heldComboReaction(actor),
     scripted: { repeat: [true, false, true, true, false], isStaminaDepleted: [true, false] },
   },
   'combo: finishes interruptible': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     script: (actor) => finishComboReaction(actor),
   },
   'held strike: sways and lunges while stamina lasts': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.HeldStrike),
     script: (actor) => heldStrikeReaction(actor),
     scripted: { isStaminaDepleted: [true, false, false] },
   },
   'held strike: finishes with a skid': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.HeldStrike),
     script: (actor) => finishHeldStrikeReaction(actor),
   },
   'knockback: linked knockback slides while the link is active': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Knockback),
     script: (actor) => linkedKnockback(actor),
     scripted: { linkedActionActive: [true, true, false] },
   },
   'hit: low': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Low),
     script: (actor) => lowHitReaction(actor),
   },
   'hit: upper': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Upper),
     script: (actor) => upperHitReaction(actor),
   },
   'hit: forward': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Forward),
     script: (actor) => forwardHitReaction(actor),
   },
   'hit: stopped': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Stagger),
     script: (actor) => stoppedHitReaction(actor),
   },
   'hit: small': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Light),
     script: (actor) => smallHitReaction(actor),
   },
   'hit: airborne': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Airborne),
     script: (actor) => airborneHitReaction(actor),
   },
   'hit: linked': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.impactResponse(Impact.Linked),
     script: (actor) => linkedHitReaction(actor),
   },
   'hit: grounded and refreshed': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     script: (actor) => groundAndRefresh(actor),
   },
   'knockback: bulldog times out': {
-    preset: SpawnPreset.Bulldog,
+    preset: 'bulldog',
     start: (actor) => actor.impactResponse(Impact.Knockback),
     method: 'timeoutKnockback',
     scripted: { linkedActionActive: [true, false] },
   },
   'walk: the standard walk': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     script: (actor) => standardWalk(actor),
   },
   'walk: the four-frame walk': {
-    preset: SpawnPreset.GrannyFromRight,
+    preset: 'granny-from-right',
     script: (actor) => fourFrameWalk(actor),
   },
   'exit: the standard exit walks until clear of the screen': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     script: (actor) => standardExit(actor),
     scripted: { clearBoundaryModeAndCheckExitBand: [false, false, true] },
   },
   'exit: the standard exit when already clear': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     script: (actor) => standardExit(actor),
     scripted: { clearBoundaryModeAndCheckExitBand: [true] },
   },
   'exit: the four-frame exit': {
-    preset: SpawnPreset.GrannyFromRight,
+    preset: 'granny-from-right',
     script: (actor) => fourFrameExit(actor),
     scripted: { clearBoundaryModeAndCheckExitBand: [false, true] },
   },
   'removal: a dead actor lies still, then is removed': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     start: (actor) => actor.deathResponse(),
     script: (actor) => timedRemoval(actor),
     scripted: { repeat: [true, true, false] },
   },
   'guard: held while the command is unchanged': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     script: (actor) => heldGuard(actor),
     scripted: { commandUnchanged: [true, true, false] },
   },
   'guard: released at once': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     script: (actor) => heldGuard(actor),
     scripted: { commandUnchanged: [false] },
   },
   'player: held linked strike misses': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     slot: 0,
     script: (actor) => new HeldLinkedStrike(actor).perform(),
     scripted: { interact: [false] },
   },
   'player: held linked strike lifts and throws': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     slot: 0,
     script: (actor) => new HeldLinkedStrike(actor).perform(),
     scripted: { interact: [true] },
@@ -337,7 +336,7 @@ const SCENARIOS = {
     },
   },
   'player: held linked strike strains against a fatty': {
-    preset: SpawnPreset.Fatty,
+    preset: 'fatty',
     slot: 0,
     script: (actor) => new HeldLinkedStrike(actor).perform(),
     scripted: { interact: [true] },
@@ -368,7 +367,7 @@ const DETAILED_EXTRA = {
   // variant, saves the artwork it had, really takes the fight cloud one, and is restored to 'previous'.
   // Without the restore it would go back to the transform variant instead of the artwork it began with.
   'transformed hit: restored after a real curl, the original artwork returns': {
-    preset: SpawnPreset.MafiosoFromRight,
+    preset: 'mafioso-from-right',
     script: (actor) =>
       (function* () {
         actor.changeSize({ size: UnitSize.Tall });
@@ -381,7 +380,7 @@ const DETAILED_EXTRA = {
   // A suspended action resumes with the actor's resume selection as its last selection: the command
   // the actor reads afterwards (commandUnchanged) and the identity at each yield come from it.
   'resume: a suspended action resumes and the resume selection becomes the last one': {
-    preset: SpawnPreset.Motorcyclist,
+    preset: 'motorcyclist',
     script: (actor) =>
       (function* () {
         const selection = actor.control.defaultSelection;
@@ -402,7 +401,7 @@ const DETAILED_EXTRA = {
   // sets the leap aside, re-arms its reaction and resumes: the identity recorded afterwards is the
   // resume selection (found by a random comparison of two builds: a crowd, an impact, then resume).
   'resume: a bulldog whose linked attack finds nothing resumes the leap': {
-    preset: SpawnPreset.Bulldog,
+    preset: 'bulldog',
     script: (actor) =>
       (function* () {
         const selection = actor.control.defaultSelection;
@@ -416,7 +415,7 @@ const DETAILED_EXTRA = {
       })(),
   },
   'recovery: a fixed recovery begins, waits twice and appears': {
-    preset: SpawnPreset.Motorcyclist,
+    preset: 'motorcyclist',
     method: 'beginFixedRecovery',
     scripted: {
       advanceRecovery: [
@@ -426,7 +425,7 @@ const DETAILED_EXTRA = {
     },
   },
   'recovery: a change of facing saves the action and takes a new snapshot': {
-    preset: SpawnPreset.Motorcyclist,
+    preset: 'motorcyclist',
     script: (actor) =>
       (function* () {
         actor.snapshotFacing();
