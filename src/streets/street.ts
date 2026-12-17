@@ -1,4 +1,4 @@
-import type { ScriptSequence } from '../game/scripting.js';
+import type { ScriptSequence } from '../scripting.js';
 import { hudLayout } from '../hud/hud.js';
 import type { EncounterScene } from './encounter.js';
 

@@ -1,5 +1,5 @@
 import { SoundCueId } from '../../audio/sound-cues.js';
-import { GameParameters } from '../../game/parameters.js';
+import { GameParameters } from '../../parameters.js';
 import { HoldState, Interruption } from '../slots.js';
 import { ActorSignal, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';

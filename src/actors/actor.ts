@@ -1,4 +1,4 @@
-import { requiredNamed } from '../game/required.js';
+import { requiredNamed } from '../required.js';
 import { ActorSize, isSize } from './actor-size.js';
 import type { RoomRequest } from '../streets/street-room.js';
 import type { InteractionId } from './interactions.js';
@@ -23,7 +23,7 @@ import {
   MotionFrames,
   oppositeFacing,
 } from './facing.js';
-import { type ScriptSequence, ScriptSignal } from '../game/scripting.js';
+import { type ScriptSequence, ScriptSignal } from '../scripting.js';
 import { ActorKind } from './kinds.js';
 import {
   type ActionIdentity,

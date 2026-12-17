@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { selectJumpArc } from '../dist/actors/player/movement.js';
-import { GameParameters } from '../dist/game/parameters.js';
+import { GameParameters } from '../dist/parameters.js';
 
 // The arc a jump takes for every momentum the player can hold when he jumps, against the original's
 // rule written out: add 65, saturate at 255, then below 195 the low tucked arc, below 255 the high

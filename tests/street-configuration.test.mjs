@@ -1,7 +1,7 @@
 import { RECORDED_STREETS, recordedStreet } from './adapters/recorded/recorded-streets.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameComponents } from '../dist/game/components.js';
+import { GameComponents } from '../dist/components.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { scoreOf } from './adapters/session-probe.mjs';
 import { street as authored, streetById } from '../dist/streets/street.js';

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ScorePlayer } from '../dist/audio/score-player.js';
 import { PlayingPart } from '../dist/audio/playing-part.js';
-import { GameComponents } from '../dist/game/components.js';
+import { GameComponents } from '../dist/components.js';
 import score from '../dist/audio/compiled-score.js';
 import { soundCue } from '../dist/audio/score.js';
 import { SoundCueId } from '../dist/audio/sound-cues.js';

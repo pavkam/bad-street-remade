@@ -2,7 +2,7 @@
  * What can be drawn into a picture: one colour, a sprite, text, and another picture as it is.
  */
 import type { Bitmap } from '../resources.js';
-import { requiredAt } from '../game/required.js';
+import { requiredAt } from '../required.js';
 import { fontTiles, GLYPH_SIZE, TEXT_GRID, type TextPlace } from './font.js';
 import { UNITS_PER_COLUMN } from '../streets/coordinates.js';
 

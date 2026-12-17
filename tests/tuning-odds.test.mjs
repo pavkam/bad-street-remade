@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameComponents } from '../dist/game/components.js';
+import { GameComponents } from '../dist/components.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 test('chance(percent) is the draw being at least 200 - 2 * percent, one draw each', () => {

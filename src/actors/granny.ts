@@ -2,7 +2,7 @@ import { ActorKind } from './kinds.js';
 import { ActorSize } from './actor-size.js';
 import { Interruption } from './slots.js';
 import { SoundCueId } from '../audio/sound-cues.js';
-import type { PlayerName } from '../game/players.js';
+import type { PlayerName } from '../players.js';
 import { type ActionSelection, SpawnBehavior } from './action.js';
 import type { ActorFrame, ActorSequence, Starts } from './actor.js';
 import { fourFrameExit } from './combat/locomotion.js';

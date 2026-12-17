@@ -3,7 +3,7 @@ import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BrowserGame } from '../dist/game.js';
-import { BadstrGame, GameExit } from '../dist/game/controller.js';
+import { BadstrGame, GameExit } from '../dist/controller.js';
 import { BUNDLED_ARTWORK as embedded } from '../dist/resources.js';
 import { pendingKeys } from './adapters/engine-views.mjs';
 import { colourOf } from '../dist/rendering/drawing.js';

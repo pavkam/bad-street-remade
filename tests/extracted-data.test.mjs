@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { GameComponents } from '../dist/game/components.js';
+import { GameComponents } from '../dist/components.js';
 
 import { originalScoreRecords } from './audio-cues/catalog.mjs';
 import { scoreOf, setScore } from './adapters/session-probe.mjs';

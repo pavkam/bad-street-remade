@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { GameParameters } from '../dist/game/parameters.js';
+import { GameParameters } from '../dist/parameters.js';
 
 // docs/evidence/original-numbers.md lists every value of parameters.ts with the original's value and where it
 // was read, so a number nobody has explained shows at once.

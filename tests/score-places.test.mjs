@@ -1,8 +1,8 @@
 import { turnOfOrdinal } from './adapters/session-probe.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addPoints, isInExtraLifeBand, placesOf, PlayerScore } from '../dist/game/score.js';
-import { GameParameters } from '../dist/game/parameters.js';
+import { addPoints, isInExtraLifeBand, placesOf, PlayerScore } from '../dist/score.js';
+import { GameParameters } from '../dist/parameters.js';
 import { addPacked, packedFromPoints, timeBonusPacked } from './adapters/bcd-score.mjs';
 import { departures } from './pins/time-bonus/time-bonus-departures.mjs';
 
