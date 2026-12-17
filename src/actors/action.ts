@@ -1,4 +1,4 @@
-import type { ButtonSet } from './controls.js';
+import type { Button } from '../keyboard/index.js';
 import type { Facing } from './facing.js';
 import { HoldState } from './slots.js';
 import type { ActorSequence } from './actor.js';
@@ -72,7 +72,7 @@ export interface ActorBehavior {
 }
 
 export type ActionIdentity =
-  | { readonly kind: 'input'; readonly buttons: ButtonSet }
+  | { readonly kind: 'input'; readonly buttons: ReadonlySet<Button> }
   | { readonly kind: 'intent'; readonly name: string };
 export interface ActionPolicy {
   readonly facingOnRefresh?: Facing;
@@ -128,6 +128,10 @@ export function createActorControl(): ActorControl {
   };
 }
 
+function sameButtons(left: ReadonlySet<Button>, right: ReadonlySet<Button>): boolean {
+  return left.size === right.size && [...left].every((button) => right.has(button));
+}
+
 export function sameIdentity(
   left: ActionIdentity | null | undefined,
   right: ActionIdentity | null | undefined,
@@ -137,7 +141,7 @@ export function sameIdentity(
   }
 
   return left.kind === 'input' && right.kind === 'input'
-    ? left.buttons.equals(right.buttons)
+    ? sameButtons(left.buttons, right.buttons)
     : left.kind === 'intent' && right.kind === 'intent' && left.name === right.name;
 }
 

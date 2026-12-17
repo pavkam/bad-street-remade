@@ -12,13 +12,13 @@ const START_KEY = '3';
 const SWITCH_DEVICE = 'switch the recorded device';
 const RECORDED_KEYS = { 3: SWITCH_DEVICE, 4: START_KEY };
 
-/** The device each game's recorded menu shows, by the game's input. */
+/** The device each game's recorded menu shows, by the game. */
 const devices = new WeakMap();
 
-export const recordedDevice = (input) => devices.get(input) ?? DEVICES[0];
-export const setRecordedDevice = (input, device) => devices.set(input, device);
+export const recordedDevice = (game) => devices.get(game) ?? DEVICES[0];
+export const setRecordedDevice = (game, device) => devices.set(game, device);
 export const deviceNamed = (index) => DEVICES[index];
-export const deviceIndexOf = (input) => DEVICES.indexOf(recordedDevice(input));
+export const deviceIndexOf = (game) => DEVICES.indexOf(recordedDevice(game));
 
 /** The menu's lines as the original showed them: the controls in START's place, START one option lower. */
 export function recordedMenuLines(lines, device) {
@@ -39,12 +39,12 @@ export function recordedMenuLines(lines, device) {
 export function withRecordedMenu(game) {
   const components = game;
   const { menu } = game.lobby;
-  const { input, screenText, hud } = components;
+  const { screenText, hud } = components;
   const changeSetting = menu.changeSetting.bind(menu);
 
   menu.changeSetting = (key) => {
     if (key === SWITCH_DEVICE) {
-      setRecordedDevice(input, DEVICES[1 - deviceIndexOf(input)]);
+      setRecordedDevice(game, DEVICES[1 - deviceIndexOf(game)]);
 
       return true;
     }
@@ -68,7 +68,7 @@ export function withRecordedMenu(game) {
     screenText: {
       clear: () => screenText.clear(),
       show: (lines, colour) =>
-        screenText.show(recordedMenuLines(lines, recordedDevice(input)), colour),
+        screenText.show(recordedMenuLines(lines, recordedDevice(game)), colour),
     },
   };
 

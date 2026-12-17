@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
 import { Game } from '../dist/game.js';
+import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { scoreOf, setScore, useMode } from './adapters/session-probe.mjs';
 import { ORIGINAL_ARTWORK } from './adapters/original-artwork.mjs';
 
@@ -39,6 +40,7 @@ async function observe(scenario) {
     {
       randomInteger: () => 0,
       clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
+      keyboard: new BrowserKeyboard(),
       speaker: {
         playTone: (hz) => notes('tone', hz),
         playNoise: ({ milliseconds }) => notes('noise', milliseconds),

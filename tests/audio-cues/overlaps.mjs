@@ -13,6 +13,8 @@ export async function captureOverlaps(root) {
   const soundFor = await soundsOf(root);
   const { Game } = await module('game.js');
   const { PlayerActor } = await module('actors/player/player.js');
+  // A build from before 2026-12-17 has a keyboard of its own.
+  const { BrowserKeyboard } = await module('keyboard/browser-keyboard.js').catch(() => ({}));
   const rows = [];
 
   for (let lead = 1; lead <= 23; lead++) {
@@ -29,7 +31,11 @@ export async function captureOverlaps(root) {
       };
       const game = new Game(
         { artwork: { sprites: new Map(), hud: new Map() } },
-        { clock: { readTick: () => tick }, speaker },
+        {
+          clock: { readTick: () => tick },
+          speaker,
+          keyboard: BrowserKeyboard && new BrowserKeyboard(),
+        },
       );
       const audio = game.audio;
       const actor = new PlayerActor(game, game.slots.items[0]);

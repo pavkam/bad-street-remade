@@ -6,6 +6,7 @@ import { withFrozenStageCard } from '../../adapters/recorded/frozen-stage-card.m
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { Game } from '../../../dist/game.js';
+import { BrowserKeyboard } from '../../../dist/keyboard/browser-keyboard.js';
 import { setProgress, setScore } from '../../adapters/session-probe.mjs';
 import { STAND_IN_ARTWORK, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
 import { withRecordedMenu } from '../../adapters/recorded/recorded-menu.mjs';
@@ -45,6 +46,7 @@ export async function capture(script) {
     {
       randomInteger: seededDraws(),
       clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
+      keyboard: new BrowserKeyboard(),
       speaker: { playTone() {}, playNoise() {}, silence() {} },
       async waitMilliseconds() {},
       async yieldInput() {

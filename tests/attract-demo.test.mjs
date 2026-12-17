@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Game } from '../dist/game.js';
+import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { PlayerActor } from '../dist/actors/player/player.js';
 import { loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
@@ -110,6 +111,7 @@ for (const cause of ['timeout', 'key', 'fire']) {
             return ++tick;
           },
         },
+        keyboard: new BrowserKeyboard(),
         speaker: {
           playTone(hz) {
             record(sound, 'tone', hz);

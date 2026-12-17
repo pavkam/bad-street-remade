@@ -8,7 +8,6 @@ import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { Pose, PoseRef } from './shared/pose-sheet.js';
 import { toFractions, worldCoordinate, wrapPage, wrapStep } from './world.js';
 import { ActionLock, heldWidth, HoldState, Interruption, partnerOf, type Slot } from './slots.js';
-import { ButtonSet } from './controls.js';
 import {
   ActorDirection,
   BoundaryMode,
@@ -553,7 +552,7 @@ export abstract class Actor extends ActorEngine {
   /** Whether the partner is still doing the action this one was partnered with (no input counts as none). */
   partnerCommandMatches(): boolean {
     return sameIdentity(
-      this.control.partnerIdentity ?? { kind: 'input', buttons: ButtonSet.none },
+      this.control.partnerIdentity ?? { kind: 'input', buttons: new Set() },
       this.game.actors.get(partnerOf(this.state).index)?.control.lastSelection?.identity,
     );
   }

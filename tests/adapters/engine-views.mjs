@@ -6,7 +6,7 @@ import { recordedNumber } from './recorded/game-colours.mjs';
 export const activeEncounter = (stage) => stage.running;
 
 /** The keys the keyboard has queued and nothing has taken yet. */
-export const pendingKeys = (keyboard) => keyboard.queued.length;
+export const pendingKeys = (keyboard) => keyboard.pressed.length;
 
 /** Whether the actor has a script running. */
 export const isRunning = (actor) => actor.script.running;

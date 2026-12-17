@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { hitResponseOf } from '../adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { Game } from '../../dist/game.js';
+import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
 import { cameraInput, cameraRecording } from './camera-route.mjs';
 import { replayClock } from './clock.mjs';
@@ -46,6 +47,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
 
         return sample[2];
       },
+      keyboard: new BrowserKeyboard(),
       speaker: { playTone() {}, playNoise() {}, silence() {} },
       async waitMilliseconds() {},
       async yieldInput() {

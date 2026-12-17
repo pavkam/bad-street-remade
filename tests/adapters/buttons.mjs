@@ -1,6 +1,5 @@
-// The original kept a set of held buttons as the low five bits of a byte; the game keeps a ButtonSet.
+// The original kept a set of held buttons as the low five bits of a byte; the game keeps a Set of their names.
 // The tests and pins speak in the byte (0 to 31): up 1, down 2, left 4, right 8, attack 16.
-import { ButtonSet } from '../../dist/actors/controls.js';
 
 export const ControlButton = {
   Up: 1,
@@ -13,38 +12,40 @@ export const ControlButton = {
   All: 31,
 };
 
+const BITS = new Map([
+  ['up', ControlButton.Up],
+  ['down', ControlButton.Down],
+  ['left', ControlButton.Left],
+  ['right', ControlButton.Right],
+  ['attack', ControlButton.Attack],
+]);
+
 /** The set a byte holds. */
 export function buttonsOf(mask) {
-  return ButtonSet.of(
-    ...[
-      [ControlButton.Up, 'up'],
-      [ControlButton.Down, 'down'],
-      [ControlButton.Left, 'left'],
-      [ControlButton.Right, 'right'],
-      [ControlButton.Attack, 'attack'],
-    ]
-      .filter(([bit]) => (mask & bit) !== 0)
-      .map(([, name]) => name),
-  );
+  return new Set([...BITS.keys()].filter((name) => (mask & BITS.get(name)) !== 0));
 }
 
 /** The byte a set is stored as. */
 export function maskOf(buttons) {
-  return (
-    (buttons.up ? ControlButton.Up : 0) |
-    (buttons.down ? ControlButton.Down : 0) |
-    (buttons.left ? ControlButton.Left : 0) |
-    (buttons.right ? ControlButton.Right : 0) |
-    (buttons.attack ? ControlButton.Attack : 0)
-  );
+  return [...buttons].reduce((mask, name) => mask | BITS.get(name), 0);
 }
 
-/** From now on the game finds these buttons held whenever it polls: the byte, or what `read()` gives then. */
-export function holdButtons({ input }, read) {
-  Object.defineProperty(input, 'heldButtons', {
-    configurable: true,
-    get: () => buttonsOf(typeof read === 'function' ? read() : read),
-  });
+/** What each game was last told to find held: a byte, or a function that gives one. */
+const held = new WeakMap();
+
+/** From now on the game finds these buttons held whenever it looks: the byte, or what `read()` gives then. */
+export function holdButtons(game, read) {
+  if (!held.has(game)) {
+    game.keyboard = Object.assign(Object.create(game.keyboard), {
+      heldButtons() {
+        const now = held.get(game);
+
+        return buttonsOf(typeof now === 'function' ? now() : now);
+      },
+    });
+  }
+
+  held.set(game, read);
 }
 
 /** An action identity as the pins recorded it: an input identity holds the byte, not the set. */
@@ -53,12 +54,12 @@ export function recordedIdentity(identity) {
 }
 
 /**
- * A value with every ButtonSet in it (inside arrays and plain objects) replaced by its byte, as the pins
+ * A value with every set of buttons in it (inside arrays and plain objects) replaced by its byte, as the pins
  * recorded them. A value holding none is returned as it is, so objects the trace compares by identity
  * (a pose, a frame, an artwork variant) stay the same objects.
  */
 export function buttonsAsBytes(value, seen = new Set()) {
-  if (value instanceof ButtonSet) {
+  if (value instanceof Set) {
     return maskOf(value);
   }
 

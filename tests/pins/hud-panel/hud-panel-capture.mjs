@@ -306,15 +306,16 @@ export async function captureHighScoreScreen() {
         let waits = 0;
 
         setScore(session.active, score);
+        // Enter ends the name of a score that ranks, and no fire comes; fire leaves the table of one that does not.
+        const ranks = session.active.score > highScores.rows.at(-1).score;
         const { outcome } = await runHighScoreScreen(
           game,
           {
             renderFrame: async () => {},
             waitFrames: async () => (++waits === 5 && waitsReturn ? 'to-menu' : 'continue'),
             pollKey: () => undefined,
-            readNameKey: () => undefined,
-            // Released first, then pressed to accept the highlighted entry, then released.
-            readFire: () => ++fire === 2,
+            readNameKey: () => '\r',
+            readFire: () => ++fire === 2 && !ranks,
             yieldInput: async () => {},
           },
           session.active.score,
