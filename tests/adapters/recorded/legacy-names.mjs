@@ -1,10 +1,5 @@
 import { UnitKind } from '../../../dist/units/kinds.js';
-import { RECORDED_HITS } from './hit-numbers.mjs';
 
-// The names the authored tables had before moves, hits and exports dropped their actor's name
-// (mafiosoNearAttack -> nearAttack, BulldogBite -> Bite, MAFIOSO_MOVES -> moves). The pins hash the
-// values under their recorded names, so these tables map the new names back; nothing else about
-// the pinned values changed.
 /**
  * The moves the game no longer has, by family, built from the game's own pieces: three player tables
  * (and routines) that no input or table selected (docs/evidence/removed-actor-routines.md, "Player moves kept
@@ -13,7 +8,6 @@ import { RECORDED_HITS } from './hit-numbers.mjs';
 export async function removedMoves() {
   const { step } = await import('../../../dist/units/shared/frames.js');
   const { unitPoses } = await import('../../../dist/units/families.js');
-  const { InteractionId } = await import('../../../dist/combat/hits.js');
   const poses = unitPoses[UnitKind.Player].poses;
   const settle = step(poses.Ready, { ground: true, stop: true });
 
@@ -24,7 +18,7 @@ export async function removedMoves() {
         {
           strikeCue: 'punch',
           strike: step(poses.ShortPunch),
-          hit: { definition: InteractionId.Knockdown, anchor: 44 },
+          hit: { definition: 'knockdown', anchor: 44 },
           followThrough: step(poses.ShortPunch, { hold: 3 }),
           settle,
         },
@@ -34,7 +28,7 @@ export async function removedMoves() {
         {
           strikeCue: 'punch',
           strike: step(poses.AlternatePunch),
-          hit: { definition: InteractionId.Knockdown, anchor: 44 },
+          hit: { definition: 'knockdown', anchor: 44 },
           followThrough: step(poses.AlternatePunch, { hold: 3 }),
           settle,
         },
@@ -52,33 +46,4 @@ export async function removedMoves() {
       ],
     ],
   };
-}
-
-/** The hits as the recorded fixtures name them (new name -> recorded name). */
-export const LEGACY_HIT_NAMES = {
-  OuterStrike: 'MafiosoOuterStrike',
-  Banana: 'GorillaBanana',
-  Roll: 'KarateRoll',
-  DiagonalBlast: 'KarateDiagonalBlast',
-  HorizontalBlast: 'KarateHorizontalBlast',
-  Bite: 'BulldogBite',
-  Arms: 'GorillaArms',
-  Belly: 'FattyBelly',
-};
-
-/** The recorded members of the two hits the game no longer has. */
-const UNREQUESTED_HITS = { unreferenced: 'Unreferenced', guard: 'Guard' };
-
-/** The hits' enum as it was recorded: members under the recorded names, in value order, numbered. */
-export function legacyHitIds(ids) {
-  const memberOf = (hit) =>
-    UNREQUESTED_HITS[hit] ?? Object.keys(ids).find((name) => ids[name] === hit);
-
-  return Object.fromEntries(
-    RECORDED_HITS.map((hit, number) => {
-      const name = memberOf(hit);
-
-      return [LEGACY_HIT_NAMES[name] ?? name, number];
-    }),
-  );
 }

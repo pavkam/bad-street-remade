@@ -183,7 +183,6 @@ export class Game {
     this.combat = new CombatEngine({
       slots,
       unitIn: (slot) => units.of(slot),
-      hits: this.cast.interactions,
       onStruck: (struck) => {
         this.hud.gauges.opponent = struck;
       },

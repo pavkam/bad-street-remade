@@ -2,6 +2,7 @@ import { useMode } from './session-probe.mjs';
 import { selectorOfCue } from './recorded/cue-numbers.mjs';
 import { lastHeightPhase } from './recorded/last-height-phase.mjs';
 import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
+import { hitName } from './shipped-hits.mjs';
 import { recordedAuthoring } from './recorded/recorded-authoring.mjs';
 import {
   buttonsAsBytes,
@@ -509,7 +510,10 @@ function recordedArguments(name, args, startArtwork) {
   }
 
   if (name === 'strike') {
-    return args.map((hit) => recordedAuthoring(hit));
+    // A hit was a name in a table, with where it makes contact stated beside it.
+    return args.map((hit) =>
+      recordedAuthoring({ definition: hitName(hit), contactAhead: hit.contactAhead ?? null }),
+    );
   }
 
   if (name === 'launch') {

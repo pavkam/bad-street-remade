@@ -1,7 +1,7 @@
 import { Facing } from '../facing.js';
 import { type ActionSelection, NO_ORDER, sameIdentity, SpawnBehavior } from '../action.js';
-import { UnitSignal } from '../../combat/signal.js';
-import { Impact } from '../../combat/impact.js';
+import { UnitSignal } from '../signal.js';
+import { Impact } from '../impact.js';
 import type { UnitSequence } from '../unit.js';
 import { Character } from '../character.js';
 import { type ActionClass, Crouch, Idle } from './actions/index.js';
@@ -15,7 +15,6 @@ import {
 import type { PlayerOrder } from './index.js';
 import { unit } from '../declaration.js';
 import { enterFacingRightAt } from '../../streets/entry.js';
-import { hit, InteractionId } from '../../combat/hits.js';
 import { UnitKind } from '../kinds.js';
 import { GameParameters } from '../../parameters.js';
 import { UnitSize } from '../unit-size.js';
@@ -132,21 +131,6 @@ export const player = unit({
   poses: sheet,
   enters: {
     start: { entry: enterFacingRightAt(PLAYER_START_X) },
-  },
-  hits: {
-    [InteractionId.Knockdown]: hit(Impact.Knockdown, { height: 56, near: 48, far: 88 }),
-    [InteractionId.Linked]: hit(Impact.Linked, { height: 62, near: 50, far: 90 }),
-    [InteractionId.Airborne]: hit(Impact.Airborne, { height: 62, near: 50, far: 90 }),
-    [InteractionId.Lift]: hit(Impact.Lift, { height: 62, near: 50, far: 90 }),
-    [InteractionId.Combination]: hit(Impact.Combination, { height: 62, near: 50, far: 90 }),
-    [InteractionId.Light]: hit(Impact.Light, { height: 70, near: 30, far: 100 }),
-    [InteractionId.Stagger]: hit(Impact.Stagger, { height: 56, near: 48, far: 88 }),
-    [InteractionId.Knockback]: hit(Impact.Knockback, { height: 26, near: 30, far: 80 }),
-    [InteractionId.Forward]: hit(Impact.Forward, { height: 56, near: 46, far: 86 }),
-    [InteractionId.Upper]: hit(Impact.Upper, { height: 48, near: 46, far: 86 }),
-    [InteractionId.HeldStrike]: hit(Impact.HeldStrike, { height: 62, near: 50, far: 90 }),
-    [InteractionId.Low]: hit(Impact.Low, { height: 54, near: 32, far: 60 }),
-    [InteractionId.Transform]: hit(Impact.Transform, { height: 62, near: 50, far: 90 }),
   },
   unit: () => PlayerUnit,
 });

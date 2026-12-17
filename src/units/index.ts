@@ -1,6 +1,7 @@
 /** What the units know of the game: every interface it hands them. A test hands them its own. */
 
-import type { Combat, FighterBlows } from '../combat/index.js';
+import type { Combat } from '../combat/index.js';
+import type { FighterBlows } from './enemies/index.js';
 import type { UnitSpawn } from '../streets/entry.js';
 import type { SoundSystem } from '../audio/index.js';
 import type { Facing } from './facing.js';
@@ -136,7 +137,7 @@ export interface UnitContext {
   /** Spawning, and changing a unit's size. */
   readonly spawner: RoomKeeper;
   readonly rules: UnitRules;
-  /** What strikes, warns and pays: how the units fight each other. */
+  /** What strikes and warns: how the units fight each other. */
   readonly combat: Combat;
   /** Where a unit's anchors are, and whether the player stands on the floor. */
   readonly geometry: Pick<

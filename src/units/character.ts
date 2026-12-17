@@ -1,5 +1,5 @@
 import { heldStrike } from '../sounds/index.js';
-import type { Strike } from '../combat/index.js';
+import type { Hit } from '../combat/index.js';
 import { requiredNamed } from '../utils.js';
 import { isDepleted, Unit, type UnitSequence } from './unit.js';
 import type { SpawnBehavior } from './action.js';
@@ -28,7 +28,7 @@ export abstract class Character extends Unit {
   // ---- The verbs its moves use -------------------------------------------------------------------
 
   /** Shows each step's pose after its shift, striking with `hit` after every pose when given. */
-  *playSteps(steps: readonly ShiftedFrame[], hit?: Strike): UnitSequence {
+  *playSteps(steps: readonly ShiftedFrame[], hit?: Hit): UnitSequence {
     for (const { frame, shiftBefore } of steps) {
       if (shiftBefore !== undefined) {
         this.nudge(shiftBefore);

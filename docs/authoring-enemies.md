@@ -1,6 +1,6 @@
 # Authoring an enemy
 
-An enemy is one file: an `enemy({ ... })` that names its pictures, what it can take and its hits, a class with its moves, and the sounds it makes. The shipped enemies are written the same way ([`bulldog.ts`](../src/units/enemies/bulldog.ts) is a short one).
+An enemy is one file: an `enemy({ ... })` that names its pictures and what it can take, a class with its moves and its hits, and the sounds it makes. The shipped enemies are written the same way ([`bulldog.ts`](../src/units/enemies/bulldog.ts) is a short one).
 
 ## A whole enemy
 
@@ -12,7 +12,8 @@ This is [`examples/stomper/stomper.ts`](../examples/stomper/stomper.ts). It walk
 import type { UnitSequence } from 'badstr/units/unit.js';
 import { Fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
-import { Impact } from 'badstr/combat/impact.js';
+import { hit } from 'badstr/combat/hit.js';
+import { Impact } from 'badstr/units/impact.js';
 import { step } from 'badstr/units/shared/frames.js';
 import { SoundPriority } from 'badstr/units/sound-priority.js';
 import { Track } from 'badstr/audio/index.js';
@@ -35,15 +36,16 @@ export const stomper = enemy({
   fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' },
   attributes: { health: 2, timeoutFrames: 480 },
   enters: { right: {} },
-  hits: { stomp: { impact: Impact.Combination, height: 40, near: 10, far: 60, damage: 1 } },
 
-  unit: ({ poses, hits }) => {
+  unit: ({ poses }) => {
     const stride = [
       step(poses.Stand, { hold: 3, ground: true, speed: 3 }),
       step(poses.Walk, { hold: 3 }),
     ];
 
     return class Stomper extends Fighter {
+      static readonly hit = hit(Impact.Combination, { height: 40, near: 10, far: 60, damage: 1 });
+
       *begin(): UnitSequence {
         this.face('partner');
         this.react('interruptible', () => this.horizontalPlayerDistance() < STOMP_REACH, {
@@ -59,7 +61,7 @@ export const stomper = enemy({
         yield this.presentFrame(step(poses.Stand, { hold: 6, stop: true }));
         // With the priority of a jump: it does not cut across one, nor one across it.
         this.sound(thud, SoundPriority.jump, 'the stomper stamps');
-        this.strike(hits.stomp);
+        this.strike(Stomper.hit);
         yield this.presentFrame(step(poses.Stomp, { hold: 8 }));
         yield this.refresh();
       }
@@ -99,10 +101,9 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 | `reactions`      | A pose for one part of a reaction, where `fighter` is not enough: `{ walkSecond: 'Walk' }`. The parts are `ReactionRole` in `shared/pose-sheet.ts`. |
 | `enters`         | `right` and `left`, the edges it can come in from: `{}`, or the `health` and `timeoutFrames` it has there when the two edges differ.                |
 | `attributes`     | What differs from an ordinary enemy: its `health`, its `size`, how long it stays, what does not move it. See [Attributes](#attributes).             |
-| `hits`           | What its attacks reach and do. See [Hits](#hits).                                                                                                   |
 | `companions`     | What it makes while it fights: a blade, a thrown pebble. See [Throwing something](#throwing-something).                                             |
 | `pictureOptions` | `common`: the `anchor` and `hurt` of every pose that states none. `artScale`: the resolution of the pictures (the renderer draws only 1 for now).   |
-| `unit`           | A function that gets `{ poses, hits }` and returns the class.                                                                                       |
+| `unit`           | A function that gets `{ poses }` and returns the class, which states its [hits](#hits).                                                             |
 
 It gives a street `stomper.cast` and a game `stomper.family(pictures)`.
 
@@ -143,7 +144,7 @@ A move is a generator. It shows one step after the other, and what it does betwe
 *stomp(): UnitSequence {
   yield this.presentFrame(step(poses.Stand, { hold: 6, stop: true }));
   this.sound(thud, SoundPriority.jump, 'the stomper stamps');
-  this.strike(hits.stomp);
+  this.strike(Stomper.hit);
   yield this.presentFrame(step(poses.Stomp, { hold: 8 }));
   yield this.refresh();
 }
@@ -179,13 +180,18 @@ Every action begins open to anything. `setInterruption` changes that from then o
 
 ## Hits
 
+A hit stands on the class that strikes with it, and the move hands it to `strike`. The game keeps no list of them, and [`src/combat/`](../src/combat) knows none by name.
+
 ```ts
-hits: { stomp: { impact: Impact.Combination, height: 40, near: 10, far: 60, damage: 1 } }
+static readonly hit = hit(Impact.Combination, { height: 40, near: 10, far: 60, damage: 1 });
 ```
+
+A class with several names them: `static readonly hits = { bite: hit(…), kick: hit(…) }`.
 
 - `near` and `far`: how far ahead it reaches, measured from the attacker's origin. A negative `near` starts behind it.
 - `height`: how high above the ground it strikes, or a range `{ top: 80, bottom: 20 }`. It lands when it overlaps the `hurt` of the pose the target shows.
-- `damage`: the health it costs the player.
+- `damage`: the health it costs the player; none if not stated.
+- `contactAhead`: how far ahead of the attacker the target is held while the hit lasts. Leave it out and the target stays where it is.
 - `impact`: what the target does.
 
 | `Impact`      | What the target does                                                                                                         |
@@ -214,7 +220,7 @@ An enemy answers these by itself, and loses its health inside the reaction. To a
 
 ## Throwing something
 
-A thrown thing is a `companion({ name, attributes: { size: UnitSize.Prop }, poses, hits, unit })` listed in `companions`; the shipped ones are in [`projectiles/`](../src/units/projectiles). Its class extends `Projectile` ([`projectile.ts`](../src/units/projectiles/projectile.ts)): if it flies straight ahead it plays `flyUntilHit`; if it flies another way it writes its own loop (the [`basketball.ts`](../src/units/projectiles/basketball.ts)). The enemy throws it with:
+A thrown thing is a `companion({ name, attributes: { size: UnitSize.Prop }, poses, unit })` listed in `companions`; the shipped ones are in [`projectiles/`](../src/units/projectiles). Its class extends `Projectile` ([`projectile.ts`](../src/units/projectiles/projectile.ts)): if it flies straight ahead it plays `flyUntilHit`; if it flies another way it writes its own loop (the [`basketball.ts`](../src/units/projectiles/basketball.ts)). The enemy throws it with:
 
 ```ts
 this.launch({
@@ -303,7 +309,7 @@ Everything a unit may use of the game is `this.game` ([`units/index.ts`](../src/
 
 ## Names of your own
 
-Kinds and hits are names you declare. For a new impact, signal or way of entering, add the name to the list it belongs to, so that a misspelt one does not compile:
+A kind is a name you declare. For a new impact, signal or way of entering, add the name to the list it belongs to, so that a misspelt one does not compile:
 
 ```ts
 declare module 'badstr/units/action.js' {
@@ -313,7 +319,7 @@ declare module 'badstr/units/action.js' {
 }
 ```
 
-The impacts are `FamilyImpacts` in [`combat/impact.ts`](../src/combat/impact.ts), the signals `FamilySignals` in [`combat/signal.ts`](../src/combat/signal.ts); the module to declare is `badstr/combat/…`.
+The impacts are `FamilyImpacts` in [`units/impact.ts`](../src/units/impact.ts), the signals `FamilySignals` in [`units/signal.ts`](../src/units/signal.ts); the module to declare is `badstr/units/…`.
 
 An impact of your own is answered only by enemies whose `impactResponse` knows it.
 

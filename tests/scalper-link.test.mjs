@@ -2,9 +2,9 @@ import { useMode } from './adapters/session-probe.mjs';
 import { projectedFromPixels } from './adapters/recorded/projected.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { UnitSignal } from '../dist/combat/signal.js';
+import { UnitSignal } from '../dist/units/signal.js';
 import { SpawnBehavior } from '../dist/units/action.js';
-import { InteractionId } from '../dist/combat/hits.js';
+import { UNPLAYED_KNOCKDOWN } from './adapters/shipped-hits.mjs';
 import { Game } from '../dist/game/game.js';
 import { Character } from '../dist/units/character.js';
 import { UnitKind } from '../dist/units/kinds.js';
@@ -148,7 +148,7 @@ const SCENARIOS = {
     // The strike's reach is not under test, only what a strike writes into the struck actor: the
     // scalper stands where the player's blow lands.
     standInFront(game, 1, player);
-    const struck = player.strike({ definition: InteractionId.Knockdown, contactAhead: null });
+    const struck = player.strike(UNPLAYED_KNOCKDOWN);
 
     return [...counted, struck, scalper.forgetEncounter()];
   },

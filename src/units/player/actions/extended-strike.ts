@@ -1,7 +1,8 @@
 import { lowHit } from '../../../sounds/index.js';
 import { SoundPriority } from '../../sound-priority.js';
-import { UnitSignal } from '../../../combat/signal.js';
-import { InteractionId } from '../../../combat/hits.js';
+import { UnitSignal } from '../../signal.js';
+import { hit } from '../../../combat/hit.js';
+import { Impact } from '../../impact.js';
 import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
@@ -13,6 +14,8 @@ const REACH_SHIFT = 10;
 
 /** Draws back for one long punch. */
 export class ExtendedStrike extends Attack {
+  static readonly hit = hit(Impact.Forward, { height: 56, near: 46, far: 86, contactAhead: 44 });
+
   override *perform(): UnitSequence {
     this.player.nudge(-REACH_SHIFT);
     this.player.broadcast(UnitSignal.ThrowRelease);
@@ -20,7 +23,7 @@ export class ExtendedStrike extends Attack {
     this.player.nudge(REACH_SHIFT);
     yield this.show(poses.AirPunch, { hold: 2 });
 
-    if (this.player.strike({ definition: InteractionId.Forward, contactAhead: 44 })) {
+    if (this.player.strike(ExtendedStrike.hit)) {
       this.player.sound(lowHit, SoundPriority.heavyHit, 'the long punch lands');
       yield this.show(poses.AirPunch, { hold: 2 });
     }

@@ -1,7 +1,8 @@
 import { jump } from '../../../sounds/index.js';
 import { SoundPriority } from '../../sound-priority.js';
-import { UnitSignal } from '../../../combat/signal.js';
-import { InteractionId } from '../../../combat/hits.js';
+import { UnitSignal } from '../../signal.js';
+import { hit } from '../../../combat/hit.js';
+import { Impact } from '../../impact.js';
 import type { UnitSequence } from '../../unit.js';
 import { step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';
@@ -19,6 +20,8 @@ const KICK_FLIGHT = [
 
 /** Leaps and kicks in flight. */
 export class JumpKick extends Attack {
+  static readonly hit = hit(Impact.Light, { height: 70, near: 30, far: 100 });
+
   override *perform(): UnitSequence {
     const { kickDrop } = this.player.game.rules.jump;
 
@@ -35,7 +38,7 @@ export class JumpKick extends Attack {
 
     for (const frame of KICK_FLIGHT) {
       yield this.player.presentFrame(frame);
-      this.player.strike({ definition: InteractionId.Light, contactAhead: null });
+      this.player.strike(JumpKick.hit);
     }
 
     this.player.state.y -= kickDrop;

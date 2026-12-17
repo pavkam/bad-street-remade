@@ -1,7 +1,7 @@
 import type { UnitContext } from './index.js';
-import type { Strike } from '../combat/index.js';
+import type { Hit } from '../combat/index.js';
 import { requiredNamed } from '../utils.js';
-import type { RoomRequest } from './unit-size.js';
+import { isSize, type RoomRequest, UnitSize } from './unit-size.js';
 import type { UnitSheets } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { Pose, PoseRef } from './shared/pose-sheet.js';
@@ -26,8 +26,8 @@ import {
   SpawnBehavior,
   type UnitBehavior,
 } from './action.js';
-import type { UnitSignal } from '../combat/signal.js';
-import type { Impact } from '../combat/impact.js';
+import type { UnitSignal } from './signal.js';
+import type { Impact } from './impact.js';
 import type { Track } from '../audio/index.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../streets/landmarks.js';
 import { refreshAction } from './action-cycle.js';
@@ -157,6 +157,11 @@ export abstract class Unit extends UnitEngine {
     yield* this.restoreAssetAndRefresh();
   }
 
+  /** Whether it hears what others broadcast. A thrown thing, a heart and a bomb do not. */
+  get hearsSignals(): boolean {
+    return !isSize(this.state.standing, UnitSize.Prop);
+  }
+
   /** A blow has reached this unit, which it has yet to react to. */
   whenStruck(): void {
     // Most units only react.
@@ -276,8 +281,8 @@ export abstract class Unit extends UnitEngine {
   }
 
   /** Strikes with a hit of its own; whether it landed (see `Combat.strike`). */
-  strike(strike: Strike): boolean {
-    return this.game.combat.strike(this, strike);
+  strike(hit: Hit): boolean {
+    return this.game.combat.strike(this, hit);
   }
 
   /** This unit is now partnered with `other`: its attacker, spawner or last broadcaster, or the player. */

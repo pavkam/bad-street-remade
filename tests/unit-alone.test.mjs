@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { hit } from '../dist/combat/hit.js';
+import { Impact } from '../dist/units/impact.js';
 import { advanceAnimation } from '../dist/units/action-cycle.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Enemy } from '../dist/units/enemies/enemy.js';
@@ -10,7 +12,7 @@ import { UnitBeat } from '../dist/units/unit-script.js';
 // makes: no game, no street, no playfield.
 
 const REACH = 40;
-const HIT = { definition: 'guard-push', contactAhead: null };
+const PUSH = hit(Impact.Knockdown, { height: 40, near: 0, far: REACH });
 
 /** An enemy that waits for the player to come within reach, strikes him, shakes the picture and leaves. */
 class Guard extends Enemy {
@@ -19,7 +21,7 @@ class Guard extends Enemy {
       yield UnitBeat.Pause;
     }
 
-    this.strike(HIT);
+    this.strike(PUSH);
     this.game.response.requestShake();
     yield this.remove();
   }
@@ -46,8 +48,7 @@ test('a unit plays in a world a test makes, without a game or a street', () => {
       slots: { player, free: (left) => happened.push(`place ${left.index} is free`) },
       play: { street: { enemyReach: REACH } },
       combat: {
-        strike: (striker, { definition }) =>
-          happened.push(`${striker.state.index} strikes: ${definition}`),
+        strike: (striker, { impact }) => happened.push(`${striker.state.index} strikes: ${impact}`),
       },
       response: { requestShake: () => happened.push('shake') },
       geometry: { updateFloorStanding: () => undefined },
@@ -63,7 +64,7 @@ test('a unit plays in a world a test makes, without a game or a street', () => {
   player.seen.projectedX += 1;
   advanceAnimation(guard, services);
   assert.deepEqual(happened, [
-    '1 strikes: guard-push',
+    '1 strikes: knockdown',
     'shake',
     '1 leaves its room',
     'place 1 is free',

@@ -8,7 +8,6 @@ import { pictureOf } from '../artwork/pictures.js';
 import type { Picture } from '../rendering/index.js';
 import type { UnitKind } from './kinds.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
-import type { HitDefinition, InteractionId } from '../combat/hits.js';
 import type { UnitClass } from './unit.js';
 import { basketBaller } from './enemies/basket-baller.js';
 import { bomb } from './props/bomb.js';
@@ -51,14 +50,13 @@ export type FamilyKind = {
 );
 
 /**
- * What one family of units brings to the game: its kinds (by name), the presets it spawns (by
- * name) and its hits (by interaction id). A game or test adds an enemy by passing a
+ * What one family of units brings to the game: its kinds (by name) and the presets it spawns (by
+ * name). A game or test adds an enemy by passing a
  * family beside the built-in ones (`GameOptions.families`).
  */
 export interface UnitFamily {
   readonly kinds: Readonly<Record<UnitKind, FamilyKind>>;
   readonly spawns: Readonly<Record<string, UnitSpawn>>;
-  readonly hits?: Readonly<Record<InteractionId, HitDefinition>>;
   /**
    * The bitmaps of the sheets the family's kinds bring, by the pose's `image` name
    * (`hopper/walk`): exactly the pictures its poses name, no more and no fewer.

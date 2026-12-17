@@ -1,4 +1,4 @@
-import type { BlowPrice } from '../../combat/index.js';
+import type { BlowPrice } from './index.js';
 import { mafiosoBlade } from '../projectiles/mafioso-blade.js';
 import { UnitKind } from '../kinds.js';
 import { Facing } from '../facing.js';
@@ -6,14 +6,14 @@ import { Interruption } from '../state.js';
 import { mafiosoMiddleStrike, mafiosoOuterStrike } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
-import { UnitSignal } from '../../combat/signal.js';
-import { Impact } from '../../combat/impact.js';
+import { UnitSignal } from '../signal.js';
+import { Impact } from '../impact.js';
 import type { BehaviorFactory, Starts, UnitSequence } from '../unit.js';
 import { standardWalk } from './walks.js';
 import { sheet as playerSheet } from '../player/poses.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
-import { hit, InteractionId } from '../../combat/hits.js';
+import { hit } from '../../combat/hit.js';
 import { Band } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { type Pose, poseSheet } from '../shared/pose-sheet.js';
@@ -73,6 +73,11 @@ const RETREAT_WALKS = 3;
 
 /** Walks at the player with a knife, in one of six ways, and strikes with the sequence of cuts that goes with it. */
 class Mafioso extends Fighter {
+  static readonly hits = {
+    /** The swing over his head and the slashes; what his blade does is the blade's. */
+    outerStrike: hit(Impact.Combination, { height: 86, near: 30, far: 60, damage: 1 }),
+  };
+
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
     [SpawnBehavior.Patrol]: () => this.patrol(),
@@ -344,7 +349,7 @@ class Mafioso extends Fighter {
     this.sound(mafiosoOuterStrike, SoundPriority.mafiosoStrike, 'the mafioso swings');
     this.setInterruption(Interruption.ByHitsOnly);
     yield this.presentFrame(step(poses.BladeOverhead, { hold: 2, stop: true }));
-    this.strike({ definition: InteractionId.OuterStrike, contactAhead: null });
+    this.strike(Mafioso.hits.outerStrike);
     yield this.presentFrame(step(poses.BladeRaised));
 
     if (this.launchBlade(SpawnBehavior.Default)) {
@@ -379,7 +384,7 @@ class Mafioso extends Fighter {
 
   /** Slashes out, turns around and slashes back. */
   protected *crossSlash(): UnitSequence {
-    const slash = { definition: InteractionId.OuterStrike, contactAhead: null };
+    const slash = Mafioso.hits.outerStrike;
 
     this.sound(mafiosoOuterStrike, SoundPriority.mafiosoStrike, 'the mafioso slashes');
     this.setInterruption(Interruption.ByHitsOnly);
@@ -418,14 +423,6 @@ export const mafioso = enemy({
   enters: {
     right: { health: 3, timeoutFrames: 640 },
     left: { health: 4, timeoutFrames: 480 },
-  },
-  hits: {
-    [InteractionId.OuterStrike]: hit(Impact.Combination, {
-      height: 86,
-      near: 30,
-      far: 60,
-      damage: 1,
-    }),
   },
   companions: [mafiosoBlade],
   unit: () => Mafioso,

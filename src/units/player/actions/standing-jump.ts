@@ -1,4 +1,4 @@
-import { UnitSignal } from '../../../combat/signal.js';
+import { UnitSignal } from '../../signal.js';
 import { Jump, jumpArcs } from './jump.js';
 
 /** A standing jump keeps whatever speed the player has. */

@@ -1,5 +1,30 @@
 import { UnitSize } from '../unit-size.js';
-import type { Impact } from '../../combat/impact.js';
+import type { Impact } from '../impact.js';
+
+/** What a blow takes from an enemy, in stamina, and what it scores. */
+export interface BlowPrice {
+  readonly stamina: number;
+  readonly score: number;
+}
+
+/** The blows the fighters answer alike (`reactions/`), each with its price. The game states them (`parameters.ts`). */
+export type FighterBlows = Readonly<
+  Record<
+    | 'low'
+    | 'upper'
+    | 'airborne'
+    | 'linked'
+    | 'forward'
+    | 'stopped'
+    | 'small'
+    | 'heldStrike'
+    | 'heldStrikeEnd'
+    | 'slam'
+    | 'combination'
+    | 'cloudRound',
+    BlowPrice
+  >
+>;
 
 /**
  * What an enemy is like, apart from its pictures and its moves. An enemy states only what differs from

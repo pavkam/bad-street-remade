@@ -5,7 +5,7 @@ import { ENTER_FROM_RIGHT_X } from '../../streets/landmarks.js';
 import { Facing } from '../facing.js';
 import { Interruption, type Slot } from '../state.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
-import { Impact } from '../../combat/impact.js';
+import { Impact } from '../impact.js';
 import type { Starts, UnitSequence } from '../unit.js';
 import { companion, enemy } from '../declaration.js';
 import { ENTER_FROM_LEFT, enterFacingLeftAt } from '../../streets/entry.js';

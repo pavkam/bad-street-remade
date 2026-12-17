@@ -3,6 +3,7 @@
 // its name, a pose by its sheet and name).
 import { sharedSheets, unitPoses } from '../../dist/units/families.js';
 import { unitSpawns } from './shipped.mjs';
+import { recordedHit } from './shipped-hits.mjs';
 
 const POSE_NAMES = new Map(
   [
@@ -29,6 +30,10 @@ export function spawnName(spawn) {
   return spawn === undefined ? undefined : (SPAWN_NAMES.get(spawn) ?? spawn);
 }
 
+/** The hit that struck a unit: the pins hold it as the original's table did. */
+const isHit = (value) =>
+  value !== null && typeof value === 'object' && 'impact' in value && 'contactAhead' in value;
+
 const isSlot = (value) =>
   value !== null && typeof value === 'object' && 'seen' in value && 'index' in value;
 
@@ -48,7 +53,13 @@ export function unitRecord(slot) {
         target: target?.index,
       },
       (key, value) =>
-        key !== '' && isSlot(value) ? `slot ${value.index}` : value === undefined ? null : value,
+        key !== '' && isSlot(value)
+          ? `slot ${value.index}`
+          : isHit(value)
+            ? recordedHit(value)
+            : value === undefined
+              ? null
+              : value,
     ),
   );
 }

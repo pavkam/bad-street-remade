@@ -4,7 +4,7 @@
 // fires and the response that runs is the recovering one.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact } from '../dist/combat/impact.js';
+import { Impact } from '../dist/units/impact.js';
 import { UnitBeat } from '../dist/units/unit-script.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { HoldState } from '../dist/combat/hold.js';

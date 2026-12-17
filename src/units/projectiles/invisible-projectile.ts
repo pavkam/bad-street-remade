@@ -3,10 +3,8 @@ import { UnitSize } from '../unit-size.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 import { Projectile, STRAIGHT_THROW } from './projectile.js';
 import type { ActionSelection } from '../action.js';
-import { Impact } from '../../combat/impact.js';
 import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../../streets/entry.js';
-import { hit, InteractionId } from '../../combat/hits.js';
 
 const invisibleSheet = poseSheet(
   'invisible-projectile',
@@ -39,19 +37,11 @@ class InvisibleProjectile extends Projectile {
   }
 }
 
-/** The projectile nobody sees, and the hit of whatever flies straight. */
+/** The projectile nobody sees. */
 export const invisibleProjectile = unit({
   name: UnitKind.InvisibleProjectile,
   attributes: { size: UnitSize.Prop },
   poses: invisibleSheet,
   enters: { start: { entry: ENTER_AT_OWNER } },
-  hits: {
-    [InteractionId.ThrownObjectHit]: hit(Impact.Combination, {
-      height: 32,
-      near: 10,
-      far: 40,
-      damage: 2,
-    }),
-  },
   unit: () => InvisibleProjectile,
 });

@@ -1,25 +1,23 @@
 import type { Slot } from '../units/state.js';
-import type { BlowPrice, Combat, Combatant, Payer, Standings, Strike } from './index.js';
-import type { InteractionDefinition, InteractionId } from './hits.js';
+import type { Combat, Combatant, Hit, Standings } from './index.js';
 import { Reach } from './reach.js';
-import { requiredNamed } from '../utils.js';
 import { wrapPage } from '../units/world.js';
 import { HoldState } from './hold.js';
-import type { UnitSignal } from './signal.js';
-import { isSize, UnitSize } from '../units/unit-size.js';
+import type { UnitSignal } from '../units/signal.js';
 
 /** What the engine is made with. */
 export interface CombatOptions {
   readonly slots: Standings;
   /** The unit that stands in a slot. */
   readonly unitIn: (slot: Slot) => Combatant;
-  /** What every hit reaches and does, by name. */
-  readonly hits: Readonly<Record<InteractionId, InteractionDefinition>>;
   /** The player struck this one: whoever shows the opponent follows it. */
   readonly onStruck: (struck: Slot) => void;
 }
 
-/** Plays the fight: it finds whom a hit reaches, tells the victim, and settles what the blow costs. */
+/**
+ * Plays the fight: it finds whom a hit reaches and tells the victim what struck it. What a hit
+ * does is the striker's to say, and what it comes to the victim's; the engine only hands it on.
+ */
 export class CombatEngine implements Combat {
   readonly reach: Reach;
 
@@ -27,9 +25,8 @@ export class CombatEngine implements Combat {
     this.reach = new Reach(options.slots, options.unitIn);
   }
 
-  strike(striker: Combatant, { definition, contactAhead }: Strike): boolean {
-    const { slots, unitIn, hits, onStruck } = this.options;
-    const hit = requiredNamed(hits, definition);
+  strike(striker: Combatant, hit: Hit): boolean {
+    const { slots, unitIn, onStruck } = this.options;
     const struck = this.reach.findStruck(striker.state, hit);
 
     if (struck === undefined) {
@@ -44,11 +41,11 @@ export class CombatEngine implements Combat {
 
     victim.whenStruck();
     struck.blow.direction = striker.state.direction;
-    struck.blow.anchorShift = contactAhead ?? undefined;
+    struck.blow.anchorShift = hit.contactAhead;
     // A byte, see `Blow.strikerAnchorX`.
     struck.blow.strikerAnchorX = wrapPage(striker.state.x);
     // The victim chooses its reaction before it knows its new partner.
-    victim.requestImpact(hit.action);
+    victim.requestImpact(hit.impact);
     struck.blow.by = hit;
     striker.becomePartnerOf(struck);
     striker.state.holdState = HoldState.Selected;
@@ -61,21 +58,16 @@ export class CombatEngine implements Combat {
     const { slots, unitIn } = this.options;
 
     for (const other of slots.inUse()) {
-      if (other === sender.state || isSize(other.standing, UnitSize.Prop)) {
+      const listener = unitIn(other);
+
+      if (other === sender.state || !listener.hearsSignals) {
         continue;
       }
-
-      const listener = unitIn(other);
 
       listener.requestSignal(signal);
       listener.takePartner(sender.state);
     }
 
     sender.state.holdState = HoldState.Active;
-  }
-
-  pay(victim: Payer, { stamina, score }: BlowPrice): void {
-    victim.loseStamina(stamina);
-    victim.award(score);
   }
 }

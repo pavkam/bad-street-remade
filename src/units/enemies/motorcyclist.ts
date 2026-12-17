@@ -6,10 +6,10 @@ import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
-import { Impact } from '../../combat/impact.js';
+import { Impact } from '../impact.js';
 import type { BehaviorFactory, Starts, UnitSequence } from '../unit.js';
 import { enemy } from '../declaration.js';
-import { hit, InteractionId } from '../../combat/hits.js';
+import { hit } from '../../combat/hit.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
@@ -57,6 +57,11 @@ const BOUNCE = [
 
 /** Rides through the street; a light blow throws him off, and he is gone at the edge of the screen. */
 class Motorcyclist extends Enemy {
+  static readonly hits = {
+    /** Struck by the motorcyclist as he rides through. */
+    ride: hit(Impact.Knockdown, { height: 32, near: 60, far: 116, contactAhead: 40 }),
+  };
+
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.beginFixedRecovery(),
   };
@@ -133,7 +138,7 @@ class Motorcyclist extends Enemy {
   }
 
   protected *fallingRecovery(): UnitSequence {
-    const impact = { definition: InteractionId.RidingMotorcyclist, contactAhead: 40 };
+    const impact = Motorcyclist.hits.ride;
 
     // Rides in until the player is hit, then bounces away, and starts over.
     for (;;) {
@@ -200,8 +205,5 @@ export const motorcyclist = enemy({
   attributes: { size: UnitSize.BothPlaces, health: 10 },
   poses: sheet,
   enters: { left: {} },
-  hits: {
-    [InteractionId.RidingMotorcyclist]: hit(Impact.Knockdown, { height: 32, near: 60, far: 116 }),
-  },
   unit: () => Motorcyclist,
 });

@@ -1,12 +1,12 @@
 import { UnitKind } from '../kinds.js';
 import { Interruption } from '../state.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
-import { UnitSignal } from '../../combat/signal.js';
-import { Impact } from '../../combat/impact.js';
+import { UnitSignal } from '../signal.js';
+import { Impact } from '../impact.js';
 import type { Starts, UnitSequence } from '../unit.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
-import { hit, InteractionId } from '../../combat/hits.js';
+import { hit } from '../../combat/hit.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
@@ -38,6 +38,11 @@ const BUMPS = 3;
 
 /** Walks at the player, charges and bumps with the belly, then backs away. Nobody can lift a fatty. */
 class Fatty extends Fighter {
+  static readonly hits = {
+    /** Struck by his belly bump. */
+    belly: hit(Impact.Linked, { height: 40, near: 24, far: 50 }),
+  };
+
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
   };
@@ -77,7 +82,7 @@ class Fatty extends Fighter {
 
     do {
       yield this.presentFrame(step(poses.BellyStrike));
-      this.strike({ definition: InteractionId.Belly, contactAhead: null });
+      this.strike(Fatty.hits.belly);
     } while (bumps.another());
 
     this.setInterruption(Interruption.ByAnything);
@@ -104,6 +109,5 @@ export const fatty = enemy({
   attributes: { health: 5, tooHeavyToLift: true },
   poses: sheet,
   enters: { right: {} },
-  hits: { [InteractionId.Belly]: hit(Impact.Linked, { height: 40, near: 24, far: 50 }) },
   unit: () => Fatty,
 });

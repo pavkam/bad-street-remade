@@ -1,13 +1,13 @@
-import type { BlowPrice } from '../../combat/index.js';
+import type { BlowPrice } from './index.js';
 import { UnitKind } from '../kinds.js';
 import { bulldogAttack } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
-import { Impact } from '../../combat/impact.js';
+import { Impact } from '../impact.js';
 import type { Starts, UnitSequence } from '../unit.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
-import { hit, InteractionId } from '../../combat/hits.js';
+import { hit } from '../../combat/hit.js';
 import { knockedBack } from './reactions/knockback.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { hop, step } from '../shared/frames.js';
@@ -54,6 +54,11 @@ const LEAP = [9, 7, 5, 1, 0, -1, -5, -7] as const;
 
 /** Trots up to the player, leaps and bites; now and then he stops to bark. */
 class Bulldog extends Fighter {
+  static readonly hits = {
+    /** Bitten by the leaping bulldog. */
+    bite: hit(Impact.Combination, { height: 26, near: 14, far: 40, damage: 3 }),
+  };
+
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
   };
@@ -132,7 +137,7 @@ class Bulldog extends Fighter {
   }
 
   protected *linkedAttack(): UnitSequence {
-    if (!this.strike({ definition: InteractionId.Bite, contactAhead: null })) {
+    if (!this.strike(Bulldog.hits.bite)) {
       this.biteInFlight();
       yield this.resume();
 
@@ -181,8 +186,5 @@ export const bulldog = enemy({
   attributes: { health: 5, timeoutFrames: 480, answersHoldWithBubble: true },
   poses: sheet,
   enters: { left: {} },
-  hits: {
-    [InteractionId.Bite]: hit(Impact.Combination, { height: 26, near: 14, far: 40, damage: 3 }),
-  },
   unit: () => Bulldog,
 });

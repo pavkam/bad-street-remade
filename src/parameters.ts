@@ -39,7 +39,7 @@ const parameters = {
     deathHoldRounds: 22,
   },
 
-  /** What each blow of the player takes from a fighter, in health, and what it scores (`FighterBlows` in combat/index.ts). */
+  /** What each blow of the player takes from a fighter, in health, and what it scores (`FighterBlows` in units/enemies/index.ts). */
   blows: {
     low: { stamina: 2, score: 175 },
     upper: { stamina: 2, score: 150 },

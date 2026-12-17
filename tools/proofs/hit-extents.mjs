@@ -2,9 +2,9 @@
 // bytes) with the game's signed world-unit form (#654 item 5, #701), and of the jump-momentum arc.
 // Not a game test: it takes a few minutes. Run after `npm run build`:  node tools/proofs/hit-extents.mjs
 // The same oracle runs against the real Geometry in tests/hit-extents.test.mjs on a reduced domain.
-import { unitPoses, FAMILIES } from '../../dist/units/families.js';
+import { unitPoses } from '../../dist/units/families.js';
 import { UNINITIALIZED_POSE_GEOMETRY } from '../../dist/units/geometry.js';
-import { interactionsOf } from '../../dist/units/cast.js';
+import { recordedHit, SHIPPED_HITS } from '../../tests/adapters/shipped-hits.mjs';
 
 const poses = [UNINITIALIZED_POSE_GEOMETRY];
 
@@ -13,7 +13,7 @@ for (const sheet of Object.values(unitPoses)) {
 }
 
 const distinct = (list, key) => [...new Map(list.map((item) => [key(item), item])).values()];
-const hits = Object.values(interactionsOf(FAMILIES));
+const hits = Object.values(SHIPPED_HITS).map(recordedHit);
 const BYTE = 255;
 const WORLD = 512;
 const MARGIN_UNITS = 128;

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { RECORDED_HITS } from './adapters/recorded/hit-numbers.mjs';
+import { SHIPPED_HITS } from './adapters/shipped-hits.mjs';
 import { createHash } from 'node:crypto';
 import { RECORDED_SPRITE_POSES } from './adapters/recorded/pose-numbers.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
@@ -65,7 +66,7 @@ test('the hit test in world units agrees with the original byte arithmetic', () 
   ];
   let cases = 0;
 
-  for (const reach of Object.values(game.cast.interactions)) {
+  for (const reach of Object.values(SHIPPED_HITS)) {
     for (const mirrored of [false, true]) {
       for (const pose of attackerPoses) {
         const recordedAttacker = inRecordedUnits(pose);
@@ -122,8 +123,8 @@ function outcomes(game, bodies) {
   const results = [];
 
   // In the recorded order, whichever actor brings the hit; one the game has gained since is not here.
-  for (const name of RECORDED_HITS.filter((hit) => hit in game.cast.interactions)) {
-    const reach = game.cast.interactions[name];
+  for (const name of RECORDED_HITS.filter((hit) => hit in SHIPPED_HITS)) {
+    const reach = SHIPPED_HITS[name];
 
     for (const body of bodies) {
       target.seen.pose = body;

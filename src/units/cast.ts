@@ -4,19 +4,13 @@ import { Facing } from './facing.js';
 import type { SharedValues, UnitContext } from './index.js';
 import type { UnitSpawn } from '../streets/entry.js';
 import type { UnitFamily } from './families.js';
-import {
-  type HitDefinition,
-  type InteractionDefinition,
-  type InteractionId,
-  interactionTable,
-} from '../combat/hits.js';
 import type { UnitKind } from './kinds.js';
 import type { UnitClasses } from './unit.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
 
 /**
  * The tables a list of unit families makes: the unit kinds and their classes, the sprite sheets,
- * the hits, the spawn presets, and the values all units of a kind share. It is the only place a
+ * the spawn presets, and the values all units of a kind share. It is the only place a
  * family list is read; the roster, the artwork and the scheduler that use the tables are built from
  * them by the game (Game).
  */
@@ -26,8 +20,6 @@ export class Cast {
   readonly unitClasses: UnitClasses;
   readonly roles: UnitContext['roles'];
   readonly sheets: UnitContext['sheets'];
-  /** What every hit reaches and does, by name. */
-  readonly interactions: Readonly<Record<InteractionId, InteractionDefinition>>;
   /** The values that units of one kind share, as a game starts. */
   readonly shared: SharedValues = {
     armsKeepSwinging: false,
@@ -39,7 +31,6 @@ export class Cast {
   constructor(families: readonly UnitFamily[]) {
     this.roles = rolesOf(families);
     this.sheets = sheetsOf(families);
-    this.interactions = interactionsOf(families);
     this.unitClasses = unitClassesOf(families);
     this.spawns = spawnsOf(families);
   }
@@ -113,17 +104,5 @@ export function spawnsOf(families: readonly UnitFamily[]): Readonly<Record<strin
   return families.reduce<Record<string, UnitSpawn>>(
     (all, { spawns }) => Object.assign(all, spawns),
     {},
-  );
-}
-
-/** Every hit of `families` as the geometry code reads it, by name. */
-export function interactionsOf(
-  families: readonly UnitFamily[],
-): Readonly<Record<InteractionId, InteractionDefinition>> {
-  return interactionTable(
-    families.reduce<Record<InteractionId, HitDefinition>>(
-      (all, { hits }) => Object.assign(all, hits),
-      {},
-    ),
   );
 }

@@ -10,8 +10,8 @@ import {
   type UnitBehavior,
   type UnitControl,
 } from './action.js';
-import type { UnitSignal } from '../combat/signal.js';
-import type { Impact } from '../combat/impact.js';
+import type { UnitSignal } from './signal.js';
+import type { Impact } from './impact.js';
 
 /**
  * The engine side of a unit: starting, running and replacing its script, and taking the requests

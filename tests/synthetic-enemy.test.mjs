@@ -3,9 +3,10 @@ import { FAMILIES, unitPoses } from '../dist/units/families.js';
 import { ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact } from '../dist/combat/impact.js';
+import { hit } from '../dist/combat/hit.js';
+import { Impact } from '../dist/units/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
-import { interactionsOf, rolesOf } from '../dist/units/cast.js';
+import { rolesOf } from '../dist/units/cast.js';
 import { UNIT_CLASSES, unitSpawns } from './adapters/shipped.mjs';
 import { Fighter } from '../dist/units/enemies/fighter.js';
 import { startCast } from './adapters/play-stage.mjs';
@@ -17,7 +18,6 @@ import { UnitKind } from '../dist/units/kinds.js';
 // registered through the definitions and the actor class list a game is constructed with.
 const BRAWLER_KIND = 'brawler';
 const BRAWLER_PRESET = 'brawler';
-const BRAWLER_HIT = 'brawler-strike';
 const MAFIOSO = rolesOf(FAMILIES)[UnitKind.Mafioso];
 const poses = unitPoses[UnitKind.Mafioso].poses;
 const LUNGE = step(poses.WalkUpright, { hold: 2 });
@@ -25,6 +25,8 @@ const RECOVER = step(poses.WalkStep, { hold: 2 });
 
 /** Walks left on the mafioso's poses until the player is in reach, then strikes once and stops. */
 class Brawler extends Fighter {
+  static hit = hit(Impact.Combination, { height: 40, near: 24, far: 50, damage: 1 });
+
   starts = { [SpawnBehavior.Default]: () => this.approach() };
 
   *approach() {
@@ -40,7 +42,7 @@ class Brawler extends Fighter {
 
   *lunge() {
     yield this.presentFrame(LUNGE);
-    this.strike({ definition: BRAWLER_HIT, contactAhead: null });
+    this.strike(Brawler.hit);
     yield this.presentFrame(RECOVER);
     yield this.remove();
   }
@@ -61,9 +63,6 @@ const BRAWLER = {
       health: 2,
       entry: ENTER_FROM_RIGHT,
     },
-  },
-  hits: {
-    [BRAWLER_HIT]: { impact: Impact.Combination, height: 40, near: 24, far: 50, damage: 1 },
   },
 };
 
@@ -91,7 +90,7 @@ test('a brawler authored from poses, moves, a hit and one class walks, strikes a
     stage.update();
     walked = Math.min(walked, game.slots.items[1].x);
 
-    if (game.slots.items[0].blow.by === game.cast.interactions[BRAWLER_HIT]) {
+    if (game.slots.items[0].blow.by === Brawler.hit) {
       struck.push(tick);
     }
   }
@@ -118,5 +117,4 @@ test('registering the brawler leaves the shipped families untouched', () => {
   assert.equal(rolesOf(FAMILIES)[BRAWLER_KIND], undefined);
   assert.equal(UNIT_CLASSES[BRAWLER_KIND], undefined);
   assert.equal(unitSpawns[BRAWLER_PRESET], undefined);
-  assert.equal(interactionsOf(FAMILIES)[BRAWLER_HIT], undefined);
 });

@@ -1,5 +1,5 @@
 import { Projectile } from './projectile.js';
-import { Impact } from '../../combat/impact.js';
+import { Impact } from '../impact.js';
 import { SpawnBehavior } from '../action.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
@@ -9,7 +9,7 @@ import type { Starts, UnitSequence } from '../unit.js';
 import { Interruption } from '../state.js';
 import { step } from '../shared/frames.js';
 import { companion } from '../declaration.js';
-import { hit, InteractionId } from '../../combat/hits.js';
+import { hit } from '../../combat/hit.js';
 
 const bladeSheet = poseSheet('mafioso-blade', {
   Horizontal: {
@@ -20,14 +20,18 @@ const bladeSheet = poseSheet('mafioso-blade', {
   Diagonal: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 2 },
 });
 
-const UPPER_CUT = { definition: InteractionId.BladeUpperCut, contactAhead: null } as const;
-const LOWER_CUT = { definition: InteractionId.BladeLowerCut, contactAhead: null } as const;
-
 /** How far back along the facing the blade jumps between the two halves of a crossing cut. */
 const CROSSING_SHIFT = -80;
 
 /** The blade of one strike. It is gone as soon as the mafioso does something else. */
 class MafiosoBlade extends Projectile {
+  static readonly hits = {
+    /** The horizontal cut. */
+    upperCut: hit(Impact.Combination, { height: 40, near: -20, far: 30, damage: 1 }),
+    /** The diagonal cut. */
+    lowerCut: hit(Impact.Combination, { height: 32, near: -20, far: 30, damage: 2 }),
+  };
+
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.doubleLinkedImpact(),
     [SpawnBehavior.UpperImpact]: () => this.upperLinkedImpact(),
@@ -72,13 +76,13 @@ class MafiosoBlade extends Projectile {
   }
 
   private *upperCut(): UnitSequence {
-    this.strike(UPPER_CUT);
+    this.strike(MafiosoBlade.hits.upperCut);
     yield this.presentFrame(step(bladeSheet.poses.Horizontal));
     yield this.presentFrame(step(bladeSheet.poses.Horizontal));
   }
 
   private *lowerCut(): UnitSequence {
-    this.strike(LOWER_CUT);
+    this.strike(MafiosoBlade.hits.lowerCut);
     yield this.presentFrame(step(bladeSheet.poses.Diagonal));
     yield this.presentFrame(step(bladeSheet.poses.Diagonal));
   }
@@ -87,15 +91,15 @@ class MafiosoBlade extends Projectile {
   protected *crossingLinkedImpact(): UnitSequence {
     this.setInterruption(Interruption.ByNothing);
     this.beginLinkedImpact();
-    this.strike(UPPER_CUT);
+    this.strike(MafiosoBlade.hits.upperCut);
     yield this.presentFrame(step(bladeSheet.poses.Horizontal));
-    this.strike(LOWER_CUT);
+    this.strike(MafiosoBlade.hits.lowerCut);
     yield this.presentFrame(step(bladeSheet.poses.Diagonal));
     this.nudge(CROSSING_SHIFT);
     this.face('reverse');
-    this.strike(LOWER_CUT);
+    this.strike(MafiosoBlade.hits.lowerCut);
     yield this.presentFrame(step(bladeSheet.poses.Diagonal));
-    this.strike(UPPER_CUT);
+    this.strike(MafiosoBlade.hits.upperCut);
     yield this.presentFrame(step(bladeSheet.poses.Horizontal));
     yield this.remove();
   }
@@ -106,19 +110,5 @@ export const mafiosoBlade = companion({
   name: UnitKind.MafiosoBlade,
   attributes: { size: UnitSize.Prop },
   poses: bladeSheet,
-  hits: {
-    [InteractionId.BladeUpperCut]: hit(Impact.Combination, {
-      height: 40,
-      near: -20,
-      far: 30,
-      damage: 1,
-    }),
-    [InteractionId.BladeLowerCut]: hit(Impact.Combination, {
-      height: 32,
-      near: -20,
-      far: 30,
-      damage: 2,
-    }),
-  },
   unit: () => MafiosoBlade,
 });

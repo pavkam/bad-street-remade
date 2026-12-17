@@ -5,7 +5,7 @@ import { ENTER_FROM_RIGHT_X } from '../../streets/landmarks.js';
 import { Interruption } from '../state.js';
 import { landing } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
-import { Impact } from '../../combat/impact.js';
+import { Impact } from '../impact.js';
 import { SpawnBehavior } from '../action.js';
 import type { Starts, UnitSequence } from '../unit.js';
 import { Fighter } from './fighter.js';

@@ -1,11 +1,10 @@
 import { worldCoordinate, wrapPage } from '../units/world.js';
 import { HIT_SEAM_X } from '../streets/landmarks.js';
 import { Interruption, type Slot } from '../units/state.js';
-import type { Combatant, Standings } from './index.js';
+import type { Combatant, Hit, Standings } from './index.js';
 import { geometryOf } from '../units/geometry.js';
 import { Facing } from '../units/facing.js';
-import type { InteractionDefinition } from './hits.js';
-import type { Impact } from './impact.js';
+import type { Impact } from '../units/impact.js';
 
 /*
  * Coordinate spaces used here.
@@ -17,7 +16,7 @@ import type { Impact } from './impact.js';
  * every sum wraps at the world's 512 units (see `horizontalExtent`).
  *
  * Rows and heights (see world.ts): `y` is a row, counted downward from the top of the
- * page. Pose `floor` and `ceiling` and an interaction's `height` are heights, counted upward from
+ * page. Pose `floor` and `ceiling` and a hit's `top` and `bottom` are heights, counted upward from
  * a unit's ground row, in the same rows.
  */
 
@@ -78,10 +77,10 @@ export class Reach {
   }
 
   /**
-   * Does the interaction's horizontal reach touch the candidate's hurt span? The edge that
+   * Does the hit's horizontal reach touch the candidate's hurt span? The edge that
    * faces the unit is the one tested: the far edge when the candidate is left of the unit.
    */
-  reachesAcross(slot: Slot, target: Slot, reach: InteractionDefinition): boolean {
+  reachesAcross(slot: Slot, target: Slot, reach: Pick<Hit, 'near' | 'far'>): boolean {
     const reachExtent = horizontalExtent(
       slot.seen.projectedX,
       slot.seen.facing !== Facing.Right,
@@ -98,7 +97,7 @@ export class Reach {
   }
 
   /** Height bounds include the original extra lower-edge subtraction. */
-  reachesInHeight(attacker: Slot, target: Slot, reach: InteractionDefinition): boolean {
+  reachesInHeight(attacker: Slot, target: Slot, reach: Pick<Hit, 'top' | 'bottom'>): boolean {
     const hurt = geometryOf(target.seen.pose).hurt;
     // A pose sheet states floor and ceiling in 0 to 255 (checked where the sheet is built).
     const floorDistance = hurt.floor;
@@ -109,8 +108,8 @@ export class Reach {
     const attackerGround = attacker.seen.groundRow;
     // An attacker high on the page (ground row under 86) has its reach top wrap to the page's bottom;
     // the crossing branch below then tests both ends of the row space.
-    const reachTop = wrapPage(reach.height + attackerGround);
-    const reachBottom = wrapPage(reach.heightBottom + attackerGround);
+    const reachTop = wrapPage(attackerGround - reach.top);
+    const reachBottom = wrapPage(attackerGround - reach.bottom);
 
     // A strike at one height has its top and bottom meet, which is the original's single test.
     if (reachTop <= reachBottom) {
@@ -121,17 +120,17 @@ export class Reach {
     return reachTop <= lowEdge || reachBottom >= highEdge;
   }
 
-  candidateAcceptsInteractionAction(candidate: Slot, interactionAction: Impact): boolean {
+  acceptsImpact(candidate: Slot, impact: Impact): boolean {
     if (candidate.actionMode >= Interruption.ByNothing) {
       return false;
     }
 
-    return this.unitIn(candidate).reactsToImpact(interactionAction);
+    return this.unitIn(candidate).reactsToImpact(impact);
   }
 
-  /** The unit the interaction reaches: the player for an enemy; for the player, the first enemy that accepts its action,
+  /** The unit the hit reaches: the player for an enemy; for the player, the first enemy that its impact can move,
    * from the highest slot down (the pool's order, which the recordings pin). */
-  findStruck(slot: Slot, interaction: InteractionDefinition): Slot | undefined {
+  findStruck(slot: Slot, hit: Hit): Slot | undefined {
     const { player } = this.slots;
 
     if (slot !== player) {
@@ -139,24 +138,17 @@ export class Reach {
         return undefined;
       }
 
-      return this.reachesAcross(slot, player, interaction) &&
-        this.reachesInHeight(slot, player, interaction)
+      return this.reachesAcross(slot, player, hit) && this.reachesInHeight(slot, player, hit)
         ? player
         : undefined;
     }
 
     for (const candidate of this.slots.inUse()) {
-      if (
-        candidate === player ||
-        !this.candidateAcceptsInteractionAction(candidate, interaction.action)
-      ) {
+      if (candidate === player || !this.acceptsImpact(candidate, hit.impact)) {
         continue;
       }
 
-      if (
-        this.reachesAcross(slot, candidate, interaction) &&
-        this.reachesInHeight(slot, candidate, interaction)
-      ) {
+      if (this.reachesAcross(slot, candidate, hit) && this.reachesInHeight(slot, candidate, hit)) {
         return candidate;
       }
     }
