@@ -70,28 +70,21 @@ export class PlayerActor extends Actor {
         return this.struckBy(slidingKnockdown, 'impact:Knockdown');
       case Impact.Linked:
         return this.struckBy(heavyKnockdown, 'impact:Linked');
-      case Impact.Airborne:
-        return undefined;
       case Impact.Lift:
         return this.struckBy(spinningHitReaction, 'impact:Lift');
       case Impact.Combination:
         return this.struckBy(impactReaction, 'impact:Combination');
+      // The blows only he deals: nothing that fights him strikes with one.
+      case Impact.Airborne:
       case Impact.Light:
-        return this.inputSelection(ButtonSet.of('attack'));
       case Impact.Stagger:
-        return this.inputSelection(ButtonSet.of('attack', 'up'));
       case Impact.Knockback:
-        return this.inputSelection(ButtonSet.of('attack', 'down'));
       case Impact.Forward:
-        return this.inputSelection(ButtonSet.of('attack', 'up', 'down'));
       case Impact.Upper:
-        return this.inputSelection(ButtonSet.of('attack', 'left'));
       case Impact.HeldStrike:
-        return this.inputSelection(ButtonSet.of('attack', 'up', 'left'));
       case Impact.Low:
-        return this.inputSelection(ButtonSet.of('attack', 'down', 'left'));
       case Impact.Transform:
-        return this.inputSelection(ButtonSet.of('attack', 'right'));
+        return undefined;
     }
   }
 

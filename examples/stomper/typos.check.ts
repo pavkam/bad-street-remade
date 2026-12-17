@@ -13,7 +13,7 @@ enemy({
   // @ts-expect-error The pose is Hurt, not Hit.
   fighter: { stand: 'Stand', hurt: 'Hit', fallen: 'Down' },
   enters: { right: { health: 1 } },
-  hits: { stomp: { impact: Impact.Low, height: 40, near: 10, far: 60, damage: 1 } },
+  hits: { stomp: { impact: Impact.Combination, height: 40, near: 10, far: 60, damage: 1 } },
   actor: ({ poses, hits }) => {
     // @ts-expect-error There is no pose Stnad.
     used(poses.Stnad);

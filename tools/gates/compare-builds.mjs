@@ -309,6 +309,22 @@ async function noteHeightPhases(root) {
   };
 }
 
+/**
+ * The impacts only the player deals. No hit lands one on him, in the original either (the trace is in
+ * docs/evidence/removed-actor-routines.md, "The player's answers to his own blows"), and a build from
+ * after 2026-12-17 has no answer to one, so he is not given them.
+ */
+const DEALT_BY_PLAYER_ONLY = [
+  'Light',
+  'Stagger',
+  'Knockback',
+  'Forward',
+  'Upper',
+  'HeldStrike',
+  'Low',
+  'Transform',
+];
+
 async function load(directory) {
   const root = resolve(directory);
   const here = (path) => import(pathToFileURL(`${root}/${path}`).href);
@@ -336,16 +352,16 @@ async function load(directory) {
       .catch(() => ({})),
   ]);
 
+  // Impacts and signals moved out of the actions into src/combat on 2026-12-17.
+  const { Impact } = await unitModule(root, 'impact.js').catch(() => action);
+
   return {
     presets:
       spawnPresets.SpawnPreset ??
       (await here('tests/adapters/recorded/kind-numbers.mjs')).SpawnPreset,
     // The guard impact no hit delivers is left out where a build still has it, so the draws index the same list.
-    // Impacts and signals moved out of the actions into src/combat on 2026-12-17.
-    impacts: valuesByName(
-      (await unitModule(root, 'impact.js').catch(() => action)).Impact,
-      ['Guard'],
-    ),
+    impacts: valuesByName(Impact, ['Guard']),
+    dealtByPlayerOnly: new Set(DEALT_BY_PLAYER_ONLY.map((name) => Impact[name])),
     signals: valuesByName(
       (await unitModule(root, 'signal.js').catch(() => action)).ActorSignal,
     ),
@@ -486,7 +502,11 @@ function interventionsFor(build, seed, cast) {
         } else if (kind === 3) {
           stage.slots[0].health = 0;
         } else if (kind === 5 || kind === 6) {
-          actor?.requestImpact(build.impacts[random(build.impacts.length)]);
+          const impact = build.impacts[random(build.impacts.length)];
+
+          if (slot !== 0 || !build.dealtByPlayerOnly.has(impact)) {
+            actor?.requestImpact(impact);
+          }
         } else if (kind === 7) {
           actor?.requestSignal(build.signals[random(build.signals.length)]);
         } else if (kind === 8) {
