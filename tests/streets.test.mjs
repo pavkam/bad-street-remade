@@ -69,7 +69,7 @@ test('native stage progression preserves the original variant order and rejects 
 
   while (order.length < 11) {
     game.session.active.streetId = order.at(-1);
-    game.session.advanceStageState();
+    game.stagePlay.enterNextStreet();
     order.push(game.session.active.streetId);
   }
 

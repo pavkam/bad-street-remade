@@ -1,3 +1,4 @@
+import { useMode } from './adapters/session-probe.mjs';
 import { projectedFromPixels } from './adapters/recorded/projected.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -30,7 +31,7 @@ const STRIKE_DISTANCE = 60;
 function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
   const game = new Game({ randomInteger: () => 0 });
 
-  game.useMode({ kind: 'players', count: 1 });
+  useMode(game, 1);
   game.session.turn = 'first';
   game.session.active.streetId = 1;
   game.spawner.clearSlots();

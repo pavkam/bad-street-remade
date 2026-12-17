@@ -677,7 +677,14 @@ function spawnScenarios(oldBuild) {
               spawner.clearSlots();
               // Builds before the street line was named still keep their height lanes in a table to fill.
               game.session.initializeEntityHeightLanes?.();
-              game.session.selectStartingStage(street);
+
+              // Builds before the sessions had a folder of their own chose the street through the session.
+              if (game.session.selectStartingStage) {
+                game.session.selectStartingStage(street);
+              } else {
+                game.session.active.streetId = street;
+              }
+
               game.slots.items[0].x = playerX;
 
               try {

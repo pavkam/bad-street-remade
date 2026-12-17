@@ -112,9 +112,9 @@ test('finishing street 10 enters the synthetic street, which loops to street 6',
   const game = new Game({ randomInteger: () => 0, streets });
 
   game.session.active.streetId = 10;
-  game.session.advanceStageState();
+  game.stagePlay.enterNextStreet();
   assert.equal(game.session.active.streetId, 11);
-  game.session.advanceStageState();
+  game.stagePlay.enterNextStreet();
   assert.equal(game.session.active.streetId, 6);
 });
 

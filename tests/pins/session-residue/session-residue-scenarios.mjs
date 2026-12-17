@@ -46,9 +46,12 @@ function stageNumbers() {
       const game = new Game({ streets: RECORDED_STREETS });
       const { active } = game.session;
 
+      // The recording was made before the menu offered its first streets.
+      game.lobby.menu.furthestStreetId = 0;
+
       active.streetId = variant;
       setStageNumber(active, number);
-      game.session.advanceStageState();
+      game.stagePlay.enterNextStreet();
 
       rows.push([
         number,
@@ -57,7 +60,7 @@ function stageNumbers() {
         stageNumberOf(active),
         displayedDigitsOf(active),
         progressOf(active),
-        game.session.furthestStreetId,
+        game.lobby.menu.furthestStreetId,
       ]);
     }
   }
@@ -108,7 +111,7 @@ async function menuSelections() {
             menuStageOf(menu),
             session.playerCount,
             deviceIndexOf(input),
-            session.furthestStreetId,
+            menu.furthestStreetId,
             menuPlayerMarkerOf(menu),
             menuDeviceMarkerOf(menu),
           ];

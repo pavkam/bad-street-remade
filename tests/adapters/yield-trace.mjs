@@ -1,3 +1,4 @@
+import { useMode } from './session-probe.mjs';
 import { selectorOfCue } from './recorded/cue-numbers.mjs';
 import { lastHeightPhase } from './recorded/last-height-phase.mjs';
 import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
@@ -268,7 +269,7 @@ export function traceBehavior({
   let draws = 0;
   const game = new Game({ randomInteger: random ?? ((limit) => (++draws * 37) % limit) });
 
-  game.useMode({ kind: 'players', count: 1 });
+  useMode(game, 1);
   game.session.turn = 'first';
   game.session.active.streetId = 1;
   game.spawner.clearSlots();

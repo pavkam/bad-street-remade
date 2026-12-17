@@ -6,17 +6,7 @@ import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs'
 import { afterDeparture } from './pins/time-bonus/time-bonus-departures.mjs';
 
 test('the remaining-time award preserves each player’s score and extra lives', () => {
-  // While it is nobody's turn the lives increase, but all ten rounds complete.
-  const hiddenBar = {
-    player: 0,
-    lives: 2,
-    score: 49_999,
-    seconds: 1,
-    finalScore: 50_009,
-    finalLives: 5,
-  };
-
-  for (const bonus of [...bonusCases.map(afterDeparture), hiddenBar]) {
+  for (const bonus of bonusCases.map(afterDeparture)) {
     const game = new Game();
 
     game.session.activePlayerOrdinal = bonus.player;

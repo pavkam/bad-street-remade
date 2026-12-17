@@ -61,10 +61,8 @@ export function withRecordedMenu(game) {
     },
     readFire: () => game.readFire(),
     renderFrame: () => game.renderFrame(),
-    get session() {
-      return components.session;
-    },
-    playGame: (count) => components.playGame(count),
+    newGame: (players, streetId) => components.newGame(players, streetId),
+    newDemo: () => components.newDemo(),
     hud,
     beginScreen: () => components.beginScreen(),
     screenText: {

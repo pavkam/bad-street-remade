@@ -11,11 +11,16 @@ import { START_MESSAGE_FRAMES } from '../dist/streets/stage-play.js';
 // The tunables as the game had them before they were gathered in one place.
 test('the game parameters keep their original values', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(GameParameters)), {
-    player: {
-      maxLives: 5,
+    session: {
       startingLives: 5,
-      maxHealth: 10,
+      maxLives: 5,
+      extraLifeBands: [
+        { first: 50_000, last: 59_999 },
+        { first: 100_000, last: 109_999 },
+      ],
+      extraLifePoints: 5000,
     },
+    player: { maxHealth: 10 },
     jump: {
       momentumCap: 255,
       momentumStep: 65,
