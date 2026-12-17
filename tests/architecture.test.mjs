@@ -30,7 +30,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     }
   }
 
-  const random = readFileSync('src/game.ts', 'utf8');
+  const random = readFileSync('src/utils.ts', 'utf8');
 
   assert.match(random, /Math\.random\(\)/);
   assert.doesNotMatch(random, /seed|LFSR|feedback/i);

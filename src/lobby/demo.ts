@@ -1,6 +1,7 @@
 import { type ButtonName, ButtonSet } from '../keyboard.js';
 import { requiredAt } from '../utils.js';
-import type { BadstrGame, FlowStep, RandomInteger } from '../game.js';
+import type { BadstrGame, FlowStep } from '../game.js';
+import type { RandomInteger } from '../utils.js';
 
 /**
  * The demo ends after this many polls (the same number as the menu's `IDLE_FRAMES_BEFORE_DEMO`: the

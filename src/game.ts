@@ -1,4 +1,5 @@
 import built from 'badstr:artwork';
+import { type GameClock, type RandomInteger, randomInteger } from './utils.js';
 import {
   type Bitmap,
   type BuiltPictures,
@@ -38,18 +39,6 @@ import type { ActorServices } from './actors/actor.js';
 import { StagePlay } from './streets/stage-play.js';
 import { Lobby } from './lobby/lobby.js';
 import { type GameSpeaker, IMPACT_NOISE, WebAudioSpeaker } from './audio/speaker.js';
-
-/** A source of random numbers: an integer from 0 up to, not including, `exclusiveMaximum`. */
-export type RandomInteger = (exclusiveMaximum: number) => number;
-
-/** The browser's random numbers: what a game draws from unless it is given a source. */
-export function randomInteger(exclusiveMaximum: number): number {
-  if (!Number.isSafeInteger(exclusiveMaximum) || exclusiveMaximum <= 0) {
-    throw new RangeError('Random bounds must be positive safe integers');
-  }
-
-  return Math.floor(Math.random() * exclusiveMaximum);
-}
 
 /** What a game is built from: its streets and its families of actors, its pictures and its random numbers. */
 export interface GameOptions {
@@ -226,13 +215,6 @@ export type GameBoundary =
   | 'stage.enter'
   | 'stage.frame.after'
   | 'high-score.key';
-
-/** The host's clock, which never goes back: `clock.framesPerSecond` ticks a second, one a frame. */
-export interface GameClock {
-  readTick(): number;
-  /** Waits until the clock shows another tick than `previous`. */
-  waitForNextTick(previous: number): Promise<number>;
-}
 
 /**
  * The game's loop. `BadstrGame` runs the title, the menu, the stages and the demo on a `GameEnvironment`

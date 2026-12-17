@@ -19,3 +19,22 @@ export function requiredAt<T>(values: ArrayLike<T>, index: number): T {
 
   return value;
 }
+
+/** A source of random numbers: an integer from 0 up to, not including, `exclusiveMaximum`. */
+export type RandomInteger = (exclusiveMaximum: number) => number;
+
+/** The browser's random numbers: what a game draws from unless it is given a source. */
+export function randomInteger(exclusiveMaximum: number): number {
+  if (!Number.isSafeInteger(exclusiveMaximum) || exclusiveMaximum <= 0) {
+    throw new RangeError('Random bounds must be positive safe integers');
+  }
+
+  return Math.floor(Math.random() * exclusiveMaximum);
+}
+
+/** The host's clock, which never goes back: a given number of ticks a second, one a frame. */
+export interface GameClock {
+  readTick(): number;
+  /** Waits until the clock shows another tick than `previous`. */
+  waitForNextTick(previous: number): Promise<number>;
+}
