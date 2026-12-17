@@ -1,197 +1,133 @@
 {
   "singleOccupant": {
-    "0": [
-      "free:1:open",
-      "free:1:open",
-      "denied:2:blocked",
-      "denied:3:blocked",
-      "free:5:open",
-      "free:5:open",
-      "denied:6:blocked",
-      "denied:7:blocked",
-      "free:8:open",
-      "free:9:open"
-    ],
-    "1": [
-      "free:0:open",
-      "free:0:open",
-      "denied:2:blocked",
-      "denied:3:blocked",
-      "free:4:open",
-      "free:4:open",
-      "denied:6:blocked",
-      "denied:7:blocked",
-      "free:8:open",
-      "free:9:open"
-    ],
-    "2": [
-      "denied:1:open",
-      "denied:0:blocked",
-      "denied:2:blocked",
-      "free:3:open",
-      "free:4:open",
-      "free:5:open",
-      "denied:6:blocked",
-      "denied:7:blocked",
-      "free:8:open",
-      "free:9:open"
-    ],
-    "3": [
-      "denied:1:open",
-      "denied:0:blocked",
-      "free:2:open",
-      "denied:3:blocked",
-      "denied:5:open",
-      "denied:4:open",
-      "denied:6:blocked",
-      "denied:7:blocked",
-      "free:8:open",
-      "free:9:open"
-    ],
-    "4": [
-      "free:1:open",
-      "free:1:open",
-      "free:2:open",
-      "denied:3:blocked",
-      "free:5:open",
-      "free:5:open",
-      "denied:6:blocked",
-      "denied:7:blocked",
-      "free:8:open",
-      "free:9:open"
-    ],
-    "5": [
-      "free:0:open",
-      "free:0:open",
-      "free:2:open",
-      "denied:3:blocked",
-      "free:4:open",
-      "free:4:open",
-      "denied:6:blocked",
-      "denied:7:blocked",
-      "free:8:open",
-      "free:9:open"
-    ],
-    "6": [
-      "denied:1:open",
-      "denied:0:blocked",
-      "denied:2:blocked",
-      "denied:3:blocked",
-      "denied:5:open",
-      "denied:4:open",
-      "denied:6:blocked",
-      "denied:7:blocked",
-      "free:8:open",
-      "free:9:open"
-    ],
-    "7": [
-      "denied:1:open",
-      "denied:0:blocked",
-      "denied:2:blocked",
-      "denied:3:blocked",
-      "denied:5:open",
-      "denied:4:open",
-      "denied:6:blocked",
-      "denied:7:blocked",
-      "free:8:open",
-      "free:9:open"
-    ],
-    "8": [
-      "free:0:open",
-      "free:1:open",
-      "free:2:open",
-      "free:3:open",
-      "free:4:open",
-      "free:5:open",
-      "free:6:open",
-      "free:7:open",
-      "denied:8:blocked",
-      "free:9:open"
-    ],
-    "9": [
-      "free:0:open",
-      "free:1:open",
-      "free:2:open",
-      "free:3:open",
-      "free:4:open",
-      "free:5:open",
-      "free:6:open",
-      "free:7:open",
-      "free:8:open",
-      "denied:9:blocked"
-    ],
-    "255": [
-      "free:0:open",
-      "free:1:open",
-      "free:2:open",
-      "free:3:open",
-      "free:4:open",
-      "free:5:open",
-      "free:6:open",
-      "free:7:open",
-      "free:8:open",
-      "free:9:open"
-    ]
-  },
-  "cells": {
-    "0": {
-      "owned": "255 255 255 255 3 3 255 255",
-      "released": "255 255 255 255 255 255 255 255"
+    "ordinary@0": {
+      "ordinary@0": "granted:ordinary@1",
+      "ordinary@1": "granted:ordinary@1",
+      "tall@0": "granted:tall@1",
+      "tall@1": "granted:tall@1",
+      "wide": "granted:wide",
+      "bubble": "granted:bubble",
+      "both-places": "denied:waits:0",
+      "prop": "granted:prop",
+      "player": "granted:player"
     },
-    "1": {
-      "owned": "255 255 255 255 255 255 3 3",
-      "released": "255 255 255 255 255 255 255 255"
+    "ordinary@1": {
+      "ordinary@0": "granted:ordinary@0",
+      "ordinary@1": "granted:ordinary@0",
+      "tall@0": "granted:tall@0",
+      "tall@1": "granted:tall@0",
+      "wide": "granted:wide",
+      "bubble": "granted:bubble",
+      "both-places": "denied:waits:0",
+      "prop": "granted:prop",
+      "player": "granted:player"
     },
-    "2": {
-      "owned": "255 255 255 255 3 3 3 3",
-      "released": "255 255 255 255 255 255 255 255"
+    "tall@0": {
+      "ordinary@0": "granted:ordinary@1",
+      "ordinary@1": "granted:ordinary@1",
+      "tall@0": "granted:tall@1",
+      "tall@1": "granted:tall@1",
+      "wide": "denied:waits:0",
+      "bubble": "denied:waits:0",
+      "both-places": "denied:waits:0",
+      "prop": "granted:prop",
+      "player": "granted:player"
     },
-    "3": {
-      "owned": "255 255 255 255 255 255 255 255",
-      "released": "255 255 255 255 255 255 255 255"
+    "tall@1": {
+      "ordinary@0": "granted:ordinary@0",
+      "ordinary@1": "granted:ordinary@0",
+      "tall@0": "granted:tall@0",
+      "tall@1": "granted:tall@0",
+      "wide": "denied:waits:0",
+      "bubble": "denied:waits:0",
+      "both-places": "denied:waits:0",
+      "prop": "granted:prop",
+      "player": "granted:player"
     },
-    "4": {
-      "owned": "255 255 255 255 255 255 255 255",
-      "released": "255 255 255 255 255 255 255 255"
+    "wide": {
+      "ordinary@0": "granted:ordinary@0",
+      "ordinary@1": "granted:ordinary@1",
+      "tall@0": "denied:dropped:0",
+      "tall@1": "denied:dropped:0",
+      "wide": "denied:waits:0",
+      "bubble": "denied:waits:0",
+      "both-places": "denied:waits:0",
+      "prop": "granted:prop",
+      "player": "granted:player"
     },
-    "5": {
-      "owned": "255 255 255 255 255 255 255 255",
-      "released": "255 255 255 255 255 255 255 255"
+    "bubble": {
+      "ordinary@0": "granted:ordinary@0",
+      "ordinary@1": "granted:ordinary@1",
+      "tall@0": "granted:tall@0",
+      "tall@1": "granted:tall@1",
+      "wide": "granted:wide",
+      "bubble": "granted:bubble",
+      "both-places": "granted:both-places",
+      "prop": "granted:prop",
+      "player": "granted:player"
     },
-    "6": {
-      "owned": "255 255 255 255 3 3 3 255",
-      "released": "255 255 255 255 255 255 255 255"
+    "both-places": {
+      "ordinary@0": "denied:dropped:0",
+      "ordinary@1": "denied:dropped:0",
+      "tall@0": "denied:dropped:0",
+      "tall@1": "denied:dropped:0",
+      "wide": "denied:waits:0",
+      "bubble": "denied:waits:0",
+      "both-places": "denied:waits:0",
+      "prop": "granted:prop",
+      "player": "granted:player"
     },
-    "7": {
-      "owned": "255 255 255 255 3 3 3 3",
-      "released": "255 255 255 255 255 255 255 255"
+    "prop": {
+      "ordinary@0": "granted:ordinary@0",
+      "ordinary@1": "granted:ordinary@1",
+      "tall@0": "granted:tall@0",
+      "tall@1": "granted:tall@1",
+      "wide": "granted:wide",
+      "bubble": "granted:bubble",
+      "both-places": "granted:both-places",
+      "prop": "denied:waits:0",
+      "player": "granted:player"
     },
-    "8": {
-      "owned": "255 3 3 3 255 255 255 255",
-      "released": "255 255 255 255 255 255 255 255"
+    "player": {
+      "ordinary@0": "granted:ordinary@0",
+      "ordinary@1": "granted:ordinary@1",
+      "tall@0": "granted:tall@0",
+      "tall@1": "granted:tall@1",
+      "wide": "granted:wide",
+      "bubble": "granted:bubble",
+      "both-places": "granted:both-places",
+      "prop": "granted:prop",
+      "player": "denied:waits:0"
     },
-    "9": {
-      "owned": "3 255 255 255 255 255 255 255",
-      "released": "255 255 255 255 255 255 255 255"
+    "free": {
+      "ordinary@0": "granted:ordinary@0",
+      "ordinary@1": "granted:ordinary@1",
+      "tall@0": "granted:tall@0",
+      "tall@1": "granted:tall@1",
+      "wide": "granted:wide",
+      "bubble": "granted:bubble",
+      "both-places": "granted:both-places",
+      "prop": "granted:prop",
+      "player": "granted:player"
     }
   },
   "props": {
-    "21>18": ["true/true", "false/false", "true/true"],
-    "18>21": ["true/true", "false/false", "true/true"],
-    "21>21": ["true/true", "false/false", "true/true"]
+    "bomb then flying-heart": ["spawned", "retry", "spawned"],
+    "flying-heart then bomb": ["spawned", "retry", "spawned"],
+    "bomb then bomb": ["spawned", "retry", "spawned"]
   },
   "counts": {
-    "selection": 1610510,
-    "eviction": 77760,
-    "spawn": 2541,
-    "capacity": 248832,
-    "replace": 1100
+    "selection": 900000,
+    "eviction": 69984,
+    "spawn": 2100,
+    "capacity": 161051,
+    "replace": 810
   },
   "hashes": {
-    "selection": "a1688f2c9df2adc41b91fa9197f93dd3ba61a710c247e419c013f526ec6e4450",
-    "eviction": "f278692477866259925d608cfa04f11745d9c6e9020d9cff384884092f484f9d",
-    "spawn": "f2c20ed03c774fca0616cc4d9f6c3988714532a65b8998f75899733ae9ce3354",
-    "capacity": "b1dd212704870b362eae2e97616d55dce87e819bba9b87be1ab6e298ac485427",
-    "replace": "f2410902545e3ca332f776af4354950b1414e16d6d43d6740941cc94badeed35"
+    "selection": "3c197cf1e8e1c6382e6e5329f98831e7fb67cb3f0cdc69c86e668b965512b42c",
+    "eviction": "74276e0cdc00ff5d42957e6ce9f898d18e2a9f42a03804db0ac090e72e7bab21",
+    "spawn": "75ebf3249ff58aaaf52374bb87af8d68909d2a9a3392ca3ed9038bc02a143b67",
+    "capacity": "44e1a8e4cd2f99c768b300de5f3f4799f1e068ca7d2cda7000f3fd85d48bb7a2",
+    "replace": "dad329ad02bd1e385c63390c4e359467f88604021d192ef65784fbc7b72d74fc"
   }
 }
