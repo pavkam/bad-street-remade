@@ -57,16 +57,16 @@ function panelShown({ turnLabel, score, lives }) {
 
 export function captureHudPanel() {
   const game = new GameComponents({ artwork: STAND_IN_ARTWORK });
-  const { hud, slots, renderer } = game;
+  const { hud, slots, screen } = game;
   const values = [];
   const pictures = {};
   const note = (label, result) => {
     values.push([label, shownBy(hud), result ?? null]);
-    renderer.render();
+    screen.draw();
     pictures[label] = createHash('sha256')
       .update(
         standInNumbers(
-          renderer.picture.pixels.subarray(0, PANEL_ROWS * GLYPH_SIZE * renderer.picture.width),
+          screen.picture.pixels.subarray(0, PANEL_ROWS * GLYPH_SIZE * screen.picture.width),
         ),
       )
       .digest('hex');

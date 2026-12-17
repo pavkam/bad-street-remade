@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fitViewport } from '../dist/rendering/renderer.js';
+import { fitViewport } from '../dist/rendering/presenter.js';
 import { PICTURE_SIZE } from '../dist/rendering/drawing.js';
 import { PANEL_HEIGHT } from '../dist/hud/hud.js';
 

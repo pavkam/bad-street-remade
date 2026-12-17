@@ -24,11 +24,11 @@ function invalidateTileRectangle(index, invalidate) {
 function writePrimaryTile(state, index, tile, invalidate) {
   const destination = index & WORD_MASK;
 
-  if (state.renderer.primaryTiles[destination] === (tile & BYTE_MASK)) {
+  if (state.screen.primaryTiles[destination] === (tile & BYTE_MASK)) {
     return false;
   }
 
-  state.renderer.primaryTiles[destination] = tile & BYTE_MASK;
+  state.screen.primaryTiles[destination] = tile & BYTE_MASK;
   invalidateTileRectangle(index, invalidate);
 
   return true;
@@ -46,7 +46,7 @@ export function drawScreenText(state, lines, origin = 0, color, invalidate = () 
     }
 
     if (color !== undefined) {
-      state.renderer.overlayTiles.fill(color, start, cursor);
+      state.screen.overlayTiles.fill(color, start, cursor);
     }
   }
 }

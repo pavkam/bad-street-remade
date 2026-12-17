@@ -106,12 +106,12 @@ test('a shake shows the street four rows lower under the panel for one frame, th
     },
     present: ({ pixels }) => shown.push(standInNumbers(pixels)),
   });
-  const { scenery, response, renderer } = game.components;
+  const { scenery, response, screen } = game.components;
 
-  scenery.enter('grey-stoops', 0);
+  scenery.enter('grey-stoops', 0, screen.picture);
   await game.renderFrame();
   const still = shown.at(-1);
-  const { width } = renderer.picture;
+  const { width } = screen.picture;
   const street = width * 32;
   const lower = width * 4;
 

@@ -4,12 +4,14 @@ import type { SlotMotion } from '../actors/motion.js';
 import type { StreetScenery } from '../rendering/panorama.js';
 import type { GameSession } from '../game-session.js';
 import type { StageDirector } from './stage.js';
+import type { Screen } from '../rendering/screen.js';
 
 /** What the run needs of the game: the camera, the actors' motion, where the street is shown, the player and the stage. */
 interface StreetRunContext {
   readonly camera: Pick<StreetCamera, 'advance' | 'worldColumn'>;
   readonly motion: Pick<SlotMotion, 'scrollActorsLeft' | 'update'>;
-  readonly scenery: Pick<StreetScenery, 'enter'>;
+  readonly scenery: Pick<StreetScenery, 'enter' | 'followCamera'>;
+  readonly screen: Pick<Screen, 'picture'>;
   readonly session: Pick<GameSession, 'active'>;
   readonly stage: Pick<StageDirector, 'encounter'>;
 }
@@ -33,7 +35,11 @@ export class StreetRun {
     const firstColumn = street.columnAt(opens.at ?? 0);
 
     this.endColumn = street.columnAt(opens.gate ?? 100);
-    this.game.scenery.enter(opens.panorama ?? street.panorama, firstColumn);
+    this.game.scenery.enter(
+      opens.panorama ?? street.panorama,
+      firstColumn,
+      this.game.screen.picture,
+    );
 
     return firstColumn;
   }
@@ -56,6 +62,7 @@ export class StreetRun {
   update(): void {
     this.advanceCamera();
     this.game.motion.update();
+    this.game.scenery.followCamera();
   }
 
   /** The camera follows as far as the encounter lets it; what it scrolls by carries the actors left. */

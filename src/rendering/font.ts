@@ -1,4 +1,5 @@
-import { type Bitmap, colourOf, HOLE, TEXT_GRID } from './drawing.js';
+import { type Bitmap, colourOf, HOLE, SCREEN_COLOURS, TEXT_GRID } from './drawing.js';
+import type { Layer } from './screen.js';
 
 /**
  * The screen font. Text is a run of tile codes, one per cell, and each code selects a glyph:
@@ -169,6 +170,38 @@ export class Font {
           target.pixels[(top + y) * target.width + left + x] = set ? foreground : background;
         }
       }
+    }
+  }
+}
+
+/** The text a screen shows (the menu, a stage card, the high scores, the stage-complete banner). */
+/** Fixed on the screen and still in a shake. */
+export class TextLayer implements Layer {
+  readonly scrollFactor = 0;
+  readonly shakes = false;
+
+  /** The lines in the order they were shown, each in its colour; drawn every frame until `clear`. */
+  readonly lines: (ScreenLine & { readonly colour: number })[] = [];
+
+  constructor(private readonly font: Font) {}
+
+  /** Shows `lines` too, in `colour`, except a line that has its own. */
+  show(lines: readonly ScreenLine[], colour: number): void {
+    for (const line of lines) {
+      this.lines.push({ ...line, colour: line.colour ?? colour });
+    }
+  }
+
+  clear(): void {
+    this.lines.length = 0;
+  }
+
+  draw(picture: Bitmap): void {
+    for (const { column, row, text, colour } of this.lines) {
+      this.font.draw(picture, { column, row }, text, {
+        foreground: colour,
+        background: SCREEN_COLOURS.ground,
+      });
     }
   }
 }

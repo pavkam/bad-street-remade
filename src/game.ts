@@ -6,8 +6,9 @@ import {
   type PictureEntry,
   pictureOf,
 } from './rendering/drawing.js';
-import { CanvasPresenter, type GameArtwork, Renderer, TextLayer } from './rendering/renderer.js';
-import { Font } from './rendering/font.js';
+import { CanvasPresenter } from './rendering/presenter.js';
+import { type GameArtwork, Screen, SHAKE_ROWS } from './rendering/screen.js';
+import { Font, TextLayer } from './rendering/font.js';
 import { Panorama, StreetScenery } from './rendering/panorama.js';
 import { type ActorFamily, FAMILIES, spritesWithPictures } from './actors/families.js';
 import type { Street } from './streets/street.js';
@@ -77,8 +78,8 @@ export class GameComponents {
   readonly scenery: StreetScenery;
   /** The text the screen shows. */
   readonly screenText: TextLayer;
-  /** Draws the picture: the layers above and the actors' sprites. */
-  readonly renderer: Renderer;
+  /** The picture and its layers: the panel, the street, the text and the actors' sprites. */
+  readonly screen: Screen;
   /** The session the menu chose: a new one replaces it when the mode changes (see `playGame`). */
   private current: GameSession;
   readonly purse: PurseBonus;
@@ -119,7 +120,7 @@ export class GameComponents {
       artwork?.hud ?? new Map(),
     );
     // From the back to the front: a sprite is drawn over the text and over the panel.
-    this.renderer = new Renderer([
+    this.screen = new Screen(this.camera, [
       this.hud,
       this.scenery,
       this.screenText,
@@ -171,6 +172,7 @@ export class GameComponents {
         camera: this.camera,
         motion: this.motion,
         scenery: this.scenery,
+        screen: this.screen,
         stage: this.stage,
       }),
     );
@@ -353,15 +355,16 @@ export class BadstrGame {
 
     this.serviceSoundTimer();
     this.boundary('frame.before');
-    const { streetRun, renderer, response } = this.components;
+    const { streetRun, screen, response } = this.components;
 
     streetRun.update();
-    renderer.render();
 
-    // A requested shake runs once, with its noise burst (or, with the sound off, one tick).
+    // A requested shake shows the frame shaken once, with its noise burst (or, with the sound off, one
+    // tick), then still.
     if (response.takeShake()) {
-      renderer.beginShake();
-      this.environment.present(renderer.picture);
+      screen.shakeRows = SHAKE_ROWS;
+      screen.draw();
+      this.environment.present(screen.picture);
 
       if (this.components.audio.soundEnabled) {
         const { milliseconds } = IMPACT_NOISE;
@@ -372,13 +375,15 @@ export class BadstrGame {
         await this.waitTick();
       }
 
-      renderer.endShake();
+      screen.shakeRows = 0;
     }
+
+    screen.draw();
 
     await this.waitUntilFrameIsDue();
     this.components.session.clock.passFrame();
     this.serviceSoundTimer();
-    this.environment.present(renderer.picture);
+    this.environment.present(screen.picture);
     this.boundary('frame.after');
   }
 

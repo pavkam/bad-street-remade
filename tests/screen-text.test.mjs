@@ -21,13 +21,13 @@ for (const name of Object.keys(recordedScreens())) {
     const digest = createHash('sha256');
 
     for (const [index, marker] of [32, 47, 48, 49, 53, 57, 65, 83, 90, 255].entries()) {
-      state.renderer.primaryTiles.fill(index);
-      state.renderer.overlayTiles.fill(42);
+      state.screen.primaryTiles.fill(index);
+      state.screen.overlayTiles.fill(42);
       drawScreenText(state, recordedScreens(marker)[name], 0, undefined, (rect) =>
         digest.update(JSON.stringify(rect)),
       );
-      digest.update(state.renderer.primaryTiles);
-      digest.update(state.renderer.overlayTiles);
+      digest.update(state.screen.primaryTiles);
+      digest.update(state.screen.overlayTiles);
     }
 
     assert.equal(digest.digest('hex'), reference[name]);

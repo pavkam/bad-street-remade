@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { decodePicture } from '../dist/rendering/renderer.js';
+import { decodePicture } from '../dist/rendering/presenter.js';
 import { colourOf, drawSprite, HOLE } from '../dist/rendering/drawing.js';
 import { checkFamilies } from '../dist/actors/family-checks.js';
 import { FAMILIES } from '../dist/actors/families.js';

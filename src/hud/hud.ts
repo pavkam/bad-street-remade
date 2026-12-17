@@ -6,7 +6,7 @@ import type { Slots } from '../actors/slots.js';
 import type { HighScoreTable } from '../lobby/high-scores.js';
 import { type Bitmap, fillLines, SCREEN_COLOURS } from '../rendering/drawing.js';
 import type { Font } from '../rendering/font.js';
-import type { Layer } from '../rendering/renderer.js';
+import type { Layer } from '../rendering/screen.js';
 import { HudClock } from './clock.js';
 import { PANEL_HEIGHT } from './layout.js';
 import { Leader } from './leader.js';
@@ -31,6 +31,8 @@ interface HudContext {
  * from them, not from the players: a score appears when it is shown, not when it is counted.
  */
 export class Hud implements Layer {
+  readonly scrollFactor = 0;
+  readonly shakes = false;
   readonly clock: HudClock;
   readonly gauges: StaminaGauges;
   readonly leader = new Leader();
