@@ -4,8 +4,7 @@ import { readdirSync } from 'node:fs';
 import { recordedPanorama as getPanorama } from './adapters/recorded/recorded-panoramas.mjs';
 import { fileBitmap } from './adapters/artwork.mjs';
 import { colourAt } from './adapters/engine-views.mjs';
-import { BUNDLED_ARTWORK } from '../dist/game.js';
-import { ORIGINAL_STREETS } from '../dist/streets/original-streets.js';
+import { BUNDLED_ARTWORK, SHIPPED_STREETS } from '../dist/game.js';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
 
@@ -26,7 +25,7 @@ for (const checkpoint of [0, 1]) {
   test(`streets 1 and 6 share the authored panorama at entry ${checkpoint}`, () => {
     const picture = getPanorama('grey-stoops', checkpoint);
 
-    assert.equal(getPanorama(ORIGINAL_STREETS[5].panorama, checkpoint), picture);
+    assert.equal(getPanorama(SHIPPED_STREETS[5].panorama, checkpoint), picture);
     assert.deepEqual([picture.width, picture.height], [928, 168]);
   });
 }
@@ -51,7 +50,7 @@ for (const filename of pictures) {
 test("every panorama picture is a street's or one of its checkpoints'", () => {
   const named = new Set();
 
-  for (const street of ORIGINAL_STREETS) {
+  for (const street of SHIPPED_STREETS) {
     named.add(`${street.panorama}.png`);
 
     for (const checkpoint of street.checkpoints) {

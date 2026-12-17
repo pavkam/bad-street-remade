@@ -11,7 +11,7 @@ import { motorcyclist } from '../dist/actors/motorcyclist.js';
 import { basketBaller } from '../dist/actors/basket-baller.js';
 import { SIZE_MEASURES } from '../dist/actors/actor-size.js';
 import { checkStreetArtwork, checkStreetEntry } from '../tools/gates/artwork-check.mjs';
-import { ORIGINAL_STREETS } from '../dist/streets/original-streets.js';
+import { SHIPPED_STREETS } from '../dist/game.js';
 
 // The development-time artwork and entity-slot check (tools/gates/artwork-check.mjs). It changes
 // nothing in play; these tests pin what it reports for the shipped streets and for small authored ones.
@@ -63,7 +63,7 @@ const SHIPPED = [
 test('the shipped streets report exactly the listed waits and skips', () => {
   const found = new Map();
 
-  for (const original of ORIGINAL_STREETS) {
+  for (const original of SHIPPED_STREETS) {
     for (const f of checkStreetArtwork(original, artworkOf)) {
       found.set(JSON.stringify([f.streetId, f.wave, f.spawn, f.kind, f.outcome]), [
         f.streetId,

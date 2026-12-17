@@ -4,8 +4,7 @@ import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { GameComponents } from '../dist/game.js';
-import { ORIGINAL_STREETS } from '../dist/streets/original-streets.js';
+import { GameComponents, SHIPPED_STREETS } from '../dist/game.js';
 import { recordedStreet } from './adapters/recorded/recorded-streets.mjs';
 import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
 
@@ -14,7 +13,7 @@ const original = JSON.parse(
 );
 
 for (let level = 1; level <= 10; level++) {
-  const street = ORIGINAL_STREETS[level - 1];
+  const street = SHIPPED_STREETS[level - 1];
   const layout = recordedStreet(street).backgroundLayout;
 
   for (const [checkpoint, expected] of original[layout].entries()) {

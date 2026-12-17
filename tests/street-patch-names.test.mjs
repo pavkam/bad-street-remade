@@ -33,9 +33,9 @@ test('the check is not empty: the final encounter of street 5 has its patch pict
 
 test('a restart point names a street picture the game has', async () => {
   const { BUNDLED_ARTWORK } = await import('../dist/game.js');
-  const { ORIGINAL_STREETS } = await import('../dist/streets/original-streets.js');
+  const { SHIPPED_STREETS } = await import('../dist/game.js');
 
-  for (const street of ORIGINAL_STREETS) {
+  for (const street of SHIPPED_STREETS) {
     for (const checkpoint of street.checkpoints) {
       const name = checkpoint.panorama ?? street.panorama;
 

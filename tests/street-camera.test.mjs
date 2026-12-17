@@ -8,11 +8,10 @@ import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { GameComponents } from '../dist/game.js';
+import { GameComponents, SHIPPED_STREETS } from '../dist/game.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { replay } from './replays/controller.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
-import { ORIGINAL_STREETS } from '../dist/streets/original-streets.js';
 import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
 
@@ -191,7 +190,7 @@ test('a pending hit draws four samples on each scenery command, in shared combat
   );
 
   game.session.active.streetId = 1;
-  game.streetRun.enterStreet(ORIGINAL_STREETS[0]);
+  game.streetRun.enterStreet(SHIPPED_STREETS[0]);
   hitResponseOf(game).request(3);
   game.randomInteger(17);
   game.streetRun.holdAtStreetEnd();

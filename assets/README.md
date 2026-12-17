@@ -40,4 +40,4 @@ Pages take the folder as `sounds:<name>=<folder>` of `build-page.mjs`; a test re
 2. Where the street looks different from a restart point on, paint a whole second picture, `<name>-<entry>.png`, and name it in that checkpoint (`panorama`).
 3. Name it in a street: copy [`examples/promenade/street.ts`](../examples/promenade/street.ts), set `panorama: '<name>'` and an `id` ([authoring a street](../docs/authoring-streets.md)).
 
-`npm run build` compiles it and the street plays like any other: `startStreet({ streets: [...ORIGINAL_STREETS, yours], streetId })` in a test (see "Testing it" in the street guide). A street of the shipped list is one more `Street` in `src/streets/original-streets.ts`.
+`npm run build` compiles it and the street plays like any other: `startStreet({ streets: [...SHIPPED_STREETS, yours], streetId })` in a test (see "Testing it" in the street guide). A street of the shipped list is one more `Street` in `src/game.ts`.

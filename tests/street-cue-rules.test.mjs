@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { STREET_CUES } from './adapters/recorded/dos-street-cues.mjs';
-import { ORIGINAL_STREETS } from '../dist/streets/original-streets.js';
+import { SHIPPED_STREETS } from '../dist/game.js';
 
 // The scenery checks are written as streets of checkpoints (src/world/street-cues.ts) and the
 // columns are stated by each street (src/streets/street-*.ts). This digest was taken of the plain
 // table they replaced (src/data/backgrounds.ts), in key order: one row per picture, each checkpoint
 // with its first column, end column and checks.
 // The first five streets are the five pictures in order.
-const PICTURES = ORIGINAL_STREETS.slice(0, 5);
+const PICTURES = SHIPPED_STREETS.slice(0, 5);
 
 function plainTable() {
   return PICTURES.map((street) =>

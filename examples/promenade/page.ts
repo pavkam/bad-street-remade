@@ -3,8 +3,7 @@
 //   node tools/build/build-page.mjs examples/promenade/page.ts dist/promenade-page.js
 //
 // and open dist/promenade-page.html from `npm start`.
-import { BrowserGame } from 'badstr/game.js';
-import { ORIGINAL_STREETS } from 'badstr/streets/original-streets.js';
+import { BrowserGame, SHIPPED_STREETS } from 'badstr/game.js';
 import { promenadeStreet } from './street.js';
 
 const FIRST_STREET = 1;
@@ -13,7 +12,7 @@ const SECOND_STREET = 2;
 export class PromenadeGame extends BrowserGame {
   override readonly streets = [
     promenadeStreet(FIRST_STREET, SECOND_STREET),
-    ...ORIGINAL_STREETS.filter((street) => street.id !== FIRST_STREET),
+    ...SHIPPED_STREETS.filter((street) => street.id !== FIRST_STREET),
   ];
 }
 
