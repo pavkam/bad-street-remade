@@ -2,20 +2,11 @@ import { wrapPage } from '../world.js';
 import { requiredAt } from '../../utils.js';
 import { headingOf } from '../facing.js';
 import { Interruption, partnerOf } from '../state.js';
-import type { GameSound } from '../../sounds/game-sound.js';
 import type { ActionSelection } from '../action.js';
-import { Unit, type UnitFrame, type UnitSequence } from '../unit.js';
-import type { Strike } from '../../combat/index.js';
+import { Unit, type UnitSequence } from '../unit.js';
+import type { ProjectileMove } from './index.js';
 import { InteractionId } from '../../combat/hits.js';
 import { step } from '../shared/frames.js';
-
-/** What a straight projectile does: its picture and speed each update, what it hits and the sounds it makes. */
-interface ProjectileMove {
-  readonly flight: UnitFrame;
-  readonly hit: Strike;
-  readonly hitSound?: GameSound;
-  readonly expirySound?: GameSound;
-}
 
 /** The rows a flying piece falls in one step; each step takes one of them at random, by its place here. */
 const FLYING_PIECE_DROPS: readonly number[] = Object.values({

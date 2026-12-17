@@ -1,3 +1,5 @@
+/** What the units know of the game: every interface it hands them. A test hands them its own. */
+
 import type { Combat, FighterBlows } from '../combat/index.js';
 import type { UnitSpawn } from '../streets/entry.js';
 import type { SoundSystem } from '../audio/index.js';
