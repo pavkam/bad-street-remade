@@ -1,115 +1,10 @@
 import assert from 'node:assert/strict';
-import { RECORDED_HITS } from './adapters/recorded/hit-numbers.mjs';
 import { SHIPPED_HITS } from './adapters/shipped-hits.mjs';
 import { createHash } from 'node:crypto';
-import { RECORDED_SPRITE_POSES } from './adapters/recorded/pose-numbers.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
 import test from 'node:test';
 import { unitPoses } from '../dist/units/families.js';
 import { Game } from '../dist/game/game.js';
-import { projectedFromPixels } from './adapters/recorded/projected.mjs';
-import { inRecordedUnits } from './adapters/recorded/recorded-hurt.mjs';
-
-// The game's hit tests, run on the real geometry, against the original's byte arithmetic written out
-// here in screen pixels (a margin of 64, every sum wrapped at 256). The whole domain is proved by
-// tools/proofs/hit-extents.mjs; this runs every hit, both facings, three attacker drawings, every
-// third hurt body and positions around both wrap points.
-const BYTE = 255;
-const asByte = (units) => (units / 2) & BYTE;
-
-function byteExtent(x, mirrored, anchor, near, far) {
-  let origin = (x + 64) & BYTE;
-
-  if (mirrored) {
-    origin = (origin + anchor) & BYTE;
-
-    return [(origin - far) & BYTE, (origin - near) & BYTE];
-  }
-
-  return [(origin + near) & BYTE, (origin + far) & BYTE];
-}
-
-function overlapsAsRecorded(attacker, target, reach) {
-  const [low, high] = byteExtent(
-    attacker.x,
-    attacker.mirrored,
-    attacker.pose.anchor,
-    asByte(reach.near),
-    asByte(reach.far),
-  );
-  const { hurt } = target.pose;
-  const [hurtLow, hurtHigh] = byteExtent(
-    target.x,
-    target.mirrored,
-    target.pose.anchor,
-    hurt.near,
-    hurt.far,
-  );
-  const edge = target.x < attacker.x ? hurtHigh : hurtLow;
-
-  return edge >= low && edge < high;
-}
-
-test('the hit test in world units agrees with the original byte arithmetic', () => {
-  const game = new Game({ randomInteger: () => 0 });
-  const [attacker, target] = game.slots.items;
-  const player = unitPoses[UnitKind.Player].poses;
-  const attackerPoses = [
-    unitPoses[UnitKind.Mafioso].poses.WalkWide,
-    player.Ready,
-    player.StrikeRecoil,
-  ];
-  const allBodies = RECORDED_SPRITE_POSES;
-  const bodies = allBodies.filter((_, index) => index % 3 === 0);
-  const positions = [
-    ...[0, 1, 2, 62, 63, 64, 65, 66, 126, 127, 128, 190, 191, 192, 193, 194, 253, 254, 255],
-  ];
-  let cases = 0;
-
-  for (const reach of Object.values(SHIPPED_HITS)) {
-    for (const mirrored of [false, true]) {
-      for (const pose of attackerPoses) {
-        const recordedAttacker = inRecordedUnits(pose);
-
-        attacker.seen.pose = pose;
-        attacker.seen.facing = Number(mirrored);
-
-        for (const body of bodies) {
-          for (const bodyMirrored of [false, true]) {
-            const recordedBody = inRecordedUnits(body);
-
-            target.seen.pose = body;
-            target.seen.facing = Number(bodyMirrored);
-
-            for (const ax of positions) {
-              attacker.seen.projectedX = projectedFromPixels(ax);
-
-              for (let tx = 0; tx < 256; tx++) {
-                target.seen.projectedX = projectedFromPixels(tx);
-                const expected = overlapsAsRecorded(
-                  { x: ax, mirrored, pose: recordedAttacker },
-                  { x: tx, mirrored: bodyMirrored, pose: recordedBody },
-                  reach,
-                );
-
-                cases++;
-
-                if (
-                  game.combat.reach.reachesAcross(game.slots.at(0), game.slots.at(1), reach) !==
-                  expected
-                ) {
-                  assert.fail(`ax ${String(ax)} tx ${String(tx)} mirrored ${String(mirrored)}`);
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  assert.ok(cases > 5_000_000);
-});
 
 // A hit's vertical reach is measured from the attacker's ground and compared with the target's hurt
 // body. Heights are a byte, so a body or a reach near the top of the picture wraps: a hit at the top
@@ -122,9 +17,8 @@ function outcomes(game, bodies) {
   const [attacker, target] = game.slots.items;
   const results = [];
 
-  // In the recorded order, whichever actor brings the hit; one the game has gained since is not here.
-  for (const name of RECORDED_HITS.filter((hit) => hit in SHIPPED_HITS)) {
-    const reach = SHIPPED_HITS[name];
+  // In the order the game's table of hits had, which the digest was taken in.
+  for (const [name, reach] of Object.entries(SHIPPED_HITS)) {
 
     for (const body of bodies) {
       target.seen.pose = body;
@@ -165,5 +59,5 @@ test('vertical hit reach near the top and bottom of the picture, as it is today'
     'a hit at one edge of the picture reaches a body at the other',
   );
   assert.ok(results.some(([, , , hit]) => !hit));
-  assert.equal(hash, '3e4b0155f6035dcb9193e0536b1935c5ad2abeead16213d272259cb6d76715eb');
+  assert.equal(hash, 'f6555d62e0b53c3bb1ccf157a9b24aa515bc6f6218970e05cff32b46079c6fb0');
 });

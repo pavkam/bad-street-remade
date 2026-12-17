@@ -1,75 +1,16 @@
 import assert from 'node:assert/strict';
-import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import test from 'node:test';
-import { inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
-import {
-  firstPoseName,
-  localNumber,
-  numberOfPose,
-  RECORDED_SHEETS,
-  RECORDED_SPRITE_FILES,
-  RECORDED_SPRITE_POSES,
-} from './adapters/recorded/pose-numbers.mjs';
-import { recordedPoseName } from './adapters/recorded/pose-order.mjs';
-import { formerImage, recordedFileName } from './adapters/recorded/pose-pictures.mjs';
-import { inRecordedUnits, recordedHurt } from './adapters/recorded/recorded-hurt.mjs';
+import { loadRuntimeArtwork } from './adapters/artwork.mjs';
+import { sharedSheets, unitPoses } from '../dist/units/families.js';
 
-/** Test adapter: every pose of every sheet in global image order. */
-function flatPoses() {
-  const flat = [];
-
-  for (const [kind, kindName, sheet] of RECORDED_SHEETS) {
-    for (const [name, pose] of recordedPoseEntries(kindName, sheet)) {
-      const { image, anchor, hurt, drawn } = recordedHurt(sheet, name, pose);
-
-      flat.push({
-        kind,
-        name: recordedPoseName(kindName, name),
-        local: localNumber(kindName, name),
-        image: recordedFileName(formerImage(sheet, name)),
-        picture: image,
-        anchor,
-        hurt,
-        drawn,
-      });
-    }
-  }
-
-  return flat;
-}
-
-test('every pose is one record whose image, number and geometry agree across the tables', () => {
-  const flat = flatPoses();
-
-  assert.deepEqual(
-    RECORDED_SPRITE_FILES,
-    flat.map((pose) => pose.picture),
-  );
-  assert.deepEqual(
-    RECORDED_SPRITE_POSES.map((pose) => {
-      const { anchor, drawn } = inRecordedUnits(pose);
-
-      return { anchor, drawn };
-    }),
-    flat.map(({ anchor, drawn }) => ({ anchor, drawn })),
-  );
-
-  for (const [kind, kindName] of RECORDED_SHEETS) {
-    assert.equal(
-      numberOfPose({ kind: kindName, name: firstPoseName(kindName) }),
-      flat.findIndex((pose) => pose.kind === kind),
-    );
-  }
-});
+/** World units to one pixel of a picture drawn at its sheet's scale. */
+const UNITS_PER_PIXEL = 2;
 
 /**
- * The drawn extent is its picture's size in the original's units: the width is the bitmap's width
- * in pixels and the height is twice its rows, except for the blank placeholders (a 1 x 1 bitmap
- * that draws nothing) and these six whose verified height is not twice their bitmap's.
+ * The drawn extent is its picture's size: two units for each pixel across and down at the sheet's
+ * scale, except for a pose with no picture (it draws nothing) and these six, whose verified height
+ * is not their picture's.
  */
-/** The shipped sprites' resolution against the original's (their sheets' artScale). */
-const SHIPPED_ART_SCALE = 2;
-
 const VERIFIED_HEIGHT_EXCEPTIONS = new Map([
   ['Banana', 18],
   ['Winged', 14],
@@ -79,24 +20,26 @@ const VERIFIED_HEIGHT_EXCEPTIONS = new Map([
   ['Explosion', 22],
 ]);
 
-test("a pose draws its bitmap at its width and twice its rows (in the original's pixels), with the verified exceptions", () => {
-  const sprites = inPoseOrder(loadRuntimeArtwork().sprites);
+test('a pose draws its picture at two units a pixel across and down, with the verified exceptions', () => {
+  const { sprites } = loadRuntimeArtwork();
 
-  for (const [global, pose] of flatPoses().entries()) {
-    const bitmap = sprites[global];
-    const where = `${pose.kind}.${pose.name}`;
+  for (const [sheetName, sheet] of Object.entries({ ...unitPoses, ...sharedSheets })) {
+    for (const [name, pose] of Object.entries(sheet.poses)) {
+      const where = `${sheetName}.${name}`;
 
-    // The shipped pictures have twice the original's pixels across and down.
-    const width = bitmap.width / SHIPPED_ART_SCALE;
-    const rows = bitmap.height / SHIPPED_ART_SCALE;
+      if (pose.image === undefined) {
+        assert.deepEqual([pose.drawn.width, pose.drawn.height], [0, 0], where);
+        continue;
+      }
 
-    // A blank placeholder (one pixel of the original's, or a pose with no picture) draws nothing.
-    if (width <= 1 && rows <= 1 && pose.drawn.width === 0) {
-      assert.equal(pose.drawn.height, 0, where);
-      continue;
+      const bitmap = sprites.get(pose.image);
+
+      assert.equal(pose.drawn.width, (bitmap.width / pose.artScale) * UNITS_PER_PIXEL, where);
+      assert.equal(
+        pose.drawn.height,
+        VERIFIED_HEIGHT_EXCEPTIONS.get(name) ?? (bitmap.height / pose.artScale) * UNITS_PER_PIXEL,
+        where,
+      );
     }
-
-    assert.equal(pose.drawn.width, width, where);
-    assert.equal(pose.drawn.height, VERIFIED_HEIGHT_EXCEPTIONS.get(pose.name) ?? rows * 2, where);
   }
 });

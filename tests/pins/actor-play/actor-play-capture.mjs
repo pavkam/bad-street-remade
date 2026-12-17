@@ -1,19 +1,15 @@
 import { withRecordedSound } from '../../adapters/recorded/recorded-sound.mjs';
-import { ordinalOfTurn } from '../../adapters/session-probe.mjs'; // Serves actor-play.json: records actor behaviour in play as digests of entity records (via adapters/recorded-entity.mjs).
+// Serves actor-play.json: how the units behave in whole games, as digests of their records (unitRecord).
 import { createHash } from 'node:crypto';
 import { Game } from '../../../dist/game/game.js';
 import { BrowserKeyboard } from '../../../dist/keyboard/browser-keyboard.js';
 import { loadRuntimeArtwork } from '../../adapters/artwork.mjs';
-import { recordedEntity } from '../../adapters/recorded/recorded-entity.mjs';
-import { withSceneryDraws } from '../../adapters/recorded/dos-scenery-draws.mjs';
-import { withFrozenStageCard } from '../../adapters/recorded/frozen-stage-card.mjs';
-import { withRecordedMenu } from '../../adapters/recorded/recorded-menu.mjs';
+import { unitRecord } from '../../adapters/unit-record.mjs';
 
 // Records, frame by frame, how the actors behave in whole games: a two-player game with
 // alternating turns, deaths, respawns and continues, and a one-player stage with held attacks while
-// the heading is opposite to the facing. It captures the state of every entity (position, action,
-// facing, health, linked state) after each stage frame and every sound request, so the actor
-// classes can be reorganised without changing a frame of play.
+// the heading is opposite to the facing. It captures every unit's record after each stage frame and
+// every sound request.
 const artwork = loadRuntimeArtwork();
 
 function lcg(seed) {
@@ -26,37 +22,7 @@ function lcg(seed) {
   };
 }
 
-const FIELDS = [
-  'role',
-  'x',
-  'y',
-  'facing',
-  'direction',
-  'actionMode',
-  'frameSelector',
-  'health',
-  'linkedSlot',
-  'linkedState',
-  'targetSlot',
-  'side',
-  'assetVariant',
-  'animationFrame',
-  'horizontalDelta',
-  'timeout',
-];
-
-function entityRow(entity) {
-  const recorded = recordedEntity(entity);
-
-  return FIELDS.map((field) => {
-    // A renamed or removed field would join as an empty value and still hash.
-    if (!(field in recorded)) {
-      throw new RangeError(`The recorded entity has no field ${field}`);
-    }
-
-    return recorded[field];
-  }).join(',');
-}
+const unitRow = (unit) => JSON.stringify(unitRecord(unit));
 
 async function play(seed, onBoundary) {
   const completed = Symbol('scenario complete');
@@ -96,9 +62,7 @@ async function play(seed, onBoundary) {
     },
   );
 
-  withSceneryDraws(game);
-  withFrozenStageCard(game);
-  withRecordedMenu(game);
+  // The sound is played as the recordings had it while the sound is worked on elsewhere.
   withRecordedSound(game);
 
   try {
@@ -148,12 +112,12 @@ async function twoPlayerAlternation() {
         game.keyboard.press('Digit2', '2');
         openedPlayers = true;
       } else {
-        game.keyboard.press('Digit4', '4');
+        game.keyboard.press('Digit3', '3');
       }
     }
 
     if (name === 'stage.enter') {
-      entries.push([ordinalOfTurn(session.turn), session.active.lives, session.alternate.lives]);
+      entries.push([session.turn ?? null, session.active.lives, session.alternate.lives]);
 
       return entries.length === 4;
     }
@@ -169,7 +133,7 @@ async function twoPlayerAlternation() {
         slots.player.health = 0;
       }
 
-      rows.push(slots.items.map(entityRow).join('|'));
+      rows.push(slots.items.map(unitRow).join('|'));
     }
 
     return false;
@@ -206,8 +170,8 @@ async function heldAttacksAgainstFacing(stagePresses) {
 
     if (name === 'menu.ready') {
       game.keyboard.press(
-        pressed < stagePresses ? 'Digit1' : 'Digit4',
-        pressed < stagePresses ? '1' : '4',
+        pressed < stagePresses ? 'Digit1' : 'Digit3',
+        pressed < stagePresses ? '1' : '3',
       );
       pressed++;
     }
@@ -242,7 +206,7 @@ async function heldAttacksAgainstFacing(stagePresses) {
         player.facing = 1 - player.facing;
       }
 
-      rows.push(slots.items.map(entityRow).join('|'));
+      rows.push(slots.items.map(unitRow).join('|'));
 
       return frames === 900;
     }

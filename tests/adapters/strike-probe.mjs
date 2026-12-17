@@ -2,13 +2,15 @@
 // window against a target pose, and check that an approaching enemy cannot step over it.
 // The attacker is any entity: an enemy, the player or a thrown object (its own position,
 // ground row and pose), so a projectile's hit is probed the same way.
-import { projectedFromPixels } from './recorded/projected.mjs';
 import { Game } from '../../dist/game/game.js';
 
 const ATTACKER = 0;
 const TARGET = 1;
-const WORLD_UNITS_PER_PIXEL = 2;
-const SWEEP_PIXELS = 160;
+/** Where both stand at the start, in world units. */
+const ORIGIN = 200;
+/** Every place the game puts a unit is on this grid. */
+const PLACE_STEP = 2;
+const SWEEP_UNITS = 320;
 const SWEEP_ROWS = 120;
 
 /**
@@ -25,7 +27,7 @@ export function strikeWindow(
   for (const entity of [attacker, target]) {
     entity.seen.facing = 0;
     entity.facing = 0;
-    entity.seen.projectedX = projectedFromPixels(100);
+    entity.seen.projectedX = ORIGIN;
     entity.seen.groundRow = 128;
   }
 
@@ -33,15 +35,15 @@ export function strikeWindow(
   target.seen.pose = targetPose;
   const across = [];
 
-  for (let pixels = -SWEEP_PIXELS; pixels <= SWEEP_PIXELS; pixels++) {
-    target.seen.projectedX = projectedFromPixels(100 + pixels);
+  for (let offset = -SWEEP_UNITS; offset <= SWEEP_UNITS; offset += PLACE_STEP) {
+    target.seen.projectedX = ORIGIN + offset;
 
     if (game.combat.reach.reachesAcross(attacker, target, hit)) {
-      across.push(pixels * WORLD_UNITS_PER_PIXEL);
+      across.push(offset);
     }
   }
 
-  target.seen.projectedX = projectedFromPixels(100);
+  target.seen.projectedX = ORIGIN;
   const up = [];
 
   for (let rows = -SWEEP_ROWS; rows <= SWEEP_ROWS; rows++) {
@@ -57,9 +59,7 @@ export function strikeWindow(
 
 /** The width in world units of the span of offsets, or 0 for a strike that never lands. */
 export function spanOf(offsets) {
-  return offsets.length === 0
-    ? 0
-    : offsets[offsets.length - 1] - offsets[0] + WORLD_UNITS_PER_PIXEL;
+  return offsets.length === 0 ? 0 : offsets[offsets.length - 1] - offsets[0] + PLACE_STEP;
 }
 
 /**

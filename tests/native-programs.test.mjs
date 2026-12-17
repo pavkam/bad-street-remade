@@ -1,4 +1,3 @@
-import { recordedEntity, setRecorded } from './adapters/recorded/recorded-entity.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { UnitKind } from '../dist/units/kinds.js';
@@ -33,11 +32,12 @@ test('every sixteenth pass expires opponents and exempts the player, free slots 
   const { slots } = new Game();
 
   slots.timeoutPrescaler = 16;
-  const initial = [1, 1, 255, 1, 2];
+  // undefined: a timer that is disabled.
+  const initial = [1, 1, undefined, 1, 2];
 
   for (const [slot, actor] of slots.items.entries()) {
     actor.role = slot === 3 ? undefined : UnitKind.Player;
-    setRecorded(actor, 'timeout', initial[slot]);
+    actor.timeout.stepsLeft = initial[slot];
   }
 
   for (let tick = 0; tick < 15; tick++) {
@@ -45,17 +45,17 @@ test('every sixteenth pass expires opponents and exempts the player, free slots 
   }
 
   assert.deepEqual(
-    slots.items.map((actor) => recordedEntity(actor).timeout),
+    slots.items.map((actor) => actor.timeout.stepsLeft),
     initial,
   );
   slots.advanceTimeouts();
   assert.deepEqual(
-    slots.items.map((actor) => recordedEntity(actor).timeout),
-    [1, 0, 255, 1, 1],
+    slots.items.map((actor) => actor.timeout.stepsLeft),
+    [1, 0, undefined, 1, 1],
   );
   assert.deepEqual(
-    slots.items.map((actor) => recordedEntity(actor).timeoutTrigger),
-    [0, 1, 0, 0, 0],
+    slots.items.map((actor) => actor.timeout.passed),
+    [false, true, false, false, false],
   );
 
   for (let tick = 0; tick < 16; tick++) {
@@ -63,11 +63,11 @@ test('every sixteenth pass expires opponents and exempts the player, free slots 
   }
 
   assert.deepEqual(
-    slots.items.map((actor) => recordedEntity(actor).timeout),
-    [1, 255, 255, 1, 0],
+    slots.items.map((actor) => actor.timeout.stepsLeft),
+    [1, undefined, undefined, 1, 0],
   );
   assert.deepEqual(
-    slots.items.map((actor) => recordedEntity(actor).timeoutTrigger),
-    [0, 1, 0, 0, 1],
+    slots.items.map((actor) => actor.timeout.passed),
+    [false, true, false, false, true],
   );
 });

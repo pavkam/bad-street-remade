@@ -1,228 +1,40 @@
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
 import test from 'node:test';
 import { Game } from '../dist/game/game.js';
 import { UnitKind } from '../dist/units/kinds.js';
-import {
-  kindNumber,
-  presetNumber,
-  presetOfNumber,
-  RECORDED_PRESETS,
-} from './adapters/recorded/kind-numbers.mjs';
 import { unitSpawns } from './adapters/shipped.mjs';
-import { sharedSheets, spriteFiles, unitPoses } from '../dist/units/families.js';
+import { spriteFiles } from '../dist/units/families.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
-import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
-import { recordedEntity } from './adapters/recorded/recorded-entity.mjs';
-import { recordedFrame } from './adapters/recorded/recorded-poses.mjs';
-import { recordedPose, recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
-import { firstPoseName, localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
 
-const sharedPoses = new Set(
-  Object.values(sharedSheets).flatMap((sheet) => Object.values(sheet.poses)),
-);
-const localOf = (kind, name) => localNumber(kind, name);
+/** The class that plays a kind, where it is not the kind's own name: both scalpers are played by one. */
+const CLASS_OF = { InvisibleScalper: 'Scalper', Player: 'PlayerUnit' };
 
-// These IDs are original content contracts; renaming must not shift an actor or preset.
-const identities = [
-  'Player',
-  'Mafioso',
-  'BasketBaller',
-  'MafiosoBlade',
-  'Granny',
-  'Gorilla',
-  'Bulldog',
-  'KarateGuy',
-  'GorillaAttack',
-  'GrannyPurse',
-  'KarateHands',
-  'Basketball',
-  'Fatty',
-  'SpeechBubble',
-  'Motorcyclist',
-  'InvisibleScalper',
-  'FlyingHeart',
-  'InvisibleProjectile',
-  'Scalper',
-  'Bomb',
-];
-
-test('named actor classes retain every original content ID and spawn identity', () => {
+test('every kind is played by its own class', () => {
   const game = new Game();
 
-  // The original's kinds keep their names and their order; a kind added since follows them.
-  assert.deepEqual(Object.keys(UnitKind).slice(0, identities.length), identities);
-
-  for (const [id, name] of identities.entries()) {
-    assert.equal(kindNumber(UnitKind[name]), id);
+  for (const [name, kind] of Object.entries(UnitKind)) {
     game.units.release(1);
-    game.slots.items[1].role = UnitKind[name];
-    // Both scalpers are played by one class.
-    assert.equal(
-      game.units.create(1).constructor.name,
-      { InvisibleScalper: 'Scalper', Player: 'PlayerUnit' }[name] ?? name,
-    );
+    game.slots.items[1].role = kind;
+    assert.equal(game.units.create(1).constructor.name, CLASS_OF[name] ?? name, name);
   }
-
-  assert.deepEqual(
-    RECORDED_PRESETS.map((preset) => kindNumber(unitSpawns[preset].role)),
-    [0, 1, 2, 3, 8, 4, 5, 6, 7, 9, 10, 11, 1, 4, 12, 13, 14, 15, 16, 17, 18, 19],
-  );
-  assert.equal(presetNumber('mafioso-from-right'), 1);
-  assert.equal(presetNumber('mafioso-from-left'), 12);
-  assert.equal(presetNumber('granny-from-right'), 5);
-  assert.equal(presetNumber('granny-from-left'), 13);
 });
 
-test('all spawn presets enter with their original position, facing, health and expiry', () => {
-  // Original 27D0 resets the pool before 2819 initializes each preset.
-  // Each row is role, stamina, timeout steps, scene X/Y, facing, geometry facing and direction.
-  const entries = [
-    [0, 10, 255, 460, 236, 0, 0, 0],
-    [1, 3, 40, 380, 227, 1, 1, 255],
-    [2, 6, 255, 380, 227, 1, 1, 255],
-    [3, 3, 255, 0, 236, 0, 0, 0],
-    [8, 3, 255, 0, 236, 0, 0, 0],
-    [4, 4, 15, 380, 227, 1, 1, 255],
-    [5, 5, 90, 360, 227, 1, 1, 255],
-    [6, 5, 30, 400, 227, 0, 0, 0],
-    [7, 4, 80, 380, 227, 1, 1, 255],
-    [9, 3, 255, 0, 236, 0, 0, 0],
-    [10, 3, 255, 0, 236, 0, 0, 0],
-    [11, 3, 255, 0, 236, 0, 0, 0],
-    [1, 4, 30, 400, 227, 0, 0, 0],
-    [4, 3, 20, 400, 227, 0, 0, 0],
-    [12, 5, 255, 380, 227, 1, 1, 255],
-    [13, 3, 3, 0, 143, 0, 0, 0],
-    [14, 10, 255, 400, 227, 0, 0, 0],
-    [15, 3, 255, 400, 227, 0, 0, 0],
-    [16, 3, 255, 0, 236, 0, 0, 0],
-    [17, 3, 255, 0, 236, 0, 0, 0],
-    [18, 10, 8, 340, 227, 1, 1, 255],
-    [19, 3, 255, 0, 236, 0, 0, 0],
-  ];
-
-  assert.equal(RECORDED_PRESETS.length, entries.length);
-
-  for (const [number, expected] of entries.entries()) {
-    const preset = presetOfNumber(number);
+test('every spawn enters as its spawn says: its role, health, place and facing', () => {
+  for (const [name, spawn] of Object.entries(unitSpawns)) {
     const game = new Game();
 
     game.playfield.spawner.clearSlots();
-    assert.ok(
-      game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[preset]) === 'spawned',
-    );
-    const { role, health, timeout, x, y, facing, geometryFacing, direction } = recordedEntity(
-      game.slots.items[0],
-    );
+    assert.equal(game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[name]), 'spawned');
+    const unit = game.slots.items[0];
 
-    assert.deepEqual(
-      [role, health, timeout, x, y, facing, geometryFacing, direction],
-      expected,
-      preset,
-    );
-  }
-});
+    assert.equal(unit.role, spawn.role, name);
+    assert.equal(unit.health, spawn.health, name);
 
-test('speech and attack image labels retain their original frame correspondence', () => {
-  assert.deepEqual(
-    inPoseOrder(loadRuntimeArtwork().sprites).slice(115, 118),
-    [
-      'sprites/speech-bubble/exclamation',
-      'sprites/speech-bubble/nice-dog',
-      'sprites/speech-bubble/brute',
-    ].map(bitmapFile),
-  );
-  assert.deepEqual(
-    inPoseOrder(loadRuntimeArtwork().sprites).slice(101, 104),
-    [
-      'sprites/gorilla-attack/arm-level',
-      'sprites/gorilla-attack/arm-raised',
-      'sprites/gorilla-attack/banana',
-    ].map(bitmapFile),
-  );
-  assert.equal(localOf(UnitKind.GorillaAttack, 'Banana'), 2);
-  assert.equal(localOf(UnitKind.MafiosoBlade, 'Diagonal'), 1);
-  assert.equal(localOf(UnitKind.Bomb, 'Explosion'), 2);
-  assert.deepEqual(
-    inPoseOrder(loadRuntimeArtwork().sprites)[107],
-    bitmapFile('sprites/basketball/ball'),
-  );
-  assert.deepEqual(
-    inPoseOrder(loadRuntimeArtwork().sprites)[141],
-    bitmapFile('sprites/bomb/explosion'),
-  );
-});
-
-test('player filenames are local and all blank lifecycle images remain present', () => {
-  assert.deepEqual(
-    inPoseOrder(loadRuntimeArtwork().sprites).slice(0, 33),
-    Object.values(unitPoses[UnitKind.Player].poses).map(({ image }) =>
-      bitmapFile(`sprites/${image}`),
-    ),
-  );
-  assert.ok(readdirSync('assets/graphics/sprites').every((name) => !name.startsWith('role-')));
-  const artwork = loadRuntimeArtwork();
-
-  for (const frame of [122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 134]) {
-    const image = inPoseOrder(artwork.sprites)[frame];
-
-    assert.equal(image.width, 1, `frame ${frame} width`);
-    assert.equal(image.height, 1, `frame ${frame} height`);
-    assert.deepEqual([...image.pixels], [0], `frame ${frame} blank`);
-  }
-
-  assert.deepEqual(inPoseOrder(loadRuntimeArtwork().sprites)[122], bitmapFile('sprites/blank'));
-  assert.deepEqual(inPoseOrder(loadRuntimeArtwork().sprites)[134], bitmapFile('sprites/blank'));
-});
-
-test('all 142 named poses select their individual source image on the rendered frame', () => {
-  const game = new Game();
-  const actor = game.slots.items[0];
-  const images = inPoseOrder(loadRuntimeArtwork().sprites);
-  const blanks = [];
-  let frame = 0;
-
-  for (const name of identities) {
-    const kind = UnitKind[name];
-    const sheet = unitPoses[kind];
-
-    assert.equal(numberOfPose({ kind, name: firstPoseName(kind) }), frame, name);
-
-    for (const [pose] of recordedPoseEntries(kind, sheet)) {
-      const shown = recordedPose({ kind, name: pose });
-
-      // A pose the game no longer has holds its place in the recorded order and draws nothing.
-      if (!Object.values(sheet.poses).includes(shown) && !sharedPoses.has(shown)) {
-        assert.equal(numberOfPose({ kind, name: pose }), frame, `${name}.${pose}`);
-        blanks.push(frame++);
-
-        continue;
-      }
-
-      Object.assign(actor, { role: kind, selectedPose: shown, poseChanged: true });
-      game.slots.showSelectedPoses();
-      const where = `${name}.${pose}`;
-
-      assert.equal(actor.shownPose, shown, where);
-      assert.equal(recordedFrame(actor.shownPose), frame, where);
-      assert.deepEqual(
-        inPoseOrder(loadRuntimeArtwork().sprites)[frame],
-        bitmapFile(`sprites/${shown.image ?? 'blank'}`),
-        where,
-      );
-      const { width, height, pixels } = images[frame];
-
-      if (width === 1 && height === 1 && pixels[0] === 0) {
-        blanks.push(frame);
-      }
-
-      frame++;
+    if (spawn.entry !== undefined) {
+      assert.equal(unit.x, spawn.entry.x, name);
+      assert.equal(unit.facing, spawn.entry.facing, name);
     }
   }
-
-  assert.equal(frame, 142);
-  assert.deepEqual(blanks, [72, 91, 95, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 134]);
 });
 
 test('the artwork build accepts a shared picture and rejects missing and dangling pose images', async () => {

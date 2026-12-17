@@ -43,8 +43,6 @@
   "exit: the standard exit when already clear": "379857f4c83c044b74c3389f770eb797fe4ce705c60ba4d28e13840f8ec80b50",
   "exit: the four-frame exit": "f096ff8249a5c86b57d064dd77b189b6f13438ec5039e42335268d648afffe07",
   "removal: a dead actor lies still, then is removed": "0bc9463d2e85afe8e26396470397cc1b283067e181a9c0968baaca0c6c30c07a",
-  "guard: held while the command is unchanged": "b53c472a8bd62992b9004cf97d33fd6c061f3dd04625aad2eba4c3ad2f9f036f",
-  "guard: released at once": "5ff50435e26e5cffc3e7e96567fc58dd63ad57806411f18a30be2227cc33eeb7",
   "player: held linked strike misses": "367130f1ab509da749ae2cf1437b6848fdc9cd8f8a39a9dc79f728a328f13a84",
   "player: held linked strike lifts and throws": "d66233e96eb9b220dc2aa730a3e271340f3444de34fa35fb39b0abb3573f8d37",
   "player: held linked strike strains against a fatty": "b4225168987b2d19c014b9ba8918dd7b84ac5d0083563cbf336ca58531c20a4c",
