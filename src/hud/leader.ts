@@ -1,12 +1,12 @@
 // The high-score leader's initials, on the second player's turn cells in a one-player game.
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import { PANELS } from './player-panel.js';
-import type { PanelPainter } from './panel-painter.js';
+import { PanelLayer, type PanelPainter } from './panel-painter.js';
 
 /** The letters of the leader's initials. */
 const INITIALS = 3;
 
-export class Leader {
+export class Leader extends PanelLayer {
   /** The initials the line gets; "TOP" until a score is on the table. */
   initials = 'TOP';
   /** The initials as the panel shows them; undefined while the line is not drawn. */
@@ -26,7 +26,7 @@ export class Leader {
   }
 
   /** The initials stand on the second panel's turn cells and cover its label. */
-  draw(painter: PanelPainter): void {
+  protected paint(painter: PanelPainter): void {
     if (this.shown !== undefined) {
       painter.text(
         PANELS.second.turn,

@@ -21,6 +21,10 @@ const NAMES_ITS_OWN_POSES = ['bomb', 'flying-heart'];
 const isGone = (kind, role) =>
   REMOVED_ROLES.includes(role) || (role === 'thrownFirst' && NAMES_ITS_OWN_POSES.includes(kind));
 const asData = (value) => JSON.parse(JSON.stringify(value));
+// The pins were taken with the original's pictures (artScale 1); the shipped pictures now have twice
+// their pixels across and down (artScale 2) and every other part of a pose is unchanged.
+const SHIPPED_ART_SCALE = 2;
+const atShippedScale = (pose) => ({ ...pose, artScale: SHIPPED_ART_SCALE });
 
 for (const [kind, sheet] of Object.entries(pinned.sheets)) {
   test(`the poses of the ${kind} sheet are as pinned`, () => {
@@ -29,11 +33,18 @@ for (const [kind, sheet] of Object.entries(pinned.sheets)) {
     assert.equal(actual.folder, sheet.folder);
     assert.deepEqual(
       actual.reactions,
-      Object.fromEntries(Object.entries(sheet.reactions).filter(([role]) => !isGone(kind, role))),
+      Object.fromEntries(
+        Object.entries(sheet.reactions)
+          .filter(([role]) => !isGone(kind, role))
+          .map(([role, pose]) => [
+            role,
+            pose && typeof pose === 'object' && 'artScale' in pose ? atShippedScale(pose) : pose,
+          ]),
+      ),
     );
 
     for (const [name, pose] of Object.entries(sheet.poses)) {
-      assert.deepEqual(actual.poses[name], pose, name);
+      assert.deepEqual(actual.poses[name], atShippedScale(pose), name);
     }
   });
 }
@@ -45,7 +56,7 @@ test('the drawings shared between families are as pinned', () => {
     assert.equal(actual.folder, sheet.folder, name);
 
     for (const [pose, expected] of Object.entries(sheet.poses)) {
-      assert.deepEqual(actual.poses[pose], expected, `${name}.${pose}`);
+      assert.deepEqual(actual.poses[pose], atShippedScale(expected), `${name}.${pose}`);
     }
   }
 });

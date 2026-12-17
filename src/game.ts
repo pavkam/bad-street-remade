@@ -5,7 +5,7 @@ import type { GameArtwork } from './rendering/artwork.js';
 import { Font, TextLayer } from './rendering/font.js';
 import { StreetScenery } from './rendering/panorama.js';
 import { type ActorFamily, FAMILIES, spritesWithPictures } from './actors/families.js';
-import type { Street } from './streets/street.js';
+import { StageDirector, type Street } from './streets/street.js';
 import { GameParameters } from './parameters.js';
 import { GameInput, GameKeyboard, LEAVE_KEY } from './keyboard.js';
 import { Cast } from './actors/cast.js';
@@ -26,9 +26,7 @@ import { ActorSpawner } from './actors/spawner.js';
 import { Geometry } from './actors/geometry.js';
 import { SlotMotion } from './actors/motion.js';
 import { Camera, SHAKE_ROWS } from './rendering/camera.js';
-import { StageDirector } from './streets/stage.js';
 import { HitResponse } from './actors/hit-response.js';
-import { StreetRun } from './streets/street-run.js';
 import { Hud } from './hud/hud.js';
 import { SpriteLayer } from './rendering/sprites.js';
 import { DemoGameSession, GameSession, type SessionMode } from './game-session.js';
@@ -108,7 +106,6 @@ export class Game {
   readonly slots: Slots;
   readonly camera = new Camera();
   /** The run along the street: entering it, its update each frame, its end. */
-  readonly streetRun: StreetRun;
   /** Whether the next frame shakes. */
   readonly response = new HitResponse();
   /** The street the screen shows behind everything else, if any. */
@@ -198,7 +195,7 @@ export class Game {
     );
     // From the back to the front: a sprite is drawn over the text and over the panel.
     this.screen = new Screen(this.camera, [
-      this.hud,
+      ...this.hud.layers,
       this.scenery,
       this.screenText,
       new SpriteLayer(slots, spritesWithPictures(artwork?.sprites ?? new Map(), this.families)),
@@ -244,15 +241,10 @@ export class Game {
           spawner: this.spawner,
           spawns: this.cast.spawns,
         }),
-      }),
-    );
-    this.streetRun = new StreetRun(
-      this.withSession({
         camera: this.camera,
         motion: this.motion,
         scenery: this.scenery,
         screen: this.screen,
-        stage: this.stage,
       }),
     );
 
@@ -395,9 +387,9 @@ export class Game {
 
     this.serviceSoundTimer();
     this.boundary('frame.before');
-    const { streetRun, screen, response } = this;
+    const { stage, screen, response } = this;
 
-    streetRun.update();
+    stage.update();
 
     // A requested shake shows the frame shaken once, with its noise burst (or, with the sound off, one
     // tick), then still.

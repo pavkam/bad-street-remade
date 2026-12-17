@@ -410,7 +410,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
       enemyReach: 60,
       fastMomentum: true,
       strikes: { family: 'combination', sweep: true },
-      panorama: SHIPPED_PICTURES.get('grey-stoops'),
+      panorama: SHIPPED_PICTURES.get('street-1'),
       checkpoints: [
         {
           *play(scene) {
@@ -467,18 +467,15 @@ test('the game draws the hopper from the pictures its family brings', async () =
 
   assert.ok(own !== undefined && other !== undefined, 'the hopper stood in the street');
 
-  // Until the renderer can draw a picture at a larger resolution the game says so when it is built,
-  // rather than at the first frame that shows it.
+  // The same figure drawn at twice the resolution (artScale 2) fills the same pixels of the screen.
   const double = makeHopper(pictures2x, 2).family;
+  const doubled = await frameWith({
+    ...HOPPER,
+    kinds: { ...HOPPER.kinds, [ids.kinds.hopper]: double.kinds[ids.kinds.hopper] },
+    pictures: double.pictures,
+  });
 
-  await assert.rejects(
-    frameWith({
-      ...HOPPER,
-      kinds: { ...HOPPER.kinds, [ids.kinds.hopper]: double.kinds[ids.kinds.hopper] },
-      pictures: double.pictures,
-    }),
-    /artScale 2/,
-  );
+  assert.deepEqual(doubled, own);
   assert.ok(
     differing >= 100,
     `the figure is drawn from the family's bitmaps (${String(differing)} pixels differ)`,

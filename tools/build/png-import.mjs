@@ -3,8 +3,8 @@ import { basename } from 'node:path';
 import { decodeIndexedPng } from './indexed-png.mjs';
 
 /**
- * The esbuild plugin that lets a source import a picture file: `import greyStoops from
- * '../../assets/graphics/panoramas/grey-stoops.png'` is the picture (`PanoramaPicture`): its name (the
+ * The esbuild plugin that lets a source import a picture file: `import streetPicture from
+ * '../../assets/graphics/panoramas/street-1.png'` is the picture (`PanoramaPicture`): its name (the
  * file's), size, the number of each pixel and the colours the numbers have. The file is decoded when the
  * game is built, and a file that is not a valid indexed picture stops the build with its name.
  */

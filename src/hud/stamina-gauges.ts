@@ -5,7 +5,7 @@ import { ActorSize, isSize } from '../actors/actor-size.js';
 import type { Slot, Slots } from '../actors/slots.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import { GAUGE_COLUMN, labelBeforeGauge, LIVES_ROW, SCORE_ROW } from './layout.js';
-import type { PanelPainter } from './panel-painter.js';
+import { PanelLayer, type PanelLook, type PanelPainter } from './panel-painter.js';
 
 const STAMINA_SEGMENTS = 10;
 /** The opponent gauge waits this many frames before it looks for another opponent. */
@@ -20,7 +20,7 @@ export const GAUGE_PLACES = {
   segments: STAMINA_SEGMENTS,
 } as const;
 
-export class StaminaGauges {
+export class StaminaGauges extends PanelLayer {
   /** Whether the word PLAYER is on the panel: from the panel's first build. */
   labelled = false;
   /** The stamina the player's gauge shows (segments filled); undefined while no gauge is shown. */
@@ -35,7 +35,11 @@ export class StaminaGauges {
   /** The actor the opponent gauge follows; undefined while nobody is tracked. */
   opponent: Slot | undefined;
 
-  constructor(private readonly slots: Pick<Slots, 'at' | 'player' | 'enemies'>) {
+  constructor(
+    private readonly slots: Pick<Slots, 'at' | 'player' | 'enemies'>,
+    look: PanelLook,
+  ) {
+    super(look);
     // A new game tracks the first slot, whether or not an actor lives there.
     this.opponent = slots.at(0);
   }
@@ -109,7 +113,12 @@ export class StaminaGauges {
   }
 
   /** The words, then the gauges. */
-  drawLabels(painter: PanelPainter): void {
+  protected paint(painter: PanelPainter): void {
+    this.drawLabels(painter);
+    this.drawGauges(painter);
+  }
+
+  private drawLabels(painter: PanelPainter): void {
     const colours = SCREEN_COLOURS;
 
     if (this.labelled) {
@@ -121,7 +130,7 @@ export class StaminaGauges {
     }
   }
 
-  drawGauges(painter: PanelPainter): void {
+  private drawGauges(painter: PanelPainter): void {
     gauge(painter, GAUGE_PLACES.player, this.player);
     gauge(painter, GAUGE_PLACES.opponent, this.opponentGauge);
   }

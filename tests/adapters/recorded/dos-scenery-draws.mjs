@@ -3,13 +3,14 @@
 //
 // The browser game takes no part: it draws nothing for scenery. The original consumes four draws of
 // bound 100 (a group) at every check of the scenery while a hit is on screen, and more groups at the
-// first check of a new column. The draws sit at one place: inside `StreetRun.holdAtStreetEnd`,
+// first check of a new column. The draws sit at one place: inside `StageDirector.holdAtStreetEnd`,
 // before the end-gate rule, which runs once per stage update (and once per prefill step). A runner
 // that compares random sequences calls `withSceneryDraws(game)` (or the components
 // themselves) right after building the game: the game's own `enterStreet` and `holdAtStreetEnd` are
 // wrapped on that one instance, so the draws are made on the game's random source at the same moment,
 // then the game's own method runs. A runner that forgets shows at once: the recorded bound sequence
 // no longer matches.
+import { originalPictureOf } from '../original-artwork.mjs';
 import { STREET_CUES } from './dos-street-cues.mjs';
 import { trackHitResponse } from './dos-hit-response.mjs';
 
@@ -19,23 +20,23 @@ const NO_CUES = { extraHitGroupsOnEntry: 0, extraHitGroupsByColumn: {} };
 
 /** Restore the scenery draws on one game's components; returns them. */
 export function withSceneryDraws(components) {
-  const { streetRun, camera, randomInteger } = components;
+  const { stage, camera, randomInteger } = components;
   const hit = trackHitResponse(components);
 
-  if (streetRun.sceneryDrawsRestored) {
+  if (stage.sceneryDrawsRestored) {
     return components;
   }
 
-  const enterStreet = streetRun.enterStreet.bind(streetRun);
-  const holdAtStreetEnd = streetRun.holdAtStreetEnd.bind(streetRun);
+  const enterStreet = stage.enterStreet.bind(stage);
+  const holdAtStreetEnd = stage.holdAtStreetEnd.bind(stage);
   let cues;
   let lastChecked;
 
-  streetRun.enterStreet = (scenery) => {
+  stage.enterStreet = (scenery) => {
     const column = enterStreet(scenery);
 
     // Streets 6 to 10 show the dusk repaint of the picture whose draws the original recorded.
-    const rows = STREET_CUES[scenery.panorama.name.replace(/^dusk-/, '')];
+    const rows = STREET_CUES[originalPictureOf(scenery.panorama.name)];
 
     // A new picture draws only the base group; a shipped one must have its row.
     cues = rows === undefined ? NO_CUES : rows[components.session.active.checkpoint];
@@ -51,7 +52,7 @@ export function withSceneryDraws(components) {
     return column;
   };
 
-  streetRun.holdAtStreetEnd = () => {
+  stage.holdAtStreetEnd = () => {
     if (cues) {
       const column = camera.worldColumn;
 
@@ -77,7 +78,7 @@ export function withSceneryDraws(components) {
     holdAtStreetEnd();
   };
 
-  streetRun.sceneryDrawsRestored = true;
+  stage.sceneryDrawsRestored = true;
 
   return components;
 }
