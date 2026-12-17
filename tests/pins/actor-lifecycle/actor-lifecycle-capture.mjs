@@ -1,15 +1,13 @@
 import { withRecordedSound } from '../../adapters/recorded/recorded-sound.mjs';
 import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
-import { recordedJumpMomentum } from '../../adapters/recorded/jump-momentum.mjs';
 // Serves actor-lifecycle.json: the order in which actors run, suspend, resume and cancel their scripts,
 // recorded update by update (through adapters/lifecycle-trace.mjs) in fights with every kind of enemy,
 // in timeouts and deaths, and in the opening of a street. Each update records the actor methods and
-// script ticks and cancels in the order they happened, then every slot's recorded fields and the shared
-// counters, so reorganising the actor classes cannot change when anything happens.
+// script ticks and cancels in the order they happened, then every slot as the game holds it and the jump
+// momentum, so reorganising the actor classes cannot change when anything happens.
 import { holdButtons } from '../../adapters/buttons.mjs';
 import { createHash } from 'node:crypto';
 import { SHIPPED_STREETS } from '../../../dist/streets/shipped-streets.js';
-import { SpawnPreset } from '../../adapters/recorded/kind-numbers.mjs';
 import { startCast, startStreet } from '../../adapters/play-stage.mjs';
 import { entityRow, watchLifecycle } from '../../adapters/lifecycle-trace.mjs';
 
@@ -108,7 +106,7 @@ function record(stage, { updates, seed, interventions = [] }) {
           events.join(' '),
           slots.join(' | '),
           selectorOfCue(stage.game.audio.playing),
-          recordedJumpMomentum(stage.game.slots),
+          stage.game.units.get(0)?.jumpMomentum ?? 0,
         ].join(' // '),
       );
 
@@ -129,18 +127,18 @@ function record(stage, { updates, seed, interventions = [] }) {
 }
 
 const FIGHTERS = [
-  'MafiosoFromRight',
-  'MafiosoFromLeft',
-  'BasketBaller',
-  'GrannyFromRight',
-  'GrannyFromLeft',
-  'Gorilla',
-  'Bulldog',
-  'KarateGuy',
-  'Fatty',
-  'Scalper',
-  'InvisibleScalper',
-  'Motorcyclist',
+  'mafioso-from-right',
+  'mafioso-from-left',
+  'basket-baller',
+  'granny-from-right',
+  'granny-from-left',
+  'gorilla',
+  'bulldog',
+  'karate-guy',
+  'fatty',
+  'scalper',
+  'invisible-scalper',
+  'motorcyclist',
 ];
 const FIGHT_UPDATES = 480;
 const SEEDS = [3, 8, 21];
@@ -152,7 +150,7 @@ function fights() {
   for (const name of FIGHTERS) {
     for (const seed of SEEDS) {
       const stage = startCast({
-        cast: [{ preset: SpawnPreset[name], x: 150 }],
+        cast: [{ preset: name, x: 150 }],
         random: lcg(seed),
       });
 
@@ -166,16 +164,16 @@ function fights() {
 // Casts whose artwork can stand together (the sprite budget refuses the others, and the stage then
 // holds fewer enemies than asked): pairs, and the one three-enemy cast a street has.
 const CROWDS = {
-  'bulldog, mafioso': ['Bulldog', 'MafiosoFromRight'],
-  'gorilla, karate guy': ['Gorilla', 'KarateGuy'],
-  'basket baller, fatty': ['BasketBaller', 'Fatty'],
-  'fatty, gorilla': ['Fatty', 'Gorilla'],
-  'granny, karate guy': ['GrannyFromRight', 'KarateGuy'],
-  grannies: ['GrannyFromLeft', 'GrannyFromRight'],
-  'bulldog, gorilla': ['Bulldog', 'Gorilla'],
-  'bulldog, motorcyclist, scalper': ['Bulldog', 'Motorcyclist', 'Scalper'],
-  'gorilla, motorcyclist, scalper': ['Gorilla', 'Motorcyclist', 'Scalper'],
-  'granny, motorcyclist, scalper': ['GrannyFromLeft', 'Motorcyclist', 'Scalper'],
+  'bulldog, mafioso': ['bulldog', 'mafioso-from-right'],
+  'gorilla, karate guy': ['gorilla', 'karate-guy'],
+  'basket baller, fatty': ['basket-baller', 'fatty'],
+  'fatty, gorilla': ['fatty', 'gorilla'],
+  'granny, karate guy': ['granny-from-right', 'karate-guy'],
+  grannies: ['granny-from-left', 'granny-from-right'],
+  'bulldog, gorilla': ['bulldog', 'gorilla'],
+  'bulldog, motorcyclist, scalper': ['bulldog', 'motorcyclist', 'scalper'],
+  'gorilla, motorcyclist, scalper': ['gorilla', 'motorcyclist', 'scalper'],
+  'granny, motorcyclist, scalper': ['granny-from-left', 'motorcyclist', 'scalper'],
 };
 
 function crowds() {
@@ -184,7 +182,7 @@ function crowds() {
   for (const [label, names] of Object.entries(CROWDS)) {
     for (const seed of SEEDS) {
       const stage = startCast({
-        cast: names.map((name, index) => ({ preset: SpawnPreset[name], x: 130 + 40 * index })),
+        cast: names.map((name, index) => ({ preset: name, x: 130 + 40 * index })),
         random: lcg(seed + 100),
       });
 
@@ -203,15 +201,15 @@ const DEATH_AT = [30, 31, 90];
 function endings() {
   const results = {};
   const casts = [
-    ['Bulldog', 'MafiosoFromRight'],
-    ['Gorilla', 'KarateGuy'],
-    ['BasketBaller', 'GrannyFromLeft'],
-    ['KarateGuy', 'Motorcyclist', 'Scalper'],
+    ['bulldog', 'mafioso-from-right'],
+    ['gorilla', 'karate-guy'],
+    ['basket-baller', 'granny-from-left'],
+    ['karate-guy', 'motorcyclist', 'scalper'],
   ];
 
   casts.forEach((names, index) => {
     for (const seed of SEEDS) {
-      const cast = names.map((name, at) => ({ preset: SpawnPreset[name], x: 130 + 30 * at }));
+      const cast = names.map((name, at) => ({ preset: name, x: 130 + 30 * at }));
       const timeout = startCast({ cast, random: lcg(seed + 200) });
 
       results[`timeout cast ${index} seed ${seed}`] = record(timeout, {
@@ -281,16 +279,16 @@ function streets() {
   return results;
 }
 
+// A bomb only ever starts to fuse and a heart to be collected (the scalper's drop): placed alone with the
+// default start they would play something the game never does, so the fights with a scalper cover them.
 const THROWN_AND_EFFECTS = [
-  'MafiosoBlade',
-  'GorillaAttack',
-  'GrannyPurse',
-  'KarateHands',
-  'Basketball',
-  'SpeechBubble',
-  'FlyingHeart',
-  'InvisibleProjectile',
-  'Bomb',
+  'mafioso-blade',
+  'gorilla-attack',
+  'granny-purse',
+  'karate-hands',
+  'basketball',
+  'speech-bubble',
+  'invisible-projectile',
 ];
 const EFFECT_UPDATES = 300;
 
@@ -301,7 +299,7 @@ function effects() {
   for (const name of THROWN_AND_EFFECTS) {
     for (const seed of SEEDS) {
       const stage = startCast({
-        cast: [{ preset: SpawnPreset[name], x: 150 }],
+        cast: [{ preset: name, x: 150 }],
         random: lcg(seed + 500),
       });
 
