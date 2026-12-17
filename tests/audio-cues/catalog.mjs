@@ -62,9 +62,18 @@ export function instrumentFromArchive(patch) {
   };
 }
 
-/** The same, with what a sound leaves out written out. */
+/**
+ * The same, with what a sound leaves out written out. Where the swing `begins` is not in the table: the
+ * original took it from the sound before (tests/sound-departures.test.mjs compares what is heard).
+ */
 function completeInstrument({ transpose = 0, glide, vibrato }) {
-  return { transpose, glide, vibrato: vibrato && { stepped: false, ...vibrato } };
+  if (!vibrato) {
+    return { transpose, glide, vibrato: undefined };
+  }
+
+  const { depth, halfCycleSteps, stepped = false } = vibrato;
+
+  return { transpose, glide, vibrato: { depth, halfCycleSteps, stepped } };
 }
 
 /** Takes one phrase from a voice: the instruments the catalog lists for it and notes for its steps. */

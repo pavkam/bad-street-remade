@@ -10,7 +10,7 @@ import { soundsOf, startedCue } from './adapters/audio-cue.mjs';
 import { RECORDED_CUES } from './adapters/recorded/cue-numbers.mjs';
 import { withRecordedSound } from './adapters/recorded/recorded-sound.mjs';
 import { cueRecorder } from './audio-cues/capture.mjs';
-import { firstEffects } from './pins/sound-departures/sound-departures.mjs';
+import { withoutLeftovers } from './pins/sound-departures/sound-departures.mjs';
 
 // Where the game's sound departs from the original on purpose (docs/evidence/compatibility.md). Everywhere
 // else it is compared with the recordings, with these departures taken back (recorded/recorded-sound.mjs).
@@ -18,6 +18,8 @@ import { firstEffects } from './pins/sound-departures/sound-departures.mjs';
 const THEME = 1;
 const BLOWS = ['punch', 'forward-strike', 'knockback'];
 const COMPARED_TICKS = 80;
+/** An effect that another cuts across after so many ticks. */
+const CUT_SHORT_TICKS = 3;
 /** Ticks of silence that only the theme's pause gives: the sound before it has ended. */
 const FULL_SILENCE = 5;
 
@@ -31,6 +33,9 @@ const recorded = Object.fromEntries(
 const asItIs = (game) => game;
 const replay = await cueRecorder('.', {}, asItIs);
 const soundFor = await soundsOf('.');
+const SHIPPED_EFFECTS = [...RECORDED_CUES.entries()].filter(
+  ([selector, name]) => selector > THEME && !name.startsWith('unused-'),
+);
 
 for (const name of BLOWS) {
   test(`the ${name} is heard over the theme, as the original has it written`, () => {
@@ -44,15 +49,7 @@ for (const name of BLOWS) {
 
     assert.ok(length > 0);
 
-    // The two voices take turns from whichever was heard last, so each is compared by itself.
-    for (const voice of ['0/', '2/']) {
-      const heard = (asked) => asked.filter((call) => call.startsWith(voice));
-
-      assert.deepEqual(
-        heard(ticks.slice(askedAt, askedAt + length)),
-        heard(score.slice(0, length)),
-      );
-    }
+    assert.deepEqual(ticks.slice(askedAt, askedAt + length), score.slice(0, length));
 
     const original = withRecordedSound(new Game());
 
@@ -78,45 +75,77 @@ test('the blows are the weakest effects, and only the theme is weaker', () => {
   }
 });
 
-test('a game begins with the voices of the effects at rest, and after a knockdown they are as in the original', () => {
-  for (const [name, { selector, dos, now }] of Object.entries(firstEffects)) {
+test('every effect sounds as recorded, without what a knockdown leaves', () => {
+  for (const [name, { selector, dos, now }] of Object.entries(withoutLeftovers)) {
+    const { length } = now.split(' ');
+
     assert.equal(RECORDED_CUES[selector], name);
-    assert.equal(recorded[selector].slice(0, 8).join(' '), dos, `${name}: the original`);
-    assert.equal(replay(selector, 8).join(' '), now, `${name}: the game`);
+    assert.equal(recorded[selector].slice(0, length).join(' '), dos, `${name}: the original`);
+    assert.equal(replay(selector, length).join(' '), now, `${name}: the game`);
   }
 
-  for (const [selector, name] of RECORDED_CUES.entries()) {
-    if (selector > 0 && !name.startsWith('unused-') && !(name in firstEffects)) {
-      const ticks = replay(selector, COMPARED_TICKS);
+  for (const [selector, name] of SHIPPED_EFFECTS) {
+    if (name !== 'recovery') {
+      const from = withoutLeftovers[name]?.now.split(' ').length ?? 0;
 
-      assert.deepEqual(ticks, recorded[selector].slice(0, COMPARED_TICKS), `${name} is as it was`);
+      assert.deepEqual(
+        replay(selector, COMPARED_TICKS).slice(from),
+        recorded[selector].slice(from, COMPARED_TICKS),
+        `${name} is as recorded`,
+      );
     }
   }
+});
 
-  // A hit after a knockdown: both games have the voices where that knockdown left them.
-  const hit = RECORDED_CUES.indexOf('low-hit');
-  const afterKnockdown = (prepare) => {
-    const heard = [];
-    const output = {
-      playTone: (hertz) => heard.push(hertz),
-      playNoise() {},
-      silence: () => heard.push(undefined),
-    };
-    const { audio } = prepare(new Game({}, { speaker: output }));
+test('an effect sounds the same whatever was heard before it', () => {
+  for (const [selector, name] of SHIPPED_EFFECTS) {
+    const alone = heardAfter([], soundFor(selector));
 
-    for (const sound of [knockdown, soundFor(hit)]) {
-      audio.playEffect(sound);
-
-      for (let tick = 0; tick < COMPARED_TICKS; tick++) {
-        audio.tick();
+    for (const [before, nameBefore] of SHIPPED_EFFECTS) {
+      for (const ticks of [CUT_SHORT_TICKS, COMPARED_TICKS]) {
+        assert.deepEqual(
+          heardAfter([[soundFor(before), ticks]], soundFor(selector)),
+          alone,
+          `${name} after ${ticks} ticks of ${nameBefore}`,
+        );
       }
     }
+  }
+});
 
-    return heard.slice(COMPARED_TICKS);
+/** What a game asks for in each tick of an effect, after so many ticks of each sound before it. */
+function heardAfter(before, effect) {
+  let asked;
+  const { audio } = new Game(
+    {},
+    {
+      speaker: {
+        playTone: (hertz) => (asked = hertz),
+        playNoise() {},
+        silence: () => (asked = undefined),
+      },
+    },
+  );
+
+  const play = (sound, count) => {
+    const heard = [];
+
+    audio.playEffect(sound);
+
+    for (let tick = 0; tick < count && audio.playing === sound; tick++) {
+      audio.tick();
+      heard.push(asked);
+    }
+
+    return heard;
   };
 
-  assert.deepEqual(afterKnockdown(asItIs), afterKnockdown(withRecordedSound));
-});
+  for (const [sound, count] of before) {
+    play(sound, count);
+  }
+
+  return play(effect, COMPARED_TICKS);
+}
 
 /** What a game asks for in each tick of the theme; `act` runs after tick `at`. */
 function themeTicks(prepare, { count, at, act }) {

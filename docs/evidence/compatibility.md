@@ -79,11 +79,12 @@ of what it touches stays pinned.
   - The punch, the strike forward and the knockback are heard. The original asks for them, but gives them the
     priority of the theme, and a request needs a higher one than what plays, so they never sounded. The theme
     is now weaker than every effect. Any other effect still cuts across the three, so nothing that was heard is lost.
-  - A game begins with the voices of the effects at rest. The original begins with them as a knockdown leaves
-    them, so effects went on from its pitch and the phase of its vibrato. A voice keeps both from one effect to the
-    next, so the difference outlasts the first effect, until one that sets them anew (a knockdown, a strike forward or the end
-    of a held strike, for most): the low voice of a hit, which rose from 57 to 65 Hz, stays near 56 Hz. In 60 games
-    of random keys 1,268 of 12,510 effects sounded different, the last one at most 160 seconds in.
+  - An effect always sounds the same. In the original a voice kept its pitch and its vibrato from one effect to
+    the next, and the speaker whose turn it was, so the low voice of a hit rose after a knockdown and fell after the end of
+    a held strike. Every effect now starts afresh, and sounds as in its recording, which was made after a
+    knockdown; where its vibrato begins is written in the sound (`begins`). Three effects do without the
+    tail of the knockdown that is in their recordings: one tick of the lift and one of the purse, and in the
+    recovery the tone that sounded through the rest of its first voice.
   - An effect called off before its first step leaves the theme as it was. In the original the theme fell
     silent first, for up to 15 steps: a pause that grew back by one for every eight steps the theme had played. After an
     effect that was heard, the theme waits its 15 steps as before.
@@ -93,7 +94,8 @@ of what it touches stays pinned.
   Proof: `tests/sound-departures.test.mjs`, with the table in `tests/pins/sound-departures/sound-departures.mjs`.
   The recordings are unchanged: `withRecordedSound` (`tests/adapters/recorded/recorded-sound.mjs`) takes the
   four back for a replay, and everything else of the sound is compared as before. The adapter was held to the
-  build before the change (0b09c44a): 60 games of random keys and 750,000 ticks of random requests ask the speaker for the same.
+  build before the changes (0b09c44a): 60 games of random keys and 750,000 ticks of random requests ask the speaker for
+  the same. When the effects came to start afresh it was held to itself before that (0480d51c), with 1,000,000 ticks of random requests.
 
 ## Known differences, not yet decided by Alex
 

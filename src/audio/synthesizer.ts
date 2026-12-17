@@ -57,10 +57,10 @@ class Wave {
   private stepsLeft = 0;
   private rising = false;
 
-  private start(note: number, { halfCycleSteps }: Vibrato): void {
+  private start(note: number, { halfCycleSteps, begins }: Vibrato): void {
     this.note = note;
-    this.stepsLeft = Math.floor(halfCycleSteps / 2);
-    this.rising = true;
+    this.stepsLeft = begins === undefined ? Math.floor(halfCycleSteps / 2) : halfCycleSteps;
+    this.rising = begins !== 'falling';
   }
 
   /** A sliding pitch carries the wave along. */
@@ -95,7 +95,7 @@ class Wave {
   }
 }
 
-/** Plays one voice of a sound, a step at a time. Its pitch and its wave outlast the sound. */
+/** Plays one voice of a sound, a step at a time. It is made for that sound, so nothing outlasts it. */
 class Channel {
   /** What is heard of it: its pitch, and whether the note is still struck. */
   readonly heard = { pitch: 0, struck: false };
@@ -110,23 +110,13 @@ class Channel {
   private tied = false;
   private stepsLeft = 0;
 
-  get playing(): boolean {
-    return this.performance !== undefined;
-  }
-
-  /** Begins a voice; without one the channel rests. */
-  start(voice: Voice | undefined): void {
-    this.release();
+  /** Without a voice the channel rests. */
+  constructor(voice: Voice | undefined) {
     this.performance = voice && this.perform(voice());
   }
 
-  /** Ends the note. A hold that comes next keeps its pitch and vibrato; its transposition and slide end here. */
-  private release(): void {
-    const { vibrato } = this.instrument;
-
-    this.instrument = vibrato ? { vibrato } : {};
-    this.struck = false;
-    this.tied = false;
+  get playing(): boolean {
+    return this.performance !== undefined;
   }
 
   quiet(): void {
@@ -141,7 +131,6 @@ class Channel {
 
     if (this.performance.next().done === true) {
       this.performance = undefined;
-      this.release();
 
       return;
     }
@@ -252,8 +241,29 @@ class Outlet {
   }
 }
 
-function channels(): readonly Channel[] {
-  return Array.from({ length: VOICES }, () => new Channel());
+/** What the output is asked for: one tone at a time, so the first and the third voice take turns. */
+class Mixer {
+  private readonly first = new Outlet();
+  private readonly third = new Outlet();
+  private thirdHeardLast = false;
+
+  /** The pitch to ask for now, or nothing. */
+  next([first, , third]: readonly Channel[]): number | undefined {
+    const firstPitch = first && this.first.next(first.heard);
+    const thirdPitch = third && this.third.next(third.heard);
+    const useThird = thirdPitch !== undefined && (firstPitch === undefined || !this.thirdHeardLast);
+    const pitch = useThird ? thirdPitch : firstPitch;
+
+    if (pitch !== undefined) {
+      this.thirdHeardLast = useThird;
+    }
+
+    return pitch;
+  }
+}
+
+function channels(sound?: Sound): readonly Channel[] {
+  return Array.from({ length: VOICES }, (_, index) => new Channel(sound?.voices[index]));
 }
 
 /** Plays a track and the effects over it, on an output that sounds one tone at a time. */
@@ -264,20 +274,18 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
   private track: (S & Track) | undefined;
   /** What plays: an effect or the track. */
   private selected: S | undefined;
-  /** What the channels were started for last, and whether to start it again all the same. */
+  /** What was started last, and whether to start it again all the same. */
   private started: S | undefined;
   private restartPending = false;
   /** Steps until the track is heard, once it is its turn. */
   private pause = 0;
 
-  private readonly music = channels();
-  private readonly effects = channels();
-  /** The channels that are heard: the music's or the effects'. */
+  private music = channels();
+  /** The channels of the effect; each effect gets new ones, and a new mixer, so it always sounds the same. */
+  private effects = channels();
+  private mixer = new Mixer();
+  /** The channels that are heard: the music's or the effect's. */
   private audible = this.effects;
-
-  private readonly firstOutlet = new Outlet();
-  private readonly thirdOutlet = new Outlet();
-  private thirdHeardLast = false;
 
   constructor(private readonly output: SoundOutput) {}
 
@@ -288,7 +296,7 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
   enqueue(track: S & Track): void {
     this.track = track;
     this.pause = track.pauseSteps;
-    start(this.music, track);
+    this.music = channels(track);
 
     for (let over = 0; over < track.entersAfterSteps; over++) {
       step(this.music);
@@ -371,9 +379,11 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
         return;
       }
 
-      this.hear(track, this.music);
+      this.begin(track);
+      quiet(this.music);
     }
 
+    this.audible = this.music;
     step(this.music);
   }
 
@@ -382,8 +392,10 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
     this.pause = this.track?.pauseSteps ?? 0;
 
     if (starts) {
-      this.hear(effect, this.effects);
-      start(this.effects, effect);
+      this.begin(effect);
+      this.effects = channels(effect);
+      this.mixer = new Mixer();
+      this.audible = this.effects;
 
       return;
     }
@@ -393,21 +405,14 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
     }
   }
 
-  private hear(sound: S, audible: readonly Channel[]): void {
+  private begin(sound: S): void {
     this.started = sound;
     this.restartPending = false;
-    this.audible = audible;
-    quiet(audible);
   }
 
-  /** Asks the output for what is new; when the first and the third voice both have something, they take turns. */
+  /** Asks the output for what is new. */
   private refresh(): void {
-    const [first, , third] = this.audible;
-    const firstPitch = first && this.firstOutlet.next(first.heard);
-    const thirdPitch = third && this.thirdOutlet.next(third.heard);
-
-    const useThird = thirdPitch !== undefined && (firstPitch === undefined || !this.thirdHeardLast);
-    const pitch = useThird ? thirdPitch : firstPitch;
+    const pitch = this.mixer.next(this.audible);
 
     if (pitch === undefined) {
       this.silence();
@@ -415,14 +420,7 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
       return;
     }
 
-    this.thirdHeardLast = useThird;
     this.output.playTone(pitch * HERTZ_PER_UNIT);
-  }
-}
-
-function start(voices: readonly Channel[], sound: Sound): void {
-  for (const [index, channel] of voices.entries()) {
-    channel.start(sound.voices[index]);
   }
 }
 
