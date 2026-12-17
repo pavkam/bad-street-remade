@@ -10,7 +10,7 @@ import {
 import { recordedHurt } from './recorded-hurt.mjs';
 import { recordedPoseEntries } from './pose-stand-ins.mjs';
 import { RECORDED_POSE_ORDER, recordedPoseName } from './pose-order.mjs';
-import { actorPoses } from '../../../dist/game/actors/sheets.js';
+import { actorPoses } from '../../../dist/game/actors/families.js';
 import { formerImage, recordedFileName } from './pose-pictures.mjs';
 
 // A pin hashes the move tables as they were recorded: every step carried the selector number as

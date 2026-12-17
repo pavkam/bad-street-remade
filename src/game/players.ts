@@ -13,7 +13,7 @@ export type PlayerName = 'first' | 'second';
  * the player's next stage entry goes on to the next street. The recorded runs store this as one byte;
  * the tests read it through tests/adapters/stage-completion.mjs.
  */
-export type StageCompletion =
+type StageCompletion =
   | { readonly kind: 'not-started' }
   | { readonly kind: 'held' }
   | { readonly kind: 'clearing'; readonly remaining: number }
@@ -21,13 +21,13 @@ export type StageCompletion =
   | { readonly kind: 'cleared' };
 
 /** A game begins: the first stage entry plays the street the player starts on. */
-export const STAGE_NOT_STARTED: StageCompletion = { kind: 'not-started' };
+const STAGE_NOT_STARTED: StageCompletion = { kind: 'not-started' };
 
 /** A street being played: it stays until its last opponent is gone. */
 export const STAGE_HELD: StageCompletion = { kind: 'held' };
 
 /** A street that is won and left: the next stage entry is the next street. */
-export const STAGE_CLEARED: StageCompletion = { kind: 'cleared' };
+const STAGE_CLEARED: StageCompletion = { kind: 'cleared' };
 
 /** The street's last opponent is gone: the clear delay starts. */
 export function startClearing(): StageCompletion {
@@ -44,7 +44,7 @@ export function stepClearing(remaining: number): StageCompletion {
  * moment its last opponent is gone: a life lost during the clear delay replays nothing, the player goes
  * on to the next street (as in the original).
  */
-export function afterLeavingStage(completion: StageCompletion): StageCompletion {
+function afterLeavingStage(completion: StageCompletion): StageCompletion {
   switch (completion.kind) {
     case 'not-started':
     case 'held':
@@ -116,7 +116,7 @@ function newPlayer(
 }
 
 /** What the players need of the game: its streets. */
-export interface PlayerSessionContext {
+interface PlayerSessionContext {
   readonly streets: readonly Street[];
 }
 

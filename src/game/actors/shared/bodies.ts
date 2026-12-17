@@ -7,7 +7,7 @@
  */
 import type { PoseGeometry } from './pose-sheet.js';
 
-export type Hurt = PoseGeometry['hurt'];
+type Hurt = PoseGeometry['hurt'];
 
 /** How far across a body reaches. */
 export const Span = {

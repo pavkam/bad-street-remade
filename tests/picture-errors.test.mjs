@@ -11,7 +11,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { spriteFiles } from '../dist/game/actors/sheets.js';
+import { spriteFiles } from '../dist/game/actors/families.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { decodeIndexedPng, encodeIndexedPng } from '../tools/build/indexed-png.mjs';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';

@@ -3,12 +3,11 @@ import { ActorKind } from './kinds.js';
 import { RULE_GRID_UNITS } from '../playfield/coordinates.js';
 import { SIZE_MEASURES } from '../playfield/actor-size.js';
 import { CombatantActor } from './combatant.js';
-import { actorPoses, spriteFiles } from './sheets.js';
 import type { Pose } from './shared/pose-sheet.js';
 import score from '../audio/compiled-score.js';
 import { CUE_PRIORITIES, SoundCueId } from '../audio/sound-cues.js';
 import type { InteractionId } from './interactions.js';
-import type { ActorFamily, FamilyKind } from './families.js';
+import { type ActorFamily, actorPoses, type FamilyKind, spriteFiles } from './families.js';
 import { type ActorSheets, sheetsOf } from './cast.js';
 
 /** The parts a fighter's shared reactions and walks show, which its sheet declares as reaction roles. */

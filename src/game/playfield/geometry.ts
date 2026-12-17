@@ -23,7 +23,7 @@ import { heldStanding, Interruption, type Slot, type Slots } from './slots.js';
  * an actor's ground row, in the same rows.
  */
 
-export interface HorizontalExtent {
+interface HorizontalExtent {
   /** Lower bound of the extent, in world units wrapped to the world. */
   readonly low: number;
   /** Upper bound of the extent, in world units wrapped to the world. */

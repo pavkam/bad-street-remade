@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
-import { actorPoses, sharedSheets } from '../dist/game/actors/sheets.js';
+import { actorPoses, sharedSheets } from '../dist/game/actors/families.js';
 
 // Why only width and height are read from the bitmaps: every sprite bitmap is cropped to its
 // opaque pixels, so its opaque bounding box is the whole bitmap and tells nothing about where the

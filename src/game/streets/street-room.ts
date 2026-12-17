@@ -15,12 +15,12 @@ export interface RoomRequest {
 }
 
 /** Who stands where: all the room needs of an actor. */
-export interface Holder {
+interface Holder {
   readonly standing: Standing | undefined;
 }
 
 /** The answer: where the request would stand, or undefined with the holders in the way. */
-export interface RoomAnswer<Held extends Holder> {
+interface RoomAnswer<Held extends Holder> {
   readonly standing: Standing | undefined;
   readonly blockers: Held[];
 }

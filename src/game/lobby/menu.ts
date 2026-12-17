@@ -62,7 +62,7 @@ function footer(...texts: string[]): ScreenLine[] {
 const MENU_TITLE = { column: 10, row: 5 } as const;
 
 /** What the menu shows as chosen: the street and the number of players. */
-export interface MenuChoices {
+interface MenuChoices {
   readonly street: number;
   readonly players: 1 | 2;
 }

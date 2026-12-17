@@ -55,7 +55,7 @@ export function decodePicture(
 }
 
 /** An area in CSS pixels. */
-export interface Area {
+interface Area {
   width: number;
   height: number;
 }

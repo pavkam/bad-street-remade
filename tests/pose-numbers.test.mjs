@@ -3,7 +3,7 @@ import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import assert from 'node:assert/strict';
 import { RECORDED_GUARD_SLOTS } from './adapters/recorded/recorded-selectors.mjs';
 import test from 'node:test';
-import { actorPoses } from '../dist/game/actors/sheets.js';
+import { actorPoses } from '../dist/game/actors/families.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
   localNumber,

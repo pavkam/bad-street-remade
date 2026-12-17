@@ -68,7 +68,7 @@ export class Panorama {
 }
 
 /** What a street picture shows: its opening, and each patched restart point's picture by the patch's name. */
-export interface StreetPictures {
+interface StreetPictures {
   readonly opening: Panorama;
   readonly patched: ReadonlyMap<string, Panorama>;
 }

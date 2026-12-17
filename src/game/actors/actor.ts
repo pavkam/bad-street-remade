@@ -82,7 +82,7 @@ export function isDepleted(health: number): boolean {
   return health <= 0;
 }
 
-export interface LaunchedSpawn {
+interface LaunchedSpawn {
   /** What appears: a kind with one spawn, named like it (a `companion`, a thrown thing). */
   readonly kind: ActorKind;
   readonly behavior: SpawnBehavior;
@@ -91,6 +91,7 @@ export interface LaunchedSpawn {
   readonly yOffset: number;
   readonly inheritFacing: boolean;
 }
+
 export interface ActorInteraction {
   readonly definition: InteractionId;
   /**

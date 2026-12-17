@@ -25,7 +25,7 @@ try {
   throw new Error('dist/ has no generated modules: run npm run build first');
 }
 
-const { spriteFiles } = await import('../../dist/game/actors/sheets.js');
+const { spriteFiles } = await import('../../dist/game/actors/families.js');
 
 /** The folders of one kind: `name=folder` for pictures, `sounds:name=folder` for sounds. */
 function foldersOf(kind) {
