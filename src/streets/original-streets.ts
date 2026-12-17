@@ -1,4 +1,4 @@
-import type { Street } from '../street.js';
+import type { Street } from './street.js';
 import { firstStreet } from './street-one.js';
 import { secondStreet } from './street-two.js';
 import { thirdStreet } from './street-three.js';

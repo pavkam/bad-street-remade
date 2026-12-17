@@ -2,6 +2,7 @@ import { GameParameters } from '../parameters.js';
 import type { ActorKind } from './kinds.js';
 import { Facing } from './facing.js';
 import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from './landmarks.js';
+import { SpawnBehavior } from './action.js';
 
 /**
  * Where an actor first stands, in world units along the street, and which way it faces. Authors
@@ -80,3 +81,23 @@ export function castEntry(cast: EnemyCast, from?: EntrySide): ActorSpawn {
 
   return spawn;
 }
+
+/*
+ * How enemies come onto the street, the same on every street. They name the side an enemy enters
+ * from and how it then moves; an enemy without a side (a scalper, a bulldog) takes only the move.
+ */
+export const fromRight = { from: 'right' } as const;
+export const fromLeft = { from: 'left' } as const;
+/** Rushing: the fast approach. */
+export const rushFromRight = { from: 'right', behavior: SpawnBehavior.FastApproach } as const;
+export const rushFromLeft = { from: 'left', behavior: SpawnBehavior.FastApproach } as const;
+export const patrolFromRight = { from: 'right', behavior: SpawnBehavior.Patrol } as const;
+export const patrolFromLeft = { from: 'left', behavior: SpawnBehavior.Patrol } as const;
+export const slowFromRight = { from: 'right', behavior: SpawnBehavior.SlowApproach } as const;
+export const slowFromLeft = { from: 'left', behavior: SpawnBehavior.SlowApproach } as const;
+export const marginFromRight = { from: 'right', behavior: SpawnBehavior.MarginApproach } as const;
+export const repeatedFromRight = {
+  from: 'right',
+  behavior: SpawnBehavior.RepeatedApproach,
+} as const;
+export const patrolling = { behavior: SpawnBehavior.Patrol } as const;

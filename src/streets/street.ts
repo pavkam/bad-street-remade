@@ -1,6 +1,7 @@
 import type { ScriptSequence } from '../scripting.js';
 import { hudLayout } from '../hud/hud.js';
 import type { EncounterScene } from './encounter.js';
+import lengths from './compiled-street-lengths.js';
 
 export type ScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';
 
@@ -33,8 +34,8 @@ export interface Checkpoint {
   readonly play: (scene: EncounterScene) => ScriptSequence<boolean>;
 }
 
-/** A street: everything about it, in one value. */
-export interface Street {
+/** A street as its author states it: the fields of `Street`. */
+export interface StreetSpec {
   readonly id: number;
   readonly nextId: number;
   readonly timeLimitSeconds: number;
@@ -59,56 +60,112 @@ export interface Street {
   readonly unlistedRestartPoint?: { readonly timePenaltySeconds: number };
 }
 
-/** How a stage of `street` starts for a player at restart point `checkpoint`; undefined if it cannot. */
-export function restartAt(
-  street: Street,
-  checkpoint: number,
-): { index: number; opens: Checkpoint; timePenaltySeconds: number } | undefined {
-  const listed = street.checkpoints[checkpoint];
-
-  if (listed) {
-    return { index: checkpoint, opens: listed, timePenaltySeconds: listed.timePenaltySeconds ?? 0 };
-  }
-
-  const opening = street.checkpoints[0];
-  const unlisted = street.unlistedRestartPoint;
-
-  if (!opening || !unlisted || checkpoint !== street.checkpoints.length) {
-    return undefined;
-  }
-
-  return { index: 0, opens: opening, timePenaltySeconds: unlisted.timePenaltySeconds };
-}
-
 /** The longest time limit the clock panel can show: all its digit cells at nine. */
 const LONGEST_TIME_LIMIT_SECONDS = 10 ** hudLayout.timer.digits - 1;
 
 /**
- * A street as its author states it. Throws a RangeError for a street whose time limit the clock
- * cannot count, the panel cannot show, or a restart point's penalty uses up.
+ * A street: everything about a level in one value. Its picture, its parameters (time limit, enemy
+ * reach, momentum, strikes), its progression (`nextId`) and its script, the restart points that each
+ * hold what happens from there to the next. The constructor throws a RangeError for a street whose
+ * time limit the clock cannot count, the panel cannot show, or a restart point's penalty uses up.
  */
-export function street(spec: Street): Street {
-  const { id, timeLimitSeconds } = spec;
+export class Street {
+  readonly id: number;
+  readonly nextId: number;
+  readonly timeLimitSeconds: number;
+  readonly enemyReach: number;
+  readonly fastMomentum?: boolean;
+  readonly strikes: StreetStrikes;
+  readonly panorama: string;
+  readonly checkpoints: readonly Checkpoint[];
+  readonly unlistedRestartPoint?: { readonly timePenaltySeconds: number };
 
-  if (
-    !Number.isInteger(timeLimitSeconds) ||
-    timeLimitSeconds < 1 ||
-    timeLimitSeconds > LONGEST_TIME_LIMIT_SECONDS
-  ) {
-    throw new RangeError(
-      `Street ${String(id)} has a time limit of ${String(timeLimitSeconds)} seconds; the clock counts whole seconds from 1 to ${String(LONGEST_TIME_LIMIT_SECONDS)}`,
-    );
-  }
+  constructor(spec: StreetSpec) {
+    const { id, timeLimitSeconds } = spec;
 
-  for (const { timePenaltySeconds = 0 } of [...spec.checkpoints, spec.unlistedRestartPoint ?? {}]) {
-    if (timePenaltySeconds >= timeLimitSeconds) {
+    if (
+      !Number.isInteger(timeLimitSeconds) ||
+      timeLimitSeconds < 1 ||
+      timeLimitSeconds > LONGEST_TIME_LIMIT_SECONDS
+    ) {
       throw new RangeError(
-        `Street ${String(id)} takes ${String(timePenaltySeconds)} seconds off at a restart point, which leaves nothing of its ${String(timeLimitSeconds)}`,
+        `Street ${String(id)} has a time limit of ${String(timeLimitSeconds)} seconds; the clock counts whole seconds from 1 to ${String(LONGEST_TIME_LIMIT_SECONDS)}`,
       );
+    }
+
+    for (const { timePenaltySeconds = 0 } of [
+      ...spec.checkpoints,
+      spec.unlistedRestartPoint ?? {},
+    ]) {
+      if (timePenaltySeconds >= timeLimitSeconds) {
+        throw new RangeError(
+          `Street ${String(id)} takes ${String(timePenaltySeconds)} seconds off at a restart point, which leaves nothing of its ${String(timeLimitSeconds)}`,
+        );
+      }
+    }
+
+    this.id = id;
+    this.nextId = spec.nextId;
+    this.timeLimitSeconds = timeLimitSeconds;
+    this.enemyReach = spec.enemyReach;
+    this.strikes = spec.strikes;
+    this.panorama = spec.panorama;
+    this.checkpoints = spec.checkpoints;
+
+    // Left unset, not undefined, so that a street copied field by field stays the same street.
+    if (spec.fastMomentum !== undefined) {
+      this.fastMomentum = spec.fastMomentum;
+    }
+
+    if (spec.unlistedRestartPoint !== undefined) {
+      this.unlistedRestartPoint = spec.unlistedRestartPoint;
     }
   }
 
-  return spec;
+  /** The length of the street picture named `name` in world columns: what landmarks are percents of. */
+  static panoramaLength(name: string): number {
+    const length = lengths[name];
+
+    if (length === undefined) {
+      throw new RangeError(`No panorama '${name}'`);
+    }
+
+    return length;
+  }
+
+  /**
+   * The world column of a place along the street, given as a percentage of its length (0 is where
+   * the street starts, 100 its end gate). Percentages carry two decimals, so rounding to the nearest
+   * column reproduces every authored column: the error of a two-decimal percentage is at most 0.005%
+   * of a street, about a hundredth of a column.
+   */
+  columnAt(percent: number): number {
+    return Math.round((Street.panoramaLength(this.panorama) * percent) / 100);
+  }
+
+  /** How a stage of this street starts for a player at restart point `checkpoint`; undefined if it cannot. */
+  restartAt(
+    checkpoint: number,
+  ): { index: number; opens: Checkpoint; timePenaltySeconds: number } | undefined {
+    const listed = this.checkpoints[checkpoint];
+
+    if (listed) {
+      return {
+        index: checkpoint,
+        opens: listed,
+        timePenaltySeconds: listed.timePenaltySeconds ?? 0,
+      };
+    }
+
+    const opening = this.checkpoints[0];
+    const unlisted = this.unlistedRestartPoint;
+
+    if (!opening || !unlisted || checkpoint !== this.checkpoints.length) {
+      return undefined;
+    }
+
+    return { index: 0, opens: opening, timePenaltySeconds: unlisted.timePenaltySeconds };
+  }
 }
 
 /** The street with this id among `streets`. Progression is each street's `nextId`. */

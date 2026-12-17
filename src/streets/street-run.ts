@@ -1,5 +1,4 @@
-import { columnAt } from './encounter.js';
-import { restartAt, type Street } from './street.js';
+import type { Street } from './street.js';
 import type { StreetCamera } from './street-camera.js';
 import type { SlotMotion } from '../actors/motion.js';
 import type { StreetScenery } from '../rendering/panorama.js';
@@ -24,16 +23,16 @@ export class StreetRun {
   /** Enter the street at the active checkpoint; the column its first visible column is. */
   enterStreet(street: Street): number {
     const { streetId, checkpoint } = this.game.session.active;
-    const restart = restartAt(street, checkpoint);
+    const restart = street.restartAt(checkpoint);
 
     if (!restart) {
       throw new RangeError(`Street ${String(streetId)} has no restart point ${String(checkpoint)}`);
     }
 
     const { opens } = restart;
-    const firstColumn = columnAt(street, opens.at ?? 0);
+    const firstColumn = street.columnAt(opens.at ?? 0);
 
-    this.endColumn = columnAt(street, opens.gate ?? 100);
+    this.endColumn = street.columnAt(opens.gate ?? 100);
     this.game.scenery.enter(opens.panorama ?? street.panorama, firstColumn);
 
     return firstColumn;

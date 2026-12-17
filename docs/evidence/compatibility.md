@@ -197,7 +197,7 @@ These rules look odd but are verified; each is a named rule in `src` and is pinn
   reaches the swap (`tests/player-turn.test.mjs`).
 - **Stage counter.** Two digits, wrapping to 0 after 99; the street's time limit, a whole number of seconds from 1 to 999
   (the clock panel has three digits), counts down from its value minus the checkpoint penalty (0, 30, 40, 60);
-  `street()` refuses a street whose penalty leaves nothing.
+  the `Street` constructor refuses a street whose penalty leaves nothing.
 - **Time bonus and lives bar.** An extra life earned during a ones addition (with fewer than five lives)
   redraws the lives bar, restarts the rounds at the lives drawn and adds 5,000 points on top of the
   tens addition, for both players (`PlayerScore.awardTimeBonus` in `src/score.ts`). The original gave

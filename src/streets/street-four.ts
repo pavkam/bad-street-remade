@@ -6,8 +6,6 @@ import { karateGuy } from '../actors/karate-guy.js';
 import { mafioso } from '../actors/mafioso.js';
 import { scalper } from '../actors/scalper.js';
 import {
-  arriveAt,
-  fightCheckpointGuard,
   fromLeft,
   fromRight,
   marginFromRight,
@@ -15,8 +13,8 @@ import {
   rushFromLeft,
   rushFromRight,
   slowFromRight,
-  street,
-} from '../street.js';
+} from '../actors/entry.js';
+import { Street } from './street.js';
 
 // Each landmark is named for the encounter it releases. The opening, the second encounter
 // and the final stretch each have their own run of landmarks.
@@ -35,7 +33,7 @@ const slowMafiosoWave = 93.22;
 const finalMarginMafioso = 95.34;
 const finalFatty = 97.46;
 
-export const fourthStreet = street({
+export const fourthStreet = new Street({
   id: 4,
   nextId: 5,
   timeLimitSeconds: 150,
@@ -47,20 +45,20 @@ export const fourthStreet = street({
       *play(scene) {
         yield scene.spawn(mafioso.cast, 'Opening rush', rushFromLeft);
         yield scene.spawn(gorilla.cast, 'Opening gorilla');
-        yield* arriveAt(scene, grannyAndGorilla);
+        yield* scene.arriveAt(grannyAndGorilla);
         yield scene.spawn(granny.cast, 'Granny', fromRight);
         yield scene.spawn(gorilla.cast, 'Gorilla with granny');
-        yield* arriveAt(scene, gorillaAmbush);
+        yield* scene.arriveAt(gorillaAmbush);
         yield scene.spawn(gorilla.cast, 'Gorilla ambush');
         yield scene.waitPast(bulldogAmbush);
         yield scene.spawn(bulldog.cast, 'Bulldog ambush');
-        yield* arriveAt(scene, secondGrannyAndGorilla);
+        yield* scene.arriveAt(secondGrannyAndGorilla);
         yield scene.spawn(granny.cast, 'Second granny', fromRight);
         yield scene.spawn(gorilla.cast, 'Gorilla with second granny');
-        yield* arriveAt(scene, lastGorillaBeforeKarate);
+        yield* scene.arriveAt(lastGorillaBeforeKarate);
         yield scene.spawn(gorilla.cast, 'Last gorilla before the karate guy');
-        yield* arriveAt(scene, karateFight);
-        yield* fightCheckpointGuard(scene, karateGuy.cast, {
+        yield* scene.arriveAt(karateFight);
+        yield* scene.fightCheckpointGuard(karateGuy.cast, {
           guard: 'Karate checkpoint guard',
           cleared: 'Clear the karate guy',
         });
@@ -81,7 +79,7 @@ export const fourthStreet = street({
         scene.triggerEnemyTimeouts();
         yield scene.spawn(bulldog.cast, 'Bulldog');
         yield scene.spawn(granny.cast, 'Granny with bulldog', fromLeft);
-        yield* arriveAt(scene, marginMafioso);
+        yield* scene.arriveAt(marginMafioso);
         yield scene.spawn(mafioso.cast, 'Margin mafioso', marginFromRight);
         do {
           yield scene.spawn(mafioso.cast, 'Mafioso wave', rushFromRight);
@@ -90,7 +88,7 @@ export const fourthStreet = street({
         scene.triggerEnemyTimeouts();
         yield scene.spawn(bulldog.cast, 'Bulldog with slow mafioso');
         yield scene.spawn(mafioso.cast, 'Slow mafioso', slowFromRight);
-        yield* arriveAt(scene, fattyFight);
+        yield* scene.arriveAt(fattyFight);
         scene.pauseScrolling();
         yield scene.spawn(gorilla.cast, 'Gorilla beside the fatty');
         yield scene.spawn(fatty.cast, 'Fatty checkpoint guard');

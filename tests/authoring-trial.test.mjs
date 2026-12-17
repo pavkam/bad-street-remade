@@ -8,7 +8,7 @@ import { standardExit } from '../dist/actors/combat/locomotion.js';
 import { rolesOf } from '../dist/actors/cast.js';
 import { step } from '../dist/actors/shared/frames.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
-import { street } from '../dist/street.js';
+import { Street } from '../dist/streets/street.js';
 import { ActorKind } from '../dist/actors/kinds.js';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
@@ -69,7 +69,7 @@ const families = [...FAMILIES, CHARGER];
 
 const streets = [
   ...ORIGINAL_TEN,
-  street({
+  new Street({
     id: 11,
     nextId: 6,
     timeLimitSeconds: 60,

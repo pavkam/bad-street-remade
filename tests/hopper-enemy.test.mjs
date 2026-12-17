@@ -4,7 +4,7 @@ import { build } from 'esbuild';
 import { Impact, SpawnBehavior } from '../dist/actors/action.js';
 import { CombatantActor } from '../dist/actors/combatant.js';
 import { ProjectileActor } from '../dist/actors/projectile.js';
-import { street } from '../dist/street.js';
+import { Street } from '../dist/streets/street.js';
 import { actorPoses, FAMILIES } from '../dist/actors/families.js';
 import { rolesOf, sheetsOf } from '../dist/actors/cast.js';
 import { checkFamilies } from '../dist/actors/family-checks.js';
@@ -401,7 +401,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
   const cast = { entries: { right: HOPPER_SPAWN } };
   const streets = [
     ...ORIGINAL_TEN,
-    street({
+    new Street({
       id: 11,
       nextId: 6,
       timeLimitSeconds: 60,

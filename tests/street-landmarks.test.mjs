@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
-import { columnAt, panoramaLength } from '../dist/streets/encounter.js';
+import { Street } from '../dist/streets/street.js';
 
 // The world column each landmark was authored at before streets were written as percentages
 // (afterWorldColumn in the street files, as recorded in the encounter-schedules fixture).
@@ -114,7 +114,7 @@ const RECORDED_END_GATES = [116, 148, 174, 236, 223];
 
 test('a street is as long as its picture is wide', () => {
   assert.deepEqual(
-    ORIGINAL_TEN.map(({ panorama }) => panoramaLength(panorama)),
+    ORIGINAL_TEN.map(({ panorama }) => Street.panoramaLength(panorama)),
     LENGTHS,
   );
 });
@@ -124,12 +124,12 @@ test('every restart point and end gate resolves to its recorded world column', (
     const last = street.checkpoints[street.checkpoints.length - 1];
 
     assert.deepEqual(
-      street.checkpoints.map(({ at }) => columnAt(street, at ?? 0)),
+      street.checkpoints.map(({ at }) => street.columnAt(at ?? 0)),
       RECORDED_RESTART_COLUMNS[index % 5],
       `street ${street.id}`,
     );
     assert.equal(
-      columnAt(street, last.gate ?? 100),
+      street.columnAt(last.gate ?? 100),
       RECORDED_END_GATES[index % 5],
       `gate ${street.id}`,
     );
@@ -150,7 +150,7 @@ test('every landmark of every street resolves to its original world column', () 
     assert.equal(authored.length, recorded.length, `street ${name}: every landmark is authored`);
 
     for (const [position, [label, column]] of recorded.entries()) {
-      assert.equal(columnAt(street, Number(authored[position][2])), column, `${name}: ${label}`);
+      assert.equal(street.columnAt(Number(authored[position][2])), column, `${name}: ${label}`);
       checked++;
     }
   }

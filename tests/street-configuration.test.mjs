@@ -4,7 +4,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/components.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { scoreOf } from './adapters/session-probe.mjs';
-import { street as authored, streetById } from '../dist/streets/street.js';
+import { Street, streetById } from '../dist/streets/street.js';
 import { ORIGINAL_EGA_PALETTE, RGBI_RGB } from './adapters/ega-registers.mjs';
 
 test('street lookup returns authored definitions and preserves startup metadata', () => {
@@ -62,7 +62,8 @@ const timeLimits = [0, 160, 150, 150, 150, 150, 120, 130, 140, 150, 150];
 const successors = [1, 2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
 
 test('a street refuses a time limit the clock cannot count or the panel cannot show', () => {
-  const withLimit = (timeLimitSeconds) => () => authored({ ...ORIGINAL_TEN[0], timeLimitSeconds });
+  const withLimit = (timeLimitSeconds) => () =>
+    new Street({ ...ORIGINAL_TEN[0], timeLimitSeconds });
 
   for (const limit of [31, 95, 90, 999]) {
     assert.doesNotThrow(withLimit(limit), String(limit));
@@ -70,12 +71,13 @@ test('a street refuses a time limit the clock cannot count or the panel cannot s
 
   // Its last restart point takes 30 seconds off: nothing would be left to play in.
   assert.throws(withLimit(30), /leaves nothing of its 30/);
-  assert.doesNotThrow(() =>
-    authored({
-      ...ORIGINAL_TEN[0],
-      timeLimitSeconds: 1,
-      checkpoints: [ORIGINAL_TEN[0].checkpoints[0]],
-    }),
+  assert.doesNotThrow(
+    () =>
+      new Street({
+        ...ORIGINAL_TEN[0],
+        timeLimitSeconds: 1,
+        checkpoints: [ORIGINAL_TEN[0].checkpoints[0]],
+      }),
   );
 
   for (const limit of [0, -10, 90.5, 1000, Number.NaN]) {
@@ -90,7 +92,7 @@ function startClock(session) {
 
 test('a street of 95 seconds counts, takes its restart penalty and pays its bonus from whole seconds', () => {
   const [first] = ORIGINAL_TEN;
-  const streets = [{ ...first, timeLimitSeconds: 95 }];
+  const streets = [new Street({ ...first, timeLimitSeconds: 95 })];
   const { checkpoints } = first;
 
   assert.equal(checkpoints[1].timePenaltySeconds, 30);

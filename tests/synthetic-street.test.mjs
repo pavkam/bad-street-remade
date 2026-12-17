@@ -3,8 +3,7 @@ import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/actors/action.js';
-import { street } from '../dist/street.js';
-import { streetById } from '../dist/streets/street.js';
+import { Street, streetById } from '../dist/streets/street.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { GameComponents } from '../dist/components.js';
 import { granny } from '../dist/actors/granny.js';
@@ -28,7 +27,7 @@ function* playSyntheticStreet(scene) {
   scene.triggerEnemyTimeouts();
 }
 
-const syntheticStreet = street({
+const syntheticStreet = new Street({
   id: 11,
   nextId: 6,
   timeLimitSeconds: 90,
@@ -44,7 +43,7 @@ const syntheticStreet = street({
 
 const streets = [
   ...ORIGINAL_TEN.map((original) =>
-    original === tenthStreet ? { ...tenthStreet, nextId: 11 } : original,
+    original === tenthStreet ? new Street({ ...tenthStreet, nextId: 11 }) : original,
   ),
   syntheticStreet,
 ];
@@ -123,12 +122,12 @@ test('finishing street 10 enters the synthetic street, which loops to street 6',
 // the last stretch earns none. A restart point the street does not list opens as the opening does,
 // and the point it earns is counted from there (street 6 entered at a third point earns its second).
 const instantStretch = { *play() {} };
-const unlistedStreet = {
+const unlistedStreet = new Street({
   ...syntheticStreet,
   id: 12,
   checkpoints: [instantStretch, { ...instantStretch, at: 34.48, timePenaltySeconds: 30 }],
   unlistedRestartPoint: { timePenaltySeconds: 0 },
-};
+});
 
 for (const [checkpoint, earned] of [
   [0, 1],

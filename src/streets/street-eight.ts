@@ -4,14 +4,13 @@ import { karateGuy } from '../actors/karate-guy.js';
 import { mafioso } from '../actors/mafioso.js';
 import { scalper } from '../actors/scalper.js';
 import {
-  arriveAt,
   fromLeft,
   fromRight,
   marginFromRight,
   patrolling,
   repeatedFromRight,
-  street,
-} from '../street.js';
+} from '../actors/entry.js';
+import { Street } from './street.js';
 
 const bulldogAmbush = 31.61;
 const grannyAndRepeatedMafiosi = 37.36;
@@ -20,7 +19,7 @@ const repeatedMafioso = 68.97;
 const karatePairFight = 80.46;
 const karateTrio = 94.83;
 
-export const eighthStreet = street({
+export const eighthStreet = new Street({
   id: 8,
   nextId: 10,
   timeLimitSeconds: 140,
@@ -36,7 +35,7 @@ export const eighthStreet = street({
         yield scene.waitPast(bulldogAmbush);
         scene.triggerEnemyTimeouts(mafioso.cast, fromRight);
         yield scene.spawn(bulldog.cast, 'Bulldog ambush');
-        yield* arriveAt(scene, grannyAndRepeatedMafiosi);
+        yield* scene.arriveAt(grannyAndRepeatedMafiosi);
         yield scene.spawn(granny.cast, 'Granny', fromLeft);
         do {
           yield scene.spawn(mafioso.cast, 'Repeated mafioso wave', repeatedFromRight);

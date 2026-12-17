@@ -5,6 +5,7 @@ import { FAMILIES } from '../dist/enemy-testing.js';
 import { GameComponents } from '../dist/components.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { tenthStreet } from '../dist/streets/street-ten.js';
+import { Street } from '../dist/streets/street.js';
 import { lurkerStreet } from '../dist/examples/lurker/street.js';
 import {
   lurker,
@@ -19,7 +20,7 @@ import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.
 const families = [...FAMILIES, lurkers];
 const streets = [
   ...ORIGINAL_TEN.map((original) =>
-    original === tenthStreet ? { ...tenthStreet, nextId: 11 } : original,
+    original === tenthStreet ? new Street({ ...tenthStreet, nextId: 11 }) : original,
   ),
   lurkerStreet(lurker, 11, 1),
 ];

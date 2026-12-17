@@ -2,7 +2,7 @@
 
 This is a guided walk for a new contributor. It follows one frame of play from the clock to the pixels, then says where each kind of content lives. The vocabulary is:
 
-- A **street** is an authored place: its definition (with the scenery it draws), panorama and encounter script.
+- A **street** is an authored place, one `Street` (`src/streets/street.ts`): its parameters, panorama and encounter script.
 - A **stage** is a street being played: the session's active run through it.
 - An **encounter** is the script of a street: the generator that spawns enemies, waits for the player and opens checkpoints.
 

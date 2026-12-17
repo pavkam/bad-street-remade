@@ -1,5 +1,5 @@
 import { GameParameters } from '../parameters.js';
-import { restartAt, type Street } from './street.js';
+import type { Street } from './street.js';
 
 /**
  * The stage clock: whole seconds left, and the frames until the next second is up. One clock serves
@@ -13,7 +13,7 @@ export class StageClock {
 
   /** A stage starts: the clock holds the street's time limit less its restart point's penalty. */
   start(street: Street, checkpoint: number): void {
-    const restartPoint = restartAt(street, checkpoint);
+    const restartPoint = street.restartAt(checkpoint);
 
     if (restartPoint === undefined) {
       throw new RangeError(

@@ -4,14 +4,8 @@ import { granny } from '../actors/granny.js';
 import { mafioso } from '../actors/mafioso.js';
 import { motorcyclist } from '../actors/motorcyclist.js';
 import { scalper } from '../actors/scalper.js';
-import {
-  arriveAt,
-  fightCheckpointGuard,
-  fromRight,
-  marginFromRight,
-  repeatedFromRight,
-  street,
-} from '../street.js';
+import { fromRight, marginFromRight, repeatedFromRight } from '../actors/entry.js';
+import { Street } from './street.js';
 
 const basketBallerWave = 21.46;
 const motorcyclistFight = 40.34;
@@ -19,7 +13,7 @@ const motorcyclistWave = 42.49;
 const basketBallerFight = 73.82;
 const motorcyclistFinale = 93.56;
 
-export const tenthStreet = street({
+export const tenthStreet = new Street({
   id: 10,
   nextId: 6,
   timeLimitSeconds: 150,
@@ -32,13 +26,13 @@ export const tenthStreet = street({
       *play(scene) {
         yield scene.spawn(mafioso.cast, 'Opening mafioso', repeatedFromRight);
         yield scene.spawn(granny.cast, 'Opening granny', fromRight);
-        yield* arriveAt(scene, basketBallerWave);
+        yield* scene.arriveAt(basketBallerWave);
         yield scene.spawn(basketBaller.cast, 'Basket baller');
         do {
           yield scene.spawn(mafioso.cast, 'Margin mafioso wave', marginFromRight);
         } while (yield scene.repeatThrough(motorcyclistFight));
 
-        yield* fightCheckpointGuard(scene, motorcyclist.cast, {
+        yield* scene.fightCheckpointGuard(motorcyclist.cast, {
           guard: 'Checkpoint motorcyclist',
           cleared: 'Clear the motorcyclist',
         });
@@ -51,7 +45,7 @@ export const tenthStreet = street({
       at: 23.18,
       timePenaltySeconds: 30,
       *play(scene) {
-        yield* arriveAt(scene, motorcyclistWave);
+        yield* scene.arriveAt(motorcyclistWave);
         do {
           yield scene.spawn(motorcyclist.cast, 'Motorcyclist wave');
         } while (yield scene.repeatThrough(basketBallerFight));
