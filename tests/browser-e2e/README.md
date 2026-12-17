@@ -16,7 +16,7 @@ A test plays the page: Playwright seeds `Math.random` before the page loads, pau
 
 [game.spec.mjs](game.spec.mjs) goes through the splash, the title and the menu, plays stage 1 up to a scored strike, quits and restarts; and selects stages 2 and 3 in the menu, walks and attacks. The same moments without the arrow key and without Enter must look different. [panorama.spec.mjs](panorama.spec.mjs) reads the composited screenshot instead of the canvas while the street scrolls.
 
-What the game itself does against the original is checked in Node ([replays](../replays)). No test here reads [baseline.json](baseline.json): it holds what the first browser build showed, and the recorder of the original (`tools/reference/observations/`) compares the original's own title and splash with it.
+What the game itself does is checked in Node ([replays](../replays)). No test here reads [baseline.json](baseline.json): it holds what the first browser build showed.
 
 ## Web Audio
 

@@ -9,10 +9,9 @@ import {
   registeredTapes,
   renderMatrix,
 } from './replays/coverage-matrix.mjs';
-import { RECORDED_HALF } from './graphics.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
-const { records } = read('./replays/observations.json');
+const { tapes: baseline } = read('./replays/baseline.json');
 const random = read('./replays/random.json');
 const tapes = registeredTapes();
 
@@ -24,7 +23,7 @@ test('the checked-in coverage matrix is the one generated from the registry', ()
   );
 });
 
-test('every registered tape has a row, an original observation and a random tape', () => {
+test('every registered tape has a row, a baseline and a random tape', () => {
   const rows = renderMatrix();
 
   for (const tape of tapes) {
@@ -32,21 +31,15 @@ test('every registered tape has a row, an original observation and a random tape
     assert.ok(factsOf(tape).length > 0, `${tape.id} establishes no matrix fact`);
     assert.ok(random[tape.id], `${tape.id} has no random tape`);
 
-    assert.ok(
-      records[`${tape.id}/${RECORDED_HALF}`],
-      `${tape.id}/${RECORDED_HALF} has no observation`,
-    );
+    assert.ok(baseline[tape.id], `${tape.id} has no baseline`);
   }
 });
 
-test('no recorded observation or random tape lacks a registered tape', () => {
+test('no baseline or random tape lacks a registered tape', () => {
   const ids = new Set(tapes.map(({ id }) => id));
 
-  for (const key of Object.keys(records)) {
-    assert.ok(
-      ids.has(key.replace(/\/(cga|ega)$/, '')),
-      `observation ${key} has no registered tape`,
-    );
+  for (const id of Object.keys(baseline)) {
+    assert.ok(ids.has(id), `baseline ${id} has no registered tape`);
   }
 
   for (const id of Object.keys(random)) {
