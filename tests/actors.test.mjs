@@ -1,10 +1,10 @@
-import { beginAction } from '../dist/actors/action-cycle.js';
+import { beginAction } from '../dist/units/action-cycle.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../dist/game.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { MotionFrames } from '../dist/actors/facing.js';
-import { SpawnBehavior } from '../dist/actors/action.js';
+import { MotionFrames } from '../dist/units/facing.js';
+import { SpawnBehavior } from '../dist/units/action.js';
 import { framesPresented, isRunning } from './adapters/engine-views.mjs';
 
 function fixture(behavior = SpawnBehavior.Default) {

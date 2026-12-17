@@ -1,7 +1,7 @@
 import { Screen } from '../dist/rendering/screen.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PAGE_WIDTH, WORLD_WIDTH, worldCoordinate, wrapPage } from '../dist/actors/world.js';
+import { PAGE_WIDTH, WORLD_WIDTH, worldCoordinate, wrapPage } from '../dist/units/world.js';
 import { PREFILL_COLUMNS } from '../dist/rendering/camera.js';
 
 // The one bridge from world to picture: spaces, wraps, and the sprite anchor.

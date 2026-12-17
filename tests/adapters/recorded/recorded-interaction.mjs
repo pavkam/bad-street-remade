@@ -3,11 +3,11 @@
 // routines that write them, so the game keeps no such fields; the pins and recordings still hold
 // them, so this shadows them from the same results: after a hit test, the hurt extent the geometry
 // states; after a facing towards the partner, the comparison face() makes (a comparison origin
-// of 390 and a bearing of 66 world units, as actors/actor.ts).
-import { Actor } from '../../../dist/actors/actor.js';
-import { Geometry } from '../../../dist/actors/geometry.js';
-import { Facing } from '../../../dist/actors/facing.js';
-import { worldCoordinate } from '../../../dist/actors/world.js';
+// of 390 and a bearing of 66 world units, as units/actor.ts).
+import { Actor } from '../../../dist/units/actor.js';
+import { Geometry } from '../../../dist/units/geometry.js';
+import { Facing } from '../../../dist/units/facing.js';
+import { worldCoordinate } from '../../../dist/units/world.js';
 import { recordedInteraction } from './projected.mjs';
 
 const COMPARISON_ORIGIN = 390;

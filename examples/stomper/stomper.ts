@@ -1,10 +1,10 @@
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
-import type { ActorSequence } from 'badstr/actors/actor.js';
-import { CombatantActor } from 'badstr/actors/combatant.js';
-import { enemy } from 'badstr/actors/enemy.js';
-import { Impact } from 'badstr/actors/action.js';
-import { step } from 'badstr/actors/shared/frames.js';
+import type { ActorSequence } from 'badstr/units/actor.js';
+import { CombatantActor } from 'badstr/units/combatant.js';
+import { enemy } from 'badstr/units/enemy.js';
+import { Impact } from 'badstr/units/action.js';
+import { step } from 'badstr/units/shared/frames.js';
 import type { GameSound } from 'badstr/sounds/game-sound.js';
 import { jump } from 'badstr/sounds/jump.js';
 import { notes } from 'badstr/sounds/notation.js';

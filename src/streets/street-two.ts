@@ -1,7 +1,7 @@
-import { gorilla } from '../actors/gorilla.js';
-import { granny } from '../actors/granny.js';
-import { mafioso } from '../actors/mafioso.js';
-import { scalper } from '../actors/scalper.js';
+import { gorilla } from '../units/gorilla.js';
+import { granny } from '../units/granny.js';
+import { mafioso } from '../units/mafioso.js';
+import { scalper } from '../units/scalper.js';
 import {
   fromLeft,
   fromRight,
@@ -9,7 +9,7 @@ import {
   patrolFromRight,
   patrolling,
   rushFromRight,
-} from '../actors/entry.js';
+} from '../units/entry.js';
 import streetPicture from '../../assets/graphics/panoramas/street-2.png';
 import { Street } from './street.js';
 

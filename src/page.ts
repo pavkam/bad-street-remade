@@ -1,6 +1,6 @@
 // The page that hosts the game: its canvas, its keys, its clock and timers, and its sound. The page
 // (index.html) builds one and starts it; it builds a Game and feeds it keys and ticks.
-import type { ActorFamily } from './actors/families.js';
+import type { ActorFamily } from './units/families.js';
 import { BrowserOutput } from './audio/browser-output.js';
 import { Game, type GameEnvironment, GameExit } from './game.js';
 import { NAMED_KEYS } from './keyboard.js';

@@ -2,12 +2,12 @@ import { useMode } from './adapters/session-probe.mjs';
 import { projectedFromPixels } from './adapters/recorded/projected.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ActorSignal, SpawnBehavior } from '../dist/actors/action.js';
-import { InteractionId } from '../dist/actors/interactions.js';
+import { ActorSignal, SpawnBehavior } from '../dist/units/action.js';
+import { InteractionId } from '../dist/units/interactions.js';
 import { Game } from '../dist/game.js';
-import { ActorKind } from '../dist/actors/kinds.js';
+import { ActorKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { Facing } from '../dist/actors/facing.js';
+import { Facing } from '../dist/units/facing.js';
 
 // The scalper counts its encounters with the player in the same byte every actor uses for the slot
 // it is linked to (the original has one field). Any link written into a scalper therefore also

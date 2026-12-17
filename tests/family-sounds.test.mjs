@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FAMILIES } from '../dist/actors/families.js';
+import { FAMILIES } from '../dist/units/families.js';
 import { heldStrike } from '../dist/sounds/held-strike.js';
 import { jump } from '../dist/sounds/jump.js';
 import { knockdown } from '../dist/sounds/knockdown.js';

@@ -2,23 +2,23 @@ import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { build } from 'esbuild';
-import { Impact, SpawnBehavior } from '../dist/actors/action.js';
-import { CombatantActor } from '../dist/actors/combatant.js';
-import { ProjectileActor } from '../dist/actors/projectile.js';
+import { Impact, SpawnBehavior } from '../dist/units/action.js';
+import { CombatantActor } from '../dist/units/combatant.js';
+import { ProjectileActor } from '../dist/units/projectile.js';
 import { Street } from '../dist/streets/street.js';
 import {
   actorPoses,
   FAMILIES,
   pictureRecord,
   spritesWithPictures,
-} from '../dist/actors/families.js';
-import { rolesOf, sheetsOf } from '../dist/actors/cast.js';
-import { checkFamilies } from '../dist/actors/family-checks.js';
+} from '../dist/units/families.js';
+import { rolesOf, sheetsOf } from '../dist/units/cast.js';
+import { checkFamilies } from '../dist/units/family-checks.js';
 import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
-import { step } from '../dist/actors/shared/frames.js';
-import { poseSheet } from '../dist/actors/shared/pose-sheet.js';
-import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/actors/entry.js';
-import { ActorSize } from '../dist/actors/actor-size.js';
+import { step } from '../dist/units/shared/frames.js';
+import { poseSheet } from '../dist/units/shared/pose-sheet.js';
+import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/units/entry.js';
+import { ActorSize } from '../dist/units/actor-size.js';
 import { pictureFolder, readPictureFolder } from '../tools/build/picture-folder.mjs';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';

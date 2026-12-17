@@ -1,15 +1,15 @@
 import { CLOCK_DIGITS } from '../hud/layout.js';
 import { requiredNamed } from '../utils.js';
-import { ActorSize, isSize } from '../actors/actor-size.js';
-import type { ActorSpawner } from '../actors/spawner.js';
-import { ActorKind } from '../actors/kinds.js';
-import type { Slots } from '../actors/slots.js';
-import type { SlotMotion } from '../actors/motion.js';
+import { ActorSize, isSize } from '../units/actor-size.js';
+import type { ActorSpawner } from '../units/spawner.js';
+import { ActorKind } from '../units/kinds.js';
+import type { Slots } from '../units/slots.js';
+import type { SlotMotion } from '../units/motion.js';
 import type { Session } from '../session/index.js';
 import type { Camera } from '../rendering/camera.js';
-import type { Cast } from '../actors/cast.js';
-import { type ActorSpawn, castEntry, type EnemyCast, type EntrySide } from '../actors/entry.js';
-import { SpawnBehavior } from '../actors/action.js';
+import type { Cast } from '../units/cast.js';
+import { type ActorSpawn, castEntry, type EnemyCast, type EntrySide } from '../units/entry.js';
+import { SpawnBehavior } from '../units/action.js';
 import type { PanoramaPicture, StreetScenery } from '../rendering/panorama.js';
 import { Screen } from '../rendering/screen.js';
 

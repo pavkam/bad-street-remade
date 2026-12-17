@@ -9,7 +9,7 @@ export const inRoot = (path) => fileURLToPath(new URL(`../../${path}`, import.me
 
 /** The modules the build generates under dist/ and the page imports in place of the typed stubs. */
 export const GENERATED = {
-  spriteSizes: inRoot('dist/actors/shared/compiled-sprite-sizes.js'),
+  spriteSizes: inRoot('dist/units/shared/compiled-sprite-sizes.js'),
 };
 
 export const bundleOptions = {

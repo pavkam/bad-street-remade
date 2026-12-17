@@ -1,7 +1,7 @@
-import { bulldog } from '../actors/bulldog.js';
-import { granny } from '../actors/granny.js';
-import { karateGuy } from '../actors/karate-guy.js';
-import { mafioso } from '../actors/mafioso.js';
+import { bulldog } from '../units/bulldog.js';
+import { granny } from '../units/granny.js';
+import { karateGuy } from '../units/karate-guy.js';
+import { mafioso } from '../units/mafioso.js';
 import {
   fromLeft,
   fromRight,
@@ -9,7 +9,7 @@ import {
   repeatedFromRight,
   rushFromLeft,
   slowFromRight,
-} from '../actors/entry.js';
+} from '../units/entry.js';
 import streetPicture from '../../assets/graphics/panoramas/street-6.png';
 import { Street } from './street.js';
 

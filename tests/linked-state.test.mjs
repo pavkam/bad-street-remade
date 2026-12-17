@@ -5,7 +5,7 @@ import {
   hasLinkedAttackerMovedOn,
   isLinkedAttackerIdle,
   isLinkedAttackOver,
-} from '../dist/actors/action.js';
+} from '../dist/units/action.js';
 import { Game } from '../dist/game.js';
 
 // What a linked entity's state says to the actor that owns it, recorded from the byte compares the

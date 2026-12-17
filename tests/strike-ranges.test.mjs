@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { ActorKind } from '../dist/actors/kinds.js';
-import { actorPoses } from '../dist/actors/families.js';
+import { ActorKind } from '../dist/units/kinds.js';
+import { actorPoses } from '../dist/units/families.js';
 import test from 'node:test';
-import { Impact } from '../dist/actors/action.js';
-import { hit, interactionTable } from '../dist/actors/interactions.js';
+import { Impact } from '../dist/units/action.js';
+import { hit, interactionTable } from '../dist/units/interactions.js';
 import { Game } from '../dist/game.js';
 import { approachLands, spanOf, strikeWindow } from './adapters/strike-probe.mjs';
 

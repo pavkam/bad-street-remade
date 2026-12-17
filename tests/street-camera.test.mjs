@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { ORIGINAL_ARTWORK } from './adapters/original-artwork.mjs';
 import { setScrollGate } from './adapters/engine-views.mjs';
 import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
-import { ActorKind } from '../dist/actors/kinds.js';
+import { ActorKind } from '../dist/units/kinds.js';
 import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';

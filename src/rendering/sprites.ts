@@ -5,13 +5,13 @@ import {
   type Slot,
   SLOT_COUNT,
   type Slots,
-} from '../actors/slots.js';
-import { ActorSize, isSize } from '../actors/actor-size.js';
-import { Facing } from '../actors/facing.js';
-import { INITIAL_POSE } from '../actors/player/poses.js';
-import type { Pose } from '../actors/shared/pose-sheet.js';
-import { worldCoordinate, wrapPage } from '../actors/world.js';
-import type { ActorKind } from '../actors/kinds.js';
+} from '../units/slots.js';
+import { ActorSize, isSize } from '../units/actor-size.js';
+import { Facing } from '../units/facing.js';
+import { INITIAL_POSE } from '../units/player/poses.js';
+import type { Pose } from '../units/shared/pose-sheet.js';
+import { worldCoordinate, wrapPage } from '../units/world.js';
+import type { ActorKind } from '../units/kinds.js';
 import type { Bitmap } from '../rendering/drawing.js';
 import { drawSprite } from './drawing.js';
 import { type Layer, Screen, type View } from './screen.js';

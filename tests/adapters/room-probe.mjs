@@ -2,8 +2,8 @@
 // { size, place } where the size is one of ordinary, tall, wide, bubble, motorcyclist, prop, player and the
 // place (0 or 1) is set for ordinary and tall holders only.
 import { Game } from '../../dist/game.js';
-import { standingOf } from '../../dist/actors/actor-size.js';
-import { ActorKind } from '../../dist/actors/kinds.js';
+import { standingOf } from '../../dist/units/actor-size.js';
+import { ActorKind } from '../../dist/units/kinds.js';
 
 const ROLES = {
   ordinary: ActorKind.Mafioso,

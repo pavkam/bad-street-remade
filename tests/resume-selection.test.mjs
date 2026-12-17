@@ -2,9 +2,9 @@
 // timeout compare): the selection that interrupted it when a request did, otherwise the spawn's default.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { beginAction } from '../dist/actors/action-cycle.js';
+import { beginAction } from '../dist/units/action-cycle.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { ActorBeat } from '../dist/actors/actor-engine.js';
+import { ActorBeat } from '../dist/units/actor-engine.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 function mafioso() {

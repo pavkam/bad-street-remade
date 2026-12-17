@@ -1,4 +1,4 @@
-import type { ButtonSet } from '../actors/controls.js';
+import type { ButtonSet } from '../units/controls.js';
 import type { Player, PlayerName } from './player.js';
 
 export type { Player, PlayerName, Stage } from './player.js';

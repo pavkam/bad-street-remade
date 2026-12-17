@@ -2,9 +2,9 @@
 // interaction table; and a digest of the artwork variants, the spawn presets and the roles (the
 // recorded entity records). Serves game-numbering.json. The poses are in pose-tables.json.
 import { createHash } from 'node:crypto';
-import { FAMILIES } from '../../../dist/actors/families.js';
-import { rolesOf } from '../../../dist/actors/cast.js';
-import { InteractionId } from '../../../dist/actors/interactions.js';
+import { FAMILIES } from '../../../dist/units/families.js';
+import { rolesOf } from '../../../dist/units/cast.js';
+import { InteractionId } from '../../../dist/units/interactions.js';
 import { actorSpawns } from '../../adapters/shipped.mjs';
 import { impactNumber } from '../../adapters/recorded/event-numbers.mjs';
 import { RECORDED_INTERACTIONS } from '../../adapters/recorded/hit-numbers.mjs';

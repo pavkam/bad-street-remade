@@ -1,13 +1,13 @@
-import { ENTER_FROM_RIGHT } from '../dist/actors/entry.js';
+import { ENTER_FROM_RIGHT } from '../dist/units/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact } from '../dist/actors/action.js';
+import { Impact } from '../dist/units/action.js';
 import { ACTOR_CLASSES } from './adapters/shipped.mjs';
-import { FAMILIES } from '../dist/actors/families.js';
-import { checkFamilies } from '../dist/actors/family-checks.js';
+import { FAMILIES } from '../dist/units/families.js';
+import { checkFamilies } from '../dist/units/family-checks.js';
 import { Game } from '../dist/game.js';
-import { ActorKind } from '../dist/actors/kinds.js';
-import { ActorSize } from '../dist/actors/actor-size.js';
+import { ActorKind } from '../dist/units/kinds.js';
+import { ActorSize } from '../dist/units/actor-size.js';
 
 const spawn = (kind) => ({ role: kind, health: 1, entry: ENTER_FROM_RIGHT });
 const kindEntry = {

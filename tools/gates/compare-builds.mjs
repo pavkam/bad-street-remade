@@ -270,7 +270,7 @@ function motionStarter(motionRules) {
 const lastHeightPhases = new WeakMap();
 
 async function noteHeightPhases(here) {
-  const effect = await here('dist/actors/effect.js').catch(() => undefined);
+  const effect = await here('dist/units/effect.js').catch(() => undefined);
   const choose = effect?.EffectActor?.prototype.chooseRandomHeightPhase;
 
   if (choose === undefined) {
@@ -301,17 +301,17 @@ async function load(directory) {
     .catch(() => undefined);
   const [spawnPresets, action, streets, stage, components, motion, buttons] = await Promise.all([
     // An older build keeps its presets in a file of their own.
-    here('dist/entities/spawn-presets.js').catch(() => here('dist/actors/kinds.js')),
-    here('dist/actors/action.js'),
+    here('dist/entities/spawn-presets.js').catch(() => here('dist/units/kinds.js')),
+    here('dist/units/action.js'),
     here('dist/streets/original-streets.js').catch(() => ({})),
     here('tests/adapters/play-stage.mjs'),
     // The game's wiring moved into the page's module on 2026-12-17.
     here('dist/game.js').then((game) =>
       game.GameComponents || game.Game ? game : here('dist/components.js'),
     ),
-    here('dist/actors/facing.js').catch(() => here('dist/entities/motion-rules.js')),
+    here('dist/units/facing.js').catch(() => here('dist/entities/motion-rules.js')),
     // A build from before the buttons had a module has no set: it is handed the byte.
-    here('dist/actors/controls.js')
+    here('dist/units/controls.js')
       .catch(() => here('dist/keyboard.js'))
       .catch(() => here('dist/input/input.js'))
       .catch(() => here('dist/input/control-button.js'))

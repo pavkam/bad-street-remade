@@ -8,14 +8,14 @@ import {
   roleByte,
   SpawnPreset,
 } from '../../adapters/recorded/kind-numbers.mjs';
-import { ActorKind } from '../../../dist/actors/kinds.js';
+import { ActorKind } from '../../../dist/units/kinds.js';
 import {
   recordedCells,
   requestOf,
   variantAt,
   variantNumber,
 } from '../../adapters/recorded/recorded-variants.mjs';
-import { SIZE_MEASURES } from '../../../dist/actors/actor-size.js';
+import { SIZE_MEASURES } from '../../../dist/units/actor-size.js';
 import { edgeOwnerState, ownerCell } from './owner-cells.mjs';
 import { propDoubledLinesOf } from '../../adapters/session-probe.mjs';
 

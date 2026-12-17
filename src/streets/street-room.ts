@@ -5,8 +5,8 @@ import {
   SIZE_MEASURES,
   type Standing,
   standingOf,
-} from '../actors/actor-size.js';
-import type { Slot } from '../actors/slots.js';
+} from '../units/actor-size.js';
+import type { Slot } from '../units/slots.js';
 
 /** A request for room: a size, and the place to try first (the first place unless an actor goes back to its own). */
 export interface RoomRequest {

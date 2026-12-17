@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ActorBeat, ActorScript } from '../dist/actors/actor-engine.js';
-import { ActorKind } from '../dist/actors/kinds.js';
+import { ActorBeat, ActorScript } from '../dist/units/actor-engine.js';
+import { ActorKind } from '../dist/units/kinds.js';
 import { Encounter } from '../dist/streets/street.js';
 
 // The street's engine is its encounter: it runs the street's script, retries a blocked step and

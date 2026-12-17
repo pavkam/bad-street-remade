@@ -1,17 +1,17 @@
-import { bulldog } from '../actors/bulldog.js';
-import { fatty } from '../actors/fatty.js';
-import { gorilla } from '../actors/gorilla.js';
-import { granny } from '../actors/granny.js';
-import { karateGuy } from '../actors/karate-guy.js';
-import { mafioso } from '../actors/mafioso.js';
-import { scalper } from '../actors/scalper.js';
+import { bulldog } from '../units/bulldog.js';
+import { fatty } from '../units/fatty.js';
+import { gorilla } from '../units/gorilla.js';
+import { granny } from '../units/granny.js';
+import { karateGuy } from '../units/karate-guy.js';
+import { mafioso } from '../units/mafioso.js';
+import { scalper } from '../units/scalper.js';
 import {
   fromLeft,
   fromRight,
   marginFromRight,
   patrolling,
   repeatedFromRight,
-} from '../actors/entry.js';
+} from '../units/entry.js';
 import streetPicture from '../../assets/graphics/panoramas/street-9.png';
 import { Street } from './street.js';
 

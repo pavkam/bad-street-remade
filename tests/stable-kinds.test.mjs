@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ActorKind } from '../dist/actors/kinds.js';
+import { ActorKind } from '../dist/units/kinds.js';
 import {
   RECORDED_KINDS,
   RECORDED_PRESETS,

@@ -22,13 +22,13 @@ import {
 } from './recorded/recorded-selectors.mjs';
 import { recordedSelectorOf } from './recorded/recorded-poses.mjs';
 import { kindNumber, recordedNames, roleByte, SpawnPreset } from './recorded/kind-numbers.mjs';
-import { ActorKind } from '../../dist/actors/kinds.js';
-import { STRIDE } from '../../dist/actors/combat/locomotion.js';
-import * as attackMoves from '../../dist/actors/player/attacks.js';
-import * as movementMoves from '../../dist/actors/player/movement.js';
-import * as reactionMoves from '../../dist/actors/player/reactions.js';
+import { ActorKind } from '../../dist/units/kinds.js';
+import { STRIDE } from '../../dist/units/combat/locomotion.js';
+import * as attackMoves from '../../dist/units/player/attacks.js';
+import * as movementMoves from '../../dist/units/player/movement.js';
+import * as reactionMoves from '../../dist/units/player/reactions.js';
 import { Game } from '../../dist/game.js';
-import { Interruption } from '../../dist/actors/slots.js';
+import { Interruption } from '../../dist/units/slots.js';
 
 const RECORDED_SLOTS = {
   ...RECORDED_THROWN_SLOTS,
@@ -40,7 +40,7 @@ const MAX_YIELDS = 400;
 
 /**
  * The steps of the per-update action cycle that a behavior reaches through refresh() were once
- * methods of the actor and are now functions in actors/action-cycle.ts. They are not part of what a
+ * methods of the actor and are now functions in units/action-cycle.ts. They are not part of what a
  * behavior does, so a call to one is not recorded, whichever form it takes; what they write
  * (the facing, the direction and the last selection) is in each recorded step instead. The digests
  * are recorded with this rule on the code that still had the methods.

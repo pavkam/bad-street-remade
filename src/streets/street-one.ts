@@ -1,6 +1,6 @@
-import { bulldog } from '../actors/bulldog.js';
-import { granny } from '../actors/granny.js';
-import { mafioso } from '../actors/mafioso.js';
+import { bulldog } from '../units/bulldog.js';
+import { granny } from '../units/granny.js';
+import { mafioso } from '../units/mafioso.js';
 import {
   fromLeft,
   fromRight,
@@ -8,7 +8,7 @@ import {
   patrolFromRight,
   rushFromRight,
   slowFromRight,
-} from '../actors/entry.js';
+} from '../units/entry.js';
 import streetPicture from '../../assets/graphics/panoramas/street-1.png';
 import { Street } from './street.js';
 

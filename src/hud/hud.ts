@@ -1,7 +1,7 @@
 // The status panel at the top of the screen: its parts (the player panels, the leader's line, the
 // clock and the stamina gauges), the updates that span them, and the layer that draws them in order.
 import type { PlayerName, Session } from '../session/index.js';
-import type { Slots } from '../actors/slots.js';
+import type { Slots } from '../units/slots.js';
 import type { HighScoreTable } from '../lobby/high-scores.js';
 import { type Bitmap, fillLines, SCREEN_COLOURS } from '../rendering/drawing.js';
 import type { Font } from '../rendering/font.js';

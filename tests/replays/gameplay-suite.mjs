@@ -2,7 +2,7 @@ import { byteOfCompletion } from '../adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { ActorKind } from '../../dist/actors/kinds.js';
+import { ActorKind } from '../../dist/units/kinds.js';
 import { kindNumber, kindOfNumber } from '../adapters/recorded/kind-numbers.mjs';
 import { scoreOf } from '../adapters/session-probe.mjs';
 import { replay } from './controller.mjs';

@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FAMILIES } from '../dist/actors/families.js';
-import { rolesOf, spawnsOf } from '../dist/actors/cast.js';
-import { bulldog } from '../dist/actors/bulldog.js';
-import { fatty } from '../dist/actors/fatty.js';
-import { gorilla } from '../dist/actors/gorilla.js';
-import { karateGuy } from '../dist/actors/karate-guy.js';
-import { mafioso } from '../dist/actors/mafioso.js';
-import { motorcyclist } from '../dist/actors/motorcyclist.js';
-import { basketBaller } from '../dist/actors/basket-baller.js';
-import { SIZE_MEASURES } from '../dist/actors/actor-size.js';
+import { FAMILIES } from '../dist/units/families.js';
+import { rolesOf, spawnsOf } from '../dist/units/cast.js';
+import { bulldog } from '../dist/units/bulldog.js';
+import { fatty } from '../dist/units/fatty.js';
+import { gorilla } from '../dist/units/gorilla.js';
+import { karateGuy } from '../dist/units/karate-guy.js';
+import { mafioso } from '../dist/units/mafioso.js';
+import { motorcyclist } from '../dist/units/motorcyclist.js';
+import { basketBaller } from '../dist/units/basket-baller.js';
+import { SIZE_MEASURES } from '../dist/units/actor-size.js';
 import { checkStreetArtwork, checkStreetEntry } from '../tools/gates/artwork-check.mjs';
 import { SHIPPED_STREETS } from '../dist/game.js';
 

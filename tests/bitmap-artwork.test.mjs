@@ -1,4 +1,4 @@
-import { ActorKind } from '../dist/actors/kinds.js';
+import { ActorKind } from '../dist/units/kinds.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 
 import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/rendering/font.js';
 import { bitmapFile, fileBitmap, loadRuntimeArtwork } from './adapters/artwork.mjs';
-import { actorPoses, sharedSheets } from '../dist/actors/families.js';
+import { actorPoses, sharedSheets } from '../dist/units/families.js';
 import { RECORDED_SPRITE_FILES } from './adapters/recorded/pose-numbers.mjs';
 
 test('every pose that draws something has a picture of its own file', () => {

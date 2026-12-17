@@ -24,7 +24,7 @@ try {
   throw new Error('dist/ has no generated modules: run npm run build first');
 }
 
-const { spriteFiles } = await import('../../dist/actors/families.js');
+const { spriteFiles } = await import('../../dist/units/families.js');
 
 const pictureFolders = Object.fromEntries(
   folders.map((argument) => {

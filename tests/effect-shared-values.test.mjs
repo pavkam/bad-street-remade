@@ -4,7 +4,7 @@
 // pieces cannot be alive together, so a piece keeps its own vertical phase.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Facing } from '../dist/actors/facing.js';
+import { Facing } from '../dist/units/facing.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 

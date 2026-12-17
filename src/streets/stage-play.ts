@@ -1,7 +1,7 @@
 import type { Street } from './street.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import type { FlowStep, Game } from '../game.js';
-import { ActorKind } from '../actors/kinds.js';
+import { ActorKind } from '../units/kinds.js';
 import { knockdown } from '../sounds/knockdown.js';
 import { line, numberText, type ScreenLine } from '../rendering/font.js';
 import { STAGE_NUMBER_CELLS } from '../hud/player-panel.js';

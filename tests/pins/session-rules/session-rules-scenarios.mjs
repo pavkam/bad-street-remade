@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { trackCompletion } from '../../adapters/stage-completion.mjs';
 import { Game } from '../../../dist/game.js';
-import { ActorKind } from '../../../dist/actors/kinds.js';
+import { ActorKind } from '../../../dist/units/kinds.js';
 import {
   additionOf,
   boundaryResponseHeldOf,

@@ -8,7 +8,7 @@
 //   stage.update(80);                                     // plays 80 updates
 import { useMode } from './session-probe.mjs';
 import { Game } from '../../dist/game.js';
-import { SLOT_COUNT } from '../../dist/actors/slots.js';
+import { SLOT_COUNT } from '../../dist/units/slots.js';
 import { SpawnPreset } from './recorded/kind-numbers.mjs';
 
 /** The slot of the first player; enemies follow it, so a cast holds at most SLOT_COUNT - 1 of them. */

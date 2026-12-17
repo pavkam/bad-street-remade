@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { FAMILIES } from '../dist/actors/families.js';
+import { FAMILIES } from '../dist/units/families.js';
 import { Game } from '../dist/game.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { firstStreet } from '../dist/streets/street-one.js';

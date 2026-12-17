@@ -5,8 +5,8 @@
 // the crouched rider, the flying heart's blast the invisible projectile's blank. The game now gives each
 // family the pose it shows (same picture, same hurt box); the recordings and their pins still name the
 // pose the number reached, and the stand-in is not a pose of the recorded tables.
-import { actorPoses, sharedSheets } from '../../../dist/actors/families.js';
-import { ActorKind } from '../../../dist/actors/kinds.js';
+import { actorPoses, sharedSheets } from '../../../dist/units/families.js';
+import { ActorKind } from '../../../dist/units/kinds.js';
 import { RECORDED_POSE_ORDER } from './pose-order.mjs';
 
 const STAND_INS = {
