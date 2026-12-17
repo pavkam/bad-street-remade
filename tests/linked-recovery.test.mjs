@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/combat/impact.js';
-import { UnitBeat } from '../dist/units/unit-engine.js';
+import { UnitBeat } from '../dist/units/unit-script.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { HoldState } from '../dist/combat/hold.js';

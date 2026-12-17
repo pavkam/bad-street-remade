@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { beginAction } from '../dist/units/action-cycle.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { UnitBeat } from '../dist/units/unit-engine.js';
+import { UnitBeat } from '../dist/units/unit-script.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { Interruption } from '../dist/units/state.js';
 
