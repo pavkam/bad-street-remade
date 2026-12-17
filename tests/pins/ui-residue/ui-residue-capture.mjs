@@ -1,5 +1,4 @@
 import { withRecordedSound } from '../../adapters/recorded/recorded-sound.mjs';
-import { Screen } from '../../../dist/rendering/screen.js';
 import { deviceNamed, setRecordedDevice } from '../../adapters/recorded/recorded-menu.mjs';
 // Serves ui-residue.json and screen-text.json: the menu, HUD and card tiles as the original wrote them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
@@ -29,8 +28,12 @@ import {
   useMode,
 } from '../../adapters/session-probe.mjs';
 import { Game } from '../../../dist/game/game.js';
-import { highScoreTable, NAME_ENTRY_IDLE_POLLS } from '../../../dist/lobby/high-scores.js';
+import { NAME_ENTRY_IDLE_POLLS } from '../../../dist/lobby/high-score-screen.js';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
+import { CELLS_ACROSS } from '../../adapters/recorded/text-cells.mjs';
+
+/** Where the recorded table had its ranks, in cells. */
+const RANKS = { firstRow: 10, count: 10, column: 7 };
 
 // Records the audio priorities and cue playback, control decoding, player lifecycle numbers, the
 // high-score entry flow and the decoded artwork palettes, so their numeric operands can be named
@@ -194,9 +197,7 @@ async function highScores() {
           entryScoreOf({ score }),
           nameTilesOf(letters),
         ]),
-        (highScoreTable.firstRow + (entry?.rank ?? highScoreTable.ranks)) *
-          Screen.TEXT_GRID.columns +
-          highScoreTable.rankColumn,
+        (RANKS.firstRow + (entry?.rank ?? RANKS.count)) * CELLS_ACROSS + RANKS.column,
         entryTimeoutOf(entry),
         entry?.field.letters ?? 0,
         // The last key the original read: the one the entry took last, or the timeout it ran out on.

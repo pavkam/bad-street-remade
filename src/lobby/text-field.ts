@@ -1,5 +1,5 @@
 import { LEAVE_KEY } from '../game/keys.js';
-import { isTypedNameCharacter } from '../rendering/font.js';
+import { isTypedNameCharacter } from '../artwork/font-tiles.js';
 
 /** The key that erases the last typed character. */
 const ERASE_KEY = '\b';

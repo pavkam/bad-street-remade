@@ -1,4 +1,3 @@
-import { Screen } from '../../../dist/rendering/screen.js';
 import { showStageCard } from '../../../dist/streets/stage-play.js';
 // Drives the status panel through its calls and records, after each, what it shows (its values,
 // the Hud's parts) and the digest of its rows of the composed picture. Serves hud-panel-values.json and
@@ -26,8 +25,12 @@ import {
   useMode,
 } from '../../adapters/session-probe.mjs';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
-import { colourOf } from '../../../dist/rendering/drawing.js';
+import { colourOf } from '../../../dist/rendering/colour.js';
 import { recordedNumber } from '../../adapters/recorded/game-colours.mjs';
+import { inCells } from '../../adapters/recorded/text-cells.mjs';
+
+/** The lines of the picture the recorded panel covers. */
+const PANEL_LINES = 24;
 
 /** The most segments a stamina gauge shows; a stamina above it shows the last one it held. */
 const MOST = 10;
@@ -63,13 +66,9 @@ export function captureHudPanel() {
   const pictures = {};
   const note = (label, result) => {
     values.push([label, shownBy(hud), result ?? null]);
-    screen.draw();
+    screen.compose();
     pictures[label] = createHash('sha256')
-      .update(
-        standInNumbers(
-          screen.picture.pixels.subarray(0, Screen.PANEL_ROWS * Screen.CELL * screen.picture.width),
-        ),
-      )
+      .update(standInNumbers(screen.picture.pixels.subarray(0, PANEL_LINES * screen.picture.width)))
       .digest('hex');
   };
 
@@ -228,12 +227,14 @@ export function captureStageLabels() {
           number,
           drawn,
           shownBy(game.hud),
-          screenText.lines.map(({ column, row, text, colour }) => [
-            column,
-            row,
-            text,
-            recordedNumber(colourOf(colour)),
-          ]),
+          screenText.lines
+            .map(inCells)
+            .map(({ column, row, text, colour }) => [
+              column,
+              row,
+              text,
+              recordedNumber(colourOf(colour)),
+            ]),
         ]);
       }
     }
@@ -284,12 +285,9 @@ export function captureOpponentPanel() {
 /** What the panel shows and what text the screen shows. */
 const screenOf = (game) => [
   shownBy(game.hud),
-  game.screenText.lines.map(({ column, row, text, colour }) => [
-    column,
-    row,
-    text,
-    recordedNumber(colourOf(colour)),
-  ]),
+  game.screenText.lines
+    .map(inCells)
+    .map(({ column, row, text, colour }) => [column, row, text, recordedNumber(colourOf(colour))]),
 ];
 
 export async function captureHighScoreScreen() {

@@ -1,8 +1,8 @@
 // What the game asks of its host and tells it, and what it is built from. The game itself is `Game` (game.ts).
 import type { SoundOutput } from '../audio/index.js';
 import type { Keyboard } from '../keyboard/index.js';
-import type { GameArtwork } from '../rendering/artwork.js';
-import type { Bitmap } from '../rendering/drawing.js';
+import type { GameArtwork } from '../artwork/index.js';
+import type { Picture } from '../rendering/index.js';
 import type { Street } from '../streets/street.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
@@ -52,7 +52,7 @@ export interface GameEnvironment extends Omit<GameOptions, 'artwork'> {
   speaker: SoundOutput;
   keyboard: Keyboard;
   /** Show a picture. */
-  present(picture: Bitmap): void;
+  present(picture: Picture): void;
   yieldInput(): Promise<void>;
   waitMilliseconds(milliseconds: number): Promise<void>;
   /** Called at each point of the game's loop named by `GameBoundary`; tests watch and steer the run through it. */

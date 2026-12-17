@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Panorama } from '../dist/rendering/panorama.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { entryState } from './replays/scenarios.mjs';
@@ -33,7 +32,7 @@ for (const level of [1, 6]) {
             index % width === firstColumn * COLUMN ? EDGE : STREET,
           );
 
-          scenery.entry = { firstColumn, panorama: new Panorama(width, height, pixels) };
+          scenery.entry = { firstColumn, panorama: { width, height, pixels } };
         } else if (boundary === 'frame.after' && scenery.entry) {
           frames++;
 

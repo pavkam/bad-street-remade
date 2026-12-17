@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { rowsWithSpare } from '../adapters/spare-row.mjs';
-import { BUNDLED_ARTWORK } from '../../dist/rendering/artwork.js';
+import { BUNDLED_ARTWORK } from '../../dist/artwork/bundled-artwork.js';
 import { Game } from '../../dist/game/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { replayClock } from './clock.mjs';

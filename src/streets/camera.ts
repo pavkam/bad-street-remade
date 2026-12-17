@@ -1,9 +1,14 @@
-import { Screen } from './screen.js';
+import type { Area } from '../rendering/index.js';
 import { PAGE_WIDTH } from '../units/world.js';
-import type { ScrollGate } from '../streets/street.js';
+import type { ScrollGate } from './index.js';
 
-/** How far a shake moves the layers that shake: this many lines down. */
-export const SHAKE_ROWS = 4;
+/** How far a shake moves the street and the units down, in world units. */
+const SHAKE_UNITS = 4;
+
+/** World units across one street column: the camera moves along the street in whole columns. */
+export const STREET_COLUMN_UNITS = 8;
+/** How much of the street is seen below the status panel, from its top to its foot, in world units. */
+export const STREET_HEIGHT = 168;
 
 /*
  * Where the camera follows the player. Each speed starts at one x and stops a little below it, so
@@ -31,40 +36,34 @@ const Follow = { Still: 0, Walk: 1, Run: 2 } as const;
 type FollowSpeed = (typeof Follow)[keyof typeof Follow];
 
 /**
- * The screen's one camera: where the street is scrolled to and how it moves along it (following the
+ * The camera on the street: where the street is scrolled to and how it moves along it (following the
  * player under the street's scroll gate), and the shake. World columns include the 40-column entry
  * prefill. Steps and phases are measured in world units. The follow and gate rules stay here, beside
  * the position they move: the street's script waits on `hasPassedColumn`.
  */
 export class Camera {
-  /** How far the camera is shaken down: 0, or `SHAKE_ROWS` while a shake is shown. */
-  shakeRows = 0;
+  /** Whether the picture is shaken now. */
+  shaken = false;
   worldColumn = 0;
-  /** The column the picture was last composed at. */
-  private pictureColumn = 0;
   /** How far the camera moves this update: nothing, or one whole street column. */
   stepUnits = 0;
   private phaseUnits = 0;
   follow: FollowSpeed = Follow.Still;
 
   /**
-   * Whether the camera has moved right since the picture was last composed, which scrolls the
-   * picture. A jump back (a new street, a restart) is not a scroll.
+   * The part of the street that is seen, in world units from its upper left corner. It moves by whole
+   * columns; the units move by the steps between them too.
    */
-  takeScroll(): boolean {
-    const scrolled = this.worldColumn > this.pictureColumn;
-
-    this.pictureColumn = this.worldColumn;
-
-    return scrolled;
+  get view(): Area {
+    return {
+      left: (this.worldColumn - PREFILL_COLUMNS) * STREET_COLUMN_UNITS,
+      top: this.shaken ? -SHAKE_UNITS : 0,
+      width: PREFILL_COLUMNS * STREET_COLUMN_UNITS,
+      height: STREET_HEIGHT,
+    };
   }
 
-  /** Passive scenery crops on whole columns. Partial steps still move the units and their clipping phase. */
-  get viewportLeftUnits(): number {
-    return (this.worldColumn - PREFILL_COLUMNS) * Screen.STREET_COLUMN_UNITS;
-  }
-
-  resetViewport(phaseUnits = Screen.STREET_COLUMN_UNITS - 1): void {
+  resetViewport(phaseUnits = STREET_COLUMN_UNITS - 1): void {
     this.worldColumn = 0;
     this.stepUnits = 0;
     this.phaseUnits = phaseUnits;
@@ -78,7 +77,7 @@ export class Camera {
 
   beginPrefill(entryColumn: number): number {
     this.worldColumn = entryColumn;
-    this.stepUnits = Screen.STREET_COLUMN_UNITS;
+    this.stepUnits = STREET_COLUMN_UNITS;
 
     return entryColumn + PREFILL_COLUMNS;
   }
@@ -111,8 +110,7 @@ export class Camera {
 
     // A camera that follows alternates a full column and rest, whether it walks or runs (the game's
     // step is always nothing or one column).
-    this.stepUnits =
-      this.follow !== Follow.Still && this.stepUnits === 0 ? Screen.STREET_COLUMN_UNITS : 0;
+    this.stepUnits = this.follow !== Follow.Still && this.stepUnits === 0 ? STREET_COLUMN_UNITS : 0;
   }
 
   advance(gate: ScrollGate): number {
@@ -125,7 +123,7 @@ export class Camera {
     const nextPhase = this.phaseUnits - distance;
     const crossedColumn = nextPhase < 0;
 
-    this.phaseUnits = crossedColumn ? nextPhase + Screen.STREET_COLUMN_UNITS : nextPhase;
+    this.phaseUnits = crossedColumn ? nextPhase + STREET_COLUMN_UNITS : nextPhase;
 
     if (crossedColumn) {
       this.worldColumn++;

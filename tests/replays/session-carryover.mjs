@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { BUNDLED_ARTWORK } from '../../dist/rendering/artwork.js';
+import { BUNDLED_ARTWORK } from '../../dist/artwork/bundled-artwork.js';
 import { Game } from '../../dist/game/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { displayedDigitsOf, recordedSessionOf } from '../adapters/session-probe.mjs';

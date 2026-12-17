@@ -1,17 +1,10 @@
 // The clock in the middle of the status panel: the seconds left, held while a street scrolls in,
 // and the low-time warning that flashes its digits.
 import type { Session } from '../session/index.js';
-import { numberText } from '../rendering/font.js';
-import { SCREEN_COLOURS } from '../rendering/drawing.js';
-import { CLOCK_DIGITS, GAUGE_COLUMN, labelBeforeGauge, TURN_ROW } from './layout.js';
-import { PanelLayer, type PanelLook, type PanelPainter } from './panel-painter.js';
-
-/** The clock's digits and the word before them. */
-export const CLOCK_PLACE = {
-  label: labelBeforeGauge('TIME', TURN_ROW),
-  at: { column: GAUGE_COLUMN, row: TURN_ROW },
-  digits: CLOCK_DIGITS,
-} as const;
+import { SCREEN_COLOURS } from '../artwork/colours.js';
+import { CLOCK_DIGITS, GAUGES, LINES } from './layout.js';
+import { numberText } from './number-text.js';
+import type { PanelPainter } from './panel-painter.js';
 
 /** The clock flashes below this many seconds. */
 const LOW_TIME_SECONDS = 10;
@@ -23,7 +16,8 @@ interface ClockReading {
   readonly dark: boolean;
 }
 
-export class HudClock extends PanelLayer {
+/** The clock, as the panel shows it. */
+export class HudClock {
   /** Whether the word TIME is on the panel: from the panel's first build. */
   labelled = false;
   /** The seconds on the digits; undefined while they are blank (before the first write). */
@@ -44,10 +38,7 @@ export class HudClock extends PanelLayer {
 
   constructor(
     private readonly game: { readonly session: Pick<Session, 'isDemo' | 'secondsRemaining'> },
-    look: PanelLook,
-  ) {
-    super(look);
-  }
+  ) {}
 
   /** The panel is rebuilt: the word is on it, the digits are blank and lit. */
   reset(): void {
@@ -106,17 +97,17 @@ export class HudClock extends PanelLayer {
     this.dark = !this.dark;
   }
 
-  protected paint(painter: PanelPainter): void {
-    const colours = SCREEN_COLOURS;
+  paint(painter: PanelPainter): void {
+    const { text, ground, highlight } = SCREEN_COLOURS;
 
     if (this.labelled) {
-      painter.text(CLOCK_PLACE.label.at, CLOCK_PLACE.label.text, colours.text);
+      painter.text('TIME', { x: GAUGES.labelsEnd, top: LINES.turn, align: 'right', colour: text });
     }
 
-    painter.text(
-      CLOCK_PLACE.at,
-      this.text(),
-      this.reading().dark ? colours.ground : colours.highlight,
-    );
+    painter.text(this.text(), {
+      x: GAUGES.left,
+      top: LINES.turn,
+      colour: this.reading().dark ? ground : highlight,
+    });
   }
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../dist/game/game.js';
 import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
-import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
+import { BUNDLED_ARTWORK } from '../dist/artwork/bundled-artwork.js';
 import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mjs';
 import { trackHitResponse } from './adapters/recorded/dos-hit-response.mjs';
 import { replayClock } from './replays/clock.mjs';
@@ -122,7 +122,7 @@ test('a shake shows the street four rows lower under the panel for one frame, th
   );
   const { scenery, response, screen } = game;
 
-  scenery.enter(SHIPPED_PICTURES.get('street-1'), 0, screen.picture);
+  scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);
   await game.renderFrame();
   const still = shown.at(-1);
   const { width } = screen.picture;

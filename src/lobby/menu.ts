@@ -1,8 +1,7 @@
-import { Screen } from '../rendering/screen.js';
 import type { Game } from '../game/game.js';
 import type { Session } from '../session/index.js';
-import { line, type ScreenLine, textWidth } from '../rendering/font.js';
-import { SCREEN_COLOURS } from '../rendering/drawing.js';
+import { SCREEN_COLOURS } from '../artwork/colours.js';
+import { type ScreenLine, TEXT_HEIGHT } from './text-screen.js';
 
 /** After this many frames without a key the demo starts. */
 export const IDLE_FRAMES_BEFORE_DEMO = 160;
@@ -27,48 +26,38 @@ function menuKey(option: MenuOptionName): string {
   return String(MENU_OPTIONS_IN_ORDER.indexOf(option) + 1);
 }
 
-/** The menu's options are stacked, two rows apart, from row 10, numbered in `MENU_OPTIONS_IN_ORDER`. */
-const MENU_OPTIONS = { firstRow: 10, rowStep: 2, keyColumn: 13, labelColumn: 17 } as const;
+/** Where the options stand, in percents of the screen: one under the other, numbered in `MENU_OPTIONS_IN_ORDER`. */
+const MENU_OPTIONS = { top: 40, step: 8, keys: 32.5, labels: 42.5 } as const;
 
 /** An option is its number and its label. */
 function menuOption(name: MenuOptionName, label: string): ScreenLine[] {
-  const row = MENU_OPTIONS.firstRow + MENU_OPTIONS_IN_ORDER.indexOf(name) * MENU_OPTIONS.rowStep;
+  const top = MENU_OPTIONS.top + MENU_OPTIONS_IN_ORDER.indexOf(name) * MENU_OPTIONS.step;
 
   return [
-    line(MENU_OPTIONS.keyColumn, row, menuKey(name)),
-    line(MENU_OPTIONS.labelColumn, row, label),
+    { x: MENU_OPTIONS.keys, top, text: menuKey(name) },
+    { x: MENU_OPTIONS.labels, top, text: label },
   ];
 }
 
-/** Credits list each role, right-aligned to one column, beside its names, which share a second. */
-const CREDITS = { firstRow: 19, roleEndColumn: 15, nameColumn: 17 } as const;
+/** The credits, in percents of the screen: a role ends at one place, the names beside it begin at another. */
+const CREDITS = { top: 76, rolesEnd: 37.5, names: 42.5 } as const;
 
 function credits(
   roles: readonly (readonly [role: string, names: readonly string[]])[],
 ): ScreenLine[] {
-  let row: number = CREDITS.firstRow;
+  let top: number = CREDITS.top;
 
   return roles.flatMap(([role, names]) => {
-    const block = [
-      line(CREDITS.roleEndColumn - textWidth(role), row, role),
-      ...names.map((name, index) => line(CREDITS.nameColumn, row + index, name)),
+    const block: ScreenLine[] = [
+      { x: CREDITS.rolesEnd, top, text: role, align: 'right' },
+      ...names.map((text, index) => ({ x: CREDITS.names, top: top + index * TEXT_HEIGHT, text })),
     ];
 
-    row += names.length;
+    top += names.length * TEXT_HEIGHT;
 
     return block;
   });
 }
-
-/** The footer fills the bottom rows, each Screen.centred. */
-function footer(...texts: string[]): ScreenLine[] {
-  const firstRow = Screen.TEXT_GRID.rows - texts.length;
-
-  return texts.map((text, index) => line(Screen.centred(textWidth(text)), firstRow + index, text));
-}
-
-/** Where the menu's title starts: one cell left of centre, authored by column. */
-const MENU_TITLE = { column: 10, row: 5 } as const;
 
 /** What the menu shows as chosen: the street and the number of players. */
 interface MenuChoices {
@@ -80,7 +69,7 @@ interface MenuChoices {
 export function menu({ street, players }: MenuChoices): ScreenLine[] {
   return [
     // Exception: the title is white where the rest is yellow.
-    line(MENU_TITLE.column, MENU_TITLE.row, 'BAD STREET BRAWLER', SCREEN_COLOURS.highlight),
+    { x: 25, top: 20, text: 'BAD STREET BRAWLER', colour: SCREEN_COLOURS.highlight },
     ...menuOption('stage', `STAGE ${String(street)}`),
     ...menuOption('players', `${String(players)} PLAYER${players === 1 ? '' : 'S'}`),
     ...menuOption('start', 'START'),
@@ -88,7 +77,8 @@ export function menu({ street, players }: MenuChoices): ScreenLine[] {
       ['PROGRAM', ['ANDREW DAVIE', 'DAVID PENTECOST']],
       ['ART', ['RUSSEL COMTE']],
     ]),
-    ...footer('COPYRIGHT ©1987 BEAM SOFTWARE', 'ALL RIGHTS RESERVED'),
+    { x: 12.5, top: 92, text: 'COPYRIGHT ©1987 BEAM SOFTWARE' },
+    { x: 27.5, top: 96, text: 'ALL RIGHTS RESERVED' },
   ];
 }
 
@@ -149,10 +139,7 @@ export class TitleMenu {
 
     this.idleFrames = 0;
     state.screenText.clear();
-    state.screenText.show(
-      menu({ street: this.street, players: this.players }),
-      SCREEN_COLOURS.text,
-    );
+    state.screenText.show(menu({ street: this.street, players: this.players }));
   }
 
   /** The keys of the first two options change the street or the player count; true when `key` did. */

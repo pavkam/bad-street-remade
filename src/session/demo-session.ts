@@ -1,7 +1,7 @@
 import type { Button } from '../keyboard/index.js';
 import type { DemoPlayer } from './demo-player.js';
 import type { SessionOptions } from './index.js';
-import { BaseSession } from './session.js';
+import { BaseSession } from './base-session.js';
 
 /**
  * The demo ends after this many polls (the same number as the menu's `IDLE_FRAMES_BEFORE_DEMO`: the

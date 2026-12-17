@@ -5,7 +5,8 @@
  * keys 3 and 4 and its two lines. Everything else of the menu is the game's own, and so compared.
  */
 const DEVICES = ['keyboard', 'joystick'];
-const OPTION_ROWS = 2;
+/** From one option to the next, in percents of the screen. */
+const OPTION_STEP = 8;
 /** The key of START in the game's own menu. */
 const START_KEY = '3';
 /** What the recorded 3 reads as: a key no other part of the game has. */
@@ -30,8 +31,8 @@ export function recordedMenuLines(lines, device) {
     ...lines.slice(0, start - 1),
     { ...key, text: '3' },
     { ...label, text: device.toUpperCase() },
-    { ...key, row: key.row + OPTION_ROWS, text: '4' },
-    { ...label, row: label.row + OPTION_ROWS },
+    { ...key, top: key.top + OPTION_STEP, text: '4' },
+    { ...label, top: label.top + OPTION_STEP },
     ...lines.slice(start + 1),
   ];
 }
@@ -67,8 +68,7 @@ export function withRecordedMenu(game) {
     beginScreen: () => components.beginScreen(),
     screenText: {
       clear: () => screenText.clear(),
-      show: (lines, colour) =>
-        screenText.show(recordedMenuLines(lines, recordedDevice(game)), colour),
+      show: (lines) => screenText.show(recordedMenuLines(lines, recordedDevice(game))),
     },
   };
 

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
+import { BUNDLED_ARTWORK } from '../dist/artwork/bundled-artwork.js';
 import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';

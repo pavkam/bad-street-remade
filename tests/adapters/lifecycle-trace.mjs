@@ -4,7 +4,7 @@
 // implements them is reorganised; a script is named by the order it was first seen in.
 import { UnitScript } from '../../dist/units/unit-script.js';
 import { UnitKind } from '../../dist/units/kinds.js';
-import { Encounter } from '../../dist/streets/street.js';
+import { Encounter } from '../../dist/streets/encounter.js';
 import { recordedEntity } from './recorded/recorded-entity.mjs';
 
 /** The names the pin recorded for actor methods that have since been renamed. */

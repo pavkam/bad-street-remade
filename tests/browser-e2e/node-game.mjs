@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { decodePicture } from '../../dist/rendering/presenter.js';
+import { decodePicture } from '../../dist/rendering/browser-presenter.js';
 import { Game } from '../../dist/game/game.js';
-import { BUNDLED_ARTWORK } from '../../dist/rendering/artwork.js';
+import { BUNDLED_ARTWORK } from '../../dist/artwork/bundled-artwork.js';
 import { impact } from '../../dist/sounds/impact.js';
 import { testHost } from '../../dist/testing/test-host.js';
 import { seededRandom } from './seeded-random.mjs';

@@ -1,8 +1,7 @@
 import { originalStreetPictures, withDuskNames } from './original-artwork.mjs';
-import { colourOf, HOLE } from '../../dist/rendering/drawing.js';
-import { Panorama } from '../../dist/rendering/panorama.js';
+import { colourOf, HOLE } from '../../dist/rendering/colour.js';
 import { RECORDED_COLOURS } from './recorded/game-colours.mjs';
-import { BUNDLED_ARTWORK } from '../../dist/rendering/artwork.js';
+import { BUNDLED_ARTWORK } from '../../dist/artwork/bundled-artwork.js';
 
 // Artwork for the tests of the drawing: every shipped picture's name and size, with pixels made up here.
 // A repaint of the game's pictures therefore leaves those tests alone. Neighbouring pixels differ, so a
@@ -74,16 +73,20 @@ const standIns = (family, pictures, pixelOf) =>
 /**
  * The street pictures, made up: each street's opening, and each restart point that looks different
  * as that opening with a made-up patch over the rectangle the original redrew (so these pictures stay
- * what the pinned frames were taken with). `PanoramaClass` is the class of the build that draws them.
+ * what the pinned frames were taken with). `PanoramaClass` is the class an older build draws them with;
+ * today a street's picture is a picture like any other.
  */
-export function panoramaStandIns(PanoramaClass = Panorama) {
+export function panoramaStandIns(PanoramaClass) {
+  const panorama = (width, height, pixels) =>
+    PanoramaClass ? new PanoramaClass(width, height, pixels) : { width, height, pixels };
+
   return withDuskNames(
     new Map(
       originalStreetPictures().flatMap(({ name, opening, patches }) => {
         const { width, height, pixels } = standIn(`street/${name}`, opening);
 
         return [
-          [name, new PanoramaClass(width, height, pixels)],
+          [name, panorama(width, height, pixels)],
           ...patches.map(({ entry, x, y, width: w, height: h }) => {
             const patch = standIn(`street/${name}/${entry}`, { width: w, height: h });
             const composed = Uint32Array.from(pixels);
@@ -92,7 +95,7 @@ export function panoramaStandIns(PanoramaClass = Panorama) {
               composed.set(patch.pixels.subarray(row * w, (row + 1) * w), (y + row) * width + x);
             }
 
-            return [`${name}-${entry}`, new PanoramaClass(width, height, composed)];
+            return [`${name}-${entry}`, panorama(width, height, composed)];
           }),
         ];
       }),

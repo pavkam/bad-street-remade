@@ -1,9 +1,9 @@
 // Lists the pose-name keyed sprites in the global image numbering the pinned fixtures (actor-poses, asset-allocation) use.
 import { readFileSync } from 'node:fs';
 import { RECORDED_SPRITE_FILES } from './recorded/pose-numbers.mjs';
-import { BUNDLED_ARTWORK } from '../../dist/rendering/artwork.js';
+import { BUNDLED_ARTWORK } from '../../dist/artwork/bundled-artwork.js';
 import { decodeIndexedPng } from '../../tools/build/indexed-png.mjs';
-import { bitmapOf } from '../../dist/rendering/drawing.js';
+import { bitmapOf } from '../../dist/artwork/pictures.js';
 
 /** The 1 x 1 picture the recordings gave every pose that draws nothing; the game has none. */
 const RECORDED_BLANK = 'blank';
