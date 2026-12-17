@@ -73,7 +73,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     stages,
     /StageStep|legacy|stageScriptCursor|savedReturn|progressSnapshot|Bytecode/,
   );
-  assert.ok(inputs.includes('src/scripting.ts'));
+  assert.ok(inputs.includes('src/actors/actor-engine.ts'));
   assert.ok(inputs.includes('src/actors/player/player.ts'));
 
   for (const name of [
@@ -116,7 +116,7 @@ test('production functions and browser dependencies contain no CPU execution sca
   }
 
   assert.doesNotMatch(
-    readFileSync('src/scripting.ts', 'utf8'),
+    readFileSync('src/actors/actor-engine.ts', 'utf8'),
     /ScriptResponse|ScriptDecision|currentStep/,
   );
   assert.doesNotMatch(

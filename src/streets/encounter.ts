@@ -8,8 +8,22 @@ import type { StreetCamera } from './street-camera.js';
 import type { Cast } from '../actors/cast.js';
 import { type ActorSpawn, castEntry, type EnemyCast, type EntrySide } from '../actors/entry.js';
 import { SpawnBehavior } from '../actors/action.js';
-import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 import type { ScrollGate, Street } from './street.js';
+
+/** A method has already performed its work before its generator yields this scheduling signal. */
+export enum StreetSignal {
+  /** Carry on in the same update. */
+  Continue,
+  /** Carry on in the next update. */
+  Pause,
+  /** A step is blocked: try it again next update, and carry on once it succeeds. */
+  Wait,
+}
+
+/** A street's script: what a wave reply (`Reply`) may answer. */
+export type StreetSequence<Reply = void> = Generator<StreetSignal, void, Reply | undefined>;
+
+type EncounterStatus = 'ready' | 'running' | 'waiting' | 'yielded' | 'finished' | 'cancelled';
 
 export type EncounterScene = Pick<
   Encounter,
@@ -75,9 +89,19 @@ export interface EncounterContext {
   readonly spawns: Cast['spawns'];
 }
 
-/** Owns encounter execution. Actor allocation, drawing and audio remain in the verified engine. */
-export class Encounter extends Script<boolean> {
+/**
+ * Owns encounter execution and is the host of the street's script: it runs the generator the street's
+ * stretches make, a step at a time. Actor allocation, drawing and audio remain in the verified engine.
+ * It is cancelled only between updates, by the stage director.
+ */
+export class Encounter {
   readonly encounter: EncounterState;
+  private sequence: StreetSequence<boolean> | undefined;
+  /** The blocked step, tried again before the script goes on. */
+  private pendingWork: (() => StreetSignal) | undefined;
+  /** What a wave reply (`respond`) answers to the next step of the script. */
+  private reply: boolean | undefined;
+  private statusValue: EncounterStatus = 'ready';
 
   /** Plays `street` from its restart point number `firstCheckpoint`. */
   constructor(
@@ -85,12 +109,15 @@ export class Encounter extends Script<boolean> {
     readonly street: Street,
     private readonly firstCheckpoint: number,
   ) {
-    super();
     this.encounter = new EncounterState();
   }
 
+  get status(): EncounterStatus {
+    return this.statusValue;
+  }
+
   /** The street's stretches from the restart point on, after the player has entered. */
-  protected override *execute(): ScriptSequence<boolean> {
+  private *execute(): StreetSequence<boolean> {
     yield this.spawnPlayer();
 
     const stretches = this.street.checkpoints.slice(this.firstCheckpoint);
@@ -112,7 +139,89 @@ export class Encounter extends Script<boolean> {
       return;
     }
 
-    this.encounter.finished = this.tick().finished;
+    this.encounter.finished = this.tick();
+  }
+
+  /** Answers the next step of the script, which a wave repeat reads (`yield` returns it). */
+  private respond(value: boolean): void {
+    this.reply = value;
+  }
+
+  /** Attempt immediately; only a blocked operation is retained for the following update. */
+  private retry(operation: () => StreetSignal): StreetSignal {
+    const signal = operation();
+
+    this.pendingWork = signal === StreetSignal.Wait ? operation : undefined;
+
+    return signal;
+  }
+
+  /** Runs the script to its next pause; true once it has finished or been cancelled. */
+  tick(): boolean {
+    if (this.statusValue === 'finished' || this.statusValue === 'cancelled') {
+      return true;
+    }
+
+    this.sequence ??= this.execute();
+    this.statusValue = 'running';
+
+    if (this.pendingWork) {
+      const signal = this.pendingWork();
+
+      if (signal === StreetSignal.Wait) {
+        this.statusValue = 'waiting';
+
+        return false;
+      }
+
+      this.pendingWork = undefined;
+
+      if (signal === StreetSignal.Pause) {
+        this.statusValue = 'yielded';
+
+        return false;
+      }
+    }
+
+    for (;;) {
+      const reply = this.reply;
+
+      this.reply = undefined;
+      const next = this.sequence.next(reply);
+
+      if (next.done) {
+        this.statusValue = 'finished';
+
+        return true;
+      }
+
+      if (next.value === StreetSignal.Continue) {
+        continue;
+      }
+
+      this.suspend(next.value);
+
+      return false;
+    }
+  }
+
+  private suspend(signal: StreetSignal): void {
+    if (signal === StreetSignal.Wait && !this.pendingWork) {
+      throw new Error('A blocked script must supply its own retry operation');
+    }
+
+    this.statusValue = signal === StreetSignal.Wait ? 'waiting' : 'yielded';
+  }
+
+  /** Stops the script, running the clean-up of the step it is at; it never runs again. */
+  cancel(): void {
+    if (this.statusValue === 'cancelled' || this.statusValue === 'finished') {
+      return;
+    }
+
+    this.statusValue = 'cancelled';
+    this.pendingWork = undefined;
+    this.sequence?.return();
   }
 
   /** The spawn `cast` enters by; the street's `label` names it in the error. */
@@ -143,24 +252,24 @@ export class Encounter extends Script<boolean> {
     }
   }
 
-  private spawnPlayer(): ScriptSignal {
+  private spawnPlayer(): StreetSignal {
     const player = requiredNamed(this.game.spawns, ActorKind.Player);
 
     return this.retry(() => {
       const free = this.game.slots.lowestFreeWithRoom();
 
       if (free === undefined) {
-        return ScriptSignal.Wait;
+        return StreetSignal.Wait;
       }
 
       const initialized = this.game.spawner.spawn(free, player);
 
       if (initialized === 'retry') {
-        return ScriptSignal.Wait;
+        return StreetSignal.Wait;
       }
 
       // The first player spawn consumes this update even when allocation accepts without creating.
-      return ScriptSignal.Pause;
+      return StreetSignal.Pause;
     });
   }
 
@@ -169,7 +278,7 @@ export class Encounter extends Script<boolean> {
    * label names the spawn for whoever reads the street, in the error for a cast the game does not have
    * and in the artwork check; play otherwise ignores it.
    */
-  spawn(cast: EnemyCast, label: string, options: SpawnOptions = {}): ScriptSignal {
+  spawn(cast: EnemyCast, label: string, options: SpawnOptions = {}): StreetSignal {
     const spawn = this.spawnOf(cast, label, options.from);
     const command = options.behavior ?? SpawnBehavior.Default;
 
@@ -183,15 +292,15 @@ export class Encounter extends Script<boolean> {
         accepted = initialized !== 'retry';
 
         if (accepted && free.role === ActorKind.Player) {
-          return ScriptSignal.Pause;
+          return StreetSignal.Pause;
         }
       }
 
       if (!accepted && this.encounter.unavailableSpawn === 'retry') {
-        return ScriptSignal.Wait;
+        return StreetSignal.Wait;
       }
 
-      return ScriptSignal.Continue;
+      return StreetSignal.Continue;
     });
   }
 
@@ -199,7 +308,7 @@ export class Encounter extends Script<boolean> {
    * The camera reaches a landmark: what is left of the previous wave leaves (only `leaving`, when
    * given), and the next wave may enter in the same update.
    */
-  *arriveAt(landmark: number, leaving?: EnemyCast): ScriptSequence<boolean> {
+  *arriveAt(landmark: number, leaving?: EnemyCast): StreetSequence<boolean> {
     yield this.waitPast(landmark);
     this.triggerEnemyTimeouts(leaving);
   }
@@ -212,13 +321,13 @@ export class Encounter extends Script<boolean> {
   *fightCheckpointGuard(
     guard: EnemyCast,
     labels: { guard: string; cleared: string },
-  ): ScriptSequence<boolean> {
+  ): StreetSequence<boolean> {
     this.pauseScrolling();
     yield this.spawn(guard, labels.guard);
     yield this.waitForEnemies(guard, labels.cleared);
   }
 
-  waitPast(landmark: number): ScriptSignal {
+  waitPast(landmark: number): StreetSignal {
     return this.absoluteProgressWait(this.street.columnAt(landmark));
   }
 
@@ -231,14 +340,14 @@ export class Encounter extends Script<boolean> {
     this.encounter.resumeScrolling();
   }
 
-  private absoluteProgressWait(column: number): ScriptSignal {
+  private absoluteProgressWait(column: number): StreetSignal {
     // This is the world-column counter, including the original 40-column background prefill.
     return this.retry(() =>
-      this.game.camera.hasPassedColumn(column) ? ScriptSignal.Continue : ScriptSignal.Wait,
+      this.game.camera.hasPassedColumn(column) ? StreetSignal.Continue : StreetSignal.Wait,
     );
   }
 
-  waitForEnemies(cast: EnemyCast, label: string, which: EnemyFilter = {}): ScriptSignal {
+  waitForEnemies(cast: EnemyCast, label: string, which: EnemyFilter = {}): StreetSignal {
     const spawn = this.spawnOf(cast, label, which.from);
 
     return this.retry(() => {
@@ -246,21 +355,21 @@ export class Encounter extends Script<boolean> {
 
       this.encounter.unavailableSpawn = waiting ? 'skip' : 'retry';
 
-      return waiting ? ScriptSignal.Wait : ScriptSignal.Continue;
+      return waiting ? StreetSignal.Wait : StreetSignal.Continue;
     });
   }
 
-  repeatThrough(landmark: number): ScriptSignal {
+  repeatThrough(landmark: number): StreetSignal {
     return this.repeatUntilProgress(this.street.columnAt(landmark));
   }
 
-  private repeatUntilProgress(column: number): ScriptSignal {
+  private repeatUntilProgress(column: number): StreetSignal {
     const repeat = !this.game.camera.hasPassedColumn(column);
 
     return this.repeatWave(repeat);
   }
 
-  repeatWhileEnemiesRemain(cast: EnemyCast, label: string, which: EnemyFilter = {}): ScriptSignal {
+  repeatWhileEnemiesRemain(cast: EnemyCast, label: string, which: EnemyFilter = {}): StreetSignal {
     const spawn = this.spawnOf(cast, label, which.from);
 
     const repeat = this.game.slots.hasAnyOf(spawn);
@@ -268,11 +377,11 @@ export class Encounter extends Script<boolean> {
     return this.repeatWave(repeat);
   }
 
-  private repeatWave(repeat: boolean): ScriptSignal {
+  private repeatWave(repeat: boolean): StreetSignal {
     this.encounter.unavailableSpawn = repeat ? 'skip' : 'retry';
     this.respond(repeat);
 
     // Keep the branch result until the next update without running the next wave early.
-    return repeat ? ScriptSignal.Pause : ScriptSignal.Continue;
+    return repeat ? StreetSignal.Pause : StreetSignal.Continue;
   }
 }

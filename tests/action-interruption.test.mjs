@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { ScriptSignal } from '../dist/scripting.js';
+import { ActorBeat } from '../dist/actors/actor-engine.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { Interruption } from '../dist/actors/slots.js';
 
@@ -21,7 +21,7 @@ const hitsOnly = (actor) => ({
     actor.setInterruption(Interruption.ByHitsOnly);
 
     for (;;) {
-      yield ScriptSignal.Pause;
+      yield ActorBeat.Pause;
     }
   },
 });
@@ -30,7 +30,7 @@ const hitsOnly = (actor) => ({
 const interrupter = (actor, during, after) => ({
   *create() {
     actor.setInterruption(during);
-    yield ScriptSignal.Pause;
+    yield ActorBeat.Pause;
     actor.setInterruption(after);
     yield actor.resume();
   },

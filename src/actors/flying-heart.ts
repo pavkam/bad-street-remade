@@ -3,7 +3,6 @@ import { ActorSize } from './actor-size.js';
 import { STREET_ROW } from './landmarks.js';
 import { Interruption } from './slots.js';
 import { SoundCueId } from '../audio/sound-cues.js';
-import type { ScriptSequence } from '../scripting.js';
 import { type ActionSelection, Impact } from './action.js';
 import type { ActorSequence } from './actor.js';
 import { EffectActor } from './effect.js';
@@ -90,7 +89,7 @@ class FlyingHeartActor extends EffectActor {
   }
 
   /** It bobs up and down until the player touches it (true) or the bobbing runs out. */
-  private *bobUntilCollected(): ScriptSequence<void, boolean> {
+  private *bobUntilCollected(): ActorSequence<boolean> {
     let collected: boolean;
 
     do {

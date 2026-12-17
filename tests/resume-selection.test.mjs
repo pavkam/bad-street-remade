@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { beginAction } from '../dist/actors/action-cycle.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { ScriptSignal } from '../dist/scripting.js';
+import { ActorBeat } from '../dist/actors/actor-engine.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 function mafioso() {
@@ -16,7 +16,7 @@ function mafioso() {
 const waitsForever = {
   *create() {
     for (;;) {
-      yield ScriptSignal.Pause;
+      yield ActorBeat.Pause;
     }
   },
 };

@@ -2,7 +2,8 @@
 // tick and are cancelled, update by update. The watched names are the surface families and the engine
 // call (the actor's verbs and the cycle's entry points), so the trace holds while the class that
 // implements them is reorganised; a script is named by the order it was first seen in.
-import { Script } from '../../dist/scripting.js';
+import { ActorScript } from '../../dist/actors/actor-engine.js';
+import { Encounter } from '../../dist/streets/encounter.js';
 import { recordedEntity } from './recorded/recorded-entity.mjs';
 
 /** The names the pin recorded for actor methods that have since been renamed. */
@@ -75,8 +76,12 @@ const FIELDS = [
 export function watchLifecycle(stage) {
   const { actors } = stage.game;
   const create = actors.create;
-  const tick = Script.prototype.tick;
-  const cancel = Script.prototype.cancel;
+  // The two engines that run scripts: an actor's action and the street's encounter.
+  const engines = [ActorScript, Encounter].map((engine) => ({
+    engine,
+    tick: engine.prototype.tick,
+    cancel: engine.prototype.cancel,
+  }));
   const scriptIds = new Map();
   const wrapped = new WeakSet();
   let events = [];
@@ -89,23 +94,25 @@ export function watchLifecycle(stage) {
     return scriptIds.get(script);
   };
 
-  Script.prototype.tick = function (...args) {
-    const before = this.status;
-    const result = tick.apply(this, args);
+  for (const { engine, tick, cancel } of engines) {
+    engine.prototype.tick = function (...args) {
+      const before = this.status;
+      const result = tick.apply(this, args);
 
-    events.push(`script${idOf(this)}.tick ${before}>${this.status}`);
+      events.push(`script${idOf(this)}.tick ${before}>${this.status}`);
 
-    return result;
-  };
+      return result;
+    };
 
-  Script.prototype.cancel = function (...args) {
-    const before = this.status;
-    const result = cancel.apply(this, args);
+    engine.prototype.cancel = function (...args) {
+      const before = this.status;
+      const result = cancel.apply(this, args);
 
-    events.push(`script${idOf(this)}.cancel ${before}>${this.status}`);
+      events.push(`script${idOf(this)}.cancel ${before}>${this.status}`);
 
-    return result;
-  };
+      return result;
+    };
+  }
 
   actors.create = function (slot) {
     const actor = create.call(this, slot);
@@ -138,8 +145,11 @@ export function watchLifecycle(stage) {
       return taken;
     },
     stop() {
-      Script.prototype.tick = tick;
-      Script.prototype.cancel = cancel;
+      for (const { engine, tick, cancel } of engines) {
+        engine.prototype.tick = tick;
+        engine.prototype.cancel = cancel;
+      }
+
       actors.create = create;
     },
   };

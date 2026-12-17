@@ -1,6 +1,5 @@
 import type { ActorContext } from './context.js';
 import { Interruption, type Slot } from './slots.js';
-import { Script } from '../scripting.js';
 import type { ActorFrame, ActorSequence, BehaviorFactory } from './actor.js';
 import {
   type ActionSelection,
@@ -165,13 +164,86 @@ export abstract class ActorEngine {
   }
 }
 
-class BehaviorScript extends Script {
-  constructor(private readonly create: BehaviorFactory) {
-    super();
+/** What an action's script yields: its step has already been performed. */
+export enum ActorBeat {
+  /** Carry on in the same update. */
+  Continue,
+  /** Carry on in the next update. */
+  Pause,
+}
+
+type ActorScriptStatus = 'ready' | 'running' | 'yielded' | 'finished' | 'cancelled';
+
+/**
+ * Runs one action's generator a step at a time. A behavior replaces itself from inside its own step
+ * (a reaction, `begin`, a resume), so a cancel that arrives while the generator runs is carried out
+ * once `next()` returns: returning an executing generator would be reentrant.
+ */
+export class ActorScript {
+  private sequence: ActorSequence | undefined;
+  private statusValue: ActorScriptStatus = 'ready';
+  private executing = false;
+
+  constructor(private readonly create: BehaviorFactory) {}
+
+  get status(): ActorScriptStatus {
+    return this.statusValue;
   }
 
-  protected override execute(): ActorSequence {
-    return this.create();
+  /** Runs the script to its next pause. */
+  tick(): void {
+    if (this.statusValue === 'finished' || this.statusValue === 'cancelled') {
+      return;
+    }
+
+    this.sequence ??= this.create();
+    this.statusValue = 'running';
+
+    for (;;) {
+      this.executing = true;
+      let next: IteratorResult<ActorBeat, void>;
+
+      try {
+        next = this.sequence.next();
+      } finally {
+        this.executing = false;
+      }
+
+      if (this.isCancelled()) {
+        this.sequence.return();
+
+        return;
+      }
+
+      if (next.done) {
+        this.statusValue = 'finished';
+
+        return;
+      }
+
+      if (next.value === ActorBeat.Pause) {
+        this.statusValue = 'yielded';
+
+        return;
+      }
+    }
+  }
+
+  /** Stops the script, running the clean-up of the step it is at; it never runs again. */
+  cancel(): void {
+    if (this.isCancelled() || this.statusValue === 'finished') {
+      return;
+    }
+
+    this.statusValue = 'cancelled';
+
+    if (!this.executing) {
+      this.sequence?.return();
+    }
+  }
+
+  private isCancelled(): boolean {
+    return this.statusValue === 'cancelled';
   }
 }
 
@@ -203,7 +275,7 @@ const LEAST_PASSES = 2;
 
 /** A running action that was set aside: where its script had got to. */
 interface SuspendedAction {
-  readonly sequence: Script;
+  readonly sequence: ActorScript;
   readonly frames: number;
   readonly lastFrame: ActorFrame | null;
 }
@@ -232,7 +304,7 @@ export class ActionScript {
   /** The behavior a reaction chose this update, which setAside keeps in place of the running one. */
   replacement: ActorBehavior | null = null;
 
-  private sequence: Script | undefined;
+  private sequence: ActorScript | undefined;
   private behavior: ActorBehavior | null = null;
   private suspended: SetAside | null = null;
   private repetition: { remaining: number } | null = null;
@@ -271,7 +343,7 @@ export class ActionScript {
       throw new Error('Actor has no behavior');
     }
 
-    this.sequence = new BehaviorScript(this.behavior.create);
+    this.sequence = new ActorScript(this.behavior.create);
   }
 
   stop(): void {
