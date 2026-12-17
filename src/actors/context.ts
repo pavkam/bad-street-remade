@@ -43,7 +43,7 @@ export interface ActorPlay {
 
 /**
  * Everything an actor may use of the game, and nothing else: this is the enemy-authoring surface.
- * GameComponents builds one context and hands it to every actor class (`ActorClass`); an actor
+ * Game builds one context and hands it to every actor class (`ActorClass`); an actor
  * keeps it as `game`. Each member is the narrowest slice of its subsystem that actors reach.
  */
 export interface ActorContext {

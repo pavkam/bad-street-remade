@@ -1,14 +1,14 @@
 import { RECORDED_STREETS, recordedStreet } from './adapters/recorded/recorded-streets.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { scoreOf } from './adapters/session-probe.mjs';
 import { Street, streetById } from '../dist/streets/street.js';
 import { ORIGINAL_EGA_PALETTE, RGBI_RGB } from './adapters/ega-registers.mjs';
 
 test('street lookup returns authored definitions and preserves startup metadata', () => {
-  const game = new GameComponents();
+  const game = new Game();
 
   assert.equal('stages' in game, false);
 
@@ -101,19 +101,19 @@ test('a street of 95 seconds counts, takes its restart penalty and pays its bonu
     [0, 95],
     [1, 65],
   ]) {
-    const game = new GameComponents({ streets });
+    const game = new Game({ streets });
 
     Object.assign(game.session.active, { streetId: first.id, checkpoint });
     startClock(game.session);
 
     assert.equal(game.session.clock.secondsRemaining, seconds);
 
-    const plain = new GameComponents();
+    const plain = new Game();
 
     plain.session.awardTimeBonus(seconds);
     game.session.awardTimeBonus(game.session.clock.secondsRemaining);
 
-    assert.notDeepEqual(scoreOf(game.session.active), scoreOf(new GameComponents().session.active));
+    assert.notDeepEqual(scoreOf(game.session.active), scoreOf(new Game().session.active));
     assert.deepEqual(scoreOf(game.session.active), scoreOf(plain.session.active), String(seconds));
   }
 });
@@ -131,7 +131,7 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
     );
 
     for (const [checkpoint, { timePenaltySeconds: penalty = 0 }] of restartPoints.entries()) {
-      const game = new GameComponents({ streets: RECORDED_STREETS });
+      const game = new Game({ streets: RECORDED_STREETS });
 
       Object.assign(game.session.active, { streetId: variant, checkpoint, stageNumber: 9 });
 
@@ -145,7 +145,7 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
 
     // A restart point the street does not have is an error, not another street's penalty; street 6
     // alone is entered at a third one, after street 5 or 10 (tests/clear-delay-death.test.mjs).
-    const game = new GameComponents({ streets: RECORDED_STREETS });
+    const game = new Game({ streets: RECORDED_STREETS });
 
     Object.assign(game.session.active, { streetId: variant, checkpoint: restartPoints.length });
 

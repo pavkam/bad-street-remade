@@ -3,7 +3,7 @@ import { setScrollGate } from '../adapters/engine-views.mjs';
 import assert from 'node:assert/strict';
 import { hitResponseOf } from '../adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
-import { BadstrGame } from '../../dist/game.js';
+import { Game } from '../../dist/game.js';
 import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
 import { cameraInput, cameraRecording } from './camera-route.mjs';
 import { replayClock } from './clock.mjs';
@@ -34,71 +34,74 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
   let bootFrames = 0;
   const prefilled = Symbol('playable viewport');
   const label = `level ${level} checkpoint ${checkpoint}`;
-  const game = new BadstrGame(artwork, {
-    clock,
-    randomInteger(bound) {
-      const sample = expected.draws[draw++];
+  const game = new Game(
+    { artwork },
+    {
+      clock,
+      randomInteger(bound) {
+        const sample = expected.draws[draw++];
 
-      assert.ok(sample, `${label} after frame ${frame}: unexpected random request ${draw}`);
-      assert.deepEqual([frame, bound], sample.slice(0, 2), `${label} random request ${draw}`);
+        assert.ok(sample, `${label} after frame ${frame}: unexpected random request ${draw}`);
+        assert.deepEqual([frame, bound], sample.slice(0, 2), `${label} random request ${draw}`);
 
-      return sample[2];
-    },
-    speaker: { playTone() {}, playNoise() {}, silence() {} },
-    async waitMilliseconds() {},
-    async yieldInput() {
-      assert.fail(`${label}: unexpected input wait`);
-    },
-    present() {
-      if (started) {
-        recording.display(undefined, clock.readTick());
-      }
-    },
-    onBoundary(name, current) {
-      const { camera } = current.components;
-
-      if (name === 'menu.ready') {
-        if (menuSteps-- > 0) {
-          current.keyboard.press('Digit1', '1');
-        } else {
-          current.keyboard.press('Digit4', '4');
+        return sample[2];
+      },
+      speaker: { playTone() {}, playNoise() {}, silence() {} },
+      async waitMilliseconds() {},
+      async yieldInput() {
+        assert.fail(`${label}: unexpected input wait`);
+      },
+      present() {
+        if (started) {
+          recording.display(undefined, clock.readTick());
         }
-      }
+      },
+      onBoundary(name, current) {
+        const { camera } = current;
 
-      if (name === 'stage.setup') {
-        assignPlayerState(current.components.session.active, entryState({ level, checkpoint }));
-      }
-
-      if (name === 'frame.before' && !started) {
-        assert.ok(++bootFrames < 400, `${label}: no first prefill frame`);
-      }
-
-      if (name === 'frame.before' && !started && camera.stepUnits === 8) {
-        assert.equal(camera.worldColumn, expected.origin, `${label} checkpoint origin`);
-        assert.equal(
-          recordedStreet(streetById(current.components.streets, level)).backgroundLayout,
-          expected.layout,
-          `${label} layout`,
-        );
-        assert.equal(current.components.session.active.streetId, level);
-        assert.equal(current.components.session.active.checkpoint, checkpoint);
-        started = true;
-      }
-
-      if (name === 'frame.after' && started) {
-        observe();
-
-        if (frame === 40) {
-          throw prefilled;
+        if (name === 'menu.ready') {
+          if (menuSteps-- > 0) {
+            current.keyboard.press('Digit1', '1');
+          } else {
+            current.keyboard.press('Digit4', '4');
+          }
         }
-      }
-    },
-  });
 
-  withSceneryDraws(game.components);
+        if (name === 'stage.setup') {
+          assignPlayerState(current.session.active, entryState({ level, checkpoint }));
+        }
+
+        if (name === 'frame.before' && !started) {
+          assert.ok(++bootFrames < 400, `${label}: no first prefill frame`);
+        }
+
+        if (name === 'frame.before' && !started && camera.stepUnits === 8) {
+          assert.equal(camera.worldColumn, expected.origin, `${label} checkpoint origin`);
+          assert.equal(
+            recordedStreet(streetById(current.streets, level)).backgroundLayout,
+            expected.layout,
+            `${label} layout`,
+          );
+          assert.equal(current.session.active.streetId, level);
+          assert.equal(current.session.active.checkpoint, checkpoint);
+          started = true;
+        }
+
+        if (name === 'frame.after' && started) {
+          observe();
+
+          if (frame === 40) {
+            throw prefilled;
+          }
+        }
+      },
+    },
+  );
+
+  withSceneryDraws(game);
   withFrozenStageCard(game);
   withRecordedMenu(game);
-  const { streetRun, camera, stage } = game.components;
+  const { streetRun, camera, stage } = game;
 
   function observe() {
     frame++;
@@ -159,7 +162,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
     }
 
     if (input.impact) {
-      hitResponseOf(game.components).request(3);
+      hitResponseOf(game).request(3);
     }
 
     streetRun.holdAtStreetEnd();

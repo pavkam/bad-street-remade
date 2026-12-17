@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/actors/action.js';
 import { FAMILIES } from '../dist/actors/families.js';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { tenthStreet } from '../dist/streets/street-ten.js';
 import { Street } from '../dist/streets/street.js';
@@ -26,7 +26,7 @@ const streets = [
 ];
 
 test('progression: street 10 leads to 11, which leads to 1', () => {
-  const game = new GameComponents({ randomInteger: () => 0, streets, families });
+  const game = new Game({ randomInteger: () => 0, streets, families });
 
   game.session.active.streetId = 10;
   game.session.advanceStageState();
@@ -52,7 +52,7 @@ for (const checkpoint of [0, 1]) {
 
     await runSession(
       (name, game) => {
-        const { slots } = game.components;
+        const { slots } = game;
 
         enterAuthoredStreet(name, game, { checkpoint });
 

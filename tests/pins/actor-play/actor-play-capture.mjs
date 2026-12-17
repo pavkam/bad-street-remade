@@ -1,6 +1,6 @@
 import { ordinalOfTurn } from '../../adapters/session-probe.mjs'; // Serves actor-play.json: records actor behaviour in play as digests of entity records (via adapters/recorded-entity.mjs).
 import { createHash } from 'node:crypto';
-import { BadstrGame } from '../../../dist/game.js';
+import { Game } from '../../../dist/game.js';
 import { loadRuntimeArtwork } from '../../adapters/artwork.mjs';
 import { recordedEntity } from '../../adapters/recorded/recorded-entity.mjs';
 import { withSceneryDraws } from '../../adapters/recorded/dos-scenery-draws.mjs';
@@ -62,36 +62,39 @@ async function play(seed, onBoundary) {
   const random = lcg(seed);
   const sounds = [];
   let tick = 0;
-  const game = new BadstrGame(artwork, {
-    randomInteger: (limit) => random(limit),
-    clock: {
-      readTick: () => tick,
-      async waitForNextTick() {
-        return ++tick;
+  const game = new Game(
+    { artwork },
+    {
+      randomInteger: (limit) => random(limit),
+      clock: {
+        readTick: () => tick,
+        async waitForNextTick() {
+          return ++tick;
+        },
+      },
+      speaker: {
+        playTone: (...args) => sounds.push(['tone', tick, ...args]),
+        playNoise: (...args) => sounds.push(['noise', tick, ...args]),
+        silence: () => sounds.push(['silence', tick]),
+      },
+      present() {
+        if (tick > 400000) {
+          throw new Error('scenario exceeded its tick budget');
+        }
+      },
+      async waitMilliseconds() {},
+      async yieldInput() {
+        throw new Error('controller requested input outside the scenario');
+      },
+      onBoundary(name, current) {
+        if (onBoundary(name, current)) {
+          throw completed;
+        }
       },
     },
-    speaker: {
-      playTone: (...args) => sounds.push(['tone', tick, ...args]),
-      playNoise: (...args) => sounds.push(['noise', tick, ...args]),
-      silence: () => sounds.push(['silence', tick]),
-    },
-    present() {
-      if (tick > 400000) {
-        throw new Error('scenario exceeded its tick budget');
-      }
-    },
-    async waitMilliseconds() {},
-    async yieldInput() {
-      throw new Error('controller requested input outside the scenario');
-    },
-    onBoundary(name, current) {
-      if (onBoundary(name, current)) {
-        throw completed;
-      }
-    },
-  });
+  );
 
-  withSceneryDraws(game.components);
+  withSceneryDraws(game);
   withFrozenStageCard(game);
   withRecordedMenu(game);
 
@@ -135,7 +138,7 @@ async function twoPlayerAlternation() {
   let openedPlayers = false;
   let frames = 0;
   const sounds = await play(11, (name, game) => {
-    const { session, slots } = game.components;
+    const { session, slots } = game;
 
     if (name === 'menu.ready') {
       if (!openedPlayers) {
@@ -196,7 +199,7 @@ async function heldAttacksAgainstFacing(stagePresses) {
   let pressed = 0;
   let frames = 0;
   const sounds = await play(23 + stagePresses, (name, game) => {
-    const { slots } = game.components;
+    const { slots } = game;
 
     if (name === 'menu.ready') {
       game.keyboard.press(

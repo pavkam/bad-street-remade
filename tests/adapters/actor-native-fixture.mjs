@@ -1,11 +1,11 @@
 // Shared by actor-actions and actor-transitions tests (no JSON fixture): drives one actor class natively and reads its entity record through recorded-entity.mjs.
 import assert from 'node:assert/strict';
-import { GameComponents } from '../../dist/game.js';
+import { Game } from '../../dist/game.js';
 import { SpawnPreset } from './recorded/kind-numbers.mjs';
 
 export function actorFixture(preset, random) {
   let randomCalls = 0;
-  const game = new GameComponents({
+  const game = new Game({
     randomInteger: random ?? ((limit) => (++randomCalls * 37) % limit),
   });
 

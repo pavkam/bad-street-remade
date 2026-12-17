@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
-import { BUNDLED_ARTWORK, GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
+import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
 import { ActorKind } from '../dist/actors/kinds.js';
 import {
   kindNumber,
@@ -49,7 +50,7 @@ const identities = [
 ];
 
 test('named actor classes retain every original content ID and spawn identity', () => {
-  const game = new GameComponents();
+  const game = new Game();
 
   // The original's kinds keep their names and their order; a kind added since follows them.
   assert.deepEqual(Object.keys(ActorKind).slice(0, identities.length), identities);
@@ -107,7 +108,7 @@ test('all spawn presets enter with their original position, facing, health and e
 
   for (const [number, expected] of entries.entries()) {
     const preset = presetOfNumber(number);
-    const game = new GameComponents();
+    const game = new Game();
 
     game.spawner.clearSlots();
     assert.ok(game.spawner.spawn(game.slots.at(0), game.cast.spawns[preset]) === 'spawned');
@@ -173,7 +174,7 @@ test('player filenames are local and all blank lifecycle images remain present',
 });
 
 test('all 142 named poses select their individual source image on the rendered frame', () => {
-  const game = new GameComponents();
+  const game = new Game();
   const actor = game.slots.items[0];
   const images = inPoseOrder(loadRuntimeArtwork().sprites);
   const blanks = [];

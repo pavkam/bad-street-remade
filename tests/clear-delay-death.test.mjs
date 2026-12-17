@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { setScrollGate } from './adapters/engine-views.mjs';
 import { stageOutcomeOf } from './adapters/session-probe.mjs';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 
 // The player is downed first; the last opponent goes while they fall, so the clear delay is running
 // when the life is lost. The game starts the delay, loses the life and enters the next street itself.
@@ -19,7 +19,7 @@ async function loseALifeInTheClearDelay(street, checkpoint, wonAtFrame) {
   let frames = 0;
 
   await runSession((name, game) => {
-    const { session, slots, stage, scenery } = game.components;
+    const { session, slots, stage, scenery } = game;
 
     if (name === 'stage.setup') {
       setups++;
@@ -81,7 +81,7 @@ for (const street of [5, 10]) {
 
 /** Player one loses a life with their street in `completion`; the game's own step runs. */
 async function playerOneLosesALife(completion) {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
 
   game.startGame({ kind: 'players', count: 2 });
   const { session } = game;

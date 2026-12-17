@@ -2,11 +2,11 @@ import { recordedEntity, setRecorded } from './adapters/recorded/recorded-entity
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ActorKind } from '../dist/actors/kinds.js';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { ActorSize, standingOf } from '../dist/actors/actor-size.js';
 
 test('a full actor pool has no spawn capacity', () => {
-  const game = new GameComponents();
+  const game = new Game();
 
   for (const actor of game.slots.items) {
     actor.role = ActorKind.Player;
@@ -17,7 +17,7 @@ test('a full actor pool has no spawn capacity', () => {
 });
 
 test('actor allocation selects the highest free slot', () => {
-  const game = new GameComponents();
+  const game = new Game();
 
   for (const actor of game.slots.items) {
     actor.role = ActorKind.Player;
@@ -30,7 +30,7 @@ test('actor allocation selects the highest free slot', () => {
 });
 
 test('every sixteenth pass expires opponents and exempts the player, free slots and disabled timers', () => {
-  const { slots } = new GameComponents();
+  const { slots } = new Game();
 
   slots.timeoutPrescaler = 16;
   const initial = [1, 1, 255, 1, 2];

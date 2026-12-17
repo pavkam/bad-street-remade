@@ -5,7 +5,7 @@ import { Impact } from '../dist/actors/action.js';
 import { ACTOR_CLASSES } from './adapters/shipped.mjs';
 import { FAMILIES } from '../dist/actors/families.js';
 import { checkFamilies } from '../dist/actors/family-checks.js';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { ActorKind } from '../dist/actors/kinds.js';
 import { ActorSize } from '../dist/actors/actor-size.js';
 
@@ -44,9 +44,7 @@ test('a family that brings the next kind, preset and hit is accepted', () => {
     },
   };
 
-  assert.doesNotThrow(
-    () => new GameComponents({ randomInteger: () => 0, families: [...FAMILIES, extra] }),
-  );
+  assert.doesNotThrow(() => new Game({ randomInteger: () => 0, families: [...FAMILIES, extra] }));
 });
 
 test('two families that bring the same kind name collide with an error, not silently', () => {
@@ -98,7 +96,7 @@ test('a hit that costs no health states no damage, and a reach off the grid is r
 
   assert.doesNotThrow(
     () =>
-      new GameComponents(() => 0, {
+      new Game(() => 0, {
         families: [...FAMILIES, family({ impact: Impact.Low, height: 40, near: 0, far: 40 })],
       }),
   );

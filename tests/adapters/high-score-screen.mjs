@@ -10,26 +10,33 @@ export async function runHighScoreScreen(components, services, score) {
   const last = components.highScores.rows.at(-1).score;
   let typing = false;
   let entry;
-  const screen = new HighScoreScreen({
-    components,
-    environment: { yieldInput: services.yieldInput },
-    demo: { checkExit: async () => 'continue' },
-    renderFrame: services.renderFrame,
-    readFire: services.readFire,
-    waitFrames: services.waitFrames,
-    boundary(name) {
-      typing = name === 'high-score.key';
-      entry = screen.nameEntry;
-    },
-    pollKey() {
-      const key = typing ? services.readNameKey() : services.pollKey();
+  // The game as the screen sees it: its parts, with the loop of `services`.
+  const screen = new HighScoreScreen(
+    overlay(components, {
+      host: { yieldInput: services.yieldInput },
+      demo: { checkExit: async () => 'continue' },
+      renderFrame: services.renderFrame,
+      readFire: services.readFire,
+      waitFrames: services.waitFrames,
+      boundary(name) {
+        typing = name === 'high-score.key';
+        entry = screen.nameEntry;
+      },
+      pollKey() {
+        const key = typing ? services.readNameKey() : services.pollKey();
 
-      typing = false;
+        typing = false;
 
-      return key;
-    },
-  });
+        return key;
+      },
+    }),
+  );
   const step = await screen.run(score);
 
   return { outcome: { returnToMenu: step === 'to-menu', inserted: score > last }, entry };
+}
+
+/** `base` with `members` in front, getters of the game's own (its `host`) among those they replace. */
+function overlay(base, members) {
+  return Object.create(base, Object.getOwnPropertyDescriptors(members));
 }

@@ -1,4 +1,4 @@
-import type { BadstrGame } from '../game.js';
+import type { Game } from '../game.js';
 import { GameParameters } from '../parameters.js';
 import type { Bitmap } from '../rendering/drawing.js';
 import type { SessionMode } from '../game-session.js';
@@ -13,31 +13,31 @@ const TITLE_SECONDS = 3;
 export class Lobby {
   readonly menu: TitleMenu;
 
-  constructor(private readonly game: BadstrGame) {
+  constructor(private readonly game: Game) {
     this.menu = new TitleMenu(game);
   }
 
   /** The publisher's splash, the title picture with its music, and what the first menu stands under. */
   async open(): Promise<void> {
-    const { assets, components } = this.game;
+    const { assets } = this.game;
 
     await this.showPicture(assets.splash, SPLASH_SECONDS);
     this.game.startSoundTimer();
-    components.audio.playMusic();
+    this.game.audio.playMusic();
     await this.showPicture(assets.title, TITLE_SECONDS);
-    components.audio.playMusic();
+    this.game.audio.playMusic();
     this.prepareFirstMenu();
   }
 
   /** Shows the menu; gives what was chosen there: a game for one or two players, or the demo. */
   async choose(): Promise<SessionMode> {
-    const { components, demo } = this.game;
+    const { demo } = this.game;
 
-    components.response.clear();
-    components.beginScreen();
-    components.response.holdStreetEdge();
-    components.hud.clock.resetFlash();
-    components.audio.playMusic();
+    this.game.response.clear();
+    this.game.beginScreen();
+    this.game.response.holdStreetEdge();
+    this.game.hud.clock.resetFlash();
+    this.game.audio.playMusic();
     const choice = await this.menu.run();
 
     if (choice.kind === 'demo') {
@@ -49,7 +49,7 @@ export class Lobby {
 
   /** Shows a picture for so many seconds, or until a key. */
   private async showPicture(picture: Bitmap, seconds: number): Promise<void> {
-    this.game.environment.present(picture);
+    this.game.host.present(picture);
 
     for (let left = seconds * GameParameters.clock.framesPerSecond; left > 0; left--) {
       await this.game.waitTick();
@@ -65,12 +65,10 @@ export class Lobby {
    * the best score. Every later menu has the panel the game or the demo before it left.
    */
   private prepareFirstMenu(): void {
-    const { components } = this.game;
-
-    components.beginScreen();
-    components.response.holdStreetEdge();
-    components.hud.reset();
-    components.session.offerOpeningStreets();
-    components.startGame({ kind: 'players', count: 1 });
+    this.game.beginScreen();
+    this.game.response.holdStreetEdge();
+    this.game.hud.reset();
+    this.game.session.offerOpeningStreets();
+    this.game.startGame({ kind: 'players', count: 1 });
   }
 }

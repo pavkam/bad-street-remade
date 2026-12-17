@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { withoutGoneState, workspaceStateOf } from './adapters/workspace-state.mjs';
 
 // The controller used to return every owner of session state to its starting values once, on the
@@ -19,7 +19,7 @@ const afterResetThenInit = withoutGoneState(recorded.afterResetThenInit);
 const DEAD_VALUES = ['camera.phaseUnits', 'renderer.backgroundColor'];
 
 function builtGame() {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
 
   game.beginScreen();
 

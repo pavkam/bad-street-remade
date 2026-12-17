@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { PlayingPart, ScorePlayer } from '../dist/audio/score-player.js';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import score from '../dist/audio/compiled-score.js';
 import { soundCue } from '../dist/audio/score.js';
 import { SoundCueId } from '../dist/audio/sound-cues.js';
@@ -85,7 +85,7 @@ test('original half-steps retain pitch, note zero, gate, release and modulation'
     const [cue, track, step, ...originalState] = row.split('\t').map(Number);
 
     if (cue !== previous) {
-      game = new GameComponents();
+      game = new Game();
       // The notes the effects' voices were parked on.
       notes.set(game.audio.effects.arpeggio, 'C');
       notes.set(game.audio.effects.pulse, 'A');

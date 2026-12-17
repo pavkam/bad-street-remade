@@ -212,15 +212,20 @@ export function stageOutcomeOf(components, services) {
     },
   };
 
-  return new StagePlay({ components, pollKey: () => services.pollKey(), demo, highScoreScreen })
-    .outcomeAfterCheck()
-    .then((outcome) => {
-      if (outcome !== 'to-menu') {
-        return outcome;
-      }
+  // The game as the stage sees it, with the keys, the demo and the high-score screen of the test.
+  const game = Object.assign(Object.create(components), {
+    pollKey: () => services.pollKey(),
+    demo,
+    highScoreScreen,
+  });
 
-      return demoEnded ? 'end-demo' : 'attract';
-    });
+  return new StagePlay(game).outcomeAfterCheck().then((outcome) => {
+    if (outcome !== 'to-menu') {
+      return outcome;
+    }
+
+    return demoEnded ? 'end-demo' : 'attract';
+  });
 }
 
 // The number of players as the pins and tests read it: 0 is the demo. The game keeps one form, the

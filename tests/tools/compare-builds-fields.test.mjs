@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { recordedEntity } from '../adapters/recorded/recorded-entity.mjs';
-import { GameComponents } from '../../dist/game.js';
+import { Game } from '../../dist/game.js';
 import { SpawnPreset } from '../adapters/recorded/kind-numbers.mjs';
 
 // tools/gates/compare-builds.mjs compares the entity records of two builds in the form the recordings hold,
@@ -12,7 +12,7 @@ import { SpawnPreset } from '../adapters/recorded/kind-numbers.mjs';
 // the tool and is listed as such.
 
 function liveEntity() {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
 
   game.spawner.clearSlots();
   game.spawner.spawn(game.slots.at(1), game.cast.spawns[SpawnPreset.Scalper]);

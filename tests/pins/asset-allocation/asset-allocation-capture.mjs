@@ -1,7 +1,7 @@
 import { spawnNumber } from '../../adapters/recorded/recorded-entity.mjs'; // Serves asset-allocation.json: the sprite-budget claims and renderer owner cells (via owner-cells.mjs).
 import { createHash } from 'node:crypto';
 import { recordedSpawn } from '../../adapters/recorded/spawn-result.mjs';
-import { GameComponents } from '../../../dist/game.js';
+import { Game } from '../../../dist/game.js';
 import {
   presetNumber,
   RECORDED_PRESETS,
@@ -27,7 +27,7 @@ const REQUESTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const SLOTS = 5;
 
 function newGame() {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
 
   game.spawner.clearSlots();
 

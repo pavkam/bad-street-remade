@@ -5,7 +5,7 @@
 import { PlayerActor } from '../../../dist/actors/player/player.js';
 import { ActorRoster, ActorScheduler } from '../../../dist/actors/roster.js';
 import { GameParameters } from '../../../dist/parameters.js';
-import { GameComponents } from '../../../dist/game.js';
+import { Game } from '../../../dist/game.js';
 
 const rosters = new WeakMap();
 
@@ -33,9 +33,9 @@ ActorScheduler.prototype.advanceAnimations = function decaying(services) {
   }
 };
 
-const begin = GameComponents.prototype.beginScreen;
+const begin = Game.prototype.beginScreen;
 
-GameComponents.prototype.beginScreen = function zeroed() {
+Game.prototype.beginScreen = function zeroed() {
   begin.call(this);
   const player = rosters.get(this.slots)?.get(0);
 

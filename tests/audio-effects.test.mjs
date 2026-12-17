@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { IMPACT_NOISE, WebAudioSpeaker } from '../dist/audio/speaker.js';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { recordedVoice, startCue } from './adapters/audio-cue.mjs';
 
 /** Play one impact on a speaker whose audio context hands out `samples` as the noise buffer. */
@@ -81,7 +81,7 @@ const expectedTraces = [
 
 for (const [index, expected] of expectedTraces.entries()) {
   test(`sound sequence ${index + 1} keeps its voice, tone and silence for 64 ticks`, () => {
-    const game = new GameComponents();
+    const game = new Game();
 
     startCue(game.audio, index + 1, 0);
     const hash = createHash('sha256');

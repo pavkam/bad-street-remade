@@ -306,7 +306,9 @@ async function load(directory) {
     here('dist/streets/original-streets.js').catch(() => ({})),
     here('tests/adapters/play-stage.mjs'),
     // The game's wiring moved into the page's module on 2026-12-17.
-    here('dist/game.js').then((game) => (game.GameComponents ? game : here('dist/components.js'))),
+    here('dist/game.js').then((game) =>
+      game.GameComponents || game.Game ? game : here('dist/components.js'),
+    ),
     here('dist/actors/facing.js').catch(() => here('dist/entities/motion-rules.js')),
     // A build from before the buttons had a module has no set: it is handed the byte.
     here('dist/actors/controls.js')
@@ -328,7 +330,9 @@ async function load(directory) {
     streets: components.SHIPPED_STREETS ?? streets.ORIGINAL_STREETS,
     startCast: (options) => stageWithSlots(stage.startCast(options)),
     startStreet: (options) => stageWithSlots(stage.startStreet(options)),
-    newGame: (options) => gameWithSlots(new components.GameComponents(options)),
+    // One Game since 2026-12-17; before, GameComponents held the parts.
+    newGame: (options) =>
+      gameWithSlots(new (components.GameComponents ?? components.Game)(options)),
     startMotion: motionStarter(motion),
     heldButtons: heldButtonsOf(buttons),
     recordedEntity: recorded?.recordedEntity,

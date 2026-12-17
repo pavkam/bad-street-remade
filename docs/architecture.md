@@ -12,14 +12,14 @@ The recorded fixtures and tapes still call a street a "level" or a "variant" and
 
 ```text
 index.html
-  └── BrowserGame  (src/game.ts)        DOM events, Web Audio, the clock
+  └── BrowserGame  (src/page.ts)     DOM events, Web Audio, the clock
         ├── CanvasPresenter  (src/rendering/presenter.ts)   the picture on the Canvas and its size
-        └── BadstrGame  (src/game.ts)   the session loop and key polling
+        └── Game  (src/game.ts)         its parts, the session loop and key polling
 
 src/
-  ├── *.ts        the game, which builds the others into a playable game: the loop
-  │               (`BadstrGame` in game.ts), the wiring (`GameComponents`, also in game.ts), the players and the score,
-  │               parameters, utils.ts (small generic helpers); the page (game.ts, which also decodes the artwork, and CanvasPresenter in rendering/renderer.ts)
+  ├── *.ts        the game (game.ts: one Game that owns its parts and runs the loop), the page that
+  │               hosts it (page.ts), the sessions and the players, parameters, utils.ts (small
+  │               generic helpers)
   ├── keyboard.ts the keyboard and the held buttons
   ├── testing.ts  the host a test gives a game: a scripted clock, a recording speaker and presenter
   ├── lobby/      the opening, title menu, demo, high scores
@@ -31,7 +31,7 @@ src/
   └── audio/      score player, speaker
 ```
 
-Only `BrowserGame` (`src/game.ts`) and `CanvasPresenter` (`src/rendering/presenter.ts`) touch the page, and both only inside their methods. Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a presenter, a speaker, a key source). `GameComponents` in `src/game.ts` builds the subsystems; most classes take that `GameComponents` object and reach the others through it, so a class's dependencies are the `this.game.…` expressions in its body.
+Only `BrowserGame` (`src/page.ts`) and `CanvasPresenter` (`src/rendering/presenter.ts`) touch the page, and both only inside their methods. Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a presenter, a speaker, a key source). `GameComponents` in `src/game.ts` builds the subsystems; most classes take that `GameComponents` object and reach the others through it, so a class's dependencies are the `this.game.…` expressions in its body.
 
 ## How a frame is produced
 
@@ -49,7 +49,7 @@ flowchart TD
   actors --> clock
 ```
 
-1. **The clock.** The game runs at 18 frames a second ([`BadstrGame.waitUntilFrameIsDue`](../src/game.ts)), and every rule counts frames. The browser supplies a clock of 18 ticks a second and tests inject their own.
+1. **The clock.** The game runs at 18 frames a second ([`Game.waitUntilFrameIsDue`](../src/game.ts)), and every rule counts frames. The browser supplies a clock of 18 ticks a second and tests inject their own.
 2. **The stage loop.** [`runStageFrames`](../src/streets/stage-play.ts) is the heart of play. Each pass follows the player (score, street cues, the camera and the encounter), handles death or completion, updates the timer and stamina panels, renders until no frame is pending, and prepares the next frame.
 3. **The encounter.** [`StageDirector`](../src/streets/stage.ts) advances the active street's encounter once a frame. The encounter is a generator written in TypeScript under [`src/streets`](../src/streets): it performs its effects in methods (`spawn`, `waitPast`, `pauseScrolling`…) and yields a small scheduling signal; the [`Encounter`](../src/streets/encounter.ts) that hosts it resumes it on the next update or when a wait is satisfied. An actor's moves are generators too, run by [`ActorScript`](../src/actors/actor-engine.ts) with its own two beats (continue, pause).
 4. **The actors, in slot order.** An actor stands in one of five slots ([`slots.ts`](../src/actors/slots.ts)). Slots are visited from the highest down, and that order is part of the game: [`ActorRoster.prepareActions`](../src/actors/roster.ts) lets each live actor choose its next action, and [`ActorScheduler.advanceAnimations`](../src/actors/roster.ts) advances their animations. An actor is an instance of one class per kind, built by [`ActorRoster.create`](../src/actors/roster.ts) from the class its family names for the kind ([`families.ts`](../src/actors/families.ts)); its data (poses, moves, hits, spawn presets) stays outside the class.

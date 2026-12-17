@@ -2,7 +2,7 @@ import { refreshed } from './adapters/speaker-refresh.mjs';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { randomInteger } from '../dist/utils.js';
 
 test('native randomness uses Math.random and supports deliberate injection', (t) => {
@@ -20,7 +20,7 @@ test('native randomness uses Math.random and supports deliberate injection', (t)
   }
 
   const bounds = [];
-  const game = new GameComponents({
+  const game = new Game({
     randomInteger: (bound) => {
       bounds.push(bound);
 
@@ -33,7 +33,7 @@ test('native randomness uses Math.random and supports deliberate injection', (t)
 });
 
 test('the speaker is asked for frequencies, cycles pending voices and silences an empty mix', () => {
-  const game = new GameComponents();
+  const game = new Game();
   const events = [];
   const speaker = {
     playTone: (frequency) => events.push(['tone', frequency]),
@@ -66,7 +66,7 @@ test('the speaker is asked for frequencies, cycles pending voices and silences a
 });
 
 test('a released tone refreshes on a band crossing and again as its pitch settles', () => {
-  const game = new GameComponents();
+  const game = new Game();
   const speaker = { playTone() {}, silence() {} };
   const signal = game.audio.signals.arpeggio;
   const tick = () => refreshed(game.audio, speaker).frequencyHz;
@@ -81,7 +81,7 @@ test('a released tone refreshes on a band crossing and again as its pitch settle
 });
 
 test('recovery owns a position and positive countdown rather than split bytes', () => {
-  const game = new GameComponents();
+  const game = new Game();
 
   game.spawner.clearSlots();
   assert.equal(

@@ -37,7 +37,7 @@ export function recordedMenuLines(lines, device) {
 }
 
 export function withRecordedMenu(game) {
-  const { components } = game;
+  const components = game;
   const { menu } = game.lobby;
   const { input, screenText, hud } = components;
   const changeSetting = menu.changeSetting.bind(menu);
@@ -61,18 +61,16 @@ export function withRecordedMenu(game) {
     },
     readFire: () => game.readFire(),
     renderFrame: () => game.renderFrame(),
-    components: {
-      get session() {
-        return components.session;
-      },
-      playGame: (count) => components.playGame(count),
-      hud,
-      beginScreen: () => components.beginScreen(),
-      screenText: {
-        clear: () => screenText.clear(),
-        show: (lines, colour) =>
-          screenText.show(recordedMenuLines(lines, recordedDevice(input)), colour),
-      },
+    get session() {
+      return components.session;
+    },
+    playGame: (count) => components.playGame(count),
+    hud,
+    beginScreen: () => components.beginScreen(),
+    screenText: {
+      clear: () => screenText.clear(),
+      show: (lines, colour) =>
+        screenText.show(recordedMenuLines(lines, recordedDevice(input)), colour),
     },
   };
 

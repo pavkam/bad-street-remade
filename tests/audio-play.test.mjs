@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SoundCueId } from '../dist/audio/sound-cues.js';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { startCue, startedCue } from './adapters/audio-cue.mjs';
 
 // The three ways the game asks for a sound, and how each differs: an effect request (play) needs a
@@ -9,7 +9,7 @@ import { startCue, startedCue } from './adapters/audio-cue.mjs';
 // and does not restart, going back to the theme (playMusic) is only a selection.
 
 test('play replaces the cue only for a higher priority, and restarts it from its beginning', () => {
-  const { audio } = new GameComponents();
+  const { audio } = new Game();
 
   startCue(audio, SoundCueId.StreetTheme, SoundCueId.StreetTheme);
   audio.play(SoundCueId.Jump);
@@ -26,7 +26,7 @@ test('play replaces the cue only for a higher priority, and restarts it from its
 });
 
 test('the extra-life fanfare takes over a higher priority cue and does not restart itself', () => {
-  const { audio } = new GameComponents();
+  const { audio } = new Game();
 
   startCue(audio, SoundCueId.HeldStrike, SoundCueId.HeldStrike);
   audio.playExtraLife();
@@ -47,7 +47,7 @@ test('the extra-life fanfare takes over a higher priority cue and does not resta
 });
 
 test('playMusic only selects the theme', () => {
-  const { audio } = new GameComponents();
+  const { audio } = new Game();
 
   startCue(audio, SoundCueId.Knockdown, SoundCueId.Knockdown);
   audio.playMusic();

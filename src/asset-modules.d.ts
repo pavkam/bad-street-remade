@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/consistent-type-imports -- an ambient module can only name a type of another file with import() */
 
-type BuiltArtwork = import('./game.js').BuiltArtwork;
+type BuiltArtwork = import('./rendering/artwork.js').BuiltArtwork;
 
 type BuiltFamilyPictures = import('./rendering/drawing.js').BuiltFamilyPictures;
 

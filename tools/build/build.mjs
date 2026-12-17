@@ -64,9 +64,9 @@ await generateScore();
 await writeModule(GENERATED.streetLengths, await streetLengths());
 
 // The page: the generated modules replace the typed stubs the sources import.
-await bundlePage({ entry: 'src/game.ts', outfile: 'dist/browser-bundle.js', spriteFiles });
+await bundlePage({ entry: 'src/page.ts', outfile: 'dist/browser-bundle.js', spriteFiles });
 
-// The page's module again, for Node tools and tests: it holds the decoded pictures
+// The artwork module again, for Node tools and tests: it holds the decoded pictures
 // (BUNDLED_ARTWORK) and takes every other module from dist/ beside it, so a test that replaces a
 // method of one of the game's classes changes the class the page's game runs. Only the game
 // bundle above is loaded by the page.
@@ -81,9 +81,9 @@ const siblingModules = {
 
 await build({
   ...bundleOptions,
-  entryPoints: ['src/game.ts'],
+  entryPoints: ['src/rendering/artwork.ts'],
   plugins: [siblingModules, shippedArtworkPlugin(root, spriteFiles)],
-  outfile: 'dist/game.js',
+  outfile: 'dist/rendering/artwork.js',
 });
 
 // The examples are not part of the game: each is transpiled beside the others in dist/examples, where

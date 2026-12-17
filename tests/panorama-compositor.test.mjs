@@ -18,12 +18,12 @@ for (const level of [1, 6]) {
       let frames = 0;
 
       await runSession((boundary, game) => {
-        const { scenery, screen } = game.components;
+        const { scenery, screen } = game;
 
         if (boundary === 'menu.ready') {
           game.keyboard.press('Digit3', '3');
         } else if (boundary === 'stage.setup') {
-          assignPlayerState(game.components.session.active, entryState({ level, checkpoint }));
+          assignPlayerState(game.session.active, entryState({ level, checkpoint }));
         } else if (boundary === 'frame.before' && scenery.entry && frames === 0) {
           const { panorama, firstColumn } = scenery.entry;
           const { width, height } = panorama;

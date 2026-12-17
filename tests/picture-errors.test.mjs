@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { spriteFiles } from '../dist/actors/families.js';
-import { BUNDLED_ARTWORK } from '../dist/game.js';
+import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
 import { decodeIndexedPng, encodeIndexedPng } from '../tools/build/indexed-png.mjs';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';

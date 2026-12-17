@@ -1,5 +1,5 @@
 import { Screen } from '../rendering/screen.js';
-import type { BadstrGame } from '../game.js';
+import type { Game } from '../game.js';
 import type { SessionMode } from '../game-session.js';
 import { line, type ScreenLine, textWidth } from '../rendering/font.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
@@ -94,7 +94,7 @@ export class TitleMenu {
   /** Frames the menu has gone without a key; at `menu.idleFramesBeforeDemo` the demo starts. */
   private idleFrames = 0;
 
-  constructor(private readonly game: BadstrGame) {}
+  constructor(private readonly game: Game) {}
 
   /**
    * Opens the menu, for the first time or after the demo or a game, and runs it until a choice is
@@ -104,7 +104,7 @@ export class TitleMenu {
    */
   async run(): Promise<SessionMode> {
     this.game.boundary('menu.enter');
-    const state = this.game.components;
+    const state = this.game;
 
     state.playGame(this.players);
 
@@ -130,7 +130,7 @@ export class TitleMenu {
   }
 
   private drawMenu(): void {
-    const state = this.game.components;
+    const state = this.game;
 
     this.idleFrames = 0;
     state.screenText.clear();
@@ -142,7 +142,7 @@ export class TitleMenu {
 
   /** The keys of the first two options change the street or the player count; true when `key` did. */
   private changeSetting(key: string): boolean {
-    const state = this.game.components;
+    const state = this.game;
 
     switch (key) {
       case menuKey('stage'): {

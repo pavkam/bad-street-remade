@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { rowsWithSpare } from '../adapters/spare-row.mjs';
 import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
-import { BadstrGame } from '../../dist/game.js';
+import { Game } from '../../dist/game.js';
 import { replayClock } from './clock.mjs';
 import { entryScoreOf, entryTimeoutOf, nameTilesOf, setScore } from '../adapters/session-probe.mjs';
 import { nameRecorder } from './name-record.mjs';
@@ -71,80 +71,84 @@ export async function replayNameEntry(spec, random) {
   let polls = 0;
   let lastEntry;
 
-  const game = new BadstrGame(ORIGINAL_ARTWORK, {
-    randomInteger(limit) {
-      const [bound, value] =
-        random[drawn++] ?? assert.fail('more random draws than the original made');
+  const game = new Game(
+    { artwork: ORIGINAL_ARTWORK },
+    {
+      randomInteger(limit) {
+        const [bound, value] =
+          random[drawn++] ?? assert.fail('more random draws than the original made');
 
-      assert.equal(limit, bound, `random draw ${drawn}`);
+        assert.equal(limit, bound, `random draw ${drawn}`);
 
-      return value;
-    },
-    clock,
-    speaker: { playTone() {}, playNoise() {}, silence() {} },
-    async waitMilliseconds() {},
-    async yieldInput() {
-      assert.fail('unexpected input wait');
-    },
-    present(picture) {
-      if (frame >= FIRST_SEED_FRAME) {
-        const { highScoreScreen } = game;
+        return value;
+      },
+      clock,
+      speaker: { playTone() {}, playNoise() {}, silence() {} },
+      async waitMilliseconds() {},
+      async yieldInput() {
+        assert.fail('unexpected input wait');
+      },
+      present(picture) {
+        if (frame >= FIRST_SEED_FRAME) {
+          const { highScoreScreen } = game;
 
-        // The original's cells keep the last entry's end: the game's entry object does too.
-        lastEntry = highScoreScreen.nameEntry ?? lastEntry;
+          // The original's cells keep the last entry's end: the game's entry object does too.
+          lastEntry = highScoreScreen.nameEntry ?? lastEntry;
 
-        recorder.render(picture.pixels, summaryOf(game.components, lastEntry));
-      }
-    },
-    onBoundary(name, current) {
-      const { components, keyboard } = current;
-
-      if (name === 'menu.ready') {
-        if (++menuRequests === 1) {
-          keyboard.press('Digit4', '4');
-        } else {
-          throw complete;
+          recorder.render(picture.pixels, summaryOf(game, lastEntry));
         }
-      }
+      },
+      onBoundary(name, current) {
+        const { keyboard } = current;
+        const components = current;
 
-      if (name === 'high-score.key') {
-        const key = spec.keys[polls++];
-
-        if (key !== undefined && key !== null) {
-          keyboard.press(KEY_CODES[key], KEY_CHARACTERS[key]);
-          keyboard.release(KEY_CODES[key]);
+        if (name === 'menu.ready') {
+          if (++menuRequests === 1) {
+            keyboard.press('Digit4', '4');
+          } else {
+            throw complete;
+          }
         }
-      }
 
-      if (name !== 'stage.frame.after') {
-        return;
-      }
+        if (name === 'high-score.key') {
+          const key = spec.keys[polls++];
 
-      frame++;
-      const { session, slots } = components;
-
-      if (frame === FIRST_SEED_FRAME) {
-        session.active.lives = 1;
-        slots.player.health = 0;
-        const owner = spec.players === 2 ? session.alternate : session.active;
-
-        setScore(owner, packedFromPoints(spec.points));
-
-        if (spec.players === 2) {
-          components.useMode({ kind: 'players', count: 2 });
-          components.session.alternate.lives = 1;
+          if (key !== undefined && key !== null) {
+            keyboard.press(KEY_CODES[key], KEY_CHARACTERS[key]);
+            keyboard.release(KEY_CODES[key]);
+          }
         }
-      } else if (
-        spec.players === 2 &&
-        secondDeathFrame === null &&
-        session.activePlayerOrdinal === 2
-      ) {
-        secondDeathFrame = frame + SECOND_DEATH_DELAY;
-      } else if (frame === secondDeathFrame) {
-        slots.player.health = 0;
-      }
+
+        if (name !== 'stage.frame.after') {
+          return;
+        }
+
+        frame++;
+        const { session, slots } = components;
+
+        if (frame === FIRST_SEED_FRAME) {
+          session.active.lives = 1;
+          slots.player.health = 0;
+          const owner = spec.players === 2 ? session.alternate : session.active;
+
+          setScore(owner, packedFromPoints(spec.points));
+
+          if (spec.players === 2) {
+            components.useMode({ kind: 'players', count: 2 });
+            components.session.alternate.lives = 1;
+          }
+        } else if (
+          spec.players === 2 &&
+          secondDeathFrame === null &&
+          session.activePlayerOrdinal === 2
+        ) {
+          secondDeathFrame = frame + SECOND_DEATH_DELAY;
+        } else if (frame === secondDeathFrame) {
+          slots.player.health = 0;
+        }
+      },
     },
-  });
+  );
 
   withRecordedMenu(game);
 
@@ -155,7 +159,7 @@ export async function replayNameEntry(spec, random) {
       throw error;
     }
 
-    return recorder.finish(tableOf(game.components), polls);
+    return recorder.finish(tableOf(game), polls);
   }
 
   assert.fail('the game exited before it returned to the menu');

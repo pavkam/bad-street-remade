@@ -5,7 +5,7 @@ import test from 'node:test';
 import { SpawnBehavior } from '../dist/actors/action.js';
 import { Street, streetById } from '../dist/streets/street.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { granny } from '../dist/actors/granny.js';
 import { mafioso } from '../dist/actors/mafioso.js';
 import { tenthStreet } from '../dist/streets/street-ten.js';
@@ -66,7 +66,7 @@ for (const [checkpoint, advance] of [
 
     await runSession(
       (name, game) => {
-        const { session, stage, slots } = game.components;
+        const { session, stage, slots } = game;
 
         if (entries === 0) {
           enterAuthoredStreet(name, game, { checkpoint });
@@ -108,7 +108,7 @@ for (const [checkpoint, advance] of [
 }
 
 test('finishing street 10 enters the synthetic street, which loops to street 6', () => {
-  const game = new GameComponents({ randomInteger: () => 0, streets });
+  const game = new Game({ randomInteger: () => 0, streets });
 
   game.session.active.streetId = 10;
   game.session.advanceStageState();
@@ -145,7 +145,7 @@ for (const [checkpoint, earned] of [
         }
 
         if (name === 'stage.frame.after' && ++frame === 60) {
-          reached = game.components.session.active.checkpoint;
+          reached = game.session.active.checkpoint;
 
           return true;
         }

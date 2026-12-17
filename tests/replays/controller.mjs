@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
-import { BadstrGame } from '../../dist/game.js';
+import { Game } from '../../dist/game.js';
 import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
 import { withFrozenStageCard } from '../adapters/recorded/frozen-stage-card.mjs';
 
@@ -99,96 +99,99 @@ export async function replayInput(
         lastDisplay = image;
       })
     : undefined;
-  const game = new BadstrGame(artwork, {
-    randomInteger(limit) {
-      return drawRandom(frame, limit, location());
-    },
-    clock,
-    speaker: {
-      playTone(hz) {
-        audio.write([clock.readTick(), 'tone', hz]);
+  const game = new Game(
+    { artwork },
+    {
+      randomInteger(limit) {
+        return drawRandom(frame, limit, location());
       },
-      playNoise(ms) {
-        audio.write([clock.readTick(), 'noise', ms]);
+      clock,
+      speaker: {
+        playTone(hz) {
+          audio.write([clock.readTick(), 'tone', hz]);
+        },
+        playNoise(ms) {
+          audio.write([clock.readTick(), 'noise', ms]);
+        },
+        silence() {
+          audio.write([clock.readTick(), 'silence']);
+        },
       },
-      silence() {
-        audio.write([clock.readTick(), 'silence']);
+      async waitMilliseconds() {},
+      async yieldInput() {
+        assert.fail(`${location()}: unexpected input wait`);
       },
-    },
-    async waitMilliseconds() {},
-    async yieldInput() {
-      assert.fail(`${location()}: unexpected input wait`);
-    },
-    present(picture) {
-      assert.ok(++presented < 6000, `${location()}: presentation budget exhausted`);
-      onPresent?.(picture, frame);
-      browser?.present(picture);
-    },
-    onBoundary(name, current) {
-      onBoundary?.(name, current);
+      present(picture) {
+        assert.ok(++presented < 6000, `${location()}: presentation budget exhausted`);
+        onPresent?.(picture, frame);
+        browser?.present(picture);
+      },
+      onBoundary(name, current) {
+        onBoundary?.(name, current);
 
-      if (name === 'menu.ready') {
-        const code = input.menuKeys[menuIndex++];
+        if (name === 'menu.ready') {
+          const code = input.menuKeys[menuIndex++];
 
-        assert.ok(code, `${location()}: unexpected menu input request`);
-        submit(current.keyboard, code, true);
-      }
-
-      if (name === 'stage.setup' && !initialized) {
-        initialized = true;
-        assignPlayerState(current.components.session.active, input.firstEntry);
-      }
-
-      if (name !== 'stage.frame.after') {
-        return;
-      }
-
-      frame++;
-      inspectFrame?.(frame, current.components, location());
-      state.write(gameObservation(current.components));
-
-      if (pictures) {
-        assert.ok(lastDisplay, `${location()}: no displayed frame`);
-        pixels.bytes(lastDisplay.data);
-      }
-
-      if (frame % FRAMES_PER_INTERVAL === 0 || frame === input.frames) {
-        observe(
-          {
-            frame,
-            tick: clock.readTick(),
-            state: state.finish(),
-            pixels: pixels.finish(),
-            presentations: presentations.finish(),
-            audio: audio.finish(),
-          },
-          location(),
-        );
-        state = eventDigest();
-        pixels = eventDigest();
-        presentations = eventDigest();
-        audio = eventDigest();
-      }
-
-      if (frame === input.frames) {
-        throw complete;
-      }
-
-      if (frame === input.finishSpawnSchedule?.afterFrame) {
-        // Scripted transition: suppress all future waves after this frame.
-        // The controller continues to update the existing opponents, scroll gate and countdown.
-        current.components.stage.encounter.finished = true;
-      }
-
-      for (const [afterFrame, code, pressed] of input.inputs) {
-        if (frame === afterFrame) {
-          submit(current.keyboard, code, pressed);
+          assert.ok(code, `${location()}: unexpected menu input request`);
+          submit(current.keyboard, code, true);
         }
-      }
-    },
-  });
 
-  withSceneryDraws(game.components);
+        if (name === 'stage.setup' && !initialized) {
+          initialized = true;
+          assignPlayerState(current.session.active, input.firstEntry);
+        }
+
+        if (name !== 'stage.frame.after') {
+          return;
+        }
+
+        frame++;
+        inspectFrame?.(frame, current, location());
+        state.write(gameObservation(current));
+
+        if (pictures) {
+          assert.ok(lastDisplay, `${location()}: no displayed frame`);
+          pixels.bytes(lastDisplay.data);
+        }
+
+        if (frame % FRAMES_PER_INTERVAL === 0 || frame === input.frames) {
+          observe(
+            {
+              frame,
+              tick: clock.readTick(),
+              state: state.finish(),
+              pixels: pixels.finish(),
+              presentations: presentations.finish(),
+              audio: audio.finish(),
+            },
+            location(),
+          );
+          state = eventDigest();
+          pixels = eventDigest();
+          presentations = eventDigest();
+          audio = eventDigest();
+        }
+
+        if (frame === input.frames) {
+          throw complete;
+        }
+
+        if (frame === input.finishSpawnSchedule?.afterFrame) {
+          // Scripted transition: suppress all future waves after this frame.
+          // The controller continues to update the existing opponents, scroll gate and countdown.
+          current.stage.encounter.finished = true;
+        }
+
+        for (const [afterFrame, code, pressed] of input.inputs) {
+          if (frame === afterFrame) {
+            submit(current.keyboard, code, pressed);
+          }
+        }
+      },
+    },
+  );
+
+  withSceneryDraws(game);
   withFrozenStageCard(game);
   withRecordedMenu(game);
 

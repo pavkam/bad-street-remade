@@ -13,7 +13,7 @@ test(`two-player deaths hand control back with independent remaining lives`, asy
   let frames = 0;
 
   await runSession((name, game) => {
-    const { session, slots } = game.components;
+    const { session, slots } = game;
 
     if (name === 'menu.ready') {
       if (!openedPlayers) {
@@ -65,7 +65,7 @@ for (const insert of [false, true]) {
     let scoresBefore;
 
     await runSession((name, game) => {
-      const { session, slots, highScores } = game.components;
+      const { session, slots, highScores } = game;
 
       if (name === 'menu.ready') {
         game.keyboard.press('Digit3', '3');
@@ -109,7 +109,7 @@ for (const cause of ['countdown', 'death', 'key']) {
     let finished = false;
 
     await runSession((name, game) => {
-      const { session, slots } = game.components;
+      const { session, slots } = game;
 
       // The menu is left idle: its next poll starts the demo.
       if (name === 'menu.ready' && !finished) {
@@ -146,7 +146,7 @@ for (const recorded of bonusCases) {
     let frames = 0;
 
     await runSession((name, game) => {
-      const { session } = game.components;
+      const { session } = game;
 
       if (name === 'menu.ready') {
         game.lobby.menu.players = bonus.player;

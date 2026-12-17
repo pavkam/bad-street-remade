@@ -5,7 +5,7 @@ import { withFrozenStageCard } from '../../adapters/recorded/frozen-stage-card.m
 // Serves present-frames.json: the frames presented and the sounds requested per scenario.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { BadstrGame } from '../../../dist/game.js';
+import { Game } from '../../../dist/game.js';
 import { setProgress, setScore } from '../../adapters/session-probe.mjs';
 import { STAND_IN_ARTWORK, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
 import { withRecordedMenu } from '../../adapters/recorded/recorded-menu.mjs';
@@ -40,43 +40,46 @@ export async function capture(script) {
       throw stop;
     },
   };
-  const game = new BadstrGame(STAND_IN_ARTWORK, {
-    randomInteger: seededDraws(),
-    clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
-    speaker: { playTone() {}, playNoise() {}, silence() {} },
-    async waitMilliseconds() {},
-    async yieldInput() {
-      assert.fail('unexpected input stall');
+  const game = new Game(
+    { artwork: STAND_IN_ARTWORK },
+    {
+      randomInteger: seededDraws(),
+      clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
+      speaker: { playTone() {}, playNoise() {}, silence() {} },
+      async waitMilliseconds() {},
+      async yieldInput() {
+        assert.fail('unexpected input stall');
+      },
+      present(picture) {
+        assert.ok(hashes.length < PRESENT_BUDGET, 'presentation budget exhausted');
+        hashes.push(
+          createHash('sha256')
+            .update(`${picture.width}x${picture.height}`)
+            .update(standInNumbers(picture.pixels))
+            .digest('hex')
+            .slice(0, 16),
+        );
+      },
+      onBoundary(name, current) {
+        if (name === 'menu.ready') {
+          context.menus++;
+        }
+
+        if (name === 'stage.enter') {
+          context.stages++;
+          context.frame = 0;
+        }
+
+        if (name === 'stage.frame.after') {
+          context.frame++;
+        }
+
+        script(name, current, context);
+      },
     },
-    present(picture) {
-      assert.ok(hashes.length < PRESENT_BUDGET, 'presentation budget exhausted');
-      hashes.push(
-        createHash('sha256')
-          .update(`${picture.width}x${picture.height}`)
-          .update(standInNumbers(picture.pixels))
-          .digest('hex')
-          .slice(0, 16),
-      );
-    },
-    onBoundary(name, current) {
-      if (name === 'menu.ready') {
-        context.menus++;
-      }
+  );
 
-      if (name === 'stage.enter') {
-        context.stages++;
-        context.frame = 0;
-      }
-
-      if (name === 'stage.frame.after') {
-        context.frame++;
-      }
-
-      script(name, current, context);
-    },
-  });
-
-  withSceneryDraws(game.components);
+  withSceneryDraws(game);
   withFrozenStageCard(game);
   withRecordedMenu(game);
 
@@ -187,7 +190,7 @@ export const createScenarios = () => ({
     startStage(name, game);
 
     if (name === 'stage.setup' && context.stages === 0) {
-      Object.assign(game.components.session.active, {
+      Object.assign(game.session.active, {
         streetId: 5,
         stageNumber: 5,
         ...completionOfByte(250),
@@ -210,7 +213,7 @@ export const createScenarios = () => ({
       walkAndFight(game, context.frame);
 
       if (context.frame === 12 || context.frame === 20) {
-        hitResponseOf(game.components).request(5);
+        hitResponseOf(game).request(5);
       }
 
       if (context.frame >= 32) {
@@ -223,10 +226,10 @@ export const createScenarios = () => ({
     startStage(name, game);
 
     if (name === 'stage.frame.after' && context.frame === 5) {
-      Object.assign(game.components.session.active, {
+      Object.assign(game.session.active, {
         ...completionOfByte(0),
       });
-      setProgress(game.components.session.active, 1);
+      setProgress(game.session.active, 1);
     }
 
     if (name === 'stage.enter' && context.stages === 2) {
@@ -242,7 +245,7 @@ export const createScenarios = () => ({
       startStage(name, game);
 
       if (name === 'stage.frame.after' && context.frame === 10) {
-        const { components } = game;
+        const components = game;
 
         components.session.active.lives = 1;
         setScore(components.session.active, 0x12_3456);

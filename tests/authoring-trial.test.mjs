@@ -97,7 +97,7 @@ test('the full game plays the charger street with the charger family', async () 
 
   await runSession(
     (name, game) => {
-      const { slots } = game.components;
+      const { slots } = game;
 
       enterAuthoredStreet(name, game);
 

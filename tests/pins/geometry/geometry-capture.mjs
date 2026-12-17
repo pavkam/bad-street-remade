@@ -14,7 +14,7 @@ import {
 import { poseOfRecordedFrame, setRecordedFrames } from '../../adapters/recorded/recorded-poses.mjs';
 import { createHash } from 'node:crypto';
 import { setRecordedHeightFrame } from '../../adapters/recorded/recorded-height.mjs';
-import { GameComponents } from '../../../dist/game.js';
+import { Game } from '../../../dist/game.js';
 import { SIZE_MEASURES } from '../../../dist/actors/actor-size.js';
 import { edgeOwnerState, FULL_CELLS, ownerCell } from '../asset-allocation/owner-cells.mjs';
 import {
@@ -268,7 +268,7 @@ function extents(game) {
 }
 
 export function captureGeometry() {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
 
   trackHitResponse(game);
   trackStoppedHeading(game.motion);

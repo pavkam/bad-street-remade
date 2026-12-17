@@ -1,6 +1,6 @@
 // Shared lifecycle harness (street-camera, session-lifecycle, levels-game, synthetic-level): the full game on a bounded clock, zero random draws and silent audio.
 import assert from 'node:assert/strict';
-import { BadstrGame } from '../../dist/game.js';
+import { Game } from '../../dist/game.js';
 import { StopRun, testHost } from '../../dist/testing.js';
 import { loadRuntimeArtwork } from './artwork.mjs';
 import { withRecordedMenu } from './recorded/recorded-menu.mjs';
@@ -11,7 +11,7 @@ const artwork = loadRuntimeArtwork();
 // `recordedMenu` plays it on the menu of the recordings (START on 4).
 export async function runSession(onBoundary, { recordedMenu = false, ...environment } = {}) {
   const host = testHost({ ...environment, randomInteger: () => 0, onBoundary });
-  const game = new BadstrGame(artwork, host.environment);
+  const game = new Game({ artwork }, host.environment);
 
   if (recordedMenu) {
     withRecordedMenu(game);
@@ -41,7 +41,7 @@ export function enterAuthoredStreet(name, game, { streetId = 11, checkpoint = 0 
   }
 
   if (name === 'stage.setup') {
-    Object.assign(game.components.session.active, {
+    Object.assign(game.session.active, {
       streetId,
       checkpoint,
       stage: 'held',

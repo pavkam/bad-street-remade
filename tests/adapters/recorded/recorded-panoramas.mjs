@@ -3,7 +3,7 @@
 // game now draws a restart point that looks different as a picture of its own, <street>-<entry>.
 import { readFileSync } from 'node:fs';
 import { panoramaOf } from '../../../dist/rendering/panorama.js';
-import { BUNDLED_ARTWORK } from '../../../dist/game.js';
+import { BUNDLED_ARTWORK } from '../../../dist/rendering/artwork.js';
 
 const directory = new URL('../../assets/original-panoramas/', import.meta.url);
 const { panoramas } = BUNDLED_ARTWORK;

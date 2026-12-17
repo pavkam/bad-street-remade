@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
-import { BadstrGame } from '../../dist/game.js';
+import { Game } from '../../dist/game.js';
 import { displayedDigitsOf, recordedStageNumberOf } from '../adapters/session-probe.mjs';
 import { replayClock } from './clock.mjs';
 import { frameRecorder } from './frame-record.mjs';
@@ -34,71 +34,75 @@ export async function playCarryover() {
   let demoFrames = 0;
   const trace = [];
 
-  const game = new BadstrGame(ORIGINAL_ARTWORK, {
-    randomInteger: () => 0,
-    clock,
-    speaker: { playTone() {}, playNoise() {}, silence() {} },
-    async waitMilliseconds() {},
-    async yieldInput() {
-      assert.fail('unexpected input wait');
-    },
-    present(picture) {
-      if (staged) {
-        const { session } = game.components;
+  const game = new Game(
+    { artwork: ORIGINAL_ARTWORK },
+    {
+      randomInteger: () => 0,
+      clock,
+      speaker: { playTone() {}, playNoise() {}, silence() {} },
+      async waitMilliseconds() {},
+      async yieldInput() {
+        assert.fail('unexpected input wait');
+      },
+      present(picture) {
+        if (staged) {
+          const { session } = game;
 
-        recorder.render(picture.pixels, [
-          session.active.lives,
-          session.alternate.lives,
-          session.activePlayerOrdinal,
-          playersOf(session),
-          ...displayedDigitsOf({ stageNumber: recordedStageNumberOf(session.active) }),
-        ]);
-      }
-    },
-    onBoundary(name, current) {
-      const { components, keyboard } = current;
-      const { session, slots } = components;
-
-      if (name === 'stage.setup') {
-        staged = true;
-      }
-
-      if (name === 'menu.ready') {
-        menuRequests++;
-        trace.push(['menu', menuRequests, playersOf(session)]);
-
-        // 1: choose two players, 2: start; 3: the menu after the game, left idle for the demo;
-        // 4: the menu after the demo, start again; 5: the menu after the second game.
-        const keys = { 1: '2', 2: '4', 4: '4' }[menuRequests];
-
-        if (keys) {
-          keyboard.press(...menuKey(keys));
-          newGame = keys === '4';
-        } else if (menuRequests === 5) {
-          throw complete;
+          recorder.render(picture.pixels, [
+            session.active.lives,
+            session.alternate.lives,
+            session.activePlayerOrdinal,
+            playersOf(session),
+            ...displayedDigitsOf({ stageNumber: recordedStageNumberOf(session.active) }),
+          ]);
         }
-      }
+      },
+      onBoundary(name, current) {
+        const { keyboard } = current;
+        const components = current;
+        const { session, slots } = components;
 
-      if (name === 'stage.frame.after') {
-        if (session.mode.kind === 'demo') {
-          if (++demoFrames === DEMO_DEATH_FRAME) {
-            slots.player.health = 0;
+        if (name === 'stage.setup') {
+          staged = true;
+        }
+
+        if (name === 'menu.ready') {
+          menuRequests++;
+          trace.push(['menu', menuRequests, playersOf(session)]);
+
+          // 1: choose two players, 2: start; 3: the menu after the game, left idle for the demo;
+          // 4: the menu after the demo, start again; 5: the menu after the second game.
+          const keys = { 1: '2', 2: '4', 4: '4' }[menuRequests];
+
+          if (keys) {
+            keyboard.press(...menuKey(keys));
+            newGame = keys === '4';
+          } else if (menuRequests === 5) {
+            throw complete;
+          }
+        }
+
+        if (name === 'stage.frame.after') {
+          if (session.mode.kind === 'demo') {
+            if (++demoFrames === DEMO_DEATH_FRAME) {
+              slots.player.health = 0;
+            }
+
+            return;
           }
 
-          return;
-        }
+          if (newGame) {
+            // Each player has one life: the game goes to player two and ends there.
+            session.active.lives = 1;
+            session.alternate.lives = 1;
+            newGame = false;
+          }
 
-        if (newGame) {
-          // Each player has one life: the game goes to player two and ends there.
-          session.active.lives = 1;
-          session.alternate.lives = 1;
-          newGame = false;
+          slots.player.health = 0;
         }
-
-        slots.player.health = 0;
-      }
+      },
     },
-  });
+  );
 
   withRecordedMenu(game);
 

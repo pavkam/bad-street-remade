@@ -10,7 +10,7 @@ export async function captureOverlaps(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
 
   installUnreachableCues(await module('audio/sound-cues.js'));
-  const { BadstrGame } = await module('game.js');
+  const { Game } = await module('game.js');
   const { PlayerActor } = await module('actors/player/player.js');
   const rows = [];
 
@@ -20,18 +20,18 @@ export async function captureOverlaps(root) {
       const hash = createHash('sha256');
       const speaker = {
         playTone(frequency) {
-          hash.update(JSON.stringify([tick, speakerVoice(game.components.audio), frequency]));
+          hash.update(JSON.stringify([tick, speakerVoice(game.audio), frequency]));
         },
         silence() {
           hash.update(`s${tick}`);
         },
       };
-      const game = new BadstrGame(
-        { sprites: new Map(), hud: new Map() },
+      const game = new Game(
+        { artwork: { sprites: new Map(), hud: new Map() } },
         { clock: { readTick: () => tick }, speaker },
       );
-      const audio = game.components.audio;
-      const actor = new PlayerActor(game.components, game.components.slots.items[0]);
+      const audio = game.audio;
+      const actor = new PlayerActor(game, game.slots.items[0]);
 
       game.soundTimerActive = true;
       startCue(audio, 1);

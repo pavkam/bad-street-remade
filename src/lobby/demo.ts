@@ -1,6 +1,6 @@
 import { type ButtonName, ButtonSet } from '../actors/controls.js';
 import { requiredAt } from '../utils.js';
-import type { BadstrGame, FlowStep } from '../game.js';
+import type { FlowStep, Game } from '../game.js';
 import type { RandomInteger } from '../utils.js';
 
 /**
@@ -126,7 +126,7 @@ export class Demo {
    */
   private pollsLeft = 0;
 
-  constructor(private readonly game: BadstrGame) {}
+  constructor(private readonly game: Game) {}
 
   /** The demo starts: it runs for its own length. */
   begin(): void {
@@ -138,7 +138,7 @@ export class Demo {
    * out and the table was shown. Outside the demo it does nothing.
    */
   async checkExit(): Promise<FlowStep> {
-    if (!this.game.components.session.isDemo) {
+    if (!this.game.session.isDemo) {
       return 'continue';
     }
 

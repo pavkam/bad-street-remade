@@ -6,7 +6,7 @@ import {
   isLinkedAttackerIdle,
   isLinkedAttackOver,
 } from '../dist/actors/action.js';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 
 // What a linked entity's state says to the actor that owns it, recorded from the byte compares the
 // original used: "< 254" for recovery-ready, "<= 0 or 1" for recovery-idle and the sign bit for an
@@ -14,7 +14,7 @@ import { GameComponents } from '../dist/game.js';
 const STATES = ['released', 'idle', 'active', 'selected'];
 
 function ownerOf(state) {
-  const game = new GameComponents();
+  const game = new Game();
   const owner = game.actors.create(2);
 
   game.slots.items[2].partner = game.slots.items[3];

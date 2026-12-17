@@ -1,4 +1,4 @@
-import { GameComponents, SHIPPED_STREETS } from '../../../dist/game.js';
+import { Game, SHIPPED_STREETS } from '../../../dist/game.js';
 import { Street } from '../../../dist/streets/street.js';
 
 // The pins of the stage clock set a street's checkpoint to 0 up to 7, beyond the restart points it
@@ -26,5 +26,5 @@ export function recordedRestartPointStreets() {
 
 /** A game whose streets have the recorded penalties at checkpoints 0 to 7. */
 export function gameWithRecordedPenalties(random) {
-  return new GameComponents({ randomInteger: random, streets: recordedRestartPointStreets() });
+  return new Game({ randomInteger: random, streets: recordedRestartPointStreets() });
 }

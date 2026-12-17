@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
-import { BadstrGame } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { scoreOf, setScore } from './adapters/session-probe.mjs';
 import { ORIGINAL_ARTWORK } from './adapters/original-artwork.mjs';
 
@@ -34,46 +34,49 @@ async function observe(scenario) {
     }
   };
 
-  const game = new BadstrGame(artwork, {
-    randomInteger: () => 0,
-    clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
-    speaker: {
-      playTone: (hz) => notes('tone', hz),
-      playNoise: (ms) => notes('noise', ms),
-      silence: () => notes('silence'),
-    },
-    async waitMilliseconds() {},
-    async yieldInput() {
-      assert.fail('unexpected input stall');
-    },
-    present() {
-      if (observing) {
-        assert.ok(++presented < 240, 'display returned within its frame budget');
-      }
-    },
-    onBoundary(name, current) {
-      if (name === 'menu.ready') {
-        current.keyboard.press('Digit3', '3');
-      }
+  const game = new Game(
+    { artwork },
+    {
+      randomInteger: () => 0,
+      clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
+      speaker: {
+        playTone: (hz) => notes('tone', hz),
+        playNoise: (ms) => notes('noise', ms),
+        silence: () => notes('silence'),
+      },
+      async waitMilliseconds() {},
+      async yieldInput() {
+        assert.fail('unexpected input stall');
+      },
+      present() {
+        if (observing) {
+          assert.ok(++presented < 240, 'display returned within its frame budget');
+        }
+      },
+      onBoundary(name, current) {
+        if (name === 'menu.ready') {
+          current.keyboard.press('Digit3', '3');
+        }
 
-      if (name === 'stage.enter') {
-        throw start;
-      }
+        if (name === 'stage.enter') {
+          throw start;
+        }
 
-      if (observing && name === 'high-score.key') {
-        current.keyboard.press('Enter', '\r');
-        current.keyboard.release('Enter');
-      }
+        if (observing && name === 'high-score.key') {
+          current.keyboard.press('Enter', '\r');
+          current.keyboard.release('Enter');
+        }
 
-      if (
-        observing &&
-        name === 'frame.after' &&
-        ((scenario.held && presented === 1) || waits === scenario.fireAt)
-      ) {
-        current.keyboard.press('Numpad5');
-      }
+        if (
+          observing &&
+          name === 'frame.after' &&
+          ((scenario.held && presented === 1) || waits === scenario.fireAt)
+        ) {
+          current.keyboard.press('Numpad5');
+        }
+      },
     },
-  });
+  );
 
   withFrozenStageCard(game);
 
@@ -82,11 +85,11 @@ async function observe(scenario) {
   startTick = tick;
 
   if (scenario.attract) {
-    game.components.useMode({ kind: 'demo' });
+    game.useMode({ kind: 'demo' });
     game.demo.pollsLeft = scenario.attract;
   }
 
-  const session = game.components.session;
+  const session = game.session;
 
   const score = scenario.ranked ? 0x34_5678 : 0;
 
@@ -107,13 +110,13 @@ async function observe(scenario) {
   if (scenario.attract) {
     await game.demo.finish();
   } else {
-    const lowest = game.components.highScores.rows.at(-1);
+    const lowest = game.highScores.rows.at(-1);
 
     assert.equal(
-      await game.highScoreScreen.run(game.components.session.active.score),
+      await game.highScoreScreen.run(game.session.active.score),
       scenario.keyAt ? 'to-menu' : 'continue',
     );
-    assert.equal(!game.components.highScores.rows.includes(lowest), Boolean(scenario.ranked));
+    assert.equal(!game.highScores.rows.includes(lowest), Boolean(scenario.ranked));
   }
 
   assert.equal(waits, scenario.waits, scenario.name);

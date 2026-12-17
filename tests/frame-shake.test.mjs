@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BadstrGame } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { ORIGINAL_ARTWORK } from './adapters/original-artwork.mjs';
 import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mjs';
 import { trackHitResponse } from './adapters/recorded/dos-hit-response.mjs';
@@ -11,23 +11,26 @@ import { replayClock } from './replays/clock.mjs';
 function shakesOf(request, frames, soundEnabled = true) {
   const noises = [];
   const presents = [];
-  const game = new BadstrGame(ORIGINAL_ARTWORK, {
-    clock: replayClock(),
-    randomInteger: () => 0,
-    speaker: { playTone() {}, playNoise: (ms) => noises.push(ms), silence() {} },
-    async waitMilliseconds() {},
-    async yieldInput() {
-      assert.fail('unexpected input wait');
+  const game = new Game(
+    { artwork: ORIGINAL_ARTWORK },
+    {
+      clock: replayClock(),
+      randomInteger: () => 0,
+      speaker: { playTone() {}, playNoise: (ms) => noises.push(ms), silence() {} },
+      async waitMilliseconds() {},
+      async yieldInput() {
+        assert.fail('unexpected input wait');
+      },
+      present: () => presents.push(1),
     },
-    present: () => presents.push(1),
-  });
+  );
 
-  const hit = trackHitResponse(game.components);
+  const hit = trackHitResponse(game);
 
-  game.components.audio.soundEnabled = soundEnabled;
+  game.audio.soundEnabled = soundEnabled;
 
   return (async () => {
-    request(game.components.response, hit);
+    request(game.response, hit);
 
     for (let frame = 0; frame < frames; frame++) {
       await game.renderFrame();
@@ -96,17 +99,20 @@ test('the recorded countdown agrees: any count above zero shakes once at the nex
 
 test('a shake shows the street four rows lower under the panel for one frame, then puts it back', async () => {
   const shown = [];
-  const game = new BadstrGame(STAND_IN_ARTWORK, {
-    clock: replayClock(),
-    randomInteger: () => 0,
-    speaker: { playTone() {}, playNoise() {}, silence() {} },
-    async waitMilliseconds() {},
-    async yieldInput() {
-      assert.fail('unexpected input wait');
+  const game = new Game(
+    { artwork: STAND_IN_ARTWORK },
+    {
+      clock: replayClock(),
+      randomInteger: () => 0,
+      speaker: { playTone() {}, playNoise() {}, silence() {} },
+      async waitMilliseconds() {},
+      async yieldInput() {
+        assert.fail('unexpected input wait');
+      },
+      present: ({ pixels }) => shown.push(standInNumbers(pixels)),
     },
-    present: ({ pixels }) => shown.push(standInNumbers(pixels)),
-  });
-  const { scenery, response, screen } = game.components;
+  );
+  const { scenery, response, screen } = game;
 
   scenery.enter('grey-stoops', 0, screen.picture);
   await game.renderFrame();
