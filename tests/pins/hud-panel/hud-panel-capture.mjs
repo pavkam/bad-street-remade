@@ -5,7 +5,7 @@ import { showStageCard } from '../../../dist/streets/stage-play.js';
 // hud-panel-opponent.json; the score screens (the high-score entry, the leader's line, a new game's
 // start) serve hud-panel-scores.json.
 import { createHash } from 'node:crypto';
-import { GameComponents } from '../../../dist/components.js';
+import { GameComponents } from '../../../dist/game.js';
 import { ActorKind } from '../../../dist/actors/kinds.js';
 import { GLYPH_SIZE } from '../../../dist/rendering/font.js';
 import { standingOf } from '../../../dist/actors/actor-size.js';

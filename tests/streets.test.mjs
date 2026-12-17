@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { FAMILIES } from '../dist/actors/families.js';
-import { GameComponents } from '../dist/components.js';
+import { GameComponents } from '../dist/game.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { firstStreet } from '../dist/streets/street-one.js';
 import { scheduleFixture } from './adapters/street-fixture.mjs';

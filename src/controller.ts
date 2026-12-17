@@ -6,7 +6,7 @@ import { Lobby } from './lobby/lobby.js';
 import type { Bitmap } from './rendering/drawing.js';
 import type { GameArtwork } from './rendering/renderer.js';
 import { type GameKeyboard, LEAVE_KEY } from './keyboard.js';
-import { GameComponents, type GameOptions } from './components.js';
+import { GameComponents, type GameOptions } from './game.js';
 import { HighScoreScreen } from './lobby/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
 import { GameParameters } from './parameters.js';

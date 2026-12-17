@@ -5,7 +5,7 @@
 import { PlayerActor } from '../../../dist/actors/player/player.js';
 import { ActorRoster, ActorScheduler } from '../../../dist/actors/roster.js';
 import { GameParameters } from '../../../dist/parameters.js';
-import { GameComponents } from '../../../dist/components.js';
+import { GameComponents } from '../../../dist/game.js';
 
 const rosters = new WeakMap();
 

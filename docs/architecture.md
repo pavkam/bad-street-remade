@@ -18,7 +18,7 @@ index.html
 
 src/
   ├── *.ts        the game, which builds the others into a playable game: the loop
-  │               (controller.ts), the wiring (components.ts), the players and the score,
+  │               (controller.ts), the wiring (`GameComponents` in game.ts), the players and the score,
   │               parameters, utils.ts (small generic helpers); the page (game.ts, which also decodes the artwork, and canvas-presenter.ts)
   ├── keyboard.ts the keyboard and the held buttons
   ├── lobby/      the opening, title menu, demo, high scores
@@ -30,7 +30,7 @@ src/
   └── audio/      score player, speaker
 ```
 
-`src/game.ts` and `src/canvas-presenter.ts` are the only files that touch the page. Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a presenter, a speaker, a key source). `src/components.ts` builds the subsystems; most classes take that `GameComponents` object and reach the others through it, so a class's dependencies are the `this.game.…` expressions in its body.
+`src/game.ts` and `src/canvas-presenter.ts` are the only files that touch the page. Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a presenter, a speaker, a key source). `GameComponents` in `src/game.ts` builds the subsystems; most classes take that `GameComponents` object and reach the others through it, so a class's dependencies are the `this.game.…` expressions in its body.
 
 ## How a frame is produced
 

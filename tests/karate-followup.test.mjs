@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/actors/action.js';
-import { GameComponents } from '../dist/components.js';
+import { GameComponents } from '../dist/game.js';
 import { ActorKind } from '../dist/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { replay } from './replays/controller.mjs';

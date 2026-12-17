@@ -5,7 +5,7 @@ import type { ActorSpawner } from './spawner.js';
 import type { ActorKind } from './kinds.js';
 import type { Geometry } from './geometry.js';
 import type { Slots } from './slots.js';
-import type { RandomInteger } from '../components.js';
+import type { RandomInteger } from '../game.js';
 import type { HitResponse } from './hit-response.js';
 import type { GameHud } from '../hud/hud.js';
 import type { GameInput } from '../keyboard.js';

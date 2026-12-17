@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
-import { GameComponents } from '../dist/components.js';
+import { BUNDLED_ARTWORK, GameComponents } from '../dist/game.js';
 import { ActorKind } from '../dist/actors/kinds.js';
 import {
   kindNumber,
@@ -13,7 +13,6 @@ import {
 import { actorSpawns } from './adapters/shipped.mjs';
 import { actorPoses, sharedSheets, spriteFiles } from '../dist/actors/families.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
-import { BUNDLED_ARTWORK } from '../dist/game.js';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { recordedEntity } from './adapters/recorded/recorded-entity.mjs';
 import { recordedFrame } from './adapters/recorded/recorded-poses.mjs';

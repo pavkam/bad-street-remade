@@ -1,6 +1,6 @@
 // Shared by actor-actions and actor-transitions tests (no JSON fixture): drives one actor class natively and reads its entity record through recorded-entity.mjs.
 import assert from 'node:assert/strict';
-import { GameComponents } from '../../dist/components.js';
+import { GameComponents } from '../../dist/game.js';
 import { SpawnPreset } from './recorded/kind-numbers.mjs';
 
 export function actorFixture(preset, random) {

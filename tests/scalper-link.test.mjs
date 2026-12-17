@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ActorSignal, SpawnBehavior } from '../dist/actors/action.js';
 import { InteractionId } from '../dist/actors/interactions.js';
-import { GameComponents } from '../dist/components.js';
+import { GameComponents } from '../dist/game.js';
 import { ActorKind } from '../dist/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { Facing } from '../dist/actors/facing.js';

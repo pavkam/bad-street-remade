@@ -5,15 +5,212 @@ import {
   type PictureEntry,
   pictureOf,
 } from './rendering/drawing.js';
-import type { GameArtwork } from './rendering/renderer.js';
-import { Panorama } from './rendering/panorama.js';
-import type { ActorFamily } from './actors/families.js';
+import { type GameArtwork, Renderer, TextLayer } from './rendering/renderer.js';
+import { Panorama, StreetScenery } from './rendering/panorama.js';
+import { type ActorFamily, FAMILIES, spritesWithPictures } from './actors/families.js';
 import type { Street } from './streets/street.js';
 import { BadstrGame, type GameClock, type GameEnvironment, GameExit } from './controller.js';
 import { GameParameters } from './parameters.js';
 import { WebAudioSpeaker } from './audio/web-audio-speaker.js';
 import { CanvasPresenter } from './canvas-presenter.js';
-import { NAMED_KEYS } from './keyboard.js';
+import { GameInput, GameKeyboard, NAMED_KEYS } from './keyboard.js';
+import { Cast } from './actors/cast.js';
+import { checkFamilies } from './actors/family-checks.js';
+import { ActorRoster, ActorScheduler } from './actors/roster.js';
+import type { ActorContext } from './actors/context.js';
+import { PurseBonus } from './actors/granny.js';
+import { CueBook } from './audio/cue-book.js';
+import { ScorePlayer } from './audio/score-player.js';
+import { INITIAL_POSE } from './actors/player/poses.js';
+import { Slots } from './actors/slots.js';
+import { ActorSpawner } from './actors/spawner.js';
+import { Geometry } from './actors/geometry.js';
+import { SlotMotion } from './actors/motion.js';
+import { StreetCamera } from './streets/street-camera.js';
+import { StageDirector } from './streets/stage.js';
+import { HitResponse } from './actors/hit-response.js';
+import { StreetRun } from './streets/street-run.js';
+import { GameHud, StatusPanel } from './hud/hud.js';
+import { SpriteLayer } from './rendering/sprites.js';
+import { PlayerSession, type SessionMode } from './players.js';
+import { PlayerScore } from './score.js';
+import { DemoPlayer } from './lobby/demo.js';
+import { HighScoreTable } from './lobby/high-scores.js';
+import { ORIGINAL_STREETS } from './streets/original-streets.js';
+
+/** A source of random numbers: an integer from 0 up to, not including, `exclusiveMaximum`. */
+export type RandomInteger = (exclusiveMaximum: number) => number;
+
+/** The browser's random numbers: what a game draws from unless it is given a source. */
+export function randomInteger(exclusiveMaximum: number): number {
+  if (!Number.isSafeInteger(exclusiveMaximum) || exclusiveMaximum <= 0) {
+    throw new RangeError('Random bounds must be positive safe integers');
+  }
+
+  return Math.floor(Math.random() * exclusiveMaximum);
+}
+
+/** What a game is built from: its streets and its families of actors, its pictures and its random numbers. */
+export interface GameOptions {
+  /** The playable streets; the original ten by default. */
+  readonly streets?: readonly Street[] | undefined;
+  /** The families of actors, which bring their kinds, spawns and hits; the original's by default. */
+  readonly families?: readonly ActorFamily[] | undefined;
+  /** The game's pictures; a game without them plays but cannot draw. */
+  readonly artwork?: GameArtwork | undefined;
+  /** The source of random numbers (an integer below its limit); the browser's by default. */
+  readonly randomInteger?: RandomInteger | undefined;
+}
+
+/** Components are composed once per game and own independently initialized domain records. */
+export class GameComponents {
+  readonly streets: readonly Street[];
+  readonly families: readonly ActorFamily[];
+  readonly randomInteger: RandomInteger;
+  readonly keyboard: GameKeyboard;
+  readonly score: PlayerScore;
+  readonly motion: SlotMotion;
+  readonly geometry: Geometry;
+  /** The tables the actor families make, and the values actors of a kind share; see Cast. */
+  readonly cast: Cast;
+  readonly actors: ActorRoster;
+  /** What actors may use of the game; see ActorContext. */
+  readonly actorContext: ActorContext;
+  readonly actionFrames: ActorScheduler;
+  readonly spawner: ActorSpawner;
+  readonly slots: Slots;
+  readonly camera = new StreetCamera();
+  /** The run along the street: entering it, its update each frame, its end. */
+  readonly streetRun: StreetRun;
+  /** Whether the next frame shakes. */
+  readonly response = new HitResponse();
+  /** The street the screen shows behind everything else, if any. */
+  readonly scenery: StreetScenery;
+  /** The text the screen shows. */
+  readonly screenText: TextLayer;
+  /** Draws the picture: the layers above and the actors' sprites. */
+  readonly renderer: Renderer;
+  readonly session: PlayerSession;
+  readonly purse: PurseBonus;
+  readonly audio: ScorePlayer;
+  readonly input: GameInput;
+  /** Holds the buttons in the demo; its gestures go on from one demo to the next. */
+  readonly demoPlayer: DemoPlayer;
+  /** What the status panel shows. */
+  readonly hud: GameHud;
+  readonly stage: StageDirector;
+  readonly highScores = new HighScoreTable();
+  constructor(options: GameOptions = {}) {
+    this.streets = options.streets ?? ORIGINAL_STREETS;
+    this.families = options.families ?? FAMILIES;
+    this.randomInteger = options.randomInteger ?? randomInteger;
+    const slots = new Slots(INITIAL_POSE);
+
+    this.slots = slots;
+    checkFamilies(this.families);
+    this.cast = new Cast(this.families);
+    const { artwork } = options;
+    const glyphs = artwork?.glyphs ?? [];
+
+    this.scenery = new StreetScenery(artwork?.panoramas, this.camera);
+    this.screenText = new TextLayer(glyphs);
+    // The session's own parts: each takes only what it uses, built in dependency order.
+    this.audio = new ScorePlayer(new CueBook(this.cast.sounds.cues, this.cast.sounds.instruments));
+    this.input = new GameInput();
+    this.demoPlayer = new DemoPlayer(this.randomInteger);
+    this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
+    this.session = new PlayerSession({ streets: this.streets });
+    this.purse = new PurseBonus(() => this.session.turn);
+    this.score = new PlayerScore({ session: this.session, audio: this.audio });
+    this.hud = new GameHud({
+      session: this.session,
+      slots,
+      highScores: this.highScores,
+    });
+    // From the back to the front: a sprite is drawn over the text and over the panel.
+    this.renderer = new Renderer([
+      new StatusPanel(this.hud, { glyphs, hud: artwork?.hud ?? new Map() }),
+      this.scenery,
+      this.screenText,
+      new SpriteLayer(slots, spritesWithPictures(artwork?.sprites ?? new Map(), this.families)),
+    ]);
+    // The actors and what they draw on, then the context they are made with. An actor reaches the
+    // other actors through its context, which holds the roster, so the roster gets the context last:
+    // the one cycle that is real.
+    this.actors = new ActorRoster({ slots, actorClasses: this.cast.actorClasses });
+    this.geometry = new Geometry(slots, this.actors);
+    this.spawner = new ActorSpawner(slots, this.actors, this.cast.roles);
+    this.actionFrames = new ActorScheduler({
+      actors: this.actors,
+      slots,
+      spawner: this.spawner,
+      session: this.session,
+    });
+    this.actorContext = {
+      roles: this.cast.roles,
+      sheets: this.cast.sheets,
+      interactions: this.cast.interactions,
+      spawns: this.cast.spawns,
+      slots,
+      shared: this.cast.shared,
+      actors: this.actors,
+      spawner: this.spawner,
+      geometry: this.geometry,
+      audio: this.audio,
+      score: this.score,
+      session: this.session,
+      purse: this.purse,
+      input: this.input,
+      demoPlayer: this.demoPlayer,
+      hud: this.hud,
+      response: this.response,
+      randomInteger: this.randomInteger,
+    };
+    this.actors.supply(this.actorContext);
+    this.motion = new SlotMotion(this.slots, this.geometry, this.response);
+    this.stage = new StageDirector({
+      slots: this.slots,
+      streets: this.streets,
+      session: this.session,
+      encounters: {
+        camera: this.camera,
+        slots: this.slots,
+        spawner: this.spawner,
+        session: this.session,
+        spawns: this.cast.spawns,
+      },
+    });
+    this.streetRun = new StreetRun({
+      camera: this.camera,
+      motion: this.motion,
+      scenery: this.scenery,
+      session: this.session,
+      stage: this.stage,
+    });
+  }
+
+  /** A game or the demo begins: the players, the grannies' purses, then the panels that show them. */
+  startGame(mode: SessionMode): void {
+    this.session.startGame(mode);
+    this.purse.reset();
+    this.hud.showNewGame();
+  }
+
+  /**
+   * Begins an empty screen: no actors, no street, no text, and the camera at rest at the street's start
+   * with its scroll released. The status panel keeps what it shows.
+   */
+  beginScreen(): void {
+    for (const slot of this.slots.allSlots()) {
+      this.slots.free(slot);
+    }
+
+    this.camera.atRest();
+    this.stage.encounter.resumeScrolling();
+    this.scenery.leave();
+    this.screenText.clear();
+  }
+}
 
 /** The pictures of the build's artwork module: the shipped game (tools/build/shipped-artwork.mjs). */
 export interface BuiltArtwork extends BuiltPictures {
