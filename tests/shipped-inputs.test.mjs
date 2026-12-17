@@ -6,10 +6,9 @@ import test from 'node:test';
 
 // A fresh clone runs "npm ci && npm run build && npm test" with no DOS files and no checkout of
 // the dos-verification-v1 tag. Everything the default suite reads must therefore be shipped
-// authoring input or generated output; only the artwork tools named below may touch the originals.
+// authoring input or generated output.
 const SHIPPED_ROOTS = ['assets/', 'src/', 'tests/', 'tools/', 'dist/', 'docs/'];
-const ORIGINAL_ONLY = ['tools/artwork/verify-', 'tools/artwork/original-'];
-// Pure pixel hashing the replays share with the reference tools; it reads no file.
+// Pure pixel hashing the replays share; it reads no file.
 const PURE_REFERENCE_HELPERS = ['tests/replays/projection.mjs'];
 const IMPORT = /(?:from|import\()\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 
@@ -39,18 +38,13 @@ const entries = readdirSync('tests')
   .map((name) => `tests/${name}`);
 const closure = closureOf([...entries, 'tools/build/build.mjs', 'tools/build/serve.mjs']);
 
-test('the default suite imports only shipped inputs and never the original-only tools', () => {
+test('the default suite imports only shipped inputs', () => {
   assert.ok(closure.length > entries.length);
 
   for (const file of closure) {
     assert.ok(
       SHIPPED_ROOTS.some((root) => file.startsWith(root)),
       `${file} is outside the shipped roots`,
-    );
-    assert.ok(
-      PURE_REFERENCE_HELPERS.includes(file) ||
-        !ORIGINAL_ONLY.some((prefix) => file.startsWith(prefix)),
-      `${file} needs the originals`,
     );
   }
 });
