@@ -414,7 +414,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
       checkpoints: [
         {
           *play(scene) {
-            yield scene.spawn(cast, 'Hopper', { from: 'right' });
+            yield* scene.spawn(cast, 'Hopper', { from: 'right' });
             yield scene.waitForEnemies(cast, 'Hopper gone');
           },
         },
