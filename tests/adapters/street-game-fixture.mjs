@@ -1,9 +1,9 @@
 // Shared lifecycle harness (street-camera, session-lifecycle, levels-game, synthetic-level): the full game on a bounded clock, zero random draws and silent audio.
 import assert from 'node:assert/strict';
-import { BadstrGame } from '../../dist/game/controller.js';
+import { BadstrGame } from '../../dist/controller.js';
 import { loadRuntimeArtwork } from './artwork.mjs';
 import { withRecordedMenu } from './recorded/recorded-menu.mjs';
-import { STAGE_HELD } from '../../dist/game/players.js';
+import { STAGE_HELD } from '../../dist/players.js';
 
 const artwork = loadRuntimeArtwork();
 

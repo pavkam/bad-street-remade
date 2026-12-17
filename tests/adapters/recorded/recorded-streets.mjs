@@ -11,7 +11,7 @@ const LAYOUT_PICTURES = [
   'poster-walls',
 ];
 
-import { ORIGINAL_STREETS } from '../../../dist/scenarios/original-streets.js';
+import { ORIGINAL_STREETS } from '../../../dist/streets/original-streets.js';
 
 /**
  * The street the original started a game on: street zero, before the first one played, which is won

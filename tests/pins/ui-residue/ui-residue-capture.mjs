@@ -4,9 +4,9 @@ import { createHash } from 'node:crypto';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { recordedLaneBaselines } from '../../adapters/recorded/recorded-variants.mjs';
-import { STREET_ROW } from '../../../dist/game/playfield/landmarks.js';
+import { STREET_ROW } from '../../../dist/playfield/landmarks.js';
 import { installUnreachableCues, startCue, startedCue } from '../../adapters/audio-cue.mjs';
-import * as soundCues from '../../../dist/game/audio/sound-cues.js';
+import * as soundCues from '../../../dist/audio/sound-cues.js';
 import { recordedPriorities, selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 import {
   activeLowSource,
@@ -20,10 +20,10 @@ import {
   pollControls,
   progressOf,
 } from '../../adapters/session-probe.mjs';
-import { GameComponents } from '../../../dist/game/components.js';
-import { GameParameters } from '../../../dist/game/parameters.js';
-import { TEXT_GRID } from '../../../dist/game/ui/hud-layout.js';
-import { highScoreTable } from '../../../dist/game/lobby/high-scores.js';
+import { GameComponents } from '../../../dist/components.js';
+import { GameParameters } from '../../../dist/parameters.js';
+import { TEXT_GRID } from '../../../dist/ui/hud-layout.js';
+import { highScoreTable } from '../../../dist/lobby/high-scores.js';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
 
 // Records the audio priorities and cue playback, control decoding, player lifecycle numbers, the

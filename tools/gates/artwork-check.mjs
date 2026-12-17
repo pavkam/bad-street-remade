@@ -1,9 +1,9 @@
-import { SIZE_MEASURES } from '../../dist/game/playfield/actor-size.js';
-import { StreetRoom } from '../../dist/game/streets/street-room.js';
-import { castEntry } from '../../dist/game/actors/entry.js';
-import { SLOT_COUNT, MAX_ROOM_HOLDERS } from '../../dist/game/playfield/slots.js';
-import { ActorKind } from '../../dist/game/actors/kinds.js';
-import { ScriptSignal } from '../../dist/game/scripting.js';
+import { SIZE_MEASURES } from '../../dist/playfield/actor-size.js';
+import { StreetRoom } from '../../dist/streets/street-room.js';
+import { castEntry } from '../../dist/actors/entry.js';
+import { SLOT_COUNT, MAX_ROOM_HOLDERS } from '../../dist/playfield/slots.js';
+import { ActorKind } from '../../dist/actors/kinds.js';
+import { ScriptSignal } from '../../dist/scripting.js';
 
 /**
  * An author's tool (see docs/authoring-streets.md): a development-time check of a street's

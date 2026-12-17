@@ -5,9 +5,9 @@ import { RECORDED_KINDS, SpawnPreset } from './adapters/recorded/kind-numbers.mj
 import { variantNumber } from './adapters/recorded/recorded-variants.mjs';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { FAMILIES } from '../dist/game/actors/families.js';
-import { rolesOf } from '../dist/game/actors/cast.js';
-import { purseThrowChancePercent } from '../dist/game/actors/granny.js';
+import { FAMILIES } from '../dist/actors/families.js';
+import { rolesOf } from '../dist/actors/cast.js';
+import { purseThrowChancePercent } from '../dist/actors/granny.js';
 
 // Oracle copied from the verified original tables before they were reorganised. Entries are the raw
 // bytes the game reads: [height, near, far, impact], a signed byte stored as 0..255 (so 246 is -10).

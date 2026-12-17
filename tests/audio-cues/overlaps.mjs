@@ -9,9 +9,9 @@ import { pathToFileURL } from 'node:url';
 export async function captureOverlaps(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
 
-  installUnreachableCues(await module('game/audio/sound-cues.js'));
-  const { BadstrGame } = await module('game/controller.js');
-  const { PlayerActor } = await module('game/actors/player/player.js');
+  installUnreachableCues(await module('audio/sound-cues.js'));
+  const { BadstrGame } = await module('controller.js');
+  const { PlayerActor } = await module('actors/player/player.js');
   const rows = [];
 
   for (let lead = 1; lead <= 23; lead++) {

@@ -1,9 +1,9 @@
-import { streetById } from '../../dist/game/streets/street.js';
+import { streetById } from '../../dist/streets/street.js';
 import { setScrollGate } from '../adapters/engine-views.mjs';
 import assert from 'node:assert/strict';
 import { hitResponseOf } from '../adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
-import { BadstrGame } from '../../dist/game/controller.js';
+import { BadstrGame } from '../../dist/controller.js';
 import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
 import { cameraInput, cameraRecording } from './camera-route.mjs';
 import { replayClock } from './clock.mjs';

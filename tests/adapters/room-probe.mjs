@@ -1,9 +1,9 @@
 // Test adapter: the street's room seen in sizes and places, through the game's own standings. A holder is
 // { size, place } where the size is one of ordinary, tall, wide, bubble, motorcyclist, prop, player and the
 // place (0 or 1) is set for ordinary and tall holders only.
-import { GameComponents } from '../../dist/game/components.js';
-import { standingOf } from '../../dist/game/playfield/actor-size.js';
-import { ActorKind } from '../../dist/game/actors/kinds.js';
+import { GameComponents } from '../../dist/components.js';
+import { standingOf } from '../../dist/playfield/actor-size.js';
+import { ActorKind } from '../../dist/actors/kinds.js';
 
 const ROLES = {
   ordinary: ActorKind.Mafioso,

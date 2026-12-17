@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { FAMILIES } from '../dist/game/actors/families.js';
-import { GameComponents } from '../dist/game/components.js';
+import { FAMILIES } from '../dist/actors/families.js';
+import { GameComponents } from '../dist/components.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
-import { firstStreet } from '../dist/scenarios/street-one.js';
+import { firstStreet } from '../dist/streets/street-one.js';
 import { scheduleFixture } from './adapters/street-fixture.mjs';
 import { activeEncounter } from './adapters/engine-views.mjs';
 
@@ -37,7 +37,7 @@ for (const definition of ORIGINAL_TEN.filter((d) => !selected || d.id === select
       assert.equal(activeEncounter(game.stage).firstCheckpoint, checkpoint);
     }
 
-    const source = readFileSync(`src/scenarios/street-${names[definition.id]}.ts`, 'utf8');
+    const source = readFileSync(`src/streets/street-${names[definition.id]}.ts`, 'utf8');
 
     assert.doesNotMatch(source, /STAGE_STEPS|STAGE_SCRIPTS|stageStep\d|stage-scripts/);
   });

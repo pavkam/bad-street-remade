@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { recordedHeightFrame } from '../adapters/recorded/recorded-height.mjs';
 import { scoreOf } from '../adapters/session-probe.mjs';
 import { BrowserGame } from '../../dist/game.js';
-import { ActorKind } from '../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../dist/actors/kinds.js';
 
 const actorNames = new Map(Object.entries(ActorKind).map(([name, id]) => [id, name]));
 

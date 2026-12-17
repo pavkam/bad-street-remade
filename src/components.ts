@@ -25,9 +25,9 @@ import { PlayerSession, type SessionMode } from './players.js';
 import { PlayerScore } from './score.js';
 import { DemoPlayer } from './lobby/demo.js';
 import { HighScoreTable } from './lobby/high-scores.js';
-import { type GameArtwork, spritesWithPictures } from '../resources.js';
+import { type GameArtwork, spritesWithPictures } from './resources.js';
 import type { Street } from './streets/street.js';
-import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
+import { ORIGINAL_STREETS } from './streets/original-streets.js';
 
 /** A source of random numbers: an integer from 0 up to, not including, `exclusiveMaximum`. */
 export type RandomInteger = (exclusiveMaximum: number) => number;

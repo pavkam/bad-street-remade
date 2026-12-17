@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { actorPoses, sharedSheets } from '../dist/game/actors/families.js';
-import { UNINITIALIZED_POSE_GEOMETRY } from '../dist/game/playfield/geometry.js';
+import { actorPoses, sharedSheets } from '../dist/actors/families.js';
+import { UNINITIALIZED_POSE_GEOMETRY } from '../dist/playfield/geometry.js';
 import { capturePoseNumbering } from './pins/pose-tables/pose-tables-capture.mjs';
 
 // The poses of the game, by name and in the game's own units: the picture each shows, where it stands,

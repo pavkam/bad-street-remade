@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { columnAt, panoramaLength } from '../dist/game/streets/encounter.js';
+import { columnAt, panoramaLength } from '../dist/streets/encounter.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);

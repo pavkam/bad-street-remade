@@ -1,6 +1,6 @@
 # Authoring an enemy
 
-An enemy is one file: an `enemy({ ... })` that names its pictures, what it can take, its hits and its sounds, and a class with its moves. The shipped enemies are written the same way ([`bulldog.ts`](../src/game/actors/bulldog.ts) is a short one).
+An enemy is one file: an `enemy({ ... })` that names its pictures, what it can take, its hits and its sounds, and a class with its moves. The shipped enemies are written the same way ([`bulldog.ts`](../src/actors/bulldog.ts) is a short one).
 
 ## A whole enemy
 
@@ -191,7 +191,7 @@ An enemy answers these by itself, and loses its health inside the reaction. To a
 
 ## Throwing something
 
-A thrown thing is a `companion({ name, size: ActorSize.Prop, health, poses, hits, actor })` listed in `companions`. If it flies straight ahead, its class extends `ProjectileActor` and plays `flyUntilHit`; if it flies another way, it extends `EffectActor` and writes its own loop (the basketball, [`basket-baller.ts`](../src/game/actors/basket-baller.ts)). The enemy throws it with:
+A thrown thing is a `companion({ name, size: ActorSize.Prop, health, poses, hits, actor })` listed in `companions`. If it flies straight ahead, its class extends `ProjectileActor` and plays `flyUntilHit`; if it flies another way, it extends `EffectActor` and writes its own loop (the basketball, [`basket-baller.ts`](../src/actors/basket-baller.ts)). The enemy throws it with:
 
 ```ts
 this.launch({
@@ -218,7 +218,7 @@ Four things can be on the street beside the player, and at most two of them are 
 | `Player`         | 72                       | The player's own pictures.                                                                   | One holder.                                         |
 | `Prop`           | 24                       | A thrown or held thing up to about 24 wide (the pebble is 16).                               | One prop at a time, of any kind.                    |
 
-An ordinary or tall enemy that finds no room is dropped and the street goes on without it. The others wait. The reasons stand beside the sizes in [`actor-size.ts`](../src/game/playfield/actor-size.ts).
+An ordinary or tall enemy that finds no room is dropped and the street goes on without it. The others wait. The reasons stand beside the sizes in [`actor-size.ts`](../src/playfield/actor-size.ts).
 
 ## What a class can use
 
@@ -276,11 +276,11 @@ _End the action_
 - `remove()`: leave the street; yields a signal.
 - `setAsideAction()`: keep the current action, so that `resume()` can carry on with it.
 
-`CombatantActor` (`src/game/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignPartnerAnchor(pose)`, `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `isBeyondEntryLimit()`, `commandUnchanged()`, `partnerActionActive()` and `endHeldStrikeSound()`. `EffectActor` (`src/game/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyPartnerMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
+`CombatantActor` (`src/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignPartnerAnchor(pose)`, `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `isBeyondEntryLimit()`, `commandUnchanged()`, `partnerActionActive()` and `endHeldStrikeSound()`. `EffectActor` (`src/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyPartnerMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
 
 Two flags tell the player's moves what they hold, both false unless the class says otherwise: `tooHeavyToLift` (the player strains and collapses) and `answersHoldWithBubble` (a speech bubble appears).
 
-Everything an actor may use of the game is `this.game` ([`context.ts`](../src/game/actors/context.ts)).
+Everything an actor may use of the game is `this.game` ([`context.ts`](../src/actors/context.ts)).
 
 ## Names of your own
 

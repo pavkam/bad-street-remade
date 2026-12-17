@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { menu } from '../dist/game/lobby/menu.js';
-import { stageStart } from '../dist/game/ui/screen-text.js';
+import { menu } from '../dist/lobby/menu.js';
+import { stageStart } from '../dist/ui/screen-text.js';
 
 // What the screens say of the values they show (a street, a player count, a stage number). These
 // cases pin the text against the stored-character arithmetic of the original (digits start at ASCII 48).

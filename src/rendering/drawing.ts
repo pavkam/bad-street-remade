@@ -1,7 +1,7 @@
 /*
  * What can be drawn into a picture: one colour, a sprite, text, and another picture as it is.
  */
-import type { Bitmap } from '../../resources.js';
+import type { Bitmap } from '../resources.js';
 import { requiredAt } from '../required.js';
 import { fontTiles, GLYPH_SIZE } from '../ui/font.js';
 import { TEXT_GRID, type TextPlace } from '../ui/hud-layout.js';

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { RECORDED_CUES, selectorOfCue } from './adapters/recorded/cue-numbers.mjs';
-import compiled from '../dist/game/audio/compiled-score.js';
+import compiled from '../dist/audio/compiled-score.js';
 
 // The whole compiled score (cues, phrases, instruments, frequency unit) as the build produced it
 // before the patches were written in whole frequency units. A change to a score or a patch that

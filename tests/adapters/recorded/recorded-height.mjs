@@ -1,6 +1,6 @@
-import { SIZE_MEASURES } from '../../../dist/game/playfield/actor-size.js';
-import { ActorSpawner } from '../../../dist/game/actors/spawner.js';
-import { Geometry } from '../../../dist/game/playfield/geometry.js';
+import { SIZE_MEASURES } from '../../../dist/playfield/actor-size.js';
+import { ActorSpawner } from '../../../dist/actors/spawner.js';
+import { Geometry } from '../../../dist/playfield/geometry.js';
 
 // The original kept a height frame for every entity: three frames for each two rows the entity's row
 // lies at or above its ground row (at most 41 rows), else 0. The game keeps the player's only (it is

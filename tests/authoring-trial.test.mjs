@@ -1,15 +1,15 @@
-import { ENTER_FROM_RIGHT } from '../dist/game/actors/entry.js';
-import { actorPoses, FAMILIES } from '../dist/game/actors/families.js';
+import { ENTER_FROM_RIGHT } from '../dist/actors/entry.js';
+import { actorPoses, FAMILIES } from '../dist/actors/families.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
-import { CombatantActor } from '../dist/game/actors/combatant.js';
-import { standardExit } from '../dist/game/actors/combat/locomotion.js';
-import { rolesOf } from '../dist/game/actors/cast.js';
-import { step } from '../dist/game/actors/shared/frames.js';
+import { Impact, SpawnBehavior } from '../dist/actors/action.js';
+import { CombatantActor } from '../dist/actors/combatant.js';
+import { standardExit } from '../dist/actors/combat/locomotion.js';
+import { rolesOf } from '../dist/actors/cast.js';
+import { step } from '../dist/actors/shared/frames.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { street } from '../dist/street.js';
-import { ActorKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/actors/kinds.js';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 

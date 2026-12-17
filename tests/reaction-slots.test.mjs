@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actorPoses, SHIPPED_SHEETS } from '../dist/game/actors/families.js';
-import { poseOf } from '../dist/game/actors/actor.js';
+import { actorPoses, SHIPPED_SHEETS } from '../dist/actors/families.js';
+import { poseOf } from '../dist/actors/actor.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
   localNumber,
   selectorOfPose,
 } from './adapters/recorded/pose-numbers.mjs';
-import { ActorKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/actors/kinds.js';
 
 // Every sheet that takes part in the shared hit reactions (data/actor-animations/combat.ts) must
 // draw the named reaction pose at the slot the reaction uses. A slot is named for the part it plays

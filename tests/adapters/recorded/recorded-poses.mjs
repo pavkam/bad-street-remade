@@ -3,10 +3,10 @@
 // numbers, 255 for none. This turns a pose into those numbers and back, given the kind whose sheet
 // the entity wears (the pose it shows relative to that sheet's start is how the original numbered
 // a pose of another sheet that a part reached by number: see actors/actor.ts).
-import { actorPoses, FAMILIES } from '../../../dist/game/actors/families.js';
+import { actorPoses, FAMILIES } from '../../../dist/actors/families.js';
 import { recordedPose } from './pose-stand-ins.mjs';
-import { ActorKind } from '../../../dist/game/actors/kinds.js';
-import { rolesOf } from '../../../dist/game/actors/cast.js';
+import { ActorKind } from '../../../dist/actors/kinds.js';
+import { rolesOf } from '../../../dist/actors/cast.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
   firstPoseName,

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { decodePicture } from '../dist/canvas-presenter.js';
-import { colourOf } from '../dist/game/rendering/drawing.js';
+import { colourOf } from '../dist/rendering/drawing.js';
 
 test('the presenter shows each pixel as the colour it holds, opaque', () => {
   const colours = [0x000000, 0xffffff, 0x123456, 0xff5555, 0x0000aa, 0xabcdef];

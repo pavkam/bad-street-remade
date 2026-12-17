@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameComponents } from '../dist/game/components.js';
-import { highScoreTable } from '../dist/game/lobby/high-scores.js';
+import { GameComponents } from '../dist/components.js';
+import { highScoreTable } from '../dist/lobby/high-scores.js';
 
 // The table a new game starts with, as stored before it moved into session/high-scores.ts.
 const EXPECTED = [

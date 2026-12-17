@@ -1,7 +1,7 @@
-import { bulldog } from '../game/actors/bulldog.js';
-import { granny } from '../game/actors/granny.js';
-import { karateGuy } from '../game/actors/karate-guy.js';
-import { mafioso } from '../game/actors/mafioso.js';
+import { bulldog } from '../actors/bulldog.js';
+import { granny } from '../actors/granny.js';
+import { karateGuy } from '../actors/karate-guy.js';
+import { mafioso } from '../actors/mafioso.js';
 import {
   arriveAt,
   fromLeft,

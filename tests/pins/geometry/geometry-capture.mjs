@@ -14,8 +14,8 @@ import {
 import { poseOfRecordedFrame, setRecordedFrames } from '../../adapters/recorded/recorded-poses.mjs';
 import { createHash } from 'node:crypto';
 import { setRecordedHeightFrame } from '../../adapters/recorded/recorded-height.mjs';
-import { GameComponents } from '../../../dist/game/components.js';
-import { SIZE_MEASURES } from '../../../dist/game/playfield/actor-size.js';
+import { GameComponents } from '../../../dist/components.js';
+import { SIZE_MEASURES } from '../../../dist/playfield/actor-size.js';
 import { edgeOwnerState, FULL_CELLS, ownerCell } from '../asset-allocation/owner-cells.mjs';
 import {
   recordedEntity,
@@ -25,7 +25,7 @@ import {
   trackStoppedHeading,
 } from '../../adapters/recorded/recorded-entity.mjs';
 import { recordedLane, variantAt } from '../../adapters/recorded/recorded-variants.mjs';
-import { FLOOR_ROW } from '../../../dist/game/playfield/landmarks.js';
+import { FLOOR_ROW } from '../../../dist/playfield/landmarks.js';
 import { boundaryResponseHeldOf, responseCountOf } from '../../adapters/session-probe.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed

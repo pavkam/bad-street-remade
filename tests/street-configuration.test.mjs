@@ -1,10 +1,10 @@
 import { RECORDED_STREETS, recordedStreet } from './adapters/recorded/recorded-streets.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameComponents } from '../dist/game/components.js';
+import { GameComponents } from '../dist/components.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { scoreOf } from './adapters/session-probe.mjs';
-import { street as authored, streetById } from '../dist/game/streets/street.js';
+import { street as authored, streetById } from '../dist/streets/street.js';
 import { ORIGINAL_EGA_PALETTE, RGBI_RGB } from './adapters/ega-registers.mjs';
 
 test('street lookup returns authored definitions and preserves startup metadata', () => {

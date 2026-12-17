@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
-import { columnAt, panoramaLength } from '../dist/game/streets/encounter.js';
+import { columnAt, panoramaLength } from '../dist/streets/encounter.js';
 
 // The world column each landmark was authored at before streets were written as percentages
 // (afterWorldColumn in the street files, as recorded in the encounter-schedules fixture).
@@ -141,7 +141,7 @@ test('every landmark of every street resolves to its original world column', () 
 
   for (const [index, name] of NAMES.entries()) {
     const street = ORIGINAL_TEN[index];
-    const source = readFileSync(`src/scenarios/street-${name}.ts`, 'utf8');
+    const source = readFileSync(`src/streets/street-${name}.ts`, 'utf8');
 
     // The columns were recorded by the landmarks' old display names; they come in the order the street writes them.
     const authored = [...source.matchAll(/^const (\w+) = ([0-9.]+);$/gm)];

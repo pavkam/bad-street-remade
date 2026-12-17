@@ -30,7 +30,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     }
   }
 
-  const random = readFileSync('src/game/components.ts', 'utf8');
+  const random = readFileSync('src/components.ts', 'utf8');
 
   assert.match(random, /Math\.random\(\)/);
   assert.doesNotMatch(random, /seed|LFSR|feedback/i);
@@ -44,10 +44,10 @@ test('production functions and browser dependencies contain no CPU execution sca
     relative('.', resolve('dist', source)).replaceAll('\\', '/'),
   );
 
-  assert.ok(inputs.includes('src/game/controller.ts'));
+  assert.ok(inputs.includes('src/controller.ts'));
   assert.ok(inputs.includes('src/game.ts'));
   assert.ok(inputs.includes('src/resources.ts'));
-  assert.ok(inputs.includes('src/game/rendering/panorama.ts'));
+  assert.ok(inputs.includes('src/rendering/panorama.ts'));
   assert.ok(inputs.some((source) => source.endsWith('/compiled-street-lengths.js')));
   assert.ok(inputs.every((source) => !source.includes('assets/graphics/city/')));
   assert.match(readFileSync('index.html', 'utf8'), /BrowserGame\.fromDocument\(\)\.initialize\(\)/);
@@ -64,17 +64,17 @@ test('production functions and browser dependencies contain no CPU execution sca
     'nine',
     'ten',
   ]) {
-    assert.ok(inputs.includes(`src/scenarios/street-${name}.ts`));
+    assert.ok(inputs.includes(`src/streets/street-${name}.ts`));
   }
 
-  const stages = readFileSync('src/game/streets/stage.ts', 'utf8');
+  const stages = readFileSync('src/streets/stage.ts', 'utf8');
 
   assert.doesNotMatch(
     stages,
     /StageStep|legacy|stageScriptCursor|savedReturn|progressSnapshot|Bytecode/,
   );
-  assert.ok(inputs.includes('src/game/scripting.ts'));
-  assert.ok(inputs.includes('src/game/actors/player/player.ts'));
+  assert.ok(inputs.includes('src/scripting.ts'));
+  assert.ok(inputs.includes('src/actors/player/player.ts'));
 
   for (const name of [
     'mafioso',
@@ -92,15 +92,15 @@ test('production functions and browser dependencies contain no CPU execution sca
     assert.ok(
       inputs.some(
         (file) =>
-          file.startsWith('src/game/actors/') &&
+          file.startsWith('src/actors/') &&
           (squash(file).includes(squash(name)) ||
-            file.startsWith(`src/game/actors/${name.split('-')[0]}/`)),
+            file.startsWith(`src/actors/${name.split('-')[0]}/`)),
       ),
       name,
     );
   }
 
-  for (const file of files('src/game').filter((file) => file.endsWith('.ts'))) {
+  for (const file of files('src').filter((file) => file.endsWith('.ts'))) {
     assert.doesNotMatch(
       readFileSync(file, 'utf8'),
       /ACTION_SCRIPTS|ActionStep|CallbackName|resolveCallback|scriptCursor|scriptFlags|scriptLoopCounter|returnScript|interruptedScript|callbackBanks|scriptBase/,
@@ -116,15 +116,15 @@ test('production functions and browser dependencies contain no CPU execution sca
   }
 
   assert.doesNotMatch(
-    readFileSync('src/game/scripting.ts', 'utf8'),
+    readFileSync('src/scripting.ts', 'utf8'),
     /ScriptResponse|ScriptDecision|currentStep/,
   );
   assert.doesNotMatch(
-    readFileSync('src/game/streets/encounter.ts', 'utf8'),
+    readFileSync('src/streets/encounter.ts', 'utf8'),
     /LevelStep|private perform|export function spawn/,
   );
 
-  for (const file of files('src/game/actors').filter((file) => file.endsWith('.ts'))) {
+  for (const file of files('src/actors').filter((file) => file.endsWith('.ts'))) {
     assert.doesNotMatch(
       readFileSync(file, 'utf8'),
       /\byield\s+(?:\{|content\b)|BehaviorActor|ActorRules|chooseCommand|chooseBehavior|\bcommands\s*[:=]|\b(?:baseCommand|previousCommand|aiCommand|pendingCommand|requestKind|commandInterrupt|interruptedCommand|storedLinkedCommand)\b/,
@@ -132,7 +132,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     );
   }
 
-  const actor = readFileSync('src/game/actors/speech-bubble.ts', 'utf8');
+  const actor = readFileSync('src/actors/speech-bubble.ts', 'utf8');
 
   assert.doesNotMatch(
     actor,
@@ -155,23 +155,23 @@ test('production functions and browser dependencies contain no CPU execution sca
     'dist/browser.js',
     'dist/browser',
     'dist/formats',
-    'src/game/assets/resources.ts',
+    'src/assets/resources.ts',
     'src/data/resources.ts',
-    'dist/game/assets/resources.js',
+    'dist/assets/resources.js',
     'dist/data/resources.js',
-    'src/game/actors/behavior.ts',
-    'src/game/actors/rules.ts',
-    'src/game/actors/commands.ts',
-    'src/game/actors/scripts',
+    'src/actors/behavior.ts',
+    'src/actors/rules.ts',
+    'src/actors/commands.ts',
+    'src/actors/scripts',
     'src/data/stage-scripts.ts',
     'src/data/stages.ts',
     'dist/data/stages.js',
     'src/data/action-scripts.ts',
     'src/data/command-actions.ts',
     'dist/data/action-scripts.js',
-    'src/game/slots/action-script.ts',
-    'src/game/slots/callback-map.ts',
-    'src/game/slots/callbacks.ts',
+    'src/slots/action-script.ts',
+    'src/slots/callback-map.ts',
+    'src/slots/callbacks.ts',
     'dist/data/stage-scripts.js',
     'src/data/scripts.ts',
     'src/data/tables.ts',
@@ -179,10 +179,10 @@ test('production functions and browser dependencies contain no CPU execution sca
     'src/formats/original-components.ts',
     'src/platform',
     'dist/platform',
-    'src/game/recovered',
-    'src/game/native-runtime.ts',
-    'dist/game/native-runtime.js',
-    'dist/game/recovered',
+    'src/recovered',
+    'src/native-runtime.ts',
+    'dist/native-runtime.js',
+    'dist/recovered',
   ]) {
     assert.equal(existsSync(stale), false, stale);
   }

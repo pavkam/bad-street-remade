@@ -31,7 +31,7 @@
 // the two-player game ended by game over sees nothing, because no lives are left to leave behind.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -938,7 +938,15 @@ function randomJourney(index) {
 }
 
 async function loadBuild(root) {
-  const load = (path) => import(pathToFileURL(resolve(root, path)).href);
+  // A build from before 2026-12-17 keeps the game's modules under dist/game/.
+  const load = (path) =>
+    import(pathToFileURL(resolve(root, path)).href).catch((error) => {
+      if (!path.startsWith('dist/') || !existsSync(resolve(root, 'dist/game'))) {
+        throw error;
+      }
+
+      return import(pathToFileURL(resolve(root, path.replace('dist/', 'dist/game/'))).href);
+    });
   const [
     { BadstrGame },
     { default: palette },
@@ -948,11 +956,11 @@ async function loadBuild(root) {
     probe,
     recordedMenu,
   ] = await Promise.all([
-    load('dist/game/controller.js'),
+    load('dist/controller.js'),
     // A build whose pictures hold colours has no palette.
-    load('dist/game/rendering/compiled-palette.js').catch(() => ({ default: { colours: [] } })),
+    load('dist/rendering/compiled-palette.js').catch(() => ({ default: { colours: [] } })),
     load('dist/resources.js'),
-    load('dist/game/rendering/panorama.js'),
+    load('dist/rendering/panorama.js'),
     load('tests/adapters/stage-completion.mjs'),
     load('tests/adapters/session-probe.mjs'),
     // The journeys press the original's menu keys; a build from before 2026-12-16 still has that menu.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Panorama } from '../dist/game/rendering/panorama.js';
+import { Panorama } from '../dist/rendering/panorama.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { entryState } from './replays/scenarios.mjs';

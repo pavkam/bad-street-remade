@@ -6,8 +6,8 @@ import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { trackCompletion } from '../../adapters/stage-completion.mjs';
-import { GameComponents } from '../../../dist/game/components.js';
-import { ActorKind } from '../../../dist/game/actors/kinds.js';
+import { GameComponents } from '../../../dist/components.js';
+import { ActorKind } from '../../../dist/actors/kinds.js';
 import {
   additionOf,
   boundaryResponseHeldOf,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { colourOf } from '../dist/game/rendering/drawing.js';
+import { colourOf } from '../dist/rendering/drawing.js';
 
 const COLOURS = [0x000000, 0xffffff, 0xaa0000, 0x00aaaa];
 const rgbOf = (packed) => [(packed >>> 16) & 255, (packed >>> 8) & 255, packed & 255];

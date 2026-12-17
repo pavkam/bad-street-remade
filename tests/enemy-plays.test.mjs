@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { startCast } from './adapters/play-stage.mjs';
-import { ActorSignal, Impact, SpawnBehavior } from '../dist/game/actors/action.js';
-import { ActorKind } from '../dist/game/actors/kinds.js';
-import { ButtonSet } from '../dist/game/input.js';
+import { ActorSignal, Impact, SpawnBehavior } from '../dist/actors/action.js';
+import { ActorKind } from '../dist/actors/kinds.js';
+import { ButtonSet } from '../dist/input.js';
 
 // What the lifecycles and the recordings do not reach of an enemy, played frame by frame: the rider thrown off
 // his motorcycle, the scalper's rounds, pauses, encounters and drops, the

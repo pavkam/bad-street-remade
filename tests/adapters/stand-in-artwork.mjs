@@ -1,5 +1,5 @@
-import { colourOf, HOLE } from '../../dist/game/rendering/drawing.js';
-import { Panorama } from '../../dist/game/rendering/panorama.js';
+import { colourOf, HOLE } from '../../dist/rendering/drawing.js';
+import { Panorama } from '../../dist/rendering/panorama.js';
 import { RECORDED_COLOURS } from './recorded/game-colours.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 

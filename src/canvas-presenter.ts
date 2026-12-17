@@ -1,4 +1,4 @@
-import { PICTURE_SIZE } from './game/rendering/drawing.js';
+import { PICTURE_SIZE } from './rendering/drawing.js';
 import type { Bitmap } from './resources.js';
 
 const RGBA_CHANNELS = 4;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { colourOf, drawSprite, HOLE, writeText } from '../dist/game/rendering/drawing.js';
+import { colourOf, drawSprite, HOLE, writeText } from '../dist/rendering/drawing.js';
 
 // A few colours by a digit, so that a picture reads as a row of digits; 0 is a hole.
 const DIGITS = [HOLE, 0xaa0000, 0x00aa00, 0x0000aa, 0, 0, 0, 0xffff55, 0, 0x00aaaa].map(

@@ -1,7 +1,7 @@
 import type { ActorSpawn } from './entry.js';
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { Facing } from '../playfield/motion-rules.js';
-import type { ActorSpawner } from '../actors/spawner.js';
+import type { ActorSpawner } from './spawner.js';
 import type { ActorKind } from './kinds.js';
 import type { Geometry } from '../playfield/geometry.js';
 import type { Slots } from '../playfield/slots.js';

@@ -2,7 +2,7 @@ import type { Impact } from '../actors/action.js';
 import { ActorSize, SIZE_MEASURES, type Standing } from './actor-size.js';
 import { Facing } from './motion-rules.js';
 import { FLOOR_ROW, HIT_SEAM_X } from './landmarks.js';
-import { worldCoordinate, wrapPage } from '../playfield/coordinates.js';
+import { worldCoordinate, wrapPage } from './coordinates.js';
 
 import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose, PoseGeometry } from '../actors/shared/pose-sheet.js';

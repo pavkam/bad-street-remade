@@ -1,4 +1,4 @@
-import { GameParameters } from '../../dist/game/parameters.js';
+import { GameParameters } from '../../dist/parameters.js';
 import { startedCue } from '../adapters/audio-cue.mjs';
 import { selectorOfCue } from '../adapters/recorded/cue-numbers.mjs';
 import { FROZEN_STAGE_CARD_FRAMES } from '../adapters/recorded/frozen-stage-card.mjs';

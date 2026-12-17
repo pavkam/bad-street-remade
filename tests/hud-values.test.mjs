@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fontTiles } from '../dist/game/ui/font.js';
-import { hudLayout, PANELS } from '../dist/game/ui/hud-layout.js';
+import { fontTiles } from '../dist/ui/font.js';
+import { hudLayout, PANELS } from '../dist/ui/hud-layout.js';
 
 // Every place and dirty rectangle of the status panel, as authored before the layout was built from
 // the panel rules (tests/hud-layout.test.mjs pins the frames they draw). Places are a column and a

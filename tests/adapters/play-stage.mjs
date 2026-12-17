@@ -6,8 +6,8 @@
 //
 //   const stage = startCast({ families, cast: [{ preset: CHARGER_PRESET, x: 300 }] });
 //   stage.update(80);                                     // plays 80 updates
-import { GameComponents } from '../../dist/game/components.js';
-import { SLOT_COUNT } from '../../dist/game/playfield/slots.js';
+import { GameComponents } from '../../dist/components.js';
+import { SLOT_COUNT } from '../../dist/playfield/slots.js';
 import { SpawnPreset } from './recorded/kind-numbers.mjs';
 
 /** The slot of the first player; enemies follow it, so a cast holds at most SLOT_COUNT - 1 of them. */

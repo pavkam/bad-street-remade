@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { ScorePlayer } from '../dist/game/audio/score-player.js';
-import { PlayingPart } from '../dist/game/audio/playing-part.js';
-import { GameComponents } from '../dist/game/components.js';
-import score from '../dist/game/audio/compiled-score.js';
-import { soundCue } from '../dist/game/audio/score.js';
-import { SoundCueId } from '../dist/game/audio/sound-cues.js';
+import { ScorePlayer } from '../dist/audio/score-player.js';
+import { PlayingPart } from '../dist/audio/playing-part.js';
+import { GameComponents } from '../dist/components.js';
+import score from '../dist/audio/compiled-score.js';
+import { soundCue } from '../dist/audio/score.js';
+import { SoundCueId } from '../dist/audio/sound-cues.js';
 import { priorityRanks } from './adapters/priority-ranks.mjs';
 import { startCue } from './adapters/audio-cue.mjs';
 import { capture, cueRecorder, hertzPerUnit } from './audio-cues/capture.mjs';

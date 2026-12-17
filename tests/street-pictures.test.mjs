@@ -5,7 +5,7 @@ import { recordedPanorama as getPanorama } from './adapters/recorded/recorded-pa
 import { fileBitmap } from './adapters/artwork.mjs';
 import { colourAt } from './adapters/engine-views.mjs';
 import { street } from '../tools/artwork/png-image.mjs';
-import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_STREETS } from '../dist/streets/original-streets.js';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
 

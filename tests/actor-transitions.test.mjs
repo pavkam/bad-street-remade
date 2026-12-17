@@ -2,9 +2,9 @@ import { projectedFromPixels } from './adapters/recorded/projected.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { ActorKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { ActorSignal } from '../dist/game/actors/action.js';
+import { ActorSignal } from '../dist/actors/action.js';
 
 for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
   for (const random of [20, 180]) {

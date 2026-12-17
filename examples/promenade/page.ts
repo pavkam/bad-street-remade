@@ -4,7 +4,7 @@
 //
 // and open dist/promenade-page.html from `npm start`.
 import { BrowserGame } from 'badstr/game.js';
-import { ORIGINAL_STREETS } from 'badstr/scenarios/original-streets.js';
+import { ORIGINAL_STREETS } from 'badstr/streets/original-streets.js';
 import { promenadeStreet } from './street.js';
 
 const FIRST_STREET = 1;

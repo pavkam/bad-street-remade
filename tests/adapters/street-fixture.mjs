@@ -1,11 +1,11 @@
 // Serves encounter-schedules.json: drives a street scenario on artificial columns and reports its spawn schedule.
 import { createHash } from 'node:crypto';
 import { recordedSpawn } from './recorded/spawn-result.mjs';
-import { ActorKind } from '../../dist/game/actors/kinds.js';
-import { SpawnBehavior } from '../../dist/game/actors/action.js';
+import { ActorKind } from '../../dist/actors/kinds.js';
+import { SpawnBehavior } from '../../dist/actors/action.js';
 import { roleByte } from './recorded/kind-numbers.mjs';
 import { spawnNumber } from './recorded/recorded-entity.mjs';
-import { GameComponents } from '../../dist/game/components.js';
+import { GameComponents } from '../../dist/components.js';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
   const game = new GameComponents({ randomInteger: () => 0 });

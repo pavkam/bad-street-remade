@@ -49,7 +49,7 @@ async function decodedFolder(directory) {
  * each. The folder is the whole list; adding a picture to it adds it to the family.
  */
 export async function readPictureFolder(directory) {
-  const { bitmapOf } = await import('../../dist/game/rendering/drawing.js');
+  const { bitmapOf } = await import('../../dist/rendering/drawing.js');
 
   return Object.fromEntries(
     Object.entries(await decodedFolder(directory)).map(([name, picture]) => [

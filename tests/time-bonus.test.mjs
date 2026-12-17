@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GameComponents } from '../dist/game/components.js';
+import { GameComponents } from '../dist/components.js';
 import { scoreOf, setScore } from './adapters/session-probe.mjs';
 import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs';
 import { afterDeparture } from './pins/time-bonus/time-bonus-departures.mjs';

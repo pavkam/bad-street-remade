@@ -9,10 +9,10 @@ export const hertzPerUnit = 1193181.6666666667 / 19517796;
 export async function cueRecorder(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
 
-  installUnreachableCues(await module('game/audio/sound-cues.js'));
-  const { BadstrGame } = await module('game/controller.js');
-  const { PlayerActor } = await module('game/actors/player/player.js');
-  const { GameParameters } = await module('game/parameters.js');
+  installUnreachableCues(await module('audio/sound-cues.js'));
+  const { BadstrGame } = await module('controller.js');
+  const { PlayerActor } = await module('actors/player/player.js');
+  const { GameParameters } = await module('parameters.js');
 
   return function replay(cue, length, actions = {}) {
     let tick = 0;

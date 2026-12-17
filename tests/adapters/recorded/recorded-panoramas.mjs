@@ -2,7 +2,7 @@
 // entries are the restart points in order, and one without a patch shows the opening. The game
 // now asks for the opening or a named patch.
 import { readFileSync } from 'node:fs';
-import { panoramaOf } from '../../../dist/game/rendering/panorama.js';
+import { panoramaOf } from '../../../dist/rendering/panorama.js';
 import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 
 const directory = new URL('../../../assets/graphics/panoramas/', import.meta.url);
