@@ -2,12 +2,7 @@ import { spawnNumber } from '../../adapters/recorded/recorded-entity.mjs'; // Se
 import { createHash } from 'node:crypto';
 import { recordedSpawn } from '../../adapters/recorded/spawn-result.mjs';
 import { Game } from '../../../dist/game/game.js';
-import {
-  presetNumber,
-  RECORDED_PRESETS,
-  roleByte,
-  SpawnPreset,
-} from '../../adapters/recorded/kind-numbers.mjs';
+import { presetNumber, RECORDED_PRESETS, roleByte } from '../../adapters/recorded/kind-numbers.mjs';
 import { UnitKind } from '../../../dist/units/kinds.js';
 import {
   recordedCells,
@@ -134,7 +129,7 @@ function actorSnapshot(game, slot) {
     y,
     health,
     partner.index,
-    spawnNumber(own ?? game.cast.spawns[SpawnPreset.Player]),
+    spawnNumber(own ?? game.cast.spawns['player']),
   ].join(',');
 }
 
@@ -218,7 +213,7 @@ export function captureAssetAllocation() {
   for (const [first, second] of configurations(2, VARIANTS)) {
     // The player is never spawned into a slot beyond the first (both writers of its slot traced on
     // #1037), so the sweep leaves its preset out.
-    for (const preset of RECORDED_PRESETS.filter((recorded) => recorded !== SpawnPreset.Player)) {
+    for (const preset of RECORDED_PRESETS.filter((recorded) => recorded !== 'player')) {
       const fresh = newGame();
 
       occupy(fresh, [first, second, FREE, FREE, FREE]);
@@ -268,9 +263,9 @@ export function captureAssetAllocation() {
   const props = {};
 
   for (const [first, second] of [
-    [SpawnPreset.Bomb, SpawnPreset.FlyingHeart],
-    [SpawnPreset.FlyingHeart, SpawnPreset.Bomb],
-    [SpawnPreset.Bomb, SpawnPreset.Bomb],
+    ['bomb', 'flying-heart'],
+    ['flying-heart', 'bomb'],
+    ['bomb', 'bomb'],
   ]) {
     const fresh = newGame();
     const a = fresh.playfield.spawner.spawn(fresh.slots.at(1), fresh.cast.spawns[first]);

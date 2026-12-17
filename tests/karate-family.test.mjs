@@ -6,7 +6,6 @@ import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { unitPoses } from '../dist/units/families.js';
 import { unitSpawns } from './adapters/shipped.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // The poses and spawns of the karate family as the game reads them, in key order, pinned on the build before its files
 // became one. What it does is pinned by its play: the lifecycles, yield sequences and recordings.
@@ -19,8 +18,8 @@ test('the karate family assembles to exactly the values it had as separate table
       KarateHands: recordedSheet(unitPoses[UnitKind.KarateHands]),
     },
     spawns: {
-      KarateGuy: recordedSpawn(unitSpawns[SpawnPreset.KarateGuy]),
-      KarateHands: recordedSpawn(unitSpawns[SpawnPreset.KarateHands]),
+      KarateGuy: recordedSpawn(unitSpawns['karate-guy']),
+      KarateHands: recordedSpawn(unitSpawns['karate-hands']),
     },
   });
 

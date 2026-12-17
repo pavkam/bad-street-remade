@@ -6,7 +6,8 @@
 // The same holds for the screens' baselines it writes after it: the menu, game over, stage cards and count,
 // two players, name entry, attract demo, session carry-over, actor play and keyboard fixtures in
 // tests/fixtures/, and the camera routes in tests/replays/camera-baseline.json. Their inputs (draws, keys,
-// route lengths) stay; their outputs come from the game. They began as the original's recordings.
+// route lengths) stay; their outputs come from the game. They began as the original's recordings. Then
+// the pins of tests/pins/, each fixture the whole output of its capture (the list at the end).
 //   node tools/baseline/write-baseline.mjs [--replace]
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -182,4 +183,24 @@ for (const [name, play] of [
 
   writeFileSync(url, `${JSON.stringify({ ...stored, routes }, null, 2)}\n`);
   console.log('camera', routes.length);
+}
+
+// The pins: each capture's whole output is its fixture.
+const PINS = [
+  ['actor-facing', '../../tests/pins/actor-facing/actor-facing-capture.mjs', 'captureActorFacing'],
+  [
+    'entity-residue',
+    '../../tests/pins/entity-residue/entity-residue-capture.mjs',
+    'captureEntityResidue',
+  ],
+];
+
+for (const [fixture, module, name] of PINS) {
+  const played = await (await import(new URL(module, import.meta.url)))[name]();
+
+  writeFileSync(
+    new URL(`../../tests/fixtures/${fixture}.json`, import.meta.url),
+    `${JSON.stringify(played, null, 2)}\n`,
+  );
+  console.log(fixture);
 }

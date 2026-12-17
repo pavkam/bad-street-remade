@@ -5,7 +5,6 @@ import test from 'node:test';
 import { unitPoses } from '../dist/units/families.js';
 import { unitSpawns } from './adapters/shipped.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 
 // The bulldog's poses and spawn as the game reads them, in key order, pinned on the build before its files
@@ -15,7 +14,7 @@ const PINNED = '0de88dd794740b8e2cfff87db76afc0c9228d4f266df85e22fd151300dfd314e
 test('the bulldog family assembles to exactly the values it had as separate tables', () => {
   const assembled = JSON.stringify({
     sheet: recordedSheet(unitPoses[UnitKind.Bulldog]),
-    spawn: recordedSpawn(unitSpawns[SpawnPreset.Bulldog]),
+    spawn: recordedSpawn(unitSpawns['bulldog']),
   });
 
   assert.equal(createHash('sha256').update(assembled).digest('hex'), PINNED);

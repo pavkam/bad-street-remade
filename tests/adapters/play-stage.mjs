@@ -9,7 +9,6 @@
 import { useMode } from './session-probe.mjs';
 import { Game } from '../../dist/game/game.js';
 import { SLOT_COUNT } from '../../dist/streets/playfield/slots.js';
-import { SpawnPreset } from './recorded/kind-numbers.mjs';
 
 /** The slot of the first player; enemies follow it, so a cast holds at most SLOT_COUNT - 1 of them. */
 const PLAYER_SLOT = 0;
@@ -137,7 +136,7 @@ export function startCast({ families, cast, playerX = 100, streetId = 1, random 
 
   game.session.active.streetId = streetId;
   game.playfield.spawner.clearSlots();
-  game.playfield.spawner.spawn(game.slots.at(PLAYER_SLOT), game.cast.spawns[SpawnPreset.Player]);
+  game.playfield.spawner.spawn(game.slots.at(PLAYER_SLOT), game.cast.spawns['player']);
   game.slots.items[PLAYER_SLOT].x = playerX;
 
   cast.forEach(({ preset, x }, index) => {

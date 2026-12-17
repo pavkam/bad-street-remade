@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { BoundaryMode } from '../dist/units/facing.js';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // An opponent off screen remembers the side of the street it left through, whatever happens to its
 // boundary mode meanwhile (the mode is cleared and set again by attacks and reactions): coming back
@@ -11,7 +10,7 @@ const LEFT_HALF_OFFSCREEN = 300;
 const RIGHT_HALF_OFFSCREEN = 450;
 
 function opponent() {
-  const { game } = actorFixture(SpawnPreset.MafiosoFromRight);
+  const { game } = actorFixture('mafioso-from-right');
 
   return { game, actor: game.slots.items[1] };
 }

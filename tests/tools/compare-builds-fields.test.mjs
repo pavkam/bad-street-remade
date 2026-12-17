@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { recordedEntity } from '../adapters/recorded/recorded-entity.mjs';
 import { Game } from '../../dist/game/game.js';
-import { SpawnPreset } from '../adapters/recorded/kind-numbers.mjs';
 
 // tools/gates/compare-builds.mjs compares the entity records of two builds in the form the recordings hold,
 // by key and by value (its rowOf takes every scalar of recordedEntity). The new build's renamed or
@@ -15,7 +14,7 @@ function liveEntity() {
   const game = new Game({ randomInteger: () => 0 });
 
   game.playfield.spawner.clearSlots();
-  game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[SpawnPreset.Scalper]);
+  game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns['scalper']);
 
   return game.slots.items[1];
 }

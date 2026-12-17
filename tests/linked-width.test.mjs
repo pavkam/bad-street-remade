@@ -7,14 +7,13 @@ import test from 'node:test';
 import { UnitKind } from '../dist/units/kinds.js';
 import { unitPoses } from '../dist/units/families.js';
 import { Facing } from '../dist/units/facing.js';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 function struckByBomb() {
-  const { game } = actorFixture(SpawnPreset.MafiosoFromRight);
+  const { game } = actorFixture('mafioso-from-right');
   const bomb = game.slots.at(4);
 
-  game.playfield.spawner.spawn(bomb, game.cast.spawns[SpawnPreset.Bomb]);
+  game.playfield.spawner.spawn(bomb, game.cast.spawns['bomb']);
   bomb.seen.facing = Facing.Left;
 
   const victim = game.units.get(1);
