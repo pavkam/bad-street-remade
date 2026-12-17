@@ -99,7 +99,7 @@ export function bitmapOf(
   return { width, height, pixels };
 }
 
-/** A pixel of a sprite is this many pixels of the picture wide. */
+/** A pixel of a sprite drawn at artScale 1 is this many pixels of the picture wide. */
 const SPRITE_PIXEL_WIDTH = 2;
 
 /** The colour a new picture starts as. */
@@ -125,22 +125,31 @@ interface SpritePlace {
   readonly left: number;
   readonly top: number;
   readonly mirrored: boolean;
-  /** The picture lines each of its rows covers: characters take two, a prop may take one. */
+  /** The picture lines a row of the sprite covers at artScale 1: characters take two, a prop may take one. */
   readonly linesPerRow: 1 | 2;
+  /**
+   * The sprite's resolution against the shipped art (its pose sheet's `artScale`): at 2 it has two
+   * pixels across and down for each of the shipped art's, so each covers half as much of the picture.
+   */
+  readonly artScale: number;
 }
 
 /** Draw a sprite; its transparent pixels and the parts outside the picture are left out. */
 export function drawSprite(picture: Bitmap, sprite: Bitmap, place: SpritePlace): void {
-  const width = sprite.width * SPRITE_PIXEL_WIDTH;
+  const { artScale, linesPerRow } = place;
+  const width = (sprite.width * SPRITE_PIXEL_WIDTH) / artScale;
+  const lines = (sprite.height * linesPerRow) / artScale;
   const firstLine = Math.max(place.top, 0);
-  const endLine = Math.min(place.top + sprite.height * place.linesPerRow, picture.height);
+  const endLine = Math.min(place.top + lines, picture.height);
 
+  // Each pixel of the picture takes the sprite pixel it falls on: a sprite finer than the picture
+  // (a prop drawn one line a row at artScale 2) shows every other row.
   for (let line = firstLine; line < endLine; line++) {
-    const row = Math.floor((line - place.top) / place.linesPerRow) * sprite.width;
+    const row = Math.floor(((line - place.top) * artScale) / linesPerRow) * sprite.width;
 
     for (let x = 0; x < width; x++) {
       const across = place.left + (place.mirrored ? width - 1 - x : x);
-      const colour = sprite.pixels[row + Math.floor(x / SPRITE_PIXEL_WIDTH)];
+      const colour = sprite.pixels[row + Math.floor((x * artScale) / SPRITE_PIXEL_WIDTH)];
 
       if (colour === undefined) {
         throw new RangeError('A sprite holds fewer pixels than its size says');
