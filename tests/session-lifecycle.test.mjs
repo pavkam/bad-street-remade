@@ -178,7 +178,7 @@ for (const recorded of bonusCases) {
         });
         setProgress(session.active, 1);
         setScore(session.active, packedScore(bonus.score));
-        session.clock.secondsRemaining = bonus.seconds;
+        session.secondsRemaining = bonus.seconds;
       }
     });
   });

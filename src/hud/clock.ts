@@ -42,7 +42,9 @@ export class HudClock {
    */
   private entryReading: ClockReading | undefined = undefined;
 
-  constructor(private readonly game: { readonly session: Pick<GameSession, 'isDemo' | 'clock'> }) {}
+  constructor(
+    private readonly game: { readonly session: Pick<GameSession, 'isDemo' | 'secondsRemaining'> },
+  ) {}
 
   /** The panel is rebuilt: the word is on it, the digits are blank and lit. */
   reset(): void {
@@ -76,7 +78,7 @@ export class HudClock {
 
   /** The digits show the session clock's seconds. */
   show(): void {
-    this.seconds = this.game.session.clock.secondsRemaining;
+    this.seconds = this.game.session.secondsRemaining;
   }
 
   /** The digits are lit again, and the warning flashes at once. */
@@ -87,7 +89,7 @@ export class HudClock {
 
   /** Under the low-time mark the digits flash, every few updates. */
   blinkLowTimeWarning(): void {
-    if (this.game.session.isDemo || this.game.session.clock.secondsRemaining >= LOW_TIME_SECONDS) {
+    if (this.game.session.isDemo || this.game.session.secondsRemaining >= LOW_TIME_SECONDS) {
       return;
     }
 

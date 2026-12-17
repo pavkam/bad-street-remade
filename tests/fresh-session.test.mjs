@@ -37,7 +37,7 @@ test('a newly built game has the session state that the deleted reset left', () 
     fresh.players,
   );
   assert.equal(session.activePlayerOrdinal, fresh.ordinal);
-  assert.equal(session.clock.secondsRemaining, fresh.stageSecondsRemaining);
+  assert.equal(session.secondsRemaining, fresh.stageSecondsRemaining);
   assert.equal(session.updatesToNextStageSecond, fresh.updatesToNextStageSecond);
   assert.equal(session.furthestStreetId, fresh.furthestStreetId);
   assert.deepEqual([{ ...purse.of(1) }, { ...purse.of(2) }], fresh.purse);

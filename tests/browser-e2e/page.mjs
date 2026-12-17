@@ -44,7 +44,7 @@ export function readGameState(page) {
 
     return {
       stageNumber: session.active.stageNumber,
-      secondsRemaining: session.clock.secondsRemaining,
+      secondsRemaining: session.secondsRemaining,
       streetId: session.active.streetId,
     };
   });

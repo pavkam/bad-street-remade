@@ -14,7 +14,7 @@ What `npm run build` and the page bundles read and produce.
 - `build/picture-folder.mjs`: a family's own pictures, for Node (`readPictureFolder`) and for the page (`pictureFolder` plugin).
 - `build/page-bundle.mjs`, `build/build-page.mjs`: the page bundle step `npm run build` uses, and a command that runs it for a game page of your own (its streets, families and picture folders); see [A page of your own](../docs/authoring-enemies.md#a-page-of-your-own).
 - `build/sprite-sizes.mjs`: the size of every sprite bitmap, which the shipped pose sheets read while they load.
-- `build/panorama-artwork.mjs`: compiles each street's panorama and checkpoint patches.
+- `build/png-import.mjs`: lets a source import a picture file (a street imports its panorama) and puts the picture inside the sources that import one, in `dist/`.
 
 ## The gates and comparisons (gates/)
 

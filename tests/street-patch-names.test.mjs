@@ -30,16 +30,3 @@ for (const [level, prefix] of Object.entries(PICTURE_NAMES)) {
 test('the check is not empty: the final encounter of street 5 has its patch pictures', () => {
   assert.deepEqual(checked, ['poster-walls final-encounter']);
 });
-
-test('a restart point names a street picture the game has', async () => {
-  const { BUNDLED_ARTWORK } = await import('../dist/rendering/artwork.js');
-  const { SHIPPED_STREETS } = await import('../dist/game.js');
-
-  for (const street of SHIPPED_STREETS) {
-    for (const checkpoint of street.checkpoints) {
-      const name = checkpoint.panorama ?? street.panorama;
-
-      assert.ok(BUNDLED_ARTWORK.panoramas.has(name), `street ${String(street.id)}: ${name}`);
-    }
-  }
-});

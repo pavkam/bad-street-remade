@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
-import { Street } from '../dist/streets/street.js';
 
 // The world column each landmark was authored at before streets were written as percentages
 // (afterWorldColumn in the street files, as recorded in the encounter-schedules fixture).
@@ -114,7 +113,7 @@ const RECORDED_END_GATES = [116, 148, 174, 236, 223];
 
 test('a street is as long as its picture is wide', () => {
   assert.deepEqual(
-    ORIGINAL_TEN.map(({ panorama }) => Street.panoramaLength(panorama)),
+    ORIGINAL_TEN.map((street) => street.columns),
     LENGTHS,
   );
 });

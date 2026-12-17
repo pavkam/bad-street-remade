@@ -419,7 +419,7 @@ export class Game {
     screen.draw();
 
     await this.waitUntilFrameIsDue();
-    this.session.clock.passFrame();
+    this.session.passClockFrame();
     this.serviceSoundTimer();
     this.host.present(screen.picture);
     this.boundary('frame.after');

@@ -10,6 +10,7 @@ import {
   patrolling,
   rushFromRight,
 } from '../actors/entry.js';
+import brickRowhouses from '../../assets/graphics/panoramas/brick-rowhouses.png';
 import { Street } from './street.js';
 
 const patrolWave = 33.78;
@@ -28,7 +29,7 @@ export const secondStreet = new Street({
   timeLimitSeconds: 150,
   enemyReach: 60,
   strikes: { family: 'repeated', sweep: true },
-  panorama: 'brick-rowhouses',
+  panorama: brickRowhouses,
   checkpoints: [
     {
       *play(scene) {

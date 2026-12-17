@@ -5,6 +5,7 @@ import { mafioso } from 'badstr/actors/mafioso.js';
 import type { Enemy } from 'badstr/actors/enemy.js';
 import { fromRight, rushFromRight } from 'badstr/actors/entry.js';
 import { Street } from 'badstr/streets/street.js';
+import brickRowhouses from '../../assets/graphics/panoramas/brick-rowhouses.png';
 
 const first = 20;
 const second = 45;
@@ -21,7 +22,7 @@ export function lurkerStreet(enemy: Enemy, id: number, nextId: number): Street {
     timeLimitSeconds: 90,
     enemyReach: 60,
     strikes: { family: 'combination', sweep: true },
-    panorama: 'brick-rowhouses',
+    panorama: brickRowhouses,
     checkpoints: [
       {
         *play(scene) {

@@ -102,5 +102,19 @@ export function originalPanoramas(
   );
 }
 
+/**
+ * The original's pictures under the shipped names too: in the original, streets 6 to 10 showed the
+ * pictures of streets 1 to 5, which the game now repaints at dusk as `dusk-<name>`.
+ */
+export function withDuskNames(panoramas) {
+  return new Map([
+    ...panoramas,
+    ...[...panoramas].map(([name, panorama]) => [`dusk-${name}`, panorama]),
+  ]);
+}
+
 /** The shipped artwork, its streets the original ones. */
-export const ORIGINAL_ARTWORK = { ...BUNDLED_ARTWORK, panoramas: originalPanoramas() };
+export const ORIGINAL_ARTWORK = {
+  ...BUNDLED_ARTWORK,
+  panoramas: withDuskNames(originalPanoramas()),
+};

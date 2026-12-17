@@ -31,7 +31,7 @@ A sound is no file here but a value in TypeScript: `export const thud: GameSound
 ## Add a panorama
 
 1. Paint `graphics/panoramas/<name>.png`: 168 rows, a width of 8 pixels for each world column (the width is the street's length), opaque, in any colours of the palette.
-2. Where the street looks different from a restart point on, paint a whole second picture, `<name>-<entry>.png`, and name it in that checkpoint (`panorama`).
-3. Name it in a street: copy [`examples/promenade/street.ts`](../examples/promenade/street.ts), set `panorama: '<name>'` and an `id` ([authoring a street](../docs/authoring-streets.md)).
+2. Where the street looks different from a restart point on, paint a whole second picture, `<name>-<entry>.png`, and import it in that checkpoint (`panorama`).
+3. Name it in a street: copy [`examples/promenade/street.ts`](../examples/promenade/street.ts), import the picture and set `panorama` to it and an `id` ([authoring a street](../docs/authoring-streets.md)).
 
 `npm run build` compiles it and the street plays like any other: `startStreet({ streets: [...SHIPPED_STREETS, yours], streetId })` in a test (see "Testing it" in the street guide). A street of the shipped list is one more `Street` in `src/game.ts`.
