@@ -1,8 +1,9 @@
 import { turnOfOrdinal } from './adapters/session-probe.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DemoGameSession } from '../dist/game-session.js';
-import { PlayerState } from '../dist/player-state.js';
+import { GameParameters } from '../dist/parameters.js';
+import { OnePlayerSession } from '../dist/session/one-player-session.js';
+import { Player } from '../dist/session/player.js';
 import { addPacked, packedFromPoints, timeBonusPacked } from './adapters/bcd-score.mjs';
 import { departures } from './pins/time-bonus/time-bonus-departures.mjs';
 
@@ -12,7 +13,7 @@ import { departures } from './pins/time-bonus/time-bonus-departures.mjs';
 // that the lead and Alex approved to change (task #734, 2026-12-16; departures, below).
 
 const SCORES = 1_000_000;
-const scorer = new PlayerState();
+const scorer = new Player({ lives: 5, streetId: 1, stageNumber: 1 });
 
 /** The score after an award of points, by the player's own rule. */
 function addPoints(points, award) {
@@ -56,7 +57,13 @@ test('every award below 10,000 adds as the original for scores spread over the w
   }
 });
 
-const session = new DemoGameSession({ streets: [], audio: { playEffect() {} } });
+const session = new OnePlayerSession({
+  rules: GameParameters.session,
+  streetId: 1,
+  onExtraLife() {},
+});
+
+const { award } = session;
 
 /** The game's time bonus for a player with a score, lives and seconds, through the real rule. */
 function timeBonusOf({ player, score, lives, seconds }) {
@@ -65,8 +72,16 @@ function timeBonusOf({ player, score, lives, seconds }) {
 
   active.score = score;
   active.lives = lives;
+  // Player 0 is nobody's turn, a state of the recordings that no game pays a bonus in: the lives bar is
+  // not drawn, so the count does not hear of a life and the ten rounds always complete.
+  session.award =
+    player === 0
+      ? (points) => {
+          award.call(session, points);
 
-  // Player 0 is nobody's turn: the ten rounds always complete.
+          return false;
+        }
+      : award;
   session.awardTimeBonus(seconds);
 
   return { points: active.score, lives: active.lives };
@@ -145,20 +160,21 @@ test("the approved departures are the original's values for player two and what 
 });
 
 test('a score has six decimal places, wraps past 999,999 and is none when zero', () => {
-  assert.equal(PlayerState.scorePlaces, 6);
+  assert.equal(Player.scorePlaces, 6);
   assert.equal(addPoints(999_999, 1), 0);
 });
 
-function inBand(points) {
-  scorer.score = points;
+/** Whether a player who comes to this score earns a life. */
+function earnsLife(points) {
+  Object.assign(session.active, { score: points, lives: 1 });
 
-  return scorer.inExtraLifeBand();
+  return award.call(session, 0) && session.active.lives === 2;
 }
 
 test('the extra-life bands are the fifty and hundred thousands', () => {
   for (const points of [0, 49_999, 50_000, 59_999, 60_000, 99_999, 100_000, 109_999, 110_000]) {
     assert.equal(
-      inBand(points),
+      earnsLife(points),
       (points >= 50_000 && points < 60_000) || (points >= 100_000 && points < 110_000),
       String(points),
     );

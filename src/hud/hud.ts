@@ -1,7 +1,6 @@
 // The status panel at the top of the screen: its parts (the player panels, the leader's line, the
 // clock and the stamina gauges), the updates that span them, and the layer that draws them in order.
-import type { GameSession } from '../game-session.js';
-import type { PlayerName } from '../player-state.js';
+import type { PlayerName, Session } from '../session/index.js';
 import type { Slots } from '../actors/slots.js';
 import type { HighScoreTable } from '../lobby/high-scores.js';
 import { type Bitmap, fillLines, SCREEN_COLOURS } from '../rendering/drawing.js';
@@ -16,7 +15,7 @@ import { StaminaGauges } from './stamina-gauges.js';
 /** What the HUD needs of the game: the players, the slots and the high scores. */
 interface HudContext {
   readonly session: Pick<
-    GameSession,
+    Session,
     'isDemo' | 'active' | 'alternate' | 'turn' | 'isTwoPlayerGame' | 'secondsRemaining'
   >;
   readonly slots: Pick<Slots, 'at' | 'player' | 'enemies'>;
@@ -145,12 +144,8 @@ export class Hud {
     }
   }
 
-  /** In a one-player game the leader's score and initials take the second panel. */
+  /** With one player, the leader's score and initials take the second panel. */
   showHighScoreLeader(): void {
-    if (this.game.session.isTwoPlayerGame) {
-      return;
-    }
-
     const { leader } = this.game.highScores;
 
     this.panels.second.score = leader.score;
@@ -160,7 +155,7 @@ export class Hud {
   }
 
   /**
-   * Shows what the session says of a new game (`GameSession.startGame`): both players' lives, the
+   * Shows what the session of a new game holds: both players' lives, the
    * clock, the stamina frame, the high-score leader and the scores. The demo shows none of it.
    */
   showNewGame(): void {
@@ -175,10 +170,11 @@ export class Hud {
     this.panels.first.lives = session.active.lives;
     this.clock.show();
     this.gauges.startGame();
-    this.showHighScoreLeader();
 
     if (session.isTwoPlayerGame) {
       this.panels.second.score = session.alternate.score;
+    } else {
+      this.showHighScoreLeader();
     }
 
     this.panels.first.score = session.active.score;

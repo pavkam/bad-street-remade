@@ -104,13 +104,13 @@ const streets = [
 ];
 ```
 
-The menu offers only the streets up to the furthest one reached, remembered for streets below 8 only (`REMEMBERED_STREETS.trackedBelow` in `src/player-state.ts`, an original rule), so an eleventh street is reached through `nextId`.
+The menu offers only the streets up to the furthest one reached, remembered for streets below 8 only (`REMEMBERED_STREETS.trackedBelow` in `src/lobby/menu.ts`, an original rule), so an eleventh street is reached through `nextId`.
 
 ## Testing it
 
 1. **Component level.** [`startStreet({ streets, families, streetId, checkpoint })`](../tests/adapters/play-stage.mjs) enters a street without the menu; [tests/authoring-trial.test.mjs](../tests/authoring-trial.test.mjs) is a worked example.
 2. **Through the controller.** [tests/synthetic-street.test.mjs](../tests/synthetic-street.test.mjs) enters the street at each checkpoint, lets frames run and asserts the cast spawned, then clears the street or kills the player.
-3. **Progression.** `advanceStageState()` returns each next street; assert the loop closes.
+3. **Progression.** `game.stagePlay.enterNextStreet()` goes on to each next street; assert the loop closes.
 4. **A tape.** For a street with no DOS original, record from the candidate, review the frames and check in the observations as a new fixture. Never edit the observations of the original streets (README, "Check gameplay").
 5. **A browser.** [tests/browser-e2e/promenade-page.spec.mjs](../tests/browser-e2e/promenade-page.spec.mjs) plays the promenade page from the menu to the end gate.
 6. **The gates.** `npm run verify` and `npm run test:e2e:browser`; `npm run verify:reference` compares only the original ten and must stay green.

@@ -127,7 +127,6 @@ const characters = {
   Space: ' ',
 };
 
-/** What a script can do. Every action that takes time is a generator, used with yield*. */
 /** Sets the stage clock's seconds: a build from before 2026-12-17 kept them on a clock object of the session. */
 function setSecondsRemaining(session, seconds) {
   if (session.clock === undefined) {
@@ -137,6 +136,7 @@ function setSecondsRemaining(session, seconds) {
   }
 }
 
+/** What a script can do. Every action that takes time is a generator, used with yield*. */
 function makeHand(context) {
   const hand = {
     get game() {
@@ -504,7 +504,10 @@ function scripted() {
 
   const idleToDemo = function* (h) {
     h.step('menu idle');
-    yield* h.until(() => h.parts.session.isDemo, 'the demo');
+    // The finished demo stays the game's session while the menu is up, so wait for the next one's stage.
+    do {
+      yield* h.boundary('stage.setup');
+    } while (!h.parts.session.isDemo);
     h.step('demo');
   };
 
@@ -545,6 +548,77 @@ function scripted() {
       yield* h.boundary('menu.ready');
       h.step('menu after the demo');
       yield* h.presents(60);
+    }),
+  );
+
+  // What a game leaves behind (lives, scores, turn, clock, the menu's number of players) must not reach
+  // the pictures of the menu or the demo after it.
+  const demoTwice = function* (h) {
+    yield* idleToDemo(h);
+    yield* h.boundary('menu.ready');
+    h.step('menu after the demo');
+    yield* h.presents(60);
+    yield* idleToDemo(h);
+    yield* h.presents(200);
+  };
+
+  add(
+    'the demo after a two-player game over',
+    opened(function* (h) {
+      yield* twoPlayers(h);
+      yield* h.start();
+      h.step('two-player game');
+      yield* h.frames(40);
+      yield* h.gameOver({ scores: { 1: 4321, 2: 98_765 }, names: ['KeyB', 'Enter'] });
+      yield* demoTwice(h);
+    }),
+  );
+  add(
+    'the demo after a two-player game left on the second turn',
+    opened(function* (h) {
+      yield* twoPlayers(h);
+      yield* h.start();
+      h.step('two-player game');
+      yield* h.frames(60);
+      yield* h.die({ score: 4321 });
+      yield* h.boundary('stage.enter');
+      yield* h.frames(40);
+      h.step('two-player game left by 1');
+      h.press('Digit1');
+      yield* h.presents(8);
+      h.release('Digit1');
+      yield* h.presents(60);
+      h.press('KeyA');
+      yield* h.boundary('menu.ready');
+      h.release('KeyA');
+      yield* demoTwice(h);
+    }),
+  );
+  add(
+    'the demo after a one-player game left with two lives and a score',
+    opened(function* (h) {
+      yield* h.start();
+      yield* h.frames(60);
+      h.parts.session.active.lives = 3;
+      yield* h.die({ score: 54_321 });
+      yield* h.boundary('stage.enter');
+      yield* h.frames(40);
+      h.step('one-player game left by 1');
+      h.press('Digit1');
+      yield* h.presents(8);
+      h.release('Digit1');
+      yield* h.presents(60);
+      h.press('KeyA');
+      yield* h.boundary('menu.ready');
+      h.release('KeyA');
+      yield* demoTwice(h);
+    }),
+  );
+  add(
+    'the menu left on two players, then the demo',
+    opened(function* (h) {
+      yield* twoPlayers(h);
+      yield* demoTwice(h);
     }),
   );
   add(
@@ -681,8 +755,11 @@ function scripted() {
   add(
     'the menu through every street it can offer and round again',
     opened(function* (h) {
-      // The highest street the menu remembers: a game raises it below eight only (player-state.ts).
-      h.parts.session.furthestStreetId = 7;
+      // The highest street the menu remembers: a game raises it below eight only (lobby/menu.ts). Older
+      // builds keep it in the session.
+      const { session, lobby } = h.parts;
+
+      ('furthestStreetId' in session ? session : lobby.menu).furthestStreetId = 7;
 
       for (let choice = 0; choice < 17; choice++) {
         h.step(`menu: street choice ${String(choice)}`);
@@ -907,7 +984,13 @@ function randomJourney(index) {
       yield* h.start();
       h.step('random keys');
       let mode = 'play';
-      let seen = h.parts.session.mode.kind;
+      // Older builds name the demo by the session's mode, newer ones say whether it is one.
+      const sessionKind = () => {
+        const { session } = h.parts;
+
+        return (session.isDemo ?? session.mode.kind === 'demo') ? 'demo' : 'players';
+      };
+      let seen = sessionKind();
 
       for (let action = 0; action < 34; action++) {
         const dice = random();
@@ -945,8 +1028,8 @@ function randomJourney(index) {
 
         h.release(code);
 
-        if (h.parts.session.mode.kind !== seen) {
-          seen = h.parts.session.mode.kind;
+        if (sessionKind() !== seen) {
+          seen = sessionKind();
           h.step(`random keys, ${seen}`);
         }
       }

@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
 import { Game } from '../dist/game.js';
-import { scoreOf, setScore } from './adapters/session-probe.mjs';
+import { scoreOf, setScore, useMode } from './adapters/session-probe.mjs';
 import { ORIGINAL_ARTWORK } from './adapters/original-artwork.mjs';
 
 const artwork = ORIGINAL_ARTWORK;
@@ -85,8 +85,8 @@ async function observe(scenario) {
   startTick = tick;
 
   if (scenario.attract) {
-    game.useMode({ kind: 'demo' });
-    game.demo.pollsLeft = scenario.attract;
+    useMode(game, 0);
+    game.session.pollsLeft = scenario.attract;
   }
 
   const session = game.session;
@@ -127,7 +127,8 @@ async function observe(scenario) {
     elapsed: tick - startTick,
     tones,
     sound: sound.digest('base64'),
-    attract: game.demo.pollsLeft,
+    // Only the demo counts its polls.
+    attract: session.pollsLeft ?? 0,
   };
 }
 

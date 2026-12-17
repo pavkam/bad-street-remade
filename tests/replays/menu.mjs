@@ -1,3 +1,4 @@
+import { recordedSessionOf } from '../adapters/session-probe.mjs';
 import { compactRecord, frameRecorder } from './frame-record.mjs';
 import { replayFrames } from './frame-replay.mjs';
 
@@ -16,11 +17,11 @@ function menuCase(spec) {
         slots.player.health = 0;
       }
     },
-    summary: ({ session }) => [
-      session.playerCount,
-      session.active.lives,
-      session.activePlayerOrdinal,
-    ],
+    summary: (game) => {
+      const { playerCount, lives, ordinal } = recordedSessionOf(game);
+
+      return [playerCount, lives, ordinal];
+    },
     recorder: () => frameRecorder({ holds: 3 }),
     result: (recorder) => compactRecord(recorder.finish()),
   };

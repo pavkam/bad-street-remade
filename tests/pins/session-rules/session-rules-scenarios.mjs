@@ -12,7 +12,6 @@ import {
   additionOf,
   boundaryResponseHeldOf,
   initializeStageTimerDigitsOf,
-  modeOfCount,
   progressOf,
   responseCountOf,
   scoreOf,
@@ -22,6 +21,7 @@ import {
   setSeconds,
   stageOutcomeOf,
   updateStageClockOf,
+  useMode,
 } from '../../adapters/session-probe.mjs';
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -74,7 +74,8 @@ function timeBonusMatrix() {
               redraws++;
             }
 
-            return bonusLife;
+            // Nobody's bar is never drawn, and the count hears of a life by the bar.
+            return player !== 0 && bonusLife;
           };
 
           game.session.activePlayerOrdinal = player;
@@ -148,7 +149,7 @@ function stageClockStart() {
 
       Object.assign(game.session.active, { streetId: variant, checkpoint });
       initializeStageTimerDigitsOf(
-        game.session,
+        game,
         () => calls.push('dirty'),
         () => calls.push('draw'),
       );
@@ -167,7 +168,7 @@ function stageClockTicks() {
       for (const health of [0, 1, 5, 10]) {
         const game = new Game();
 
-        game.useMode(modeOfCount(players));
+        useMode(game, players);
         const { session, slots } = game;
         const player = slots.player;
         const trace = [];
@@ -200,7 +201,7 @@ function playerAlternation() {
       for (const ordinal of [1, 2]) {
         const game = new Game();
 
-        game.useMode(modeOfCount(players));
+        useMode(game, players);
         const { session } = game;
 
         session.activePlayerOrdinal = ordinal;
@@ -217,7 +218,7 @@ function playerAlternation() {
         });
         setProgress(session.alternate, 9);
         setScore(session.alternate, 0x77_700);
-        const switched = session.switchPlayerState();
+        const switched = session.passTurn();
 
         rows.push([
           players,
@@ -266,7 +267,7 @@ function lifecycle() {
       const game = new Game();
 
       trackHitResponse(game);
-      game.useMode(modeOfCount(script.players));
+      useMode(game, script.players);
       const { session, slots, stage } = game;
       const calls = [];
 
