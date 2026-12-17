@@ -18,8 +18,8 @@ index.html
 
 src/
   ├── *.ts        the game, which builds the others into a playable game: the loop
-  │               (controller.ts), the wiring (components.ts), the players and the score, scripts,
-  │               parameters; the page (game.ts, canvas-presenter.ts), the artwork (resources.ts)
+  │               (controller.ts), the wiring (components.ts), the players and the score,
+  │               parameters, utils.ts (small generic helpers); the page (game.ts, canvas-presenter.ts), the artwork (resources.ts)
   ├── keyboard.ts the keyboard and the held buttons
   ├── lobby/      the opening, title menu, demo, high scores
   ├── streets/    what a street is, its encounter, the camera, the loop that plays it, the world's

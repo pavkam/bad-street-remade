@@ -2,7 +2,7 @@ import type { ActorSpawn } from './entry.js';
 import { ActorSize, SIZE_MEASURES, type Standing, standingOf } from './actor-size.js';
 import { ActorKind } from './kinds.js';
 import { ActorDirection, BoundaryMode, Facing, type MotionFrames } from './facing.js';
-import { requiredAt } from '../required.js';
+import { requiredAt } from '../utils.js';
 import { GameParameters } from '../parameters.js';
 import { standingRow } from './landmarks.js';
 import type { InteractionDefinition } from './interactions.js';
