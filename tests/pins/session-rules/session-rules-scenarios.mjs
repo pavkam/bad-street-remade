@@ -132,12 +132,12 @@ function stageClockTicks() {
         session.secondsRemaining = seconds;
         player.health = health;
 
-        for (let frame = 0; frame < 53; frame++) {
+        for (let frame = 0; frame < 157; frame++) {
           if (!session.isDemo) {
             game.stagePlay.runClock();
           }
 
-          if (frame % 8 === 0) {
+          if (frame % 25 === 0) {
             trace.push([session.secondsRemaining, session.framesToNextSecond, player.health]);
           }
         }
