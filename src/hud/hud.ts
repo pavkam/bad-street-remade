@@ -2,11 +2,11 @@
 // changes (GameHud), and how it is drawn (StatusPanel).
 import type { PlayerName, PlayerSession } from '../player-state.js';
 import { ActorSize, isSize } from '../actors/actor-size.js';
-import { along, GLYPH_SIZE, numberText, TEXT_GRID, type TextPlace } from '../rendering/font.js';
+import { along, type Font, numberText, type TextPlace } from '../rendering/font.js';
 import { GameParameters } from '../parameters.js';
 import type { Slot, Slots } from '../actors/slots.js';
 import type { HighScoreTable } from '../lobby/high-scores.js';
-import { copyPicture, fillLines, writeText } from '../rendering/drawing.js';
+import { copyPicture, fillLines, GLYPH_SIZE, TEXT_GRID } from '../rendering/drawing.js';
 import type { GameArtwork, Layer } from '../rendering/renderer.js';
 import type { Bitmap } from '../rendering/drawing.js';
 
@@ -399,7 +399,8 @@ function scoreText(score: number): string {
 export class StatusPanel implements Layer {
   constructor(
     private readonly hud: GameHud,
-    private readonly artwork: Pick<GameArtwork, 'glyphs' | 'hud'>,
+    private readonly font: Font,
+    private readonly pictures: GameArtwork['hud'],
   ) {}
 
   /**
@@ -408,17 +409,17 @@ export class StatusPanel implements Layer {
    * they share cells.
    */
   draw(picture: Bitmap): void {
-    const { hud, artwork } = this;
+    const { hud, font, pictures } = this;
 
     const text = (at: TextPlace, content: string, colour: number): void => {
-      writeText(picture, artwork.glyphs, content, at, {
+      font.draw(picture, at, content, {
         foreground: colour,
         background: GameParameters.colours.ground,
       });
     };
 
     const bar = (at: TextPlace, name: HudPictureName): void => {
-      const bitmap = artwork.hud.get(name);
+      const bitmap = pictures.get(name);
 
       if (bitmap === undefined) {
         throw new RangeError(`The panel has no picture ${name}`);

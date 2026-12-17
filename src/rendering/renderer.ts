@@ -1,8 +1,8 @@
-import { type Bitmap, createPicture, lineStart, PICTURE_SIZE, writeText } from './drawing.js';
+import { type Bitmap, createPicture, lineStart, PICTURE_SIZE } from './drawing.js';
 import type { Panoramas } from './panorama.js';
 import { GameParameters } from '../parameters.js';
 import { PANEL_HEIGHT } from '../hud/hud.js';
-import type { ScreenLine } from './font.js';
+import type { Font, ScreenLine } from './font.js';
 
 /** The rows the frame shake displaces. */
 const SHAKE_ROWS = 4;
@@ -71,7 +71,7 @@ export class TextLayer implements Layer {
   /** The lines in the order they were shown, each in its colour; drawn every frame until `clear`. */
   readonly lines: (ScreenLine & { readonly colour: number })[] = [];
 
-  constructor(private readonly glyphs: readonly Bitmap[]) {}
+  constructor(private readonly font: Font) {}
 
   /** Shows `lines` too, in `colour`, except a line that has its own. */
   show(lines: readonly ScreenLine[], colour: number): void {
@@ -86,13 +86,10 @@ export class TextLayer implements Layer {
 
   draw(picture: Bitmap): void {
     for (const { column, row, text, colour } of this.lines) {
-      writeText(
-        picture,
-        this.glyphs,
-        text,
-        { column, row },
-        { foreground: colour, background: GameParameters.colours.ground },
-      );
+      this.font.draw(picture, { column, row }, text, {
+        foreground: colour,
+        background: GameParameters.colours.ground,
+      });
     }
   }
 }

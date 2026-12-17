@@ -1,29 +1,20 @@
+import { type Bitmap, colourOf, HOLE, TEXT_GRID } from './drawing.js';
+
 /**
- * The screen font. Text is a run of tile codes, one per 8 × 8 cell, and each code selects a glyph. `assets/graphics/font.png` holds the drawn glyphs (digits, the question mark and the
- * times sign, capitals, the copyright sign and the score label's end) packed one after another, 16
- * cells to a row, in the order of `fontSheetTiles` in `tools/build/shipped-artwork.mjs`. The sheet is not
- * indexed by tile code: the stamina and lives bars and the underscore are drawn by rule (`RULE_GLYPH_ROWS`) and
- * have no cell, and a tile code only meets the sheet through that list.
- *
- * The game's characters are `'0'` to `'Z'`: the tile of a character is its ASCII code minus
- * `ASCII_TILE_OFFSET`, so `'0'` is tile 1 and `'Z'` is tile 43. The seven punctuation marks between
- * `'9'` and `'A'` draw interface pictures instead (stamina-bar pieces and the `?`), so typing `':'`
- * into a high-score name shows a stamina-bar segment: those characters print as bars.
+ * The screen font. Text is a run of tile codes, one per cell, and each code selects a glyph:
+ * `assets/graphics/font.png` holds the drawn glyphs packed one after another, 16 cells to a row, in the
+ * order of `SHEET_TILES`. The tile of a digit or a capital is its ASCII code minus
+ * `ASCII_TILE_OFFSET`, so `'0'` is tile 1 and `'Z'` is tile 43; the few other characters it draws are
+ * listed in `SPECIAL_CHARACTERS`.
  */
 export const GlyphTile = {
   blank: 0,
   digitZero: 1,
-  /** Filled body of a stamina bar (ASCII `:`). */
-  staminaSegment: 11,
-  /** Right-hand end cap of a stamina bar (ASCII `;`). */
-  staminaEnd: 12,
-  /** One remaining life (ASCII `<`). */
-  lifeSegment: 13,
-  /** Right-hand end cap of the lives bar (ASCII `=`). */
-  livesEnd: 14,
-  /** Small cross that ends the stage-complete time bonus line (ASCII `>`). */
+  /** Small cross that ends the stage-complete time bonus line. */
   timesSign: 15,
-  /** Underscore; the high-score name entry blinks between this and a blank (ASCII `@`). */
+  /** The question mark, which a high-score name left empty shows. */
+  questionMark: 16,
+  /** Underscore; the high-score name entry blinks between this and a blank. */
   underscore: 17,
   capitalA: 18,
   /** Left half of the copyright sign, which spans two cells. */
@@ -34,50 +25,18 @@ export const GlyphTile = {
   scoreLabelEnd: 46,
 } as const;
 
-/** The ink and gap columns of the interface bars, as the row masks of an eight-pixel cell (bit 7 is the left pixel). */
-const BAR_EDGE = 0b10000000;
-const BAR_DOTTED_EDGE = 0b10101010;
-const BAR_FILLED = 0b10111111;
-/** The underscore is a line one pixel in from the left, on the seventh row. */
-const UNDERSCORE_ROW = 6;
-const UNDERSCORE_MASK = 0b01111111;
-
-/** A glyph's picture is this many pixels wide and high. */
-export const GLYPH_SIZE = 8;
-/** The rows of the bars' filled body between their dotted edges: the stamina bar's seven, the lives bar's five. */
-const STAMINA_BODY_ROWS = 5;
-const LIVES_BODY_ROWS = 3;
-/** A bar's dotted top and bottom edge. */
-const BAR_EDGE_ROWS = 2;
-
-/** A cell's eight row masks, with `masks` placed from row `first` and the rest blank. */
-function rowsFrom(first: number, masks: readonly number[]): readonly number[] {
-  return Array.from({ length: GLYPH_SIZE }, (_, row) => masks[row - first] ?? 0);
-}
-
-/** `count` copies of one row mask. */
-function repeated(mask: number, count: number): number[] {
-  return Array.from({ length: count }, () => mask);
-}
+/** The ten digits, tiles 1 to 10. */
+const DIGITS = 10;
 
 /**
- * The interface marks drawn by rule rather than from `font.png`: the stamina and lives bars (a
- * dotted top and bottom edge around a filled body, then a one-pixel cap) and the underscore. Each
- * entry holds the eight row masks of its cell; the sheet's cells for these tiles are blank.
+ * The tile codes `font.png` draws, in sheet order. Blank has no cell, and codes 11 to 14 (the
+ * characters `:` to `=`) draw nothing: the original drew pieces of the status panel's bars there,
+ * which the panel now draws from its own pictures.
  */
-export const RULE_GLYPH_ROWS: ReadonlyMap<number, readonly number[]> = new Map([
-  [
-    GlyphTile.staminaSegment,
-    rowsFrom(0, [BAR_DOTTED_EDGE, ...repeated(BAR_FILLED, STAMINA_BODY_ROWS), BAR_DOTTED_EDGE]),
-  ],
-  [GlyphTile.staminaEnd, rowsFrom(0, repeated(BAR_EDGE, STAMINA_BODY_ROWS + BAR_EDGE_ROWS))],
-  [
-    GlyphTile.lifeSegment,
-    rowsFrom(2, [BAR_DOTTED_EDGE, ...repeated(BAR_FILLED, LIVES_BODY_ROWS), BAR_DOTTED_EDGE]),
-  ],
-  [GlyphTile.livesEnd, rowsFrom(2, repeated(BAR_EDGE, LIVES_BODY_ROWS + BAR_EDGE_ROWS))],
-  [GlyphTile.underscore, rowsFrom(UNDERSCORE_ROW, [UNDERSCORE_MASK])],
-]);
+export const SHEET_TILES: readonly number[] = Array.from(
+  { length: GlyphTile.scoreLabelEnd },
+  (_, index) => index + 1,
+).filter((tile) => tile < GlyphTile.digitZero + DIGITS || tile >= GlyphTile.timesSign);
 
 /** Number of tile codes the font defines, which is also the first tile code it does not. */
 export const FONT_GLYPH_COUNT = GlyphTile.scoreLabelEnd + 1;
@@ -85,19 +44,15 @@ export const FONT_GLYPH_COUNT = GlyphTile.scoreLabelEnd + 1;
 const ASCII_TILE_OFFSET = 47;
 
 /**
- * Whether a typed character is one the high-score name entry accepts: every code from `'0'` through
- * `'Z'`, so also the seven punctuation codes `:` `;` `<` `=` `>` `?` `@` between `'9'` and `'A'`,
- * which draw the tiles those codes alias (the bar pieces and the `?` glyph, see `characterTile`).
- * As in the original, which tests the code's range only, not for letters or digits alone.
+ * Whether a typed character is one the high-score name entry accepts: a digit or a capital. (The
+ * original took every code from `'0'` to `'Z'`, so typing `:` printed a piece of a stamina bar; that
+ * quirk is gone.)
  */
 export function isTypedNameCharacter(character: string): boolean {
-  return character.length === 1 && character >= '0' && character <= 'Z';
+  return /^[0-9A-Z]$/.test(character);
 }
 
-/**
- * The tile that draws one character: a space is blank, and `'0'` through `'Z'` follow the
- * character set described above (so `':'` is a stamina segment).
- */
+/** The tile that draws one character: a space is blank, then the digits and the capitals. */
 function characterTile(character: string): number {
   if (character === ' ') {
     return GlyphTile.blank;
@@ -116,12 +71,14 @@ export function numberText(value: number, cells: number): string {
 }
 
 /**
- * Characters outside `'0'` to `'Z'` that the font draws: the copyright sign (two cells), the times sign
- * that ends the time bonus line, the underscore of the name entry and the mark that closes a score label.
+ * Characters besides the digits and capitals that the font draws: the copyright sign (two cells), the
+ * times sign that ends the time bonus line, the question mark, the underscore of the name entry and the
+ * mark that closes a score label.
  */
 const SPECIAL_CHARACTERS: Readonly<Record<string, readonly number[]>> = {
   '©': [GlyphTile.copyrightLeft, GlyphTile.copyrightRight],
   '×': [GlyphTile.timesSign],
+  '?': [GlyphTile.questionMark],
   _: [GlyphTile.underscore],
   '»': [GlyphTile.scoreLabelEnd],
 };
@@ -141,9 +98,6 @@ export function fontTiles(text: string): number[] {
 
   return tiles;
 }
-
-/** The screen holds this many glyph cells: the game's picture is as large as they are. */
-export const TEXT_GRID = { columns: 40, rows: 25 } as const;
 
 /** Where a run of text starts, counted in glyph cells from the picture's upper left. */
 export interface TextPlace {
@@ -173,4 +127,48 @@ export function line(column: number, row: number, text: string, colour?: number)
 /** The column that centres `cells` glyphs, rounding a half cell to the right. */
 export function centred(cells: number): number {
   return Math.ceil((TEXT_GRID.columns - cells) / 2);
+}
+
+/** The colours (0xRRGGBB) of a run of text: its glyphs' set pixels, and what fills the cell around them. */
+export interface TextInk {
+  readonly foreground: number;
+  readonly background: number;
+}
+
+/** The screen font: its glyph pictures, one per tile code, and the drawing of text with them. */
+export class Font {
+  constructor(private readonly glyphs: readonly Bitmap[]) {}
+
+  /**
+   * Paint `text` side by side into `target` from `place`: each glyph's set pixels in the ink's
+   * foreground, the rest of its cell in the background, so a blank glyph erases what was there. A cell
+   * is as large as its glyph's picture, so text follows the picture's resolution.
+   */
+  draw(target: Bitmap, place: TextPlace, text: string, ink: TextInk): void {
+    const foreground = colourOf(ink.foreground);
+    const background = colourOf(ink.background);
+
+    for (const [index, tile] of fontTiles(text).entries()) {
+      const glyph = this.glyphs[tile];
+
+      if (glyph === undefined) {
+        throw new RangeError(`The font has no glyph ${String(tile)}`);
+      }
+
+      const left = (place.column + index) * glyph.width;
+      const top = place.row * glyph.height;
+
+      if (left + glyph.width > target.width || top + glyph.height > target.height) {
+        throw new RangeError('The text does not fit the picture');
+      }
+
+      for (let y = 0; y < glyph.height; y++) {
+        for (let x = 0; x < glyph.width; x++) {
+          const set = glyph.pixels[y * glyph.width + x] !== HOLE;
+
+          target.pixels[(top + y) * target.width + left + x] = set ? foreground : background;
+        }
+      }
+    }
+  }
 }

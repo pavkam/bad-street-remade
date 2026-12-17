@@ -6,6 +6,7 @@ import {
   pictureOf,
 } from './rendering/drawing.js';
 import { CanvasPresenter, type GameArtwork, Renderer, TextLayer } from './rendering/renderer.js';
+import { Font } from './rendering/font.js';
 import { Panorama, StreetScenery } from './rendering/panorama.js';
 import { type ActorFamily, FAMILIES, spritesWithPictures } from './actors/families.js';
 import type { Street } from './streets/street.js';
@@ -113,7 +114,9 @@ export class GameComponents {
     const glyphs = artwork?.glyphs ?? [];
 
     this.scenery = new StreetScenery(artwork?.panoramas, this.camera);
-    this.screenText = new TextLayer(glyphs);
+    const font = new Font(glyphs);
+
+    this.screenText = new TextLayer(font);
     // The session's own parts: each takes only what it uses, built in dependency order.
     this.audio = new ScorePlayer(new CueBook(this.cast.sounds.cues, this.cast.sounds.instruments));
     this.input = new GameInput();
@@ -128,7 +131,7 @@ export class GameComponents {
     });
     // From the back to the front: a sprite is drawn over the text and over the panel.
     this.renderer = new Renderer([
-      new StatusPanel(this.hud, { glyphs, hud: artwork?.hud ?? new Map() }),
+      new StatusPanel(this.hud, font, artwork?.hud ?? new Map()),
       this.scenery,
       this.screenText,
       new SpriteLayer(slots, spritesWithPictures(artwork?.sprites ?? new Map(), this.families)),

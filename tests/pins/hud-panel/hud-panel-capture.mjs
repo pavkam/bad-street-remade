@@ -7,7 +7,6 @@ import { showStageCard } from '../../../dist/streets/stage-play.js';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game.js';
 import { ActorKind } from '../../../dist/actors/kinds.js';
-import { GLYPH_SIZE } from '../../../dist/rendering/font.js';
 import { standingOf } from '../../../dist/actors/actor-size.js';
 import { PANEL_ROWS } from '../../../dist/hud/hud.js';
 import { STAND_IN_ARTWORK, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
@@ -25,7 +24,7 @@ import {
   setStageNumber,
 } from '../../adapters/session-probe.mjs';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
-import { colourOf } from '../../../dist/rendering/drawing.js';
+import { colourOf, GLYPH_SIZE } from '../../../dist/rendering/drawing.js';
 import { recordedNumber } from '../../adapters/recorded/game-colours.mjs';
 
 /** The most segments a stamina gauge shows; a stamina above it shows the last one it held. */

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { colourOf, drawSprite, HOLE, writeText } from '../dist/rendering/drawing.js';
+import { colourOf, drawSprite, HOLE } from '../dist/rendering/drawing.js';
+import { Font } from '../dist/rendering/font.js';
 
 // A few colours by a digit, so that a picture reads as a row of digits; 0 is a hole.
 const DIGITS = [HOLE, 0xaa0000, 0x00aa00, 0x0000aa, 0, 0, 0, 0xffff55, 0, 0x00aaaa].map(
@@ -15,11 +16,12 @@ const glyphs = [
   { width: 2, height: 2, pixels: pixelsOf(1, 0, 0, 1) },
 ];
 const ink = { foreground: 0xffff55, background: 0x0000aa };
+const font = new Font(glyphs);
 
 test('text paints set pixels in the foreground and the rest of each cell in the background', () => {
   const picture = { width: 6, height: 4, pixels: new Uint32Array(24).fill(DIGITS[9]) };
 
-  writeText(picture, glyphs, '0 0', { column: 0, row: 1 }, ink);
+  font.draw(picture, { column: 0, row: 1 }, '0 0', ink);
 
   assert.deepEqual(digitsOf(picture.pixels), [
     ...Array(12).fill(9),
@@ -41,10 +43,10 @@ test('text paints set pixels in the foreground and the rest of each cell in the 
 test('a place is in glyph cells, and text that leaves the picture is an error', () => {
   const picture = { width: 4, height: 2, pixels: new Uint32Array(8) };
 
-  writeText(picture, glyphs, '0', { column: 1, row: 0 }, ink);
+  font.draw(picture, { column: 1, row: 0 }, '0', ink);
   assert.deepEqual(digitsOf(picture.pixels), [0, 0, 7, 3, 0, 0, 3, 7]);
-  assert.throws(() => writeText(picture, glyphs, '00', { column: 1, row: 0 }, ink), RangeError);
-  assert.throws(() => writeText(picture, glyphs, '1', { column: 0, row: 0 }, ink), RangeError);
+  assert.throws(() => font.draw(picture, { column: 1, row: 0 }, '00', ink), RangeError);
+  assert.throws(() => font.draw(picture, { column: 0, row: 0 }, '1', ink), RangeError);
 });
 
 // One sprite pixel is two picture pixels across; a hole is left out.
