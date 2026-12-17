@@ -7,11 +7,6 @@ import { fromRight, rushFromRight } from 'badstr/actors/entry.js';
 import { Street } from 'badstr/streets/street.js';
 import brickRowhouses from '../../assets/graphics/panoramas/street-2.png';
 
-const first = 20;
-const second = 45;
-const restartFight = 60;
-const last = 85;
-
 /** The street for a Lurker family (the pictures it needs are decoded by the caller). */
 export function lurkerStreet(enemy: Enemy, id: number, nextId: number): Street {
   const lurker = enemy.cast;
@@ -23,30 +18,37 @@ export function lurkerStreet(enemy: Enemy, id: number, nextId: number): Street {
     enemyReach: 60,
     strikes: { family: 'combination', sweep: true },
     panorama: brickRowhouses,
+    marks: [
+      { id: 'first', percent: 20 },
+      { id: 'second', percent: 45 },
+      { id: 'restart-fight', percent: 60 },
+      { id: 'last', percent: 85 },
+    ],
     checkpoints: [
       {
         *play(scene) {
-          yield scene.spawn(lurker, 'Lone lurker', fromRight);
-          yield* scene.arriveAt(first);
-          yield scene.spawn(lurker, 'First lurker', fromRight);
-          yield scene.spawn(mafioso.cast, 'Escort', rushFromRight);
-          yield* scene.arriveAt(second);
-          yield scene.spawn(lurker, 'Second pair lurker', fromRight);
-          yield* scene.arriveAt(restartFight);
-          scene.pauseScrolling();
-          yield scene.spawn(lurker, 'Guard lurker', fromRight);
-          yield scene.waitForEnemies(lurker, 'Guard gone');
-          scene.resumeScrolling();
+          yield* scene.spawn(lurker, 'Lone lurker', fromRight);
+          yield* scene.arriveAt('first');
+          yield* scene.spawn(lurker, 'First lurker', fromRight);
+          yield* scene.spawn(mafioso.cast, 'Escort', rushFromRight);
+          yield* scene.arriveAt('second');
+          yield* scene.spawn(lurker, 'Second pair lurker', fromRight);
+          yield* scene.arriveAt('restart-fight');
+          yield* scene.focus('Guard lurker', function* (focus) {
+            const guard = yield* focus.spawn(lurker, 'Guard lurker', fromRight);
+
+            yield focus.defeated(guard);
+          });
         },
       },
       {
         at: 41.89,
         timePenaltySeconds: 30,
         *play(scene) {
-          yield scene.spawn(lurker, 'Late lurker', fromRight);
-          yield scene.spawn(mafioso.cast, 'Late mafioso', rushFromRight);
-          yield* scene.arriveAt(last);
-          yield scene.spawn(lurker, 'Last lurker', fromRight);
+          yield* scene.spawn(lurker, 'Late lurker', fromRight);
+          yield* scene.spawn(mafioso.cast, 'Late mafioso', rushFromRight);
+          yield* scene.arriveAt('last');
+          yield* scene.spawn(lurker, 'Last lurker', fromRight);
         },
       },
     ],
