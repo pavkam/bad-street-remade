@@ -7,7 +7,6 @@ import {
 import { createHash } from 'node:crypto';
 import { Game } from '../../../dist/game.js';
 import { Facing, UnitDirection } from '../../../dist/units/facing.js';
-import { SpawnPreset } from '../../adapters/recorded/kind-numbers.mjs';
 
 // The names the recordings hold for the two modes that face the partner.
 const RECORDED_MODES = { partner: 'linked', 'partner-bearing': 'linked-bearing' };
@@ -39,9 +38,9 @@ export function captureActorFacing() {
   game.session.turn = 'first';
   game.session.active.streetId = 1;
   game.playfield.spawner.clearSlots();
-  game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Player]);
-  game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[SpawnPreset.MafiosoFromRight]);
-  game.playfield.spawner.spawn(game.slots.at(2), game.cast.spawns[SpawnPreset.MafiosoFromRight]);
+  game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns['player']);
+  game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns['mafioso-from-right']);
+  game.playfield.spawner.spawn(game.slots.at(2), game.cast.spawns['mafioso-from-right']);
   const actor = game.units.get(1);
   const state = game.slots.items[1];
   const linked = game.slots.items[2];
