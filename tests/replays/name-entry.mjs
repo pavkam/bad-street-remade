@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { rowsWithSpare } from '../adapters/spare-row.mjs';
-import { BUNDLED_ARTWORK } from '../../dist/resources.js';
+import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
 import { BadstrGame } from '../../dist/game/controller.js';
 import { replayClock } from './clock.mjs';
 import { entryScoreOf, entryTimeoutOf, nameTilesOf, setScore } from '../adapters/session-probe.mjs';
@@ -71,7 +71,7 @@ export async function replayNameEntry(spec, random) {
   let polls = 0;
   let lastEntry;
 
-  const game = new BadstrGame(BUNDLED_ARTWORK, {
+  const game = new BadstrGame(ORIGINAL_ARTWORK, {
     randomInteger(limit) {
       const [bound, value] =
         random[drawn++] ?? assert.fail('more random draws than the original made');

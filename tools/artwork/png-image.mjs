@@ -13,10 +13,10 @@ const FILE_RGB = [
 ];
 const GAME_RGB = palette.slice(0, FILE_RGB.length);
 
-/** The pixels of a panorama picture: the game's palette indices, row by row. */
-export function readImage(filename, bounds) {
+/** The pixels of a panorama picture (in `from`, the shipped folder by default): the game's palette indices, row by row. */
+export function readImage(filename, bounds, from = directory) {
   const { width, height, pixels } = decodeIndexedPng(
-    new Uint8Array(readFileSync(new URL(filename, directory))),
+    new Uint8Array(readFileSync(new URL(filename, from))),
     filename,
   );
 

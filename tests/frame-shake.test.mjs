@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BadstrGame } from '../dist/game/controller.js';
-import { BUNDLED_ARTWORK } from '../dist/resources.js';
+import { ORIGINAL_ARTWORK } from './adapters/original-artwork.mjs';
 import { STAND_IN_ARTWORK } from './adapters/stand-in-artwork.mjs';
 import { trackHitResponse } from './adapters/recorded/dos-hit-response.mjs';
 import { replayClock } from './replays/clock.mjs';
@@ -11,7 +11,7 @@ import { replayClock } from './replays/clock.mjs';
 function shakesOf(request, frames, soundEnabled = true) {
   const noises = [];
   const presents = [];
-  const game = new BadstrGame(BUNDLED_ARTWORK, {
+  const game = new BadstrGame(ORIGINAL_ARTWORK, {
     clock: replayClock(),
     randomInteger: () => 0,
     speaker: { playTone() {}, playNoise: (ms) => noises.push(ms), silence() {} },
