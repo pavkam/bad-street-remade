@@ -79,7 +79,8 @@ export default tseslint.config(
     rules: { 'script/yield-steps': 'error', 'names/no-alias-constant': 'error' },
   },
   {
-    // What a component is made of shows in its file names.    files: ['src/**/*.ts', 'examples/**/*.ts'],
+    // What a component is made of shows in its file names.
+    files: ['src/**/*.ts', 'examples/**/*.ts'],
     plugins: { files: { rules: { 'one-public-class': onePublicClass } } },
     rules: { 'files/one-public-class': 'error' },
   },
