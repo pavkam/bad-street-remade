@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { BUNDLED_ARTWORK } from '../../dist/resources.js';
+import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
 import { BadstrGame } from '../../dist/game/controller.js';
 import { gameKey } from './frame-keys.mjs';
 import { replayClock } from './clock.mjs';
@@ -34,7 +34,7 @@ export async function replayFrames(kase, random) {
   const releases = [];
   let staged = false;
 
-  const game = new BadstrGame(BUNDLED_ARTWORK, {
+  const game = new BadstrGame(ORIGINAL_ARTWORK, {
     randomInteger(limit) {
       const [bound, value] =
         random[drawn++] ?? assert.fail('more random draws than the original made');

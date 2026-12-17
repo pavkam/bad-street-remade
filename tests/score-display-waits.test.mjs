@@ -4,9 +4,9 @@ import test from 'node:test';
 import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
 import { BadstrGame } from '../dist/game/controller.js';
 import { scoreOf, setScore } from './adapters/session-probe.mjs';
-import { BUNDLED_ARTWORK } from '../dist/resources.js';
+import { ORIGINAL_ARTWORK } from './adapters/original-artwork.mjs';
 
-const artwork = BUNDLED_ARTWORK;
+const artwork = ORIGINAL_ARTWORK;
 const cases = [
   { name: 'unranked score', waits: 70 },
   { name: 'name entered', ranked: true, waits: 89 },

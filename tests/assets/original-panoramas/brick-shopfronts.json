@@ -1,0 +1,31 @@
+{
+  "origin": {
+    "x": 0,
+    "y": 32
+  },
+  "size": {
+    "width": 1888,
+    "height": 168
+  },
+  "viewport": {
+    "width": 320,
+    "height": 168
+  },
+  "columnWidth": 8,
+  "endColumn": 236,
+  "image": "brick-shopfronts.png",
+  "entries": {
+    "opening": {
+      "firstColumn": 0,
+      "playableColumn": 40
+    },
+    "second-encounter": {
+      "firstColumn": 61,
+      "playableColumn": 101
+    },
+    "final-encounter": {
+      "firstColumn": 154,
+      "playableColumn": 194
+    }
+  }
+}

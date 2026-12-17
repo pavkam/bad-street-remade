@@ -1,0 +1,31 @@
+{
+  "origin": {
+    "x": 0,
+    "y": 32
+  },
+  "size": {
+    "width": 1392,
+    "height": 168
+  },
+  "viewport": {
+    "width": 320,
+    "height": 168
+  },
+  "columnWidth": 8,
+  "endColumn": 174,
+  "image": "park-fence.png",
+  "entries": {
+    "opening": {
+      "firstColumn": 0,
+      "playableColumn": 40
+    },
+    "second-encounter": {
+      "firstColumn": 40,
+      "playableColumn": 80
+    },
+    "final-encounter": {
+      "firstColumn": 100,
+      "playableColumn": 140
+    }
+  }
+}

@@ -36,6 +36,7 @@ import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { encodeIndexedPng } from '../build/indexed-png.mjs';
+import { originalPanoramas } from '../../tests/adapters/original-artwork.mjs';
 
 /** Steps (presents, boundaries, clock ticks and input waits) a script may wait for one condition. */
 const PATIENCE = 400_000;
@@ -913,6 +914,7 @@ async function loadBuild(root) {
     { BadstrGame },
     { default: palette },
     { BUNDLED_ARTWORK },
+    { Panorama },
     completion,
     probe,
     recordedMenu,
@@ -920,6 +922,7 @@ async function loadBuild(root) {
     load('dist/game/controller.js'),
     load('dist/game/rendering/compiled-palette.js'),
     load('dist/resources.js'),
+    load('dist/game/rendering/panorama.js'),
     load('tests/adapters/stage-completion.mjs'),
     load('tests/adapters/session-probe.mjs'),
     // The journeys press the original's menu keys; a build from before 2026-12-16 still has that menu.
@@ -929,7 +932,8 @@ async function loadBuild(root) {
   return {
     BadstrGame,
     palette: palette.colours,
-    artwork: BUNDLED_ARTWORK,
+    // Both builds draw the original streets, so a repainted background is not a difference of play.
+    artwork: { ...BUNDLED_ARTWORK, panoramas: originalPanoramas(Panorama) },
     completion: completion.completionOfByte,
     progress: (player) => probe.setProgress(player, 1),
     withRecordedMenu: recordedMenu?.withRecordedMenu ?? ((game) => game),

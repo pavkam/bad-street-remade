@@ -1,7 +1,7 @@
 // Maps the pose-name keyed sprites back to the global image numbering the pinned fixtures (actor-poses, asset-allocation) use.
 import { readFileSync } from 'node:fs';
 import { RECORDED_SPRITE_FILES } from './recorded/pose-numbers.mjs';
-import { BUNDLED_ARTWORK } from '../../dist/resources.js';
+import { ORIGINAL_ARTWORK } from './original-artwork.mjs';
 import { decodeIndexedPng } from '../../tools/build/indexed-png.mjs';
 import { LEGACY_SPRITE_PALETTE, legacySprite } from './legacy-sprites.mjs';
 
@@ -23,8 +23,9 @@ export function inPoseOrder(sprites) {
   return RECORDED_SPRITE_FILES.map(get);
 }
 
+/** The game's artwork as the pinned pictures were made with it: its streets the original ones. */
 export function loadRuntimeArtwork() {
-  return BUNDLED_ARTWORK;
+  return ORIGINAL_ARTWORK;
 }
 
 /** A picture file under assets/graphics, decoded as the build decodes it. */

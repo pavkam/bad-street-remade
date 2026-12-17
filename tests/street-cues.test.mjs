@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { BUNDLED_ARTWORK } from '../dist/resources.js';
+import { ORIGINAL_ARTWORK } from './adapters/original-artwork.mjs';
 import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -28,7 +28,7 @@ for (let level = 1; level <= 10; level++) {
 
             return draws % bound;
           },
-          artwork: BUNDLED_ARTWORK,
+          artwork: ORIGINAL_ARTWORK,
         }),
       );
 

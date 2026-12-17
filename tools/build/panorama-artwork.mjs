@@ -4,15 +4,15 @@ import { readImage } from '../artwork/png-image.mjs';
 
 const directory = new URL('../../assets/graphics/panoramas/', import.meta.url);
 
-/** Each street picture's manifest, by the picture's name. */
-function manifests() {
-  return readdirSync(directory)
+/** Each street picture's manifest in `from`, by the picture's name. */
+function manifests(from) {
+  return readdirSync(from)
     .filter((file) => file.endsWith('.json'))
     .sort()
     .map((filename) => ({
       name: filename.replace(/\.json$/, ''),
       filename,
-      street: JSON.parse(readFileSync(new URL(filename, directory))),
+      street: JSON.parse(readFileSync(new URL(filename, from))),
     }));
 }
 
@@ -20,9 +20,10 @@ function manifests() {
  * Every street's authored pictures, read and checked: the opening panorama and the rectangle each
  * patched restart point redraws over it, each as palette indices, row by row. A picture that
  * several streets draw is stored once, under its name; a patch is named by its manifest entry.
+ * `from` is the folder, the shipped one by default (the tests also read the original set).
  */
-export function readStreetPictures() {
-  return manifests().map(({ name, filename, street }) => {
+export function readStreetPictures(from = directory) {
+  return manifests(from).map(({ name, filename, street }) => {
     const { width, height } = street.size;
     const patches = {};
 
@@ -44,7 +45,7 @@ export function readStreetPictures() {
         y: patch.y,
         width: patch.width,
         height: patch.height,
-        pixels: readImage(patch.image, patch),
+        pixels: readImage(patch.image, patch, from),
       };
     }
 
@@ -52,7 +53,7 @@ export function readStreetPictures() {
       name,
       width,
       height,
-      opening: readImage(street.image, street.size),
+      opening: readImage(street.image, street.size, from),
       patches,
     };
   });
@@ -64,6 +65,6 @@ export function readStreetPictures() {
  */
 export function streetLengths() {
   return Object.fromEntries(
-    manifests().map(({ name, street }) => [name, street.size.width / street.columnWidth]),
+    manifests(directory).map(({ name, street }) => [name, street.size.width / street.columnWidth]),
   );
 }

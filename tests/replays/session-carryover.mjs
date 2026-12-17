@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { BUNDLED_ARTWORK } from '../../dist/resources.js';
+import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
 import { BadstrGame } from '../../dist/game/controller.js';
 import { displayedDigitsOf, recordedStageNumberOf } from '../adapters/session-probe.mjs';
 import { replayClock } from './clock.mjs';
@@ -34,7 +34,7 @@ export async function playCarryover() {
   let demoFrames = 0;
   const trace = [];
 
-  const game = new BadstrGame(BUNDLED_ARTWORK, {
+  const game = new BadstrGame(ORIGINAL_ARTWORK, {
     randomInteger: () => 0,
     clock,
     speaker: { playTone() {}, playNoise() {}, silence() {} },

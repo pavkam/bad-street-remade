@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { hitResponseOf } from '../adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { BadstrGame } from '../../dist/game/controller.js';
-import { BUNDLED_ARTWORK } from '../../dist/resources.js';
+import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
 import { cameraInput, cameraRecording } from './camera-route.mjs';
 import { replayClock } from './clock.mjs';
 import { entryState } from './scenarios.mjs';
@@ -13,7 +13,7 @@ import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
 import { withFrozenStageCard } from '../adapters/recorded/frozen-stage-card.mjs';
 import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 
-const artwork = BUNDLED_ARTWORK;
+const artwork = ORIGINAL_ARTWORK;
 
 /** The segment of a recording as compared: without the digests of its pictures. */
 function viewOf(segment) {
