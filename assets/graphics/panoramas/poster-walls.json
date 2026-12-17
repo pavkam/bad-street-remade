@@ -26,14 +26,7 @@
     "final-encounter": {
       "firstColumn": 132,
       "playableColumn": 172,
-      "endColumn": 223,
-      "patch": {
-        "x": 1056,
-        "y": 0,
-        "width": 728,
-        "height": 112,
-        "image": "poster-walls-final-encounter.png"
-      }
+      "endColumn": 223
     }
   }
 }

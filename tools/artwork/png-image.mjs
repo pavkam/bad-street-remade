@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { decodeIndexedPng, encodeIndexedPng } from '../build/indexed-png.mjs';
 
-const directory = new URL('../../assets/graphics/panoramas/', import.meta.url);
+// The extraction tools make and check the original pictures, kept as recorded in the tests.
+const directory = new URL('../../tests/assets/original-panoramas/', import.meta.url);
 export const street = JSON.parse(readFileSync(new URL('grey-stoops.json', directory)));
 // The sixteen colours in the order the DOS pictures and the reference run number them.
 const FILE_RGB = [

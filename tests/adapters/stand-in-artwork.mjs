@@ -1,6 +1,7 @@
 import { colourOf, HOLE } from '../../dist/rendering/drawing.js';
 import { Panorama } from '../../dist/rendering/panorama.js';
 import { RECORDED_COLOURS } from './recorded/game-colours.mjs';
+import { originalStreetPictures } from './original-artwork.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 
 // Artwork for the tests of the drawing: every shipped picture's name and size, with pixels made up here.
@@ -70,25 +71,31 @@ const standIns = (family, pictures, pixelOf) =>
     [...pictures].map(([name, picture]) => [name, standIn(`${family}/${name}`, picture, pixelOf)]),
   );
 
-function panoramaStandIns([name, { opening, patched }]) {
-  const { width, height, pixels } = standIn(`street/${name}`, opening);
+/**
+ * The street pictures, made up: each street's opening, and each restart point that looks different
+ * as that opening with a made-up patch over the rectangle the original redrew (so these pictures stay
+ * what the pinned frames were taken with).
+ */
+function panoramaStandIns() {
+  return new Map(
+    originalStreetPictures().flatMap(({ name, opening, patches }) => {
+      const { width, height, pixels } = standIn(`street/${name}`, opening);
 
-  return [
-    name,
-    {
-      opening: new Panorama(width, height, pixels),
-      patched: new Map(
-        [...patched].map(([entry, { patch }]) => [
-          entry,
-          new Panorama(width, height, pixels, {
-            x: patch.x,
-            y: patch.y,
-            ...standIn(`street/${name}/${entry}`, patch),
-          }),
-        ]),
-      ),
-    },
-  ];
+      return [
+        [name, new Panorama(width, height, pixels)],
+        ...patches.map(({ entry, x, y, width: w, height: h }) => {
+          const patch = standIn(`street/${name}/${entry}`, { width: w, height: h });
+          const composed = Uint32Array.from(pixels);
+
+          for (let row = 0; row < h; row++) {
+            composed.set(patch.pixels.subarray(row * w, (row + 1) * w), (y + row) * width + x);
+          }
+
+          return [`${name}-${entry}`, new Panorama(width, height, composed)];
+        }),
+      ];
+    }),
+  );
 }
 
 export const STAND_IN_ARTWORK = {
@@ -103,5 +110,5 @@ export const STAND_IN_ARTWORK = {
     colour % 4 === 0 ? TRANSPARENT : colour,
   ),
   hud: standIns('hud', BUNDLED_ARTWORK.hud),
-  panoramas: new Map([...BUNDLED_ARTWORK.panoramas].map(panoramaStandIns)),
+  panoramas: panoramaStandIns(),
 };

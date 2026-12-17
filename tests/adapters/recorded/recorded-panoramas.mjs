@@ -1,11 +1,11 @@
-// The panorama a street showed at its restart point by number, as the pins name it: the manifest's
-// entries are the restart points in order, and one without a patch shows the opening. The game
-// now asks for the opening or a named patch.
+// The panorama a street showed at its restart point by number, as the pins name it: the original
+// manifest's entries are the restart points in order, and one without a patch shows the opening. The
+// game now draws a restart point that looks different as a picture of its own, <street>-<entry>.
 import { readFileSync } from 'node:fs';
 import { panoramaOf } from '../../../dist/rendering/panorama.js';
 import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 
-const directory = new URL('../../../assets/graphics/panoramas/', import.meta.url);
+const directory = new URL('../../assets/original-panoramas/', import.meta.url);
 const { panoramas } = BUNDLED_ARTWORK;
 
 export function recordedPanorama(name, checkpoint) {
@@ -23,5 +23,5 @@ export function recordedPanorama(name, checkpoint) {
     return undefined;
   }
 
-  return entry.patch ? panoramaOf(panoramas, name, entryName) : panoramaOf(panoramas, name);
+  return panoramaOf(panoramas, entry.patch ? `${name}-${entryName}` : name);
 }

@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { recordedPanorama as getPanorama } from './adapters/recorded/recorded-panoramas.mjs';
 import { fileBitmap } from './adapters/artwork.mjs';
 import { colourAt } from './adapters/engine-views.mjs';
-import { street } from '../tools/artwork/png-image.mjs';
+import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { ORIGINAL_STREETS } from '../dist/streets/original-streets.js';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
@@ -22,35 +22,12 @@ function composedPixels(picture) {
   return pixels;
 }
 
-/** The colours of a street's opening with an entry's patch over it, as its files give them. */
-function authoredStreet(layout, entry) {
-  const { pixels } = fileBitmap(new URL(layout.image, directory).pathname);
-  const { patch } = entry;
-
-  if (patch) {
-    const overlay = fileBitmap(new URL(patch.image, directory).pathname).pixels;
-
-    for (let row = 0; row < patch.height; row++) {
-      pixels.set(
-        overlay.subarray(row * patch.width, (row + 1) * patch.width),
-        (patch.y + row) * layout.size.width + patch.x,
-      );
-    }
-  }
-
-  return pixels;
-}
-
-for (const [checkpoint, entry] of [
-  street.entries.opening,
-  street.entries['second-encounter'],
-].entries()) {
+for (const checkpoint of [0, 1]) {
   test(`streets 1 and 6 share the authored panorama at entry ${checkpoint}`, () => {
     const picture = getPanorama('grey-stoops', checkpoint);
 
     assert.equal(getPanorama(ORIGINAL_STREETS[5].panorama, checkpoint), picture);
     assert.deepEqual([picture.width, picture.height], [928, 168]);
-    assert.deepEqual(composedPixels(picture), authoredStreet(street, entry));
   });
 }
 
@@ -59,40 +36,30 @@ test('only mapped street and checkpoint combinations select a panorama', () => {
   assert.equal(getPanorama('grey-stoops', 2), undefined);
 });
 
-for (const filename of readdirSync(directory).filter((file) => file.endsWith('.json'))) {
-  const layout = JSON.parse(readFileSync(new URL(filename, directory)));
-  const name = filename.replace(/\.json$/, '');
+const pictures = readdirSync(directory).filter((file) => file.endsWith('.png'));
 
-  test(`every ${filename} checkpoint uses the authored pixels over its full reachable street`, () => {
-    for (const [checkpoint, entry] of Object.values(layout.entries).entries()) {
-      const picture = getPanorama(name, checkpoint);
+for (const filename of pictures) {
+  test(`the street picture ${filename} is drawn as its file holds it`, () => {
+    const picture = BUNDLED_ARTWORK.panoramas.get(filename.replace(/\.png$/, ''));
+    const file = fileBitmap(new URL(filename, directory).pathname);
 
-      assert.deepEqual([picture.width, picture.height], [layout.size.width, layout.size.height]);
-      assert.deepEqual(composedPixels(picture), authoredStreet(layout, entry));
-
-      if (!entry.patch) {
-        assert.equal(getPanorama(name, 0), picture);
-      }
-    }
+    assert.deepEqual([picture.width, picture.height], [file.width, file.height]);
+    assert.deepEqual(composedPixels(picture), file.pixels);
   });
 }
 
-test('every picture a panorama manifest names exists, and every panorama picture is named by a manifest', () => {
+test("every panorama picture is a street's or one of its checkpoints', and every manifest names its picture", () => {
   const named = new Set();
 
   for (const filename of readdirSync(directory).filter((file) => file.endsWith('.json'))) {
-    const layout = JSON.parse(readFileSync(new URL(filename, directory)));
-
-    named.add(layout.image);
-
-    for (const entry of Object.values(layout.entries)) {
-      if (entry.patch) {
-        named.add(entry.patch.image);
-      }
-    }
+    named.add(JSON.parse(readFileSync(new URL(filename, directory))).image);
   }
 
-  const pictures = readdirSync(directory).filter((file) => file.endsWith('.png'));
+  for (const street of ORIGINAL_STREETS) {
+    for (const checkpoint of street.checkpoints) {
+      named.add(`${checkpoint.panorama ?? street.panorama}.png`);
+    }
+  }
 
   assert.deepEqual(pictures.sort(), [...named].sort());
 });
