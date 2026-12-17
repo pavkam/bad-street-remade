@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Synthesizer } from '../dist/audio/synthesizer.js';
 import { Game } from '../dist/game.js';
-import { extraLife } from '../dist/sounds/extra-life.js';
+import { Track } from '../dist/audio/index.js';
+import { extraLife } from '../dist/sounds/index.js';
 import { priorityRanks } from './adapters/priority-ranks.mjs';
 import { advanceStep, refreshed, soundsOf, startCue } from './adapters/audio-cue.mjs';
 import { capture, cueRecorder, hertzPerUnit } from './audio-cues/capture.mjs';
@@ -70,7 +71,12 @@ test('every isolated tone selects the original voice and yields the recorded ori
 
 test('original half-steps retain pitch, note zero, release and modulation', async (t) => {
   const soundFor = await soundsOf('.');
-  const names = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const names = [
+    'hold',
+    ...['C', 'CSharp', 'D', 'DSharp', 'E', 'F', 'FSharp', 'G', 'GSharp', 'A', 'ASharp', 'B'],
+  ];
+  // The rest of the held strike was a C too low to be heard.
+  const writtenName = (sounds) => (sounds === 'rest' ? 'C' : (sounds.pitch ?? 'hold'));
   // A channel keeps no note name; the recording does, so the name is taken from the beat it begins. It is kept
   // by the channel's wave, which the recorded sound hands on from one effect to the next, as it does the note.
   const notes = new WeakMap();
@@ -78,7 +84,7 @@ test('original half-steps retain pitch, note zero, release and modulation', asyn
   const { begin } = Channel;
 
   t.mock.method(Channel, 'begin', function (beat) {
-    notes.set(this.wave, beat.pitch ?? 'hold');
+    notes.set(this.wave, writtenName(beat.sounds));
     begin.call(this, beat);
   });
 
@@ -124,7 +130,7 @@ test('original half-steps retain pitch, note zero, release and modulation', asyn
   }
 });
 
-test('the sounds retain the phrases, lengths, instruments, requests and order of strength of the catalog', async () => {
+test('the sounds retain the phrases, lengths, instruments, requests and order of priority of the catalog', async () => {
   const phrases = await playedPhrases('.');
 
   assert.equal(phrases.length, RECORDED_CATALOG.patterns.length);
@@ -137,18 +143,17 @@ test('the sounds retain the phrases, lengths, instruments, requests and order of
     return cues.map(({ cue, requests }, index) => ({ cue, requests, priority: ranks[index] }));
   };
 
-  assert.deepEqual(ranked(await requestsAndPriorities('.')), ranked(RECORDED_CATALOG.cues));
+  assert.deepEqual(ranked(await requestsAndPriorities()), ranked(RECORDED_CATALOG.cues));
 });
 
 test('a mistuned or mistimed note and a coalesced repeated frequency fail the independent interval', async (t) => {
-  const changedLife = (change) => ({
-    ...extraLife,
-    voices: extraLife.voices.map((voice) => () => Array.from(voice(), change)),
-  });
-  const mistuned = changedLife((beat) =>
-    beat.kind === 'note' ? { ...beat, octave: beat.octave + 1 } : beat,
-  );
-  const mistimed = changedLife((beat) => (beat.kind === 'note' ? { ...beat, steps: 48 } : beat));
+  const changedLife = (change) =>
+    new Track(extraLife.voices.map((voice) => (composer) => Array.from(voice(composer), change)));
+  const mistuned = changedLife(({ sounds, ...beat }) => ({
+    ...beat,
+    sounds: { ...sounds, octave: sounds.octave + 1 },
+  }));
+  const mistimed = changedLife((beat) => ({ ...beat, steps: 48 }));
 
   await assert.rejects(
     async () => compare(4, (await capture('.', { 4: mistuned }))[4]),

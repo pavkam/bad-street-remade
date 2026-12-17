@@ -1,15 +1,10 @@
-import { type GameSound, Strength } from './game-sound.js';
-import { fallingSlide } from './instruments.js';
-import { notes } from './notation.js';
+import { Track } from '../audio/index.js';
 
 /** The player punches. */
-export const punch: GameSound = {
-  name: 'punch',
-  strength: Strength.Blow,
-  voices: [
-    function* descendingFifth() {
-      yield fallingSlide;
-      yield* notes('G6/2~ G2/8');
-    },
-  ],
-};
+export const punch = new Track([
+  function* (composer) {
+    composer.slide(21);
+    yield composer.G6(2, { tied: true });
+    yield composer.G2(8);
+  },
+]);

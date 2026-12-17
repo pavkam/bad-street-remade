@@ -1,15 +1,11 @@
-import { type GameSound, Strength } from './game-sound.js';
-import { octaveWrap } from './instruments.js';
-import { notes } from './notation.js';
+import { Track } from '../audio/index.js';
 
 /** The granny turns. */
-export const grannyTurn: GameSound = {
-  name: 'granny-turn',
-  strength: Strength.Footfall,
-  voices: [
-    function* octaveDrop() {
-      yield octaveWrap;
-      yield* notes('G6/3~ G5/9 hold/6');
-    },
-  ],
-};
+export const grannyTurn = new Track([
+  function* (composer) {
+    composer.slide(21);
+    yield composer.G13(3, { tied: true });
+    yield composer.G12(9);
+    yield composer.hold(6);
+  },
+]);

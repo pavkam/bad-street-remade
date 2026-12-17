@@ -3,8 +3,8 @@ import { mafiosoBlade } from '../projectiles/mafioso-blade.js';
 import { UnitKind } from '../kinds.js';
 import { Facing } from '../facing.js';
 import { Interruption } from '../state.js';
-import { mafiosoMiddleStrike } from '../../sounds/mafioso-middle-strike.js';
-import { mafiosoOuterStrike } from '../../sounds/mafioso-outer-strike.js';
+import { mafiosoMiddleStrike, mafiosoOuterStrike } from '../../sounds/index.js';
+import { SoundPriority } from '../sound-priority.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
 import { UnitSignal } from '../../combat/signal.js';
 import { Impact } from '../../combat/impact.js';
@@ -341,7 +341,7 @@ class Mafioso extends Fighter {
 
   /** The blade is thrown once the swing is under way. */
   protected *overheadSwing(): UnitSequence {
-    this.sound(mafiosoOuterStrike);
+    this.sound(mafiosoOuterStrike, SoundPriority.mafiosoStrike, 'the mafioso swings');
     this.setInterruption(Interruption.ByHitsOnly);
     yield this.presentFrame(step(poses.BladeOverhead, { hold: 2, stop: true }));
     this.strike({ definition: InteractionId.OuterStrike, contactAhead: null });
@@ -365,7 +365,7 @@ class Mafioso extends Fighter {
   }
 
   private *thrust(cut: SpawnBehavior, closing: Pose): UnitSequence {
-    this.sound(mafiosoMiddleStrike);
+    this.sound(mafiosoMiddleStrike, SoundPriority.mafiosoStrike, 'the mafioso thrusts');
     this.setInterruption(Interruption.ByHitsOnly);
     yield this.presentFrame(step(poses.KnifeForward, { stop: true }));
 
@@ -381,7 +381,7 @@ class Mafioso extends Fighter {
   protected *crossSlash(): UnitSequence {
     const slash = { definition: InteractionId.OuterStrike, contactAhead: null };
 
-    this.sound(mafiosoOuterStrike);
+    this.sound(mafiosoOuterStrike, SoundPriority.mafiosoStrike, 'the mafioso slashes');
     this.setInterruption(Interruption.ByHitsOnly);
     this.face('partner');
     yield this.presentFrame(step(poses.BladeOverhead, { stop: true }));

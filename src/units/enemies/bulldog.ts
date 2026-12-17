@@ -1,6 +1,7 @@
 import type { BlowPrice } from '../../combat/index.js';
 import { UnitKind } from '../kinds.js';
-import { bulldogAttack } from '../../sounds/bulldog-attack.js';
+import { bulldogAttack } from '../../sounds/index.js';
+import { SoundPriority } from '../sound-priority.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
 import { Impact } from '../../combat/impact.js';
 import type { Starts, UnitSequence } from '../unit.js';
@@ -149,7 +150,7 @@ class Bulldog extends Fighter {
     const barks = this.countedPasses(BARKS);
 
     do {
-      this.sound(bulldogAttack);
+      this.sound(bulldogAttack, SoundPriority.bark, 'the bulldog barks');
       yield this.presentFrame(step(poses.SitUpright, { hold: 3, stop: true }));
       yield this.presentFrame(step(poses.Bark, { hold: 3 }));
     } while (barks.another());

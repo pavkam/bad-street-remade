@@ -1,4 +1,5 @@
-import { jump } from '../../../sounds/jump.js';
+import { jump } from '../../../sounds/index.js';
+import { SoundPriority } from '../../sound-priority.js';
 import { UnitSignal } from '../../../combat/signal.js';
 import { InteractionId } from '../../../combat/hits.js';
 import type { UnitSequence } from '../../unit.js';
@@ -21,7 +22,7 @@ export class JumpKick extends Attack {
   override *perform(): UnitSequence {
     const { kickDrop } = this.player.game.rules.jump;
 
-    this.player.sound(jump);
+    this.player.sound(jump, SoundPriority.jump, 'the player jumps into a kick');
     this.player.broadcast(UnitSignal.ThrowRelease);
     yield this.show(poses.JumpRaised, { shift: 24, speed: 3 });
     yield this.show(poses.JumpRaised, { shift: 10 });

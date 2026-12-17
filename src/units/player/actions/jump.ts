@@ -1,5 +1,5 @@
-import { jump } from '../../../sounds/jump.js';
-import { landing } from '../../../sounds/landing.js';
+import { jump, landing } from '../../../sounds/index.js';
+import { SoundPriority } from '../../sound-priority.js';
 import { sheet } from '../poses.js';
 import type { UnitFrame, UnitMotion, UnitSequence } from '../../unit.js';
 import { hop, motionOptions, step } from '../../shared/frames.js';
@@ -51,14 +51,14 @@ export abstract class Jump extends Action {
     yield* this.player.presentFrames(selectJumpArc(this.player, this.arcs));
 
     // The landing sounds just before its pose.
-    this.player.sound(landing);
+    this.player.sound(landing, SoundPriority.footfall, 'the player lands');
     yield this.show(poses.WalkUpright, { hold: 2 });
     yield this.player.refresh();
   }
 
   /** What goes with leaving the ground. */
   protected takeOff(): void {
-    this.player.sound(jump);
+    this.player.sound(jump, SoundPriority.jump, 'the player jumps');
   }
 }
 

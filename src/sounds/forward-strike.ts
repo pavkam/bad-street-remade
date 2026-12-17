@@ -1,23 +1,20 @@
-import { type GameSound, Strength } from './game-sound.js';
-import { highStrike, lowStrike } from './instruments.js';
-import { instrument, notes } from './notation.js';
+import { Track } from '../audio/index.js';
 
 /** The player strikes forward. */
-export const forwardStrike: GameSound = {
-  name: 'forward-strike',
-  strength: Strength.Blow,
-  voices: [
-    function* lowPulse() {
-      yield lowStrike;
-      yield* notes('C2/48~ C2/48');
-    },
-    function* middlePulse() {
-      yield highStrike;
-      yield* notes('C6/48~ C6/48');
-    },
-    function* highPulse() {
-      yield instrument();
-      yield* notes('G4/48~ G4/48');
-    },
-  ],
-};
+export const forwardStrike = new Track([
+  function* (composer) {
+    composer.vibrato({ depth: 9, halfCycleSteps: 4 });
+    yield composer.C2(48, { tied: true });
+    yield composer.C2(48);
+  },
+  function* (composer) {
+    composer.slide(1);
+    composer.vibrato({ depth: 252, halfCycleSteps: 2 });
+    yield composer.C9(48, { tied: true });
+    yield composer.C9(48);
+  },
+  function* (composer) {
+    yield composer.G4(48, { tied: true });
+    yield composer.G4(48);
+  },
+]);

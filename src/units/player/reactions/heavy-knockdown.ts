@@ -1,4 +1,5 @@
-import { knockdown } from '../../../sounds/knockdown.js';
+import { knockdown } from '../../../sounds/index.js';
+import { SoundPriority } from '../../sound-priority.js';
 import { Interruption } from '../../state.js';
 import type { UnitSequence } from '../../unit.js';
 import { step } from '../../shared/frames.js';
@@ -31,7 +32,7 @@ export class HeavyKnockdown extends Reaction {
     );
 
     if (this.player.isStaminaDepleted()) {
-      this.player.sound(knockdown);
+      this.player.sound(knockdown, SoundPriority.finish, 'the player goes down');
       yield* this.lieDead();
 
       return;

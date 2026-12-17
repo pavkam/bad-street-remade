@@ -533,7 +533,8 @@ function recordedArguments(name, args, startArtwork) {
   }
 
   if (name === 'sound') {
-    return args.map(selectorOfCue);
+    // Its priority and its reason are the game's own.
+    return [selectorOfCue(args[0])];
   }
 
   return name === 'alignPartnerAnchor'

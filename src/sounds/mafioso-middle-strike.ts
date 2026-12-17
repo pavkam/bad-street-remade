@@ -1,20 +1,21 @@
-import { type GameSound, Strength } from './game-sound.js';
-import { fallingSlide, tiedSlide } from './instruments.js';
-import { notes, silent } from './notation.js';
+import { Track } from '../audio/index.js';
 
 /** The mafioso's middle strike. */
-export const mafiosoMiddleStrike: GameSound = {
-  name: 'mafioso-middle-strike',
-  strength: Strength.MafiosoStrike,
-  voices: [
-    silent,
-    function* fallingFifth() {
-      yield fallingSlide;
-      yield* notes('G5/3 hold/12 hold/2');
-    },
-    function* octaves() {
-      yield tiedSlide;
-      yield* notes('A#3/2~ A#4/3~ A#3/3~ hold/9');
-    },
-  ],
-};
+export const mafiosoMiddleStrike = new Track([
+  // Nothing to play.
+  () => [],
+  function* (composer) {
+    composer.slide(21);
+    yield composer.G5(3);
+    yield composer.hold(12);
+    yield composer.hold(2);
+  },
+  function* (composer) {
+    composer.slide(52);
+    composer.vibrato({ depth: 255, halfCycleSteps: 2, begins: 'rising' });
+    yield composer.ASharp5(2, { tied: true });
+    yield composer.ASharp6(3, { tied: true });
+    yield composer.ASharp5(3, { tied: true });
+    yield composer.hold(9);
+  },
+]);

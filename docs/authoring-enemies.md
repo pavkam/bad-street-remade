@@ -14,19 +14,19 @@ import { Fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
 import { Impact } from 'badstr/combat/impact.js';
 import { step } from 'badstr/units/shared/frames.js';
-import type { GameSound } from 'badstr/sounds/game-sound.js';
-import { jump } from 'badstr/sounds/jump.js';
-import { notes } from 'badstr/sounds/notation.js';
+import { SoundPriority } from 'badstr/units/sound-priority.js';
+import { Track } from 'badstr/audio/index.js';
 
 /** How close the player must come (world units) for the stomper to stomp. */
 const STOMP_REACH = 60;
 
-/** The stamp, as strong as a jump: it does not interrupt one and is not interrupted by one. */
-export const thud: GameSound = {
-  name: 'stomper-thud',
-  strength: jump.strength,
-  voices: [() => notes('C2/3 G1/9')],
-};
+/** The stamp: two low notes. */
+export const thud = new Track([
+  function* (composer) {
+    yield composer.C2(3);
+    yield composer.G1(9);
+  },
+]);
 
 export const stomper = enemy({
   name: 'stomper',
@@ -57,7 +57,8 @@ export const stomper = enemy({
 
       *stomp(): UnitSequence {
         yield this.presentFrame(step(poses.Stand, { hold: 6, stop: true }));
-        this.sound(thud);
+        // With the priority of a jump: it does not cut across one, nor one across it.
+        this.sound(thud, SoundPriority.jump, 'the stomper stamps');
         this.strike(hits.stomp);
         yield this.presentFrame(step(poses.Stomp, { hold: 8 }));
         yield this.refresh();
@@ -118,7 +119,7 @@ What an enemy is like, apart from its pictures and its moves, is one value of th
 | `answersHoldWithBubble` | `false`        | Holding it makes a speech bubble appear.                                         |
 | `unanswered`            | none           | The blows that do not move it: `unanswered: [Impact.Lift]`.                      |
 
-A sound of its own is a value beside it (`thud` above), which a move passes to `this.sound`: [The sounds of the game](../src/sounds/README.md) has the notation. A shipped one is imported from its file there ([`jump.ts`](../src/sounds/jump.ts)).
+A sound of its own is a value beside it (`thud` above), which a move passes to `this.sound`: [The sounds of the game](../src/sounds/README.md) says how one is written. The shipped ones are imported from [`index.ts`](../src/sounds/index.ts) there.
 
 ## Poses
 
@@ -141,7 +142,7 @@ A move is a generator. It shows one step after the other, and what it does betwe
 ```ts
 *stomp(): UnitSequence {
   yield this.presentFrame(step(poses.Stand, { hold: 6, stop: true }));
-  this.sound(thud);
+  this.sound(thud, SoundPriority.jump, 'the stomper stamps');
   this.strike(hits.stomp);
   yield this.presentFrame(step(poses.Stomp, { hold: 8 }));
   yield this.refresh();
@@ -269,7 +270,7 @@ _Act on others and on the world_
 - `loseStamina(damage)`: take health from this unit, never below zero.
 - `isStaminaDepleted()`: whether its health is gone.
 - `award(points)`: add to the player's score.
-- `sound(sound)`: ask for a sound (`src/sounds/`, or your own); it is heard only if it is stronger (`strength`, from `Strength` in `src/sounds/game-sound.ts`) than the one playing, so an equal one does not interrupt.
+- `sound(sound, priority, reason)`: ask for a sound (`src/sounds/`, or your own). It is heard only over one of a lower `priority`, so an equal one does not interrupt; `SoundPriority` (`src/units/sound-priority.ts`) has those of the game. The `reason` is a few words for whoever looks into what plays.
 - `endHeldStrikeSound()`: stop the sound of a held strike, which plays on until the hold is over.
 - `changeSize(request)`: borrow another size (`{ size }`, with the place to try first as `prefer`), or give it back with `'previous'`; returns `false` when the street has no room for it.
 - `alignPartnerAnchor(pose)`: line this unit up with the partner that holds or pushes it.

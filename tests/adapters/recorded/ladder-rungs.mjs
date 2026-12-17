@@ -1,9 +1,9 @@
-// The game's sounds are ordered by their strength (src/sounds/game-sound.ts); the original numbered its cues on
+// The game's sounds are ordered by their priority (src/units/sound-priority.ts); the original numbered its cues on
 // a ladder whose rungs for the ones the game plays are these, lowest first. The recorded priorities of the
 // three unreachable cues (5, 6, 0) sit on that ladder, so they are placed between or with the same rungs.
 const LADDER_RUNGS = [0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12];
 
-/** The strength a recorded ladder rung has: a rung between two strengths is a fraction above the lower. */
+/** The priority a recorded ladder rung has: a rung between two priorities is a fraction above the lower. */
 export function placeOfRung(rung) {
   const below = LADDER_RUNGS.filter((known) => known <= rung).length - 1;
 

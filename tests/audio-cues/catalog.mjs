@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createComposer } from '../../dist/audio/composer.js';
 import { soundsOf } from '../adapters/audio-cue.mjs';
-import { recordedPriorities, selectorOfCue } from '../adapters/recorded/cue-numbers.mjs';
+import {
+  RECORDED_CUES,
+  recordedPriorities,
+  selectorOfCue,
+} from '../adapters/recorded/cue-numbers.mjs';
 import { removedMoves } from '../adapters/recorded/legacy-names.mjs';
 
 // catalog.json lists, for each cue, the phrases its three tracks play, and for each phrase its length and its
 // instruments. The game's sounds are scripts of notes, so here each one is played through beside its
-// tracks: it must be at the end of a phrase where the catalog is.
+// tracks: it must be at the end of a phrase where the catalog is, and be played as its instruments have it.
 
 /** The catalog as it was recorded. */
 export const RECORDED_CATALOG = JSON.parse(
@@ -47,11 +52,14 @@ function phrasesOf(commands) {
   return { phrases, ends: false };
 }
 
-/** An instrument of the original's table as the game's sounds write it. */
+/**
+ * What an instrument of the original's table does: it moves every note by so many octaves, which the game's
+ * sounds have in the note itself, and sets a slide and a vibrato, which the composer does.
+ */
 export function instrumentFromArchive(patch) {
   return {
-    transpose: patch.octaveOffset >= 128 ? patch.octaveOffset - 256 : patch.octaveOffset,
-    glide: patch.glideEnabled ? patch.glideStep : undefined,
+    octaves: patch.octaveOffset >= 128 ? patch.octaveOffset - 256 : patch.octaveOffset,
+    slide: patch.glideEnabled ? patch.glideStep : undefined,
     vibrato: patch.vibratoEnabled
       ? {
           depth: patch.vibratoStep,
@@ -63,50 +71,68 @@ export function instrumentFromArchive(patch) {
 }
 
 /**
- * The same, with what a sound leaves out written out. Where the swing `begins` is not in the table: the
- * original took it from the sound before (tests/sound-departures.test.mjs compares what is heard).
+ * Whether a beat is played as an instrument has it. Where the swing `begins` is not in the table: the original
+ * took it from the sound before (tests/sound-departures.test.mjs compares what is heard).
  */
-function completeInstrument({ transpose = 0, glide, vibrato }) {
-  if (!vibrato) {
-    return { transpose, glide, vibrato: undefined };
-  }
-
-  const { depth, halfCycleSteps, stepped = false } = vibrato;
-
-  return { transpose, glide, vibrato: { depth, halfCycleSteps, stepped } };
+function isPlayedOn({ slide, vibrato }, instrument) {
+  return (
+    slide === instrument.slide &&
+    vibrato?.depth === instrument.vibrato?.depth &&
+    vibrato?.halfCycleSteps === instrument.vibrato?.halfCycleSteps &&
+    (vibrato?.stepped ?? false) === (instrument.vibrato?.stepped ?? false)
+  );
 }
 
-/** Takes one phrase from a voice: the instruments the catalog lists for it and notes for its steps. */
+/** What a voice of an effect is played on before the catalog names an instrument. */
+const NO_INSTRUMENT = { octaves: 0, slide: undefined, vibrato: undefined };
+
+/**
+ * Takes one phrase from a voice: notes for its steps, each played on the instrument the catalog has there.
+ * The catalog lists the instruments of a phrase in order, not where they change: one is taken up as soon as
+ * a note fits it. The beats come back with the instrument changes between them, as the original had them.
+ */
 function takePhrase(voice, { steps, instruments }, where) {
   const beats = [];
+  const changes = [...instruments];
   let stepsLeft = steps;
-  let instrumentsLeft = instruments.length;
 
-  while (stepsLeft > 0 || instrumentsLeft > 0) {
-    const { done, value: beat } = voice.next();
+  while (stepsLeft > 0) {
+    const { done, value: beat } = voice.beats.next();
 
     assert.ok(!done, `${where}: the sound ends inside a phrase`);
 
-    if (beat.kind === 'instrument') {
-      const recorded =
-        RECORDED_CATALOG.instruments[instruments[instruments.length - instrumentsLeft]];
+    const next =
+      changes.length > 0 && instrumentFromArchive(RECORDED_CATALOG.instruments[changes[0]]);
 
-      assert.ok(recorded, `${where}: an instrument the catalog does not list`);
-      assert.deepEqual(
-        completeInstrument(beat.instrument),
-        completeInstrument(instrumentFromArchive(recorded)),
-        where,
-      );
-      instrumentsLeft--;
-    } else {
-      stepsLeft -= beat.steps;
-      assert.ok(stepsLeft >= 0, `${where}: a note runs past the end of its phrase`);
+    if (next && isPlayedOn(beat, next)) {
+      voice.instrument = next;
+      beats.push({ instrument: changes.shift() });
     }
 
-    beats.push(beat);
+    assert.ok(isPlayedOn(beat, voice.instrument), `${where}: a slide or a vibrato of its own`);
+    stepsLeft -= beat.steps;
+    assert.ok(stepsLeft >= 0, `${where}: a note runs past the end of its phrase`);
+    beats.push({ ...beat, sounds: asWritten(beat.sounds, voice.instrument) });
+  }
+
+  // What is left is for the notes of the next phrase.
+  for (const change of changes) {
+    voice.instrument = instrumentFromArchive(RECORDED_CATALOG.instruments[change]);
+    beats.push({ instrument: change });
   }
 
   return beats;
+}
+
+/** A note as the original wrote it, before its instrument moved it. A rest is its lowest C, moved out of the range. */
+function asWritten(sounds, { octaves }) {
+  if (sounds === 'hold') {
+    return sounds;
+  }
+
+  return sounds === 'rest'
+    ? { pitch: 'C', octave: 0 }
+    : { ...sounds, octave: sounds.octave - octaves };
 }
 
 /** The beats of every phrase of the catalog, taken from the game's sounds played beside its tracks. */
@@ -115,22 +141,23 @@ export async function playedPhrases(root) {
   const played = [];
 
   for (const { cue, tracks } of RECORDED_CATALOG.cues) {
-    const { name, voices } = soundFor(cue);
+    const { voices } = soundFor(cue);
 
     for (const { voice, commands } of tracks) {
       const { phrases, ends } = phrasesOf(commands);
-      const beats = (voices[voice]?.() ?? [])[Symbol.iterator]();
+      const beats = (voices[voice]?.(createComposer()) ?? [])[Symbol.iterator]();
+      const playing = { beats, instrument: NO_INSTRUMENT };
 
       for (const phrase of phrases) {
-        const where = `${name}, voice ${voice}, phrase ${phrase}`;
-        const taken = takePhrase(beats, RECORDED_CATALOG.patterns[phrase], where);
+        const where = `${RECORDED_CUES[cue]}, voice ${voice}, phrase ${phrase}`;
+        const taken = takePhrase(playing, RECORDED_CATALOG.patterns[phrase], where);
 
         assert.deepEqual(taken, played[phrase] ?? taken, where);
         played[phrase] = taken;
       }
 
       if (ends) {
-        assert.ok(beats.next().done, `${name}, voice ${voice}: the sound plays on`);
+        assert.ok(beats.next().done, `${RECORDED_CUES[cue]}, voice ${voice}: the sound plays on`);
       }
     }
   }
@@ -139,7 +166,10 @@ export async function playedPhrases(root) {
 }
 
 // The original's content hashes use its codes of notes and lengths.
-const SPELLINGS = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const SPELLINGS = [
+  'hold',
+  ...['C', 'CSharp', 'D', 'DSharp', 'E', 'F', 'FSharp', 'G', 'GSharp', 'A', 'ASharp', 'B'],
+];
 const LENGTH_CODES = new Map([
   [3, 0],
   [6, 1],
@@ -168,21 +198,16 @@ export async function originalScoreRecords(root) {
   const NOTE_PATTERNS = played.map((beats, phrase) => {
     let octave = OPENING_HOLD_OCTAVES[phrase] ?? 0;
 
-    return beats.map((beat, index) => {
-      if (beat.kind === 'instrument') {
-        const before = beats.slice(0, index).filter(({ kind }) => kind === 'instrument').length;
-
-        return {
-          kind: 'instrument',
-          instrument: RECORDED_CATALOG.patterns[phrase].instruments[before],
-        };
+    return beats.map((beat) => {
+      if (beat.instrument !== undefined) {
+        return { kind: 'instrument', instrument: beat.instrument };
       }
 
-      octave = beat.octave ?? octave;
+      octave = beat.sounds.octave ?? octave;
 
       return {
         kind: 'note',
-        note: SPELLINGS.indexOf(beat.pitch ?? 'hold'),
+        note: SPELLINGS.indexOf(beat.sounds.pitch ?? 'hold'),
         octave,
         duration: LENGTH_CODES.get(beat.steps),
         articulation: beat.tied ? 64 : 0,
@@ -271,8 +296,8 @@ const CUES_IN_CLASS = {
   },
 };
 
-/** Which actions ask for each cue, and its strength, by selector. */
-export async function requestsAndPriorities(root) {
+/** Which actions ask for each cue, and its priority, by selector. */
+export async function requestsAndPriorities() {
   const uses = RECORDED_CATALOG.cues.map(() => []);
   const usesOf = (selector) => uses[selector - 1];
 
@@ -298,7 +323,7 @@ export async function requestsAndPriorities(root) {
     }
   }
 
-  const priorities = recordedPriorities(await soundsOf(root));
+  const priorities = recordedPriorities();
 
   return uses.map((requests, index) => ({
     cue: index + 1,

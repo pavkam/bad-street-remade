@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { BrowserOutput } from '../dist/audio/browser-output.js';
 import { Synthesizer } from '../dist/audio/synthesizer.js';
 import { Game } from '../dist/game.js';
+import { Track } from '../dist/audio/index.js';
 import { impact } from '../dist/sounds/impact.js';
 import { advanceStep, refreshed, soundsOf, startCue } from './adapters/audio-cue.mjs';
 
@@ -105,13 +106,10 @@ for (const [index, expected] of expectedTraces.entries()) {
 // Measured numbers: the lowest pitch that is heard, and the pitch at which a sweep folds back to the bottom.
 test('the synthesizer keeps the measured pitch limits to the bit', () => {
   const hertzPerUnit = 0.061133012491096164;
-  const asked = (pitch, octave) => {
+  const asked = (note) => {
     const audio = new Synthesizer({ playTone() {}, playNoise() {}, silence() {} });
 
-    audio.playEffect({
-      name: 'one note',
-      voices: [() => [{ kind: 'note', pitch, octave, steps: 4, tied: false }]],
-    });
+    audio.play(new Track([(composer) => [composer[note](4)]]), 0, 'one note');
     advanceStep(audio);
     advanceStep(audio);
 
@@ -119,9 +117,9 @@ test('the synthesizer keeps the measured pitch limits to the bit', () => {
   };
 
   assert.equal(768 * hertzPerUnit, 46.95015359316186);
-  assert.equal(asked('F#', 1), null, 'F# of octave 1, 758 units, is below the lowest pitch');
-  assert.equal(asked('G', 1), 802 * hertzPerUnit);
+  assert.equal(asked('FSharp1'), null, 'F# of octave 1, 758 units, is below the lowest pitch');
+  assert.equal(asked('G1'), 802 * hertzPerUnit);
   assert.equal(65536 * hertzPerUnit, 4006.413106616478);
-  assert.equal(asked('B', 7), 506 * 2 ** 7 * hertzPerUnit);
-  assert.equal(asked('C', 8), (268 * 2 ** 8 - 65536) * hertzPerUnit, 'C of octave 8 folds');
+  assert.equal(asked('B7'), 506 * 2 ** 7 * hertzPerUnit);
+  assert.equal(asked('C8'), (268 * 2 ** 8 - 65536) * hertzPerUnit, 'C of octave 8 folds');
 });

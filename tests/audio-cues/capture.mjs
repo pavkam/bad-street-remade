@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { soundsOf, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
+import { priorityOf } from '../adapters/recorded/cue-numbers.mjs';
 
 // The output encodes one call per token. Repeated tones and repeated silence survive.
 export const hertzPerUnit = 1193181.6666666667 / 19517796;
@@ -60,7 +61,7 @@ export async function cueRecorder(root, replaced = {}, prepare = withRecordedSou
 
       for (const action of actions[tick] ?? []) {
         if (typeof action === 'number') {
-          actor.sound(soundFor(action));
+          actor.sound(soundFor(action), priorityOf(soundFor(action)), 'a recorded request');
         } else if (action === 'extraLife') {
           const { session } = game;
 

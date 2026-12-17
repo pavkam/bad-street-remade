@@ -2,12 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Game } from '../dist/game.js';
-import { extraLife } from '../dist/sounds/extra-life.js';
-import { Strength } from '../dist/sounds/game-sound.js';
-import { knockdown } from '../dist/sounds/knockdown.js';
-import { streetTheme } from '../dist/sounds/street-theme.js';
+import { SoundPriority } from '../dist/units/sound-priority.js';
+import { extraLife, knockdown, streetTheme } from '../dist/sounds/index.js';
 import { soundsOf, startedCue } from './adapters/audio-cue.mjs';
-import { RECORDED_CUES } from './adapters/recorded/cue-numbers.mjs';
+import { priorityOf, RECORDED_CUES } from './adapters/recorded/cue-numbers.mjs';
 import { withRecordedSound } from './adapters/recorded/recorded-sound.mjs';
 import { cueRecorder } from './audio-cues/capture.mjs';
 import { withoutLeftovers } from './pins/sound-departures/sound-departures.mjs';
@@ -53,24 +51,20 @@ for (const name of BLOWS) {
 
     const original = withRecordedSound(new Game());
 
-    original.audio.playTrack();
-    original.audio.playEffect(soundFor(selector));
+    original.audio.playMusic();
+    original.audio.play(soundFor(selector), SoundPriority.blow, 'a blow');
     assert.equal(original.audio.playing, streetTheme, 'in the original the theme goes on');
   });
 }
 
-test('the blows are the weakest effects, and only the theme is weaker', () => {
-  const strengths = RECORDED_CUES.map((_, selector) => soundFor(selector)).filter(
-    (sound) => sound !== undefined && !sound.name.startsWith('unused-'),
-  );
+test('the blows have the lowest priority of the effects, and are heard over the theme', () => {
+  for (const [selector, name] of SHIPPED_EFFECTS) {
+    const priority = priorityOf(soundFor(selector));
 
-  for (const { name, strength } of strengths) {
-    if (name === 'street-theme') {
-      assert.ok(strength < Strength.Blow);
-    } else if (BLOWS.includes(name)) {
-      assert.equal(strength, Strength.Blow);
+    if (BLOWS.includes(name)) {
+      assert.equal(priority, SoundPriority.blow);
     } else {
-      assert.ok(strength > Strength.Blow, `${name} still cuts across every blow`);
+      assert.ok(priority > SoundPriority.blow, `${name} still cuts across every blow`);
     }
   }
 });
@@ -130,7 +124,8 @@ function heardAfter(before, effect) {
   const play = (sound, count) => {
     const heard = [];
 
-    audio.playEffect(sound);
+    audio.playMusic();
+    audio.play(sound, SoundPriority.blow, 'a test');
 
     for (let tick = 0; tick < count && audio.playing === sound; tick++) {
       audio.tick();
@@ -158,7 +153,7 @@ function themeTicks(prepare, { count, at, act }) {
   };
   const { audio } = prepare(new Game({}, { speaker: output }));
 
-  audio.playTrack();
+  audio.playMusic();
 
   for (let tick = 1; tick <= count; tick++) {
     audio.tick();
@@ -174,8 +169,8 @@ function themeTicks(prepare, { count, at, act }) {
 
 test('an effect called off before it is heard leaves the theme as it was', () => {
   const callOff = (audio) => {
-    audio.playEffect(knockdown);
-    audio.stopEffect(knockdown);
+    audio.play(knockdown, SoundPriority.finish, 'a test');
+    audio.stop(knockdown);
   };
 
   const run = { count: 200, at: 100 };
@@ -194,19 +189,19 @@ test('after an effect that was heard the theme is silent for its whole pause', (
   const played = 4;
   const { audio } = new Game();
 
-  audio.playTrack();
+  audio.playMusic();
 
   for (let tick = 0; tick < at; tick++) {
     audio.tick();
   }
 
-  audio.playEffect(knockdown);
+  audio.play(knockdown, SoundPriority.finish, 'a test');
 
   for (let tick = 0; tick < played; tick++) {
     audio.tick();
   }
 
-  audio.stopEffect(knockdown);
+  audio.stop(knockdown);
 
   for (let step = 0; step < streetTheme.pauseSteps; step++) {
     audio.step();
@@ -229,5 +224,5 @@ test('an extra life won when the fanfare has just ended starts it again; while i
   const during = replay(selector, length, { 10: ['extraLife'] });
 
   assert.deepEqual(during, score.slice(0, length));
-  assert.equal(extraLife.strength, Strength.Fanfare);
+  assert.equal(priorityOf(extraLife), SoundPriority.award);
 });

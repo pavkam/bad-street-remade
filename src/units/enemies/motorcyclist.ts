@@ -1,11 +1,10 @@
 import { Enemy } from './enemy.js';
-import { recovery } from '../../sounds/recovery.js';
+import { fuseImpact, knockback, recovery } from '../../sounds/index.js';
+import { SoundPriority } from '../sound-priority.js';
 import { BoundaryMode } from '../facing.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
-import { fuseImpact } from '../../sounds/fuse-impact.js';
-import { knockback } from '../../sounds/knockback.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
 import { Impact } from '../../combat/impact.js';
 import type { BehaviorFactory, Starts, UnitSequence } from '../unit.js';
@@ -74,7 +73,7 @@ class Motorcyclist extends Enemy {
   /** He is flung away, slower with every frame. */
   protected *impact(): UnitSequence {
     this.setInterruption(Interruption.ByNothing);
-    this.sound(knockback);
+    this.sound(knockback, SoundPriority.blow, 'the motorcyclist is flung away');
     this.leaveAtScreenEdge(() => this.finishMotorcyclistImpact());
     yield this.presentFrame(step(poses.ImpactRaised, { speed: 24 }));
     yield this.presentFrame(step(poses.ImpactRaised, { speed: 21 }));
@@ -88,7 +87,7 @@ class Motorcyclist extends Enemy {
 
   protected *finishMotorcyclistImpact(): UnitSequence {
     this.loseStamina(10);
-    this.sound(fuseImpact);
+    this.sound(fuseImpact, SoundPriority.blast, 'the motorcycle crashes');
     yield this.presentFrame(step(poses.ImpactRecoil, { hold: 4, stop: true }));
     this.award(SCORE);
     yield this.remove();
@@ -98,7 +97,7 @@ class Motorcyclist extends Enemy {
     this.snapshotFacing();
     this.saveFixedAction(() => this.fallingRecovery());
     this.beginRecovery();
-    this.sound(recovery);
+    this.sound(recovery, SoundPriority.blast, 'the motorcyclist recovers');
     this.restartRecoveryCountdown();
 
     do {
@@ -119,7 +118,7 @@ class Motorcyclist extends Enemy {
       yield this.presentFrame(step('recoveryHidden', { stop: true }));
     } while (this.advanceRecovery().finished);
 
-    this.sound(recovery);
+    this.sound(recovery, SoundPriority.blast, 'the motorcyclist appears again');
     this.restartRecoveryCountdown();
 
     do {

@@ -2,8 +2,8 @@ import { grannyPurse } from '../projectiles/granny-purse.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
-import { grannyProjectile } from '../../sounds/granny-projectile.js';
-import { grannyTurn } from '../../sounds/granny-turn.js';
+import { grannyProjectile, grannyTurn } from '../../sounds/index.js';
+import { SoundPriority } from '../sound-priority.js';
 import { SpawnBehavior } from '../action.js';
 import type { Starts, UnitFrame, UnitSequence } from '../unit.js';
 import { fourFrameExit } from './walks.js';
@@ -213,7 +213,7 @@ class Granny extends Fighter {
     yield this.presentFrame(step(poses.PurseRaised, { hold: 2 }));
 
     do {
-      this.sound(grannyTurn);
+      this.sound(grannyTurn, SoundPriority.footfall, 'the granny turns');
       this.face('partner');
       yield* this.presentFrames(shake({ hold: 2 }));
     } while (this.carriedCountLeft(TURNS));
@@ -231,7 +231,7 @@ class Granny extends Fighter {
     });
 
     if (thrown) {
-      this.sound(grannyProjectile);
+      this.sound(grannyProjectile, SoundPriority.award, 'the granny throws her purse');
       this.spendBonusProgress();
     }
 

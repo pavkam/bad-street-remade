@@ -1,4 +1,5 @@
-import { forwardStrike as forwardStrikeSound } from '../../../sounds/forward-strike.js';
+import { forwardStrike as forwardStrikeSound } from '../../../sounds/index.js';
+import { SoundPriority } from '../../sound-priority.js';
 import { UnitSignal } from '../../../combat/signal.js';
 import { InteractionId } from '../../../combat/hits.js';
 import type { UnitSequence } from '../../unit.js';
@@ -19,7 +20,7 @@ export class ForwardStrike extends Attack {
       yield this.show(poses.StrikeExtended, { hold: 4 });
       this.player.nudge(-RECOIL_SHIFT);
       yield this.show(poses.StrikeRecoil, { hold: 3 });
-      this.player.sound(forwardStrikeSound);
+      this.player.sound(forwardStrikeSound, SoundPriority.blow, 'the strike forward lands');
       this.player.nudge(RECOIL_SHIFT);
       yield this.show(poses.BentForward, { hold: 3 });
       this.player.nudge(-LUNGE_SHIFT);

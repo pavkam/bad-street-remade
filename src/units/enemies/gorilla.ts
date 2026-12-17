@@ -3,7 +3,8 @@ import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { ENTER_FROM_RIGHT_X } from '../../streets/landmarks.js';
 import { Interruption } from '../state.js';
-import { landing } from '../../sounds/landing.js';
+import { landing } from '../../sounds/index.js';
+import { SoundPriority } from '../sound-priority.js';
 import { Impact } from '../../combat/impact.js';
 import { SpawnBehavior } from '../action.js';
 import type { Starts, UnitSequence } from '../unit.js';
@@ -229,7 +230,7 @@ class Gorilla extends Fighter {
     yield this.presentFrame(step(poses.Landing, { shift: -10 }));
     yield this.presentFrame(step(poses.Landing, { ground: true }));
     yield this.presentFrame(step(poses.WalkTall));
-    this.sound(landing);
+    this.sound(landing, SoundPriority.footfall, 'the gorilla lands');
     yield this.presentFrame(step(poses.WalkTall));
     this.requestBlowResponse();
     this.changeSize('previous');
