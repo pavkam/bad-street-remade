@@ -29,9 +29,9 @@ The game has one look, the EGA one (#1151): it draws one 320 × 200 picture of c
 presenter copies them to the Canvas, so a claim is about the colours shown. The recordings from DOS hold the
 original's two graphics modes; only the EGA half is compared with the game.
 
-- **Gameplay tapes**: all 44 tapes of the [coverage matrix](replay-coverage-matrix.md) have an original
-  observation in both original modes (88 recordings, 1,970 intervals of 32 frames, 61,776 gameplay frames in
-  total, 30,888 per profile); the EGA half of each is compared. Pixels, state and random requests of each recording
+- **Gameplay tapes**: all 46 tapes of the [coverage matrix](replay-coverage-matrix.md) have an original
+  observation in both original modes (92 recordings, 2,058 intervals of 32 frames, 64,576 gameplay frames in
+  total, 32,288 per profile); the EGA half of each is compared. Pixels, state and random requests of each recording
   come from the original.
 - **Street camera**: 26 reachable level and checkpoint starts
   ([calibration](../../tests/replays/camera.md)).
@@ -122,19 +122,20 @@ ending, input-only clear, plus one row per tape with provenance) is the generate
 matrix differs from the registry or a tape is registered without a row, so it is the authority; this page
 only groups the classes.
 
-| Class                                         | Tapes                                                                                                                      | Recorded by                                                                                                                    |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Opening fights, 150 frames each               | `opening-1` to `opening-10`                                                                                                | Tag recorder on the original                                                                                                   |
-| Checkpoint death and restart, bomb drop       | `checkpoint-death` (Level 4), `bomb` (Level 7)                                                                             | Tag recorder                                                                                                                   |
-| Menu-started clears                           | `victory` (Level 2), `ending-1`, `ending-3`                                                                                | Tag recorder                                                                                                                   |
-| Checkpoint-started clears                     | `ending-4` to `ending-10` (Levels 6, 8 and 9 mark the spawn schedule finished at a recorded frame in both implementations) | Tag recorder                                                                                                                   |
-| Level 6 karate follow-up and restart          | `karate-followup`                                                                                                          | Tag recorder                                                                                                                   |
-| Input-only clears from the opening            | `clear-4`, `clear-5`, `clear-6`, `clear-7`, `clear-8`, `clear-9` (one life lost), `clear-10`                               | Original, through [`extra.mjs`](../../tools/reference/observations/extra.mjs); keys from a beam search that drove the original |
-| Lost life and continue from the opening       | `death-1`, `-2`, `-3`, `-5`, `-7`, `-8`, `-9`, `-10`                                                                       | Original, through `extra.mjs`; keys from [`death.mjs`](../../tools/reference/route-search/death.mjs)                           |
-| Lost life after a checkpoint, restart from it | `death-4-cp1`, `death-5-cp1`, `death-6-cp1`, `death-10-cp2`                                                                | Original, through `extra.mjs`; clear prefix then released keys                                                                 |
-| Deep death, Levels 8 and 9                    | `death-8-deep` (world column 174, checkpoints 1 and 2 earned), `death-9-deep` (column 236, checkpoints 1 and 2 earned)     | Original, through `extra.mjs`; best failed beam run, then `death.mjs` with `PREFIX_TAPE`                                       |
+| Class                                                | Tapes                                                                                                                      | Recorded by                                                                                                                    |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Opening fights, 150 frames each                      | `opening-1` to `opening-10`                                                                                                | Tag recorder on the original                                                                                                   |
+| Checkpoint death and restart, bomb drop              | `checkpoint-death` (Level 4), `bomb` (Level 7)                                                                             | Tag recorder                                                                                                                   |
+| Menu-started clears                                  | `victory` (Level 2), `ending-1`, `ending-3`                                                                                | Tag recorder                                                                                                                   |
+| Checkpoint-started clears                            | `ending-4` to `ending-10` (Levels 6, 8 and 9 mark the spawn schedule finished at a recorded frame in both implementations) | Tag recorder                                                                                                                   |
+| Level 6 karate follow-up and restart                 | `karate-followup`                                                                                                          | Tag recorder                                                                                                                   |
+| Input-only clears from the opening                   | `clear-4`, `clear-5`, `clear-6`, `clear-7`, `clear-8`, `clear-9` (one life lost), `clear-10`                               | Original, through [`extra.mjs`](../../tools/reference/observations/extra.mjs); keys from a beam search that drove the original |
+| Lost life and continue from the opening              | `death-1`, `-2`, `-3`, `-5`, `-7`, `-8`, `-9`, `-10`                                                                       | Original, through `extra.mjs`; keys from [`death.mjs`](../../tools/reference/route-search/death.mjs)                           |
+| Lost life after a checkpoint, restart from it        | `death-4-cp1`, `death-5-cp1`, `death-6-cp1`, `death-10-cp2`                                                                | Original, through `extra.mjs`; clear prefix then released keys                                                                 |
+| Entered at restart point 1, no input, Levels 8 and 9 | `death-8-cp1-entry`, `death-9-cp1-entry` (the stretch plays, a life is lost, the street restarts there)                    | Original, through `extra.mjs`; entry state of a checkpoint save, no keys                                                       |
+| Deep death, Levels 8 and 9                           | `death-8-deep` (world column 174, checkpoints 1 and 2 earned), `death-9-deep` (column 236, checkpoints 1 and 2 earned)     | Original, through `extra.mjs`; best failed beam run, then `death.mjs` with `PREFIX_TAPE`                                       |
 
-23 tapes come from the tag, 21 were recorded later by tooling in this repository: pixels, state and random requests on the unmodified original, clock, presentations and speaker requests from the tag's controller (see below)
+23 tapes come from the tag, 23 were recorded later by tooling in this repository: pixels, state and random requests on the unmodified original, clock, presentations and speaker requests from the tag's controller (see below)
 ([observation format](../../tools/reference/observations/README.md)). Existing records were never
 rewritten: the later tapes only added keys to `observations.json` and `random.json`.
 Checkpoint transitions that tag tapes already pass are asserted as landmarks in
