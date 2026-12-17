@@ -217,6 +217,11 @@ const PINS = [
     '../../tests/pins/session-residue/session-residue-scenarios.mjs',
     'sessionResidueScenarios',
   ],
+  [
+    'session-rules',
+    '../../tests/pins/session-rules/session-rules-scenarios.mjs',
+    'sessionRuleScenarios',
+  ],
 ];
 
 // Each pin plays in a process of its own, as its test does: some pins still import adapters that change

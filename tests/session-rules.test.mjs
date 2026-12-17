@@ -3,20 +3,19 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { sessionRuleScenarios } from './pins/session-rules/session-rules-scenarios.mjs';
 
-// Captured from the unmodified session code before score, clock and lifecycle values were
-// given domain types. The expectations name outcomes, not storage, so they must not change
-// with the representation; only tests/session-probe.mjs knows how values are stored.
+// The baseline (tools/baseline/write-baseline.mjs) of the session's rules: awards, the time bonus, the
+// stage clock, the hand-over between players and a stage's end.
 const before = JSON.parse(
   readFileSync(new URL('./fixtures/session-rules.json', import.meta.url), 'utf8'),
 );
-const actual = await sessionRuleScenarios();
+const actual = JSON.parse(JSON.stringify(await sessionRuleScenarios()));
 
 for (const name of Object.keys(before)) {
-  test(`session rules: ${name} are unchanged`, () => {
+  test(`session rules: ${name} keep their baseline`, () => {
     assert.deepEqual(actual[name], before[name]);
   });
 }
 
-test('session rules: every scenario is pinned', () => {
+test('session rules: every scenario is in the baseline', () => {
   assert.deepEqual(Object.keys(actual), Object.keys(before));
 });
