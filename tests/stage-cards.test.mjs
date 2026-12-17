@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { compared, drawsOf } from './replays/frame-record.mjs';
+import { baselineOf, compared, drawsOf } from './replays/frame-record.mjs';
 import { stageCardCases } from './replays/stage-card-cases.mjs';
 import { replayStageCards } from './replays/stage-cards.mjs';
-import { RECORDED_HALF } from './graphics.mjs';
 
 // The original's recording of each case (node tools/reference/record-frames.mjs <archive> stage-cards) holds,
 // from the first render of the game on, digests of 32 renders (pictures and cells) and the screens that
@@ -16,9 +15,9 @@ const fixture = JSON.parse(
 
 for (const spec of stageCardCases) {
   test(`stage cards ${spec.id} are the original's`, async () => {
-    const original = fixture[`${spec.id}/${RECORDED_HALF}`];
+    const original = fixture[spec.id];
     const played = await replayStageCards(spec, drawsOf(original.random));
 
-    assert.deepEqual(compared(played), compared(original));
+    assert.deepEqual(compared(played), baselineOf(original));
   });
 }
