@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { openArchive, surface } from '../../tools/artwork/original-street.mjs';
 import { StreetStrips, verifyStreetArtwork } from '../../tools/artwork/street-strips.mjs';
-import { originalPixels } from '../../tools/reference/observations/projection.mjs';
+import { originalPixels } from './projection.mjs';
 import { writeOriginalEntry } from './original-entry.mjs';
 import {
   cameraInput,

@@ -338,4 +338,4 @@ A street lets the enemy in with `yield scene.spawn(stomper.cast, 'Stomper', { fr
 - Keep a move's progress in its own variables: a move that was set aside carries on with them.
 - Chance comes from `this.chance(percent)`, never from `Math.random`. Moving a draw or a sound to another moment changes the recorded plays of a shipped enemy.
 - Link actors with `takePartner`, never by writing `linked`.
-- A change to a shipped enemy needs `npm run verify:reference`.
+- A change to a shipped enemy must keep every gameplay tape on its baseline (`npm run check:rules`).
