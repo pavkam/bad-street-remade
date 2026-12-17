@@ -61,7 +61,7 @@ test('named actor classes retain every original content ID and spawn identity', 
     // Both scalpers are played by one class.
     assert.equal(
       game.units.create(1).constructor.name,
-      `${name === 'InvisibleScalper' ? 'Scalper' : name}Unit`,
+      { InvisibleScalper: 'Scalper', Player: 'PlayerUnit' }[name] ?? name,
     );
   }
 

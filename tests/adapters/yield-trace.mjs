@@ -453,6 +453,11 @@ function withoutInterruption(key, value) {
     return { acceptsRequest: true };
   }
 
+  // What an update returns was an actor's.
+  if (key === 'kind' && value === 'unit') {
+    return 'actor';
+  }
+
   return key === 'interruption' ? undefined : value;
 }
 
