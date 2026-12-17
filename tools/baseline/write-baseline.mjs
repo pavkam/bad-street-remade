@@ -1,8 +1,12 @@
-// Writes tests/replays/baseline.json: for every tape, the game's own state every 32 frames, with the clock
+// Writes the game's baselines. tests/replays/baseline.json: for every tape, the game's own state every 32 frames, with the clock
 // and the speaker requests, and the sound frame by frame, as the game plays it now. The baseline first came
 // from a run that matched the DOS recordings on every tape (commit f1d06093). It is written again only for an
 // approved change of play, in a commit of its own whose diff shows what moved; without --replace it refuses
 // to write over the file.
+// The same holds for the screens' baselines it writes after it: the menu, game over, stage cards and count,
+// two players, name entry, attract demo, session carry-over, actor play and keyboard fixtures in
+// tests/fixtures/, and the camera routes in tests/replays/camera-baseline.json. Their inputs (draws, keys,
+// route lengths) stay; their outputs come from the game. They began as the original's recordings.
 //   node tools/baseline/write-baseline.mjs [--replace]
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,6 +17,25 @@ const karate = JSON.parse(
   readFileSync(new URL('../../tests/fixtures/karate-followup.json', import.meta.url), 'utf8'),
 );
 import { soundWatcher } from '../../tests/replays/sound-frames.mjs';
+import { compared, drawsOf } from '../../tests/replays/frame-record.mjs';
+import { menuCases } from '../../tests/replays/menu-cases.mjs';
+import { replayMenu } from '../../tests/replays/menu.mjs';
+import { gameOverCases } from '../../tests/replays/table-cases.mjs';
+import { replayGameOver } from '../../tests/replays/game-over.mjs';
+import { stageCardCases } from '../../tests/replays/stage-card-cases.mjs';
+import { replayStageCards } from '../../tests/replays/stage-cards.mjs';
+import { stageCountCases } from '../../tests/replays/stage-count-cases.mjs';
+import { replayStageCount } from '../../tests/replays/stage-count.mjs';
+import { twoPlayerCases } from '../../tests/replays/two-player-cases.mjs';
+import { replayTwoPlayers } from '../../tests/replays/two-players.mjs';
+import { nameCases } from '../../tests/replays/name-cases.mjs';
+import { replayNameEntry } from '../../tests/replays/name-entry.mjs';
+import { playCarryover } from '../../tests/replays/session-carryover.mjs';
+import { captureActorPlay } from '../../tests/pins/actor-play/actor-play-capture.mjs';
+import { playKeyboard } from '../../tests/replays/keyboard.mjs';
+import { playDemo } from '../../tests/replays/attract-demo.mjs';
+import { cameraInput } from '../../tests/replays/camera-route.mjs';
+import { verifyCameraRoute } from '../../tests/replays/camera.mjs';
 
 const BASELINE = new URL('../../tests/replays/baseline.json', import.meta.url);
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
@@ -60,3 +83,103 @@ for (const scenario of [...scenarios, karate]) {
 
 writeFileSync(BASELINE, `${JSON.stringify({ version: 1, tapes }, null, 2)}\n`);
 console.log(`${Object.keys(tapes).length} tapes written`);
+
+// The screens' baselines. Each keeps its inputs (draws, keys, lengths) and gets its outputs from the game.
+
+/** The stored entry with every output the game played put in its place, in the stored order. */
+function refreshed(stored, played, id) {
+  const outputs = Object.keys(stored).filter((key) => !INPUTS.has(key));
+
+  for (const key of outputs) {
+    assert.ok(key in played, `${id}: the game gives no ${key}`);
+  }
+
+  return Object.fromEntries(
+    Object.entries(stored).map(([key, value]) => [key, INPUTS.has(key) ? value : played[key]]),
+  );
+}
+
+const INPUTS = new Set(['random', 'draws', 'level', 'checkpoint']);
+
+async function rewrite(name, play) {
+  const url = new URL(`../../tests/fixtures/${name}.json`, import.meta.url);
+  const stored = JSON.parse(readFileSync(url, 'utf8'));
+  const entries = {};
+
+  for (const [id, entry] of Object.entries(stored)) {
+    entries[id] = refreshed(entry, await play(id, entry), `${name} ${id}`);
+  }
+
+  writeFileSync(url, `${JSON.stringify(entries, null, 2)}\n`);
+  console.log(name, Object.keys(entries).length);
+}
+
+/** A run recorded as the frame tests compare it, with what else the case keeps. */
+const framed = (played) => ({ ...played, ...compared(played) });
+const byId = (cases) => (id) => cases.find((spec) => spec.id === id);
+
+for (const [name, cases, replayCase] of [
+  ['menu', menuCases, replayMenu],
+  ['game-over', gameOverCases, replayGameOver],
+  ['stage-cards', stageCardCases, replayStageCards],
+  ['stage-count', stageCountCases, replayStageCount],
+  ['two-players', twoPlayerCases, replayTwoPlayers],
+]) {
+  await rewrite(name, async (id, entry) =>
+    framed(await replayCase(byId(cases)(id), drawsOf(entry.random))),
+  );
+}
+
+await rewrite('name-entry', async (id, entry) =>
+  framed(await replayNameEntry(byId(nameCases)(id), entry.random)),
+);
+await rewrite('attract-demo', (cause) => playDemo(cause));
+
+// One case each: the whole file is the entry.
+for (const [name, play] of [
+  ['session-carryover', async () => framed(await playCarryover())],
+  ['actor-play', captureActorPlay],
+]) {
+  const url = new URL(`../../tests/fixtures/${name}.json`, import.meta.url);
+  const stored = JSON.parse(readFileSync(url, 'utf8'));
+
+  writeFileSync(url, `${JSON.stringify(refreshed(stored, await play(), name), null, 2)}\n`);
+  console.log(name);
+}
+
+{
+  // A press no page can produce (the test leaves it out) keeps its stored answer.
+  const url = new URL('../../tests/fixtures/keyboard.json', import.meta.url);
+  const stored = JSON.parse(readFileSync(url, 'utf8'));
+  const answers = playKeyboard();
+
+  assert.equal(answers.length, stored.length);
+  writeFileSync(
+    url,
+    `${JSON.stringify(
+      answers.map((answer, index) => answer ?? stored[index]),
+      null,
+      2,
+    )}\n`,
+  );
+  console.log('keyboard', answers.length);
+}
+
+{
+  const url = new URL('../../tests/replays/camera-baseline.json', import.meta.url);
+  const stored = JSON.parse(readFileSync(url, 'utf8'));
+  const routes = [];
+
+  for (const route of stored.routes) {
+    routes.push(
+      refreshed(
+        route,
+        await verifyCameraRoute(route, cameraInput, { check: false }),
+        `camera ${route.level}/${route.checkpoint}`,
+      ),
+    );
+  }
+
+  writeFileSync(url, `${JSON.stringify({ ...stored, routes }, null, 2)}\n`);
+  console.log('camera', routes.length);
+}

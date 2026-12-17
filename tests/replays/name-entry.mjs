@@ -63,7 +63,7 @@ function tableOf({ highScores }) {
 }
 
 /**
- * Plays one case of name-cases.mjs on the game, as name-entry.mjs of tools/reference/observations
+ * Plays one case of name-cases.mjs on the game, as name-entry.mjs of the dos-verification-v1 tag
  * plays it on the original: every presented picture from the seed on is recorded (the same record
  * the original's gives). Returns that record.
  */
