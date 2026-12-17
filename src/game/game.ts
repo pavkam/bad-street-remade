@@ -2,7 +2,11 @@ import { Playfield } from '../streets/playfield/playfield.js';
 import { CombatEngine } from '../combat/engine.js';
 import type { FlowStep, GameBoundary, GameEnvironment, GameOptions } from './index.js';
 import { GameExit } from './game-exit.js';
-import { LEAVE_KEY, MUSIC_KEY, SOUND_KEY } from './keys.js';
+import { FramePacer } from './frame-pacer.js';
+import { KeyReader } from './key-reader.js';
+import { LEAVE_KEY } from './keys.js';
+import { SessionMaker } from './session-maker.js';
+import { SoundTimer } from './sound-timer.js';
 import { type RandomInteger, randomInteger } from '../utils.js';
 import { Screen } from '../rendering/screen.js';
 import type { GameArtwork } from '../rendering/artwork.js';
@@ -25,25 +29,18 @@ import { NO_OUTPUT } from '../audio/no-output.js';
 import { Synthesizer } from '../audio/synthesizer.js';
 import { INITIAL_POSE } from '../units/player/poses.js';
 import type { Slots } from '../streets/playfield/slots.js';
-import { SoundPriority } from '../units/sound-priority.js';
-import { extraLife, impact, streetTheme } from '../sounds/index.js';
+import { impact, streetTheme } from '../sounds/index.js';
 import { Camera, SHAKE_ROWS } from '../rendering/camera.js';
 import { StreetShake } from '../streets/shake.js';
 import { Hud } from '../hud/hud.js';
 import { SpriteLayer } from '../rendering/sprites.js';
-import type { Session, SessionOptions } from '../session/index.js';
+import type { Session } from '../session/index.js';
 import { DemoPlayer } from '../session/demo-player.js';
-import { DemoSession } from '../session/demo-session.js';
-import { OnePlayerSession } from '../session/one-player-session.js';
-import { TwoPlayerSession } from '../session/two-player-session.js';
 import { Demo } from '../lobby/demo.js';
 import { HighScoreScreen, HighScoreTable } from '../lobby/high-scores.js';
 import { SHIPPED_STREETS } from '../streets/shipped-streets.js';
 import { StagePlay } from '../streets/stage-play.js';
 import { Lobby } from '../lobby/lobby.js';
-
-/** The street a game starts on unless the menu says otherwise, and the one the demo plays. */
-const FIRST_STREET = 1;
 
 /**
  * The game: its parts (the session, the units and their slots, the street, the screen with its HUD
@@ -98,11 +95,11 @@ export class Game {
   readonly highScoreScreen: HighScoreScreen;
   /** The game's pictures; a game built without them plays but cannot draw. */
   private readonly artwork: GameArtwork | undefined;
-  private soundTicks = 0;
-  private soundTimerActive = false;
+  private readonly soundTimer: SoundTimer;
+  private readonly pacer = new FramePacer(() => this.host.clock);
+  private readonly keys: KeyReader;
+  private readonly sessions: SessionMaker;
   private stopped = false;
-  /** The tick the next frame is due on. */
-  private nextFrameTick = 1;
 
   constructor(
     options: GameOptions = {},
@@ -139,7 +136,10 @@ export class Game {
     // The session's own parts: each takes only what it uses, built in dependency order.
     this.audio = new Synthesizer(environment?.speaker ?? NO_OUTPUT);
     this.audio.enqueue(streetTheme);
+    this.soundTimer = new SoundTimer(this.audio, () => this.host.clock);
+    this.keys = new KeyReader(this.keyboard, this.audio);
     this.demoPlayer = new DemoPlayer(this.randomInteger);
+    this.sessions = new SessionMaker(this.audio, this.demoPlayer);
     this.current = this.newDemo();
     this.purse = new PurseBonus(() => this.session.turn);
     const currentStreet = (): Street => this.street;
@@ -246,30 +246,14 @@ export class Game {
     return streetById(this.streets, this.session.active.streetId);
   }
 
-  /** A new game of so many players, who start on this street. */
-  newGame(players: 1 | 2, streetId = FIRST_STREET): Session {
-    const options = this.sessionOptions(streetId);
-
-    return players === 1 ? new OnePlayerSession(options) : new TwoPlayerSession(options);
+  /** A new game of so many players, who start on this street (the first, unless the menu says otherwise). */
+  newGame(players: 1 | 2, streetId?: number): Session {
+    return this.sessions.newGame(players, streetId);
   }
 
   /** A new demo. */
   newDemo(): Session {
-    return new DemoSession(this.sessionOptions(FIRST_STREET), this.demoPlayer);
-  }
-
-  private sessionOptions(streetId: number): SessionOptions {
-    return {
-      rules: GameParameters.session,
-      streetId,
-      onExtraLife: () => {
-        // It plays over any sound but itself: a second life while it plays does not start it again.
-        if (this.audio.playing !== extraLife) {
-          this.audio.playMusic();
-          this.audio.play(extraLife, SoundPriority.award, 'the player earns a life');
-        }
-      },
-    };
+    return this.sessions.newDemo();
   }
 
   /**
@@ -320,53 +304,30 @@ export class Game {
 
   /** Plays the sound up to the clock's tick. */
   serviceSoundTimer(): void {
-    const tick = this.host.clock.readTick();
-
-    if (!this.soundTimerActive || this.stopped) {
-      this.soundTicks = tick;
-
-      return;
-    }
-
-    while (this.soundTicks < tick) {
-      this.soundTicks++;
-      this.audio.tick();
-    }
+    this.soundTimer.service();
   }
 
-  /** The last key pressed since the previous poll, if any. The sound and music keys work even when another key followed. */
+  /** The last key pressed since the previous poll, if any. */
   pollKey(): string | undefined {
     this.serviceSoundTimer();
-    let last: string | undefined;
-
-    for (let key = this.keyboard.nextKey(); key !== undefined; key = this.keyboard.nextKey()) {
-      this.switchSound(key);
-      last = key;
-    }
+    const key = this.keys.takeLast();
 
     if (this.stopped) {
       throw new GameExit();
     }
 
-    return last;
-  }
-
-  /** The sound key and the music key switch theirs off and on. */
-  private switchSound(key: string): void {
-    if (key === SOUND_KEY) {
-      this.audio.toggleSound();
-    } else if (key === MUSIC_KEY) {
-      this.audio.toggleMusic();
-    }
+    return key;
   }
 
   /** Whether the attack button is held. */
   readFire(): boolean {
-    return this.keyboard.heldButtons().has('attack');
+    return this.keys.attackHeld();
   }
 
+  /** Ends the game: it is silent at once, and its loop leaves at its next poll or frame. */
   stop(): void {
     this.stopped = true;
+    this.soundTimer.stop();
     this.audio.silence();
   }
 
@@ -400,7 +361,7 @@ export class Game {
 
     screen.draw();
 
-    await this.waitUntilFrameIsDue();
+    await this.pacer.waitUntilFrameIsDue();
     this.session.passClockFrame();
     this.serviceSoundTimer();
     this.host.present(screen.picture);
@@ -409,25 +370,7 @@ export class Game {
 
   /** Waits for the clock's next tick. */
   async waitTick(): Promise<void> {
-    const { clock } = this.host;
-
-    await clock.waitForNextTick(clock.readTick());
-  }
-
-  /**
-   * Every rule of the game counts frames, so this sets its speed: one frame a tick. A frame that is late
-   * is not waited for, so the game catches up; far behind (a paused tab), it goes on from where it is.
-   */
-  private async waitUntilFrameIsDue(): Promise<void> {
-    const tick = this.host.clock.readTick();
-
-    if (tick < this.nextFrameTick) {
-      await this.waitTick();
-    } else if (tick - this.nextFrameTick >= GameParameters.clock.maxFramesBehind) {
-      this.nextFrameTick = tick;
-    }
-
-    this.nextFrameTick++;
+    await this.pacer.waitTick();
   }
 
   /** Draws this many frames, polling before each for the key that leaves; 'to-menu' when it was pressed. */
@@ -445,8 +388,7 @@ export class Game {
 
   /** From here on the music and the cues follow the clock. */
   startSoundTimer(): void {
-    this.soundTicks = this.host.clock.readTick();
-    this.soundTimerActive = true;
+    this.soundTimer.start();
   }
 
   /** The opening, then for as long as the page wants it: the lobby, and what was chosen there. */
