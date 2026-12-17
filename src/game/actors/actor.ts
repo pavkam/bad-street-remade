@@ -70,9 +70,7 @@ const DRAW_VALUES_PER_PERCENT = 2;
 
 /**
  * How far a partner's bearing point lies from its projected x: this many world units ahead
- * when facing right and as many behind when facing left. The original reads it from a table of two
- * bytes indexed by the partner's facing (1000:4ad5 of the facing routine, 4a08 to 4a64): +33
- * and -33 scene columns, which are 66 world units.
+ * when facing right and as many behind when facing left: 33 scene columns, which are 66 world units.
  */
 const PARTNER_BEARING_COLUMNS = 33;
 const PARTNER_BEARING_UNITS = PARTNER_BEARING_COLUMNS * UNITS_PER_COLUMN;
@@ -546,8 +544,8 @@ export abstract class Actor extends ActorEngine {
   }
 
   /**
-   * Which side the player is struck from. The original compares the two position bytes plainly here
-   * (routine 502f) and from the split for the facing (4a3f to 4a64, `isLeftOf`), so the two rules
+   * Which side the player is struck from. The original compares the two positions plainly here
+   * and from the split for the facing (`isLeftOf`), so the two rules
    * differ when one of the two stands in the off-screen stretch, on either side of the split
    * (`OFFSCREEN_SPLIT_X`). Both stay as they are; `tests/side-rules.test.mjs` pins the case.
    */

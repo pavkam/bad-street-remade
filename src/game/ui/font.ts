@@ -88,8 +88,7 @@ const ASCII_TILE_OFFSET = 47;
  * Whether a typed character is one the high-score name entry accepts: every code from `'0'` through
  * `'Z'`, so also the seven punctuation codes `:` `;` `<` `=` `>` `?` `@` between `'9'` and `'A'`,
  * which draw the tiles those codes alias (the bar pieces and the `?` glyph, see `characterTile`).
- * Provenance: the original takes a key when its code minus 47 is from 1 to 43 (routine 0000:261f,
- * `HighScores.collectHighScoreName` at `dos-verification-v1`), with no test for letters or digits alone.
+ * As in the original, which tests the code's range only, not for letters or digits alone.
  */
 export function isTypedNameCharacter(character: string): boolean {
   return character.length === 1 && character >= '0' && character <= 'Z';

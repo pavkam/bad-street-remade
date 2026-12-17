@@ -142,7 +142,7 @@ export class Geometry {
       reach.far,
     );
     const hurtExtent = this.hurtExtentOf(target);
-    // Plain, as the original's reach test (routine 351d) and not from the split as the facing is
+    // Plain, as the original's reach test, and not from the split as the facing is
     // (`isLeftOf`; see `setPlayerAttackerHeading`).
     const edge = target.seen.projectedX < slot.seen.projectedX ? hurtExtent.high : hurtExtent.low;
 
