@@ -20,7 +20,7 @@ export const tenthStreet = new Street({
   enemyReach: 64,
   fastMomentum: true,
   strikes: { family: 'jumpKick', sweep: false },
-  panorama: 'poster-walls',
+  panorama: 'dusk-poster-walls',
   checkpoints: [
     {
       *play(scene) {
@@ -62,7 +62,7 @@ export const tenthStreet = new Street({
     },
     {
       at: 56.65,
-      panorama: 'poster-walls-final-encounter',
+      panorama: 'dusk-poster-walls-final-encounter',
       timePenaltySeconds: 40,
       // The last gate holds ten columns early.
       gate: 95.71,

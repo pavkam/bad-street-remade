@@ -23,10 +23,12 @@ function composedPixels(picture) {
 }
 
 for (const checkpoint of [0, 1]) {
-  test(`streets 1 and 6 share the authored panorama at entry ${checkpoint}`, () => {
+  test(`street 6 shows a dusk repaint of street 1's picture, the same size, at entry ${checkpoint}`, () => {
     const picture = getPanorama('grey-stoops', checkpoint);
+    const dusk = getPanorama('dusk-grey-stoops', checkpoint);
 
-    assert.equal(getPanorama(SHIPPED_STREETS[5].panorama, checkpoint), picture);
+    assert.equal(SHIPPED_STREETS[5].panorama, 'dusk-grey-stoops');
+    assert.deepEqual([dusk.width, dusk.height], [picture.width, picture.height]);
     assert.deepEqual([picture.width, picture.height], [928, 168]);
   });
 }

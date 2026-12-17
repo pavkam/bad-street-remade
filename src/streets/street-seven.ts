@@ -24,7 +24,7 @@ export const seventhStreet = new Street({
   enemyReach: 64,
   fastMomentum: true,
   strikes: { family: 'repeated', sweep: false },
-  panorama: 'brick-rowhouses',
+  panorama: 'dusk-brick-rowhouses',
   checkpoints: [
     {
       *play(scene) {
