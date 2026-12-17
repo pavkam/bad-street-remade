@@ -4,7 +4,8 @@
 // is up. Its pictures are copies of shipped ones under new names (examples/lurker/pictures). The
 // street it appears in is street.ts; page.ts plays both in a page of their own.
 import { type ActionSelection, SpawnBehavior } from 'badstr/units/action.js';
-import { Impact } from 'badstr/combat/impact.js';
+import { hit } from 'badstr/combat/hit.js';
+import { Impact } from 'badstr/units/impact.js';
 import type { Starts, UnitSequence } from 'badstr/units/unit.js';
 import { UnitSize } from 'badstr/units/unit-size.js';
 import { Fighter } from 'badstr/units/enemies/fighter.js';
@@ -52,16 +53,16 @@ const pebble = companion({
   name: 'pebble',
   attributes: { size: UnitSize.Prop, health: 1 },
   poses: { Flying: { anchor: 10, hurt: PEBBLE_BODY }, Tumbling: { anchor: 10, hurt: PEBBLE_BODY } },
-  hits: { pebble: { impact: Impact.Combination, height: 20, near: 0, far: 20, damage: 1 } },
-  unit: ({ poses, hits }) => {
+  unit: ({ poses }) => {
+    const pebbleHit = hit(Impact.Combination, { height: 20, near: 0, far: 20, damage: 1 });
     const moves = {
       pebble: {
         flight: step(poses.Flying, { speed: 10 }),
-        hit: { ...hits.pebble, contactAhead: null },
+        hit: pebbleHit,
       },
       tumblingPebble: {
         flight: step(poses.Tumbling, { speed: 10 }),
-        hit: { ...hits.pebble, contactAhead: null },
+        hit: pebbleHit,
       },
     };
 
@@ -98,10 +99,9 @@ export const lurker = enemy({
   },
   attributes: { timeoutFrames: 320 },
   enters: { right: {} },
-  hits: { pounce: { impact: Impact.Knockdown, height: 40, near: 10, far: 60, damage: 2 } },
   companions: [pebble],
 
-  unit: ({ poses, hits }) => {
+  unit: ({ poses }) => {
     const moves = {
       crawl: {
         stride: [
@@ -136,6 +136,8 @@ export const lurker = enemy({
     };
 
     class Lurker extends Fighter {
+      static readonly hit = hit(Impact.Knockdown, { height: 40, near: 10, far: 60, damage: 2 });
+
       private blowsTaken = 0;
 
       protected override readonly starts: Starts = {
@@ -197,7 +199,7 @@ export const lurker = enemy({
         // With the priority of a jump: it does not cut across one, nor one across it.
         this.sound(pounceSound, SoundPriority.jump, 'the lurker pounces');
         yield* this.presentFrames(moves.pounce.leap);
-        this.strike(hits.pounce);
+        this.strike(Lurker.hit);
         yield this.presentFrame(moves.pounce.land);
 
         if (this.chance(lurkerTuning.pounceAgainPercent)) {

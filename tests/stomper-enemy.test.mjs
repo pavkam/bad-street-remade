@@ -4,7 +4,7 @@ import { FAMILIES } from '../dist/units/families.js';
 import { stomper, thud } from '../dist/examples/stomper/stomper.js';
 import { promenadeStreet } from '../dist/examples/promenade/street.js';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';
-import { Impact } from '../dist/combat/impact.js';
+import { Impact } from '../dist/units/impact.js';
 import { startStreet } from './adapters/play-stage.mjs';
 
 const STOMPER_KIND = stomper.name;

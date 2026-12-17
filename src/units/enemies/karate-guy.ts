@@ -1,12 +1,12 @@
 import { karateHands } from '../projectiles/karate-hands.js';
 import { UnitKind } from '../kinds.js';
 import { Interruption, partnerOf } from '../state.js';
-import { Impact } from '../../combat/impact.js';
+import { Impact } from '../impact.js';
 import { SpawnBehavior } from '../action.js';
 import type { Starts, UnitSequence } from '../unit.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
-import { hit, InteractionId } from '../../combat/hits.js';
+import { hit } from '../../combat/hit.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { type Pose, poseSheet } from '../shared/pose-sheet.js';
@@ -47,6 +47,11 @@ const ROLL_INSTEAD_PERCENT = 5;
 
 /** Rolls at the player, then stands up and fires two pairs of blasts from his hands. */
 class KarateGuy extends Fighter {
+  static readonly hits = {
+    /** Bumped by his rolling walk. */
+    roll: hit(Impact.Lift, { height: 30, near: 10, far: 40, damage: 2 }),
+  };
+
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
     [SpawnBehavior.Patrol]: () => this.patrol(),
@@ -120,7 +125,7 @@ class KarateGuy extends Fighter {
 
   /** One roll, which bumps whoever is in its way. */
   protected *walk(): UnitSequence {
-    const bump = { definition: InteractionId.Roll, contactAhead: null };
+    const bump = KarateGuy.hits.roll;
 
     this.face('forward');
     yield this.presentFrame(step(poses.RollSide, { hold: 2, speed: 9 }));
@@ -204,9 +209,6 @@ export const karateGuy = enemy({
   },
   poses: sheet,
   enters: { right: {} },
-  hits: {
-    [InteractionId.Roll]: hit(Impact.Lift, { height: 30, near: 10, far: 40, damage: 2 }),
-  },
   companions: [karateHands],
   unit: () => KarateGuy,
 });

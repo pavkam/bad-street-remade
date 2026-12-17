@@ -18,14 +18,15 @@ import { recordedJumpMomentum } from './jump-momentum.mjs';
 
 export { recordedJumpMomentum };
 import { selectorOfCue } from './cue-numbers.mjs';
-import { RECORDED_INTERACTIONS } from './hit-numbers.mjs';
+import { RECORDED_HIT_VALUES } from './hit-numbers.mjs';
+import { recordedHit } from '../shipped-hits.mjs';
 
 /** The number the recordings hold for the spawn an actor came by. */
 export function spawnNumber(spawn) {
   return presetNumber(Object.keys(unitSpawns).find((name) => unitSpawns[name] === spawn));
 }
 
-const ORIGINAL_HITS = RECORDED_INTERACTIONS;
+const ORIGINAL_HITS = RECORDED_HIT_VALUES;
 const LINKED_STATE_BYTES = { released: 0, idle: 1, active: 254, selected: 255 };
 const LINKED_STATE_NAMES = { 0: 'released', 1: 'idle', 254: 'active', 255: 'selected' };
 const BOUNDARY_SIDE_BYTES = { undefined: 0, left: 1, right: 255 };
@@ -41,10 +42,11 @@ function lookup(table, name, what) {
   return table[name];
 }
 
-// Every game builds its own interaction objects from the families, so a struck hit is found by value.
+// Two records of a hit are the same when they reach and do the same, so a struck hit is found by value.
 function recordedHitIndex(hit) {
-  const key = JSON.stringify(hit);
-  const index = ORIGINAL_HITS.findIndex((original) => JSON.stringify(original) === key);
+  const keyOf = (one) => JSON.stringify(recordedHit(one));
+  const key = keyOf(hit);
+  const index = ORIGINAL_HITS.findIndex((original) => keyOf(original) === key);
 
   if (index < 0) {
     throw new RangeError("The hit is not one of the built-in families' hits");

@@ -1,10 +1,8 @@
 import type { Picture } from '../rendering/index.js';
 import { UnitKind } from './kinds.js';
-import { RULE_GRID_UNITS } from './world.js';
 import { SIZE_MEASURES } from './unit-size.js';
 import { Fighter } from './enemies/fighter.js';
 import type { Pose } from './shared/pose-sheet.js';
-import type { InteractionId } from '../combat/hits.js';
 import { type FamilyKind, spriteFiles, type UnitFamily, unitPoses } from './families.js';
 import { sheetsOf, type UnitSheets } from './cast.js';
 
@@ -35,15 +33,14 @@ function checkFighterRoles(kind: UnitKind, { unit, sheet }: FamilyKind, sheets: 
 
 /**
  * Rejects a set of families that cannot be told apart at run time, with a message naming what
- * clashes: a kind, a spawn or a hit claimed twice.
+ * clashes: a kind or a spawn claimed twice.
  */
 export function checkFamilies(families: readonly UnitFamily[]): void {
   const sheets = sheetsOf(families);
   const kinds = new Set<UnitKind>();
   const spawnNames = new Set<string>();
-  const hits = new Set<InteractionId>();
 
-  for (const { kinds: own, spawns, hits: ownHits = {}, pictures = {} } of families) {
+  for (const { kinds: own, spawns, pictures = {} } of families) {
     checkPictures(own, pictures);
 
     for (const [kind, entry] of Object.entries(own)) {
@@ -62,25 +59,6 @@ export function checkFamilies(families: readonly UnitFamily[]): void {
       }
 
       spawnNames.add(name);
-    }
-
-    for (const [hit, reach] of Object.entries(ownHits)) {
-      if (hits.has(hit)) {
-        throw new RangeError(`Hit ${hit} is registered by two families`);
-      }
-
-      for (const [edge, units] of [
-        ['near', reach.near],
-        ['far', reach.far],
-      ] as const) {
-        if (units % RULE_GRID_UNITS !== 0) {
-          throw new RangeError(
-            `Hit ${hit}: the ${edge} of its reach is ${String(units)}, but positions move on a grid of ${String(RULE_GRID_UNITS)} units: write an even distance`,
-          );
-        }
-      }
-
-      hits.add(hit);
     }
   }
 }

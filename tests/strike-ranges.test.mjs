@@ -2,22 +2,19 @@ import assert from 'node:assert/strict';
 import { UnitKind } from '../dist/units/kinds.js';
 import { unitPoses } from '../dist/units/families.js';
 import test from 'node:test';
-import { Impact } from '../dist/combat/impact.js';
-import { hit, interactionTable } from '../dist/combat/hits.js';
+import { Impact } from '../dist/units/impact.js';
+import { hit } from '../dist/combat/hit.js';
 import { Game } from '../dist/game/game.js';
 import { approachLands, spanOf, strikeWindow } from './adapters/strike-probe.mjs';
 
 const STAND = unitPoses[UnitKind.Mafioso].poses.WalkUpright;
 
-/** A game whose hit `probe` is `reach`, so the probe measures it on the mafioso's standing pose. */
+/** Where a hit of this reach lands on the mafioso's standing pose. */
 function windowOf(reach) {
-  const game = new Game({ randomInteger: () => 0 });
-
-  game.cast.interactions.probe = interactionTable({
-    probe: hit(Impact.Combination, { ...reach, damage: 1 }),
-  }).probe;
-
-  return strikeWindow('probe', { attackerPose: STAND, targetPose: STAND, game });
+  return strikeWindow(hit(Impact.Combination, { ...reach, damage: 1 }), {
+    attackerPose: STAND,
+    targetPose: STAND,
+  });
 }
 
 test('a strike at one height is the range whose ends meet', () => {
@@ -44,8 +41,7 @@ test('a range of heights lands wherever the point of any height in it lands', ()
 
 test('a range that crosses the wrap of the rows lands wherever either end lands', () => {
   const game = new Game({ randomInteger: () => 0 });
-  const reachOf = (height) =>
-    interactionTable({ 0: hit(Impact.Combination, { height, near: 0, far: 60, damage: 1 }) })[0];
+  const reachOf = (height) => hit(Impact.Combination, { height, near: 0, far: 60, damage: 1 });
   const crossing = reachOf({ top: 40, bottom: -80 });
   const [attacker, target] = game.slots.items;
 
@@ -73,25 +69,18 @@ test('a range that crosses the wrap of the rows lands wherever either end lands'
 
 test('an upside-down range is rejected', () => {
   assert.throws(
-    () =>
-      interactionTable({
-        0: hit(Impact.Combination, { height: { top: 20, bottom: 40 }, near: 0, far: 60 }),
-      }),
-    /top of a height range lies below its bottom/,
+    () => hit(Impact.Combination, { height: { top: 20, bottom: 40 }, near: 0, far: 60 }),
+    /top of the height range of a hit lies below its bottom/,
   );
 });
 
 // Positions move on the rule grid of two world units, so a reach boundary between two grid lines acts
 // like the next grid line to the right (higher x). Facing right that is the next multiple up (15 acts
 // as 16); facing left the distances are measured leftwards, so it is the next multiple down (15 acts
-// as 14).
+// as 14). An author cannot write an odd reach (`hit` refuses it), so the reach is made by hand here.
 test('an odd reach acts like its neighbour to the right: the even one above facing right, below facing left', () => {
   const sweep = (near, far, facing) => {
     const game = new Game({ randomInteger: () => 0 });
-
-    game.cast.interactions.probe = interactionTable({
-      probe: hit(Impact.Combination, { height: 40, near, far, damage: 1 }),
-    }).probe;
     const [attacker, target] = game.slots.items;
 
     for (const entity of [attacker, target]) {
@@ -106,13 +95,7 @@ test('an odd reach acts like its neighbour to the right: the even one above faci
     for (let offset = -160; offset <= 160; offset += 2) {
       target.seen.projectedX = 200 + offset;
 
-      if (
-        game.combat.reach.reachesAcross(
-          game.slots.at(0),
-          game.slots.at(1),
-          game.cast.interactions.probe,
-        )
-      ) {
+      if (game.combat.reach.reachesAcross(game.slots.at(0), game.slots.at(1), { near, far })) {
         across.push(offset);
       }
     }
@@ -136,9 +119,7 @@ test('an odd reach acts like its neighbour to the right: the even one above faci
   }
 
   // An odd height needs no grid: any whole height will do.
-  assert.doesNotThrow(() =>
-    interactionTable({ 0: hit(Impact.Combination, { height: 41, near: 0, far: 60 }) }),
-  );
+  assert.doesNotThrow(() => hit(Impact.Combination, { height: 41, near: 0, far: 60 }));
 });
 
 test('the probe says whether a walker can step over a narrow window', () => {

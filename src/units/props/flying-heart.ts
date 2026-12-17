@@ -4,11 +4,11 @@ import { Interruption } from '../state.js';
 import { extraLife } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
 import type { ActionSelection } from '../action.js';
-import { Impact } from '../../combat/impact.js';
+import { Impact } from '../impact.js';
 import { Unit, type UnitSequence } from '../unit.js';
 import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../../streets/entry.js';
-import { hit, InteractionId } from '../../combat/hits.js';
+import { hit } from '../../combat/hit.js';
 import { UnitKind } from '../kinds.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
@@ -48,6 +48,11 @@ const PICKUP_TURN_HEIGHT = 157;
  * player's health and scores. It is locked from the start, so nothing can hit it, signal it or kill it.
  */
 class FlyingHeart extends Unit {
+  static readonly hits = {
+    /** The player collects it: nothing happens to him but that he has touched it. */
+    touch: hit(Impact.Airborne, { height: 20, near: 0, far: 32 }),
+  };
+
   /** A heart is only ever launched to be collected (the scalper's `SpawnBehavior.Collectable`). */
   override initialBehavior(): ActionSelection {
     return this.select(this.collectableApproach.bind(this), 'spawn:Collectable');
@@ -106,7 +111,7 @@ class FlyingHeart extends Unit {
   }
 
   private touchesPlayer(): boolean {
-    return this.strike({ definition: InteractionId.Pickup, contactAhead: null });
+    return this.strike(FlyingHeart.hits.touch);
   }
 
   /** Whether the unit has dropped below the height at which a thrown pickup turns. */
@@ -125,8 +130,5 @@ export const flyingHeart = unit({
   attributes: { size: UnitSize.Prop },
   poses: sheet,
   enters: { start: { entry: ENTER_AT_OWNER } },
-  hits: {
-    [InteractionId.Pickup]: hit(Impact.Airborne, { height: 20, near: 0, far: 32 }),
-  },
   unit: () => FlyingHeart,
 });

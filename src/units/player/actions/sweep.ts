@@ -1,7 +1,8 @@
 import { knockback } from '../../../sounds/index.js';
 import { SoundPriority } from '../../sound-priority.js';
-import { UnitSignal } from '../../../combat/signal.js';
-import { InteractionId } from '../../../combat/hits.js';
+import { UnitSignal } from '../../signal.js';
+import { hit } from '../../../combat/hit.js';
+import { Impact } from '../../impact.js';
 import { Interruption } from '../../state.js';
 import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
@@ -14,6 +15,8 @@ const SWEEP_SHIFT = 42;
 
 /** Crouches back, slides forward into a low kick, then recovers. */
 export class Sweep extends Attack {
+  static readonly hit = hit(Impact.Upper, { height: 48, near: 46, far: 86, contactAhead: 44 });
+
   override *perform(): UnitSequence {
     this.player.broadcast(UnitSignal.ThrowRelease);
     yield this.show(poses.SweepGuard, { hold: 2 });
@@ -25,7 +28,7 @@ export class Sweep extends Attack {
     yield this.show(poses.SweepTurn, { hold: 2 });
     yield this.show(poses.SideKick);
 
-    if (this.player.strike({ definition: InteractionId.Upper, contactAhead: 44 })) {
+    if (this.player.strike(Sweep.hit)) {
       this.player.sound(knockback, SoundPriority.blow, 'the side kick lands');
     }
 

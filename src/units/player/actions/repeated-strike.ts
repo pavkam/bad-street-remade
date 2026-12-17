@@ -1,4 +1,5 @@
-import { InteractionId } from '../../../combat/hits.js';
+import { hit } from '../../../combat/hit.js';
+import { Impact } from '../../impact.js';
 import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
@@ -10,11 +11,13 @@ const SWING_SHIFT = 18;
 
 /** Strikes once, then swings the target to and fro for as long as the order stands. */
 export class RepeatedStrike extends Attack {
+  static readonly hit = hit(Impact.HeldStrike, { height: 62, near: 50, far: 90, contactAhead: 48 });
+
   override *perform(): UnitSequence {
     this.player.face('forward');
     yield this.show(poses.StrikeExtended);
 
-    if (!this.player.strike({ definition: InteractionId.HeldStrike, contactAhead: 48 })) {
+    if (!this.player.strike(RepeatedStrike.hit)) {
       yield* this.settle();
 
       return;

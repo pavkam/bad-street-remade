@@ -4,7 +4,8 @@ import { ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
 import { FAMILIES, unitPoses } from '../dist/units/families.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact } from '../dist/combat/impact.js';
+import { hit } from '../dist/combat/hit.js';
+import { Impact } from '../dist/units/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Fighter } from '../dist/units/enemies/fighter.js';
 import { standardExit } from '../dist/units/enemies/walks.js';
@@ -20,7 +21,6 @@ import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.
 // docs/authoring-streets.md, registered through the game's options only and played by the game.
 const CHARGER_KIND = 'charger';
 const CHARGER_PRESET = 'charger';
-const CHARGER_HIT = 'charger-lunge';
 const MAFIOSO = rolesOf(FAMILIES)[UnitKind.Mafioso];
 const poses = unitPoses[UnitKind.Mafioso].poses;
 const RUN = [
@@ -31,6 +31,8 @@ const RUN = [
 
 /** Runs at the player on the mafioso's poses and strikes once when close; the timer sends it off. */
 class Charger extends Fighter {
+  static hit = hit(Impact.Combination, { height: 40, near: -20, far: 80, damage: 1 });
+
   starts = { [SpawnBehavior.Default]: () => this.charge() };
 
   *charge() {
@@ -46,7 +48,7 @@ class Charger extends Fighter {
 
   *lunge() {
     yield this.presentFrame(RUN[1]);
-    this.strike({ definition: CHARGER_HIT });
+    this.strike(Charger.hit);
     yield this.presentFrame(RUN[2]);
     yield* standardExit(this);
   }
@@ -63,9 +65,6 @@ const CHARGER = {
     [CHARGER_KIND]: { unit: Charger, size: MAFIOSO.size, sheet: UnitKind.Mafioso },
   },
   spawns: { [CHARGER_PRESET]: CHARGER_SPAWN },
-  hits: {
-    [CHARGER_HIT]: { impact: Impact.Combination, height: 40, near: -20, far: 80, damage: 1 },
-  },
 };
 const charger = { entries: { right: CHARGER_SPAWN } };
 const families = [...FAMILIES, CHARGER];

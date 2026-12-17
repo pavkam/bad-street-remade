@@ -1,5 +1,6 @@
-import { UnitSignal } from '../../../combat/signal.js';
-import { InteractionId } from '../../../combat/hits.js';
+import { UnitSignal } from '../../signal.js';
+import { hit } from '../../../combat/hit.js';
+import { Impact } from '../../impact.js';
 import { SpawnBehavior } from '../../action.js';
 import { UnitKind } from '../../kinds.js';
 import type { UnitSequence } from '../../unit.js';
@@ -10,11 +11,13 @@ const { poses } = sheet;
 
 /** Reaches out and grabs: a miss whiffs, a catch holds and may draw the dog's compliment. */
 export class ForwardThrow extends Attack {
+  static readonly hit = hit(Impact.Knockback, { height: 26, near: 30, far: 80, contactAhead: 44 });
+
   override *perform(): UnitSequence {
     this.player.broadcast(UnitSignal.ThrowRelease);
     yield this.show(poses.ThrowReach);
 
-    if (!this.player.strike({ definition: InteractionId.Knockback, contactAhead: 44 })) {
+    if (!this.player.strike(ForwardThrow.hit)) {
       yield this.show(poses.ThrowExtend, { hold: 3 });
       yield this.show(poses.ThrowReach, { hold: 3 });
       yield this.player.refresh();

@@ -19,7 +19,6 @@ export function strikeWindow(
   hit,
   { attackerPose, targetPose, game = new Game({ randomInteger: () => 0 }) },
 ) {
-  const interaction = game.cast.interactions[hit];
   const attacker = game.slots.items[ATTACKER];
   const target = game.slots.items[TARGET];
 
@@ -37,7 +36,7 @@ export function strikeWindow(
   for (let pixels = -SWEEP_PIXELS; pixels <= SWEEP_PIXELS; pixels++) {
     target.seen.projectedX = projectedFromPixels(100 + pixels);
 
-    if (game.combat.reach.reachesAcross(attacker, target, interaction)) {
+    if (game.combat.reach.reachesAcross(attacker, target, hit)) {
       across.push(pixels * WORLD_UNITS_PER_PIXEL);
     }
   }
@@ -48,7 +47,7 @@ export function strikeWindow(
   for (let rows = -SWEEP_ROWS; rows <= SWEEP_ROWS; rows++) {
     target.seen.groundRow = 128 + rows;
 
-    if (game.combat.reach.reachesInHeight(attacker, target, interaction)) {
+    if (game.combat.reach.reachesInHeight(attacker, target, hit)) {
       up.push(rows);
     }
   }

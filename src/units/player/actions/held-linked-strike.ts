@@ -1,6 +1,7 @@
 import { heldStrike, heldStrikeFinale } from '../../../sounds/index.js';
 import { SoundPriority } from '../../sound-priority.js';
-import { InteractionId } from '../../../combat/hits.js';
+import { hit } from '../../../combat/hit.js';
+import { Impact } from '../../impact.js';
 import { Interruption } from '../../state.js';
 import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
@@ -17,12 +18,14 @@ const AFTER_THROW_SHIFT = -14;
 
 /** Grabs the target, lifts it overhead and throws it; under one too heavy to lift he collapses. */
 export class HeldLinkedStrike extends Attack {
+  static readonly hit = hit(Impact.Transform, { height: 62, near: 50, far: 90, contactAhead: 50 });
+
   override *perform(): UnitSequence {
     this.player.setInterruption(Interruption.ByNothing);
     this.player.nudge(LUNGE_SHIFT);
     yield this.show(poses.StrikeExtended, { stop: true });
 
-    if (this.player.strike({ definition: InteractionId.Transform, contactAhead: 50 })) {
+    if (this.player.strike(HeldLinkedStrike.hit)) {
       yield this.show(poses.StrikeExtended, { hold: 2 });
       this.player.nudge(-RECOIL_SHIFT);
       yield this.show(poses.StrikeRecoil, { hold: 2 });

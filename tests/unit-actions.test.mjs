@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { UnitSignal } from '../dist/combat/signal.js';
-import { Impact } from '../dist/combat/impact.js';
+import { UnitSignal } from '../dist/units/signal.js';
+import { Impact } from '../dist/units/impact.js';
 import { ControlButton, holdButtons } from './adapters/buttons.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { isRunning } from './adapters/engine-views.mjs';

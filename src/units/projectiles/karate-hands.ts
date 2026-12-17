@@ -1,5 +1,5 @@
 import { Projectile } from './projectile.js';
-import { Impact } from '../../combat/impact.js';
+import { Impact } from '../impact.js';
 import { SpawnBehavior } from '../action.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
@@ -9,7 +9,8 @@ import type { Starts, UnitSequence } from '../unit.js';
 import { Interruption } from '../state.js';
 import { step } from '../shared/frames.js';
 import { companion } from '../declaration.js';
-import { hit, InteractionId } from '../../combat/hits.js';
+import type { Hit } from '../../combat/index.js';
+import { hit } from '../../combat/hit.js';
 
 const handsSheet = poseSheet('karate-hands', {
   Diagonal: {
@@ -26,30 +27,35 @@ const handsSheet = poseSheet('karate-hands', {
 
 /** The blast of his hands: it strikes twice where it stands, and is gone when he does something else. */
 class KarateHands extends Projectile {
+  static readonly hits = {
+    /** The first, diagonal blast. */
+    diagonal: hit(Impact.Combination, { height: 32, near: 0, far: 32, damage: 2 }),
+    /** The second, horizontal one. */
+    horizontal: hit(Impact.Combination, { height: 32, near: 0, far: 32, damage: 1 }),
+  };
+
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.firstLinkedImpact(),
     [SpawnBehavior.SecondaryImpact]: () => this.secondLinkedImpact(),
   };
 
   protected *firstLinkedImpact(): UnitSequence {
-    yield* this.blast(handsSheet.poses.Diagonal, InteractionId.DiagonalBlast);
+    yield* this.blast(handsSheet.poses.Diagonal, KarateHands.hits.diagonal);
   }
 
   protected *secondLinkedImpact(): UnitSequence {
-    yield* this.blast(handsSheet.poses.Horizontal, InteractionId.HorizontalBlast);
+    yield* this.blast(handsSheet.poses.Horizontal, KarateHands.hits.horizontal);
   }
 
-  private *blast(pose: Pose, definition: InteractionId): UnitSequence {
-    const hands = { definition, contactAhead: null };
-
+  private *blast(pose: Pose, blast: Hit): UnitSequence {
     this.setInterruption(Interruption.ByNothing);
     this.react('always', () => !this.partnerCommandMatches(), {
       create: () => this.vanish(),
     });
     yield this.presentFrame(step(pose));
-    this.strike(hands);
+    this.strike(blast);
     yield this.presentFrame(step(pose));
-    this.strike(hands);
+    this.strike(blast);
     yield this.remove();
   }
 }
@@ -59,19 +65,5 @@ export const karateHands = companion({
   name: UnitKind.KarateHands,
   attributes: { size: UnitSize.Prop },
   poses: handsSheet,
-  hits: {
-    [InteractionId.DiagonalBlast]: hit(Impact.Combination, {
-      height: 32,
-      near: 0,
-      far: 32,
-      damage: 2,
-    }),
-    [InteractionId.HorizontalBlast]: hit(Impact.Combination, {
-      height: 32,
-      near: 0,
-      far: 32,
-      damage: 1,
-    }),
-  },
   unit: () => KarateHands,
 });

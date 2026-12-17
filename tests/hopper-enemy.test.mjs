@@ -3,7 +3,8 @@ import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { build } from 'esbuild';
-import { Impact } from '../dist/combat/impact.js';
+import { hit } from '../dist/combat/hit.js';
+import { Impact } from '../dist/units/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Fighter } from '../dist/units/enemies/fighter.js';
 import { Projectile } from '../dist/units/projectiles/projectile.js';
@@ -39,7 +40,6 @@ const pictures2x = await readPictureFolder(
 const ids = {
   kinds: { hopper: 'hopper', spark: 'spark' },
   presets: { hopper: 'hopper', spark: 'spark' },
-  hits: { spark: 'spark' },
 };
 // World units: twice the pixels the numbers were first written in.
 const BODY = { near: 8, far: 30, floor: 24, ceiling: 80 };
@@ -111,7 +111,7 @@ function makeHopper(pictures, artScale) {
     },
     spark: {
       flight: step(sparkSheet.poses.Bright, { speed: 14 }),
-      hit: { definition: ids.hits.spark, contactAhead: null },
+      hit: hit(Impact.Combination, { height: 40, near: 0, far: 20, damage: 1 }),
     },
   };
 
@@ -158,9 +158,6 @@ function makeHopper(pictures, artScale) {
     spawns: {
       [ids.presets.hopper]: { role: ids.kinds.hopper, health: 2, entry: ENTER_FROM_RIGHT },
       [ids.presets.spark]: { role: ids.kinds.spark, health: 1, entry: ENTER_AT_OWNER },
-    },
-    hits: {
-      [ids.hits.spark]: { impact: Impact.Combination, height: 40, near: 0, far: 20, damage: 1 },
     },
     pictures,
   };

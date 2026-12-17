@@ -5,7 +5,8 @@ import { Interruption, partnerOf } from '../state.js';
 import type { ActionSelection } from '../action.js';
 import { Unit, type UnitSequence } from '../unit.js';
 import type { ProjectileMove } from './index.js';
-import { InteractionId } from '../../combat/hits.js';
+import { hit } from '../../combat/hit.js';
+import { Impact } from '../impact.js';
 import { step } from '../shared/frames.js';
 
 /** The rows a flying piece falls in one step; each step takes one of them at random, by its place here. */
@@ -78,8 +79,8 @@ export abstract class Projectile extends Unit {
   }
 }
 
-/** How the granny's purse and the invisible projectile fly; each shows its own `thrownFirst` pose. */
+/** How the granny's purse and the invisible projectile fly and strike; each shows its own `thrownFirst` pose. */
 export const STRAIGHT_THROW: ProjectileMove = {
   flight: step('thrownFirst', { speed: 18 }),
-  hit: { definition: InteractionId.ThrownObjectHit, contactAhead: null },
+  hit: hit(Impact.Combination, { height: 32, near: 10, far: 40, damage: 2 }),
 };

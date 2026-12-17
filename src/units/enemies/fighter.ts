@@ -14,7 +14,7 @@ import {
   upperHitReaction,
 } from './reactions/knockback.js';
 import type { ActionPolicy, ActionSelection } from '../action.js';
-import { Impact } from '../../combat/impact.js';
+import { Impact } from '../impact.js';
 import { type HoldState, isLinkedAttackInProgress } from '../../combat/hold.js';
 import { Interruption, partnerOf } from '../state.js';
 import { BoundaryMode, Facing } from '../facing.js';

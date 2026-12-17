@@ -9,9 +9,7 @@ import {
   type EntrySide,
   type UnitSpawn,
 } from '../streets/entry.js';
-import type { Strike } from '../combat/index.js';
 import type { FamilyKind, UnitFamily } from './families.js';
-import type { HitDefinition } from '../combat/hits.js';
 import type { UnitClass } from './unit.js';
 import {
   type FighterPoses,
@@ -32,18 +30,16 @@ interface Entrance extends Partial<Pick<Attributes, 'health' | 'timeoutFrames'>>
   readonly entry?: EntryPosition;
 }
 
-/** What a class is made from: its own pictures and hits, each by the name it was given. */
-interface EnemyParts<Poses extends string, Hits extends string> {
+/** What a class is made from: its own pictures, each by the name it was given. */
+interface EnemyParts<Poses extends string> {
   readonly poses: Readonly<Record<Poses, Pose>>;
-  /** Pass one to `strike`. */
-  readonly hits: Readonly<Record<Hits, Strike>>;
 }
 
 /**
  * What one kind of unit is, stated once. An enemy of a game writes its poses here; a
  * shipped one builds its sheet above its class, which names the poses, and hands it over.
  */
-interface KindDeclaration<Poses extends string, Hits extends string> {
+interface KindDeclaration<Poses extends string> {
   /**
    * What it is called: its kind, the folder of its pictures (`<name>/stand` is the pose `Stand`),
    * and the name of its spawn.
@@ -59,17 +55,15 @@ interface KindDeclaration<Poses extends string, Hits extends string> {
   readonly reactions?: Readonly<Partial<Record<ReactionRole, NoInfer<Poses>>>>;
   /** What most poses have (see `PoseSheetOptions.common`), and the resolution of its pictures. */
   readonly pictureOptions?: Pick<PoseSheetOptions, 'common' | 'artScale'>;
-  readonly hits?: Readonly<Record<Hits, HitDefinition>>;
-  /** Its class, made once its pictures are read. */
-  readonly unit: (parts: EnemyParts<Poses, Hits>) => UnitClass;
+  /** Its class, made once its pictures are read. The class states the hits it strikes with. */
+  readonly unit: (parts: EnemyParts<Poses>) => UnitClass;
 }
 
 /** A unit that enters by itself: from where, with what, and what it brings besides. */
 interface UnitDeclaration<
   Poses extends string,
-  Hits extends string,
   From extends EntrySide | 'start',
-> extends KindDeclaration<Poses, Hits> {
+> extends KindDeclaration<Poses> {
   /** The edges of the street it comes in from; `start` is the place a game puts it (the player). */
   readonly enters: Readonly<Partial<Record<From, Entrance>>>;
   /** The kinds it makes while it fights: the blade it swings, the purse it throws. */
@@ -80,7 +74,7 @@ interface UnitDeclaration<
 export interface Companion {
   readonly name: string;
   readonly spawn: UnitSpawn;
-  build(pictures?: Readonly<Record<string, Picture>>): Built;
+  build(pictures?: Readonly<Record<string, Picture>>): FamilyKind;
 }
 
 /** A unit as the game uses it. */
@@ -94,12 +88,6 @@ export interface DeclaredUnit {
 
 /** An enemy as a street and a game use it. */
 export type DeclaredEnemy = DeclaredUnit;
-
-/** What one kind adds to a family. */
-interface Built {
-  readonly kind: FamilyKind;
-  readonly hits: Readonly<Record<string, HitDefinition>>;
-}
 
 /** Where an enemy comes in from an edge, unless it states its own entry. */
 function entryOf(side: EntrySide | 'start', entrance: Entrance): EntryPosition {
@@ -123,13 +111,12 @@ function isSheet<Poses extends string>(
   return 'folder' in poses && 'reactions' in poses;
 }
 
-/** Makes what one kind adds to a family: its class, its sheet and its hits. */
-function kindOf<Poses extends string, Hits extends string>(
-  declaration: KindDeclaration<Poses, Hits>,
+/** Makes what one kind adds to a family: its class and its sheet. */
+function kindOf<Poses extends string>(
+  declaration: KindDeclaration<Poses>,
   pictures: Readonly<Record<string, Picture>> | undefined,
-): Built {
+): FamilyKind {
   const { name, poses } = declaration;
-  const hitNames = Object.keys(declaration.hits ?? {}) as Hits[];
   const sheet = isSheet(poses)
     ? poses
     : poseSheet(name, poses, declaration.reactions, {
@@ -137,21 +124,12 @@ function kindOf<Poses extends string, Hits extends string>(
         ...declaration.pictureOptions,
         ...(declaration.fighter === undefined ? {} : { fighter: declaration.fighter }),
       });
-  const unitClass = declaration.unit({
-    poses: sheet.poses,
-    hits: Object.fromEntries(
-      hitNames.map((hit) => [hit, { definition: hit }]),
-    ) as unknown as Record<Hits, Strike>,
-  });
 
   return {
-    kind: {
-      unit: unitClass,
-      size: declaration.attributes?.size ?? DEFAULT_ATTRIBUTES.size,
-      attributes: declaration.attributes ?? {},
-      poses: sheet,
-    },
-    hits: declaration.hits ?? {},
+    unit: declaration.unit({ poses: sheet.poses }),
+    size: declaration.attributes?.size ?? DEFAULT_ATTRIBUTES.size,
+    attributes: declaration.attributes ?? {},
+    poses: sheet,
   };
 }
 
@@ -168,8 +146,8 @@ function spawnOf(
 }
 
 /** A kind the enemy makes where its owner stands. It states its size: none of them is an ordinary figure. */
-export function companion<const Poses extends string, const Hits extends string = never>(
-  declaration: KindDeclaration<Poses, Hits> & {
+export function companion<const Poses extends string>(
+  declaration: KindDeclaration<Poses> & {
     readonly attributes: Partial<Attributes> & Pick<Attributes, 'size'>;
     /** Where it appears, where that is not its owner's place. */
     readonly entry?: EntryPosition;
@@ -185,15 +163,15 @@ export function companion<const Poses extends string, const Hits extends string 
 }
 
 /** The enemy of `declaration`: it comes in from an edge of the street. */
-export function enemy<const Poses extends string, const Hits extends string = never>(
-  declaration: UnitDeclaration<Poses, Hits, EntrySide>,
+export function enemy<const Poses extends string>(
+  declaration: UnitDeclaration<Poses, EntrySide>,
 ): DeclaredEnemy {
   return unit(declaration);
 }
 
-/** The unit of `declaration`. A name that is not one of its poses or hits does not compile. */
-export function unit<const Poses extends string, const Hits extends string = never>(
-  declaration: UnitDeclaration<Poses, Hits, EntrySide | 'start'>,
+/** The unit of `declaration`. A name that is not one of its poses does not compile. */
+export function unit<const Poses extends string>(
+  declaration: UnitDeclaration<Poses, EntrySide | 'start'>,
 ): DeclaredUnit {
   const { name, companions = [] } = declaration;
   const entrances = Object.entries(declaration.enters) as [EntrySide | 'start', Entrance][];
@@ -217,20 +195,13 @@ export function unit<const Poses extends string, const Hits extends string = nev
   return {
     name,
     cast,
-    family: (pictures) => {
-      const own = kindOf(declaration, pictures);
-      const rest = companions.map((one) => [one.name, one.build(pictures)] as const);
-      const all = [own, ...rest.map(([, made]) => made)];
-
-      return {
-        kinds: {
-          [name]: own.kind,
-          ...Object.fromEntries(rest.map(([kind, made]) => [kind, made.kind])),
-        },
-        spawns,
-        hits: Object.assign({}, ...all.map(({ hits }) => hits)) as Record<string, HitDefinition>,
-        ...(pictures === undefined ? {} : { pictures }),
-      };
-    },
+    family: (pictures) => ({
+      kinds: {
+        [name]: kindOf(declaration, pictures),
+        ...Object.fromEntries(companions.map((one) => [one.name, one.build(pictures)])),
+      },
+      spawns,
+      ...(pictures === undefined ? {} : { pictures }),
+    }),
   };
 }

@@ -1,6 +1,6 @@
 import type { ActionSelection } from '../action.js';
-import { UnitSignal } from '../../combat/signal.js';
-import { Impact } from '../../combat/impact.js';
+import { UnitSignal } from '../signal.js';
+import { Impact } from '../impact.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
 import { fuseImpact } from '../../sounds/index.js';

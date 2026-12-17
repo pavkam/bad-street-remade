@@ -3,7 +3,8 @@
 import type { UnitSequence } from 'badstr/units/unit.js';
 import { Fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
-import { Impact } from 'badstr/combat/impact.js';
+import { hit } from 'badstr/combat/hit.js';
+import { Impact } from 'badstr/units/impact.js';
 import { step } from 'badstr/units/shared/frames.js';
 import { SoundPriority } from 'badstr/units/sound-priority.js';
 import { Track } from 'badstr/audio/index.js';
@@ -26,15 +27,16 @@ export const stomper = enemy({
   fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' },
   attributes: { health: 2, timeoutFrames: 480 },
   enters: { right: {} },
-  hits: { stomp: { impact: Impact.Combination, height: 40, near: 10, far: 60, damage: 1 } },
 
-  unit: ({ poses, hits }) => {
+  unit: ({ poses }) => {
     const stride = [
       step(poses.Stand, { hold: 3, ground: true, speed: 3 }),
       step(poses.Walk, { hold: 3 }),
     ];
 
     return class Stomper extends Fighter {
+      static readonly hit = hit(Impact.Combination, { height: 40, near: 10, far: 60, damage: 1 });
+
       *begin(): UnitSequence {
         this.face('partner');
         this.react('interruptible', () => this.horizontalPlayerDistance() < STOMP_REACH, {
@@ -50,7 +52,7 @@ export const stomper = enemy({
         yield this.presentFrame(step(poses.Stand, { hold: 6, stop: true }));
         // With the priority of a jump: it does not cut across one, nor one across it.
         this.sound(thud, SoundPriority.jump, 'the stomper stamps');
-        this.strike(hits.stomp);
+        this.strike(Stomper.hit);
         yield this.presentFrame(step(poses.Stomp, { hold: 8 }));
         yield this.refresh();
       }

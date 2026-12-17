@@ -930,3 +930,16 @@ Reader trace: one place read the copy itself, `HighScoreScreen.showTable`, which
 Tests: `tests/high-score-exit.test.mjs` holds both endings, and the journey `name entry: ended by fire` of `tools/gates/compare-journeys.mjs` presents the same pictures as the build before. The capture of `tests/pins/hud-panel/` had scripted `readFire` beside a real `GameInput` that no key reached, a state no game has. It now ends a ranked name with Enter; its fixture is unchanged.
 
 Restore with `git show 0480d51c:src/keyboard.ts` and `git show 0480d51c:src/actors/controls.ts`.
+
+## The player's knockdown hit (`InteractionId.Knockdown`, recorded hit 0)
+
+Removed from `src/units/player/player.ts` when the table of hits went and each hit moved to the action or unit that strikes with it: the player's hit that delivers an `Impact.Knockdown` (height 56, near 48, far 88, no damage). No action of the game strikes with it, so there is no class for it to stand on.
+
+Writers traced:
+
+1. **TypeScript.** At the parent commit `rg "InteractionId.Knockdown" src` finds its definition only; no action under `src/units/player/actions/` and no other unit names it. Its last requesters were the two punches removed with the entry "Player moves kept only for research" above, whose trace shows that no input, table or script of the original selects them.
+2. **`Impact.Knockdown` stays:** the motorcyclist's ride delivers it.
+
+The definition lives on in `tests/adapters/shipped-hits.mjs` (`UNPLAYED_KNOCKDOWN`), so the recorded numbering and the geometry pin keep their entries.
+
+Restore with `git show <parent of the commit adding this entry>:src/units/player/player.ts`.

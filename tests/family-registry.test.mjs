@@ -1,7 +1,8 @@
 import { ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact } from '../dist/combat/impact.js';
+import { hit } from '../dist/combat/hit.js';
+import { Impact } from '../dist/units/impact.js';
 import { UNIT_CLASSES } from './adapters/shipped.mjs';
 import { FAMILIES } from '../dist/units/families.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
@@ -34,14 +35,11 @@ test('a family whose fighters answer with the shared reactions needs their poses
   );
 });
 
-test('a family that brings the next kind, preset and hit is accepted', () => {
+test('a family that brings the next kind and preset is accepted', () => {
   const kind = 'extra';
   const extra = {
     kinds: { [kind]: kindEntry },
     spawns: { extra: spawn(kind) },
-    hits: {
-      spark: { impact: Impact.Combination, height: 40, near: 0, far: 40, damage: 1 },
-    },
   };
 
   assert.doesNotThrow(() => new Game({ randomInteger: () => 0, families: [...FAMILIES, extra] }));
@@ -59,7 +57,7 @@ test('two families that bring the same kind name collide with an error, not sile
   );
 });
 
-test('a kind, a preset or a hit claimed by two families is rejected', () => {
+test('a kind or a preset claimed by two families is rejected', () => {
   const kind = 'extra';
   const own = { kinds: { [kind]: kindEntry }, spawns: { extra: spawn(kind) } };
 
@@ -71,43 +69,16 @@ test('a kind, a preset or a hit claimed by two families is rejected', () => {
     () => checkFamilies([...FAMILIES, own, { kinds: {}, spawns: { extra: spawn(kind) } }]),
     /Spawn extra is registered by two families/,
   );
-  assert.throws(
-    () =>
-      checkFamilies([
-        ...FAMILIES,
-        {
-          ...own,
-          hits: {
-            knockdown: { impact: Impact.Combination, height: 0, near: 0, far: 2, damage: 1 },
-          },
-        },
-      ]),
-    /Hit knockdown is registered by two families/,
-  );
 });
 
 test('a hit that costs no health states no damage, and a reach off the grid is refused', () => {
-  const kind = 'extra';
-  const family = (hit) => ({
-    kinds: { [kind]: kindEntry },
-    spawns: { extra: spawn(kind) },
-    hits: { spark: hit },
-  });
-
-  assert.doesNotThrow(
-    () =>
-      new Game(() => 0, {
-        families: [...FAMILIES, family({ impact: Impact.Low, height: 40, near: 0, far: 40 })],
-      }),
+  assert.equal(hit(Impact.Low, { height: 40, near: 0, far: 40 }).damage, 0);
+  assert.throws(
+    () => hit(Impact.Low, { height: 40, near: 0, far: 41 }),
+    /the reach of a hit is 41.*write an even distance/,
   );
   assert.throws(
-    () =>
-      checkFamilies([...FAMILIES, family({ impact: Impact.Low, height: 40, near: 0, far: 41 })]),
-    /the far of its reach is 41.*write an even distance/,
-  );
-  assert.throws(
-    () =>
-      checkFamilies([...FAMILIES, family({ impact: Impact.Low, height: 40, near: -5, far: 40 })]),
-    /the near of its reach is -5/,
+    () => hit(Impact.Low, { height: 40, near: -5, far: 40 }),
+    /The near of the reach of a hit is -5/,
   );
 });

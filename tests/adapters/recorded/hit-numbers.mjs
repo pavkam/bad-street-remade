@@ -2,68 +2,53 @@
 // actor remembered its index; the game names them. The order below is that table, with the two entries
 // no move requests (the recordings index past them, the geometry pin draws over all of them), which
 // the game does not have: their definitions are here.
-import { FAMILIES } from '../../../dist/units/families.js';
-import { interactionsOf } from '../../../dist/units/cast.js';
-import { Impact } from '../../../dist/combat/impact.js';
-import { InteractionId } from '../../../dist/combat/hits.js';
+import { hit } from '../../../dist/combat/hit.js';
+import { Impact } from '../../../dist/units/impact.js';
+import { recordedHit, SHIPPED_HITS } from '../shipped-hits.mjs';
 
 export const RECORDED_HITS = [
-  InteractionId.Knockdown,
-  InteractionId.Linked,
-  InteractionId.Airborne,
-  InteractionId.Lift,
-  InteractionId.Combination,
-  InteractionId.Light,
-  InteractionId.Stagger,
-  InteractionId.Knockback,
-  InteractionId.Forward,
-  InteractionId.Upper,
-  InteractionId.HeldStrike,
-  InteractionId.Low,
+  'knockdown',
+  'linked',
+  'airborne',
+  'lift',
+  'combination',
+  'light',
+  'stagger',
+  'knockback',
+  'forward',
+  'upper',
+  'held-strike',
+  'low',
   'guard',
-  InteractionId.Transform,
-  InteractionId.BladeUpperCut,
-  InteractionId.BladeLowerCut,
-  InteractionId.OuterStrike,
-  InteractionId.Banana,
-  InteractionId.ThrownObjectHit,
-  InteractionId.Roll,
-  InteractionId.DiagonalBlast,
-  InteractionId.HorizontalBlast,
-  InteractionId.Basketball,
-  InteractionId.Bite,
-  InteractionId.Arms,
+  'transform',
+  'blade-upper-cut',
+  'blade-lower-cut',
+  'outer-strike',
+  'banana',
+  'thrown-object-hit',
+  'roll',
+  'diagonal-blast',
+  'horizontal-blast',
+  'basketball',
+  'bite',
+  'arms',
   'unreferenced',
-  InteractionId.Pickup,
-  InteractionId.Belly,
-  InteractionId.RidingMotorcyclist,
+  'pickup',
+  'belly',
+  'riding-motorcyclist',
 ];
 
-/** The two hits no move requests, as the geometry code reads a hit (world units). */
-const GUARD = {
-  height: -30,
-  heightBottom: -30,
-  near: 26,
-  far: 66,
-  action: 'guard',
-  damage: 0,
-};
+/** The two hits no move requests. */
+const GUARD = hit('guard', { height: 30, near: 26, far: 66 });
+const UNREFERENCED = hit(Impact.Combination, { height: 30, near: 0, far: 32, damage: 2 });
 
-const UNREFERENCED = {
-  height: -30,
-  heightBottom: -30,
-  near: 0,
-  far: 32,
-  action: Impact.Combination,
-  damage: 2,
-};
-
-const OWN = interactionsOf(FAMILIES);
-
-/** Every recorded hit's definition in recorded order: the game's own, and the one it lacks. */
-export const RECORDED_INTERACTIONS = RECORDED_HITS.map((name) =>
-  name === 'unreferenced' ? UNREFERENCED : name === 'guard' ? GUARD : OWN[name],
+/** Every recorded hit in recorded order: the game's own, and the two it lacks. */
+export const RECORDED_HIT_VALUES = RECORDED_HITS.map((name) =>
+  name === 'unreferenced' ? UNREFERENCED : name === 'guard' ? GUARD : SHIPPED_HITS[name],
 );
+
+/** The same as the original's table holds them. */
+export const RECORDED_INTERACTIONS = RECORDED_HIT_VALUES.map(recordedHit);
 
 /** The number a recording holds for a hit's name. */
 export function hitNumber(name) {

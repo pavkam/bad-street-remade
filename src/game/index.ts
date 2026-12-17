@@ -12,7 +12,7 @@ import type { Game } from './game.js';
 export interface GameOptions {
   /** The playable streets; the original ten by default. */
   readonly streets?: readonly Street[] | undefined;
-  /** The families of units, which bring their kinds, spawns and hits; the original's by default. */
+  /** The families of units, which bring their kinds and spawns; the original's by default. */
   readonly families?: readonly UnitFamily[] | undefined;
   /** The game's pictures; a game without them plays but cannot draw. */
   readonly artwork?: GameArtwork | undefined;

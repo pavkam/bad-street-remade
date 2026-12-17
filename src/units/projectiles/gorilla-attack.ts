@@ -1,5 +1,5 @@
 import { Projectile } from './projectile.js';
-import { Impact } from '../../combat/impact.js';
+import { Impact } from '../impact.js';
 import { SpawnBehavior } from '../action.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
@@ -9,7 +9,7 @@ import type { Starts, UnitSequence } from '../unit.js';
 import { Interruption } from '../state.js';
 import { step } from '../shared/frames.js';
 import { companion } from '../declaration.js';
-import { hit, InteractionId } from '../../combat/hits.js';
+import { hit } from '../../combat/hit.js';
 
 const attackSheet = poseSheet('gorilla-attack', {
   ArmLevel: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 6 },
@@ -25,6 +25,11 @@ const attackSheet = poseSheet('gorilla-attack', {
 
 /** What the gorilla launches: one swing of the arms, or a banana. */
 class GorillaAttack extends Projectile {
+  static readonly hits = {
+    banana: hit(Impact.Combination, { height: 32, near: 0, far: 24, damage: 2 }),
+    arms: hit(Impact.Combination, { height: 30, near: 0, far: 34, damage: 3 }),
+  };
+
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.spinBanana(),
     [SpawnBehavior.LinkedAttack]: () => this.swingGorillaArms(),
@@ -38,10 +43,10 @@ class GorillaAttack extends Projectile {
       create: () => this.vanish(),
     });
     yield this.presentFrame(step(ArmLevel, { stop: true }));
-    this.strike({ definition: InteractionId.Arms, contactAhead: null });
+    this.strike(GorillaAttack.hits.arms);
     yield this.presentFrame(step(ArmLevel, { hold: 2 }));
     yield this.presentFrame(step(ArmRaised));
-    this.strike({ definition: InteractionId.Arms, contactAhead: null });
+    this.strike(GorillaAttack.hits.arms);
     yield this.presentFrame(step(ArmRaised, { hold: 2 }));
     yield this.remove();
   }
@@ -49,7 +54,7 @@ class GorillaAttack extends Projectile {
   /** It turns over in every frame, up and down at random, until it hits or leaves the play area. */
   protected *spinBanana(): UnitSequence {
     const spin = step(attackSheet.poses.Banana, { speed: 15 });
-    const banana = { definition: InteractionId.Banana, contactAhead: null };
+    const { banana } = GorillaAttack.hits;
 
     this.setInterruption(Interruption.ByNothing);
     this.state.doubledLines = false;
@@ -91,9 +96,5 @@ export const gorillaAttack = companion({
   name: UnitKind.GorillaAttack,
   attributes: { size: UnitSize.Prop },
   poses: attackSheet,
-  hits: {
-    [InteractionId.Banana]: hit(Impact.Combination, { height: 32, near: 0, far: 24, damage: 2 }),
-    [InteractionId.Arms]: hit(Impact.Combination, { height: 30, near: 0, far: 34, damage: 3 }),
-  },
   unit: () => GorillaAttack,
 });

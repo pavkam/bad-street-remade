@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
-import { UnitSignal } from '../dist/combat/signal.js';
+import { UnitSignal } from '../dist/units/signal.js';
 
 for (const preset of ['invisible-scalper', 'scalper']) {
   for (const random of [20, 180]) {

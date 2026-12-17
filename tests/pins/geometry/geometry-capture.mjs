@@ -3,13 +3,13 @@
 import { createHash } from 'node:crypto';
 import { Game } from '../../../dist/game/game.js';
 import { FAMILIES } from '../../../dist/units/families.js';
-import { interactionsOf } from '../../../dist/units/cast.js';
 import { Facing, UnitDirection } from '../../../dist/units/facing.js';
 import { SIZE_MEASURES, standingOf } from '../../../dist/units/unit-size.js';
 import { FLOOR_ROW } from '../../../dist/streets/landmarks.js';
+import { SHIPPED_HITS } from '../../adapters/shipped-hits.mjs';
 import { poseName, SHIPPED_POSES, unitRecord } from '../../adapters/unit-record.mjs';
 
-const HITS = Object.entries(interactionsOf(FAMILIES));
+const HITS = Object.entries(SHIPPED_HITS);
 const KINDS = [
   ...new Set(
     FAMILIES.flatMap((family) =>
