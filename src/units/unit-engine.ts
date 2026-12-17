@@ -1,4 +1,4 @@
-import type { UnitContext } from './index.js';
+import type { UnitContext, UnitServices, UnitUpdate } from './index.js';
 import { Interruption, type Slot } from './state.js';
 import { ActionScript } from './action-script.js';
 import { Reactions } from './reactions.js';
@@ -12,16 +12,6 @@ import {
 } from './action.js';
 import type { UnitSignal } from '../combat/signal.js';
 import type { Impact } from '../combat/impact.js';
-
-export interface UnitServices {
-  leaveRoom(unit: Slot): void;
-  redrawLives(): void;
-}
-
-export interface UnitUpdate {
-  readonly kind: 'unit';
-  readonly removed: boolean;
-}
 
 /**
  * The engine side of a unit: starting, running and replacing its script, and taking the requests

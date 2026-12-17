@@ -1,4 +1,3 @@
-import { GameParameters } from '../../parameters.js';
 import { UnitSize } from '../unit-size.js';
 import { STREET_ROW } from '../../streets/landmarks.js';
 import { Interruption } from '../state.js';
@@ -116,7 +115,7 @@ class FlyingHeart extends Unit {
   }
 
   private restorePlayerHealth(): void {
-    this.game.slots.player.health = GameParameters.player.maxHealth;
+    this.game.slots.player.health = this.game.rules.player.maxHealth;
   }
 }
 

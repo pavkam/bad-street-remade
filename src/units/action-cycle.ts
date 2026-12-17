@@ -1,5 +1,6 @@
 import { type ActionSelection, sameIdentity } from './action.js';
-import { isDepleted, type Unit, type UnitServices, type UnitUpdate } from './unit.js';
+import type { UnitServices, UnitUpdate } from './index.js';
+import { isDepleted, type Unit } from './unit.js';
 import { BoundaryMode, headingOf } from './facing.js';
 import { HoldState } from '../combat/hold.js';
 import { Interruption, isLocked } from './state.js';
