@@ -1,7 +1,7 @@
+import { originalStreetPictures, withDuskNames } from './original-artwork.mjs';
 import { colourOf, HOLE } from '../../dist/rendering/drawing.js';
 import { Panorama } from '../../dist/rendering/panorama.js';
 import { RECORDED_COLOURS } from './recorded/game-colours.mjs';
-import { originalStreetPictures } from './original-artwork.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/rendering/artwork.js';
 
 // Artwork for the tests of the drawing: every shipped picture's name and size, with pixels made up here.
@@ -77,25 +77,44 @@ const standIns = (family, pictures, pixelOf) =>
  * what the pinned frames were taken with).
  */
 function panoramaStandIns() {
-  return new Map(
-    originalStreetPictures().flatMap(({ name, opening, patches }) => {
-      const { width, height, pixels } = standIn(`street/${name}`, opening);
+  return withDuskNames(
+    new Map(
+      originalStreetPictures().flatMap(({ name, opening, patches }) => {
+        const { width, height, pixels } = standIn(`street/${name}`, opening);
 
-      return [
-        [name, new Panorama(width, height, pixels)],
-        ...patches.map(({ entry, x, y, width: w, height: h }) => {
-          const patch = standIn(`street/${name}/${entry}`, { width: w, height: h });
-          const composed = Uint32Array.from(pixels);
+        return [
+          [name, new Panorama(width, height, pixels)],
+          ...patches.map(({ entry, x, y, width: w, height: h }) => {
+            const patch = standIn(`street/${name}/${entry}`, { width: w, height: h });
+            const composed = Uint32Array.from(pixels);
 
-          for (let row = 0; row < h; row++) {
-            composed.set(patch.pixels.subarray(row * w, (row + 1) * w), (y + row) * width + x);
-          }
+            for (let row = 0; row < h; row++) {
+              composed.set(patch.pixels.subarray(row * w, (row + 1) * w), (y + row) * width + x);
+            }
 
-          return [`${name}-${entry}`, new Panorama(width, height, composed)];
-        }),
-      ];
-    }),
+            return [`${name}-${entry}`, new Panorama(width, height, composed)];
+          }),
+        ];
+      }),
+    ),
   );
+}
+
+/**
+ * The shipped sprites have twice the original's pixels across and down (artScale 2): a stand-in is
+ * made at the original's size, as the pins were taken, and doubled as the shipped pictures were.
+ */
+const halved = ({ width, height }) => ({ width: width / 2, height: height / 2 });
+
+function doubled({ width, height, pixels }) {
+  return {
+    width: width * 2,
+    height: height * 2,
+    pixels: Uint32Array.from(
+      { length: width * height * 4 },
+      (_, at) => pixels[Math.floor(at / (width * 4)) * width + Math.floor((at % (width * 2)) / 2)],
+    ),
+  };
 }
 
 export const STAND_IN_ARTWORK = {
@@ -106,8 +125,15 @@ export const STAND_IN_ARTWORK = {
   splash: standIn('splash', BUNDLED_ARTWORK.splash),
   title: standIn('title', BUNDLED_ARTWORK.title),
   // About a quarter of a sprite shows what is behind it.
-  sprites: standIns('sprite', BUNDLED_ARTWORK.sprites, (colour) =>
-    colour % 4 === 0 ? TRANSPARENT : colour,
+  sprites: new Map(
+    [...BUNDLED_ARTWORK.sprites].map(([name, picture]) => [
+      name,
+      doubled(
+        standIn(`sprite/${name}`, halved(picture), (colour) =>
+          colour % 4 === 0 ? TRANSPARENT : colour,
+        ),
+      ),
+    ]),
   ),
   hud: standIns('hud', BUNDLED_ARTWORK.hud),
   panoramas: panoramaStandIns(),

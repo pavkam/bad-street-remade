@@ -14,7 +14,7 @@ const shadows = new WeakMap();
 
 /** Follow one game's hit response; returns the shadow ({ count, pending, request(count) }). */
 export function trackHitResponse(components) {
-  const { response, streetRun } = components;
+  const { response, stage } = components;
   const existing = shadows.get(response);
 
   if (existing) {
@@ -39,7 +39,7 @@ export function trackHitResponse(components) {
     },
   };
   const { requestShake, requestShakeAtStreetEdge, clear, reset } = response;
-  const advanceCamera = streetRun.advanceCamera.bind(streetRun);
+  const advanceCamera = stage.advanceCamera.bind(stage);
 
   // The game's own requests do not say which of the recorded counts they were made with; a pin
   // that reads the count must not reach one of these.
@@ -68,7 +68,7 @@ export function trackHitResponse(components) {
     shadow.count = 0;
   };
 
-  streetRun.advanceCamera = () => {
+  stage.advanceCamera = () => {
     advanceCamera();
 
     if (shadow.count !== undefined) {
