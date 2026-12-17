@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { UnitBeat, UnitScript } from '../dist/units/unit-engine.js';
+import { UnitBeat, UnitScript } from '../dist/units/unit-script.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { Encounter } from '../dist/streets/street.js';
 
