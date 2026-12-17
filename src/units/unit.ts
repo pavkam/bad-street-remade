@@ -38,8 +38,6 @@ import { UnitBeat } from './unit-script.js';
 import { PassCount } from './pass-count.js';
 import type { ReactionPhase } from './reactions.js';
 
-export type { UnitServices, UnitUpdate } from './unit-engine.js';
-
 /** What is made for a unit of one kind. */
 export type UnitClass = new (game: UnitContext, state: Slot) => Unit;
 
