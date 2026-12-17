@@ -36,7 +36,7 @@ import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { encodeIndexedPng } from '../build/indexed-png.mjs';
-import { originalPanoramas, withDuskNames } from '../../tests/adapters/original-artwork.mjs';
+import { panoramaStandIns } from '../../tests/adapters/stand-in-artwork.mjs';
 
 /** Steps (presents, boundaries, clock ticks and input waits) a script may wait for one condition. */
 const PATIENCE = 400_000;
@@ -1072,12 +1072,12 @@ async function loadBuild(root) {
     load('dist/rendering/compiled-palette.js').catch(() => ({ default: { colours: [] } })),
     // The pictures are in the page's module; an older build has them in a module of their own.
     // The pictures moved to rendering/artwork.js on 2026-12-17; before, the page's module or resources.js.
-    // ...and to artwork/bundled-artwork.js the day after.
+    // ...and to artwork/bundled-artwork.js later that day.
     load('dist/artwork/bundled-artwork.js')
       .catch(() => load('dist/rendering/artwork.js'))
       .catch(() => load('dist/game.js'))
       .then((module) => (module.BUNDLED_ARTWORK ? module : load('dist/resources.js'))),
-    // A street's picture has no class of its own since 2026-12-18.
+    // A street's picture has no class of its own since 2026-12-17 (the compositor).
     load('dist/rendering/panorama.js').catch(() => ({})),
     load('tests/adapters/stage-completion.mjs'),
     load('tests/adapters/session-probe.mjs'),
@@ -1095,17 +1095,8 @@ async function loadBuild(root) {
         : new gameModule.BadstrGame(artwork, environment),
     newKeyboard: () => keyboard && new keyboard.BrowserKeyboard(),
     palette: palette.colours,
-    // Both builds draw the original streets, so a repainted background is not a difference of play.
-    artwork: {
-      ...BUNDLED_ARTWORK,
-      panoramas: withDuskNames(
-        originalPanoramas(Panorama, {
-          numbers: !(BUNDLED_ARTWORK.title.pixels instanceof Uint32Array),
-          // A build from before 2026-12-17 lays a restart point's patch over the opening.
-          patched: Panorama !== undefined && Panorama.length > 3,
-        }),
-      ),
-    },
+    // Both builds draw the same made-up streets, so a repainted background is not a difference of play.
+    artwork: { ...BUNDLED_ARTWORK, panoramas: panoramaStandIns(Panorama) },
     completion: completion.completionOfByte,
     progress: (player) => probe.setProgress(player, 1),
     withRecordedMenu: recordedMenu?.withRecordedMenu ?? ((game) => game),
