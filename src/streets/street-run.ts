@@ -2,7 +2,7 @@ import type { Street } from './street.js';
 import type { StreetCamera } from './street-camera.js';
 import type { SlotMotion } from '../actors/motion.js';
 import type { StreetScenery } from '../rendering/panorama.js';
-import type { PlayerSession } from '../player-state.js';
+import type { GameSession } from '../game-session.js';
 import type { StageDirector } from './stage.js';
 
 /** What the run needs of the game: the camera, the actors' motion, where the street is shown, the player and the stage. */
@@ -10,7 +10,7 @@ interface StreetRunContext {
   readonly camera: Pick<StreetCamera, 'advance' | 'worldColumn'>;
   readonly motion: Pick<SlotMotion, 'scrollActorsLeft' | 'update'>;
   readonly scenery: Pick<StreetScenery, 'enter'>;
-  readonly session: Pick<PlayerSession, 'active'>;
+  readonly session: Pick<GameSession, 'active'>;
   readonly stage: Pick<StageDirector, 'encounter'>;
 }
 

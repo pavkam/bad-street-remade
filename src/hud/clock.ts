@@ -1,6 +1,6 @@
 // The clock in the middle of the status panel: the seconds left, held while a street scrolls in,
 // and the low-time warning that flashes its digits.
-import type { PlayerSession } from '../player-state.js';
+import type { GameSession } from '../game-session.js';
 import { numberText } from '../rendering/font.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import { CLOCK_DIGITS, GAUGE_COLUMN, labelBeforeGauge, TURN_ROW } from './layout.js';
@@ -42,7 +42,7 @@ export class HudClock {
    */
   private entryReading: ClockReading | undefined = undefined;
 
-  constructor(private readonly session: Pick<PlayerSession, 'isDemo' | 'clock'>) {}
+  constructor(private readonly game: { readonly session: Pick<GameSession, 'isDemo' | 'clock'> }) {}
 
   /** The panel is rebuilt: the word is on it, the digits are blank and lit. */
   reset(): void {
@@ -76,7 +76,7 @@ export class HudClock {
 
   /** The digits show the session clock's seconds. */
   show(): void {
-    this.seconds = this.session.clock.secondsRemaining;
+    this.seconds = this.game.session.clock.secondsRemaining;
   }
 
   /** The digits are lit again, and the warning flashes at once. */
@@ -87,7 +87,7 @@ export class HudClock {
 
   /** Under the low-time mark the digits flash, every few updates. */
   blinkLowTimeWarning(): void {
-    if (this.session.isDemo || this.session.clock.secondsRemaining >= LOW_TIME_SECONDS) {
+    if (this.game.session.isDemo || this.game.session.clock.secondsRemaining >= LOW_TIME_SECONDS) {
       return;
     }
 

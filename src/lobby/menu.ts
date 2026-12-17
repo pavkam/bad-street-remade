@@ -1,5 +1,5 @@
 import type { BadstrGame } from '../game.js';
-import type { SessionMode } from '../player-state.js';
+import type { SessionMode } from '../game-session.js';
 import { centred, line, type ScreenLine, textWidth } from '../rendering/font.js';
 import { SCREEN_COLOURS, TEXT_GRID } from '../rendering/drawing.js';
 
@@ -105,7 +105,7 @@ export class TitleMenu {
     this.game.boundary('menu.enter');
     const state = this.game.components;
 
-    state.session.playGame(this.players);
+    state.playGame(this.players);
 
     state.session.selectStartingStage(this.street);
     state.beginScreen();
@@ -159,7 +159,7 @@ export class TitleMenu {
 
       case menuKey('players'):
         this.players = this.players === 1 ? 2 : 1;
-        state.session.playGame(this.players);
+        state.playGame(this.players);
 
         return true;
 

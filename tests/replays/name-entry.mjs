@@ -131,8 +131,8 @@ export async function replayNameEntry(spec, random) {
         setScore(owner, packedFromPoints(spec.points));
 
         if (spec.players === 2) {
-          session.playerCount = 2;
-          session.alternate.lives = 1;
+          components.useMode({ kind: 'players', count: 2 });
+          components.session.alternate.lives = 1;
         }
       } else if (
         spec.players === 2 &&

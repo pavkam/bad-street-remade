@@ -1,7 +1,8 @@
 import { turnOfOrdinal } from './adapters/session-probe.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PlayerSession, PlayerState } from '../dist/player-state.js';
+import { DemoGameSession } from '../dist/game-session.js';
+import { PlayerState } from '../dist/player-state.js';
 import { addPacked, packedFromPoints, timeBonusPacked } from './adapters/bcd-score.mjs';
 import { departures } from './pins/time-bonus/time-bonus-departures.mjs';
 
@@ -55,7 +56,7 @@ test('every award below 10,000 adds as the original for scores spread over the w
   }
 });
 
-const session = new PlayerSession({ streets: [], audio: { playExtraLife() {} } });
+const session = new DemoGameSession({ streets: [], audio: { playExtraLife() {} } });
 
 /** The game's time bonus for a player with a score, lives and seconds, through the real rule. */
 function timeBonusOf({ player, score, lives, seconds }) {

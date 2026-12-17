@@ -19,7 +19,7 @@ const NO_CUES = { extraHitGroupsOnEntry: 0, extraHitGroupsByColumn: {} };
 
 /** Restore the scenery draws on one game's components; returns them. */
 export function withSceneryDraws(components) {
-  const { streetRun, camera, session, randomInteger } = components;
+  const { streetRun, camera, randomInteger } = components;
   const hit = trackHitResponse(components);
 
   if (streetRun.sceneryDrawsRestored) {
@@ -37,11 +37,11 @@ export function withSceneryDraws(components) {
     const rows = STREET_CUES[scenery.panorama];
 
     // A new picture draws only the base group; a shipped one must have its row.
-    cues = rows === undefined ? NO_CUES : rows[session.active.checkpoint];
+    cues = rows === undefined ? NO_CUES : rows[components.session.active.checkpoint];
 
     if (cues === undefined) {
       throw new RangeError(
-        `No scenery checks for checkpoint ${String(session.active.checkpoint)} of '${scenery.panorama}'`,
+        `No scenery checks for checkpoint ${String(components.session.active.checkpoint)} of '${scenery.panorama}'`,
       );
     }
 

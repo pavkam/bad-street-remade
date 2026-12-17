@@ -1,6 +1,7 @@
 // The status panel at the top of the screen: its parts (the player panels, the leader's line, the
 // clock and the stamina gauges), the updates that span them, and the layer that draws them in order.
-import type { PlayerName, PlayerSession } from '../player-state.js';
+import type { GameSession } from '../game-session.js';
+import type { PlayerName } from '../player-state.js';
 import type { Slots } from '../actors/slots.js';
 import type { HighScoreTable } from '../lobby/high-scores.js';
 import { type Bitmap, fillLines, SCREEN_COLOURS } from '../rendering/drawing.js';
@@ -18,7 +19,7 @@ export { PANEL_HEIGHT } from './layout.js';
 /** What the HUD needs of the game: the players, the slots and the high scores. */
 interface HudContext {
   readonly session: Pick<
-    PlayerSession,
+    GameSession,
     'isDemo' | 'active' | 'alternate' | 'turn' | 'isTwoPlayerGame' | 'clock'
   >;
   readonly slots: Pick<Slots, 'at' | 'player' | 'enemies'>;
@@ -49,7 +50,7 @@ export class Hud implements Layer {
     private readonly font: Font,
     private readonly pictures: ReadonlyMap<string, Bitmap>,
   ) {
-    this.clock = new HudClock(game.session);
+    this.clock = new HudClock(game);
     this.gauges = new StaminaGauges(game.slots);
   }
 
@@ -132,7 +133,7 @@ export class Hud implements Layer {
   }
 
   /**
-   * Shows what the session says of a new game (`PlayerSession.startGame`): both players' lives, the
+   * Shows what the session says of a new game (`GameSession.startGame`): both players' lives, the
    * clock, the stamina frame, the high-score leader and the scores. The demo shows none of it.
    */
   showNewGame(): void {

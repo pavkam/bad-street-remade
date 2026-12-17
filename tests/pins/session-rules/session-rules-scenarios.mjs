@@ -12,6 +12,7 @@ import {
   additionOf,
   boundaryResponseHeldOf,
   initializeStageTimerDigitsOf,
+  modeOfCount,
   progressOf,
   responseCountOf,
   scoreOf,
@@ -165,12 +166,13 @@ function stageClockTicks() {
     for (const players of [0, 1, 2]) {
       for (const health of [0, 1, 5, 10]) {
         const game = new GameComponents();
+
+        game.useMode(modeOfCount(players));
         const { session, slots } = game;
         const player = slots.player;
         const trace = [];
         let finished = 0;
 
-        session.playerCount = players;
         setSeconds(session, seconds);
         player.health = health;
 
@@ -197,9 +199,10 @@ function playerAlternation() {
     for (const alternateLives of [0, 3]) {
       for (const ordinal of [1, 2]) {
         const game = new GameComponents();
+
+        game.useMode(modeOfCount(players));
         const { session } = game;
 
-        session.playerCount = players;
         session.activePlayerOrdinal = ordinal;
         Object.assign(session.active, {
           lives: 4,
@@ -263,10 +266,10 @@ function lifecycle() {
       const game = new GameComponents();
 
       trackHitResponse(game);
+      game.useMode(modeOfCount(script.players));
       const { session, slots, stage } = game;
       const calls = [];
 
-      session.playerCount = script.players;
       session.turn = 'first';
       session.active.lives = script.lives;
       session.alternate.lives = script.alternateLives;

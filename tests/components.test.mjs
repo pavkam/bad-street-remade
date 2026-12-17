@@ -2,7 +2,7 @@ import { maskOf } from './adapters/buttons.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GameComponents } from '../dist/game.js';
-import { progressOf, setProgress } from './adapters/session-probe.mjs';
+import { modeOfCount, progressOf, setProgress } from './adapters/session-probe.mjs';
 import { pendingKeys } from './adapters/engine-views.mjs';
 
 test('components own independent entity, audio, camera and high-score records', () => {
@@ -24,9 +24,10 @@ test('components own independent entity, audio, camera and high-score records', 
 
 test('player switching exchanges complete records and preserves the original progress-copy quirk', () => {
   const world = new GameComponents();
+
+  world.useMode(modeOfCount(2));
   const session = world.session;
 
-  session.playerCount = 2;
   assert.deepEqual(session.mode, { kind: 'players', count: 2 });
   session.turn = 'first';
   Object.assign(session.active, {
@@ -52,8 +53,8 @@ test('player switching exchanges complete records and preserves the original pro
   assert.equal(session.alternate.streetId, 2);
   assert.equal(progressOf(session.active), 9);
   assert.equal(progressOf(session.alternate), 9);
-  session.playerCount = 0;
-  assert.deepEqual(session.mode, { kind: 'demo' });
+  world.useMode(modeOfCount(0));
+  assert.deepEqual(world.session.mode, { kind: 'demo' });
 });
 
 test('a poll gives the last press, works every hotkey and leaves the held buttons alone', () => {

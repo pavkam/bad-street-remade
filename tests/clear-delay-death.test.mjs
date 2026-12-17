@@ -82,10 +82,10 @@ for (const street of [5, 10]) {
 /** Player one loses a life with their street in `completion`; the game's own step runs. */
 async function playerOneLosesALife(completion) {
   const game = new GameComponents({ randomInteger: () => 0 });
+
+  game.startGame({ kind: 'players', count: 2 });
   const { session } = game;
 
-  session.playGame(2);
-  session.startGame(session.mode);
   session.selectStartingStage(3);
   session.players.forEach((player) => {
     player.lives = 3;

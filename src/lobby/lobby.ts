@@ -1,7 +1,7 @@
 import type { BadstrGame } from '../game.js';
 import { GameParameters } from '../parameters.js';
 import type { Bitmap } from '../rendering/drawing.js';
-import type { SessionMode } from '../player-state.js';
+import type { SessionMode } from '../game-session.js';
 import { TitleMenu } from './menu.js';
 
 /** The splash picture stays up this many seconds, or until a key. */

@@ -9,7 +9,7 @@ export function actorFixture(preset, random) {
     randomInteger: random ?? ((limit) => (++randomCalls * 37) % limit),
   });
 
-  game.session.mode = { kind: 'players', count: 1 };
+  game.useMode({ kind: 'players', count: 1 });
   game.session.turn = 'first';
   game.session.active.streetId = 1;
   game.spawner.clearSlots();

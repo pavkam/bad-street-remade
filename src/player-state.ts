@@ -1,17 +1,7 @@
 import { GameParameters } from './parameters.js';
-import type { ScorePlayer } from './audio/score-player.js';
-import { StageClock } from './streets/stage-clock.js';
-import { type Street, streetById } from './streets/street.js';
 
 /** The finished stage keeps running this long after its last opponent is gone. */
 const CLEAR_DELAY_FRAMES = 25;
-/** The seconds left are credited in this many rounds of ones, tens and hundreds. */
-const TIME_BONUS_ROUNDS = 10;
-/**
- * Points on top of the tens addition after an extra life earned in a ones addition drew the lives
- * bar. Approved departure: both players earn it (player two's original 7,300 and its stray digit are gone).
- */
-const EXTRA_LIFE_POINTS = 5000;
 /** A score inside one of these bands (first and last points) earns a bonus life: 50,000 to 59,999 and 100,000 to 109,999. */
 const EXTRA_LIFE_BANDS = [
   { first: 50_000, last: 59_999 },
@@ -33,8 +23,9 @@ export type Stage = 'not-started' | 'held' | 'clearing' | 'finished' | 'cleared'
 /** A score is six decimal places; it wraps past 999,999 as the original's three packed bytes did. */
 const SCORE_PLACES = 6;
 const SCORE_LIMIT = 10 ** SCORE_PLACES;
+
 /** The street a game starts on unless the menu says otherwise, and the one the demo plays. */
-const FIRST_STREET = 1;
+export const FIRST_STREET = 1;
 
 /**
  * One player: lives, score and where they are with their street.
@@ -43,7 +34,7 @@ const FIRST_STREET = 1;
  * with a decimal adjust per byte. For every operand the game feeds it but one, that is plain addition
  * modulo a million (proved over every score and every award by tests/score-places.test.mjs, against the
  * byte-wise form kept in tests/adapters/bcd-score.mjs). The exception, the time bonus's extra-life
- * corner, is the rule for a bonus life during the count (see `PlayerSession.awardTimeBonus`).
+ * corner, is the rule for a bonus life during the count (see `GameSession.awardTimeBonus`).
  */
 export class PlayerState {
   /** How many decimal places the score has on the panel and in the high-score table. */
@@ -140,227 +131,5 @@ export class PlayerState {
     }
 
     return bonusLife;
-  }
-}
-
-/**
- * The streets the menu offers: streets 1 to 3 at first, then each street reached, but progress is
- * remembered only up to street 8, so streets beyond that never extend the menu. Provenance:
- * `furthestVariant` at the tag `dos-verification-v1` (`controller.ts` sets 3, `PlayerSession` raises it below 8).
- */
-const REMEMBERED_STREETS = { offeredAtStart: 3, trackedBelow: 8 } as const;
-/** The stage counter shows two digits, so it wraps back to zero after 99. */
-const STAGE_NUMBER_LIMIT = 100;
-
-/** A session is either the demo or a player session. */
-export type SessionMode =
-  | {
-      kind: 'demo';
-    }
-  | {
-      kind: 'players';
-      count: 1 | 2;
-    };
-
-/** What the players need of the game: its streets, and the sound of an extra life. */
-interface PlayerSessionContext {
-  readonly streets: readonly Street[];
-  readonly audio: Pick<ScorePlayer, 'playExtraLife'>;
-}
-
-export class PlayerSession {
-  /** The two players' states; they stay where they are and the turn passes between them. */
-  readonly players: readonly [PlayerState, PlayerState] = [new PlayerState(), new PlayerState()];
-
-  /**
-   * The player whose turn it is: player one also before a game
-   * starts, when the demo uses the first record. A player stays in their own record
-   * for the whole game. The two records are interchangeable at a game's start: the
-   * session setup (`startGame` and the title menu) sets every field of both
-   * before anything reads one, and the stage number is read only by the stage card.
-   */
-  get active(): PlayerState {
-    return this.players[this.turn === 'second' ? 1 : 0];
-  }
-
-  /** The other player. */
-  get alternate(): PlayerState {
-    return this.players[this.turn === 'second' ? 0 : 1];
-  }
-
-  /**
-   * Whether the demo or a game of one or two players is on: the one form of the number of players (the
-   * demo has none). The title menu keeps the player count it offers and puts it here when it opens.
-   */
-  mode: SessionMode = { kind: 'demo' };
-
-  /** Whether the demo is on: no player has the controls. */
-  get isDemo(): boolean {
-    return this.mode.kind === 'demo';
-  }
-
-  /** Whether both players are in the game (not one player, and not the demo). */
-  get isTwoPlayerGame(): boolean {
-    return this.mode.kind === 'players' && this.mode.count === 2;
-  }
-
-  /** Whose turn it is: nobody's before the first game, and it stays where the last game left it. */
-  turn: PlayerName | undefined = undefined;
-  /** The stage clock; the HUD draws it. */
-  readonly clock = new StageClock();
-  furthestStreetId = 0;
-  constructor(private readonly game: PlayerSessionContext) {}
-
-  /**
-   * A game, or the demo, begins: every rule of a new game is here. A game starts with player one's
-   * turn and every player's lives full, the stage clock at zero. The demo plays the first street with
-   * what the last game left: its turn, its lives and its clock. In both, scores and checkpoints start
-   * over and neither player's street is started.
-   */
-  startGame(mode: SessionMode): void {
-    this.mode = mode;
-
-    for (const player of this.players) {
-      const lives = mode.kind === 'demo' ? player.lives : GameParameters.player.startingLives;
-
-      player.startGame(lives);
-    }
-
-    if (mode.kind === 'demo') {
-      this.active.streetId = FIRST_STREET;
-    } else {
-      this.turn = 'first';
-      this.clock.secondsRemaining = 0;
-    }
-  }
-
-  /** A game of one or two players: the title menu offers this many, and a stage starts with them. */
-  playGame(count: 1 | 2): void {
-    this.mode = { kind: 'players', count };
-  }
-
-  switchPlayerState(): boolean {
-    if (!this.isTwoPlayerGame || this.alternate.lives === 0) {
-      return false;
-    }
-
-    this.turn = this.turn === 'first' ? 'second' : 'first';
-    this.active.earnsTimeBonus = false;
-
-    return true;
-  }
-
-  /** A player's first stage entry of a game: they play the street they start on. */
-  startFirstStreet(): void {
-    this.active.hold();
-    this.active.earnsTimeBonus = true;
-    this.rememberStreet(this.active.streetId);
-  }
-
-  /** The street being played: the one place that asks for it. */
-  get street(): Street {
-    return streetById(this.game.streets, this.active.streetId);
-  }
-
-  /** The player goes on from a cleared street to the next one. */
-  advanceStageState(): void {
-    this.active.earnsTimeBonus = true;
-    this.active.stageNumber = (this.active.stageNumber + 1) % STAGE_NUMBER_LIMIT;
-    const streetId = this.street.nextId;
-
-    this.active.streetId = streetId;
-
-    this.rememberStreet(streetId);
-  }
-
-  /** A new game offers the first streets in the menu before any has been reached. */
-  offerOpeningStreets(): void {
-    this.furthestStreetId = REMEMBERED_STREETS.offeredAtStart;
-  }
-
-  private rememberStreet(streetId: number): void {
-    if (streetId < REMEMBERED_STREETS.trackedBelow && streetId >= this.furthestStreetId) {
-      this.furthestStreetId = streetId;
-    }
-  }
-
-  /**
-   * The next game is played from `streetId`, which is also the stage number it starts with. Neither
-   * player's street is started from here on, not only from `startGame`: the menu shows it.
-   */
-  selectStartingStage(streetId: number): void {
-    for (const player of this.players) {
-      player.streetId = streetId;
-      player.stageNumber = streetId;
-      player.stage = 'not-started';
-    }
-  }
-
-  /** The active player died: one life less; whether none is left (the high-score table follows). */
-  takeLife(): boolean {
-    return this.active.takeLife();
-  }
-
-  /** Whether the game is over: the player whose turn it is has no life left (after the hand-over). */
-  get gameOver(): boolean {
-    return this.active.lives === 0;
-  }
-
-  /** Adds points to the active player, and a life if they earn one, with its sound; whether they did. */
-  award(points: number): boolean {
-    const bonusLife = this.active.award(points);
-
-    if (bonusLife) {
-      this.game.audio.playExtraLife();
-    }
-
-    return bonusLife;
-  }
-
-  /**
-   * Credit the seconds left on the clock to the active player, in rounds of ones, tens and hundreds
-   * additions (a clock past 999 wraps as the panel does); whether a bonus life came of it.
-   *
-   * A bonus life earned while the time bonus is counted does two things to the count: the rounds left
-   * start again at the new number of lives, and if a ones addition earned it, the tens addition that
-   * follows is worth `EXTRA_LIFE_POINTS` more. Verified original behaviour (executable's
-   * time-bonus loop; see tests/pins/time-bonus/time-bonus-cases.mjs), where both came from redrawing the
-   * lives bar. Approved departure (Alex, 2026-12-16): in the original player two's extra points were
-   * 7,300 and left a stray digit glyph in the score; both players get player one's 5,000.
-   * tests/score-places.test.mjs proves the rest over every score and award.
-   */
-  awardTimeBonus(seconds: number): boolean {
-    let earnedLife = false;
-    const hundreds = Math.floor(seconds / 100) % 10;
-    const tens = Math.floor(seconds / 10) % 10;
-    const ones = seconds % 10;
-    let roundsLeft: number = TIME_BONUS_ROUNDS;
-
-    /** One addition; the points it gives on top to a tens addition that follows. */
-    const credit = (points: number): number => {
-      const bonusLife = this.award(points);
-
-      earnedLife ||= bonusLife;
-
-      // While it is nobody's turn (a demo before the first game) the count runs all its rounds.
-      if (!bonusLife || this.turn === undefined) {
-        return 0;
-      }
-
-      roundsLeft = this.active.lives;
-
-      return EXTRA_LIFE_POINTS;
-    };
-
-    while (roundsLeft > 0) {
-      const extra = credit(ones);
-
-      // Only the tens addition inherits what the previous addition's redraw left behind.
-      credit(tens * 10 + extra);
-      credit(hundreds * 100);
-      roundsLeft--;
-    }
-
-    return earnedLife;
   }
 }

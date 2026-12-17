@@ -80,12 +80,13 @@ async function observe(scenario) {
   await assert.rejects(game.run(), (error) => error === start);
   observing = true;
   startTick = tick;
-  const session = game.components.session;
 
   if (scenario.attract) {
-    session.mode = { kind: 'demo' };
+    game.components.useMode({ kind: 'demo' });
     game.demo.pollsLeft = scenario.attract;
   }
+
+  const session = game.components.session;
 
   const score = scenario.ranked ? 0x34_5678 : 0;
 

@@ -171,7 +171,7 @@ async function highScores() {
         async yieldInput() {},
       };
 
-      game.session.playerCount = 1;
+      game.useMode({ kind: 'players', count: 1 });
       game.session.active.score = points;
       // The entry the screen took (none when the score does not rank): the original's cells kept its end.
       const { outcome, entry } = await runHighScoreScreen(

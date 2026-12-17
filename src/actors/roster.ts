@@ -1,6 +1,6 @@
 import { advanceAnimation, prepareAction } from './action-cycle.js';
 import { GameParameters } from '../parameters.js';
-import type { PlayerSession } from '../player-state.js';
+import type { GameSession } from '../game-session.js';
 import type { Slot, Slots } from './slots.js';
 import type { Actor, ActorServices } from './actor.js';
 import type { ActorContext } from './context.js';
@@ -99,7 +99,7 @@ interface ActorSchedulerContext {
   readonly actors: Pick<ActorRoster, 'of' | 'get'>;
   readonly slots: Pick<Slots, 'inUse'>;
   readonly spawner: Pick<ActorSpawner, 'leaveRoom'>;
-  readonly session: Pick<PlayerSession, 'street'>;
+  readonly session: Pick<GameSession, 'street'>;
 }
 
 /** Only schedules actors; each actor owns its requests, lifecycle, decisions and animation. */

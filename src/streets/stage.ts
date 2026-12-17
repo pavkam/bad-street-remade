@@ -1,14 +1,14 @@
 import type { Slots } from '../actors/slots.js';
 import { Encounter, type EncounterContext, EncounterState } from './encounter.js';
 import type { Street } from './street.js';
-import type { PlayerSession } from '../player-state.js';
+import type { GameSession } from '../game-session.js';
 
 /** What the stage director needs of the game: the enemies' timeouts, the streets and what an encounter reads. */
 interface StageDirectorContext {
   readonly slots: Pick<Slots, 'advanceTimeouts'>;
   readonly streets: readonly Street[];
   readonly encounters: EncounterContext;
-  readonly session: Pick<PlayerSession, 'active'>;
+  readonly session: Pick<GameSession, 'active'>;
 }
 
 /** Assembles the current street's encounter and exposes its encounter state to the rest of the engine. */
