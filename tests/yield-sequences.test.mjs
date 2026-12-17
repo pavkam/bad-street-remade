@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Facing } from '../dist/actors/facing.js';
-import { ActorSize } from '../dist/actors/actor-size.js';
-import { ActorBeat } from '../dist/actors/actor-engine.js';
+import { Facing } from '../dist/units/facing.js';
+import { ActorSize } from '../dist/units/actor-size.js';
+import { ActorBeat } from '../dist/units/actor-engine.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { Impact } from '../dist/actors/action.js';
-import { heldLinkedStrike } from '../dist/actors/player/attacks.js';
+import { Impact } from '../dist/units/action.js';
+import { heldLinkedStrike } from '../dist/units/player/attacks.js';
 import { traceBehavior, traceDigest } from './adapters/yield-trace.mjs';
 import {
   finishComboReaction,
@@ -14,8 +14,8 @@ import {
   heldComboReaction,
   heldLiftReaction,
   restoreLiftAsset,
-} from '../dist/actors/combat/lift.js';
-import { finishHeldStrikeReaction, heldStrikeReaction } from '../dist/actors/combat/held-strike.js';
+} from '../dist/units/combat/lift.js';
+import { finishHeldStrikeReaction, heldStrikeReaction } from '../dist/units/combat/held-strike.js';
 import {
   airborneHitReaction,
   forwardHitReaction,
@@ -26,11 +26,11 @@ import {
   smallHitReaction,
   stoppedHitReaction,
   upperHitReaction,
-} from '../dist/actors/combat/knockback.js';
+} from '../dist/units/combat/knockback.js';
 import {
   restoreTransformedAsset,
   transformedHitReaction,
-} from '../dist/actors/combat/transform.js';
+} from '../dist/units/combat/transform.js';
 import { heldGuard } from './adapters/recorded/held-guard.mjs';
 import {
   fourFrameExit,
@@ -38,7 +38,7 @@ import {
   standardExit,
   standardWalk,
   timedRemoval,
-} from '../dist/actors/combat/locomotion.js';
+} from '../dist/units/combat/locomotion.js';
 
 // The long behavior generators, traced as they were before they were split into named
 // sub-generators: every yielded signal, and the entity's record after it and after every call to the

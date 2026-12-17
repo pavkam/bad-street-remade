@@ -3,10 +3,10 @@
 // impact and the held guard"), but the yield pins record the routine, so it lives here: the routine
 // as it was, over the two roles that named the poses it shows. The poses are the ones the player's own
 // numbers reached on each enemy's sheet, often another sheet's.
-import { actorPoses } from '../../../dist/actors/families.js';
+import { actorPoses } from '../../../dist/units/families.js';
 import { recordedPose } from './pose-stand-ins.mjs';
-import { ActorKind } from '../../../dist/actors/kinds.js';
-import { step } from '../../../dist/actors/shared/frames.js';
+import { ActorKind } from '../../../dist/units/kinds.js';
+import { step } from '../../../dist/units/shared/frames.js';
 
 /** Each fighter's duck and ready poses, as the player's guard numbers reached them: [kind, pose]. */
 const GUARD_POSES = {

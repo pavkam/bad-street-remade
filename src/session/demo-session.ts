@@ -1,4 +1,4 @@
-import type { ButtonSet } from '../actors/controls.js';
+import type { ButtonSet } from '../units/controls.js';
 import type { DemoPlayer } from './demo-player.js';
 import type { SessionOptions } from './index.js';
 import { BaseSession } from './session.js';

@@ -1,15 +1,15 @@
-import { standardWalk } from '../dist/actors/combat/locomotion.js';
-import { actorPoses, FAMILIES } from '../dist/actors/families.js';
-import { ENTER_FROM_RIGHT } from '../dist/actors/entry.js';
+import { standardWalk } from '../dist/units/combat/locomotion.js';
+import { actorPoses, FAMILIES } from '../dist/units/families.js';
+import { ENTER_FROM_RIGHT } from '../dist/units/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact, SpawnBehavior } from '../dist/actors/action.js';
-import { interactionsOf, rolesOf } from '../dist/actors/cast.js';
+import { Impact, SpawnBehavior } from '../dist/units/action.js';
+import { interactionsOf, rolesOf } from '../dist/units/cast.js';
 import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
-import { CombatantActor } from '../dist/actors/combatant.js';
+import { CombatantActor } from '../dist/units/combatant.js';
 import { startCast } from './adapters/play-stage.mjs';
-import { step } from '../dist/actors/shared/frames.js';
-import { ActorKind } from '../dist/actors/kinds.js';
+import { step } from '../dist/units/shared/frames.js';
+import { ActorKind } from '../dist/units/kinds.js';
 
 // Proves a new enemy can be authored from a sprite set, moves, a hit and one behaviour class,
 // and spawned by a scenario, without editing the engine, renderer or pool: every piece is

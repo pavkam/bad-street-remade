@@ -82,8 +82,8 @@ export default tseslint.config(
   {
     // What way an actor faces and moves is changed by `face(mode)`, which keeps the two as the original
     // does; only the base of the actors (actor.ts) and the action cycle write them.
-    files: ['src/actors/**/*.ts', 'examples/**/*.ts'],
-    ignores: ['src/actors/actor.ts', 'src/actors/action-cycle.ts'],
+    files: ['src/units/**/*.ts', 'examples/**/*.ts'],
+    ignores: ['src/units/actor.ts', 'src/units/action-cycle.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',

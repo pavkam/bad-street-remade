@@ -7,8 +7,8 @@ import { showStageCard } from '../../../dist/streets/stage-play.js';
 // start) serve hud-panel-scores.json.
 import { createHash } from 'node:crypto';
 import { Game } from '../../../dist/game.js';
-import { ActorKind } from '../../../dist/actors/kinds.js';
-import { standingOf } from '../../../dist/actors/actor-size.js';
+import { ActorKind } from '../../../dist/units/kinds.js';
+import { standingOf } from '../../../dist/units/actor-size.js';
 import { STAND_IN_ARTWORK, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import {

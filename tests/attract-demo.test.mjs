@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Game } from '../dist/game.js';
-import { PlayerActor } from '../dist/actors/player/player.js';
+import { PlayerActor } from '../dist/units/player/player.js';
 import { loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
 import { withRecordedMenu } from './adapters/recorded/recorded-menu.mjs';

@@ -1,5 +1,5 @@
 import { Screen } from './screen.js';
-import { PAGE_WIDTH } from '../actors/world.js';
+import { PAGE_WIDTH } from '../units/world.js';
 import type { ScrollGate } from '../streets/street.js';
 
 /** How far a shake moves the layers that shake: this many lines down. */

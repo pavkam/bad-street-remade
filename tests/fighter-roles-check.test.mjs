@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkFamilies } from '../dist/actors/family-checks.js';
-import { FAMILIES } from '../dist/actors/families.js';
-import { CombatantActor } from '../dist/actors/combatant.js';
-import { enemy } from '../dist/actors/enemy.js';
+import { checkFamilies } from '../dist/units/family-checks.js';
+import { FAMILIES } from '../dist/units/families.js';
+import { CombatantActor } from '../dist/units/combatant.js';
+import { enemy } from '../dist/units/enemy.js';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';
 
 // A fighter answers blows with the shared reactions, which show parts of its own sheet: a sheet that

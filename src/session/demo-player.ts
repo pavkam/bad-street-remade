@@ -1,4 +1,4 @@
-import { type ButtonName, ButtonSet } from '../actors/controls.js';
+import { type ButtonName, ButtonSet } from '../units/controls.js';
 import { type RandomInteger, requiredAt } from '../utils.js';
 
 /**

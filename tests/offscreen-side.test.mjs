@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { BoundaryMode } from '../dist/actors/facing.js';
+import { BoundaryMode } from '../dist/units/facing.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // An opponent off screen remembers the side of the street it left through, whatever happens to its

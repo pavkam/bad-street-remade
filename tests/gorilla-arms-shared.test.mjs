@@ -2,7 +2,7 @@
 // throwing, no arm in play ends because its gorilla's action changed.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ActorKind } from '../dist/actors/kinds.js';
+import { ActorKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 

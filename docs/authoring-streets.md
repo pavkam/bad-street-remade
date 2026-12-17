@@ -6,11 +6,11 @@ A street is **one value in one file**, an instance of `Street` (`new Street({ â€
 
 ## The street
 
-The class [`Street`](../src/streets/street.ts) holds everything about a level: its picture, its parameters and its script. Its methods answer what the engine asks of it (`restartAt`, `columnAt`). The entrances streets share are in [`src/actors/entry.ts`](../src/actors/entry.ts), and the type of the scene a stretch plays on (`EncounterScene`) is in [`street.ts`](../src/streets/street.ts). The enemies come from their own modules (`src/actors/<family>/<family>.ts`), whose `cast` is what a stretch spawns.
+The class [`Street`](../src/streets/street.ts) holds everything about a level: its picture, its parameters and its script. Its methods answer what the engine asks of it (`restartAt`, `columnAt`). The entrances streets share are in [`src/units/entry.ts`](../src/units/entry.ts), and the type of the scene a stretch plays on (`EncounterScene`) is in [`street.ts`](../src/streets/street.ts). The enemies come from their own modules (`src/units/<family>/<family>.ts`), whose `cast` is what a stretch spawns.
 
 ```ts
-import { mafioso } from '../actors/mafioso.js';
-import { fromRight } from '../actors/entry.js';
+import { mafioso } from '../units/mafioso.js';
+import { fromRight } from '../units/entry.js';
 import greyStoops from '../../assets/graphics/panoramas/grey-stoops.png';
 import { Street } from './street.js';
 
@@ -68,14 +68,14 @@ A stretch is a generator over the scene; it yields scheduling signals and perfor
 | `pauseScrolling()` / `resumeScrolling()`                         | Hold the camera for a fight and release it (`fightCheckpointGuard` is a whole fight).                                                                                                                         |
 | `triggerEnemyTimeouts(cast?)`                                    | Makes lingering enemies (all, or one cast) leave; the player and props are exempt.                                                                                                                            |
 
-The beats of the scene: `scene.arriveAt(landmark, leaving?)` waits for a landmark and lets what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling` (from [`src/actors/entry.ts`](../src/actors/entry.ts)). The player enters before the first stretch; the engine does it.
+The beats of the scene: `scene.arriveAt(landmark, leaving?)` waits for a landmark and lets what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling` (from [`src/units/entry.ts`](../src/units/entry.ts)). The player enters before the first stretch; the engine does it.
 
 A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five actors (the player among them) and the street has room for two enemies at once (a motorcyclist takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/gates/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped. Given the game's spawns it also refuses a spawn, wait or repeat that names a cast the game does not have (by street and label, as play would), and a stretch that makes no end in 10,000 calls (a loop that waits for a yes the check never gives). Run it on every new street:
 
 ```js
 import { checkStreetArtwork } from './tools/gates/artwork-check.mjs';
-import { FAMILIES } from './dist/actors/families.js';
-import { rolesOf, spawnsOf } from './dist/actors/cast.js';
+import { FAMILIES } from './dist/units/families.js';
+import { rolesOf, spawnsOf } from './dist/units/cast.js';
 
 const families = [...FAMILIES, myFamily];
 const roles = rolesOf(families);

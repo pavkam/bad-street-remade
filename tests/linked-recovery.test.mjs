@@ -4,11 +4,11 @@
 // fires and the response that runs is the recovering one.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact } from '../dist/actors/action.js';
-import { ActorBeat } from '../dist/actors/actor-engine.js';
+import { Impact } from '../dist/units/action.js';
+import { ActorBeat } from '../dist/units/actor-engine.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { HoldState, Interruption } from '../dist/actors/slots.js';
+import { HoldState, Interruption } from '../dist/units/slots.js';
 
 /**
  * A mafioso struck by `impact`, linked to the player, with its reaction installed; calls are recorded.

@@ -1,5 +1,5 @@
 import type { SoundSystem } from './audio/index.js';
-import { type ButtonName, ButtonSet } from './actors/controls.js';
+import { type ButtonName, ButtonSet } from './units/controls.js';
 
 /**
  * The key that gets a player out of what is on the screen: it leaves a stage for the menu, ends a

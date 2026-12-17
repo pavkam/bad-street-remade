@@ -1,8 +1,8 @@
 // Serves encounter-schedules.json: drives a street scenario on artificial columns and reports its spawn schedule.
 import { createHash } from 'node:crypto';
 import { recordedSpawn } from './recorded/spawn-result.mjs';
-import { ActorKind } from '../../dist/actors/kinds.js';
-import { SpawnBehavior } from '../../dist/actors/action.js';
+import { ActorKind } from '../../dist/units/kinds.js';
+import { SpawnBehavior } from '../../dist/units/action.js';
 import { roleByte } from './recorded/kind-numbers.mjs';
 import { spawnNumber } from './recorded/recorded-entity.mjs';
 import { Game } from '../../dist/game.js';

@@ -71,8 +71,8 @@ test('production functions and browser dependencies contain no CPU execution sca
     stages,
     /StageStep|legacy|stageScriptCursor|savedReturn|progressSnapshot|Bytecode/,
   );
-  assert.ok(inputs.includes('src/actors/actor-engine.ts'));
-  assert.ok(inputs.includes('src/actors/player/player.ts'));
+  assert.ok(inputs.includes('src/units/actor-engine.ts'));
+  assert.ok(inputs.includes('src/units/player/player.ts'));
 
   for (const name of [
     'mafioso',
@@ -90,9 +90,9 @@ test('production functions and browser dependencies contain no CPU execution sca
     assert.ok(
       inputs.some(
         (file) =>
-          file.startsWith('src/actors/') &&
+          file.startsWith('src/units/') &&
           (squash(file).includes(squash(name)) ||
-            file.startsWith(`src/actors/${name.split('-')[0]}/`)),
+            file.startsWith(`src/units/${name.split('-')[0]}/`)),
       ),
       name,
     );
@@ -114,7 +114,7 @@ test('production functions and browser dependencies contain no CPU execution sca
   }
 
   assert.doesNotMatch(
-    readFileSync('src/actors/actor-engine.ts', 'utf8'),
+    readFileSync('src/units/actor-engine.ts', 'utf8'),
     /ScriptResponse|ScriptDecision|currentStep/,
   );
   assert.doesNotMatch(
@@ -122,7 +122,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     /LevelStep|private perform|export function spawn/,
   );
 
-  for (const file of files('src/actors').filter((file) => file.endsWith('.ts'))) {
+  for (const file of files('src/units').filter((file) => file.endsWith('.ts'))) {
     assert.doesNotMatch(
       readFileSync(file, 'utf8'),
       /\byield\s+(?:\{|content\b)|BehaviorActor|ActorRules|chooseCommand|chooseBehavior|\bcommands\s*[:=]|\b(?:baseCommand|previousCommand|aiCommand|pendingCommand|requestKind|commandInterrupt|interruptedCommand|storedLinkedCommand)\b/,
@@ -130,7 +130,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     );
   }
 
-  const actor = readFileSync('src/actors/speech-bubble.ts', 'utf8');
+  const actor = readFileSync('src/units/speech-bubble.ts', 'utf8');
 
   assert.doesNotMatch(
     actor,
@@ -157,10 +157,11 @@ test('production functions and browser dependencies contain no CPU execution sca
     'src/data/resources.ts',
     'dist/assets/resources.js',
     'dist/data/resources.js',
-    'src/actors/behavior.ts',
-    'src/actors/rules.ts',
-    'src/actors/commands.ts',
-    'src/actors/scripts',
+    'src/actors',
+    'src/units/behavior.ts',
+    'src/units/rules.ts',
+    'src/units/commands.ts',
+    'src/units/scripts',
     'src/data/stage-scripts.ts',
     'src/data/stages.ts',
     'dist/data/stages.js',
@@ -189,14 +190,14 @@ test('production functions and browser dependencies contain no CPU execution sca
 test('actors know nothing of the HUD, the keyboard, the lobby, the players or the session', () => {
   const outside = /from '(?:\.\.\/)+(?:hud\/|lobby\/|keyboard\.js|session\/|game\.js)/;
 
-  for (const file of files('src/actors').filter((file) => file.endsWith('.ts'))) {
+  for (const file of files('src/units').filter((file) => file.endsWith('.ts'))) {
     assert.doesNotMatch(readFileSync(file, 'utf8'), outside, file);
   }
 });
 
 test('a session knows nothing of the game that plays it', () => {
   // The buttons are the words the demo's player speaks, and the utilities are nobody's.
-  const allowed = new Set(['../actors/controls.js', '../utils.js']);
+  const allowed = new Set(['../units/controls.js', '../utils.js']);
 
   for (const file of files('src/session').filter((file) => file.endsWith('.ts'))) {
     for (const [, from] of readFileSync(file, 'utf8').matchAll(/from '(\.\.\/[^']*)'/g)) {

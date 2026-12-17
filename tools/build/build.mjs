@@ -53,10 +53,10 @@ await putPicturesIn();
 
 await mkdir(new URL('../../dist/data', import.meta.url), { recursive: true });
 // The pose sheets read their pictures' sizes while they load, so these come first.
-await mkdir(new URL('../../dist/actors/shared', import.meta.url), { recursive: true });
+await mkdir(new URL('../../dist/units/shared', import.meta.url), { recursive: true });
 await writeModule(GENERATED.spriteSizes, await spriteSizes(root));
 
-const { spriteFiles } = await import('../../dist/actors/families.js');
+const { spriteFiles } = await import('../../dist/units/families.js');
 
 // The page: the generated modules replace the typed stubs the sources import.
 await bundlePage({ entry: 'src/page.ts', outfile: 'dist/browser-bundle.js', spriteFiles });

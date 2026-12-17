@@ -1,7 +1,7 @@
 // The vertical phase of a thrown piece is a local of the piece now. The pins recorded the last
 // phase chosen as a shared value (it keeps what the last piece chose, see
 // docs/evidence/removed-actor-routines.md); this notes it as it is chosen, per game, for the adapters.
-import { EffectActor } from '../../../dist/actors/effect.js';
+import { EffectActor } from '../../../dist/units/effect.js';
 
 const last = new WeakMap();
 const choose = EffectActor.prototype.chooseRandomHeightPhase;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FAMILIES } from '../dist/actors/families.js';
+import { FAMILIES } from '../dist/units/families.js';
 import { TUMBLE } from '../dist/examples/lurker/lurker.js';
 import { LURKER_PRESET, lurkers, PEBBLE_KIND } from './adapters/lurker-family.mjs';
 

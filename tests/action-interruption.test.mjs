@@ -5,9 +5,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { ActorBeat } from '../dist/actors/actor-engine.js';
+import { ActorBeat } from '../dist/units/actor-engine.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { Interruption } from '../dist/actors/slots.js';
+import { Interruption } from '../dist/units/slots.js';
 
 function mafioso() {
   const { game, services } = actorFixture(SpawnPreset.MafiosoFromRight);

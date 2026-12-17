@@ -3,18 +3,18 @@
 // pounces when close, shrugs off a first blow and falls to a second, and burrows away when its time
 // is up. Its pictures are copies of shipped ones under new names (examples/lurker/pictures). The
 // street it appears in is street.ts; page.ts plays both in a page of their own.
-import { type ActionSelection, Impact, SpawnBehavior } from 'badstr/actors/action.js';
-import type { ActorSequence, Starts } from 'badstr/actors/actor.js';
-import { ActorSize } from 'badstr/actors/actor-size.js';
-import { CombatantActor } from 'badstr/actors/combatant.js';
-import { companion, enemy } from 'badstr/actors/enemy.js';
-import { ProjectileActor } from 'badstr/actors/projectile.js';
-import { step } from 'badstr/actors/shared/frames.js';
+import { type ActionSelection, Impact, SpawnBehavior } from 'badstr/units/action.js';
+import type { ActorSequence, Starts } from 'badstr/units/actor.js';
+import { ActorSize } from 'badstr/units/actor-size.js';
+import { CombatantActor } from 'badstr/units/combatant.js';
+import { companion, enemy } from 'badstr/units/enemy.js';
+import { ProjectileActor } from 'badstr/units/projectile.js';
+import { step } from 'badstr/units/shared/frames.js';
 import type { GameSound } from 'badstr/sounds/game-sound.js';
 import { jump } from 'badstr/sounds/jump.js';
 import { instrument, notes } from 'badstr/sounds/notation.js';
 
-declare module 'badstr/actors/action.js' {
+declare module 'badstr/units/action.js' {
   /** The pebble's way of entering that only this enemy knows. */
   interface FamilyBehaviors {
     tumble: true;

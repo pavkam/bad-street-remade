@@ -2,7 +2,7 @@
 // tick and are cancelled, update by update. The watched names are the surface families and the engine
 // call (the actor's verbs and the cycle's entry points), so the trace holds while the class that
 // implements them is reorganised; a script is named by the order it was first seen in.
-import { ActorScript } from '../../dist/actors/actor-engine.js';
+import { ActorScript } from '../../dist/units/actor-engine.js';
 import { Encounter } from '../../dist/streets/street.js';
 import { recordedEntity } from './recorded/recorded-entity.mjs';
 
