@@ -33,7 +33,7 @@ async function loseALifeInTheClearDelay(street, checkpoint, wonAtFrame) {
       Object.assign(seen, {
         street: session.active.streetId,
         restartPoint: session.active.checkpoint,
-        clock: session.clock.secondsRemaining,
+        clock: session.secondsRemaining,
         firstColumn: scenery.entry.firstColumn,
       });
 

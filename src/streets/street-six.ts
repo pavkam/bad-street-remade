@@ -24,7 +24,7 @@ export const sixthStreet = new Street({
   enemyReach: 64,
   fastMomentum: true,
   strikes: { family: 'combination', sweep: false },
-  panorama: 'dusk-grey-stoops',
+  panorama: 'grey-stoops',
   checkpoints: [
     {
       *play(scene) {
@@ -42,7 +42,7 @@ export const sixthStreet = new Street({
     },
     {
       at: 34.48,
-      panorama: 'dusk-grey-stoops-second-encounter',
+      panorama: 'grey-stoops-second-encounter',
       timePenaltySeconds: 30,
       *play(scene) {
         yield scene.spawn(bulldog.cast, 'Checkpoint bulldog');

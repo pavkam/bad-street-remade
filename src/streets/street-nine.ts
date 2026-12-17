@@ -29,7 +29,7 @@ export const ninthStreet = new Street({
   enemyReach: 64,
   fastMomentum: true,
   strikes: { family: 'heldLinked', sweep: false },
-  panorama: 'dusk-brick-shopfronts',
+  panorama: 'brick-shopfronts',
   checkpoints: [
     {
       *play(scene) {

@@ -128,6 +128,15 @@ const characters = {
 };
 
 /** What a script can do. Every action that takes time is a generator, used with yield*. */
+/** Sets the stage clock's seconds: a build from before 2026-12-17 kept them on a clock object of the session. */
+function setSecondsRemaining(session, seconds) {
+  if (session.clock === undefined) {
+    session.secondsRemaining = seconds;
+  } else {
+    session.clock.secondsRemaining = seconds;
+  }
+}
+
 function makeHand(context) {
   const hand = {
     get game() {
@@ -233,7 +242,7 @@ function makeHand(context) {
 
       Object.assign(session.active, 'stage' in done ? done : { completion: done }, set);
       context.progress(session.active);
-      session.clock.secondsRemaining = seconds;
+      setSecondsRemaining(session, seconds);
     },
     /**
      * From a running game to the menu: every player loses their last life. `scores` gives the score
@@ -777,7 +786,7 @@ function scripted() {
         for (let frame = 0; frame < 1500 && pair.length < 2; frame++) {
           yield* h.boundary('stage.frame.after');
           slots.player.health = 10;
-          session.clock.secondsRemaining = 99;
+          setSecondsRemaining(session, 99);
           pair = fighters().slice(0, 2);
 
           if (pair.length === 1) {
@@ -822,7 +831,7 @@ function scripted() {
             for (let frame = 0; frame < 14; frame++) {
               yield* h.boundary('stage.frame.after');
               slots.player.health = 10;
-              session.clock.secondsRemaining = 99;
+              setSecondsRemaining(session, 99);
               pair.forEach((enemy, index) => {
                 enemy.health = stamina[index];
               });

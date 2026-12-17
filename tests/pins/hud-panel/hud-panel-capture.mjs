@@ -106,7 +106,7 @@ export function captureHudPanel() {
   note('leader');
 
   for (const seconds of [0, 5, 99, 100, 7, 120, 7]) {
-    game.session.clock.secondsRemaining = seconds;
+    game.session.secondsRemaining = seconds;
     hud.clock.show();
     note(`clock ${seconds}`);
   }
@@ -115,7 +115,7 @@ export function captureHudPanel() {
   note('clock ink reset');
 
   for (const seconds of [30, 9, 9, 9]) {
-    game.session.clock.secondsRemaining = seconds;
+    game.session.secondsRemaining = seconds;
     hud.clock.show();
 
     for (let update = 0; update < 14; update++) {
@@ -175,7 +175,7 @@ export function captureHudPanel() {
 
   for (const count of [1, 2]) {
     game.useMode({ kind: 'players', count });
-    game.session.clock.secondsRemaining = 45;
+    game.session.secondsRemaining = 45;
     game.startGame(game.session.mode);
     note(`start of a ${count}-player game`, [
       game.session.active.lives,
