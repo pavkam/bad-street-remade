@@ -133,6 +133,12 @@ export interface Standing {
   readonly place: Place | undefined;
 }
 
+/** A request for room: a size, and the place to try first (the first place unless a unit goes back to its own). */
+export interface RoomRequest {
+  readonly size: UnitSize;
+  readonly prefer?: Place | undefined;
+}
+
 const STANDINGS = new Map<string, Standing>();
 
 /** The standing of a size (and place): the same object each time, so standings compare with ===. */

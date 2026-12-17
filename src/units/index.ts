@@ -5,15 +5,14 @@ import type { UnitSpawn } from '../streets/entry.js';
 import type { SoundSystem } from '../audio/index.js';
 import type { GameSound } from '../sounds/game-sound.js';
 import type { Facing } from './facing.js';
-import type { UnitSpawner } from '../streets/playfield/spawner.js';
 import type { UnitKind } from './kinds.js';
 import type { Geometry } from './geometry.js';
-import type { Slots } from '../streets/playfield/slots.js';
 import type { RandomInteger } from '../utils.js';
-import type { StreetShake } from '../streets/shake.js';
 import type { PlayerOrders } from './player/index.js';
-import type { Street } from '../streets/street.js';
-import type { UnitRoster } from '../streets/playfield/roster.js';
+import type { SpawnBehavior } from './action.js';
+import type { RoomRequest, Standing } from './unit-size.js';
+import type { Slot } from './state.js';
+import type { Unit } from './unit.js';
 import type { PurseBonus } from './enemies/granny.js';
 import type { RoleDefinition, UnitSheets } from './cast.js';
 
@@ -54,10 +53,50 @@ export interface UnitRules {
 
 /** What units read of the game being played. */
 export interface UnitPlay {
-  /** The street being played. */
-  readonly street: Street;
+  /** The street being played: how near an enemy of it comes before he strikes, in world units. */
+  readonly street: { readonly enemyReach: number };
   /** Adds points to the player's score; whether that earned a life. */
   award(points: number): boolean;
+}
+
+/** The places of the street, as a unit sees them. */
+export interface UnitPlaces {
+  /** The player's place. Another unit can stand there between his death and the restart. */
+  readonly player: Slot;
+  /** The row a unit of this standing has its feet on. */
+  groundRowOf(standing: Standing): number;
+  /** The place for what a unit launches; none when all are taken. */
+  highestFree(): Slot | undefined;
+  /** The unit in this place is gone. */
+  free(slot: Slot): void;
+}
+
+/** The units in those places. */
+export interface UnitsInPlaces {
+  get(index: number): Unit | undefined;
+  of(slot: Slot): Unit;
+}
+
+/**
+ * What a spawn did: 'spawned' a unit; 'dropped' the request (its size is one that is dropped when
+ * there is no room: the street's script goes on); or must 'retry'
+ * (there is no room yet and the size waits for it: the script waits).
+ */
+export type SpawnResult = 'spawned' | 'dropped' | 'retry';
+
+/** Who gives units their room in the street. */
+export interface RoomKeeper {
+  /** A unit comes into a free place. */
+  spawn(slot: Slot, spawn: UnitSpawn, behavior?: SpawnBehavior): SpawnResult;
+  /** The unit takes another size; false when there is no room for it. */
+  changeSize(slot: Slot, request: RoomRequest | undefined): boolean;
+}
+
+/** The shake of the picture, which a blow asks for. */
+export interface Shake {
+  requestShake(): void;
+  holdStreetEdge(): void;
+  releaseStreetEdge(): void;
 }
 
 /**
@@ -72,14 +111,14 @@ export interface UnitContext {
   readonly sheets: UnitSheets;
   /** The spawn of every thing a unit throws, by its kind (and of the enemies, by their entries). */
   readonly spawns: Readonly<Record<string, UnitSpawn>>;
-  /** The five slots. */
-  readonly slots: Slots;
+  /** The five places of the street. */
+  readonly slots: UnitPlaces;
   /** The values that units of one kind share (see SharedValues). */
   readonly shared: SharedValues;
   /** The other units, by slot. */
-  readonly units: Pick<UnitRoster, 'create' | 'get' | 'of'>;
-  /** Spawning, changing a unit's size and taking a unit out of the street's room. */
-  readonly spawner: Pick<UnitSpawner, 'spawn' | 'leaveRoom' | 'changeSize'>;
+  readonly units: UnitsInPlaces;
+  /** Spawning, and changing a unit's size. */
+  readonly spawner: RoomKeeper;
   readonly rules: UnitRules;
   /** What strikes, warns and pays: how the units fight each other. */
   readonly combat: Combat;
@@ -97,7 +136,7 @@ export interface UnitContext {
   /** Who tells the player what to do. */
   readonly orders: PlayerOrders;
   /** The shake of the next frame, which a blow asks for. */
-  readonly response: StreetShake;
+  readonly response: Shake;
   /** The game's random source (injectable in tests). */
   readonly randomInteger: RandomInteger;
 }

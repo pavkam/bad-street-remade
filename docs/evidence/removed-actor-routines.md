@@ -903,7 +903,7 @@ Original (tag `dos-verification-v1`): the trace of the health byte `75FD` under 
 
 With it went the only case of two actors that share where they ride in and the facing they saved: the motorcyclist takes both places, so no second one is ever alive beside him (`tests/effect-shared-values.test.mjs`). No fixture was edited.
 
-Restore with `git show <parent of the commit adding this entry>:src/units/props/speech-bubble.ts` (and `src/units/effect.ts`).
+Restore with `git show 2808b8ae^:src/units/props/speech-bubble.ts` and `git show 2808b8ae^:src/units/effect.ts`.
 
 ## The player's answers to his own blows
 
@@ -917,7 +917,7 @@ Known limit, as for the thrown objects: a column past the end of a set's own tab
 
 Reachable by a new enemy, and a change for one: a hit of its own that deals one of the eight used to make the player throw that punch or kick. The worked example did (`examples/stomper` dealt `Low`); it deals `Combination` now, which hurts and floors him. `tools/gates/compare-builds.mjs` injects impacts at random and no longer gives the player these eight. No fixture was edited.
 
-Restore with `git show <parent of the commit adding this entry>:src/units/player/player.ts`.
+Restore with `git show 85557b6d^:src/units/player/player.ts`.
 
 ## The buttons as the last poll found them (`GameInput.controls`)
 

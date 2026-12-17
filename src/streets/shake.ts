@@ -1,3 +1,5 @@
+import type { Shake } from '../units/index.js';
+
 /**
  * Whether the next frame shakes. Three things on screen ask for a
  * shake: a hit on the player (a blast or a break-free), the gorilla's blow as it lands, and a sprite
@@ -9,7 +11,7 @@
  * the test adapter `tests/adapters/recorded/dos-hit-response.mjs` for the pins and the recorded
  * random sequences.
  */
-export class StreetShake {
+export class StreetShake implements Shake {
   /** Whether the next frame shakes. */
   shakeRequested = false;
   /**

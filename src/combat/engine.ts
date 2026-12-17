@@ -1,6 +1,5 @@
 import type { Slot } from '../units/state.js';
-import type { Slots } from '../streets/playfield/slots.js';
-import type { BlowPrice, Combat, Combatant, Payer, Strike } from './index.js';
+import type { BlowPrice, Combat, Combatant, Payer, Standings, Strike } from './index.js';
 import type { InteractionDefinition, InteractionId } from './hits.js';
 import { Reach } from './reach.js';
 import { requiredNamed } from '../utils.js';
@@ -11,7 +10,7 @@ import { isSize, UnitSize } from '../units/unit-size.js';
 
 /** What the engine is made with. */
 export interface CombatOptions {
-  readonly slots: Slots;
+  readonly slots: Standings;
   /** The unit that stands in a slot. */
   readonly unitIn: (slot: Slot) => Combatant;
   /** What every hit reaches and does, by name. */
