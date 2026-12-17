@@ -45,7 +45,7 @@ test('production functions and browser dependencies contain no CPU execution sca
   );
 
   assert.ok(inputs.includes('src/game.ts'));
-  assert.ok(inputs.includes('src/rendering/panorama.ts'));
+  assert.ok(inputs.includes('src/rendering/compositor.ts'));
   assert.ok(inputs.some((source) => source.endsWith('assets/graphics/panoramas/street-1.png')));
   assert.ok(inputs.every((source) => !source.includes('assets/graphics/city/')));
   assert.match(readFileSync('index.html', 'utf8'), /BrowserGame\.fromDocument\(\)\.initialize\(\)/);
@@ -208,6 +208,23 @@ test('a session knows nothing of the game that plays it', () => {
   for (const file of files('src/session').filter((file) => file.endsWith('.ts'))) {
     for (const [, from] of readFileSync(file, 'utf8').matchAll(/from '(\.\.\/[^']*)'/g)) {
       assert.ok(allowed.has(from), `${file} imports ${from}`);
+    }
+  }
+});
+
+test('the rendering system knows nothing of what it shows', () => {
+  for (const file of files('src/rendering')) {
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /from '\.\.\//, file);
+  }
+});
+
+test('only the rendering system meets the pixels of the screen', () => {
+  for (const file of files('src').filter((file) => file.endsWith('.ts'))) {
+    const path = relative('.', file);
+
+    // The artwork makes pictures of the numbers in the files; testing.ts keeps a copy of what was shown.
+    if (!/^src\/(?:rendering|artwork|testing)/.test(path)) {
+      assert.doesNotMatch(readFileSync(file, 'utf8'), /\.pixels\b/, path);
     }
   }
 });

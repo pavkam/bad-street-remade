@@ -3,9 +3,9 @@ import test from 'node:test';
 import { impact } from '../dist/sounds/impact.js';
 import { TIMEOUT_STEP_FRAMES } from '../dist/streets/playfield/slots.js';
 import { IDLE_FRAMES_BEFORE_DEMO } from '../dist/lobby/menu.js';
-import { NAME_ENTRY_IDLE_POLLS } from '../dist/lobby/high-scores.js';
+import { NAME_ENTRY_IDLE_POLLS } from '../dist/lobby/high-score-screen.js';
 import { GameParameters } from '../dist/parameters.js';
-import { SCREEN_COLOURS } from '../dist/rendering/drawing.js';
+import { SCREEN_COLOURS } from '../dist/artwork/colours.js';
 import { START_MESSAGE_FRAMES } from '../dist/streets/stage-play.js';
 
 // The tunables as the game had them before they were gathered in one place.

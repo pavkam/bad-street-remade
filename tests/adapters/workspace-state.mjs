@@ -13,13 +13,7 @@ import { SCREEN_COLOURS } from '../../dist/artwork/colours.js';
 import { colourOf } from '../../dist/rendering/colour.js';
 import { recordedNumber } from './recorded/game-colours.mjs';
 
-const SKIPPED = new Set([
-  'game',
-  'view',
-  'parts',
-  'street',
-  'instances',
-]);
+const SKIPPED = new Set(['game', 'view', 'parts', 'street', 'instances']);
 
 /** The renderer state that no longer exists: the composition's views, repaint rectangles, cache source and clip, and the profile of the two looks. */
 export const GONE_RENDERER_STATE =

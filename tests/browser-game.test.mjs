@@ -2,11 +2,11 @@ import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Game, GameExit } from '../dist/game.js';
-import { BUNDLED_ARTWORK as embedded } from '../dist/rendering/artwork.js';
+import { BUNDLED_ARTWORK as embedded } from '../dist/artwork/bundled-artwork.js';
 import { BrowserGame } from '../dist/page.js';
 import { impact } from '../dist/sounds/impact.js';
 import { pendingKeys } from './adapters/engine-views.mjs';
-import { colourOf } from '../dist/rendering/drawing.js';
+import { colourOf } from '../dist/rendering/colour.js';
 
 /** Native browser services are mocked at the boundary; the real game components are assembled. */
 function harness(t) {

@@ -1,10 +1,8 @@
-import { Screen } from '../dist/rendering/screen.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fitViewport } from '../dist/rendering/presenter.js';
+import { fitViewport } from '../dist/rendering/viewport.js';
 
-// The picture is 320 × 200 shown 4:3 (a pixel is 1.2 times as tall as wide), at the largest scale
-// that fits.
+// The picture is shown 4:3, whatever pixels it has, at the largest scale that fits.
 const cases = [
   // name, area, ratio, width, height
   ['exactly 4:3 at 3x', { width: 960, height: 720 }, 1, 960, 720],
@@ -18,7 +16,3 @@ for (const [name, area, ratio, width, height] of cases) {
     assert.deepEqual(fitViewport(area, ratio), { width, height });
   });
 }
-
-test('the game draws a picture of 320 × 200 with a 32-line status panel', () => {
-  assert.deepEqual([Screen.SIZE.width, Screen.SIZE.height, Screen.PANEL_HEIGHT], [320, 200, 32]);
-});

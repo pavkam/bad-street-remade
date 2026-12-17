@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { Game } from '../dist/game.js';
-import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
+import { BUNDLED_ARTWORK } from '../dist/artwork/bundled-artwork.js';
 import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
 import { createHash } from 'node:crypto';
 
-import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/rendering/font.js';
+import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/artwork/font-tiles.js';
 import { bitmapFile, fileBitmap, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { sharedSheets, unitPoses } from '../dist/units/families.js';
 import { RECORDED_SPRITE_FILES } from './adapters/recorded/pose-numbers.mjs';

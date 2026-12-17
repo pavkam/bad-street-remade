@@ -2,7 +2,7 @@ import { SCREEN_COLOURS } from '../artwork/colours.js';
 import { PANEL } from '../hud/layout.js';
 import type { Area, Layer, Picture, Surface } from '../rendering/index.js';
 import { type Camera, STREET_COLUMN_UNITS, STREET_HEIGHT } from './camera.js';
-import { type PanoramaPicture, panoramaOf } from './panorama.js';
+import { panoramaOf, type PanoramaPicture } from './panorama.js';
 
 /**
  * The camera can scroll one column past the artwork: Encounter 5 played from the opening earns its
@@ -14,7 +14,7 @@ import { type PanoramaPicture, panoramaOf } from './panorama.js';
  * recorded frame pins the period; no other street's camera has been seen to read past its art, so
  * the same period there is the same rule applied without a frame of its own.
  */
-const SCENERY_LOOP_UNITS = 230 * STREET_COLUMN_UNITS;
+const SCENERY_LOOP_COLUMNS = 230;
 
 /** A panorama and the first column of the checkpoint that shows it. */
 interface StreetEntry {
@@ -69,7 +69,7 @@ export class StreetScenery implements Layer {
     };
 
     // What lies past the end of the street, and what a shake uncovers above it.
-    draw(SCENERY_LOOP_UNITS, view.top);
+    draw(SCENERY_LOOP_COLUMNS * STREET_COLUMN_UNITS, view.top);
     draw(0, view.top);
     draw(0, 0);
 
