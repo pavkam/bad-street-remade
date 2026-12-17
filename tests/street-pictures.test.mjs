@@ -22,16 +22,21 @@ function composedPixels(picture) {
   return pixels;
 }
 
-for (const checkpoint of [0, 1]) {
-  test(`street 6 shows a dusk repaint of street 1's picture, the same size, at entry ${checkpoint}`, () => {
-    const picture = getPanorama('grey-stoops', checkpoint);
-    const dusk = getPanorama('dusk-grey-stoops', checkpoint);
+test("streets 1 and 6 show pictures of their own, the size of the original's", () => {
+  const [first, sixth] = [SHIPPED_STREETS[0], SHIPPED_STREETS[5]];
 
-    assert.equal(SHIPPED_STREETS[5].panorama.name, 'dusk-grey-stoops');
-    assert.deepEqual([dusk.width, dusk.height], [picture.width, picture.height]);
-    assert.deepEqual([picture.width, picture.height], [928, 168]);
-  });
-}
+  assert.notEqual(first.panorama.name, sixth.panorama.name);
+
+  for (const street of [first, sixth]) {
+    assert.deepEqual([street.panorama.width, street.panorama.height], [928, 168]);
+
+    for (const checkpoint of street.checkpoints) {
+      const picture = checkpoint.panorama ?? street.panorama;
+
+      assert.deepEqual([picture.width, picture.height], [928, 168]);
+    }
+  }
+});
 
 test('only mapped street and checkpoint combinations select a panorama', () => {
   assert.equal(getPanorama('no-such-street', 0), undefined);

@@ -35,7 +35,7 @@ const syntheticStreet = new Street({
   enemyReach: 64,
   fastMomentum: true,
   strikes: { family: 'combination', sweep: true },
-  panorama: SHIPPED_PICTURES.get('grey-stoops'),
+  panorama: SHIPPED_PICTURES.get('street-1'),
   checkpoints: [
     { play: playSyntheticStreet },
     { at: 34.48, timePenaltySeconds: 30, play: playSyntheticStreet },
