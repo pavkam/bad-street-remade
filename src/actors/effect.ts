@@ -2,7 +2,7 @@ import { SoundCueId } from '../audio/sound-cues.js';
 import { InteractionId } from './interactions.js';
 import { step } from './shared/frames.js';
 import { partnerOf } from './slots.js';
-import { requiredAt } from '../required.js';
+import { requiredAt } from '../utils.js';
 import { wrapPage } from '../streets/coordinates.js';
 import { Actor, type ActorSequence, type BehaviorFactory } from './actor.js';
 import { BoundaryMode, headingOf } from './facing.js';

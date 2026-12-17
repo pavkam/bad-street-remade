@@ -5,7 +5,7 @@ import { bubbleGivesWayTo, type RoomRequest, StreetRoom } from '../streets/stree
 import { ActorDirection, BoundaryMode, headingOf } from './facing.js';
 import { ActionLock, PLAYER_SLOT, type Slot, type Slots } from './slots.js';
 
-import { requiredNamed } from '../required.js';
+import { requiredNamed } from '../utils.js';
 
 import type { RoleDefinition } from './cast.js';
 import type { ActorRoster } from './roster.js';

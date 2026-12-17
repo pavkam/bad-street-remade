@@ -1,4 +1,4 @@
-import { requiredNamed } from '../required.js';
+import { requiredNamed } from '../utils.js';
 import { ActorSize, isSize } from '../actors/actor-size.js';
 import type { ActorSpawner } from '../actors/spawner.js';
 import { ActorKind } from '../actors/kinds.js';

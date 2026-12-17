@@ -1,5 +1,5 @@
 import { type ButtonName, ButtonSet } from '../keyboard.js';
-import { requiredAt } from '../required.js';
+import { requiredAt } from '../utils.js';
 import type { BadstrGame, FlowStep } from '../controller.js';
 import type { RandomInteger } from '../components.js';
 import { GameParameters } from '../parameters.js';

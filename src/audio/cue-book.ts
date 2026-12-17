@@ -1,4 +1,4 @@
-import { requiredNamed } from '../required.js';
+import { requiredNamed } from '../utils.js';
 import { type ScoreInstruments, type SoundCue, soundCue } from './score.js';
 import score from './compiled-score.js';
 import { CUE_PRIORITIES, type SoundCueId } from './sound-cues.js';

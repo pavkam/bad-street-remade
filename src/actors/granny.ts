@@ -9,6 +9,7 @@ import { fourFrameExit } from './combat/locomotion.js';
 import { CombatantActor } from './combatant.js';
 import { companion, enemy } from './enemy.js';
 import { ProjectileActor, STRAIGHT_THROW } from './projectile.js';
+import { requiredAt } from '../utils.js';
 import { UNTOUCHABLE } from './shared/bodies.js';
 import { step } from './shared/frames.js';
 import { poseSheet } from './shared/pose-sheet.js';
@@ -304,13 +305,7 @@ const PURSE_THROW_CHANCE_PERCENT = [
 /* eslint-enable @typescript-eslint/no-magic-numbers */
 
 export function purseThrowChancePercent(bonusStep: number): number {
-  const percent = PURSE_THROW_CHANCE_PERCENT[bonusStep];
-
-  if (percent === undefined) {
-    throw new RangeError(`Missing data at index ${String(bonusStep)}`);
-  }
-
-  return percent;
+  return requiredAt(PURSE_THROW_CHANCE_PERCENT, bonusStep);
 }
 
 /** The bonus counter grows to this many counts and no further. */

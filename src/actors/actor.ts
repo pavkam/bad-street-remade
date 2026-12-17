@@ -1,4 +1,4 @@
-import { requiredNamed } from '../required.js';
+import { requiredNamed } from '../utils.js';
 import { ActorSize, isSize } from './actor-size.js';
 import type { RoomRequest } from '../streets/street-room.js';
 import type { InteractionId } from './interactions.js';
