@@ -32,7 +32,7 @@ for (let level = 1; level <= 10; level++) {
       );
 
       Object.assign(game.session.active, { streetId: level, checkpoint });
-      const origin = game.streetRun.enterStreet(street);
+      const origin = game.stage.enterStreet(street);
 
       game.camera.resetViewport();
       game.camera.beginPrefill(origin);
@@ -44,7 +44,7 @@ for (let level = 1; level <= 10; level++) {
         hitResponseOf(game).request(3);
         const column = game.camera.worldColumn;
 
-        game.streetRun.holdAtStreetEnd();
+        game.stage.holdAtStreetEnd();
         game.response.clear();
         const end = game.stage.encounter.scrollGate === 'background-held';
 
@@ -59,7 +59,7 @@ for (let level = 1; level <= 10; level++) {
           game.camera.stepUnits = frame % 2 ? 8 : 0;
         }
 
-        game.streetRun.advanceCamera();
+        game.stage.advanceCamera();
       }
 
       assert.equal(held, 3);

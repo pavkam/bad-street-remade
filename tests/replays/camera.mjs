@@ -101,7 +101,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
   withSceneryDraws(game);
   withFrozenStageCard(game);
   withRecordedMenu(game);
-  const { streetRun, camera, stage } = game;
+  const { camera, stage } = game;
 
   function observe() {
     frame++;
@@ -165,7 +165,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       hitResponseOf(game).request(3);
     }
 
-    streetRun.holdAtStreetEnd();
+    stage.holdAtStreetEnd();
     await game.waitFrames(1);
   }
 
