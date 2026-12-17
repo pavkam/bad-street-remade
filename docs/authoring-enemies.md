@@ -35,7 +35,7 @@ export const stomper = enemy({
   fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' },
   attributes: { health: 2, timeoutFrames: 480 },
   enters: { right: {} },
-  hits: { stomp: { impact: Impact.Low, height: 40, near: 10, far: 60, damage: 1 } },
+  hits: { stomp: { impact: Impact.Combination, height: 40, near: 10, far: 60, damage: 1 } },
 
   actor: ({ poses, hits }) => {
     const stride = [
@@ -179,7 +179,7 @@ Every action begins open to anything. `setInterruption` changes that from then o
 ## Hits
 
 ```ts
-hits: { stomp: { impact: Impact.Low, height: 40, near: 10, far: 60, damage: 1 } }
+hits: { stomp: { impact: Impact.Combination, height: 40, near: 10, far: 60, damage: 1 } }
 ```
 
 - `near` and `far`: how far ahead it reaches, measured from the attacker's origin. A negative `near` starts behind it.
@@ -202,6 +202,8 @@ hits: { stomp: { impact: Impact.Low, height: 40, near: 10, far: 60, damage: 1 } 
 | `Combination` | Pulled in again and again while the attacker's combination goes on, one health cost each; ends when it ends.                 |
 | `HeldStrike`  | Held and struck over and over (it sways to and fro) until the attacker finishes with a slam.                                 |
 | `Transform`   | Drawn into the fight cloud and spun there until the attack that holds it ends.                                               |
+
+The player answers four of them: `Combination` (he falls, and it costs him the hit's `damage`), `Lift` (spun round first, then the same), `Linked` (thrown along an arc) and `Knockdown` (slides along the ground); the last two cost him the game's price of a knockdown. The others are his own blows and pass him by, so give an enemy's hit one of the four.
 
 An enemy answers these by itself, and loses its health inside the reaction. To answer differently:
 

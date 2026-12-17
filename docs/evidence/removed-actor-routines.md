@@ -904,3 +904,17 @@ Original (tag `dos-verification-v1`): the trace of the health byte `75FD` under 
 With it went the only case of two actors that share where they ride in and the facing they saved: the motorcyclist takes both places, so no second one is ever alive beside him (`tests/effect-shared-values.test.mjs`). No fixture was edited.
 
 Restore with `git show <parent of the commit adding this entry>:src/units/props/speech-bubble.ts` (and `src/units/effect.ts`).
+
+## The player's answers to his own blows
+
+Removed: the cases `Light`, `Stagger`, `Knockback`, `Forward`, `Upper`, `HeldStrike`, `Low` and `Transform` of `PlayerActor.impactResponse`. Each made the player do, as a "reaction", the move his own buttons choose (`inputSelection(attack + …)`). He now answers them as he answers `Airborne`: not at all.
+
+Our code, writer trace (`rg "hit\(Impact" src`): what can strike the player states `Combination` (the blades, the banana, the arms, the basketball, the hands, the bite, the mafioso's outer strike, a thrown object), `Lift` (the karate roll), `Linked` (the fatty's belly), `Knockdown` (the motorcyclist) and `Airborne` (the heart's pickup). The eight are stated only by the player's own hits, and `Reach.findStruck` never finds the striker himself. `requestImpact` has one caller, the strike (`src/combat/engine.ts`).
+
+Original (tag `dos-verification-v1`): the table gives the eight commands (16 to 22 and 24) to hits 5 to 11 and 13 only, and an entity strikes with a hit only through script opcode 76 `link_selected_entity`. Walking the decoded scripts (`tools/verification/actors/action-programs.ts`, 1,417 steps: fall-through, branch and call targets, callback replacements) from every column of each set's own command table (`actor-profiles.json`), and the player's from the stage attacks too, the hits reached are: set 0, the player's, 1 to 11, 13 and 23; the other sets 14 to 24, 26 and 27; the three continuations 28. No other set reaches one of the eight. The commands an entity gives itself in the table are its own set's, so a command 16 to 24 on the player can come only from his own buttons.
+
+Known limit, as for the thrown objects: a column past the end of a set's own table reads its neighbours. The byte 255 columns into the basket-baller's set names script 18, which does strike with hit 11; nothing in the game gives him that command.
+
+Reachable by a new enemy, and a change for one: a hit of its own that deals one of the eight used to make the player throw that punch or kick. The worked example did (`examples/stomper` dealt `Low`); it deals `Combination` now, which hurts and floors him. `tools/gates/compare-builds.mjs` injects impacts at random and no longer gives the player these eight. No fixture was edited.
+
+Restore with `git show <parent of the commit adding this entry>:src/units/player/player.ts`.
