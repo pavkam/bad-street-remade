@@ -3,11 +3,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { UnitKind } from '../dist/units/kinds.js';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 test('a gorilla that keeps its arms swinging does it for the arms of the other gorilla too', () => {
-  const { game } = actorFixture(SpawnPreset.Gorilla);
+  const { game } = actorFixture('gorilla');
 
   // Roles only: the arms and the second gorilla need no artwork for what is asked of them here.
   for (const [slot, role] of [

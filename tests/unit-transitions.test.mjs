@@ -3,10 +3,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { UnitSignal } from '../dist/combat/signal.js';
 
-for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
+for (const preset of ['invisible-scalper', 'scalper']) {
   for (const random of [20, 180]) {
     for (const blocked of ['none', 'asset', 'pool', 'timeout']) {
       test(`carrier ${preset}, random ${random}, blocked ${blocked}: bomb/life drops remain mutually exclusive`, () => {
@@ -19,10 +18,8 @@ for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
 
         if (blocked === 'asset') {
           assert.equal(
-            state.playfield.spawner.spawn(
-              state.slots.at(2),
-              state.cast.spawns[SpawnPreset.GrannyPurse],
-            ) === 'spawned',
+            state.playfield.spawner.spawn(state.slots.at(2), state.cast.spawns['granny-purse']) ===
+              'spawned',
             true,
           );
           state.slots.items[2].actionLockTicks = 2;
@@ -54,7 +51,7 @@ for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
 }
 
 test('a jump signal interrupts the active Mafioso routine on the next update', () => {
-  const { game, services } = actorFixture(SpawnPreset.MafiosoFromRight);
+  const { game, services } = actorFixture('mafioso-from-right');
   const actor = game.units.get(1);
 
   for (let tick = 0; tick < 5; tick++) {

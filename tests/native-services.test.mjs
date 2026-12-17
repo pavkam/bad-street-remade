@@ -1,5 +1,4 @@
 import { offeredByVoices, refreshed } from './adapters/audio-cue.mjs';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Game } from '../dist/game.js';
@@ -65,8 +64,7 @@ test('recovery owns a position and positive countdown rather than split bytes', 
 
   game.playfield.spawner.clearSlots();
   assert.equal(
-    game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Motorcyclist]) ===
-      'spawned',
+    game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns['motorcyclist']) === 'spawned',
     true,
   );
   const actor = game.slots.items[0];
