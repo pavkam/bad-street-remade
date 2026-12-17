@@ -13,7 +13,6 @@
   },
   "columnWidth": 8,
   "endColumn": 233,
-  "image": "poster-walls.png",
   "entries": {
     "opening": {
       "firstColumn": 0,
@@ -31,8 +30,7 @@
         "x": 1056,
         "y": 0,
         "width": 728,
-        "height": 112,
-        "image": "poster-walls-final-encounter.png"
+        "height": 112
       }
     }
   }

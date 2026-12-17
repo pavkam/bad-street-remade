@@ -11,7 +11,7 @@
 // bounds; the original draws them in the conditional response randomization at 1FE7h while it
 // interprets the layout stream, which is not reproduced, so the counts cannot be derived from
 // anything else. Provenance: measured on the original for all 26 reachable level and checkpoint
-// starts (tests/fixtures/street-hit-cues.json, reproduced by tools/artwork/verify-street-cues.mjs).
+// starts (tests/fixtures/street-hit-cues.json, recorded on the original; the tool is in the tag dos-verification-v1).
 // In the original the layout interpreter is at 1DC6h, the conditional response randomization it
 // calls is at 1FE7h and the scroll routine at 18C8h. A read-only comparison against the seven
 // hash-verified originals (evidence commit 30da342def0e045a49adff4ea7f76b03e1b8fe8d) matched all

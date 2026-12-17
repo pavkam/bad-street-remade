@@ -28,9 +28,8 @@ What `npm run build` and the page bundles read and produce.
 
 - `baseline/write-baseline.mjs` (`node tools/baseline/write-baseline.mjs --replace`): writes `tests/replays/baseline.json`, the game's own state, clock, speaker and sound for every tape. Only for an approved change of play, in a commit of its own.
 
-## Evidence about the original (need the evidence checkout; see their READMEs)
+## Proofs
 
-- `artwork/`: reads the original's displayed streets and checks the street pictures against them ([README](artwork/README.md)).
 - `proofs/hit-extents.mjs`: the exhaustive comparison of the original's hit tests with the game's world-unit form (a few minutes; `tests/hit-extents.test.mjs` runs a reduced domain).
 
 ## The original
