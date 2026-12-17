@@ -1,17 +1,18 @@
-import { refreshed } from './adapters/speaker-refresh.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { IMPACT_NOISE, WebAudioSpeaker } from '../dist/audio/speaker.js';
+import { BrowserOutput } from '../dist/audio/browser-output.js';
+import { Synthesizer } from '../dist/audio/synthesizer.js';
 import { Game } from '../dist/game.js';
-import { recordedVoice, startCue } from './adapters/audio-cue.mjs';
+import { impact } from '../dist/sounds/impact.js';
+import { advanceStep, refreshed, soundsOf, startCue } from './adapters/audio-cue.mjs';
 
-/** Play one impact on a speaker whose audio context hands out `samples` as the noise buffer. */
+/** Play one impact on an output whose audio context hands out `samples` as the noise buffer. */
 function playImpactInto(samples) {
-  const speaker = new WebAudioSpeaker();
+  const output = new BrowserOutput();
   const source = { connect() {}, start() {}, stop() {} };
 
-  speaker.graph = {
+  output.graph = {
     context: {
       sampleRate: 48000,
       currentTime: 0,
@@ -21,7 +22,7 @@ function playImpactInto(samples) {
     toneGain: { gain: { setValueAtTime() {} } },
     outputGain: {},
   };
-  speaker.playNoise(IMPACT_NOISE.milliseconds);
+  output.playNoise(impact);
 }
 
 test('impact noise retains the original pulse count, low-frequency body and full-strength tail', (t) => {
@@ -29,7 +30,7 @@ test('impact noise retains the original pulse count, low-frequency body and full
 
   // A repeatable distribution spans the pulse lengths without a production RNG seed.
   t.mock.method(Math, 'random', () => ((randomIndex++ * 37) % 251) / 251);
-  const samples = new Float32Array((48000 * IMPACT_NOISE.milliseconds) / 1000);
+  const samples = new Float32Array((48000 * impact.milliseconds) / 1000);
 
   playImpactInto(samples);
   let transitions = 0;
@@ -79,32 +80,47 @@ const expectedTraces = [
   '1EnxBBdSaRi1pGAy7auEeDLRhBK+Zxb6McDk/QFqmTI=', // sequence 23
 ];
 
+const sounds = await soundsOf('.');
+
 for (const [index, expected] of expectedTraces.entries()) {
   test(`sound sequence ${index + 1} keeps its voice, tone and silence for 64 ticks`, () => {
     const game = new Game();
 
-    startCue(game.audio, index + 1, 0);
+    startCue(game.audio, sounds(index + 1), undefined);
     const hash = createHash('sha256');
 
     for (let tick = 0; tick < 64; tick++) {
-      game.audio.advanceStep();
-      game.audio.advanceStep();
-      const { voice, frequencyHz } = refreshed(game.audio, {
-        playTone() {},
-        playNoise() {},
-        silence() {},
-      });
+      advanceStep(game.audio);
+      advanceStep(game.audio);
+      const { voice, frequencyHz } = refreshed(game.audio);
 
-      hash.update(JSON.stringify([recordedVoice(voice), frequencyHz])).update('\n');
+      hash.update(JSON.stringify([voice, frequencyHz])).update('\n');
     }
 
     assert.equal(hash.digest('base64'), expected);
   });
 }
 
-// The floor and the sweep period were measured numbers; they are exact multiples of the band.
-test('the speaker keeps the measured pitch numbers to the bit', () => {
-  assert.equal(WebAudioSpeaker.pitchBandHz, 15.650051197720618);
-  assert.equal(WebAudioSpeaker.audibleFloorHz, 46.95015359316186);
-  assert.equal(256 * WebAudioSpeaker.pitchBandHz, 4006.413106616478);
+// Measured numbers: the lowest pitch that is heard, and the pitch at which a sweep folds back to the bottom.
+test('the synthesizer keeps the measured pitch limits to the bit', () => {
+  const hertzPerUnit = 0.061133012491096164;
+  const asked = (pitch, octave) => {
+    const audio = new Synthesizer({ playTone() {}, playNoise() {}, silence() {} });
+
+    audio.playEffect({
+      name: 'one note',
+      voices: [() => [{ kind: 'note', pitch, octave, steps: 4, tied: false }]],
+    });
+    advanceStep(audio);
+    advanceStep(audio);
+
+    return refreshed(audio).frequencyHz;
+  };
+
+  assert.equal(768 * hertzPerUnit, 46.95015359316186);
+  assert.equal(asked('F#', 1), null, 'F# of octave 1, 758 units, is below the lowest pitch');
+  assert.equal(asked('G', 1), 802 * hertzPerUnit);
+  assert.equal(65536 * hertzPerUnit, 4006.413106616478);
+  assert.equal(asked('B', 7), 506 * 2 ** 7 * hertzPerUnit);
+  assert.equal(asked('C', 8), (268 * 2 ** 8 - 65536) * hertzPerUnit, 'C of octave 8 folds');
 });

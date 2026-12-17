@@ -4,8 +4,6 @@ import { RULE_GRID_UNITS } from './world.js';
 import { SIZE_MEASURES } from './actor-size.js';
 import { CombatantActor } from './combatant.js';
 import type { Pose } from './shared/pose-sheet.js';
-import score from '../audio/compiled-score.js';
-import { CUE_PRIORITIES, SoundCueId } from '../audio/sound-cues.js';
 import type { InteractionId } from './interactions.js';
 import { type ActorFamily, actorPoses, type FamilyKind, spriteFiles } from './families.js';
 import { type ActorSheets, sheetsOf } from './cast.js';
@@ -52,12 +50,6 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
   const kinds = new Set<ActorKind>();
   const spawnNames = new Set<string>();
   const hits = new Set<InteractionId>();
-  const cues = new Set<string>();
-  const instruments = new Set<string>();
-
-  for (const family of families) {
-    checkSounds(family, cues, instruments);
-  }
 
   for (const { kinds: own, spawns, hits: ownHits = {}, pictures = {} } of families) {
     checkPictures(own, pictures);
@@ -118,52 +110,6 @@ export function checkDrawable(families: readonly ActorFamily[]): void {
       }
     }
   }
-}
-
-/** A family's cue is not a shipped cue or another family's, and is placed like a shipped one. */
-function checkSounds(
-  { kinds, sounds }: ActorFamily,
-  cues: Set<string>,
-  instruments: Set<string>,
-): void {
-  const shipped = new Set<string>(Object.values(SoundCueId));
-
-  for (const [name, { score, like }] of Object.entries(sounds?.cues ?? {})) {
-    if (shipped.has(name) || cues.has(name)) {
-      throw new RangeError(
-        `The family of ${kindsOf(kinds)} brings the cue '${name}', which is already ${shipped.has(name) ? 'a shipped cue' : "another family's"}`,
-      );
-    }
-
-    if (score.name !== name) {
-      throw new RangeError(
-        `The cue '${name}' of the family of ${kindsOf(kinds)} holds the score of '${score.name}'`,
-      );
-    }
-
-    if (!(like in CUE_PRIORITIES)) {
-      throw new RangeError(
-        `The cue '${name}' is placed like '${like}', which is not a shipped cue`,
-      );
-    }
-
-    cues.add(name);
-  }
-
-  for (const name of Object.keys(sounds?.instruments ?? {})) {
-    if (name in score.instruments || instruments.has(name)) {
-      throw new RangeError(
-        `The family of ${kindsOf(kinds)} brings the instrument '${name}', which is already taken`,
-      );
-    }
-
-    instruments.add(name);
-  }
-}
-
-/** The kinds of a family, for a message that names it. */
-function kindsOf(kinds: Readonly<Record<ActorKind, FamilyKind>>): string {
-  return Object.keys(kinds).join(', ');
 }
 
 /** The sheets of the shipped game, whose pictures the build reads (and refuses a pose without one). */

@@ -1,7 +1,4 @@
 import type { Bitmap } from '../rendering/drawing.js';
-import type { BuiltSounds, FamilyCue } from '../audio/cue-book.js';
-import type { SoundCueId } from '../audio/sound-cues.js';
-import { requiredNamed } from '../utils.js';
 import {
   type ActorSpawn,
   type EnemyCast,
@@ -35,23 +32,21 @@ interface Entrance {
   readonly timeoutFrames?: number;
 }
 
-/** What a class is made from: its own pictures, hits and cues, each by the name it was given. */
-interface EnemyParts<Poses extends string, Hits extends string, Cues extends string> {
+/** What a class is made from: its own pictures and hits, each by the name it was given. */
+interface EnemyParts<Poses extends string, Hits extends string> {
   readonly poses: Readonly<Record<Poses, Pose>>;
   /** Pass one to `strike`. */
   readonly hits: Readonly<Record<Hits, ActorInteraction>>;
-  /** Pass one to `sound`. */
-  readonly sounds: Readonly<Record<Cues, SoundCueId>>;
 }
 
 /**
  * What one kind of actor is, stated once. An enemy of a game writes its poses here; a
  * shipped one builds its sheet above its class, which names the poses, and hands it over.
  */
-interface KindDeclaration<Poses extends string, Hits extends string, Cues extends string> {
+interface KindDeclaration<Poses extends string, Hits extends string> {
   /**
    * What it is called: its kind, the folder of its pictures (`<name>/stand` is the pose `Stand`),
-   * the name of its spawn and the prefix of its cues (`<name>-thud`).
+   * and the name of its spawn.
    */
   readonly name: string;
   /**
@@ -69,18 +64,15 @@ interface KindDeclaration<Poses extends string, Hits extends string, Cues extend
   /** What most poses have (see `PoseSheetOptions.common`), and the resolution of its pictures. */
   readonly pictureOptions?: Pick<PoseSheetOptions, 'common' | 'artScale'>;
   readonly hits?: Readonly<Record<Hits, HitDefinition>>;
-  /** Its cues, each ranked like a cue of the game; the score is `<name>-<cue>.score` in its sound folder. */
-  readonly sounds?: Readonly<Record<Cues, { readonly like: SoundCueId }>>;
   /** Its class, made once its pictures are read. */
-  readonly actor: (parts: EnemyParts<Poses, Hits, Cues>) => ActorClass;
+  readonly actor: (parts: EnemyParts<Poses, Hits>) => ActorClass;
 }
 
 /** An enemy: where it comes in from, with what, and what it brings besides. */
-interface EnemyDeclaration<
-  Poses extends string,
-  Hits extends string,
-  Cues extends string,
-> extends KindDeclaration<Poses, Hits, Cues> {
+interface EnemyDeclaration<Poses extends string, Hits extends string> extends KindDeclaration<
+  Poses,
+  Hits
+> {
   /** The edges of the street it comes in from; `start` is a place a game puts it (the player). */
   readonly enters: Readonly<Partial<Record<EntrySide | 'start', Entrance>>>;
   /** The kinds it makes while it fights: the blade it swings, the purse it throws. */
@@ -91,7 +83,7 @@ interface EnemyDeclaration<
 interface Companion {
   readonly name: string;
   readonly spawn: ActorSpawn;
-  build(pictures?: Readonly<Record<string, Bitmap>>, sounds?: BuiltSounds): Built;
+  build(pictures?: Readonly<Record<string, Bitmap>>): Built;
 }
 
 /** An enemy as the game uses it. */
@@ -99,15 +91,14 @@ export interface Enemy {
   readonly name: string;
   /** How a street lets it in. */
   readonly cast: EnemyCast;
-  /** The family to add to a game, with the pictures and the built sounds of its folders. */
-  family(pictures?: Readonly<Record<string, Bitmap>>, sounds?: BuiltSounds): ActorFamily;
+  /** The family to add to a game, with the pictures of its folder. */
+  family(pictures?: Readonly<Record<string, Bitmap>>): ActorFamily;
 }
 
 /** What one kind adds to a family. */
 interface Built {
   readonly kind: FamilyKind;
   readonly hits: Readonly<Record<string, HitDefinition>>;
-  readonly cues: Readonly<Record<string, FamilyCue>>;
 }
 
 /** Where an enemy comes in from an edge, unless it states its own entry. */
@@ -132,16 +123,13 @@ function isSheet<Poses extends string>(
   return 'folder' in poses && 'reactions' in poses;
 }
 
-/** Makes what one kind adds to a family: its class, its sheet, its hits and its cues. */
-function kindOf<Poses extends string, Hits extends string, Cues extends string>(
-  declaration: KindDeclaration<Poses, Hits, Cues>,
+/** Makes what one kind adds to a family: its class, its sheet and its hits. */
+function kindOf<Poses extends string, Hits extends string>(
+  declaration: KindDeclaration<Poses, Hits>,
   pictures: Readonly<Record<string, Bitmap>> | undefined,
-  built: BuiltSounds | undefined,
 ): Built {
   const { name, poses } = declaration;
   const hitNames = Object.keys(declaration.hits ?? {}) as Hits[];
-  const cueNames = Object.keys(declaration.sounds ?? {}) as Cues[];
-  const cueOf = (cue: Cues): string => `${name}-${cue}`;
   const sheet = isSheet(poses)
     ? poses
     : poseSheet(name, poses, declaration.reactions, {
@@ -154,10 +142,6 @@ function kindOf<Poses extends string, Hits extends string, Cues extends string>(
     hits: Object.fromEntries(
       hitNames.map((hit) => [hit, { definition: hit }]),
     ) as unknown as Record<Hits, ActorInteraction>,
-    sounds: Object.fromEntries(cueNames.map((cue) => [cue, cueOf(cue)])) as Record<
-      Cues,
-      SoundCueId
-    >,
   });
 
   return {
@@ -167,28 +151,12 @@ function kindOf<Poses extends string, Hits extends string, Cues extends string>(
       poses: sheet,
     },
     hits: declaration.hits ?? {},
-    cues:
-      built === undefined
-        ? {}
-        : Object.fromEntries(
-            cueNames.map((cue) => [
-              cueOf(cue),
-              {
-                score: requiredNamed(built.cues, cueOf(cue)),
-                like: (declaration.sounds as Record<Cues, { like: SoundCueId }>)[cue].like,
-              },
-            ]),
-          ),
   };
 }
 
 /** A kind the enemy makes where its owner stands. */
-export function companion<
-  const Poses extends string,
-  const Hits extends string = never,
-  const Cues extends string = never,
->(
-  declaration: KindDeclaration<Poses, Hits, Cues> & Entrance & { readonly size: ActorSize },
+export function companion<const Poses extends string, const Hits extends string = never>(
+  declaration: KindDeclaration<Poses, Hits> & Entrance & { readonly size: ActorSize },
 ): Companion {
   const { health, timeoutFrames, entry = ENTER_AT_OWNER } = declaration;
 
@@ -200,16 +168,14 @@ export function companion<
       entry,
       ...(timeoutFrames === undefined ? {} : { timeoutFrames }),
     },
-    build: (pictures, built) => kindOf(declaration, pictures, built),
+    build: (pictures) => kindOf(declaration, pictures),
   };
 }
 
-/** The enemy of `declaration`. A name that is not one of its poses, hits or cues does not compile. */
-export function enemy<
-  const Poses extends string,
-  const Hits extends string = never,
-  const Cues extends string = never,
->(declaration: EnemyDeclaration<Poses, Hits, Cues>): Enemy {
+/** The enemy of `declaration`. A name that is not one of its poses or hits does not compile. */
+export function enemy<const Poses extends string, const Hits extends string = never>(
+  declaration: EnemyDeclaration<Poses, Hits>,
+): Enemy {
   const { name, companions = [] } = declaration;
   const entrances = Object.entries(declaration.enters) as [EntrySide | 'start', Entrance][];
   const edges = entrances.filter(([side]) => side !== 'start') as [EntrySide, Entrance][];
@@ -239,11 +205,10 @@ export function enemy<
   return {
     name,
     cast,
-    family: (pictures, sounds) => {
-      const own = kindOf(declaration, pictures, sounds);
-      const rest = companions.map((one) => [one.name, one.build(pictures, sounds)] as const);
+    family: (pictures) => {
+      const own = kindOf(declaration, pictures);
+      const rest = companions.map((one) => [one.name, one.build(pictures)] as const);
       const all = [own, ...rest.map(([, made]) => made)];
-      const cues = Object.assign({}, ...all.map(({ cues: some }) => some)) as Built['cues'];
 
       return {
         kinds: {
@@ -253,9 +218,6 @@ export function enemy<
         spawns,
         hits: Object.assign({}, ...all.map(({ hits }) => hits)) as Record<string, HitDefinition>,
         ...(pictures === undefined ? {} : { pictures }),
-        ...(Object.keys(cues).length === 0 || sounds === undefined
-          ? {}
-          : { sounds: { cues, instruments: sounds.instruments } }),
       };
     },
   };

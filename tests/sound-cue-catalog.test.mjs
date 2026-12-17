@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { placeOfRung } from './adapters/audio-cue.mjs';
+import { soundsOf } from './adapters/audio-cue.mjs';
 import { priorityRanks } from './adapters/priority-ranks.mjs';
-import { readFileSync } from 'node:fs';
-import * as soundCues from '../dist/audio/sound-cues.js';
-import { cueNames } from '../tools/build/score-codec.mjs';
+import { readdirSync } from 'node:fs';
 import {
   RECORDED_CUES,
-  recordedCueSelectors,
   recordedPriorities,
+  UNREACHABLE_CUES,
 } from './adapters/recorded/cue-numbers.mjs';
 
 // The cue catalog as it was before ids, names and priorities came from one table.
@@ -95,49 +93,39 @@ const CATALOG = {
   ]),
 };
 
-// The three cues nothing requests are not in the game's table; their selectors and priorities are test
-// evidence (tests/audio-cues/unreachable-cues/cues.json).
-const unreachableDirectory = new URL('./audio-cues/unreachable-cues/', import.meta.url);
-const UNREACHABLE = JSON.parse(readFileSync(new URL('cues.json', unreachableDirectory), 'utf8'));
+const sounds = await soundsOf('.');
 
-test('the cue catalog keeps every selector, score name and priority', () => {
-  const selectors = recordedCueSelectors();
-  const priorities = recordedPriorities(soundCues);
-
-  for (const { selector, priority } of Object.values(UNREACHABLE)) {
-    priorities[selector] = placeOfRung(priority);
-  }
+test('the sounds keep every selector, name and place in the order of strength', () => {
+  // Silence has no sound.
+  const named = RECORDED_CUES.map((_, selector) => [sounds(selector)?.name, selector]).slice(1);
 
   assert.deepEqual(
-    JSON.parse(
-      JSON.stringify({
-        ids: Object.fromEntries(
-          RECORDED_CUES.map((name, selector) => [pascalCase(name), selector]),
-        ),
-        names: Object.fromEntries(
-          Object.entries(selectors).map(([name, selector]) => [selector, name]),
-        ),
-        selectors,
-        priorities: priorityRanks(priorities),
-      }),
-    ),
     {
-      ids: Object.fromEntries(Object.entries(CATALOG.ids).sort(([, a], [, b]) => a - b)),
-      names: CATALOG.names,
-      selectors: CATALOG.selectors,
-      priorities: CATALOG.priorities,
+      ids: Object.fromEntries(RECORDED_CUES.map((name, selector) => [pascalCase(name), selector])),
+      names: Object.fromEntries(named.map(([name, selector]) => [selector, name])),
+      selectors: Object.fromEntries(named),
+      priorities: priorityRanks(recordedPriorities(sounds)),
     },
+    CATALOG,
   );
 });
 
-test('the game requests every recorded cue but the three nothing requests, by the name of its score', () => {
-  const requested = new Set(cueNames(soundCues.SoundCueId));
+test('the game has every recorded sound but the three nothing requests, each in the file of its name', async () => {
+  const shipped = [];
 
-  // A cue added since the recordings may also be requested; every recorded one still is.
+  for (const file of readdirSync('dist/sounds').filter((path) => path.endsWith('.js'))) {
+    for (const exported of Object.values(await import(`../dist/sounds/${file}`))) {
+      if (exported.voices !== undefined) {
+        assert.equal(file, `${exported.name}.js`);
+        shipped.push(exported.name);
+      }
+    }
+  }
+
+  // A sound added since the recordings may also be there; every recorded one still is.
   assert.deepEqual(
     RECORDED_CUES.filter(
-      (name) =>
-        name !== soundCues.SoundCueId.Silence && !(name in UNREACHABLE) && !requested.has(name),
+      (name) => name !== 'silence' && !UNREACHABLE_CUES.includes(name) && !shipped.includes(name),
     ),
     [],
   );

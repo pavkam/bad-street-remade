@@ -1,5 +1,5 @@
 import { standardExit, timedRemoval } from './combat/locomotion.js';
-import { SoundCueId } from '../audio/sound-cues.js';
+import { heldStrike } from '../sounds/held-strike.js';
 import { transformedHitReaction } from './combat/transform.js';
 import { heldComboReaction, heldLiftReaction } from './combat/lift.js';
 import { heldStrikeReaction } from './combat/held-strike.js';
@@ -139,14 +139,9 @@ export abstract class CombatantActor extends Actor {
     return isDepleted(this.state.health);
   }
 
-  /**
-   * Ends the sound of a held strike, which plays on until the hold is over: the music comes back,
-   * if the held strike's is the sound playing.
-   */
+  /** Ends the sound of a held strike, which plays on until the hold is over. */
   endHeldStrikeSound(): void {
-    if (this.game.audio.playing === SoundCueId.HeldStrike) {
-      this.game.audio.playMusic();
-    }
+    this.game.audio.stopEffect(heldStrike);
   }
 
   /** Whether the player is closer than the stage's reach plus a margin. */

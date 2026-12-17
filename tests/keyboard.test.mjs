@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Game } from '../dist/game.js';
+import { testHost } from '../dist/testing.js';
 import { ButtonSet } from '../dist/actors/controls.js';
 import { maskOf } from './adapters/buttons.mjs';
 import { pendingKeys } from './adapters/engine-views.mjs';
@@ -51,14 +52,9 @@ function canHappen(key, character, pressesSincePoll) {
  * press that a page cannot produce (it is left out).
  */
 function play() {
-  const game = new Game();
+  const host = testHost();
+  const game = new Game({}, host.environment);
   const answers = [];
-  let silences = 0;
-  const speaker = {
-    silence() {
-      silences++;
-    },
-  };
 
   // The original starts at the menu with every control released.
   game.input.heldButtons = ButtonSet.none;
@@ -77,11 +73,11 @@ function play() {
       game.keyboard.release(key);
     } else {
       const answer = [
-        menuValueOf(game.keyboard.pollKeys(speaker)),
+        menuValueOf(game.keyboard.pollKeys()),
         ALL_BUTTONS ^ maskOf(game.input.heldButtons),
         game.audio.soundEnabled ? ON : 0,
         game.audio.musicEnabled ? ON : 0,
-        silences,
+        host.speaker.requests.filter(({ kind }) => kind === 'silence').length,
         pendingKeys(game.keyboard),
       ].join(' ');
 

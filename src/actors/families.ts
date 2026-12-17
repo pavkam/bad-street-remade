@@ -6,7 +6,6 @@ import type { Bitmap } from '../rendering/drawing.js';
 import { type BuiltFamilyPictures, pictureOf } from '../rendering/drawing.js';
 import type { ActorKind } from './kinds.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
-import type { FamilySounds } from '../audio/cue-book.js';
 import type { HitDefinition, InteractionId } from './interactions.js';
 import type { ActorClass } from './roster.js';
 import { basketBaller } from './basket-baller.js';
@@ -61,11 +60,6 @@ export interface ActorFamily {
    * (`hopper/walk`): exactly the pictures its poses name, no more and no fewer.
    */
   readonly pictures?: Readonly<Record<string, Bitmap>>;
-  /**
-   * The cues the family brings (scores compiled from its folder) and, for each, the shipped cue it ranks
-   * with; the instruments they use besides the shipped ones (cue-book.ts).
-   */
-  readonly sounds?: FamilySounds;
 }
 
 /** The families the original game has, in the order of their kinds. */

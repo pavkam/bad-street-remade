@@ -1,4 +1,4 @@
-import { SoundCueId } from '../audio/sound-cues.js';
+import { recovery } from '../sounds/recovery.js';
 import { InteractionId } from './interactions.js';
 import { step } from './shared/frames.js';
 import { partnerOf } from './slots.js';
@@ -51,7 +51,7 @@ export abstract class EffectActor extends Actor {
     this.snapshotFacing();
     this.saveFixedAction(() => this.fallingRecovery());
     this.beginRecovery();
-    this.sound(SoundCueId.Recovery);
+    this.sound(recovery);
     this.restartRecoveryCountdown();
 
     do {
@@ -72,7 +72,7 @@ export abstract class EffectActor extends Actor {
       yield this.presentFrame(step('recoveryHidden', { stop: true }));
     } while (this.advanceRecovery().finished);
 
-    this.sound(SoundCueId.Recovery);
+    this.sound(recovery);
     this.restartRecoveryCountdown();
 
     do {

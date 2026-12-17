@@ -1,112 +1,79 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FAMILIES } from '../dist/actors/families.js';
-import { checkFamilies } from '../dist/actors/family-checks.js';
-import { SoundCueId } from '../dist/audio/sound-cues.js';
-import { LURKER_PRESET, lurkers, lurkerSounds, POUNCE_CUE } from './adapters/lurker-family.mjs';
+import { heldStrike } from '../dist/sounds/held-strike.js';
+import { jump } from '../dist/sounds/jump.js';
+import { knockdown } from '../dist/sounds/knockdown.js';
+import { landing } from '../dist/sounds/landing.js';
+import { streetTheme } from '../dist/sounds/street-theme.js';
+import { refreshed } from './adapters/audio-cue.mjs';
+import { LURKER_PRESET, lurkers, pounceSound } from './adapters/lurker-family.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 
-// A family brings its own sounds: score files in its folder, each placed like a shipped cue. The shipped
-// cues, their order and their scores stay what they are (tests/audio-cues, tests/compiled-score).
+// An enemy of an example brings its own sound, a module value like the shipped ones: nothing registers it.
 
 const families = [...FAMILIES, lurkers];
-const withSounds = (sounds) => ({ ...lurkers, sounds });
-const cue = lurkers.sounds.cues[POUNCE_CUE];
 
-function playerOf(list = families) {
-  const cast = list === families ? [{ preset: LURKER_PRESET, x: 300 }] : [];
+function lurkerAt(x) {
+  const stage = startCast({ families, cast: [{ preset: LURKER_PRESET, x }] });
+  const lurker = [...stage.game.slots.inUse()].find(({ role }) => role === LURKER_PRESET);
 
-  return startCast({ families: list, cast }).game.audio;
+  return { stage, audio: stage.game.audio, lurker: stage.game.actors.of(lurker) };
 }
 
-test('a family cue is played from its own score, with its own instrument', () => {
-  const audio = playerOf();
+test("an enemy's own sound is played from its own notes", () => {
+  const { audio, lurker } = lurkerAt(300);
   const tones = [];
-  const speaker = {
-    playTone: (hertz) => tones.push(hertz),
-    playNoise() {},
-    silence() {},
-  };
 
-  audio.play(POUNCE_CUE);
-  assert.equal(audio.playing, POUNCE_CUE);
+  lurker.sound(pounceSound);
+  assert.equal(audio.playing, pounceSound);
 
   for (let tick = 0; tick < 12; tick++) {
-    audio.tick(speaker);
+    audio.step();
+    audio.step();
+    tones.push(refreshed(audio).frequencyHz);
   }
 
-  assert.ok(tones.length > 0, 'the cue sounded');
-  assert.ok(Object.hasOwn(lurkerSounds.instruments, 'lurker-growl'), "its patch is the family's");
+  assert.ok(
+    tones.some((hertz) => hertz !== null),
+    'it sounded',
+  );
 });
 
-test('a family cue ranks like the shipped cue it names', () => {
-  const stronger = [SoundCueId.HeldStrike, SoundCueId.Knockdown];
-  const weaker = [SoundCueId.Punch, SoundCueId.Landing, SoundCueId.StreetTheme];
+test('it gives way to a stronger sound and takes over from a weaker one', () => {
+  for (const [other, gaveWay] of [
+    [jump, false],
+    [heldStrike, false],
+    [knockdown, false],
+    [landing, true],
+    [streetTheme, true],
+  ]) {
+    const { audio, lurker } = lurkerAt(300);
 
-  for (const other of [SoundCueId.Jump, ...stronger, ...weaker]) {
-    const audio = playerOf();
-
-    audio.play(other);
-    audio.play(POUNCE_CUE);
-    assert.equal(
-      audio.playing,
-      weaker.includes(other) ? POUNCE_CUE : other,
-      `the pounce against ${other} (the jump's place: only a weaker cue gives way)`,
-    );
+    audio.playEffect(other);
+    lurker.sound(pounceSound);
+    assert.equal(audio.playing, gaveWay ? pounceSound : other, `the pounce against ${other.name}`);
   }
 
-  const audio = playerOf();
+  const { audio, lurker } = lurkerAt(300);
 
-  audio.play(POUNCE_CUE);
-  audio.play(SoundCueId.Jump);
-  assert.equal(audio.playing, POUNCE_CUE, 'an equal cue does not interrupt');
-  audio.play(SoundCueId.Knockdown);
-  assert.equal(audio.playing, SoundCueId.Knockdown, 'a stronger one does');
+  lurker.sound(pounceSound);
+  lurker.sound(jump);
+  assert.equal(audio.playing, pounceSound, 'an equal one does not interrupt');
+  lurker.sound(knockdown);
+  assert.equal(audio.playing, knockdown, 'a stronger one does');
 });
 
-test('the lurker asks for its cue when it pounces', () => {
-  const stage = startCast({ families, cast: [{ preset: LURKER_PRESET, x: 140 }] });
+test('the lurker sounds when it pounces', () => {
+  const { stage, lurker } = lurkerAt(140);
   const asked = [];
-  const play = stage.game.audio.play.bind(stage.game.audio);
 
-  stage.game.audio.play = (name) => {
-    asked.push(name);
-    play(name);
-  };
+  // A stronger sound may be playing, so what it asks for is watched, not what is heard.
+  lurker.sound = (sound) => asked.push(sound);
 
-  for (let tick = 0; tick < 300 && !asked.includes(POUNCE_CUE); tick++) {
+  for (let tick = 0; tick < 300 && !asked.includes(pounceSound); tick++) {
     stage.update();
   }
 
-  assert.ok(asked.includes(POUNCE_CUE), 'it asked for the pounce');
-});
-
-test('a game without the family has the shipped cues only', () => {
-  const audio = playerOf(FAMILIES);
-
-  assert.throws(() => audio.play(POUNCE_CUE), /lurker-pounce/);
-});
-
-test('the game stops on a family cue it cannot place or that clashes', () => {
-  for (const [sounds, message] of [
-    [
-      { cues: { [SoundCueId.Jump]: { ...cue, score: { ...cue.score, name: SoundCueId.Jump } } } },
-      /already a shipped cue/,
-    ],
-    [{ cues: { [POUNCE_CUE]: { ...cue, like: 'whistle' } } }, /placed like 'whistle'/],
-    [
-      { cues: { [POUNCE_CUE]: { ...cue, score: { ...cue.score, name: 'other' } } } },
-      /holds the score of 'other'/,
-    ],
-    [{ ...lurkers.sounds, instruments: { 'low-jump': {} } }, /instrument 'low-jump'/],
-  ]) {
-    assert.throws(() => checkFamilies([...FAMILIES, withSounds(sounds)]), message);
-  }
-
-  const twin = { ...lurkers, kinds: {}, spawns: {}, hits: {}, pictures: {} };
-
-  assert.throws(
-    () => checkFamilies([...FAMILIES, lurkers, twin]),
-    /already another family's|already a shipped|another family's/,
-  );
+  assert.ok(asked.includes(pounceSound), 'it asked for the pounce');
 });

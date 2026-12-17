@@ -9,8 +9,10 @@ import { ActorSize } from 'badstr/actors/actor-size.js';
 import { CombatantActor } from 'badstr/actors/combatant.js';
 import { companion, enemy } from 'badstr/actors/enemy.js';
 import { ProjectileActor } from 'badstr/actors/projectile.js';
-import { SoundCueId } from 'badstr/audio/sound-cues.js';
 import { step } from 'badstr/actors/shared/frames.js';
+import type { GameSound } from 'badstr/sounds/game-sound.js';
+import { jump } from 'badstr/sounds/jump.js';
+import { instrument, notes } from 'badstr/sounds/notation.js';
 
 declare module 'badstr/actors/action.js' {
   /** The pebble's way of entering that only this enemy knows. */
@@ -21,6 +23,25 @@ declare module 'badstr/actors/action.js' {
 
 /** A way of entering that only this enemy knows: the pebble tumbles on the way. */
 export const TUMBLE = 'tumble' as const;
+
+/**
+ * The pounce: a low growl that rises into the leap. It is as strong as a jump, so it does not interrupt one
+ * and is not interrupted by one.
+ */
+export const pounceSound: GameSound = {
+  name: 'lurker-pounce',
+  strength: jump.strength,
+  voices: [
+    function* growl() {
+      yield instrument({ transpose: -1, glide: 6, vibrato: { depth: 40, halfCycleSteps: 3 } });
+      yield* notes('C3/6 G3/12');
+    },
+    function* leap() {
+      yield instrument({ transpose: -2, glide: 5 });
+      yield* notes('D4/1~ G5/18');
+    },
+  ],
+};
 
 /** What decides the Lurker's choices (an enemy from outside brings its own values). */
 const lurkerTuning = {
@@ -47,14 +68,10 @@ const pebble = companion({
       pebble: {
         flight: step(poses.Flying, { speed: 10 }),
         hit: { ...hits.pebble, contactAhead: null },
-        hitCue: SoundCueId.Silence,
-        expireCue: SoundCueId.Silence,
       },
       tumblingPebble: {
         flight: step(poses.Tumbling, { speed: 10 }),
         hit: { ...hits.pebble, contactAhead: null },
-        hitCue: SoundCueId.Silence,
-        expireCue: SoundCueId.Silence,
       },
     };
 
@@ -91,11 +108,9 @@ export const lurker = enemy({
   },
   enters: { right: { health: 3, timeoutFrames: 320 } },
   hits: { pounce: { impact: Impact.Knockdown, height: 40, near: 10, far: 60, damage: 2 } },
-  // The pounce sounds like a jump: it does not interrupt one and is not interrupted by one.
-  sounds: { pounce: { like: SoundCueId.Jump } },
   companions: [pebble],
 
-  actor: ({ poses, hits, sounds }) => {
+  actor: ({ poses, hits }) => {
     const moves = {
       crawl: {
         stride: [
@@ -188,7 +203,7 @@ export const lurker = enemy({
 
       *pounce(): ActorSequence {
         yield this.presentFrame(moves.pounce.crouch);
-        this.sound(sounds.pounce);
+        this.sound(pounceSound);
         yield* this.presentFrames(moves.pounce.leap);
         this.strike(hits.pounce);
         yield this.presentFrame(moves.pounce.land);

@@ -18,7 +18,7 @@ test('a recording speaker keeps what it was asked, in order, with the tick of ea
 
   speaker.playTone(440);
   await clock.waitForNextTick(0);
-  speaker.playNoise(80);
+  speaker.playNoise({ milliseconds: 80 });
   speaker.silence();
   assert.deepEqual(speaker.requests, [
     { tick: 0, kind: 'tone', frequencyHz: 440 },

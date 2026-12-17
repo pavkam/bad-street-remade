@@ -13,7 +13,6 @@ const built = spawnSync(
     'examples/lurker/page.ts',
     'dist/lurker-page.js',
     'lurker=examples/lurker/pictures',
-    'sounds:lurker=examples/lurker/sounds',
   ],
   { cwd: root, encoding: 'utf8' },
 );

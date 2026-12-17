@@ -1,18 +1,21 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { cueFor, installUnreachableCues, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
+import { soundsOf, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
 
 // The output encodes one call per token. Repeated tones and repeated silence survive.
 export const hertzPerUnit = 1193181.6666666667 / 19517796;
+/** How long the impact's noise lasts, in the game and in the archived checkout. */
+const IMPACT_MILLISECONDS = 80;
 
-export async function cueRecorder(root) {
+/** Replays a cue by its selector; `replaced` gives other sounds for some selectors. */
+export async function cueRecorder(root, replaced = {}) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
 
-  installUnreachableCues(await module('audio/sound-cues.js'));
+  const shipped = await soundsOf(root);
+  const soundFor = (selector) => replaced[selector] ?? shipped(selector);
   const { Game } = await module('game.js');
   const { PlayerActor } = await module('actors/player/player.js');
-  const { IMPACT_NOISE } = await module('audio/speaker.js');
 
   return function replay(cue, length, actions = {}) {
     let tick = 0;
@@ -39,7 +42,7 @@ export async function cueRecorder(root) {
 
     // Enter just after the title's timer installation, using the shipped startup track cursors.
     game.soundTimerActive = true;
-    startCue(game.audio, cue);
+    startCue(game.audio, soundFor(cue));
     const ticks = [];
 
     for (tick = 1; tick <= length; tick++) {
@@ -47,7 +50,7 @@ export async function cueRecorder(root) {
 
       for (const action of actions[tick] ?? []) {
         if (typeof action === 'number') {
-          actor.sound(cueFor(game.audio, action));
+          actor.sound(soundFor(action));
         } else if (action === 'extraLife') {
           const { score, session } = game;
 
@@ -68,7 +71,7 @@ export async function cueRecorder(root) {
           if (game.audio.playNoiseBurst) {
             game.audio.playNoiseBurst(speaker);
           } else if (game.audio.soundEnabled) {
-            speaker.playNoise(IMPACT_NOISE.milliseconds);
+            speaker.playNoise(IMPACT_MILLISECONDS);
           }
         } else {
           game.keyboard.press(action);
@@ -85,8 +88,8 @@ export async function cueRecorder(root) {
   };
 }
 
-export async function capture(root) {
-  const replay = await cueRecorder(root);
+export async function capture(root, replaced) {
+  const replay = await cueRecorder(root, replaced);
   const result = {};
 
   for (let cue = 1; cue <= 23; cue++) {

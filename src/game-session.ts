@@ -1,6 +1,8 @@
 import { GameParameters } from './parameters.js';
 import { FIRST_STREET, type PlayerName, PlayerState } from './player-state.js';
-import type { ScorePlayer } from './audio/score-player.js';
+import type { SoundSystem } from './audio/index.js';
+import { extraLife } from './sounds/extra-life.js';
+import type { GameSound } from './sounds/game-sound.js';
 import { StageClock } from './streets/stage-clock.js';
 import { type Street, streetById } from './streets/street.js';
 
@@ -34,7 +36,7 @@ export type SessionMode =
 /** What a session needs of the game: its streets, and the sound of an extra life. */
 interface GameSessionContext {
   readonly streets: readonly Street[];
-  readonly audio: Pick<ScorePlayer, 'playExtraLife'>;
+  readonly audio: Pick<SoundSystem<GameSound>, 'playEffect'>;
 }
 
 export abstract class GameSession {
@@ -181,7 +183,8 @@ export abstract class GameSession {
     const bonusLife = this.active.award(points);
 
     if (bonusLife) {
-      this.game.audio.playExtraLife();
+      // It plays over any sound. A second life while it plays, or just after it, does not start it again.
+      this.game.audio.playEffect(extraLife, { restart: false });
     }
 
     return bonusLife;

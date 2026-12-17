@@ -6,8 +6,13 @@ import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { recordedLaneBaselines } from '../../adapters/recorded/recorded-variants.mjs';
 import { STREET_ROW } from '../../../dist/actors/landmarks.js';
-import { installUnreachableCues, startCue, startedCue } from '../../adapters/audio-cue.mjs';
-import * as soundCues from '../../../dist/audio/sound-cues.js';
+import {
+  advanceStep,
+  offeredByVoices,
+  soundsOf,
+  startCue,
+  startedCue,
+} from '../../adapters/audio-cue.mjs';
 import { recordedPriorities, selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 import {
   activeLowSource,
@@ -40,32 +45,31 @@ function lcg(seed) {
   };
 }
 
-function audio() {
-  installUnreachableCues(soundCues);
+const HERTZ_PER_UNIT = 0.061133012491096164;
+
+async function audio() {
+  const sounds = await soundsOf('.');
   const traces = {};
 
   for (let cue = 1; cue <= 23; cue++) {
     const fresh = new Game({ randomInteger: () => 0 });
     const rows = [];
 
-    startCue(fresh.audio, cue);
+    startCue(fresh.audio, sounds(cue));
 
     for (let step = 0; step < 160; step++) {
-      fresh.audio.advanceStep();
+      advanceStep(fresh.audio);
       rows.push([
         selectorOfCue(fresh.audio.playing),
         selectorOfCue(startedCue(fresh.audio)),
-        Object.values(fresh.audio.signals).map(({ frequencyHz, triggered }) => [
-          frequencyHz,
-          triggered,
-        ]),
+        offeredByVoices(fresh.audio).map(({ pitch, struck }) => [pitch * HERTZ_PER_UNIT, struck]),
       ]);
     }
 
     traces[cue] = sha(rows);
   }
 
-  return { priorities: recordedPriorities(soundCues), traces };
+  return { priorities: recordedPriorities(sounds), traces };
 }
 
 function controls() {
@@ -204,7 +208,7 @@ async function highScores() {
 
 export async function captureUiResidue() {
   return {
-    audio: audio(),
+    audio: await audio(),
     controls: controls(),
     players: players(),
     highScores: await highScores(),

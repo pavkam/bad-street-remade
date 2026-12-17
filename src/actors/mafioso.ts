@@ -2,7 +2,8 @@ import { ActorKind } from './kinds.js';
 import { ActorSize } from './actor-size.js';
 import { Facing } from './facing.js';
 import { Interruption } from './slots.js';
-import { SoundCueId } from '../audio/sound-cues.js';
+import { mafiosoMiddleStrike } from '../sounds/mafioso-middle-strike.js';
+import { mafiosoOuterStrike } from '../sounds/mafioso-outer-strike.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence, BehaviorFactory, Starts } from './actor.js';
 import { type BlowPrice, payBlow } from './combat/knockback.js';
@@ -347,7 +348,7 @@ class MafiosoActor extends CombatantActor {
 
   /** The blade is thrown once the swing is under way. */
   protected *overheadSwing(): ActorSequence {
-    this.sound(SoundCueId.MafiosoOuterStrike);
+    this.sound(mafiosoOuterStrike);
     this.setInterruption(Interruption.ByHitsOnly);
     yield this.presentFrame(step(poses.BladeOverhead, { hold: 2, stop: true }));
     this.strike({ definition: InteractionId.OuterStrike, contactAhead: null });
@@ -371,7 +372,7 @@ class MafiosoActor extends CombatantActor {
   }
 
   private *thrust(cut: SpawnBehavior, closing: Pose): ActorSequence {
-    this.sound(SoundCueId.MafiosoMiddleStrike);
+    this.sound(mafiosoMiddleStrike);
     this.setInterruption(Interruption.ByHitsOnly);
     yield this.presentFrame(step(poses.KnifeForward, { stop: true }));
 
@@ -387,7 +388,7 @@ class MafiosoActor extends CombatantActor {
   protected *crossSlash(): ActorSequence {
     const slash = { definition: InteractionId.OuterStrike, contactAhead: null };
 
-    this.sound(SoundCueId.MafiosoOuterStrike);
+    this.sound(mafiosoOuterStrike);
     this.setInterruption(Interruption.ByHitsOnly);
     this.face('partner');
     yield this.presentFrame(step(poses.BladeOverhead, { stop: true }));

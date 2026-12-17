@@ -3,7 +3,7 @@
  * what it is asked, a presenter that counts or keeps the pictures, and the observer of the loop's
  * boundaries. Nothing in the shipped page imports this file.
  */
-import type { GameSpeaker } from './audio/speaker.js';
+import type { Noise, SoundOutput } from './audio/index.js';
 import type { Bitmap } from './rendering/drawing.js';
 import type { Game, GameBoundary, GameEnvironment, GameOptions } from './game.js';
 import type { GameClock } from './utils.js';
@@ -40,7 +40,7 @@ export type SpeakerRequest =
   | { readonly tick: number; readonly kind: 'silence' };
 
 /** A speaker that makes no sound and keeps what it was asked, in order. */
-export class RecordingSpeaker implements GameSpeaker {
+export class RecordingSpeaker implements SoundOutput {
   readonly requests: SpeakerRequest[] = [];
 
   constructor(
@@ -52,7 +52,7 @@ export class RecordingSpeaker implements GameSpeaker {
     this.requests.push({ tick: this.clock.readTick(), kind: 'tone', frequencyHz });
   }
 
-  playNoise(milliseconds: number): void {
+  playNoise({ milliseconds }: Noise): void {
     this.requests.push({ tick: this.clock.readTick(), kind: 'noise', milliseconds });
     this.onNoise?.(milliseconds);
   }

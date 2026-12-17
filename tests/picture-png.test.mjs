@@ -10,7 +10,6 @@ import { FAMILIES } from '../dist/actors/families.js';
 import { stomper } from '../dist/examples/stomper/stomper.js';
 import { encodeIndexedPng } from '../tools/build/indexed-png.mjs';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';
-import { readSoundFolder } from '../tools/build/sound-folder.mjs';
 
 /** The number that draws nothing in these test pictures. */
 const TRANSPARENT_INDEX = 255;
@@ -106,10 +105,9 @@ test('a bitmap in a picture folder is refused: pictures are PNGs', async () => {
 
 test('a picture wider than the variant of its kind is an error naming it, its size and the limit', async () => {
   const pictures = await readPictureFolder('examples/stomper/pictures');
-  const sounds = await readSoundFolder('examples/stomper/sounds');
-  const own = stomper.family(pictures, sounds);
+  const own = stomper.family(pictures);
   const wide = { ...pictures['stomper/stand'], width: 40, pixels: new Uint32Array(40 * 38) };
-  const tooWide = stomper.family({ ...pictures, 'stomper/stand': wide }, sounds);
+  const tooWide = stomper.family({ ...pictures, 'stomper/stand': wide });
 
   assert.doesNotThrow(() => checkFamilies([...FAMILIES, own]));
   assert.throws(

@@ -33,7 +33,8 @@ function play(stage, frames, beforeFrame = () => undefined) {
     stage.update();
     rows.push([
       stage.game.session.active.score,
-      stage.game.audio.playing,
+      // The recorded rows name it.
+      stage.game.audio.playing?.name ?? 'silence',
       ...[...stage.game.slots.inUse()].map((slot) => [
         slot.role,
         slot.x,

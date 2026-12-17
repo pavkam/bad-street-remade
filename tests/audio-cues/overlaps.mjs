@@ -1,4 +1,4 @@
-import { cueFor, installUnreachableCues, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
+import { soundsOf, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 export async function captureOverlaps(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
 
-  installUnreachableCues(await module('audio/sound-cues.js'));
+  const soundFor = await soundsOf(root);
   const { Game } = await module('game.js');
   const { PlayerActor } = await module('actors/player/player.js');
   const rows = [];
@@ -34,19 +34,19 @@ export async function captureOverlaps(root) {
       const actor = new PlayerActor(game, game.slots.items[0]);
 
       game.soundTimerActive = true;
-      startCue(audio, 1);
+      startCue(audio, soundFor(1));
 
       for (tick = 1; tick <= 210; tick++) {
         if (tick === 7 || tick === 61 || tick === 13 || tick === 65) {
-          startCue(audio, tick === 7 || tick === 61 ? lead : next, 0);
+          startCue(audio, soundFor(tick === 7 || tick === 61 ? lead : next), soundFor(0));
         }
 
         if (tick === 17 || tick === 69) {
-          actor.sound(cueFor(audio, lead));
+          actor.sound(soundFor(lead));
         }
 
         if (tick === 19 || tick === 90) {
-          startCue(audio, 1);
+          startCue(audio, soundFor(1));
         }
 
         if (tick === 100 || tick === 109) {

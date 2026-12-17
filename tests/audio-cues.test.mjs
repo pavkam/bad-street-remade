@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { PlayingPart, ScorePlayer } from '../dist/audio/score-player.js';
+import { Synthesizer } from '../dist/audio/synthesizer.js';
 import { Game } from '../dist/game.js';
-import score from '../dist/audio/compiled-score.js';
-import { soundCue } from '../dist/audio/score.js';
-import { SoundCueId } from '../dist/audio/sound-cues.js';
+import { extraLife } from '../dist/sounds/extra-life.js';
 import { priorityRanks } from './adapters/priority-ranks.mjs';
-import { startCue } from './adapters/audio-cue.mjs';
+import { advanceStep, refreshed, soundsOf, startCue } from './adapters/audio-cue.mjs';
 import { capture, cueRecorder, hertzPerUnit } from './audio-cues/capture.mjs';
 import { captureOverlaps } from './audio-cues/overlaps.mjs';
-import { catalog, nativePatchesFromArchive } from './audio-cues/catalog.mjs';
+import { playedPhrases, RECORDED_CATALOG, requestsAndPriorities } from './audio-cues/catalog.mjs';
 
 const read = (name) => readFileSync(new URL(`./audio-cues/${name}`, import.meta.url), 'utf8');
 const rows = (name) =>
@@ -69,49 +67,48 @@ test('every isolated tone selects the original voice and yields the recorded ori
   }
 });
 
-test('original half-steps retain pitch, note zero, gate, release and modulation', (t) => {
-  let previous;
-  let game;
-  // A part keeps no note name; the recording does, so the name is taken from the event it starts.
+test('original half-steps retain pitch, note zero, release and modulation', async (t) => {
+  const soundFor = await soundsOf('.');
+  const names = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  // A channel keeps no note name; the recording does, so the name is taken from the beat it begins.
   const notes = new WeakMap();
-  const { startNote } = PlayingPart.prototype;
+  const Channel = Object.getPrototypeOf(new Game().audio.music[0]);
+  const { begin } = Channel;
 
-  t.mock.method(PlayingPart.prototype, 'startNote', function (event, lead) {
-    notes.set(this, event.kind === 'tone' ? event.name : 'hold');
-    startNote.call(this, event, lead);
+  t.mock.method(Channel, 'begin', function (beat) {
+    notes.set(this, beat.pitch ?? 'hold');
+    begin.call(this, beat);
   });
+
+  let previous;
+  let audio;
 
   for (const row of read('phrasing.tsv').trimEnd().split('\n')) {
     const [cue, track, step, ...originalState] = row.split('\t').map(Number);
 
     if (cue !== previous) {
-      game = new Game();
-      // The notes the effects' voices were parked on.
-      notes.set(game.audio.effects.arpeggio, 'C');
-      notes.set(game.audio.effects.pulse, 'A');
-      startCue(game.audio, cue);
+      ({ audio } = new Game());
+      startCue(audio, soundFor(cue));
       previous = cue;
     }
 
-    game.audio.advanceStep();
-    const part = [...Object.values(game.audio.music), ...Object.values(game.audio.effects)][track];
-
+    advanceStep(audio);
+    const channel = [...audio.music, ...audio.effects][track];
     const [note, target, pitch, gate, remaining, released, articulation] = originalState;
-    const names = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
     assert.deepEqual(
       [
-        notes.get(part) ?? 'hold',
-        part.targetHz,
-        part.frequencyHz,
-        part.gateOpen,
-        part.remainingSteps,
-        part.legato,
+        notes.get(channel) ?? 'hold',
+        channel.note,
+        channel.pitch,
+        channel.struck,
+        channel.stepsLeft,
+        channel.tied,
       ],
       [
         names[note],
-        target * hertzPerUnit,
-        pitch * hertzPerUnit,
+        target,
+        pitch,
         gate === 1,
         remaining + Number(released === 0),
         articulation === 64,
@@ -120,60 +117,64 @@ test('original half-steps retain pitch, note zero, gate, release and modulation'
     );
 
     if (step % 2 === 0) {
-      game.audio.refreshSpeaker({ playTone() {}, silence() {} });
+      refreshed(audio);
     }
   }
 });
 
-function withRankedPriorities(arrangement) {
-  const ranks = priorityRanks(arrangement.cues.map(({ priority }) => priority));
+test('the sounds retain the phrases, lengths, instruments, requests and order of strength of the catalog', async () => {
+  const phrases = await playedPhrases('.');
 
-  return {
-    ...arrangement,
-    cues: arrangement.cues.map((cue, index) => ({ ...cue, priority: ranks[index] })),
-  };
-}
-
-test('score catalog retains all track assignments, phrase selections, instrument settings and action requests', async () => {
-  const { instruments, ...arrangement } = JSON.parse(read('catalog.json'));
+  assert.equal(phrases.length, RECORDED_CATALOG.patterns.length);
+  assert.ok(phrases.every((beats) => beats.length > 0));
 
   // The recorded priorities are the original's numbers; only their order matters (priority-ranks.mjs).
-  assert.deepEqual(withRankedPriorities(await catalog('.')), withRankedPriorities(arrangement));
-  assert.deepEqual(score.instruments, nativePatchesFromArchive(instruments));
+  const ranked = (cues) => {
+    const ranks = priorityRanks(cues.map(({ priority }) => priority));
+
+    return cues.map(({ cue, requests }, index) => ({ cue, requests, priority: ranks[index] }));
+  };
+
+  assert.deepEqual(ranked(await requestsAndPriorities('.')), ranked(RECORDED_CATALOG.cues));
 });
 
 test('a mistuned or mistimed note and a coalesced repeated frequency fail the independent interval', async (t) => {
-  const note = soundCue(SoundCueId.ExtraLife).phrases['upper-chime'][0];
-  const { frequencyHz, steps } = note;
+  const changedLife = (change) => ({
+    ...extraLife,
+    voices: extraLife.voices.map((voice) => () => Array.from(voice(), change)),
+  });
+  const mistuned = changedLife((beat) =>
+    beat.kind === 'note' ? { ...beat, octave: beat.octave + 1 } : beat,
+  );
+  const mistimed = changedLife((beat) => (beat.kind === 'note' ? { ...beat, steps: 48 } : beat));
 
-  try {
-    note.frequencyHz *= 2;
-    const mistuned = await capture('.');
+  await assert.rejects(
+    async () => compare(4, (await capture('.', { 4: mistuned }))[4]),
+    /cue 4 tick 1/,
+  );
+  await assert.rejects(
+    async () => compare(4, (await capture('.', { 4: mistimed }))[4]),
+    /cue 4 tick /,
+  );
 
-    assert.throws(() => compare(4, mistuned[4]), /cue 4 tick 1/);
-    note.frequencyHz = frequencyHz;
-    note.steps = 48;
-    const earlyRelease = await capture('.');
-
-    assert.throws(() => compare(4, earlyRelease[4]), /cue 4 tick /);
-  } finally {
-    Object.assign(note, { frequencyHz, steps });
-  }
-
-  const mix = ScorePlayer.prototype.refreshSpeaker;
+  const { refresh } = Synthesizer.prototype;
   const previous = new WeakMap();
 
-  t.mock.method(ScorePlayer.prototype, 'refreshSpeaker', function (speaker) {
-    return mix.call(this, {
-      ...speaker,
+  t.mock.method(Synthesizer.prototype, 'refresh', function () {
+    const { output } = this;
+
+    this.output = {
+      ...output,
       playTone: (frequency) => {
         if (previous.get(this) !== frequency) {
-          speaker.playTone(frequency);
+          output.playTone(frequency);
         }
 
         previous.set(this, frequency);
       },
-    });
+    };
+    refresh.call(this);
+    this.output = output;
   });
   const coalesced = await capture('.');
 

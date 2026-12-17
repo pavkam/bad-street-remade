@@ -1,137 +1,202 @@
-import { pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
-import { hertzPerUnit } from './capture.mjs';
-import { SoundCueId } from '../../dist/audio/sound-cues.js';
-import { installUnreachableCues } from '../adapters/audio-cue.mjs';
-import {
-  RECORDED_CUES,
-  recordedCueSelectors,
-  recordedPriorities,
-  selectorOfCue,
-} from '../adapters/recorded/cue-numbers.mjs';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { soundsOf } from '../adapters/audio-cue.mjs';
+import { recordedPriorities, selectorOfCue } from '../adapters/recorded/cue-numbers.mjs';
 import { removedMoves } from '../adapters/recorded/legacy-names.mjs';
 
-// Names for the original instrument slots belong to the historical correspondence.
-const originalPatchOrder = [
-  'low-octaves',
-  'wide-vibrato',
-  'rising-jump',
-  'award-slide',
-  'low-jump',
-  'falling-slide',
-  'octave-wrap',
-  'rising-vibrato',
-  'low-strike',
-  'middle-strike',
-  'high-strike',
-  'tied-slide',
-  'held-drone',
-  'held-answer',
-  'held-glide',
-  'knockback-pulse',
-  'projectile-slide',
-  'impact-rise',
-  'impact-fifth',
-  'impact-top',
-  'spinning-fifth',
-  'bark-low',
-  'bark-middle',
-  'bark-high',
-  'finale-attack',
-  'projectile-rise',
-  'lift-pickup',
-  'lift-vibrato',
-  'recovery-low',
-  'recovery-tail',
-  'recovery-middle',
-  'recovery-high',
-  'fuse-low',
-  'fuse-pulse',
-  'street-arpeggio',
-  'street-pulse',
-  'street-melody',
-  'street-fanfare',
-  'knockdown-vibrato',
-];
+// catalog.json lists, for each cue, the phrases its three tracks play, and for each phrase its length and its
+// instruments. The game's sounds are scripts of notes, so here each one is played through beside its
+// tracks: it must be at the end of a phrase where the catalog is.
 
-export function nativePatchesFromArchive(instruments) {
-  return Object.fromEntries(
-    instruments.map((patch, index) => [
-      originalPatchOrder[index],
-      {
-        transpose: patch.octaveOffset >= 128 ? patch.octaveOffset - 256 : patch.octaveOffset,
-        gateOpen: (patch.gate & 1) !== 0,
-        glideHz: patch.glideEnabled ? patch.glideStep * hertzPerUnit : null,
-        vibrato: patch.vibratoEnabled
-          ? {
-              stepHz: patch.vibratoStep * hertzPerUnit,
-              halfCycleSteps: patch.vibratoPeriod,
-              stepped: patch.vibratoGated !== 0,
-            }
-          : null,
-      },
-    ]),
-  );
+/** The catalog as it was recorded. */
+export const RECORDED_CATALOG = JSON.parse(
+  readFileSync(new URL('catalog.json', import.meta.url), 'utf8'),
+);
+
+/** A looping track is played until it has come back to its loop this many times. */
+const LOOPS_PLAYED = 2;
+
+/** The phrases a track plays, in order, with every repeat and the loop played out; whether it ends. */
+function phrasesOf(commands) {
+  const phrases = [];
+  let repeatsLeft = 0;
+  let loops = 0;
+
+  for (let position = 0; position < commands.length; position++) {
+    const command = commands[position];
+
+    if (typeof command === 'number') {
+      phrases.push(command);
+    } else if (command.kind === 'stop') {
+      return { phrases, ends: true };
+    } else if (command.kind === 'jump') {
+      if (++loops > LOOPS_PLAYED) {
+        break;
+      }
+
+      position = command.cursor - 1;
+    } else {
+      repeatsLeft = repeatsLeft === 0 ? command.count : repeatsLeft - 1;
+
+      if (repeatsLeft > 0) {
+        position = command.cursor - 1;
+      }
+    }
+  }
+
+  return { phrases, ends: false };
 }
 
-// The original-content hashes use byte-era note and duration codes. The browser only
-// receives named pitches, hertz, gate lengths and arranged bars from the build.
-export async function originalScoreRecords(root) {
-  const codec = await import(pathToFileURL(resolve(root, 'tools/build/score-codec.mjs')));
-  const { SoundCueId } = await import(pathToFileURL(resolve(root, 'dist/audio/sound-cues.js')));
-  const unreachableDirectory = resolve(root, 'tests/audio-cues/unreachable-cues');
-  // A build from before the cues had names reads its score by their selectors; the cues are listed in
-  // the order of the recorded selectors whatever the build calls them.
-  const { cues: read } = await (codec.cueNames === undefined
-    ? codec.readScore(resolve(root, 'assets/music'), recordedCueSelectors(), unreachableDirectory)
-    : codec.readScore(
-        resolve(root, 'assets/music'),
-        codec.cueNames(SoundCueId),
-        unreachableDirectory,
-      ));
-  // The cues the recordings hold; a cue added since has no recording to be compared with.
-  const cues = read
-    .filter(({ name }) => RECORDED_CUES.includes(name))
-    .sort((a, b) => selectorOfCue(a.name) - selectorOfCue(b.name));
-  const spellings = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-  const durationCode = new Map([
-    [3, 0],
-    [6, 1],
-    [9, 2],
-    [12, 3],
-    [18, 4],
-    [24, 5],
-    [36, 6],
-    [48, 7],
-    [72, 8],
-    [4, 10],
-    [8, 11],
-    [7, 12],
-    [1, 14],
-    [2, 15],
-  ]);
-  const SOUND_SEQUENCES = cues.map(({ definition }) => ({
-    tracks: definition.tracks,
-    patterns: definition.patterns.map((events) =>
-      events.map((event) =>
-        event.kind === 'instrument'
-          ? { kind: event.kind, instrument: originalPatchOrder.indexOf(event.instrument) }
-          : {
-              kind: 'note',
-              note: spellings.indexOf(event.spelling),
-              octave: event.octave,
-              duration: durationCode.get(event.steps),
-              articulation: event.legato ? 64 : 0,
-            },
-      ),
-    ),
-  }));
-
+/** An instrument of the original's table as the game's sounds write it. */
+export function instrumentFromArchive(patch) {
   return {
-    SOUND_SEQUENCES,
-    NOTE_PATTERNS: SOUND_SEQUENCES.flatMap((c) => c.patterns),
-    SOUND_TRACKS: SOUND_SEQUENCES.flatMap((c) => c.tracks),
+    transpose: patch.octaveOffset >= 128 ? patch.octaveOffset - 256 : patch.octaveOffset,
+    glide: patch.glideEnabled ? patch.glideStep : undefined,
+    vibrato: patch.vibratoEnabled
+      ? {
+          depth: patch.vibratoStep,
+          halfCycleSteps: patch.vibratoPeriod,
+          stepped: patch.vibratoGated !== 0,
+        }
+      : undefined,
   };
+}
+
+/** The same, with what a sound leaves out written out. */
+function completeInstrument({ transpose = 0, glide, vibrato }) {
+  return { transpose, glide, vibrato: vibrato && { stepped: false, ...vibrato } };
+}
+
+/** Takes one phrase from a voice: the instruments the catalog lists for it and notes for its steps. */
+function takePhrase(voice, { steps, instruments }, where) {
+  const beats = [];
+  let stepsLeft = steps;
+  let instrumentsLeft = instruments.length;
+
+  while (stepsLeft > 0 || instrumentsLeft > 0) {
+    const { done, value: beat } = voice.next();
+
+    assert.ok(!done, `${where}: the sound ends inside a phrase`);
+
+    if (beat.kind === 'instrument') {
+      const recorded =
+        RECORDED_CATALOG.instruments[instruments[instruments.length - instrumentsLeft]];
+
+      assert.ok(recorded, `${where}: an instrument the catalog does not list`);
+      assert.deepEqual(
+        completeInstrument(beat.instrument),
+        completeInstrument(instrumentFromArchive(recorded)),
+        where,
+      );
+      instrumentsLeft--;
+    } else {
+      stepsLeft -= beat.steps;
+      assert.ok(stepsLeft >= 0, `${where}: a note runs past the end of its phrase`);
+    }
+
+    beats.push(beat);
+  }
+
+  return beats;
+}
+
+/** The beats of every phrase of the catalog, taken from the game's sounds played beside its tracks. */
+export async function playedPhrases(root) {
+  const soundFor = await soundsOf(root);
+  const played = [];
+
+  for (const { cue, tracks } of RECORDED_CATALOG.cues) {
+    const { name, voices } = soundFor(cue);
+
+    for (const { voice, commands } of tracks) {
+      const { phrases, ends } = phrasesOf(commands);
+      const beats = (voices[voice]?.() ?? [])[Symbol.iterator]();
+
+      for (const phrase of phrases) {
+        const where = `${name}, voice ${voice}, phrase ${phrase}`;
+        const taken = takePhrase(beats, RECORDED_CATALOG.patterns[phrase], where);
+
+        assert.deepEqual(taken, played[phrase] ?? taken, where);
+        played[phrase] = taken;
+      }
+
+      if (ends) {
+        assert.ok(beats.next().done, `${name}, voice ${voice}: the sound plays on`);
+      }
+    }
+  }
+
+  return played;
+}
+
+// The original's content hashes use its codes of notes and lengths.
+const SPELLINGS = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const LENGTH_CODES = new Map([
+  [3, 0],
+  [6, 1],
+  [9, 2],
+  [12, 3],
+  [18, 4],
+  [24, 5],
+  [36, 6],
+  [48, 7],
+  [72, 8],
+  [4, 10],
+  [8, 11],
+  [7, 12],
+  [1, 14],
+  [2, 15],
+]);
+/**
+ * A hold has no octave, but the original's code for one held the octave of the note before it in the
+ * phrase (0 when it opens the phrase), except in these two phrases, which open with a hold of octave 5 and 4.
+ */
+const OPENING_HOLD_OCTAVES = { 72: 4, 74: 5 };
+
+/** The phrases and tracks in the original's codes, from the game's sounds and the catalog they are played beside. */
+export async function originalScoreRecords(root) {
+  const played = await playedPhrases(root);
+  const NOTE_PATTERNS = played.map((beats, phrase) => {
+    let octave = OPENING_HOLD_OCTAVES[phrase] ?? 0;
+
+    return beats.map((beat, index) => {
+      if (beat.kind === 'instrument') {
+        const before = beats.slice(0, index).filter(({ kind }) => kind === 'instrument').length;
+
+        return {
+          kind: 'instrument',
+          instrument: RECORDED_CATALOG.patterns[phrase].instruments[before],
+        };
+      }
+
+      octave = beat.octave ?? octave;
+
+      return {
+        kind: 'note',
+        note: SPELLINGS.indexOf(beat.pitch ?? 'hold'),
+        octave,
+        duration: LENGTH_CODES.get(beat.steps),
+        articulation: beat.tied ? 64 : 0,
+      };
+    });
+  });
+  const SOUND_TRACKS = RECORDED_CATALOG.cues.flatMap(({ tracks }) => {
+    const firstOfCue = Math.min(
+      ...tracks.flatMap(({ commands }) =>
+        commands.filter((command) => typeof command === 'number'),
+      ),
+    );
+
+    return tracks.map(({ commands }) =>
+      commands.map((command) =>
+        typeof command === 'number'
+          ? { kind: 'playPattern', pattern: command - firstOfCue }
+          : command,
+      ),
+    );
+  });
+
+  return { NOTE_PATTERNS, SOUND_TRACKS };
 }
 
 /**
@@ -140,134 +205,95 @@ export async function originalScoreRecords(root) {
  */
 const CUES_IN_CLASS = {
   combat: {
-    heavyKnockdown: { knockdownCue: SoundCueId.Knockdown },
-    timeoutKnockback: { hitCue: SoundCueId.Knockback },
-    linkedKnockback: { hitCue: SoundCueId.Knockback },
-    lowHitReaction: { hitCue: SoundCueId.LowHit },
-    airborneHitReaction: { hitCue: SoundCueId.LowHit },
-    spinningHitReaction: { hitCue: SoundCueId.SpinningHit },
-    impactReaction: { hitCue: SoundCueId.SpinningHit },
-    deathAnimation: { knockdownCue: SoundCueId.Knockdown },
+    heavyKnockdown: { knockdownCue: 'knockdown' },
+    timeoutKnockback: { hitCue: 'knockback' },
+    linkedKnockback: { hitCue: 'knockback' },
+    lowHitReaction: { hitCue: 'low-hit' },
+    airborneHitReaction: { hitCue: 'low-hit' },
+    spinningHitReaction: { hitCue: 'spinning-hit' },
+    impactReaction: { hitCue: 'spinning-hit' },
+    deathAnimation: { knockdownCue: 'knockdown' },
   },
   recovery: {
-    beginFixedRecovery: { recoveryCue: SoundCueId.Recovery },
-    restartFacingRecovery: { recoveryCue: SoundCueId.Recovery },
+    beginFixedRecovery: { recoveryCue: 'recovery' },
+    restartFacingRecovery: { recoveryCue: 'recovery' },
   },
-  bulldog: { bulldogSoundAttack: { barkCue: SoundCueId.BulldogAttack } },
+  bulldog: { bulldogSoundAttack: { barkCue: 'bulldog-attack' } },
   gorilla: {
-    gorillaJumpAttack: { landingCue: SoundCueId.Landing },
-    gorillaLeap: { landingCue: SoundCueId.Landing },
+    gorillaJumpAttack: { landingCue: 'landing' },
+    gorillaLeap: { landingCue: 'landing' },
   },
   granny: {
-    grannyTurn: { turnCue: SoundCueId.GrannyTurn },
-    grannyProjectileAttack: { throwCue: SoundCueId.GrannyProjectile },
+    grannyTurn: { turnCue: 'granny-turn' },
+    grannyProjectileAttack: { throwCue: 'granny-projectile' },
   },
   mafioso: {
-    mafiosoFirstStrike: { strikeCue: SoundCueId.MafiosoOuterStrike },
-    mafiosoSecondStrike: { strikeCue: SoundCueId.MafiosoMiddleStrike },
-    mafiosoThirdStrike: { strikeCue: SoundCueId.MafiosoMiddleStrike },
-    mafiosoFourthStrike: { strikeCue: SoundCueId.MafiosoOuterStrike },
+    mafiosoFirstStrike: { strikeCue: 'mafioso-outer-strike' },
+    mafiosoSecondStrike: { strikeCue: 'mafioso-middle-strike' },
+    mafiosoThirdStrike: { strikeCue: 'mafioso-middle-strike' },
+    mafiosoFourthStrike: { strikeCue: 'mafioso-outer-strike' },
   },
   motorcyclist: {
-    motorcyclistImpact: { impactCue: SoundCueId.Knockback },
-    finishMotorcyclistImpact: { finishCue: SoundCueId.FuseImpact },
+    motorcyclistImpact: { impactCue: 'knockback' },
+    finishMotorcyclistImpact: { finishCue: 'fuse-impact' },
   },
   player: {
-    sweep: { hitCue: SoundCueId.Knockback },
-    raisedStrike: { hurtCue: SoundCueId.Knockback },
-    liftStrike: { hitCue: SoundCueId.LiftStrike },
-    forwardStrike: { hitCue: SoundCueId.ForwardStrike },
-    extendedStrike: { hitCue: SoundCueId.LowHit },
-    combinationStrike: { strikeCue: SoundCueId.Punch },
-    jumpKick: { takeoffCue: SoundCueId.Jump },
-    runningJump: { takeoffCue: SoundCueId.Jump, landingCue: SoundCueId.Landing },
-    standingJump: { takeoffCue: SoundCueId.Jump, landingCue: SoundCueId.Landing },
+    sweep: { hitCue: 'knockback' },
+    raisedStrike: { hurtCue: 'knockback' },
+    liftStrike: { hitCue: 'lift-strike' },
+    forwardStrike: { hitCue: 'forward-strike' },
+    extendedStrike: { hitCue: 'low-hit' },
+    combinationStrike: { strikeCue: 'punch' },
+    jumpKick: { takeoffCue: 'jump' },
+    runningJump: { takeoffCue: 'jump', landingCue: 'landing' },
+    standingJump: { takeoffCue: 'jump', landingCue: 'landing' },
     heldLinkedStrike: {
-      liftCue: SoundCueId.HeldStrike,
-      hurtCue: SoundCueId.Knockback,
-      throwCue: SoundCueId.HeldStrikeFinale,
+      liftCue: 'held-strike',
+      hurtCue: 'knockback',
+      throwCue: 'held-strike-finale',
     },
-    slidingKnockdown: { knockdownCue: SoundCueId.Knockdown },
+    slidingKnockdown: { knockdownCue: 'knockdown' },
   },
   'thrown-object': {
-    bombFuse: { blastCue: SoundCueId.FuseImpact },
-    collectableApproach: { pickupCue: SoundCueId.ExtraLife },
-    travelingImpact: { hitCue: SoundCueId.Silence },
-    finishTravelingImpact: { expireCue: SoundCueId.Silence },
+    bombFuse: { blastCue: 'fuse-impact' },
+    collectableApproach: { pickupCue: 'extra-life' },
+    travelingImpact: { hitCue: 'silence' },
+    finishTravelingImpact: { expireCue: 'silence' },
   },
 };
 
-export async function catalog(root) {
-  const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
-  const { NOTE_PATTERNS, SOUND_TRACKS, SOUND_SEQUENCES } = await originalScoreRecords(root);
-  const NOTE_DURATIONS = [2, 5, 8, 11, 17, 23, 35, 47, 71, 1, 3, 7, 6, 4, 1, 1];
-  const actors = [
-    'bulldog',
-    'combat',
-    'gorilla',
-    'granny',
-    'mafioso',
-    'motorcyclist',
-    'player',
-    'recovery',
-    'thrown-object',
-  ];
-  const uses = Array.from({ length: 24 }, () => []);
+/** Which actions ask for each cue, and its strength, by selector. */
+export async function requestsAndPriorities(root) {
+  const uses = RECORDED_CATALOG.cues.map(() => []);
+  const usesOf = (selector) => uses[selector - 1];
 
-  uses[1].push('title/session/scene and effect return');
-  uses[4].push('extra life award');
+  usesOf(1).push('title/session/scene and effect return');
+  usesOf(4).push('extra life award');
 
   // The moves the game no longer has come first, as their family's did in the original's order.
-  for (const family of actors) {
-    const moves = [
-      ...((await removedMoves())[family] ?? []),
+  const removed = await removedMoves();
+
+  for (const family of Object.keys(CUES_IN_CLASS).sort()) {
+    for (const [action, cues] of [
+      ...(removed[family] ?? []),
       ...Object.entries(CUES_IN_CLASS[family]),
-    ];
+    ]) {
+      const selectors = Object.entries(cues)
+        .filter(([key]) => key.endsWith('Cue'))
+        .map(([, cue]) => selectorOfCue(cue));
 
-    for (const [action, cues] of moves) {
-      const selections = Object.entries(cues)
-        .filter(([key, value]) => key.endsWith('Cue') && typeof value !== 'object')
-        .map(([, value]) => selectorOfCue(value));
-
-      for (const selection of new Set(selections)) {
-        uses[selection % 128].push(`${family}.${action}`);
+      for (const selector of new Set(selectors)) {
+        // The purse and the invisible projectile ask for silence.
+        usesOf(selector)?.push(`${family}.${action}`);
       }
     }
   }
 
-  const soundCues = await module('audio/sound-cues.js');
+  const priorities = recordedPriorities(await soundsOf(root));
 
-  installUnreachableCues(soundCues);
-  const priorities = recordedPriorities(soundCues);
-  const patterns = NOTE_PATTERNS.map((events, pattern) => ({
-    pattern,
-    steps: events.reduce(
-      (steps, event) =>
-        event.kind === 'note'
-          ? steps + NOTE_DURATIONS[event.duration] + Number(event.duration !== 14)
-          : steps,
-      0,
-    ),
-    instruments: events
-      .filter((event) => event.kind === 'instrument')
-      .map((event) => event.instrument),
-  }));
-  const cues = SOUND_SEQUENCES.map((sequence, index) => ({
+  return uses.map((requests, index) => ({
     cue: index + 1,
-    requests: uses[index + 1],
+    requests,
     priority: priorities[index + 1],
-    tracks: sequence.tracks.map((commands, voice) => ({
-      track: SOUND_TRACKS.indexOf(commands),
-      voice,
-      commands: commands.map((command) => {
-        if (command.kind === 'playPattern') {
-          return NOTE_PATTERNS.indexOf(sequence.patterns[command.pattern]);
-        }
-
-        return command;
-      }),
-    })),
   }));
-
-  return { cues, patterns };
 }

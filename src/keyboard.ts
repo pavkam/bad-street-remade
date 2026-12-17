@@ -1,4 +1,4 @@
-import type { ScorePlayer } from './audio/score-player.js';
+import type { SoundSystem } from './audio/index.js';
 import { type ButtonName, ButtonSet } from './actors/controls.js';
 
 /**
@@ -53,7 +53,7 @@ export const NAMED_KEYS: ReadonlySet<string> = new Set([
 /** What the keyboard needs of the game: the held buttons and the sound switches. */
 interface GameKeyboardContext {
   readonly input: Pick<GameInput, 'heldButtons'>;
-  readonly audio: Pick<ScorePlayer, 'soundEnabled' | 'musicEnabled'>;
+  readonly audio: Pick<SoundSystem, 'toggleSound' | 'toggleMusic'>;
 }
 
 /** A key can change a held button at once and leaves a press for the next poll. */
@@ -82,16 +82,14 @@ export class GameKeyboard {
   }
 
   /** The last key pressed since the previous poll: its character (a letter as a capital), else its name. */
-  pollKeys(speaker: { silence(): void }): string | undefined {
+  pollKeys(): string | undefined {
     let key: string | undefined;
 
     for (const pressed of this.queued.splice(0)) {
       if (pressed === SOUND_KEY) {
-        this.game.audio.soundEnabled = !this.game.audio.soundEnabled;
-        speaker.silence();
+        this.game.audio.toggleSound();
       } else if (pressed === MUSIC_KEY) {
-        this.game.audio.musicEnabled = !this.game.audio.musicEnabled;
-        speaker.silence();
+        this.game.audio.toggleMusic();
       }
 
       key = /^[a-z]$/.test(pressed) ? pressed.toUpperCase() : pressed;

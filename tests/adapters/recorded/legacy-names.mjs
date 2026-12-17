@@ -14,7 +14,6 @@ export async function removedMoves() {
   const { step } = await import('../../../dist/actors/shared/frames.js');
   const { actorPoses } = await import('../../../dist/actors/families.js');
   const { InteractionId } = await import('../../../dist/actors/interactions.js');
-  const { SoundCueId } = await import('../../../dist/audio/sound-cues.js');
   const poses = actorPoses[ActorKind.Player].poses;
   const settle = step(poses.Ready, { ground: true, stop: true });
 
@@ -23,7 +22,7 @@ export async function removedMoves() {
       [
         'shortPunch',
         {
-          strikeCue: SoundCueId.Punch,
+          strikeCue: 'punch',
           strike: step(poses.ShortPunch),
           hit: { definition: InteractionId.Knockdown, anchor: 44 },
           followThrough: step(poses.ShortPunch, { hold: 3 }),
@@ -33,7 +32,7 @@ export async function removedMoves() {
       [
         'alternatePunch',
         {
-          strikeCue: SoundCueId.Punch,
+          strikeCue: 'punch',
           strike: step(poses.AlternatePunch),
           hit: { definition: InteractionId.Knockdown, anchor: 44 },
           followThrough: step(poses.AlternatePunch, { hold: 3 }),

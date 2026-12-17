@@ -110,8 +110,8 @@ export async function replayInput(
         playTone(hz) {
           audio.write([clock.readTick(), 'tone', hz]);
         },
-        playNoise(ms) {
-          audio.write([clock.readTick(), 'noise', ms]);
+        playNoise({ milliseconds }) {
+          audio.write([clock.readTick(), 'noise', milliseconds]);
         },
         silence() {
           audio.write([clock.readTick(), 'silence']);

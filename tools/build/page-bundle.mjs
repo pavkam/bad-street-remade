@@ -2,15 +2,12 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { pictureFolder } from './picture-folder.mjs';
 import { shippedArtworkPlugin } from './shipped-artwork.mjs';
-import { soundFolder } from './sound-folder.mjs';
 
 export const root = fileURLToPath(new URL('../..', import.meta.url));
 export const inRoot = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 
 /** The modules the build generates under dist/ and the page imports in place of the typed stubs. */
 export const GENERATED = {
-  score: inRoot('dist/audio/compiled-score.js'),
-  shippedScore: inRoot('dist/audio/compiled-score.shipped.js'),
   streetLengths: inRoot('dist/streets/compiled-street-lengths.js'),
   spriteSizes: inRoot('dist/actors/shared/compiled-sprite-sizes.js'),
 };
@@ -34,32 +31,21 @@ export const authoredContent = {
     builder.onResolve({ filter: /compiled-sprite-sizes\.js$/ }, () => ({
       path: GENERATED.spriteSizes,
     }));
-    builder.onResolve({ filter: /^\.\.?\/(?:.*\/)?compiled-score\.js$/ }, () => ({
-      path: GENERATED.shippedScore,
-    }));
   },
 };
 
 /**
  * Bundles a page's entry module (a TypeScript file; the game it names as `badstr/...` is the built one in dist/) into one browser module: the
- * shipped artwork and score, and the pictures of each family folder, `{ name: directory }`, as
- * `import pictures from 'badstr:pictures:<name>'`, and the sounds of each, `soundFolders`, as
- * `import sounds from 'badstr:sounds:<name>'`. Needs the generated modules of `npm run build`.
+ * shipped artwork, and the pictures of each family folder, `{ name: directory }`, as
+ * `import pictures from 'badstr:pictures:<name>'`. Needs the generated modules of `npm run build`.
  */
-export async function bundlePage({
-  entry,
-  outfile,
-  pictureFolders = {},
-  soundFolders = {},
-  spriteFiles,
-}) {
+export async function bundlePage({ entry, outfile, pictureFolders = {}, spriteFiles }) {
   await build({
     ...bundleOptions,
     entryPoints: [entry],
     plugins: [
       shippedArtworkPlugin(root, spriteFiles),
       ...Object.entries(pictureFolders).map(([name, directory]) => pictureFolder(name, directory)),
-      ...Object.entries(soundFolders).map(([name, directory]) => soundFolder(name, directory)),
       authoredContent,
     ],
     outfile,

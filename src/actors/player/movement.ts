@@ -1,7 +1,8 @@
 import { GameParameters } from '../../parameters.js';
 import { ActorDirection, Facing } from '../facing.js';
 import { HoldState } from '../slots.js';
-import { SoundCueId } from '../../audio/sound-cues.js';
+import { jump } from '../../sounds/jump.js';
+import { landing } from '../../sounds/landing.js';
 import { ActorSignal, sameIdentity } from '../action.js';
 import type { ActorFrame, ActorMotion, ActorSequence } from '../actor.js';
 import { hop, motionOptions, step } from '../shared/frames.js';
@@ -52,12 +53,12 @@ const STANDING_JUMPS: JumpArcs = {
 };
 
 export function* runningJump(player: PlayerActor): ActorSequence {
-  player.sound(SoundCueId.Jump);
+  player.sound(jump);
   yield* flyJump(player, RUNNING_JUMPS);
 }
 
 export function* standingJump(player: PlayerActor): ActorSequence {
-  player.sound(SoundCueId.Jump);
+  player.sound(jump);
   player.broadcast(ActorSignal.Jump);
   yield* flyJump(player, STANDING_JUMPS);
 }
@@ -66,7 +67,7 @@ export function* standingJump(player: PlayerActor): ActorSequence {
 function* flyJump(player: PlayerActor, jumps: JumpArcs): ActorSequence {
   yield* player.presentFrames(selectJumpArc(player, jumps));
 
-  player.sound(SoundCueId.Landing);
+  player.sound(landing);
   yield player.presentFrame(step(poses.WalkUpright, { hold: 2 }));
   yield player.refresh();
 }

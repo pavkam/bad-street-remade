@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { Game, GameExit } from '../dist/game.js';
 import { BUNDLED_ARTWORK as embedded } from '../dist/rendering/artwork.js';
 import { BrowserGame } from '../dist/page.js';
+import { impact } from '../dist/sounds/impact.js';
 import { pendingKeys } from './adapters/engine-views.mjs';
 import { colourOf } from '../dist/rendering/drawing.js';
 
@@ -194,11 +195,11 @@ test('sessions own input, native audio and timers, then release everything befor
     assert.deepEqual(audio.oscillator.frequency.events.at(-1), [440, 2]);
     h.browser.speaker.silence();
     assert.deepEqual(audio.gains[0].gain.events.at(-1), [0, 2]);
-    h.browser.speaker.playNoise(80);
+    h.browser.speaker.playNoise(impact);
     assert.equal(audio.sources[0].buffer.getChannelData(0).length, 80);
     h.browser.speaker.playTone(220);
     assert.deepEqual(audio.gains[0].gain.events.at(-1), [0, 2], 'impact owns the speaker');
-    h.browser.speaker.playNoise(80);
+    h.browser.speaker.playNoise(impact);
     assert.equal(audio.sources[0].stopped, true);
     audio.sources[0].onended();
     assert.deepEqual(
@@ -208,7 +209,7 @@ test('sessions own input, native audio and timers, then release everything befor
     );
     audio.sources[1].onended();
     assert.deepEqual(audio.gains[0].gain.events.at(-1), [1, 2], 'latest tone resumes after impact');
-    h.browser.speaker.playNoise(80);
+    h.browser.speaker.playNoise(impact);
     const down = Object.assign(new Event('keydown', { cancelable: true }), {
       code: 'ArrowLeft',
       key: 'ArrowLeft',

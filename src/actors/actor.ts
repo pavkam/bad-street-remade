@@ -29,7 +29,7 @@ import {
   sameIdentity,
   SpawnBehavior,
 } from './action.js';
-import type { SoundCueId } from '../audio/sound-cues.js';
+import { type GameSound, Strength } from '../sounds/game-sound.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from './landmarks.js';
 import { refreshAction } from './action-cycle.js';
 import { step } from './shared/frames.js';
@@ -387,9 +387,13 @@ export abstract class Actor extends ActorEngine {
     this.state.holdState = HoldState.Active;
   }
 
-  /** Asks for a cue: it plays only if its priority is higher than the one playing, so a cue already playing is not restarted. */
-  sound(cue: SoundCueId): void {
-    this.game.audio.play(cue);
+  /** Asks for a sound: it plays only if it is stronger than the one playing, so one already playing is not restarted. */
+  sound(sound: GameSound | undefined): void {
+    const { audio } = this.game;
+
+    if (sound && sound.strength > (audio.playing?.strength ?? Strength.Theme)) {
+      audio.playEffect(sound);
+    }
   }
 
   award(points: number): void {

@@ -14,7 +14,6 @@ import {
 import { rolesOf, sheetsOf } from '../dist/actors/cast.js';
 import { checkFamilies } from '../dist/actors/family-checks.js';
 import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
-import { SoundCueId } from '../dist/audio/sound-cues.js';
 import { step } from '../dist/actors/shared/frames.js';
 import { poseSheet } from '../dist/actors/shared/pose-sheet.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/actors/entry.js';
@@ -115,8 +114,6 @@ function makeHopper(pictures, artScale) {
     spark: {
       flight: step(sparkSheet.poses.Bright, { speed: 14 }),
       hit: { definition: ids.hits.spark, contactAhead: null },
-      hitCue: SoundCueId.Silence,
-      expireCue: SoundCueId.Silence,
     },
   };
 

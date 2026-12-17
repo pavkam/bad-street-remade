@@ -1,6 +1,6 @@
 import { ActorSize } from './actor-size.js';
 import { Interruption } from './slots.js';
-import { SoundCueId } from '../audio/sound-cues.js';
+import type { GameSound } from '../sounds/game-sound.js';
 import { type ActionSelection, Impact } from './action.js';
 import type { ActorFrame, ActorInteraction, ActorSequence } from './actor.js';
 import { EffectActor } from './effect.js';
@@ -15,13 +15,13 @@ import { poseSheet } from './shared/pose-sheet.js';
 interface ProjectileMove {
   readonly flight: ActorFrame;
   readonly hit: ActorInteraction;
-  readonly hitCue: SoundCueId;
-  readonly expireCue: SoundCueId;
+  readonly hitSound?: GameSound;
+  readonly expirySound?: GameSound;
 }
 
 /**
  * A thing thrown straight ahead: it cannot be hit on its way, flies one step an update until its hit
- * lands (and sounds the hit cue) or it leaves the screen (and sounds the expiry cue), then goes. The
+ * lands (with the hit sound) or it leaves the screen (with the expiry sound), then goes. The
  * granny's purse and the invisible projectile are this; so is any projectile a family brings.
  */
 export abstract class ProjectileActor extends EffectActor {
@@ -42,12 +42,12 @@ export abstract class ProjectileActor extends EffectActor {
       yield this.presentFrame(move.flight);
     } while (!this.strike(move.hit));
 
-    this.sound(move.hitCue);
+    this.sound(move.hitSound);
     yield this.remove();
   }
 
   private *expire(move: ProjectileMove): ActorSequence {
-    this.sound(move.expireCue);
+    this.sound(move.expirySound);
     yield this.remove();
   }
 }
@@ -56,8 +56,6 @@ export abstract class ProjectileActor extends EffectActor {
 export const STRAIGHT_THROW: ProjectileMove = {
   flight: step('thrownFirst', { speed: 18 }),
   hit: { definition: InteractionId.ThrownObjectHit, contactAhead: null },
-  hitCue: SoundCueId.Silence,
-  expireCue: SoundCueId.Silence,
 };
 
 const invisibleSheet = poseSheet(

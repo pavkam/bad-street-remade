@@ -1,6 +1,6 @@
 # Authoring an enemy
 
-An enemy is one file: an `enemy({ ... })` that names its pictures, what it can take, its hits and its sounds, and a class with its moves. The shipped enemies are written the same way ([`bulldog.ts`](../src/actors/bulldog.ts) is a short one).
+An enemy is one file: an `enemy({ ... })` that names its pictures, what it can take and its hits, a class with its moves, and the sounds it makes. The shipped enemies are written the same way ([`bulldog.ts`](../src/actors/bulldog.ts) is a short one).
 
 ## A whole enemy
 
@@ -9,15 +9,24 @@ This is [`examples/stomper/stomper.ts`](../examples/stomper/stomper.ts). It walk
 ```ts
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
-import { ActorSequence } from 'badstr/actors/actor.js';
+import type { ActorSequence } from 'badstr/actors/actor.js';
 import { CombatantActor } from 'badstr/actors/combatant.js';
 import { enemy } from 'badstr/actors/enemy.js';
 import { Impact } from 'badstr/actors/action.js';
-import { SoundCueId } from 'badstr/audio/sound-cues.js';
 import { step } from 'badstr/actors/shared/frames.js';
+import type { GameSound } from 'badstr/sounds/game-sound.js';
+import { jump } from 'badstr/sounds/jump.js';
+import { notes } from 'badstr/sounds/notation.js';
 
 /** How close the player must come (world units) for the stomper to stomp. */
 const STOMP_REACH = 60;
+
+/** The stamp, as strong as a jump: it does not interrupt one and is not interrupted by one. */
+export const thud: GameSound = {
+  name: 'stomper-thud',
+  strength: jump.strength,
+  voices: [() => notes('C2/3 G1/9')],
+};
 
 export const stomper = enemy({
   name: 'stomper',
@@ -26,10 +35,8 @@ export const stomper = enemy({
   fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' },
   enters: { right: { health: 2, timeoutFrames: 480 } },
   hits: { stomp: { impact: Impact.Low, height: 40, near: 10, far: 60, damage: 1 } },
-  // Its score is stomper-thud.score; it ranks with the jump.
-  sounds: { thud: { like: SoundCueId.Jump } },
 
-  actor: ({ poses, hits, sounds }) => {
+  actor: ({ poses, hits }) => {
     const stride = [
       step(poses.Stand, { hold: 3, ground: true, speed: 3 }),
       step(poses.Walk, { hold: 3 }),
@@ -49,7 +56,7 @@ export const stomper = enemy({
 
       *stomp(): ActorSequence {
         yield this.presentFrame(step(poses.Stand, { hold: 6, stop: true }));
-        this.sound(sounds.thud);
+        this.sound(thud);
         this.strike(hits.stomp);
         yield this.presentFrame(step(poses.Stomp, { hold: 8 }));
         yield this.refresh();
@@ -84,19 +91,20 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 
 | Field            | What it says                                                                                                                                        |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`           | Its kind, the folder of its pictures, and the first part of the names of its cues.                                                                  |
+| `name`           | Its kind and the folder of its pictures.                                                                                                            |
 | `poses`          | Its pictures by name. `{}` is enough: the feet are then under the middle of the picture, and a hit lands anywhere on it.                            |
 | `fighter`        | The three poses a fighter needs: `stand`, `hurt` and `fallen`.                                                                                      |
 | `reactions`      | A pose for one part of a reaction, where `fighter` is not enough: `{ walkSecond: 'Walk' }`. The parts are `ReactionRole` in `shared/pose-sheet.ts`. |
 | `enters`         | `right` and `left`, the edges it can come in from, each with its `health` and, if it does not stay for good, `timeoutFrames`.                       |
 | `size`           | How much of the street it needs; `Ordinary` if not stated. See [Sizes](#sizes).                                                                     |
 | `hits`           | What its attacks reach and do. See [Hits](#hits).                                                                                                   |
-| `sounds`         | Its own cues, each with the shipped cue it ranks with. The score of `thud` is `sounds/<name>-thud.score` ([notation](../assets/music/README.md)).   |
 | `companions`     | What it makes while it fights: a blade, a thrown pebble. See [Throwing something](#throwing-something).                                             |
 | `pictureOptions` | `common`: the `anchor` and `hurt` of every pose that states none. `artScale`: the resolution of the pictures (the renderer draws only 1 for now).   |
-| `actor`          | A function that gets `{ poses, hits, sounds }` and returns the class.                                                                               |
+| `actor`          | A function that gets `{ poses, hits }` and returns the class.                                                                                       |
 
-It gives a street `stomper.cast` and a game `stomper.family(pictures, sounds)`.
+It gives a street `stomper.cast` and a game `stomper.family(pictures)`.
+
+A sound of its own is a value beside it (`thud` above), which a move passes to `this.sound`: [The sounds of the game](../src/sounds/README.md) has the notation. A shipped one is imported from its file there ([`jump.ts`](../src/sounds/jump.ts)).
 
 ## Poses
 
@@ -119,7 +127,7 @@ A move is a generator. It shows one step after the other, and what it does betwe
 ```ts
 *stomp(): ActorSequence {
   yield this.presentFrame(step(poses.Stand, { hold: 6, stop: true }));
-  this.sound(sounds.thud);
+  this.sound(thud);
   this.strike(hits.stomp);
   yield this.presentFrame(step(poses.Stomp, { hold: 8 }));
   yield this.refresh();
@@ -242,7 +250,7 @@ _Act on others and on the world_
 - `broadcast(signal)`: send a signal to every other actor on screen.
 - `loseStamina(damage)`: take health from this actor, never below zero.
 - `award(points)`: add to the player's score.
-- `sound(cue)`: ask for a cue (`SoundCueId`); it plays only if its cue comes later in the order of cues (`CUES_WEAKEST_FIRST` in `sound-cues.ts`: groups from the weakest to the strongest, an equal cue does not interrupt) than the one playing.
+- `sound(sound)`: ask for a sound (`src/sounds/`, or your own); it is heard only if it is stronger (`strength`, from `Strength` in `src/sounds/game-sound.ts`) than the one playing, so an equal one does not interrupt.
 - `changeSize(request)`: borrow another size (`{ size }`, with the place to try first as `prefer`), or give it back with `'previous'`; returns `false` when the street has no room for it.
 - `takePartner(other)`: record that this actor is linked to `other` (its attacker, spawner or last broadcaster, or the player). Every write of a link goes through it; the scalper overrides it to keep its encounter count, which the original holds in the same byte.
 - `setPlayerAttackerHeading()`: make the player react as if hit from this actor's side.
@@ -282,7 +290,7 @@ Everything an actor may use of the game is `this.game` ([`context.ts`](../src/ac
 
 ## Names of your own
 
-Kinds, hits and cues are names you declare. For a new impact, signal or way of entering, add the name to the list it belongs to, so that a misspelt one does not compile:
+Kinds and hits are names you declare. For a new impact, signal or way of entering, add the name to the list it belongs to, so that a misspelt one does not compile:
 
 ```ts
 declare module 'badstr/actors/action.js' {
@@ -299,7 +307,7 @@ An impact of your own is answered only by enemies whose `impactResponse` knows i
 [`tests/adapters/play-stage.mjs`](../tests/adapters/play-stage.mjs) plays the real game without a page:
 
 ```js
-const families = [...FAMILIES, stomper.family(pictures, sounds)];
+const families = [...FAMILIES, stomper.family(pictures)];
 const stage = startCast({ families, cast: [{ preset: 'stomper', x: 300 }] }); // or startStreet({ streets, families, streetId })
 
 stage.update(60); // play 60 frames
@@ -316,7 +324,7 @@ Assert on what the game shows: `stage.first(kind).health`, `.x`, `.shownPose?.im
 
 ```sh
 npm run build
-node tools/build/build-page.mjs examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures sounds:lurker=examples/lurker/sounds
+node tools/build/build-page.mjs examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures
 npm start       # then open /dist/lurker-page.html
 ```
 
