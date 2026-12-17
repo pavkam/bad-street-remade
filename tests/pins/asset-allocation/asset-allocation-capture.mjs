@@ -1,25 +1,30 @@
-import { spawnNumber } from '../../adapters/recorded/recorded-entity.mjs'; // Serves asset-allocation.json: the sprite-budget claims and renderer owner cells (via owner-cells.mjs).
+// Serves asset-allocation.json: every decision of the street's room for unit pictures (sizes and the
+// places they stand in), in the game's terms, swept over every mix of residents.
 import { createHash } from 'node:crypto';
-import { recordedSpawn } from '../../adapters/recorded/spawn-result.mjs';
 import { Game } from '../../../dist/game/game.js';
-import { presetNumber, RECORDED_PRESETS, roleByte } from '../../adapters/recorded/kind-numbers.mjs';
 import { UnitKind } from '../../../dist/units/kinds.js';
-import {
-  recordedCells,
-  requestOf,
-  variantAt,
-  variantNumber,
-} from '../../adapters/recorded/recorded-variants.mjs';
-import { SIZE_MEASURES } from '../../../dist/units/unit-size.js';
-import { edgeOwnerState, ownerCell } from './owner-cells.mjs';
-import { propDoubledLinesOf } from '../../adapters/session-probe.mjs';
+import { SIZE_MEASURES, standingOf } from '../../../dist/units/unit-size.js';
 
-// Records every observable result of the shared-artwork allocation rules through the public
-// entity API, so the rules can be restated by name without changing a decision.
-const FREE = 255;
-const VARIANTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, FREE];
-const REQUESTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const SLOTS = 5;
+
+/** Every standing the game has: each size, in each of its places. Tests may register sizes of their own; they are left out. */
+const STANDINGS = Object.entries(SIZE_MEASURES)
+  .filter(([size]) => !size.startsWith('recorded-'))
+  .flatMap(([size, { places }]) =>
+    places === 1 ? [standingOf(size, 0), standingOf(size, 1)] : [standingOf(size)],
+  );
+const RESIDENTS = [...STANDINGS, undefined];
+const REQUESTS = STANDINGS.map(({ size, place }) =>
+  place === undefined ? { size } : { size, prefer: place },
+);
+
+const nameOf = (standing) =>
+  standing === undefined
+    ? 'free'
+    : standing.place === undefined
+      ? standing.size
+      : `${standing.size}@${standing.place}`;
+const requestName = ({ size, prefer }) => (prefer === undefined ? size : `${size}@${prefer}`);
 
 function newGame() {
   const game = new Game({ randomInteger: () => 0 });
@@ -29,51 +34,28 @@ function newGame() {
   return game;
 }
 
-/** Gives a variant's recorded cells to `owner`, as the game once did when an actor took it. */
-function assignOwner(game, variant, owner) {
-  for (const { cell } of recordedCells(variant)) {
-    const record = ownerCell(game, cell);
-
-    if (record !== undefined) {
-      record.owner = owner;
-    }
-  }
-}
-
-function occupy(game, variants, role = UnitKind.Mafioso) {
-  for (const [slot, variant] of variants.entries()) {
+/** A resident of each slot: its standing, and a role that can hold it (the bubble's is the speech bubble). */
+function occupy(game, residents, role = UnitKind.Mafioso) {
+  for (const [slot, standing] of residents.entries()) {
     const actor = game.slots.items[slot];
 
-    actor.standing = variantAt(variant, role);
-    actor.role = variant === FREE ? undefined : role;
+    actor.standing = standing;
+    actor.role =
+      standing === undefined
+        ? undefined
+        : standing.size === 'bubble'
+          ? UnitKind.SpeechBubble
+          : role;
   }
 }
 
-/** The recorded variant a denied request names: the other half's (the twin), or its own. */
-const TWINS = { 0: 1, 1: 0, 4: 5, 5: 4 };
-
-/** The street's answer to a recorded request, in the recorded form: granted or not, the variant number, whether it waits. */
+/** The street's answer to a request: the standing granted or "denied", what a denied request does, and the slots in the way. */
 function ask(game, request, replacing) {
-  const answer = game.playfield.spawner.askForRoom(requestOf(request), replacing);
+  const { standing, blockers, whenDenied } = game.playfield.spawner.askForRoom(request, replacing);
 
-  return {
-    available: answer.standing !== undefined,
-    number:
-      answer.standing === undefined ? (TWINS[request] ?? request) : variantNumber(answer.standing),
-    retryLater: answer.standing === undefined && answer.whenDenied === 'waits',
-  };
-}
-
-/**
- * The recorded result of a request. The recorded rule marked a denied request "blocked" when the
- * last variant tried was the left tall column; a request for the right tall column (which no kind
- * makes: only the left one is named, and the allocator tries the other itself) ended there. The game
- * now marks a denial blocked when the request has no twin, which differs only for that request.
- */
-function outcome(result, request) {
-  const blocked = result.retryLater || (!result.available && request === 1);
-
-  return `${result.available ? 'free' : 'denied'}:${result.number}:${blocked ? 'blocked' : 'open'}`;
+  return standing === undefined
+    ? `denied:${whenDenied}:${[...(blockers ?? [])].map((slot) => slot.index ?? slot).join(',')}`
+    : `granted:${nameOf(standing)}`;
 }
 
 function digest(parts) {
@@ -103,163 +85,97 @@ function* configurations(length, values) {
   }
 }
 
-function ownerSnapshot(game) {
-  return edgeOwnerState(game)
-    .map(([owner]) => owner)
-    .join(' ');
+function unitSnapshot(game, slot) {
+  const { role, standing, previousStanding, x, y, health, partner } = game.slots.items[slot];
+
+  return [role, nameOf(standing), nameOf(previousStanding), x, y, health, partner?.index].join(',');
 }
 
-function actorSnapshot(game, slot) {
-  const {
-    role,
-    standing,
-    previousStanding,
-    x,
-    y,
-    health,
-    partner,
-    spawn: own,
-  } = game.slots.items[slot];
-
-  return [
-    roleByte(role),
-    variantNumber(standing),
-    variantNumber(previousStanding),
-    x,
-    y,
-    health,
-    partner.index,
-    spawnNumber(own ?? game.cast.spawns['player']),
-  ].join(',');
-}
+const residentsOf = (game) =>
+  game.slots.items.map((actor) => `${actor.role ?? 'free'}:${nameOf(actor.standing)}`).join(' ');
 
 export function captureAssetAllocation() {
   const game = newGame();
 
-  // 1. One requested artwork against one resident artwork.
+  // 1. One request against one resident.
   const singleOccupant = {};
 
-  for (const resident of VARIANTS) {
-    occupy(game, [resident, FREE, FREE, FREE, FREE]);
-    singleOccupant[resident] = REQUESTS.map((request) => outcome(ask(game, request), request));
+  for (const resident of RESIDENTS) {
+    occupy(game, [resident, undefined, undefined, undefined, undefined]);
+    singleOccupant[nameOf(resident)] = Object.fromEntries(
+      REQUESTS.map((request) => [requestName(request), ask(game, request)]),
+    );
   }
 
   // 2. Every mix of residents in the five slots, for every request.
   const selection = [];
 
-  for (const residents of configurations(SLOTS, VARIANTS)) {
+  for (const residents of configurations(SLOTS, RESIDENTS)) {
     occupy(game, residents);
 
     for (const request of REQUESTS) {
-      selection.push(outcome(ask(game, request), request));
+      selection.push(ask(game, request));
     }
   }
 
-  // 3. Speech-bubble eviction runs before availability is decided.
+  // 3. A speech bubble gives way before the room is decided.
   const bubbleStates = [
-    [FREE, UnitKind.Mafioso],
-    [2, UnitKind.SpeechBubble],
-    [2, UnitKind.Mafioso],
-    [4, UnitKind.Mafioso],
-    [9, UnitKind.Bomb],
-    [0, UnitKind.BasketBaller],
+    [undefined, UnitKind.Mafioso],
+    [standingOf('bubble'), UnitKind.SpeechBubble],
+    [standingOf('wide'), UnitKind.Mafioso],
+    [standingOf('ordinary', 0), UnitKind.Mafioso],
+    [standingOf('prop'), UnitKind.Bomb],
+    [standingOf('tall', 0), UnitKind.BasketBaller],
   ];
   const eviction = [];
-  const shared = newGame();
 
   for (const states of configurations(SLOTS, bubbleStates)) {
     for (const request of REQUESTS) {
-      const fresh = shared;
+      game.playfield.spawner.clearSlots();
 
-      fresh.playfield.spawner.clearSlots();
-      const releasedBefore = ownerSnapshot(fresh);
-
-      for (const [slot, [variant, role]] of states.entries()) {
-        fresh.slots.items[slot].standing = variantAt(variant, role);
-        fresh.slots.items[slot].role = variant === FREE ? undefined : role;
+      for (const [slot, [standing, role]] of states.entries()) {
+        game.slots.items[slot].standing = standing;
+        game.slots.items[slot].role = standing === undefined ? undefined : role;
       }
 
-      const result = ask(fresh, request);
-
-      eviction.push(
-        [
-          outcome(result, request),
-          fresh.slots.items
-            .map((actor) => `${roleByte(actor.role)}:${variantNumber(actor.standing)}`)
-            .join(' '),
-          ownerSnapshot(fresh) === releasedBefore,
-        ].join('|'),
-      );
+      eviction.push([ask(game, request), residentsOf(game)].join('|'));
     }
   }
 
-  // 4. The artwork cells each variant owns, and their release.
-  const cells = {};
-
-  for (const variant of VARIANTS.slice(0, 10)) {
-    const fresh = newGame();
-
-    assignOwner(fresh, variant, 3);
-    const owned = ownerSnapshot(fresh);
-
-    fresh.slots.items[3].standing = variantAt(variant);
-    fresh.playfield.spawner.leaveRoom(fresh.slots.at(3));
-    cells[variant] = { owned, released: ownerSnapshot(fresh) };
-  }
-
-  // 5. Spawning each preset beside every pair of resident artworks.
+  // 4. Spawning each spawn beside every pair of residents.
   const spawn = [];
+  const spawns = Object.keys(game.cast.spawns).filter((name) => name !== 'player');
 
-  for (const [first, second] of configurations(2, VARIANTS)) {
-    // The player is never spawned into a slot beyond the first (both writers of its slot traced on
-    // #1037), so the sweep leaves its preset out.
-    for (const preset of RECORDED_PRESETS.filter((recorded) => recorded !== 'player')) {
+  for (const [first, second] of configurations(2, RESIDENTS)) {
+    // The player is never spawned into a slot beyond the first, so the sweep leaves it out.
+    for (const name of spawns) {
       const fresh = newGame();
 
-      occupy(fresh, [first, second, FREE, FREE, FREE]);
-      const result = fresh.playfield.spawner.spawn(fresh.slots.at(2), fresh.cast.spawns[preset]);
+      occupy(fresh, [first, second, undefined, undefined, undefined]);
+      const result = fresh.playfield.spawner.spawn(fresh.slots.at(2), fresh.cast.spawns[name]);
 
-      spawn.push(
-        [
-          presetNumber(preset),
-          recordedSpawn(result).initialized,
-          recordedSpawn(result).accepted,
-          2,
-          actorSnapshot(fresh, 2),
-          propDoubledLinesOf(fresh.slots),
-          ownerSnapshot(fresh),
-        ].join('|'),
-      );
+      spawn.push([name, result, unitSnapshot(fresh, 2)].join('|'));
     }
   }
 
-  // 6. Capacity: two shared artworks fill the pool, first free slot wins.
+  // 5. Capacity: the lowest free slot with room.
   const capacity = [];
-  const pool = newGame();
   const states = [
-    [undefined, FREE],
-    ...VARIANTS.slice(0, 10).map((variant) => [UnitKind.Mafioso, variant]),
-    [UnitKind.Mafioso, FREE],
+    [undefined, undefined],
+    ...STANDINGS.map((standing) => [UnitKind.Mafioso, standing]),
+    [UnitKind.Mafioso, undefined],
   ];
 
   for (const residents of configurations(SLOTS, states)) {
-    const fresh = pool;
-
-    for (const [slot, [role, variant]] of residents.entries()) {
-      fresh.slots.items[slot].role = role;
-      fresh.slots.items[slot].standing = variantAt(variant, role);
+    for (const [slot, [role, standing]] of residents.entries()) {
+      game.slots.items[slot].role = role;
+      game.slots.items[slot].standing = standing;
     }
 
-    const entity = fresh.slots.lowestFreeWithRoom();
-    // The recording also holds how many actors hold shared artwork.
-    const owners = fresh.slots.items.filter(
-      (actor) => actor.standing !== undefined && SIZE_MEASURES[actor.standing.size].usesRoom,
-    ).length;
-
-    capacity.push(`${entity !== undefined}:${entity?.index}:${owners}`);
+    capacity.push(String(game.slots.lowestFreeWithRoom()?.index));
   }
 
-  // 7. The bomb and the extra-life heart cannot both exist, and neither can other props.
+  // 6. The bomb and the extra-life heart cannot both be in the street, and neither can two bombs.
   const props = {};
 
   for (const [first, second] of [
@@ -276,48 +192,33 @@ export function captureAssetAllocation() {
     fresh.slots.items[1].role = undefined;
     const c = fresh.playfield.spawner.spawn(fresh.slots.at(3), fresh.cast.spawns[second]);
 
-    props[`${presetNumber(first)}>${presetNumber(second)}`] = [a, b, c].map(
-      (result) => `${recordedSpawn(result).initialized}/${recordedSpawn(result).accepted}`,
-    );
+    props[`${first} then ${second}`] = [a, b, c];
   }
 
-  // 8. Swapping a live actor's artwork for another one.
+  // 7. A live unit changing size beside another.
   const replace = [];
 
-  for (const own of VARIANTS.slice(0, 10)) {
-    for (const other of VARIANTS) {
+  for (const own of STANDINGS) {
+    for (const other of RESIDENTS) {
       for (const request of REQUESTS) {
         const fresh = newGame();
 
-        occupy(fresh, [FREE, own, other, FREE, FREE]);
-        assignOwner(fresh, own, 1);
-        let ok;
+        occupy(fresh, [undefined, own, other, undefined, undefined]);
+        let changed;
 
         try {
-          ok = fresh.playfield.spawner.changeSize(fresh.slots.at(1), requestOf(request));
+          changed = fresh.playfield.spawner.changeSize(fresh.slots.at(1), request);
         } catch (error) {
-          // A direct variant hangs at no height; the recorded run failed reading the lane table at its
-          // "no lane" byte, which is this error now.
-          ok =
-            error.message === 'A size in the street hangs a set height above the street row'
-              ? 'RangeError: Missing data at index 255'
-              : String(error);
+          changed = String(error);
         }
 
-        if (ok === true && request === 6) {
-          // The recorded three-column rectangle did not own cell 13; the game's stand-in for it (the
-          // full field, which has the same conflicts) does. Nothing owned the cell before the swap.
-          ownerCell(fresh, 13).owner = undefined;
-        }
-
-        replace.push([ok, actorSnapshot(fresh, 1), ownerSnapshot(fresh)].join('|'));
+        replace.push([changed, unitSnapshot(fresh, 1)].join('|'));
       }
     }
   }
 
   return {
     singleOccupant,
-    cells,
     props,
     counts: {
       selection: selection.length,
