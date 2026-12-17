@@ -223,6 +223,7 @@ const PINS = [
     'sessionRuleScenarios',
   ],
   ['ui-residue', '../../tests/pins/ui-residue/ui-residue-capture.mjs', 'captureUiResidue'],
+  ['*', '../../tests/pins/hud-panel/hud-panel-capture.mjs', 'captureHudFixtures'],
 ];
 
 // Each pin plays in a process of its own, as its test does: some pins still import adapters that change
@@ -237,9 +238,14 @@ process.stdout.write(JSON.stringify(await ${name}()));`;
     }),
   );
 
-  writeFileSync(
-    new URL(`../../tests/fixtures/${fixture}.json`, import.meta.url),
-    `${JSON.stringify(played, null, 2)}\n`,
-  );
-  console.log(fixture);
+  // A capture of several fixtures (fixture '*') gives them by name.
+  const fixtures = fixture === '*' ? played : { [fixture]: played };
+
+  for (const [name, value] of Object.entries(fixtures)) {
+    writeFileSync(
+      new URL(`../../tests/fixtures/${name}.json`, import.meta.url),
+      `${JSON.stringify(value, null, 2)}\n`,
+    );
+    console.log(name);
+  }
 }

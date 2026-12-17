@@ -1,47 +1,32 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import {
-  captureHighScoreScreen,
-  captureHudPanel,
-  captureNewGame,
-  captureOpponentPanel,
-  captureScoreLeader,
-  captureStageLabels,
-} from './pins/hud-panel/hud-panel-capture.mjs';
+import { captureHudFixtures } from './pins/hud-panel/hud-panel-capture.mjs';
 
-// What the status panel shows (its values, held by the Hud's parts, and its rows of the picture) after every call of
-// the HUD, and what it and the screen's text show at a stage's start and for the opponent's panel.
-// Recorded from fa1549de (the score screens from f3ccb1e2), where the pins of the tile planes (hud-trace, hud-pictures and the stage
-// labels and opponent panel of session-residue) still held: the panel's pictures are the same digests,
-// and the values tell apart every state those pins told apart.
+// The baseline (tools/baseline/write-baseline.mjs) of what the status panel shows (its values, held by the
+// Hud's parts, and its rows of the picture) after every call of the HUD, and what it and the screen's text
+// show at a stage's start, for the opponent's panel and on the score screens.
 const fixture = (name) =>
   JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
-const { values, pictures } = captureHudPanel();
+const actual = await captureHudFixtures();
 
-test('the panel shows the same values after every call of the HUD, in order', () => {
-  assert.deepEqual(JSON.parse(JSON.stringify(values)), fixture('hud-panel-values'));
-});
+const TITLES = {
+  'hud-panel-values': 'the panel shows its baseline values after every call of the HUD, in order',
+  'hud-panel-pictures': 'the status panel keeps its baseline picture after every call of the HUD',
+  'hud-panel-labels':
+    'the stage start keeps its baseline panel and text for every player, mode and number',
+  'hud-panel-opponent':
+    'the opponent panel keeps its baseline for every set of live units, followed unit and countdown',
+  'hud-panel-scores':
+    "the score screens keep their baseline: the high-score entry, the leader's line and a new game's start",
+};
 
-test('the status panel looks the same after every call of the HUD', () => {
-  assert.deepEqual(pictures, fixture('hud-panel-pictures'));
-});
+for (const [name, title] of Object.entries(TITLES)) {
+  test(title, () => {
+    assert.deepEqual(actual[name], fixture(name));
+  });
+}
 
-test('the stage start shows the same stage number panel and text for every player, mode and number', () => {
-  assert.deepEqual(captureStageLabels(), fixture('hud-panel-labels'));
-});
-
-test('the opponent panel shows the same for every set of live actors, followed actor and countdown', () => {
-  assert.deepEqual(captureOpponentPanel(), fixture('hud-panel-opponent'));
-});
-
-test("the score screens show the same: the high-score entry, the leader's line and a new game's start", async () => {
-  assert.deepEqual(
-    {
-      highScoreScreen: await captureHighScoreScreen(),
-      scoreLeader: captureScoreLeader(),
-      newGame: captureNewGame(),
-    },
-    fixture('hud-panel-scores'),
-  );
+test('every fixture of the panel is in the baseline', () => {
+  assert.deepEqual(Object.keys(actual), Object.keys(TITLES));
 });
