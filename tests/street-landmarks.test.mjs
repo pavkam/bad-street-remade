@@ -135,18 +135,18 @@ test('every restart point and end gate resolves to its recorded world column', (
   }
 });
 
-test('every landmark of every street resolves to its original world column', () => {
+test('every mark of every street resolves to its original world column', () => {
   let checked = 0;
 
   for (const [index, name] of NAMES.entries()) {
     const street = ORIGINAL_TEN[index];
     const source = readFileSync(`src/streets/street-${name}.ts`, 'utf8');
 
-    // The columns were recorded by the landmarks' old display names; they come in the order the street writes them.
-    const authored = [...source.matchAll(/^const (\w+) = ([0-9.]+);$/gm)];
+    // The columns were recorded by the marks' old display names; they come in the order the street declares them.
+    const authored = [...source.matchAll(/\{ id: '([\w-]+)', percent: ([0-9.]+) \}/g)];
     const recorded = Object.entries(ORIGINAL_COLUMNS[name]);
 
-    assert.equal(authored.length, recorded.length, `street ${name}: every landmark is authored`);
+    assert.equal(authored.length, recorded.length, `street ${name}: every mark is declared`);
 
     for (const [position, [label, column]] of recorded.entries()) {
       assert.equal(street.columnAt(Number(authored[position][2])), column, `${name}: ${label}`);
