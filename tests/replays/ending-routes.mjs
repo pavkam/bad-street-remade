@@ -309,7 +309,7 @@ export const endingRoutes = routes.map(({ keys, ...route }) => {
 // The entry is the first-entry state of an opening: variant 3 complete and the stage counter at 3, the
 // same writes as 'opening-4'. Unlike ending-4 above, which starts at the final checkpoint, this tape
 // earns both checkpoints (frames 368 and 850) and clears every wave. The key edges came from a beam
-// search driven on the original: tools/reference/observations/README.md#opening-clears.
+// search driven on the original: the dos-verification-v1 tag.
 const openingClears = [
   {
     level: 4,
@@ -1052,7 +1052,7 @@ export const openingClearRoutes = openingClears.map(({ keys, ...route }) => ({
 
 // Input-only runs from a street's opening on which the player loses a life and the street restarts
 // from its opening checkpoint. Each route holds one fixed policy found by
-// tools/reference/route-search/death.mjs on the original (tools/reference/observations/README.md).
+// the dos-verification-v1 tag on the original (the dos-verification-v1 tag).
 const deathContinues = [
   {
     level: 8,

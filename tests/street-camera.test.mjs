@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { ORIGINAL_ARTWORK } from './adapters/original-artwork.mjs';
+import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
 import { setScrollGate } from './adapters/engine-views.mjs';
 import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
@@ -184,7 +184,7 @@ test('a pending hit draws four samples on each scenery command, in shared combat
 
         return (bounds.length * 7 + 9) % limit;
       },
-      artwork: ORIGINAL_ARTWORK,
+      artwork: BUNDLED_ARTWORK,
     }),
   );
 

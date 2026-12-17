@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { rowsWithSpare } from '../adapters/spare-row.mjs';
-import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
+import { BUNDLED_ARTWORK } from '../../dist/rendering/artwork.js';
 import { Game } from '../../dist/game/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { replayClock } from './clock.mjs';
@@ -63,7 +63,7 @@ function tableOf({ highScores }) {
 }
 
 /**
- * Plays one case of name-cases.mjs on the game, as name-entry.mjs of tools/reference/observations
+ * Plays one case of name-cases.mjs on the game, as name-entry.mjs of the dos-verification-v1 tag
  * plays it on the original: every presented picture from the seed on is recorded (the same record
  * the original's gives). Returns that record.
  */
@@ -79,7 +79,7 @@ export async function replayNameEntry(spec, random) {
   let lastEntry;
 
   const game = new Game(
-    { artwork: ORIGINAL_ARTWORK },
+    { artwork: BUNDLED_ARTWORK },
     {
       randomInteger(limit) {
         const [bound, value] =

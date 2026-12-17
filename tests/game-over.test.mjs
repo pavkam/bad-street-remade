@@ -5,7 +5,7 @@ import { baselineOf, compared, drawsOf } from './replays/frame-record.mjs';
 import { gameOverCases } from './replays/table-cases.mjs';
 import { replayGameOver } from './replays/game-over.mjs';
 
-// The original's recording of each case (node tools/reference/record-frames.mjs <archive> game-over) holds, from stage
+// The baseline of each case (tools/baseline/write-baseline.mjs; first the original's recording) holds, from stage
 // frame 5, digests of 32 renders, the screens that stay (the game over, the name entry) and the table at
 // the end. The game plays the same keys, at the same renders, with the same draws.
 const fixture = JSON.parse(
@@ -13,7 +13,7 @@ const fixture = JSON.parse(
 );
 
 for (const spec of gameOverCases) {
-  test(`game over ${spec.id} is the original's`, async () => {
+  test(`game over ${spec.id} keeps its baseline`, async () => {
     const original = fixture[spec.id];
     const played = await replayGameOver(spec, drawsOf(original.random));
 
