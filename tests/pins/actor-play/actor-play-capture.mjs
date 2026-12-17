@@ -7,7 +7,6 @@ import { loadRuntimeArtwork } from '../../adapters/artwork.mjs';
 import { recordedEntity } from '../../adapters/recorded/recorded-entity.mjs';
 import { withSceneryDraws } from '../../adapters/recorded/dos-scenery-draws.mjs';
 import { withFrozenStageCard } from '../../adapters/recorded/frozen-stage-card.mjs';
-import { RECORDED_HALF } from '../../graphics.mjs';
 import { withRecordedMenu } from '../../adapters/recorded/recorded-menu.mjs';
 
 // Records, frame by frame, how the actors behave in whole games: a two-player game with
@@ -256,16 +255,14 @@ async function heldAttacksAgainstFacing(stagePresses) {
 
 export async function captureActorPlay() {
   return {
-    [RECORDED_HALF]: {
-      twoPlayerAlternation: await twoPlayerAlternation(),
-      ...Object.fromEntries(
-        await Promise.all(
-          [2, 4].map(async (presses) => [
-            `heldAttacksAgainstFacingStage${presses + 1}`,
-            await heldAttacksAgainstFacing(presses),
-          ]),
-        ),
+    twoPlayerAlternation: await twoPlayerAlternation(),
+    ...Object.fromEntries(
+      await Promise.all(
+        [2, 4].map(async (presses) => [
+          `heldAttacksAgainstFacingStage${presses + 1}`,
+          await heldAttacksAgainstFacing(presses),
+        ]),
       ),
-    },
+    ),
   };
 }

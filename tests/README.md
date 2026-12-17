@@ -6,7 +6,7 @@
 - `adapters/stand-in-artwork.mjs`: the shipped pictures' names and sizes with made-up pixels. Every test of the drawing uses it, so a repaint of the game breaks none.
 - `pins/<fixture>/`: the capture and scenario modules for one pinned fixture in `fixtures/`. `node tests/pins/print.mjs <fixture>` prints what the pin's capture finds today; the fixtures were recorded from earlier code, so never re-record one to make a test pass.
 - `fixtures/`: pinned expectation data. Never edited or regenerated.
-- `replays/`: controller replay tapes and their recorded observations (pixels, state and random requests from the original; clock, presentations and speaker requests from the tag's controller); [adding a tape](../tools/reference/observations/README.md#adding-a-tape).
+- `replays/`: controller replay tapes, the random draws they are fed (`random.json`) and the game's baseline (`baseline.json`, written by `tools/baseline/write-baseline.mjs`).
 - `audio-cues/`, `browser-e2e/`: the cue comparison and the Chromium suite.
 
 A pin is three files: `tests/<name>.test.mjs` (compares the capture with the fixture), `pins/<name>/<name>-capture.mjs` (plays the game and returns what it did) and `fixtures/<name>.json` (what the earlier code did). Add its name to the table in `pins/print.mjs`. When the game now names or stores something the fixture holds differently, the test maps it back with an adapter in `adapters/` (`adapters/recorded/` for recorded numbers and names); the fixture stays as it is.

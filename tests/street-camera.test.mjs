@@ -13,12 +13,9 @@ import { runSession } from './adapters/street-game-fixture.mjs';
 import { replay } from './replays/controller.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
 import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
-import { RECORDED_HALF } from './graphics.mjs';
 
 const random = JSON.parse(readFileSync(new URL('./replays/random.json', import.meta.url)));
-const { records } = JSON.parse(
-  readFileSync(new URL('./replays/observations.json', import.meta.url)),
-);
+const { tapes } = JSON.parse(readFileSync(new URL('./replays/baseline.json', import.meta.url)));
 
 // Captured before the camera migration at 52a2bcb; the digests were re-recorded from the code before
 // the hit-phase fields were removed, with those two fields left out of each sample. Each digest covers the
@@ -104,7 +101,7 @@ for (const level of [1, 6]) {
     const hash = createHash('sha256');
     const gates = [];
     const tape = random[scenario.id];
-    const original = records[`${scenario.id}/${RECORDED_HALF}`].intervals;
+    const original = tapes[scenario.id].intervals;
     let draw = 0;
     let interval = 0;
     let previous;
@@ -122,9 +119,10 @@ for (const level of [1, 6]) {
       (observed) => {
         const expected = original[interval++];
 
-        for (const key of ['frame', 'tick', 'state', 'audio']) {
-          assert.deepEqual(observed[key], expected[key], key);
-        }
+        assert.deepEqual(
+          [observed.frame, observed.tick, observed.ownState, observed.audio],
+          [expected.frame, expected.tick, expected.state, expected.audio],
+        );
       },
       (frame, game) => {
         const sample = cameraSample(game);

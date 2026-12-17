@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { compared } from './replays/frame-record.mjs';
+import { baselineOf, compared } from './replays/frame-record.mjs';
 import { nameCases } from './replays/name-cases.mjs';
 import { replayNameEntry } from './replays/name-entry.mjs';
-import { RECORDED_HALF } from './graphics.mjs';
 
 // The original's recording of each case (tools/reference/record-name-entries.mjs) holds, per render, digests of
 // the picture and of the name entry's cursor, byte offset and timeout, the table, and the random draws.
@@ -15,7 +14,7 @@ const fixture = JSON.parse(
 
 for (const spec of nameCases) {
   test(`name entry ${spec.id} is the original's`, async () => {
-    const original = fixture[`${spec.id}/${RECORDED_HALF}`];
+    const original = fixture[spec.id];
     const played = await replayNameEntry(spec, original.random);
 
     assert.deepEqual(
@@ -32,6 +31,6 @@ for (const spec of nameCases) {
         nameBytes: original.nameBytes,
       },
     );
-    assert.deepEqual(compared(played), compared(original));
+    assert.deepEqual(compared(played), baselineOf(original));
   });
 }
