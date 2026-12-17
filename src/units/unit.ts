@@ -1,4 +1,4 @@
-import type { UnitContext } from './context.js';
+import type { UnitContext } from './index.js';
 import type { Strike } from '../combat/index.js';
 import { Screen } from '../rendering/screen.js';
 import { requiredNamed } from '../utils.js';

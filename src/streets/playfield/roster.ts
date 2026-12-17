@@ -2,7 +2,7 @@ import { prepareAction } from '../../units/action-cycle.js';
 import type { Slot } from '../../units/state.js';
 import type { Slots } from './slots.js';
 import type { Unit, UnitClasses } from '../../units/unit.js';
-import type { UnitContext } from '../../units/context.js';
+import type { UnitContext } from '../../units/index.js';
 
 /** What the roster reads of the game: the slots and the classes it builds units from. */
 interface UnitRosterContext {

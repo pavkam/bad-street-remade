@@ -1,4 +1,4 @@
-import type { UnitContext } from './context.js';
+import type { UnitContext } from './index.js';
 import { Interruption, type Slot } from './state.js';
 import type { UnitFrame, UnitSequence, BehaviorFactory } from './unit.js';
 import {

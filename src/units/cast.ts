@@ -1,7 +1,7 @@
 import { type Attributes, DEFAULT_ATTRIBUTES } from './enemies/index.js';
 import type { UnitSize } from './unit-size.js';
 import { Facing } from './facing.js';
-import type { UnitContext, SharedValues } from './context.js';
+import type { UnitContext, SharedValues } from './index.js';
 import type { UnitSpawn } from '../streets/entry.js';
 import type { UnitFamily } from './families.js';
 import {

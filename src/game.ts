@@ -13,7 +13,7 @@ import type { Button, Keyboard } from './keyboard/index.js';
 import { Cast } from './units/cast.js';
 import { checkDrawable, checkFamilies } from './units/family-checks.js';
 import type { UnitRoster } from './streets/playfield/roster.js';
-import type { UnitContext, UnitPlay } from './units/context.js';
+import type { UnitContext, UnitPlay } from './units/index.js';
 import { ButtonOrders } from './streets/player-orders.js';
 import type { PlayerOrders } from './units/player/index.js';
 import { PurseBonus } from './units/enemies/granny.js';
