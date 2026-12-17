@@ -2,7 +2,6 @@ import { Facing } from '../facing.js';
 import { type ActionSelection, NO_ORDER, sameIdentity, SpawnBehavior } from '../action.js';
 import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
-import type { UnitSequence } from '../unit.js';
 import { Character } from '../character.js';
 import { type ActionClass, Crouch, Idle } from './actions/index.js';
 import {
@@ -20,6 +19,7 @@ import { GameParameters } from '../../parameters.js';
 import { UnitSize } from '../unit-size.js';
 import { PLAYER_START_X } from '../../streets/landmarks.js';
 import { sheet } from './poses.js';
+import type { UnitSequence } from '../unit-script.js';
 
 /** How he starts, and stands while nobody asks for anything. */
 const STAND: PlayerOrder = { action: Idle, identity: NO_ORDER };

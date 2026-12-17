@@ -1,10 +1,10 @@
 import { jump, landing } from '../../../sounds/index.js';
 import { SoundPriority } from '../../sound-priority.js';
 import { sheet } from '../poses.js';
-import type { UnitFrame, UnitMotion, UnitSequence } from '../../unit.js';
-import { hop, motionOptions, step } from '../../shared/frames.js';
+import { hop, motionOptions, step, type UnitFrame, type UnitMotion } from '../../shared/frames.js';
 import type { PlayerUnit } from '../player.js';
 import { Action } from './action.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
 

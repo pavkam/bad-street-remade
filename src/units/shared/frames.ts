@@ -1,5 +1,17 @@
-import type { UnitFrame, UnitMotion } from '../unit.js';
 import type { PoseRef } from './pose-sheet.js';
+
+/** What a frame does to the unit's speed: halts it, leaves it, or sets it (world units per frame). */
+export type UnitMotion = 'stop' | 'preserve' | { readonly speed: number };
+
+/** One frame of a move: the pose it shows, for how long, and what it does to the unit's height and speed. */
+export interface UnitFrame {
+  /** Which pose the frame shows; the unit keeps the pose it resolves to (see poseOf). */
+  readonly pose: PoseRef;
+  /** Updates the frame stays on. */
+  readonly hold: number;
+  readonly verticalStep: number | 'ground';
+  readonly motion: UnitMotion;
+}
 
 /** A frame, optionally preceded by a horizontal shift in the unit's facing. */
 export interface ShiftedFrame {

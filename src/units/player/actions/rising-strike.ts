@@ -1,9 +1,9 @@
 import { hit } from '../../../combat/hit.js';
 import { Impact } from '../../impact.js';
-import type { UnitSequence } from '../../unit.js';
 import { hop, step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
 

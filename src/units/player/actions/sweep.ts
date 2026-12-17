@@ -4,9 +4,9 @@ import { UnitSignal } from '../../signal.js';
 import { hit } from '../../../combat/hit.js';
 import { Impact } from '../../impact.js';
 import { Interruption } from '../../state.js';
-import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
 

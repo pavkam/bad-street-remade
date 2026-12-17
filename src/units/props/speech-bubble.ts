@@ -1,14 +1,15 @@
 import { UnitSize } from '../unit-size.js';
 import { STREET_ROW } from '../../streets/landmarks.js';
 import { Interruption } from '../state.js';
-import { SpawnBehavior } from '../action.js';
-import { type Starts, Unit, type UnitFrame, type UnitSequence } from '../unit.js';
+import { SpawnBehavior, type Starts } from '../action.js';
+import { Unit } from '../unit.js';
 import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../../streets/entry.js';
 import { UnitKind } from '../kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import { step } from '../shared/frames.js';
+import { step, type UnitFrame } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
+import type { UnitSequence } from '../unit-script.js';
 
 const sheet = poseSheet(
   'speech-bubble',

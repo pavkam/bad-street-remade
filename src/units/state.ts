@@ -229,3 +229,8 @@ export function partnerOf(slot: Slot): Slot {
 
   return slot.partner;
 }
+
+/** A unit with no health left (zero or below) has no stamina. */
+export function isDepleted(health: number): boolean {
+  return health <= 0;
+}

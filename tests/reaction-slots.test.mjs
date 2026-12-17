@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SHIPPED_SHEETS, unitPoses } from '../dist/units/families.js';
-import { poseOf } from '../dist/units/unit.js';
+import { poseOf } from '../dist/units/pose-of.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
   localNumber,

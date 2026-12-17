@@ -50,7 +50,15 @@ export abstract class UnitEngine {
    * one value, set at the spawn): a set-aside without one, by a reaction, leaves what the last request
    * left, and with none yet the default is the last selection.
    */
-  abstract setAsideAction(resumeWith?: ActionSelection): boolean;
+  setAsideAction(resumeWith?: ActionSelection): boolean {
+    if (resumeWith) {
+      this.control.resumeSelection = resumeWith;
+    }
+
+    this.script.setAside();
+
+    return true;
+  }
 
   initializeBehavior(mode: SpawnBehavior): void {
     const selection = this.initialBehavior(mode);

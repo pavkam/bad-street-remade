@@ -1,6 +1,6 @@
 import type { UnitBehavior } from './action.js';
-import type { UnitFrame } from './unit.js';
 import { UnitScript } from './unit-script.js';
+import type { UnitFrame } from './shared/frames.js';
 
 /** A running action that was set aside: where its script had got to. */
 interface SuspendedAction {

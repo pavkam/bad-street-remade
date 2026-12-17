@@ -1,8 +1,8 @@
 import { spinningHit } from '../../../sounds/index.js';
 import { SoundPriority } from '../../sound-priority.js';
-import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Action } from '../actions/action.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
 

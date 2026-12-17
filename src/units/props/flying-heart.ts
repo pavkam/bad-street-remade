@@ -5,13 +5,14 @@ import { extraLife } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
 import type { ActionSelection } from '../action.js';
 import { Impact } from '../impact.js';
-import { Unit, type UnitSequence } from '../unit.js';
+import { Unit } from '../unit.js';
 import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../../streets/entry.js';
 import { hit } from '../../combat/hit.js';
 import { UnitKind } from '../kinds.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
+import type { UnitSequence } from '../unit-script.js';
 
 const sheet = poseSheet('flying-heart', {
   Winged: {

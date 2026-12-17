@@ -1,18 +1,18 @@
 import { Enemy } from './enemy.js';
 import { fuseImpact, knockback, recovery } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
-import { BoundaryMode } from '../facing.js';
+import { roamFreely } from '../screen-edge.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
-import { type ActionSelection, SpawnBehavior } from '../action.js';
+import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
-import type { BehaviorFactory, Starts, UnitSequence } from '../unit.js';
 import { enemy } from '../declaration.js';
 import { hit } from '../../combat/hit.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
+import type { BehaviorFactory, UnitSequence } from '../unit-script.js';
 
 const sheet = poseSheet(
   'motorcyclist',
@@ -193,7 +193,7 @@ class Motorcyclist extends Enemy {
 
   snapshotFacing(): boolean {
     this.game.shared.facingSnapshot = this.state.facing;
-    this.state.boundaryMode = BoundaryMode.Free;
+    roamFreely(this.state);
 
     return true;
   }

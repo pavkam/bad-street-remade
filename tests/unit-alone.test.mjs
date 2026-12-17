@@ -17,7 +17,7 @@ const PUSH = hit(Impact.Knockdown, { height: 40, near: 0, far: REACH });
 /** An enemy that waits for the player to come within reach, strikes him, shakes the picture and leaves. */
 class Guard extends Enemy {
   *begin() {
-    while (!this.isPlayerWithinStageReach()) {
+    while (this.horizontalPlayerDistance() >= this.game.play.street.enemyReach) {
       yield UnitBeat.Pause;
     }
 
