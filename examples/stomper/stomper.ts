@@ -1,13 +1,11 @@
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
-import {
-  type ActorSequence,
-  CombatantActor,
-  enemy,
-  Impact,
-  SoundCueId,
-  step,
-} from 'badstr/enemy.js';
+import type { ActorSequence } from 'badstr/actors/actor.js';
+import { CombatantActor } from 'badstr/actors/combatant.js';
+import { enemy } from 'badstr/actors/enemy.js';
+import { Impact } from 'badstr/actors/action.js';
+import { SoundCueId } from 'badstr/audio/sound-cues.js';
+import { step } from 'badstr/actors/shared/frames.js';
 
 /** How close the player must come (world units) for the stomper to stomp. */
 const STOMP_REACH = 60;

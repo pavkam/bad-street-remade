@@ -1,6 +1,9 @@
 // A wrong name in an enemy is an error of the compiler, not of a game that is running: this file
 // compiles only because every line marked `@ts-expect-error` is one (`npm run check`).
-import { CombatantActor, enemy, Impact, SoundCueId } from 'badstr/enemy.js';
+import { CombatantActor } from 'badstr/actors/combatant.js';
+import { enemy } from 'badstr/actors/enemy.js';
+import { Impact } from 'badstr/actors/action.js';
+import { SoundCueId } from 'badstr/audio/sound-cues.js';
 
 /** Reads a value, so that the name it came from has to exist. */
 const used = (_value: unknown): void => undefined;

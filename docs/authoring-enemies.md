@@ -9,14 +9,12 @@ This is [`examples/stomper/stomper.ts`](../examples/stomper/stomper.ts). It walk
 ```ts
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
-import {
-  type ActorSequence,
-  CombatantActor,
-  enemy,
-  Impact,
-  SoundCueId,
-  step,
-} from 'badstr/enemy.js';
+import { ActorSequence } from 'badstr/actors/actor.js';
+import { CombatantActor } from 'badstr/actors/combatant.js';
+import { enemy } from 'badstr/actors/enemy.js';
+import { Impact } from 'badstr/actors/action.js';
+import { SoundCueId } from 'badstr/audio/sound-cues.js';
+import { step } from 'badstr/actors/shared/frames.js';
 
 /** How close the player must come (world units) for the stomper to stomp. */
 const STOMP_REACH = 60;
@@ -287,7 +285,7 @@ Everything an actor may use of the game is `this.game` ([`context.ts`](../src/ac
 Kinds, hits and cues are names you declare. For a new impact, signal or way of entering, add the name to the list it belongs to, so that a misspelt one does not compile:
 
 ```ts
-declare module 'badstr/enemy.js' {
+declare module 'badstr/actors/action.js' {
   interface FamilyBehaviors {
     tumble: true; // also FamilyImpacts and FamilySignals
   }
