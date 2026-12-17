@@ -10,7 +10,7 @@ import {
   WORLD_WIDTH,
   worldCoordinate,
   wrapPage,
-} from '../streets/coordinates.js';
+} from './world.js';
 
 import type { Geometry } from './geometry.js';
 import { heldStanding, type Slot, type Slots } from './slots.js';

@@ -1,5 +1,5 @@
-import { type Bitmap, colourOf, HOLE, SCREEN_COLOURS, TEXT_GRID } from './drawing.js';
-import type { Layer } from './screen.js';
+import { type Bitmap, colourOf, HOLE, SCREEN_COLOURS } from './drawing.js';
+import type { Layer, TextPlace } from './screen.js';
 
 /**
  * The screen font. Text is a run of tile codes, one per cell, and each code selects a glyph:
@@ -100,17 +100,6 @@ export function fontTiles(text: string): number[] {
   return tiles;
 }
 
-/** Where a run of text starts, counted in glyph cells from the picture's upper left. */
-export interface TextPlace {
-  readonly column: number;
-  readonly row: number;
-}
-
-/** The cell `count` cells to the right of `place` (to the left for a negative count). */
-export function along(place: TextPlace, count: number): TextPlace {
-  return { column: place.column + count, row: place.row };
-}
-
 /** One run of text on the screen; `column` and `row` count glyph cells from the upper left. */
 export interface ScreenLine {
   readonly column: number;
@@ -123,11 +112,6 @@ export interface ScreenLine {
 /** The only place that spells a position as a column and a row; every screen below states a rule or a named exception. */
 export function line(column: number, row: number, text: string, colour?: number): ScreenLine {
   return colour === undefined ? { column, row, text } : { column, row, text, colour };
-}
-
-/** The column that centres `cells` glyphs, rounding a half cell to the right. */
-export function centred(cells: number): number {
-  return Math.ceil((TEXT_GRID.columns - cells) / 2);
 }
 
 /** The colours (0xRRGGBB) of a run of text: its glyphs' set pixels, and what fills the cell around them. */

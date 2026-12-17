@@ -1,6 +1,6 @@
 import type { Bitmap } from '../rendering/drawing.js';
 import { ActorKind } from './kinds.js';
-import { RULE_GRID_UNITS } from '../streets/coordinates.js';
+import { RULE_GRID_UNITS } from './world.js';
 import { SIZE_MEASURES } from './actor-size.js';
 import { CombatantActor } from './combatant.js';
 import type { Pose } from './shared/pose-sheet.js';

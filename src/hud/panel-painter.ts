@@ -1,7 +1,8 @@
 // How the status panel's parts paint: text in the font on the ground colour, and the bar pieces as
 // pictures.
+import type { TextPlace } from '../rendering/screen.js';
 import { type Bitmap, copyPicture, SCREEN_COLOURS } from '../rendering/drawing.js';
-import type { Font, TextPlace } from '../rendering/font.js';
+import type { Font } from '../rendering/font.js';
 
 /**
  * The status panel's bar pieces, as pictures (`assets/graphics/hud/<name>.png`, built into the game like

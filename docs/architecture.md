@@ -23,9 +23,9 @@ src/
   ├── keyboard.ts the keyboard and the held buttons
   ├── testing.ts  the host a test gives a game: a scripted clock, a recording speaker and presenter
   ├── lobby/      the opening, title menu, demo, high scores
-  ├── streets/    what a street is, its encounter, the camera, the loop that plays it, the world's
-  │               coordinates, and the ten streets (street-*.ts)
-  ├── actors/     one file per enemy, what they share, the five slots, motion, geometry, landmarks
+  ├── streets/    what a street is, its encounter, the loop that plays it, and the ten streets
+  │               (street-*.ts)
+  ├── actors/     one file per enemy, what they share, the five slots, the world's wraps, motion, geometry, landmarks
   ├── hud/        the status panel: its layout, values and drawing
   ├── rendering/  the Screen and its layers, drawing, the font, the presenter
   └── audio/      score player, speaker
@@ -85,7 +85,7 @@ The picture, with every landmark numbered, is the header of that file.
 
 ## Rules that hold everywhere
 
-- **Byte arithmetic is explicit.** `x` lives in a 512-unit world that wraps; position and row quantities wrap at 256; health and pending steps are signed. Use the helpers in [`coordinates.ts`](../src/streets/coordinates.ts) rather than unbounded arithmetic.
+- **Byte arithmetic is explicit.** `x` lives in a 512-unit world that wraps; position and row quantities wrap at 256; health and pending steps are signed. Use the helpers in [`world.ts`](../src/actors/world.ts) rather than unbounded arithmetic; the screen's own measures are the [`Screen`](../src/rendering/screen.ts)'s.
 - **Update order is part of the game.** Descending slot order, facing at refresh, linked follow-ups and the order of sound requests are pinned by the replays; do not reorder them without a recording that shows the original does.
 - **Change one component at a time,** and run the gates in the [README](../README.md): `npm run verify`, the browser suite and, for anything that changes gameplay, rendering or sound, the locked `verify:reference`.
 - **The evidence stays out of `src/`.** DOS registers, packed banks and planes belong in the test adapters; `src/` speaks in streets, stages, encounters and actors.

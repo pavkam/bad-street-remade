@@ -27,15 +27,12 @@ export function readPanoramaPictures(from = directory) {
  * module the game's rules import, `compiled-street-lengths`). Read after the sources are compiled.
  */
 export async function streetLengths() {
-  const [{ STREET_COLUMN_UNITS }, { unitsToPicture }] = await Promise.all([
-    import('../../dist/streets/coordinates.js'),
-    import('../../dist/rendering/drawing.js'),
-  ]);
+  const { Screen } = await import('../../dist/rendering/screen.js');
 
   return Object.fromEntries(
     readPanoramaPictures().map(({ name, width }) => [
       name,
-      width / unitsToPicture(STREET_COLUMN_UNITS),
+      width / Screen.toScreen(Screen.STREET_COLUMN_UNITS),
     ]),
   );
 }

@@ -1,8 +1,9 @@
 // One player's panel at a side of the status panel: the turn label, the score, the stage number
 // and the lives bar.
+import { Screen, type TextPlace } from '../rendering/screen.js';
 import type { PlayerName } from '../player-state.js';
-import { SCREEN_COLOURS, TEXT_GRID } from '../rendering/drawing.js';
-import { along, numberText, type TextPlace } from '../rendering/font.js';
+import { SCREEN_COLOURS } from '../rendering/drawing.js';
+import { numberText } from '../rendering/font.js';
 import { LIVES_ROW, SCORE_ROW, TURN_ROW } from './layout.js';
 import type { PanelPainter } from './panel-painter.js';
 
@@ -27,7 +28,7 @@ function playerPanelAt(firstColumn: number): Record<keyof typeof PANEL_OFFSETS, 
 /** The two player panels by name: the first player's at the left edge, the second's at the right. */
 export const PANELS: Readonly<Record<PlayerName, ReturnType<typeof playerPanelAt>>> = {
   first: playerPanelAt(0),
-  second: playerPanelAt(TEXT_GRID.columns - PLAYER_PANEL_WIDTH),
+  second: playerPanelAt(Screen.TEXT_GRID.columns - PLAYER_PANEL_WIDTH),
 };
 export const PANEL_NAMES: readonly PlayerName[] = ['first', 'second'];
 
@@ -62,7 +63,7 @@ export class PlayerPanel {
 
     if (stage !== undefined) {
       painter.text(
-        along(places.stageOnes, 1 - STAGE_NUMBER_CELLS),
+        Screen.along(places.stageOnes, 1 - STAGE_NUMBER_CELLS),
         numberText(stage, STAGE_NUMBER_CELLS),
         SCREEN_COLOURS.highlight,
       );
@@ -84,7 +85,7 @@ export class PlayerPanel {
     }
 
     for (let life = 0; life < lives; life++) {
-      painter.bar(along(right, life - lives), 'life');
+      painter.bar(Screen.along(right, life - lives), 'life');
     }
 
     painter.bar(right, 'lives-end');

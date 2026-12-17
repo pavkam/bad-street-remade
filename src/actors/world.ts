@@ -8,9 +8,9 @@
  * | ------------- | ----: | --------------------------------------------------------------------- |
  * | unit          |     1 | the measure of `x`, reaches, widths and every authored distance        |
  * | rule grid     |     2 | what positions are cut down to before a rule compares them            |
- * | scene column  |     2 | what the picture is drawn in (`UNITS_PER_COLUMN`)                     |
+ * | scene column  |     2 | what the picture is drawn in (`Screen.SCENE_COLUMN_UNITS`)            |
  * | street column |     8 | what the camera scrolls the scenery by and street landmarks count     |
- * |               |       | (`STREET_COLUMN_UNITS`)          |
+ * |               |       | (`Screen.STREET_COLUMN_UNITS`)   |
  * | page          |   256 | half the world: positions and rows measured on it wrap (`wrapPage`)  |
  * | world         |   512 | two pages: `x` wraps here (`worldCoordinate`)                         |
  *
@@ -18,8 +18,8 @@
  * a row is a place counted downward from the top of the 256-row page (`Slot.y`), and wraps the
  * same way (`wrapPage`): a sum that runs past the bottom of the page comes back in at the top. A
  * height is a number of rows upward from an actor's ground row, the row its feet stand on.
- * The picture is the renderer's: world units reach it through `unitsToPicture`
- * (rendering/drawing.ts), and nothing in the world knows its resolution.
+ * The picture is the screen's: world units reach it through `Screen.toScreen`
+ * (rendering/screen.ts), and nothing in the world knows its resolution.
  *
  * The original kept a page quantity in one byte, which is why the page is 256 wide, and the rules keep
  * the wrap because play reaches it: measured on the recorded tapes (an instrumented build over all 144
@@ -28,11 +28,6 @@
  * added. No tape reaches it at a spawn on the lane edge or past animation frame 127 (the poses now
  * state the hurt box the original read there).
  */
-
-/** World units across one scene column. */
-export const UNITS_PER_COLUMN = 2;
-/** Units across one street column: the camera scrolls whole columns of scenery. */
-export const STREET_COLUMN_UNITS = 8;
 
 /**
  * The grid the game's rules measure positions on: an actor's place is cut down to a whole number of

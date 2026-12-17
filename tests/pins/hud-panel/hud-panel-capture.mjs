@@ -1,3 +1,4 @@
+import { Screen } from '../../../dist/rendering/screen.js';
 import { showStageCard } from '../../../dist/streets/stage-play.js';
 // Drives the status panel through its calls and records, after each, what it shows (its values,
 // the Hud's parts) and the digest of its rows of the composed picture. Serves hud-panel-values.json and
@@ -8,7 +9,6 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game.js';
 import { ActorKind } from '../../../dist/actors/kinds.js';
 import { standingOf } from '../../../dist/actors/actor-size.js';
-import { PANEL_ROWS } from '../../../dist/hud/layout.js';
 import { STAND_IN_ARTWORK, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import {
@@ -25,7 +25,7 @@ import {
   setStageNumber,
 } from '../../adapters/session-probe.mjs';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
-import { colourOf, GLYPH_SIZE } from '../../../dist/rendering/drawing.js';
+import { colourOf } from '../../../dist/rendering/drawing.js';
 import { recordedNumber } from '../../adapters/recorded/game-colours.mjs';
 
 /** The most segments a stamina gauge shows; a stamina above it shows the last one it held. */
@@ -66,7 +66,7 @@ export function captureHudPanel() {
     pictures[label] = createHash('sha256')
       .update(
         standInNumbers(
-          screen.picture.pixels.subarray(0, PANEL_ROWS * GLYPH_SIZE * screen.picture.width),
+          screen.picture.pixels.subarray(0, Screen.PANEL_ROWS * Screen.CELL * screen.picture.width),
         ),
       )
       .digest('hex');

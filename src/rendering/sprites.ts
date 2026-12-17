@@ -10,11 +10,11 @@ import { ActorSize, isSize } from '../actors/actor-size.js';
 import { Facing } from '../actors/facing.js';
 import { INITIAL_POSE } from '../actors/player/poses.js';
 import type { Pose } from '../actors/shared/pose-sheet.js';
-import { worldCoordinate, wrapPage } from '../streets/coordinates.js';
+import { worldCoordinate, wrapPage } from '../actors/world.js';
 import type { ActorKind } from '../actors/kinds.js';
 import type { Bitmap } from '../rendering/drawing.js';
-import { drawSprite, unitsToPicture } from './drawing.js';
-import type { Layer, View } from './screen.js';
+import { drawSprite } from './drawing.js';
+import { type Layer, Screen, type View } from './screen.js';
 
 /** How far above the row it stands on a prop's anchor lies. */
 const PROP_ANCHOR_ABOVE_ROW = 42;
@@ -185,7 +185,7 @@ export class SpriteLayer implements Layer {
     }
 
     drawSprite(picture, sprite, {
-      left: unitsToPicture(left - PICTURE_ORIGIN.units),
+      left: Screen.toScreen(left - PICTURE_ORIGIN.units),
       top: top - PICTURE_ORIGIN.rows,
       mirrored: slot.facing !== Facing.Right,
       linesPerRow:
