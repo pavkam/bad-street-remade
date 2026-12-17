@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { menu } from '../dist/lobby/menu.js';
+import { inCells } from './adapters/recorded/text-cells.mjs';
 import { stageStart } from '../dist/streets/stage-play.js';
 
 // What the screens say of the values they show (a street, a player count, a stage number). These
@@ -19,7 +20,9 @@ test('menu text shows the street, the player count and the plural S', () => {
 });
 
 test('the menu offers a street, the players and START, numbered from one', () => {
-  const options = menu({ street: 1, players: 1 }).filter(({ row }) => row >= 10 && row < 19);
+  const options = menu({ street: 1, players: 1 })
+    .map(inCells)
+    .filter(({ row }) => row >= 10 && row < 19);
 
   // An approved departure: the original had KEYBOARD or JOYSTICK on 3 and START on 4.
   assert.deepEqual(

@@ -3,8 +3,9 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { decodePicture } from '../dist/rendering/presenter.js';
-import { colourOf, drawSprite, HOLE } from '../dist/rendering/drawing.js';
+import { decodePicture } from '../dist/rendering/browser-presenter.js';
+import { colourOf, HOLE } from '../dist/rendering/colour.js';
+import { Compositor } from '../dist/rendering/compositor.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
 import { FAMILIES } from '../dist/units/families.js';
 import { stomper } from '../dist/examples/stomper/stomper.js';
@@ -65,17 +66,11 @@ test('a picture may draw with any of the 256 colours and the screen shows that c
   const colour = 40;
   const directory = await folderWith({ 'stand.png': png(2, [colour, colour, colour, colour]) });
   const { 'thing/stand': stand } = await readPictureFolder(directory);
-  const picture = { width: 320, height: 200, pixels: new Uint32Array(320 * 200) };
+  const picture = new Compositor({ width: 4, height: 4 }, [
+    { draw: (surface) => surface.picture(stand, { left: 0, top: 0, height: 100 }) },
+  ]).compose();
 
-  drawSprite(picture, stand, {
-    left: 0,
-    top: 0,
-    mirrored: false,
-    linesPerRow: 2,
-    artScale: 1,
-  });
-
-  const shown = picture.pixels.findIndex((pixel) => pixel !== 0);
+  const shown = 0;
   const { pixels } = decodePicture(picture);
   const rgb = [...pixels.subarray(shown * 4, shown * 4 + 3)];
 

@@ -48,10 +48,7 @@ export function originalStreetPictures() {
  * for comparing with an older build: `patched` gives each street its opening and the patched restart
  * points (before 2026-12-17), and `numbers` keeps the files' numbers (before pictures held colours).
  */
-export function originalPanoramas(
-  PanoramaClass,
-  { numbers = false, patched = false } = {},
-) {
+export function originalPanoramas(PanoramaClass, { numbers = false, patched = false } = {}) {
   const pixelsOf = ({ width, height, pixels, palette }) =>
     numbers ? pixels : bitmapOf(width, height, pixels, palette).pixels;
   const streets = originalStreetPictures();

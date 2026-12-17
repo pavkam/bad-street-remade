@@ -69,7 +69,9 @@ export function recordedScreens(marker) {
     stageComplete: glyphLines(stageComplete.map(inCells), {}, marker),
     // The seconds left stood in a line of their own, after the words.
     timeBonus: glyphLines(
-      timeBonus('   ').map(inCells).map((line) => ({ ...line, text: line.text.slice(0, TIME_BONUS_WORDS) })),
+      timeBonus('   ')
+        .map(inCells)
+        .map((line) => ({ ...line, text: line.text.slice(0, TIME_BONUS_WORDS) })),
       {},
       marker,
     ),

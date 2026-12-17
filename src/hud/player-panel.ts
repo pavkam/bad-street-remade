@@ -9,20 +9,31 @@ import type { PanelPainter } from './panel-painter.js';
 /** The stage counter shows this many digits, so the count wraps back to zero after 99. */
 export const STAGE_NUMBER_PLACES = 2;
 
-/** The places of a player's panel that begins at `left`, in percents of the screen; the lives end at theirs. */
-function panelAt(left: number) {
+/** A player's panel is this wide, in percents of the screen; the first player's is at the left edge, the second's at the right. */
+const PANEL_WIDTH = 27.5;
+/** Where its parts begin within it; the lives end at theirs. */
+const PARTS = { turn: 7.5, score: 2.5, stage: 20, livesEnd: 17.5 } as const;
+
+/** A place on the screen, in percents. */
+interface Place {
+  readonly x: number;
+  readonly top: number;
+}
+
+/** The places of the player's panel that begins at `left`. */
+function panelAt(left: number): Record<keyof typeof PARTS, Place> {
   return {
-    turn: { x: left + 7.5, top: LINES.turn },
-    score: { x: left + 2.5, top: LINES.score },
-    stage: { x: left + 20, top: LINES.score },
-    livesEnd: left + 17.5,
+    turn: { x: left + PARTS.turn, top: LINES.turn },
+    score: { x: left + PARTS.score, top: LINES.score },
+    stage: { x: left + PARTS.stage, top: LINES.score },
+    livesEnd: { x: left + PARTS.livesEnd, top: LINES.lives },
   };
 }
 
-/** The two panels: the first player's at the left edge, the second's at the right. */
+/** The two panels by name. */
 export const PANELS: Readonly<Record<PlayerName, ReturnType<typeof panelAt>>> = {
   first: panelAt(0),
-  second: panelAt(72.5),
+  second: panelAt(100 - PANEL_WIDTH),
 };
 export const PANEL_NAMES: readonly PlayerName[] = ['first', 'second'];
 
@@ -84,16 +95,16 @@ export class PlayerPanel {
   /** Its lives bar: one piece a life, ending at its right edge; nothing at no lives. */
   private drawLives(painter: PanelPainter): void {
     const { lives } = this;
-    const end = PANELS[this.name].livesEnd;
+    const { x: end, top } = PANELS[this.name].livesEnd;
 
     if (lives === undefined || lives <= 0) {
       return;
     }
 
     for (let life = 0; life < lives; life++) {
-      painter.piece('life', end + (life - lives) * PIECE_WIDTH, LINES.lives);
+      painter.piece('life', end + (life - lives) * PIECE_WIDTH, top);
     }
 
-    painter.piece('lives-end', end, LINES.lives);
+    painter.piece('lives-end', end, top);
   }
 }
