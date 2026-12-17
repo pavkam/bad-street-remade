@@ -4,7 +4,7 @@ import { poseSheet } from '../shared/pose-sheet.js';
 import { Projectile, STRAIGHT_THROW } from './projectile.js';
 import { type ActionSelection } from '../action.js';
 import { Impact } from '../../combat/impact.js';
-import { enemy } from '../declaration.js';
+import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../../streets/entry.js';
 import { hit, InteractionId } from '../../combat/hits.js';
 
@@ -40,7 +40,7 @@ class InvisibleProjectileActor extends Projectile {
 }
 
 /** The projectile nobody sees, and the hit of whatever flies straight. */
-export const invisibleProjectile = enemy({
+export const invisibleProjectile = unit({
   name: ActorKind.InvisibleProjectile,
   attributes: { size: ActorSize.Prop },
   poses: invisibleSheet,
