@@ -5,7 +5,7 @@ import test from 'node:test';
 import { UnitSignal } from '../dist/combat/signal.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { InteractionId } from '../dist/combat/hits.js';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { Character } from '../dist/units/character.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';

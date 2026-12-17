@@ -1,102 +1,49 @@
-import { Playfield } from './streets/playfield/playfield.js';
-import { CombatEngine } from './combat/engine.js';
-import { type GameClock, type RandomInteger, randomInteger } from './utils.js';
-import type { Bitmap } from './rendering/drawing.js';
-import { Screen } from './rendering/screen.js';
-import type { GameArtwork } from './rendering/artwork.js';
-import { Font, TextLayer } from './rendering/font.js';
-import { StreetScenery } from './rendering/panorama.js';
-import { FAMILIES, spritesWithPictures, type UnitFamily } from './units/families.js';
-import { StageDirector, type Street, streetById } from './streets/street.js';
-import { GameParameters, LEAVE_KEY } from './parameters.js';
-import type { Button, Keyboard } from './keyboard/index.js';
-import { Cast } from './units/cast.js';
-import { checkDrawable, checkFamilies } from './units/family-checks.js';
-import type { UnitRoster } from './streets/playfield/roster.js';
-import type { UnitContext, UnitPlay } from './units/index.js';
-import { ButtonOrders } from './streets/player-orders.js';
-import type { PlayerOrders } from './units/player/index.js';
-import { PurseBonus } from './units/enemies/granny.js';
-import type { SoundOutput, SoundSystem } from './audio/index.js';
-import { Synthesizer } from './audio/synthesizer.js';
-import { INITIAL_POSE } from './units/player/poses.js';
-import type { Slots } from './streets/playfield/slots.js';
-import { SoundPriority } from './units/sound-priority.js';
-import { extraLife, impact, streetTheme } from './sounds/index.js';
-import { Camera, SHAKE_ROWS } from './rendering/camera.js';
-import { StreetShake } from './streets/shake.js';
-import { Hud } from './hud/hud.js';
-import { SpriteLayer } from './rendering/sprites.js';
-import type { Session, SessionOptions } from './session/index.js';
-import { DemoPlayer } from './session/demo-player.js';
-import { DemoSession } from './session/demo-session.js';
-import { OnePlayerSession } from './session/one-player-session.js';
-import { TwoPlayerSession } from './session/two-player-session.js';
-import { Demo } from './lobby/demo.js';
-import { HighScoreScreen, HighScoreTable } from './lobby/high-scores.js';
-import { firstStreet } from './streets/street-one.js';
-import { secondStreet } from './streets/street-two.js';
-import { thirdStreet } from './streets/street-three.js';
-import { fourthStreet } from './streets/street-four.js';
-import { fifthStreet } from './streets/street-five.js';
-import { sixthStreet } from './streets/street-six.js';
-import { seventhStreet } from './streets/street-seven.js';
-import { eighthStreet } from './streets/street-eight.js';
-import { ninthStreet } from './streets/street-nine.js';
-import { tenthStreet } from './streets/street-ten.js';
-import { StagePlay } from './streets/stage-play.js';
-import { Lobby } from './lobby/lobby.js';
-
-/**
- * The ten streets of the original game, by the street's number in the original's content table.
- * The displayed stage number advances independently, following each street's `nextId`. A game with
- * no streets of its own plays these; one that adds a street spreads them.
- */
-export const SHIPPED_STREETS: readonly Street[] = [
-  firstStreet,
-  secondStreet,
-  thirdStreet,
-  fourthStreet,
-  fifthStreet,
-  sixthStreet,
-  seventhStreet,
-  eighthStreet,
-  ninthStreet,
-  tenthStreet,
-];
-
-/** Where the sound of a game without a host goes. */
-const NO_OUTPUT: SoundOutput = {
-  playTone: () => undefined,
-  playNoise: () => undefined,
-  silence: () => undefined,
-};
+import { Playfield } from '../streets/playfield/playfield.js';
+import { CombatEngine } from '../combat/engine.js';
+import type { FlowStep, GameBoundary, GameEnvironment, GameOptions } from './index.js';
+import { GameExit } from './game-exit.js';
+import { LEAVE_KEY, MUSIC_KEY, SOUND_KEY } from './keys.js';
+import { type RandomInteger, randomInteger } from '../utils.js';
+import { Screen } from '../rendering/screen.js';
+import type { GameArtwork } from '../rendering/artwork.js';
+import { Font, TextLayer } from '../rendering/font.js';
+import { StreetScenery } from '../rendering/panorama.js';
+import { FAMILIES, spritesWithPictures, type UnitFamily } from '../units/families.js';
+import { StageDirector, type Street, streetById } from '../streets/street.js';
+import { GameParameters } from '../parameters.js';
+import type { Keyboard } from '../keyboard/index.js';
+import { NO_KEYS } from '../keyboard/no-keys.js';
+import { Cast } from '../units/cast.js';
+import { checkDrawable, checkFamilies } from '../units/family-checks.js';
+import type { UnitRoster } from '../streets/playfield/roster.js';
+import type { UnitContext, UnitPlay } from '../units/index.js';
+import { ButtonOrders } from '../streets/player-orders.js';
+import type { PlayerOrders } from '../units/player/index.js';
+import { PurseBonus } from '../units/enemies/granny.js';
+import type { SoundSystem } from '../audio/index.js';
+import { NO_OUTPUT } from '../audio/no-output.js';
+import { Synthesizer } from '../audio/synthesizer.js';
+import { INITIAL_POSE } from '../units/player/poses.js';
+import type { Slots } from '../streets/playfield/slots.js';
+import { SoundPriority } from '../units/sound-priority.js';
+import { extraLife, impact, streetTheme } from '../sounds/index.js';
+import { Camera, SHAKE_ROWS } from '../rendering/camera.js';
+import { StreetShake } from '../streets/shake.js';
+import { Hud } from '../hud/hud.js';
+import { SpriteLayer } from '../rendering/sprites.js';
+import type { Session, SessionOptions } from '../session/index.js';
+import { DemoPlayer } from '../session/demo-player.js';
+import { DemoSession } from '../session/demo-session.js';
+import { OnePlayerSession } from '../session/one-player-session.js';
+import { TwoPlayerSession } from '../session/two-player-session.js';
+import { Demo } from '../lobby/demo.js';
+import { HighScoreScreen, HighScoreTable } from '../lobby/high-scores.js';
+import { SHIPPED_STREETS } from '../streets/shipped-streets.js';
+import { StagePlay } from '../streets/stage-play.js';
+import { Lobby } from '../lobby/lobby.js';
 
 /** The street a game starts on unless the menu says otherwise, and the one the demo plays. */
 const FIRST_STREET = 1;
-
-/** Switches the sound off and on. */
-const SOUND_KEY = 'F1';
-/** Switches the music off and on. */
-const MUSIC_KEY = 'F2';
-
-/** The keyboard of a game without a host: nobody presses a key. */
-const NO_KEYS: Keyboard = {
-  heldButtons: () => new Set<Button>(),
-  nextKey: () => undefined,
-};
-
-/** What a game is built from: its streets and its families of units, its pictures and its random numbers. */
-export interface GameOptions {
-  /** The playable streets; the original ten by default. */
-  readonly streets?: readonly Street[] | undefined;
-  /** The families of units, which bring their kinds, spawns and hits; the original's by default. */
-  readonly families?: readonly UnitFamily[] | undefined;
-  /** The game's pictures; a game without them plays but cannot draw. */
-  readonly artwork?: GameArtwork | undefined;
-  /** The source of random numbers (an integer below its limit); the browser's by default. */
-  readonly randomInteger?: RandomInteger | undefined;
-}
 
 /**
  * The game: its parts (the session, the units and their slots, the street, the screen with its HUD
@@ -510,45 +457,5 @@ export class Game {
       this.startSession(await this.lobby.choose());
       await this.stagePlay.playStages();
     }
-  }
-}
-
-/**
- * The points of the game's loop that tests and tools can observe through `onBoundary`: to press keys,
- * stop at a frame or take a picture there. The game never reads one, and without an observer it
- * behaves the same.
- */
-export type GameBoundary =
-  | 'frame.before'
-  | 'frame.after'
-  | 'menu.enter'
-  | 'menu.ready'
-  | 'stage.setup'
-  | 'stage.enter'
-  | 'stage.frame.after'
-  | 'high-score.key';
-
-/**
- * What the host gives a game to run on: its clock, its speaker, its keyboard, where the picture is shown
- * and how it waits. The page's is `BrowserGame` (src/page.ts); a test's is scripted (src/testing.ts). The
- * lobby, the demo and the stage each take the game as a `Pick` of the members they use.
- */
-export interface GameEnvironment extends Omit<GameOptions, 'artwork'> {
-  clock: GameClock;
-  speaker: SoundOutput;
-  keyboard: Keyboard;
-  /** Show a picture. */
-  present(picture: Bitmap): void;
-  yieldInput(): Promise<void>;
-  waitMilliseconds(milliseconds: number): Promise<void>;
-  /** Called at each point of the game's loop named by `GameBoundary`; tests watch and steer the run through it. */
-  onBoundary?(boundary: GameBoundary, game: Game): void;
-}
-/** What a step of the game's loop decides: carry on, or leave for the title menu. */
-export type FlowStep = 'continue' | 'to-menu';
-/** Thrown to leave the game: the host stopped it. */
-export class GameExit extends Error {
-  constructor() {
-    super('The game was exited');
   }
 }

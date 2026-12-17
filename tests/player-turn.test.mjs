@@ -1,7 +1,7 @@
 import { startGame } from './adapters/session-probe.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 
 test('the turn passes between two players while the other has lives', () => {
   const game = new Game();

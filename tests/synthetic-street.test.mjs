@@ -7,7 +7,7 @@ import test from 'node:test';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Street, streetById } from '../dist/streets/street.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { granny } from '../dist/units/enemies/granny.js';
 import { mafioso } from '../dist/units/enemies/mafioso.js';
 import { tenthStreet } from '../dist/streets/street-ten.js';

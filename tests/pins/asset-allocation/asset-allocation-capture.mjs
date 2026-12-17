@@ -1,7 +1,7 @@
 import { spawnNumber } from '../../adapters/recorded/recorded-entity.mjs'; // Serves asset-allocation.json: the sprite-budget claims and renderer owner cells (via owner-cells.mjs).
 import { createHash } from 'node:crypto';
 import { recordedSpawn } from '../../adapters/recorded/spawn-result.mjs';
-import { Game } from '../../../dist/game.js';
+import { Game } from '../../../dist/game/game.js';
 import {
   presetNumber,
   RECORDED_PRESETS,

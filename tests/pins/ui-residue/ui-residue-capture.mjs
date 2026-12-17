@@ -28,7 +28,7 @@ import {
   progressOf,
   useMode,
 } from '../../adapters/session-probe.mjs';
-import { Game } from '../../../dist/game.js';
+import { Game } from '../../../dist/game/game.js';
 import { highScoreTable, NAME_ENTRY_IDLE_POLLS } from '../../../dist/lobby/high-scores.js';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
 

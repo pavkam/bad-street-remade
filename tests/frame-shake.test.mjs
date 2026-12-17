@@ -1,7 +1,7 @@
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { ORIGINAL_ARTWORK } from './adapters/original-artwork.mjs';
 import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mjs';

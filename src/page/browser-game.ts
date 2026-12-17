@@ -1,15 +1,17 @@
 // The page that hosts the game: its canvas, its keys, its clock and timers, and its sound. The page
 // (index.html) builds one and starts it; it builds a Game and feeds it keys and ticks.
-import type { UnitFamily } from './units/families.js';
-import { BrowserOutput } from './audio/browser-output.js';
-import { Game, type GameEnvironment, GameExit } from './game.js';
-import { BrowserKeyboard } from './keyboard/browser-keyboard.js';
-import { GameParameters } from './parameters.js';
-import { BUNDLED_ARTWORK, type GameArtwork } from './rendering/artwork.js';
-import type { Bitmap } from './rendering/drawing.js';
-import { CanvasPresenter } from './rendering/presenter.js';
-import type { Street } from './streets/street.js';
-import type { GameClock } from './utils.js';
+import type { UnitFamily } from '../units/families.js';
+import { BrowserOutput } from '../audio/browser-output.js';
+import { Game } from '../game/game.js';
+import type { GameClock, GameEnvironment } from '../game/index.js';
+import { GameExit } from '../game/game-exit.js';
+import { BrowserKeyboard } from '../keyboard/browser-keyboard.js';
+import { GameParameters } from '../parameters.js';
+import { BUNDLED_ARTWORK, type GameArtwork } from '../rendering/artwork.js';
+import type { Bitmap } from '../rendering/drawing.js';
+import { CanvasPresenter } from '../rendering/presenter.js';
+import type { Street } from '../streets/street.js';
+import { requiredElement } from '../utils.js';
 
 const TICK_MILLISECONDS = 1000 / GameParameters.clock.framesPerSecond;
 const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';
@@ -207,14 +209,4 @@ export class BrowserGame implements GameEnvironment, GameClock {
     this.listeners.abort();
     await this.stopSession();
   }
-}
-
-function requiredElement<T extends Element>(selector: string, elementType: new () => T): T {
-  const element = document.querySelector(selector);
-
-  if (!(element instanceof elementType)) {
-    throw new Error(`Missing game element: ${selector}`);
-  }
-
-  return element;
 }

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { RecordingPresenter, ScriptedClock, StopRun, testHost } from '../dist/testing.js';
+import { RecordingPresenter } from '../dist/testing/recording-presenter.js';
+import { ScriptedClock } from '../dist/testing/scripted-clock.js';
+import { StopRun } from '../dist/testing/stop-run.js';
+import { testHost } from '../dist/testing/test-host.js';
 
 test('a scripted clock moves one tick a wait and refuses a wait on another tick', async () => {
   const waited = [];

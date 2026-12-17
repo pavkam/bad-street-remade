@@ -1,9 +1,10 @@
 import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Game, GameExit } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
+import { GameExit } from '../dist/game/game-exit.js';
 import { BUNDLED_ARTWORK as embedded } from '../dist/rendering/artwork.js';
-import { BrowserGame } from '../dist/page.js';
+import { BrowserGame } from '../dist/page/browser-game.js';
 import { impact } from '../dist/sounds/impact.js';
 import { pendingKeys } from './adapters/engine-views.mjs';
 import { colourOf } from '../dist/rendering/drawing.js';

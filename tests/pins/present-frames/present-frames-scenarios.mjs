@@ -5,7 +5,7 @@ import { withFrozenStageCard } from '../../adapters/recorded/frozen-stage-card.m
 // Serves present-frames.json: the frames presented and the sounds requested per scenario.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { Game } from '../../../dist/game.js';
+import { Game } from '../../../dist/game/game.js';
 import { BrowserKeyboard } from '../../../dist/keyboard/browser-keyboard.js';
 import { setProgress, setScore } from '../../adapters/session-probe.mjs';
 import { STAND_IN_ARTWORK, standInNumbers } from '../../adapters/stand-in-artwork.mjs';

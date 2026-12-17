@@ -1,5 +1,5 @@
 // The street pictures the shipped streets draw (the streets import them), as the game draws them, by name.
-import { SHIPPED_STREETS } from '../../dist/game.js';
+import { SHIPPED_STREETS } from '../../dist/streets/shipped-streets.js';
 import { panoramaOf } from '../../dist/rendering/panorama.js';
 
 const pictures = SHIPPED_STREETS.flatMap((street) => [

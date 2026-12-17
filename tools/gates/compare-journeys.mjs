@@ -1065,8 +1065,11 @@ async function loadBuild(root) {
     keyboard,
   ] = await Promise.all([
     // The loop moved into the page's module on 2026-12-17.
-    load('dist/game.js').then((game) =>
-      game.BadstrGame || game.Game ? game : load('dist/controller.js'),
+    // The game moved into a folder of its own later that day.
+    load('dist/game/game.js').catch(() =>
+      load('dist/game.js').then((game) =>
+        game.BadstrGame || game.Game ? game : load('dist/controller.js'),
+      ),
     ),
     // A build whose pictures hold colours has no palette.
     load('dist/rendering/compiled-palette.js').catch(() => ({ default: { colours: [] } })),

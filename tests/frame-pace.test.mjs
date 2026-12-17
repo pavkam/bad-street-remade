@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { STAND_IN_ARTWORK } from './adapters/stand-in-artwork.mjs';
 

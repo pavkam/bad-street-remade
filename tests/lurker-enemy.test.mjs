@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/combat/impact.js';
 import { FAMILIES } from '../dist/units/families.js';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { tenthStreet } from '../dist/streets/street-ten.js';
 import { Street } from '../dist/streets/street.js';

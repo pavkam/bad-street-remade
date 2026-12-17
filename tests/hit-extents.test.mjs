@@ -5,7 +5,7 @@ import { RECORDED_SPRITE_POSES } from './adapters/recorded/pose-numbers.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
 import test from 'node:test';
 import { unitPoses } from '../dist/units/families.js';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { projectedFromPixels } from './adapters/recorded/projected.mjs';
 import { inRecordedUnits } from './adapters/recorded/recorded-hurt.mjs';
 

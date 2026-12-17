@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { RECORDED_STREETS } from './adapters/recorded/recorded-streets.mjs';
 import { startOnStreet } from './adapters/session-probe.mjs';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 
 // The displayed stage number counts the streets played; the street itself follows each
 // definition's nextId, so the displayed number is not the street's id once the order leaves 1 to 7.

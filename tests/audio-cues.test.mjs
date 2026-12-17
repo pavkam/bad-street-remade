@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Synthesizer } from '../dist/audio/synthesizer.js';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { Track } from '../dist/audio/index.js';
 import { extraLife } from '../dist/sounds/index.js';
 import { priorityRanks } from './adapters/priority-ranks.mjs';

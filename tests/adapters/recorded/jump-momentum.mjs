@@ -6,7 +6,7 @@ import { PlayerUnit } from '../../../dist/units/player/player.js';
 import { UnitRoster } from '../../../dist/streets/playfield/roster.js';
 import { Playfield } from '../../../dist/streets/playfield/playfield.js';
 import { GameParameters } from '../../../dist/parameters.js';
-import { Game } from '../../../dist/game.js';
+import { Game } from '../../../dist/game/game.js';
 
 const rosters = new WeakMap();
 

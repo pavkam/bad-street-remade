@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 
 import { originalScoreRecords } from './audio-cues/catalog.mjs';
 import { scoreOf, setScore } from './adapters/session-probe.mjs';
@@ -61,7 +61,7 @@ test('the artwork folder holds the pictures the build reads and nothing else', (
 });
 
 test('browser startup loads derived artwork and has no DOS executable dependency', () => {
-  const browser = readFileSync('src/game.ts', 'utf8');
+  const browser = readFileSync('src/page/browser-game.ts', 'utf8');
   const bundle = readFileSync('dist/browser-bundle.js', 'utf8');
   const build = readFileSync('tools/build/build.mjs', 'utf8');
   const server = readFileSync('tools/build/serve.mjs', 'utf8');

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { BrowserOutput } from '../dist/audio/browser-output.js';
 import { Synthesizer } from '../dist/audio/synthesizer.js';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { Track } from '../dist/audio/index.js';
 import { impact } from '../dist/sounds/impact.js';
 import { advanceStep, refreshed, soundsOf, startCue } from './adapters/audio-cue.mjs';

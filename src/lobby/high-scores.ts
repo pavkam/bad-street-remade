@@ -4,7 +4,8 @@ import { line, type ScreenLine, textWidth } from '../rendering/font.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import { Player } from '../session/player.js';
 import { requiredAt } from '../utils.js';
-import type { FlowStep, Game } from '../game.js';
+import type { FlowStep } from '../game/index.js';
+import type { Game } from '../game/game.js';
 
 /** Name entry ends on its own after this many polls without a key. */
 export const NAME_ENTRY_IDLE_POLLS = 7968;

@@ -3,7 +3,7 @@ import { unitSpawns } from '../../adapters/shipped.mjs'; // Serves entity-residu
 import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
 import { createHash } from 'node:crypto';
 import { kindOfNumber, presetOfNumber } from '../../adapters/recorded/kind-numbers.mjs';
-import { Game } from '../../../dist/game.js';
+import { Game } from '../../../dist/game/game.js';
 import {
   recordedEntity,
   recordedPool,

@@ -3,7 +3,7 @@ import { setScrollGate } from '../adapters/engine-views.mjs';
 import assert from 'node:assert/strict';
 import { hitResponseOf } from '../adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
-import { Game } from '../../dist/game.js';
+import { Game } from '../../dist/game/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
 import { cameraInput, cameraRecording } from './camera-route.mjs';

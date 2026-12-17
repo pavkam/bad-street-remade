@@ -32,9 +32,13 @@ export function randomInteger(exclusiveMaximum: number): number {
   return Math.floor(Math.random() * exclusiveMaximum);
 }
 
-/** The host's clock, which never goes back: a given number of ticks a second, one a frame. */
-export interface GameClock {
-  readTick(): number;
-  /** Waits until the clock shows another tick than `previous`. */
-  waitForNextTick(previous: number): Promise<number>;
+/** The page's element a selector names, which must be there and of this type. */
+export function requiredElement<T extends Element>(selector: string, elementType: new () => T): T {
+  const element = document.querySelector(selector);
+
+  if (!(element instanceof elementType)) {
+    throw new Error(`Missing game element: ${selector}`);
+  }
+
+  return element;
 }

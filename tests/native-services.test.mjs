@@ -2,7 +2,7 @@ import { offeredByVoices, refreshed } from './adapters/audio-cue.mjs';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { randomInteger } from '../dist/utils.js';
 
 test('native randomness uses Math.random and supports deliberate injection', (t) => {

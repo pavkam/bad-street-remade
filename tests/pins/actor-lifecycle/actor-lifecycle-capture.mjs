@@ -8,7 +8,7 @@ import { recordedJumpMomentum } from '../../adapters/recorded/jump-momentum.mjs'
 // counters, so reorganising the actor classes cannot change when anything happens.
 import { holdButtons } from '../../adapters/buttons.mjs';
 import { createHash } from 'node:crypto';
-import { SHIPPED_STREETS } from '../../../dist/game.js';
+import { SHIPPED_STREETS } from '../../../dist/streets/shipped-streets.js';
 import { SpawnPreset } from '../../adapters/recorded/kind-numbers.mjs';
 import { startCast, startStreet } from '../../adapters/play-stage.mjs';
 import { entityRow, watchLifecycle } from '../../adapters/lifecycle-trace.mjs';

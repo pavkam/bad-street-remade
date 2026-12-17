@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { recordedEntity, recordedPool } from './adapters/recorded/recorded-entity.mjs';
-import { Game } from '../dist/game.js';
+import { Game } from '../dist/game/game.js';
 import { readFileSync } from 'node:fs';
 
 // The session's reset used to put every entity record back to its starting values; it ran once, on a

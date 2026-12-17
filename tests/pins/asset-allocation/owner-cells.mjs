@@ -5,7 +5,7 @@
 // written where the game once wrote them (a spawn, a change of size, a leave, a reset) and read where it
 // once read them (the update before a picture), and lets a pin write an owner of its own.
 import { UnitSpawner } from '../../../dist/streets/playfield/spawner.js';
-import { Game } from '../../../dist/game.js';
+import { Game } from '../../../dist/game/game.js';
 import { SlotMotion } from '../../../dist/streets/playfield/motion.js';
 import { SIZE_MEASURES } from '../../../dist/units/unit-size.js';
 
