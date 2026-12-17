@@ -305,7 +305,8 @@ async function load(directory) {
     here('dist/actors/action.js'),
     here('dist/streets/original-streets.js'),
     here('tests/adapters/play-stage.mjs'),
-    here('dist/components.js'),
+    // The game's wiring moved into the page's module on 2026-12-17.
+    here('dist/game.js').then((game) => (game.GameComponents ? game : here('dist/components.js'))),
     here('dist/actors/facing.js').catch(() => here('dist/entities/motion-rules.js')),
     // A build from before the buttons had a module has no set: it is handed the byte.
     here('dist/keyboard.js')

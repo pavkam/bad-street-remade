@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { recordedScreens } from './adapters/recorded/screen-entries.mjs';
-import { GameComponents } from '../dist/components.js';
+import { GameComponents } from '../dist/game.js';
 import { drawScreenText } from './adapters/recorded/draw-screen-text.mjs';
 
 // Recorded from the unmodified dos-verification-v1 TypeScript renderer. Include dirty

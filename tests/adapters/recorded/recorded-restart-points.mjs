@@ -1,4 +1,4 @@
-import { GameComponents } from '../../../dist/components.js';
+import { GameComponents } from '../../../dist/game.js';
 import { ORIGINAL_STREETS } from '../../../dist/streets/original-streets.js';
 import { Street } from '../../../dist/streets/street.js';
 

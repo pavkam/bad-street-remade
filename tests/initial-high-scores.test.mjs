@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameComponents } from '../dist/components.js';
+import { GameComponents } from '../dist/game.js';
 import { highScoreTable } from '../dist/lobby/high-scores.js';
 
 // The table a new game starts with, as stored before it moved into session/high-scores.ts.

@@ -20,7 +20,7 @@ import {
   pollControls,
   progressOf,
 } from '../../adapters/session-probe.mjs';
-import { GameComponents } from '../../../dist/components.js';
+import { GameComponents } from '../../../dist/game.js';
 import { GameParameters } from '../../../dist/parameters.js';
 import { TEXT_GRID } from '../../../dist/rendering/font.js';
 import { highScoreTable } from '../../../dist/lobby/high-scores.js';

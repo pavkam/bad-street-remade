@@ -5,7 +5,7 @@ import { Impact } from '../dist/actors/action.js';
 import { ACTOR_CLASSES } from './adapters/shipped.mjs';
 import { FAMILIES } from '../dist/actors/families.js';
 import { checkFamilies } from '../dist/actors/family-checks.js';
-import { GameComponents } from '../dist/components.js';
+import { GameComponents } from '../dist/game.js';
 import { ActorKind } from '../dist/actors/kinds.js';
 import { ActorSize } from '../dist/actors/actor-size.js';
 

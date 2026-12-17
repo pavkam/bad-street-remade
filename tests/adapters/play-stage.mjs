@@ -6,7 +6,7 @@
 //
 //   const stage = startCast({ families, cast: [{ preset: CHARGER_PRESET, x: 300 }] });
 //   stage.update(80);                                     // plays 80 updates
-import { GameComponents } from '../../dist/components.js';
+import { GameComponents } from '../../dist/game.js';
 import { SLOT_COUNT } from '../../dist/actors/slots.js';
 import { SpawnPreset } from './recorded/kind-numbers.mjs';
 

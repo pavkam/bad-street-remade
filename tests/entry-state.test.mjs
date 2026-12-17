@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { GameComponents } from '../dist/components.js';
+import { GameComponents } from '../dist/game.js';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
 

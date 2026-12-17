@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SoundCueId } from '../dist/audio/sound-cues.js';
-import { GameComponents } from '../dist/components.js';
+import { GameComponents } from '../dist/game.js';
 import { startCue, startedCue } from './adapters/audio-cue.mjs';
 
 // The three ways the game asks for a sound, and how each differs: an effect request (play) needs a

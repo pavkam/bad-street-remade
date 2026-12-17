@@ -2,12 +2,11 @@ import { ActorKind } from '../dist/actors/kinds.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { BUNDLED_ARTWORK } from '../dist/game.js';
+import { BUNDLED_ARTWORK, GameComponents } from '../dist/game.js';
 import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
 import { createHash } from 'node:crypto';
 
-import { GameComponents } from '../dist/components.js';
 import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/rendering/font.js';
 import { bitmapFile, fileBitmap, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { actorPoses, sharedSheets } from '../dist/actors/families.js';
