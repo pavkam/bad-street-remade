@@ -1,5 +1,5 @@
 // The original EGA palette register values, as the DOS game programmed them. The shipped game
-// keeps only the colours they produce (the first sixteen entries of assets/graphics/palette.json);
+// keeps only the colours they produce (RECORDED_COLOURS in recorded/game-colours.mjs);
 // this table is the proof.
 export const ORIGINAL_EGA_PALETTE = [
   0x00, 0x3f, 0x04, 0x03, 0x05, 0x02, 0x01, 0x3e, 0x3c, 0x26, 0x3c, 0x38, 0x07, 0x3a, 0x39, 0x1b,

@@ -116,22 +116,6 @@ test('a colour that is not in the palette of the file is refused with its name',
     /A pixel is index 255, the palette has 16 colours/,
   ));
 
-test('a sprite saved with another palette is refused with its name', () =>
-  refuses(
-    FIRST_SPRITE,
-    (bytes) => {
-      const picture = decodeIndexedPng(bytes, 'x');
-      const palette = [...picture.palette];
-
-      const used = picture.pixels.find((pixel) => pixel !== 255);
-
-      palette[used] += 1;
-
-      return encodeIndexedPng({ ...picture, palette });
-    },
-    /save the picture with the game's palette/,
-  ));
-
 test('a picture no pose names is refused with its name', async () => {
   const root = mkdtempSync(join(tmpdir(), 'badstr-pictures-'));
 

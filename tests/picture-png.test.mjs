@@ -8,14 +8,16 @@ import { colourOf, drawSprite, HOLE } from '../dist/game/rendering/drawing.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { stomper } from '../dist/examples/stomper/stomper.js';
-import { gamePalette, TRANSPARENT_INDEX } from '../tools/build/game-palette.mjs';
 import { encodeIndexedPng } from '../tools/build/indexed-png.mjs';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';
 import { readSoundFolder } from '../tools/build/sound-folder.mjs';
 
-const palette = await gamePalette(process.cwd());
+/** The number that draws nothing in these test pictures. */
+const TRANSPARENT_INDEX = 255;
+// 256 colours, each different: the number n is the colour 0x0n0n0n... spread over the channels.
+const palette = Array.from({ length: 256 }, (_, n) => n * 0x010203);
 
-/** A PNG of the given palette indices, `width` to a row, with the game's palette. */
+/** A PNG of the given numbers, `width` to a row, with `colours` as its palette. */
 function png(width, pixels, colours = palette) {
   return encodeIndexedPng({
     width,
@@ -85,17 +87,15 @@ test('a picture may draw with any of the 256 colours and the screen shows that c
   ]);
 });
 
-test('a picture saved with another palette is refused with the first pixel that is wrong', async () => {
+test('a picture brings its own colours: the same number shows what its file names', async () => {
   const renumbered = [...palette];
 
   [renumbered[2], renumbered[3]] = [renumbered[3], renumbered[2]];
 
   const directory = await folderWith({ 'stand.png': png(2, [1, 2], renumbered) });
+  const { 'thing/stand': stand } = await readPictureFolder(directory);
 
-  await assert.rejects(
-    readPictureFolder(directory),
-    /stand\.png: The pixel at column 1, row 0 is index 2, whose colour in the file is #00aaaa but the game's is #aa0000/,
-  );
+  assert.deepEqual([...stand.pixels], [colourOf(palette[1]), colourOf(palette[3])]);
 });
 
 test('a bitmap in a picture folder is refused: pictures are PNGs', async () => {

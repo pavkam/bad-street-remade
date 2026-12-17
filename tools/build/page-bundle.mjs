@@ -13,7 +13,6 @@ export const GENERATED = {
   shippedScore: inRoot('dist/game/audio/compiled-score.shipped.js'),
   streetLengths: inRoot('dist/game/streets/compiled-street-lengths.js'),
   spriteSizes: inRoot('dist/game/actors/shared/compiled-sprite-sizes.js'),
-  palette: inRoot('dist/game/rendering/compiled-palette.js'),
 };
 
 export const bundleOptions = {
@@ -31,9 +30,6 @@ export const authoredContent = {
   setup(builder) {
     builder.onResolve({ filter: /^\.\/compiled-street-lengths\.js$/ }, () => ({
       path: GENERATED.streetLengths,
-    }));
-    builder.onResolve({ filter: /^\.\.?\/(?:.*\/)?compiled-palette\.js$/ }, () => ({
-      path: GENERATED.palette,
     }));
     builder.onResolve({ filter: /compiled-sprite-sizes\.js$/ }, () => ({
       path: GENERATED.spriteSizes,

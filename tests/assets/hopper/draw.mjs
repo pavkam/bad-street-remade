@@ -4,12 +4,14 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gamePalette, TRANSPARENT_INDEX } from '../../../tools/build/game-palette.mjs';
 import { encodeIndexedPng } from '../../../tools/build/indexed-png.mjs';
 import { LEGACY_SPRITE_INKS } from '../../adapters/legacy-sprites.mjs';
+import { RECORDED_COLOURS } from '../../adapters/recorded/game-colours.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const palette = await gamePalette(join(here, '../../..'));
+/** The number that draws nothing: the one after the game's sixteen colours. */
+const TRANSPARENT_INDEX = RECORDED_COLOURS.length;
+const palette = [...RECORDED_COLOURS, 0x000000];
 
 /**
  * An indexed PNG of a picture drawn from rows of colour digits (hex: the figure is drawn in the

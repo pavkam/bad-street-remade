@@ -14,8 +14,8 @@ export const isRunning = (actor) => actor.script.running;
 /** The frames the actor's running script has presented. */
 export const framesPresented = (actor) => actor.script.framesPresented;
 
-/** The recorded number of the colour at a pixel of a panorama, x from the left and y from the top of the art. */
-export function pixelAt(panorama, x, y) {
+/** The colour at a pixel of a panorama, x from the left and y from the top of the art. */
+export function colourAt(panorama, x, y) {
   const { opening, patch, width } = panorama;
   const inPatch =
     patch !== undefined &&
@@ -31,7 +31,12 @@ export function pixelAt(panorama, x, y) {
     throw new RangeError(`Pixel (${String(x)}, ${String(y)}) is outside the panorama`);
   }
 
-  return recordedNumber(ink);
+  return ink;
+}
+
+/** The recorded number of the colour at a pixel of a panorama (see `colourAt`). */
+export function pixelAt(panorama, x, y) {
+  return recordedNumber(colourAt(panorama, x, y));
 }
 
 /** Puts an encounter's scroll gate at `gate`, as the street's script, the camera or the end of the street does. */

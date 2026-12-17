@@ -1,7 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { checkGameColours, gamePalette } from './game-palette.mjs';
 import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
 import { readStreetPictures } from './panorama-artwork.mjs';
 import { PicturePacker, picturesModule } from './picture-pack.mjs';
@@ -91,7 +90,7 @@ function fontGlyphs(sheet, font, tileSize) {
   });
 }
 
-/** The title picture: its size is the picture's, its pixels are the game's palette indices. */
+/** The title picture: its size is the picture's. */
 function titlePicture(picture, file, size) {
   if (picture.width !== size.width || picture.height !== size.height) {
     throw new PictureError(
@@ -144,22 +143,21 @@ export async function shippedArtwork(root, spriteFiles) {
     );
   }
 
-  const palette = await gamePalette(root);
   const packer = new PicturePacker();
+  const fontSheet = decodeIndexedPng(await read(FONT_FILE), FONT_FILE);
   const glyphs = fontGlyphs(
-    decodeIndexedPng(await read(FONT_FILE), FONT_FILE),
+    fontSheet,
     font,
     font.GLYPH_SIZE,
     // A glyph's number 0 is the cell around the character: a hole, which the text's ink fills.
-  ).map((glyph) => packer.add({ ...glyph, colours: palette, transparent: 0 }));
+  ).map((glyph) => packer.add({ ...glyph, colours: fontSheet.palette, transparent: 0 }));
   const sprites = {};
 
   for (const name of named) {
     const file = `${SPRITE_FOLDER}/${name}.png`;
     const sprite = decodeIndexedPng(await read(file), file);
 
-    checkGameColours(sprite, file, palette);
-    sprites[name] = packer.add({ ...sprite, colours: palette });
+    sprites[name] = packer.add({ ...sprite, colours: sprite.palette });
   }
 
   const hud = {};
@@ -168,8 +166,7 @@ export async function shippedArtwork(root, spriteFiles) {
     const file = `${HUD_FOLDER}/${name}.png`;
     const picture = decodeIndexedPng(await read(file), file);
 
-    checkGameColours(picture, file, palette);
-    hud[name] = packer.add({ ...picture, colours: palette });
+    hud[name] = packer.add({ ...picture, colours: picture.palette });
   }
 
   const splash = decodeIndexedPng(await read(SPLASH_FILE), SPLASH_FILE);
@@ -185,29 +182,27 @@ export async function shippedArtwork(root, spriteFiles) {
     throw new PictureError(SPLASH_FILE, 'Splash artwork must be monochrome');
   }
 
-  const title = packer.add({
-    ...titlePicture(decodeIndexedPng(await read(TITLE_FILE), TITLE_FILE), TITLE_FILE, {
-      width: PICTURE_SIZE.width,
-      height: PICTURE_SIZE.height,
-    }),
-    colours: palette,
+  const titleFile = titlePicture(decodeIndexedPng(await read(TITLE_FILE), TITLE_FILE), TITLE_FILE, {
+    width: PICTURE_SIZE.width,
+    height: PICTURE_SIZE.height,
   });
+  const title = packer.add({ ...titleFile, colours: titleFile.palette });
 
   const panoramas = Object.fromEntries(
     readStreetPictures().map(({ name, width, height, opening, patches }) => [
       name,
       {
-        opening: packer.add({ width, height, pixels: opening, colours: palette }),
+        opening: packer.add({ width, height, ...opening }),
         patches: Object.fromEntries(
-          Object.entries(patches).map(([entry, { x, y, width: w, height: h, pixels }]) => [
+          Object.entries(patches).map(([entry, { x, y, ...patch }]) => [
             entry,
-            { x, y, ...packer.add({ width: w, height: h, pixels, colours: palette }) },
+            { x, y, ...packer.add(patch) },
           ]),
         ),
       },
     ]),
   );
-  const splashEntry = packer.add({ ...splash, colours: palette });
+  const splashEntry = packer.add({ ...splash, colours: splash.palette });
   const { data } = packer.finish();
 
   return { data, glyphs, sprites, hud, panoramas, splash: splashEntry, title };
