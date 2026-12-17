@@ -1,10 +1,7 @@
-// The picture onto the page: its colours as the canvas's bytes, and the canvas sized to the window.
-import { Screen } from './screen.js';
-import type { Bitmap } from './drawing.js';
+import type { Picture, Presenter } from './index.js';
+import { fitViewport } from './viewport.js';
 
 const RGBA_CHANNELS = 4;
-/** A pixel is shown this much taller than wide: the picture fills 4:3, as on the DOS display. */
-const PIXEL_ASPECT = 1.2;
 
 interface DisplayFrame {
   readonly width: number;
@@ -14,7 +11,7 @@ interface DisplayFrame {
 
 /** The picture as the canvas shows it: its pixels already hold the canvas's bytes, so they are copied as they are. */
 export function decodePicture(
-  picture: Bitmap,
+  picture: Picture,
   reuse?: Uint8ClampedArray<ArrayBuffer>,
 ): DisplayFrame {
   const { width, height } = picture;
@@ -26,44 +23,12 @@ export function decodePicture(
   return { width, height, pixels };
 }
 
-/** An area in CSS pixels. */
-interface Area {
-  width: number;
-  height: number;
-}
-
-/** The size the picture is shown at, in CSS pixels. */
-interface ViewportFit {
-  width: number;
-  height: number;
-}
-
 /**
- * Fit the logical picture into `area` on a display with `devicePixelRatio` device pixels per CSS
- * pixel: the largest size that keeps exactly 4:3, rounded to a device pixel. The
- * box is the same whatever picture the canvas holds: the publisher splash (twice as many pixels across)
- * fits it too.
- */
-export function fitViewport(area: Area, devicePixelRatio: number): ViewportFit {
-  const ratio = devicePixelRatio > 0 ? devicePixelRatio : 1;
-  const naturalHeight = Screen.SIZE.height * PIXEL_ASPECT;
-  const scale = Math.max(
-    0,
-    Math.min((area.width * ratio) / Screen.SIZE.width, (area.height * ratio) / naturalHeight),
-  );
-
-  return {
-    width: Math.round(Screen.SIZE.width * scale) / ratio,
-    height: Math.round(Screen.SIZE.height * scale * PIXEL_ASPECT) / ratio,
-  };
-}
-
-/**
- * Draws the game's picture on the page's canvas: the pixels of each presented frame, and the size
+ * Shows pictures on the page's canvas: the pixels of each presented frame, and the size
  * the canvas takes in the room its parent gives it (now, and whenever that room or the display's
  * pixel density changes). The listeners end with `signal`.
  */
-export class CanvasPresenter {
+export class BrowserPresenter implements Presenter {
   private readonly context: CanvasRenderingContext2D;
   private frame: ImageData | undefined;
   private densityQuery: MediaQueryList | undefined;
@@ -82,8 +47,7 @@ export class CanvasPresenter {
     this.watchViewport();
   }
 
-  /** Shows a frame the game presented. */
-  present(picture: Bitmap): void {
+  present(picture: Picture): void {
     const frame = decodePicture(picture, this.frame?.data);
 
     if (this.canvas.width !== frame.width || this.canvas.height !== frame.height) {

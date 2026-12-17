@@ -1,5 +1,5 @@
 import { type Attributes, DEFAULT_ATTRIBUTES } from './enemies/index.js';
-import type { Bitmap } from '../rendering/drawing.js';
+import type { Picture } from '../rendering/index.js';
 import {
   type EnemyCast,
   ENTER_AT_OWNER,
@@ -80,7 +80,7 @@ interface UnitDeclaration<
 export interface Companion {
   readonly name: string;
   readonly spawn: UnitSpawn;
-  build(pictures?: Readonly<Record<string, Bitmap>>): Built;
+  build(pictures?: Readonly<Record<string, Picture>>): Built;
 }
 
 /** A unit as the game uses it. */
@@ -89,7 +89,7 @@ export interface DeclaredUnit {
   /** How a street lets it in. */
   readonly cast: EnemyCast;
   /** The family to add to a game, with the pictures of its folder. */
-  family(pictures?: Readonly<Record<string, Bitmap>>): UnitFamily;
+  family(pictures?: Readonly<Record<string, Picture>>): UnitFamily;
 }
 
 /** An enemy as a street and a game use it. */
@@ -126,7 +126,7 @@ function isSheet<Poses extends string>(
 /** Makes what one kind adds to a family: its class, its sheet and its hits. */
 function kindOf<Poses extends string, Hits extends string>(
   declaration: KindDeclaration<Poses, Hits>,
-  pictures: Readonly<Record<string, Bitmap>> | undefined,
+  pictures: Readonly<Record<string, Picture>> | undefined,
 ): Built {
   const { name, poses } = declaration;
   const hitNames = Object.keys(declaration.hits ?? {}) as Hits[];

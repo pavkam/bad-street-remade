@@ -9,7 +9,8 @@ import { firstBandOf, recordedFirstBand } from './recorded/first-band.mjs';
 import { ownerRecords } from '../pins/asset-allocation/owner-cells.mjs';
 
 import { recordedDevice } from './recorded/recorded-menu.mjs';
-import { colourOf, SCREEN_COLOURS } from '../../dist/rendering/drawing.js';
+import { SCREEN_COLOURS } from '../../dist/artwork/colours.js';
+import { colourOf } from '../../dist/rendering/colour.js';
 import { recordedNumber } from './recorded/game-colours.mjs';
 
 const SKIPPED = new Set([
@@ -18,8 +19,6 @@ const SKIPPED = new Set([
   'parts',
   'street',
   'instances',
-  // The column the camera last composed the picture at; the recording kept it on the renderer.
-  'pictureColumn',
 ]);
 
 /** The renderer state that no longer exists: the composition's views, repaint rectangles, cache source and clip, and the profile of the two looks. */

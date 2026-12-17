@@ -1,8 +1,7 @@
 import { originalStreetPictures, withDuskNames } from './original-artwork.mjs';
-import { colourOf, HOLE } from '../../dist/rendering/drawing.js';
-import { Panorama } from '../../dist/rendering/panorama.js';
+import { colourOf, HOLE } from '../../dist/rendering/colour.js';
 import { RECORDED_COLOURS } from './recorded/game-colours.mjs';
-import { BUNDLED_ARTWORK } from '../../dist/rendering/artwork.js';
+import { BUNDLED_ARTWORK } from '../../dist/artwork/bundled-artwork.js';
 
 // Artwork for the tests of the drawing: every shipped picture's name and size, with pixels made up here.
 // A repaint of the game's pictures therefore leaves those tests alone. Neighbouring pixels differ, so a
@@ -83,7 +82,7 @@ function panoramaStandIns() {
         const { width, height, pixels } = standIn(`street/${name}`, opening);
 
         return [
-          [name, new Panorama(width, height, pixels)],
+          [name, { width, height, pixels }],
           ...patches.map(({ entry, x, y, width: w, height: h }) => {
             const patch = standIn(`street/${name}/${entry}`, { width: w, height: h });
             const composed = Uint32Array.from(pixels);
@@ -92,7 +91,7 @@ function panoramaStandIns() {
               composed.set(patch.pixels.subarray(row * w, (row + 1) * w), (y + row) * width + x);
             }
 
-            return [`${name}-${entry}`, new Panorama(width, height, composed)];
+            return [`${name}-${entry}`, { width, height, pixels: composed }];
           }),
         ];
       }),

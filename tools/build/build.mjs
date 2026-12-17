@@ -76,9 +76,9 @@ const siblingModules = {
 
 await build({
   ...bundleOptions,
-  entryPoints: ['src/rendering/artwork.ts'],
+  entryPoints: ['src/artwork/bundled-artwork.ts'],
   plugins: [siblingModules, shippedArtworkPlugin(root, spriteFiles)],
-  outfile: 'dist/rendering/artwork.js',
+  outfile: 'dist/artwork/bundled-artwork.js',
 });
 
 // The examples are not part of the game: each is transpiled beside the others in dist/examples, where

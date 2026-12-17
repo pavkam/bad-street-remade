@@ -3,7 +3,9 @@ import type { UnitSize } from './unit-size.js';
 import { sheetsOf, type UnitSheets } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { UnitSpawn } from '../streets/entry.js';
-import { type Bitmap, type BuiltFamilyPictures, pictureOf } from '../rendering/drawing.js';
+import type { BuiltFamilyPictures } from '../artwork/index.js';
+import { pictureOf } from '../artwork/pictures.js';
+import type { Picture } from '../rendering/index.js';
 import type { UnitKind } from './kinds.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
 import type { HitDefinition, InteractionId } from '../combat/hits.js';
@@ -61,7 +63,7 @@ export interface UnitFamily {
    * The bitmaps of the sheets the family's kinds bring, by the pose's `image` name
    * (`hopper/walk`): exactly the pictures its poses name, no more and no fewer.
    */
-  readonly pictures?: Readonly<Record<string, Bitmap>>;
+  readonly pictures?: Readonly<Record<string, Picture>>;
 }
 
 /** The families the original game has, in the order of their kinds. */
@@ -100,7 +102,7 @@ export const spriteFiles: readonly string[] = [
   .flatMap(({ image }) => (image === undefined ? [] : [image]));
 
 /** The pictures a family brings, by image name (`badstr:pictures:<name>`, built from its folder). */
-export function pictureRecord(module: BuiltFamilyPictures): Readonly<Record<string, Bitmap>> {
+export function pictureRecord(module: BuiltFamilyPictures): Readonly<Record<string, Picture>> {
   return Object.fromEntries(
     Object.entries(module.pictures).map(([name, entry]) => [name, pictureOf(module, entry)]),
   );
@@ -111,9 +113,9 @@ export function pictureRecord(module: BuiltFamilyPictures): Readonly<Record<stri
  * named like another is an error naming it.
  */
 export function spritesWithPictures(
-  shipped: ReadonlyMap<string, Bitmap>,
+  shipped: ReadonlyMap<string, Picture>,
   families: readonly UnitFamily[],
-): ReadonlyMap<string, Bitmap> {
+): ReadonlyMap<string, Picture> {
   const brought = families.flatMap(({ pictures = {} }) => Object.entries(pictures));
 
   if (brought.length === 0) {

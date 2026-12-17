@@ -5,9 +5,10 @@ import { BrowserOutput } from './audio/browser-output.js';
 import { Game, type GameEnvironment, GameExit } from './game.js';
 import { BrowserKeyboard } from './keyboard/browser-keyboard.js';
 import { GameParameters } from './parameters.js';
-import { BUNDLED_ARTWORK, type GameArtwork } from './rendering/artwork.js';
-import type { Bitmap } from './rendering/drawing.js';
-import { CanvasPresenter } from './rendering/presenter.js';
+import { BUNDLED_ARTWORK } from './artwork/bundled-artwork.js';
+import type { GameArtwork } from './artwork/index.js';
+import { BrowserPresenter } from './rendering/browser-presenter.js';
+import type { Picture } from './rendering/index.js';
 import type { Street } from './streets/street.js';
 import type { GameClock } from './utils.js';
 
@@ -32,14 +33,14 @@ export class BrowserGame implements GameEnvironment, GameClock {
   readonly streets?: readonly Street[];
   readonly families?: readonly UnitFamily[] | undefined;
   private readonly listeners = new AbortController();
-  private readonly canvas: CanvasPresenter;
+  private readonly canvas: BrowserPresenter;
   private phase: BrowserPhase = 'loading';
   private artwork: GameArtwork | undefined;
   private game: Game | undefined;
   private startedAt = 0;
   private timer: ReturnType<typeof setInterval> | undefined;
   constructor(readonly elements: BrowserGameElements) {
-    this.canvas = new CanvasPresenter(elements.canvas, this.listeners.signal);
+    this.canvas = new BrowserPresenter(elements.canvas, this.listeners.signal);
     const options = { signal: this.listeners.signal };
 
     elements.start.addEventListener('click', this.onStart, options);
@@ -151,7 +152,7 @@ export class BrowserGame implements GameEnvironment, GameClock {
     return this.waitMilliseconds(0);
   }
 
-  present(picture: Bitmap): void {
+  present(picture: Picture): void {
     this.canvas.present(picture);
   }
 

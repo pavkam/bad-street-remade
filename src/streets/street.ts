@@ -5,13 +5,13 @@ import { isSize, UnitSize } from '../units/unit-size.js';
 import { UnitKind } from '../units/kinds.js';
 import type { Slots } from './playfield/slots.js';
 import type { Session } from '../session/index.js';
-import type { Camera } from '../rendering/camera.js';
+import { type Camera, STREET_COLUMN_UNITS } from './camera.js';
 import type { Cast } from '../units/cast.js';
 import { castEntry, type EnemyCast, type EntrySide, type UnitSpawn } from './entry.js';
 import { SpawnBehavior } from '../units/action.js';
-import type { PanoramaPicture, StreetScenery } from '../rendering/panorama.js';
+import { type PanoramaPicture, panoramaUnits } from './panorama.js';
+import type { StreetScenery } from './street-scenery.js';
 import type { ActionClass } from '../units/player/actions/index.js';
-import { Screen } from '../rendering/screen.js';
 
 export type ScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';
 
@@ -146,9 +146,9 @@ export class Street<const Mark extends string = string> {
     }
   }
 
-  /** The length of the street in world columns: its picture's width over a column's. What marks are percents of. */
+  /** The length of the street in world columns: its picture's over a column's. What marks are percents of. */
   get columns(): number {
-    return this.panorama.width / Screen.toScreen(Screen.STREET_COLUMN_UNITS);
+    return panoramaUnits(this.panorama) / STREET_COLUMN_UNITS;
   }
 
   /**
@@ -613,8 +613,7 @@ interface StageDirectorContext {
   readonly encounters: EncounterContext;
   readonly session: Pick<Session, 'active'>;
   readonly camera: Pick<Camera, 'advance' | 'worldColumn'>;
-  readonly scenery: Pick<StreetScenery, 'enter' | 'followCamera'>;
-  readonly screen: Pick<Screen, 'picture'>;
+  readonly scenery: Pick<StreetScenery, 'enter'>;
 }
 
 /**
@@ -696,11 +695,7 @@ export class StageDirector {
     const firstColumn = street.columnAt(opens.at ?? 0);
 
     this.endColumn = street.columnAt(opens.gate ?? 100);
-    this.game.scenery.enter(
-      opens.panorama ?? street.panorama,
-      firstColumn,
-      this.game.screen.picture,
-    );
+    this.game.scenery.enter(opens.panorama ?? street.panorama, firstColumn);
 
     return firstColumn;
   }
@@ -723,7 +718,6 @@ export class StageDirector {
   update(): void {
     this.advanceCamera();
     this.game.playfield.move();
-    this.game.scenery.followCamera();
   }
 
   /** The camera follows as far as the encounter lets it; what it scrolls by carries the units left. */

@@ -1,27 +1,18 @@
 // The stamina gauges under the clock: the player's, and the opponent's with the word ENEMY, which
 // follows the last fighter struck or, failing one, looks for one every few updates.
-import { Screen, type TextPlace } from '../rendering/screen.js';
+import { SCREEN_COLOURS } from '../artwork/colours.js';
 import { isSize, UnitSize } from '../units/unit-size.js';
 import type { Slot } from '../units/state.js';
 import type { Slots } from '../streets/playfield/slots.js';
-import { SCREEN_COLOURS } from '../rendering/drawing.js';
-import { GAUGE_COLUMN, labelBeforeGauge, LIVES_ROW, SCORE_ROW } from './layout.js';
-import { PanelLayer, type PanelLook, type PanelPainter } from './panel-painter.js';
+import { GAUGES, LINES, PIECE_WIDTH } from './layout.js';
+import type { PanelPainter } from './panel-painter.js';
 
 const STAMINA_SEGMENTS = 10;
 /** The opponent gauge waits this many frames before it looks for another opponent. */
 const OPPONENT_SEARCH_DELAY_FRAMES = 9;
 
-/** The two gauges, their labels and how many segments a gauge has. */
-export const GAUGE_PLACES = {
-  player: { column: GAUGE_COLUMN, row: SCORE_ROW },
-  opponent: { column: GAUGE_COLUMN, row: LIVES_ROW },
-  playerLabel: labelBeforeGauge('PLAYER', SCORE_ROW),
-  opponentLabel: labelBeforeGauge('ENEMY', LIVES_ROW),
-  segments: STAMINA_SEGMENTS,
-} as const;
-
-export class StaminaGauges extends PanelLayer {
+/** The two stamina gauges, as the panel shows them. */
+export class StaminaGauges {
   /** Whether the word PLAYER is on the panel: from the panel's first build. */
   labelled = false;
   /** The stamina the player's gauge shows (segments filled); undefined while no gauge is shown. */
@@ -36,11 +27,7 @@ export class StaminaGauges extends PanelLayer {
   /** The unit the opponent gauge follows; undefined while nobody is tracked. */
   opponent: Slot | undefined;
 
-  constructor(
-    private readonly slots: Pick<Slots, 'at' | 'player' | 'enemies'>,
-    look: PanelLook,
-  ) {
-    super(look);
+  constructor(private readonly slots: Pick<Slots, 'at' | 'player' | 'enemies'>) {
     // A new game tracks the first slot, whether or not a unit lives there.
     this.opponent = slots.at(0);
   }
@@ -114,40 +101,42 @@ export class StaminaGauges extends PanelLayer {
   }
 
   /** The words, then the gauges. */
-  protected paint(painter: PanelPainter): void {
+  paint(painter: PanelPainter): void {
     this.drawLabels(painter);
     this.drawGauges(painter);
   }
 
   private drawLabels(painter: PanelPainter): void {
-    const colours = SCREEN_COLOURS;
+    const place = { x: GAUGES.labelsEnd, align: 'right', colour: SCREEN_COLOURS.text } as const;
 
     if (this.labelled) {
-      painter.text(GAUGE_PLACES.playerLabel.at, GAUGE_PLACES.playerLabel.text, colours.text);
+      painter.text('PLAYER', { ...place, top: LINES.score });
     }
 
     if (this.opponentGauge !== undefined) {
-      painter.text(GAUGE_PLACES.opponentLabel.at, GAUGE_PLACES.opponentLabel.text, colours.text);
+      painter.text('ENEMY', { ...place, top: LINES.lives });
     }
   }
 
   private drawGauges(painter: PanelPainter): void {
-    gauge(painter, GAUGE_PLACES.player, this.player);
-    gauge(painter, GAUGE_PLACES.opponent, this.opponentGauge);
+    gauge(painter, LINES.score, this.player);
+    gauge(painter, LINES.lives, this.opponentGauge);
   }
 }
 
-function gauge(painter: PanelPainter, first: TextPlace, stamina: number | undefined): void {
+/** A gauge: its segments, as many filled as there is stamina, and its end. */
+function gauge(painter: PanelPainter, top: number, stamina: number | undefined): void {
   if (stamina === undefined) {
     return;
   }
 
   for (let segment = 0; segment < STAMINA_SEGMENTS; segment++) {
-    painter.bar(
-      Screen.along(first, segment),
+    painter.piece(
       segment < stamina ? 'stamina-filled' : 'stamina-depleted',
+      GAUGES.left + segment * PIECE_WIDTH,
+      top,
     );
   }
 
-  painter.bar(Screen.along(first, STAMINA_SEGMENTS), 'stamina-end');
+  painter.piece('stamina-end', GAUGES.left + STAMINA_SEGMENTS * PIECE_WIDTH, top);
 }

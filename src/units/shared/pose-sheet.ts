@@ -1,4 +1,4 @@
-import type { Bitmap } from '../../rendering/drawing.js';
+import type { Picture } from '../../rendering/index.js';
 import spriteSizes from './compiled-sprite-sizes.js';
 
 /** A sprite bitmap's width and its number of rows, as the picture files hold them. */
@@ -73,7 +73,7 @@ export interface PoseSheetOptions<Name extends string = string> {
    * The bitmaps of a sheet that a family brings itself, by the pose's `image` name (`hopper/walk`);
    * the shipped sheets read the game's own.
    */
-  readonly pictures?: Readonly<Record<string, Bitmap>>;
+  readonly pictures?: Readonly<Record<string, Picture>>;
   /**
    * What most poses of the sheet have: a pose that states no `anchor` or `hurt` of its own takes
    * these, and only the poses that differ say so.
@@ -273,7 +273,7 @@ function reactionPosesOf<Name extends string>(
   );
 }
 
-function sizeOfPicture(bitmap: Bitmap | undefined): BitmapSize | undefined {
+function sizeOfPicture(bitmap: Picture | undefined): BitmapSize | undefined {
   return bitmap === undefined ? undefined : { width: bitmap.width, rows: bitmap.height };
 }
 
