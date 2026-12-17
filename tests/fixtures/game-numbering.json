@@ -1,133 +1,656 @@
 {
   "kinds": {
-    "Player": 0,
-    "Mafioso": 1,
-    "BasketBaller": 2,
-    "MafiosoBlade": 3,
-    "Granny": 4,
-    "Gorilla": 5,
-    "Bulldog": 6,
-    "KarateGuy": 7,
-    "GorillaAttack": 8,
-    "GrannyPurse": 9,
-    "KarateHands": 10,
-    "Basketball": 11,
-    "Fatty": 12,
-    "SpeechBubble": 13,
-    "Motorcyclist": 14,
-    "InvisibleScalper": 15,
-    "FlyingHeart": 16,
-    "InvisibleProjectile": 17,
-    "Scalper": 18,
-    "Bomb": 19
+    "Player": "player",
+    "Mafioso": "mafioso",
+    "BasketBaller": "basket-baller",
+    "MafiosoBlade": "mafioso-blade",
+    "Granny": "granny",
+    "Gorilla": "gorilla",
+    "Bulldog": "bulldog",
+    "KarateGuy": "karate-guy",
+    "GorillaAttack": "gorilla-attack",
+    "GrannyPurse": "granny-purse",
+    "KarateHands": "karate-hands",
+    "Basketball": "basketball",
+    "Fatty": "fatty",
+    "SpeechBubble": "speech-bubble",
+    "Motorcyclist": "motorcyclist",
+    "InvisibleScalper": "invisible-scalper",
+    "FlyingHeart": "flying-heart",
+    "InvisibleProjectile": "invisible-projectile",
+    "Scalper": "scalper",
+    "Bomb": "bomb"
   },
-  "presets": {
-    "0": "Player",
-    "1": "MafiosoFromRight",
-    "2": "BasketBaller",
-    "3": "MafiosoBlade",
-    "4": "GorillaAttack",
-    "5": "GrannyFromRight",
-    "6": "Gorilla",
-    "7": "Bulldog",
-    "8": "KarateGuy",
-    "9": "GrannyPurse",
-    "10": "KarateHands",
-    "11": "Basketball",
-    "12": "MafiosoFromLeft",
-    "13": "GrannyFromLeft",
-    "14": "Fatty",
-    "15": "SpeechBubble",
-    "16": "Motorcyclist",
-    "17": "InvisibleScalper",
-    "18": "FlyingHeart",
-    "19": "InvisibleProjectile",
-    "20": "Scalper",
-    "21": "Bomb",
-    "Player": 0,
-    "MafiosoFromRight": 1,
-    "BasketBaller": 2,
-    "MafiosoBlade": 3,
-    "GorillaAttack": 4,
-    "GrannyFromRight": 5,
-    "Gorilla": 6,
-    "Bulldog": 7,
-    "KarateGuy": 8,
-    "GrannyPurse": 9,
-    "KarateHands": 10,
-    "Basketball": 11,
-    "MafiosoFromLeft": 12,
-    "GrannyFromLeft": 13,
-    "Fatty": 14,
-    "SpeechBubble": 15,
-    "Motorcyclist": 16,
-    "InvisibleScalper": 17,
-    "FlyingHeart": 18,
-    "InvisibleProjectile": 19,
-    "Scalper": 20,
-    "Bomb": 21
+  "spawns": {
+    "player": {
+      "role": "player",
+      "health": 10,
+      "entry": {
+        "x": 460,
+        "facing": 0
+      }
+    },
+    "mafioso-from-right": {
+      "role": "mafioso",
+      "health": 3,
+      "entry": {
+        "x": 380,
+        "facing": 1
+      },
+      "timeoutFrames": 640
+    },
+    "mafioso-from-left": {
+      "role": "mafioso",
+      "health": 4,
+      "entry": {
+        "x": 400,
+        "facing": 0
+      },
+      "timeoutFrames": 480
+    },
+    "mafioso-blade": {
+      "role": "mafioso-blade",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      }
+    },
+    "basket-baller": {
+      "role": "basket-baller",
+      "health": 6,
+      "entry": {
+        "x": 380,
+        "facing": 1
+      }
+    },
+    "basketball": {
+      "role": "basketball",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      }
+    },
+    "granny-from-right": {
+      "role": "granny",
+      "health": 4,
+      "entry": {
+        "x": 380,
+        "facing": 1
+      },
+      "timeoutFrames": 240
+    },
+    "granny-from-left": {
+      "role": "granny",
+      "health": 3,
+      "entry": {
+        "x": 400,
+        "facing": 0
+      },
+      "timeoutFrames": 320
+    },
+    "granny-purse": {
+      "role": "granny-purse",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      }
+    },
+    "gorilla": {
+      "role": "gorilla",
+      "health": 5,
+      "entry": {
+        "x": 360,
+        "facing": 1
+      },
+      "timeoutFrames": 1440
+    },
+    "gorilla-attack": {
+      "role": "gorilla-attack",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      }
+    },
+    "bulldog": {
+      "role": "bulldog",
+      "health": 5,
+      "entry": {
+        "x": 400,
+        "facing": 0
+      },
+      "timeoutFrames": 480
+    },
+    "karate-guy": {
+      "role": "karate-guy",
+      "health": 4,
+      "entry": {
+        "x": 380,
+        "facing": 1
+      },
+      "timeoutFrames": 1280
+    },
+    "karate-hands": {
+      "role": "karate-hands",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      }
+    },
+    "fatty": {
+      "role": "fatty",
+      "health": 5,
+      "entry": {
+        "x": 380,
+        "facing": 1
+      }
+    },
+    "motorcyclist": {
+      "role": "motorcyclist",
+      "health": 10,
+      "entry": {
+        "x": 400,
+        "facing": 0
+      }
+    },
+    "scalper": {
+      "role": "scalper",
+      "health": 10,
+      "entry": {
+        "x": 340,
+        "facing": 1
+      },
+      "timeoutFrames": 128
+    },
+    "invisible-scalper": {
+      "role": "invisible-scalper",
+      "health": 3,
+      "entry": {
+        "x": 400,
+        "facing": 0
+      }
+    },
+    "speech-bubble": {
+      "role": "speech-bubble",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      },
+      "timeoutFrames": 48
+    },
+    "flying-heart": {
+      "role": "flying-heart",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      }
+    },
+    "invisible-projectile": {
+      "role": "invisible-projectile",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      }
+    },
+    "bomb": {
+      "role": "bomb",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      }
+    }
+  },
+  "roles": {
+    "player": {
+      "size": "player",
+      "sheet": "player",
+      "attributes": {
+        "size": "player",
+        "health": 10,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    },
+    "mafioso": {
+      "size": "ordinary",
+      "sheet": "mafioso",
+      "attributes": {
+        "size": "ordinary",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    },
+    "mafioso-blade": {
+      "size": "prop",
+      "sheet": "mafioso-blade",
+      "attributes": {
+        "size": "prop",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    },
+    "basket-baller": {
+      "size": "tall",
+      "sheet": "basket-baller",
+      "attributes": {
+        "size": "tall",
+        "health": 6,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": ["linked"]
+      }
+    },
+    "basketball": {
+      "size": "prop",
+      "sheet": "basketball",
+      "attributes": {
+        "size": "prop",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    },
+    "granny": {
+      "size": "ordinary",
+      "sheet": "granny",
+      "attributes": {
+        "size": "ordinary",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    },
+    "granny-purse": {
+      "size": "prop",
+      "sheet": "granny-purse",
+      "attributes": {
+        "size": "prop",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    },
+    "gorilla": {
+      "size": "ordinary",
+      "sheet": "gorilla",
+      "attributes": {
+        "size": "ordinary",
+        "health": 5,
+        "timeoutFrames": 1440,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": ["lift"]
+      }
+    },
+    "gorilla-attack": {
+      "size": "prop",
+      "sheet": "gorilla-attack",
+      "attributes": {
+        "size": "prop",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    },
+    "bulldog": {
+      "size": "ordinary",
+      "sheet": "bulldog",
+      "attributes": {
+        "size": "ordinary",
+        "health": 5,
+        "timeoutFrames": 480,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": true,
+        "unanswered": []
+      }
+    },
+    "karate-guy": {
+      "size": "ordinary",
+      "sheet": "karate-guy",
+      "attributes": {
+        "size": "ordinary",
+        "health": 4,
+        "timeoutFrames": 1280,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": ["lift", "stagger", "knockback"]
+      }
+    },
+    "karate-hands": {
+      "size": "prop",
+      "sheet": "karate-hands",
+      "attributes": {
+        "size": "prop",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    },
+    "fatty": {
+      "size": "ordinary",
+      "sheet": "fatty",
+      "attributes": {
+        "size": "ordinary",
+        "health": 5,
+        "tooHeavyToLift": true,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    },
+    "motorcyclist": {
+      "size": "both-places",
+      "sheet": "motorcyclist",
+      "attributes": {
+        "size": "both-places",
+        "health": 10,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    },
+    "scalper": {
+      "size": "ordinary",
+      "sheet": "scalper",
+      "attributes": {
+        "size": "ordinary",
+        "health": 10,
+        "timeoutFrames": 128,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    },
+    "invisible-scalper": {
+      "size": "ordinary",
+      "sheet": "invisible-scalper",
+      "attributes": {
+        "size": "ordinary",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    },
+    "speech-bubble": {
+      "size": "bubble",
+      "sheet": "speech-bubble",
+      "attributes": {
+        "size": "bubble",
+        "health": 3,
+        "timeoutFrames": 48,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    },
+    "flying-heart": {
+      "size": "prop",
+      "sheet": "flying-heart",
+      "attributes": {
+        "size": "prop",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    },
+    "invisible-projectile": {
+      "size": "prop",
+      "sheet": "invisible-projectile",
+      "attributes": {
+        "size": "prop",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    },
+    "bomb": {
+      "size": "prop",
+      "sheet": "bomb",
+      "attributes": {
+        "size": "prop",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "answersHoldWithBubble": false,
+        "unanswered": []
+      }
+    }
   },
   "hits": {
-    "Knockdown": 0,
-    "Linked": 1,
-    "Airborne": 2,
-    "Lift": 3,
-    "Combination": 4,
-    "Light": 5,
-    "Stagger": 6,
-    "Knockback": 7,
-    "Forward": 8,
-    "Upper": 9,
-    "HeldStrike": 10,
-    "Low": 11,
-    "Guard": 12,
-    "Transform": 13,
-    "BladeUpperCut": 14,
-    "BladeLowerCut": 15,
-    "MafiosoOuterStrike": 16,
-    "GorillaBanana": 17,
-    "ThrownObjectHit": 18,
-    "KarateRoll": 19,
-    "KarateDiagonalBlast": 20,
-    "KarateHorizontalBlast": 21,
-    "Basketball": 22,
-    "BulldogBite": 23,
-    "GorillaArms": 24,
-    "Unreferenced": 25,
-    "Pickup": 26,
-    "FattyBelly": 27,
-    "RidingMotorcyclist": 28
-  },
-  "interactions": [
-    { "height": 228, "near": 24, "far": 44, "action": 7, "damage": 0 },
-    { "height": 225, "near": 25, "far": 45, "action": 12, "damage": 0 },
-    { "height": 225, "near": 25, "far": 45, "action": 13, "damage": 0 },
-    { "height": 225, "near": 25, "far": 45, "action": 14, "damage": 0 },
-    { "height": 225, "near": 25, "far": 45, "action": 15, "damage": 0 },
-    { "height": 221, "near": 15, "far": 50, "action": 16, "damage": 0 },
-    { "height": 228, "near": 24, "far": 44, "action": 17, "damage": 0 },
-    { "height": 243, "near": 15, "far": 40, "action": 18, "damage": 0 },
-    { "height": 228, "near": 23, "far": 43, "action": 19, "damage": 0 },
-    { "height": 232, "near": 23, "far": 43, "action": 20, "damage": 0 },
-    { "height": 225, "near": 25, "far": 45, "action": 21, "damage": 0 },
-    { "height": 229, "near": 16, "far": 30, "action": 22, "damage": 0 },
-    { "height": 241, "near": 13, "far": 33, "action": 23, "damage": 0 },
-    { "height": 225, "near": 25, "far": 45, "action": 24, "damage": 0 },
-    { "height": 236, "near": 246, "far": 15, "action": 15, "damage": 1 },
-    { "height": 240, "near": 246, "far": 15, "action": 15, "damage": 2 },
-    { "height": 213, "near": 15, "far": 30, "action": 15, "damage": 1 },
-    { "height": 240, "near": 0, "far": 12, "action": 15, "damage": 2 },
-    { "height": 240, "near": 5, "far": 20, "action": 15, "damage": 2 },
-    { "height": 241, "near": 5, "far": 20, "action": 14, "damage": 2 },
-    { "height": 240, "near": 0, "far": 16, "action": 15, "damage": 2 },
-    { "height": 240, "near": 0, "far": 16, "action": 15, "damage": 1 },
-    { "height": 241, "near": 0, "far": 16, "action": 15, "damage": 4 },
-    { "height": 243, "near": 7, "far": 20, "action": 15, "damage": 3 },
-    { "height": 241, "near": 0, "far": 17, "action": 15, "damage": 3 },
-    { "height": 241, "near": 0, "far": 16, "action": 15, "damage": 2 },
-    { "height": 246, "near": 0, "far": 16, "action": 13, "damage": 0 },
-    { "height": 236, "near": 12, "far": 25, "action": 12, "damage": 0 },
-    { "height": 240, "near": 30, "far": 58, "action": 7, "damage": 0 }
-  ],
-  "variantsSpawnsRoles": "09f48ea491ed620d84cbb99573836878f8c222589d0e38bb1fa0e64b55300300"
+    "knockdown": {
+      "height": -56,
+      "heightBottom": -56,
+      "near": 48,
+      "far": 88,
+      "action": "knockdown",
+      "damage": 0
+    },
+    "linked": {
+      "height": -62,
+      "heightBottom": -62,
+      "near": 50,
+      "far": 90,
+      "action": "linked",
+      "damage": 0
+    },
+    "airborne": {
+      "height": -62,
+      "heightBottom": -62,
+      "near": 50,
+      "far": 90,
+      "action": "airborne",
+      "damage": 0
+    },
+    "lift": {
+      "height": -62,
+      "heightBottom": -62,
+      "near": 50,
+      "far": 90,
+      "action": "lift",
+      "damage": 0
+    },
+    "combination": {
+      "height": -62,
+      "heightBottom": -62,
+      "near": 50,
+      "far": 90,
+      "action": "combination",
+      "damage": 0
+    },
+    "light": {
+      "height": -70,
+      "heightBottom": -70,
+      "near": 30,
+      "far": 100,
+      "action": "light",
+      "damage": 0
+    },
+    "stagger": {
+      "height": -56,
+      "heightBottom": -56,
+      "near": 48,
+      "far": 88,
+      "action": "stagger",
+      "damage": 0
+    },
+    "knockback": {
+      "height": -26,
+      "heightBottom": -26,
+      "near": 30,
+      "far": 80,
+      "action": "knockback",
+      "damage": 0
+    },
+    "forward": {
+      "height": -56,
+      "heightBottom": -56,
+      "near": 46,
+      "far": 86,
+      "action": "forward",
+      "damage": 0
+    },
+    "upper": {
+      "height": -48,
+      "heightBottom": -48,
+      "near": 46,
+      "far": 86,
+      "action": "upper",
+      "damage": 0
+    },
+    "held-strike": {
+      "height": -62,
+      "heightBottom": -62,
+      "near": 50,
+      "far": 90,
+      "action": "held-strike",
+      "damage": 0
+    },
+    "low": {
+      "height": -54,
+      "heightBottom": -54,
+      "near": 32,
+      "far": 60,
+      "action": "low",
+      "damage": 0
+    },
+    "transform": {
+      "height": -62,
+      "heightBottom": -62,
+      "near": 50,
+      "far": 90,
+      "action": "transform",
+      "damage": 0
+    },
+    "outer-strike": {
+      "height": -86,
+      "heightBottom": -86,
+      "near": 30,
+      "far": 60,
+      "action": "combination",
+      "damage": 1
+    },
+    "blade-upper-cut": {
+      "height": -40,
+      "heightBottom": -40,
+      "near": -20,
+      "far": 30,
+      "action": "combination",
+      "damage": 1
+    },
+    "blade-lower-cut": {
+      "height": -32,
+      "heightBottom": -32,
+      "near": -20,
+      "far": 30,
+      "action": "combination",
+      "damage": 2
+    },
+    "basketball": {
+      "height": -30,
+      "heightBottom": -30,
+      "near": 0,
+      "far": 32,
+      "action": "combination",
+      "damage": 4
+    },
+    "banana": {
+      "height": -32,
+      "heightBottom": -32,
+      "near": 0,
+      "far": 24,
+      "action": "combination",
+      "damage": 2
+    },
+    "arms": {
+      "height": -30,
+      "heightBottom": -30,
+      "near": 0,
+      "far": 34,
+      "action": "combination",
+      "damage": 3
+    },
+    "bite": {
+      "height": -26,
+      "heightBottom": -26,
+      "near": 14,
+      "far": 40,
+      "action": "combination",
+      "damage": 3
+    },
+    "roll": {
+      "height": -30,
+      "heightBottom": -30,
+      "near": 10,
+      "far": 40,
+      "action": "lift",
+      "damage": 2
+    },
+    "diagonal-blast": {
+      "height": -32,
+      "heightBottom": -32,
+      "near": 0,
+      "far": 32,
+      "action": "combination",
+      "damage": 2
+    },
+    "horizontal-blast": {
+      "height": -32,
+      "heightBottom": -32,
+      "near": 0,
+      "far": 32,
+      "action": "combination",
+      "damage": 1
+    },
+    "belly": {
+      "height": -40,
+      "heightBottom": -40,
+      "near": 24,
+      "far": 50,
+      "action": "linked",
+      "damage": 0
+    },
+    "riding-motorcyclist": {
+      "height": -32,
+      "heightBottom": -32,
+      "near": 60,
+      "far": 116,
+      "action": "knockdown",
+      "damage": 0
+    },
+    "pickup": {
+      "height": -20,
+      "heightBottom": -20,
+      "near": 0,
+      "far": 32,
+      "action": "airborne",
+      "damage": 0
+    },
+    "thrown-object-hit": {
+      "height": -32,
+      "heightBottom": -32,
+      "near": 10,
+      "far": 40,
+      "action": "combination",
+      "damage": 2
+    }
+  }
 }
