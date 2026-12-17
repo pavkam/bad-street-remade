@@ -1,37 +1,27 @@
-import { RECORDED_INTERACTIONS } from '../../adapters/recorded/hit-numbers.mjs';
-// Serves geometry.json: entity geometry, movement and render geometry decisions, mapped through adapters/recorded-entity.mjs.
-import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
-import { projectedFromPixels } from '../../adapters/recorded/projected.mjs';
-import {
-  firstBandOf,
-  PROP_ANCHOR_ABOVE_OWNER,
-  recordedFirstBand,
-} from '../../adapters/recorded/first-band.mjs';
-import {
-  recordedInteractionFar,
-  recordedInteractionNear,
-} from '../../adapters/recorded/recorded-interaction.mjs';
-import { poseOfRecordedFrame, setRecordedFrames } from '../../adapters/recorded/recorded-poses.mjs';
+// Serves geometry.json: the reach tests, anchors, floor standing and the movement and projection of the
+// playfield over a fixed pseudo-random sequence of slot states, in the game's terms.
 import { createHash } from 'node:crypto';
-import { setRecordedHeightFrame } from '../../adapters/recorded/recorded-height.mjs';
 import { Game } from '../../../dist/game.js';
-import { SIZE_MEASURES } from '../../../dist/units/unit-size.js';
-import { edgeOwnerState, FULL_CELLS, ownerCell } from '../asset-allocation/owner-cells.mjs';
-import {
-  recordedEntity,
-  setRecorded,
-  setRecordedFrameDuration,
-  setRecordedMotion,
-  trackStoppedHeading,
-} from '../../adapters/recorded/recorded-entity.mjs';
-import { recordedLane, variantAt } from '../../adapters/recorded/recorded-variants.mjs';
+import { FAMILIES } from '../../../dist/units/families.js';
+import { interactionsOf } from '../../../dist/units/cast.js';
+import { Facing, UnitDirection } from '../../../dist/units/facing.js';
+import { SIZE_MEASURES, standingOf } from '../../../dist/units/unit-size.js';
 import { FLOOR_ROW } from '../../../dist/streets/landmarks.js';
-import { boundaryResponseHeldOf, responseCountOf } from '../../adapters/session-probe.mjs';
+import { poseName, SHIPPED_POSES, unitRecord } from '../../adapters/unit-record.mjs';
 
-// Records the results of entity geometry, movement and render-geometry decisions over a fixed
-// pseudo-random sequence of entity states, so they can be restated in game units unchanged.
-const INTERACTIONS = 29;
-const FRAME_COUNT = 142;
+const HITS = Object.entries(interactionsOf(FAMILIES));
+const KINDS = [
+  ...new Set(
+    FAMILIES.flatMap((family) =>
+      Object.values(family.kinds ?? {}).map((kind) => kind.role ?? kind),
+    ),
+  ),
+];
+const STANDINGS = Object.entries(SIZE_MEASURES)
+  .filter(([size]) => !size.startsWith('recorded-'))
+  .flatMap(([size, { places }]) =>
+    places === 1 ? [standingOf(size, 0), standingOf(size, 1)] : [standingOf(size)],
+  );
 
 function lcg(seed) {
   let state = seed >>> 0;
@@ -47,55 +37,19 @@ function pick(random, values) {
   return values[random(values.length)];
 }
 
-function frame(random) {
-  return random(8) === 0 ? 255 : random(FRAME_COUNT);
+/** A pose of the shipped sheets, or none an eighth of the time. */
+function pose(random) {
+  return random(8) === 0 ? undefined : SHIPPED_POSES[random(SHIPPED_POSES.length)];
 }
 
-/**
- * The idle bytes (128 and up) this capture drew for an entity's motion phase. The game holds every
- * idle motion as undefined, which the recorded form reads as 255, but the recorded run kept the byte
- * it was given while the actor stood still, so the capture reports it again until the entity moves.
- */
-const IDLE_BYTES = new WeakMap();
-
-function drawMotionPhase(actor, random) {
-  const byte = pick(random, [0, 1, 5, 127, 128, 255, random(256)]);
-
-  setRecorded(actor, 'motionPhase', byte);
-
-  if (byte >= 128) {
-    IDLE_BYTES.set(actor, byte);
-  } else {
-    IDLE_BYTES.delete(actor);
-  }
-}
-
-function recordedWithIdleByte(actor) {
-  const recorded = recordedEntity(actor);
-
-  return recorded.motionPhase === 255 && IDLE_BYTES.has(actor)
-    ? { ...recorded, motionPhase: IDLE_BYTES.get(actor) }
-    : recorded;
-}
-
-function randomizeEntities(game, random) {
+function randomizeSlots(game, random) {
   const slots = game.slots;
 
   slots.unitsMovedSincePicture = random(2) === 1;
-  // The player stands in the first slot; the draw stays so every other fed value is as it was recorded.
-  random(5);
   slots.playerAnchorAtSnapshot = pick(random, [0, 24]);
-  // The pin gives the original's four lane baselines random values; a variant's ground row is then
-  // the baseline of its recorded lane a band lower (the game's variants hang a set height above the street line).
-  const laneBaselines = [random(256), random(256), random(256), random(256)];
-
-  slots.groundRowOf = (standing) =>
-    SIZE_MEASURES[standing.size].hangsAbove === undefined
-      ? FLOOR_ROW
-      : (laneBaselines[recordedLane(standing)] + PROP_ANCHOR_ABOVE_OWNER) & 255;
 
   for (const actor of slots.items) {
-    setRecorded(actor, 'role', random(4) === 0 ? 255 : random(20));
+    actor.role = random(4) === 0 ? undefined : KINDS[random(KINDS.length)];
     actor.x = pick(random, [
       0,
       1,
@@ -119,158 +73,102 @@ function randomizeEntities(game, random) {
     ]);
     actor.motion.fraction = random(256);
     actor.y = pick(random, [0, 41, 235, 236, random(256)]);
-    actor.seen.projectedX = projectedFromPixels(
-      pick(random, [0, 1, 63, 64, 190, 191, 192, 255, random(256)]),
-    );
+    actor.seen.projectedX = pick(random, [0, 2, 126, 128, 380, 382, 384, 510, 2 * random(256)]);
     actor.seen.groundRow = random(256);
     actor.seen.height = random(256);
-    const geometry = frame(random);
+    actor.seen.pose = pose(random);
+    actor.shownPose = pose(random);
+    actor.seen.facing = pick(random, [Facing.Right, Facing.Left]);
+    actor.facing = pick(random, [Facing.Right, Facing.Left]);
+    actor.standing = pick(random, STANDINGS);
+    // Only the player stands on the floor line, at the floor row.
+    actor.onFloorRow = actor.standing.size === 'player' && random(2) === 1;
 
-    setRecordedFrames(actor, { geometry, rendered: frame(random) });
-    actor.seen.facing = random(2);
-    actor.facing = random(2);
-    actor.standing = variantAt(random(10), actor.role);
-    setRecordedHeightFrame(actor, pick(random, [0, 3, 12, 36, random(40)]));
-
-    // The floor line is the player's own and the readers compute it from the artwork and the row
-    // (docs/evidence/removed-actor-routines.md): an actor on it stands on the floor row.
     if (actor.onFloorRow) {
       actor.y = FLOOR_ROW;
     }
 
-    drawMotionPhase(actor, random);
-    const rate = random(3000);
-
-    setRecordedMotion(actor, rate, random(2) === 1);
-    // A frame's duration is set together with its copy and only counts down from there, so the
-    // copy equals the duration (the frame's first update) or is above it. The motion step reads
-    // only whether they are equal, and a duration of 0 moves nothing either way, so 0 is drawn
-    // equal and an unequal copy is the duration plus one.
-    const duration = random(20);
-    const firstUpdate = random(2) === 1;
-
-    setRecordedFrameDuration(
-      actor,
-      duration,
-      firstUpdate || duration === 0 ? duration : duration + 1,
-    );
-    setRecorded(actor, 'horizontalDelta', pick(random, [0, 0, 1, 127, 128, 200, 254, 255]));
-    // Every writer of the mode (in the game and in the original) stores 0, 1 or 2.
+    actor.motion.framesLeft = pick(random, [0, 1, 5, 'continuous', undefined, random(127)]);
+    actor.motion.speed = random(3000) * pick(random, [1, -1]);
+    actor.shownFrame.framesLeft = random(20);
+    actor.shownFrame.justStarted = random(2) === 1;
+    actor.horizontalDelta = pick(random, [0, 0, 1, 127, -128, -56, -2, -1]);
     actor.boundaryMode = pick(random, [0, 1, 2]);
-    setRecorded(actor, 'boundaryState', pick(random, [0, 1, 255]));
+    actor.offscreenSide = pick(random, [undefined, 'left', 'right']);
     actor.blow.strikerAnchorX = random(256);
     actor.actionMode = random(3);
     actor.actionLockTicks = random(2);
-    setRecorded(actor, 'direction', random(2) ? 255 : 0);
-  }
-
-  // Every one of the original 26 cells draws its values, so the random stream is unchanged.
-  for (let cell = 0; cell < FULL_CELLS; cell++) {
-    const owner = random(3) === 0 ? 255 : random(5);
-
-    pick(random, [0, 24, 48, 72]);
-    const record = ownerCell(game, cell);
-
-    if (record) {
-      // 255 was the original's "no owner" byte.
-      record.owner = owner === 255 ? undefined : owner;
-      record.savedOwner = record.owner;
-    }
+    actor.direction = pick(random, [UnitDirection.Left, UnitDirection.Right]);
   }
 }
 
 function state(game) {
-  const { slots } = game;
+  const { items, ...pool } = game.slots;
 
-  return JSON.stringify([
-    slots.items.map(recordedWithIdleByte),
-    Number(slots.unitsMovedSincePicture),
-    recordedInteractionNear(slots),
-    recordedInteractionFar(slots),
-    slots.playerAnchorAtSnapshot,
-    edgeOwnerState(game),
-    recordedFirstBand(firstBandOf(game).worldX).firstBandX,
-    firstBandOf(game).y,
-    Number(recordedFirstBand(firstBandOf(game).worldX).firstBandPastPage),
-    responseCountOf(game),
-    boundaryResponseHeldOf(game),
-  ]);
+  return JSON.stringify([items.map(unitRecord), pool, game.response?.streetEdgeHeld]);
 }
+
+const hit = (random) => HITS[random(HITS.length)][1];
 
 const ACTIONS = {
   horizontalOverlap: (game, random) =>
     game.combat.reach.reachesAcross(
       game.slots.at(random(5)),
       game.slots.at(random(5)),
-      RECORDED_INTERACTIONS[random(INTERACTIONS)],
+      hit(random),
     ),
   verticalOverlap: (game, random) =>
     game.combat.reach.reachesInHeight(
       game.slots.at(random(5)),
       game.slots.at(random(5)),
-      RECORDED_INTERACTIONS[random(INTERACTIONS)],
+      hit(random),
     ),
   nearAnchor: (game, random) =>
-    game.playfield.geometry.measureNearAnchor(
-      game.slots.at(random(5)),
-      poseOfRecordedFrame(frame(random)),
-    ),
+    game.playfield.geometry.measureNearAnchor(game.slots.at(random(5)), pose(random)),
   farAnchor: (game, random) =>
-    game.playfield.geometry.measureFarAnchor(
-      game.slots.at(random(5)),
-      poseOfRecordedFrame(frame(random)),
-    ),
-  frameFromHeight: (game, random) =>
+    game.playfield.geometry.measureFarAnchor(game.slots.at(random(5)), pose(random)),
+  floorStanding: (game, random) =>
     game.playfield.geometry.updateFloorStanding(game.slots.at(random(5))),
   scrollLeft: (game, random) => game.playfield.motion.scrollUnitsLeft(random(60)),
   advanceMotion: (game) => game.playfield.motion.advanceHorizontalMotionAndFacing(),
   snapshotGeometry: (game) => game.playfield.motion.snapshotGeometryAndFacing(),
   projectPositions: (game) => game.playfield.motion.projectPositions(),
-  renderGeometry: (game) => game.playfield.motion.update(),
+  update: (game) => game.playfield.motion.update(),
 };
 
-/** Hit extents of the frame an interaction would test, facing right with the actor at the origin. */
+/** The hurt extent and the heights the first hit reaches, for eight poses of the candidate, both at the origin facing right. */
 function extents(game) {
   const table = {};
+  const [, first] = HITS[0];
 
-  for (const candidateFrame of [0, 13, 26, 127, 128, 129, 141, 255]) {
+  for (const index of [0, 13, 26, 60, 90, 100, 120, SHIPPED_POSES.length - 1]) {
+    const candidatePose = SHIPPED_POSES[index];
     const actor = game.slots.items[0];
     const candidate = game.slots.items[1];
 
-    actor.seen.facing = 0;
+    actor.seen.facing = Facing.Right;
     actor.seen.projectedX = 0;
-    setRecordedFrames(actor, { geometry: 0 });
-    candidate.seen.facing = 0;
+    actor.seen.pose = SHIPPED_POSES[0];
+    candidate.seen.facing = Facing.Right;
     candidate.seen.projectedX = 0;
-    setRecordedFrames(candidate, { geometry: candidateFrame });
-    const horizontal = game.combat.reach.reachesAcross(
-      game.slots.at(0),
-      game.slots.at(1),
-      RECORDED_INTERACTIONS[0],
-    );
+    candidate.seen.pose = candidatePose;
+    const horizontal = game.combat.reach.reachesAcross(game.slots.at(0), game.slots.at(1), first);
+    const { low, high } = game.combat.reach.hurtExtentOf(candidate);
 
-    actor.seen.groundRow = 100;
     candidate.seen.groundRow = 200;
     const edges = [];
 
     for (let height = 0; height < 256; height++) {
       actor.seen.groundRow = height;
 
-      if (
-        game.combat.reach.reachesInHeight(
-          game.slots.at(0),
-          game.slots.at(1),
-          RECORDED_INTERACTIONS[0],
-        )
-      ) {
+      if (game.combat.reach.reachesInHeight(game.slots.at(0), game.slots.at(1), first)) {
         edges.push(height);
       }
     }
 
-    table[candidateFrame] = {
+    table[poseName(candidatePose)] = {
       horizontal,
-      near: recordedInteractionNear(game.slots),
-      far: recordedInteractionFar(game.slots),
+      hurt: [low, high],
       vertical: edges.length === 0 ? [] : [edges[0], edges[edges.length - 1], edges.length],
     };
   }
@@ -280,18 +178,13 @@ function extents(game) {
 
 export function captureGeometry() {
   const game = new Game({ randomInteger: () => 0 });
-
-  trackHitResponse(game);
-  trackStoppedHeading(game.playfield.motion);
   const random = lcg(223);
-  const chains = Object.fromEntries(
-    Object.keys(ACTIONS).map((name) => [name, createHash('sha256')]),
-  );
   const names = Object.keys(ACTIONS);
+  const chains = Object.fromEntries(names.map((name) => [name, createHash('sha256')]));
   const calls = Object.fromEntries(names.map((name) => [name, 0]));
 
   for (let round = 0; round < 40000; round++) {
-    randomizeEntities(game, random);
+    randomizeSlots(game, random);
     const name = names[round % names.length];
     let result;
 
