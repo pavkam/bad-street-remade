@@ -46,7 +46,8 @@ test('a unit plays in a world a test makes, without a game or a street', () => {
       slots: { player, free: (left) => happened.push(`place ${left.index} is free`) },
       play: { street: { enemyReach: REACH } },
       combat: {
-        strike: (striker, { definition }) => happened.push(`${striker.state.index} strikes: ${definition}`),
+        strike: (striker, { definition }) =>
+          happened.push(`${striker.state.index} strikes: ${definition}`),
       },
       response: { requestShake: () => happened.push('shake') },
       geometry: { updateFloorStanding: () => undefined },
