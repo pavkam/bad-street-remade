@@ -1,6 +1,6 @@
 import type { Area } from '../rendering/index.js';
 import { PAGE_WIDTH } from '../units/world.js';
-import type { ScrollGate } from './street.js';
+import type { ScrollGate } from './index.js';
 
 /** How far a shake moves the street and the units down, in world units. */
 const SHAKE_UNITS = 4;

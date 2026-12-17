@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
+import { BUNDLED_ARTWORK } from '../../dist/artwork/bundled-artwork.js';
 import { Game } from '../../dist/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { pendingKeys } from '../adapters/engine-views.mjs';
@@ -9,7 +9,7 @@ import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 // Gives the session the original's names for its cells, which the cases' summaries read.
 import '../adapters/session-probe.mjs';
 
-// Plays one case on the game as tools/reference/observations/frame-recording.mjs plays it on the original:
+// Plays one case on the game as the dos-verification-v1 tag plays it on the original:
 // the same menu keys, the same keys at each poll of the high-score name entry, the same seeds at the same
 // stage frames, the original's random draws, and every presented picture from the case's first frame on.
 // A case holds (see the original's side for the shared fields):
@@ -37,7 +37,7 @@ export async function replayFrames(kase, random) {
   let staged = false;
 
   const game = new Game(
-    { artwork: ORIGINAL_ARTWORK },
+    { artwork: BUNDLED_ARTWORK },
     {
       randomInteger(limit) {
         const [bound, value] =

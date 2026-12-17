@@ -2,9 +2,9 @@
 // tick and are cancelled, update by update. The watched names are the surface families and the engine
 // call (the actor's verbs and the cycle's entry points), so the trace holds while the class that
 // implements them is reorganised; a script is named by the order it was first seen in.
-import { UnitScript } from '../../dist/units/unit-engine.js';
+import { UnitScript } from '../../dist/units/unit-script.js';
 import { UnitKind } from '../../dist/units/kinds.js';
-import { Encounter } from '../../dist/streets/street.js';
+import { Encounter } from '../../dist/streets/encounter.js';
 import { recordedEntity } from './recorded/recorded-entity.mjs';
 
 /** The names the pin recorded for actor methods that have since been renamed. */

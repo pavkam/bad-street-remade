@@ -1,7 +1,7 @@
 // Games that clear their first street at stage frame 5 with a given score, clock and lives, and are then
 // killed once the next street's card is up, so that what is recorded is the clear, the count of the
 // remaining time into the score (and the life it may give) and the next card. Each case is played on the
-// original (tools/reference/observations/stage-count.mjs) and on the game (tests/replays/stage-count.mjs).
+// original (the dos-verification-v1 tag) and on the game (tests/replays/stage-count.mjs).
 // id; points: the score; seconds: the stage clock; lives: the active player's lives.
 export const stageCountCases = [
   { id: 'plain', points: 1000, seconds: 12, lives: 3 },

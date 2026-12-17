@@ -13,7 +13,8 @@ import {
 } from '../units/player/actions/index.js';
 import { Death, HeavyKnockdown, SlidingKnockdown } from '../units/player/reactions/index.js';
 import type { PlayerOrder, PlayerOrders } from '../units/player/index.js';
-import type { Street, StreetAttacks } from './street.js';
+import type { StreetAttacks } from './index.js';
+import type { Street } from './street.js';
 
 type Buttons = ReadonlySet<Button>;
 
