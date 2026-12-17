@@ -98,6 +98,23 @@ function panoramaStandIns() {
   );
 }
 
+/**
+ * The shipped sprites have twice the original's pixels across and down (artScale 2): a stand-in is
+ * made at the original's size, as the pins were taken, and doubled as the shipped pictures were.
+ */
+const halved = ({ width, height }) => ({ width: width / 2, height: height / 2 });
+
+function doubled({ width, height, pixels }) {
+  return {
+    width: width * 2,
+    height: height * 2,
+    pixels: Uint32Array.from(
+      { length: width * height * 4 },
+      (_, at) => pixels[Math.floor(at / (width * 4)) * width + Math.floor((at % (width * 2)) / 2)],
+    ),
+  };
+}
+
 export const STAND_IN_ARTWORK = {
   // A glyph's pixel is set or not (a hole).
   glyphs: BUNDLED_ARTWORK.glyphs.map((glyph, code) =>
@@ -106,8 +123,15 @@ export const STAND_IN_ARTWORK = {
   splash: standIn('splash', BUNDLED_ARTWORK.splash),
   title: standIn('title', BUNDLED_ARTWORK.title),
   // About a quarter of a sprite shows what is behind it.
-  sprites: standIns('sprite', BUNDLED_ARTWORK.sprites, (colour) =>
-    colour % 4 === 0 ? TRANSPARENT : colour,
+  sprites: new Map(
+    [...BUNDLED_ARTWORK.sprites].map(([name, picture]) => [
+      name,
+      doubled(
+        standIn(`sprite/${name}`, halved(picture), (colour) =>
+          colour % 4 === 0 ? TRANSPARENT : colour,
+        ),
+      ),
+    ]),
   ),
   hud: standIns('hud', BUNDLED_ARTWORK.hud),
   panoramas: panoramaStandIns(),

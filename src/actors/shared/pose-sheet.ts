@@ -100,6 +100,9 @@ const FIGHTER_ROLES: Readonly<Partial<Record<ReactionRole, keyof FighterPoses>>>
 /** The highest hurt floor or ceiling a pose may state: heights count rows within the 256 of a page. */
 const MAX_HURT_ROWS = 255;
 
+/** The resolution of the shipped sprites (assets/graphics/sprites) against the original's: two pixels across and down for each. */
+const SHIPPED_ART_SCALE = 2;
+
 /** World units across one bitmap pixel of a picture at `artScale` 1. */
 const UNITS_PER_ART_PIXEL = 2;
 
@@ -192,7 +195,8 @@ export function poseSheet<const Name extends string>(
   options: PoseSheetOptions<NoInfer<Name>> = {},
 ): PoseSheet<Name> {
   const { pictures } = options;
-  const artScale = options.artScale ?? 1;
+  // The shipped sprites are drawn at twice the original's resolution; a family's own pictures state theirs.
+  const artScale = options.artScale ?? (pictures === undefined ? SHIPPED_ART_SCALE : 1);
 
   checkArtScale(folder, artScale);
 

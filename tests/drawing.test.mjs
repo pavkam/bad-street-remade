@@ -54,7 +54,14 @@ const sprite = { width: 2, height: 2, pixels: pixelsOf(1, 2, 0, 3) };
 const drawn = (place, size = { width: 4, height: 4 }) => {
   const picture = { ...size, pixels: new Uint32Array(size.width * size.height) };
 
-  drawSprite(picture, sprite, { left: 0, top: 0, mirrored: false, linesPerRow: 2, ...place });
+  drawSprite(picture, sprite, {
+    left: 0,
+    top: 0,
+    mirrored: false,
+    linesPerRow: 2,
+    artScale: 1,
+    ...place,
+  });
 
   return Array.from({ length: size.height }, (_, line) =>
     digitsOf(picture.pixels.subarray(line * size.width, (line + 1) * size.width)).join(''),

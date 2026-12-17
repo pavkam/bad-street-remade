@@ -190,6 +190,7 @@ export class SpriteLayer implements Layer {
       mirrored: slot.facing !== Facing.Right,
       linesPerRow:
         isSize(slot.standing, ActorSize.Prop) && !slot.doubledLines ? SINGLE_LINE : DOUBLED_LINE,
+      artScale: pose.artScale,
     });
   }
 }

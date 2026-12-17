@@ -73,6 +73,7 @@ test('a picture may draw with any of the 256 colours and the screen shows that c
     top: 0,
     mirrored: false,
     linesPerRow: 2,
+    artScale: 1,
   });
 
   const shown = picture.pixels.findIndex((pixel) => pixel !== 0);

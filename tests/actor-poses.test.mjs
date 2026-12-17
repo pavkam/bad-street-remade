@@ -67,6 +67,9 @@ test('every pose is one record whose image, number and geometry agree across the
  * in pixels and the height is twice its rows, except for the blank placeholders (a 1 x 1 bitmap
  * that draws nothing) and these six whose verified height is not twice their bitmap's.
  */
+/** The shipped sprites' resolution against the original's (their sheets' artScale). */
+const SHIPPED_ART_SCALE = 2;
+
 const VERIFIED_HEIGHT_EXCEPTIONS = new Map([
   ['Banana', 18],
   ['Winged', 14],
@@ -76,23 +79,24 @@ const VERIFIED_HEIGHT_EXCEPTIONS = new Map([
   ['Explosion', 22],
 ]);
 
-test('a pose draws its bitmap at the bitmap width and twice its rows, with the verified exceptions', () => {
+test("a pose draws its bitmap at its width and twice its rows (in the original's pixels), with the verified exceptions", () => {
   const sprites = inPoseOrder(loadRuntimeArtwork().sprites);
 
   for (const [global, pose] of flatPoses().entries()) {
     const bitmap = sprites[global];
     const where = `${pose.kind}.${pose.name}`;
 
-    if (bitmap.width === 1 && bitmap.height === 1 && pose.drawn.width === 0) {
+    // The shipped pictures have twice the original's pixels across and down.
+    const width = bitmap.width / SHIPPED_ART_SCALE;
+    const rows = bitmap.height / SHIPPED_ART_SCALE;
+
+    // A blank placeholder (one pixel of the original's, or a pose with no picture) draws nothing.
+    if (width <= 1 && rows <= 1 && pose.drawn.width === 0) {
       assert.equal(pose.drawn.height, 0, where);
       continue;
     }
 
-    assert.equal(pose.drawn.width, bitmap.width, where);
-    assert.equal(
-      pose.drawn.height,
-      VERIFIED_HEIGHT_EXCEPTIONS.get(pose.name) ?? bitmap.height * 2,
-      where,
-    );
+    assert.equal(pose.drawn.width, width, where);
+    assert.equal(pose.drawn.height, VERIFIED_HEIGHT_EXCEPTIONS.get(pose.name) ?? rows * 2, where);
   }
 });
