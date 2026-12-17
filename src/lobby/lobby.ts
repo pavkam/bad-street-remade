@@ -1,7 +1,7 @@
 import type { Game } from '../game.js';
 import { GameParameters } from '../parameters.js';
 import type { Bitmap } from '../rendering/drawing.js';
-import type { SessionMode } from '../game-session.js';
+import type { Session } from '../session/index.js';
 import { TitleMenu } from './menu.js';
 
 /** The splash picture stays up this many seconds, or until a key. */
@@ -29,22 +29,15 @@ export class Lobby {
     this.prepareFirstMenu();
   }
 
-  /** Shows the menu; gives what was chosen there: a game for one or two players, or the demo. */
-  async choose(): Promise<SessionMode> {
-    const { demo } = this.game;
-
+  /** Shows the menu; gives the session that was chosen there: a game for one or two players, or the demo. */
+  async choose(): Promise<Session> {
     this.game.response.clear();
     this.game.beginScreen();
     this.game.response.holdStreetEdge();
     this.game.hud.clock.resetFlash();
     this.game.audio.playMusic();
-    const choice = await this.menu.run();
 
-    if (choice.kind === 'demo') {
-      demo.begin();
-    }
-
-    return choice;
+    return this.menu.run();
   }
 
   /** Shows a picture for so many seconds, or until a key. */
@@ -68,7 +61,6 @@ export class Lobby {
     this.game.beginScreen();
     this.game.response.holdStreetEdge();
     this.game.hud.reset();
-    this.game.session.offerOpeningStreets();
-    this.game.startGame({ kind: 'players', count: 1 });
+    this.game.startSession(this.game.newGame(1));
   }
 }

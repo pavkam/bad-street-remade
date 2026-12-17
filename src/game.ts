@@ -5,7 +5,7 @@ import type { GameArtwork } from './rendering/artwork.js';
 import { Font, TextLayer } from './rendering/font.js';
 import { StreetScenery } from './rendering/panorama.js';
 import { type ActorFamily, FAMILIES, spritesWithPictures } from './actors/families.js';
-import { StageDirector, type Street } from './streets/street.js';
+import { StageDirector, type Street, streetById } from './streets/street.js';
 import { GameParameters } from './parameters.js';
 import { GameInput, GameKeyboard, LEAVE_KEY } from './keyboard.js';
 import { Cast } from './actors/cast.js';
@@ -25,8 +25,12 @@ import { Camera, SHAKE_ROWS } from './rendering/camera.js';
 import { HitResponse } from './actors/hit-response.js';
 import { Hud } from './hud/hud.js';
 import { SpriteLayer } from './rendering/sprites.js';
-import { DemoGameSession, GameSession, type SessionMode } from './game-session.js';
-import { Demo, DemoPlayer } from './lobby/demo.js';
+import type { Session, SessionOptions } from './session/index.js';
+import { DemoPlayer } from './session/demo-player.js';
+import { DemoSession } from './session/demo-session.js';
+import { OnePlayerSession } from './session/one-player-session.js';
+import { TwoPlayerSession } from './session/two-player-session.js';
+import { Demo } from './lobby/demo.js';
 import { HighScoreScreen, HighScoreTable } from './lobby/high-scores.js';
 import { firstStreet } from './streets/street-one.js';
 import { secondStreet } from './streets/street-two.js';
@@ -60,6 +64,9 @@ export const SHIPPED_STREETS: readonly Street[] = [
   ninthStreet,
   tenthStreet,
 ];
+
+/** The street a game starts on unless the menu says otherwise, and the one the demo plays. */
+const FIRST_STREET = 1;
 
 /** What a game is built from: its streets and its families of actors, its pictures and its random numbers. */
 export interface GameOptions {
@@ -104,8 +111,8 @@ export class Game {
   readonly screenText: TextLayer;
   /** The picture and its layers: the panel, the street, the text and the actors' sprites. */
   readonly screen: Screen;
-  /** The session the menu chose: a new one replaces it when the mode changes (see `playGame`). */
-  private current: GameSession;
+  /** The playthrough that is on, or the last one while the menu is up (see `startSession`). */
+  private current: Session;
   readonly purse: PurseBonus;
   readonly audio: ScorePlayer;
   readonly input: GameInput;
@@ -159,13 +166,14 @@ export class Game {
     this.input = new GameInput();
     this.demoPlayer = new DemoPlayer(this.randomInteger);
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
-    this.current = new DemoGameSession(this.sessionContext());
+    this.current = this.newDemo();
     this.purse = new PurseBonus(() => this.session.turn);
-    const session = (): GameSession => this.session;
+    const currentStreet = (): Street => this.street;
+    const session = (): Session => this.session;
 
     this.play = {
       get street() {
-        return session().street;
+        return currentStreet();
       },
       award: (points) => this.session.award(points),
     };
@@ -174,7 +182,7 @@ export class Game {
       get heldByPlayer() {
         return !session().isDemo;
       },
-      readButtons: () => (this.session.isDemo ? this.demoPlayer.readButtons() : this.input.poll()),
+      readButtons: () => this.session.readButtons() ?? this.input.poll(),
     };
     this.hud = new Hud(
       this.withSession({ slots, highScores: this.highScores }),
@@ -258,47 +266,54 @@ export class Game {
     return this.artwork;
   }
 
-  /** The session the menu chose. */
-  get session(): GameSession {
+  /** The playthrough that is on, or the last one while the menu is up. */
+  get session(): Session {
     return this.current;
   }
 
-  /** What a session needs of the game. */
-  private sessionContext(): { streets: readonly Street[]; audio: ScorePlayer } {
-    return { streets: this.streets, audio: this.audio };
+  /** The street being played. */
+  get street(): Street {
+    return streetById(this.streets, this.session.active.streetId);
+  }
+
+  /** A new game of so many players, who start on this street. */
+  newGame(players: 1 | 2, streetId = FIRST_STREET): Session {
+    const options = this.sessionOptions(streetId);
+
+    return players === 1 ? new OnePlayerSession(options) : new TwoPlayerSession(options);
+  }
+
+  /** A new demo. */
+  newDemo(): Session {
+    return new DemoSession(this.sessionOptions(FIRST_STREET), this.demoPlayer);
+  }
+
+  private sessionOptions(streetId: number): SessionOptions {
+    return {
+      rules: GameParameters.session,
+      streetId,
+      onExtraLife: () => {
+        this.audio.playExtraLife();
+      },
+    };
   }
 
   /**
-   * The context an object is built with, plus the session: read from the game each time, because the
-   * game replaces its session when the mode changes.
+   * The context an object is built with, plus the session: read from the game each time, because every
+   * playthrough has a session of its own.
    */
   private withSession<Context extends object>(
     context: Context,
-  ): Context & { readonly session: GameSession } {
+  ): Context & { readonly session: Session } {
     return Object.defineProperty(context, 'session', {
       get: () => this.current,
       enumerable: true,
-    }) as Context & { readonly session: GameSession };
+    }) as Context & { readonly session: Session };
   }
 
-  /** The title menu offers a game of so many players: the session becomes that one, with the same players and turn. */
-  playGame(count: 1 | 2): void {
-    this.useMode({ kind: 'players', count });
-  }
-
-  /** The game plays `mode`: its session takes over the players, the turn, the clock and the menu's progress. */
-  useMode(mode: SessionMode): void {
-    if (JSON.stringify(this.current.mode) === JSON.stringify(mode)) {
-      return;
-    }
-
-    this.current = GameSession.of(mode, this.sessionContext(), this.current);
-  }
-
-  /** A game or the demo begins: the players, the grannies' purses, then the panels that show them. */
-  startGame(mode: SessionMode): void {
-    this.useMode(mode);
-    this.current.startGame();
+  /** A game or the demo begins: its session, the grannies' purses, then the panels that show them. */
+  startSession(session: Session): void {
+    this.current = session;
     this.purse.reset();
     this.hud.showNewGame();
   }
@@ -455,7 +470,7 @@ export class Game {
     await this.lobby.open();
 
     for (;;) {
-      this.startGame(await this.lobby.choose());
+      this.startSession(await this.lobby.choose());
       await this.stagePlay.playStages();
     }
   }

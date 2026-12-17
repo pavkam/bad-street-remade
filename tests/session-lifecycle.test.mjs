@@ -117,10 +117,10 @@ for (const cause of ['countdown', 'death', 'key']) {
       }
 
       if (name === 'stage.frame.after' && ++frames === 5) {
-        assert.equal(session.mode.kind, 'demo');
+        assert.equal(session.isDemo, true);
 
         if (cause === 'countdown') {
-          game.demo.pollsLeft = 1;
+          session.pollsLeft = 1;
         }
 
         if (cause === 'death') {

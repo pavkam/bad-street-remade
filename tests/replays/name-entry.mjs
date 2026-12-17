@@ -3,7 +3,13 @@ import { rowsWithSpare } from '../adapters/spare-row.mjs';
 import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
 import { Game } from '../../dist/game.js';
 import { replayClock } from './clock.mjs';
-import { entryScoreOf, entryTimeoutOf, nameTilesOf, setScore } from '../adapters/session-probe.mjs';
+import {
+  entryScoreOf,
+  entryTimeoutOf,
+  nameTilesOf,
+  setScore,
+  useMode,
+} from '../adapters/session-probe.mjs';
 import { nameRecorder } from './name-record.mjs';
 import { packedFromPoints } from '../adapters/bcd-score.mjs';
 import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
@@ -134,7 +140,7 @@ export async function replayNameEntry(spec, random) {
           setScore(owner, packedFromPoints(spec.points));
 
           if (spec.players === 2) {
-            components.useMode({ kind: 'players', count: 2 });
+            useMode(components, 2);
             components.session.alternate.lives = 1;
           }
         } else if (

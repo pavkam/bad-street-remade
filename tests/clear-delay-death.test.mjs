@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { setScrollGate } from './adapters/engine-views.mjs';
-import { stageOutcomeOf } from './adapters/session-probe.mjs';
+import { stageOutcomeOf, startGame, startOnStreet } from './adapters/session-probe.mjs';
 import { Game } from '../dist/game.js';
 
 // The player is downed first; the last opponent goes while they fall, so the clear delay is running
@@ -83,10 +83,10 @@ for (const street of [5, 10]) {
 async function playerOneLosesALife(completion) {
   const game = new Game({ randomInteger: () => 0 });
 
-  game.startGame({ kind: 'players', count: 2 });
+  startGame(game, 2);
   const { session } = game;
 
-  session.selectStartingStage(3);
+  startOnStreet(session, 3);
   session.players.forEach((player) => {
     player.lives = 3;
   });

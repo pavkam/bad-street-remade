@@ -127,7 +127,6 @@ const characters = {
   Space: ' ',
 };
 
-/** What a script can do. Every action that takes time is a generator, used with yield*. */
 /** Sets the stage clock's seconds: a build from before 2026-12-17 kept them on a clock object of the session. */
 function setSecondsRemaining(session, seconds) {
   if (session.clock === undefined) {
@@ -137,6 +136,7 @@ function setSecondsRemaining(session, seconds) {
   }
 }
 
+/** What a script can do. Every action that takes time is a generator, used with yield*. */
 function makeHand(context) {
   const hand = {
     get game() {
@@ -504,7 +504,10 @@ function scripted() {
 
   const idleToDemo = function* (h) {
     h.step('menu idle');
-    yield* h.until(() => h.parts.session.isDemo, 'the demo');
+    // The finished demo stays the game's session while the menu is up, so wait for the next one's stage.
+    do {
+      yield* h.boundary('stage.setup');
+    } while (!h.parts.session.isDemo);
     h.step('demo');
   };
 
@@ -681,8 +684,11 @@ function scripted() {
   add(
     'the menu through every street it can offer and round again',
     opened(function* (h) {
-      // The highest street the menu remembers: a game raises it below eight only (player-state.ts).
-      h.parts.session.furthestStreetId = 7;
+      // The highest street the menu remembers: a game raises it below eight only (lobby/menu.ts). Older
+      // builds keep it in the session.
+      const { session, lobby } = h.parts;
+
+      ('furthestStreetId' in session ? session : lobby.menu).furthestStreetId = 7;
 
       for (let choice = 0; choice < 17; choice++) {
         h.step(`menu: street choice ${String(choice)}`);
@@ -907,7 +913,13 @@ function randomJourney(index) {
       yield* h.start();
       h.step('random keys');
       let mode = 'play';
-      let seen = h.parts.session.mode.kind;
+      // Older builds name the demo by the session's mode, newer ones say whether it is one.
+      const sessionKind = () => {
+        const { session } = h.parts;
+
+        return (session.isDemo ?? session.mode.kind === 'demo') ? 'demo' : 'players';
+      };
+      let seen = sessionKind();
 
       for (let action = 0; action < 34; action++) {
         const dice = random();
@@ -945,8 +957,8 @@ function randomJourney(index) {
 
         h.release(code);
 
-        if (h.parts.session.mode.kind !== seen) {
-          seen = h.parts.session.mode.kind;
+        if (sessionKind() !== seen) {
+          seen = sessionKind();
           h.step(`random keys, ${seen}`);
         }
       }

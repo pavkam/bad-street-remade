@@ -1,4 +1,5 @@
 // Shared by actor-actions and actor-transitions tests (no JSON fixture): drives one actor class natively and reads its entity record through recorded-entity.mjs.
+import { useMode } from './session-probe.mjs';
 import assert from 'node:assert/strict';
 import { Game } from '../../dist/game.js';
 import { SpawnPreset } from './recorded/kind-numbers.mjs';
@@ -9,7 +10,7 @@ export function actorFixture(preset, random) {
     randomInteger: random ?? ((limit) => (++randomCalls * 37) % limit),
   });
 
-  game.useMode({ kind: 'players', count: 1 });
+  useMode(game, 1);
   game.session.turn = 'first';
   game.session.active.streetId = 1;
   game.spawner.clearSlots();

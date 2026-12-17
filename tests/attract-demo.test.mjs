@@ -130,7 +130,7 @@ for (const cause of ['timeout', 'key', 'fire']) {
         onBoundary(name, current) {
           if (name === 'stage.frame.after') {
             frames++;
-            assert.equal(current.session.mode.kind, 'demo');
+            assert.equal(current.session.isDemo, true);
 
             if (frames === 14 && cause === 'key') {
               current.keyboard.press('KeyA', 'a');

@@ -64,6 +64,12 @@ of what it touches stays pinned.
   (`tests/adapters/recorded/recorded-menu.mjs`) gives a replay the original's two lines and keys, and
   everything else of the menu is compared as before. The game's own options are in `tests/live-text.test.mjs`,
   and `tests/browser-e2e/game.spec.mjs` uses them on the page.
+- **Every playthrough starts fresh** (Alex, 2026-12-17). The original had one set of player records and one
+  stage clock for as long as it ran, so its demo began with the lives, the turn and the clock the last game
+  left, and its menu kept them. A game and a demo now each have a session of their own (`src/session/`),
+  and the demo has no lives and nobody's turn. Nothing that is shown, heard or played reads the difference.
+  The recordings hold the original's values: `recordedSessionOf` (`tests/adapters/session-probe.mjs`)
+  remembers what the last game left for the replays of the menu and of a game, the demo and a new game.
 - **The pictures of the game** (Alex, 2026-12-16). The recordings decide how the game plays: state, random
   draws, clock and sound are compared, the pictures of play are not. The streets are being repainted, and
   the drawing does not copy the original's faults: a sprite is always drawn whole and where it stands, and
@@ -190,7 +196,7 @@ means behaviour changed, not that the fixture is stale.
 These rules look odd but are verified; each is a named rule in `src` and is pinned.
 
 - **Stage completion byte.** A street's end is one byte (250 while played, 25 down to 0 once the last
-  opponent is gone, the wrap past 0 ends it); `src/player-state.ts` is its only reader and
+  opponent is gone, the wrap past 0 ends it); `src/session/player.ts` is its only reader and
   keeps the pinned unreachable values (1, 0x80, 0xff) behaving as in the original.
 - **Player turn.** The turn passes between the two players on a lost life. The original numbered them 1 and
   2 and swapped them with an exclusive-or of 3, which also maps 0 (nobody's turn) to 3; nobody's turn never
@@ -200,7 +206,7 @@ These rules look odd but are verified; each is a named rule in `src` and is pinn
   the `Street` constructor refuses a street whose penalty leaves nothing.
 - **Time bonus and lives bar.** An extra life earned during a ones addition (with fewer than five lives)
   redraws the lives bar, restarts the rounds at the lives drawn and adds 5,000 points on top of the
-  tens addition, for both players (`GameSession.awardTimeBonus` in `src/game-session.ts`). The original gave
+  tens addition, for both players (`awardTimeBonus` in `src/session/session.ts`). The original gave
   player one that (the cell left of the bar, 0x50), and player two 7,300 and a stray glyph: see
   [Approved departures](#approved-departures-from-the-original). The cases are in
   `tests/pins/time-bonus/time-bonus-cases.mjs`; the ones that departed are in `time-bonus-departures.mjs`.
