@@ -1,6 +1,5 @@
 import { ActorSize } from './actor-size.js';
 import { Interruption } from './slots.js';
-import type { GameSound } from '../sounds/game-sound.js';
 import { type ActionSelection, Impact } from './action.js';
 import type { ActorFrame, ActorInteraction, ActorSequence } from './actor.js';
 import { EffectActor } from './effect.js';
@@ -11,17 +10,15 @@ import { ActorKind } from './kinds.js';
 import { step } from './shared/frames.js';
 import { poseSheet } from './shared/pose-sheet.js';
 
-/** What a straight projectile does: its picture and speed each update, what it hits and the sounds it makes. */
+/** What a straight projectile does: its picture and speed each update, and what it hits. */
 interface ProjectileMove {
   readonly flight: ActorFrame;
   readonly hit: ActorInteraction;
-  readonly hitSound?: GameSound;
-  readonly expirySound?: GameSound;
 }
 
 /**
  * A thing thrown straight ahead: it cannot be hit on its way, flies one step an update until its hit
- * lands (with the hit sound) or it leaves the screen (with the expiry sound), then goes. The
+ * lands or it leaves the screen, then goes. The
  * granny's purse and the invisible projectile are this; so is any projectile a family brings.
  */
 export abstract class ProjectileActor extends EffectActor {
@@ -36,18 +33,16 @@ export abstract class ProjectileActor extends EffectActor {
   }
 
   protected *flyUntilHit(move: ProjectileMove): ActorSequence {
-    this.leaveAtScreenEdge(() => this.expire(move));
+    this.leaveAtScreenEdge(() => this.expire());
 
     do {
       yield this.presentFrame(move.flight);
     } while (!this.strike(move.hit));
 
-    this.sound(move.hitSound);
     yield this.remove();
   }
 
-  private *expire(move: ProjectileMove): ActorSequence {
-    this.sound(move.expirySound);
+  private *expire(): ActorSequence {
     yield this.remove();
   }
 }

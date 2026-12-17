@@ -1,31 +1,35 @@
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { RECORDED_CUES, UNREACHABLE_CUES } from './recorded/cue-numbers.mjs';
+import {
+  nameOfSound,
+  nameSounds,
+  priorityOf,
+  RECORDED_CUES,
+  UNREACHABLE_CUES,
+} from './recorded/cue-numbers.mjs';
 
-// Tests play the 23 cues of the recordings by selector, whatever their strength, and read what the
+// Tests play the 23 cues of the recordings by selector, whatever their priority, and read what the
 // synthesizer has started and what each voice does; the game itself only asks (`SoundSystem`), so these
 // reach into its private parts.
 
 /** What the build in `root` plays for a recorded selector: its sound, nothing for 0 (silence). */
 export async function soundsOf(root) {
-  const sounds = await Promise.all(
-    RECORDED_CUES.map(async (name) => {
-      if (name === 'silence') {
-        return undefined;
-      }
+  const shipped = await import(pathToFileURL(resolve(root, 'dist/sounds/index.js')));
 
-      const url = UNREACHABLE_CUES.includes(name)
-        ? new URL(`../audio-cues/unreachable-cues/${name}.mjs`, import.meta.url)
-        : pathToFileURL(resolve(root, `dist/sounds/${name}.js`));
-      const exported = Object.values(await import(url)).find((sound) => sound.name === name);
+  nameSounds(shipped);
 
-      if (exported === undefined) {
-        throw new Error(`${url} has no sound named ${name}`);
-      }
-
-      return exported;
-    }),
+  const unreachable = await Promise.all(
+    UNREACHABLE_CUES.map(
+      (name) => import(new URL(`../audio-cues/unreachable-cues/${name}.mjs`, import.meta.url)),
+    ),
   );
+  const all = [shipped, ...unreachable].flatMap((exported) => Object.values(exported));
+  const sounds = RECORDED_CUES.map((name) => all.find((sound) => nameOfSound(sound) === name));
+  const missing = RECORDED_CUES.filter((name, cue) => name !== 'silence' && !sounds[cue]);
+
+  if (missing.length > 0) {
+    throw new Error(`${root} has no sound for ${missing.join(', ')}`);
+  }
 
   return (selector) => sounds[selector];
 }
@@ -33,6 +37,7 @@ export async function soundsOf(root) {
 /** Makes `sound` the one playing; `started` is the one whose voices count as started (nothing starts `sound` afresh). */
 export function startCue(audio, sound, ...started) {
   audio.selected = sound;
+  audio.priority = priorityOf(sound);
 
   if (started.length > 0) {
     [audio.started] = started;

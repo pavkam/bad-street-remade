@@ -14,19 +14,19 @@ import { CombatantActor } from 'badstr/actors/combatant.js';
 import { enemy } from 'badstr/actors/enemy.js';
 import { Impact } from 'badstr/actors/action.js';
 import { step } from 'badstr/actors/shared/frames.js';
-import type { GameSound } from 'badstr/sounds/game-sound.js';
-import { jump } from 'badstr/sounds/jump.js';
-import { notes } from 'badstr/sounds/notation.js';
+import { SoundPriority } from 'badstr/actors/sound-priority.js';
+import { Track } from 'badstr/audio/index.js';
 
 /** How close the player must come (world units) for the stomper to stomp. */
 const STOMP_REACH = 60;
 
-/** The stamp, as strong as a jump: it does not interrupt one and is not interrupted by one. */
-export const thud: GameSound = {
-  name: 'stomper-thud',
-  strength: jump.strength,
-  voices: [() => notes('C2/3 G1/9')],
-};
+/** The stamp: two low notes. */
+export const thud = new Track([
+  function* (composer) {
+    yield composer.C2(3);
+    yield composer.G1(9);
+  },
+]);
 
 export const stomper = enemy({
   name: 'stomper',
@@ -56,7 +56,8 @@ export const stomper = enemy({
 
       *stomp(): ActorSequence {
         yield this.presentFrame(step(poses.Stand, { hold: 6, stop: true }));
-        this.sound(thud);
+        // With the priority of a jump: it does not cut across one, nor one across it.
+        this.sound(thud, SoundPriority.jump, 'the stomper stamps');
         this.strike(hits.stomp);
         yield this.presentFrame(step(poses.Stomp, { hold: 8 }));
         yield this.refresh();
@@ -104,7 +105,7 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 
 It gives a street `stomper.cast` and a game `stomper.family(pictures)`.
 
-A sound of its own is a value beside it (`thud` above), which a move passes to `this.sound`: [The sounds of the game](../src/sounds/README.md) has the notation. A shipped one is imported from its file there ([`jump.ts`](../src/sounds/jump.ts)).
+A sound of its own is a value beside it (`thud` above), which a move passes to `this.sound`: [The sounds of the game](../src/sounds/README.md) says how one is written. The shipped ones are imported from [`index.ts`](../src/sounds/index.ts) there.
 
 ## Poses
 
@@ -127,7 +128,7 @@ A move is a generator. It shows one step after the other, and what it does betwe
 ```ts
 *stomp(): ActorSequence {
   yield this.presentFrame(step(poses.Stand, { hold: 6, stop: true }));
-  this.sound(thud);
+  this.sound(thud, SoundPriority.jump, 'the stomper stamps');
   this.strike(hits.stomp);
   yield this.presentFrame(step(poses.Stomp, { hold: 8 }));
   yield this.refresh();
@@ -250,7 +251,7 @@ _Act on others and on the world_
 - `broadcast(signal)`: send a signal to every other actor on screen.
 - `loseStamina(damage)`: take health from this actor, never below zero.
 - `award(points)`: add to the player's score.
-- `sound(sound)`: ask for a sound (`src/sounds/`, or your own); it is heard only if it is stronger (`strength`, from `Strength` in `src/sounds/game-sound.ts`) than the one playing, so an equal one does not interrupt.
+- `sound(sound, priority, reason)`: ask for a sound (`src/sounds/`, or your own). It is heard only over one of a lower `priority`, so an equal one does not interrupt; `SoundPriority` (`src/actors/sound-priority.ts`) has those of the game. The `reason` is a few words for whoever looks into what plays.
 - `changeSize(request)`: borrow another size (`{ size }`, with the place to try first as `prefer`), or give it back with `'previous'`; returns `false` when the street has no room for it.
 - `takePartner(other)`: record that this actor is linked to `other` (its attacker, spawner or last broadcaster, or the player). Every write of a link goes through it; the scalper overrides it to keep its encounter count, which the original holds in the same byte.
 - `setPlayerAttackerHeading()`: make the player react as if hit from this actor's side.

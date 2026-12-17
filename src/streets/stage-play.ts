@@ -2,7 +2,7 @@ import type { Street } from './street.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import type { FlowStep, Game } from '../game.js';
 import { ActorKind } from '../actors/kinds.js';
-import { knockdown } from '../sounds/knockdown.js';
+import { knockdown } from '../sounds/index.js';
 import { line, numberText, type ScreenLine } from '../rendering/font.js';
 import { STAGE_NUMBER_CELLS } from '../hud/player-panel.js';
 import { LEAVE_KEY } from '../keyboard.js';
@@ -115,7 +115,7 @@ export class StagePlay {
 
     this.game.hud.clock.release();
 
-    this.game.audio.stopEffect(knockdown);
+    this.game.audio.stop(knockdown);
 
     this.game.session.active.hold();
     this.game.boundary('stage.enter');
