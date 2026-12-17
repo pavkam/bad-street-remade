@@ -1,6 +1,6 @@
 // The keyboard at the title menu, played on the original's own key poll and on the game's (the tag's
 // tests/keyboard-original.test.mjs, with the original's answers recorded in tests/fixtures/keyboard.json by
-// tools/reference/record-keyboard.mjs). A step is ['press', key, character?], ['release', key] or ['poll'].
+// the dos-verification-v1 tag). A step is ['press', key, character?], ['release', key] or ['poll'].
 
 /** The scan codes of the keys the browser game accepts (the original's keyboard). */
 export const scanCodes = {

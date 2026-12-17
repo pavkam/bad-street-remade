@@ -6,6 +6,7 @@ import globals from 'globals';
 import jsdoc from 'eslint-plugin-jsdoc';
 import noAliasConstant from './tools/eslint-rules/no-alias-constant.mjs';
 import noMagicNumbers from './tools/eslint-rules/no-magic-numbers.mjs';
+import onePublicClass from './tools/eslint-rules/one-public-class.mjs';
 import yieldScriptSteps from './tools/eslint-rules/yield-script-steps.mjs';
 
 const maintainedFiles = [
@@ -76,6 +77,13 @@ export default tseslint.config(
       },
     },
     rules: { 'script/yield-steps': 'error', 'names/no-alias-constant': 'error' },
+  },
+  {
+    // What a component is made of shows in its file names. The two files are being split on their own.
+    files: ['src/**/*.ts', 'examples/**/*.ts'],
+    ignores: ['src/game.ts', 'src/testing.ts'],
+    plugins: { files: { rules: { 'one-public-class': onePublicClass } } },
+    rules: { 'files/one-public-class': 'error' },
   },
   {
     // A game draws every random number from the source it is given, in the order the original does, and

@@ -1,4 +1,4 @@
-import { PlayerSession } from './session.js';
+import { PlayerSession } from './player-session.js';
 
 /** A game of one player. */
 export class OnePlayerSession extends PlayerSession {

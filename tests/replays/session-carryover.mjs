@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
+import { BUNDLED_ARTWORK } from '../../dist/artwork/bundled-artwork.js';
 import { Game } from '../../dist/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { displayedDigitsOf, recordedSessionOf } from '../adapters/session-probe.mjs';
@@ -32,7 +32,7 @@ export async function playCarryover() {
   const trace = [];
 
   const game = new Game(
-    { artwork: ORIGINAL_ARTWORK },
+    { artwork: BUNDLED_ARTWORK },
     {
       randomInteger: () => 0,
       clock,

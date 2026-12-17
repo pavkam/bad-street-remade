@@ -143,28 +143,3 @@ export function withDuskNames(panoramas) {
     ...names.map(([shipped, name]) => [shipped, panoramas.get(name)]),
   ]);
 }
-
-/** The original's sprites (tests/assets/original-sprites), doubled as the game stores them, by pose name. */
-export const ORIGINAL_SPRITES = new URL('../assets/original-sprites/', import.meta.url);
-
-function originalSprites() {
-  return new Map(
-    readdirSync(ORIGINAL_SPRITES, { recursive: true })
-      .filter((file) => file.endsWith('.png'))
-      .map((file) => {
-        const { width, height, pixels, palette, transparent } = decodeIndexedPng(
-          readFileSync(new URL(file, ORIGINAL_SPRITES)),
-          file,
-        );
-
-        return [file.replace(/\.png$/, ''), bitmapOf(width, height, pixels, palette, transparent)];
-      }),
-  );
-}
-
-/** The shipped artwork with the original's streets and sprites: what the recordings were drawn with. */
-export const ORIGINAL_ARTWORK = {
-  ...BUNDLED_ARTWORK,
-  sprites: originalSprites(),
-  panoramas: withDuskNames(originalPanoramas()),
-};

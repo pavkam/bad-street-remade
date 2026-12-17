@@ -6,7 +6,7 @@ import test from 'node:test';
 import { Impact } from '../dist/combat/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { interactionsOf, rolesOf } from '../dist/units/cast.js';
-import { unitSpawns, UNIT_CLASSES } from './adapters/shipped.mjs';
+import { UNIT_CLASSES, unitSpawns } from './adapters/shipped.mjs';
 import { Fighter } from '../dist/units/enemies/fighter.js';
 import { startCast } from './adapters/play-stage.mjs';
 import { step } from '../dist/units/shared/frames.js';
