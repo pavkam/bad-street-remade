@@ -558,7 +558,7 @@ Writers traced:
 
 `compare-builds` leaves the member out of the impact list it draws from, so a build that still has it indexes the same list. The
 recorded numbering keeps the impact (`tests/adapters/recorded/event-numbers.mjs`), and the routine, with the roles it used and the
-poses they reached, lives on in `tests/adapters/recorded/held-guard.mjs` for the yield pins.
+poses they reached, lived on in `tests/adapters/recorded/held-guard.mjs` for the yield pins until they became the game's own baselines; it is gone with its two scenarios.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/actors/combat/locomotion.ts` (and the files above).
 
