@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
 import { Game } from '../dist/game.js';
-import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
 import { ActorKind } from '../dist/actors/kinds.js';
 import {
   kindNumber,
@@ -126,7 +125,7 @@ test('all spawn presets enter with their original position, facing, health and e
 
 test('speech and attack image labels retain their original frame correspondence', () => {
   assert.deepEqual(
-    inPoseOrder(BUNDLED_ARTWORK.sprites).slice(115, 118),
+    inPoseOrder(loadRuntimeArtwork().sprites).slice(115, 118),
     [
       'sprites/speech-bubble/exclamation',
       'sprites/speech-bubble/nice-dog',
@@ -134,7 +133,7 @@ test('speech and attack image labels retain their original frame correspondence'
     ].map(bitmapFile),
   );
   assert.deepEqual(
-    inPoseOrder(BUNDLED_ARTWORK.sprites).slice(101, 104),
+    inPoseOrder(loadRuntimeArtwork().sprites).slice(101, 104),
     [
       'sprites/gorilla-attack/arm-level',
       'sprites/gorilla-attack/arm-raised',
@@ -145,15 +144,18 @@ test('speech and attack image labels retain their original frame correspondence'
   assert.equal(localOf(ActorKind.MafiosoBlade, 'Diagonal'), 1);
   assert.equal(localOf(ActorKind.Bomb, 'Explosion'), 2);
   assert.deepEqual(
-    inPoseOrder(BUNDLED_ARTWORK.sprites)[107],
+    inPoseOrder(loadRuntimeArtwork().sprites)[107],
     bitmapFile('sprites/basketball/ball'),
   );
-  assert.deepEqual(inPoseOrder(BUNDLED_ARTWORK.sprites)[141], bitmapFile('sprites/bomb/explosion'));
+  assert.deepEqual(
+    inPoseOrder(loadRuntimeArtwork().sprites)[141],
+    bitmapFile('sprites/bomb/explosion'),
+  );
 });
 
 test('player filenames are local and all blank lifecycle images remain present', () => {
   assert.deepEqual(
-    inPoseOrder(BUNDLED_ARTWORK.sprites).slice(0, 33),
+    inPoseOrder(loadRuntimeArtwork().sprites).slice(0, 33),
     Object.values(actorPoses[ActorKind.Player].poses).map(({ image }) =>
       bitmapFile(`sprites/${image}`),
     ),
@@ -169,8 +171,8 @@ test('player filenames are local and all blank lifecycle images remain present',
     assert.deepEqual([...image.pixels], [0], `frame ${frame} blank`);
   }
 
-  assert.deepEqual(inPoseOrder(BUNDLED_ARTWORK.sprites)[122], bitmapFile('sprites/blank'));
-  assert.deepEqual(inPoseOrder(BUNDLED_ARTWORK.sprites)[134], bitmapFile('sprites/blank'));
+  assert.deepEqual(inPoseOrder(loadRuntimeArtwork().sprites)[122], bitmapFile('sprites/blank'));
+  assert.deepEqual(inPoseOrder(loadRuntimeArtwork().sprites)[134], bitmapFile('sprites/blank'));
 });
 
 test('all 142 named poses select their individual source image on the rendered frame', () => {
@@ -204,7 +206,7 @@ test('all 142 named poses select their individual source image on the rendered f
       assert.equal(actor.shownPose, shown, where);
       assert.equal(recordedFrame(actor.shownPose), frame, where);
       assert.deepEqual(
-        inPoseOrder(BUNDLED_ARTWORK.sprites)[frame],
+        inPoseOrder(loadRuntimeArtwork().sprites)[frame],
         bitmapFile(`sprites/${shown.image ?? 'blank'}`),
         where,
       );

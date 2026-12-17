@@ -35,10 +35,11 @@ export function bitmapFile(file) {
     return { width: 1, height: 1, pixels: Uint8Array.of(0), palette: LEGACY_SPRITE_PALETTE };
   }
 
-  const picture = decodeIndexedPng(
-    readFileSync(`assets/graphics/${file.replace(/\.png$/, '')}.png`),
-    file,
-  );
+  // The sprites the pins name are the original's (the game ships them repainted).
+  const path = file.startsWith('sprites/')
+    ? `tests/assets/original-sprites/${file.slice('sprites/'.length).replace(/\.png$/, '')}.png`
+    : `assets/graphics/${file.replace(/\.png$/, '')}.png`;
+  const picture = decodeIndexedPng(readFileSync(path), file);
 
   return file.startsWith('sprites/') ? legacySprite(picture) : picture;
 }
