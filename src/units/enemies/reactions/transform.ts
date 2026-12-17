@@ -1,11 +1,11 @@
-import { isLinkedAttackerIdle, isLinkedAttackOver } from '../action.js';
-import type { Actor, ActorSequence } from '../actor.js';
-import type { CombatantActor } from '../combatant.js';
-import { Facing } from '../facing.js';
-import { ActorSize, type Standing } from '../actor-size.js';
-import { sheet as playerSheet } from '../player/poses.js';
-import { fightCloudSheet } from '../shared/fight-cloud.js';
-import { step } from '../shared/frames.js';
+import { isLinkedAttackerIdle, isLinkedAttackOver } from '../../action.js';
+import type { Actor, ActorSequence } from '../../actor.js';
+import type { CombatantActor } from '../fighter.js';
+import { Facing } from '../../facing.js';
+import { ActorSize, type Standing } from '../../actor-size.js';
+import { sheet as playerSheet } from '../../player/poses.js';
+import { fightCloudSheet } from '../../shared/fight-cloud.js';
+import { step } from '../../shared/frames.js';
 import { type BlowPrice, payBlow } from './knockback.js';
 
 const { LimbLeft, LimbBelow, LimbRight, LimbTop } = fightCloudSheet.poses;

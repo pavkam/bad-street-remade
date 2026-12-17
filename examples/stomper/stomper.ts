@@ -1,7 +1,7 @@
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
 import type { ActorSequence } from 'badstr/units/actor.js';
-import { CombatantActor } from 'badstr/units/combatant.js';
+import { CombatantActor } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/enemy.js';
 import { Impact } from 'badstr/units/action.js';
 import { step } from 'badstr/units/shared/frames.js';

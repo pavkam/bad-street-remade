@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { variantNumber } from './adapters/recorded/recorded-variants.mjs';
-import { transformedHitReaction } from '../dist/units/combat/transform.js';
+import { transformedHitReaction } from '../dist/units/enemies/reactions/transform.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { HoldState } from '../dist/units/slots.js';
 

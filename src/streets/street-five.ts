@@ -1,10 +1,10 @@
-import { basketBaller } from '../units/basket-baller.js';
-import { bulldog } from '../units/bulldog.js';
-import { fatty } from '../units/fatty.js';
-import { granny } from '../units/granny.js';
-import { mafioso } from '../units/mafioso.js';
-import { motorcyclist } from '../units/motorcyclist.js';
-import { scalper } from '../units/scalper.js';
+import { basketBaller } from '../units/enemies/basket-baller.js';
+import { bulldog } from '../units/enemies/bulldog.js';
+import { fatty } from '../units/enemies/fatty.js';
+import { granny } from '../units/enemies/granny.js';
+import { mafioso } from '../units/enemies/mafioso.js';
+import { motorcyclist } from '../units/enemies/motorcyclist.js';
+import { scalper } from '../units/enemies/scalper.js';
 import { fromLeft, fromRight, repeatedFromRight, slowFromRight } from '../units/entry.js';
 import streetPicture from '../../assets/graphics/panoramas/street-5.png';
 import { Street } from './street.js';

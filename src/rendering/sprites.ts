@@ -12,8 +12,7 @@ import { INITIAL_POSE } from '../units/player/poses.js';
 import type { Pose } from '../units/shared/pose-sheet.js';
 import { worldCoordinate, wrapPage } from '../units/world.js';
 import type { ActorKind } from '../units/kinds.js';
-import type { Bitmap } from '../rendering/drawing.js';
-import { drawSprite } from './drawing.js';
+import { type Bitmap, drawSprite } from './drawing.js';
 import { type Layer, Screen, type View } from './screen.js';
 
 /** How far above the row it stands on a prop's anchor lies. */

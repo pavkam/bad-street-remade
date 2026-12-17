@@ -1,21 +1,21 @@
-import { ActorKind } from './kinds.js';
-import { ActorSize } from './actor-size.js';
-import { Facing } from './facing.js';
-import { Interruption } from './slots.js';
-import { mafiosoMiddleStrike } from '../sounds/mafioso-middle-strike.js';
-import { mafiosoOuterStrike } from '../sounds/mafioso-outer-strike.js';
-import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
-import type { ActorSequence, BehaviorFactory, Starts } from './actor.js';
-import { type BlowPrice, payBlow } from './combat/knockback.js';
-import { standardWalk } from './combat/locomotion.js';
-import { sheet as playerSheet } from './player/poses.js';
-import { CombatantActor } from './combatant.js';
-import { EffectActor } from './effect.js';
-import { companion, enemy } from './enemy.js';
-import { hit, InteractionId } from './interactions.js';
-import { Band, UNTOUCHABLE } from './shared/bodies.js';
-import { step } from './shared/frames.js';
-import { type Pose, poseSheet } from './shared/pose-sheet.js';
+import { mafiosoBlade } from '../projectiles/mafioso-blade.js';
+import { ActorKind } from '../kinds.js';
+import { ActorSize } from '../actor-size.js';
+import { Facing } from '../facing.js';
+import { Interruption } from '../slots.js';
+import { mafiosoMiddleStrike } from '../../sounds/mafioso-middle-strike.js';
+import { mafiosoOuterStrike } from '../../sounds/mafioso-outer-strike.js';
+import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
+import type { ActorSequence, BehaviorFactory, Starts } from '../actor.js';
+import { type BlowPrice, payBlow } from './reactions/knockback.js';
+import { standardWalk } from './walks.js';
+import { sheet as playerSheet } from '../player/poses.js';
+import { CombatantActor } from './fighter.js';
+import { enemy } from '../enemy.js';
+import { hit, InteractionId } from '../interactions.js';
+import { Band } from '../shared/bodies.js';
+import { step } from '../shared/frames.js';
+import { type Pose, poseSheet } from '../shared/pose-sheet.js';
 
 const sheet = poseSheet(
   'mafioso',
@@ -47,14 +47,6 @@ const sheet = poseSheet(
   { common: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing } } },
 );
 
-const bladeSheet = poseSheet('mafioso-blade', {
-  Horizontal: {
-    anchor: 24,
-    hurt: UNTOUCHABLE,
-    bottomInset: 32,
-  },
-  Diagonal: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 2 },
-});
 const { poses } = sheet;
 
 // His choices, in percent.
@@ -417,91 +409,6 @@ class MafiosoActor extends CombatantActor {
   }
 }
 
-const UPPER_CUT = { definition: InteractionId.BladeUpperCut, contactAhead: null } as const;
-const LOWER_CUT = { definition: InteractionId.BladeLowerCut, contactAhead: null } as const;
-
-/** How far back along the facing the blade jumps between the two halves of a crossing cut. */
-const CROSSING_SHIFT = -80;
-
-/** The blade of one strike. It is gone as soon as the mafioso does something else. */
-class MafiosoBladeActor extends EffectActor {
-  protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: () => this.doubleLinkedImpact(),
-    [SpawnBehavior.UpperImpact]: () => this.upperLinkedImpact(),
-    [SpawnBehavior.LowerImpact]: {
-      play: () => this.lowerLinkedImpact(),
-      policy: { allowsLinkedFollowup: false },
-    },
-    [SpawnBehavior.CrossingImpact]: () => this.crossingLinkedImpact(),
-  };
-
-  protected override *whenDead(): ActorSequence {
-    yield* this.crossingLinkedImpact();
-  }
-
-  /** The blade vanishes as soon as the swing that spawned it is no longer the owner's command. */
-  private beginLinkedImpact(): void {
-    this.react('always', () => !this.partnerCommandMatches(), {
-      create: () => this.finishCrossingImpact(),
-    });
-  }
-
-  protected *doubleLinkedImpact(): ActorSequence {
-    this.setInterruption(Interruption.ByNothing);
-    this.beginLinkedImpact();
-    yield* this.upperCut();
-    yield* this.lowerCut();
-    yield this.remove();
-  }
-
-  protected *upperLinkedImpact(): ActorSequence {
-    this.setInterruption(Interruption.ByNothing);
-    this.beginLinkedImpact();
-    yield* this.upperCut();
-    yield this.remove();
-  }
-
-  protected *lowerLinkedImpact(): ActorSequence {
-    this.setInterruption(Interruption.ByNothing);
-    this.beginLinkedImpact();
-    yield* this.lowerCut();
-    yield this.remove();
-  }
-
-  private *upperCut(): ActorSequence {
-    this.strike(UPPER_CUT);
-    yield this.presentFrame(step(bladeSheet.poses.Horizontal));
-    yield this.presentFrame(step(bladeSheet.poses.Horizontal));
-  }
-
-  private *lowerCut(): ActorSequence {
-    this.strike(LOWER_CUT);
-    yield this.presentFrame(step(bladeSheet.poses.Diagonal));
-    yield this.presentFrame(step(bladeSheet.poses.Diagonal));
-  }
-
-  /** Cuts across the player, jumps back, turns round and cuts again. */
-  protected *crossingLinkedImpact(): ActorSequence {
-    this.setInterruption(Interruption.ByNothing);
-    this.beginLinkedImpact();
-    this.strike(UPPER_CUT);
-    yield this.presentFrame(step(bladeSheet.poses.Horizontal));
-    this.strike(LOWER_CUT);
-    yield this.presentFrame(step(bladeSheet.poses.Diagonal));
-    this.nudge(CROSSING_SHIFT);
-    this.face('reverse');
-    this.strike(LOWER_CUT);
-    yield this.presentFrame(step(bladeSheet.poses.Diagonal));
-    this.strike(UPPER_CUT);
-    yield this.presentFrame(step(bladeSheet.poses.Horizontal));
-    yield this.remove();
-  }
-
-  protected *finishCrossingImpact(): ActorSequence {
-    yield this.remove();
-  }
-}
-
 /** The mafioso: it walks at the player and strikes with a knife, whose blade is a kind of its own. */
 export const mafioso = enemy({
   name: ActorKind.Mafioso,
@@ -513,18 +420,6 @@ export const mafioso = enemy({
     left: { health: 4, timeoutFrames: 480 },
   },
   hits: {
-    [InteractionId.BladeUpperCut]: hit(Impact.Combination, {
-      height: 40,
-      near: -20,
-      far: 30,
-      damage: 1,
-    }),
-    [InteractionId.BladeLowerCut]: hit(Impact.Combination, {
-      height: 32,
-      near: -20,
-      far: 30,
-      damage: 2,
-    }),
     [InteractionId.OuterStrike]: hit(Impact.Combination, {
       height: 86,
       near: 30,
@@ -533,13 +428,7 @@ export const mafioso = enemy({
     }),
   },
   companions: [
-    companion({
-      name: ActorKind.MafiosoBlade,
-      size: ActorSize.Prop,
-      poses: bladeSheet,
-      health: 3,
-      actor: () => MafiosoBladeActor,
-    }),
+    mafiosoBlade,
   ],
   actor: () => MafiosoActor,
 });

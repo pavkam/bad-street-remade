@@ -1,38 +1,17 @@
-import { standardExit, timedRemoval } from './combat/locomotion.js';
-import { heldStrike } from '../sounds/held-strike.js';
-import { transformedHitReaction } from './combat/transform.js';
-import { heldComboReaction, heldLiftReaction } from './combat/lift.js';
-import { heldStrikeReaction } from './combat/held-strike.js';
-import {
-  airborneHitReaction,
-  forwardHitReaction,
-  linkedHitReaction,
-  linkedKnockback,
-  lowHitReaction,
-  smallHitReaction,
-  stoppedHitReaction,
-  upperHitReaction,
-} from './combat/knockback.js';
-import type { ShiftedFrame } from './shared/frames.js';
-import { PAGE_WIDTH, wrapPage, wrapStep } from './world.js';
-import {
-  type ActionPolicy,
-  type ActionSelection,
-  Impact,
-  isLinkedAttackInProgress,
-  sameIdentity,
-} from './action.js';
-import { type HoldState, Interruption, partnerOf } from './slots.js';
-import type { Pose } from './shared/pose-sheet.js';
-import { BoundaryMode, Facing } from './facing.js';
-import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from './landmarks.js';
-import {
-  Actor,
-  type ActorInteraction,
-  type ActorSequence,
-  type BehaviorFactory,
-  isDepleted,
-} from './actor.js';
+import { standardExit, timedRemoval } from './walks.js';
+import { heldStrike } from '../../sounds/held-strike.js';
+import { transformedHitReaction } from './reactions/transform.js';
+import { heldComboReaction, heldLiftReaction } from './reactions/lift.js';
+import { heldStrikeReaction } from './reactions/held-strike.js';
+import { airborneHitReaction, forwardHitReaction, linkedHitReaction, linkedKnockback, lowHitReaction, smallHitReaction, stoppedHitReaction, upperHitReaction } from './reactions/knockback.js';
+import type { ShiftedFrame } from '../shared/frames.js';
+import { PAGE_WIDTH, wrapPage, wrapStep } from '../world.js';
+import { type ActionPolicy, type ActionSelection, Impact, isLinkedAttackInProgress, sameIdentity } from '../action.js';
+import { type HoldState, Interruption, partnerOf } from '../slots.js';
+import type { Pose } from '../shared/pose-sheet.js';
+import { BoundaryMode, Facing } from '../facing.js';
+import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../landmarks.js';
+import { Actor, type ActorInteraction, type ActorSequence, type BehaviorFactory, isDepleted } from '../actor.js';
 
 /** World units added to a stage's enemy reach to decide whether the player is within marginal reach. */
 const REACH_MARGIN_UNITS = 16;

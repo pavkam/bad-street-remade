@@ -1,4 +1,3 @@
-import { recovery } from '../sounds/recovery.js';
 import { InteractionId } from './interactions.js';
 import { step } from './shared/frames.js';
 import { partnerOf } from './slots.js';

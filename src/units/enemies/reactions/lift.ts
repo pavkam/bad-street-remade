@@ -1,9 +1,9 @@
-import { ActorSize } from '../actor-size.js';
-import { Interruption } from '../slots.js';
-import type { ActorSequence } from '../actor.js';
-import type { CombatantActor } from '../combatant.js';
-import { sheet as playerSheet } from '../player/poses.js';
-import { step } from '../shared/frames.js';
+import { ActorSize } from '../../actor-size.js';
+import { Interruption } from '../../slots.js';
+import type { ActorSequence } from '../../actor.js';
+import type { CombatantActor } from '../fighter.js';
+import { sheet as playerSheet } from '../../player/poses.js';
+import { step } from '../../shared/frames.js';
 import { holdUntilLetGo } from './held-strike.js';
 import { type BlowPrice, payBlow } from './knockback.js';
 import { struggleFree } from './transform.js';

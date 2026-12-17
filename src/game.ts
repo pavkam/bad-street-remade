@@ -13,7 +13,7 @@ import { checkDrawable, checkFamilies } from './units/family-checks.js';
 import { ActorRoster, ActorScheduler } from './units/roster.js';
 import type { ActorContext, ActorPlay } from './units/context.js';
 import type { Controls } from './units/controls.js';
-import { PurseBonus } from './units/granny.js';
+import { PurseBonus } from './units/enemies/granny.js';
 import type { SoundOutput, SoundSystem } from './audio/index.js';
 import { Synthesizer } from './audio/synthesizer.js';
 import { extraLife } from './sounds/extra-life.js';

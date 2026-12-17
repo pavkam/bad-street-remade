@@ -1,8 +1,8 @@
-import { fatty } from '../units/fatty.js';
-import { gorilla } from '../units/gorilla.js';
-import { granny } from '../units/granny.js';
-import { mafioso } from '../units/mafioso.js';
-import { scalper } from '../units/scalper.js';
+import { fatty } from '../units/enemies/fatty.js';
+import { gorilla } from '../units/enemies/gorilla.js';
+import { granny } from '../units/enemies/granny.js';
+import { mafioso } from '../units/enemies/mafioso.js';
+import { scalper } from '../units/enemies/scalper.js';
 import { fromLeft, fromRight, marginFromRight, patrolling, slowFromRight } from '../units/entry.js';
 import streetPicture from '../../assets/graphics/panoramas/street-7.png';
 import { Street } from './street.js';

@@ -1,15 +1,15 @@
-import { ActorSize } from './actor-size.js';
-import { STREET_ROW } from './landmarks.js';
-import { Interruption } from './slots.js';
-import { SpawnBehavior } from './action.js';
-import type { ActorFrame, ActorSequence, Starts } from './actor.js';
-import { EffectActor } from './effect.js';
-import { enemy } from './enemy.js';
-import { ENTER_AT_OWNER } from './entry.js';
-import { ActorKind } from './kinds.js';
-import { UNTOUCHABLE } from './shared/bodies.js';
-import { step } from './shared/frames.js';
-import { poseSheet } from './shared/pose-sheet.js';
+import { ActorSize } from '../actor-size.js';
+import { STREET_ROW } from '../landmarks.js';
+import { Interruption } from '../slots.js';
+import { SpawnBehavior } from '../action.js';
+import type { ActorFrame, ActorSequence, Starts } from '../actor.js';
+import { EffectActor } from '../effect.js';
+import { enemy } from '../enemy.js';
+import { ENTER_AT_OWNER } from '../entry.js';
+import { ActorKind } from '../kinds.js';
+import { UNTOUCHABLE } from '../shared/bodies.js';
+import { step } from '../shared/frames.js';
+import { poseSheet } from '../shared/pose-sheet.js';
 
 const sheet = poseSheet(
   'speech-bubble',

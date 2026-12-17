@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { Impact, SpawnBehavior } from '../dist/units/action.js';
-import { CombatantActor } from '../dist/units/combatant.js';
-import { ProjectileActor } from '../dist/units/projectile.js';
+import { CombatantActor } from '../dist/units/enemies/fighter.js';
+import { ProjectileActor } from '../dist/units/projectiles/projectile.js';
 import { Street } from '../dist/streets/street.js';
 import {
   actorPoses,

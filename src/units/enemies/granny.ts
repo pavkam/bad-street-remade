@@ -1,18 +1,17 @@
-import { ActorKind } from './kinds.js';
-import { ActorSize } from './actor-size.js';
-import { Interruption } from './slots.js';
-import { grannyProjectile } from '../sounds/granny-projectile.js';
-import { grannyTurn } from '../sounds/granny-turn.js';
-import { type ActionSelection, SpawnBehavior } from './action.js';
-import type { ActorFrame, ActorSequence, Starts } from './actor.js';
-import { fourFrameExit } from './combat/locomotion.js';
-import { CombatantActor } from './combatant.js';
-import { companion, enemy } from './enemy.js';
-import { ProjectileActor, STRAIGHT_THROW } from './projectile.js';
-import { requiredAt } from '../utils.js';
-import { UNTOUCHABLE } from './shared/bodies.js';
-import { step } from './shared/frames.js';
-import { poseSheet } from './shared/pose-sheet.js';
+import { grannyPurse } from '../projectiles/granny-purse.js';
+import { ActorKind } from '../kinds.js';
+import { ActorSize } from '../actor-size.js';
+import { Interruption } from '../slots.js';
+import { grannyProjectile } from '../../sounds/granny-projectile.js';
+import { grannyTurn } from '../../sounds/granny-turn.js';
+import { SpawnBehavior } from '../action.js';
+import type { ActorFrame, ActorSequence, Starts } from '../actor.js';
+import { fourFrameExit } from './walks.js';
+import { CombatantActor } from './fighter.js';
+import { enemy } from '../enemy.js';
+import { requiredAt } from '../../utils.js';
+import { step } from '../shared/frames.js';
+import { poseSheet } from '../shared/pose-sheet.js';
 
 const sheet = poseSheet(
   'granny',
@@ -57,26 +56,6 @@ const sheet = poseSheet(
   { common: { anchor: 48 } },
 );
 
-const purseSheet = poseSheet(
-  'granny-purse',
-  {
-    Purse: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 16 },
-    // The original reached these two pictures by the karate hands' pose numbers (verified by the pins).
-    BlastDiagonal: {
-      anchor: 24,
-      hurt: UNTOUCHABLE,
-      bottomInset: 14,
-      picture: 'karate-hands/diagonal',
-    },
-    BlastHorizontal: {
-      anchor: 24,
-      hurt: UNTOUCHABLE,
-      bottomInset: 4,
-      picture: 'karate-hands/horizontal',
-    },
-  },
-  { thrownFirst: 'Purse' },
-);
 const { poses } = sheet;
 
 /** Laps she patrols, in all. */
@@ -282,13 +261,6 @@ class GrannyActor extends CombatantActor {
   }
 }
 
-/** The purse a granny throws: it flies straight until it hits the player or leaves the screen. */
-class GrannyPurseActor extends ProjectileActor {
-  override initialBehavior(): ActionSelection {
-    return this.flyFromStart(STRAIGHT_THROW);
-  }
-}
-
 /**
  * The chance, in percent, that a granny leaves the patrol, turns and throws her purse each time
  * she looks, by the player's bonus counter divided by four (the counter grows as the player hits
@@ -400,13 +372,7 @@ export const granny = enemy({
     left: { health: 3, timeoutFrames: 320 },
   },
   companions: [
-    companion({
-      name: ActorKind.GrannyPurse,
-      size: ActorSize.Prop,
-      poses: purseSheet,
-      health: 3,
-      actor: () => GrannyPurseActor,
-    }),
+    grannyPurse,
   ],
   actor: () => GrannyActor,
 });

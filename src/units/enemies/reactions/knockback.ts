@@ -1,10 +1,10 @@
-import { ActorSize } from '../actor-size.js';
-import { knockback } from '../../sounds/knockback.js';
-import { lowHit } from '../../sounds/low-hit.js';
-import type { ActorSequence } from '../actor.js';
-import type { CombatantActor } from '../combatant.js';
-import { sheet as playerSheet } from '../player/poses.js';
-import { step } from '../shared/frames.js';
+import { ActorSize } from '../../actor-size.js';
+import { knockback } from '../../../sounds/knockback.js';
+import { lowHit } from '../../../sounds/low-hit.js';
+import type { ActorSequence } from '../../actor.js';
+import type { CombatantActor } from '../fighter.js';
+import { sheet as playerSheet } from '../../player/poses.js';
+import { step } from '../../shared/frames.js';
 
 // What a blow does to a fighter that stays on its feet or is knocked away. The steps name parts of a sheet,
 // which every fighter has; a victim lines up with the player's own poses.

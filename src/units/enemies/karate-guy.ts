@@ -1,15 +1,15 @@
-import { ActorKind } from './kinds.js';
-import { ActorSize } from './actor-size.js';
-import { Interruption, partnerOf } from './slots.js';
-import { Impact, SpawnBehavior } from './action.js';
-import type { ActorSequence, Starts } from './actor.js';
-import { CombatantActor } from './combatant.js';
-import { EffectActor } from './effect.js';
-import { companion, enemy } from './enemy.js';
-import { hit, InteractionId } from './interactions.js';
-import { Band, body, Span, UNTOUCHABLE } from './shared/bodies.js';
-import { step } from './shared/frames.js';
-import { type Pose, poseSheet } from './shared/pose-sheet.js';
+import { karateHands } from '../projectiles/karate-hands.js';
+import { ActorKind } from '../kinds.js';
+import { ActorSize } from '../actor-size.js';
+import { Interruption, partnerOf } from '../slots.js';
+import { Impact, SpawnBehavior } from '../action.js';
+import type { ActorSequence, Starts } from '../actor.js';
+import { CombatantActor } from './fighter.js';
+import { enemy } from '../enemy.js';
+import { hit, InteractionId } from '../interactions.js';
+import { Band, body, Span } from '../shared/bodies.js';
+import { step } from '../shared/frames.js';
+import { type Pose, poseSheet } from '../shared/pose-sheet.js';
 
 const sheet = poseSheet(
   'karate-guy',
@@ -40,18 +40,6 @@ const sheet = poseSheet(
   { common: { anchor: 48, hurt: body(Span.broad, Band.low) } },
 );
 
-const handsSheet = poseSheet('karate-hands', {
-  Diagonal: {
-    anchor: 24,
-    hurt: UNTOUCHABLE,
-    bottomInset: 14,
-  },
-  Horizontal: {
-    anchor: 24,
-    hurt: UNTOUCHABLE,
-    bottomInset: 4,
-  },
-});
 const { poses } = sheet;
 
 /** How often, in percent, he keeps rolling at the player instead of firing his hands. */
@@ -208,40 +196,6 @@ class KarateGuyActor extends CombatantActor {
   }
 }
 
-/** The blast of his hands: it strikes twice where it stands, and is gone when he does something else. */
-class KarateHandsActor extends EffectActor {
-  protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: () => this.firstLinkedImpact(),
-    [SpawnBehavior.SecondaryImpact]: () => this.secondLinkedImpact(),
-  };
-
-  protected *firstLinkedImpact(): ActorSequence {
-    yield* this.blast(handsSheet.poses.Diagonal, InteractionId.DiagonalBlast);
-  }
-
-  protected *secondLinkedImpact(): ActorSequence {
-    yield* this.blast(handsSheet.poses.Horizontal, InteractionId.HorizontalBlast);
-  }
-
-  private *blast(pose: Pose, definition: InteractionId): ActorSequence {
-    const hands = { definition, contactAhead: null };
-
-    this.setInterruption(Interruption.ByNothing);
-    this.react('always', () => !this.partnerCommandMatches(), {
-      create: () => this.finishLinkedImpact(),
-    });
-    yield this.presentFrame(step(pose));
-    this.strike(hands);
-    yield this.presentFrame(step(pose));
-    this.strike(hands);
-    yield this.remove();
-  }
-
-  protected *finishLinkedImpact(): ActorSequence {
-    yield this.remove();
-  }
-}
-
 /** The karate guy rolls in from the right edge. */
 export const karateGuy = enemy({
   name: ActorKind.KarateGuy,
@@ -250,27 +204,9 @@ export const karateGuy = enemy({
   enters: { right: { health: 4, timeoutFrames: 1280 } },
   hits: {
     [InteractionId.Roll]: hit(Impact.Lift, { height: 30, near: 10, far: 40, damage: 2 }),
-    [InteractionId.DiagonalBlast]: hit(Impact.Combination, {
-      height: 32,
-      near: 0,
-      far: 32,
-      damage: 2,
-    }),
-    [InteractionId.HorizontalBlast]: hit(Impact.Combination, {
-      height: 32,
-      near: 0,
-      far: 32,
-      damage: 1,
-    }),
   },
   companions: [
-    companion({
-      name: ActorKind.KarateHands,
-      size: ActorSize.Prop,
-      poses: handsSheet,
-      health: 3,
-      actor: () => KarateHandsActor,
-    }),
+    karateHands,
   ],
   actor: () => KarateGuyActor,
 });

@@ -1,5 +1,5 @@
 import type { ActorSequence } from '../actor.js';
-import type { CombatantActor } from '../combatant.js';
+import type { CombatantActor } from './fighter.js';
 import { step } from '../shared/frames.js';
 import { Interruption } from '../slots.js';
 

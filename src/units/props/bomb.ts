@@ -1,14 +1,14 @@
-import { type ActionSelection, ActorSignal, Impact } from './action.js';
-import { ActorSize } from './actor-size.js';
-import { Interruption } from './slots.js';
-import { fuseImpact } from '../sounds/fuse-impact.js';
-import type { ActorSequence } from './actor.js';
-import { EffectActor } from './effect.js';
-import { enemy } from './enemy.js';
-import { ENTER_AT_OWNER } from './entry.js';
-import { ActorKind } from './kinds.js';
-import { hop, motionOptions, step } from './shared/frames.js';
-import { poseSheet } from './shared/pose-sheet.js';
+import { type ActionSelection, ActorSignal, Impact } from '../action.js';
+import { ActorSize } from '../actor-size.js';
+import { Interruption } from '../slots.js';
+import { fuseImpact } from '../../sounds/fuse-impact.js';
+import type { ActorSequence } from '../actor.js';
+import { EffectActor } from '../effect.js';
+import { enemy } from '../enemy.js';
+import { ENTER_AT_OWNER } from '../entry.js';
+import { ActorKind } from '../kinds.js';
+import { hop, motionOptions, step } from '../shared/frames.js';
+import { poseSheet } from '../shared/pose-sheet.js';
 
 const sheet = poseSheet('bomb', {
   FuseFirst: {

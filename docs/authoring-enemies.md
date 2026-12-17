@@ -1,6 +1,6 @@
 # Authoring an enemy
 
-An enemy is one file: an `enemy({ ... })` that names its pictures, what it can take and its hits, a class with its moves, and the sounds it makes. The shipped enemies are written the same way ([`bulldog.ts`](../src/units/bulldog.ts) is a short one).
+An enemy is one file: an `enemy({ ... })` that names its pictures, what it can take and its hits, a class with its moves, and the sounds it makes. The shipped enemies are written the same way ([`bulldog.ts`](../src/units/enemies/bulldog.ts) is a short one).
 
 ## A whole enemy
 
@@ -10,7 +10,7 @@ This is [`examples/stomper/stomper.ts`](../examples/stomper/stomper.ts). It walk
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
 import type { ActorSequence } from 'badstr/units/actor.js';
-import { CombatantActor } from 'badstr/units/combatant.js';
+import { CombatantActor } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/enemy.js';
 import { Impact } from 'badstr/units/action.js';
 import { step } from 'badstr/units/shared/frames.js';
@@ -197,7 +197,7 @@ An enemy answers these by itself, and loses its health inside the reaction. To a
 
 ## Throwing something
 
-A thrown thing is a `companion({ name, size: ActorSize.Prop, health, poses, hits, actor })` listed in `companions`. If it flies straight ahead, its class extends `ProjectileActor` and plays `flyUntilHit`; if it flies another way, it extends `EffectActor` and writes its own loop (the basketball, [`basket-baller.ts`](../src/units/basket-baller.ts)). The enemy throws it with:
+A thrown thing is a `companion({ name, size: ActorSize.Prop, health, poses, hits, actor })` listed in `companions`. If it flies straight ahead, its class extends `ProjectileActor` and plays `flyUntilHit`; if it flies another way, it extends `EffectActor` and writes its own loop (the basketball, [`basket-baller.ts`](../src/units/enemies/basket-baller.ts)). The enemy throws it with:
 
 ```ts
 this.launch({
@@ -282,7 +282,7 @@ _End the action_
 - `remove()`: leave the street; yields a signal.
 - `setAsideAction()`: keep the current action, so that `resume()` can carry on with it.
 
-`CombatantActor` (`src/units/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignPartnerAnchor(pose)`, `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `isBeyondEntryLimit()`, `commandUnchanged()`, `partnerActionActive()` and `endHeldStrikeSound()`. `EffectActor` (`src/units/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyPartnerMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
+`CombatantActor` (`src/units/enemies/fighter.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignPartnerAnchor(pose)`, `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `isBeyondEntryLimit()`, `commandUnchanged()`, `partnerActionActive()` and `endHeldStrikeSound()`. `EffectActor` (`src/units/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyPartnerMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
 
 Two flags tell the player's moves what they hold, both false unless the class says otherwise: `tooHeavyToLift` (the player strains and collapses) and `answersHoldWithBubble` (a speech bubble appears).
 
