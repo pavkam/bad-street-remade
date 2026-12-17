@@ -3,7 +3,7 @@ import { ActorSize, isSize } from '../actors/actor-size.js';
 import type { ActorSpawner } from '../actors/spawner.js';
 import { ActorKind } from '../actors/kinds.js';
 import type { Slots } from '../actors/slots.js';
-import type { PlayerSession } from '../player-state.js';
+import type { GameSession } from '../game-session.js';
 import type { StreetCamera } from './street-camera.js';
 import type { Cast } from '../actors/cast.js';
 import { type ActorSpawn, castEntry, type EnemyCast, type EntrySide } from '../actors/entry.js';
@@ -85,7 +85,7 @@ export interface EncounterContext {
   readonly camera: Pick<StreetCamera, 'hasPassedColumn'>;
   readonly slots: Pick<Slots, 'lowestFreeWithRoom' | 'hasAnyOf' | 'enemies' | 'items'>;
   readonly spawner: Pick<ActorSpawner, 'spawn'>;
-  readonly session: Pick<PlayerSession, 'active'>;
+  readonly session: Pick<GameSession, 'active'>;
   readonly spawns: Cast['spawns'];
 }
 

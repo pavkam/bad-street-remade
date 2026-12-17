@@ -1,7 +1,12 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
 import './recorded/prop-doubled-lines.mjs';
 import { fontTiles } from '../../dist/rendering/font.js';
-import { PlayerSession } from '../../dist/player-state.js';
+import {
+  DemoGameSession,
+  GameSession,
+  OnePlayerGameSession,
+  TwoPlayerGameSession,
+} from '../../dist/game-session.js';
 import { StagePlay } from '../../dist/streets/stage-play.js';
 import { GameInput } from '../../dist/keyboard.js';
 import { buttonsOf, maskOf } from './buttons.mjs';
@@ -150,7 +155,7 @@ export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
 
 // The stage clock's cells under the names the pins and tests use; the clock object holds them. The recordings
 // count to the next second in updates, 50 a second and three a frame; the game counts the 17 frames.
-Object.defineProperties(PlayerSession.prototype, {
+Object.defineProperties(GameSession.prototype, {
   stageSecondsRemaining: {
     configurable: true,
     get() {
@@ -218,17 +223,20 @@ export function stageOutcomeOf(components, services) {
     });
 }
 
-// The number of players as the pins and tests set and read it: 0 is the demo. The game keeps one form,
-// the session's mode (#1038); this accessor is the translation.
-Object.defineProperty(PlayerSession.prototype, 'playerCount', {
+// The number of players as the pins and tests read it: 0 is the demo. The game keeps one form, the
+// session's mode (#1038); this accessor is the translation. A test sets it with `game.useMode(modeOfCount(n))`,
+// which gives the game the session of that mode.
+Object.defineProperty(GameSession.prototype, 'playerCount', {
   configurable: true,
   get() {
     return this.mode.kind === 'demo' ? 0 : this.mode.count;
   },
-  set(count) {
-    this.mode = count === 0 ? { kind: 'demo' } : { kind: 'players', count };
-  },
 });
+
+/** The session mode that stands for a number of players: 0 is the demo. */
+export function modeOfCount(count) {
+  return count === 0 ? { kind: 'demo' } : { kind: 'players', count };
+}
 
 // Whose turn it is as the recordings number it: 0 nobody, 1 and 2 the players. The game names them.
 const TURNS = [undefined, 'first', 'second'];
@@ -236,7 +244,7 @@ const TURNS = [undefined, 'first', 'second'];
 export const turnOfOrdinal = (ordinal) => TURNS[ordinal];
 export const ordinalOfTurn = (turn) => TURNS.indexOf(turn);
 
-Object.defineProperty(PlayerSession.prototype, 'activePlayerOrdinal', {
+Object.defineProperty(GameSession.prototype, 'activePlayerOrdinal', {
   configurable: true,
   get() {
     return ordinalOfTurn(this.turn);
@@ -270,9 +278,9 @@ export function menuDeviceMarkerOf(menu) {
 // original's results; for the states a game can reach, tests/passed-stage.test.mjs shows the two agree.
 const passedDigits = new WeakMap();
 const passedRecords = new WeakMap();
-const { advanceStageState, switchPlayerState, startGame } = PlayerSession.prototype;
+const { advanceStageState } = GameSession.prototype;
 
-PlayerSession.prototype.advanceStageState = function advanceAndRememberDigit() {
+GameSession.prototype.advanceStageState = function advanceAndRememberDigit() {
   const player = this.active;
   const digit = player.stageNumber % 10;
   const result = advanceStageState.call(this);
@@ -283,30 +291,35 @@ PlayerSession.prototype.advanceStageState = function advanceAndRememberDigit() {
   return result;
 };
 
-PlayerSession.prototype.switchPlayerState = function switchAndCopyDigit() {
-  const passed = passedRecords.get(this.alternate) ?? false;
-  const digit = passedDigits.get(this.alternate);
-  const switched = switchPlayerState.call(this);
+// The hand-over exists in the two-player session only, and every session starts a game.
+for (const session of [DemoGameSession, OnePlayerGameSession, TwoPlayerGameSession]) {
+  const { switchPlayerState, startGame } = session.prototype;
 
-  if (switched) {
-    for (const record of this.players) {
-      passedRecords.set(record, passed);
-      passedDigits.set(record, digit);
+  session.prototype.switchPlayerState = function switchAndCopyDigit() {
+    const passed = passedRecords.get(this.alternate) ?? false;
+    const digit = passedDigits.get(this.alternate);
+    const switched = switchPlayerState.call(this);
+
+    if (switched) {
+      for (const record of this.players) {
+        passedRecords.set(record, passed);
+        passedDigits.set(record, digit);
+      }
+
+      this.active.earnsTimeBonus = passed;
     }
 
-    this.active.earnsTimeBonus = passed;
-  }
+    return switched;
+  };
 
-  return switched;
-};
+  session.prototype.startGame = function startAndClearRecords() {
+    startGame.call(this);
 
-PlayerSession.prototype.startGame = function startAndClearRecords(mode) {
-  startGame.call(this, mode);
-
-  for (const record of this.players) {
-    passedRecords.set(record, false);
-  }
-};
+    for (const record of this.players) {
+      passedRecords.set(record, false);
+    }
+  };
+}
 
 export function progressOf(player) {
   return (passedRecords.get(player) ?? false) ? 49 + (passedDigits.get(player) ?? 0) : 0;

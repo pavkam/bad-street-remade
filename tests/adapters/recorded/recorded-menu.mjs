@@ -39,7 +39,7 @@ export function recordedMenuLines(lines, device) {
 export function withRecordedMenu(game) {
   const { components } = game;
   const { menu } = game.lobby;
-  const { input, screenText, session, hud } = components;
+  const { input, screenText, hud } = components;
   const changeSetting = menu.changeSetting.bind(menu);
 
   menu.changeSetting = (key) => {
@@ -62,7 +62,10 @@ export function withRecordedMenu(game) {
     readFire: () => game.readFire(),
     renderFrame: () => game.renderFrame(),
     components: {
-      session,
+      get session() {
+        return components.session;
+      },
+      playGame: (count) => components.playGame(count),
       hud,
       beginScreen: () => components.beginScreen(),
       screenText: {

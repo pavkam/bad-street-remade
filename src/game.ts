@@ -31,7 +31,7 @@ import { HitResponse } from './actors/hit-response.js';
 import { StreetRun } from './streets/street-run.js';
 import { Hud } from './hud/hud.js';
 import { SpriteLayer } from './rendering/sprites.js';
-import { PlayerSession, type SessionMode } from './player-state.js';
+import { DemoGameSession, GameSession, type SessionMode } from './game-session.js';
 import { Demo, DemoPlayer } from './lobby/demo.js';
 import { HighScoreScreen, HighScoreTable } from './lobby/high-scores.js';
 import { ORIGINAL_STREETS } from './streets/original-streets.js';
@@ -79,7 +79,8 @@ export class GameComponents {
   readonly screenText: TextLayer;
   /** Draws the picture: the layers above and the actors' sprites. */
   readonly renderer: Renderer;
-  readonly session: PlayerSession;
+  /** The session the menu chose: a new one replaces it when the mode changes (see `playGame`). */
+  private current: GameSession;
   readonly purse: PurseBonus;
   readonly audio: ScorePlayer;
   readonly input: GameInput;
@@ -110,10 +111,10 @@ export class GameComponents {
     this.input = new GameInput();
     this.demoPlayer = new DemoPlayer(this.randomInteger);
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
-    this.session = new PlayerSession({ streets: this.streets, audio: this.audio });
+    this.current = new DemoGameSession(this.sessionContext());
     this.purse = new PurseBonus(() => this.session.turn);
     this.hud = new Hud(
-      { session: this.session, slots, highScores: this.highScores },
+      this.withSession({ slots, highScores: this.highScores }),
       font,
       artwork?.hud ?? new Map(),
     );
@@ -130,13 +131,10 @@ export class GameComponents {
     this.actors = new ActorRoster({ slots, actorClasses: this.cast.actorClasses });
     this.geometry = new Geometry(slots, this.actors);
     this.spawner = new ActorSpawner(slots, this.actors, this.cast.roles);
-    this.actionFrames = new ActorScheduler({
-      actors: this.actors,
-      slots,
-      spawner: this.spawner,
-      session: this.session,
-    });
-    this.actorContext = {
+    this.actionFrames = new ActorScheduler(
+      this.withSession({ actors: this.actors, slots, spawner: this.spawner }),
+    );
+    this.actorContext = this.withSession({
       roles: this.cast.roles,
       sheets: this.cast.sheets,
       interactions: this.cast.interactions,
@@ -147,40 +145,78 @@ export class GameComponents {
       spawner: this.spawner,
       geometry: this.geometry,
       audio: this.audio,
-      session: this.session,
       purse: this.purse,
       input: this.input,
       demoPlayer: this.demoPlayer,
       hud: this.hud,
       response: this.response,
       randomInteger: this.randomInteger,
-    };
+    });
     this.actors.supply(this.actorContext);
     this.motion = new SlotMotion(this.slots, this.geometry, this.response);
-    this.stage = new StageDirector({
-      slots: this.slots,
-      streets: this.streets,
-      session: this.session,
-      encounters: {
-        camera: this.camera,
+    this.stage = new StageDirector(
+      this.withSession({
         slots: this.slots,
-        spawner: this.spawner,
-        session: this.session,
-        spawns: this.cast.spawns,
-      },
-    });
-    this.streetRun = new StreetRun({
-      camera: this.camera,
-      motion: this.motion,
-      scenery: this.scenery,
-      session: this.session,
-      stage: this.stage,
-    });
+        streets: this.streets,
+        encounters: this.withSession({
+          camera: this.camera,
+          slots: this.slots,
+          spawner: this.spawner,
+          spawns: this.cast.spawns,
+        }),
+      }),
+    );
+    this.streetRun = new StreetRun(
+      this.withSession({
+        camera: this.camera,
+        motion: this.motion,
+        scenery: this.scenery,
+        stage: this.stage,
+      }),
+    );
+  }
+
+  /** The session the menu chose. */
+  get session(): GameSession {
+    return this.current;
+  }
+
+  /** What a session needs of the game. */
+  private sessionContext(): { streets: readonly Street[]; audio: ScorePlayer } {
+    return { streets: this.streets, audio: this.audio };
+  }
+
+  /**
+   * The context an object is built with, plus the session: read from the game each time, because the
+   * game replaces its session when the mode changes.
+   */
+  private withSession<Context extends object>(
+    context: Context,
+  ): Context & { readonly session: GameSession } {
+    return Object.defineProperty(context, 'session', {
+      get: () => this.current,
+      enumerable: true,
+    }) as Context & { readonly session: GameSession };
+  }
+
+  /** The title menu offers a game of so many players: the session becomes that one, with the same players and turn. */
+  playGame(count: 1 | 2): void {
+    this.useMode({ kind: 'players', count });
+  }
+
+  /** The game plays `mode`: its session takes over the players, the turn, the clock and the menu's progress. */
+  useMode(mode: SessionMode): void {
+    if (JSON.stringify(this.current.mode) === JSON.stringify(mode)) {
+      return;
+    }
+
+    this.current = GameSession.of(mode, this.sessionContext(), this.current);
   }
 
   /** A game or the demo begins: the players, the grannies' purses, then the panels that show them. */
   startGame(mode: SessionMode): void {
-    this.session.startGame(mode);
+    this.useMode(mode);
+    this.current.startGame();
     this.purse.reset();
     this.hud.showNewGame();
   }

@@ -10,7 +10,7 @@ import type { HitResponse } from './hit-response.js';
 import type { StaminaGauges } from '../hud/stamina-gauges.js';
 import type { GameInput } from '../keyboard.js';
 import type { DemoPlayer } from '../lobby/demo.js';
-import type { PlayerSession } from '../player-state.js';
+import type { GameSession } from '../game-session.js';
 import type { ActorRoster } from './roster.js';
 import type { PurseBonus } from './granny.js';
 import type { ActorSheets, RoleDefinition } from './cast.js';
@@ -67,7 +67,7 @@ export interface ActorContext {
   /** The grannies' purse counters of the player whose turn it is. */
   readonly purse: Pick<PurseBonus, 'grow' | 'spend' | 'chanceSteps' | 'noteGrowth'>;
   /** Which player is active, the street being played and the session mode. */
-  readonly session: Pick<PlayerSession, 'active' | 'turn' | 'isDemo' | 'street' | 'award'>;
+  readonly session: Pick<GameSession, 'active' | 'turn' | 'isDemo' | 'street' | 'award'>;
   /** The controls the player's actor reads. */
   readonly input: Pick<GameInput, 'controls' | 'poll'>;
   /** Who holds the buttons in the demo. */

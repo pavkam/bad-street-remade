@@ -34,7 +34,7 @@ const FACINGS = [Facing.Left, Facing.Right];
 export function captureActorFacing() {
   const game = new GameComponents({ randomInteger: () => 0 });
 
-  game.session.mode = { kind: 'players', count: 1 };
+  game.useMode({ kind: 'players', count: 1 });
   game.session.turn = 'first';
   game.session.active.streetId = 1;
   game.spawner.clearSlots();

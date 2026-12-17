@@ -97,7 +97,7 @@ class PlayedStage {
 function newGame({ streets, families, random }) {
   const game = new GameComponents({ randomInteger: random ?? (() => 0), streets, families });
 
-  game.session.mode = { kind: 'players', count: 1 };
+  game.useMode({ kind: 'players', count: 1 });
   game.session.turn = 'first';
 
   return game;

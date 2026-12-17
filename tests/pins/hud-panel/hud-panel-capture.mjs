@@ -14,6 +14,7 @@ import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import {
   entryScoreOf,
   leaderCharactersOf,
+  modeOfCount,
   nameTilesOf,
   ordinalOfTurn,
   scoreOf,
@@ -56,7 +57,7 @@ function panelShown({ turnLabel, score, lives }) {
 
 export function captureHudPanel() {
   const game = new GameComponents({ artwork: STAND_IN_ARTWORK });
-  const { session, hud, slots, renderer } = game;
+  const { hud, slots, renderer } = game;
   const values = [];
   const pictures = {};
   const note = (label, result) => {
@@ -76,36 +77,36 @@ export function captureHudPanel() {
   // The panel's words are built with the scene; its calls come after.
   game.hud.reset();
   note('backdrop');
-  session.mode = { kind: 'players', count: 2 };
+  game.useMode({ kind: 'players', count: 2 });
 
   for (const ordinal of [1, 2]) {
-    session.activePlayerOrdinal = ordinal;
+    game.session.activePlayerOrdinal = ordinal;
     hud.showPlayerTurnLabel();
     note(`turn label ${ordinal}`);
 
     for (const score of [0, 7, 120, 99999, 999999]) {
-      session.active.score = score;
+      game.session.active.score = score;
       hud.showActivePlayerScore();
       note(`score ${ordinal} ${score}`);
     }
 
     for (const lives of [5, 3, 1, 0, 4]) {
-      session.active.lives = lives;
+      game.session.active.lives = lives;
       hud.showActivePlayerLives();
 
       note(`lives ${ordinal} ${lives}`, { lives });
     }
   }
 
-  session.mode = { kind: 'players', count: 1 };
-  session.turn = 'first';
+  game.useMode({ kind: 'players', count: 1 });
+  game.session.turn = 'first';
   hud.showPlayerTurnLabel();
   note('turn label single player');
   hud.showHighScoreLeader();
   note('leader');
 
   for (const seconds of [0, 5, 99, 100, 7, 120, 7]) {
-    session.clock.secondsRemaining = seconds;
+    game.session.clock.secondsRemaining = seconds;
     hud.clock.show();
     note(`clock ${seconds}`);
   }
@@ -114,7 +115,7 @@ export function captureHudPanel() {
   note('clock ink reset');
 
   for (const seconds of [30, 9, 9, 9]) {
-    session.clock.secondsRemaining = seconds;
+    game.session.clock.secondsRemaining = seconds;
     hud.clock.show();
 
     for (let update = 0; update < 14; update++) {
@@ -173,13 +174,16 @@ export function captureHudPanel() {
   }
 
   for (const count of [1, 2]) {
-    session.mode = { kind: 'players', count };
-    session.clock.secondsRemaining = 45;
+    game.useMode({ kind: 'players', count });
+    game.session.clock.secondsRemaining = 45;
     game.startGame(game.session.mode);
-    note(`start of a ${count}-player game`, [session.active.lives, session.alternate.lives]);
+    note(`start of a ${count}-player game`, [
+      game.session.active.lives,
+      game.session.alternate.lives,
+    ]);
   }
 
-  session.mode = { kind: 'demo' };
+  game.useMode({ kind: 'demo' });
   game.startGame(game.session.mode);
   note('start of the attract demo');
 
@@ -209,9 +213,10 @@ export function captureStageLabels() {
     for (const mode of ['attract', 'players']) {
       for (let number = 0; number < 100; number++) {
         const game = new GameComponents();
+
+        game.useMode(mode === 'attract' ? { kind: 'demo' } : { kind: 'players', count: 2 });
         const { session, screenText } = game;
 
-        session.mode = mode === 'attract' ? { kind: 'demo' } : { kind: 'players', count: 2 };
         session.activePlayerOrdinal = ordinal;
         setStageNumber(session.active, number);
         const drawn = showStageCard(game);
@@ -293,11 +298,12 @@ export async function captureHighScoreScreen() {
     for (const score of [0, 1, 0x9_820, 0x9_821, 0x12_3456, 0x99_9999]) {
       for (const waitsReturn of [false, true]) {
         const game = new GameComponents();
+
+        game.useMode(attract ? { kind: 'demo' } : { kind: 'players', count: 1 });
         const { session, highScores } = game;
         let fire = 0;
         let waits = 0;
 
-        session.mode = attract ? { kind: 'demo' } : { kind: 'players', count: 1 };
         setScore(session.active, score);
         const { outcome } = await runHighScoreScreen(
           game,
@@ -341,9 +347,10 @@ export function captureScoreLeader() {
     for (const score of scores) {
       for (const players of [0, 1, 2]) {
         const game = new GameComponents();
+
+        game.useMode(modeOfCount(players));
         const { session, hud } = game;
 
-        session.playerCount = players;
         session.activePlayerOrdinal = ordinal;
         setScore(session.active, score);
         hud.showActivePlayerScore();
@@ -361,9 +368,10 @@ export function captureNewGame() {
 
   for (const players of [0, 1, 2]) {
     const game = new GameComponents();
+
+    game.useMode(modeOfCount(players));
     const { session, hud } = game;
 
-    session.playerCount = players;
     setScore(session.active, 0x12_3456);
     setScore(session.alternate, 0x65_4321);
     setSeconds(session, 321);
