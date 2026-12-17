@@ -1,6 +1,5 @@
 import type { ActorContext } from './context.js';
-import type { BlowPrice, Strike } from '../combat/index.js';
-import { heldStrike } from '../sounds/held-strike.js';
+import type { Strike } from '../combat/index.js';
 import { Screen } from '../rendering/screen.js';
 import { requiredNamed } from '../utils.js';
 import type { RoomRequest } from '../streets/playfield/room.js';
@@ -8,7 +7,7 @@ import type { ActorSheets } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { Pose, PoseRef } from './shared/pose-sheet.js';
 import { toFractions, worldCoordinate, wrapPage, wrapStep } from './world.js';
-import { ActionLock, heldWidth, Interruption, partnerOf, type Slot } from './state.js';
+import { heldWidth, Interruption, partnerOf, type Slot } from './state.js';
 import {
   ActorDirection,
   BoundaryMode,
@@ -33,7 +32,7 @@ import type { Impact } from '../combat/impact.js';
 import { type GameSound, Strength } from '../sounds/game-sound.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../streets/landmarks.js';
 import { refreshAction } from './action-cycle.js';
-import { type ShiftedFrame, step } from './shared/frames.js';
+import { step } from './shared/frames.js';
 import { ActorBeat, ActorEngine, PassCount, type ReactionPhase } from './actor-engine.js';
 
 export type { ActorServices, ActorUpdate } from './actor-engine.js';
@@ -58,11 +57,6 @@ export interface ActorFrame {
 /** An action's script: the steps of one move, which yields its beats and may hand back a `Result`. */
 export type ActorSequence<Result = void> = Generator<ActorBeat, Result, undefined>;
 
-/** Every decision asks for one draw of this many equally likely values (see `chance`). */
-const CHANCE_DRAW_VALUES = 200;
-/** A percent is this many of the draw's values: the draw has two for each percent. */
-const DRAW_VALUES_PER_PERCENT = 2;
-
 /**
  * How far a partner's bearing point lies from its projected x: this many world units ahead
  * when facing right and as many behind when facing left: 33 scene columns, which are 66 world units.
@@ -73,16 +67,6 @@ const PARTNER_BEARING_UNITS = PARTNER_BEARING_COLUMNS * Screen.SCENE_COLUMN_UNIT
 /** An actor with no health left (zero or below) has no stamina. */
 export function isDepleted(health: number): boolean {
   return health <= 0;
-}
-
-interface LaunchedSpawn {
-  /** What appears: a kind with one spawn, named like it (a `companion`, a thrown thing). */
-  readonly kind: ActorKind;
-  readonly behavior: SpawnBehavior;
-  readonly xOffset: number;
-  /** World units above the thrower's anchor where the thrown thing appears (negative: below it). */
-  readonly yOffset: number;
-  readonly inheritFacing: boolean;
 }
 
 type ActorFacing =
@@ -228,21 +212,6 @@ export abstract class Actor extends ActorEngine {
     }
   }
 
-  /** Shows each step's pose after its shift, striking with `hit` after every pose when given. */
-  *playSteps(steps: readonly ShiftedFrame[], hit?: Strike): ActorSequence {
-    for (const { frame, shiftBefore } of steps) {
-      if (shiftBefore !== undefined) {
-        this.nudge(shiftBefore);
-      }
-
-      yield this.presentFrame(frame);
-
-      if (hit !== undefined) {
-        this.strike(hit);
-      }
-    }
-  }
-
   nudge(delta: number): void {
     // A byte, see `Blow.strikerAnchorX`.
     this.state.horizontalDelta = wrapStep(
@@ -306,74 +275,9 @@ export abstract class Actor extends ActorEngine {
     state.poseChanged = true;
   }
 
-  launch(spawn: LaunchedSpawn): boolean {
-    const created = this.game.slots.highestFree();
-    const thrown = requiredNamed(this.game.spawns, spawn.kind);
-
-    if (
-      created === undefined ||
-      this.game.spawner.spawn(created, thrown, spawn.behavior) === 'retry'
-    ) {
-      return false;
-    }
-
-    created.actionMode = Interruption.ByNothing;
-    created.actionLockTicks = ActionLock.MadeByActor;
-    created.direction = this.state.direction;
-    this.becomePartnerOf(created);
-    created.motion.framesLeft = this.state.motion.framesLeft;
-    created.motion.speed = this.state.motion.speed;
-    const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;
-
-    created.facing = facing;
-    created.seen.facing = facing;
-    // Facing left, the thrown thing is placed from the thrower's far edge back to its own far edge.
-    const offset =
-      facing === Facing.Right
-        ? spawn.xOffset
-        : heldWidth(this.state) - spawn.xOffset - heldWidth(created);
-
-    // The thrown thing appears across the world's seam when its thrower stands within reach of it.
-    created.x = worldCoordinate(this.state.x + offset);
-    // Rows count down the page: one thrown from the bottom row appears at the top (as the ball does, below).
-    created.y = wrapPage(this.state.y - spawn.yOffset);
-
-    return true;
-  }
-
   /** Strikes with a hit of its own; whether it landed (see `Combat.strike`). */
   strike(strike: Strike): boolean {
     return this.game.combat.strike(this, strike);
-  }
-
-  /** What a blow costs this unit in stamina, and what the player scores for it. */
-  payBlow(price: BlowPrice): void {
-    this.game.combat.pay(this, price);
-  }
-
-  /** Lines the partner's anchor up with `pose`'s: the held and pushed victims use the player's. */
-  alignPartnerAnchor(pose: Pose): void {
-    if (this.state.blow.anchorShift === undefined) {
-      return;
-    }
-
-    const partner = partnerOf(this.state);
-    // A byte, see `Blow.strikerAnchorX`.
-    const ownX = wrapPage(this.state.x);
-    const correction =
-      partner.seen.facing === Facing.Right
-        ? this.state.blow.strikerAnchorX +
-          this.state.blow.anchorShift -
-          this.game.geometry.measureNearAnchor(this.state, pose) -
-          ownX
-        : this.state.blow.strikerAnchorX +
-          this.notePartnerWidth(partner) -
-          this.state.blow.anchorShift -
-          this.game.geometry.measureFarAnchor(this.state, pose) -
-          ownX;
-
-    // A byte, see `Blow.strikerAnchorX`: a correction past 127 turns into a step the other way.
-    this.state.horizontalDelta = wrapStep(this.state.horizontalDelta + correction);
   }
 
   /** This actor is now partnered with `other`: its attacker, spawner or last broadcaster, or the player. */
@@ -404,24 +308,10 @@ export abstract class Actor extends ActorEngine {
     }
   }
 
-  /** Ends the sound of a held strike, which plays on until the hold is over. */
-  endHeldStrikeSound(): void {
-    this.game.audio.stopEffect(heldStrike);
-  }
-
   award(points: number): void {
     if (this.game.play.award(points)) {
       this.services.redrawLives();
     }
-  }
-
-  loseStamina(damage: number): void {
-    this.state.health = Math.max(0, this.state.health - damage);
-  }
-
-  /** Whether the actor's stamina has run out (see isDepleted). */
-  isStaminaDepleted(): boolean {
-    return isDepleted(this.state.health);
   }
 
   /**
@@ -510,10 +400,6 @@ export abstract class Actor extends ActorEngine {
     yield this.remove();
   }
 
-  stopReaction(phase: ReactionPhase): void {
-    this.reactions.remove(phase);
-  }
-
   /**
    * Says, from this point of the action on, what may interrupt it. An action says it itself: it
    * begins broken by anything, and a script that is not (a blow's reaction, a thrown blade) says so
@@ -544,19 +430,6 @@ export abstract class Actor extends ActorEngine {
   }
 
   /**
-   * True in `percent` rolls of a hundred, from one request for a draw. The draw has 200 values, as
-   * the original's has (it compared the draw with a threshold of 200 less two for each percent), so
-   * the odds come in half percents; 0 or less is never, 100 or more is always. A decision's odds
-   * are written this way, never as a threshold on the draw.
-   */
-  chance(percent: number): boolean {
-    return (
-      this.game.randomInteger(CHANCE_DRAW_VALUES) >=
-      CHANCE_DRAW_VALUES - percent * DRAW_VALUES_PER_PERCENT
-    );
-  }
-
-  /**
    * Which side the player is struck from. The original compares the two positions plainly here
    * and from the split for the facing (`isLeftOf`), so the two rules
    * differ when one of the two stands in the off-screen stretch, on either side of the split
@@ -582,18 +455,6 @@ export abstract class Actor extends ActorEngine {
   /** Ends the update's action and starts the next one: the selection, or the player's input. */
   refresh(): ActorBeat {
     this.removed = refreshAction(this, this.services).removed;
-
-    return ActorBeat.Pause;
-  }
-
-  /** Goes back to the action that was set aside and carries on where it left off. */
-  resume(): ActorBeat {
-    const setAside = this.script.takeSetAside();
-
-    this.control.lastSelection =
-      this.control.resumeSelection ?? this.initialBehavior(SpawnBehavior.Default);
-    this.script.restore(setAside);
-    this.removed = this.advance(this.services).removed;
 
     return ActorBeat.Pause;
   }

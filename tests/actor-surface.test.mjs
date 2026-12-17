@@ -3,10 +3,14 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 // docs/authoring-enemies.md lists what a new enemy can use; this keeps the lists and the classes in
-// step. Actor has parts marked by comments: hooks, verbs, the family checks; the engine side is its base class, ActorEngine.
+// step. Actor has parts marked by comments: hooks, verbs, the family checks; the engine side is its base
+// class, ActorEngine. Character (who lives) and Enemy add verbs of their own under the same comment.
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const SOURCE = read('../src/units/actor.ts');
 const DOC = read('../docs/authoring-enemies.md');
+const VERBS = '// ---- The verbs';
+/** The verbs a class adds to its base: what follows the comment, to the end of the file. */
+const addedVerbs = (path) => sourceMembers(read(path).split(VERBS)[1]);
 
 function sourceMembers(text, modifiers = /(?:protected |abstract (?:override )?)*/) {
   return [...text.matchAll(new RegExp(`^ {2}${modifiers.source}\\*?([a-zA-Z]+)\\(`, 'gm'))].map(
@@ -35,10 +39,10 @@ test('the documented hooks are the hooks of Actor', () => {
   const line = DOC.split('\n').find((text) => text.startsWith('- **Hooks:**'));
 
   assert.ok(line, 'the guide lists the hooks');
-  assert.deepEqual(documentedNames(line), actorMembers('// ---- The hooks', '// ---- The verbs'));
+  assert.deepEqual(documentedNames(line), actorMembers('// ---- The hooks', VERBS));
 });
 
-test('the four verb groups of the guide are the verbs of Actor', () => {
+test('the four verb groups of the guide are the verbs an enemy has', () => {
   const groups = DOC.split('_Show and move_')[1].split('\n`Enemy` (')[0];
 
   for (const heading of [
@@ -51,7 +55,11 @@ test('the four verb groups of the guide are the verbs of Actor', () => {
 
   assert.deepEqual(
     sorted(documentedNames(groups, true)),
-    sorted(actorMembers('// ---- The verbs', '// ---- For the family checks')),
+    sorted([
+      ...actorMembers(VERBS, '// ---- For the family checks'),
+      ...addedVerbs('../src/units/character.ts'),
+      ...addedVerbs('../src/units/enemies/enemy.ts'),
+    ]),
   );
 });
 
@@ -70,7 +78,7 @@ test('the guide lists what Enemy, Fighter and Projectile add', () => {
   ]) {
     assert.deepEqual(
       sorted(documentedNames(documented)),
-      sorted(sourceMembers(read(path).split('export abstract class')[1])),
+      sorted(sourceMembers(read(path).split('export abstract class')[1].split(VERBS)[0])),
       path,
     );
   }

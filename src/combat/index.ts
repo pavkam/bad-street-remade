@@ -74,6 +74,10 @@ export interface Combatant {
   takePartner(other: Slot): void;
   /** The unit in `other` was struck by this one: this one is its partner. */
   becomePartnerOf(other: Slot): void;
+}
+
+/** Who pays for a blow: the one it struck, whose stamina it takes and for whom the player scores. */
+export interface Payer {
   loseStamina(damage: number): void;
   award(points: number): void;
 }
@@ -88,5 +92,5 @@ export interface Combat {
   /** Tells every other unit in the street something; props do not listen. */
   broadcast(sender: Combatant, signal: ActorSignal): void;
   /** The victim pays for a blow with its stamina, and the player scores it. */
-  pay(victim: Combatant, price: BlowPrice): void;
+  pay(victim: Payer, price: BlowPrice): void;
 }
