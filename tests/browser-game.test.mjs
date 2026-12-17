@@ -2,8 +2,7 @@ import { ButtonSet } from '../dist/keyboard.js';
 import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BrowserGame, BUNDLED_ARTWORK as embedded } from '../dist/game.js';
-import { BadstrGame, GameExit } from '../dist/controller.js';
+import { BadstrGame, BrowserGame, BUNDLED_ARTWORK as embedded, GameExit } from '../dist/game.js';
 import { pendingKeys } from './adapters/engine-views.mjs';
 import { colourOf } from '../dist/rendering/drawing.js';
 

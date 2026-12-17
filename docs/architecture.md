@@ -14,13 +14,14 @@ The recorded fixtures and tapes still call a street a "level" or a "variant" and
 index.html
   └── BrowserGame  (src/game.ts)        DOM events, Web Audio, the clock
         ├── CanvasPresenter  (src/canvas-presenter.ts)   the picture on the Canvas and its size
-        └── BadstrGame  (src/controller.ts)   the session loop and key polling
+        └── BadstrGame  (src/game.ts)   the session loop and key polling
 
 src/
   ├── *.ts        the game, which builds the others into a playable game: the loop
-  │               (controller.ts), the wiring (`GameComponents` in game.ts), the players and the score,
+  │               (`BadstrGame` in game.ts), the wiring (`GameComponents`, also in game.ts), the players and the score,
   │               parameters, utils.ts (small generic helpers); the page (game.ts, which also decodes the artwork, and canvas-presenter.ts)
   ├── keyboard.ts the keyboard and the held buttons
+  ├── testing.ts  the host a test gives a game: a scripted clock, a recording speaker and presenter
   ├── lobby/      the opening, title menu, demo, high scores
   ├── streets/    what a street is, its encounter, the camera, the loop that plays it, the world's
   │               coordinates, and the ten streets (street-*.ts)
@@ -36,26 +37,26 @@ src/
 
 ```mermaid
 flowchart TD
-  clock["clock: 18 frames a second (controller.ts)"] --> play
+  clock["clock: 18 frames a second (game.ts)"] --> play
   play["stage play loop (streets/stage-play.ts)"] --> follow["follow the player: score, street cues, camera, encounter"]
   follow --> encounter["encounter script spawns and waits (streets/stage.ts, encounter host)"]
   encounter --> deaths["player death or stage completion (players.ts, streets/stage-play.ts)"]
   deaths --> panels["timer and stamina panels (hud/hud.ts)"]
-  panels --> frame["render the frame (controller.ts renderFrame)"]
+  panels --> frame["render the frame (game.ts renderFrame)"]
   frame --> compose["update the street, then draw its layers (streets/street-run.ts, rendering/renderer.ts)"]
   compose --> present["presenter: the picture's colours onto the Canvas (canvas-presenter.ts)"]
   present --> actors["next frame: advance animations, choose actions (actors/roster.ts, action-cycle.ts)"]
   actors --> clock
 ```
 
-1. **The clock.** The game runs at 18 frames a second ([`BadstrGame.waitUntilFrameIsDue`](../src/controller.ts)), and every rule counts frames. The browser supplies a clock of 18 ticks a second and tests inject their own.
+1. **The clock.** The game runs at 18 frames a second ([`BadstrGame.waitUntilFrameIsDue`](../src/game.ts)), and every rule counts frames. The browser supplies a clock of 18 ticks a second and tests inject their own.
 2. **The stage loop.** [`runStageFrames`](../src/streets/stage-play.ts) is the heart of play. Each pass follows the player (score, street cues, the camera and the encounter), handles death or completion, updates the timer and stamina panels, renders until no frame is pending, and prepares the next frame.
 3. **The encounter.** [`StageDirector`](../src/streets/stage.ts) advances the active street's encounter once a frame. The encounter is a generator written in TypeScript under [`src/streets`](../src/streets): it performs its effects in methods (`spawn`, `waitPast`, `pauseScrolling`…) and yields a small scheduling signal; the [`Encounter`](../src/streets/encounter.ts) that hosts it resumes it on the next update or when a wait is satisfied. An actor's moves are generators too, run by [`ActorScript`](../src/actors/actor-engine.ts) with its own two beats (continue, pause).
 4. **The actors, in slot order.** An actor stands in one of five slots ([`slots.ts`](../src/actors/slots.ts)). Slots are visited from the highest down, and that order is part of the game: [`ActorRoster.prepareActions`](../src/actors/roster.ts) lets each live actor choose its next action, and [`ActorScheduler.advanceAnimations`](../src/actors/roster.ts) advances their animations. An actor is an instance of one class per kind, built by [`ActorRoster.create`](../src/actors/roster.ts) from the class its family names for the kind ([`families.ts`](../src/actors/families.ts)); its data (poses, moves, hits, spawn presets) stays outside the class.
 5. **The frame: first the update, then the picture.** [`StreetRun.update`](../src/streets/street-run.ts) moves the camera on and then the actors ([`SlotMotion.update`](../src/actors/motion.ts): what is seen of each, its step across the street, its projected place). Then the [`Renderer`](../src/rendering/renderer.ts) draws its layers into one 320 × 200 picture of colours, whole and in this order: the status panel from its record of values ([`hud.ts`](../src/hud/hud.ts)), the street from its panorama, or a plain ground on a screen without one ([`panorama.ts`](../src/rendering/panorama.ts)), the text of the screen (title, stage card, high scores) from its record of lines, and every entity's sprite, placed from the entity alone ([`sprites.ts`](../src/rendering/sprites.ts)). Two layers remember something between frames, so a frame is drawn exactly once: the street keeps the screen that was there before it, which scrolls out beside it, and the sprites keep the player's origin correction. The sprite layer also clears the shown pose of an empty slot. A shake moves the finished rows down and back. [`drawing.ts`](../src/rendering/drawing.ts) holds what can be drawn into the picture: a sprite, text and another picture.
 6. **The presenter.** [`CanvasPresenter.present`](../src/canvas-presenter.ts) (called by `BrowserGame.present`) hands the picture to [`decodePicture`](../src/canvas-presenter.ts), which copies its colours as RGBA, and puts the result on the Canvas. Sound requests go to [`web-audio-speaker.ts`](../src/audio/web-audio-speaker.ts) in the same order they were made.
 
-Frames outside play (the title, the high-score entry, the demo, the stage cards) use the same loop through [`waitFrames`](../src/controller.ts) from [`src/lobby`](../src/lobby) and the stage loop.
+Frames outside play (the title, the high-score entry, the demo, the stage cards) use the same loop through [`waitFrames`](../src/game.ts) from [`src/lobby`](../src/lobby) and the stage loop.
 
 ## The playfield
 

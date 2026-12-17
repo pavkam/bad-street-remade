@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BadstrGame } from '../dist/controller.js';
+import { BadstrGame } from '../dist/game.js';
 import { ORIGINAL_ARTWORK } from './adapters/original-artwork.mjs';
 import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mjs';
 import { trackHitResponse } from './adapters/recorded/dos-hit-response.mjs';

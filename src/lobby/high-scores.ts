@@ -9,7 +9,7 @@ import {
 } from '../rendering/font.js';
 import { type Score, SCORE_PLACES } from '../score.js';
 import { requiredAt } from '../utils.js';
-import type { BadstrGame, FlowStep } from '../controller.js';
+import type { BadstrGame, FlowStep } from '../game.js';
 
 /** The key that erases the last typed character. */
 const ERASE_KEY = '\b';

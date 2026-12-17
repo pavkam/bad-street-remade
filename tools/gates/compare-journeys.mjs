@@ -961,7 +961,8 @@ async function loadBuild(root) {
     probe,
     recordedMenu,
   ] = await Promise.all([
-    load('dist/controller.js'),
+    // The loop moved into the page's module on 2026-12-17.
+    load('dist/game.js').then((game) => (game.BadstrGame ? game : load('dist/controller.js'))),
     // A build whose pictures hold colours has no palette.
     load('dist/rendering/compiled-palette.js').catch(() => ({ default: { colours: [] } })),
     // The pictures are in the page's module; an older build has them in a module of their own.

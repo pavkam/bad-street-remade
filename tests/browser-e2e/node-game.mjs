@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { decodePicture } from '../../dist/canvas-presenter.js';
-import { BadstrGame } from '../../dist/controller.js';
+import { BadstrGame, BUNDLED_ARTWORK } from '../../dist/game.js';
 import { GameParameters } from '../../dist/parameters.js';
-import { BUNDLED_ARTWORK } from '../../dist/game.js';
+import { testHost } from '../../dist/testing.js';
 import { seededRandom } from './seeded-random.mjs';
 
 /** What a page's canvas holds, as readFrame (page.mjs) reads it. */
@@ -21,51 +21,39 @@ export async function playInNode(keys, count) {
   const ended = Symbol('the last picture');
   const random = seededRandom();
   const pictures = [];
-  let tick = 0;
   let next = 0;
 
-  const game = new BadstrGame(BUNDLED_ARTWORK, {
+  const host = testHost({
     randomInteger: (bound) => Math.floor(random() * bound),
-    clock: {
-      readTick: () => tick,
-      async waitForNextTick() {
-        if (pictures.length >= count) {
-          throw ended;
-        }
+    presentationBudget: Number.MAX_SAFE_INTEGER,
+    onWait: () => {
+      if (pictures.length >= count) {
+        throw ended;
+      }
 
-        for (; next < keys.length && keys[next].after <= pictures.length; next++) {
-          const { action, code, character } = keys[next];
+      for (; next < keys.length && keys[next].after <= pictures.length; next++) {
+        const { action, code, character } = keys[next];
 
-          if (action === 'press') {
-            game.keyboard.press(code, character);
-          } else {
-            game.keyboard.release(code);
-          }
+        if (action === 'press') {
+          game.keyboard.press(code, character);
+        } else {
+          game.keyboard.release(code);
         }
-
-        return ++tick;
-      },
+      }
     },
-    speaker: {
-      playTone() {},
-      // The page's impact noise takes random numbers too.
-      playNoise() {
-        for (let pulse = 0; pulse < GameParameters.audio.impact.pulses; pulse++) {
-          random();
-        }
-      },
-      silence() {},
+    // The page's impact noise takes random numbers too.
+    onNoise: () => {
+      for (let pulse = 0; pulse < GameParameters.audio.impact.pulses; pulse++) {
+        random();
+      }
     },
-    async waitMilliseconds() {},
-    async yieldInput() {
-      assert.fail('unexpected input wait');
-    },
-    present(picture) {
+    onPicture: (picture) => {
       const { width, height, pixels } = decodePicture(picture);
 
       pictures.push({ width, height, pixels });
     },
   });
+  const game = new BadstrGame(BUNDLED_ARTWORK, host.environment);
 
   await assert.rejects(game.run(), (error) => error === ended);
 
