@@ -22,7 +22,7 @@ import {
 } from '../../adapters/session-probe.mjs';
 import { GameComponents } from '../../../dist/game.js';
 import { GameParameters } from '../../../dist/parameters.js';
-import { TEXT_GRID } from '../../../dist/rendering/font.js';
+import { TEXT_GRID } from '../../../dist/rendering/drawing.js';
 import { highScoreTable } from '../../../dist/lobby/high-scores.js';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
 

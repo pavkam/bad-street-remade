@@ -1,12 +1,7 @@
 import { GameParameters } from '../parameters.js';
 import { LEAVE_KEY } from '../keyboard.js';
-import {
-  isTypedNameCharacter,
-  line,
-  type ScreenLine,
-  TEXT_GRID,
-  textWidth,
-} from '../rendering/font.js';
+import { isTypedNameCharacter, line, type ScreenLine, textWidth } from '../rendering/font.js';
+import { TEXT_GRID } from '../rendering/drawing.js';
 import { PlayerState } from '../player-state.js';
 import { requiredAt } from '../utils.js';
 import type { BadstrGame, FlowStep } from '../game.js';

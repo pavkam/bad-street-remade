@@ -50,9 +50,23 @@ test('glyph and interface artwork matches the original character rows', () => {
   assert.equal(existsSync('assets/graphics/glyphs'), false);
   assert.equal(existsSync('assets/graphics/interface'), false);
   assert.equal(artwork.glyphs.length, FONT_GLYPH_COUNT);
-  const rows = Uint8Array.from({ length: FONT_GLYPH_COUNT * 8 }, (_, i) =>
-    glyphRow(artwork.glyphs, Math.floor(i / 8), i % 8),
-  );
+  // Tiles 11 to 14 were the original's stamina and lives bar pieces, drawn into the font by rule. The
+  // font has no glyph there any more (the panel draws its bars from its own pictures), so their
+  // original rows stand in for them here and the hash still covers the original's whole set.
+  const DOTTED = 0b10101010;
+  const FILLED = 0b10111111;
+  const EDGE = 0b10000000;
+  const originalBarRows = {
+    11: [DOTTED, FILLED, FILLED, FILLED, FILLED, FILLED, DOTTED, 0],
+    12: [EDGE, EDGE, EDGE, EDGE, EDGE, EDGE, EDGE, 0],
+    13: [0, 0, DOTTED, FILLED, FILLED, FILLED, DOTTED, 0],
+    14: [0, 0, EDGE, EDGE, EDGE, EDGE, EDGE, 0],
+  };
+  const rows = Uint8Array.from({ length: FONT_GLYPH_COUNT * 8 }, (_, i) => {
+    const tile = Math.floor(i / 8);
+
+    return originalBarRows[tile]?.[i % 8] ?? glyphRow(artwork.glyphs, tile, i % 8);
+  });
 
   // The sheet holds the first 47 of the 76 individual glyph bitmaps this font replaced. This is
   // the hash of exactly those rows, computed from the old files at commit 4f4d045. The other 29

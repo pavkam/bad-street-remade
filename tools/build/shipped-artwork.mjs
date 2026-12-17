@@ -25,21 +25,12 @@ async function bitmapNames(directory) {
 /** Glyph cells per row of `font.png`. */
 export const FONT_SHEET_COLUMNS = 16;
 
-/**
- * The tile codes that `font.png` draws, in sheet order: every code the font defines but blank and
- * the ones drawn by rule (`RULE_GLYPH_ROWS`). The sheet's cell n holds the glyph of tile n of this
- * list; a tile code only meets the sheet through it.
- */
+/** The tile codes that `font.png` draws, in sheet order (`SHEET_TILES` of the font): cell n holds tile n of the list. */
 export function fontSheetTiles(font) {
-  return Array.from({ length: font.FONT_GLYPH_COUNT }, (_, tile) => tile).filter(
-    (tile) => tile !== font.GlyphTile.blank && !font.RULE_GLYPH_ROWS.has(tile),
-  );
+  return font.SHEET_TILES;
 }
 
-/**
- * The font sheet cut into one 8 x 8 picture per tile code (see `fontSheetTiles`); the rule-drawn
- * tiles come from their rows.
- */
+/** The font sheet cut into one 8 x 8 picture per tile code (see `fontSheetTiles`); a code without a cell is blank. */
 function fontGlyphs(sheet, font, tileSize) {
   const sheetTiles = fontSheetTiles(font);
   const rows = Math.ceil(sheetTiles.length / FONT_SHEET_COLUMNS);
@@ -71,17 +62,6 @@ function fontGlyphs(sheet, font, tileSize) {
       );
     }
 
-    const ruleRows = font.RULE_GLYPH_ROWS.get(tile);
-
-    if (ruleRows) {
-      // One byte per row, the leftmost pixel in the top bit.
-      for (const [y, row] of ruleRows.entries()) {
-        for (let x = 0; x < tileSize; x++) {
-          pixels[y * tileSize + x] = (row >>> (tileSize - 1 - x)) & 1;
-        }
-      }
-    }
-
     return {
       width: tileSize,
       height: tileSize,
@@ -109,7 +89,7 @@ function titlePicture(picture, file, size) {
  */
 export async function shippedArtwork(root, spriteFiles) {
   const load = (path) => import(pathToFileURL(join(root, 'dist', path)).href);
-  const [font, { PICTURE_SIZE }, { hudPictureNames }] = await Promise.all([
+  const [font, { GLYPH_SIZE, PICTURE_SIZE }, { hudPictureNames }] = await Promise.all([
     load('rendering/font.js'),
     load('rendering/drawing.js'),
     load('hud/hud.js'),
@@ -148,7 +128,7 @@ export async function shippedArtwork(root, spriteFiles) {
   const glyphs = fontGlyphs(
     fontSheet,
     font,
-    font.GLYPH_SIZE,
+    GLYPH_SIZE,
     // A glyph's number 0 is the cell around the character: a hole, which the text's ink fills.
   ).map((glyph) => packer.add({ ...glyph, colours: fontSheet.palette, transparent: 0 }));
   const sprites = {};

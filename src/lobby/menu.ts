@@ -1,7 +1,8 @@
 import type { BadstrGame } from '../game.js';
 import { GameParameters } from '../parameters.js';
 import type { SessionMode } from '../player-state.js';
-import { centred, line, type ScreenLine, TEXT_GRID, textWidth } from '../rendering/font.js';
+import { centred, line, type ScreenLine, textWidth } from '../rendering/font.js';
+import { TEXT_GRID } from '../rendering/drawing.js';
 
 /**
  * The title menu's options, top to bottom. An option's number on screen and the key that picks it

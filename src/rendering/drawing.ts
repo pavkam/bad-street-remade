@@ -1,8 +1,7 @@
 /*
- * What can be drawn into a picture: one colour, a sprite, text, and another picture as it is.
+ * What can be drawn into a picture: one colour, a sprite and another picture as it is (text is the Font's).
  */
 import { requiredAt } from '../utils.js';
-import { fontTiles, GLYPH_SIZE, TEXT_GRID, type TextPlace } from './font.js';
 import { UNITS_PER_COLUMN } from '../streets/coordinates.js';
 
 /** The pixel where a picture has a hole: nothing is drawn there. */
@@ -91,6 +90,12 @@ export function bitmapOf(
   return { width, height, pixels };
 }
 
+/** A text cell (one glyph of the font) is this many pixels wide and high. */
+export const GLYPH_SIZE = 8;
+
+/** The screen holds this many text cells: the game's picture is as large as they are. */
+export const TEXT_GRID = { columns: 40, rows: 25 } as const;
+
 /** The size of the game's picture. The page shows it larger (see `fitViewport` in renderer.ts). */
 export const PICTURE_SIZE = {
   width: TEXT_GRID.columns * GLYPH_SIZE,
@@ -171,50 +176,5 @@ export function copyPicture(
       source.pixels.subarray(y * source.width, (y + 1) * source.width),
       (at.top + y) * target.width + at.left,
     );
-  }
-}
-
-/** The colours (0xRRGGBB) of a run of text: its glyphs' set pixels, and what fills the cell around them. */
-interface TextInk {
-  readonly foreground: number;
-  readonly background: number;
-}
-
-/**
- * Paint `text` (the font draws each character) side by side into `picture`, from `place`: each glyph's set pixels
- * in the ink's foreground, the rest of its cell in the background, so a blank glyph erases what
- * was there. A cell is as large as its glyph's picture, so text follows the picture's resolution.
- */
-export function writeText(
-  picture: Bitmap,
-  glyphs: readonly Bitmap[],
-  text: string,
-  place: TextPlace,
-  ink: TextInk,
-): void {
-  const foreground = colourOf(ink.foreground);
-  const background = colourOf(ink.background);
-
-  for (const [index, tile] of fontTiles(text).entries()) {
-    const glyph = glyphs[tile];
-
-    if (glyph === undefined) {
-      throw new RangeError(`The font has no glyph ${String(tile)}`);
-    }
-
-    const left = (place.column + index) * glyph.width;
-    const top = place.row * glyph.height;
-
-    if (left + glyph.width > picture.width || top + glyph.height > picture.height) {
-      throw new RangeError('The text does not fit the picture');
-    }
-
-    for (let y = 0; y < glyph.height; y++) {
-      for (let x = 0; x < glyph.width; x++) {
-        const set = glyph.pixels[y * glyph.width + x] !== HOLE;
-
-        picture.pixels[(top + y) * picture.width + left + x] = set ? foreground : background;
-      }
-    }
   }
 }
