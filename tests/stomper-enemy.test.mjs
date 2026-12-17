@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FAMILIES } from '../dist/enemy-testing.js';
+import { FAMILIES } from '../dist/actors/families.js';
 import { stomper } from '../dist/examples/stomper/stomper.js';
 import { promenadeStreet } from '../dist/examples/promenade/street.js';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';

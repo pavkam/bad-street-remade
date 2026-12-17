@@ -1,9 +1,0 @@
-/**
- * What a test of an enemy needs besides `enemy.ts`: the shipped families to play it among, the
- * checks a game makes of the families it is given, and the game to play it in. See
- * docs/authoring-enemies.md.
- */
-export { FAMILIES, type ActorFamily } from './actors/families.js';
-export { checkFamilies } from './actors/family-checks.js';
-export { GameComponents } from './components.js';
-export { BadstrGame, type GameEnvironment } from './controller.js';
