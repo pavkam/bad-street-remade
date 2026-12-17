@@ -964,7 +964,8 @@ async function loadBuild(root) {
     load('dist/controller.js'),
     // A build whose pictures hold colours has no palette.
     load('dist/rendering/compiled-palette.js').catch(() => ({ default: { colours: [] } })),
-    load('dist/resources.js'),
+    // The pictures are in the page's module; an older build has them in a module of their own.
+    load('dist/game.js').then((game) => (game.BUNDLED_ARTWORK ? game : load('dist/resources.js'))),
     load('dist/rendering/panorama.js'),
     load('tests/adapters/stage-completion.mjs'),
     load('tests/adapters/session-probe.mjs'),

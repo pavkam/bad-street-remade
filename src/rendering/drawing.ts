@@ -1,7 +1,6 @@
 /*
  * What can be drawn into a picture: one colour, a sprite, text, and another picture as it is.
  */
-import type { Bitmap } from '../resources.js';
 import { requiredAt } from '../utils.js';
 import { fontTiles, GLYPH_SIZE, TEXT_GRID, type TextPlace } from './font.js';
 import { UNITS_PER_COLUMN } from '../streets/coordinates.js';
@@ -28,6 +27,46 @@ export function colourOf(rgb: number): number {
     (LITTLE_ENDIAN
       ? (CHANNEL_MAX << ALPHA_SHIFT) | (blue << RED_SHIFT) | (green << GREEN_SHIFT) | red
       : (red << ALPHA_SHIFT) | (green << RED_SHIFT) | (blue << GREEN_SHIFT) | CHANNEL_MAX) >>> 0
+  );
+}
+
+/** A picture: one colour per pixel, row by row (see `colourOf` in rendering/drawing.ts); `HOLE` where it draws nothing. */
+export interface Bitmap {
+  readonly width: number;
+  readonly height: number;
+  readonly pixels: Uint32Array;
+}
+
+/** Where one picture's pixels are in the blob of a built module, its size and its colours. */
+export interface PictureEntry {
+  readonly width: number;
+  readonly height: number;
+  /** The first pixel's place in `data`. */
+  readonly offset: number;
+  /** The colour (0xRRGGBB) of each number its pixels hold. */
+  readonly colours: readonly number[];
+  /** The number that is a hole, if it has holes. */
+  readonly transparent?: number;
+}
+
+/** What the build emits for a set of pictures (tools/build/picture-pack.mjs): one blob and where to find things in it. */
+export interface BuiltPictures {
+  readonly data: Uint8Array;
+}
+
+/** What `badstr:pictures:<name>` is: a family's pictures by image name, over one blob. */
+export interface BuiltFamilyPictures extends BuiltPictures {
+  readonly pictures: Readonly<Record<string, PictureEntry>>;
+}
+
+/** A picture of a built module: its numbers in the module's blob, turned into its colours. */
+export function pictureOf(module: BuiltPictures, entry: PictureEntry): Bitmap {
+  return bitmapOf(
+    entry.width,
+    entry.height,
+    module.data.subarray(entry.offset, entry.offset + entry.width * entry.height),
+    entry.colours,
+    entry.transparent,
   );
 }
 

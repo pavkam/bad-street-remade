@@ -61,7 +61,7 @@ test('the artwork folder holds the pictures the build reads and nothing else', (
 });
 
 test('browser startup loads derived artwork and has no DOS executable dependency', () => {
-  const browser = readFileSync('src/game.ts', 'utf8') + readFileSync('src/resources.ts', 'utf8');
+  const browser = readFileSync('src/game.ts', 'utf8');
   const bundle = readFileSync('dist/browser-bundle.js', 'utf8');
   const build = readFileSync('tools/build/build.mjs', 'utf8');
   const server = readFileSync('tools/build/serve.mjs', 'utf8');

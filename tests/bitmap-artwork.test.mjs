@@ -2,7 +2,7 @@ import { ActorKind } from '../dist/actors/kinds.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { BUNDLED_ARTWORK } from '../dist/resources.js';
+import { BUNDLED_ARTWORK } from '../dist/game.js';
 import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
 import { createHash } from 'node:crypto';
@@ -128,7 +128,7 @@ test('the page and Node get the pictures the authored files hold, decoded when t
   assert.equal(existsSync('dist/assets'), false);
   assert.doesNotMatch(readFileSync('src/game.ts', 'utf8'), /\bfetch\s*\(/);
   assert.doesNotMatch(
-    readFileSync('src/resources.ts', 'utf8'),
+    readFileSync('src/game.ts', 'utf8'),
     /spriteRows|fontTiles|SPRITE_FRAMES|rowWidths|atob|base64/,
   );
 });

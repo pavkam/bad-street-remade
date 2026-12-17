@@ -8,9 +8,8 @@
 import pictures from 'badstr:pictures:lurker';
 import sounds from 'badstr:sounds:lurker';
 import { BrowserGame } from 'badstr/game.js';
-import { FAMILIES } from 'badstr/actors/families.js';
+import { FAMILIES, pictureRecord } from 'badstr/actors/families.js';
 import { ORIGINAL_STREETS } from 'badstr/streets/original-streets.js';
-import { pictureRecord } from 'badstr/resources.js';
 import { lurker } from './lurker.js';
 import { lurkerStreet } from './street.js';
 

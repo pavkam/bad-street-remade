@@ -3,7 +3,7 @@ import type { StreetCamera } from '../streets/street-camera.js';
 import { createPicture, fillLines, lineStart, PICTURE_SIZE, unitsToPicture } from './drawing.js';
 import { GameParameters } from '../parameters.js';
 import { PANEL_HEIGHT } from '../hud/hud.js';
-import type { Bitmap } from '../resources.js';
+import type { Bitmap } from '../rendering/drawing.js';
 import type { Layer } from './renderer.js';
 
 /** How wide a street column is in the picture. */

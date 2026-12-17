@@ -1,4 +1,4 @@
-import type { Bitmap } from '../resources.js';
+import type { Bitmap } from '../rendering/drawing.js';
 import type { BuiltSounds, FamilyCue } from '../audio/cue-book.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { requiredNamed } from '../utils.js';

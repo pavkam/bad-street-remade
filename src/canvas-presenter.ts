@@ -1,5 +1,5 @@
 import { PICTURE_SIZE } from './rendering/drawing.js';
-import type { Bitmap } from './resources.js';
+import type { Bitmap } from './rendering/drawing.js';
 
 const RGBA_CHANNELS = 4;
 /** A pixel is shown this much taller than wide: the picture fills 4:3, as on the DOS display. */

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Panorama, panoramaOf } from '../dist/rendering/panorama.js';
-import { BUNDLED_ARTWORK } from '../dist/resources.js';
+import { BUNDLED_ARTWORK } from '../dist/game.js';
 import { pixelAt } from './adapters/engine-views.mjs';
 import { colourOf } from '../dist/rendering/drawing.js';
 import { RECORDED_COLOURS, recordedNumbers } from './adapters/recorded/game-colours.mjs';
