@@ -134,7 +134,7 @@ function actorSnapshot(game, slot) {
     y,
     health,
     partner.index,
-    spawnNumber(own ?? game.spawns[SpawnPreset.Player]),
+    spawnNumber(own ?? game.cast.spawns[SpawnPreset.Player]),
   ].join(',');
 }
 
@@ -222,7 +222,7 @@ export function captureAssetAllocation() {
       const fresh = newGame();
 
       occupy(fresh, [first, second, FREE, FREE, FREE]);
-      const result = fresh.spawner.spawn(fresh.slots.at(2), fresh.spawns[preset]);
+      const result = fresh.spawner.spawn(fresh.slots.at(2), fresh.cast.spawns[preset]);
 
       spawn.push(
         [
@@ -273,13 +273,13 @@ export function captureAssetAllocation() {
     [SpawnPreset.Bomb, SpawnPreset.Bomb],
   ]) {
     const fresh = newGame();
-    const a = fresh.spawner.spawn(fresh.slots.at(1), fresh.spawns[first]);
-    const b = fresh.spawner.spawn(fresh.slots.at(2), fresh.spawns[second]);
+    const a = fresh.spawner.spawn(fresh.slots.at(1), fresh.cast.spawns[first]);
+    const b = fresh.spawner.spawn(fresh.slots.at(2), fresh.cast.spawns[second]);
 
     fresh.spawner.leaveRoom(fresh.slots.at(1));
     fresh.slots.items[1].standing = undefined;
     fresh.slots.items[1].role = undefined;
-    const c = fresh.spawner.spawn(fresh.slots.at(3), fresh.spawns[second]);
+    const c = fresh.spawner.spawn(fresh.slots.at(3), fresh.cast.spawns[second]);
 
     props[`${presetNumber(first)}>${presetNumber(second)}`] = [a, b, c].map(
       (result) => `${recordedSpawn(result).initialized}/${recordedSpawn(result).accepted}`,

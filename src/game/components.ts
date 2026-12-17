@@ -1,10 +1,9 @@
 import { Cast } from './actors/cast.js';
 import { checkFamilies } from './actors/family-checks.js';
-import { type ActorClasses, ActorRoster, ActorScheduler } from './actors/roster.js';
+import { ActorRoster, ActorScheduler } from './actors/roster.js';
 import type { ActorContext } from './actors/context.js';
 import { PurseBonus } from './actors/granny.js';
 import { type ActorFamily, FAMILIES } from './actors/families.js';
-import type { ActorSpawn } from './actors/entry.js';
 import { GameInput, GameKeyboard } from './input.js';
 import { CueBook } from './audio/cue-book.js';
 import { ScorePlayer } from './audio/score-player.js';
@@ -60,9 +59,6 @@ export class GameComponents {
   readonly streets: readonly Street[];
   readonly families: readonly ActorFamily[];
   readonly randomInteger: RandomInteger;
-  private readonly actorClasses: ActorClasses;
-  /** The spawn presets of the game's families, by preset name. */
-  readonly spawns: Readonly<Record<string, ActorSpawn>>;
   readonly keyboard: GameKeyboard;
   readonly score: PlayerScore;
   readonly motion: SlotMotion;
@@ -105,8 +101,6 @@ export class GameComponents {
     this.slots = slots;
     checkFamilies(this.families);
     this.cast = new Cast(this.families);
-    this.spawns = this.cast.spawns;
-    this.actorClasses = this.cast.actorClasses;
     const { artwork } = options;
     const glyphs = artwork?.glyphs ?? [];
 
@@ -135,7 +129,7 @@ export class GameComponents {
     // The actors and what they draw on, then the context they are made with. An actor reaches the
     // other actors through its context, which holds the roster, so the roster gets the context last:
     // the one cycle that is real.
-    this.actors = new ActorRoster({ slots, actorClasses: this.actorClasses });
+    this.actors = new ActorRoster({ slots, actorClasses: this.cast.actorClasses });
     this.geometry = new Geometry(slots, this.actors);
     this.spawner = new ActorSpawner(slots, this.actors, this.cast.roles);
     this.actionFrames = new ActorScheduler({
@@ -148,7 +142,7 @@ export class GameComponents {
       roles: this.cast.roles,
       sheets: this.cast.sheets,
       interactions: this.cast.interactions,
-      spawns: this.spawns,
+      spawns: this.cast.spawns,
       slots,
       shared: this.cast.shared,
       actors: this.actors,
@@ -175,7 +169,7 @@ export class GameComponents {
         slots: this.slots,
         spawner: this.spawner,
         session: this.session,
-        spawns: this.spawns,
+        spawns: this.cast.spawns,
       },
     });
     this.streetRun = new StreetRun({

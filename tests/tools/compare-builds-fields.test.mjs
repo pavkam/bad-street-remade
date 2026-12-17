@@ -15,7 +15,7 @@ function liveEntity() {
   const game = new GameComponents({ randomInteger: () => 0 });
 
   game.spawner.clearSlots();
-  game.spawner.spawn(game.slots.at(1), game.spawns[SpawnPreset.Scalper]);
+  game.spawner.spawn(game.slots.at(1), game.cast.spawns[SpawnPreset.Scalper]);
 
   return game.slots.items[1];
 }

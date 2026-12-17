@@ -38,9 +38,9 @@ export function captureActorFacing() {
   game.session.turn = 'first';
   game.session.active.streetId = 1;
   game.spawner.clearSlots();
-  game.spawner.spawn(game.slots.at(0), game.spawns[SpawnPreset.Player]);
-  game.spawner.spawn(game.slots.at(1), game.spawns[SpawnPreset.MafiosoFromRight]);
-  game.spawner.spawn(game.slots.at(2), game.spawns[SpawnPreset.MafiosoFromRight]);
+  game.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Player]);
+  game.spawner.spawn(game.slots.at(1), game.cast.spawns[SpawnPreset.MafiosoFromRight]);
+  game.spawner.spawn(game.slots.at(2), game.cast.spawns[SpawnPreset.MafiosoFromRight]);
   const actor = game.actors.get(1);
   const state = game.slots.items[1];
   const linked = game.slots.items[2];

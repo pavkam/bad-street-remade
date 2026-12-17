@@ -14,12 +14,15 @@ export function actorFixture(preset, random) {
   game.session.active.streetId = 1;
   game.spawner.clearSlots();
   assert.equal(
-    game.spawner.spawn(game.slots.at(0), game.spawns[SpawnPreset.Player]) === 'spawned',
+    game.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Player]) === 'spawned',
     true,
   );
 
   if (preset !== SpawnPreset.Player) {
-    assert.equal(game.spawner.spawn(game.slots.at(1), game.spawns[preset]) === 'spawned', true);
+    assert.equal(
+      game.spawner.spawn(game.slots.at(1), game.cast.spawns[preset]) === 'spawned',
+      true,
+    );
   }
 
   game.slots.items[0].x = 100;

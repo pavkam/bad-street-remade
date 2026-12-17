@@ -14,7 +14,7 @@ function fixture(behavior = SpawnBehavior.Default) {
   game.slots.items[0].x = 500;
   const result = game.spawner.spawn(
     game.slots.at(1),
-    game.spawns[SpawnPreset.SpeechBubble],
+    game.cast.spawns[SpawnPreset.SpeechBubble],
     behavior,
   );
 
@@ -70,7 +70,7 @@ test('native actor instances are discarded when a slot is reused or the pool is 
   game.slots.items[1].standing = undefined;
   game.spawner.spawn(
     game.slots.at(1),
-    game.spawns[SpawnPreset.SpeechBubble],
+    game.cast.spawns[SpawnPreset.SpeechBubble],
     SpawnBehavior.NiceDogBubble,
   );
   assert.notEqual(game.actors.get(1), first);
