@@ -11,6 +11,7 @@ The class [`Street`](../src/streets/street.ts) holds everything about a level: i
 ```ts
 import { mafioso } from '../actors/mafioso.js';
 import { fromRight } from '../actors/entry.js';
+import greyStoops from '../../assets/graphics/panoramas/grey-stoops.png';
 import { Street } from './street.js';
 
 const reinforcements = 43.1;
@@ -22,7 +23,7 @@ export const firstStreet = new Street({
   timeLimitSeconds: 160,
   enemyReach: 54,
   strikes: { family: 'combination', sweep: true },
-  panorama: 'grey-stoops',
+  panorama: greyStoops,
   checkpoints: [
     {
       *play(scene) {
@@ -46,7 +47,7 @@ export const firstStreet = new Street({
 - **id** identifies the street; **nextId** is the whole of progression (the order 7 → 9 → 8 → 10 → 6 is data too). The displayed stage number only counts the streets played.
 - **timeLimitSeconds** is the countdown when the street is entered, a whole number of seconds from 1 to 999; the `Street` constructor throws a `RangeError` for any other.
 - **enemyReach** is how near the player must be, in world units, before the shipped enemies act. **fastMomentum** is about the player: the running-jump momentum fades faster (`GameParameters.jump.momentumDecay`). **strikes** names the player's attacks here: a `family` and whether the player may `sweep`.
-- **panorama** names the picture under [`assets/graphics/panoramas`](../assets/graphics/panoramas); its width is the street's length in world columns.
+- **panorama** is the picture, imported from its file under [`assets/graphics/panoramas`](../assets/graphics/panoramas); its width is the street's length in world columns (`street.columns`).
 - **checkpoints** are the restart points in the order the player earns them. `at` says where one lies along the street, in percent of its length like every landmark (left out at the opening, which lies at 0); `timePenaltySeconds` is taken off the time limit when a stage starts there (left out: 0); `gate` says where the end gate holds the picture when it is not the street's end; `panorama` names the picture shown from there on when part of the street looks different (left out: the street's picture). A stage that starts at checkpoint _n_ plays the stretches from _n_ on; the engine earns the next restart point when a stretch ends (the last stretch earns none), so a stretch holds no call for it.
 
 A position is a percent of the street's length with two decimals; the engine turns it into the nearest column (`Street.columnAt` in [street.ts](../src/streets/street.ts)), so two decimals reach every original column. Write each one as a constant of its own above the street.
@@ -88,7 +89,7 @@ for (const finding of checkStreetArtwork(myStreet, (kind) => roles[kind], spawns
 
 ## The picture
 
-A street draws one of the panoramas in [assets/graphics/panoramas](../assets/graphics/panoramas) by name; the shipped ten use five, and a street and the one five places later name the same one. A picture of your own is a PNG there, its width the street's length (8 pixels to a column): [assets/README.md](../assets/README.md#add-a-panorama) lists the steps. The street states its restart points in percent; a checkpoint where the street looks different names a whole picture of its own (`panorama: 'grey-stoops-second-encounter'`, and a name the game has no picture of is an error). [tests/street-scenery.test.mjs](../tests/street-scenery.test.mjs) checks the shipped ten's places against the original's columns. The camera can scroll one column past the art where the original repeats the scenery (`SCENERY_LOOP_COLUMNS` in `panorama.ts`); a new street that scrolls past its art needs that period measured. [tools/artwork/README.md](../tools/artwork/README.md) explains how the originals were measured.
+A street draws one of the panoramas in [assets/graphics/panoramas](../assets/graphics/panoramas), which it imports (`import greyStoops from '../../assets/graphics/panoramas/grey-stoops.png'`; the build decodes the file and stops with its name if it is wrong). The shipped ten use five by day and five at dusk. A picture of your own is a PNG there, its width the street's length (8 pixels to a column): [assets/README.md](../assets/README.md#add-a-panorama) lists the steps. The street states its restart points in percent; a checkpoint where the street looks different imports a whole picture of its own (`panorama: greyStoopsSecondEncounter`). [tests/street-scenery.test.mjs](../tests/street-scenery.test.mjs) checks the shipped ten's places against the original's columns. The camera can scroll one column past the art where the original repeats the scenery (`SCENERY_LOOP_COLUMNS` in `panorama.ts`); a new street that scrolls past its art needs that period measured. [tools/artwork/README.md](../tools/artwork/README.md) explains how the originals were measured.
 
 ## Adding it
 

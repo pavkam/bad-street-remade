@@ -1,8 +1,8 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { build } from 'esbuild';
-import { streetLengths } from './panorama-artwork.mjs';
+import { keepImportsExceptPictures, pngImport } from './png-import.mjs';
 import { compileScore, cueNames } from './score-codec.mjs';
 import { bundleOptions, bundlePage, GENERATED, inRoot, root } from './page-bundle.mjs';
 import { shippedArtworkPlugin } from './shipped-artwork.mjs';
@@ -22,6 +22,26 @@ function compileTypeScript() {
   if (result.status !== 0) {
     process.exit(result.status ?? 1);
   }
+}
+
+/**
+ * The sources that import pictures (the streets, and the examples, which are transpiled beside them)
+ * get the pictures put inside them, in dist/, where Node loads them; the browser bundle imports them itself.
+ */
+async function putPicturesIn() {
+  const importing = readdirSync(inRoot('src'), { recursive: true })
+    .filter((file) => file.endsWith('.ts') && !file.endsWith('.d.ts'))
+    .map((file) => `src/${file}`)
+    .filter((file) => /\.png';/.test(readFileSync(inRoot(file), 'utf8')));
+
+  await build({
+    ...bundleOptions,
+    entryPoints: importing,
+    plugins: [pngImport, keepImportsExceptPictures],
+    outdir: 'dist',
+    outbase: 'src',
+    allowOverwrite: true,
+  });
 }
 
 async function writeModule(path, value) {
@@ -51,6 +71,7 @@ async function generateScore() {
 
 await rm(new URL('../../dist/', import.meta.url), { recursive: true, force: true });
 compileTypeScript();
+await putPicturesIn();
 
 await mkdir(new URL('../../dist/data', import.meta.url), { recursive: true });
 // The pose sheets read their pictures' sizes while they load, so these come first.
@@ -61,7 +82,6 @@ const { spriteFiles } = await import('../../dist/actors/families.js');
 
 await mkdir(new URL('../../dist/audio', import.meta.url), { recursive: true });
 await generateScore();
-await writeModule(GENERATED.streetLengths, await streetLengths());
 
 // The page: the generated modules replace the typed stubs the sources import.
 await bundlePage({ entry: 'src/page.ts', outfile: 'dist/browser-bundle.js', spriteFiles });
@@ -91,7 +111,7 @@ await build({
 // to dist), so one copy of every game module serves the game, the tests and an example's page.
 await build({
   ...bundleOptions,
-  bundle: false,
+  plugins: [pngImport, keepImportsExceptPictures],
   entryPoints: readdirSync(new URL('../../examples/', import.meta.url), { recursive: true })
     .filter((file) => file.endsWith('.ts'))
     .map((file) => `examples/${file}`),

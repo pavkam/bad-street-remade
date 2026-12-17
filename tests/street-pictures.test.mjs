@@ -1,10 +1,10 @@
+import { SHIPPED_PANORAMAS } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdirSync } from 'node:fs';
 import { recordedPanorama as getPanorama } from './adapters/recorded/recorded-panoramas.mjs';
 import { fileBitmap } from './adapters/artwork.mjs';
 import { colourAt } from './adapters/engine-views.mjs';
-import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
 import { SHIPPED_STREETS } from '../dist/game.js';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
@@ -27,7 +27,7 @@ for (const checkpoint of [0, 1]) {
     const picture = getPanorama('grey-stoops', checkpoint);
     const dusk = getPanorama('dusk-grey-stoops', checkpoint);
 
-    assert.equal(SHIPPED_STREETS[5].panorama, 'dusk-grey-stoops');
+    assert.equal(SHIPPED_STREETS[5].panorama.name, 'dusk-grey-stoops');
     assert.deepEqual([dusk.width, dusk.height], [picture.width, picture.height]);
     assert.deepEqual([picture.width, picture.height], [928, 168]);
   });
@@ -42,7 +42,7 @@ const pictures = readdirSync(directory).filter((file) => file.endsWith('.png'));
 
 for (const filename of pictures) {
   test(`the street picture ${filename} is drawn as its file holds it`, () => {
-    const picture = BUNDLED_ARTWORK.panoramas.get(filename.replace(/\.png$/, ''));
+    const picture = SHIPPED_PANORAMAS.get(filename.replace(/\.png$/, ''));
     const file = fileBitmap(new URL(filename, directory).pathname);
 
     assert.deepEqual([picture.width, picture.height], [file.width, file.height]);
@@ -54,10 +54,10 @@ test("every panorama picture is a street's or one of its checkpoints'", () => {
   const named = new Set();
 
   for (const street of SHIPPED_STREETS) {
-    named.add(`${street.panorama}.png`);
+    named.add(`${street.panorama.name}.png`);
 
     for (const checkpoint of street.checkpoints) {
-      named.add(`${checkpoint.panorama ?? street.panorama}.png`);
+      named.add(`${(checkpoint.panorama ?? street.panorama).name}.png`);
     }
   }
 

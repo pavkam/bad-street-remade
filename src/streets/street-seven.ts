@@ -10,6 +10,7 @@ import {
   patrolling,
   slowFromRight,
 } from '../actors/entry.js';
+import duskBrickRowhouses from '../../assets/graphics/panoramas/dusk-brick-rowhouses.png';
 import { Street } from './street.js';
 
 const openingMafiosoWave = 40.54;
@@ -24,7 +25,7 @@ export const seventhStreet = new Street({
   enemyReach: 64,
   fastMomentum: true,
   strikes: { family: 'repeated', sweep: false },
-  panorama: 'dusk-brick-rowhouses',
+  panorama: duskBrickRowhouses,
   checkpoints: [
     {
       *play(scene) {

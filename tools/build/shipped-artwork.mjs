@@ -2,7 +2,6 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
-import { readPanoramaPictures } from './panorama-artwork.mjs';
 import { PicturePacker, picturesModule } from './picture-pack.mjs';
 
 const TITLE_FILE = 'assets/graphics/title.png';
@@ -84,7 +83,7 @@ function titlePicture(picture, file, size) {
 
 /**
  * Every picture the game ships, decoded and checked: the sprites (exactly the files the poses
- * name), the status panel's bar pieces (exactly the files it names), the font cut into tiles, the street panoramas, the publisher splash and the title picture. The pixels are
+ * name), the status panel's bar pieces (exactly the files it names), the font cut into tiles, the publisher splash and the title picture. The pixels are
  * one blob `data`; the rest says where each picture is in it.
  */
 export async function shippedArtwork(root, spriteFiles) {
@@ -168,13 +167,10 @@ export async function shippedArtwork(root, spriteFiles) {
   });
   const title = packer.add({ ...titleFile, colours: titleFile.palette });
 
-  const panoramas = Object.fromEntries(
-    readPanoramaPictures().map(({ name, ...picture }) => [name, packer.add(picture)]),
-  );
   const splashEntry = packer.add({ ...splash, colours: splash.palette });
   const { data } = packer.finish();
 
-  return { data, glyphs, sprites, hud, panoramas, splash: splashEntry, title };
+  return { data, glyphs, sprites, hud, splash: splashEntry, title };
 }
 
 /** The esbuild plugin that serves `badstr:artwork`: the shipped pictures, decoded when the game is built. */

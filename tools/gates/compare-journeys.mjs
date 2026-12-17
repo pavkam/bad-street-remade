@@ -36,7 +36,7 @@ import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { encodeIndexedPng } from '../build/indexed-png.mjs';
-import { originalPanoramas } from '../../tests/adapters/original-artwork.mjs';
+import { originalPanoramas, withDuskNames } from '../../tests/adapters/original-artwork.mjs';
 
 /** Steps (presents, boundaries, clock ticks and input waits) a script may wait for one condition. */
 const PATIENCE = 400_000;
@@ -1006,11 +1006,13 @@ async function loadBuild(root) {
     // Both builds draw the original streets, so a repainted background is not a difference of play.
     artwork: {
       ...BUNDLED_ARTWORK,
-      panoramas: originalPanoramas(Panorama, {
-        numbers: !(BUNDLED_ARTWORK.title.pixels instanceof Uint32Array),
-        // A build from before 2026-12-17 lays a restart point's patch over the opening.
-        patched: Panorama.length > 3,
-      }),
+      panoramas: withDuskNames(
+        originalPanoramas(Panorama, {
+          numbers: !(BUNDLED_ARTWORK.title.pixels instanceof Uint32Array),
+          // A build from before 2026-12-17 lays a restart point's patch over the opening.
+          patched: Panorama.length > 3,
+        }),
+      ),
     },
     completion: completion.completionOfByte,
     progress: (player) => probe.setProgress(player, 1),
