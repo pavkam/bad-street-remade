@@ -2,13 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { UnitSignal } from '../dist/combat/signal.js';
 import { Impact } from '../dist/combat/impact.js';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { ControlButton, holdButtons } from './adapters/buttons.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { isRunning } from './adapters/engine-views.mjs';
 
 test('an actor owns isolated action state and disposes it when its slot is reused', () => {
-  const { game } = actorFixture(SpawnPreset.MafiosoFromRight);
+  const { game } = actorFixture('mafioso-from-right');
   const actor = game.units.get(1);
   const player = game.units.get(0);
 
@@ -25,7 +24,7 @@ test('an actor owns isolated action state and disposes it when its slot is reuse
 });
 
 test('projectile follow-ups use the linked target recovery policy for physical input and impacts', () => {
-  const { game } = actorFixture(SpawnPreset.KarateGuy);
+  const { game } = actorFixture('karate-guy');
   const actor = game.units.get(1);
   const player = game.units.get(0);
 

@@ -25,7 +25,7 @@ import {
   RECORDED_THROWN_SLOTS,
 } from './recorded/recorded-selectors.mjs';
 import { recordedSelectorOf } from './recorded/recorded-poses.mjs';
-import { kindNumber, recordedNames, roleByte, SpawnPreset } from './recorded/kind-numbers.mjs';
+import { kindNumber, recordedNames, roleByte } from './recorded/kind-numbers.mjs';
 import { UnitKind } from '../../dist/units/kinds.js';
 import { STRIDE } from '../../dist/units/enemies/walks.js';
 import { Idle } from '../../dist/units/player/actions/index.js';
@@ -281,7 +281,7 @@ export function traceBehavior({
   game.session.turn = 'first';
   game.session.active.streetId = 1;
   game.playfield.spawner.clearSlots();
-  game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Player]);
+  game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns['player']);
   game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[preset]);
   occupy.forEach((other, index) => {
     game.playfield.spawner.spawn(game.slots.at(index + 2), game.cast.spawns[other]);

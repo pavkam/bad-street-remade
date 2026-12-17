@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/combat/impact.js';
 import { UnitBeat } from '../dist/units/unit-script.js';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { HoldState } from '../dist/combat/hold.js';
 import { Interruption } from '../dist/units/state.js';
@@ -17,7 +16,7 @@ import { Interruption } from '../dist/units/state.js';
  * may interrupt it, then its behavior begins (see startSelection), so the lock comes from the selection.
  */
 function victimIn(impact) {
-  const { game, services } = actorFixture(SpawnPreset.MafiosoFromRight);
+  const { game, services } = actorFixture('mafioso-from-right');
   const actor = game.units.get(1);
   const player = game.slots.items[0];
   const calls = [];
