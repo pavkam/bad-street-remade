@@ -77,7 +77,7 @@ const streets = [
     enemyReach: 60,
     fastMomentum: true,
     strikes: { family: 'combination', sweep: true },
-    panorama: SHIPPED_PICTURES.get('grey-stoops'),
+    panorama: SHIPPED_PICTURES.get('street-1'),
     checkpoints: [
       {
         *play(scene) {

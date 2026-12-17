@@ -190,21 +190,21 @@ test('a pending hit draws four samples on each scenery command, in shared combat
   );
 
   game.session.active.streetId = 1;
-  game.streetRun.enterStreet(SHIPPED_STREETS[0]);
+  game.stage.enterStreet(SHIPPED_STREETS[0]);
   hitResponseOf(game).request(3);
   game.randomInteger(17);
-  game.streetRun.holdAtStreetEnd();
+  game.stage.holdAtStreetEnd();
   game.randomInteger(5);
-  game.streetRun.advanceCamera();
+  game.stage.advanceCamera();
   assert.deepEqual(bounds, [17, ...Array(20).fill(100), 5]);
   game.response.clear();
-  game.streetRun.holdAtStreetEnd();
+  game.stage.holdAtStreetEnd();
   assert.equal(bounds.length, 22);
 });
 
 test('partial camera steps preserve columns and actor positions through a pause at the last pixel', () => {
   const game = new Game();
-  const world = game.streetRun;
+  const world = game.stage;
 
   game.camera.phaseUnits = 7;
   game.response.clear();

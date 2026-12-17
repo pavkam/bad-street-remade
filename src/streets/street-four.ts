@@ -14,7 +14,7 @@ import {
   rushFromRight,
   slowFromRight,
 } from '../actors/entry.js';
-import brickShopfronts from '../../assets/graphics/panoramas/brick-shopfronts.png';
+import streetPicture from '../../assets/graphics/panoramas/street-4.png';
 import { Street } from './street.js';
 
 // Each landmark is named for the encounter it releases. The opening, the second encounter
@@ -40,7 +40,7 @@ export const fourthStreet = new Street({
   timeLimitSeconds: 150,
   enemyReach: 64,
   strikes: { family: 'heldLinked', sweep: true },
-  panorama: brickShopfronts,
+  panorama: streetPicture,
   checkpoints: [
     {
       *play(scene) {

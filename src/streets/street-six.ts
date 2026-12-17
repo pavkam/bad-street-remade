@@ -10,8 +10,7 @@ import {
   rushFromLeft,
   slowFromRight,
 } from '../actors/entry.js';
-import duskGreyStoops from '../../assets/graphics/panoramas/dusk-grey-stoops.png';
-import duskGreyStoopsSecondEncounter from '../../assets/graphics/panoramas/dusk-grey-stoops-second-encounter.png';
+import streetPicture from '../../assets/graphics/panoramas/street-6.png';
 import { Street } from './street.js';
 
 const grannyAndSlowMafiosi = 47.41;
@@ -26,7 +25,7 @@ export const sixthStreet = new Street({
   enemyReach: 64,
   fastMomentum: true,
   strikes: { family: 'combination', sweep: false },
-  panorama: duskGreyStoops,
+  panorama: streetPicture,
   checkpoints: [
     {
       *play(scene) {
@@ -44,7 +43,6 @@ export const sixthStreet = new Street({
     },
     {
       at: 34.48,
-      panorama: duskGreyStoopsSecondEncounter,
       timePenaltySeconds: 30,
       *play(scene) {
         yield scene.spawn(bulldog.cast, 'Checkpoint bulldog');

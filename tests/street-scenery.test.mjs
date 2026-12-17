@@ -1,8 +1,11 @@
+import {
+  ORIGINAL_PANORAMAS as directory,
+  originalPictureOf,
+} from './adapters/original-artwork.mjs';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
-import { ORIGINAL_PANORAMAS as directory } from './adapters/original-artwork.mjs';
 
 const manifests = new Map(
   readdirSync(directory)
@@ -17,8 +20,8 @@ const manifests = new Map(
 // manifest (tests/assets/original-panoramas) states the same places in columns. They must agree.
 for (const street of ORIGINAL_TEN) {
   test(`street ${street.id} names a picture and restart points its manifest states in columns`, () => {
-    // Streets 6 to 10 show a dusk repaint of the original picture they shared with streets 1 to 5.
-    const manifest = manifests.get(street.panorama.name.replace(/^dusk-/, ''));
+    // Each street shows a picture of its own, as long as the original picture it showed.
+    const manifest = manifests.get(originalPictureOf(street.panorama.name));
 
     assert.ok(manifest, `no manifest for ${street.panorama.name}`);
     assert.equal(street.columns, manifest.endColumn);
@@ -40,14 +43,14 @@ for (const street of ORIGINAL_TEN) {
   });
 }
 
-test("the street five places later shows the dusk repaint of the first one's picture", () => {
-  for (let id = 1; id <= 5; id++) {
-    assert.equal(`dusk-${ORIGINAL_TEN[id - 1].panorama.name}`, ORIGINAL_TEN[id + 4].panorama.name);
+test('every street shows a picture of its own, as long as the original one it showed', () => {
+  const names = ORIGINAL_TEN.map(({ panorama }) => panorama.name);
+
+  assert.equal(new Set(names).size, 10);
+
+  for (const street of ORIGINAL_TEN) {
+    const original = manifests.get(originalPictureOf(street.panorama.name));
+
+    assert.equal(street.panorama.width / 8, original.endColumn, street.panorama.name);
   }
-
-  // Streets 1 to 5 draw the five pictures of the original, repainted; more panoramas may exist beside them.
-  const drawn = new Set(ORIGINAL_TEN.slice(0, 5).map(({ panorama }) => panorama.name));
-
-  assert.equal(drawn.size, 5);
-  assert.ok([...drawn].every((name) => manifests.has(name)));
 });

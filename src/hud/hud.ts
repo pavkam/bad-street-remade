@@ -9,7 +9,7 @@ import type { Font } from '../rendering/font.js';
 import { type Layer, Screen } from '../rendering/screen.js';
 import { HudClock } from './clock.js';
 import { Leader } from './leader.js';
-import { PanelPainter } from './panel-painter.js';
+import type { PanelLook } from './panel-painter.js';
 import { PANEL_NAMES, PlayerPanel } from './player-panel.js';
 import { StaminaGauges } from './stamina-gauges.js';
 
@@ -23,20 +23,28 @@ interface HudContext {
   readonly highScores: Pick<HighScoreTable, 'leader'>;
 }
 
-/**
- * What the status panel shows, and when that changes. Each part holds its own values and draws itself
- * from them, not from the players: a score appears when it is shown, not when it is counted.
- */
-export class Hud implements Layer {
+/** The ground colour the panel's parts are drawn on. */
+class PanelGround implements Layer {
   readonly scrollFactor = 0;
   readonly shakes = false;
+
+  draw(picture: Bitmap): void {
+    fillLines(picture, 0, Screen.PANEL_HEIGHT, SCREEN_COLOURS.ground);
+  }
+}
+
+/**
+ * What the status panel shows, and when that changes. Each part is a layer that holds its own values
+ * and draws itself from them, not from the players: a score appears when it is shown, not when it is
+ * counted. `layers` are the parts from the back to the front.
+ */
+export class Hud {
   readonly clock: HudClock;
   readonly gauges: StaminaGauges;
-  readonly leader = new Leader();
-  readonly panels: Readonly<Record<PlayerName, PlayerPanel>> = {
-    first: new PlayerPanel('first'),
-    second: new PlayerPanel('second'),
-  };
+  readonly leader: Leader;
+  /** The parts, from the back to the front: the screen draws them. */
+  readonly layers: readonly Layer[];
+  readonly panels: Readonly<Record<PlayerName, PlayerPanel>>;
 
   /**
    * The stage number and whose panel carries it; the other player's panel is blank. Undefined while none
@@ -46,11 +54,31 @@ export class Hud implements Layer {
 
   constructor(
     private readonly game: HudContext,
-    private readonly font: Font,
-    private readonly pictures: ReadonlyMap<string, Bitmap>,
+    font: Font,
+    pictures: ReadonlyMap<string, Bitmap>,
   ) {
-    this.clock = new HudClock(game);
-    this.gauges = new StaminaGauges(game.slots);
+    const look: PanelLook = { font, pictures };
+    const stageOf = (name: PlayerName): (() => number | undefined) => {
+      return () => (this.stageNumber?.player === name ? this.stageNumber.number : undefined);
+    };
+
+    this.leader = new Leader(look);
+    this.panels = {
+      first: new PlayerPanel('first', look, stageOf('first')),
+      second: new PlayerPanel('second', look, stageOf('second')),
+    };
+    this.clock = new HudClock(game, look);
+    this.gauges = new StaminaGauges(game.slots, look);
+    // Later parts cover earlier ones where they share cells: the leader's initials cover the second
+    // turn label, the gauges the second lives bar.
+    this.layers = [
+      new PanelGround(),
+      this.panels.first,
+      this.panels.second,
+      this.leader,
+      this.clock,
+      this.gauges,
+    ];
   }
 
   /** The status panel is rebuilt: its words are on it, the clock is blank and lit. */
@@ -154,33 +182,5 @@ export class Hud implements Layer {
     }
 
     this.panels.first.score = session.active.score;
-  }
-
-  /**
-   * The parts in order on the ground colour; what is undefined is not painted. Later parts cover earlier
-   * ones where they share cells: the leader's initials cover the second turn label, the gauges the
-   * second lives bar.
-   */
-  draw(picture: Bitmap): void {
-    const painter = new PanelPainter(picture, this.font, this.pictures);
-
-    fillLines(picture, 0, Screen.PANEL_HEIGHT, SCREEN_COLOURS.ground);
-
-    for (const name of PANEL_NAMES) {
-      this.panels[name].drawReadouts(
-        painter,
-        this.stageNumber?.player === name ? this.stageNumber.number : undefined,
-      );
-    }
-
-    this.leader.draw(painter);
-    this.clock.draw(painter);
-    this.gauges.drawLabels(painter);
-
-    for (const name of PANEL_NAMES) {
-      this.panels[name].drawLives(painter);
-    }
-
-    this.gauges.drawGauges(painter);
   }
 }

@@ -1,3 +1,4 @@
+import { originalPictureOf } from '../original-artwork.mjs';
 import { SHIPPED_PICTURES } from '../shipped-panoramas.mjs';
 
 // The street definitions as they were recorded: the stage's enemy reach was a count of pixels, and
@@ -29,7 +30,7 @@ export const STARTUP_STREET = Object.assign(Object.create(Street.prototype), {
   enemyReach: 0,
   fastMomentum: false,
   strikes: undefined,
-  panorama: SHIPPED_PICTURES.get('grey-stoops'),
+  panorama: SHIPPED_PICTURES.get('street-1'),
   checkpoints: [{ *play() {} }],
 });
 
@@ -43,6 +44,6 @@ export function recordedStreet({ panorama, ...definition }) {
     ...definition,
     enemyReach: definition.enemyReach / UNITS_PER_PIXEL,
     // Streets 6 to 10 show the dusk repaint of the picture the original gave them.
-    backgroundLayout: LAYOUT_PICTURES.indexOf(panorama.name.replace(/^dusk-/, '')),
+    backgroundLayout: LAYOUT_PICTURES.indexOf(originalPictureOf(panorama.name)),
   };
 }
