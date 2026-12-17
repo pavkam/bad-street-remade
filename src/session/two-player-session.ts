@@ -1,4 +1,4 @@
-import { PlayerSession } from './session.js';
+import { PlayerSession } from './player-session.js';
 
 /** A game of two players, who play in turn: a lost life passes it. */
 export class TwoPlayerSession extends PlayerSession {

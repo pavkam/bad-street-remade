@@ -191,7 +191,7 @@ test('production functions and browser dependencies contain no CPU execution sca
 });
 
 test('units know nothing of the HUD, the lobby, the players, the session or the keyboard', () => {
-  const outside = /from '(?:\.\.\/)+(?:hud\/|lobby\/|keyboard\/|session\/|game\.js)/;
+  const outside = /from '(?:\.\.\/)+(?:hud\/|lobby\/|keyboard\/|session\/|game\/)/;
 
   for (const file of files('src/units').filter((file) => file.endsWith('.ts'))) {
     assert.doesNotMatch(readFileSync(file, 'utf8'), outside, file);
@@ -206,6 +206,26 @@ test('the root of src holds only the parameters and the utilities', () => {
     'parameters.ts',
     'utils.ts',
   ]);
+});
+
+test('a file has one public class at most', () => {
+  // Still to be split; a file leaves this list when it is, and none joins it.
+  const toSplit = [
+    'src/hud/panel-painter.ts',
+    'src/lobby/high-scores.ts',
+    'src/rendering/font.ts',
+    'src/rendering/panorama.ts',
+    'src/streets/street.ts',
+  ];
+  const crowded = files('src')
+    .filter((file) => file.endsWith('.ts'))
+    .filter(
+      (file) => (readFileSync(file, 'utf8').match(/^export (?:abstract )?class /gm) ?? []).length > 1,
+    )
+    .map((file) => relative('.', file))
+    .sort();
+
+  assert.deepEqual(crowded, toSplit);
 });
 
 test('the keyboard knows nothing of the game', () => {
