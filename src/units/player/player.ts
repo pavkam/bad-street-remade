@@ -4,7 +4,13 @@ import { ActorSignal } from '../../combat/signal.js';
 import { Impact } from '../../combat/impact.js';
 import { Actor, type ActorSequence } from '../actor.js';
 import { type ActionClass, Crouch, Idle } from './actions/index.js';
-import { Death, HeavyKnockdown, KnockedDown, SlidingKnockdown, SpinningHit } from './reactions/index.js';
+import {
+  Death,
+  HeavyKnockdown,
+  KnockedDown,
+  SlidingKnockdown,
+  SpinningHit,
+} from './reactions/index.js';
 import type { PlayerOrder } from './index.js';
 import { unit } from '../declaration.js';
 import { enterFacingRightAt } from '../../streets/entry.js';

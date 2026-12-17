@@ -427,8 +427,6 @@ export const mafioso = enemy({
       damage: 1,
     }),
   },
-  companions: [
-    mafiosoBlade,
-  ],
+  companions: [mafiosoBlade],
   actor: () => MafiosoActor,
 });

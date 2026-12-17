@@ -268,8 +268,6 @@ export const gorilla = enemy({
   enters: {
     right: { entry: enterFacingLeftAt(ENTER_FROM_RIGHT_X - ENTRY_NEARER_UNITS) },
   },
-  companions: [
-    gorillaAttack,
-  ],
+  companions: [gorillaAttack],
   actor: () => GorillaActor,
 });

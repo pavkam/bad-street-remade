@@ -40,9 +40,7 @@ export interface OrderIdentity {
 /** Nobody asks the player for anything. */
 export const NO_ORDER: OrderIdentity = { kind: 'order', name: 'none', turned: 'none' };
 
-export type ActionIdentity =
-  | OrderIdentity
-  | { readonly kind: 'intent'; readonly name: string };
+export type ActionIdentity = OrderIdentity | { readonly kind: 'intent'; readonly name: string };
 export interface ActionPolicy {
   readonly facingOnRefresh?: Facing;
   /** The karate follow-up is allowed unless the linked action specifically blocks it. */

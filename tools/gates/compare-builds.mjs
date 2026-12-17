@@ -24,6 +24,7 @@
 // every spawn preset with every behavior, killed at several updates. Exit code 1 when anything
 // differs, with the first differing update and fields of the first differing scenarios.
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -371,9 +372,7 @@ async function load(directory) {
     // The guard impact no hit delivers is left out where a build still has it, so the draws index the same list.
     impacts: valuesByName(Impact, ['Guard']),
     dealtByPlayerOnly: new Set(DEALT_BY_PLAYER_ONLY.map((name) => Impact[name])),
-    signals: valuesByName(
-      (await unitModule(root, 'signal.js').catch(() => action)).ActorSignal,
-    ),
+    signals: valuesByName((await unitModule(root, 'signal.js').catch(() => action)).ActorSignal),
     behaviors: Object.values(action.SpawnBehavior),
     // The shipped list moved from its own module into the game's on 2026-12-17.
     streets: components.SHIPPED_STREETS ?? streets.ORIGINAL_STREETS,

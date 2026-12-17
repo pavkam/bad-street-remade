@@ -1,6 +1,7 @@
 import { SIZE_MEASURES } from '../../../dist/units/actor-size.js';
 import { ActorSpawner } from '../../../dist/streets/playfield/spawner.js';
 import { Geometry } from '../../../dist/units/geometry.js';
+import { Slots } from '../../../dist/streets/playfield/slots.js';
 
 // The original kept a height frame for every entity: three frames for each two rows the entity's row
 // lies at or above its ground row (at most 41 rows), else 0. The game keeps the player's only (it is
@@ -13,6 +14,18 @@ const PLAYER_FLOOR_FRAME = 12;
 const FRAMES_PER_STEP = 3;
 const MAX_STEP = 41;
 const HEIGHT_FRAMES = new WeakMap();
+
+/** The slots each record was last taken from: a pin gives some of them ground rows of its own. */
+const SLOTS_OF = new WeakMap();
+const takeSlot = Slots.prototype.at;
+
+Slots.prototype.at = function (index) {
+  const slot = takeSlot.call(this, index);
+
+  SLOTS_OF.set(slot, this);
+
+  return slot;
+};
 
 const update = Geometry.prototype.updateFloorStanding;
 
@@ -29,7 +42,7 @@ Geometry.prototype.updateFloorStanding = function (actor) {
   const baseline =
     SIZE_MEASURES[standing.size].hangsAbove === undefined
       ? undefined
-      : this.slots.groundRowOf(standing);
+      : SLOTS_OF.get(actor).groundRowOf(standing);
 
   HEIGHT_FRAMES.set(
     actor,

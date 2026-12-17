@@ -2,7 +2,14 @@ import { CombinationStrike, ForwardStrike, Sweep } from '../units/player/actions
 import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
 import { mafioso } from '../units/enemies/mafioso.js';
-import { fromLeft, fromRight, patrolFromLeft, patrolFromRight, rushFromRight, slowFromRight } from './entry.js';
+import {
+  fromLeft,
+  fromRight,
+  patrolFromLeft,
+  patrolFromRight,
+  rushFromRight,
+  slowFromRight,
+} from './entry.js';
 import streetPicture from '../../assets/graphics/panoramas/street-1.png';
 import { Street } from './street.js';
 

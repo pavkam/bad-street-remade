@@ -1,4 +1,11 @@
-import { type ActorSize, type Place, PLACES, SIZE_MEASURES, type Standing, standingOf } from '../../units/actor-size.js';
+import {
+  type ActorSize,
+  type Place,
+  PLACES,
+  SIZE_MEASURES,
+  type Standing,
+  standingOf,
+} from '../../units/actor-size.js';
 import type { Slot } from '../../units/state.js';
 
 /** A request for room: a size, and the place to try first (the first place unless an actor goes back to its own). */

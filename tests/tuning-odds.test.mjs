@@ -17,7 +17,10 @@ test('chance(percent) is the draw being at least 200 - 2 * percent, one draw eac
 
       game.playfield.spawner.clearSlots();
       game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Player]);
-      game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[SpawnPreset.MafiosoFromRight]);
+      game.playfield.spawner.spawn(
+        game.slots.at(1),
+        game.cast.spawns[SpawnPreset.MafiosoFromRight],
+      );
 
       const actor = game.actors.get(1);
 

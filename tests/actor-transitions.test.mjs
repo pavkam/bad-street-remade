@@ -19,8 +19,10 @@ for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
 
         if (blocked === 'asset') {
           assert.equal(
-            state.playfield.spawner.spawn(state.slots.at(2), state.cast.spawns[SpawnPreset.GrannyPurse]) ===
-              'spawned',
+            state.playfield.spawner.spawn(
+              state.slots.at(2),
+              state.cast.spawns[SpawnPreset.GrannyPurse],
+            ) === 'spawned',
             true,
           );
           state.slots.items[2].actionLockTicks = 2;

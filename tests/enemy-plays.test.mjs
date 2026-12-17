@@ -183,7 +183,10 @@ const PLAYS = {
             stage.player.x = (playerX + 2 * Math.abs((frame % 240) - 120)) % 512;
 
             if (frame === 600 && !stage.present(preset)) {
-              stage.game.playfield.spawner.spawn(stage.game.slots.at(1), stage.game.cast.spawns[preset]);
+              stage.game.playfield.spawner.spawn(
+                stage.game.slots.at(1),
+                stage.game.cast.spawns[preset],
+              );
             }
           });
         },
