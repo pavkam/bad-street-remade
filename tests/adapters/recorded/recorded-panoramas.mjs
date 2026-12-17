@@ -1,6 +1,7 @@
 // The panorama a street showed at its restart point by number, as the pins name it: the original
 // manifest's entries are the restart points in order, and one without a patch shows the opening. The
 // game now draws a restart point that looks different as a picture of its own, <street>-<entry>.
+import { originalPictureOf } from '../original-artwork.mjs';
 import { readFileSync } from 'node:fs';
 import { SHIPPED_PANORAMAS } from '../shipped-panoramas.mjs';
 
@@ -11,7 +12,7 @@ export function recordedPanorama(name, checkpoint) {
 
   try {
     // A dusk repaint keeps the original's layout, so its restart points are the original manifest's.
-    const original = name.replace(/^dusk-/, '');
+    const original = originalPictureOf(name);
 
     ({ entries } = JSON.parse(readFileSync(new URL(`${original}.json`, directory))));
   } catch {

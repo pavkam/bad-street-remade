@@ -5,7 +5,7 @@ import type { PlayerName } from '../player-state.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import { numberText } from '../rendering/font.js';
 import { LIVES_ROW, SCORE_ROW, TURN_ROW } from './layout.js';
-import type { PanelPainter } from './panel-painter.js';
+import { PanelLayer, type PanelLook, type PanelPainter } from './panel-painter.js';
 
 /** The stage counter shows this many digits, so the count wraps back to zero after 99. */
 export const STAGE_NUMBER_CELLS = 2;
@@ -36,13 +36,20 @@ export const PANEL_NAMES: readonly PlayerName[] = ['first', 'second'];
 const SCORE_DIGITS = 6;
 
 /** What one player's panel shows; undefined is not drawn (the ground shows there). */
-export class PlayerPanel {
+export class PlayerPanel extends PanelLayer {
   /** Whether the turn label ("1UP  S»") is on. */
   turnLabel = false;
   score: number | undefined = undefined;
   lives: number | undefined = undefined;
 
-  constructor(readonly name: PlayerName) {}
+  /** `stage` gives the stage number the stage card shows in this panel; undefined when it is not this player's. */
+  constructor(
+    readonly name: PlayerName,
+    look: PanelLook,
+    private readonly stage: () => number | undefined,
+  ) {
+    super(look);
+  }
 
   /** The panel is rebuilt blank. */
   clear(): void {
@@ -51,9 +58,15 @@ export class PlayerPanel {
     this.lives = undefined;
   }
 
-  /** Its turn label, stage number (when the stage card is this player's) and score. */
-  drawReadouts(painter: PanelPainter, stage: number | undefined): void {
+  /** Its turn label, stage number, score and lives bar. */
+  protected paint(painter: PanelPainter): void {
+    this.drawReadouts(painter);
+    this.drawLives(painter);
+  }
+
+  private drawReadouts(painter: PanelPainter): void {
     const places = PANELS[this.name];
+    const stage = this.stage();
 
     if (this.turnLabel) {
       const ordinal = PANEL_NAMES.indexOf(this.name) + 1;
@@ -76,7 +89,7 @@ export class PlayerPanel {
   }
 
   /** Its lives bar: one piece a life, ending at its right edge; nothing at no lives. */
-  drawLives(painter: PanelPainter): void {
+  private drawLives(painter: PanelPainter): void {
     const { lives } = this;
     const right = PANELS[this.name].livesRight;
 

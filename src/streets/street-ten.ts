@@ -5,8 +5,7 @@ import { mafioso } from '../actors/mafioso.js';
 import { motorcyclist } from '../actors/motorcyclist.js';
 import { scalper } from '../actors/scalper.js';
 import { fromRight, marginFromRight, repeatedFromRight } from '../actors/entry.js';
-import duskPosterWalls from '../../assets/graphics/panoramas/dusk-poster-walls.png';
-import duskPosterWallsFinalEncounter from '../../assets/graphics/panoramas/dusk-poster-walls-final-encounter.png';
+import streetPicture from '../../assets/graphics/panoramas/street-10.png';
 import { Street } from './street.js';
 
 const basketBallerWave = 21.46;
@@ -22,7 +21,7 @@ export const tenthStreet = new Street({
   enemyReach: 64,
   fastMomentum: true,
   strikes: { family: 'jumpKick', sweep: false },
-  panorama: duskPosterWalls,
+  panorama: streetPicture,
   checkpoints: [
     {
       *play(scene) {
@@ -64,7 +63,6 @@ export const tenthStreet = new Street({
     },
     {
       at: 56.65,
-      panorama: duskPosterWallsFinalEncounter,
       timePenaltySeconds: 40,
       // The last gate holds ten columns early.
       gate: 95.71,

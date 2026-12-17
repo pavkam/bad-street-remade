@@ -4,7 +4,7 @@ import type { GameSession } from '../game-session.js';
 import { numberText } from '../rendering/font.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import { CLOCK_DIGITS, GAUGE_COLUMN, labelBeforeGauge, TURN_ROW } from './layout.js';
-import type { PanelPainter } from './panel-painter.js';
+import { PanelLayer, type PanelLook, type PanelPainter } from './panel-painter.js';
 
 /** The clock's digits and the word before them. */
 export const CLOCK_PLACE = {
@@ -23,7 +23,7 @@ interface ClockReading {
   readonly dark: boolean;
 }
 
-export class HudClock {
+export class HudClock extends PanelLayer {
   /** Whether the word TIME is on the panel: from the panel's first build. */
   labelled = false;
   /** The seconds on the digits; undefined while they are blank (before the first write). */
@@ -44,7 +44,10 @@ export class HudClock {
 
   constructor(
     private readonly game: { readonly session: Pick<GameSession, 'isDemo' | 'secondsRemaining'> },
-  ) {}
+    look: PanelLook,
+  ) {
+    super(look);
+  }
 
   /** The panel is rebuilt: the word is on it, the digits are blank and lit. */
   reset(): void {
@@ -103,7 +106,7 @@ export class HudClock {
     this.dark = !this.dark;
   }
 
-  draw(painter: PanelPainter): void {
+  protected paint(painter: PanelPainter): void {
     const colours = SCREEN_COLOURS;
 
     if (this.labelled) {
