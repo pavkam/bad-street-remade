@@ -204,6 +204,7 @@ const PINS = [
     '../../tests/pins/game-numbering/game-numbering-capture.mjs',
     'captureGameNumbering',
   ],
+  ['props-play', '../../tests/pins/props-play/props-play-capture.mjs', 'captureProps'],
 ];
 
 for (const [fixture, module, name] of PINS) {
