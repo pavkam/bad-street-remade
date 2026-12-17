@@ -19,7 +19,6 @@ function outcomes(game, bodies) {
 
   // In the order the game's table of hits had, which the digest was taken in.
   for (const [name, reach] of Object.entries(SHIPPED_HITS)) {
-
     for (const body of bodies) {
       target.seen.pose = body;
 
