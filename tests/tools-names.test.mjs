@@ -18,14 +18,9 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Paths of the evidence tag (dos-verification-v1), which the scripts read through the prepared archive. */
 const ARCHIVE_ONLY = new Set([
+  // The artwork tools still read the evidence tag's files (tools/artwork/README.md).
   'tests/scene-reference.mjs',
   'tests/ega-reference.mjs',
-  'tests/replays/capture-original.mjs',
-  'tests/replays/expected.json',
-  'tools/build_reference.py',
-  'tools/native_generate.py',
-  'tools/requirements-analysis.txt',
-  'tools/verification/actors/verify_karate.py',
   // compare-builds falls back to the adapter's place before it had a folder, for builds of that age.
   'tests/adapters/recorded-entity.mjs',
 ]);
