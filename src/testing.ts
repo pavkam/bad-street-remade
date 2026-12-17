@@ -5,7 +5,8 @@
  */
 import type { GameSpeaker } from './audio/speaker.js';
 import type { Bitmap } from './rendering/drawing.js';
-import type { BadstrGame, GameBoundary, GameClock, GameEnvironment, GameOptions } from './game.js';
+import type { BadstrGame, GameBoundary, GameEnvironment, GameOptions } from './game.js';
+import type { GameClock } from './utils.js';
 
 /** A clock that moves only when the game waits for it: each wait is one tick later. */
 export class ScriptedClock implements GameClock {

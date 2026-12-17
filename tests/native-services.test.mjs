@@ -2,7 +2,8 @@ import { refreshed } from './adapters/speaker-refresh.mjs';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GameComponents, randomInteger } from '../dist/game.js';
+import { GameComponents } from '../dist/game.js';
+import { randomInteger } from '../dist/utils.js';
 
 test('native randomness uses Math.random and supports deliberate injection', (t) => {
   const random = t.mock.method(Math, 'random', () => 0);
