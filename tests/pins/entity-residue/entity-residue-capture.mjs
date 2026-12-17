@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { actorSpawns } from '../../adapters/shipped.mjs'; // Serves entity-residue.json: entity byte-arithmetic outcomes, mapped through adapters/recorded-entity.mjs and adapters/session-probe.mjs.
+import { unitSpawns } from '../../adapters/shipped.mjs'; // Serves entity-residue.json: entity byte-arithmetic outcomes, mapped through adapters/recorded-entity.mjs and adapters/session-probe.mjs.
 import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
 import { createHash } from 'node:crypto';
 import { kindOfNumber, presetOfNumber } from '../../adapters/recorded/kind-numbers.mjs';
@@ -81,7 +81,7 @@ export function captureEntityResidue() {
       actor.role = recorded >= 128 ? undefined : kindOfNumber(recorded);
       setRecorded(actor, 'timeout', [0, 1, 2, 255, random(256)][random(5)]);
       actor.timeout.passed = random(2) === 1;
-      actor.spawn = actorSpawns[presetOfNumber(random(22))];
+      actor.spawn = unitSpawns[presetOfNumber(random(22))];
     }
 
     const found = pool.slots.highestFree();
@@ -96,7 +96,7 @@ export function captureEntityResidue() {
     rules.counts.push(
       JSON.stringify([
         pool.slots.countEnemies(),
-        countsOf(pool.slots, actorSpawns[presetOfNumber(random(22))]),
+        countsOf(pool.slots, unitSpawns[presetOfNumber(random(22))]),
       ]),
     );
     pool.slots.advanceTimeouts();

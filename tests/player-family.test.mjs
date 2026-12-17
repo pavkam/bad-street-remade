@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { unitPoses } from '../dist/units/families.js';
-import { actorSpawns } from './adapters/shipped.mjs';
+import { unitSpawns } from './adapters/shipped.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
@@ -15,7 +15,7 @@ const PINNED = '41582567402f4eb3d6c7231c41d15452725dff2fd8d462f8faca0d7301fb198e
 test('the player family assembles to exactly the values it had as separate tables', () => {
   const assembled = JSON.stringify({
     sheets: { Player: recordedSheet(unitPoses[UnitKind.Player]) },
-    spawns: { Player: recordedSpawn(actorSpawns[SpawnPreset.Player]) },
+    spawns: { Player: recordedSpawn(unitSpawns[SpawnPreset.Player]) },
   });
 
   assert.equal(createHash('sha256').update(assembled).digest('hex'), PINNED);

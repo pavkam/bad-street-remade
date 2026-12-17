@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { FAMILIES } from '../../../dist/units/families.js';
 import { rolesOf } from '../../../dist/units/cast.js';
 import { InteractionId } from '../../../dist/combat/hits.js';
-import { actorSpawns } from '../../adapters/shipped.mjs';
+import { unitSpawns } from '../../adapters/shipped.mjs';
 import { impactNumber } from '../../adapters/recorded/event-numbers.mjs';
 import { RECORDED_INTERACTIONS } from '../../adapters/recorded/hit-numbers.mjs';
 import {
@@ -24,7 +24,7 @@ const recordedByte = (units) => (units / 2) & 255;
 
 export function captureGameNumbering() {
   const spawns = Object.fromEntries(
-    RECORDED_PRESETS.map((preset) => [presetNumber(preset), recordedSpawn(actorSpawns[preset])]),
+    RECORDED_PRESETS.map((preset) => [presetNumber(preset), recordedSpawn(unitSpawns[preset])]),
   );
   const roles = recordedRoles(RECORDED_KINDS.map((kind) => rolesOf(FAMILIES)[kind]));
   const slots = JSON.stringify({ variants: recordedVariantTable(), spawns, roles });

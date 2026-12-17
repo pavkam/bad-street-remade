@@ -30,7 +30,7 @@ export interface PoseGeometry {
   };
   /**
    * The picture's extent in world units, used to place it and to repaint what it covered. The
-   * width and height are the bitmap's, scaled by the sheet's `artScale` (tests/actor-poses.test.mjs
+   * width and height are the bitmap's, scaled by the sheet's `artScale` (tests/unit-poses.test.mjs
    * checks every pose against its bitmap and lists the blank and verified exceptions); the tables
    * are built before any bitmap is decoded, so they state the numbers.
    */

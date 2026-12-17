@@ -7,4 +7,4 @@ import { spawnsOf, unitClassesOf } from '../../dist/units/cast.js';
 export const UNIT_CLASSES = unitClassesOf(FAMILIES);
 
 /** The built-in spawn presets, by preset name. */
-export const actorSpawns = spawnsOf(FAMILIES);
+export const unitSpawns = spawnsOf(FAMILIES);

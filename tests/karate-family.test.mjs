@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { unitPoses } from '../dist/units/families.js';
-import { actorSpawns } from './adapters/shipped.mjs';
+import { unitSpawns } from './adapters/shipped.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
@@ -19,8 +19,8 @@ test('the karate family assembles to exactly the values it had as separate table
       KarateHands: recordedSheet(unitPoses[UnitKind.KarateHands]),
     },
     spawns: {
-      KarateGuy: recordedSpawn(actorSpawns[SpawnPreset.KarateGuy]),
-      KarateHands: recordedSpawn(actorSpawns[SpawnPreset.KarateHands]),
+      KarateGuy: recordedSpawn(unitSpawns[SpawnPreset.KarateGuy]),
+      KarateHands: recordedSpawn(unitSpawns[SpawnPreset.KarateHands]),
     },
   });
 

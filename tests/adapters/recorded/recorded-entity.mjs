@@ -1,4 +1,4 @@
-import { actorSpawns } from '../shipped.mjs'; // Test adapter: entity records hold signed game units, the fixtures were recorded from the original
+import { unitSpawns } from '../shipped.mjs'; // Test adapter: entity records hold signed game units, the fixtures were recorded from the original
 // byte form. These helpers convert a record, or one field, between the two so expectations never
 // change. Each migrated field adds its pair here.
 import { recordedInteractionFar, recordedInteractionNear } from './recorded-interaction.mjs';
@@ -22,7 +22,7 @@ import { RECORDED_INTERACTIONS } from './hit-numbers.mjs';
 
 /** The number the recordings hold for the spawn an actor came by. */
 export function spawnNumber(spawn) {
-  return presetNumber(Object.keys(actorSpawns).find((name) => actorSpawns[name] === spawn));
+  return presetNumber(Object.keys(unitSpawns).find((name) => unitSpawns[name] === spawn));
 }
 
 const ORIGINAL_HITS = RECORDED_INTERACTIONS;
@@ -100,7 +100,7 @@ const FROM_BYTE = {
   previousAssetVariant: (byte, entity) => variantOf(byte, entity.role),
   boundaryState: (byte) => lookup(BOUNDARY_SIDE_NAMES, byte, 'boundary side byte'),
   role: (byte) => (byte === 255 ? undefined : kindOfNumber(byte)),
-  descriptorKind: (byte) => actorSpawns[presetOfNumber(byte)],
+  descriptorKind: (byte) => unitSpawns[presetOfNumber(byte)],
   framePhase: (byte) => byte === 0,
   motionPhase: (byte) => (byte >= 128 ? undefined : byte === 127 ? 'continuous' : byte),
   direction: (byte) => (byte === 255 ? -1 : 1),
