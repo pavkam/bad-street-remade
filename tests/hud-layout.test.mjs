@@ -6,7 +6,7 @@ import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
 import { BadstrGame } from '../dist/game/controller.js';
 import { setScore } from './adapters/session-probe.mjs';
 import { replayClock } from './replays/clock.mjs';
-import { STAND_IN_ARTWORK } from './adapters/stand-in-artwork.mjs';
+import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mjs';
 
 const expected = JSON.parse(readFileSync(new URL('./fixtures/hud-frames.json', import.meta.url)));
 
@@ -26,7 +26,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
       assert.fail('unexpected input wait');
     },
     present(picture) {
-      frame = createHash('sha256').update(picture.pixels).digest('hex');
+      frame = createHash('sha256').update(standInNumbers(picture.pixels)).digest('hex');
     },
     onBoundary(name, current) {
       if (name === 'menu.ready') {

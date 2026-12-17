@@ -1,11 +1,57 @@
 /*
  * What can be drawn into a picture: one colour, a sprite, text, and another picture as it is.
  */
-import type { IndexedBitmap } from '../../resources.js';
+import type { Bitmap } from '../../resources.js';
+import { requiredAt } from '../required.js';
 import { fontTiles, GLYPH_SIZE } from '../ui/font.js';
 import { TEXT_GRID, type TextPlace } from '../ui/hud-layout.js';
 import { UNITS_PER_COLUMN } from '../playfield/coordinates.js';
-import palette from './compiled-palette.js';
+
+/** The pixel where a picture has a hole: nothing is drawn there. */
+export const HOLE = 0;
+
+const CHANNEL_MAX = 0xff;
+const RED_SHIFT = 16;
+const GREEN_SHIFT = 8;
+const ALPHA_SHIFT = 24;
+const LITTLE_ENDIAN = new Uint8Array(Uint32Array.of(1).buffer)[0] === 1;
+
+/**
+ * The pixel of the opaque colour `rgb` (0xRRGGBB): its red, green, blue and alpha bytes lie in
+ * memory in that order, as a canvas holds them, so a picture is shown without converting it.
+ */
+export function colourOf(rgb: number): number {
+  const red = (rgb >>> RED_SHIFT) & CHANNEL_MAX;
+  const green = (rgb >>> GREEN_SHIFT) & CHANNEL_MAX;
+  const blue = rgb & CHANNEL_MAX;
+
+  return (
+    (LITTLE_ENDIAN
+      ? (CHANNEL_MAX << ALPHA_SHIFT) | (blue << RED_SHIFT) | (green << GREEN_SHIFT) | red
+      : (red << ALPHA_SHIFT) | (green << RED_SHIFT) | (blue << GREEN_SHIFT) | CHANNEL_MAX) >>> 0
+  );
+}
+
+/**
+ * A picture from a file's numbers: each pixel the colour its number names in `colours` (0xRRGGBB),
+ * the `transparent` number a hole.
+ */
+export function bitmapOf(
+  width: number,
+  height: number,
+  numbers: Uint8Array,
+  colours: readonly number[],
+  transparent?: number,
+): Bitmap {
+  const table = colours.map(colourOf);
+  const pixels = new Uint32Array(numbers.length);
+
+  for (const [at, number] of numbers.entries()) {
+    pixels[at] = number === transparent ? HOLE : requiredAt(table, number);
+  }
+
+  return { width, height, pixels };
+}
 
 /** The size of the game's picture. The page shows it larger (see `fitViewport` in canvas-presenter.ts). */
 export const PICTURE_SIZE = {
@@ -21,24 +67,22 @@ export function unitsToPicture(units: number): number {
   return (units * SPRITE_PIXEL_WIDTH) / UNITS_PER_COLUMN;
 }
 
-/** A picture of one colour (index 0) to draw into. */
-export function createPicture(width: number, height: number): IndexedBitmap {
-  return { width, height, pixels: new Uint8Array(width * height) };
+/** The colour a new picture starts as. */
+const BLACK = 0x000000;
+
+/** A black picture to draw into. */
+export function createPicture(width: number, height: number): Bitmap {
+  return { width, height, pixels: new Uint32Array(width * height).fill(colourOf(BLACK)) };
 }
 
 /** Where a line of the picture starts among its pixels. */
-export function lineStart(picture: IndexedBitmap, line: number): number {
+export function lineStart(picture: Bitmap, line: number): number {
   return line * picture.width;
 }
 
-/** Fill the picture's lines from `top` up to `bottom` with one colour. */
-export function fillLines(
-  picture: IndexedBitmap,
-  top: number,
-  bottom: number,
-  colour: number,
-): void {
-  picture.pixels.fill(colour, lineStart(picture, top), lineStart(picture, bottom));
+/** Fill the picture's lines from `top` up to `bottom` with one colour (0xRRGGBB). */
+export function fillLines(picture: Bitmap, top: number, bottom: number, colour: number): void {
+  picture.pixels.fill(colourOf(colour), lineStart(picture, top), lineStart(picture, bottom));
 }
 
 /** Where a sprite is drawn, in pixels of the picture, and how. */
@@ -51,11 +95,7 @@ interface SpritePlace {
 }
 
 /** Draw a sprite; its transparent pixels and the parts outside the picture are left out. */
-export function drawSprite(
-  picture: IndexedBitmap,
-  sprite: IndexedBitmap,
-  place: SpritePlace,
-): void {
+export function drawSprite(picture: Bitmap, sprite: Bitmap, place: SpritePlace): void {
   const width = sprite.width * SPRITE_PIXEL_WIDTH;
   const firstLine = Math.max(place.top, 0);
   const endLine = Math.min(place.top + sprite.height * place.linesPerRow, picture.height);
@@ -71,7 +111,7 @@ export function drawSprite(
         throw new RangeError('A sprite holds fewer pixels than its size says');
       }
 
-      if (colour !== palette.transparent && across >= 0 && across < picture.width) {
+      if (colour !== HOLE && across >= 0 && across < picture.width) {
         picture.pixels[line * picture.width + across] = colour;
       }
     }
@@ -80,8 +120,8 @@ export function drawSprite(
 
 /** Copy a whole picture into another at `at` (its upper left), every pixel as it is. */
 export function copyPicture(
-  target: IndexedBitmap,
-  source: IndexedBitmap,
+  target: Bitmap,
+  source: Bitmap,
   at: { readonly left: number; readonly top: number },
 ): void {
   if (at.left + source.width > target.width || at.top + source.height > target.height) {
@@ -96,7 +136,7 @@ export function copyPicture(
   }
 }
 
-/** The colours of a run of text: its glyphs' set pixels, and what fills the cell around them. */
+/** The colours (0xRRGGBB) of a run of text: its glyphs' set pixels, and what fills the cell around them. */
 interface TextInk {
   readonly foreground: number;
   readonly background: number;
@@ -108,12 +148,15 @@ interface TextInk {
  * was there. A cell is as large as its glyph's picture, so text follows the picture's resolution.
  */
 export function writeText(
-  picture: IndexedBitmap,
-  glyphs: readonly IndexedBitmap[],
+  picture: Bitmap,
+  glyphs: readonly Bitmap[],
   text: string,
   place: TextPlace,
   ink: TextInk,
 ): void {
+  const foreground = colourOf(ink.foreground);
+  const background = colourOf(ink.background);
+
   for (const [index, tile] of fontTiles(text).entries()) {
     const glyph = glyphs[tile];
 
@@ -130,11 +173,9 @@ export function writeText(
 
     for (let y = 0; y < glyph.height; y++) {
       for (let x = 0; x < glyph.width; x++) {
-        const set = glyph.pixels[y * glyph.width + x] !== 0;
+        const set = glyph.pixels[y * glyph.width + x] !== HOLE;
 
-        picture.pixels[(top + y) * picture.width + left + x] = set
-          ? ink.foreground
-          : ink.background;
+        picture.pixels[(top + y) * picture.width + left + x] = set ? foreground : background;
       }
     }
   }

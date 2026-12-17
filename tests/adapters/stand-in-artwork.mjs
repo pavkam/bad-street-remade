@@ -1,4 +1,6 @@
+import { colourOf, HOLE } from '../../dist/game/rendering/drawing.js';
 import { Panorama } from '../../dist/game/rendering/panorama.js';
+import { RECORDED_COLOURS } from './recorded/game-colours.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 
 // Artwork for the tests of the drawing: every shipped picture's name and size, with pixels made up here.
@@ -21,13 +23,45 @@ function colours(name) {
   };
 }
 
+/**
+ * The colour of a made-up number: numbers 0 to 15 are the game's colours, as the numbers the game's
+ * code paints with were before pictures held colours (so blue 6 meets the panel's ground as it did),
+ * the others and the second light red (8) one colour each that nothing else has.
+ */
+const SECOND_LIGHT_RED = 8;
+const OWN_COLOURS_FROM = 0x00_01_00;
+const standInRgb = (number) =>
+  number < RECORDED_COLOURS.length && number !== SECOND_LIGHT_RED
+    ? RECORDED_COLOURS[number]
+    : OWN_COLOURS_FROM + number;
+const NUMBER_OF = new Map(
+  Array.from({ length: TRANSPARENT }, (_, number) => [colourOf(standInRgb(number)), number]),
+);
+
+/** The made-up numbers of a picture drawn with stand-ins (a hole is 255), as the pins hold them. */
+export function standInNumbers(pixels) {
+  return Uint8Array.from(pixels, (colour) => {
+    const number = colour === HOLE ? TRANSPARENT : NUMBER_OF.get(colour);
+
+    if (number === undefined) {
+      throw new RangeError(`The colour ${colour.toString(16)} is no stand-in's`);
+    }
+
+    return number;
+  });
+}
+
 function standIn(name, { width, height }, pixelOf = (colour) => colour) {
   const next = colours(name);
 
   return {
     width,
     height,
-    pixels: Uint8Array.from({ length: width * height }, () => pixelOf(next())),
+    pixels: Uint32Array.from({ length: width * height }, () => {
+      const number = pixelOf(next());
+
+      return number === TRANSPARENT ? HOLE : colourOf(standInRgb(number));
+    }),
   };
 }
 
@@ -58,9 +92,9 @@ function panoramaStandIns([name, { opening, patched }]) {
 }
 
 export const STAND_IN_ARTWORK = {
-  // A glyph's pixel is set or not.
+  // A glyph's pixel is set or not (a hole).
   glyphs: BUNDLED_ARTWORK.glyphs.map((glyph, code) =>
-    standIn(`glyph/${code}`, glyph, (colour) => colour % 2),
+    standIn(`glyph/${code}`, glyph, (colour) => (colour % 2 === 0 ? TRANSPARENT : 1)),
   ),
   splash: standIn('splash', BUNDLED_ARTWORK.splash),
   title: standIn('title', BUNDLED_ARTWORK.title),

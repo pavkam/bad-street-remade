@@ -6,6 +6,7 @@ import { BrowserGame } from '../dist/game.js';
 import { BadstrGame, GameExit } from '../dist/game/controller.js';
 import { BUNDLED_ARTWORK as embedded } from '../dist/resources.js';
 import { pendingKeys } from './adapters/engine-views.mjs';
+import { colourOf } from '../dist/game/rendering/drawing.js';
 
 /** Native browser services are mocked at the boundary; the real game components are assembled. */
 function harness(t) {
@@ -147,18 +148,20 @@ test('one browser owner loads artwork, reuses pixels and shows the picture and t
   h.browser.initialize();
   assert.equal(h.requests.length, 0);
   assert.equal(h.elements.start.disabled, false);
-  const picture = { width: 320, height: 200, pixels: new Uint8Array(320 * 200) };
+  const black = colourOf(0x000000);
+  const white = colourOf(0xffffff);
+  const picture = { width: 320, height: 200, pixels: new Uint32Array(320 * 200).fill(black) };
 
-  picture.pixels.set([0, 1, 2, 3]);
+  picture.pixels.set([black, white]);
   h.browser.present(picture);
   const first = h.frames[0];
 
   assert.deepEqual([...first.data.slice(0, 8)], [0, 0, 0, 255, 255, 255, 255, 255]);
-  picture.pixels[0] = 1;
+  picture.pixels[0] = white;
   h.browser.present(picture);
   assert.equal(h.frames[1], first);
   assert.deepEqual([...first.data.slice(0, 4)], [255, 255, 255, 255]);
-  h.browser.present({ width: 640, height: 200, pixels: new Uint8Array(640 * 200) });
+  h.browser.present({ width: 640, height: 200, pixels: new Uint32Array(640 * 200) });
   assert.equal(h.elements.canvas.width, 640);
   assert.notEqual(h.frames[2], first);
 });

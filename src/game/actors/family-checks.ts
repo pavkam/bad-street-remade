@@ -1,4 +1,4 @@
-import type { IndexedBitmap } from '../../resources.js';
+import type { Bitmap } from '../../resources.js';
 import { ActorKind } from './kinds.js';
 import { RULE_GRID_UNITS } from '../playfield/coordinates.js';
 import { SIZE_MEASURES } from '../playfield/actor-size.js';
@@ -176,7 +176,7 @@ const shippedSheets: ReadonlySet<unknown> = new Set(Object.values(actorPoses));
  */
 function checkPictures(
   kinds: Readonly<Record<ActorKind, FamilyKind>>,
-  pictures: Readonly<Record<string, IndexedBitmap>>,
+  pictures: Readonly<Record<string, Bitmap>>,
 ): void {
   const named = new Map<string, string>();
   const brought = Object.values(kinds).filter(({ poses }) => !shippedSheets.has(poses));

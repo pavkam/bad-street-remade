@@ -1,4 +1,4 @@
-import { BUNDLED_ARTWORK, type GameArtwork, type IndexedBitmap } from './resources.js';
+import { type Bitmap, BUNDLED_ARTWORK, type GameArtwork } from './resources.js';
 import type { ActorFamily } from './game/actors/families.js';
 import type { Street } from './game/streets/street.js';
 import { BadstrGame, type GameClock, type GameEnvironment, GameExit } from './game/controller.js';
@@ -145,7 +145,7 @@ export class BrowserGame implements GameEnvironment, GameClock {
     return this.waitMilliseconds(0);
   }
 
-  present(picture: IndexedBitmap): void {
+  present(picture: Bitmap): void {
     this.canvas.present(picture);
   }
 

@@ -1,19 +1,25 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { decodePicture } from '../dist/canvas-presenter.js';
-import palette from '../dist/game/rendering/compiled-palette.js';
+import { colourOf } from '../dist/game/rendering/drawing.js';
 
-test('the presenter shows each colour number as its palette colour, opaque', () => {
-  const count = palette.colours.length;
-  const pixels = Uint8Array.from({ length: count * 2 }, (_, index) => index % count);
-  const frame = decodePicture({ width: count, height: 2, pixels });
+test('the presenter shows each pixel as the colour it holds, opaque', () => {
+  const colours = [0x000000, 0xffffff, 0x123456, 0xff5555, 0x0000aa, 0xabcdef];
+  const pixels = Uint32Array.from({ length: colours.length * 2 }, (_, index) =>
+    colourOf(colours[index % colours.length]),
+  );
+  const frame = decodePicture({ width: colours.length, height: 2, pixels });
 
-  assert.deepEqual([frame.width, frame.height], [count, 2]);
+  assert.deepEqual([frame.width, frame.height], [colours.length, 2]);
 
-  for (const [index, colour] of pixels.entries()) {
+  for (const index of pixels.keys()) {
     const [red, green, blue, alpha] = frame.pixels.subarray(index * 4, index * 4 + 4);
 
-    assert.equal(red * 65536 + green * 256 + blue, palette.colours[colour], `colour ${colour}`);
+    assert.equal(
+      red * 65536 + green * 256 + blue,
+      colours[index % colours.length],
+      `pixel ${index}`,
+    );
     assert.equal(alpha, 255);
   }
 });

@@ -1,5 +1,6 @@
 // Reads of engine state that no part of the game reads, for tests: the street the stage director is
 // playing, an actor's script, the keyboard's queued keys and a panorama's visible pixel.
+import { recordedNumber } from './recorded/game-colours.mjs';
 
 /** The encounter playing the current street, or null between streets. */
 export const activeEncounter = (stage) => stage.running;
@@ -13,7 +14,7 @@ export const isRunning = (actor) => actor.script.running;
 /** The frames the actor's running script has presented. */
 export const framesPresented = (actor) => actor.script.framesPresented;
 
-/** The visible palette index at a pixel of a panorama, x from the left and y from the top of the art. */
+/** The recorded number of the colour at a pixel of a panorama, x from the left and y from the top of the art. */
 export function pixelAt(panorama, x, y) {
   const { opening, patch, width } = panorama;
   const inPatch =
@@ -30,7 +31,7 @@ export function pixelAt(panorama, x, y) {
     throw new RangeError(`Pixel (${String(x)}, ${String(y)}) is outside the panorama`);
   }
 
-  return ink;
+  return recordedNumber(ink);
 }
 
 /** Puts an encounter's scroll gate at `gate`, as the street's script, the camera or the end of the street does. */

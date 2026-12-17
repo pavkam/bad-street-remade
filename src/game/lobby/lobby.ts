@@ -1,6 +1,6 @@
 import type { BadstrGame } from '../controller.js';
 import { GameParameters } from '../parameters.js';
-import type { IndexedBitmap } from '../../resources.js';
+import type { Bitmap } from '../../resources.js';
 import type { SessionMode } from '../players.js';
 import { TitleMenu } from './menu.js';
 
@@ -43,7 +43,7 @@ export class Lobby {
   }
 
   /** Shows a picture for so many seconds, or until a key. */
-  private async showPicture(picture: IndexedBitmap, seconds: number): Promise<void> {
+  private async showPicture(picture: Bitmap, seconds: number): Promise<void> {
     this.game.environment.present(picture);
 
     for (let left = seconds * GameParameters.clock.framesPerSecond; left > 0; left--) {

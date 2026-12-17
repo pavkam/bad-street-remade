@@ -1,34 +1,39 @@
 import built from 'badstr:artwork';
 import type { ActorFamily } from './game/actors/families.js';
+import { bitmapOf } from './game/rendering/drawing.js';
 import { Panorama, type Panoramas } from './game/rendering/panorama.js';
 
-export interface IndexedBitmap {
+/** A picture: one colour per pixel, row by row (see `colourOf` in rendering/drawing.ts); `HOLE` where it draws nothing. */
+export interface Bitmap {
   readonly width: number;
   readonly height: number;
-  /** One palette index per pixel (`assets/graphics/palette.json`), row by row. */
-  readonly pixels: Uint8Array;
+  readonly pixels: Uint32Array;
 }
 
 /** Shared character, interface and sprite pictures in their visible pixel order. */
 export interface GameArtwork {
   /** One 8 × 8 picture per font tile code. */
-  glyphs: readonly IndexedBitmap[];
-  splash: IndexedBitmap;
-  title: IndexedBitmap;
+  glyphs: readonly Bitmap[];
+  splash: Bitmap;
+  title: Bitmap;
   /** Every pose's picture, by the pose's image name (`player/walk-wide`). */
-  sprites: ReadonlyMap<string, IndexedBitmap>;
+  sprites: ReadonlyMap<string, Bitmap>;
   /** The status panel's bar pieces, by name (`HudPicture`). */
-  hud: ReadonlyMap<string, IndexedBitmap>;
+  hud: ReadonlyMap<string, Bitmap>;
   /** Every street picture, by its name (`assets/graphics/panoramas`). */
   panoramas: Panoramas;
 }
 
-/** Where one picture's pixels are in the blob of a built module, and its size. */
+/** Where one picture's pixels are in the blob of a built module, its size and its colours. */
 interface PictureEntry {
   readonly width: number;
   readonly height: number;
   /** The first pixel's place in `data`. */
   readonly offset: number;
+  /** The colour (0xRRGGBB) of each number its pixels hold. */
+  readonly colours: readonly number[];
+  /** The number that is a hole, if it has holes. */
+  readonly transparent?: number;
 }
 
 /** What the build emits for a set of pictures (tools/build/picture-pack.mjs): one blob and where to find things in it. */
@@ -61,19 +66,19 @@ export interface BuiltFamilyPictures extends BuiltPictures {
   readonly pictures: Readonly<Record<string, PictureEntry>>;
 }
 
-/** A picture of a built module, its pixels a view of the module's blob. */
-function pictureOf(module: BuiltPictures, entry: PictureEntry): IndexedBitmap {
-  return {
-    width: entry.width,
-    height: entry.height,
-    pixels: module.data.subarray(entry.offset, entry.offset + entry.width * entry.height),
-  };
+/** A picture of a built module: its numbers in the module's blob, turned into its colours. */
+function pictureOf(module: BuiltPictures, entry: PictureEntry): Bitmap {
+  return bitmapOf(
+    entry.width,
+    entry.height,
+    module.data.subarray(entry.offset, entry.offset + entry.width * entry.height),
+    entry.colours,
+    entry.transparent,
+  );
 }
 
 /** The pictures a family brings, by image name (`badstr:pictures:<name>`, built from its folder). */
-export function pictureRecord(
-  module: BuiltFamilyPictures,
-): Readonly<Record<string, IndexedBitmap>> {
+export function pictureRecord(module: BuiltFamilyPictures): Readonly<Record<string, Bitmap>> {
   return Object.fromEntries(
     Object.entries(module.pictures).map(([name, entry]) => [name, pictureOf(module, entry)]),
   );
@@ -119,9 +124,9 @@ export const BUNDLED_ARTWORK: GameArtwork = artworkOf(built);
  * named like another is an error naming it.
  */
 export function spritesWithPictures(
-  shipped: ReadonlyMap<string, IndexedBitmap>,
+  shipped: ReadonlyMap<string, Bitmap>,
   families: readonly ActorFamily[],
-): ReadonlyMap<string, IndexedBitmap> {
+): ReadonlyMap<string, Bitmap> {
   const brought = families.flatMap(({ pictures = {} }) => Object.entries(pictures));
 
   if (brought.length === 0) {

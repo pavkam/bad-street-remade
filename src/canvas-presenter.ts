@@ -1,7 +1,5 @@
-import { requiredAt } from './game/required.js';
-import palette from './game/rendering/compiled-palette.js';
 import { PICTURE_SIZE } from './game/rendering/drawing.js';
-import type { IndexedBitmap } from './resources.js';
+import type { Bitmap } from './resources.js';
 
 const RGBA_CHANNELS = 4;
 /** A pixel is shown this much taller than wide: the picture fills 4:3, as on the DOS display. */
@@ -13,43 +11,16 @@ interface DisplayFrame {
   readonly pixels: Uint8ClampedArray<ArrayBuffer>;
 }
 
-const OPAQUE_ALPHA = 255;
-const BYTE_BITS = 8;
-const CHANNEL_MASK = 255;
-
-/** A packed 0xRRGGBB colour as red, green, blue and an opaque alpha. */
-function rgbaOf(packed: number): number[] {
-  return [
-    (packed >>> (2 * BYTE_BITS)) & CHANNEL_MASK,
-    (packed >>> BYTE_BITS) & CHANNEL_MASK,
-    packed & CHANNEL_MASK,
-    OPAQUE_ALPHA,
-  ];
-}
-
-const COLORS = palette.colours.map(rgbaOf);
-
-/** The picture as the canvas shows it: every palette index becomes its colour. */
+/** The picture as the canvas shows it: its pixels already hold the canvas's bytes, so they are copied as they are. */
 export function decodePicture(
-  picture: IndexedBitmap,
+  picture: Bitmap,
   reuse?: Uint8ClampedArray<ArrayBuffer>,
 ): DisplayFrame {
   const { width, height } = picture;
   const length = width * height * RGBA_CHANNELS;
   const pixels = reuse?.length === length ? reuse : new Uint8ClampedArray(length);
-  // One 32-bit write per pixel. The table holds each colour's four bytes as they lie in memory, so
-  // the bytes written are the same whatever the machine's byte order.
-  const table = new Uint32Array(COLORS.length);
 
-  for (const [entry, color] of COLORS.entries()) {
-    new Uint8Array(table.buffer).set(color, entry * RGBA_CHANNELS);
-  }
-
-  const words = new Uint32Array(pixels.buffer, pixels.byteOffset, width * height);
-
-  for (let index = 0; index < words.length; index++) {
-    words[index] = requiredAt(table, requiredAt(picture.pixels, index));
-  }
+  new Uint32Array(pixels.buffer, pixels.byteOffset, width * height).set(picture.pixels);
 
   return { width, height, pixels };
 }
@@ -111,7 +82,7 @@ export class CanvasPresenter {
   }
 
   /** Shows a frame the game presented. */
-  present(picture: IndexedBitmap): void {
+  present(picture: Bitmap): void {
     const frame = decodePicture(picture, this.frame?.data);
 
     if (this.canvas.width !== frame.width || this.canvas.height !== frame.height) {

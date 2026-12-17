@@ -7,14 +7,30 @@ export class PicturePacker {
   #chunks = [];
   #length = 0;
 
-  /** Add a picture; the entry says its size and where its pixels are. */
-  add({ width, height, pixels }) {
+  /**
+   * Add a picture: its numbers, the colour (0xRRGGBB) each number names and the number that is a hole,
+   * if any. The entry says its size, where its numbers are and the colours they use.
+   */
+  add({ width, height, pixels, colours, transparent }) {
     const offset = this.#length;
+    let highest = 0;
+
+    for (const number of pixels) {
+      if (number !== transparent && number > highest) {
+        highest = number;
+      }
+    }
 
     this.#chunks.push(pixels);
     this.#length += pixels.length;
 
-    return { width, height, offset };
+    return {
+      width,
+      height,
+      offset,
+      colours: colours.slice(0, highest + 1),
+      ...(transparent === undefined ? {} : { transparent }),
+    };
   }
 
   /** The blob, for the module that serves it. */

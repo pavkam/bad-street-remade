@@ -25,8 +25,8 @@ The page runs from what is claimed to what is not: the [summary](#summary), the 
 
 ## The picture
 
-The game has one look, the EGA one (#1151): it draws one 320 × 200 picture of palette indices and the
-presenter maps indices to RGBA, so a claim is about the index picture. The recordings from DOS hold the
+The game has one look, the EGA one (#1151): it draws one 320 × 200 picture of colours and the
+presenter copies them to the Canvas, so a claim is about the colours shown. The recordings from DOS hold the
 original's two graphics modes; only the EGA half is compared with the game.
 
 - **Gameplay tapes**: all 44 tapes of the [coverage matrix](replay-coverage-matrix.md) have an original

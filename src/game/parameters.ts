@@ -117,14 +117,14 @@ const parameters = {
     },
   },
 
-  /** The colours the game paints itself, by their number in assets/graphics/palette.json; pictures bring their own. */
+  /** The colours the game paints itself, as 0xRRGGBB; pictures bring their own. */
   colours: {
     /** Blue, behind the status panel, the text and every screen without a street. */
-    ground: 6,
+    ground: 0x0000aa,
     /** Yellow, the words on the panel and the screens. */
-    text: 7,
+    text: 0xffff55,
     /** White, the panel's figures and the menu's title. */
-    highlight: 1,
+    highlight: 0xffffff,
   },
 
   startup: {

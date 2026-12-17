@@ -150,7 +150,8 @@ export async function shippedArtwork(root, spriteFiles) {
     decodeIndexedPng(await read(FONT_FILE), FONT_FILE),
     font,
     font.GLYPH_SIZE,
-  ).map((glyph) => packer.add(glyph));
+    // A glyph's number 0 is the cell around the character: a hole, which the text's ink fills.
+  ).map((glyph) => packer.add({ ...glyph, colours: palette, transparent: 0 }));
   const sprites = {};
 
   for (const name of named) {
@@ -158,7 +159,7 @@ export async function shippedArtwork(root, spriteFiles) {
     const sprite = decodeIndexedPng(await read(file), file);
 
     checkGameColours(sprite, file, palette);
-    sprites[name] = packer.add(sprite);
+    sprites[name] = packer.add({ ...sprite, colours: palette });
   }
 
   const hud = {};
@@ -168,7 +169,7 @@ export async function shippedArtwork(root, spriteFiles) {
     const picture = decodeIndexedPng(await read(file), file);
 
     checkGameColours(picture, file, palette);
-    hud[name] = packer.add(picture);
+    hud[name] = packer.add({ ...picture, colours: palette });
   }
 
   const splash = decodeIndexedPng(await read(SPLASH_FILE), SPLASH_FILE);
@@ -184,28 +185,29 @@ export async function shippedArtwork(root, spriteFiles) {
     throw new PictureError(SPLASH_FILE, 'Splash artwork must be monochrome');
   }
 
-  const title = packer.add(
-    titlePicture(decodeIndexedPng(await read(TITLE_FILE), TITLE_FILE), TITLE_FILE, {
+  const title = packer.add({
+    ...titlePicture(decodeIndexedPng(await read(TITLE_FILE), TITLE_FILE), TITLE_FILE, {
       width: PICTURE_SIZE.width,
       height: PICTURE_SIZE.height,
     }),
-  );
+    colours: palette,
+  });
 
   const panoramas = Object.fromEntries(
     readStreetPictures().map(({ name, width, height, opening, patches }) => [
       name,
       {
-        opening: packer.add({ width, height, pixels: opening }),
+        opening: packer.add({ width, height, pixels: opening, colours: palette }),
         patches: Object.fromEntries(
           Object.entries(patches).map(([entry, { x, y, width: w, height: h, pixels }]) => [
             entry,
-            { x, y, ...packer.add({ width: w, height: h, pixels }) },
+            { x, y, ...packer.add({ width: w, height: h, pixels, colours: palette }) },
           ]),
         ),
       },
     ]),
   );
-  const splashEntry = packer.add(splash);
+  const splashEntry = packer.add({ ...splash, colours: palette });
   const { data } = packer.finish();
 
   return { data, glyphs, sprites, hud, panoramas, splash: splashEntry, title };

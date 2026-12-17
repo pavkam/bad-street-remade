@@ -14,7 +14,7 @@ import { copyPicture, fillLines, writeText } from './drawing.js';
 import type { Layer } from './renderer.js';
 import type { GameHud } from '../ui/hud.js';
 
-import type { GameArtwork, IndexedBitmap } from '../../resources.js';
+import type { Bitmap, GameArtwork } from '../../resources.js';
 
 /**
  * The status panel's bar pieces, as pictures (`assets/graphics/hud/<name>.png`, built into the game like
@@ -53,7 +53,7 @@ export class StatusPanel implements Layer {
    * written glyph by glyph and bars are copied as pictures. Later statements cover earlier ones where
    * they share cells.
    */
-  draw(picture: IndexedBitmap): void {
+  draw(picture: Bitmap): void {
     const { hud, artwork } = this;
 
     const text = (at: TextPlace, content: string, colour: number): void => {

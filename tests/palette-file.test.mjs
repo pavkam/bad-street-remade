@@ -16,7 +16,9 @@ test('the colours the game paints itself are those the palette file names so', (
   const { ground, text, highlight } = GameParameters.colours;
 
   assert.deepEqual(
-    [ground, text, highlight].map((index) => file.colours[index].name),
+    [ground, text, highlight].map(
+      (rgb) => file.colours.find((colour) => Number.parseInt(colour.rgb.slice(1), 16) === rgb).name,
+    ),
     ['blue', 'yellow', 'white'],
   );
 });

@@ -3,7 +3,7 @@ import { checkDrawable } from './actors/family-checks.js';
 import { Demo } from './lobby/demo.js';
 import { StagePlay } from './streets/stage-play.js';
 import { Lobby } from './lobby/lobby.js';
-import type { GameArtwork, IndexedBitmap } from '../resources.js';
+import type { Bitmap, GameArtwork } from '../resources.js';
 import { type GameKeyboard, LEAVE_KEY } from './input.js';
 import { GameComponents, type GameOptions } from './components.js';
 import { HighScoreScreen } from './lobby/high-scores.js';
@@ -44,7 +44,7 @@ export interface GameEnvironment extends Omit<GameOptions, 'artwork'> {
   clock: GameClock;
   speaker: GameSpeaker;
   /** Show a picture. */
-  present(picture: IndexedBitmap): void;
+  present(picture: Bitmap): void;
   yieldInput(): Promise<void>;
   waitMilliseconds(milliseconds: number): Promise<void>;
   /** Called at each point of the game's loop named by `GameBoundary`; tests watch and steer the run through it. */

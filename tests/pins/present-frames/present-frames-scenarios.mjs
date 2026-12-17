@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { BadstrGame } from '../../../dist/game/controller.js';
 import { setProgress, setScore } from '../../adapters/session-probe.mjs';
-import { STAND_IN_ARTWORK } from '../../adapters/stand-in-artwork.mjs';
+import { STAND_IN_ARTWORK, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
 import { withRecordedMenu } from '../../adapters/recorded/recorded-menu.mjs';
 
 const PRESENT_BUDGET = 9000;
@@ -53,7 +53,7 @@ export async function capture(script) {
       hashes.push(
         createHash('sha256')
           .update(`${picture.width}x${picture.height}`)
-          .update(picture.pixels)
+          .update(standInNumbers(picture.pixels))
           .digest('hex')
           .slice(0, 16),
       );

@@ -3,7 +3,7 @@ import type { StreetCamera } from '../streets/street-camera.js';
 import { createPicture, fillLines, lineStart, PICTURE_SIZE, unitsToPicture } from './drawing.js';
 import { GameParameters } from '../parameters.js';
 import { PANEL_HEIGHT } from '../ui/hud-layout.js';
-import type { IndexedBitmap } from '../../resources.js';
+import type { Bitmap } from '../../resources.js';
 import type { Layer } from './renderer.js';
 
 /** A rectangle of a panorama that a restart point redraws. */
@@ -12,7 +12,7 @@ interface PicturePatch {
   readonly y: number;
   readonly width: number;
   readonly height: number;
-  readonly pixels: Uint8Array;
+  readonly pixels: Uint32Array;
 }
 
 /** How wide a street column is in the picture. */
@@ -31,11 +31,11 @@ const SCENERY_LOOP_COLUMNS = 230;
 
 /** The street's scenery as one wide picture: its opening art, optionally with a patch redrawn over it. */
 export class Panorama {
-  /** `opening` holds one visible palette index per pixel, row by row. */
+  /** `opening` holds one colour per pixel, row by row. */
   constructor(
     readonly width: number,
     readonly height: number,
-    private readonly opening: Uint8Array,
+    private readonly opening: Uint32Array,
     private readonly patch?: PicturePatch,
   ) {}
 
@@ -48,7 +48,7 @@ export class Panorama {
   }
 
   /** Copies `count` pixels of the art's row `row`, from column `x`, into `target` at `at`. */
-  copyRow(row: number, x: number, count: number, target: Uint8Array, at: number): void {
+  copyRow(row: number, x: number, count: number, target: Uint32Array, at: number): void {
     const start = row * this.width + x;
     const { patch } = this;
 
@@ -134,7 +134,7 @@ export class StreetScenery implements Layer {
     this.entry = undefined;
   }
 
-  draw(picture: IndexedBitmap): void {
+  draw(picture: Bitmap): void {
     const scrolled = this.camera.takeScroll();
     const { entry } = this;
 
@@ -156,7 +156,7 @@ export class StreetScenery implements Layer {
   }
 
   /** The street's first frame: the picture still holds the screen before it, which becomes the backdrop. */
-  private keepBackdrop(picture: IndexedBitmap): void {
+  private keepBackdrop(picture: Bitmap): void {
     const first = lineStart(picture, PANEL_HEIGHT);
 
     this.backdrop.pixels.set(picture.pixels.subarray(first), first);
@@ -174,7 +174,7 @@ export class StreetScenery implements Layer {
   }
 
   /** Each line is the backdrop, then the street's picture over the part of the line that has art. */
-  private paint({ panorama, firstColumn }: StreetEntry, picture: IndexedBitmap): void {
+  private paint({ panorama, firstColumn }: StreetEntry, picture: Bitmap): void {
     const viewportLeft = this.camera.viewportLeftUnits;
     const streetStart = lineStart(picture, PANEL_HEIGHT);
 
