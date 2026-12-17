@@ -127,6 +127,9 @@ function lcg(seed) {
   };
 }
 
+/** Where a build may keep the modules of its fighters, the newest place first. */
+const UNIT_FOLDERS = ['units', 'actors'];
+
 /** The unit factors of the build being run (see --new-unit): field name to its factor. */
 let unitFactors = new Map();
 
@@ -269,8 +272,21 @@ function motionStarter(motionRules) {
  */
 const lastHeightPhases = new WeakMap();
 
-async function noteHeightPhases(here) {
-  const effect = await here('dist/units/effect.js').catch(() => undefined);
+/**
+ * Loads a module of the fighters by its file name, wherever a build keeps it: `src/actors` became
+ * `src/units` on 2026-12-17, and the files moved into folders by kind of unit after that.
+ */
+function unitModule(root, name) {
+  const places = UNIT_FOLDERS.map((folder) => resolve(root, 'dist', folder, name));
+  const place = places.find((path) => existsSync(path));
+
+  return place === undefined
+    ? Promise.reject(new Error(`${root} has no ${name} among its units`))
+    : import(pathToFileURL(place).href);
+}
+
+async function noteHeightPhases(root) {
+  const effect = await unitModule(root, 'effect.js').catch(() => undefined);
   const choose = effect?.EffectActor?.prototype.chooseRandomHeightPhase;
 
   if (choose === undefined) {
@@ -295,23 +311,23 @@ async function load(directory) {
   const root = resolve(directory);
   const here = (path) => import(pathToFileURL(`${root}/${path}`).href);
 
-  await noteHeightPhases(here);
+  await noteHeightPhases(root);
   const recorded = await here('tests/adapters/recorded/recorded-entity.mjs')
     .catch(() => here('tests/adapters/recorded-entity.mjs'))
     .catch(() => undefined);
   const [spawnPresets, action, streets, stage, components, motion, buttons] = await Promise.all([
     // An older build keeps its presets in a file of their own.
-    here('dist/entities/spawn-presets.js').catch(() => here('dist/units/kinds.js')),
-    here('dist/units/action.js'),
+    here('dist/entities/spawn-presets.js').catch(() => unitModule(root, 'kinds.js')),
+    unitModule(root, 'action.js'),
     here('dist/streets/original-streets.js').catch(() => ({})),
     here('tests/adapters/play-stage.mjs'),
     // The game's wiring moved into the page's module on 2026-12-17.
     here('dist/game.js').then((game) =>
       game.GameComponents || game.Game ? game : here('dist/components.js'),
     ),
-    here('dist/units/facing.js').catch(() => here('dist/entities/motion-rules.js')),
+    unitModule(root, 'facing.js').catch(() => here('dist/entities/motion-rules.js')),
     // A build from before the buttons had a module has no set: it is handed the byte.
-    here('dist/units/controls.js')
+    unitModule(root, 'controls.js')
       .catch(() => here('dist/keyboard.js'))
       .catch(() => here('dist/input/input.js'))
       .catch(() => here('dist/input/control-button.js'))
