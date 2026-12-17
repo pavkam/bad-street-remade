@@ -27,10 +27,7 @@ import {
   stoppedHitReaction,
   upperHitReaction,
 } from '../dist/units/combat/knockback.js';
-import {
-  restoreTransformedAsset,
-  transformedHitReaction,
-} from '../dist/units/combat/transform.js';
+import { restoreTransformedAsset, transformedHitReaction } from '../dist/units/combat/transform.js';
 import { heldGuard } from './adapters/recorded/held-guard.mjs';
 import {
   fourFrameExit,
