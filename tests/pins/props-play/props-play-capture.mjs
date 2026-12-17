@@ -1,10 +1,9 @@
 import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 // Serves props-play.json: the bomb, the heart and the granny's purse as the game plays them, update by
 // update: the scalper's real drop, the player's real forward throw (down and attack) and the granny's real
-// throw, each with the positions, pose, sounds, score and health it shows. Recorded on 948b6ea, before
-// the thrown objects were split into one class each, so the split is held to what was played before it.
+// throw, each with the positions, pose, sounds, score and health it shows. First taken on 948b6ea, before
+// the thrown objects were split into one class each. The sound is still the cue's recorded number.
 import { holdButtons } from '../../adapters/buttons.mjs';
-import { kindNumber } from '../../adapters/recorded/kind-numbers.mjs';
 import { UnitKind } from '../../../dist/units/kinds.js';
 import { startCast } from '../../adapters/play-stage.mjs';
 
@@ -28,7 +27,7 @@ function row(stage) {
   const thing =
     prop === undefined
       ? '-'
-      : `${kindNumber(prop.role)}@${String(prop.x)},${String(prop.y)} ${poseName(prop)} m${String(prop.actionMode)}`;
+      : `${prop.role}@${String(prop.x)},${String(prop.y)} ${poseName(prop)} m${String(prop.actionMode)}`;
 
   return [
     thing,
