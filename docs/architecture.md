@@ -40,7 +40,7 @@ flowchart TD
   clock["clock: 18 frames a second (game.ts)"] --> play
   play["stage play loop (streets/stage-play.ts)"] --> follow["follow the player: score, street cues, camera, encounter"]
   follow --> encounter["encounter script spawns and waits (streets/stage.ts, encounter host)"]
-  encounter --> deaths["player death or stage completion (players.ts, streets/stage-play.ts)"]
+  encounter --> deaths["player death or stage completion (player-state.ts, streets/stage-play.ts)"]
   deaths --> panels["timer and stamina panels (hud/hud.ts)"]
   panels --> frame["render the frame (game.ts renderFrame)"]
   frame --> compose["update the street, then draw its layers (streets/street-run.ts, rendering/renderer.ts)"]

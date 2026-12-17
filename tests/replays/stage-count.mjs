@@ -38,7 +38,7 @@ function countCase(spec) {
         session.active.lives = spec.lives;
         setScore(session.active, packedFromPoints(spec.points));
         setSeconds(session, spec.seconds);
-        session.active.completion = completionOfByte(0);
+        Object.assign(session.active, completionOfByte(0));
       } else if (displayedDigitsOf(session.active)[1] === SECOND_STREET_DIGIT) {
         slots.player.health = 0;
       }

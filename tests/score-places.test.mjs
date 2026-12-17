@@ -1,8 +1,7 @@
 import { turnOfOrdinal } from './adapters/session-probe.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addPoints, isInExtraLifeBand, placesOf, PlayerScore } from '../dist/score.js';
-import { GameParameters } from '../dist/parameters.js';
+import { PlayerSession, PlayerState } from '../dist/player-state.js';
 import { addPacked, packedFromPoints, timeBonusPacked } from './adapters/bcd-score.mjs';
 import { departures } from './pins/time-bonus/time-bonus-departures.mjs';
 
@@ -12,6 +11,16 @@ import { departures } from './pins/time-bonus/time-bonus-departures.mjs';
 // that the lead and Alex approved to change (task #734, 2026-12-16; departures, below).
 
 const SCORES = 1_000_000;
+const scorer = new PlayerState();
+
+/** The score after an award of points, by the player's own rule. */
+function addPoints(points, award) {
+  scorer.score = points;
+  scorer.addPoints(award);
+
+  return scorer.score;
+}
+
 const AWARDS = [0, 1, 5, 9, 10, 50, 99, 100, 300, 500, 999, 1000, 2500, 5000, 9999];
 
 test("every score plus every award is the packed original's sum", () => {
@@ -46,16 +55,18 @@ test('every award below 10,000 adds as the original for scores spread over the w
   }
 });
 
+const session = new PlayerSession({ streets: [], audio: { playExtraLife() {} } });
+
 /** The game's time bonus for a player with a score, lives and seconds, through the real rule. */
 function timeBonusOf({ player, score, lives, seconds }) {
-  const active = { score, lives };
-  const scoring = new PlayerScore({
-    session: { active, turn: turnOfOrdinal(player) },
-    audio: { playExtraLife() {} },
-  });
+  session.turn = turnOfOrdinal(player);
+  const { active } = session;
+
+  active.score = score;
+  active.lives = lives;
 
   // Player 0 is nobody's turn: the ten rounds always complete.
-  scoring.awardTimeBonus(seconds);
+  session.awardTimeBonus(seconds);
 
   return { points: active.score, lives: active.lives };
 }
@@ -133,15 +144,20 @@ test("the approved departures are the original's values for player two and what 
 });
 
 test('a score has six decimal places, wraps past 999,999 and is none when zero', () => {
-  assert.deepEqual(placesOf(450_301), [4, 5, 0, 3, 0, 1]);
-  assert.deepEqual(placesOf(7), [0, 0, 0, 0, 0, 7]);
+  assert.equal(PlayerState.scorePlaces, 6);
   assert.equal(addPoints(999_999, 1), 0);
 });
+
+function inBand(points) {
+  scorer.score = points;
+
+  return scorer.inExtraLifeBand();
+}
 
 test('the extra-life bands are the fifty and hundred thousands', () => {
   for (const points of [0, 49_999, 50_000, 59_999, 60_000, 99_999, 100_000, 109_999, 110_000]) {
     assert.equal(
-      isInExtraLifeBand(points, GameParameters.player.extraLifeBands),
+      inBand(points),
       (points >= 50_000 && points < 60_000) || (points >= 100_000 && points < 110_000),
       String(points),
     );

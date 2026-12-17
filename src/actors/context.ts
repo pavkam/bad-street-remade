@@ -10,8 +10,7 @@ import type { HitResponse } from './hit-response.js';
 import type { GameHud } from '../hud/hud.js';
 import type { GameInput } from '../keyboard.js';
 import type { DemoPlayer } from '../lobby/demo.js';
-import type { PlayerScore } from '../score.js';
-import type { PlayerSession } from '../players.js';
+import type { PlayerSession } from '../player-state.js';
 import type { ActorRoster } from './roster.js';
 import type { PurseBonus } from './granny.js';
 import type { ActorSheets, RoleDefinition } from './cast.js';
@@ -67,10 +66,8 @@ export interface ActorContext {
   readonly audio: Pick<ScorePlayer, 'play' | 'playMusic' | 'playing'>;
   /** The grannies' purse counters of the player whose turn it is. */
   readonly purse: Pick<PurseBonus, 'grow' | 'spend' | 'chanceSteps' | 'noteGrowth'>;
-  /** Awarding score. */
-  readonly score: Pick<PlayerScore, 'award'>;
   /** Which player is active, the street being played and the session mode. */
-  readonly session: Pick<PlayerSession, 'active' | 'turn' | 'isDemo' | 'street'>;
+  readonly session: Pick<PlayerSession, 'active' | 'turn' | 'isDemo' | 'street' | 'award'>;
   /** The controls the player's actor reads. */
   readonly input: Pick<GameInput, 'controls' | 'poll'>;
   /** Who holds the buttons in the demo. */

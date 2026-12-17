@@ -16,8 +16,7 @@ export function gameObservation({ session, slots, camera }) {
     level: active.streetId,
     checkpoint: active.checkpoint,
     lives: active.lives,
-    clearFramesRemaining:
-      byteOfCompletion(active.completion) < 128 ? byteOfCompletion(active.completion) : null,
+    clearFramesRemaining: byteOfCompletion(active) < 128 ? byteOfCompletion(active) : null,
     activePlayer: session.activePlayerOrdinal,
     scorePoints,
     timeSeconds: session.clock.secondsRemaining,

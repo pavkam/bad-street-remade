@@ -1,6 +1,6 @@
 import { advanceAnimation, prepareAction } from './action-cycle.js';
 import { GameParameters } from '../parameters.js';
-import type { PlayerSession } from '../players.js';
+import type { PlayerSession } from '../player-state.js';
 import type { Slot, Slots } from './slots.js';
 import type { Actor, ActorServices } from './actor.js';
 import type { ActorContext } from './context.js';

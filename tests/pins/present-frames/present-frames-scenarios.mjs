@@ -190,7 +190,7 @@ export const createScenarios = () => ({
       Object.assign(game.components.session.active, {
         streetId: 5,
         stageNumber: 5,
-        completion: completionOfByte(250),
+        ...completionOfByte(250),
       });
     }
 
@@ -224,7 +224,7 @@ export const createScenarios = () => ({
 
     if (name === 'stage.frame.after' && context.frame === 5) {
       Object.assign(game.components.session.active, {
-        completion: completionOfByte(0),
+        ...completionOfByte(0),
       });
       setProgress(game.components.session.active, 1);
     }

@@ -227,7 +227,10 @@ function makeHand(context) {
       yield* hand.boundary('stage.frame.after');
       const { session } = hand.parts;
 
-      Object.assign(session.active, { completion: context.completion(0), ...set });
+      // Older builds' adapters name the state as one `completion` object, newer ones as the player's fields.
+      const done = context.completion(0);
+
+      Object.assign(session.active, 'stage' in done ? done : { completion: done }, set);
       context.progress(session.active);
       session.clock.secondsRemaining = seconds;
     },
@@ -668,7 +671,7 @@ function scripted() {
   add(
     'the menu through every street it can offer and round again',
     opened(function* (h) {
-      // The highest street the menu remembers: a game raises it below eight only (players.ts).
+      // The highest street the menu remembers: a game raises it below eight only (player-state.ts).
       h.parts.session.furthestStreetId = 7;
 
       for (let choice = 0; choice < 17; choice++) {

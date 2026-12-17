@@ -1,7 +1,6 @@
 import type { Street } from './street.js';
 import type { BadstrGame, FlowStep, GameComponents } from '../game.js';
 import { ActorKind } from '../actors/kinds.js';
-import { STAGE_HELD, startClearing, stepClearing } from '../players.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { GameParameters } from '../parameters.js';
 import { line, numberText, type ScreenLine } from '../rendering/font.js';
@@ -122,7 +121,7 @@ export class StagePlay {
       this.state.audio.playMusic();
     }
 
-    this.state.session.active.completion = STAGE_HELD;
+    this.state.session.active.hold();
     this.game.boundary('stage.enter');
 
     return 'continue';
@@ -134,11 +133,11 @@ export class StagePlay {
    */
   private async startDueStreet(): Promise<FlowStep> {
     const { session } = this.state;
-    const { completion, earnsTimeBonus } = session.active;
+    const { stage, earnsTimeBonus } = session.active;
 
-    if (completion.kind === 'not-started') {
+    if (stage === 'not-started') {
       session.startFirstStreet();
-    } else if (completion.kind === 'cleared') {
+    } else if (stage === 'cleared') {
       if (earnsTimeBonus && (await this.awardRemainingTimeBonus()) === 'to-menu') {
         return 'to-menu';
       }
@@ -245,7 +244,7 @@ export class StagePlay {
 
       // It is the player who lost the life that leaves the street, also when the turn has passed:
       // one who had already won it goes on to the next street when their turn comes back.
-      session.leaveStage(loser);
+      loser.leaveStage();
       this.resetStageScreen();
 
       return afterTable === 'to-menu' ? 'to-menu' : 'restart-stage';
@@ -255,7 +254,7 @@ export class StagePlay {
       return 'continue';
     }
 
-    session.leaveStage();
+    session.active.leaveStage();
     this.resetStageScreen();
 
     return 'restart-stage';
@@ -268,17 +267,15 @@ export class StagePlay {
   private streetFinished(): boolean {
     const { active } = this.state.session;
 
-    if (active.completion.kind !== 'clearing') {
+    if (active.stage !== 'clearing') {
       if (this.state.stage.heldAtEnd && this.state.slots.countEnemies() === 0) {
-        active.completion = startClearing();
+        active.startClearing();
       }
 
       return false;
     }
 
-    active.completion = stepClearing(active.completion.remaining);
-
-    if (active.completion.kind !== 'finished') {
+    if (!active.stepClearing()) {
       return false;
     }
 
@@ -358,7 +355,7 @@ export class StagePlay {
 
     // The bar is drawn when the lives change, as in the original. In play it already shows them; the
     // recordings that set the lives by hand show the old bar through the count.
-    if (this.state.score.awardTimeBonus(this.state.session.clock.secondsRemaining)) {
+    if (this.state.session.awardTimeBonus(this.state.session.clock.secondsRemaining)) {
       this.state.hud.showActivePlayerLives();
     }
 

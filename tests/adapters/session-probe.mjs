@@ -1,7 +1,7 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
 import './recorded/prop-doubled-lines.mjs';
 import { fontTiles } from '../../dist/rendering/font.js';
-import { PlayerSession } from '../../dist/players.js';
+import { PlayerSession } from '../../dist/player-state.js';
 import { StagePlay } from '../../dist/streets/stage-play.js';
 import { GameInput } from '../../dist/keyboard.js';
 import { buttonsOf, maskOf } from './buttons.mjs';
@@ -54,13 +54,13 @@ export function stageNumberOf(player) {
 }
 
 export function recordedStageNumberOf(player) {
-  return player.completion.kind === 'not-started' && player.streetId > 0
+  return player.stage === 'not-started' && player.streetId > 0
     ? player.stageNumber - 1
     : player.stageNumber;
 }
 
 export function recordedStreetOf(player) {
-  return player.completion.kind === 'not-started' && player.streetId > 0
+  return player.stage === 'not-started' && player.streetId > 0
     ? player.streetId - 1
     : player.streetId;
 }
@@ -87,16 +87,18 @@ export function assignPlayerState(
   // An entry that names a street and no completion names the street before the one to play, as the
   // original started a game: that street is won and left, and the stage entry goes on from it.
   if (variant !== undefined && completionCountdown === undefined) {
-    if (player.completion.kind === 'not-started') {
-      player.completion = { kind: 'cleared' };
+    if (player.stage === 'not-started') {
+      player.stage = 'cleared';
     }
   }
 
   // The original kept the stage's completion as one byte (250 while the street is played). An entry
   // is read before a stage starts, where 0 is a street that is won and left.
   if (completionCountdown !== undefined) {
-    player.completion =
-      completionCountdown === 0 ? { kind: 'cleared' } : completionOfByte(completionCountdown);
+    Object.assign(
+      player,
+      completionCountdown === 0 ? { stage: 'cleared' } : completionOfByte(completionCountdown),
+    );
   }
 
   // The original calls the restart point of the street its difficulty.

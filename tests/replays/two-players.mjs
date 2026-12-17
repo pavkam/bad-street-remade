@@ -55,7 +55,7 @@ function twoPlayerCase(spec) {
       switch (rule({ player, turnFrames, digit: displayedDigitsOf(session.active)[1] })) {
         case 'seed':
           setSeconds(session, 10);
-          session.active.completion = completionOfByte(0);
+          Object.assign(session.active, completionOfByte(0));
           break;
         case 'kill':
           slots.player.health = 0;
