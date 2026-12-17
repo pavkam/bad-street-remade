@@ -2,6 +2,7 @@ import { maskOf } from './adapters/buttons.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../dist/game.js';
+import { testHost } from '../dist/testing.js';
 import { modeOfCount, progressOf, setProgress } from './adapters/session-probe.mjs';
 import { pendingKeys } from './adapters/engine-views.mjs';
 
@@ -11,13 +12,13 @@ test('components own independent entity, audio, camera and high-score records', 
   const previous = second.slots.items[0].x;
 
   first.slots.items[0].x = 511;
-  first.audio.music.arpeggio.frequencyHz = 1234;
+  first.audio.music[0].heard.pitch = 1234;
   first.camera.worldColumn = 9;
   first.highScores.rows[0].name = 'ZZZ';
 
   assert.equal(second.slots.items[0].x, previous);
   assert.notEqual(first.slots.items[0], second.slots.items[0]);
-  assert.notEqual(first.audio.music.arpeggio, second.audio.music.arpeggio);
+  assert.notEqual(second.audio.music[0].heard.pitch, 1234);
   assert.equal(second.camera.worldColumn, 0);
   assert.notEqual(first.highScores.rows[0].name, second.highScores.rows[0].name);
 });
@@ -58,21 +59,15 @@ test('player switching exchanges complete records and preserves the original pro
 });
 
 test('a poll gives the last press, works every hotkey and leaves the held buttons alone', () => {
-  const game = new Game();
+  const host = testHost();
+  const game = new Game({}, host.environment);
   const { keyboard } = game;
-  let silences = 0;
-  const poll = () =>
-    keyboard.pollKeys({
-      silence() {
-        silences++;
-      },
-    });
 
   keyboard.press('Enter', '\r');
   keyboard.press('Numpad5', '5');
   keyboard.release('Enter');
   assert.equal(maskOf(game.input.heldButtons), 0);
-  assert.equal(poll(), '5');
+  assert.equal(keyboard.pollKeys(), '5');
 
   for (let count = 0; count < 15; count++) {
     keyboard.press('F1');
@@ -82,13 +77,16 @@ test('a poll gives the last press, works every hotkey and leaves the held button
   keyboard.press('ArrowLeft');
   assert.equal(pendingKeys(keyboard), 17);
   assert.equal(maskOf(game.input.heldButtons), 4);
-  assert.equal(poll(), 'ArrowLeft');
-  assert.equal(silences, 16);
+  assert.equal(keyboard.pollKeys(), 'ArrowLeft');
+  assert.deepEqual(
+    host.speaker.requests.map(({ kind }) => kind),
+    Array(16).fill('silence'),
+  );
   assert.equal(game.audio.soundEnabled, false);
   assert.equal(game.audio.musicEnabled, false);
   keyboard.release('ArrowLeft');
   keyboard.press('KeyA', 'a');
   keyboard.press('KeyZ', 'z');
-  assert.equal(poll(), 'Z');
-  assert.equal(poll(), undefined);
+  assert.equal(keyboard.pollKeys(), 'Z');
+  assert.equal(keyboard.pollKeys(), undefined);
 });

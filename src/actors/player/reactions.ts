@@ -1,4 +1,5 @@
-import { SoundCueId } from '../../audio/sound-cues.js';
+import { knockdown } from '../../sounds/knockdown.js';
+import { spinningHit } from '../../sounds/spinning-hit.js';
 import { Interruption, type Slot } from '../slots.js';
 import type { ActorSequence } from '../actor.js';
 import { step } from '../shared/frames.js';
@@ -39,7 +40,7 @@ export function* heavyKnockdown(player: PlayerActor): ActorSequence {
   );
 
   if (player.isStaminaDepleted()) {
-    player.sound(SoundCueId.Knockdown);
+    player.sound(knockdown);
     yield* lieDead(player);
 
     return;
@@ -102,7 +103,7 @@ export function* impactReaction(player: PlayerActor): ActorSequence {
 /** The player falls back, is hurt by whatever struck, and stands ready until the buttons change. */
 function* fallFromBlow(player: PlayerActor): ActorSequence {
   yield player.presentFrame(step(poses.FallingBack, { ground: true }));
-  player.sound(SoundCueId.SpinningHit);
+  player.sound(spinningHit);
   player.loseStamina(selectInteractionDamage(player));
   yield player.presentFrame(step(poses.FallingBack, { hold: 2 }));
 
@@ -118,7 +119,7 @@ export function* deathAnimation(player: PlayerActor): ActorSequence {
   player.setInterruption(Interruption.ByNothing);
   yield player.presentFrame(step(poses.FallingBack, { hold: 2, ground: true }));
   yield player.presentFrame(step(poses.FallingSeated, { hold: 2 }));
-  player.sound(SoundCueId.Knockdown);
+  player.sound(knockdown);
   yield* lieDead(player);
 }
 
@@ -134,7 +135,7 @@ export function* slidingKnockdown(player: PlayerActor): ActorSequence {
   player.loseStamina(KNOCKDOWN_STAMINA_COST);
 
   if (player.isStaminaDepleted()) {
-    player.sound(SoundCueId.Knockdown);
+    player.sound(knockdown);
     yield* lieDead(player);
 
     return;

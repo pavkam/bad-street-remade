@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { decodePicture } from '../../dist/rendering/presenter.js';
 import { Game } from '../../dist/game.js';
 import { BUNDLED_ARTWORK } from '../../dist/rendering/artwork.js';
-import { IMPACT_NOISE } from '../../dist/audio/speaker.js';
+import { impact } from '../../dist/sounds/impact.js';
 import { testHost } from '../../dist/testing.js';
 import { seededRandom } from './seeded-random.mjs';
 
@@ -44,7 +44,7 @@ export async function playInNode(keys, count) {
     },
     // The page's impact noise takes random numbers too.
     onNoise: () => {
-      for (let pulse = 0; pulse < IMPACT_NOISE.pulses; pulse++) {
+      for (let pulse = 0; pulse < impact.pulses; pulse++) {
         random();
       }
     },

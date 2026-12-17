@@ -1,17 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FAMILIES } from '../dist/actors/families.js';
-import { stomper } from '../dist/examples/stomper/stomper.js';
+import { stomper, thud } from '../dist/examples/stomper/stomper.js';
 import { promenadeStreet } from '../dist/examples/promenade/street.js';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';
-import { readSoundFolder } from '../tools/build/sound-folder.mjs';
 import { Impact } from '../dist/actors/action.js';
 import { startStreet } from './adapters/play-stage.mjs';
 
 const STOMPER_KIND = stomper.name;
 const pictures = await readPictureFolder('examples/stomper/pictures');
-const sounds = await readSoundFolder('examples/stomper/sounds');
-const families = [...FAMILIES, stomper.family(pictures, sounds)];
+const families = [...FAMILIES, stomper.family(pictures)];
 const streets = [promenadeStreet(11, 1, stomper.cast)];
 
 test('the stomper walks in, stamps and hurts the player', () => {
@@ -37,11 +35,11 @@ test('a blow hurts it, and its time running out sends it off', () => {
   );
 });
 
-test('its stamp sounds its own cue', () => {
+test('its stamp has its own sound', () => {
   const play = startStreet({ streets, families, streetId: 11 });
 
   assert.notEqual(
-    play.until(() => play.game.audio.playing === 'stomper-thud'),
+    play.until(() => play.game.audio.playing === thud),
     null,
   );
 });

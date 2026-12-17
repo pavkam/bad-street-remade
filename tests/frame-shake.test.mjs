@@ -16,7 +16,11 @@ function shakesOf(request, frames, soundEnabled = true) {
     {
       clock: replayClock(),
       randomInteger: () => 0,
-      speaker: { playTone() {}, playNoise: (ms) => noises.push(ms), silence() {} },
+      speaker: {
+        playTone() {},
+        playNoise: ({ milliseconds }) => noises.push(milliseconds),
+        silence() {},
+      },
       async waitMilliseconds() {},
       async yieldInput() {
         assert.fail('unexpected input wait');

@@ -1,5 +1,6 @@
 import { ActorSize } from '../actor-size.js';
-import { SoundCueId } from '../../audio/sound-cues.js';
+import { knockback } from '../../sounds/knockback.js';
+import { lowHit } from '../../sounds/low-hit.js';
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { sheet as playerSheet } from '../player/poses.js';
@@ -62,7 +63,7 @@ export function* knockedBack(actor: CombatantActor): ActorSequence {
   actor.nudge(BACK_SHIFT);
   actor.alignPartnerAnchor(player.Crouch);
   yield actor.presentFrame(step('reel', { hold: 2, ground: true }));
-  actor.sound(SoundCueId.Knockback);
+  actor.sound(knockback);
   actor.nudge(AWAY_SHIFT);
   yield actor.presentFrame(step('grounded', { hold: 3 }));
 
@@ -81,7 +82,7 @@ export function* linkedKnockback(actor: CombatantActor): ActorSequence {
 
 export function* lowHitReaction(actor: CombatantActor): ActorSequence {
   actor.face('attacker');
-  actor.sound(SoundCueId.LowHit);
+  actor.sound(lowHit);
   yield actor.presentFrame(step('stance', { ground: true }));
   payBlow(actor, LOW_HIT);
   yield actor.presentFrame(step('reel', { hold: 2 }));
@@ -112,7 +113,7 @@ export function* airborneHitReaction(actor: CombatantActor): ActorSequence {
   yield actor.presentFrame(step('recoil', { shift: 10 }));
   actor.nudge(THROWN_BACK_SHIFT);
   yield actor.presentFrame(step('recoil', { hold: 3, shift: -10 }));
-  actor.sound(SoundCueId.LowHit);
+  actor.sound(lowHit);
   yield actor.presentFrame(step('recoil', { shift: 10 }));
   yield actor.presentFrame(step('recoil', { shift: 10, speed: 15 }));
   yield actor.presentFrame(step('recoil', { shift: 5 }));

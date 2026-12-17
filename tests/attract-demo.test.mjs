@@ -113,8 +113,8 @@ for (const cause of ['timeout', 'key', 'fire']) {
           playTone(hz) {
             record(sound, 'tone', hz);
           },
-          playNoise(ms) {
-            record(sound, 'noise', ms);
+          playNoise({ milliseconds }) {
+            record(sound, 'noise', milliseconds);
           },
           silence() {
             record(sound, 'silence');

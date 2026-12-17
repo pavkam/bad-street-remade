@@ -4,7 +4,7 @@ import { selectorOfCue } from '../adapters/recorded/cue-numbers.mjs';
 import { FROZEN_STAGE_CARD_FRAMES } from '../adapters/recorded/frozen-stage-card.mjs';
 
 // The sound of a tape frame by frame, as both sides keep it: per stage frame the cue selected, the cue
-// the sequencer has started (the original's data cells 0x7631 and 0x7632; the game's ScorePlayer.current
+// the sequencer has started (the original's data cells 0x7631 and 0x7632; the game's Synthesizer.selected
 // and .started) and the passes of the main loop (one render and pace each) since the last stage frame
 // or since the stage was set up. Equal frames in a row are one run: [selected, started, passes, frames],
 // kept as the text encodeRuns gives.

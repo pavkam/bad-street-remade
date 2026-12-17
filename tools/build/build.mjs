@@ -3,14 +3,13 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { build } from 'esbuild';
 import { streetLengths } from './panorama-artwork.mjs';
-import { compileScore, cueNames } from './score-codec.mjs';
 import { bundleOptions, bundlePage, GENERATED, inRoot, root } from './page-bundle.mjs';
 import { shippedArtworkPlugin } from './shipped-artwork.mjs';
 import { spriteSizes } from './sprite-sizes.mjs';
 
 // The browser bundle and the Node tools load the same content, generated here from the authored
-// files under assets/: the bitmaps are decoded here, once (tools/build/shipped-artwork.mjs), the score
-// and the street pictures become modules in dist/game (street pictures) and dist/audio (score).
+// files under assets/: the bitmaps are decoded here, once (tools/build/shipped-artwork.mjs), and the
+// lengths of the street pictures become a module in dist/streets.
 /** Compiles the sources to dist/ so the generators can load the content definitions from there. */
 function compileTypeScript() {
   const result = spawnSync(
@@ -28,27 +27,6 @@ async function writeModule(path, value) {
   await writeFile(path, `export default ${JSON.stringify(value)};\n`);
 }
 
-/** Node tools and tests get every cue; the browser bundle only the ones an actor can request. */
-async function generateScore() {
-  const { SoundCueId } = await import('../../dist/audio/sound-cues.js');
-  const musicDirectory = inRoot('assets/music');
-  const unreachableDirectory = inRoot('tests/audio-cues/unreachable-cues');
-  const names = cueNames(SoundCueId);
-
-  await writeModule(
-    GENERATED.score,
-    await compileScore(musicDirectory, names, unreachableDirectory, {
-      shippedOnly: false,
-    }),
-  );
-  await writeModule(
-    GENERATED.shippedScore,
-    await compileScore(musicDirectory, names, unreachableDirectory, {
-      shippedOnly: true,
-    }),
-  );
-}
-
 await rm(new URL('../../dist/', import.meta.url), { recursive: true, force: true });
 compileTypeScript();
 
@@ -59,8 +37,6 @@ await writeModule(GENERATED.spriteSizes, await spriteSizes(root));
 
 const { spriteFiles } = await import('../../dist/actors/families.js');
 
-await mkdir(new URL('../../dist/audio', import.meta.url), { recursive: true });
-await generateScore();
 await writeModule(GENERATED.streetLengths, await streetLengths());
 
 // The page: the generated modules replace the typed stubs the sources import.

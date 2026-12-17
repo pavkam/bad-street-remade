@@ -14,8 +14,12 @@ import { ActorRoster, ActorScheduler } from './actors/roster.js';
 import type { ActorContext, ActorPlay } from './actors/context.js';
 import type { Controls } from './actors/controls.js';
 import { PurseBonus } from './actors/granny.js';
-import { CueBook } from './audio/cue-book.js';
-import { ScorePlayer } from './audio/score-player.js';
+import type { SoundOutput, SoundSystem } from './audio/index.js';
+import { Synthesizer } from './audio/synthesizer.js';
+import type { GameSound } from './sounds/game-sound.js';
+import { impact } from './sounds/impact.js';
+import { knockdown } from './sounds/knockdown.js';
+import { streetTheme } from './sounds/street-theme.js';
 import { INITIAL_POSE } from './actors/player/poses.js';
 import { Slots } from './actors/slots.js';
 import { ActorSpawner } from './actors/spawner.js';
@@ -43,7 +47,6 @@ import { tenthStreet } from './streets/street-ten.js';
 import type { ActorServices } from './actors/actor.js';
 import { StagePlay } from './streets/stage-play.js';
 import { Lobby } from './lobby/lobby.js';
-import { type GameSpeaker, IMPACT_NOISE } from './audio/speaker.js';
 
 /**
  * The ten streets of the original game, by the street's number in the original's content table.
@@ -62,6 +65,13 @@ export const SHIPPED_STREETS: readonly Street[] = [
   ninthStreet,
   tenthStreet,
 ];
+
+/** Where the sound of a game without a host goes. */
+const NO_OUTPUT: SoundOutput = {
+  playTone: () => undefined,
+  playNoise: () => undefined,
+  silence: () => undefined,
+};
 
 /** What a game is built from: its streets and its families of actors, its pictures and its random numbers. */
 export interface GameOptions {
@@ -110,7 +120,7 @@ export class Game {
   /** The session the menu chose: a new one replaces it when the mode changes (see `playGame`). */
   private current: GameSession;
   readonly purse: PurseBonus;
-  readonly audio: ScorePlayer;
+  readonly audio: SoundSystem<GameSound>;
   readonly input: GameInput;
   /** Holds the buttons in the demo; its gestures go on from one demo to the next. */
   readonly demoPlayer: DemoPlayer;
@@ -158,7 +168,9 @@ export class Game {
 
     this.screenText = new TextLayer(font);
     // The session's own parts: each takes only what it uses, built in dependency order.
-    this.audio = new ScorePlayer(new CueBook(this.cast.sounds.cues, this.cast.sounds.instruments));
+    // The original starts with its voices as a knockdown leaves them, which the first effect can carry on from.
+    this.audio = new Synthesizer<GameSound>(environment?.speaker ?? NO_OUTPUT, knockdown);
+    this.audio.enqueue(streetTheme);
     this.input = new GameInput();
     this.demoPlayer = new DemoPlayer(this.randomInteger);
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
@@ -272,7 +284,7 @@ export class Game {
   }
 
   /** What a session needs of the game. */
-  private sessionContext(): { streets: readonly Street[]; audio: ScorePlayer } {
+  private sessionContext(): { streets: readonly Street[]; audio: SoundSystem<GameSound> } {
     return { streets: this.streets, audio: this.audio };
   }
 
@@ -340,7 +352,7 @@ export class Game {
     this.environment?.onBoundary?.(boundary, this);
   }
 
-  /** Each logical timer tick advances two sequence steps and one speaker mix. */
+  /** Plays the sound up to the clock's tick. */
   serviceSoundTimer(): void {
     const tick = this.host.clock.readTick();
 
@@ -352,14 +364,13 @@ export class Game {
 
     while (this.soundTicks < tick) {
       this.soundTicks++;
-
-      this.audio.tick(this.host.speaker);
+      this.audio.tick();
     }
   }
 
   pollKey(): string | undefined {
     this.serviceSoundTimer();
-    const key = this.keyboard.pollKeys(this.host.speaker);
+    const key = this.keyboard.pollKeys();
 
     if (this.stopped) {
       throw new GameExit();
@@ -374,7 +385,7 @@ export class Game {
 
   stop(): void {
     this.stopped = true;
-    this.host.speaker.silence();
+    this.audio.silence();
   }
 
   async renderFrame(): Promise<void> {
@@ -396,10 +407,8 @@ export class Game {
       this.host.present(screen.picture);
 
       if (this.audio.soundEnabled) {
-        const { milliseconds } = IMPACT_NOISE;
-
-        this.host.speaker.playNoise(milliseconds);
-        await this.host.waitMilliseconds(milliseconds);
+        this.audio.playNoise(impact);
+        await this.host.waitMilliseconds(impact.milliseconds);
       } else {
         await this.waitTick();
       }
@@ -491,7 +500,7 @@ export type GameBoundary =
  */
 export interface GameEnvironment extends Omit<GameOptions, 'artwork'> {
   clock: GameClock;
-  speaker: GameSpeaker;
+  speaker: SoundOutput;
   /** Show a picture. */
   present(picture: Bitmap): void;
   yieldInput(): Promise<void>;

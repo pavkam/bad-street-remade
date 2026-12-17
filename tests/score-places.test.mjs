@@ -56,7 +56,7 @@ test('every award below 10,000 adds as the original for scores spread over the w
   }
 });
 
-const session = new DemoGameSession({ streets: [], audio: { playExtraLife() {} } });
+const session = new DemoGameSession({ streets: [], audio: { playEffect() {} } });
 
 /** The game's time bonus for a player with a score, lives and seconds, through the real rule. */
 function timeBonusOf({ player, score, lives, seconds }) {

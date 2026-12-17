@@ -41,7 +41,7 @@ async function observe(scenario) {
       clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
       speaker: {
         playTone: (hz) => notes('tone', hz),
-        playNoise: (ms) => notes('noise', ms),
+        playNoise: ({ milliseconds }) => notes('noise', milliseconds),
         silence: () => notes('silence'),
       },
       async waitMilliseconds() {},

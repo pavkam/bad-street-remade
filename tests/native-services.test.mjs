@@ -1,4 +1,4 @@
-import { refreshed } from './adapters/speaker-refresh.mjs';
+import { offeredByVoices, refreshed } from './adapters/audio-cue.mjs';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -32,51 +32,31 @@ test('native randomness uses Math.random and supports deliberate injection', (t)
   assert.deepEqual(bounds, [7]);
 });
 
-test('the speaker is asked for frequencies, cycles pending voices and silences an empty mix', () => {
-  const game = new Game();
-  const events = [];
-  const speaker = {
-    playTone: (frequency) => events.push(['tone', frequency]),
-    playNoise: (duration) => events.push(['noise', duration]),
-    silence: () => events.push(['silence']),
-  };
+test('the output is asked for frequencies, cycles pending voices and silences an empty mix', () => {
+  const { audio } = new Game();
+  const [first, , third] = offeredByVoices(audio);
 
-  assert.deepEqual(refreshed(game.audio, speaker), {
-    voice: null,
-    frequencyHz: null,
-  });
-  const voice = game.audio.signals.arpeggio;
-
-  Object.assign(voice, { frequencyHz: 469.50153593161855, triggered: true });
-  assert.deepEqual(refreshed(game.audio, speaker), {
-    voice: 'arpeggio',
-    frequencyHz: 469.50153593161855,
-  });
-  assert.equal(voice.triggered, true, 'a pitch change must not consume the held trigger');
-  game.audio.refreshSpeaker(speaker);
-  assert.equal(voice.triggered, false, 'the stable pitch consumes its trigger on a later refresh');
-  Object.assign(game.audio.signals.melody, {
-    frequencyHz: 524.2767151236407,
-    triggered: true,
-  });
-  assert.deepEqual(refreshed(game.audio, speaker), {
-    voice: 'melody',
-    frequencyHz: 524.2767151236407,
-  });
+  assert.deepEqual(refreshed(audio), { voice: null, frequencyHz: null });
+  Object.assign(first, { pitch: 7680, struck: true });
+  assert.deepEqual(refreshed(audio), { voice: 0, frequencyHz: 469.50153593161855 });
+  assert.equal(first.struck, true, 'a pitch change must not consume the struck note');
+  refreshed(audio);
+  assert.equal(first.struck, false, 'the stable pitch consumes it on a later refresh');
+  Object.assign(third, { pitch: 8576, struck: true });
+  assert.deepEqual(refreshed(audio), { voice: 2, frequencyHz: 524.2767151236407 });
 });
 
-test('a released tone refreshes on a band crossing and again as its pitch settles', () => {
-  const game = new Game();
-  const speaker = { playTone() {}, silence() {} };
-  const signal = game.audio.signals.arpeggio;
-  const tick = () => refreshed(game.audio, speaker).frequencyHz;
+test('a released tone refreshes on a coarse step and again as its pitch settles', () => {
+  const { audio } = new Game();
+  const [first] = offeredByVoices(audio);
+  const tick = () => refreshed(audio).frequencyHz;
   // Two adjacent measured frequencies on opposite sides of a refresh boundary.
   const bandEdgeHz = 135 * 15.650051197720618;
   const previousHz = 34559 * 0.061133012491096164;
 
-  signal.frequencyHz = previousHz;
+  first.pitch = 34559;
   assert.deepEqual([tick(), tick(), tick()], [previousHz, previousHz, null]);
-  signal.frequencyHz = bandEdgeHz;
+  first.pitch = 34560;
   assert.deepEqual([tick(), tick(), tick()], [bandEdgeHz, bandEdgeHz, null]);
 });
 

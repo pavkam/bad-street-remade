@@ -2,7 +2,7 @@ import type { Street } from './street.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import type { FlowStep, Game } from '../game.js';
 import { ActorKind } from '../actors/kinds.js';
-import { SoundCueId } from '../audio/sound-cues.js';
+import { knockdown } from '../sounds/knockdown.js';
 import { line, numberText, type ScreenLine } from '../rendering/font.js';
 import { STAGE_NUMBER_CELLS } from '../hud/player-panel.js';
 import { LEAVE_KEY } from '../keyboard.js';
@@ -115,9 +115,7 @@ export class StagePlay {
 
     this.game.hud.clock.release();
 
-    if (this.game.audio.playing === SoundCueId.Knockdown) {
-      this.game.audio.playMusic();
-    }
+    this.game.audio.stopEffect(knockdown);
 
     this.game.session.active.hold();
     this.game.boundary('stage.enter');

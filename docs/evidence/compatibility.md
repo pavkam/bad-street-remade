@@ -162,8 +162,8 @@ had selected (data cell `0x7631`), the cue its sound sequencer had started (`0x7
 (renders at `0x7ae7`) since the last frame or since the stage was set up, as runs of equal frames. The tag's scene
 reference leaves the timer interrupt off, so its sequencer never ran; the recorder
 ([tap.mjs](../../tools/reference/observations/tap.mjs)) turns it on (vector `0x1c`, as on a PC), which leaves the tag's own
-state, pictures and draws of all tapes byte-equal (the recording asserts it). The game's `ScorePlayer.current` and
-`.started` are the two cells; `npm run check:rules` compares every tape in the replays it makes (and so does `npm run verify`). The replays hold the frozen
+state, pictures and draws of all tapes byte-equal (the recording asserts it). The game's `Synthesizer` holds the two
+cells as `selected` and `started`; `npm run check:rules` compares every tape in the replays it makes (and so does `npm run verify`). The replays hold the frozen
 controller's longer stage card for their clock baselines, and the comparison takes those extra passes out
 ([frozen-stage-card.mjs](../../tests/adapters/recorded/frozen-stage-card.mjs)). `node tools/reference/record-sound-frames.mjs <archive>`
 records it again; `npm run verify:reference` compares the captures it makes anyway.

@@ -1,5 +1,3 @@
-import type { ScoreInstruments } from '../audio/score.js';
-import type { FamilyCue } from '../audio/cue-book.js';
 import type { ActorSize } from './actor-size.js';
 import { Facing } from './facing.js';
 import type { ActorContext, SharedValues } from './context.js';
@@ -25,8 +23,6 @@ export class Cast {
   /** The spawn presets of the game's families, by preset. */
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
   readonly actorClasses: ActorClasses;
-  /** The cues and instruments the families bring beside the shipped ones. */
-  readonly sounds: ReturnType<typeof soundsOf>;
   readonly roles: ActorContext['roles'];
   readonly sheets: ActorContext['sheets'];
   readonly interactions: ActorContext['interactions'];
@@ -44,7 +40,6 @@ export class Cast {
     this.interactions = interactionsOf(families);
     this.actorClasses = actorClassesOf(families);
     this.spawns = spawnsOf(families);
-    this.sounds = soundsOf(families);
   }
 }
 
@@ -62,23 +57,6 @@ export function actorClassesOf(families: readonly ActorFamily[]): ActorClasses {
       Object.entries(kinds).map(([kind, { actor }]) => [kind, actor] as const),
     ),
   );
-}
-
-/** The cues and instruments every family brings, together. */
-function soundsOf(families: readonly ActorFamily[]): {
-  readonly cues: Readonly<Record<string, FamilyCue>>;
-  readonly instruments: ScoreInstruments;
-} {
-  return {
-    cues: Object.assign({}, ...families.map(({ sounds }) => sounds?.cues)) as Record<
-      string,
-      FamilyCue
-    >,
-    instruments: Object.assign(
-      {},
-      ...families.map(({ sounds }) => sounds?.instruments),
-    ) as ScoreInstruments,
-  };
 }
 
 /** The pose sheet of every kind a game has, and which kind each pose belongs to. */

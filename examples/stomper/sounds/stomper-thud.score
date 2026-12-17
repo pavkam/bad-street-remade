@@ -1,8 +1,0 @@
-cue stomper-thud
-
-phrase thud
-  C2/3 G1/9
-
-track thud
-  thud
-  stop

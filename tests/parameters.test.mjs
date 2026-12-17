@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { IMPACT_NOISE } from '../dist/audio/speaker.js';
+import { impact } from '../dist/sounds/impact.js';
 import { TIMEOUT_STEP_FRAMES } from '../dist/actors/slots.js';
 import { IDLE_FRAMES_BEFORE_DEMO } from '../dist/lobby/menu.js';
 import { NAME_ENTRY_IDLE_POLLS } from '../dist/lobby/high-scores.js';
@@ -34,7 +34,7 @@ test('the values that moved out of the parameters keep their original values', (
   assert.equal(NAME_ENTRY_IDLE_POLLS, 7968);
   assert.equal(START_MESSAGE_FRAMES, 25);
   assert.deepEqual(SCREEN_COLOURS, { ground: 0x0000aa, text: 0xffff55, highlight: 0xffffff });
-  assert.deepEqual(IMPACT_NOISE, {
+  assert.deepEqual(impact, {
     milliseconds: 80,
     pulses: 75,
     shortestPulseMilliseconds: 0.05,
