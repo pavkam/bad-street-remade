@@ -33,7 +33,10 @@ import type { Track } from '../audio/index.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../streets/landmarks.js';
 import { refreshAction } from './action-cycle.js';
 import { step } from './shared/frames.js';
-import { PassCount, type ReactionPhase, UnitBeat, UnitEngine } from './unit-engine.js';
+import { UnitEngine } from './unit-engine.js';
+import { UnitBeat } from './unit-script.js';
+import { PassCount } from './pass-count.js';
+import type { ReactionPhase } from './reactions.js';
 
 export type { UnitServices, UnitUpdate } from './unit-engine.js';
 

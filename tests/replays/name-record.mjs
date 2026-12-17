@@ -1,7 +1,7 @@
 import { frameRecorder, RENDERS_PER_INTERVAL } from './frame-record.mjs';
 
 // What both sides of a name-entry comparison keep of a run, built the same way on the original
-// (tools/reference/observations/name-entry.mjs) and on the game (tests/replays/name-entry.mjs): the
+// (the dos-verification-v1 tag) and on the game (tests/replays/name-entry.mjs): the
 // frame record (tests/replays/frame-record.mjs) of every render, the name entry's own bytes whenever
 // they change, and the table at the end.
 export { RENDERS_PER_INTERVAL };

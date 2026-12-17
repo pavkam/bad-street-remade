@@ -66,6 +66,6 @@ export const sixthStreet = new Street({
   ],
   // Streets 5 and 10 come before this one and have a third restart point. Entered there, the
   // original plays this street from its opening with that point's 40 seconds off the clock
-  // (tools/reference/observations/unlisted-restart-point.mjs).
+  // (the dos-verification-v1 tag).
   unlistedRestartPoint: { timePenaltySeconds: 40 },
 });

@@ -76,7 +76,6 @@ export abstract class Projectile extends Unit {
     this.state.motion.speed =
       Math.abs(this.state.motion.speed) * headingOf(partnerOf(this.state).facing);
   }
-
 }
 
 /** How the granny's purse and the invisible projectile fly; each shows its own `thrownFirst` pose. */

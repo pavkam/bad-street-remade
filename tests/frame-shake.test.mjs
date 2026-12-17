@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../dist/game/game.js';
 import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
-import { ORIGINAL_ARTWORK } from './adapters/original-artwork.mjs';
+import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
 import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mjs';
 import { trackHitResponse } from './adapters/recorded/dos-hit-response.mjs';
 import { replayClock } from './replays/clock.mjs';
@@ -14,7 +14,7 @@ function shakesOf(request, frames, soundEnabled = true) {
   const noises = [];
   const presents = [];
   const game = new Game(
-    { artwork: ORIGINAL_ARTWORK },
+    { artwork: BUNDLED_ARTWORK },
     {
       clock: replayClock(),
       randomInteger: () => 0,

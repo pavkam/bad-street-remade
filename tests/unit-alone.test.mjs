@@ -4,7 +4,7 @@ import { advanceAnimation } from '../dist/units/action-cycle.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Enemy } from '../dist/units/enemies/enemy.js';
 import { Interruption } from '../dist/units/state.js';
-import { UnitBeat } from '../dist/units/unit-engine.js';
+import { UnitBeat } from '../dist/units/unit-script.js';
 
 // A unit knows the game only by the interfaces of src/units/index.ts, so it plays in a world a test
 // makes: no game, no street, no playfield.
@@ -46,7 +46,8 @@ test('a unit plays in a world a test makes, without a game or a street', () => {
       slots: { player, free: (left) => happened.push(`place ${left.index} is free`) },
       play: { street: { enemyReach: REACH } },
       combat: {
-        strike: (striker, { definition }) => happened.push(`${striker.state.index} strikes: ${definition}`),
+        strike: (striker, { definition }) =>
+          happened.push(`${striker.state.index} strikes: ${definition}`),
       },
       response: { requestShake: () => happened.push('shake') },
       geometry: { updateFloorStanding: () => undefined },
