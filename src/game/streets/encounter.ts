@@ -5,7 +5,7 @@ import { ActorKind } from '../actors/kinds.js';
 import type { Slots } from '../playfield/slots.js';
 import type { PlayerSession } from '../players.js';
 import type { StreetCamera } from './street-camera.js';
-import type { GameComponents } from '../components.js';
+import type { Cast } from '../actors/cast.js';
 import { type ActorSpawn, castEntry, type EnemyCast, type EntrySide } from '../actors/entry.js';
 import { SpawnBehavior } from '../actors/action.js';
 import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
@@ -92,7 +92,7 @@ export interface EncounterContext {
   readonly slots: Pick<Slots, 'lowestFreeWithRoom' | 'hasAnyOf' | 'enemies' | 'items'>;
   readonly spawner: Pick<ActorSpawner, 'spawn'>;
   readonly session: Pick<PlayerSession, 'active'>;
-  readonly spawns: GameComponents['spawns'];
+  readonly spawns: Cast['spawns'];
 }
 
 /** Owns encounter execution. Actor allocation, drawing and audio remain in the verified engine. */

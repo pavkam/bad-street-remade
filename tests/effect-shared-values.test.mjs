@@ -12,7 +12,7 @@ function twoBubbles() {
   const { game } = actorFixture(SpawnPreset.SpeechBubble);
 
   assert.equal(
-    game.spawner.spawn(game.slots.at(2), game.spawns[SpawnPreset.SpeechBubble]),
+    game.spawner.spawn(game.slots.at(2), game.cast.spawns[SpawnPreset.SpeechBubble]),
     'spawned',
   );
 
@@ -46,7 +46,7 @@ test('no second thrown piece can be alive beside one: the room for a piece holds
       const { game } = actorFixture(first);
 
       assert.equal(
-        game.spawner.spawn(game.slots.at(2), game.spawns[second]),
+        game.spawner.spawn(game.slots.at(2), game.cast.spawns[second]),
         'retry',
         `${first} then ${second}`,
       );

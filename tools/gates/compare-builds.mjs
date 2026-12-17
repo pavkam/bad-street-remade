@@ -632,8 +632,8 @@ function slotOrRecord(game, slot) {
 
 /** What the spawner takes: the spawn itself, or (a build from before #1388) its name, which it looks up. */
 function spawnOrName(game, spawner, name) {
-  return spawner.spawns === undefined && game.spawns?.[name] !== undefined
-    ? game.spawns[name]
+  return spawner.spawns === undefined && game.cast.spawns?.[name] !== undefined
+    ? game.cast.spawns[name]
     : name;
 }
 

@@ -28,7 +28,7 @@ export const RECORDED_KINDS = [
   ActorKind.Bomb,
 ];
 
-/** The spawns of the recorded cast, by the name each has in its family (`game.spawns`). */
+/** The spawns of the recorded cast, by the name each has in its family (`game.cast.spawns`). */
 export const SpawnPreset = {
   Player: 'player',
   MafiosoFromRight: 'mafioso-from-right',

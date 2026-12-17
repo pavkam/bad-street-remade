@@ -14,7 +14,7 @@ function struckByBomb() {
   const { game } = actorFixture(SpawnPreset.MafiosoFromRight);
   const bomb = game.slots.at(4);
 
-  game.spawner.spawn(bomb, game.spawns[SpawnPreset.Bomb]);
+  game.spawner.spawn(bomb, game.cast.spawns[SpawnPreset.Bomb]);
   bomb.seen.facing = Facing.Left;
 
   const victim = game.actors.get(1);

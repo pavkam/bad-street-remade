@@ -136,13 +136,13 @@ export function startCast({ families, cast, playerX = 100, streetId = 1, random 
 
   game.session.active.streetId = streetId;
   game.spawner.clearSlots();
-  game.spawner.spawn(game.slots.at(PLAYER_SLOT), game.spawns[SpawnPreset.Player]);
+  game.spawner.spawn(game.slots.at(PLAYER_SLOT), game.cast.spawns[SpawnPreset.Player]);
   game.slots.items[PLAYER_SLOT].x = playerX;
 
   cast.forEach(({ preset, x }, index) => {
     const slot = PLAYER_SLOT + 1 + index;
 
-    game.spawner.spawn(game.slots.at(slot), game.spawns[preset]);
+    game.spawner.spawn(game.slots.at(slot), game.cast.spawns[preset]);
 
     if (x !== undefined) {
       game.slots.items[slot].x = x;

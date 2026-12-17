@@ -84,7 +84,7 @@ test('recovery owns a position and positive countdown rather than split bytes', 
 
   game.spawner.clearSlots();
   assert.equal(
-    game.spawner.spawn(game.slots.at(0), game.spawns[SpawnPreset.SpeechBubble]) === 'spawned',
+    game.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.SpeechBubble]) === 'spawned',
     true,
   );
   const actor = game.slots.items[0];

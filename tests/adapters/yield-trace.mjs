@@ -272,10 +272,10 @@ export function traceBehavior({
   game.session.turn = 'first';
   game.session.active.streetId = 1;
   game.spawner.clearSlots();
-  game.spawner.spawn(game.slots.at(0), game.spawns[SpawnPreset.Player]);
-  game.spawner.spawn(game.slots.at(1), game.spawns[preset]);
+  game.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Player]);
+  game.spawner.spawn(game.slots.at(1), game.cast.spawns[preset]);
   occupy.forEach((other, index) => {
-    game.spawner.spawn(game.slots.at(index + 2), game.spawns[other]);
+    game.spawner.spawn(game.slots.at(index + 2), game.cast.spawns[other]);
   });
   game.slots.items[0].x = 100;
   game.slots.items[1].x = 150;

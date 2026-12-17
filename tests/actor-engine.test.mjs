@@ -45,7 +45,7 @@ for (const [preset, descriptor] of Object.entries(actorSpawns)) {
           const free = state.slots.highestFree();
 
           assert.ok(free);
-          assert.ok(state.spawner.spawn(free, state.spawns[preset]) === 'spawned');
+          assert.ok(state.spawner.spawn(free, state.cast.spawns[preset]) === 'spawned');
           actor = state.actors.get(free.index);
         }
 
