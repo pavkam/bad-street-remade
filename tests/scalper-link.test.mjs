@@ -1,5 +1,4 @@
 import { useMode } from './adapters/session-probe.mjs';
-import { projectedFromPixels } from './adapters/recorded/projected.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { UnitSignal } from '../dist/combat/signal.js';
@@ -50,11 +49,11 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
 
   // Facing is compared after both positions are measured from page column 195, so the player, the
   // scalper and the bomb sit on one side of it: the scalper faces left to the player, right to the bomb.
-  items[0].seen.projectedX = projectedFromPixels(near ? 140 : 100);
-  items[scalperAt].seen.projectedX = projectedFromPixels(150);
+  items[0].seen.projectedX = near ? 280 : 200;
+  items[scalperAt].seen.projectedX = 300;
 
   if (bombAt !== undefined) {
-    items[bombAt].seen.projectedX = projectedFromPixels(190);
+    items[bombAt].seen.projectedX = 380;
   }
 
   const services = game.playfield.createServices({
