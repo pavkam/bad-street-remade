@@ -1,5 +1,5 @@
 import type { ActorContext } from './context.js';
-import { Interruption, type Slot } from '../playfield/slots.js';
+import { Interruption, type Slot } from './slots.js';
 import { Script } from '../scripting.js';
 import type { ActorFrame, ActorSequence, BehaviorFactory } from './actor.js';
 import {

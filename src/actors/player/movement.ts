@@ -1,6 +1,6 @@
 import { GameParameters } from '../../parameters.js';
-import { ActorDirection, Facing } from '../../playfield/motion-rules.js';
-import { HoldState } from '../../playfield/slots.js';
+import { ActorDirection, Facing } from '../facing.js';
+import { HoldState } from '../slots.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { ActorSignal, sameIdentity } from '../action.js';
 import type { ActorFrame, ActorMotion, ActorSequence } from '../actor.js';

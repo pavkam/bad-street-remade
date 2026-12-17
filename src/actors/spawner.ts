@@ -1,15 +1,9 @@
 import { type ActorSpawn, timeoutSteps } from './entry.js';
 import { SpawnBehavior } from './action.js';
-import {
-  ActorSize,
-  isSize,
-  SIZE_MEASURES,
-  type Standing,
-  type WhenDenied,
-} from '../playfield/actor-size.js';
+import { ActorSize, isSize, SIZE_MEASURES, type Standing, type WhenDenied } from './actor-size.js';
 import { bubbleGivesWayTo, type RoomRequest, StreetRoom } from '../streets/street-room.js';
-import { ActorDirection, BoundaryMode, headingOf } from '../playfield/motion-rules.js';
-import { ActionLock, PLAYER_SLOT, type Slot, type Slots } from '../playfield/slots.js';
+import { ActorDirection, BoundaryMode, headingOf } from './facing.js';
+import { ActionLock, PLAYER_SLOT, type Slot, type Slots } from './slots.js';
 
 import { requiredNamed } from '../required.js';
 

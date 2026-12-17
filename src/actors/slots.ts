@@ -1,12 +1,12 @@
-import type { ActorSpawn } from '../actors/entry.js';
+import type { ActorSpawn } from './entry.js';
 import { ActorSize, SIZE_MEASURES, type Standing, standingOf } from './actor-size.js';
-import { ActorKind } from '../actors/kinds.js';
-import { ActorDirection, BoundaryMode, Facing, type MotionFrames } from './motion-rules.js';
+import { ActorKind } from './kinds.js';
+import { ActorDirection, BoundaryMode, Facing, type MotionFrames } from './facing.js';
 import { requiredAt } from '../required.js';
 import { GameParameters } from '../parameters.js';
 import { standingRow } from './landmarks.js';
-import type { InteractionDefinition } from '../actors/interactions.js';
-import type { Pose } from '../actors/shared/pose-sheet.js';
+import type { InteractionDefinition } from './interactions.js';
+import type { Pose } from './shared/pose-sheet.js';
 
 /** How many actors the street holds at once: the player and four others. */
 export const SLOT_COUNT = 5;

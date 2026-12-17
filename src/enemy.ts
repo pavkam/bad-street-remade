@@ -18,7 +18,7 @@ export { EffectActor } from './actors/effect.js';
 export { ProjectileActor } from './actors/projectile.js';
 export { step } from './actors/shared/frames.js';
 export { SoundCueId } from './audio/sound-cues.js';
-export { ActorSize } from './playfield/actor-size.js';
+export { ActorSize } from './actors/actor-size.js';
 export {
   type ActorSpawn,
   ENTER_AT_OWNER,
@@ -27,5 +27,5 @@ export {
   type EnemyCast,
 } from './actors/entry.js';
 export { ActorKind } from './actors/kinds.js';
-export { Interruption } from './playfield/slots.js';
-export { Facing } from './playfield/motion-rules.js';
+export { Interruption } from './actors/slots.js';
+export { Facing } from './actors/facing.js';

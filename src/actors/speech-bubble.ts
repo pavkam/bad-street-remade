@@ -1,6 +1,6 @@
-import { ActorSize } from '../playfield/actor-size.js';
-import { STREET_ROW } from '../playfield/landmarks.js';
-import { Interruption } from '../playfield/slots.js';
+import { ActorSize } from './actor-size.js';
+import { STREET_ROW } from './landmarks.js';
+import { Interruption } from './slots.js';
 import { SpawnBehavior } from './action.js';
 import type { ActorFrame, ActorSequence, Starts } from './actor.js';
 import { EffectActor } from './effect.js';

@@ -1,4 +1,4 @@
-import { ActorSize } from '../../playfield/actor-size.js';
+import { ActorSize } from '../actor-size.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';

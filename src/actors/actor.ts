@@ -1,5 +1,5 @@
 import { requiredNamed } from '../required.js';
-import { ActorSize, isSize } from '../playfield/actor-size.js';
+import { ActorSize, isSize } from './actor-size.js';
 import type { RoomRequest } from '../streets/street-room.js';
 import type { InteractionId } from './interactions.js';
 import type { ActorSheets } from './cast.js';
@@ -11,15 +11,8 @@ import {
   worldCoordinate,
   wrapPage,
   wrapStep,
-} from '../playfield/coordinates.js';
-import {
-  ActionLock,
-  heldWidth,
-  HoldState,
-  Interruption,
-  partnerOf,
-  type Slot,
-} from '../playfield/slots.js';
+} from '../streets/coordinates.js';
+import { ActionLock, heldWidth, HoldState, Interruption, partnerOf, type Slot } from './slots.js';
 import { ButtonSet } from '../input.js';
 import {
   ActorDirection,
@@ -29,7 +22,7 @@ import {
   headingOf,
   MotionFrames,
   oppositeFacing,
-} from '../playfield/motion-rules.js';
+} from './facing.js';
 import { type ScriptSequence, ScriptSignal } from '../scripting.js';
 import { ActorKind } from './kinds.js';
 import {
@@ -43,7 +36,7 @@ import {
   SpawnBehavior,
 } from './action.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
-import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../playfield/landmarks.js';
+import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from './landmarks.js';
 import { refreshAction } from './action-cycle.js';
 import { step } from './shared/frames.js';
 import { ActorEngine, PassCount, type ReactionPhase } from './actor-engine.js';

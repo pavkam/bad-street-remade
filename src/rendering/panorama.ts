@@ -1,4 +1,4 @@
-import { STREET_COLUMN_UNITS } from '../playfield/coordinates.js';
+import { STREET_COLUMN_UNITS } from '../streets/coordinates.js';
 import type { StreetCamera } from '../streets/street-camera.js';
 import { createPicture, fillLines, lineStart, PICTURE_SIZE, unitsToPicture } from './drawing.js';
 import { GameParameters } from '../parameters.js';

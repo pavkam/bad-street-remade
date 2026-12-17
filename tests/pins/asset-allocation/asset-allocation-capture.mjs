@@ -15,7 +15,7 @@ import {
   variantAt,
   variantNumber,
 } from '../../adapters/recorded/recorded-variants.mjs';
-import { SIZE_MEASURES } from '../../../dist/playfield/actor-size.js';
+import { SIZE_MEASURES } from '../../../dist/actors/actor-size.js';
 import { edgeOwnerState, ownerCell } from './owner-cells.mjs';
 import { propDoubledLinesOf } from '../../adapters/session-probe.mjs';
 

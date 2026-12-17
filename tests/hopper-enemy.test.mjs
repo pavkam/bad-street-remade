@@ -13,7 +13,7 @@ import { SoundCueId } from '../dist/audio/sound-cues.js';
 import { step } from '../dist/actors/shared/frames.js';
 import { poseSheet } from '../dist/actors/shared/pose-sheet.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/actors/entry.js';
-import { ActorSize } from '../dist/playfield/actor-size.js';
+import { ActorSize } from '../dist/actors/actor-size.js';
 import { pictureRecord, spritesWithPictures } from '../dist/resources.js';
 import { pictureFolder, readPictureFolder } from '../tools/build/picture-folder.mjs';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';

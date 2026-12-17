@@ -1,6 +1,6 @@
 import { ActorKind } from './kinds.js';
-import { ActorSize } from '../playfield/actor-size.js';
-import { Interruption, partnerOf } from '../playfield/slots.js';
+import { ActorSize } from './actor-size.js';
+import { Interruption, partnerOf } from './slots.js';
 import { Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence, Starts } from './actor.js';
 import { CombatantActor } from './combatant.js';

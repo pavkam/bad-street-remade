@@ -3,8 +3,8 @@
  */
 import type { Bitmap } from '../resources.js';
 import { requiredAt } from '../required.js';
-import { fontTiles, GLYPH_SIZE, TEXT_GRID, type TextPlace } from '../rendering/font.js';
-import { UNITS_PER_COLUMN } from '../playfield/coordinates.js';
+import { fontTiles, GLYPH_SIZE, TEXT_GRID, type TextPlace } from './font.js';
+import { UNITS_PER_COLUMN } from '../streets/coordinates.js';
 
 /** The pixel where a picture has a hole: nothing is drawn there. */
 export const HOLE = 0;

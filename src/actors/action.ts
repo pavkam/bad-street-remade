@@ -1,6 +1,6 @@
 import type { ButtonSet } from '../input.js';
-import type { Facing } from '../playfield/motion-rules.js';
-import { HoldState } from '../playfield/slots.js';
+import type { Facing } from './facing.js';
+import { HoldState } from './slots.js';
 import type { ActorSequence } from './actor.js';
 
 /**

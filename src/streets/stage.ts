@@ -1,4 +1,4 @@
-import type { Slots } from '../playfield/slots.js';
+import type { Slots } from '../actors/slots.js';
 import { Encounter, type EncounterContext, EncounterState } from './encounter.js';
 import { restartAt, type Street } from './street.js';
 import type { PlayerSession } from '../players.js';

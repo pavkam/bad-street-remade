@@ -27,7 +27,7 @@ import * as attackMoves from '../../dist/actors/player/attacks.js';
 import * as movementMoves from '../../dist/actors/player/movement.js';
 import * as reactionMoves from '../../dist/actors/player/reactions.js';
 import { GameComponents } from '../../dist/components.js';
-import { Interruption } from '../../dist/playfield/slots.js';
+import { Interruption } from '../../dist/actors/slots.js';
 
 const RECORDED_SLOTS = {
   ...RECORDED_THROWN_SLOTS,

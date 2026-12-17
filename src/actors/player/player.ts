@@ -1,5 +1,5 @@
 import { ButtonSet } from '../../input.js';
-import { Facing } from '../../playfield/motion-rules.js';
+import { Facing } from '../facing.js';
 import {
   type ActionIdentity,
   type ActionSelection,
@@ -36,8 +36,8 @@ import { enterFacingRightAt } from '../entry.js';
 import { hit, InteractionId } from '../interactions.js';
 import { ActorKind } from '../kinds.js';
 import { GameParameters } from '../../parameters.js';
-import { ActorSize } from '../../playfield/actor-size.js';
-import { PLAYER_START_X } from '../../playfield/landmarks.js';
+import { ActorSize } from '../actor-size.js';
+import { PLAYER_START_X } from '../landmarks.js';
 import type { StrikeFamily } from '../../streets/street.js';
 import { sheet } from './poses.js';
 

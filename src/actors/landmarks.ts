@@ -1,4 +1,4 @@
-import { worldCoordinate } from './coordinates.js';
+import { worldCoordinate } from '../streets/coordinates.js';
 
 /*
  * Where things are along x. The world is a ring of 512 units that wraps (`WORLD_WIDTH`, two pages of
@@ -17,7 +17,7 @@ import { worldCoordinate } from './coordinates.js';
  * (432). An opponent in it has left the street by the right side below the split (390) or by the left
  * side from it on, and re-enters from the other side. The entry points of the encounters lie one step
  * either side of the split. Landmarks that are measured values stand as numbers; those that follow
- * from others are computed, so the relations cannot drift apart (tests/playfield.test.mjs pins every
+ * from others are computed, so the relations cannot drift apart (tests/landmarks.test.mjs pins every
  * value and relation).
  */
 

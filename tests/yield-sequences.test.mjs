@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Facing } from '../dist/playfield/motion-rules.js';
-import { ActorSize } from '../dist/playfield/actor-size.js';
+import { Facing } from '../dist/actors/facing.js';
+import { ActorSize } from '../dist/actors/actor-size.js';
 import { ScriptSignal } from '../dist/scripting.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { Impact } from '../dist/actors/action.js';

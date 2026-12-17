@@ -11,7 +11,7 @@ import {
   type EntryPosition,
   type EntrySide,
 } from './entry.js';
-import { ActorSize } from '../playfield/actor-size.js';
+import { ActorSize } from './actor-size.js';
 import type { ActorInteraction } from './actor.js';
 import type { ActorFamily, FamilyKind } from './families.js';
 import type { HitDefinition } from './interactions.js';

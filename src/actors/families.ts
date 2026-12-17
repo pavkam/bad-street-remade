@@ -1,4 +1,4 @@
-import type { ActorSize } from '../playfield/actor-size.js';
+import type { ActorSize } from './actor-size.js';
 import { type ActorSheets, sheetsOf } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { ActorSpawn } from './entry.js';

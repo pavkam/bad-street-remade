@@ -306,7 +306,7 @@ async function load(directory) {
     here('dist/streets/original-streets.js'),
     here('tests/adapters/play-stage.mjs'),
     here('dist/components.js'),
-    here('dist/playfield/motion-rules.js').catch(() => here('dist/entities/motion-rules.js')),
+    here('dist/actors/facing.js').catch(() => here('dist/entities/motion-rules.js')),
     // A build from before the buttons had a module has no set: it is handed the byte.
     here('dist/input.js')
       .catch(() => here('dist/input/control-button.js'))

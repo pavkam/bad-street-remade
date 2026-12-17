@@ -1,5 +1,5 @@
-import { ActorSize } from '../../playfield/actor-size.js';
-import { Interruption } from '../../playfield/slots.js';
+import { ActorSize } from '../actor-size.js';
+import { Interruption } from '../slots.js';
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { sheet as playerSheet } from '../player/poses.js';

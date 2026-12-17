@@ -1,6 +1,6 @@
 import { type ActionSelection, ActorSignal, Impact } from './action.js';
-import { ActorSize } from '../playfield/actor-size.js';
-import { Interruption } from '../playfield/slots.js';
+import { ActorSize } from './actor-size.js';
+import { Interruption } from './slots.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import type { ActorSequence } from './actor.js';
 import { EffectActor } from './effect.js';
