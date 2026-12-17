@@ -1,22 +1,13 @@
-import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RECORDED_CUES, UNREACHABLE_CUES } from './recorded/cue-numbers.mjs';
 
 // Tests play the 23 cues of the recordings by selector, whatever their strength, and read what the
 // synthesizer has started and what each voice does; the game itself only asks (`SoundSystem`), so these
-// reach into its private parts. The archived original checkout, which the same recorders drive, holds its
-// cues by number in two public fields.
+// reach into its private parts.
 
-/**
- * What the build in `root` plays for a recorded selector: its sound, nothing for 0 (silence). The archived
- * checkout has no sound modules and takes the selector itself.
- */
+/** What the build in `root` plays for a recorded selector: its sound, nothing for 0 (silence). */
 export async function soundsOf(root) {
-  if (!existsSync(resolve(root, 'dist/sounds'))) {
-    return (selector) => selector;
-  }
-
   const sounds = await Promise.all(
     RECORDED_CUES.map(async (name) => {
       if (name === 'silence') {
@@ -41,16 +32,6 @@ export async function soundsOf(root) {
 
 /** Makes `sound` the one playing; `started` is the one whose voices count as started (nothing starts `sound` afresh). */
 export function startCue(audio, sound, ...started) {
-  if ('soundSequence' in audio) {
-    audio.soundSequence = sound;
-
-    if (started.length > 0) {
-      [audio.initializedSoundSequence] = started;
-    }
-
-    return;
-  }
-
   audio.selected = sound;
 
   if (started.length > 0) {
@@ -61,19 +42,11 @@ export function startCue(audio, sound, ...started) {
 
 /** The sound whose voices have been started. */
 export function startedCue(audio) {
-  if ('soundSequence' in audio) {
-    return audio.initializedSoundSequence;
-  }
-
   return audio.restartPending ? undefined : audio.started;
 }
 
 /** The voice the output played last, as the recordings number them: 0 or 2. */
 export function speakerVoice(audio) {
-  if ('soundSequence' in audio) {
-    return audio.speakerVoiceCursor;
-  }
-
   return audio.thirdHeardLast ? 2 : 0;
 }
 

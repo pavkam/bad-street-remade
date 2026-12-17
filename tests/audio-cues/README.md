@@ -11,14 +11,17 @@ The reference gate reproduces both original instruction transcripts during `npm 
 - `catalog.json` joins the actual actor animation requests and direct assignments to track IDs, global phrase IDs, durations in sequencer steps, ordered instrument selections and all 39 original instrument definitions. An integer in a track's command list plays that global phrase. A jump or counted repeat targets a zero-based command index in the same track. Instrument selection persists across phrase boundaries. The three tracks belong to logical voices 0, 1, 2 in order. Voice 1 still sequences, but only 0 and 2 feed the PC speaker mixer.
 - `phrasing.tsv` has columns cue, absolute track, half-step, note, target pitch, modulated pitch, gate bit, remaining note count, release count, articulation. Examples include the open gate on cue 10's note zero at step 10, the closed gate on cue 3's note zero at step 6, cue 20's inner voice and cue 23's short release and ties.
 
-From this checkout, point `EVIDENCE` at a clean checkout of the tag and `FROZEN` at a separate checkout of the frozen browser commit built with its own `npm ci && npm run build`. The archive supplies Python with Unicorn 2.1.4. These commands compare the checked fixtures without rewriting them.
+From this checkout, point `EVIDENCE` at a clean checkout of the tag. The archive supplies Python with Unicorn 2.1.4. These commands compare the checked fixtures without rewriting them.
 
 ```sh
 "$EVIDENCE/.analysis/venv/bin/python" tests/audio-cues/capture-original.py "$EVIDENCE" | diff tests/audio-cues/original.tsv -
 "$EVIDENCE/.analysis/venv/bin/python" tests/audio-cues/capture-original.py "$EVIDENCE" --phrasing | diff tests/audio-cues/phrasing.tsv -
-node tests/audio-cues/capture.mjs "$FROZEN" | diff tests/audio-cues/requests.tsv -
-npm run build && node --test tests/audio-cues.test.mjs
+node tests/audio-cues/capture.mjs . | diff tests/audio-cues/requests.tsv -
+node tests/audio-cues/overlaps.mjs . | diff tests/audio-cues/overlaps.tsv -
+node --test tests/audio-cues.test.mjs
 ```
+
+The last three need `npm run build`. `capture.mjs` and `overlaps.mjs` drive a build that has `src/sounds/`. The frozen browser commits that `requests.tsv` and `overlaps.tsv` were recorded on have another layout; the recorders written for it are in the history (`git show 4595821:tests/audio-cues/capture.mjs`, `git show ad7f2b25:tests/audio-cues/overlaps.mjs`).
 
 ## Timing and tuning
 
@@ -74,6 +77,6 @@ The three title voices are where the track puts them: the street theme says `ent
 
 Three measured properties remain audible in native units. Pitches are whole numbers of a 0.061133012491096164 Hz unit, wide sweeps fold at 65536 units (4006.413106616478 Hz), and crossing a coarse step of 256 units (15.650051197720618 Hz), settling the exact pitch and consuming a held onset are separate refreshes. Vibrato can carry its phase between targets an integral number of bands apart. Each voice remembers its last offered frequency and the frequency at its last settling adjustment. The floor of 768 units (46.95015359316186 Hz) suppresses the lowest sweeps.
 
-`overlaps.tsv` records all 529 ordered cue pairs on the accepted build at `4595821`. Each row contains the first selector, the interrupting selector and the SHA-256 of 210 ticks of ordered tone/silence requests including tick, chosen voice and IEEE-754 frequency. The tape mixes forced selection, actor priority, explicit return to music, and F1/F2 toggles. Reproduce it with `node tests/audio-cues/overlaps.mjs BUILT_CHECKOUT`. This supplements the individual DOS divider and half-step recordings. On the same frozen build, crediting a second extra life just after tick 37 of its cue keeps the following 25 refreshes silent until an actor selects cue 2 at tick 62. The score award selects the completed effect directly during its release tail. Music returns only on the transition of the last active part to its end.
+`overlaps.tsv` records all 529 ordered cue pairs on the accepted build at `4595821`. Each row contains the first selector, the interrupting selector and the SHA-256 of 210 ticks of ordered tone/silence requests including tick, chosen voice and IEEE-754 frequency. The tape mixes forced selection, actor priority, explicit return to music, and F1/F2 toggles. This supplements the individual DOS divider and half-step recordings. On the same frozen build, crediting a second extra life just after tick 37 of its cue keeps the following 25 refreshes silent until an actor selects cue 2 at tick 62. The score award selects the completed effect directly during its release tail. Music returns only on the transition of the last active part to its end.
 
 All 16 historical volume delays are positive. Each outer voice overwrites its delay before arbitration on every mix, so only its eligibility on the current tick reaches the speaker. Replacing all delays with one on the frozen player preserved every isolated request and all 529 pair recordings. Native playback carries gate and frequency eligibility directly. The Web Audio boundary receives one frequency or silence on each active tick, and a separate timed impact request. Wall-clock scheduling, oscillator and gain lifetimes, focus changes and restart belong to the page.

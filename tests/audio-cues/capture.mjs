@@ -5,8 +5,6 @@ import { soundsOf, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
 
 // The output encodes one call per token. Repeated tones and repeated silence survive.
 export const hertzPerUnit = 1193181.6666666667 / 19517796;
-/** How long the impact's noise lasts, in the game and in the archived checkout. */
-const IMPACT_MILLISECONDS = 80;
 
 /** Replays a cue by its selector; `replaced` gives other sounds for some selectors. */
 export async function cueRecorder(root, replaced = {}) {
@@ -16,6 +14,7 @@ export async function cueRecorder(root, replaced = {}) {
   const soundFor = (selector) => replaced[selector] ?? shipped(selector);
   const { Game } = await module('game.js');
   const { PlayerActor } = await module('actors/player/player.js');
+  const { impact } = await module('sounds/impact.js');
 
   return function replay(cue, length, actions = {}) {
     let tick = 0;
@@ -27,8 +26,8 @@ export async function cueRecorder(root, replaced = {}) {
         assert.equal(hz, pitch * hertzPerUnit, 'tone uses the accepted linear hertz scale');
         calls.push(`${speakerVoice(game.audio)}/${pitch}`);
       },
-      playNoise(ms) {
-        calls.push(`noise/${ms}`);
+      playNoise({ milliseconds }) {
+        calls.push(`noise/${milliseconds}`);
       },
       silence() {
         calls.push('-');
@@ -52,26 +51,15 @@ export async function cueRecorder(root, replaced = {}) {
         if (typeof action === 'number') {
           actor.sound(soundFor(action));
         } else if (action === 'extraLife') {
-          const { score, session } = game;
+          const { session } = game;
 
-          // The same recording drives both the current build and the archived original checkout.
-          const current = session.award !== undefined;
-
-          session.active.score = current ? 50_000 : [0, 0, 5];
+          session.active.score = 50_000;
           session.active.lives = 2;
-          const addition = current ? 1 : { low: 1, middle: 0 };
-
-          if (current) {
-            assert.ok(session.award(addition));
-          } else {
-            assert.ok(score.addPackedBcdScore(addition, () => {}).bonusLife);
-          }
+          assert.ok(session.award(1));
         } else if (action === 'noise') {
-          // The impact's noise, as the frame loop asks for it; an archived build asks its score player.
-          if (game.audio.playNoiseBurst) {
-            game.audio.playNoiseBurst(speaker);
-          } else if (game.audio.soundEnabled) {
-            speaker.playNoise(IMPACT_MILLISECONDS);
+          // The impact's noise, as the frame loop asks for it.
+          if (game.audio.soundEnabled) {
+            game.audio.playNoise(impact);
           }
         } else {
           game.keyboard.press(action);
