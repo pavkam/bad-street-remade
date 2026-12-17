@@ -1,5 +1,5 @@
 import { recordedNames } from './kind-numbers.mjs';
-import { ActorKind } from '../../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../../dist/actors/kinds.js';
 import { recordedVariants } from './recorded-variants.mjs';
 import {
   FIRST_ABSOLUTE_SELECTOR,
@@ -10,7 +10,7 @@ import {
 import { recordedHurt } from './recorded-hurt.mjs';
 import { recordedPoseEntries } from './pose-stand-ins.mjs';
 import { RECORDED_POSE_ORDER, recordedPoseName } from './pose-order.mjs';
-import { actorPoses } from '../../../dist/game/actors/families.js';
+import { actorPoses } from '../../../dist/actors/families.js';
 import { formerImage, recordedFileName } from './pose-pictures.mjs';
 
 // A pin hashes the move tables as they were recorded: every step carried the selector number as

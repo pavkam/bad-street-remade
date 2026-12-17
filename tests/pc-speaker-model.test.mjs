@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AUDIBLE_FLOOR_HZ, PITCH_BAND_HZ } from '../dist/game/audio/pc-speaker-model.js';
+import { AUDIBLE_FLOOR_HZ, PITCH_BAND_HZ } from '../dist/audio/pc-speaker-model.js';
 
 // The floor and the sweep period were measured numbers; they are exact multiples of the band.
 test('the speaker model keeps the measured numbers to the bit', () => {

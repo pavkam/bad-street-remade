@@ -1,7 +1,7 @@
 import { maskOf } from './adapters/buttons.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GameComponents } from '../dist/game/components.js';
+import { GameComponents } from '../dist/components.js';
 import { progressOf, setProgress } from './adapters/session-probe.mjs';
 import { pendingKeys } from './adapters/engine-views.mjs';
 

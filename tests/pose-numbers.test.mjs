@@ -1,9 +1,9 @@
-import { ActorKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/actors/kinds.js';
 import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import assert from 'node:assert/strict';
 import { RECORDED_GUARD_SLOTS } from './adapters/recorded/recorded-selectors.mjs';
 import test from 'node:test';
-import { actorPoses } from '../dist/game/actors/families.js';
+import { actorPoses } from '../dist/actors/families.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
   localNumber,
@@ -15,7 +15,7 @@ import {
   UNINITIALIZED_NUMBER,
 } from './adapters/recorded/pose-numbers.mjs';
 import { RECORDED_POSE_ORDER } from './adapters/recorded/pose-order.mjs';
-import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';
+import { poseSheet } from '../dist/actors/shared/pose-sheet.js';
 
 // The poses the recordings number: the game's, but its stand-ins, and the removed ones.
 const RECORDED_COUNT = Object.entries(actorPoses).reduce(

@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { hertzPerUnit } from './capture.mjs';
-import { SoundCueId } from '../../dist/game/audio/sound-cues.js';
+import { SoundCueId } from '../../dist/audio/sound-cues.js';
 import { installUnreachableCues } from '../adapters/audio-cue.mjs';
 import {
   RECORDED_CUES,
@@ -78,9 +78,7 @@ export function nativePatchesFromArchive(instruments) {
 // receives named pitches, hertz, gate lengths and arranged bars from the build.
 export async function originalScoreRecords(root) {
   const codec = await import(pathToFileURL(resolve(root, 'tools/build/score-codec.mjs')));
-  const { SoundCueId } = await import(
-    pathToFileURL(resolve(root, 'dist/game/audio/sound-cues.js'))
-  );
+  const { SoundCueId } = await import(pathToFileURL(resolve(root, 'dist/audio/sound-cues.js')));
   const unreachableDirectory = resolve(root, 'tests/audio-cues/unreachable-cues');
   // A build from before the cues had names reads its score by their selectors; the cues are listed in
   // the order of the recorded selectors whatever the build calls them.
@@ -237,7 +235,7 @@ export async function catalog(root) {
     }
   }
 
-  const soundCues = await module('game/audio/sound-cues.js');
+  const soundCues = await module('audio/sound-cues.js');
 
   installUnreachableCues(soundCues);
   const priorities = recordedPriorities(soundCues);

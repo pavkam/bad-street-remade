@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
-import { GameComponents } from '../dist/game/components.js';
-import { ActorKind } from '../dist/game/actors/kinds.js';
+import { GameComponents } from '../dist/components.js';
+import { ActorKind } from '../dist/actors/kinds.js';
 import {
   kindNumber,
   presetNumber,
@@ -11,7 +11,7 @@ import {
   SpawnPreset,
 } from './adapters/recorded/kind-numbers.mjs';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { actorPoses, sharedSheets, spriteFiles } from '../dist/game/actors/families.js';
+import { actorPoses, sharedSheets, spriteFiles } from '../dist/actors/families.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';

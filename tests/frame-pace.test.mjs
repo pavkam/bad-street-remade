@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BadstrGame } from '../dist/game/controller.js';
+import { BadstrGame } from '../dist/controller.js';
 import { STAND_IN_ARTWORK } from './adapters/stand-in-artwork.mjs';
 
 /** A game on a clock the test moves: `frames(n)` gives the tick each of the next frames was shown on. */

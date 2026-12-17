@@ -1,7 +1,7 @@
 import built from 'badstr:artwork';
-import type { ActorFamily } from './game/actors/families.js';
-import { bitmapOf } from './game/rendering/drawing.js';
-import { Panorama, type Panoramas } from './game/rendering/panorama.js';
+import type { ActorFamily } from './actors/families.js';
+import { bitmapOf } from './rendering/drawing.js';
+import { Panorama, type Panoramas } from './rendering/panorama.js';
 
 /** A picture: one colour per pixel, row by row (see `colourOf` in rendering/drawing.ts); `HOLE` where it draws nothing. */
 export interface Bitmap {

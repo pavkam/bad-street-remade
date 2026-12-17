@@ -66,8 +66,8 @@ export default tseslint.config(
     // A game draws every random number from the source it is given, in the order the original does, and
     // the replays rely on that order: only the source itself (randomInteger in components.ts) and the speaker's noise, which
     // no replay compares, call Math.random.
-    files: ['src/game/**/*.ts', 'examples/**/*.ts'],
-    ignores: ['src/game/audio/web-audio-speaker.ts'],
+    files: ['src/**/*.ts', 'examples/**/*.ts'],
+    ignores: ['src/audio/web-audio-speaker.ts', 'src/game.ts'],
     rules: {
       'no-restricted-properties': [
         'error',
@@ -82,8 +82,8 @@ export default tseslint.config(
   {
     // What way an actor faces and moves is changed by `face(mode)`, which keeps the two as the original
     // does; only the base of the actors (actor.ts) and the action cycle write them.
-    files: ['src/game/actors/**/*.ts', 'examples/**/*.ts'],
-    ignores: ['src/game/actors/actor.ts', 'src/game/actors/action-cycle.ts'],
+    files: ['src/actors/**/*.ts', 'examples/**/*.ts'],
+    ignores: ['src/actors/actor.ts', 'src/actors/action-cycle.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',

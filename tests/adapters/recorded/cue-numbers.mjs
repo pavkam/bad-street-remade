@@ -1,7 +1,7 @@
 // The numbers the recordings hold for sound cues (their selectors). The game names its cues by the
 // name of their score file; nothing in it orders or counts with them. The three cues nothing
 // requests (5, 13 and 19) are test evidence only and have no name in the game's table.
-import { SoundCueId } from '../../../dist/game/audio/sound-cues.js';
+import { SoundCueId } from '../../../dist/audio/sound-cues.js';
 
 /** The cue of each selector, from 0 (silence). */
 export const RECORDED_CUES = [

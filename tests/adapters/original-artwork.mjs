@@ -1,8 +1,8 @@
 // The game's artwork with the street backgrounds the DOS recordings were made with
 // (tests/assets/original-panoramas): what every comparison with a recording, a pinned picture or
 // another build draws, so that a repainted background in assets/ does not change what they compare.
-import { bitmapOf } from '../../dist/game/rendering/drawing.js';
-import { Panorama } from '../../dist/game/rendering/panorama.js';
+import { bitmapOf } from '../../dist/rendering/drawing.js';
+import { Panorama } from '../../dist/rendering/panorama.js';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { readStreetPictures } from '../../tools/build/panorama-artwork.mjs';
 

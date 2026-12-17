@@ -2,13 +2,13 @@
  * Everything an author of a street imports: `street()`, the type of the scene a stretch plays on,
  * and the beats that streets share. The enemies come from their own modules.
  */
-import { SpawnBehavior } from './game/actors/action.js';
-import type { EnemyCast } from './game/actors/entry.js';
-import type { EncounterScene } from './game/streets/encounter.js';
-import type { ScriptSequence } from './game/scripting.js';
+import { SpawnBehavior } from './actors/action.js';
+import type { EnemyCast } from './actors/entry.js';
+import type { EncounterScene } from './streets/encounter.js';
+import type { ScriptSequence } from './scripting.js';
 
-export { street } from './game/streets/street.js';
-export type { Street, Checkpoint, StreetStrikes } from './game/streets/street.js';
+export { street } from './streets/street.js';
+export type { Street, Checkpoint, StreetStrikes } from './streets/street.js';
 export type { EncounterScene };
 
 /**

@@ -9,10 +9,10 @@ export const inRoot = (path) => fileURLToPath(new URL(`../../${path}`, import.me
 
 /** The modules the build generates under dist/ and the page imports in place of the typed stubs. */
 export const GENERATED = {
-  score: inRoot('dist/game/audio/compiled-score.js'),
-  shippedScore: inRoot('dist/game/audio/compiled-score.shipped.js'),
-  streetLengths: inRoot('dist/game/streets/compiled-street-lengths.js'),
-  spriteSizes: inRoot('dist/game/actors/shared/compiled-sprite-sizes.js'),
+  score: inRoot('dist/audio/compiled-score.js'),
+  shippedScore: inRoot('dist/audio/compiled-score.shipped.js'),
+  streetLengths: inRoot('dist/streets/compiled-street-lengths.js'),
+  spriteSizes: inRoot('dist/actors/shared/compiled-sprite-sizes.js'),
 };
 
 export const bundleOptions = {

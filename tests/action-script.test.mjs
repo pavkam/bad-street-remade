@@ -3,11 +3,11 @@
 // action is cancelled, and starting an action clears `removed` after the old one was cancelled.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { beginAction } from '../dist/game/actors/action-cycle.js';
+import { beginAction } from '../dist/actors/action-cycle.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { ScriptSignal } from '../dist/game/scripting.js';
+import { ScriptSignal } from '../dist/scripting.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { Interruption } from '../dist/game/playfield/slots.js';
+import { Interruption } from '../dist/playfield/slots.js';
 
 function mafioso() {
   const { game, services } = actorFixture(SpawnPreset.MafiosoFromRight);

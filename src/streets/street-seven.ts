@@ -1,8 +1,8 @@
-import { fatty } from '../game/actors/fatty.js';
-import { gorilla } from '../game/actors/gorilla.js';
-import { granny } from '../game/actors/granny.js';
-import { mafioso } from '../game/actors/mafioso.js';
-import { scalper } from '../game/actors/scalper.js';
+import { fatty } from '../actors/fatty.js';
+import { gorilla } from '../actors/gorilla.js';
+import { granny } from '../actors/granny.js';
+import { mafioso } from '../actors/mafioso.js';
+import { scalper } from '../actors/scalper.js';
 import {
   arriveAt,
   fromLeft,

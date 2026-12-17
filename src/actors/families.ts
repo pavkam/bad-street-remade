@@ -2,7 +2,7 @@ import type { ActorSize } from '../playfield/actor-size.js';
 import { type ActorSheets, sheetsOf } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { ActorSpawn } from './entry.js';
-import type { Bitmap } from '../../resources.js';
+import type { Bitmap } from '../resources.js';
 import type { ActorKind } from './kinds.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
 import type { FamilySounds } from '../audio/cue-book.js';

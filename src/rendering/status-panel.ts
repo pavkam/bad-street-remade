@@ -14,7 +14,7 @@ import { copyPicture, fillLines, writeText } from './drawing.js';
 import type { Layer } from './renderer.js';
 import type { GameHud } from '../ui/hud.js';
 
-import type { Bitmap, GameArtwork } from '../../resources.js';
+import type { Bitmap, GameArtwork } from '../resources.js';
 
 /**
  * The status panel's bar pieces, as pictures (`assets/graphics/hud/<name>.png`, built into the game like

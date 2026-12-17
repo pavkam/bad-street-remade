@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { GameComponents } from '../dist/game/components.js';
-import { Demo } from '../dist/game/lobby/demo.js';
-import { TitleMenu } from '../dist/game/lobby/menu.js';
+import { GameComponents } from '../dist/components.js';
+import { Demo } from '../dist/lobby/demo.js';
+import { TitleMenu } from '../dist/lobby/menu.js';
 import { recordedStreetOf, scoreOf } from './adapters/session-probe.mjs';
 import { byteOfCompletion } from './adapters/stage-completion.mjs';
 

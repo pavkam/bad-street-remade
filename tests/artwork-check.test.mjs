@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FAMILIES } from '../dist/game/actors/families.js';
-import { rolesOf, spawnsOf } from '../dist/game/actors/cast.js';
-import { bulldog } from '../dist/game/actors/bulldog.js';
-import { fatty } from '../dist/game/actors/fatty.js';
-import { gorilla } from '../dist/game/actors/gorilla.js';
-import { karateGuy } from '../dist/game/actors/karate-guy.js';
-import { mafioso } from '../dist/game/actors/mafioso.js';
-import { motorcyclist } from '../dist/game/actors/motorcyclist.js';
-import { basketBaller } from '../dist/game/actors/basket-baller.js';
-import { SIZE_MEASURES } from '../dist/game/playfield/actor-size.js';
+import { FAMILIES } from '../dist/actors/families.js';
+import { rolesOf, spawnsOf } from '../dist/actors/cast.js';
+import { bulldog } from '../dist/actors/bulldog.js';
+import { fatty } from '../dist/actors/fatty.js';
+import { gorilla } from '../dist/actors/gorilla.js';
+import { karateGuy } from '../dist/actors/karate-guy.js';
+import { mafioso } from '../dist/actors/mafioso.js';
+import { motorcyclist } from '../dist/actors/motorcyclist.js';
+import { basketBaller } from '../dist/actors/basket-baller.js';
+import { SIZE_MEASURES } from '../dist/playfield/actor-size.js';
 import { checkStreetArtwork, checkStreetEntry } from '../tools/gates/artwork-check.mjs';
-import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_STREETS } from '../dist/streets/original-streets.js';
 
 // The development-time artwork and entity-slot check (tools/gates/artwork-check.mjs). It changes
 // nothing in play; these tests pin what it reports for the shipped streets and for small authored ones.

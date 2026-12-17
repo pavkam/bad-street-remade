@@ -2,7 +2,7 @@
 // buttons, the demo's moves, the player's jump momentum, the opponent panel, the camera's place and
 // request, the renderer's colours and hit response, the stage's gate, and the actors alive.
 import './recorded/prop-doubled-lines.mjs';
-import { GameParameters } from '../../dist/game/parameters.js';
+import { GameParameters } from '../../dist/parameters.js';
 import { maskOf } from './buttons.mjs';
 import { lastHeightPhase } from './recorded/last-height-phase.mjs';
 import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
@@ -10,7 +10,7 @@ import { firstBandOf, recordedFirstBand } from './recorded/first-band.mjs';
 import { ownerRecords } from '../pins/asset-allocation/owner-cells.mjs';
 
 import { recordedDevice } from './recorded/recorded-menu.mjs';
-import { colourOf } from '../../dist/game/rendering/drawing.js';
+import { colourOf } from '../../dist/rendering/drawing.js';
 import { recordedNumber } from './recorded/game-colours.mjs';
 
 const SKIPPED = new Set([

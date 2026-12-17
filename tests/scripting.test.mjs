@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Script, ScriptSignal } from '../dist/game/scripting.js';
+import { Script, ScriptSignal } from '../dist/scripting.js';
 
 test('methods do their work immediately; blocked operations retry without replaying earlier effects', () => {
   const effects = [];

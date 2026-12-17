@@ -8,7 +8,7 @@ import { maskOf } from '../../adapters/buttons.mjs';
 // The stage labels and the opponent panel moved to tests/pins/hud-panel (they read the panel's values).
 import { createHash } from 'node:crypto';
 import { RECORDED_STREETS } from '../../adapters/recorded/recorded-streets.mjs';
-import { GameComponents } from '../../../dist/game/components.js';
+import { GameComponents } from '../../../dist/components.js';
 import { runSession } from '../../adapters/street-game-fixture.mjs';
 import {
   activeLowSource,

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { decodePicture } from '../../dist/canvas-presenter.js';
-import { BadstrGame } from '../../dist/game/controller.js';
-import { GameParameters } from '../../dist/game/parameters.js';
+import { BadstrGame } from '../../dist/controller.js';
+import { GameParameters } from '../../dist/parameters.js';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { seededRandom } from './seeded-random.mjs';
 

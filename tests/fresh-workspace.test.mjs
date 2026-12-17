@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { GameComponents } from '../dist/game/components.js';
+import { GameComponents } from '../dist/components.js';
 import { withoutGoneState, workspaceStateOf } from './adapters/workspace-state.mjs';
 
 // The controller used to return every owner of session state to its starting values once, on the

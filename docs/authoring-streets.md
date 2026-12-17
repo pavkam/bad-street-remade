@@ -6,7 +6,7 @@ A street is **one value in one file**, made by `street()`: its identity, success
 
 ## The street
 
-Everything an author imports about a street is in [`src/street.ts`](../src/street.ts): `street()`, the type of the scene a stretch plays on (`EncounterScene`) and the beats streets share. The enemies come from their own modules (`src/game/actors/<family>/<family>.ts`), whose `cast` is what a stretch spawns.
+Everything an author imports about a street is in [`src/street.ts`](../src/street.ts): `street()`, the type of the scene a stretch plays on (`EncounterScene`) and the beats streets share. The enemies come from their own modules (`src/actors/<family>/<family>.ts`), whose `cast` is what a stretch spawns.
 
 ```ts
 import { mafioso } from '../game/actors/mafioso.js';
@@ -48,7 +48,7 @@ export const firstStreet = street({
 - **panorama** names the picture under [`assets/graphics/panoramas`](../assets/graphics/panoramas); its width is the street's length in world columns.
 - **checkpoints** are the restart points in the order the player earns them. `at` says where one lies along the street, in percent of its length like every landmark (left out at the opening, which lies at 0); `timePenaltySeconds` is taken off the time limit when a stage starts there (left out: 0); `gate` says where the end gate holds the picture when it is not the street's end; `patch` names the manifest entry whose rectangle the picture shows redrawn from there on (left out: the opening as it is). A stage that starts at checkpoint _n_ plays the stretches from _n_ on; the engine earns the next restart point when a stretch ends (the last stretch earns none), so a stretch holds no call for it.
 
-A position is a percent of the street's length with two decimals; the engine turns it into the nearest column (`columnAt` in [encounter.ts](../src/game/streets/encounter.ts)), so two decimals reach every original column. Write each one as a constant of its own above the street.
+A position is a percent of the street's length with two decimals; the engine turns it into the nearest column (`columnAt` in [encounter.ts](../src/streets/encounter.ts)), so two decimals reach every original column. Write each one as a constant of its own above the street.
 
 **Cleared.** A street is cleared when its last stretch has returned, the camera holds at the end gate and no enemy is left. The clear delay then runs, the time bonus is paid and the street `nextId` names is entered. A street with no enemy (the promenade) is cleared by walking right to the gate.
 
@@ -72,8 +72,8 @@ A **wave** is a run of spawns with no wait, repeat or timeout between them. The 
 
 ```js
 import { checkStreetArtwork } from './tools/gates/artwork-check.mjs';
-import { FAMILIES } from './dist/game/actors/families.js';
-import { rolesOf, spawnsOf } from './dist/game/actors/cast.js';
+import { FAMILIES } from './dist/actors/families.js';
+import { rolesOf, spawnsOf } from './dist/actors/cast.js';
 
 const families = [...FAMILIES, myFamily];
 const roles = rolesOf(families);
@@ -83,7 +83,7 @@ for (const finding of checkStreetArtwork(myStreet, (kind) => roles[kind], spawns
 }
 ```
 
-[tests/artwork-check.test.mjs](../tests/artwork-check.test.mjs) lists the findings of the shipped ten. Look at [src/scenarios/street-five.ts](../src/scenarios/street-five.ts) for fights that pause scrolling.
+[tests/artwork-check.test.mjs](../tests/artwork-check.test.mjs) lists the findings of the shipped ten. Look at [src/streets/street-five.ts](../src/streets/street-five.ts) for fights that pause scrolling.
 
 ## The picture
 
@@ -91,7 +91,7 @@ A street draws one of the panoramas in [assets/graphics/panoramas](../assets/gra
 
 ## Adding it
 
-Write a file in `src/scenarios/`, append the street to `ORIGINAL_STREETS` in [original-streets.ts](../src/scenarios/original-streets.ts) (or give a game its own list: `new GameComponents({ randomInteger: random, streets, families })`, `GameEnvironment.streets`), and point the street that should lead to it at its id. A test builds a list without touching the ten:
+Write a file in `src/streets/`, append the street to `ORIGINAL_STREETS` in [original-streets.ts](../src/streets/original-streets.ts) (or give a game its own list: `new GameComponents({ randomInteger: random, streets, families })`, `GameEnvironment.streets`), and point the street that should lead to it at its id. A test builds a list without touching the ten:
 
 ```js
 const streets = [
@@ -102,7 +102,7 @@ const streets = [
 ];
 ```
 
-The menu offers only the streets up to the furthest one reached, remembered for streets below 8 only (`REMEMBERED_STREETS.trackedBelow` in `src/game/players.ts`, an original rule), so an eleventh street is reached through `nextId`.
+The menu offers only the streets up to the furthest one reached, remembered for streets below 8 only (`REMEMBERED_STREETS.trackedBelow` in `src/players.ts`, an original rule), so an eleventh street is reached through `nextId`.
 
 ## Testing it
 

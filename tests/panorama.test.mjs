@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Panorama, panoramaOf } from '../dist/game/rendering/panorama.js';
+import { Panorama, panoramaOf } from '../dist/rendering/panorama.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { pixelAt } from './adapters/engine-views.mjs';
-import { colourOf } from '../dist/game/rendering/drawing.js';
+import { colourOf } from '../dist/rendering/drawing.js';
 import { RECORDED_COLOURS, recordedNumbers } from './adapters/recorded/game-colours.mjs';
 
 // The panorama answers pixelAt (the opening, with a checkpoint patch over it), the display raster, and the scroll-past-the-art rule.

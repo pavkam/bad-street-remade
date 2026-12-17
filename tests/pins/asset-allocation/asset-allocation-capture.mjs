@@ -1,21 +1,21 @@
 import { spawnNumber } from '../../adapters/recorded/recorded-entity.mjs'; // Serves asset-allocation.json: the sprite-budget claims and renderer owner cells (via owner-cells.mjs).
 import { createHash } from 'node:crypto';
 import { recordedSpawn } from '../../adapters/recorded/spawn-result.mjs';
-import { GameComponents } from '../../../dist/game/components.js';
+import { GameComponents } from '../../../dist/components.js';
 import {
   presetNumber,
   RECORDED_PRESETS,
   roleByte,
   SpawnPreset,
 } from '../../adapters/recorded/kind-numbers.mjs';
-import { ActorKind } from '../../../dist/game/actors/kinds.js';
+import { ActorKind } from '../../../dist/actors/kinds.js';
 import {
   recordedCells,
   requestOf,
   variantAt,
   variantNumber,
 } from '../../adapters/recorded/recorded-variants.mjs';
-import { SIZE_MEASURES } from '../../../dist/game/playfield/actor-size.js';
+import { SIZE_MEASURES } from '../../../dist/playfield/actor-size.js';
 import { edgeOwnerState, ownerCell } from './owner-cells.mjs';
 import { propDoubledLinesOf } from '../../adapters/session-probe.mjs';
 

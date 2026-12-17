@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { STREET_CUES } from './adapters/recorded/dos-street-cues.mjs';
-import { columnAt } from '../dist/game/streets/encounter.js';
-import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { columnAt } from '../dist/streets/encounter.js';
+import { ORIGINAL_STREETS } from '../dist/streets/original-streets.js';
 
-// The scenery checks are written as streets of checkpoints (src/game/world/street-cues.ts) and the
-// columns are stated by each street (src/scenarios/street-*.ts). This digest was taken of the plain
+// The scenery checks are written as streets of checkpoints (src/world/street-cues.ts) and the
+// columns are stated by each street (src/streets/street-*.ts). This digest was taken of the plain
 // table they replaced (src/data/backgrounds.ts), in key order: one row per picture, each checkpoint
 // with its first column, end column and checks.
 // The first five streets are the five pictures in order.

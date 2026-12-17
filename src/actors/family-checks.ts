@@ -1,4 +1,4 @@
-import type { Bitmap } from '../../resources.js';
+import type { Bitmap } from '../resources.js';
 import { ActorKind } from './kinds.js';
 import { RULE_GRID_UNITS } from '../playfield/coordinates.js';
 import { SIZE_MEASURES } from '../playfield/actor-size.js';

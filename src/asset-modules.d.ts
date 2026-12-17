@@ -4,7 +4,7 @@ type BuiltArtwork = import('./resources.js').BuiltArtwork;
 
 type BuiltFamilyPictures = import('./resources.js').BuiltFamilyPictures;
 
-type BuiltSounds = import('./game/audio/cue-book.js').BuiltSounds;
+type BuiltSounds = import('./audio/cue-book.js').BuiltSounds;
 
 declare module 'badstr:artwork' {
   /** Every picture the game ships, decoded when the game is built (tools/build/shipped-artwork.mjs). */

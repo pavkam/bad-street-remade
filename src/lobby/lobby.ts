@@ -1,6 +1,6 @@
 import type { BadstrGame } from '../controller.js';
 import { GameParameters } from '../parameters.js';
-import type { Bitmap } from '../../resources.js';
+import type { Bitmap } from '../resources.js';
 import type { SessionMode } from '../players.js';
 import { TitleMenu } from './menu.js';
 

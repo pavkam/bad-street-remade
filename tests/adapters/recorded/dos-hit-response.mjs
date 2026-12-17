@@ -1,6 +1,6 @@
 // The original's hit-response counter, kept beside the game for the pins and the recorded random
 // sequences. The game no longer holds it: a request is one shake at the next frame (see
-// src/game/entities/hit-response.ts). The counter is a byte with three kinds of state:
+// src/entities/hit-response.ts). The counter is a byte with three kinds of state:
 //   - a count: a hit is on screen. The street's scenery draws random numbers while one is, and the
 //     camera counts it down once each frame; a count that has run out is none.
 //   - none (255 in the original).

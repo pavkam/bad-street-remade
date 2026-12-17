@@ -130,7 +130,7 @@ test('the shared variants conflict exactly where their tile cells overlap', () =
 });
 
 // The original's per-variant "frame bottom" table, which the mirrored drawing reads. Its ten values
-// are the variants' pixel widths, so the drawing reads the width (src/game/rendering/sprites.ts).
+// are the variants' pixel widths, so the drawing reads the width (src/rendering/sprites.ts).
 const ORIGINAL_FRAME_BOTTOMS = [24, 24, 48, 48, 24, 24, 36, 48, 36, 12];
 
 test("the street's room gives what the recorded rectangles allow, beside every one holder", () => {

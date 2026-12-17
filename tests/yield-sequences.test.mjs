@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Facing } from '../dist/game/playfield/motion-rules.js';
-import { ActorSize } from '../dist/game/playfield/actor-size.js';
-import { ScriptSignal } from '../dist/game/scripting.js';
+import { Facing } from '../dist/playfield/motion-rules.js';
+import { ActorSize } from '../dist/playfield/actor-size.js';
+import { ScriptSignal } from '../dist/scripting.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { Impact } from '../dist/game/actors/action.js';
-import { heldLinkedStrike } from '../dist/game/actors/player/attacks.js';
+import { Impact } from '../dist/actors/action.js';
+import { heldLinkedStrike } from '../dist/actors/player/attacks.js';
 import { traceBehavior, traceDigest } from './adapters/yield-trace.mjs';
 import {
   finishComboReaction,
@@ -14,11 +14,8 @@ import {
   heldComboReaction,
   heldLiftReaction,
   restoreLiftAsset,
-} from '../dist/game/actors/combat/lift.js';
-import {
-  finishHeldStrikeReaction,
-  heldStrikeReaction,
-} from '../dist/game/actors/combat/held-strike.js';
+} from '../dist/actors/combat/lift.js';
+import { finishHeldStrikeReaction, heldStrikeReaction } from '../dist/actors/combat/held-strike.js';
 import {
   airborneHitReaction,
   forwardHitReaction,
@@ -29,11 +26,11 @@ import {
   smallHitReaction,
   stoppedHitReaction,
   upperHitReaction,
-} from '../dist/game/actors/combat/knockback.js';
+} from '../dist/actors/combat/knockback.js';
 import {
   restoreTransformedAsset,
   transformedHitReaction,
-} from '../dist/game/actors/combat/transform.js';
+} from '../dist/actors/combat/transform.js';
 import { heldGuard } from './adapters/recorded/held-guard.mjs';
 import {
   fourFrameExit,
@@ -41,7 +38,7 @@ import {
   standardExit,
   standardWalk,
   timedRemoval,
-} from '../dist/game/actors/combat/locomotion.js';
+} from '../dist/actors/combat/locomotion.js';
 
 // The long behavior generators, traced as they were before they were split into named
 // sub-generators: every yielded signal, and the entity's record after it and after every call to the

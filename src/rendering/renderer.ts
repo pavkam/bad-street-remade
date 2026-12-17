@@ -2,7 +2,7 @@ import { createPicture, lineStart, PICTURE_SIZE, writeText } from './drawing.js'
 import { GameParameters } from '../parameters.js';
 import { PANEL_HEIGHT } from '../ui/hud-layout.js';
 import type { ScreenLine } from '../ui/screen-text.js';
-import type { Bitmap } from '../../resources.js';
+import type { Bitmap } from '../resources.js';
 
 /** The rows the frame shake displaces. */
 const SHAKE_ROWS = 4;

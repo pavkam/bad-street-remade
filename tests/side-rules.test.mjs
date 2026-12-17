@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Actor } from '../dist/game/actors/actor.js';
-import { ActorDirection } from '../dist/game/playfield/motion-rules.js';
-import { isLeftOf } from '../dist/game/playfield/landmarks.js';
+import { Actor } from '../dist/actors/actor.js';
+import { ActorDirection } from '../dist/playfield/motion-rules.js';
+import { isLeftOf } from '../dist/playfield/landmarks.js';
 
 // The original has two rules for which of two actors is on the left: the facing counts from the split
 // of the off-screen stretch (routine 4a3f to 4a64, isLeftOf) and the side of a blow is a plain

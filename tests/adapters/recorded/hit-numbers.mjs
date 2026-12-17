@@ -2,10 +2,10 @@
 // actor remembered its index; the game names them. The order below is that table, with the two entries
 // no move requests (the recordings index past them, the geometry pin draws over all of them), which
 // the game does not have: their definitions are here.
-import { FAMILIES } from '../../../dist/game/actors/families.js';
-import { interactionsOf } from '../../../dist/game/actors/cast.js';
-import { Impact } from '../../../dist/game/actors/action.js';
-import { InteractionId } from '../../../dist/game/actors/interactions.js';
+import { FAMILIES } from '../../../dist/actors/families.js';
+import { interactionsOf } from '../../../dist/actors/cast.js';
+import { Impact } from '../../../dist/actors/action.js';
+import { InteractionId } from '../../../dist/actors/interactions.js';
 
 export const RECORDED_HITS = [
   InteractionId.Knockdown,

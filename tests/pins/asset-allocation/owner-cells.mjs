@@ -4,10 +4,10 @@
 // this adapter plays them: importing it makes every game of the process keep a shadow of the records,
 // written where the game once wrote them (a spawn, a change of size, a leave, a reset) and read where it
 // once read them (the update before a picture), and lets a pin write an owner of its own.
-import { ActorSpawner } from '../../../dist/game/actors/spawner.js';
-import { GameComponents } from '../../../dist/game/components.js';
-import { SlotMotion } from '../../../dist/game/playfield/motion.js';
-import { SIZE_MEASURES } from '../../../dist/game/playfield/actor-size.js';
+import { ActorSpawner } from '../../../dist/actors/spawner.js';
+import { GameComponents } from '../../../dist/components.js';
+import { SlotMotion } from '../../../dist/playfield/motion.js';
+import { SIZE_MEASURES } from '../../../dist/playfield/actor-size.js';
 
 // The fixtures were recorded when the renderer still held all 26 cells; the 18 others were read by
 // nothing, so only these appear in them.

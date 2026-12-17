@@ -2,9 +2,9 @@ import { recordedSpawn } from './adapters/recorded/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { actorPoses } from '../dist/game/actors/families.js';
+import { actorPoses } from '../dist/actors/families.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { ActorKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 

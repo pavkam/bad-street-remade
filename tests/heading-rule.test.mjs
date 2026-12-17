@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { headingOpposesFacing } from '../dist/game/actors/player/movement.js';
-import { ActorDirection } from '../dist/game/playfield/motion-rules.js';
+import { headingOpposesFacing } from '../dist/actors/player/movement.js';
+import { ActorDirection } from '../dist/playfield/motion-rules.js';
 
 // Original 0000:5706: a negative heading byte (255, left) opposes facing right; a non-negative
 // heading is compared with the facing byte itself (right 0, left 1), so heading right opposes

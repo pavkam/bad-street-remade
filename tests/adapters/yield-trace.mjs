@@ -21,13 +21,13 @@ import {
 } from './recorded/recorded-selectors.mjs';
 import { recordedSelectorOf } from './recorded/recorded-poses.mjs';
 import { kindNumber, recordedNames, roleByte, SpawnPreset } from './recorded/kind-numbers.mjs';
-import { ActorKind } from '../../dist/game/actors/kinds.js';
-import { STRIDE } from '../../dist/game/actors/combat/locomotion.js';
-import * as attackMoves from '../../dist/game/actors/player/attacks.js';
-import * as movementMoves from '../../dist/game/actors/player/movement.js';
-import * as reactionMoves from '../../dist/game/actors/player/reactions.js';
-import { GameComponents } from '../../dist/game/components.js';
-import { Interruption } from '../../dist/game/playfield/slots.js';
+import { ActorKind } from '../../dist/actors/kinds.js';
+import { STRIDE } from '../../dist/actors/combat/locomotion.js';
+import * as attackMoves from '../../dist/actors/player/attacks.js';
+import * as movementMoves from '../../dist/actors/player/movement.js';
+import * as reactionMoves from '../../dist/actors/player/reactions.js';
+import { GameComponents } from '../../dist/components.js';
+import { Interruption } from '../../dist/playfield/slots.js';
 
 const RECORDED_SLOTS = {
   ...RECORDED_THROWN_SLOTS,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';
+import { poseSheet } from '../dist/actors/shared/pose-sheet.js';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';
 
 const pictures = await readPictureFolder('examples/stomper/pictures');

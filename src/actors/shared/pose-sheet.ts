@@ -1,4 +1,4 @@
-import type { Bitmap } from '../../../resources.js';
+import type { Bitmap } from '../../resources.js';
 import spriteSizes from './compiled-sprite-sizes.js';
 
 /** A sprite bitmap's width and its number of rows, as the picture files hold them. */

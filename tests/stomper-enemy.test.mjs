@@ -5,7 +5,7 @@ import { stomper } from '../dist/examples/stomper/stomper.js';
 import { promenadeStreet } from '../dist/examples/promenade/street.js';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';
 import { readSoundFolder } from '../tools/build/sound-folder.mjs';
-import { Impact } from '../dist/game/actors/action.js';
+import { Impact } from '../dist/actors/action.js';
 import { startStreet } from './adapters/play-stage.mjs';
 
 const STOMPER_KIND = stomper.name;

@@ -3,7 +3,7 @@ import { actorSpawns } from '../../adapters/shipped.mjs'; // Serves entity-resid
 import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
 import { createHash } from 'node:crypto';
 import { kindOfNumber, presetOfNumber } from '../../adapters/recorded/kind-numbers.mjs';
-import { GameComponents } from '../../../dist/game/components.js';
+import { GameComponents } from '../../../dist/components.js';
 import {
   recordedEntity,
   recordedPool,

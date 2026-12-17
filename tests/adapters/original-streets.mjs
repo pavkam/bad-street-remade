@@ -1,4 +1,4 @@
-import { ORIGINAL_STREETS } from '../../dist/scenarios/original-streets.js';
+import { ORIGINAL_STREETS } from '../../dist/streets/original-streets.js';
 
 /**
  * The ten streets of the original, whatever else the shipped list holds. The pins that say what the

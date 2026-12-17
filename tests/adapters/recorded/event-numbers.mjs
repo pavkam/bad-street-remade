@@ -1,7 +1,7 @@
 // The numbers the recordings hold for impacts. The game names them; nothing in it orders them or
 // counts with them. Impacts 1 to 6, 8 and 9 were unused; the actor signals took 10 (jump), 11 (blast)
 // and 25 (throw release) of the same range, which no test reads.
-import { Impact } from '../../../dist/game/actors/action.js';
+import { Impact } from '../../../dist/actors/action.js';
 
 const IMPACT_NUMBERS = {
   [Impact.Knockdown]: 7,

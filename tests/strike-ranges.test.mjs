@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { ActorKind } from '../dist/game/actors/kinds.js';
-import { actorPoses } from '../dist/game/actors/families.js';
+import { ActorKind } from '../dist/actors/kinds.js';
+import { actorPoses } from '../dist/actors/families.js';
 import test from 'node:test';
-import { Impact } from '../dist/game/actors/action.js';
-import { hit, interactionTable } from '../dist/game/actors/interactions.js';
-import { GameComponents } from '../dist/game/components.js';
+import { Impact } from '../dist/actors/action.js';
+import { hit, interactionTable } from '../dist/actors/interactions.js';
+import { GameComponents } from '../dist/components.js';
 import { approachLands, spanOf, strikeWindow } from './adapters/strike-probe.mjs';
 
 const STAND = actorPoses[ActorKind.Mafioso].poses.WalkUpright;

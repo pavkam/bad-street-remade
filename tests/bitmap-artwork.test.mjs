@@ -1,4 +1,4 @@
-import { ActorKind } from '../dist/game/actors/kinds.js';
+import { ActorKind } from '../dist/actors/kinds.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -7,10 +7,10 @@ import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
 import { createHash } from 'node:crypto';
 
-import { GameComponents } from '../dist/game/components.js';
-import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/game/ui/font.js';
+import { GameComponents } from '../dist/components.js';
+import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/ui/font.js';
 import { bitmapFile, fileBitmap, loadRuntimeArtwork } from './adapters/artwork.mjs';
-import { actorPoses, sharedSheets } from '../dist/game/actors/families.js';
+import { actorPoses, sharedSheets } from '../dist/actors/families.js';
 import { RECORDED_SPRITE_FILES } from './adapters/recorded/pose-numbers.mjs';
 
 test('every pose that draws something has a picture of its own file', () => {

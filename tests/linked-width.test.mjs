@@ -4,9 +4,9 @@
 // of a freed link threw before this: "The actor holds no size".)
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ActorKind } from '../dist/game/actors/kinds.js';
-import { actorPoses } from '../dist/game/actors/families.js';
-import { Facing } from '../dist/game/playfield/motion-rules.js';
+import { ActorKind } from '../dist/actors/kinds.js';
+import { actorPoses } from '../dist/actors/families.js';
+import { Facing } from '../dist/playfield/motion-rules.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
