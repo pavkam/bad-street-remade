@@ -192,9 +192,9 @@ async function highScores() {
           Screen.TEXT_GRID.columns +
           highScoreTable.rankColumn,
         entryTimeoutOf(entry),
-        entry?.letters ?? 0,
+        entry?.field.letters ?? 0,
         // The last key the original read: the one the entry took last, or the timeout it ran out on.
-        entry?.idlePolls === NAME_ENTRY_IDLE_POLLS ? 'timeout' : (lastKey ?? null),
+        entry?.field.idlePolls === NAME_ENTRY_IDLE_POLLS ? 'timeout' : (lastKey ?? null),
       ]);
     }
   }

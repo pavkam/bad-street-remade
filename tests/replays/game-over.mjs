@@ -38,8 +38,8 @@ function gameOverCase(spec) {
       return [
         session.active.lives,
         session.activePlayerOrdinal,
-        lastEntry?.letters ?? 0,
-        lastEntry ? lastEntry.rank * NAME_BYTES + lastEntry.letters : 0,
+        lastEntry?.field.letters ?? 0,
+        lastEntry ? lastEntry.rank * NAME_BYTES + lastEntry.field.letters : 0,
         entryTimeoutOf(lastEntry),
       ];
     },

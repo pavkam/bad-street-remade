@@ -39,8 +39,8 @@ function summaryOf({ session }, entry) {
     session.active.lives,
     session.activePlayerOrdinal,
     [
-      entry?.letters ?? 0,
-      entry ? entry.rank * NAME_BYTES + entry.letters : 0,
+      entry?.field.letters ?? 0,
+      entry ? entry.rank * NAME_BYTES + entry.field.letters : 0,
       entryTimeoutOf(entry),
     ],
   ];
