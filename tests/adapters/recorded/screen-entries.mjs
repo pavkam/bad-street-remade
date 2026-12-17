@@ -2,10 +2,10 @@
 // character when the line was drawn). The game builds a screen's lines from what it shows, as text; this
 // builds the recorded entries from them: the lines as glyph numbers, and with `marker` (a stored
 // character code, tile + 47) the live cells replaced by what that code reads.
-import { fontTiles } from '../../../dist/ui/font.js';
+import { fontTiles } from '../../../dist/rendering/font.js';
 import { highScoreHeadings } from '../../../dist/lobby/high-scores.js';
 import { menu } from '../../../dist/lobby/menu.js';
-import { stageComplete, stageStart, timeBonus } from '../../../dist/ui/screen-text.js';
+import { stageComplete, stageStart, timeBonus } from '../../../dist/streets/stage-play.js';
 import { recordedMenuLines } from './recorded-menu.mjs';
 
 const CODE_TO_TILE = 47;

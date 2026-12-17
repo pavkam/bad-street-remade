@@ -1,5 +1,5 @@
 import type { ScriptSequence } from '../scripting.js';
-import { hudLayout } from '../ui/hud-layout.js';
+import { hudLayout } from '../hud/hud.js';
 import type { EncounterScene } from './encounter.js';
 
 export type ScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';

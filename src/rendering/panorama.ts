@@ -2,7 +2,7 @@ import { STREET_COLUMN_UNITS } from '../playfield/coordinates.js';
 import type { StreetCamera } from '../streets/street-camera.js';
 import { createPicture, fillLines, lineStart, PICTURE_SIZE, unitsToPicture } from './drawing.js';
 import { GameParameters } from '../parameters.js';
-import { PANEL_HEIGHT } from '../ui/hud-layout.js';
+import { PANEL_HEIGHT } from '../hud/hud.js';
 import type { Bitmap } from '../resources.js';
 import type { Layer } from './renderer.js';
 
