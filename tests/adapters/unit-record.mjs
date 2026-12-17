@@ -12,6 +12,9 @@ const POSE_NAMES = new Map(
     Object.entries(poses).map(([name, pose]) => [pose, `${sheet}.${name}`]),
   ),
 );
+
+/** Every pose of the shipped sheets, in sheet order. */
+export const SHIPPED_POSES = [...POSE_NAMES.keys()];
 const SPAWN_NAMES = new Map(Object.entries(unitSpawns).map(([name, spawn]) => [spawn, name]));
 
 /** A pose by its sheet and name; one the shipped sheets do not hold, by its picture. */
