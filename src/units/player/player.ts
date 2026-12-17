@@ -2,7 +2,8 @@ import { Facing } from '../facing.js';
 import { type ActionSelection, NO_ORDER, sameIdentity, SpawnBehavior } from '../action.js';
 import { ActorSignal } from '../../combat/signal.js';
 import { Impact } from '../../combat/impact.js';
-import { Actor, type ActorSequence } from '../actor.js';
+import type { ActorSequence } from '../actor.js';
+import { Character } from '../character.js';
 import { type ActionClass, Crouch, Idle } from './actions/index.js';
 import {
   Death,
@@ -29,7 +30,7 @@ const STAND: PlayerOrder = { action: Idle, identity: NO_ORDER };
  * neither the buttons nor the street. What it answers by itself is what happens to it: a blow, a
  * signal, its death, its time running out.
  */
-export class PlayerActor extends Actor {
+export class PlayerActor extends Character {
   /**
    * How much momentum the player's jumps have built, 0 to 255. The player is the only actor that
    * reads it and there is one at a time; the stage start clears it with the actors, and the

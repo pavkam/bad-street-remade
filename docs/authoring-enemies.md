@@ -244,7 +244,7 @@ An ordinary or tall enemy that finds no room is dropped and the street goes on w
 
 ## What a class can use
 
-The class extends `Fighter`, which extends `Enemy`, which extends `Actor`. An enemy that does not answer blows the usual way extends `Enemy` (the scalper, the motorcyclist). You write hooks and call verbs.
+The class extends `Fighter`, which extends `Enemy`, which extends `Character` (a unit that lives, as the player is), which extends `Actor` (any unit, a thrown thing too). An enemy that does not answer blows the usual way extends `Enemy` (the scalper, the motorcyclist). You write hooks and call verbs.
 
 - **Hooks:** `initialBehavior`, `impactResponse`, `signalResponse`, `deathResponse`, `timeoutResponse`, `whenDead`, `whenTimedOut`, `whenStruck`.
 

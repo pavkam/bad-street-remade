@@ -1,6 +1,6 @@
 import type { Slot } from '../units/state.js';
 import type { Slots } from '../streets/playfield/slots.js';
-import type { BlowPrice, Combat, Combatant, Strike } from './index.js';
+import type { BlowPrice, Combat, Combatant, Payer, Strike } from './index.js';
 import type { InteractionDefinition, InteractionId } from './hits.js';
 import { Reach } from './reach.js';
 import { requiredNamed } from '../utils.js';
@@ -75,7 +75,7 @@ export class CombatEngine implements Combat {
     sender.state.holdState = HoldState.Active;
   }
 
-  pay(victim: Combatant, { stamina, score }: BlowPrice): void {
+  pay(victim: Payer, { stamina, score }: BlowPrice): void {
     victim.loseStamina(stamina);
     victim.award(score);
   }

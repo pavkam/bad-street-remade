@@ -1,5 +1,5 @@
 import { isLinkedAttackerIdle, isLinkedAttackOver } from '../../../combat/hold.js';
-import type { Actor, ActorSequence } from '../../actor.js';
+import type { ActorSequence } from '../../actor.js';
 import type { Fighter } from '../fighter.js';
 import { Facing } from '../../facing.js';
 import { ActorSize, type Standing } from '../../actor-size.js';
@@ -15,7 +15,7 @@ const THROW_SHIFT = -40;
 const CLOUD_SHIFT = 50;
 
 /** Gives back `standing`, the size and place the transformation replaced; an actor with no room for it leaves. */
-export function* restoreTransformedAsset(actor: Actor, standing: Standing): ActorSequence {
+export function* restoreTransformedAsset(actor: Fighter, standing: Standing): ActorSequence {
   if (!actor.changeSize({ size: standing.size, prefer: standing.place })) {
     yield actor.remove();
   } else {
@@ -85,7 +85,7 @@ function* enterFightCloud(actor: Fighter, untransformed: Standing): ActorSequenc
 }
 
 /** The size and place the actor held before its last change of size. */
-function heldBefore(actor: Actor): Standing {
+function heldBefore(actor: Fighter): Standing {
   const { previousStanding } = actor.state;
 
   if (previousStanding === undefined) {
