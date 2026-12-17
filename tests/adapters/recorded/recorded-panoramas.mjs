@@ -12,7 +12,10 @@ export function recordedPanorama(name, checkpoint) {
   let entries;
 
   try {
-    ({ entries } = JSON.parse(readFileSync(new URL(`${name}.json`, directory))));
+    // A dusk repaint keeps the original's layout, so its restart points are the original manifest's.
+    const original = name.replace(/^dusk-/, '');
+
+    ({ entries } = JSON.parse(readFileSync(new URL(`${original}.json`, directory))));
   } catch {
     return undefined;
   }
