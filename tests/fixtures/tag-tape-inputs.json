@@ -11306,6 +11306,48 @@
     },
     "randomRequests": 295
   },
+  "death-8-cp1-entry": {
+    "input": {
+      "id": "death-8-cp1-entry",
+      "name": "entry at restart point 1 with no input: the stretch plays, a life is lost and the street restarts there",
+      "level": 8,
+      "checkpoint": 1,
+      "frames": 700,
+      "menuKeys": ["Digit4"],
+      "firstEntry": {
+        "variant": 8,
+        "difficulty": 1,
+        "stageTens": 48,
+        "stageOnes": 57,
+        "progress": 57,
+        "completionCountdown": 250
+      },
+      "inputs": [],
+      "finishSpawnSchedule": null
+    },
+    "randomRequests": 42
+  },
+  "death-9-cp1-entry": {
+    "input": {
+      "id": "death-9-cp1-entry",
+      "name": "entry at restart point 1 with no input: the stretch plays, a life is lost and the street restarts there",
+      "level": 9,
+      "checkpoint": 1,
+      "frames": 700,
+      "menuKeys": ["Digit4"],
+      "firstEntry": {
+        "variant": 9,
+        "difficulty": 1,
+        "stageTens": 48,
+        "stageOnes": 56,
+        "progress": 56,
+        "completionCountdown": 250
+      },
+      "inputs": [],
+      "finishSpawnSchedule": null
+    },
+    "randomRequests": 77
+  },
   "death-10": {
     "input": {
       "id": "death-10",
