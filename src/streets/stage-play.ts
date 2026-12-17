@@ -100,9 +100,9 @@ export class StagePlay {
       // Until the street has scrolled in, the panel shows the clock as it was, not the new street's
       // full time. A key that leaves during the scroll leaves it so, for the menu.
       this.game.hud.clock.hold();
-      const { session } = this.game;
+      const { session, street } = this.game;
 
-      session.startClock(session.street, session.active.checkpoint);
+      session.startClock(street.secondsFrom(session.active.checkpoint));
       this.game.hud.clock.resetFlash();
       this.game.hud.clock.show();
     }
@@ -135,15 +135,24 @@ export class StagePlay {
 
     if (stage === 'not-started') {
       session.startFirstStreet();
+      this.game.lobby.menu.offerStreet(session.active.streetId);
     } else if (stage === 'cleared') {
       if (earnsTimeBonus && (await this.awardRemainingTimeBonus()) === 'to-menu') {
         return 'to-menu';
       }
 
-      session.advanceStageState();
+      this.enterNextStreet();
     }
 
     return 'continue';
+  }
+
+  /** The player goes on from a cleared street to the one its `nextId` names, which the menu offers from now on. */
+  private enterNextStreet(): void {
+    const { nextId } = this.game.street;
+
+    this.game.session.moveOnTo(nextId);
+    this.game.lobby.menu.offerStreet(nextId);
   }
 
   /** Reset the slots, attack progress and spawn stream; returns the stage's street. */
@@ -151,7 +160,7 @@ export class StagePlay {
     this.game.spawner.clearSlots();
     this.game.stage.startActiveStreet();
 
-    return this.game.session.street;
+    return this.game.street;
   }
 
   /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
@@ -234,7 +243,7 @@ export class StagePlay {
 
       const loser = session.active;
 
-      session.switchPlayerState();
+      session.passTurn();
 
       if (session.gameOver) {
         return 'to-menu';
@@ -308,11 +317,11 @@ export class StagePlay {
 
   /** The timer, the low-time blink and the stamina panels. */
   private updateStatusPanels(): void {
-    const { session, hud, slots } = this.game;
+    const { session, hud } = this.game;
 
     // The demo has no clock and no stamina bars.
     if (!session.isDemo) {
-      session.updateClock(slots.player);
+      this.runClock();
       hud.clock.show();
     }
 
@@ -321,6 +330,15 @@ export class StagePlay {
     if (!session.isDemo) {
       hud.gauges.showPlayer();
       hud.gauges.updateOpponent();
+    }
+  }
+
+  /** One frame of the clock. Once the time has run out, each further second costs the player health, until none is left. */
+  private runClock(): void {
+    const { session, slots } = this.game;
+
+    if (session.updateClock() && slots.player.health > 0) {
+      slots.player.health--;
     }
   }
 

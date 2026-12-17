@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../dist/game.js';
-import { progressOf } from './adapters/session-probe.mjs';
+import { progressOf, startGame } from './adapters/session-probe.mjs';
 
 // The original kept "a stage was passed" in both players' records and a hand-over copied the incoming
 // record's value to both. The game keeps the value on the player whose turn it is. The adapter in
@@ -14,7 +14,7 @@ test('the active player earns the time bonus exactly when the active record of t
     for (let mask = 0; mask < 2 ** STEPS.length; mask++) {
       const game = new Game({ randomInteger: () => 0 });
 
-      game.startGame({ kind: 'players', count });
+      startGame(game, count);
       const { session } = game;
 
       session.alternate.lives = 3;
@@ -26,9 +26,9 @@ test('the active player earns the time bonus exactly when the active record of t
         }
 
         if (step === 'advance') {
-          session.advanceStageState();
+          game.stagePlay.enterNextStreet();
         } else {
-          session.switchPlayerState();
+          session.passTurn();
         }
 
         assert.equal(

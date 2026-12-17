@@ -29,9 +29,9 @@ test('progression: street 10 leads to 11, which leads to 1', () => {
   const game = new Game({ randomInteger: () => 0, streets, families });
 
   game.session.active.streetId = 10;
-  game.session.advanceStageState();
+  game.stagePlay.enterNextStreet();
   assert.equal(game.session.active.streetId, 11);
-  game.session.advanceStageState();
+  game.stagePlay.enterNextStreet();
   assert.equal(game.session.active.streetId, 1);
 });
 

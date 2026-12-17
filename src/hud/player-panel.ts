@@ -1,7 +1,7 @@
 // One player's panel at a side of the status panel: the turn label, the score, the stage number
 // and the lives bar.
 import { Screen, type TextPlace } from '../rendering/screen.js';
-import type { PlayerName } from '../player-state.js';
+import type { PlayerName } from '../session/index.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import { numberText } from '../rendering/font.js';
 import { LIVES_ROW, SCORE_ROW, TURN_ROW } from './layout.js';
@@ -32,7 +32,7 @@ export const PANELS: Readonly<Record<PlayerName, ReturnType<typeof playerPanelAt
 };
 export const PANEL_NAMES: readonly PlayerName[] = ['first', 'second'];
 
-/** A score has six decimal places on the panel, as many as `PlayerState` keeps. */
+/** A score has six decimal places on the panel, as many as `Player` keeps. */
 const SCORE_DIGITS = 6;
 
 /** What one player's panel shows; undefined is not drawn (the ground shows there). */

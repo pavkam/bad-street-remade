@@ -45,11 +45,11 @@ export function trackCompletion(session, startByte) {
   // The byte a won street was left with: the original added one to it too.
   let leftWith = 0;
   // After a hand-over the original added its one to the player coming in, won street or not.
-  const { switchPlayerState } = session;
+  const { passTurn } = session;
   let incomingByte;
 
-  session.switchPlayerState = function (...args) {
-    const switched = switchPlayerState.apply(this, args);
+  session.passTurn = function (...args) {
+    const switched = passTurn.apply(this, args);
 
     if (switched && session.active.stage !== 'held') {
       incomingByte = (byteOfCompletion(session.active) + 1) & BYTE_MASK;

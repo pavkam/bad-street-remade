@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { RECORDED_STREETS } from './adapters/recorded/recorded-streets.mjs';
+import { startOnStreet } from './adapters/session-probe.mjs';
 import { Game } from '../dist/game.js';
 
 // The displayed stage number counts the streets played; the street itself follows each
@@ -9,10 +10,10 @@ test('the displayed stage number counts streets while the street id follows prog
   const game = new Game({ randomInteger: () => 0, streets: RECORDED_STREETS });
   const walked = [];
 
-  game.session.selectStartingStage(0);
+  startOnStreet(game.session, 0);
 
   for (let step = 0; step < 14; step++) {
-    game.session.advanceStageState();
+    game.stagePlay.enterNextStreet();
     const { streetId } = game.session.active;
 
     walked.push([streetId, game.session.active.stageNumber]);

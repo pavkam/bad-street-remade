@@ -86,8 +86,8 @@ test('a street refuses a time limit the clock cannot count or the panel cannot s
 });
 
 /** The clock as a stage starts it: the active player's street and restart point. */
-function startClock(session) {
-  session.startClock(session.street, session.active.checkpoint);
+function startClock({ session, street }) {
+  session.startClock(street.secondsFrom(session.active.checkpoint));
 }
 
 test('a street of 95 seconds counts, takes its restart penalty and pays its bonus from whole seconds', () => {
@@ -104,7 +104,7 @@ test('a street of 95 seconds counts, takes its restart penalty and pays its bonu
     const game = new Game({ streets });
 
     Object.assign(game.session.active, { streetId: first.id, checkpoint });
-    startClock(game.session);
+    startClock(game);
 
     assert.equal(game.session.secondsRemaining, seconds);
 
@@ -135,10 +135,10 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
 
       Object.assign(game.session.active, { streetId: variant, checkpoint, stageNumber: 9 });
 
-      startClock(game.session);
+      startClock(game);
 
       assert.equal(game.session.secondsRemaining, seconds - penalty);
-      game.session.advanceStageState();
+      game.stagePlay.enterNextStreet();
       assert.equal(game.session.active.streetId, successors[variant]);
       assert.equal(game.session.active.stageNumber, 10);
     }
@@ -150,10 +150,10 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
     Object.assign(game.session.active, { streetId: variant, checkpoint: restartPoints.length });
 
     if (variant === 6) {
-      startClock(game.session);
+      startClock(game);
       assert.equal(game.session.secondsRemaining, seconds - 40);
     } else {
-      assert.throws(() => startClock(game.session), RangeError);
+      assert.throws(() => startClock(game), RangeError);
     }
   }
 });
