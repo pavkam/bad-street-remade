@@ -224,6 +224,11 @@ const PINS = [
   ],
   ['ui-residue', '../../tests/pins/ui-residue/ui-residue-capture.mjs', 'captureUiResidue'],
   ['*', '../../tests/pins/hud-panel/hud-panel-capture.mjs', 'captureHudFixtures'],
+  [
+    'present-frames',
+    '../../tests/pins/present-frames/present-frames-scenarios.mjs',
+    'presentFrameScenarios',
+  ],
 ];
 
 // Each pin plays in a process of its own, as its test does: some pins still import adapters that change
