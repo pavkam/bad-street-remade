@@ -211,6 +211,7 @@ const PINS = [
     '../../tests/pins/actor-lifecycle/actor-lifecycle-capture.mjs',
     'captureActorLifecycle',
   ],
+  ['pose-tables', '../../tests/pins/pose-tables/pose-tables-capture.mjs', 'capturePoseTables'],
 ];
 
 // Each pin plays in a process of its own, as its test does: some pins still import adapters that change
