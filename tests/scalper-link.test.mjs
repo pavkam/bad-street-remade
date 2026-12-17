@@ -35,8 +35,8 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
   useMode(game, 1);
   game.session.turn = 'first';
   game.session.active.streetId = 1;
-  game.spawner.clearSlots();
-  const spawn = (slot, preset) => game.spawner.spawn(game.slots.at(slot), game.cast.spawns[preset]);
+  game.playfield.spawner.clearSlots();
+  const spawn = (slot, preset) => game.playfield.spawner.spawn(game.slots.at(slot), game.cast.spawns[preset]);
 
   spawn(0, SpawnPreset.Player);
   spawn(scalperAt, SpawnPreset.Scalper);
@@ -56,7 +56,7 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
     items[bombAt].seen.projectedX = projectedFromPixels(190);
   }
 
-  const services = game.actionFrames.createServices({
+  const services = game.playfield.createServices({
     redrawLives() {},
   });
 
@@ -176,7 +176,7 @@ const SCENARIOS = {
     const counted = count(scalper, 1);
 
     scalper.remove();
-    game.spawner.spawn(game.slots.at(1), game.cast.spawns[SpawnPreset.Scalper]);
+    game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[SpawnPreset.Scalper]);
 
     return [...counted, game.actors.get(1).forgetEncounter()];
   },

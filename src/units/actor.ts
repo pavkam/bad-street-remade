@@ -1,13 +1,14 @@
+import type { ActorContext } from './context.js';
 import type { BlowPrice, Strike } from '../combat/index.js';
 import { heldStrike } from '../sounds/held-strike.js';
 import { Screen } from '../rendering/screen.js';
 import { requiredNamed } from '../utils.js';
-import type { RoomRequest } from '../streets/street-room.js';
+import type { RoomRequest } from '../streets/playfield/room.js';
 import type { ActorSheets } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { Pose, PoseRef } from './shared/pose-sheet.js';
 import { toFractions, worldCoordinate, wrapPage, wrapStep } from './world.js';
-import { ActionLock, heldWidth, Interruption, partnerOf, type Slot } from './slots.js';
+import { ActionLock, heldWidth, Interruption, partnerOf, type Slot } from './state.js';
 import { ButtonSet } from './controls.js';
 import {
   ActorDirection,
@@ -23,12 +24,18 @@ import { type ActionIdentity, type ActionPolicy, type ActionSelection, type Acto
 import { type ActorSignal } from '../combat/signal.js';
 import { type Impact } from '../combat/impact.js';
 import { type GameSound, Strength } from '../sounds/game-sound.js';
-import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from './landmarks.js';
+import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../streets/landmarks.js';
 import { refreshAction } from './action-cycle.js';
 import { type ShiftedFrame, step } from './shared/frames.js';
 import { ActorBeat, ActorEngine, PassCount, type ReactionPhase } from './actor-engine.js';
 
 export type { ActorServices, ActorUpdate } from './actor-engine.js';
+
+/** What is made for an actor of one kind. */
+export type ActorClass = new (game: ActorContext, state: Slot) => Actor;
+
+/** The actors a game is built from: the class that plays each actor kind, keyed by kind. */
+export type ActorClasses = Readonly<Record<ActorKind, ActorClass>>;
 
 export type ActorMotion = 'stop' | 'preserve' | { readonly speed: number };
 

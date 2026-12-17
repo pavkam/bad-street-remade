@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { recordedLaneBaselines } from '../../adapters/recorded/recorded-variants.mjs';
-import { STREET_ROW } from '../../../dist/units/landmarks.js';
+import { STREET_ROW } from '../../../dist/streets/landmarks.js';
 import {
   advanceStep,
   offeredByVoices,

@@ -1,3 +1,4 @@
+import { Playfield } from './streets/playfield/playfield.js';
 import { CombatEngine } from './combat/engine.js';
 import { type GameClock, type RandomInteger, randomInteger } from './utils.js';
 import type { Bitmap } from './rendering/drawing.js';
@@ -11,7 +12,7 @@ import { GameParameters } from './parameters.js';
 import { GameInput, GameKeyboard, LEAVE_KEY } from './keyboard.js';
 import { Cast } from './units/cast.js';
 import { checkDrawable, checkFamilies } from './units/family-checks.js';
-import { ActorRoster, ActorScheduler } from './units/roster.js';
+import type { ActorRoster } from './streets/playfield/roster.js';
 import type { ActorContext, ActorPlay } from './units/context.js';
 import type { Controls } from './units/controls.js';
 import { PurseBonus } from './units/enemies/granny.js';
@@ -22,12 +23,9 @@ import type { GameSound } from './sounds/game-sound.js';
 import { impact } from './sounds/impact.js';
 import { streetTheme } from './sounds/street-theme.js';
 import { INITIAL_POSE } from './units/player/poses.js';
-import { Slots } from './units/slots.js';
-import { ActorSpawner } from './units/spawner.js';
-import { Geometry } from './units/geometry.js';
-import { SlotMotion } from './units/motion.js';
+import type { Slots } from './streets/playfield/slots.js';
 import { Camera, SHAKE_ROWS } from './rendering/camera.js';
-import { HitResponse } from './units/hit-response.js';
+import { StreetShake } from './streets/shake.js';
 import { Hud } from './hud/hud.js';
 import { SpriteLayer } from './rendering/sprites.js';
 import type { Session, SessionOptions } from './session/index.js';
@@ -47,7 +45,6 @@ import { seventhStreet } from './streets/street-seven.js';
 import { eighthStreet } from './streets/street-eight.js';
 import { ninthStreet } from './streets/street-nine.js';
 import { tenthStreet } from './streets/street-ten.js';
-import type { ActorServices } from './units/actor.js';
 import { StagePlay } from './streets/stage-play.js';
 import { Lobby } from './lobby/lobby.js';
 
@@ -102,21 +99,21 @@ export class Game {
   readonly families: readonly ActorFamily[];
   readonly randomInteger: RandomInteger;
   readonly keyboard: GameKeyboard;
-  readonly motion: SlotMotion;
-  readonly geometry: Geometry;
+  /** The street while it is played: who stands where, who may enter, and how everyone moves. */
+  readonly playfield: Playfield;
   /** How the units fight each other. */
   readonly combat: CombatEngine;
   /** The tables the actor families make, and the values actors of a kind share; see Cast. */
   readonly cast: Cast;
+  /** The units in the street, by place. */
   readonly actors: ActorRoster;
   /** What actors may use of the game; see ActorContext. */
   readonly actorContext: ActorContext;
-  readonly actionFrames: ActorScheduler;
-  readonly spawner: ActorSpawner;
+  /** The five places of the playfield. */
   readonly slots: Slots;
   readonly camera = new Camera();
   /** Whether the next frame shakes. */
-  readonly response = new HitResponse();
+  readonly response = new StreetShake();
   /** The street the screen shows behind everything else, if any. */
   readonly scenery: StreetScenery;
   /** The text the screen shows. */
@@ -138,8 +135,6 @@ export class Game {
   readonly hud: Hud;
   readonly stage: StageDirector;
   readonly highScores = new HighScoreTable();
-  /** What each actor is given with its update: leaving its room, redrawing the lives (see ActorServices). */
-  readonly actorServices: ActorServices;
   readonly lobby: Lobby;
   private readonly stagePlay: StagePlay;
   readonly demo: Demo;
@@ -161,11 +156,21 @@ export class Game {
     this.families = options.families ?? environment?.families ?? FAMILIES;
     this.randomInteger = options.randomInteger ?? environment?.randomInteger ?? randomInteger;
     this.artwork = options.artwork;
-    const slots = new Slots(INITIAL_POSE);
-
-    this.slots = slots;
     checkFamilies(this.families);
     this.cast = new Cast(this.families);
+    this.playfield = new Playfield({
+      startingPose: INITIAL_POSE,
+      kinds: this.cast,
+      street: () => this.street,
+      shake: this.response,
+      redrawLives: () => {
+        this.hud.showActivePlayerLives();
+      },
+    });
+    const { slots, actors, spawner, geometry } = this.playfield;
+
+    this.slots = slots;
+    this.actors = actors;
     const { artwork } = options;
     const glyphs = artwork?.glyphs ?? [];
 
@@ -209,32 +214,25 @@ export class Game {
       this.screenText,
       new SpriteLayer(slots, spritesWithPictures(artwork?.sprites ?? new Map(), this.families)),
     ]);
-    // The actors and what they draw on, then the context they are made with. An actor reaches the
-    // other actors through its context, which holds the roster, so the roster gets the context last:
-    // the one cycle that is real.
-    this.actors = new ActorRoster({ slots, actorClasses: this.cast.actorClasses });
-    this.geometry = new Geometry();
     this.combat = new CombatEngine({
       slots,
-      unitIn: (slot) => this.actors.of(slot),
+      unitIn: (slot) => actors.of(slot),
       hits: this.cast.interactions,
       onStruck: (struck) => {
         this.hud.gauges.opponent = struck;
       },
     });
-    this.spawner = new ActorSpawner(slots, this.actors, this.cast.roles);
-    this.actionFrames = new ActorScheduler(
-      this.withSession({ actors: this.actors, slots, spawner: this.spawner, play: this.play }),
-    );
+    // An actor reaches the other actors through its context, which holds the roster, so the roster gets
+    // the context last: the one cycle that is real.
     this.actorContext = this.withSession({
       roles: this.cast.roles,
       sheets: this.cast.sheets,
       spawns: this.cast.spawns,
       slots,
       shared: this.cast.shared,
-      actors: this.actors,
-      spawner: this.spawner,
-      geometry: this.geometry,
+      actors,
+      spawner,
+      geometry,
       combat: this.combat,
       rules: GameParameters,
       audio: this.audio,
@@ -244,20 +242,17 @@ export class Game {
       response: this.response,
       randomInteger: this.randomInteger,
     });
-    this.actors.supply(this.actorContext);
-    this.motion = new SlotMotion(this.slots, this.geometry, this.response);
+    actors.supply(this.actorContext);
     this.stage = new StageDirector(
       this.withSession({
-        slots: this.slots,
+        playfield: this.playfield,
         streets: this.streets,
         encounters: this.withSession({
           camera: this.camera,
-          slots: this.slots,
-          spawner: this.spawner,
+          playfield: this.playfield,
           spawns: this.cast.spawns,
         }),
         camera: this.camera,
-        motion: this.motion,
         scenery: this.scenery,
         screen: this.screen,
       }),
@@ -267,9 +262,6 @@ export class Game {
       checkDrawable(this.families);
     }
 
-    this.actorServices = this.actionFrames.createServices({
-      redrawLives: () => this.hud.showActivePlayerLives(),
-    });
     this.lobby = new Lobby(this);
     this.stagePlay = new StagePlay(this);
     this.demo = new Demo(this);
@@ -345,10 +337,7 @@ export class Game {
    * with its scroll released. The status panel keeps what it shows.
    */
   beginScreen(): void {
-    for (const slot of this.slots.allSlots()) {
-      this.slots.free(slot);
-    }
-
+    this.playfield.empty();
     this.camera.atRest();
     this.stage.encounter.resumeScrolling();
     this.scenery.leave();

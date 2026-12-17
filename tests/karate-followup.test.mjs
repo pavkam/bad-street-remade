@@ -74,8 +74,8 @@ test('only the corresponding starting action of each linked enemy or effect bloc
   ]) {
     const game = new Game();
 
-    game.spawner.clearSlots();
-    assert.ok(game.spawner.spawn(game.slots.at(1), game.cast.spawns[preset]) === 'spawned');
+    game.playfield.spawner.clearSlots();
+    assert.ok(game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[preset]) === 'spawned');
     const target = game.actors.get(1);
 
     assert.equal(target.initialBehavior(blocks).allowsLinkedFollowup, false, blocks);

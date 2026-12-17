@@ -1,18 +1,10 @@
 import { type Attributes, DEFAULT_ATTRIBUTES } from './enemies/index.js';
 import type { Bitmap } from '../rendering/drawing.js';
-import {
-  type ActorSpawn,
-  type EnemyCast,
-  ENTER_AT_OWNER,
-  ENTER_FROM_LEFT,
-  ENTER_FROM_RIGHT,
-  type EntryPosition,
-  type EntrySide,
-} from './entry.js';
+import { type ActorSpawn, type EnemyCast, ENTER_AT_OWNER, ENTER_FROM_LEFT, ENTER_FROM_RIGHT, type EntryPosition, type EntrySide } from '../streets/entry.js';
 import type { Strike } from '../combat/index.js';
 import type { ActorFamily, FamilyKind } from './families.js';
 import type { HitDefinition } from '../combat/hits.js';
-import type { ActorClass } from './roster.js';
+import type { ActorClass } from './actor.js';
 import {
   type FighterPoses,
   type Pose,

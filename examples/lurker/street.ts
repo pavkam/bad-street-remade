@@ -3,7 +3,7 @@
 // the order is the caller's: a test puts it eleventh, the page first.
 import { mafioso } from 'badstr/units/enemies/mafioso.js';
 import type { DeclaredEnemy } from 'badstr/units/declaration.js';
-import { fromRight, rushFromRight } from 'badstr/units/entry.js';
+import { fromRight, rushFromRight } from 'badstr/streets/entry.js';
 import { Street } from 'badstr/streets/street.js';
 import brickRowhouses from '../../assets/graphics/panoramas/street-2.png';
 

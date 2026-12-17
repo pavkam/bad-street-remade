@@ -1,6 +1,6 @@
 import type { InteractionDefinition, InteractionId } from './hits.js';
 import type { ActorDirection } from '../units/facing.js';
-import type { Slot } from '../units/slots.js';
+import type { Slot } from '../units/state.js';
 import type { Impact } from './impact.js';
 import type { ActorSignal } from './signal.js';
 

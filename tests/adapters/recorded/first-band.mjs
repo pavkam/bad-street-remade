@@ -2,7 +2,7 @@
 // the second page of the world, and the anchor row one band above its row. The game draws a prop at its own
 // place; importing this adapter makes every game of the process note the owner's again before each picture
 // (`worldX` 0 when the owner is not free to act, and `y` kept from the last time it was).
-import { SlotMotion } from '../../../dist/units/motion.js';
+import { SlotMotion } from '../../../dist/streets/playfield/motion.js';
 // Its wrapper of the update must run before this one's: it names the owner.
 import { ownerRecords } from '../../pins/asset-allocation/owner-cells.mjs';
 

@@ -2,7 +2,7 @@ import type { BlowPrice } from '../../combat/index.js';
 import { mafiosoBlade } from '../projectiles/mafioso-blade.js';
 import { ActorKind } from '../kinds.js';
 import { Facing } from '../facing.js';
-import { Interruption } from '../slots.js';
+import { Interruption } from '../state.js';
 import { mafiosoMiddleStrike } from '../../sounds/mafioso-middle-strike.js';
 import { mafiosoOuterStrike } from '../../sounds/mafioso-outer-strike.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';

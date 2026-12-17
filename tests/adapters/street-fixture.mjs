@@ -10,7 +10,7 @@ import { Game } from '../../dist/game.js';
 export function scheduleFixture(variant, checkpoint, scenario) {
   const game = new Game({ randomInteger: () => 0 });
 
-  game.spawner.clearSlots();
+  game.playfield.spawner.clearSlots();
   game.session.active.streetId = variant;
   game.session.active.checkpoint = checkpoint;
 
@@ -20,7 +20,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
   let recordedColumn = 0;
   let allocations = 0;
   const capacity = game.slots.lowestFreeWithRoom.bind(game.slots);
-  const allocate = game.spawner.spawn.bind(game.spawner);
+  const allocate = game.playfield.spawner.spawn.bind(game.playfield.spawner);
 
   game.slots.lowestFreeWithRoom = () => {
     // Force short stalls even in waves whose asset mix never fills the shared pool.
@@ -33,7 +33,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
     return result;
   };
 
-  game.spawner.spawn = (actor, spawn, behavior) => {
+  game.playfield.spawner.spawn = (actor, spawn, behavior) => {
     allocations++;
     let result;
 
@@ -55,7 +55,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
         continue;
       }
 
-      game.spawner.leaveRoom(actor);
+      game.playfield.spawner.leaveRoom(actor);
       actor.role = undefined;
       actor.standing = undefined;
     }
@@ -99,9 +99,9 @@ export function scheduleDigest(level, entry, path) {
   // Whether the street's own player spawn is still to come: the original held this as a flag until the
   // player spawn was accepted.
   let playerPending = true;
-  const allocate = game.spawner.spawn.bind(game.spawner);
+  const allocate = game.playfield.spawner.spawn.bind(game.playfield.spawner);
 
-  game.spawner.spawn = (actor, spawn, behavior = SpawnBehavior.Default) => {
+  game.playfield.spawner.spawn = (actor, spawn, behavior = SpawnBehavior.Default) => {
     const result = allocate(actor, spawn, behavior);
 
     const { initialized, accepted } = recordedSpawn(result);

@@ -3,7 +3,8 @@
 // decaying after the player was gone (nobody reads it then): this lets the actor that held it last
 // go on decaying it, and zeroes it where the original's stage start did, for the recordings.
 import { PlayerActor } from '../../../dist/units/player/player.js';
-import { ActorRoster, ActorScheduler } from '../../../dist/units/roster.js';
+import { ActorRoster } from '../../../dist/streets/playfield/roster.js';
+import { Playfield } from '../../../dist/streets/playfield/playfield.js';
 import { GameParameters } from '../../../dist/parameters.js';
 import { Game } from '../../../dist/game.js';
 
@@ -19,15 +20,15 @@ for (const name of ['get', 'of', 'create', 'release', 'clear']) {
   };
 }
 
-const advance = ActorScheduler.prototype.advanceAnimations;
+const advance = Playfield.prototype.advanceAnimations;
 
-ActorScheduler.prototype.advanceAnimations = function decaying(services) {
+Playfield.prototype.advanceAnimations = function decaying(services) {
   advance.call(this, services);
-  const player = this.game.actors.get(0);
+  const player = this.actors.get(0);
 
   if (player instanceof PlayerActor && player.state.role === undefined) {
     const { momentumDecay } = GameParameters.jump;
-    const fast = this.game.play.street.fastMomentum;
+    const fast = this.options.street().fastMomentum;
 
     player.loseJumpMomentum(fast ? momentumDecay.fast : momentumDecay.normal);
   }

@@ -4,7 +4,7 @@ import { granny } from '../units/enemies/granny.js';
 import { mafioso } from '../units/enemies/mafioso.js';
 import { motorcyclist } from '../units/enemies/motorcyclist.js';
 import { scalper } from '../units/enemies/scalper.js';
-import { fromRight, marginFromRight, repeatedFromRight } from '../units/entry.js';
+import { fromRight, marginFromRight, repeatedFromRight } from './entry.js';
 import streetPicture from '../../assets/graphics/panoramas/street-10.png';
 import { Street } from './street.js';
 

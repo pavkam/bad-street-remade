@@ -1,13 +1,13 @@
 import { GameParameters } from '../../parameters.js';
 import { ActorSize } from '../actor-size.js';
-import { STREET_ROW } from '../landmarks.js';
-import { Interruption } from '../slots.js';
+import { STREET_ROW } from '../../streets/landmarks.js';
+import { Interruption } from '../state.js';
 import { extraLife } from '../../sounds/extra-life.js';
 import { type ActionSelection } from '../action.js';
 import { Impact } from '../../combat/impact.js';
 import { Actor, type ActorSequence } from '../actor.js';
 import { enemy } from '../declaration.js';
-import { ENTER_AT_OWNER } from '../entry.js';
+import { ENTER_AT_OWNER } from '../../streets/entry.js';
 import { hit, InteractionId } from '../../combat/hits.js';
 import { ActorKind } from '../kinds.js';
 import { step } from '../shared/frames.js';

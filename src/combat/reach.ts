@@ -1,6 +1,7 @@
 import { worldCoordinate, wrapPage } from '../units/world.js';
-import { HIT_SEAM_X } from '../units/landmarks.js';
-import { Interruption, type Slot, type Slots } from '../units/slots.js';
+import { HIT_SEAM_X } from '../streets/landmarks.js';
+import { Interruption, type Slot } from '../units/state.js';
+import { type Slots } from '../streets/playfield/slots.js';
 import type { Combatant } from './index.js';
 import { geometryOf } from '../units/geometry.js';
 import { Facing } from '../units/facing.js';

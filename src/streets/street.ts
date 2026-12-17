@@ -1,14 +1,13 @@
+import type { Playfield } from './playfield/playfield.js';
 import { CLOCK_DIGITS } from '../hud/layout.js';
 import { requiredNamed } from '../utils.js';
 import { ActorSize, isSize } from '../units/actor-size.js';
-import type { ActorSpawner } from '../units/spawner.js';
 import { ActorKind } from '../units/kinds.js';
-import type { Slots } from '../units/slots.js';
-import type { SlotMotion } from '../units/motion.js';
+import type { Slots } from './playfield/slots.js';
 import type { Session } from '../session/index.js';
 import type { Camera } from '../rendering/camera.js';
 import type { Cast } from '../units/cast.js';
-import { type ActorSpawn, castEntry, type EnemyCast, type EntrySide } from '../units/entry.js';
+import { type ActorSpawn, castEntry, type EnemyCast, type EntrySide } from './entry.js';
 import { SpawnBehavior } from '../units/action.js';
 import type { PanoramaPicture, StreetScenery } from '../rendering/panorama.js';
 import { Screen } from '../rendering/screen.js';
@@ -312,11 +311,12 @@ export class EncounterState {
   }
 }
 
-/** What an encounter reads of the game: the camera, the actors' pool and assets, the player and the spawn presets. */
+/** What an encounter reads of the game: the camera, the playfield it sends its units into, the player and the spawns. */
 export interface EncounterContext {
   readonly camera: Pick<Camera, 'hasPassedColumn'>;
-  readonly slots: Pick<Slots, 'lowestFreeWithRoom' | 'hasAnyOf' | 'enemies' | 'items'>;
-  readonly spawner: Pick<ActorSpawner, 'spawn'>;
+  readonly playfield: Pick<Playfield, 'enter'> & {
+    readonly slots: Pick<Slots, 'hasAnyOf' | 'enemies'>;
+  };
   readonly session: Pick<Session, 'active'>;
   readonly spawns: Cast['spawns'];
 }
@@ -473,7 +473,7 @@ export class Encounter implements EncounterScene {
   triggerEnemyTimeouts(cast?: EnemyCast, which: EnemyFilter = {}): void {
     const requested = cast && this.spawnOf(cast, 'a timeout', which.from);
 
-    for (const slot of this.game.slots.enemies()) {
+    for (const slot of this.game.playfield.slots.enemies()) {
       if (isSize(slot.standing, ActorSize.Prop)) {
         continue;
       }
@@ -487,22 +487,10 @@ export class Encounter implements EncounterScene {
   private spawnPlayer(): StreetSignal {
     const player = requiredNamed(this.game.spawns, ActorKind.Player);
 
-    return this.retry(() => {
-      const free = this.game.slots.lowestFreeWithRoom();
-
-      if (free === undefined) {
-        return StreetSignal.Wait;
-      }
-
-      const initialized = this.game.spawner.spawn(free, player);
-
-      if (initialized === 'retry') {
-        return StreetSignal.Wait;
-      }
-
-      // The first player spawn consumes this update even when allocation accepts without creating.
-      return StreetSignal.Pause;
-    });
+    // The first player spawn consumes this update even when allocation accepts without creating.
+    return this.retry(() =>
+      this.game.playfield.enter(player) === 'retry' ? StreetSignal.Wait : StreetSignal.Pause,
+    );
   }
 
   /**
@@ -542,24 +530,15 @@ export class Encounter implements EncounterScene {
     const command = options.behavior ?? SpawnBehavior.Default;
 
     return this.retry(() => {
-      const free = this.game.slots.lowestFreeWithRoom();
-      let accepted = false;
+      const result = this.game.playfield.enter(spawn, command);
 
-      if (free !== undefined) {
-        const initialized = this.game.spawner.spawn(free, spawn, command);
-
-        accepted = initialized !== 'retry';
-
-        if (accepted && free.role === ActorKind.Player) {
-          return StreetSignal.Pause;
-        }
+      if (result === 'spawned' && spawn.role === ActorKind.Player) {
+        return StreetSignal.Pause;
       }
 
-      if (!accepted && this.encounter.unavailableSpawn === 'retry') {
-        return StreetSignal.Wait;
-      }
-
-      return StreetSignal.Continue;
+      return result === 'retry' && this.encounter.unavailableSpawn === 'retry'
+        ? StreetSignal.Wait
+        : StreetSignal.Continue;
     });
   }
 
@@ -588,7 +567,7 @@ export class Encounter implements EncounterScene {
     const spawn = this.spawnOf(cast, label, which.from);
 
     return this.retry(() => {
-      const waiting = this.game.slots.hasAnyOf(spawn);
+      const waiting = this.game.playfield.slots.hasAnyOf(spawn);
 
       this.encounter.unavailableSpawn = waiting ? 'skip' : 'retry';
 
@@ -609,7 +588,7 @@ export class Encounter implements EncounterScene {
   repeatWhileEnemiesRemain(cast: EnemyCast, label: string, which: EnemyFilter = {}): StreetSignal {
     const spawn = this.spawnOf(cast, label, which.from);
 
-    const repeat = this.game.slots.hasAnyOf(spawn);
+    const repeat = this.game.playfield.slots.hasAnyOf(spawn);
 
     return this.repeatWave(repeat);
   }
@@ -623,14 +602,15 @@ export class Encounter implements EncounterScene {
   }
 }
 
-/** What the stage director needs of the game: the enemies' timeouts, the streets, what an encounter reads, and the camera, the actors' motion and the scenery. */
+/** What the stage director needs of the game: the streets, what an encounter reads, the units on the street, the camera and the scenery. */
 interface StageDirectorContext {
-  readonly slots: Pick<Slots, 'advanceTimeouts'>;
+  readonly playfield: Pick<Playfield, 'move' | 'scrollLeft'> & {
+    readonly slots: Pick<Slots, 'advanceTimeouts'>;
+  };
   readonly streets: readonly Street[];
   readonly encounters: EncounterContext;
   readonly session: Pick<Session, 'active'>;
   readonly camera: Pick<Camera, 'advance' | 'worldColumn'>;
-  readonly motion: Pick<SlotMotion, 'scrollActorsLeft' | 'update'>;
   readonly scenery: Pick<StreetScenery, 'enter' | 'followCamera'>;
   readonly screen: Pick<Screen, 'picture'>;
 }
@@ -692,7 +672,7 @@ export class StageDirector {
   }
 
   advanceEncounters(): void {
-    this.game.slots.advanceTimeouts();
+    this.game.playfield.slots.advanceTimeouts();
 
     if (!this.running) {
       throw new Error('No encounter has been started');
@@ -740,7 +720,7 @@ export class StageDirector {
    */
   update(): void {
     this.advanceCamera();
-    this.game.motion.update();
+    this.game.playfield.move();
     this.game.scenery.followCamera();
   }
 
@@ -749,7 +729,7 @@ export class StageDirector {
     const distance = this.game.camera.advance(this.encounter.scrollGate);
 
     if (distance > 0) {
-      this.game.motion.scrollActorsLeft(distance);
+      this.game.playfield.scrollLeft(distance);
     }
   }
 }

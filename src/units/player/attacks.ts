@@ -8,7 +8,7 @@ import { lowHit } from '../../sounds/low-hit.js';
 import { punch } from '../../sounds/punch.js';
 import { GameParameters } from '../../parameters.js';
 import { HoldState } from '../../combat/hold.js';
-import { Interruption } from '../slots.js';
+import { Interruption } from '../state.js';
 import { ActorSignal } from '../../combat/signal.js';
 import { SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';

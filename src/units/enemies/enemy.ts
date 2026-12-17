@@ -2,7 +2,7 @@ import type { Attributes } from './index.js';
 import { requiredNamed } from '../../utils.js';
 import { Actor } from '../actor.js';
 import { PAGE_WIDTH, wrapPage } from '../world.js';
-import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../landmarks.js';
+import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../../streets/landmarks.js';
 
 /** World units added to a stage's enemy reach to decide whether the player is within marginal reach. */
 const REACH_MARGIN_UNITS = 16;

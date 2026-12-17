@@ -386,6 +386,12 @@ async function load(directory) {
 
 /** A game under the names it has now: a build from before #1389 calls the slots its entities. */
 function gameWithSlots(game) {
+  // The spawner and the update of the actions are parts of the playfield since 2026-12-17.
+  if (game.playfield) {
+    game.spawner = game.playfield.spawner;
+    game.actionFrames = game.playfield;
+  }
+
   const spawner = game.spawner ?? game.entityAssets;
   const { actionFrames } = game;
 

@@ -63,9 +63,9 @@ test('a released tone refreshes on a coarse step and again as its pitch settles'
 test('recovery owns a position and positive countdown rather than split bytes', () => {
   const game = new Game();
 
-  game.spawner.clearSlots();
+  game.playfield.spawner.clearSlots();
   assert.equal(
-    game.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.SpeechBubble]) === 'spawned',
+    game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.SpeechBubble]) === 'spawned',
     true,
   );
   const actor = game.slots.items[0];

@@ -14,12 +14,12 @@ import {
   spinningHitReaction,
 } from './reactions.js';
 import { enemy } from '../declaration.js';
-import { enterFacingRightAt } from '../entry.js';
+import { enterFacingRightAt } from '../../streets/entry.js';
 import { hit, InteractionId } from '../../combat/hits.js';
 import { ActorKind } from '../kinds.js';
 import { GameParameters } from '../../parameters.js';
 import { ActorSize } from '../actor-size.js';
-import { PLAYER_START_X } from '../landmarks.js';
+import { PLAYER_START_X } from '../../streets/landmarks.js';
 import type { StrikeFamily } from '../../streets/street.js';
 import { sheet } from './poses.js';
 

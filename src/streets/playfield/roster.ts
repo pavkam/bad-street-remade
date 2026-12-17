@@ -1,17 +1,8 @@
-import { advanceAnimation, prepareAction } from './action-cycle.js';
-import { GameParameters } from '../parameters.js';
-import type { Slot, Slots } from './slots.js';
-import type { Actor, ActorServices } from './actor.js';
-import type { ActorContext, ActorPlay } from './context.js';
-import type { ActorKind } from './kinds.js';
-import { PlayerActor } from './player/player.js';
-import type { ActorSpawner } from './spawner.js';
-
-/** What the roster constructs for an actor of one kind. */
-export type ActorClass = new (game: ActorContext, state: Slot) => Actor;
-
-/** The actors a game is built from: the class that plays each actor kind, keyed by kind. */
-export type ActorClasses = Readonly<Record<ActorKind, ActorClass>>;
+import { prepareAction } from '../../units/action-cycle.js';
+import type { Slot } from '../../units/state.js';
+import type { Slots } from './slots.js';
+import type { Actor, ActorClasses } from '../../units/actor.js';
+import type { ActorContext } from '../../units/context.js';
 
 /** What the roster reads of the game: the slots and the classes it builds actors from. */
 interface ActorRosterContext {
@@ -85,46 +76,6 @@ export class ActorRoster {
   prepareActions(): void {
     for (const slot of this.game.slots.inUse()) {
       prepareAction(this.of(slot));
-    }
-  }
-}
-
-interface ActorActionEnvironment {
-  redrawLives(): void;
-}
-
-/** What the scheduler needs of the game: the actors and their pool and assets, and the street being played. */
-interface ActorSchedulerContext {
-  readonly actors: Pick<ActorRoster, 'of' | 'get'>;
-  readonly slots: Pick<Slots, 'inUse'>;
-  readonly spawner: Pick<ActorSpawner, 'leaveRoom'>;
-  readonly play: Pick<ActorPlay, 'street'>;
-}
-
-/** Only schedules actors; each actor owns its requests, lifecycle, decisions and animation. */
-export class ActorScheduler {
-  constructor(private readonly game: ActorSchedulerContext) {}
-
-  createServices(environment: ActorActionEnvironment): ActorServices {
-    return {
-      leaveRoom: (actor) => this.game.spawner.leaveRoom(actor),
-      redrawLives: () => environment.redrawLives(),
-    };
-  }
-
-  advanceAnimations(services: ActorServices): void {
-    for (const slot of this.game.slots.inUse()) {
-      advanceAnimation(this.game.actors.of(slot), services);
-    }
-
-    const decay = this.game.play.street.fastMomentum
-      ? GameParameters.jump.momentumDecay.fast
-      : GameParameters.jump.momentumDecay.normal;
-
-    const player = this.game.actors.get(0);
-
-    if (player instanceof PlayerActor && player.state.role !== undefined) {
-      player.loseJumpMomentum(decay);
     }
   }
 }

@@ -5,7 +5,7 @@ import { Projectile, STRAIGHT_THROW } from './projectile.js';
 import { type ActionSelection } from '../action.js';
 import { Impact } from '../../combat/impact.js';
 import { enemy } from '../declaration.js';
-import { ENTER_AT_OWNER } from '../entry.js';
+import { ENTER_AT_OWNER } from '../../streets/entry.js';
 import { hit, InteractionId } from '../../combat/hits.js';
 
 const invisibleSheet = poseSheet(

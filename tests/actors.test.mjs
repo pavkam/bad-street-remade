@@ -10,14 +10,14 @@ import { framesPresented, isRunning } from './adapters/engine-views.mjs';
 function fixture(behavior = SpawnBehavior.Default, preset = SpawnPreset.SpeechBubble) {
   const game = new Game({ randomInteger: () => 0 });
 
-  game.spawner.clearSlots();
+  game.playfield.spawner.clearSlots();
   game.slots.items[0].x = 500;
-  const result = game.spawner.spawn(game.slots.at(1), game.cast.spawns[preset], behavior);
+  const result = game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[preset], behavior);
 
   assert.equal(result, 'spawned');
   game.slots.items[1].motion.framesLeft = MotionFrames.Continuous;
   const releases = [];
-  const services = game.actionFrames.createServices({
+  const services = game.playfield.createServices({
     redrawLives() {
       assert.fail('Effect changed lives');
     },
@@ -41,7 +41,7 @@ for (const [behavior, totalFrames] of [
     const after = fixture(behavior);
 
     for (let tick = 0; tick < 40; tick++) {
-      after.game.actionFrames.advanceAnimations(after.services);
+      after.game.playfield.advanceAnimations(after.services);
     }
 
     const actor = after.game.actors.get(1);
@@ -56,31 +56,31 @@ for (const [behavior, totalFrames] of [
 test('native actor instances are discarded when a slot is reused or the pool is reset', () => {
   const { game, services } = fixture();
 
-  game.actionFrames.advanceAnimations(services);
+  game.playfield.advanceAnimations(services);
   const first = game.actors.get(1);
 
   assert.ok(first);
   assert.equal(first.state, game.slots.items[1]);
-  game.spawner.leaveRoom(game.slots.at(1));
+  game.playfield.spawner.leaveRoom(game.slots.at(1));
   game.slots.items[1].role = undefined;
   game.slots.items[1].standing = undefined;
-  game.spawner.spawn(
+  game.playfield.spawner.spawn(
     game.slots.at(1),
     game.cast.spawns[SpawnPreset.SpeechBubble],
     SpawnBehavior.NiceDogBubble,
   );
   assert.notEqual(game.actors.get(1), first);
   assert.equal(isRunning(first), false);
-  game.actionFrames.advanceAnimations(services);
+  game.playfield.advanceAnimations(services);
   assert.notEqual(game.actors.get(1), first);
-  game.spawner.clearSlots();
+  game.playfield.spawner.clearSlots();
   assert.equal(game.actors.get(1), undefined);
 });
 
 test('the ride-in starts a native sequence and session reset disposes it', () => {
   const { game, services } = fixture(SpawnBehavior.Default, SpawnPreset.Motorcyclist);
 
-  game.actionFrames.advanceAnimations(services);
+  game.playfield.advanceAnimations(services);
   const actor = game.actors.get(1);
 
   assert.ok(isRunning(actor));

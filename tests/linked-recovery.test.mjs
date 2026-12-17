@@ -9,7 +9,7 @@ import { ActorBeat } from '../dist/units/actor-engine.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { HoldState } from '../dist/combat/hold.js';
-import { Interruption } from '../dist/units/slots.js';
+import { Interruption } from '../dist/units/state.js';
 
 /**
  * A mafioso struck by `impact`, linked to the player, with its reaction installed; calls are recorded.

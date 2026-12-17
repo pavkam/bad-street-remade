@@ -1,7 +1,7 @@
 import { basketball } from '../projectiles/basketball.js';
 import { ActorKind } from '../kinds.js';
 import { ActorSize } from '../actor-size.js';
-import { Interruption } from '../slots.js';
+import { Interruption } from '../state.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
 import { ActorSignal } from '../../combat/signal.js';
 import { Impact } from '../../combat/impact.js';

@@ -18,8 +18,7 @@ function encounterOf(play, camera) {
   };
   const game = {
     camera,
-    slots: { lowestFreeWithRoom: () => ({ role: ActorKind.Player }) },
-    spawner: { spawn: () => 'started' },
+    playfield: { enter: () => 'spawned' },
     session: { active: { checkpoint: 0 } },
     spawns: { [ActorKind.Player]: { role: ActorKind.Player } },
   };

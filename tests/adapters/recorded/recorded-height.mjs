@@ -1,5 +1,5 @@
 import { SIZE_MEASURES } from '../../../dist/units/actor-size.js';
-import { ActorSpawner } from '../../../dist/units/spawner.js';
+import { ActorSpawner } from '../../../dist/streets/playfield/spawner.js';
 import { Geometry } from '../../../dist/units/geometry.js';
 
 // The original kept a height frame for every entity: three frames for each two rows the entity's row

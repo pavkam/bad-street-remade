@@ -155,7 +155,7 @@ export class StagePlay {
 
   /** Reset the slots, attack progress and spawn stream; returns the stage's street. */
   private resetStageState(): Street {
-    this.game.spawner.clearSlots();
+    this.game.playfield.clear();
     this.game.stage.startActiveStreet();
 
     return this.game.street;
@@ -167,7 +167,7 @@ export class StagePlay {
     const entryColumn = this.game.stage.enterStreet(street);
 
     this.game.stage.advanceEncounters();
-    this.advanceActors();
+    this.game.playfield.act();
     const firstPlayableColumn = this.game.camera.beginPrefill(entryColumn);
 
     do {
@@ -291,10 +291,7 @@ export class StagePlay {
 
   /** A stage is over: its flying pieces stop, the street's edge holds, the clock shows lit. */
   private resetStageScreen(): void {
-    for (const slot of this.game.slots.allSlots()) {
-      slot.motion.framesLeft = 0;
-    }
-
+    this.game.playfield.stopGliding();
     this.game.response.clear();
     this.game.response.holdStreetEdge();
     this.game.hud.clock.resetFlash();
@@ -340,20 +337,10 @@ export class StagePlay {
     }
   }
 
-  /**
-   * The actions run and the poses they chose are shown. The actors have moved with that: until a
-   * picture has them, a step an action asked for is still theirs to take.
-   */
-  private advanceActors(): void {
-    this.game.actionFrames.advanceAnimations(this.game.actorServices);
-    this.game.slots.showSelectedPoses();
-    this.game.slots.actorsMovedSincePicture = true;
-  }
-
   /** After a frame is shown: the actors advance and choose their next actions. */
   private prepareNextFrame(): void {
-    this.advanceActors();
-    this.game.actors.prepareActions();
+    this.game.playfield.act();
+    this.game.playfield.chooseActions();
   }
 
   /** Show the stage-complete banner and the time bonus; 'to-menu' when a key skips the wait. */
