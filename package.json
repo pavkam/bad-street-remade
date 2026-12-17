@@ -6,7 +6,7 @@
   "exports": {
     "./*": "./dist/*"
   },
-  "description": "A faithful TypeScript translation of the original BADSTR DOS executable",
+  "description": "Bad Street Brawler, rebuilt in TypeScript for the browser",
   "scripts": {
     "start": "npm run build && node tools/build/serve.mjs",
     "build": "node tools/build/build.mjs",
@@ -21,12 +21,7 @@
     "check:rules": "npm run build && node tools/gates/test-files.mjs \"tests/gameplay-rules-*.test.mjs\"",
     "check:tools": "npm run build && node tools/gates/test-files.mjs \"tests/tools/*.test.mjs\"",
     "test:e2e:browser": "npm run build && playwright test --config tests/browser-e2e/playwright.config.mjs",
-    "test:original": "node tools/gates/verify-reference.mjs --original-only",
-    "verify": "node tools/gates/verify.mjs",
-    "verify:candidate": "node tools/gates/verify-candidate.mjs",
-    "verify:reference": "node tools/gates/verify-reference.mjs",
-    "verify:archive": "node tools/gates/verify-archive.mjs",
-    "prepare:archive": "node tools/gates/prepare-archive.mjs"
+    "verify": "node tools/gates/verify.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { compared, drawsOf } from './replays/frame-record.mjs';
+import { baselineOf, compared, drawsOf } from './replays/frame-record.mjs';
 import { twoPlayerCases } from './replays/two-player-cases.mjs';
 import { replayTwoPlayers } from './replays/two-players.mjs';
-import { RECORDED_HALF } from './graphics.mjs';
 
 // The original's recording of each case (node tools/reference/record-frames.mjs <archive> two-players) holds, from
 // the first render of the game, digests of 32 renders and the screens that stay (cards, game over):
@@ -16,9 +15,9 @@ const fixture = JSON.parse(
 
 for (const spec of twoPlayerCases) {
   test(`two players ${spec.id} is the original's`, async () => {
-    const original = fixture[`${spec.id}/${RECORDED_HALF}`];
+    const original = fixture[spec.id];
     const played = await replayTwoPlayers(spec, drawsOf(original.random));
 
-    assert.deepEqual(compared(played), compared(original));
+    assert.deepEqual(compared(played), baselineOf(original));
   });
 }
