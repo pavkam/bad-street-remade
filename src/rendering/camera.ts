@@ -1,4 +1,5 @@
-import { PAGE_WIDTH, STREET_COLUMN_UNITS } from '../streets/coordinates.js';
+import { Screen } from './screen.js';
+import { PAGE_WIDTH } from '../actors/world.js';
 import type { ScrollGate } from '../streets/street.js';
 
 /** How far a shake moves the layers that shake: this many lines down. */
@@ -60,10 +61,10 @@ export class Camera {
 
   /** Passive scenery crops on whole columns. Partial steps still move the actors and their clipping phase. */
   get viewportLeftUnits(): number {
-    return (this.worldColumn - PREFILL_COLUMNS) * STREET_COLUMN_UNITS;
+    return (this.worldColumn - PREFILL_COLUMNS) * Screen.STREET_COLUMN_UNITS;
   }
 
-  resetViewport(phaseUnits = STREET_COLUMN_UNITS - 1): void {
+  resetViewport(phaseUnits = Screen.STREET_COLUMN_UNITS - 1): void {
     this.worldColumn = 0;
     this.stepUnits = 0;
     this.phaseUnits = phaseUnits;
@@ -77,7 +78,7 @@ export class Camera {
 
   beginPrefill(entryColumn: number): number {
     this.worldColumn = entryColumn;
-    this.stepUnits = STREET_COLUMN_UNITS;
+    this.stepUnits = Screen.STREET_COLUMN_UNITS;
 
     return entryColumn + PREFILL_COLUMNS;
   }
@@ -110,7 +111,8 @@ export class Camera {
 
     // A camera that follows alternates a full column and rest, whether it walks or runs (the game's
     // step is always nothing or one column).
-    this.stepUnits = this.follow !== Follow.Still && this.stepUnits === 0 ? STREET_COLUMN_UNITS : 0;
+    this.stepUnits =
+      this.follow !== Follow.Still && this.stepUnits === 0 ? Screen.STREET_COLUMN_UNITS : 0;
   }
 
   advance(gate: ScrollGate): number {
@@ -123,7 +125,7 @@ export class Camera {
     const nextPhase = this.phaseUnits - distance;
     const crossedColumn = nextPhase < 0;
 
-    this.phaseUnits = crossedColumn ? nextPhase + STREET_COLUMN_UNITS : nextPhase;
+    this.phaseUnits = crossedColumn ? nextPhase + Screen.STREET_COLUMN_UNITS : nextPhase;
 
     if (crossedColumn) {
       this.worldColumn++;

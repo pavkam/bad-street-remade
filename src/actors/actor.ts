@@ -1,3 +1,4 @@
+import { Screen } from '../rendering/screen.js';
 import { requiredNamed } from '../utils.js';
 import { ActorSize, isSize } from './actor-size.js';
 import type { RoomRequest } from '../streets/street-room.js';
@@ -5,13 +6,7 @@ import type { InteractionId } from './interactions.js';
 import type { ActorSheets } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { Pose, PoseRef } from './shared/pose-sheet.js';
-import {
-  toFractions,
-  UNITS_PER_COLUMN,
-  worldCoordinate,
-  wrapPage,
-  wrapStep,
-} from '../streets/coordinates.js';
+import { toFractions, worldCoordinate, wrapPage, wrapStep } from './world.js';
 import { ActionLock, heldWidth, HoldState, Interruption, partnerOf, type Slot } from './slots.js';
 import { ButtonSet } from './controls.js';
 import {
@@ -66,7 +61,7 @@ const DRAW_VALUES_PER_PERCENT = 2;
  * when facing right and as many behind when facing left: 33 scene columns, which are 66 world units.
  */
 const PARTNER_BEARING_COLUMNS = 33;
-const PARTNER_BEARING_UNITS = PARTNER_BEARING_COLUMNS * UNITS_PER_COLUMN;
+const PARTNER_BEARING_UNITS = PARTNER_BEARING_COLUMNS * Screen.SCENE_COLUMN_UNITS;
 
 /** An actor with no health left (zero or below) has no stamina. */
 export function isDepleted(health: number): boolean {

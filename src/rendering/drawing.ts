@@ -2,7 +2,6 @@
  * What can be drawn into a picture: one colour, a sprite and another picture as it is (text is the Font's).
  */
 import { requiredAt } from '../utils.js';
-import { UNITS_PER_COLUMN } from '../streets/coordinates.js';
 
 /** The colours the game paints itself, as 0xRRGGBB; pictures bring their own. */
 export const SCREEN_COLOURS = {
@@ -100,25 +99,8 @@ export function bitmapOf(
   return { width, height, pixels };
 }
 
-/** A text cell (one glyph of the font) is this many pixels wide and high. */
-export const GLYPH_SIZE = 8;
-
-/** The screen holds this many text cells: the game's picture is as large as they are. */
-export const TEXT_GRID = { columns: 40, rows: 25 } as const;
-
-/** The size of the game's picture. The page shows it larger (see `fitViewport` in renderer.ts). */
-export const PICTURE_SIZE = {
-  width: TEXT_GRID.columns * GLYPH_SIZE,
-  height: TEXT_GRID.rows * GLYPH_SIZE,
-} as const;
-
 /** A pixel of a sprite is this many pixels of the picture wide. */
 const SPRITE_PIXEL_WIDTH = 2;
-
-/** The picture's pixels across the given world units: the one factor from the world to the picture. */
-export function unitsToPicture(units: number): number {
-  return (units * SPRITE_PIXEL_WIDTH) / UNITS_PER_COLUMN;
-}
 
 /** The colour a new picture starts as. */
 const BLACK = 0x000000;

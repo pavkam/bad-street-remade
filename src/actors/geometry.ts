@@ -2,7 +2,7 @@ import type { Impact } from './action.js';
 import { ActorSize, SIZE_MEASURES, type Standing } from './actor-size.js';
 import { Facing } from './facing.js';
 import { FLOOR_ROW, HIT_SEAM_X } from './landmarks.js';
-import { worldCoordinate, wrapPage } from '../streets/coordinates.js';
+import { worldCoordinate, wrapPage } from './world.js';
 
 import type { InteractionDefinition } from './interactions.js';
 import type { Pose, PoseGeometry } from './shared/pose-sheet.js';
@@ -18,7 +18,7 @@ import { heldStanding, Interruption, type Slot, type Slots } from './slots.js';
  * Interaction extents: `projectedX` is the actor's origin. Interaction tests add a margin, and
  * every sum wraps at the world's 512 units (see `horizontalExtent`).
  *
- * Rows and heights (see coordinates.ts): `y` is a row, counted downward from the top of the
+ * Rows and heights (see world.ts): `y` is a row, counted downward from the top of the
  * page. Pose `floor` and `ceiling` and an interaction's `height` are heights, counted upward from
  * an actor's ground row, in the same rows.
  */

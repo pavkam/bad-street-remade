@@ -14,7 +14,7 @@ import {
   upperHitReaction,
 } from './combat/knockback.js';
 import type { ShiftedFrame } from './shared/frames.js';
-import { PAGE_WIDTH, wrapPage, wrapStep } from '../streets/coordinates.js';
+import { PAGE_WIDTH, wrapPage, wrapStep } from './world.js';
 import {
   type ActionPolicy,
   type ActionSelection,

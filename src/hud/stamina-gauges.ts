@@ -1,8 +1,8 @@
 // The stamina gauges under the clock: the player's, and the opponent's with the word ENEMY, which
 // follows the last fighter struck or, failing one, looks for one every few updates.
+import { Screen, type TextPlace } from '../rendering/screen.js';
 import { ActorSize, isSize } from '../actors/actor-size.js';
 import type { Slot, Slots } from '../actors/slots.js';
-import { along, type TextPlace } from '../rendering/font.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import { GAUGE_COLUMN, labelBeforeGauge, LIVES_ROW, SCORE_ROW } from './layout.js';
 import type { PanelPainter } from './panel-painter.js';
@@ -133,8 +133,11 @@ function gauge(painter: PanelPainter, first: TextPlace, stamina: number | undefi
   }
 
   for (let segment = 0; segment < STAMINA_SEGMENTS; segment++) {
-    painter.bar(along(first, segment), segment < stamina ? 'stamina-filled' : 'stamina-depleted');
+    painter.bar(
+      Screen.along(first, segment),
+      segment < stamina ? 'stamina-filled' : 'stamina-depleted',
+    );
   }
 
-  painter.bar(along(first, STAMINA_SEGMENTS), 'stamina-end');
+  painter.bar(Screen.along(first, STAMINA_SEGMENTS), 'stamina-end');
 }

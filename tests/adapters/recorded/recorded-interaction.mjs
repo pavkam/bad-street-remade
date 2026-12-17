@@ -7,7 +7,7 @@
 import { Actor } from '../../../dist/actors/actor.js';
 import { Geometry } from '../../../dist/actors/geometry.js';
 import { Facing } from '../../../dist/actors/facing.js';
-import { worldCoordinate } from '../../../dist/streets/coordinates.js';
+import { worldCoordinate } from '../../../dist/actors/world.js';
 import { recordedInteraction } from './projected.mjs';
 
 const COMPARISON_ORIGIN = 390;

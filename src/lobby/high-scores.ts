@@ -1,6 +1,7 @@
+import { Screen } from '../rendering/screen.js';
 import { LEAVE_KEY } from '../keyboard.js';
 import { isTypedNameCharacter, line, type ScreenLine, textWidth } from '../rendering/font.js';
-import { SCREEN_COLOURS, TEXT_GRID } from '../rendering/drawing.js';
+import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import { PlayerState } from '../player-state.js';
 import { requiredAt } from '../utils.js';
 import type { BadstrGame, FlowStep } from '../game.js';
@@ -95,7 +96,7 @@ const TITLE_ROWS_ABOVE_TABLE = 3;
  */
 export const highScoreHeadings = [
   line(
-    Math.floor((TEXT_GRID.columns - textWidth('THE TOP TEN')) / 2),
+    Math.floor((Screen.TEXT_GRID.columns - textWidth('THE TOP TEN')) / 2),
     highScoreTable.firstRow - TITLE_ROWS_ABOVE_TABLE,
     'THE TOP TEN',
   ),

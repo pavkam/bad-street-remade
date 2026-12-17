@@ -1,3 +1,4 @@
+import { Screen } from '../../../dist/rendering/screen.js';
 import { deviceNamed, setRecordedDevice } from '../../adapters/recorded/recorded-menu.mjs';
 // Serves ui-residue.json and screen-text.json: the menu, HUD and card tiles as the original wrote them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
@@ -21,7 +22,6 @@ import {
   progressOf,
 } from '../../adapters/session-probe.mjs';
 import { GameComponents } from '../../../dist/game.js';
-import { TEXT_GRID } from '../../../dist/rendering/drawing.js';
 import { highScoreTable, NAME_ENTRY_IDLE_POLLS } from '../../../dist/lobby/high-scores.js';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
 
@@ -188,7 +188,8 @@ async function highScores() {
           entryScoreOf({ score }),
           nameTilesOf(letters),
         ]),
-        (highScoreTable.firstRow + (entry?.rank ?? highScoreTable.ranks)) * TEXT_GRID.columns +
+        (highScoreTable.firstRow + (entry?.rank ?? highScoreTable.ranks)) *
+          Screen.TEXT_GRID.columns +
           highScoreTable.rankColumn,
         entryTimeoutOf(entry),
         entry?.letters ?? 0,

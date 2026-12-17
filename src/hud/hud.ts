@@ -6,15 +6,12 @@ import type { Slots } from '../actors/slots.js';
 import type { HighScoreTable } from '../lobby/high-scores.js';
 import { type Bitmap, fillLines, SCREEN_COLOURS } from '../rendering/drawing.js';
 import type { Font } from '../rendering/font.js';
-import type { Layer } from '../rendering/screen.js';
+import { type Layer, Screen } from '../rendering/screen.js';
 import { HudClock } from './clock.js';
-import { PANEL_HEIGHT } from './layout.js';
 import { Leader } from './leader.js';
 import { PanelPainter } from './panel-painter.js';
 import { PANEL_NAMES, PlayerPanel } from './player-panel.js';
 import { StaminaGauges } from './stamina-gauges.js';
-
-export { PANEL_HEIGHT } from './layout.js';
 
 /** What the HUD needs of the game: the players, the slots and the high scores. */
 interface HudContext {
@@ -167,7 +164,7 @@ export class Hud implements Layer {
   draw(picture: Bitmap): void {
     const painter = new PanelPainter(picture, this.font, this.pictures);
 
-    fillLines(picture, 0, PANEL_HEIGHT, SCREEN_COLOURS.ground);
+    fillLines(picture, 0, Screen.PANEL_HEIGHT, SCREEN_COLOURS.ground);
 
     for (const name of PANEL_NAMES) {
       this.panels[name].drawReadouts(

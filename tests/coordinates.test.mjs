@@ -1,13 +1,7 @@
+import { Screen } from '../dist/rendering/screen.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  PAGE_WIDTH,
-  STREET_COLUMN_UNITS,
-  WORLD_WIDTH,
-  worldCoordinate,
-  wrapPage,
-} from '../dist/streets/coordinates.js';
-import { PICTURE_SIZE, unitsToPicture } from '../dist/rendering/drawing.js';
+import { PAGE_WIDTH, WORLD_WIDTH, worldCoordinate, wrapPage } from '../dist/actors/world.js';
 import { PREFILL_COLUMNS } from '../dist/rendering/camera.js';
 
 // The one bridge from world to picture: spaces, wraps, and the sprite anchor.
@@ -18,5 +12,5 @@ test('page and world coordinates wrap, also below zero', () => {
 });
 
 test('the street is prefilled a picture wide', () => {
-  assert.equal(unitsToPicture(PREFILL_COLUMNS * STREET_COLUMN_UNITS), PICTURE_SIZE.width);
+  assert.equal(Screen.toScreen(PREFILL_COLUMNS * Screen.STREET_COLUMN_UNITS), Screen.SIZE.width);
 });

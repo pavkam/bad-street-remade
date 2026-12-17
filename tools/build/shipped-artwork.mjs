@@ -89,12 +89,12 @@ function titlePicture(picture, file, size) {
  */
 export async function shippedArtwork(root, spriteFiles) {
   const load = (path) => import(pathToFileURL(join(root, 'dist', path)).href);
-  const [font, { GLYPH_SIZE, PICTURE_SIZE }, { hudPictureNames }] = await Promise.all([
+  const [font, { Screen }, { hudPictureNames }] = await Promise.all([
     load('rendering/font.js'),
-    load('rendering/drawing.js'),
+    load('rendering/screen.js'),
     load('hud/panel-painter.js'),
   ]);
-  const monochromeWidth = PICTURE_SIZE.width * 2;
+  const monochromeWidth = Screen.SIZE.width * 2;
   const read = async (file) => new Uint8Array(await readFile(join(root, file)));
   const named = [...new Set(spriteFiles)].sort();
   const actual = await bitmapNames(join(root, SPRITE_FOLDER));
@@ -128,7 +128,7 @@ export async function shippedArtwork(root, spriteFiles) {
   const glyphs = fontGlyphs(
     fontSheet,
     font,
-    GLYPH_SIZE,
+    Screen.CELL,
     // A glyph's number 0 is the cell around the character: a hole, which the text's ink fills.
   ).map((glyph) => packer.add({ ...glyph, colours: fontSheet.palette, transparent: 0 }));
   const sprites = {};
@@ -151,10 +151,10 @@ export async function shippedArtwork(root, spriteFiles) {
 
   const splash = decodeIndexedPng(await read(SPLASH_FILE), SPLASH_FILE);
 
-  if (splash.width !== monochromeWidth || splash.height !== PICTURE_SIZE.height) {
+  if (splash.width !== monochromeWidth || splash.height !== Screen.SIZE.height) {
     throw new PictureError(
       SPLASH_FILE,
-      `The publisher splash must be ${String(monochromeWidth)} x ${String(PICTURE_SIZE.height)}`,
+      `The publisher splash must be ${String(monochromeWidth)} x ${String(Screen.SIZE.height)}`,
     );
   }
 
@@ -163,8 +163,8 @@ export async function shippedArtwork(root, spriteFiles) {
   }
 
   const titleFile = titlePicture(decodeIndexedPng(await read(TITLE_FILE), TITLE_FILE), TITLE_FILE, {
-    width: PICTURE_SIZE.width,
-    height: PICTURE_SIZE.height,
+    width: Screen.SIZE.width,
+    height: Screen.SIZE.height,
   });
   const title = packer.add({ ...titleFile, colours: titleFile.palette });
 

@@ -1,7 +1,8 @@
+import { Screen } from '../rendering/screen.js';
 import type { BadstrGame } from '../game.js';
 import type { SessionMode } from '../game-session.js';
-import { centred, line, type ScreenLine, textWidth } from '../rendering/font.js';
-import { SCREEN_COLOURS, TEXT_GRID } from '../rendering/drawing.js';
+import { line, type ScreenLine, textWidth } from '../rendering/font.js';
+import { SCREEN_COLOURS } from '../rendering/drawing.js';
 
 /** After this many frames without a key the demo starts. */
 export const IDLE_FRAMES_BEFORE_DEMO = 160;
@@ -52,11 +53,11 @@ function credits(
   });
 }
 
-/** The footer fills the bottom rows, each centred. */
+/** The footer fills the bottom rows, each Screen.centred. */
 function footer(...texts: string[]): ScreenLine[] {
-  const firstRow = TEXT_GRID.rows - texts.length;
+  const firstRow = Screen.TEXT_GRID.rows - texts.length;
 
-  return texts.map((text, index) => line(centred(textWidth(text)), firstRow + index, text));
+  return texts.map((text, index) => line(Screen.centred(textWidth(text)), firstRow + index, text));
 }
 
 /** Where the menu's title starts: one cell left of centre, authored by column. */

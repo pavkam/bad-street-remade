@@ -1,5 +1,6 @@
 // The picture onto the page: its colours as the canvas's bytes, and the canvas sized to the window.
-import { type Bitmap, PICTURE_SIZE } from './drawing.js';
+import { Screen } from './screen.js';
+import type { Bitmap } from './drawing.js';
 
 const RGBA_CHANNELS = 4;
 /** A pixel is shown this much taller than wide: the picture fills 4:3, as on the DOS display. */
@@ -45,15 +46,15 @@ interface ViewportFit {
  */
 export function fitViewport(area: Area, devicePixelRatio: number): ViewportFit {
   const ratio = devicePixelRatio > 0 ? devicePixelRatio : 1;
-  const naturalHeight = PICTURE_SIZE.height * PIXEL_ASPECT;
+  const naturalHeight = Screen.SIZE.height * PIXEL_ASPECT;
   const scale = Math.max(
     0,
-    Math.min((area.width * ratio) / PICTURE_SIZE.width, (area.height * ratio) / naturalHeight),
+    Math.min((area.width * ratio) / Screen.SIZE.width, (area.height * ratio) / naturalHeight),
   );
 
   return {
-    width: Math.round(PICTURE_SIZE.width * scale) / ratio,
-    height: Math.round(PICTURE_SIZE.height * scale * PIXEL_ASPECT) / ratio,
+    width: Math.round(Screen.SIZE.width * scale) / ratio,
+    height: Math.round(Screen.SIZE.height * scale * PIXEL_ASPECT) / ratio,
   };
 }
 
