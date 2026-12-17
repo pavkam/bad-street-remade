@@ -1,8 +1,7 @@
 import { worldCoordinate, wrapPage } from '../units/world.js';
 import { HIT_SEAM_X } from '../streets/landmarks.js';
 import { Interruption, type Slot } from '../units/state.js';
-import type { Slots } from '../streets/playfield/slots.js';
-import type { Combatant } from './index.js';
+import type { Combatant, Standings } from './index.js';
 import { geometryOf } from '../units/geometry.js';
 import { Facing } from '../units/facing.js';
 import type { InteractionDefinition } from './hits.js';
@@ -60,7 +59,7 @@ function horizontalExtent(
 /** Whom a hit reaches: how far each one goes, where each unit can be hit, and which of them takes the blow. */
 export class Reach {
   constructor(
-    private readonly slots: Slots,
+    private readonly slots: Standings,
     /** The unit that stands in a slot. */
     private readonly unitIn: (slot: Slot) => Pick<Combatant, 'reactsToImpact'>,
   ) {}

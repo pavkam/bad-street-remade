@@ -76,6 +76,12 @@ export interface Combatant {
   becomePartnerOf(other: Slot): void;
 }
 
+/** Who stands in the street, from the highest place down, and the player among them. */
+export interface Standings {
+  readonly player: Slot;
+  inUse(): Iterable<Slot>;
+}
+
 /** Who pays for a blow: the one it struck, whose stamina it takes and for whom the player scores. */
 export interface Payer {
   loseStamina(damage: number): void;

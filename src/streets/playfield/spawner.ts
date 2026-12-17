@@ -1,13 +1,15 @@
 import { timeoutSteps, type UnitSpawn } from '../entry.js';
 import { SpawnBehavior } from '../../units/action.js';
+import type { RoomKeeper, SpawnResult } from '../../units/index.js';
 import {
   isSize,
+  type RoomRequest,
   SIZE_MEASURES,
   type Standing,
   UnitSize,
   type WhenDenied,
 } from '../../units/unit-size.js';
-import { bubbleGivesWayTo, type RoomRequest, StreetRoom } from './room.js';
+import { bubbleGivesWayTo, StreetRoom } from './room.js';
 import { BoundaryMode, headingOf, UnitDirection } from '../../units/facing.js';
 import { ActionLock, type Slot } from '../../units/state.js';
 import { PLAYER_SLOT, type Slots } from './slots.js';
@@ -27,15 +29,8 @@ interface RoomOutcome {
   readonly whenDenied: WhenDenied;
 }
 
-/**
- * What a spawn did: 'spawned' a unit; 'dropped' the request (its size is one that is dropped when
- * there is no room: the street's script goes on); or must 'retry'
- * (there is no room yet and the size waits for it: the script waits).
- */
-export type SpawnResult = 'spawned' | 'dropped' | 'retry';
-
 /** Lets a unit enter the street: it gives the unit its size and place in the street's room, spawns it into a free slot and releases it. */
-export class UnitSpawner {
+export class UnitSpawner implements RoomKeeper {
   /** Who holds what in the street: the room reads the units' standings. */
   readonly room = new StreetRoom(() => this.slots.items);
 

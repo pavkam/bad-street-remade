@@ -1,18 +1,13 @@
 import {
   type Place,
   PLACES,
+  type RoomRequest,
   SIZE_MEASURES,
   type Standing,
   standingOf,
   type UnitSize,
 } from '../../units/unit-size.js';
 import type { Slot } from '../../units/state.js';
-
-/** A request for room: a size, and the place to try first (the first place unless a unit goes back to its own). */
-export interface RoomRequest {
-  readonly size: UnitSize;
-  readonly prefer?: Place | undefined;
-}
 
 /** Who stands where: all the room needs of a unit. */
 interface Holder {

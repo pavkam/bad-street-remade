@@ -2,7 +2,7 @@ import type { UnitContext } from './index.js';
 import type { Strike } from '../combat/index.js';
 import { Screen } from '../rendering/screen.js';
 import { requiredNamed } from '../utils.js';
-import type { RoomRequest } from '../streets/playfield/room.js';
+import type { RoomRequest } from './unit-size.js';
 import type { UnitSheets } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { Pose, PoseRef } from './shared/pose-sheet.js';
