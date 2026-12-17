@@ -10,7 +10,7 @@
  * | rule grid     |     2 | what positions are cut down to before a rule compares them            |
  * | scene column  |     2 | what the picture is drawn in (`UNITS_PER_COLUMN`)                     |
  * | street column |     8 | what the camera scrolls the scenery by and street landmarks count     |
- * |               |       | (`STREET_COLUMN_UNITS`; a panorama manifest's `columnWidth`)          |
+ * |               |       | (`STREET_COLUMN_UNITS`)          |
  * | page          |   256 | half the world: positions and rows measured on it wrap (`wrapPage`)  |
  * | world         |   512 | two pages: `x` wraps here (`worldCoordinate`)                         |
  *

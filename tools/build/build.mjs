@@ -68,7 +68,7 @@ const { spriteFiles } = await import('../../dist/actors/families.js');
 
 await mkdir(new URL('../../dist/audio', import.meta.url), { recursive: true });
 await generateScore();
-await writeModule(GENERATED.streetLengths, streetLengths());
+await writeModule(GENERATED.streetLengths, await streetLengths());
 
 // The page: the generated modules replace the typed stubs the sources import.
 await bundlePage({ entry: 'src/game.ts', outfile: 'dist/browser-bundle.js', spriteFiles });
