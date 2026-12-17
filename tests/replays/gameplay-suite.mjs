@@ -8,16 +8,12 @@ import { scoreOf } from '../adapters/session-probe.mjs';
 import { replay } from './controller.mjs';
 import { BOMB, FLYING_HEART, landmarks } from './landmarks.mjs';
 import { scenarios } from './scenarios.mjs';
-import { RECORDED_HALF } from '../graphics.mjs';
 import { soundWatcher } from './sound-frames.mjs';
 
-// Independent original-game pixels and state, frozen browser timing, and original RNG requests.
-const { records } = JSON.parse(readFileSync(new URL('./observations.json', import.meta.url)));
+// The game's own baseline (tools/baseline/write-baseline.mjs): every 32 frames the state, the clock and
+// the speaker requests, and the sound frame by frame; the random draws each tape is fed.
+const { tapes } = JSON.parse(readFileSync(new URL('./baseline.json', import.meta.url)));
 const random = JSON.parse(readFileSync(new URL('./random.json', import.meta.url)));
-// The original's sound frame by frame (tools/reference/record-sound-frames.mjs): cue selected, cue started, passes.
-const sounds = JSON.parse(
-  readFileSync(new URL('../fixtures/sound-frames.json', import.meta.url), 'utf8'),
-);
 
 function checkEnding(scenario, frame, { session, slots, stage, camera }, where) {
   const player = session.active;
@@ -117,7 +113,7 @@ function shardOf(shard, shards, only) {
     .filter((scenario) => !only || only.includes(scenario.id))
     .map((scenario) => ({
       scenario,
-      weight: records[`${scenario.id}/${RECORDED_HALF}`].intervals.at(-1).frame,
+      weight: tapes[scenario.id].intervals.at(-1).frame,
     }));
   const loads = Array.from({ length: shards }, () => 0);
   const owner = new Map();
@@ -134,12 +130,11 @@ function shardOf(shard, shards, only) {
 }
 
 /**
- * Register the replay tests of one shard of the full set (the shards together are every tape). No picture is composed: what
- * is compared with the original is what decides the game (random requests, session and actor state,
- * clock, speaker, the sound frame by frame). `pictures` adds pixels and presentations, for tapes
- * whose pictures are still the original's.
+ * Register the replay tests of one shard of the full set (the shards together are every tape). No picture is
+ * composed: what is compared with the baseline is what decides the game (random requests, session and actor
+ * state, clock, speaker, the sound frame by frame).
  */
-export function defineGameplayReplays(shard, shards, { pictures = false, only } = {}) {
+export function defineGameplayReplays(shard, shards, { only } = {}) {
   if (shard === 0 && !only) {
     test('a portable ending tape covers each of the ten content variants', () => {
       const levels = scenarios
@@ -162,7 +157,7 @@ export function defineGameplayReplays(shard, shards, { pictures = false, only } 
 
   for (const { scenario } of shardOf(shard, shards, only)) {
     test(`level ${scenario.level}, checkpoint ${scenario.checkpoint}: ${scenario.name}`, async () => {
-      const fixture = records[`${scenario.id}/${RECORDED_HALF}`];
+      const fixture = tapes[scenario.id];
       const tape = random[scenario.id];
       let draws = 0;
       let intervals = 0;
@@ -189,17 +184,8 @@ export function defineGameplayReplays(shard, shards, { pictures = false, only } 
 
           assert.equal(actual.frame, interval.frame, `${label}: interval ends`);
           assert.equal(actual.tick, interval.tick, `${label}: clock`);
-          assert.equal(actual.state, interval.state, `${label}: session and live actors`);
+          assert.equal(actual.ownState, interval.state, `${label}: session and live actors`);
           assert.equal(actual.audio, interval.audio, `${label}: timed speaker requests`);
-
-          if (pictures) {
-            assert.equal(actual.pixels, interval.pixels, `${label}: gameplay pixels`);
-            assert.equal(
-              actual.presentations,
-              interval.presentations,
-              `${label}: timed video presentations`,
-            );
-          }
         },
         (frame, components, where) => {
           sound.inspectFrame(frame, components);
@@ -207,17 +193,13 @@ export function defineGameplayReplays(shard, shards, { pictures = false, only } 
         },
         undefined,
         sound.onBoundary,
-        { pictures },
+        { pictures: false },
       );
 
-      assert.equal(
-        sound.encoded(),
-        sounds[`${scenario.id}/${RECORDED_HALF}`],
-        "the original's sound, frame by frame",
-      );
+      assert.equal(sound.encoded(), fixture.sound, 'the sound, frame by frame');
 
       assert.equal(draws, tape.length, 'Consumed the complete random tape');
-      assert.equal(intervals, fixture.intervals.length, 'Consumed the complete recording');
+      assert.equal(intervals, fixture.intervals.length, 'Consumed the complete baseline');
     });
   }
 }

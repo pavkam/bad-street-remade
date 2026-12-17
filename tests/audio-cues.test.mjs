@@ -71,13 +71,14 @@ test('every isolated tone selects the original voice and yields the recorded ori
 test('original half-steps retain pitch, note zero, release and modulation', async (t) => {
   const soundFor = await soundsOf('.');
   const names = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-  // A channel keeps no note name; the recording does, so the name is taken from the beat it begins.
+  // A channel keeps no note name; the recording does, so the name is taken from the beat it begins. It is kept
+  // by the channel's wave, which the recorded sound hands on from one effect to the next, as it does the note.
   const notes = new WeakMap();
   const Channel = Object.getPrototypeOf(new Game().audio.music[0]);
   const { begin } = Channel;
 
   t.mock.method(Channel, 'begin', function (beat) {
-    notes.set(this, beat.pitch ?? 'hold');
+    notes.set(this.wave, beat.pitch ?? 'hold');
     begin.call(this, beat);
   });
 
@@ -99,7 +100,7 @@ test('original half-steps retain pitch, note zero, release and modulation', asyn
 
     assert.deepEqual(
       [
-        notes.get(channel) ?? 'hold',
+        notes.get(channel.wave) ?? 'hold',
         channel.note,
         channel.pitch,
         channel.struck,
