@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
 import { Game } from '../../dist/game.js';
+import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
+import { pendingKeys } from '../adapters/engine-views.mjs';
 import { gameKey } from './frame-keys.mjs';
 import { replayClock } from './clock.mjs';
 import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
@@ -46,6 +48,7 @@ export async function replayFrames(kase, random) {
         return value;
       },
       clock,
+      keyboard: new BrowserKeyboard(),
       speaker: { playTone() {}, playNoise() {}, silence() {} },
       async waitMilliseconds() {},
       async yieldInput() {
@@ -104,7 +107,7 @@ export async function replayFrames(kase, random) {
         }
 
         // As the original's recorder does: a key already waiting in the buffer is read first.
-        if (kase.pollKeys && name === kase.pollKeys.boundary && keyboard.queued.length === 0) {
+        if (kase.pollKeys && name === kase.pollKeys.boundary && pendingKeys(keyboard) === 0) {
           const key = kase.pollKeys.keys[polls++];
 
           if (key) {

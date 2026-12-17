@@ -201,9 +201,12 @@ function rowOf(entity) {
   return fields.join(',');
 }
 
+/** The buttons of a build from 2026-12-17 on are a Set of their names; before, its ButtonSet made one of them. */
+const BUTTONS_AS_SET = { ButtonSet: { of: (...names) => new Set(names) } };
+
 /**
- * The buttons a build reads for a held byte (up 1, down 2, left 4, right 8, attack 16): a ButtonSet
- * in a build that has the class, the byte itself in one from before it.
+ * The buttons a build reads for a held byte (up 1, down 2, left 4, right 8, attack 16): a set of their
+ * names, or the byte itself in a build from before the sets.
  */
 function heldButtonsOf({ ButtonSet }) {
   if (ButtonSet === undefined) {
@@ -216,15 +219,19 @@ function heldButtonsOf({ ButtonSet }) {
 }
 
 /**
- * The buttons a stage finds held at each poll. The input object holds them; an older build asked a
- * control source among the actors' services.
+ * The buttons a stage finds held at each poll. The game reads them from its keyboard; a build from before
+ * 2026-12-17 holds them on its input object, and an older one asked a control source among the actors' services.
  */
 function holdButtons({ game, services }, read) {
   if (services.controls) {
     services.controls.readHeldButtons = read;
   }
 
-  Object.defineProperty(game.input, 'heldButtons', { configurable: true, get: read });
+  if (game.input === undefined) {
+    game.keyboard = { heldButtons: read, nextKey: () => undefined };
+  } else {
+    Object.defineProperty(game.input, 'heldButtons', { configurable: true, get: read });
+  }
 }
 
 /**
@@ -345,7 +352,9 @@ async function load(directory) {
     ),
     unitModule(root, 'facing.js').catch(() => here('dist/entities/motion-rules.js')),
     // A build from before the buttons had a module has no set: it is handed the byte.
-    unitModule(root, 'controls.js')
+    here('dist/keyboard/index.js')
+      .then(() => BUTTONS_AS_SET)
+      .catch(() => unitModule(root, 'controls.js'))
       .catch(() => here('dist/keyboard.js'))
       .catch(() => here('dist/input/input.js'))
       .catch(() => here('dist/input/control-button.js'))

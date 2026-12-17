@@ -1,4 +1,3 @@
-import { ButtonSet } from '../dist/units/controls.js';
 import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -219,9 +218,9 @@ test('sessions own input, native audio and timers, then release everything befor
 
     h.elements.canvas.dispatchEvent(down);
     assert.equal(down.defaultPrevented, true);
-    assert.equal(active.input.heldButtons.left, true);
+    assert.equal(active.keyboard.heldButtons().has('left'), true);
     h.window.dispatchEvent(new Event('blur'));
-    assert.equal(active.input.heldButtons.left, false);
+    assert.equal(active.keyboard.heldButtons().has('left'), false);
     assert.equal(active.pollKey(), 'ArrowLeft');
     end();
     await session;
@@ -336,8 +335,6 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
     return event.defaultPrevented;
   }
 
-  // run() is paused above; use the idle controls it sets at startup.
-  active.input.heldButtons = ButtonSet.none;
   const buttons = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Numpad5: 16, Enter: 16 };
 
   const keys = [
@@ -371,10 +368,10 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   for (const code of keys) {
     assert.equal(send('keydown', code, '!'), true, code);
     assert.equal(active.pollKey(), '!', code);
-    assert.equal(maskOf(active.input.heldButtons), buttons[code] ?? 0, code);
+    assert.equal(maskOf(active.keyboard.heldButtons()), buttons[code] ?? 0, code);
     assert.equal(send('keyup', code, '!'), true, code);
     assert.equal(send('keyup', code, '!'), false, 'duplicate keyup');
-    assert.equal(maskOf(active.input.heldButtons), 0, code);
+    assert.equal(maskOf(active.keyboard.heldButtons()), 0, code);
   }
 
   assert.equal(send('keydown', 'NumpadEnter', 'Enter'), false);
@@ -392,7 +389,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   }
 
   assert.equal(active.pollKey(), undefined);
-  assert.equal(maskOf(active.input.heldButtons), 0);
+  assert.equal(maskOf(active.keyboard.heldButtons()), 0);
 
   for (const [code, key, options, expected] of [
     ['KeyQ', 'a', {}, 'A'],
@@ -416,7 +413,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   send('keydown', 'ArrowLeft', 'ArrowLeft');
   send('keydown', 'ArrowDown', 'ArrowDown');
   h.window.dispatchEvent(new Event('blur'));
-  assert.equal(maskOf(active.input.heldButtons), 0);
+  assert.equal(maskOf(active.keyboard.heldButtons()), 0);
   assert.equal(send('keyup', 'ArrowDown', 'ArrowDown'), false);
   assert.equal(active.pollKey(), 'ArrowDown');
   send('keydown', 'KeyX', 'x', { ctrlKey: true });

@@ -1,4 +1,4 @@
-import type { ButtonSet } from '../units/controls.js';
+import type { Button } from '../keyboard/index.js';
 import type { Session, SessionOptions } from './index.js';
 import { Player, type PlayerName, type PlayerStart } from './player.js';
 
@@ -138,7 +138,7 @@ export abstract class BaseSession implements Session {
   }
 
   /** A person plays. */
-  readButtons(): ButtonSet | undefined {
+  readButtons(): ReadonlySet<Button> | undefined {
     return undefined;
   }
 

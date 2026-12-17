@@ -6,8 +6,8 @@ import { TitleMenu } from '../../dist/lobby/menu.js';
 import { BaseSession } from '../../dist/session/session.js';
 import { TwoPlayerSession } from '../../dist/session/two-player-session.js';
 import { StagePlay } from '../../dist/streets/stage-play.js';
-import { GameInput } from '../../dist/keyboard.js';
-import { buttonsOf, maskOf } from './buttons.mjs';
+import { opposing } from '../../dist/units/player/movement.js';
+import { buttonsOf, holdButtons, maskOf } from './buttons.mjs';
 import { packedFromPoints } from './bcd-score.mjs';
 import { hitResponseOf } from './recorded/dos-hit-response.mjs';
 import { completionOfByte } from './stage-completion.mjs';
@@ -421,50 +421,44 @@ export function setProgress(player, progress) {
 
 // The original kept a positive mask and a byte of the last eight fire samples for each player
 // (g_0000_7571/7572 and g_0000_756f/7570, shifted right once per poll). Both copies always held the
-// same values, so the game keeps one mask and whether fire is down; this adapter watches the polls
-// and keeps the byte itself, for the pins that record it, and shows the one set as two players.
-const fireBytes = new WeakMap();
-const { poll } = GameInput.prototype;
+// same values, so the game keeps one set of buttons and no history; this adapter makes the polls and
+// keeps the mask and the byte itself, for the pins that record them, and shows the one set as two players.
+const polls = new WeakMap();
+const lastPollOf = (game) => polls.get(game) ?? { controls: 0, fire: 0 };
 
-GameInput.prototype.poll = function pollAndRecordFire() {
-  const previous = fireByteOf(this);
-
-  poll.call(this);
-  fireBytes.set(this, (previous >> 1) | (this.controls.attack ? 0x80 : 0));
-
-  return this.controls;
-};
-
-export function fireByteOf(input) {
-  return fireBytes.get(input) ?? 0;
-}
+export const fireByteOf = (game) => lastPollOf(game).fire;
 
 /** The two players' controls as the original stored them: the same mask and fire byte twice. */
-export function playerControlsOf(input) {
-  return [0, 1].map(() => ({ controls: maskOf(input.controls), fire: fireByteOf(input) }));
+export function playerControlsOf(game) {
+  const { controls, fire } = lastPollOf(game);
+
+  return [0, 1].map(() => ({ controls, fire }));
 }
 
 /** One poll that finds the buttons of `source`, a control source in the original's stored form. */
-function pollFrom(input, source) {
-  input.heldButtons = source.readHeldButtons(recordedDevice(input));
-  input.poll();
+function pollFrom(game, source) {
+  holdButtons(game, maskOf(source.readHeldButtons(recordedDevice(game))));
+  polls.set(game, {
+    controls: maskOf(game.keyboard.heldButtons()),
+    fire: (fireByteOf(game) >> 1) | (game.readFire() ? 0x80 : 0),
+  });
 }
 
 // Polling used to return both players' history bytes together (a button held by either counts).
-export function readFireHistoryOf(input, source) {
-  pollFrom(input, source);
-  const history = fireByteOf(input);
+export function readFireHistoryOf(game, source) {
+  pollFrom(game, source);
+  const history = fireByteOf(game);
 
   return { history, pressed: (history & 0x80) !== 0 };
 }
 
 // Polling used to return also the mask with whether Attack is down and the fire sample
 // being shifted out of player one's history; the captures still record that triple.
-export function pollControls(input, source) {
-  const previousFireBit = (fireByteOf(input) & 1) !== 0;
+export function pollControls(game, source) {
+  const previousFireBit = (fireByteOf(game) & 1) !== 0;
 
-  pollFrom(input, source);
-  const mask = maskOf(input.controls);
+  pollFrom(game, source);
+  const mask = lastPollOf(game).controls;
 
   return { mask, firePressed: (mask & 16) !== 0, previousFireBit };
 }
@@ -487,7 +481,7 @@ export function activeLowSource(readRaw) {
 
 // The conflict table the original kept: 255 where opposite directions are held together, else 0.
 export function directionConflictOf(controls) {
-  const value = buttonsOf(controls & 15).opposing ? 255 : 0;
+  const value = opposing(buttonsOf(controls & 15)) ? 255 : 0;
 
   return { value, conflicting: value !== 0 };
 }

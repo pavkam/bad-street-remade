@@ -1,10 +1,11 @@
 import { GameParameters } from '../../parameters.js';
 import { ActorDirection, Facing } from '../facing.js';
 import { HoldState } from '../../combat/hold.js';
+import type { Button } from '../../keyboard/index.js';
 import { jump } from '../../sounds/jump.js';
 import { landing } from '../../sounds/landing.js';
 import { ActorSignal } from '../../combat/signal.js';
-import { sameIdentity } from '../action.js';
+import { type ActionIdentity, sameIdentity } from '../action.js';
 import type { ActorFrame, ActorMotion, ActorSequence } from '../actor.js';
 import { hop, motionOptions, step } from '../shared/frames.js';
 import type { PlayerActor } from './player.js';
@@ -146,24 +147,32 @@ export function headingOpposesFacing(direction: number, facing: Facing): boolean
   return direction === ActorDirection.Left ? facing === Facing.Right : facing === Facing.Left;
 }
 
+/** Whether up and down, or left and right, are held together; the player then keeps its last move. */
+export function opposing(buttons: ReadonlySet<Button>): boolean {
+  return (
+    (buttons.has('up') && buttons.has('down')) || (buttons.has('left') && buttons.has('right'))
+  );
+}
+
+/** The buttons with left for right and right for left. */
+export function mirrored(buttons: ReadonlySet<Button>): ReadonlySet<Button> {
+  const opposite: Partial<Record<Button, Button>> = { left: 'right', right: 'left' };
+
+  return new Set([...buttons].map((button) => opposite[button] ?? button));
+}
+
 /** Whether the buttons still ask for the move being played, whichever way the player has turned in it. */
 export function attackStillHeld(player: PlayerActor): boolean {
-  const identity = player.control.lastSelection?.identity;
+  let expected: ActionIdentity | undefined = player.control.lastSelection?.identity;
   const current = player.readSelection().identity;
 
-  if (identity?.kind !== 'input') {
-    return sameIdentity(current, identity);
+  if (
+    expected?.kind === 'input' &&
+    expected.buttons.has('attack') &&
+    headingOpposesFacing(player.state.direction, player.state.facing)
+  ) {
+    expected = { kind: 'input', buttons: mirrored(expected.buttons) };
   }
 
-  let expected = identity.buttons;
-
-  if (expected.attack) {
-    const reversed = headingOpposesFacing(player.state.direction, player.state.facing);
-
-    if (reversed && expected.horizontal) {
-      expected = expected.mirrored();
-    }
-  }
-
-  return current.kind === 'input' && current.buttons.equals(expected);
+  return sameIdentity(current, expected);
 }
