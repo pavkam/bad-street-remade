@@ -7,7 +7,7 @@ import {
   pictureOf,
 } from './rendering/drawing.js';
 import { CanvasPresenter } from './rendering/presenter.js';
-import { type GameArtwork, Screen, SHAKE_ROWS } from './rendering/screen.js';
+import { type GameArtwork, Screen } from './rendering/screen.js';
 import { Font, TextLayer } from './rendering/font.js';
 import { Panorama, StreetScenery } from './rendering/panorama.js';
 import { type ActorFamily, FAMILIES, spritesWithPictures } from './actors/families.js';
@@ -26,7 +26,7 @@ import { Slots } from './actors/slots.js';
 import { ActorSpawner } from './actors/spawner.js';
 import { Geometry } from './actors/geometry.js';
 import { SlotMotion } from './actors/motion.js';
-import { StreetCamera } from './streets/street-camera.js';
+import { Camera, SHAKE_ROWS } from './rendering/camera.js';
 import { StageDirector } from './streets/stage.js';
 import { HitResponse } from './actors/hit-response.js';
 import { StreetRun } from './streets/street-run.js';
@@ -69,7 +69,7 @@ export class GameComponents {
   readonly actionFrames: ActorScheduler;
   readonly spawner: ActorSpawner;
   readonly slots: Slots;
-  readonly camera = new StreetCamera();
+  readonly camera = new Camera();
   /** The run along the street: entering it, its update each frame, its end. */
   readonly streetRun: StreetRun;
   /** Whether the next frame shakes. */
@@ -362,7 +362,7 @@ export class BadstrGame {
     // A requested shake shows the frame shaken once, with its noise burst (or, with the sound off, one
     // tick), then still.
     if (response.takeShake()) {
-      screen.shakeRows = SHAKE_ROWS;
+      this.components.camera.shakeRows = SHAKE_ROWS;
       screen.draw();
       this.environment.present(screen.picture);
 
@@ -375,7 +375,7 @@ export class BadstrGame {
         await this.waitTick();
       }
 
-      screen.shakeRows = 0;
+      this.components.camera.shakeRows = 0;
     }
 
     screen.draw();
