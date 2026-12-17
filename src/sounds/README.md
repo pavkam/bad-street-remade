@@ -40,7 +40,7 @@ The tempo is 36 steps a second, two to a tick of the game.
 
 Pitches are C to B with sharps, octaves 0 to 7. `glide` and the `depth` of a vibrato are in pitch units a step: one is 0.061133012491096164 Hz, the smallest change of the original's speaker; a glide doubles with each octave up. An instrument stays with its voice until the next one. `instruments.ts` holds those more than one sound uses.
 
-A sound that begins with a `hold` goes on at the pitch and vibrato the effect before it ended on, as in the original, so it does not sound the same after every effect (`knockdown.ts` and `recovery.ts` do). The first effect of a game finds its voices at rest.
+Every effect starts afresh, so it sounds the same whatever played before it, and a `hold` at its beginning is a rest. A vibrato begins halfway up its first swing; `begins: 'rising'` or `begins: 'falling'` starts it with a whole half cycle up or down, which decides whether a short sound climbs or sinks (`impactRise` climbs).
 
 ## The music
 

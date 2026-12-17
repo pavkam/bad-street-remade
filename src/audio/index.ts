@@ -16,6 +16,8 @@ export interface Vibrato {
   readonly halfCycleSteps: number;
   /** Heard only in the middle and at the end of each half cycle, so the pitch jumps. */
   readonly stepped?: boolean;
+  /** The half cycle the first swing of a voice begins with; without it the swing begins halfway up. */
+  readonly begins?: 'rising' | 'falling';
 }
 
 /** What a voice does to the notes it is given, until it is given another instrument. */
@@ -50,8 +52,8 @@ export type Voice = () => Iterable<Beat>;
  * An effect: it plays once, over the track, and ends with the last of its voices.
  *
  * It has one to three voices. The output sounds one tone at a time, so the first and the third take turns;
- * the second is kept in time and is not heard. An effect that begins with a hold carries on from the
- * pitch the effect before it ended on.
+ * the second is kept in time and is not heard. Nothing is left of the sound before it: an effect always
+ * sounds the same, and a hold it begins with is silent.
  */
 export interface Sound {
   /** What messages and tests call it. */
