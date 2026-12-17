@@ -39,7 +39,7 @@ of what it touches stays pinned.
   glyph, in the score. Both players now get 5,000. Proof: `tests/score-places.test.mjs` compares the game
   with the byte-wise original (`tests/adapters/bcd-score.mjs`) for every score and a spread of awards and
   time bonuses, and for player two in every case outside the corner; the corner is the table in
-  `tests/pins/time-bonus/time-bonus-departures.mjs` (57,304 becomes 55,004, 107,304 becomes 105,004,
+  `tests/score-places.test.mjs` (57,304 becomes 55,004, 107,304 becomes 105,004,
   114,600 becomes 110,000). The pins `timeBonusOutsideCorner` and `hudScoreDecimal` in
   `tests/fixtures/session-rules.json` hold every row outside the corner (digests computed from commit
   2235a630, before the change). Provenance: the executable's time-bonus loop; the lives redraw and its cell.

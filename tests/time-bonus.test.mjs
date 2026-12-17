@@ -3,10 +3,9 @@ import { test } from 'node:test';
 import { Game } from '../dist/game/game.js';
 import { scoreOf, setScore } from './adapters/session-probe.mjs';
 import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs';
-import { afterDeparture } from './pins/time-bonus/time-bonus-departures.mjs';
 
 test('the remaining-time award preserves each player’s score and extra lives', () => {
-  for (const bonus of bonusCases.map(afterDeparture)) {
+  for (const bonus of bonusCases) {
     const game = new Game();
 
     game.session.activePlayerOrdinal = bonus.player;
