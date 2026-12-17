@@ -137,7 +137,7 @@ export class Game {
     this.audio = new Synthesizer(environment?.speaker ?? NO_OUTPUT);
     this.audio.enqueue(streetTheme);
     this.soundTimer = new SoundTimer(this.audio, () => this.host.clock);
-    this.keys = new KeyReader(this.keyboard, this.audio);
+    this.keys = new KeyReader(() => this.keyboard, this.audio);
     this.demoPlayer = new DemoPlayer(this.randomInteger);
     this.sessions = new SessionMaker(this.audio, this.demoPlayer);
     this.current = this.newDemo();

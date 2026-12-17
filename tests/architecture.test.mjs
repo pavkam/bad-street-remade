@@ -220,7 +220,8 @@ test('a file has one public class at most', () => {
   const crowded = files('src')
     .filter((file) => file.endsWith('.ts'))
     .filter(
-      (file) => (readFileSync(file, 'utf8').match(/^export (?:abstract )?class /gm) ?? []).length > 1,
+      (file) =>
+        (readFileSync(file, 'utf8').match(/^export (?:abstract )?class /gm) ?? []).length > 1,
     )
     .map((file) => relative('.', file))
     .sort();
