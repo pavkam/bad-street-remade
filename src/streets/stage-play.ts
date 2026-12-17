@@ -5,8 +5,39 @@ import { ActorKind } from '../actors/kinds.js';
 import { STAGE_HELD, startClearing, stepClearing } from '../players.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { GameParameters } from '../parameters.js';
-import { stageComplete, stageStart, timeBonus } from '../ui/screen-text.js';
+import { line, numberText, type ScreenLine } from '../rendering/font.js';
+import { STAGE_NUMBER_CELLS } from '../hud/hud.js';
 import { LEAVE_KEY } from '../input.js';
+
+/** Where the stage banners start, in glyph cells (authored by column, not centred). */
+const STAGE_BANNER = {
+  complete: { column: 12, row: 10 },
+  timeBonus: { column: 9, row: 12 },
+  start: { column: 15, row: 10 },
+} as const;
+
+/** Exceptions: the stage banners were authored by column, not centred. */
+export const stageComplete = [
+  line(STAGE_BANNER.complete.column, STAGE_BANNER.complete.row, 'STAGE COMPLETE'),
+];
+
+/** The time bonus line: the bonus per second and the seconds left (the clock's digits as text). */
+export function timeBonus(clock: string): ScreenLine[] {
+  return [
+    line(STAGE_BANNER.timeBonus.column, STAGE_BANNER.timeBonus.row, `TIME BONUS 10 × ${clock}`),
+  ];
+}
+
+/** The banner that opens a stage; its number is two cells, a zero tens digit blank. */
+export function stageStart(stage: number): ScreenLine[] {
+  return [
+    line(
+      STAGE_BANNER.start.column,
+      STAGE_BANNER.start.row,
+      `STAGE ${numberText(stage, STAGE_NUMBER_CELLS)}`,
+    ),
+  ];
+}
 
 /**
  * The stage card: the stage number in the player's panel and, in a game that is played, the start

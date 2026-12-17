@@ -141,3 +141,36 @@ export function fontTiles(text: string): number[] {
 
   return tiles;
 }
+
+/** The screen holds this many glyph cells: the game's picture is as large as they are. */
+export const TEXT_GRID = { columns: 40, rows: 25 } as const;
+
+/** Where a run of text starts, counted in glyph cells from the picture's upper left. */
+export interface TextPlace {
+  readonly column: number;
+  readonly row: number;
+}
+
+/** The cell `count` cells to the right of `place` (to the left for a negative count). */
+export function along(place: TextPlace, count: number): TextPlace {
+  return { column: place.column + count, row: place.row };
+}
+
+/** One run of text on the screen; `column` and `row` count glyph cells from the upper left. */
+export interface ScreenLine {
+  readonly column: number;
+  readonly row: number;
+  readonly text: string;
+  /** The colour it is drawn in, where it is not the screen's usual one. */
+  readonly colour?: number;
+}
+
+/** The only place that spells a position as a column and a row; every screen below states a rule or a named exception. */
+export function line(column: number, row: number, text: string, colour?: number): ScreenLine {
+  return colour === undefined ? { column, row, text } : { column, row, text, colour };
+}
+
+/** The column that centres `cells` glyphs, rounding a half cell to the right. */
+export function centred(cells: number): number {
+  return Math.ceil((TEXT_GRID.columns - cells) / 2);
+}

@@ -8,7 +8,7 @@ import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 import { createHash } from 'node:crypto';
 
 import { GameComponents } from '../dist/components.js';
-import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/ui/font.js';
+import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/rendering/font.js';
 import { bitmapFile, fileBitmap, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { actorPoses, sharedSheets } from '../dist/actors/families.js';
 import { RECORDED_SPRITE_FILES } from './adapters/recorded/pose-numbers.mjs';

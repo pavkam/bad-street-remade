@@ -1,8 +1,12 @@
 import { GameParameters } from '../parameters.js';
 import { LEAVE_KEY } from '../input.js';
-import { isTypedNameCharacter, textWidth } from '../ui/font.js';
-import { TEXT_GRID } from '../ui/hud-layout.js';
-import { line, type ScreenLine } from '../ui/screen-text.js';
+import {
+  isTypedNameCharacter,
+  line,
+  type ScreenLine,
+  TEXT_GRID,
+  textWidth,
+} from '../rendering/font.js';
 import { type Score, SCORE_PLACES } from '../score.js';
 import { requiredAt } from '../required.js';
 import type { BadstrGame, FlowStep } from '../controller.js';

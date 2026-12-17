@@ -1,11 +1,79 @@
+// The status panel at the top of the screen: where its readouts sit, what it shows and when that
+// changes (GameHud), and how it is drawn (StatusPanel).
 import type { PlayerName, PlayerSession } from '../players.js';
 import { ActorSize, isSize } from '../playfield/actor-size.js';
-import { numberText } from './font.js';
-import { hudLayout } from './hud-layout.js';
-import type { Score } from '../score.js';
+import { along, GLYPH_SIZE, numberText, TEXT_GRID, type TextPlace } from '../rendering/font.js';
+import { placesOf, type Score } from '../score.js';
 import { GameParameters } from '../parameters.js';
 import type { Slot, Slots } from '../playfield/slots.js';
 import type { HighScoreTable } from '../lobby/high-scores.js';
+import { copyPicture, fillLines, writeText } from '../rendering/drawing.js';
+import type { Layer } from '../rendering/renderer.js';
+import type { Bitmap, GameArtwork } from '../resources.js';
+
+// The status panel has three rows: the timer and its labels in the middle of the screen, a player's
+// panel at each side. Rows: 0 is the turn marker and the clock, 1 the score and the stamina bars,
+// 2 the lives.
+export const PANEL_ROWS = 3;
+/** Below them is one empty row; the street begins under it, this many picture lines from the top. */
+export const PANEL_HEIGHT = (PANEL_ROWS + 1) * GLYPH_SIZE;
+const TURN_ROW = 0;
+const SCORE_ROW = 1;
+const LIVES_ROW = 2;
+
+/** The stage counter shows this many digits, so the count wraps back to zero after 99. */
+export const STAGE_NUMBER_CELLS = 2;
+
+/** A player's panel is this many cells wide; the first player's is at the left edge, the second's at the right. */
+const PLAYER_PANEL_WIDTH = 11;
+/** Where, within a player's panel, each readout starts. */
+const PANEL_OFFSETS = { turn: 3, score: 1, stageOnes: 9, livesRight: 7 } as const;
+
+/** The places of one player's panel, given the column it starts at. */
+function playerPanelAt(firstColumn: number): Record<keyof typeof PANEL_OFFSETS, TextPlace> {
+  return {
+    turn: { column: firstColumn + PANEL_OFFSETS.turn, row: TURN_ROW },
+    score: { column: firstColumn + PANEL_OFFSETS.score, row: SCORE_ROW },
+    stageOnes: { column: firstColumn + PANEL_OFFSETS.stageOnes, row: SCORE_ROW },
+    livesRight: { column: firstColumn + PANEL_OFFSETS.livesRight, row: LIVES_ROW },
+  };
+}
+
+/** The two player panels by name: the first player's at the left edge, the second's at the right. */
+export const PANELS: Readonly<Record<PlayerName, ReturnType<typeof playerPanelAt>>> = {
+  first: playerPanelAt(0),
+  second: playerPanelAt(TEXT_GRID.columns - PLAYER_PANEL_WIDTH),
+};
+export const PANEL_NAMES: readonly PlayerName[] = ['first', 'second'];
+
+/** The clock and the stamina bars share a column, centred on the screen (a half cell rounds right). */
+const CLOCK_DIGITS = 3;
+const GAUGE_COLUMN = Math.ceil((TEXT_GRID.columns - CLOCK_DIGITS) / 2);
+
+/** The labels of the gauges end one cell before them. */
+function labelBeforeGauge(text: string, row: number): { at: TextPlace; text: string } {
+  return { at: { column: GAUGE_COLUMN - 1 - text.length, row }, text };
+}
+
+const STAMINA_SEGMENTS = 10;
+const CLOCK_ROW = 0;
+const PLAYER_STAMINA_ROW = 1;
+const OPPONENT_STAMINA_ROW = 2;
+
+// Positions are glyph cells; the rules above place everything the two panels and the gauges share.
+export const hudLayout = {
+  labels: [labelBeforeGauge('TIME', CLOCK_ROW), labelBeforeGauge('PLAYER', SCORE_ROW)],
+  timer: {
+    at: { column: GAUGE_COLUMN, row: CLOCK_ROW },
+    digits: CLOCK_DIGITS,
+  },
+  stamina: {
+    player: { column: GAUGE_COLUMN, row: PLAYER_STAMINA_ROW },
+    opponent: { column: GAUGE_COLUMN, row: OPPONENT_STAMINA_ROW },
+    segments: STAMINA_SEGMENTS,
+  },
+  opponentLabel: labelBeforeGauge('ENEMY', OPPONENT_STAMINA_ROW).at,
+} as const;
 
 /** What the HUD needs of the game: the players, the slots and the high scores. */
 interface GameHudContext {
@@ -300,5 +368,145 @@ export class GameHud {
     }
 
     this.showScore('first', session.active.score);
+  }
+}
+
+/**
+ * The status panel's bar pieces, as pictures (`assets/graphics/hud/<name>.png`, built into the game like
+ * the sprites): a gauge's segment filled or depleted and its end cap, one life and the end cap of the
+ * lives bar. Each is one glyph cell in the scene's own colours.
+ */
+export const hudPictureNames = [
+  'stamina-filled',
+  'stamina-depleted',
+  'stamina-end',
+  'life',
+  'lives-end',
+] as const;
+
+type HudPictureName = (typeof hudPictureNames)[number];
+
+/** The letters of the leader's initials. */
+const INITIALS = 3;
+
+/** A score as text: its digits, the leading zeros blank and the last place always hud. */
+function scoreText(score: Score): string {
+  return placesOf(score)
+    .join('')
+    .replace(/^0+(?=\d)/, (zeros) => ' '.repeat(zeros.length));
+}
+
+/** The status panel at the top of the screen, painted from the values it shows (`GameHud`). */
+export class StatusPanel implements Layer {
+  constructor(
+    private readonly hud: GameHud,
+    private readonly artwork: Pick<GameArtwork, 'glyphs' | 'hud'>,
+  ) {}
+
+  /**
+   * One statement per value, and what is undefined is not painted: the ground shows there. Text is
+   * written glyph by glyph and bars are copied as pictures. Later statements cover earlier ones where
+   * they share cells.
+   */
+  draw(picture: Bitmap): void {
+    const { hud, artwork } = this;
+
+    const text = (at: TextPlace, content: string, colour: number): void => {
+      writeText(picture, artwork.glyphs, content, at, {
+        foreground: colour,
+        background: GameParameters.colours.ground,
+      });
+    };
+
+    const bar = (at: TextPlace, name: HudPictureName): void => {
+      const bitmap = artwork.hud.get(name);
+
+      if (bitmap === undefined) {
+        throw new RangeError(`The panel has no picture ${name}`);
+      }
+
+      copyPicture(picture, bitmap, {
+        left: at.column * bitmap.width,
+        top: at.row * bitmap.height,
+      });
+    };
+
+    const gauge = (first: TextPlace, stamina: number | undefined): void => {
+      if (stamina === undefined) {
+        return;
+      }
+
+      for (let segment = 0; segment < hudLayout.stamina.segments; segment++) {
+        bar(along(first, segment), segment < stamina ? 'stamina-filled' : 'stamina-depleted');
+      }
+
+      bar(along(first, hudLayout.stamina.segments), 'stamina-end');
+    };
+
+    fillLines(picture, 0, PANEL_HEIGHT, GameParameters.colours.ground);
+
+    if (hud.labelsBuilt) {
+      for (const label of hudLayout.labels) {
+        text(label.at, label.text, GameParameters.colours.text);
+      }
+    }
+
+    for (const [index, name] of PANEL_NAMES.entries()) {
+      if (hud.panels[name].turnLabel) {
+        text(PANELS[name].turn, `${String(index + 1)}UP  S»`, GameParameters.colours.text);
+      }
+    }
+
+    const stagePanel = hud.stageNumber?.player;
+
+    if (hud.stageNumber && stagePanel) {
+      text(
+        along(PANELS[stagePanel].stageOnes, 1 - STAGE_NUMBER_CELLS),
+        numberText(hud.stageNumber.number, STAGE_NUMBER_CELLS),
+        GameParameters.colours.highlight,
+      );
+    }
+
+    for (const name of PANEL_NAMES) {
+      const { score } = hud.panels[name];
+
+      if (score !== undefined) {
+        text(PANELS[name].score, scoreText(score), GameParameters.colours.highlight);
+      }
+    }
+
+    // The leader's initials stand on the second panel's turn cells and cover its label.
+    if (hud.leaderName !== undefined) {
+      text(
+        PANELS.second.turn,
+        `${hud.leaderName.slice(0, INITIALS).padEnd(INITIALS)}    `,
+        GameParameters.colours.text,
+      );
+    }
+
+    if (hud.opponentGauge !== undefined) {
+      text(hudLayout.opponentLabel, 'ENEMY', GameParameters.colours.text);
+    }
+
+    text(
+      hudLayout.timer.at,
+      hud.clockText(),
+      hud.clockReading().dark ? GameParameters.colours.ground : GameParameters.colours.highlight,
+    );
+
+    for (const name of PANEL_NAMES) {
+      const { lives } = hud.panels[name];
+
+      if (lives !== undefined && lives > 0) {
+        for (let life = 0; life < lives; life++) {
+          bar(along(PANELS[name].livesRight, life - lives), 'life');
+        }
+
+        bar(PANELS[name].livesRight, 'lives-end');
+      }
+    }
+
+    gauge(hudLayout.stamina.player, hud.playerGauge);
+    gauge(hudLayout.stamina.opponent, hud.opponentGauge);
   }
 }

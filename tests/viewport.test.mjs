@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fitViewport } from '../dist/canvas-presenter.js';
 import { PICTURE_SIZE } from '../dist/rendering/drawing.js';
-import { PANEL_HEIGHT } from '../dist/ui/hud-layout.js';
+import { PANEL_HEIGHT } from '../dist/hud/hud.js';
 
 // The picture is 320 × 200 shown 4:3 (a pixel is 1.2 times as tall as wide), at the largest scale
 // that fits.

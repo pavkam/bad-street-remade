@@ -3,8 +3,7 @@
  */
 import type { Bitmap } from '../resources.js';
 import { requiredAt } from '../required.js';
-import { fontTiles, GLYPH_SIZE } from '../ui/font.js';
-import { TEXT_GRID, type TextPlace } from '../ui/hud-layout.js';
+import { fontTiles, GLYPH_SIZE, TEXT_GRID, type TextPlace } from '../rendering/font.js';
 import { UNITS_PER_COLUMN } from '../playfield/coordinates.js';
 
 /** The pixel where a picture has a hole: nothing is drawn there. */

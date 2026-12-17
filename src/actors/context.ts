@@ -7,7 +7,7 @@ import type { Geometry } from '../playfield/geometry.js';
 import type { Slots } from '../playfield/slots.js';
 import type { RandomInteger } from '../components.js';
 import type { HitResponse } from '../playfield/hit-response.js';
-import type { GameHud } from '../ui/hud.js';
+import type { GameHud } from '../hud/hud.js';
 import type { GameInput } from '../input.js';
 import type { DemoPlayer } from '../lobby/demo.js';
 import type { PlayerScore } from '../score.js';
