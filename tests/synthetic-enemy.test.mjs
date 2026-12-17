@@ -6,7 +6,7 @@ import test from 'node:test';
 import { Impact } from '../dist/combat/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { interactionsOf, rolesOf } from '../dist/units/cast.js';
-import { actorSpawns, UNIT_CLASSES } from './adapters/shipped.mjs';
+import { unitSpawns, UNIT_CLASSES } from './adapters/shipped.mjs';
 import { Fighter } from '../dist/units/enemies/fighter.js';
 import { startCast } from './adapters/play-stage.mjs';
 import { step } from '../dist/units/shared/frames.js';
@@ -117,6 +117,6 @@ test('the brawler is drawn from the mafioso sprite set', () => {
 test('registering the brawler leaves the shipped families untouched', () => {
   assert.equal(rolesOf(FAMILIES)[BRAWLER_KIND], undefined);
   assert.equal(UNIT_CLASSES[BRAWLER_KIND], undefined);
-  assert.equal(actorSpawns[BRAWLER_PRESET], undefined);
+  assert.equal(unitSpawns[BRAWLER_PRESET], undefined);
   assert.equal(interactionsOf(FAMILIES)[BRAWLER_HIT], undefined);
 });

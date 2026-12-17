@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { unitPoses } from '../dist/units/families.js';
-import { actorSpawns } from './adapters/shipped.mjs';
+import { unitSpawns } from './adapters/shipped.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
@@ -19,9 +19,9 @@ test('the granny family assembles to exactly the values it had as separate table
       GrannyPurse: recordedSheet(unitPoses[UnitKind.GrannyPurse]),
     },
     spawns: {
-      GrannyFromRight: recordedSpawn(actorSpawns[SpawnPreset.GrannyFromRight]),
-      GrannyFromLeft: recordedSpawn(actorSpawns[SpawnPreset.GrannyFromLeft]),
-      GrannyPurse: recordedSpawn(actorSpawns[SpawnPreset.GrannyPurse]),
+      GrannyFromRight: recordedSpawn(unitSpawns[SpawnPreset.GrannyFromRight]),
+      GrannyFromLeft: recordedSpawn(unitSpawns[SpawnPreset.GrannyFromLeft]),
+      GrannyPurse: recordedSpawn(unitSpawns[SpawnPreset.GrannyPurse]),
     },
   });
 

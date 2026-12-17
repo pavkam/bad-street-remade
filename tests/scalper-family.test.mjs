@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { unitPoses } from '../dist/units/families.js';
-import { actorSpawns } from './adapters/shipped.mjs';
+import { unitSpawns } from './adapters/shipped.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
@@ -19,8 +19,8 @@ test('the scalper family assembles to exactly the values it had as separate tabl
       InvisibleScalper: recordedSheet(unitPoses[UnitKind.InvisibleScalper]),
     },
     spawns: {
-      InvisibleScalper: recordedSpawn(actorSpawns[SpawnPreset.InvisibleScalper]),
-      Scalper: recordedSpawn(actorSpawns[SpawnPreset.Scalper]),
+      InvisibleScalper: recordedSpawn(unitSpawns[SpawnPreset.InvisibleScalper]),
+      Scalper: recordedSpawn(unitSpawns[SpawnPreset.Scalper]),
     },
   });
 

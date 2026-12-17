@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { unitPoses } from '../dist/units/families.js';
-import { actorSpawns } from './adapters/shipped.mjs';
+import { unitSpawns } from './adapters/shipped.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
@@ -19,9 +19,9 @@ test('the mafioso family assembles to exactly the values it had as separate tabl
       MafiosoBlade: recordedSheet(unitPoses[UnitKind.MafiosoBlade]),
     },
     spawns: {
-      MafiosoFromRight: recordedSpawn(actorSpawns[SpawnPreset.MafiosoFromRight]),
-      MafiosoBlade: recordedSpawn(actorSpawns[SpawnPreset.MafiosoBlade]),
-      MafiosoFromLeft: recordedSpawn(actorSpawns[SpawnPreset.MafiosoFromLeft]),
+      MafiosoFromRight: recordedSpawn(unitSpawns[SpawnPreset.MafiosoFromRight]),
+      MafiosoBlade: recordedSpawn(unitSpawns[SpawnPreset.MafiosoBlade]),
+      MafiosoFromLeft: recordedSpawn(unitSpawns[SpawnPreset.MafiosoFromLeft]),
     },
   });
 

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { unitPoses } from '../dist/units/families.js';
-import { actorSpawns } from './adapters/shipped.mjs';
+import { unitSpawns } from './adapters/shipped.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
@@ -19,8 +19,8 @@ test('the basket-baller family assembles to exactly the values it had as separat
       Basketball: recordedSheet(unitPoses[UnitKind.Basketball]),
     },
     spawns: {
-      BasketBaller: recordedSpawn(actorSpawns[SpawnPreset.BasketBaller]),
-      Basketball: recordedSpawn(actorSpawns[SpawnPreset.Basketball]),
+      BasketBaller: recordedSpawn(unitSpawns[SpawnPreset.BasketBaller]),
+      Basketball: recordedSpawn(unitSpawns[SpawnPreset.Basketball]),
     },
   });
 

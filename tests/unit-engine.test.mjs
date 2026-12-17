@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actorSpawns } from './adapters/shipped.mjs';
+import { unitSpawns } from './adapters/shipped.mjs';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { framesPresented } from './adapters/engine-views.mjs';
 
-for (const [preset, descriptor] of Object.entries(actorSpawns)) {
-  if (Object.values(actorSpawns).find(({ role }) => role === descriptor.role) !== descriptor) {
+for (const [preset, descriptor] of Object.entries(unitSpawns)) {
+  if (Object.values(unitSpawns).find(({ role }) => role === descriptor.role) !== descriptor) {
     continue;
   }
 

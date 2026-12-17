@@ -11,7 +11,7 @@ import { Street } from '../dist/streets/street.js';
 import { FAMILIES, pictureRecord, spritesWithPictures, unitPoses } from '../dist/units/families.js';
 import { rolesOf, sheetsOf } from '../dist/units/cast.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
-import { actorSpawns, UNIT_CLASSES } from './adapters/shipped.mjs';
+import { unitSpawns, UNIT_CLASSES } from './adapters/shipped.mjs';
 import { step } from '../dist/units/shared/frames.js';
 import { poseSheet } from '../dist/units/shared/pose-sheet.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
@@ -342,7 +342,7 @@ test('the new kinds are registered without touching the shipped ones', () => {
   assert.equal(game.slots.items[1].role, ids.kinds.hopper);
   assert.equal(rolesOf([...FAMILIES, HOPPER])[ids.kinds.spark].sheet, ids.kinds.spark);
   assert.equal(UNIT_CLASSES[ids.kinds.hopper], undefined);
-  assert.equal(actorSpawns[ids.presets.hopper], undefined);
+  assert.equal(unitSpawns[ids.presets.hopper], undefined);
 });
 
 test('a picture the family lacks, has left over or names like a shipped one is an error', () => {

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { unitPoses } from '../dist/units/families.js';
-import { actorSpawns } from './adapters/shipped.mjs';
+import { unitSpawns } from './adapters/shipped.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
@@ -21,10 +21,10 @@ test('the props family assembles to exactly the values it had as separate tables
       Bomb: recordedSheet(unitPoses[UnitKind.Bomb]),
     },
     spawns: {
-      SpeechBubble: recordedSpawn(actorSpawns[SpawnPreset.SpeechBubble]),
-      FlyingHeart: recordedSpawn(actorSpawns[SpawnPreset.FlyingHeart]),
-      InvisibleProjectile: recordedSpawn(actorSpawns[SpawnPreset.InvisibleProjectile]),
-      Bomb: recordedSpawn(actorSpawns[SpawnPreset.Bomb]),
+      SpeechBubble: recordedSpawn(unitSpawns[SpawnPreset.SpeechBubble]),
+      FlyingHeart: recordedSpawn(unitSpawns[SpawnPreset.FlyingHeart]),
+      InvisibleProjectile: recordedSpawn(unitSpawns[SpawnPreset.InvisibleProjectile]),
+      Bomb: recordedSpawn(unitSpawns[SpawnPreset.Bomb]),
     },
   });
 

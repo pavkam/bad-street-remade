@@ -10,7 +10,7 @@ import {
   RECORDED_PRESETS,
   SpawnPreset,
 } from './adapters/recorded/kind-numbers.mjs';
-import { actorSpawns } from './adapters/shipped.mjs';
+import { unitSpawns } from './adapters/shipped.mjs';
 import { sharedSheets, spriteFiles, unitPoses } from '../dist/units/families.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
@@ -66,7 +66,7 @@ test('named actor classes retain every original content ID and spawn identity', 
   }
 
   assert.deepEqual(
-    RECORDED_PRESETS.map((preset) => kindNumber(actorSpawns[preset].role)),
+    RECORDED_PRESETS.map((preset) => kindNumber(unitSpawns[preset].role)),
     [0, 1, 2, 3, 8, 4, 5, 6, 7, 9, 10, 11, 1, 4, 12, 13, 14, 15, 16, 17, 18, 19],
   );
   assert.equal(presetNumber(SpawnPreset.MafiosoFromRight), 1);
