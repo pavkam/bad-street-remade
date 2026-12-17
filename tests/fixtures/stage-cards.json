@@ -1,206 +1,104 @@
 {
-  "street-one/cga": {
+  "street-one": {
+    "random": "200:170 200:73",
     "renders": 298,
     "intervals": [
-      "32 slgMOJ/rI/rrN++5QffnUVjgw73O8bLByfq0jfQkRj8= 3ghpuJUsgG/Q3AXGZSQkusuCeU/JSE8659IAQDUHUmI=",
-      "64 5j6sV73pu/CivZl73OS8ohRDxmZvEk32shPH1vX+DJA= 3ghpuJUsgG/Q3AXGZSQkusuCeU/JSE8659IAQDUHUmI=",
-      "96 OVcmIrQ0QHMXNYN02qAxzbgew3Z6RgWAoCTnxVZOZ9s= X46pITKiQrAPlCHP7hm4NG9Onp8VhKu6rEJkfC8TIgU=",
-      "128 TM4u+jCjt9Pq2E+ZqIMUkTUmAfN0pERr27cEKNZrNVE= 8+L3Z1Mn98RdM8DfeGi27R+hh0hWV61dUAOEAFNtjyk=",
-      "160 yYwCl2/77imWlRYx3wrebDnYwSxxodzf96+pcL+OST4= Cn+SBn9P6xiOKEHLdyPaflF1c081FumqCnYojgqAsj0=",
-      "192 8t5bbHvJSwjXUXE1mtzkOwkL4fgZUYDJSPexRSrZiG8= Cn+SBn9P6xiOKEHLdyPaflF1c081FumqCnYojgqAsj0=",
-      "224 S92vei2uBfO4FRjUzkro7/9TQ5q1E179TTUZhf9pFgc= Cn+SBn9P6xiOKEHLdyPaflF1c081FumqCnYojgqAsj0=",
-      "256 LvPysfJ1rk47zIPSrUIQVgl1P56rGQKEUtYeYlJlQzI= jskH5WcdxXxP+mYJvkRh6Ayc2UVL0Vn2shClKlwwNkw=",
-      "288 GBUxFdUx5hfxHouJIJxNh3WaSDorqukZkvvT4iA8BTU= cgLp5HB4XSUODF32QN0jvOc8ENjy2UeiWCGFXIyLXn4=",
-      "298 CsXUnrwKxJUMl3hNPsgWFPlMPT0wduvU8K6/ZswUxAI= 1yEMmFauP2+ubh9mvbAPzx8g6BuVCbzEvbkdngz4wFM="
+      "32 3ghpuJUsgG/Q3AXGZSQkusuCeU/JSE8659IAQDUHUmI=",
+      "64 3ghpuJUsgG/Q3AXGZSQkusuCeU/JSE8659IAQDUHUmI=",
+      "96 X46pITKiQrAPlCHP7hm4NG9Onp8VhKu6rEJkfC8TIgU=",
+      "128 8+L3Z1Mn98RdM8DfeGi27R+hh0hWV61dUAOEAFNtjyk=",
+      "160 Cn+SBn9P6xiOKEHLdyPaflF1c081FumqCnYojgqAsj0=",
+      "192 Cn+SBn9P6xiOKEHLdyPaflF1c081FumqCnYojgqAsj0=",
+      "224 Cn+SBn9P6xiOKEHLdyPaflF1c081FumqCnYojgqAsj0=",
+      "256 jskH5WcdxXxP+mYJvkRh6Ayc2UVL0Vn2shClKlwwNkw=",
+      "288 cgLp5HB4XSUODF32QN0jvOc8ENjy2UeiWCGFXIyLXn4=",
+      "298 1yEMmFauP2+ubh9mvbAPzx8g6BuVCbzEvbkdngz4wFM="
     ],
     "holds": [
-      "1 x25 RTNGStNJ0HY 5,5,1,1,48,49,1",
-      "109 x4 pZPXU5WiC6W 2,5,1,1,48,49,1",
-      "115 x25 mjOctqWnDgr 1,5,1,1,48,49,1",
-      "223 x6 4JMF4EjM7eI 1,5,1,1,48,49,1",
-      "229 x70 zajgf0QVT9g 0,5,1,1,48,49,1"
-    ],
-    "random": "200:170 200:73"
+      ["1", "x25", "5,5,1,1,48,49,1"],
+      ["109", "x4", "2,5,1,1,48,49,1"],
+      ["115", "x25", "1,5,1,1,48,49,1"],
+      ["223", "x6", "1,5,1,1,48,49,1"],
+      ["229", "x70", "0,5,1,1,48,49,1"]
+    ]
   },
-  "street-one/ega": {
+  "street-three": {
+    "random": "",
     "renders": 298,
     "intervals": [
-      "32 4RC+Isr5rJuswQ+D42xiKIfjX7qnA3cRtYl7ObsKC1o= 3ghpuJUsgG/Q3AXGZSQkusuCeU/JSE8659IAQDUHUmI=",
-      "64 B3e2JpYLtX1/XWi1jPm78DzLdgA93uEvLqjTuT1dsdM= 3ghpuJUsgG/Q3AXGZSQkusuCeU/JSE8659IAQDUHUmI=",
-      "96 jTfK05b6osupLQ/2bYwekfdFhCJ5Sz9OqnBHPm1DSek= X46pITKiQrAPlCHP7hm4NG9Onp8VhKu6rEJkfC8TIgU=",
-      "128 TGREqx0IZ9XxAzan2Ey9Nh8KTI865THZeWoJ3mBVI8s= 8+L3Z1Mn98RdM8DfeGi27R+hh0hWV61dUAOEAFNtjyk=",
-      "160 GHjqMO9eKsSIa7k7ERs5w56o0wtD1qlN2q2IhMDJmNY= Cn+SBn9P6xiOKEHLdyPaflF1c081FumqCnYojgqAsj0=",
-      "192 LhH7M3cVHnecv6Hs7DISafsCF2sXFOOHIG6dG4c6ofg= Cn+SBn9P6xiOKEHLdyPaflF1c081FumqCnYojgqAsj0=",
-      "224 7bIpLu5erVz3ix97cRJ+QqzIOdk3wrGzGLlt7soERPU= Cn+SBn9P6xiOKEHLdyPaflF1c081FumqCnYojgqAsj0=",
-      "256 j9clVvW1031aGZJsPZ8WObtlQa6AYba63dhS4mmPJx0= jskH5WcdxXxP+mYJvkRh6Ayc2UVL0Vn2shClKlwwNkw=",
-      "288 883Nz3O2IdS7P7tTJFZkHRIgbSWZB2BcqYlIlwj4AbU= cgLp5HB4XSUODF32QN0jvOc8ENjy2UeiWCGFXIyLXn4=",
-      "298 E8XdiHPr41x1djhPqU4IygfqEMjj774RutIiLVZUwds= 1yEMmFauP2+ubh9mvbAPzx8g6BuVCbzEvbkdngz4wFM="
+      "32 PX/3JrXBv2up2SNtptqjJgyPsAawJOmgNFgL2kdWcFE=",
+      "64 PX/3JrXBv2up2SNtptqjJgyPsAawJOmgNFgL2kdWcFE=",
+      "96 EMR3JuhMQhztDL2Qt8QVc51vFznLQ5oeONwf1Fh59Fg=",
+      "128 9DcJrBtJnP8eSHGhqcuOUhoLx4tOdb03x23O7ayyp1Y=",
+      "160 LoajXY2NvtFEVyYEIHB5ntKkgyPWDEow2ZKPRL5Pzxo=",
+      "192 LoajXY2NvtFEVyYEIHB5ntKkgyPWDEow2ZKPRL5Pzxo=",
+      "224 LoajXY2NvtFEVyYEIHB5ntKkgyPWDEow2ZKPRL5Pzxo=",
+      "256 m9Rjdcfh7X5pSMW/rrGUBVufOHjuo9Ymr3Pdj1RUiXY=",
+      "288 3JxC4Wf1/fNfCA2P5/U/vfZ47VmY2lZNatefm+v2znY=",
+      "298 OH0WabRXyidfgYPI3KLHgfHxIQDiuz+hg6IFhk1pBl0="
     ],
     "holds": [
-      "1 x25 XG5E3mik6gt 5,5,1,1,48,49,1",
-      "109 x4 +66zrGmf9ye 2,5,1,1,48,49,1",
-      "115 x25 l4YegOSi6k2 1,5,1,1,48,49,1",
-      "223 x6 r6rsd8Bimnt 1,5,1,1,48,49,1",
-      "229 x70 MsxSx61Gy5h 0,5,1,1,48,49,1"
-    ],
-    "random": "200:170 200:73"
+      ["1", "x25", "5,5,1,1,48,51,3"],
+      ["71", "x4", "2,5,1,1,48,51,3"],
+      ["109", "x3", "2,5,1,1,48,51,3"],
+      ["115", "x25", "1,5,1,1,48,51,3"],
+      ["185", "x4", "1,5,1,1,48,51,3"],
+      ["223", "x3", "1,5,1,1,48,51,3"],
+      ["229", "x70", "0,5,1,1,48,51,3"]
+    ]
   },
-  "street-three/cga": {
-    "renders": 298,
-    "intervals": [
-      "32 SgOPrpWNNBQ7Rkzm4GaK2qbKwr5beCK2Bl6uK8iPXbM= PX/3JrXBv2up2SNtptqjJgyPsAawJOmgNFgL2kdWcFE=",
-      "64 eeHnneGCjGgionH020eaCDWbDyy5RxZLo0ov8SZgU+k= PX/3JrXBv2up2SNtptqjJgyPsAawJOmgNFgL2kdWcFE=",
-      "96 nokwZcUZZXUTir4keSf2arcxA88NUcD9Ji/yLKZmvtE= EMR3JuhMQhztDL2Qt8QVc51vFznLQ5oeONwf1Fh59Fg=",
-      "128 TyaX80bqNe14OkpwC1DOkVNmsibW7iGYuZae9eErP54= 9DcJrBtJnP8eSHGhqcuOUhoLx4tOdb03x23O7ayyp1Y=",
-      "160 ZU4JQ54o6IM5dxzfwfg7o00HIS2XtPA5lFm8ijg/aYg= LoajXY2NvtFEVyYEIHB5ntKkgyPWDEow2ZKPRL5Pzxo=",
-      "192 GmnuFsdgOvjLifMrOgeWGeL+Azg1eYCLG9fbwnM80Fc= LoajXY2NvtFEVyYEIHB5ntKkgyPWDEow2ZKPRL5Pzxo=",
-      "224 JPJML6yjj9SZB8w1mqcwEFIeI7hw0Ws440HXyrv8eWA= LoajXY2NvtFEVyYEIHB5ntKkgyPWDEow2ZKPRL5Pzxo=",
-      "256 m5/QcA7H2JYICdbgUAKFcNKepR10YeH/cOlXvvGhSV0= m9Rjdcfh7X5pSMW/rrGUBVufOHjuo9Ymr3Pdj1RUiXY=",
-      "288 fkcA9ZPlSx+aQZIkgUSPfEFXCdUqZhcT0TLAQR7t0lY= 3JxC4Wf1/fNfCA2P5/U/vfZ47VmY2lZNatefm+v2znY=",
-      "298 qHQoV3MeR4JPng7m54CQ8zdnSmZIUx8QprKXPpylx1Y= OH0WabRXyidfgYPI3KLHgfHxIQDiuz+hg6IFhk1pBl0="
-    ],
-    "holds": [
-      "1 x25 fE5C/EBLr19 5,5,1,1,48,51,3",
-      "71 x4 b82C35aY1Jy 2,5,1,1,48,51,3",
-      "109 x3 w2n/AJwGtzS 2,5,1,1,48,51,3",
-      "115 x25 aeATV5oET1H 1,5,1,1,48,51,3",
-      "185 x4 xoWBXdWCbW9 1,5,1,1,48,51,3",
-      "223 x3 utHyj01ApDA 1,5,1,1,48,51,3",
-      "229 x70 f+uIP288cBF 0,5,1,1,48,51,3"
-    ],
-    "random": ""
-  },
-  "street-three/ega": {
-    "renders": 298,
-    "intervals": [
-      "32 IXqEIZzRtUhbNRvppSE5d0q4iz0VaHmus5IFb4aw0nE= PX/3JrXBv2up2SNtptqjJgyPsAawJOmgNFgL2kdWcFE=",
-      "64 Yw4/BT4UXb6qoEqtb+NT1FsTB1Ecn+LfF6VOtOc8fZ0= PX/3JrXBv2up2SNtptqjJgyPsAawJOmgNFgL2kdWcFE=",
-      "96 rm+95WrB64mdK+ALZ1ygnNPrUTPApDH8nG+3zFyiQfk= EMR3JuhMQhztDL2Qt8QVc51vFznLQ5oeONwf1Fh59Fg=",
-      "128 0XhYFt5M7f2DFH6sCMJWIK4WVfsFRh8iKE7qMbYtETw= 9DcJrBtJnP8eSHGhqcuOUhoLx4tOdb03x23O7ayyp1Y=",
-      "160 MuzXC1sB2B1anrKO8fPThmKJLYOPrsDBnCIh5tk7htA= LoajXY2NvtFEVyYEIHB5ntKkgyPWDEow2ZKPRL5Pzxo=",
-      "192 ZGG5jfBDOirX3BowlA8N3gvjuA/vwhxzB/kql9HlZRo= LoajXY2NvtFEVyYEIHB5ntKkgyPWDEow2ZKPRL5Pzxo=",
-      "224 xIINXQ+yzphwVIodSFwi76e97GtxP2xrwk87POQkRDk= LoajXY2NvtFEVyYEIHB5ntKkgyPWDEow2ZKPRL5Pzxo=",
-      "256 j/m/8v8fcGSrfSruV5Wk4u5SCMCQoHROgli/2qCbVcc= m9Rjdcfh7X5pSMW/rrGUBVufOHjuo9Ymr3Pdj1RUiXY=",
-      "288 Y7+vmodQkzODyplmX2Vsphoscvd8CIu0A/IVwsrSpcI= 3JxC4Wf1/fNfCA2P5/U/vfZ47VmY2lZNatefm+v2znY=",
-      "298 0DmwMx6rM8xbjiK8XQL6VbGZgjBAMlMNL1tuc0L1Jq8= OH0WabRXyidfgYPI3KLHgfHxIQDiuz+hg6IFhk1pBl0="
-    ],
-    "holds": [
-      "1 x25 /SgUKJ6vy7l 5,5,1,1,48,51,3",
-      "71 x4 RyEZB/7w59B 2,5,1,1,48,51,3",
-      "109 x3 vEHnLd1c2bj 2,5,1,1,48,51,3",
-      "115 x25 U0W7nO/as3z 1,5,1,1,48,51,3",
-      "185 x4 ILGdNyWcxSj 1,5,1,1,48,51,3",
-      "223 x3 9vr5mFSURy2 1,5,1,1,48,51,3",
-      "229 x70 AYrGAzQeBzO 0,5,1,1,48,51,3"
-    ],
-    "random": ""
-  },
-  "two-players/cga": {
+  "two-players": {
+    "random": "200:170 200:73 200:146 200:57",
     "renders": 596,
     "intervals": [
-      "32 gc7SkMZAKQYiIyDe0+XfLkgGC/8n11jTPv9lww9qB3c= XtNoFWX2UzpwCe3eF7wCgm/qUt2OfuXQ5PNCEtKAXFI=",
-      "64 jr46kke46ECRRzA/TzZgK68E26B7inMlSwp6myW+bIQ= XtNoFWX2UzpwCe3eF7wCgm/qUt2OfuXQ5PNCEtKAXFI=",
-      "96 1znOxJYQO7pAnTat3Y4oC0DtLhlsFZX8Xvy9KdYPcG4= cZfU0B2XcUFRo2JL3HlQG0v6aJoztYkKqJX0RJPifiU=",
-      "128 aLkV/yEf24WTP7/kc+0s7y10hCoGxvhaiWv06MsSuds= wuTVcUg61uuYUra/Byv9fEoaNnJBYD5vprUexloisd8=",
-      "160 DrVcfWRLMWwIHzudpOYQVkPk+y3FtirgohM0zZzw4lE= FdUiLPuLK9HzauwnfPN7CfrcYrS6O6paLhqfeq5KKKI=",
-      "192 OGtQk1VLieDt7SUKPwr2N9hJ1VN4Bem/S31jnyb/Ih0= FdUiLPuLK9HzauwnfPN7CfrcYrS6O6paLhqfeq5KKKI=",
-      "224 /XQb5sZSlhBFKwSVjUYSgqzWFvrRk+hhC9UYSWrkKiE= FdUiLPuLK9HzauwnfPN7CfrcYrS6O6paLhqfeq5KKKI=",
-      "256 GT+hSzoeVej7tlmQl+kZwLAKSsizFIDkyTEPoLteqjA= 235eBTH2R7QATq1JLvtg3rmjuHoM2c/lhK9joTfIM9I=",
-      "288 VRumLihxt/2P28GaKGH+pQEhU4nmt9DLStRmnlQtP7Y= LH9h27h1yQzHTODbv33szawNWdFVwL/sk7RusgjoDiY=",
-      "320 nWnFo9itgGGCsRCOjfOSrvpPl2E7o7lzoZyP59YzPos= LH9h27h1yQzHTODbv33szawNWdFVwL/sk7RusgjoDiY=",
-      "352 f6w2oNNPBLQevLmepSq1O0gmaLkyxSd89O00rZyz5co= cDDD/yJq1dfGTZhvtKrDlVbouNIMyzx80bI+48CaOMA=",
-      "384 UMDDNbx26aAJ+jpiMJIP8Zr8vooufKeHML4JTnOb7uw= xCWgB8lzbk1QxpzomHfZuI6veVvcbjhvW/rL72Qe1DQ=",
-      "416 aSd0sTGrMlWedwIYiQxcDFte41O09mk/Jmb6Eszz+Jw= aE+LV1GIkHB1FflCq/+F6Rio6FMVzybc7Ow64XKWE6I=",
-      "448 ZpQYWaYRLD5VqkRpGWhylOmZE9YMsT5aky854yFURmg= syWr3AFdRkP6+gbwSZH9mO42r9h5vCs8rHWNRrSShiQ=",
-      "480 0Rk+Opra965EBssSbYtU0lFaIkkZvOCCx0WpbekEQEc= syWr3AFdRkP6+gbwSZH9mO42r9h5vCs8rHWNRrSShiQ=",
-      "512 oaPYQn8Wzfi3QdSXyh9Vx6jsHiFtAZokf5ywL0uiTxM= syWr3AFdRkP6+gbwSZH9mO42r9h5vCs8rHWNRrSShiQ=",
-      "544 f6yhbrdszOkWHgotMfNQfnjYo4jjGIesvIIcB7ZfBxU= iEbmSM99xsL+AH7LYV3Hbwf8s1DaHzWYjceEv40bd9k=",
-      "576 u0EPzifxAh5lgmLgVu4zTBaeHeKrvri/jrRLDyxvgoE= 6wvprejdJp1t5mGVTaOp2fz2ALvK9XszJ6GJjnRgEy4=",
-      "596 jAENJfkpJ70xvqHm2Ncd6JEtTJpz/jjhOqKvVNEdims= TX8MSo3slZToS6Ol3fHQKJKFBzN6l0gwqyb2lhWuf2U="
+      "32 XtNoFWX2UzpwCe3eF7wCgm/qUt2OfuXQ5PNCEtKAXFI=",
+      "64 XtNoFWX2UzpwCe3eF7wCgm/qUt2OfuXQ5PNCEtKAXFI=",
+      "96 cZfU0B2XcUFRo2JL3HlQG0v6aJoztYkKqJX0RJPifiU=",
+      "128 wuTVcUg61uuYUra/Byv9fEoaNnJBYD5vprUexloisd8=",
+      "160 FdUiLPuLK9HzauwnfPN7CfrcYrS6O6paLhqfeq5KKKI=",
+      "192 FdUiLPuLK9HzauwnfPN7CfrcYrS6O6paLhqfeq5KKKI=",
+      "224 FdUiLPuLK9HzauwnfPN7CfrcYrS6O6paLhqfeq5KKKI=",
+      "256 235eBTH2R7QATq1JLvtg3rmjuHoM2c/lhK9joTfIM9I=",
+      "288 LH9h27h1yQzHTODbv33szawNWdFVwL/sk7RusgjoDiY=",
+      "320 LH9h27h1yQzHTODbv33szawNWdFVwL/sk7RusgjoDiY=",
+      "352 cDDD/yJq1dfGTZhvtKrDlVbouNIMyzx80bI+48CaOMA=",
+      "384 xCWgB8lzbk1QxpzomHfZuI6veVvcbjhvW/rL72Qe1DQ=",
+      "416 aE+LV1GIkHB1FflCq/+F6Rio6FMVzybc7Ow64XKWE6I=",
+      "448 syWr3AFdRkP6+gbwSZH9mO42r9h5vCs8rHWNRrSShiQ=",
+      "480 syWr3AFdRkP6+gbwSZH9mO42r9h5vCs8rHWNRrSShiQ=",
+      "512 syWr3AFdRkP6+gbwSZH9mO42r9h5vCs8rHWNRrSShiQ=",
+      "544 iEbmSM99xsL+AH7LYV3Hbwf8s1DaHzWYjceEv40bd9k=",
+      "576 6wvprejdJp1t5mGVTaOp2fz2ALvK9XszJ6GJjnRgEy4=",
+      "596 TX8MSo3slZToS6Ol3fHQKJKFBzN6l0gwqyb2lhWuf2U="
     ],
     "holds": [
-      "1 x25 xjCuLTtTjEo 5,5,1,2,48,49,1",
-      "109 x4 lnKJaswcEju 2,2,1,2,48,49,1",
-      "115 x25 Tia13oVnVfe 2,1,2,2,48,49,1",
-      "223 x6 TlFJLRuD46w 2,1,2,2,48,49,1",
-      "229 x25 Ro0boux8q9s 1,1,1,2,48,49,1",
-      "337 x4 musqXJfY9f0 1,1,1,2,48,49,1",
-      "343 x70 3UoqL+6/p6X 0,1,1,2,48,49,1",
-      "413 x25 t++wkIkAzcO 1,0,2,2,48,49,1",
-      "521 x6 M5InuGGPxs8 1,0,2,2,48,49,1",
-      "527 x70 3knsjjHrO5a 0,0,2,2,48,49,1"
-    ],
-    "random": "200:170 200:73 200:146 200:57"
+      ["1", "x25", "5,5,1,2,48,49,1"],
+      ["109", "x4", "2,2,1,2,48,49,1"],
+      ["115", "x25", "2,1,2,2,48,49,1"],
+      ["223", "x6", "2,1,2,2,48,49,1"],
+      ["229", "x25", "1,1,1,2,48,49,1"],
+      ["337", "x4", "1,1,1,2,48,49,1"],
+      ["343", "x70", "0,1,1,2,48,49,1"],
+      ["413", "x25", "1,0,2,2,48,49,1"],
+      ["521", "x6", "1,0,2,2,48,49,1"],
+      ["527", "x70", "0,0,2,2,48,49,1"]
+    ]
   },
-  "two-players/ega": {
-    "renders": 596,
-    "intervals": [
-      "32 DM4AVfDYoBQHAflW2t0PmUE1y19aM0lUQT7TAozKJBU= XtNoFWX2UzpwCe3eF7wCgm/qUt2OfuXQ5PNCEtKAXFI=",
-      "64 g9sq4jVOjLQKN7Vur7kdisA2YF1GU9d9fnoq3VS3m/g= XtNoFWX2UzpwCe3eF7wCgm/qUt2OfuXQ5PNCEtKAXFI=",
-      "96 z2Tex1Hz2kMeP2iK8ivQnaFtGndaS4kfSlkXZnrcIqc= cZfU0B2XcUFRo2JL3HlQG0v6aJoztYkKqJX0RJPifiU=",
-      "128 xidXpWCItdHdfapROHfYB97vugqnccuzn5PhZvaUQ9g= wuTVcUg61uuYUra/Byv9fEoaNnJBYD5vprUexloisd8=",
-      "160 Lo/TPgrFj4ujL0J+Y0osFofxYz1YODMwcX7cSQVSkkI= FdUiLPuLK9HzauwnfPN7CfrcYrS6O6paLhqfeq5KKKI=",
-      "192 paBvkoTpAkkzsY64tGr99lt237Bycm8IH5LcOYFqdjo= FdUiLPuLK9HzauwnfPN7CfrcYrS6O6paLhqfeq5KKKI=",
-      "224 1oSPAAE/dAceQDugPOX1uIe4XHR8L8g/CBUw2APcOkc= FdUiLPuLK9HzauwnfPN7CfrcYrS6O6paLhqfeq5KKKI=",
-      "256 TGwkPcZDKBYEgyrYuPGlaXeONQOKyuxLNOMxTtu0Z24= 235eBTH2R7QATq1JLvtg3rmjuHoM2c/lhK9joTfIM9I=",
-      "288 l6yHf8rZKUeBLiF/HgcYnXsld4+5KAenDdU9XzTxYvY= LH9h27h1yQzHTODbv33szawNWdFVwL/sk7RusgjoDiY=",
-      "320 RHklVugp1sATNLuP0bJ2Z9LmHMMDVQBRNigwjaZUmyw= LH9h27h1yQzHTODbv33szawNWdFVwL/sk7RusgjoDiY=",
-      "352 3Tgu8QAlMc/uCUio5tLGpTr5UCLL6jQvXpmjm+KfL+0= cDDD/yJq1dfGTZhvtKrDlVbouNIMyzx80bI+48CaOMA=",
-      "384 ObmgiVV8HwKw21AFO3sV8O5Vr4Hbzoes4tqbYZO4smE= xCWgB8lzbk1QxpzomHfZuI6veVvcbjhvW/rL72Qe1DQ=",
-      "416 BEF6n26BOyvjF3ZPMc1MVJ3OL/+t5SsE/kcLqOXhQ1U= aE+LV1GIkHB1FflCq/+F6Rio6FMVzybc7Ow64XKWE6I=",
-      "448 +6p06PZa3/9yO7+AXI+3rrztNX/uEaMYrvVFDxoHCRg= syWr3AFdRkP6+gbwSZH9mO42r9h5vCs8rHWNRrSShiQ=",
-      "480 XL0qzDKrsuFJPxhHsfSgTl/zCeIeHHLkUbUPYXsh64I= syWr3AFdRkP6+gbwSZH9mO42r9h5vCs8rHWNRrSShiQ=",
-      "512 9NkZ9RStKI6uQGvBnszXo4NrdAWmwmu19JOeYpi5djk= syWr3AFdRkP6+gbwSZH9mO42r9h5vCs8rHWNRrSShiQ=",
-      "544 HTVLN1wALYfZZgf3F/uMJ6kiFeD+jm8JtK8IyCFK/yA= iEbmSM99xsL+AH7LYV3Hbwf8s1DaHzWYjceEv40bd9k=",
-      "576 RwmRLxDF/5eubhzwRrU4l/XAMWo5z7AWr0bfjd9Na/c= 6wvprejdJp1t5mGVTaOp2fz2ALvK9XszJ6GJjnRgEy4=",
-      "596 hSQjnRAulBFdOGfFiuB2BpHd/u3Ln15CLHwhlULmPNA= TX8MSo3slZToS6Ol3fHQKJKFBzN6l0gwqyb2lhWuf2U="
-    ],
-    "holds": [
-      "1 x25 FQmYxBamesq 5,5,1,2,48,49,1",
-      "109 x4 JfkVSm1lPR4 2,2,1,2,48,49,1",
-      "115 x25 YYbWrsg4cNf 2,1,2,2,48,49,1",
-      "223 x6 wVQFDNWsQEM 2,1,2,2,48,49,1",
-      "229 x25 vSoUK3AbZD3 1,1,1,2,48,49,1",
-      "337 x4 UGcBkniDtYk 1,1,1,2,48,49,1",
-      "343 x70 81GysP0Js1o 0,1,1,2,48,49,1",
-      "413 x25 zjdZXcTHur6 1,0,2,2,48,49,1",
-      "521 x6 nlVVH4M14RO 1,0,2,2,48,49,1",
-      "527 x70 zL+3cxAQMtP 0,0,2,2,48,49,1"
-    ],
-    "random": "200:170 200:73 200:146 200:57"
-  },
-  "last-life/cga": {
+  "last-life": {
+    "random": "200:170",
     "renders": 184,
     "intervals": [
-      "32 slgMOJ/rI/rrN++5QffnUVjgw73O8bLByfq0jfQkRj8= 3ghpuJUsgG/Q3AXGZSQkusuCeU/JSE8659IAQDUHUmI=",
-      "64 5j6sV73pu/CivZl73OS8ohRDxmZvEk32shPH1vX+DJA= 3ghpuJUsgG/Q3AXGZSQkusuCeU/JSE8659IAQDUHUmI=",
-      "96 OVcmIrQ0QHMXNYN02qAxzbgew3Z6RgWAoCTnxVZOZ9s= gNgBUhdw8wKxMxdLlDH7lqkE8XX8Le2lxF6elTaiaoU=",
-      "128 XlCbMYRtBKRZSwONd625LUQwVS7sFqK+rwpmrTdPi5I= cjCO8PWy75cfBnlpMmddywB5nDLOPBAT4QFtW3r1y7A=",
-      "160 GBUxFdUx5hfxHouJIJxNh3WaSDorqukZkvvT4iA8BTU= cgLp5HB4XSUODF32QN0jvOc8ENjy2UeiWCGFXIyLXn4=",
-      "184 /UKXzlLnxPYulaOSjlH/2sgNNVGv1P9Wvm9rAgmc/Ck= 2ya1gB3nm5vexTnAHgJFASIn/hydB4/20pbNh8gnBgo="
+      "32 3ghpuJUsgG/Q3AXGZSQkusuCeU/JSE8659IAQDUHUmI=",
+      "64 3ghpuJUsgG/Q3AXGZSQkusuCeU/JSE8659IAQDUHUmI=",
+      "96 gNgBUhdw8wKxMxdLlDH7lqkE8XX8Le2lxF6elTaiaoU=",
+      "128 cjCO8PWy75cfBnlpMmddywB5nDLOPBAT4QFtW3r1y7A=",
+      "160 cgLp5HB4XSUODF32QN0jvOc8ENjy2UeiWCGFXIyLXn4=",
+      "184 2ya1gB3nm5vexTnAHgJFASIn/hydB4/20pbNh8gnBgo="
     ],
     "holds": [
-      "1 x25 RTNGStNJ0HY 5,5,1,1,48,49,1",
-      "109 x4 pZPXU5WiC6W 1,5,1,1,48,49,1",
-      "115 x70 zajgf0QVT9g 0,5,1,1,48,49,1"
-    ],
-    "random": "200:170"
-  },
-  "last-life/ega": {
-    "renders": 184,
-    "intervals": [
-      "32 4RC+Isr5rJuswQ+D42xiKIfjX7qnA3cRtYl7ObsKC1o= 3ghpuJUsgG/Q3AXGZSQkusuCeU/JSE8659IAQDUHUmI=",
-      "64 B3e2JpYLtX1/XWi1jPm78DzLdgA93uEvLqjTuT1dsdM= 3ghpuJUsgG/Q3AXGZSQkusuCeU/JSE8659IAQDUHUmI=",
-      "96 jTfK05b6osupLQ/2bYwekfdFhCJ5Sz9OqnBHPm1DSek= gNgBUhdw8wKxMxdLlDH7lqkE8XX8Le2lxF6elTaiaoU=",
-      "128 ZVpZK9rJ5GOlZqFUus1DVgl8zFT3YCnkiHiC6yJqccA= cjCO8PWy75cfBnlpMmddywB5nDLOPBAT4QFtW3r1y7A=",
-      "160 883Nz3O2IdS7P7tTJFZkHRIgbSWZB2BcqYlIlwj4AbU= cgLp5HB4XSUODF32QN0jvOc8ENjy2UeiWCGFXIyLXn4=",
-      "184 3xAfewO6cB1t2SYeTD44xcnhjYMVsRJ5j/xjCcTS7G8= 2ya1gB3nm5vexTnAHgJFASIn/hydB4/20pbNh8gnBgo="
-    ],
-    "holds": [
-      "1 x25 XG5E3mik6gt 5,5,1,1,48,49,1",
-      "109 x4 +66zrGmf9ye 1,5,1,1,48,49,1",
-      "115 x70 MsxSx61Gy5h 0,5,1,1,48,49,1"
-    ],
-    "random": "200:170"
+      ["1", "x25", "5,5,1,1,48,49,1"],
+      ["109", "x4", "1,5,1,1,48,49,1"],
+      ["115", "x70", "0,5,1,1,48,49,1"]
+    ]
   }
 }
