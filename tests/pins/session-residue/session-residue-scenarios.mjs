@@ -91,7 +91,7 @@ async function menuSelections() {
 
     await runSession(
       (name, game) => {
-        const { session, input } = game;
+        const { session } = game;
         // The menu holds what it offers as chosen (the street, the players).
         const { menu } = game.lobby;
 
@@ -110,7 +110,7 @@ async function menuSelections() {
             recordedStageNumberOf(session.alternate),
             menuStageOf(menu),
             session.playerCount,
-            deviceIndexOf(input),
+            deviceIndexOf(game),
             menu.furthestStreetId,
             menuPlayerMarkerOf(menu),
             menuDeviceMarkerOf(menu),
@@ -135,25 +135,24 @@ function controls() {
   for (const device of [0, 1]) {
     for (let activeLow = 0; activeLow < 256; activeLow++) {
       const game = new Game();
-      const input = game.input;
       const source = activeLowSource((choice) =>
         choice === deviceNamed(device) ? activeLow : 0xff,
       );
 
-      setRecordedDevice(input, deviceNamed(device));
+      setRecordedDevice(game, deviceNamed(device));
       const trace = [];
 
       for (let poll = 0; poll < 3; poll++) {
-        const reading = pollControls(input, source);
+        const reading = pollControls(game, source);
 
         trace.push([
           reading,
           source.activeLow(),
-          playerControlsOf(input).map(({ controls, fire }) => [controls, fire]),
+          playerControlsOf(game).map(({ controls, fire }) => [controls, fire]),
         ]);
       }
 
-      rows.push([device, activeLow, trace, readFireHistoryOf(input, source)]);
+      rows.push([device, activeLow, trace, readFireHistoryOf(game, source)]);
     }
   }
 

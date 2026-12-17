@@ -2,6 +2,7 @@ import { withRecordedSound } from '../../adapters/recorded/recorded-sound.mjs';
 import { ordinalOfTurn } from '../../adapters/session-probe.mjs'; // Serves actor-play.json: records actor behaviour in play as digests of entity records (via adapters/recorded-entity.mjs).
 import { createHash } from 'node:crypto';
 import { Game } from '../../../dist/game.js';
+import { BrowserKeyboard } from '../../../dist/keyboard/browser-keyboard.js';
 import { loadRuntimeArtwork } from '../../adapters/artwork.mjs';
 import { recordedEntity } from '../../adapters/recorded/recorded-entity.mjs';
 import { withSceneryDraws } from '../../adapters/recorded/dos-scenery-draws.mjs';
@@ -73,6 +74,7 @@ async function play(seed, onBoundary) {
           return ++tick;
         },
       },
+      keyboard: new BrowserKeyboard(),
       speaker: {
         playTone: (...args) => sounds.push(['tone', tick, ...args]),
         playNoise: ({ milliseconds }) => sounds.push(['noise', tick, milliseconds]),

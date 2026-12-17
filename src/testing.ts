@@ -1,9 +1,11 @@
 /*
  * What a test or a tool puts in the place of a game's host: a clock it moves, a speaker that writes down
- * what it is asked, a presenter that counts or keeps the pictures, and the observer of the loop's
- * boundaries. Nothing in the shipped page imports this file.
+ * what it is asked, a keyboard it types on, a presenter that counts or keeps the pictures, and the observer
+ * of the loop's boundaries. Nothing in the shipped page imports this file.
  */
 import type { Noise, SoundOutput } from './audio/index.js';
+import { BrowserKeyboard } from './keyboard/browser-keyboard.js';
+import type { KeySource } from './keyboard/index.js';
 import type { Bitmap } from './rendering/drawing.js';
 import type { Game, GameBoundary, GameEnvironment, GameOptions } from './game.js';
 import type { GameClock } from './utils.js';
@@ -118,6 +120,8 @@ export interface TestHost {
   readonly environment: GameEnvironment;
   readonly clock: ScriptedClock;
   readonly speaker: RecordingSpeaker;
+  /** Where the test presses and releases the game's keys. */
+  readonly keyboard: KeySource;
   readonly presenter: RecordingPresenter;
 }
 
@@ -137,12 +141,14 @@ export function testHost(options: TestHostOptions = {}): TestHost {
   } = options;
   const clock = new ScriptedClock(0, onWait);
   const speaker = new RecordingSpeaker(clock, onNoise);
+  const keyboard = new BrowserKeyboard();
   const presenter = new RecordingPresenter(presentationBudget, keepPictures, onPicture);
   const environment: GameEnvironment = {
     randomInteger: () => 0,
     ...rest,
     clock,
     speaker,
+    keyboard,
     present: (picture) => {
       presenter.present(picture);
     },
@@ -158,5 +164,5 @@ export function testHost(options: TestHostOptions = {}): TestHost {
     }),
   };
 
-  return { environment, clock, speaker, presenter };
+  return { environment, clock, speaker, keyboard, presenter };
 }

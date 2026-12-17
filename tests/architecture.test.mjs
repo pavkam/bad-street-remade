@@ -186,17 +186,29 @@ test('production functions and browser dependencies contain no CPU execution sca
   }
 });
 
-test('actors know nothing of the HUD, the keyboard, the lobby, the players or the session', () => {
-  const outside = /from '(?:\.\.\/)+(?:hud\/|lobby\/|keyboard\.js|session\/|game\.js)/;
+test('actors know nothing of the HUD, the lobby, the players or the session, and only the buttons of the keyboard', () => {
+  const outside = /from '(?:\.\.\/)+(?:hud\/|lobby\/|keyboard\/(?!index\.js)|session\/|game\.js)/;
 
   for (const file of files('src/actors').filter((file) => file.endsWith('.ts'))) {
-    assert.doesNotMatch(readFileSync(file, 'utf8'), outside, file);
+    const source = readFileSync(file, 'utf8');
+
+    assert.doesNotMatch(source, outside, file);
+
+    for (const [, taken] of source.matchAll(/import (.*) from '(?:\.\.\/)+keyboard\/index\.js'/g)) {
+      assert.equal(taken, 'type { Button }', file);
+    }
+  }
+});
+
+test('the keyboard knows nothing of the game', () => {
+  for (const file of files('src/keyboard')) {
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /from '\.\.\//, file);
   }
 });
 
 test('a session knows nothing of the game that plays it', () => {
   // The buttons are the words the demo's player speaks, and the utilities are nobody's.
-  const allowed = new Set(['../actors/controls.js', '../utils.js']);
+  const allowed = new Set(['../keyboard/index.js', '../utils.js']);
 
   for (const file of files('src/session').filter((file) => file.endsWith('.ts'))) {
     for (const [, from] of readFileSync(file, 'utf8').matchAll(/from '(\.\.\/[^']*)'/g)) {

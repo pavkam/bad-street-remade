@@ -6,13 +6,12 @@ import { Font, TextLayer } from './rendering/font.js';
 import { StreetScenery } from './rendering/panorama.js';
 import { type ActorFamily, FAMILIES, spritesWithPictures } from './actors/families.js';
 import { StageDirector, type Street, streetById } from './streets/street.js';
-import { GameParameters } from './parameters.js';
-import { GameInput, GameKeyboard, LEAVE_KEY } from './keyboard.js';
+import { GameParameters, LEAVE_KEY } from './parameters.js';
+import type { Button, Keyboard } from './keyboard/index.js';
 import { Cast } from './actors/cast.js';
 import { checkDrawable, checkFamilies } from './actors/family-checks.js';
 import { ActorRoster, ActorScheduler } from './actors/roster.js';
-import type { ActorContext, ActorPlay } from './actors/context.js';
-import type { Controls } from './actors/controls.js';
+import type { ActorContext, ActorPlay, Controls } from './actors/context.js';
 import { PurseBonus } from './actors/granny.js';
 import type { SoundOutput, SoundSystem } from './audio/index.js';
 import { Synthesizer } from './audio/synthesizer.js';
@@ -78,6 +77,17 @@ const NO_OUTPUT: SoundOutput = {
 /** The street a game starts on unless the menu says otherwise, and the one the demo plays. */
 const FIRST_STREET = 1;
 
+/** Switches the sound off and on. */
+const SOUND_KEY = 'F1';
+/** Switches the music off and on. */
+const MUSIC_KEY = 'F2';
+
+/** The keyboard of a game without a host: nobody presses a key. */
+const NO_KEYS: Keyboard = {
+  heldButtons: () => new Set<Button>(),
+  nextKey: () => undefined,
+};
+
 /** What a game is built from: its streets and its families of actors, its pictures and its random numbers. */
 export interface GameOptions {
   /** The playable streets; the original ten by default. */
@@ -100,7 +110,8 @@ export class Game {
   readonly streets: readonly Street[];
   readonly families: readonly ActorFamily[];
   readonly randomInteger: RandomInteger;
-  readonly keyboard: GameKeyboard;
+  /** The host's keyboard; the game looks at it when it polls. */
+  readonly keyboard: Keyboard;
   readonly motion: SlotMotion;
   readonly geometry: Geometry;
   /** The tables the actor families make, and the values actors of a kind share; see Cast. */
@@ -125,7 +136,6 @@ export class Game {
   private current: Session;
   readonly purse: PurseBonus;
   readonly audio: SoundSystem<GameSound>;
-  readonly input: GameInput;
   /** Holds the buttons in the demo; its gestures go on from one demo to the next. */
   readonly demoPlayer: DemoPlayer;
   /** What the actors read of the game being played. */
@@ -159,6 +169,7 @@ export class Game {
     this.families = options.families ?? environment?.families ?? FAMILIES;
     this.randomInteger = options.randomInteger ?? environment?.randomInteger ?? randomInteger;
     this.artwork = options.artwork;
+    this.keyboard = environment?.keyboard ?? NO_KEYS;
     const slots = new Slots(INITIAL_POSE);
 
     this.slots = slots;
@@ -174,9 +185,7 @@ export class Game {
     // The session's own parts: each takes only what it uses, built in dependency order.
     this.audio = new Synthesizer<GameSound>(environment?.speaker ?? NO_OUTPUT);
     this.audio.enqueue(streetTheme);
-    this.input = new GameInput();
     this.demoPlayer = new DemoPlayer(this.randomInteger);
-    this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
     this.current = this.newDemo();
     this.purse = new PurseBonus(() => this.session.turn);
     const currentStreet = (): Street => this.street;
@@ -193,7 +202,7 @@ export class Game {
       get heldByPlayer() {
         return !session().isDemo;
       },
-      readButtons: () => this.session.readButtons() ?? this.input.poll(),
+      readButtons: () => this.session.readButtons() ?? this.keyboard.heldButtons(),
     };
     this.hud = new Hud(
       this.withSession({ slots, highScores: this.highScores }),
@@ -377,19 +386,35 @@ export class Game {
     }
   }
 
+  /** The last key pressed since the previous poll, if any. The sound and music keys work even when another key followed. */
   pollKey(): string | undefined {
     this.serviceSoundTimer();
-    const key = this.keyboard.pollKeys();
+    let last: string | undefined;
+
+    for (let key = this.keyboard.nextKey(); key !== undefined; key = this.keyboard.nextKey()) {
+      this.switchSound(key);
+      last = key;
+    }
 
     if (this.stopped) {
       throw new GameExit();
     }
 
-    return key;
+    return last;
   }
 
+  /** The sound key and the music key switch theirs off and on. */
+  private switchSound(key: string): void {
+    if (key === SOUND_KEY) {
+      this.audio.toggleSound();
+    } else if (key === MUSIC_KEY) {
+      this.audio.toggleMusic();
+    }
+  }
+
+  /** Whether the attack button is held. */
   readFire(): boolean {
-    return this.input.poll().attack;
+    return this.keyboard.heldButtons().has('attack');
   }
 
   stop(): void {
@@ -503,13 +528,14 @@ export type GameBoundary =
   | 'high-score.key';
 
 /**
- * What the host gives a game to run on: its clock, its speaker, where the picture is shown and how
- * it waits. The page's is `BrowserGame` (src/page.ts); a test's is scripted (src/testing.ts). The
+ * What the host gives a game to run on: its clock, its speaker, its keyboard, where the picture is shown
+ * and how it waits. The page's is `BrowserGame` (src/page.ts); a test's is scripted (src/testing.ts). The
  * lobby, the demo and the stage each take the game as a `Pick` of the members they use.
  */
 export interface GameEnvironment extends Omit<GameOptions, 'artwork'> {
   clock: GameClock;
   speaker: SoundOutput;
+  keyboard: Keyboard;
   /** Show a picture. */
   present(picture: Bitmap): void;
   yieldInput(): Promise<void>;

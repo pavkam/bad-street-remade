@@ -1,4 +1,4 @@
-import type { ButtonSet } from '../actors/controls.js';
+import type { Button } from '../keyboard/index.js';
 import type { DemoPlayer } from './demo-player.js';
 import type { SessionOptions } from './index.js';
 import { BaseSession } from './session.js';
@@ -33,7 +33,7 @@ export class DemoSession extends BaseSession {
     super(options, { lives: 0, streetId: options.streetId, stageNumber: 0 });
   }
 
-  override readButtons(): ButtonSet {
+  override readButtons(): ReadonlySet<Button> {
     return this.player.readButtons();
   }
 

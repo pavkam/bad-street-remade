@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
 import { Game } from '../../dist/game.js';
+import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { displayedDigitsOf, recordedSessionOf } from '../adapters/session-probe.mjs';
 import { replayClock } from './clock.mjs';
 import { frameRecorder } from './frame-record.mjs';
@@ -35,6 +36,7 @@ export async function playCarryover() {
     {
       randomInteger: () => 0,
       clock,
+      keyboard: new BrowserKeyboard(),
       speaker: { playTone() {}, playNoise() {}, silence() {} },
       async waitMilliseconds() {},
       async yieldInput() {

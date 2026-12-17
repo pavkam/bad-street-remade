@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
 import { Game } from '../dist/game.js';
+import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { setScore, useMode } from './adapters/session-probe.mjs';
 import { replayClock } from './replays/clock.mjs';
 import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mjs';
@@ -22,6 +23,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     {
       clock,
       randomInteger: () => 0,
+      keyboard: new BrowserKeyboard(),
       speaker: { playTone() {}, playNoise() {}, silence() {} },
       async waitMilliseconds() {},
       async yieldInput() {

@@ -1,4 +1,4 @@
-import type { ButtonSet } from '../actors/controls.js';
+import type { Button } from '../keyboard/index.js';
 import type { Player, PlayerName } from './player.js';
 
 export type { Player, PlayerName, Stage } from './player.js';
@@ -66,7 +66,7 @@ export interface Session {
   /** Pays the active player for the seconds left on the clock; whether a life came of it. */
   awardTimeBonus(seconds: number): boolean;
   /** The buttons a session that plays itself holds at this poll; undefined when a person plays. */
-  readButtons(): ButtonSet | undefined;
+  readButtons(): ReadonlySet<Button> | undefined;
   /** Counts one poll of a session that ends by itself (the demo); whether its time is up. */
   timeIsUp(): boolean;
 }

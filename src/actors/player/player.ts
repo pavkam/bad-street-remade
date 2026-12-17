@@ -1,4 +1,4 @@
-import { ButtonSet } from '../controls.js';
+import type { Button } from '../../keyboard/index.js';
 import { Facing } from '../facing.js';
 import {
   type ActionIdentity,
@@ -22,7 +22,15 @@ import {
   sweep,
   turningStrike,
 } from './attacks.js';
-import { heldCrouch, idle, runningJump, standingJump, walkWhileHeld } from './movement.js';
+import {
+  heldCrouch,
+  idle,
+  mirrored,
+  opposing,
+  runningJump,
+  standingJump,
+  walkWhileHeld,
+} from './movement.js';
 import {
   deathAnimation,
   heavyKnockdown,
@@ -76,7 +84,7 @@ export class PlayerActor extends CombatantActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.inputSelection(ButtonSet.none);
+        return this.inputSelection(new Set());
       default:
         return this.unknownStart(mode);
     }
@@ -95,21 +103,21 @@ export class PlayerActor extends CombatantActor {
       case Impact.Combination:
         return this.struckBy(impactReaction, 'impact:Combination');
       case Impact.Light:
-        return this.inputSelection(ButtonSet.of('attack'));
+        return this.inputSelection(new Set(['attack']));
       case Impact.Stagger:
-        return this.inputSelection(ButtonSet.of('attack', 'up'));
+        return this.inputSelection(new Set(['attack', 'up']));
       case Impact.Knockback:
-        return this.inputSelection(ButtonSet.of('attack', 'down'));
+        return this.inputSelection(new Set(['attack', 'down']));
       case Impact.Forward:
-        return this.inputSelection(ButtonSet.of('attack', 'up', 'down'));
+        return this.inputSelection(new Set(['attack', 'up', 'down']));
       case Impact.Upper:
-        return this.inputSelection(ButtonSet.of('attack', 'left'));
+        return this.inputSelection(new Set(['attack', 'left']));
       case Impact.HeldStrike:
-        return this.inputSelection(ButtonSet.of('attack', 'up', 'left'));
+        return this.inputSelection(new Set(['attack', 'up', 'left']));
       case Impact.Low:
-        return this.inputSelection(ButtonSet.of('attack', 'down', 'left'));
+        return this.inputSelection(new Set(['attack', 'down', 'left']));
       case Impact.Transform:
-        return this.inputSelection(ButtonSet.of('attack', 'right'));
+        return this.inputSelection(new Set(['attack', 'right']));
     }
   }
 
@@ -168,20 +176,20 @@ export class PlayerActor extends CombatantActor {
     return this.select(this.restoreAssetAndRefresh.bind(this), identity);
   }
 
-  private inputSelection(buttons: ButtonSet): ActionSelection {
+  private inputSelection(buttons: ReadonlySet<Button>): ActionSelection {
     const identity = { kind: 'input', buttons } as const;
     const move = (method: () => ActorSequence): ActionSelection =>
       this.select(method, identity, {
-        allowsLinkedFollowup: !buttons.onlyDown,
+        allowsLinkedFollowup: !(buttons.size === 1 && buttons.has('down')),
       });
     const directions = {
-      up: buttons.up,
-      down: buttons.down,
-      left: buttons.left,
-      right: buttons.right,
+      up: buttons.has('up'),
+      down: buttons.has('down'),
+      left: buttons.has('left'),
+      right: buttons.has('right'),
     };
 
-    if (buttons.attack) {
+    if (buttons.has('attack')) {
       return this.attackSelection(directions, identity, move);
     }
 
@@ -251,15 +259,15 @@ export class PlayerActor extends CombatantActor {
 
   override readSelection(): ActionSelection {
     const { controls } = this.game;
-    let buttons = controls.readButtons();
+    const buttons = controls.readButtons();
 
     if (controls.heldByPlayer) {
-      if (buttons.opposing) {
+      if (opposing(buttons)) {
         return this.control.lastSelection ?? this.defaultSelection;
       }
 
-      if (buttons.attack && this.state.facing !== Facing.Right && buttons.horizontal) {
-        buttons = buttons.mirrored();
+      if (buttons.has('attack') && this.state.facing !== Facing.Right) {
+        return this.inputSelection(mirrored(buttons));
       }
     }
 

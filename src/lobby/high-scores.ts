@@ -171,11 +171,12 @@ export class HighScoreScreen {
     } while (this.game.pollKey() !== undefined);
   }
 
-  /** Takes the name for the row at `rank` from the keys, until Enter, fire or the idle limit; the finished entry. */
-  async takeName(rank: number): Promise<NameEntry> {
+  /** Takes the name for the row at `rank` from the keys, until Enter, fire or the idle limit; whether fire ended it. */
+  private async takeName(rank: number): Promise<boolean> {
     // The rank comes from `HighScoreTable.insert`, so the row exists.
     const row = requiredAt(this.game.highScores.rows, rank);
     const typing: NameEntry = { rank, field: new TextField(NAME_LENGTH, NAME_ENTRY_IDLE_POLLS) };
+    let endedByFire = false;
 
     this.nameEntry = typing;
     this.drawTable();
@@ -184,6 +185,7 @@ export class HighScoreScreen {
     // The name is taken as typed once the player has been idle this long; any key restarts the wait.
     while (!typing.field.waitedOut()) {
       if (this.game.readFire()) {
+        endedByFire = true;
         break;
       }
 
@@ -217,7 +219,7 @@ export class HighScoreScreen {
     this.nameEntry = undefined;
     this.drawTable();
 
-    return typing;
+    return endedByFire;
   }
 
   /**
@@ -239,7 +241,11 @@ export class HighScoreScreen {
         await environment.yieldInput();
       }
 
-      await this.takeName(rank);
+      // RULE: fire that ends the name leaves the table too. Enter ends the name as a typed key, before the
+      // game looks at it as fire, so the table stays up for at least a frame.
+      if (await this.takeName(rank)) {
+        return 'continue';
+      }
     }
 
     return this.showTable(inserted);
@@ -247,10 +253,6 @@ export class HighScoreScreen {
 
   /** Leave the table up until a key, fire or the end of the wait; 'to-menu' when a key or the demo's end leaves it. */
   private async showTable(inserted: boolean): Promise<FlowStep> {
-    if (inserted && this.game.input.controls.attack) {
-      return 'continue';
-    }
-
     const frames = inserted ? RANKED_SCORE_FRAMES : UNRANKED_SCORE_FRAMES;
 
     for (let remaining = frames; remaining > 0; remaining--) {

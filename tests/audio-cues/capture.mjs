@@ -19,6 +19,8 @@ export async function cueRecorder(root, replaced = {}, prepare = withRecordedSou
   const { Game } = await module('game.js');
   const { PlayerActor } = await module('actors/player/player.js');
   const { impact } = await module('sounds/impact.js');
+  // A build from before 2026-12-17 has a keyboard of its own.
+  const { BrowserKeyboard } = await module('keyboard/browser-keyboard.js').catch(() => ({}));
 
   return function replay(cue, length, actions = {}) {
     let tick = 0;
@@ -39,7 +41,11 @@ export async function cueRecorder(root, replaced = {}, prepare = withRecordedSou
     };
     const game = new Game(
       { artwork: { sprites: new Map(), hud: new Map() } },
-      { clock: { readTick: () => tick }, speaker },
+      {
+        clock: { readTick: () => tick },
+        speaker,
+        keyboard: BrowserKeyboard && new BrowserKeyboard(),
+      },
     );
     const actor = new PlayerActor(game, game.slots.items[0]);
 
