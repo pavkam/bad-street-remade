@@ -2394,7 +2394,7 @@
       ""
     ],
     "194": [
-      "ea9bd7222f9012099d57a1099f179203a99395521034e917ce738d50ef339809",
+      "39bbef637c8794ae9a45df9db02d3374cc4a747b12319e988aa6f1d7a001ed6f",
       "project",
       194,
       null,
@@ -2634,7 +2634,7 @@
       "Compose the in-game HUD from named widgets"
     ],
     "234": [
-      "061d0f82124f0eab60e76bea2fd7a43c804d97c90e74fcbf8da57fcf9f4ac9ce",
+      "a442311afd21473ee7313381d93cc784d49be295ad39831ee865cd4a49f1003e",
       "lane",
       194,
       234,
@@ -4712,6 +4712,14 @@
       213,
       213,
       "Commit the scripts that repainted the streets and sprites"
+    ],
+    "498": [
+      "818d4df02b653a698d447e447e523340bf4c30968ec849737a845ecdcfa80ff1",
+      "task",
+      194,
+      234,
+      234,
+      "Give the sound its own baseline and drop the DOS recordings of it"
     ],
     "68": [
       "1a5df32d7090ddb2de4c561e2e46d0a71d6a2853894a869cfe8f70738a48f12c",
