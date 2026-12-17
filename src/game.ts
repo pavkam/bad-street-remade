@@ -28,7 +28,7 @@ import { StreetCamera } from './streets/street-camera.js';
 import { StageDirector } from './streets/stage.js';
 import { HitResponse } from './actors/hit-response.js';
 import { StreetRun } from './streets/street-run.js';
-import { GameHud, StatusPanel } from './hud/hud.js';
+import { Hud } from './hud/hud.js';
 import { SpriteLayer } from './rendering/sprites.js';
 import { PlayerSession, type SessionMode } from './player-state.js';
 import { Demo, DemoPlayer } from './lobby/demo.js';
@@ -97,7 +97,7 @@ export class GameComponents {
   /** Holds the buttons in the demo; its gestures go on from one demo to the next. */
   readonly demoPlayer: DemoPlayer;
   /** What the status panel shows. */
-  readonly hud: GameHud;
+  readonly hud: Hud;
   readonly stage: StageDirector;
   readonly highScores = new HighScoreTable();
   constructor(options: GameOptions = {}) {
@@ -123,14 +123,14 @@ export class GameComponents {
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
     this.session = new PlayerSession({ streets: this.streets, audio: this.audio });
     this.purse = new PurseBonus(() => this.session.turn);
-    this.hud = new GameHud({
-      session: this.session,
-      slots,
-      highScores: this.highScores,
-    });
+    this.hud = new Hud(
+      { session: this.session, slots, highScores: this.highScores },
+      font,
+      artwork?.hud ?? new Map(),
+    );
     // From the back to the front: a sprite is drawn over the text and over the panel.
     this.renderer = new Renderer([
-      new StatusPanel(this.hud, font, artwork?.hud ?? new Map()),
+      this.hud,
       this.scenery,
       this.screenText,
       new SpriteLayer(slots, spritesWithPictures(artwork?.sprites ?? new Map(), this.families)),

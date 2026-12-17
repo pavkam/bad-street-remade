@@ -134,7 +134,7 @@ export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
       ? undefined
       : (hud.game.slots.items[number] ?? { slot: number, role: undefined });
 
-  hud.opponent = actorOf(slot);
+  hud.gauges.opponent = actorOf(slot);
   // The panel was drawn for `previous` (the recordings kept it apart from the followed actor): it is framed
   // exactly when there was one. The old fields could also hold a previous slot on a panel that was never
   // framed (11 of the 216 cases of opponentPanelVisible); no play reaches that. After the constructor the
@@ -144,8 +144,8 @@ export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
   // panel (stage-play skips it), and a two-player hand-over runs no startGame: the panel keeps what the
   // last update left, which is framed or cleared. Proof of the digest: this probe on 917080f5, the code
   // before the previous slot went, gives the same digest as the code after.
-  hud.opponentGauge = previous === 255 ? undefined : 10;
-  hud.opponentCountdown = countdown;
+  hud.gauges.opponentGauge = previous === 255 ? undefined : 10;
+  hud.gauges.opponentCountdown = countdown;
 }
 
 // The stage clock's cells under the names the pins and tests use; the clock object holds them. The recordings
@@ -194,7 +194,7 @@ export function updateStageClockOf({ session, slots }, redraw) {
  */
 export function stageOutcomeOf(components, services) {
   components.hud.showActivePlayerLives = () => services.redrawLives();
-  components.hud.resetClockFlash = () => services.markTimerTilesDirty();
+  components.hud.clock.resetFlash = () => services.markTimerTilesDirty();
   const highScoreScreen = {
     run: async () => ((await services.enterHighScore()).returnToMenu ? 'to-menu' : 'continue'),
   };
@@ -408,7 +408,7 @@ export function nameTilesOf(name) {
 
 // The leader's initials as stored characters (font tile + 47).
 export function leaderCharactersOf(hud) {
-  return fontTiles(hud.leaderInitials).map((tile) => tile + 47);
+  return fontTiles(hud.leader.initials).map((tile) => tile + 47);
 }
 
 // The ASCII digits the stage panel shows for a player's stage number.

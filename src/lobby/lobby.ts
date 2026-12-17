@@ -36,7 +36,7 @@ export class Lobby {
     components.response.clear();
     components.beginScreen();
     components.response.holdStreetEdge();
-    components.hud.resetClockFlash();
+    components.hud.clock.resetFlash();
     components.audio.playMusic();
     const choice = await this.menu.run();
 

@@ -4,7 +4,7 @@ import type { BadstrGame, FlowStep, GameComponents } from '../game.js';
 import { ActorKind } from '../actors/kinds.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { line, numberText, type ScreenLine } from '../rendering/font.js';
-import { STAGE_NUMBER_CELLS } from '../hud/hud.js';
+import { STAGE_NUMBER_CELLS } from '../hud/player-panel.js';
 import { LEAVE_KEY } from '../keyboard.js';
 
 /** The "STAGE n" message stays up this long. */
@@ -106,12 +106,12 @@ export class StagePlay {
     if (!this.state.session.isDemo) {
       // Until the street has scrolled in, the panel shows the clock as it was, not the new street's
       // full time. A key that leaves during the scroll leaves it so, for the menu.
-      this.state.hud.holdClock();
+      this.state.hud.clock.hold();
       const { session } = this.state;
 
       session.clock.start(session.street, session.active.checkpoint);
-      this.state.hud.resetClockFlash();
-      this.state.hud.showClock();
+      this.state.hud.clock.resetFlash();
+      this.state.hud.clock.show();
     }
 
     const street = this.resetStageState();
@@ -120,7 +120,7 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    this.state.hud.releaseClock();
+    this.state.hud.clock.release();
 
     if (this.state.audio.playing === SoundCueId.Knockdown) {
       this.state.audio.playMusic();
@@ -235,7 +235,7 @@ export class StagePlay {
       this.state.hud.showActivePlayerLives();
 
       if (exhausted) {
-        this.state.hud.resetClockFlash();
+        this.state.hud.clock.resetFlash();
         afterTable = await this.game.highScoreScreen.run(session.active.score);
       }
 
@@ -297,7 +297,7 @@ export class StagePlay {
 
     this.state.response.clear();
     this.state.response.holdStreetEdge();
-    this.state.hud.resetClockFlash();
+    this.state.hud.clock.resetFlash();
   }
 
   /** Start of a frame: the score, the street cues, the camera and the encounter follow the player. */
@@ -320,14 +320,14 @@ export class StagePlay {
     // The demo has no clock and no stamina bars.
     if (!session.isDemo) {
       session.clock.update(slots.player);
-      hud.showClock();
+      hud.clock.show();
     }
 
-    hud.blinkLowTimeWarning();
+    hud.clock.blinkLowTimeWarning();
 
     if (!session.isDemo) {
-      hud.showPlayerStamina();
-      hud.updateOpponentStaminaPanel();
+      hud.gauges.showPlayer();
+      hud.gauges.updateOpponent();
     }
   }
 
@@ -352,7 +352,7 @@ export class StagePlay {
     this.state.screenText.show(stageComplete, SCREEN_COLOURS.text);
 
     if (this.state.session.clock.secondsRemaining !== 0) {
-      this.state.screenText.show(timeBonus(this.state.hud.clockText()), SCREEN_COLOURS.text);
+      this.state.screenText.show(timeBonus(this.state.hud.clock.text()), SCREEN_COLOURS.text);
     }
 
     // The bar is drawn when the lives change, as in the original. In play it already shows them; the

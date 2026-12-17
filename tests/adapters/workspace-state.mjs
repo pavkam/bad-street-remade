@@ -82,12 +82,13 @@ export function workspaceStateOf(game) {
   // The vertical phase is a local of the thrown piece now; the fixtures kept the last one chosen.
   out['cast.effect.verticalPhase'] = lastHeightPhase(game.cast.shared);
   // Of the panel only its two countdowns and the followed actor were recorded, not what it shows.
-  const { warningCountdown, opponentCountdown } = game.hud;
+  const { warningCountdown } = game.hud.clock;
+  const { opponentCountdown } = game.hud.gauges;
 
   flatten({ warningCountdown, opponentCountdown }, 'hud', out, 0);
-  out['hud.opponentSlot'] = game.hud.opponent?.index ?? null;
+  out['hud.opponentSlot'] = game.hud.gauges.opponent?.index ?? null;
   // The recordings kept the actor the panel was drawn for; a fresh game's was the first slot.
-  out['hud.previousOpponentSlot'] = game.hud.opponent?.index ?? null;
+  out['hud.previousOpponentSlot'] = game.hud.gauges.opponent?.index ?? null;
   flatten(game.camera, 'camera', out, 0);
   // The fixtures named the follow speed after the units it asked for.
   out['camera.requestedUnitsPerUpdate'] = out['camera.follow'];
@@ -115,7 +116,7 @@ export function workspaceStateOf(game) {
 
   flatten({ unavailableSpawn, scrollGate, finished }, 'stage', out, 0);
   // The opponent panel is derived from the previous slot (a getter), so the flatten does not see it.
-  out['hud.opponentPanel'] = game.hud.opponent === undefined ? 'blank' : 'framed';
+  out['hud.opponentPanel'] = game.hud.gauges.opponent === undefined ? 'blank' : 'framed';
   out.actors = [0, 1, 2, 3, 4].map((slot) => game.actors.get(slot) !== undefined);
 
   return out;

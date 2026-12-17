@@ -82,19 +82,19 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   assert.ok(opponentSlot >= 0);
   const opponent = slots.items[opponentSlot];
 
-  hud.clearOpponentStaminaPanel();
+  hud.gauges.clearOpponent();
   await sample('empty opponent panel');
-  hud.opponent = opponent;
+  hud.gauges.opponent = opponent;
 
   for (const health of [10, 4, 0]) {
     player.health = health;
     opponent.health = 10 - health;
-    hud.showPlayerStamina();
-    hud.updateOpponentStaminaPanel();
+    hud.gauges.showPlayer();
+    hud.gauges.updateOpponent();
     await sample(`stamina ${health} and ${opponent.health}`);
   }
 
-  hud.resetClockFlash();
+  hud.clock.resetFlash();
 
   for (const [digits, seconds] of [
     [[1, 0, 0], 100],
@@ -102,13 +102,13 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     [[0, 0, 9], 9],
   ]) {
     session.clock.secondsRemaining = seconds;
-    hud.showClock();
-    hud.blinkLowTimeWarning();
+    hud.clock.show();
+    hud.clock.blinkLowTimeWarning();
     await sample(`clock ${digits.join('')}`);
   }
 
   for (let update = 1; update <= 6; update++) {
-    hud.blinkLowTimeWarning();
+    hud.clock.blinkLowTimeWarning();
     await sample(`warning update ${update}`);
   }
 

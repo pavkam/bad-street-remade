@@ -10,7 +10,7 @@ import {
   captureStageLabels,
 } from './pins/hud-panel/hud-panel-capture.mjs';
 
-// What the status panel shows (its values, GameHud, and its rows of the picture) after every call of
+// What the status panel shows (its values, held by the Hud's parts, and its rows of the picture) after every call of
 // the HUD, and what it and the screen's text show at a stage's start and for the opponent's panel.
 // Recorded from fa1549de (the score screens from f3ccb1e2), where the pins of the tile planes (hud-trace, hud-pictures and the stage
 // labels and opponent panel of session-residue) still held: the panel's pictures are the same digests,

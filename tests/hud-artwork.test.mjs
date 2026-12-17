@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
 import { BUNDLED_ARTWORK } from '../dist/game.js';
-import { hudPictureNames } from '../dist/hud/hud.js';
+import { hudPictureNames } from '../dist/hud/panel-painter.js';
 import { fileBitmap } from './adapters/artwork.mjs';
 
 test('the status panel brings one picture for each piece of its bars, as its files hold them', () => {

@@ -811,7 +811,11 @@ function scripted() {
           h.step(`street ${String(street)}, hitting enemy ${String(which + 1)}`);
           const target = pair[which];
 
-          for (let attempt = 0; attempt < 120 && hud.opponent !== target; attempt++) {
+          for (
+            let attempt = 0;
+            attempt < 120 && (hud.gauges ?? hud).opponent !== target;
+            attempt++
+          ) {
             const held = keys[attempt % keys.length];
 
             for (let frame = 0; frame < 14; frame++) {

@@ -343,7 +343,7 @@ export abstract class Actor extends ActorEngine {
     }
 
     if (struck !== this.game.slots.player) {
-      this.game.hud.opponent = struck;
+      this.game.hud.gauges.opponent = struck;
     }
 
     if (struck.role === ActorKind.Granny) {
