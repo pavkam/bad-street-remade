@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { decodePicture } from '../../dist/rendering/renderer.js';
 import { BadstrGame, BUNDLED_ARTWORK } from '../../dist/game.js';
-import { GameParameters } from '../../dist/parameters.js';
+import { IMPACT_NOISE } from '../../dist/audio/web-audio-speaker.js';
 import { testHost } from '../../dist/testing.js';
 import { seededRandom } from './seeded-random.mjs';
 
@@ -43,7 +43,7 @@ export async function playInNode(keys, count) {
     },
     // The page's impact noise takes random numbers too.
     onNoise: () => {
-      for (let pulse = 0; pulse < GameParameters.audio.impact.pulses; pulse++) {
+      for (let pulse = 0; pulse < IMPACT_NOISE.pulses; pulse++) {
         random();
       }
     },

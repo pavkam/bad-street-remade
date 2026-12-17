@@ -1,4 +1,4 @@
-import { GameParameters } from '../../dist/parameters.js';
+import { START_MESSAGE_FRAMES } from '../../dist/streets/stage-play.js';
 import { startedCue } from '../adapters/audio-cue.mjs';
 import { selectorOfCue } from '../adapters/recorded/cue-numbers.mjs';
 import { FROZEN_STAGE_CARD_FRAMES } from '../adapters/recorded/frozen-stage-card.mjs';
@@ -44,7 +44,7 @@ export function soundWatcher() {
   const cues = soundRuns();
   // The replays hold the frozen controller's longer "STAGE n" card (withFrozenStageCard), which the
   // original does not: its passes are not the original's, so they are taken out of the count.
-  const frozenCardPasses = FROZEN_STAGE_CARD_FRAMES - GameParameters.stage.startMessageFrames;
+  const frozenCardPasses = FROZEN_STAGE_CARD_FRAMES - START_MESSAGE_FRAMES;
   let passes = 0;
   let cardPending = false;
 

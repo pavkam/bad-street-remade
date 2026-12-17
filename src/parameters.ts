@@ -1,12 +1,13 @@
 /**
- * The values a designer might tune, one documented object per subject. Implementation constants
- * (byte wraps, layout geometry, protocol values) stay beside the code that needs them, and what
- * decides an enemy's choices stands with the enemy in its own file.
+ * The core game mechanics that several parts share: lives and health, the jump's momentum and the
+ * game's speed. Every other tunable value stands as a named constant in the file that uses it (the
+ * HUD's flash times in hud/hud.ts, the clear delay in player-state.ts, the demo's gestures in
+ * lobby/demo.ts), and what decides an enemy's choices stands with the enemy in its own file.
  *
  * Times are in frames, unless a name says seconds: every actor takes one step in a frame, and every counter
  * goes down by one in it. Distances are world units (the world is 512 wide; a scene column is two), and
  * speeds world units per frame, whatever resolution the pictures are drawn at. Every value here is the
- * original game's; tests/parameters.test.mjs pins them.
+ * original game's; tests/parameters.test.mjs pins them, and the ones that moved out.
  */
 const parameters = {
   player: {
@@ -16,22 +17,6 @@ const parameters = {
     startingLives: 5,
     /** The player's health at the start of a life and after collecting a heart. */
     maxHealth: 10,
-    /** A score inside one of these bands (first and last points) earns a bonus life: 50,000 to 59,999 and 100,000 to 109,999. */
-    extraLifeBands: [
-      { first: 50_000, last: 59_999 },
-      { first: 100_000, last: 109_999 },
-    ],
-  },
-
-  stage: {
-    /** Frames in one second on the stage clock; a real second is 18. */
-    framesPerClockSecond: 17,
-    /** The "STAGE n" message stays up this long. */
-    startMessageFrames: 25,
-    /** The stage-complete banner stays up this long. */
-    completeBannerFrames: 50,
-    /** The finished stage keeps running this long after its last opponent is gone. */
-    clearDelayFrames: 25,
   },
 
   jump: {
@@ -52,117 +37,11 @@ const parameters = {
     momentumDecay: { normal: 2, fast: 3 },
   },
 
-  enemies: {
-    /**
-     * The enemies' timers all step together, once every this many frames, so a spawn's `timeoutFrames`
-     * must be a multiple of it.
-     */
-    timeoutStepFrames: 16,
-  },
-
-  timeBonus: {
-    /** The seconds left are credited in this many rounds of ones, tens and hundreds. */
-    rounds: 10,
-    /**
-     * Points on top of the tens addition after an extra life earned in a ones addition drew the lives
-     * bar. Approved departure: both players earn it (player two's original 7,300 and its stray digit are gone).
-     */
-    extraLifePoints: 5000,
-  },
-
-  hud: {
-    /** The clock flashes below this many seconds. */
-    lowTimeSeconds: 10,
-    /** The clock flashes once every this many frames. */
-    lowTimeFlashFrames: 3,
-    /** The opponent panel waits this many frames before it looks for another opponent. */
-    opponentSearchDelayFrames: 9,
-  },
-
-  menu: {
-    /** After this many frames without a key the demo starts. */
-    idleFramesBeforeDemo: 160,
-  },
-
-  highScores: {
-    /** Name entry ends on its own after this many polls without a key. */
-    nameEntryIdlePolls: 7968,
-    /** The table stays up this long after a score that made it into the table. */
-    rankedScoreFrames: 89,
-    /** ...and after one that did not. */
-    unrankedScoreFrames: 70,
-  },
-
   clock: {
-    /** The speed of the game. A second on the stage clock is a frame shorter (`stage.framesPerClockSecond`). */
+    /** The speed of the game. A second on the stage clock is a frame shorter (`FRAMES_PER_CLOCK_SECOND` in streets/stage-clock.ts). */
     framesPerSecond: 18,
     /** Late frames are caught up, but this far behind (a paused tab) the game goes on from where it is. */
     maxFramesBehind: 9,
-  },
-
-  audio: {
-    /** The gain of the one output the tone and the noise share (1 is full scale). */
-    outputVolume: 0.1,
-    /** Sound below this frequency is filtered out of the output. */
-    highPassHertz: 80,
-    /** The impact sound: a rough burst of short pulses of the speaker's cone, not smooth noise. */
-    impact: {
-      /** How long it lasts (measured on the original's recordings). */
-      milliseconds: 80,
-      /** How many irregular pulses make it up. */
-      pulses: 75,
-      /** The shortest and the longest a pulse can be, before the burst is stretched to its length. */
-      shortestPulseMilliseconds: 0.05,
-      longestPulseMilliseconds: 1.85,
-    },
-  },
-
-  /** The colours the game paints itself, as 0xRRGGBB; pictures bring their own. */
-  colours: {
-    /** Blue, behind the status panel, the text and every screen without a street. */
-    ground: 0x0000aa,
-    /** Yellow, the words on the panel and the screens. */
-    text: 0xffff55,
-    /** White, the panel's figures and the menu's title. */
-    highlight: 0xffffff,
-  },
-
-  startup: {
-    /** The splash picture stays up this many seconds, or until a key. */
-    splashSeconds: 3,
-    /** The title picture stays up this many seconds before the menu, or until a key. */
-    titleSeconds: 3,
-  },
-
-  demo: {
-    /**
-     * The demo ends after this many polls (the same number as the menu's `idleFramesBeforeDemo`: the
-     * original went on counting where the menu's count stopped).
-     */
-    durationPolls: 160,
-    /**
-     * The table shown when the demo ends polls for a key too. Its countdown, already at zero, then
-     * reloads with this and runs down again, so a table left up ends the demo again after this many polls.
-     */
-    repeatDurationPolls: 255,
-    /** The demo's score table checks for a key this many times before the demo restarts. */
-    exitWaits: 100,
-    /**
-     * What the demo player does. A gesture holds its buttons for `polls` player-action polls (movement
-     * and animation can take several frames between them; a tap is one poll), and `weight` is how
-     * many of the equally likely draws pick it. The order of the gestures is in lobby/demo.ts and
-     * matters: the enemies share the random source.
-     */
-    gestures: {
-      walkRight: { polls: 7, weight: 3 },
-      walkLeft: { polls: 6, weight: 1 },
-      jump: { weight: 1 },
-      jumpForward: { weight: 1 },
-      duck: { polls: 6, weight: 1 },
-      upAttack: { weight: 4 },
-      forwardAttack: { weight: 2 },
-      backAttack: { weight: 3 },
-    },
   },
 };
 

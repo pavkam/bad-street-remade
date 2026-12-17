@@ -11,7 +11,7 @@ import { Panorama, StreetScenery } from './rendering/panorama.js';
 import { type ActorFamily, FAMILIES, spritesWithPictures } from './actors/families.js';
 import type { Street } from './streets/street.js';
 import { GameParameters } from './parameters.js';
-import { WebAudioSpeaker } from './audio/web-audio-speaker.js';
+import { IMPACT_NOISE, WebAudioSpeaker } from './audio/web-audio-speaker.js';
 import { GameInput, GameKeyboard, LEAVE_KEY, NAMED_KEYS } from './keyboard.js';
 import { Cast } from './actors/cast.js';
 import { checkDrawable, checkFamilies } from './actors/family-checks.js';
@@ -347,7 +347,7 @@ export class BadstrGame {
       this.environment.present(renderer.picture);
 
       if (this.components.audio.soundEnabled) {
-        const { milliseconds } = GameParameters.audio.impact;
+        const { milliseconds } = IMPACT_NOISE;
 
         this.environment.speaker.playNoise(milliseconds);
         await this.environment.waitMilliseconds(milliseconds);

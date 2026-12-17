@@ -4,6 +4,11 @@ import type { Bitmap } from '../rendering/drawing.js';
 import type { SessionMode } from '../player-state.js';
 import { TitleMenu } from './menu.js';
 
+/** The splash picture stays up this many seconds, or until a key. */
+const SPLASH_SECONDS = 3;
+/** The title picture stays up this many seconds before the menu, or until a key. */
+const TITLE_SECONDS = 3;
+
 /** What is on the screen before a game: the opening pictures once, then the menu between games. */
 export class Lobby {
   readonly menu: TitleMenu;
@@ -16,10 +21,10 @@ export class Lobby {
   async open(): Promise<void> {
     const { assets, components } = this.game;
 
-    await this.showPicture(assets.splash, GameParameters.startup.splashSeconds);
+    await this.showPicture(assets.splash, SPLASH_SECONDS);
     this.game.startSoundTimer();
     components.audio.playMusic();
-    await this.showPicture(assets.title, GameParameters.startup.titleSeconds);
+    await this.showPicture(assets.title, TITLE_SECONDS);
     components.audio.playMusic();
     this.prepareFirstMenu();
   }

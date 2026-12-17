@@ -1,4 +1,4 @@
-import { GameParameters } from '../parameters.js';
+import { TIMEOUT_STEP_FRAMES } from './slots.js';
 import type { ActorKind } from './kinds.js';
 import { Facing } from './facing.js';
 import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from './landmarks.js';
@@ -21,18 +21,18 @@ export interface ActorSpawn {
   readonly entry: EntryPosition;
   /**
    * How many frames the actor stays before the street's timer sends it away, a multiple of 16: the timers
-   * step together (`GameParameters.enemies.timeoutStepFrames`). Omit it for actors without a timer.
+   * step together (`TIMEOUT_STEP_FRAMES`). Omit it for actors without a timer.
    */
   readonly timeoutFrames?: number;
 }
 
 /** The timer steps of a spawn's timeout, which must be a whole number of them. */
 export function timeoutSteps(timeoutFrames: number): number {
-  const steps = timeoutFrames / GameParameters.enemies.timeoutStepFrames;
+  const steps = timeoutFrames / TIMEOUT_STEP_FRAMES;
 
   if (!Number.isInteger(steps)) {
     throw new RangeError(
-      `A timeout of ${String(timeoutFrames)} frames is not a multiple of ${String(GameParameters.enemies.timeoutStepFrames)}`,
+      `A timeout of ${String(timeoutFrames)} frames is not a multiple of ${String(TIMEOUT_STEP_FRAMES)}`,
     );
   }
 

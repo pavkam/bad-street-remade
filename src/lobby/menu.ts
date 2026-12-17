@@ -1,8 +1,10 @@
 import type { BadstrGame } from '../game.js';
-import { GameParameters } from '../parameters.js';
 import type { SessionMode } from '../player-state.js';
 import { centred, line, type ScreenLine, textWidth } from '../rendering/font.js';
-import { TEXT_GRID } from '../rendering/drawing.js';
+import { SCREEN_COLOURS, TEXT_GRID } from '../rendering/drawing.js';
+
+/** After this many frames without a key the demo starts. */
+export const IDLE_FRAMES_BEFORE_DEMO = 160;
 
 /**
  * The title menu's options, top to bottom. An option's number on screen and the key that picks it
@@ -70,7 +72,7 @@ interface MenuChoices {
 export function menu({ street, players }: MenuChoices): ScreenLine[] {
   return [
     // Exception: the title is white where the rest is yellow.
-    line(MENU_TITLE.column, MENU_TITLE.row, 'BAD STREET BRAWLER', GameParameters.colours.highlight),
+    line(MENU_TITLE.column, MENU_TITLE.row, 'BAD STREET BRAWLER', SCREEN_COLOURS.highlight),
     ...menuOption('stage', `STAGE ${String(street)}`),
     ...menuOption('players', `${String(players)} PLAYER${players === 1 ? '' : 'S'}`),
     ...menuOption('start', 'START'),
@@ -133,7 +135,7 @@ export class TitleMenu {
     state.screenText.clear();
     state.screenText.show(
       menu({ street: this.street, players: this.players }),
-      GameParameters.colours.text,
+      SCREEN_COLOURS.text,
     );
   }
 
@@ -187,7 +189,7 @@ export class TitleMenu {
 
       this.idleFrames++;
 
-      if (this.idleFrames === GameParameters.menu.idleFramesBeforeDemo) {
+      if (this.idleFrames === IDLE_FRAMES_BEFORE_DEMO) {
         return { kind: 'demo' };
       }
     }
