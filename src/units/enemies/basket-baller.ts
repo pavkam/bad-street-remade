@@ -5,7 +5,7 @@ import { Interruption } from '../state.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
 import { UnitSignal } from '../../combat/signal.js';
 import { Impact } from '../../combat/impact.js';
-import type { UnitSequence, Starts } from '../unit.js';
+import type { Starts, UnitSequence } from '../unit.js';
 import { fourFrameExit } from './walks.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';

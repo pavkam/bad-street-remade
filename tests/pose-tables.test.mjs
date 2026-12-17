@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { unitPoses, sharedSheets } from '../dist/units/families.js';
+import { sharedSheets, unitPoses } from '../dist/units/families.js';
 import { UNINITIALIZED_POSE_GEOMETRY } from '../dist/units/geometry.js';
 import { capturePoseNumbering } from './pins/pose-tables/pose-tables-capture.mjs';
 

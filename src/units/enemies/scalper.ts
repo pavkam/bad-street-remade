@@ -6,7 +6,7 @@ import { Facing } from '../facing.js';
 import { Interruption, type Slot } from '../state.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
 import { Impact } from '../../combat/impact.js';
-import type { UnitSequence, Starts } from '../unit.js';
+import type { Starts, UnitSequence } from '../unit.js';
 import { companion, enemy } from '../declaration.js';
 import { ENTER_FROM_LEFT, enterFacingLeftAt } from '../../streets/entry.js';
 import { Band, body, Span } from '../shared/bodies.js';

@@ -1,14 +1,14 @@
-import { type UnitSpawn, timeoutSteps } from '../entry.js';
+import { timeoutSteps, type UnitSpawn } from '../entry.js';
 import { SpawnBehavior } from '../../units/action.js';
 import {
-  UnitSize,
   isSize,
   SIZE_MEASURES,
   type Standing,
+  UnitSize,
   type WhenDenied,
 } from '../../units/unit-size.js';
 import { bubbleGivesWayTo, type RoomRequest, StreetRoom } from './room.js';
-import { UnitDirection, BoundaryMode, headingOf } from '../../units/facing.js';
+import { BoundaryMode, headingOf, UnitDirection } from '../../units/facing.js';
 import { ActionLock, type Slot } from '../../units/state.js';
 import { PLAYER_SLOT, type Slots } from './slots.js';
 

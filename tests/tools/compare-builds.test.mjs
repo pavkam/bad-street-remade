@@ -46,7 +46,7 @@ function compare(oldBuild, newBuild, seeds, ...more) {
 function restoringThePreviousArtwork(directory) {
   const file = join(directory, TRANSFORM);
   const source = readFileSync(file, 'utf8');
-  const pattern = /const untransformed = heldBefore\(actor\);/;
+  const pattern = /const untransformed = heldBefore\(unit\);/;
 
   assert.match(source, pattern, 'the transformation moved: update this test');
   writeFileSync(file, source.replace(pattern, "const untransformed = 'previous';"));

@@ -3,7 +3,7 @@ import type { HoldState } from '../combat/hold.js';
 import type { UnitSpawn } from '../streets/entry.js';
 import { SIZE_MEASURES, type Standing } from './unit-size.js';
 import type { UnitKind } from './kinds.js';
-import type { UnitDirection, BoundaryMode, Facing, MotionFrames } from './facing.js';
+import type { BoundaryMode, Facing, MotionFrames, UnitDirection } from './facing.js';
 import type { Pose } from './shared/pose-sheet.js';
 
 /**

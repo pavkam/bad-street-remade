@@ -1,16 +1,16 @@
 import { type Attributes, DEFAULT_ATTRIBUTES } from './enemies/index.js';
 import type { Bitmap } from '../rendering/drawing.js';
 import {
-  type UnitSpawn,
   type EnemyCast,
   ENTER_AT_OWNER,
   ENTER_FROM_LEFT,
   ENTER_FROM_RIGHT,
   type EntryPosition,
   type EntrySide,
+  type UnitSpawn,
 } from '../streets/entry.js';
 import type { Strike } from '../combat/index.js';
-import type { UnitFamily, FamilyKind } from './families.js';
+import type { FamilyKind, UnitFamily } from './families.js';
 import type { HitDefinition } from '../combat/hits.js';
 import type { UnitClass } from './unit.js';
 import {

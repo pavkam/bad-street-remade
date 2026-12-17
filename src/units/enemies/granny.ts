@@ -5,7 +5,7 @@ import { Interruption } from '../state.js';
 import { grannyProjectile } from '../../sounds/granny-projectile.js';
 import { grannyTurn } from '../../sounds/granny-turn.js';
 import { SpawnBehavior } from '../action.js';
-import type { UnitFrame, UnitSequence, Starts } from '../unit.js';
+import type { Starts, UnitFrame, UnitSequence } from '../unit.js';
 import { fourFrameExit } from './walks.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';

@@ -8,15 +8,10 @@ import { SpawnBehavior } from '../dist/units/action.js';
 import { Fighter } from '../dist/units/enemies/fighter.js';
 import { Projectile } from '../dist/units/projectiles/projectile.js';
 import { Street } from '../dist/streets/street.js';
-import {
-  unitPoses,
-  FAMILIES,
-  pictureRecord,
-  spritesWithPictures,
-} from '../dist/units/families.js';
+import { FAMILIES, pictureRecord, spritesWithPictures, unitPoses } from '../dist/units/families.js';
 import { rolesOf, sheetsOf } from '../dist/units/cast.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
-import { UNIT_CLASSES, actorSpawns } from './adapters/shipped.mjs';
+import { actorSpawns, UNIT_CLASSES } from './adapters/shipped.mjs';
 import { step } from '../dist/units/shared/frames.js';
 import { poseSheet } from '../dist/units/shared/pose-sheet.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/streets/entry.js';

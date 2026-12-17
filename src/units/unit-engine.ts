@@ -1,13 +1,13 @@
 import type { UnitContext } from './index.js';
 import { Interruption, type Slot } from './state.js';
-import type { UnitFrame, UnitSequence, BehaviorFactory } from './unit.js';
+import type { BehaviorFactory, UnitFrame, UnitSequence } from './unit.js';
 import {
   type ActionSelection,
-  type UnitBehavior,
-  type UnitControl,
   createUnitControl,
   type RequestPolicy,
   type SpawnBehavior,
+  type UnitBehavior,
+  type UnitControl,
 } from './action.js';
 import type { UnitSignal } from '../combat/signal.js';
 import type { Impact } from '../combat/impact.js';

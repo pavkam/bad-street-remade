@@ -7,7 +7,7 @@ import { requiredNamed } from '../utils.js';
 import { wrapPage } from '../units/world.js';
 import { HoldState } from './hold.js';
 import type { UnitSignal } from './signal.js';
-import { UnitSize, isSize } from '../units/unit-size.js';
+import { isSize, UnitSize } from '../units/unit-size.js';
 
 /** What the engine is made with. */
 export interface CombatOptions {

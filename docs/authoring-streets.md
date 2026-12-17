@@ -70,10 +70,10 @@ A stretch is a generator over the scene; it yields scheduling signals and perfor
 
 | Scene call                                                       | Meaning                                                                                                                             |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `yield* spawn(cast, label, { from?, behavior? })`                | Spawns one unit and gives it back (`const guard = yield* spawn(...)`). $1                                                          |
+| `yield* spawn(cast, label, { from?, behavior? })`                | Spawns one unit and gives it back (`const guard = yield* spawn(...)`). $1                                                           |
 | `yield waitPast(mark)`                                           | Waits until the camera has passed the mark.                                                                                         |
 | `do { ... } while (yield repeatThrough(mark))`                   | A wave that repeats until the camera passes the mark.                                                                               |
-| `do { ... } while (yield repeatWhileEnemiesRemain(cast, label))` | A wave that repeats while a unit of that cast is alive.                                                                           |
+| `do { ... } while (yield repeatWhileEnemiesRemain(cast, label))` | A wave that repeats while a unit of that cast is alive.                                                                             |
 | `yield waitForEnemies(cast, label)`                              | Waits until none of that cast is alive.                                                                                             |
 | `yield* focus(label, function* (focus) { ... })`                 | A fight that holds the camera: scrolling stops, the block plays on `focus` (the same calls), and scrolling resumes when it returns. |
 | `yield defeated(spawned)`                                        | Waits until no enemy of the spawned one's kind is left.                                                                             |

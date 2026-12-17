@@ -82,7 +82,7 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 | Number                    | Unit                                                                                                                       |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Distance, height, size    | World units, whatever resolution the pictures are drawn at. Up is positive.                                                |
-| Ahead and behind          | Along the way the unit faces: positive is ahead, negative is behind.                                                      |
+| Ahead and behind          | Along the way the unit faces: positive is ahead, negative is behind.                                                       |
 | `speed`                   | World units per frame. 3 to 4 is a walk, 6 to 14 a rush or a thrown thing.                                                 |
 | `hold`, `timeoutFrames`   | Frames, 18 a second. `timeoutFrames` is a multiple of 16; the shipped enemies stay 240 to 1,440 frames (13 to 80 seconds). |
 | Chances                   | Percent.                                                                                                                   |
@@ -101,7 +101,7 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 | `hits`           | What its attacks reach and do. See [Hits](#hits).                                                                                                   |
 | `companions`     | What it makes while it fights: a blade, a thrown pebble. See [Throwing something](#throwing-something).                                             |
 | `pictureOptions` | `common`: the `anchor` and `hurt` of every pose that states none. `artScale`: the resolution of the pictures (the renderer draws only 1 for now).   |
-| `unit`          | A function that gets `{ poses, hits }` and returns the class.                                                                                       |
+| `unit`           | A function that gets `{ poses, hits }` and returns the class.                                                                                       |
 
 It gives a street `stomper.cast` and a game `stomper.family(pictures)`.
 

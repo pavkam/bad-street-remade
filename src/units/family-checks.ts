@@ -5,8 +5,8 @@ import { SIZE_MEASURES } from './unit-size.js';
 import { Fighter } from './enemies/fighter.js';
 import type { Pose } from './shared/pose-sheet.js';
 import type { InteractionId } from '../combat/hits.js';
-import { type UnitFamily, unitPoses, type FamilyKind, spriteFiles } from './families.js';
-import { type UnitSheets, sheetsOf } from './cast.js';
+import { type FamilyKind, spriteFiles, type UnitFamily, unitPoses } from './families.js';
+import { sheetsOf, type UnitSheets } from './cast.js';
 
 /** The parts a fighter's shared reactions and walks show, which its sheet declares as reaction roles. */
 const FIGHTER_ROLES = ['stance', 'walkSecond', 'walkThird', 'recoil', 'grounded', 'reel'] as const;
@@ -19,11 +19,7 @@ const FIGHTER_ROLES = ['stance', 'walkSecond', 'walkThird', 'recoil', 'grounded'
  * `head` and `flinch` are not asked. The fatty's and the gorilla's sheets have none, so a kind that
  * lacks them still fails by name when the reaction that shows them runs.
  */
-function checkFighterRoles(
-  kind: UnitKind,
-  { unit, sheet }: FamilyKind,
-  sheets: UnitSheets,
-): void {
+function checkFighterRoles(kind: UnitKind, { unit, sheet }: FamilyKind, sheets: UnitSheets): void {
   // A sheet number a family invents has no sheet here yet; its poses are checked where they load.
   const wearing = sheets.poses[sheet ?? kind];
   const declared: Readonly<Partial<Record<string, unknown>>> = wearing?.reactions ?? {};

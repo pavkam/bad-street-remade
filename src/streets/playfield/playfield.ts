@@ -4,7 +4,7 @@ import type { Street } from '../street.js';
 import type { StreetShake } from '../shake.js';
 import { PLAYER_SLOT, Slots } from './slots.js';
 import { UnitRoster } from './roster.js';
-import { UnitSpawner, type SpawnResult } from './spawner.js';
+import { type SpawnResult, UnitSpawner } from './spawner.js';
 import { Geometry } from '../../units/geometry.js';
 import { SlotMotion } from './motion.js';
 import type { UnitServices } from '../../units/unit-engine.js';

@@ -8,7 +8,7 @@ import { fuseImpact } from '../../sounds/fuse-impact.js';
 import { knockback } from '../../sounds/knockback.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
 import { Impact } from '../../combat/impact.js';
-import type { UnitSequence, BehaviorFactory, Starts } from '../unit.js';
+import type { BehaviorFactory, Starts, UnitSequence } from '../unit.js';
 import { enemy } from '../declaration.js';
 import { hit, InteractionId } from '../../combat/hits.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
