@@ -1,3 +1,4 @@
+import { withRecordedSound } from './adapters/recorded/recorded-sound.mjs';
 import { maskOf, recordedIdentity } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -155,6 +156,7 @@ for (const cause of ['timeout', 'key', 'fire']) {
       return finish();
     });
     withRecordedMenu(game);
+    withRecordedSound(game);
     await assert.rejects(game.run(), (error) => error === completed);
     // Frozen game at dos-verification-v1, run with these same controls and draws. What its pictures
     // looked like (`display`) is not compared: the game's artwork is its own.

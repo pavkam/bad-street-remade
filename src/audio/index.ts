@@ -65,11 +65,6 @@ export interface Track extends Sound {
   readonly entersAfterSteps: number;
   /** Steps of silence before it is first heard, and after an effect. */
   readonly pauseSteps: number;
-  /**
-   * The pause is used up when the track comes back, and grows again by a step for every this many it plays.
-   * Only an effect called off before its first step finds it shorter: one that played makes it whole.
-   */
-  readonly pauseRegrowsEvery: number;
 }
 
 /** A burst of noise: irregular pulses, stretched together to its length. */
@@ -100,13 +95,10 @@ export interface SoundSystem<S extends Sound = Sound> {
   readonly playing: S | undefined;
   /** Puts a track behind the effects, from its beginning. It is heard from `playTrack` on. */
   enqueue(track: S & Track): void;
-  /** Goes to the track, and ends the effect that plays. */
+  /** Goes to the track, and ends the effect that plays. One that has not begun leaves the track as it was. */
   playTrack(): void;
-  /**
-   * Plays an effect in the place of what plays. Without `restart`, the effect that was started last goes on
-   * from where it is, also when it has ended.
-   */
-  playEffect(effect: S, options?: { readonly restart: boolean }): void;
+  /** Plays an effect from its beginning, in the place of what plays. */
+  playEffect(effect: S): void;
   /** Ends this effect, if it is the one playing. */
   stopEffect(effect: S): void;
   /** Sounds a burst of noise at once, whatever plays. */

@@ -1,3 +1,4 @@
+import { withRecordedSound } from '../adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
@@ -194,6 +195,7 @@ export async function replayInput(
   withSceneryDraws(game);
   withFrozenStageCard(game);
   withRecordedMenu(game);
+  withRecordedSound(game);
 
   try {
     await game.run();

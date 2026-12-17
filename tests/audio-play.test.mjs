@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../dist/game.js';
-import { Strength } from '../dist/sounds/game-sound.js';
 import { extraLife } from '../dist/sounds/extra-life.js';
 import { heldStrike } from '../dist/sounds/held-strike.js';
 import { jump } from '../dist/sounds/jump.js';
+import { knockback } from '../dist/sounds/knockback.js';
 import { knockdown } from '../dist/sounds/knockdown.js';
 import { punch } from '../dist/sounds/punch.js';
 import { streetTheme } from '../dist/sounds/street-theme.js';
@@ -12,8 +12,9 @@ import { startCue, startedCue } from './adapters/audio-cue.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 
 // The ways the game asks for a sound, and how each differs: an actor's sound needs to be stronger than the
-// one playing and starts from its beginning, the extra-life fanfare takes over whatever is playing and
-// does not start again, going back to the theme is only a selection.
+// one playing and starts from its beginning, the extra-life fanfare takes over whatever is playing but
+// itself, going back to the theme is only a selection. Where this departs from the original:
+// sound-departures.test.mjs.
 
 test("an actor's sound replaces only a weaker one, and starts from its beginning", () => {
   const { game } = startCast({ cast: [] });
@@ -33,10 +34,9 @@ test("an actor's sound replaces only a weaker one, and starts from its beginning
   actor.sound(heldStrike);
   assert.equal(startedCue(audio), heldStrike, 'the same sound is not restarted');
 
-  startCue(audio, undefined, undefined);
-  assert.equal(punch.strength, Strength.Theme);
-  actor.sound(punch);
-  assert.equal(audio.playing, undefined, 'one as weak as the theme is not heard even in silence');
+  startCue(audio, punch, punch);
+  actor.sound(knockback);
+  assert.equal(audio.playing, punch, 'an equal one does not interrupt');
 });
 
 test('the extra-life fanfare takes over a stronger sound and does not restart itself', () => {
@@ -50,11 +50,7 @@ test('the extra-life fanfare takes over a stronger sound and does not restart it
   startCue(audio, heldStrike, heldStrike);
   earnLife();
   assert.equal(audio.playing, extraLife);
-  assert.equal(
-    startedCue(audio),
-    heldStrike,
-    'the fanfare starts because it is not the started sound',
-  );
+  assert.equal(startedCue(audio), undefined, 'the fanfare starts from its beginning');
 
   startCue(audio, extraLife, extraLife);
   earnLife();

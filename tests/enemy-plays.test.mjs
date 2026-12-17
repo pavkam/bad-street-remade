@@ -1,3 +1,4 @@
+import { withRecordedSound } from './adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -27,6 +28,8 @@ function seeded(seed) {
 /** Every actor of the stage after each frame: what it is, where it stands, what it shows. */
 function play(stage, frames, beforeFrame = () => undefined) {
   const rows = [];
+
+  withRecordedSound(stage.game);
 
   for (let frame = 0; frame < frames; frame++) {
     beforeFrame(frame);

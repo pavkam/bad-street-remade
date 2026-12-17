@@ -1,3 +1,4 @@
+import { withRecordedSound } from '../../adapters/recorded/recorded-sound.mjs';
 import { Screen } from '../../../dist/rendering/screen.js';
 import { deviceNamed, setRecordedDevice } from '../../adapters/recorded/recorded-menu.mjs';
 // Serves ui-residue.json and screen-text.json: the menu, HUD and card tiles as the original wrote them (via adapters/session-probe.mjs).
@@ -52,7 +53,7 @@ async function audio() {
   const traces = {};
 
   for (let cue = 1; cue <= 23; cue++) {
-    const fresh = new Game({ randomInteger: () => 0 });
+    const fresh = withRecordedSound(new Game({ randomInteger: () => 0 }));
     const rows = [];
 
     startCue(fresh.audio, sounds(cue));

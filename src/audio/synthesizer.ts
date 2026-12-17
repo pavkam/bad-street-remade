@@ -267,9 +267,8 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
   /** What the channels were started for last, and whether to start it again all the same. */
   private started: S | undefined;
   private restartPending = false;
-  /** Steps until the track comes back, and the steps it has played towards the next one it regrows. */
+  /** Steps until the track is heard, once it is its turn. */
   private pause = 0;
-  private regrowth = 0;
 
   private readonly music = channels();
   private readonly effects = channels();
@@ -280,25 +279,7 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
   private readonly thirdOutlet = new Outlet();
   private thirdHeardLast = false;
 
-  /**
-   * @param output Where the sound goes.
-   * @param before The effect that counts as the last one played: what a first effect that begins with a hold
-   * carries on from.
-   */
-  constructor(
-    private readonly output: SoundOutput,
-    before?: Sound,
-  ) {
-    if (before) {
-      start(this.effects, before);
-
-      while (this.effects.some(({ playing }) => playing)) {
-        step(this.effects);
-      }
-
-      quiet(this.effects);
-    }
-  }
+  constructor(private readonly output: SoundOutput) {}
 
   get playing(): S | undefined {
     return this.selected;
@@ -307,7 +288,6 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
   enqueue(track: S & Track): void {
     this.track = track;
     this.pause = track.pauseSteps;
-    this.regrowth = 0;
     start(this.music, track);
 
     for (let over = 0; over < track.entersAfterSteps; over++) {
@@ -317,11 +297,12 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
 
   playTrack(): void {
     this.selected = this.track;
+    this.restartPending = false;
   }
 
-  playEffect(effect: S, { restart } = { restart: true }): void {
+  playEffect(effect: S): void {
     this.selected = effect;
-    this.restartPending ||= restart;
+    this.restartPending = true;
   }
 
   stopEffect(effect: S): void {
@@ -391,11 +372,6 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
       }
 
       this.hear(track, this.music);
-    }
-
-    if (this.pause < track.pauseSteps && ++this.regrowth === track.pauseRegrowsEvery) {
-      this.regrowth = 0;
-      this.pause++;
     }
 
     step(this.music);

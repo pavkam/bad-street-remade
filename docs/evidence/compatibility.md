@@ -69,6 +69,22 @@ of what it touches stays pinned.
   the drawing does not copy the original's faults: a sprite is always drawn whole and where it stands, and
   the enemy's stamina gauge shows its value at once. No test compares the shipped artwork with the
   original's: the drawing is tested on stand-in pictures (`tests/adapters/stand-in-artwork.mjs`).
+- **Four faults of the original's sound** (approved by Alex on 2026-12-17).
+  - The punch, the strike forward and the knockback are heard. The original asks for them, but gives them the
+    priority of the theme, and a request needs a higher one than what plays, so they never sounded. The theme
+    is now weaker than every effect. Any other effect still cuts across the three, so nothing that was heard is lost.
+  - The first effect of a game begins with its voices at rest. The original leaves them as a knockdown does, so
+    the first effect went on from its pitch and the phase of its vibrato. Eight effects sound different when they are the first.
+  - An effect called off before its first step leaves the theme as it was. In the original the theme fell
+    silent first, for up to 15 steps: a pause that grew back by one for every eight steps the theme had played. After an
+    effect that was heard, the theme waits its 15 steps as before.
+  - An extra life won when the fanfare was the last effect played starts the fanfare again. In the original it
+    stayed silent. While the fanfare plays, a second life still does not start it again.
+
+  Proof: `tests/sound-departures.test.mjs`, with the table in `tests/pins/sound-departures/sound-departures.mjs`.
+  The recordings are unchanged: `withRecordedSound` (`tests/adapters/recorded/recorded-sound.mjs`) takes the
+  four back for a replay, and everything else of the sound is compared as before. The adapter was held to the
+  build before the change (0b09c44a): 60 games of random keys and 750,000 ticks of random requests ask the speaker for the same.
 
 ## Known differences, not yet decided by Alex
 

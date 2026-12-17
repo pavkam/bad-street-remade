@@ -1,3 +1,4 @@
+import { withRecordedSound } from '../adapters/recorded/recorded-sound.mjs';
 import { soundsOf, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
@@ -34,6 +35,7 @@ export async function captureOverlaps(root) {
       const actor = new PlayerActor(game, game.slots.items[0]);
 
       game.soundTimerActive = true;
+      withRecordedSound(game);
       startCue(audio, soundFor(1));
 
       for (tick = 1; tick <= 210; tick++) {

@@ -1,5 +1,6 @@
 import { expect, test } from 'playwright/test';
 import { readFileSync } from 'node:fs';
+import { afterDeparture } from '../pins/sound-departures/sound-departures.mjs';
 import { openGame } from './page.mjs';
 
 const reference = JSON.parse(readFileSync(new URL('./audio-controls.json', import.meta.url)));
@@ -143,7 +144,8 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
     return { events, lookahead, state: context.state, lastGain: gains.at(-1) };
   });
 
-  expect(performance.events).toEqual(reference);
+  // The strike at the end is heard, which the original does not let it be (an approved departure).
+  expect(performance.events).toEqual(afterDeparture(reference));
   expect([performance.lookahead, performance.state, performance.lastGain]).toEqual([
     0,
     'closed',

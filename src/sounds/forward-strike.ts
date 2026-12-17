@@ -2,10 +2,10 @@ import { type GameSound, Strength } from './game-sound.js';
 import { highStrike, lowStrike } from './instruments.js';
 import { instrument, notes } from './notation.js';
 
-/** The player strikes forward. It stands with the theme, so it is never heard, as in the original. */
+/** The player strikes forward. */
 export const forwardStrike: GameSound = {
   name: 'forward-strike',
-  strength: Strength.Theme,
+  strength: Strength.Blow,
   voices: [
     function* lowPulse() {
       yield lowStrike;

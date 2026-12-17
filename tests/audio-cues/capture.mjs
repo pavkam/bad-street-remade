@@ -1,3 +1,4 @@
+import { withRecordedSound } from '../adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -6,8 +7,11 @@ import { soundsOf, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
 // The output encodes one call per token. Repeated tones and repeated silence survive.
 export const hertzPerUnit = 1193181.6666666667 / 19517796;
 
-/** Replays a cue by its selector; `replaced` gives other sounds for some selectors. */
-export async function cueRecorder(root, replaced = {}) {
+/**
+ * Replays a cue by its selector; `replaced` gives other sounds for some selectors. The game has the sound
+ * of the recordings, unless `prepare` leaves it its own.
+ */
+export async function cueRecorder(root, replaced = {}, prepare = withRecordedSound) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
 
   const shipped = await soundsOf(root);
@@ -41,6 +45,7 @@ export async function cueRecorder(root, replaced = {}) {
 
     // Enter just after the title's timer installation, using the shipped startup track cursors.
     game.soundTimerActive = true;
+    prepare(game);
     startCue(game.audio, soundFor(cue));
     const ticks = [];
 

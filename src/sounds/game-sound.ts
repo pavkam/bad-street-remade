@@ -2,11 +2,13 @@ import type { Sound } from '../audio/index.js';
 
 /**
  * How a sound stands against the others, from the weakest to the strongest. An actor's sound is heard
- * only over a weaker one (`Actor.sound`), so an equal one does not cut in, and what stands with the theme is never heard.
+ * only over a weaker one (`Actor.sound`), so an equal one does not cut in. Every effect stands above the theme.
  * This is the game's rule: the sound system plays what it is given.
  */
 export const Strength = {
-  Theme: 0,
+  Theme: -1,
+  /** A punch, a strike forward, a blow that pushes back: any other effect cuts across them. */
+  Blow: 0,
   /** A turn or a landing. */
   Footfall: 1,
   Lift: 2,
