@@ -1,104 +1,28 @@
-// The game's artwork with the street backgrounds the DOS recordings were made with
-// (tests/assets/original-panoramas): what every comparison with a recording, a pinned picture or
-// another build draws, so that a repainted background in assets/ does not change what they compare.
+// The layouts of the original's five street pictures (tests/assets/street-layouts): their sizes, restart
+// points and redrawn rectangles, and the original picture each street showed.
 import { readdirSync, readFileSync } from 'node:fs';
-import { bitmapOf } from '../../dist/rendering/drawing.js';
-import { Panorama } from '../../dist/rendering/panorama.js';
-import { decodeIndexedPng } from '../../tools/build/indexed-png.mjs';
 
-export const ORIGINAL_PANORAMAS = new URL('../assets/original-panoramas/', import.meta.url);
-
-/** A picture of the original set: its size, numbers and the colours its file gives them. */
-function originalPicture(filename) {
-  return decodeIndexedPng(
-    new Uint8Array(readFileSync(new URL(filename, ORIGINAL_PANORAMAS))),
-    filename,
-  );
-}
+export const STREET_LAYOUTS = new URL('../assets/street-layouts/', import.meta.url);
 
 /**
- * Each original street picture as its manifest describes it: the opening, and for each restart point
- * that redraws a rectangle of it (a patch, the original's way), that rectangle and its picture.
+ * Each original street picture as its layout describes it: the opening's size, and for each restart
+ * point that redrew a rectangle of it (a patch, the original's way), that rectangle.
  */
 export function originalStreetPictures() {
-  return readdirSync(ORIGINAL_PANORAMAS)
+  return readdirSync(STREET_LAYOUTS)
     .filter((file) => file.endsWith('.json'))
     .sort()
     .map((filename) => {
-      const street = JSON.parse(readFileSync(new URL(filename, ORIGINAL_PANORAMAS)));
+      const street = JSON.parse(readFileSync(new URL(filename, STREET_LAYOUTS)));
 
       return {
         name: filename.replace(/\.json$/, ''),
-        opening: originalPicture(street.image),
+        opening: street.size,
         patches: Object.entries(street.entries)
           .filter(([, entry]) => entry.patch)
-          .map(([entry, { patch }]) => ({
-            entry,
-            ...patch,
-            picture: originalPicture(patch.image),
-          })),
+          .map(([entry, { patch }]) => ({ entry, ...patch })),
       };
     });
-}
-
-/**
- * The original backgrounds as a build holds its own. `PanoramaClass` is the class of the build that
- * draws them (another build's in the journeys). Today a restart point that looks different is a whole
- * picture of its own, `<street>-<entry>`, the opening with the patch painted in. Two older forms remain
- * for comparing with an older build: `patched` gives each street its opening and the patched restart
- * points (before 2026-12-17), and `numbers` keeps the files' numbers (before pictures held colours).
- */
-export function originalPanoramas(
-  PanoramaClass = Panorama,
-  { numbers = false, patched = false } = {},
-) {
-  const pixelsOf = ({ width, height, pixels, palette }) =>
-    numbers ? pixels : bitmapOf(width, height, pixels, palette).pixels;
-  const streets = originalStreetPictures();
-
-  if (patched) {
-    return new Map(
-      streets.map(({ name, opening, patches }) => {
-        const openingPixels = pixelsOf(opening);
-        const make = (patch) =>
-          new PanoramaClass(opening.width, opening.height, openingPixels, patch);
-
-        return [
-          name,
-          {
-            opening: make(),
-            patched: new Map(
-              patches.map(({ entry, x, y, width, height, picture }) => [
-                entry,
-                make({ x, y, width, height, pixels: pixelsOf(picture) }),
-              ]),
-            ),
-          },
-        ];
-      }),
-    );
-  }
-
-  return new Map(
-    streets.flatMap(({ name, opening, patches }) => [
-      [name, new PanoramaClass(opening.width, opening.height, pixelsOf(opening))],
-      ...patches.map(({ entry, x, y, width, height, picture }) => {
-        const pixels = Uint8Array.from(opening.pixels);
-
-        for (let row = 0; row < height; row++) {
-          pixels.set(
-            picture.pixels.subarray(row * width, (row + 1) * width),
-            (y + row) * opening.width + x,
-          );
-        }
-
-        return [
-          `${name}-${entry}`,
-          new PanoramaClass(opening.width, opening.height, pixelsOf({ ...opening, pixels })),
-        ];
-      }),
-    ]),
-  );
 }
 
 /** The original picture each street showed, by street number: streets 6 to 10 showed those of 1 to 5. */
