@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { IMPACT_NOISE } from '../dist/audio/web-audio-speaker.js';
+import { IMPACT_NOISE } from '../dist/audio/speaker.js';
 import { TIMEOUT_STEP_FRAMES } from '../dist/actors/slots.js';
 import { IDLE_FRAMES_BEFORE_DEMO } from '../dist/lobby/menu.js';
 import { NAME_ENTRY_IDLE_POLLS } from '../dist/lobby/high-scores.js';

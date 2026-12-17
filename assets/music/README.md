@@ -1,6 +1,6 @@
 # Editing the BADSTR score
 
-The noise of an impact (the screen shake) is the one sound that is not a score: it is `GameParameters.audio.impact`, made by `src/audio/web-audio-speaker.ts`.
+The noise of an impact (the screen shake) is the one sound that is not a score: it is `IMPACT_NOISE`, made by `src/audio/speaker.ts`.
 
 Each `.score` file owns one game cue and is named after it: `extra-life.score` is `SoundCueId.ExtraLife` in `src/audio/sound-cues.ts`, and its first line is `cue extra-life`. The selector actors and the session request it by comes from that name, so a file needs no number. Cues no actor requests are test evidence and live in [`tests/audio-cues/unreachable-cues/`](../../tests/audio-cues/unreachable-cues/README.md); they stay out of the browser bundle. Give phrases and tracks local names. Instruments are shared across cues and declared in `instruments.patches`. The build compiles these files into the same JavaScript data module for the browser bundle and Node.
 

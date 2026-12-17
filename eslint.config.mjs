@@ -67,7 +67,7 @@ export default tseslint.config(
     // the replays rely on that order: only the source itself (randomInteger in components.ts) and the speaker's noise, which
     // no replay compares, call Math.random.
     files: ['src/**/*.ts', 'examples/**/*.ts'],
-    ignores: ['src/audio/web-audio-speaker.ts', 'src/game.ts'],
+    ignores: ['src/audio/speaker.ts', 'src/game.ts'],
     rules: {
       'no-restricted-properties': [
         'error',

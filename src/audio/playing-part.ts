@@ -6,7 +6,7 @@ import type {
   SoundCue,
   Vibrato,
 } from './score.js';
-import { sameNoteWithinBands, sweepFrequency } from './pc-speaker-model.js';
+import { WebAudioSpeaker } from './speaker.js';
 
 /** What a part plays: a tone or a rest, not an instrument change. */
 type NoteEvent = Exclude<ScoreEvent, { kind: 'instrument' }>;
@@ -21,7 +21,7 @@ function isTabulatedOctave(octave: number): boolean {
 function atOctave(frequencyHz: number, octave: number): number {
   // Out-of-range transpositions in the octave sweeps collapse to zero. In-range
   // sweeps fold at the measured upper edge and can become audible again.
-  return isTabulatedOctave(octave) ? sweepFrequency(frequencyHz * 2 ** octave) : 0;
+  return isTabulatedOctave(octave) ? WebAudioSpeaker.sweepFrequency(frequencyHz * 2 ** octave) : 0;
 }
 
 export interface VoiceSignal {
@@ -132,7 +132,7 @@ class VibratoWave {
   /** Without a slide a new wave starts when the target left its pitch band. */
   retune(targetHz: number, vibrato: Vibrato): void {
     // Two targets a whole number of bands apart share the old vibrato phase.
-    if (!sameNoteWithinBands(this.previousTargetHz, targetHz)) {
+    if (!WebAudioSpeaker.sameNoteWithinBands(this.previousTargetHz, targetHz)) {
       this.previousTargetHz = targetHz;
       this.hz = targetHz;
       this.restart(vibrato);
@@ -148,7 +148,9 @@ class VibratoWave {
       this.rising = !this.rising;
     }
 
-    this.hz = sweepFrequency(this.hz + (this.rising ? vibrato.stepHz : -vibrato.stepHz));
+    this.hz = WebAudioSpeaker.sweepFrequency(
+      this.hz + (this.rising ? vibrato.stepHz : -vibrato.stepHz),
+    );
 
     return (
       !vibrato.stepped ||
@@ -244,7 +246,7 @@ export class PlayingPart {
 
     const rising = this.frequencyHz < this.targetHz;
     const step = atOctave(glideHz, this.octave);
-    const changed = sweepFrequency(this.frequencyHz + (rising ? step : -step));
+    const changed = WebAudioSpeaker.sweepFrequency(this.frequencyHz + (rising ? step : -step));
 
     this.frequencyHz = rising ? Math.min(changed, this.targetHz) : Math.max(changed, this.targetHz);
   }
@@ -302,7 +304,7 @@ export class PlayingPart {
     if (event.kind === 'tone') {
       this.octave = event.octave + this.instrument.transpose;
       this.targetHz = isTabulatedOctave(this.octave)
-        ? sweepFrequency(event.frequencyHz * 2 ** this.instrument.transpose)
+        ? WebAudioSpeaker.sweepFrequency(event.frequencyHz * 2 ** this.instrument.transpose)
         : 0;
       this.gateOpen = true;
     }
