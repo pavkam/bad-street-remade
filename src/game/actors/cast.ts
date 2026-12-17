@@ -65,7 +65,7 @@ export function actorClassesOf(families: readonly ActorFamily[]): ActorClasses {
 }
 
 /** The cues and instruments every family brings, together. */
-export function soundsOf(families: readonly ActorFamily[]): {
+function soundsOf(families: readonly ActorFamily[]): {
   readonly cues: Readonly<Record<string, FamilyCue>>;
   readonly instruments: ScoreInstruments;
 } {

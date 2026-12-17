@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { ActorKind } from '../dist/game/actors/kinds.js';
-import { actorPoses } from '../dist/game/actors/sheets.js';
+import { actorPoses } from '../dist/game/actors/families.js';
 import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
 import { hit, interactionTable } from '../dist/game/actors/interactions.js';

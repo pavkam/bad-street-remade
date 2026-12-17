@@ -30,7 +30,7 @@ export const MAX_ROOM_HOLDERS = 2;
  * pose, facing or position during an update is judged by what was drawn until the next render step.
  * A launched actor has seen nothing yet, so it carries the last occupant of its slot.
  */
-export interface Seen {
+interface Seen {
   /** `shownPose` as it was at the start of the update. */
   pose: Pose | undefined;
   /**
@@ -88,7 +88,7 @@ export interface Motion {
 }
 
 /** The frame an actor shows: how long is left of it and whether it has had an update yet. */
-export interface ShownFrame {
+interface ShownFrame {
   /** Frames left of the shown picture. */
   framesLeft: number;
   /**
@@ -99,7 +99,7 @@ export interface ShownFrame {
 }
 
 /** An actor's timer. */
-export interface Timeout {
+interface Timeout {
   /**
    * Countdown steps left before the actor times out; undefined for an actor without a timer. A timer
    * that reaches 0 sets `passed` and is disabled one countdown step later.
@@ -277,7 +277,7 @@ export interface Slot {
   previousStanding: Standing | undefined;
 }
 /** A side of the street. */
-export type OffscreenSide = 'left' | 'right';
+type OffscreenSide = 'left' | 'right';
 
 /** The slot an actor is partnered with; every record has one from the pool's construction on. */
 export function partnerOf(slot: Slot): Slot {

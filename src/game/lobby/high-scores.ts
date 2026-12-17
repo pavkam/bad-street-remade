@@ -19,7 +19,7 @@ const NAME_LENGTH = 3;
 type KeyResult = 'edited' | 'ignored' | 'finished';
 
 /** A name being typed into the table's row `rank` (its `row` is changed as the keys come): the letters typed and the idle wait. */
-export class NameEntry {
+class NameEntry {
   /** The letters typed so far: the cursor's cell. */
   letters = 0;
   /** Polls since the last key; the name is taken as typed when they reach the entry's idle limit. */
@@ -114,7 +114,7 @@ interface NameCursor {
  * The ten ranked rows. The cell of the name being typed shows the cursor, an underscore or a blank
  * (the name's own character there is not shown).
  */
-export function highScoreRows(rows: readonly TableRow[], cursor?: NameCursor): ScreenLine[] {
+function highScoreRows(rows: readonly TableRow[], cursor?: NameCursor): ScreenLine[] {
   return rows.flatMap(({ name, score }, rank) => {
     const row = highScoreTable.firstRow + rank;
     const shown = rank === cursor?.rank && cursor.letters < name.length ? cursor : undefined;

@@ -1,11 +1,10 @@
 import { ENTER_FROM_RIGHT } from '../dist/game/actors/entry.js';
-import { actorPoses } from '../dist/game/actors/sheets.js';
+import { actorPoses, FAMILIES } from '../dist/game/actors/families.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { standardExit } from '../dist/game/actors/combat/locomotion.js';
-import { FAMILIES } from '../dist/game/actors/families.js';
 import { rolesOf } from '../dist/game/actors/cast.js';
 import { step } from '../dist/game/actors/shared/frames.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';

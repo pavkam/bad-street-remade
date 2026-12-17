@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ActorKind } from '../dist/game/actors/kinds.js';
-import { actorPoses } from '../dist/game/actors/sheets.js';
+import { actorPoses } from '../dist/game/actors/families.js';
 import { Facing } from '../dist/game/playfield/motion-rules.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';

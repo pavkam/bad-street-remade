@@ -5,7 +5,7 @@
 // yet". These helpers are the only place that order and those offsets live in the tests; a pose is
 // named by its sheet's entity kind and its name, `{ kind, name }`.
 import { ActorKind } from '../../../dist/game/actors/kinds.js';
-import { actorPoses } from '../../../dist/game/actors/sheets.js';
+import { actorPoses } from '../../../dist/game/actors/families.js';
 import { kindNumber } from './kind-numbers.mjs';
 import { RECORDED_POSE_ORDER } from './pose-order.mjs';
 import { extraIdentity, recordedIdentity, recordedSpritePose } from './pose-stand-ins.mjs';

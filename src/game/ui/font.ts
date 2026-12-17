@@ -99,7 +99,7 @@ export function isTypedNameCharacter(character: string): boolean {
  * The tile that draws one character: a space is blank, and `'0'` through `'Z'` follow the
  * character set described above (so `':'` is a stamina segment).
  */
-export function characterTile(character: string): number {
+function characterTile(character: string): number {
   if (character === ' ') {
     return GlyphTile.blank;
   }

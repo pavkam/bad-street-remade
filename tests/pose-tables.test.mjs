@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { actorPoses, sharedSheets } from '../dist/game/actors/sheets.js';
+import { actorPoses, sharedSheets } from '../dist/game/actors/families.js';
 import { UNINITIALIZED_POSE_GEOMETRY } from '../dist/game/playfield/geometry.js';
 import { capturePoseNumbering } from './pins/pose-tables/pose-tables-capture.mjs';
 

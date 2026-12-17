@@ -12,7 +12,7 @@ import { RECORDED_HITS } from './hit-numbers.mjs';
  */
 export async function removedMoves() {
   const { step } = await import('../../../dist/game/actors/shared/frames.js');
-  const { actorPoses } = await import('../../../dist/game/actors/sheets.js');
+  const { actorPoses } = await import('../../../dist/game/actors/families.js');
   const { InteractionId } = await import('../../../dist/game/actors/interactions.js');
   const { SoundCueId } = await import('../../../dist/game/audio/sound-cues.js');
   const poses = actorPoses[ActorKind.Player].poses;

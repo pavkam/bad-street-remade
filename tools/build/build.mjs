@@ -66,7 +66,7 @@ await writeModule(GENERATED.palette, await compilePalette(root));
 await mkdir(new URL('../../dist/game/actors/shared', import.meta.url), { recursive: true });
 await writeModule(GENERATED.spriteSizes, await spriteSizes(root));
 
-const { spriteFiles } = await import('../../dist/game/actors/sheets.js');
+const { spriteFiles } = await import('../../dist/game/actors/families.js');
 
 await mkdir(new URL('../../dist/game/audio', import.meta.url), { recursive: true });
 await generateScore();

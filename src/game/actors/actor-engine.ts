@@ -409,7 +409,7 @@ interface Reaction {
  * The reactions an actor has installed: one per phase. Between two steps a reaction whose test holds
  * fires once and is removed.
  */
-export class Reactions {
+class Reactions {
   private readonly installed: Record<ReactionPhase, Reaction | null> = {
     always: null,
     interruptible: null,
