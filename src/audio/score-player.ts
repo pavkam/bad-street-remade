@@ -4,8 +4,7 @@ import { CueBook } from './cue-book.js';
 import { SoundCueId } from './sound-cues.js';
 import { requiredAt } from '../utils.js';
 import { PlayingPart, type VoiceSignal } from './playing-part.js';
-import type { GameSpeaker } from './speaker.js';
-import { AUDIBLE_FLOOR_HZ, pitchBand, sameNoteWithinBands } from './pc-speaker-model.js';
+import { type GameSpeaker, WebAudioSpeaker } from './speaker.js';
 
 /**
  * The score has three voices, named for what the street theme plays on each: its tracks in this
@@ -70,7 +69,7 @@ class ThemeWait {
   }
 }
 
-/** A pitch of a parked voice, which is a whole number of the speaker's pitch units (see `pc-speaker-model.ts`). */
+/** A pitch of a parked voice, which is a whole number of the speaker's pitch units (see `WebAudioSpeaker`). */
 const units = (count: number): number => count * score.frequencyUnitHz;
 
 /** An instrument with no gate, slide or vibrato: a voice takes its own from the score's first event. */
@@ -184,12 +183,16 @@ class VoiceEnvelope {
   offer(signal: VoiceSignal): number | null {
     const { frequencyHz } = signal;
 
-    if (frequencyHz < AUDIBLE_FLOOR_HZ) {
+    if (frequencyHz < WebAudioSpeaker.audibleFloorHz) {
       return null;
     }
 
-    const enteredNewBand = pitchBand(frequencyHz) !== pitchBand(this.lastFrequencyHz);
-    const needsAdjustment = !sameNoteWithinBands(frequencyHz, this.settledFrequencyHz);
+    const enteredNewBand =
+      WebAudioSpeaker.pitchBand(frequencyHz) !== WebAudioSpeaker.pitchBand(this.lastFrequencyHz);
+    const needsAdjustment = !WebAudioSpeaker.sameNoteWithinBands(
+      frequencyHz,
+      this.settledFrequencyHz,
+    );
 
     if (!enteredNewBand && !needsAdjustment && !signal.triggered) {
       return null;

@@ -11,7 +11,6 @@ import { Panorama, StreetScenery } from './rendering/panorama.js';
 import { type ActorFamily, FAMILIES, spritesWithPictures } from './actors/families.js';
 import type { Street } from './streets/street.js';
 import { GameParameters } from './parameters.js';
-import { IMPACT_NOISE, WebAudioSpeaker } from './audio/web-audio-speaker.js';
 import { GameInput, GameKeyboard, LEAVE_KEY, NAMED_KEYS } from './keyboard.js';
 import { Cast } from './actors/cast.js';
 import { checkDrawable, checkFamilies } from './actors/family-checks.js';
@@ -38,7 +37,7 @@ import { ORIGINAL_STREETS } from './streets/original-streets.js';
 import type { ActorServices } from './actors/actor.js';
 import { StagePlay } from './streets/stage-play.js';
 import { Lobby } from './lobby/lobby.js';
-import type { GameSpeaker } from './audio/speaker.js';
+import { type GameSpeaker, IMPACT_NOISE, WebAudioSpeaker } from './audio/speaker.js';
 
 /** A source of random numbers: an integer from 0 up to, not including, `exclusiveMaximum`. */
 export type RandomInteger = (exclusiveMaximum: number) => number;

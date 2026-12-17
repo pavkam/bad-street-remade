@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { decodePicture } from '../../dist/rendering/renderer.js';
 import { BadstrGame, BUNDLED_ARTWORK } from '../../dist/game.js';
-import { IMPACT_NOISE } from '../../dist/audio/web-audio-speaker.js';
+import { IMPACT_NOISE } from '../../dist/audio/speaker.js';
 import { testHost } from '../../dist/testing.js';
 import { seededRandom } from './seeded-random.mjs';
 

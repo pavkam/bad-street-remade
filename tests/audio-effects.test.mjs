@@ -2,7 +2,7 @@ import { refreshed } from './adapters/speaker-refresh.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { IMPACT_NOISE, WebAudioSpeaker } from '../dist/audio/web-audio-speaker.js';
+import { IMPACT_NOISE, WebAudioSpeaker } from '../dist/audio/speaker.js';
 import { GameComponents } from '../dist/game.js';
 import { recordedVoice, startCue } from './adapters/audio-cue.mjs';
 
@@ -101,3 +101,10 @@ for (const [index, expected] of expectedTraces.entries()) {
     assert.equal(hash.digest('base64'), expected);
   });
 }
+
+// The floor and the sweep period were measured numbers; they are exact multiples of the band.
+test('the speaker keeps the measured pitch numbers to the bit', () => {
+  assert.equal(WebAudioSpeaker.pitchBandHz, 15.650051197720618);
+  assert.equal(WebAudioSpeaker.audibleFloorHz, 46.95015359316186);
+  assert.equal(256 * WebAudioSpeaker.pitchBandHz, 4006.413106616478);
+});

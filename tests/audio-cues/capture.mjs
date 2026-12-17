@@ -12,7 +12,7 @@ export async function cueRecorder(root) {
   installUnreachableCues(await module('audio/sound-cues.js'));
   const { BadstrGame } = await module('game.js');
   const { PlayerActor } = await module('actors/player/player.js');
-  const { IMPACT_NOISE } = await module('audio/web-audio-speaker.js');
+  const { IMPACT_NOISE } = await module('audio/speaker.js');
 
   return function replay(cue, length, actions = {}) {
     let tick = 0;
