@@ -1,6 +1,6 @@
-import type { BadstrGame } from '../game/controller.js';
-import { GameParameters } from '../game/parameters.js';
-import type { SessionMode } from '../game/players.js';
+import type { BadstrGame } from '../controller.js';
+import { GameParameters } from '../parameters.js';
+import type { SessionMode } from '../players.js';
 import { centred, line, type ScreenLine, TEXT_GRID, textWidth } from '../rendering/font.js';
 
 /**

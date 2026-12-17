@@ -1,10 +1,10 @@
 import type { Street } from './street.js';
-import type { BadstrGame, FlowStep } from '../game/controller.js';
-import type { GameComponents } from '../game/components.js';
+import type { BadstrGame, FlowStep } from '../controller.js';
+import type { GameComponents } from '../components.js';
 import { ActorKind } from '../actors/kinds.js';
-import { STAGE_HELD, startClearing, stepClearing } from '../game/players.js';
+import { STAGE_HELD, startClearing, stepClearing } from '../players.js';
 import { SoundCueId } from '../audio/sound-cues.js';
-import { GameParameters } from '../game/parameters.js';
+import { GameParameters } from '../parameters.js';
 import { line, numberText, type ScreenLine } from '../rendering/font.js';
 import { STAGE_NUMBER_CELLS } from '../hud/hud.js';
 import { LEAVE_KEY } from '../input/input.js';

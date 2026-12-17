@@ -8,7 +8,7 @@ import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { GameComponents } from '../dist/game/components.js';
+import { GameComponents } from '../dist/components.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { replay } from './replays/controller.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';

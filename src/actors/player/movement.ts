@@ -1,4 +1,4 @@
-import { GameParameters } from '../../game/parameters.js';
+import { GameParameters } from '../../parameters.js';
 import { ActorDirection, Facing } from '../facing.js';
 import { HoldState } from '../slots.js';
 import { SoundCueId } from '../../audio/sound-cues.js';

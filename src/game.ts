@@ -1,8 +1,8 @@
 import { type Bitmap, BUNDLED_ARTWORK, type GameArtwork } from './resources.js';
 import type { ActorFamily } from './actors/families.js';
 import type { Street } from './streets/street.js';
-import { BadstrGame, type GameClock, type GameEnvironment, GameExit } from './game/controller.js';
-import { GameParameters } from './game/parameters.js';
+import { BadstrGame, type GameClock, type GameEnvironment, GameExit } from './controller.js';
+import { GameParameters } from './parameters.js';
 import { WebAudioSpeaker } from './audio/web-audio-speaker.js';
 import { CanvasPresenter } from './canvas-presenter.js';
 import { NAMED_KEYS } from './input/input.js';

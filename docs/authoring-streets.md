@@ -102,7 +102,7 @@ const streets = [
 ];
 ```
 
-The menu offers only the streets up to the furthest one reached, remembered for streets below 8 only (`REMEMBERED_STREETS.trackedBelow` in `src/game/players.ts`, an original rule), so an eleventh street is reached through `nextId`.
+The menu offers only the streets up to the furthest one reached, remembered for streets below 8 only (`REMEMBERED_STREETS.trackedBelow` in `src/players.ts`, an original rule), so an eleventh street is reached through `nextId`.
 
 ## Testing it
 

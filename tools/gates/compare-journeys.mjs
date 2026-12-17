@@ -961,7 +961,7 @@ async function loadBuild(root) {
     probe,
     recordedMenu,
   ] = await Promise.all([
-    load('dist/game/controller.js'),
+    load('dist/controller.js'),
     // A build whose pictures hold colours has no palette.
     load('dist/rendering/compiled-palette.js').catch(() => ({ default: { colours: [] } })),
     load('dist/resources.js'),

@@ -6,7 +6,7 @@ import {
   isLinkedAttackerIdle,
   isLinkedAttackOver,
 } from '../dist/actors/action.js';
-import { GameComponents } from '../dist/game/components.js';
+import { GameComponents } from '../dist/components.js';
 
 // What a linked entity's state says to the actor that owns it, recorded from the byte compares the
 // original used: "< 254" for recovery-ready, "<= 0 or 1" for recovery-idle and the sign bit for an

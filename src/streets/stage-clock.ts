@@ -1,4 +1,4 @@
-import { GameParameters } from '../game/parameters.js';
+import { GameParameters } from '../parameters.js';
 import { restartAt, type Street } from './street.js';
 
 /**
