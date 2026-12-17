@@ -193,6 +193,11 @@ const PINS = [
     '../../tests/pins/entity-residue/entity-residue-capture.mjs',
     'captureEntityResidue',
   ],
+  [
+    'asset-allocation',
+    '../../tests/pins/asset-allocation/asset-allocation-capture.mjs',
+    'captureAssetAllocation',
+  ],
 ];
 
 for (const [fixture, module, name] of PINS) {
