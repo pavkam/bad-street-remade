@@ -23,7 +23,6 @@ import {
   MotionFrames,
   oppositeFacing,
 } from './facing.js';
-import { type ScriptSequence, ScriptSignal } from '../scripting.js';
 import { ActorKind } from './kinds.js';
 import {
   type ActionIdentity,
@@ -39,7 +38,7 @@ import type { SoundCueId } from '../audio/sound-cues.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from './landmarks.js';
 import { refreshAction } from './action-cycle.js';
 import { step } from './shared/frames.js';
-import { ActorEngine, PassCount, type ReactionPhase } from './actor-engine.js';
+import { ActorBeat, ActorEngine, PassCount, type ReactionPhase } from './actor-engine.js';
 
 export type { ActorServices, ActorUpdate } from './actor-engine.js';
 
@@ -54,7 +53,8 @@ export interface ActorFrame {
   readonly motion: ActorMotion;
 }
 
-export type ActorSequence = ScriptSequence;
+/** An action's script: the steps of one move, which yields its beats and may hand back a `Result`. */
+export type ActorSequence<Result = void> = Generator<ActorBeat, Result, undefined>;
 
 /** Every decision asks for one draw of this many equally likely values (see `chance`). */
 const CHANCE_DRAW_VALUES = 200;
@@ -187,7 +187,7 @@ export abstract class Actor extends ActorEngine {
 
   // ---- The verbs its moves use -------------------------------------------------------------------
 
-  presentFrame(frame: ActorFrame): ScriptSignal {
+  presentFrame(frame: ActorFrame): ActorBeat {
     if (frame.motion === 'stop') {
       this.state.motion.framesLeft = undefined;
     } else if (frame.motion !== 'preserve') {
@@ -225,7 +225,7 @@ export abstract class Actor extends ActorEngine {
 
     this.script.notePresented(frame);
 
-    return ScriptSignal.Pause;
+    return ActorBeat.Pause;
   }
 
   /** Presents each frame in turn, pausing after every one. */
@@ -560,14 +560,14 @@ export abstract class Actor extends ActorEngine {
   }
 
   /** Ends the update's action and starts the next one: the selection, or the player's input. */
-  refresh(): ScriptSignal {
+  refresh(): ActorBeat {
     this.removed = refreshAction(this, this.services).removed;
 
-    return ScriptSignal.Pause;
+    return ActorBeat.Pause;
   }
 
   /** Goes back to the action that was set aside and carries on where it left off. */
-  resume(): ScriptSignal {
+  resume(): ActorBeat {
     const setAside = this.script.takeSetAside();
 
     this.control.lastSelection =
@@ -575,15 +575,15 @@ export abstract class Actor extends ActorEngine {
     this.script.restore(setAside);
     this.removed = this.advance(this.services).removed;
 
-    return ScriptSignal.Pause;
+    return ActorBeat.Pause;
   }
 
-  remove(): ScriptSignal {
+  remove(): ActorBeat {
     this.services.leaveRoom(this.state);
     this.game.slots.free(this.state);
     this.removed = true;
 
-    return ScriptSignal.Continue;
+    return ActorBeat.Continue;
   }
 
   // ---- For the family checks, not for moves -----------------------------------------------------

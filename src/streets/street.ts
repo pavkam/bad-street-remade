@@ -1,6 +1,5 @@
-import type { ScriptSequence } from '../scripting.js';
 import { hudLayout } from '../hud/hud.js';
-import type { EncounterScene } from './encounter.js';
+import type { EncounterScene, StreetSequence } from './encounter.js';
 import lengths from './compiled-street-lengths.js';
 
 export type ScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';
@@ -31,7 +30,7 @@ export interface Checkpoint {
   readonly timePenaltySeconds?: number;
   /** Where the end gate holds the picture when it is not the street's end, as a percent of its length. */
   readonly gate?: number;
-  readonly play: (scene: EncounterScene) => ScriptSequence<boolean>;
+  readonly play: (scene: EncounterScene) => StreetSequence<boolean>;
 }
 
 /** A street as its author states it: the fields of `Street`. */

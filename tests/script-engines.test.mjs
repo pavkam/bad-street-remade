@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { ActorBeat, ActorScript } from '../dist/actors/actor-engine.js';
+import { ActorKind } from '../dist/actors/kinds.js';
+import { Encounter } from '../dist/streets/encounter.js';
+
+// The street's engine is its encounter: it runs the street's script, retries a blocked step and
+// answers wave repeats. An actor's engine runs one action's generator and survives a cancel from
+// inside its own step.
+
+/** An encounter that plays `play` as the only stretch of a street whose camera is `camera`. */
+function encounterOf(play, camera) {
+  const street = { id: 1, checkpoints: [{ play }], columnAt: (percent) => percent };
+  const game = {
+    camera,
+    slots: { lowestFreeWithRoom: () => ({ role: ActorKind.Player }) },
+    spawner: { spawn: () => 'started' },
+    session: { active: { checkpoint: 0 } },
+    spawns: { [ActorKind.Player]: { role: ActorKind.Player } },
+  };
+  const encounter = new Encounter(game, street, 0);
+
+  encounter.tick();
+  assert.equal(encounter.status, 'yielded', 'the player enters first');
+
+  return encounter;
+}
+
+test('a blocked step is tried again each update without replaying earlier effects', () => {
+  const effects = [];
+  let passed = false;
+  let asked = 0;
+  const encounter = encounterOf(
+    function* (scene) {
+      effects.push('start');
+      yield scene.waitPast(10);
+      effects.push('after-wait');
+    },
+    {
+      hasPassedColumn: () => {
+        asked++;
+
+        return passed;
+      },
+    },
+  );
+
+  assert.equal(encounter.tick(), false);
+  assert.equal(encounter.status, 'waiting');
+  assert.deepEqual(effects, ['start']);
+  assert.equal(asked, 1);
+  encounter.tick();
+  assert.equal(asked, 2);
+  assert.deepEqual(effects, ['start']);
+  passed = true;
+  assert.equal(encounter.tick(), true);
+  assert.deepEqual(effects, ['start', 'after-wait']);
+  assert.equal(encounter.status, 'finished');
+  assert.equal(encounter.tick(), true);
+});
+
+test('cancelling a blocked script cleans it up once without retrying or running later steps', () => {
+  const effects = [];
+  let asked = 0;
+  const encounter = encounterOf(
+    function* (scene) {
+      try {
+        yield scene.waitPast(10);
+        effects.push('must-not-run');
+      } finally {
+        effects.push('cleanup');
+      }
+    },
+    {
+      hasPassedColumn: () => {
+        asked++;
+
+        return false;
+      },
+    },
+  );
+
+  encounter.tick();
+  encounter.cancel();
+  encounter.cancel();
+  assert.deepEqual(effects, ['cleanup']);
+  assert.equal(asked, 1);
+  assert.equal(encounter.status, 'cancelled');
+  assert.equal(encounter.tick(), true);
+});
+
+test("a wave repeat keeps its decision across an update as the script's reply", () => {
+  const effects = [];
+  let passed = false;
+  const encounter = encounterOf(
+    function* (scene) {
+      do {
+        effects.push('wave');
+      } while (yield scene.repeatThrough(10));
+
+      effects.push('finished');
+    },
+    { hasPassedColumn: () => passed },
+  );
+
+  encounter.tick();
+  assert.deepEqual(effects, ['wave']);
+  assert.equal(encounter.status, 'yielded');
+  encounter.tick();
+  assert.deepEqual(effects, ['wave', 'wave']);
+  passed = true;
+  encounter.tick();
+  assert.deepEqual(effects, ['wave', 'wave', 'wave', 'finished']);
+  assert.equal(encounter.status, 'finished');
+});
+
+test('an action that replaces itself from inside its step is cancelled once the step returns', () => {
+  const effects = [];
+
+  function replace() {
+    script.cancel();
+    effects.push('replaced');
+
+    return ActorBeat.Pause;
+  }
+
+  const script = new ActorScript(function* () {
+    try {
+      yield replace();
+      effects.push('must-not-run');
+    } finally {
+      effects.push('cleanup');
+    }
+  });
+
+  script.tick();
+  assert.deepEqual(effects, ['replaced', 'cleanup']);
+  assert.equal(script.status, 'cancelled');
+});
+
+test('an action runs to its next pause, and a pause resumes in the next update', () => {
+  const effects = [];
+  const script = new ActorScript(function* () {
+    effects.push('first');
+    yield ActorBeat.Continue;
+    effects.push('same-update');
+    yield ActorBeat.Pause;
+    effects.push('next-update');
+  });
+
+  assert.deepEqual(effects, []);
+  script.tick();
+  assert.deepEqual(effects, ['first', 'same-update']);
+  assert.equal(script.status, 'yielded');
+  script.tick();
+  assert.deepEqual(effects, ['first', 'same-update', 'next-update']);
+  assert.equal(script.status, 'finished');
+});

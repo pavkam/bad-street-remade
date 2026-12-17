@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Facing } from '../dist/actors/facing.js';
 import { ActorSize } from '../dist/actors/actor-size.js';
-import { ScriptSignal } from '../dist/scripting.js';
+import { ActorBeat } from '../dist/actors/actor-engine.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { Impact } from '../dist/actors/action.js';
 import { heldLinkedStrike } from '../dist/actors/player/attacks.js';
@@ -384,8 +384,8 @@ const DETAILED_EXTRA = {
         const selection = actor.control.defaultSelection;
 
         actor.saveFixedAction(function* () {
-          yield ScriptSignal.Pause;
-          yield ScriptSignal.Pause;
+          yield ActorBeat.Pause;
+          yield ActorBeat.Pause;
         });
         actor.control.resumeSelection = {
           ...selection,

@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/actors/action.js';
-import { ScriptSignal } from '../dist/scripting.js';
+import { ActorBeat } from '../dist/actors/actor-engine.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { HoldState, Interruption } from '../dist/actors/slots.js';
@@ -31,7 +31,7 @@ function victimIn(impact) {
       calls.push(name);
 
       // A refresh would start the next action; what matters is that it was asked for, and by whom.
-      return name === 'refresh' ? ScriptSignal.Pause : original(...args);
+      return name === 'refresh' ? ActorBeat.Pause : original(...args);
     };
   }
 
