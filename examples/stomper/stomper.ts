@@ -1,8 +1,8 @@
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
 import type { ActorSequence } from 'badstr/units/actor.js';
-import { CombatantActor } from 'badstr/units/enemies/fighter.js';
-import { enemy } from 'badstr/units/enemy.js';
+import { Fighter } from 'badstr/units/enemies/fighter.js';
+import { enemy } from 'badstr/units/declaration.js';
 import { Impact } from 'badstr/units/action.js';
 import { step } from 'badstr/units/shared/frames.js';
 import type { GameSound } from 'badstr/sounds/game-sound.js';
@@ -24,7 +24,8 @@ export const stomper = enemy({
   // The pictures are stomper/stand, walk, stomp, hurt and down; a pose states only what its picture cannot tell.
   poses: { Stand: {}, Walk: {}, Stomp: {}, Hurt: {}, Down: {} },
   fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' },
-  enters: { right: { health: 2, timeoutFrames: 480 } },
+  attributes: { health: 2, timeoutFrames: 480 },
+  enters: { right: {} },
   hits: { stomp: { impact: Impact.Low, height: 40, near: 10, far: 60, damage: 1 } },
 
   actor: ({ poses, hits }) => {
@@ -33,7 +34,7 @@ export const stomper = enemy({
       step(poses.Walk, { hold: 3 }),
     ];
 
-    return class StomperActor extends CombatantActor {
+    return class StomperActor extends Fighter {
       *begin(): ActorSequence {
         this.face('partner');
         this.react('interruptible', () => this.horizontalPlayerDistance() < STOMP_REACH, {

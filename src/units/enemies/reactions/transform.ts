@@ -1,6 +1,6 @@
 import { isLinkedAttackerIdle, isLinkedAttackOver } from '../../action.js';
 import type { Actor, ActorSequence } from '../../actor.js';
-import type { CombatantActor } from '../fighter.js';
+import type { Fighter } from '../fighter.js';
 import { Facing } from '../../facing.js';
 import { ActorSize, type Standing } from '../../actor-size.js';
 import { sheet as playerSheet } from '../../player/poses.js';
@@ -29,7 +29,7 @@ export function* restoreTransformedAsset(actor: Actor, standing: Standing): Acto
 }
 
 /** The victim breaks free of a lift or a transformation: the player is turned, then the actor recovers. */
-export function* struggleFree(actor: CombatantActor): ActorSequence {
+export function* struggleFree(actor: Fighter): ActorSequence {
   actor.setPlayerAttackerHeading();
   actor.game.response.requestShake();
 
@@ -42,7 +42,7 @@ export function* struggleFree(actor: CombatantActor): ActorSequence {
 }
 
 /** The victim spins in the fight cloud, hurt and scoring on each round, until a reaction ends the move. */
-function* spinInFightCloud(actor: CombatantActor): ActorSequence {
+function* spinInFightCloud(actor: Fighter): ActorSequence {
   for (;;) {
     payBlow(actor, CLOUD_ROUND);
 
@@ -56,7 +56,7 @@ function* spinInFightCloud(actor: CombatantActor): ActorSequence {
 }
 
 /** A victim too heavy to take into the fight cloud: it lands, or breaks free of the attacker, and the hit is over. */
-function* heavyThrown(actor: CombatantActor): ActorSequence {
+function* heavyThrown(actor: Fighter): ActorSequence {
   actor.endHeldStrikeSound();
 
   if (!actor.changeSize('previous')) {
@@ -70,7 +70,7 @@ function* heavyThrown(actor: CombatantActor): ActorSequence {
 }
 
 /** The fight cloud variant is free: the actor goes into the cloud, hands recovery to the idle check and spins. */
-function* enterFightCloud(actor: CombatantActor, untransformed: Standing): ActorSequence {
+function* enterFightCloud(actor: Fighter, untransformed: Standing): ActorSequence {
   // The fight cloud is shifted along when the player faces left.
   if (actor.game.slots.player.facing === Facing.Left) {
     actor.nudge(CLOUD_SHIFT);
@@ -99,7 +99,7 @@ function heldBefore(actor: Actor): Standing {
   return previousStanding;
 }
 
-export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
+export function* transformedHitReaction(actor: Fighter): ActorSequence {
   actor.face('attacker');
   yield actor.presentFrame(step('recoil'));
   actor.alignPartnerAnchor(playerSheet.poses.Ready);
@@ -134,7 +134,7 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
   yield actor.refresh();
 }
 
-function* leaveTransformedHit(actor: CombatantActor, untransformed: Standing): ActorSequence {
+function* leaveTransformedHit(actor: Fighter, untransformed: Standing): ActorSequence {
   actor.leaveAtScreenEdge(() => restoreTransformedAsset(actor, untransformed));
 
   for (;;) {

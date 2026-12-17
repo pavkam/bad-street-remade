@@ -1,13 +1,13 @@
+import { Projectile } from './projectile.js';
 import { Impact, SpawnBehavior } from '../action.js';
 import { ActorKind } from '../kinds.js';
 import { ActorSize } from '../actor-size.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import { EffectActor } from '../effect.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { Interruption } from '../slots.js';
 import { step } from '../shared/frames.js';
-import { companion } from '../enemy.js';
+import { companion } from '../declaration.js';
 import { hit, InteractionId } from '../interactions.js';
 
 const bladeSheet = poseSheet('mafioso-blade', {
@@ -26,7 +26,7 @@ const LOWER_CUT = { definition: InteractionId.BladeLowerCut, contactAhead: null 
 const CROSSING_SHIFT = -80;
 
 /** The blade of one strike. It is gone as soon as the mafioso does something else. */
-class MafiosoBladeActor extends EffectActor {
+class MafiosoBladeActor extends Projectile {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.doubleLinkedImpact(),
     [SpawnBehavior.UpperImpact]: () => this.upperLinkedImpact(),
@@ -44,7 +44,7 @@ class MafiosoBladeActor extends EffectActor {
   /** The blade vanishes as soon as the swing that spawned it is no longer the owner's command. */
   private beginLinkedImpact(): void {
     this.react('always', () => !this.partnerCommandMatches(), {
-      create: () => this.finishCrossingImpact(),
+      create: () => this.vanish(),
     });
   }
 
@@ -98,18 +98,13 @@ class MafiosoBladeActor extends EffectActor {
     yield this.presentFrame(step(bladeSheet.poses.Horizontal));
     yield this.remove();
   }
-
-  protected *finishCrossingImpact(): ActorSequence {
-    yield this.remove();
-  }
 }
 
 /** The blade of the mafioso, thrown out ahead of him with every strike. */
 export const mafiosoBlade = companion({
   name: ActorKind.MafiosoBlade,
-  size: ActorSize.Prop,
+  attributes: { size: ActorSize.Prop },
   poses: bladeSheet,
-  health: 3,
   hits: {
     [InteractionId.BladeUpperCut]: hit(Impact.Combination, {
       height: 40,

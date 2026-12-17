@@ -2,7 +2,7 @@ import type { Bitmap } from '../rendering/drawing.js';
 import { ActorKind } from './kinds.js';
 import { RULE_GRID_UNITS } from './world.js';
 import { SIZE_MEASURES } from './actor-size.js';
-import { CombatantActor } from './enemies/fighter.js';
+import { Fighter } from './enemies/fighter.js';
 import type { Pose } from './shared/pose-sheet.js';
 import type { InteractionId } from './interactions.js';
 import { type ActorFamily, actorPoses, type FamilyKind, spriteFiles } from './families.js';
@@ -12,7 +12,7 @@ import { type ActorSheets, sheetsOf } from './cast.js';
 const FIGHTER_ROLES = ['stance', 'walkSecond', 'walkThird', 'recoil', 'grounded', 'reel'] as const;
 
 /**
- * A fighter (a `CombatantActor`) answers blows and walks off with the shared reactions, which show
+ * A fighter (a `Fighter`) answers blows and walks off with the shared reactions, which show
  * the parts of the sheet it wears: a sheet missing one is refused when the game is built, not
  * when the first blow lands.
  *
@@ -32,7 +32,7 @@ function checkFighterRoles(
   // The player answers blows with moves of its own, not the shared reactions.
   if (
     kind !== ActorKind.Player &&
-    actor.prototype instanceof CombatantActor &&
+    actor.prototype instanceof Fighter &&
     missing.length > 0
   ) {
     throw new RangeError(

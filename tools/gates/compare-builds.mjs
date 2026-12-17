@@ -128,7 +128,7 @@ function lcg(seed) {
 }
 
 /** Where a build may keep the modules of its fighters, the newest place first. */
-const UNIT_FOLDERS = ['units', 'actors'];
+const UNIT_FOLDERS = ['units/projectiles', 'units', 'actors'];
 
 /** The unit factors of the build being run (see --new-unit): field name to its factor. */
 let unitFactors = new Map();
@@ -286,14 +286,16 @@ function unitModule(root, name) {
 }
 
 async function noteHeightPhases(root) {
-  const effect = await unitModule(root, 'effect.js').catch(() => undefined);
-  const choose = effect?.EffectActor?.prototype.chooseRandomHeightPhase;
+  const pieces = await unitModule(root, 'projectile.js').catch(() => undefined);
+  const effects = await unitModule(root, 'effect.js').catch(() => undefined);
+  const { prototype } = effects?.EffectActor ?? pieces?.Projectile ?? {};
+  const choose = prototype?.chooseRandomHeightPhase;
 
   if (choose === undefined) {
     return;
   }
 
-  effect.EffectActor.prototype.chooseRandomHeightPhase = function noted() {
+  prototype.chooseRandomHeightPhase = function noted() {
     const phase = choose.call(this);
 
     const record = this.game.shared ?? this.game.sharedByKind;

@@ -1,13 +1,13 @@
+import { Projectile } from './projectile.js';
 import { Impact, SpawnBehavior } from '../action.js';
 import { ActorKind } from '../kinds.js';
 import { ActorSize } from '../actor-size.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import { EffectActor } from '../effect.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { Interruption } from '../slots.js';
 import { step } from '../shared/frames.js';
-import { companion } from '../enemy.js';
+import { companion } from '../declaration.js';
 import { hit, InteractionId } from '../interactions.js';
 
 const ballSheet = poseSheet('basketball', {
@@ -15,7 +15,7 @@ const ballSheet = poseSheet('basketball', {
 });
 
 /** The thrown ball: it flies on, up and down at random, until it hits or leaves the play area. */
-class BasketballActor extends EffectActor {
+class BasketballActor extends Projectile {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.throwBasketball(),
   };
@@ -25,7 +25,7 @@ class BasketballActor extends EffectActor {
     const phase = this.chooseRandomHeightPhase();
 
     this.copyPartnerMovementFacing();
-    this.leaveAtScreenEdge(() => this.removeParticle());
+    this.leaveAtScreenEdge();
 
     do {
       if (this.isAboveHighRowLimit()) {
@@ -43,9 +43,8 @@ class BasketballActor extends EffectActor {
 /** The ball the basket baller throws. */
 export const basketball = companion({
   name: ActorKind.Basketball,
-  size: ActorSize.Prop,
+  attributes: { size: ActorSize.Prop },
   poses: ballSheet,
-  health: 3,
   hits: {
     [InteractionId.Basketball]: hit(Impact.Combination, {
       height: 30,

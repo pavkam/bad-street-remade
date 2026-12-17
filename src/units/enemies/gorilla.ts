@@ -6,8 +6,8 @@ import { Interruption } from '../slots.js';
 import { landing } from '../../sounds/landing.js';
 import { Impact, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
-import { CombatantActor } from './fighter.js';
-import { enemy } from '../enemy.js';
+import { Fighter } from './fighter.js';
+import { enemy } from '../declaration.js';
 import { enterFacingLeftAt } from '../entry.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
@@ -63,14 +63,11 @@ const RETREAT_WALKS = 3;
 const JUMP_RISE = [19, 10, 6, 3, 2, 0] as const;
 
 /** Walks at the player and swings his arms, or jumps on the spot, throws a banana and leaps at him. */
-class GorillaActor extends CombatantActor {
+class GorillaActor extends Fighter {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
     [SpawnBehavior.Patrol]: () => this.boundaryApproach(),
   };
-
-  /** Not lifted. */
-  protected override readonly unanswered = [Impact.Lift];
 
   protected *approach(): ActorSequence {
     for (;;) {
@@ -264,14 +261,11 @@ const ENTRY_NEARER_UNITS = 20;
 /** The gorilla comes in from the right edge. */
 export const gorilla = enemy({
   name: ActorKind.Gorilla,
-  size: ActorSize.Ordinary,
+  // He is not lifted.
+  attributes: { health: 5, timeoutFrames: 1440, unanswered: [Impact.Lift] },
   poses: sheet,
   enters: {
-    right: {
-      health: 5,
-      entry: enterFacingLeftAt(ENTER_FROM_RIGHT_X - ENTRY_NEARER_UNITS),
-      timeoutFrames: 1440,
-    },
+    right: { entry: enterFacingLeftAt(ENTER_FROM_RIGHT_X - ENTRY_NEARER_UNITS) },
   },
   companions: [
     gorillaAttack,

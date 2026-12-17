@@ -1,12 +1,14 @@
+import { Enemy } from './enemy.js';
+import { recovery } from '../../sounds/recovery.js';
+import { BoundaryMode } from '../facing.js';
 import { ActorKind } from '../kinds.js';
 import { ActorSize } from '../actor-size.js';
 import { Interruption } from '../slots.js';
 import { fuseImpact } from '../../sounds/fuse-impact.js';
 import { knockback } from '../../sounds/knockback.js';
 import { type ActionSelection, Impact, SpawnBehavior } from '../action.js';
-import type { ActorSequence, Starts } from '../actor.js';
-import { EffectActor } from '../effect.js';
-import { enemy } from '../enemy.js';
+import type { ActorSequence, BehaviorFactory, Starts } from '../actor.js';
+import { enemy } from '../declaration.js';
 import { hit, InteractionId } from '../interactions.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
@@ -31,9 +33,30 @@ const sheet = poseSheet(
 const { poses } = sheet;
 
 const SCORE = 500;
+/** The recovery waits this many steps before the actor appears, one counted off per pass of its waiting frame. */
+const RECOVERY_WAIT_STEPS = 31;
+/** The shorter wait that follows once the recovery has restarted. */
+const RECOVERY_RESTART_WAIT_STEPS = 11;
+
+/** The rider bounces away: the two drawings take turns, the first one crouched. */
+const BOUNCE = [
+  step('recoveryCrouched', { shift: 8, speed: 15 }),
+  step('recoveryRide', { shift: 6, speed: 12 }),
+  step('recoveryCrouched', { shift: -3 }),
+  step('recoveryRide', { shift: 4 }),
+  step('recoveryCrouched', { shift: -3 }),
+  step('recoveryRide', { shift: -1 }),
+  step('recoveryCrouched', { shift: 2 }),
+  step('recoveryRide', { shift: -3 }),
+  step('recoveryCrouched', { shift: 3 }),
+  step('recoveryRide', { shift: 2 }),
+  step('recoveryCrouched', { shift: -1 }),
+  step('recoveryRide', { shift: -5 }),
+  step('recoveryCrouched', { shift: -9 }),
+] as const;
 
 /** Rides through the street; a light blow throws him off, and he is gone at the edge of the screen. */
-class MotorcyclistActor extends EffectActor {
+class MotorcyclistActor extends Enemy {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.beginFixedRecovery(),
   };
@@ -69,14 +92,114 @@ class MotorcyclistActor extends EffectActor {
     this.award(SCORE);
     yield this.remove();
   }
+
+  protected *beginFixedRecovery(): ActorSequence {
+    this.snapshotFacing();
+    this.saveFixedAction(() => this.fallingRecovery());
+    this.beginRecovery();
+    this.sound(recovery);
+    this.restartRecoveryCountdown();
+
+    do {
+      yield this.presentFrame(step('recoveryHidden', { stop: true }));
+    } while (this.advanceRecovery().finished);
+
+    yield this.presentFrame(step('recoveryRide'));
+    this.react('interruptible', () => this.saveWhenFacingChanges(), {
+      create: () => this.restartFacingRecovery(),
+    });
+    yield this.resume();
+  }
+
+  protected *restartFacingRecovery(): ActorSequence {
+    this.beginRecovery();
+
+    do {
+      yield this.presentFrame(step('recoveryHidden', { stop: true }));
+    } while (this.advanceRecovery().finished);
+
+    this.sound(recovery);
+    this.restartRecoveryCountdown();
+
+    do {
+      yield this.presentFrame(step('recoveryHidden', { stop: true }));
+    } while (this.advanceRecovery().finished);
+
+    yield this.presentFrame(step('recoveryRide'));
+    this.react('interruptible', () => this.saveWhenFacingChanges(), {
+      create: () => this.restartFacingRecovery(),
+    });
+    yield this.resume();
+  }
+
+  protected *fallingRecovery(): ActorSequence {
+    const impact = { definition: InteractionId.RidingMotorcyclist, contactAhead: 40 };
+
+    // Rides in until the player is hit, then bounces away, and starts over.
+    for (;;) {
+      yield this.presentFrame(step('recoveryRide', { speed: 27 }));
+
+      if (!this.strike(impact)) {
+        yield this.presentFrame(step('recoveryCrouched', { speed: 27 }));
+
+        if (!this.strike(impact)) {
+          continue;
+        }
+      }
+
+      yield* this.presentFrames(BOUNCE);
+    }
+  }
+
+  beginRecovery(): void {
+    this.game.shared.recovery = {
+      x: this.state.x,
+      ticksRemaining: RECOVERY_WAIT_STEPS,
+    };
+  }
+
+  restartRecoveryCountdown(): void {
+    this.game.shared.recovery.ticksRemaining = RECOVERY_RESTART_WAIT_STEPS;
+  }
+
+  advanceRecovery(): { ticksRemaining: number; finished: boolean } {
+    const wait = this.game.shared.recovery;
+
+    this.state.x = wait.x;
+    wait.ticksRemaining = Math.max(0, wait.ticksRemaining - 1);
+
+    return { ticksRemaining: wait.ticksRemaining, finished: wait.ticksRemaining === 0 };
+  }
+
+  saveFixedAction(create: BehaviorFactory): void {
+    this.script.setAsideBehavior({ create });
+  }
+
+  saveWhenFacingChanges(): boolean {
+    if (this.state.facing === this.game.shared.facingSnapshot) {
+      return false;
+    }
+
+    this.setAsideAction();
+    this.snapshotFacing();
+
+    return true;
+  }
+
+  snapshotFacing(): boolean {
+    this.game.shared.facingSnapshot = this.state.facing;
+    this.state.boundaryMode = BoundaryMode.Free;
+
+    return true;
+  }
 }
 
 /** The motorcyclist rides in from the left edge and through the street. */
 export const motorcyclist = enemy({
   name: ActorKind.Motorcyclist,
-  size: ActorSize.BothPlaces,
+  attributes: { size: ActorSize.BothPlaces, health: 10 },
   poses: sheet,
-  enters: { left: { health: 10 } },
+  enters: { left: {} },
   hits: {
     [InteractionId.RidingMotorcyclist]: hit(Impact.Knockdown, { height: 32, near: 60, far: 116 }),
   },

@@ -1,13 +1,7 @@
 import { ButtonSet } from '../controls.js';
 import { Facing } from '../facing.js';
-import {
-  type ActionIdentity,
-  type ActionSelection,
-  ActorSignal,
-  Impact,
-  SpawnBehavior,
-} from '../action.js';
-import type { ActorSequence } from '../actor.js';
+import { type ActionIdentity, type ActionSelection, ActorSignal, Impact, sameIdentity, SpawnBehavior } from '../action.js';
+import { Actor, type ActorSequence } from '../actor.js';
 import { combinationStrike, extendedStrike, forwardStrike, forwardThrow, heldLinkedStrike, jumpKick, liftStrike, raisedStrike, repeatedStrike, risingStrike, turningStrike } from './attacks.js';
 import { heldCrouch, idle, runningJump, standingJump, walkWhileHeld } from './movement.js';
 import {
@@ -17,8 +11,7 @@ import {
   slidingKnockdown,
   spinningHitReaction,
 } from './reactions.js';
-import { CombatantActor } from '../enemies/fighter.js';
-import { enemy } from '../enemy.js';
+import { enemy } from '../declaration.js';
 import { enterFacingRightAt } from '../entry.js';
 import { hit, InteractionId } from '../interactions.js';
 import { ActorKind } from '../kinds.js';
@@ -47,7 +40,7 @@ const FAMILY_STRIKES: Record<StrikeFamily, { primary: PlayerMove; secondary: Pla
   jumpKick: { primary: jumpKick, secondary: raisedStrike },
 };
 
-export class PlayerActor extends CombatantActor {
+export class PlayerActor extends Actor {
   /**
    * How much momentum the player's jumps have built, 0 to 255. The player is the only actor that
    * reads it and there is one at a time; the stage start clears it with the actors, and the
@@ -236,6 +229,11 @@ export class PlayerActor extends CombatantActor {
     return left || right ? this.bound(walkWhileHeld) : this.bound(idle);
   }
 
+  /** Whether the player still asks for the action that is running. */
+  commandUnchanged(): boolean {
+    return sameIdentity(this.readSelection().identity, this.control.lastSelection?.identity);
+  }
+
   override readSelection(): ActionSelection {
     const { controls } = this.game;
     let buttons = controls.readButtons();
@@ -257,13 +255,10 @@ export class PlayerActor extends CombatantActor {
 /** The player: the one actor a game starts where it puts it. */
 export const player = enemy({
   name: ActorKind.Player,
-  size: ActorSize.Player,
+  attributes: { size: ActorSize.Player, health: GameParameters.player.maxHealth },
   poses: sheet,
   enters: {
-    start: {
-      health: GameParameters.player.maxHealth,
-      entry: enterFacingRightAt(PLAYER_START_X),
-    },
+    start: { entry: enterFacingRightAt(PLAYER_START_X) },
   },
   hits: {
     [InteractionId.Knockdown]: hit(Impact.Knockdown, { height: 56, near: 48, far: 88 }),

@@ -1,6 +1,5 @@
 import { mafiosoBlade } from '../projectiles/mafioso-blade.js';
 import { ActorKind } from '../kinds.js';
-import { ActorSize } from '../actor-size.js';
 import { Facing } from '../facing.js';
 import { Interruption } from '../slots.js';
 import { mafiosoMiddleStrike } from '../../sounds/mafioso-middle-strike.js';
@@ -10,8 +9,8 @@ import type { ActorSequence, BehaviorFactory, Starts } from '../actor.js';
 import { type BlowPrice, payBlow } from './reactions/knockback.js';
 import { standardWalk } from './walks.js';
 import { sheet as playerSheet } from '../player/poses.js';
-import { CombatantActor } from './fighter.js';
-import { enemy } from '../enemy.js';
+import { Fighter } from './fighter.js';
+import { enemy } from '../declaration.js';
 import { hit, InteractionId } from '../interactions.js';
 import { Band } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
@@ -71,7 +70,7 @@ const SLOW_SLASHES = 5;
 const RETREAT_WALKS = 3;
 
 /** Walks at the player with a knife, in one of six ways, and strikes with the sequence of cuts that goes with it. */
-class MafiosoActor extends CombatantActor {
+class MafiosoActor extends Fighter {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
     [SpawnBehavior.Patrol]: () => this.patrol(),
@@ -412,7 +411,6 @@ class MafiosoActor extends CombatantActor {
 /** The mafioso: it walks at the player and strikes with a knife, whose blade is a kind of its own. */
 export const mafioso = enemy({
   name: ActorKind.Mafioso,
-  size: ActorSize.Ordinary,
   poses: sheet,
   // The original has two entries that differ in side, health (3 and 4) and timeout (40 and 30).
   enters: {

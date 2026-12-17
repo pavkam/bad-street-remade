@@ -1,3 +1,4 @@
+import { type Attributes, DEFAULT_ATTRIBUTES } from './enemies/index.js';
 import type { Bitmap } from '../rendering/drawing.js';
 import {
   type ActorSpawn,
@@ -8,7 +9,6 @@ import {
   type EntryPosition,
   type EntrySide,
 } from './entry.js';
-import { ActorSize } from './actor-size.js';
 import type { ActorInteraction } from './actor.js';
 import type { ActorFamily, FamilyKind } from './families.js';
 import type { HitDefinition } from './interactions.js';
@@ -23,13 +23,13 @@ import {
   type ReactionRole,
 } from './shared/pose-sheet.js';
 
-/** How an enemy comes into a street from one edge: its health, and how long it waits there. */
-interface Entrance {
-  readonly health: number;
+/**
+ * How an enemy comes into a street from one edge: what it has there that its attributes do not say
+ * (two edges may differ in health and time).
+ */
+interface Entrance extends Partial<Pick<Attributes, 'health' | 'timeoutFrames'>> {
   /** Where it stands when it comes in, where that is not the edge of the street (a game's `start` states it). */
   readonly entry?: EntryPosition;
-  /** Frames before the street's timer sends it away, a multiple of 16; none: it stays. */
-  readonly timeoutFrames?: number;
 }
 
 /** What a class is made from: its own pictures and hits, each by the name it was given. */
@@ -49,12 +49,8 @@ interface KindDeclaration<Poses extends string, Hits extends string> {
    * and the name of its spawn.
    */
   readonly name: string;
-  /**
-   * How much of the street it needs. An enemy that states none is an ordinary figure, one of two
-   * that fit; a picture wider than its size holds is refused when the game is built (`checkFamilies`).
-   * What it makes beside itself states its size.
-   */
-  readonly size?: ActorSize;
+  /** What differs from `DEFAULT_ATTRIBUTES`: its size, its health, what moves it. */
+  readonly attributes?: Partial<Attributes>;
   /** Its poses, by name (each states only what its picture cannot tell), or a sheet built elsewhere. */
   readonly poses: Readonly<Record<Poses, PoseDraft>> | PoseSheet<Poses>;
   /** The poses of a fighter; the reactions it does not state take them. Only with poses stated here. */
@@ -87,7 +83,7 @@ interface Companion {
 }
 
 /** An enemy as the game uses it. */
-export interface Enemy {
+export interface DeclaredEnemy {
   readonly name: string;
   /** How a street lets it in. */
   readonly cast: EnemyCast;
@@ -147,27 +143,39 @@ function kindOf<Poses extends string, Hits extends string>(
   return {
     kind: {
       actor,
-      size: declaration.size ?? ActorSize.Ordinary,
+      size: declaration.attributes?.size ?? DEFAULT_ATTRIBUTES.size,
+      attributes: declaration.attributes ?? {},
       poses: sheet,
     },
     hits: declaration.hits ?? {},
   };
 }
 
-/** A kind the enemy makes where its owner stands. */
+/** The spawn of `role` at `entry`: what the entrance states, else its attributes, else the defaults. */
+function spawnOf(
+  role: string,
+  entry: EntryPosition,
+  entrance: Entrance,
+  attributes: Partial<Attributes> = {},
+): ActorSpawn {
+  const { health, timeoutFrames } = { ...DEFAULT_ATTRIBUTES, ...attributes, ...entrance };
+
+  return { role, health, entry, ...(timeoutFrames === undefined ? {} : { timeoutFrames }) };
+}
+
+/** A kind the enemy makes where its owner stands. It states its size: none of them is an ordinary figure. */
 export function companion<const Poses extends string, const Hits extends string = never>(
-  declaration: KindDeclaration<Poses, Hits> & Entrance & { readonly size: ActorSize },
+  declaration: KindDeclaration<Poses, Hits> & {
+    readonly attributes: Partial<Attributes> & Pick<Attributes, 'size'>;
+    /** Where it appears, where that is not its owner's place. */
+    readonly entry?: EntryPosition;
+  },
 ): Companion {
-  const { health, timeoutFrames, entry = ENTER_AT_OWNER } = declaration;
+  const { name, attributes, entry = ENTER_AT_OWNER } = declaration;
 
   return {
-    name: declaration.name,
-    spawn: {
-      role: declaration.name,
-      health,
-      entry,
-      ...(timeoutFrames === undefined ? {} : { timeoutFrames }),
-    },
+    name,
+    spawn: spawnOf(name, entry, {}, attributes),
     build: (pictures) => kindOf(declaration, pictures),
   };
 }
@@ -175,7 +183,7 @@ export function companion<const Poses extends string, const Hits extends string 
 /** The enemy of `declaration`. A name that is not one of its poses or hits does not compile. */
 export function enemy<const Poses extends string, const Hits extends string = never>(
   declaration: EnemyDeclaration<Poses, Hits>,
-): Enemy {
+): DeclaredEnemy {
   const { name, companions = [] } = declaration;
   const entrances = Object.entries(declaration.enters) as [EntrySide | 'start', Entrance][];
   const edges = entrances.filter(([side]) => side !== 'start') as [EntrySide, Entrance][];
@@ -186,14 +194,7 @@ export function enemy<const Poses extends string, const Hits extends string = ne
     ...Object.fromEntries(
       entrances.map(([side, entrance]) => [
         presetOf(side),
-        {
-          role: name,
-          health: entrance.health,
-          entry: entryOf(side, entrance),
-          ...(entrance.timeoutFrames === undefined
-            ? {}
-            : { timeoutFrames: entrance.timeoutFrames }),
-        },
+        spawnOf(name, entryOf(side, entrance), entrance, declaration.attributes),
       ]),
     ),
     ...Object.fromEntries(companions.map((one) => [one.name, one.spawn])),

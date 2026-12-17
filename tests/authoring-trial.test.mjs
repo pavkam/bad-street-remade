@@ -4,7 +4,7 @@ import { actorPoses, FAMILIES } from '../dist/units/families.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact, SpawnBehavior } from '../dist/units/action.js';
-import { CombatantActor } from '../dist/units/enemies/fighter.js';
+import { Fighter } from '../dist/units/enemies/fighter.js';
 import { standardExit } from '../dist/units/enemies/walks.js';
 import { rolesOf } from '../dist/units/cast.js';
 import { step } from '../dist/units/shared/frames.js';
@@ -28,7 +28,7 @@ const RUN = [
 ];
 
 /** Runs at the player on the mafioso's poses and strikes once when close; the timer sends it off. */
-class ChargerActor extends CombatantActor {
+class ChargerActor extends Fighter {
   starts = { [SpawnBehavior.Default]: () => this.charge() };
 
   *charge() {

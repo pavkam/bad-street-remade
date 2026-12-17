@@ -1,10 +1,9 @@
 import { ActorKind } from '../kinds.js';
-import { ActorSize } from '../actor-size.js';
 import { bulldogAttack } from '../../sounds/bulldog-attack.js';
 import { type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
-import { CombatantActor } from './fighter.js';
-import { enemy } from '../enemy.js';
+import { Fighter } from './fighter.js';
+import { enemy } from '../declaration.js';
 import { hit, InteractionId } from '../interactions.js';
 import { type BlowPrice, knockedBack, payBlow } from './reactions/knockback.js';
 import { Band, body, Span } from '../shared/bodies.js';
@@ -51,9 +50,7 @@ const KICKED_AWAY: BlowPrice = { stamina: 3, score: 50 };
 const LEAP = [9, 7, 5, 1, 0, -1, -5, -7] as const;
 
 /** Trots up to the player, leaps and bites; now and then he stops to bark. */
-class BulldogActor extends CombatantActor {
-  override readonly answersHoldWithBubble = true;
-
+class BulldogActor extends Fighter {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
   };
@@ -178,9 +175,9 @@ class BulldogActor extends CombatantActor {
 /** The bulldog trots in from the left edge, bites, and gives up after a while. */
 export const bulldog = enemy({
   name: ActorKind.Bulldog,
-  size: ActorSize.Ordinary,
+  attributes: { health: 5, timeoutFrames: 480, answersHoldWithBubble: true },
   poses: sheet,
-  enters: { left: { health: 5, timeoutFrames: 480 } },
+  enters: { left: {} },
   hits: {
     [InteractionId.Bite]: hit(Impact.Combination, { height: 26, near: 14, far: 40, damage: 3 }),
   },

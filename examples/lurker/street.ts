@@ -2,13 +2,13 @@
 // restart points, a ninety-second limit, and the Lurker (lurker.ts) as its cast. Where it stands in
 // the order is the caller's: a test puts it eleventh, the page first.
 import { mafioso } from 'badstr/units/enemies/mafioso.js';
-import type { Enemy } from 'badstr/units/enemy.js';
+import type { DeclaredEnemy } from 'badstr/units/declaration.js';
 import { fromRight, rushFromRight } from 'badstr/units/entry.js';
 import { Street } from 'badstr/streets/street.js';
 import brickRowhouses from '../../assets/graphics/panoramas/street-2.png';
 
 /** The street for a Lurker family (the pictures it needs are decoded by the caller). */
-export function lurkerStreet(enemy: Enemy, id: number, nextId: number): Street {
+export function lurkerStreet(enemy: DeclaredEnemy, id: number, nextId: number): Street {
   const lurker = enemy.cast;
 
   return new Street({

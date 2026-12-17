@@ -7,8 +7,8 @@ import { grannyTurn } from '../../sounds/granny-turn.js';
 import { SpawnBehavior } from '../action.js';
 import type { ActorFrame, ActorSequence, Starts } from '../actor.js';
 import { fourFrameExit } from './walks.js';
-import { CombatantActor } from './fighter.js';
-import { enemy } from '../enemy.js';
+import { Fighter } from './fighter.js';
+import { enemy } from '../declaration.js';
 import { requiredAt } from '../../utils.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
@@ -94,7 +94,7 @@ const DESCENT = [
 ] as const;
 
 /** Patrols with her purse. The more the player has hit grannies, the likelier she turns and throws it. */
-class GrannyActor extends CombatantActor {
+class GrannyActor extends Fighter {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.patrol(),
   };
@@ -364,7 +364,6 @@ export class PurseBonus {
 /** The granny: she walks at the player and swings her purse, which she also throws. */
 export const granny = enemy({
   name: ActorKind.Granny,
-  size: ActorSize.Ordinary,
   poses: sheet,
   // The original has two entries that differ in side, health (4 and 3) and timeout (15 and 20).
   enters: {

@@ -1,13 +1,13 @@
+import { Projectile } from './projectile.js';
 import { Impact, SpawnBehavior } from '../action.js';
 import { ActorKind } from '../kinds.js';
 import { ActorSize } from '../actor-size.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import { EffectActor } from '../effect.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { Interruption } from '../slots.js';
 import { step } from '../shared/frames.js';
-import { companion } from '../enemy.js';
+import { companion } from '../declaration.js';
 import { hit, InteractionId } from '../interactions.js';
 
 const attackSheet = poseSheet('gorilla-attack', {
@@ -23,7 +23,7 @@ const attackSheet = poseSheet('gorilla-attack', {
 });
 
 /** What the gorilla launches: one swing of the arms, or a banana. */
-class GorillaAttackActor extends EffectActor {
+class GorillaAttackActor extends Projectile {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.spinBanana(),
     [SpawnBehavior.LinkedAttack]: () => this.swingGorillaArms(),
@@ -34,7 +34,7 @@ class GorillaAttackActor extends EffectActor {
 
     this.setInterruption(Interruption.ByNothing);
     this.react('always', () => !this.shouldKeepSwinging(), {
-      create: () => this.removeParticle(),
+      create: () => this.vanish(),
     });
     yield this.presentFrame(step(ArmLevel, { stop: true }));
     this.strike({ definition: InteractionId.Arms, contactAhead: null });
@@ -55,7 +55,7 @@ class GorillaAttackActor extends EffectActor {
     const phase = this.chooseRandomHeightPhase();
 
     this.copyPartnerMovementFacing();
-    this.leaveAtScreenEdge(() => this.removeParticle());
+    this.leaveAtScreenEdge();
 
     for (;;) {
       if (!this.isAboveHighRowLimit()) {
@@ -88,9 +88,8 @@ class GorillaAttackActor extends EffectActor {
 /** The swing of the gorilla’s arms, and the banana he throws. */
 export const gorillaAttack = companion({
   name: ActorKind.GorillaAttack,
-  size: ActorSize.Prop,
+  attributes: { size: ActorSize.Prop },
   poses: attackSheet,
-  health: 3,
   hits: {
     [InteractionId.Banana]: hit(Impact.Combination, { height: 32, near: 0, far: 24, damage: 2 }),
     [InteractionId.Arms]: hit(Impact.Combination, { height: 30, near: 0, far: 34, damage: 3 }),

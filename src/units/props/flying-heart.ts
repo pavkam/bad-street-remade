@@ -4,9 +4,8 @@ import { STREET_ROW } from '../landmarks.js';
 import { Interruption } from '../slots.js';
 import { extraLife } from '../../sounds/extra-life.js';
 import { type ActionSelection, Impact } from '../action.js';
-import type { ActorSequence } from '../actor.js';
-import { EffectActor } from '../effect.js';
-import { enemy } from '../enemy.js';
+import { Actor, type ActorSequence } from '../actor.js';
+import { enemy } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../entry.js';
 import { hit, InteractionId } from '../interactions.js';
 import { ActorKind } from '../kinds.js';
@@ -47,7 +46,7 @@ const PICKUP_TURN_HEIGHT = 157;
  * The heart the scalper offers: it hovers and bobs until the player touches it, which restores the
  * player's health and scores. It is locked from the start, so nothing can hit it, signal it or kill it.
  */
-class FlyingHeartActor extends EffectActor {
+class FlyingHeartActor extends Actor {
   /** A heart is only ever launched to be collected (the scalper's `SpawnBehavior.Collectable`). */
   override initialBehavior(): ActionSelection {
     return this.select(this.collectableApproach.bind(this), 'spawn:Collectable');
@@ -56,7 +55,7 @@ class FlyingHeartActor extends EffectActor {
   protected *collectableApproach(): ActorSequence {
     this.setInterruption(Interruption.ByNothing);
     this.state.doubledLines = false;
-    this.leaveAtScreenEdge(() => this.removeParticle());
+    this.leaveAtScreenEdge();
 
     for (;;) {
       yield this.presentFrame(step(poses.Winged, { hold: 2, shift: -1 }));
@@ -122,9 +121,9 @@ class FlyingHeartActor extends EffectActor {
 /** The heart the scalper drops. */
 export const flyingHeart = enemy({
   name: ActorKind.FlyingHeart,
-  size: ActorSize.Prop,
+  attributes: { size: ActorSize.Prop },
   poses: sheet,
-  enters: { start: { health: 3, entry: ENTER_AT_OWNER } },
+  enters: { start: { entry: ENTER_AT_OWNER } },
   hits: {
     [InteractionId.Pickup]: hit(Impact.Airborne, { height: 20, near: 0, far: 32 }),
   },

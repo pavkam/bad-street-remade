@@ -4,14 +4,14 @@ An enemy is one file: an `enemy({ ... })` that names its pictures, what it can t
 
 ## A whole enemy
 
-This is [`examples/stomper/stomper.ts`](../examples/stomper/stomper.ts). It walks at the player, stamps when it is close, flinches when struck, falls when its health is gone and walks off when its time is up. The last three are written nowhere: `CombatantActor` does them with the poses named in `fighter`.
+This is [`examples/stomper/stomper.ts`](../examples/stomper/stomper.ts). It walks at the player, stamps when it is close, flinches when struck, falls when its health is gone and walks off when its time is up. The last three are written nowhere: `Fighter` does them with the poses named in `fighter`.
 
 ```ts
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
 import type { ActorSequence } from 'badstr/units/actor.js';
-import { CombatantActor } from 'badstr/units/enemies/fighter.js';
-import { enemy } from 'badstr/units/enemy.js';
+import { Fighter } from 'badstr/units/enemies/fighter.js';
+import { enemy } from 'badstr/units/declaration.js';
 import { Impact } from 'badstr/units/action.js';
 import { step } from 'badstr/units/shared/frames.js';
 import type { GameSound } from 'badstr/sounds/game-sound.js';
@@ -33,7 +33,8 @@ export const stomper = enemy({
   // The pictures are stomper/stand, walk, stomp, hurt and down; a pose states only what its picture cannot tell.
   poses: { Stand: {}, Walk: {}, Stomp: {}, Hurt: {}, Down: {} },
   fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' },
-  enters: { right: { health: 2, timeoutFrames: 480 } },
+  attributes: { health: 2, timeoutFrames: 480 },
+  enters: { right: {} },
   hits: { stomp: { impact: Impact.Low, height: 40, near: 10, far: 60, damage: 1 } },
 
   actor: ({ poses, hits }) => {
@@ -42,7 +43,7 @@ export const stomper = enemy({
       step(poses.Walk, { hold: 3 }),
     ];
 
-    return class StomperActor extends CombatantActor {
+    return class StomperActor extends Fighter {
       *begin(): ActorSequence {
         this.face('partner');
         this.react('interruptible', () => this.horizontalPlayerDistance() < STOMP_REACH, {
@@ -95,14 +96,27 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 | `poses`          | Its pictures by name. `{}` is enough: the feet are then under the middle of the picture, and a hit lands anywhere on it.                            |
 | `fighter`        | The three poses a fighter needs: `stand`, `hurt` and `fallen`.                                                                                      |
 | `reactions`      | A pose for one part of a reaction, where `fighter` is not enough: `{ walkSecond: 'Walk' }`. The parts are `ReactionRole` in `shared/pose-sheet.ts`. |
-| `enters`         | `right` and `left`, the edges it can come in from, each with its `health` and, if it does not stay for good, `timeoutFrames`.                       |
-| `size`           | How much of the street it needs; `Ordinary` if not stated. See [Sizes](#sizes).                                                                     |
+| `enters`         | `right` and `left`, the edges it can come in from: `{}`, or the `health` and `timeoutFrames` it has there when the two edges differ.                |
+| `attributes`     | What differs from an ordinary enemy: its `health`, its `size`, how long it stays, what does not move it. See [Attributes](#attributes).             |
 | `hits`           | What its attacks reach and do. See [Hits](#hits).                                                                                                   |
 | `companions`     | What it makes while it fights: a blade, a thrown pebble. See [Throwing something](#throwing-something).                                             |
 | `pictureOptions` | `common`: the `anchor` and `hurt` of every pose that states none. `artScale`: the resolution of the pictures (the renderer draws only 1 for now).   |
 | `actor`          | A function that gets `{ poses, hits }` and returns the class.                                                                                       |
 
 It gives a street `stomper.cast` and a game `stomper.family(pictures)`.
+
+## Attributes
+
+What an enemy is like, apart from its pictures and its moves, is one value of the type `Attributes` ([`enemies/index.ts`](../src/units/enemies/index.ts)). State only what differs from `DEFAULT_ATTRIBUTES`:
+
+| Attribute | Default | What it says |
+| --- | --- | --- |
+| `size` | `Ordinary` | How much of the street it needs. See [Sizes](#sizes). |
+| `health` | 3 | The blows it can take, as the reactions count them. |
+| `timeoutFrames` | none: it stays | Frames before the street sends it away, a multiple of 16. |
+| `tooHeavyToLift` | `false` | The player strains against it and collapses, and it shakes off a transformation. |
+| `answersHoldWithBubble` | `false` | Holding it makes a speech bubble appear. |
+| `unanswered` | none | The blows that do not move it: `unanswered: [Impact.Lift]`. |
 
 A sound of its own is a value beside it (`thud` above), which a move passes to `this.sound`: [The sounds of the game](../src/sounds/README.md) has the notation. A shipped one is imported from its file there ([`jump.ts`](../src/sounds/jump.ts)).
 
@@ -191,13 +205,13 @@ hits: { stomp: { impact: Impact.Low, height: 40, near: 10, far: 60, damage: 1 } 
 
 An enemy answers these by itself, and loses its health inside the reaction. To answer differently:
 
-- A blow that does not move it: `protected override readonly unanswered = [Impact.Lift]`.
+- A blow that does not move it: name it in the attribute `unanswered`.
 - Another way to leave or to die: override `whenTimedOut` or `whenDead`, a move that ends with `remove()`.
 - Anything else: override `impactResponse(impact)`. Return `this.reaction(() => this.staggered(), 'stagger')` for a move of its own (it costs health only if it calls `loseStamina`), `super.impactResponse(impact)` for the usual answer, or `undefined` to let the blow pass through.
 
 ## Throwing something
 
-A thrown thing is a `companion({ name, size: ActorSize.Prop, health, poses, hits, actor })` listed in `companions`. If it flies straight ahead, its class extends `ProjectileActor` and plays `flyUntilHit`; if it flies another way, it extends `EffectActor` and writes its own loop (the basketball, [`basket-baller.ts`](../src/units/enemies/basket-baller.ts)). The enemy throws it with:
+A thrown thing is a `companion({ name, attributes: { size: ActorSize.Prop }, poses, hits, actor })` listed in `companions`; the shipped ones are in [`projectiles/`](../src/units/projectiles). Its class extends `Projectile` ([`projectile.ts`](../src/units/projectiles/projectile.ts)): if it flies straight ahead it plays `flyUntilHit`; if it flies another way it writes its own loop (the [`basketball.ts`](../src/units/projectiles/basketball.ts)). The enemy throws it with:
 
 ```ts
 this.launch({
@@ -228,7 +242,7 @@ An ordinary or tall enemy that finds no room is dropped and the street goes on w
 
 ## What a class can use
 
-The class extends `CombatantActor`, which extends `Actor`. You write hooks and call verbs.
+The class extends `Fighter`, which extends `Enemy`, which extends `Actor`. An enemy that does not answer blows the usual way extends `Enemy` (the scalper, the motorcyclist). You write hooks and call verbs.
 
 - **Hooks:** `initialBehavior`, `impactResponse`, `signalResponse`, `deathResponse`, `timeoutResponse`, `whenDead`, `whenTimedOut`.
 
@@ -240,6 +254,7 @@ _Show and move_
 
 - `presentFrame(frame)`: show a frame's pose for its hold and set its speed and height; yields a signal.
 - `presentFrames(frames)`: `yield*` it to show a list of frames, one after the other.
+- `playSteps(steps, hit?)`: `yield*` it to show each step after its shift, striking after each pose when given a hit.
 - `nudge(distance)`: shift the actor along its heading just before the next frame (positive is forward).
 - `face(mode)`: turn the actor; each `mode` is one way of choosing the side (toward or away from its heading, the attacker, the partner, or fixed left); the type documents them.
 
@@ -249,9 +264,12 @@ _Act on others and on the world_
 - `launch(thrown)`: put a linked thing into play (a blade, a purse, a ball) from a `LaunchedSpawn`; returns `false` when it could not.
 - `broadcast(signal)`: send a signal to every other actor on screen.
 - `loseStamina(damage)`: take health from this actor, never below zero.
+- `isStaminaDepleted()`: whether its health is gone.
 - `award(points)`: add to the player's score.
 - `sound(sound)`: ask for a sound (`src/sounds/`, or your own); it is heard only if it is stronger (`strength`, from `Strength` in `src/sounds/game-sound.ts`) than the one playing, so an equal one does not interrupt.
+- `endHeldStrikeSound()`: stop the sound of a held strike, which plays on until the hold is over.
 - `changeSize(request)`: borrow another size (`{ size }`, with the place to try first as `prefer`), or give it back with `'previous'`; returns `false` when the street has no room for it.
+- `alignPartnerAnchor(pose)`: line this actor up with the partner that holds or pushes it.
 - `takePartner(other)`: record that this actor is linked to `other` (its attacker, spawner or last broadcaster, or the player). Every write of a link goes through it; the scalper overrides it to keep its encounter count, which the original holds in the same byte.
 - `setPlayerAttackerHeading()`: make the player react as if hit from this actor's side.
 
@@ -260,10 +278,9 @@ _Decide and react_
 - `select(behavior, label, policy)`: build the action a hook returns. The label names it; give each action its own.
 - `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a [reaction](#reacting); the `test` should only ask. `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
 - `setInterruption(interruption)`: from this point of the action on, what may interrupt it: anything (`Interruption.ByAnything`, how every action begins), hits only (`ByHitsOnly`) or nothing (`ByNothing`).
-- `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen. It uses `roamFreely()` (nothing keeps the actor inside the field any more) and `isInExitBand()` (whether it stands in that band), which a walk-off of your own uses too. `restoreAssetAndRefresh()` lands, gives back a borrowed size and refreshes: what `whenDead` and `whenTimedOut` do unless an enemy says otherwise.
+- `leaveAtScreenEdge(exit?)`: the reaction that runs `exit` (if none is given, `vanish()`: the actor is gone) once the actor is in the band at the edge of the screen. It uses `roamFreely()` (nothing keeps the actor inside the field any more) and `isInExitBand()` (whether it stands in that band), which a walk-off of your own uses too. `restoreAssetAndRefresh()` lands, gives back a borrowed size and refreshes: what `whenDead` and `whenTimedOut` do unless an enemy says otherwise.
 - `chance(percent)`: true in that many rolls of a hundred, from the injected random draw (never `Math.random`); odds are written as percent.
   The draw has 200 values, so odds come in half percents (`chance(44.5)`); a chance of 0 or less never happens and 100 or more always does. It is one request for a draw whatever the odds.
-- `horizontalPlayerDistance()`: how far the player is along the street, in world units.
 - `partnerCommandMatches()`: whether the partner is still doing the action this one was partnered with.
 - `countedPasses(passes)`: the passes of a stretch that repeats a count of times, local to that place of the action, so it survives a suspension and a resume: `const barks = this.countedPasses(move.barks); do { ... } while (barks.another());`. A counted stretch runs at least two passes (the original's loop tests after its second pass), so fewer than two is an error.
 - `carriedCountLeft(passes)`: not for a new enemy. It is the one counter per actor that the moves of the granny, the gorilla and the scalper hand on from one stretch to the next.
@@ -282,9 +299,7 @@ _End the action_
 - `remove()`: leave the street; yields a signal.
 - `setAsideAction()`: keep the current action, so that `resume()` can carry on with it.
 
-`CombatantActor` (`src/units/enemies/fighter.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignPartnerAnchor(pose)`, `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `isBeyondEntryLimit()`, `commandUnchanged()`, `partnerActionActive()` and `endHeldStrikeSound()`. `EffectActor` (`src/units/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyPartnerMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
-
-Two flags tell the player's moves what they hold, both false unless the class says otherwise: `tooHeavyToLift` (the player strains and collapses) and `answersHoldWithBubble` (a speech bubble appears).
+`Enemy` (`src/units/enemies/enemy.ts`) adds what an enemy asks before it chooses: `horizontalPlayerDistance()` (how far the player is along the street, in world units), `isPlayerWithinStageReach()`, `isPlayerWithinMarginalReach()` and `isBeyondEntryLimit()`. `Fighter` (`src/units/enemies/fighter.ts`) adds the answers to blows and what they use: `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `partnerActionActive()`, `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the actor). `Projectile` (`src/units/projectiles/projectile.ts`), the base of what an enemy throws or swings, adds the flights: `flyFromStart`, `flyUntilHit`, and for one that drops at random as it flies `chooseRandomHeightPhase`, `applyRandomHeightOffsetAndResetMotionPhase`, `isAboveHighRowLimit` and `copyPartnerMovementFacing`.
 
 Everything an actor may use of the game is `this.game` ([`context.ts`](../src/units/context.ts)). An actor knows nothing of the keyboard, the status panel or the session: the player reads its buttons from `this.game.controls` ([`controls.ts`](../src/units/controls.ts)), the street and the score are `this.game.play`, and a blow reports whom it struck through `this.game.onStruck`.
 

@@ -1,11 +1,10 @@
 import { karateHands } from '../projectiles/karate-hands.js';
 import { ActorKind } from '../kinds.js';
-import { ActorSize } from '../actor-size.js';
 import { Interruption, partnerOf } from '../slots.js';
 import { Impact, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
-import { CombatantActor } from './fighter.js';
-import { enemy } from '../enemy.js';
+import { Fighter } from './fighter.js';
+import { enemy } from '../declaration.js';
 import { hit, InteractionId } from '../interactions.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
@@ -46,14 +45,11 @@ const { poses } = sheet;
 const ROLL_INSTEAD_PERCENT = 5;
 
 /** Rolls at the player, then stands up and fires two pairs of blasts from his hands. */
-class KarateGuyActor extends CombatantActor {
+class KarateGuyActor extends Fighter {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
     [SpawnBehavior.Patrol]: () => this.patrol(),
   };
-
-  /** Not lifted, staggered or knocked back. */
-  protected override readonly unanswered = [Impact.Lift, Impact.Stagger, Impact.Knockback];
 
   protected *approach(): ActorSequence {
     this.react('always', () => this.isPlayerWithinMarginalReach(), {
@@ -199,9 +195,14 @@ class KarateGuyActor extends CombatantActor {
 /** The karate guy rolls in from the right edge. */
 export const karateGuy = enemy({
   name: ActorKind.KarateGuy,
-  size: ActorSize.Ordinary,
+  // He is not lifted, staggered or knocked back.
+  attributes: {
+    health: 4,
+    timeoutFrames: 1280,
+    unanswered: [Impact.Lift, Impact.Stagger, Impact.Knockback],
+  },
   poses: sheet,
-  enters: { right: { health: 4, timeoutFrames: 1280 } },
+  enters: { right: {} },
   hits: {
     [InteractionId.Roll]: hit(Impact.Lift, { height: 30, near: 10, far: 40, damage: 2 }),
   },

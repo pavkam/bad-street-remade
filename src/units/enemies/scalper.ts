@@ -1,11 +1,12 @@
+import { Enemy } from './enemy.js';
 import { ActorKind } from '../kinds.js';
 import { ActorSize } from '../actor-size.js';
 import { ENTER_FROM_RIGHT_X } from '../landmarks.js';
 import { Facing } from '../facing.js';
 import { Interruption, type Slot } from '../slots.js';
 import { type ActionSelection, Impact, SpawnBehavior } from '../action.js';
-import { Actor, type ActorSequence, type Starts } from '../actor.js';
-import { companion, enemy } from '../enemy.js';
+import type { ActorSequence, Starts } from '../actor.js';
+import { companion, enemy } from '../declaration.js';
 import { ENTER_FROM_LEFT, enterFacingLeftAt } from '../entry.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
@@ -72,7 +73,7 @@ const RUNS = 3;
  * Walks about until he meets the player, opens his coat and drops a bomb or a heart, then runs off.
  * The invisible one does the same without a picture, so a step names a part of the sheet, not a pose.
  */
-class ScalperActor extends Actor {
+class ScalperActor extends Enemy {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.patrol(),
     [SpawnBehavior.Patrol]: () => this.patrol(),
@@ -124,7 +125,7 @@ class ScalperActor extends Actor {
   }
 
   protected *leaveScene(): ActorSequence {
-    this.leaveAtScreenEdge(() => this.exit());
+    this.leaveAtScreenEdge();
 
     for (;;) {
       this.face('partner');
@@ -184,10 +185,6 @@ class ScalperActor extends Actor {
       yOffset: -11,
       inheritFacing: true,
     });
-  }
-
-  protected *exit(): ActorSequence {
-    yield this.remove();
   }
 
   protected *walk(): ActorSequence {
@@ -273,21 +270,16 @@ const ENTRY_NEARER_UNITS = 40;
 /** The ticket scalper, and the one nobody sees, who drops a bomb or a heart all the same. */
 export const scalper = enemy({
   name: ActorKind.Scalper,
-  size: ActorSize.Ordinary,
+  attributes: { health: 10, timeoutFrames: 128 },
   poses: sheet,
   enters: {
-    right: {
-      health: 10,
-      entry: enterFacingLeftAt(ENTER_FROM_RIGHT_X - ENTRY_NEARER_UNITS),
-      timeoutFrames: 128,
-    },
+    right: { entry: enterFacingLeftAt(ENTER_FROM_RIGHT_X - ENTRY_NEARER_UNITS) },
   },
   companions: [
     companion({
       name: ActorKind.InvisibleScalper,
-      size: ActorSize.Ordinary,
+      attributes: { size: ActorSize.Ordinary },
       poses: invisibleSheet,
-      health: 3,
       entry: ENTER_FROM_LEFT,
       actor: () => ScalperActor,
     }),

@@ -1,10 +1,9 @@
 import { ActorKind } from '../kinds.js';
-import { ActorSize } from '../actor-size.js';
 import { Interruption } from '../slots.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
-import { CombatantActor } from './fighter.js';
-import { enemy } from '../enemy.js';
+import { Fighter } from './fighter.js';
+import { enemy } from '../declaration.js';
 import { hit, InteractionId } from '../interactions.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
@@ -36,9 +35,7 @@ const { poses } = sheet;
 const BUMPS = 3;
 
 /** Walks at the player, charges and bumps with the belly, then backs away. Nobody can lift a fatty. */
-class FattyActor extends CombatantActor {
-  override readonly tooHeavyToLift = true;
-
+class FattyActor extends Fighter {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
   };
@@ -102,9 +99,9 @@ class FattyActor extends CombatantActor {
 /** The fatty walks in from the right edge and bumps with its belly. */
 export const fatty = enemy({
   name: ActorKind.Fatty,
-  size: ActorSize.Ordinary,
+  attributes: { health: 5, tooHeavyToLift: true },
   poses: sheet,
-  enters: { right: { health: 5 } },
+  enters: { right: {} },
   hits: { [InteractionId.Belly]: hit(Impact.Linked, { height: 40, near: 24, far: 50 }) },
   actor: () => FattyActor,
 });

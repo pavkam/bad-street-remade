@@ -1,8 +1,10 @@
-import { Interruption } from '../slots.js';
+import { wrapPage } from '../world.js';
+import { requiredAt } from '../../utils.js';
+import { headingOf } from '../facing.js';
+import { Interruption, partnerOf } from '../slots.js';
 import type { GameSound } from '../../sounds/game-sound.js';
 import type { ActionSelection } from '../action.js';
-import type { ActorFrame, ActorInteraction, ActorSequence } from '../actor.js';
-import { EffectActor } from '../effect.js';
+import { Actor, type ActorFrame, type ActorInteraction, type ActorSequence } from '../actor.js';
 import { InteractionId } from '../interactions.js';
 import { step } from '../shared/frames.js';
 
@@ -14,12 +16,26 @@ interface ProjectileMove {
   readonly expirySound?: GameSound;
 }
 
+/** The rows a flying piece falls in one step; each step takes one of them at random, by its place here. */
+const FLYING_PIECE_DROPS: readonly number[] = Object.values({
+  quickest: 18,
+  quick: 14,
+  slow: 10,
+  slowest: 6,
+});
+
+/** A flying piece keeps moving on its own for this many frames after each vertical step (see `MotionFrames`). */
+const MOTION_FRAMES_AFTER_STEP = 20;
+/** The top of the play area: a flying piece that has risen above this row is out of play (rows count down the screen). */
+const CEILING_ROW = 20;
+
 /**
- * A thing thrown straight ahead: it cannot be hit on its way, flies one step an update until its hit
- * lands (with the hit sound) or it leaves the screen (with the expiry sound), then goes. The
- * granny's purse and the invisible projectile are this; so is any projectile a family brings.
+ * What an enemy throws or swings: it cannot be hit, strikes by itself and then goes. One that flies
+ * straight ahead (the purse, the invisible projectile, whatever a family brings) plays
+ * `flyFromStart`: a step an update until its hit lands (with the hit sound) or it leaves the screen
+ * (with the expiry sound). One that drops at random as it flies (the ball, the banana) uses the rows below.
  */
-export abstract class ProjectileActor extends EffectActor {
+export abstract class Projectile extends Actor {
   /** What a plain throw does when it appears: fly until it hits. It has no other start. */
   protected flyFromStart(move: ProjectileMove): ActionSelection {
     return this.select(() => this.flyUnbroken(move), 'spawn:default');
@@ -39,6 +55,35 @@ export abstract class ProjectileActor extends EffectActor {
 
     this.sound(move.hitSound);
     yield this.remove();
+  }
+
+  /**
+   * Chooses, at random, which of the vertical steps a thrown piece takes each update; the piece
+   * keeps it. No other piece can read it: two thrown pieces are never alive together (the room for
+   * a piece holds one, tests/effect-shared-values.test.mjs).
+   */
+  chooseRandomHeightPhase(): number {
+    return this.game.randomInteger(FLYING_PIECE_DROPS.length);
+  }
+
+  /** Moves the actor by the current vertical motion step (wrapping within a page) and restarts its motion phase. */
+  applyRandomHeightOffsetAndResetMotionPhase(phase: number): void {
+    const actor = this.state;
+
+    // A ball that drops past the page's bottom row comes back at its top.
+    actor.y = wrapPage(requiredAt(FLYING_PIECE_DROPS, phase) + actor.y);
+    actor.motion.framesLeft = MOTION_FRAMES_AFTER_STEP;
+  }
+
+  /** Whether the actor has risen above the ceiling row (rows count down the screen, so smaller is higher). */
+  isAboveHighRowLimit(): boolean {
+    return this.state.y < CEILING_ROW;
+  }
+
+  /** The motion heads the way the partner faces. */
+  copyPartnerMovementFacing(): void {
+    this.state.motion.speed =
+      Math.abs(this.state.motion.speed) * headingOf(partnerOf(this.state).facing);
   }
 
   private *expire(move: ProjectileMove): ActorSequence {

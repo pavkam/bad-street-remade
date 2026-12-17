@@ -1,5 +1,5 @@
 import type { ActorSequence } from '../actor.js';
-import type { CombatantActor } from './fighter.js';
+import type { Fighter } from './fighter.js';
 import { step } from '../shared/frames.js';
 import { Interruption } from '../slots.js';
 
@@ -7,7 +7,7 @@ import { Interruption } from '../slots.js';
 const RESTS = 3;
 
 /** A dead actor lies still for its rests, then is removed. */
-export function* timedRemoval(actor: CombatantActor): ActorSequence {
+export function* timedRemoval(actor: Fighter): ActorSequence {
   const rests = actor.countedPasses(RESTS);
 
   do {
@@ -24,27 +24,27 @@ export const STRIDE = [
   step('walkThird', { hold: 2 }),
 ] as const;
 
-export function* standardWalk(actor: CombatantActor): ActorSequence {
+export function* standardWalk(actor: Fighter): ActorSequence {
   yield* actor.presentFrames(STRIDE);
 }
 
-export function* fourFrameWalk(actor: CombatantActor): ActorSequence {
+export function* fourFrameWalk(actor: Fighter): ActorSequence {
   yield actor.presentFrame(step('stance', { hold: 2, speed: 6 }));
   yield actor.presentFrame(step('walkSecond', { hold: 2 }));
   yield actor.presentFrame(step('walkThird', { hold: 2 }));
   yield actor.presentFrame(step('walkFourth', { hold: 2 }));
 }
 
-export function* standardExit(actor: CombatantActor): ActorSequence {
+export function* standardExit(actor: Fighter): ActorSequence {
   yield* walkOffLeft(actor, () => standardWalk(actor));
 }
 
-export function* fourFrameExit(actor: CombatantActor): ActorSequence {
+export function* fourFrameExit(actor: Fighter): ActorSequence {
   yield* walkOffLeft(actor, () => fourFrameWalk(actor));
 }
 
 /** Walks left, one stride at a time, until clear of the screen, then leaves the scene. */
-function* walkOffLeft(actor: CombatantActor, stride: () => ActorSequence): ActorSequence {
+function* walkOffLeft(actor: Fighter, stride: () => ActorSequence): ActorSequence {
   for (;;) {
     actor.setInterruption(Interruption.ByAnything);
     actor.face('left');

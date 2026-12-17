@@ -1,9 +1,9 @@
 import { ActorKind } from '../kinds.js';
 import { ActorSize } from '../actor-size.js';
 import { poseSheet } from '../shared/pose-sheet.js';
-import { ProjectileActor, STRAIGHT_THROW } from './projectile.js';
+import { Projectile, STRAIGHT_THROW } from './projectile.js';
 import { type ActionSelection, Impact } from '../action.js';
-import { enemy } from '../enemy.js';
+import { enemy } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../entry.js';
 import { hit, InteractionId } from '../interactions.js';
 
@@ -32,7 +32,7 @@ const invisibleSheet = poseSheet(
 );
 
 /** The projectile with no visible picture. Nothing in the shipped game throws it; it flies like the purse. */
-class InvisibleProjectileActor extends ProjectileActor {
+class InvisibleProjectileActor extends Projectile {
   override initialBehavior(): ActionSelection {
     return this.flyFromStart(STRAIGHT_THROW);
   }
@@ -41,9 +41,9 @@ class InvisibleProjectileActor extends ProjectileActor {
 /** The projectile nobody sees, and the hit of whatever flies straight. */
 export const invisibleProjectile = enemy({
   name: ActorKind.InvisibleProjectile,
-  size: ActorSize.Prop,
+  attributes: { size: ActorSize.Prop },
   poses: invisibleSheet,
-  enters: { start: { health: 3, entry: ENTER_AT_OWNER } },
+  enters: { start: { entry: ENTER_AT_OWNER } },
   hits: {
     [InteractionId.ThrownObjectHit]: hit(Impact.Combination, {
       height: 32,

@@ -359,7 +359,10 @@ export function traceBehavior({
 
   const proxy = new Proxy(actor, {
     get(target, name, receiver) {
-      const value = Reflect.get(target, name, receiver);
+      // Only the player asks for this now; the held guard, which the game no longer has, asked it of an enemy.
+      const value =
+        Reflect.get(target, name, receiver) ??
+        (name === 'commandUnchanged' ? () => false : undefined);
 
       // The flag is read, not called; the recording keeps the call it replaced (see RECORDED_NAMES).
       if (name === 'tooHeavyToLift') {

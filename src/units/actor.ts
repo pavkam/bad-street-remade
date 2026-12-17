@@ -1,3 +1,4 @@
+import { heldStrike } from '../sounds/held-strike.js';
 import { Screen } from '../rendering/screen.js';
 import { requiredNamed } from '../utils.js';
 import { ActorSize, isSize } from './actor-size.js';
@@ -32,7 +33,7 @@ import {
 import { type GameSound, Strength } from '../sounds/game-sound.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from './landmarks.js';
 import { refreshAction } from './action-cycle.js';
-import { step } from './shared/frames.js';
+import { type ShiftedFrame, step } from './shared/frames.js';
 import { ActorBeat, ActorEngine, PassCount, type ReactionPhase } from './actor-engine.js';
 
 export type { ActorServices, ActorUpdate } from './actor-engine.js';
@@ -106,7 +107,7 @@ export type Starts = Readonly<Record<string, Start>>;
 
 /**
  * One actor drives one slot (its slot in the pool) with a running script. A family extends it
- * (through CombatantActor or EffectActor, or directly) and writes the hooks; its moves call the
+ * (through `Fighter`, `Enemy` or `Projectile`, or directly) and writes the hooks; its moves call the
  * verbs. The engine side, `ActorEngine` in `actor-engine.ts`, is how the roster runs the script; families
  * do not call it.
  */
@@ -124,12 +125,6 @@ export abstract class Actor extends ActorEngine {
    * that writes `*begin()` has no `starts` to list. (Several ways to enter are `starts`.)
    */
   protected begin?(): ActorSequence;
-
-  /** Whether the player cannot lift this kind: he strains against it and collapses, and it shakes off a transformation. */
-  readonly tooHeavyToLift: boolean = false;
-
-  /** Whether holding this kind makes the player's hold answer with a speech bubble. */
-  readonly answersHoldWithBubble: boolean = false;
 
   /** Selects the start `mode` names; a name the actor does not list stops (`unknownStart`). */
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
@@ -227,6 +222,21 @@ export abstract class Actor extends ActorEngine {
   *presentFrames(frames: readonly ActorFrame[]): ActorSequence {
     for (const frame of frames) {
       yield this.presentFrame(frame);
+    }
+  }
+
+  /** Shows each step's pose after its shift, striking with `hit` after every pose when given. */
+  *playSteps(steps: readonly ShiftedFrame[], hit?: ActorInteraction): ActorSequence {
+    for (const { frame, shiftBefore } of steps) {
+      if (shiftBefore !== undefined) {
+        this.nudge(shiftBefore);
+      }
+
+      yield this.presentFrame(frame);
+
+      if (hit !== undefined) {
+        this.strike(hit);
+      }
     }
   }
 
@@ -358,6 +368,31 @@ export abstract class Actor extends ActorEngine {
     return true;
   }
 
+  /** Lines the partner's anchor up with `pose`'s: the held and pushed victims use the player's. */
+  alignPartnerAnchor(pose: Pose): void {
+    if (this.state.blow.anchorShift === undefined) {
+      return;
+    }
+
+    const partner = partnerOf(this.state);
+    // A byte, see `Blow.strikerAnchorX`.
+    const ownX = wrapPage(this.state.x);
+    const correction =
+      partner.seen.facing === Facing.Right
+        ? this.state.blow.strikerAnchorX +
+          this.state.blow.anchorShift -
+          this.game.geometry.measureNearAnchor(this.state, pose) -
+          ownX
+        : this.state.blow.strikerAnchorX +
+          this.notePartnerWidth(partner) -
+          this.state.blow.anchorShift -
+          this.game.geometry.measureFarAnchor(this.state, pose) -
+          ownX;
+
+    // A byte, see `Blow.strikerAnchorX`: a correction past 127 turns into a step the other way.
+    this.state.horizontalDelta = wrapStep(this.state.horizontalDelta + correction);
+  }
+
   /** This actor is now partnered with `other`: its attacker, spawner or last broadcaster, or the player. */
   takePartner(other: Slot): void {
     this.state.partner = other;
@@ -396,6 +431,11 @@ export abstract class Actor extends ActorEngine {
     }
   }
 
+  /** Ends the sound of a held strike, which plays on until the hold is over. */
+  endHeldStrikeSound(): void {
+    this.game.audio.stopEffect(heldStrike);
+  }
+
   award(points: number): void {
     if (this.game.play.award(points)) {
       this.services.redrawLives();
@@ -404,6 +444,11 @@ export abstract class Actor extends ActorEngine {
 
   loseStamina(damage: number): void {
     this.state.health = Math.max(0, this.state.health - damage);
+  }
+
+  /** Whether the actor's stamina has run out (see isDepleted). */
+  isStaminaDepleted(): boolean {
+    return isDepleted(this.state.health);
   }
 
   /**
@@ -450,8 +495,11 @@ export abstract class Actor extends ActorEngine {
     this.reactions.install(phase, test, respond, setAside);
   }
 
-  /** The reaction that runs `exit` once the actor is in the band at the edge of the screen. */
-  leaveAtScreenEdge(exit: BehaviorFactory): void {
+  /**
+   * The reaction that runs `exit` once the actor is in the band at the edge of the screen; unless told
+   * otherwise, the actor is gone there.
+   */
+  leaveAtScreenEdge(exit: BehaviorFactory = () => this.vanish()): void {
     // The write is the rule, not the test: the actor that waits for the edge is not held inside the
     // field, and it is made so on every update because a knockback in between holds it again.
     this.react(
@@ -482,6 +530,11 @@ export abstract class Actor extends ActorEngine {
     yield this.presentFrame(step('stance', { ground: true, stop: true }));
     this.changeSize('previous');
     yield this.refresh();
+  }
+
+  /** The whole of an action that ends the actor: it is gone at once. */
+  *vanish(): ActorSequence {
+    yield this.remove();
   }
 
   stopReaction(phase: ReactionPhase): void {
@@ -528,11 +581,6 @@ export abstract class Actor extends ActorEngine {
       this.game.randomInteger(CHANCE_DRAW_VALUES) >=
       CHANCE_DRAW_VALUES - percent * DRAW_VALUES_PER_PERCENT
     );
-  }
-
-  /** How far the player is along the street, in world units. */
-  horizontalPlayerDistance(): number {
-    return Math.abs(this.state.seen.projectedX - this.game.slots.player.seen.projectedX);
   }
 
   /**
