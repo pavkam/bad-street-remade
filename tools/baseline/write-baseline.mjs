@@ -188,6 +188,11 @@ for (const [name, play] of [
 // The pins: each capture's whole output is its fixture.
 const PINS = [
   ['actor-facing', '../../tests/pins/actor-facing/actor-facing-capture.mjs', 'captureActorFacing'],
+  [
+    'entity-residue',
+    '../../tests/pins/entity-residue/entity-residue-capture.mjs',
+    'captureEntityResidue',
+  ],
 ];
 
 for (const [fixture, module, name] of PINS) {
