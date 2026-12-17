@@ -1,5 +1,5 @@
 {
-  "fight MafiosoFromRight seed 3": {
+  "fight mafioso-from-right seed 3": {
     "updates": 480,
     "counts": {
       "advance": 574,
@@ -8,8 +8,8 @@
       "beginBehavior": 97,
       "broadcast": 20,
       "face": 41,
-      "hurt": 4,
-      "interact": 19,
+      "launch": 1,
+      "loseStamina": 4,
       "nudge": 31,
       "presentFrame": 481,
       "react": 9,
@@ -18,28 +18,28 @@
       "requestImpact": 5,
       "requestSignal": 12,
       "resume": 4,
-      "saveCurrentAction": 4,
       "script.cancel": 104,
       "script.tick": 574,
+      "setAsideAction": 4,
       "sound": 44,
-      "spawn": 1
+      "strike": 19
     },
     "blocks": [
-      "574a8e056c479247",
-      "735d75bd79e3ee65",
-      "d4e2424ae9581c96",
-      "bc216c769f95479a",
-      "441f48113dd25c3d",
-      "6babf11ceddb0db3",
-      "8a04a9f4398c2963",
-      "cb33407993ecac09",
-      "f6e45f1cbcf89eeb",
-      "36efba0fcb4cd65a",
-      "e70d7da5ac8be480",
-      "7018bb3b4f9b7219"
+      "1ef00c478fb6f58d",
+      "4097480a87901a85",
+      "95d9ea81b8f4bdd9",
+      "89bc54667b0b48f1",
+      "7243818b2dce2115",
+      "1ed73e91e54c9af2",
+      "38020ab213fa7d7e",
+      "78edf60f96b5742d",
+      "63ca7fab061873b4",
+      "e8274c654500c2e9",
+      "f222033f04bf4abe",
+      "55b4aa52c27c1bf9"
     ]
   },
-  "fight MafiosoFromRight seed 8": {
+  "fight mafioso-from-right seed 8": {
     "updates": 480,
     "counts": {
       "advance": 632,
@@ -49,8 +49,8 @@
       "broadcast": 22,
       "dispose": 2,
       "face": 56,
-      "hurt": 4,
-      "interact": 23,
+      "launch": 3,
+      "loseStamina": 4,
       "nudge": 25,
       "presentFrame": 519,
       "react": 13,
@@ -59,28 +59,28 @@
       "requestImpact": 4,
       "requestSignal": 15,
       "resume": 4,
-      "saveCurrentAction": 4,
       "script.cancel": 125,
       "script.tick": 632,
+      "setAsideAction": 4,
       "sound": 41,
-      "spawn": 3
+      "strike": 23
     },
     "blocks": [
-      "e2a75c7df0c9ddcd",
-      "ca6e7f7a296ddb66",
-      "114a1d7d9cfe5528",
-      "bb97cb28b9885fbd",
-      "13c0ae4f07182fe9",
-      "00549ab5a3fcee16",
-      "4c7a43972552845b",
-      "da4a3c5df6bd52be",
-      "4e3c7ec6a96ad40d",
-      "b4f8dcd824f67542",
-      "f0eb3638c139f04a",
-      "ec70b06774f59710"
+      "5e2f6140d9055aef",
+      "69f1aa6ae267ddc4",
+      "1e3975eb2548a5f0",
+      "7d9b280eb2bd9636",
+      "7d553721496f24dd",
+      "f9dbe896883fb0a7",
+      "61f982baf2fb207c",
+      "3a62dddb7b821028",
+      "541890f313202671",
+      "ae296954ea09ec68",
+      "868c59e11acb43db",
+      "00624c4fdb80934c"
     ]
   },
-  "fight MafiosoFromRight seed 21": {
+  "fight mafioso-from-right seed 21": {
     "updates": 480,
     "counts": {
       "advance": 730,
@@ -90,8 +90,8 @@
       "broadcast": 22,
       "dispose": 8,
       "face": 76,
-      "hurt": 4,
-      "interact": 29,
+      "launch": 9,
+      "loseStamina": 4,
       "nudge": 21,
       "presentFrame": 616,
       "react": 22,
@@ -100,28 +100,28 @@
       "requestImpact": 4,
       "requestSignal": 22,
       "resume": 6,
-      "saveCurrentAction": 6,
       "script.cancel": 130,
       "script.tick": 730,
+      "setAsideAction": 6,
       "sound": 43,
-      "spawn": 9
+      "strike": 29
     },
     "blocks": [
-      "f7454532089163ee",
-      "58426fc608c5e3d6",
-      "595845a0c436a205",
-      "3df673528ce11885",
-      "e8f512f0dd235585",
-      "cd6e45e0c0c1ec64",
-      "025474fe42891fbf",
-      "cc8fb8c62aa8de86",
-      "941e37c6f48188a9",
-      "30640e6bc49fd348",
-      "a02193cd6fba6af6",
-      "f70f80b1e42af90c"
+      "2defa643d5a79b69",
+      "a3e935c22ee054b0",
+      "af3a7a78fcc5fa59",
+      "a89b04a4e0da875a",
+      "7bc33ea3ec31a931",
+      "6cc1150a2936ed7d",
+      "fe6d8fa2c185b89b",
+      "3b5da87445d95548",
+      "1d3fa5681f9d3209",
+      "1588166cdcb8c9cb",
+      "8321cd46b74dfd08",
+      "63db3fd285d2b30f"
     ]
   },
-  "fight MafiosoFromLeft seed 3": {
+  "fight mafioso-from-left seed 3": {
     "updates": 480,
     "counts": {
       "advance": 574,
@@ -130,8 +130,8 @@
       "beginBehavior": 97,
       "broadcast": 20,
       "face": 41,
-      "hurt": 4,
-      "interact": 19,
+      "launch": 1,
+      "loseStamina": 4,
       "nudge": 31,
       "presentFrame": 481,
       "react": 9,
@@ -140,28 +140,28 @@
       "requestImpact": 5,
       "requestSignal": 12,
       "resume": 4,
-      "saveCurrentAction": 4,
       "script.cancel": 104,
       "script.tick": 574,
+      "setAsideAction": 4,
       "sound": 44,
-      "spawn": 1
+      "strike": 19
     },
     "blocks": [
-      "8eacde04b9aadaf5",
-      "56d45534ae1c66ea",
-      "4546097ee0413151",
-      "3fd09795cb9bc82c",
-      "8ac96d1a47bf5509",
-      "34997fbb9e113f23",
-      "8a04a9f4398c2963",
-      "cb33407993ecac09",
-      "f6e45f1cbcf89eeb",
-      "36efba0fcb4cd65a",
-      "e70d7da5ac8be480",
-      "7018bb3b4f9b7219"
+      "e9924427fe001886",
+      "c345c101dc338a98",
+      "926597b2ff8eb889",
+      "548750a1e1475e06",
+      "1908ceea3b3d4825",
+      "5d71fb19ffbe1f49",
+      "6569b17e68bd0a31",
+      "670c17456dba8c60",
+      "ae46aaab6bae0b07",
+      "08060f52b075c1a1",
+      "99aaff02bff27c0c",
+      "75133ce13c65a456"
     ]
   },
-  "fight MafiosoFromLeft seed 8": {
+  "fight mafioso-from-left seed 8": {
     "updates": 480,
     "counts": {
       "advance": 726,
@@ -171,8 +171,8 @@
       "broadcast": 22,
       "dispose": 5,
       "face": 79,
-      "hurt": 4,
-      "interact": 26,
+      "launch": 6,
+      "loseStamina": 4,
       "nudge": 25,
       "presentFrame": 606,
       "react": 20,
@@ -181,28 +181,28 @@
       "requestImpact": 4,
       "requestSignal": 22,
       "resume": 6,
-      "saveCurrentAction": 6,
       "script.cancel": 138,
       "script.tick": 726,
+      "setAsideAction": 6,
       "sound": 44,
-      "spawn": 6
+      "strike": 26
     },
     "blocks": [
-      "75d1fd8078121baf",
-      "421afdaa670ceeea",
-      "b5dcfed55f6472bd",
-      "8f98e2b0addf6b66",
-      "a82faf45d2abbfb9",
-      "0eccaa363c9650c3",
-      "2304355266886aa6",
-      "d154875de6954dd7",
-      "3630dc7a85f41c35",
-      "039f0aca93eb0c89",
-      "7ecc3188c81d8406",
-      "6b75253e642173fa"
+      "9058e89b6df6f674",
+      "8329d876cea1b102",
+      "6f54f6687e234c8c",
+      "309a6e0505e97a41",
+      "5a4a45abc2afe9d8",
+      "fd818be953f559a1",
+      "ddd5c625ca137bdc",
+      "a6fe269ca6c57d63",
+      "3a441c1070ab1b44",
+      "dd5c955706149e4d",
+      "20eeede169b24c3f",
+      "1f8a05b8ca13fa66"
     ]
   },
-  "fight MafiosoFromLeft seed 21": {
+  "fight mafioso-from-left seed 21": {
     "updates": 480,
     "counts": {
       "advance": 721,
@@ -211,8 +211,8 @@
       "broadcast": 21,
       "dispose": 7,
       "face": 72,
-      "hurt": 3,
-      "interact": 30,
+      "launch": 8,
+      "loseStamina": 3,
       "nudge": 22,
       "presentFrame": 607,
       "react": 21,
@@ -221,28 +221,28 @@
       "requestImpact": 5,
       "requestSignal": 21,
       "resume": 6,
-      "saveCurrentAction": 6,
       "script.cancel": 132,
       "script.tick": 721,
+      "setAsideAction": 6,
       "sound": 43,
-      "spawn": 8
+      "strike": 30
     },
     "blocks": [
-      "b89bf7979f251c87",
-      "f8c8de045c136010",
-      "8ad775e8f0916618",
-      "77e496c9f0af0362",
-      "3e237d2613e34c50",
-      "5eb4992c75f8c602",
-      "7cda8ab73b374f5f",
-      "e751d4f16f1c4a2e",
-      "378a58614d0c8772",
-      "b4e321dbdede4a79",
-      "56099d6bd5b0a9e6",
-      "47703832c6a4491a"
+      "ebc71ace0e4874de",
+      "30141d4648d044f4",
+      "3b51a2526e3309d6",
+      "58041cbf4d125e0c",
+      "2cfe528d9c2c92b6",
+      "66a6d7c3c65e7c8d",
+      "35998196ad3fea20",
+      "f264c80c87969fc1",
+      "0ef980c1f5fc9c5a",
+      "227fce5b99e326d7",
+      "249ca941943771c0",
+      "f68d841efea8f4a8"
     ]
   },
-  "fight BasketBaller seed 3": {
+  "fight basket-baller seed 3": {
     "updates": 480,
     "counts": {
       "advance": 845,
@@ -251,8 +251,8 @@
       "broadcast": 21,
       "dispose": 12,
       "face": 66,
-      "hurt": 2,
-      "interact": 82,
+      "launch": 13,
+      "loseStamina": 2,
       "nudge": 14,
       "presentFrame": 720,
       "react": 13,
@@ -260,28 +260,28 @@
       "remove": 13,
       "requestImpact": 2,
       "requestSignal": 21,
-      "saveCurrentAction": 10,
       "script.cancel": 127,
       "script.tick": 845,
+      "setAsideAction": 10,
       "sound": 41,
-      "spawn": 13
+      "strike": 82
     },
     "blocks": [
-      "a7e0d99dd03db3c0",
-      "5345c34ba6501d19",
-      "f07b6cf6042f6741",
-      "5cfc2f7f5e490b0d",
-      "91da9a25d306623d",
-      "fbd8519845173f59",
-      "0208057a746623aa",
-      "dededdbd8f793d66",
-      "1449310bc7dee18b",
-      "64886df57ce5afc2",
-      "64521dae7e1fcc9c",
-      "533ae210960597e4"
+      "7b4c9d7b8364705e",
+      "99ebd13f0f9593fd",
+      "4a68270a078e3802",
+      "1d0dcdd827b62df8",
+      "b2239947433e7172",
+      "5690b9016da2fd62",
+      "6f2b78987acd473c",
+      "8ef4fb2e40ff4248",
+      "d85c2b5d6b630530",
+      "49b9baff9179e4b8",
+      "f250b8c16eca903d",
+      "e27da516ee3669b5"
     ]
   },
-  "fight BasketBaller seed 8": {
+  "fight basket-baller seed 8": {
     "updates": 480,
     "counts": {
       "advance": 555,
@@ -291,8 +291,8 @@
       "broadcast": 23,
       "dispose": 3,
       "face": 20,
-      "hurt": 5,
-      "interact": 39,
+      "launch": 4,
+      "loseStamina": 5,
       "nudge": 27,
       "presentFrame": 452,
       "react": 4,
@@ -300,28 +300,28 @@
       "remove": 5,
       "requestImpact": 5,
       "requestSignal": 2,
-      "saveCurrentAction": 1,
       "script.cancel": 106,
       "script.tick": 555,
+      "setAsideAction": 1,
       "sound": 40,
-      "spawn": 4
+      "strike": 39
     },
     "blocks": [
-      "3f3d32febaa44904",
-      "fbfa1f621259ea5a",
-      "630e075d26df76b1",
-      "a5d5fa82b7d4a167",
-      "b09dc32ed06e47fc",
-      "f5393577aab8cfb8",
-      "429b6eea4d5f34b2",
-      "c6f5bc92d13dc8a8",
-      "4efbe7a517d24528",
-      "542a4052482b7b67",
-      "baf912aafe60838c",
-      "243add1acbf8387c"
+      "73239b984d52ba4e",
+      "574a9645db95700f",
+      "774a19431be9a296",
+      "23ae623158f14d8a",
+      "7fa7fa7b8c771967",
+      "e1b559bcae5eb857",
+      "4c0a4a70baa899ce",
+      "5c409dff8b8b58ba",
+      "61840626e2d45f7d",
+      "1bc3ffa2d1f3840b",
+      "4877c087ddaf6ea8",
+      "e3b1f21a4b94e63a"
     ]
   },
-  "fight BasketBaller seed 21": {
+  "fight basket-baller seed 21": {
     "updates": 480,
     "counts": {
       "advance": 761,
@@ -330,35 +330,35 @@
       "broadcast": 22,
       "dispose": 6,
       "face": 70,
-      "interact": 52,
+      "launch": 7,
       "nudge": 18,
       "presentFrame": 652,
       "react": 7,
       "refresh": 102,
       "remove": 7,
       "requestSignal": 22,
-      "saveCurrentAction": 13,
       "script.cancel": 108,
       "script.tick": 761,
+      "setAsideAction": 13,
       "sound": 31,
-      "spawn": 7
+      "strike": 52
     },
     "blocks": [
-      "938f0ff5a0941b2b",
-      "f8b5a619ba0d0b89",
-      "c049247926781952",
-      "0733bd1dbca117f5",
-      "9248877f2d7f74af",
-      "e9409592c1d83186",
-      "b0b46e077a82414b",
-      "29c8fef19a0afac3",
-      "e554d26e28970312",
-      "406aa2758c41d9c3",
-      "9bbe9d14d5b4c489",
-      "18fed79bca3f081e"
+      "6e51bb894cec051d",
+      "ef3d99e6c75cd9d6",
+      "8eec2607f8e6b3df",
+      "588d841745141b7a",
+      "e8494c08def4c6a4",
+      "455d79bddbb602b7",
+      "fc738bf0152e87f3",
+      "678253ffbc028f97",
+      "c33f7d261cca7937",
+      "c710194f479fdb0d",
+      "24017bc15260fda3",
+      "a777ae9e482842b7"
     ]
   },
-  "fight GrannyFromRight seed 3": {
+  "fight granny-from-right seed 3": {
     "updates": 480,
     "counts": {
       "advance": 619,
@@ -368,8 +368,8 @@
       "broadcast": 22,
       "dispose": 1,
       "face": 22,
-      "hurt": 3,
-      "interact": 18,
+      "launch": 2,
+      "loseStamina": 3,
       "nudge": 28,
       "presentFrame": 514,
       "react": 1,
@@ -380,24 +380,24 @@
       "script.cancel": 107,
       "script.tick": 619,
       "sound": 41,
-      "spawn": 2
+      "strike": 18
     },
     "blocks": [
-      "7dd805cc50cfd88b",
-      "a1a111cd8c3dc128",
-      "9b980c5f2c86fb89",
-      "b41b3542f75f88b1",
-      "e68a8d45ec5ca0ae",
-      "9761bae55d42d5dd",
-      "09a641d165c08d7a",
-      "da36b9c386bafd38",
-      "0c251e484433c185",
-      "ed46ab8c1fc1e4f0",
-      "ff3a0b5f0551036c",
-      "048d7e76b1fb1c2a"
+      "e69a01bfcbb4c333",
+      "923d81296b927a8e",
+      "93aa516d4592fee3",
+      "73a4bebe6c7c0f56",
+      "2ad2377813814057",
+      "4db2481a4cba66bd",
+      "427e5dfec5ecde6b",
+      "8aaa4a9f1172b0d0",
+      "b9978ffc3c42d19c",
+      "33c431c3538ca1ba",
+      "ecbd80eb43e46448",
+      "cb2b64de62c4f7f9"
     ]
   },
-  "fight GrannyFromRight seed 8": {
+  "fight granny-from-right seed 8": {
     "updates": 480,
     "counts": {
       "advance": 776,
@@ -407,8 +407,8 @@
       "broadcast": 22,
       "dispose": 7,
       "face": 68,
-      "hurt": 3,
-      "interact": 24,
+      "launch": 8,
+      "loseStamina": 3,
       "nudge": 37,
       "presentFrame": 646,
       "react": 3,
@@ -418,25 +418,25 @@
       "requestSignal": 25,
       "script.cancel": 139,
       "script.tick": 776,
-      "sound": 54,
-      "spawn": 8
+      "sound": 52,
+      "strike": 24
     },
     "blocks": [
-      "d699fd89e95b6afb",
-      "9ae1f4fc05871cf8",
-      "4e06044212138728",
-      "181a58d0b2f07eb7",
-      "5e7a55f0ddd9635c",
-      "e4da1e51d6a4f927",
-      "ad98de9ceb625f44",
-      "f57ba7dda11f5705",
-      "fe851c399ed7bb4b",
-      "676ae1fff5d17f6b",
-      "67ee626f1b723174",
-      "e6ab06ecb795f5a8"
+      "932effca202d9b2a",
+      "ebedc5682d5f0207",
+      "90c19988382e0eac",
+      "3657a87cb880f8e9",
+      "ca07e23c62829428",
+      "8861541e00e24429",
+      "c6405a96a98b9e41",
+      "79ee81f128cdcc67",
+      "749837ce6218775e",
+      "c5f6bb00baacd40e",
+      "62167a01967ad171",
+      "8327fbbad258af03"
     ]
   },
-  "fight GrannyFromRight seed 21": {
+  "fight granny-from-right seed 21": {
     "updates": 480,
     "counts": {
       "advance": 518,
@@ -445,8 +445,8 @@
       "beginBehavior": 94,
       "broadcast": 22,
       "face": 18,
-      "hurt": 2,
-      "interact": 21,
+      "launch": 1,
+      "loseStamina": 2,
       "nudge": 24,
       "presentFrame": 425,
       "refresh": 91,
@@ -456,24 +456,24 @@
       "script.cancel": 93,
       "script.tick": 518,
       "sound": 32,
-      "spawn": 1
+      "strike": 21
     },
     "blocks": [
-      "eb4f455fe20d7435",
-      "840b290adca8a688",
-      "e08e07d24a3647e6",
-      "2c89b43114968f2b",
-      "e3b35bbb0f73329b",
-      "7bd66fe808430326",
-      "e34dcc3cc9fa1919",
-      "2ea551b0d72338c0",
-      "00032258179f9588",
-      "b6f7aad55f8bf898",
-      "aaccdae0f70e8433",
-      "d13019c725c8a1d2"
+      "3b2d0d85108b0773",
+      "702d1df9104737e6",
+      "fa04fe4022a60d25",
+      "bb30c23697a60462",
+      "19008a11f46cf8c8",
+      "984e104529b6950f",
+      "35f2998d675da809",
+      "4248339db8477cfa",
+      "63b6ad183ec9dd20",
+      "4833c465af38e176",
+      "e3fe35bce3b83c08",
+      "7ea26c485aa264f5"
     ]
   },
-  "fight GrannyFromLeft seed 3": {
+  "fight granny-from-left seed 3": {
     "updates": 480,
     "counts": {
       "advance": 597,
@@ -482,8 +482,8 @@
       "beginBehavior": 104,
       "broadcast": 22,
       "face": 19,
-      "hurt": 2,
-      "interact": 18,
+      "launch": 1,
+      "loseStamina": 2,
       "nudge": 25,
       "presentFrame": 494,
       "react": 1,
@@ -494,24 +494,24 @@
       "script.cancel": 104,
       "script.tick": 597,
       "sound": 40,
-      "spawn": 1
+      "strike": 18
     },
     "blocks": [
-      "291f5e4f08a1de71",
-      "20467ce9d2e564a0",
-      "b42ed9f21a1d885c",
-      "818be794c9b4c37c",
-      "a68a28d6ca096897",
-      "e062f7884ae6be65",
-      "19d6187febed0b2d",
-      "ab35fb6fcd68e70f",
-      "0b5d06f006d28888",
-      "f19d970a5495aa46",
-      "d7b1bb7a9640ea34",
-      "c3bb794a3c6c79c9"
+      "64d3fb28591c6d5c",
+      "78768b52cc0caa29",
+      "cd4a22e91e2c8da7",
+      "f47075ce3c990d15",
+      "eb67031f608fd2a7",
+      "29b232a96e26f182",
+      "d18e4e236e600b9f",
+      "4650bcbd4477b868",
+      "4cefe66727556479",
+      "4dfac34e37354450",
+      "7b5792857671b5ac",
+      "3ba81d8dfbc453f4"
     ]
   },
-  "fight GrannyFromLeft seed 8": {
+  "fight granny-from-left seed 8": {
     "updates": 480,
     "counts": {
       "advance": 602,
@@ -521,8 +521,8 @@
       "broadcast": 21,
       "dispose": 1,
       "face": 29,
-      "hurt": 2,
-      "interact": 20,
+      "launch": 2,
+      "loseStamina": 2,
       "nudge": 29,
       "presentFrame": 491,
       "react": 1,
@@ -533,24 +533,24 @@
       "script.cancel": 113,
       "script.tick": 602,
       "sound": 35,
-      "spawn": 2
+      "strike": 20
     },
     "blocks": [
-      "10ad0228c9b2013e",
-      "ca5b836c9bf0843e",
-      "c1a6298470197a4d",
-      "dd66ce71436239b7",
-      "1fff5713f93c712f",
-      "c12a91f665e88de2",
-      "e4ac92ea7e6d513e",
-      "d49a024bb073a259",
-      "5492654da9b710d3",
-      "fecc602f32f2353d",
-      "2872c257cea939df",
-      "28890962e7db15b9"
+      "2d40f790fbc60982",
+      "ab97936ec4dd3427",
+      "3d50d9b5ecc3be9a",
+      "8d54f79c44f0f2f4",
+      "52eb1671610056bb",
+      "ec36f4f6c41adc43",
+      "d7cedc7d852d50ee",
+      "34e6ca913a58bf17",
+      "c2da5e554db122eb",
+      "a7f8d4cd58e90727",
+      "d7c2de595e8dfe7d",
+      "0a02a1117a1647d9"
     ]
   },
-  "fight GrannyFromLeft seed 21": {
+  "fight granny-from-left seed 21": {
     "updates": 480,
     "counts": {
       "advance": 518,
@@ -559,8 +559,8 @@
       "beginBehavior": 94,
       "broadcast": 22,
       "face": 18,
-      "hurt": 2,
-      "interact": 21,
+      "launch": 1,
+      "loseStamina": 2,
       "nudge": 24,
       "presentFrame": 425,
       "refresh": 91,
@@ -570,24 +570,24 @@
       "script.cancel": 93,
       "script.tick": 518,
       "sound": 32,
-      "spawn": 1
+      "strike": 21
     },
     "blocks": [
-      "1eacbb6774a7113c",
-      "df34154771787e1a",
-      "e40d83075990a134",
-      "2c89b43114968f2b",
-      "e3b35bbb0f73329b",
-      "7bd66fe808430326",
-      "e34dcc3cc9fa1919",
-      "2ea551b0d72338c0",
-      "00032258179f9588",
-      "b6f7aad55f8bf898",
-      "aaccdae0f70e8433",
-      "d13019c725c8a1d2"
+      "233a5bc36eee5971",
+      "577bef008d812a8a",
+      "07f50845b60d500a",
+      "0658bf7590048c39",
+      "d33c0f3d5e0ef539",
+      "b40fd96d7c1b26b7",
+      "d438dde3ac385f02",
+      "10761e33ccdf9b40",
+      "a501e1b82d5ce149",
+      "fc54e399c0b02fa7",
+      "0b65f0c756958381",
+      "23c74d141b1243d6"
     ]
   },
-  "fight Gorilla seed 3": {
+  "fight gorilla seed 3": {
     "updates": 480,
     "counts": {
       "advance": 511,
@@ -597,8 +597,8 @@
       "broadcast": 10,
       "dispose": 17,
       "face": 38,
-      "hurt": 5,
-      "interact": 41,
+      "launch": 18,
+      "loseStamina": 5,
       "nudge": 12,
       "presentFrame": 449,
       "react": 33,
@@ -609,24 +609,24 @@
       "script.cancel": 74,
       "script.tick": 511,
       "sound": 27,
-      "spawn": 18
+      "strike": 41
     },
     "blocks": [
-      "e0f14f7006862eda",
-      "2cdf982a47aac7bd",
-      "7fadcc81e5cccc64",
-      "94bce09982f390e5",
-      "137a076dc9d78d0b",
-      "50630c23081477b0",
-      "39e5099ce41c10a7",
-      "aa4aa7bc3761c144",
-      "f68dee8c16207b38",
-      "c73d1a2dbdfc8232",
-      "0ecabbb4c36f1032",
-      "088720f27af94161"
+      "51d85b1021846965",
+      "2c5e73ca2829f26d",
+      "7de0052754b7f69a",
+      "e50334f342c37423",
+      "e1be20ee9553862c",
+      "436bfeb02431891a",
+      "12018d694d559b4f",
+      "3e714ba1a66261a8",
+      "581885c39cd0a5bd",
+      "e201ade0258da66a",
+      "9c47f1fa8f3ffa77",
+      "923b8d217969be29"
     ]
   },
-  "fight Gorilla seed 8": {
+  "fight gorilla seed 8": {
     "updates": 480,
     "counts": {
       "advance": 415,
@@ -636,8 +636,8 @@
       "broadcast": 2,
       "dispose": 20,
       "face": 36,
-      "hurt": 5,
-      "interact": 46,
+      "launch": 21,
+      "loseStamina": 5,
       "nudge": 5,
       "presentFrame": 364,
       "react": 32,
@@ -648,24 +648,24 @@
       "script.cancel": 63,
       "script.tick": 415,
       "sound": 11,
-      "spawn": 21
+      "strike": 46
     },
     "blocks": [
-      "ead8d78a9559cea4",
-      "d09f01ea16f81b75",
-      "a8c9469d7e1d6769",
-      "06bc232b6ece6f78",
-      "681bfd624bd558d3",
-      "43723a81c88c9f3a",
-      "529463b7be1da528",
-      "b56ff2a0fbfbb5d6",
-      "b4419ec85cc010ee",
-      "a90f1779e097adec",
-      "1f761c2591d45140",
-      "6dff9e8c507bbefb"
+      "6ecb449d0a9e618f",
+      "e30829194df24bc6",
+      "01a68f63a8067039",
+      "93a33eae79f7b8c2",
+      "456838e5777968f2",
+      "f496a34212860c5b",
+      "0db1e14e4d869b3f",
+      "4156aa5afad9f62f",
+      "b080cdbb3c766179",
+      "dd25691c614fe388",
+      "cefff867aa148345",
+      "eb7b23971a9efdde"
     ]
   },
-  "fight Gorilla seed 21": {
+  "fight gorilla seed 21": {
     "updates": 480,
     "counts": {
       "advance": 755,
@@ -675,8 +675,8 @@
       "broadcast": 21,
       "dispose": 20,
       "face": 43,
-      "hurt": 4,
-      "interact": 61,
+      "launch": 21,
+      "loseStamina": 4,
       "nudge": 24,
       "presentFrame": 639,
       "react": 32,
@@ -687,24 +687,24 @@
       "script.cancel": 127,
       "script.tick": 755,
       "sound": 36,
-      "spawn": 21
+      "strike": 61
     },
     "blocks": [
-      "67a37ff2bcf5cde6",
-      "13e5775990ec4a30",
-      "37ee8420344dd4fd",
-      "8cd782bfd933d42b",
-      "90a4758002870558",
-      "200e03976000e093",
-      "c7d07ba195722cfb",
-      "cf1d738241803a6d",
-      "8d4140d55101a94a",
-      "5ce8994c984894de",
-      "a9956bd4ec9d385c",
-      "4d6af598fcf81bd6"
+      "0b55c421804cca7b",
+      "720638c2326ed637",
+      "5d67ab1d39ca0e68",
+      "3ea2ff806c1836e1",
+      "11f3a4d0e16fd4ae",
+      "ad92e8190a262c5b",
+      "a1104038a1239cb3",
+      "6213345569995e77",
+      "812a9f6d33b77f0a",
+      "da63cd5d9328203e",
+      "287e2e9558ee5845",
+      "e88e5a6d6450a738"
     ]
   },
-  "fight Bulldog seed 3": {
+  "fight bulldog seed 3": {
     "updates": 480,
     "counts": {
       "advance": 815,
@@ -713,8 +713,7 @@
       "beginBehavior": 89,
       "broadcast": 17,
       "face": 75,
-      "hurt": 5,
-      "interact": 74,
+      "loseStamina": 5,
       "nudge": 15,
       "presentFrame": 676,
       "react": 78,
@@ -723,28 +722,29 @@
       "requestImpact": 5,
       "requestSignal": 17,
       "resume": 55,
-      "saveCurrentAction": 59,
       "script.cancel": 156,
       "script.tick": 815,
+      "setAsideAction": 59,
       "sound": 39,
-      "stopReaction": 6
+      "stopReaction": 6,
+      "strike": 74
     },
     "blocks": [
-      "0394d6acf8715ed8",
-      "fea5abec68ae1bd9",
-      "53de79e6b508673c",
-      "6315c1f3cd32d710",
-      "6a67ecb6e75e0a84",
-      "61696d57e20ac264",
-      "9668bde10aea2b3b",
-      "5802c93dc9d28819",
-      "6c54e4444433fbd3",
-      "18f1372713ce1447",
-      "58d6a6ea3ecf7a61",
-      "902b169ad6ef87be"
+      "74972e4c4811c39d",
+      "22bbf3366a1cfc36",
+      "e1797e2a616ca57a",
+      "34ab37f9e298c790",
+      "b65026988c8bc2fc",
+      "cc6e767490c20d63",
+      "19b8eb09aabbbbd3",
+      "931d6f11857e38d3",
+      "da2f87ccda8d4f8f",
+      "829ae2ea1ae20ae3",
+      "bacd5bc2555b0474",
+      "73a04a271c0e7750"
     ]
   },
-  "fight Bulldog seed 8": {
+  "fight bulldog seed 8": {
     "updates": 480,
     "counts": {
       "advance": 699,
@@ -753,8 +753,8 @@
       "beginBehavior": 110,
       "broadcast": 22,
       "face": 46,
-      "hurt": 6,
-      "interact": 41,
+      "launch": 1,
+      "loseStamina": 6,
       "nudge": 26,
       "presentFrame": 577,
       "react": 31,
@@ -763,29 +763,29 @@
       "requestImpact": 6,
       "requestSignal": 14,
       "resume": 18,
-      "saveCurrentAction": 21,
       "script.cancel": 134,
       "script.tick": 699,
+      "setAsideAction": 21,
       "sound": 47,
-      "spawn": 1,
-      "stopReaction": 3
+      "stopReaction": 3,
+      "strike": 41
     },
     "blocks": [
-      "84ca7b2cf90cf436",
-      "a4b13caf8842fa29",
-      "882c50265e62bb54",
-      "2988250fc9b13de0",
-      "792a30b4e3d50ca8",
-      "929786d4d49a6dcf",
-      "725e4426d2c0b679",
-      "56961e39eddb14aa",
-      "725c7f74553054ed",
-      "6ec50109e52d60fa",
-      "8b0cdf5c0f660a4f",
-      "301f658a0e0f0742"
+      "25ce37b941cd19af",
+      "115d307ad547b810",
+      "ca8cd38ed9aba388",
+      "0b7aaad1f577be42",
+      "7a3b2cae2e50a40f",
+      "ac9e1d759164bef8",
+      "c817df814af75ad9",
+      "d077ab621353b497",
+      "f150d0ea6a9a061a",
+      "cad64bbc5358be44",
+      "59c79f64bd2672f3",
+      "952c72aacad2f20f"
     ]
   },
-  "fight Bulldog seed 21": {
+  "fight bulldog seed 21": {
     "updates": 480,
     "counts": {
       "advance": 796,
@@ -793,8 +793,7 @@
       "beginBehavior": 93,
       "broadcast": 20,
       "face": 73,
-      "hurt": 4,
-      "interact": 62,
+      "loseStamina": 4,
       "nudge": 16,
       "presentFrame": 667,
       "react": 56,
@@ -803,28 +802,29 @@
       "requestImpact": 4,
       "requestSignal": 20,
       "resume": 40,
-      "saveCurrentAction": 44,
       "script.cancel": 141,
       "script.tick": 796,
+      "setAsideAction": 44,
       "sound": 47,
-      "stopReaction": 3
+      "stopReaction": 3,
+      "strike": 62
     },
     "blocks": [
-      "eaccfc34238a8174",
-      "550a55d735f394f0",
-      "afdc6bf8e2787a35",
-      "56d02e652f98e0ec",
-      "23feb32a9b7aaada",
-      "2a9f7db62c8a1c8a",
-      "b34cdfac75a19063",
-      "bd466be9bb980865",
-      "880fc5730b560f07",
-      "09eb0b522d9c9410",
-      "bfbbfe90844dd05c",
-      "908b9b57d01d4c4c"
+      "935784452f8146a2",
+      "a4762831ea1375bb",
+      "aec288ce85237a60",
+      "610ce7c1a9f7d578",
+      "8efbf80ca30d27f6",
+      "dba7a69321b5dfb3",
+      "665ae676e4a5005a",
+      "e3756da7302377be",
+      "ae54aa7ceef77df5",
+      "cea970de871e7622",
+      "1bfe721308463345",
+      "f18e6573d64efdcd"
     ]
   },
-  "fight KarateGuy seed 3": {
+  "fight karate-guy seed 3": {
     "updates": 480,
     "counts": {
       "advance": 628,
@@ -833,8 +833,8 @@
       "broadcast": 11,
       "dispose": 36,
       "face": 74,
-      "hurt": 6,
-      "interact": 147,
+      "launch": 37,
+      "loseStamina": 6,
       "nudge": 7,
       "presentFrame": 539,
       "react": 47,
@@ -845,24 +845,24 @@
       "script.cancel": 105,
       "script.tick": 628,
       "sound": 24,
-      "spawn": 37
+      "strike": 147
     },
     "blocks": [
-      "75867afee4018c50",
-      "fce48e53fe4d5cd6",
-      "8c5fdc1a7efa6238",
-      "b4099812adf5bddc",
-      "a910542127390a62",
-      "2ae0bb3aeb174322",
-      "fa9b354580d34761",
-      "b462158711a90529",
-      "4198fcc120875d9d",
-      "a231d6e243e2b473",
-      "e6ca16afe9e7d337",
-      "3958f5d3a4eb8dcc"
+      "eda2904235f9c9d8",
+      "571d0ecf8b64c289",
+      "114c990334f7e1b4",
+      "72d1d58326b16ce6",
+      "7b7156392b7b69f9",
+      "896018ea87ef12ea",
+      "cca7b375cd3b8489",
+      "af954e48433c92c2",
+      "98456457ef995426",
+      "f8c231079ab7a326",
+      "be9ca684ac56f2ae",
+      "41c7157fa95b6eb6"
     ]
   },
-  "fight KarateGuy seed 8": {
+  "fight karate-guy seed 8": {
     "updates": 480,
     "counts": {
       "advance": 612,
@@ -871,8 +871,8 @@
       "broadcast": 5,
       "dispose": 34,
       "face": 104,
-      "hurt": 5,
-      "interact": 154,
+      "launch": 35,
+      "loseStamina": 5,
       "nudge": 2,
       "presentFrame": 527,
       "react": 46,
@@ -883,24 +883,24 @@
       "script.cancel": 100,
       "script.tick": 612,
       "sound": 19,
-      "spawn": 35
+      "strike": 154
     },
     "blocks": [
-      "0281e3b846904cc6",
-      "25ee49b68178039a",
-      "710bae66a7a55fb0",
-      "cd6cdd78a953491e",
-      "474c2bc2f540f80c",
-      "3a52d89e3ee1a370",
-      "9f348a4edf4be264",
-      "ec01a3d434ba478e",
-      "cb4fbbcc47fe46a8",
-      "5b1932739a6418cc",
-      "437ac73855ec870b",
-      "22e57b849c38b366"
+      "81d6dd7d934df07c",
+      "01c399a996b7fd7c",
+      "a71ff449c4df4841",
+      "d89330a01232d7fd",
+      "6b42271db160aeca",
+      "5f5aa427c822d25e",
+      "4a55c9771cf8126a",
+      "d62d1a34b4d6bd5d",
+      "c9b41496b28b79d1",
+      "59ce4e63d8101c8a",
+      "9935b87e62003b2d",
+      "fad339530bbaad98"
     ]
   },
-  "fight KarateGuy seed 21": {
+  "fight karate-guy seed 21": {
     "updates": 480,
     "counts": {
       "advance": 642,
@@ -909,8 +909,8 @@
       "broadcast": 9,
       "dispose": 38,
       "face": 72,
-      "hurt": 7,
-      "interact": 152,
+      "launch": 39,
+      "loseStamina": 7,
       "nudge": 8,
       "presentFrame": 557,
       "react": 48,
@@ -921,24 +921,24 @@
       "script.cancel": 102,
       "script.tick": 642,
       "sound": 23,
-      "spawn": 39
+      "strike": 152
     },
     "blocks": [
-      "12bb0860fe904fb6",
-      "677c32f3c0ce0c8f",
-      "5f7449609d2bb08d",
-      "8b62145a2717fe2e",
-      "082ca6df50470629",
-      "a9a299fd84e7cc1d",
-      "e2e179f9ae589460",
-      "4cd6a8ce3ceffad9",
-      "8f881cb1f7099dea",
-      "f7518e4c565046d6",
-      "4a5d8888bd30ef45",
-      "dc38267861dcf1a8"
+      "393537018252d98d",
+      "ab944bf2633916e7",
+      "328b6bb3b4b0de63",
+      "3fa09e779eb69b5e",
+      "e2909dea9ba45b12",
+      "4012936d6200e4c6",
+      "449f13c1bc398595",
+      "3c5d3cee8b94e17d",
+      "7a40bbd6826feb00",
+      "a6525f9be521f297",
+      "af9cf89b435fc866",
+      "b41df8335e5dc85f"
     ]
   },
-  "fight Fatty seed 3": {
+  "fight fatty seed 3": {
     "updates": 480,
     "counts": {
       "advance": 458,
@@ -947,8 +947,7 @@
       "beginBehavior": 42,
       "broadcast": 7,
       "face": 53,
-      "hurt": 3,
-      "interact": 44,
+      "loseStamina": 3,
       "nudge": 8,
       "presentFrame": 421,
       "react": 17,
@@ -956,27 +955,28 @@
       "remove": 1,
       "requestImpact": 4,
       "requestSignal": 7,
-      "saveCurrentAction": 3,
       "script.cancel": 54,
       "script.tick": 458,
-      "sound": 17
+      "setAsideAction": 3,
+      "sound": 17,
+      "strike": 44
     },
     "blocks": [
-      "1a180184e15d64df",
-      "def1c0799298f13d",
-      "62a5cdcae2fcd9ba",
-      "788492fe7ba3a81b",
-      "8d1aaa21b02e83f0",
-      "4a3d27fcf596d3a0",
-      "e8ea7f209b8bbb9e",
-      "d6dffa7279560c94",
-      "98fd85799d2e0f3a",
-      "bf14688c4ea6a9dd",
-      "cb2a9f5a03bcd32e",
-      "82d912ebb08b1ea0"
+      "c15b6ca99faf0fea",
+      "0eaf9a3b0b730015",
+      "a3881131b3bf5b30",
+      "7d488f9192063e4a",
+      "aa711176e2a47bc7",
+      "195a1bddd5000120",
+      "8eda7693b7fcc3a4",
+      "0b58873dad623c73",
+      "cfa6be77415129c1",
+      "7bbf46fedd4c7bcb",
+      "aea5f5c5e11add62",
+      "0ec637717b7bce75"
     ]
   },
-  "fight Fatty seed 8": {
+  "fight fatty seed 8": {
     "updates": 480,
     "counts": {
       "advance": 369,
@@ -985,8 +985,7 @@
       "beginBehavior": 35,
       "broadcast": 2,
       "face": 54,
-      "hurt": 3,
-      "interact": 48,
+      "loseStamina": 3,
       "nudge": 7,
       "presentFrame": 337,
       "react": 17,
@@ -994,27 +993,28 @@
       "remove": 1,
       "requestImpact": 5,
       "requestSignal": 2,
-      "saveCurrentAction": 1,
       "script.cancel": 50,
       "script.tick": 369,
-      "sound": 2
+      "setAsideAction": 1,
+      "sound": 2,
+      "strike": 48
     },
     "blocks": [
-      "a79099ed33767666",
-      "6d7b85a0c1058d7c",
-      "650fa54ae95b4080",
-      "3c52cc63c36ebdab",
-      "c04fe9f6aa326682",
-      "264a3b29b90937ff",
-      "2898f112533ee1d2",
-      "7b7efdb23e42b146",
-      "0f9896340abbb7cf",
-      "0fede6070ecad22b",
-      "fdf2bb49d4e02c8a",
-      "b3e10f79796a96a7"
+      "59757f584fd69f5d",
+      "b18fd6442cca8ce4",
+      "cf85c82a4d00ec37",
+      "d432dc4f61dde8b5",
+      "9758cd3e2a6f0716",
+      "85bff1080d2b1f59",
+      "00c7c938929c536e",
+      "a35e1f36705c108b",
+      "71ef6d80ec4be934",
+      "8f966ca8346297c2",
+      "15f9182f2cc7bc53",
+      "86a30302be1815d6"
     ]
   },
-  "fight Fatty seed 21": {
+  "fight fatty seed 21": {
     "updates": 480,
     "counts": {
       "advance": 610,
@@ -1022,8 +1022,7 @@
       "beginBehavior": 80,
       "broadcast": 14,
       "face": 60,
-      "hurt": 2,
-      "interact": 45,
+      "loseStamina": 2,
       "nudge": 6,
       "presentFrame": 538,
       "react": 17,
@@ -1031,27 +1030,28 @@
       "remove": 1,
       "requestImpact": 3,
       "requestSignal": 14,
-      "saveCurrentAction": 7,
       "script.cancel": 87,
       "script.tick": 610,
-      "sound": 24
+      "setAsideAction": 7,
+      "sound": 24,
+      "strike": 45
     },
     "blocks": [
-      "8aaada71e891d2e7",
-      "aa73a40fb011816c",
-      "84a01eb0c846679b",
-      "51f4f3c30eeb606c",
-      "92276315e05fafee",
-      "afd276830f167122",
-      "0f7319d2dc8d9288",
-      "5ef449870c8d613b",
-      "26d91207bf122e0f",
-      "12b2a9274d8c1371",
-      "80eb634d26dfec9e",
-      "1d872749b6b9fe21"
+      "29fd550868cd9d99",
+      "75f7a2692dd6fe67",
+      "7f30ea65358622ed",
+      "02752472763101e4",
+      "fa6f75a3abfc1ae8",
+      "b37939cb1a145a16",
+      "c8186a06a3716819",
+      "1f0a947da23fecee",
+      "ff1f6e51b94076cb",
+      "19ada69e706b72f8",
+      "6dfa1af361c391e8",
+      "9d8f1067b8c0026c"
     ]
   },
-  "fight Scalper seed 3": {
+  "fight scalper seed 3": {
     "updates": 480,
     "counts": {
       "advance": 539,
@@ -1059,36 +1059,36 @@
       "beginBehavior": 84,
       "broadcast": 18,
       "face": 28,
-      "hurt": 1,
-      "interact": 16,
+      "launch": 2,
+      "loseStamina": 1,
       "nudge": 14,
       "presentFrame": 455,
       "react": 3,
       "refresh": 82,
       "remove": 2,
       "requestSignal": 3,
-      "saveCurrentAction": 1,
       "script.cancel": 84,
       "script.tick": 539,
+      "setAsideAction": 1,
       "sound": 34,
-      "spawn": 2
+      "strike": 16
     },
     "blocks": [
-      "32d0d913673065e2",
-      "ef11859f97d31a4b",
-      "9f3ccce720ea8a5b",
-      "aa78fd7823b8bcf2",
-      "c81bedfdd2b3a287",
-      "fb02d1140ff7195d",
-      "1c23b36a3fdb77dc",
-      "74109e2dedc50d17",
-      "ea2617175d880b55",
-      "8e8c67d0adb09129",
-      "48aca314aa0e333c",
-      "33b1f8ffe65f9257"
+      "611bec4e123c01d5",
+      "fcbf09a663eba5da",
+      "5a774e9990b5050a",
+      "f19eeee472f9bc53",
+      "004f3d83367c599a",
+      "f6954a003f02b1a3",
+      "6e7992e35bbdb85b",
+      "5395b344f441d9ba",
+      "5fd828b89ce334f7",
+      "e565f089373e9c0e",
+      "be1f9662cbe6d0ca",
+      "3172c1271bc89df9"
     ]
   },
-  "fight Scalper seed 8": {
+  "fight scalper seed 8": {
     "updates": 480,
     "counts": {
       "advance": 535,
@@ -1096,36 +1096,36 @@
       "beginBehavior": 91,
       "broadcast": 22,
       "face": 31,
-      "hurt": 1,
-      "interact": 18,
+      "launch": 2,
+      "loseStamina": 1,
       "nudge": 16,
       "presentFrame": 444,
       "react": 3,
       "refresh": 89,
       "remove": 2,
       "requestSignal": 1,
-      "saveCurrentAction": 1,
       "script.cancel": 91,
       "script.tick": 535,
+      "setAsideAction": 1,
       "sound": 33,
-      "spawn": 2
+      "strike": 18
     },
     "blocks": [
-      "61588bbe9add1af5",
-      "ce43a12100c2bbe5",
-      "838a2cdd5d96c418",
-      "786affdf4efd61a7",
-      "51c29df211a05923",
-      "4aa8febfc544cd52",
-      "bd4a031bb4597ec7",
-      "c39b1a763b86d121",
-      "65136256dbf5d769",
-      "20e1a712c142997d",
-      "52a144d9809ab2ff",
-      "43d491a0d593a221"
+      "d271630b0d2d1cde",
+      "13f850fb8255c30b",
+      "3a296796807c5c13",
+      "e8de793b09baa7dd",
+      "c61e72eaccb8b231",
+      "6543588ef793a736",
+      "1561660931fbebab",
+      "ee8cba197512ec35",
+      "7552937adb544468",
+      "a02ddc6c38fd9908",
+      "ec1e2720530ab993",
+      "11b7fbd8e067fbfe"
     ]
   },
-  "fight Scalper seed 21": {
+  "fight scalper seed 21": {
     "updates": 480,
     "counts": {
       "advance": 512,
@@ -1133,36 +1133,36 @@
       "beginBehavior": 80,
       "broadcast": 19,
       "face": 32,
-      "hurt": 1,
-      "interact": 18,
+      "launch": 2,
+      "loseStamina": 1,
       "nudge": 14,
       "presentFrame": 432,
       "react": 3,
       "refresh": 78,
       "remove": 2,
       "requestSignal": 2,
-      "saveCurrentAction": 1,
       "script.cancel": 80,
       "script.tick": 512,
+      "setAsideAction": 1,
       "sound": 27,
-      "spawn": 2
+      "strike": 18
     },
     "blocks": [
-      "ca0d259d357cf9cd",
-      "d4a92d3de7059fe5",
-      "ce62b53d6a6c074c",
-      "fa2ff9ff95c267b5",
-      "2c53734e81a249a8",
-      "bf79f162fa8dd449",
-      "a2467bbda7b42d4e",
-      "ae30f00f870c9406",
-      "0d1f95c85e6b624b",
-      "4b5e9cf2d643291f",
-      "a6853848fab0f1c9",
-      "cb3f8a2ed54ad4cb"
+      "3385fbe827197450",
+      "b26afb0b020eadb9",
+      "e34ebf0babbab68e",
+      "1605b4d28adcae47",
+      "ac172099ee711adf",
+      "4673bf78223db6cf",
+      "43484def1b0f3ade",
+      "3588d573009e37d2",
+      "69626bf3ac288a4a",
+      "a25a63fc8e12b8d8",
+      "4b7be769e41d7479",
+      "9530df4fe1053516"
     ]
   },
-  "fight InvisibleScalper seed 3": {
+  "fight invisible-scalper seed 3": {
     "updates": 480,
     "counts": {
       "advance": 540,
@@ -1170,36 +1170,36 @@
       "beginBehavior": 84,
       "broadcast": 18,
       "face": 30,
-      "hurt": 1,
-      "interact": 16,
+      "launch": 2,
+      "loseStamina": 1,
       "nudge": 14,
       "presentFrame": 456,
       "react": 3,
       "refresh": 82,
       "remove": 2,
       "requestSignal": 3,
-      "saveCurrentAction": 1,
       "script.cancel": 84,
       "script.tick": 540,
+      "setAsideAction": 1,
       "sound": 34,
-      "spawn": 2
+      "strike": 16
     },
     "blocks": [
-      "b25f8961c43845c6",
-      "68391b79ee5dee72",
-      "d77471144c5ef4b4",
-      "e2325d3fc262e1a7",
-      "f973d7de911b3b2b",
-      "e5448ddac5093a43",
-      "4856d87ea62ae580",
-      "e3bb7a54acda40cf",
-      "308a5557cc812a85",
-      "cd05caf957c8db25",
-      "a41e4e50b08d0a86",
-      "efc48d998f7f93fd"
+      "0733bace4ebbca1e",
+      "2bbc27caf7c39943",
+      "c8da59b83a5666f6",
+      "7501ea30abeee9b7",
+      "e8c183e913c6cb44",
+      "807aeeb66f9b74f6",
+      "16c847e773e05f72",
+      "2cb985a5d3bcadf5",
+      "b157073594291fb6",
+      "e99a42f26f33c1e0",
+      "4d797d9ee0947ac3",
+      "1e57a20895263bee"
     ]
   },
-  "fight InvisibleScalper seed 8": {
+  "fight invisible-scalper seed 8": {
     "updates": 480,
     "counts": {
       "advance": 536,
@@ -1207,36 +1207,36 @@
       "beginBehavior": 91,
       "broadcast": 22,
       "face": 33,
-      "hurt": 1,
-      "interact": 18,
+      "launch": 2,
+      "loseStamina": 1,
       "nudge": 16,
       "presentFrame": 445,
       "react": 3,
       "refresh": 89,
       "remove": 2,
       "requestSignal": 1,
-      "saveCurrentAction": 1,
       "script.cancel": 91,
       "script.tick": 536,
+      "setAsideAction": 1,
       "sound": 33,
-      "spawn": 2
+      "strike": 18
     },
     "blocks": [
-      "517f1eb1d2836325",
-      "becd09ec960604a9",
-      "615136ea6a84cbe8",
-      "43eab0e729b943ea",
-      "3245be44c28cfe4f",
-      "a7b14042300c6864",
-      "039f748ea2cfecef",
-      "90fd0d86edf09c15",
-      "ad40f80a72d6b3a8",
-      "84d13e8df9386588",
-      "fe34fca54eb72db0",
-      "196af39415797853"
+      "04f0a5738a0ab8a7",
+      "5c91a24fc2eb59d7",
+      "8b22d7b45c5eca4d",
+      "7fc259e88e1a94f1",
+      "113e1c103a99ee6e",
+      "a208c387df3b73ac",
+      "00eed7dbe3980d19",
+      "5e23c926382a2bf5",
+      "1035ffbf51117658",
+      "024f831a76e7488c",
+      "6977652064425c12",
+      "98baf40fd57516c6"
     ]
   },
-  "fight InvisibleScalper seed 21": {
+  "fight invisible-scalper seed 21": {
     "updates": 480,
     "counts": {
       "advance": 515,
@@ -1244,36 +1244,36 @@
       "beginBehavior": 80,
       "broadcast": 19,
       "face": 34,
-      "hurt": 1,
-      "interact": 18,
+      "launch": 2,
+      "loseStamina": 1,
       "nudge": 14,
       "presentFrame": 435,
       "react": 3,
       "refresh": 78,
       "remove": 2,
       "requestSignal": 2,
-      "saveCurrentAction": 1,
       "script.cancel": 80,
       "script.tick": 515,
+      "setAsideAction": 1,
       "sound": 27,
-      "spawn": 2
+      "strike": 18
     },
     "blocks": [
-      "288badaa69899349",
-      "13609199d3b4953f",
-      "c96decca986ae7ce",
-      "edb485e68491bd8e",
-      "da824c501a8b5b20",
-      "9d150a2d81b6a61b",
-      "474350127e8d605a",
-      "b9fd0799d7aacaaf",
-      "2423fc060a47b908",
-      "4db550bfd5b89dd7",
-      "97fb0bf698b60174",
-      "0d483aea1d0b947d"
+      "3b801a7f50fdc728",
+      "2ea8b827b3c28213",
+      "f802c9b93ba2f021",
+      "0fdeea599a659e10",
+      "f558e2f4f693bdea",
+      "039e0b2766d41ea2",
+      "ca43e8184efc06f2",
+      "fc641144bf67b97b",
+      "e3b4eb1a7f01d928",
+      "9b66f7699ea152ab",
+      "2dcc0e9e7aac1f9f",
+      "042ff83c119cef2a"
     ]
   },
-  "fight Motorcyclist seed 3": {
+  "fight motorcyclist seed 3": {
     "updates": 480,
     "counts": {
       "advance": 597,
@@ -1281,8 +1281,7 @@
       "beginBehavior": 17,
       "broadcast": 3,
       "face": 2,
-      "hurt": 2,
-      "interact": 386,
+      "loseStamina": 2,
       "nudge": 2,
       "presentFrame": 558,
       "react": 23,
@@ -1291,28 +1290,29 @@
       "requestImpact": 2,
       "requestSignal": 3,
       "resume": 23,
-      "saveCurrentAction": 22,
       "saveFixedAction": 1,
       "script.cancel": 40,
       "script.tick": 597,
-      "sound": 30
+      "setAsideAction": 22,
+      "sound": 30,
+      "strike": 386
     },
     "blocks": [
-      "886f39a592d6eee3",
-      "02e4ac390069414f",
-      "4e42ef0406b5f979",
-      "ce7e7e01c0e77772",
-      "2405faa8c6fc9810",
-      "dec2e14525092e38",
-      "6b998ecddadea28a",
-      "9b0171bd5ef0134b",
-      "b367660de84c59df",
-      "5c2d2a52f686d374",
-      "4e4373e26b9b6124",
-      "e95b6ccce0ac5419"
+      "fc627bcc629ef6b9",
+      "becc889a11d28139",
+      "8ff5e0060cbe5176",
+      "390716060793d235",
+      "46e385f5ea9fe5fc",
+      "c5286a95056fd2f8",
+      "9c2985406a5820a3",
+      "431a0bc032f38164",
+      "3cd97b257d72d212",
+      "891acaddc7a02c2e",
+      "5a5a381b6806bbd3",
+      "8601aadbb7a3e88d"
     ]
   },
-  "fight Motorcyclist seed 8": {
+  "fight motorcyclist seed 8": {
     "updates": 480,
     "counts": {
       "advance": 582,
@@ -1320,8 +1320,7 @@
       "beginBehavior": 13,
       "broadcast": 2,
       "face": 3,
-      "hurt": 2,
-      "interact": 390,
+      "loseStamina": 2,
       "nudge": 2,
       "presentFrame": 547,
       "react": 23,
@@ -1330,61 +1329,62 @@
       "requestImpact": 2,
       "requestSignal": 2,
       "resume": 23,
-      "saveCurrentAction": 22,
       "saveFixedAction": 1,
       "script.cancel": 36,
       "script.tick": 582,
-      "sound": 27
+      "setAsideAction": 22,
+      "sound": 27,
+      "strike": 390
     },
     "blocks": [
-      "a2a65c18eb293e18",
-      "4343872f84cee441",
-      "23e7a7acadf5661b",
-      "bb0bb0e618fba87a",
-      "df92ae2904e2da14",
-      "6f29c821e897f58c",
-      "a59495bff8e9b1c8",
-      "ed349d7b16ff3de4",
-      "5b3bfeb719d07713",
-      "5996fad934917b42",
-      "c43b808577da47c6",
-      "d1a5e3f56f422ca2"
+      "4294dddecaee1da4",
+      "1676e2d8a8bab8a7",
+      "823453b398ba9142",
+      "d8745fbc41b25539",
+      "2aef9872490c021e",
+      "cdd950ebac0e6401",
+      "1169d3c898523768",
+      "9345ff06eb0b1da9",
+      "bd35185b9c10e2ae",
+      "fad429f3d4398e4b",
+      "1c8e1559328e56ae",
+      "085d63be97410545"
     ]
   },
-  "fight Motorcyclist seed 21": {
+  "fight motorcyclist seed 21": {
     "updates": 480,
     "counts": {
       "advance": 569,
       "beforeFrame": 540,
       "beginBehavior": 6,
       "face": 2,
-      "hurt": 2,
-      "interact": 385,
+      "loseStamina": 2,
       "presentFrame": 541,
       "react": 23,
       "refresh": 4,
       "remove": 1,
       "requestImpact": 2,
       "resume": 23,
-      "saveCurrentAction": 22,
       "saveFixedAction": 1,
       "script.cancel": 29,
       "script.tick": 569,
-      "sound": 26
+      "setAsideAction": 22,
+      "sound": 26,
+      "strike": 385
     },
     "blocks": [
-      "ba125d118bbbd939",
-      "1f9d28cff426cc9f",
-      "ae47fe9aff2f76cd",
-      "c3650c7c7592708c",
-      "a74cb384bb4c952f",
-      "459df4f19a5a27e4",
-      "f19a861155cd35ef",
-      "071c89615bac97ad",
-      "d2d9ba375d682954",
-      "a31d2d9cfda1cc81",
-      "264d2c6173fdb6fe",
-      "b071183877dc92e8"
+      "fdcfd89db0143d38",
+      "b8f1ed65025b8199",
+      "1ebb38bfe131a182",
+      "26fd4da1b7b96def",
+      "210bc6df1e3c10af",
+      "fd17cdbf4de1b310",
+      "10f40e502ca62442",
+      "c1b7cbffd755ecf0",
+      "da978e92e409db55",
+      "8bc41148d8d3bbc9",
+      "b32b563c8d2e3e9a",
+      "18caef25a8726dd5"
     ]
   },
   "crowd bulldog, mafioso seed 3": {
@@ -1397,8 +1397,8 @@
       "broadcast": 20,
       "dispose": 6,
       "face": 95,
-      "hurt": 7,
-      "interact": 34,
+      "launch": 7,
+      "loseStamina": 7,
       "nudge": 30,
       "presentFrame": 706,
       "react": 31,
@@ -1407,26 +1407,26 @@
       "requestImpact": 8,
       "requestSignal": 26,
       "resume": 13,
-      "saveCurrentAction": 14,
       "script.cancel": 151,
       "script.tick": 838,
+      "setAsideAction": 14,
       "sound": 53,
-      "spawn": 7,
-      "stopReaction": 33
+      "stopReaction": 33,
+      "strike": 34
     },
     "blocks": [
-      "1e40a79eec2bd9f1",
-      "5f69cc621b937386",
-      "9e92426a8baf6ed7",
-      "3973a977b8c6a10f",
-      "e8c78529fed34398",
-      "db4bf1fc644595a6",
-      "9d18796569104e97",
-      "f2541d4976898ad8",
-      "15e561ff3228c290",
-      "432f347590361fcf",
-      "ba12ea20917ac4e9",
-      "95e4d04cfdda8b0d"
+      "c7495f0328b1af78",
+      "faafd84b9fad11f3",
+      "9544f02c0a3eb21d",
+      "06a5dcbbd98e0f37",
+      "19a718e7b17d394d",
+      "7cc6fc5a651ec52f",
+      "ed5263b40a731eae",
+      "ab071aab74327ac2",
+      "4c50f099fb0fe931",
+      "34311ad526026b6a",
+      "1dbd4b4db99610b7",
+      "2e35f93c5447e7e4"
     ]
   },
   "crowd bulldog, mafioso seed 8": {
@@ -1439,8 +1439,8 @@
       "broadcast": 24,
       "dispose": 6,
       "face": 105,
-      "hurt": 6,
-      "interact": 36,
+      "launch": 7,
+      "loseStamina": 6,
       "nudge": 22,
       "presentFrame": 709,
       "react": 31,
@@ -1449,26 +1449,26 @@
       "requestImpact": 6,
       "requestSignal": 29,
       "resume": 15,
-      "saveCurrentAction": 16,
       "script.cancel": 159,
       "script.tick": 848,
+      "setAsideAction": 16,
       "sound": 46,
-      "spawn": 7,
-      "stopReaction": 29
+      "stopReaction": 29,
+      "strike": 36
     },
     "blocks": [
-      "b538b3e848518b52",
-      "141a73193cbd5d11",
-      "8ef09f1b99b65ab4",
-      "a1e93c2f576171b8",
-      "0056eb9f6387f723",
-      "7385963c4ab8c5cd",
-      "e889803a27733573",
-      "d7641ccc4618dfcc",
-      "df42de39d9ff2d81",
-      "3ff110324b2877a2",
-      "2ef07f80db90e487",
-      "12eaa2ebcdc1ee25"
+      "d5702087d5a397ef",
+      "72cec961d410c912",
+      "108bf8e4b588e5e9",
+      "b4ccf9853982fbc1",
+      "89f561521547d42a",
+      "c5436179e7386499",
+      "6d979aed4d0f8dfd",
+      "62f608a28094587e",
+      "77057521e01d7369",
+      "6c8a96c1f27d5cdb",
+      "32971d0ddc155db2",
+      "63348bf0afc4474b"
     ]
   },
   "crowd bulldog, mafioso seed 21": {
@@ -1480,8 +1480,8 @@
       "broadcast": 14,
       "dispose": 7,
       "face": 132,
-      "hurt": 4,
-      "interact": 68,
+      "launch": 8,
+      "loseStamina": 4,
       "nudge": 12,
       "presentFrame": 799,
       "react": 86,
@@ -1490,26 +1490,26 @@
       "requestImpact": 5,
       "requestSignal": 28,
       "resume": 50,
-      "saveCurrentAction": 53,
       "script.cancel": 156,
       "script.tick": 929,
+      "setAsideAction": 53,
       "sound": 47,
-      "spawn": 8,
-      "stopReaction": 5
+      "stopReaction": 5,
+      "strike": 68
     },
     "blocks": [
-      "4cc49242c2c4ce67",
-      "64a3fd15409f22a1",
-      "c39d49448d3479c9",
-      "c908ba29592890ee",
-      "2ac8558293bdae8d",
-      "0320ba0b48edf5ef",
-      "03dade3e6f9c4f59",
-      "cfa19b5f85218bae",
-      "b8fefb77df91f130",
-      "6d3206a596b4f5b6",
-      "66a8dd690cff577d",
-      "dab7828145cb82b1"
+      "a23203494dce4396",
+      "b4937df21ccc2e67",
+      "2c56326a869c07e9",
+      "dde92dcf2f68500e",
+      "131086f58638fbaa",
+      "4edd72e129867595",
+      "510bf849e664b42a",
+      "3d3054ae61fc7df1",
+      "6c4f53217c365020",
+      "ddc48910e8d88038",
+      "af8c68976c2f1df8",
+      "aa70b3ea04d2f94a"
     ]
   },
   "crowd gorilla, karate guy seed 3": {
@@ -1521,8 +1521,8 @@
       "broadcast": 8,
       "dispose": 45,
       "face": 107,
-      "hurt": 5,
-      "interact": 157,
+      "launch": 53,
+      "loseStamina": 5,
       "nudge": 4,
       "presentFrame": 724,
       "react": 79,
@@ -1533,21 +1533,21 @@
       "script.cancel": 110,
       "script.tick": 810,
       "sound": 23,
-      "spawn": 53
+      "strike": 157
     },
     "blocks": [
-      "03fd5f86507bed8d",
-      "dc36a2a50a80e95e",
-      "0242e07e327c97ae",
-      "8f888f12ea7c1a92",
-      "998b4f8041d31788",
-      "020cb7ee5f6749e5",
-      "fd176f162ed45350",
-      "a589285c73120b1c",
-      "a24669d0d2fcde44",
-      "dd004fc90e924074",
-      "eb3dd4e30e062d84",
-      "95548bc8f3635b79"
+      "e6fe91433dc03fff",
+      "5f987592e998f39c",
+      "606e95f3711560a3",
+      "d7da9606ada1d274",
+      "e53db0ffdca5dbf6",
+      "193045bccc0ab0de",
+      "4d6fa2ab0759cde8",
+      "453cbb5dffea2e56",
+      "2ff9c8c273dc6c7f",
+      "3d4fc9c5f70569ba",
+      "d4f8d2c9bb9077de",
+      "338c5a83b08b0146"
     ]
   },
   "crowd gorilla, karate guy seed 8": {
@@ -1559,8 +1559,8 @@
       "broadcast": 8,
       "dispose": 46,
       "face": 127,
-      "hurt": 5,
-      "interact": 161,
+      "launch": 56,
+      "loseStamina": 5,
       "nudge": 5,
       "presentFrame": 820,
       "react": 78,
@@ -1571,21 +1571,21 @@
       "script.cancel": 141,
       "script.tick": 936,
       "sound": 26,
-      "spawn": 56
+      "strike": 161
     },
     "blocks": [
-      "9b50e7e4bbb3d3c7",
-      "0302e0590acd3de8",
-      "5a78f7fdda7cd56e",
-      "df785797528d050a",
-      "ec9b09018da8d245",
-      "e67955fdf0d391a7",
-      "bec85136c584567e",
-      "cceb203b5c42884a",
-      "5e0066399584eb56",
-      "fc139726dfc64958",
-      "972a9dc066fc8f7b",
-      "dc71f2e07493997d"
+      "99fba5af9d465275",
+      "19631ef8ce00a333",
+      "9bdcb2ebdbf6d2f1",
+      "c6c5793e7ed6ef5e",
+      "81e618e77cc91db0",
+      "2bb505359ee7bce9",
+      "a61bf925e8fa106a",
+      "3963d8d6f96bb160",
+      "8e29220c8267da23",
+      "fd7404d18e546099",
+      "fdee96cce5ea57d0",
+      "bde6eef932ba5882"
     ]
   },
   "crowd gorilla, karate guy seed 21": {
@@ -1598,8 +1598,8 @@
       "broadcast": 10,
       "dispose": 45,
       "face": 124,
-      "hurt": 6,
-      "interact": 162,
+      "launch": 57,
+      "loseStamina": 6,
       "nudge": 10,
       "presentFrame": 762,
       "react": 80,
@@ -1610,21 +1610,21 @@
       "script.cancel": 122,
       "script.tick": 854,
       "sound": 18,
-      "spawn": 57
+      "strike": 162
     },
     "blocks": [
-      "e3f907876750031c",
-      "c8b4d02ba4ad7413",
-      "0e47fdd1f3262f74",
-      "77a0b63761901d94",
-      "f623a3b9e4142ec4",
-      "a12e3a1ad75d8388",
-      "487178bbdfac34a9",
-      "27ca4ef168d9f6b9",
-      "31d74705b238bf51",
-      "3fec21f85ba21975",
-      "277663b920f01381",
-      "63b974605e9af4c5"
+      "27e92e87cbb1cef4",
+      "252ce960ae77dfd4",
+      "5a96ba565cf97f45",
+      "4b3cd3469b4fa5a6",
+      "67c7af4626408048",
+      "6c000e933ea1ec1f",
+      "83e8d545b17c46c1",
+      "3ae66999991bd938",
+      "5ef616020b958a98",
+      "6bf0b035670d90fd",
+      "abad2d8dded374e5",
+      "2f9b1e827e99c555"
     ]
   },
   "crowd basket baller, fatty seed 3": {
@@ -1637,8 +1637,8 @@
       "broadcast": 8,
       "dispose": 16,
       "face": 111,
-      "hurt": 5,
-      "interact": 128,
+      "launch": 17,
+      "loseStamina": 5,
       "nudge": 15,
       "presentFrame": 813,
       "react": 33,
@@ -1646,25 +1646,25 @@
       "remove": 18,
       "requestImpact": 6,
       "requestSignal": 16,
-      "saveCurrentAction": 8,
       "script.cancel": 107,
       "script.tick": 899,
+      "setAsideAction": 8,
       "sound": 22,
-      "spawn": 17
+      "strike": 128
     },
     "blocks": [
-      "a9c1bca1165ca5b1",
-      "b9e011124623a5b4",
-      "dc287848c55b5473",
-      "07b006f8f319fbba",
-      "8756f36ecd92039a",
-      "d06d5a787462958e",
-      "fba482243dda2b76",
-      "0dfc4c0ec52c553c",
-      "659f573a458c265f",
-      "4b46c712746dd13e",
-      "4f044caf5fbbe4bf",
-      "6959271bd1c7b18b"
+      "2459ba56c9be896a",
+      "5eaa205cde7fb0cc",
+      "0b7c4036e767c66c",
+      "bdb59942aca9a538",
+      "6ecc90208ee3b8eb",
+      "af69ae0339f1d8c5",
+      "1d2dbbfd6f7eabad",
+      "dcc4425fa4185ef0",
+      "519a65707605b7fc",
+      "01931c4ed38c47bc",
+      "af723457cdc0984f",
+      "08d4af3ee618b7a9"
     ]
   },
   "crowd basket baller, fatty seed 8": {
@@ -1677,8 +1677,8 @@
       "broadcast": 2,
       "dispose": 18,
       "face": 105,
-      "hurt": 3,
-      "interact": 193,
+      "launch": 19,
+      "loseStamina": 3,
       "nudge": 7,
       "presentFrame": 779,
       "react": 36,
@@ -1686,25 +1686,25 @@
       "remove": 19,
       "requestImpact": 6,
       "requestSignal": 4,
-      "saveCurrentAction": 2,
       "script.cancel": 86,
       "script.tick": 847,
+      "setAsideAction": 2,
       "sound": 2,
-      "spawn": 19
+      "strike": 193
     },
     "blocks": [
-      "dac5d82966cdb2ee",
-      "83bf84f9de07741d",
-      "673dffa4b910010e",
-      "3ba8b600589a08c6",
-      "3e06b9c17d599216",
-      "0f56651424143897",
-      "c9476cdbfd70170c",
-      "e14645f14f4a8516",
-      "a690f42c7d5467d4",
-      "81e38427151de12d",
-      "b746a31dae181b8d",
-      "f1fd15f818cb79f8"
+      "b3c198f1f37d7923",
+      "246919532718e041",
+      "e4344a097fce5e31",
+      "5565d7807a7b7931",
+      "1d933d26f293dae2",
+      "83f3c0c946a49bec",
+      "9184d64d940e945a",
+      "399e0fe68e72b416",
+      "233995937365c923",
+      "f1cf40b44533b8b9",
+      "17736b7921a6045b",
+      "ad5ccf0f10aa8f4b"
     ]
   },
   "crowd basket baller, fatty seed 21": {
@@ -1716,8 +1716,8 @@
       "broadcast": 11,
       "dispose": 12,
       "face": 114,
-      "hurt": 2,
-      "interact": 123,
+      "launch": 13,
+      "loseStamina": 2,
       "nudge": 6,
       "presentFrame": 844,
       "react": 30,
@@ -1725,25 +1725,25 @@
       "remove": 13,
       "requestImpact": 4,
       "requestSignal": 22,
-      "saveCurrentAction": 12,
       "script.cancel": 106,
       "script.tick": 931,
+      "setAsideAction": 12,
       "sound": 18,
-      "spawn": 13
+      "strike": 123
     },
     "blocks": [
-      "0683d7c6fd3b1ac2",
-      "8048cfb8d8a9b865",
-      "76877797aa321e99",
-      "1f1ba00d8afad64a",
-      "5196a8cd5ef742c8",
-      "0055b2dbc2715075",
-      "74a2bffdf2ad6393",
-      "8dc53c153341e200",
-      "4f05fca96a80fe6b",
-      "73b6dcabc2d52efd",
-      "a57de88ed1c1fa43",
-      "c0d1d9d5c73512a4"
+      "ad29dd45b9df2962",
+      "5bcdcf6664c8edbf",
+      "3837d153e2d103b0",
+      "d44b858ff244359d",
+      "253f93d0e52cf9a9",
+      "50fed4a6bba317a1",
+      "a6278e0b242cb533",
+      "d6e27b58c1c8aba7",
+      "6700ca6d0a9cd254",
+      "2426c9d1714b2bef",
+      "2a9d49c63d5f232d",
+      "099709f6b1108495"
     ]
   },
   "crowd fatty, gorilla seed 3": {
@@ -1756,8 +1756,8 @@
       "broadcast": 7,
       "dispose": 17,
       "face": 91,
-      "hurt": 4,
-      "interact": 85,
+      "launch": 18,
+      "loseStamina": 4,
       "nudge": 10,
       "presentFrame": 661,
       "react": 50,
@@ -1765,25 +1765,25 @@
       "remove": 19,
       "requestImpact": 6,
       "requestSignal": 14,
-      "saveCurrentAction": 3,
       "script.cancel": 89,
       "script.tick": 722,
+      "setAsideAction": 3,
       "sound": 17,
-      "spawn": 18
+      "strike": 85
     },
     "blocks": [
-      "4a2688e98381618b",
-      "81fb0a1e9e34af1f",
-      "bbcd93b6b694ba35",
-      "6b8497243c033e75",
-      "c390cb7b2bb0355a",
-      "4b9a8892ed866f4b",
-      "719173303dbe864e",
-      "519e560c345ff9d5",
-      "a0e2df9963a4224d",
-      "dbe53faf0c765933",
-      "9cba98de4048f2b7",
-      "3c7bb474ad91d0a4"
+      "0dfc9e5411bebd47",
+      "c140df657a18bf04",
+      "a57bd15928b7b8f2",
+      "01271e3f775e0bcf",
+      "b5b80cb301292c93",
+      "7e1886c2402a6c70",
+      "20d1c4a61f389e1f",
+      "51f3d798218154c0",
+      "f241879033d262e7",
+      "73f667482967e993",
+      "74245b5ace0ff755",
+      "9ebe6a5edf1fae6e"
     ]
   },
   "crowd fatty, gorilla seed 8": {
@@ -1796,8 +1796,8 @@
       "broadcast": 1,
       "dispose": 19,
       "face": 83,
-      "hurt": 4,
-      "interact": 86,
+      "launch": 20,
+      "loseStamina": 4,
       "nudge": 5,
       "presentFrame": 600,
       "react": 47,
@@ -1805,25 +1805,25 @@
       "remove": 20,
       "requestImpact": 4,
       "requestSignal": 2,
-      "saveCurrentAction": 1,
       "script.cancel": 88,
       "script.tick": 662,
+      "setAsideAction": 1,
       "sound": 6,
-      "spawn": 20
+      "strike": 86
     },
     "blocks": [
-      "8572620d0dcb7c8d",
-      "58b1305442c2d1b6",
-      "202be5d23baa34f7",
-      "8f8023d4bd46940f",
-      "35545da68c26cf81",
-      "c1f08a56cff0e09b",
-      "74ed3084d959eb64",
-      "62897e4fb754ca35",
-      "30536f25a059557c",
-      "e1ec829225d0e943",
-      "3e156834163f5adb",
-      "4790e83e6941c501"
+      "b61c3dbf2d0ed05b",
+      "fd42ea4f4809e7ee",
+      "bafb8b6dabb646dd",
+      "0e0c26d065ea058e",
+      "748a352e1ea2a100",
+      "c4df2fc4939332d8",
+      "0cb8eef6b7fd725f",
+      "b7664a8cd2de8234",
+      "7322ce2573680f0d",
+      "a1e66dc844b1365c",
+      "1af00b6fa631dd03",
+      "4ced7e16e38d9cc0"
     ]
   },
   "crowd fatty, gorilla seed 21": {
@@ -1835,33 +1835,33 @@
       "broadcast": 3,
       "dispose": 17,
       "face": 83,
-      "hurt": 2,
-      "interact": 82,
+      "launch": 18,
+      "loseStamina": 2,
       "presentFrame": 653,
       "react": 48,
       "refresh": 43,
       "remove": 19,
       "requestImpact": 4,
       "requestSignal": 6,
-      "saveCurrentAction": 2,
       "script.cancel": 82,
       "script.tick": 715,
+      "setAsideAction": 2,
       "sound": 11,
-      "spawn": 18
+      "strike": 82
     },
     "blocks": [
-      "a001a005669f4d09",
-      "beae6b841fdb72e9",
-      "b6acad17d6383ddf",
-      "88d77fe7f5c34be0",
-      "045244c68c23a5bd",
-      "cb58440561cf3ed1",
-      "262fe1c54311b644",
-      "09adf2ca4a400fb4",
-      "cde9020ddd85d9d6",
-      "6147e71afeec0e97",
-      "156dfa373f12eea7",
-      "18eda4e271680627"
+      "90c3bc145c7d3cfa",
+      "67d445ce79a2817f",
+      "7efde5b9f69f7181",
+      "b5f3099d3a04a98b",
+      "c9904efe74630c3b",
+      "25ce58a15716d3bb",
+      "5f6e38447e140d4c",
+      "f0606d12fa3b407b",
+      "af83b3cbb82237a2",
+      "3d59f97a5d58e327",
+      "978103dfbdbbe81c",
+      "dad8cffceae66bf7"
     ]
   },
   "crowd granny, karate guy seed 3": {
@@ -1873,8 +1873,8 @@
       "broadcast": 8,
       "dispose": 35,
       "face": 112,
-      "hurt": 6,
-      "interact": 146,
+      "launch": 36,
+      "loseStamina": 6,
       "nudge": 3,
       "presentFrame": 759,
       "react": 46,
@@ -1885,21 +1885,21 @@
       "script.cancel": 108,
       "script.tick": 852,
       "sound": 24,
-      "spawn": 36
+      "strike": 146
     },
     "blocks": [
-      "3345e7910315efd8",
-      "5c55189d8585733d",
-      "1fe3ae4a17047b4c",
-      "422986cb6ce35dd6",
-      "1e3ddd2bd3486b2b",
-      "937380b24b06ea07",
-      "8095533f8a153653",
-      "51b90a69e70d21d6",
-      "ea9fe73c9ec270f4",
-      "9dbbe9d4f8c9133b",
-      "68cf432c2ef12109",
-      "e9cba9113a51898d"
+      "ee7a6c039595a652",
+      "fb2c165afe0be18b",
+      "4286e41effc09a6d",
+      "ed222a1af385ea89",
+      "b28b24afe8c9bb45",
+      "63938e52ccf78187",
+      "72718fe06744f0f3",
+      "b1fe3684f9f315b8",
+      "6ddea96380b2bd3a",
+      "046d7e2abc33bcd0",
+      "53ca3658e8cf0b8b",
+      "453d677e7a0939d3"
     ]
   },
   "crowd granny, karate guy seed 8": {
@@ -1910,36 +1910,36 @@
       "beforeFrame": 771,
       "beginBehavior": 90,
       "broadcast": 2,
+      "changeSize": 1,
       "dispose": 39,
       "face": 128,
-      "hurt": 6,
-      "interact": 171,
+      "launch": 42,
+      "loseStamina": 6,
       "nudge": 7,
       "presentFrame": 737,
       "react": 48,
       "refresh": 41,
       "remove": 42,
-      "replaceAsset": 1,
       "requestImpact": 9,
       "requestSignal": 5,
       "script.cancel": 100,
       "script.tick": 820,
-      "sound": 22,
-      "spawn": 42
+      "sound": 20,
+      "strike": 171
     },
     "blocks": [
-      "3fcbdd48e9f7f08d",
-      "6c58b6306b4e4d85",
-      "273c88fe2baa3e6c",
-      "581141b2d6576011",
-      "f4f04526d4df3f87",
-      "cd1beb1bf67730d0",
-      "5a31df3e4811d185",
-      "15841eec16e0454f",
-      "145b00bc77aa56c8",
-      "a84d60fed510566e",
-      "cc1312120cf2ba37",
-      "3ce3848a80825b74"
+      "609364e8fde33a58",
+      "6d1ba9d23ed06a38",
+      "66810c5a27b7d9ea",
+      "8093ff4c53ba539c",
+      "76302cc405c56c4b",
+      "650a422146bb9dc1",
+      "034aa20a1be3e485",
+      "0d2147115dfa2a34",
+      "576fe7c548e42d67",
+      "8c28ed93f1dece9a",
+      "373746031eafe637",
+      "eb98519675aaf140"
     ]
   },
   "crowd granny, karate guy seed 21": {
@@ -1952,8 +1952,8 @@
       "broadcast": 8,
       "dispose": 40,
       "face": 145,
-      "hurt": 6,
-      "interact": 176,
+      "launch": 45,
+      "loseStamina": 6,
       "nudge": 11,
       "presentFrame": 823,
       "react": 49,
@@ -1963,22 +1963,22 @@
       "requestSignal": 16,
       "script.cancel": 115,
       "script.tick": 920,
-      "sound": 43,
-      "spawn": 45
+      "sound": 41,
+      "strike": 176
     },
     "blocks": [
-      "94af4d654c653734",
-      "f07e255ff4e3e514",
-      "aa667036ecd2d1be",
-      "00d8fa3004410afd",
-      "66ea1190d9ba9c76",
-      "d1407122a93bc10b",
-      "48de0fb500fd172b",
-      "63a793e6e0f03f75",
-      "102cb9009760b2d5",
-      "1d0b6fb5d4a6df0c",
-      "c99728a98bfa61c3",
-      "9b7001a0dd1107a0"
+      "c539a9726ef6e166",
+      "39886fee1854587a",
+      "3be9ef0fd0b22ccd",
+      "1ca9be8e43001b6e",
+      "4c45b7ddae477361",
+      "3a334da350f8a7de",
+      "0127116e74b19049",
+      "9dbcfdaec5344de0",
+      "e3ae4e39411435a1",
+      "360ee4a8b161dab7",
+      "7f62d24f29795697",
+      "9ba44daf5bb5fa0e"
     ]
   },
   "crowd grannies seed 3": {
@@ -1989,36 +1989,36 @@
       "beforeFrame": 886,
       "beginBehavior": 124,
       "broadcast": 21,
+      "changeSize": 2,
       "dispose": 9,
       "face": 84,
-      "hurt": 6,
-      "interact": 64,
+      "launch": 12,
+      "loseStamina": 6,
       "nudge": 32,
       "presentFrame": 882,
       "react": 6,
       "refresh": 107,
       "remove": 11,
-      "replaceAsset": 2,
       "requestImpact": 7,
       "requestSignal": 39,
       "script.cancel": 127,
       "script.tick": 1000,
-      "sound": 75,
-      "spawn": 12
+      "sound": 71,
+      "strike": 64
     },
     "blocks": [
-      "73e3e801226a5b3a",
-      "636adfbe8966536b",
-      "39bc6dc07ab0cbdb",
-      "831121d36a6adf1a",
-      "aa725e8c1f612e8d",
-      "9f4bc3b0f38c917c",
-      "ed5e9657b78e502c",
-      "dc84924d9b0adba7",
-      "2052387657e346fc",
-      "082cd878822f75ae",
-      "e074606588794ac8",
-      "d00e4747069a0a05"
+      "d7d930de89ca9b70",
+      "7a1cc83ce413e049",
+      "1e19aad96f619ec5",
+      "4f3b56435162f632",
+      "e2c06b87480f0173",
+      "92fa60ef2523d3a7",
+      "362e2cbfbc0d6663",
+      "977174324c4d04ec",
+      "012c093c2c713d70",
+      "7c31cfdb75d2114f",
+      "025c3cab0b577dbc",
+      "6e8759d9271ec332"
     ]
   },
   "crowd grannies seed 8": {
@@ -2029,36 +2029,36 @@
       "beforeFrame": 962,
       "beginBehavior": 150,
       "broadcast": 22,
+      "changeSize": 4,
       "dispose": 11,
       "face": 102,
-      "hurt": 5,
-      "interact": 60,
+      "launch": 15,
+      "loseStamina": 5,
       "nudge": 32,
       "presentFrame": 959,
       "react": 7,
       "refresh": 127,
       "remove": 13,
-      "replaceAsset": 4,
       "requestImpact": 10,
       "requestSignal": 45,
       "script.cancel": 152,
       "script.tick": 1099,
-      "sound": 73,
-      "spawn": 15
+      "sound": 67,
+      "strike": 60
     },
     "blocks": [
-      "732d5adcf44676a3",
-      "25f4bc3a93ed9bb7",
-      "679e0dbbe590b605",
-      "fbb721b4482be475",
-      "e9c479364363d552",
-      "fe2af9464ee70edf",
-      "30520428b11c2539",
-      "cc2e250a2414b4e2",
-      "e6b80e77ba1bb6ee",
-      "7ed455b39a5b864d",
-      "afae8a3264ac504d",
-      "f1c26210229d7258"
+      "bf06bdbb14ddeb8d",
+      "05535d8ae639757f",
+      "25fc13cb7b817781",
+      "1dcdd3277d691dbf",
+      "28596618be35bc08",
+      "7866b03ee2919155",
+      "e2ed7035dd6a1c84",
+      "28ea115f8146daf1",
+      "7cd6cc0a0653154f",
+      "cd9da454b8edeb9f",
+      "a667765fdef17b5a",
+      "1a652b399459e61e"
     ]
   },
   "crowd grannies seed 21": {
@@ -2071,8 +2071,8 @@
       "broadcast": 21,
       "dispose": 5,
       "face": 55,
-      "hurt": 6,
-      "interact": 40,
+      "launch": 6,
+      "loseStamina": 6,
       "nudge": 32,
       "presentFrame": 622,
       "react": 3,
@@ -2082,22 +2082,22 @@
       "requestSignal": 20,
       "script.cancel": 111,
       "script.tick": 728,
-      "sound": 52,
-      "spawn": 6
+      "sound": 49,
+      "strike": 40
     },
     "blocks": [
-      "121fae247a926410",
-      "1ce2367be0e122a7",
-      "39f021c113cd3a14",
-      "d13e40b0072bc117",
-      "5cc649ce869e5d22",
-      "e9f72996eae27ba3",
-      "50f0eabfeaffc15b",
-      "66208e19c7aac151",
-      "653c7c528b88c77d",
-      "f736b67cad992586",
-      "8bf8d7a64c33dd04",
-      "d34f8f037382c323"
+      "8eb8c5c016bb755c",
+      "c1e0dc50942ed17f",
+      "01e447771c935f26",
+      "299c025f4b9ea51e",
+      "fbd1abcfccf8700e",
+      "c3ab1dd69141688a",
+      "2fd6d4a0d1b4e391",
+      "cc6afaf15c28b085",
+      "3f27769ca0e1f5df",
+      "3350100e199b5d37",
+      "ad04dc192dcf66af",
+      "5d4a8788deb8ec20"
     ]
   },
   "crowd bulldog, gorilla seed 3": {
@@ -2110,8 +2110,8 @@
       "broadcast": 7,
       "dispose": 17,
       "face": 92,
-      "hurt": 5,
-      "interact": 113,
+      "launch": 18,
+      "loseStamina": 5,
       "nudge": 10,
       "presentFrame": 760,
       "react": 126,
@@ -2120,26 +2120,26 @@
       "requestImpact": 6,
       "requestSignal": 14,
       "resume": 70,
-      "saveCurrentAction": 73,
       "script.cancel": 149,
       "script.tick": 886,
+      "setAsideAction": 73,
       "sound": 33,
-      "spawn": 18,
-      "stopReaction": 8
+      "stopReaction": 8,
+      "strike": 113
     },
     "blocks": [
-      "ba4367d43e95947c",
-      "ea7b2b1f1a8a3c63",
-      "2c5aa8b844067849",
-      "8016cfa1da2dcbe5",
-      "8ea3f6d05f2d2fa1",
-      "d738c0e4dedc249e",
-      "5498817ef9f653ee",
-      "100a70f600edd8f2",
-      "4925d0e8bd4ca82d",
-      "b97a346691447083",
-      "eefc35c2f072007d",
-      "52bc4f8c82654d41"
+      "269b545a4b15e5ed",
+      "df28ab923659df50",
+      "005ae9586c25d75c",
+      "184447f0db14e951",
+      "188e417677e0e0eb",
+      "457e8a28fc56c03d",
+      "a80705083f4f68bc",
+      "f3a58053af6077e4",
+      "2e80b3396fd1055f",
+      "94a196c77b3466b9",
+      "607575d5d84f8673",
+      "fd9789f3eb0d87e8"
     ]
   },
   "crowd bulldog, gorilla seed 8": {
@@ -2152,8 +2152,8 @@
       "broadcast": 3,
       "dispose": 19,
       "face": 89,
-      "hurt": 5,
-      "interact": 141,
+      "launch": 20,
+      "loseStamina": 5,
       "nudge": 7,
       "presentFrame": 736,
       "react": 154,
@@ -2162,26 +2162,26 @@
       "requestImpact": 5,
       "requestSignal": 6,
       "resume": 97,
-      "saveCurrentAction": 98,
       "script.cancel": 187,
       "script.tick": 898,
+      "setAsideAction": 98,
       "sound": 16,
-      "spawn": 20,
-      "stopReaction": 12
+      "stopReaction": 12,
+      "strike": 141
     },
     "blocks": [
-      "7a96cfbee7cab118",
-      "dfd13e59a5c5506d",
-      "fa9435c9a3207bfd",
-      "617fc1d3e88a893e",
-      "274e5550965358e1",
-      "95b1dbeab3994e60",
-      "486a688b3009a1e8",
-      "fb26f08dc42f3cd4",
-      "40cc5d87088b69dc",
-      "0a52fab7fdde844e",
-      "8c5270ad8c4d5679",
-      "98bdf9030f12cdfb"
+      "fe71de16e4433de9",
+      "32f0af57edb02c7a",
+      "d304f82296a81f13",
+      "f6cbac5181d775aa",
+      "014c9dc54c4281fe",
+      "36cfe50a57c62730",
+      "fc1d4effbebbc968",
+      "dd564de3d74baaf5",
+      "241d628142c2c0e6",
+      "9885a792149d7ca0",
+      "d84353c73b4b360c",
+      "a6968768bc305996"
     ]
   },
   "crowd bulldog, gorilla seed 21": {
@@ -2194,8 +2194,8 @@
       "broadcast": 22,
       "dispose": 17,
       "face": 78,
-      "hurt": 3,
-      "interact": 89,
+      "launch": 19,
+      "loseStamina": 3,
       "nudge": 20,
       "presentFrame": 784,
       "react": 74,
@@ -2204,26 +2204,26 @@
       "requestImpact": 4,
       "requestSignal": 37,
       "resume": 32,
-      "saveCurrentAction": 32,
       "script.cancel": 159,
       "script.tick": 933,
+      "setAsideAction": 32,
       "sound": 39,
-      "spawn": 19,
-      "stopReaction": 32
+      "stopReaction": 32,
+      "strike": 89
     },
     "blocks": [
-      "b0af487adcd74c16",
-      "1c8bc3f40490dedd",
-      "ce01e5947d1711a1",
-      "0fd92c9844a1f989",
-      "79411cfbc7aa6473",
-      "1add4968723424dd",
-      "dd3673ff7deb85d1",
-      "923e2bf682d92f25",
-      "ee2cde987bf40884",
-      "fbd5df237f81fb09",
-      "0f4d1cb24dc8b811",
-      "a013fa98abbc7ffc"
+      "0ae4af5df298e18e",
+      "2c78fae93e9fd0cc",
+      "c0f3d0f1fd6fff91",
+      "d340ef9b90a48405",
+      "797774a6e773975f",
+      "6338886728b59131",
+      "900be0896a3c7ba0",
+      "b5b92520667a494b",
+      "54d7fba9cb1d9a53",
+      "324266d83d8e72e1",
+      "9ddbeb457d9d04e0",
+      "960916f8b011df6b"
     ]
   },
   "crowd bulldog, motorcyclist, scalper seed 3": {
@@ -2236,8 +2236,8 @@
       "broadcast": 18,
       "dispose": 1,
       "face": 49,
-      "hurt": 3,
-      "interact": 25,
+      "launch": 3,
+      "loseStamina": 3,
       "nudge": 16,
       "presentFrame": 567,
       "react": 15,
@@ -2246,26 +2246,26 @@
       "requestImpact": 2,
       "requestSignal": 12,
       "resume": 8,
-      "saveCurrentAction": 10,
       "script.cancel": 99,
       "script.tick": 663,
+      "setAsideAction": 10,
       "sound": 36,
-      "spawn": 3,
-      "stopReaction": 33
+      "stopReaction": 33,
+      "strike": 25
     },
     "blocks": [
-      "0a2b3d01aa8f96d0",
-      "4b775039df448094",
-      "e94581570539e3d1",
-      "db2ca85df3e7c478",
-      "67745a91d120e06d",
-      "f306463e9efd81f2",
-      "202b8935c2a5fee1",
-      "d94cf6f206547fb3",
-      "24d5437c492aad5d",
-      "fb87c9edde128713",
-      "56821547502221e2",
-      "b90d356be3fc799c"
+      "e845ed9d0021447e",
+      "955dc4c976f1a679",
+      "6d25ea4f6cff4217",
+      "5d93bd88c414a36a",
+      "8776779f8125d1cb",
+      "17f0af07b660677b",
+      "ed3ff1f7a3fa41f2",
+      "b1c135efbeb50998",
+      "abebb186f02eb0e9",
+      "3da51f783c946bbd",
+      "95db28385be5737f",
+      "78c84b4592c853c3"
     ]
   },
   "crowd bulldog, motorcyclist, scalper seed 8": {
@@ -2277,8 +2277,8 @@
       "beginBehavior": 74,
       "broadcast": 10,
       "face": 82,
-      "hurt": 4,
-      "interact": 80,
+      "launch": 2,
+      "loseStamina": 4,
       "nudge": 5,
       "presentFrame": 690,
       "react": 96,
@@ -2287,26 +2287,26 @@
       "requestImpact": 5,
       "requestSignal": 10,
       "resume": 67,
-      "saveCurrentAction": 71,
       "script.cancel": 155,
       "script.tick": 827,
+      "setAsideAction": 71,
       "sound": 32,
-      "spawn": 2,
-      "stopReaction": 8
+      "stopReaction": 8,
+      "strike": 80
     },
     "blocks": [
-      "58332e636c284aff",
-      "79aa8d4af1ed0e23",
-      "6e2bdf5cafaca343",
-      "fd10ccc87da0df9a",
-      "ffe847c97ce3d1bf",
-      "9f4ab77979db03aa",
-      "fb5d922c05d6fa16",
-      "277f938c7bc04544",
-      "69ab429fafc5c767",
-      "31695757f0ddcce5",
-      "6057186d5c5065ff",
-      "33b03aaa7379a58a"
+      "db57017c5ce4cbad",
+      "847d8f3762907255",
+      "d09f8a51b377f461",
+      "e11cb76f4f6e0b42",
+      "bb98ead6a829c30d",
+      "7b7ed126f8e4d971",
+      "76c0fc4d3f12e870",
+      "8934e9d35bdf4a2f",
+      "3005edbe982f2ccc",
+      "133b06df3e0d70fc",
+      "9ecef2f1f1110241",
+      "804a68dea9c21772"
     ]
   },
   "crowd bulldog, motorcyclist, scalper seed 21": {
@@ -2317,8 +2317,8 @@
       "beginBehavior": 44,
       "broadcast": 9,
       "face": 99,
-      "hurt": 3,
-      "interact": 48,
+      "launch": 2,
+      "loseStamina": 3,
       "nudge": 4,
       "presentFrame": 607,
       "react": 56,
@@ -2327,26 +2327,26 @@
       "requestImpact": 3,
       "requestSignal": 10,
       "resume": 37,
-      "saveCurrentAction": 41,
       "script.cancel": 89,
       "script.tick": 686,
+      "setAsideAction": 41,
       "sound": 24,
-      "spawn": 2,
-      "stopReaction": 4
+      "stopReaction": 4,
+      "strike": 48
     },
     "blocks": [
-      "042d521484e72d49",
-      "72c6d69e6dc15891",
-      "28c5473b26769319",
-      "2fbaa5a6661aa10c",
-      "9d42911674d09fce",
-      "25d974b208e3ae76",
-      "940b7f658000b36f",
-      "ce7362309c120a15",
-      "9e9980a2e33d42f5",
-      "006be3e1aab45973",
-      "b05b1bbe7917d532",
-      "2710b396c4dc68d3"
+      "1f2b0231cb33c2d0",
+      "a9d7ee73fbab3269",
+      "927f4dc618d9378e",
+      "1dce6b6a8b5bb85b",
+      "17e8f940b422e18e",
+      "2599e69329cce810",
+      "e112aa2b08f122df",
+      "45f2250075f0b667",
+      "9b2c17edc3a64948",
+      "cd76ab96118cf222",
+      "df0452a0d09c21d6",
+      "12005f1fd5fc730f"
     ]
   },
   "crowd gorilla, motorcyclist, scalper seed 3": {
@@ -2358,8 +2358,8 @@
       "broadcast": 12,
       "dispose": 15,
       "face": 56,
-      "hurt": 3,
-      "interact": 38,
+      "launch": 18,
+      "loseStamina": 3,
       "nudge": 10,
       "presentFrame": 565,
       "react": 36,
@@ -2367,25 +2367,25 @@
       "remove": 18,
       "requestImpact": 3,
       "requestSignal": 15,
-      "saveCurrentAction": 1,
       "script.cancel": 78,
       "script.tick": 635,
+      "setAsideAction": 1,
       "sound": 21,
-      "spawn": 18
+      "strike": 38
     },
     "blocks": [
-      "91947b3425eb17ea",
-      "c6af5d4189bb7b9c",
-      "50160a3249c7642f",
-      "16ce92ddc742ccc4",
-      "c3da83417ea190a0",
-      "5d68b97bb0b1f605",
-      "39320fa52226f7cc",
-      "163e404cdcedb28a",
-      "59425bac6323c4df",
-      "2b390edebf895032",
-      "f2059b6a539b8b76",
-      "1cc6a0f209705e65"
+      "79c06f59221de143",
+      "4d6f74f3a5e640ac",
+      "fcde13f1b159ffbd",
+      "fbd98da5c4882f81",
+      "f9ae2b482067c9a7",
+      "07bac4c82f5758a3",
+      "7454c81094805cf7",
+      "ea45b8153cb3c006",
+      "f996dab7cd4ff2f4",
+      "f31aee93f3786b0f",
+      "b9ffc817e869c68a",
+      "8e7a9b293c19b006"
     ]
   },
   "crowd gorilla, motorcyclist, scalper seed 8": {
@@ -2398,8 +2398,8 @@
       "broadcast": 13,
       "dispose": 13,
       "face": 64,
-      "hurt": 4,
-      "interact": 39,
+      "launch": 17,
+      "loseStamina": 4,
       "nudge": 9,
       "presentFrame": 572,
       "react": 36,
@@ -2410,21 +2410,21 @@
       "script.cancel": 98,
       "script.tick": 654,
       "sound": 27,
-      "spawn": 17
+      "strike": 39
     },
     "blocks": [
-      "196ad77b7b5f4bee",
-      "f679ffd8da0f605d",
-      "ef11f9bfa7244d2c",
-      "4c6d6afdba222300",
-      "a1bacebfba4f1d1f",
-      "d0caf5c901c07575",
-      "8ea605888efd90f9",
-      "1ffdfce1acd0f2c1",
-      "a0cdb7128e8ba253",
-      "e26c6c14eab6e4ef",
-      "de1594f64a761572",
-      "68eafafa752e61f7"
+      "38622e52fb5b036a",
+      "52c9a10acf858ef3",
+      "78af6a4f97ccef62",
+      "e2bdcbd4b363275c",
+      "bb80b1454ef1b08e",
+      "87777dbe998d2959",
+      "0fc6b74e55af91d7",
+      "8bf422826fa602f4",
+      "d61796a583965240",
+      "a507cb3509deffc0",
+      "e731934c7d3f93d8",
+      "1053a18b7bee9bdf"
     ]
   },
   "crowd gorilla, motorcyclist, scalper seed 21": {
@@ -2436,8 +2436,8 @@
       "broadcast": 8,
       "dispose": 15,
       "face": 61,
-      "hurt": 3,
-      "interact": 35,
+      "launch": 18,
+      "loseStamina": 3,
       "nudge": 4,
       "presentFrame": 509,
       "react": 39,
@@ -2445,25 +2445,25 @@
       "remove": 17,
       "requestImpact": 2,
       "requestSignal": 9,
-      "saveCurrentAction": 1,
       "script.cancel": 57,
       "script.tick": 557,
+      "setAsideAction": 1,
       "sound": 16,
-      "spawn": 18
+      "strike": 35
     },
     "blocks": [
-      "2860ffca27b2a557",
-      "b9c410848e19289c",
-      "f365b3524bf76268",
-      "4fb15c5bfcb880bb",
-      "6f8c7ae8cb0225d7",
-      "dfad2704eb46174d",
-      "15bc8daa5bdde423",
-      "dca06c0a3dfc9cf6",
-      "9493c3efe4ccb6a3",
-      "0ef626f2c33ee3cc",
-      "f60df4b77a9968d2",
-      "185f44866a023a27"
+      "c725947e5641e977",
+      "9cbfca862c57bd04",
+      "fb66b53314f4d752",
+      "f2c6b57c0dbf61ab",
+      "b02bf42fae8e7763",
+      "23b71e3120b119b7",
+      "195c23198f67cbc7",
+      "4ffd7e6515fec93f",
+      "9f1625e0b1a007d9",
+      "b6d7e51fe99b6f5d",
+      "1b5b57eacc016436",
+      "2e2e6bdb3cc850e1"
     ]
   },
   "crowd granny, motorcyclist, scalper seed 3": {
@@ -2474,37 +2474,37 @@
       "beforeFrame": 591,
       "beginBehavior": 93,
       "broadcast": 18,
+      "changeSize": 2,
       "dispose": 2,
       "face": 35,
-      "hurt": 3,
-      "interact": 16,
+      "launch": 4,
+      "loseStamina": 3,
       "nudge": 20,
       "presentFrame": 589,
       "react": 3,
       "refresh": 87,
       "remove": 5,
-      "replaceAsset": 2,
       "requestImpact": 2,
       "requestSignal": 13,
-      "saveCurrentAction": 1,
       "script.cancel": 93,
       "script.tick": 681,
+      "setAsideAction": 1,
       "sound": 35,
-      "spawn": 4
+      "strike": 16
     },
     "blocks": [
-      "ae45006d1531686a",
-      "c849de94d7def0ba",
-      "37a97092ecf48cec",
-      "b3f6c2156c65b00f",
-      "3bdbe8fb03fdeb6f",
-      "2fdee0d8ad6cce61",
-      "dc668fdfb5ecb656",
-      "68ea6a914a2f893f",
-      "fcfff7048d1941b1",
-      "34b57d2427964b47",
-      "fd3cbd68a944ae59",
-      "f0787c5cafa144b5"
+      "a46fdee17c90d5f7",
+      "d47a7ac246da39cf",
+      "c3b9aa8f00bab90c",
+      "171be861d7d89f17",
+      "88fe323648d21dd3",
+      "34415b0a6c11b0b0",
+      "c745469e1111a9d2",
+      "0cd692410458ae59",
+      "0486554b859ef126",
+      "7517f3b933222789",
+      "21c9a2640d2c7cf6",
+      "60892c241724cb64"
     ]
   },
   "crowd granny, motorcyclist, scalper seed 8": {
@@ -2517,8 +2517,8 @@
       "broadcast": 23,
       "dispose": 1,
       "face": 36,
-      "hurt": 2,
-      "interact": 21,
+      "launch": 3,
+      "loseStamina": 2,
       "nudge": 24,
       "presentFrame": 546,
       "react": 4,
@@ -2529,21 +2529,21 @@
       "script.cancel": 106,
       "script.tick": 649,
       "sound": 37,
-      "spawn": 3
+      "strike": 21
     },
     "blocks": [
-      "7b3b28deaef73548",
-      "f086e85c0a9801e5",
-      "062465e163a1623d",
-      "0ea8aa5221caf58b",
-      "d2f4f0ce9f050d63",
-      "19666f62282f88d4",
-      "0c2bc7d5de7174be",
-      "71f3517cfbf61daa",
-      "0ff94471c0c85ff0",
-      "e020afe469fff8fc",
-      "279000787e4ddc8e",
-      "a7290fae4230b2bc"
+      "4e75ce54bb786e05",
+      "80e1ff0502f1b40d",
+      "0a804cad35ee7f4e",
+      "775bc3f14d6bb1ab",
+      "f238dde30562e081",
+      "49b48b8296047430",
+      "e83c2ebc90aeda5e",
+      "a593327650f49174",
+      "d2e8edfb520be9d2",
+      "dd4ecf7c92bfe416",
+      "ef058a9c877ab2ad",
+      "f8742ef0550a02b2"
     ]
   },
   "crowd granny, motorcyclist, scalper seed 21": {
@@ -2556,8 +2556,8 @@
       "broadcast": 19,
       "dispose": 3,
       "face": 66,
-      "hurt": 4,
-      "interact": 19,
+      "launch": 5,
+      "loseStamina": 4,
       "nudge": 22,
       "presentFrame": 661,
       "react": 4,
@@ -2565,25 +2565,25 @@
       "remove": 6,
       "requestImpact": 4,
       "requestSignal": 20,
-      "saveCurrentAction": 1,
       "script.cancel": 103,
       "script.tick": 761,
-      "sound": 36,
-      "spawn": 5
+      "setAsideAction": 1,
+      "sound": 35,
+      "strike": 19
     },
     "blocks": [
-      "fd4784609f38e9b8",
-      "85fc5f3695a1ce37",
-      "e248b9751a5399b7",
-      "1228790d2a0d8637",
-      "993d2881fcbb54a3",
-      "3e4aca308281e50f",
-      "dded272d3c6e8229",
-      "224e3eedd88b63f1",
-      "9dc5747b248b8cc1",
-      "4f7a44c628e4b512",
-      "b92c170d92af9ff6",
-      "1e9aa2432511a04c"
+      "3bd62ad077c74993",
+      "66d339b43bef8033",
+      "b438496c9ebdced8",
+      "f6a3d984740f205b",
+      "01d3ac3acf0ccded",
+      "f789946d382418c8",
+      "445d7844b1857b96",
+      "e432dfb4c7be462a",
+      "58ffe2eef035321c",
+      "02de445032b5e52c",
+      "bdf826d958a6e440",
+      "102486a0a36370f6"
     ]
   },
   "timeout cast 0 seed 3": {
@@ -2595,8 +2595,8 @@
       "beginBehavior": 57,
       "broadcast": 12,
       "face": 52,
-      "hurt": 2,
-      "interact": 16,
+      "launch": 1,
+      "loseStamina": 2,
       "nudge": 16,
       "presentFrame": 365,
       "react": 13,
@@ -2605,21 +2605,21 @@
       "requestImpact": 2,
       "requestSignal": 14,
       "resume": 11,
-      "saveCurrentAction": 12,
       "script.cancel": 68,
       "script.tick": 429,
+      "setAsideAction": 12,
       "sound": 24,
-      "spawn": 1,
-      "stopReaction": 55
+      "stopReaction": 55,
+      "strike": 16
     },
     "blocks": [
-      "eaeb88dc78f448cf",
-      "3d07154bf4368624",
-      "36c306053540f935",
-      "5a1265c555721c13",
-      "eee7d8a478ad457e",
-      "b92e9c1a13be6699",
-      "0905b021cf7b438c"
+      "8fe5d791a266ff0e",
+      "b37c8d606ed5381f",
+      "404b408687e115a1",
+      "58f2a4dea1c23cb0",
+      "a17121eb1e1326fa",
+      "5cc2e4cfd0984a01",
+      "8e11171b51ec7e5b"
     ]
   },
   "death cast 0 seed 3": {
@@ -2631,8 +2631,7 @@
       "beginBehavior": 51,
       "broadcast": 12,
       "face": 13,
-      "hurt": 1,
-      "interact": 16,
+      "loseStamina": 1,
       "nudge": 14,
       "presentFrame": 249,
       "react": 12,
@@ -2641,20 +2640,21 @@
       "requestImpact": 1,
       "requestSignal": 6,
       "resume": 8,
-      "saveCurrentAction": 9,
       "script.cancel": 60,
       "script.tick": 307,
+      "setAsideAction": 9,
       "sound": 23,
-      "stopReaction": 1
+      "stopReaction": 1,
+      "strike": 16
     },
     "blocks": [
-      "10994c70c158c421",
-      "9487457b1a99e9ba",
-      "37956e3cc604c3ba",
-      "f4492e3ed3380ecc",
-      "9a624d38636030a4",
-      "fab04d278c179ca5",
-      "af1a12bd5a94a629"
+      "907bc1370ec173a4",
+      "6b3bfec34b54e03b",
+      "47c682d774f8c15d",
+      "9206225ff6fb9976",
+      "9477f7af09772039",
+      "d79a4b66658c0ce9",
+      "563a7ceac4a117db"
     ]
   },
   "timeout cast 0 seed 8": {
@@ -2666,8 +2666,8 @@
       "beginBehavior": 65,
       "broadcast": 11,
       "face": 46,
-      "hurt": 2,
-      "interact": 19,
+      "launch": 1,
+      "loseStamina": 2,
       "nudge": 11,
       "presentFrame": 335,
       "react": 15,
@@ -2676,21 +2676,21 @@
       "requestImpact": 2,
       "requestSignal": 6,
       "resume": 8,
-      "saveCurrentAction": 9,
       "script.cancel": 76,
       "script.tick": 406,
+      "setAsideAction": 9,
       "sound": 26,
-      "spawn": 1,
-      "stopReaction": 47
+      "stopReaction": 47,
+      "strike": 19
     },
     "blocks": [
-      "51e9737599d30b37",
-      "01bd6e918a3a9264",
-      "884799e85f09b33f",
-      "2d4f067eee6975b3",
-      "9bbe27ae2e62a7b2",
-      "9374420a358714c2",
-      "f85c44ffe7f493e3"
+      "7d5bc2a63a10c76a",
+      "f80d4b8821487fcf",
+      "a33a61b21543661c",
+      "d1fddb5448372517",
+      "0d4153815115f568",
+      "aca60e42438d245b",
+      "7a41eaffa2c4e456"
     ]
   },
   "death cast 0 seed 8": {
@@ -2702,8 +2702,7 @@
       "beginBehavior": 60,
       "broadcast": 10,
       "face": 14,
-      "hurt": 1,
-      "interact": 18,
+      "loseStamina": 1,
       "nudge": 9,
       "presentFrame": 249,
       "react": 13,
@@ -2711,20 +2710,21 @@
       "remove": 2,
       "requestImpact": 1,
       "resume": 8,
-      "saveCurrentAction": 8,
       "script.cancel": 70,
       "script.tick": 316,
+      "setAsideAction": 8,
       "sound": 24,
-      "stopReaction": 1
+      "stopReaction": 1,
+      "strike": 18
     },
     "blocks": [
-      "343e6a417e5354bd",
-      "25b7ebcfe2b84ea9",
-      "c6246a952e2568dc",
-      "445f9caf2c8419fd",
-      "641f376780f412e2",
-      "ed7de32f5a629ee7",
-      "0e4eb1ab882f80c9"
+      "7eb4a28da645b7c3",
+      "e5b1ba99e7d741d1",
+      "23734636fc791871",
+      "b34edc8c5244863f",
+      "f2779f40bc96f540",
+      "c76fc4919293d731",
+      "dcbcf4d425a151d0"
     ]
   },
   "timeout cast 0 seed 21": {
@@ -2735,7 +2735,7 @@
       "beginBehavior": 52,
       "broadcast": 13,
       "face": 44,
-      "interact": 29,
+      "launch": 1,
       "nudge": 10,
       "presentFrame": 330,
       "react": 23,
@@ -2743,21 +2743,21 @@
       "remove": 3,
       "requestSignal": 11,
       "resume": 18,
-      "saveCurrentAction": 20,
       "script.cancel": 68,
       "script.tick": 398,
+      "setAsideAction": 20,
       "sound": 19,
-      "spawn": 1,
-      "stopReaction": 54
+      "stopReaction": 54,
+      "strike": 29
     },
     "blocks": [
-      "6b2c2c813ed21b9a",
-      "c9f9ded0fdf221b5",
-      "43b8454a0385dc63",
-      "5db48bfadc877ce4",
-      "847f9f91647d6fc1",
-      "57b30d15830bdff4",
-      "955ee9c5909d5f68"
+      "950d5d27cfa18c54",
+      "cc353deb61e1472e",
+      "82fef69558e71516",
+      "6213c2c680e5d3b9",
+      "1a69cd3df12d619c",
+      "d2e4aa9ad63fb9eb",
+      "32eae2aff7e2af37"
     ]
   },
   "death cast 0 seed 21": {
@@ -2768,7 +2768,7 @@
       "beginBehavior": 50,
       "broadcast": 13,
       "face": 15,
-      "interact": 21,
+      "launch": 1,
       "nudge": 10,
       "presentFrame": 239,
       "react": 14,
@@ -2776,21 +2776,21 @@
       "remove": 3,
       "requestSignal": 2,
       "resume": 8,
-      "saveCurrentAction": 8,
       "script.cancel": 60,
       "script.tick": 297,
+      "setAsideAction": 8,
       "sound": 17,
-      "spawn": 1,
-      "stopReaction": 1
+      "stopReaction": 1,
+      "strike": 21
     },
     "blocks": [
-      "6138708ecd6a5978",
-      "999b84b6fcbcd870",
-      "2fe6ba16424292c4",
-      "6fbe0947ef02dff6",
-      "3950c7c6b2794bc4",
-      "34c47e91d016e14b",
-      "44d5d746c58ef6f2"
+      "cacb3d6ac1c6f5b2",
+      "af6c66b1cb0cb071",
+      "ec845f355b4602af",
+      "5b90197dc17963d9",
+      "306197021d8f7f72",
+      "7019b1cf09ef45b8",
+      "b160f31fc079adfd"
     ]
   },
   "timeout cast 1 seed 3": {
@@ -2802,8 +2802,8 @@
       "broadcast": 13,
       "dispose": 7,
       "face": 25,
-      "hurt": 1,
-      "interact": 31,
+      "launch": 10,
+      "loseStamina": 1,
       "nudge": 10,
       "presentFrame": 309,
       "react": 12,
@@ -2811,21 +2811,21 @@
       "remove": 10,
       "requestImpact": 2,
       "requestSignal": 10,
-      "saveCurrentAction": 1,
       "script.cancel": 65,
       "script.tick": 372,
+      "setAsideAction": 1,
       "sound": 25,
-      "spawn": 10,
-      "stopReaction": 10
+      "stopReaction": 10,
+      "strike": 31
     },
     "blocks": [
-      "56b1e6f8b656dd6e",
-      "b47526efa17e1168",
-      "ad3bbcda8f160ce0",
-      "b1d62a4e96266121",
-      "93fe4c5b6fe90826",
-      "96c02416af42da0d",
-      "7cba7690d685060d"
+      "f409db909e911b1b",
+      "55c3311da5038d28",
+      "40228d169effc227",
+      "e97b45ce2a9fc996",
+      "6196cffd104d9393",
+      "0c8ef43c0e5c1d0b",
+      "5bc03a7339d022c5"
     ]
   },
   "death cast 1 seed 3": {
@@ -2837,8 +2837,8 @@
       "broadcast": 13,
       "dispose": 4,
       "face": 12,
-      "hurt": 1,
-      "interact": 19,
+      "launch": 7,
+      "loseStamina": 1,
       "nudge": 10,
       "presentFrame": 265,
       "react": 9,
@@ -2846,20 +2846,20 @@
       "remove": 7,
       "requestImpact": 2,
       "requestSignal": 4,
-      "saveCurrentAction": 1,
       "script.cancel": 63,
       "script.tick": 324,
+      "setAsideAction": 1,
       "sound": 25,
-      "spawn": 7
+      "strike": 19
     },
     "blocks": [
-      "3ad39e91ab018983",
-      "d25be4ff7bbf891a",
-      "1807a12d4057e1f4",
-      "cbcfd003e121314c",
-      "3ee54bba80a4e901",
-      "369b794a3cca02be",
-      "348232fb961d838f"
+      "61128146f2aba5d7",
+      "86e6fd74a2f85870",
+      "7ef22d9a4dd2d2d3",
+      "0be1891e32408934",
+      "a24dd9b4f92d603e",
+      "077bdc20ae45f42c",
+      "cd5173747c1e62fa"
     ]
   },
   "timeout cast 1 seed 8": {
@@ -2871,8 +2871,8 @@
       "broadcast": 10,
       "dispose": 7,
       "face": 25,
-      "hurt": 1,
-      "interact": 32,
+      "launch": 10,
+      "loseStamina": 1,
       "nudge": 6,
       "presentFrame": 302,
       "react": 12,
@@ -2883,17 +2883,17 @@
       "script.cancel": 68,
       "script.tick": 367,
       "sound": 25,
-      "spawn": 10,
-      "stopReaction": 10
+      "stopReaction": 10,
+      "strike": 32
     },
     "blocks": [
-      "efd1a834a38342e0",
-      "7caba08bc85923b7",
-      "86d8f0338d0194e8",
-      "aa4720e74a1a12e6",
-      "1c5a2b1c1cc60113",
-      "6f49e9316afe33a2",
-      "4a7a2085b7d6fb1b"
+      "e51af71dd25a51e1",
+      "1e9cf9c5be5b47f3",
+      "461598d9b8dbee31",
+      "a7bcd9e448197029",
+      "4dcdaf22880542cc",
+      "01b7bc74ec577e78",
+      "d6cd46ce9b97bdd6"
     ]
   },
   "death cast 1 seed 8": {
@@ -2905,8 +2905,8 @@
       "broadcast": 10,
       "dispose": 4,
       "face": 12,
-      "hurt": 1,
-      "interact": 20,
+      "launch": 7,
+      "loseStamina": 1,
       "nudge": 6,
       "presentFrame": 258,
       "react": 9,
@@ -2916,16 +2916,16 @@
       "script.cancel": 65,
       "script.tick": 319,
       "sound": 25,
-      "spawn": 7
+      "strike": 20
     },
     "blocks": [
-      "27cdbc8ac48b271e",
-      "369db3354f8dca2b",
-      "ca034c9c31edb161",
-      "70ea28dc92c9fb60",
-      "21b4e6da2c961693",
-      "e01331130a8dd1ff",
-      "e527f68093e91556"
+      "69b55369fa46f393",
+      "4de3587ff19ee833",
+      "36e2294c311210e7",
+      "570d62f3f8957f7a",
+      "24dc14e1cbee07fd",
+      "2c37d1f7dd7ce890",
+      "d01f58788c7d26c1"
     ]
   },
   "timeout cast 1 seed 21": {
@@ -2937,28 +2937,28 @@
       "broadcast": 13,
       "dispose": 4,
       "face": 30,
-      "interact": 35,
+      "launch": 6,
       "nudge": 10,
       "presentFrame": 278,
       "react": 8,
       "refresh": 46,
       "remove": 7,
       "requestSignal": 4,
-      "saveCurrentAction": 1,
       "script.cancel": 52,
       "script.tick": 331,
+      "setAsideAction": 1,
       "sound": 16,
-      "spawn": 6,
-      "stopReaction": 12
+      "stopReaction": 12,
+      "strike": 35
     },
     "blocks": [
-      "eb45fb68f3370d05",
-      "d917f3bdc0477236",
-      "57958f3ea90489eb",
-      "3468931b8e82fef5",
-      "7e5a475423c340b8",
-      "ccc415ccdc1c66fa",
-      "8bd434c4eb4ec57c"
+      "dd5370f25484e26a",
+      "7bdd7e57285a253d",
+      "b7ef5cf1ff8b0498",
+      "b0cf9a9a3a856313",
+      "1b899cf9753e3202",
+      "c6cb97284196dd17",
+      "0d4ea01eb49a718b"
     ]
   },
   "death cast 1 seed 21": {
@@ -2970,7 +2970,7 @@
       "broadcast": 13,
       "dispose": 4,
       "face": 14,
-      "interact": 25,
+      "launch": 6,
       "nudge": 10,
       "presentFrame": 244,
       "react": 8,
@@ -2980,16 +2980,16 @@
       "script.cancel": 53,
       "script.tick": 296,
       "sound": 16,
-      "spawn": 6
+      "strike": 25
     },
     "blocks": [
-      "6e3c28c7cfa9c176",
-      "875b120fe257c3ec",
-      "6d45d3180e1eff9e",
-      "c5c7a0861e75db18",
-      "fd7cafd02c24ca71",
-      "f0367f11e75cd034",
-      "30061f7bc005aebf"
+      "42726f6d98a6e945",
+      "7c628737e48abfeb",
+      "3fef88be60fa4df6",
+      "0cb3e72ab356eb39",
+      "51f285debeeb4e7b",
+      "999c55b28b6c221e",
+      "bc1d6bdf1fafbd8d"
     ]
   },
   "timeout cast 2 seed 3": {
@@ -3002,8 +3002,8 @@
       "broadcast": 12,
       "dispose": 1,
       "face": 32,
-      "hurt": 1,
-      "interact": 24,
+      "launch": 3,
+      "loseStamina": 1,
       "nudge": 14,
       "presentFrame": 336,
       "react": 3,
@@ -3011,21 +3011,21 @@
       "remove": 4,
       "requestImpact": 1,
       "requestSignal": 13,
-      "saveCurrentAction": 5,
       "script.cancel": 55,
       "script.tick": 391,
+      "setAsideAction": 5,
       "sound": 23,
-      "spawn": 3,
-      "stopReaction": 28
+      "stopReaction": 28,
+      "strike": 24
     },
     "blocks": [
-      "64f66c543c81611c",
-      "675ee1af1fbf9df3",
-      "ab5e4c54f079d240",
-      "9cc9e1054aac8ade",
-      "79faf57d41a06348",
-      "72edd6e18ff7e3ec",
-      "8dc57a4c33f9ad24"
+      "3b993dfcf188eacd",
+      "1fa394fd8c028869",
+      "b71c72b987a89fa3",
+      "b844ba531a9c0675",
+      "fab675e2606f1d43",
+      "2d7997c614291864",
+      "165cde8fea0fe54c"
     ]
   },
   "death cast 2 seed 3": {
@@ -3037,8 +3037,8 @@
       "beginBehavior": 53,
       "broadcast": 12,
       "face": 12,
-      "hurt": 1,
-      "interact": 13,
+      "launch": 2,
+      "loseStamina": 1,
       "nudge": 14,
       "presentFrame": 248,
       "react": 2,
@@ -3046,20 +3046,20 @@
       "remove": 3,
       "requestImpact": 1,
       "requestSignal": 6,
-      "saveCurrentAction": 1,
       "script.cancel": 52,
       "script.tick": 299,
+      "setAsideAction": 1,
       "sound": 23,
-      "spawn": 2
+      "strike": 13
     },
     "blocks": [
-      "a8c52128b5eba787",
-      "404d49c34ac4ee2a",
-      "682136f9a69e33a5",
-      "53e8384ddd134e15",
-      "0adb5694a40bb4c2",
-      "dfadfa1073708c7e",
-      "4baa6cd4a6bcc6d1"
+      "5596486c84e20f84",
+      "715e1ce1861a4428",
+      "5c2b526c62bcdeea",
+      "d1ddce877796b1b2",
+      "934eeec286d1e6c4",
+      "7806482a416cc0a4",
+      "ccb180d0a0132375"
     ]
   },
   "timeout cast 2 seed 8": {
@@ -3072,8 +3072,8 @@
       "broadcast": 10,
       "dispose": 2,
       "face": 28,
-      "hurt": 2,
-      "interact": 26,
+      "launch": 4,
+      "loseStamina": 2,
       "nudge": 9,
       "presentFrame": 325,
       "react": 3,
@@ -3081,21 +3081,21 @@
       "remove": 5,
       "requestImpact": 2,
       "requestSignal": 3,
-      "saveCurrentAction": 2,
       "script.cancel": 64,
       "script.tick": 387,
+      "setAsideAction": 2,
       "sound": 25,
-      "spawn": 4,
-      "stopReaction": 22
+      "stopReaction": 22,
+      "strike": 26
     },
     "blocks": [
-      "adb6d5cf928a125e",
-      "d8807d2a008e5825",
-      "9068c7843fa830f1",
-      "4e82489206334930",
-      "fc6e3f741ed5b9a5",
-      "66578b722377f508",
-      "320586f32c5e3ed7"
+      "6bbc10bfc13608d7",
+      "5fb11e1fd6ea3d44",
+      "80bd62e05dc18597",
+      "d1950a0f7297312b",
+      "b601ba710251b917",
+      "bc98f923453b262d",
+      "9bd94cfe9da72e79"
     ]
   },
   "death cast 2 seed 8": {
@@ -3108,8 +3108,8 @@
       "broadcast": 10,
       "dispose": 1,
       "face": 10,
-      "hurt": 2,
-      "interact": 16,
+      "launch": 3,
+      "loseStamina": 2,
       "nudge": 9,
       "presentFrame": 250,
       "react": 2,
@@ -3119,16 +3119,16 @@
       "script.cancel": 58,
       "script.tick": 307,
       "sound": 25,
-      "spawn": 3
+      "strike": 16
     },
     "blocks": [
-      "f54871ff77aacd23",
-      "ae9f99f89d872e0c",
-      "f950803ffdfd0cf2",
-      "8671187af1bc3a08",
-      "9d761ae2066bdb25",
-      "082540441d3797e6",
-      "15304c45094e61df"
+      "ed67307add3c0aba",
+      "1183ac3c056efe71",
+      "d7badcfe80b0ce3b",
+      "44f2156928842cd5",
+      "6f320a9d94df44c9",
+      "1776a9a703db0693",
+      "52a80f48aaa8eb0a"
     ]
   },
   "timeout cast 2 seed 21": {
@@ -3140,28 +3140,28 @@
       "broadcast": 13,
       "dispose": 1,
       "face": 29,
-      "interact": 21,
+      "launch": 2,
       "nudge": 10,
       "presentFrame": 301,
       "react": 2,
       "refresh": 48,
       "remove": 4,
       "requestSignal": 6,
-      "saveCurrentAction": 2,
       "script.cancel": 49,
       "script.tick": 353,
+      "setAsideAction": 2,
       "sound": 16,
-      "spawn": 2,
-      "stopReaction": 26
+      "stopReaction": 26,
+      "strike": 21
     },
     "blocks": [
-      "32bb5cf801bda9ab",
-      "36fb6019b4073f55",
-      "03b6b4eae9270fe7",
-      "ccc483e3bb37b3cc",
-      "5b55cb4c3860c63f",
-      "bd19bf467ec27be2",
-      "677939ad1cc59b87"
+      "6299e50aaeeedd49",
+      "4ee857d5408a1687",
+      "d6526d3406b8309c",
+      "63d296f55816d645",
+      "fade8f97e89d2487",
+      "5cd203515522fa1c",
+      "1a210b03ebcd0745"
     ]
   },
   "death cast 2 seed 21": {
@@ -3173,7 +3173,7 @@
       "broadcast": 13,
       "dispose": 1,
       "face": 11,
-      "interact": 23,
+      "launch": 2,
       "nudge": 10,
       "presentFrame": 245,
       "react": 2,
@@ -3183,16 +3183,16 @@
       "script.cancel": 50,
       "script.tick": 295,
       "sound": 16,
-      "spawn": 2
+      "strike": 23
     },
     "blocks": [
-      "5f6c6ca096154ac2",
-      "9c3ec055af4816d0",
-      "e3cea1a04937a7bf",
-      "a071b08b01707fb7",
-      "801768b22b73796d",
-      "478b605d68479d99",
-      "96fa409a117bd1ca"
+      "2c9686640f263807",
+      "6dad5272cf17aae5",
+      "adc5b8a96897e097",
+      "1af2616bf8ff90aa",
+      "2d2fab8d58394701",
+      "a60191f36115eea8",
+      "483718916af6a407"
     ]
   },
   "timeout cast 3 seed 3": {
@@ -3203,28 +3203,28 @@
       "beginBehavior": 46,
       "broadcast": 10,
       "face": 39,
-      "hurt": 1,
-      "interact": 18,
+      "launch": 5,
+      "loseStamina": 1,
       "nudge": 8,
       "presentFrame": 312,
       "react": 7,
       "refresh": 43,
       "remove": 3,
       "requestSignal": 6,
-      "saveCurrentAction": 2,
       "script.cancel": 48,
       "script.tick": 358,
+      "setAsideAction": 2,
       "sound": 18,
-      "spawn": 5
+      "strike": 18
     },
     "blocks": [
-      "ed0169a38b91f712",
-      "70708f7af0339644",
-      "1bbdb39a2268c536",
-      "502fccd8920d3bf9",
-      "0b181cbeea58b0f2",
-      "4036507f7636c89d",
-      "82a84265b7ef4db6"
+      "4185e6d64f5c2732",
+      "45d3e9983e8c8842",
+      "d10da202625e5f15",
+      "b2c050678175bdf4",
+      "d554e157718da389",
+      "cab7c09141b81d7c",
+      "ec65562b8bf53c0f"
     ]
   },
   "death cast 3 seed 3": {
@@ -3235,27 +3235,27 @@
       "beginBehavior": 58,
       "broadcast": 13,
       "face": 30,
-      "interact": 144,
+      "launch": 4,
       "nudge": 10,
       "presentFrame": 397,
       "react": 7,
       "refresh": 56,
       "remove": 3,
       "requestSignal": 4,
-      "saveCurrentAction": 1,
       "script.cancel": 62,
       "script.tick": 456,
+      "setAsideAction": 1,
       "sound": 24,
-      "spawn": 4
+      "strike": 144
     },
     "blocks": [
-      "20ad28ab50490e2a",
-      "fec61a9f7b607c05",
-      "0ac2cedbd44d6d06",
-      "e2c21edb3f81bef8",
-      "1b5f540c03fe8840",
-      "f0f438b6f6fadb4e",
-      "b7be1b8fb252698d"
+      "40023a13e527759e",
+      "7634130f2a3c9a6f",
+      "6dd27e545cf95b84",
+      "26b23d09fb825b4e",
+      "9686051e5adb3b15",
+      "d59ad5ebe28109ec",
+      "17be47503e28a5e2"
     ]
   },
   "timeout cast 3 seed 8": {
@@ -3266,28 +3266,28 @@
       "beginBehavior": 53,
       "broadcast": 10,
       "face": 39,
-      "hurt": 1,
-      "interact": 19,
+      "launch": 5,
+      "loseStamina": 1,
       "nudge": 4,
       "presentFrame": 307,
       "react": 7,
       "refresh": 50,
       "remove": 3,
       "requestSignal": 1,
-      "saveCurrentAction": 1,
       "script.cancel": 56,
       "script.tick": 360,
+      "setAsideAction": 1,
       "sound": 20,
-      "spawn": 5
+      "strike": 19
     },
     "blocks": [
-      "1390bce0b3f77d3e",
-      "a0658f265efc6551",
-      "69efa7b1adc26857",
-      "d04ac808b85bf554",
-      "43b6c367f72afc11",
-      "738f329ce7843eee",
-      "802a7dac54939511"
+      "6b30a388fae6ed4f",
+      "38613dd3a0081b30",
+      "8966608621e62c56",
+      "fb6aaefb213c704f",
+      "8c7a40f8ae59943f",
+      "bd1fcc9167b0ab26",
+      "68bb065e4f19918b"
     ]
   },
   "death cast 3 seed 8": {
@@ -3298,28 +3298,28 @@
       "beginBehavior": 53,
       "broadcast": 10,
       "face": 30,
-      "hurt": 1,
-      "interact": 8,
+      "launch": 5,
+      "loseStamina": 1,
       "nudge": 4,
       "presentFrame": 296,
       "react": 7,
       "refresh": 50,
       "remove": 3,
       "requestSignal": 1,
-      "saveCurrentAction": 1,
       "script.cancel": 56,
       "script.tick": 349,
+      "setAsideAction": 1,
       "sound": 20,
-      "spawn": 5
+      "strike": 8
     },
     "blocks": [
-      "403d919e69ed4ff9",
-      "5ac77bfbad5f0bb0",
-      "21e86742b75436ed",
-      "d44bbeffaad08afd",
-      "f54c0aa505df3ce7",
-      "76b87bad299600ab",
-      "e19931c6b3fafc75"
+      "5e705f1ba1aa8273",
+      "8881c2117ef01d18",
+      "821dd1416070b058",
+      "6741dd04527bec9b",
+      "73b854285920df2b",
+      "252387cdf859c8b1",
+      "e56ab21cc66f8e1f"
     ]
   },
   "timeout cast 3 seed 21": {
@@ -3330,28 +3330,28 @@
       "beginBehavior": 39,
       "broadcast": 10,
       "face": 46,
-      "hurt": 1,
-      "interact": 30,
+      "launch": 3,
+      "loseStamina": 1,
       "nudge": 6,
       "presentFrame": 291,
       "react": 5,
       "refresh": 36,
       "remove": 3,
       "requestSignal": 3,
-      "saveCurrentAction": 2,
       "script.cancel": 39,
       "script.tick": 330,
+      "setAsideAction": 2,
       "sound": 12,
-      "spawn": 3
+      "strike": 30
     },
     "blocks": [
-      "e1ccb561389f8717",
-      "1b4f9f35822bbdf6",
-      "c020cf29c385d213",
-      "e0a1ddbb78fdc641",
-      "40463c5286f1ddfe",
-      "a46e1533b706c742",
-      "b969f3081226fc81"
+      "bcec5bbe563c46bc",
+      "00a312f156cec1f7",
+      "c25e3c6d3024a3f5",
+      "22031ed96a228052",
+      "06968eb691e35673",
+      "665cb3d2f355692a",
+      "534297b947967dd2"
     ]
   },
   "death cast 3 seed 21": {
@@ -3362,28 +3362,28 @@
       "beginBehavior": 39,
       "broadcast": 10,
       "face": 34,
-      "hurt": 1,
-      "interact": 16,
+      "launch": 3,
+      "loseStamina": 1,
       "nudge": 6,
       "presentFrame": 276,
       "react": 5,
       "refresh": 36,
       "remove": 3,
       "requestSignal": 2,
-      "saveCurrentAction": 1,
       "script.cancel": 40,
       "script.tick": 315,
+      "setAsideAction": 1,
       "sound": 12,
-      "spawn": 3
+      "strike": 16
     },
     "blocks": [
-      "8c6356b283df65cc",
-      "236e58c08eb96009",
-      "88331b9aa2036e0b",
-      "03e115de331d5968",
-      "6c7f52fb62bf4c20",
-      "a1ab676551d87065",
-      "8f4c0197465af704"
+      "1b2d254034458e74",
+      "72aa28cdb10b18e9",
+      "224af00c64f82395",
+      "4b7f0ed40fad5550",
+      "2883bd78d9380e83",
+      "23a0885ac8dc5f3a",
+      "f4c7acc7320c3c1a"
     ]
   },
   "street 1 entry 0 seed 4": {
@@ -3396,8 +3396,8 @@
       "broadcast": 45,
       "dispose": 1,
       "face": 84,
-      "hurt": 4,
-      "interact": 46,
+      "launch": 2,
+      "loseStamina": 4,
       "nudge": 54,
       "presentFrame": 875,
       "react": 10,
@@ -3406,36 +3406,36 @@
       "requestImpact": 6,
       "requestSignal": 23,
       "resume": 7,
-      "saveCurrentAction": 7,
       "script.cancel": 218,
       "script.tick": 1981,
+      "setAsideAction": 7,
       "sound": 61,
-      "spawn": 2
+      "strike": 46
     },
     "blocks": [
-      "cdc30f64ee07d874",
-      "c33dedac390133b8",
-      "92e5b43d593ac0ba",
-      "9c0357820f4cb80b",
-      "0264f18740a143fc",
-      "bae19aac20a2f7d7",
-      "fabcec70364e1de9",
-      "e860a799c96f24e9",
-      "e8d23d52eac3f4a8",
-      "4229aa9de3d59985",
-      "8d34aec939d3141c",
-      "a9f36d28e2447d73",
-      "217cd25ee139cba2",
-      "a43f6783118e63c9",
-      "7019df3ea0ac30b1",
-      "fd00d0f2c3016ddf",
-      "178a7aa007f71c88",
-      "0cae2cf633965071",
-      "95af3d91834b7510",
-      "c2d37f8a89c52b53",
-      "49a18d64607befa4",
-      "b13b281548596cea",
-      "28082b42dd665613"
+      "dcfcfce96c5faea8",
+      "a1c66fe64aaa3bde",
+      "29c3a35e5f5f63a2",
+      "f70168c14d1cf1cb",
+      "265402b818d7ba4a",
+      "ce79ff19ec11c4a8",
+      "162db3739c89b19a",
+      "2cb2ce5dfca8d70a",
+      "741e7f7349197cc5",
+      "f75db7d446a8a410",
+      "b951bfeb40b7878d",
+      "dd3acc8b6ca3cf1b",
+      "8c7cbe016fe921b1",
+      "686d9f09dbc2cd1a",
+      "d65c26cf98670d2d",
+      "ca5762f989a6ad23",
+      "09d648ec6376a6a0",
+      "ccf36a03b23951bd",
+      "c5763f7e2a12e19f",
+      "dff9386c0a9a7354",
+      "c17bcea18ada1027",
+      "b2a805af44b63bd7",
+      "1114445a87f87fc1"
     ]
   },
   "street 4 entry 0 seed 5": {
@@ -3448,8 +3448,8 @@
       "broadcast": 17,
       "dispose": 64,
       "face": 131,
-      "hurt": 7,
-      "interact": 129,
+      "launch": 69,
+      "loseStamina": 7,
       "nudge": 25,
       "presentFrame": 1126,
       "react": 94,
@@ -3458,37 +3458,37 @@
       "requestImpact": 9,
       "requestSignal": 34,
       "resume": 5,
-      "saveCurrentAction": 5,
       "script.cancel": 168,
       "script.tick": 2163,
+      "setAsideAction": 5,
       "sound": 58,
-      "spawn": 69,
-      "stopReaction": 28
+      "stopReaction": 28,
+      "strike": 129
     },
     "blocks": [
-      "6c826da011ab678a",
-      "3027dada652a5ae7",
-      "2a487e10dd504f37",
-      "6d5958d25e508fd3",
-      "4cb47280c9684338",
-      "87f35d0b1c2ac81c",
-      "a7a7f9cf1cbd44d2",
-      "d6afed00f482354b",
-      "f25eb95c0c518354",
-      "0f459975b9c8a9d5",
-      "43d93f79b3de125e",
-      "865d70380268a4df",
-      "9a0a51eca6e36eb4",
-      "80d1ad83a9234be5",
-      "21a6b12bf316d365",
-      "f57a06f16bcac805",
-      "6681ffd03a259908",
-      "865274bfe198e6bd",
-      "64798baf13052868",
-      "96cae361925d7103",
-      "e1f704426674157c",
-      "4ee6a818c32bf13d",
-      "16ef9d9d6406c503"
+      "e2cc42ec996eb1f5",
+      "c41fb38f61b66aa6",
+      "56f48d3e4980ae56",
+      "c7d754ef41dfcfb5",
+      "b86746773e5b3530",
+      "6733e66d92b3492a",
+      "d532878ac07db7e7",
+      "44e7bff922e267c7",
+      "8e673e7cc17955ea",
+      "19a05e906e903122",
+      "160751073b17055c",
+      "c7b838717752ac2c",
+      "c66b171a855d0c3f",
+      "a5f9fbe52c17053d",
+      "3f8351c630a29954",
+      "af28c07a2c78a94d",
+      "57c1585f603beabd",
+      "2f80384ff814d8f4",
+      "8d85c2e9f1ac0ca2",
+      "0e70c6178304a6c5",
+      "af80d1c986505d13",
+      "78574a30b12eb928",
+      "1c8a6300e2872860"
     ]
   },
   "street 6 entry 1 seed 6": {
@@ -3499,52 +3499,52 @@
       "beforeFrame": 924,
       "beginBehavior": 130,
       "broadcast": 17,
+      "changeSize": 2,
       "face": 117,
-      "hurt": 6,
-      "interact": 81,
+      "launch": 1,
+      "loseStamina": 6,
       "nudge": 19,
       "presentFrame": 929,
       "react": 87,
       "refresh": 117,
       "remove": 4,
-      "replaceAsset": 2,
       "requestImpact": 6,
       "requestSignal": 27,
       "resume": 62,
-      "saveCurrentAction": 66,
       "script.cancel": 201,
       "script.tick": 2012,
+      "setAsideAction": 66,
       "sound": 39,
-      "spawn": 1,
-      "stopReaction": 50
+      "stopReaction": 50,
+      "strike": 81
     },
     "blocks": [
-      "7272389961dae8fd",
-      "45445c26608d60ca",
-      "d7f53bbc71e855ef",
-      "5add7c2ea700adc7",
-      "0c64f2533aab6e47",
-      "a9938785a356a709",
-      "bb1d71d8f7212dc4",
-      "a6bb15a9244bd470",
-      "87e7ee49a666fd3e",
-      "d0264cc2a95f5039",
-      "a56fd6a348db7e1d",
-      "ca29b44e72af5d43",
-      "daacbf66024f9a12",
-      "80eac4ec445c5f7b",
-      "6922874c12c308ed",
-      "6922874c12c308ed",
-      "6922874c12c308ed",
-      "6922874c12c308ed",
-      "6922874c12c308ed",
-      "6922874c12c308ed",
-      "6922874c12c308ed",
-      "6922874c12c308ed",
-      "27a816273faaa6c8"
+      "bb7cdd20e87d5c3e",
+      "c4e385d9bb0f9405",
+      "ff93008fb84653a1",
+      "5850d31eb42209d3",
+      "7b040e6230980b8a",
+      "ca5d7fa83c87f57f",
+      "757dc91d6e46f35d",
+      "5f94eae999524df3",
+      "2f0eba1432537e3e",
+      "f45a7b294ffcfb0e",
+      "ebcfb8ae4ea15fd2",
+      "ddb9828eb667a565",
+      "8c6971dbf31fd7b9",
+      "b26d99aaf6db2623",
+      "51db48fae1a5c3ba",
+      "51db48fae1a5c3ba",
+      "51db48fae1a5c3ba",
+      "51db48fae1a5c3ba",
+      "51db48fae1a5c3ba",
+      "51db48fae1a5c3ba",
+      "51db48fae1a5c3ba",
+      "51db48fae1a5c3ba",
+      "e92777975f756483"
     ]
   },
-  "effect MafiosoBlade seed 3": {
+  "effect mafioso-blade seed 3": {
     "updates": 300,
     "counts": {
       "advance": 308,
@@ -3552,8 +3552,7 @@
       "beginBehavior": 61,
       "broadcast": 14,
       "face": 3,
-      "hurt": 1,
-      "interact": 11,
+      "loseStamina": 1,
       "nudge": 10,
       "presentFrame": 247,
       "react": 1,
@@ -3562,20 +3561,21 @@
       "requestImpact": 1,
       "script.cancel": 62,
       "script.tick": 308,
-      "sound": 26
+      "sound": 26,
+      "strike": 11
     },
     "blocks": [
-      "c07d11d3707ba4e8",
-      "f4d082be038dd3c3",
-      "5218684de5ff4fd7",
-      "3477988136cdcf72",
-      "9295a1fddf4a7a95",
-      "7ee298545634a8e9",
-      "ae842ec53324ea71",
-      "8a180be1815a144c"
+      "1dc878c4e0740cf4",
+      "1cfa10c11ff8e5dd",
+      "40eb99452f525919",
+      "ef9d411605aec74a",
+      "e0158b241fc2dc11",
+      "f94d1b1fd0c5b3c6",
+      "1465c5c27c800ea6",
+      "691cd3166f41bddf"
     ]
   },
-  "effect MafiosoBlade seed 8": {
+  "effect mafioso-blade seed 8": {
     "updates": 300,
     "counts": {
       "advance": 289,
@@ -3583,8 +3583,7 @@
       "beginBehavior": 57,
       "broadcast": 13,
       "face": 4,
-      "hurt": 1,
-      "interact": 13,
+      "loseStamina": 1,
       "nudge": 8,
       "presentFrame": 232,
       "react": 1,
@@ -3593,20 +3592,21 @@
       "requestImpact": 1,
       "script.cancel": 58,
       "script.tick": 289,
-      "sound": 26
+      "sound": 26,
+      "strike": 13
     },
     "blocks": [
-      "72e15a9ef120dad8",
-      "220539c619f42aa8",
-      "cb5bd835245673a1",
-      "585e462be7add294",
-      "fde45428badd2353",
-      "bd256d2a8ebd08ab",
-      "328c026bd087481b",
-      "ea4213ed3f73b235"
+      "0915ee9fe44d57fd",
+      "f1307e7824e80ef7",
+      "3a7141f46aee9f5f",
+      "70541f88b7df6c74",
+      "9d6c99c6d65d356f",
+      "ac386266b39b7f7c",
+      "31a3fa2930a5ee37",
+      "2e771e3dbf41826e"
     ]
   },
-  "effect MafiosoBlade seed 21": {
+  "effect mafioso-blade seed 21": {
     "updates": 300,
     "counts": {
       "advance": 278,
@@ -3614,8 +3614,7 @@
       "beginBehavior": 54,
       "broadcast": 16,
       "face": 6,
-      "hurt": 1,
-      "interact": 16,
+      "loseStamina": 1,
       "nudge": 14,
       "presentFrame": 224,
       "react": 1,
@@ -3624,20 +3623,21 @@
       "requestImpact": 1,
       "script.cancel": 55,
       "script.tick": 278,
-      "sound": 19
+      "sound": 19,
+      "strike": 16
     },
     "blocks": [
-      "d97cf4ecd9bf8fb0",
-      "0b4386953bf64b5a",
-      "08949c3ea6ee2aec",
-      "c213e1d52ecb3e64",
-      "30bae3dbd3dd46c9",
-      "39947f1a6a1ca397",
-      "c53a44995ddcb49b",
-      "0028f1d093418a1f"
+      "167dbb7743c682bc",
+      "887fd9ca4cce1fcb",
+      "10b73c7e00cf9c44",
+      "37ab19a48fe59630",
+      "8fc35a8416e6f6e2",
+      "e8e74043099ad5b4",
+      "d2ab1172be9175c2",
+      "b21566cb6e24a1c6"
     ]
   },
-  "effect GorillaAttack seed 3": {
+  "effect gorilla-attack seed 3": {
     "updates": 300,
     "counts": {
       "advance": 309,
@@ -3645,7 +3645,6 @@
       "beginBehavior": 61,
       "broadcast": 15,
       "face": 5,
-      "interact": 13,
       "nudge": 12,
       "presentFrame": 247,
       "react": 1,
@@ -3653,20 +3652,21 @@
       "remove": 1,
       "script.cancel": 61,
       "script.tick": 309,
-      "sound": 25
+      "sound": 25,
+      "strike": 13
     },
     "blocks": [
-      "691acb607cc7c912",
-      "55662b77a238c41b",
-      "799ec33e835a8e8e",
-      "72d9d4bb1e18174d",
-      "fef72c749611c7a4",
-      "ef51c9072fe4c5fd",
-      "cd1a2fe19a9b6b9e",
-      "e84cc3ea02719b8c"
+      "9ffe43a2501ac820",
+      "de7b11d67f39cf8c",
+      "1ae003b0631bfce1",
+      "461535524ef552dc",
+      "2836a0f6877e3bc3",
+      "24eaa2c79a1948c0",
+      "df29ad76905f7b34",
+      "0fa3af915a3cac2c"
     ]
   },
-  "effect GorillaAttack seed 8": {
+  "effect gorilla-attack seed 8": {
     "updates": 300,
     "counts": {
       "advance": 289,
@@ -3674,7 +3674,6 @@
       "beginBehavior": 60,
       "broadcast": 13,
       "face": 6,
-      "interact": 15,
       "nudge": 8,
       "presentFrame": 228,
       "react": 1,
@@ -3682,20 +3681,21 @@
       "remove": 1,
       "script.cancel": 60,
       "script.tick": 289,
-      "sound": 24
+      "sound": 24,
+      "strike": 15
     },
     "blocks": [
-      "d3d8dac80cbadb64",
-      "bbe9488ac405fdc5",
-      "a143ef3a90820b8c",
-      "ca80d976a62038c8",
-      "f432a15c42f1a912",
-      "df3c9a427c0c168a",
-      "76c3c26ed28a8350",
-      "0f8a000357088194"
+      "a5b6af182bf7399f",
+      "d728d0aad88a8b26",
+      "6e3cb2362403883e",
+      "97c42fff6a17de18",
+      "b2ed6120f413f3f0",
+      "011ca23bbd3e2bc9",
+      "9fea6e84f2fc4955",
+      "fc49e88a5c990386"
     ]
   },
-  "effect GorillaAttack seed 21": {
+  "effect gorilla-attack seed 21": {
     "updates": 300,
     "counts": {
       "advance": 275,
@@ -3703,7 +3703,6 @@
       "beginBehavior": 49,
       "broadcast": 15,
       "face": 8,
-      "interact": 16,
       "nudge": 12,
       "presentFrame": 225,
       "react": 1,
@@ -3711,20 +3710,21 @@
       "remove": 1,
       "script.cancel": 49,
       "script.tick": 275,
-      "sound": 20
+      "sound": 20,
+      "strike": 16
     },
     "blocks": [
-      "8fc4398e356c932f",
-      "ebf0fbee12f48370",
-      "78714a6116574043",
-      "56362cee7a47e7b9",
-      "b33c8c663bf3ad5e",
-      "13723ddcaac7634b",
-      "2aed9872dbd7076a",
-      "f0aac0566bb26232"
+      "94ca2e9a8605630b",
+      "b266b32e5b435f27",
+      "854c6780f53de054",
+      "f4e5fb4a62da3f9b",
+      "9b57212ed17ac7e9",
+      "7a703b62e00b518c",
+      "e2938c0d15c47df5",
+      "4966de455ee7e95e"
     ]
   },
-  "effect GrannyPurse seed 3": {
+  "effect granny-purse seed 3": {
     "updates": 300,
     "counts": {
       "advance": 318,
@@ -3732,7 +3732,6 @@
       "beginBehavior": 61,
       "broadcast": 15,
       "face": 3,
-      "interact": 21,
       "nudge": 12,
       "presentFrame": 256,
       "react": 1,
@@ -3740,20 +3739,21 @@
       "remove": 1,
       "script.cancel": 62,
       "script.tick": 318,
-      "sound": 26
+      "sound": 25,
+      "strike": 21
     },
     "blocks": [
-      "88abb9bc95ea0078",
-      "eec3d6069ccc591d",
-      "363637ca154f027e",
-      "668a0f971c62aabd",
-      "c69b1b1805c20ee6",
-      "eb80ccaf2a7d42a9",
-      "c7560cde5514801a",
-      "182f99b00f921ff8"
+      "d48f950c53ca7452",
+      "d3b49e39b98e928f",
+      "3de41240e5e5dfd3",
+      "e4d9e2267d746031",
+      "4b1f4b9dac544f8e",
+      "edb1be6e0f309205",
+      "02a19ec42210420f",
+      "4612c0e61bea5a91"
     ]
   },
-  "effect GrannyPurse seed 8": {
+  "effect granny-purse seed 8": {
     "updates": 300,
     "counts": {
       "advance": 298,
@@ -3761,7 +3761,6 @@
       "beginBehavior": 60,
       "broadcast": 13,
       "face": 4,
-      "interact": 23,
       "nudge": 8,
       "presentFrame": 237,
       "react": 1,
@@ -3769,20 +3768,21 @@
       "remove": 1,
       "script.cancel": 61,
       "script.tick": 298,
-      "sound": 25
+      "sound": 24,
+      "strike": 23
     },
     "blocks": [
-      "243c36caa80518d6",
-      "d6632166d8a41529",
-      "9ec00c3a770e24ab",
-      "b923f861af7c21d3",
-      "f4c1aeafc7564b4f",
-      "20544697de692f8a",
-      "69afc6a5732887de",
-      "9103914280e485c6"
+      "5fcbbb475213aa26",
+      "722cb01ea2973765",
+      "003e50cf21f9e89d",
+      "5248084287d674ae",
+      "01e5fa46f564f52b",
+      "36fdd449d2c0e606",
+      "0d70080545d45017",
+      "ecb4045a8a12296c"
     ]
   },
-  "effect GrannyPurse seed 21": {
+  "effect granny-purse seed 21": {
     "updates": 300,
     "counts": {
       "advance": 284,
@@ -3790,7 +3790,6 @@
       "beginBehavior": 49,
       "broadcast": 15,
       "face": 6,
-      "interact": 24,
       "nudge": 12,
       "presentFrame": 234,
       "react": 1,
@@ -3798,20 +3797,21 @@
       "remove": 1,
       "script.cancel": 50,
       "script.tick": 284,
-      "sound": 21
+      "sound": 20,
+      "strike": 24
     },
     "blocks": [
-      "6f208a29cd332ae1",
-      "52a4985cea9e1192",
-      "83432bd14d527e2a",
-      "acb0cb169ff4b73c",
-      "b9dd1d4916ce4112",
-      "ed46a41734bef83b",
-      "353171dd788a15e7",
-      "74ac96bb8dea375b"
+      "95420ff15b42a828",
+      "e456f58f14a512af",
+      "d44bc54c3416a2e3",
+      "b3226d6018cb92f6",
+      "ed42979bed820731",
+      "188819e90e38db8a",
+      "2ac7ab8fb32a0b7f",
+      "9612bee0094452f2"
     ]
   },
-  "effect KarateHands seed 3": {
+  "effect karate-hands seed 3": {
     "updates": 300,
     "counts": {
       "advance": 309,
@@ -3819,7 +3819,6 @@
       "beginBehavior": 61,
       "broadcast": 15,
       "face": 3,
-      "interact": 12,
       "nudge": 12,
       "presentFrame": 247,
       "react": 1,
@@ -3827,20 +3826,21 @@
       "remove": 1,
       "script.cancel": 62,
       "script.tick": 309,
-      "sound": 25
+      "sound": 25,
+      "strike": 12
     },
     "blocks": [
-      "908ecaaa1fdb7db8",
-      "68940e88253df203",
-      "d2d097e9db5ba5da",
-      "38320d8383e35b6a",
-      "ad9da0bd19593718",
-      "7bbed96e110ac821",
-      "06607b6f839bc048",
-      "1033e9c9538a3192"
+      "4570bba614ed1c33",
+      "d3f7ff77af9bc667",
+      "7b151ea19e338646",
+      "2aae4ea4fd772433",
+      "f684f0554122fa33",
+      "3c1e27e814013d23",
+      "8bc31e0b99b179bf",
+      "9c8e6187bf49cb98"
     ]
   },
-  "effect KarateHands seed 8": {
+  "effect karate-hands seed 8": {
     "updates": 300,
     "counts": {
       "advance": 289,
@@ -3848,7 +3848,6 @@
       "beginBehavior": 60,
       "broadcast": 13,
       "face": 4,
-      "interact": 14,
       "nudge": 8,
       "presentFrame": 228,
       "react": 1,
@@ -3856,20 +3855,21 @@
       "remove": 1,
       "script.cancel": 61,
       "script.tick": 289,
-      "sound": 24
+      "sound": 24,
+      "strike": 14
     },
     "blocks": [
-      "54f63cef8664faf0",
-      "aa00f0d2be6a20c7",
-      "f9ab0d515cfd79a0",
-      "887a025e70d40899",
-      "2f5e1851e5647f6e",
-      "78bf99bb576d81a3",
-      "a5980ada5aa84aac",
-      "cf797c01d7ff6786"
+      "769f61b4e36daf82",
+      "84fd491b17ac7172",
+      "8c154a1bf1e0a603",
+      "b64a4fb5be20efc6",
+      "f906728c2f8c189c",
+      "60c829e8a287978f",
+      "84681df6ac917620",
+      "5c18bf0bb64bb716"
     ]
   },
-  "effect KarateHands seed 21": {
+  "effect karate-hands seed 21": {
     "updates": 300,
     "counts": {
       "advance": 275,
@@ -3877,7 +3877,6 @@
       "beginBehavior": 49,
       "broadcast": 15,
       "face": 6,
-      "interact": 15,
       "nudge": 12,
       "presentFrame": 225,
       "react": 1,
@@ -3885,20 +3884,21 @@
       "remove": 1,
       "script.cancel": 50,
       "script.tick": 275,
-      "sound": 20
+      "sound": 20,
+      "strike": 15
     },
     "blocks": [
-      "40e7ad520785ced6",
-      "58f3833785dc6025",
-      "ab875c87a4fad1d5",
-      "67c99a178eaf814e",
-      "9b730d253f052424",
-      "b6c3e2e1c9b24522",
-      "162ff3a0b1a3dee1",
-      "ad9fc8d880f4592c"
+      "ab739b24dc6acfe3",
+      "959b0c31612c9195",
+      "47e001076e7d9dbb",
+      "d80de122971d8fe0",
+      "009a9cec3339ac7e",
+      "87d76609a3708316",
+      "90dc2f61f02d9ced",
+      "286129caff295300"
     ]
   },
-  "effect Basketball seed 3": {
+  "effect basketball seed 3": {
     "updates": 300,
     "counts": {
       "advance": 309,
@@ -3906,7 +3906,6 @@
       "beginBehavior": 61,
       "broadcast": 15,
       "face": 3,
-      "interact": 13,
       "nudge": 12,
       "presentFrame": 247,
       "react": 1,
@@ -3914,20 +3913,21 @@
       "remove": 1,
       "script.cancel": 61,
       "script.tick": 309,
-      "sound": 25
+      "sound": 25,
+      "strike": 13
     },
     "blocks": [
-      "a3c62fd2563ace2b",
-      "e9ea06ee6355e26d",
-      "c0c62e2a2e7cc192",
-      "d786502082b06255",
-      "e56ecb7a9d56e4bd",
-      "2432bf5cd47b37da",
-      "c9bd0456e3955664",
-      "e2ca8d6fa624bcce"
+      "478187503c82f87a",
+      "bbefff9e081c3af7",
+      "0a85794cb95868ab",
+      "26ff15fec1aa743f",
+      "ec34992e82dede7d",
+      "041d14d1319a55d5",
+      "b409a55c18b12fb8",
+      "f1ed9aaa5e4bf222"
     ]
   },
-  "effect Basketball seed 8": {
+  "effect basketball seed 8": {
     "updates": 300,
     "counts": {
       "advance": 289,
@@ -3935,7 +3935,6 @@
       "beginBehavior": 60,
       "broadcast": 13,
       "face": 4,
-      "interact": 15,
       "nudge": 8,
       "presentFrame": 228,
       "react": 1,
@@ -3943,20 +3942,21 @@
       "remove": 1,
       "script.cancel": 60,
       "script.tick": 289,
-      "sound": 24
+      "sound": 24,
+      "strike": 15
     },
     "blocks": [
-      "183fcfb6ed5844c1",
-      "7f9ecaa311aca72b",
-      "e56e57796f3f00df",
-      "c7940ecd16683655",
-      "3d2392d938489810",
-      "2ed6e1fe8ee7f789",
-      "c89848b88473a559",
-      "d865e25a3ca2176c"
+      "f0f7c38755487621",
+      "4de40065e85c72c7",
+      "20fae6494870aace",
+      "8f2ac1fcc411bf78",
+      "bdcbe2e081f69870",
+      "b0c257c3bf862262",
+      "4c5d3efa30c5ffb6",
+      "e32da61304b9013c"
     ]
   },
-  "effect Basketball seed 21": {
+  "effect basketball seed 21": {
     "updates": 300,
     "counts": {
       "advance": 275,
@@ -3964,7 +3964,6 @@
       "beginBehavior": 49,
       "broadcast": 15,
       "face": 6,
-      "interact": 16,
       "nudge": 12,
       "presentFrame": 225,
       "react": 1,
@@ -3972,20 +3971,21 @@
       "remove": 1,
       "script.cancel": 49,
       "script.tick": 275,
-      "sound": 20
+      "sound": 20,
+      "strike": 16
     },
     "blocks": [
-      "2d906a56a05dd62a",
-      "80647352ecf8d6fe",
-      "6a844632940114ea",
-      "3354854ab2417907",
-      "b0586d1780a43776",
-      "b3134fbd37d52180",
-      "594d2ab0efe4d1d4",
-      "04ef0628e94d4a07"
+      "79d11171c0c63494",
+      "4329b2957c44b076",
+      "9ed1d5c90b081d29",
+      "09ce3192cb60ebd2",
+      "5f70adc1880c8928",
+      "11992d52fbc65942",
+      "4e5f30b3a69f0b6b",
+      "78b1f7db75a3d9dc"
     ]
   },
-  "effect SpeechBubble seed 3": {
+  "effect speech-bubble seed 3": {
     "updates": 300,
     "counts": {
       "advance": 316,
@@ -3993,7 +3993,6 @@
       "beginBehavior": 61,
       "broadcast": 15,
       "face": 3,
-      "interact": 11,
       "nudge": 12,
       "presentFrame": 254,
       "refresh": 61,
@@ -4001,20 +4000,21 @@
       "requestSignal": 1,
       "script.cancel": 61,
       "script.tick": 316,
-      "sound": 25
+      "sound": 25,
+      "strike": 11
     },
     "blocks": [
-      "6d0668a4079e6635",
-      "1cfe699250660787",
-      "98ac0cf872dd3040",
-      "19788472b53f77b4",
-      "32f01b381f14ee80",
-      "9d2eb1209fe52bee",
-      "c65d2bf671952c6a",
-      "80d639358ebad304"
+      "a9965beaf0f52232",
+      "83a5309403c28659",
+      "be384488ed4bd565",
+      "4ce2e0d0c8dd0c94",
+      "c68f188d59fa50c5",
+      "091fe451232b8d9c",
+      "62ddb546f4d4cbaa",
+      "63f2090a736eea6b"
     ]
   },
-  "effect SpeechBubble seed 8": {
+  "effect speech-bubble seed 8": {
     "updates": 300,
     "counts": {
       "advance": 296,
@@ -4022,27 +4022,27 @@
       "beginBehavior": 60,
       "broadcast": 13,
       "face": 4,
-      "interact": 13,
       "nudge": 8,
       "presentFrame": 235,
       "refresh": 60,
       "remove": 1,
       "script.cancel": 60,
       "script.tick": 296,
-      "sound": 24
+      "sound": 24,
+      "strike": 13
     },
     "blocks": [
-      "73c3dafab8a8707c",
-      "3e4c3cd38b23c566",
-      "05af88d7eca69b83",
-      "1c9b87f1987ac6a5",
-      "c2c08baed43ca3ba",
-      "76f8483637e26440",
-      "1457e5631af0dbea",
-      "9b88fc874591f83c"
+      "61b5c97467a393fc",
+      "1ba301a7645576fd",
+      "cdcf2d57930fe309",
+      "2dc0115bd8bd1867",
+      "101f5a37b34f75f6",
+      "ee5bfad66e8571da",
+      "861fbe8d7af7d820",
+      "c5c53f1ee9c1c9e1"
     ]
   },
-  "effect SpeechBubble seed 21": {
+  "effect speech-bubble seed 21": {
     "updates": 300,
     "counts": {
       "advance": 282,
@@ -4050,27 +4050,27 @@
       "beginBehavior": 49,
       "broadcast": 15,
       "face": 6,
-      "interact": 14,
       "nudge": 12,
       "presentFrame": 232,
       "refresh": 49,
       "remove": 1,
       "script.cancel": 49,
       "script.tick": 282,
-      "sound": 20
+      "sound": 20,
+      "strike": 14
     },
     "blocks": [
-      "5bdd74d1c2837980",
-      "faeeaed3019dd6b8",
-      "d742a92ff1ccc822",
-      "9102d8d5e18733c7",
-      "81086b91d9848d14",
-      "0ccc1fcae2c98733",
-      "f7da01a6b610539b",
-      "c9cd6cebe8bd0982"
+      "79c30f9e41513ded",
+      "9f810963e9bd77f4",
+      "493d20184d79578c",
+      "b9cd3a7f3d4da435",
+      "69d85d9b37f28f52",
+      "73ecd97291ce30ec",
+      "1cb8502782a6054e",
+      "d2f21f9ab016ce21"
     ]
   },
-  "effect FlyingHeart seed 3": {
+  "effect invisible-projectile seed 3": {
     "updates": 300,
     "counts": {
       "advance": 318,
@@ -4078,7 +4078,6 @@
       "beginBehavior": 61,
       "broadcast": 15,
       "face": 3,
-      "interact": 21,
       "nudge": 12,
       "presentFrame": 256,
       "react": 1,
@@ -4086,20 +4085,21 @@
       "remove": 1,
       "script.cancel": 62,
       "script.tick": 318,
-      "sound": 26
+      "sound": 25,
+      "strike": 21
     },
     "blocks": [
-      "bbf76886377bdff2",
-      "eec3d6069ccc591d",
-      "363637ca154f027e",
-      "668a0f971c62aabd",
-      "c69b1b1805c20ee6",
-      "eb80ccaf2a7d42a9",
-      "c7560cde5514801a",
-      "182f99b00f921ff8"
+      "70510a1dd6b580a8",
+      "858c56803cc89bea",
+      "3a7eef913594c47c",
+      "0836f11f92a75bac",
+      "330f2871ed9f13da",
+      "846b85ad3f338268",
+      "f7f1a2340b7095ce",
+      "dffb93f7dde3de46"
     ]
   },
-  "effect FlyingHeart seed 8": {
+  "effect invisible-projectile seed 8": {
     "updates": 300,
     "counts": {
       "advance": 298,
@@ -4107,7 +4107,6 @@
       "beginBehavior": 60,
       "broadcast": 13,
       "face": 4,
-      "interact": 23,
       "nudge": 8,
       "presentFrame": 237,
       "react": 1,
@@ -4115,20 +4114,21 @@
       "remove": 1,
       "script.cancel": 61,
       "script.tick": 298,
-      "sound": 25
+      "sound": 24,
+      "strike": 23
     },
     "blocks": [
-      "fc9162a503dcb278",
-      "d6632166d8a41529",
-      "9ec00c3a770e24ab",
-      "b923f861af7c21d3",
-      "f4c1aeafc7564b4f",
-      "20544697de692f8a",
-      "69afc6a5732887de",
-      "9103914280e485c6"
+      "f35becccf0cdae51",
+      "3da6cb0c63e7c783",
+      "35fdc1ef9596649e",
+      "2b0e44693af758ae",
+      "16bb4183226436a8",
+      "5e90a52728b85bfc",
+      "72e1ae57195bdd95",
+      "0b37e6fc32d7e27e"
     ]
   },
-  "effect FlyingHeart seed 21": {
+  "effect invisible-projectile seed 21": {
     "updates": 300,
     "counts": {
       "advance": 284,
@@ -4136,7 +4136,6 @@
       "beginBehavior": 49,
       "broadcast": 15,
       "face": 6,
-      "interact": 24,
       "nudge": 12,
       "presentFrame": 234,
       "react": 1,
@@ -4144,191 +4143,18 @@
       "remove": 1,
       "script.cancel": 50,
       "script.tick": 284,
-      "sound": 21
+      "sound": 20,
+      "strike": 24
     },
     "blocks": [
-      "47735292bdd819c8",
-      "52a4985cea9e1192",
-      "83432bd14d527e2a",
-      "acb0cb169ff4b73c",
-      "b9dd1d4916ce4112",
-      "ed46a41734bef83b",
-      "353171dd788a15e7",
-      "74ac96bb8dea375b"
-    ]
-  },
-  "effect InvisibleProjectile seed 3": {
-    "updates": 300,
-    "counts": {
-      "advance": 318,
-      "beforeFrame": 257,
-      "beginBehavior": 61,
-      "broadcast": 15,
-      "face": 3,
-      "interact": 21,
-      "nudge": 12,
-      "presentFrame": 256,
-      "react": 1,
-      "refresh": 61,
-      "remove": 1,
-      "script.cancel": 62,
-      "script.tick": 318,
-      "sound": 26
-    },
-    "blocks": [
-      "0a4c5bc5139007ff",
-      "eec3d6069ccc591d",
-      "363637ca154f027e",
-      "668a0f971c62aabd",
-      "c69b1b1805c20ee6",
-      "eb80ccaf2a7d42a9",
-      "c7560cde5514801a",
-      "182f99b00f921ff8"
-    ]
-  },
-  "effect InvisibleProjectile seed 8": {
-    "updates": 300,
-    "counts": {
-      "advance": 298,
-      "beforeFrame": 238,
-      "beginBehavior": 60,
-      "broadcast": 13,
-      "face": 4,
-      "interact": 23,
-      "nudge": 8,
-      "presentFrame": 237,
-      "react": 1,
-      "refresh": 60,
-      "remove": 1,
-      "script.cancel": 61,
-      "script.tick": 298,
-      "sound": 25
-    },
-    "blocks": [
-      "09d9aea9b29eac2a",
-      "d6632166d8a41529",
-      "9ec00c3a770e24ab",
-      "b923f861af7c21d3",
-      "f4c1aeafc7564b4f",
-      "20544697de692f8a",
-      "69afc6a5732887de",
-      "9103914280e485c6"
-    ]
-  },
-  "effect InvisibleProjectile seed 21": {
-    "updates": 300,
-    "counts": {
-      "advance": 284,
-      "beforeFrame": 235,
-      "beginBehavior": 49,
-      "broadcast": 15,
-      "face": 6,
-      "interact": 24,
-      "nudge": 12,
-      "presentFrame": 234,
-      "react": 1,
-      "refresh": 49,
-      "remove": 1,
-      "script.cancel": 50,
-      "script.tick": 284,
-      "sound": 21
-    },
-    "blocks": [
-      "ee4ad107045e3613",
-      "52a4985cea9e1192",
-      "83432bd14d527e2a",
-      "acb0cb169ff4b73c",
-      "b9dd1d4916ce4112",
-      "ed46a41734bef83b",
-      "353171dd788a15e7",
-      "74ac96bb8dea375b"
-    ]
-  },
-  "effect Bomb seed 3": {
-    "updates": 300,
-    "counts": {
-      "advance": 318,
-      "beforeFrame": 257,
-      "beginBehavior": 61,
-      "broadcast": 15,
-      "face": 3,
-      "interact": 21,
-      "nudge": 12,
-      "presentFrame": 256,
-      "react": 1,
-      "refresh": 61,
-      "remove": 1,
-      "script.cancel": 62,
-      "script.tick": 318,
-      "sound": 26
-    },
-    "blocks": [
-      "5506901090e36fb3",
-      "eec3d6069ccc591d",
-      "363637ca154f027e",
-      "668a0f971c62aabd",
-      "c69b1b1805c20ee6",
-      "eb80ccaf2a7d42a9",
-      "c7560cde5514801a",
-      "182f99b00f921ff8"
-    ]
-  },
-  "effect Bomb seed 8": {
-    "updates": 300,
-    "counts": {
-      "advance": 298,
-      "beforeFrame": 238,
-      "beginBehavior": 60,
-      "broadcast": 13,
-      "face": 4,
-      "interact": 23,
-      "nudge": 8,
-      "presentFrame": 237,
-      "react": 1,
-      "refresh": 60,
-      "remove": 1,
-      "script.cancel": 61,
-      "script.tick": 298,
-      "sound": 25
-    },
-    "blocks": [
-      "8ef3b3ffed0fc00a",
-      "d6632166d8a41529",
-      "9ec00c3a770e24ab",
-      "b923f861af7c21d3",
-      "f4c1aeafc7564b4f",
-      "20544697de692f8a",
-      "69afc6a5732887de",
-      "9103914280e485c6"
-    ]
-  },
-  "effect Bomb seed 21": {
-    "updates": 300,
-    "counts": {
-      "advance": 284,
-      "beforeFrame": 235,
-      "beginBehavior": 49,
-      "broadcast": 15,
-      "face": 6,
-      "interact": 24,
-      "nudge": 12,
-      "presentFrame": 234,
-      "react": 1,
-      "refresh": 49,
-      "remove": 1,
-      "script.cancel": 50,
-      "script.tick": 284,
-      "sound": 21
-    },
-    "blocks": [
-      "a04851c903cee5c9",
-      "52a4985cea9e1192",
-      "83432bd14d527e2a",
-      "acb0cb169ff4b73c",
-      "b9dd1d4916ce4112",
-      "ed46a41734bef83b",
-      "353171dd788a15e7",
-      "74ac96bb8dea375b"
+      "4f3b7f2dae3267dd",
+      "80c027163ebb8edb",
+      "3f84282282247781",
+      "db1be5688537089d",
+      "a91b461dab6daa2e",
+      "befe3c6b0b638ae1",
+      "d6e8959c651b1667",
+      "5331be15d00a06bc"
     ]
   }
 }
