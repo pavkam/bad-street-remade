@@ -321,7 +321,7 @@ export abstract class Actor extends ActorEngine {
     created.actionMode = Interruption.ByNothing;
     created.actionLockTicks = ActionLock.MadeByActor;
     created.direction = this.state.direction;
-    this.game.actors.of(created).takePartner(this.state);
+    this.becomePartnerOf(created);
     created.motion.framesLeft = this.state.motion.framesLeft;
     created.motion.speed = this.state.motion.speed;
     const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;
@@ -338,8 +338,6 @@ export abstract class Actor extends ActorEngine {
     created.x = worldCoordinate(this.state.x + offset);
     // Rows count down the page: one thrown from the bottom row appears at the top (as the ball does, below).
     created.y = wrapPage(this.state.y - spawn.yOffset);
-    this.game.actors.of(created).control.partnerIdentity =
-      this.control.lastSelection?.identity ?? null;
 
     return true;
   }
@@ -367,11 +365,9 @@ export abstract class Actor extends ActorEngine {
     struck.blow.strikerAnchorX = wrapPage(this.state.x);
     this.game.actors.of(struck).requestImpact(definition.action);
     struck.blow.by = definition;
-    this.game.actors.of(struck).takePartner(this.state);
+    this.becomePartnerOf(struck);
     this.state.holdState = HoldState.Selected;
     this.state.target = struck;
-    this.game.actors.of(struck).control.partnerIdentity =
-      this.control.lastSelection?.identity ?? null;
 
     return true;
   }
@@ -382,14 +378,24 @@ export abstract class Actor extends ActorEngine {
     this.notePartnerWidth(other);
   }
 
+  /** The actor this one threw or struck is now its partner, and knows the action that did it. */
+  private becomePartnerOf(other: Slot): void {
+    const actor = this.game.actors.of(other);
+
+    actor.takePartner(this.state);
+    actor.control.partnerIdentity = this.control.lastSelection?.identity ?? null;
+  }
+
   broadcast(signal: ActorSignal): void {
     for (const other of this.game.slots.inUse()) {
       if (other === this.state || isSize(other.standing, ActorSize.Prop)) {
         continue;
       }
 
-      this.game.actors.of(other).requestSignal(signal);
-      this.game.actors.of(other).takePartner(this.state);
+      const actor = this.game.actors.of(other);
+
+      actor.requestSignal(signal);
+      actor.takePartner(this.state);
     }
 
     this.state.holdState = HoldState.Active;

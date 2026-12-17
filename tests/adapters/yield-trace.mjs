@@ -67,6 +67,8 @@ const INLINED_HELPERS = new Set([
   'biteInFlight',
   // What one enemy launches from several places, and the parts of its moves that several share.
   'launchBlade',
+  // How striking and throwing make the other actor their partner.
+  'becomePartnerOf',
   'say',
   'rise',
   'comeDown',
