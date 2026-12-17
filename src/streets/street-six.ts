@@ -3,22 +3,21 @@ import { granny } from '../actors/granny.js';
 import { karateGuy } from '../actors/karate-guy.js';
 import { mafioso } from '../actors/mafioso.js';
 import {
-  arriveAt,
   fromLeft,
   fromRight,
   marginFromRight,
   repeatedFromRight,
   rushFromLeft,
   slowFromRight,
-  street,
-} from '../street.js';
+} from '../actors/entry.js';
+import { Street } from './street.js';
 
 const grannyAndSlowMafiosi = 47.41;
 const repeatedMafioso = 68.97;
 const marginMafiosoWave = 77.59;
 const karateGuyWave = 98.28;
 
-export const sixthStreet = street({
+export const sixthStreet = new Street({
   id: 6,
   nextId: 7,
   timeLimitSeconds: 120,
@@ -31,7 +30,7 @@ export const sixthStreet = street({
       *play(scene) {
         yield scene.spawn(mafioso.cast, 'Margin mafioso', marginFromRight);
         yield scene.spawn(mafioso.cast, 'Rushing mafioso', rushFromLeft);
-        yield* arriveAt(scene, grannyAndSlowMafiosi);
+        yield* scene.arriveAt(grannyAndSlowMafiosi);
         yield scene.spawn(granny.cast, 'Granny', fromLeft);
         do {
           yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);

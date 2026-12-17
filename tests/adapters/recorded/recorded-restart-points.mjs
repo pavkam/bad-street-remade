@@ -1,5 +1,6 @@
 import { GameComponents } from '../../../dist/components.js';
 import { ORIGINAL_STREETS } from '../../../dist/streets/original-streets.js';
+import { Street } from '../../../dist/streets/street.js';
 
 // The pins of the stage clock set a street's checkpoint to 0 up to 7, beyond the restart points it
 // has, and recorded what the original's penalty table gave: [0, 30, 40, 60] by the checkpoint's
@@ -14,13 +15,13 @@ export function recordedRestartPointStreets() {
   return ORIGINAL_STREETS.map((street) => {
     const last = street.checkpoints[street.checkpoints.length - 1];
 
-    return {
+    return new Street({
       ...street,
       checkpoints: Array.from({ length: RESTART_POINTS }, (_, index) => ({
         ...(street.checkpoints[index] ?? last),
         timePenaltySeconds: RECORDED_PENALTIES[index % RECORDED_PENALTIES.length],
       })),
-    };
+    });
   });
 }
 

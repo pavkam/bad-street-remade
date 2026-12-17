@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { columnAt, panoramaLength } from '../dist/streets/encounter.js';
+import { Street } from '../dist/streets/street.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { ORIGINAL_PANORAMAS as directory } from './adapters/original-artwork.mjs';
 
@@ -21,18 +21,18 @@ for (const street of ORIGINAL_TEN) {
     const manifest = manifests.get(street.panorama);
 
     assert.ok(manifest, `no manifest for ${street.panorama}`);
-    assert.equal(panoramaLength(street.panorama), manifest.endColumn);
+    assert.equal(Street.panoramaLength(street.panorama), manifest.endColumn);
 
     const entries = Object.values(manifest.entries);
 
     for (const [index, checkpoint] of street.checkpoints.entries()) {
       assert.equal(
-        columnAt(street, checkpoint.at ?? 0),
+        street.columnAt(checkpoint.at ?? 0),
         entries[index].firstColumn,
         `first ${index}`,
       );
       assert.equal(
-        columnAt(street, checkpoint.gate ?? 100),
+        street.columnAt(checkpoint.gate ?? 100),
         entries[index].endColumn ?? manifest.endColumn,
         `gate ${index}`,
       );

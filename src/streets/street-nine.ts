@@ -6,14 +6,13 @@ import { karateGuy } from '../actors/karate-guy.js';
 import { mafioso } from '../actors/mafioso.js';
 import { scalper } from '../actors/scalper.js';
 import {
-  arriveAt,
   fromLeft,
   fromRight,
   marginFromRight,
   patrolling,
   repeatedFromRight,
-  street,
-} from '../street.js';
+} from '../actors/entry.js';
+import { Street } from './street.js';
 
 const karateAndGranny = 23.31;
 const patrollingKarateGuy = 27.54;
@@ -23,7 +22,7 @@ const scalperAndMafioso = 74.15;
 const fattyFight = 82.2;
 const closingKarateGuy = 99.15;
 
-export const ninthStreet = street({
+export const ninthStreet = new Street({
   id: 9,
   nextId: 8,
   timeLimitSeconds: 150,
@@ -36,13 +35,13 @@ export const ninthStreet = street({
       *play(scene) {
         yield scene.spawn(gorilla.cast, 'Opening gorilla');
         yield scene.spawn(gorilla.cast, 'Patrolling gorilla', patrolling);
-        yield* arriveAt(scene, karateAndGranny);
+        yield* scene.arriveAt(karateAndGranny);
         yield scene.spawn(karateGuy.cast, 'Karate guy');
         yield scene.spawn(granny.cast, 'Granny', fromRight);
         yield scene.waitPast(patrollingKarateGuy);
         scene.triggerEnemyTimeouts(granny.cast, fromRight);
         yield scene.spawn(karateGuy.cast, 'Patrolling karate guy', patrolling);
-        yield* arriveAt(scene, karateAndMafioso);
+        yield* scene.arriveAt(karateAndMafioso);
         yield scene.spawn(karateGuy.cast, 'Second patrolling karate guy', patrolling);
         yield scene.spawn(mafioso.cast, 'Repeated mafioso', repeatedFromRight);
         yield scene.waitPast(gorillaFight);
@@ -71,7 +70,7 @@ export const ninthStreet = street({
         scene.triggerEnemyTimeouts();
         yield scene.spawn(scalper.cast, 'Scalper');
         yield scene.spawn(mafioso.cast, 'Repeated mafioso', repeatedFromRight);
-        yield* arriveAt(scene, fattyFight);
+        yield* scene.arriveAt(fattyFight);
         scene.pauseScrolling();
         yield scene.spawn(fatty.cast, 'First checkpoint fatty');
         yield scene.spawn(fatty.cast, 'Second checkpoint fatty');

@@ -9,29 +9,7 @@ import type { Cast } from '../actors/cast.js';
 import { type ActorSpawn, castEntry, type EnemyCast, type EntrySide } from '../actors/entry.js';
 import { SpawnBehavior } from '../actors/action.js';
 import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
-import lengths from './compiled-street-lengths.js';
 import type { ScrollGate, Street } from './street.js';
-
-/** The length of the street picture named `name` in world columns: what landmarks are percents of. */
-export function panoramaLength(name: string): number {
-  const length = lengths[name];
-
-  if (length === undefined) {
-    throw new RangeError(`No panorama '${name}'`);
-  }
-
-  return length;
-}
-
-/**
- * The world column of a place along a street, given as a percentage of its length (0 is where the
- * street starts, 100 its end gate). Percentages carry two decimals, so rounding to the nearest column
- * reproduces every authored column: the error of a two-decimal percentage is at most 0.005% of a
- * street, about a hundredth of a column.
- */
-export function columnAt(street: Street, percent: number): number {
-  return Math.round((panoramaLength(street.panorama) * percent) / 100);
-}
 
 export type EncounterScene = Pick<
   Encounter,
@@ -44,6 +22,8 @@ export type EncounterScene = Pick<
   | 'pauseScrolling'
   | 'waitForEnemies'
   | 'resumeScrolling'
+  | 'arriveAt'
+  | 'fightCheckpointGuard'
 >;
 
 /** Which enemies of a family: those that entered from one edge, or all of a one-entry family. */
@@ -215,8 +195,31 @@ export class Encounter extends Script<boolean> {
     });
   }
 
+  /**
+   * The camera reaches a landmark: what is left of the previous wave leaves (only `leaving`, when
+   * given), and the next wave may enter in the same update.
+   */
+  *arriveAt(landmark: number, leaving?: EnemyCast): ScriptSequence<boolean> {
+    yield this.waitPast(landmark);
+    this.triggerEnemyTimeouts(leaving);
+  }
+
+  /**
+   * A checkpoint fight: the street stops scrolling, one guard steps in, and the fight lasts until
+   * every enemy of the guard's kind is beaten. The caller decides what happens just before (which
+   * leftovers time out) and just after (when scrolling resumes; the engine earns the checkpoint).
+   */
+  *fightCheckpointGuard(
+    guard: EnemyCast,
+    labels: { guard: string; cleared: string },
+  ): ScriptSequence<boolean> {
+    this.pauseScrolling();
+    yield this.spawn(guard, labels.guard);
+    yield this.waitForEnemies(guard, labels.cleared);
+  }
+
   waitPast(landmark: number): ScriptSignal {
-    return this.absoluteProgressWait(columnAt(this.street, landmark));
+    return this.absoluteProgressWait(this.street.columnAt(landmark));
   }
 
   pauseScrolling(): void {
@@ -248,7 +251,7 @@ export class Encounter extends Script<boolean> {
   }
 
   repeatThrough(landmark: number): ScriptSignal {
-    return this.repeatUntilProgress(columnAt(this.street, landmark));
+    return this.repeatUntilProgress(this.street.columnAt(landmark));
   }
 
   private repeatUntilProgress(column: number): ScriptSignal {

@@ -1,6 +1,6 @@
 import type { Slots } from '../actors/slots.js';
 import { Encounter, type EncounterContext, EncounterState } from './encounter.js';
-import { restartAt, type Street } from './street.js';
+import type { Street } from './street.js';
 import type { PlayerSession } from '../players.js';
 
 /** What the stage director needs of the game: the enemies' timeouts, the streets and what an encounter reads. */
@@ -50,9 +50,9 @@ export class StageDirector {
     const street = this.game.streets.find((candidate) => candidate.id === streetId);
 
     // A street the game does not list, or a restart point it does not have, is no stage.
-    const restart = street && restartAt(street, checkpoint);
+    const restart = street?.restartAt(checkpoint);
 
-    if (!restart) {
+    if (!street || !restart) {
       this.running = null;
 
       return false;

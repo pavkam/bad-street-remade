@@ -2,20 +2,21 @@
 
 Older commits, tapes and fixtures call a street a "level" or a "variant" (and its encounter host `Level`); the code says `streetId`, `Street` and `Encounter`.
 
-A street is **one value in one file**, made by `street()`: its identity, successor, time limit, the picture it draws and its restart points, each with the stretch of the street that follows it. The engine needs no change to play it. [tests/synthetic-street.test.mjs](../tests/synthetic-street.test.mjs) is a worked example: a street 11 that reuses street 6's picture, follows street 10 and loops back to street 6. [examples/promenade/street.ts](../examples/promenade/street.ts) is the smallest street that can be played from the menu.
+A street is **one value in one file**, an instance of `Street` (`new Street({ … })`): its identity, successor, time limit, the picture it draws and its restart points, each with the stretch of the street that follows it. The engine needs no change to play it. [tests/synthetic-street.test.mjs](../tests/synthetic-street.test.mjs) is a worked example: a street 11 that reuses street 6's picture, follows street 10 and loops back to street 6. [examples/promenade/street.ts](../examples/promenade/street.ts) is the smallest street that can be played from the menu.
 
 ## The street
 
-Everything an author imports about a street is in [`src/street.ts`](../src/street.ts): `street()`, the type of the scene a stretch plays on (`EncounterScene`) and the beats streets share. The enemies come from their own modules (`src/actors/<family>/<family>.ts`), whose `cast` is what a stretch spawns.
+The class [`Street`](../src/streets/street.ts) holds everything about a level: its picture, its parameters and its script. Its methods answer what the engine asks of it (`restartAt`, `columnAt`). The entrances streets share are in [`src/actors/entry.ts`](../src/actors/entry.ts), and the type of the scene a stretch plays on (`EncounterScene`) is in [`encounter.ts`](../src/streets/encounter.ts). The enemies come from their own modules (`src/actors/<family>/<family>.ts`), whose `cast` is what a stretch spawns.
 
 ```ts
-import { mafioso } from '../game/actors/mafioso.js';
-import { arriveAt, fromRight, street } from '../street.js';
+import { mafioso } from '../actors/mafioso.js';
+import { fromRight } from '../actors/entry.js';
+import { Street } from './street.js';
 
 const reinforcements = 43.1;
 const returningPatrol = 77.59;
 
-export const firstStreet = street({
+export const firstStreet = new Street({
   id: 1,
   nextId: 2,
   timeLimitSeconds: 160,
@@ -26,7 +27,7 @@ export const firstStreet = street({
     {
       *play(scene) {
         yield scene.spawn(mafioso.cast, 'First opponent', fromRight);
-        yield* arriveAt(scene, reinforcements);
+        yield* scene.arriveAt(reinforcements);
         yield scene.spawn(mafioso.cast, 'Reinforcement', fromRight);
       },
     },
@@ -34,7 +35,7 @@ export const firstStreet = street({
       at: 34.48,
       timePenaltySeconds: 30,
       *play(scene) {
-        yield* arriveAt(scene, returningPatrol);
+        yield* scene.arriveAt(returningPatrol);
         yield scene.spawn(mafioso.cast, 'Returning patrol', fromRight);
       },
     },
@@ -43,12 +44,12 @@ export const firstStreet = street({
 ```
 
 - **id** identifies the street; **nextId** is the whole of progression (the order 7 → 9 → 8 → 10 → 6 is data too). The displayed stage number only counts the streets played.
-- **timeLimitSeconds** is the countdown when the street is entered, a whole number of seconds from 1 to 999; `street()` throws a `RangeError` for any other.
+- **timeLimitSeconds** is the countdown when the street is entered, a whole number of seconds from 1 to 999; the `Street` constructor throws a `RangeError` for any other.
 - **enemyReach** is how near the player must be, in world units, before the shipped enemies act. **fastMomentum** is about the player: the running-jump momentum fades faster (`GameParameters.jump.momentumDecay`). **strikes** names the player's attacks here: a `family` and whether the player may `sweep`.
 - **panorama** names the picture under [`assets/graphics/panoramas`](../assets/graphics/panoramas); its width is the street's length in world columns.
 - **checkpoints** are the restart points in the order the player earns them. `at` says where one lies along the street, in percent of its length like every landmark (left out at the opening, which lies at 0); `timePenaltySeconds` is taken off the time limit when a stage starts there (left out: 0); `gate` says where the end gate holds the picture when it is not the street's end; `panorama` names the picture shown from there on when part of the street looks different (left out: the street's picture). A stage that starts at checkpoint _n_ plays the stretches from _n_ on; the engine earns the next restart point when a stretch ends (the last stretch earns none), so a stretch holds no call for it.
 
-A position is a percent of the street's length with two decimals; the engine turns it into the nearest column (`columnAt` in [encounter.ts](../src/streets/encounter.ts)), so two decimals reach every original column. Write each one as a constant of its own above the street.
+A position is a percent of the street's length with two decimals; the engine turns it into the nearest column (`Street.columnAt` in [street.ts](../src/streets/street.ts)), so two decimals reach every original column. Write each one as a constant of its own above the street.
 
 **Cleared.** A street is cleared when its last stretch has returned, the camera holds at the end gate and no enemy is left. The clear delay then runs, the time bonus is paid and the street `nextId` names is entered. A street with no enemy (the promenade) is cleared by walking right to the gate.
 
@@ -66,7 +67,7 @@ A stretch is a generator over the scene; it yields scheduling signals and perfor
 | `pauseScrolling()` / `resumeScrolling()`                         | Hold the camera for a fight and release it (`fightCheckpointGuard` is a whole fight).                                                                                                                         |
 | `triggerEnemyTimeouts(cast?)`                                    | Makes lingering enemies (all, or one cast) leave; the player and props are exempt.                                                                                                                            |
 
-The beats of [`src/street.ts`](../src/street.ts): `arriveAt(scene, landmark, leaving?)` waits for a landmark and lets what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling`. The player enters before the first stretch; the engine does it.
+The beats of the scene: `scene.arriveAt(landmark, leaving?)` waits for a landmark and lets what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling` (from [`src/actors/entry.ts`](../src/actors/entry.ts)). The player enters before the first stretch; the engine does it.
 
 A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five actors (the player among them) and the street has room for two enemies at once (a motorcyclist takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/gates/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped. Given the game's spawns it also refuses a spawn, wait or repeat that names a cast the game does not have (by street and label, as play would), and a stretch that makes no end in 10,000 calls (a loop that waits for a yes the check never gives). Run it on every new street:
 

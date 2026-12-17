@@ -3,7 +3,8 @@
 // the order is the caller's: a test puts it eleventh, the page first.
 import { mafioso } from 'badstr/actors/mafioso.js';
 import type { Enemy } from 'badstr/actors/enemy.js';
-import { arriveAt, fromRight, rushFromRight, street, type Street } from 'badstr/street.js';
+import { fromRight, rushFromRight } from 'badstr/actors/entry.js';
+import { Street } from 'badstr/streets/street.js';
 
 const first = 20;
 const second = 45;
@@ -14,7 +15,7 @@ const last = 85;
 export function lurkerStreet(enemy: Enemy, id: number, nextId: number): Street {
   const lurker = enemy.cast;
 
-  return street({
+  return new Street({
     id,
     nextId,
     timeLimitSeconds: 90,
@@ -25,12 +26,12 @@ export function lurkerStreet(enemy: Enemy, id: number, nextId: number): Street {
       {
         *play(scene) {
           yield scene.spawn(lurker, 'Lone lurker', fromRight);
-          yield* arriveAt(scene, first);
+          yield* scene.arriveAt(first);
           yield scene.spawn(lurker, 'First lurker', fromRight);
           yield scene.spawn(mafioso.cast, 'Escort', rushFromRight);
-          yield* arriveAt(scene, second);
+          yield* scene.arriveAt(second);
           yield scene.spawn(lurker, 'Second pair lurker', fromRight);
-          yield* arriveAt(scene, restartFight);
+          yield* scene.arriveAt(restartFight);
           scene.pauseScrolling();
           yield scene.spawn(lurker, 'Guard lurker', fromRight);
           yield scene.waitForEnemies(lurker, 'Guard gone');
@@ -43,7 +44,7 @@ export function lurkerStreet(enemy: Enemy, id: number, nextId: number): Street {
         *play(scene) {
           yield scene.spawn(lurker, 'Late lurker', fromRight);
           yield scene.spawn(mafioso.cast, 'Late mafioso', rushFromRight);
-          yield* arriveAt(scene, last);
+          yield* scene.arriveAt(last);
           yield scene.spawn(lurker, 'Last lurker', fromRight);
         },
       },

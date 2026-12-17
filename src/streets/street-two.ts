@@ -3,16 +3,14 @@ import { granny } from '../actors/granny.js';
 import { mafioso } from '../actors/mafioso.js';
 import { scalper } from '../actors/scalper.js';
 import {
-  arriveAt,
-  fightCheckpointGuard,
   fromLeft,
   fromRight,
   patrolFromLeft,
   patrolFromRight,
   patrolling,
   rushFromRight,
-  street,
-} from '../street.js';
+} from '../actors/entry.js';
+import { Street } from './street.js';
 
 const patrolWave = 33.78;
 const rushingMafioso = 40.54;
@@ -24,7 +22,7 @@ const crossingPair = 74.32;
 const scalperWave = 84.46;
 const lastGorilla = 94.59;
 
-export const secondStreet = street({
+export const secondStreet = new Street({
   id: 2,
   nextId: 3,
   timeLimitSeconds: 150,
@@ -36,23 +34,23 @@ export const secondStreet = street({
       *play(scene) {
         yield scene.spawn(mafioso.cast, 'First mafioso', fromRight);
         yield scene.spawn(granny.cast, 'Opening granny', fromRight);
-        yield* arriveAt(scene, patrolWave);
+        yield* scene.arriveAt(patrolWave);
         do {
           yield scene.spawn(mafioso.cast, 'Patrol wave', patrolFromRight);
         } while (yield scene.repeatThrough(rushingMafioso));
 
         scene.triggerEnemyTimeouts();
         yield scene.spawn(mafioso.cast, 'Rushing mafioso', rushFromRight);
-        yield* arriveAt(scene, scalperPatrol);
+        yield* scene.arriveAt(scalperPatrol);
         yield scene.spawn(mafioso.cast, 'Scalper escort', rushFromRight);
         yield scene.spawn(scalper.cast, 'Scalper patrol', patrolling);
         yield scene.waitPast(returningPatrol);
         scene.triggerEnemyTimeouts(mafioso.cast, fromRight);
         yield scene.spawn(mafioso.cast, 'Returning patrol', patrolFromRight);
-        yield* arriveAt(scene, checkpointApproach);
+        yield* scene.arriveAt(checkpointApproach);
         yield scene.spawn(mafioso.cast, 'Checkpoint approach', rushFromRight);
-        yield* arriveAt(scene, gorillaFight);
-        yield* fightCheckpointGuard(scene, gorilla.cast, {
+        yield* scene.arriveAt(gorillaFight);
+        yield* scene.fightCheckpointGuard(gorilla.cast, {
           guard: 'Checkpoint gorilla',
           cleared: 'Clear the gorilla',
         });
@@ -66,10 +64,10 @@ export const secondStreet = street({
         scene.triggerEnemyTimeouts();
         yield scene.spawn(mafioso.cast, 'Opening rush', rushFromRight);
         yield scene.spawn(mafioso.cast, 'Crossing patrol', patrolFromLeft);
-        yield* arriveAt(scene, crossingPair);
+        yield* scene.arriveAt(crossingPair);
         yield scene.spawn(mafioso.cast, 'Returning mafioso', fromLeft);
         yield scene.spawn(mafioso.cast, 'Second rush', rushFromRight);
-        yield* arriveAt(scene, scalperWave);
+        yield* scene.arriveAt(scalperWave);
         yield scene.spawn(scalper.cast, 'Scalper');
         do {
           yield scene.spawn(mafioso.cast, 'Mafioso wave', rushFromRight);

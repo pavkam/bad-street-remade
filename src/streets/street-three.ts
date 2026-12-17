@@ -4,8 +4,6 @@ import { karateGuy } from '../actors/karate-guy.js';
 import { mafioso } from '../actors/mafioso.js';
 import { scalper } from '../actors/scalper.js';
 import {
-  arriveAt,
-  fightCheckpointGuard,
   fromLeft,
   fromRight,
   patrolFromRight,
@@ -13,8 +11,8 @@ import {
   rushFromRight,
   slowFromLeft,
   slowFromRight,
-  street,
-} from '../street.js';
+} from '../actors/entry.js';
+import { Street } from './street.js';
 
 const scalperPair = 28.74;
 const grannyPatrol = 34.48;
@@ -27,7 +25,7 @@ const scalperAndBulldog = 74.71;
 const karateFight = 80.46;
 const finalKarateGuy = 91.95;
 
-export const thirdStreet = street({
+export const thirdStreet = new Street({
   id: 3,
   nextId: 4,
   timeLimitSeconds: 150,
@@ -39,16 +37,16 @@ export const thirdStreet = street({
       *play(scene) {
         yield scene.spawn(mafioso.cast, 'First rushing mafioso', rushFromRight);
         yield scene.spawn(mafioso.cast, 'Second rushing mafioso', rushFromLeft);
-        yield* arriveAt(scene, scalperPair);
+        yield* scene.arriveAt(scalperPair);
         yield scene.spawn(scalper.cast, 'Scalper');
         yield scene.spawn(mafioso.cast, 'Scalper escort', rushFromRight);
-        yield* arriveAt(scene, grannyPatrol);
+        yield* scene.arriveAt(grannyPatrol);
         yield scene.spawn(mafioso.cast, 'Patrol', patrolFromRight);
         yield scene.spawn(granny.cast, 'Granny with patrol', fromRight);
-        yield* arriveAt(scene, returningGranny);
+        yield* scene.arriveAt(returningGranny);
         yield scene.spawn(granny.cast, 'Returning granny', fromLeft);
         yield scene.spawn(mafioso.cast, 'Granny escort', fromRight);
-        yield* arriveAt(scene, checkpointGuards);
+        yield* scene.arriveAt(checkpointGuards);
         scene.pauseScrolling();
         yield scene.spawn(mafioso.cast, 'First checkpoint guard', rushFromRight);
         yield scene.spawn(mafioso.cast, 'Second checkpoint guard', rushFromLeft);
@@ -62,19 +60,19 @@ export const thirdStreet = street({
       *play(scene) {
         yield scene.spawn(mafioso.cast, 'Checkpoint rush', rushFromRight);
         yield scene.spawn(bulldog.cast, 'Bulldog');
-        yield* arriveAt(scene, bulldogPatrol);
+        yield* scene.arriveAt(bulldogPatrol);
         yield scene.spawn(mafioso.cast, 'Patrol', patrolFromRight);
         yield scene.spawn(bulldog.cast, 'Patrol bulldog');
-        yield* arriveAt(scene, rushingMafioso, bulldog.cast);
+        yield* scene.arriveAt(rushingMafioso, bulldog.cast);
         yield scene.spawn(mafioso.cast, 'Rushing mafioso', slowFromRight);
-        yield* arriveAt(scene, grannyPair);
+        yield* scene.arriveAt(grannyPair);
         yield scene.spawn(granny.cast, 'Granny', fromRight);
         yield scene.spawn(mafioso.cast, 'Granny escort', patrolFromRight);
-        yield* arriveAt(scene, scalperAndBulldog);
+        yield* scene.arriveAt(scalperAndBulldog);
         yield scene.spawn(scalper.cast, 'Scalper');
         yield scene.spawn(bulldog.cast, 'Bulldog with scalper');
-        yield* arriveAt(scene, karateFight, bulldog.cast);
-        yield* fightCheckpointGuard(scene, karateGuy.cast, {
+        yield* scene.arriveAt(karateFight, bulldog.cast);
+        yield* scene.fightCheckpointGuard(karateGuy.cast, {
           guard: 'Karate checkpoint guard',
           cleared: 'Clear the karate guy',
         });

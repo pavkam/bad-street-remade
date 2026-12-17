@@ -5,14 +5,8 @@ import { granny } from '../actors/granny.js';
 import { mafioso } from '../actors/mafioso.js';
 import { motorcyclist } from '../actors/motorcyclist.js';
 import { scalper } from '../actors/scalper.js';
-import {
-  fightCheckpointGuard,
-  fromLeft,
-  fromRight,
-  repeatedFromRight,
-  slowFromRight,
-  street,
-} from '../street.js';
+import { fromLeft, fromRight, repeatedFromRight, slowFromRight } from '../actors/entry.js';
+import { Street } from './street.js';
 
 const slowMafiosoWave = 23.61;
 const mafiosoCheckpointFight = 40.34;
@@ -20,7 +14,7 @@ const bulldogAndRepeatedMafiosi = 64.38;
 const basketBallerFight = 73.82;
 const motorcyclistFinale = 94.42;
 
-export const fifthStreet = street({
+export const fifthStreet = new Street({
   id: 5,
   nextId: 6,
   timeLimitSeconds: 150,
@@ -62,7 +56,7 @@ export const fifthStreet = street({
           yield scene.spawn(mafioso.cast, 'Repeated mafioso wave', repeatedFromRight);
         } while (yield scene.repeatThrough(basketBallerFight));
 
-        yield* fightCheckpointGuard(scene, basketBaller.cast, {
+        yield* scene.fightCheckpointGuard(basketBaller.cast, {
           guard: 'Basket baller checkpoint guard',
           cleared: 'Clear the basket baller',
         });

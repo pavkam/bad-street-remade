@@ -85,6 +85,18 @@ class RecordingScene {
     return this.pause();
   }
 
+  /** The same two beats as the engine's scene, played against this recording. */
+  *arriveAt(landmark, leaving) {
+    yield this.waitPast(landmark);
+    this.triggerEnemyTimeouts(leaving);
+  }
+
+  *fightCheckpointGuard(guard, labels) {
+    this.pauseScrolling();
+    yield this.spawn(guard, labels.guard);
+    yield this.waitForEnemies(guard, labels.cleared);
+  }
+
   waitForEnemies(cast, label, which = {}) {
     this.checkCast(cast, label, which.from);
 

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { STREET_CUES } from './adapters/recorded/dos-street-cues.mjs';
-import { columnAt } from '../dist/streets/encounter.js';
 import { ORIGINAL_STREETS } from '../dist/streets/original-streets.js';
 
 // The scenery checks are written as streets of checkpoints (src/world/street-cues.ts) and the
@@ -15,8 +14,8 @@ const PICTURES = ORIGINAL_STREETS.slice(0, 5);
 function plainTable() {
   return PICTURES.map((street) =>
     STREET_CUES[street.panorama].map((cues, index) => ({
-      firstColumn: columnAt(street, street.checkpoints[index].at ?? 0),
-      endColumn: columnAt(street, street.checkpoints[index].gate ?? 100),
+      firstColumn: street.columnAt(street.checkpoints[index].at ?? 0),
+      endColumn: street.columnAt(street.checkpoints[index].gate ?? 100),
       extraHitGroupsOnEntry: cues.extraHitGroupsOnEntry,
       extraHitGroupsByColumn: cues.extraHitGroupsByColumn,
     })),

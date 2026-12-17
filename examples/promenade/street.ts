@@ -2,13 +2,13 @@
 // stoops' picture and restart points, a minute on the clock and no enemy, so a player who only walks
 // right reaches the end gate. Where it stands in the order is the caller's.
 import type { EnemyCast } from 'badstr/actors/entry.js';
-import { arriveAt, street, type Street } from 'badstr/street.js';
+import { Street } from 'badstr/streets/street.js';
 
 const halfway = 50;
 
 /** The street; `id` and `nextId` place it in the list of streets, `enemy` is the one that walks in. */
 export function promenadeStreet(id: number, nextId: number, enemy?: EnemyCast): Street {
-  return street({
+  return new Street({
     id,
     nextId,
     timeLimitSeconds: 60,
@@ -22,7 +22,7 @@ export function promenadeStreet(id: number, nextId: number, enemy?: EnemyCast): 
             yield scene.spawn(enemy, 'Stomper', { from: 'right' });
           }
 
-          yield* arriveAt(scene, halfway);
+          yield* scene.arriveAt(halfway);
         },
       },
       {

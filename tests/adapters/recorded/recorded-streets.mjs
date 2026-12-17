@@ -12,13 +12,15 @@ const LAYOUT_PICTURES = [
 ];
 
 import { ORIGINAL_STREETS } from '../../../dist/streets/original-streets.js';
+import { Street } from '../../../dist/streets/street.js';
 
 /**
  * The street the original started a game on: street zero, before the first one played, which is won
  * and left at the first stage entry. The game starts on the first street now and has no such street;
  * the pins that start a game, or walk the streets, from the recorded state name it through this list.
  */
-export const STARTUP_STREET = {
+// It has no time to play (the constructor refuses a limit of 0), so it is a Street made without it.
+export const STARTUP_STREET = Object.assign(Object.create(Street.prototype), {
   id: 0,
   nextId: 1,
   timeLimitSeconds: 0,
@@ -27,7 +29,7 @@ export const STARTUP_STREET = {
   strikes: undefined,
   panorama: 'grey-stoops',
   checkpoints: [{ *play() {} }],
-};
+});
 
 export const RECORDED_STREETS = [STARTUP_STREET, ...ORIGINAL_STREETS];
 

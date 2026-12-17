@@ -4,21 +4,20 @@ import { granny } from '../actors/granny.js';
 import { mafioso } from '../actors/mafioso.js';
 import { scalper } from '../actors/scalper.js';
 import {
-  arriveAt,
   fromLeft,
   fromRight,
   marginFromRight,
   patrolling,
   slowFromRight,
-  street,
-} from '../street.js';
+} from '../actors/entry.js';
+import { Street } from './street.js';
 
 const openingMafiosoWave = 40.54;
 const gorillaFight = 68.92;
 const secondMafiosoWave = 81.08;
 const closingGorilla = 97.3;
 
-export const seventhStreet = street({
+export const seventhStreet = new Street({
   id: 7,
   nextId: 9,
   timeLimitSeconds: 130,
@@ -31,7 +30,7 @@ export const seventhStreet = street({
       *play(scene) {
         yield scene.spawn(granny.cast, 'Opening granny', fromRight);
         yield scene.spawn(granny.cast, 'Second opening granny', fromLeft);
-        yield* arriveAt(scene, openingMafiosoWave);
+        yield* scene.arriveAt(openingMafiosoWave);
         do {
           yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
         } while (yield scene.repeatThrough(gorillaFight));
@@ -53,7 +52,7 @@ export const seventhStreet = street({
       *play(scene) {
         yield scene.spawn(scalper.cast, 'Checkpoint scalper');
         yield scene.spawn(granny.cast, 'Checkpoint granny', fromRight);
-        yield* arriveAt(scene, secondMafiosoWave);
+        yield* scene.arriveAt(secondMafiosoWave);
         do {
           yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
         } while (yield scene.repeatThrough(closingGorilla));
