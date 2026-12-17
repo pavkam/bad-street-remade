@@ -1,26 +1,180 @@
 {
   "stageNumbers": {
     "rows": 400,
-    "digest": "a9ec0bc66af9a4b7d0ccf3a2728f614795b7bdc4ff81944628ebcddc5153dd78"
+    "digest": "a51522474f8720153c05616446e051e2b9f2dab180750ae6589769498ab124e7"
   },
   "menuSelections": [
-    ["4", [1, 0, 1, 0, 49, 1, 0, 3, 49, 47]],
-    ["14", [2, 1, 2, 1, 50, 1, 0, 3, 49, 47]],
-    ["114", [3, 2, 3, 2, 51, 1, 0, 3, 49, 47]],
-    ["1114", [1, 0, 1, 0, 49, 1, 0, 3, 49, 47]],
-    ["111114", [3, 2, 3, 2, 51, 1, 0, 3, 49, 47]],
-    ["11111111114", [2, 1, 2, 1, 50, 1, 0, 3, 49, 47]],
-    ["1111111111114", [1, 0, 1, 0, 49, 1, 0, 3, 49, 47]],
-    ["24", [1, 0, 1, 0, 49, 2, 0, 3, 50, 83]],
-    ["224", [1, 0, 1, 0, 49, 1, 0, 3, 49, 47]],
-    ["34", [1, 0, 1, 0, 49, 1, 1, 3, 49, 47]],
-    ["334", [1, 0, 1, 0, 49, 1, 0, 3, 49, 47]],
-    ["1234", [2, 1, 2, 1, 50, 2, 1, 3, 50, 83]]
+    [
+      "3",
+      {
+        "streetId": 1,
+        "stageNumber": 1,
+        "alternate": {
+          "streetId": 1,
+          "stageNumber": 1
+        },
+        "twoPlayers": false,
+        "menu": {
+          "street": 1,
+          "players": 1,
+          "furthest": 3
+        }
+      }
+    ],
+    [
+      "13",
+      {
+        "streetId": 2,
+        "stageNumber": 2,
+        "alternate": {
+          "streetId": 2,
+          "stageNumber": 2
+        },
+        "twoPlayers": false,
+        "menu": {
+          "street": 2,
+          "players": 1,
+          "furthest": 3
+        }
+      }
+    ],
+    [
+      "113",
+      {
+        "streetId": 3,
+        "stageNumber": 3,
+        "alternate": {
+          "streetId": 3,
+          "stageNumber": 3
+        },
+        "twoPlayers": false,
+        "menu": {
+          "street": 3,
+          "players": 1,
+          "furthest": 3
+        }
+      }
+    ],
+    [
+      "1113",
+      {
+        "streetId": 1,
+        "stageNumber": 1,
+        "alternate": {
+          "streetId": 1,
+          "stageNumber": 1
+        },
+        "twoPlayers": false,
+        "menu": {
+          "street": 1,
+          "players": 1,
+          "furthest": 3
+        }
+      }
+    ],
+    [
+      "111113",
+      {
+        "streetId": 3,
+        "stageNumber": 3,
+        "alternate": {
+          "streetId": 3,
+          "stageNumber": 3
+        },
+        "twoPlayers": false,
+        "menu": {
+          "street": 3,
+          "players": 1,
+          "furthest": 3
+        }
+      }
+    ],
+    [
+      "11111111113",
+      {
+        "streetId": 2,
+        "stageNumber": 2,
+        "alternate": {
+          "streetId": 2,
+          "stageNumber": 2
+        },
+        "twoPlayers": false,
+        "menu": {
+          "street": 2,
+          "players": 1,
+          "furthest": 3
+        }
+      }
+    ],
+    [
+      "1111111111113",
+      {
+        "streetId": 1,
+        "stageNumber": 1,
+        "alternate": {
+          "streetId": 1,
+          "stageNumber": 1
+        },
+        "twoPlayers": false,
+        "menu": {
+          "street": 1,
+          "players": 1,
+          "furthest": 3
+        }
+      }
+    ],
+    [
+      "23",
+      {
+        "streetId": 1,
+        "stageNumber": 1,
+        "alternate": {
+          "streetId": 1,
+          "stageNumber": 1
+        },
+        "twoPlayers": true,
+        "menu": {
+          "street": 1,
+          "players": 2,
+          "furthest": 3
+        }
+      }
+    ],
+    [
+      "223",
+      {
+        "streetId": 1,
+        "stageNumber": 1,
+        "alternate": {
+          "streetId": 1,
+          "stageNumber": 1
+        },
+        "twoPlayers": false,
+        "menu": {
+          "street": 1,
+          "players": 1,
+          "furthest": 3
+        }
+      }
+    ],
+    [
+      "123",
+      {
+        "streetId": 2,
+        "stageNumber": 2,
+        "alternate": {
+          "streetId": 2,
+          "stageNumber": 2
+        },
+        "twoPlayers": true,
+        "menu": {
+          "street": 2,
+          "players": 2,
+          "furthest": 3
+        }
+      }
+    ]
   ],
-  "controls": {
-    "rows": 512,
-    "digest": "475cbae9d0d566e81e7c811b35970d315130972a964fc1ed9477f89488c37b43"
-  },
   "demoGestures": [
     [
       0,

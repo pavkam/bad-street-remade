@@ -1,32 +1,15 @@
-import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
-import { setScrollGate } from '../../adapters/engine-views.mjs';
-// Serves session-rules.json: lives, progress, player switching and the stage counter (via adapters/session-probe.mjs).
-// The high-score entry, the leader's line and a new game's start moved to tests/pins/hud-panel (they read the panel's values).
-import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
+// Serves session-rules.json: awards and bonus lives, the time bonus, the stage clock, the hand-over between
+// players and what a stage's end does to the session, in the game's terms. The sound is the cue's recorded
+// number while the sound is worked on elsewhere.
 import { createHash } from 'node:crypto';
-import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
-import { trackCompletion } from '../../adapters/stage-completion.mjs';
+import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 import { Game } from '../../../dist/game/game.js';
+import { SHIPPED_STREETS } from '../../../dist/streets/shipped-streets.js';
 import { UnitKind } from '../../../dist/units/kinds.js';
-import {
-  additionOf,
-  boundaryResponseHeldOf,
-  initializeStageTimerDigitsOf,
-  progressOf,
-  responseCountOf,
-  scoreOf,
-  secondsOf,
-  setProgress,
-  setScore,
-  setSeconds,
-  stageOutcomeOf,
-  updateStageClockOf,
-  useMode,
-} from '../../adapters/session-probe.mjs';
+import { stageOutcomeOf, useMode } from '../../adapters/session-probe.mjs';
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
-/** Every scenario returns plain numbers or digests so any storage layout can reproduce them. */
 export async function sessionRuleScenarios() {
   return {
     awards: awardMatrix(),
@@ -34,69 +17,49 @@ export async function sessionRuleScenarios() {
     stageClockTicks: stageClockTicks(),
     playerAlternation: playerAlternation(),
     lifecycle: await lifecycle(),
-    // The rows of the earlier timeBonus and hudScore scenarios that the plain score (#734) leaves as they were.
-    timeBonusOutsideCorner: timeBonusMatrix(),
+    timeBonus: timeBonusMatrix(),
   };
 }
 
-/**
- * The time bonus over players, lives, scores and seconds. The corner is player two's extra life
- * earned inside a ones addition: the tens addition that follows took the lives-bar cell (109, 7,300
- * points in DOS); the plain score gives 5,000 as for player one (approved 2026-12-16, task #734).
- * Those rows are left out, so that every other row stays pinned; the departure has its own table
- * (tests/pins/time-bonus/time-bonus-departures.mjs) and exhaustive proof (tests/score-places.test.mjs).
- */
+/** The time bonus over players, lives, scores and seconds: the score, lives, sound and lives redrawn after. */
 function timeBonusMatrix() {
   const scores = [
     0, 1, 7, 99, 7_777, 9_999, 49_990, 49_997, 49_999, 99_900, 99_997, 99_999, 100_000, 123_456,
     999_999,
-  ].map((points) => Number.parseInt(String(points), 16));
+  ];
   const rows = [];
 
-  // Player 0 has no panel, so the lives bar is never drawn and the ten rounds always complete.
-  for (const player of [0, 1, 2]) {
+  for (const turn of ['first', 'second']) {
     for (let lives = 0; lives <= 5; lives++) {
       for (const score of scores) {
         for (const seconds of [0, 1, 7, 9, 10, 45, 99, 100, 123, 300]) {
           const game = new Game();
-          let redraws = 0;
-          let additions = 0;
-          let inCorner = false;
+          let bonusLives = 0;
           const award = game.session.award.bind(game.session);
 
-          // Each round adds ones, tens, hundreds in that order: the first of three is the ones.
-          game.session.award = (addition) => {
-            const isOnes = additions++ % 3 === 0;
-            const bonusLife = award(addition);
+          game.session.award = (points) => {
+            const bonusLife = award(points);
 
-            if (bonusLife) {
-              inCorner ||= isOnes && player === 2;
-              redraws++;
-            }
+            bonusLives += bonusLife ? 1 : 0;
 
-            // Nobody's bar is never drawn, and the count hears of a life by the bar.
-            return player !== 0 && bonusLife;
+            return bonusLife;
           };
 
-          game.session.activePlayerOrdinal = player;
+          game.session.turn = turn;
           game.session.active.lives = lives;
-          setScore(game.session.active, score);
-          setSeconds(game.session, seconds);
-          game.session.awardTimeBonus(game.session.stageSecondsRemaining);
-
-          if (inCorner) {
-            continue;
-          }
+          game.session.active.score = score;
+          game.session.secondsRemaining = seconds;
+          game.session.awardTimeBonus(game.session.secondsRemaining);
 
           rows.push([
-            player,
+            turn,
             lives,
             score,
             seconds,
-            scoreOf(game.session.active),
+            game.session.active.score,
             game.session.active.lives,
             selectorOfCue(game.audio.playing),
-            redraws,
+            bonusLives,
           ]);
         }
       }
@@ -108,7 +71,7 @@ function timeBonusMatrix() {
 
 function awardMatrix() {
   const rows = [];
-  const starts = [0, 0x90, 0x9990, 0x49_950, 0x49_990, 0x49_999, 0x99_990, 0x99_999, 0x100_000];
+  const starts = [0, 90, 9_990, 49_950, 49_990, 49_999, 99_990, 99_999, 100_000];
 
   for (const points of [10, 50, 100, 200, 300, 500, 1000, 1500, 2500, 5000]) {
     for (const lives of [0, 3, 4, 5]) {
@@ -116,21 +79,17 @@ function awardMatrix() {
         const game = new Game();
 
         game.session.active.lives = lives;
-        setScore(game.session.active, start);
-        const low = (((points % 100) / 10) | 0) * 16 + (points % 10);
-        const middle = ((Math.floor(points / 100) / 10) | 0) * 16 + (Math.floor(points / 100) % 10);
-        const bonusLife = game.session.award(additionOf({ low, middle }));
-        const result = { bonusLife, lives: game.session.active.lives };
+        game.session.active.score = start;
+        const bonusLife = game.session.award(points);
 
         rows.push([
           points,
           lives,
           start,
-          scoreOf(game.session.active),
-          result.bonusLife,
-          result.lives,
+          game.session.active.score,
+          bonusLife,
+          game.session.active.lives,
           selectorOfCue(game.audio.playing),
-          result.bonusLife ? 1 : 0,
         ]);
       }
     }
@@ -139,21 +98,18 @@ function awardMatrix() {
   return { rows: rows.length, digest: sha(rows) };
 }
 
+/** The seconds each street's restart points start the clock with: the first four places, where a street has them. */
 function stageClockStart() {
   const rows = [];
 
-  for (let variant = 1; variant <= 10; variant++) {
+  for (const street of SHIPPED_STREETS) {
     for (let checkpoint = 0; checkpoint <= 3; checkpoint++) {
-      const game = gameWithRecordedPenalties();
-      const calls = [];
+      if (street.restartAt(checkpoint) !== undefined) {
+        const game = new Game();
 
-      Object.assign(game.session.active, { streetId: variant, checkpoint });
-      initializeStageTimerDigitsOf(
-        game,
-        () => calls.push('dirty'),
-        () => calls.push('draw'),
-      );
-      rows.push([variant, checkpoint, secondsOf(game.session), calls.join()]);
+        game.session.startClock(street.secondsFrom(checkpoint));
+        rows.push([street.id, checkpoint, game.session.secondsRemaining]);
+      }
     }
   }
 
@@ -172,20 +128,21 @@ function stageClockTicks() {
         const { session, slots } = game;
         const player = slots.player;
         const trace = [];
-        let finished = 0;
 
-        setSeconds(session, seconds);
+        session.secondsRemaining = seconds;
         player.health = health;
 
-        for (let tick = 0; tick < 50 * 3 + 7; tick++) {
-          updateStageClockOf(game, () => finished++);
+        for (let frame = 0; frame < 53; frame++) {
+          if (!session.isDemo) {
+            game.stagePlay.runClock();
+          }
 
-          if (tick % 25 === 0) {
-            trace.push([secondsOf(session), session.updatesToNextStageSecond, player.health]);
+          if (frame % 8 === 0) {
+            trace.push([session.secondsRemaining, session.framesToNextSecond, player.health]);
           }
         }
 
-        rows.push([seconds, players, health, finished, trace]);
+        rows.push([seconds, players, health, trace]);
       }
     }
   }
@@ -193,47 +150,49 @@ function stageClockTicks() {
   return { rows: rows.length, digest: sha(rows) };
 }
 
+const playerRecord = (player) => [
+  player.lives,
+  player.earnsTimeBonus,
+  player.streetId,
+  player.checkpoint,
+  player.score,
+];
+
 function playerAlternation() {
   const rows = [];
 
   for (const players of [1, 2]) {
     for (const alternateLives of [0, 3]) {
-      for (const ordinal of [1, 2]) {
+      for (const turn of ['first', 'second']) {
         const game = new Game();
 
         useMode(game, players);
         const { session } = game;
 
-        session.activePlayerOrdinal = ordinal;
+        session.turn = turn;
         Object.assign(session.active, {
           lives: 4,
           streetId: 3,
           checkpoint: 1,
+          earnsTimeBonus: true,
+          score: 1_234,
         });
-        setProgress(session.active, 6);
-        setScore(session.active, 0x1_234);
         Object.assign(session.alternate, {
           lives: alternateLives,
           streetId: 5,
+          earnsTimeBonus: true,
+          score: 77_700,
         });
-        setProgress(session.alternate, 9);
-        setScore(session.alternate, 0x77_700);
         const switched = session.passTurn();
 
         rows.push([
           players,
           alternateLives,
-          ordinal,
+          turn,
           switched,
-          session.activePlayerOrdinal,
-          session.active.lives,
-          progressOf(session.active),
-          session.active.streetId,
-          scoreOf(session.active),
-          session.alternate.lives,
-          progressOf(session.alternate),
-          session.alternate.streetId,
-          scoreOf(session.alternate),
+          session.turn ?? null,
+          playerRecord(session.active),
+          playerRecord(session.alternate),
         ]);
       }
     }
@@ -242,18 +201,64 @@ function playerAlternation() {
   return rows;
 }
 
-function lifecycle() {
+/** The stage's state at its end: still held, finished, or clearing with so many frames of delay left. */
+const COMPLETIONS = [
+  { stage: 'clearing', clearDelayLeft: 0 },
+  { stage: 'clearing', clearDelayLeft: 1 },
+  { stage: 'held', clearDelayLeft: 0 },
+  { stage: 'finished', clearDelayLeft: 0 },
+];
+
+async function lifecycle() {
   const rows = [];
-  const scripts = [];
 
   for (const key of [undefined, '1']) {
     for (const playing of [false, true]) {
       for (const players of [0, 1, 2]) {
         for (const lives of [1, 2, 5]) {
           for (const alternateLives of [0, 3]) {
-            for (const countdown of [0, 1, 0x80, 0xff]) {
-              for (const gate of ['scrolling', 'background-held']) {
-                scripts.push({ key, playing, players, lives, alternateLives, countdown, gate });
+            for (const completion of COMPLETIONS) {
+              for (const heldAtEnd of [false, true]) {
+                const game = new Game();
+
+                useMode(game, players);
+                const { session, slots, stage } = game;
+                const calls = [];
+
+                session.turn = 'first';
+                session.active.lives = lives;
+                session.alternate.lives = alternateLives;
+                Object.assign(session.active, completion);
+                session.active.checkpoint = 2;
+                slots.player.role = playing ? UnitKind.Player : undefined;
+
+                if (heldAtEnd) {
+                  stage.encounter.holdAtEnd();
+                } else {
+                  stage.encounter.resumeScrolling();
+                }
+
+                stage.encounter.finished = true;
+                const outcome = await stageOutcomeOf(game, {
+                  pollKey: () => key,
+                  redrawLives: () => calls.push('lives'),
+                  markTimerTilesDirty: () => calls.push('timer'),
+                  enterHighScore: async () => {
+                    calls.push('high-score');
+
+                    return { returnToMenu: false };
+                  },
+                });
+
+                rows.push([
+                  [key ?? null, playing, players, lives, alternateLives, completion, heldAtEnd],
+                  outcome,
+                  calls.join(),
+                  session.turn ?? null,
+                  [session.active.stage, session.active.clearDelayLeft, session.active.checkpoint],
+                  [session.active.lives, session.alternate.lives],
+                  game.response.streetEdgeHeld,
+                ]);
               }
             }
           }
@@ -262,50 +267,5 @@ function lifecycle() {
     }
   }
 
-  return (async () => {
-    for (const script of scripts) {
-      const game = new Game();
-
-      trackHitResponse(game);
-      useMode(game, script.players);
-      const { session, slots, stage } = game;
-      const calls = [];
-
-      session.turn = 'first';
-      session.active.lives = script.lives;
-      session.alternate.lives = script.alternateLives;
-      const recorded = trackCompletion(session, script.countdown);
-
-      session.active.checkpoint = 2;
-      slots.player.role = script.playing ? UnitKind.Player : undefined;
-      setScrollGate(stage.encounter, script.gate);
-      stage.encounter.finished = true;
-      const outcome = await stageOutcomeOf(game, {
-        pollKey: () => script.key,
-        redrawLives: () => calls.push('lives'),
-        markTimerTilesDirty: () => calls.push('timer'),
-        streetHeldAtEnd: () => stage.heldAtEnd,
-        enterHighScore: async () => {
-          calls.push('high-score');
-
-          return { returnToMenu: false };
-        },
-      });
-
-      rows.push([
-        Object.values(script),
-        outcome,
-        calls.join(),
-        session.active.lives,
-        session.alternate.lives,
-        session.activePlayerOrdinal,
-        recorded.byte(),
-        session.active.checkpoint,
-        boundaryResponseHeldOf(game),
-        responseCountOf(game),
-      ]);
-    }
-
-    return { rows: rows.length, digest: sha(rows) };
-  })();
+  return { rows: rows.length, digest: sha(rows) };
 }
