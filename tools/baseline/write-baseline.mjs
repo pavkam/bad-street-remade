@@ -205,6 +205,11 @@ const PINS = [
     'captureGameNumbering',
   ],
   ['props-play', '../../tests/pins/props-play/props-play-capture.mjs', 'captureProps'],
+  [
+    'actor-lifecycle',
+    '../../tests/pins/actor-lifecycle/actor-lifecycle-capture.mjs',
+    'captureActorLifecycle',
+  ],
 ];
 
 for (const [fixture, module, name] of PINS) {

@@ -3,18 +3,8 @@
 // call (the actor's verbs and the cycle's entry points), so the trace holds while the class that
 // implements them is reorganised; a script is named by the order it was first seen in.
 import { UnitScript } from '../../dist/units/unit-script.js';
-import { UnitKind } from '../../dist/units/kinds.js';
 import { Encounter } from '../../dist/streets/encounter.js';
-import { recordedEntity } from './recorded/recorded-entity.mjs';
-
-/** The names the pin recorded for actor methods that have since been renamed. */
-const RECORDED_NAMES = {
-  strike: 'interact',
-  launch: 'spawn',
-  loseStamina: 'hurt',
-  setAsideAction: 'saveCurrentAction',
-  changeSize: 'replaceAsset',
-};
+import { unitRecord } from './unit-record.mjs';
 
 /** The actor methods the engine and the families call, by their current names. A name an actor lacks is skipped. */
 const WATCHED = [
@@ -42,36 +32,6 @@ const WATCHED = [
   'loseStamina',
   'award',
 ];
-
-/** The entity fields a row records, by their recorded names (see recorded-entity.mjs). */
-const FIELDS = [
-  'role',
-  'x',
-  'y',
-  'facing',
-  'direction',
-  'actionMode',
-  'actionLockTicks',
-  'frameSelector',
-  'frameDuration',
-  'frameDurationCopy',
-  'health',
-  'linkedSlot',
-  'linkedState',
-  'targetSlot',
-  'side',
-  'assetVariant',
-  'previousAssetVariant',
-  'animationFrame',
-  'horizontalDelta',
-  'timeoutTrigger',
-  'boundaryMode',
-  'motionPhase',
-  'motionRate',
-];
-
-/** What is thrown straight ahead. */
-const STRAIGHT_FLIERS = new Set([UnitKind.GrannyPurse, UnitKind.InvisibleProjectile]);
 
 /**
  * Starts watching a played stage. `events` collects what happened since the last `takeEvents`;
@@ -129,12 +89,7 @@ export function watchLifecycle(stage) {
 
         if (typeof method === 'function') {
           actor[name] = function (...args) {
-            // A thing thrown straight ahead asked for silence before it went.
-            if (name === 'remove' && STRAIGHT_FLIERS.has(actor.state.role)) {
-              events.push(`${slot}.sound`);
-            }
-
-            events.push(`${slot}.${RECORDED_NAMES[name] ?? name}`);
+            events.push(`${slot}.${name}`);
 
             return method.apply(this, args);
           };
@@ -164,16 +119,7 @@ export function watchLifecycle(stage) {
   };
 }
 
-/** One slot's recorded fields, in order, as one line. */
+/** One slot as the game holds it, as one line. */
 export function entityRow(entity) {
-  const recorded = recordedEntity(entity);
-
-  return FIELDS.map((field) => {
-    // A field that is missing (renamed or removed) must fail here, not read as an empty value.
-    if (!(field in recorded)) {
-      throw new RangeError(`The recorded entity has no field ${field}`);
-    }
-
-    return recorded[field];
-  }).join(',');
+  return JSON.stringify(unitRecord(entity));
 }
