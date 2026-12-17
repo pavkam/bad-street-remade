@@ -1,5 +1,5 @@
 import { standardExit, timedRemoval } from './combat/locomotion.js';
-import { heldStrike } from '../sounds/held-strike.js';
+import { heldStrike } from '../sounds/index.js';
 import { transformedHitReaction } from './combat/transform.js';
 import { heldComboReaction, heldLiftReaction } from './combat/lift.js';
 import { heldStrikeReaction } from './combat/held-strike.js';
@@ -141,7 +141,7 @@ export abstract class CombatantActor extends Actor {
 
   /** Ends the sound of a held strike, which plays on until the hold is over. */
   endHeldStrikeSound(): void {
-    this.game.audio.stopEffect(heldStrike);
+    this.game.audio.stop(heldStrike);
   }
 
   /** Whether the player is closer than the stage's reach plus a margin. */

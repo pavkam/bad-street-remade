@@ -2,8 +2,8 @@ import { ActorKind } from './kinds.js';
 import { ActorSize } from './actor-size.js';
 import { Facing } from './facing.js';
 import { Interruption } from './slots.js';
-import { mafiosoMiddleStrike } from '../sounds/mafioso-middle-strike.js';
-import { mafiosoOuterStrike } from '../sounds/mafioso-outer-strike.js';
+import { SoundPriority } from './sound-priority.js';
+import { mafiosoMiddleStrike, mafiosoOuterStrike } from '../sounds/index.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence, BehaviorFactory, Starts } from './actor.js';
 import { type BlowPrice, payBlow } from './combat/knockback.js';
@@ -348,7 +348,7 @@ class MafiosoActor extends CombatantActor {
 
   /** The blade is thrown once the swing is under way. */
   protected *overheadSwing(): ActorSequence {
-    this.sound(mafiosoOuterStrike);
+    this.sound(mafiosoOuterStrike, SoundPriority.mafiosoStrike, 'the mafioso swings');
     this.setInterruption(Interruption.ByHitsOnly);
     yield this.presentFrame(step(poses.BladeOverhead, { hold: 2, stop: true }));
     this.strike({ definition: InteractionId.OuterStrike, contactAhead: null });
@@ -372,7 +372,7 @@ class MafiosoActor extends CombatantActor {
   }
 
   private *thrust(cut: SpawnBehavior, closing: Pose): ActorSequence {
-    this.sound(mafiosoMiddleStrike);
+    this.sound(mafiosoMiddleStrike, SoundPriority.mafiosoStrike, 'the mafioso thrusts');
     this.setInterruption(Interruption.ByHitsOnly);
     yield this.presentFrame(step(poses.KnifeForward, { stop: true }));
 
@@ -388,7 +388,7 @@ class MafiosoActor extends CombatantActor {
   protected *crossSlash(): ActorSequence {
     const slash = { definition: InteractionId.OuterStrike, contactAhead: null };
 
-    this.sound(mafiosoOuterStrike);
+    this.sound(mafiosoOuterStrike, SoundPriority.mafiosoStrike, 'the mafioso slashes');
     this.setInterruption(Interruption.ByHitsOnly);
     this.face('partner');
     yield this.presentFrame(step(poses.BladeOverhead, { stop: true }));

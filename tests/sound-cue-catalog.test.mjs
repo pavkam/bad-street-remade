@@ -2,11 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { soundsOf } from './adapters/audio-cue.mjs';
 import { priorityRanks } from './adapters/priority-ranks.mjs';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { SoundPriority } from '../dist/actors/sound-priority.js';
+import * as shippedSounds from '../dist/sounds/index.js';
 import {
+  nameOfSound,
+  priorityOf,
   RECORDED_CUES,
   recordedPriorities,
-  UNREACHABLE_CUES,
 } from './adapters/recorded/cue-numbers.mjs';
 
 // The cue catalog as it was before ids, names and priorities came from one table.
@@ -95,39 +98,64 @@ const CATALOG = {
 
 const sounds = await soundsOf('.');
 
-test('the sounds keep every selector, name and place in the order of strength', () => {
+test('the sounds keep every selector, name and place in the order of priority', () => {
   // Silence has no sound.
-  const named = RECORDED_CUES.map((_, selector) => [sounds(selector)?.name, selector]).slice(1);
+  const named = RECORDED_CUES.map((_, selector) => [nameOfSound(sounds(selector)), selector]).slice(
+    1,
+  );
 
   assert.deepEqual(
     {
       ids: Object.fromEntries(RECORDED_CUES.map((name, selector) => [pascalCase(name), selector])),
       names: Object.fromEntries(named.map(([name, selector]) => [selector, name])),
       selectors: Object.fromEntries(named),
-      priorities: priorityRanks(recordedPriorities(sounds)),
+      priorities: priorityRanks(recordedPriorities()),
     },
     CATALOG,
   );
 });
 
-test('the game has every recorded sound but the three nothing requests, each in the file of its name', async () => {
-  const shipped = [];
+test('every sound stands in the file of its name, and the index gives them all', async () => {
+  const index = await import('../dist/sounds/index.js');
+  const files = readdirSync('dist/sounds').filter((path) => path.endsWith('.js'));
 
-  for (const file of readdirSync('dist/sounds').filter((path) => path.endsWith('.js'))) {
-    for (const exported of Object.values(await import(`../dist/sounds/${file}`))) {
-      if (exported.voices !== undefined) {
-        assert.equal(file, `${exported.name}.js`);
-        shipped.push(exported.name);
-      }
+  for (const file of files.filter((path) => path !== 'index.js')) {
+    const [[name, sound], ...others] = Object.entries(await import(`../dist/sounds/${file}`));
+
+    assert.deepEqual(others, [], `${file} is one sound`);
+    assert.equal(index[name], sound, `${file} is in the index`);
+    assert.equal(`${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}.js`, file);
+  }
+
+  assert.equal(Object.keys(index).length, files.length - 1);
+});
+
+test('a sound is asked for with the same priority everywhere', () => {
+  const asked = new Map();
+
+  for (const path of readdirSync('src', { recursive: true }).filter((name) =>
+    name.endsWith('.ts'),
+  )) {
+    const source = readFileSync(`src/${path}`, 'utf8');
+
+    for (const [, sound, priority] of source.matchAll(
+      /\.(?:sound|play)\(\s*(\w+),\s*SoundPriority\.(\w+)/g,
+    )) {
+      const name = new RegExp(`(\\w+) as ${sound}\\b`).exec(source)?.[1] ?? sound;
+
+      asked.set(name, (asked.get(name) ?? new Set()).add(SoundPriority[priority]));
     }
   }
 
-  // A sound added since the recordings may also be there; every recorded one still is.
+  // These are the priorities the recordings are played with.
   assert.deepEqual(
-    RECORDED_CUES.filter(
-      (name) => name !== 'silence' && !UNREACHABLE_CUES.includes(name) && !shipped.includes(name),
+    Object.fromEntries([...asked].map(([name, priorities]) => [name, [...priorities]]).sort()),
+    Object.fromEntries(
+      Object.entries(shippedSounds)
+        .filter(([, sound]) => Number.isFinite(priorityOf(sound)))
+        .map(([name, sound]) => [name, [priorityOf(sound)]])
+        .sort(),
     ),
-    [],
   );
 });
 

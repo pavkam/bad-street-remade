@@ -1,9 +1,8 @@
+import { createComposer } from './composer.js';
 import type {
   Beat,
-  Instrument,
   Noise,
   Pitch,
-  Sound,
   SoundOutput,
   SoundSystem,
   Track,
@@ -20,21 +19,19 @@ const HERTZ_PER_UNIT = 0.061133012491096164;
 const PITCH_RANGE = 65536;
 const COARSE = 256;
 const LOWEST_PITCH = 768;
-/** The octaves there are; a note transposed out of them is silent. */
-const OCTAVES = 16;
 /** The pitch of each note in octave 0. */
 const NOTES: Readonly<Record<Pitch, number>> = {
   C: 268,
-  'C#': 284,
+  CSharp: 284,
   D: 301,
-  'D#': 318,
+  DSharp: 318,
   E: 337,
   F: 358,
-  'F#': 379,
+  FSharp: 379,
   G: 401,
-  'G#': 425,
+  GSharp: 425,
   A: 451,
-  'A#': 477,
+  ASharp: 477,
   B: 506,
 };
 
@@ -46,10 +43,10 @@ function wrap(pitch: number): number {
 }
 
 function atOctave(pitch: number, octave: number): number {
-  return octave >= 0 && octave < OCTAVES ? wrap(pitch * 2 ** octave) : 0;
+  return wrap(pitch * 2 ** octave);
 }
 
-/** The wave of a vibrato. A voice keeps it from one note to the next, and from one instrument to the next. */
+/** The wave of a vibrato. A voice keeps it from one note to the next. */
 class Wave {
   pitch = 0;
   /** The note the wave was last started for; none yet. */
@@ -100,7 +97,6 @@ class Channel {
   /** What is heard of it: its pitch, and whether the note is still struck. */
   readonly heard = { pitch: 0, struck: false };
   private performance: Iterator<undefined, void> | undefined;
-  private instrument: Instrument = {};
   private readonly wave = new Wave();
   private octave = 0;
   /** The pitch of the note, and the one the voice is at on its way there. */
@@ -112,7 +108,7 @@ class Channel {
 
   /** Without a voice the channel rests. */
   constructor(voice: Voice | undefined) {
-    this.performance = voice && this.perform(voice());
+    this.performance = voice && this.perform(voice(createComposer()));
   }
 
   get playing(): boolean {
@@ -142,11 +138,6 @@ class Channel {
   /** Plays the beats of a voice: one `yield` a step. */
   private *perform(beats: Iterable<Beat>): Generator<undefined, void> {
     for (const beat of beats) {
-      if (beat.kind === 'instrument') {
-        this.instrument = beat.instrument;
-        continue;
-      }
-
       this.begin(beat);
 
       for (this.stepsLeft = beat.steps; this.stepsLeft > 0; this.stepsLeft--) {
@@ -154,16 +145,19 @@ class Channel {
           this.struck = false;
         }
 
-        this.modulate();
+        this.modulate(beat);
         yield;
       }
     }
   }
 
-  private begin(beat: Exclude<Beat, { kind: 'instrument' }>): void {
-    if (beat.kind === 'note') {
-      this.octave = beat.octave + (this.instrument.transpose ?? 0);
-      this.note = atOctave(NOTES[beat.pitch], this.octave);
+  private begin({ sounds, tied }: Beat): void {
+    if (sounds === 'rest') {
+      this.note = 0;
+      this.struck = false;
+    } else if (sounds !== 'hold') {
+      this.octave = sounds.octave;
+      this.note = atOctave(NOTES[sounds.pitch], this.octave);
       this.struck = true;
     }
 
@@ -171,15 +165,13 @@ class Channel {
       this.pitch = this.note;
     }
 
-    this.tied = beat.tied;
+    this.tied = tied;
   }
 
-  /** Moves the pitch one step, as the instrument has it. */
-  private modulate(): void {
-    const { glide, vibrato } = this.instrument;
-
-    if (glide !== undefined) {
-      this.slide(atOctave(glide, this.octave));
+  /** Moves the pitch one step, as the beat has it. */
+  private modulate({ slide, vibrato }: Beat): void {
+    if (slide !== undefined) {
+      this.slide(atOctave(slide, this.octave));
     } else if (!vibrato) {
       this.pitch = this.note;
     }
@@ -188,7 +180,7 @@ class Channel {
       return;
     }
 
-    if (glide !== undefined) {
+    if (slide !== undefined) {
       this.wave.follow(this.pitch, vibrato);
     } else {
       this.wave.swingAround(this.note, vibrato);
@@ -262,22 +254,25 @@ class Mixer {
   }
 }
 
-function channels(sound?: Sound): readonly Channel[] {
-  return Array.from({ length: VOICES }, (_, index) => new Channel(sound?.voices[index]));
+function channels(track?: Track): readonly Channel[] {
+  return Array.from({ length: VOICES }, (_, index) => new Channel(track?.voices[index]));
 }
 
-/** Plays a track and the effects over it, on an output that sounds one tone at a time. */
-export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
+/** Plays music and the effects over it, on an output that sounds one tone at a time. */
+export class Synthesizer implements SoundSystem {
   soundEnabled = true;
   musicEnabled = true;
 
-  private track: (S & Track) | undefined;
-  /** What plays: an effect or the track. */
-  private selected: S | undefined;
+  private track: Track | undefined;
+  /** What plays: an effect or the music. */
+  private selected: Track | undefined;
+  /** The priority of the effect that plays; every effect plays over the music. */
+  private priority = -Infinity;
+  private asked: string | undefined;
   /** What was started last, and whether to start it again all the same. */
-  private started: S | undefined;
+  private started: Track | undefined;
   private restartPending = false;
-  /** Steps until the track is heard, once it is its turn. */
+  /** Steps until the music is heard, once it is its turn. */
   private pause = 0;
 
   private music = channels();
@@ -289,11 +284,15 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
 
   constructor(private readonly output: SoundOutput) {}
 
-  get playing(): S | undefined {
+  get playing(): Track | undefined {
     return this.selected;
   }
 
-  enqueue(track: S & Track): void {
+  get reason(): string | undefined {
+    return this.asked;
+  }
+
+  enqueue(track: Track): void {
     this.track = track;
     this.pause = track.pauseSteps;
     this.music = channels(track);
@@ -303,19 +302,27 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
     }
   }
 
-  playTrack(): void {
+  playMusic(): void {
     this.selected = this.track;
+    this.priority = -Infinity;
+    this.asked = undefined;
     this.restartPending = false;
   }
 
-  playEffect(effect: S): void {
+  play(effect: Track, priority: number, reason: string): void {
+    if (priority <= this.priority) {
+      return;
+    }
+
     this.selected = effect;
+    this.priority = priority;
+    this.asked = reason;
     this.restartPending = true;
   }
 
-  stopEffect(effect: S): void {
+  stop(effect: Track): void {
     if (this.selected === effect) {
-      this.playTrack();
+      this.playMusic();
     }
   }
 
@@ -371,7 +378,7 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
     }
   }
 
-  private stepTrack(track: S & Track, starts: boolean): void {
+  private stepTrack(track: Track, starts: boolean): void {
     if (starts) {
       if (this.pause > 0) {
         this.pause--;
@@ -387,8 +394,8 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
     step(this.music);
   }
 
-  /** The first step of an effect only gets its voices ready. After its last one the track comes back. */
-  private stepEffect(effect: S, starts: boolean): void {
+  /** The first step of an effect only gets its voices ready. After its last one the music comes back. */
+  private stepEffect(effect: Track, starts: boolean): void {
     this.pause = this.track?.pauseSteps ?? 0;
 
     if (starts) {
@@ -401,12 +408,12 @@ export class Synthesizer<S extends Sound = Sound> implements SoundSystem<S> {
     }
 
     if (step(this.effects) === 'ended') {
-      this.playTrack();
+      this.playMusic();
     }
   }
 
-  private begin(sound: S): void {
-    this.started = sound;
+  private begin(track: Track): void {
+    this.started = track;
     this.restartPending = false;
   }
 

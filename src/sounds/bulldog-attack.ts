@@ -1,23 +1,21 @@
-import { type GameSound, Strength } from './game-sound.js';
-import { highStrike, impactRise } from './instruments.js';
-import { instrument, notes } from './notation.js';
+import { Track } from '../audio/index.js';
 
 /** The bulldog barks as it attacks. */
-export const bulldogAttack: GameSound = {
-  name: 'bulldog-attack',
-  strength: Strength.Bark,
-  voices: [
-    function* lowBark() {
-      yield impactRise;
-      yield* notes('C0/4 hold/2');
-    },
-    function* middleBark() {
-      yield highStrike;
-      yield* notes('C6/4 hold/2');
-    },
-    function* highBark() {
-      yield instrument({ transpose: -3 });
-      yield* notes('G4/4 hold/2');
-    },
-  ],
-};
+export const bulldogAttack = new Track([
+  function* (composer) {
+    composer.slide(3);
+    composer.vibrato({ depth: 160, halfCycleSteps: 2, begins: 'falling' });
+    yield composer.C2(4);
+    yield composer.hold(2);
+  },
+  function* (composer) {
+    composer.slide(1);
+    composer.vibrato({ depth: 252, halfCycleSteps: 2 });
+    yield composer.C9(4);
+    yield composer.hold(2);
+  },
+  function* (composer) {
+    yield composer.G1(4);
+    yield composer.hold(2);
+  },
+]);

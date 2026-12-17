@@ -2,7 +2,8 @@ import { ActorKind } from './kinds.js';
 import { ActorSize } from './actor-size.js';
 import { ENTER_FROM_RIGHT_X } from './landmarks.js';
 import { Interruption } from './slots.js';
-import { landing } from '../sounds/landing.js';
+import { SoundPriority } from './sound-priority.js';
+import { landing } from '../sounds/index.js';
 import { Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence, Starts } from './actor.js';
 import { CombatantActor } from './combatant.js';
@@ -243,7 +244,7 @@ class GorillaActor extends CombatantActor {
     yield this.presentFrame(step(poses.Landing, { shift: -10 }));
     yield this.presentFrame(step(poses.Landing, { ground: true }));
     yield this.presentFrame(step(poses.WalkTall));
-    this.sound(landing);
+    this.sound(landing, SoundPriority.footfall, 'the gorilla lands');
     yield this.presentFrame(step(poses.WalkTall));
     this.requestBlowResponse();
     this.changeSize('previous');

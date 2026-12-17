@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FAMILIES } from '../dist/actors/families.js';
-import { heldStrike } from '../dist/sounds/held-strike.js';
-import { jump } from '../dist/sounds/jump.js';
-import { knockdown } from '../dist/sounds/knockdown.js';
-import { landing } from '../dist/sounds/landing.js';
-import { streetTheme } from '../dist/sounds/street-theme.js';
+import { SoundPriority } from '../dist/actors/sound-priority.js';
+import { heldStrike, jump, knockdown, landing, streetTheme } from '../dist/sounds/index.js';
 import { refreshed } from './adapters/audio-cue.mjs';
 import { LURKER_PRESET, lurkers, pounceSound } from './adapters/lurker-family.mjs';
 import { startCast } from './adapters/play-stage.mjs';
@@ -25,7 +22,7 @@ test("an enemy's own sound is played from its own notes", () => {
   const { audio, lurker } = lurkerAt(300);
   const tones = [];
 
-  lurker.sound(pounceSound);
+  lurker.sound(pounceSound, SoundPriority.jump, 'a test');
   assert.equal(audio.playing, pounceSound);
 
   for (let tick = 0; tick < 12; tick++) {
@@ -40,35 +37,40 @@ test("an enemy's own sound is played from its own notes", () => {
   );
 });
 
-test('it gives way to a stronger sound and takes over from a weaker one', () => {
-  for (const [other, gaveWay] of [
-    [jump, false],
-    [heldStrike, false],
-    [knockdown, false],
-    [landing, true],
-    [streetTheme, true],
+test('it gives way to a sound of a higher priority and takes over from one of a lower', () => {
+  for (const [other, priority, gaveWay] of [
+    [jump, SoundPriority.jump, false],
+    [heldStrike, SoundPriority.heldStrike, false],
+    [knockdown, SoundPriority.finish, false],
+    [landing, SoundPriority.footfall, true],
   ]) {
     const { audio, lurker } = lurkerAt(300);
 
-    audio.playEffect(other);
-    lurker.sound(pounceSound);
-    assert.equal(audio.playing, gaveWay ? pounceSound : other, `the pounce against ${other.name}`);
+    audio.play(other, priority, 'another sound');
+    lurker.sound(pounceSound, SoundPriority.jump, 'a test');
+    assert.equal(
+      audio.playing,
+      gaveWay ? pounceSound : other,
+      `the pounce against priority ${priority}`,
+    );
   }
 
   const { audio, lurker } = lurkerAt(300);
 
-  lurker.sound(pounceSound);
-  lurker.sound(jump);
+  audio.playMusic();
+  assert.equal(audio.playing, streetTheme);
+  lurker.sound(pounceSound, SoundPriority.jump, 'a test');
+  lurker.sound(jump, SoundPriority.jump, 'a test');
   assert.equal(audio.playing, pounceSound, 'an equal one does not interrupt');
-  lurker.sound(knockdown);
-  assert.equal(audio.playing, knockdown, 'a stronger one does');
+  lurker.sound(knockdown, SoundPriority.finish, 'a test');
+  assert.equal(audio.playing, knockdown, 'one of a higher priority does');
 });
 
 test('the lurker sounds when it pounces', () => {
   const { stage, lurker } = lurkerAt(140);
   const asked = [];
 
-  // A stronger sound may be playing, so what it asks for is watched, not what is heard.
+  // A sound of a higher priority may be playing, so what it asks for is watched, not what is heard.
   lurker.sound = (sound) => asked.push(sound);
 
   for (let tick = 0; tick < 300 && !asked.includes(pounceSound); tick++) {

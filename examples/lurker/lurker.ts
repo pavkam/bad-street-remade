@@ -10,9 +10,8 @@ import { CombatantActor } from 'badstr/actors/combatant.js';
 import { companion, enemy } from 'badstr/actors/enemy.js';
 import { ProjectileActor } from 'badstr/actors/projectile.js';
 import { step } from 'badstr/actors/shared/frames.js';
-import type { GameSound } from 'badstr/sounds/game-sound.js';
-import { jump } from 'badstr/sounds/jump.js';
-import { instrument, notes } from 'badstr/sounds/notation.js';
+import { SoundPriority } from 'badstr/actors/sound-priority.js';
+import { Track } from 'badstr/audio/index.js';
 
 declare module 'badstr/actors/action.js' {
   /** The pebble's way of entering that only this enemy knows. */
@@ -24,24 +23,15 @@ declare module 'badstr/actors/action.js' {
 /** A way of entering that only this enemy knows: the pebble tumbles on the way. */
 export const TUMBLE = 'tumble' as const;
 
-/**
- * The pounce: a low growl that rises into the leap. It is as strong as a jump, so it does not interrupt one
- * and is not interrupted by one.
- */
-export const pounceSound: GameSound = {
-  name: 'lurker-pounce',
-  strength: jump.strength,
-  voices: [
-    function* growl() {
-      yield instrument({ transpose: -1, glide: 6, vibrato: { depth: 40, halfCycleSteps: 3 } });
-      yield* notes('C3/6 G3/12');
-    },
-    function* leap() {
-      yield instrument({ transpose: -2, glide: 5 });
-      yield* notes('D4/1~ G5/18');
-    },
-  ],
-};
+/** The pounce: a low growl that rises. */
+export const pounceSound = new Track([
+  function* (composer) {
+    composer.slide(6);
+    composer.vibrato({ depth: 40, halfCycleSteps: 3 });
+    yield composer.C2(6);
+    yield composer.G2(12);
+  },
+]);
 
 /** What decides the Lurker's choices (an enemy from outside brings its own values). */
 const lurkerTuning = {
@@ -133,7 +123,7 @@ export const lurker = enemy({
       },
       pounce: {
         crouch: step(poses.CrawlLow, { hold: 2, ground: true, stop: true }),
-        // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the height gained on each update of the leap
+        // eslint-disable-next-line names/no-magic-numbers -- the height gained on each update of the leap
         leap: [10, 6, 2, -2, -6, -10].map((shift) => step(poses.Pounce, { shift, speed: 8 })),
         land: step(poses.CrawlWide, { hold: 3, ground: true, stop: true }),
       },
@@ -203,7 +193,8 @@ export const lurker = enemy({
 
       *pounce(): ActorSequence {
         yield this.presentFrame(moves.pounce.crouch);
-        this.sound(pounceSound);
+        // With the priority of a jump: it does not cut across one, nor one across it.
+        this.sound(pounceSound, SoundPriority.jump, 'the lurker pounces');
         yield* this.presentFrames(moves.pounce.leap);
         this.strike(hits.pounce);
         yield this.presentFrame(moves.pounce.land);

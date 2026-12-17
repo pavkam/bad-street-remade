@@ -23,9 +23,9 @@ export class Lobby {
 
     await this.showPicture(assets.splash, SPLASH_SECONDS);
     this.game.startSoundTimer();
-    this.game.audio.playTrack();
+    this.game.audio.playMusic();
     await this.showPicture(assets.title, TITLE_SECONDS);
-    this.game.audio.playTrack();
+    this.game.audio.playMusic();
     this.prepareFirstMenu();
   }
 
@@ -35,7 +35,7 @@ export class Lobby {
     this.game.beginScreen();
     this.game.response.holdStreetEdge();
     this.game.hud.clock.resetFlash();
-    this.game.audio.playTrack();
+    this.game.audio.playMusic();
 
     return this.menu.run();
   }

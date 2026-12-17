@@ -1,8 +1,8 @@
 import { ActorKind } from './kinds.js';
 import { ActorSize } from './actor-size.js';
 import { Interruption } from './slots.js';
-import { grannyProjectile } from '../sounds/granny-projectile.js';
-import { grannyTurn } from '../sounds/granny-turn.js';
+import { SoundPriority } from './sound-priority.js';
+import { grannyProjectile, grannyTurn } from '../sounds/index.js';
 import { type ActionSelection, SpawnBehavior } from './action.js';
 import type { ActorFrame, ActorSequence, Starts } from './actor.js';
 import { fourFrameExit } from './combat/locomotion.js';
@@ -229,7 +229,7 @@ class GrannyActor extends CombatantActor {
     yield this.presentFrame(step(poses.PurseRaised, { hold: 2 }));
 
     do {
-      this.sound(grannyTurn);
+      this.sound(grannyTurn, SoundPriority.footfall, 'the granny turns');
       this.face('partner');
       yield* this.presentFrames(shake({ hold: 2 }));
     } while (this.carriedCountLeft(TURNS));
@@ -247,7 +247,7 @@ class GrannyActor extends CombatantActor {
     });
 
     if (thrown) {
-      this.sound(grannyProjectile);
+      this.sound(grannyProjectile, SoundPriority.award, 'the granny throws her purse');
       this.spendBonusProgress();
     }
 

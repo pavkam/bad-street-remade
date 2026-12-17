@@ -2,8 +2,8 @@ import { GameParameters } from '../../parameters.js';
 import { ActorDirection, Facing } from '../facing.js';
 import { HoldState } from '../slots.js';
 import type { Button } from '../../keyboard/index.js';
-import { jump } from '../../sounds/jump.js';
-import { landing } from '../../sounds/landing.js';
+import { SoundPriority } from '../sound-priority.js';
+import { jump, landing } from '../../sounds/index.js';
 import { type ActionIdentity, ActorSignal, sameIdentity } from '../action.js';
 import type { ActorFrame, ActorMotion, ActorSequence } from '../actor.js';
 import { hop, motionOptions, step } from '../shared/frames.js';
@@ -54,12 +54,12 @@ const STANDING_JUMPS: JumpArcs = {
 };
 
 export function* runningJump(player: PlayerActor): ActorSequence {
-  player.sound(jump);
+  player.sound(jump, SoundPriority.jump, 'the player jumps');
   yield* flyJump(player, RUNNING_JUMPS);
 }
 
 export function* standingJump(player: PlayerActor): ActorSequence {
-  player.sound(jump);
+  player.sound(jump, SoundPriority.jump, 'the player jumps');
   player.broadcast(ActorSignal.Jump);
   yield* flyJump(player, STANDING_JUMPS);
 }
@@ -68,7 +68,7 @@ export function* standingJump(player: PlayerActor): ActorSequence {
 function* flyJump(player: PlayerActor, jumps: JumpArcs): ActorSequence {
   yield* player.presentFrames(selectJumpArc(player, jumps));
 
-  player.sound(landing);
+  player.sound(landing, SoundPriority.footfall, 'the player lands');
   yield player.presentFrame(step(poses.WalkUpright, { hold: 2 }));
   yield player.refresh();
 }

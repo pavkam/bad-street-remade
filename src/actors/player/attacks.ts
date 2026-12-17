@@ -1,11 +1,14 @@
-import { forwardStrike as forwardStrikeSound } from '../../sounds/forward-strike.js';
-import { heldStrike } from '../../sounds/held-strike.js';
-import { heldStrikeFinale } from '../../sounds/held-strike-finale.js';
-import { jump } from '../../sounds/jump.js';
-import { knockback } from '../../sounds/knockback.js';
-import { liftStrike as liftStrikeSound } from '../../sounds/lift-strike.js';
-import { lowHit } from '../../sounds/low-hit.js';
-import { punch } from '../../sounds/punch.js';
+import { SoundPriority } from '../sound-priority.js';
+import {
+  forwardStrike as forwardStrikeSound,
+  heldStrike,
+  heldStrikeFinale,
+  jump,
+  knockback,
+  liftStrike as liftStrikeSound,
+  lowHit,
+  punch,
+} from '../../sounds/index.js';
 import { GameParameters } from '../../parameters.js';
 import { HoldState, Interruption } from '../slots.js';
 import { ActorSignal, SpawnBehavior } from '../action.js';
@@ -89,7 +92,7 @@ export function* sweep(player: PlayerActor): ActorSequence {
   yield player.presentFrame(step(poses.SideKick));
 
   if (player.strike({ definition: InteractionId.Upper, contactAhead: 44 })) {
-    player.sound(knockback);
+    player.sound(knockback, SoundPriority.blow, 'the side kick lands');
   }
 
   yield player.presentFrame(step(poses.SideKick, { hold: 3 }));
@@ -144,7 +147,7 @@ export function* liftStrike(player: PlayerActor): ActorSequence {
   }
 
   do {
-    player.sound(liftStrikeSound);
+    player.sound(liftStrikeSound, SoundPriority.lift, 'the player lifts someone');
     yield player.presentFrame(step(poses.StrikeExtended, { hold: 2 }));
     yield player.presentFrame(step(poses.KneeDrive, { hold: 2 }));
   } while (player.commandUnchanged());
@@ -185,7 +188,7 @@ export function* forwardStrike(player: PlayerActor): ActorSequence {
     yield player.presentFrame(step(poses.StrikeExtended, { hold: 4 }));
     player.nudge(-RECOIL_SHIFT);
     yield player.presentFrame(step(poses.StrikeRecoil, { hold: 3 }));
-    player.sound(forwardStrikeSound);
+    player.sound(forwardStrikeSound, SoundPriority.blow, 'the strike forward lands');
     player.nudge(RECOIL_SHIFT);
     yield player.presentFrame(step(poses.BentForward, { hold: 3 }));
     player.nudge(-LUNGE_SHIFT);
@@ -208,7 +211,7 @@ export function* extendedStrike(player: PlayerActor): ActorSequence {
   yield player.presentFrame(step(poses.AirPunch, { hold: 2 }));
 
   if (player.strike({ definition: InteractionId.Forward, contactAhead: 44 })) {
-    player.sound(lowHit);
+    player.sound(lowHit, SoundPriority.heavyHit, 'the long punch lands');
     yield player.presentFrame(step(poses.AirPunch, { hold: 2 }));
   }
 
@@ -216,7 +219,7 @@ export function* extendedStrike(player: PlayerActor): ActorSequence {
 }
 
 export function* combinationStrike(player: PlayerActor): ActorSequence {
-  player.sound(punch);
+  player.sound(punch, SoundPriority.blow, 'the player punches');
   yield player.presentFrame(step(poses.ShortPunch));
   player.strike({ definition: InteractionId.Stagger, contactAhead: 44 });
   yield player.presentFrame(step(poses.ShortPunch, { hold: 2 }));
@@ -237,7 +240,7 @@ const KICK_FLIGHT = [
 export function* jumpKick(player: PlayerActor): ActorSequence {
   const { kickDrop } = GameParameters.jump;
 
-  player.sound(jump);
+  player.sound(jump, SoundPriority.jump, 'the player jumps into a kick');
   player.broadcast(ActorSignal.ThrowRelease);
   yield player.presentFrame(step(poses.JumpRaised, { shift: 24, speed: 3 }));
   yield player.presentFrame(step(poses.JumpRaised, { shift: 10 }));
@@ -328,7 +331,7 @@ export function* heldLinkedStrike(player: PlayerActor): ActorSequence {
     yield player.presentFrame(step(poses.StrikeExtended, { hold: 2 }));
     player.nudge(-RECOIL_SHIFT);
     yield player.presentFrame(step(poses.StrikeRecoil, { hold: 2 }));
-    player.sound(heldStrike);
+    player.sound(heldStrike, SoundPriority.heldStrike, 'the player takes hold');
     player.nudge(LIFT_SHIFT);
     player.setInterruption(Interruption.ByAnything);
 
@@ -350,7 +353,7 @@ function* holdAndThrow(player: PlayerActor): ActorSequence {
   yield player.presentFrame(step(poses.LiftOverhead, { hold: 3 }));
 
   for (;;) {
-    player.sound(heldStrike);
+    player.sound(heldStrike, SoundPriority.heldStrike, 'the player holds someone up');
     yield player.presentFrame(step(poses.GrabOverhead, { hold: 2 }));
 
     if (!attackStillHeld(player)) {
@@ -364,7 +367,7 @@ function* holdAndThrow(player: PlayerActor): ActorSequence {
     }
   }
 
-  player.sound(heldStrikeFinale);
+  player.sound(heldStrikeFinale, SoundPriority.finish, 'the player throws whom he held');
   player.state.holdState = HoldState.Released;
   player.nudge(THROW_SHIFT);
   yield player.presentFrame(step(poses.StrikeExtended, { hold: 2 }));
@@ -375,7 +378,7 @@ function* holdAndThrow(player: PlayerActor): ActorSequence {
 function* collapseUnderWeight(player: PlayerActor): ActorSequence {
   yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
   player.loseStamina(1);
-  player.sound(knockback);
+  player.sound(knockback, SoundPriority.blow, 'the victim is too heavy to lift');
   yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
   yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
   yield player.presentFrame(step(poses.Grounded, { hold: 4 }));
