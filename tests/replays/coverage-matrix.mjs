@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { landmarks } from './landmarks.mjs';
+import { openingClearTapes } from './opening-clears.mjs';
 import { scenarios } from './scenarios.mjs';
 
 // The full-route coverage matrix, generated from the replay registry (scenarios.mjs), the landmark
@@ -41,7 +42,14 @@ export function registeredTapes() {
   return [...scenarios, karate];
 }
 
+/** The tapes recorded on the original after the tag (opening-clears.mjs), by id. */
+const RECORDED_LATER = new Set(openingClearTapes.map(({ id }) => id));
+
 function provenance(tape) {
+  if (tape.start === 'checkpoint' && RECORDED_LATER.has(tape.id)) {
+    return 'candidate-side entry at a restart point, recorded on the original';
+  }
+
   if (tape.start === 'opening') {
     const lost = tape.livesLost ? `, loses ${tape.livesLost} life (not a no-death clear)` : '';
 
