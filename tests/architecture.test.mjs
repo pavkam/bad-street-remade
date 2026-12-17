@@ -115,10 +115,14 @@ test('production functions and browser dependencies contain no CPU execution sca
     );
   }
 
-  assert.doesNotMatch(
-    readFileSync('src/units/unit-engine.ts', 'utf8'),
-    /ScriptResponse|ScriptDecision|currentStep/,
-  );
+  for (const name of ['unit-engine', 'unit-script', 'action-script', 'reactions']) {
+    assert.doesNotMatch(
+      readFileSync(`src/units/${name}.ts`, 'utf8'),
+      /ScriptResponse|ScriptDecision|currentStep/,
+      name,
+    );
+  }
+
   assert.doesNotMatch(stages, /LevelStep|private perform|export function spawn/);
 
   for (const file of files('src/units').filter((file) => file.endsWith('.ts'))) {

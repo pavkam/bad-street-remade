@@ -35,6 +35,8 @@ export interface SharedValues {
 /** The numbers of the game that units play by; the game states them (parameters.ts). */
 export interface UnitRules {
   readonly player: {
+    /** The health a heart fills him up to. */
+    readonly maxHealth: number;
     /** What being knocked off his feet costs the player, in health. */
     readonly knockdownStamina: number;
     readonly lieDownRounds: number;
@@ -96,6 +98,21 @@ export interface Shake {
   requestShake(): void;
   holdStreetEdge(): void;
   releaseStreetEdge(): void;
+}
+
+/** What a unit may ask for while its update runs. */
+export interface UnitServices {
+  /** The unit gives back the room it holds in the street. */
+  leaveRoom(unit: Slot): void;
+  /** The lives the panel shows changed. */
+  redrawLives(): void;
+}
+
+/** What an update of a unit came to. */
+export interface UnitUpdate {
+  readonly kind: 'unit';
+  /** Whether the unit left the street in it. */
+  readonly removed: boolean;
 }
 
 /**
