@@ -24,7 +24,8 @@ const CEILING_ROW = 20;
 /**
  * What an enemy throws or swings: it cannot be hit, strikes by itself and then goes. One that flies
  * straight ahead (the purse, the invisible projectile, whatever a family brings) plays
- * `flyFromStart`: a step an update until its hit lands or it leaves the screen. One that drops at random as it flies (the ball, the banana) uses the rows below.
+ * `flyFromStart`: a step an update until its hit lands or it leaves the screen. One that drops at
+ * random as it flies (the ball, the banana) uses the rows below.
  */
 export abstract class Projectile extends Unit {
   /** What a plain throw does when it appears: fly until it hits. It has no other start. */
