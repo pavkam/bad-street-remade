@@ -1,8 +1,6 @@
-import { Screen } from '../rendering/screen.js';
+import { NAME_LENGTH } from './high-score-table.js';
 import { TextField } from './text-field.js';
-import { line, type ScreenLine, textWidth } from '../rendering/font.js';
-import { SCREEN_COLOURS } from '../rendering/drawing.js';
-import { Player } from '../session/player.js';
+import { type ScreenLine, TEXT_HEIGHT } from './text-screen.js';
 import { requiredAt } from '../utils.js';
 import type { FlowStep } from '../game/index.js';
 import type { Game } from '../game/game.js';
@@ -14,9 +12,6 @@ const RANKED_SCORE_FRAMES = 89;
 /** ...and after one that did not. */
 const UNRANKED_SCORE_FRAMES = 70;
 
-/** Characters in a high-score name. */
-const NAME_LENGTH = 3;
-
 /** What a name that was left empty shows. */
 const EMPTY_NAME = '?';
 
@@ -26,32 +21,16 @@ interface NameEntry {
   readonly field: TextField;
 }
 
-/** The ten ranked rows start at row 10; rank, name and points each have a column. */
-export const highScoreTable = {
-  firstRow: 10,
-  ranks: 10,
-  rankColumn: 7,
-  nameColumn: 16,
-  pointsColumn: 22,
-} as const;
+/** Where the table stands, in percents of the screen: ranks and points end at their place, names begin at theirs. */
+export const highScoreTable = { top: 40, ranksEnd: 32.5, names: 40, pointsEnd: 70 } as const;
 
-/** The high-score title sits this many rows above the table. */
-const TITLE_ROWS_ABOVE_TABLE = 3;
-
-/**
- * The title sits three rows above the table, centred (rounding a half cell left); the column heads
- * start at the name column on the row above the table.
- */
-export const highScoreHeadings = [
-  line(
-    Math.floor((Screen.TEXT_GRID.columns - textWidth('THE TOP TEN')) / 2),
-    highScoreTable.firstRow - TITLE_ROWS_ABOVE_TABLE,
-    'THE TOP TEN',
-  ),
-  line(highScoreTable.nameColumn, highScoreTable.firstRow - 1, 'NAME   SCORE'),
+/** The title, and the heads of the columns over the first row. */
+export const highScoreHeadings: readonly ScreenLine[] = [
+  { x: 35, top: 28, text: 'THE TOP TEN' },
+  { x: highScoreTable.names, top: highScoreTable.top - TEXT_HEIGHT, text: 'NAME   SCORE' },
 ];
 
-/** A row of the table: a rank and a score are right-aligned in the places of a score. */
+/** A row of the table. */
 interface TableRow {
   readonly name: string;
   readonly score: number;
@@ -66,68 +45,14 @@ function highScoreRows(
   typing?: { rank: number; text: string },
 ): ScreenLine[] {
   return rows.flatMap(({ name, score }, rank) => {
-    const row = highScoreTable.firstRow + rank;
+    const top = highScoreTable.top + rank * TEXT_HEIGHT;
 
     return [
-      line(highScoreTable.rankColumn, row, String(rank + 1).padStart(Player.scorePlaces)),
-      line(highScoreTable.nameColumn, row, rank === typing?.rank ? typing.text : name),
-      line(highScoreTable.pointsColumn, row, String(score).padStart(Player.scorePlaces)),
+      { x: highScoreTable.ranksEnd, top, text: String(rank + 1), align: 'right' },
+      { x: highScoreTable.names, top, text: rank === typing?.rank ? typing.text : name },
+      { x: highScoreTable.pointsEnd, top, text: String(score), align: 'right' },
     ];
   });
-}
-
-/** One row of the table: a score and the initials of the player who earned it (spaces are blank). */
-interface HighScoreEntry {
-  score: number;
-  name: string;
-}
-
-/** The name of a row nobody has typed into yet. */
-const BLANK_NAME = ' '.repeat(NAME_LENGTH);
-
-/** The initials and points a new game starts with, best first (the original game's table). */
-const STARTING_SCORES: Readonly<Record<string, number>> = {
-  AMB: 9820,
-  NSB: 9780,
-  BOG: 8180,
-  RIC: 8160,
-  TEX: 7770,
-  RAY: 6070,
-  NMB: 6010,
-  DAV: 5760,
-  BSB: 2250,
-  WIL: 1730,
-};
-
-/** The ranked rows of the table, best first: a new score takes its place and the last row falls off. */
-export class HighScoreTable {
-  readonly rows: HighScoreEntry[] = Object.entries(STARTING_SCORES).map(([name, points]) => ({
-    score: points,
-    name,
-  }));
-
-  /** The best score, which the HUD shows beside the players' scores (the first row: rows are kept best first). */
-  get leader(): HighScoreEntry {
-    return requiredAt(this.rows, 0);
-  }
-
-  /**
-   * Puts a score in at its rank, below every score at least as high, with a blank name to type into;
-   * the rows below it move down and the last falls off. Gives the rank, or undefined when the score
-   * is too low to rank.
-   */
-  insert(score: number): number | undefined {
-    const rank = this.rows.findIndex((row) => score > row.score);
-
-    if (rank < 0) {
-      return undefined;
-    }
-
-    this.rows.splice(rank, 0, { score, name: BLANK_NAME });
-    this.rows.pop();
-
-    return rank;
-  }
 }
 
 /** The high-score screen: ranking a new score, entering its name and showing the table. */
@@ -148,13 +73,12 @@ export class HighScoreScreen {
     const typing = this.nameEntry;
 
     screenText.clear();
-    screenText.show(highScoreHeadings, SCREEN_COLOURS.text);
+    screenText.show(highScoreHeadings);
     screenText.show(
       highScoreRows(
         highScores.rows,
         typing && { rank: typing.rank, text: typing.field.shown(cursor === 'underscore') },
       ),
-      SCREEN_COLOURS.text,
     );
   }
 

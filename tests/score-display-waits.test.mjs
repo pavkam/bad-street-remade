@@ -5,7 +5,7 @@ import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
 import { Game } from '../dist/game/game.js';
 import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { scoreOf, setScore, useMode } from './adapters/session-probe.mjs';
-import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
+import { BUNDLED_ARTWORK } from '../dist/artwork/bundled-artwork.js';
 
 const artwork = BUNDLED_ARTWORK;
 const cases = [

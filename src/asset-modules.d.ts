@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/consistent-type-imports -- an ambient module can only name a type of another file with import() */
 
-type BuiltArtwork = import('./rendering/artwork.js').BuiltArtwork;
+type BuiltArtwork = import('./artwork/index.js').BuiltArtwork;
 
-type BuiltFamilyPictures = import('./rendering/drawing.js').BuiltFamilyPictures;
+type BuiltFamilyPictures = import('./artwork/index.js').BuiltFamilyPictures;
 
 declare module '*.png' {
   /** A picture file, imported: decoded when the game is built (`pngImport` in tools/build/png-import.mjs). */
-  const picture: import('./rendering/panorama.js').PanoramaPicture;
+  const picture: import('./streets/panorama.js').PanoramaPicture;
 
   export default picture;
 }

@@ -1,4 +1,4 @@
-import type { Bitmap } from '../rendering/drawing.js';
+import type { Picture } from '../rendering/index.js';
 
 /**
  * A presenter that counts the pictures it is shown and refuses more than `budget`, so a game that
@@ -6,16 +6,16 @@ import type { Bitmap } from '../rendering/drawing.js';
  * (the game draws every frame into one picture, so a reference would only show the last).
  */
 export class RecordingPresenter {
-  readonly pictures: Bitmap[] = [];
+  readonly pictures: Picture[] = [];
   presented = 0;
 
   constructor(
     private readonly budget: number,
     private readonly keep = false,
-    private readonly onPicture?: (picture: Bitmap) => void,
+    private readonly onPicture?: (picture: Picture) => void,
   ) {}
 
-  present(picture: Bitmap): void {
+  present(picture: Picture): void {
     if (++this.presented > this.budget) {
       throw new RangeError(`The game showed more than ${String(this.budget)} pictures`);
     }

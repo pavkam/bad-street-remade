@@ -1,9 +1,9 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
 import './recorded/prop-doubled-lines.mjs';
-import { fontTiles } from '../../dist/rendering/font.js';
+import { fontTiles } from '../../dist/artwork/font-tiles.js';
 import { Game } from '../../dist/game/game.js';
 import { TitleMenu } from '../../dist/lobby/menu.js';
-import { BaseSession } from '../../dist/session/session.js';
+import { BaseSession } from '../../dist/session/base-session.js';
 import { TwoPlayerSession } from '../../dist/session/two-player-session.js';
 import { StagePlay } from '../../dist/streets/stage-play.js';
 import { opposing } from '../../dist/streets/player-orders.js';

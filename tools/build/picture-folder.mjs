@@ -45,11 +45,11 @@ async function decodedFolder(directory) {
 }
 
 /**
- * A family's pictures for Node, as the game holds pictures (`Bitmap`), by the name a pose gives
+ * A family's pictures for Node, as the game holds pictures (`Picture`), by the name a pose gives
  * each. The folder is the whole list; adding a picture to it adds it to the family.
  */
 export async function readPictureFolder(directory) {
-  const { bitmapOf } = await import('../../dist/rendering/drawing.js');
+  const { bitmapOf } = await import('../../dist/artwork/pictures.js');
 
   return Object.fromEntries(
     Object.entries(await decodedFolder(directory)).map(([name, picture]) => [

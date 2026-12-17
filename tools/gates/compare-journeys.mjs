@@ -1075,10 +1075,13 @@ async function loadBuild(root) {
     load('dist/rendering/compiled-palette.js').catch(() => ({ default: { colours: [] } })),
     // The pictures are in the page's module; an older build has them in a module of their own.
     // The pictures moved to rendering/artwork.js on 2026-12-17; before, the page's module or resources.js.
-    load('dist/rendering/artwork.js')
+    // ...and to artwork/bundled-artwork.js later that day.
+    load('dist/artwork/bundled-artwork.js')
+      .catch(() => load('dist/rendering/artwork.js'))
       .catch(() => load('dist/game.js'))
       .then((module) => (module.BUNDLED_ARTWORK ? module : load('dist/resources.js'))),
-    load('dist/rendering/panorama.js'),
+    // A street's picture has no class of its own since 2026-12-17 (the compositor).
+    load('dist/rendering/panorama.js').catch(() => ({})),
     load('tests/adapters/stage-completion.mjs'),
     load('tests/adapters/session-probe.mjs'),
     // The journeys press the original's menu keys; a build from before 2026-12-16 still has that menu.

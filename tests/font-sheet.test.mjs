@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import * as font from '../dist/rendering/font.js';
+import * as font from '../dist/artwork/font-tiles.js';
 import { loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { fontSheetTiles } from '../tools/build/shipped-artwork.mjs';
-import { FONT_GLYPH_COUNT, GlyphTile, isTypedNameCharacter } from '../dist/rendering/font.js';
+import { FONT_GLYPH_COUNT, GlyphTile, isTypedNameCharacter } from '../dist/artwork/font-tiles.js';
 
 const FONT_SHEET_TILES = fontSheetTiles(font);
 

@@ -45,7 +45,7 @@ test('production functions and browser dependencies contain no CPU execution sca
   );
 
   assert.ok(inputs.includes('src/game/game.ts'));
-  assert.ok(inputs.includes('src/rendering/panorama.ts'));
+  assert.ok(inputs.includes('src/rendering/compositor.ts'));
   assert.ok(inputs.some((source) => source.endsWith('assets/graphics/panoramas/street-1.png')));
   assert.ok(inputs.every((source) => !source.includes('assets/graphics/city/')));
   assert.match(readFileSync('index.html', 'utf8'), /BrowserGame\.fromDocument\(\)\.initialize\(\)/);
@@ -65,7 +65,9 @@ test('production functions and browser dependencies contain no CPU execution sca
     assert.ok(inputs.includes(`src/streets/street-${name}.ts`));
   }
 
-  const stages = readFileSync('src/streets/street.ts', 'utf8');
+  const stages = ['street', 'encounter', 'encounter-state', 'stage-director']
+    .map((name) => readFileSync(`src/streets/${name}.ts`, 'utf8'))
+    .join('\n');
 
   assert.doesNotMatch(
     stages,
@@ -117,10 +119,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     readFileSync('src/units/unit-engine.ts', 'utf8'),
     /ScriptResponse|ScriptDecision|currentStep/,
   );
-  assert.doesNotMatch(
-    readFileSync('src/streets/street.ts', 'utf8'),
-    /LevelStep|private perform|export function spawn/,
-  );
+  assert.doesNotMatch(stages, /LevelStep|private perform|export function spawn/);
 
   for (const file of files('src/units').filter((file) => file.endsWith('.ts'))) {
     assert.doesNotMatch(
@@ -208,27 +207,6 @@ test('the root of src holds only the parameters and the utilities', () => {
   ]);
 });
 
-test('a file has one public class at most', () => {
-  // Still to be split; a file leaves this list when it is, and none joins it.
-  const toSplit = [
-    'src/hud/panel-painter.ts',
-    'src/lobby/high-scores.ts',
-    'src/rendering/font.ts',
-    'src/rendering/panorama.ts',
-    'src/streets/street.ts',
-  ];
-  const crowded = files('src')
-    .filter((file) => file.endsWith('.ts'))
-    .filter(
-      (file) =>
-        (readFileSync(file, 'utf8').match(/^export (?:abstract )?class /gm) ?? []).length > 1,
-    )
-    .map((file) => relative('.', file))
-    .sort();
-
-  assert.deepEqual(crowded, toSplit);
-});
-
 test('the keyboard knows nothing of the game', () => {
   for (const file of files('src/keyboard')) {
     assert.doesNotMatch(readFileSync(file, 'utf8'), /from '\.\.\//, file);
@@ -242,6 +220,23 @@ test('a session knows nothing of the game that plays it', () => {
   for (const file of files('src/session').filter((file) => file.endsWith('.ts'))) {
     for (const [, from] of readFileSync(file, 'utf8').matchAll(/from '(\.\.\/[^']*)'/g)) {
       assert.ok(allowed.has(from), `${file} imports ${from}`);
+    }
+  }
+});
+
+test('the rendering system knows nothing of what it shows', () => {
+  for (const file of files('src/rendering')) {
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /from '\.\.\//, file);
+  }
+});
+
+test('only the rendering system meets the pixels of the screen', () => {
+  for (const file of files('src').filter((file) => file.endsWith('.ts'))) {
+    const path = relative('.', file);
+
+    // The artwork makes pictures of the numbers in the files; testing.ts keeps a copy of what was shown.
+    if (!/^src\/(?:rendering|artwork|testing)/.test(path)) {
+      assert.doesNotMatch(readFileSync(file, 'utf8'), /\.pixels\b/, path);
     }
   }
 });

@@ -9,18 +9,11 @@ import { firstBandOf, recordedFirstBand } from './recorded/first-band.mjs';
 import { ownerRecords } from '../pins/asset-allocation/owner-cells.mjs';
 
 import { recordedDevice } from './recorded/recorded-menu.mjs';
-import { colourOf, SCREEN_COLOURS } from '../../dist/rendering/drawing.js';
+import { SCREEN_COLOURS } from '../../dist/artwork/colours.js';
+import { colourOf } from '../../dist/rendering/colour.js';
 import { recordedNumber } from './recorded/game-colours.mjs';
 
-const SKIPPED = new Set([
-  'game',
-  'view',
-  'parts',
-  'street',
-  'instances',
-  // The column the camera last composed the picture at; the recording kept it on the renderer.
-  'pictureColumn',
-]);
+const SKIPPED = new Set(['game', 'view', 'parts', 'street', 'instances']);
 
 /** The renderer state that no longer exists: the composition's views, repaint rectangles, cache source and clip, and the profile of the two looks. */
 export const GONE_RENDERER_STATE =
@@ -90,8 +83,8 @@ export function workspaceStateOf(game) {
   // The fixtures named the follow speed after the units it asked for.
   out['camera.requestedUnitsPerUpdate'] = out['camera.follow'];
   delete out['camera.follow'];
-  // The shake is the camera's offset now; the recordings held the shake request on the renderer.
-  delete out['camera.shakeRows'];
+  // The camera says whether it is shaken; the recordings held the shake request on the renderer.
+  delete out['camera.shaken'];
   // The recordings kept the requested shake and the colour behind a screen on the renderer.
   out['renderer.backgroundColor'] = recordedNumber(colourOf(SCREEN_COLOURS.ground));
   flatten(game.response, 'renderer.response', out, 1);

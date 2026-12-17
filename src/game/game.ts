@@ -8,12 +8,15 @@ import { LEAVE_KEY } from './keys.js';
 import { SessionMaker } from './session-maker.js';
 import { SoundTimer } from './sound-timer.js';
 import { type RandomInteger, randomInteger } from '../utils.js';
-import { Screen } from '../rendering/screen.js';
-import type { GameArtwork } from '../rendering/artwork.js';
-import { Font, TextLayer } from '../rendering/font.js';
-import { StreetScenery } from '../rendering/panorama.js';
+import { Compositor } from '../rendering/compositor.js';
+import type { GameArtwork } from '../artwork/index.js';
+import { GameFont } from '../artwork/game-font.js';
+import { PICTURE_SIZE } from '../artwork/picture-size.js';
+import { TextScreen } from '../lobby/text-screen.js';
+import { StreetScenery } from '../streets/street-scenery.js';
 import { FAMILIES, spritesWithPictures, type UnitFamily } from '../units/families.js';
-import { StageDirector, type Street, streetById } from '../streets/street.js';
+import { StageDirector } from '../streets/stage-director.js';
+import { type Street, streetById } from '../streets/street.js';
 import { GameParameters } from '../parameters.js';
 import type { Keyboard } from '../keyboard/index.js';
 import { NO_KEYS } from '../keyboard/no-keys.js';
@@ -30,14 +33,15 @@ import { Synthesizer } from '../audio/synthesizer.js';
 import { INITIAL_POSE } from '../units/player/poses.js';
 import type { Slots } from '../streets/playfield/slots.js';
 import { impact, streetTheme } from '../sounds/index.js';
-import { Camera, SHAKE_ROWS } from '../rendering/camera.js';
+import { Camera } from '../streets/camera.js';
 import { StreetShake } from '../streets/shake.js';
 import { Hud } from '../hud/hud.js';
-import { SpriteLayer } from '../rendering/sprites.js';
+import { UnitLayer } from '../streets/playfield/unit-layer.js';
 import type { Session } from '../session/index.js';
 import { DemoPlayer } from '../session/demo-player.js';
 import { Demo } from '../lobby/demo.js';
-import { HighScoreScreen, HighScoreTable } from '../lobby/high-scores.js';
+import { HighScoreScreen } from '../lobby/high-score-screen.js';
+import { HighScoreTable } from '../lobby/high-score-table.js';
 import { SHIPPED_STREETS } from '../streets/shipped-streets.js';
 import { StagePlay } from '../streets/stage-play.js';
 import { Lobby } from '../lobby/lobby.js';
@@ -72,9 +76,9 @@ export class Game {
   /** The street the screen shows behind everything else, if any. */
   readonly scenery: StreetScenery;
   /** The text the screen shows. */
-  readonly screenText: TextLayer;
+  readonly screenText: TextScreen;
   /** The picture and its layers: the panel, the street, the text and the units' sprites. */
-  readonly screen: Screen;
+  readonly screen: Compositor;
   /** The playthrough that is on, or the last one while the menu is up (see `startSession`). */
   private current: Session;
   readonly purse: PurseBonus;
@@ -130,9 +134,9 @@ export class Game {
     const glyphs = artwork?.glyphs ?? [];
 
     this.scenery = new StreetScenery(artwork?.panoramas, this.camera);
-    const font = new Font(glyphs);
+    const font = new GameFont(glyphs);
 
-    this.screenText = new TextLayer(font);
+    this.screenText = new TextScreen(font);
     // The session's own parts: each takes only what it uses, built in dependency order.
     this.audio = new Synthesizer(environment?.speaker ?? NO_OUTPUT);
     this.audio.enqueue(streetTheme);
@@ -161,17 +165,20 @@ export class Game {
       },
       currentStreet,
     );
-    this.hud = new Hud(
-      this.withSession({ slots, highScores: this.highScores }),
+    this.hud = new Hud(this.withSession({ slots, highScores: this.highScores }), {
       font,
-      artwork?.hud ?? new Map(),
-    );
+      pictures: artwork?.hud ?? new Map(),
+    });
     // From the back to the front: a sprite is drawn over the text and over the panel.
-    this.screen = new Screen(this.camera, [
-      ...this.hud.layers,
+    this.screen = new Compositor(PICTURE_SIZE, [
+      this.hud,
       this.scenery,
       this.screenText,
-      new SpriteLayer(slots, spritesWithPictures(artwork?.sprites ?? new Map(), this.families)),
+      new UnitLayer(
+        slots,
+        spritesWithPictures(artwork?.sprites ?? new Map(), this.families),
+        this.camera,
+      ),
     ]);
     this.combat = new CombatEngine({
       slots,
@@ -213,7 +220,6 @@ export class Game {
         }),
         camera: this.camera,
         scenery: this.scenery,
-        screen: this.screen,
       }),
     );
 
@@ -277,7 +283,7 @@ export class Game {
   }
 
   /**
-   * Begins an empty screen: no units, no street, no text, and the camera at rest at the street's start
+   * Begins an empty screen: no units, no street, and the camera at rest at the street's start
    * with its scroll released. The status panel keeps what it shows.
    */
   beginScreen(): void {
@@ -285,7 +291,6 @@ export class Game {
     this.camera.atRest();
     this.stage.encounter.resumeScrolling();
     this.scenery.leave();
-    this.screenText.clear();
   }
 
   /** The host the loop runs on; a game built without one cannot run it. */
@@ -345,9 +350,8 @@ export class Game {
     // A requested shake shows the frame shaken once, with its noise burst (or, with the sound off, one
     // tick), then still.
     if (response.takeShake()) {
-      this.camera.shakeRows = SHAKE_ROWS;
-      screen.draw();
-      this.host.present(screen.picture);
+      this.camera.shaken = true;
+      this.host.present(screen.compose());
 
       if (this.audio.soundEnabled) {
         this.audio.playNoise(impact);
@@ -356,10 +360,10 @@ export class Game {
         await this.waitTick();
       }
 
-      this.camera.shakeRows = 0;
+      this.camera.shaken = false;
     }
 
-    screen.draw();
+    screen.compose();
 
     await this.pacer.waitUntilFrameIsDue();
     this.session.passClockFrame();

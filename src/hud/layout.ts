@@ -1,23 +1,22 @@
-// Where the status panel's parts sit: three rows of text cells across the top of the screen, a
-// player's panel at each side and the clock and the stamina gauges in one column in the middle.
-import { Screen, type TextPlace } from '../rendering/screen.js';
+/*
+ * Where the status panel's parts stand, in percents of the screen: three lines of text across the top, a
+ * player's panel at each side, and the clock over the two stamina gauges between them.
+ */
+import type { Area } from '../rendering/index.js';
 
-// Rows (Screen.PANEL_ROWS of them): 0 is the turn marker and the clock, 1 the score and the stamina
-// bars, 2 the lives.
-export const TURN_ROW = 0;
-export const SCORE_ROW = 1;
-export const LIVES_ROW = 2;
+/** The panel: its three lines and an empty one under them, where the street begins. */
+export const PANEL: Area = { left: 0, top: 0, width: 100, height: 16 };
 
-/** The clock and the stamina bars share a column, centred on the screen (a half cell rounds right). */
+/** A line of the panel is this tall, and so is a piece of a bar. */
+export const LINE_HEIGHT = 4;
+/** A piece of a bar is this wide. */
+export const PIECE_WIDTH = 2.5;
+
+/** The tops of the lines: the turn and the clock, the score and the player's stamina, the lives and the enemy's. */
+export const LINES = { turn: 0, score: 4, lives: 8 } as const;
+
+/** The clock and the gauges begin at one place; the words before them end at another. */
+export const GAUGES = { left: 47.5, labelsEnd: 45 } as const;
+
+/** The clock shows this many digits. */
 export const CLOCK_DIGITS = 3;
-export const GAUGE_COLUMN = Math.ceil((Screen.TEXT_GRID.columns - CLOCK_DIGITS) / 2);
-
-/** A word that labels a gauge: it ends one cell before the gauge's column. */
-export interface PanelLabel {
-  readonly at: TextPlace;
-  readonly text: string;
-}
-
-export function labelBeforeGauge(text: string, row: number): PanelLabel {
-  return { at: { column: GAUGE_COLUMN - 1 - text.length, row }, text };
-}

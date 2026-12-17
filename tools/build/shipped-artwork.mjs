@@ -29,19 +29,20 @@ export function fontSheetTiles(font) {
   return font.SHEET_TILES;
 }
 
-/** The font sheet cut into one 8 x 8 picture per tile code (see `fontSheetTiles`); a code without a cell is blank. */
-function fontGlyphs(sheet, font, tileSize) {
+/** The font sheet cut into one square picture per tile code (see `fontSheetTiles`); a code without a cell is blank. */
+function fontGlyphs(sheet, font) {
+  const tileSize = sheet.width / FONT_SHEET_COLUMNS;
   const sheetTiles = fontSheetTiles(font);
   const rows = Math.ceil(sheetTiles.length / FONT_SHEET_COLUMNS);
 
   if (
-    sheet.width !== FONT_SHEET_COLUMNS * tileSize ||
+    !Number.isInteger(tileSize) ||
     sheet.height !== rows * tileSize ||
     sheet.pixels.some((pixel) => pixel > 1)
   ) {
     throw new PictureError(
       FONT_FILE,
-      `The font sheet must be ${String(FONT_SHEET_COLUMNS * tileSize)} x ${String(rows * tileSize)} of one bit shapes (index 0 and 1)`,
+      `The font sheet must be ${String(rows)} rows of ${String(FONT_SHEET_COLUMNS)} square one bit shapes (index 0 and 1)`,
     );
   }
 
@@ -88,12 +89,12 @@ function titlePicture(picture, file, size) {
  */
 export async function shippedArtwork(root, spriteFiles) {
   const load = (path) => import(pathToFileURL(join(root, 'dist', path)).href);
-  const [font, { Screen }, { hudPictureNames }] = await Promise.all([
-    load('rendering/font.js'),
-    load('rendering/screen.js'),
-    load('hud/panel-painter.js'),
+  const [font, { PICTURE_SIZE }, { hudPictureNames }] = await Promise.all([
+    load('artwork/font-tiles.js'),
+    load('artwork/picture-size.js'),
+    load('hud/pictures.js'),
   ]);
-  const monochromeWidth = Screen.SIZE.width * 2;
+  const monochromeWidth = PICTURE_SIZE.width * 2;
   const read = async (file) => new Uint8Array(await readFile(join(root, file)));
   const named = [...new Set(spriteFiles)].sort();
   const actual = await bitmapNames(join(root, SPRITE_FOLDER));
@@ -127,7 +128,6 @@ export async function shippedArtwork(root, spriteFiles) {
   const glyphs = fontGlyphs(
     fontSheet,
     font,
-    Screen.CELL,
     // A glyph's number 0 is the cell around the character: a hole, which the text's ink fills.
   ).map((glyph) => packer.add({ ...glyph, colours: fontSheet.palette, transparent: 0 }));
   const sprites = {};
@@ -150,10 +150,10 @@ export async function shippedArtwork(root, spriteFiles) {
 
   const splash = decodeIndexedPng(await read(SPLASH_FILE), SPLASH_FILE);
 
-  if (splash.width !== monochromeWidth || splash.height !== Screen.SIZE.height) {
+  if (splash.width !== monochromeWidth || splash.height !== PICTURE_SIZE.height) {
     throw new PictureError(
       SPLASH_FILE,
-      `The publisher splash must be ${String(monochromeWidth)} x ${String(Screen.SIZE.height)}`,
+      `The publisher splash must be ${String(monochromeWidth)} x ${String(PICTURE_SIZE.height)}`,
     );
   }
 
@@ -161,10 +161,11 @@ export async function shippedArtwork(root, spriteFiles) {
     throw new PictureError(SPLASH_FILE, 'Splash artwork must be monochrome');
   }
 
-  const titleFile = titlePicture(decodeIndexedPng(await read(TITLE_FILE), TITLE_FILE), TITLE_FILE, {
-    width: Screen.SIZE.width,
-    height: Screen.SIZE.height,
-  });
+  const titleFile = titlePicture(
+    decodeIndexedPng(await read(TITLE_FILE), TITLE_FILE),
+    TITLE_FILE,
+    PICTURE_SIZE,
+  );
   const title = packer.add({ ...titleFile, colours: titleFile.palette });
 
   const splashEntry = packer.add({ ...splash, colours: splash.palette });

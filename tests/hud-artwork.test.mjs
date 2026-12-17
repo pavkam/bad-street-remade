@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
-import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
-import { hudPictureNames } from '../dist/hud/panel-painter.js';
+import { BUNDLED_ARTWORK } from '../dist/artwork/bundled-artwork.js';
+import { hudPictureNames } from '../dist/hud/pictures.js';
 import { fileBitmap } from './adapters/artwork.mjs';
 
 test('the status panel brings one picture for each piece of its bars, as its files hold them', () => {

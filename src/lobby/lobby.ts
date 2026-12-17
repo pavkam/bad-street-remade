@@ -1,6 +1,6 @@
 import type { Game } from '../game/game.js';
 import { GameParameters } from '../parameters.js';
-import type { Bitmap } from '../rendering/drawing.js';
+import type { Picture } from '../rendering/index.js';
 import type { Session } from '../session/index.js';
 import { TitleMenu } from './menu.js';
 
@@ -41,7 +41,7 @@ export class Lobby {
   }
 
   /** Shows a picture for so many seconds, or until a key. */
-  private async showPicture(picture: Bitmap, seconds: number): Promise<void> {
+  private async showPicture(picture: Picture, seconds: number): Promise<void> {
     this.game.host.present(picture);
 
     for (let left = seconds * GameParameters.clock.framesPerSecond; left > 0; left--) {

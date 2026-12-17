@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../dist/game/game.js';
-import { highScoreTable } from '../dist/lobby/high-scores.js';
 
 // The table a new game starts with, as stored before it moved into session/high-scores.ts.
 const EXPECTED = [
@@ -27,6 +26,6 @@ test('a new game starts with the original high-score table, best first', () => {
   assert.deepEqual(Object.keys(rows[0]), ['score', 'name']);
 });
 
-test('the starting table has a row for every rank the screen draws', () => {
-  assert.equal(new Game().highScores.rows.length, highScoreTable.ranks);
+test('the starting table has ten ranks', () => {
+  assert.equal(new Game().highScores.rows.length, 10);
 });

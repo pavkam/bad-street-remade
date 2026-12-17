@@ -8,7 +8,7 @@ Every picture of the game lives here; its sounds are modules in [`src/sounds/`](
 | ------------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | A sprite (one pose)      | `graphics/sprites/<family>/<pose>.png`                   | The pose's name in kebab-case (`WalkWide` is `walk-wide.png`), cropped to its opaque pixels; one pixel is two world units |
 | A status-panel piece     | `graphics/hud/<name>.png`                                | 8 × 8: `stamina-filled`, `stamina-depleted`, `stamina-end`, `life`, `lives-end`; named in `src/hud/hud.ts`                |
-| The screen font          | `graphics/font.png`                                      | 128 × 24: one 8 × 8 cell per glyph; `src/rendering/font.ts` maps characters to cells                                      |
+| The screen font          | `graphics/font.png`                                      | 128 × 24: one 8 × 8 cell per glyph; `src/artwork/font-tiles.ts` maps characters to cells                                  |
 | The title and the splash | `graphics/title.png`, `graphics/splash.png`              | 320 × 200 and 640 × 200                                                                                                   |
 | A street's scenery       | `graphics/panoramas/<name>.png` (+ `<name>-<entry>.png`) | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)                                   |
 

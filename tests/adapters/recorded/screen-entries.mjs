@@ -2,11 +2,12 @@
 // character when the line was drawn). The game builds a screen's lines from what it shows, as text; this
 // builds the recorded entries from them: the lines as glyph numbers, and with `marker` (a stored
 // character code, tile + 47) the live cells replaced by what that code reads.
-import { fontTiles } from '../../../dist/rendering/font.js';
-import { highScoreHeadings } from '../../../dist/lobby/high-scores.js';
+import { fontTiles } from '../../../dist/artwork/font-tiles.js';
+import { highScoreHeadings } from '../../../dist/lobby/high-score-screen.js';
 import { menu } from '../../../dist/lobby/menu.js';
 import { stageComplete, stageStart, timeBonus } from '../../../dist/streets/stage-play.js';
 import { recordedMenuLines } from './recorded-menu.mjs';
+import { inCells } from './text-cells.mjs';
 
 const CODE_TO_TILE = 47;
 const CONTROLS_ROW = 14;
@@ -50,8 +51,8 @@ function glyphLines(lines, liveCells, marker, shown = { players: 1 }) {
 /** The recorded entries, by name (the menu's controls were two entries of their own). */
 export function recordedScreens(marker) {
   const shown = { street: 1, players: 1 };
-  const keyboard = recordedMenuLines(menu(shown), 'keyboard');
-  const joystick = recordedMenuLines(menu(shown), 'joystick');
+  const keyboard = recordedMenuLines(menu(shown), 'keyboard').map(inCells);
+  const joystick = recordedMenuLines(menu(shown), 'joystick').map(inCells);
   // The controls' option is the one on the menu's third row of options.
   const isControls = ({ row }) => row === CONTROLS_ROW;
   const body = keyboard.filter((line) => !isControls(line));
@@ -65,15 +66,17 @@ export function recordedScreens(marker) {
     menu: glyphLines(body, live, marker),
     keyboardControls: glyphLines(keyboard.filter(isControls), {}, marker),
     joystickControls: glyphLines(joystick.filter(isControls), {}, marker),
-    stageComplete: glyphLines(stageComplete, {}, marker),
+    stageComplete: glyphLines(stageComplete.map(inCells), {}, marker),
     // The seconds left stood in a line of their own, after the words.
     timeBonus: glyphLines(
-      timeBonus('   ').map((line) => ({ ...line, text: line.text.slice(0, TIME_BONUS_WORDS) })),
+      timeBonus('   ')
+        .map(inCells)
+        .map((line) => ({ ...line, text: line.text.slice(0, TIME_BONUS_WORDS) })),
       {},
       marker,
     ),
-    stageStart: glyphLines(stageStart(0), { 0: [-2, -1] }, marker),
-    highScoreTitle: glyphLines(highScoreHeadings.slice(0, 1), {}, marker),
-    highScoreColumns: glyphLines(highScoreHeadings.slice(1), {}, marker),
+    stageStart: glyphLines(stageStart(0).map(inCells), { 0: [-2, -1] }, marker),
+    highScoreTitle: glyphLines(highScoreHeadings.slice(0, 1).map(inCells), {}, marker),
+    highScoreColumns: glyphLines(highScoreHeadings.slice(1).map(inCells), {}, marker),
   };
 }
