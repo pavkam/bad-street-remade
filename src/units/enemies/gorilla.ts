@@ -6,14 +6,14 @@ import { Interruption } from '../state.js';
 import { landing } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
 import { Impact } from '../impact.js';
-import { SpawnBehavior } from '../action.js';
-import type { Starts, UnitSequence } from '../unit.js';
+import { SpawnBehavior, type Starts } from '../action.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { enterFacingLeftAt } from '../../streets/entry.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
+import type { UnitSequence } from '../unit-script.js';
 
 const sheet = poseSheet(
   'gorilla',

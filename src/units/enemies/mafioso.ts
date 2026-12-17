@@ -5,10 +5,9 @@ import { Facing } from '../facing.js';
 import { Interruption } from '../state.js';
 import { mafiosoMiddleStrike, mafiosoOuterStrike } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
-import { type ActionSelection, SpawnBehavior } from '../action.js';
+import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
 import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
-import type { BehaviorFactory, Starts, UnitSequence } from '../unit.js';
 import { standardWalk } from './walks.js';
 import { sheet as playerSheet } from '../player/poses.js';
 import { Fighter } from './fighter.js';
@@ -17,6 +16,7 @@ import { hit } from '../../combat/hit.js';
 import { Band } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { type Pose, poseSheet } from '../shared/pose-sheet.js';
+import type { BehaviorFactory, UnitSequence } from '../unit-script.js';
 
 const sheet = poseSheet(
   'mafioso',

@@ -1,9 +1,9 @@
 import { knockback } from '../../../sounds/index.js';
 import { SoundPriority } from '../../sound-priority.js';
-import type { UnitSequence } from '../../unit.js';
 import { step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';
 import type { PlayerUnit } from '../player.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
 

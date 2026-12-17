@@ -1,11 +1,11 @@
 import { UnitSize } from '../../unit-size.js';
 import { Interruption } from '../../state.js';
-import type { UnitSequence } from '../../unit.js';
 import type { Fighter } from '../fighter.js';
 import { sheet as playerSheet } from '../../player/poses.js';
 import { step } from '../../shared/frames.js';
 import { holdUntilLetGo } from './held-strike.js';
 import { struggleFree } from './transform.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 const player = playerSheet.poses;
 

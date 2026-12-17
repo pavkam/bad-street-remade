@@ -59,6 +59,8 @@ test('the four verb groups of the guide are the verbs an enemy has', () => {
       ...actorMembers(VERBS, '// ---- For the family checks'),
       ...addedVerbs('../src/units/character.ts'),
       ...addedVerbs('../src/units/enemies/enemy.ts'),
+      // The engine's own, which a move may call.
+      'setAsideAction',
     ]),
   );
 });

@@ -2,9 +2,8 @@ import type { BlowPrice } from './index.js';
 import { UnitKind } from '../kinds.js';
 import { bulldogAttack } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
-import { type ActionSelection, SpawnBehavior } from '../action.js';
+import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
-import type { Starts, UnitSequence } from '../unit.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { hit } from '../../combat/hit.js';
@@ -12,6 +11,7 @@ import { knockedBack } from './reactions/knockback.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { hop, step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
+import type { UnitSequence } from '../unit-script.js';
 
 /** Every pose is hit in the same place; only the drawing differs. */
 const BODY = { anchor: 48, hurt: body(Span.broad, Band.low) } as const;

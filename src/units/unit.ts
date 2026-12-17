@@ -2,20 +2,9 @@ import type { UnitContext } from './index.js';
 import type { Hit } from '../combat/index.js';
 import { requiredNamed } from '../utils.js';
 import { isSize, type RoomRequest, UnitSize } from './unit-size.js';
-import type { UnitSheets } from './cast.js';
-import { fightCloudSheet } from './shared/fight-cloud.js';
-import type { Pose, PoseRef } from './shared/pose-sheet.js';
-import { RULE_GRID_UNITS, toFractions, worldCoordinate, wrapPage, wrapStep } from './world.js';
-import { heldWidth, type Interruption, partnerOf, type Slot } from './state.js';
-import {
-  BoundaryMode,
-  Facing,
-  facingOf,
-  headingOf,
-  MotionFrames,
-  oppositeFacing,
-  UnitDirection,
-} from './facing.js';
+import { toFractions, wrapPage, wrapStep } from './world.js';
+import { type Interruption, partnerOf, type Slot } from './state.js';
+import { Facing, MotionFrames, UnitDirection } from './facing.js';
 import type { UnitKind } from './kinds.js';
 import {
   type ActionIdentity,
@@ -24,68 +13,28 @@ import {
   NO_ORDER,
   sameIdentity,
   SpawnBehavior,
+  type Starts,
   type UnitBehavior,
 } from './action.js';
 import type { UnitSignal } from './signal.js';
 import type { Impact } from './impact.js';
 import type { Track } from '../audio/index.js';
-import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../streets/landmarks.js';
 import { refreshAction } from './action-cycle.js';
-import { step } from './shared/frames.js';
+import { step, type UnitFrame } from './shared/frames.js';
 import { UnitEngine } from './unit-engine.js';
-import { UnitBeat } from './unit-script.js';
+import { type BehaviorFactory, UnitBeat, type UnitSequence } from './unit-script.js';
 import { PassCount } from './pass-count.js';
 import type { ReactionPhase } from './reactions.js';
+import { Partnership } from './partnership.js';
+import { poseOf } from './pose-of.js';
+import * as screenEdge from './screen-edge.js';
+import { type Turn, turn } from './turning.js';
 
 /** What is made for a unit of one kind. */
 export type UnitClass = new (game: UnitContext, state: Slot) => Unit;
 
 /** The units a game is built from: the class that plays each unit kind, keyed by kind. */
 export type UnitClasses = Readonly<Record<UnitKind, UnitClass>>;
-
-export type UnitMotion = 'stop' | 'preserve' | { readonly speed: number };
-
-export interface UnitFrame {
-  /** Which pose the frame shows; the unit keeps the pose it resolves to (see poseOf). */
-  readonly pose: PoseRef;
-  /** Updates the frame stays on. */
-  readonly hold: number;
-  readonly verticalStep: number | 'ground';
-  readonly motion: UnitMotion;
-}
-
-/** An action's script: the steps of one move, which yields its beats and may hand back a `Result`. */
-export type UnitSequence<Result = void> = Generator<UnitBeat, Result, undefined>;
-
-/**
- * How far a partner's bearing point lies from its projected x: this many world units ahead
- * when facing right and as many behind when facing left: 33 scene columns, which are 66 world units.
- */
-const PARTNER_BEARING_COLUMNS = 33;
-const PARTNER_BEARING_UNITS = PARTNER_BEARING_COLUMNS * RULE_GRID_UNITS;
-
-/** A unit with no health left (zero or below) has no stamina. */
-export function isDepleted(health: number): boolean {
-  return health <= 0;
-}
-
-type UnitFacing =
-  | 'forward'
-  | 'backward'
-  | 'partner'
-  | 'partner-bearing'
-  | 'attacker-direction'
-  | 'attacker'
-  | 'reverse'
-  | 'left';
-
-export type { UnitBehavior } from './action.js';
-export type BehaviorFactory = () => UnitSequence;
-
-/** How a unit enters: the script it plays, alone or with the policy it starts under. */
-export type Start =
-  BehaviorFactory | { readonly play: BehaviorFactory; readonly policy: ActionPolicy };
-export type Starts = Readonly<Record<string, Start>>;
 
 /**
  * One unit drives one slot (its slot in the pool) with a running script. A family extends it
@@ -225,59 +174,9 @@ export abstract class Unit extends UnitEngine {
     this.state.poseChanged = true;
   }
 
-  face(mode: UnitFacing): void {
-    const state = this.state;
-
-    switch (mode) {
-      case 'attacker-direction':
-      case 'attacker':
-        // Takes the heading of the attacker, and 'attacker' also faces it.
-        state.direction = state.blow.direction;
-
-        if (mode === 'attacker') {
-          state.facing = oppositeFacing(facingOf(state.blow.direction));
-        }
-
-        break;
-      case 'forward':
-      case 'backward': {
-        // Faces along the heading, or against it.
-        const forward = facingOf(state.direction);
-
-        state.facing = mode === 'backward' ? oppositeFacing(forward) : forward;
-        break;
-      }
-
-      case 'left':
-      case 'reverse':
-        // Faces left, or (reversing) against the current heading, and takes that facing as the heading.
-        state.facing =
-          mode === 'left' || state.direction === UnitDirection.Right ? Facing.Left : Facing.Right;
-        state.direction = headingOf(state.facing);
-        break;
-      case 'partner':
-      case 'partner-bearing': {
-        // Faces the partner unit, or the point a fixed distance ahead of it (its bearing): it faces
-        // left unless it is left of that place on the ring (`isLeftOf`).
-        const partner = partnerOf(state);
-        // A bearing past the world's end aims at the other end of the ring.
-        const targetX =
-          mode === 'partner-bearing'
-            ? worldCoordinate(
-                partner.seen.projectedX +
-                  (partner.facing === Facing.Right
-                    ? PARTNER_BEARING_UNITS
-                    : -PARTNER_BEARING_UNITS),
-              )
-            : partner.seen.projectedX;
-
-        state.facing = isLeftOf(state.seen.projectedX, targetX) ? Facing.Right : Facing.Left;
-        state.direction = headingOf(state.facing);
-        break;
-      }
-    }
-
-    state.poseChanged = true;
+  /** Turns the unit: each way of turning says which side it chooses (see `Turn`). */
+  face(toward: Turn): void {
+    turn(this.state, toward);
   }
 
   /** Strikes with a hit of its own; whether it landed (see `Combat.strike`). */
@@ -287,8 +186,7 @@ export abstract class Unit extends UnitEngine {
 
   /** This unit is now partnered with `other`: its attacker, spawner or last broadcaster, or the player. */
   takePartner(other: Slot): void {
-    this.state.partner = other;
-    this.notePartnerWidth(other);
+    this.partnership.take(other);
   }
 
   /** The unit this one threw or struck is now its partner, and knows the action that did it. */
@@ -382,14 +280,12 @@ export abstract class Unit extends UnitEngine {
 
   /** Lets the unit go beyond the edges of the field (nothing keeps it inside). */
   roamFreely(): void {
-    this.state.boundaryMode = BoundaryMode.Free;
+    screenEdge.roamFreely(this.state);
   }
 
   /** Whether the unit, as it was last drawn, stands in the band at the edge of the screen where it leaves. */
   isInExitBand(): boolean {
-    const x = this.state.seen.projectedX;
-
-    return x > EXIT_BAND_START_X && x < EXIT_BAND_END_X;
+    return screenEdge.isInExitBand(this.state);
   }
 
   /** Lands, gives back the borrowed size and refreshes: the recovery of a unit that cannot be hit this way. */
@@ -421,16 +317,6 @@ export abstract class Unit extends UnitEngine {
   /** Whether another pass of a counted stretch follows, after `passes` passes in all (see ActionScript). */
   carriedCountLeft(passes: number): boolean {
     return this.script.carriedCountLeft(passes);
-  }
-
-  setAsideAction(resumeWith?: ActionSelection): boolean {
-    if (resumeWith) {
-      this.control.resumeSelection = resumeWith;
-    }
-
-    this.script.setAside();
-
-    return true;
   }
 
   /**
@@ -473,21 +359,8 @@ export abstract class Unit extends UnitEngine {
 
   // ---- For the family checks, not for moves -----------------------------------------------------
 
-  /**
-   * The width the partner holds, noted when it takes a partner (a strike, a broadcast) and when it is read.
-   * A partner that has since left answers its last width, as the original's byte stays in the
-   * freed slot.
-   */
-  private partnerWidth = 0;
-
-  /** The partner's width: the one it holds, or the last it held when it has left. */
-  protected notePartnerWidth(partner: Slot): number {
-    if (partner.standing !== undefined) {
-      this.partnerWidth = heldWidth(partner);
-    }
-
-    return this.partnerWidth;
-  }
+  /** What it remembers of its partner. */
+  protected readonly partnership = new Partnership(this.state);
 
   /**
    * For an `initialBehavior` that does not read the start it was given: stops with a message
@@ -496,32 +369,4 @@ export abstract class Unit extends UnitEngine {
   protected unknownStart(mode: SpawnBehavior): never {
     throw new RangeError(`The ${this.state.role ?? 'unit'} has no start named '${mode}'`);
   }
-}
-
-/** The poses that belong to no kind: any unit may show them. */
-const sharedPoses: ReadonlySet<Pose> = new Set(Object.values(fightCloudSheet.poses));
-
-/**
- * The pose a step shows on a unit wearing the sheet of `kind`: a pose object is shown as it
- * is, a reaction role is the pose that sheet gives that part. A move table that several kinds play
- * must name parts, so a pose object of another sheet (except a pose of a shared sheet) is refused: it would show another kind's picture and hurt box.
- */
-export function poseOf(ref: PoseRef, kind: UnitKind, sheets: UnitSheets): Pose {
-  if (typeof ref === 'string') {
-    const found = sheets.poses[kind]?.reactions[ref];
-
-    if (found === undefined) {
-      throw new RangeError(`Kind ${kind} has no ${ref} pose`);
-    }
-
-    return found;
-  }
-
-  if (sheets.sheetOfPose.get(ref) !== kind && !sharedPoses.has(ref)) {
-    throw new RangeError(
-      `Kind ${kind} cannot show a pose of kind ${String(sheets.sheetOfPose.get(ref))}: the move needs a reaction role`,
-    );
-  }
-
-  return ref;
 }

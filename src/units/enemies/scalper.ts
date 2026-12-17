@@ -4,14 +4,14 @@ import { UnitSize } from '../unit-size.js';
 import { ENTER_FROM_RIGHT_X } from '../../streets/landmarks.js';
 import { Facing } from '../facing.js';
 import { Interruption, type Slot } from '../state.js';
-import { type ActionSelection, SpawnBehavior } from '../action.js';
+import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
-import type { Starts, UnitSequence } from '../unit.js';
 import { companion, enemy } from '../declaration.js';
 import { ENTER_FROM_LEFT, enterFacingLeftAt } from '../../streets/entry.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
+import type { UnitSequence } from '../unit-script.js';
 
 // The hurt box of a pose numbered 128 or more is the box of the player's pose 128 lower: the
 // original doubles the number in one byte before indexing the table, and the game really hits

@@ -1,9 +1,10 @@
 import { type ActionSelection, sameIdentity } from './action.js';
 import type { UnitServices, UnitUpdate } from './index.js';
-import { isDepleted, type Unit } from './unit.js';
-import { BoundaryMode, headingOf } from './facing.js';
+import type { Unit } from './unit.js';
+import { headingOf } from './facing.js';
+import { roamAndReturn } from './screen-edge.js';
 import { HoldState } from '../combat/hold.js';
-import { Interruption, isLocked } from './state.js';
+import { Interruption, isDepleted, isLocked } from './state.js';
 
 /**
  * The cycle every unit runs once per frame: prepare the request, then advance the animation,
@@ -87,7 +88,7 @@ function startSelection(unit: Unit, selection: ActionSelection): boolean {
   unit.setInterruption(Interruption.ByAnything);
   unit.state.motion.speed = 0;
   unit.state.holdState = HoldState.Idle;
-  unit.state.boundaryMode = BoundaryMode.Returning;
+  roamAndReturn(unit.state);
   unit.state.motion.framesLeft = undefined;
   unit.beginBehavior(selection.behavior);
 

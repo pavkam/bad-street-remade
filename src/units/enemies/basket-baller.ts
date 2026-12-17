@@ -2,15 +2,15 @@ import { basketball } from '../projectiles/basketball.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
-import { type ActionSelection, SpawnBehavior } from '../action.js';
+import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
 import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
-import type { Starts, UnitSequence } from '../unit.js';
 import { fourFrameExit } from './walks.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
+import type { UnitSequence } from '../unit-script.js';
 
 const sheet = poseSheet(
   'basket-baller',

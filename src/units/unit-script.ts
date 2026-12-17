@@ -1,5 +1,3 @@
-import type { BehaviorFactory, UnitSequence } from './unit.js';
-
 /** What an action's script yields: its step has already been performed. */
 export enum UnitBeat {
   /** Carry on in the same update. */
@@ -7,6 +5,12 @@ export enum UnitBeat {
   /** Carry on in the next update. */
   Pause,
 }
+
+/** An action's script: the steps of one move, which yields its beats and may hand back a `Result`. */
+export type UnitSequence<Result = void> = Generator<UnitBeat, Result, undefined>;
+
+/** What makes the script of an action when it starts. */
+export type BehaviorFactory = () => UnitSequence;
 
 type UnitScriptStatus = 'ready' | 'running' | 'yielded' | 'finished' | 'cancelled';
 

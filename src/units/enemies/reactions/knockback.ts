@@ -1,10 +1,10 @@
 import { UnitSize } from '../../unit-size.js';
 import { knockback, lowHit } from '../../../sounds/index.js';
 import { SoundPriority } from '../../sound-priority.js';
-import type { UnitSequence } from '../../unit.js';
 import type { Fighter } from '../fighter.js';
 import { sheet as playerSheet } from '../../player/poses.js';
 import { step } from '../../shared/frames.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 // What a blow does to a fighter that stays on its feet or is knocked away. The steps name parts of a sheet,
 // which every fighter has; a victim lines up with the player's own poses.

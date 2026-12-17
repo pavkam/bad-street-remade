@@ -1,10 +1,10 @@
 import { hit } from '../../../combat/hit.js';
 import { Impact } from '../../impact.js';
-import type { UnitSequence } from '../../unit.js';
 import { step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
 import { LUNGE_SHIFT } from './shifts.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
 

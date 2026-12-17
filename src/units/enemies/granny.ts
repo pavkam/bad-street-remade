@@ -4,14 +4,14 @@ import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
 import { grannyProjectile, grannyTurn } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
-import { SpawnBehavior } from '../action.js';
-import type { Starts, UnitFrame, UnitSequence } from '../unit.js';
+import { SpawnBehavior, type Starts } from '../action.js';
 import { fourFrameExit } from './walks.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { requiredAt } from '../../utils.js';
-import { step } from '../shared/frames.js';
+import { step, type UnitFrame } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
+import type { UnitSequence } from '../unit-script.js';
 
 const sheet = poseSheet(
   'granny',

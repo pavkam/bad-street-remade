@@ -3,11 +3,11 @@ import { SoundPriority } from '../../sound-priority.js';
 import { hit } from '../../../combat/hit.js';
 import { Impact } from '../../impact.js';
 import { Interruption } from '../../state.js';
-import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
 import { LUNGE_SHIFT, RECOIL_SHIFT } from './shifts.js';
 import { collapseUnderWeight } from './weight.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
 

@@ -1,6 +1,6 @@
-import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Action } from './action.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
 

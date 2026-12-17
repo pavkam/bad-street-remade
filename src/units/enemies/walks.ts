@@ -1,7 +1,7 @@
-import type { UnitSequence } from '../unit.js';
 import type { Fighter } from './fighter.js';
 import { step } from '../shared/frames.js';
 import { Interruption } from '../state.js';
+import type { UnitSequence } from '../unit-script.js';
 
 /** A dead unit lies still for this many rests of four frames. */
 const RESTS = 3;

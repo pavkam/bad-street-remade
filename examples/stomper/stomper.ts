@@ -1,6 +1,5 @@
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
-import type { UnitSequence } from 'badstr/units/unit.js';
 import { Fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
 import { hit } from 'badstr/combat/hit.js';
@@ -8,6 +7,7 @@ import { Impact } from 'badstr/units/impact.js';
 import { step } from 'badstr/units/shared/frames.js';
 import { SoundPriority } from 'badstr/units/sound-priority.js';
 import { Track } from 'badstr/audio/index.js';
+import type { UnitSequence } from 'badstr/units/unit-script.js';
 
 /** How close the player must come (world units) for the stomper to stomp. */
 const STOMP_REACH = 60;

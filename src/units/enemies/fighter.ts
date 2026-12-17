@@ -17,12 +17,19 @@ import type { ActionPolicy, ActionSelection } from '../action.js';
 import { Impact } from '../impact.js';
 import { type HoldState, isLinkedAttackInProgress } from '../../combat/hold.js';
 import { Interruption, partnerOf } from '../state.js';
-import { BoundaryMode, Facing } from '../facing.js';
-import type { BehaviorFactory, UnitSequence } from '../unit.js';
+import { Facing } from '../facing.js';
+import type { BehaviorFactory, UnitSequence } from '../unit-script.js';
+import { keepInsideStreet, roamAndReturn } from '../screen-edge.js';
+import { PAGE_WIDTH, wrapPage } from '../world.js';
+import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../../streets/landmarks.js';
+import type { BlowPrice } from './index.js';
+
+/** World units added to a stage's enemy reach to decide whether the player is within marginal reach. */
+const REACH_MARGIN_UNITS = 16;
 
 /**
- * An enemy that fights: it walks, strikes, and answers every blow of the player with a reaction of
- * `reactions/`. The scalper and the motorcyclist are enemies that do not (they extend `Enemy`).
+ * An enemy that fights: it walks up to the street's reach of the player, strikes, and answers every
+ * blow of the player with a reaction of `reactions/`, at a price. The scalper and the motorcyclist are enemies that do not (they extend `Enemy`).
  */
 export abstract class Fighter extends Enemy {
   override impactResponse(impact: Impact): ActionSelection | undefined {
@@ -99,12 +106,51 @@ export abstract class Fighter extends Enemy {
     return this.attributes.tooHeavyToLift;
   }
 
-  roamAndReturn(): void {
-    this.state.boundaryMode = BoundaryMode.Returning;
+  /** Whether the player is closer than the stage's reach (`enemyReach`, world units). */
+  isPlayerWithinStageReach(): boolean {
+    return this.horizontalPlayerDistance() < this.game.play.street.enemyReach;
   }
 
+  /** Whether the player is closer than the stage's reach plus a margin. */
+  isPlayerWithinMarginalReach(): boolean {
+    const { enemyReach } = this.game.play.street;
+    const threshold = enemyReach + REACH_MARGIN_UNITS;
+
+    return this.horizontalPlayerDistance() < threshold;
+  }
+
+  /**
+   * Whether the unit has cleared its side limit. The world is two pages: on the left page (x
+   * below 256) the unit must be left of the street's left edge; on the right page it must be more
+   * than `SECOND_PAGE_ENTRY_LIMIT_UNITS` past the page start. Both tests are in world units of the
+   * page (x within its page).
+   */
+  isBeyondEntryLimit(): boolean {
+    // A unit on the second page is measured from the page's start, not from the world's.
+    const pageX = wrapPage(this.state.x);
+
+    if (this.state.x >= PAGE_WIDTH) {
+      return SECOND_PAGE_ENTRY_LIMIT_UNITS < pageX;
+    }
+
+    // On the first page the unit has cleared its side once it is left of the street's left edge.
+    return pageX < STREET_LEFT_EDGE;
+  }
+
+  /** What a blow costs this unit in stamina, and what the player scores for it. */
+  payBlow({ stamina, score }: BlowPrice): void {
+    this.loseStamina(stamina);
+    this.award(score);
+  }
+
+  /** It may go beyond the edges of the field, and comes back turned round. */
+  roamAndReturn(): void {
+    roamAndReturn(this.state);
+  }
+
+  /** It is kept between the edges of the field. */
   keepInsideStreet(): void {
-    this.state.boundaryMode = BoundaryMode.KeptInside;
+    keepInsideStreet(this.state);
   }
 
   partnerActionActive(): boolean {

@@ -1,10 +1,10 @@
 import { HoldState } from '../../../combat/hold.js';
-import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { requiredNamed } from '../../../utils.js';
 import { sameIdentity } from '../../action.js';
 import { Facing, UnitDirection } from '../../facing.js';
 import { Action } from './action.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
 

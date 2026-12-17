@@ -1,14 +1,15 @@
 import { heldStrike } from '../sounds/index.js';
 import type { Hit } from '../combat/index.js';
 import { requiredNamed } from '../utils.js';
-import { isDepleted, Unit, type UnitSequence } from './unit.js';
+import { Unit } from './unit.js';
 import type { SpawnBehavior } from './action.js';
 import { Facing } from './facing.js';
 import type { UnitKind } from './kinds.js';
 import type { ShiftedFrame } from './shared/frames.js';
 import type { Pose } from './shared/pose-sheet.js';
-import { ActionLock, heldWidth, Interruption, partnerOf } from './state.js';
+import { ActionLock, heldWidth, Interruption, isDepleted, partnerOf } from './state.js';
 import { worldCoordinate, wrapPage, wrapStep } from './world.js';
+import type { UnitSequence } from './unit-script.js';
 
 interface LaunchedSpawn {
   /** What appears: a kind with one spawn, named like it (a `companion`, a thrown thing). */
@@ -94,7 +95,7 @@ export abstract class Character extends Unit {
           this.game.geometry.measureNearAnchor(this.state, pose) -
           ownX
         : this.state.blow.strikerAnchorX +
-          this.notePartnerWidth(partner) -
+          this.partnership.width() -
           this.state.blow.anchorShift -
           this.game.geometry.measureFarAnchor(this.state, pose) -
           ownX;

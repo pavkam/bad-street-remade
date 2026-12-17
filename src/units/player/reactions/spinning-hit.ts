@@ -1,7 +1,7 @@
 import { Interruption } from '../../state.js';
-import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Reaction } from './reaction.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
 

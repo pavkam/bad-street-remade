@@ -1,10 +1,10 @@
 import { knockdown } from '../../../sounds/index.js';
 import { SoundPriority } from '../../sound-priority.js';
 import { Interruption } from '../../state.js';
-import type { UnitSequence } from '../../unit.js';
 import { step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';
 import { Reaction } from './reaction.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
 

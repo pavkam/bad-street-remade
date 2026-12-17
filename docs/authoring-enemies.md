@@ -9,7 +9,6 @@ This is [`examples/stomper/stomper.ts`](../examples/stomper/stomper.ts). It walk
 ```ts
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
-import type { UnitSequence } from 'badstr/units/unit.js';
 import { Fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
 import { hit } from 'badstr/combat/hit.js';
@@ -17,6 +16,7 @@ import { Impact } from 'badstr/units/impact.js';
 import { step } from 'badstr/units/shared/frames.js';
 import { SoundPriority } from 'badstr/units/sound-priority.js';
 import { Track } from 'badstr/audio/index.js';
+import type { UnitSequence } from 'badstr/units/unit-script.js';
 
 /** How close the player must come (world units) for the stomper to stomp. */
 const STOMP_REACH = 60;
@@ -265,14 +265,13 @@ _Show and move_
 - `presentFrames(frames)`: `yield*` it to show a list of frames, one after the other.
 - `playSteps(steps, hit?)`: `yield*` it to show each step after its shift, striking after each pose when given a hit.
 - `nudge(distance)`: shift the unit along its heading just before the next frame (positive is forward).
-- `face(mode)`: turn the unit; each `mode` is one way of choosing the side (toward or away from its heading, the attacker, the partner, or fixed left); the type documents them.
+- `face(toward)`: turn the unit; each way of turning chooses the side (toward or away from its heading, the attacker, the partner, or fixed left); `Turn` in [`turning.ts`](../src/units/turning.ts) documents them.
 
 _Act on others and on the world_
 
 - `strike(hit)`: test the hit's reach from this unit and, if it lands, tell the target which hit struck it; returns whether it did.
 - `launch(thrown)`: put a linked thing into play (a blade, a purse, a ball) from a `LaunchedSpawn`; returns `false` when it could not.
 - `broadcast(signal)`: send a signal to every other unit on screen.
-- `payBlow(price)`: what a blow costs this unit in stamina and earns the player in score, one price for both (the shared ones are `blows` in `src/parameters.ts`).
 - `loseStamina(damage)`: take health from this unit, never below zero.
 - `isStaminaDepleted()`: whether its health is gone.
 - `award(points)`: add to the player's score.
@@ -303,7 +302,7 @@ _End the action_
 - `remove()`: free the slot and its place in the street; yields a signal.
 - `setAsideAction()`: keep the current action so a reaction may interrupt it and `resume()` it later (a side effect, so it is a call of its own, never a `react` test).
 
-`Enemy` (`src/units/enemies/enemy.ts`) adds what an enemy asks before it chooses: `horizontalPlayerDistance()` (how far the player is along the street, in world units), `isPlayerWithinStageReach()`, `isPlayerWithinMarginalReach()` and `isBeyondEntryLimit()`. `Fighter` (`src/units/enemies/fighter.ts`) adds the answers to blows and what they use: `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `partnerActionActive()`, `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the unit). `Projectile` (`src/units/projectiles/projectile.ts`), the base of what an enemy throws or swings, adds the flights: `flyFromStart`, `flyUntilHit`, and for one that drops at random as it flies `chooseRandomHeightPhase`, `applyRandomHeightOffsetAndResetMotionPhase`, `isAboveHighRowLimit` and `copyPartnerMovementFacing`.
+`Enemy` (`src/units/enemies/enemy.ts`) adds what any enemy asks before it chooses, besides its attributes: `horizontalPlayerDistance()` (how far the player is along the street, in world units). `Fighter` (`src/units/enemies/fighter.ts`) adds what an enemy that fights asks, `isPlayerWithinStageReach()`, `isPlayerWithinMarginalReach()` and `isBeyondEntryLimit()`, and the answers to blows with what they use: `payBlow(price)` (what a blow costs it in stamina and earns the player in score, one price for both; the shared prices are the game's, in `src/parameters.ts`), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `partnerActionActive()`, `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the unit). `Projectile` (`src/units/projectiles/projectile.ts`), the base of what an enemy throws or swings, adds the flights: `flyFromStart`, `flyUntilHit`, and for one that drops at random as it flies `chooseRandomHeightPhase`, `applyRandomHeightOffsetAndResetMotionPhase`, `isAboveHighRowLimit` and `copyPartnerMovementFacing`.
 
 Everything a unit may use of the game is `this.game` ([`units/index.ts`](../src/units/index.ts)). A unit knows nothing of the keyboard, the status panel or the session: the game turns the buttons held into an order for the player (`this.game.orders`, made in [`player-orders.ts`](../src/streets/player-orders.ts)), the street and the score are `this.game.play`, and a blow goes through `this.game.combat`.
 

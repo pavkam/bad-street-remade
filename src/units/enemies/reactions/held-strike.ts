@@ -1,9 +1,9 @@
 import { canRecoverFromLinkedAttack, hasLinkedAttackerMovedOn } from '../../../combat/hold.js';
-import type { UnitSequence } from '../../unit.js';
 import type { Fighter } from '../fighter.js';
 import { sheet as playerSheet } from '../../player/poses.js';
 import { step } from '../../shared/frames.js';
 import { skidAway } from './knockback.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 /** A hold that ends when the attacker may be left: finished as the move says, or at once once the attacker has moved on. */
 export function holdUntilLetGo(unit: Fighter, finish: () => UnitSequence): void {

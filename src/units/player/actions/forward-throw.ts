@@ -3,9 +3,9 @@ import { hit } from '../../../combat/hit.js';
 import { Impact } from '../../impact.js';
 import { SpawnBehavior } from '../../action.js';
 import { UnitKind } from '../../kinds.js';
-import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
 

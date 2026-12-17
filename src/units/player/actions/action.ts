@@ -1,6 +1,5 @@
-import type { UnitSequence } from '../../unit.js';
 import { step } from '../../shared/frames.js';
-import type { UnitBeat } from '../../unit-script.js';
+import type { UnitBeat, UnitSequence } from '../../unit-script.js';
 import type { PlayerUnit } from '../player.js';
 
 /** Something the player does: the script of one action, made afresh each time he starts it. */

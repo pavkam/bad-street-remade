@@ -1,11 +1,11 @@
 import { isLinkedAttackerIdle, isLinkedAttackOver } from '../../../combat/hold.js';
-import type { UnitSequence } from '../../unit.js';
 import type { Fighter } from '../fighter.js';
 import { Facing } from '../../facing.js';
 import { type Standing, UnitSize } from '../../unit-size.js';
 import { sheet as playerSheet } from '../../player/poses.js';
 import { fightCloudSheet } from '../../shared/fight-cloud.js';
 import { step } from '../../shared/frames.js';
+import type { UnitSequence } from '../../unit-script.js';
 
 const { LimbLeft, LimbBelow, LimbRight, LimbTop } = fightCloudSheet.poses;
 

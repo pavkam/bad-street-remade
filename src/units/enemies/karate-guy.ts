@@ -2,14 +2,14 @@ import { karateHands } from '../projectiles/karate-hands.js';
 import { UnitKind } from '../kinds.js';
 import { Interruption, partnerOf } from '../state.js';
 import { Impact } from '../impact.js';
-import { SpawnBehavior } from '../action.js';
-import type { Starts, UnitSequence } from '../unit.js';
+import { SpawnBehavior, type Starts } from '../action.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { hit } from '../../combat/hit.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { type Pose, poseSheet } from '../shared/pose-sheet.js';
+import type { UnitSequence } from '../unit-script.js';
 
 const sheet = poseSheet(
   'karate-guy',

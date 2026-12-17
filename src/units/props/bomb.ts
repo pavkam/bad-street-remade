@@ -5,12 +5,13 @@ import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
 import { fuseImpact } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
-import { Unit, type UnitSequence } from '../unit.js';
+import { Unit } from '../unit.js';
 import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../../streets/entry.js';
 import { UnitKind } from '../kinds.js';
 import { hop, motionOptions, step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
+import type { UnitSequence } from '../unit-script.js';
 
 const sheet = poseSheet('bomb', {
   FuseFirst: {

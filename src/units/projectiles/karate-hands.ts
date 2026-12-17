@@ -1,16 +1,16 @@
 import { Projectile } from './projectile.js';
 import { Impact } from '../impact.js';
-import { SpawnBehavior } from '../action.js';
+import { SpawnBehavior, type Starts } from '../action.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { type Pose, poseSheet } from '../shared/pose-sheet.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import type { Starts, UnitSequence } from '../unit.js';
 import { Interruption } from '../state.js';
 import { step } from '../shared/frames.js';
 import { companion } from '../declaration.js';
 import type { Hit } from '../../combat/index.js';
 import { hit } from '../../combat/hit.js';
+import type { UnitSequence } from '../unit-script.js';
 
 const handsSheet = poseSheet('karate-hands', {
   Diagonal: {

@@ -1,5 +1,5 @@
 import type { Facing } from './facing.js';
-import type { UnitSequence } from './unit.js';
+import type { BehaviorFactory } from './unit-script.js';
 
 export const SpawnBehavior = {
   Default: 'default',
@@ -26,7 +26,7 @@ export interface FamilyBehaviors extends Record<
 > {}
 export type SpawnBehavior = Extract<keyof FamilyBehaviors, string>;
 export interface UnitBehavior {
-  readonly create: () => UnitSequence;
+  readonly create: BehaviorFactory;
 }
 
 /** An order of the player: two with one name are the same order. */
@@ -51,6 +51,13 @@ export interface ActionSelection extends ActionPolicy {
   readonly behavior: UnitBehavior;
   readonly identity: ActionIdentity;
 }
+
+/** How a unit enters: the script it plays, alone or with the policy it starts under. */
+export type Start =
+  BehaviorFactory | { readonly play: BehaviorFactory; readonly policy: ActionPolicy };
+/** The ways a unit can enter, by the name of the start. */
+export type Starts = Readonly<Record<string, Start>>;
+
 export type RequestPolicy = 'none' | 'interrupt' | 'forced';
 /** The action a unit starts next, and whether it breaks in this update or waits for the running one to end. */
 interface NextAction {
