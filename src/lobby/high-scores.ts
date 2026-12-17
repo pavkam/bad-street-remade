@@ -1,6 +1,6 @@
 import { Screen } from '../rendering/screen.js';
-import { LEAVE_KEY } from '../keyboard.js';
-import { isTypedNameCharacter, line, type ScreenLine, textWidth } from '../rendering/font.js';
+import { TextField } from './text-field.js';
+import { line, type ScreenLine, textWidth } from '../rendering/font.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import { PlayerState } from '../player-state.js';
 import { requiredAt } from '../utils.js';
@@ -13,69 +13,16 @@ const RANKED_SCORE_FRAMES = 89;
 /** ...and after one that did not. */
 const UNRANKED_SCORE_FRAMES = 70;
 
-/** The key that erases the last typed character. */
-const ERASE_KEY = '\b';
-/** The keys that end the name early: Enter and the key that leaves any screen. */
-const END_ENTRY_KEYS: ReadonlySet<string> = new Set(['\r', LEAVE_KEY]);
-
 /** Characters in a high-score name. */
 const NAME_LENGTH = 3;
 
-/** What a key did to the name: 'edited' changed the letters, 'ignored' changed nothing, 'finished' ends the entry. */
-type KeyResult = 'edited' | 'ignored' | 'finished';
+/** What a name that was left empty shows. */
+const EMPTY_NAME = '?';
 
-/** A name being typed into the table's row `rank` (its `row` is changed as the keys come): the letters typed and the idle wait. */
-class NameEntry {
-  /** The letters typed so far: the cursor's cell. */
-  letters = 0;
-  /** Polls since the last key; the name is taken as typed when they reach the entry's idle limit. */
-  idlePolls = 0;
-  constructor(
-    readonly rank: number,
-    private readonly row: { name: string },
-  ) {}
-
-  /** Apply one key: erase, end the entry, or type a character the font accepts (lowercase is not folded). */
-  press(key: string): KeyResult {
-    if (key === ERASE_KEY) {
-      if (this.letters === 0) {
-        return 'ignored';
-      }
-
-      this.letters--;
-      this.row.name = withCharacter(this.row.name, this.letters, ' ');
-
-      return 'edited';
-    }
-
-    if (END_ENTRY_KEYS.has(key)) {
-      return 'finished';
-    }
-
-    if (key.length !== 1 || !isTypedNameCharacter(key)) {
-      return 'ignored';
-    }
-
-    // A full name takes no more letters, but the key still counts as an edit (the cursor is redrawn).
-    if (this.letters < NAME_LENGTH) {
-      this.row.name = withCharacter(this.row.name, this.letters, key);
-      this.letters++;
-    }
-
-    return 'edited';
-  }
-
-  /** Mark the end of a short name: '?' when nothing was typed, else a blank. */
-  finish(): void {
-    if (this.letters < NAME_LENGTH) {
-      this.row.name = withCharacter(this.row.name, this.letters, this.letters === 0 ? '?' : ' ');
-    }
-  }
-}
-
-/** `name` with the character at `position` replaced. */
-function withCharacter(name: string, position: number, character: string): string {
-  return name.slice(0, position) + character + name.slice(position + 1);
+/** A name being typed into the table's row `rank`. */
+interface NameEntry {
+  readonly rank: number;
+  readonly field: TextField;
 }
 
 /** The ten ranked rows start at row 10; rank, name and points each have a column. */
@@ -109,28 +56,20 @@ interface TableRow {
   readonly score: number;
 }
 
-/** Where the name being typed has its cursor: the rank of its row, the cell, and whether the underscore shows. */
-interface NameCursor {
-  readonly rank: number;
-  readonly letters: number;
-  readonly underscore: boolean;
-}
-
 /**
- * The ten ranked rows. The cell of the name being typed shows the cursor, an underscore or a blank
- * (the name's own character there is not shown).
+ * The ten ranked rows. The name being typed shows as the field shows it, with its cursor cell an
+ * underscore or a blank.
  */
-function highScoreRows(rows: readonly TableRow[], cursor?: NameCursor): ScreenLine[] {
+function highScoreRows(
+  rows: readonly TableRow[],
+  typing?: { rank: number; text: string },
+): ScreenLine[] {
   return rows.flatMap(({ name, score }, rank) => {
     const row = highScoreTable.firstRow + rank;
-    const shown = rank === cursor?.rank && cursor.letters < name.length ? cursor : undefined;
-    const letters = Array.from(name).map((character, place) =>
-      place === shown?.letters ? (shown.underscore ? '_' : ' ') : character,
-    );
 
     return [
       line(highScoreTable.rankColumn, row, String(rank + 1).padStart(PlayerState.scorePlaces)),
-      line(highScoreTable.nameColumn, row, letters.join('')),
+      line(highScoreTable.nameColumn, row, rank === typing?.rank ? typing.text : name),
       line(highScoreTable.pointsColumn, row, String(score).padStart(PlayerState.scorePlaces)),
     ];
   });
@@ -212,11 +151,7 @@ export class HighScoreScreen {
     screenText.show(
       highScoreRows(
         highScores.rows,
-        typing && {
-          rank: typing.rank,
-          letters: typing.letters,
-          underscore: cursor === 'underscore',
-        },
+        typing && { rank: typing.rank, text: typing.field.shown(cursor === 'underscore') },
       ),
       SCREEN_COLOURS.text,
     );
@@ -239,14 +174,15 @@ export class HighScoreScreen {
   /** Takes the name for the row at `rank` from the keys, until Enter, fire or the idle limit; the finished entry. */
   async takeName(rank: number): Promise<NameEntry> {
     // The rank comes from `HighScoreTable.insert`, so the row exists.
-    const typing = new NameEntry(rank, requiredAt(this.game.components.highScores.rows, rank));
+    const row = requiredAt(this.game.components.highScores.rows, rank);
+    const typing: NameEntry = { rank, field: new TextField(NAME_LENGTH, NAME_ENTRY_IDLE_POLLS) };
 
     this.nameEntry = typing;
     this.drawTable();
     await this.blinkUntilKeysReleased();
 
     // The name is taken as typed once the player has been idle this long; any key restarts the wait.
-    while (++typing.idlePolls !== NAME_ENTRY_IDLE_POLLS) {
+    while (!typing.field.waitedOut()) {
       if (this.game.readFire()) {
         break;
       }
@@ -259,8 +195,10 @@ export class HighScoreScreen {
         continue;
       }
 
-      typing.idlePolls = 0;
-      const pressed = typing.press(key);
+      typing.field.keyCame();
+      const pressed = typing.field.press(key);
+
+      row.name = typing.field.text;
 
       if (pressed === 'finished') {
         break;
@@ -274,19 +212,12 @@ export class HighScoreScreen {
       await this.blinkUntilKeysReleased();
     }
 
-    this.finishName(typing);
-
-    return typing;
-  }
-
-  /**
-   * Mark the end of a short name and remove the cursor. (The original also set the finished row's ink
-   * to the text ink; every table cell already has it, so there is nothing to show.)
-   */
-  private finishName(typing: NameEntry): void {
-    typing.finish();
+    typing.field.finish(EMPTY_NAME);
+    row.name = typing.field.text;
     this.nameEntry = undefined;
     this.drawTable();
+
+    return typing;
   }
 
   /**

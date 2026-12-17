@@ -411,7 +411,7 @@ export function directionConflictTable() {
 
 // The name-entry timer was a 16-bit word counting up from 57568 to its wrap at zero.
 export function entryTimeoutOf(entry) {
-  return entry === undefined ? 0 : (57568 + entry.idlePolls) & 0xffff;
+  return entry === undefined ? 0 : (57568 + entry.field.idlePolls) & 0xffff;
 }
 
 // High-score initials were font tile numbers; blanks are 0.
