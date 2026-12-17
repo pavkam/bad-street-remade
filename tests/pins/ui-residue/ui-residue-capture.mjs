@@ -21,7 +21,7 @@ import {
   pollControls,
   progressOf,
 } from '../../adapters/session-probe.mjs';
-import { GameComponents } from '../../../dist/game.js';
+import { Game } from '../../../dist/game.js';
 import { highScoreTable, NAME_ENTRY_IDLE_POLLS } from '../../../dist/lobby/high-scores.js';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
 
@@ -45,7 +45,7 @@ function audio() {
   const traces = {};
 
   for (let cue = 1; cue <= 23; cue++) {
-    const fresh = new GameComponents({ randomInteger: () => 0 });
+    const fresh = new Game({ randomInteger: () => 0 });
     const rows = [];
 
     startCue(fresh.audio, cue);
@@ -69,7 +69,7 @@ function audio() {
 }
 
 function controls() {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
   const random = lcg(393);
   const rows = [];
 
@@ -152,7 +152,7 @@ async function highScores() {
 
   for (const points of [1, 100, 5000, 99999]) {
     for (const [name, keys] of Object.entries(scripts)) {
-      const game = new GameComponents({ randomInteger: () => 0 });
+      const game = new Game({ randomInteger: () => 0 });
       const queue = [...keys];
       let polls = 0;
       let lastKey;

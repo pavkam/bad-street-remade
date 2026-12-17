@@ -10,7 +10,7 @@ export async function cueRecorder(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
 
   installUnreachableCues(await module('audio/sound-cues.js'));
-  const { BadstrGame } = await module('game.js');
+  const { Game } = await module('game.js');
   const { PlayerActor } = await module('actors/player/player.js');
   const { IMPACT_NOISE } = await module('audio/speaker.js');
 
@@ -22,7 +22,7 @@ export async function cueRecorder(root) {
         const pitch = Math.round(hz / hertzPerUnit);
 
         assert.equal(hz, pitch * hertzPerUnit, 'tone uses the accepted linear hertz scale');
-        calls.push(`${speakerVoice(game.components.audio)}/${pitch}`);
+        calls.push(`${speakerVoice(game.audio)}/${pitch}`);
       },
       playNoise(ms) {
         calls.push(`noise/${ms}`);
@@ -31,15 +31,15 @@ export async function cueRecorder(root) {
         calls.push('-');
       },
     };
-    const game = new BadstrGame(
-      { sprites: new Map(), hud: new Map() },
+    const game = new Game(
+      { artwork: { sprites: new Map(), hud: new Map() } },
       { clock: { readTick: () => tick }, speaker },
     );
-    const actor = new PlayerActor(game.components, game.components.slots.items[0]);
+    const actor = new PlayerActor(game, game.slots.items[0]);
 
     // Enter just after the title's timer installation, using the shipped startup track cursors.
     game.soundTimerActive = true;
-    startCue(game.components.audio, cue);
+    startCue(game.audio, cue);
     const ticks = [];
 
     for (tick = 1; tick <= length; tick++) {
@@ -47,9 +47,9 @@ export async function cueRecorder(root) {
 
       for (const action of actions[tick] ?? []) {
         if (typeof action === 'number') {
-          actor.sound(cueFor(game.components.audio, action));
+          actor.sound(cueFor(game.audio, action));
         } else if (action === 'extraLife') {
-          const { score, session } = game.components;
+          const { score, session } = game;
 
           // The same recording drives both the current build and the archived original checkout.
           const current = session.award !== undefined;
@@ -65,9 +65,9 @@ export async function cueRecorder(root) {
           }
         } else if (action === 'noise') {
           // The impact's noise, as the frame loop asks for it; an archived build asks its score player.
-          if (game.components.audio.playNoiseBurst) {
-            game.components.audio.playNoiseBurst(speaker);
-          } else if (game.components.audio.soundEnabled) {
+          if (game.audio.playNoiseBurst) {
+            game.audio.playNoiseBurst(speaker);
+          } else if (game.audio.soundEnabled) {
             speaker.playNoise(IMPACT_NOISE.milliseconds);
           }
         } else {

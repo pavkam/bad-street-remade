@@ -92,7 +92,7 @@ A street draws one of the panoramas in [assets/graphics/panoramas](../assets/gra
 
 ## Adding it
 
-Write a file in `src/streets/`, append the street to `SHIPPED_STREETS` in [game.ts](../src/game.ts) (or give a game its own list: `new GameComponents({ randomInteger: random, streets, families })`, `GameEnvironment.streets`), and point the street that should lead to it at its id. A test builds a list without touching the ten:
+Write a file in `src/streets/`, append the street to `SHIPPED_STREETS` in [game.ts](../src/game.ts) (or give a game its own list: `new Game({ randomInteger: random, streets, families })`, `GameEnvironment.streets`), and point the street that should lead to it at its id. A test builds a list without touching the ten:
 
 ```js
 const streets = [

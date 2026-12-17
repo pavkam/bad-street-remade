@@ -446,14 +446,12 @@ test('the game draws the hopper from the pictures its family brings', async () =
         enterAuthoredStreet(name, game);
 
         if (name === 'stage.frame.after') {
-          const here = game.components.slots.items.some(
-            (entity) => entity.role === ids.kinds.hopper,
-          );
+          const here = game.slots.items.some((entity) => entity.role === ids.kinds.hopper);
 
           present = here ? present + 1 : present;
 
           if (present === 40) {
-            shown = new Uint8Array(game.components.screen.picture.pixels);
+            shown = new Uint8Array(game.screen.picture.pixels);
           }
 
           return ++frames === 300 || shown !== undefined;

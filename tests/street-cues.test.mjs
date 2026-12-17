@@ -4,7 +4,7 @@ import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { GameComponents, SHIPPED_STREETS } from '../dist/game.js';
+import { Game, SHIPPED_STREETS } from '../dist/game.js';
 import { recordedStreet } from './adapters/recorded/recorded-streets.mjs';
 import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
 
@@ -20,7 +20,7 @@ for (let level = 1; level <= 10; level++) {
     test(`street ${level}/${checkpoint} samples the DOS hit draws at every column and repeated stop`, () => {
       let draws = 0;
       const game = withSceneryDraws(
-        new GameComponents({
+        new Game({
           randomInteger: (bound) => {
             assert.equal(bound, 100);
             draws++;

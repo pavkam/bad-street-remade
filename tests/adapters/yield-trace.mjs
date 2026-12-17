@@ -26,7 +26,7 @@ import { STRIDE } from '../../dist/actors/combat/locomotion.js';
 import * as attackMoves from '../../dist/actors/player/attacks.js';
 import * as movementMoves from '../../dist/actors/player/movement.js';
 import * as reactionMoves from '../../dist/actors/player/reactions.js';
-import { GameComponents } from '../../dist/game.js';
+import { Game } from '../../dist/game.js';
 import { Interruption } from '../../dist/actors/slots.js';
 
 const RECORDED_SLOTS = {
@@ -266,7 +266,7 @@ export function traceBehavior({
   detailed = false,
 }) {
   let draws = 0;
-  const game = new GameComponents({ randomInteger: random ?? ((limit) => (++draws * 37) % limit) });
+  const game = new Game({ randomInteger: random ?? ((limit) => (++draws * 37) % limit) });
 
   game.useMode({ kind: 'players', count: 1 });
   game.session.turn = 'first';

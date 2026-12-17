@@ -24,7 +24,7 @@ for (const [preset, descriptor] of Object.entries(actorSpawns)) {
       }
 
       frame++;
-      const state = game.components;
+      const state = game;
       const player = state.slots.player.index;
 
       if (frame === 10) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
 
@@ -29,7 +29,7 @@ test('the tag hands over only the names the adapter translates', () => {
 
 test('every tagged entry reaches the player in full', () => {
   for (const [id, entry] of Object.entries(tagged)) {
-    const { session } = new GameComponents({ randomInteger: () => 0 });
+    const { session } = new Game({ randomInteger: () => 0 });
     const player = session.active;
 
     assignPlayerState(player, entry);
@@ -66,7 +66,7 @@ test("the candidate shares the tag path: its entries for the tagged scenarios ar
 });
 
 test('a name the adapter does not know is an error, not a dropped value', () => {
-  const player = new GameComponents({ randomInteger: () => 0 }).session.active;
+  const player = new Game({ randomInteger: () => 0 }).session.active;
 
   assert.throws(
     () => assignPlayerState(player, { completionCountdwn: 250 }),

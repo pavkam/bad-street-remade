@@ -4,7 +4,7 @@ import { line, type ScreenLine, textWidth } from '../rendering/font.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import { PlayerState } from '../player-state.js';
 import { requiredAt } from '../utils.js';
-import type { BadstrGame, FlowStep } from '../game.js';
+import type { FlowStep, Game } from '../game.js';
 
 /** Name entry ends on its own after this many polls without a key. */
 export const NAME_ENTRY_IDLE_POLLS = 7968;
@@ -136,14 +136,14 @@ export class HighScoreScreen {
   /** Whether the next blink shows the underscore; the phase carries over between cells. */
   private cursorBlinkedOn = false;
 
-  constructor(private readonly game: BadstrGame) {}
+  constructor(private readonly game: Game) {}
 
   /**
    * Draws the table; the name being typed shows `cursor` in its next cell (the blink alternates it,
    * an edit blanks it).
    */
   private drawTable(cursor: 'underscore' | 'blank' = 'blank'): void {
-    const { screenText, highScores } = this.game.components;
+    const { screenText, highScores } = this.game;
     const typing = this.nameEntry;
 
     screenText.clear();
@@ -174,7 +174,7 @@ export class HighScoreScreen {
   /** Takes the name for the row at `rank` from the keys, until Enter, fire or the idle limit; the finished entry. */
   async takeName(rank: number): Promise<NameEntry> {
     // The rank comes from `HighScoreTable.insert`, so the row exists.
-    const row = requiredAt(this.game.components.highScores.rows, rank);
+    const row = requiredAt(this.game.highScores.rows, rank);
     const typing: NameEntry = { rank, field: new TextField(NAME_LENGTH, NAME_ENTRY_IDLE_POLLS) };
 
     this.nameEntry = typing;
@@ -225,11 +225,11 @@ export class HighScoreScreen {
    * With no score (the demo's end) the table is only shown.
    */
   async run(score: number | undefined): Promise<FlowStep> {
-    const { components, environment } = this.game;
+    const environment = this.game.host;
 
-    components.beginScreen();
+    this.game.beginScreen();
     this.drawTable();
-    const rank = score === undefined ? undefined : components.highScores.insert(score);
+    const rank = score === undefined ? undefined : this.game.highScores.insert(score);
     const inserted = rank !== undefined;
 
     if (inserted) {
@@ -247,7 +247,7 @@ export class HighScoreScreen {
 
   /** Leave the table up until a key, fire or the end of the wait; 'to-menu' when a key or the demo's end leaves it. */
   private async showTable(inserted: boolean): Promise<FlowStep> {
-    if (inserted && this.game.components.input.controls.attack) {
+    if (inserted && this.game.input.controls.attack) {
       return 'continue';
     }
 
@@ -261,7 +261,7 @@ export class HighScoreScreen {
         return 'to-menu';
       }
 
-      if (!this.game.components.session.isDemo && this.game.readFire()) {
+      if (!this.game.session.isDemo && this.game.readFire()) {
         return 'continue';
       }
     }

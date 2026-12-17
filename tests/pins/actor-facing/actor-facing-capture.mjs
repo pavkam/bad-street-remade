@@ -4,7 +4,7 @@ import {
   setInteractionFar,
 } from '../../adapters/recorded/recorded-interaction.mjs';
 import { createHash } from 'node:crypto';
-import { GameComponents } from '../../../dist/game.js';
+import { Game } from '../../../dist/game.js';
 import { ActorDirection, Facing } from '../../../dist/actors/facing.js';
 import { SpawnPreset } from '../../adapters/recorded/kind-numbers.mjs';
 
@@ -32,7 +32,7 @@ const FACINGS = [Facing.Left, Facing.Right];
  * per mode. The comparison is a table recorded from the code before the facing rules were moved.
  */
 export function captureActorFacing() {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
 
   game.useMode({ kind: 'players', count: 1 });
   game.session.turn = 'first';

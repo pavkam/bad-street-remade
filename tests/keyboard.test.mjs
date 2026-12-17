@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { ButtonSet } from '../dist/actors/controls.js';
 import { maskOf } from './adapters/buttons.mjs';
 import { pendingKeys } from './adapters/engine-views.mjs';
@@ -51,7 +51,7 @@ function canHappen(key, character, pressesSincePoll) {
  * press that a page cannot produce (it is left out).
  */
 function play() {
-  const game = new GameComponents();
+  const game = new Game();
   const answers = [];
   let silences = 0;
   const speaker = {

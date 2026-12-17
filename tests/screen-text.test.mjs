@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { recordedScreens } from './adapters/recorded/screen-entries.mjs';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { drawScreenText } from './adapters/recorded/draw-screen-text.mjs';
 
 // Recorded from the unmodified dos-verification-v1 TypeScript renderer. Include dirty
@@ -17,7 +17,7 @@ const reference = JSON.parse(readFileSync(new URL('./fixtures/screen-text.json',
 // what the game's text says for the values it shows.
 for (const name of Object.keys(recordedScreens())) {
   test(`screen text preserves the original cells and redraw order for ${name}`, () => {
-    const state = new GameComponents();
+    const state = new Game();
     const digest = createHash('sha256');
 
     for (const [index, marker] of [32, 47, 48, 49, 53, 57, 65, 83, 90, 255].entries()) {

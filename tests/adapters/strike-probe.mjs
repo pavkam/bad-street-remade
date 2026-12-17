@@ -3,7 +3,7 @@
 // The attacker is any entity: an enemy, the player or a thrown object (its own position,
 // ground row and pose), so a projectile's hit is probed the same way.
 import { projectedFromPixels } from './recorded/projected.mjs';
-import { GameComponents } from '../../dist/game.js';
+import { Game } from '../../dist/game.js';
 
 const ATTACKER = 0;
 const TARGET = 1;
@@ -17,7 +17,7 @@ const SWEEP_ROWS = 120;
  */
 export function strikeWindow(
   hit,
-  { attackerPose, targetPose, game = new GameComponents({ randomInteger: () => 0 }) },
+  { attackerPose, targetPose, game = new Game({ randomInteger: () => 0 }) },
 ) {
   const interaction = game.actorContext.interactions[hit];
   const attacker = game.slots.items[ATTACKER];

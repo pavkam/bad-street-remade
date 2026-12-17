@@ -6,7 +6,7 @@ import { showStageCard } from '../../../dist/streets/stage-play.js';
 // hud-panel-opponent.json; the score screens (the high-score entry, the leader's line, a new game's
 // start) serve hud-panel-scores.json.
 import { createHash } from 'node:crypto';
-import { GameComponents } from '../../../dist/game.js';
+import { Game } from '../../../dist/game.js';
 import { ActorKind } from '../../../dist/actors/kinds.js';
 import { standingOf } from '../../../dist/actors/actor-size.js';
 import { STAND_IN_ARTWORK, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
@@ -56,7 +56,7 @@ function panelShown({ turnLabel, score, lives }) {
 }
 
 export function captureHudPanel() {
-  const game = new GameComponents({ artwork: STAND_IN_ARTWORK });
+  const game = new Game({ artwork: STAND_IN_ARTWORK });
   const { hud, slots, screen } = game;
   const values = [];
   const pictures = {};
@@ -212,7 +212,7 @@ export function captureStageLabels() {
   for (const ordinal of [1, 2]) {
     for (const mode of ['attract', 'players']) {
       for (let number = 0; number < 100; number++) {
-        const game = new GameComponents();
+        const game = new Game();
 
         game.useMode(mode === 'attract' ? { kind: 'demo' } : { kind: 'players', count: 2 });
         const { session, screenText } = game;
@@ -250,7 +250,7 @@ export function captureOpponentPanel() {
       for (const previous of [255, 0, 3]) {
         // The panel is blank exactly while the previous slot is none: the other pairs no play reaches.
         for (const countdown of [0, 3]) {
-          const game = new GameComponents();
+          const game = new Game();
           const { hud, slots } = game;
 
           for (let index = 0; index < 5; index++) {
@@ -297,7 +297,7 @@ export async function captureHighScoreScreen() {
   for (const attract of [false, true]) {
     for (const score of [0, 1, 0x9_820, 0x9_821, 0x12_3456, 0x99_9999]) {
       for (const waitsReturn of [false, true]) {
-        const game = new GameComponents();
+        const game = new Game();
 
         game.useMode(attract ? { kind: 'demo' } : { kind: 'players', count: 1 });
         const { session, highScores } = game;
@@ -346,7 +346,7 @@ export function captureScoreLeader() {
 
     for (const score of scores) {
       for (const players of [0, 1, 2]) {
-        const game = new GameComponents();
+        const game = new Game();
 
         game.useMode(modeOfCount(players));
         const { session, hud } = game;
@@ -367,7 +367,7 @@ export function captureNewGame() {
   const rows = [];
 
   for (const players of [0, 1, 2]) {
-    const game = new GameComponents();
+    const game = new Game();
 
     game.useMode(modeOfCount(players));
     const { session, hud } = game;

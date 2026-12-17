@@ -3,7 +3,6 @@
 // whether a shake moves it; the camera gives the street's scroll and the shake's offset.
 import { type Bitmap, createPicture } from './drawing.js';
 import type { Camera } from './camera.js';
-import type { Panoramas } from './panorama.js';
 
 /** What one layer sees of the camera this frame. */
 export interface View {
@@ -41,20 +40,6 @@ const PANEL_ROWS = 3;
 const SCENE_COLUMN_UNITS = 2;
 /** A scene column is this many pixels of the picture wide (a sprite's pixel is two). */
 const SCENE_COLUMN_PIXELS = 2;
-
-/** Shared character, interface and sprite pictures in their visible pixel order. */
-export interface GameArtwork {
-  /** One 8 × 8 picture per font tile code. */
-  glyphs: readonly Bitmap[];
-  splash: Bitmap;
-  title: Bitmap;
-  /** Every pose's picture, by the pose's image name (`player/walk-wide`). */
-  sprites: ReadonlyMap<string, Bitmap>;
-  /** The status panel's bar pieces, by name (`HudPicture`). */
-  hud: ReadonlyMap<string, Bitmap>;
-  /** Every street picture, by its name (`assets/graphics/panoramas`). */
-  panoramas: Panoramas;
-}
 
 /**
  * The game's picture and its layers, and every measure of the screen: its size, its cells and text

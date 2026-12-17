@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 
 import { originalScoreRecords } from './audio-cues/catalog.mjs';
 import { scoreOf, setScore } from './adapters/session-probe.mjs';
@@ -10,8 +10,8 @@ import { scoreOf, setScore } from './adapters/session-probe.mjs';
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 test('native starting records own their state and retain the original gameplay defaults', () => {
-  const first = new GameComponents();
-  const second = new GameComponents();
+  const first = new Game();
+  const second = new Game();
 
   assert.equal(first.audio.soundEnabled, true);
   assert.equal(first.audio.musicEnabled, true);

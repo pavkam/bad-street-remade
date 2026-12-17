@@ -2,7 +2,9 @@ import { ButtonSet } from '../dist/actors/controls.js';
 import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BadstrGame, BrowserGame, BUNDLED_ARTWORK as embedded, GameExit } from '../dist/game.js';
+import { Game, GameExit } from '../dist/game.js';
+import { BUNDLED_ARTWORK as embedded } from '../dist/rendering/artwork.js';
+import { BrowserGame } from '../dist/page.js';
 import { pendingKeys } from './adapters/engine-views.mjs';
 import { colourOf } from '../dist/rendering/drawing.js';
 
@@ -170,7 +172,7 @@ test('sessions own input, native audio and timers, then release everything befor
   let active;
   const started = [];
 
-  t.mock.method(BadstrGame.prototype, 'run', function () {
+  t.mock.method(Game.prototype, 'run', function () {
     active = this;
     started.push(this.environment);
 
@@ -216,9 +218,9 @@ test('sessions own input, native audio and timers, then release everything befor
 
     h.elements.canvas.dispatchEvent(down);
     assert.equal(down.defaultPrevented, true);
-    assert.equal(active.components.input.heldButtons.left, true);
+    assert.equal(active.input.heldButtons.left, true);
     h.window.dispatchEvent(new Event('blur'));
-    assert.equal(active.components.input.heldButtons.left, false);
+    assert.equal(active.input.heldButtons.left, false);
     assert.equal(active.pollKey(), 'ArrowLeft');
     end();
     await session;
@@ -254,7 +256,7 @@ test('unavailable audio and cleanup errors still leave the game restartable', as
   t.mock.method(globalThis.AudioContext.prototype, 'close', async () => {
     throw Error('Audio already closed');
   });
-  const run = t.mock.method(BadstrGame.prototype, 'run', async () => {});
+  const run = t.mock.method(Game.prototype, 'run', async () => {});
 
   h.browser.initialize(embedded);
   await h.browser.start();
@@ -270,7 +272,7 @@ test('disposing an active session stops its controller and removes input listene
   let end;
   let active;
 
-  t.mock.method(BadstrGame.prototype, 'run', function () {
+  t.mock.method(Game.prototype, 'run', function () {
     active = this;
 
     return new Promise((resolve) => {
@@ -307,7 +309,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   let active;
   let end;
 
-  t.mock.method(BadstrGame.prototype, 'run', function () {
+  t.mock.method(Game.prototype, 'run', function () {
     active = this;
 
     return new Promise((resolve) => {
@@ -334,7 +336,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   }
 
   // run() is paused above; use the idle controls it sets at startup.
-  active.components.input.heldButtons = ButtonSet.none;
+  active.input.heldButtons = ButtonSet.none;
   const buttons = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Numpad5: 16, Enter: 16 };
 
   const keys = [
@@ -368,10 +370,10 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   for (const code of keys) {
     assert.equal(send('keydown', code, '!'), true, code);
     assert.equal(active.pollKey(), '!', code);
-    assert.equal(maskOf(active.components.input.heldButtons), buttons[code] ?? 0, code);
+    assert.equal(maskOf(active.input.heldButtons), buttons[code] ?? 0, code);
     assert.equal(send('keyup', code, '!'), true, code);
     assert.equal(send('keyup', code, '!'), false, 'duplicate keyup');
-    assert.equal(maskOf(active.components.input.heldButtons), 0, code);
+    assert.equal(maskOf(active.input.heldButtons), 0, code);
   }
 
   assert.equal(send('keydown', 'NumpadEnter', 'Enter'), false);
@@ -389,7 +391,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   }
 
   assert.equal(active.pollKey(), undefined);
-  assert.equal(maskOf(active.components.input.heldButtons), 0);
+  assert.equal(maskOf(active.input.heldButtons), 0);
 
   for (const [code, key, options, expected] of [
     ['KeyQ', 'a', {}, 'A'],
@@ -403,17 +405,17 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
     assert.equal(active.pollKey(), expected);
   }
 
-  const sound = active.components.audio.soundEnabled;
+  const sound = active.audio.soundEnabled;
 
   send('keydown', 'F1', 'F1');
   send('keydown', 'F1', 'F1', { repeat: true });
   assert.equal(pendingKeys(active.keyboard), 2);
   assert.equal(active.pollKey(), 'F1');
-  assert.equal(active.components.audio.soundEnabled, sound);
+  assert.equal(active.audio.soundEnabled, sound);
   send('keydown', 'ArrowLeft', 'ArrowLeft');
   send('keydown', 'ArrowDown', 'ArrowDown');
   h.window.dispatchEvent(new Event('blur'));
-  assert.equal(maskOf(active.components.input.heldButtons), 0);
+  assert.equal(maskOf(active.input.heldButtons), 0);
   assert.equal(send('keyup', 'ArrowDown', 'ArrowDown'), false);
   assert.equal(active.pollKey(), 'ArrowDown');
   send('keydown', 'KeyX', 'x', { ctrlKey: true });

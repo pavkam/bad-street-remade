@@ -8,7 +8,7 @@ import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { GameComponents, SHIPPED_STREETS } from '../dist/game.js';
+import { Game, SHIPPED_STREETS } from '../dist/game.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { replay } from './replays/controller.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
@@ -80,12 +80,12 @@ for (const level of [1, 6]) {
       if (name === 'menu.ready') {
         game.keyboard.press('Digit3', '3');
       } else if (name === 'stage.setup') {
-        assignPlayerState(game.components.session.active, entryState(scenario));
-      } else if (name === 'frame.after' && game.components.camera.stepUnits === 8) {
-        const sample = cameraSample(game.components);
+        assignPlayerState(game.session.active, entryState(scenario));
+      } else if (name === 'frame.after' && game.camera.stepUnits === 8) {
+        const sample = cameraSample(game);
 
         seen.push(sample[0]);
-        assert.equal(game.components.camera.viewportLeftUnits, (sample[0] - 40) * 8);
+        assert.equal(game.camera.viewportLeftUnits, (sample[0] - 40) * 8);
         writeSample(hash, sample);
       }
 
@@ -146,7 +146,7 @@ for (const level of [1, 6]) {
 }
 
 test('camera speed requests retain both hysteresis bands and apply whole-column pulses', () => {
-  const game = new GameComponents();
+  const game = new Game();
   const player = game.slots.player;
   const observed = [];
 
@@ -179,7 +179,7 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
 test('a pending hit draws four samples on each scenery command, in shared combat RNG order', () => {
   const bounds = [];
   const game = withSceneryDraws(
-    new GameComponents({
+    new Game({
       randomInteger: (limit) => {
         bounds.push(limit);
 
@@ -203,7 +203,7 @@ test('a pending hit draws four samples on each scenery command, in shared combat
 });
 
 test('partial camera steps preserve columns and actor positions through a pause at the last pixel', () => {
-  const game = new GameComponents();
+  const game = new Game();
   const world = game.streetRun;
 
   game.camera.phaseUnits = 7;

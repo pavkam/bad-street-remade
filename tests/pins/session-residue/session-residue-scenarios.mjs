@@ -8,7 +8,7 @@ import { maskOf } from '../../adapters/buttons.mjs';
 // The stage labels and the opponent panel moved to tests/pins/hud-panel (they read the panel's values).
 import { createHash } from 'node:crypto';
 import { RECORDED_STREETS } from '../../adapters/recorded/recorded-streets.mjs';
-import { GameComponents } from '../../../dist/game.js';
+import { Game } from '../../../dist/game.js';
 import { runSession } from '../../adapters/street-game-fixture.mjs';
 import {
   activeLowSource,
@@ -43,7 +43,7 @@ function stageNumbers() {
 
   for (let number = 0; number < 100; number++) {
     for (const variant of [0, 3, 7, 10]) {
-      const game = new GameComponents({ streets: RECORDED_STREETS });
+      const game = new Game({ streets: RECORDED_STREETS });
       const { active } = game.session;
 
       active.streetId = variant;
@@ -88,7 +88,7 @@ async function menuSelections() {
 
     await runSession(
       (name, game) => {
-        const { session, input } = game.components;
+        const { session, input } = game;
         // The menu holds what it offers as chosen (the street, the players).
         const { menu } = game.lobby;
 
@@ -131,7 +131,7 @@ function controls() {
 
   for (const device of [0, 1]) {
     for (let activeLow = 0; activeLow < 256; activeLow++) {
-      const game = new GameComponents();
+      const game = new Game();
       const input = game.input;
       const source = activeLowSource((choice) =>
         choice === deviceNamed(device) ? activeLow : 0xff,
@@ -161,7 +161,7 @@ function demoGestures() {
   const rows = [];
 
   for (const draw of [0, 3, 7, 15]) {
-    const game = new GameComponents({ randomInteger: () => draw });
+    const game = new Game({ randomInteger: () => draw });
     const held = [];
 
     for (let poll = 0; poll < 40; poll++) {

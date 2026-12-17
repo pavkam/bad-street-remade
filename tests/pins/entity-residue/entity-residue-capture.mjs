@@ -3,7 +3,7 @@ import { actorSpawns } from '../../adapters/shipped.mjs'; // Serves entity-resid
 import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
 import { createHash } from 'node:crypto';
 import { kindOfNumber, presetOfNumber } from '../../adapters/recorded/kind-numbers.mjs';
-import { GameComponents } from '../../../dist/game.js';
+import { Game } from '../../../dist/game.js';
 import {
   recordedEntity,
   recordedPool,
@@ -49,7 +49,7 @@ function countsOf(slots, spawn) {
 }
 
 function newGame() {
-  return new GameComponents({ randomInteger: () => 0 });
+  return new Game({ randomInteger: () => 0 });
 }
 
 export function captureEntityResidue() {

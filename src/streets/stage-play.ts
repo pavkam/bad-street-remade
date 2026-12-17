@@ -1,6 +1,6 @@
 import type { Street } from './street.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
-import type { BadstrGame, FlowStep, GameComponents } from '../game.js';
+import type { FlowStep, Game } from '../game.js';
 import { ActorKind } from '../actors/kinds.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { line, numberText, type ScreenLine } from '../rendering/font.js';
@@ -46,9 +46,7 @@ export function stageStart(stage: number): ScreenLine[] {
  * The stage card: the stage number in the player's panel and, in a game that is played, the start
  * message. False in the demo, which shows no message.
  */
-export function showStageCard(
-  state: Pick<GameComponents, 'hud' | 'screenText' | 'session'>,
-): boolean {
+export function showStageCard(state: Pick<Game, 'hud' | 'screenText' | 'session'>): boolean {
   const { hud, screenText, session } = state;
 
   if (session.isDemo) {
@@ -66,12 +64,7 @@ type LifecycleOutcome = FlowStep | 'restart-stage';
 
 /** Playing the stages: each stage's cards, scene set-up, frame loop and time-bonus screen. */
 export class StagePlay {
-  constructor(private readonly game: BadstrGame) {}
-
-  /** The game's parts the stage uses. */
-  private get state(): GameComponents {
-    return this.game.components;
-  }
+  constructor(private readonly game: Game) {}
 
   /** Play stage after stage until the game returns to the menu. */
   async playStages(): Promise<void> {
@@ -89,29 +82,29 @@ export class StagePlay {
   /** Show the stage's cards and prepare its scene; 'to-menu' when a key or the demo's end leaves. */
   private async enterStage(): Promise<FlowStep> {
     this.game.boundary('stage.setup');
-    this.state.hud.showPlayerTurnLabel();
-    this.state.beginScreen();
+    this.game.hud.showPlayerTurnLabel();
+    this.game.beginScreen();
 
     if ((await this.startDueStreet()) === 'to-menu') {
       return 'to-menu';
     }
 
     if (
-      showStageCard(this.state) &&
+      showStageCard(this.game) &&
       (await this.game.waitFrames(START_MESSAGE_FRAMES)) === 'to-menu'
     ) {
       return 'to-menu';
     }
 
-    if (!this.state.session.isDemo) {
+    if (!this.game.session.isDemo) {
       // Until the street has scrolled in, the panel shows the clock as it was, not the new street's
       // full time. A key that leaves during the scroll leaves it so, for the menu.
-      this.state.hud.clock.hold();
-      const { session } = this.state;
+      this.game.hud.clock.hold();
+      const { session } = this.game;
 
       session.clock.start(session.street, session.active.checkpoint);
-      this.state.hud.clock.resetFlash();
-      this.state.hud.clock.show();
+      this.game.hud.clock.resetFlash();
+      this.game.hud.clock.show();
     }
 
     const street = this.resetStageState();
@@ -120,13 +113,13 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    this.state.hud.clock.release();
+    this.game.hud.clock.release();
 
-    if (this.state.audio.playing === SoundCueId.Knockdown) {
-      this.state.audio.playMusic();
+    if (this.game.audio.playing === SoundCueId.Knockdown) {
+      this.game.audio.playMusic();
     }
 
-    this.state.session.active.hold();
+    this.game.session.active.hold();
     this.game.boundary('stage.enter');
 
     return 'continue';
@@ -137,7 +130,7 @@ export class StagePlay {
    * time bonus, if the player earns it), or the same one again. 'to-menu' when a key leaves.
    */
   private async startDueStreet(): Promise<FlowStep> {
-    const { session } = this.state;
+    const { session } = this.game;
     const { stage, earnsTimeBonus } = session.active;
 
     if (stage === 'not-started') {
@@ -155,23 +148,23 @@ export class StagePlay {
 
   /** Reset the slots, attack progress and spawn stream; returns the stage's street. */
   private resetStageState(): Street {
-    this.state.spawner.clearSlots();
-    this.state.stage.startActiveStreet();
+    this.game.spawner.clearSlots();
+    this.game.stage.startActiveStreet();
 
-    return this.state.session.street;
+    return this.game.session.street;
   }
 
   /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
   private async setUpStageScene(street: Street): Promise<FlowStep> {
-    this.state.beginScreen();
-    const entryColumn = this.state.streetRun.enterStreet(street);
+    this.game.beginScreen();
+    const entryColumn = this.game.streetRun.enterStreet(street);
 
-    this.state.stage.advanceEncounters();
+    this.game.stage.advanceEncounters();
     this.advanceActors();
-    const firstPlayableColumn = this.state.camera.beginPrefill(entryColumn);
+    const firstPlayableColumn = this.game.camera.beginPrefill(entryColumn);
 
     do {
-      this.state.streetRun.holdAtStreetEnd();
+      this.game.streetRun.holdAtStreetEnd();
 
       if (
         (await this.game.waitFrames(1)) === 'to-menu' ||
@@ -179,9 +172,9 @@ export class StagePlay {
       ) {
         return 'to-menu';
       }
-    } while (this.state.camera.worldColumn < firstPlayableColumn);
+    } while (this.game.camera.worldColumn < firstPlayableColumn);
 
-    this.state.camera.stepUnits = 0;
+    this.game.camera.stepUnits = 0;
 
     return 'continue';
   }
@@ -216,13 +209,13 @@ export class StagePlay {
    * next. The session answers and changes the players; this owns what the screens and the actors do.
    */
   async outcomeAfterCheck(): Promise<LifecycleOutcome> {
-    const { session } = this.state;
+    const { session } = this.game;
 
     if (this.game.pollKey() === LEAVE_KEY) {
       return 'to-menu';
     }
 
-    if (this.state.slots.player.role !== ActorKind.Player) {
+    if (this.game.slots.player.role !== ActorKind.Player) {
       if (session.isDemo) {
         await this.game.demo.finish();
 
@@ -232,10 +225,10 @@ export class StagePlay {
       const exhausted = session.takeLife();
       let afterTable: FlowStep = 'continue';
 
-      this.state.hud.showActivePlayerLives();
+      this.game.hud.showActivePlayerLives();
 
       if (exhausted) {
-        this.state.hud.clock.resetFlash();
+        this.game.hud.clock.resetFlash();
         afterTable = await this.game.highScoreScreen.run(session.active.score);
       }
 
@@ -270,10 +263,10 @@ export class StagePlay {
    * counts down. True when it has run down: the checkpoint starts again at the opening of the next street.
    */
   private streetFinished(): boolean {
-    const { active } = this.state.session;
+    const { active } = this.game.session;
 
     if (active.stage !== 'clearing') {
-      if (this.state.stage.heldAtEnd && this.state.slots.countEnemies() === 0) {
+      if (this.game.stage.heldAtEnd && this.game.slots.countEnemies() === 0) {
         active.startClearing();
       }
 
@@ -291,31 +284,31 @@ export class StagePlay {
 
   /** A stage is over: its flying pieces stop, the street's edge holds, the clock shows lit. */
   private resetStageScreen(): void {
-    for (const slot of this.state.slots.allSlots()) {
+    for (const slot of this.game.slots.allSlots()) {
       slot.motion.framesLeft = 0;
     }
 
-    this.state.response.clear();
-    this.state.response.holdStreetEdge();
-    this.state.hud.clock.resetFlash();
+    this.game.response.clear();
+    this.game.response.holdStreetEdge();
+    this.game.hud.clock.resetFlash();
   }
 
   /** Start of a frame: the score, the street cues, the camera and the encounter follow the player. */
   private followPlayer(): void {
-    if (!this.state.session.isDemo) {
-      this.state.hud.showActivePlayerScore();
+    if (!this.game.session.isDemo) {
+      this.game.hud.showActivePlayerScore();
     }
 
-    this.state.streetRun.holdAtStreetEnd();
-    const { player } = this.state.slots;
+    this.game.streetRun.holdAtStreetEnd();
+    const { player } = this.game.slots;
 
-    this.state.camera.followPlayer(player.x);
-    this.state.stage.advanceEncounters();
+    this.game.camera.followPlayer(player.x);
+    this.game.stage.advanceEncounters();
   }
 
   /** The timer, the low-time blink and the stamina panels. */
   private updateStatusPanels(): void {
-    const { session, hud, slots } = this.state;
+    const { session, hud, slots } = this.game;
 
     // The demo has no clock and no stamina bars.
     if (!session.isDemo) {
@@ -336,38 +329,38 @@ export class StagePlay {
    * picture has them, a step an action asked for is still theirs to take.
    */
   private advanceActors(): void {
-    this.state.actionFrames.advanceAnimations(this.game.actorServices);
-    this.state.slots.showSelectedPoses();
-    this.state.slots.actorsMovedSincePicture = true;
+    this.game.actionFrames.advanceAnimations(this.game.actorServices);
+    this.game.slots.showSelectedPoses();
+    this.game.slots.actorsMovedSincePicture = true;
   }
 
   /** After a frame is shown: the actors advance and choose their next actions. */
   private prepareNextFrame(): void {
     this.advanceActors();
-    this.state.actors.prepareActions();
+    this.game.actors.prepareActions();
   }
 
   /** Show the stage-complete banner and the time bonus; 'to-menu' when a key skips the wait. */
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
-    this.state.screenText.show(stageComplete, SCREEN_COLOURS.text);
+    this.game.screenText.show(stageComplete, SCREEN_COLOURS.text);
 
-    if (this.state.session.clock.secondsRemaining !== 0) {
-      this.state.screenText.show(timeBonus(this.state.hud.clock.text()), SCREEN_COLOURS.text);
+    if (this.game.session.clock.secondsRemaining !== 0) {
+      this.game.screenText.show(timeBonus(this.game.hud.clock.text()), SCREEN_COLOURS.text);
     }
 
     // The bar is drawn when the lives change, as in the original. In play it already shows them; the
     // recordings that set the lives by hand show the old bar through the count.
-    if (this.state.session.awardTimeBonus(this.state.session.clock.secondsRemaining)) {
-      this.state.hud.showActivePlayerLives();
+    if (this.game.session.awardTimeBonus(this.game.session.clock.secondsRemaining)) {
+      this.game.hud.showActivePlayerLives();
     }
 
-    this.state.hud.showActivePlayerScore();
+    this.game.hud.showActivePlayerScore();
 
     if ((await this.game.waitFrames(COMPLETE_BANNER_FRAMES)) === 'to-menu') {
       return 'to-menu';
     }
 
-    this.state.beginScreen();
+    this.game.beginScreen();
 
     return 'continue';
   }

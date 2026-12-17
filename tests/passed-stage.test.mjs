@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { progressOf } from './adapters/session-probe.mjs';
 
 // The original kept "a stage was passed" in both players' records and a hand-over copied the incoming
@@ -12,7 +12,7 @@ const STEPS = ['advance', 'hand over', 'advance', 'advance', 'hand over', 'hand 
 test('the active player earns the time bonus exactly when the active record of the two the original kept', () => {
   for (const count of [1, 2]) {
     for (let mask = 0; mask < 2 ** STEPS.length; mask++) {
-      const game = new GameComponents({ randomInteger: () => 0 });
+      const game = new Game({ randomInteger: () => 0 });
 
       game.startGame({ kind: 'players', count });
       const { session } = game;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { BadstrGame, GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { PlayerActor } from '../dist/actors/player/player.js';
 import { loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
@@ -18,7 +18,7 @@ const reference = JSON.parse(
 // These runs count the selection poll itself. Consecutive identical moves still draw again.
 test('the attract player holds each original choice for its measured number of input polls', () => {
   let draws = 0;
-  const game = new GameComponents({
+  const game = new Game({
     randomInteger: (limit) => {
       assert.equal(limit, 16);
 
@@ -56,7 +56,7 @@ test('the attract player holds each original choice for its measured number of i
   }
 
   let freshDraws = 0;
-  const fresh = new GameComponents({
+  const fresh = new Game({
     randomInteger: () => {
       freshDraws++;
 
@@ -91,59 +91,62 @@ for (const cause of ['timeout', 'key', 'fire']) {
       return action;
     });
 
-    const game = new BadstrGame(artwork, {
-      randomInteger(limit) {
-        const choice = draws++ % limit;
+    const game = new Game(
+      { artwork },
+      {
+        randomInteger(limit) {
+          const choice = draws++ % limit;
 
-        record(actions, 'draw', limit, choice);
+          record(actions, 'draw', limit, choice);
 
-        return choice;
-      },
-      clock: {
-        readTick: () => tick,
-        async waitForNextTick() {
-          assert.ok(tick < 1000, 'demo returned to the menu on time');
+          return choice;
+        },
+        clock: {
+          readTick: () => tick,
+          async waitForNextTick() {
+            assert.ok(tick < 1000, 'demo returned to the menu on time');
 
-          return ++tick;
+            return ++tick;
+          },
         },
-      },
-      speaker: {
-        playTone(hz) {
-          record(sound, 'tone', hz);
+        speaker: {
+          playTone(hz) {
+            record(sound, 'tone', hz);
+          },
+          playNoise(ms) {
+            record(sound, 'noise', ms);
+          },
+          silence() {
+            record(sound, 'silence');
+          },
         },
-        playNoise(ms) {
-          record(sound, 'noise', ms);
+        async waitMilliseconds() {},
+        async yieldInput() {
+          assert.fail('unexpected input wait');
         },
-        silence() {
-          record(sound, 'silence');
+        present() {
+          presentations++;
         },
-      },
-      async waitMilliseconds() {},
-      async yieldInput() {
-        assert.fail('unexpected input wait');
-      },
-      present() {
-        presentations++;
-      },
-      onBoundary(name, current) {
-        if (name === 'stage.frame.after') {
-          frames++;
-          assert.equal(current.components.session.mode.kind, 'demo');
+        onBoundary(name, current) {
+          if (name === 'stage.frame.after') {
+            frames++;
+            assert.equal(current.session.mode.kind, 'demo');
 
-          if (frames === 14 && cause === 'key') {
-            current.keyboard.press('KeyA', 'a');
+            if (frames === 14 && cause === 'key') {
+              current.keyboard.press('KeyA', 'a');
+            }
+
+            if (frames === 14 && cause === 'fire') {
+              current.keyboard.press('Numpad5');
+            }
           }
 
-          if (frames === 14 && cause === 'fire') {
-            current.keyboard.press('Numpad5');
+          if (name === 'menu.enter' && frames > 0) {
+            throw completed;
           }
-        }
-
-        if (name === 'menu.enter' && frames > 0) {
-          throw completed;
-        }
+        },
       },
-    });
+    );
     const finish = game.demo.finish.bind(game.demo);
 
     t.mock.method(game.demo, 'finish', () => {

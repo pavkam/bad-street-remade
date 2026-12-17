@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 test('chance(percent) is the draw being at least 200 - 2 * percent, one draw each', () => {
   for (const percent of [0, 1, 5, 20, 25, 45, 50, 55, 75, 90, 99, 100]) {
     for (let draw = 0; draw < 200; draw++) {
       const requested = [];
-      const game = new GameComponents({
+      const game = new Game({
         randomInteger: (limit) => {
           requested.push(limit);
 

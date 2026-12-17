@@ -134,7 +134,8 @@ function makeHand(context) {
       return context.game;
     },
     get parts() {
-      const { components } = context.game;
+      // A build from before 2026-12-17 holds its parts on `components`; a later one is one Game.
+      const components = context.game.components ?? context.game;
 
       // A build from before #1389 calls the slots its entities.
       components.slots ??= components.entities;
@@ -960,7 +961,7 @@ async function loadBuild(root) {
       return import(pathToFileURL(resolve(root, other)).href);
     });
   const [
-    { BadstrGame },
+    gameModule,
     { default: palette },
     { BUNDLED_ARTWORK },
     { Panorama },
@@ -969,11 +970,16 @@ async function loadBuild(root) {
     recordedMenu,
   ] = await Promise.all([
     // The loop moved into the page's module on 2026-12-17.
-    load('dist/game.js').then((game) => (game.BadstrGame ? game : load('dist/controller.js'))),
+    load('dist/game.js').then((game) =>
+      game.BadstrGame || game.Game ? game : load('dist/controller.js'),
+    ),
     // A build whose pictures hold colours has no palette.
     load('dist/rendering/compiled-palette.js').catch(() => ({ default: { colours: [] } })),
     // The pictures are in the page's module; an older build has them in a module of their own.
-    load('dist/game.js').then((game) => (game.BUNDLED_ARTWORK ? game : load('dist/resources.js'))),
+    // The pictures moved to rendering/artwork.js on 2026-12-17; before, the page's module or resources.js.
+    load('dist/rendering/artwork.js')
+      .catch(() => load('dist/game.js'))
+      .then((module) => (module.BUNDLED_ARTWORK ? module : load('dist/resources.js'))),
     load('dist/rendering/panorama.js'),
     load('tests/adapters/stage-completion.mjs'),
     load('tests/adapters/session-probe.mjs'),
@@ -982,7 +988,11 @@ async function loadBuild(root) {
   ]);
 
   return {
-    BadstrGame,
+    // One Game since 2026-12-17, built from its options and its host; before, BadstrGame(artwork, host).
+    newGame: (artwork, environment) =>
+      gameModule.Game
+        ? new gameModule.Game({ artwork }, environment)
+        : new gameModule.BadstrGame(artwork, environment),
     palette: palette.colours,
     // Both builds draw the original streets, so a repainted background is not a difference of play.
     artwork: {
@@ -1041,7 +1051,7 @@ async function play(build, journey, keep) {
     }
   };
 
-  const game = new build.BadstrGame(build.artwork, {
+  const game = build.newGame(build.artwork, {
     randomInteger: (limit) => Math.floor(random() * limit),
     clock: {
       readTick: () => tick,

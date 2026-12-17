@@ -5,7 +5,7 @@
 // bound 100 (a group) at every check of the scenery while a hit is on screen, and more groups at the
 // first check of a new column. The draws sit at one place: inside `StreetRun.holdAtStreetEnd`,
 // before the end-gate rule, which runs once per stage update (and once per prefill step). A runner
-// that compares random sequences calls `withSceneryDraws(game.components)` (or the components
+// that compares random sequences calls `withSceneryDraws(game)` (or the components
 // themselves) right after building the game: the game's own `enterStreet` and `holdAtStreetEnd` are
 // wrapped on that one instance, so the draws are made on the game's random source at the same moment,
 // then the game's own method runs. A runner that forgets shows at once: the recorded bound sequence

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { recordedEntity, recordedPool } from './adapters/recorded/recorded-entity.mjs';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { readFileSync } from 'node:fs';
 
 // The session's reset used to put every entity record back to its starting values; it ran once, on a
@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 // from 556056e before the reset was removed (docs/evidence/removed-actor-routines.md, "The entity pool is built
 // in its session-start state"): a newly built game must hold exactly that, field by field.
 test('a new game holds the entity state the session reset left', () => {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
   const held = JSON.parse(
     JSON.stringify(
       {

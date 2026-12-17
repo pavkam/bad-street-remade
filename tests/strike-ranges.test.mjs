@@ -4,14 +4,14 @@ import { actorPoses } from '../dist/actors/families.js';
 import test from 'node:test';
 import { Impact } from '../dist/actors/action.js';
 import { hit, interactionTable } from '../dist/actors/interactions.js';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { approachLands, spanOf, strikeWindow } from './adapters/strike-probe.mjs';
 
 const STAND = actorPoses[ActorKind.Mafioso].poses.WalkUpright;
 
 /** A game whose hit `probe` is `reach`, so the probe measures it on the mafioso's standing pose. */
 function windowOf(reach) {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
 
   game.actorContext.interactions.probe = interactionTable({
     probe: hit(Impact.Combination, { ...reach, damage: 1 }),
@@ -43,7 +43,7 @@ test('a range of heights lands wherever the point of any height in it lands', ()
 });
 
 test('a range that crosses the wrap of the rows lands wherever either end lands', () => {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
   const reachOf = (height) =>
     interactionTable({ 0: hit(Impact.Combination, { height, near: 0, far: 60, damage: 1 }) })[0];
   const crossing = reachOf({ top: 40, bottom: -80 });
@@ -87,7 +87,7 @@ test('an upside-down range is rejected', () => {
 // as 14).
 test('an odd reach acts like its neighbour to the right: the even one above facing right, below facing left', () => {
   const sweep = (near, far, facing) => {
-    const game = new GameComponents({ randomInteger: () => 0 });
+    const game = new Game({ randomInteger: () => 0 });
 
     game.actorContext.interactions.probe = interactionTable({
       probe: hit(Impact.Combination, { height: 40, near, far, damage: 1 }),

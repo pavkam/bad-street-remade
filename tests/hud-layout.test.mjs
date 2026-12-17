@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
-import { BadstrGame } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { modeOfCount, setScore } from './adapters/session-probe.mjs';
 import { replayClock } from './replays/clock.mjs';
 import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mjs';
@@ -17,27 +17,30 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   const ready = Symbol('first gameplay frame');
   const clock = replayClock();
   let frame;
-  const game = new BadstrGame(STAND_IN_ARTWORK, {
-    clock,
-    randomInteger: () => 0,
-    speaker: { playTone() {}, playNoise() {}, silence() {} },
-    async waitMilliseconds() {},
-    async yieldInput() {
-      assert.fail('unexpected input wait');
-    },
-    present(picture) {
-      frame = createHash('sha256').update(standInNumbers(picture.pixels)).digest('hex');
-    },
-    onBoundary(name, current) {
-      if (name === 'menu.ready') {
-        current.keyboard.press('Digit3', '3');
-      }
+  const game = new Game(
+    { artwork: STAND_IN_ARTWORK },
+    {
+      clock,
+      randomInteger: () => 0,
+      speaker: { playTone() {}, playNoise() {}, silence() {} },
+      async waitMilliseconds() {},
+      async yieldInput() {
+        assert.fail('unexpected input wait');
+      },
+      present(picture) {
+        frame = createHash('sha256').update(standInNumbers(picture.pixels)).digest('hex');
+      },
+      onBoundary(name, current) {
+        if (name === 'menu.ready') {
+          current.keyboard.press('Digit3', '3');
+        }
 
-      if (name === 'stage.frame.after') {
-        throw ready;
-      }
+        if (name === 'stage.frame.after') {
+          throw ready;
+        }
+      },
     },
-  });
+  );
   const observed = {};
 
   withFrozenStageCard(game);
@@ -48,8 +51,8 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   }
 
   await assert.rejects(game.run(), (error) => error === ready);
-  game.components.useMode(modeOfCount(2));
-  const { session, hud, slots } = game.components;
+  game.useMode(modeOfCount(2));
+  const { session, hud, slots } = game;
 
   for (const player of [1, 2]) {
     session.activePlayerOrdinal = player;

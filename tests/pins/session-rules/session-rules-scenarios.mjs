@@ -6,7 +6,7 @@ import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { trackCompletion } from '../../adapters/stage-completion.mjs';
-import { GameComponents } from '../../../dist/game.js';
+import { Game } from '../../../dist/game.js';
 import { ActorKind } from '../../../dist/actors/kinds.js';
 import {
   additionOf,
@@ -58,7 +58,7 @@ function timeBonusMatrix() {
     for (let lives = 0; lives <= 5; lives++) {
       for (const score of scores) {
         for (const seconds of [0, 1, 7, 9, 10, 45, 99, 100, 123, 300]) {
-          const game = new GameComponents();
+          const game = new Game();
           let redraws = 0;
           let additions = 0;
           let inCorner = false;
@@ -112,7 +112,7 @@ function awardMatrix() {
   for (const points of [10, 50, 100, 200, 300, 500, 1000, 1500, 2500, 5000]) {
     for (const lives of [0, 3, 4, 5]) {
       for (const start of starts) {
-        const game = new GameComponents();
+        const game = new Game();
 
         game.session.active.lives = lives;
         setScore(game.session.active, start);
@@ -165,7 +165,7 @@ function stageClockTicks() {
   for (const seconds of [0, 1, 9, 10, 11, 100, 101, 120]) {
     for (const players of [0, 1, 2]) {
       for (const health of [0, 1, 5, 10]) {
-        const game = new GameComponents();
+        const game = new Game();
 
         game.useMode(modeOfCount(players));
         const { session, slots } = game;
@@ -198,7 +198,7 @@ function playerAlternation() {
   for (const players of [1, 2]) {
     for (const alternateLives of [0, 3]) {
       for (const ordinal of [1, 2]) {
-        const game = new GameComponents();
+        const game = new Game();
 
         game.useMode(modeOfCount(players));
         const { session } = game;
@@ -263,7 +263,7 @@ function lifecycle() {
 
   return (async () => {
     for (const script of scripts) {
-      const game = new GameComponents();
+      const game = new Game();
 
       trackHitResponse(game);
       game.useMode(modeOfCount(script.players));

@@ -19,7 +19,7 @@ for (const [index, next] of successors.entries()) {
       let frame = 0;
 
       await runSession((name, game) => {
-        const { session, stage, slots } = game.components;
+        const { session, stage, slots } = game;
 
         if (name === 'menu.ready') {
           game.keyboard.press('Digit3', '3');

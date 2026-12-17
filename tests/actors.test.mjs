@@ -1,14 +1,14 @@
 import { beginAction } from '../dist/actors/action-cycle.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { MotionFrames } from '../dist/actors/facing.js';
 import { SpawnBehavior } from '../dist/actors/action.js';
 import { framesPresented, isRunning } from './adapters/engine-views.mjs';
 
 function fixture(behavior = SpawnBehavior.Default) {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
 
   game.spawner.clearSlots();
   game.slots.items[0].x = 500;

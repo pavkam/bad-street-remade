@@ -1,19 +1,13 @@
-import built from 'badstr:artwork';
 import { type GameClock, type RandomInteger, randomInteger } from './utils.js';
-import {
-  type Bitmap,
-  type BuiltPictures,
-  type PictureEntry,
-  pictureOf,
-} from './rendering/drawing.js';
-import { CanvasPresenter } from './rendering/presenter.js';
-import { type GameArtwork, Screen } from './rendering/screen.js';
+import type { Bitmap } from './rendering/drawing.js';
+import { Screen } from './rendering/screen.js';
+import type { GameArtwork } from './rendering/artwork.js';
 import { Font, TextLayer } from './rendering/font.js';
-import { Panorama, StreetScenery } from './rendering/panorama.js';
+import { StreetScenery } from './rendering/panorama.js';
 import { type ActorFamily, FAMILIES, spritesWithPictures } from './actors/families.js';
 import type { Street } from './streets/street.js';
 import { GameParameters } from './parameters.js';
-import { GameInput, GameKeyboard, LEAVE_KEY, NAMED_KEYS } from './keyboard.js';
+import { GameInput, GameKeyboard, LEAVE_KEY } from './keyboard.js';
 import { Cast } from './actors/cast.js';
 import { checkDrawable, checkFamilies } from './actors/family-checks.js';
 import { ActorRoster, ActorScheduler } from './actors/roster.js';
@@ -49,7 +43,7 @@ import { tenthStreet } from './streets/street-ten.js';
 import type { ActorServices } from './actors/actor.js';
 import { StagePlay } from './streets/stage-play.js';
 import { Lobby } from './lobby/lobby.js';
-import { type GameSpeaker, IMPACT_NOISE, WebAudioSpeaker } from './audio/speaker.js';
+import { type GameSpeaker, IMPACT_NOISE } from './audio/speaker.js';
 
 /**
  * The ten streets of the original game, by the street's number in the original's content table.
@@ -81,8 +75,13 @@ export interface GameOptions {
   readonly randomInteger?: RandomInteger | undefined;
 }
 
-/** Components are composed once per game and own independently initialized domain records. */
-export class GameComponents {
+/**
+ * The game: its parts (the session, the actors and their slots, the street, the screen with its HUD
+ * and text, the sound, the keyboard) and the loop that runs the title, the menu, the stages and the
+ * demo on the host's environment (clock, speaker, picture, waits). A game built without an
+ * environment holds its parts and can be driven a frame at a time by a test, but cannot run the loop.
+ */
+export class Game {
   readonly streets: readonly Street[];
   readonly families: readonly ActorFamily[];
   readonly randomInteger: RandomInteger;
@@ -123,10 +122,29 @@ export class GameComponents {
   readonly hud: Hud;
   readonly stage: StageDirector;
   readonly highScores = new HighScoreTable();
-  constructor(options: GameOptions = {}) {
-    this.streets = options.streets ?? SHIPPED_STREETS;
-    this.families = options.families ?? FAMILIES;
-    this.randomInteger = options.randomInteger ?? randomInteger;
+  /** What each actor is given with its update: leaving its room, redrawing the lives (see ActorServices). */
+  readonly actorServices: ActorServices;
+  readonly lobby: Lobby;
+  private readonly stagePlay: StagePlay;
+  readonly demo: Demo;
+  readonly highScoreScreen: HighScoreScreen;
+  /** The game's pictures; a game built without them plays but cannot draw. */
+  private readonly artwork: GameArtwork | undefined;
+  private soundTicks = 0;
+  private soundTimerActive = false;
+  private stopped = false;
+  /** The tick the next frame is due on. */
+  private nextFrameTick = 1;
+
+  constructor(
+    options: GameOptions = {},
+    /** The host the loop runs on: the page, or a test's scripted one. */
+    readonly environment?: GameEnvironment,
+  ) {
+    this.streets = options.streets ?? environment?.streets ?? SHIPPED_STREETS;
+    this.families = options.families ?? environment?.families ?? FAMILIES;
+    this.randomInteger = options.randomInteger ?? environment?.randomInteger ?? randomInteger;
+    this.artwork = options.artwork;
     const slots = new Slots(INITIAL_POSE);
 
     this.slots = slots;
@@ -225,6 +243,27 @@ export class GameComponents {
         stage: this.stage,
       }),
     );
+
+    if (artwork) {
+      checkDrawable(this.families);
+    }
+
+    this.actorServices = this.actionFrames.createServices({
+      redrawLives: () => this.hud.showActivePlayerLives(),
+    });
+    this.lobby = new Lobby(this);
+    this.stagePlay = new StagePlay(this);
+    this.demo = new Demo(this);
+    this.highScoreScreen = new HighScoreScreen(this);
+  }
+
+  /** The game's pictures: the splash and the title among them. */
+  get assets(): GameArtwork {
+    if (!this.artwork) {
+      throw new Error('This game was built without its pictures');
+    }
+
+    return this.artwork;
   }
 
   /** The session the menu chose. */
@@ -286,83 +325,24 @@ export class GameComponents {
     this.scenery.leave();
     this.screenText.clear();
   }
-}
 
-/**
- * The points of the game's loop that tests and tools can observe through `onBoundary`: to press keys,
- * stop at a frame or take a picture there. The game never reads one, and without an observer it
- * behaves the same.
- */
-export type GameBoundary =
-  | 'frame.before'
-  | 'frame.after'
-  | 'menu.enter'
-  | 'menu.ready'
-  | 'stage.setup'
-  | 'stage.enter'
-  | 'stage.frame.after'
-  | 'high-score.key';
+  /** The host the loop runs on; a game built without one cannot run it. */
+  get host(): GameEnvironment {
+    if (!this.environment) {
+      throw new Error('This game was built without a host to run on');
+    }
 
-/**
- * The game's loop. `BadstrGame` runs the title, the menu, the stages and the demo on a `GameEnvironment`
- * (clock, speaker, picture, waits) that the host provides: `BrowserGame` in src/game.ts in the page, a
- * scripted one in tests. The menu and the demo (./lobby/) and the stage (./streets/stage-play.ts) play one part each; the state
- * they share is in `GameComponents`. Each of them takes `BadstrGame` as a `Pick` of the members it uses (its
- * `...Context` type), so what it needs of the game is listed at the top of its file; the list is a
- * statement of need, not a second interface to implement.
- */
-export interface GameEnvironment extends Omit<GameOptions, 'artwork'> {
-  clock: GameClock;
-  speaker: GameSpeaker;
-  /** Show a picture. */
-  present(picture: Bitmap): void;
-  yieldInput(): Promise<void>;
-  waitMilliseconds(milliseconds: number): Promise<void>;
-  /** Called at each point of the game's loop named by `GameBoundary`; tests watch and steer the run through it. */
-  onBoundary?(boundary: GameBoundary, game: BadstrGame): void;
-}
-/** What a step of the game's loop decides: carry on, or leave for the title menu. */
-export type FlowStep = 'continue' | 'to-menu';
-/** Thrown to leave the game: the host stopped it. */
-export class GameExit extends Error {
-  constructor() {
-    super('The game was exited');
-  }
-}
-export class BadstrGame {
-  readonly components: GameComponents;
-  readonly keyboard: GameKeyboard;
-  /** What each actor is given with its update: leaving its room, redrawing the lives (see ActorServices). */
-  readonly actorServices: ActorServices;
-  readonly lobby = new Lobby(this);
-  private readonly stagePlay = new StagePlay(this);
-  readonly demo = new Demo(this);
-  readonly highScoreScreen = new HighScoreScreen(this);
-  private soundTicks = 0;
-  private soundTimerActive = false;
-  private stopped = false;
-  /** The tick the next frame is due on. */
-  private nextFrameTick = 1;
-  constructor(
-    readonly assets: GameArtwork,
-    readonly environment: GameEnvironment,
-  ) {
-    this.components = new GameComponents({ ...environment, artwork: assets });
-    checkDrawable(this.components.families);
-    this.keyboard = this.components.keyboard;
-    this.actorServices = this.components.actionFrames.createServices({
-      redrawLives: () => this.components.hud.showActivePlayerLives(),
-    });
+    return this.environment;
   }
 
   /** Tells the environment's observer (tests and tools; the game never reads it) where the loop is. */
   boundary(boundary: GameBoundary): void {
-    this.environment.onBoundary?.(boundary, this);
+    this.environment?.onBoundary?.(boundary, this);
   }
 
   /** Each logical timer tick advances two sequence steps and one speaker mix. */
   serviceSoundTimer(): void {
-    const tick = this.environment.clock.readTick();
+    const tick = this.host.clock.readTick();
 
     if (!this.soundTimerActive || this.stopped) {
       this.soundTicks = tick;
@@ -373,13 +353,13 @@ export class BadstrGame {
     while (this.soundTicks < tick) {
       this.soundTicks++;
 
-      this.components.audio.tick(this.environment.speaker);
+      this.audio.tick(this.host.speaker);
     }
   }
 
   pollKey(): string | undefined {
     this.serviceSoundTimer();
-    const key = this.keyboard.pollKeys(this.environment.speaker);
+    const key = this.keyboard.pollKeys(this.host.speaker);
 
     if (this.stopped) {
       throw new GameExit();
@@ -389,12 +369,12 @@ export class BadstrGame {
   }
 
   readFire(): boolean {
-    return this.components.input.poll().attack;
+    return this.input.poll().attack;
   }
 
   stop(): void {
     this.stopped = true;
-    this.environment.speaker.silence();
+    this.host.speaker.silence();
   }
 
   async renderFrame(): Promise<void> {
@@ -404,41 +384,41 @@ export class BadstrGame {
 
     this.serviceSoundTimer();
     this.boundary('frame.before');
-    const { streetRun, screen, response } = this.components;
+    const { streetRun, screen, response } = this;
 
     streetRun.update();
 
     // A requested shake shows the frame shaken once, with its noise burst (or, with the sound off, one
     // tick), then still.
     if (response.takeShake()) {
-      this.components.camera.shakeRows = SHAKE_ROWS;
+      this.camera.shakeRows = SHAKE_ROWS;
       screen.draw();
-      this.environment.present(screen.picture);
+      this.host.present(screen.picture);
 
-      if (this.components.audio.soundEnabled) {
+      if (this.audio.soundEnabled) {
         const { milliseconds } = IMPACT_NOISE;
 
-        this.environment.speaker.playNoise(milliseconds);
-        await this.environment.waitMilliseconds(milliseconds);
+        this.host.speaker.playNoise(milliseconds);
+        await this.host.waitMilliseconds(milliseconds);
       } else {
         await this.waitTick();
       }
 
-      this.components.camera.shakeRows = 0;
+      this.camera.shakeRows = 0;
     }
 
     screen.draw();
 
     await this.waitUntilFrameIsDue();
-    this.components.session.clock.passFrame();
+    this.session.clock.passFrame();
     this.serviceSoundTimer();
-    this.environment.present(screen.picture);
+    this.host.present(screen.picture);
     this.boundary('frame.after');
   }
 
   /** Waits for the clock's next tick. */
   async waitTick(): Promise<void> {
-    const { clock } = this.environment;
+    const { clock } = this.host;
 
     await clock.waitForNextTick(clock.readTick());
   }
@@ -448,7 +428,7 @@ export class BadstrGame {
    * is not waited for, so the game catches up; far behind (a paused tab), it goes on from where it is.
    */
   private async waitUntilFrameIsDue(): Promise<void> {
-    const tick = this.environment.clock.readTick();
+    const tick = this.host.clock.readTick();
 
     if (tick < this.nextFrameTick) {
       await this.waitTick();
@@ -474,7 +454,7 @@ export class BadstrGame {
 
   /** From here on the music and the cues follow the clock. */
   startSoundTimer(): void {
-    this.soundTicks = this.environment.clock.readTick();
+    this.soundTicks = this.host.clock.readTick();
     this.soundTimerActive = true;
   }
 
@@ -483,275 +463,47 @@ export class BadstrGame {
     await this.lobby.open();
 
     for (;;) {
-      this.components.startGame(await this.lobby.choose());
+      this.startGame(await this.lobby.choose());
       await this.stagePlay.playStages();
     }
   }
 }
 
-/** The pictures of the build's artwork module: the shipped game (tools/build/shipped-artwork.mjs). */
-export interface BuiltArtwork extends BuiltPictures {
-  readonly glyphs: readonly PictureEntry[];
-  readonly sprites: Readonly<Record<string, PictureEntry>>;
-  readonly hud: Readonly<Record<string, PictureEntry>>;
-  readonly panoramas: Readonly<Record<string, PictureEntry>>;
-  readonly splash: PictureEntry;
-  readonly title: PictureEntry;
+/**
+ * The points of the game's loop that tests and tools can observe through `onBoundary`: to press keys,
+ * stop at a frame or take a picture there. The game never reads one, and without an observer it
+ * behaves the same.
+ */
+export type GameBoundary =
+  | 'frame.before'
+  | 'frame.after'
+  | 'menu.enter'
+  | 'menu.ready'
+  | 'stage.setup'
+  | 'stage.enter'
+  | 'stage.frame.after'
+  | 'high-score.key';
+
+/**
+ * What the host gives a game to run on: its clock, its speaker, where the picture is shown and how
+ * it waits. The page's is `BrowserGame` (src/page.ts); a test's is scripted (src/testing.ts). The
+ * lobby, the demo and the stage each take the game as a `Pick` of the members they use.
+ */
+export interface GameEnvironment extends Omit<GameOptions, 'artwork'> {
+  clock: GameClock;
+  speaker: GameSpeaker;
+  /** Show a picture. */
+  present(picture: Bitmap): void;
+  yieldInput(): Promise<void>;
+  waitMilliseconds(milliseconds: number): Promise<void>;
+  /** Called at each point of the game's loop named by `GameBoundary`; tests watch and steer the run through it. */
+  onBoundary?(boundary: GameBoundary, game: Game): void;
 }
-
-/** The game's own pictures, as the build decoded them. */
-function artworkOf(module: BuiltArtwork): GameArtwork {
-  return {
-    glyphs: module.glyphs.map((entry) => pictureOf(module, entry)),
-    splash: pictureOf(module, module.splash),
-    title: pictureOf(module, module.title),
-    sprites: new Map(
-      Object.entries(module.sprites).map(([name, entry]) => [name, pictureOf(module, entry)]),
-    ),
-    hud: new Map(
-      Object.entries(module.hud).map(([name, entry]) => [name, pictureOf(module, entry)]),
-    ),
-    panoramas: new Map(
-      Object.entries(module.panoramas).map(([name, entry]) => {
-        const { width, height, pixels } = pictureOf(module, entry);
-
-        return [name, new Panorama(width, height, pixels)];
-      }),
-    ),
-  };
-}
-
-export const BUNDLED_ARTWORK: GameArtwork = artworkOf(built);
-
-const TICK_MILLISECONDS = 1000 / GameParameters.clock.framesPerSecond;
-const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';
-
-type BrowserPhase = 'loading' | 'ready' | 'running' | 'disposed';
-
-interface BrowserGameElements {
-  canvas: HTMLCanvasElement;
-  start: HTMLButtonElement;
-  status: HTMLElement;
-}
-
-/** Owns the page, input, canvas, timers and audio for one browser game. */
-export class BrowserGame implements GameEnvironment, GameClock {
-  readonly clock = this;
-  readonly speaker = new WebAudioSpeaker();
-  /** The streets and families to play; a page of its own sets them in a subclass, the original's when absent. */
-  readonly streets?: readonly Street[];
-  readonly families?: readonly ActorFamily[] | undefined;
-  private readonly listeners = new AbortController();
-  private readonly heldKeys = new Set<string>();
-  private readonly canvas: CanvasPresenter;
-  private phase: BrowserPhase = 'loading';
-  private artwork: GameArtwork | undefined;
-  private game: BadstrGame | undefined;
-  private startedAt = 0;
-  private timer: ReturnType<typeof setInterval> | undefined;
-  constructor(readonly elements: BrowserGameElements) {
-    this.canvas = new CanvasPresenter(elements.canvas, this.listeners.signal);
-    const options = { signal: this.listeners.signal };
-
-    elements.start.addEventListener('click', this.onStart, options);
-    elements.canvas.addEventListener('keydown', this.keyDown, options);
-    elements.canvas.addEventListener('keyup', this.keyUp, options);
-    window.addEventListener('blur', this.releaseKeys, options);
-    window.addEventListener('pagehide', this.onPageHide, options);
+/** What a step of the game's loop decides: carry on, or leave for the title menu. */
+export type FlowStep = 'continue' | 'to-menu';
+/** Thrown to leave the game: the host stopped it. */
+export class GameExit extends Error {
+  constructor() {
+    super('The game was exited');
   }
-
-  static fromDocument<Game extends BrowserGame = BrowserGame>(
-    this: new (elements: BrowserGameElements) => Game,
-  ): Game {
-    return new this({
-      canvas: requiredElement('#game', HTMLCanvasElement),
-      start: requiredElement('#start', HTMLButtonElement),
-      status: requiredElement('#status', HTMLElement),
-    });
-  }
-
-  initialize(artwork: GameArtwork = BUNDLED_ARTWORK): void {
-    if (this.phase !== 'loading') {
-      return;
-    }
-
-    this.artwork = artwork;
-    this.phase = 'ready';
-    this.elements.start.disabled = false;
-    this.showMessage(HELP_TEXT);
-  }
-
-  private readonly onStart = (): void => {
-    void this.start().catch((error: unknown) => {
-      console.error(error);
-      this.showMessage('The game could not start');
-    });
-  };
-
-  async start(): Promise<void> {
-    if (this.phase !== 'ready' || !this.artwork) {
-      return;
-    }
-
-    this.phase = 'running';
-    this.elements.start.disabled = true;
-
-    try {
-      await this.speaker.activate();
-
-      if (this.listeners.signal.aborted) {
-        return;
-      }
-
-      this.startedAt = performance.now();
-      const game = new BadstrGame(this.artwork, this);
-
-      this.game = game;
-      this.timer = setInterval(() => game.serviceSoundTimer(), TICK_MILLISECONDS);
-      this.elements.canvas.focus();
-      this.elements.start.hidden = true;
-      this.showMessage(HELP_TEXT);
-      await game.run();
-    } catch (error) {
-      if (!this.listeners.signal.aborted) {
-        if (error instanceof GameExit) {
-          this.showMessage('Game ended');
-        } else {
-          console.error(error);
-          this.showMessage('The game stopped unexpectedly');
-        }
-      }
-    } finally {
-      await this.stopSession();
-
-      if (!this.listeners.signal.aborted) {
-        this.phase = 'ready';
-        this.elements.start.hidden = false;
-        this.elements.start.disabled = false;
-        this.elements.start.textContent = 'Restart';
-      }
-    }
-  }
-
-  private showMessage(message: string): void {
-    this.elements.status.textContent = message;
-  }
-
-  readTick(): number {
-    return Math.floor((performance.now() - this.startedAt) / TICK_MILLISECONDS);
-  }
-
-  async waitForNextTick(previous: number): Promise<number> {
-    while (this.readTick() === previous) {
-      const due = this.startedAt + (this.readTick() + 1) * TICK_MILLISECONDS;
-
-      await this.waitMilliseconds(Math.max(1, due - performance.now()));
-    }
-
-    return this.readTick();
-  }
-
-  waitMilliseconds(milliseconds: number): Promise<void> {
-    return new Promise((resolve) => {
-      setTimeout(resolve, Math.max(0, milliseconds));
-    });
-  }
-
-  yieldInput(): Promise<void> {
-    return this.waitMilliseconds(0);
-  }
-
-  present(picture: Bitmap): void {
-    this.canvas.present(picture);
-  }
-
-  private readonly keyDown = (event: KeyboardEvent): void => {
-    if (!this.game) {
-      return;
-    }
-
-    const { code, key, ctrlKey, metaKey } = event;
-
-    if (ctrlKey && code === 'KeyX') {
-      event.preventDefault();
-      this.game.stop();
-
-      return;
-    }
-
-    // With Ctrl or Cmd a key is the browser's: reload, copy, a new tab.
-    if (ctrlKey || metaKey || !isGameKey(code, key)) {
-      return;
-    }
-
-    event.preventDefault();
-    this.heldKeys.add(code);
-    this.game.keyboard.press(code, typedCharacter(key));
-  };
-
-  private readonly keyUp = (event: KeyboardEvent): void => {
-    const { code } = event;
-
-    if (!this.game || !this.heldKeys.delete(code)) {
-      return;
-    }
-
-    event.preventDefault();
-    this.game.keyboard.release(code);
-  };
-
-  private readonly releaseKeys = (): void => {
-    for (const key of this.heldKeys) {
-      this.game?.keyboard.release(key);
-    }
-
-    this.heldKeys.clear();
-  };
-
-  private async stopSession(): Promise<void> {
-    this.releaseKeys();
-    this.game?.stop();
-    this.game = undefined;
-
-    if (this.timer !== undefined) {
-      clearInterval(this.timer);
-      this.timer = undefined;
-    }
-
-    await this.speaker.close();
-  }
-
-  private readonly onPageHide = (): void => {
-    void this.dispose().catch((error: unknown) => console.error(error));
-  };
-
-  async dispose(): Promise<void> {
-    this.phase = 'disposed';
-    this.listeners.abort();
-    await this.stopSession();
-  }
-}
-
-/** Whether the game takes a key: one of its named keys, or one that types a character (not on the number pad). */
-function isGameKey(code: string, key: string): boolean {
-  return NAMED_KEYS.has(code) || (key.length === 1 && !code.startsWith('Numpad'));
-}
-
-/** The character a key types into the game, if any: text, Enter and Backspace. */
-function typedCharacter(key: string): string | undefined {
-  if (key.length === 1) {
-    return key;
-  }
-
-  return { Enter: '\r', Backspace: '\b' }[key];
-}
-
-function requiredElement<T extends Element>(selector: string, elementType: new () => T): T {
-  const element = document.querySelector(selector);
-
-  if (!(element instanceof elementType)) {
-    throw new Error(`Missing game element: ${selector}`);
-  }
-
-  return element;
 }

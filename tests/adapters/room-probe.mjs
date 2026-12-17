@@ -1,7 +1,7 @@
 // Test adapter: the street's room seen in sizes and places, through the game's own standings. A holder is
 // { size, place } where the size is one of ordinary, tall, wide, bubble, motorcyclist, prop, player and the
 // place (0 or 1) is set for ordinary and tall holders only.
-import { GameComponents } from '../../dist/game.js';
+import { Game } from '../../dist/game.js';
 import { standingOf } from '../../dist/actors/actor-size.js';
 import { ActorKind } from '../../dist/actors/kinds.js';
 
@@ -21,7 +21,7 @@ export function describe({ standing }) {
 }
 
 export function newRoom() {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
 
   game.spawner.clearSlots();
 

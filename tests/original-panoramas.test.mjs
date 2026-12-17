@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ORIGINAL_PANORAMAS } from './adapters/original-artwork.mjs';
-import { BUNDLED_ARTWORK } from '../dist/game.js';
+import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
 
 const originals = readdirSync(ORIGINAL_PANORAMAS).filter((file) => file.endsWith('.json'));
 

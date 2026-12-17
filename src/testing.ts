@@ -5,7 +5,7 @@
  */
 import type { GameSpeaker } from './audio/speaker.js';
 import type { Bitmap } from './rendering/drawing.js';
-import type { BadstrGame, GameBoundary, GameEnvironment, GameOptions } from './game.js';
+import type { Game, GameBoundary, GameEnvironment, GameOptions } from './game.js';
 import type { GameClock } from './utils.js';
 
 /** A clock that moves only when the game waits for it: each wait is one tick later. */
@@ -103,10 +103,10 @@ export interface TestHostOptions extends Omit<GameOptions, 'artwork'> {
   /** Called with the length of each burst of noise the speaker is asked for. */
   readonly onNoise?: (milliseconds: number) => void;
   /** Called at each point of the loop named by `GameBoundary`; return true to stop the run there (see `StopRun`). */
-  readonly onBoundary?: (boundary: GameBoundary, game: BadstrGame) => boolean | undefined;
+  readonly onBoundary?: (boundary: GameBoundary, game: Game) => boolean | undefined;
 }
 
-/** Thrown by a host to end a run its test has seen enough of; `BadstrGame.run` rejects with it. */
+/** Thrown by a host to end a run its test has seen enough of; `Game.run` rejects with it. */
 export class StopRun extends Error {
   constructor() {
     super('The test stopped the run');
@@ -150,7 +150,7 @@ export function testHost(options: TestHostOptions = {}): TestHost {
     yieldInput: () =>
       Promise.reject(new RangeError('The game asked for input outside the scenario')),
     ...(onBoundary && {
-      onBoundary: (boundary: GameBoundary, game: BadstrGame) => {
+      onBoundary: (boundary: GameBoundary, game: Game) => {
         if (onBoundary(boundary, game) === true) {
           throw new StopRun();
         }

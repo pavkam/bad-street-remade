@@ -40,7 +40,7 @@ export async function openGame(page, url = process.env.BADSTR_URL) {
  */
 export function readGameState(page) {
   return page.evaluate(() => {
-    const { session } = globalThis.trialGame.game.components;
+    const { session } = globalThis.trialGame.game;
 
     return {
       stageNumber: session.active.stageNumber,
@@ -129,6 +129,6 @@ export class PlayedPage {
       expect(frame, `${name}, picture ${count}`).toEqual(frameOf(node.pictures[count - 1]));
     }
 
-    return node.components;
+    return node.game;
   }
 }

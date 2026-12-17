@@ -5,7 +5,7 @@
 // written where the game once wrote them (a spawn, a change of size, a leave, a reset) and read where it
 // once read them (the update before a picture), and lets a pin write an owner of its own.
 import { ActorSpawner } from '../../../dist/actors/spawner.js';
-import { GameComponents } from '../../../dist/game.js';
+import { Game } from '../../../dist/game.js';
 import { SlotMotion } from '../../../dist/actors/motion.js';
 import { SIZE_MEASURES } from '../../../dist/actors/actor-size.js';
 
@@ -119,9 +119,9 @@ ActorSpawner.prototype.clearSlots = function (...args) {
   return reset.apply(this, args);
 };
 
-const begin = GameComponents.prototype.beginScreen;
+const begin = Game.prototype.beginScreen;
 
-GameComponents.prototype.beginScreen = function (...args) {
+Game.prototype.beginScreen = function (...args) {
   forget(this.slots);
 
   return begin.apply(this, args);

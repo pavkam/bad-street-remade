@@ -5,7 +5,7 @@ import { RECORDED_SPRITE_POSES } from './adapters/recorded/pose-numbers.mjs';
 import { ActorKind } from '../dist/actors/kinds.js';
 import test from 'node:test';
 import { actorPoses } from '../dist/actors/families.js';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { projectedFromPixels } from './adapters/recorded/projected.mjs';
 import { inRecordedUnits } from './adapters/recorded/recorded-hurt.mjs';
 
@@ -50,7 +50,7 @@ function overlapsAsRecorded(attacker, target, reach) {
 }
 
 test('the hit test in world units agrees with the original byte arithmetic', () => {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
   const [attacker, target] = game.slots.items;
   const player = actorPoses[ActorKind.Player].poses;
   const attackerPoses = [
@@ -148,7 +148,7 @@ function outcomes(game, bodies) {
 }
 
 test('vertical hit reach near the top and bottom of the picture, as it is today', () => {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
   const player = actorPoses[ActorKind.Player].poses;
   const bodies = [player.Ready, player.StrikeRecoil, actorPoses[ActorKind.Mafioso].poses.WalkWide];
   const results = outcomes(game, bodies);

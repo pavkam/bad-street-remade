@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { decodePicture } from '../../dist/rendering/presenter.js';
-import { BadstrGame, BUNDLED_ARTWORK } from '../../dist/game.js';
+import { Game } from '../../dist/game.js';
+import { BUNDLED_ARTWORK } from '../../dist/rendering/artwork.js';
 import { IMPACT_NOISE } from '../../dist/audio/speaker.js';
 import { testHost } from '../../dist/testing.js';
 import { seededRandom } from './seeded-random.mjs';
@@ -15,7 +16,7 @@ export function frameOf({ width, height, pixels }) {
  * Plays the shipped game in Node as a page played it: the same random numbers, and each key of `keys`
  * ({ after, action, code, character }: 'press' or 'release', once `after` pictures are shown) at the same
  * place between two pictures. Ends after `count` pictures; returns them as the page shows them, and the
- * components as they are then.
+ * game as it is then.
  */
 export async function playInNode(keys, count) {
   const ended = Symbol('the last picture');
@@ -53,9 +54,9 @@ export async function playInNode(keys, count) {
       pictures.push({ width, height, pixels });
     },
   });
-  const game = new BadstrGame(BUNDLED_ARTWORK, host.environment);
+  const game = new Game({ artwork: BUNDLED_ARTWORK }, host.environment);
 
   await assert.rejects(game.run(), (error) => error === ended);
 
-  return { pictures, components: game.components };
+  return { pictures, game };
 }

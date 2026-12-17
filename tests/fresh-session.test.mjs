@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { Demo } from '../dist/lobby/demo.js';
 import { TitleMenu } from '../dist/lobby/menu.js';
 import { recordedStreetOf, scoreOf } from './adapters/session-probe.mjs';
@@ -30,7 +30,7 @@ function player(record) {
 }
 
 test('a newly built game has the session state that the deleted reset left', () => {
-  const { session, purse } = new GameComponents();
+  const { session, purse } = new Game();
 
   assert.deepEqual(
     session.players.map((record) => player(record)),

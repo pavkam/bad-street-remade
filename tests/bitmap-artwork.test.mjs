@@ -2,7 +2,8 @@ import { ActorKind } from '../dist/actors/kinds.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { BUNDLED_ARTWORK, GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
+import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
 import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
 import { createHash } from 'node:crypto';
@@ -86,7 +87,7 @@ test('glyph and interface artwork matches the original character rows', () => {
 });
 
 test('animation selection updates image IDs without packed entity tile caches', () => {
-  const game = new GameComponents();
+  const game = new Game();
 
   game.slots.items.forEach((actor) => {
     actor.role = undefined;

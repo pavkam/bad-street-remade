@@ -5,10 +5,10 @@ import { ActorKind } from '../../dist/actors/kinds.js';
 import { SpawnBehavior } from '../../dist/actors/action.js';
 import { roleByte } from './recorded/kind-numbers.mjs';
 import { spawnNumber } from './recorded/recorded-entity.mjs';
-import { GameComponents } from '../../dist/game.js';
+import { Game } from '../../dist/game.js';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
 
   game.spawner.clearSlots();
   game.session.active.streetId = variant;

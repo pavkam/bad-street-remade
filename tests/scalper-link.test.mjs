@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ActorSignal, SpawnBehavior } from '../dist/actors/action.js';
 import { InteractionId } from '../dist/actors/interactions.js';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { ActorKind } from '../dist/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { Facing } from '../dist/actors/facing.js';
@@ -28,7 +28,7 @@ function standInFront(game, slot, striker) {
 const STRIKE_DISTANCE = 60;
 
 function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
-  const game = new GameComponents({ randomInteger: () => 0 });
+  const game = new Game({ randomInteger: () => 0 });
 
   game.useMode({ kind: 'players', count: 1 });
   game.session.turn = 'first';

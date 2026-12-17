@@ -1,13 +1,13 @@
 import { maskOf } from './adapters/buttons.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 import { modeOfCount, progressOf, setProgress } from './adapters/session-probe.mjs';
 import { pendingKeys } from './adapters/engine-views.mjs';
 
 test('components own independent entity, audio, camera and high-score records', () => {
-  const first = new GameComponents();
-  const second = new GameComponents();
+  const first = new Game();
+  const second = new Game();
   const previous = second.slots.items[0].x;
 
   first.slots.items[0].x = 511;
@@ -23,7 +23,7 @@ test('components own independent entity, audio, camera and high-score records', 
 });
 
 test('player switching exchanges complete records and preserves the original progress-copy quirk', () => {
-  const world = new GameComponents();
+  const world = new Game();
 
   world.useMode(modeOfCount(2));
   const session = world.session;
@@ -58,7 +58,7 @@ test('player switching exchanges complete records and preserves the original pro
 });
 
 test('a poll gives the last press, works every hotkey and leaves the held buttons alone', () => {
-  const game = new GameComponents();
+  const game = new Game();
   const { keyboard } = game;
   let silences = 0;
   const poll = () =>

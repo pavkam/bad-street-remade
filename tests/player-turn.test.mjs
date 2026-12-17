@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameComponents } from '../dist/game.js';
+import { Game } from '../dist/game.js';
 
 test('the turn passes between two players while the other has lives', () => {
-  const game = new GameComponents();
+  const game = new Game();
 
   game.startGame({ kind: 'players', count: 2 });
   const { session } = game;
@@ -21,7 +21,7 @@ test('the turn passes between two players while the other has lives', () => {
 // It is nobody's turn only before the first game, when neither player has lives: nothing can pass then.
 test("before the first game it is nobody's turn, and starting one makes it the first player's", () => {
   for (const players of [0, 1, 2]) {
-    const game = new GameComponents();
+    const game = new Game();
     const mode = players === 0 ? { kind: 'demo' } : { kind: 'players', count: players };
 
     game.useMode(mode);
