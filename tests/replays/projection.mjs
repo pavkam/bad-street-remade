@@ -147,6 +147,7 @@ export function digest() {
       const result = hash.digest('base64');
 
       hash = createHash('sha256');
+
       return result;
     },
   };

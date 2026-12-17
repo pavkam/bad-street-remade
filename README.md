@@ -17,19 +17,18 @@ Open [the local game](http://127.0.0.1:8088), click **Play**. Move with the arro
 
 Run `npm run verify` before every commit. The browser suite needs Chromium once: `npx playwright install chromium --only-shell`.
 
-| Command                    | When                                                     | What it compares                                                                                      | Time        |
-| -------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------- |
-| `npm run check:rules`      | after every edit of the game                             | every recorded tape, once: state, random requests, clock, speaker and the original's sound, no pixels | 3 s         |
-| `npm run verify`           | before every commit                                      | types, lint, format and all tests; the drawing on stand-in pictures, so a repaint breaks none         | about 1 min |
-| `npm run test:e2e:browser` | changes the browser sees: the page, resources, input     | the shipped page in Chromium against the same game in Node ([the suite](tests/browser-e2e/README.md)) | about 1 min |
-| `npm run check:tools`      | changes of `tools/` or `tests/adapters`                  | the tests of `tools/gates/compare-builds.mjs`                                                         | about 1 min |
-| `npm run verify:reference` | the recordings or the original evidence; behind the lock | the original itself, re-recorded, and the candidate against it (`verify:candidate` is a part of it)   | 20 minutes  |
+| Command                    | When                                                 | What it compares                                                                                      | Time        |
+| -------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------- |
+| `npm run check:rules`      | after every edit of the game                         | every tape, once, against its baseline: state, random requests, clock, speaker, sound; no pixels      | 3 s         |
+| `npm run verify`           | before every commit                                  | types, lint, format and all tests; the drawing on stand-in pictures, so a repaint breaks none         | about 1 min |
+| `npm run test:e2e:browser` | changes the browser sees: the page, resources, input | the shipped page in Chromium against the same game in Node ([the suite](tests/browser-e2e/README.md)) | about 1 min |
+| `npm run check:tools`      | changes of `tools/` or `tests/adapters`              | the tests of `tools/gates/compare-builds.mjs`                                                         | about 1 min |
 
-GitHub Actions runs `verify` and the Chromium suite on every push and pull request, and the reference run when the recordings or their tools change, once a week, and by hand ([`original.yml`](.github/workflows/original.yml)).
+GitHub Actions runs `verify` and the Chromium suite on every push and pull request.
 
 ## Where to go next
 
 - **Change or add content** (a picture, a sound, a street, an enemy): [docs/README.md](docs/README.md) gives the reading order; [assets/README.md](assets/README.md) says where each file lives and how to add one.
 - **Find your way in `src/`**: [the architecture tour](docs/architecture.md).
-- **The scripts in `tools/`**: [tools/README.md](tools/README.md), including the comparison against the original and between two builds.
-- **What is verified against the original, and how**: [compatibility](docs/evidence/compatibility.md) and the [coverage matrix](docs/evidence/replay-coverage-matrix.md). The original files, its research and the extraction tools are in the Git tag [`dos-verification-v1`](https://github.com/pavkam/bad-street-remade/tree/dos-verification-v1).
+- **The scripts in `tools/`**: [tools/README.md](tools/README.md), including the baseline writer and the comparison between two builds.
+- **What is verified, and how**: [compatibility](docs/evidence/compatibility.md) and the [coverage matrix](docs/evidence/replay-coverage-matrix.md). The original files, its research and the extraction tools are in the Git tag [`dos-verification-v1`](https://github.com/pavkam/bad-street-remade/tree/dos-verification-v1).
