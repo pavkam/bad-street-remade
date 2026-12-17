@@ -1,11 +1,11 @@
 {
   "agent": "agent-bad-steet-audio",
   "block_id": "block:01a284af-571e-79b4-973a-0317013d607d",
-  "completed": 4,
+  "completed": 3,
   "description": "Plan and deliver native authored scenarios, panorama rendering, actor content and music notation with original-mode replay verification. Map the whole repository before implementation.",
   "effective_status": "open",
   "pane_name": "agent-bad-steet-audio",
   "title": "BADSTR — authored game content and browser modernization",
   "total": 8,
-  "version": 2931
+  "version": 2935
 }
