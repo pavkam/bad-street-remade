@@ -185,3 +185,12 @@ test('production functions and browser dependencies contain no CPU execution sca
     assert.equal(existsSync(stale), false, stale);
   }
 });
+
+test('actors know nothing of the HUD, the keyboard, the lobby, the players or the session', () => {
+  const outside =
+    /from '(?:\.\.\/)+(?:hud\/|lobby\/|keyboard\.js|player-state\.js|game-session\.js|game\.js)/;
+
+  for (const file of files('src/actors').filter((file) => file.endsWith('.ts'))) {
+    assert.doesNotMatch(readFileSync(file, 'utf8'), outside, file);
+  }
+});

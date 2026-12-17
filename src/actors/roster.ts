@@ -1,9 +1,8 @@
 import { advanceAnimation, prepareAction } from './action-cycle.js';
 import { GameParameters } from '../parameters.js';
-import type { GameSession } from '../game-session.js';
 import type { Slot, Slots } from './slots.js';
 import type { Actor, ActorServices } from './actor.js';
-import type { ActorContext } from './context.js';
+import type { ActorContext, ActorPlay } from './context.js';
 import type { ActorKind } from './kinds.js';
 import { PlayerActor } from './player/player.js';
 import type { ActorSpawner } from './spawner.js';
@@ -99,7 +98,7 @@ interface ActorSchedulerContext {
   readonly actors: Pick<ActorRoster, 'of' | 'get'>;
   readonly slots: Pick<Slots, 'inUse'>;
   readonly spawner: Pick<ActorSpawner, 'leaveRoom'>;
-  readonly session: Pick<GameSession, 'street'>;
+  readonly play: Pick<ActorPlay, 'street'>;
 }
 
 /** Only schedules actors; each actor owns its requests, lifecycle, decisions and animation. */
@@ -118,7 +117,7 @@ export class ActorScheduler {
       advanceAnimation(this.game.actors.of(slot), services);
     }
 
-    const decay = this.game.session.street.fastMomentum
+    const decay = this.game.play.street.fastMomentum
       ? GameParameters.jump.momentumDecay.fast
       : GameParameters.jump.momentumDecay.normal;
 

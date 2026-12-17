@@ -17,7 +17,8 @@ import { GameInput, GameKeyboard, LEAVE_KEY, NAMED_KEYS } from './keyboard.js';
 import { Cast } from './actors/cast.js';
 import { checkDrawable, checkFamilies } from './actors/family-checks.js';
 import { ActorRoster, ActorScheduler } from './actors/roster.js';
-import type { ActorContext } from './actors/context.js';
+import type { ActorContext, ActorPlay } from './actors/context.js';
+import type { Controls } from './actors/controls.js';
 import { PurseBonus } from './actors/granny.js';
 import { CueBook } from './audio/cue-book.js';
 import { ScorePlayer } from './audio/score-player.js';
@@ -87,6 +88,10 @@ export class GameComponents {
   readonly input: GameInput;
   /** Holds the buttons in the demo; its gestures go on from one demo to the next. */
   readonly demoPlayer: DemoPlayer;
+  /** What the actors read of the game being played. */
+  private readonly play: ActorPlay;
+  /** Where the player's actor reads its buttons: the keyboard, or the demo. */
+  private readonly controls: Controls;
   /** What the status panel shows. */
   readonly hud: Hud;
   readonly stage: StageDirector;
@@ -114,6 +119,21 @@ export class GameComponents {
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
     this.current = new DemoGameSession(this.sessionContext());
     this.purse = new PurseBonus(() => this.session.turn);
+    const session = (): GameSession => this.session;
+
+    this.play = {
+      get street() {
+        return session().street;
+      },
+      award: (points) => this.session.award(points),
+    };
+    this.controls = {
+      // The demo plays itself; a person's buttons are polled from the keyboard.
+      get heldByPlayer() {
+        return !session().isDemo;
+      },
+      readButtons: () => (this.session.isDemo ? this.demoPlayer.readButtons() : this.input.poll()),
+    };
     this.hud = new Hud(
       this.withSession({ slots, highScores: this.highScores }),
       font,
@@ -133,7 +153,7 @@ export class GameComponents {
     this.geometry = new Geometry(slots, this.actors);
     this.spawner = new ActorSpawner(slots, this.actors, this.cast.roles);
     this.actionFrames = new ActorScheduler(
-      this.withSession({ actors: this.actors, slots, spawner: this.spawner }),
+      this.withSession({ actors: this.actors, slots, spawner: this.spawner, play: this.play }),
     );
     this.actorContext = this.withSession({
       roles: this.cast.roles,
@@ -147,9 +167,11 @@ export class GameComponents {
       geometry: this.geometry,
       audio: this.audio,
       purse: this.purse,
-      input: this.input,
-      demoPlayer: this.demoPlayer,
-      hud: this.hud,
+      play: this.play,
+      controls: this.controls,
+      onStruck: (struck) => {
+        this.hud.gauges.opponent = struck;
+      },
       response: this.response,
       randomInteger: this.randomInteger,
     });

@@ -1,4 +1,4 @@
-import { ButtonSet } from '../../keyboard.js';
+import { ButtonSet } from '../controls.js';
 import { Facing } from '../facing.js';
 import {
   type ActionIdentity,
@@ -151,7 +151,7 @@ export class PlayerActor extends CombatantActor {
     sweep: boolean;
     risingKick: boolean;
   } {
-    const { family, sweep } = this.game.session.street.strikes;
+    const { family, sweep } = this.game.play.street.strikes;
     const pair = FAMILY_STRIKES[family];
 
     return {
@@ -250,13 +250,10 @@ export class PlayerActor extends CombatantActor {
   }
 
   override readSelection(): ActionSelection {
-    let buttons: ButtonSet;
+    const { controls } = this.game;
+    let buttons = controls.readButtons();
 
-    if (this.game.session.isDemo) {
-      buttons = this.game.demoPlayer.readButtons();
-    } else {
-      buttons = this.game.input.poll();
-
+    if (controls.heldByPlayer) {
       if (buttons.opposing) {
         return this.control.lastSelection ?? this.defaultSelection;
       }

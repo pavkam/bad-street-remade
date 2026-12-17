@@ -1,4 +1,4 @@
-import { ButtonSet } from '../dist/keyboard.js';
+import { ButtonSet } from '../dist/actors/controls.js';
 import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
