@@ -9,12 +9,6 @@ import { fromLeft, fromRight, repeatedFromRight, slowFromRight } from '../units/
 import streetPicture from '../../assets/graphics/panoramas/street-5.png';
 import { Street } from './street.js';
 
-const slowMafiosoWave = 23.61;
-const mafiosoCheckpointFight = 40.34;
-const bulldogAndRepeatedMafiosi = 64.38;
-const basketBallerFight = 73.82;
-const motorcyclistFinale = 94.42;
-
 export const fifthStreet = new Street({
   id: 5,
   nextId: 6,
@@ -22,49 +16,56 @@ export const fifthStreet = new Street({
   enemyReach: 64,
   strikes: { family: 'jumpKick', sweep: true },
   panorama: streetPicture,
+  marks: [
+    { id: 'slow-mafioso-wave', percent: 23.61 },
+    { id: 'mafioso-checkpoint-fight', percent: 40.34 },
+    { id: 'bulldog-and-repeated-mafiosi', percent: 64.38 },
+    { id: 'basket-baller-fight', percent: 73.82 },
+    { id: 'motorcyclist-finale', percent: 94.42 },
+  ],
   checkpoints: [
     {
       *play(scene) {
-        yield scene.spawn(fatty.cast, 'Opening fatty');
-        yield scene.spawn(mafioso.cast, 'Opening mafioso', slowFromRight);
-        yield scene.waitPast(slowMafiosoWave);
+        yield* scene.spawn(fatty.cast, 'Opening fatty');
+        yield* scene.spawn(mafioso.cast, 'Opening mafioso', slowFromRight);
+        yield scene.waitPast('slow-mafioso-wave');
         scene.triggerEnemyTimeouts(mafioso.cast, fromRight);
         do {
-          yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
-        } while (yield scene.repeatThrough(mafiosoCheckpointFight));
+          yield* scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
+        } while (yield scene.repeatThrough('mafioso-checkpoint-fight'));
 
-        scene.pauseScrolling();
-        yield scene.spawn(mafioso.cast, 'First checkpoint mafioso', repeatedFromRight);
-        yield scene.spawn(mafioso.cast, 'Second checkpoint mafioso', repeatedFromRight);
-        yield scene.waitForEnemies(mafioso.cast, 'Clear the mafiosi', fromRight);
-        // The scalper arrives after scrolling resumes, and only then is the checkpoint earned.
-        scene.resumeScrolling();
-        yield scene.spawn(scalper.cast, 'Checkpoint scalper');
+        yield* scene.focus('First checkpoint mafioso', function* (focus) {
+          yield* focus.spawn(mafioso.cast, 'First checkpoint mafioso', repeatedFromRight);
+          yield* focus.spawn(mafioso.cast, 'Second checkpoint mafioso', repeatedFromRight);
+          yield focus.waitForEnemies(mafioso.cast, 'Clear the mafiosi', fromRight);
+          // The scalper arrives after scrolling resumes, and only then is the checkpoint earned.
+        });
+        yield* scene.spawn(scalper.cast, 'Checkpoint scalper');
       },
     },
     {
       at: 23.18,
       timePenaltySeconds: 30,
       *play(scene) {
-        yield scene.spawn(granny.cast, 'Checkpoint granny', fromLeft);
+        yield* scene.spawn(granny.cast, 'Checkpoint granny', fromLeft);
         do {
-          yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
-        } while (yield scene.repeatThrough(bulldogAndRepeatedMafiosi));
+          yield* scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
+        } while (yield scene.repeatThrough('bulldog-and-repeated-mafiosi'));
 
         scene.triggerEnemyTimeouts();
-        yield scene.spawn(bulldog.cast, 'Bulldog');
+        yield* scene.spawn(bulldog.cast, 'Bulldog');
         do {
-          yield scene.spawn(mafioso.cast, 'Repeated mafioso wave', repeatedFromRight);
-        } while (yield scene.repeatThrough(basketBallerFight));
+          yield* scene.spawn(mafioso.cast, 'Repeated mafioso wave', repeatedFromRight);
+        } while (yield scene.repeatThrough('basket-baller-fight'));
 
-        yield* scene.fightCheckpointGuard(basketBaller.cast, {
-          guard: 'Basket baller checkpoint guard',
-          cleared: 'Clear the basket baller',
+        yield* scene.focus('Basket baller checkpoint guard', function* (focus) {
+          const guard = yield* focus.spawn(basketBaller.cast, 'Basket baller checkpoint guard');
+
+          yield focus.defeated(guard);
         });
         // Stragglers time out and a scalper follows before the checkpoint is earned.
-        scene.resumeScrolling();
         scene.triggerEnemyTimeouts();
-        yield scene.spawn(scalper.cast, 'Checkpoint scalper');
+        yield* scene.spawn(scalper.cast, 'Checkpoint scalper');
       },
     },
     {
@@ -73,13 +74,13 @@ export const fifthStreet = new Street({
       // The last gate holds ten columns early.
       gate: 95.71,
       *play(scene) {
-        yield scene.spawn(granny.cast, 'Final granny', fromLeft);
+        yield* scene.spawn(granny.cast, 'Final granny', fromLeft);
         do {
-          yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
-        } while (yield scene.repeatThrough(motorcyclistFinale));
+          yield* scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
+        } while (yield scene.repeatThrough('motorcyclist-finale'));
 
         scene.triggerEnemyTimeouts();
-        yield scene.spawn(motorcyclist.cast, 'Final motorcyclist');
+        yield* scene.spawn(motorcyclist.cast, 'Final motorcyclist');
       },
     },
   ],

@@ -60,7 +60,8 @@ class RecordingScene {
     return StreetSignal.Continue;
   }
 
-  spawn(cast, label, options = {}) {
+  /** Records the spawn; like the engine's, `yield*` gives back the enemy. */
+  *spawn(cast, label, options = {}) {
     this.checkCast(cast, label, options.from);
 
     const { role } = castEntry(cast, options.from);
@@ -77,8 +78,22 @@ class RecordingScene {
     }
 
     this.open.spawns.push({ label, kind: role, size: known.size });
+    yield StreetSignal.Continue;
 
-    return StreetSignal.Continue;
+    return options.from === undefined ? { cast, label } : { cast, label, from: options.from };
+  }
+
+  defeated(spawned) {
+    return this.waitForEnemies(
+      spawned.cast,
+      spawned.label,
+      spawned.from === undefined ? {} : { from: spawned.from },
+    );
+  }
+
+  /** Scrolling and checkpoints do not change what can be on screen: the block plays as it is. */
+  *focus(_label, body) {
+    yield* body(this);
   }
 
   waitPast() {
@@ -86,15 +101,9 @@ class RecordingScene {
   }
 
   /** The same two beats as the engine's scene, played against this recording. */
-  *arriveAt(landmark, leaving) {
-    yield this.waitPast(landmark);
+  *arriveAt(mark, leaving) {
+    yield this.waitPast(mark);
     this.triggerEnemyTimeouts(leaving);
-  }
-
-  *fightCheckpointGuard(guard, labels) {
-    this.pauseScrolling();
-    yield this.spawn(guard, labels.guard);
-    yield this.waitForEnemies(guard, labels.cleared);
   }
 
   waitForEnemies(cast, label, which = {}) {
@@ -115,14 +124,6 @@ class RecordingScene {
 
   triggerEnemyTimeouts() {
     this.closeWave(false);
-  }
-
-  pauseScrolling() {
-    // Scrolling and checkpoints do not change what can be on screen.
-  }
-
-  resumeScrolling() {
-    // Scrolling and checkpoints do not change what can be on screen.
   }
 }
 

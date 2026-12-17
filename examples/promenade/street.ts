@@ -5,8 +5,6 @@ import type { EnemyCast } from 'badstr/units/entry.js';
 import greyStoops from '../../assets/graphics/panoramas/street-1.png';
 import { Street } from 'badstr/streets/street.js';
 
-const halfway = 50;
-
 /** The street; `id` and `nextId` place it in the list of streets, `enemy` is the one that walks in. */
 export function promenadeStreet(id: number, nextId: number, enemy?: EnemyCast): Street {
   return new Street({
@@ -16,14 +14,15 @@ export function promenadeStreet(id: number, nextId: number, enemy?: EnemyCast): 
     enemyReach: 60,
     strikes: { family: 'combination', sweep: true },
     panorama: greyStoops,
+    marks: [{ id: 'halfway', percent: 50 }],
     checkpoints: [
       {
         *play(scene) {
           if (enemy) {
-            yield scene.spawn(enemy, 'Stomper', { from: 'right' });
+            yield* scene.spawn(enemy, 'Stomper', { from: 'right' });
           }
 
-          yield* scene.arriveAt(halfway);
+          yield* scene.arriveAt('halfway');
         },
       },
       {

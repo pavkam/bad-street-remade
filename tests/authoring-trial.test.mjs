@@ -81,7 +81,7 @@ const streets = [
     checkpoints: [
       {
         *play(scene) {
-          yield scene.spawn(charger, 'Charger', { from: 'right' });
+          yield* scene.spawn(charger, 'Charger', { from: 'right' });
           yield scene.waitForEnemies(charger, 'Charger gone');
         },
       },

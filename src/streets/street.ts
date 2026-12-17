@@ -29,7 +29,7 @@ export interface StreetStrikes {
  * A restart point of a street and the stretch of it that follows: what happens from here until the
  * next restart point. A stage that restarts at a checkpoint plays its stretch and every later one.
  */
-export interface Checkpoint {
+export interface Checkpoint<Mark extends string = string> {
   /** Where along the street the first visible column lies, as a percent of its length; the opening is 0. */
   readonly at?: number;
   /**
@@ -41,11 +41,17 @@ export interface Checkpoint {
   readonly timePenaltySeconds?: number;
   /** Where the end gate holds the picture when it is not the street's end, as a percent of its length. */
   readonly gate?: number;
-  readonly play: (scene: EncounterScene) => StreetSequence<boolean>;
+  readonly play: (scene: EncounterScene<Mark>) => StreetSequence<boolean>;
+}
+
+/** A named place along a street, as a percent of its length; scripts name it by its id. */
+export interface StreetMark<Mark extends string = string> {
+  readonly id: Mark;
+  readonly percent: number;
 }
 
 /** A street as its author states it: the fields of `Street`. */
-export interface StreetSpec {
+export interface StreetSpec<Mark extends string = string> {
   readonly id: number;
   readonly nextId: number;
   readonly timeLimitSeconds: number;
@@ -60,8 +66,13 @@ export interface StreetSpec {
   readonly strikes: StreetStrikes;
   /** The picture it draws (a file under assets/graphics/panoramas, imported); its width is the street's length. */
   readonly panorama: PanoramaPicture;
+  /**
+   * The places its script names (`arriveAt('karate-fight')`), each declared once: the ids a script may
+   * use are these, so a mistyped one does not compile.
+   */
+  readonly marks?: readonly StreetMark<Mark>[];
   /** Its restart points in the order the player earns them; the first is the opening. */
-  readonly checkpoints: readonly Checkpoint[];
+  readonly checkpoints: readonly Checkpoint<Mark>[];
   /**
    * For a street that a player can enter with one restart point more than it lists (the number is
    * the player's, and can come from the street before): the stage then opens as the opening does,
@@ -79,7 +90,7 @@ const LONGEST_TIME_LIMIT_SECONDS = 10 ** CLOCK_DIGITS - 1;
  * hold what happens from there to the next. The constructor throws a RangeError for a street whose
  * time limit the clock cannot count, the panel cannot show, or a restart point's penalty uses up.
  */
-export class Street {
+export class Street<const Mark extends string = string> {
   readonly id: number;
   readonly nextId: number;
   readonly timeLimitSeconds: number;
@@ -87,10 +98,11 @@ export class Street {
   readonly fastMomentum?: boolean;
   readonly strikes: StreetStrikes;
   readonly panorama: PanoramaPicture;
-  readonly checkpoints: readonly Checkpoint[];
+  readonly checkpoints: readonly Checkpoint<Mark>[];
+  readonly marks: readonly StreetMark<Mark>[];
   readonly unlistedRestartPoint?: { readonly timePenaltySeconds: number };
 
-  constructor(spec: StreetSpec) {
+  constructor(spec: StreetSpec<Mark>) {
     const { id, timeLimitSeconds } = spec;
 
     if (
@@ -121,6 +133,7 @@ export class Street {
     this.strikes = spec.strikes;
     this.panorama = spec.panorama;
     this.checkpoints = spec.checkpoints;
+    this.marks = spec.marks ?? [];
 
     // Left unset, not undefined, so that a street copied field by field stays the same street.
     if (spec.fastMomentum !== undefined) {
@@ -132,7 +145,7 @@ export class Street {
     }
   }
 
-  /** The length of the street in world columns: its picture's width over a column's. What landmarks are percents of. */
+  /** The length of the street in world columns: its picture's width over a column's. What marks are percents of. */
   get columns(): number {
     return this.panorama.width / Screen.toScreen(Screen.STREET_COLUMN_UNITS);
   }
@@ -157,6 +170,21 @@ export class Street {
 
     // The constructor refuses a street whose penalties leave nothing of its limit.
     return this.timeLimitSeconds - restartPoint.timePenaltySeconds;
+  }
+
+  /** The percent along the street of a place: a mark's id, or a percent itself. */
+  percentOf(place: Mark | number): number {
+    if (typeof place === 'number') {
+      return place;
+    }
+
+    const mark = this.marks.find(({ id }) => id === place);
+
+    if (!mark) {
+      throw new RangeError(`Street ${String(this.id)} has no mark "${place}"`);
+    }
+
+    return mark.percent;
   }
 
   /** How a stage of this street starts for a player at restart point `checkpoint`; undefined if it cannot. */
@@ -205,25 +233,44 @@ export enum StreetSignal {
   Wait,
 }
 
-/** A street's script: what a wave reply (`Reply`) may answer. */
-export type StreetSequence<Reply = void> = Generator<StreetSignal, void, Reply | undefined>;
+/** A street's script: what a wave reply (`Reply`) may answer, and what the step gives back (`Result`). */
+export type StreetSequence<Reply = void, Result = void> = Generator<
+  StreetSignal,
+  Result,
+  Reply | undefined
+>;
+
+/** An enemy a script spawned, which it can wait for: `defeated` waits until no enemy of its kind is left. */
+export interface Spawned {
+  readonly cast: EnemyCast;
+  readonly label: string;
+  readonly from?: EntrySide;
+}
 
 type EncounterStatus = 'ready' | 'running' | 'waiting' | 'yielded' | 'finished' | 'cancelled';
 
-export type EncounterScene = Pick<
-  Encounter,
-  | 'street'
-  | 'spawn'
-  | 'repeatThrough'
-  | 'repeatWhileEnemiesRemain'
-  | 'waitPast'
-  | 'triggerEnemyTimeouts'
-  | 'pauseScrolling'
-  | 'waitForEnemies'
-  | 'resumeScrolling'
-  | 'arriveAt'
-  | 'fightCheckpointGuard'
->;
+/** What a street's script may do: spawn, wait for places and enemies, repeat waves and hold a fight. */
+export interface EncounterScene<Mark extends string = string> {
+  readonly street: Street;
+  /** Spawns `cast` (see `Encounter.spawn`); `yield*` gives back the enemy, for `defeated`. */
+  spawn(cast: EnemyCast, label: string, options?: SpawnOptions): StreetSequence<boolean, Spawned>;
+  /** Waits until no enemy of the spawned one's kind (and side) is left. */
+  defeated(spawned: Spawned): StreetSignal;
+  /**
+   * A fight that holds the street: scrolling stops, `body` plays, and scrolling resumes when it
+   * returns, so the code after the block runs with the street scrolling again.
+   */
+  focus(
+    label: string,
+    body: (focus: EncounterScene<Mark>) => StreetSequence<boolean>,
+  ): StreetSequence<boolean>;
+  arriveAt(mark: Mark, leaving?: EnemyCast): StreetSequence<boolean>;
+  waitPast(mark: Mark): StreetSignal;
+  repeatThrough(mark: Mark): StreetSignal;
+  repeatWhileEnemiesRemain(cast: EnemyCast, label: string, which?: EnemyFilter): StreetSignal;
+  waitForEnemies(cast: EnemyCast, label: string, which?: EnemyFilter): StreetSignal;
+  triggerEnemyTimeouts(cast?: EnemyCast, which?: EnemyFilter): void;
+}
 
 /** Which enemies of a family: those that entered from one edge, or all of a one-entry family. */
 interface EnemyFilter {
@@ -279,7 +326,7 @@ export interface EncounterContext {
  * stretches make, a step at a time. Actor allocation, drawing and audio remain in the verified engine.
  * It is cancelled only between updates, by the stage director.
  */
-export class Encounter {
+export class Encounter implements EncounterScene {
   readonly encounter: EncounterState;
   private sequence: StreetSequence<boolean> | undefined;
   /** The blocked step, tried again before the script goes on. */
@@ -463,7 +510,34 @@ export class Encounter {
    * label names the spawn for whoever reads the street, in the error for a cast the game does not have
    * and in the artwork check; play otherwise ignores it.
    */
-  spawn(cast: EnemyCast, label: string, options: SpawnOptions = {}): StreetSignal {
+  *spawn(
+    cast: EnemyCast,
+    label: string,
+    options: SpawnOptions = {},
+  ): StreetSequence<boolean, Spawned> {
+    yield this.spawnStep(cast, label, options);
+
+    return options.from === undefined ? { cast, label } : { cast, label, from: options.from };
+  }
+
+  defeated(spawned: Spawned): StreetSignal {
+    return this.waitForEnemies(
+      spawned.cast,
+      spawned.label,
+      spawned.from === undefined ? {} : { from: spawned.from },
+    );
+  }
+
+  *focus(
+    _label: string,
+    body: (focus: EncounterScene) => StreetSequence<boolean>,
+  ): StreetSequence<boolean> {
+    this.encounter.pauseScrolling();
+    yield* body(this);
+    this.encounter.resumeScrolling();
+  }
+
+  private spawnStep(cast: EnemyCast, label: string, options: SpawnOptions): StreetSignal {
     const spawn = this.spawnOf(cast, label, options.from);
     const command = options.behavior ?? SpawnBehavior.Default;
 
@@ -490,39 +564,17 @@ export class Encounter {
   }
 
   /**
-   * The camera reaches a landmark: what is left of the previous wave leaves (only `leaving`, when
+   * The camera reaches a place: what is left of the previous wave leaves (only `leaving`, when
    * given), and the next wave may enter in the same update.
    */
-  *arriveAt(landmark: number, leaving?: EnemyCast): StreetSequence<boolean> {
-    yield this.waitPast(landmark);
+  *arriveAt(place: string | number, leaving?: EnemyCast): StreetSequence<boolean> {
+    yield this.waitPast(place);
     this.triggerEnemyTimeouts(leaving);
   }
 
-  /**
-   * A checkpoint fight: the street stops scrolling, one guard steps in, and the fight lasts until
-   * every enemy of the guard's kind is beaten. The caller decides what happens just before (which
-   * leftovers time out) and just after (when scrolling resumes; the engine earns the checkpoint).
-   */
-  *fightCheckpointGuard(
-    guard: EnemyCast,
-    labels: { guard: string; cleared: string },
-  ): StreetSequence<boolean> {
-    this.pauseScrolling();
-    yield this.spawn(guard, labels.guard);
-    yield this.waitForEnemies(guard, labels.cleared);
-  }
-
-  waitPast(landmark: number): StreetSignal {
-    return this.absoluteProgressWait(this.street.columnAt(landmark));
-  }
-
-  pauseScrolling(): void {
-    this.encounter.pauseScrolling();
-  }
-
-  /** Releases the scroll gate. */
-  resumeScrolling(): void {
-    this.encounter.resumeScrolling();
+  /** Waits until the camera has passed a place: a mark's id, or a percent of the street. */
+  waitPast(place: string | number): StreetSignal {
+    return this.absoluteProgressWait(this.street.columnAt(this.street.percentOf(place)));
   }
 
   private absoluteProgressWait(column: number): StreetSignal {
@@ -544,8 +596,8 @@ export class Encounter {
     });
   }
 
-  repeatThrough(landmark: number): StreetSignal {
-    return this.repeatUntilProgress(this.street.columnAt(landmark));
+  repeatThrough(place: string | number): StreetSignal {
+    return this.repeatUntilProgress(this.street.columnAt(this.street.percentOf(place)));
   }
 
   private repeatUntilProgress(column: number): StreetSignal {
