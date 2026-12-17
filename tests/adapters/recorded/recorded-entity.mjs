@@ -419,6 +419,10 @@ export function recordedError(message) {
   // A kind named in a message was a number in the original ("Kind gorilla-attack has no stance pose" was "Kind 8 ...").
   return (
     message
+      // Units were called actors until 2026-12-17.
+      .replace('No unit class is registered for unit kind', 'No actor class is registered for actor kind')
+      .replace('holds a unit;', 'holds an actor;')
+      .replace(/^The unit (holds|held) no size/, 'The actor $1 no size')
       .replaceAll('actor kind undefined', 'entity kind 255')
       // A fighter's size was read off its artwork once (a place freed in the middle of its script has neither).
       .replace('The actor holds no size', 'The actor holds no artwork')
