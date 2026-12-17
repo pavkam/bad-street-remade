@@ -199,6 +199,11 @@ const PINS = [
     'captureAssetAllocation',
   ],
   ['geometry', '../../tests/pins/geometry/geometry-capture.mjs', 'captureGeometry'],
+  [
+    'game-numbering',
+    '../../tests/pins/game-numbering/game-numbering-capture.mjs',
+    'captureGameNumbering',
+  ],
 ];
 
 for (const [fixture, module, name] of PINS) {
