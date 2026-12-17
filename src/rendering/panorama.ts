@@ -43,7 +43,7 @@ export class Panorama {
 }
 
 /**
- * A street picture as its file is imported (`import greyStoops from '.../grey-stoops.png'`): its name
+ * A street picture as its file is imported (`import streetPicture from '.../street-1.png'`): its name
  * (the file's), size, the number of each pixel row by row and the colour (0xRRGGBB) of each number.
  */
 export interface PanoramaPicture {

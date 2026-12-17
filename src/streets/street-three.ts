@@ -12,7 +12,7 @@ import {
   slowFromLeft,
   slowFromRight,
 } from '../actors/entry.js';
-import parkFence from '../../assets/graphics/panoramas/park-fence.png';
+import streetPicture from '../../assets/graphics/panoramas/street-3.png';
 import { Street } from './street.js';
 
 const scalperPair = 28.74;
@@ -32,7 +32,7 @@ export const thirdStreet = new Street({
   timeLimitSeconds: 150,
   enemyReach: 60,
   strikes: { family: 'rising', sweep: true },
-  panorama: parkFence,
+  panorama: streetPicture,
   checkpoints: [
     {
       *play(scene) {

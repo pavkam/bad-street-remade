@@ -10,6 +10,7 @@
 // wrapped on that one instance, so the draws are made on the game's random source at the same moment,
 // then the game's own method runs. A runner that forgets shows at once: the recorded bound sequence
 // no longer matches.
+import { originalPictureOf } from '../original-artwork.mjs';
 import { STREET_CUES } from './dos-street-cues.mjs';
 import { trackHitResponse } from './dos-hit-response.mjs';
 
@@ -35,7 +36,7 @@ export function withSceneryDraws(components) {
     const column = enterStreet(scenery);
 
     // Streets 6 to 10 show the dusk repaint of the picture whose draws the original recorded.
-    const rows = STREET_CUES[scenery.panorama.name.replace(/^dusk-/, '')];
+    const rows = STREET_CUES[originalPictureOf(scenery.panorama.name)];
 
     // A new picture draws only the base group; a shipped one must have its row.
     cues = rows === undefined ? NO_CUES : rows[components.session.active.checkpoint];
