@@ -1,11 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { checkGameColours, gamePalette } from './game-palette.mjs';
 import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
 import { PicturePacker, picturesModule } from './picture-pack.mjs';
-
-const root = fileURLToPath(new URL('../../', import.meta.url));
 
 /**
  * The names of every picture below a family's picture folder, as the poses name them
@@ -32,21 +28,17 @@ async function pictureFiles(directory) {
 
 /**
  * Every PNG below a family's folder, decoded (its numbers, its colours and the number that is a
- * hole), by the name a pose gives it. A picture that does not decode, or does not draw with the
- * game's palette, stops with its file name and what is wrong.
+ * hole), by the name a pose gives it. A picture that does not decode stops with its file name and
+ * what is wrong.
  */
 async function decodedFolder(directory) {
-  const [files, palette] = await Promise.all([pictureFiles(directory), gamePalette(root)]);
+  const files = await pictureFiles(directory);
 
   return Object.fromEntries(
     await Promise.all(
       [...files].map(async ([name, file]) => {
         const path = join(directory, file);
-        const picture = decodeIndexedPng(new Uint8Array(await readFile(path)), path);
-
-        checkGameColours(picture, path, palette);
-
-        return [name, picture];
+        return [name, decodeIndexedPng(new Uint8Array(await readFile(path)), path)];
       }),
     ),
   );

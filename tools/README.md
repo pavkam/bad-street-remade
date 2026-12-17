@@ -8,7 +8,7 @@ What `npm run build` and the page bundles read and produce.
 
 - `build/build.mjs` (`npm run build`): compiles `src/` to `dist/`, generates the score, street pictures, sprite sizes and picture modules, and bundles the page and `dist/resources.js`.
 - `build/serve.mjs` (`npm start`): serves `index.html` and `dist/` for the browser.
-- `build/indexed-png.mjs`: reads and writes the one picture format, an 8-bit indexed PNG; a wrong picture stops with its file name and what is wrong. `build/game-palette.mjs`: the palette file every picture is checked against.
+- `build/indexed-png.mjs`: reads and writes the one picture format, an 8-bit indexed PNG; a wrong picture stops with its file name and what is wrong.
 - `build/shipped-artwork.mjs`: decodes every shipped picture once (sprites, font tiles, splash, titles) into the module `badstr:artwork`.
 - `build/picture-pack.mjs`: packs decoded pictures into one blob and an index and serves them to esbuild as a module.
 - `build/picture-folder.mjs`: a family's own pictures, for Node (`readPictureFolder`) and for the page (`pictureFolder` plugin).

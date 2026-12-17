@@ -1,8 +1,21 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { readImage } from '../artwork/png-image.mjs';
+import { decodeIndexedPng } from './indexed-png.mjs';
 
 const directory = new URL('../../assets/graphics/panoramas/', import.meta.url);
+
+/** A street picture in `from`, checked to be `bounds` in size: its numbers and its own colours. */
+function readPicture(filename, bounds, from) {
+  const { width, height, pixels, palette } = decodeIndexedPng(
+    new Uint8Array(readFileSync(new URL(filename, from))),
+    filename,
+  );
+
+  assert.equal(width, bounds.width, filename);
+  assert.equal(height, bounds.height, filename);
+
+  return { pixels, colours: palette };
+}
 
 /** Each street picture's manifest in `from`, by the picture's name. */
 function manifests(from) {
@@ -18,7 +31,8 @@ function manifests(from) {
 
 /**
  * Every street's authored pictures, read and checked: the opening panorama and the rectangle each
- * patched restart point redraws over it, each as palette indices, row by row. A picture that
+ * patched restart point redraws over it, each as its numbers row by row and the colours its file
+ * gives them. A picture that
  * several streets draw is stored once, under its name; a patch is named by its manifest entry.
  * `from` is the folder, the shipped one by default (the tests also read the original set).
  */
@@ -45,7 +59,7 @@ export function readStreetPictures(from = directory) {
         y: patch.y,
         width: patch.width,
         height: patch.height,
-        pixels: readImage(patch.image, patch, from),
+        ...readPicture(patch.image, patch, from),
       };
     }
 
@@ -53,7 +67,7 @@ export function readStreetPictures(from = directory) {
       name,
       width,
       height,
-      opening: readImage(street.image, street.size, from),
+      opening: readPicture(street.image, street.size, from),
       patches,
     };
   });

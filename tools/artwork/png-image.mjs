@@ -1,19 +1,22 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { decodeIndexedPng, encodeIndexedPng } from '../build/indexed-png.mjs';
-import { gamePalette } from '../build/game-palette.mjs';
 
 const directory = new URL('../../assets/graphics/panoramas/', import.meta.url);
 export const street = JSON.parse(readFileSync(new URL('grey-stoops.json', directory)));
-const palette = await gamePalette(new URL('../../', import.meta.url).pathname);
 // The sixteen colours in the order the DOS pictures and the reference run number them.
 const FILE_RGB = [
   0x000000, 0x0000aa, 0x00aa00, 0x00aaaa, 0xaa0000, 0xaa00aa, 0xaa5500, 0xaaaaaa, 0x555555,
   0x5555ff, 0x55ff55, 0x55ffff, 0xff5555, 0xff55ff, 0xffff55, 0xffffff,
 ];
-const GAME_RGB = palette.slice(0, FILE_RGB.length);
+// The same colours as the extracted pictures number them (what the reference run calls 0 is black,
+// 1 white, ...); light red has two numbers, which the DOS pictures tell apart.
+const GAME_RGB = [
+  0x000000, 0xffffff, 0xaa0000, 0x00aaaa, 0xaa00aa, 0x00aa00, 0x0000aa, 0xffff55, 0xff5555,
+  0xaa5500, 0xff5555, 0x555555, 0xaaaaaa, 0x55ff55, 0x5555ff, 0x55ffff,
+];
 
-/** The pixels of a panorama picture (in `from`, the shipped folder by default): the game's palette indices, row by row. */
+/** The numbers of a panorama picture (in `from`, the shipped folder by default), row by row. */
 export function readImage(filename, bounds, from = directory) {
   const { width, height, pixels } = decodeIndexedPng(
     new Uint8Array(readFileSync(new URL(filename, from))),
@@ -43,7 +46,7 @@ export function gameIndices(pixels) {
 export function writeImage(filename, width, height, pixels) {
   writeFileSync(
     new URL(filename, directory),
-    encodeIndexedPng({ width, height, pixels: new Uint8Array(pixels), palette }),
+    encodeIndexedPng({ width, height, pixels: new Uint8Array(pixels), palette: GAME_RGB }),
   );
 }
 

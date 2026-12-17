@@ -11,17 +11,16 @@ Everything the game draws and plays from files lives here. These files are the g
 | The screen font          | `graphics/font.png`                                                        | 128 × 24: one 8 × 8 cell per glyph; `src/game/ui/font.ts` maps characters to cells                                        |
 | The title and the splash | `graphics/title.png`, `graphics/splash.png`                                | 320 × 200 and 640 × 200                                                                                                   |
 | A street's scenery       | `graphics/panoramas/<name>.png` and `<name>.json` (+ `<name>-<entry>.png`) | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)                                   |
-| The colours              | `graphics/palette.json`                                                    | 256 colours: 0 to 15 are the game's, in the game's order; 255 is transparent in sprites                                   |
 | A sound cue              | `music/<cue>.score`                                                        | The first line is `cue <cue>`; notation in [music/README.md](music/README.md)                                             |
 | The instruments          | `music/instruments.patches`                                                | Shared by every cue                                                                                                       |
 
-Every picture is an 8-bit indexed PNG saved with `palette.json`: a pixel is the colour it is drawn in, and a picture with another palette, or a pixel with none, stops the build with the file and the pixel. A `.bmp` is refused. Panoramas are opaque.
+Every picture is an 8-bit indexed PNG with its own palette of up to 256 colours: a pixel is the colour its file gives its number, and the file's transparent number (in a sprite) draws nothing. A pixel whose number the palette does not have stops the build with the file. A `.bmp` is refused. Panoramas are opaque.
 
 ## Add a sprite
 
 Start from a copy of [`examples/stomper`](../examples/stomper) (an enemy: `stomper.ts`, `pictures/stomper/`, `sounds/`); rename the folder, the files and the `name` of the enemy, which must be the name of its picture folder. [`tests/stomper-enemy.test.mjs`](../tests/stomper-enemy.test.mjs) plays it in a street and is the template for trying yours.
 
-1. Draw the PNG in your family's picture folder, `pictures/<enemy>/<pose>.png` ([`examples/lurker/pictures`](../examples/lurker/pictures)): indexed with the game palette, index 255 transparent, cropped so the figure touches all four edges.
+1. Draw the PNG in your family's picture folder, `pictures/<enemy>/<pose>.png` ([`examples/lurker/pictures`](../examples/lurker/pictures)): an indexed PNG with any palette, its transparent colour drawing nothing, cropped so the figure touches all four edges.
 2. Name the pose in the enemy: `poses: { Pounce: { anchor: 20, hurt: BODY } }` in CamelCase; `anchor` and `hurt` only where the figure differs from its picture ([the poses](../docs/authoring-enemies.md#poses)).
 3. Hand the folder to the game: `readPictureFolder('examples/lurker/pictures')` in a test, or `node tools/build/build-page.mjs <page.ts> <out.js> <name>=<folder>` for the page ([a page of your own](../docs/authoring-enemies.md#a-page-of-your-own)).
 
