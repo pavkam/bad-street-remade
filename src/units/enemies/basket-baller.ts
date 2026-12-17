@@ -143,8 +143,6 @@ export const basketBaller = enemy({
   attributes: { size: ActorSize.Tall, health: 6, unanswered: [Impact.Linked] },
   poses: sheet,
   enters: { right: {} },
-  companions: [
-    basketball,
-  ],
+  companions: [basketball],
   actor: () => BasketBallerActor,
 });

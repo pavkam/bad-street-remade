@@ -211,10 +211,17 @@ const ACTIONS = {
       RECORDED_INTERACTIONS[random(INTERACTIONS)],
     ),
   nearAnchor: (game, random) =>
-    game.playfield.geometry.measureNearAnchor(game.slots.at(random(5)), poseOfRecordedFrame(frame(random))),
+    game.playfield.geometry.measureNearAnchor(
+      game.slots.at(random(5)),
+      poseOfRecordedFrame(frame(random)),
+    ),
   farAnchor: (game, random) =>
-    game.playfield.geometry.measureFarAnchor(game.slots.at(random(5)), poseOfRecordedFrame(frame(random))),
-  frameFromHeight: (game, random) => game.playfield.geometry.updateFloorStanding(game.slots.at(random(5))),
+    game.playfield.geometry.measureFarAnchor(
+      game.slots.at(random(5)),
+      poseOfRecordedFrame(frame(random)),
+    ),
+  frameFromHeight: (game, random) =>
+    game.playfield.geometry.updateFloorStanding(game.slots.at(random(5))),
   scrollLeft: (game, random) => game.playfield.motion.scrollActorsLeft(random(60)),
   advanceMotion: (game) => game.playfield.motion.advanceHorizontalMotionAndFacing(),
   snapshotGeometry: (game) => game.playfield.motion.snapshotGeometryAndFacing(),
@@ -250,7 +257,11 @@ function extents(game) {
       actor.seen.groundRow = height;
 
       if (
-        game.combat.reach.reachesInHeight(game.slots.at(0), game.slots.at(1), RECORDED_INTERACTIONS[0])
+        game.combat.reach.reachesInHeight(
+          game.slots.at(0),
+          game.slots.at(1),
+          RECORDED_INTERACTIONS[0],
+        )
       ) {
         edges.push(height);
       }

@@ -5,8 +5,8 @@ import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
 import { recordedAuthoring } from './recorded/recorded-authoring.mjs';
 import {
   buttonsAsBytes,
-  maskOfOrder,
   recordedIdentity as buttonsRecordedIdentity,
+  maskOfOrder,
 } from './buttons.mjs';
 import { recordedInteractionFar } from './recorded/recorded-interaction.mjs';
 import { createHash } from 'node:crypto';
@@ -72,6 +72,8 @@ const INLINED_HELPERS = new Set([
   'launchBlade',
   // How striking and throwing make the other actor their partner.
   'becomePartnerOf',
+  // What a blow costs and earns, in one call; the pins recorded the two it makes.
+  'payBlow',
   'say',
   'rise',
   'comeDown',

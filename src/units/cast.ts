@@ -4,7 +4,12 @@ import { Facing } from './facing.js';
 import type { ActorContext, SharedValues } from './context.js';
 import type { ActorSpawn } from '../streets/entry.js';
 import type { ActorFamily } from './families.js';
-import { type HitDefinition, type InteractionDefinition, type InteractionId, interactionTable } from '../combat/hits.js';
+import {
+  type HitDefinition,
+  type InteractionDefinition,
+  type InteractionId,
+  interactionTable,
+} from '../combat/hits.js';
 import type { ActorKind } from './kinds.js';
 import type { ActorClasses } from './actor.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';

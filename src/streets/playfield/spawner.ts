@@ -1,6 +1,12 @@
 import { type ActorSpawn, timeoutSteps } from '../entry.js';
 import { SpawnBehavior } from '../../units/action.js';
-import { ActorSize, isSize, SIZE_MEASURES, type Standing, type WhenDenied } from '../../units/actor-size.js';
+import {
+  ActorSize,
+  isSize,
+  SIZE_MEASURES,
+  type Standing,
+  type WhenDenied,
+} from '../../units/actor-size.js';
 import { bubbleGivesWayTo, type RoomRequest, StreetRoom } from './room.js';
 import { ActorDirection, BoundaryMode, headingOf } from '../../units/facing.js';
 import { ActionLock, type Slot } from '../../units/state.js';

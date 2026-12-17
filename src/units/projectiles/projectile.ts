@@ -5,7 +5,7 @@ import { Interruption, partnerOf } from '../state.js';
 import type { GameSound } from '../../sounds/game-sound.js';
 import type { ActionSelection } from '../action.js';
 import { Actor, type ActorFrame, type ActorSequence } from '../actor.js';
-import { type Strike } from '../../combat/index.js';
+import type { Strike } from '../../combat/index.js';
 import { InteractionId } from '../../combat/hits.js';
 import { step } from '../shared/frames.js';
 

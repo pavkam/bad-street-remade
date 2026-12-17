@@ -375,8 +375,6 @@ export const granny = enemy({
     right: { health: 4, timeoutFrames: 240 },
     left: { health: 3, timeoutFrames: 320 },
   },
-  companions: [
-    grannyPurse,
-  ],
+  companions: [grannyPurse],
   actor: () => GrannyActor,
 });

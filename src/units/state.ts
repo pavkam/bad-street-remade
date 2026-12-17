@@ -1,9 +1,9 @@
 import type { Blow } from '../combat/index.js';
-import { HoldState } from '../combat/hold.js';
+import type { HoldState } from '../combat/hold.js';
 import type { ActorSpawn } from '../streets/entry.js';
 import { SIZE_MEASURES, type Standing } from './actor-size.js';
-import { ActorKind } from './kinds.js';
-import { ActorDirection, BoundaryMode, Facing, type MotionFrames } from './facing.js';
+import type { ActorKind } from './kinds.js';
+import type { ActorDirection, BoundaryMode, Facing, MotionFrames } from './facing.js';
 import type { Pose } from './shared/pose-sheet.js';
 
 /**

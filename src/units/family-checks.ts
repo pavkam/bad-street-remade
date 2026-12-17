@@ -30,11 +30,7 @@ function checkFighterRoles(
   const missing = FIGHTER_ROLES.filter((role) => declared[role] === undefined);
 
   // The player answers blows with moves of its own, not the shared reactions.
-  if (
-    kind !== ActorKind.Player &&
-    actor.prototype instanceof Fighter &&
-    missing.length > 0
-  ) {
+  if (kind !== ActorKind.Player && actor.prototype instanceof Fighter && missing.length > 0) {
     throw new RangeError(
       `Kind ${kind} is a fighter, whose shared reactions show the ${missing.join(', ')} poses of its sheet: state them as the third argument of poseSheet, or the three of its \`fighter\``,
     );

@@ -16,7 +16,7 @@ const docs = tracked.filter(
   (file) => file.endsWith('.md') && !file.startsWith('.tasks/') && file !== HISTORICAL_LOG,
 );
 const TOP_LEVEL_DIRECTORIES = /^(?:src|tests|docs|assets|tools)\//;
-const FILE_EXTENSION = /\.(?:ts|mjs|js|json|md|html|bmp|png|score|patches|css)$/;
+const FILE_EXTENSION = /\.(?:ts|mjs|js|json|md|html|bmp|png|patches|css)$/;
 
 /**
  * Whether a backticked span names a repository path: a file name with an extension, a directory

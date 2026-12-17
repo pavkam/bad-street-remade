@@ -18,10 +18,18 @@ import {
   MotionFrames,
   oppositeFacing,
 } from './facing.js';
-import { ActorKind } from './kinds.js';
-import { type ActionIdentity, type ActionPolicy, type ActionSelection, type ActorBehavior, NO_ORDER, sameIdentity, SpawnBehavior } from './action.js';
-import { type ActorSignal } from '../combat/signal.js';
-import { type Impact } from '../combat/impact.js';
+import type { ActorKind } from './kinds.js';
+import {
+  type ActionIdentity,
+  type ActionPolicy,
+  type ActionSelection,
+  type ActorBehavior,
+  NO_ORDER,
+  sameIdentity,
+  SpawnBehavior,
+} from './action.js';
+import type { ActorSignal } from '../combat/signal.js';
+import type { Impact } from '../combat/impact.js';
 import { type GameSound, Strength } from '../sounds/game-sound.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../streets/landmarks.js';
 import { refreshAction } from './action-cycle.js';
@@ -163,6 +171,11 @@ export abstract class Actor extends ActorEngine {
   /** What an actor does when the stage's timer runs out on it; an enemy overrides it. Lands and carries on. */
   protected *whenTimedOut(): ActorSequence {
     yield* this.restoreAssetAndRefresh();
+  }
+
+  /** A blow has reached this unit, which it has yet to react to. */
+  whenStruck(): void {
+    // Most units only react.
   }
 
   // ---- The verbs its moves use -------------------------------------------------------------------
@@ -332,9 +345,6 @@ export abstract class Actor extends ActorEngine {
   strike(strike: Strike): boolean {
     return this.game.combat.strike(this, strike);
   }
-
-  /** A blow has reached this unit, which it has yet to react to. */
-  whenStruck(): void {}
 
   /** What a blow costs this unit in stamina, and what the player scores for it. */
   payBlow(price: BlowPrice): void {

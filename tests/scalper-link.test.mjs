@@ -36,7 +36,8 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
   game.session.turn = 'first';
   game.session.active.streetId = 1;
   game.playfield.spawner.clearSlots();
-  const spawn = (slot, preset) => game.playfield.spawner.spawn(game.slots.at(slot), game.cast.spawns[preset]);
+  const spawn = (slot, preset) =>
+    game.playfield.spawner.spawn(game.slots.at(slot), game.cast.spawns[preset]);
 
   spawn(0, SpawnPreset.Player);
   spawn(scalperAt, SpawnPreset.Scalper);

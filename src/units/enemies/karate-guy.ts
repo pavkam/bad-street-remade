@@ -207,8 +207,6 @@ export const karateGuy = enemy({
   hits: {
     [InteractionId.Roll]: hit(Impact.Lift, { height: 30, near: 10, far: 40, damage: 2 }),
   },
-  companions: [
-    karateHands,
-  ],
+  companions: [karateHands],
   actor: () => KarateGuyActor,
 });

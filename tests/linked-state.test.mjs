@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { canRecoverFromLinkedAttack, hasLinkedAttackerMovedOn, isLinkedAttackerIdle, isLinkedAttackOver } from '../dist/combat/hold.js';
+import {
+  canRecoverFromLinkedAttack,
+  hasLinkedAttackerMovedOn,
+  isLinkedAttackerIdle,
+  isLinkedAttackOver,
+} from '../dist/combat/hold.js';
 import { Game } from '../dist/game.js';
+import { ActorKind } from '../dist/units/kinds.js';
 
 // What a linked entity's state says to the actor that owns it, recorded from the byte compares the
 // original used: "< 254" for recovery-ready, "<= 0 or 1" for recovery-idle and the sign bit for an
@@ -10,6 +16,9 @@ const STATES = ['released', 'idle', 'active', 'selected'];
 
 function ownerOf(state) {
   const game = new Game();
+
+  // A fighter: the one kind of unit that is held.
+  game.slots.at(2).role = ActorKind.Mafioso;
   const owner = game.actors.create(2);
 
   game.slots.items[2].partner = game.slots.items[3];

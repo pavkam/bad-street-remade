@@ -109,14 +109,14 @@ It gives a street `stomper.cast` and a game `stomper.family(pictures)`.
 
 What an enemy is like, apart from its pictures and its moves, is one value of the type `Attributes` ([`enemies/index.ts`](../src/units/enemies/index.ts)). State only what differs from `DEFAULT_ATTRIBUTES`:
 
-| Attribute | Default | What it says |
-| --- | --- | --- |
-| `size` | `Ordinary` | How much of the street it needs. See [Sizes](#sizes). |
-| `health` | 3 | The blows it can take, as the reactions count them. |
-| `timeoutFrames` | none: it stays | Frames before the street sends it away, a multiple of 16. |
-| `tooHeavyToLift` | `false` | The player strains against it and collapses, and it shakes off a transformation. |
-| `answersHoldWithBubble` | `false` | Holding it makes a speech bubble appear. |
-| `unanswered` | none | The blows that do not move it: `unanswered: [Impact.Lift]`. |
+| Attribute               | Default        | What it says                                                                     |
+| ----------------------- | -------------- | -------------------------------------------------------------------------------- |
+| `size`                  | `Ordinary`     | How much of the street it needs. See [Sizes](#sizes).                            |
+| `health`                | 3              | The blows it can take, as the reactions count them.                              |
+| `timeoutFrames`         | none: it stays | Frames before the street sends it away, a multiple of 16.                        |
+| `tooHeavyToLift`        | `false`        | The player strains against it and collapses, and it shakes off a transformation. |
+| `answersHoldWithBubble` | `false`        | Holding it makes a speech bubble appear.                                         |
+| `unanswered`            | none           | The blows that do not move it: `unanswered: [Impact.Lift]`.                      |
 
 A sound of its own is a value beside it (`thud` above), which a move passes to `this.sound`: [The sounds of the game](../src/sounds/README.md) has the notation. A shipped one is imported from its file there ([`jump.ts`](../src/sounds/jump.ts)).
 
@@ -246,9 +246,9 @@ An ordinary or tall enemy that finds no room is dropped and the street goes on w
 
 The class extends `Fighter`, which extends `Enemy`, which extends `Actor`. An enemy that does not answer blows the usual way extends `Enemy` (the scalper, the motorcyclist). You write hooks and call verbs.
 
-- **Hooks:** `initialBehavior`, `impactResponse`, `signalResponse`, `deathResponse`, `timeoutResponse`, `whenDead`, `whenTimedOut`.
+- **Hooks:** `initialBehavior`, `impactResponse`, `signalResponse`, `deathResponse`, `timeoutResponse`, `whenDead`, `whenTimedOut`, `whenStruck`.
 
-`initialBehavior` reads `starts`; override it only when a start depends on more than its name. The responses choose an action: `signalResponse` when another actor sends a signal (a blast), the others as their names say. `whenDead` and `whenTimedOut` are the moves `deathResponse` and `timeoutResponse` play.
+`initialBehavior` reads `starts`; override it only when a start depends on more than its name. The responses choose an action: `signalResponse` when another actor sends a signal (a blast), the others as their names say. `whenDead` and `whenTimedOut` are the moves `deathResponse` and `timeoutResponse` play. `whenStruck` runs as a hit lands, before the reaction to it (the granny's purse comes nearer).
 
 A verb returns nothing, or a flag, unless it says that it yields a signal.
 
@@ -265,6 +265,7 @@ _Act on others and on the world_
 - `strike(hit)`: test the hit's reach from this actor and, if it lands, tell the target which hit struck it; returns whether it did.
 - `launch(thrown)`: put a linked thing into play (a blade, a purse, a ball) from a `LaunchedSpawn`; returns `false` when it could not.
 - `broadcast(signal)`: send a signal to every other actor on screen.
+- `payBlow(price)`: what a blow costs this actor in stamina and earns the player in score, one price for both (the shared ones are `blows` in `src/parameters.ts`).
 - `loseStamina(damage)`: take health from this actor, never below zero.
 - `isStaminaDepleted()`: whether its health is gone.
 - `award(points)`: add to the player's score.
@@ -273,6 +274,7 @@ _Act on others and on the world_
 - `changeSize(request)`: borrow another size (`{ size }`, with the place to try first as `prefer`), or give it back with `'previous'`; returns `false` when the street has no room for it.
 - `alignPartnerAnchor(pose)`: line this actor up with the partner that holds or pushes it.
 - `takePartner(other)`: record that this actor is linked to `other` (its attacker, spawner or last broadcaster, or the player). Every write of a link goes through it; the scalper overrides it to keep its encounter count, which the original holds in the same byte.
+- `becomePartnerOf(other)`: make this actor the partner of the one it struck or threw, which then knows the action that did it; `strike` and `launch` do it for you.
 - `setPlayerAttackerHeading()`: make the player react as if hit from this actor's side.
 
 _Decide and react_
@@ -294,13 +296,6 @@ _End the action_
 - `remove()`: free the slot and its place in the street; yields a signal.
 - `setAsideAction()`: keep the current action so a reaction may interrupt it and `resume()` it later (a side effect, so it is a call of its own, never a `react` test).
 
-_End the action_
-
-- `refresh()`: end this action and begin the next one; yields a signal.
-- `resume()`: go back to an action that was set aside and carry on where it left off; yields a signal.
-- `remove()`: leave the street; yields a signal.
-- `setAsideAction()`: keep the current action, so that `resume()` can carry on with it.
-
 `Enemy` (`src/units/enemies/enemy.ts`) adds what an enemy asks before it chooses: `horizontalPlayerDistance()` (how far the player is along the street, in world units), `isPlayerWithinStageReach()`, `isPlayerWithinMarginalReach()` and `isBeyondEntryLimit()`. `Fighter` (`src/units/enemies/fighter.ts`) adds the answers to blows and what they use: `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `partnerActionActive()`, `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the actor). `Projectile` (`src/units/projectiles/projectile.ts`), the base of what an enemy throws or swings, adds the flights: `flyFromStart`, `flyUntilHit`, and for one that drops at random as it flies `chooseRandomHeightPhase`, `applyRandomHeightOffsetAndResetMotionPhase`, `isAboveHighRowLimit` and `copyPartnerMovementFacing`.
 
 Everything an actor may use of the game is `this.game` ([`context.ts`](../src/units/context.ts)). An actor knows nothing of the keyboard, the status panel or the session: the game turns the buttons held into an order for the player (`this.game.orders`, made in [`player-orders.ts`](../src/streets/player-orders.ts)), the street and the score are `this.game.play`, and a blow goes through `this.game.combat`.
@@ -317,7 +312,7 @@ declare module 'badstr/units/action.js' {
 }
 ```
 
-The impacts are `FamilyImpacts` in `badstr/combat/impact.js`, the signals `FamilySignals` in `badstr/combat/signal.js`.
+The impacts are `FamilyImpacts` in [`combat/impact.ts`](../src/combat/impact.ts), the signals `FamilySignals` in [`combat/signal.ts`](../src/combat/signal.ts); the module to declare is `badstr/combat/…`.
 
 An impact of your own is answered only by enemies whose `impactResponse` knows it.
 

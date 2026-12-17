@@ -1,5 +1,12 @@
 import type { Camera } from './camera.js';
-import { type Bitmap, bitmapOf, createPicture, fillLines, lineStart, SCREEN_COLOURS } from './drawing.js';
+import {
+  type Bitmap,
+  bitmapOf,
+  createPicture,
+  fillLines,
+  lineStart,
+  SCREEN_COLOURS,
+} from './drawing.js';
 import { type Layer, Screen, type View } from './screen.js';
 
 /** How wide a street column is in the picture. */

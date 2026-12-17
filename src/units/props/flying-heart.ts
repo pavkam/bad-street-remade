@@ -3,7 +3,7 @@ import { ActorSize } from '../actor-size.js';
 import { STREET_ROW } from '../../streets/landmarks.js';
 import { Interruption } from '../state.js';
 import { extraLife } from '../../sounds/extra-life.js';
-import { type ActionSelection } from '../action.js';
+import type { ActionSelection } from '../action.js';
 import { Impact } from '../../combat/impact.js';
 import { Actor, type ActorSequence } from '../actor.js';
 import { unit } from '../declaration.js';

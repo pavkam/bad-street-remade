@@ -20,7 +20,11 @@ test('a declared start its class does not read stops', () => {
   const start = (family, behavior) => {
     const { game } = stage(family);
 
-    return game.playfield.spawner.spawn(game.slots.at(2), game.cast.spawns[PEBBLE_PRESET], behavior);
+    return game.playfield.spawner.spawn(
+      game.slots.at(2),
+      game.cast.spawns[PEBBLE_PRESET],
+      behavior,
+    );
   };
 
   assert.throws(() => start(lurkers, 'other'), /The pebble has no start named 'other'/);

@@ -15,7 +15,8 @@ export function actorFixture(preset, random) {
   game.session.active.streetId = 1;
   game.playfield.spawner.clearSlots();
   assert.equal(
-    game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Player]) === 'spawned',
+    game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Player]) ===
+      'spawned',
     true,
   );
 

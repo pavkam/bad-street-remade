@@ -34,7 +34,13 @@ function jumpArc(
 }
 
 /** The three jumps, each taking off with `launch`. */
-export function jumpArcs({ tucked, raised }: { tucked: ActorMotion; raised: ActorMotion }): JumpArcs {
+export function jumpArcs({
+  tucked,
+  raised,
+}: {
+  tucked: ActorMotion;
+  raised: ActorMotion;
+}): JumpArcs {
   return {
     lowTuck: jumpArc(poses.JumpTucked, LOW_TUCKED_CLIMB, tucked),
     highRaised: jumpArc(poses.JumpRaised, HIGH_RAISED_CLIMB, raised),
