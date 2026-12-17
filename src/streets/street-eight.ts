@@ -26,7 +26,7 @@ export const eighthStreet = new Street({
   enemyReach: 64,
   fastMomentum: true,
   strikes: { family: 'rising', sweep: false },
-  panorama: 'park-fence',
+  panorama: 'dusk-park-fence',
   checkpoints: [
     {
       *play(scene) {

@@ -40,6 +40,7 @@ export function recordedStreet({ panorama, ...definition }) {
   return {
     ...definition,
     enemyReach: definition.enemyReach / UNITS_PER_PIXEL,
-    backgroundLayout: LAYOUT_PICTURES.indexOf(panorama),
+    // Streets 6 to 10 show the dusk repaint of the picture the original gave them.
+    backgroundLayout: LAYOUT_PICTURES.indexOf(panorama.replace(/^dusk-/, '')),
   };
 }
