@@ -3,7 +3,7 @@ import './recorded/prop-doubled-lines.mjs';
 import { fontTiles } from '../../dist/rendering/font.js';
 import { PlayerSession } from '../../dist/players.js';
 import { StagePlay } from '../../dist/streets/stage-play.js';
-import { GameInput } from '../../dist/input/input.js';
+import { GameInput } from '../../dist/keyboard.js';
 import { buttonsOf, maskOf } from './buttons.mjs';
 import { packedFromPoints } from './bcd-score.mjs';
 import { hitResponseOf } from './recorded/dos-hit-response.mjs';

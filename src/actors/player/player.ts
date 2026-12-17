@@ -1,4 +1,4 @@
-import { ButtonSet } from '../../input/input.js';
+import { ButtonSet } from '../../keyboard.js';
 import { Facing } from '../facing.js';
 import {
   type ActionIdentity,

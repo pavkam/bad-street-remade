@@ -5,7 +5,7 @@ import { BadstrGame, type GameClock, type GameEnvironment, GameExit } from './co
 import { GameParameters } from './parameters.js';
 import { WebAudioSpeaker } from './audio/web-audio-speaker.js';
 import { CanvasPresenter } from './canvas-presenter.js';
-import { NAMED_KEYS } from './input/input.js';
+import { NAMED_KEYS } from './keyboard.js';
 
 const TICK_MILLISECONDS = 1000 / GameParameters.clock.framesPerSecond;
 const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';
