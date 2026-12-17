@@ -73,8 +73,11 @@ of what it touches stays pinned.
   - The punch, the strike forward and the knockback are heard. The original asks for them, but gives them the
     priority of the theme, and a request needs a higher one than what plays, so they never sounded. The theme
     is now weaker than every effect. Any other effect still cuts across the three, so nothing that was heard is lost.
-  - The first effect of a game begins with its voices at rest. The original leaves them as a knockdown does, so
-    the first effect went on from its pitch and the phase of its vibrato. Eight effects sound different when they are the first.
+  - A game begins with the voices of the effects at rest. The original begins with them as a knockdown leaves
+    them, so effects went on from its pitch and the phase of its vibrato. A voice keeps both from one effect to the
+    next, so the difference outlasts the first effect, until one that sets them anew (a knockdown, a strike forward or the end
+    of a held strike, for most): the low voice of a hit, which rose from 57 to 65 Hz, stays near 56 Hz. In 60 games
+    of random keys 1,268 of 12,510 effects sounded different, the last one at most 160 seconds in.
   - An effect called off before its first step leaves the theme as it was. In the original the theme fell
     silent first, for up to 15 steps: a pause that grew back by one for every eight steps the theme had played. After an
     effect that was heard, the theme waits its 15 steps as before.
@@ -223,7 +226,7 @@ These rules look odd but are verified; each is a named rule in `src` and is pinn
 - **Player spawn record.** The 20 spawn bytes per player the original keeps (`g_0000_7860`, `g_0000_7874`)
   are only swapped and cleared, never read; the game no longer holds them and the pins keep them (see
   [removed-actor-routines](removed-actor-routines.md)).
-- **Sound.** Cue selectors, priorities and the compiled score are pinned by digest; a cue replaces the
+- **Sound.** Cue selectors, the order of the priorities and every note are pinned; a cue replaces the
   playing one only with a higher priority.
 
 ## Reproduce

@@ -1,7 +1,8 @@
-// The effects that sound another way on purpose when they are the first of a game (approved by Alex on
-// 2026-12-17). The original begins with the voices of the effects as a knockdown leaves them, so the first
-// effect went on from its last pitch and its vibrato; the game begins with them at rest. The recorded
-// requests stay in tests/audio-cues/requests.tsv; this table says what the game asks for instead.
+// What the effects ask for when they are the first of a game, where that departs from the original (approved by
+// Alex on 2026-12-17). The original begins with the voices of the effects as a knockdown leaves them, and the
+// game with them at rest. A voice keeps its pitch and its vibrato from one effect to the next, so later effects
+// may differ too, until one sets them anew. The recorded requests stay in tests/audio-cues/requests.tsv;
+// this table says what the game asks for instead.
 export const APPROVED = '2026-12-17';
 
 /** Each effect: its selector, and its first eight ticks in the original and in the game (voice/pitch, - for silence). */

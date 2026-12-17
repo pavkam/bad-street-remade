@@ -78,7 +78,7 @@ test('the blows are the weakest effects, and only the theme is weaker', () => {
   }
 });
 
-test('the first effect of a game begins with its voices at rest', () => {
+test('a game begins with the voices of the effects at rest, and after a knockdown they are as in the original', () => {
   for (const [name, { selector, dos, now }] of Object.entries(firstEffects)) {
     assert.equal(RECORDED_CUES[selector], name);
     assert.equal(recorded[selector].slice(0, 8).join(' '), dos, `${name}: the original`);
@@ -92,6 +92,30 @@ test('the first effect of a game begins with its voices at rest', () => {
       assert.deepEqual(ticks, recorded[selector].slice(0, COMPARED_TICKS), `${name} is as it was`);
     }
   }
+
+  // A hit after a knockdown: both games have the voices where that knockdown left them.
+  const hit = RECORDED_CUES.indexOf('low-hit');
+  const afterKnockdown = (prepare) => {
+    const heard = [];
+    const output = {
+      playTone: (hertz) => heard.push(hertz),
+      playNoise() {},
+      silence: () => heard.push(undefined),
+    };
+    const { audio } = prepare(new Game({}, { speaker: output }));
+
+    for (const sound of [knockdown, soundFor(hit)]) {
+      audio.playEffect(sound);
+
+      for (let tick = 0; tick < COMPARED_TICKS; tick++) {
+        audio.tick();
+      }
+    }
+
+    return heard.slice(COMPARED_TICKS);
+  };
+
+  assert.deepEqual(afterKnockdown(asItIs), afterKnockdown(withRecordedSound));
 });
 
 /** What a game asks for in each tick of the theme; `act` runs after tick `at`. */
