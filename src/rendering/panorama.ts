@@ -1,5 +1,5 @@
 import { STREET_COLUMN_UNITS } from '../streets/coordinates.js';
-import type { StreetCamera } from '../streets/street-camera.js';
+import type { Camera } from './camera.js';
 import {
   createPicture,
   fillLines,
@@ -91,7 +91,7 @@ export class StreetScenery implements Layer {
   constructor(
     /** The street pictures; a game without them can play but not show a street. */
     private readonly panoramas: Panoramas | undefined,
-    private readonly camera: Pick<StreetCamera, 'takeScroll'>,
+    private readonly camera: Pick<Camera, 'takeScroll'>,
   ) {}
 
   /**

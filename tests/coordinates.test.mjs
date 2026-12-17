@@ -8,7 +8,7 @@ import {
   wrapPage,
 } from '../dist/streets/coordinates.js';
 import { PICTURE_SIZE, unitsToPicture } from '../dist/rendering/drawing.js';
-import { PREFILL_COLUMNS } from '../dist/streets/street-camera.js';
+import { PREFILL_COLUMNS } from '../dist/rendering/camera.js';
 
 // The one bridge from world to picture: spaces, wraps, and the sprite anchor.
 test('page and world coordinates wrap, also below zero', () => {

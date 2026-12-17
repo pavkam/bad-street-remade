@@ -1,5 +1,8 @@
-import { PAGE_WIDTH, STREET_COLUMN_UNITS } from './coordinates.js';
-import type { ScrollGate } from './street.js';
+import { PAGE_WIDTH, STREET_COLUMN_UNITS } from '../streets/coordinates.js';
+import type { ScrollGate } from '../streets/street.js';
+
+/** How far a shake moves the layers that shake: this many lines down. */
+export const SHAKE_ROWS = 4;
 
 /*
  * Where the camera follows the player. Each speed starts at one x and stops a little below it, so
@@ -26,8 +29,15 @@ const Follow = { Still: 0, Walk: 1, Run: 2 } as const;
 
 type FollowSpeed = (typeof Follow)[keyof typeof Follow];
 
-/** World columns include the 40-column entry prefill. Steps and phases are measured in world units. */
-export class StreetCamera {
+/**
+ * The screen's one camera: where the street is scrolled to and how it moves along it (following the
+ * player under the street's scroll gate), and the shake. World columns include the 40-column entry
+ * prefill. Steps and phases are measured in world units. The follow and gate rules stay here, beside
+ * the position they move: the street's script waits on `hasPassedColumn`.
+ */
+export class Camera {
+  /** How far the camera is shaken down: 0, or `SHAKE_ROWS` while a shake is shown. */
+  shakeRows = 0;
   worldColumn = 0;
   /** The column the picture was last composed at. */
   private pictureColumn = 0;
