@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fontTiles } from '../dist/rendering/font.js';
-import { hudLayout, PANELS } from '../dist/hud/hud.js';
+import { CLOCK_PLACE } from '../dist/hud/clock.js';
+import { PANELS } from '../dist/hud/player-panel.js';
+import { GAUGE_PLACES } from '../dist/hud/stamina-gauges.js';
 
 // Every place and dirty rectangle of the status panel, as authored before the layout was built from
 // the panel rules (tests/hud-layout.test.mjs pins the frames they draw). Places are a column and a
@@ -38,8 +40,17 @@ const ORIGINAL = {
 test('the panel rules reproduce every original HUD place and rectangle', () => {
   // The layout holds the labels' texts; the pin holds their glyph numbers.
   const layout = {
-    ...hudLayout,
-    labels: hudLayout.labels.map(({ at, text }) => ({ at, glyphs: fontTiles(text) })),
+    labels: [CLOCK_PLACE.label, GAUGE_PLACES.playerLabel].map(({ at, text }) => ({
+      at,
+      glyphs: fontTiles(text),
+    })),
+    timer: { at: CLOCK_PLACE.at, digits: CLOCK_PLACE.digits },
+    stamina: {
+      player: GAUGE_PLACES.player,
+      opponent: GAUGE_PLACES.opponent,
+      segments: GAUGE_PLACES.segments,
+    },
+    opponentLabel: GAUGE_PLACES.opponentLabel.at,
   };
 
   assert.deepEqual(JSON.parse(JSON.stringify({ hudLayout: layout, panels: PANELS })), ORIGINAL);

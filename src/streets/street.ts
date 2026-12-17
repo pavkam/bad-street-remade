@@ -1,4 +1,4 @@
-import { hudLayout } from '../hud/hud.js';
+import { CLOCK_DIGITS } from '../hud/layout.js';
 import type { EncounterScene, StreetSequence } from './encounter.js';
 import lengths from './compiled-street-lengths.js';
 
@@ -60,7 +60,7 @@ export interface StreetSpec {
 }
 
 /** The longest time limit the clock panel can show: all its digit cells at nine. */
-const LONGEST_TIME_LIMIT_SECONDS = 10 ** hudLayout.timer.digits - 1;
+const LONGEST_TIME_LIMIT_SECONDS = 10 ** CLOCK_DIGITS - 1;
 
 /**
  * A street: everything about a level in one value. Its picture, its parameters (time limit, enemy

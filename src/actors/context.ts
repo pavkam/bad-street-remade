@@ -7,7 +7,7 @@ import type { Geometry } from './geometry.js';
 import type { Slots } from './slots.js';
 import type { RandomInteger } from '../game.js';
 import type { HitResponse } from './hit-response.js';
-import type { GameHud } from '../hud/hud.js';
+import type { StaminaGauges } from '../hud/stamina-gauges.js';
 import type { GameInput } from '../keyboard.js';
 import type { DemoPlayer } from '../lobby/demo.js';
 import type { PlayerSession } from '../player-state.js';
@@ -73,7 +73,7 @@ export interface ActorContext {
   /** Who holds the buttons in the demo. */
   readonly demoPlayer: Pick<DemoPlayer, 'readButtons'>;
   /** The second player's slot, for the status panel an actor addresses. */
-  readonly hud: Pick<GameHud, 'opponent'>;
+  readonly hud: { readonly gauges: Pick<StaminaGauges, 'opponent'> };
   /** The shake of the next frame, which a blow asks for. */
   readonly response: HitResponse;
   /** The game's random source (injectable in tests). */

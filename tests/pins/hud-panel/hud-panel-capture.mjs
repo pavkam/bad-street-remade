@@ -1,6 +1,6 @@
 import { showStageCard } from '../../../dist/streets/stage-play.js';
 // Drives the status panel through its calls and records, after each, what it shows (its values,
-// GameHud) and the digest of its rows of the composed picture. Serves hud-panel-values.json and
+// the Hud's parts) and the digest of its rows of the composed picture. Serves hud-panel-values.json and
 // hud-panel-pictures.json; the stage label and the opponent panel serve hud-panel-labels.json and
 // hud-panel-opponent.json; the score screens (the high-score entry, the leader's line, a new game's
 // start) serve hud-panel-scores.json.
@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game.js';
 import { ActorKind } from '../../../dist/actors/kinds.js';
 import { standingOf } from '../../../dist/actors/actor-size.js';
-import { PANEL_ROWS } from '../../../dist/hud/hud.js';
+import { PANEL_ROWS } from '../../../dist/hud/layout.js';
 import { STAND_IN_ARTWORK, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import {
@@ -32,23 +32,26 @@ const MOST = 10;
 
 /** What the panel shows now, as plain values. */
 export function shownBy(hud) {
-  const shown = hud;
-
   return {
-    labelsBuilt: shown.labelsBuilt,
-    clock: shown.clockText(),
-    clockSeconds: shown.clockSeconds,
-    clockDark: shown.clockDark,
+    labelsBuilt: hud.clock.labelled,
+    clock: hud.clock.text(),
+    clockSeconds: hud.clock.seconds,
+    clockDark: hud.clock.dark,
     stageNumber:
-      shown.stageNumber === undefined
+      hud.stageNumber === undefined
         ? null
-        : { ...shown.stageNumber, player: ordinalOfTurn(shown.stageNumber.player) },
-    playerGauge: shown.playerGauge ?? null,
-    opponentGauge: shown.opponentGauge ?? null,
-    first: { ...shown.panels.first },
-    second: { ...shown.panels.second },
-    leaderName: shown.leaderName ?? null,
+        : { ...hud.stageNumber, player: ordinalOfTurn(hud.stageNumber.player) },
+    playerGauge: hud.gauges.player ?? null,
+    opponentGauge: hud.gauges.opponentGauge ?? null,
+    first: panelShown(hud.panels.first),
+    second: panelShown(hud.panels.second),
+    leaderName: hud.leader.shown ?? null,
   };
+}
+
+/** One player panel's values, in the order the recordings hold them. */
+function panelShown({ turnLabel, score, lives }) {
+  return { turnLabel, score, lives };
 }
 
 export function captureHudPanel() {
@@ -103,20 +106,20 @@ export function captureHudPanel() {
 
   for (const seconds of [0, 5, 99, 100, 7, 120, 7]) {
     session.clock.secondsRemaining = seconds;
-    hud.showClock();
+    hud.clock.show();
     note(`clock ${seconds}`);
   }
 
-  hud.resetClockFlash();
+  hud.clock.resetFlash();
   note('clock ink reset');
 
   for (const seconds of [30, 9, 9, 9]) {
     session.clock.secondsRemaining = seconds;
-    hud.showClock();
+    hud.clock.show();
 
     for (let update = 0; update < 14; update++) {
-      hud.blinkLowTimeWarning();
-      note(`warning ${seconds} update ${update}`, hud.warningCountdown);
+      hud.clock.blinkLowTimeWarning();
+      note(`warning ${seconds} update ${update}`, hud.clock.warningCountdown);
     }
   }
 
@@ -137,33 +140,36 @@ export function captureHudPanel() {
   for (const health of [10, 7, 0, 11, 255, 3]) {
     held = health <= MOST ? health : held;
     player.health = held;
-    hud.showPlayerStamina();
+    hud.gauges.showPlayer();
     note(`player stamina ${health}`);
   }
 
-  hud.clearOpponentStaminaPanel();
+  hud.gauges.clearOpponent();
   note('opponent cleared');
   const opponents = slots.items.filter(
     (entity) => entity.role !== undefined && entity !== slots.player,
   );
 
   for (const [index, entity] of opponents.slice(0, 2).entries()) {
-    hud.opponent = entity;
+    hud.gauges.opponent = entity;
     held = MOST;
 
     for (const health of [10, 6, 0, 12]) {
       held = health <= MOST ? health : held;
       entity.health = held;
-      hud.updateOpponentStaminaPanel();
-      note(`opponent ${index} stamina ${health}`, hud.opponent?.index ?? null);
+      hud.gauges.updateOpponent();
+      note(`opponent ${index} stamina ${health}`, hud.gauges.opponent?.index ?? null);
     }
   }
 
-  hud.opponent = undefined;
+  hud.gauges.opponent = undefined;
 
   for (let update = 0; update < 3; update++) {
-    hud.updateOpponentStaminaPanel();
-    note(`opponent search ${update}`, [hud.opponent?.index ?? null, hud.opponentCountdown]);
+    hud.gauges.updateOpponent();
+    note(`opponent search ${update}`, [
+      hud.gauges.opponent?.index ?? null,
+      hud.gauges.opponentCountdown,
+    ]);
   }
 
   for (const count of [1, 2]) {
@@ -251,14 +257,14 @@ export function captureOpponentPanel() {
           }
 
           setOpponentPanel(hud, { slot, previous, cleared: previous === 255, countdown });
-          hud.updateOpponentStaminaPanel();
+          hud.gauges.updateOpponent();
           rows.push([
             liveMask,
             slot,
             previous,
             countdown,
-            hud.opponent?.index ?? null,
-            hud.opponentCountdown,
+            hud.gauges.opponent?.index ?? null,
+            hud.gauges.opponentCountdown,
             shownBy(hud),
           ]);
         }
