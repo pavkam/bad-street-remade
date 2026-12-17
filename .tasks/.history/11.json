@@ -3906,5 +3906,125 @@
     "pane_name": "agent-bad-steet-audio",
     "parent": null,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-bad-steet-audio",
+    "at": "2026-12-17T20:27:18.568Z",
+    "block_id": "block:01a284af-571e-79b4-973a-0317013d607d",
+    "changes": {
+      "agent": [
+        null,
+        "agent-bad-steet-audio"
+      ],
+      "block_id": [
+        null,
+        "block:01a284af-571e-79b4-973a-0317013d607d"
+      ],
+      "description": [
+        null,
+        "The rest of the game is compared with its own baselines since 13462ef9; the sound is still compared with the DOS recordings (tests/audio-cues/), with its approved departures taken back by tests/adapters/recorded/recorded-sound.mjs. Record what the game's sounds ask the speaker for now (every sound, sounds cutting across each other, the theme), compare with that, and remove the recordings, the catalog and the adapter. Follows f56b29d2."
+      ],
+      "id": [
+        null,
+        498
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        234
+      ],
+      "parent": [
+        null,
+        234
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "backlog"
+      ],
+      "title": [
+        null,
+        "Give the sound its own baseline and drop the DOS recordings of it"
+      ]
+    },
+    "id": 2932,
+    "item": 498,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-bad-steet-audio",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-bad-steet-audio",
+    "at": "2026-12-17T20:27:18.569Z",
+    "block_id": "block:01a284af-571e-79b4-973a-0317013d607d",
+    "changes": {
+      "effective_status": [
+        "",
+        "backlog"
+      ]
+    },
+    "id": 2933,
+    "item": 498,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-bad-steet-audio",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-bad-steet-audio",
+    "at": "2026-12-17T20:27:18.569Z",
+    "block_id": "block:01a284af-571e-79b4-973a-0317013d607d",
+    "changes": {
+      "effective_status": [
+        "done",
+        "open"
+      ],
+      "satisfied": [
+        1,
+        0
+      ],
+      "total": [
+        4,
+        5
+      ]
+    },
+    "id": 2934,
+    "item": 234,
+    "kind": "lane",
+    "lane": 234,
+    "pane_name": "agent-bad-steet-audio",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-bad-steet-audio",
+    "at": "2026-12-17T20:27:18.569Z",
+    "block_id": "block:01a284af-571e-79b4-973a-0317013d607d",
+    "changes": {
+      "completed": [
+        4,
+        3
+      ]
+    },
+    "id": 2935,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "agent-bad-steet-audio",
+    "parent": null,
+    "project": 194
   }
 ]
