@@ -1,3 +1,4 @@
+import { Synthesizer } from '../../../dist/audio/synthesizer.js';
 import { Strength } from '../../../dist/sounds/game-sound.js';
 import { knockdown } from '../../../dist/sounds/knockdown.js';
 
@@ -13,7 +14,7 @@ const PAUSE_REGROWS_EVERY = 8;
 export function withRecordedSound(game) {
   const { audio } = game;
 
-  primeEffects(audio);
+  carryVoices(audio);
   muteBlows(audio);
   regrowPause(audio);
   keepEndedFanfare(game);
@@ -21,17 +22,45 @@ export function withRecordedSound(game) {
   return game;
 }
 
-/** The voices of the effects began as a knockdown leaves them: its last pitch, and the phase of its vibrato. */
-function primeEffects({ effects }) {
-  for (const [index, channel] of effects.entries()) {
-    channel.start(knockdown.voices[index]);
+/**
+ * A voice of the effects kept its pitch and its vibrato from one effect to the next, and the output what it was
+ * last asked for. A game began with the voices as a knockdown leaves them.
+ */
+function carryVoices(audio) {
+  const { mixer } = audio;
+  let effects = voicesAfter(knockdown);
 
-    while (channel.playing) {
-      channel.step();
-    }
+  Object.defineProperty(audio, 'mixer', { get: () => mixer, set() {} });
+  Object.defineProperty(audio, 'effects', {
+    get: () => effects,
+    set(next) {
+      for (const [index, channel] of next.entries()) {
+        const { pitch, note, octave, wave, instrument } = effects[index];
 
-    channel.quiet();
+        Object.assign(channel, { pitch, note, octave, wave });
+
+        if (instrument.vibrato) {
+          // Where a swing begins is the game's own; the original always began halfway up.
+          channel.instrument = { vibrato: { ...instrument.vibrato, begins: undefined } };
+        }
+      }
+
+      effects = next;
+    },
+  });
+}
+
+/** The voices of a sound that has been played to its end. */
+function voicesAfter(sound) {
+  const audio = new Synthesizer({ playTone() {}, playNoise() {}, silence() {} });
+
+  audio.playEffect(sound);
+
+  while (audio.playing === sound) {
+    audio.tick();
   }
+
+  return audio.effects;
 }
 
 /** The punch, the strike forward and the knockback were as weak as the theme, so they never cut in. */

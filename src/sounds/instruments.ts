@@ -14,7 +14,7 @@ export const highStrike = instrument({
 export const impactRise = instrument({
   transpose: 2,
   glide: 3,
-  vibrato: { depth: 160, halfCycleSteps: 2 },
+  vibrato: { depth: 160, halfCycleSteps: 2, begins: 'falling' },
 });
 export const impactTop = instrument({
   transpose: 2,
@@ -26,6 +26,6 @@ export const octaveWrap = instrument({ transpose: 7, glide: 21 });
 export const tiedSlide = instrument({
   transpose: 2,
   glide: 52,
-  vibrato: { depth: 255, halfCycleSteps: 2 },
+  vibrato: { depth: 255, halfCycleSteps: 2, begins: 'rising' },
 });
 export const wideVibrato = instrument({ vibrato: { depth: 79, halfCycleSteps: 4 } });

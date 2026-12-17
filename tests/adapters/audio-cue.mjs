@@ -47,7 +47,7 @@ export function startedCue(audio) {
 
 /** The voice the output played last, as the recordings number them: 0 or 2. */
 export function speakerVoice(audio) {
-  return audio.thirdHeardLast ? 2 : 0;
+  return audio.mixer.thirdHeardLast ? 2 : 0;
 }
 
 /** Plays one step, half a tick, without asking the output for anything. */
