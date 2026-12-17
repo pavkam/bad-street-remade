@@ -1,7 +1,7 @@
 import { ActorSize } from '../../actor-size.js';
 import { Interruption } from '../../slots.js';
 import type { ActorSequence } from '../../actor.js';
-import type { CombatantActor } from '../fighter.js';
+import type { Fighter } from '../fighter.js';
 import { sheet as playerSheet } from '../../player/poses.js';
 import { step } from '../../shared/frames.js';
 import { holdUntilLetGo } from './held-strike.js';
@@ -16,7 +16,7 @@ const SLAM_SHIFT = 21;
 const SLAM_CYCLES = 12;
 
 /** The lifted actor is thrown down: the slam costs it health and scores for the attacker. */
-function* slamDown(actor: CombatantActor): ActorSequence {
+function* slamDown(actor: Fighter): ActorSequence {
   actor.nudge(SLAM_SHIFT);
   yield actor.presentFrame(step('flinch', { shift: -31 }));
   actor.stopReaction('always');
@@ -32,7 +32,7 @@ function* slamDown(actor: CombatantActor): ActorSequence {
 }
 
 /** The victim is lifted and slammed; one that is too heavy breaks free instead. */
-export function* heldLiftReaction(actor: CombatantActor): ActorSequence {
+export function* heldLiftReaction(actor: Fighter): ActorSequence {
   actor.react('always', () => !actor.partnerCommandMatches(), {
     create: () => finishLiftReaction(actor),
   });
@@ -67,12 +67,12 @@ export function* heldLiftReaction(actor: CombatantActor): ActorSequence {
   yield* finishLiftReaction(actor);
 }
 
-export function* restoreLiftAsset(actor: CombatantActor): ActorSequence {
+export function* restoreLiftAsset(actor: Fighter): ActorSequence {
   actor.changeSize('previous');
   yield* finishLiftReaction(actor);
 }
 
-export function* finishLiftReaction(actor: CombatantActor): ActorSequence {
+export function* finishLiftReaction(actor: Fighter): ActorSequence {
   yield actor.presentFrame(step('walkSecond', { ground: true }));
   yield actor.refresh();
 }
@@ -83,7 +83,7 @@ const COMBO: BlowPrice = { stamina: 1, score: 25 };
 const COMBO_CYCLES = 4;
 const COMBO_SHIFT = 13;
 
-export function* heldComboReaction(actor: CombatantActor): ActorSequence {
+export function* heldComboReaction(actor: Fighter): ActorSequence {
   for (;;) {
     holdUntilLetGo(actor, () => finishComboReaction(actor));
     actor.face('attacker');
@@ -99,7 +99,7 @@ export function* heldComboReaction(actor: CombatantActor): ActorSequence {
   }
 }
 
-export function* finishComboReaction(actor: CombatantActor): ActorSequence {
+export function* finishComboReaction(actor: Fighter): ActorSequence {
   actor.setInterruption(Interruption.ByAnything);
   yield actor.refresh();
 }

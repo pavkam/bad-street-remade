@@ -2,9 +2,9 @@ import { ActorKind } from '../kinds.js';
 import { ActorSize } from '../actor-size.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import { ProjectileActor, STRAIGHT_THROW } from './projectile.js';
+import { Projectile, STRAIGHT_THROW } from './projectile.js';
 import type { ActionSelection } from '../action.js';
-import { companion } from '../enemy.js';
+import { companion } from '../declaration.js';
 
 const purseSheet = poseSheet(
   'granny-purse',
@@ -28,7 +28,7 @@ const purseSheet = poseSheet(
 );
 
 /** The purse a granny throws: it flies straight until it hits the player or leaves the screen. */
-class GrannyPurseActor extends ProjectileActor {
+class GrannyPurseActor extends Projectile {
   override initialBehavior(): ActionSelection {
     return this.flyFromStart(STRAIGHT_THROW);
   }
@@ -37,8 +37,7 @@ class GrannyPurseActor extends ProjectileActor {
 /** The purse the granny throws. */
 export const grannyPurse = companion({
   name: ActorKind.GrannyPurse,
-  size: ActorSize.Prop,
+  attributes: { size: ActorSize.Prop },
   poses: purseSheet,
-  health: 3,
   actor: () => GrannyPurseActor,
 });

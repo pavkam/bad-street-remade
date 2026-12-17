@@ -1,3 +1,4 @@
+import { type Attributes, DEFAULT_ATTRIBUTES } from './enemies/index.js';
 import type { ActorSize } from './actor-size.js';
 import { Facing } from './facing.js';
 import type { ActorContext, SharedValues } from './context.js';
@@ -48,6 +49,8 @@ export interface RoleDefinition {
   readonly size: ActorSize;
   /** The kind whose pose sheet this role shows (its own kind unless it wears another's pictures). */
   readonly sheet: ActorKind;
+  /** What its kind is like, the defaults filled in. */
+  readonly attributes: Attributes;
 }
 
 /** The actor class of every actor kind of `families`, by kind. */
@@ -90,7 +93,15 @@ export function rolesOf(
   return Object.fromEntries(
     families.flatMap(({ kinds }) =>
       Object.entries(kinds).map(
-        ([kind, { size, sheet }]) => [kind, { size, sheet: sheet ?? kind }] as const,
+        ([kind, { size, sheet, attributes }]) =>
+          [
+            kind,
+            {
+              size,
+              sheet: sheet ?? kind,
+              attributes: { ...DEFAULT_ATTRIBUTES, ...attributes, size },
+            },
+          ] as const,
       ),
     ),
   );

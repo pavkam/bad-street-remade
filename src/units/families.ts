@@ -1,3 +1,4 @@
+import type { Attributes } from './enemies/index.js';
 import type { ActorSize } from './actor-size.js';
 import { type ActorSheets, sheetsOf } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
@@ -26,6 +27,8 @@ import { speechBubble } from './props/speech-bubble.js';
 export type FamilyKind = {
   readonly actor: ActorClass;
   readonly size: ActorSize;
+  /** What differs from `DEFAULT_ATTRIBUTES`, besides the size. */
+  readonly attributes?: Partial<Attributes>;
 } & (
   | {
       /**

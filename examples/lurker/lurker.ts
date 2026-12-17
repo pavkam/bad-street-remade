@@ -6,9 +6,9 @@
 import { type ActionSelection, Impact, SpawnBehavior } from 'badstr/units/action.js';
 import type { ActorSequence, Starts } from 'badstr/units/actor.js';
 import { ActorSize } from 'badstr/units/actor-size.js';
-import { CombatantActor } from 'badstr/units/enemies/fighter.js';
-import { companion, enemy } from 'badstr/units/enemy.js';
-import { ProjectileActor } from 'badstr/units/projectiles/projectile.js';
+import { Fighter } from 'badstr/units/enemies/fighter.js';
+import { companion, enemy } from 'badstr/units/declaration.js';
+import { Projectile } from 'badstr/units/projectiles/projectile.js';
 import { step } from 'badstr/units/shared/frames.js';
 import type { GameSound } from 'badstr/sounds/game-sound.js';
 import { jump } from 'badstr/sounds/jump.js';
@@ -59,9 +59,8 @@ const PEBBLE_BODY = { near: 0, far: 20, floor: 0, ceiling: 36 };
 /** The pebble the Lurker throws: it flies at the player, or tumbles on the way. */
 const pebble = companion({
   name: 'pebble',
-  size: ActorSize.Prop,
+  attributes: { size: ActorSize.Prop, health: 1 },
   poses: { Flying: { anchor: 10, hurt: PEBBLE_BODY }, Tumbling: { anchor: 10, hurt: PEBBLE_BODY } },
-  health: 1,
   hits: { pebble: { impact: Impact.Combination, height: 20, near: 0, far: 20, damage: 1 } },
   actor: ({ poses, hits }) => {
     const moves = {
@@ -75,7 +74,7 @@ const pebble = companion({
       },
     };
 
-    return class PebbleActor extends ProjectileActor {
+    return class PebbleActor extends Projectile {
       protected override readonly starts: Starts = {
         [SpawnBehavior.Default]: () => this.flyUntilHit(moves.pebble),
         [TUMBLE]: () => this.flyUntilHit(moves.tumblingPebble),
@@ -106,7 +105,8 @@ export const lurker = enemy({
     head: 'Stagger',
     flinch: 'Flinch',
   },
-  enters: { right: { health: 3, timeoutFrames: 320 } },
+  attributes: { timeoutFrames: 320 },
+  enters: { right: {} },
   hits: { pounce: { impact: Impact.Knockdown, height: 40, near: 10, far: 60, damage: 2 } },
   companions: [pebble],
 
@@ -144,7 +144,7 @@ export const lurker = enemy({
       ],
     };
 
-    class LurkerActor extends CombatantActor {
+    class LurkerActor extends Fighter {
       private blowsTaken = 0;
 
       protected override readonly starts: Starts = {

@@ -2,7 +2,7 @@ import { ActorSize } from '../../actor-size.js';
 import { knockback } from '../../../sounds/knockback.js';
 import { lowHit } from '../../../sounds/low-hit.js';
 import type { ActorSequence } from '../../actor.js';
-import type { CombatantActor } from '../fighter.js';
+import type { Fighter } from '../fighter.js';
 import { sheet as playerSheet } from '../../player/poses.js';
 import { step } from '../../shared/frames.js';
 
@@ -26,7 +26,7 @@ const STOPPED_HIT: BlowPrice = { stamina: 2, score: 150 };
 const SMALL_HIT: BlowPrice = { stamina: 1, score: 25 };
 
 /** The actor loses the stamina of the blow, and whoever struck it scores. */
-export function payBlow(actor: CombatantActor, { stamina, score }: BlowPrice): void {
+export function payBlow(actor: Fighter, { stamina, score }: BlowPrice): void {
   actor.loseStamina(stamina);
   actor.award(score);
 }
@@ -40,7 +40,7 @@ const STOP_SHIFT = 7;
  * The shove along the ground that ends most hit reactions, ending on the recovery pose. The edge of the
  * street lets go of the view for all but the last step.
  */
-export function* skidAway(actor: CombatantActor): ActorSequence {
+export function* skidAway(actor: Fighter): ActorSequence {
   actor.keepInsideStreet();
   actor.game.response.releaseStreetEdge();
   actor.nudge(LAUNCH_SHIFT);
@@ -59,7 +59,7 @@ const BACK_SHIFT = -2;
 const AWAY_SHIFT = 6;
 
 /** Flies back, lands, slides while the attacker keeps hold, then gets up and hands back control. */
-export function* knockedBack(actor: CombatantActor): ActorSequence {
+export function* knockedBack(actor: Fighter): ActorSequence {
   actor.nudge(BACK_SHIFT);
   actor.alignPartnerAnchor(player.Crouch);
   yield actor.presentFrame(step('reel', { hold: 2, ground: true }));
@@ -75,12 +75,12 @@ export function* knockedBack(actor: CombatantActor): ActorSequence {
   yield actor.refresh();
 }
 
-export function* linkedKnockback(actor: CombatantActor): ActorSequence {
+export function* linkedKnockback(actor: Fighter): ActorSequence {
   actor.face('attacker');
   yield* knockedBack(actor);
 }
 
-export function* lowHitReaction(actor: CombatantActor): ActorSequence {
+export function* lowHitReaction(actor: Fighter): ActorSequence {
   actor.face('attacker');
   actor.sound(lowHit);
   yield actor.presentFrame(step('stance', { ground: true }));
@@ -90,7 +90,7 @@ export function* lowHitReaction(actor: CombatantActor): ActorSequence {
   yield actor.refresh();
 }
 
-export function* upperHitReaction(actor: CombatantActor): ActorSequence {
+export function* upperHitReaction(actor: Fighter): ActorSequence {
   actor.face('attacker');
   actor.alignPartnerAnchor(player.Crouch);
   yield actor.presentFrame(step('reel', { ground: true }));
@@ -102,7 +102,7 @@ export function* upperHitReaction(actor: CombatantActor): ActorSequence {
 /** How far a blow throws a victim off its feet. */
 const THROWN_BACK_SHIFT = -33;
 
-export function* airborneHitReaction(actor: CombatantActor): ActorSequence {
+export function* airborneHitReaction(actor: Fighter): ActorSequence {
   actor.changeSize({ size: ActorSize.Tall });
   actor.react('always', () => !actor.partnerCommandMatches(), {
     create: () => actor.restoreAssetAndRefresh(),
@@ -126,7 +126,7 @@ export function* airborneHitReaction(actor: CombatantActor): ActorSequence {
   yield actor.refresh();
 }
 
-export function* linkedHitReaction(actor: CombatantActor): ActorSequence {
+export function* linkedHitReaction(actor: Fighter): ActorSequence {
   actor.react('always', () => !actor.partnerCommandMatches(), {
     create: () => groundAndRefresh(actor),
   });
@@ -142,12 +142,12 @@ export function* linkedHitReaction(actor: CombatantActor): ActorSequence {
   yield actor.refresh();
 }
 
-export function* groundAndRefresh(actor: CombatantActor): ActorSequence {
+export function* groundAndRefresh(actor: Fighter): ActorSequence {
   yield actor.presentFrame(step('stance', { ground: true }));
   yield actor.refresh();
 }
 
-export function* forwardHitReaction(actor: CombatantActor): ActorSequence {
+export function* forwardHitReaction(actor: Fighter): ActorSequence {
   actor.face('attacker');
   actor.alignPartnerAnchor(player.Crouch);
   yield actor.presentFrame(step('reel', { ground: true }));
@@ -162,7 +162,7 @@ export function* forwardHitReaction(actor: CombatantActor): ActorSequence {
   yield actor.refresh();
 }
 
-export function* stoppedHitReaction(actor: CombatantActor): ActorSequence {
+export function* stoppedHitReaction(actor: Fighter): ActorSequence {
   actor.face('attacker');
   actor.alignPartnerAnchor(player.Crouch);
   yield actor.presentFrame(step('reel', { ground: true, stop: true }));
@@ -175,7 +175,7 @@ export function* stoppedHitReaction(actor: CombatantActor): ActorSequence {
   yield actor.refresh();
 }
 
-export function* smallHitReaction(actor: CombatantActor): ActorSequence {
+export function* smallHitReaction(actor: Fighter): ActorSequence {
   actor.face('attacker');
   payBlow(actor, SMALL_HIT);
   yield* skidAway(actor);

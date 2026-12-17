@@ -39,7 +39,7 @@ test('the documented hooks are the hooks of Actor', () => {
 });
 
 test('the four verb groups of the guide are the verbs of Actor', () => {
-  const groups = DOC.split('_Show and move_')[1].split('\n`CombatantActor` (')[0];
+  const groups = DOC.split('_Show and move_')[1].split('\n`Enemy` (')[0];
 
   for (const heading of [
     '_Act on others and on the world_',
@@ -55,19 +55,23 @@ test('the four verb groups of the guide are the verbs of Actor', () => {
   );
 });
 
-test('the guide lists what CombatantActor and EffectActor add', () => {
-  const paragraph = DOC.split('\n').find((line) => line.startsWith('`CombatantActor` ('));
+test('the guide lists what Enemy, Fighter and Projectile add', () => {
+  const paragraph = DOC.split('\n').find((line) => line.startsWith('`Enemy` ('));
 
   assert.ok(paragraph, 'the guide has the paragraph');
 
-  const [combatant, effect] = paragraph.split('`EffectActor` (');
+  const [enemy, rest] = paragraph.split('`Fighter` (');
+  const [fighter, projectile] = rest.split('`Projectile` (');
 
-  assert.deepEqual(
-    sorted(documentedNames(combatant)),
-    sorted(sourceMembers(read('../src/units/enemies/fighter.ts'))),
-  );
-  assert.deepEqual(
-    sorted(documentedNames(effect)),
-    sorted(sourceMembers(read('../src/units/effect.ts').split('export abstract class')[1])),
-  );
+  for (const [documented, path] of [
+    [enemy, '../src/units/enemies/enemy.ts'],
+    [fighter, '../src/units/enemies/fighter.ts'],
+    [projectile, '../src/units/projectiles/projectile.ts'],
+  ]) {
+    assert.deepEqual(
+      sorted(documentedNames(documented)),
+      sorted(sourceMembers(read(path).split('export abstract class')[1])),
+      path,
+    );
+  }
 });

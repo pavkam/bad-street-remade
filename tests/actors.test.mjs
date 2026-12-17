@@ -7,16 +7,12 @@ import { MotionFrames } from '../dist/units/facing.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { framesPresented, isRunning } from './adapters/engine-views.mjs';
 
-function fixture(behavior = SpawnBehavior.Default) {
+function fixture(behavior = SpawnBehavior.Default, preset = SpawnPreset.SpeechBubble) {
   const game = new Game({ randomInteger: () => 0 });
 
   game.spawner.clearSlots();
   game.slots.items[0].x = 500;
-  const result = game.spawner.spawn(
-    game.slots.at(1),
-    game.cast.spawns[SpawnPreset.SpeechBubble],
-    behavior,
-  );
+  const result = game.spawner.spawn(game.slots.at(1), game.cast.spawns[preset], behavior);
 
   assert.equal(result, 'spawned');
   game.slots.items[1].motion.framesLeft = MotionFrames.Continuous;
@@ -81,8 +77,8 @@ test('native actor instances are discarded when a slot is reused or the pool is 
   assert.equal(game.actors.get(1), undefined);
 });
 
-test('shared recovery starts a native sequence and session reset disposes it', () => {
-  const { game, services } = fixture();
+test('the ride-in starts a native sequence and session reset disposes it', () => {
+  const { game, services } = fixture(SpawnBehavior.Default, SpawnPreset.Motorcyclist);
 
   game.actionFrames.advanceAnimations(services);
   const actor = game.actors.get(1);

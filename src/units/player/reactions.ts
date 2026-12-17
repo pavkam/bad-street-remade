@@ -1,3 +1,4 @@
+import { requiredNamed } from '../../utils.js';
 import { knockdown } from '../../sounds/knockdown.js';
 import { spinningHit } from '../../sounds/spinning-hit.js';
 import { Interruption, type Slot } from '../slots.js';
@@ -170,13 +171,15 @@ function targetOf(slot: Slot): Slot {
   return slot.target;
 }
 
-/** A flag of the target's actor; a target whose place has been freed in the meantime has none. */
+/** A flag of the target's kind; a target whose place has been freed in the meantime has none. */
 function flagOf(
   target: Slot,
   player: PlayerActor,
   flag: 'tooHeavyToLift' | 'answersHoldWithBubble',
 ): boolean {
-  return target.role !== undefined && player.game.actors.of(target)[flag];
+  return (
+    target.role !== undefined && requiredNamed(player.game.roles, target.role).attributes[flag]
+  );
 }
 
 /** Whether the player's target is too heavy to lift (the kind's `tooHeavyToLift`). */

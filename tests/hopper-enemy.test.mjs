@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { Impact, SpawnBehavior } from '../dist/units/action.js';
-import { CombatantActor } from '../dist/units/enemies/fighter.js';
-import { ProjectileActor } from '../dist/units/projectiles/projectile.js';
+import { Fighter } from '../dist/units/enemies/fighter.js';
+import { Projectile } from '../dist/units/projectiles/projectile.js';
 import { Street } from '../dist/streets/street.js';
 import {
   actorPoses,
@@ -118,7 +118,7 @@ function makeHopper(pictures, artScale) {
     },
   };
 
-  class HopperActor extends CombatantActor {
+  class HopperActor extends Fighter {
     starts = { [SpawnBehavior.Default]: () => this.approach() };
 
     *approach() {
@@ -145,7 +145,7 @@ function makeHopper(pictures, artScale) {
     }
   }
 
-  class SparkActor extends ProjectileActor {
+  class SparkActor extends Projectile {
     starts = { [SpawnBehavior.Default]: () => this.flyUntilHit(moves.spark) };
   }
 

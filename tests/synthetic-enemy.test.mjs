@@ -6,7 +6,7 @@ import test from 'node:test';
 import { Impact, SpawnBehavior } from '../dist/units/action.js';
 import { interactionsOf, rolesOf } from '../dist/units/cast.js';
 import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
-import { CombatantActor } from '../dist/units/enemies/fighter.js';
+import { Fighter } from '../dist/units/enemies/fighter.js';
 import { startCast } from './adapters/play-stage.mjs';
 import { step } from '../dist/units/shared/frames.js';
 import { ActorKind } from '../dist/units/kinds.js';
@@ -23,7 +23,7 @@ const LUNGE = step(poses.WalkUpright, { hold: 2 });
 const RECOVER = step(poses.WalkStep, { hold: 2 });
 
 /** Walks left on the mafioso's poses until the player is in reach, then strikes once and stops. */
-class BrawlerActor extends CombatantActor {
+class BrawlerActor extends Fighter {
   starts = { [SpawnBehavior.Default]: () => this.approach() };
 
   *approach() {

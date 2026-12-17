@@ -892,3 +892,15 @@ Removed: `rendering/scene/edge-mask.ts` (`EdgeMaskTiles`, `artworkCellTile`) and
 Removed: `colours.stageGround` (11) with the colour parameter of `beginScreen`, and the copy of the title picture into the backdrop in `BadstrGame.run`. `StagePlay.setUpStageScene` began an empty screen in that colour and entered the street before any frame was drawn, so nothing was ever painted in it: built with 12 in its place the game presents the same 37,704 pictures over the 44 tapes and the same 88,261 over 119 journeys. The title's copy was overwritten by the first menu frame before a street could show it.
 
 Moved: `SceneRenderer`, `SceneFrames`, `composePicture` and `paintHud` (`rendering/scene/`) are the `Renderer` and its four layers; what the scene renderer held is now the layers' (`StreetScenery.entry`, `TextLayer.lines`, the sprites' origin correction) and `GameComponents.hudShown`. `tests/renderer-initial-state.test.mjs` went with the class whose starting fields it listed; its fixture was captured from our own earlier TypeScript, not from the original.
+
+## The speech bubble's death
+
+Removed: `SpeechBubbleActor.whenDead`, which rode in like the motorcyclist (`EffectActor.beginFixedRecovery`). The ride-in (`beginFixedRecovery`, `restartFacingRecovery`, `fallingRecovery` and their helpers) is now the motorcyclist's alone, in `src/units/enemies/motorcyclist.ts`, and `EffectActor` is gone. The bubble's poses stay as they are.
+
+Our code, writer trace (`rg "loseStamina|\.health" src`): a health is written by the spawn (3 for a bubble), by the clock's drain and the heart (the player's slot only) and by `loseStamina`, which an actor calls on itself: the player's moves, the fighters' reactions (`payBlow`) and the motorcyclist. The bubble answers no impact and no signal and calls none of them, so its health stays 3 and `deathResponse` never runs. It also says that nothing interrupts it in its first step.
+
+Original (tag `dos-verification-v1`): the trace of the health byte `75FD` under "The thrown objects' shared death, signal and timeout" above covers every writer. The 19 `subtractHealth` instructions are reachable only from sets 0, 1, 2, 5, 6, 7, 8, 12 and 14; the bubble's set is 13.
+
+With it went the only case of two actors that share where they ride in and the facing they saved: the motorcyclist takes both places, so no second one is ever alive beside him (`tests/effect-shared-values.test.mjs`). No fixture was edited.
+
+Restore with `git show <parent of the commit adding this entry>:src/units/props/speech-bubble.ts` (and `src/units/effect.ts`).

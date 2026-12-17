@@ -18,9 +18,7 @@ import type { InteractionDefinition, InteractionId } from './interactions.js';
 /**
  * What actors of one kind share, one value for all of them, as in the original (which held each
  * once): a second actor starting one changes what the first still reads. Two grannies roll against
- * the one chance; one gorilla's throw keeps every arm in the air swinging; two actors that reappear
- * after a wait share where they come back and the facing they saved (they can be alive together,
- * tests/effect-shared-values.test.mjs). The values keep what the last actor left in them, so a
+ * the one chance; one gorilla's throw keeps every arm in the air swinging. The values keep what the last actor left in them, so a
  * gorilla's flag or a granny's chance outlives the stage that set it.
  */
 export interface SharedValues {
@@ -28,9 +26,9 @@ export interface SharedValues {
   armsKeepSwinging: boolean;
   /** Every granny: the chance in percent that she throws her purse each time she looks; none until one sets it. */
   throwChancePercent: number;
-  /** The effect actors that reappear: the facing an actor had when it last saved its action, to notice when it turns. */
+  /** The motorcyclist: the facing he had when he last saved his action, to notice when he turns. */
   facingSnapshot: Facing;
-  /** The effect actors that reappear: where an actor reappears and the steps left before it does. */
+  /** The motorcyclist: where he rides in and the steps left before he does. */
   recovery: { x: number; ticksRemaining: number };
 }
 

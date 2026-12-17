@@ -2,9 +2,8 @@ import { type ActionSelection, ActorSignal, Impact } from '../action.js';
 import { ActorSize } from '../actor-size.js';
 import { Interruption } from '../slots.js';
 import { fuseImpact } from '../../sounds/fuse-impact.js';
-import type { ActorSequence } from '../actor.js';
-import { EffectActor } from '../effect.js';
-import { enemy } from '../enemy.js';
+import { Actor, type ActorSequence } from '../actor.js';
+import { enemy } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../entry.js';
 import { ActorKind } from '../kinds.js';
 import { hop, motionOptions, step } from '../shared/frames.js';
@@ -52,7 +51,7 @@ const BOUNCE = hop([16, 9, 4, 2, 1], 2).map((shift, index) =>
  * while it fuses it bounces away for points. Nothing lowers its health (docs/evidence/removed-actor-routines.md),
  * so it has no death or timeout of its own, and a bomb never receives a signal (it only sends one).
  */
-class BombActor extends EffectActor {
+class BombActor extends Actor {
   /** A bomb is only ever launched to fuse (the scalper's `SpawnBehavior.Bomb`), so it has one start. */
   override initialBehavior(): ActionSelection {
     return this.select(this.bombFuse.bind(this), 'spawn:Bomb');
@@ -70,7 +69,7 @@ class BombActor extends EffectActor {
   protected *bombFuse(): ActorSequence {
     this.setInterruption(Interruption.ByAnything);
     this.state.doubledLines = false;
-    this.leaveAtScreenEdge(() => this.removeParticle());
+    this.leaveAtScreenEdge();
     yield this.presentFrame(step(poses.FuseFirst, { shift: -21 }));
 
     const sputters = this.countedPasses(SPUTTERS);
@@ -97,7 +96,7 @@ class BombActor extends EffectActor {
     this.setInterruption(Interruption.ByNothing);
     this.copyPlayerMotionDirection();
     this.award(GRAB_SCORE);
-    this.leaveAtScreenEdge(() => this.removeParticle());
+    this.leaveAtScreenEdge();
 
     for (;;) {
       yield* this.presentFrames(BOUNCE);
@@ -115,8 +114,8 @@ class BombActor extends EffectActor {
 /** The bomb the scalper drops. */
 export const bomb = enemy({
   name: ActorKind.Bomb,
-  size: ActorSize.Prop,
+  attributes: { size: ActorSize.Prop },
   poses: sheet,
-  enters: { start: { health: 3, entry: ENTER_AT_OWNER } },
+  enters: { start: { entry: ENTER_AT_OWNER } },
   actor: () => BombActor,
 });

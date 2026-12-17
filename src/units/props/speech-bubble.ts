@@ -2,9 +2,8 @@ import { ActorSize } from '../actor-size.js';
 import { STREET_ROW } from '../landmarks.js';
 import { Interruption } from '../slots.js';
 import { SpawnBehavior } from '../action.js';
-import type { ActorFrame, ActorSequence, Starts } from '../actor.js';
-import { EffectActor } from '../effect.js';
-import { enemy } from '../enemy.js';
+import { Actor, type ActorFrame, type ActorSequence, type Starts } from '../actor.js';
+import { enemy } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../entry.js';
 import { ActorKind } from '../kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
@@ -36,8 +35,11 @@ const START_HEIGHT = 84;
 /** How far right of the player the exclamation appears, in world units. */
 const OFFSET_UNITS = 24;
 
-/** What an actor says: the bubble appears over the street, rises a little and is gone. */
-class SpeechBubbleActor extends EffectActor {
+/**
+ * What an actor says: the bubble appears over the street, rises a little and is gone. Nothing lowers
+ * its health (docs/evidence/removed-actor-routines.md), so it has no death of its own.
+ */
+class SpeechBubbleActor extends Actor {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.showBruteBubble(),
     [SpawnBehavior.NiceDogBubble]: () => this.showNiceDogBubble(),
@@ -46,10 +48,6 @@ class SpeechBubbleActor extends EffectActor {
       policy: { allowsLinkedFollowup: false },
     },
   };
-
-  protected override *whenDead(): ActorSequence {
-    yield* this.beginFixedRecovery();
-  }
 
   protected *showNiceDogBubble(): ActorSequence {
     yield* this.drift(step(poses.NiceDog, { hold: 2, shift: 1 }));
@@ -90,8 +88,8 @@ class SpeechBubbleActor extends EffectActor {
 /** The bubble the granny and the bulldog speak with. */
 export const speechBubble = enemy({
   name: ActorKind.SpeechBubble,
-  size: ActorSize.Bubble,
+  attributes: { size: ActorSize.Bubble, timeoutFrames: 48 },
   poses: sheet,
-  enters: { start: { health: 3, entry: ENTER_AT_OWNER, timeoutFrames: 48 } },
+  enters: { start: { entry: ENTER_AT_OWNER } },
   actor: () => SpeechBubbleActor,
 });

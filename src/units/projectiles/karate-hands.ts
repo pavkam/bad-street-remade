@@ -1,13 +1,13 @@
+import { Projectile } from './projectile.js';
 import { Impact, SpawnBehavior } from '../action.js';
 import { ActorKind } from '../kinds.js';
 import { ActorSize } from '../actor-size.js';
 import { type Pose, poseSheet } from '../shared/pose-sheet.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import { EffectActor } from '../effect.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { Interruption } from '../slots.js';
 import { step } from '../shared/frames.js';
-import { companion } from '../enemy.js';
+import { companion } from '../declaration.js';
 import { hit, InteractionId } from '../interactions.js';
 
 const handsSheet = poseSheet('karate-hands', {
@@ -24,7 +24,7 @@ const handsSheet = poseSheet('karate-hands', {
 });
 
 /** The blast of his hands: it strikes twice where it stands, and is gone when he does something else. */
-class KarateHandsActor extends EffectActor {
+class KarateHandsActor extends Projectile {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.firstLinkedImpact(),
     [SpawnBehavior.SecondaryImpact]: () => this.secondLinkedImpact(),
@@ -43,7 +43,7 @@ class KarateHandsActor extends EffectActor {
 
     this.setInterruption(Interruption.ByNothing);
     this.react('always', () => !this.partnerCommandMatches(), {
-      create: () => this.finishLinkedImpact(),
+      create: () => this.vanish(),
     });
     yield this.presentFrame(step(pose));
     this.strike(hands);
@@ -51,18 +51,13 @@ class KarateHandsActor extends EffectActor {
     this.strike(hands);
     yield this.remove();
   }
-
-  protected *finishLinkedImpact(): ActorSequence {
-    yield this.remove();
-  }
 }
 
 /** The blasts the karate guy fires from his hands. */
 export const karateHands = companion({
   name: ActorKind.KarateHands,
-  size: ActorSize.Prop,
+  attributes: { size: ActorSize.Prop },
   poses: handsSheet,
-  health: 3,
   hits: {
     [InteractionId.DiagonalBlast]: hit(Impact.Combination, {
       height: 32,

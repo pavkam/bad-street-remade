@@ -1,28 +1,21 @@
+import { Enemy } from './enemy.js';
 import { standardExit, timedRemoval } from './walks.js';
-import { heldStrike } from '../../sounds/held-strike.js';
 import { transformedHitReaction } from './reactions/transform.js';
 import { heldComboReaction, heldLiftReaction } from './reactions/lift.js';
 import { heldStrikeReaction } from './reactions/held-strike.js';
 import { airborneHitReaction, forwardHitReaction, linkedHitReaction, linkedKnockback, lowHitReaction, smallHitReaction, stoppedHitReaction, upperHitReaction } from './reactions/knockback.js';
-import type { ShiftedFrame } from '../shared/frames.js';
-import { PAGE_WIDTH, wrapPage, wrapStep } from '../world.js';
-import { type ActionPolicy, type ActionSelection, Impact, isLinkedAttackInProgress, sameIdentity } from '../action.js';
+import { type ActionPolicy, type ActionSelection, Impact, isLinkedAttackInProgress } from '../action.js';
 import { type HoldState, Interruption, partnerOf } from '../slots.js';
-import type { Pose } from '../shared/pose-sheet.js';
 import { BoundaryMode, Facing } from '../facing.js';
-import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../landmarks.js';
-import { Actor, type ActorInteraction, type ActorSequence, type BehaviorFactory, isDepleted } from '../actor.js';
+import type { ActorSequence, BehaviorFactory } from '../actor.js';
 
-/** World units added to a stage's enemy reach to decide whether the player is within marginal reach. */
-const REACH_MARGIN_UNITS = 16;
-
-/** Shared behavior for this actor family. */
-export abstract class CombatantActor extends Actor {
-  /** The blows an enemy of the family is not moved by: the switch below leaves them unanswered. */
-  protected readonly unanswered: readonly Impact[] = [];
-
+/**
+ * An enemy that fights: it walks, strikes, and answers every blow of the player with a reaction of
+ * `reactions/`. The scalper and the motorcyclist are enemies that do not (they extend `Enemy`).
+ */
+export abstract class Fighter extends Enemy {
   override impactResponse(impact: Impact): ActionSelection | undefined {
-    if (this.unanswered.includes(impact)) {
+    if (this.attributes.unanswered.includes(impact)) {
       return undefined;
     }
 
@@ -90,19 +83,9 @@ export abstract class CombatantActor extends Actor {
     yield* timedRemoval(this);
   }
 
-  /** Shows each step's pose after its shift, striking with `hit` after every pose when given. */
-  *playSteps(steps: readonly ShiftedFrame[], hit?: ActorInteraction): ActorSequence {
-    for (const step of steps) {
-      if (step.shiftBefore !== undefined) {
-        this.nudge(step.shiftBefore);
-      }
-
-      yield this.presentFrame(step.frame);
-
-      if (hit !== undefined) {
-        this.strike(hit);
-      }
-    }
+  /** Whether a lift or a transformation is shaken off (`Attributes.tooHeavyToLift`). */
+  get tooHeavyToLift(): boolean {
+    return this.attributes.tooHeavyToLift;
   }
 
   roamAndReturn(): void {
@@ -111,76 +94,6 @@ export abstract class CombatantActor extends Actor {
 
   keepInsideStreet(): void {
     this.state.boundaryMode = BoundaryMode.KeptInside;
-  }
-
-  /** Whether the actor's stamina has run out (see isDepleted). */
-  isStaminaDepleted(): boolean {
-    return isDepleted(this.state.health);
-  }
-
-  /** Ends the sound of a held strike, which plays on until the hold is over. */
-  endHeldStrikeSound(): void {
-    this.game.audio.stopEffect(heldStrike);
-  }
-
-  /** Whether the player is closer than the stage's reach plus a margin. */
-  isPlayerWithinMarginalReach(): boolean {
-    const { enemyReach } = this.game.play.street;
-    const threshold = enemyReach + REACH_MARGIN_UNITS;
-
-    return this.horizontalPlayerDistance() < threshold;
-  }
-
-  /**
-   * Whether the actor has cleared its side limit. The world is two pages: on the left page (x
-   * below 256) the actor must be left of the street's left edge; on the right page it must be more
-   * than `SECOND_PAGE_ENTRY_LIMIT_UNITS` past the page start. Both tests are in world units of the
-   * page (x within its page).
-   */
-  isBeyondEntryLimit(): boolean {
-    // An actor on the second page is measured from the page's start, not from the world's.
-    const pageX = wrapPage(this.state.x);
-
-    if (this.state.x >= PAGE_WIDTH) {
-      return SECOND_PAGE_ENTRY_LIMIT_UNITS < pageX;
-    }
-
-    // On the first page the actor has cleared its side once it is left of the street's left edge.
-    return pageX < STREET_LEFT_EDGE;
-  }
-
-  /** Lines the partner's anchor up with `pose`'s: the held and pushed victims use the player's. */
-  alignPartnerAnchor(pose: Pose): void {
-    if (this.state.blow.anchorShift === undefined) {
-      return;
-    }
-
-    const partner = partnerOf(this.state);
-    // A byte, see `Blow.strikerAnchorX`.
-    const ownX = wrapPage(this.state.x);
-    const correction =
-      partner.seen.facing === Facing.Right
-        ? this.state.blow.strikerAnchorX +
-          this.state.blow.anchorShift -
-          this.game.geometry.measureNearAnchor(this.state, pose) -
-          ownX
-        : this.state.blow.strikerAnchorX +
-          this.notePartnerWidth(partner) -
-          this.state.blow.anchorShift -
-          this.game.geometry.measureFarAnchor(this.state, pose) -
-          ownX;
-
-    // A byte, see `Blow.strikerAnchorX`: a correction past 127 turns into a step the other way.
-    this.state.horizontalDelta = wrapStep(this.state.horizontalDelta + correction);
-  }
-
-  /** Whether the player is closer than the stage's reach (`enemyReach`, world units). */
-  isPlayerWithinStageReach(): boolean {
-    return this.horizontalPlayerDistance() < this.game.play.street.enemyReach;
-  }
-
-  commandUnchanged(): boolean {
-    return sameIdentity(this.readSelection().identity, this.control.lastSelection?.identity);
   }
 
   partnerActionActive(): boolean {

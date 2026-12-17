@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkFamilies } from '../dist/units/family-checks.js';
 import { FAMILIES } from '../dist/units/families.js';
-import { CombatantActor } from '../dist/units/enemies/fighter.js';
-import { enemy } from '../dist/units/enemy.js';
+import { Fighter } from '../dist/units/enemies/fighter.js';
+import { enemy } from '../dist/units/declaration.js';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';
 
 // A fighter answers blows with the shared reactions, which show parts of its own sheet: a sheet that
@@ -14,7 +14,7 @@ test('a fighter without the poses of the shared reactions is refused when the ga
     name: 'stomper',
     poses: { Stand: {}, Walk: {}, Stomp: {}, Hurt: {}, Down: {} },
     enters: { right: { health: 2 } },
-    actor: () => class extends CombatantActor {},
+    actor: () => class extends Fighter {},
   });
 
   assert.throws(

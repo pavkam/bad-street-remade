@@ -5,8 +5,8 @@ import { Interruption } from '../slots.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { fourFrameExit } from './walks.js';
-import { CombatantActor } from './fighter.js';
-import { enemy } from '../enemy.js';
+import { Fighter } from './fighter.js';
+import { enemy } from '../declaration.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
@@ -50,13 +50,10 @@ const THROW_AT_ONCE_PERCENT = 90;
 const THROW_FRAMES = 7;
 
 /** Dribbles up to the player, throws the ball and turns away. */
-class BasketBallerActor extends CombatantActor {
+class BasketBallerActor extends Fighter {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.patrol(),
   };
-
-  /** Not held by a linked strike. */
-  protected override readonly unanswered = [Impact.Linked];
 
   override signalResponse(signal: ActorSignal): ActionSelection | undefined {
     switch (signal) {
@@ -140,9 +137,10 @@ class BasketBallerActor extends CombatantActor {
 /** The basket baller comes in from the right edge, dribbling. */
 export const basketBaller = enemy({
   name: ActorKind.BasketBaller,
-  size: ActorSize.Tall,
+  // A linked strike does not hold him.
+  attributes: { size: ActorSize.Tall, health: 6, unanswered: [Impact.Linked] },
   poses: sheet,
-  enters: { right: { health: 6 } },
+  enters: { right: {} },
   companions: [
     basketball,
   ],
