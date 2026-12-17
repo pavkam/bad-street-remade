@@ -1,4 +1,11 @@
-import { hasActed, heldWidth, PLAYER_SLOT, type Slot, type Slots } from '../playfield/slots.js';
+import {
+  hasActed,
+  heldWidth,
+  PLAYER_SLOT,
+  type Slot,
+  SLOT_COUNT,
+  type Slots,
+} from '../playfield/slots.js';
 import { ActorSize, isSize } from '../playfield/actor-size.js';
 import { Facing } from '../playfield/motion-rules.js';
 import { INITIAL_POSE } from '../actors/player/poses.js';
@@ -22,10 +29,10 @@ const PLAYER_POSE_ORIGIN_CORRECTION = 8;
 
 /** The correction before the player's first change of pose. */
 const FIRST_POSE_ORIGIN_CORRECTION = 6;
-/** The slot where launched things go; it is drawn last and so on top. */
-const LAUNCHED_SLOT = 4;
+/** The slot where launched things go, the highest; it is drawn last and so on top. */
+const LAUNCHED_SLOT = SLOT_COUNT - 1;
 
-/** Slot slots in the order their sprites are drawn: the others from the highest down, then the launched. */
+/** Slots in the order their sprites are drawn: the others from the highest down, then the launched. */
 const SPRITE_DRAW_ORDER: readonly number[] = [
   ...Array.from({ length: LAUNCHED_SLOT }, (_, below) => LAUNCHED_SLOT - 1 - below),
   LAUNCHED_SLOT,
