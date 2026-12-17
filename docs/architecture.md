@@ -20,8 +20,9 @@ index.html
 src/
   ├── *.ts        the game (game.ts: one Game that owns its parts and runs the loop), the page that
   │               hosts it (page.ts), parameters, utils.ts (small generic helpers)
-  ├── keyboard.ts the keyboard and the held buttons
-  ├── testing.ts  the host a test gives a game: a scripted clock, a recording speaker and presenter
+  ├── keyboard/   the buttons and what the game reads of a keyboard (index.ts), the browser's keyboard
+  ├── testing.ts  the host a test gives a game: a scripted clock, a keyboard, a recording speaker and
+  │               presenter
   ├── session/    one playthrough: its players, turn, lives, score and clock; knows nothing of the game
   ├── lobby/      the opening, title menu, demo, high scores
   ├── streets/    what a street is, its encounter, the loop that plays it, and the ten streets

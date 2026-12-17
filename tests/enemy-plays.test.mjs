@@ -7,7 +7,7 @@ import { ActorSignal } from '../dist/combat/signal.js';
 import { Impact } from '../dist/combat/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { ActorKind } from '../dist/units/kinds.js';
-import { ButtonSet } from '../dist/units/controls.js';
+import { holdButtons, maskOf } from './adapters/buttons.mjs';
 
 // What the lifecycles and the recordings do not reach of an enemy, played frame by frame: the rider thrown off
 // his motorcycle, the scalper's rounds, pauses, encounters and drops, the
@@ -110,7 +110,7 @@ const PINS = {
 /** Every way to hold the buttons that asks for a move. */
 const HELD = ['up', 'down', 'left', 'right', 'up right', 'up left']
   .flatMap((directions) => [directions, `${directions} attack`])
-  .map((names) => ButtonSet.of(...names.split(' ')));
+  .map((names) => maskOf(names.split(' ')));
 /** The frame at which a scene of the player's moves lets go of the buttons. */
 const LET_GO_AT = 50;
 
@@ -130,7 +130,7 @@ const PLAYS = {
               });
 
               return play(stage, 70, (frame) => {
-                stage.game.input.heldButtons = frame < LET_GO_AT ? held : ButtonSet.none;
+                holdButtons(stage.game, frame < LET_GO_AT ? held : 0);
               });
             }),
           );

@@ -9,7 +9,7 @@ import type { Geometry } from './geometry.js';
 import type { Slots } from '../streets/playfield/slots.js';
 import type { RandomInteger } from '../utils.js';
 import type { StreetShake } from '../streets/shake.js';
-import type { Controls } from './controls.js';
+import type { Button } from '../keyboard/index.js';
 import type { Street } from '../streets/street.js';
 import type { ActorRoster } from '../streets/playfield/roster.js';
 import type { PurseBonus } from './enemies/granny.js';
@@ -49,6 +49,17 @@ export interface ActorPlay {
   readonly street: Street;
   /** Adds points to the player's score; whether that earned a life. */
   award(points: number): boolean;
+}
+
+/** Where the player's actor reads the buttons held: the keyboard, or the demo's player. */
+export interface Controls {
+  /** The buttons held for this update. */
+  readButtons(): ReadonlySet<Button>;
+  /**
+   * Whether a person holds them: keys held against each other keep the player's last move, and an attack
+   * turned away from the player's facing is mirrored. The demo's buttons are used as they are.
+   */
+  readonly heldByPlayer: boolean;
 }
 
 /**

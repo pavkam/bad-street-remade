@@ -430,6 +430,8 @@ function scripted() {
 
   const names = {
     'full name': ['KeyA', 'KeyB', 'KeyC', 'Enter'],
+    // Enter ends the name as a key; the number pad's 5 only as fire, which leaves the table too.
+    'ended by fire': ['KeyA', 'Numpad5'],
     'more than full': ['KeyA', 'KeyB', 'KeyC', 'KeyD', 'KeyE', 'Enter'],
     erase: ['KeyA', 'Backspace', 'KeyD', 'KeyB', 'Backspace', 'Backspace', 'KeyZ', 'Enter'],
     'erase on empty': ['Backspace', 'Backspace', 'KeyA', 'Enter'],
@@ -1060,6 +1062,7 @@ async function loadBuild(root) {
     completion,
     probe,
     recordedMenu,
+    keyboard,
   ] = await Promise.all([
     // The loop moved into the page's module on 2026-12-17.
     load('dist/game.js').then((game) =>
@@ -1077,6 +1080,8 @@ async function loadBuild(root) {
     load('tests/adapters/session-probe.mjs'),
     // The journeys press the original's menu keys; a build from before 2026-12-16 still has that menu.
     load('tests/adapters/recorded/recorded-menu.mjs').catch(() => undefined),
+    // The host brings the keyboard since 2026-12-17; before, a game had its own.
+    load('dist/keyboard/browser-keyboard.js').catch(() => undefined),
   ]);
 
   return {
@@ -1085,6 +1090,7 @@ async function loadBuild(root) {
       gameModule.Game
         ? new gameModule.Game({ artwork }, environment)
         : new gameModule.BadstrGame(artwork, environment),
+    newKeyboard: () => keyboard && new keyboard.BrowserKeyboard(),
     palette: palette.colours,
     // Both builds draw the original streets, so a repainted background is not a difference of play.
     artwork: {
@@ -1157,6 +1163,7 @@ async function play(build, journey, keep) {
       },
     },
     speaker: { playTone() {}, playNoise() {}, silence() {} },
+    keyboard: build.newKeyboard(),
     async waitMilliseconds() {},
     async yieldInput() {
       tick++;

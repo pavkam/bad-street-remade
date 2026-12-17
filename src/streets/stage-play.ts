@@ -5,7 +5,7 @@ import { ActorKind } from '../units/kinds.js';
 import { knockdown } from '../sounds/knockdown.js';
 import { line, numberText, type ScreenLine } from '../rendering/font.js';
 import { STAGE_NUMBER_CELLS } from '../hud/player-panel.js';
-import { LEAVE_KEY } from '../keyboard.js';
+import { LEAVE_KEY } from '../parameters.js';
 
 /** The "STAGE n" message stays up this long. */
 export const START_MESSAGE_FRAMES = 25;

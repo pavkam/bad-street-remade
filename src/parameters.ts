@@ -81,6 +81,13 @@ const parameters = {
   },
 };
 
+/**
+ * The key that gets a player out of what is on the screen: it leaves a stage for the menu, ends a
+ * wait (a stage card, the time bonus, the high-score table) and ends the typing of a name. No screen
+ * names it.
+ */
+export const LEAVE_KEY = '1';
+
 type ReadonlyParameters<T> = {
   readonly [Key in keyof T]: T[Key] extends readonly number[]
     ? readonly number[]

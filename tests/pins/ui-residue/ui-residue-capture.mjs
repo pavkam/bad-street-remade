@@ -80,19 +80,19 @@ function controls() {
   const rows = [];
 
   for (let device = 0; device < 2; device++) {
-    setRecordedDevice(game.input, deviceNamed(device));
+    setRecordedDevice(game, deviceNamed(device));
 
     for (let read = 0; read < 600; read++) {
       const raw = random(256);
       const source = activeLowSource(() => raw);
-      const reading = pollControls(game.input, source);
+      const reading = pollControls(game, source);
 
       rows.push([
         device,
         raw,
         reading,
-        playerControlsOf(game.input).map(({ fire, controls }) => [fire, controls]),
-        game.input.controls.attack,
+        playerControlsOf(game).map(({ fire, controls }) => [fire, controls]),
+        game.readFire(),
         source.activeLow(),
       ]);
     }

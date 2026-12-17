@@ -1,11 +1,32 @@
-import { ButtonSet } from '../controls.js';
+import type { Button } from '../../keyboard/index.js';
 import { Facing } from '../facing.js';
 import { type ActionIdentity, type ActionSelection, sameIdentity, SpawnBehavior } from '../action.js';
 import { ActorSignal } from '../../combat/signal.js';
 import { Impact } from '../../combat/impact.js';
 import { Actor, type ActorSequence } from '../actor.js';
-import { combinationStrike, extendedStrike, forwardStrike, forwardThrow, heldLinkedStrike, jumpKick, liftStrike, raisedStrike, repeatedStrike, risingStrike, turningStrike } from './attacks.js';
-import { heldCrouch, idle, runningJump, standingJump, walkWhileHeld } from './movement.js';
+import {
+  combinationStrike,
+  extendedStrike,
+  forwardStrike,
+  forwardThrow,
+  heldLinkedStrike,
+  jumpKick,
+  liftStrike,
+  raisedStrike,
+  repeatedStrike,
+  risingStrike,
+  sweep,
+  turningStrike,
+} from './attacks.js';
+import {
+  heldCrouch,
+  idle,
+  mirrored,
+  opposing,
+  runningJump,
+  standingJump,
+  walkWhileHeld,
+} from './movement.js';
 import {
   deathAnimation,
   heavyKnockdown,
@@ -58,7 +79,7 @@ export class PlayerActor extends Actor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.inputSelection(ButtonSet.none);
+        return this.inputSelection(new Set());
       default:
         return this.unknownStart(mode);
     }
@@ -143,20 +164,20 @@ export class PlayerActor extends Actor {
     return this.select(this.restoreAssetAndRefresh.bind(this), identity);
   }
 
-  private inputSelection(buttons: ButtonSet): ActionSelection {
+  private inputSelection(buttons: ReadonlySet<Button>): ActionSelection {
     const identity = { kind: 'input', buttons } as const;
     const move = (method: () => ActorSequence): ActionSelection =>
       this.select(method, identity, {
-        allowsLinkedFollowup: !buttons.onlyDown,
+        allowsLinkedFollowup: !(buttons.size === 1 && buttons.has('down')),
       });
     const directions = {
-      up: buttons.up,
-      down: buttons.down,
-      left: buttons.left,
-      right: buttons.right,
+      up: buttons.has('up'),
+      down: buttons.has('down'),
+      left: buttons.has('left'),
+      right: buttons.has('right'),
     };
 
-    if (buttons.attack) {
+    if (buttons.has('attack')) {
       return this.attackSelection(directions, identity, move);
     }
 
@@ -231,15 +252,15 @@ export class PlayerActor extends Actor {
 
   override readSelection(): ActionSelection {
     const { controls } = this.game;
-    let buttons = controls.readButtons();
+    const buttons = controls.readButtons();
 
     if (controls.heldByPlayer) {
-      if (buttons.opposing) {
+      if (opposing(buttons)) {
         return this.control.lastSelection ?? this.defaultSelection;
       }
 
-      if (buttons.attack && this.state.facing !== Facing.Right && buttons.horizontal) {
-        buttons = buttons.mirrored();
+      if (buttons.has('attack') && this.state.facing !== Facing.Right) {
+        return this.inputSelection(mirrored(buttons));
       }
     }
 

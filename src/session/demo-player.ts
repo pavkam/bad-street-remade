@@ -1,4 +1,4 @@
-import { type ButtonName, ButtonSet } from '../units/controls.js';
+import type { Button } from '../keyboard/index.js';
 import { type RandomInteger, requiredAt } from '../utils.js';
 
 /**
@@ -20,7 +20,7 @@ const GESTURE_VALUES = {
 
 /** What the demo player does: the buttons it holds for a number of player-action polls. */
 interface Gesture {
-  readonly buttons: ButtonSet;
+  readonly buttons: ReadonlySet<Button>;
   readonly polls: number;
 }
 
@@ -34,7 +34,7 @@ interface WeightedGesture extends Gesture {
  * updates between those polls. `weight` is how many of the equally likely draws pick it.
  */
 const hold = (
-  buttons: ButtonSet,
+  buttons: ReadonlySet<Button>,
   { polls, weight = 1 }: { polls: number; weight?: number },
 ): WeightedGesture => ({
   buttons,
@@ -42,10 +42,12 @@ const hold = (
   weight,
 });
 /** Presses the buttons for a single poll. */
-const tap = (buttons: ButtonSet, { weight = 1 }: { weight?: number } = {}): WeightedGesture =>
-  hold(buttons, { polls: 1, weight });
+const tap = (
+  buttons: ReadonlySet<Button>,
+  { weight = 1 }: { weight?: number } = {},
+): WeightedGesture => hold(buttons, { polls: 1, weight });
 
-const buttons = (...held: ButtonName[]): ButtonSet => ButtonSet.of(...held);
+const buttons = (...held: Button[]): ReadonlySet<Button> => new Set(held);
 const walkRight = hold(buttons('right'), GESTURE_VALUES.walkRight);
 const walkLeft = hold(buttons('left'), GESTURE_VALUES.walkLeft);
 const jump = tap(buttons('up'), GESTURE_VALUES.jump);
@@ -85,12 +87,12 @@ export function drawGesture(randomInteger: (count: number) => number): Gesture {
 export class DemoPlayer {
   /** Polls left of the current gesture; at zero the next gesture is drawn first, then counted. */
   private pollsLeft = 0;
-  private held = ButtonSet.none;
+  private held: ReadonlySet<Button> = new Set();
 
   constructor(private readonly randomInteger: RandomInteger) {}
 
   /** The buttons held at this poll. */
-  readButtons(): ButtonSet {
+  readButtons(): ReadonlySet<Button> {
     if (this.pollsLeft === 0) {
       const gesture = drawGesture(this.randomInteger);
 

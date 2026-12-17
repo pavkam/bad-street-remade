@@ -1,4 +1,4 @@
-import { type ActionSelection, sameIdentity } from './action.js';
+import { type ActionIdentity, type ActionSelection, sameIdentity } from './action.js';
 import { type Actor, type ActorServices, type ActorUpdate, isDepleted } from './actor.js';
 import { BoundaryMode, Facing, headingOf } from './facing.js';
 import { HoldState } from '../combat/hold.js';
@@ -115,17 +115,24 @@ export function beginAction(
   return actor.advance(services);
 }
 
+/** The way the held directions turn the player, if any; an attack turns nobody. */
+function heldFacing(identity: ActionIdentity): Facing | undefined {
+  if (identity.kind !== 'input' || identity.buttons.has('attack')) {
+    return undefined;
+  }
+
+  if (identity.buttons.has('left')) {
+    return Facing.Left;
+  }
+
+  return identity.buttons.has('right') ? Facing.Right : undefined;
+}
+
 export function refreshAction(actor: Actor, services: ActorServices): ActorUpdate {
   const selection = actor.readSelection();
-  const input = selection.identity;
 
   actor.control.lastSelection = selection;
-  const facing =
-    input.kind === 'input' && !input.buttons.attack && input.buttons.horizontal
-      ? input.buttons.left
-        ? Facing.Left
-        : Facing.Right
-      : selection.facingOnRefresh;
+  const facing = heldFacing(selection.identity) ?? selection.facingOnRefresh;
 
   if (facing !== undefined && facing !== actor.state.facing) {
     actor.state.facing = facing;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../dist/game.js';
+import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { STAND_IN_ARTWORK } from './adapters/stand-in-artwork.mjs';
 
 /** A game on a clock the test moves: `frames(n)` gives the tick each of the next frames was shown on. */
@@ -20,6 +21,7 @@ function pacedGame(startTick = 0) {
     {
       clock,
       randomInteger: () => 0,
+      keyboard: new BrowserKeyboard(),
       speaker: { playTone() {}, playNoise() {}, silence() {} },
       async waitMilliseconds() {},
       async yieldInput() {},

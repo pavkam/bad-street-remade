@@ -3,7 +3,7 @@
 import type { ActorFamily } from './units/families.js';
 import { BrowserOutput } from './audio/browser-output.js';
 import { Game, type GameEnvironment, GameExit } from './game.js';
-import { NAMED_KEYS } from './keyboard.js';
+import { BrowserKeyboard } from './keyboard/browser-keyboard.js';
 import { GameParameters } from './parameters.js';
 import { BUNDLED_ARTWORK, type GameArtwork } from './rendering/artwork.js';
 import type { Bitmap } from './rendering/drawing.js';
@@ -26,11 +26,12 @@ interface BrowserGameElements {
 export class BrowserGame implements GameEnvironment, GameClock {
   readonly clock = this;
   readonly speaker = new BrowserOutput();
+  /** The keyboard of the game being played: each game starts with one that holds no keys. */
+  keyboard = new BrowserKeyboard();
   /** The streets and families to play; a page of its own sets them in a subclass, the original's when absent. */
   readonly streets?: readonly Street[];
   readonly families?: readonly ActorFamily[] | undefined;
   private readonly listeners = new AbortController();
-  private readonly heldKeys = new Set<string>();
   private readonly canvas: CanvasPresenter;
   private phase: BrowserPhase = 'loading';
   private artwork: GameArtwork | undefined;
@@ -92,6 +93,7 @@ export class BrowserGame implements GameEnvironment, GameClock {
       }
 
       this.startedAt = performance.now();
+      this.keyboard = new BrowserKeyboard();
       const game = new Game({ artwork: this.artwork }, this);
 
       this.game = game;
@@ -168,32 +170,19 @@ export class BrowserGame implements GameEnvironment, GameClock {
     }
 
     // With Ctrl or Cmd a key is the browser's: reload, copy, a new tab.
-    if (ctrlKey || metaKey || !isGameKey(code, key)) {
-      return;
+    if (!ctrlKey && !metaKey && this.keyboard.press(code, key)) {
+      event.preventDefault();
     }
-
-    event.preventDefault();
-    this.heldKeys.add(code);
-    this.game.keyboard.press(code, typedCharacter(key));
   };
 
   private readonly keyUp = (event: KeyboardEvent): void => {
-    const { code } = event;
-
-    if (!this.game || !this.heldKeys.delete(code)) {
-      return;
+    if (this.keyboard.release(event.code)) {
+      event.preventDefault();
     }
-
-    event.preventDefault();
-    this.game.keyboard.release(code);
   };
 
   private readonly releaseKeys = (): void => {
-    for (const key of this.heldKeys) {
-      this.game?.keyboard.release(key);
-    }
-
-    this.heldKeys.clear();
+    this.keyboard.releaseAll();
   };
 
   private async stopSession(): Promise<void> {
@@ -218,20 +207,6 @@ export class BrowserGame implements GameEnvironment, GameClock {
     this.listeners.abort();
     await this.stopSession();
   }
-}
-
-/** Whether the game takes a key: one of its named keys, or one that types a character (not on the number pad). */
-function isGameKey(code: string, key: string): boolean {
-  return NAMED_KEYS.has(code) || (key.length === 1 && !code.startsWith('Numpad'));
-}
-
-/** The character a key types into the game, if any: text, Enter and Backspace. */
-function typedCharacter(key: string): string | undefined {
-  if (key.length === 1) {
-    return key;
-  }
-
-  return { Enter: '\r', Backspace: '\b' }[key];
 }
 
 function requiredElement<T extends Element>(selector: string, elementType: new () => T): T {

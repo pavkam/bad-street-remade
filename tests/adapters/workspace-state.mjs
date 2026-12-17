@@ -47,12 +47,6 @@ function flatten(value, path, out, depth) {
     return;
   }
 
-  if (typeof value.attack === 'boolean' && typeof value.with === 'function') {
-    out[path] = maskOf(value);
-
-    return;
-  }
-
   for (const [key, inner] of Object.entries(value)) {
     if (!SKIPPED.has(key)) {
       flatten(inner, `${path}.${key}`, out, depth + 1);
@@ -63,12 +57,15 @@ function flatten(value, path, out, depth) {
 export function workspaceStateOf(game) {
   const out = {};
 
-  flatten(game.input, 'input', out, 0);
-  out['input.inputDevice'] = recordedDevice(game.input);
+  // The fixtures kept the buttons held and the ones the last poll found; the game only reads the first.
+  out['input.heldButtons'] = maskOf(game.keyboard.heldButtons());
+  out['input.controls'] = maskOf(game.keyboard.heldButtons());
+  out['input.inputDevice'] = recordedDevice(game);
   // The demo's player is its own object now; the fixtures kept its gesture with the input.
   const { pollsLeft: demoPollsRemaining, held: heldDemoButtons } = game.demoPlayer;
 
-  flatten({ demoPollsRemaining, heldDemoButtons }, 'input', out, 0);
+  flatten({ demoPollsRemaining }, 'input', out, 0);
+  out['input.heldDemoButtons'] = maskOf(heldDemoButtons);
   // The values that actors of one kind share were recorded under the name of the kind they belong to.
   const { shared } = game.cast;
 
