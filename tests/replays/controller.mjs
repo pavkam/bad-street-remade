@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
-import { BadstrGame } from '../../dist/controller.js';
+import { BadstrGame } from '../../dist/game/controller.js';
 import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
 import { withFrozenStageCard } from '../adapters/recorded/frozen-stage-card.mjs';
 

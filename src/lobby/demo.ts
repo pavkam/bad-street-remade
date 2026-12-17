@@ -1,8 +1,8 @@
-import { type ButtonName, ButtonSet } from '../input.js';
-import { requiredAt } from '../required.js';
-import type { BadstrGame, FlowStep } from '../controller.js';
-import type { RandomInteger } from '../components.js';
-import { GameParameters } from '../parameters.js';
+import { type ButtonName, ButtonSet } from '../input/input.js';
+import { requiredAt } from '../game/required.js';
+import type { BadstrGame, FlowStep } from '../game/controller.js';
+import type { RandomInteger } from '../game/components.js';
+import { GameParameters } from '../game/parameters.js';
 
 /** What the demo player does: the buttons it holds for a number of player-action polls. */
 interface Gesture {

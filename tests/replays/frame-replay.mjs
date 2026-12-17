@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { ORIGINAL_ARTWORK } from '../adapters/original-artwork.mjs';
-import { BadstrGame } from '../../dist/controller.js';
+import { BadstrGame } from '../../dist/game/controller.js';
 import { gameKey } from './frame-keys.mjs';
 import { replayClock } from './clock.mjs';
 import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';

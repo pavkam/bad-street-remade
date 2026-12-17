@@ -938,14 +938,19 @@ function randomJourney(index) {
 }
 
 async function loadBuild(root) {
-  // A build from before 2026-12-17 keeps the game's modules under dist/game/.
+  // Builds differ in where the game's modules sit (dist/game/, or dist/ between two changes of
+  // 2026-12-17): a module that is not where this build asks is looked for in the other place.
   const load = (path) =>
     import(pathToFileURL(resolve(root, path)).href).catch((error) => {
-      if (!path.startsWith('dist/') || !existsSync(resolve(root, 'dist/game'))) {
+      const other = path.startsWith('dist/game/')
+        ? path.replace('dist/game/', 'dist/')
+        : path.replace('dist/', 'dist/game/');
+
+      if (!path.startsWith('dist/') || !existsSync(resolve(root, other))) {
         throw error;
       }
 
-      return import(pathToFileURL(resolve(root, path.replace('dist/', 'dist/game/'))).href);
+      return import(pathToFileURL(resolve(root, other)).href);
     });
   const [
     { BadstrGame },
@@ -956,7 +961,7 @@ async function loadBuild(root) {
     probe,
     recordedMenu,
   ] = await Promise.all([
-    load('dist/controller.js'),
+    load('dist/game/controller.js'),
     // A build whose pictures hold colours has no palette.
     load('dist/rendering/compiled-palette.js').catch(() => ({ default: { colours: [] } })),
     load('dist/resources.js'),

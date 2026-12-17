@@ -1,6 +1,6 @@
 import { GameParameters } from './parameters.js';
-import { StageClock } from './streets/stage-clock.js';
-import { type Street, streetById } from './streets/street.js';
+import { StageClock } from '../streets/stage-clock.js';
+import { type Street, streetById } from '../streets/street.js';
 import type { Score } from './score.js';
 
 /** The two players. Each has a panel at their side of the screen. */

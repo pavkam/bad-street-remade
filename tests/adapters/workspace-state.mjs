@@ -2,7 +2,7 @@
 // buttons, the demo's moves, the player's jump momentum, the opponent panel, the camera's place and
 // request, the renderer's colours and hit response, the stage's gate, and the actors alive.
 import './recorded/prop-doubled-lines.mjs';
-import { GameParameters } from '../../dist/parameters.js';
+import { GameParameters } from '../../dist/game/parameters.js';
 import { maskOf } from './buttons.mjs';
 import { lastHeightPhase } from './recorded/last-height-phase.mjs';
 import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';

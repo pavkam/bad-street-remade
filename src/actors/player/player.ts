@@ -1,4 +1,4 @@
-import { ButtonSet } from '../../input.js';
+import { ButtonSet } from '../../input/input.js';
 import { Facing } from '../facing.js';
 import {
   type ActionIdentity,
@@ -35,7 +35,7 @@ import { enemy } from '../enemy.js';
 import { enterFacingRightAt } from '../entry.js';
 import { hit, InteractionId } from '../interactions.js';
 import { ActorKind } from '../kinds.js';
-import { GameParameters } from '../../parameters.js';
+import { GameParameters } from '../../game/parameters.js';
 import { ActorSize } from '../actor-size.js';
 import { PLAYER_START_X } from '../landmarks.js';
 import type { StrikeFamily } from '../../streets/street.js';

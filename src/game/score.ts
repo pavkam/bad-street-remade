@@ -1,5 +1,5 @@
 import { GameParameters } from './parameters.js';
-import type { ScorePlayer } from './audio/score-player.js';
+import type { ScorePlayer } from '../audio/score-player.js';
 import type { PlayerSession } from './players.js';
 
 /**

@@ -1,4 +1,4 @@
-import { requiredNamed } from '../required.js';
+import { requiredNamed } from '../game/required.js';
 import { ActorSize, isSize } from './actor-size.js';
 import type { RoomRequest } from '../streets/street-room.js';
 import type { InteractionId } from './interactions.js';
@@ -13,7 +13,7 @@ import {
   wrapStep,
 } from '../streets/coordinates.js';
 import { ActionLock, heldWidth, HoldState, Interruption, partnerOf, type Slot } from './slots.js';
-import { ButtonSet } from '../input.js';
+import { ButtonSet } from '../input/input.js';
 import {
   ActorDirection,
   BoundaryMode,
@@ -23,7 +23,7 @@ import {
   MotionFrames,
   oppositeFacing,
 } from './facing.js';
-import { type ScriptSequence, ScriptSignal } from '../scripting.js';
+import { type ScriptSequence, ScriptSignal } from '../game/scripting.js';
 import { ActorKind } from './kinds.js';
 import {
   type ActionIdentity,

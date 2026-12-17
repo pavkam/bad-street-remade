@@ -1,5 +1,5 @@
-import { GameParameters } from '../parameters.js';
-import { LEAVE_KEY } from '../input.js';
+import { GameParameters } from '../game/parameters.js';
+import { LEAVE_KEY } from '../input/input.js';
 import {
   isTypedNameCharacter,
   line,
@@ -7,9 +7,9 @@ import {
   TEXT_GRID,
   textWidth,
 } from '../rendering/font.js';
-import { type Score, SCORE_PLACES } from '../score.js';
-import { requiredAt } from '../required.js';
-import type { BadstrGame, FlowStep } from '../controller.js';
+import { type Score, SCORE_PLACES } from '../game/score.js';
+import { requiredAt } from '../game/required.js';
+import type { BadstrGame, FlowStep } from '../game/controller.js';
 
 /** The key that erases the last typed character. */
 const ERASE_KEY = '\b';

@@ -30,7 +30,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     }
   }
 
-  const random = readFileSync('src/components.ts', 'utf8');
+  const random = readFileSync('src/game/components.ts', 'utf8');
 
   assert.match(random, /Math\.random\(\)/);
   assert.doesNotMatch(random, /seed|LFSR|feedback/i);
@@ -44,7 +44,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     relative('.', resolve('dist', source)).replaceAll('\\', '/'),
   );
 
-  assert.ok(inputs.includes('src/controller.ts'));
+  assert.ok(inputs.includes('src/game/controller.ts'));
   assert.ok(inputs.includes('src/game.ts'));
   assert.ok(inputs.includes('src/resources.ts'));
   assert.ok(inputs.includes('src/rendering/panorama.ts'));
@@ -73,7 +73,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     stages,
     /StageStep|legacy|stageScriptCursor|savedReturn|progressSnapshot|Bytecode/,
   );
-  assert.ok(inputs.includes('src/scripting.ts'));
+  assert.ok(inputs.includes('src/game/scripting.ts'));
   assert.ok(inputs.includes('src/actors/player/player.ts'));
 
   for (const name of [
@@ -116,7 +116,7 @@ test('production functions and browser dependencies contain no CPU execution sca
   }
 
   assert.doesNotMatch(
-    readFileSync('src/scripting.ts', 'utf8'),
+    readFileSync('src/game/scripting.ts', 'utf8'),
     /ScriptResponse|ScriptDecision|currentStep/,
   );
   assert.doesNotMatch(

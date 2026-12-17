@@ -1,9 +1,9 @@
-import { GameParameters } from '../parameters.js';
+import { GameParameters } from '../game/parameters.js';
 import { ActorSize } from './actor-size.js';
 import { STREET_ROW } from './landmarks.js';
 import { Interruption } from './slots.js';
 import { SoundCueId } from '../audio/sound-cues.js';
-import type { ScriptSequence } from '../scripting.js';
+import type { ScriptSequence } from '../game/scripting.js';
 import { type ActionSelection, Impact } from './action.js';
 import type { ActorSequence } from './actor.js';
 import { EffectActor } from './effect.js';

@@ -5,7 +5,7 @@
 import { SpawnBehavior } from './actors/action.js';
 import type { EnemyCast } from './actors/entry.js';
 import type { EncounterScene } from './streets/encounter.js';
-import type { ScriptSequence } from './scripting.js';
+import type { ScriptSequence } from './game/scripting.js';
 
 export { street } from './streets/street.js';
 export type { Street, Checkpoint, StreetStrikes } from './streets/street.js';

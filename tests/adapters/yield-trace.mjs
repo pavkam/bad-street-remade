@@ -26,7 +26,7 @@ import { STRIDE } from '../../dist/actors/combat/locomotion.js';
 import * as attackMoves from '../../dist/actors/player/attacks.js';
 import * as movementMoves from '../../dist/actors/player/movement.js';
 import * as reactionMoves from '../../dist/actors/player/reactions.js';
-import { GameComponents } from '../../dist/components.js';
+import { GameComponents } from '../../dist/game/components.js';
 import { Interruption } from '../../dist/actors/slots.js';
 
 const RECORDED_SLOTS = {

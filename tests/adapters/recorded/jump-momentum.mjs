@@ -4,8 +4,8 @@
 // go on decaying it, and zeroes it where the original's stage start did, for the recordings.
 import { PlayerActor } from '../../../dist/actors/player/player.js';
 import { ActorRoster, ActorScheduler } from '../../../dist/actors/roster.js';
-import { GameParameters } from '../../../dist/parameters.js';
-import { GameComponents } from '../../../dist/components.js';
+import { GameParameters } from '../../../dist/game/parameters.js';
+import { GameComponents } from '../../../dist/game/components.js';
 
 const rosters = new WeakMap();
 

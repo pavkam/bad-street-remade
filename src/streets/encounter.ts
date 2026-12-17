@@ -1,14 +1,14 @@
-import { requiredNamed } from '../required.js';
+import { requiredNamed } from '../game/required.js';
 import { ActorSize, isSize } from '../actors/actor-size.js';
 import type { ActorSpawner } from '../actors/spawner.js';
 import { ActorKind } from '../actors/kinds.js';
 import type { Slots } from '../actors/slots.js';
-import type { PlayerSession } from '../players.js';
+import type { PlayerSession } from '../game/players.js';
 import type { StreetCamera } from './street-camera.js';
 import type { Cast } from '../actors/cast.js';
 import { type ActorSpawn, castEntry, type EnemyCast, type EntrySide } from '../actors/entry.js';
 import { SpawnBehavior } from '../actors/action.js';
-import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
+import { Script, type ScriptSequence, ScriptSignal } from '../game/scripting.js';
 import lengths from './compiled-street-lengths.js';
 import type { ScrollGate, Street } from './street.js';
 

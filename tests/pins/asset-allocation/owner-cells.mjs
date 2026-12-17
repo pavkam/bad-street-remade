@@ -5,7 +5,7 @@
 // written where the game once wrote them (a spawn, a change of size, a leave, a reset) and read where it
 // once read them (the update before a picture), and lets a pin write an owner of its own.
 import { ActorSpawner } from '../../../dist/actors/spawner.js';
-import { GameComponents } from '../../../dist/components.js';
+import { GameComponents } from '../../../dist/game/components.js';
 import { SlotMotion } from '../../../dist/actors/motion.js';
 import { SIZE_MEASURES } from '../../../dist/actors/actor-size.js';
 

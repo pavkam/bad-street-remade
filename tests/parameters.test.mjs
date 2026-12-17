@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameParameters } from '../dist/parameters.js';
+import { GameParameters } from '../dist/game/parameters.js';
 
 // The tunables as the game had them before they were gathered in one place.
 test('the game parameters keep their original values', () => {
