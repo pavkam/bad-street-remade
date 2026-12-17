@@ -3,7 +3,6 @@ import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { variantNumber } from './adapters/recorded/recorded-variants.mjs';
 import { transformedHitReaction } from '../dist/units/enemies/reactions/transform.js';
-import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { HoldState } from '../dist/combat/hold.js';
 
 // A struck enemy takes the narrow artwork, then the wide fight cloud one, and goes back to the artwork it
@@ -14,7 +13,7 @@ import { HoldState } from '../dist/combat/hold.js';
 const ARTWORKS_AFTER_EACH_UPDATE = [4, 4, 4, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2];
 
 function mafioso() {
-  const { game } = actorFixture(SpawnPreset.MafiosoFromRight);
+  const { game } = actorFixture('mafioso-from-right');
   const actor = game.units.create(1);
 
   const attacker = game.slots.player;
