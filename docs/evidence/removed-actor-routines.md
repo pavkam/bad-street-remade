@@ -892,3 +892,15 @@ Removed: `rendering/scene/edge-mask.ts` (`EdgeMaskTiles`, `artworkCellTile`) and
 Removed: `colours.stageGround` (11) with the colour parameter of `beginScreen`, and the copy of the title picture into the backdrop in `BadstrGame.run`. `StagePlay.setUpStageScene` began an empty screen in that colour and entered the street before any frame was drawn, so nothing was ever painted in it: built with 12 in its place the game presents the same 37,704 pictures over the 44 tapes and the same 88,261 over 119 journeys. The title's copy was overwritten by the first menu frame before a street could show it.
 
 Moved: `SceneRenderer`, `SceneFrames`, `composePicture` and `paintHud` (`rendering/scene/`) are the `Renderer` and its four layers; what the scene renderer held is now the layers' (`StreetScenery.entry`, `TextLayer.lines`, the sprites' origin correction) and `GameComponents.hudShown`. `tests/renderer-initial-state.test.mjs` went with the class whose starting fields it listed; its fixture was captured from our own earlier TypeScript, not from the original.
+
+## The buttons as the last poll found them (`GameInput.controls`)
+
+Removed: `src/keyboard.ts` (`GameInput`, `GameKeyboard`) and `src/actors/controls.ts` (`ButtonSet`). `GameInput` held the buttons twice: `heldButtons`, which the keys changed at once, and `controls`, the copy its `poll` took. The keyboard (`src/keyboard/`) now holds the buttons once, as a `Set<Button>`, and gives a copy to whoever asks. Commit: the one that carries this entry.
+
+Writer trace (ours, at 0480d51c): only `GameInput.poll` wrote `controls`. Its callers were `Game.readFire` and the actors' `controls.readButtons`, and both used the value it returned. `pollKey` did not write it.
+
+Reader trace: one place read the copy itself, `HighScoreScreen.showTable`, which left the table at once when a score had ranked and `controls.attack` was set. No actor moves on that screen, so its last poll is a `readFire` there. `run` waits until `readFire` finds attack released before the name is asked for, and `takeName` ends at the first `readFire` that finds it held. The copy therefore held attack exactly when fire ended the name. That is now the rule: `takeName` says whether fire ended it, and `run` then leaves the table too. Enter ends the name as a typed key before the game looks at it as fire, so the table stays up for at least a frame.
+
+Tests: `tests/high-score-exit.test.mjs` holds both endings, and the journey `name entry: ended by fire` of `tools/gates/compare-journeys.mjs` presents the same pictures as the build before. The capture of `tests/pins/hud-panel/` had scripted `readFire` beside a real `GameInput` that no key reached, a state no game has. It now ends a ranked name with Enter; its fixture is unchanged.
+
+Restore with `git show 0480d51c:src/keyboard.ts` and `git show 0480d51c:src/actors/controls.ts`.
