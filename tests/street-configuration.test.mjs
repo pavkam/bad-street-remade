@@ -87,7 +87,7 @@ test('a street refuses a time limit the clock cannot count or the panel cannot s
 
 /** The clock as a stage starts it: the active player's street and restart point. */
 function startClock(session) {
-  session.clock.start(session.street, session.active.checkpoint);
+  session.startClock(session.street, session.active.checkpoint);
 }
 
 test('a street of 95 seconds counts, takes its restart penalty and pays its bonus from whole seconds', () => {
@@ -106,12 +106,12 @@ test('a street of 95 seconds counts, takes its restart penalty and pays its bonu
     Object.assign(game.session.active, { streetId: first.id, checkpoint });
     startClock(game.session);
 
-    assert.equal(game.session.clock.secondsRemaining, seconds);
+    assert.equal(game.session.secondsRemaining, seconds);
 
     const plain = new Game();
 
     plain.session.awardTimeBonus(seconds);
-    game.session.awardTimeBonus(game.session.clock.secondsRemaining);
+    game.session.awardTimeBonus(game.session.secondsRemaining);
 
     assert.notDeepEqual(scoreOf(game.session.active), scoreOf(new Game().session.active));
     assert.deepEqual(scoreOf(game.session.active), scoreOf(plain.session.active), String(seconds));
@@ -137,7 +137,7 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
 
       startClock(game.session);
 
-      assert.equal(game.session.clock.secondsRemaining, seconds - penalty);
+      assert.equal(game.session.secondsRemaining, seconds - penalty);
       game.session.advanceStageState();
       assert.equal(game.session.active.streetId, successors[variant]);
       assert.equal(game.session.active.stageNumber, 10);
@@ -151,7 +151,7 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
 
     if (variant === 6) {
       startClock(game.session);
-      assert.equal(game.session.clock.secondsRemaining, seconds - 40);
+      assert.equal(game.session.secondsRemaining, seconds - 40);
     } else {
       assert.throws(() => startClock(game.session), RangeError);
     }

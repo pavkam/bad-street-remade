@@ -103,7 +103,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     [[0, 1, 0], 10],
     [[0, 0, 9], 9],
   ]) {
-    session.clock.secondsRemaining = seconds;
+    session.secondsRemaining = seconds;
     hud.clock.show();
     hud.clock.blinkLowTimeWarning();
     await sample(`clock ${digits.join('')}`);

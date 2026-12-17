@@ -34,8 +34,7 @@ export function withSceneryDraws(components) {
   streetRun.enterStreet = (scenery) => {
     const column = enterStreet(scenery);
 
-    // Streets 6 to 10 show the dusk repaint of the picture whose draws the original recorded.
-    const rows = STREET_CUES[scenery.panorama.replace(/^dusk-/, '')];
+    const rows = STREET_CUES[scenery.panorama];
 
     // A new picture draws only the base group; a shipped one must have its row.
     cues = rows === undefined ? NO_CUES : rows[components.session.active.checkpoint];

@@ -1,7 +1,6 @@
 import { GameParameters } from './parameters.js';
 import { FIRST_STREET, type PlayerName, PlayerState } from './player-state.js';
 import type { ScorePlayer } from './audio/score-player.js';
-import { StageClock } from './streets/stage-clock.js';
 import { type Street, streetById } from './streets/street.js';
 
 /** The seconds left are credited in this many rounds of ones, tens and hundreds. */
@@ -18,6 +17,8 @@ const EXTRA_LIFE_POINTS = 5000;
  * `furthestVariant` at the tag `dos-verification-v1` (`controller.ts` sets 3, `GameSession` raises it below 8).
  */
 const REMEMBERED_STREETS = { offeredAtStart: 3, trackedBelow: 8 } as const;
+/** Frames in one second on the stage clock; a real second is 18 (`GameParameters.clock`). */
+const FRAMES_PER_CLOCK_SECOND = 17;
 /** The stage counter shows two digits, so it wraps back to zero after 99. */
 const STAGE_NUMBER_LIMIT = 100;
 
@@ -68,8 +69,10 @@ export abstract class GameSession {
 
   /** Whose turn it is: nobody's before the first game, and it stays where the last game left it. */
   turn: PlayerName | undefined;
-  /** The stage clock; the HUD draws it. */
-  readonly clock: StageClock;
+  /** The stage clock's whole seconds left; the HUD shows them as three decimal digits. */
+  secondsRemaining: number;
+  /** Frames left until the clock shows the next second; reloaded when it reaches zero. */
+  private framesToNextSecond: number;
   furthestStreetId: number;
 
   /**
@@ -82,7 +85,8 @@ export abstract class GameSession {
   ) {
     this.players = previous?.players ?? [new PlayerState(), new PlayerState()];
     this.turn = previous?.turn;
-    this.clock = previous?.clock ?? new StageClock();
+    this.secondsRemaining = previous?.secondsRemaining ?? 0;
+    this.framesToNextSecond = previous?.framesToNextSecond ?? 0;
     this.furthestStreetId = previous?.furthestStreetId ?? 0;
   }
 
@@ -112,7 +116,44 @@ export abstract class GameSession {
     }
 
     this.turn = 'first';
-    this.clock.secondsRemaining = 0;
+    this.secondsRemaining = 0;
+  }
+
+  /** A stage starts: the clock holds the street's time limit less its restart point's penalty. */
+  startClock(street: Street, checkpoint: number): void {
+    const restartPoint = street.restartAt(checkpoint);
+
+    if (restartPoint === undefined) {
+      throw new RangeError(
+        `Street ${String(street.id)} has no restart point ${String(checkpoint)}`,
+      );
+    }
+
+    // `street()` refuses a street whose penalties leave nothing of its limit.
+    this.secondsRemaining = street.timeLimitSeconds - restartPoint.timePenaltySeconds;
+  }
+
+  /** A frame passes: the countdown to the next second runs down, to zero and no further. */
+  passClockFrame(): void {
+    this.framesToNextSecond = Math.max(0, this.framesToNextSecond - 1);
+  }
+
+  /**
+   * One frame of the stage. When a second is up the clock runs down; once the time has run out each
+   * further second costs the player one point of health, until none is left.
+   */
+  updateClock(player: { health: number }): void {
+    if (this.framesToNextSecond !== 0) {
+      return;
+    }
+
+    this.framesToNextSecond = FRAMES_PER_CLOCK_SECOND;
+
+    if (this.secondsRemaining !== 0) {
+      this.secondsRemaining--;
+    } else if (player.health > 0) {
+      player.health--;
+    }
   }
 
   /** The turn goes to the other player if there is one with a life left; whether it did. */

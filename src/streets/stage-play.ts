@@ -102,7 +102,7 @@ export class StagePlay {
       this.game.hud.clock.hold();
       const { session } = this.game;
 
-      session.clock.start(session.street, session.active.checkpoint);
+      session.startClock(session.street, session.active.checkpoint);
       this.game.hud.clock.resetFlash();
       this.game.hud.clock.show();
     }
@@ -312,7 +312,7 @@ export class StagePlay {
 
     // The demo has no clock and no stamina bars.
     if (!session.isDemo) {
-      session.clock.update(slots.player);
+      session.updateClock(slots.player);
       hud.clock.show();
     }
 
@@ -344,13 +344,13 @@ export class StagePlay {
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
     this.game.screenText.show(stageComplete, SCREEN_COLOURS.text);
 
-    if (this.game.session.clock.secondsRemaining !== 0) {
+    if (this.game.session.secondsRemaining !== 0) {
       this.game.screenText.show(timeBonus(this.game.hud.clock.text()), SCREEN_COLOURS.text);
     }
 
     // The bar is drawn when the lives change, as in the original. In play it already shows them; the
     // recordings that set the lives by hand show the old bar through the count.
-    if (this.game.session.awardTimeBonus(this.game.session.clock.secondsRemaining)) {
+    if (this.game.session.awardTimeBonus(this.game.session.secondsRemaining)) {
       this.game.hud.showActivePlayerLives();
     }
 

@@ -17,7 +17,7 @@ import { StaminaGauges } from './stamina-gauges.js';
 interface HudContext {
   readonly session: Pick<
     GameSession,
-    'isDemo' | 'active' | 'alternate' | 'turn' | 'isTwoPlayerGame' | 'clock'
+    'isDemo' | 'active' | 'alternate' | 'turn' | 'isTwoPlayerGame' | 'secondsRemaining'
   >;
   readonly slots: Pick<Slots, 'at' | 'player' | 'enemies'>;
   readonly highScores: Pick<HighScoreTable, 'leader'>;
