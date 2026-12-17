@@ -82,7 +82,7 @@ for (const level of [1, 6]) {
         const sample = cameraSample(game);
 
         seen.push(sample[0]);
-        assert.equal(game.camera.viewportLeftUnits, (sample[0] - 40) * 8);
+        assert.equal(game.camera.view.left, (sample[0] - 40) * 8);
         writeSample(hash, sample);
       }
 
