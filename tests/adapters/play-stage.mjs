@@ -6,6 +6,7 @@
 //
 //   const stage = startCast({ families, cast: [{ preset: CHARGER_PRESET, x: 300 }] });
 //   stage.update(80);                                     // plays 80 updates
+import { useMode } from './session-probe.mjs';
 import { Game } from '../../dist/game.js';
 import { SLOT_COUNT } from '../../dist/actors/slots.js';
 import { SpawnPreset } from './recorded/kind-numbers.mjs';
@@ -97,7 +98,7 @@ class PlayedStage {
 function newGame({ streets, families, random }) {
   const game = new Game({ randomInteger: random ?? (() => 0), streets, families });
 
-  game.useMode({ kind: 'players', count: 1 });
+  useMode(game, 1);
   game.session.turn = 'first';
 
   return game;

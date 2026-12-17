@@ -14,15 +14,16 @@ import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import {
   entryScoreOf,
   leaderCharactersOf,
-  modeOfCount,
   nameTilesOf,
   ordinalOfTurn,
+  recordedSessionOf,
   scoreOf,
-  secondsOf,
   setOpponentPanel,
   setScore,
   setSeconds,
   setStageNumber,
+  startGame,
+  useMode,
 } from '../../adapters/session-probe.mjs';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
 import { colourOf } from '../../../dist/rendering/drawing.js';
@@ -77,7 +78,7 @@ export function captureHudPanel() {
   // The panel's words are built with the scene; its calls come after.
   game.hud.reset();
   note('backdrop');
-  game.useMode({ kind: 'players', count: 2 });
+  useMode(game, 2);
 
   for (const ordinal of [1, 2]) {
     game.session.activePlayerOrdinal = ordinal;
@@ -98,7 +99,7 @@ export function captureHudPanel() {
     }
   }
 
-  game.useMode({ kind: 'players', count: 1 });
+  useMode(game, 1);
   game.session.turn = 'first';
   hud.showPlayerTurnLabel();
   note('turn label single player');
@@ -174,17 +175,17 @@ export function captureHudPanel() {
   }
 
   for (const count of [1, 2]) {
-    game.useMode({ kind: 'players', count });
+    useMode(game, count);
     game.session.secondsRemaining = 45;
-    game.startGame(game.session.mode);
+    startGame(game, game.session.playerCount);
     note(`start of a ${count}-player game`, [
       game.session.active.lives,
       game.session.alternate.lives,
     ]);
   }
 
-  game.useMode({ kind: 'demo' });
-  game.startGame(game.session.mode);
+  useMode(game, 0);
+  startGame(game, game.session.playerCount);
   note('start of the attract demo');
 
   return { values, pictures };
@@ -214,7 +215,7 @@ export function captureStageLabels() {
       for (let number = 0; number < 100; number++) {
         const game = new Game();
 
-        game.useMode(mode === 'attract' ? { kind: 'demo' } : { kind: 'players', count: 2 });
+        useMode(game, mode === 'attract' ? 0 : 2);
         const { session, screenText } = game;
 
         session.activePlayerOrdinal = ordinal;
@@ -299,7 +300,7 @@ export async function captureHighScoreScreen() {
       for (const waitsReturn of [false, true]) {
         const game = new Game();
 
-        game.useMode(attract ? { kind: 'demo' } : { kind: 'players', count: 1 });
+        useMode(game, attract ? 0 : 1);
         const { session, highScores } = game;
         let fire = 0;
         let waits = 0;
@@ -348,13 +349,18 @@ export function captureScoreLeader() {
       for (const players of [0, 1, 2]) {
         const game = new Game();
 
-        game.useMode(modeOfCount(players));
+        useMode(game, players);
         const { session, hud } = game;
 
         session.activePlayerOrdinal = ordinal;
         setScore(session.active, score);
         hud.showActivePlayerScore();
-        hud.showHighScoreLeader();
+
+        // With two players the second panel is theirs.
+        if (players !== 2) {
+          hud.showHighScoreLeader();
+        }
+
         rows.push([ordinal, score, players, leaderCharactersOf(hud), shownBy(hud)]);
       }
     }
@@ -369,21 +375,23 @@ export function captureNewGame() {
   for (const players of [0, 1, 2]) {
     const game = new Game();
 
-    game.useMode(modeOfCount(players));
+    useMode(game, players);
     const { session, hud } = game;
 
     setScore(session.active, 0x12_3456);
     setScore(session.alternate, 0x65_4321);
     setSeconds(session, 321);
-    game.startGame(game.session.mode);
+    startGame(game, players);
+    const { lives, alternateLives, ordinal, seconds } = recordedSessionOf(game);
+
     rows.push([
       players,
-      session.active.lives,
-      session.alternate.lives,
-      scoreOf(session.active),
-      scoreOf(session.alternate),
-      session.activePlayerOrdinal,
-      secondsOf(session),
+      lives,
+      alternateLives,
+      scoreOf(game.session.active),
+      scoreOf(game.session.alternate),
+      ordinal,
+      seconds,
       shownBy(hud),
     ]);
   }

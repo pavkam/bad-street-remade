@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../dist/game.js';
 import { testHost } from '../dist/testing.js';
-import { modeOfCount, progressOf, setProgress } from './adapters/session-probe.mjs';
+import { progressOf, setProgress, useMode } from './adapters/session-probe.mjs';
 import { pendingKeys } from './adapters/engine-views.mjs';
 
 test('components own independent entity, audio, camera and high-score records', () => {
@@ -26,10 +26,10 @@ test('components own independent entity, audio, camera and high-score records', 
 test('player switching exchanges complete records and preserves the original progress-copy quirk', () => {
   const world = new Game();
 
-  world.useMode(modeOfCount(2));
+  useMode(world, 2);
   const session = world.session;
 
-  assert.deepEqual(session.mode, { kind: 'players', count: 2 });
+  assert.equal(session.playerCount, 2);
   session.turn = 'first';
   Object.assign(session.active, {
     lives: 4,
@@ -46,7 +46,7 @@ test('player switching exchanges complete records and preserves the original pro
   const outgoing = session.active;
   const incoming = session.alternate;
 
-  assert.equal(session.switchPlayerState(), true);
+  assert.equal(session.passTurn(), true);
   assert.equal(session.active, incoming);
   assert.equal(session.alternate, outgoing);
   assert.equal(session.activePlayerOrdinal, 2);
@@ -54,8 +54,8 @@ test('player switching exchanges complete records and preserves the original pro
   assert.equal(session.alternate.streetId, 2);
   assert.equal(progressOf(session.active), 9);
   assert.equal(progressOf(session.alternate), 9);
-  world.useMode(modeOfCount(0));
-  assert.deepEqual(world.session.mode, { kind: 'demo' });
+  useMode(world, 0);
+  assert.equal(world.session.isDemo, true);
 });
 
 test('a poll gives the last press, works every hotkey and leaves the held buttons alone', () => {

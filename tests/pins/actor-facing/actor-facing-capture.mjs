@@ -1,3 +1,4 @@
+import { useMode } from '../../adapters/session-probe.mjs';
 import { projectedFromPixels } from '../../adapters/recorded/projected.mjs';
 import {
   recordedInteractionFar,
@@ -34,7 +35,7 @@ const FACINGS = [Facing.Left, Facing.Right];
 export function captureActorFacing() {
   const game = new Game({ randomInteger: () => 0 });
 
-  game.useMode({ kind: 'players', count: 1 });
+  useMode(game, 1);
   game.session.turn = 'first';
   game.session.active.streetId = 1;
   game.spawner.clearSlots();

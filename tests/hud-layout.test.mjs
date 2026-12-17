@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
 import { Game } from '../dist/game.js';
-import { modeOfCount, setScore } from './adapters/session-probe.mjs';
+import { setScore, useMode } from './adapters/session-probe.mjs';
 import { replayClock } from './replays/clock.mjs';
 import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mjs';
 
@@ -51,7 +51,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   }
 
   await assert.rejects(game.run(), (error) => error === ready);
-  game.useMode(modeOfCount(2));
+  useMode(game, 2);
   const { session, hud, slots } = game;
 
   for (const player of [1, 2]) {

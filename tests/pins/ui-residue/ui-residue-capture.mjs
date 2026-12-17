@@ -25,6 +25,7 @@ import {
   playerControlsOf,
   pollControls,
   progressOf,
+  useMode,
 } from '../../adapters/session-probe.mjs';
 import { Game } from '../../../dist/game.js';
 import { highScoreTable, NAME_ENTRY_IDLE_POLLS } from '../../../dist/lobby/high-scores.js';
@@ -110,7 +111,7 @@ function players() {
       game.session.active.streetId = variant;
       game.session.active.checkpoint = checkpoint;
       initializeStageTimerDigitsOf(
-        game.session,
+        game,
         () => {},
         () => {},
       );
@@ -120,16 +121,16 @@ function players() {
 
   const chain = [];
 
-  game.session.furthestStreetId = 0;
+  game.lobby.menu.furthestStreetId = 0;
   game.session.active.streetId = 1;
   game.session.active.stageNumber = 1;
 
   for (let hop = 0; hop < 14; hop++) {
-    game.session.advanceStageState();
+    game.stagePlay.enterNextStreet();
     chain.push([
       // The pin stores the street id under its original key, `variant`.
       { variant: game.session.active.streetId },
-      game.session.furthestStreetId,
+      game.lobby.menu.furthestStreetId,
       progressOf(game.session.active),
       game.session.active.stageNumber,
     ]);
@@ -175,7 +176,7 @@ async function highScores() {
         async yieldInput() {},
       };
 
-      game.useMode({ kind: 'players', count: 1 });
+      useMode(game, 1);
       game.session.active.score = points;
       // The entry the screen took (none when the score does not rank): the original's cells kept its end.
       const { outcome, entry } = await runHighScoreScreen(
