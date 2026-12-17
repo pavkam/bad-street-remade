@@ -74,16 +74,16 @@ const standIns = (family, pictures, pixelOf) =>
 /**
  * The street pictures, made up: each street's opening, and each restart point that looks different
  * as that opening with a made-up patch over the rectangle the original redrew (so these pictures stay
- * what the pinned frames were taken with).
+ * what the pinned frames were taken with). `PanoramaClass` is the class of the build that draws them.
  */
-function panoramaStandIns() {
+export function panoramaStandIns(PanoramaClass = Panorama) {
   return withDuskNames(
     new Map(
       originalStreetPictures().flatMap(({ name, opening, patches }) => {
         const { width, height, pixels } = standIn(`street/${name}`, opening);
 
         return [
-          [name, new Panorama(width, height, pixels)],
+          [name, new PanoramaClass(width, height, pixels)],
           ...patches.map(({ entry, x, y, width: w, height: h }) => {
             const patch = standIn(`street/${name}/${entry}`, { width: w, height: h });
             const composed = Uint32Array.from(pixels);
@@ -92,7 +92,7 @@ function panoramaStandIns() {
               composed.set(patch.pixels.subarray(row * w, (row + 1) * w), (y + row) * width + x);
             }
 
-            return [`${name}-${entry}`, new Panorama(width, height, composed)];
+            return [`${name}-${entry}`, new PanoramaClass(width, height, composed)];
           }),
         ];
       }),
