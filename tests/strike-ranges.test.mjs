@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { ActorKind } from '../dist/units/kinds.js';
 import { actorPoses } from '../dist/units/families.js';
 import test from 'node:test';
-import { Impact } from '../dist/units/action.js';
-import { hit, interactionTable } from '../dist/units/interactions.js';
+import { Impact } from '../dist/combat/impact.js';
+import { hit, interactionTable } from '../dist/combat/hits.js';
 import { Game } from '../dist/game.js';
 import { approachLands, spanOf, strikeWindow } from './adapters/strike-probe.mjs';
 
@@ -13,7 +13,7 @@ const STAND = actorPoses[ActorKind.Mafioso].poses.WalkUpright;
 function windowOf(reach) {
   const game = new Game({ randomInteger: () => 0 });
 
-  game.actorContext.interactions.probe = interactionTable({
+  game.cast.interactions.probe = interactionTable({
     probe: hit(Impact.Combination, { ...reach, damage: 1 }),
   }).probe;
 
@@ -60,9 +60,9 @@ test('a range that crosses the wrap of the rows lands wherever either end lands'
   for (let ground = 0; ground < 256; ground++) {
     target.seen.groundRow = ground;
     const ends = [reachOf(40), reachOf(-80)].some((end) =>
-      game.geometry.reachesInHeight(game.slots.at(0), game.slots.at(1), end),
+      game.combat.reach.reachesInHeight(game.slots.at(0), game.slots.at(1), end),
     );
-    const range = game.geometry.reachesInHeight(game.slots.at(0), game.slots.at(1), crossing);
+    const range = game.combat.reach.reachesInHeight(game.slots.at(0), game.slots.at(1), crossing);
 
     assert.ok(!ends || range, `row ${String(ground)}: an end lands but the range does not`);
     landed += Number(range);
@@ -89,7 +89,7 @@ test('an odd reach acts like its neighbour to the right: the even one above faci
   const sweep = (near, far, facing) => {
     const game = new Game({ randomInteger: () => 0 });
 
-    game.actorContext.interactions.probe = interactionTable({
+    game.cast.interactions.probe = interactionTable({
       probe: hit(Impact.Combination, { height: 40, near, far, damage: 1 }),
     }).probe;
     const [attacker, target] = game.slots.items;
@@ -107,10 +107,10 @@ test('an odd reach acts like its neighbour to the right: the even one above faci
       target.seen.projectedX = 200 + offset;
 
       if (
-        game.geometry.reachesAcross(
+        game.combat.reach.reachesAcross(
           game.slots.at(0),
           game.slots.at(1),
-          game.actorContext.interactions.probe,
+          game.cast.interactions.probe,
         )
       ) {
         across.push(offset);

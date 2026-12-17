@@ -4,7 +4,7 @@ import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { ActorKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { ActorSignal } from '../dist/units/action.js';
+import { ActorSignal } from '../dist/combat/signal.js';
 
 for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
   for (const random of [20, 180]) {

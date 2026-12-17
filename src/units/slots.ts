@@ -1,10 +1,11 @@
+import type { Blow } from '../combat/index.js';
+import { HoldState } from '../combat/hold.js';
 import type { ActorSpawn } from './entry.js';
 import { ActorSize, SIZE_MEASURES, type Standing, standingOf } from './actor-size.js';
 import { ActorKind } from './kinds.js';
 import { ActorDirection, BoundaryMode, Facing, type MotionFrames } from './facing.js';
 import { requiredAt } from '../utils.js';
 import { standingRow } from './landmarks.js';
-import type { InteractionDefinition } from './interactions.js';
 import type { Pose } from './shared/pose-sheet.js';
 
 /**
@@ -55,26 +56,6 @@ interface Seen {
    * even in updates with none pending, so it can lag `y` (pinned by the geometry decision chains).
    */
   height: number;
-}
-
-/** The blow that last struck an actor and where its attacker stood. A record starts with no hit. */
-export interface Blow {
-  /** The hit that struck the actor; undefined until one has. */
-  by: InteractionDefinition | undefined;
-  /**
-   * How far from the attacker's anchor the struck actor lines its own up (world units); undefined
-   * when the hit asks for no alignment. A new record shifts by 0.
-   */
-  anchorShift: number | undefined;
-  /**
-   * The attacker's place on its page when it struck, kept level with the street as it scrolls. Like
-   * the pending step (`horizontalDelta`) it is one byte, as in the original: a blow struck from the
-   * second page lines its victim up by the place on the page, and an anchor correction past 127
-   * world units in either direction becomes a step the other way (a short walk, not a long one).
-   */
-  strikerAnchorX: number;
-  /** The heading of the attacker that struck the actor (or, for the player, the side the opponent is on). */
-  direction: ActorDirection;
 }
 
 /** An actor's horizontal motion: how long it goes on, how fast, and the part of a unit it has not yet moved. */
@@ -159,27 +140,6 @@ export enum Interruption {
   ByHitsOnly = 1,
   ByNothing = 2,
 }
-
-/**
- * Where the attack that holds a partner stands. Every writer stores one of these four (the
- * original kept them as the bytes 0, 1, 254 and 255 and compared them by order).
- */
-export const HoldState = {
-  /**
-   * The attacker has let go of its target. RULE (play reaches both: 40 against 8 tests
-   * of a transformed victim over every tape): a transformed victim of a released attacker leaves its
-   * fight cloud as it is; one whose attacker has gone on to a new action (Idle) first restores its artwork.
-   */
-  Released: 'released',
-  /** Nothing in progress: the attacker started its next action. */
-  Idle: 'idle',
-  /** An attack has begun and no target has been chosen. */
-  Active: 'active',
-  /** The attack has chosen its target. */
-  Selected: 'selected',
-} as const;
-
-export type HoldState = (typeof HoldState)[keyof typeof HoldState];
 
 /**
  * One of the five places an actor can take in the street, and everything the game knows of the actor in it.

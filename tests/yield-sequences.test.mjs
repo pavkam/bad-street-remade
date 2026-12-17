@@ -5,7 +5,7 @@ import { Facing } from '../dist/units/facing.js';
 import { ActorSize } from '../dist/units/actor-size.js';
 import { ActorBeat } from '../dist/units/actor-engine.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { Impact } from '../dist/units/action.js';
+import { Impact } from '../dist/combat/impact.js';
 import { heldLinkedStrike } from '../dist/units/player/attacks.js';
 import { traceBehavior, traceDigest } from './adapters/yield-trace.mjs';
 import { finishComboReaction, finishLiftReaction, heldComboReaction, heldLiftReaction, restoreLiftAsset } from '../dist/units/enemies/reactions/lift.js';

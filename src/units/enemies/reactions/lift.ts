@@ -1,3 +1,4 @@
+import type { BlowPrice } from '../../../combat/index.js';
 import { ActorSize } from '../../actor-size.js';
 import { Interruption } from '../../slots.js';
 import type { ActorSequence } from '../../actor.js';
@@ -5,7 +6,6 @@ import type { Fighter } from '../fighter.js';
 import { sheet as playerSheet } from '../../player/poses.js';
 import { step } from '../../shared/frames.js';
 import { holdUntilLetGo } from './held-strike.js';
-import { type BlowPrice, payBlow } from './knockback.js';
 import { struggleFree } from './transform.js';
 
 const player = playerSheet.poses;
@@ -20,7 +20,7 @@ function* slamDown(actor: Fighter): ActorSequence {
   actor.nudge(SLAM_SHIFT);
   yield actor.presentFrame(step('flinch', { shift: -31 }));
   actor.stopReaction('always');
-  payBlow(actor, SLAM);
+  actor.payBlow(SLAM);
 
   const slamCycles = actor.countedPasses(SLAM_CYCLES);
 
@@ -87,7 +87,7 @@ export function* heldComboReaction(actor: Fighter): ActorSequence {
   for (;;) {
     holdUntilLetGo(actor, () => finishComboReaction(actor));
     actor.face('attacker');
-    payBlow(actor, COMBO);
+    actor.payBlow(COMBO);
 
     do {
       actor.nudge(COMBO_SHIFT);

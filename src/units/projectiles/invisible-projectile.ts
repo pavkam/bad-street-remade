@@ -2,10 +2,11 @@ import { ActorKind } from '../kinds.js';
 import { ActorSize } from '../actor-size.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 import { Projectile, STRAIGHT_THROW } from './projectile.js';
-import { type ActionSelection, Impact } from '../action.js';
+import { type ActionSelection } from '../action.js';
+import { Impact } from '../../combat/impact.js';
 import { enemy } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../entry.js';
-import { hit, InteractionId } from '../interactions.js';
+import { hit, InteractionId } from '../../combat/hits.js';
 
 const invisibleSheet = poseSheet(
   'invisible-projectile',

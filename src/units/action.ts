@@ -1,48 +1,7 @@
 import type { ButtonSet } from './controls.js';
 import type { Facing } from './facing.js';
-import { HoldState } from './slots.js';
 import type { ActorSequence } from './actor.js';
 
-/**
- * What a strike does to the one it hits: the reaction a hit asks of its target. A family may bring
- * impacts of its own by name; every consumer matches by identity (`case Impact.Lift`).
- */
-export const Impact = {
-  Knockdown: 'knockdown',
-  Linked: 'linked',
-  Airborne: 'airborne',
-  Lift: 'lift',
-  Combination: 'combination',
-  Light: 'light',
-  Stagger: 'stagger',
-  Knockback: 'knockback',
-  Forward: 'forward',
-  Upper: 'upper',
-  HeldStrike: 'held-strike',
-  Low: 'low',
-  Transform: 'transform',
-} as const;
-/**
- * An impact of the shipped cast, or one a family brings: a family adds its name by declaration merging,
- * `declare module '.../action.js' { interface FamilyImpacts { shove: true } }`, so a misspelt name does
- * not compile.
- */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- the shipped names, and open so that a family's declaration merges into it
-export interface FamilyImpacts extends Record<(typeof Impact)[keyof typeof Impact], true> {}
-export type Impact = Extract<keyof FamilyImpacts, string>;
-/** Signals actors send each other (not hits), matched by identity. */
-export const ActorSignal = {
-  Jump: 'jump',
-  Blast: 'blast',
-  ThrowRelease: 'throw-release',
-} as const;
-/** A signal of the shipped cast, or one a family adds to `FamilySignals` (as `FamilyImpacts`). */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- the shipped names, and open so that a family's declaration merges into it
-export interface FamilySignals extends Record<
-  (typeof ActorSignal)[keyof typeof ActorSignal],
-  true
-> {}
-export type ActorSignal = Extract<keyof FamilySignals, string>;
 export const SpawnBehavior = {
   Default: 'default',
   Patrol: 'patrol',
@@ -139,29 +98,4 @@ export function sameIdentity(
   return left.kind === 'input' && right.kind === 'input'
     ? left.buttons.equals(right.buttons)
     : left.kind === 'intent' && right.kind === 'intent' && left.name === right.name;
-}
-
-/** An attack is under way: it has begun, and has not yet let go. */
-export function isLinkedAttackInProgress(state: HoldState): boolean {
-  return state === HoldState.Active || state === HoldState.Selected;
-}
-
-/** The attack has not yet chosen a target, so the held actor may already recover. */
-export function canRecoverFromLinkedAttack(state: HoldState): boolean {
-  return state !== HoldState.Selected;
-}
-
-/** The attacker has gone on to something else (or is acting), not let go and not holding. */
-export function hasLinkedAttackerMovedOn(state: HoldState): boolean {
-  return state === HoldState.Idle || state === HoldState.Active;
-}
-
-/** The attacker has gone idle: it started a selection of its own. */
-export function isLinkedAttackerIdle(state: HoldState): boolean {
-  return state === HoldState.Idle;
-}
-
-/** The attack has ended or never began. */
-export function isLinkedAttackOver(state: HoldState): boolean {
-  return state === HoldState.Released || state === HoldState.Idle;
 }

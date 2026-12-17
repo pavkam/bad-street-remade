@@ -4,8 +4,10 @@ import { transformedHitReaction } from './reactions/transform.js';
 import { heldComboReaction, heldLiftReaction } from './reactions/lift.js';
 import { heldStrikeReaction } from './reactions/held-strike.js';
 import { airborneHitReaction, forwardHitReaction, linkedHitReaction, linkedKnockback, lowHitReaction, smallHitReaction, stoppedHitReaction, upperHitReaction } from './reactions/knockback.js';
-import { type ActionPolicy, type ActionSelection, Impact, isLinkedAttackInProgress } from '../action.js';
-import { type HoldState, Interruption, partnerOf } from '../slots.js';
+import { type ActionPolicy, type ActionSelection } from '../action.js';
+import { Impact } from '../../combat/impact.js';
+import { type HoldState, isLinkedAttackInProgress } from '../../combat/hold.js';
+import { Interruption, partnerOf } from '../slots.js';
 import { BoundaryMode, Facing } from '../facing.js';
 import type { ActorSequence, BehaviorFactory } from '../actor.js';
 

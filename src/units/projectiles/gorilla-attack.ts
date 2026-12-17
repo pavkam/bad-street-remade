@@ -1,5 +1,6 @@
 import { Projectile } from './projectile.js';
-import { Impact, SpawnBehavior } from '../action.js';
+import { Impact } from '../../combat/impact.js';
+import { SpawnBehavior } from '../action.js';
 import { ActorKind } from '../kinds.js';
 import { ActorSize } from '../actor-size.js';
 import { poseSheet } from '../shared/pose-sheet.js';
@@ -8,7 +9,7 @@ import type { ActorSequence, Starts } from '../actor.js';
 import { Interruption } from '../slots.js';
 import { step } from '../shared/frames.js';
 import { companion } from '../declaration.js';
-import { hit, InteractionId } from '../interactions.js';
+import { hit, InteractionId } from '../../combat/hits.js';
 
 const attackSheet = poseSheet('gorilla-attack', {
   ArmLevel: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 6 },

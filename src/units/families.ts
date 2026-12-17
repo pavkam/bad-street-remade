@@ -6,7 +6,7 @@ import type { ActorSpawn } from './entry.js';
 import { type Bitmap, type BuiltFamilyPictures, pictureOf } from '../rendering/drawing.js';
 import type { ActorKind } from './kinds.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
-import type { HitDefinition, InteractionId } from './interactions.js';
+import type { HitDefinition, InteractionId } from '../combat/hits.js';
 import type { ActorClass } from './roster.js';
 import { basketBaller } from './enemies/basket-baller.js';
 import { bomb } from './props/bomb.js';

@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { startCast } from './adapters/play-stage.mjs';
-import { ActorSignal, Impact, SpawnBehavior } from '../dist/units/action.js';
+import { ActorSignal } from '../dist/combat/signal.js';
+import { Impact } from '../dist/combat/impact.js';
+import { SpawnBehavior } from '../dist/units/action.js';
 import { ActorKind } from '../dist/units/kinds.js';
 import { ButtonSet } from '../dist/units/controls.js';
 

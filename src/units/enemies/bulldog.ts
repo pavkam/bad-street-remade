@@ -1,11 +1,13 @@
+import type { BlowPrice } from '../../combat/index.js';
 import { ActorKind } from '../kinds.js';
 import { bulldogAttack } from '../../sounds/bulldog-attack.js';
-import { type ActionSelection, Impact, SpawnBehavior } from '../action.js';
+import { type ActionSelection, SpawnBehavior } from '../action.js';
+import { Impact } from '../../combat/impact.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
-import { hit, InteractionId } from '../interactions.js';
-import { type BlowPrice, knockedBack, payBlow } from './reactions/knockback.js';
+import { hit, InteractionId } from '../../combat/hits.js';
+import { knockedBack } from './reactions/knockback.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { hop, step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
@@ -69,7 +71,7 @@ class BulldogActor extends Fighter {
 
   protected *timeoutKnockback(): ActorSequence {
     this.timeOut();
-    payBlow(this, KICKED_AWAY);
+    this.payBlow(KICKED_AWAY);
     this.face('attacker');
     yield* knockedBack(this);
   }

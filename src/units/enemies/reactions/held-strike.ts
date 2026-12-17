@@ -1,9 +1,10 @@
-import { canRecoverFromLinkedAttack, hasLinkedAttackerMovedOn } from '../../action.js';
+import type { BlowPrice } from '../../../combat/index.js';
+import { canRecoverFromLinkedAttack, hasLinkedAttackerMovedOn } from '../../../combat/hold.js';
 import type { ActorSequence } from '../../actor.js';
 import type { Fighter } from '../fighter.js';
 import { sheet as playerSheet } from '../../player/poses.js';
 import { step } from '../../shared/frames.js';
-import { type BlowPrice, payBlow, skidAway } from './knockback.js';
+import { skidAway } from './knockback.js';
 
 /** A hold that ends when the attacker may be left: finished as the move says, or at once once the attacker has moved on. */
 export function holdUntilLetGo(actor: Fighter, finish: () => ActorSequence): void {
@@ -41,7 +42,7 @@ export function* heldStrikeReaction(actor: Fighter): ActorSequence {
   yield actor.presentFrame(step('recoil', { hold: 4 }));
 
   for (;;) {
-    payBlow(actor, HELD_STRIKE);
+    actor.payBlow(HELD_STRIKE);
 
     do {
       actor.face('backward');
@@ -60,7 +61,7 @@ export function* finishHeldStrikeReaction(actor: Fighter): ActorSequence {
   actor.face('partner');
   actor.face('reverse');
   actor.face('backward');
-  payBlow(actor, FINISH_HELD_STRIKE);
+  actor.payBlow(FINISH_HELD_STRIKE);
   yield* skidAway(actor);
   yield actor.refresh();
 }

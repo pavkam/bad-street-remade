@@ -1,4 +1,5 @@
-import { isLinkedAttackerIdle, isLinkedAttackOver } from '../../action.js';
+import type { BlowPrice } from '../../../combat/index.js';
+import { isLinkedAttackerIdle, isLinkedAttackOver } from '../../../combat/hold.js';
 import type { Actor, ActorSequence } from '../../actor.js';
 import type { Fighter } from '../fighter.js';
 import { Facing } from '../../facing.js';
@@ -6,7 +7,6 @@ import { ActorSize, type Standing } from '../../actor-size.js';
 import { sheet as playerSheet } from '../../player/poses.js';
 import { fightCloudSheet } from '../../shared/fight-cloud.js';
 import { step } from '../../shared/frames.js';
-import { type BlowPrice, payBlow } from './knockback.js';
 
 const { LimbLeft, LimbBelow, LimbRight, LimbTop } = fightCloudSheet.poses;
 
@@ -44,7 +44,7 @@ export function* struggleFree(actor: Fighter): ActorSequence {
 /** The victim spins in the fight cloud, hurt and scoring on each round, until a reaction ends the move. */
 function* spinInFightCloud(actor: Fighter): ActorSequence {
   for (;;) {
-    payBlow(actor, CLOUD_ROUND);
+    actor.payBlow(CLOUD_ROUND);
 
     do {
       yield actor.presentFrame(step(LimbLeft, { hold: 2 }));

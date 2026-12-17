@@ -1,4 +1,6 @@
-import { type ActionSelection, ActorSignal, Impact } from '../action.js';
+import { type ActionSelection } from '../action.js';
+import { ActorSignal } from '../../combat/signal.js';
+import { Impact } from '../../combat/impact.js';
 import { ActorSize } from '../actor-size.js';
 import { Interruption } from '../slots.js';
 import { fuseImpact } from '../../sounds/fuse-impact.js';

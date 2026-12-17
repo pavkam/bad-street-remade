@@ -1,7 +1,7 @@
 import { ENTER_FROM_RIGHT } from '../dist/units/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact } from '../dist/units/action.js';
+import { Impact } from '../dist/combat/impact.js';
 import { ACTOR_CLASSES } from './adapters/shipped.mjs';
 import { FAMILIES } from '../dist/units/families.js';
 import { checkFamilies } from '../dist/units/family-checks.js';

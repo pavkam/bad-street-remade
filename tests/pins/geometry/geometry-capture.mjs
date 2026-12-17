@@ -199,13 +199,13 @@ function state(game) {
 
 const ACTIONS = {
   horizontalOverlap: (game, random) =>
-    game.geometry.reachesAcross(
+    game.combat.reach.reachesAcross(
       game.slots.at(random(5)),
       game.slots.at(random(5)),
       RECORDED_INTERACTIONS[random(INTERACTIONS)],
     ),
   verticalOverlap: (game, random) =>
-    game.geometry.reachesInHeight(
+    game.combat.reach.reachesInHeight(
       game.slots.at(random(5)),
       game.slots.at(random(5)),
       RECORDED_INTERACTIONS[random(INTERACTIONS)],
@@ -236,7 +236,7 @@ function extents(game) {
     candidate.seen.facing = 0;
     candidate.seen.projectedX = 0;
     setRecordedFrames(candidate, { geometry: candidateFrame });
-    const horizontal = game.geometry.reachesAcross(
+    const horizontal = game.combat.reach.reachesAcross(
       game.slots.at(0),
       game.slots.at(1),
       RECORDED_INTERACTIONS[0],
@@ -250,7 +250,7 @@ function extents(game) {
       actor.seen.groundRow = height;
 
       if (
-        game.geometry.reachesInHeight(game.slots.at(0), game.slots.at(1), RECORDED_INTERACTIONS[0])
+        game.combat.reach.reachesInHeight(game.slots.at(0), game.slots.at(1), RECORDED_INTERACTIONS[0])
       ) {
         edges.push(height);
       }

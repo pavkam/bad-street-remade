@@ -65,7 +65,7 @@ test('the hit test in world units agrees with the original byte arithmetic', () 
   ];
   let cases = 0;
 
-  for (const reach of Object.values(game.actorContext.interactions)) {
+  for (const reach of Object.values(game.cast.interactions)) {
     for (const mirrored of [false, true]) {
       for (const pose of attackerPoses) {
         const recordedAttacker = inRecordedUnits(pose);
@@ -94,7 +94,7 @@ test('the hit test in world units agrees with the original byte arithmetic', () 
                 cases++;
 
                 if (
-                  game.geometry.reachesAcross(game.slots.at(0), game.slots.at(1), reach) !==
+                  game.combat.reach.reachesAcross(game.slots.at(0), game.slots.at(1), reach) !==
                   expected
                 ) {
                   assert.fail(`ax ${String(ax)} tx ${String(tx)} mirrored ${String(mirrored)}`);
@@ -122,8 +122,8 @@ function outcomes(game, bodies) {
   const results = [];
 
   // In the recorded order, whichever actor brings the hit; one the game has gained since is not here.
-  for (const name of RECORDED_HITS.filter((hit) => hit in game.actorContext.interactions)) {
-    const reach = game.actorContext.interactions[name];
+  for (const name of RECORDED_HITS.filter((hit) => hit in game.cast.interactions)) {
+    const reach = game.cast.interactions[name];
 
     for (const body of bodies) {
       target.seen.pose = body;
@@ -137,7 +137,7 @@ function outcomes(game, bodies) {
             name,
             attackerGround,
             targetGround,
-            game.geometry.reachesInHeight(game.slots.at(0), game.slots.at(1), reach),
+            game.combat.reach.reachesInHeight(game.slots.at(0), game.slots.at(1), reach),
           ]);
         }
       }

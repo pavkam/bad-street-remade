@@ -3,7 +3,8 @@ import { actorPoses, FAMILIES } from '../dist/units/families.js';
 import { ENTER_FROM_RIGHT } from '../dist/units/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact, SpawnBehavior } from '../dist/units/action.js';
+import { Impact } from '../dist/combat/impact.js';
+import { SpawnBehavior } from '../dist/units/action.js';
 import { interactionsOf, rolesOf } from '../dist/units/cast.js';
 import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
 import { Fighter } from '../dist/units/enemies/fighter.js';
@@ -90,7 +91,7 @@ test('a brawler authored from poses, moves, a hit and one class walks, strikes a
     stage.update();
     walked = Math.min(walked, game.slots.items[1].x);
 
-    if (game.slots.items[0].blow.by === game.actorContext.interactions[BRAWLER_HIT]) {
+    if (game.slots.items[0].blow.by === game.cast.interactions[BRAWLER_HIT]) {
       struck.push(tick);
     }
   }

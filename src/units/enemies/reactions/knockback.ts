@@ -1,3 +1,4 @@
+import type { BlowPrice } from '../../../combat/index.js';
 import { ActorSize } from '../../actor-size.js';
 import { knockback } from '../../../sounds/knockback.js';
 import { lowHit } from '../../../sounds/low-hit.js';
@@ -11,12 +12,6 @@ import { step } from '../../shared/frames.js';
 
 const player = playerSheet.poses;
 
-/** What a blow takes from its victim, in stamina, and what it scores. */
-export interface BlowPrice {
-  readonly stamina: number;
-  readonly score: number;
-}
-
 const LOW_HIT: BlowPrice = { stamina: 2, score: 175 };
 const UPPER_HIT: BlowPrice = { stamina: 2, score: 150 };
 const AIRBORNE_HIT: BlowPrice = { stamina: 2, score: 220 };
@@ -24,12 +19,6 @@ const LINKED_HIT: BlowPrice = { stamina: 1, score: 225 };
 const FORWARD_HIT: BlowPrice = { stamina: 2, score: 350 };
 const STOPPED_HIT: BlowPrice = { stamina: 2, score: 150 };
 const SMALL_HIT: BlowPrice = { stamina: 1, score: 25 };
-
-/** The actor loses the stamina of the blow, and whoever struck it scores. */
-export function payBlow(actor: Fighter, { stamina, score }: BlowPrice): void {
-  actor.loseStamina(stamina);
-  actor.award(score);
-}
 
 /** How far the victim is shoved along the ground in each step of the skid, slower and slower. */
 const LAUNCH_SHIFT = 67;
@@ -84,7 +73,7 @@ export function* lowHitReaction(actor: Fighter): ActorSequence {
   actor.face('attacker');
   actor.sound(lowHit);
   yield actor.presentFrame(step('stance', { ground: true }));
-  payBlow(actor, LOW_HIT);
+  actor.payBlow(LOW_HIT);
   yield actor.presentFrame(step('reel', { hold: 2 }));
   yield* skidAway(actor);
   yield actor.refresh();
@@ -94,7 +83,7 @@ export function* upperHitReaction(actor: Fighter): ActorSequence {
   actor.face('attacker');
   actor.alignPartnerAnchor(player.Crouch);
   yield actor.presentFrame(step('reel', { ground: true }));
-  payBlow(actor, UPPER_HIT);
+  actor.payBlow(UPPER_HIT);
   yield* skidAway(actor);
   yield actor.refresh();
 }
@@ -120,7 +109,7 @@ export function* airborneHitReaction(actor: Fighter): ActorSequence {
   yield actor.presentFrame(step('reel', { shift: 1 }));
   yield actor.presentFrame(step('reel', { shift: -6 }));
   yield actor.presentFrame(step('reel', { shift: -10 }));
-  payBlow(actor, AIRBORNE_HIT);
+  actor.payBlow(AIRBORNE_HIT);
   yield actor.presentFrame(step('stance', { ground: true, stop: true }));
   actor.changeSize('previous');
   yield actor.refresh();
@@ -137,7 +126,7 @@ export function* linkedHitReaction(actor: Fighter): ActorSequence {
   actor.nudge(THROWN_BACK_SHIFT);
   yield actor.presentFrame(step('recoil', { hold: 3, shift: -10 }));
   yield actor.presentFrame(step('reel', { hold: 3 }));
-  payBlow(actor, LINKED_HIT);
+  actor.payBlow(LINKED_HIT);
   yield* skidAway(actor);
   yield actor.refresh();
 }
@@ -151,7 +140,7 @@ export function* forwardHitReaction(actor: Fighter): ActorSequence {
   actor.face('attacker');
   actor.alignPartnerAnchor(player.Crouch);
   yield actor.presentFrame(step('reel', { ground: true }));
-  payBlow(actor, FORWARD_HIT);
+  actor.payBlow(FORWARD_HIT);
   yield* actor.playSteps([
     { frame: step('reel', { shift: 6 }), shiftBefore: 12 },
     { frame: step('reel', { hold: 2, shift: -6 }), shiftBefore: 28 },
@@ -166,7 +155,7 @@ export function* stoppedHitReaction(actor: Fighter): ActorSequence {
   actor.face('attacker');
   actor.alignPartnerAnchor(player.Crouch);
   yield actor.presentFrame(step('reel', { ground: true, stop: true }));
-  payBlow(actor, STOPPED_HIT);
+  actor.payBlow(STOPPED_HIT);
   yield* actor.playSteps([
     { frame: step('reel', { hold: 2 }), shiftBefore: 20 },
     { frame: step('reel', { hold: 3 }), shiftBefore: 14 },
@@ -177,7 +166,7 @@ export function* stoppedHitReaction(actor: Fighter): ActorSequence {
 
 export function* smallHitReaction(actor: Fighter): ActorSequence {
   actor.face('attacker');
-  payBlow(actor, SMALL_HIT);
+  actor.payBlow(SMALL_HIT);
   yield* skidAway(actor);
   yield actor.refresh();
 }

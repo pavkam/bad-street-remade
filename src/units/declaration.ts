@@ -9,9 +9,9 @@ import {
   type EntryPosition,
   type EntrySide,
 } from './entry.js';
-import type { ActorInteraction } from './actor.js';
+import type { Strike } from '../combat/index.js';
 import type { ActorFamily, FamilyKind } from './families.js';
-import type { HitDefinition } from './interactions.js';
+import type { HitDefinition } from '../combat/hits.js';
 import type { ActorClass } from './roster.js';
 import {
   type FighterPoses,
@@ -36,7 +36,7 @@ interface Entrance extends Partial<Pick<Attributes, 'health' | 'timeoutFrames'>>
 interface EnemyParts<Poses extends string, Hits extends string> {
   readonly poses: Readonly<Record<Poses, Pose>>;
   /** Pass one to `strike`. */
-  readonly hits: Readonly<Record<Hits, ActorInteraction>>;
+  readonly hits: Readonly<Record<Hits, Strike>>;
 }
 
 /**
@@ -137,7 +137,7 @@ function kindOf<Poses extends string, Hits extends string>(
     poses: sheet.poses,
     hits: Object.fromEntries(
       hitNames.map((hit) => [hit, { definition: hit }]),
-    ) as unknown as Record<Hits, ActorInteraction>,
+    ) as unknown as Record<Hits, Strike>,
   });
 
   return {

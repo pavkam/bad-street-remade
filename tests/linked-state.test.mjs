@@ -1,11 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  canRecoverFromLinkedAttack,
-  hasLinkedAttackerMovedOn,
-  isLinkedAttackerIdle,
-  isLinkedAttackOver,
-} from '../dist/units/action.js';
+import { canRecoverFromLinkedAttack, hasLinkedAttackerMovedOn, isLinkedAttackerIdle, isLinkedAttackOver } from '../dist/combat/hold.js';
 import { Game } from '../dist/game.js';
 
 // What a linked entity's state says to the actor that owns it, recorded from the byte compares the

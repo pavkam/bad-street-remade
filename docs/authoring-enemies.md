@@ -12,7 +12,7 @@ This is [`examples/stomper/stomper.ts`](../examples/stomper/stomper.ts). It walk
 import type { ActorSequence } from 'badstr/units/actor.js';
 import { Fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
-import { Impact } from 'badstr/units/action.js';
+import { Impact } from 'badstr/combat/impact.js';
 import { step } from 'badstr/units/shared/frames.js';
 import type { GameSound } from 'badstr/sounds/game-sound.js';
 import { jump } from 'badstr/sounds/jump.js';
@@ -310,10 +310,12 @@ Kinds and hits are names you declare. For a new impact, signal or way of enterin
 ```ts
 declare module 'badstr/units/action.js' {
   interface FamilyBehaviors {
-    tumble: true; // also FamilyImpacts and FamilySignals
+    tumble: true;
   }
 }
 ```
+
+The impacts are `FamilyImpacts` in `badstr/combat/impact.js`, the signals `FamilySignals` in `badstr/combat/signal.js`.
 
 An impact of your own is answered only by enemies whose `impactResponse` knows it.
 

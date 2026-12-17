@@ -1,14 +1,13 @@
+import type { BlowPrice, Strike } from '../combat/index.js';
 import { heldStrike } from '../sounds/held-strike.js';
 import { Screen } from '../rendering/screen.js';
 import { requiredNamed } from '../utils.js';
-import { ActorSize, isSize } from './actor-size.js';
 import type { RoomRequest } from '../streets/street-room.js';
-import type { InteractionId } from './interactions.js';
 import type { ActorSheets } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { Pose, PoseRef } from './shared/pose-sheet.js';
 import { toFractions, worldCoordinate, wrapPage, wrapStep } from './world.js';
-import { ActionLock, heldWidth, HoldState, Interruption, partnerOf, type Slot } from './slots.js';
+import { ActionLock, heldWidth, Interruption, partnerOf, type Slot } from './slots.js';
 import { ButtonSet } from './controls.js';
 import {
   ActorDirection,
@@ -20,16 +19,9 @@ import {
   oppositeFacing,
 } from './facing.js';
 import { ActorKind } from './kinds.js';
-import {
-  type ActionIdentity,
-  type ActionPolicy,
-  type ActionSelection,
-  type ActorBehavior,
-  type ActorSignal,
-  type Impact,
-  sameIdentity,
-  SpawnBehavior,
-} from './action.js';
+import { type ActionIdentity, type ActionPolicy, type ActionSelection, type ActorBehavior, sameIdentity, SpawnBehavior } from './action.js';
+import { type ActorSignal } from '../combat/signal.js';
+import { type Impact } from '../combat/impact.js';
 import { type GameSound, Strength } from '../sounds/game-sound.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from './landmarks.js';
 import { refreshAction } from './action-cycle.js';
@@ -79,14 +71,6 @@ interface LaunchedSpawn {
   readonly inheritFacing: boolean;
 }
 
-export interface ActorInteraction {
-  readonly definition: InteractionId;
-  /**
-   * How far ahead of the striker the target is held while the hit lasts: where the fist or the foot
-   * meets it (world units, along the way the striker faces). `null`: the target is not moved to it.
-   */
-  readonly contactAhead?: number | null;
-}
 type ActorFacing =
   | 'forward'
   | 'backward'
@@ -226,7 +210,7 @@ export abstract class Actor extends ActorEngine {
   }
 
   /** Shows each step's pose after its shift, striking with `hit` after every pose when given. */
-  *playSteps(steps: readonly ShiftedFrame[], hit?: ActorInteraction): ActorSequence {
+  *playSteps(steps: readonly ShiftedFrame[], hit?: Strike): ActorSequence {
     for (const { frame, shiftBefore } of steps) {
       if (shiftBefore !== undefined) {
         this.nudge(shiftBefore);
@@ -338,34 +322,17 @@ export abstract class Actor extends ActorEngine {
     return true;
   }
 
-  strike(interaction: ActorInteraction): boolean {
-    const definition = requiredNamed(this.game.interactions, interaction.definition);
+  /** Strikes with a hit of its own; whether it landed (see `Combat.strike`). */
+  strike(strike: Strike): boolean {
+    return this.game.combat.strike(this, strike);
+  }
 
-    const struck = this.game.geometry.findStruck(this.state, definition);
+  /** A blow has reached this unit, which it has yet to react to. */
+  whenStruck(): void {}
 
-    if (struck === undefined) {
-      return false;
-    }
-
-    if (struck !== this.game.slots.player) {
-      this.game.onStruck(struck);
-    }
-
-    if (struck.role === ActorKind.Granny) {
-      this.game.purse.grow();
-    }
-
-    struck.blow.direction = this.state.direction;
-    struck.blow.anchorShift = interaction.contactAhead ?? undefined;
-    // A byte, see `Blow.strikerAnchorX`.
-    struck.blow.strikerAnchorX = wrapPage(this.state.x);
-    this.game.actors.of(struck).requestImpact(definition.action);
-    struck.blow.by = definition;
-    this.becomePartnerOf(struck);
-    this.state.holdState = HoldState.Selected;
-    this.state.target = struck;
-
-    return true;
+  /** What a blow costs this unit in stamina, and what the player scores for it. */
+  payBlow(price: BlowPrice): void {
+    this.game.combat.pay(this, price);
   }
 
   /** Lines the partner's anchor up with `pose`'s: the held and pushed victims use the player's. */
@@ -400,26 +367,16 @@ export abstract class Actor extends ActorEngine {
   }
 
   /** The actor this one threw or struck is now its partner, and knows the action that did it. */
-  private becomePartnerOf(other: Slot): void {
+  becomePartnerOf(other: Slot): void {
     const actor = this.game.actors.of(other);
 
     actor.takePartner(this.state);
     actor.control.partnerIdentity = this.control.lastSelection?.identity ?? null;
   }
 
+  /** Tells every other unit in the street something. */
   broadcast(signal: ActorSignal): void {
-    for (const other of this.game.slots.inUse()) {
-      if (other === this.state || isSize(other.standing, ActorSize.Prop)) {
-        continue;
-      }
-
-      const actor = this.game.actors.of(other);
-
-      actor.requestSignal(signal);
-      actor.takePartner(this.state);
-    }
-
-    this.state.holdState = HoldState.Active;
+    this.game.combat.broadcast(this, signal);
   }
 
   /** Asks for a sound: it plays only if it is stronger than the one playing, so one already playing is not restarted. */

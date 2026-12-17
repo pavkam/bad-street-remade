@@ -95,6 +95,11 @@ const DESCENT = [
 
 /** Patrols with her purse. The more the player has hit grannies, the likelier she turns and throws it. */
 class GrannyActor extends Fighter {
+  /** Every blow she takes brings her purse nearer. */
+  override whenStruck(): void {
+    this.game.purse.grow();
+  }
+
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.patrol(),
   };
