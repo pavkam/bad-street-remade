@@ -4,7 +4,7 @@ import { Demo } from './lobby/demo.js';
 import { StagePlay } from './streets/stage-play.js';
 import { Lobby } from './lobby/lobby.js';
 import type { Bitmap, GameArtwork } from './resources.js';
-import { type GameKeyboard, LEAVE_KEY } from './input/input.js';
+import { type GameKeyboard, LEAVE_KEY } from './keyboard.js';
 import { GameComponents, type GameOptions } from './components.js';
 import { HighScoreScreen } from './lobby/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';

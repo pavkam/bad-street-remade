@@ -1,4 +1,4 @@
-import { type ButtonName, ButtonSet } from '../input/input.js';
+import { type ButtonName, ButtonSet } from '../keyboard.js';
 import { requiredAt } from '../required.js';
 import type { BadstrGame, FlowStep } from '../controller.js';
 import type { RandomInteger } from '../components.js';

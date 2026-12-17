@@ -4,7 +4,7 @@ import { ActorRoster, ActorScheduler } from './actors/roster.js';
 import type { ActorContext } from './actors/context.js';
 import { PurseBonus } from './actors/granny.js';
 import { type ActorFamily, FAMILIES } from './actors/families.js';
-import { GameInput, GameKeyboard } from './input/input.js';
+import { GameInput, GameKeyboard } from './keyboard.js';
 import { CueBook } from './audio/cue-book.js';
 import { ScorePlayer } from './audio/score-player.js';
 import { INITIAL_POSE } from './actors/player/poses.js';

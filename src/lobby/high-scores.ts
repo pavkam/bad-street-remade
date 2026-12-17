@@ -1,5 +1,5 @@
 import { GameParameters } from '../parameters.js';
-import { LEAVE_KEY } from '../input/input.js';
+import { LEAVE_KEY } from '../keyboard.js';
 import {
   isTypedNameCharacter,
   line,

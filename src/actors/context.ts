@@ -8,7 +8,7 @@ import type { Slots } from './slots.js';
 import type { RandomInteger } from '../components.js';
 import type { HitResponse } from './hit-response.js';
 import type { GameHud } from '../hud/hud.js';
-import type { GameInput } from '../input/input.js';
+import type { GameInput } from '../keyboard.js';
 import type { DemoPlayer } from '../lobby/demo.js';
 import type { PlayerScore } from '../score.js';
 import type { PlayerSession } from '../players.js';

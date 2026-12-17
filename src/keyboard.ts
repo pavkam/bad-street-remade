@@ -1,4 +1,4 @@
-import type { ScorePlayer } from '../audio/score-player.js';
+import type { ScorePlayer } from './audio/score-player.js';
 
 /** The five buttons of the game's controls. */
 const BUTTONS = ['up', 'down', 'left', 'right', 'attack'] as const;

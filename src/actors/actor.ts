@@ -13,7 +13,7 @@ import {
   wrapStep,
 } from '../streets/coordinates.js';
 import { ActionLock, heldWidth, HoldState, Interruption, partnerOf, type Slot } from './slots.js';
-import { ButtonSet } from '../input/input.js';
+import { ButtonSet } from '../keyboard.js';
 import {
   ActorDirection,
   BoundaryMode,

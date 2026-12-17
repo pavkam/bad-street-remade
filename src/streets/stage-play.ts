@@ -7,7 +7,7 @@ import { SoundCueId } from '../audio/sound-cues.js';
 import { GameParameters } from '../parameters.js';
 import { line, numberText, type ScreenLine } from '../rendering/font.js';
 import { STAGE_NUMBER_CELLS } from '../hud/hud.js';
-import { LEAVE_KEY } from '../input/input.js';
+import { LEAVE_KEY } from '../keyboard.js';
 
 /** Where the stage banners start, in glyph cells (authored by column, not centred). */
 const STAGE_BANNER = {
