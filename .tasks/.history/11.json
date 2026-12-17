@@ -3786,5 +3786,125 @@
     "pane_name": "agent-session",
     "parent": 469,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-bad-steet-audio",
+    "at": "2026-12-17T18:31:03.800Z",
+    "block_id": "block:01a284af-571e-79b4-973a-0317013d607d",
+    "changes": {
+      "agent": [
+        null,
+        "agent-bad-steet-audio"
+      ],
+      "block_id": [
+        null,
+        "block:01a284af-571e-79b4-973a-0317013d607d"
+      ],
+      "description": [
+        null,
+        "The commits of #1404, #1406 and #1621 name tools/build/repaint-sprite.mjs, repaint-panorama.mjs and compose-street.mjs, but none is in the repository, so the pictures cannot be made again. The panorama README named two of them, which failed the docs check on main; since 0ade16ac it says the scripts are not in the repository. Commit the scripts (and name them in the README again), or say they were one-off."
+      ],
+      "id": [
+        null,
+        497
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        213
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "backlog"
+      ],
+      "title": [
+        null,
+        "Commit the scripts that repainted the streets and sprites"
+      ]
+    },
+    "id": 2928,
+    "item": 497,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-bad-steet-audio",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-bad-steet-audio",
+    "at": "2026-12-17T18:31:03.801Z",
+    "block_id": "block:01a284af-571e-79b4-973a-0317013d607d",
+    "changes": {
+      "effective_status": [
+        "",
+        "backlog"
+      ]
+    },
+    "id": 2929,
+    "item": 497,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-bad-steet-audio",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-bad-steet-audio",
+    "at": "2026-12-17T18:31:03.801Z",
+    "block_id": "block:01a284af-571e-79b4-973a-0317013d607d",
+    "changes": {
+      "effective_status": [
+        "done",
+        "open"
+      ],
+      "satisfied": [
+        1,
+        0
+      ],
+      "total": [
+        20,
+        21
+      ]
+    },
+    "id": 2930,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "agent-bad-steet-audio",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-bad-steet-audio",
+    "at": "2026-12-17T18:31:03.801Z",
+    "block_id": "block:01a284af-571e-79b4-973a-0317013d607d",
+    "changes": {
+      "completed": [
+        5,
+        4
+      ]
+    },
+    "id": 2931,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "agent-bad-steet-audio",
+    "parent": null,
+    "project": 194
   }
 ]
