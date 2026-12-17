@@ -5,7 +5,7 @@ import type { ActorSpawner } from '../actors/spawner.js';
 import { ActorKind } from '../actors/kinds.js';
 import type { Slots } from '../actors/slots.js';
 import type { SlotMotion } from '../actors/motion.js';
-import type { GameSession } from '../game-session.js';
+import type { Session } from '../session/index.js';
 import type { Camera } from '../rendering/camera.js';
 import type { Cast } from '../actors/cast.js';
 import { type ActorSpawn, castEntry, type EnemyCast, type EntrySide } from '../actors/entry.js';
@@ -147,6 +147,18 @@ export class Street {
     return Math.round((this.columns * percent) / 100);
   }
 
+  /** The seconds a stage has from restart point `checkpoint`: the time limit less the point's penalty. */
+  secondsFrom(checkpoint: number): number {
+    const restartPoint = this.restartAt(checkpoint);
+
+    if (restartPoint === undefined) {
+      throw new RangeError(`Street ${String(this.id)} has no restart point ${String(checkpoint)}`);
+    }
+
+    // The constructor refuses a street whose penalties leave nothing of its limit.
+    return this.timeLimitSeconds - restartPoint.timePenaltySeconds;
+  }
+
   /** How a stage of this street starts for a player at restart point `checkpoint`; undefined if it cannot. */
   restartAt(
     checkpoint: number,
@@ -258,7 +270,7 @@ export interface EncounterContext {
   readonly camera: Pick<Camera, 'hasPassedColumn'>;
   readonly slots: Pick<Slots, 'lowestFreeWithRoom' | 'hasAnyOf' | 'enemies' | 'items'>;
   readonly spawner: Pick<ActorSpawner, 'spawn'>;
-  readonly session: Pick<GameSession, 'active'>;
+  readonly session: Pick<Session, 'active'>;
   readonly spawns: Cast['spawns'];
 }
 
@@ -564,7 +576,7 @@ interface StageDirectorContext {
   readonly slots: Pick<Slots, 'advanceTimeouts'>;
   readonly streets: readonly Street[];
   readonly encounters: EncounterContext;
-  readonly session: Pick<GameSession, 'active'>;
+  readonly session: Pick<Session, 'active'>;
   readonly camera: Pick<Camera, 'advance' | 'worldColumn'>;
   readonly motion: Pick<SlotMotion, 'scrollActorsLeft' | 'update'>;
   readonly scenery: Pick<StreetScenery, 'enter' | 'followCamera'>;

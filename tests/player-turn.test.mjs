@@ -1,3 +1,4 @@
+import { startGame } from './adapters/session-probe.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../dist/game.js';
@@ -5,36 +6,53 @@ import { Game } from '../dist/game.js';
 test('the turn passes between two players while the other has lives', () => {
   const game = new Game();
 
-  game.startGame({ kind: 'players', count: 2 });
+  startGame(game, 2);
   const { session } = game;
 
   for (const turn of ['second', 'first']) {
-    assert.equal(session.switchPlayerState(), true);
+    assert.equal(session.passTurn(), true);
     assert.equal(session.turn, turn);
   }
 
   session.alternate.lives = 0;
-  assert.equal(session.switchPlayerState(), false);
+  assert.equal(session.passTurn(), false);
   assert.equal(session.turn, 'first');
 });
 
-// It is nobody's turn only before the first game, when neither player has lives: nothing can pass then.
-test("before the first game it is nobody's turn, and starting one makes it the first player's", () => {
-  for (const players of [0, 1, 2]) {
-    const game = new Game();
-    const mode = players === 0 ? { kind: 'demo' } : { kind: 'players', count: players };
+test("it is nobody's turn in the demo, and a game starts with the first player's", () => {
+  const game = new Game();
 
-    game.useMode(mode);
+  assert.equal(game.session.isDemo, true, 'a game that was just built holds a demo');
+  assert.equal(game.session.turn, undefined);
+  assert.equal(game.session.passTurn(), false);
+  assert.equal(game.session.turn, undefined);
+
+  for (const players of [1, 2]) {
+    startGame(game, players);
+    assert.equal(game.session.turn, 'first');
+  }
+});
+
+test('a game starts anew whatever the one before it left', () => {
+  const game = new Game();
+
+  for (const players of [2, 1, 0, 2]) {
+    const { session: last } = game;
+
+    startGame(game, players);
     const { session } = game;
 
-    assert.equal(session.turn, undefined);
-    assert.equal(session.switchPlayerState(), false);
-    assert.equal(session.turn, undefined);
+    assert.notEqual(session, last);
+    assert.equal(session.secondsRemaining, 0);
 
-    if (players > 0) {
-      game.startGame(mode);
-
-      assert.equal(game.session.turn, 'first');
+    for (const player of session.players) {
+      assert.deepEqual(
+        [player.lives, player.score, player.stage, player.checkpoint, player.earnsTimeBonus],
+        [players === 0 ? 0 : 5, 0, 'not-started', 0, false],
+      );
+      Object.assign(player, { lives: 2, score: 700, stage: 'held', checkpoint: 1 });
     }
+
+    session.startClock(40);
   }
 });

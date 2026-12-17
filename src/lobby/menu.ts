@@ -1,11 +1,18 @@
 import { Screen } from '../rendering/screen.js';
 import type { Game } from '../game.js';
-import type { SessionMode } from '../game-session.js';
+import type { Session } from '../session/index.js';
 import { line, type ScreenLine, textWidth } from '../rendering/font.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 
 /** After this many frames without a key the demo starts. */
 export const IDLE_FRAMES_BEFORE_DEMO = 160;
+
+/**
+ * The streets the menu offers: streets 1 to 3 at first, then each street a game reached, but only below
+ * street 8, so streets from there on never extend the menu. Provenance: `furthestVariant` at the tag
+ * `dos-verification-v1` (`controller.ts` sets 3, `GameSession` raises it below 8).
+ */
+const REMEMBERED_STREETS = { offeredAtStart: 3, trackedBelow: 8 } as const;
 
 /**
  * The title menu's options, top to bottom. An option's number on screen and the key that picks it
@@ -91,26 +98,34 @@ export class TitleMenu {
   private street = 1;
   /** The number of players the menu offers; the demo interrupts the menu and leaves this as it is. */
   private players: 1 | 2 = 1;
+  /** The last street the menu offers: how far any game has come, as far as it is remembered. */
+  private furthestStreetId: number = REMEMBERED_STREETS.offeredAtStart;
   /** Frames the menu has gone without a key; at `menu.idleFramesBeforeDemo` the demo starts. */
   private idleFrames = 0;
 
   constructor(private readonly game: Game) {}
 
+  /** A game has reached this street: the menu offers it from now on, if it remembers streets that far. */
+  offerStreet(streetId: number): void {
+    if (streetId < REMEMBERED_STREETS.trackedBelow) {
+      this.furthestStreetId = Math.max(this.furthestStreetId, streetId);
+    }
+  }
+
   /**
    * Opens the menu, for the first time or after the demo or a game, and runs it until a choice is
-   * made. The session plays the menu's player count again: the demo took it over, and every way out
-   * of the demo (a key, the demo player's death, the end of the score table) leads back here.
-   * Gives what was chosen: a game of so many players, or the demo once the menu has idled long enough.
+   * made. Gives the session that was chosen: a game of so many players, or the demo once the menu has
+   * idled long enough.
    */
-  async run(): Promise<SessionMode> {
+  async run(): Promise<Session> {
     this.game.boundary('menu.enter');
     const state = this.game;
 
-    state.playGame(this.players);
-
-    state.session.selectStartingStage(this.street);
     state.beginScreen();
-    state.hud.showHighScoreLeader();
+
+    if (this.players === 1) {
+      state.hud.showHighScoreLeader();
+    }
 
     for (;;) {
       this.drawMenu();
@@ -142,25 +157,14 @@ export class TitleMenu {
 
   /** The keys of the first two options change the street or the player count; true when `key` did. */
   private changeSetting(key: string): boolean {
-    const state = this.game;
-
     switch (key) {
-      case menuKey('stage'): {
-        let selected = this.street + 1;
-
-        if (selected > state.session.furthestStreetId) {
-          selected = 1;
-        }
-
-        state.session.selectStartingStage(selected);
-        this.street = selected;
+      case menuKey('stage'):
+        this.street = this.street < this.furthestStreetId ? this.street + 1 : 1;
 
         return true;
-      }
 
       case menuKey('players'):
         this.players = this.players === 1 ? 2 : 1;
-        state.playGame(this.players);
 
         return true;
 
@@ -173,13 +177,13 @@ export class TitleMenu {
    * Poll the menu until a choice is made: 'changed' after a setting was picked (the menu redraws),
    * a game to play, or the demo after the idle time has passed.
    */
-  private async waitForMenuChoice(): Promise<SessionMode | 'changed'> {
+  private async waitForMenuChoice(): Promise<Session | 'changed'> {
     for (;;) {
       const fire = this.game.readFire();
       const key = fire ? undefined : this.game.pollKey();
 
       if (fire || key === menuKey('start')) {
-        return { kind: 'players', count: this.players };
+        return this.game.newGame(this.players, this.street);
       }
 
       if (key !== undefined && this.changeSetting(key)) {
@@ -191,7 +195,7 @@ export class TitleMenu {
       this.idleFrames++;
 
       if (this.idleFrames === IDLE_FRAMES_BEFORE_DEMO) {
-        return { kind: 'demo' };
+        return this.game.newDemo();
       }
     }
   }

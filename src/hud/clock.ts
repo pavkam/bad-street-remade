@@ -1,6 +1,6 @@
 // The clock in the middle of the status panel: the seconds left, held while a street scrolls in,
 // and the low-time warning that flashes its digits.
-import type { GameSession } from '../game-session.js';
+import type { Session } from '../session/index.js';
 import { numberText } from '../rendering/font.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
 import { CLOCK_DIGITS, GAUGE_COLUMN, labelBeforeGauge, TURN_ROW } from './layout.js';
@@ -43,7 +43,7 @@ export class HudClock extends PanelLayer {
   private entryReading: ClockReading | undefined = undefined;
 
   constructor(
-    private readonly game: { readonly session: Pick<GameSession, 'isDemo' | 'secondsRemaining'> },
+    private readonly game: { readonly session: Pick<Session, 'isDemo' | 'secondsRemaining'> },
     look: PanelLook,
   ) {
     super(look);

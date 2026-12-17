@@ -2,7 +2,7 @@ import { Screen } from '../rendering/screen.js';
 import { TextField } from './text-field.js';
 import { line, type ScreenLine, textWidth } from '../rendering/font.js';
 import { SCREEN_COLOURS } from '../rendering/drawing.js';
-import { PlayerState } from '../player-state.js';
+import { Player } from '../session/player.js';
 import { requiredAt } from '../utils.js';
 import type { FlowStep, Game } from '../game.js';
 
@@ -68,9 +68,9 @@ function highScoreRows(
     const row = highScoreTable.firstRow + rank;
 
     return [
-      line(highScoreTable.rankColumn, row, String(rank + 1).padStart(PlayerState.scorePlaces)),
+      line(highScoreTable.rankColumn, row, String(rank + 1).padStart(Player.scorePlaces)),
       line(highScoreTable.nameColumn, row, rank === typing?.rank ? typing.text : name),
-      line(highScoreTable.pointsColumn, row, String(score).padStart(PlayerState.scorePlaces)),
+      line(highScoreTable.pointsColumn, row, String(score).padStart(Player.scorePlaces)),
     ];
   });
 }

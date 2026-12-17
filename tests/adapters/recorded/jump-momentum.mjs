@@ -27,7 +27,7 @@ ActorScheduler.prototype.advanceAnimations = function decaying(services) {
 
   if (player instanceof PlayerActor && player.state.role === undefined) {
     const { momentumDecay } = GameParameters.jump;
-    const fast = this.game.session.street.fastMomentum;
+    const fast = this.game.play.street.fastMomentum;
 
     player.loseJumpMomentum(fast ? momentumDecay.fast : momentumDecay.normal);
   }

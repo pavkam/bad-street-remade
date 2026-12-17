@@ -1,12 +1,10 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
 import './recorded/prop-doubled-lines.mjs';
 import { fontTiles } from '../../dist/rendering/font.js';
-import {
-  DemoGameSession,
-  GameSession,
-  OnePlayerGameSession,
-  TwoPlayerGameSession,
-} from '../../dist/game-session.js';
+import { Game } from '../../dist/game.js';
+import { TitleMenu } from '../../dist/lobby/menu.js';
+import { BaseSession } from '../../dist/session/session.js';
+import { TwoPlayerSession } from '../../dist/session/two-player-session.js';
 import { StagePlay } from '../../dist/streets/stage-play.js';
 import { GameInput } from '../../dist/keyboard.js';
 import { buttonsOf, maskOf } from './buttons.mjs';
@@ -153,9 +151,9 @@ export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
   hud.gauges.opponentCountdown = countdown;
 }
 
-// The stage clock's cells under the names the pins and tests use; the clock object holds them. The recordings
+// The stage clock's cells under the names the pins and tests use. The recordings
 // count to the next second in updates, 50 a second and three a frame; the game counts the 17 frames.
-Object.defineProperties(GameSession.prototype, {
+Object.defineProperties(BaseSession.prototype, {
   stageSecondsRemaining: {
     configurable: true,
     get() {
@@ -179,16 +177,16 @@ Object.defineProperties(GameSession.prototype, {
 });
 
 /** What the stage loop did when a stage started: the clock is set, then its panel marked and drawn. */
-export function initializeStageTimerDigitsOf(session, markDirty, drawDigits) {
-  session.startClock(session.street, session.active.checkpoint);
+export function initializeStageTimerDigitsOf({ session, street }, markDirty, drawDigits) {
+  session.startClock(street.secondsFrom(session.active.checkpoint));
   markDirty();
   drawDigits();
 }
 
 /** One update of the clock as the stage loop runs it, not in the demo: the panel is drawn after it. */
-export function updateStageClockOf({ session, slots }, redraw) {
-  if (!session.isDemo) {
-    session.updateClock(slots.player);
+export function updateStageClockOf(game, redraw) {
+  if (!game.session.isDemo) {
+    game.stagePlay.runClock();
     redraw();
   }
 }
@@ -228,19 +226,61 @@ export function stageOutcomeOf(components, services) {
   });
 }
 
-// The number of players as the pins and tests read it: 0 is the demo. The game keeps one form, the
-// session's mode (#1038); this accessor is the translation. A test sets it with `game.useMode(modeOfCount(n))`,
-// which gives the game the session of that mode.
-Object.defineProperty(GameSession.prototype, 'playerCount', {
+// The number of players as the pins and tests read it: 0 is the demo. The game has a session for each.
+Object.defineProperty(BaseSession.prototype, 'playerCount', {
   configurable: true,
   get() {
-    return this.mode.kind === 'demo' ? 0 : this.mode.count;
+    if (this.isDemo) {
+      return 0;
+    }
+
+    return this.isTwoPlayerGame ? 2 : 1;
   },
 });
 
-/** The session mode that stands for a number of players: 0 is the demo. */
-export function modeOfCount(count) {
-  return count === 0 ? { kind: 'demo' } : { kind: 'players', count };
+/** A new session for so many players: 0 is the demo. */
+function newSession(game, count) {
+  return count === 0 ? game.newDemo() : game.newGame(count);
+}
+
+/** Starts a game of so many players, or the demo (0), as the menu's choice does. */
+export function startGame(game, count) {
+  game.startSession(newSession(game, count));
+}
+
+/** Puts both players before their first stage of this street, which is also their stage number. */
+export function startOnStreet(session, streetId) {
+  for (const player of session.players) {
+    Object.assign(player, { streetId, stageNumber: streetId, stage: 'not-started' });
+  }
+}
+
+/**
+ * Gives the game a session of so many players (0 is the demo) in the middle of things: it takes over the
+ * players, the turn and the clock as they stand, which no game does. A test that sets a state up by hand
+ * uses it.
+ */
+export function useMode(game, count) {
+  const previous = game.session;
+
+  if (previous.playerCount === count) {
+    return;
+  }
+
+  const session = newSession(game, count);
+
+  for (const [index, player] of session.players.entries()) {
+    const source = previous.players[index];
+
+    Object.assign(player, source);
+    passedRecords.set(player, passedRecords.get(source) ?? false);
+    passedDigits.set(player, passedDigits.get(source));
+  }
+
+  session.turn = previous.turn;
+  session.secondsRemaining = previous.secondsRemaining;
+  session.framesToNextSecond = previous.framesToNextSecond;
+  game.current = session;
 }
 
 // Whose turn it is as the recordings number it: 0 nobody, 1 and 2 the players. The game names them.
@@ -249,7 +289,7 @@ const TURNS = [undefined, 'first', 'second'];
 export const turnOfOrdinal = (ordinal) => TURNS[ordinal];
 export const ordinalOfTurn = (turn) => TURNS.indexOf(turn);
 
-Object.defineProperty(GameSession.prototype, 'activePlayerOrdinal', {
+Object.defineProperty(BaseSession.prototype, 'activePlayerOrdinal', {
   configurable: true,
   get() {
     return ordinalOfTurn(this.turn);
@@ -275,54 +315,96 @@ export function menuDeviceMarkerOf(menu) {
 
 // The player records used to hold the stage "progress" as a byte: 0 before any stage was passed,
 // else the ASCII digit after the passed stage's ones digit (49 + digit), one in each record.
-// The game keeps whether a player earns the time bonus (PlayerState.earnsTimeBonus); this adapter plays the
+// The game keeps whether a player earns the time bonus (Player.earnsTimeBonus); this adapter plays the
 // original's two records, following its three writers: a stage passed (the ones digit of the stage
 // number just completed, in the active record), a hand-over (the incoming record's value is copied to
-// both) and a test setting it. A new game clears both. After each writer the active player's value is the
+// both) and a test setting it. A new session starts with neither. After each writer the active player's value is the
 // active record's, so a pin that sets an unreachable pair (the incoming record passed) still sees the
 // original's results; for the states a game can reach, tests/passed-stage.test.mjs shows the two agree.
 const passedDigits = new WeakMap();
 const passedRecords = new WeakMap();
-const { advanceStageState } = GameSession.prototype;
+const { moveOnTo } = BaseSession.prototype;
 
-GameSession.prototype.advanceStageState = function advanceAndRememberDigit() {
+BaseSession.prototype.moveOnTo = function moveOnAndRememberDigit(streetId) {
   const player = this.active;
   const digit = player.stageNumber % 10;
-  const result = advanceStageState.call(this);
 
+  moveOnTo.call(this, streetId);
   passedRecords.set(player, true);
   passedDigits.set(player, digit);
-
-  return result;
 };
 
-// The hand-over exists in the two-player session only, and every session starts a game.
-for (const session of [DemoGameSession, OnePlayerGameSession, TwoPlayerGameSession]) {
-  const { switchPlayerState, startGame } = session.prototype;
+// The hand-over exists in the two-player session only.
+const { passTurn } = TwoPlayerSession.prototype;
 
-  session.prototype.switchPlayerState = function switchAndCopyDigit() {
-    const passed = passedRecords.get(this.alternate) ?? false;
-    const digit = passedDigits.get(this.alternate);
-    const switched = switchPlayerState.call(this);
+TwoPlayerSession.prototype.passTurn = function passTurnAndCopyDigit() {
+  const passed = passedRecords.get(this.alternate) ?? false;
+  const digit = passedDigits.get(this.alternate);
+  const switched = passTurn.call(this);
 
-    if (switched) {
-      for (const record of this.players) {
-        passedRecords.set(record, passed);
-        passedDigits.set(record, digit);
-      }
-
-      this.active.earnsTimeBonus = passed;
+  if (switched) {
+    for (const record of this.players) {
+      passedRecords.set(record, passed);
+      passedDigits.set(record, digit);
     }
 
-    return switched;
+    this.active.earnsTimeBonus = passed;
+  }
+
+  return switched;
+};
+
+// The original had one set of player records and one clock for as long as it ran. Its demo started with the
+// lives, the turn and the clock the last game left, and the menu showed them with the number of players it
+// offered. The game gives every playthrough a session of its own (approved by Alex, 2026-12-17), and the
+// pictures are the same; the recordings hold those values, so this adapter remembers them.
+const left = new WeakMap();
+const openMenus = new WeakSet();
+const { startSession } = Game.prototype;
+const { run } = TitleMenu.prototype;
+
+Game.prototype.startSession = function startAndRememberWhatWasLeft(session) {
+  const last = recordedSessionOf(this);
+
+  startSession.call(this, session);
+
+  if (session.isDemo) {
+    left.set(session, last);
+  }
+};
+
+TitleMenu.prototype.run = async function runAndMarkOpen() {
+  openMenus.add(this);
+
+  try {
+    return await run.call(this);
+  } finally {
+    openMenus.delete(this);
+  }
+};
+
+/** The session's values as the original held them: its demo and its menu keep what the last game left. */
+export function recordedSessionOf({ session, lobby: { menu } }) {
+  const inMenu = openMenus.has(menu);
+  const { lives, alternateLives, ordinal, seconds } = left.get(session) ?? {
+    lives: session.active.lives,
+    alternateLives: session.alternate.lives,
+    ordinal: session.activePlayerOrdinal,
+    seconds: session.secondsRemaining,
   };
 
-  session.prototype.startGame = function startAndClearRecords() {
-    startGame.call(this);
-
-    for (const record of this.players) {
-      passedRecords.set(record, false);
-    }
+  return {
+    playerCount: inMenu ? menu.players : session.playerCount,
+    // The menu set the stage number to the street it offers, which the demo kept.
+    stageNumber: recordedStageNumberOf(
+      inMenu
+        ? { stage: 'not-started', streetId: menu.street, stageNumber: menu.street }
+        : { ...session.active, ...(session.isDemo && { stageNumber: menu.street }) },
+    ),
+    lives,
+    alternateLives,
+    ordinal,
+    seconds,
   };
 }
 
