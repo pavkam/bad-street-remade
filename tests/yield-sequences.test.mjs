@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Facing } from '../dist/units/facing.js';
 import { UnitSize } from '../dist/units/unit-size.js';
-import { UnitBeat } from '../dist/units/unit-engine.js';
+import { UnitBeat } from '../dist/units/unit-script.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { Impact } from '../dist/combat/impact.js';
 import { HeldLinkedStrike } from '../dist/units/player/actions/index.js';
