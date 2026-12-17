@@ -1,7 +1,8 @@
 import { type ActionSelection, ActorSignal, Impact } from './action.js';
 import { ActorSize } from './actor-size.js';
 import { Interruption } from './slots.js';
-import { fuseImpact } from '../sounds/fuse-impact.js';
+import { SoundPriority } from './sound-priority.js';
+import { fuseImpact } from '../sounds/index.js';
 import type { ActorSequence } from './actor.js';
 import { EffectActor } from './effect.js';
 import { enemy } from './enemy.js';
@@ -82,7 +83,7 @@ class BombActor extends EffectActor {
 
     this.setPlayerAttackerHeading();
     this.game.response.requestShake();
-    this.sound(fuseImpact);
+    this.sound(fuseImpact, SoundPriority.blast, 'the bomb goes off');
     this.broadcast(ActorSignal.Blast);
 
     yield this.presentFrame(step(poses.FuseFirst));

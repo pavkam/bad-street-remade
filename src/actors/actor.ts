@@ -28,7 +28,7 @@ import {
   sameIdentity,
   SpawnBehavior,
 } from './action.js';
-import { type GameSound, Strength } from '../sounds/game-sound.js';
+import type { Track } from '../audio/index.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from './landmarks.js';
 import { refreshAction } from './action-cycle.js';
 import { step } from './shared/frames.js';
@@ -386,13 +386,12 @@ export abstract class Actor extends ActorEngine {
     this.state.holdState = HoldState.Active;
   }
 
-  /** Asks for a sound: it plays only if it is stronger than the one playing, so one already playing is not restarted. */
-  sound(sound: GameSound | undefined): void {
-    const { audio } = this.game;
-
-    if (sound && sound.strength > (audio.playing?.strength ?? Strength.Theme)) {
-      audio.playEffect(sound);
-    }
+  /**
+   * Asks for a sound. It is heard only over one of a lower priority (`SoundPriority`), so one already playing
+   * is not restarted. The reason says why, to whoever looks into what plays.
+   */
+  sound(sound: Track, priority: number, reason: string): void {
+    this.game.audio.play(sound, priority, reason);
   }
 
   award(points: number): void {

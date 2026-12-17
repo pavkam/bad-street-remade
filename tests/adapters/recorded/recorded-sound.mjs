@@ -1,6 +1,6 @@
 import { Synthesizer } from '../../../dist/audio/synthesizer.js';
-import { Strength } from '../../../dist/sounds/game-sound.js';
-import { knockdown } from '../../../dist/sounds/knockdown.js';
+import { SoundPriority } from '../../../dist/actors/sound-priority.js';
+import { grannyProjectile, knockdown, recovery } from '../../../dist/sounds/index.js';
 
 /**
  * The sound the recordings were made with. The game departs from it in four approved ways
@@ -22,54 +22,73 @@ export function withRecordedSound(game) {
   return game;
 }
 
+/** The voices that began before they were given a vibrato, or the lack of one: they kept the one left to them. */
+const KEPT_VIBRATO = new Map([
+  [knockdown, [0, 1]],
+  [recovery, [0]],
+  [grannyProjectile, [0]],
+]);
+
 /**
  * A voice of the effects kept its pitch and its vibrato from one effect to the next, and the output what it was
  * last asked for. A game began with the voices as a knockdown leaves them.
  */
-function carryVoices(audio) {
+function carryVoices(audio, left = voicesAfter(knockdown)) {
   const { mixer } = audio;
-  let effects = voicesAfter(knockdown);
+  let { channels } = left;
+  const vibratos = [...left.vibratos];
 
   Object.defineProperty(audio, 'mixer', { get: () => mixer, set() {} });
   Object.defineProperty(audio, 'effects', {
-    get: () => effects,
+    get: () => channels,
     set(next) {
       for (const [index, channel] of next.entries()) {
-        const { pitch, note, octave, wave, instrument } = effects[index];
+        const { pitch, note, octave, wave } = channels[index];
+        const keeps = KEPT_VIBRATO.get(audio.selected)?.includes(index);
+        const kept = vibratos[index];
+        const modulate = channel.modulate.bind(channel);
 
         Object.assign(channel, { pitch, note, octave, wave });
+        channel.modulate = (beat) => {
+          const isUnset = beat.slide === undefined && beat.vibrato === undefined;
+          const played = keeps && isUnset ? { ...beat, vibrato: kept } : beat;
 
-        if (instrument.vibrato) {
+          // The rest of the held strike was a note struck, too low to be heard.
+          channel.struck ||= beat.sounds === 'rest';
           // Where a swing begins is the game's own; the original always began halfway up.
-          channel.instrument = { vibrato: { ...instrument.vibrato, begins: undefined } };
-        }
+          vibratos[index] = played.vibrato && { ...played.vibrato, begins: undefined };
+          modulate(played);
+        };
       }
 
-      effects = next;
+      channels = next;
     },
   });
+
+  return { vibratos, current: () => channels };
 }
 
-/** The voices of a sound that has been played to its end. */
+/** What a sound that has been played to its end leaves of its voices, when nothing was left to it. */
 function voicesAfter(sound) {
   const audio = new Synthesizer({ playTone() {}, playNoise() {}, silence() {} });
+  const { vibratos, current } = carryVoices(audio, { channels: audio.effects, vibratos: [] });
 
-  audio.playEffect(sound);
+  audio.play(sound, 0, 'what it leaves');
 
   while (audio.playing === sound) {
     audio.tick();
   }
 
-  return audio.effects;
+  return { channels: current(), vibratos };
 }
 
-/** The punch, the strike forward and the knockback were as weak as the theme, so they never cut in. */
+/** The punch, the strike forward and the knockback had the priority of the theme, so they never cut in. */
 function muteBlows(audio) {
-  const playEffect = audio.playEffect.bind(audio);
+  const play = audio.play.bind(audio);
 
-  audio.playEffect = (effect) => {
-    if (effect.strength > Strength.Blow) {
-      playEffect(effect);
+  audio.play = (effect, priority, reason) => {
+    if (priority > SoundPriority.blow) {
+      play(effect, priority, reason);
     }
   };
 }
@@ -79,8 +98,11 @@ function regrowPause(audio) {
   const stepTrack = audio.stepTrack.bind(audio);
   let played = 0;
 
-  audio.playTrack = () => {
-    audio.selected = audio.track;
+  audio.playMusic = () => {
+    const { started, restartPending } = audio;
+
+    Synthesizer.prototype.playMusic.call(audio);
+    Object.assign(audio, { started, restartPending });
   };
 
   audio.stepTrack = (track, starts) => {

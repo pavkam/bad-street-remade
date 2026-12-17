@@ -1,4 +1,5 @@
-import { recovery } from '../sounds/recovery.js';
+import { SoundPriority } from './sound-priority.js';
+import { recovery } from '../sounds/index.js';
 import { InteractionId } from './interactions.js';
 import { step } from './shared/frames.js';
 import { partnerOf } from './slots.js';
@@ -51,7 +52,7 @@ export abstract class EffectActor extends Actor {
     this.snapshotFacing();
     this.saveFixedAction(() => this.fallingRecovery());
     this.beginRecovery();
-    this.sound(recovery);
+    this.sound(recovery, SoundPriority.blast, 'someone recovers');
     this.restartRecoveryCountdown();
 
     do {
@@ -72,7 +73,7 @@ export abstract class EffectActor extends Actor {
       yield this.presentFrame(step('recoveryHidden', { stop: true }));
     } while (this.advanceRecovery().finished);
 
-    this.sound(recovery);
+    this.sound(recovery, SoundPriority.blast, 'someone appears again');
     this.restartRecoveryCountdown();
 
     do {

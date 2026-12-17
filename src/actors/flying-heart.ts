@@ -2,7 +2,8 @@ import { GameParameters } from '../parameters.js';
 import { ActorSize } from './actor-size.js';
 import { STREET_ROW } from './landmarks.js';
 import { Interruption } from './slots.js';
-import { extraLife } from '../sounds/extra-life.js';
+import { SoundPriority } from './sound-priority.js';
+import { extraLife } from '../sounds/index.js';
 import { type ActionSelection, Impact } from './action.js';
 import type { ActorSequence } from './actor.js';
 import { EffectActor } from './effect.js';
@@ -81,7 +82,7 @@ class FlyingHeartActor extends EffectActor {
 
       this.restorePlayerHealth();
       this.award(PICKUP_SCORE);
-      this.sound(extraLife);
+      this.sound(extraLife, SoundPriority.award, 'the player catches the heart');
       yield this.remove();
 
       return;

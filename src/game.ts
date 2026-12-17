@@ -15,10 +15,8 @@ import type { ActorContext, ActorPlay, Controls } from './actors/context.js';
 import { PurseBonus } from './actors/granny.js';
 import type { SoundOutput, SoundSystem } from './audio/index.js';
 import { Synthesizer } from './audio/synthesizer.js';
-import { extraLife } from './sounds/extra-life.js';
-import type { GameSound } from './sounds/game-sound.js';
-import { impact } from './sounds/impact.js';
-import { streetTheme } from './sounds/street-theme.js';
+import { SoundPriority } from './actors/sound-priority.js';
+import { extraLife, impact, streetTheme } from './sounds/index.js';
 import { INITIAL_POSE } from './actors/player/poses.js';
 import { Slots } from './actors/slots.js';
 import { ActorSpawner } from './actors/spawner.js';
@@ -135,7 +133,7 @@ export class Game {
   /** The playthrough that is on, or the last one while the menu is up (see `startSession`). */
   private current: Session;
   readonly purse: PurseBonus;
-  readonly audio: SoundSystem<GameSound>;
+  readonly audio: SoundSystem;
   /** Holds the buttons in the demo; its gestures go on from one demo to the next. */
   readonly demoPlayer: DemoPlayer;
   /** What the actors read of the game being played. */
@@ -183,7 +181,7 @@ export class Game {
 
     this.screenText = new TextLayer(font);
     // The session's own parts: each takes only what it uses, built in dependency order.
-    this.audio = new Synthesizer<GameSound>(environment?.speaker ?? NO_OUTPUT);
+    this.audio = new Synthesizer(environment?.speaker ?? NO_OUTPUT);
     this.audio.enqueue(streetTheme);
     this.demoPlayer = new DemoPlayer(this.randomInteger);
     this.current = this.newDemo();
@@ -315,7 +313,8 @@ export class Game {
       onExtraLife: () => {
         // It plays over any sound but itself: a second life while it plays does not start it again.
         if (this.audio.playing !== extraLife) {
-          this.audio.playEffect(extraLife);
+          this.audio.playMusic();
+          this.audio.play(extraLife, SoundPriority.award, 'the player earns a life');
         }
       },
     };

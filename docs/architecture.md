@@ -30,7 +30,7 @@ src/
   ├── actors/     one file per enemy, what they share, the five slots, the world's wraps, motion, geometry, landmarks
   ├── hud/        the status panel: its layout, values and drawing
   ├── rendering/  the Screen and its layers, drawing, the font, the presenter
-  ├── sounds/     the music and the effects, one file each, and how strong each is
+  ├── sounds/     the music and the effects, one file each
   └── audio/      the sound system: plays sounds on an output, knows nothing of the game
 ```
 

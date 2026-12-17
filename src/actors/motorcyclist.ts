@@ -1,8 +1,8 @@
 import { ActorKind } from './kinds.js';
 import { ActorSize } from './actor-size.js';
 import { Interruption } from './slots.js';
-import { fuseImpact } from '../sounds/fuse-impact.js';
-import { knockback } from '../sounds/knockback.js';
+import { SoundPriority } from './sound-priority.js';
+import { fuseImpact, knockback } from '../sounds/index.js';
 import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence, Starts } from './actor.js';
 import { EffectActor } from './effect.js';
@@ -50,7 +50,7 @@ class MotorcyclistActor extends EffectActor {
   /** He is flung away, slower with every frame. */
   protected *impact(): ActorSequence {
     this.setInterruption(Interruption.ByNothing);
-    this.sound(knockback);
+    this.sound(knockback, SoundPriority.blow, 'the motorcyclist is flung away');
     this.leaveAtScreenEdge(() => this.finishMotorcyclistImpact());
     yield this.presentFrame(step(poses.ImpactRaised, { speed: 24 }));
     yield this.presentFrame(step(poses.ImpactRaised, { speed: 21 }));
@@ -64,7 +64,7 @@ class MotorcyclistActor extends EffectActor {
 
   protected *finishMotorcyclistImpact(): ActorSequence {
     this.loseStamina(10);
-    this.sound(fuseImpact);
+    this.sound(fuseImpact, SoundPriority.blast, 'the motorcycle crashes');
     yield this.presentFrame(step(poses.ImpactRecoil, { hold: 4, stop: true }));
     this.award(SCORE);
     yield this.remove();
