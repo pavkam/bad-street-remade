@@ -83,8 +83,8 @@ export function workspaceStateOf(game) {
   // The fixtures named the follow speed after the units it asked for.
   out['camera.requestedUnitsPerUpdate'] = out['camera.follow'];
   delete out['camera.follow'];
-  // The shake is the camera's offset now; the recordings held the shake request on the renderer.
-  delete out['camera.shakeRows'];
+  // The camera says whether it is shaken; the recordings held the shake request on the renderer.
+  delete out['camera.shaken'];
   // The recordings kept the requested shake and the colour behind a screen on the renderer.
   out['renderer.backgroundColor'] = recordedNumber(colourOf(SCREEN_COLOURS.ground));
   flatten(game.response, 'renderer.response', out, 1);
