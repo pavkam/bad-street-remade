@@ -1,27 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { recordedEntity, recordedPool } from './adapters/recorded/recorded-entity.mjs';
-import { Game } from '../dist/game/game.js';
 import { readFileSync } from 'node:fs';
+import { captureEntityPool } from './pins/entity-pool/entity-pool-capture.mjs';
 
-// The session's reset used to put every entity record back to its starting values; it ran once, on a
-// pool just built. tests/fixtures/entity-pool-start.json is the pool as that reset left it, recorded
-// from 556056e before the reset was removed (docs/evidence/removed-actor-routines.md, "The entity pool is built
-// in its session-start state"): a newly built game must hold exactly that, field by field.
-test('a new game holds the entity state the session reset left', () => {
-  const game = new Game({ randomInteger: () => 0 });
-  const held = JSON.parse(
-    JSON.stringify(
-      {
-        ...recordedPool(game.slots, game.cast.shared),
-        items: game.slots.items.map(recordedEntity),
-      },
-      (key, value) => (key === 'game' ? undefined : value),
-    ),
-  );
+// The baseline (tools/baseline/write-baseline.mjs) of the pool a newly built game holds, field by field.
+test('a new game holds its baseline pool', () => {
   const left = JSON.parse(
     readFileSync(new URL('./fixtures/entity-pool-start.json', import.meta.url)),
   );
 
-  assert.deepEqual(held, left);
+  assert.deepEqual(captureEntityPool(), left);
 });

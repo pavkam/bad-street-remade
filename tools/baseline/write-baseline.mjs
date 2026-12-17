@@ -229,6 +229,11 @@ const PINS = [
     '../../tests/pins/present-frames/present-frames-scenarios.mjs',
     'presentFrameScenarios',
   ],
+  [
+    'entity-pool-start',
+    '../../tests/pins/entity-pool/entity-pool-capture.mjs',
+    'captureEntityPool',
+  ],
 ];
 
 // Each pin plays in a process of its own, as its test does: some pins still import adapters that change

@@ -558,7 +558,7 @@ Writers traced:
 
 `compare-builds` leaves the member out of the impact list it draws from, so a build that still has it indexes the same list. The
 recorded numbering keeps the impact (`tests/adapters/recorded/event-numbers.mjs`), and the routine, with the roles it used and the
-poses they reached, lives on in `tests/adapters/recorded/held-guard.mjs` for the yield pins.
+poses they reached, lived on in `tests/adapters/recorded/held-guard.mjs` for the yield pins until they became the game's own baselines; it is gone with its two scenarios.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/actors/combat/locomotion.ts` (and the files above).
 
@@ -750,7 +750,7 @@ Writer trace of the checkpoint (`active.checkpoint`; `difficulty` at the tag, sa
 
 Bounds: the five scenery objects list one to three restart points (`src/scenarios/sceneries.ts`), `StageDirector.startEncounter` throws past the list, and `advanceCheckpoint` is called once per further restart point of a street's script, so the checkpoint is at most 2. The tape trace over all 88 recordings (both profiles): the checkpoint at a stage timer start was 0 (118 times), 1 (16), 2 (28), never 3; after an advance 1 (32) and 2 (18). A street a future author writes with more restart points names a name for each (`STREET_CHECKPOINTS`, which has three) and gives each its penalty; a start past the list is an error, never another restart point's penalty.
 
-The stage-clock pins (`session-rules`, `ui-residue`) set checkpoints 0 to 7 on every street and recorded the table's values, so the one writer of those inputs, their captures, builds the game from `tests/adapters/recorded/recorded-restart-points.mjs` (the original streets with eight restart points whose penalties are the table by order and wrap); the pins themselves are unchanged. `tests/street-configuration.test.mjs` checks the penalties of every shipped street against 0, 30 and 40 by order and that a checkpoint past the list throws. Restore with `git show <the commit before>:src/game/session/players.ts` and `src/game/parameters.ts`.
+The stage-clock pins (`session-rules`, `ui-residue`) set checkpoints 0 to 7 on every street and recorded the table's values, so the one writer of those inputs, their captures, built the game from `tests/adapters/recorded/recorded-restart-points.mjs` (the original streets with eight restart points whose penalties are the table by order and wrap) until the pins became the game's own baselines, which read each shipped street's own restart points; that adapter is gone with them. `tests/street-configuration.test.mjs` checks the penalties of every shipped street against 0, 30 and 40 by order and that a checkpoint past the list throws. Restore with `git show <the commit before>:src/game/session/players.ts` and `src/game/parameters.ts`.
 
 ## A new encounter starts scrolling: the scroll gate is not carried over from the last one (#939)
 

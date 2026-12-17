@@ -2,11 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SHIPPED_SHEETS, unitPoses } from '../dist/units/families.js';
 import { poseOf } from '../dist/units/pose-of.js';
-import {
-  FIRST_ABSOLUTE_SELECTOR,
-  localNumber,
-  selectorOfPose,
-} from './adapters/recorded/pose-numbers.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
 
 // Every sheet that takes part in the shared hit reactions (data/actor-animations/combat.ts) must
@@ -84,20 +79,6 @@ const reactionPoses = {
   },
 };
 
-// The slot numbers the shared reactions used before sheets declared their roles; the numbers an
-// entity keeps (and every recorded game holds) are unchanged.
-const RECORDED_SLOTS = {
-  stance: 0,
-  walkSecond: 1,
-  walkThird: 2,
-  walkFourth: 3,
-  recoil: 4,
-  grounded: 5,
-  reel: 6,
-  head: 8,
-  flinch: 9,
-};
-
 test('each reacting sheet declares the named pose for every reaction role it has', () => {
   for (const [kind, expected] of Object.entries(reactionPoses)) {
     const { poses, reactions } = unitPoses[kind];
@@ -111,19 +92,10 @@ test('each reacting sheet declares the named pose for every reaction role it has
     for (const [role, poseName] of Object.entries(expected)) {
       assert.equal(reactions[role], poses[poseName], `${kind}: ${role} is ${poseName}`);
       assert.equal(poseOf(role, kind, SHIPPED_SHEETS), poses[poseName], `${kind}: ${role}`);
-      assert.equal(localNumber(kind, poseName), RECORDED_SLOTS[role], `${kind}: ${role}`);
     }
   }
 });
 
 test('a sheet without a reaction role refuses it', () => {
   assert.throws(() => poseOf('walkFourth', UnitKind.Mafioso, SHIPPED_SHEETS), /no walkFourth pose/);
-});
-
-test('the fight cloud poses the transformed hit shows are mafioso sheet poses above the absolute threshold', () => {
-  assert.equal(selectorOfPose(-1, { kind: UnitKind.Mafioso, name: 'FightCloudLimbLeft' }), 90);
-  assert.equal(selectorOfPose(-1, { kind: UnitKind.Mafioso, name: 'FightCloudLimbBelow' }), 91);
-  assert.equal(selectorOfPose(-1, { kind: UnitKind.Mafioso, name: 'FightCloudLimbRight' }), 92);
-  assert.equal(selectorOfPose(-1, { kind: UnitKind.Mafioso, name: 'FightCloudLimbTop' }), 93);
-  assert.equal(FIRST_ABSOLUTE_SELECTOR, 90);
 });

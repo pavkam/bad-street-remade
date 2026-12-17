@@ -11,15 +11,16 @@ import { createHash } from 'node:crypto';
 import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/artwork/font-tiles.js';
 import { bitmapFile, fileBitmap, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { sharedSheets, unitPoses } from '../dist/units/families.js';
-import { RECORDED_SPRITE_FILES } from './adapters/recorded/pose-numbers.mjs';
 
 test('every pose that draws something has a picture of its own file', () => {
   const { sprites } = loadRuntimeArtwork();
-  const files = new Set(RECORDED_SPRITE_FILES.filter((file) => file !== 'blank'));
-
-  // 142 poses share 120 pictures: poses that look alike name one file, and a pose that draws nothing has none.
-  assert.equal(RECORDED_SPRITE_FILES.length, 142);
-  assert.equal(files.size, 120);
+  const sheets = [...Object.values(unitPoses), ...Object.values(sharedSheets)];
+  // A pose that draws nothing names no picture.
+  const files = new Set(
+    sheets.flatMap(({ poses }) =>
+      Object.values(poses).flatMap(({ image }) => (image === undefined ? [] : [image])),
+    ),
+  );
 
   for (const file of files) {
     const { width, height, pixels } = sprites.get(file);

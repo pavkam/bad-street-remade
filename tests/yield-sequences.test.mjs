@@ -33,7 +33,6 @@ import {
   restoreTransformedAsset,
   transformedHitReaction,
 } from '../dist/units/enemies/reactions/transform.js';
-import { heldGuard } from './adapters/recorded/held-guard.mjs';
 import {
   fourFrameExit,
   fourFrameWalk,
@@ -293,16 +292,6 @@ const SCENARIOS = {
     start: (actor) => actor.deathResponse(),
     script: (actor) => timedRemoval(actor),
     scripted: { repeat: [true, true, false] },
-  },
-  'guard: held while the command is unchanged': {
-    preset: 'mafioso-from-right',
-    script: (actor) => heldGuard(actor),
-    scripted: { commandUnchanged: [true, true, false] },
-  },
-  'guard: released at once': {
-    preset: 'mafioso-from-right',
-    script: (actor) => heldGuard(actor),
-    scripted: { commandUnchanged: [false] },
   },
   'player: held linked strike misses': {
     preset: 'mafioso-from-right',
