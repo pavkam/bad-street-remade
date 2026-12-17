@@ -8,7 +8,6 @@ import {
   presetNumber,
   presetOfNumber,
   RECORDED_PRESETS,
-  SpawnPreset,
 } from './adapters/recorded/kind-numbers.mjs';
 import { unitSpawns } from './adapters/shipped.mjs';
 import { sharedSheets, spriteFiles, unitPoses } from '../dist/units/families.js';
@@ -69,10 +68,10 @@ test('named actor classes retain every original content ID and spawn identity', 
     RECORDED_PRESETS.map((preset) => kindNumber(unitSpawns[preset].role)),
     [0, 1, 2, 3, 8, 4, 5, 6, 7, 9, 10, 11, 1, 4, 12, 13, 14, 15, 16, 17, 18, 19],
   );
-  assert.equal(presetNumber(SpawnPreset.MafiosoFromRight), 1);
-  assert.equal(presetNumber(SpawnPreset.MafiosoFromLeft), 12);
-  assert.equal(presetNumber(SpawnPreset.GrannyFromRight), 5);
-  assert.equal(presetNumber(SpawnPreset.GrannyFromLeft), 13);
+  assert.equal(presetNumber('mafioso-from-right'), 1);
+  assert.equal(presetNumber('mafioso-from-left'), 12);
+  assert.equal(presetNumber('granny-from-right'), 5);
+  assert.equal(presetNumber('granny-from-left'), 13);
 });
 
 test('all spawn presets enter with their original position, facing, health and expiry', () => {

@@ -4,7 +4,7 @@ import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 // throw, each with the positions, pose, sounds, score and health it shows. Recorded on 948b6ea, before
 // the thrown objects were split into one class each, so the split is held to what was played before it.
 import { holdButtons } from '../../adapters/buttons.mjs';
-import { kindNumber, SpawnPreset } from '../../adapters/recorded/kind-numbers.mjs';
+import { kindNumber } from '../../adapters/recorded/kind-numbers.mjs';
 import { UnitKind } from '../../../dist/units/kinds.js';
 import { startCast } from '../../adapters/play-stage.mjs';
 
@@ -70,8 +70,8 @@ function play({ preset, x, playerX, roll, updates, holds = [], health, purseProg
   return rows;
 }
 
-const SCALPER = { preset: SpawnPreset.Scalper, x: 150 };
-const GRANNY = { preset: SpawnPreset.GrannyFromRight, x: 300, playerX: 100 };
+const SCALPER = { preset: 'scalper', x: 150 };
+const GRANNY = { preset: 'granny-from-right', x: 300, playerX: 100 };
 const FORWARD_THROW = BUTTONS.down | BUTTONS.attack;
 
 const GRAB_AT = [8, 24, 50];

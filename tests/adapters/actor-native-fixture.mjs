@@ -2,7 +2,6 @@
 import { useMode } from './session-probe.mjs';
 import assert from 'node:assert/strict';
 import { Game } from '../../dist/game.js';
-import { SpawnPreset } from './recorded/kind-numbers.mjs';
 
 export function actorFixture(preset, random) {
   let randomCalls = 0;
@@ -15,12 +14,11 @@ export function actorFixture(preset, random) {
   game.session.active.streetId = 1;
   game.playfield.spawner.clearSlots();
   assert.equal(
-    game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[SpawnPreset.Player]) ===
-      'spawned',
+    game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns['player']) === 'spawned',
     true,
   );
 
-  if (preset !== SpawnPreset.Player) {
+  if (preset !== 'player') {
     assert.equal(
       game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[preset]) === 'spawned',
       true,

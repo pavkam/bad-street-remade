@@ -1,0 +1,62 @@
+// A unit's slot and the slot pool as plain data in the game's own terms, for the pins: every field the
+// game holds, with what refers elsewhere named instead of copied (another unit by its slot, a spawn by
+// its name, a pose by its sheet and name).
+import { sharedSheets, unitPoses } from '../../dist/units/families.js';
+import { unitSpawns } from './shipped.mjs';
+
+const POSE_NAMES = new Map(
+  [
+    ...Object.entries(unitPoses).map(([kind, sheet]) => [kind, sheet.poses]),
+    ...Object.entries(sharedSheets).map(([name, sheet]) => [name, sheet.poses]),
+  ].flatMap(([sheet, poses]) =>
+    Object.entries(poses).map(([name, pose]) => [pose, `${sheet}.${name}`]),
+  ),
+);
+const SPAWN_NAMES = new Map(Object.entries(unitSpawns).map(([name, spawn]) => [spawn, name]));
+
+/** A pose by its sheet and name; one the shipped sheets do not hold, by its picture. */
+export function poseName(pose) {
+  return pose === undefined
+    ? undefined
+    : (POSE_NAMES.get(pose) ?? `picture ${pose.image ?? 'blank'}`);
+}
+
+/** A spawn by its name; one the shipped families do not hold, as its values. */
+export function spawnName(spawn) {
+  return spawn === undefined ? undefined : (SPAWN_NAMES.get(spawn) ?? spawn);
+}
+
+const isSlot = (value) =>
+  value !== null && typeof value === 'object' && 'seen' in value && 'index' in value;
+
+/** One unit's slot: its fields, a unit it refers to by slot, its spawn and poses by name. */
+export function unitRecord(slot) {
+  const { spawn, shownPose, selectedPose, seen, partner, target, ...rest } = slot;
+
+  return JSON.parse(
+    JSON.stringify(
+      {
+        ...rest,
+        spawn: spawnName(spawn),
+        shownPose: poseName(shownPose),
+        selectedPose: poseName(selectedPose),
+        seen: { ...seen, pose: poseName(seen.pose) },
+        partner: partner?.index,
+        target: target?.index,
+      },
+      (key, value) =>
+        key !== '' && isSlot(value) ? `slot ${value.index}` : value === undefined ? null : value,
+    ),
+  );
+}
+
+/** The slot pool and what all units share, every slot as `unitRecord` gives it. */
+export function poolRecord(slots, shared = {}) {
+  const { items, ...pool } = slots;
+
+  return {
+    ...JSON.parse(JSON.stringify(pool)),
+    shared: JSON.parse(JSON.stringify(shared)),
+    items: items.map(unitRecord),
+  };
+}
