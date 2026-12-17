@@ -52,7 +52,7 @@ export async function cueRecorder(root, replaced = {}, prepare = withRecordedSou
     const actor = new PlayerUnit(game, game.slots.items[0]);
 
     // Enter just after the title's timer installation, using the shipped startup track cursors.
-    game.soundTimerActive = true;
+    game.startSoundTimer();
     prepare(game);
     startCue(game.audio, soundFor(cue));
     const ticks = [];

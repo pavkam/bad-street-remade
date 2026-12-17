@@ -42,7 +42,7 @@ export async function captureOverlaps(root) {
       const audio = game.audio;
       const actor = new PlayerUnit(game, game.slots.items[0]);
 
-      game.soundTimerActive = true;
+      game.startSoundTimer();
       withRecordedSound(game);
       startCue(audio, soundFor(1));
 

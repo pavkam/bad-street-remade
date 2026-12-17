@@ -3,17 +3,16 @@
 import type { UnitFamily } from '../units/families.js';
 import { BrowserOutput } from '../audio/browser-output.js';
 import { Game } from '../game/game.js';
-import type { GameClock, GameEnvironment } from '../game/index.js';
+import type { GameEnvironment } from '../game/index.js';
 import { GameExit } from '../game/game-exit.js';
 import { BrowserKeyboard } from '../keyboard/browser-keyboard.js';
-import { GameParameters } from '../parameters.js';
 import { BUNDLED_ARTWORK, type GameArtwork } from '../rendering/artwork.js';
 import type { Bitmap } from '../rendering/drawing.js';
 import { CanvasPresenter } from '../rendering/presenter.js';
 import type { Street } from '../streets/street.js';
 import { requiredElement } from '../utils.js';
+import { BrowserClock, TICK_MILLISECONDS } from './browser-clock.js';
 
-const TICK_MILLISECONDS = 1000 / GameParameters.clock.framesPerSecond;
 const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';
 
 type BrowserPhase = 'loading' | 'ready' | 'running' | 'disposed';
@@ -25,8 +24,8 @@ interface BrowserGameElements {
 }
 
 /** Owns the page, input, canvas, timers and audio for one browser game. */
-export class BrowserGame implements GameEnvironment, GameClock {
-  readonly clock = this;
+export class BrowserGame implements GameEnvironment {
+  readonly clock = new BrowserClock();
   readonly speaker = new BrowserOutput();
   /** The keyboard of the game being played: each game starts with one that holds no keys. */
   keyboard = new BrowserKeyboard();
@@ -38,7 +37,6 @@ export class BrowserGame implements GameEnvironment, GameClock {
   private phase: BrowserPhase = 'loading';
   private artwork: GameArtwork | undefined;
   private game: Game | undefined;
-  private startedAt = 0;
   private timer: ReturnType<typeof setInterval> | undefined;
   constructor(readonly elements: BrowserGameElements) {
     this.canvas = new CanvasPresenter(elements.canvas, this.listeners.signal);
@@ -94,7 +92,7 @@ export class BrowserGame implements GameEnvironment, GameClock {
         return;
       }
 
-      this.startedAt = performance.now();
+      this.clock.start();
       this.keyboard = new BrowserKeyboard();
       const game = new Game({ artwork: this.artwork }, this);
 
@@ -129,24 +127,8 @@ export class BrowserGame implements GameEnvironment, GameClock {
     this.elements.status.textContent = message;
   }
 
-  readTick(): number {
-    return Math.floor((performance.now() - this.startedAt) / TICK_MILLISECONDS);
-  }
-
-  async waitForNextTick(previous: number): Promise<number> {
-    while (this.readTick() === previous) {
-      const due = this.startedAt + (this.readTick() + 1) * TICK_MILLISECONDS;
-
-      await this.waitMilliseconds(Math.max(1, due - performance.now()));
-    }
-
-    return this.readTick();
-  }
-
   waitMilliseconds(milliseconds: number): Promise<void> {
-    return new Promise((resolve) => {
-      setTimeout(resolve, Math.max(0, milliseconds));
-    });
+    return this.clock.waitMilliseconds(milliseconds);
   }
 
   yieldInput(): Promise<void> {

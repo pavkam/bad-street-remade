@@ -43,7 +43,7 @@ Only `BrowserGame` (`src/page/browser-game.ts`) and `CanvasPresenter` (`src/rend
 
 ```mermaid
 flowchart TD
-  clock["clock: 18 frames a second (game/game.ts)"] --> play
+  clock["clock: 18 frames a second (game/frame-pacer.ts)"] --> play
   play["stage play loop (streets/stage-play.ts)"] --> follow["follow the player: score, street cues, camera, encounter"]
   follow --> encounter["encounter script spawns and waits (streets/street.ts, encounter host)"]
   encounter --> deaths["player death or stage completion (session/player.ts, streets/stage-play.ts)"]
@@ -55,7 +55,7 @@ flowchart TD
   units --> clock
 ```
 
-1. **The clock.** The game runs at 18 frames a second ([`Game.waitUntilFrameIsDue`](../src/game/game.ts)), and every rule counts frames. The browser supplies a clock of 18 ticks a second and tests inject their own.
+1. **The clock.** The game runs at 18 frames a second ([`FramePacer`](../src/game/frame-pacer.ts)), and every rule counts frames. The browser supplies a clock of 18 ticks a second ([`BrowserClock`](../src/page/browser-clock.ts)) and tests inject their own.
 2. **The stage loop.** [`runStageFrames`](../src/streets/stage-play.ts) is the heart of play. Each pass follows the player (score, street cues, the camera and the encounter), handles death or completion, updates the timer and stamina panels, renders until no frame is pending, and prepares the next frame.
 3. **The encounter.** [`StageDirector`](../src/streets/street.ts) advances the active street's encounter once a frame. The encounter is a generator written in TypeScript under [`src/streets`](../src/streets): it performs its effects in methods (`spawn`, `waitPast`, `pauseScrolling`…) and yields a small scheduling signal; the [`Encounter`](../src/streets/street.ts) that hosts it resumes it on the next update or when a wait is satisfied. A unit's moves are generators too, run by [`UnitScript`](../src/units/unit-script.ts) with its own two beats (continue, pause).
 4. **The units, in slot order.** A unit stands in one of five slots ([`slots.ts`](../src/streets/playfield/slots.ts)). Slots are visited from the highest down, and that order is part of the game: [`Playfield.chooseActions`](../src/streets/playfield/playfield.ts) lets each live unit choose its next action, and [`Playfield.act`](../src/streets/playfield/playfield.ts) advances their animations. A unit is an instance of one class per kind, built by [`UnitRoster.create`](../src/streets/playfield/roster.ts) from the class its family names for the kind ([`families.ts`](../src/units/families.ts)); its data (poses, moves, hits, spawn presets) stays outside the class. Every class extends [`Unit`](../src/units/unit.ts); the player and the enemies are [`Character`](../src/units/character.ts)s, which have stamina and can be held. The player never sees a button: [`player-orders.ts`](../src/streets/player-orders.ts) turns the buttons held and the street's attacks into an order, which he asks for when he is ready for one. A unit's strike goes to the [`CombatEngine`](../src/combat/engine.ts), which answers it within the same step of the move.
