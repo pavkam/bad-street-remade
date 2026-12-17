@@ -1,3 +1,4 @@
+import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import { completionOfByte } from './adapters/stage-completion.mjs';
 import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
 import assert from 'node:assert/strict';
@@ -34,7 +35,7 @@ const syntheticStreet = new Street({
   enemyReach: 64,
   fastMomentum: true,
   strikes: { family: 'combination', sweep: true },
-  panorama: 'grey-stoops',
+  panorama: SHIPPED_PICTURES.get('grey-stoops'),
   checkpoints: [
     { play: playSyntheticStreet },
     { at: 34.48, timePenaltySeconds: 30, play: playSyntheticStreet },

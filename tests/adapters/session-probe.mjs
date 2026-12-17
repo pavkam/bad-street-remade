@@ -159,28 +159,28 @@ Object.defineProperties(GameSession.prototype, {
   stageSecondsRemaining: {
     configurable: true,
     get() {
-      return this.clock.secondsRemaining;
+      return this.secondsRemaining;
     },
     set(value) {
-      this.clock.secondsRemaining = value;
+      this.secondsRemaining = value;
     },
   },
   updatesToNextStageSecond: {
     configurable: true,
     get() {
-      const { framesToNextSecond } = this.clock;
+      const { framesToNextSecond } = this;
 
       return framesToNextSecond === 0 ? 0 : 50 - 3 * (17 - framesToNextSecond);
     },
     set(value) {
-      this.clock.framesToNextSecond = Math.ceil(value / 3);
+      this.framesToNextSecond = Math.ceil(value / 3);
     },
   },
 });
 
 /** What the stage loop did when a stage started: the clock is set, then its panel marked and drawn. */
 export function initializeStageTimerDigitsOf(session, markDirty, drawDigits) {
-  session.clock.start(session.street, session.active.checkpoint);
+  session.startClock(session.street, session.active.checkpoint);
   markDirty();
   drawDigits();
 }
@@ -188,7 +188,7 @@ export function initializeStageTimerDigitsOf(session, markDirty, drawDigits) {
 /** One update of the clock as the stage loop runs it, not in the demo: the panel is drawn after it. */
 export function updateStageClockOf({ session, slots }, redraw) {
   if (!session.isDemo) {
-    session.clock.update(slots.player);
+    session.updateClock(slots.player);
     redraw();
   }
 }

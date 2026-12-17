@@ -34,14 +34,15 @@ export function withSceneryDraws(components) {
   streetRun.enterStreet = (scenery) => {
     const column = enterStreet(scenery);
 
-    const rows = STREET_CUES[scenery.panorama];
+    // Streets 6 to 10 show the dusk repaint of the picture whose draws the original recorded.
+    const rows = STREET_CUES[scenery.panorama.name.replace(/^dusk-/, '')];
 
     // A new picture draws only the base group; a shipped one must have its row.
     cues = rows === undefined ? NO_CUES : rows[components.session.active.checkpoint];
 
     if (cues === undefined) {
       throw new RangeError(
-        `No scenery checks for checkpoint ${String(components.session.active.checkpoint)} of '${scenery.panorama}'`,
+        `No scenery checks for checkpoint ${String(components.session.active.checkpoint)} of '${scenery.panorama.name}'`,
       );
     }
 

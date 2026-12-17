@@ -9,6 +9,8 @@ import {
   rushFromRight,
   slowFromRight,
 } from '../actors/entry.js';
+import greyStoops from '../../assets/graphics/panoramas/grey-stoops.png';
+import greyStoopsSecondEncounter from '../../assets/graphics/panoramas/grey-stoops-second-encounter.png';
 import { Street } from './street.js';
 
 // The opening fills 40 world columns. Each following column brings one more street column into view.
@@ -26,7 +28,7 @@ export const firstStreet = new Street({
   // The shortest reach of the ten streets: the first street's enemies engage from 54 units.
   enemyReach: 54,
   strikes: { family: 'combination', sweep: true },
-  panorama: 'grey-stoops',
+  panorama: greyStoops,
   checkpoints: [
     {
       *play(scene) {
@@ -47,7 +49,7 @@ export const firstStreet = new Street({
     },
     {
       at: 34.48,
-      panorama: 'grey-stoops-second-encounter',
+      panorama: greyStoopsSecondEncounter,
       timePenaltySeconds: 30,
       *play(scene) {
         yield scene.spawn(mafioso.cast, 'First opponent after checkpoint', fromRight);

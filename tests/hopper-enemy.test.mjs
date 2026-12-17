@@ -1,3 +1,4 @@
+import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { build } from 'esbuild';
@@ -409,7 +410,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
       enemyReach: 60,
       fastMomentum: true,
       strikes: { family: 'combination', sweep: true },
-      panorama: 'grey-stoops',
+      panorama: SHIPPED_PICTURES.get('grey-stoops'),
       checkpoints: [
         {
           *play(scene) {

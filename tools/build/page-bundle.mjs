@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { pngImport } from './png-import.mjs';
 import { pictureFolder } from './picture-folder.mjs';
 import { shippedArtworkPlugin } from './shipped-artwork.mjs';
 
@@ -8,7 +9,6 @@ export const inRoot = (path) => fileURLToPath(new URL(`../../${path}`, import.me
 
 /** The modules the build generates under dist/ and the page imports in place of the typed stubs. */
 export const GENERATED = {
-  streetLengths: inRoot('dist/streets/compiled-street-lengths.js'),
   spriteSizes: inRoot('dist/actors/shared/compiled-sprite-sizes.js'),
 };
 
@@ -25,9 +25,6 @@ export const bundleOptions = {
 export const authoredContent = {
   name: 'authored-content',
   setup(builder) {
-    builder.onResolve({ filter: /^\.\/compiled-street-lengths\.js$/ }, () => ({
-      path: GENERATED.streetLengths,
-    }));
     builder.onResolve({ filter: /compiled-sprite-sizes\.js$/ }, () => ({
       path: GENERATED.spriteSizes,
     }));
@@ -44,6 +41,7 @@ export async function bundlePage({ entry, outfile, pictureFolders = {}, spriteFi
     ...bundleOptions,
     entryPoints: [entry],
     plugins: [
+      pngImport,
       shippedArtworkPlugin(root, spriteFiles),
       ...Object.entries(pictureFolders).map(([name, directory]) => pictureFolder(name, directory)),
       authoredContent,

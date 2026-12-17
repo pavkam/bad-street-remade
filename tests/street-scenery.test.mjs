@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Street } from '../dist/streets/street.js';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { ORIGINAL_PANORAMAS as directory } from './adapters/original-artwork.mjs';
 
@@ -18,10 +17,11 @@ const manifests = new Map(
 // manifest (tests/assets/original-panoramas) states the same places in columns. They must agree.
 for (const street of ORIGINAL_TEN) {
   test(`street ${street.id} names a picture and restart points its manifest states in columns`, () => {
-    const manifest = manifests.get(street.panorama);
+    // Streets 6 to 10 show a dusk repaint of the original picture they shared with streets 1 to 5.
+    const manifest = manifests.get(street.panorama.name.replace(/^dusk-/, ''));
 
-    assert.ok(manifest, `no manifest for ${street.panorama}`);
-    assert.equal(Street.panoramaLength(street.panorama), manifest.endColumn);
+    assert.ok(manifest, `no manifest for ${street.panorama.name}`);
+    assert.equal(street.columns, manifest.endColumn);
 
     const entries = Object.values(manifest.entries);
 
@@ -40,13 +40,13 @@ for (const street of ORIGINAL_TEN) {
   });
 }
 
-test('the five pictures are each drawn by the street and the one five places later', () => {
+test("the street five places later shows the dusk repaint of the first one's picture", () => {
   for (let id = 1; id <= 5; id++) {
-    assert.equal(ORIGINAL_TEN[id - 1].panorama, ORIGINAL_TEN[id + 4].panorama);
+    assert.equal(`dusk-${ORIGINAL_TEN[id - 1].panorama.name}`, ORIGINAL_TEN[id + 4].panorama.name);
   }
 
-  // The ten use five pictures, and every one is an original's; more panoramas may exist beside them.
-  const drawn = new Set(ORIGINAL_TEN.map(({ panorama }) => panorama));
+  // Streets 1 to 5 draw the five pictures of the original, repainted; more panoramas may exist beside them.
+  const drawn = new Set(ORIGINAL_TEN.slice(0, 5).map(({ panorama }) => panorama.name));
 
   assert.equal(drawn.size, 5);
   assert.ok([...drawn].every((name) => manifests.has(name)));

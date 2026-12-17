@@ -2,6 +2,7 @@
 // stoops' picture and restart points, a minute on the clock and no enemy, so a player who only walks
 // right reaches the end gate. Where it stands in the order is the caller's.
 import type { EnemyCast } from 'badstr/actors/entry.js';
+import greyStoops from '../../assets/graphics/panoramas/grey-stoops.png';
 import { Street } from 'badstr/streets/street.js';
 
 const halfway = 50;
@@ -14,7 +15,7 @@ export function promenadeStreet(id: number, nextId: number, enemy?: EnemyCast): 
     timeLimitSeconds: 60,
     enemyReach: 60,
     strikes: { family: 'combination', sweep: true },
-    panorama: 'grey-stoops',
+    panorama: greyStoops,
     checkpoints: [
       {
         *play(scene) {

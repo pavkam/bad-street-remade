@@ -2,17 +2,18 @@
 // manifest's entries are the restart points in order, and one without a patch shows the opening. The
 // game now draws a restart point that looks different as a picture of its own, <street>-<entry>.
 import { readFileSync } from 'node:fs';
-import { panoramaOf } from '../../../dist/rendering/panorama.js';
-import { BUNDLED_ARTWORK } from '../../../dist/rendering/artwork.js';
+import { SHIPPED_PANORAMAS } from '../shipped-panoramas.mjs';
 
 const directory = new URL('../../assets/original-panoramas/', import.meta.url);
-const { panoramas } = BUNDLED_ARTWORK;
 
 export function recordedPanorama(name, checkpoint) {
   let entries;
 
   try {
-    ({ entries } = JSON.parse(readFileSync(new URL(`${name}.json`, directory))));
+    // A dusk repaint keeps the original's layout, so its restart points are the original manifest's.
+    const original = name.replace(/^dusk-/, '');
+
+    ({ entries } = JSON.parse(readFileSync(new URL(`${original}.json`, directory))));
   } catch {
     return undefined;
   }
@@ -23,5 +24,12 @@ export function recordedPanorama(name, checkpoint) {
     return undefined;
   }
 
-  return panoramaOf(panoramas, entry.patch ? `${name}-${entryName}` : name);
+  const shown = entry.patch ? `${name}-${entryName}` : name;
+
+  return (
+    SHIPPED_PANORAMAS.get(shown) ??
+    (() => {
+      throw new RangeError(`No panorama '${shown}'`);
+    })()
+  );
 }

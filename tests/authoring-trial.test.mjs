@@ -1,3 +1,4 @@
+import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import { ENTER_FROM_RIGHT } from '../dist/actors/entry.js';
 import { actorPoses, FAMILIES } from '../dist/actors/families.js';
 import assert from 'node:assert/strict';
@@ -76,7 +77,7 @@ const streets = [
     enemyReach: 60,
     fastMomentum: true,
     strikes: { family: 'combination', sweep: true },
-    panorama: 'grey-stoops',
+    panorama: SHIPPED_PICTURES.get('grey-stoops'),
     checkpoints: [
       {
         *play(scene) {

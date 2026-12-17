@@ -1,3 +1,5 @@
+import { SHIPPED_PICTURES } from '../shipped-panoramas.mjs';
+
 // The street definitions as they were recorded: the stage's enemy reach was a count of pixels, and
 // is now a distance in world units; the street picked its background by the number of a layout,
 // which is now the street naming its picture. The player's strikes were a table in the
@@ -27,7 +29,7 @@ export const STARTUP_STREET = Object.assign(Object.create(Street.prototype), {
   enemyReach: 0,
   fastMomentum: false,
   strikes: undefined,
-  panorama: 'grey-stoops',
+  panorama: SHIPPED_PICTURES.get('grey-stoops'),
   checkpoints: [{ *play() {} }],
 });
 
@@ -40,6 +42,7 @@ export function recordedStreet({ panorama, ...definition }) {
   return {
     ...definition,
     enemyReach: definition.enemyReach / UNITS_PER_PIXEL,
-    backgroundLayout: LAYOUT_PICTURES.indexOf(panorama),
+    // Streets 6 to 10 show the dusk repaint of the picture the original gave them.
+    backgroundLayout: LAYOUT_PICTURES.indexOf(panorama.name.replace(/^dusk-/, '')),
   };
 }

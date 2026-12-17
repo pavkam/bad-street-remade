@@ -19,7 +19,7 @@ export function gameObservation({ session, slots, camera }) {
     clearFramesRemaining: byteOfCompletion(active) < 128 ? byteOfCompletion(active) : null,
     activePlayer: session.activePlayerOrdinal,
     scorePoints,
-    timeSeconds: session.clock.secondsRemaining,
+    timeSeconds: session.secondsRemaining,
     worldColumn: camera.worldColumn,
     actors: slots.items.flatMap((actor, slot) => {
       if (actor.role === undefined) {

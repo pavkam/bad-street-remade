@@ -12,6 +12,7 @@ import {
   patrolling,
   repeatedFromRight,
 } from '../actors/entry.js';
+import duskBrickShopfronts from '../../assets/graphics/panoramas/dusk-brick-shopfronts.png';
 import { Street } from './street.js';
 
 const karateAndGranny = 23.31;
@@ -29,7 +30,7 @@ export const ninthStreet = new Street({
   enemyReach: 64,
   fastMomentum: true,
   strikes: { family: 'heldLinked', sweep: false },
-  panorama: 'brick-shopfronts',
+  panorama: duskBrickShopfronts,
   checkpoints: [
     {
       *play(scene) {

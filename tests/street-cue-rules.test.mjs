@@ -13,7 +13,7 @@ const PICTURES = SHIPPED_STREETS.slice(0, 5);
 
 function plainTable() {
   return PICTURES.map((street) =>
-    STREET_CUES[street.panorama].map((cues, index) => ({
+    STREET_CUES[street.panorama.name].map((cues, index) => ({
       firstColumn: street.columnAt(street.checkpoints[index].at ?? 0),
       endColumn: street.columnAt(street.checkpoints[index].gate ?? 100),
       extraHitGroupsOnEntry: cues.extraHitGroupsOnEntry,

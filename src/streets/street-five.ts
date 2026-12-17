@@ -6,6 +6,8 @@ import { mafioso } from '../actors/mafioso.js';
 import { motorcyclist } from '../actors/motorcyclist.js';
 import { scalper } from '../actors/scalper.js';
 import { fromLeft, fromRight, repeatedFromRight, slowFromRight } from '../actors/entry.js';
+import posterWalls from '../../assets/graphics/panoramas/poster-walls.png';
+import posterWallsFinalEncounter from '../../assets/graphics/panoramas/poster-walls-final-encounter.png';
 import { Street } from './street.js';
 
 const slowMafiosoWave = 23.61;
@@ -20,7 +22,7 @@ export const fifthStreet = new Street({
   timeLimitSeconds: 150,
   enemyReach: 64,
   strikes: { family: 'jumpKick', sweep: true },
-  panorama: 'poster-walls',
+  panorama: posterWalls,
   checkpoints: [
     {
       *play(scene) {
@@ -68,7 +70,7 @@ export const fifthStreet = new Street({
     },
     {
       at: 56.65,
-      panorama: 'poster-walls-final-encounter',
+      panorama: posterWallsFinalEncounter,
       timePenaltySeconds: 40,
       // The last gate holds ten columns early.
       gate: 95.71,
