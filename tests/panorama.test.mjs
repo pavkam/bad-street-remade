@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Panorama, panoramaOf } from '../dist/rendering/panorama.js';
-import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
+import { Panorama } from '../dist/rendering/panorama.js';
 import { pixelAt } from './adapters/engine-views.mjs';
 import { colourOf } from '../dist/rendering/drawing.js';
 import { RECORDED_COLOURS, recordedNumbers } from './adapters/recorded/game-colours.mjs';
@@ -22,14 +21,6 @@ test('a row is copied from the picture, as colours', () => {
   panorama.copyRow(1, 2, 2, target, 0);
   assert.deepEqual([...recordedNumbers(target)].slice(0, 2), [7, 0]);
   assert.equal(pixelAt(panorama, 1, 1), 5);
-});
-
-test('a name the game has no picture of is an error', () => {
-  assert.throws(() => panoramaOf(BUNDLED_ARTWORK.panoramas, 'no-such-street'), RangeError);
-  assert.throws(
-    () => panoramaOf(BUNDLED_ARTWORK.panoramas, 'brick-rowhouses-second-encounter'),
-    RangeError,
-  );
 });
 
 test('reading outside the art is an error', () => {

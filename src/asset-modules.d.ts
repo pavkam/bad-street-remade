@@ -6,6 +6,13 @@ type BuiltFamilyPictures = import('./rendering/drawing.js').BuiltFamilyPictures;
 
 type BuiltSounds = import('./audio/cue-book.js').BuiltSounds;
 
+declare module '*.png' {
+  /** A picture file, imported: decoded when the game is built (`pngImport` in tools/build/png-import.mjs). */
+  const picture: import('./rendering/panorama.js').PanoramaPicture;
+
+  export default picture;
+}
+
 declare module 'badstr:artwork' {
   /** Every picture the game ships, decoded when the game is built (tools/build/shipped-artwork.mjs). */
   const artwork: BuiltArtwork;

@@ -1,3 +1,4 @@
+import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../dist/game.js';
@@ -114,7 +115,7 @@ test('a shake shows the street four rows lower under the panel for one frame, th
   );
   const { scenery, response, screen } = game;
 
-  scenery.enter('grey-stoops', 0, screen.picture);
+  scenery.enter(SHIPPED_PICTURES.get('grey-stoops'), 0, screen.picture);
   await game.renderFrame();
   const still = shown.at(-1);
   const { width } = screen.picture;

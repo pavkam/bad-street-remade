@@ -1,5 +1,5 @@
 import type { Camera } from './camera.js';
-import { createPicture, fillLines, lineStart, SCREEN_COLOURS } from './drawing.js';
+import { bitmapOf, createPicture, fillLines, lineStart, SCREEN_COLOURS } from './drawing.js';
 import type { Bitmap } from '../rendering/drawing.js';
 import { type Layer, Screen, type View } from './screen.js';
 
@@ -42,15 +42,32 @@ export class Panorama {
   }
 }
 
-/** Every street picture, by its name (the file's): what the build decoded (`GameArtwork.panoramas`). */
+/**
+ * A street picture as its file is imported (`import greyStoops from '.../grey-stoops.png'`): its name
+ * (the file's), size, the number of each pixel row by row and the colour (0xRRGGBB) of each number.
+ */
+export interface PanoramaPicture {
+  readonly name: string;
+  readonly width: number;
+  readonly height: number;
+  readonly pixels: Uint8Array;
+  readonly colours: readonly number[];
+}
+
+/** Street pictures that replace the shipped ones, by the shipped picture's name (a test or tool draws other ones). */
 export type Panoramas = ReadonlyMap<string, Panorama>;
 
-/** The panorama named `name` among `panoramas`, shared by every street that draws it; a name it does not have is an error. */
-export function panoramaOf(panoramas: Panoramas, name: string): Panorama {
-  const panorama = panoramas.get(name);
+const drawn = new WeakMap<PanoramaPicture, Panorama>();
+
+/** The panorama of a picture, shared by every street that draws it. */
+export function panoramaOf(picture: PanoramaPicture): Panorama {
+  let panorama = drawn.get(picture);
 
   if (!panorama) {
-    throw new RangeError(`No panorama '${name}'`);
+    const { width, height, pixels, colours } = picture;
+
+    panorama = new Panorama(width, height, bitmapOf(width, height, pixels, colours).pixels);
+    drawn.set(picture, panorama);
   }
 
   return panorama;
@@ -80,8 +97,8 @@ export class StreetScenery implements Layer {
   private streetShown = false;
 
   constructor(
-    /** The street pictures; a game without them can play but not show a street. */
-    private readonly panoramas: Panoramas | undefined,
+    /** Pictures drawn in place of the streets' own, by name. */
+    private readonly replacements: Panoramas | undefined,
     private readonly camera: Pick<Camera, 'takeScroll'>,
   ) {}
 
@@ -89,18 +106,17 @@ export class StreetScenery implements Layer {
    * The street whose picture is `name` comes in, `firstColumn` first. Coming onto a screen without a
    * street, what `showing` shows below the panel stays behind it as its backdrop.
    */
-  enter(name: string, firstColumn: number, showing: Bitmap): void {
-    if (!this.panoramas) {
-      throw new RangeError('This game was built without street pictures');
-    }
-
+  enter(picture: PanoramaPicture, firstColumn: number, showing: Bitmap): void {
     if (!this.streetShown) {
       const first = lineStart(showing, Screen.PANEL_HEIGHT);
 
       this.backdrop.pixels.set(showing.pixels.subarray(first), first);
     }
 
-    this.entry = { panorama: panoramaOf(this.panoramas, name), firstColumn };
+    this.entry = {
+      panorama: this.replacements?.get(picture.name) ?? panoramaOf(picture),
+      firstColumn,
+    };
   }
 
   /** The screen shows no street from here on. */

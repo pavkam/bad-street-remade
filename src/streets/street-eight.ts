@@ -10,6 +10,7 @@ import {
   patrolling,
   repeatedFromRight,
 } from '../actors/entry.js';
+import duskParkFence from '../../assets/graphics/panoramas/dusk-park-fence.png';
 import { Street } from './street.js';
 
 const bulldogAmbush = 31.61;
@@ -26,7 +27,7 @@ export const eighthStreet = new Street({
   enemyReach: 64,
   fastMomentum: true,
   strikes: { family: 'rising', sweep: false },
-  panorama: 'dusk-park-fence',
+  panorama: duskParkFence,
   checkpoints: [
     {
       *play(scene) {

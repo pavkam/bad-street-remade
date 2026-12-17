@@ -1,8 +1,8 @@
+import { SHIPPED_PANORAMAS } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ORIGINAL_PANORAMAS } from './adapters/original-artwork.mjs';
-import { BUNDLED_ARTWORK } from '../dist/rendering/artwork.js';
 
 const originals = readdirSync(ORIGINAL_PANORAMAS).filter((file) => file.endsWith('.json'));
 
@@ -11,7 +11,7 @@ const originals = readdirSync(ORIGINAL_PANORAMAS).filter((file) => file.endsWith
 test('every shipped background keeps the size of its original', () => {
   for (const filename of originals) {
     const { size } = JSON.parse(readFileSync(new URL(filename, ORIGINAL_PANORAMAS)));
-    const picture = BUNDLED_ARTWORK.panoramas.get(filename.replace(/\.json$/, ''));
+    const picture = SHIPPED_PANORAMAS.get(filename.replace(/\.json$/, ''));
 
     assert.ok(picture, filename);
     assert.deepEqual([picture.width, picture.height], [size.width, size.height], filename);
@@ -28,7 +28,7 @@ test("a restart point the original redrew is a shipped picture of the street's s
       }
 
       const name = `${filename.replace(/\.json$/, '')}-${entry}`;
-      const picture = BUNDLED_ARTWORK.panoramas.get(name);
+      const picture = SHIPPED_PANORAMAS.get(name);
 
       assert.ok(picture, name);
       assert.deepEqual(

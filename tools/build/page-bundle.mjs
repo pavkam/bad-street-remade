@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { pngImport } from './png-import.mjs';
 import { pictureFolder } from './picture-folder.mjs';
 import { shippedArtworkPlugin } from './shipped-artwork.mjs';
 import { soundFolder } from './sound-folder.mjs';
@@ -11,7 +12,6 @@ export const inRoot = (path) => fileURLToPath(new URL(`../../${path}`, import.me
 export const GENERATED = {
   score: inRoot('dist/audio/compiled-score.js'),
   shippedScore: inRoot('dist/audio/compiled-score.shipped.js'),
-  streetLengths: inRoot('dist/streets/compiled-street-lengths.js'),
   spriteSizes: inRoot('dist/actors/shared/compiled-sprite-sizes.js'),
 };
 
@@ -28,9 +28,6 @@ export const bundleOptions = {
 export const authoredContent = {
   name: 'authored-content',
   setup(builder) {
-    builder.onResolve({ filter: /^\.\/compiled-street-lengths\.js$/ }, () => ({
-      path: GENERATED.streetLengths,
-    }));
     builder.onResolve({ filter: /compiled-sprite-sizes\.js$/ }, () => ({
       path: GENERATED.spriteSizes,
     }));
@@ -57,6 +54,7 @@ export async function bundlePage({
     ...bundleOptions,
     entryPoints: [entry],
     plugins: [
+      pngImport,
       shippedArtworkPlugin(root, spriteFiles),
       ...Object.entries(pictureFolders).map(([name, directory]) => pictureFolder(name, directory)),
       ...Object.entries(soundFolders).map(([name, directory]) => soundFolder(name, directory)),

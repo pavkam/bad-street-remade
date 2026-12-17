@@ -1,6 +1,7 @@
 import { CLOCK_DIGITS } from '../hud/layout.js';
 import type { EncounterScene, StreetSequence } from './encounter.js';
-import lengths from './compiled-street-lengths.js';
+import { Screen } from '../rendering/screen.js';
+import type { PanoramaPicture } from '../rendering/panorama.js';
 
 export type ScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';
 
@@ -25,7 +26,7 @@ export interface Checkpoint {
    * The picture this restart point shows, where part of the street looks different from here on: a
    * picture under assets/graphics/panoramas of the street's size. Without one it shows the street's.
    */
-  readonly panorama?: string;
+  readonly panorama?: PanoramaPicture;
   /** Seconds taken off the street's time limit when a stage starts at this restart point. */
   readonly timePenaltySeconds?: number;
   /** Where the end gate holds the picture when it is not the street's end, as a percent of its length. */
@@ -47,8 +48,8 @@ export interface StreetSpec {
   readonly fastMomentum?: boolean;
   /** The strikes the player has here. */
   readonly strikes: StreetStrikes;
-  /** The picture it draws (its name under assets/graphics/panoramas); its width is the street's length. */
-  readonly panorama: string;
+  /** The picture it draws (a file under assets/graphics/panoramas, imported); its width is the street's length. */
+  readonly panorama: PanoramaPicture;
   /** Its restart points in the order the player earns them; the first is the opening. */
   readonly checkpoints: readonly Checkpoint[];
   /**
@@ -75,7 +76,7 @@ export class Street {
   readonly enemyReach: number;
   readonly fastMomentum?: boolean;
   readonly strikes: StreetStrikes;
-  readonly panorama: string;
+  readonly panorama: PanoramaPicture;
   readonly checkpoints: readonly Checkpoint[];
   readonly unlistedRestartPoint?: { readonly timePenaltySeconds: number };
 
@@ -121,15 +122,9 @@ export class Street {
     }
   }
 
-  /** The length of the street picture named `name` in world columns: what landmarks are percents of. */
-  static panoramaLength(name: string): number {
-    const length = lengths[name];
-
-    if (length === undefined) {
-      throw new RangeError(`No panorama '${name}'`);
-    }
-
-    return length;
+  /** The length of the street in world columns: its picture's width over a column's. What landmarks are percents of. */
+  get columns(): number {
+    return this.panorama.width / Screen.toScreen(Screen.STREET_COLUMN_UNITS);
   }
 
   /**
@@ -139,7 +134,7 @@ export class Street {
    * of a street, about a hundredth of a column.
    */
   columnAt(percent: number): number {
-    return Math.round((Street.panoramaLength(this.panorama) * percent) / 100);
+    return Math.round((this.columns * percent) / 100);
   }
 
   /** How a stage of this street starts for a player at restart point `checkpoint`; undefined if it cannot. */
