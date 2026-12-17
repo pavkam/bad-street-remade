@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { ScorePlayer } from '../dist/audio/score-player.js';
-import { PlayingPart } from '../dist/audio/playing-part.js';
+import { PlayingPart, ScorePlayer } from '../dist/audio/score-player.js';
 import { GameComponents } from '../dist/game.js';
 import score from '../dist/audio/compiled-score.js';
 import { soundCue } from '../dist/audio/score.js';
