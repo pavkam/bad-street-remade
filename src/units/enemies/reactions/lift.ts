@@ -1,6 +1,6 @@
-import { ActorSize } from '../../actor-size.js';
+import { UnitSize } from '../../unit-size.js';
 import { Interruption } from '../../state.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import type { Fighter } from '../fighter.js';
 import { sheet as playerSheet } from '../../player/poses.js';
 import { step } from '../../shared/frames.js';
@@ -10,92 +10,92 @@ import { struggleFree } from './transform.js';
 const player = playerSheet.poses;
 
 const SLAM_SHIFT = 21;
-/** The slammed actor lies on its head for this many rounds of four frames. */
+/** The slammed unit lies on its head for this many rounds of four frames. */
 const SLAM_CYCLES = 12;
 
-/** The lifted actor is thrown down: the slam costs it health and scores for the attacker. */
-function* slamDown(actor: Fighter): ActorSequence {
-  actor.nudge(SLAM_SHIFT);
-  yield actor.presentFrame(step('flinch', { shift: -31 }));
-  actor.stopReaction('always');
-  actor.payBlow(actor.game.rules.blows.slam);
+/** The lifted unit is thrown down: the slam costs it health and scores for the attacker. */
+function* slamDown(unit: Fighter): UnitSequence {
+  unit.nudge(SLAM_SHIFT);
+  yield unit.presentFrame(step('flinch', { shift: -31 }));
+  unit.stopReaction('always');
+  unit.payBlow(unit.game.rules.blows.slam);
 
-  const slamCycles = actor.countedPasses(SLAM_CYCLES);
+  const slamCycles = unit.countedPasses(SLAM_CYCLES);
 
   do {
-    yield actor.presentFrame(step('head', { hold: 4 }));
+    yield unit.presentFrame(step('head', { hold: 4 }));
   } while (slamCycles.another());
 
-  actor.changeSize('previous');
+  unit.changeSize('previous');
 }
 
 /** The victim is lifted and slammed; one that is too heavy breaks free instead. */
-export function* heldLiftReaction(actor: Fighter): ActorSequence {
-  actor.react('always', () => !actor.partnerCommandMatches(), {
-    create: () => finishLiftReaction(actor),
+export function* heldLiftReaction(unit: Fighter): UnitSequence {
+  unit.react('always', () => !unit.partnerCommandMatches(), {
+    create: () => finishLiftReaction(unit),
   });
-  actor.face('attacker');
-  actor.alignPartnerAnchor(player.Ready);
-  yield actor.presentFrame(step('recoil', { ground: true }));
+  unit.face('attacker');
+  unit.alignPartnerAnchor(player.Ready);
+  yield unit.presentFrame(step('recoil', { ground: true }));
 
-  if (actor.changeSize({ size: ActorSize.Tall })) {
-    actor.react('always', () => !actor.partnerCommandMatches(), {
-      create: () => restoreLiftAsset(actor),
+  if (unit.changeSize({ size: UnitSize.Tall })) {
+    unit.react('always', () => !unit.partnerCommandMatches(), {
+      create: () => restoreLiftAsset(unit),
     });
-    yield* actor.playSteps([
+    yield* unit.playSteps([
       { frame: step('recoil', { hold: 2, shift: 12 }), shiftBefore: -16 },
       { frame: step('recoil', { hold: 2, shift: 29 }), shiftBefore: -32 },
       { frame: step('recoil', { hold: 2 }) },
       { frame: step('recoil', { hold: 2, shift: -9 }), shiftBefore: 10 },
     ]);
 
-    if (actor.tooHeavyToLift) {
-      actor.endHeldStrikeSound();
+    if (unit.tooHeavyToLift) {
+      unit.endHeldStrikeSound();
 
-      if (actor.changeSize('previous')) {
-        yield* struggleFree(actor);
+      if (unit.changeSize('previous')) {
+        yield* struggleFree(unit);
 
         return;
       }
     } else {
-      yield* slamDown(actor);
+      yield* slamDown(unit);
     }
   }
 
-  yield* finishLiftReaction(actor);
+  yield* finishLiftReaction(unit);
 }
 
-export function* restoreLiftAsset(actor: Fighter): ActorSequence {
-  actor.changeSize('previous');
-  yield* finishLiftReaction(actor);
+export function* restoreLiftAsset(unit: Fighter): UnitSequence {
+  unit.changeSize('previous');
+  yield* finishLiftReaction(unit);
 }
 
-export function* finishLiftReaction(actor: Fighter): ActorSequence {
-  yield actor.presentFrame(step('walkSecond', { ground: true }));
-  yield actor.refresh();
+export function* finishLiftReaction(unit: Fighter): UnitSequence {
+  yield unit.presentFrame(step('walkSecond', { ground: true }));
+  yield unit.refresh();
 }
 
 /** A round pulls the victim in and pushes it back this many times. */
 const COMBO_CYCLES = 4;
 const COMBO_SHIFT = 13;
 
-export function* heldComboReaction(actor: Fighter): ActorSequence {
+export function* heldComboReaction(unit: Fighter): UnitSequence {
   for (;;) {
-    holdUntilLetGo(actor, () => finishComboReaction(actor));
-    actor.face('attacker');
-    actor.payBlow(actor.game.rules.blows.combination);
+    holdUntilLetGo(unit, () => finishComboReaction(unit));
+    unit.face('attacker');
+    unit.payBlow(unit.game.rules.blows.combination);
 
     do {
-      actor.nudge(COMBO_SHIFT);
-      actor.alignPartnerAnchor(player.Ready);
-      yield actor.presentFrame(step('recoil', { hold: 2, ground: true }));
-      actor.nudge(-COMBO_SHIFT);
-      yield actor.presentFrame(step('reel', { hold: 2 }));
-    } while (actor.carriedCountLeft(COMBO_CYCLES) || actor.isStaminaDepleted());
+      unit.nudge(COMBO_SHIFT);
+      unit.alignPartnerAnchor(player.Ready);
+      yield unit.presentFrame(step('recoil', { hold: 2, ground: true }));
+      unit.nudge(-COMBO_SHIFT);
+      yield unit.presentFrame(step('reel', { hold: 2 }));
+    } while (unit.carriedCountLeft(COMBO_CYCLES) || unit.isStaminaDepleted());
   }
 }
 
-export function* finishComboReaction(actor: Fighter): ActorSequence {
-  actor.setInterruption(Interruption.ByAnything);
-  yield actor.refresh();
+export function* finishComboReaction(unit: Fighter): UnitSequence {
+  unit.setInterruption(Interruption.ByAnything);
+  yield unit.refresh();
 }

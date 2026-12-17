@@ -1,5 +1,5 @@
-import { ActorKind } from '../kinds.js';
-import { ActorSize } from '../actor-size.js';
+import { UnitKind } from '../kinds.js';
+import { UnitSize } from '../unit-size.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { Projectile, STRAIGHT_THROW } from './projectile.js';
@@ -28,7 +28,7 @@ const purseSheet = poseSheet(
 );
 
 /** The purse a granny throws: it flies straight until it hits the player or leaves the screen. */
-class GrannyPurseActor extends Projectile {
+class GrannyPurse extends Projectile {
   override initialBehavior(): ActionSelection {
     return this.flyFromStart(STRAIGHT_THROW);
   }
@@ -36,8 +36,8 @@ class GrannyPurseActor extends Projectile {
 
 /** The purse the granny throws. */
 export const grannyPurse = companion({
-  name: ActorKind.GrannyPurse,
-  attributes: { size: ActorSize.Prop },
+  name: UnitKind.GrannyPurse,
+  attributes: { size: UnitSize.Prop },
   poses: purseSheet,
-  actor: () => GrannyPurseActor,
+  unit: () => GrannyPurse,
 });

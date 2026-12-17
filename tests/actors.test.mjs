@@ -44,7 +44,7 @@ for (const [behavior, totalFrames] of [
       after.game.playfield.advanceAnimations(after.services);
     }
 
-    const actor = after.game.actors.get(1);
+    const actor = after.game.units.get(1);
 
     assert.ok(actor);
     assert.equal(framesPresented(actor), totalFrames);
@@ -57,7 +57,7 @@ test('native actor instances are discarded when a slot is reused or the pool is 
   const { game, services } = fixture();
 
   game.playfield.advanceAnimations(services);
-  const first = game.actors.get(1);
+  const first = game.units.get(1);
 
   assert.ok(first);
   assert.equal(first.state, game.slots.items[1]);
@@ -69,31 +69,31 @@ test('native actor instances are discarded when a slot is reused or the pool is 
     game.cast.spawns[SpawnPreset.SpeechBubble],
     SpawnBehavior.NiceDogBubble,
   );
-  assert.notEqual(game.actors.get(1), first);
+  assert.notEqual(game.units.get(1), first);
   assert.equal(isRunning(first), false);
   game.playfield.advanceAnimations(services);
-  assert.notEqual(game.actors.get(1), first);
+  assert.notEqual(game.units.get(1), first);
   game.playfield.spawner.clearSlots();
-  assert.equal(game.actors.get(1), undefined);
+  assert.equal(game.units.get(1), undefined);
 });
 
 test('the ride-in starts a native sequence and session reset disposes it', () => {
   const { game, services } = fixture(SpawnBehavior.Default, SpawnPreset.Motorcyclist);
 
   game.playfield.advanceAnimations(services);
-  const actor = game.actors.get(1);
+  const actor = game.units.get(1);
 
   assert.ok(isRunning(actor));
-  const native = game.actors.get(1);
+  const native = game.units.get(1);
   const result = beginAction(
     native,
     native.select(native.beginFixedRecovery.bind(native), 'recovery'),
     services,
   );
 
-  assert.equal(result.kind, 'actor');
+  assert.equal(result.kind, 'unit');
   assert.equal(isRunning(actor), true);
   assert.equal(native.control.lastSelection.identity.name, 'recovery');
-  game.actors.clear();
-  assert.equal(game.actors.get(1), undefined);
+  game.units.clear();
+  assert.equal(game.units.get(1), undefined);
 });

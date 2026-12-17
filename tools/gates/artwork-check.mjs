@@ -1,8 +1,8 @@
-import { SIZE_MEASURES } from '../../dist/units/actor-size.js';
+import { SIZE_MEASURES } from '../../dist/units/unit-size.js';
 import { StreetRoom } from '../../dist/streets/playfield/room.js';
 import { castEntry } from '../../dist/streets/entry.js';
 import { SLOT_COUNT, MAX_ROOM_HOLDERS } from '../../dist/streets/playfield/slots.js';
-import { ActorKind } from '../../dist/units/kinds.js';
+import { UnitKind } from '../../dist/units/kinds.js';
 import { StreetSignal } from '../../dist/streets/street.js';
 
 /**
@@ -22,7 +22,7 @@ import { StreetSignal } from '../../dist/streets/street.js';
 
 /** The name of an entity kind in messages: the kind's own name. */
 function kindName(kind) {
-  const found = Object.entries(ActorKind).find(([, value]) => value === kind);
+  const found = Object.entries(UnitKind).find(([, value]) => value === kind);
 
   return found ? found[0] : `kind ${kind}`;
 }

@@ -1,4 +1,4 @@
-import { ActorSignal } from '../../../combat/signal.js';
+import { UnitSignal } from '../../../combat/signal.js';
 import { Jump, jumpArcs } from './jump.js';
 
 /** A standing jump keeps whatever speed the player has. */
@@ -10,6 +10,6 @@ export class StandingJump extends Jump {
 
   protected override takeOff(): void {
     super.takeOff();
-    this.player.broadcast(ActorSignal.Jump);
+    this.player.broadcast(UnitSignal.Jump);
   }
 }

@@ -4,10 +4,10 @@
 // this adapter plays them: importing it makes every game of the process keep a shadow of the records,
 // written where the game once wrote them (a spawn, a change of size, a leave, a reset) and read where it
 // once read them (the update before a picture), and lets a pin write an owner of its own.
-import { ActorSpawner } from '../../../dist/streets/playfield/spawner.js';
+import { UnitSpawner } from '../../../dist/streets/playfield/spawner.js';
 import { Game } from '../../../dist/game.js';
 import { SlotMotion } from '../../../dist/streets/playfield/motion.js';
-import { SIZE_MEASURES } from '../../../dist/units/actor-size.js';
+import { SIZE_MEASURES } from '../../../dist/units/unit-size.js';
 
 // The fixtures were recorded when the renderer still held all 26 cells; the 18 others were read by
 // nothing, so only these appear in them.
@@ -63,9 +63,9 @@ function assign(slots, standing, owner) {
   }
 }
 
-const initialize = ActorSpawner.prototype.spawn;
+const initialize = UnitSpawner.prototype.spawn;
 
-ActorSpawner.prototype.spawn = function (actor, ...rest) {
+UnitSpawner.prototype.spawn = function (actor, ...rest) {
   const before = actor.standing;
   const result = initialize.call(this, actor, ...rest);
 
@@ -76,18 +76,18 @@ ActorSpawner.prototype.spawn = function (actor, ...rest) {
   return result;
 };
 
-const leave = ActorSpawner.prototype.leaveRoom;
+const leave = UnitSpawner.prototype.leaveRoom;
 
-ActorSpawner.prototype.leaveRoom = function (actor) {
+UnitSpawner.prototype.leaveRoom = function (actor) {
   const { standing } = actor;
 
   leave.call(this, actor);
   assign(this.slots, standing, undefined);
 };
 
-const change = ActorSpawner.prototype.changeSize;
+const change = UnitSpawner.prototype.changeSize;
 
-ActorSpawner.prototype.changeSize = function (actor, request) {
+UnitSpawner.prototype.changeSize = function (actor, request) {
   let left = false;
   const leaving = actor.standing;
   const wrapped = this.leaveRoom;
@@ -111,9 +111,9 @@ ActorSpawner.prototype.changeSize = function (actor, request) {
   }
 };
 
-const reset = ActorSpawner.prototype.clearSlots;
+const reset = UnitSpawner.prototype.clearSlots;
 
-ActorSpawner.prototype.clearSlots = function (...args) {
+UnitSpawner.prototype.clearSlots = function (...args) {
   forget(this.slots);
 
   return reset.apply(this, args);
@@ -140,7 +140,7 @@ const prepare = SlotMotion.prototype.update;
 
 SlotMotion.prototype.update = function () {
   const { slots } = this;
-  const moved = slots.actorsMovedSincePicture;
+  const moved = slots.unitsMovedSincePicture;
 
   prepare.call(this);
 

@@ -2,11 +2,11 @@ import { useMode } from './adapters/session-probe.mjs';
 import { projectedFromPixels } from './adapters/recorded/projected.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ActorSignal } from '../dist/combat/signal.js';
+import { UnitSignal } from '../dist/combat/signal.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { InteractionId } from '../dist/combat/hits.js';
 import { Game } from '../dist/game.js';
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { Facing } from '../dist/units/facing.js';
 
@@ -62,14 +62,14 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
   });
 
   for (const slot of [0, scalperAt, bombAt].filter((value) => value !== undefined)) {
-    game.actors.get(slot).servicesValue = services;
+    game.units.get(slot).servicesValue = services;
   }
 
   return {
     game,
-    scalper: game.actors.get(scalperAt),
-    player: game.actors.get(0),
-    bomb: game.actors.get(bombAt),
+    scalper: game.units.get(scalperAt),
+    player: game.units.get(0),
+    bomb: game.units.get(bombAt),
   };
 }
 
@@ -96,7 +96,7 @@ const SCENARIOS = {
     ({ scalper, bomb }) => {
       const before = facingLinked(scalper);
 
-      bomb.broadcast(ActorSignal.Blast);
+      bomb.broadcast(UnitSignal.Blast);
 
       return [
         before,
@@ -108,7 +108,7 @@ const SCENARIOS = {
     },
 
   'a blast from a bomb in slot 2 counts the same': ({ scalper, bomb }) => {
-    bomb.broadcast(ActorSignal.Blast);
+    bomb.broadcast(UnitSignal.Blast);
 
     return [scalper.forgetEncounter(), scalper.forgetEncounter()];
   },
@@ -116,13 +116,13 @@ const SCENARIOS = {
   'a jump broadcast from the player clears a count': ({ scalper, player }) => {
     const counted = count(scalper, 1);
 
-    player.broadcast(ActorSignal.Jump);
+    player.broadcast(UnitSignal.Jump);
 
     return [...counted, scalper.forgetEncounter()];
   },
 
   'a count after a blast broadcast is still an encounter': ({ scalper, bomb }) => {
-    bomb.broadcast(ActorSignal.Blast);
+    bomb.broadcast(UnitSignal.Blast);
 
     return [...count(scalper, 1), scalper.forgetEncounter(), scalper.forgetEncounter()];
   },
@@ -132,8 +132,8 @@ const SCENARIOS = {
     bomb,
     player,
   }) => {
-    bomb.broadcast(ActorSignal.Blast);
-    player.broadcast(ActorSignal.ThrowRelease);
+    bomb.broadcast(UnitSignal.Blast);
+    player.broadcast(UnitSignal.ThrowRelease);
 
     return [scalper.forgetEncounter()];
   },
@@ -166,8 +166,8 @@ const SCENARIOS = {
       yOffset: 0,
       inheritFacing: false,
     });
-    const created = game.actors.get(
-      game.slots.items.findIndex(({ role }) => role === ActorKind.Scalper),
+    const created = game.units.get(
+      game.slots.items.findIndex(({ role }) => role === UnitKind.Scalper),
     );
 
     return [created.forgetEncounter(), created.forgetEncounter()];
@@ -179,7 +179,7 @@ const SCENARIOS = {
     scalper.remove();
     game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[SpawnPreset.Scalper]);
 
-    return [...counted, game.actors.get(1).forgetEncounter()];
+    return [...counted, game.units.get(1).forgetEncounter()];
   },
 };
 

@@ -1,9 +1,9 @@
 import { jump } from '../../../sounds/jump.js';
 import { landing } from '../../../sounds/landing.js';
 import { sheet } from '../poses.js';
-import type { ActorFrame, ActorMotion, ActorSequence } from '../../actor.js';
+import type { UnitFrame, UnitMotion, UnitSequence } from '../../unit.js';
 import { hop, motionOptions, step } from '../../shared/frames.js';
-import type { PlayerActor } from '../player.js';
+import type { PlayerUnit } from '../player.js';
 import { Action } from './action.js';
 
 const { poses } = sheet;
@@ -17,17 +17,17 @@ const LOW_RAISED_CLIMB = [16, 4, 1];
 
 /** The three jumps that the momentum chooses from. */
 export interface JumpArcs {
-  readonly lowTuck: readonly ActorFrame[];
-  readonly highRaised: readonly ActorFrame[];
-  readonly lowRaised: readonly ActorFrame[];
+  readonly lowTuck: readonly UnitFrame[];
+  readonly highRaised: readonly UnitFrame[];
+  readonly lowRaised: readonly UnitFrame[];
 }
 
 /** A jump up and down again; its first update may set the sideways speed. */
 function jumpArc(
   pose: (typeof poses)['JumpTucked'],
   climb: readonly number[],
-  launch: ActorMotion,
-): readonly ActorFrame[] {
+  launch: UnitMotion,
+): readonly UnitFrame[] {
   return hop(climb).map((shift, index) =>
     step(pose, { shift, ...motionOptions(index === 0 ? launch : 'preserve') }),
   );
@@ -38,8 +38,8 @@ export function jumpArcs({
   tucked,
   raised,
 }: {
-  tucked: ActorMotion;
-  raised: ActorMotion;
+  tucked: UnitMotion;
+  raised: UnitMotion;
 }): JumpArcs {
   return {
     lowTuck: jumpArc(poses.JumpTucked, LOW_TUCKED_CLIMB, tucked),
@@ -52,7 +52,7 @@ export function jumpArcs({
 export abstract class Jump extends Action {
   protected abstract readonly arcs: JumpArcs;
 
-  override *perform(): ActorSequence {
+  override *perform(): UnitSequence {
     this.takeOff();
     yield* this.player.presentFrames(selectJumpArc(this.player, this.arcs));
 
@@ -70,7 +70,7 @@ export abstract class Jump extends Action {
 
 /** Builds up the jump momentum, up to its cap, then picks the jump from it. */
 export function selectJumpArc<Arc>(
-  player: Pick<PlayerActor, 'jumpMomentum' | 'game'>,
+  player: Pick<PlayerUnit, 'jumpMomentum' | 'game'>,
   jumps: Readonly<Record<keyof JumpArcs, Arc>>,
 ): Arc {
   const { momentumStep, momentumCap, longJumpMomentum } = player.game.rules.jump;

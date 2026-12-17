@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { ORIGINAL_ARTWORK } from './adapters/original-artwork.mjs';
 import { setScrollGate } from './adapters/engine-views.mjs';
 import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
@@ -216,7 +216,7 @@ test('partial camera steps preserve columns and actor positions through a pause 
     [3, 17, 19],
   ]) {
     Object.assign(game.slots.items[slot], {
-      role: slot === 3 ? undefined : ActorKind.Player,
+      role: slot === 3 ? undefined : UnitKind.Player,
       x,
       blow: { ...game.slots.items[slot].blow, strikerAnchorX: anchor },
     });

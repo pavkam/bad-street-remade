@@ -1,4 +1,4 @@
-import { ActorSize } from '../actor-size.js';
+import { UnitSize } from '../unit-size.js';
 import type { Impact } from '../../combat/impact.js';
 
 /**
@@ -10,7 +10,7 @@ export interface Attributes {
    * How much of the street it needs. A picture wider than its size holds is refused when the game is
    * built (`checkFamilies`).
    */
-  readonly size: ActorSize;
+  readonly size: UnitSize;
   readonly health: number;
   /** Frames before the street's timer sends it away, a multiple of 16; none: it stays. */
   readonly timeoutFrames: number | undefined;
@@ -24,7 +24,7 @@ export interface Attributes {
 
 /** An ordinary figure, one of two that fit in the street, that stays until it is beaten and answers every blow. */
 export const DEFAULT_ATTRIBUTES: Attributes = {
-  size: ActorSize.Ordinary,
+  size: UnitSize.Ordinary,
   health: 3,
   timeoutFrames: undefined,
   tooHeavyToLift: false,

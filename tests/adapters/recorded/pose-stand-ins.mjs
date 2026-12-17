@@ -5,24 +5,24 @@
 // the crouched rider, the flying heart's blast the invisible projectile's blank. The game now gives each
 // family the pose it shows (same picture, same hurt box); the recordings and their pins still name the
 // pose the number reached, and the stand-in is not a pose of the recorded tables.
-import { actorPoses, sharedSheets } from '../../../dist/units/families.js';
-import { ActorKind } from '../../../dist/units/kinds.js';
+import { unitPoses, sharedSheets } from '../../../dist/units/families.js';
+import { UnitKind } from '../../../dist/units/kinds.js';
 import { RECORDED_POSE_ORDER } from './pose-order.mjs';
 
 const STAND_INS = {
-  [`${ActorKind.GrannyPurse}/BlastDiagonal`]: { kind: ActorKind.KarateHands, name: 'Diagonal' },
-  [`${ActorKind.GrannyPurse}/BlastHorizontal`]: {
-    kind: ActorKind.KarateHands,
+  [`${UnitKind.GrannyPurse}/BlastDiagonal`]: { kind: UnitKind.KarateHands, name: 'Diagonal' },
+  [`${UnitKind.GrannyPurse}/BlastHorizontal`]: {
+    kind: UnitKind.KarateHands,
     name: 'Horizontal',
   },
-  [`${ActorKind.InvisibleProjectile}/ScalperUpright`]: {
-    kind: ActorKind.Scalper,
+  [`${UnitKind.InvisibleProjectile}/ScalperUpright`]: {
+    kind: UnitKind.Scalper,
     name: 'WalkUpright',
   },
-  [`${ActorKind.InvisibleProjectile}/ScalperWide`]: { kind: ActorKind.Scalper, name: 'WalkWide' },
-  [`${ActorKind.FlyingHeart}/Burst`]: { kind: ActorKind.InvisibleProjectile, name: 'Hidden' },
-  [`${ActorKind.SpeechBubble}/RiderCrouched`]: {
-    kind: ActorKind.Motorcyclist,
+  [`${UnitKind.InvisibleProjectile}/ScalperWide`]: { kind: UnitKind.Scalper, name: 'WalkWide' },
+  [`${UnitKind.FlyingHeart}/Burst`]: { kind: UnitKind.InvisibleProjectile, name: 'Hidden' },
+  [`${UnitKind.SpeechBubble}/RiderCrouched`]: {
+    kind: UnitKind.Motorcyclist,
     name: 'RideCrouched',
   },
 };
@@ -41,7 +41,7 @@ const NO_PICTURE = { bearing: 0, width: 0, bottomInset: 0, height: 0 };
 const removedPose = (hurt) => ({ ...BLANK, anchor: 48, hurt, drawn: NO_PICTURE });
 
 const REMOVED_POSES = {
-  [ActorKind.InvisibleScalper]: [
+  [UnitKind.InvisibleScalper]: [
     ['BlankE', removedPose({ near: 10, far: 34, floor: 24, ceiling: 80 })],
     ['BlankF', removedPose({ near: 8, far: 26, floor: 28, ceiling: 80 })],
     ['BlankG', removedPose({ near: 16, far: 28, floor: 28, ceiling: 80 })],
@@ -54,7 +54,7 @@ const REMOVED_POSES = {
 // mafioso's last four poses, after its own.
 const CLOUD = sharedSheets.fightCloud.poses;
 const SHARED_POSES = {
-  [ActorKind.Mafioso]: [
+  [UnitKind.Mafioso]: [
     ['FightCloudLimbLeft', CLOUD.LimbLeft],
     ['FightCloudLimbBelow', CLOUD.LimbBelow],
     ['FightCloudLimbRight', CLOUD.LimbRight],
@@ -102,7 +102,7 @@ export function recordedPose({ kind, name }) {
   return (
     [...(SHARED_POSES[kind] ?? []), ...(REMOVED_POSES[kind] ?? [])].find(
       ([extra]) => extra === name,
-    )?.[1] ?? actorPoses[kind].poses[name]
+    )?.[1] ?? unitPoses[kind].poses[name]
   );
 }
 

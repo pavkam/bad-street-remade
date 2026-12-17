@@ -27,7 +27,7 @@ export interface SessionOptions {
 /**
  * One playthrough, from its start until it is over or left: who plays, whose turn it is, what each
  * player has (lives, score, where they are) and the seconds left. It answers and changes that, and
- * knows nothing of the streets, the actors, the screen or the sound: the game plays, tells the session
+ * knows nothing of the streets, the units, the screen or the sound: the game plays, tells the session
  * what happened and shows what it holds. Every playthrough has a session of its own.
  */
 export interface Session {

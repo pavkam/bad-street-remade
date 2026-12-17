@@ -1,4 +1,4 @@
-import { ActorKind } from '../../../dist/units/kinds.js';
+import { UnitKind } from '../../../dist/units/kinds.js';
 import { RECORDED_HITS } from './hit-numbers.mjs';
 
 // The names the authored tables had before moves, hits and exports dropped their actor's name
@@ -12,9 +12,9 @@ import { RECORDED_HITS } from './hit-numbers.mjs';
  */
 export async function removedMoves() {
   const { step } = await import('../../../dist/units/shared/frames.js');
-  const { actorPoses } = await import('../../../dist/units/families.js');
+  const { unitPoses } = await import('../../../dist/units/families.js');
   const { InteractionId } = await import('../../../dist/combat/hits.js');
-  const poses = actorPoses[ActorKind.Player].poses;
+  const poses = unitPoses[UnitKind.Player].poses;
   const settle = step(poses.Ready, { ground: true, stop: true });
 
   return {

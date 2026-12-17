@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ActorBeat, ActorScript } from '../dist/units/actor-engine.js';
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitBeat, UnitScript } from '../dist/units/unit-engine.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import { Encounter } from '../dist/streets/street.js';
 
 // The street's engine is its encounter: it runs the street's script, retries a blocked step and
@@ -20,7 +20,7 @@ function encounterOf(play, camera) {
     camera,
     playfield: { enter: () => 'spawned' },
     session: { active: { checkpoint: 0 } },
-    spawns: { [ActorKind.Player]: { role: ActorKind.Player } },
+    spawns: { [UnitKind.Player]: { role: UnitKind.Player } },
   };
   const encounter = new Encounter(game, street, 0);
 
@@ -125,10 +125,10 @@ test('an action that replaces itself from inside its step is cancelled once the 
     script.cancel();
     effects.push('replaced');
 
-    return ActorBeat.Pause;
+    return UnitBeat.Pause;
   }
 
-  const script = new ActorScript(function* () {
+  const script = new UnitScript(function* () {
     try {
       yield replace();
       effects.push('must-not-run');
@@ -144,11 +144,11 @@ test('an action that replaces itself from inside its step is cancelled once the 
 
 test('an action runs to its next pause, and a pause resumes in the next update', () => {
   const effects = [];
-  const script = new ActorScript(function* () {
+  const script = new UnitScript(function* () {
     effects.push('first');
-    yield ActorBeat.Continue;
+    yield UnitBeat.Continue;
     effects.push('same-update');
-    yield ActorBeat.Pause;
+    yield UnitBeat.Pause;
     effects.push('next-update');
   });
 

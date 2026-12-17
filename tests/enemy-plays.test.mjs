@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { startCast } from './adapters/play-stage.mjs';
-import { ActorSignal } from '../dist/combat/signal.js';
+import { UnitSignal } from '../dist/combat/signal.js';
 import { Impact } from '../dist/combat/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import { holdButtons, maskOf } from './adapters/buttons.mjs';
 
 // What the lifecycles and the recordings do not reach of an enemy, played frame by frame: the rider thrown off
@@ -157,7 +157,7 @@ const PLAYS = {
         stage.update(5);
         stage.player.health = health;
         stage.player.blow.by = { damage: 2 };
-        stage.blow(ActorKind.Player, Impact[impact]);
+        stage.blow(UnitKind.Player, Impact[impact]);
 
         return play(stage, 90);
       },
@@ -167,7 +167,7 @@ const PLAYS = {
     const stage = startCast({ cast: [{ preset: 'motorcyclist', x: 300 }] });
 
     stage.update(40);
-    stage.blow(ActorKind.Motorcyclist, Impact.Light);
+    stage.blow(UnitKind.Motorcyclist, Impact.Light);
 
     return play(stage, 40);
   },
@@ -199,7 +199,7 @@ const PLAYS = {
         `mafioso, ${behavior}: the player at ${playerX}`,
         () => {
           const stage = startCast({ cast: [], playerX, random: seeded(playerX) });
-          const { slots, actors } = stage.game;
+          const { slots, units } = stage.game;
           const { spawner } = stage.game.playfield;
           const { spawns } = stage.game.cast;
 
@@ -207,12 +207,12 @@ const PLAYS = {
             stage.player.x = (playerX + 2 * Math.abs((frame % 240) - 120)) % 512;
             stage.player.health = 10;
 
-            if (!stage.present(ActorKind.Mafioso)) {
+            if (!stage.present(UnitKind.Mafioso)) {
               spawner.spawn(slots.at(1), spawns['mafioso-from-right'], SpawnBehavior[behavior]);
             }
 
             if (frame % 97 === 96) {
-              actors.get(1)?.requestSignal(ActorSignal.Jump);
+              units.get(1)?.requestSignal(UnitSignal.Jump);
             }
           });
         },
@@ -239,7 +239,7 @@ const PLAYS = {
 
         if (preset === 'bomb') {
           stage.update(5);
-          stage.blow(ActorKind.Bomb, Impact.Knockback);
+          stage.blow(UnitKind.Bomb, Impact.Knockback);
         }
 
         return play(stage, 60);

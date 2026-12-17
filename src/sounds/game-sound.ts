@@ -1,8 +1,8 @@
 import type { Sound } from '../audio/index.js';
 
 /**
- * How a sound stands against the others, from the weakest to the strongest. An actor's sound is heard
- * only over a weaker one (`Actor.sound`), so an equal one does not cut in. Every effect stands above the theme.
+ * How a sound stands against the others, from the weakest to the strongest. A unit's sound is heard
+ * only over a weaker one (`Unit.sound`), so an equal one does not cut in. Every effect stands above the theme.
  * This is the game's rule: the sound system plays what it is given.
  */
 export const Strength = {

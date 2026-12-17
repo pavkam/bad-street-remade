@@ -364,6 +364,8 @@ async function load(directory) {
 
   // Impacts and signals moved out of the actions into src/combat on 2026-12-17.
   const { Impact } = await unitModule(root, 'impact.js').catch(() => action);
+  // Signals were the actors' until 2026-12-17.
+  const signals = await unitModule(root, 'signal.js').catch(() => action);
 
   return {
     presets:
@@ -372,7 +374,7 @@ async function load(directory) {
     // The guard impact no hit delivers is left out where a build still has it, so the draws index the same list.
     impacts: valuesByName(Impact, ['Guard']),
     dealtByPlayerOnly: new Set(DEALT_BY_PLAYER_ONLY.map((name) => Impact[name])),
-    signals: valuesByName((await unitModule(root, 'signal.js').catch(() => action)).ActorSignal),
+    signals: valuesByName(signals.UnitSignal ?? signals.ActorSignal),
     behaviors: Object.values(action.SpawnBehavior),
     // The shipped list moved from its own module into the game's on 2026-12-17.
     streets: components.SHIPPED_STREETS ?? streets.ORIGINAL_STREETS,
@@ -496,7 +498,7 @@ function interventionsFor(build, seed, cast) {
       // What an intervention picks (the impact, the signal, the side) is drawn when it happens.
       apply(stage) {
         const entity = stage.slots[slot];
-        const actor = stage.game.actors.get(slot);
+        const actor = (stage.game.units ?? stage.game.actors).get(slot);
 
         if (!entity || !slotInUse(stage, slot)) {
           return;
@@ -985,7 +987,7 @@ const differing = [];
 /**
  * Where the old build stops and the game plays on: a blow reads the width of a linked actor that has
  * left (a bomb after its blast, a freed slot). The original reads the byte that stays in the slot; the
- * old build threw, the game answers the last width (9a07b022, Actor.partnerWidth). Such a run is compared
+ * old build threw, the game answers the last width (9a07b022, Unit.partnerWidth). Such a run is compared
  * up to the stop, and counted.
  */
 const OLD_BUILD_STOP = 'THROW The actor holds no artwork';

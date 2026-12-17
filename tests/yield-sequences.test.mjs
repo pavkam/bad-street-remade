@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Facing } from '../dist/units/facing.js';
-import { ActorSize } from '../dist/units/actor-size.js';
-import { ActorBeat } from '../dist/units/actor-engine.js';
+import { UnitSize } from '../dist/units/unit-size.js';
+import { UnitBeat } from '../dist/units/unit-engine.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { Impact } from '../dist/combat/impact.js';
 import { HeldLinkedStrike } from '../dist/units/player/actions/index.js';
@@ -317,7 +317,7 @@ const SCENARIOS = {
     script: (actor) => new HeldLinkedStrike(actor).perform(),
     scripted: { interact: [true] },
     setup: (game) => {
-      const actor = game.actors.get(0);
+      const actor = game.units.get(0);
       let holds = 0;
 
       game.slots.items[0].target = game.slots.items[1];
@@ -371,10 +371,10 @@ const DETAILED_EXTRA = {
     preset: SpawnPreset.MafiosoFromRight,
     script: (actor) =>
       (function* () {
-        actor.changeSize({ size: ActorSize.Tall });
+        actor.changeSize({ size: UnitSize.Tall });
         const untransformed = actor.state.previousStanding;
 
-        actor.changeSize({ size: ActorSize.Wide });
+        actor.changeSize({ size: UnitSize.Wide });
         yield* restoreTransformedAsset(actor, untransformed);
       })(),
   },
@@ -387,8 +387,8 @@ const DETAILED_EXTRA = {
         const selection = actor.control.defaultSelection;
 
         actor.saveFixedAction(function* () {
-          yield ActorBeat.Pause;
-          yield ActorBeat.Pause;
+          yield UnitBeat.Pause;
+          yield UnitBeat.Pause;
         });
         actor.control.resumeSelection = {
           ...selection,

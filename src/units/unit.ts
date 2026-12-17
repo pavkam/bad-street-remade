@@ -1,15 +1,15 @@
-import type { ActorContext } from './context.js';
+import type { UnitContext } from './context.js';
 import type { Strike } from '../combat/index.js';
 import { Screen } from '../rendering/screen.js';
 import { requiredNamed } from '../utils.js';
 import type { RoomRequest } from '../streets/playfield/room.js';
-import type { ActorSheets } from './cast.js';
+import type { UnitSheets } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { Pose, PoseRef } from './shared/pose-sheet.js';
 import { toFractions, worldCoordinate, wrapPage, wrapStep } from './world.js';
 import { heldWidth, Interruption, partnerOf, type Slot } from './state.js';
 import {
-  ActorDirection,
+  UnitDirection,
   BoundaryMode,
   Facing,
   facingOf,
@@ -17,45 +17,45 @@ import {
   MotionFrames,
   oppositeFacing,
 } from './facing.js';
-import type { ActorKind } from './kinds.js';
+import type { UnitKind } from './kinds.js';
 import {
   type ActionIdentity,
   type ActionPolicy,
   type ActionSelection,
-  type ActorBehavior,
+  type UnitBehavior,
   NO_ORDER,
   sameIdentity,
   SpawnBehavior,
 } from './action.js';
-import type { ActorSignal } from '../combat/signal.js';
+import type { UnitSignal } from '../combat/signal.js';
 import type { Impact } from '../combat/impact.js';
 import { type GameSound, Strength } from '../sounds/game-sound.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../streets/landmarks.js';
 import { refreshAction } from './action-cycle.js';
 import { step } from './shared/frames.js';
-import { ActorBeat, ActorEngine, PassCount, type ReactionPhase } from './actor-engine.js';
+import { UnitBeat, UnitEngine, PassCount, type ReactionPhase } from './unit-engine.js';
 
-export type { ActorServices, ActorUpdate } from './actor-engine.js';
+export type { UnitServices, UnitUpdate } from './unit-engine.js';
 
-/** What is made for an actor of one kind. */
-export type ActorClass = new (game: ActorContext, state: Slot) => Actor;
+/** What is made for a unit of one kind. */
+export type UnitClass = new (game: UnitContext, state: Slot) => Unit;
 
-/** The actors a game is built from: the class that plays each actor kind, keyed by kind. */
-export type ActorClasses = Readonly<Record<ActorKind, ActorClass>>;
+/** The units a game is built from: the class that plays each unit kind, keyed by kind. */
+export type UnitClasses = Readonly<Record<UnitKind, UnitClass>>;
 
-export type ActorMotion = 'stop' | 'preserve' | { readonly speed: number };
+export type UnitMotion = 'stop' | 'preserve' | { readonly speed: number };
 
-export interface ActorFrame {
-  /** Which pose the frame shows; the actor keeps the pose it resolves to (see poseOf). */
+export interface UnitFrame {
+  /** Which pose the frame shows; the unit keeps the pose it resolves to (see poseOf). */
   readonly pose: PoseRef;
   /** Updates the frame stays on. */
   readonly hold: number;
   readonly verticalStep: number | 'ground';
-  readonly motion: ActorMotion;
+  readonly motion: UnitMotion;
 }
 
 /** An action's script: the steps of one move, which yields its beats and may hand back a `Result`. */
-export type ActorSequence<Result = void> = Generator<ActorBeat, Result, undefined>;
+export type UnitSequence<Result = void> = Generator<UnitBeat, Result, undefined>;
 
 /**
  * How far a partner's bearing point lies from its projected x: this many world units ahead
@@ -64,12 +64,12 @@ export type ActorSequence<Result = void> = Generator<ActorBeat, Result, undefine
 const PARTNER_BEARING_COLUMNS = 33;
 const PARTNER_BEARING_UNITS = PARTNER_BEARING_COLUMNS * Screen.SCENE_COLUMN_UNITS;
 
-/** An actor with no health left (zero or below) has no stamina. */
+/** A unit with no health left (zero or below) has no stamina. */
 export function isDepleted(health: number): boolean {
   return health <= 0;
 }
 
-type ActorFacing =
+type UnitFacing =
   | 'forward'
   | 'backward'
   | 'partner'
@@ -79,36 +79,36 @@ type ActorFacing =
   | 'reverse'
   | 'left';
 
-export type { ActorBehavior } from './action.js';
-export type BehaviorFactory = () => ActorSequence;
+export type { UnitBehavior } from './action.js';
+export type BehaviorFactory = () => UnitSequence;
 
-/** How an actor enters: the script it plays, alone or with the policy it starts under. */
+/** How a unit enters: the script it plays, alone or with the policy it starts under. */
 export type Start =
   BehaviorFactory | { readonly play: BehaviorFactory; readonly policy: ActionPolicy };
 export type Starts = Readonly<Record<string, Start>>;
 
 /**
- * One actor drives one slot (its slot in the pool) with a running script. A family extends it
+ * One unit drives one slot (its slot in the pool) with a running script. A family extends it
  * (through `Fighter`, `Enemy` or `Projectile`, or directly) and writes the hooks; its moves call the
- * verbs. The engine side, `ActorEngine` in `actor-engine.ts`, is how the roster runs the script; families
+ * verbs. The engine side, `UnitEngine` in `unit-engine.ts`, is how the roster runs the script; families
  * do not call it.
  */
-export abstract class Actor extends ActorEngine {
+export abstract class Unit extends UnitEngine {
   // ---- The hooks a family writes ---------------------------------------------------------------
 
   /**
-   * The ways the actor can enter, by the name of the start. The action is recorded as `spawn:` and
+   * The ways the unit can enter, by the name of the start. The action is recorded as `spawn:` and
    * the name of the start (`spawn:default`, `spawn:fast-approach`).
    */
   protected readonly starts: Starts = {};
 
   /**
-   * The script of an actor with one way of entering: it is the start named `default`, so an actor
+   * The script of a unit with one way of entering: it is the start named `default`, so a unit
    * that writes `*begin()` has no `starts` to list. (Several ways to enter are `starts`.)
    */
-  protected begin?(): ActorSequence;
+  protected begin?(): UnitSequence;
 
-  /** Selects the start `mode` names; a name the actor does not list stops (`unknownStart`). */
+  /** Selects the start `mode` names; a name the unit does not list stops (`unknownStart`). */
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     const begin = this.begin?.bind(this);
     const start = Object.hasOwn(this.starts, mode)
@@ -127,33 +127,33 @@ export abstract class Actor extends ActorEngine {
     return this.select(play, `spawn:${mode}`, policy);
   }
 
-  /** What a blow of this kind does to the actor; none (the default) when it does not react to it. */
+  /** What a blow of this kind does to the unit; none (the default) when it does not react to it. */
   impactResponse(_impact: Impact): ActionSelection | undefined {
     return undefined;
   }
 
-  /** What a signal does to the actor; none (the default) when it does not react to it. */
-  signalResponse(_signal: ActorSignal): ActionSelection | undefined {
+  /** What a signal does to the unit; none (the default) when it does not react to it. */
+  signalResponse(_signal: UnitSignal): ActionSelection | undefined {
     return undefined;
   }
 
-  /** The action an actor takes when its stamina is gone: what `whenDead` says. */
+  /** The action a unit takes when its stamina is gone: what `whenDead` says. */
   deathResponse(): ActionSelection {
     return this.select(() => this.whenDead(), 'death');
   }
 
-  /** The action an actor takes when the stage's timer runs out on it: what `whenTimedOut` says, facing left. */
+  /** The action a unit takes when the stage's timer runs out on it: what `whenTimedOut` says, facing left. */
   timeoutResponse(): ActionSelection {
     return this.select(() => this.whenTimedOut(), 'timeout', { facingOnRefresh: Facing.Left });
   }
 
-  /** What an actor does when its stamina is gone; an enemy overrides it. Lands and carries on. */
-  protected *whenDead(): ActorSequence {
+  /** What a unit does when its stamina is gone; an enemy overrides it. Lands and carries on. */
+  protected *whenDead(): UnitSequence {
     yield* this.restoreAssetAndRefresh();
   }
 
-  /** What an actor does when the stage's timer runs out on it; an enemy overrides it. Lands and carries on. */
-  protected *whenTimedOut(): ActorSequence {
+  /** What a unit does when the stage's timer runs out on it; an enemy overrides it. Lands and carries on. */
+  protected *whenTimedOut(): UnitSequence {
     yield* this.restoreAssetAndRefresh();
   }
 
@@ -164,7 +164,7 @@ export abstract class Actor extends ActorEngine {
 
   // ---- The verbs its moves use -------------------------------------------------------------------
 
-  presentFrame(frame: ActorFrame): ActorBeat {
+  presentFrame(frame: UnitFrame): UnitBeat {
     if (frame.motion === 'stop') {
       this.state.motion.framesLeft = undefined;
     } else if (frame.motion !== 'preserve') {
@@ -192,7 +192,7 @@ export abstract class Actor extends ActorEngine {
       const standing = this.state.standing;
 
       if (standing === undefined) {
-        throw new Error('Actor has no size');
+        throw new Error('Unit has no size');
       }
 
       this.state.y = this.game.slots.groundRowOf(standing);
@@ -202,11 +202,11 @@ export abstract class Actor extends ActorEngine {
 
     this.script.notePresented(frame);
 
-    return ActorBeat.Pause;
+    return UnitBeat.Pause;
   }
 
   /** Presents each frame in turn, pausing after every one. */
-  *presentFrames(frames: readonly ActorFrame[]): ActorSequence {
+  *presentFrames(frames: readonly UnitFrame[]): UnitSequence {
     for (const frame of frames) {
       yield this.presentFrame(frame);
     }
@@ -215,12 +215,12 @@ export abstract class Actor extends ActorEngine {
   nudge(delta: number): void {
     // A byte, see `Blow.strikerAnchorX`.
     this.state.horizontalDelta = wrapStep(
-      this.state.horizontalDelta + (this.state.direction === ActorDirection.Right ? delta : -delta),
+      this.state.horizontalDelta + (this.state.direction === UnitDirection.Right ? delta : -delta),
     );
     this.state.poseChanged = true;
   }
 
-  face(mode: ActorFacing): void {
+  face(mode: UnitFacing): void {
     const state = this.state;
 
     switch (mode) {
@@ -247,12 +247,12 @@ export abstract class Actor extends ActorEngine {
       case 'reverse':
         // Faces left, or (reversing) against the current heading, and takes that facing as the heading.
         state.facing =
-          mode === 'left' || state.direction === ActorDirection.Right ? Facing.Left : Facing.Right;
+          mode === 'left' || state.direction === UnitDirection.Right ? Facing.Left : Facing.Right;
         state.direction = headingOf(state.facing);
         break;
       case 'partner':
       case 'partner-bearing': {
-        // Faces the partner actor, or the point a fixed distance ahead of it (its bearing): it faces
+        // Faces the partner unit, or the point a fixed distance ahead of it (its bearing): it faces
         // left unless it is left of that place on the ring (`isLeftOf`).
         const partner = partnerOf(state);
         // A bearing past the world's end aims at the other end of the ring.
@@ -280,22 +280,22 @@ export abstract class Actor extends ActorEngine {
     return this.game.combat.strike(this, strike);
   }
 
-  /** This actor is now partnered with `other`: its attacker, spawner or last broadcaster, or the player. */
+  /** This unit is now partnered with `other`: its attacker, spawner or last broadcaster, or the player. */
   takePartner(other: Slot): void {
     this.state.partner = other;
     this.notePartnerWidth(other);
   }
 
-  /** The actor this one threw or struck is now its partner, and knows the action that did it. */
+  /** The unit this one threw or struck is now its partner, and knows the action that did it. */
   becomePartnerOf(other: Slot): void {
-    const actor = this.game.actors.of(other);
+    const unit = this.game.units.of(other);
 
-    actor.takePartner(this.state);
-    actor.control.partnerIdentity = this.control.lastSelection?.identity ?? null;
+    unit.takePartner(this.state);
+    unit.control.partnerIdentity = this.control.lastSelection?.identity ?? null;
   }
 
   /** Tells every other unit in the street something. */
-  broadcast(signal: ActorSignal): void {
+  broadcast(signal: UnitSignal): void {
     this.game.combat.broadcast(this, signal);
   }
 
@@ -352,18 +352,18 @@ export abstract class Actor extends ActorEngine {
   react(
     phase: ReactionPhase,
     test: () => boolean,
-    respond: ActorBehavior,
+    respond: UnitBehavior,
     { setAside = false }: { readonly setAside?: boolean } = {},
   ): void {
     this.reactions.install(phase, test, respond, setAside);
   }
 
   /**
-   * The reaction that runs `exit` once the actor is in the band at the edge of the screen; unless told
-   * otherwise, the actor is gone there.
+   * The reaction that runs `exit` once the unit is in the band at the edge of the screen; unless told
+   * otherwise, the unit is gone there.
    */
   leaveAtScreenEdge(exit: BehaviorFactory = () => this.vanish()): void {
-    // The write is the rule, not the test: the actor that waits for the edge is not held inside the
+    // The write is the rule, not the test: the unit that waits for the edge is not held inside the
     // field, and it is made so on every update because a knockback in between holds it again.
     this.react(
       'always',
@@ -376,27 +376,27 @@ export abstract class Actor extends ActorEngine {
     );
   }
 
-  /** Lets the actor go beyond the edges of the field (nothing keeps it inside). */
+  /** Lets the unit go beyond the edges of the field (nothing keeps it inside). */
   roamFreely(): void {
     this.state.boundaryMode = BoundaryMode.Free;
   }
 
-  /** Whether the actor, as it was last drawn, stands in the band at the edge of the screen where it leaves. */
+  /** Whether the unit, as it was last drawn, stands in the band at the edge of the screen where it leaves. */
   isInExitBand(): boolean {
     const x = this.state.seen.projectedX;
 
     return x > EXIT_BAND_START_X && x < EXIT_BAND_END_X;
   }
 
-  /** Lands, gives back the borrowed size and refreshes: the recovery of an actor that cannot be hit this way. */
-  *restoreAssetAndRefresh(): ActorSequence {
+  /** Lands, gives back the borrowed size and refreshes: the recovery of a unit that cannot be hit this way. */
+  *restoreAssetAndRefresh(): UnitSequence {
     yield this.presentFrame(step('stance', { ground: true, stop: true }));
     this.changeSize('previous');
     yield this.refresh();
   }
 
-  /** The whole of an action that ends the actor: it is gone at once. */
-  *vanish(): ActorSequence {
+  /** The whole of an action that ends the unit: it is gone at once. */
+  *vanish(): UnitSequence {
     yield this.remove();
   }
 
@@ -440,31 +440,31 @@ export abstract class Actor extends ActorEngine {
 
     player.blow.direction =
       this.state.seen.projectedX < player.seen.projectedX
-        ? ActorDirection.Right
-        : ActorDirection.Left;
+        ? UnitDirection.Right
+        : UnitDirection.Left;
   }
 
   /** Whether the partner is still doing the action this one was partnered with (nobody asking for anything counts as none). */
   partnerCommandMatches(): boolean {
     return sameIdentity(
       this.control.partnerIdentity ?? NO_ORDER,
-      this.game.actors.get(partnerOf(this.state).index)?.control.lastSelection?.identity,
+      this.game.units.get(partnerOf(this.state).index)?.control.lastSelection?.identity,
     );
   }
 
   /** Ends the update's action and starts the next one: the selection, or the player's input. */
-  refresh(): ActorBeat {
+  refresh(): UnitBeat {
     this.removed = refreshAction(this, this.services).removed;
 
-    return ActorBeat.Pause;
+    return UnitBeat.Pause;
   }
 
-  remove(): ActorBeat {
+  remove(): UnitBeat {
     this.services.leaveRoom(this.state);
     this.game.slots.free(this.state);
     this.removed = true;
 
-    return ActorBeat.Continue;
+    return UnitBeat.Continue;
   }
 
   // ---- For the family checks, not for moves -----------------------------------------------------
@@ -490,19 +490,19 @@ export abstract class Actor extends ActorEngine {
    * naming the kind and the name, instead of starting as another would.
    */
   protected unknownStart(mode: SpawnBehavior): never {
-    throw new RangeError(`The ${this.state.role ?? 'actor'} has no start named '${mode}'`);
+    throw new RangeError(`The ${this.state.role ?? 'unit'} has no start named '${mode}'`);
   }
 }
 
-/** The poses that belong to no kind: any actor may show them. */
+/** The poses that belong to no kind: any unit may show them. */
 const sharedPoses: ReadonlySet<Pose> = new Set(Object.values(fightCloudSheet.poses));
 
 /**
- * The pose a step shows on an actor wearing the sheet of `kind`: a pose object is shown as it
+ * The pose a step shows on a unit wearing the sheet of `kind`: a pose object is shown as it
  * is, a reaction role is the pose that sheet gives that part. A move table that several kinds play
  * must name parts, so a pose object of another sheet (except a pose of a shared sheet) is refused: it would show another kind's picture and hurt box.
  */
-export function poseOf(ref: PoseRef, kind: ActorKind, sheets: ActorSheets): Pose {
+export function poseOf(ref: PoseRef, kind: UnitKind, sheets: UnitSheets): Pose {
   if (typeof ref === 'string') {
     const found = sheets.poses[kind]?.reactions[ref];
 

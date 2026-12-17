@@ -1,9 +1,9 @@
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import assert from 'node:assert/strict';
 import { RECORDED_GUARD_SLOTS } from './adapters/recorded/recorded-selectors.mjs';
 import test from 'node:test';
-import { actorPoses } from '../dist/units/families.js';
+import { unitPoses } from '../dist/units/families.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
   localNumber,
@@ -18,14 +18,14 @@ import { RECORDED_POSE_ORDER } from './adapters/recorded/pose-order.mjs';
 import { poseSheet } from '../dist/units/shared/pose-sheet.js';
 
 // The poses the recordings number: the game's, but its stand-ins, and the removed ones.
-const RECORDED_COUNT = Object.entries(actorPoses).reduce(
+const RECORDED_COUNT = Object.entries(unitPoses).reduce(
   (count, [kind, sheet]) => count + recordedPoseEntries(kind, sheet).length,
   0,
 );
 
 test("the guard slots are the player's GuardBent and Ready numbers", () => {
-  assert.equal(RECORDED_GUARD_SLOTS.guardDuck, localNumber(ActorKind.Player, 'GuardBent'));
-  assert.equal(RECORDED_GUARD_SLOTS.guardReady, localNumber(ActorKind.Player, 'Ready'));
+  assert.equal(RECORDED_GUARD_SLOTS.guardDuck, localNumber(UnitKind.Player, 'GuardBent'));
+  assert.equal(RECORDED_GUARD_SLOTS.guardReady, localNumber(UnitKind.Player, 'Ready'));
 });
 
 test('every global image number round-trips through its pose, and 255 is no pose', () => {
@@ -61,7 +61,7 @@ test('every pose of a sheet round-trips through the selector an entity of that k
 
 test('a drawing borrowed from another sheet round-trips through the absolute selectors', () => {
   assert.equal(
-    FIRST_ABSOLUTE_SELECTOR - numberOfPose({ kind: ActorKind.Mafioso, name: 'FightCloudLimbLeft' }),
+    FIRST_ABSOLUTE_SELECTOR - numberOfPose({ kind: UnitKind.Mafioso, name: 'FightCloudLimbLeft' }),
     44,
   );
 
@@ -83,11 +83,11 @@ test('a drawing borrowed from another sheet round-trips through the absolute sel
 test('the recorded order names exactly the recorded poses of every shipped sheet', () => {
   // Sheets the game has gained since are not in the recordings; every recorded sheet is still there.
   assert.deepEqual(
-    Object.keys(RECORDED_POSE_ORDER).filter((kind) => !(kind in actorPoses)),
+    Object.keys(RECORDED_POSE_ORDER).filter((kind) => !(kind in unitPoses)),
     [],
   );
 
-  for (const [kind, sheet] of Object.entries(actorPoses).filter(
+  for (const [kind, sheet] of Object.entries(unitPoses).filter(
     ([kind]) => kind in RECORDED_POSE_ORDER,
   )) {
     assert.deepEqual(

@@ -1,7 +1,7 @@
 import { jump } from '../../../sounds/jump.js';
-import { ActorSignal } from '../../../combat/signal.js';
+import { UnitSignal } from '../../../combat/signal.js';
 import { InteractionId } from '../../../combat/hits.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import { step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
@@ -18,11 +18,11 @@ const KICK_FLIGHT = [
 
 /** Leaps and kicks in flight. */
 export class JumpKick extends Attack {
-  override *perform(): ActorSequence {
+  override *perform(): UnitSequence {
     const { kickDrop } = this.player.game.rules.jump;
 
     this.player.sound(jump);
-    this.player.broadcast(ActorSignal.ThrowRelease);
+    this.player.broadcast(UnitSignal.ThrowRelease);
     yield this.show(poses.JumpRaised, { shift: 24, speed: 3 });
     yield this.show(poses.JumpRaised, { shift: 10 });
     yield this.show(poses.JumpRaised, { shift: 6 });

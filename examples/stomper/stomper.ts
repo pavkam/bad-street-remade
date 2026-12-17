@@ -1,6 +1,6 @@
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
-import type { ActorSequence } from 'badstr/units/actor.js';
+import type { UnitSequence } from 'badstr/units/unit.js';
 import { Fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
 import { Impact } from 'badstr/combat/impact.js';
@@ -28,14 +28,14 @@ export const stomper = enemy({
   enters: { right: {} },
   hits: { stomp: { impact: Impact.Combination, height: 40, near: 10, far: 60, damage: 1 } },
 
-  actor: ({ poses, hits }) => {
+  unit: ({ poses, hits }) => {
     const stride = [
       step(poses.Stand, { hold: 3, ground: true, speed: 3 }),
       step(poses.Walk, { hold: 3 }),
     ];
 
-    return class StomperActor extends Fighter {
-      *begin(): ActorSequence {
+    return class Stomper extends Fighter {
+      *begin(): UnitSequence {
         this.face('partner');
         this.react('interruptible', () => this.horizontalPlayerDistance() < STOMP_REACH, {
           create: () => this.stomp(),
@@ -46,7 +46,7 @@ export const stomper = enemy({
         }
       }
 
-      *stomp(): ActorSequence {
+      *stomp(): UnitSequence {
         yield this.presentFrame(step(poses.Stand, { hold: 6, stop: true }));
         this.sound(thud);
         this.strike(hits.stomp);

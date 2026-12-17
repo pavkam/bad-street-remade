@@ -1,11 +1,11 @@
 import { TIMEOUT_STEP_FRAMES } from './playfield/slots.js';
-import type { ActorKind } from '../units/kinds.js';
+import type { UnitKind } from '../units/kinds.js';
 import { Facing } from '../units/facing.js';
 import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from './landmarks.js';
 import { SpawnBehavior } from '../units/action.js';
 
 /**
- * Where an actor first stands, in world units along the street, and which way it faces. Authors
+ * Where a unit first stands, in world units along the street, and which way it faces. Authors
  * take it from ENTER_FROM_RIGHT, ENTER_FROM_LEFT or ENTER_AT_OWNER rather than write a number.
  */
 export interface EntryPosition {
@@ -14,14 +14,14 @@ export interface EntryPosition {
 }
 
 /** What a preset spawns: the kind, its health, where it enters and how long it waits. */
-export interface ActorSpawn {
-  /** The actor kind (an ActorKind, or a kind registered beside the built-in ones). */
-  readonly role: ActorKind;
+export interface UnitSpawn {
+  /** The unit kind (a UnitKind, or a kind registered beside the built-in ones). */
+  readonly role: UnitKind;
   readonly health: number;
   readonly entry: EntryPosition;
   /**
-   * How many frames the actor stays before the street's timer sends it away, a multiple of 16: the timers
-   * step together (`TIMEOUT_STEP_FRAMES`). Omit it for actors without a timer.
+   * How many frames the unit stays before the street's timer sends it away, a multiple of 16: the timers
+   * step together (`TIMEOUT_STEP_FRAMES`). Omit it for units without a timer.
    */
   readonly timeoutFrames?: number;
 }
@@ -43,14 +43,14 @@ export function timeoutSteps(timeoutFrames: number): number {
 export const ENTER_FROM_RIGHT: EntryPosition = { x: ENTER_FROM_RIGHT_X, facing: Facing.Left };
 /** Just past the street's left edge: the opponent walks in facing right. */
 export const ENTER_FROM_LEFT: EntryPosition = { x: ENTER_FROM_LEFT_X, facing: Facing.Right };
-/** Linked actors start at zero before their owner positions them. */
+/** Linked units start at zero before their owner positions them. */
 export const ENTER_AT_OWNER: EntryPosition = { x: 0, facing: Facing.Right };
-/** An actor that walks in facing left from somewhere inside the right edge band. */
+/** A unit that walks in facing left from somewhere inside the right edge band. */
 export const enterFacingLeftAt = (x: number): EntryPosition => ({
   x,
   facing: Facing.Left,
 });
-/** An actor that appears facing right at a given place (the player's start). */
+/** A unit that appears facing right at a given place (the player's start). */
 export const enterFacingRightAt = (x: number): EntryPosition => ({
   x,
   facing: Facing.Right,
@@ -65,11 +65,11 @@ export type EntrySide = 'right' | 'left';
  * entries differ in health and timeout as well as in side) lists both.
  */
 export interface EnemyCast {
-  readonly entries: Readonly<Partial<Record<EntrySide, ActorSpawn>>>;
+  readonly entries: Readonly<Partial<Record<EntrySide, UnitSpawn>>>;
 }
 
 /** The spawn of `cast` for an edge; the edge may be left out only when the family has one entry. */
-export function castEntry(cast: EnemyCast, from?: EntrySide): ActorSpawn {
+export function castEntry(cast: EnemyCast, from?: EntrySide): UnitSpawn {
   const sides = Object.keys(cast.entries) as EntrySide[];
   const [onlySide] = sides;
   const side = from ?? (sides.length === 1 ? onlySide : undefined);

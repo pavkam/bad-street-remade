@@ -1,9 +1,9 @@
-import { ActorKind } from '../kinds.js';
+import { UnitKind } from '../kinds.js';
 import { Interruption } from '../state.js';
 import { type ActionSelection, SpawnBehavior } from '../action.js';
-import { ActorSignal } from '../../combat/signal.js';
+import { UnitSignal } from '../../combat/signal.js';
 import { Impact } from '../../combat/impact.js';
-import type { ActorSequence, Starts } from '../actor.js';
+import type { UnitSequence, Starts } from '../unit.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { hit, InteractionId } from '../../combat/hits.js';
@@ -37,21 +37,21 @@ const { poses } = sheet;
 const BUMPS = 3;
 
 /** Walks at the player, charges and bumps with the belly, then backs away. Nobody can lift a fatty. */
-class FattyActor extends Fighter {
+class Fatty extends Fighter {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
   };
 
-  override signalResponse(signal: ActorSignal): ActionSelection | undefined {
+  override signalResponse(signal: UnitSignal): ActionSelection | undefined {
     switch (signal) {
-      case ActorSignal.ThrowRelease:
+      case UnitSignal.ThrowRelease:
         return this.select(this.retreat.bind(this), 'signal:ThrowRelease');
       default:
         return super.signalResponse(signal);
     }
   }
 
-  protected *approach(): ActorSequence {
+  protected *approach(): UnitSequence {
     this.face('partner');
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
       create: () => this.bump(),
@@ -62,14 +62,14 @@ class FattyActor extends Fighter {
     }
   }
 
-  protected *walk(): ActorSequence {
+  protected *walk(): UnitSequence {
     yield this.presentFrame(step(poses.WalkWide, { hold: 2, ground: true, speed: 4.5 }));
     yield this.presentFrame(step(poses.WalkUpright, { hold: 2 }));
     yield this.presentFrame(step(poses.WalkForward, { hold: 2 }));
     yield this.presentFrame(step(poses.WalkBent, { hold: 2 }));
   }
 
-  protected *bump(): ActorSequence {
+  protected *bump(): UnitSequence {
     yield this.presentFrame(step(poses.StrikeReady, { hold: 4, speed: 6 }));
     this.setInterruption(Interruption.ByHitsOnly);
 
@@ -88,7 +88,7 @@ class FattyActor extends Fighter {
     yield this.refresh();
   }
 
-  protected *retreat(): ActorSequence {
+  protected *retreat(): UnitSequence {
     this.setInterruption(Interruption.ByHitsOnly);
     this.face('partner');
     this.face('reverse');
@@ -100,10 +100,10 @@ class FattyActor extends Fighter {
 
 /** The fatty walks in from the right edge and bumps with its belly. */
 export const fatty = enemy({
-  name: ActorKind.Fatty,
+  name: UnitKind.Fatty,
   attributes: { health: 5, tooHeavyToLift: true },
   poses: sheet,
   enters: { right: {} },
   hits: { [InteractionId.Belly]: hit(Impact.Linked, { height: 40, near: 24, far: 50 }) },
-  actor: () => FattyActor,
+  unit: () => Fatty,
 });

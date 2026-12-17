@@ -1,5 +1,5 @@
 import { InteractionId } from '../../../combat/hits.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import { step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
@@ -12,7 +12,7 @@ const RAISED_DROP_SHIFT = 6;
 
 /** A straight strike that lifts the target; one too heavy to lift makes him collapse. */
 export class RaisedStrike extends Attack {
-  override *perform(): ActorSequence {
+  override *perform(): UnitSequence {
     yield this.show(poses.StrikeExtended);
 
     if (this.player.strike({ definition: InteractionId.Lift, contactAhead: 50 })) {

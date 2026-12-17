@@ -1,7 +1,7 @@
 /**
  * The sound system, as everything outside it sees it. A game gives it sounds and it plays them on an
  * output; it knows nothing of the game. A sound is data and a script: each voice is a generator that yields
- * what to play next, as an actor's move yields its frames. `Synthesizer` (synthesizer.ts) plays the
+ * what to play next, as a unit's move yields its frames. `Synthesizer` (synthesizer.ts) plays the
  * scripts, `BrowserOutput` (browser-output.ts) is the output of the page; a test brings its own.
  */
 

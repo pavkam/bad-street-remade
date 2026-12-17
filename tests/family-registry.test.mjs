@@ -2,18 +2,18 @@ import { ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/combat/impact.js';
-import { ACTOR_CLASSES } from './adapters/shipped.mjs';
+import { UNIT_CLASSES } from './adapters/shipped.mjs';
 import { FAMILIES } from '../dist/units/families.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
 import { Game } from '../dist/game.js';
-import { ActorKind } from '../dist/units/kinds.js';
-import { ActorSize } from '../dist/units/actor-size.js';
+import { UnitKind } from '../dist/units/kinds.js';
+import { UnitSize } from '../dist/units/unit-size.js';
 
 const spawn = (kind) => ({ role: kind, health: 1, entry: ENTER_FROM_RIGHT });
 const kindEntry = {
-  actor: ACTOR_CLASSES[ActorKind.Mafioso],
-  size: ActorSize.Ordinary,
-  sheet: ActorKind.Mafioso,
+  unit: UNIT_CLASSES[UnitKind.Mafioso],
+  size: UnitSize.Ordinary,
+  sheet: UnitKind.Mafioso,
 };
 
 test('the shipped families pass the registry check', () => {
@@ -24,7 +24,7 @@ test('a family whose fighters answer with the shared reactions needs their poses
   const kind = 'extra';
   // The mafioso's actor, on a sheet that declares no stance or walk poses.
   const bare = {
-    kinds: { [kind]: { ...kindEntry, sheet: ActorKind.GorillaAttack } },
+    kinds: { [kind]: { ...kindEntry, sheet: UnitKind.GorillaAttack } },
     spawns: { extra: spawn(kind) },
   };
 

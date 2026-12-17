@@ -47,7 +47,7 @@ export type InteractionId = string;
  *   from `top` down to `bottom` that strikes any target whose hurt box it overlaps. A height is
  *   measured up from the ground, as a hurt box's `floor` and `ceiling` are. One height is the
  *   range whose ends meet.
- * - `impact` is what the struck actor is asked to do, `damage` the health it costs the player.
+ * - `impact` is what the struck unit is asked to do, `damage` the health it costs the player.
  * Positions move on the rule grid (`RULE_GRID_UNITS`, two units), so a horizontal boundary between
  * two grid lines acts like the next grid line to the right (higher x). Facing right a reach from 15
  * acts as from 16 and one to 51 as to 52; facing left the distances run leftwards, so 15 acts as 14

@@ -1,13 +1,13 @@
 import type { ActionSelection } from '../action.js';
-import { ActorSignal } from '../../combat/signal.js';
+import { UnitSignal } from '../../combat/signal.js';
 import { Impact } from '../../combat/impact.js';
-import { ActorSize } from '../actor-size.js';
+import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
 import { fuseImpact } from '../../sounds/fuse-impact.js';
-import { Actor, type ActorSequence } from '../actor.js';
+import { Unit, type UnitSequence } from '../unit.js';
 import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../../streets/entry.js';
-import { ActorKind } from '../kinds.js';
+import { UnitKind } from '../kinds.js';
 import { hop, motionOptions, step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
@@ -53,7 +53,7 @@ const BOUNCE = hop([16, 9, 4, 2, 1], 2).map((shift, index) =>
  * while it fuses it bounces away for points. Nothing lowers its health (docs/evidence/removed-actor-routines.md),
  * so it has no death or timeout of its own, and a bomb never receives a signal (it only sends one).
  */
-class BombActor extends Actor {
+class Bomb extends Unit {
   /** A bomb is only ever launched to fuse (the scalper's `SpawnBehavior.Bomb`), so it has one start. */
   override initialBehavior(): ActionSelection {
     return this.select(this.bombFuse.bind(this), 'spawn:Bomb');
@@ -68,7 +68,7 @@ class BombActor extends Actor {
     }
   }
 
-  protected *bombFuse(): ActorSequence {
+  protected *bombFuse(): UnitSequence {
     this.setInterruption(Interruption.ByAnything);
     this.state.doubledLines = false;
     this.leaveAtScreenEdge();
@@ -84,7 +84,7 @@ class BombActor extends Actor {
     this.setPlayerAttackerHeading();
     this.game.response.requestShake();
     this.sound(fuseImpact);
-    this.broadcast(ActorSignal.Blast);
+    this.broadcast(UnitSignal.Blast);
 
     yield this.presentFrame(step(poses.FuseFirst));
     yield this.presentFrame(step(poses.Explosion, { shift: -5 }));
@@ -94,7 +94,7 @@ class BombActor extends Actor {
     yield this.remove();
   }
 
-  protected *bonusBounce(): ActorSequence {
+  protected *bonusBounce(): UnitSequence {
     this.setInterruption(Interruption.ByNothing);
     this.copyPlayerMotionDirection();
     this.award(GRAB_SCORE);
@@ -115,9 +115,9 @@ class BombActor extends Actor {
 
 /** The bomb the scalper drops. */
 export const bomb = unit({
-  name: ActorKind.Bomb,
-  attributes: { size: ActorSize.Prop },
+  name: UnitKind.Bomb,
+  attributes: { size: UnitSize.Prop },
   poses: sheet,
   enters: { start: { entry: ENTER_AT_OWNER } },
-  actor: () => BombActor,
+  unit: () => Bomb,
 });

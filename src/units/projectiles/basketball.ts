@@ -1,11 +1,11 @@
 import { Projectile } from './projectile.js';
 import { Impact } from '../../combat/impact.js';
 import { SpawnBehavior } from '../action.js';
-import { ActorKind } from '../kinds.js';
-import { ActorSize } from '../actor-size.js';
+import { UnitKind } from '../kinds.js';
+import { UnitSize } from '../unit-size.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import type { ActorSequence, Starts } from '../actor.js';
+import type { UnitSequence, Starts } from '../unit.js';
 import { Interruption } from '../state.js';
 import { step } from '../shared/frames.js';
 import { companion } from '../declaration.js';
@@ -16,12 +16,12 @@ const ballSheet = poseSheet('basketball', {
 });
 
 /** The thrown ball: it flies on, up and down at random, until it hits or leaves the play area. */
-class BasketballActor extends Projectile {
+class Basketball extends Projectile {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.throwBasketball(),
   };
 
-  protected *throwBasketball(): ActorSequence {
+  protected *throwBasketball(): UnitSequence {
     this.setInterruption(Interruption.ByNothing);
     const phase = this.chooseRandomHeightPhase();
 
@@ -43,8 +43,8 @@ class BasketballActor extends Projectile {
 
 /** The ball the basket baller throws. */
 export const basketball = companion({
-  name: ActorKind.Basketball,
-  attributes: { size: ActorSize.Prop },
+  name: UnitKind.Basketball,
+  attributes: { size: UnitSize.Prop },
   poses: ballSheet,
   hits: {
     [InteractionId.Basketball]: hit(Impact.Combination, {
@@ -54,5 +54,5 @@ export const basketball = companion({
       damage: 4,
     }),
   },
-  actor: () => BasketballActor,
+  unit: () => Basketball,
 });

@@ -1,6 +1,6 @@
 // Expected player and actor state at named stage frames of the recorded tapes. The replay test checks
 // them; the coverage matrix reads the checkpoint, life and health facts from the same table.
-// Actor identities are the original content IDs. Scores use low/middle/high packed BCD bytes.
+// Unit identities are the original content IDs. Scores use low/middle/high packed BCD bytes.
 export const FLYING_HEART = 16;
 export const BOMB = 19;
 export const landmarks = {

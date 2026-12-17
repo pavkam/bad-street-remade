@@ -26,7 +26,7 @@ import {
 } from './recorded/recorded-selectors.mjs';
 import { recordedSelectorOf } from './recorded/recorded-poses.mjs';
 import { kindNumber, recordedNames, roleByte, SpawnPreset } from './recorded/kind-numbers.mjs';
-import { ActorKind } from '../../dist/units/kinds.js';
+import { UnitKind } from '../../dist/units/kinds.js';
 import { STRIDE } from '../../dist/units/enemies/walks.js';
 import { Idle } from '../../dist/units/player/actions/index.js';
 import { Game } from '../../dist/game.js';
@@ -230,8 +230,8 @@ function recordedPoses(value, kind) {
     pose:
       identity.kind === kind &&
       !(
-        kind === ActorKind.Mafioso &&
-        selectorOfPose(ActorKind.Player, identity) >= FIRST_ABSOLUTE_SELECTOR
+        kind === UnitKind.Mafioso &&
+        selectorOfPose(UnitKind.Player, identity) >= FIRST_ABSOLUTE_SELECTOR
       )
         ? selectorOfPose(kind, identity)
         : {
@@ -293,7 +293,7 @@ export function traceBehavior({
   const services = game.playfield.createServices({
     redrawLives() {},
   });
-  const actor = game.actors.get(slot);
+  const actor = game.units.get(slot);
   const startArtwork = actor.state.standing;
 
   actor.servicesValue = services;
@@ -532,7 +532,7 @@ function recordedArguments(name, args, startArtwork) {
   }
 
   return name === 'alignPartnerAnchor'
-    ? args.map((pose) => localNumber(ActorKind.Player, identityOfPose(pose).name))
+    ? args.map((pose) => localNumber(UnitKind.Player, identityOfPose(pose).name))
     : args;
 }
 

@@ -24,7 +24,7 @@ export function isLinkedAttackInProgress(state: HoldState): boolean {
   return state === HoldState.Active || state === HoldState.Selected;
 }
 
-/** The attack has not yet chosen a target, so the held actor may already recover. */
+/** The attack has not yet chosen a target, so the held unit may already recover. */
 export function canRecoverFromLinkedAttack(state: HoldState): boolean {
   return state !== HoldState.Selected;
 }

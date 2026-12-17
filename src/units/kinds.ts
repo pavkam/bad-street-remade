@@ -1,8 +1,8 @@
 /**
  * The kinds of the shipped cast: identified characters, linked attacks and effects. A kind is its
- * name; a game's own family brings another name (`ActorKind` is any name).
+ * name; a game's own family brings another name (`UnitKind` is any name).
  */
-export const ActorKind = {
+export const UnitKind = {
   Player: 'player',
   Mafioso: 'mafioso',
   BasketBaller: 'basket-baller',
@@ -24,4 +24,4 @@ export const ActorKind = {
   Scalper: 'scalper',
   Bomb: 'bomb',
 } as const;
-export type ActorKind = string;
+export type UnitKind = string;

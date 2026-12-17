@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
-import { actorPoses } from '../dist/units/families.js';
+import { unitPoses } from '../dist/units/families.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // The poses and spawns of the granny family as the game reads them, in key order, pinned on the build before its files
@@ -15,8 +15,8 @@ const PINNED = '4ff4f1cf0d69623dccbcdc796646ecf0fe444f6d8742222cec118f3fcf33a3a4
 test('the granny family assembles to exactly the values it had as separate tables', () => {
   const assembled = JSON.stringify({
     sheets: {
-      Granny: recordedSheet(actorPoses[ActorKind.Granny]),
-      GrannyPurse: recordedSheet(actorPoses[ActorKind.GrannyPurse]),
+      Granny: recordedSheet(unitPoses[UnitKind.Granny]),
+      GrannyPurse: recordedSheet(unitPoses[UnitKind.GrannyPurse]),
     },
     spawns: {
       GrannyFromRight: recordedSpawn(actorSpawns[SpawnPreset.GrannyFromRight]),

@@ -1,10 +1,10 @@
 import { heldStrike } from '../sounds/held-strike.js';
 import type { Strike } from '../combat/index.js';
 import { requiredNamed } from '../utils.js';
-import { Actor, type ActorSequence, isDepleted } from './actor.js';
+import { Unit, type UnitSequence, isDepleted } from './unit.js';
 import type { SpawnBehavior } from './action.js';
 import { Facing } from './facing.js';
-import type { ActorKind } from './kinds.js';
+import type { UnitKind } from './kinds.js';
 import type { ShiftedFrame } from './shared/frames.js';
 import type { Pose } from './shared/pose-sheet.js';
 import { ActionLock, heldWidth, Interruption, partnerOf } from './state.js';
@@ -12,7 +12,7 @@ import { worldCoordinate, wrapPage, wrapStep } from './world.js';
 
 interface LaunchedSpawn {
   /** What appears: a kind with one spawn, named like it (a `companion`, a thrown thing). */
-  readonly kind: ActorKind;
+  readonly kind: UnitKind;
   readonly behavior: SpawnBehavior;
   readonly xOffset: number;
   /** World units above the thrower's anchor where the thrown thing appears (negative: below it). */
@@ -24,11 +24,11 @@ interface LaunchedSpawn {
  * A unit that lives: the player and every enemy. It has stamina to lose, it can be held and thrown,
  * and it throws things. A projectile and a prop do none of that.
  */
-export abstract class Character extends Actor {
+export abstract class Character extends Unit {
   // ---- The verbs its moves use -------------------------------------------------------------------
 
   /** Shows each step's pose after its shift, striking with `hit` after every pose when given. */
-  *playSteps(steps: readonly ShiftedFrame[], hit?: Strike): ActorSequence {
+  *playSteps(steps: readonly ShiftedFrame[], hit?: Strike): UnitSequence {
     for (const { frame, shiftBefore } of steps) {
       if (shiftBefore !== undefined) {
         this.nudge(shiftBefore);
@@ -55,7 +55,7 @@ export abstract class Character extends Actor {
     }
 
     created.actionMode = Interruption.ByNothing;
-    created.actionLockTicks = ActionLock.MadeByActor;
+    created.actionLockTicks = ActionLock.MadeByUnit;
     created.direction = this.state.direction;
     this.becomePartnerOf(created);
     created.motion.framesLeft = this.state.motion.framesLeft;
@@ -113,7 +113,7 @@ export abstract class Character extends Actor {
     this.state.health = Math.max(0, this.state.health - damage);
   }
 
-  /** Whether the actor's stamina has run out (see isDepleted). */
+  /** Whether the unit's stamina has run out (see isDepleted). */
   isStaminaDepleted(): boolean {
     return isDepleted(this.state.health);
   }

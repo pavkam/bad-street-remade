@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
 import { Game } from '../dist/game.js';
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import {
   kindNumber,
   presetNumber,
@@ -11,7 +11,7 @@ import {
   SpawnPreset,
 } from './adapters/recorded/kind-numbers.mjs';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { actorPoses, sharedSheets, spriteFiles } from '../dist/units/families.js';
+import { unitPoses, sharedSheets, spriteFiles } from '../dist/units/families.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { recordedEntity } from './adapters/recorded/recorded-entity.mjs';
@@ -52,16 +52,16 @@ test('named actor classes retain every original content ID and spawn identity', 
   const game = new Game();
 
   // The original's kinds keep their names and their order; a kind added since follows them.
-  assert.deepEqual(Object.keys(ActorKind).slice(0, identities.length), identities);
+  assert.deepEqual(Object.keys(UnitKind).slice(0, identities.length), identities);
 
   for (const [id, name] of identities.entries()) {
-    assert.equal(kindNumber(ActorKind[name]), id);
-    game.actors.release(1);
-    game.slots.items[1].role = ActorKind[name];
+    assert.equal(kindNumber(UnitKind[name]), id);
+    game.units.release(1);
+    game.slots.items[1].role = UnitKind[name];
     // Both scalpers are played by one class.
     assert.equal(
-      game.actors.create(1).constructor.name,
-      `${name === 'InvisibleScalper' ? 'Scalper' : name}Actor`,
+      game.units.create(1).constructor.name,
+      `${name === 'InvisibleScalper' ? 'Scalper' : name}Unit`,
     );
   }
 
@@ -142,9 +142,9 @@ test('speech and attack image labels retain their original frame correspondence'
       'sprites/gorilla-attack/banana',
     ].map(bitmapFile),
   );
-  assert.equal(localOf(ActorKind.GorillaAttack, 'Banana'), 2);
-  assert.equal(localOf(ActorKind.MafiosoBlade, 'Diagonal'), 1);
-  assert.equal(localOf(ActorKind.Bomb, 'Explosion'), 2);
+  assert.equal(localOf(UnitKind.GorillaAttack, 'Banana'), 2);
+  assert.equal(localOf(UnitKind.MafiosoBlade, 'Diagonal'), 1);
+  assert.equal(localOf(UnitKind.Bomb, 'Explosion'), 2);
   assert.deepEqual(
     inPoseOrder(loadRuntimeArtwork().sprites)[107],
     bitmapFile('sprites/basketball/ball'),
@@ -158,7 +158,7 @@ test('speech and attack image labels retain their original frame correspondence'
 test('player filenames are local and all blank lifecycle images remain present', () => {
   assert.deepEqual(
     inPoseOrder(loadRuntimeArtwork().sprites).slice(0, 33),
-    Object.values(actorPoses[ActorKind.Player].poses).map(({ image }) =>
+    Object.values(unitPoses[UnitKind.Player].poses).map(({ image }) =>
       bitmapFile(`sprites/${image}`),
     ),
   );
@@ -185,8 +185,8 @@ test('all 142 named poses select their individual source image on the rendered f
   let frame = 0;
 
   for (const name of identities) {
-    const kind = ActorKind[name];
-    const sheet = actorPoses[kind];
+    const kind = UnitKind[name];
+    const sheet = unitPoses[kind];
 
     assert.equal(numberOfPose({ kind, name: firstPoseName(kind) }), frame, name);
 

@@ -57,7 +57,7 @@ class PlayedStage {
 
   /** Strike the first `kind` with `impact` (an `Impact` name): what a hit that reached it asks of it. */
   blow(kind, impact) {
-    this.game.actors.get(this.slots.indexOf(this.first(kind))).requestImpact(impact);
+    this.game.units.get(this.slots.indexOf(this.first(kind))).requestImpact(impact);
   }
 
   /** Time the first `kind` out, as a street's `triggerEnemyTimeouts` does: it plays its timeout response. */
@@ -72,9 +72,9 @@ class PlayedStage {
         this.game.stage.advanceEncounters();
       }
 
-      this.game.actors.prepareActions();
+      this.game.units.prepareActions();
       this.game.playfield.advanceAnimations(this.services);
-      this.game.slots.actorsMovedSincePicture = true;
+      this.game.slots.unitsMovedSincePicture = true;
       this.game.playfield.motion.update();
       this.game.slots.showSelectedPoses();
       this.updates++;

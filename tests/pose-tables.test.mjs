@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { actorPoses, sharedSheets } from '../dist/units/families.js';
+import { unitPoses, sharedSheets } from '../dist/units/families.js';
 import { UNINITIALIZED_POSE_GEOMETRY } from '../dist/units/geometry.js';
 import { capturePoseNumbering } from './pins/pose-tables/pose-tables-capture.mjs';
 
@@ -28,7 +28,7 @@ const atShippedScale = (pose) => ({ ...pose, artScale: SHIPPED_ART_SCALE });
 
 for (const [kind, sheet] of Object.entries(pinned.sheets)) {
   test(`the poses of the ${kind} sheet are as pinned`, () => {
-    const actual = asData(actorPoses[kind]);
+    const actual = asData(unitPoses[kind]);
 
     assert.equal(actual.folder, sheet.folder);
     assert.deepEqual(

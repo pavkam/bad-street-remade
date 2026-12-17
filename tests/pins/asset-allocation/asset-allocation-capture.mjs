@@ -8,14 +8,14 @@ import {
   roleByte,
   SpawnPreset,
 } from '../../adapters/recorded/kind-numbers.mjs';
-import { ActorKind } from '../../../dist/units/kinds.js';
+import { UnitKind } from '../../../dist/units/kinds.js';
 import {
   recordedCells,
   requestOf,
   variantAt,
   variantNumber,
 } from '../../adapters/recorded/recorded-variants.mjs';
-import { SIZE_MEASURES } from '../../../dist/units/actor-size.js';
+import { SIZE_MEASURES } from '../../../dist/units/unit-size.js';
 import { edgeOwnerState, ownerCell } from './owner-cells.mjs';
 import { propDoubledLinesOf } from '../../adapters/session-probe.mjs';
 
@@ -45,7 +45,7 @@ function assignOwner(game, variant, owner) {
   }
 }
 
-function occupy(game, variants, role = ActorKind.Mafioso) {
+function occupy(game, variants, role = UnitKind.Mafioso) {
   for (const [slot, variant] of variants.entries()) {
     const actor = game.slots.items[slot];
 
@@ -162,12 +162,12 @@ export function captureAssetAllocation() {
 
   // 3. Speech-bubble eviction runs before availability is decided.
   const bubbleStates = [
-    [FREE, ActorKind.Mafioso],
-    [2, ActorKind.SpeechBubble],
-    [2, ActorKind.Mafioso],
-    [4, ActorKind.Mafioso],
-    [9, ActorKind.Bomb],
-    [0, ActorKind.BasketBaller],
+    [FREE, UnitKind.Mafioso],
+    [2, UnitKind.SpeechBubble],
+    [2, UnitKind.Mafioso],
+    [4, UnitKind.Mafioso],
+    [9, UnitKind.Bomb],
+    [0, UnitKind.BasketBaller],
   ];
   const eviction = [];
   const shared = newGame();
@@ -243,8 +243,8 @@ export function captureAssetAllocation() {
   const pool = newGame();
   const states = [
     [undefined, FREE],
-    ...VARIANTS.slice(0, 10).map((variant) => [ActorKind.Mafioso, variant]),
-    [ActorKind.Mafioso, FREE],
+    ...VARIANTS.slice(0, 10).map((variant) => [UnitKind.Mafioso, variant]),
+    [UnitKind.Mafioso, FREE],
   ];
 
   for (const residents of configurations(SLOTS, states)) {

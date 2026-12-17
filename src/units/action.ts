@@ -1,5 +1,5 @@
 import type { Facing } from './facing.js';
-import type { ActorSequence } from './actor.js';
+import type { UnitSequence } from './unit.js';
 
 export const SpawnBehavior = {
   Default: 'default',
@@ -18,15 +18,15 @@ export const SpawnBehavior = {
   Collectable: 'collectable',
   Bomb: 'bomb',
 } as const;
-/** A way of entering: one of these, or a name a family adds to `FamilyBehaviors` (as `FamilyImpacts`) and its own actor class reads. */
+/** A way of entering: one of these, or a name a family adds to `FamilyBehaviors` (as `FamilyImpacts`) and its own unit class reads. */
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- the shipped names, and open so that a family's declaration merges into it
 export interface FamilyBehaviors extends Record<
   (typeof SpawnBehavior)[keyof typeof SpawnBehavior],
   true
 > {}
 export type SpawnBehavior = Extract<keyof FamilyBehaviors, string>;
-export interface ActorBehavior {
-  readonly create: () => ActorSequence;
+export interface UnitBehavior {
+  readonly create: () => UnitSequence;
 }
 
 /** An order of the player: two with one name are the same order. */
@@ -48,30 +48,30 @@ export interface ActionPolicy {
 }
 export interface ActionSelection extends ActionPolicy {
   readonly allowsLinkedFollowup: boolean;
-  readonly behavior: ActorBehavior;
+  readonly behavior: UnitBehavior;
   readonly identity: ActionIdentity;
 }
 export type RequestPolicy = 'none' | 'interrupt' | 'forced';
-/** The action an actor starts next, and whether it breaks in this update or waits for the running one to end. */
+/** The action a unit starts next, and whether it breaks in this update or waits for the running one to end. */
 interface NextAction {
   readonly selection: ActionSelection;
   readonly startsNow: boolean;
 }
 
-export interface ActorControl {
+export interface UnitControl {
   defaultSelection: ActionSelection | null;
   lastSelection: ActionSelection | null;
   /** What starts next, in this update or when the action ends; none: the default selection, when it ends. */
   next: NextAction | null;
   /** A request waits here, apart from `next`, because it outlives it: an ignored request stays while `next` goes back to the default every update. */
   pending: {
-    /** What the request asks for; none when the actor does not react to it. */
+    /** What the request asks for; none when the unit does not react to it. */
     readonly selection: ActionSelection | undefined;
     readonly policy: Exclude<RequestPolicy, 'none'>;
   } | null;
   /**
    * Whether a request that may interrupt was pending this update, taken or not. RULE (traced over
-   * 58 starts of every tape): a signal the actor does not react to stays pending, and the next start
+   * 58 starts of every tape): a signal the unit does not react to stays pending, and the next start
    * it makes while it may be interrupted still sets the running action aside (see beginAction), as if
    * the signal had been taken.
    */
@@ -82,7 +82,7 @@ export interface ActorControl {
   resumeSelection: ActionSelection | null;
   partnerIdentity: ActionIdentity | null;
 }
-export function createActorControl(): ActorControl {
+export function createUnitControl(): UnitControl {
   return {
     defaultSelection: null,
     lastSelection: null,

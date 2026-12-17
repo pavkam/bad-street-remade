@@ -15,7 +15,7 @@ import { poseOfRecordedFrame, setRecordedFrames } from '../../adapters/recorded/
 import { createHash } from 'node:crypto';
 import { setRecordedHeightFrame } from '../../adapters/recorded/recorded-height.mjs';
 import { Game } from '../../../dist/game.js';
-import { SIZE_MEASURES } from '../../../dist/units/actor-size.js';
+import { SIZE_MEASURES } from '../../../dist/units/unit-size.js';
 import { edgeOwnerState, FULL_CELLS, ownerCell } from '../asset-allocation/owner-cells.mjs';
 import {
   recordedEntity,
@@ -81,7 +81,7 @@ function recordedWithIdleByte(actor) {
 function randomizeEntities(game, random) {
   const slots = game.slots;
 
-  slots.actorsMovedSincePicture = random(2) === 1;
+  slots.unitsMovedSincePicture = random(2) === 1;
   // The player stands in the first slot; the draw stays so every other fed value is as it was recorded.
   random(5);
   slots.playerAnchorAtSnapshot = pick(random, [0, 24]);
@@ -184,7 +184,7 @@ function state(game) {
 
   return JSON.stringify([
     slots.items.map(recordedWithIdleByte),
-    Number(slots.actorsMovedSincePicture),
+    Number(slots.unitsMovedSincePicture),
     recordedInteractionNear(slots),
     recordedInteractionFar(slots),
     slots.playerAnchorAtSnapshot,
@@ -222,7 +222,7 @@ const ACTIONS = {
     ),
   frameFromHeight: (game, random) =>
     game.playfield.geometry.updateFloorStanding(game.slots.at(random(5))),
-  scrollLeft: (game, random) => game.playfield.motion.scrollActorsLeft(random(60)),
+  scrollLeft: (game, random) => game.playfield.motion.scrollUnitsLeft(random(60)),
   advanceMotion: (game) => game.playfield.motion.advanceHorizontalMotionAndFacing(),
   snapshotGeometry: (game) => game.playfield.motion.snapshotGeometryAndFacing(),
   projectPositions: (game) => game.playfield.motion.projectPositions(),

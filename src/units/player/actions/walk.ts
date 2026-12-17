@@ -1,4 +1,4 @@
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import { step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';
 import { Action } from './action.js';
@@ -15,7 +15,7 @@ const STRIDE = [
 
 /** He walks the way he faces for as long as he is asked to. */
 export class Walk extends Action {
-  override *perform(): ActorSequence {
+  override *perform(): UnitSequence {
     this.player.face('forward');
     yield this.show(poses.Ready);
 

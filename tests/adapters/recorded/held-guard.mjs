@@ -3,40 +3,40 @@
 // impact and the held guard"), but the yield pins record the routine, so it lives here: the routine
 // as it was, over the two roles that named the poses it shows. The poses are the ones the player's own
 // numbers reached on each enemy's sheet, often another sheet's.
-import { actorPoses } from '../../../dist/units/families.js';
+import { unitPoses } from '../../../dist/units/families.js';
 import { recordedPose } from './pose-stand-ins.mjs';
-import { ActorKind } from '../../../dist/units/kinds.js';
+import { UnitKind } from '../../../dist/units/kinds.js';
 import { step } from '../../../dist/units/shared/frames.js';
 
 /** Each fighter's duck and ready poses, as the player's guard numbers reached them: [kind, pose]. */
 const GUARD_POSES = {
-  [ActorKind.Mafioso]: {
-    guardDuck: [ActorKind.BasketBaller, 'Grounded'],
-    guardReady: [ActorKind.Mafioso, 'KneeRaised'],
+  [UnitKind.Mafioso]: {
+    guardDuck: [UnitKind.BasketBaller, 'Grounded'],
+    guardReady: [UnitKind.Mafioso, 'KneeRaised'],
   },
-  [ActorKind.BasketBaller]: {
-    guardDuck: [ActorKind.Granny, 'Hidden'],
-    guardReady: [ActorKind.BasketBaller, 'Upright'],
+  [UnitKind.BasketBaller]: {
+    guardDuck: [UnitKind.Granny, 'Hidden'],
+    guardReady: [UnitKind.BasketBaller, 'Upright'],
   },
-  [ActorKind.Granny]: {
-    guardDuck: [ActorKind.Bulldog, 'CrouchWide'],
-    guardReady: [ActorKind.Granny, 'LeanForward'],
+  [UnitKind.Granny]: {
+    guardDuck: [UnitKind.Bulldog, 'CrouchWide'],
+    guardReady: [UnitKind.Granny, 'LeanForward'],
   },
-  [ActorKind.Gorilla]: {
-    guardDuck: [ActorKind.KarateGuy, 'Hidden'],
-    guardReady: [ActorKind.Gorilla, 'LeapExtended'],
+  [UnitKind.Gorilla]: {
+    guardDuck: [UnitKind.KarateGuy, 'Hidden'],
+    guardReady: [UnitKind.Gorilla, 'LeapExtended'],
   },
-  [ActorKind.Bulldog]: {
-    guardDuck: [ActorKind.GrannyPurse, 'Purse'],
-    guardReady: [ActorKind.Bulldog, 'Leap'],
+  [UnitKind.Bulldog]: {
+    guardDuck: [UnitKind.GrannyPurse, 'Purse'],
+    guardReady: [UnitKind.Bulldog, 'Leap'],
   },
-  [ActorKind.KarateGuy]: {
-    guardDuck: [ActorKind.Fatty, 'BellyStrike'],
-    guardReady: [ActorKind.KarateGuy, 'Standing'],
+  [UnitKind.KarateGuy]: {
+    guardDuck: [UnitKind.Fatty, 'BellyStrike'],
+    guardReady: [UnitKind.KarateGuy, 'Standing'],
   },
-  [ActorKind.Fatty]: {
-    guardDuck: [ActorKind.InvisibleScalper, 'BlankH'],
-    guardReady: [ActorKind.Fatty, 'StrikeReady'],
+  [UnitKind.Fatty]: {
+    guardDuck: [UnitKind.InvisibleScalper, 'BlankH'],
+    guardReady: [UnitKind.Fatty, 'StrikeReady'],
   },
 };
 
@@ -49,7 +49,7 @@ const READY = step('guardReady');
 /** Gives every fighter's sheet the two roles, so `poseOf` resolves them as it once did. */
 for (const [kind, roles] of Object.entries(GUARD_POSES)) {
   for (const [role, [poseKind, name]] of Object.entries(roles)) {
-    actorPoses[kind].reactions[role] = recordedPose({ kind: poseKind, name });
+    unitPoses[kind].reactions[role] = recordedPose({ kind: poseKind, name });
   }
 }
 

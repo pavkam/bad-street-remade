@@ -1,11 +1,11 @@
 import { hasActed, heldWidth, type Slot } from '../units/state.js';
 import { PLAYER_SLOT, SLOT_COUNT, type Slots } from '../streets/playfield/slots.js';
-import { ActorSize, isSize } from '../units/actor-size.js';
+import { UnitSize, isSize } from '../units/unit-size.js';
 import { Facing } from '../units/facing.js';
 import { INITIAL_POSE } from '../units/player/poses.js';
 import type { Pose } from '../units/shared/pose-sheet.js';
 import { worldCoordinate, wrapPage } from '../units/world.js';
-import type { ActorKind } from '../units/kinds.js';
+import type { UnitKind } from '../units/kinds.js';
 import { type Bitmap, drawSprite } from './drawing.js';
 import { type Layer, Screen, type View } from './screen.js';
 
@@ -67,9 +67,9 @@ function propPlace(prop: Slot): { x: number; y: number } | undefined {
   return x === 0 || anchor === 0 ? undefined : { x, y: wrapPage(anchor + PROP_ANCHOR_ABOVE_ROW) };
 }
 
-/** Every actor's sprite, over everything else on the screen. */
+/** Every unit's sprite, over everything else on the screen. */
 export class SpriteLayer implements Layer {
-  /** An actor's place is already on the screen (its motion projects it), so the layer does not scroll itself. */
+  /** A unit's place is already on the screen (its motion projects it), so the layer does not scroll itself. */
   readonly scrollFactor = 0;
   readonly shakes = true;
   /** The player's drawn pose its origin correction was taken at; undefined while nothing is drawn. */
@@ -119,11 +119,11 @@ export class SpriteLayer implements Layer {
    * pose it showed. A prop has its own rule (`propPlace`).
    */
   private place(slot: Slot): PlacedSprite | undefined {
-    let role: ActorKind | undefined = slot.role;
+    let role: UnitKind | undefined = slot.role;
     let x: number;
     let y: number;
 
-    if (isSize(slot.standing, ActorSize.Prop)) {
+    if (isSize(slot.standing, UnitSize.Prop)) {
       const place = propPlace(slot);
 
       x = place?.x ?? 0;
@@ -166,7 +166,7 @@ export class SpriteLayer implements Layer {
   }
 
   private drawPose(picture: Bitmap, slot: Slot, { pose, left, top }: PlacedSprite): void {
-    // A pose that draws nothing holds the actor's place only.
+    // A pose that draws nothing holds the unit's place only.
     if (pose.image === undefined) {
       return;
     }
@@ -182,7 +182,7 @@ export class SpriteLayer implements Layer {
       top: top - PICTURE_ORIGIN.rows,
       mirrored: slot.facing !== Facing.Right,
       linesPerRow:
-        isSize(slot.standing, ActorSize.Prop) && !slot.doubledLines ? SINGLE_LINE : DOUBLED_LINE,
+        isSize(slot.standing, UnitSize.Prop) && !slot.doubledLines ? SINGLE_LINE : DOUBLED_LINE,
       artScale: pose.artScale,
     });
   }

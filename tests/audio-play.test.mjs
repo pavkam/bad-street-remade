@@ -19,7 +19,7 @@ import { startCast } from './adapters/play-stage.mjs';
 test("an actor's sound replaces only a weaker one, and starts from its beginning", () => {
   const { game } = startCast({ cast: [] });
   const { audio } = game;
-  const actor = game.actors.of(game.slots.items[0]);
+  const actor = game.units.of(game.slots.items[0]);
 
   startCue(audio, streetTheme, streetTheme);
   actor.sound(jump);

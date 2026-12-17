@@ -1,13 +1,13 @@
 import type { Playfield } from './playfield/playfield.js';
 import { CLOCK_DIGITS } from '../hud/layout.js';
 import { requiredNamed } from '../utils.js';
-import { ActorSize, isSize } from '../units/actor-size.js';
-import { ActorKind } from '../units/kinds.js';
+import { UnitSize, isSize } from '../units/unit-size.js';
+import { UnitKind } from '../units/kinds.js';
 import type { Slots } from './playfield/slots.js';
 import type { Session } from '../session/index.js';
 import type { Camera } from '../rendering/camera.js';
 import type { Cast } from '../units/cast.js';
-import { type ActorSpawn, castEntry, type EnemyCast, type EntrySide } from './entry.js';
+import { type UnitSpawn, castEntry, type EnemyCast, type EntrySide } from './entry.js';
 import { SpawnBehavior } from '../units/action.js';
 import type { PanoramaPicture, StreetScenery } from '../rendering/panorama.js';
 import type { ActionClass } from '../units/player/actions/index.js';
@@ -325,7 +325,7 @@ export interface EncounterContext {
 
 /**
  * Owns encounter execution and is the host of the street's script: it runs the generator the street's
- * stretches make, a step at a time. Actor allocation, drawing and audio remain in the verified engine.
+ * stretches make, a step at a time. Unit allocation, drawing and audio remain in the verified engine.
  * It is cancelled only between updates, by the stage director.
  */
 export class Encounter implements EncounterScene {
@@ -459,7 +459,7 @@ export class Encounter implements EncounterScene {
   }
 
   /** The spawn `cast` enters by; the street's `label` names it in the error. */
-  private spawnOf(cast: EnemyCast, label: string, from?: EntrySide): ActorSpawn {
+  private spawnOf(cast: EnemyCast, label: string, from?: EntrySide): UnitSpawn {
     const spawn = castEntry(cast, from);
 
     if (!Object.values(this.game.spawns).includes(spawn)) {
@@ -476,7 +476,7 @@ export class Encounter implements EncounterScene {
     const requested = cast && this.spawnOf(cast, 'a timeout', which.from);
 
     for (const slot of this.game.playfield.slots.enemies()) {
-      if (isSize(slot.standing, ActorSize.Prop)) {
+      if (isSize(slot.standing, UnitSize.Prop)) {
         continue;
       }
 
@@ -487,7 +487,7 @@ export class Encounter implements EncounterScene {
   }
 
   private spawnPlayer(): StreetSignal {
-    const player = requiredNamed(this.game.spawns, ActorKind.Player);
+    const player = requiredNamed(this.game.spawns, UnitKind.Player);
 
     // The first player spawn consumes this update even when allocation accepts without creating.
     return this.retry(() =>
@@ -534,7 +534,7 @@ export class Encounter implements EncounterScene {
     return this.retry(() => {
       const result = this.game.playfield.enter(spawn, command);
 
-      if (result === 'spawned' && spawn.role === ActorKind.Player) {
+      if (result === 'spawned' && spawn.role === UnitKind.Player) {
         return StreetSignal.Pause;
       }
 
@@ -619,7 +619,7 @@ interface StageDirectorContext {
 
 /**
  * Runs the stage the active player is on: assembles the street's encounter and exposes its state, enters
- * the street's picture at the checkpoint, holds the end gate and moves the camera and the actors on.
+ * the street's picture at the checkpoint, holds the end gate and moves the camera and the units on.
  */
 export class StageDirector {
   private running: Encounter | null = null;
@@ -717,7 +717,7 @@ export class StageDirector {
   }
 
   /**
-   * One frame's update, before the picture is drawn: the camera moves on, then the actors. It also runs
+   * One frame's update, before the picture is drawn: the camera moves on, then the units. It also runs
    * on frames that show no street (a card, the menu).
    */
   update(): void {
@@ -726,7 +726,7 @@ export class StageDirector {
     this.game.scenery.followCamera();
   }
 
-  /** The camera follows as far as the encounter lets it; what it scrolls by carries the actors left. */
+  /** The camera follows as far as the encounter lets it; what it scrolls by carries the units left. */
   advanceCamera(): void {
     const distance = this.game.camera.advance(this.encounter.scrollGate);
 

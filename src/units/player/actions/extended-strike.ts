@@ -1,7 +1,7 @@
 import { lowHit } from '../../../sounds/low-hit.js';
-import { ActorSignal } from '../../../combat/signal.js';
+import { UnitSignal } from '../../../combat/signal.js';
 import { InteractionId } from '../../../combat/hits.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
 
@@ -12,9 +12,9 @@ const REACH_SHIFT = 10;
 
 /** Draws back for one long punch. */
 export class ExtendedStrike extends Attack {
-  override *perform(): ActorSequence {
+  override *perform(): UnitSequence {
     this.player.nudge(-REACH_SHIFT);
-    this.player.broadcast(ActorSignal.ThrowRelease);
+    this.player.broadcast(UnitSignal.ThrowRelease);
     yield this.show(poses.OverheadReach, { hold: 2 });
     this.player.nudge(REACH_SHIFT);
     yield this.show(poses.AirPunch, { hold: 2 });

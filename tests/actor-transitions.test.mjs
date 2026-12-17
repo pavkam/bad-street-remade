@@ -2,9 +2,9 @@ import { projectedFromPixels } from './adapters/recorded/projected.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { ActorKind } from '../dist/units/kinds.js';
+import { UnitKind } from '../dist/units/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { ActorSignal } from '../dist/combat/signal.js';
+import { UnitSignal } from '../dist/combat/signal.js';
 
 for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
   for (const random of [20, 180]) {
@@ -28,7 +28,7 @@ for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
           state.slots.items[2].actionLockTicks = 2;
         } else if (blocked === 'pool') {
           for (const actor of state.slots.items.slice(2)) {
-            actor.role = ActorKind.MafiosoBlade;
+            actor.role = UnitKind.MafiosoBlade;
             actor.actionLockTicks = 2;
           }
         }
@@ -40,7 +40,7 @@ for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
 
           state.playfield.advanceAnimations(services);
           const drops = state.slots.items.filter(
-            (actor) => actor.role === ActorKind.FlyingHeart || actor.role === ActorKind.Bomb,
+            (actor) => actor.role === UnitKind.FlyingHeart || actor.role === UnitKind.Bomb,
           ).length;
 
           assert.ok(drops <= 1, 'Bomb and life never coexist');
@@ -55,14 +55,14 @@ for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
 
 test('a jump signal interrupts the active Mafioso routine on the next update', () => {
   const { game, services } = actorFixture(SpawnPreset.MafiosoFromRight);
-  const actor = game.actors.get(1);
+  const actor = game.units.get(1);
 
   for (let tick = 0; tick < 5; tick++) {
     if (tick === 4) {
-      actor.requestSignal(ActorSignal.Jump);
+      actor.requestSignal(UnitSignal.Jump);
     }
 
-    game.actors.prepareActions();
+    game.units.prepareActions();
     game.playfield.advanceAnimations(services);
   }
 

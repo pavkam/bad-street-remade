@@ -1,7 +1,7 @@
 import type { Attributes } from './index.js';
 import { requiredNamed } from '../../utils.js';
 import { Character } from '../character.js';
-import { ActorBeat, type ReactionPhase } from '../actor-engine.js';
+import { UnitBeat, type ReactionPhase } from '../unit-engine.js';
 import { SpawnBehavior } from '../action.js';
 import type { BlowPrice } from '../../combat/index.js';
 import { PAGE_WIDTH, wrapPage } from '../world.js';
@@ -50,20 +50,20 @@ export abstract class Enemy extends Character {
   }
 
   /**
-   * Whether the actor has cleared its side limit. The world is two pages: on the left page (x
-   * below 256) the actor must be left of the street's left edge; on the right page it must be more
+   * Whether the unit has cleared its side limit. The world is two pages: on the left page (x
+   * below 256) the unit must be left of the street's left edge; on the right page it must be more
    * than `SECOND_PAGE_ENTRY_LIMIT_UNITS` past the page start. Both tests are in world units of the
    * page (x within its page).
    */
   isBeyondEntryLimit(): boolean {
-    // An actor on the second page is measured from the page's start, not from the world's.
+    // A unit on the second page is measured from the page's start, not from the world's.
     const pageX = wrapPage(this.state.x);
 
     if (this.state.x >= PAGE_WIDTH) {
       return SECOND_PAGE_ENTRY_LIMIT_UNITS < pageX;
     }
 
-    // On the first page the actor has cleared its side once it is left of the street's left edge.
+    // On the first page the unit has cleared its side once it is left of the street's left edge.
     return pageX < STREET_LEFT_EDGE;
   }
 
@@ -93,7 +93,7 @@ export abstract class Enemy extends Character {
   }
 
   /** Goes back to the action that was set aside and carries on where it left off. */
-  resume(): ActorBeat {
+  resume(): UnitBeat {
     const setAside = this.script.takeSetAside();
 
     this.control.lastSelection =
@@ -101,6 +101,6 @@ export abstract class Enemy extends Character {
     this.script.restore(setAside);
     this.removed = this.advance(this.services).removed;
 
-    return ActorBeat.Pause;
+    return UnitBeat.Pause;
   }
 }

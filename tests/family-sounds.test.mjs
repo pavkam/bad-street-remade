@@ -18,7 +18,7 @@ function lurkerAt(x) {
   const stage = startCast({ families, cast: [{ preset: LURKER_PRESET, x }] });
   const lurker = [...stage.game.slots.inUse()].find(({ role }) => role === LURKER_PRESET);
 
-  return { stage, audio: stage.game.audio, lurker: stage.game.actors.of(lurker) };
+  return { stage, audio: stage.game.audio, lurker: stage.game.units.of(lurker) };
 }
 
 test("an enemy's own sound is played from its own notes", () => {

@@ -22,7 +22,7 @@ test('chance(percent) is the draw being at least 200 - 2 * percent, one draw eac
         game.cast.spawns[SpawnPreset.MafiosoFromRight],
       );
 
-      const actor = game.actors.get(1);
+      const actor = game.units.get(1);
 
       assert.equal(actor.chance(percent), draw >= 200 - percent * 2, `${percent} at ${draw}`);
       assert.deepEqual(requested.slice(-1), [200]);

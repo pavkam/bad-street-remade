@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Game } from '../dist/game.js';
 import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
-import { PlayerActor } from '../dist/units/player/player.js';
+import { PlayerUnit } from '../dist/units/player/player.js';
 import { loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
 import { withRecordedMenu } from './adapters/recorded/recorded-menu.mjs';
@@ -82,9 +82,9 @@ for (const cause of ['timeout', 'key', 'fire']) {
     let presentations = 0;
     let expiries = 0;
     const record = (hash, ...fields) => hash.update(JSON.stringify([tick, ...fields])).update('\n');
-    const select = PlayerActor.prototype.readSelection;
+    const select = PlayerUnit.prototype.readSelection;
 
-    t.mock.method(PlayerActor.prototype, 'readSelection', function () {
+    t.mock.method(PlayerUnit.prototype, 'readSelection', function () {
       const action = select.call(this);
 
       record(actions, 'input', recordedIdentity(action.identity));

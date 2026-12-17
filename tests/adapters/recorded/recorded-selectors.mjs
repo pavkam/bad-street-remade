@@ -1,5 +1,5 @@
 import { recordedNames } from './kind-numbers.mjs';
-import { ActorKind } from '../../../dist/units/kinds.js';
+import { UnitKind } from '../../../dist/units/kinds.js';
 import { recordedVariants } from './recorded-variants.mjs';
 import {
   FIRST_ABSOLUTE_SELECTOR,
@@ -10,7 +10,7 @@ import {
 import { recordedHurt } from './recorded-hurt.mjs';
 import { recordedPoseEntries } from './pose-stand-ins.mjs';
 import { RECORDED_POSE_ORDER, recordedPoseName } from './pose-order.mjs';
-import { actorPoses } from '../../../dist/units/families.js';
+import { unitPoses } from '../../../dist/units/families.js';
 import { formerImage, recordedFileName } from './pose-pictures.mjs';
 
 // A pin hashes the move tables as they were recorded: every step carried the selector number as
@@ -34,9 +34,9 @@ export const RECORDED_THROWN_SLOTS = { thrownFirst: 0, openCoat: 3 };
 
 // The recovery played the motorcyclist's own pose numbers on whichever sheet recovered.
 export const RECORDED_RECOVERY_SLOTS = {
-  recoveryHidden: localNumber(ActorKind.Motorcyclist, 'Hidden'),
-  recoveryRide: localNumber(ActorKind.Motorcyclist, 'RideForward'),
-  recoveryCrouched: localNumber(ActorKind.Motorcyclist, 'RideCrouched'),
+  recoveryHidden: localNumber(UnitKind.Motorcyclist, 'Hidden'),
+  recoveryRide: localNumber(UnitKind.Motorcyclist, 'RideForward'),
+  recoveryCrouched: localNumber(UnitKind.Motorcyclist, 'RideCrouched'),
 };
 
 // The guard played the player's pose numbers 22 and 4 on every enemy's sheet.
@@ -77,7 +77,7 @@ function recordedSelector(pose, ownerKind) {
 
 /** Each pose of a shipped sheet with its number in the sheet, as recorded. */
 export function framesOf(sheet) {
-  const kind = Object.keys(actorPoses).find((key) => actorPoses[key] === sheet);
+  const kind = Object.keys(unitPoses).find((key) => unitPoses[key] === sheet);
 
   return Object.fromEntries(
     RECORDED_POSE_ORDER[kind].map((name, index) => [recordedPoseName(kind, name), index]),
@@ -181,7 +181,7 @@ function recordedPoseSelectors(value, ownerKind) {
     )
     .map(([key, inner]) =>
       key === 'alignPose'
-        ? ['alignShift', localNumber(ActorKind.Player, identityOfPose(inner).name)]
+        ? ['alignShift', localNumber(UnitKind.Player, identityOfPose(inner).name)]
         : key === 'pose' && 'hold' in value
           ? ['image', recordedSelector(inner, ownerKind)]
           : [key, recordedPoseSelectors(inner, ownerKind)],

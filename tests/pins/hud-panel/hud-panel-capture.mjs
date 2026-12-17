@@ -7,8 +7,8 @@ import { showStageCard } from '../../../dist/streets/stage-play.js';
 // start) serve hud-panel-scores.json.
 import { createHash } from 'node:crypto';
 import { Game } from '../../../dist/game.js';
-import { ActorKind } from '../../../dist/units/kinds.js';
-import { standingOf } from '../../../dist/units/actor-size.js';
+import { UnitKind } from '../../../dist/units/kinds.js';
+import { standingOf } from '../../../dist/units/unit-size.js';
 import { STAND_IN_ARTWORK, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import {
@@ -127,9 +127,9 @@ export function captureHudPanel() {
 
   // Three live actors: the player and two fighters to follow.
   for (const [slot, role] of [
-    [slots.player.index, ActorKind.Mafioso],
-    [1, ActorKind.BasketBaller],
-    [2, ActorKind.MafiosoBlade],
+    [slots.player.index, UnitKind.Mafioso],
+    [1, UnitKind.BasketBaller],
+    [2, UnitKind.MafiosoBlade],
   ]) {
     slots.items[slot].role = role;
     slots.items[slot].assetVariant = 0;
@@ -257,7 +257,7 @@ export function captureOpponentPanel() {
           for (let index = 0; index < 5; index++) {
             const actor = slots.items[index];
 
-            actor.role = (liveMask >> index) & 1 ? ActorKind.MafiosoBlade : undefined;
+            actor.role = (liveMask >> index) & 1 ? UnitKind.MafiosoBlade : undefined;
             actor.standing = STANDINGS[index];
             actor.health = 6;
           }

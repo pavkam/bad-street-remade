@@ -1,7 +1,7 @@
 /*
  * Places and measures in the world, and where they wrap.
  *
- * World space is where actors live. Its words, from small to large (the unit is the one measure
+ * World space is where units live. Its words, from small to large (the unit is the one measure
  * the rules use; every other word below is a count of units):
  *
  * | word          | units | what it is                                                            |
@@ -17,20 +17,20 @@
  * The y axis has one word:
  * a row is a place counted downward from the top of the 256-row page (`Slot.y`), and wraps the
  * same way (`wrapPage`): a sum that runs past the bottom of the page comes back in at the top. A
- * height is a number of rows upward from an actor's ground row, the row its feet stand on.
+ * height is a number of rows upward from a unit's ground row, the row its feet stand on.
  * The picture is the screen's: world units reach it through `Screen.toScreen`
  * (rendering/screen.ts), and nothing in the world knows its resolution.
  *
  * The original kept a page quantity in one byte, which is why the page is 256 wide, and the rules keep
  * the wrap because play reaches it: measured on the recorded tapes (an instrumented build over all 144
- * replays), where an actor's extent or entry limit crosses a page edge, where a mirrored pose is
+ * replays), where a unit's extent or entry limit crosses a page edge, where a mirrored pose is
  * shifted, where a hit's reach is added to a ground row, and where a thrown object's random height is
  * added. No tape reaches it at a spawn on the lane edge or past animation frame 127 (the poses now
  * state the hurt box the original read there).
  */
 
 /**
- * The grid the game's rules measure positions on: an actor's place is cut down to a whole number of
+ * The grid the game's rules measure positions on: a unit's place is cut down to a whole number of
  * these units before any rule compares it (the original counted whole scene columns). This is a
  * game rule, not a property of the artwork: a picture drawn at a finer resolution is still placed,
  * hit and compared on this grid. A hit boundary between two grid lines acts like the next line to
@@ -58,7 +58,7 @@ export function worldCoordinate(value: number): number {
 /** Speeds and the fractional part of x are kept in 256ths of a world unit (a unit fraction). */
 const FRACTIONS_PER_UNIT = 256;
 
-/** A speed in world units per tick as stored on an actor (`motion.speed`). */
+/** A speed in world units per tick as stored on a unit (`motion.speed`). */
 export function toFractions(units: number): number {
   return units * FRACTIONS_PER_UNIT;
 }
@@ -76,7 +76,7 @@ const HIGH_BIT = BYTE_VALUES / 2;
 /**
  * A pending horizontal step (`horizontalDelta`) in world units: a whole number from -128 to 127.
  * Successive nudges and anchor corrections add to it and it wraps past either end (a step of 127
- * plus 1 becomes -128), as the original's one-byte step did. Motion then moves the actor by the
+ * plus 1 becomes -128), as the original's one-byte step did. Motion then moves the unit by the
  * step, except that a negative step moves one unit less far (see `pendingStepDistance`).
  */
 export function wrapStep(value: number): number {
@@ -86,7 +86,7 @@ export function wrapStep(value: number): number {
 }
 
 /**
- * How far a pending step moves an actor: a negative step moves one unit less far than it says, so a
+ * How far a pending step moves a unit: a negative step moves one world unit less far than it says, so a
  * step of -1 moves nothing and -128 moves -127 (the original read a stored 128 to 255 as the value
  * minus 255 rather than minus 256).
  */

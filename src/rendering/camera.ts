@@ -59,7 +59,7 @@ export class Camera {
     return scrolled;
   }
 
-  /** Passive scenery crops on whole columns. Partial steps still move the actors and their clipping phase. */
+  /** Passive scenery crops on whole columns. Partial steps still move the units and their clipping phase. */
   get viewportLeftUnits(): number {
     return (this.worldColumn - PREFILL_COLUMNS) * Screen.STREET_COLUMN_UNITS;
   }

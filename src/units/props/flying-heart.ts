@@ -1,15 +1,15 @@
 import { GameParameters } from '../../parameters.js';
-import { ActorSize } from '../actor-size.js';
+import { UnitSize } from '../unit-size.js';
 import { STREET_ROW } from '../../streets/landmarks.js';
 import { Interruption } from '../state.js';
 import { extraLife } from '../../sounds/extra-life.js';
 import type { ActionSelection } from '../action.js';
 import { Impact } from '../../combat/impact.js';
-import { Actor, type ActorSequence } from '../actor.js';
+import { Unit, type UnitSequence } from '../unit.js';
 import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../../streets/entry.js';
 import { hit, InteractionId } from '../../combat/hits.js';
-import { ActorKind } from '../kinds.js';
+import { UnitKind } from '../kinds.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
@@ -47,13 +47,13 @@ const PICKUP_TURN_HEIGHT = 157;
  * The heart the scalper offers: it hovers and bobs until the player touches it, which restores the
  * player's health and scores. It is locked from the start, so nothing can hit it, signal it or kill it.
  */
-class FlyingHeartActor extends Actor {
+class FlyingHeart extends Unit {
   /** A heart is only ever launched to be collected (the scalper's `SpawnBehavior.Collectable`). */
   override initialBehavior(): ActionSelection {
     return this.select(this.collectableApproach.bind(this), 'spawn:Collectable');
   }
 
-  protected *collectableApproach(): ActorSequence {
+  protected *collectableApproach(): UnitSequence {
     this.setInterruption(Interruption.ByNothing);
     this.state.doubledLines = false;
     this.leaveAtScreenEdge();
@@ -89,7 +89,7 @@ class FlyingHeartActor extends Actor {
   }
 
   /** It bobs up and down until the player touches it (true) or the bobbing runs out. */
-  private *bobUntilCollected(): ActorSequence<boolean> {
+  private *bobUntilCollected(): UnitSequence<boolean> {
     let collected: boolean;
 
     do {
@@ -109,7 +109,7 @@ class FlyingHeartActor extends Actor {
     return this.strike({ definition: InteractionId.Pickup, contactAhead: null });
   }
 
-  /** Whether the actor has dropped below the height at which a thrown pickup turns. */
+  /** Whether the unit has dropped below the height at which a thrown pickup turns. */
   private isPastPickupTurnHeight(): boolean {
     return STREET_ROW - this.state.y < PICKUP_TURN_HEIGHT;
   }
@@ -121,12 +121,12 @@ class FlyingHeartActor extends Actor {
 
 /** The heart the scalper drops. */
 export const flyingHeart = unit({
-  name: ActorKind.FlyingHeart,
-  attributes: { size: ActorSize.Prop },
+  name: UnitKind.FlyingHeart,
+  attributes: { size: UnitSize.Prop },
   poses: sheet,
   enters: { start: { entry: ENTER_AT_OWNER } },
   hits: {
     [InteractionId.Pickup]: hit(Impact.Airborne, { height: 20, near: 0, far: 32 }),
   },
-  actor: () => FlyingHeartActor,
+  unit: () => FlyingHeart,
 });

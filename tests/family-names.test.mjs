@@ -9,7 +9,7 @@ const PEBBLE_PRESET = PEBBLE_KIND;
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 
-// Impact, ActorSignal and SpawnBehavior are literal unions in the types (a family adds its names by
+// Impact, UnitSignal and SpawnBehavior are literal unions in the types (a family adds its names by
 // declaration merging), so a misspelt name does not compile; what is left to test is a start the class
 // does not read.
 function stage(family = lurkers) {

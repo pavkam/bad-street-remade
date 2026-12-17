@@ -9,7 +9,7 @@ import { karateGuy } from '../dist/units/enemies/karate-guy.js';
 import { mafioso } from '../dist/units/enemies/mafioso.js';
 import { motorcyclist } from '../dist/units/enemies/motorcyclist.js';
 import { basketBaller } from '../dist/units/enemies/basket-baller.js';
-import { SIZE_MEASURES } from '../dist/units/actor-size.js';
+import { SIZE_MEASURES } from '../dist/units/unit-size.js';
 import { checkStreetArtwork, checkStreetEntry } from '../tools/gates/artwork-check.mjs';
 import { SHIPPED_STREETS } from '../dist/game.js';
 

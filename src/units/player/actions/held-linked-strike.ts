@@ -2,7 +2,7 @@ import { heldStrike } from '../../../sounds/held-strike.js';
 import { heldStrikeFinale } from '../../../sounds/held-strike-finale.js';
 import { InteractionId } from '../../../combat/hits.js';
 import { Interruption } from '../../state.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Attack } from './attack.js';
 import { LUNGE_SHIFT, RECOIL_SHIFT } from './shifts.js';
@@ -17,7 +17,7 @@ const AFTER_THROW_SHIFT = -14;
 
 /** Grabs the target, lifts it overhead and throws it; under one too heavy to lift he collapses. */
 export class HeldLinkedStrike extends Attack {
-  override *perform(): ActorSequence {
+  override *perform(): UnitSequence {
     this.player.setInterruption(Interruption.ByNothing);
     this.player.nudge(LUNGE_SHIFT);
     yield this.show(poses.StrikeExtended, { stop: true });
@@ -43,7 +43,7 @@ export class HeldLinkedStrike extends Attack {
   }
 
   /** The target is heaved up and held for as long as the order stands, then thrown. */
-  private *holdAndThrow(): ActorSequence {
+  private *holdAndThrow(): UnitSequence {
     yield this.show(poses.GrabOverhead, { hold: 3 });
     yield this.show(poses.LiftOverhead, { hold: 3 });
 

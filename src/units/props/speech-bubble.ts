@@ -1,11 +1,11 @@
-import { ActorSize } from '../actor-size.js';
+import { UnitSize } from '../unit-size.js';
 import { STREET_ROW } from '../../streets/landmarks.js';
 import { Interruption } from '../state.js';
 import { SpawnBehavior } from '../action.js';
-import { Actor, type ActorFrame, type ActorSequence, type Starts } from '../actor.js';
+import { Unit, type UnitFrame, type UnitSequence, type Starts } from '../unit.js';
 import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../../streets/entry.js';
-import { ActorKind } from '../kinds.js';
+import { UnitKind } from '../kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
@@ -36,10 +36,10 @@ const START_HEIGHT = 84;
 const OFFSET_UNITS = 24;
 
 /**
- * What an actor says: the bubble appears over the street, rises a little and is gone. Nothing lowers
+ * What a unit says: the bubble appears over the street, rises a little and is gone. Nothing lowers
  * its health (docs/evidence/removed-actor-routines.md), so it has no death of its own.
  */
-class SpeechBubbleActor extends Actor {
+class SpeechBubble extends Unit {
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.showBruteBubble(),
     [SpawnBehavior.NiceDogBubble]: () => this.showNiceDogBubble(),
@@ -49,15 +49,15 @@ class SpeechBubbleActor extends Actor {
     },
   };
 
-  protected *showNiceDogBubble(): ActorSequence {
+  protected *showNiceDogBubble(): UnitSequence {
     yield* this.drift(step(poses.NiceDog, { hold: 2, shift: 1 }));
   }
 
-  protected *showBruteBubble(): ActorSequence {
+  protected *showBruteBubble(): UnitSequence {
     yield* this.drift(step(poses.Brute, { shift: 2, stop: true }));
   }
 
-  private *drift(rise: ActorFrame): ActorSequence {
+  private *drift(rise: UnitFrame): UnitSequence {
     this.setInterruption(Interruption.ByNothing);
     this.placeAtBubbleHeight();
 
@@ -68,7 +68,7 @@ class SpeechBubbleActor extends Actor {
     yield this.remove();
   }
 
-  protected *showExclamationBubble(): ActorSequence {
+  protected *showExclamationBubble(): UnitSequence {
     this.setInterruption(Interruption.ByNothing);
     this.placeAtBubbleHeight();
     this.placeBesidePlayer();
@@ -87,9 +87,9 @@ class SpeechBubbleActor extends Actor {
 
 /** The bubble the granny and the bulldog speak with. */
 export const speechBubble = unit({
-  name: ActorKind.SpeechBubble,
-  attributes: { size: ActorSize.Bubble, timeoutFrames: 48 },
+  name: UnitKind.SpeechBubble,
+  attributes: { size: UnitSize.Bubble, timeoutFrames: 48 },
   poses: sheet,
   enters: { start: { entry: ENTER_AT_OWNER } },
-  actor: () => SpeechBubbleActor,
+  unit: () => SpeechBubble,
 });

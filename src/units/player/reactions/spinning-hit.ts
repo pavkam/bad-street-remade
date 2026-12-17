@@ -1,5 +1,5 @@
 import { Interruption } from '../../state.js';
-import type { ActorSequence } from '../../actor.js';
+import type { UnitSequence } from '../../unit.js';
 import { sheet } from '../poses.js';
 import { Reaction } from './reaction.js';
 
@@ -7,7 +7,7 @@ const { poses } = sheet;
 
 /** He is spun round three times by a blow, slower and slower, then falls. */
 export class SpinningHit extends Reaction {
-  override *perform(): ActorSequence {
+  override *perform(): UnitSequence {
     this.player.endHeldStrikeSound();
     this.player.setInterruption(Interruption.ByNothing);
     this.player.face('backward');
@@ -21,7 +21,7 @@ export class SpinningHit extends Reaction {
   }
 
   /** One turn of the spin, each side shown for so many frames. */
-  private *spinRound(hold: { readonly front: number; readonly back: number }): ActorSequence {
+  private *spinRound(hold: { readonly front: number; readonly back: number }): UnitSequence {
     this.player.face('forward');
     yield this.show(poses.Ready, { hold: hold.front });
     this.player.face('backward');

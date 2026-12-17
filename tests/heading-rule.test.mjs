@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { headingOpposesFacing } from '../dist/units/player/actions/attack.js';
-import { ActorDirection } from '../dist/units/facing.js';
+import { UnitDirection } from '../dist/units/facing.js';
 
 // Original 0000:5706: a negative heading byte (255, left) opposes facing right; a non-negative
 // heading is compared with the facing byte itself (right 0, left 1), so heading right opposes
@@ -10,8 +10,8 @@ test('the heading opposes the facing exactly when they point opposite ways', () 
   const RIGHT = 0;
   const LEFT = 1;
 
-  assert.equal(headingOpposesFacing(ActorDirection.Right, RIGHT), false);
-  assert.equal(headingOpposesFacing(ActorDirection.Right, LEFT), true);
-  assert.equal(headingOpposesFacing(ActorDirection.Left, RIGHT), true);
-  assert.equal(headingOpposesFacing(ActorDirection.Left, LEFT), false);
+  assert.equal(headingOpposesFacing(UnitDirection.Right, RIGHT), false);
+  assert.equal(headingOpposesFacing(UnitDirection.Right, LEFT), true);
+  assert.equal(headingOpposesFacing(UnitDirection.Left, RIGHT), true);
+  assert.equal(headingOpposesFacing(UnitDirection.Left, LEFT), false);
 });

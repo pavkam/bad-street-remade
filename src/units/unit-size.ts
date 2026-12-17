@@ -1,5 +1,5 @@
 /**
- * The street has room for two. Every actor has a size, and an actor with a size that uses the room
+ * The street has room for two. Every unit has a size, and a unit with a size that uses the room
  * stands in one of its two places (the first or the second) for as long as it exists:
  *
  * - an ordinary walker takes one place;
@@ -7,7 +7,7 @@
  * - a size that takes both places (the motorcyclist) takes the whole top row too, so nothing else fits beside it;
  * - a speech bubble takes no place but needs the top row of both, so it fits only beside ordinary
  *   walkers, and gives way to anything that needs the top row;
- * - a transformed actor's wide picture takes no place either and needs the top row of both, but
+ * - a transformed unit's wide picture takes no place either and needs the top row of both, but
  *   does not give way;
  * - a prop (a thrown thing) and the player are drawn on their own: at most one of each.
  *
@@ -16,7 +16,7 @@
  * holds the rule as stated here against every set of holders a play can reach, and
  * `tests/adapters/recorded/recorded-variants.mjs` names the recorded numbers.
  */
-export const ActorSize = {
+export const UnitSize = {
   Ordinary: 'ordinary',
   Tall: 'tall',
   Wide: 'wide',
@@ -25,7 +25,7 @@ export const ActorSize = {
   Prop: 'prop',
   Player: 'player',
 } as const;
-export type ActorSize = (typeof ActorSize)[keyof typeof ActorSize];
+export type UnitSize = (typeof UnitSize)[keyof typeof UnitSize];
 
 /** One of the two places of the street: the first is tried first. */
 export type Place = 0 | 1;
@@ -38,31 +38,31 @@ interface SizeMeasures {
   /** The width of the picture in world units: half the street, the whole street, the player's or a prop's. */
   readonly width: number;
   /**
-   * How far above the street row the picture's feet are, in world units: 0 for an actor standing on
+   * How far above the street row the picture's feet are, in world units: 0 for a unit standing on
    * the street, more for one that hangs in the air (the speech bubble). Undefined for the player and the
-   * props, which stand on the floor row or where their actor puts them.
+   * props, which stand on the floor row or where their unit puts them.
    */
   readonly hangsAbove: number | undefined;
   /** Whether the size uses the room of the street (the player and the props are drawn on their own). */
   readonly usesRoom: boolean;
-  /** How many places an actor of this size takes. */
+  /** How many places a unit of this size takes. */
   readonly places: 0 | 1 | 2;
   /** Whether it needs the top row above its place, above both places, or not at all. */
   readonly topRow: 'none' | 'its place' | 'both places';
   readonly whenDenied: WhenDenied;
 }
 
-/** The width of the picture of an actor that takes one place, in world units. */
+/** The width of the picture of a unit that takes one place, in world units. */
 const ONE_PLACE_WIDTH = 48;
-/** The width of the picture of an actor that takes both places, in world units. */
+/** The width of the picture of a unit that takes both places, in world units. */
 const BOTH_PLACES_WIDTH = 96;
 const PLAYER_WIDTH = 72;
 const PROP_WIDTH = 24;
 const ON_THE_STREET = 0;
 const SPEECH_BUBBLE_HANGS_ABOVE = 84;
 
-export const SIZE_MEASURES: Readonly<Record<ActorSize, SizeMeasures>> = {
-  [ActorSize.Ordinary]: {
+export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
+  [UnitSize.Ordinary]: {
     width: ONE_PLACE_WIDTH,
     hangsAbove: ON_THE_STREET,
     usesRoom: true,
@@ -71,7 +71,7 @@ export const SIZE_MEASURES: Readonly<Record<ActorSize, SizeMeasures>> = {
     // A walker that arrives when both places are taken is not missed: the encounter goes on without it.
     whenDenied: 'dropped',
   },
-  [ActorSize.Tall]: {
+  [UnitSize.Tall]: {
     width: ONE_PLACE_WIDTH,
     hangsAbove: ON_THE_STREET,
     usesRoom: true,
@@ -80,16 +80,16 @@ export const SIZE_MEASURES: Readonly<Record<ActorSize, SizeMeasures>> = {
     // A walker that arrives when both places are taken is not missed: the encounter goes on without it.
     whenDenied: 'dropped',
   },
-  [ActorSize.Wide]: {
+  [UnitSize.Wide]: {
     width: BOTH_PLACES_WIDTH,
     hangsAbove: SPEECH_BUBBLE_HANGS_ABOVE,
     usesRoom: true,
     places: 0,
     topRow: 'both places',
-    // A transformed actor asks again when something leaves.
+    // A transformed unit asks again when something leaves.
     whenDenied: 'waits',
   },
-  [ActorSize.Bubble]: {
+  [UnitSize.Bubble]: {
     width: BOTH_PLACES_WIDTH,
     hangsAbove: SPEECH_BUBBLE_HANGS_ABOVE,
     usesRoom: true,
@@ -98,7 +98,7 @@ export const SIZE_MEASURES: Readonly<Record<ActorSize, SizeMeasures>> = {
     // A bubble has no use without its speaker: the encounter holds it back until the top row is free.
     whenDenied: 'waits',
   },
-  [ActorSize.BothPlaces]: {
+  [UnitSize.BothPlaces]: {
     width: BOTH_PLACES_WIDTH,
     hangsAbove: ON_THE_STREET,
     usesRoom: true,
@@ -107,7 +107,7 @@ export const SIZE_MEASURES: Readonly<Record<ActorSize, SizeMeasures>> = {
     // The encounter holds it back until the street has room for it.
     whenDenied: 'waits',
   },
-  [ActorSize.Prop]: {
+  [UnitSize.Prop]: {
     width: PROP_WIDTH,
     hangsAbove: undefined,
     usesRoom: false,
@@ -116,7 +116,7 @@ export const SIZE_MEASURES: Readonly<Record<ActorSize, SizeMeasures>> = {
     // There is one prop at a time: the next waits for the one in the air.
     whenDenied: 'waits',
   },
-  [ActorSize.Player]: {
+  [UnitSize.Player]: {
     width: PLAYER_WIDTH,
     hangsAbove: undefined,
     usesRoom: false,
@@ -127,16 +127,16 @@ export const SIZE_MEASURES: Readonly<Record<ActorSize, SizeMeasures>> = {
   },
 };
 
-/** What an actor holds: its size and, for a size that takes one place, which place. */
+/** What a unit holds: its size and, for a size that takes one place, which place. */
 export interface Standing {
-  readonly size: ActorSize;
+  readonly size: UnitSize;
   readonly place: Place | undefined;
 }
 
 const STANDINGS = new Map<string, Standing>();
 
 /** The standing of a size (and place): the same object each time, so standings compare with ===. */
-export function standingOf(size: ActorSize, place?: Place): Standing {
+export function standingOf(size: UnitSize, place?: Place): Standing {
   const placed = SIZE_MEASURES[size].places === 1 ? (place ?? 0) : undefined;
   const key = `${size}${String(placed ?? '')}`;
   let standing = STANDINGS.get(key);
@@ -150,6 +150,6 @@ export function standingOf(size: ActorSize, place?: Place): Standing {
 }
 
 /** Whether a standing is of the size. */
-export function isSize(standing: Standing | undefined, ...sizes: readonly ActorSize[]): boolean {
+export function isSize(standing: Standing | undefined, ...sizes: readonly UnitSize[]): boolean {
   return standing !== undefined && sizes.includes(standing.size);
 }

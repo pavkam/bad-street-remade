@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/combat/impact.js';
-import { ActorBeat } from '../dist/units/actor-engine.js';
+import { UnitBeat } from '../dist/units/unit-engine.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { HoldState } from '../dist/combat/hold.js';
@@ -18,7 +18,7 @@ import { Interruption } from '../dist/units/state.js';
  */
 function victimIn(impact) {
   const { game, services } = actorFixture(SpawnPreset.MafiosoFromRight);
-  const actor = game.actors.get(1);
+  const actor = game.units.get(1);
   const player = game.slots.items[0];
   const calls = [];
 
@@ -32,7 +32,7 @@ function victimIn(impact) {
       calls.push(name);
 
       // A refresh would start the next action; what matters is that it was asked for, and by whom.
-      return name === 'refresh' ? ActorBeat.Pause : original(...args);
+      return name === 'refresh' ? UnitBeat.Pause : original(...args);
     };
   }
 

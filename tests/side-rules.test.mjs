@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Actor } from '../dist/units/actor.js';
-import { ActorDirection } from '../dist/units/facing.js';
+import { Unit } from '../dist/units/unit.js';
+import { UnitDirection } from '../dist/units/facing.js';
 import { isLeftOf } from '../dist/streets/landmarks.js';
 
 // The original has two rules for which of two actors is on the left: the facing counts from the split
@@ -15,7 +15,7 @@ function headingFrom(actorX, playerX) {
   const player = { seen: { projectedX: playerX }, blow: {} };
   const actor = { state: { seen: { projectedX: actorX } }, game: { slots: { player } } };
 
-  Actor.prototype.setPlayerAttackerHeading.call(actor);
+  Unit.prototype.setPlayerAttackerHeading.call(actor);
 
   return player.blow.direction;
 }
@@ -26,10 +26,10 @@ test('the side of a blow is plain and the facing counts from the split: they dif
     true,
     'the facing takes the actor in the stretch as left',
   );
-  assert.equal(headingFrom(STRETCH, STREET), ActorDirection.Left, 'the blow comes from the right');
+  assert.equal(headingFrom(STRETCH, STREET), UnitDirection.Left, 'the blow comes from the right');
 });
 
 test('they agree when both are on the street', () => {
   assert.equal(isLeftOf(STREET, 100), true);
-  assert.equal(headingFrom(STREET, 100), ActorDirection.Right);
+  assert.equal(headingFrom(STREET, 100), UnitDirection.Right);
 });

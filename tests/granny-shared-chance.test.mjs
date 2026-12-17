@@ -16,8 +16,8 @@ test('the first granny rolls against the chance the second granny set', () => {
     ) === 'spawned',
     true,
   );
-  const first = game.actors.create(1);
-  const second = game.actors.create(2);
+  const first = game.units.create(1);
+  const second = game.units.create(2);
 
   // Step 0 of the bonus counter is no chance; step 4 is 70 in 100 (a draw of 60 or more).
   game.purse.current.progress = 0;

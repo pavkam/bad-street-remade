@@ -2,7 +2,7 @@ import { ESLintUtils } from '@typescript-eslint/utils';
 
 /**
  * A move is a generator: a step that is called and not yielded does nothing (a pause that is skipped, a
- * sequence that never runs). This reports a statement that only calls something returning a signal (an ActorBeat or a StreetSignal)
+ * sequence that never runs). This reports a statement that only calls something returning a signal (a UnitBeat or a StreetSignal)
  * or a generator, so leaving the `yield` or `yield*` out does not compile quietly.
  */
 export default {
@@ -18,7 +18,7 @@ export default {
     const services = ESLintUtils.getParserServices(context);
     const checker = services.program.getTypeChecker();
 
-    const isSignal = (type) => ['ActorBeat', 'StreetSignal'].includes(checker.typeToString(type));
+    const isSignal = (type) => ['UnitBeat', 'StreetSignal'].includes(checker.typeToString(type));
     const isGenerator = (type) => type.symbol?.name === 'Generator';
 
     return {

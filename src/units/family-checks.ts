@@ -1,12 +1,12 @@
 import type { Bitmap } from '../rendering/drawing.js';
-import { ActorKind } from './kinds.js';
+import { UnitKind } from './kinds.js';
 import { RULE_GRID_UNITS } from './world.js';
-import { SIZE_MEASURES } from './actor-size.js';
+import { SIZE_MEASURES } from './unit-size.js';
 import { Fighter } from './enemies/fighter.js';
 import type { Pose } from './shared/pose-sheet.js';
 import type { InteractionId } from '../combat/hits.js';
-import { type ActorFamily, actorPoses, type FamilyKind, spriteFiles } from './families.js';
-import { type ActorSheets, sheetsOf } from './cast.js';
+import { type UnitFamily, unitPoses, type FamilyKind, spriteFiles } from './families.js';
+import { type UnitSheets, sheetsOf } from './cast.js';
 
 /** The parts a fighter's shared reactions and walks show, which its sheet declares as reaction roles. */
 const FIGHTER_ROLES = ['stance', 'walkSecond', 'walkThird', 'recoil', 'grounded', 'reel'] as const;
@@ -20,9 +20,9 @@ const FIGHTER_ROLES = ['stance', 'walkSecond', 'walkThird', 'recoil', 'grounded'
  * lacks them still fails by name when the reaction that shows them runs.
  */
 function checkFighterRoles(
-  kind: ActorKind,
-  { actor, sheet }: FamilyKind,
-  sheets: ActorSheets,
+  kind: UnitKind,
+  { unit, sheet }: FamilyKind,
+  sheets: UnitSheets,
 ): void {
   // A sheet number a family invents has no sheet here yet; its poses are checked where they load.
   const wearing = sheets.poses[sheet ?? kind];
@@ -30,7 +30,7 @@ function checkFighterRoles(
   const missing = FIGHTER_ROLES.filter((role) => declared[role] === undefined);
 
   // The player answers blows with moves of its own, not the shared reactions.
-  if (kind !== ActorKind.Player && actor.prototype instanceof Fighter && missing.length > 0) {
+  if (kind !== UnitKind.Player && unit.prototype instanceof Fighter && missing.length > 0) {
     throw new RangeError(
       `Kind ${kind} is a fighter, whose shared reactions show the ${missing.join(', ')} poses of its sheet: state them as the third argument of poseSheet, or the three of its \`fighter\``,
     );
@@ -41,9 +41,9 @@ function checkFighterRoles(
  * Rejects a set of families that cannot be told apart at run time, with a message naming what
  * clashes: a kind, a spawn or a hit claimed twice.
  */
-export function checkFamilies(families: readonly ActorFamily[]): void {
+export function checkFamilies(families: readonly UnitFamily[]): void {
   const sheets = sheetsOf(families);
-  const kinds = new Set<ActorKind>();
+  const kinds = new Set<UnitKind>();
   const spawnNames = new Set<string>();
   const hits = new Set<InteractionId>();
 
@@ -94,7 +94,7 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
  * whose sheet states another is refused when the game is built, not at the first frame that shows it.
  * The rules play any scale identically, so `checkFamilies` accepts it.
  */
-export function checkDrawable(families: readonly ActorFamily[]): void {
+export function checkDrawable(families: readonly UnitFamily[]): void {
   for (const { kinds } of families) {
     for (const [kind, { poses }] of Object.entries(kinds)) {
       const scaled = Object.values<Pose>(poses?.poses ?? {}).find(
@@ -114,7 +114,7 @@ export function checkDrawable(families: readonly ActorFamily[]): void {
 const DRAWN_ART_SCALES: readonly number[] = [1, 2];
 
 /** The sheets of the shipped game, whose pictures the build reads (and refuses a pose without one). */
-const shippedSheets: ReadonlySet<unknown> = new Set(Object.values(actorPoses));
+const shippedSheets: ReadonlySet<unknown> = new Set(Object.values(unitPoses));
 
 /**
  * The pictures a family brings are exactly the ones its own sheets name: a pose whose picture is
@@ -122,7 +122,7 @@ const shippedSheets: ReadonlySet<unknown> = new Set(Object.values(actorPoses));
  * which sheet and which file.
  */
 function checkPictures(
-  kinds: Readonly<Record<ActorKind, FamilyKind>>,
+  kinds: Readonly<Record<UnitKind, FamilyKind>>,
   pictures: Readonly<Record<string, Bitmap>>,
 ): void {
   const named = new Map<string, string>();
