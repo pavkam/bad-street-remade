@@ -7,7 +7,7 @@ import { FAMILIES } from '../dist/actors/families.js';
 import { checkFamilies } from '../dist/actors/family-checks.js';
 import { GameComponents } from '../dist/components.js';
 import { ActorKind } from '../dist/actors/kinds.js';
-import { ActorSize } from '../dist/playfield/actor-size.js';
+import { ActorSize } from '../dist/actors/actor-size.js';
 
 const spawn = (kind) => ({ role: kind, health: 1, entry: ENTER_FROM_RIGHT });
 const kindEntry = {

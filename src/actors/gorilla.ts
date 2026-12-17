@@ -1,7 +1,7 @@
 import { ActorKind } from './kinds.js';
-import { ActorSize } from '../playfield/actor-size.js';
-import { ENTER_FROM_RIGHT_X } from '../playfield/landmarks.js';
-import { Interruption } from '../playfield/slots.js';
+import { ActorSize } from './actor-size.js';
+import { ENTER_FROM_RIGHT_X } from './landmarks.js';
+import { Interruption } from './slots.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence, Starts } from './actor.js';

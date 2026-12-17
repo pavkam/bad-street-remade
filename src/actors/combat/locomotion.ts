@@ -1,7 +1,7 @@
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { step } from '../shared/frames.js';
-import { Interruption } from '../../playfield/slots.js';
+import { Interruption } from '../slots.js';
 
 /** A dead actor lies still for this many rests of four frames. */
 const RESTS = 3;

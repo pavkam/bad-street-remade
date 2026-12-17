@@ -1,7 +1,7 @@
-import { SIZE_MEASURES } from '../../dist/playfield/actor-size.js';
+import { SIZE_MEASURES } from '../../dist/actors/actor-size.js';
 import { StreetRoom } from '../../dist/streets/street-room.js';
 import { castEntry } from '../../dist/actors/entry.js';
-import { SLOT_COUNT, MAX_ROOM_HOLDERS } from '../../dist/playfield/slots.js';
+import { SLOT_COUNT, MAX_ROOM_HOLDERS } from '../../dist/actors/slots.js';
 import { ActorKind } from '../../dist/actors/kinds.js';
 import { ScriptSignal } from '../../dist/scripting.js';
 

@@ -5,12 +5,12 @@ import {
   type Slot,
   SLOT_COUNT,
   type Slots,
-} from '../playfield/slots.js';
-import { ActorSize, isSize } from '../playfield/actor-size.js';
-import { Facing } from '../playfield/motion-rules.js';
+} from '../actors/slots.js';
+import { ActorSize, isSize } from '../actors/actor-size.js';
+import { Facing } from '../actors/facing.js';
 import { INITIAL_POSE } from '../actors/player/poses.js';
 import type { Pose } from '../actors/shared/pose-sheet.js';
-import { worldCoordinate, wrapPage } from '../playfield/coordinates.js';
+import { worldCoordinate, wrapPage } from '../streets/coordinates.js';
 import type { ActorKind } from '../actors/kinds.js';
 import type { Bitmap } from '../resources.js';
 import { drawSprite, unitsToPicture } from './drawing.js';

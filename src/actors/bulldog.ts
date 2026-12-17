@@ -1,5 +1,5 @@
 import { ActorKind } from './kinds.js';
-import { ActorSize } from '../playfield/actor-size.js';
+import { ActorSize } from './actor-size.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence, Starts } from './actor.js';

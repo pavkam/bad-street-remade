@@ -218,7 +218,7 @@ Four things can be on the street beside the player, and at most two of them are 
 | `Player`         | 72                       | The player's own pictures.                                                                   | One holder.                                         |
 | `Prop`           | 24                       | A thrown or held thing up to about 24 wide (the pebble is 16).                               | One prop at a time, of any kind.                    |
 
-An ordinary or tall enemy that finds no room is dropped and the street goes on without it. The others wait. The reasons stand beside the sizes in [`actor-size.ts`](../src/playfield/actor-size.ts).
+An ordinary or tall enemy that finds no room is dropped and the street goes on without it. The others wait. The reasons stand beside the sizes in [`actor-size.ts`](../src/actors/actor-size.ts).
 
 ## What a class can use
 

@@ -1,7 +1,7 @@
 import type { ScoreInstruments } from '../audio/score.js';
 import type { FamilyCue } from '../audio/cue-book.js';
-import type { ActorSize } from '../playfield/actor-size.js';
-import { Facing } from '../playfield/motion-rules.js';
+import type { ActorSize } from './actor-size.js';
+import { Facing } from './facing.js';
 import type { ActorContext, SharedValues } from './context.js';
 import type { ActorSpawn } from './entry.js';
 import type { ActorFamily } from './families.js';

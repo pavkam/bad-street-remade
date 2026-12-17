@@ -1,12 +1,12 @@
 import type { ActorSpawn } from './entry.js';
 import type { ScorePlayer } from '../audio/score-player.js';
-import type { Facing } from '../playfield/motion-rules.js';
+import type { Facing } from './facing.js';
 import type { ActorSpawner } from './spawner.js';
 import type { ActorKind } from './kinds.js';
-import type { Geometry } from '../playfield/geometry.js';
-import type { Slots } from '../playfield/slots.js';
+import type { Geometry } from './geometry.js';
+import type { Slots } from './slots.js';
 import type { RandomInteger } from '../components.js';
-import type { HitResponse } from '../playfield/hit-response.js';
+import type { HitResponse } from './hit-response.js';
 import type { GameHud } from '../hud/hud.js';
 import type { GameInput } from '../input.js';
 import type { DemoPlayer } from '../lobby/demo.js';

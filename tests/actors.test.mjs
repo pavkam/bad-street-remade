@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/components.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { MotionFrames } from '../dist/playfield/motion-rules.js';
+import { MotionFrames } from '../dist/actors/facing.js';
 import { SpawnBehavior } from '../dist/actors/action.js';
 import { framesPresented, isRunning } from './adapters/engine-views.mjs';
 

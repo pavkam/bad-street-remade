@@ -1,7 +1,7 @@
 import { type ActionSelection, sameIdentity } from './action.js';
 import { type Actor, type ActorServices, type ActorUpdate, isDepleted } from './actor.js';
-import { BoundaryMode, Facing, headingOf } from '../playfield/motion-rules.js';
-import { HoldState, Interruption, isLocked } from '../playfield/slots.js';
+import { BoundaryMode, Facing, headingOf } from './facing.js';
+import { HoldState, Interruption, isLocked } from './slots.js';
 
 /**
  * The cycle every actor runs once per frame: prepare the request, then advance the animation,

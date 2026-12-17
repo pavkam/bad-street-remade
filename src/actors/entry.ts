@@ -1,7 +1,7 @@
 import { GameParameters } from '../parameters.js';
 import type { ActorKind } from './kinds.js';
-import { Facing } from '../playfield/motion-rules.js';
-import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from '../playfield/landmarks.js';
+import { Facing } from './facing.js';
+import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from './landmarks.js';
 
 /**
  * Where an actor first stands, in world units along the street, and which way it faces. Authors

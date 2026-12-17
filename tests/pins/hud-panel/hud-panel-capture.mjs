@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/components.js';
 import { ActorKind } from '../../../dist/actors/kinds.js';
 import { GLYPH_SIZE } from '../../../dist/rendering/font.js';
-import { standingOf } from '../../../dist/playfield/actor-size.js';
+import { standingOf } from '../../../dist/actors/actor-size.js';
 import { PANEL_ROWS } from '../../../dist/hud/hud.js';
 import { STAND_IN_ARTWORK, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';

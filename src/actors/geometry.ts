@@ -1,12 +1,12 @@
-import type { Impact } from '../actors/action.js';
+import type { Impact } from './action.js';
 import { ActorSize, SIZE_MEASURES, type Standing } from './actor-size.js';
-import { Facing } from './motion-rules.js';
+import { Facing } from './facing.js';
 import { FLOOR_ROW, HIT_SEAM_X } from './landmarks.js';
-import { worldCoordinate, wrapPage } from './coordinates.js';
+import { worldCoordinate, wrapPage } from '../streets/coordinates.js';
 
-import type { InteractionDefinition } from '../actors/interactions.js';
-import type { Pose, PoseGeometry } from '../actors/shared/pose-sheet.js';
-import type { ActorRoster } from '../actors/roster.js';
+import type { InteractionDefinition } from './interactions.js';
+import type { Pose, PoseGeometry } from './shared/pose-sheet.js';
+import type { ActorRoster } from './roster.js';
 import { heldStanding, Interruption, type Slot, type Slots } from './slots.js';
 
 /*

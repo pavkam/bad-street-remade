@@ -8,7 +8,7 @@ import { Impact } from '../dist/actors/action.js';
 import { ScriptSignal } from '../dist/scripting.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { HoldState, Interruption } from '../dist/playfield/slots.js';
+import { HoldState, Interruption } from '../dist/actors/slots.js';
 
 /**
  * A mafioso struck by `impact`, linked to the player, with its reaction installed; calls are recorded.

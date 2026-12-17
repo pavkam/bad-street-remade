@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ActorKind } from '../dist/actors/kinds.js';
 import { actorPoses } from '../dist/actors/families.js';
-import { Facing } from '../dist/playfield/motion-rules.js';
+import { Facing } from '../dist/actors/facing.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 

@@ -1,7 +1,7 @@
 import { columnAt } from './encounter.js';
 import { restartAt, type Street } from './street.js';
 import type { StreetCamera } from './street-camera.js';
-import type { SlotMotion } from '../playfield/motion.js';
+import type { SlotMotion } from '../actors/motion.js';
 import type { StreetScenery } from '../rendering/panorama.js';
 import type { PlayerSession } from '../players.js';
 import type { StageDirector } from './stage.js';

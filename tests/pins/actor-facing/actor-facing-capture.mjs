@@ -5,7 +5,7 @@ import {
 } from '../../adapters/recorded/recorded-interaction.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/components.js';
-import { ActorDirection, Facing } from '../../../dist/playfield/motion-rules.js';
+import { ActorDirection, Facing } from '../../../dist/actors/facing.js';
 import { SpawnPreset } from '../../adapters/recorded/kind-numbers.mjs';
 
 // The names the recordings hold for the two modes that face the partner.

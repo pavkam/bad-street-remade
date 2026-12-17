@@ -3,8 +3,8 @@
 // (`doubledLines`). Importing this adapter plays the flag again where the recordings read it: the setup
 // and the arrival of a prop-sized actor set it on the game's entities (it starts false).
 import { ActorSpawner } from '../../../dist/actors/spawner.js';
-import { Slots } from '../../../dist/playfield/slots.js';
-import { ActorSize } from '../../../dist/playfield/actor-size.js';
+import { Slots } from '../../../dist/actors/slots.js';
+import { ActorSize } from '../../../dist/actors/actor-size.js';
 
 Slots.prototype.propDoubledLines = false;
 

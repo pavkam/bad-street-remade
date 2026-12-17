@@ -6,8 +6,8 @@
 // once read them (the update before a picture), and lets a pin write an owner of its own.
 import { ActorSpawner } from '../../../dist/actors/spawner.js';
 import { GameComponents } from '../../../dist/components.js';
-import { SlotMotion } from '../../../dist/playfield/motion.js';
-import { SIZE_MEASURES } from '../../../dist/playfield/actor-size.js';
+import { SlotMotion } from '../../../dist/actors/motion.js';
+import { SIZE_MEASURES } from '../../../dist/actors/actor-size.js';
 
 // The fixtures were recorded when the renderer still held all 26 cells; the 18 others were read by
 // nothing, so only these appear in them.

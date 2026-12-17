@@ -1,5 +1,5 @@
 import { ActorSize, isSize } from './actor-size.js';
-import { BoundaryMode, Facing, headingOf, MotionFrames } from './motion-rules.js';
+import { BoundaryMode, Facing, headingOf, MotionFrames } from './facing.js';
 
 import type { HitResponse } from './hit-response.js';
 import {
@@ -10,7 +10,7 @@ import {
   WORLD_WIDTH,
   worldCoordinate,
   wrapPage,
-} from './coordinates.js';
+} from '../streets/coordinates.js';
 
 import type { Geometry } from './geometry.js';
 import { heldStanding, type Slot, type Slots } from './slots.js';

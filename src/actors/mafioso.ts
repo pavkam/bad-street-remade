@@ -1,7 +1,7 @@
 import { ActorKind } from './kinds.js';
-import { ActorSize } from '../playfield/actor-size.js';
-import { Facing } from '../playfield/motion-rules.js';
-import { Interruption } from '../playfield/slots.js';
+import { ActorSize } from './actor-size.js';
+import { Facing } from './facing.js';
+import { Interruption } from './slots.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence, BehaviorFactory, Starts } from './actor.js';

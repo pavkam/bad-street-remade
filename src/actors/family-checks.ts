@@ -1,7 +1,7 @@
 import type { Bitmap } from '../resources.js';
 import { ActorKind } from './kinds.js';
-import { RULE_GRID_UNITS } from '../playfield/coordinates.js';
-import { SIZE_MEASURES } from '../playfield/actor-size.js';
+import { RULE_GRID_UNITS } from '../streets/coordinates.js';
+import { SIZE_MEASURES } from './actor-size.js';
 import { CombatantActor } from './combatant.js';
 import type { Pose } from './shared/pose-sheet.js';
 import score from '../audio/compiled-score.js';

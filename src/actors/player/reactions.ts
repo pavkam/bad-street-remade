@@ -1,5 +1,5 @@
 import { SoundCueId } from '../../audio/sound-cues.js';
-import { Interruption, type Slot } from '../../playfield/slots.js';
+import { Interruption, type Slot } from '../slots.js';
 import type { ActorSequence } from '../actor.js';
 import { step } from '../shared/frames.js';
 import type { PlayerActor } from './player.js';

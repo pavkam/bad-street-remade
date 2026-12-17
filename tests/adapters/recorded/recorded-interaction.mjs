@@ -5,9 +5,9 @@
 // states; after a facing towards the partner, the comparison face() makes (a comparison origin
 // of 390 and a bearing of 66 world units, as actors/actor.ts).
 import { Actor } from '../../../dist/actors/actor.js';
-import { Geometry } from '../../../dist/playfield/geometry.js';
-import { Facing } from '../../../dist/playfield/motion-rules.js';
-import { worldCoordinate } from '../../../dist/playfield/coordinates.js';
+import { Geometry } from '../../../dist/actors/geometry.js';
+import { Facing } from '../../../dist/actors/facing.js';
+import { worldCoordinate } from '../../../dist/streets/coordinates.js';
 import { recordedInteraction } from './projected.mjs';
 
 const COMPARISON_ORIGIN = 390;

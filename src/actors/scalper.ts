@@ -1,8 +1,8 @@
 import { ActorKind } from './kinds.js';
-import { ActorSize } from '../playfield/actor-size.js';
-import { ENTER_FROM_RIGHT_X } from '../playfield/landmarks.js';
-import { Facing } from '../playfield/motion-rules.js';
-import { Interruption, type Slot } from '../playfield/slots.js';
+import { ActorSize } from './actor-size.js';
+import { ENTER_FROM_RIGHT_X } from './landmarks.js';
+import { Facing } from './facing.js';
+import { Interruption, type Slot } from './slots.js';
 import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
 import { Actor, type ActorSequence, type Starts } from './actor.js';
 import { companion, enemy } from './enemy.js';

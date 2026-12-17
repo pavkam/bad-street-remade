@@ -4,7 +4,7 @@ import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { variantNumber } from './adapters/recorded/recorded-variants.mjs';
 import { transformedHitReaction } from '../dist/actors/combat/transform.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
-import { HoldState } from '../dist/playfield/slots.js';
+import { HoldState } from '../dist/actors/slots.js';
 
 // A struck enemy takes the narrow artwork, then the wide fight cloud one, and goes back to the artwork it
 // had before the transformation: when the hit ends, and when the actor leaves the street while
