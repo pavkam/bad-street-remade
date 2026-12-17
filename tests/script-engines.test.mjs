@@ -10,7 +10,12 @@ import { Encounter } from '../dist/streets/street.js';
 
 /** An encounter that plays `play` as the only stretch of a street whose camera is `camera`. */
 function encounterOf(play, camera) {
-  const street = { id: 1, checkpoints: [{ play }], columnAt: (percent) => percent };
+  const street = {
+    id: 1,
+    checkpoints: [{ play }],
+    columnAt: (percent) => percent,
+    percentOf: (place) => place,
+  };
   const game = {
     camera,
     slots: { lowestFreeWithRoom: () => ({ role: ActorKind.Player }) },

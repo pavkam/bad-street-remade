@@ -3,20 +3,9 @@ import { gorilla } from '../units/gorilla.js';
 import { granny } from '../units/granny.js';
 import { mafioso } from '../units/mafioso.js';
 import { scalper } from '../units/scalper.js';
-import {
-  fromLeft,
-  fromRight,
-  marginFromRight,
-  patrolling,
-  slowFromRight,
-} from '../units/entry.js';
+import { fromLeft, fromRight, marginFromRight, patrolling, slowFromRight } from '../units/entry.js';
 import streetPicture from '../../assets/graphics/panoramas/street-7.png';
 import { Street } from './street.js';
-
-const openingMafiosoWave = 40.54;
-const gorillaFight = 68.92;
-const secondMafiosoWave = 81.08;
-const closingGorilla = 97.3;
 
 export const seventhStreet = new Street({
   id: 7,
@@ -26,42 +15,48 @@ export const seventhStreet = new Street({
   fastMomentum: true,
   strikes: { family: 'repeated', sweep: false },
   panorama: streetPicture,
+  marks: [
+    { id: 'opening-mafioso-wave', percent: 40.54 },
+    { id: 'gorilla-fight', percent: 68.92 },
+    { id: 'second-mafioso-wave', percent: 81.08 },
+    { id: 'closing-gorilla', percent: 97.3 },
+  ],
   checkpoints: [
     {
       *play(scene) {
-        yield scene.spawn(granny.cast, 'Opening granny', fromRight);
-        yield scene.spawn(granny.cast, 'Second opening granny', fromLeft);
-        yield* scene.arriveAt(openingMafiosoWave);
+        yield* scene.spawn(granny.cast, 'Opening granny', fromRight);
+        yield* scene.spawn(granny.cast, 'Second opening granny', fromLeft);
+        yield* scene.arriveAt('opening-mafioso-wave');
         do {
-          yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
-        } while (yield scene.repeatThrough(gorillaFight));
+          yield* scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
+        } while (yield scene.repeatThrough('gorilla-fight'));
 
-        scene.pauseScrolling();
-        yield scene.spawn(gorilla.cast, 'Checkpoint gorilla', patrolling);
-        // Mafiosi keep arriving for as long as the gorilla is alive.
-        do {
-          yield scene.spawn(mafioso.cast, 'Margin mafioso', marginFromRight);
-        } while (yield scene.repeatWhileEnemiesRemain(gorilla.cast, 'Gorilla reinforcements'));
+        yield* scene.focus('Checkpoint gorilla', function* (focus) {
+          yield* focus.spawn(gorilla.cast, 'Checkpoint gorilla', patrolling);
+          // Mafiosi keep arriving for as long as the gorilla is alive.
+          do {
+            yield* focus.spawn(mafioso.cast, 'Margin mafioso', marginFromRight);
+          } while (yield focus.repeatWhileEnemiesRemain(gorilla.cast, 'Gorilla reinforcements'));
 
-        scene.triggerEnemyTimeouts();
-        scene.resumeScrolling();
+          focus.triggerEnemyTimeouts();
+        });
       },
     },
     {
       at: 41.89,
       timePenaltySeconds: 30,
       *play(scene) {
-        yield scene.spawn(scalper.cast, 'Checkpoint scalper');
-        yield scene.spawn(granny.cast, 'Checkpoint granny', fromRight);
-        yield* scene.arriveAt(secondMafiosoWave);
+        yield* scene.spawn(scalper.cast, 'Checkpoint scalper');
+        yield* scene.spawn(granny.cast, 'Checkpoint granny', fromRight);
+        yield* scene.arriveAt('second-mafioso-wave');
         do {
-          yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
-        } while (yield scene.repeatThrough(closingGorilla));
+          yield* scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
+        } while (yield scene.repeatThrough('closing-gorilla'));
 
         scene.triggerEnemyTimeouts();
-        yield scene.spawn(gorilla.cast, 'Closing gorilla', patrolling);
-        yield scene.spawn(fatty.cast, 'Closing fatty');
-        yield scene.spawn(granny.cast, 'Closing granny', fromLeft);
+        yield* scene.spawn(gorilla.cast, 'Closing gorilla', patrolling);
+        yield* scene.spawn(fatty.cast, 'Closing fatty');
+        yield* scene.spawn(granny.cast, 'Closing granny', fromLeft);
       },
     },
   ],
