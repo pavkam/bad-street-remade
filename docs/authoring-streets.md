@@ -11,11 +11,8 @@ The class [`Street`](../src/streets/street.ts) holds everything about a level: i
 ```ts
 import { mafioso } from '../actors/mafioso.js';
 import { fromRight } from '../actors/entry.js';
-import greyStoops from '../../assets/graphics/panoramas/grey-stoops.png';
+import streetPicture from '../../assets/graphics/panoramas/street-1.png';
 import { Street } from './street.js';
-
-const reinforcements = 43.1;
-const returningPatrol = 77.59;
 
 export const firstStreet = new Street({
   id: 1,
@@ -23,21 +20,32 @@ export const firstStreet = new Street({
   timeLimitSeconds: 160,
   enemyReach: 54,
   strikes: { family: 'combination', sweep: true },
-  panorama: greyStoops,
+  panorama: streetPicture,
+  marks: [
+    { id: 'reinforcements', percent: 43.1 },
+    { id: 'checkpoint-fight', percent: 68.97 },
+    { id: 'returning-patrol', percent: 77.59 },
+  ],
   checkpoints: [
     {
       *play(scene) {
-        yield scene.spawn(mafioso.cast, 'First opponent', fromRight);
-        yield* scene.arriveAt(reinforcements);
-        yield scene.spawn(mafioso.cast, 'Reinforcement', fromRight);
+        yield* scene.spawn(mafioso.cast, 'First opponent', fromRight);
+        yield* scene.arriveAt('reinforcements');
+        yield* scene.spawn(mafioso.cast, 'Reinforcement', fromRight);
+        yield* scene.arriveAt('checkpoint-fight');
+        yield* scene.focus('Checkpoint mafioso', function* (focus) {
+          const guard = yield* focus.spawn(mafioso.cast, 'Checkpoint mafioso', fromRight);
+
+          yield focus.defeated(guard);
+        });
       },
     },
     {
       at: 34.48,
       timePenaltySeconds: 30,
       *play(scene) {
-        yield* scene.arriveAt(returningPatrol);
-        yield scene.spawn(mafioso.cast, 'Returning patrol', fromRight);
+        yield* scene.arriveAt('returning-patrol');
+        yield* scene.spawn(mafioso.cast, 'Returning patrol', fromRight);
       },
     },
   ],
@@ -47,10 +55,11 @@ export const firstStreet = new Street({
 - **id** identifies the street; **nextId** is the whole of progression (the order 7 → 9 → 8 → 10 → 6 is data too). The displayed stage number only counts the streets played.
 - **timeLimitSeconds** is the countdown when the street is entered, a whole number of seconds from 1 to 999; the `Street` constructor throws a `RangeError` for any other.
 - **enemyReach** is how near the player must be, in world units, before the shipped enemies act. **fastMomentum** is about the player: the running-jump momentum fades faster (`GameParameters.jump.momentumDecay`). **strikes** names the player's attacks here: a `family` and whether the player may `sweep`.
+- **marks** are the places the script names, each declared once with its percent: `arriveAt('reinforcements')`. The ids are a type the street infers from this list, so a mistyped id does not compile.
 - **panorama** is the picture, imported from its file under [`assets/graphics/panoramas`](../assets/graphics/panoramas); its width is the street's length in world columns (`street.columns`).
-- **checkpoints** are the restart points in the order the player earns them. `at` says where one lies along the street, in percent of its length like every landmark (left out at the opening, which lies at 0); `timePenaltySeconds` is taken off the time limit when a stage starts there (left out: 0); `gate` says where the end gate holds the picture when it is not the street's end; `panorama` names the picture shown from there on when part of the street looks different (left out: the street's picture). A stage that starts at checkpoint _n_ plays the stretches from _n_ on; the engine earns the next restart point when a stretch ends (the last stretch earns none), so a stretch holds no call for it.
+- **checkpoints** are the restart points in the order the player earns them. `at` says where one lies along the street, in percent of its length like every mark (left out at the opening, which lies at 0); `timePenaltySeconds` is taken off the time limit when a stage starts there (left out: 0); `gate` says where the end gate holds the picture when it is not the street's end. A stage that starts at checkpoint _n_ plays the stretches from _n_ on; the engine earns the next restart point when a stretch ends (the last stretch earns none), so a stretch holds no call for it.
 
-A position is a percent of the street's length with two decimals; the engine turns it into the nearest column (`Street.columnAt` in [street.ts](../src/streets/street.ts)), so two decimals reach every original column. Write each one as a constant of its own above the street.
+A position is a percent of the street's length with two decimals; the engine turns it into the nearest column (`Street.columnAt` in [street.ts](../src/streets/street.ts)), so two decimals reach every original column. Declare each one once, as a mark.
 
 **Cleared.** A street is cleared when its last stretch has returned, the camera holds at the end gate and no enemy is left. The clear delay then runs, the time bonus is paid and the street `nextId` names is entered. A street with no enemy (the promenade) is cleared by walking right to the gate.
 
@@ -58,17 +67,18 @@ A position is a percent of the street's length with two decimals; the engine tur
 
 A stretch is a generator over the scene; it yields scheduling signals and performs effects in methods, so same-update continuations and next-update pauses follow the engine's order. Do not add waiting of your own.
 
-| Scene call                                                       | Meaning                                                                                                                                                                                                       |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `yield spawn(cast, label, { from?, behavior? })`                 | Spawns one actor. `from` picks the edge for the families with two entries; the beats below are the usual arguments. A spawn that finds no room retries on the next update, or is skipped in a repeating wave. |
-| `yield waitPast(landmark)`                                       | Waits until the camera has passed the landmark.                                                                                                                                                               |
-| `do { ... } while (yield repeatThrough(landmark))`               | A wave that repeats until the camera passes the landmark.                                                                                                                                                     |
-| `do { ... } while (yield repeatWhileEnemiesRemain(cast, label))` | A wave that repeats while an actor of that cast is alive.                                                                                                                                                     |
-| `yield waitForEnemies(cast, label)`                              | Waits until none of that cast is alive.                                                                                                                                                                       |
-| `pauseScrolling()` / `resumeScrolling()`                         | Hold the camera for a fight and release it (`fightCheckpointGuard` is a whole fight).                                                                                                                         |
-| `triggerEnemyTimeouts(cast?)`                                    | Makes lingering enemies (all, or one cast) leave; the player and props are exempt.                                                                                                                            |
+| Scene call                                                       | Meaning                                                                                                                             |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `yield* spawn(cast, label, { from?, behavior? })`                | Spawns one actor and gives it back (`const guard = yield* spawn(...)`). $1                                                          |
+| `yield waitPast(mark)`                                           | Waits until the camera has passed the mark.                                                                                         |
+| `do { ... } while (yield repeatThrough(mark))`                   | A wave that repeats until the camera passes the mark.                                                                               |
+| `do { ... } while (yield repeatWhileEnemiesRemain(cast, label))` | A wave that repeats while an actor of that cast is alive.                                                                           |
+| `yield waitForEnemies(cast, label)`                              | Waits until none of that cast is alive.                                                                                             |
+| `yield* focus(label, function* (focus) { ... })`                 | A fight that holds the camera: scrolling stops, the block plays on `focus` (the same calls), and scrolling resumes when it returns. |
+| `yield defeated(spawned)`                                        | Waits until no enemy of the spawned one's kind is left.                                                                             |
+| `triggerEnemyTimeouts(cast?)`                                    | Makes lingering enemies (all, or one cast) leave; the player and props are exempt.                                                  |
 
-The beats of the scene: `scene.arriveAt(landmark, leaving?)` waits for a landmark and lets what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling` (from [`src/actors/entry.ts`](../src/actors/entry.ts)). The player enters before the first stretch; the engine does it.
+The beats of the scene: `scene.arriveAt(mark, leaving?)` waits for a mark and lets what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling` (from [`src/actors/entry.ts`](../src/actors/entry.ts)). The player enters before the first stretch; the engine does it.
 
 A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five actors (the player among them) and the street has room for two enemies at once (a motorcyclist takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/gates/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped. Given the game's spawns it also refuses a spawn, wait or repeat that names a cast the game does not have (by street and label, as play would), and a stretch that makes no end in 10,000 calls (a loop that waits for a yes the check never gives). Run it on every new street:
 
@@ -89,7 +99,7 @@ for (const finding of checkStreetArtwork(myStreet, (kind) => roles[kind], spawns
 
 ## The picture
 
-A street draws one of the panoramas in [assets/graphics/panoramas](../assets/graphics/panoramas), which it imports (`import greyStoops from '../../assets/graphics/panoramas/grey-stoops.png'`; the build decodes the file and stops with its name if it is wrong). The shipped ten use five by day and five at dusk. A picture of your own is a PNG there, its width the street's length (8 pixels to a column): [assets/README.md](../assets/README.md#add-a-panorama) lists the steps. The street states its restart points in percent; a checkpoint where the street looks different imports a whole picture of its own (`panorama: greyStoopsSecondEncounter`). [tests/street-scenery.test.mjs](../tests/street-scenery.test.mjs) checks the shipped ten's places against the original's columns. The camera can scroll one column past the art where the original repeats the scenery (`SCENERY_LOOP_COLUMNS` in `panorama.ts`); a new street that scrolls past its art needs that period measured. [tools/artwork/README.md](../tools/artwork/README.md) explains how the originals were measured.
+A street draws one of the panoramas in [assets/graphics/panoramas](../assets/graphics/panoramas), which it imports (`import streetPicture from '../../assets/graphics/panoramas/street-1.png'`; the build decodes the file and stops with its name if it is wrong). Each of the shipped ten has its own. A picture of your own is a PNG there, its width the street's length (8 pixels to a column): [assets/README.md](../assets/README.md#add-a-panorama) lists the steps. The street states its restart points in percent. [tests/street-scenery.test.mjs](../tests/street-scenery.test.mjs) checks the shipped ten's places against the original's columns. The camera can scroll one column past the art where the original repeats the scenery (`SCENERY_LOOP_COLUMNS` in `panorama.ts`); a new street that scrolls past its art needs that period measured. [tools/artwork/README.md](../tools/artwork/README.md) explains how the originals were measured.
 
 ## Adding it
 
