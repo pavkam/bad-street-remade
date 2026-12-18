@@ -1,4 +1,4 @@
-import type { Button } from '../keyboard/index.js';
+import type { Button } from '../session/index.js';
 import { NO_ORDER } from '../units/action.js';
 import { Facing } from '../units/facing.js';
 import {

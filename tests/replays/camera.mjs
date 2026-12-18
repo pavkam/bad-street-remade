@@ -4,7 +4,6 @@ import { setScrollGate } from '../adapters/engine-views.mjs';
 import assert from 'node:assert/strict';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { Game } from '../../dist/game/game.js';
-import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import artwork from '../../dist/page/compiled-artwork.js';
 import { cameraInput, cameraRecording } from './camera-route.mjs';
 import { replayClock } from './clock.mjs';
@@ -46,7 +45,6 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
 
         return sample[2];
       },
-      keyboard: new BrowserKeyboard(),
       speaker: { playTone() {}, playNoise() {}, silence() {} },
       async waitMilliseconds() {},
       async yieldInput() {

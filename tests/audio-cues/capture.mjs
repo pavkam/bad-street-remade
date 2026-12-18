@@ -21,7 +21,7 @@ export async function cueRecorder(root, replaced = {}, prepare = withRecordedSou
   const { Game } = await module('game/game.js').catch(() => module('game.js'));
   const { PlayerUnit } = await module('units/player/player.js');
   const { impact } = await module('sounds/impact.js');
-  // A build from before 2026-12-17 has a keyboard of its own.
+  // Only builds that supplied a browser keyboard through the host need one here.
   const { BrowserKeyboard } = await module('keyboard/browser-keyboard.js').catch(() => ({}));
 
   return function replay(cue, length, actions = {}) {

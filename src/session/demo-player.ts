@@ -1,4 +1,4 @@
-import type { Button } from '../keyboard/index.js';
+import type { Button } from './index.js';
 import { type RandomInteger, requiredAt } from '../utils.js';
 
 /**

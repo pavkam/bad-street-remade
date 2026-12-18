@@ -957,3 +957,11 @@ Reader trace (ours, at 930c3a68):
 Proof that nothing heard changed: 4,000 seeded scripts of plays, stops, switches and ticks (7,900,000 ticks) ask the speaker for the same on 930c3a68 and on the commit that carries this entry, and `tests/replays/baseline.json` is unchanged.
 
 The voices live on in `tests/audio-cues/inner-voices.mjs`, by the recorded name of their cue, where the catalog and the note hashes of `tests/extracted-data.test.mjs` still check them. To restore one, put it back as the second of three voices and let `Track` and the mixer take three again: `git show 930c3a68:src/audio/synthesizer.ts`, `git show 930c3a68:src/audio/track.ts` and `git show 930c3a68:src/sounds/<sound>.ts`.
+
+## Game-owned keyboard
+
+At `5fef48ea`, `Game` was the only caller of `KeyReader.takeLast` and `KeyReader.attackHeld`. Their logic now lives in `Game.pollKey` and `Game.readFire`. The timer still runs before the queue drains, and each hotkey still takes effect before the loop checks for a stop.
+
+The page and the test host constructed `BrowserKeyboard` for `GameEnvironment.keyboard`. The page forwarded key presses, releases and focus loss, and replays supplied the same events. Each game now constructs that keyboard in `src/game/keyboard.ts`. Only the test adapters `useMode` and `holdButtons` supplied `NO_KEYS` for a missing keyboard. A new keyboard starts empty, so neither adapter needs that fallback. The demo still supplies its own held buttons. These changes move input handling and leave every gameplay routine in place.
+
+The earlier code is in `5fef48ea:src/game/key-reader.ts`, `5fef48ea:src/keyboard/` and `5fef48ea:src/testing/no-keys.ts`.

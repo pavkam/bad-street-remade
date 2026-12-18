@@ -1,11 +1,10 @@
 /*
  * What a test or a tool puts in the place of a game's host (`testHost`, test-host.ts): a clock it moves, a
- * speaker that writes down what it is asked, a keyboard it types on, a presenter that counts or keeps the
- * pictures, and the observer of the loop's boundaries. Nothing in the shipped page imports this folder.
+ * speaker that writes down what it is asked, a presenter that counts or keeps the pictures, and the observer
+ * of the loop's boundaries. Nothing in the shipped page imports this folder.
  */
 import type { Game } from '../game/game.js';
 import type { GameBoundary, GameEnvironment, GameOptions } from '../game/index.js';
-import type { KeySource } from '../keyboard/index.js';
 import type { Picture } from '../rendering/index.js';
 import type { RecordingPresenter } from './recording-presenter.js';
 import type { RecordingSpeaker } from './recording-speaker.js';
@@ -38,7 +37,5 @@ export interface TestHost {
   readonly environment: GameEnvironment;
   readonly clock: ScriptedClock;
   readonly speaker: RecordingSpeaker;
-  /** Where the test presses and releases the game's keys. */
-  readonly keyboard: KeySource;
   readonly presenter: RecordingPresenter;
 }

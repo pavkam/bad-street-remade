@@ -4,7 +4,6 @@ import { recordedIdentity } from '../adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { Game } from '../../dist/game/game.js';
-import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { PlayerUnit } from '../../dist/units/player/player.js';
 import { loadRuntimeArtwork } from '../adapters/artwork.mjs';
 
@@ -51,7 +50,6 @@ export async function playDemo(cause) {
           return ++tick;
         },
       },
-      keyboard: new BrowserKeyboard(),
       speaker: {
         playTone(hz) {
           record(sound, 'tone', hz);

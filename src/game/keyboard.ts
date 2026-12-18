@@ -1,4 +1,5 @@
-import type { Button, Keyboard, KeySource } from './index.js';
+import type { Button } from '../session/index.js';
+import { MUSIC_KEY, SOUND_KEY } from './keys.js';
 
 /** The keys that are buttons, by their place on the keyboard (`KeyboardEvent.code`). */
 const BUTTON_KEYS: Readonly<Partial<Record<string, Button>>> = {
@@ -13,8 +14,8 @@ const BUTTON_KEYS: Readonly<Partial<Record<string, Button>>> = {
 /** The keys without a character that the game takes; every key that types one is the game's too. */
 const NAMED_KEYS: ReadonlySet<string> = new Set([
   ...Object.keys(BUTTON_KEYS),
-  'F1',
-  'F2',
+  SOUND_KEY,
+  MUSIC_KEY,
   'Backspace',
   'Escape',
   'Tab',
@@ -26,14 +27,15 @@ const NAMED_CHARACTERS: Readonly<Partial<Record<string, string>>> = {
   Backspace: '\b',
 };
 
-/** The keyboard of a browser: the page passes it the keys, and the game reads them when it looks. */
-export class BrowserKeyboard implements Keyboard, KeySource {
+/** Each game keeps its held buttons and pending presses between updates. */
+export class Keyboard {
   /** The keys down now that the game took, by their place. */
   private readonly keysDown = new Set<string>();
   private readonly buttons = new Set<Button>();
   /** The keys pressed that the game has not taken yet, oldest first. */
   private readonly pressed: string[] = [];
 
+  /** Accept a physical key and the character it types. The page handles unclaimed keys. */
   press(code: string, key = code): boolean {
     if (!isGameKey(code, key)) {
       return false;
@@ -66,11 +68,13 @@ export class BrowserKeyboard implements Keyboard, KeySource {
     return true;
   }
 
+  /** Losing focus releases the buttons but leaves previously typed keys queued. */
   releaseAll(): void {
     this.keysDown.clear();
     this.buttons.clear();
   }
 
+  /** A snapshot that later presses and releases cannot change. */
   heldButtons(): ReadonlySet<Button> {
     return new Set(this.buttons);
   }

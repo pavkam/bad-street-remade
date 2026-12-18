@@ -58,23 +58,29 @@ test('player switching exchanges complete records and copies the incoming progre
   assert.equal(world.session.isDemo, true);
 });
 
-test('a game without a host requires a keyboard only when reading player input', () => {
-  const game = new Game();
+test('each game owns its held buttons and pending key presses', () => {
+  const { environment } = testHost();
+  const first = new Game({}, environment);
+  const second = new Game({}, environment);
 
-  assert.throws(() => game.readFire(), /requires a keyboard/);
-  useMode(game, 1);
-  assert.equal(game.readFire(), false);
+  first.keyboard.press('Enter');
+  assert.equal(first.readFire(), true);
+  assert.equal(second.readFire(), false);
+  assert.equal(second.pollKey(), undefined);
+  assert.equal(first.pollKey(), '\r');
+  assert.equal(new Game().readFire(), false);
 });
 
 test('a poll gives the last press, works every hotkey and leaves the held buttons alone', () => {
-  const { environment, keyboard, speaker } = testHost();
+  const { environment, speaker } = testHost();
   const game = new Game({}, environment);
+  const { keyboard } = game;
   const poll = () => game.pollKey();
 
   keyboard.press('Enter', '\r');
   keyboard.press('Numpad5', '5');
   keyboard.release('Enter');
-  assert.equal(maskOf(game.keyboard.heldButtons()), 0);
+  assert.equal(maskOf(keyboard.heldButtons()), 0);
   assert.equal(poll(), '5');
 
   for (let count = 0; count < 15; count++) {
@@ -84,7 +90,10 @@ test('a poll gives the last press, works every hotkey and leaves the held button
   keyboard.press('F2');
   keyboard.press('ArrowLeft');
   assert.equal(pendingKeys(keyboard), 17);
-  assert.equal(maskOf(game.keyboard.heldButtons()), 4);
+  assert.equal(game.audio.soundEnabled, true);
+  assert.equal(game.audio.musicEnabled, true);
+  assert.equal(speaker.requests.length, 0);
+  assert.equal(maskOf(keyboard.heldButtons()), 4);
   assert.equal(poll(), 'ArrowLeft');
   assert.deepEqual(
     speaker.requests.map(({ kind }) => kind),

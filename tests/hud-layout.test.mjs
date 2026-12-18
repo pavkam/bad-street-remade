@@ -3,7 +3,6 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Game } from '../dist/game/game.js';
-import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { setScore, useMode } from './adapters/session-probe.mjs';
 import { replayClock } from './replays/clock.mjs';
 import { STAND_IN_DISPLAY, standInNumbers } from './adapters/stand-in-artwork.mjs';
@@ -19,7 +18,6 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   const game = new Game(STAND_IN_DISPLAY, {
     clock,
     randomInteger: () => 0,
-    keyboard: new BrowserKeyboard(),
     speaker: { playTone() {}, playNoise() {}, silence() {} },
     async waitMilliseconds() {},
     async yieldInput() {

@@ -1,7 +1,9 @@
-import type { Button } from '../keyboard/index.js';
 import type { Player, PlayerName } from './player.js';
 
 export type { Player, PlayerName, Stage } from './player.js';
+
+/** The buttons a person or the demo player can hold. */
+export type Button = 'up' | 'down' | 'left' | 'right' | 'attack';
 
 /** The numbers a session is played by. */
 export interface SessionRules {

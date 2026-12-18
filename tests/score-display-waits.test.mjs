@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { Game } from '../dist/game/game.js';
-import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { scoreOf, setScore, useMode } from './adapters/session-probe.mjs';
 import artwork from '../dist/page/compiled-artwork.js';
 
@@ -39,7 +38,6 @@ async function observe(scenario) {
     {
       randomInteger: () => 0,
       clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
-      keyboard: new BrowserKeyboard(),
       speaker: {
         playTone: (hz) => notes('tone', hz),
         playNoise: ({ milliseconds }) => notes('noise', milliseconds),
