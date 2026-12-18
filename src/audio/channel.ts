@@ -1,4 +1,6 @@
+import { ok } from '../utils.js';
 import type { Instruction, Part } from './index.js';
+import { validateInstruction } from './instruction.js';
 import { atOctave, PITCH_RANGE, tuned, wrap } from './pitch.js';
 import { type Vibrato, vibrato } from './vibrato.js';
 
@@ -28,10 +30,29 @@ export interface Channel {
   modulate(instruction: Instruction): void;
 }
 
+function isIterable(value: unknown): boolean {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    Symbol.iterator in value &&
+    typeof value[Symbol.iterator] === 'function'
+  );
+}
+
 /** Start a fresh performance of a part. The first call to `step()` plays its first instruction. */
 export function channel(part: Part): Channel {
+  if (typeof part !== 'function') {
+    throw new TypeError('A channel needs a part function');
+  }
+
+  const instructions = part();
+
+  if (!isIterable(instructions)) {
+    throw new TypeError('A part must return an iterable of instructions');
+  }
+
   let distance = 0;
-  const performance = perform(part());
+  const performance = perform(instructions);
   let playing = true;
   const state: Channel = {
     heard: { pitch: 0, struck: false },
@@ -58,12 +79,18 @@ export function channel(part: Part): Channel {
         return;
       }
 
+      ok(
+        state.pitch >= 0 && state.pitch < PITCH_RANGE,
+        'A channel must publish a pitch within the synthesizer range',
+      );
       state.heard.pitch = state.pitch;
       state.heard.struck = state.struck;
     },
 
     /** Moves the pitch one step, as the instruction has it. */
-    modulate({ slide, vibrato, glide, steps }: Instruction): void {
+    modulate(instruction: Instruction): void {
+      validateInstruction(instruction);
+      const { slide, vibrato, glide, steps } = instruction;
       const elapsed = steps - state.stepsLeft;
 
       if (glide && elapsed < glide.steps) {
@@ -79,7 +106,7 @@ export function channel(part: Part): Channel {
         state.pitch = state.note;
       }
 
-      if (!vibrato) {
+      if (vibrato === undefined) {
         return;
       }
 
@@ -100,6 +127,7 @@ export function channel(part: Part): Channel {
   /** Plays the instructions of a part: one `yield` a step. */
   function* perform(instructions: Iterable<Instruction>): Generator<undefined, void> {
     for (const instruction of instructions) {
+      validateInstruction(instruction);
       begin(instruction);
 
       for (state.stepsLeft = instruction.steps; state.stepsLeft > 0; state.stepsLeft--) {
@@ -107,6 +135,10 @@ export function channel(part: Part): Channel {
           state.struck = false;
         }
 
+        ok(
+          state.stepsLeft <= instruction.steps,
+          'The countdown cannot exceed the instruction duration',
+        );
         state.modulate(instruction);
         yield;
       }
@@ -132,6 +164,7 @@ export function channel(part: Part): Channel {
 
     if (glide) {
       distance = state.note - from + glide.wraps * PITCH_RANGE;
+      ok(Number.isSafeInteger(distance), 'A glide must cover a whole number of pitch units');
     } else if (!state.tied) {
       state.pitch = state.note;
     }

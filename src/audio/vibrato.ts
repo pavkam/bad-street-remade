@@ -1,7 +1,30 @@
-import type { Instruction } from './index.js';
-import { COARSE, wrap } from './pitch.js';
+import { ok } from '../utils.js';
+import type { Instruction, VibratoOptions } from './index.js';
+import { COARSE, PITCH_RANGE, wrap } from './pitch.js';
+import { validateInteger, validateObject } from './validation.js';
 
 type Settings = NonNullable<Instruction['vibrato']>;
+
+/** Validate the wave settings shared by written notes and playing channels. */
+export function validateVibrato(
+  settings: Pick<VibratoOptions, 'depth' | 'stepped' | 'begins'>,
+): void {
+  validateObject(settings, 'Vibrato');
+  validateInteger(settings.depth, 'Vibrato depth', 0, PITCH_RANGE - 1);
+
+  if (settings.stepped !== undefined && typeof settings.stepped !== 'boolean') {
+    throw new TypeError('Stepped vibrato must be a boolean');
+  }
+
+  if (settings.begins !== undefined && !['rising', 'falling'].includes(settings.begins)) {
+    throw new RangeError('Vibrato must begin rising or falling');
+  }
+}
+
+function validateSettings(settings: Settings): void {
+  validateVibrato(settings);
+  validateInteger(settings.halfCycleSteps, 'Vibrato half cycle', 1);
+}
 
 /** The pitch and phase of one channel's vibrato across successive instructions. */
 export interface Vibrato {
@@ -34,6 +57,8 @@ export function vibrato(): Vibrato {
     },
 
     follow(nextPitch: number, settings: Settings): void {
+      validateInteger(nextPitch, 'Gliding pitch', 0, PITCH_RANGE - 1);
+      validateSettings(settings);
       pitch = nextPitch;
 
       if (lastNote === undefined) {
@@ -42,13 +67,25 @@ export function vibrato(): Vibrato {
     },
 
     swingAround(note: number, settings: Settings): void {
+      validateInteger(note, 'Vibrato pitch', 0, PITCH_RANGE - 1);
+      validateSettings(settings);
+
       if (lastNote === undefined || (note - lastNote) % COARSE !== 0) {
         pitch = note;
         start(note, settings);
       }
     },
 
-    step({ depth, halfCycleSteps, stepped = false }: Settings): boolean {
+    step(settings: Settings): boolean {
+      validateSettings(settings);
+
+      if (lastNote === undefined) {
+        throw new Error('Set a pitch before advancing vibrato');
+      }
+
+      const { depth, halfCycleSteps, stepped = false } = settings;
+
+      ok(stepsLeft >= 0, 'Vibrato cannot start a step with a negative countdown');
       stepsLeft--;
 
       if (stepsLeft < 0) {

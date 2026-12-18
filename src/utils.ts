@@ -1,3 +1,13 @@
+/** Assert an internal invariant and narrow the checked value for TypeScript. */
+export function ok(condition: unknown, message = 'Assertion failed'): asserts condition {
+  if (!condition) {
+    throw new Error(message);
+  }
+}
+
+/** An alternative name for `ok` when stating an expectation. */
+export { ok as expect };
+
 /** The value a table holds under a name; a name the table lacks is a bug in what registered it. */
 export function requiredNamed<T>(values: Readonly<Record<string, T>>, name: string): T {
   const value = values[name];

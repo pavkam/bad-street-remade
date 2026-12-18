@@ -27,6 +27,9 @@ export async function captureOverlaps(root) {
         playTones([frequency]) {
           hash.update(JSON.stringify([tick, speakerVoice(game.audio), frequency]));
         },
+        playNoise() {
+          throw new Error('The overlapping cues do not request impact noise');
+        },
         silence() {
           hash.update(`s${tick}`);
         },

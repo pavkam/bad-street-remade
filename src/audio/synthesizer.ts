@@ -1,15 +1,67 @@
+import { ok } from '../utils.js';
 import type { Channel } from './channel.js';
 import type { AudioSink, NoiseBurst, SoundSystem, Track } from './index.js';
 import { mixer } from './mixer.js';
 import { HERTZ_PER_UNIT } from './pitch.js';
+import {
+  validateArray,
+  validateInteger,
+  validateNoise,
+  validateNumber,
+  validateObject,
+  validateParts,
+} from './validation.js';
 
 const STEPS_PER_TICK = 2;
+
+function validateTrack(track: Track): void {
+  validateObject(track, 'Track');
+  validateParts(track.parts);
+  validateInteger(track.entersAfterSteps, 'Music entry step');
+  validateInteger(track.pauseSteps, 'Music pause');
+
+  if (typeof track.channels !== 'function') {
+    throw new TypeError('A track must provide channels()');
+  }
+}
+
+function startChannels(track: Track): readonly Channel[] {
+  const channels = track.channels();
+
+  validateArray(channels, 'Playback channels');
+
+  if (channels.length !== track.parts.length) {
+    throw new TypeError('A track must start one channel per part');
+  }
+
+  for (const channel of channels) {
+    validateObject(channel, 'Playback channel');
+
+    if (typeof channel.step !== 'function' || typeof channel.playing !== 'boolean') {
+      throw new TypeError('Invalid playback channel');
+    }
+  }
+
+  return channels;
+}
 
 /**
  * Play tracks through the supplied sink. Each effect starts with fresh channels while music
  * keeps its place. Call `tick()` once per game tick to advance playback.
  */
-export function synthesizer(output: AudioSink): SoundSystem {
+export function synthesizer(
+  output: Pick<AudioSink, 'playTones' | 'playNoise' | 'silence'>,
+): SoundSystem {
+  validateObject(output, 'Audio output');
+
+  if (
+    typeof output.playTones !== 'function' ||
+    typeof output.playNoise !== 'function' ||
+    typeof output.silence !== 'function'
+  ) {
+    throw new TypeError('Audio output must implement playTones, playNoise and silence');
+  }
+
   let theme: Track | undefined;
   let playing: Track | undefined;
   let priority = -Infinity;
@@ -42,18 +94,25 @@ export function synthesizer(output: AudioSink): SoundSystem {
     },
 
     enqueue(track: Track): void {
-      theme = track;
-      audio.pause = track.pauseSteps;
-      audio.music = track.channels();
+      validateTrack(track);
+      const music = startChannels(track);
 
       for (let step = 0; step < track.entersAfterSteps; step++) {
-        for (const channel of audio.music) {
+        for (const channel of music) {
           channel.step();
         }
       }
+
+      theme = track;
+      audio.pause = track.pauseSteps;
+      audio.music = music;
     },
 
     select(track: Track | undefined, rank: number, why?: string): void {
+      ok(
+        Number.isFinite(rank) || rank === -Infinity,
+        'A selection needs a priority or the music sentinel',
+      );
       playing = track;
       priority = rank;
       reason = why;
@@ -65,6 +124,13 @@ export function synthesizer(output: AudioSink): SoundSystem {
     },
 
     play(effect: Track, rank: number, why: string): void {
+      validateTrack(effect);
+      validateNumber(rank, 'Effect priority');
+
+      if (typeof why !== 'string' || !why.trim()) {
+        throw new TypeError('An effect needs a non-empty reason');
+      }
+
       if (rank <= priority) {
         return;
       }
@@ -74,12 +140,15 @@ export function synthesizer(output: AudioSink): SoundSystem {
     },
 
     stop(effect: Track): void {
+      validateTrack(effect);
+
       if (playing === effect) {
         audio.playMusic();
       }
     },
 
     playNoise(noise: NoiseBurst): void {
+      validateNoise(noise);
       audio.output.playNoise(noise);
     },
 
@@ -139,8 +208,10 @@ export function synthesizer(output: AudioSink): SoundSystem {
 
       if (starts) {
         // The first step prepares the effect. The next one sounds its first note.
+        const effects = startChannels(track);
+
         audio.begin(track);
-        audio.effects = track.channels();
+        audio.effects = effects;
         audio.mixer = mixer();
         audio.audible = audio.effects;
 
@@ -160,6 +231,9 @@ export function synthesizer(output: AudioSink): SoundSystem {
     },
 
     stepMusic(track: Track, starts: boolean): void {
+      ok(track === theme, 'Only the queued theme can advance the music');
+      ok(audio.pause >= 0, 'The music pause cannot be negative');
+
       if (starts && audio.pause > 0) {
         audio.pause--;
 
@@ -186,6 +260,8 @@ export function synthesizer(output: AudioSink): SoundSystem {
       }
 
       const pitches = audio.mixer.next(audio.audible);
+
+      ok(pitches.length === audio.audible.length, 'The mixer must preserve every channel slot');
 
       if (pitches.some((pitch) => pitch > 0)) {
         audio.output.playTones(pitches.map((pitch) => pitch * HERTZ_PER_UNIT));
