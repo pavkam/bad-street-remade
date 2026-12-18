@@ -2,7 +2,6 @@ import type { UnitContext } from './index.js';
 import type { Hit } from './hit.js';
 import { HoldState } from './hold.js';
 import { reaches } from './reach.js';
-import { broadcast, strike } from '../combat/index.js';
 import { requiredNamed } from '../utils.js';
 import { isSize, type RoomRequest, UnitSize } from './unit-size.js';
 import { toFractions, wrapPage, wrapStep } from './world.js';
@@ -206,19 +205,24 @@ export abstract class Unit extends UnitEngine {
     return reaches(this.state.seen, target.state.seen, hit);
   }
 
-  /** Strikes with a hit of its own; whether it landed. */
+  /** Strike the first eligible target in reach. Let it react before changing partners. */
   strike(hit: Hit): boolean {
-    const target = strike(this, hit, this.game.units.inUse());
+    for (const target of this.game.units.inUse()) {
+      if (target === this || !this.canStrike(target) || !target.acceptsHit(hit)) {
+        continue;
+      }
 
-    if (!target) {
-      return false;
+      if (this.reaches(target, hit)) {
+        target.receiveHit(this, hit);
+        this.becomePartnerOf(target.state);
+        this.state.holdState = HoldState.Selected;
+        this.state.target = target.state;
+
+        return true;
+      }
     }
 
-    this.becomePartnerOf(target.state);
-    this.state.holdState = HoldState.Selected;
-    this.state.target = target.state;
-
-    return true;
+    return false;
   }
 
   /** Choose a reaction before the new hit and partner replace the previous ones. */
@@ -249,7 +253,12 @@ export abstract class Unit extends UnitEngine {
 
   /** Tells every other unit in the street something. */
   broadcast(signal: UnitSignal): void {
-    broadcast(this, signal, this.game.units.inUse());
+    for (const listener of this.game.units.inUse()) {
+      if (listener !== this && listener.hearsSignals) {
+        listener.receiveSignal(this, signal);
+      }
+    }
+
     this.state.holdState = HoldState.Active;
   }
 
