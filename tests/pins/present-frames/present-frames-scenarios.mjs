@@ -34,23 +34,27 @@ export async function capture(script) {
       throw stop;
     },
   };
-  const game = createGame(STAND_IN_DISPLAY, {
+  const game = createGame({
+    ...STAND_IN_DISPLAY,
     randomInteger: seededDraws(),
-    clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
-    speaker: { playTones() {}, playNoise() {}, silence() {} },
-    async waitMilliseconds() {},
-    async yieldInput() {
-      assert.fail('unexpected input stall');
+    clock: {
+      async waitMilliseconds(ms) {
+        assert.ok(ms > 0, 'unexpected input wait');
+      },
+      readTick: () => tick,
+      waitForNextTick: async () => ++tick,
     },
-    render(picture) {
-      assert.ok(hashes.length < PRESENT_BUDGET, 'presentation budget exhausted');
-      hashes.push(
-        createHash('sha256')
-          .update(`${picture.width}x${picture.height}`)
-          .update(standInNumbers(picture.pixels))
-          .digest('hex')
-          .slice(0, 16),
-      );
+    renderer: {
+      render(picture) {
+        assert.ok(hashes.length < PRESENT_BUDGET, 'presentation budget exhausted');
+        hashes.push(
+          createHash('sha256')
+            .update(`${picture.width}x${picture.height}`)
+            .update(standInNumbers(picture.pixels))
+            .digest('hex')
+            .slice(0, 16),
+        );
+      },
     },
     onBoundary(name, current) {
       if (name === 'menu.ready') {

@@ -11,14 +11,6 @@ export class RecordingSpeaker implements AudioSink {
     private readonly onNoise?: (milliseconds: number) => void,
   ) {}
 
-  activate(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  close(): Promise<void> {
-    return Promise.resolve();
-  }
-
   playTones(frequenciesHz: readonly number[]): void {
     this.requests.push({
       tick: this.clock.readTick(),

@@ -33,71 +33,67 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
   let bootFrames = 0;
   const prefilled = Symbol('playable viewport');
   const label = `level ${level} checkpoint ${checkpoint}`;
-  const game = createGame(
-    { artwork, font },
-    {
-      clock,
-      randomInteger(bound) {
-        const sample = expected.draws[draw++];
+  const game = createGame({
+    artwork,
+    font,
+    clock,
+    randomInteger(bound) {
+      const sample = expected.draws[draw++];
 
-        assert.ok(sample, `${label} after frame ${frame}: unexpected random request ${draw}`);
-        assert.deepEqual([frame, bound], sample.slice(0, 2), `${label} random request ${draw}`);
+      assert.ok(sample, `${label} after frame ${frame}: unexpected random request ${draw}`);
+      assert.deepEqual([frame, bound], sample.slice(0, 2), `${label} random request ${draw}`);
 
-        return sample[2];
-      },
-      speaker: { playTones() {}, playNoise() {}, silence() {} },
-      async waitMilliseconds() {},
-      async yieldInput() {
-        assert.fail(`${label}: unexpected input wait`);
-      },
+      return sample[2];
+    },
+    renderer: {
       render() {
         if (started) {
           recording.display(undefined, clock.readTick());
         }
       },
-      onBoundary(name, current) {
-        const { camera } = current;
-
-        if (name === 'menu.ready') {
-          if (menuSteps-- > 0) {
-            current.keyboard.press('Digit1', '1');
-          } else {
-            current.keyboard.press('Digit3', '3');
-          }
-        }
-
-        if (name === 'stage.setup') {
-          assignPlayerState(current.session.active, entryState({ level, checkpoint }));
-        }
-
-        if (name === 'frame.before' && !started) {
-          assert.ok(++bootFrames < 400, `${label}: no first prefill frame`);
-        }
-
-        if (name === 'frame.before' && !started && camera.stepUnits === 8) {
-          played.origin = camera.worldColumn;
-          played.layout = streetById(current.streets, level).panorama.name;
-
-          if (check) {
-            assert.equal(played.origin, expected.origin, `${label} checkpoint origin`);
-            assert.equal(played.layout, expected.layout, `${label} layout`);
-          }
-
-          assert.equal(current.session.active.streetId, level);
-          assert.equal(current.session.active.checkpoint, checkpoint);
-          started = true;
-        }
-
-        if (name === 'frame.after' && started) {
-          observe();
-
-          if (frame === 40) {
-            throw prefilled;
-          }
-        }
-      },
     },
-  );
+    onBoundary(name, current) {
+      const { camera } = current;
+
+      if (name === 'menu.ready') {
+        if (menuSteps-- > 0) {
+          current.keyboard.press('Digit1', '1');
+        } else {
+          current.keyboard.press('Digit3', '3');
+        }
+      }
+
+      if (name === 'stage.setup') {
+        assignPlayerState(current.session.active, entryState({ level, checkpoint }));
+      }
+
+      if (name === 'frame.before' && !started) {
+        assert.ok(++bootFrames < 400, `${label}: no first prefill frame`);
+      }
+
+      if (name === 'frame.before' && !started && camera.stepUnits === 8) {
+        played.origin = camera.worldColumn;
+        played.layout = streetById(current.streets, level).panorama.name;
+
+        if (check) {
+          assert.equal(played.origin, expected.origin, `${label} checkpoint origin`);
+          assert.equal(played.layout, expected.layout, `${label} layout`);
+        }
+
+        assert.equal(current.session.active.streetId, level);
+        assert.equal(current.session.active.checkpoint, checkpoint);
+        started = true;
+      }
+
+      if (name === 'frame.after' && started) {
+        observe();
+
+        if (frame === 40) {
+          throw prefilled;
+        }
+      }
+    },
+  });
 
   const { camera, stage } = game;
 

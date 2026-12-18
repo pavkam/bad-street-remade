@@ -150,7 +150,6 @@ export function highScores(game: Game): HighScores {
       }
 
       ok(entry === undefined, 'Cannot rank a second score during name entry');
-      const host = game.host;
 
       game.beginScreen();
 
@@ -166,7 +165,7 @@ export function highScores(game: Game): HighScores {
 
       if (rank >= 0) {
         while (game.readFire()) {
-          await host.yieldInput();
+          await game.clock.waitMilliseconds(0);
 
           if (game.isStopped()) {
             return 'to-menu';

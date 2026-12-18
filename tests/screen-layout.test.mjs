@@ -38,7 +38,7 @@ const LINES = {
 const row = ({ x, top, align, text }) => [x, top, align ?? 'left', text];
 
 test('every screen line keeps its place and its text', async () => {
-  const game = createGame(STAND_IN_DISPLAY, testHost().environment);
+  const game = createGame({ ...STAND_IN_DISPLAY, ...testHost() });
 
   await game.highScores.show();
 

@@ -60,9 +60,9 @@ test('player switching exchanges complete records and copies the incoming progre
 });
 
 test('each game owns its held buttons and pending key presses', () => {
-  const { environment } = testHost();
-  const first = createGame({}, environment);
-  const second = createGame({}, environment);
+  const host = testHost();
+  const first = createGame(host);
+  const second = createGame(host);
 
   first.keyboard.press('Enter');
   assert.equal(first.readFire(), true);
@@ -73,8 +73,9 @@ test('each game owns its held buttons and pending key presses', () => {
 });
 
 test('a poll gives the last press, works every hotkey and leaves the held buttons alone', () => {
-  const { environment, speaker } = testHost();
-  const game = createGame({}, environment);
+  const host = testHost();
+  const { speaker } = host;
+  const game = createGame(host);
   const { keyboard } = game;
   const poll = () => game.pollKey();
 
@@ -110,8 +111,9 @@ test('a poll gives the last press, works every hotkey and leaves the held button
 });
 
 test('the timer and key polls share elapsed sound ticks only while sound is running', (t) => {
-  const { environment, clock } = testHost();
-  const game = createGame({}, environment);
+  const host = testHost();
+  const { clock } = host;
+  const game = createGame(host);
   const tick = t.mock.method(game.audio, 'tick');
 
   clock.tick = 20;

@@ -1,5 +1,6 @@
-// The game's host, options and shared keys. Game runs the loop in game.ts.
-import type { AudioSink, SoundSystem } from '../audio/index.js';
+// Game options, timing and shared keys. Game runs the loop in game.ts.
+import type { AudioSink } from '../audio/index.js';
+import type { synthesizer } from '../audio/synthesizer.js';
 import type { Font, Image, Renderer, Surface } from '../rendering/index.js';
 import type { HighScores, Lobby, TextScreen } from '../lobby/index.js';
 import type { Street } from '../streets/street.js';
@@ -54,8 +55,16 @@ export interface GameArtwork {
   panoramas?: ReadonlyMap<string, Image>;
 }
 
-/** What a game is built from: its streets and its families of units, its pictures and its random numbers. */
+/** Content and services for one game. Component tests can omit services they never use. */
 export interface GameOptions {
+  /** Drives frame pacing, sound ticks and short waits. Required to run the loop. */
+  readonly clock?: GameClock;
+  /** Receives the finished frame. Required to show pictures. */
+  readonly renderer?: Renderer;
+  /** Receives the mix. The caller owns activation and shutdown. Omit for silent playback. */
+  readonly speaker?: AudioSink;
+  /** Observe the loop to drive a replay or stop at a particular frame. */
+  readonly onBoundary?: (boundary: GameBoundary, game: Game) => void;
   /** The playable streets; the shipped ten by default. */
   readonly streets?: readonly Street[] | undefined;
   /** The families of units, which bring their kinds and spawns; the shipped ones by default. */
@@ -68,12 +77,14 @@ export interface GameOptions {
   readonly randomInteger?: RandomInteger | undefined;
 }
 
-/** The host's clock, which never goes back: a given number of ticks a second, one a frame. */
+/** Monotonic time in game ticks, one per frame. */
 export interface GameClock {
   /** Current whole tick, including time spent waiting for input. */
   readTick(): number;
   /** Resolve with the first tick observed after `previous`. */
   waitForNextTick(previous: number): Promise<number>;
+  /** Wait for a noise burst, or pass zero to let pending input events run. */
+  waitMilliseconds(milliseconds: number): Promise<void>;
 }
 
 /**
@@ -91,35 +102,17 @@ export type GameBoundary =
   | 'stage.frame.after'
   | 'high-score.key';
 
-/**
- * What the host gives a game to run on: its clock, its speaker, where the picture is shown and
- * how it waits. The page's is `BrowserGame` (src/page/browser-game.ts); a test's is scripted
- * (src/testing/test-host.ts).
- */
-export interface GameEnvironment extends Omit<GameOptions, 'artwork' | 'font'>, Renderer {
-  clock: GameClock;
-  speaker: AudioSink;
-  /** Give the host a chance to deliver input while the game waits for a key release. */
-  yieldInput(): Promise<void>;
-  /** Hold the screen shake for the duration of its noise burst. */
-  waitMilliseconds(milliseconds: number): Promise<void>;
-  /** Called at each point of the game's loop named by `GameBoundary`; tests watch and steer the run through it. */
-  onBoundary?(boundary: GameBoundary, game: Game): void;
-}
-
 /** What a step of the game's loop decides: carry on, or leave for the title menu. */
 export type FlowStep = 'continue' | 'to-menu';
 
-/** One game owns its components and runs successive sessions on the same host. */
+/** One game owns its components and runs successive sessions with the same clock. */
 export interface Game {
-  readonly environment: GameEnvironment | undefined;
-  /** The host and pictures are required when running the full loop. */
-  readonly host: GameEnvironment;
+  readonly clock: GameClock;
   readonly assets: GameArtwork;
   readonly streets: readonly Street[];
   readonly randomInteger: RandomInteger;
   readonly keyboard: Keyboard;
-  readonly audio: SoundSystem;
+  readonly audio: Pick<ReturnType<typeof synthesizer>, 'playMusic' | 'play' | 'stop'>;
   readonly playfield: Playfield;
   readonly cast: Cast;
   readonly units: UnitRoster;
@@ -148,7 +141,7 @@ export interface Game {
   startSession(session: Session): void;
   /** Clear the street and reset the camera while keeping the status panel. */
   beginScreen(): void;
-  /** Notify the host observer of a point in the game loop. */
+  /** Notify the observer of a point in the game loop. */
   boundary(boundary: GameBoundary): void;
   /** Start sound at the current clock tick. */
   startSoundTimer(): void;

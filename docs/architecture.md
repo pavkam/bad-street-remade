@@ -22,7 +22,7 @@ src/
   ├── parameters.ts  the numbers a designer tunes
   ├── utils.ts    small generic helpers
   ├── game/       the game loop, sessions, frame pacing and keyboard input
-  │               (index.ts defines the host, options and shared keys)
+  │               (index.ts defines the clock, options and shared keys)
   ├── page/       the page that hosts the game, its clock, bundled artwork and font
   ├── testing/    the host a test gives a game: a scripted clock, a recording speaker and renderer
   ├── session/    one playthrough: its players, turn, lives, score and clock; knows nothing of the game
@@ -39,15 +39,14 @@ src/
 
 The page belongs to `BrowserGame` (`src/page/browser-game.ts`) and `browserRenderer()` (`src/rendering/browser-renderer.ts`). Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a renderer and a speaker).
 
-[`game(options, environment)`](../src/game/game.ts) builds one independent game. The [`Game` and `Keyboard` interfaces](../src/game/index.ts) describe the objects the factories return. Their methods keep their state when passed to a callback. For example, a test can run two sessions side by side without sharing input or a clock.
+[`game(options)`](../src/game/game.ts) builds one independent game. The [`Game` and `Keyboard` interfaces](../src/game/index.ts) describe the objects the factories return. Their methods keep their state when passed to a callback. For example, a test can run two sessions side by side without sharing input or a clock.
 
 ```ts
 import { game } from '../src/game/game.js';
 import { testHost } from '../src/testing/test-host.js';
 
-const { environment } = testHost();
-const first = game({}, environment);
-const second = game({}, testHost().environment);
+const first = game(testHost());
+const second = game(testHost());
 const { newGame, startSession } = first;
 
 startSession(newGame(2, 3));
@@ -56,7 +55,9 @@ second.pollKey(); // undefined
 first.pollKey(); // 'X'
 ```
 
-A component test can call `game()` without a host. To run the full loop, supply artwork and a font in the options and a host with a clock, speaker, renderer and waits. Explicit options override the host's streets, unit families and random source. The [argument checks](../src/game/validation.ts) reject malformed objects with `TypeError` and invalid counts or street ids with `RangeError`. Clock and random source assertions run when those values are used. The clock must never go backwards, and a draw for a bound of five must return a whole number from zero through four.
+A component test can call `game()` with only the options it uses. The browser starts a game with `game({ artwork, font, clock, renderer, speaker })`. The clock supplies frame ticks and millisecond delays. A zero delay lets the browser deliver key releases during name entry. The page activates and closes the speaker. Each game creates its own synthesizer, which runs silently if no speaker is supplied. Units can request or stop an effect. Only the game drives playback ticks. Tests can pass `onBoundary` alongside the other options to observe the loop.
+
+The [argument checks](../src/game/validation.ts) reject malformed objects with `TypeError` and invalid counts or street ids with `RangeError`. Clock and random source assertions run when those values are used. The clock must never go backwards, and a draw for a bound of five must return a whole number from zero through four.
 
 The menu calls `newGame` or `newDemo` to create a fresh session. `startSession` makes it active, resets the purse counters and refreshes the HUD. The stage director and encounters read the current session on demand. The game sends display updates to the HUD, which keeps its state private. A player update changes only the supplied fields. The HUD copies the opponent’s health when it receives the unit. The game sends the new clock reading after the street scrolls in and calculates the time bonus from the session. Units get a [smaller interface](../src/units/index.ts) that lets them check the current street, request player orders and award points.
 
