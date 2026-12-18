@@ -83,7 +83,7 @@ export interface UnitControl {
    * the signal had been taken.
    */
   interruptRequested: boolean;
-  /** The death response has started, or is starting in this update: nothing else may start. */
+  /** The answer to death has started, or is starting in this update: nothing else may start. */
   dying: boolean;
   /** What a resume makes the last selection: the one the last request that set an action aside had; none yet: the default. */
   resumeSelection: ActionSelection | null;

@@ -99,23 +99,23 @@ class Mafioso extends Fighter {
     },
   };
 
-  override impactResponse(impact: Impact): ActionSelection | undefined {
+  override answerToImpact(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Stagger:
         return this.reaction(this.staggerReaction.bind(this), 'impact:Stagger');
       default:
-        return super.impactResponse(impact);
+        return super.answerToImpact(impact);
     }
   }
 
-  override signalResponse(signal: UnitSignal): ActionSelection | undefined {
+  override answerToSignal(signal: UnitSignal): ActionSelection | undefined {
     switch (signal) {
       case UnitSignal.Jump:
         return this.select(this.briefInterruption.bind(this), 'signal:Jump', {
           facingOnRefresh: Facing.Right,
         });
       default:
-        return super.signalResponse(signal);
+        return super.answerToSignal(signal);
     }
   }
 

@@ -76,23 +76,23 @@ export abstract class Unit extends UnitEngine {
     return this.select(play, `spawn:${mode}`, policy);
   }
 
-  /** What a blow of this kind does to the unit; none (the default) when it does not react to it. */
-  impactResponse(_impact: Impact): ActionSelection | undefined {
+  /** The action that answers a blow of this kind; none (the default) when the unit does not react to it. */
+  answerToImpact(_impact: Impact): ActionSelection | undefined {
     return undefined;
   }
 
-  /** What a signal does to the unit; none (the default) when it does not react to it. */
-  signalResponse(_signal: UnitSignal): ActionSelection | undefined {
+  /** The action that answers a signal; none (the default) when the unit does not react to it. */
+  answerToSignal(_signal: UnitSignal): ActionSelection | undefined {
     return undefined;
   }
 
   /** The action a unit takes when its stamina is gone: what `whenDead` says. */
-  deathResponse(): ActionSelection {
+  answerToDeath(): ActionSelection {
     return this.select(() => this.whenDead(), 'death');
   }
 
   /** The action a unit takes when the stage's timer runs out on it: what `whenTimedOut` says, facing left. */
-  timeoutResponse(): ActionSelection {
+  answerToTimeout(): ActionSelection {
     return this.select(() => this.whenTimedOut(), 'timeout', { facingOnRefresh: Facing.Left });
   }
 

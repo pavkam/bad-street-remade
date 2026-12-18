@@ -48,7 +48,7 @@ function requestLifecycleAction(unit: Unit): void {
     // the next action, and is asked for again each update until the action ends and starts it.
     const immediate = unit.state.actionMode < Interruption.ByNothing;
 
-    unit.control.next = { selection: unit.deathResponse(), startsNow: immediate };
+    unit.control.next = { selection: unit.answerToDeath(), startsNow: immediate };
     unit.control.dying = immediate;
 
     if (immediate) {
@@ -64,7 +64,7 @@ function requestLifecycleAction(unit: Unit): void {
     sameIdentity(unit.control.lastSelection?.identity, unit.defaultSelection.identity) &&
     unit.state.actionMode === Interruption.ByAnything;
 
-  unit.control.next = { selection: unit.timeoutResponse(), startsNow: immediate };
+  unit.control.next = { selection: unit.answerToTimeout(), startsNow: immediate };
 }
 
 function selectFacing(unit: Unit, selection: ActionSelection): void {
@@ -111,7 +111,7 @@ export function beginAction(
   selectFacing(unit, selection);
 
   if (!startSelection(unit, selection)) {
-    return beginAction(unit, unit.deathResponse(), services);
+    return beginAction(unit, unit.answerToDeath(), services);
   }
 
   return unit.advance(services);
@@ -131,7 +131,7 @@ export function refreshAction(unit: Unit, services: UnitServices): UnitUpdate {
   selectFacing(unit, selection);
 
   if (!startSelection(unit, selection)) {
-    return beginAction(unit, unit.deathResponse(), services);
+    return beginAction(unit, unit.answerToDeath(), services);
   }
 
   return unit.advance(services);

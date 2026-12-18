@@ -66,12 +66,12 @@ class Motorcyclist extends Enemy {
     [SpawnBehavior.Default]: () => this.beginFixedRecovery(),
   };
 
-  override impactResponse(impact: Impact): ActionSelection | undefined {
+  override answerToImpact(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Light:
         return this.select(this.impact.bind(this), 'impact:Light');
       default:
-        return super.impactResponse(impact);
+        return super.answerToImpact(impact);
     }
   }
 

@@ -57,12 +57,12 @@ class BasketBaller extends Fighter {
     [SpawnBehavior.Default]: () => this.patrol(),
   };
 
-  override signalResponse(signal: UnitSignal): ActionSelection | undefined {
+  override answerToSignal(signal: UnitSignal): ActionSelection | undefined {
     switch (signal) {
       case UnitSignal.ThrowRelease:
         return this.select(this.retreat.bind(this), 'signal:ThrowRelease');
       default:
-        return super.signalResponse(signal);
+        return super.answerToSignal(signal);
     }
   }
 

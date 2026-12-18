@@ -80,14 +80,14 @@ class Scalper extends Enemy {
     [SpawnBehavior.Patrol]: () => this.patrol(),
   };
 
-  override impactResponse(impact: Impact): ActionSelection | undefined {
+  override answerToImpact(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Knockdown:
         return this.select(this.patrol.bind(this), 'impact:Knockdown', {
           facingOnRefresh: Facing.Left,
         });
       default:
-        return super.impactResponse(impact);
+        return super.answerToImpact(impact);
     }
   }
 
