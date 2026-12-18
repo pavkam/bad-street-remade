@@ -2,14 +2,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createComposer } from '../../dist/audio/composer.js';
 import { soundsOf } from '../adapters/audio-cue.mjs';
+import { INNER_VOICES } from './inner-voices.mjs';
 import {
+  nameOfSound,
   RECORDED_CUES,
   recordedPriorities,
   selectorOfCue,
 } from '../adapters/recorded/cue-numbers.mjs';
 import { removedMoves } from '../adapters/recorded/legacy-names.mjs';
 
-// catalog.json lists, for each cue, the phrases its three tracks play, and for each phrase its length and its
+// catalog.json lists, for each cue, the phrases the original's three tracks play, and for each phrase its length and its
 // instruments. The game's sounds are scripts of notes, so here each one is played through beside its
 // tracks: it must be at the end of a phrase where the catalog is, and be played as its instruments have it.
 
@@ -135,13 +137,23 @@ function asWritten(sounds, { octaves }) {
     : { ...sounds, octave: sounds.octave - octaves };
 }
 
+/**
+ * The three voices the catalog numbers: the game's first, the inner voice the game dropped (inner-voices.mjs)
+ * and the game's second.
+ */
+function recordedVoices(sound) {
+  const [first, second] = sound.voices;
+
+  return [first, INNER_VOICES[nameOfSound(sound)], second];
+}
+
 /** The beats of every phrase of the catalog, taken from the game's sounds played beside its tracks. */
 export async function playedPhrases(root) {
   const soundFor = await soundsOf(root);
   const played = [];
 
   for (const { cue, tracks } of RECORDED_CATALOG.cues) {
-    const { voices } = soundFor(cue);
+    const voices = recordedVoices(soundFor(cue));
 
     for (const { voice, commands } of tracks) {
       const { phrases, ends } = phrasesOf(commands);

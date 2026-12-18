@@ -24,7 +24,7 @@ export function withRecordedSound(game) {
 
 /** The voices that began before they were given a vibrato, or the lack of one: they kept the one left to them. */
 const KEPT_VIBRATO = new Map([
-  [knockdown, [0, 1]],
+  [knockdown, [0]],
   [recovery, [0]],
   [grannyProjectile, [0]],
 ]);

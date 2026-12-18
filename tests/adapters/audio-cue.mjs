@@ -53,9 +53,9 @@ export function startedCue(audio) {
   return audio.restartPending ? undefined : audio.started;
 }
 
-/** The voice the output played last, as the recordings number them: 0 or 2. */
+/** The voice the output played last, as the recordings number them: 0 or 2 (the game's second). */
 export function speakerVoice(audio) {
-  return audio.mixer.thirdHeardLast ? 2 : 0;
+  return audio.mixer.secondHeardLast ? 2 : 0;
 }
 
 /** Plays one step, half a tick, without asking the output for anything. */
@@ -63,9 +63,27 @@ export function advanceStep(audio) {
   audio.step();
 }
 
-/** What each of the three voices offers the output: its pitch and whether its note is still struck. */
+/**
+ * What each voice offers the output: its pitch and whether its note is still struck. The recordings number
+ * three: between the game's two they had an inner voice that no speaker played, and which the game does not have.
+ */
 export function offeredByVoices(audio) {
-  return audio.audible.map(({ heard }) => heard);
+  const [first, second] = audio.audible.map(({ heard }) => heard);
+
+  return [first, { pitch: 0, struck: false }, second];
+}
+
+/** The recordings' number of a track (three of the music, then three of the effects) as the game's channel. */
+export function channelOfTrack(audio, track) {
+  const TRACKS = 3;
+  const INNER = 1;
+  const voice = track % TRACKS;
+
+  if (voice === INNER) {
+    return undefined;
+  }
+
+  return (track < TRACKS ? audio.music : audio.effects)[voice === 0 ? 0 : 1];
 }
 
 /** One refresh of the output, and what it asked for: the voice and its frequency, both null for silence. */

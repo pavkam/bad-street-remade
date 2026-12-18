@@ -9,10 +9,4 @@ export const grannyProjectile = new Track([
     yield composer.G5(6, { tied: true });
     yield composer.G3(48);
   },
-  function* (composer) {
-    composer.slide(12);
-    yield composer.G5(2, { tied: true });
-    yield composer.G6(6, { tied: true });
-    yield composer.G4(48);
-  },
 ]);

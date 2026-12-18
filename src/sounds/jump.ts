@@ -8,11 +8,6 @@ export const jump = new Track([
     yield composer.G3(36);
   },
   function* (composer) {
-    composer.slide(3);
-    yield composer.D5(1, { tied: true });
-    yield composer.G6(36);
-  },
-  function* (composer) {
     yield composer.D1(1, { tied: true });
     yield composer.G2(36);
   },

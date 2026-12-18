@@ -6,8 +6,4 @@ export const extraLife = new Track([
     composer.slide(3);
     yield composer.C5(72);
   },
-  function* (composer) {
-    composer.slide(3);
-    yield composer.G3(72);
-  },
 ]);

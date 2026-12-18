@@ -10,12 +10,6 @@ export const liftStrike = new Track([
   function* (composer) {
     composer.slide(3);
     composer.vibrato({ depth: 254, halfCycleSteps: 4, stepped: true, begins: 'rising' });
-    yield composer.D3(1, { tied: true });
-    yield composer.A2(24);
-  },
-  function* (composer) {
-    composer.slide(3);
-    composer.vibrato({ depth: 254, halfCycleSteps: 4, stepped: true, begins: 'rising' });
     yield composer.F3(1, { tied: true });
     yield composer.CSharp3(24);
   },

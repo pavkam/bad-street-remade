@@ -8,11 +8,6 @@ export const lowHit = new Track([
     yield composer.C2(24);
   },
   function* (composer) {
-    composer.slide(1);
-    composer.vibrato({ depth: 252, halfCycleSteps: 2 });
-    yield composer.C8(24);
-  },
-  function* (composer) {
     yield composer.G4(24);
   },
 ]);

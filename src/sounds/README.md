@@ -25,9 +25,11 @@ A sound says only how it sounds. Which one cuts across which is for who plays it
 
 ## Voices
 
-A track is a list of one to three voices, which play at the same time, like the hands of a pianist. Each is a generator that yields its notes one after the other, as a move yields its frames, so a repeat is a loop and a phrase played twice is a function. A voice that never returns plays until another sound takes over.
+A track is one voice or two, which play at the same time, like the hands of a pianist. Each is a generator that yields its notes one after the other, as a move yields its frames, so a repeat is a loop and a phrase played twice is a function. A voice that never returns plays until another sound takes over.
 
-The output sounds one tone at a time, as the speaker of the original did. **The first and the third voice are heard**, taking turns when both have something new. The second is kept in time (it can make the sound last longer) but is not heard; the original has notes there, and so have the sounds. A voice with nothing to play is `() => []`.
+The output sounds one tone at a time, as the speaker of the original did. **Both voices are heard**, taking turns when both have something new. A voice with nothing to play is `() => []`.
+
+The original wrote a third voice between the two, which its speaker never played. The game does not have it; its notes are kept as evidence in [`tests/audio-cues/inner-voices.mjs`](../../tests/audio-cues/inner-voices.mjs).
 
 ## The composer
 

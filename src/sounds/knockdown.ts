@@ -1,8 +1,5 @@
 import { Track } from '../audio/index.js';
 
-/** How often the second voice repeats its last note. */
-const REPEATS = 9;
-
 /** The player goes down. */
 export const knockdown = new Track([
   function* (composer) {
@@ -17,20 +14,6 @@ export const knockdown = new Track([
     yield composer.C4(24, { tied: true });
     yield composer.C4(8, { tied: true });
     yield composer.C4(8);
-  },
-  function* (composer) {
-    yield composer.hold(2);
-    composer.vibrato({ depth: 48, halfCycleSteps: 3 });
-    yield composer.C5(12);
-    yield composer.hold(4);
-    yield composer.B4(12);
-    yield composer.hold(4);
-    yield composer.ASharp4(12);
-    yield composer.hold(4);
-
-    for (let time = 0; time < REPEATS; time++) {
-      yield composer.A4(4);
-    }
   },
   function* (composer) {
     composer.vibrato({ depth: 48, halfCycleSteps: 3 });
