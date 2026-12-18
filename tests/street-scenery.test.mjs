@@ -1,4 +1,4 @@
-import { STREET_LAYOUTS as directory, originalPictureOf } from './adapters/original-artwork.mjs';
+import { STREET_LAYOUTS as directory, layoutPictureOf } from './adapters/street-layouts.mjs';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -13,12 +13,12 @@ const manifests = new Map(
     ]),
 );
 
-// The street names its picture and says where its restart points lie in percent; the original's
+// The street names its picture and says where its restart points lie in percent; its
 // layout (tests/assets/street-layouts) states the same places in columns. They must agree.
 for (const street of TEN_STREETS) {
   test(`street ${street.id} names a picture and restart points its manifest states in columns`, () => {
-    // Each street shows a picture of its own, as long as the original picture it showed.
-    const manifest = manifests.get(originalPictureOf(street.panorama.name));
+    // Each street shows a picture of its own, as long as its layout picture.
+    const manifest = manifests.get(layoutPictureOf(street.panorama.name));
 
     assert.ok(manifest, `no manifest for ${street.panorama.name}`);
     assert.equal(street.columns, manifest.endColumn);
@@ -40,14 +40,14 @@ for (const street of TEN_STREETS) {
   });
 }
 
-test('every street shows a picture of its own, as long as the original one it showed', () => {
+test('every street shows a picture of its own, as long as its layout picture', () => {
   const names = TEN_STREETS.map(({ panorama }) => panorama.name);
 
   assert.equal(new Set(names).size, 10);
 
   for (const street of TEN_STREETS) {
-    const original = manifests.get(originalPictureOf(street.panorama.name));
+    const layout = manifests.get(layoutPictureOf(street.panorama.name));
 
-    assert.equal(street.panorama.width / 8, original.endColumn, street.panorama.name);
+    assert.equal(street.panorama.width / 8, layout.endColumn, street.panorama.name);
   }
 });

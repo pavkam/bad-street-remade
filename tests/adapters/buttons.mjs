@@ -1,4 +1,4 @@
-// The original kept a set of held buttons as the low five bits of a byte; the game keeps a Set of their names.
+// The records keep a set of held buttons as the low five bits of a byte; the game keeps a Set of their names.
 // The tests and pins speak in the byte (0 to 31): up 1, down 2, left 4, right 8, attack 16.
 
 export const ControlButton = {

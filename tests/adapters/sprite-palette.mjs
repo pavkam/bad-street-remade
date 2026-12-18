@@ -4,10 +4,10 @@
 import { paletteNumbers } from './palette-numbers.mjs';
 
 /** The ink each sprite palette index was drawn in; 3 is a second black that is drawn, 12 and 13 the same red. */
-export const LEGACY_SPRITE_INKS = [0, 6, 5, 0, 2, 4, 9, 12, 11, 14, 13, 15, 10, 8, 7, 1];
+export const SPRITE_INKS = [0, 6, 5, 0, 2, 4, 9, 12, 11, 14, 13, 15, 10, 8, 7, 1];
 
 /** The colour (0xRRGGBB) of each sprite palette index. */
-export const LEGACY_SPRITE_PALETTE = [
+export const SPRITE_PALETTE = [
   0x000000, 0x0000aa, 0x00aa00, 0x000000, 0xaa0000, 0xaa00aa, 0xaa5500, 0xaaaaaa, 0x555555,
   0x5555ff, 0x55ff55, 0x55ffff, 0xff5555, 0xff5555, 0xffff55, 0xffffff,
 ];
@@ -15,10 +15,10 @@ export const LEGACY_SPRITE_PALETTE = [
 const TRANSPARENT = 255;
 
 /** The sprite palette index of each ink that a sprite is drawn in (the first index that has it). */
-const INDEX_OF_INK = new Map(LEGACY_SPRITE_INKS.map((ink, index) => [ink, index]).reverse());
+const INDEX_OF_INK = new Map(SPRITE_INKS.map((ink, index) => [ink, index]).reverse());
 
 /** A picture of the game (its colours, or a file's numbers) as the sprite palette numbered it. */
-export function legacySprite(picture) {
+export function paletteSprite(picture) {
   const numbers =
     picture.pixels instanceof Uint32Array ? paletteNumbers(picture.pixels) : picture.pixels;
 
@@ -33,6 +33,6 @@ export function legacySprite(picture) {
       // Black is index 3 here: index 0 is the transparent one.
       return pixel === 0 ? 3 : INDEX_OF_INK.get(pixel);
     }),
-    palette: LEGACY_SPRITE_PALETTE,
+    palette: SPRITE_PALETTE,
   };
 }

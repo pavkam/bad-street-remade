@@ -5,8 +5,8 @@ import { drawGesture } from '../dist/session/demo-player.js';
 
 const { Up, Down, Left, Right, Attack } = ControlButton;
 
-// The sixteen equally likely draws of the attract demo, in the order the original's table had
-// them (a gesture appears once per unit of its weight); the enemies share this random source.
+// The sixteen equally likely draws of the attract demo, in table order
+// (a gesture appears once per unit of its weight); the enemies share this random source.
 const DRAWS = [
   [Right, 7],
   [Right, 7],
@@ -26,7 +26,7 @@ const DRAWS = [
   [Left | Attack, 1],
 ];
 
-test('the attract demo draws each gesture with its original odds and order', () => {
+test('the attract demo draws each gesture with its table odds and order', () => {
   const asked = [];
 
   DRAWS.forEach(([buttons, polls], index) => {

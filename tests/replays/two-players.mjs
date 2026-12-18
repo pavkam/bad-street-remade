@@ -11,7 +11,7 @@ import { compactRecord, frameRecorder } from './frame-record.mjs';
 import { replayFrames } from './frame-replay.mjs';
 import { twoPlayerRule } from './two-player-cases.mjs';
 
-/** The score's three packed bytes, low first, as the original keeps them. */
+/** The score's three packed bytes, low first, as the records keep them. */
 function scoreBytes(player) {
   const packed = scoreOf(player);
 
@@ -83,7 +83,7 @@ function twoPlayerCase(spec) {
   };
 }
 
-/** Plays a case on the game with the original's random draws; returns its record. */
+/** Plays a case on the game with the tape's random draws; returns its record. */
 export function replayTwoPlayers(spec, random) {
   return replayFrames(twoPlayerCase(spec), random);
 }

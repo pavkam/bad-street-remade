@@ -1,4 +1,4 @@
-import { originalStreetPictures, withDuskNames } from './original-artwork.mjs';
+import { layoutPictures, withDuskNames } from './street-layouts.mjs';
 import { colourOf, HOLE } from '../../dist/rendering/colour.js';
 import { PALETTE } from './palette-numbers.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/artwork/bundled-artwork.js';
@@ -72,7 +72,7 @@ const standIns = (family, pictures, pixelOf) =>
 
 /**
  * The street pictures, made up: each street's opening, and each restart point that looks different
- * as that opening with a made-up patch over the rectangle the original redrew (so these pictures stay
+ * as that opening with a made-up patch over the rectangle its layout redraws (so these pictures stay
  * what the pinned frames were taken with). `PanoramaClass` is the class an older build draws them with;
  * today a street's picture is a picture like any other.
  */
@@ -82,7 +82,7 @@ export function panoramaStandIns(PanoramaClass) {
 
   return withDuskNames(
     new Map(
-      originalStreetPictures().flatMap(({ name, opening, patches }) => {
+      layoutPictures().flatMap(({ name, opening, patches }) => {
         const { width, height, pixels } = standIn(`street/${name}`, opening);
 
         return [
@@ -104,8 +104,8 @@ export function panoramaStandIns(PanoramaClass) {
 }
 
 /**
- * The shipped sprites have twice the original's pixels across and down (artScale 2): a stand-in is
- * made at the original's size, as the pins were taken, and doubled as the shipped pictures were.
+ * The shipped sprites have twice the layout's pixels across and down (artScale 2): a stand-in is
+ * made at the layout size, as the pins were taken, and doubled as the shipped pictures were.
  */
 const halved = ({ width, height }) => ({ width: width / 2, height: height / 2 });
 

@@ -30,7 +30,7 @@ export function spawnName(spawn) {
   return spawn === undefined ? undefined : (SPAWN_NAMES.get(spawn) ?? spawn);
 }
 
-/** The hit that struck a unit: the pins hold it as the original's table did. */
+/** The hit that struck a unit: the pins hold it as a table entry. */
 const isHit = (value) =>
   value !== null && typeof value === 'object' && 'impact' in value && 'contactAhead' in value;
 

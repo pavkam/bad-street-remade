@@ -9,7 +9,7 @@ import { scoreOf, setScore } from './adapters/session-probe.mjs';
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-test('native starting records own their state and retain the original gameplay defaults', () => {
+test('native starting records own their state and retain the shipped gameplay defaults', () => {
   const first = new Game();
   const second = new Game();
 
@@ -25,8 +25,7 @@ test('native starting records own their state and retain the original gameplay d
   assert.equal(scoreOf(second.session.active), 0);
 });
 
-// The archived soundtrack check verified these notes, instruments, durations, repeats and
-// destinations independently against the original content. Canonicalize field order for hashing.
+// Canonicalize field order for hashing.
 test('music retains its note patterns and track commands', async () => {
   const { NOTE_PATTERNS, SOUND_TRACKS } = await originalScoreRecords('.');
 
@@ -60,7 +59,7 @@ test('the artwork folder holds the pictures the build reads and nothing else', (
   ]);
 });
 
-test('browser startup loads derived artwork and has no DOS executable dependency', () => {
+test('browser startup loads derived artwork and has no executable dependency', () => {
   const browser = readFileSync('src/page/browser-game.ts', 'utf8');
   const bundle = readFileSync('dist/browser-bundle.js', 'utf8');
   const build = readFileSync('tools/build/build.mjs', 'utf8');

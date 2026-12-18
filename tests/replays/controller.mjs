@@ -40,7 +40,7 @@ function eventDigest() {
   };
 }
 
-/** The input a tagged scenario replays: its menu keys and its first entry. */
+/** The input a recorded scenario replays: its menu keys and its first entry. */
 export async function tapeInputOf(scenario) {
   const { entryState } = await import('./scenarios.mjs');
   const menuSteps = scenario.checkpoint === 0 && scenario.level <= 3 ? scenario.level - 1 : 0;

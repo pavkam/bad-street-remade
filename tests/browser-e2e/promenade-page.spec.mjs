@@ -6,7 +6,7 @@ import { openGame, readGameState } from './page.mjs';
 // The promenade (examples/promenade), a street written from docs/authoring-streets.md alone, in a
 // page of its own bundled by tools/build/build-page.mjs: from the title menu to its end gate. It has no
 // enemy, so a player who holds the right arrow reaches the gate, the street clears and the next street
-// (the original's second) is entered: the stage number on the panel goes from 1 to 2.
+// (the shipped second) is entered: the stage number on the panel goes from 1 to 2.
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const built = spawnSync(
   process.execPath,
@@ -34,7 +34,7 @@ test(`the promenade is played from the menu to its end gate and hands on`, async
   const stage = async () => (await readGameState(page)).stageNumber;
 
   expect(await stage()).toBe(1);
-  // The clock started from the promenade's minute (the original's first street has 160 seconds).
+  // The clock started from the promenade's minute (the shipped first street has 160 seconds).
   const { secondsRemaining: seconds0 } = await readGameState(page);
 
   expect(seconds0).toBeGreaterThan(0);

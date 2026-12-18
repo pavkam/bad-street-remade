@@ -7,7 +7,7 @@ import { BUNDLED_ARTWORK } from '../dist/artwork/bundled-artwork.js';
 import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mjs';
 import { replayClock } from './replays/clock.mjs';
 
-// The original's countdown (20, 5 or 10 updates) shook the frame once for any request above zero,
+// A shake countdown (20, 5 or 10 updates) shook the frame once for any request above zero,
 // and not at all for the zero a new session starts with. A request is one shake at the next frame.
 function shakesOf(request, frames, soundEnabled = true) {
   const noises = [];

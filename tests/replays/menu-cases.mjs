@@ -2,7 +2,7 @@
 // (after the render with the given number, the named key is pressed and released `hold` renders later; see
 // frame-keys.mjs) and the run ends after the render `end`. A game that starts is played with one life and
 // its player killed at every stage frame, so that it ends and the menu comes back. The cases are played on
-// the original (the dos-verification-v1 tag) and on the game (tests/replays/menu.mjs).
+// the game (tests/replays/menu.mjs).
 // id; end: the last render; schedule: [{ render, key, hold }].
 export const menuCases = [
   {

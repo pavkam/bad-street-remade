@@ -42,7 +42,7 @@ function cardCase(spec) {
   };
 }
 
-/** Plays a case on the game with the original's random draws; returns its record. */
+/** Plays a case on the game with the tape's random draws; returns its record. */
 export function replayStageCards(spec, random) {
   return replayFrames(cardCase(spec), random);
 }

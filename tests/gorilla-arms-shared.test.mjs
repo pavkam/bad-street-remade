@@ -1,4 +1,4 @@
-// One gorilla's signal reaches every flying arm (the original holds one flag): while any gorilla is
+// One gorilla's signal reaches every flying arm (one flag holds it): while any gorilla is
 // throwing, no arm in play ends because its gorilla's action changed.
 import assert from 'node:assert/strict';
 import test from 'node:test';

@@ -1,7 +1,6 @@
 // A life lost while the clear delay runs takes the player to the next street with the restart point
 // they had reached. After street 5 or 10 that is a third restart point on street 6, which has two:
-// the original plays street 6 from its opening with 80 seconds on the clock
-// (the dos-verification-v1 tag).
+// the game plays street 6 from its opening with 80 seconds on the clock.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';

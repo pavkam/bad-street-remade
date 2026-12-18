@@ -46,7 +46,7 @@ test('an action set aside by a request resumes with the requesting selection as 
   assert.equal(actor.control.lastSelection, interrupter);
 });
 
-// RULE (the original kept one value, set at the spawn): a reaction that sets an action aside after a
+// RULE (one value, set at the spawn): a reaction that sets an action aside after a
 // request did leaves that request's selection as what the resume restores. An actor that gets every
 // broadcast but has no response to it still has its next start (death, timeout) taken as the request's.
 test("a reaction setting an action aside after a request did resumes with that request's selection", () => {

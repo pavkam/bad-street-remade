@@ -5,12 +5,11 @@ import { Game } from '../dist/game/game.js';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
 
-// What dos-verification-v1 hands the candidate as the first entry of each tape: its own entryState(),
-// recorded once from the tag (30da342) for all 23 tagged scenarios. The reference run feeds exactly
-// these through assignPlayerState; a name the adapter drops would change the first street silently
+// What each recorded scenario hands the game as the first entry of its tape (23 scenarios). The
+// replays feed exactly these through assignPlayerState; a name the adapter drops would change the first street silently
 // (the street would count as finished and its encounter would open 36 frames early).
-const tagged = JSON.parse(
-  readFileSync(new URL('./fixtures/tag-entry-states.json', import.meta.url), 'utf8'),
+const recordedEntries = JSON.parse(
+  readFileSync(new URL('./fixtures/entry-states.json', import.meta.url), 'utf8'),
 );
 const NAMES = [
   'completionCountdown',
@@ -21,14 +20,14 @@ const NAMES = [
   'variant',
 ];
 
-test('the tag hands over only the names the adapter translates', () => {
-  const handed = new Set(Object.values(tagged).flatMap((entry) => Object.keys(entry)));
+test('the tapes hand over only the names the adapter translates', () => {
+  const handed = new Set(Object.values(recordedEntries).flatMap((entry) => Object.keys(entry)));
 
   assert.deepEqual([...handed].sort(), NAMES);
 });
 
-test('every tagged entry reaches the player in full', () => {
-  for (const [id, entry] of Object.entries(tagged)) {
+test('every recorded entry reaches the player in full', () => {
+  for (const [id, entry] of Object.entries(recordedEntries)) {
     const { session } = new Game({ randomInteger: () => 0 });
     const player = session.active;
 
@@ -57,10 +56,10 @@ test('every tagged entry reaches the player in full', () => {
   }
 });
 
-test("the candidate shares the tag path: its entries for the tagged scenarios are the tag's", () => {
+test('the scenarios build the same entries the fixture records', () => {
   for (const scenario of scenarios) {
-    if (scenario.id in tagged) {
-      assert.deepEqual(entryState(scenario), tagged[scenario.id], scenario.id);
+    if (scenario.id in recordedEntries) {
+      assert.deepEqual(entryState(scenario), recordedEntries[scenario.id], scenario.id);
     }
   }
 });

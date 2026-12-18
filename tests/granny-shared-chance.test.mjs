@@ -1,4 +1,4 @@
-// One chance for all grannies (the original has one field too): the latest to start her patrol sets
+// One chance for all grannies: the latest to start her patrol sets
 // it and every granny rolls against it, so a second granny's patrol changes what the first rolls.
 import assert from 'node:assert/strict';
 import test from 'node:test';

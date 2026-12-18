@@ -1,15 +1,14 @@
 import { frameRecorder, RENDERS_PER_INTERVAL } from './frame-record.mjs';
 
-// What both sides of a name-entry comparison keep of a run, built the same way on the original
-// (the dos-verification-v1 tag) and on the game (tests/replays/name-entry.mjs): the
+// What both sides of a name-entry comparison keep of a run, built by the game
+// (tests/replays/name-entry.mjs): the
 // frame record (tests/replays/frame-record.mjs) of every render, the name entry's own bytes whenever
 // they change, and the table at the end.
 export { RENDERS_PER_INTERVAL };
 
 /**
  * summary of a render: [lives, active player, [name cursor, name byte offset, entry timeout]] as the
- * original's data segment holds them. (Its score cells are not compared: while a score is inserted
- * into the table the original uses them as scratch space, which the game has no use for.)
+ * records hold them. (The score cells are not compared while a score is inserted into the table.)
  */
 export function nameRecorder() {
   const frames = frameRecorder();

@@ -1,4 +1,4 @@
-// What two actors of one kind would read from one another (the original held each value once). The
+// What two actors of one kind read from one another (each value is held once). The
 // motorcyclist rides in from where he last was and against the facing he last saved, and a thrown
 // piece keeps its vertical phase; neither can be alive beside another of its kind, so no second
 // actor changes what the first reads.

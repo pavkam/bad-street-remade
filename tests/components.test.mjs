@@ -23,7 +23,7 @@ test('components own independent entity, audio, camera and high-score records', 
   assert.notEqual(first.highScores.rows[0].name, second.highScores.rows[0].name);
 });
 
-test('player switching exchanges complete records and preserves the original progress-copy quirk', () => {
+test('player switching exchanges complete records and copies the incoming progress to both records', () => {
   const world = new Game();
 
   useMode(world, 2);

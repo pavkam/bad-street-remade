@@ -4,8 +4,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import test from 'node:test';
 
-// A fresh clone runs "npm ci && npm run build && npm test" with no DOS files and no checkout of
-// the dos-verification-v1 tag. Everything the default suite reads must therefore be shipped
+// A fresh clone runs "npm ci && npm run build && npm test" with no game binaries and no evidence
+// checkout. Everything the default suite reads must therefore be shipped
 // authoring input or generated output.
 const SHIPPED_ROOTS = ['assets/', 'src/', 'tests/', 'tools/', 'dist/', 'docs/'];
 // Pure pixel hashing the replays share; it reads no file.
@@ -49,7 +49,7 @@ test('the default suite imports only shipped inputs', () => {
   }
 });
 
-test('nothing the default suite runs asks for the evidence checkout or DOS files', () => {
+test('nothing the default suite runs asks for the evidence checkout or binary game files', () => {
   for (const file of closure.filter((name) => name !== 'tests/shipped-inputs.test.mjs')) {
     const source = readFileSync(file, 'utf8');
 
@@ -64,7 +64,7 @@ test('the reference helpers the suite shares touch no file or process', () => {
   }
 });
 
-test('the repository ships no original DOS binaries', () => {
+test('the repository ships no game binaries', () => {
   const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n');
 
   assert.deepEqual(

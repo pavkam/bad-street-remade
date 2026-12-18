@@ -9,9 +9,9 @@ const reference = JSON.parse(
   readFileSync(new URL('./fixtures/attract-demo.json', import.meta.url)),
 );
 
-// Original 40B3, with 0061 returning draws 0 through 15 in order.
+// The random source returns draws 0 through 15 in order.
 // These runs count the selection poll itself. Consecutive identical moves still draw again.
-test('the attract player holds each original choice for its measured number of input polls', () => {
+test('the attract player holds each choice for its measured number of input polls', () => {
   let draws = 0;
   const game = new Game({
     randomInteger: (limit) => {

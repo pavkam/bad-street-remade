@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
-import { ORIGINAL_ENTRY_NAMES } from './original-entry.mjs';
 
-// What a tape hands the candidate: the reference tools write these keys (the dos-verification-v1 tag)
+/** The names a tape's first entry may carry. */
+const ENTRY_NAMES = [
+  'variant',
+  'progress',
+  'completionCountdown',
+  'difficulty',
+  'stageTens',
+  'stageOnes',
+];
+
+// What a tape hands the candidate: the tapes hold these keys
 // and the controller replays them (tests/replays/controller.mjs). Both sides check the same list, so a
 // key renamed or dropped on one side fails when the tape is loaded, not as a different replay.
 export const TAPE_INPUT_KEYS = [
@@ -31,6 +40,6 @@ export function assertTapeInput(input, { exact }) {
   }
 
   for (const name of Object.keys(input.firstEntry ?? {})) {
-    assert.ok(ORIGINAL_ENTRY_NAMES.includes(name), `${where}: unknown first-entry name ${name}`);
+    assert.ok(ENTRY_NAMES.includes(name), `${where}: unknown first-entry name ${name}`);
   }
 }

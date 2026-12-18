@@ -92,7 +92,7 @@ for (const level of [1, 6]) {
     const hash = createHash('sha256');
     const gates = [];
     const tape = random[scenario.id];
-    const original = tapes[scenario.id].intervals;
+    const recorded = tapes[scenario.id].intervals;
     let draw = 0;
     let interval = 0;
     let previous;
@@ -108,7 +108,7 @@ for (const level of [1, 6]) {
         return value;
       },
       (observed) => {
-        const expected = original[interval++];
+        const expected = recorded[interval++];
 
         assert.deepEqual(
           [observed.frame, observed.tick, observed.ownState, observed.audio],
@@ -128,7 +128,7 @@ for (const level of [1, 6]) {
       },
     );
     assert.equal(draw, tape.length);
-    assert.equal(interval, original.length);
+    assert.equal(interval, recorded.length);
     assert.deepEqual(gates, before[level].gates);
     assert.equal(hash.digest('hex'), before[level].trace);
   });

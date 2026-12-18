@@ -5,7 +5,7 @@ import { baselineOf, compared, drawsOf } from './replays/frame-record.mjs';
 import { twoPlayerCases } from './replays/two-player-cases.mjs';
 import { replayTwoPlayers } from './replays/two-players.mjs';
 
-// The baseline of each case (tools/baseline/write-baseline.mjs; first the original's recording) holds, from
+// The baseline of each case (tools/baseline/write-baseline.mjs) holds, from
 // the first render of the game, digests of 32 renders and the screens that stay (cards, game over):
 // first render, how many, picture and cells (lives of both players, player to move, both scores, both
 // stage digits). The game plays the same keys with the same draws and must produce the same record.
@@ -15,9 +15,9 @@ const fixture = JSON.parse(
 
 for (const spec of twoPlayerCases) {
   test(`two players ${spec.id} keeps its baseline`, async () => {
-    const original = fixture[spec.id];
-    const played = await replayTwoPlayers(spec, drawsOf(original.random));
+    const recorded = fixture[spec.id];
+    const played = await replayTwoPlayers(spec, drawsOf(recorded.random));
 
-    assert.deepEqual(compared(played), baselineOf(original));
+    assert.deepEqual(compared(played), baselineOf(recorded));
   });
 }

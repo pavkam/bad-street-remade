@@ -7,7 +7,7 @@ import { replayFrames } from './frame-replay.mjs';
 const FIRST_SEED_FRAME = 5;
 const NAME_BYTES = 6;
 
-/** The table as the original keeps it: per row the score, high byte first, and the name tiles. */
+/** The table as the records keep it: per row the score, high byte first, and the name tiles. */
 function tableOf({ highScores }) {
   return rowsWithSpare(highScores).flatMap((entry) => {
     const score = entryScoreOf(entry);
@@ -51,7 +51,7 @@ function gameOverCase(spec) {
   };
 }
 
-/** Plays a case on the game with the original's random draws; returns its record. */
+/** Plays a case on the game with the tape's random draws; returns its record. */
 export function replayGameOver(spec, random) {
   return replayFrames(gameOverCase(spec), random);
 }

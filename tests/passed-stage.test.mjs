@@ -3,13 +3,13 @@ import test from 'node:test';
 import { Game } from '../dist/game/game.js';
 import { progressOf, startGame } from './adapters/session-probe.mjs';
 
-// The original kept "a stage was passed" in both players' records and a hand-over copied the incoming
+// The adapter keeps "a stage was passed" in both players' records and a hand-over copied the incoming
 // record's value to both. The game keeps the value on the player whose turn it is. The adapter in
 // tests/adapters/session-probe.mjs plays the two records; for every game a player can reach (no test
 // sets the incoming record), the active player's value is the active record's after every step.
 const STEPS = ['advance', 'hand over', 'advance', 'advance', 'hand over', 'hand over', 'advance'];
 
-test('the active player earns the time bonus exactly when the active record of the two the original kept', () => {
+test('the active player earns the time bonus exactly when the active record of the two the adapter keeps', () => {
   for (const count of [1, 2]) {
     for (let mask = 0; mask < 2 ** STEPS.length; mask++) {
       const game = new Game({ randomInteger: () => 0 });

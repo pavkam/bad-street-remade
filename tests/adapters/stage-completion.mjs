@@ -1,6 +1,6 @@
-// The stage completion as the original recorded it: one byte whose high bit meant "the street is not
+// The stage completion as the tapes record it: one byte whose high bit meant "the street is not
 // finished" (250 while played, 25 down to 0 while the clear delay counts, 255 once it ran out; 0 and up
-// once the street is left won, and 0 before a game's first street, which the original started by
+// once the street is left won, and 0 before a game's first street, which a recorded game starts by
 // advancing from the street before it). The engine names these states; recorded games, pins and tapes
 // keep the byte, so they go through these functions.
 const HELD_BYTE = 250;
@@ -34,7 +34,7 @@ export function byteOfCompletion(player) {
 
 /**
  * Set the active player's completion from a recorded byte and follow what leaving the stage does to it.
- * Leaving a held street added one to the original's byte, a number the game never reads; the engine does
+ * Leaving a held street added one to the recorded byte, a number the game never reads; the engine does
  * not keep it, so the tracker counts the departures (each player's `leaveStage` calls) and adds them to the start byte.
  * `byte()` reads the player who is active now: a lost life hands the turn over, and the other player's
  * record is read as it stands.
@@ -42,9 +42,9 @@ export function byteOfCompletion(player) {
 export function trackCompletion(session, startByte) {
   const player = session.active;
   let departures = 0;
-  // The byte a won street was left with: the original added one to it too.
+  // The byte a won street was left with: it gets one added too.
   let leftWith = 0;
-  // After a hand-over the original added its one to the player coming in, won street or not.
+  // After a hand-over the one is added to the player coming in, won street or not.
   const { passTurn } = session;
   let incomingByte;
 
