@@ -5,7 +5,7 @@ import { Interruption, partnerOf } from '../state.js';
 import type { ActionSelection } from '../action.js';
 import { Unit } from '../unit.js';
 import type { ProjectileMove } from './index.js';
-import { hit } from '../../combat/hit.js';
+import { hit } from '../../combat/index.js';
 import { Impact } from '../impact.js';
 import { step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';

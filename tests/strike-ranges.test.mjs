@@ -3,8 +3,8 @@ import { UnitKind } from '../dist/units/kinds.js';
 import { unitPoses } from '../dist/units/families.js';
 import test from 'node:test';
 import { Impact } from '../dist/units/impact.js';
-import { hit } from '../dist/combat/hit.js';
-import { Game } from '../dist/game/game.js';
+import { hit } from '../dist/combat/index.js';
+import { reachesAcross, reachesInHeight } from '../dist/combat/reach.js';
 import { approachLands, spanOf, strikeWindow } from './adapters/strike-probe.mjs';
 
 const STAND = unitPoses[UnitKind.Mafioso].poses.WalkUpright;
@@ -40,25 +40,16 @@ test('a range of heights lands wherever the point of any height in it lands', ()
 });
 
 test('a range that crosses the wrap of the rows lands wherever either end lands', () => {
-  const game = new Game({ randomInteger: () => 0 });
   const reachOf = (height) => hit(Impact.Combination, { height, near: 0, far: 60, damage: 1 });
   const crossing = reachOf({ top: 40, bottom: -80 });
-  const [attacker, target] = game.slots.items;
-
-  for (const entity of [attacker, target]) {
-    entity.seen.pose = STAND;
-    entity.seen.facing = 0;
-  }
-
-  attacker.seen.groundRow = 20;
+  const attacker = { groundRow: 20 };
+  const target = { pose: STAND, groundRow: 0 };
   let landed = 0;
 
   for (let ground = 0; ground < 256; ground++) {
-    target.seen.groundRow = ground;
-    const ends = [reachOf(40), reachOf(-80)].some((end) =>
-      game.combat.reach.reachesInHeight(game.slots.at(0), game.slots.at(1), end),
-    );
-    const range = game.combat.reach.reachesInHeight(game.slots.at(0), game.slots.at(1), crossing);
+    target.groundRow = ground;
+    const ends = [reachOf(40), reachOf(-80)].some((end) => reachesInHeight(attacker, target, end));
+    const range = reachesInHeight(attacker, target, crossing);
 
     assert.ok(!ends || range, `row ${String(ground)}: an end lands but the range does not`);
     landed += Number(range);
@@ -80,22 +71,14 @@ test('an upside-down range is rejected', () => {
 // as 14). An author cannot write an odd reach (`hit` refuses it), so the reach is made by hand here.
 test('an odd reach acts like its neighbour to the right: the even one above facing right, below facing left', () => {
   const sweep = (near, far, facing) => {
-    const game = new Game({ randomInteger: () => 0 });
-    const [attacker, target] = game.slots.items;
-
-    for (const entity of [attacker, target]) {
-      entity.seen.pose = STAND;
-      entity.seen.facing = facing;
-      entity.seen.groundRow = 128;
-    }
-
-    attacker.seen.projectedX = 200;
+    const attacker = { pose: STAND, facing, projectedX: 200 };
+    const target = { ...attacker };
     const across = [];
 
     for (let offset = -160; offset <= 160; offset += 2) {
-      target.seen.projectedX = 200 + offset;
+      target.projectedX = 200 + offset;
 
-      if (game.combat.reach.reachesAcross(game.slots.at(0), game.slots.at(1), { near, far })) {
+      if (reachesAcross(attacker, target, { near, far })) {
         across.push(offset);
       }
     }

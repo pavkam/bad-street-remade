@@ -5,7 +5,7 @@ import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
-import { hit } from '../../combat/hit.js';
+import { hit } from '../../combat/index.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';

@@ -179,7 +179,7 @@ export abstract class Unit extends UnitEngine {
     turn(this.state, toward);
   }
 
-  /** Strikes with a hit of its own; whether it landed (see `Combat.strike`). */
+  /** Strikes with a hit of its own; whether it landed. */
   strike(hit: Hit): boolean {
     return this.game.combat.strike(this, hit);
   }

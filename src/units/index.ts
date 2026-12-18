@@ -1,6 +1,6 @@
 /** What the units know of the game: every interface it hands them. A test hands them its own. */
 
-import type { Combat } from '../combat/index.js';
+import type { CombatEngine } from '../combat/engine.js';
 import type { FighterBlows } from './enemies/index.js';
 import type { UnitSpawn } from '../streets/entry.js';
 import type { SoundSystem } from '../audio/index.js';
@@ -137,7 +137,7 @@ export interface UnitContext {
   readonly spawner: RoomKeeper;
   readonly rules: UnitRules;
   /** What strikes and warns: how the units fight each other. */
-  readonly combat: Combat;
+  readonly combat: Pick<CombatEngine, 'strike' | 'broadcast'>;
   /** Where a unit's anchors are, and whether the player stands on the floor. */
   readonly geometry: Pick<
     Geometry,

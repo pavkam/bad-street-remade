@@ -1,16 +1,9 @@
 import type { UnitDirection } from '../units/facing.js';
-import type { Slot } from '../units/state.js';
 import type { Impact } from '../units/impact.js';
-import type { UnitSignal } from '../units/signal.js';
+import { RULE_GRID_UNITS } from '../units/world.js';
 
 /**
- * What the units and the game know of a fight. The engine (engine.ts) plays it: it finds whom a hit
- * reaches and hands on what the hit does, and it names no effect of its own. What a hit does is stated
- * by the action or the unit that strikes, and how it is answered, and at what price, by the one it strikes.
- */
-
-/**
- * One hit of a move (made with `hit`, hit.ts). Measured from the attacker in world units, the unit of
+ * One hit of a move (made with `hit`). Measured from the attacker in world units, the unit of
  * the target's hurt box once its sheet is read.
  */
 export interface Hit {
@@ -58,36 +51,42 @@ export interface Blow {
   direction: UnitDirection;
 }
 
-/** What the engine asks of a unit that fights. */
-export interface Combatant {
-  readonly state: Slot;
-  /** Whether a blow of this kind lands on the unit: whether it has a reaction to it. */
-  reactsToImpact(impact: Impact): boolean;
-  /** A blow landed: the unit reacts to it in its next update. */
-  requestImpact(impact: Impact): void;
-  /** Whether it hears what others broadcast. */
-  readonly hearsSignals: boolean;
-  requestSignal(signal: UnitSignal): void;
-  /** The unit is struck, before it reacts. */
-  whenStruck(): void;
-  takePartner(other: Slot): void;
-  /** The unit in `other` was struck by this one: this one is its partner. */
-  becomePartnerOf(other: Slot): void;
+/** How a hit is written: one height or a range of them, and only what it has (see `Hit`). */
+interface HitReach {
+  /** One height or a range measured up from the ground. A range can wrap across row zero. */
+  readonly height: number | Pick<Hit, 'top' | 'bottom'>;
+  readonly near: number;
+  readonly far: number;
+  /** The health the blow costs the player; none if omitted. */
+  readonly damage?: number;
+  readonly contactAhead?: number;
 }
 
-/** Who stands in the street, from the highest place down, and the player among them. */
-export interface Standings {
-  readonly player: Slot;
-  inUse(): Iterable<Slot>;
-}
+/**
+ * A hit of a move: what it does to whom it strikes, and where it strikes. The action or the unit that
+ * strikes states it (`static readonly hit`, `static readonly hits`) and hands it to `strike`.
+ *
+ * Positions move on the rule grid (`RULE_GRID_UNITS`, two units), so a horizontal boundary between
+ * two grid lines would act like the next grid line to the right: a reach that is not on the grid is
+ * refused, write even distances. Heights are not on the grid.
+ */
+export function hit(
+  impact: Impact,
+  { height, near, far, damage = 0, contactAhead }: HitReach,
+): Hit {
+  const { top, bottom } = typeof height === 'number' ? { top: height, bottom: height } : height;
 
-/** How the units of a street fight each other. */
-export interface Combat {
-  /**
-   * The striker's hit looks for a victim; whether it found one. An enemy, and what it throws, strikes
-   * the player alone; the player strikes the first enemy within reach that the blow can move.
-   */
-  strike(striker: Combatant, hit: Hit): boolean;
-  /** Tells every other unit in the street that listens something. */
-  broadcast(sender: Combatant, signal: UnitSignal): void;
+  if (top < bottom) {
+    throw new RangeError('The top of the height range of a hit lies below its bottom');
+  }
+
+  for (const [edge, units] of Object.entries({ near, far })) {
+    if (units % RULE_GRID_UNITS !== 0) {
+      throw new RangeError(
+        `The ${edge} of the reach of a hit is ${String(units)}, but positions move on a grid of ${String(RULE_GRID_UNITS)} units: write an even distance`,
+      );
+    }
+  }
+
+  return { impact, near, far, top, bottom, damage, contactAhead };
 }

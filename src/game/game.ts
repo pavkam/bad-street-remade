@@ -54,8 +54,6 @@ export class Game {
   readonly keyboard = new Keyboard();
   /** The street while it is played: who stands where, who may enter, and how everyone moves. */
   readonly playfield: Playfield;
-  /** How the units fight each other. */
-  readonly combat: CombatEngine;
   /** The tables the unit families make, and the values units of a kind share; see Cast. */
   readonly cast: Cast;
   /** The units in the street, by place. */
@@ -170,13 +168,6 @@ export class Game {
         this.camera,
       ),
     ]);
-    this.combat = new CombatEngine({
-      slots,
-      unitIn: (slot) => units.of(slot),
-      onStruck: (struck) => {
-        this.hud.gauges.opponent = struck;
-      },
-    });
     // A unit reaches the other units through its context, which holds the roster, so the roster gets
     // the context last: the one cycle that is real.
     this.unitContext = this.withSession({
@@ -188,7 +179,9 @@ export class Game {
       units,
       spawner,
       geometry,
-      combat: this.combat,
+      combat: new CombatEngine(slots, units, (opponent) => {
+        this.hud.gauges.opponent = opponent;
+      }),
       rules: GameParameters,
       audio: this.audio,
       purse: this.purse,

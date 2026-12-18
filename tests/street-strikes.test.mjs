@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as actions from '../dist/units/player/actions/index.js';
+import { Facing } from '../dist/units/facing.js';
+import { Interruption } from '../dist/units/state.js';
+import { startCast } from './adapters/play-stage.mjs';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 
 // The player's attacks by street, as the player once held them in a table by street number: streets
@@ -27,5 +30,33 @@ test('each shipped street names the attacks the player had on it', () => {
       ...PAIRS[(street.id - 1) % 5],
       ...(street.id <= 5 ? { back: actions.Sweep } : {}),
     });
+  }
+});
+
+test('the player strikes the highest eligible slot and the opponent gauge follows it', () => {
+  for (const protectedSecond of [false, true]) {
+    const { game, slots } = startCast({
+      cast: [{ preset: 'mafioso-from-right' }, { preset: 'mafioso-from-right' }],
+    });
+    const [player, first, second] = slots;
+
+    Object.assign(player.seen, { projectedX: 100, facing: Facing.Right, groundRow: 160 });
+
+    for (const enemy of [first, second]) {
+      Object.assign(enemy.seen, { projectedX: 160, facing: Facing.Right, groundRow: 160 });
+    }
+
+    if (protectedSecond) {
+      second.actionMode = Interruption.ByNothing;
+    }
+
+    const target = protectedSecond ? first : second;
+    const other = protectedSecond ? second : first;
+
+    assert.equal(game.units.of(player).strike(actions.ForwardStrike.hit), true);
+    assert.equal(player.target, target);
+    assert.equal(game.hud.gauges.opponent, target);
+    assert.equal(target.blow.by, actions.ForwardStrike.hit);
+    assert.equal(other.blow.by, undefined);
   }
 });

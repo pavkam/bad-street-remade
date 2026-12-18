@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { UnitKind } from '../dist/units/kinds.js';
 import test from 'node:test';
 import { unitPoses } from '../dist/units/families.js';
-import { Game } from '../dist/game/game.js';
+import { reachesInHeight } from '../dist/combat/reach.js';
 
 // A hit's vertical reach is measured from the attacker's ground and compared with the target's hurt
 // body. Heights are a byte, so a body or a reach near the top of the picture wraps: a hit at the top
@@ -13,25 +13,23 @@ import { Game } from '../dist/game/game.js';
 // hurt bodies of three drawings. Change it only with a reason stated in the commit.
 const GROUNDS = [0, 1, 9, 10, 20, 40, 78, 100, 177, 200, 227, 236, 250, 255];
 
-function outcomes(game, bodies) {
-  const [attacker, target] = game.slots.items;
+function outcomes(bodies) {
   const results = [];
 
   // In the order the game's table of hits had, which the digest was taken in.
   for (const [name, reach] of Object.entries(SHIPPED_HITS)) {
     for (const body of bodies) {
-      target.seen.pose = body;
-
       for (const attackerGround of GROUNDS) {
-        attacker.seen.groundRow = attackerGround;
+        const attacker = { groundRow: attackerGround };
 
         for (const targetGround of GROUNDS) {
-          target.seen.groundRow = targetGround;
+          const target = { pose: body, groundRow: targetGround };
+
           results.push([
             name,
             attackerGround,
             targetGround,
-            game.combat.reach.reachesInHeight(game.slots.at(0), game.slots.at(1), reach),
+            reachesInHeight(attacker, target, reach),
           ]);
         }
       }
@@ -42,10 +40,9 @@ function outcomes(game, bodies) {
 }
 
 test('vertical hit reach near the top and bottom of the picture, as it is today', () => {
-  const game = new Game({ randomInteger: () => 0 });
   const player = unitPoses[UnitKind.Player].poses;
   const bodies = [player.Ready, player.StrikeRecoil, unitPoses[UnitKind.Mafioso].poses.WalkWide];
-  const results = outcomes(game, bodies);
+  const results = outcomes(bodies);
   const hash = createHash('sha256').update(JSON.stringify(results)).digest('hex');
 
   const acrossTheEdge = results.filter(

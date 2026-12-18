@@ -4,7 +4,7 @@ import { ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
 import { FAMILIES, unitPoses } from '../dist/units/families.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hit } from '../dist/combat/hit.js';
+import { hit } from '../dist/combat/index.js';
 import { Impact } from '../dist/units/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Fighter } from '../dist/units/enemies/fighter.js';

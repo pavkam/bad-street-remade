@@ -8,7 +8,7 @@ import { Interruption } from '../state.js';
 import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import { enemy } from '../declaration.js';
-import { hit } from '../../combat/hit.js';
+import { hit } from '../../combat/index.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';

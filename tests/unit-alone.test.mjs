@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hit } from '../dist/combat/hit.js';
+import { hit } from '../dist/combat/index.js';
 import { Impact } from '../dist/units/impact.js';
 import { advanceAnimation } from '../dist/units/action-cycle.js';
 import { SpawnBehavior } from '../dist/units/action.js';

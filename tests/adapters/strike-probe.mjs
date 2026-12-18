@@ -2,10 +2,9 @@
 // window against a target pose, and check that an approaching enemy cannot step over it.
 // The attacker is any entity: an enemy, the player or a thrown object (its own position,
 // ground row and pose), so a projectile's hit is probed the same way.
-import { Game } from '../../dist/game/game.js';
+import { reachesAcross, reachesInHeight } from '../../dist/combat/reach.js';
+import { Facing } from '../../dist/units/facing.js';
 
-const ATTACKER = 0;
-const TARGET = 1;
 /** Where both stand at the start, in world units. */
 const ORIGIN = 200;
 /** Every place the game puts a unit is on this grid. */
@@ -17,39 +16,26 @@ const SWEEP_ROWS = 120;
  * The horizontal offsets (target minus attacker, in world units) and vertical offsets (target's
  * ground minus attacker's, in rows) at which the hit lands on the target's pose, both facing right.
  */
-export function strikeWindow(
-  hit,
-  { attackerPose, targetPose, game = new Game({ randomInteger: () => 0 }) },
-) {
-  const attacker = game.slots.items[ATTACKER];
-  const target = game.slots.items[TARGET];
-
-  for (const entity of [attacker, target]) {
-    entity.seen.facing = 0;
-    entity.facing = 0;
-    entity.seen.projectedX = ORIGIN;
-    entity.seen.groundRow = 128;
-  }
-
-  attacker.seen.pose = attackerPose;
-  target.seen.pose = targetPose;
+export function strikeWindow(hit, { attackerPose, targetPose }) {
+  const attacker = { pose: attackerPose, facing: Facing.Right, projectedX: ORIGIN, groundRow: 128 };
+  const target = { ...attacker, pose: targetPose };
   const across = [];
 
   for (let offset = -SWEEP_UNITS; offset <= SWEEP_UNITS; offset += PLACE_STEP) {
-    target.seen.projectedX = ORIGIN + offset;
+    target.projectedX = ORIGIN + offset;
 
-    if (game.combat.reach.reachesAcross(attacker, target, hit)) {
+    if (reachesAcross(attacker, target, hit)) {
       across.push(offset);
     }
   }
 
-  target.seen.projectedX = ORIGIN;
+  target.projectedX = ORIGIN;
   const up = [];
 
   for (let rows = -SWEEP_ROWS; rows <= SWEEP_ROWS; rows++) {
-    target.seen.groundRow = 128 + rows;
+    target.groundRow = attacker.groundRow + rows;
 
-    if (game.combat.reach.reachesInHeight(attacker, target, hit)) {
+    if (reachesInHeight(attacker, target, hit)) {
       up.push(rows);
     }
   }

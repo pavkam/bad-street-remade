@@ -1,4 +1,3 @@
-import type { Standings } from '../../combat/index.js';
 import type { UnitPlaces } from '../../units/index.js';
 import type { Pose } from '../../units/shared/pose-sheet.js';
 import { Interruption, type Slot } from '../../units/state.js';
@@ -71,7 +70,7 @@ function startingSlots(startingPose: Pose): Slot[] {
 }
 
 /** The five slots, the allocation and timeout rules over them, and the values units share. */
-export class Slots implements UnitPlaces, Standings {
+export class Slots implements UnitPlaces {
   /** `startingPose` is the picture every record shows until an action selects its own. */
   constructor(startingPose: Pose) {
     this.items = startingSlots(startingPose);

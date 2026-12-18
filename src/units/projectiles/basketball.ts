@@ -8,7 +8,7 @@ import { UNTOUCHABLE } from '../shared/bodies.js';
 import { Interruption } from '../state.js';
 import { step } from '../shared/frames.js';
 import { companion } from '../declaration.js';
-import { hit } from '../../combat/hit.js';
+import { hit } from '../../combat/index.js';
 import type { UnitSequence } from '../unit-script.js';
 
 const ballSheet = poseSheet('basketball', {
