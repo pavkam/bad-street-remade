@@ -5,16 +5,15 @@ import { game as createGame } from '../dist/game/game.js';
 import { MotionFrames } from '../dist/units/facing.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { framesPresented, isRunning } from './adapters/engine-views.mjs';
+import { bringIn, emptyStreet } from './adapters/street-units.mjs';
 
 function fixture(behavior = SpawnBehavior.Default, preset = 'speech-bubble') {
   const game = createGame({ randomInteger: () => 0 });
 
-  game.playfield.spawner.clearSlots();
-  game.slots.items[0].x = 500;
-  const result = game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[preset], behavior);
+  game.units.player.x = 500;
+  const unit = bringIn(game, preset, { behavior });
 
-  assert.equal(result, 'spawned');
-  game.slots.items[1].motion.framesLeft = MotionFrames.Continuous;
+  unit.state.motion.framesLeft = MotionFrames.Continuous;
   const releases = [];
   const services = game.playfield.createServices({
     redrawLives() {
@@ -23,12 +22,12 @@ function fixture(behavior = SpawnBehavior.Default, preset = 'speech-bubble') {
   });
   const release = services.leaveRoom;
 
-  services.leaveRoom = (actor) => {
-    releases.push(actor.index);
-    release(actor);
+  services.leaveRoom = (state) => {
+    releases.push(state);
+    release(state);
   };
 
-  return { game, services, releases };
+  return { game, unit, services, releases };
 }
 
 for (const [behavior, totalFrames] of [
@@ -36,54 +35,58 @@ for (const [behavior, totalFrames] of [
   [SpawnBehavior.NiceDogBubble, 9],
   [SpawnBehavior.ExclamationBubble, 1],
 ]) {
-  test(`speech bubble ${behavior} presents its full animation and releases its slot once`, () => {
+  test(`speech bubble ${behavior} presents its full animation and gives its room back once`, () => {
     const after = fixture(behavior);
 
     for (let tick = 0; tick < 40; tick++) {
       after.game.playfield.advanceAnimations(after.services);
     }
 
-    const actor = after.game.units.get(1);
+    const actor = after.unit;
 
-    assert.ok(actor);
     assert.equal(framesPresented(actor), totalFrames);
     assert.equal(actor.removed, true);
-    assert.deepEqual(after.releases, [1]);
+    assert.deepEqual(after.releases, [actor.state]);
+    assert.deepEqual(after.game.units.present(), []);
   });
 }
 
-test('native actor instances are discarded when a slot is reused or the pool is reset', () => {
-  const { game, services } = fixture();
+test('a unit that leaves keeps its state without a role, the next one is another, and a new stage stops both', () => {
+  const { game, unit: first, services } = fixture();
+  const left = first.state;
 
   game.playfield.advanceAnimations(services);
-  const first = game.units.get(1);
+  game.playfield.spawner.leaveRoom(left);
+  game.units.leave(left);
+  assert.equal(left.role, undefined);
+  assert.equal(left.standing, undefined);
+  assert.equal(game.units.unitOf(left), first, "one that has left is still its state's");
+  assert.deepEqual(game.units.present(), []);
 
-  assert.ok(first);
-  assert.equal(first.state, game.slots.items[1]);
-  game.playfield.spawner.leaveRoom(game.slots.at(1));
-  game.slots.items[1].role = undefined;
-  game.slots.items[1].standing = undefined;
-  game.playfield.spawner.spawn(
-    game.slots.at(1),
-    game.cast.spawns['speech-bubble'],
-    SpawnBehavior.NiceDogBubble,
-  );
-  assert.notEqual(game.units.get(1), first);
+  const second = bringIn(game, 'speech-bubble', { behavior: SpawnBehavior.NiceDogBubble });
+
+  assert.notEqual(second, first);
+  assert.notEqual(second.state, left, 'the newcomer has a state of its own');
+  assert.equal(left.role, undefined, 'and the one that left stays gone');
+  game.playfield.advanceAnimations(services);
+  assert.deepEqual(game.units.present(), [second]);
+  assert.equal(isRunning(second), true);
+
+  emptyStreet(game);
   assert.equal(isRunning(first), false);
-  game.playfield.advanceAnimations(services);
-  assert.notEqual(game.units.get(1), first);
-  game.playfield.spawner.clearSlots();
-  assert.equal(game.units.get(1), undefined);
+  assert.equal(isRunning(second), false);
+  assert.equal(game.units.unitOf(left), undefined);
+  assert.equal(game.units.unitOf(second.state), undefined);
+  assert.equal(second.state.role, undefined);
+  assert.deepEqual(game.units.present(), []);
 });
 
 test('the ride-in starts a native sequence and session reset disposes it', () => {
-  const { game, services } = fixture(SpawnBehavior.Default, 'motorcyclist');
+  const { game, unit: actor, services } = fixture(SpawnBehavior.Default, 'motorcyclist');
 
   game.playfield.advanceAnimations(services);
-  const actor = game.units.get(1);
-
   assert.ok(isRunning(actor));
-  const native = game.units.get(1);
+  const native = actor;
   const result = beginAction(
     native,
     native.select(native.beginFixedRecovery.bind(native), 'recovery'),
@@ -94,5 +97,6 @@ test('the ride-in starts a native sequence and session reset disposes it', () =>
   assert.equal(isRunning(actor), true);
   assert.equal(native.control.lastSelection.identity.name, 'recovery');
   game.units.clear();
-  assert.equal(game.units.get(1), undefined);
+  assert.equal(isRunning(actor), false);
+  assert.equal(game.units.unitOf(actor.state), undefined);
 });

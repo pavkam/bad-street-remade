@@ -178,6 +178,8 @@ test('production functions and browser dependencies contain no CPU execution sca
     'src/slots/action-script.ts',
     'src/slots/callback-map.ts',
     'src/slots/callbacks.ts',
+    'src/streets/playfield/slots.ts',
+    'src/streets/playfield/roster.ts',
     'dist/data/stage-scripts.js',
     'src/data/scripts.ts',
     'src/data/tables.ts',

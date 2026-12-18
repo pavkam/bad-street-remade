@@ -1,73 +1,85 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { SpawnBehavior } from '../dist/units/action.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { game as createGame } from '../dist/game/game.js';
-import { standingOf, UnitSize } from '../dist/units/unit-size.js';
+import { GameParameters } from '../dist/parameters.js';
+import { bringIn, othersOf } from './adapters/street-units.mjs';
 
-test('a full actor pool has no spawn capacity', () => {
+test('a street that holds four others is full: nobody else comes in until one leaves', () => {
   const game = createGame();
+  const { units } = game;
+  const { spawner } = game.playfield;
+  const blade = game.cast.spawns['mafioso-blade'];
 
-  for (const actor of game.slots.items) {
-    actor.role = UnitKind.Player;
-    actor.standing = standingOf(UnitSize.Tall, 0);
-  }
+  bringIn(game, 'player');
+  bringIn(game, 'mafioso-from-right');
+  bringIn(game, 'mafioso-from-left');
+  bringIn(game, 'speech-bubble');
+  const bomb = bringIn(game, 'bomb').state;
 
-  assert.equal(game.slots.lowestFreeWithRoom(), undefined);
+  assert.equal(othersOf(game).length, GameParameters.street.mostOthers);
+  assert.equal(units.hasPlaceFor(UnitKind.MafiosoBlade), false);
+  // A unit of the street's script waits, a unit makes no other, and bringing one in regardless is an error.
+  assert.equal(spawner.enter(blade), 'retry');
+  assert.equal(spawner.launch(blade, SpawnBehavior.Default), undefined);
+  assert.throws(() => spawner.spawn(blade), /The street is full/);
+  // The player is in the street once.
+  assert.equal(units.hasPlaceFor(UnitKind.Player), false);
+  assert.throws(() => spawner.spawn(game.cast.spawns['player']), /The street is full/);
+
+  units.leave(bomb);
+  assert.equal(units.hasPlaceFor(UnitKind.MafiosoBlade), true);
+  assert.equal(spawner.spawn(blade), 'spawned');
+  assert.equal(othersOf(game).length, GameParameters.street.mostOthers);
 });
 
-test('actor allocation selects the highest free slot', () => {
+test('every sixteenth pass expires opponents and exempts the player, one that has left and disabled timers', () => {
   const game = createGame();
+  const { units } = game;
+  const player = bringIn(game, 'player').state;
+  const first = bringIn(game, 'mafioso-from-right').state;
+  const untimed = bringIn(game, 'mafioso-from-left').state;
+  const gone = bringIn(game, 'bomb').state;
 
-  for (const actor of game.slots.items) {
-    actor.role = UnitKind.Player;
-  }
-
-  for (const slot of [0, 2, 4]) {
-    game.slots.items[slot].role = undefined;
-    assert.equal(game.slots.highestFree(), game.slots.at(slot));
-  }
-});
-
-test('every sixteenth pass expires opponents and exempts the player, free slots and disabled timers', () => {
-  const { slots } = createGame();
-
-  slots.timeoutPrescaler = 16;
+  units.leave(gone);
+  const last = bringIn(game, 'bomb').state;
+  const states = [player, first, untimed, gone, last];
   // undefined: a timer that is disabled.
   const initial = [1, 1, undefined, 1, 2];
 
-  for (const [slot, actor] of slots.items.entries()) {
-    actor.role = slot === 3 ? undefined : UnitKind.Player;
-    actor.timeout.stepsLeft = initial[slot];
+  for (const [at, state] of states.entries()) {
+    state.timeout.stepsLeft = initial[at];
   }
 
   for (let tick = 0; tick < 15; tick++) {
-    slots.advanceTimeouts();
+    units.advanceTimeouts();
   }
 
   assert.deepEqual(
-    slots.items.map((actor) => actor.timeout.stepsLeft),
+    states.map((state) => state.timeout.stepsLeft),
     initial,
   );
-  slots.advanceTimeouts();
+  units.advanceTimeouts();
   assert.deepEqual(
-    slots.items.map((actor) => actor.timeout.stepsLeft),
+    states.map((state) => state.timeout.stepsLeft),
     [1, 0, undefined, 1, 1],
   );
   assert.deepEqual(
-    slots.items.map((actor) => actor.timeout.passed),
+    states.map((state) => state.timeout.passed),
     [false, true, false, false, false],
   );
 
   for (let tick = 0; tick < 16; tick++) {
-    slots.advanceTimeouts();
+    units.advanceTimeouts();
   }
 
   assert.deepEqual(
-    slots.items.map((actor) => actor.timeout.stepsLeft),
+    states.map((state) => state.timeout.stepsLeft),
     [1, undefined, undefined, 1, 0],
   );
   assert.deepEqual(
-    slots.items.map((actor) => actor.timeout.passed),
+    states.map((state) => state.timeout.passed),
     [false, true, false, false, true],
   );
 });
