@@ -17,7 +17,6 @@ import { StageDirector } from '../streets/stage-director.js';
 import { type Street, streetById } from '../streets/street.js';
 import { GameParameters } from '../parameters.js';
 import type { Keyboard } from '../keyboard/index.js';
-import { NO_KEYS } from '../keyboard/no-keys.js';
 import { Cast } from '../units/cast.js';
 import { checkDrawable, checkFamilies } from '../units/family-checks.js';
 import type { UnitRoster } from '../streets/playfield/roster.js';
@@ -54,7 +53,7 @@ export class Game {
   readonly families: readonly UnitFamily[];
   readonly randomInteger: RandomInteger;
   /** The host's keyboard; the game looks at it when it polls. */
-  readonly keyboard: Keyboard;
+  readonly keyboard: Keyboard | undefined;
   /** The street while it is played: who stands where, who may enter, and how everyone moves. */
   readonly playfield: Playfield;
   /** How the units fight each other. */
@@ -111,7 +110,7 @@ export class Game {
     this.families = options.families ?? environment?.families ?? FAMILIES;
     this.randomInteger = options.randomInteger ?? environment?.randomInteger ?? randomInteger;
     this.artwork = options.artwork;
-    this.keyboard = environment?.keyboard ?? NO_KEYS;
+    this.keyboard = environment?.keyboard;
     checkFamilies(this.families);
     this.cast = new Cast(this.families);
     this.playfield = new Playfield({
@@ -137,7 +136,16 @@ export class Game {
     this.audio = synthesizer(environment?.speaker ?? NO_OUTPUT);
     this.audio.enqueue(streetTheme);
     this.soundTimer = new SoundTimer(this.audio, () => this.host.clock);
-    this.keys = new KeyReader(() => this.keyboard, this.audio);
+
+    const keyboard = (): Keyboard => {
+      if (!this.keyboard) {
+        throw new Error('Reading player input requires a keyboard');
+      }
+
+      return this.keyboard;
+    };
+
+    this.keys = new KeyReader(keyboard, this.audio);
     this.demoPlayer = new DemoPlayer(this.randomInteger);
     this.sessions = new SessionMaker(this.audio, this.demoPlayer);
     this.current = this.newDemo();
@@ -157,7 +165,7 @@ export class Game {
         get heldByPlayer() {
           return !session().isDemo;
         },
-        readButtons: () => this.session.readButtons() ?? this.keyboard.heldButtons(),
+        readButtons: () => this.session.readButtons() ?? keyboard().heldButtons(),
       },
       currentStreet,
     );

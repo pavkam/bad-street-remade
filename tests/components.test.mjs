@@ -58,6 +58,14 @@ test('player switching exchanges complete records and copies the incoming progre
   assert.equal(world.session.isDemo, true);
 });
 
+test('a game without a host requires a keyboard only when reading player input', () => {
+  const game = new Game();
+
+  assert.throws(() => game.readFire(), /requires a keyboard/);
+  useMode(game, 1);
+  assert.equal(game.readFire(), false);
+});
+
 test('a poll gives the last press, works every hotkey and leaves the held buttons alone', () => {
   const { environment, keyboard, speaker } = testHost();
   const game = new Game({}, environment);

@@ -1,6 +1,8 @@
 // The records keep a set of held buttons as the low five bits of a byte; the game keeps a Set of their names.
 // The tests and pins speak in the byte (0 to 31): up 1, down 2, left 4, right 8, attack 16.
 
+import { NO_KEYS } from '../../dist/testing/no-keys.js';
+
 export const ControlButton = {
   Up: 1,
   Down: 2,
@@ -36,7 +38,7 @@ const held = new WeakMap();
 /** From now on the game finds these buttons held whenever it looks: the byte, or what `read()` gives then. */
 export function holdButtons(game, read) {
   if (!held.has(game)) {
-    game.keyboard = Object.assign(Object.create(game.keyboard), {
+    game.keyboard = Object.assign(Object.create(game.keyboard ?? NO_KEYS), {
       heldButtons() {
         const now = held.get(game);
 
