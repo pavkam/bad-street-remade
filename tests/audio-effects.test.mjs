@@ -2,57 +2,10 @@ import { withRecordedSound } from './adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { browserAudioSink } from '../dist/audio/browser-audio-sink.js';
 import { synthesizer } from '../dist/audio/synthesizer.js';
 import { Game } from '../dist/game/game.js';
 import { NO_OUTPUT, track } from '../dist/audio/index.js';
-import { impact } from '../dist/sounds/impact.js';
 import { advanceStep, refreshed, soundsOf, startCue } from './adapters/audio-cue.mjs';
-
-/** Play one impact on an output whose audio context hands out `samples` as the noise buffer. */
-function playImpactInto(samples) {
-  const output = browserAudioSink();
-  const source = { connect() {}, start() {}, stop() {} };
-
-  output.graph = {
-    context: {
-      sampleRate: 48000,
-      currentTime: 0,
-      createBuffer: () => ({ getChannelData: () => samples }),
-      createBufferSource: () => source,
-    },
-    toneGain: { gain: { setValueAtTime() {} } },
-    outputGain: {},
-  };
-  output.playNoise(impact);
-}
-
-test('impact noise retains the original pulse count, low-frequency body and full-strength tail', (t) => {
-  let randomIndex = 0;
-
-  // A repeatable distribution spans the pulse lengths without a production RNG seed.
-  t.mock.method(Math, 'random', () => ((randomIndex++ * 37) % 251) / 251);
-  const samples = new Float32Array((48000 * impact.milliseconds) / 1000);
-
-  playImpactInto(samples);
-  let transitions = 0;
-
-  for (let index = 1; index < samples.length; index++) {
-    if (samples[index] !== samples[index - 1]) {
-      transitions++;
-    }
-  }
-
-  assert.equal(samples.length / 48000, 0.08, '80 ms body, calibrated to original burst traces');
-  assert.equal(transitions, 149, '75 complete pulses rather than a new random value per sample');
-  const roughness = transitions / samples.length;
-
-  assert.ok(roughness < 0.05, 'adjacent samples stay correlated instead of producing white hiss');
-  assert.ok(
-    samples.every((sample) => Math.abs(sample) === 1),
-    'no premature fade of the impact',
-  );
-});
 
 // Each 64-tick trace was recorded while the archived mixer comparison checked the original
 // voice, silence boundaries and pitch at every tick. Native pitch uses linear hertz.

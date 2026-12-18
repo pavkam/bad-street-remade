@@ -247,6 +247,72 @@ test('disposed pages cannot start a session', async (t) => {
   assert.equal(start.disabled, true);
 });
 
+test('impact noise retains the original pulse count, low-frequency body and full-strength tail', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, playNoise } = browser.speaker;
+
+  await activate();
+  const [audio] = contexts;
+
+  audio.sampleRate = 48000;
+  let randomIndex = 0;
+
+  // A repeatable distribution spans the pulse lengths without a production RNG seed.
+  t.mock.method(Math, 'random', () => ((randomIndex++ * 37) % 251) / 251);
+  playNoise(impact);
+  const samples = audio.sources[0].buffer.getChannelData(0);
+  let transitions = 0;
+
+  for (let index = 1; index < samples.length; index++) {
+    if (samples[index] !== samples[index - 1]) {
+      transitions++;
+    }
+  }
+
+  assert.equal(samples.length / 48000, 0.08, '80 ms body, calibrated to original burst traces');
+  assert.equal(transitions, 149, '75 complete pulses rather than a new random value per sample');
+  const roughness = transitions / samples.length;
+
+  assert.ok(roughness < 0.05, 'adjacent samples stay correlated instead of producing white hiss');
+  assert.ok(
+    samples.every((sample) => Math.abs(sample) === 1),
+    'no premature fade of the impact',
+  );
+});
+
+test('audio sink methods work independently of their receiver and activation requires a closed sink', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, close, playTone, silence } = browser.speaker;
+
+  await activate();
+  await assert.rejects(activate(), /Close the audio sink/);
+  assert.equal(contexts.length, 1);
+  playTone(440);
+  silence();
+  assert.deepEqual(contexts[0].gains[0].gain.events, [
+    [1, 2],
+    [0, 2],
+  ]);
+  await close();
+  assert.equal(contexts[0].closed, true);
+});
+
+test('a failed node setup releases its context and leaves silent playback available', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, playTone, playNoise, silence } = browser.speaker;
+
+  t.mock.method(console, 'warn', () => {});
+  t.mock.method(globalThis.AudioContext.prototype, 'createGain', () => {
+    throw Error('Gain unavailable');
+  });
+  await activate();
+  assert.equal(contexts[0].closed, true);
+  playTone(440);
+  playNoise(impact);
+  silence();
+  assert.equal(contexts[0].sources.length, 0);
+});
+
 test('unavailable audio and cleanup errors still leave the game restartable', async (t) => {
   const h = harness(t);
   const warnings = t.mock.method(console, 'warn', () => {});

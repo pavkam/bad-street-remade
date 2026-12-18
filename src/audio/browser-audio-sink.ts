@@ -5,18 +5,10 @@ const OUTPUT_VOLUME = 0.1;
 /** Sound below this frequency is filtered out of the output. */
 const HIGH_PASS_HERTZ = 80;
 
-interface Graph {
-  readonly context: AudioContext;
-  readonly oscillator: OscillatorNode;
-  readonly toneGain: GainNode;
-  readonly outputGain: GainNode;
-}
-
-interface Playback extends AudioSink {
-  graph: Graph | undefined;
-  noise: AudioBufferSourceNode | undefined;
-  tonePlays: boolean;
-  updateToneGain(): void;
+function ok(condition: unknown, message: string): asserts condition {
+  if (!condition) {
+    throw new Error(message);
+  }
 }
 
 /**
@@ -24,106 +16,114 @@ interface Playback extends AudioSink {
  * tone it would sound brighter).
  */
 export function browserAudioSink(): AudioSink {
-  const output: Playback = {
-    graph: undefined,
-    noise: undefined,
-    tonePlays: false,
+  let context: AudioContext | undefined;
+  let oscillator: OscillatorNode | undefined;
+  let toneGain: GainNode | undefined;
+  let outputGain: GainNode | undefined;
+  let activeNoise: AudioBufferSourceNode | undefined;
+  let tonePlays = false;
 
-    /** Build the audio graph and resume it; without browser audio the output stays silent. */
-    async activate(): Promise<void> {
-      try {
-        const context = new AudioContext();
-        const oscillator = context.createOscillator();
-        const toneGain = context.createGain();
-        const outputGain = context.createGain();
-        const highPass = context.createBiquadFilter();
+  /** Without browser audio the sink stays silent. */
+  async function activate(): Promise<void> {
+    ok(!context, 'Close the audio sink before activating it again');
 
-        this.graph = { context, oscillator, toneGain, outputGain };
-        oscillator.type = 'square';
-        toneGain.gain.value = 0;
-        outputGain.gain.value = OUTPUT_VOLUME;
-        highPass.type = 'highpass';
-        highPass.frequency.value = HIGH_PASS_HERTZ;
-        oscillator.connect(toneGain).connect(outputGain);
-        outputGain.connect(highPass).connect(context.destination);
-        oscillator.start();
-        await context.resume();
-      } catch (error) {
-        console.warn('Browser audio activation unavailable', error);
-        await this.close();
+    try {
+      // Keep the context available for cleanup even if creating a node fails.
+      context = new AudioContext();
+      const tone = context.createOscillator();
+
+      toneGain = context.createGain();
+      outputGain = context.createGain();
+      const highPass = context.createBiquadFilter();
+
+      tone.type = 'square';
+      toneGain.gain.value = 0;
+      outputGain.gain.value = OUTPUT_VOLUME;
+      highPass.type = 'highpass';
+      highPass.frequency.value = HIGH_PASS_HERTZ;
+      tone.connect(toneGain).connect(outputGain);
+      outputGain.connect(highPass).connect(context.destination);
+      tone.start();
+      oscillator = tone;
+      await context.resume();
+    } catch (error) {
+      console.warn('Browser audio activation unavailable', error);
+      await close();
+    }
+  }
+
+  async function close(): Promise<void> {
+    const closing = context;
+
+    activeNoise?.stop();
+    activeNoise = undefined;
+    oscillator?.stop();
+    oscillator = undefined;
+    toneGain = undefined;
+    outputGain = undefined;
+    context = undefined;
+    tonePlays = false;
+
+    try {
+      await closing?.close();
+    } catch (error) {
+      // Cleanup must still restore the page when a browser has already closed audio.
+      console.warn('Browser audio cleanup unavailable', error);
+    }
+  }
+
+  function updateToneGain(): void {
+    if (!context) {
+      return;
+    }
+
+    ok(toneGain, 'An active audio sink needs a tone gain');
+    toneGain.gain.setValueAtTime(tonePlays && !activeNoise ? 1 : 0, context.currentTime);
+  }
+
+  function playTone(frequencyHz: number): void {
+    if (!context) {
+      return;
+    }
+
+    ok(oscillator, 'An active audio sink needs an oscillator');
+    oscillator.frequency.setValueAtTime(frequencyHz, context.currentTime);
+    tonePlays = true;
+    updateToneGain();
+  }
+
+  function silence(): void {
+    tonePlays = false;
+    updateToneGain();
+  }
+
+  function playNoise(noise: Noise): void {
+    if (!context) {
+      return;
+    }
+
+    ok(outputGain, 'An active audio sink needs an output gain');
+    const length = Math.ceil((context.sampleRate * noise.milliseconds) / 1000);
+    const buffer = context.createBuffer(1, length, context.sampleRate);
+    const source = context.createBufferSource();
+
+    fillWithPulses(buffer.getChannelData(0), noise);
+    source.buffer = buffer;
+    source.connect(outputGain);
+    source.onended = () => {
+      if (activeNoise === source) {
+        activeNoise = undefined;
+        updateToneGain();
       }
-    },
+    };
 
-    playTone(frequencyHz: number): void {
-      const { graph } = this;
+    activeNoise?.stop();
+    activeNoise = source;
+    updateToneGain();
+    source.start();
+  }
 
-      if (graph) {
-        graph.oscillator.frequency.setValueAtTime(frequencyHz, graph.context.currentTime);
-        this.tonePlays = true;
-        this.updateToneGain();
-      }
-    },
-
-    silence(): void {
-      this.tonePlays = false;
-      this.updateToneGain();
-    },
-
-    playNoise(noise: Noise): void {
-      if (!this.graph) {
-        return;
-      }
-
-      const { context, outputGain } = this.graph;
-      const length = Math.ceil((context.sampleRate * noise.milliseconds) / 1000);
-      const buffer = context.createBuffer(1, length, context.sampleRate);
-      const source = context.createBufferSource();
-
-      fillWithPulses(buffer.getChannelData(0), noise);
-      source.buffer = buffer;
-      source.connect(outputGain);
-      source.onended = () => {
-        if (this.noise === source) {
-          this.noise = undefined;
-          this.updateToneGain();
-        }
-      };
-
-      this.noise?.stop();
-      this.noise = source;
-      this.updateToneGain();
-      source.start();
-    },
-
-    /** Stop every sound and release the audio context. */
-    async close(): Promise<void> {
-      const { graph } = this;
-
-      this.noise?.stop();
-      this.noise = undefined;
-      graph?.oscillator.stop();
-      this.graph = undefined;
-      this.tonePlays = false;
-
-      try {
-        await graph?.context.close();
-      } catch (error) {
-        // Cleanup must still restore the page when a browser has already closed audio.
-        console.warn('Browser audio cleanup unavailable', error);
-      }
-    },
-
-    updateToneGain(): void {
-      const { graph } = this;
-
-      graph?.toneGain.gain.setValueAtTime(
-        this.tonePlays && !this.noise ? 1 : 0,
-        graph.context.currentTime,
-      );
-    },
-  };
-
-  return output;
+  return { activate, close, playTone, playNoise, silence };
 }
 
 /**
