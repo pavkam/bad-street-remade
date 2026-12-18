@@ -157,9 +157,11 @@ export function* schedulePaths() {
 /** Record the schedules with the same keys the replay tests use. */
 export function captureSchedules() {
   const schedules = {};
+
   for (const { level, entry, path } of schedulePaths()) {
     schedules[level] ??= {};
     schedules[level][`${entry}-${path}`] = scheduleDigest(level, entry, path);
   }
+
   return schedules;
 }
