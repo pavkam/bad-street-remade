@@ -22,6 +22,9 @@ export interface Size {
   readonly height: number;
 }
 
+/** The game's screen size in pixels before the page scales it to fit. */
+export const PICTURE_SIZE: Size = { width: 320, height: 200 };
+
 /** A part of something: where its upper left corner is and how large it is. */
 export interface Area extends Size {
   readonly left: number;

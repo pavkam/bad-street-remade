@@ -91,7 +91,7 @@ export async function shippedArtwork(root, spriteFiles) {
   const load = (path) => import(pathToFileURL(join(root, 'dist', path)).href);
   const [font, { PICTURE_SIZE }, { hudPictureNames }] = await Promise.all([
     load('artwork/font-tiles.js'),
-    load('artwork/picture-size.js'),
+    load('rendering/index.js'),
     load('hud/pictures.js'),
   ]);
   const monochromeWidth = PICTURE_SIZE.width * 2;

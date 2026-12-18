@@ -86,7 +86,7 @@ new Compositor({ width: 320, height: 200 }, [sky, street, units]).compose();
 
 - A layer draws in its own measure and never meets a pixel. Without a `frame` it covers the screen, and without a `view` it measures in percents of its frame: the status panel and every text screen do. The street and the units measure in world units.
 - Scrolling is moving the view. The [`Camera`](../src/streets/camera.ts) gives the street its view, and a shake moves the views of the street and the units for one frame.
-- The size of the picture is given to the `Compositor` in one place ([`picture-size.ts`](../src/artwork/picture-size.ts)). Twice the pixels give the same picture, larger; [tests/compositor.test.mjs](../tests/compositor.test.mjs) holds the game to that.
+- The game passes [`PICTURE_SIZE`](../src/rendering/index.ts) to the `Compositor`. Twice the pixels give the same picture, larger; [tests/compositor.test.mjs](../tests/compositor.test.mjs) holds the game to that.
 
 ## The playfield
 
