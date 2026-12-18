@@ -1,5 +1,4 @@
-import type { Button } from '../keyboard/index.js';
-import type { Session, SessionOptions } from './index.js';
+import type { Button, Session, SessionOptions } from './index.js';
 import { Player, type PlayerName, type PlayerStart } from './player.js';
 
 /** Frames in one second on the stage clock; a real second is 18 (`GameParameters.clock`). */

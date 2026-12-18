@@ -8,10 +8,10 @@ import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 async function tableFramesAfter(code, key) {
   let polls = 0;
   let tableFrames = 0;
-  const { environment, keyboard } = testHost({
+  const { environment } = testHost({
     onBoundary(name, game) {
       if (name === 'high-score.key' && ++polls === 1) {
-        keyboard.press(code, key);
+        game.keyboard.press(code, key);
       }
 
       if (name === 'frame.after' && polls > 0 && game.highScoreScreen.nameEntry === undefined) {

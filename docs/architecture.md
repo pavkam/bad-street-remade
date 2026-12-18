@@ -22,9 +22,7 @@ src/
   ├── game/       the Game, which owns its parts and runs the loop, its timers, keys and sessions, and
   │               what it asks of its host (index.ts)
   ├── page/       the page that hosts the game, its clock, bundled artwork and font
-  ├── keyboard/   the buttons and what the game reads of a keyboard (index.ts), the browser's keyboard
-  ├── testing/    the host a test gives a game: a scripted clock, a keyboard, a recording speaker and
-  │               presenter
+  ├── testing/    the host a test gives a game: a scripted clock, a recording speaker and presenter
   ├── session/    one playthrough: its players, turn, lives, score and clock; knows nothing of the game
   ├── lobby/      the opening, title menu, demo, high scores
   ├── streets/    what a street is, its encounter, the loop that plays it, and the ten streets
@@ -38,7 +36,9 @@ src/
   └── audio/      the sound system: plays sounds on an output, knows nothing of the game
 ```
 
-Only `BrowserGame` (`src/page/browser-game.ts`) and `BrowserPresenter` (`src/rendering/browser-presenter.ts`) touch the page, and both only inside their methods. Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a presenter, a speaker, a key source). `Game` in `src/game/game.ts` builds the subsystems; most classes take that `Game` and reach the others through it, so a class's dependencies are the `this.game.…` expressions in its body.
+Only `BrowserGame` (`src/page/browser-game.ts`) and `BrowserPresenter` (`src/rendering/browser-presenter.ts`) touch the page, and both only inside their methods. Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a presenter and a speaker). `Game` in `src/game/game.ts` builds the subsystems; most classes take that `Game` and reach the others through it, so a class's dependencies are the `this.game.…` expressions in its body.
+
+Each `Game` owns a [keyboard](../src/game/keyboard.ts). The page sends presses and releases to `game.keyboard`, as do tests and replays. Holding a direction affects the next order the player requests. A quick tap that ends between updates still leaves a press in the queue. At each `Game.pollKey()`, the game applies all sound and music switches in order and returns the last key. Losing focus clears held buttons and preserves queued presses.
 
 ## How a frame is produced
 

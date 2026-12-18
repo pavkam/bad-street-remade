@@ -5,7 +5,6 @@ import { browserAudioSink } from '../audio/browser-audio-sink.js';
 import { Game } from '../game/game.js';
 import type { GameArtwork, GameEnvironment } from '../game/index.js';
 import { GameExit } from '../game/game-exit.js';
-import { BrowserKeyboard } from '../keyboard/browser-keyboard.js';
 import { BrowserPresenter } from '../rendering/browser-presenter.js';
 import shippedArtwork from './compiled-artwork.js';
 import fontUrl from './compiled-font.js';
@@ -29,8 +28,6 @@ interface BrowserGameElements {
 export class BrowserGame implements GameEnvironment {
   readonly clock = new BrowserClock();
   readonly speaker = browserAudioSink();
-  /** The keyboard of the game being played: each game starts with one that holds no keys. */
-  keyboard = new BrowserKeyboard();
   /** The streets and families to play; a page of its own sets them in a subclass, the shipped ones when absent. */
   readonly streets?: readonly Street[];
   readonly families?: readonly UnitFamily[] | undefined;
@@ -125,7 +122,6 @@ export class BrowserGame implements GameEnvironment {
       }
 
       this.clock.start();
-      this.keyboard = new BrowserKeyboard();
       const game = new Game(this.display, this);
 
       this.game = game;
@@ -186,19 +182,19 @@ export class BrowserGame implements GameEnvironment {
     }
 
     // With Ctrl or Cmd a key is the browser's: reload, copy, a new tab.
-    if (!ctrlKey && !metaKey && this.keyboard.press(code, key)) {
+    if (!ctrlKey && !metaKey && this.game.keyboard.press(code, key)) {
       event.preventDefault();
     }
   };
 
   private readonly keyUp = (event: KeyboardEvent): void => {
-    if (this.keyboard.release(event.code)) {
+    if (this.game?.keyboard.release(event.code)) {
       event.preventDefault();
     }
   };
 
   private readonly releaseKeys = (): void => {
-    this.keyboard.releaseAll();
+    this.game?.keyboard.releaseAll();
   };
 
   private async stopSession(): Promise<void> {

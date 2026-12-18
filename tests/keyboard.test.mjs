@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
+import { Keyboard } from '../dist/game/keyboard.js';
 import { playKeyboard } from './replays/keyboard.mjs';
 
 // The baseline (written by tools/baseline/write-baseline.mjs) holds, for each poll step of keyboardSteps(), the
@@ -24,7 +24,7 @@ test('keyboard polls and hotkeys keep their baseline, for every press a page can
 });
 
 test('the buttons a caller was given stay as they were when later keys go down and up', () => {
-  const keyboard = new BrowserKeyboard();
+  const keyboard = new Keyboard();
 
   keyboard.press('ArrowRight');
   const before = keyboard.heldButtons();
@@ -36,7 +36,7 @@ test('the buttons a caller was given stay as they were when later keys go down a
 });
 
 test('the keyboard takes the keys of the game and leaves the others to the page', () => {
-  const keyboard = new BrowserKeyboard();
+  const keyboard = new Keyboard();
 
   for (const [code, key] of [
     ['F5', 'F5'],

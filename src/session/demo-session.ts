@@ -1,6 +1,5 @@
-import type { Button } from '../keyboard/index.js';
 import type { DemoPlayer } from './demo-player.js';
-import type { SessionOptions } from './index.js';
+import type { Button, SessionOptions } from './index.js';
 import { BaseSession } from './base-session.js';
 
 /**

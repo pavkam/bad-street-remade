@@ -15,7 +15,7 @@ export async function captureOverlaps(root) {
   // The game moved into a folder of its own on 2026-12-17.
   const { Game } = await module('game/game.js').catch(() => module('game.js'));
   const { PlayerUnit } = await module('units/player/player.js');
-  // A build from before 2026-12-17 has a keyboard of its own.
+  // Only builds that supplied a browser keyboard through the host need one here.
   const { BrowserKeyboard } = await module('keyboard/browser-keyboard.js').catch(() => ({}));
   const rows = [];
 

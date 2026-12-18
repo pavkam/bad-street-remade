@@ -337,7 +337,8 @@ async function load(directory) {
     ),
     unitModule(root, 'facing.js').catch(() => here('dist/entities/motion-rules.js')),
     // A build from before the buttons had a module has no set: it is handed the byte.
-    here('dist/keyboard/index.js')
+    here('dist/game/keyboard.js')
+      .catch(() => here('dist/keyboard/index.js'))
       .then(() => BUTTONS_AS_SET)
       .catch(() => unitModule(root, 'controls.js'))
       .catch(() => here('dist/keyboard.js'))

@@ -3,8 +3,8 @@ import { CombatEngine } from '../combat/engine.js';
 import type { FlowStep, GameArtwork, GameBoundary, GameEnvironment, GameOptions } from './index.js';
 import { GameExit } from './game-exit.js';
 import { FramePacer } from './frame-pacer.js';
-import { KeyReader } from './key-reader.js';
-import { LEAVE_KEY } from './keys.js';
+import { Keyboard } from './keyboard.js';
+import { LEAVE_KEY, MUSIC_KEY, SOUND_KEY } from './keys.js';
 import { SessionMaker } from './session-maker.js';
 import { SoundTimer } from './sound-timer.js';
 import { type RandomInteger, randomInteger } from '../utils.js';
@@ -16,7 +16,6 @@ import { FAMILIES, spritesWithPictures, type UnitFamily } from '../units/familie
 import { StageDirector } from '../streets/stage-director.js';
 import { type Street, streetById } from '../streets/street.js';
 import { GameParameters } from '../parameters.js';
-import type { Keyboard } from '../keyboard/index.js';
 import { Cast } from '../units/cast.js';
 import { checkDrawable, checkFamilies } from '../units/family-checks.js';
 import type { UnitRoster } from '../streets/playfield/roster.js';
@@ -52,8 +51,7 @@ export class Game {
   readonly streets: readonly Street[];
   readonly families: readonly UnitFamily[];
   readonly randomInteger: RandomInteger;
-  /** The host's keyboard; the game looks at it when it polls. */
-  readonly keyboard: Keyboard | undefined;
+  readonly keyboard = new Keyboard();
   /** The street while it is played: who stands where, who may enter, and how everyone moves. */
   readonly playfield: Playfield;
   /** How the units fight each other. */
@@ -97,7 +95,6 @@ export class Game {
   private readonly artwork: GameArtwork | undefined;
   private readonly soundTimer: SoundTimer;
   private readonly pacer = new FramePacer(() => this.host.clock);
-  private readonly keys: KeyReader;
   private readonly sessions: SessionMaker;
   private stopped = false;
 
@@ -110,7 +107,6 @@ export class Game {
     this.families = options.families ?? environment?.families ?? FAMILIES;
     this.randomInteger = options.randomInteger ?? environment?.randomInteger ?? randomInteger;
     this.artwork = options.artwork;
-    this.keyboard = environment?.keyboard;
     checkFamilies(this.families);
     this.cast = new Cast(this.families);
     this.playfield = new Playfield({
@@ -136,16 +132,6 @@ export class Game {
     this.audio = synthesizer(environment?.speaker ?? NO_OUTPUT);
     this.audio.enqueue(streetTheme);
     this.soundTimer = new SoundTimer(this.audio, () => this.host.clock);
-
-    const keyboard = (): Keyboard => {
-      if (!this.keyboard) {
-        throw new Error('Reading player input requires a keyboard');
-      }
-
-      return this.keyboard;
-    };
-
-    this.keys = new KeyReader(keyboard, this.audio);
     this.demoPlayer = new DemoPlayer(this.randomInteger);
     this.sessions = new SessionMaker(this.audio, this.demoPlayer);
     this.current = this.newDemo();
@@ -165,7 +151,7 @@ export class Game {
         get heldByPlayer() {
           return !session().isDemo;
         },
-        readButtons: () => this.session.readButtons() ?? keyboard().heldButtons(),
+        readButtons: () => this.session.readButtons() ?? this.keyboard.heldButtons(),
       },
       currentStreet,
     );
@@ -318,18 +304,29 @@ export class Game {
   /** The last key pressed since the previous poll, if any. */
   pollKey(): string | undefined {
     this.serviceSoundTimer();
-    const key = this.keys.takeLast();
+    let last: string | undefined;
+
+    // Apply every hotkey in order, even when a later press supplies the result of this poll.
+    for (let key = this.keyboard.nextKey(); key !== undefined; key = this.keyboard.nextKey()) {
+      if (key === SOUND_KEY) {
+        this.audio.toggleSound();
+      } else if (key === MUSIC_KEY) {
+        this.audio.toggleMusic();
+      }
+
+      last = key;
+    }
 
     if (this.stopped) {
       throw new GameExit();
     }
 
-    return key;
+    return last;
   }
 
   /** Whether the attack button is held. */
   readFire(): boolean {
-    return this.keys.attackHeld();
+    return this.keyboard.heldButtons().has('attack');
   }
 
   /** Ends the game: it is silent at once, and its loop leaves at its next poll or frame. */

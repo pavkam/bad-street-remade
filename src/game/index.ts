@@ -1,6 +1,5 @@
 // What the game asks of its host and tells it, and what it is built from. The game itself is `Game` (game.ts).
 import type { AudioSink } from '../audio/index.js';
-import type { Keyboard } from '../keyboard/index.js';
 import type { Font, Picture } from '../rendering/index.js';
 import type { Street } from '../streets/street.js';
 import type { UnitFamily } from '../units/families.js';
@@ -56,14 +55,13 @@ export type GameBoundary =
   | 'high-score.key';
 
 /**
- * What the host gives a game to run on: its clock, its speaker, its keyboard, where the picture is shown
- * and how it waits. The page's is `BrowserGame` (src/page/browser-game.ts); a test's is scripted
+ * What the host gives a game to run on: its clock, its speaker, where the picture is shown and
+ * how it waits. The page's is `BrowserGame` (src/page/browser-game.ts); a test's is scripted
  * (src/testing/test-host.ts).
  */
 export interface GameEnvironment extends Omit<GameOptions, 'artwork' | 'font'> {
   clock: GameClock;
   speaker: AudioSink;
-  keyboard: Keyboard;
   /** Show a picture. */
   present(picture: Picture): void;
   yieldInput(): Promise<void>;

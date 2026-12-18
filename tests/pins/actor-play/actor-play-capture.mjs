@@ -3,7 +3,6 @@ import { withRecordedSound } from '../../adapters/recorded/recorded-sound.mjs';
 // Serves actor-play.json: how the units behave in whole games, as digests of their records (unitRecord).
 import { createHash } from 'node:crypto';
 import { Game } from '../../../dist/game/game.js';
-import { BrowserKeyboard } from '../../../dist/keyboard/browser-keyboard.js';
 import { loadRuntimeArtwork } from '../../adapters/artwork.mjs';
 import { unitRecord } from '../../adapters/unit-record.mjs';
 
@@ -40,7 +39,6 @@ async function play(seed, onBoundary) {
           return ++tick;
         },
       },
-      keyboard: new BrowserKeyboard(),
       speaker: {
         playTone: (...args) => sounds.push(['tone', tick, ...args]),
         playNoise: ({ milliseconds }) => sounds.push(['noise', tick, milliseconds]),

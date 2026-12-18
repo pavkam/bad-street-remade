@@ -1,6 +1,5 @@
 import type { Game } from '../game/game.js';
 import type { GameBoundary, GameEnvironment } from '../game/index.js';
-import { BrowserKeyboard } from '../keyboard/browser-keyboard.js';
 import type { TestHost, TestHostOptions } from './index.js';
 import { RecordingPresenter } from './recording-presenter.js';
 import { RecordingSpeaker } from './recording-speaker.js';
@@ -23,14 +22,12 @@ export function testHost(options: TestHostOptions = {}): TestHost {
   } = options;
   const clock = new ScriptedClock(0, onWait);
   const speaker = new RecordingSpeaker(clock, onNoise);
-  const keyboard = new BrowserKeyboard();
   const presenter = new RecordingPresenter(presentationBudget, keepPictures, onPicture);
   const environment: GameEnvironment = {
     randomInteger: () => 0,
     ...rest,
     clock,
     speaker,
-    keyboard,
     present: (picture) => {
       presenter.present(picture);
     },
@@ -46,5 +43,5 @@ export function testHost(options: TestHostOptions = {}): TestHost {
     }),
   };
 
-  return { environment, clock, speaker, keyboard, presenter };
+  return { environment, clock, speaker, presenter };
 }

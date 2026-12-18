@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { Game } from '../../../dist/game/game.js';
-import { BrowserKeyboard } from '../../../dist/keyboard/browser-keyboard.js';
 import { STAND_IN_DISPLAY, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
 
 const PRESENT_BUDGET = 9000;
@@ -38,7 +37,6 @@ export async function capture(script) {
   const game = new Game(STAND_IN_DISPLAY, {
     randomInteger: seededDraws(),
     clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
-    keyboard: new BrowserKeyboard(),
     speaker: { playTone() {}, playNoise() {}, silence() {} },
     async waitMilliseconds() {},
     async yieldInput() {

@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { rowsWithSpare } from '../adapters/spare-row.mjs';
 import artwork from '../../dist/page/compiled-artwork.js';
 import { Game } from '../../dist/game/game.js';
-import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { replayClock } from './clock.mjs';
 import {
   entryScoreOf,
@@ -89,7 +88,6 @@ export async function replayNameEntry(spec, random) {
         return value;
       },
       clock,
-      keyboard: new BrowserKeyboard(),
       speaker: { playTone() {}, playNoise() {}, silence() {} },
       async waitMilliseconds() {},
       async yieldInput() {

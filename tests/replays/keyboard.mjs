@@ -46,8 +46,9 @@ function canHappen(key, character, pressesSincePoll) {
  * press that a page cannot produce (it is left out).
  */
 export function playKeyboard() {
-  const { environment, keyboard, speaker } = testHost();
+  const { environment, speaker } = testHost();
   const game = new Game({}, environment);
+  const { keyboard } = game;
   const answers = [];
   let presses = 0;
   let leftOut = false;
