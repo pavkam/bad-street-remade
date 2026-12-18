@@ -1,3 +1,4 @@
+import { measureFarAnchor, measureNearAnchor } from './geometry.js';
 import { heldStrike } from '../sounds/index.js';
 import type { Hit } from './hit.js';
 import { requiredNamed } from '../utils.js';
@@ -8,7 +9,7 @@ import type { UnitKind } from './kinds.js';
 import type { ShiftedFrame } from './shared/frames.js';
 import type { Pose } from './shared/pose-sheet.js';
 import { ActionLock, heldWidth, Interruption, isDepleted, partnerOf } from './state.js';
-import { worldCoordinate, wrapPage, wrapStep } from './world.js';
+import { worldCoordinate, wrapPage, wrapStep } from '../geometry.js';
 import type { UnitSequence } from './unit-script.js';
 
 interface LaunchedSpawn {
@@ -93,12 +94,12 @@ export abstract class Character extends Unit {
       partner.seen.facing === Facing.Right
         ? this.state.blow.strikerAnchorX +
           this.state.blow.anchorShift -
-          this.game.geometry.measureNearAnchor(this.state, pose) -
+          measureNearAnchor(this.state, pose) -
           ownX
         : this.state.blow.strikerAnchorX +
           this.partnership.width() -
           this.state.blow.anchorShift -
-          this.game.geometry.measureFarAnchor(this.state, pose) -
+          measureFarAnchor(this.state, pose) -
           ownX;
 
     // A byte, see `Blow.strikerAnchorX`: a correction past 127 turns into a step the other way.

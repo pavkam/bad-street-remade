@@ -8,7 +8,8 @@ import staminaEnd from '../../assets/graphics/hud/stamina-end.png';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateFont } from '../rendering/validation.js';
-import { CLOCK_DIGITS, type Hud, HUD_HEIGHT, type Side, STAGE_DIGITS } from './index.js';
+import { HUD_HEIGHT } from '../geometry.js';
+import { CLOCK_DIGITS, type Hud, type Side, STAGE_DIGITS } from './index.js';
 import { formatCounter, ok, validateBoolean, validateInteger, validateObject } from '../utils.js';
 
 const LOW_TIME_SECONDS = 10;

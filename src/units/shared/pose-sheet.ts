@@ -1,3 +1,4 @@
+import { artUnits, PAGE_WIDTH } from '../../geometry.js';
 import type { Image } from '../../rendering/index.js';
 import spriteSizes from './compiled-sprite-sizes.js';
 
@@ -98,13 +99,10 @@ const FIGHTER_ROLES: Readonly<Partial<Record<ReactionRole, keyof FighterPoses>>>
 };
 
 /** The highest hurt floor or ceiling a pose may state: heights count rows within the 256 of a page. */
-const MAX_HURT_ROWS = 255;
+const MAX_HURT_ROWS = PAGE_WIDTH - 1;
 
 /** The resolution of the shipped sprites (assets/graphics/sprites): two pixels across and down for each pixel at `artScale` 1. */
 const SHIPPED_ART_SCALE = 2;
-
-/** World units across one bitmap pixel of a picture at `artScale` 1. */
-const UNITS_PER_ART_PIXEL = 2;
 
 export interface PoseSheet<Name extends string> {
   /** The folder under `assets/graphics/sprites` that holds the sheet's own pictures. */
@@ -364,7 +362,7 @@ function geometryReader(
 
 /** A bitmap measure in world units: a bitmap pixel is two units at artScale 1, one at 2, and so on. */
 function worldUnitsOf(pixels: number, artScale: number, image: string): number {
-  const units = (pixels * UNITS_PER_ART_PIXEL) / artScale;
+  const units = artUnits(pixels, artScale);
 
   if (!Number.isInteger(units)) {
     throw new RangeError(

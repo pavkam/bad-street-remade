@@ -5,7 +5,12 @@ import { hurtExtentOf, reachesAcross, reachesInHeight } from '../../../dist/unit
 import { game as createGame } from '../../../dist/game/game.js';
 import { Facing, UnitDirection } from '../../../dist/units/facing.js';
 import { SIZE_MEASURES, standingOf } from '../../../dist/units/unit-size.js';
-import { FLOOR_ROW } from '../../../dist/units/landmarks.js';
+import {
+  measureFarAnchor,
+  measureNearAnchor,
+  updateFloorStanding,
+} from '../../../dist/units/geometry.js';
+import { FLOOR_ROW } from '../../../dist/geometry.js';
 import { SHIPPED_HITS } from '../../adapters/shipped-hits.mjs';
 import { poolFields, poseName, SHIPPED_POSES, unitRecord } from '../../adapters/unit-record.mjs';
 import { emptyStreet, standIn } from '../../adapters/street-units.mjs';
@@ -154,11 +159,10 @@ const ACTIONS = {
   verticalOverlap: (game, random, records) =>
     reachesInHeight(pick(random, records).seen, pick(random, records).seen, hit(random)),
   nearAnchor: (game, random, records) =>
-    game.playfield.geometry.measureNearAnchor(pickPresent(random, records), pose(random)),
+    measureNearAnchor(pickPresent(random, records), pose(random)),
   farAnchor: (game, random, records) =>
-    game.playfield.geometry.measureFarAnchor(pickPresent(random, records), pose(random)),
-  floorStanding: (game, random, records) =>
-    game.playfield.geometry.updateFloorStanding(pickPresent(random, records)),
+    measureFarAnchor(pickPresent(random, records), pose(random)),
+  floorStanding: (game, random, records) => updateFloorStanding(pickPresent(random, records)),
   scrollLeft: (game, random) => game.playfield.motion.scrollUnitsLeft(random(60)),
   advanceMotion: (game) => game.playfield.motion.advanceHorizontalMotionAndFacing(),
   snapshotGeometry: (game) => game.playfield.motion.snapshotGeometryAndFacing(),

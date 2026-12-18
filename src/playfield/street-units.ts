@@ -4,7 +4,7 @@ import { prepareAction } from '../units/action-cycle.js';
 import { TIMEOUT_INTERVAL_MS } from '../units/entry.js';
 import type { UnitContext } from '../units/index.js';
 import { UnitKind } from '../units/kinds.js';
-import { standingRow } from '../units/landmarks.js';
+import { standingRow } from '../geometry.js';
 import { newUnitState, type UnitState } from '../units/state.js';
 import type { Unit, UnitClass, UnitClasses } from '../units/unit.js';
 import { isSize, SIZE_MEASURES, UnitSize } from '../units/unit-size.js';
@@ -13,9 +13,6 @@ import type { StreetUnits } from './index.js';
 
 const TIMEOUT_STEPS = simulationSteps(TIMEOUT_INTERVAL_MS);
 const OPPONENT_SEARCH_DELAY_MS = 500;
-
-/** The number of units that can hold room at once, excluding the player and props. */
-export const MAX_ROOM_HOLDERS = 2;
 
 /** Keep arrivals in order, including departed units that may still have a partner. */
 export function streetUnits(unitClasses: UnitClasses): StreetUnits {

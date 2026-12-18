@@ -2,7 +2,7 @@ import { simulationSteps } from '../../timing.js';
 import { Enemy } from './enemy.js';
 import { fuseImpact, knockback, recovery } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
-import { roamFreely } from '../screen-edge.js';
+import { roamFreely } from '../movement.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';

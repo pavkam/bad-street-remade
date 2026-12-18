@@ -1,7 +1,6 @@
-import { isLeftOf } from './landmarks.js';
 import { Facing, facingOf, headingOf, oppositeFacing, UnitDirection } from './facing.js';
 import { partnerOf, type UnitState } from './state.js';
-import { RULE_GRID_UNITS, worldCoordinate } from './world.js';
+import { isLeftOf, RULE_GRID_UNITS, worldCoordinate } from '../geometry.js';
 
 /**
  * How far a partner's bearing point lies from its projected x: this many world units ahead

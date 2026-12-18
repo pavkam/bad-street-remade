@@ -21,7 +21,7 @@ src/
   ├── browser-game.ts  the browser host and clock
   ├── timing.ts   millisecond durations and fixed simulation steps
   ├── compiled-artwork.d.ts and compiled-font.d.ts  types for generated assets
-  ├── geometry.ts game resolution and display proportions
+  ├── geometry.ts world coordinates, shared dimensions and display proportions
   ├── parameters.ts  the numbers a designer tunes
   ├── utils.ts    small generic helpers
   ├── game/       game and stage loops, sessions, frame pacing, keyboard input and player orders
@@ -121,9 +121,11 @@ sky.draw(200, 100, font, 'HELLO', { height: 8, align: 'centre', color: 0xffffff 
 
 ## The playfield
 
-Positions run along x in world units on a ring of 512 that wraps (two pages of 256); the street is on the first page and the rest of the ring is off-screen, where opponents leave and re-enter. [`units/landmarks.ts`](../src/units/landmarks.ts) names every landmark once, with the picture; `isLeftOf` there is the one "left of" on a ring, cut open at the split between the two off-screen sides.
+[`geometry.ts`](../src/geometry.ts) defines the logical view independently of the output resolution. The HUD and street share the same screen split. The camera and street definitions share a column width. `panoramaColumns` scales the picture to the visible street height before measuring its width, so doubling both image dimensions leaves every checkpoint in place.
 
-The picture, with every landmark numbered, is the header of that file.
+Horizontal positions wrap around a ring of 512 units. Rows and stored attack anchors wrap at 256. The second page tracks units outside the active area. Facing compares positions from the midpoint of the two return points. Hit tests use a separate seam at the middle of the second page. Exit actions use a unit’s last projected position, while movement uses its current position.
+
+[`units/movement.ts`](../src/units/movement.ts) applies motion and remembers the side a unit left through, even if a reaction changes how it moves. [Unit geometry](../src/units/geometry.ts) applies the pose, facing and sprite offsets. The shared widths of a player and a double-width unit determine how far past each right edge a position counts as wrapped. The [landmark tests](../tests/landmarks.test.mjs) pin the measured limits.
 
 [`playfield()`](../src/playfield/playfield.ts) builds the live street from a roster, a spawner and the movement rules. Their [interfaces](../src/playfield/index.ts) describe the methods each object exposes. The methods keep their state when passed as callbacks. Each game owns its camera, pending shakes and [drawing state](../src/playfield/drawing.ts).
 
@@ -152,7 +154,7 @@ Each pass through the roster starts with a snapshot of the live units. A unit th
 
 ## Rules that hold everywhere
 
-- **Byte arithmetic is explicit.** `x` lives in a 512-unit world that wraps; position and row quantities wrap at 256; health and pending steps are signed. Use the helpers in [`world.ts`](../src/units/world.ts) to keep coordinates within their ranges. Only the rendering code maps those coordinates to pixels.
+- **Byte arithmetic is explicit.** `x` lives in a 512-unit world that wraps; position and row quantities wrap at 256; health and pending steps are signed. Use the helpers in [`geometry.ts`](../src/geometry.ts) to keep coordinates within their ranges. Only the rendering code maps those coordinates to pixels.
 - **Update order is part of the game.** The order of play (the newest unit first, the player last), facing at refresh, linked follow-ups and the order of sound requests are pinned by the replays; do not reorder them without an approved change of play (the order of play itself is one: see [compatibility](evidence/compatibility.md)).
 - **Change one component at a time,** and run the gates in the [README](../README.md): `npm run verify`, the browser suite and, for anything that changes gameplay, rendering or sound, the locked `verify:reference`.
 - **The evidence stays out of `src/`.** DOS registers, packed banks and planes belong in the test adapters; `src/` speaks in streets, stages, encounters and units.

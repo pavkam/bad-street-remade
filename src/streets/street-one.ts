@@ -13,7 +13,7 @@ import {
 } from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-1.png';
 
-// The opening fills 40 world columns. Each following column brings one more street column into view.
+// The opening fills the camera view before the street begins to scroll.
 
 export const firstStreet = street({
   timeLimitSeconds: 160,

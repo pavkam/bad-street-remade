@@ -1,5 +1,5 @@
 import { UnitSize } from '../unit-size.js';
-import { STREET_ROW } from '../landmarks.js';
+import { STREET_ROW } from '../../geometry.js';
 import { Interruption } from '../state.js';
 import { extraLife } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';

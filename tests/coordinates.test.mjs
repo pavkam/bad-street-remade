@@ -1,10 +1,67 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PAGE_WIDTH, WORLD_WIDTH, worldCoordinate, wrapPage } from '../dist/units/world.js';
+import {
+  artUnits,
+  beyondEntryLimit,
+  crossedEdge,
+  gridPosition,
+  inExitBand,
+  offscreenSide,
+  PAGE_WIDTH,
+  panoramaColumns,
+  playerPosition,
+  streetView,
+  WORLD_WIDTH,
+  worldCoordinate,
+  wrapPage,
+} from '../dist/geometry.js';
 
 // The world's two measures wrap.
 test('page and world coordinates wrap, also below zero', () => {
   assert.deepEqual([PAGE_WIDTH, WORLD_WIDTH], [256, 512]);
   assert.deepEqual([wrapPage(-1), wrapPage(256), wrapPage(300)], [255, 0, 44]);
   assert.deepEqual([worldCoordinate(-1), worldCoordinate(512), worldCoordinate(600)], [511, 0, 88]);
+});
+
+test('entry, exit and offscreen tracking use distinct boundaries around the whole ring', () => {
+  for (let x = 0; x < WORLD_WIDTH; x++) {
+    assert.equal(offscreenSide(x), x < 256 ? undefined : x < 390 ? 'left' : 'right', String(x));
+    assert.equal(beyondEntryLimit(x), x < 24 || x > 293, String(x));
+    assert.equal(inExitBand(x), x > 338 && x < 442, String(x));
+  }
+});
+
+test('the player clamps by the displayed anchor and opponents check the near edge first', () => {
+  for (const anchor of [0, 24]) {
+    assert.equal(playerPosition(worldCoordinate(23 - anchor), anchor), 24 - anchor);
+    assert.equal(playerPosition(292 - anchor, anchor), 292 - anchor);
+    assert.equal(playerPosition(364 - anchor, anchor), 292 - anchor);
+    assert.equal(playerPosition(365 - anchor, anchor), 24 - anchor);
+  }
+
+  assert.equal(crossedEdge(23, 0, 48), 'left');
+  assert.equal(crossedEdge(24, 0, 48), undefined);
+  assert.equal(crossedEdge(287, 0, 48), undefined);
+  assert.equal(crossedEdge(288, 0, 48), 'right');
+  assert.equal(crossedEdge(432, 0, 48), 'left');
+  assert.equal(crossedEdge(510, 26, 48), undefined);
+});
+
+test('doubling the artwork dimensions leaves the street and sprite measurements unchanged', () => {
+  assert.equal(panoramaColumns({ width: 928, height: 168 }), 116);
+  assert.equal(panoramaColumns({ width: 1856, height: 336 }), 116);
+  assert.equal(artUnits(24, 1), 48);
+  assert.equal(artUnits(48, 2), 48);
+  assert.deepEqual(streetView(40, false), { left: 0, top: 0, width: 320, height: 168 });
+  assert.deepEqual(streetView(41, true), { left: 8, top: -4, width: 320, height: 168 });
+});
+
+test('invalid coordinates, image dimensions and grid steps fail before arithmetic', () => {
+  assert.throws(() => worldCoordinate('512'), TypeError);
+  assert.throws(() => wrapPage(NaN), RangeError);
+  assert.throws(() => offscreenSide(512), RangeError);
+  assert.throws(() => gridPosition(10, 0), RangeError);
+  assert.throws(() => artUnits(8, 0), RangeError);
+  assert.throws(() => panoramaColumns({ width: 1, height: 0 }), RangeError);
+  assert.throws(() => streetView(0, 1), TypeError);
 });

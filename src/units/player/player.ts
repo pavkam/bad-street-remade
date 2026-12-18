@@ -17,7 +17,7 @@ import { enterFacingRightAt } from '../entry.js';
 import { UnitKind } from '../kinds.js';
 import { GameParameters } from '../../parameters.js';
 import { UnitSize } from '../unit-size.js';
-import { PLAYER_START_X } from '../landmarks.js';
+import { PLAYER_START_X } from '../../geometry.js';
 import { sheet } from './poses.js';
 import type { UnitSequence } from '../unit-script.js';
 

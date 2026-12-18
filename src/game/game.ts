@@ -535,7 +535,7 @@ export function game(options: GameOptions = {}): Game {
 
 /** Units read the current street and controls through these hooks across session changes. */
 function unitContext(game: Game): UnitContext {
-  const { units, spawner, geometry } = game.playfield;
+  const { units, spawner } = game.playfield;
 
   const play: UnitPlay = {
     get street() {
@@ -566,7 +566,6 @@ function unitContext(game: Game): UnitContext {
     shared: game.cast.shared,
     units,
     spawner,
-    geometry,
     rules: GameParameters,
     audio: game.audio,
     purse: game.purse,

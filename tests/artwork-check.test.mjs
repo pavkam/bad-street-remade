@@ -27,7 +27,7 @@ function street(play) {
  * What the check says of the shipped ten, once per street, wave, spawn and kind (the same wave is
  * reported for each restart point that plays it). None is a defect to repair: the shipped scripts'
  * recorded tapes pass, so each is listed with what the engine does.
- * All nineteen are the engine's first limit, two enemies at a time (MAX_ROOM_HOLDERS): the
+ * All nineteen are the engine's first limit, two enemies at a time: the
  * spawn that comes while two others of its wave are alive. Before the check named its reasons in the
  * engine's order, the rows of level 3 to 10 read 'no-room' (the tiles never refused them: two
  * ordinary enemies and a tall one always fit) and the level 9 karate wave and level 10 closing

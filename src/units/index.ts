@@ -5,7 +5,6 @@ import type { UnitSpawn } from './entry.js';
 import type { Track } from '../audio/index.js';
 import type { Facing } from './facing.js';
 import type { UnitKind } from './kinds.js';
-import type { Geometry } from './geometry.js';
 import type { RandomInteger } from '../utils.js';
 import type { PlayerOrders } from './player/index.js';
 import type { SpawnBehavior } from './action.js';
@@ -131,11 +130,6 @@ export interface UnitContext {
   /** Spawning, and changing a unit's size. */
   readonly spawner: RoomKeeper;
   readonly rules: UnitRules;
-  /** Where a unit's anchors are, and whether the player stands on the floor. */
-  readonly geometry: Pick<
-    Geometry,
-    'measureFarAnchor' | 'measureNearAnchor' | 'project' | 'updateFloorStanding'
-  >;
   /** What plays the units' sounds (see `Unit.sound`). */
   readonly audio: {
     play(effect: Track, priority: number, reason: string): void;

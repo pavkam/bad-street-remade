@@ -1,7 +1,7 @@
 import { gorillaAttack } from '../projectiles/gorilla-attack.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
-import { ENTER_FROM_RIGHT_X } from '../landmarks.js';
+import { ENTER_FROM_RIGHT_X } from '../../geometry.js';
 import { Interruption } from '../state.js';
 import { landing } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';

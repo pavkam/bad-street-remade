@@ -4,7 +4,7 @@ import { UnitKind } from '../../dist/units/kinds.js';
 import { SpawnBehavior } from '../../dist/units/action.js';
 import { spawnName } from './unit-record.mjs';
 import { game as createGame } from '../../dist/game/game.js';
-import { MAX_ROOM_HOLDERS } from '../../dist/playfield/street-units.js';
+import { PLACES } from '../../dist/geometry.js';
 import { emptyStreet, othersOf, statesOf } from './street-units.mjs';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
@@ -27,7 +27,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
     // Force short stalls even in waves whose mix of sizes never fills the street.
     const forced = scenario === 'backpressure' && tick % 37 < 3;
 
-    if (forced || units.roomHolders() >= MAX_ROOM_HOLDERS || !units.hasPlaceFor(spawn.role)) {
+    if (forced || units.roomHolders() >= PLACES.length || !units.hasPlaceFor(spawn.role)) {
       stalled = true;
     }
 
