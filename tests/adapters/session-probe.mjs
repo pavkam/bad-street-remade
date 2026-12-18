@@ -1,5 +1,4 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
-import './recorded/prop-doubled-lines.mjs';
 import { fontTiles } from '../../dist/artwork/font-tiles.js';
 import { Game } from '../../dist/game/game.js';
 import { TitleMenu } from '../../dist/lobby/menu.js';
@@ -512,8 +511,4 @@ export function displayedDigitsOf(player) {
 // in 0/1 outcomes: whether a boundary response is held, and whether the prop draws doubled lines.
 export function boundaryResponseHeldOf({ response }) {
   return Number(response.streetEdgeHeld);
-}
-
-export function propDoubledLinesOf(slots) {
-  return Number(slots.propDoubledLines);
 }
