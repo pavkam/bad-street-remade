@@ -1,4 +1,4 @@
-import { LEAVE_KEY } from '../game/keys.js';
+import { LEAVE_KEY } from '../game/index.js';
 
 /** The key that erases the last typed character. */
 const ERASE_KEY = '\b';

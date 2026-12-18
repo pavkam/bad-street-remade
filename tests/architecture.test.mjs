@@ -216,7 +216,7 @@ test('the keyboard only needs the session button type and game keys', () => {
   const source = readFileSync('src/game/keyboard.ts', 'utf8');
 
   for (const [, from] of source.matchAll(/from '([^']*)'/g)) {
-    assert.ok(['../session/index.js', './keys.js'].includes(from), from);
+    assert.ok(['../session/index.js', './index.js'].includes(from), from);
   }
 });
 

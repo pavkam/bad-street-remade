@@ -1,4 +1,3 @@
-import type { Session } from '../session/index.js';
 import type { Camera } from './camera.js';
 import { Encounter, type EncounterContext } from './encounter.js';
 import { EncounterState } from './encounter-state.js';
@@ -7,17 +6,15 @@ import type { Slots } from './playfield/slots.js';
 import type { Street } from './street.js';
 import type { StreetScenery } from './street-scenery.js';
 
-/** What the stage director needs of the game: the streets, what an encounter reads, the units on the street, the camera and the scenery. */
-interface StageDirectorContext {
+/** The director and its encounters share the live session, playfield and camera. */
+type StageDirectorContext = EncounterContext & {
   readonly playfield: Pick<Playfield, 'move' | 'scrollLeft'> & {
     readonly slots: Pick<Slots, 'advanceTimeouts'>;
   };
   readonly streets: readonly Street[];
-  readonly encounters: EncounterContext;
-  readonly session: Pick<Session, 'active'>;
   readonly camera: Pick<Camera, 'advance' | 'worldColumn'>;
   readonly scenery: Pick<StreetScenery, 'enter'>;
-}
+};
 
 /**
  * Runs the stage the active player is on: assembles the street's encounter and exposes its state, enters
@@ -70,7 +67,7 @@ export class StageDirector {
       return false;
     }
 
-    this.running = new Encounter(this.game.encounters, street, restart.index);
+    this.running = new Encounter(this.game, street, restart.index);
 
     return true;
   }

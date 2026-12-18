@@ -1,5 +1,5 @@
 import type { Button } from '../session/index.js';
-import { MUSIC_KEY, SOUND_KEY } from './keys.js';
+import { MUSIC_KEY, SOUND_KEY } from './index.js';
 
 /** The keys that are buttons, by their place on the keyboard (`KeyboardEvent.code`). */
 const BUTTON_KEYS: Readonly<Partial<Record<string, Button>>> = {
@@ -53,6 +53,7 @@ export class Keyboard {
     return true;
   }
 
+  /** Release a physical key and report whether the game had accepted its press. */
   release(code: string): boolean {
     if (!this.keysDown.delete(code)) {
       return false;
@@ -79,6 +80,7 @@ export class Keyboard {
     return new Set(this.buttons);
   }
 
+  /** Consume the oldest queued press, even if its key has since been released. */
   nextKey(): string | undefined {
     return this.pressed.shift();
   }
