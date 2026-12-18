@@ -1,7 +1,7 @@
 // The game's artwork as it ships, and picture files as the game holds them.
 import { image } from '../../dist/rendering/index.js';
 import { readFileSync } from 'node:fs';
-import { hud } from '../../dist/hud/index.js';
+import { hud } from '../../dist/hud/hud.js';
 import { drawnBy } from './recording-surface.mjs';
 import { colorOf, SCREEN_COLORS } from '../../dist/rendering/color.js';
 import artwork from '../../dist/page/compiled-artwork.js';

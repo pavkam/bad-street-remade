@@ -35,7 +35,7 @@ import { INITIAL_POSE } from '../units/player/poses.js';
 import { extraLife, impact, streetTheme } from '../sounds/index.js';
 import { Camera } from '../streets/camera.js';
 import { StreetShake } from '../streets/shake.js';
-import { hud } from '../hud/index.js';
+import { hud } from '../hud/hud.js';
 import { UnitSprites } from '../streets/playfield/unit-sprites.js';
 import type { Session, SessionOptions } from '../session/index.js';
 import { DemoSession } from '../session/demo-session.js';

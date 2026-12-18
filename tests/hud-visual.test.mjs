@@ -1,7 +1,7 @@
 import { image } from '../dist/rendering/index.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hud } from '../dist/hud/index.js';
+import { hud } from '../dist/hud/hud.js';
 import { colorOf, SCREEN_COLORS } from '../dist/rendering/color.js';
 import { surface } from '../dist/rendering/surface.js';
 import { GameResolution } from '../dist/geometry.js';
