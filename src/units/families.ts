@@ -10,10 +10,9 @@ import type { UnitKind } from './kinds.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
 import type { UnitClass } from './unit.js';
 import { basketBaller } from './enemies/basket-baller.js';
-import { bomb } from './props/bomb.js';
+import { bomb, flyingHeart, speechBubble } from './props/index.js';
 import { bulldog } from './enemies/bulldog.js';
 import { fatty } from './enemies/fatty.js';
-import { flyingHeart } from './props/flying-heart.js';
 import { gorilla } from './enemies/gorilla.js';
 import { granny } from './enemies/granny.js';
 import { karateGuy } from './enemies/karate-guy.js';
@@ -22,7 +21,6 @@ import { motorcyclist } from './enemies/motorcyclist.js';
 import { player } from './player/player.js';
 import { invisibleProjectile } from './projectiles/invisible-projectile.js';
 import { scalper } from './enemies/scalper.js';
-import { speechBubble } from './props/speech-bubble.js';
 
 /** One kind of unit: the class that plays it and the size its pictures need in the street. */
 export type FamilyKind = {
