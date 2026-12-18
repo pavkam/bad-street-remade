@@ -5,7 +5,7 @@ import type { StreetShake } from '../shake.js';
 import { PLAYER_SLOT, Slots } from './slots.js';
 import { UnitRoster } from './roster.js';
 import type { SpawnResult, UnitServices } from '../../units/index.js';
-import { UnitSpawner } from './spawner.js';
+import { seeAtEntry, UnitSpawner } from './spawner.js';
 import { Geometry } from '../../units/geometry.js';
 import { SlotMotion } from './motion.js';
 import type { UnitSpawn } from '../entry.js';
@@ -13,6 +13,8 @@ import type { SpawnBehavior } from '../../units/action.js';
 import { advanceAnimation } from '../../units/action-cycle.js';
 import { GameParameters } from '../../parameters.js';
 import { PlayerUnit } from '../../units/player/player.js';
+import { cut } from '../../spike.js';
+import { UnitKind } from '../../units/kinds.js';
 
 /** What the playfield is made from. */
 export interface PlayfieldOptions {
@@ -60,9 +62,19 @@ export class Playfield {
    * the street lets its script fill is taken, or when the unit's size waits for room.
    */
   enter(spawn: UnitSpawn, behavior?: SpawnBehavior): SpawnResult {
-    const free = this.slots.lowestFreeWithRoom();
+    const free = this.slots.lowestFreeWithRoom(cut('zero') && spawn.role !== UnitKind.Player);
 
-    return free === undefined ? 'retry' : this.spawner.spawn(free, spawn, behavior);
+    if (free === undefined) {
+      return 'retry';
+    }
+
+    const result = this.spawner.spawn(free, spawn, behavior);
+
+    if (result === 'spawned') {
+      seeAtEntry(free, 'street entry');
+    }
+
+    return result;
   }
 
   /**

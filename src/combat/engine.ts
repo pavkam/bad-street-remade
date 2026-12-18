@@ -1,3 +1,4 @@
+import { occupantOf, targetOccupantOf } from '../spike.js';
 import type { Slot } from '../units/state.js';
 import type { Combat, Combatant, Hit, Standings } from './index.js';
 import { Reach } from './reach.js';
@@ -50,6 +51,7 @@ export class CombatEngine implements Combat {
     striker.becomePartnerOf(struck);
     striker.state.holdState = HoldState.Selected;
     striker.state.target = struck;
+    targetOccupantOf.set(striker.state, occupantOf.get(struck));
 
     return true;
   }

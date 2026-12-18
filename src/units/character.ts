@@ -1,3 +1,4 @@
+import { seeAtEntry } from '../streets/playfield/spawner.js';
 import { heldStrike } from '../sounds/index.js';
 import type { Hit } from '../combat/index.js';
 import { requiredNamed } from '../utils.js';
@@ -75,6 +76,7 @@ export abstract class Character extends Unit {
     created.x = worldCoordinate(this.state.x + offset);
     // Rows count down the page: one thrown from the bottom row appears at the top (as the ball does, below).
     created.y = wrapPage(this.state.y - spawn.yOffset);
+    seeAtEntry(created, 'launch');
 
     return true;
   }

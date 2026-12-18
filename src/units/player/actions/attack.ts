@@ -1,3 +1,4 @@
+import { note, occupantOf, targetOccupantOf } from '../../../spike.js';
 import { HoldState } from '../../../combat/hold.js';
 import { sheet } from '../poses.js';
 import { requiredNamed } from '../../../utils.js';
@@ -54,6 +55,10 @@ export abstract class Attack extends Action {
     }
 
     const { role } = state.target;
+
+    if (occupantOf.get(state.target) !== targetOccupantOf.get(state) && state.target.index >= 0) {
+      note('target read: ' + (role === undefined ? 'now free' : 'now held by another unit'));
+    }
 
     return role !== undefined && requiredNamed(game.roles, role).attributes[trait];
   }

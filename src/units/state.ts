@@ -5,6 +5,7 @@ import { SIZE_MEASURES, type Standing } from './unit-size.js';
 import type { UnitKind } from './kinds.js';
 import type { BoundaryMode, Facing, MotionFrames, UnitDirection } from './facing.js';
 import type { Pose } from './shared/pose-sheet.js';
+import { note, occupantOf, partnerOccupantOf } from '../spike.js';
 
 /**
  * What the player last saw of a unit: the values the last render step committed. They are written
@@ -125,8 +126,7 @@ export enum Interruption {
  */
 export interface Slot {
   /** The slot's place in `items`. */
-  readonly index: number;
-  /**
+  readonly index: number;  /**
    * Whether a prop-sized unit's picture is drawn with each row on two lines. A prop's arrival
    * sets it; the units that fly (bomb, heart, banana) clear it for themselves.
    */
@@ -227,7 +227,17 @@ export function partnerOf(slot: Slot): Slot {
     throw new Error('The slot has no partner');
   }
 
-  return slot.partner;
+  const { partner } = slot;
+
+  if (occupantOf.get(partner) !== partnerOccupantOf.get(slot) && partner.index >= 0) {
+    note(
+      'partner read: ' +
+        (partner.index === 0 ? 'the first place, ' : 'another place, ') +
+        (partner.role === undefined ? 'now free' : 'now held by another unit'),
+    );
+  }
+
+  return partner;
 }
 
 /** A unit with no health left (zero or below) has no stamina. */

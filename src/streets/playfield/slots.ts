@@ -9,6 +9,7 @@ import { HoldState } from '../../combat/hold.js';
 import { standingRow } from '../landmarks.js';
 import { requiredAt } from '../../utils.js';
 import type { UnitSpawn } from '../entry.js';
+import { arrivalOf, cut, note, occupantOf } from '../../spike.js';
 
 /**
  * The enemies' timers all step together, once every this many frames, so a spawn's `timeoutFrames`
@@ -118,7 +119,17 @@ export class Slots implements UnitPlaces, Standings {
    * another unit can stand there, so a reader that needs a player tests the role first.
    */
   get player(): Slot {
-    return this.at(PLAYER_SLOT);
+    const first = this.at(PLAYER_SLOT);
+
+    if (first.role !== UnitKind.Player) {
+      note(
+        first.role === undefined
+          ? 'player place read while free'
+          : 'player place read while another unit stands there',
+      );
+    }
+
+    return first;
   }
 
   /**
@@ -127,6 +138,42 @@ export class Slots implements UnitPlaces, Standings {
    * reaches it, so one that a body of the loop frees or fills further down is seen as it then is.
    */
   *allSlots(): Generator<Slot> {
+    if (cut('arrival')) {
+      // The newest unit first, the player last; one that arrives while the others act waits its turn.
+      let last = Infinity;
+
+      for (;;) {
+        let next: Slot | undefined;
+        let best = -1;
+
+        for (const slot of this.items) {
+          const stamp = arrivalOf.get(slot);
+
+          if (slot.index !== PLAYER_SLOT && stamp !== undefined && stamp < last && stamp > best) {
+            best = stamp;
+            next = slot;
+          }
+        }
+
+        if (next === undefined) {
+          break;
+        }
+
+        last = best;
+        yield next;
+      }
+
+      for (const slot of this.items) {
+        if (slot.index !== PLAYER_SLOT && arrivalOf.get(slot) === undefined) {
+          yield slot;
+        }
+      }
+
+      yield this.at(PLAYER_SLOT);
+
+      return;
+    }
+
     for (let index = SLOT_COUNT - 1; index >= 0; index--) {
       yield this.at(index);
     }
@@ -171,6 +218,8 @@ export class Slots implements UnitPlaces, Standings {
    * given back by the caller first (`leaveRoom`), where the original did so.
    */
   free(slot: Slot): void {
+    occupantOf.delete(slot);
+    arrivalOf.delete(slot);
     slot.role = undefined;
     slot.standing = undefined;
   }
@@ -182,7 +231,7 @@ export class Slots implements UnitPlaces, Standings {
    */
   highestFree(): Slot | undefined {
     for (const slot of this.allSlots()) {
-      if (slot.role === undefined) {
+      if (slot.role === undefined && !(cut('zero') && slot.index === PLAYER_SLOT)) {
         return slot;
       }
     }
@@ -232,7 +281,7 @@ export class Slots implements UnitPlaces, Standings {
    * from the front, and none is given while MAX_ROOM_HOLDERS units already use the room of the street.
    * The two searches differ as the original's two do; the recorded plays pin each of them.
    */
-  lowestFreeWithRoom(): Slot | undefined {
+  lowestFreeWithRoom(notFirst = false): Slot | undefined {
     let owners = 0;
 
     for (const slot of this.allSlots()) {
@@ -243,6 +292,8 @@ export class Slots implements UnitPlaces, Standings {
 
     return owners >= MAX_ROOM_HOLDERS
       ? undefined
-      : this.items.find((slot) => slot.role === undefined);
+      : this.items.find(
+          (slot) => slot.role === undefined && !(notFirst && slot.index === PLAYER_SLOT),
+        );
   }
 }

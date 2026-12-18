@@ -19,6 +19,51 @@ import { requiredNamed } from '../../utils.js';
 import type { RoleDefinition } from '../../units/cast.js';
 import type { UnitRoster } from './roster.js';
 import { UnitKind } from '../../units/kinds.js';
+import {
+  cut,
+  lastOccupantOf,
+  note,
+  occupantOf,
+  partnerOccupantOf,
+  PLAYER_TOKEN,
+  stampArrival,
+  targetOccupantOf,
+} from '../../spike.js';
+import { HoldState } from '../../combat/hold.js';
+import { Interruption } from '../../units/state.js';
+import { Facing } from '../../units/facing.js';
+import { geometryOf } from '../../units/geometry.js';
+import { RULE_GRID_UNITS, worldCoordinate } from '../../units/world.js';
+
+/** What a unit is seen as where it enters: its own place, not the last occupant's (spike). */
+export function seeAtEntry(slot: Slot, how: string | undefined): void {
+  const grid = RULE_GRID_UNITS;
+
+  if (slot.standing === undefined) {
+    return;
+  }
+
+  let x = grid * Math.floor(slot.x / grid);
+
+  if (slot.seen.facing === Facing.Left) {
+    x += SIZE_MEASURES[slot.standing.size].width - geometryOf(slot.seen.pose).anchor;
+  }
+
+  const projectedX = worldCoordinate(x);
+
+  if (how !== undefined && slot.seen.projectedX !== projectedX) {
+    note(how + ': is seen where the last occupant of its place was');
+  }
+
+  if (how !== undefined && slot.seen.height !== slot.y) {
+    note(how + ': is seen at the height of the last occupant of its place');
+  }
+
+  if (cut('seen')) {
+    slot.seen.projectedX = projectedX;
+    slot.seen.height = slot.y;
+  }
+}
 
 /** The street's answer to a request for room: the standing granted, or none and what a denied spawn does. */
 interface RoomOutcome {
@@ -171,6 +216,7 @@ export class UnitSpawner implements RoomKeeper {
       return whenDenied === 'waits' ? 'retry' : 'dropped';
     }
 
+    this.spikeEntry(slot, role);
     slot.spawn = spawn;
     slot.role = role;
 
@@ -184,8 +230,132 @@ export class UnitSpawner implements RoomKeeper {
     this.resetMotionAndFrames(slot, standing);
     this.startUnit(slot, behavior);
     this.placeAtEntry(slot, spawn, standing);
+    seeAtEntry(slot, undefined);
 
     return 'spawned';
+  }
+
+  /** Spike: counts what a new unit would take from the last occupant, and cuts what is asked. */
+  private spikeEntry(slot: Slot, role: UnitKind): void {
+    note('entry');
+
+    if (slot.index === PLAYER_SLOT && role !== UnitKind.Player) {
+      note('entry: a unit that is not the player takes the first place');
+    }
+
+    if (slot.shownPose !== undefined) {
+      note('entry: wears the last shown pose of its place');
+    }
+
+    if (slot.seen.pose !== undefined) {
+      note('entry: is seen in the last seen pose of its place');
+    }
+
+    if (slot.motion.speed !== 0) {
+      note('entry: takes over a speed');
+    }
+
+    if (slot.motion.fraction !== 0) {
+      note('entry: takes over a fraction of x');
+    }
+
+    if (slot.holdState !== HoldState.Released) {
+      note('entry: takes over a hold state');
+    }
+
+    if (slot.actionMode !== Interruption.ByAnything) {
+      note('entry: takes over an action mode');
+    }
+
+    if (slot.blow.by !== undefined) {
+      note('entry: takes over a blow');
+    }
+
+    if (!slot.doubledLines) {
+      note('entry: takes over single lines');
+    }
+
+    const last = lastOccupantOf.get(slot);
+
+    if (cut('links') && last !== undefined && last !== PLAYER_TOKEN) {
+      // Whoever was linked to the unit that left keeps what it left, not the newcomer.
+      const ghost: Slot = {
+        ...slot,
+        index: -1,
+        role: undefined,
+        standing: undefined,
+        seen: { ...slot.seen },
+        motion: { ...slot.motion },
+        blow: { ...slot.blow },
+        timeout: { ...slot.timeout },
+        shownFrame: { ...slot.shownFrame },
+      };
+
+      for (const other of this.slots.items) {
+        if (other.partner === slot && partnerOccupantOf.get(other) === last) {
+          other.partner = ghost;
+        }
+
+        if (other.target === slot && targetOccupantOf.get(other) === last) {
+          other.target = ghost;
+        }
+      }
+    }
+
+    const occupant = role === UnitKind.Player ? PLAYER_TOKEN : { role };
+
+    occupantOf.set(slot, occupant);
+    lastOccupantOf.set(slot, occupant);
+
+    const enemy = role !== UnitKind.Player;
+
+    if (enemy) {
+      stampArrival(slot);
+    }
+
+    if (cut('shown-all')) {
+      slot.shownPose = this.units.spikeFirstPose(requiredNamed(this.roles, role).sheet);
+    }
+
+    if (cut('seenpose-all')) {
+      slot.seen.pose = this.units.spikeFirstPose(requiredNamed(this.roles, role).sheet);
+    }
+
+    if (cut('pose') || cut('shown') || (enemy && cut('shown-e'))) {
+      slot.shownPose = undefined;
+    }
+
+    if (cut('pose') || cut('seenpose') || (enemy && cut('seenpose-e'))) {
+      slot.seen.pose = undefined;
+    }
+
+    if (enemy && cut('seenpose-own')) {
+      slot.seen.pose = this.units.spikeFirstPose(requiredNamed(this.roles, role).sheet);
+    }
+
+    if (enemy && cut('shown-own')) {
+      slot.shownPose = this.units.spikeFirstPose(requiredNamed(this.roles, role).sheet);
+    }
+
+    if (cut('motion') || cut('speed')) {
+      slot.motion.speed = 0;
+    }
+
+    if (cut('motion') || cut('fraction')) {
+      slot.motion.fraction = 0;
+    }
+
+    if (cut('state')) {
+      slot.holdState = HoldState.Released;
+      slot.actionMode = Interruption.ByAnything;
+      slot.blow = {
+        by: undefined,
+        anchorShift: 0,
+        strikerAnchorX: 0,
+        direction: UnitDirection.Right,
+      };
+      slot.doubledLines = true;
+    }
   }
 
   /** A new unit starts still, undrawn and without a target; props and bubbles act at once. */

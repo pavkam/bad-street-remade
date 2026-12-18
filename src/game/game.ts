@@ -1,3 +1,4 @@
+import { gaugeOccupantOf, occupantOf } from '../spike.js';
 import { Playfield } from '../streets/playfield/playfield.js';
 import { CombatEngine } from '../combat/engine.js';
 import type { FlowStep, GameBoundary, GameEnvironment, GameOptions } from './index.js';
@@ -185,6 +186,7 @@ export class Game {
       unitIn: (slot) => units.of(slot),
       onStruck: (struck) => {
         this.hud.gauges.opponent = struck;
+        gaugeOccupantOf.set(this.hud.gauges, occupantOf.get(struck));
       },
     });
     // A unit reaches the other units through its context, which holds the roster, so the roster gets

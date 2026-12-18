@@ -1,3 +1,4 @@
+import { occupantOf, partnerOccupantOf } from '../spike.js';
 import { heldWidth, partnerOf, type Slot } from './state.js';
 
 /**
@@ -17,6 +18,7 @@ export class Partnership {
   /** The unit is now partnered with `other`. */
   take(other: Slot): void {
     this.state.partner = other;
+    partnerOccupantOf.set(this.state, occupantOf.get(other));
     this.width();
   }
 

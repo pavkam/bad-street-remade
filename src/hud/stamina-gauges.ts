@@ -1,3 +1,4 @@
+import { cut, gaugeOccupantOf, note, occupantOf } from '../spike.js';
 // The stamina gauges under the clock: the player's, and the opponent's with the word ENEMY, which
 // follows the last fighter struck or, failing one, looks for one every few updates.
 import { SCREEN_COLOURS } from '../artwork/colours.js';
@@ -59,6 +60,14 @@ export class StaminaGauges {
 
   /** The tracked opponent, or undefined when nobody is tracked or the unit is gone. */
   private liveOpponent(): Slot | undefined {
+    if (this.opponent?.role !== undefined && occupantOf.get(this.opponent) !== gaugeOccupantOf.get(this)) {
+      note('opponent gauge: follows a new unit in the same place');
+
+      if (cut('gauge')) {
+        return undefined;
+      }
+    }
+
     return this.opponent?.role === undefined ? undefined : this.opponent;
   }
 
@@ -78,6 +87,7 @@ export class StaminaGauges {
       }
 
       this.opponent = slot;
+      gaugeOccupantOf.set(this, occupantOf.get(slot));
       this.opponentCountdown = OPPONENT_SEARCH_DELAY_FRAMES;
       break;
     }

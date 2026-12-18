@@ -1,3 +1,4 @@
+import type { Pose } from '../../units/shared/pose-sheet.js';
 import { prepareAction } from '../../units/action-cycle.js';
 import type { Slot } from '../../units/state.js';
 import type { Slots } from './slots.js';
@@ -24,6 +25,13 @@ export class UnitRoster {
    */
   supply(context: UnitContext): void {
     this.context = context;
+  }
+
+  /** Spike: the first pose of a kind's sheet. */
+  spikeFirstPose(sheet: string): Pose | undefined {
+    const poses = this.context?.sheets.poses[sheet as keyof typeof this.context.sheets.poses];
+
+    return poses === undefined ? undefined : Object.values(poses.poses)[0];
   }
 
   get(index: number): Unit | undefined {
