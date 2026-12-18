@@ -33,7 +33,7 @@ export interface EncounterContext {
 
 /**
  * Owns encounter execution and is the host of the street's script: it runs the generator the street's
- * stretches make, a step at a time. Unit allocation, drawing and audio remain in the verified engine.
+ * stretches make, a step at a time. Unit allocation, drawing and audio remain in the engine.
  * It is cancelled only between updates, by the stage director.
  */
 export class Encounter implements EncounterScene {
@@ -179,7 +179,7 @@ export class Encounter implements EncounterScene {
     return spawn;
   }
 
-  /** The original street's timeout request excludes the player and the transient body variant. */
+  /** A street's timeout request excludes the player and the transient body variant. */
   triggerEnemyTimeouts(cast?: EnemyCast, which: EnemyFilter = {}): void {
     const requested = cast && this.spawnOf(cast, 'a timeout', which.from);
 
@@ -267,7 +267,7 @@ export class Encounter implements EncounterScene {
   }
 
   private absoluteProgressWait(column: number): StreetSignal {
-    // This is the world-column counter, including the original 40-column background prefill.
+    // This is the world-column counter, including the 40-column background prefill.
     return this.retry(() =>
       this.game.camera.hasPassedColumn(column) ? StreetSignal.Continue : StreetSignal.Wait,
     );

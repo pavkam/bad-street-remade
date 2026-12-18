@@ -340,8 +340,8 @@ export class StagePlay {
       this.game.screenText.show(timeBonus(this.game.hud.clock.text()));
     }
 
-    // The bar is drawn when the lives change, as in the original. In play it already shows them; the
-    // recordings that set the lives by hand show the old bar through the count.
+    // The bar is drawn when the lives change. In play it already shows them; a test that sets the
+    // lives by hand shows the old bar through the count.
     if (this.game.session.awardTimeBonus(this.game.session.secondsRemaining)) {
       this.game.hud.showActivePlayerLives();
     }

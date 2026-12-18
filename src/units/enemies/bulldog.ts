@@ -49,7 +49,7 @@ const BARKS = 5;
 /** The kick that sends him away for good. */
 const KICKED_AWAY: BlowPrice = { stamina: 3, score: 50 };
 /** The leap's height gained in each frame: he rises, hangs at the top (0), then falls. */
-// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per frame
+// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- heights, one per frame
 const LEAP = [9, 7, 5, 1, 0, -1, -5, -7] as const;
 
 /** Trots up to the player, leaps and bites; now and then he stops to bark. */

@@ -64,7 +64,7 @@ export function checkFamilies(families: readonly UnitFamily[]): void {
 }
 
 /**
- * The renderer draws a picture at the original's resolution (`artScale` 1) or twice it (2): a family
+ * The renderer draws a picture at base resolution (`artScale` 1) or twice it (2): a family
  * whose sheet states another is refused when the game is built, not at the first frame that shows it.
  * The rules play any scale identically, so `checkFamilies` accepts it.
  */

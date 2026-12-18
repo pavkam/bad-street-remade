@@ -9,7 +9,7 @@ import type { UnitSequence } from '../../unit-script.js';
 const { poses } = sheet;
 
 /** The climbs of the three jumps, each as the height gained on every update (27, 42 and 21 in all). */
-/* eslint-disable @typescript-eslint/no-magic-numbers -- the original's heights, one per frame */
+/* eslint-disable @typescript-eslint/no-magic-numbers -- heights, one per frame */
 const LOW_TUCKED_CLIMB = [1, 15, 8, 2, 1];
 const HIGH_RAISED_CLIMB = [24, 10, 6, 2];
 const LOW_RAISED_CLIMB = [16, 4, 1];

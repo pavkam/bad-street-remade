@@ -11,7 +11,7 @@ import { tenthStreet } from './street-ten.js';
 import type { Street } from './street.js';
 
 /**
- * The ten streets of the original game, by the street's number in the original's content table.
+ * The game's ten streets, by street number.
  * The displayed stage number advances independently, following each street's `nextId`. A game with
  * no streets of its own plays these; one that adds a street spreads them.
  */

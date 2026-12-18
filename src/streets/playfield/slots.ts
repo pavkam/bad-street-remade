@@ -21,10 +21,8 @@ export const SLOT_COUNT = 5;
 
 /**
  * The slot the player stands in. The player only ever stands in the first slot; between the player's
- * death and the restart another unit can stand there (level 10's final encounter, recorded on DOS).
- * Its spawn is the first of a stage and takes the first free slot of an emptied pool (traced over
- * 56 spawns of the test runs; the original writes its player-slot cell only there and when it
- * clears the pool).
+ * death and the restart another unit can stand there (level 10's final encounter).
+ * Its spawn is the first of a stage and takes the first free slot of an emptied pool.
  */
 export const PLAYER_SLOT = 0;
 
@@ -55,7 +53,7 @@ function startingSlots(startingPose: Pose): Slot[] {
     onFloorRow: false,
     spawn: undefined,
     seen: { pose: startingPose, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
-    // A new unit shows frame 0, the first pose, as the original's did.
+    // A new unit shows frame 0, the first pose.
     shownPose: startingPose,
     // Set to the first slot's record in the constructor, once all five exist.
     partner: undefined,
@@ -103,8 +101,8 @@ export class Slots implements UnitPlaces, Standings {
   unitsMovedSincePicture = false;
   /**
    * The player's anchor correction as the last snapshot of the pictures' geometry left it: 0 while
-   * the player's record faces right, the street's left edge while it faces left. It is the
-   * original's own, set only by the snapshot, so it is stale between the player's spawn (which
+   * the player's record faces right, the street's left edge while it faces left. It is set
+   * only by the snapshot, so it is stale between the player's spawn (which
    * sets the record's facing too) and the next snapshot; the street-edge check reads it as it is.
    */
   playerAnchorAtSnapshot = 0;
@@ -122,7 +120,7 @@ export class Slots implements UnitPlaces, Standings {
   }
 
   /**
-   * Every slot, free or not, in the original's order: the highest slot first. The one place that
+   * Every slot, free or not, in update order: the highest slot first. The one place that
    * states the order; every walk over the slots goes through it. A slot is looked at when the loop
    * reaches it, so one that a body of the loop frees or fills further down is seen as it then is.
    */
@@ -168,7 +166,7 @@ export class Slots implements UnitPlaces, Standings {
 
   /**
    * Frees a slot: a free slot has no role and no size. The room it held is
-   * given back by the caller first (`leaveRoom`), where the original did so.
+   * given back by the caller first (`leaveRoom`).
    */
   free(slot: Slot): void {
     slot.role = undefined;
@@ -230,7 +228,7 @@ export class Slots implements UnitPlaces, Standings {
   /**
    * The lowest free slot, which the street's encounters take for the units they spawn: the pool fills
    * from the front, and none is given while MAX_ROOM_HOLDERS units already use the room of the street.
-   * The two searches differ as the original's two do; the recorded plays pin each of them.
+   * The two searches differ on purpose; play depends on each of them.
    */
   lowestFreeWithRoom(): Slot | undefined {
     let owners = 0;

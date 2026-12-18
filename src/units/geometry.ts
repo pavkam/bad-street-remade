@@ -7,13 +7,12 @@ import type { Pose, PoseGeometry } from './shared/pose-sheet.js';
 import { heldStanding, type Slot } from './state.js';
 
 /**
- * What a unit with no pose is measured by (it has none while its artwork changes). The original
- * had no such state: it read the bytes that follow its table of poses, as the pose at index FF, and
- * these are the values it observes there.
+ * What a unit with no pose is measured by (it has none while its artwork changes). These are
+ * fixed values for that case.
  */
 export const UNINITIALIZED_POSE_GEOMETRY: PoseGeometry = {
   anchor: 384,
-  // The box it is hit by: the original's index FF doubles to its table's pose 127, whose box this is.
+  // The box it is hit by.
   hurt: { near: 10, far: 34, floor: 24, ceiling: 80 },
   drawn: { bearing: 48, width: 0, bottomInset: 38, height: 25 },
 };
@@ -30,10 +29,10 @@ export class Geometry {
     return SIZE_MEASURES[standing.size].width - geometryOf(pose).anchor;
   }
 
-  /** The same offset wrapped to the page, as the original stores it. */
+  /** The same offset wrapped to the page. */
   mirrorShift(standing: Standing, pose: Pose | undefined): number {
     // A negative offset is stored as a byte (-4 is 252), and the sums that follow rely on that: a mirrored
-    // unit's anchors come out on the other side of its picture, as in the original.
+    // unit's anchors come out on the other side of its picture.
     return wrapPage(this.mirrorOffset(standing, pose));
   }
 
@@ -56,12 +55,8 @@ export class Geometry {
   }
 
   /**
-   * Whether the player stands on the floor row. The original kept this as the player's height frame
-   * (12 on the floor row, else 0), and also kept a
-   * height-driven frame for every other unit (three frames for each two rows it hung above its
-   * ground row, at most 60), but only the player's is read (see docs/evidence/removed-actor-routines.md), so
-   * the others' are computed on the test side. Every unit that stands on the street row (which
-   * hangs 0 above it) still has its picture marked as changed, as the original's update marked it.
+   * Whether the player stands on the floor row. Every unit that stands on the street row (which
+   * hangs 0 above it) still has its picture marked as changed.
    */
   updateFloorStanding(slot: Slot): void {
     const { size } = heldStanding(slot);
@@ -70,8 +65,7 @@ export class Geometry {
       slot.poseChanged = true;
     }
 
-    // Only the player's variant stands on the floor row. (The original compared the lane, or for a
-    // variant without one the variant's own number, with the player's number; no lane equals it.)
+    // Only the player's variant stands on the floor row.
     slot.onFloorRow = size === UnitSize.Player && slot.y === FLOOR_ROW;
   }
 }

@@ -46,8 +46,8 @@ export abstract class UnitEngine {
 
   /**
    * Sets the running action aside to be resumed; true when it did. `resumeWith` is the selection that
-   * sets it aside (a request's): the unit's last selection when it resumes. RULE (the original kept
-   * one value, set at the spawn): a set-aside without one, by a reaction, leaves what the last request
+   * sets it aside (a request's): the unit's last selection when it resumes. RULE (one value,
+   * set at the spawn): a set-aside without one, by a reaction, leaves what the last request
    * left, and with none yet the default is the last selection.
    */
   setAsideAction(resumeWith?: ActionSelection): boolean {

@@ -18,7 +18,7 @@ type SetAside = SuspendedAction | UnitBehavior;
  * its counted stretches share. It knows nothing of the unit or of what an action does.
  *
  * Three places run user code that can write back into the script while it is being changed, and the
- * order of the calls here is the original's because of them:
+ * order of the calls here matters because of them:
  * - `tick` runs the behavior, which calls verbs that start (`begin`, which cancels the script that is
  *   executing), resume, set aside or count passes;
  * - cancelling (`stop`, `start`, `restore`, `dispose`) runs the behavior's finally blocks, which can
@@ -152,7 +152,7 @@ export class ActionScript {
    * Whether another pass of a counted stretch follows, after `passes` passes in all. The count is one
    * per unit, carried from stretch to stretch, and only a new selection (begin) starts it again: a
    * reaction that replaces the action in the middle of a count does not, so the next stretch carries
-   * on with what is left. The original does the same, and the shipped moves depend on it: the
+   * on with what is left. The shipped moves depend on it: the
    * granny's patrol laps are used up by the shakes, hovers and turns inside its reward check; the
    * gorilla's throws leave their count to its retreat walks; the scalper's player encounter, which a
    * reaction starts, finishes the walks its patrol had begun.

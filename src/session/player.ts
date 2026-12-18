@@ -1,6 +1,6 @@
 /** The finished stage keeps running this long after its last opponent is gone. */
 const CLEAR_DELAY_FRAMES = 25;
-/** A score is six decimal places; it wraps past 999,999 as the original's three packed bytes did. */
+/** A score is six decimal places; it wraps past 999,999 and starts again from 0. */
 const SCORE_PLACES = 6;
 const SCORE_LIMIT = 10 ** SCORE_PLACES;
 
@@ -11,8 +11,7 @@ export type PlayerName = 'first' | 'second';
  * Where a player is with their street. A new session has `not-started` it; it is played (`held`) until
  * the last opponent is gone, then the clear delay counts down (`clearing`, with `clearDelayLeft`), and
  * when the count runs out the street is `finished`. Leaving a street that is clearing or finished leaves
- * it `cleared`: the player's next stage entry goes on to the next street. The recorded runs store this as
- * one byte; the tests read it through tests/adapters/stage-completion.mjs.
+ * it `cleared`: the player's next stage entry goes on to the next street.
  */
 export type Stage = 'not-started' | 'held' | 'clearing' | 'finished' | 'cleared';
 
@@ -27,10 +26,8 @@ export interface PlayerStart {
  * What one player has within a session: lives, score and where they are with their street. The rules
  * that span it (what earns a life, whose turn it is) are the session's.
  *
- * The score is whole points, 0 to 999,999. The original keeps it as three packed decimal bytes and adds
- * with a decimal adjust per byte. For every operand the game feeds it but one, that is plain addition
- * modulo a million (proved over every score and every award by tests/score-places.test.mjs, against the
- * byte-wise form kept in tests/adapters/bcd-score.mjs). The exception, the time bonus's extra-life
+ * The score is whole points, 0 to 999,999. Points are added modulo a
+ * million (tests/score-places.test.mjs checks every score and every award). The exception, the time bonus's extra-life
  * corner, is the rule for a life earned during the count (`awardTimeBonus` in session.ts).
  */
 export class Player {
@@ -48,7 +45,7 @@ export class Player {
   /**
    * Whether the street the player clears next pays for the seconds left: from the stage entry that
    * brought them to a new street, until the turn comes back to them after the other player's (a
-   * street they come back to pays nothing, as in the original).
+   * street they come back to pays nothing).
    */
   earnsTimeBonus = false;
   /** The restart point reached in the street: 0 is the opening, then one more per checkpoint. */
@@ -89,7 +86,7 @@ export class Player {
   /**
    * The player leaves the street, by a lost life or by the end of the count. The street is won from the
    * moment its last opponent is gone: a life lost during the clear delay replays nothing, the player goes
-   * on to the next street (as in the original).
+   * on to the next street.
    */
   leaveStage(): void {
     if (this.stage === 'clearing' || this.stage === 'finished') {

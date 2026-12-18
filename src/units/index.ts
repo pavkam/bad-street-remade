@@ -17,8 +17,7 @@ import type { PurseBonus } from './enemies/granny.js';
 import type { RoleDefinition, UnitSheets } from './cast.js';
 
 /**
- * What units of one kind share, one value for all of them, as in the original (which held each
- * once): a second unit starting one changes what the first still reads. Two grannies roll against
+ * What units of one kind share, one value for all of them: a second unit starting one changes what the first still reads. Two grannies roll against
  * the one chance; one gorilla's throw keeps every arm in the air swinging. The values keep what the last unit left in them, so a
  * gorilla's flag or a granny's chance outlives the stage that set it.
  */

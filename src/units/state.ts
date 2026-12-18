@@ -152,8 +152,7 @@ export interface Slot {
   /** The size the unit has and the place it stands in; undefined for a free slot. */
   standing: Standing | undefined;
   /**
-   * Whether the player stands on the floor row. The original kept a height frame for every unit
-   * (12 for the player on the floor row); only this is read (docs/evidence/removed-actor-routines.md). It is
+   * Whether the player stands on the floor row. It is
    * not computed where it is read (the held size is the player's and the row is the floor row)
    * because it lags in one place: a freed slot keeps the value of its last standing, and the origin
    * correction of the player's slot reads it then (10 sightings over the gameplay replays, all with
@@ -173,7 +172,7 @@ export interface Slot {
   shownPose: Pose | undefined;
   /**
    * The unit this one is partnered with: its attacker, spawner or last broadcaster, or the player. Set
-   * only through `Unit.takePartner`, which a scalper overrides to keep its encounter count as the original did.
+   * only through `Unit.takePartner`, which a scalper overrides to keep its encounter count.
    */
   partner: Slot | undefined;
   /** Where the attack that holds the partner stands (`HoldState`). */
@@ -214,7 +213,7 @@ export interface Slot {
   /**
    * The standing held before the last change of size; changeSize('previous') returns to it. It is
    * a field because actions that start after the borrowing one is gone read it, and after the fatty's
-   * restore it names the held variant again (the original's quirk).
+   * restore it names the held variant again.
    */
   previousStanding: Standing | undefined;
 }

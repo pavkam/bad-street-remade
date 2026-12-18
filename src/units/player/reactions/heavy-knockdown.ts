@@ -9,7 +9,7 @@ import type { UnitSequence } from '../../unit-script.js';
 const { poses } = sheet;
 
 /** The fall of a heavy blow: the height gained (negative is a drop) in each update of the arc. */
-/* eslint-disable @typescript-eslint/no-magic-numbers -- the original's heights, one per frame */
+/* eslint-disable @typescript-eslint/no-magic-numbers -- heights, one per frame */
 const BACK_RISE = [16, 8, 5] as const;
 const SEATED_ARC = [3, 1, 0, -1, -3, -5, -8, -16] as const;
 /* eslint-enable @typescript-eslint/no-magic-numbers */

@@ -8,7 +8,7 @@ import type { UnitSequence } from '../../unit-script.js';
 const { poses } = sheet;
 
 /** The height the rising strike gains on each update, 19 in all. */
-// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per frame
+// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- heights, one per frame
 const RISING_CLIMB = [16, 2, 1];
 /** How far it carries him forward in its first two updates, and in each of the rest. */
 const LAUNCH_SHIFT = 6;

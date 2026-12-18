@@ -11,8 +11,8 @@
  *   does not give way;
  * - a prop (a thrown thing) and the player are drawn on their own: at most one of each.
  *
- * `StreetRoom` (streets/playfield/room.ts) answers whether there is room for a size and where. The original kept this in a
- * buffer of sprite tiles, two halves each with an upper and a lower part; `tests/street-room-rule.test.mjs`
+ * `StreetRoom` (streets/playfield/room.ts) answers whether there is room for a size and where.
+ * `tests/street-room-rule.test.mjs`
  * holds the rule as stated here against every set of holders a play can reach, and
  */
 export const UnitSize = {

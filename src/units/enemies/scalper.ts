@@ -201,11 +201,11 @@ class Scalper extends Enemy {
   }
 
   /**
-   * RULE (the original's aliasing, pinned by tests/scalper-link.test.mjs): the link
-   * and a scalper's encounter count are one byte there, so linking a scalper to a slot above 0 leaves
+   * RULE (pinned by tests/scalper-link.test.mjs): the link and a scalper's encounter count
+   * share one value, so linking a scalper to a slot above 0 leaves
    * it as having had an encounter (a bomb's blast, for one), and linking it to slot 0 (the player)
    * clears it. Every writer of a link goes through here. (The count itself is a yes or no here: play
-   * cannot count to 256, see docs/evidence/removed-actor-routines.md.)
+   * cannot count to 256.)
    */
   override takePartner(other: Slot): void {
     super.takePartner(other);

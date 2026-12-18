@@ -320,7 +320,7 @@ export abstract class Unit extends UnitEngine {
   }
 
   /**
-   * Which side the player is struck from. The original compares the two positions plainly here
+   * Which side the player is struck from. The two positions are compared plainly here
    * and from the split for the facing (`isLeftOf`), so the two rules
    * differ when one of the two stands in the off-screen stretch, on either side of the split
    * (`OFFSCREEN_SPLIT_X`). Both stay as they are; `tests/side-rules.test.mjs` pins the case.

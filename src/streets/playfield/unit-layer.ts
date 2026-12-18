@@ -14,7 +14,7 @@ const PROP_ANCHOR_ABOVE_ROW = 42;
 
 /** A sprite's pixel is this many world units across, and down; a prop's may be one down. */
 const SPRITE_PIXEL = { width: 2, height: 2, flatHeight: 1 } as const;
-/** Rule: sprites stand on a grid of eight world units across (the original placed them by half-byte columns). */
+/** Rule: sprites stand on a grid of eight world units across. */
 const SPRITE_GRID_UNITS = 8;
 /** The player's pose on the floor row moves its origin by this much; in the air there is no correction. */
 const PLAYER_POSE_ORIGIN_CORRECTION = 8;
@@ -38,7 +38,7 @@ function gridX(worldX: number): number {
   return Math.floor(worldX / SPRITE_GRID_UNITS) * SPRITE_GRID_UNITS;
 }
 
-/** Rule: sprite rows are even (the original cleared the lowest bit of a row). */
+/** Rule: sprite rows are even (the lowest bit of a row is cleared). */
 function evenRow(row: number): number {
   return row & ~1;
 }
@@ -52,7 +52,7 @@ interface PlacedSprite {
 
 /**
  * Where a prop is drawn, once it is free to act. The anchor lies one band above its row and on an
- * even row, as the original aligned its first repaint region; the prop is not drawn when its column
+ * even row; the prop is not drawn when its column
  * or its anchor is zero.
  */
 function propPlace(prop: Slot): { x: number; y: number } | undefined {
@@ -97,10 +97,10 @@ export class UnitLayer implements Layer {
 
   /**
    * The player's origin correction is taken whenever its drawn pose changes, and kept in between
-   * (found by comparing recorded frames: it is not derived from the current pose). It is taken when
+   * (it is not derived from the current pose). It is taken when
    * the picture is drawn, because only then has this update's geometry said whether the player
-   * stands on the floor row; at the moment the pose is shown that is still last update's answer
-   * (taking it there changes 75 recorded presents). An empty slot forgets the drawn pose, so the
+   * stands on the floor row; at the moment the pose is shown that is still last update's answer.
+   * An empty slot forgets the drawn pose, so the
    * next frame takes it again.
    */
   private playerCorrection(player: Slot, empty: boolean): number {
@@ -157,8 +157,7 @@ export class UnitLayer implements Layer {
       right = worldCoordinate(worldCoordinate(x + drawn.bearing) + drawn.width);
     } else {
       // A mirrored picture is laid out inside the picture's size: its right edge is that width from
-      // the origin, less the bearing. The original keeps this as a per-variant table of "frame bottoms"
-      // whose ten values equal the variants' widths (tests/artwork-layout.test.mjs).
+      // the origin, less the bearing (tests/artwork-layout.test.mjs).
       right = worldCoordinate(x + heldWidth(slot) - drawn.bearing);
     }
 

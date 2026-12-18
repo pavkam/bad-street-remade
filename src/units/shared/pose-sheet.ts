@@ -31,7 +31,7 @@ export interface PoseGeometry {
   /**
    * The picture's extent in world units, used to place it and to repaint what it covered. The
    * width and height are the bitmap's, scaled by the sheet's `artScale` (tests/unit-poses.test.mjs
-   * checks every pose against its bitmap and lists the blank and verified exceptions); the tables
+   * checks every pose against its bitmap and lists the blank and exceptional poses); the tables
    * are built before any bitmap is decoded, so they state the numbers.
    */
   readonly drawn: {
@@ -100,7 +100,7 @@ const FIGHTER_ROLES: Readonly<Partial<Record<ReactionRole, keyof FighterPoses>>>
 /** The highest hurt floor or ceiling a pose may state: heights count rows within the 256 of a page. */
 const MAX_HURT_ROWS = 255;
 
-/** The resolution of the shipped sprites (assets/graphics/sprites) against the original's: two pixels across and down for each. */
+/** The resolution of the shipped sprites (assets/graphics/sprites): two pixels across and down for each pixel at `artScale` 1. */
 const SHIPPED_ART_SCALE = 2;
 
 /** World units across one bitmap pixel of a picture at `artScale` 1. */
@@ -137,7 +137,7 @@ export type ReactionRole =
   /** Doubling over from a body blow. */
   | 'flinch'
   /**
-   * The drawing the recovery waits behind, and the one it appears in. The original plays the
+   * The drawing the recovery waits behind, and the one it appears in. The recovery plays the
    * motorcyclist's own pose numbers on whichever sheet recovers (the speech bubble's included);
    * `poseOf` names the pose each sheet reached.
    */
@@ -159,7 +159,7 @@ export type PoseRef = Pose | ReactionRole;
 /**
  * One pose as it is authored, in world units: where its body is and where its picture sits. The
  * picture's width and height are the bitmap's scaled to world units (by the sheet's `artScale`), so
- * a declaration states them only where the verified values differ, or as `blank` for a placeholder
+ * a declaration states them only where the values differ, or as `blank` for a placeholder
  * that draws nothing.
  */
 export interface PoseDraft {
@@ -195,7 +195,7 @@ export function poseSheet<const Name extends string>(
   options: PoseSheetOptions<NoInfer<Name>> = {},
 ): PoseSheet<Name> {
   const { pictures } = options;
-  // The shipped sprites are drawn at twice the original's resolution; a family's own pictures state theirs.
+  // The shipped sprites are drawn at twice the base resolution; a family's own pictures state theirs.
   const artScale = options.artScale ?? (pictures === undefined ? SHIPPED_ART_SCALE : 1);
 
   checkArtScale(folder, artScale);

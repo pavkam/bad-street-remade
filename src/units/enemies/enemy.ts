@@ -33,8 +33,7 @@ export abstract class Enemy extends Character {
   // ---- The verbs its moves use -------------------------------------------------------------------
 
   /**
-   * True in `percent` rolls of a hundred, from one request for a draw. The draw has 200 values, as
-   * the original's has (it compared the draw with a threshold of 200 less two for each percent), so
+   * True in `percent` rolls of a hundred, from one request for a draw. The draw has 200 values, so
    * the odds come in half percents; 0 or less is never, 100 or more is always. A decision's odds
    * are written this way, never as a threshold on the draw.
    */

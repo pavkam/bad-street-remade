@@ -62,7 +62,7 @@ export interface UnitFamily {
   readonly pictures?: Readonly<Record<string, Picture>>;
 }
 
-/** The families the original game has, in the order of their kinds. */
+/** The game's families, in the order of their kinds. */
 export const FAMILIES: readonly UnitFamily[] = [
   player,
   mafioso,

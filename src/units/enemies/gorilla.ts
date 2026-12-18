@@ -61,7 +61,7 @@ const JUMP_AGAIN_PERCENT = 50;
 const ARM_SWINGS = 3;
 const RETREAT_WALKS = 3;
 /** The height a jump gains in each frame: fast at first, then slower to the top. */
-// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per frame
+// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- heights, one per frame
 const JUMP_RISE = [19, 10, 6, 3, 2, 0] as const;
 
 /** Walks at the player and swings his arms, or jumps on the spot, throws a banana and leaps at him. */
