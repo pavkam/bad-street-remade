@@ -38,7 +38,13 @@ export function fileBitmap(path) {
 
 /** One life and a partly depleted bar exercise every picture the HUD imports. */
 export function hudPictures() {
-  const panel = hud({ font: () => {} });
+  const panel = hud({
+    font: {
+      print() {
+        throw new Error('HUD picture discovery should not print text');
+      },
+    },
+  });
 
   panel.showLives('first', 1);
   panel.startStamina();

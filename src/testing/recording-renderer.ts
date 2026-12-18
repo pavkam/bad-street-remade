@@ -1,4 +1,5 @@
-import type { Picture, Renderer } from '../rendering/index.js';
+import { type Picture, type Renderer, validatePicture } from '../rendering/index.js';
+import { validateInteger } from '../utils.js';
 
 /**
  * A renderer that counts the pictures it is shown and refuses more than `budget`, so a game that
@@ -13,12 +14,22 @@ export class RecordingRenderer implements Renderer {
     private readonly budget: number,
     private readonly keep = false,
     private readonly onPicture?: (picture: Picture) => void,
-  ) {}
+  ) {
+    validateInteger(budget, 'Picture budget');
+
+    if (typeof keep !== 'boolean' || (onPicture !== undefined && typeof onPicture !== 'function')) {
+      throw new TypeError('Recording needs a boolean keep flag and an optional picture callback');
+    }
+  }
 
   render(picture: Picture): void {
-    if (++this.presented > this.budget) {
+    validatePicture(picture);
+
+    if (this.presented >= this.budget) {
       throw new RangeError(`The game showed more than ${String(this.budget)} pictures`);
     }
+
+    this.presented++;
 
     if (this.keep) {
       this.pictures.push({ ...picture, pixels: picture.pixels.slice() });

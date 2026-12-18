@@ -10,8 +10,8 @@ export class RecordingSurface {
     this.drawn.push({ kind: 'picture', picture, ...place });
   }
 
-  text(text, style) {
-    this.drawn.push({ kind: 'text', text, ...style });
+  text(text, font, style) {
+    this.drawn.push({ kind: 'text', text, font, ...style });
   }
 }
 

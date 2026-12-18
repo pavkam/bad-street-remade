@@ -59,3 +59,18 @@ test('a boundary observer that answers true stops the run with StopRun', () => {
   assert.doesNotThrow(() => environment.onBoundary('frame.before', undefined));
   assert.throws(() => environment.onBoundary('menu.ready', undefined), StopRun);
 });
+
+test('a recording renderer rejects invalid options and counts only accepted pictures', () => {
+  assert.throws(() => new RecordingRenderer(-1), RangeError);
+  assert.throws(() => new RecordingRenderer(1, 'yes'), TypeError);
+  assert.throws(() => new RecordingRenderer(1, true, 42), TypeError);
+  const renderer = new RecordingRenderer(1, true);
+  const picture = { width: 1, height: 1, pixels: Uint32Array.of(0) };
+
+  assert.throws(() => renderer.render({ ...picture, width: 2 }), RangeError);
+  assert.equal(renderer.presented, 0);
+  renderer.render(picture);
+  assert.throws(() => renderer.render(picture), RangeError);
+  assert.equal(renderer.presented, 1);
+  assert.equal(renderer.pictures.length, 1);
+});

@@ -1,11 +1,23 @@
 import { type Picture, type Renderer, rgbaBytes, type Size } from './index.js';
 
-/** Present on demand. A resize changes only the displayed size and never advances the game. */
+/** Render on demand. A resize changes only the displayed size and never advances the game. */
 export function browserRenderer(canvas: HTMLCanvasElement, signal: AbortSignal): Renderer {
+  if (typeof canvas.getContext !== 'function') {
+    throw new TypeError('Renderer needs a canvas with getContext');
+  }
+
+  if (typeof signal.aborted !== 'boolean' || typeof signal.addEventListener !== 'function') {
+    throw new TypeError('Renderer needs an abort signal');
+  }
+
   const context = canvas.getContext('2d', { alpha: false });
 
   if (!context) {
     throw new Error('Canvas2D unavailable');
+  }
+
+  if (typeof context.putImageData !== 'function') {
+    throw new TypeError('Canvas context must implement putImageData');
   }
 
   watchViewport(canvas, signal);
@@ -20,6 +32,10 @@ export function browserRenderer(canvas: HTMLCanvasElement, signal: AbortSignal):
       if (source !== pixels || frame?.width !== width || frame.height !== height) {
         frame = new ImageData(rgbaBytes(picture), width, height);
         source = pixels;
+      }
+
+      if (frame.data.byteLength !== pixels.byteLength || pixels.length !== width * height) {
+        throw new Error('Canvas frame lost its pixel buffer');
       }
 
       if (canvas.width !== width || canvas.height !== height) {

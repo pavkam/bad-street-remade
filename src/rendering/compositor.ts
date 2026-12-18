@@ -1,8 +1,9 @@
 import { colorOf, SCREEN_COLORS } from './color.js';
-import { validatePicture, validateSize } from './index.js';
+import { validateFont, validatePicture, validateSize } from './index.js';
 import type {
   Area,
   Compositor,
+  Font,
   Layer,
   Picture,
   PicturePlace,
@@ -14,6 +15,7 @@ import type {
 /** Draw layers back to front into one reusable picture whenever the game asks for a frame. */
 export function compositor(size: Size, layers: readonly Layer[]): Compositor {
   validateSize(size);
+  validateLayers(layers);
   const { width, height } = size;
   const picture = { width, height, pixels: new Uint32Array(width * height).fill(colorOf(BLACK)) };
 
@@ -22,9 +24,16 @@ export function compositor(size: Size, layers: readonly Layer[]): Compositor {
     layers,
     compose(): Picture {
       for (const layer of layers) {
-        const frame = pixelsOf(picture, layer.frame ?? WHOLE);
+        // Both can move between frames. Read each getter once per draw.
+        const { frame = WHOLE, view = WHOLE } = layer;
 
-        layer.draw(layerSurface(picture, frame, layer.view ?? WHOLE));
+        validateArea(frame);
+        validateArea(view);
+        const bounds = pixelsOf(picture, frame);
+
+        if (bounds.width > 0 && bounds.height > 0) {
+          layer.draw(layerSurface(picture, bounds, view));
+        }
       }
 
       return picture;
@@ -35,6 +44,38 @@ export function compositor(size: Size, layers: readonly Layer[]): Compositor {
 const WHOLE: Area = { left: 0, top: 0, width: 100, height: 100 };
 const BLACK = 0x000000;
 const ALIGNMENT = { left: 0, centre: 0.5, right: 1 } as const;
+
+function validateLayers(layers: readonly Layer[]): void {
+  if (!Array.isArray(layers) || layers.some((layer: Layer) => typeof layer.draw !== 'function')) {
+    throw new TypeError('Screen layers must be an array of objects with draw()');
+  }
+}
+
+function validateArea({ left, top, width, height }: Area, allowEmpty = false): void {
+  if (
+    typeof left !== 'number' ||
+    typeof top !== 'number' ||
+    typeof width !== 'number' ||
+    typeof height !== 'number'
+  ) {
+    throw new TypeError('Drawing coordinates and dimensions must be numbers');
+  }
+
+  if (
+    !Number.isFinite(left) ||
+    !Number.isFinite(top) ||
+    !Number.isFinite(width) ||
+    !Number.isFinite(height)
+  ) {
+    throw new RangeError('Drawing coordinates and dimensions must be finite');
+  }
+
+  if (allowEmpty ? width < 0 || height < 0 : width <= 0 || height <= 0) {
+    throw new RangeError(
+      allowEmpty ? 'Fill dimensions cannot be negative' : 'Drawing dimensions must be positive',
+    );
+  }
+}
 
 /** Round adjacent edges at the same coordinate so neighbouring frames meet exactly. */
 function pixelsOf({ width, height }: Size, frame: Area): Area {
@@ -49,45 +90,38 @@ function pixelsOf({ width, height }: Size, frame: Area): Area {
   };
 }
 
-/** Keep the original edges for sampling a clipped or mirrored picture. */
-interface Span {
-  readonly start: number;
-  readonly end: number;
-  readonly from: number;
-  readonly to: number;
-}
-
+/** Map one axis to pixels, keeping the unclipped edges for sampling mirrored pictures. */
 function span(
-  offset: number,
-  length: number,
   origin: number,
   extent: number,
-  scale: number,
+  viewStart: number,
+  viewLength: number,
   limit: number,
-): Span {
-  const start = origin + Math.round(offset * scale);
-  const end = origin + Math.round((offset + length) * scale);
+) {
+  const scale = extent / viewLength;
 
-  return {
-    start,
-    end,
-    from: Math.max(0, origin, start),
-    to: Math.min(limit, origin + extent, end),
+  return (position: number, length: number) => {
+    const offset = position - viewStart;
+    const start = origin + Math.round(offset * scale);
+    const end = origin + Math.round((offset + length) * scale);
+
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end)) {
+      throw new RangeError('Projected pixel coordinates exceed the drawing range');
+    }
+
+    return {
+      start,
+      end,
+      from: Math.max(0, origin, start),
+      to: Math.min(limit, origin + extent, end),
+    };
   };
 }
 
 /** Translate the layer's own coordinates into a clipped region of the output picture. */
 function layerSurface(target: Picture, frame: Area, view: Area): Surface {
-  const scaleX = frame.width / view.width;
-  const scaleY = frame.height / view.height;
-
-  function across(left: number, width: number): Span {
-    return span(left - view.left, width, frame.left, frame.width, scaleX, target.width);
-  }
-
-  function down(top: number, height: number): Span {
-    return span(top - view.top, height, frame.top, frame.height, scaleY, target.height);
-  }
+  const across = span(frame.left, frame.width, view.left, view.width, target.width);
+  const down = span(frame.top, frame.height, view.top, view.height, target.height);
 
   function widthOf(picture: Picture, height: number): number {
     const pixels = (height * frame.height * picture.width) / (view.height * picture.height);
@@ -96,6 +130,8 @@ function layerSurface(target: Picture, frame: Area, view: Area): Surface {
   }
 
   function fill(color: number, area: Area = view): void {
+    // A street can fill a zero-width area after scrolling fully into view.
+    validateArea(area, true);
     const columns = across(area.left, area.width);
     const lines = down(area.top, area.height);
     const pixel = colorOf(color);
@@ -108,15 +144,10 @@ function layerSurface(target: Picture, frame: Area, view: Area): Surface {
   }
 
   /** Pictures carry their own colors. A text mask uses the requested ink for every opaque pixel. */
-  function draw(
-    source: Picture,
-    columns: Span,
-    lines: Span,
-    mirrored: boolean,
-    ink?: number,
-  ): void {
-    validatePicture(source);
+  function draw(source: Picture, area: Area, mirrored: boolean, ink?: number): void {
     const { width, height, pixels } = source;
+    const columns = across(area.left, area.width);
+    const lines = down(area.top, area.height);
     const drawnWidth = columns.end - columns.start;
     const drawnHeight = lines.end - lines.start;
 
@@ -128,7 +159,11 @@ function layerSurface(target: Picture, frame: Area, view: Area): Surface {
         const along = mirrored ? columns.end - 1 - at : at - columns.start;
         const color = pixels[row + Math.floor((along * width) / drawnWidth)];
 
-        if (color !== undefined && color !== SCREEN_COLORS.Transparent) {
+        if (color === undefined) {
+          throw new Error('Clipped sample fell outside the source picture');
+        }
+
+        if (color !== SCREEN_COLORS.Transparent) {
           target.pixels[start + at] = ink ?? color;
         }
       }
@@ -138,26 +173,49 @@ function layerSurface(target: Picture, frame: Area, view: Area): Surface {
   return {
     fill,
     picture(picture: Picture, place: PicturePlace): void {
-      const { left, top, height, mirrored = false } = place;
-      const width = place.width ?? widthOf(picture, height);
+      validatePicture(picture);
+      const { left, top, height, width = widthOf(picture, height), mirrored = false } = place;
+      const area = { left, top, width, height };
 
-      draw(picture, across(left, width), down(top, height), mirrored);
+      validateArea(area);
+
+      if (typeof mirrored !== 'boolean') {
+        throw new TypeError('Picture mirroring must be a boolean');
+      }
+
+      draw(picture, area, mirrored);
     },
-    text(text: string, style: TextStyle): void {
-      if (!text) {
+    text(text: string, font: Font, style: TextStyle): void {
+      if (typeof text !== 'string') {
+        throw new TypeError('Text must be a string');
+      }
+
+      if (text.length === 0) {
         return;
       }
 
-      const { font, x, top, height, align = 'left', color, background } = style;
-      const line = font(text);
-      const width = style.width ?? widthOf(line, height);
-      const left = x - width * ALIGNMENT[align];
+      const { x, top, height, align = 'left', color, background } = style;
 
-      if (background !== undefined) {
-        fill(background, { left, top, width, height });
+      validateFont(font);
+
+      if (typeof align !== 'string' || !Object.hasOwn(ALIGNMENT, align)) {
+        throw new RangeError('Text alignment must be left, centre or right');
       }
 
-      draw(line, across(left, width), down(top, height), false, colorOf(color));
+      const ink = colorOf(color);
+      const line = font.print(text);
+
+      validatePicture(line);
+      const { width = widthOf(line, height) } = style;
+
+      validateArea({ left: x, top, width, height });
+      const area = { left: x - width * ALIGNMENT[align], top, width, height };
+
+      if (background !== undefined) {
+        fill(background, area);
+      }
+
+      draw(line, area, false, ink);
     },
   };
 }

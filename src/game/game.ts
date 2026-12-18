@@ -14,7 +14,7 @@ import { checkedRandom, validateGame, validateSession } from './validation.js';
 import { keyboard } from './keyboard.js';
 import { ok, randomInteger, validateInteger } from '../utils.js';
 import { compositor } from '../rendering/compositor.js';
-import { type Picture, PICTURE_SIZE, validatePicture } from '../rendering/index.js';
+import { type Font, type Picture, PICTURE_SIZE, validatePicture } from '../rendering/index.js';
 import { TextScreen } from '../lobby/text-screen.js';
 import { StreetScenery } from '../streets/street-scenery.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
@@ -55,7 +55,7 @@ const FIRST_STREET = 1;
  */
 export function game(options: GameOptions = {}, environment?: GameEnvironment): Game {
   validateGame(options, environment);
-  const { artwork, font = noFont } = options;
+  const { artwork, font = NO_FONT } = options;
   const streets = options.streets ?? environment?.streets ?? SHIPPED_STREETS;
   const families = options.families ?? environment?.families ?? FAMILIES;
   const source = options.randomInteger ?? environment?.randomInteger;
@@ -492,6 +492,8 @@ function unitContext(game: Game): UnitContext {
   };
 }
 
-function noFont(): never {
-  throw new Error('Drawing text requires a font');
-}
+const NO_FONT: Font = {
+  print(): never {
+    throw new Error('Drawing text requires a font');
+  },
+};

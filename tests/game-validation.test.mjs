@@ -33,6 +33,7 @@ test('the game rejects malformed options and ambiguous street ids at constructio
   assert.throws(() => game({ artwork: { sprites: {}, hud: new Map() } }), /get\(\)/);
   assert.throws(() => game({ artwork: { sprites: new Map(), hud: {} } }), /HUD.*get\(\)/);
   assert.throws(() => game({ font: [] }), /Font/);
+  assert.throws(() => game({ font: { print: 42 } }), /print/);
   assert.throws(() => game({ randomInteger: 2 }), /Random integer source/);
 });
 

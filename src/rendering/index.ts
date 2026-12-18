@@ -23,8 +23,20 @@ export interface NamedPicture extends Picture {
 export const PICTURE_SIZE: Size = { width: 320, height: 200 };
 
 /** Screens and source pictures must have whole, non-empty pixel dimensions. */
-export function validateSize({ width, height }: Size): void {
-  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width <= 0 || height <= 0) {
+export function validateSize(size: Size): void {
+  const { width, height } = size;
+
+  if (typeof width !== 'number' || typeof height !== 'number') {
+    throw new TypeError('Picture width and height must be numbers');
+  }
+
+  if (
+    !Number.isInteger(width) ||
+    !Number.isInteger(height) ||
+    width <= 0 ||
+    height <= 0 ||
+    !Number.isSafeInteger(width * height)
+  ) {
     throw new RangeError('A picture needs positive whole pixel dimensions');
   }
 }
@@ -68,12 +80,26 @@ export interface PicturePlace {
   readonly mirrored?: boolean;
 }
 
-/** Draw a whole line as ink on transparent pixels. */
-export type Font = (text: string) => Picture;
+/** A font supplies a mask for a whole line. The surface chooses the ink color. */
+export interface Font {
+  /** Print a nonempty line on transparent pixels. The font may reuse a cached picture. */
+  print(text: string): Picture;
+}
+
+/** Check a font without printing into the caller's canvas. */
+export function validateFont(font: unknown): asserts font is Font {
+  if (
+    typeof font !== 'object' ||
+    font === null ||
+    !('print' in font) ||
+    typeof font.print !== 'function'
+  ) {
+    throw new TypeError('Font must implement print(text)');
+  }
+}
 
 /** Where a line of text goes on a surface, in the surface's measure, and how it looks. */
 export interface TextStyle {
-  readonly font: Font;
   /** The place the text begins at, is centred on or ends at, as `align` says. */
   readonly x: number;
   readonly top: number;
@@ -94,7 +120,7 @@ export interface Surface {
   /** Fills an area with one color (0xRRGGBB); the whole view without one. */
   fill(color: number, area?: Area): void;
   picture(picture: Picture, place: PicturePlace): void;
-  text(text: string, style: TextStyle): void;
+  text(text: string, font: Font, style: TextStyle): void;
 }
 
 /** One of the things on the screen. It draws itself over the layers behind it. */

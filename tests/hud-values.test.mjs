@@ -3,6 +3,8 @@ import test from 'node:test';
 import { hud as panel, stageText } from '../dist/hud/index.js';
 import { drawnBy } from './adapters/recording-surface.mjs';
 
+const font = { print: () => assert.fail('Unexpected rasterization') };
+
 // Every place of the status panel, in percents of the screen: where each word, figure and bar is drawn.
 const PLACES = {
   hudLayout: {
@@ -31,7 +33,7 @@ const PLACES = {
 };
 
 test('the panel draws its words, figures and bars at their places', () => {
-  const hud = panel({ font: () => assert.fail('Unexpected rasterization') });
+  const hud = panel({ font });
   const places = {};
 
   for (const name of ['first', 'second']) {
@@ -89,8 +91,9 @@ test('the panel draws its words, figures and bars at their places', () => {
 
 test('the HUD validates inputs before changing a readout', () => {
   assert.throws(() => panel({}), TypeError);
+  assert.throws(() => panel({ font: () => {} }), /print/);
   assert.throws(() => panel(null), TypeError);
-  const hud = panel({ font: () => {}, pictures: new Map() });
+  const hud = panel({ font, pictures: new Map() });
 
   assert.throws(() => hud.showScore('first', '12'), TypeError);
   assert.throws(() => hud.showTime(null), TypeError);
@@ -112,7 +115,7 @@ test('the HUD validates inputs before changing a readout', () => {
   assert.throws(() => hud.showLeader({ name: null, score: 100 }), TypeError);
   assert.throws(() => hud.updateStamina(1.5), RangeError);
   assert.throws(() => hud.updateStamina(3, Infinity), RangeError);
-  assert.throws(() => panel({ font: () => {}, pictures: {} }), TypeError);
+  assert.throws(() => panel({ font, pictures: {} }), TypeError);
 });
 
 test('the stage counter wraps at 100 and keeps leading places blank', () => {
@@ -122,7 +125,7 @@ test('the stage counter wraps at 100 and keeps leading places blank', () => {
 });
 
 test('both stamina bars clamp health and distinguish an empty bar from a hidden one', () => {
-  const hud = panel({ font: () => {} });
+  const hud = panel({ font });
   const bars = () => drawnBy(hud).filter(({ picture }) => picture?.name.startsWith('stamina-'));
 
   hud.reset();
@@ -153,7 +156,7 @@ test('both stamina bars clamp health and distinguish an empty bar from a hidden 
 });
 
 test('a held clock keeps its flash state and digits until the street is ready', () => {
-  const hud = panel({ font: () => {} });
+  const hud = panel({ font });
 
   hud.reset();
   hud.showTime(9);

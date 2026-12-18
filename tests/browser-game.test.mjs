@@ -110,7 +110,11 @@ function harness(t) {
   }
 
   install('window', window);
-  install('document', { fonts: new Set(), createElement: () => canvas });
+  const textCanvas = {
+    getContext: () => ({ canvas: textCanvas, fillText() {}, getImageData() {} }),
+  };
+
+  install('document', { fonts: new Set(), createElement: () => textCanvas });
   install(
     'FontFace',
     class {
@@ -174,6 +178,16 @@ test('one browser owner loads artwork, reuses pixels and shows the picture and t
   h.browser.render({ width: 640, height: 200, pixels: new Uint32Array(640 * 200) });
   assert.equal(h.elements.canvas.width, 640);
   assert.notEqual(h.frames[2], first);
+});
+
+test('a cached frame cannot be rendered after its pixels have been transferred', (t) => {
+  const { browser, frames } = harness(t);
+  const picture = { width: 1, height: 1, pixels: new Uint32Array(1) };
+
+  browser.render(picture);
+  structuredClone(picture.pixels, { transfer: [picture.pixels.buffer] });
+  assert.throws(() => browser.render(picture), /lost its pixel buffer/);
+  assert.equal(frames.length, 1);
 });
 
 test('the canvas follows both dimensions and the source when pictures have the same pixel count', (t) => {
