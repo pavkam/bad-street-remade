@@ -5,13 +5,8 @@ import staminaFilled from '../../assets/graphics/hud/stamina-filled.png';
 import staminaDepleted from '../../assets/graphics/hud/stamina-depleted.png';
 import staminaEnd from '../../assets/graphics/hud/stamina-end.png';
 import { SCREEN_COLORS } from '../rendering/color.js';
-import {
-  type Font,
-  type Image,
-  type NamedImage,
-  type Surface,
-  validateFont,
-} from '../rendering/index.js';
+import type { Font, Image, Surface } from '../rendering/index.js';
+import { validateFont } from '../rendering/validation.js';
 import type { Unit } from '../units/unit.js';
 import { formatCounter, ok, validateBoolean, validateInteger, validateObject } from '../utils.js';
 
@@ -207,6 +202,10 @@ export function hud(look: {
     draw,
   };
 
+  function artwork(source: Image): Image {
+    return source.name === undefined ? source : (pictures?.get(source.name) ?? source);
+  }
+
   function draw(surface: Surface): void {
     const { text, highlight } = SCREEN_COLORS;
     // Three rows and a spacer. Widths are percentages of the screen, one character per segment.
@@ -235,8 +234,8 @@ export function hud(look: {
       });
     }
 
-    function piece(picture: NamedImage, left: number, top: number): void {
-      surface.image(pictures?.get(picture.name) ?? picture, { left, top, width: column, height });
+    function piece(picture: Image, left: number, top: number): void {
+      surface.image(artwork(picture), { left, top, width: column, height });
     }
 
     function drawPlayer(side: Side, left: number): void {
@@ -290,12 +289,7 @@ export function hud(look: {
       piece(staminaEnd, barStart + STAMINA_SEGMENTS * column, top);
     }
 
-    surface.image(pictures?.get(background.name) ?? background, {
-      left: 0,
-      top: 0,
-      width: 100,
-      height: HUD_HEIGHT,
-    });
+    surface.image(artwork(background), { width: 100, height: HUD_HEIGHT });
     drawPlayer('first', 0);
     drawPlayer('second', 100 - playerWidth);
 

@@ -1,3 +1,4 @@
+import { image } from '../../dist/rendering/index.js';
 import { hudPictures } from './artwork.mjs';
 import { layoutPictures, withDuskNames } from './street-layouts.mjs';
 import { colorOf, SCREEN_COLORS } from '../../dist/rendering/color.js';
@@ -55,7 +56,7 @@ export function standInNumbers(pixels) {
 function standIn(name, { width, height }, pixelOf = (color) => color) {
   const next = colors(name);
 
-  return {
+  return image({
     width,
     height,
     pixels: Uint32Array.from({ length: width * height }, () => {
@@ -63,7 +64,7 @@ function standIn(name, { width, height }, pixelOf = (color) => color) {
 
       return number === TRANSPARENT ? SCREEN_COLORS.Transparent : colorOf(standInRgb(number));
     }),
-  };
+  });
 }
 
 const standIns = (family, pictures, pixelOf) =>
@@ -79,7 +80,7 @@ const standIns = (family, pictures, pixelOf) =>
  */
 export function panoramaStandIns(PanoramaClass) {
   const panorama = (width, height, pixels) =>
-    PanoramaClass ? new PanoramaClass(width, height, pixels) : { width, height, pixels };
+    PanoramaClass ? new PanoramaClass(width, height, pixels) : image({ width, height, pixels });
 
   return withDuskNames(
     new Map(
@@ -111,14 +112,14 @@ export function panoramaStandIns(PanoramaClass) {
 const halved = ({ width, height }) => ({ width: width / 2, height: height / 2 });
 
 function doubled({ width, height, pixels }) {
-  return {
+  return image({
     width: width * 2,
     height: height * 2,
     pixels: Uint32Array.from(
       { length: width * height * 4 },
       (_, at) => pixels[Math.floor(at / (width * 4)) * width + Math.floor((at % (width * 2)) / 2)],
     ),
-  };
+  });
 }
 
 // The drawing pins predate Canvas text. Use their original seeds for the fake ink.
@@ -146,17 +147,20 @@ function standInFont(text) {
     }
   }
 
-  return { width, height: 8, pixels };
+  return image({ width, height: 8, pixels });
 }
 
 const hud = standIns('hud', hudPictures());
 
 // The recorded frames used a solid blue panel. Keep that test backdrop independent of repaints.
-hud.set('background', {
-  width: 1,
-  height: 1,
-  pixels: Uint32Array.of(colorOf(SCREEN_COLORS.ground)),
-});
+hud.set(
+  'background',
+  image({
+    width: 1,
+    height: 1,
+    pixels: Uint32Array.of(colorOf(SCREEN_COLORS.ground)),
+  }),
+);
 
 const artwork = {
   splash: standIn('splash', shippedArtwork.splash),

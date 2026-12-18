@@ -6,8 +6,8 @@ export class RecordingSurface {
     this.drawn.push({ kind: 'fill', color, ...area });
   }
 
-  image(picture, place) {
-    this.drawn.push({ kind: 'picture', picture, ...place });
+  image(picture, { left = 0, top = 0, ...place } = {}) {
+    this.drawn.push({ kind: 'picture', picture, left, top, ...place });
   }
 
   text(text, font, style) {

@@ -29,13 +29,16 @@ export function pictureModule(value) {
   let offset = 0;
 
   function source(item) {
-    if (item instanceof Uint32Array) {
+    if (item?.pixels instanceof Uint32Array) {
+      const { width, height, pixels, name } = item;
       const start = offset;
 
-      chunks.push(Buffer.from(item.buffer, item.byteOffset, item.byteLength));
-      offset += item.byteLength;
+      chunks.push(Buffer.from(pixels.buffer, pixels.byteOffset, pixels.byteLength));
+      offset += pixels.byteLength;
 
-      return `new Uint32Array(buffer, ${String(start)}, ${String(item.length)})`;
+      const data = `new Uint32Array(buffer, ${start}, ${pixels.length})`;
+
+      return `image({ ...${JSON.stringify({ width, height, name })}, pixels: ${data} })`;
     }
 
     if (item instanceof Map) {
@@ -61,6 +64,7 @@ export function pictureModule(value) {
   const bytes = gzipSync(Buffer.concat(chunks)).toString('base64');
 
   return `
+    import { image } from 'badstr/rendering/index.js';
     const compressed = Uint8Array.from(atob('${bytes}'), c => c.charCodeAt(0));
     const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
     const buffer = await new Response(stream).arrayBuffer();

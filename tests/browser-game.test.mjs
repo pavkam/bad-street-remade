@@ -1,3 +1,4 @@
+import { image } from '../dist/rendering/index.js';
 import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -164,7 +165,11 @@ test('one browser owner loads artwork, reuses pixels and shows the picture and t
   assert.equal(h.elements.start.disabled, false);
   const black = colorOf(0x000000);
   const white = colorOf(0xffffff);
-  const picture = { width: 320, height: 200, pixels: new Uint32Array(320 * 200).fill(black) };
+  const picture = image({
+    width: 320,
+    height: 200,
+    pixels: new Uint32Array(320 * 200).fill(black),
+  });
 
   picture.pixels.set([black, white]);
   h.browser.render(picture);
@@ -175,14 +180,14 @@ test('one browser owner loads artwork, reuses pixels and shows the picture and t
   h.browser.render(picture);
   assert.equal(h.frames[1], first);
   assert.deepEqual([...first.data.slice(0, 4)], [255, 255, 255, 255]);
-  h.browser.render({ width: 640, height: 200, pixels: new Uint32Array(640 * 200) });
+  h.browser.render(image({ width: 640, height: 200, pixels: new Uint32Array(640 * 200) }));
   assert.equal(h.elements.canvas.width, 640);
   assert.notEqual(h.frames[2], first);
 });
 
 test('a cached frame cannot be rendered after its pixels have been transferred', (t) => {
   const { browser, frames } = harness(t);
-  const picture = { width: 1, height: 1, pixels: new Uint32Array(1) };
+  const picture = image({ width: 1, height: 1, pixels: new Uint32Array(1) });
 
   browser.render(picture);
   structuredClone(picture.pixels, { transfer: [picture.pixels.buffer] });
@@ -194,8 +199,8 @@ test('the canvas follows both dimensions and the source when pictures have the s
   const { browser, elements, frames } = harness(t);
   const pixels = new Uint32Array(6).fill(colorOf(0xff0000));
 
-  browser.render({ width: 3, height: 2, pixels });
-  browser.render({ width: 2, height: 3, pixels });
+  browser.render(image({ width: 3, height: 2, pixels }));
+  browser.render(image({ width: 2, height: 3, pixels }));
   assert.equal(elements.canvas.width, 2);
   assert.equal(elements.canvas.height, 3);
   assert.deepEqual(
@@ -209,7 +214,7 @@ test('the canvas follows both dimensions and the source when pictures have the s
 
   const other = new Uint32Array(6).fill(colorOf(0x00ff00));
 
-  browser.render({ width: 2, height: 3, pixels: other });
+  browser.render(image({ width: 2, height: 3, pixels: other }));
   assert.equal(frames[2].data.buffer, other.buffer);
   assert.deepEqual([...frames[2].data.subarray(0, 4)], [0, 255, 0, 255]);
 });
