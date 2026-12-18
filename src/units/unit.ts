@@ -1,9 +1,12 @@
 import type { UnitContext } from './index.js';
-import type { Hit } from '../combat/index.js';
+import type { Hit } from './hit.js';
+import { HoldState } from './hold.js';
+import { reaches } from './reach.js';
+import { broadcast, strike } from '../combat/index.js';
 import { requiredNamed } from '../utils.js';
 import { isSize, type RoomRequest, UnitSize } from './unit-size.js';
 import { toFractions, wrapPage, wrapStep } from './world.js';
-import { type Interruption, partnerOf, type Slot } from './state.js';
+import { Interruption, partnerOf, type Slot } from './state.js';
 import { Facing, MotionFrames, UnitDirection } from './facing.js';
 import type { UnitKind } from './kinds.js';
 import {
@@ -111,6 +114,25 @@ export abstract class Unit extends UnitEngine {
     return !isSize(this.state.standing, UnitSize.Prop);
   }
 
+  /**
+   * The original streets pit the occupant of the player's place against everyone else. That place
+   * can briefly hold another unit after a death. A different cast can choose other opponents.
+   */
+  canStrike(target: Unit): boolean {
+    const { player } = this.game.slots;
+
+    return (this.state === player) !== (target.state === player);
+  }
+
+  /** The player's place accepts contact even without a reaction, as when collecting a heart. */
+  acceptsHit(hit: Hit): boolean {
+    if (this.state.actionMode >= Interruption.ByNothing) {
+      return false;
+    }
+
+    return this.state === this.game.slots.player || this.answerToImpact(hit.impact) !== undefined;
+  }
+
   /** A blow has reached this unit, which it has yet to react to. */
   whenStruck(): void {
     // Most units only react.
@@ -179,9 +201,37 @@ export abstract class Unit extends UnitEngine {
     turn(this.state, toward);
   }
 
+  /** Test the geometry last shown, even if a unit moved during this update. */
+  reaches(target: Unit, hit: Hit): boolean {
+    return reaches(this.state.seen, target.state.seen, hit);
+  }
+
   /** Strikes with a hit of its own; whether it landed. */
   strike(hit: Hit): boolean {
-    return this.game.combat.strike(this, hit);
+    const target = strike(this, hit, this.game.units.inUse());
+
+    if (!target) {
+      return false;
+    }
+
+    this.becomePartnerOf(target.state);
+    this.state.holdState = HoldState.Selected;
+    this.state.target = target.state;
+
+    return true;
+  }
+
+  /** Choose a reaction before the new hit and partner replace the previous ones. */
+  receiveHit(attacker: Unit, hit: Hit): void {
+    this.game.play.onHit(attacker.state, this.state);
+    this.whenStruck();
+    const { blow } = this.state;
+
+    blow.direction = attacker.state.direction;
+    blow.anchorShift = hit.contactAhead;
+    blow.strikerAnchorX = wrapPage(attacker.state.x);
+    this.requestImpact(hit.impact);
+    blow.by = hit;
   }
 
   /** This unit is now partnered with `other`: its attacker, spawner or last broadcaster, or the player. */
@@ -199,7 +249,13 @@ export abstract class Unit extends UnitEngine {
 
   /** Tells every other unit in the street something. */
   broadcast(signal: UnitSignal): void {
-    this.game.combat.broadcast(this, signal);
+    broadcast(this, signal, this.game.units.inUse());
+    this.state.holdState = HoldState.Active;
+  }
+
+  receiveSignal(sender: Unit, signal: UnitSignal): void {
+    this.requestSignal(signal);
+    this.takePartner(sender.state);
   }
 
   /**

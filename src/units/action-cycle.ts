@@ -3,7 +3,7 @@ import type { UnitServices, UnitUpdate } from './index.js';
 import type { Unit } from './unit.js';
 import { headingOf } from './facing.js';
 import { roamAndReturn } from './screen-edge.js';
-import { HoldState } from '../combat/hold.js';
+import { HoldState } from './hold.js';
 import { Interruption, isDepleted, isLocked } from './state.js';
 
 /**

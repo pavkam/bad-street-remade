@@ -2,7 +2,7 @@
 // actor remembered its index; the game names them. The order below is that table, with the two entries
 // no move requests (the recordings index past them, the geometry pin draws over all of them), which
 // the game does not have: their definitions are here.
-import { hit } from '../../../dist/combat/index.js';
+import { hit } from '../../../dist/units/hit.js';
 import { Impact } from '../../../dist/units/impact.js';
 import { recordedHit, SHIPPED_HITS } from '../shipped-hits.mjs';
 

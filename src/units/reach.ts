@@ -1,9 +1,9 @@
 import { HIT_SEAM_X } from '../streets/landmarks.js';
-import { Facing } from '../units/facing.js';
-import { geometryOf } from '../units/geometry.js';
-import type { Seen } from '../units/state.js';
-import { worldCoordinate, wrapPage } from '../units/world.js';
-import type { Hit } from './index.js';
+import { Facing } from './facing.js';
+import { geometryOf } from './geometry.js';
+import type { Seen } from './state.js';
+import { worldCoordinate, wrapPage } from './world.js';
+import type { Hit } from './hit.js';
 
 /** Test the pose and position shown at the last render, even if a unit moved during this update. */
 export function reaches(attacker: Seen, target: Seen, hit: Hit): boolean {

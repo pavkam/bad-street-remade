@@ -1,4 +1,4 @@
-import { isLinkedAttackerIdle, isLinkedAttackOver } from '../../../combat/hold.js';
+import { isLinkedAttackerIdle, isLinkedAttackOver } from '../../hold.js';
 import type { Fighter } from '../fighter.js';
 import { Facing } from '../../facing.js';
 import { type Standing, UnitSize } from '../../unit-size.js';

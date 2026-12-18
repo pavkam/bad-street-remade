@@ -3,7 +3,7 @@ import { FAMILIES, unitPoses } from '../dist/units/families.js';
 import { ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hit } from '../dist/combat/index.js';
+import { hit } from '../dist/units/hit.js';
 import { Impact } from '../dist/units/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { rolesOf } from '../dist/units/cast.js';

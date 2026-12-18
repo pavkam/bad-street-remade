@@ -7,7 +7,7 @@ import test from 'node:test';
 import { Impact } from '../dist/units/impact.js';
 import { UnitBeat } from '../dist/units/unit-script.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { HoldState } from '../dist/combat/hold.js';
+import { HoldState } from '../dist/units/hold.js';
 import { Interruption } from '../dist/units/state.js';
 
 /**

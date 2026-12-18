@@ -12,7 +12,7 @@ import { standardWalk } from './walks.js';
 import { sheet as playerSheet } from '../player/poses.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
-import { hit } from '../../combat/index.js';
+import { hit } from '../hit.js';
 import { Band } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { type Pose, poseSheet } from '../shared/pose-sheet.js';

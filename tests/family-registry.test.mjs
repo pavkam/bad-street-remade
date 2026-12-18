@@ -1,7 +1,7 @@
 import { ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hit } from '../dist/combat/index.js';
+import { hit } from '../dist/units/hit.js';
 import { Impact } from '../dist/units/impact.js';
 import { UNIT_CLASSES } from './adapters/shipped.mjs';
 import { FAMILIES } from '../dist/units/families.js';

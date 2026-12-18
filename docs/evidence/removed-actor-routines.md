@@ -971,3 +971,11 @@ The earlier code is in `5fef48ea:src/game/key-reader.ts`, `5fef48ea:src/keyboard
 At `d547e0a3`, only `CombatEngine.strike` called `Reach.findStruck`, and only that search called `Reach.acceptsImpact`. The search and interruption checks now live in `CombatEngine.findStruck`. `Slots.enemies()` walks the same occupied slots from highest to lowest, excluding the player. Enemy strikes still check the player's interruption state and reach directly. The HUD still receives the chosen opponent before the victim reacts, and the reaction still precedes partner assignment.
 
 The reach calculations now take the same `Slot.seen` snapshots as functions in `src/combat/reach.ts`. The tests and geometry capture call those functions directly. The hit constructor moved to `src/combat/index.ts`. No move or reaction was removed. The previous implementations are in `d547e0a3:src/combat/` and the original wiring is in `d547e0a3:src/game/game.ts`.
+
+## Unit-owned hit handling
+
+At `fcc87bf4`, `Game` constructed the only `CombatEngine`. Its only entry points were `Unit.strike` and `Unit.broadcast`. Only its target search called `UnitEngine.reactsToImpact`, which checked for an answer to the impact. That check now lives in `Unit.acceptsHit`. The player's place still accepts an interruptible contact without a reaction, which lets the flying heart register a pickup. The slot determines the side because another unit can occupy the player's place after a death.
+
+The roster still walks occupied slots from highest to lowest. `Unit.canStrike` selects the opposing side and `Unit.reaches` tests the displayed geometry. `Unit.receiveHit` reports contact to the game, calls `whenStruck`, saves direction and anchor, requests the reaction and records the hit. Only then does the attacker link the target. A listener still receives a signal before taking its sender as partner.
+
+No attack or reaction was removed. The previous dispatch and geometry are in `fcc87bf4:src/combat/`, and the earlier unit hooks and wiring are in `fcc87bf4:src/units/` and `fcc87bf4:src/game/game.ts`.

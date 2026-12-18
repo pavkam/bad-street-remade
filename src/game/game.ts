@@ -1,5 +1,4 @@
 import { Playfield } from '../streets/playfield/playfield.js';
-import { CombatEngine } from '../combat/engine.js';
 import type { FlowStep, GameArtwork, GameBoundary, GameEnvironment, GameOptions } from './index.js';
 import { GameExit } from './game-exit.js';
 import { FramePacer } from './frame-pacer.js';
@@ -142,6 +141,11 @@ export class Game {
         return currentStreet();
       },
       award: (points) => this.session.award(points),
+      onHit: (attacker, target) => {
+        if (attacker === slots.player) {
+          this.hud.gauges.opponent = target;
+        }
+      },
     };
     this.orders = new ButtonOrders(
       {
@@ -179,9 +183,6 @@ export class Game {
       units,
       spawner,
       geometry,
-      combat: new CombatEngine(slots, units, (opponent) => {
-        this.hud.gauges.opponent = opponent;
-      }),
       rules: GameParameters,
       audio: this.audio,
       purse: this.purse,

@@ -1,5 +1,5 @@
 import { heldStrike } from '../sounds/index.js';
-import type { Hit } from '../combat/index.js';
+import type { Hit } from './hit.js';
 import { requiredNamed } from '../utils.js';
 import { Unit } from './unit.js';
 import type { SpawnBehavior } from './action.js';

@@ -4,7 +4,7 @@ import { Interruption, type Slot } from '../../units/state.js';
 import { BoundaryMode, Facing, UnitDirection } from '../../units/facing.js';
 import { UnitKind } from '../../units/kinds.js';
 import { SIZE_MEASURES, type Standing, standingOf, UnitSize } from '../../units/unit-size.js';
-import { HoldState } from '../../combat/hold.js';
+import { HoldState } from '../../units/hold.js';
 import { standingRow } from '../landmarks.js';
 import { requiredAt } from '../../utils.js';
 import type { UnitSpawn } from '../entry.js';

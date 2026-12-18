@@ -6,7 +6,7 @@ import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import { Fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
-import { hit } from '../../combat/index.js';
+import { hit } from '../hit.js';
 import { knockedBack } from './reactions/knockback.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { hop, step } from '../shared/frames.js';

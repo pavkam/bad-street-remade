@@ -5,7 +5,7 @@ import {
   hasLinkedAttackerMovedOn,
   isLinkedAttackerIdle,
   isLinkedAttackOver,
-} from '../dist/combat/hold.js';
+} from '../dist/units/hold.js';
 import { Game } from '../dist/game/game.js';
 import { UnitKind } from '../dist/units/kinds.js';
 

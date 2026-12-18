@@ -22,7 +22,7 @@ export function geometryOf(pose: Pose | undefined): PoseGeometry {
   return pose ?? UNINITIALIZED_POSE_GEOMETRY;
 }
 
-/** Measures where each unit stands: its anchors and the side it faces. What a hit reaches is in combat/reach.ts. */
+/** Measures where each unit stands: its anchors and the side it faces. What a hit reaches is in reach.ts. */
 export class Geometry {
   /** World units between a pose's two origins: facing right at its anchor, facing left at the far edge. */
   mirrorOffset(standing: Standing, pose: Pose | undefined): number {

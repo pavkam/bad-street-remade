@@ -11,7 +11,7 @@ This is [`examples/stomper/stomper.ts`](../examples/stomper/stomper.ts). It walk
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
 import { Fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
-import { hit } from 'badstr/combat/index.js';
+import { hit } from 'badstr/units/hit.js';
 import { Impact } from 'badstr/units/impact.js';
 import { step } from 'badstr/units/shared/frames.js';
 import { SoundPriority } from 'badstr/units/sound-priority.js';
@@ -180,7 +180,9 @@ Every action begins open to anything. `setInterruption` changes that from then o
 
 ## Hits
 
-A hit stands on the class that strikes with it, and the move hands it to `strike`. The game keeps no list of them, and [`src/combat/`](../src/combat) knows none by name.
+Define each [hit](../src/units/hit.ts) on the class that uses it. Call `this.strike(hit)` from the move. It returns `true` when a unit takes the hit.
+
+The [combat functions](../src/combat/index.ts) visit units in descending slot order and skip the attacker. Override `canStrike(target)` to change whom your unit can attack. The shipped units fight across the two sides defined by the player's slot and the other slots. A target checks `acceptsHit(hit)` before the attacker tests `reaches(target, hit)` against the last displayed poses. The first matching target receives the complete object in `receiveHit(attacker, hit)`. For an ordinary reaction, override `answerToImpact` so the standard handling of interruption, alignment and holds stays intact.
 
 ```ts
 static readonly hit = hit(Impact.Combination, { height: 40, near: 10, far: 60, damage: 1 });
@@ -253,7 +255,7 @@ An ordinary or tall enemy that finds no room is dropped and the street goes on w
 
 The class extends `Fighter`, which extends `Enemy`, which extends `Character` (a unit that lives, as the player is), which extends `Unit` (any unit, a thrown thing too). An enemy that does not answer blows the usual way extends `Enemy` (the scalper, the motorcyclist). You write hooks and call verbs.
 
-- **Hooks:** `initialBehavior`, `answerToImpact`, `answerToSignal`, `answerToDeath`, `answerToTimeout`, `whenDead`, `whenTimedOut`, `whenStruck`.
+- **Hooks:** `initialBehavior`, `answerToImpact`, `answerToSignal`, `answerToDeath`, `answerToTimeout`, `whenDead`, `whenTimedOut`, `canStrike`, `acceptsHit`, `whenStruck`.
 
 `initialBehavior` reads `starts`; override it only when a start depends on more than its name. The four answers choose an action: `answerToSignal` when another unit sends a signal (a blast), the others as their names say. `whenDead` and `whenTimedOut` are the moves `answerToDeath` and `answerToTimeout` play. `whenStruck` runs as a hit lands, before the reaction to it (the granny's purse comes nearer).
 
@@ -269,6 +271,9 @@ _Show and move_
 
 _Act on others and on the world_
 
+- `reaches(target, hit)` checks the last displayed geometry of both units.
+- `receiveHit(attacker, hit)` handles an accepted hit and requests the victim's reaction before the new partner is assigned.
+- `receiveSignal(sender, signal)` requests a reaction and links the listener to the sender.
 - `strike(hit)`: test the hit's reach from this unit and, if it lands, tell the target which hit struck it; returns whether it did.
 - `launch(thrown)`: put a linked thing into play (a blade, a purse, a ball) from a `LaunchedSpawn`; returns `false` when it could not.
 - `broadcast(signal)`: send a signal to every other unit on screen.
@@ -304,7 +309,7 @@ _End the action_
 
 `Enemy` (`src/units/enemies/enemy.ts`) adds what any enemy asks before it chooses, besides its attributes: `horizontalPlayerDistance()` (how far the player is along the street, in world units). `Fighter` (`src/units/enemies/fighter.ts`) adds what an enemy that fights asks, `isPlayerWithinStageReach()`, `isPlayerWithinMarginalReach()` and `isBeyondEntryLimit()`, and the answers to blows with what they use: `payBlow(price)` (what a blow costs it in stamina and earns the player in score, one price for both; the shared prices are the game's, in `src/parameters.ts`), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `partnerActionActive()`, `stopReaction(phase)` (takes back the reaction installed for a phase), `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the unit). `Projectile` (`src/units/projectiles/projectile.ts`), the base of what an enemy throws or swings, adds the flights: `flyFromStart`, `flyUntilHit`, and for one that drops at random as it flies `chooseRandomHeightPhase`, `applyRandomHeightOffsetAndResetMotionPhase`, `isAboveHighRowLimit` and `copyPartnerMovementFacing`.
 
-Everything a unit may use of the game is `this.game` ([`units/index.ts`](../src/units/index.ts)). A unit knows nothing of the keyboard, the status panel or the session: the game turns the buttons held into an order for the player (`this.game.orders`, made in [`player-orders.ts`](../src/streets/player-orders.ts)), the street and the score are `this.game.play`, and a blow goes through `this.game.combat`.
+Everything a unit may use of the game is `this.game` ([`units/index.ts`](../src/units/index.ts)). A unit knows nothing of the keyboard, the status panel or the session: the game turns the buttons held into an order for the player (`this.game.orders`, made in [`player-orders.ts`](../src/streets/player-orders.ts)), the street and the score are `this.game.play`, and a move delivers a blow with `this.strike(hit)`.
 
 ## Names of your own
 

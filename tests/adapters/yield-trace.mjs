@@ -27,6 +27,10 @@ const UNRECORDED = new Set([
   'replaceBehavior',
   'transition',
   'initialBehavior',
+  // These queries ran inside the old combat engine. The trace records the move's
+  // strike request, its result and the resulting state at every yield.
+  'canStrike',
+  'reaches',
 ]);
 
 /** A value of a call or a step as plain data: units, slots, poses, spawns, hits and functions by name. */
@@ -226,6 +230,15 @@ export function traceBehavior({
       return recording(name, value, receiver);
     },
   });
+  // The sender and its roster entry must be the same object for self-exclusion.
+  const roster = game.units.inUse.bind(game.units);
+
+  game.units.inUse = function* () {
+    for (const unit of roster()) {
+      yield unit === actor ? proxy : unit;
+    }
+  };
+
   const helper = via ? actor[via] : actor;
 
   if (via) {

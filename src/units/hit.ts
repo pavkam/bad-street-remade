@@ -1,0 +1,92 @@
+import type { UnitDirection } from './facing.js';
+import type { Impact } from './impact.js';
+import { RULE_GRID_UNITS } from './world.js';
+
+/**
+ * One hit of a move (made with `hit`). Measured from the attacker in world units, the unit of
+ * the target's hurt box once its sheet is read.
+ */
+export interface Hit {
+  /** What the struck unit is asked to react to. */
+  readonly impact: Impact;
+  /**
+   * The horizontal reach, along the way the attacker faces, from the anchor of its current drawing.
+   * Positive is ahead; a negative `near` starts behind the anchor.
+   */
+  readonly near: number;
+  readonly far: number;
+  /**
+   * The vertical reach from `top` down to `bottom`, as heights above the attacker's ground, as a hurt
+   * box's `floor` and `ceiling` are: it strikes any target whose hurt box it overlaps. The two are the
+   * same for a strike at one height.
+   */
+  readonly top: number;
+  readonly bottom: number;
+  /** The health cost used by reactions that take damage. */
+  readonly damage: number;
+  /**
+   * How far ahead of the striker the victim is held while the hit lasts: where the fist or the foot
+   * meets it (world units, along the way the striker faces). None: the victim is not moved to it.
+   */
+  readonly contactAhead: number | undefined;
+}
+
+/** The blow that last struck a unit and where its attacker stood. A record starts with no hit. */
+export interface Blow {
+  /** The hit that struck the unit; undefined until one has. */
+  by: Hit | undefined;
+  /**
+   * How far from the attacker's anchor the struck unit lines its own up (world units); undefined
+   * when the hit asks for no alignment. A new record shifts by 0.
+   */
+  anchorShift: number | undefined;
+  /**
+   * The attacker's place on its page when it struck, kept level with the street as it scrolls. Like
+   * the pending step (`horizontalDelta`) it wraps as a signed step: a blow struck from the
+   * second page lines its victim up by the place on the page, and an anchor correction past 127
+   * world units in either direction becomes a step the other way (a short walk, not a long one).
+   */
+  strikerAnchorX: number;
+  /** The heading of the attacker that struck the unit (or, for the player, the side the opponent is on). */
+  direction: UnitDirection;
+}
+
+/** How a hit is written: one height or a range of them, and only what it has (see `Hit`). */
+interface HitReach {
+  /** One height or a range measured up from the ground. A range can wrap across row zero. */
+  readonly height: number | Pick<Hit, 'top' | 'bottom'>;
+  readonly near: number;
+  readonly far: number;
+  /** The health cost defaults to zero. */
+  readonly damage?: number;
+  readonly contactAhead?: number;
+}
+
+/**
+ * A hit of a move: what it does to whom it strikes, and where it strikes. The action or the unit that
+ * strikes states it (`static readonly hit`, `static readonly hits`) and hands it to `strike`.
+ *
+ * Positions move on the rule grid (`RULE_GRID_UNITS`, two units), so a horizontal boundary between
+ * two grid lines would act like the next grid line to the right: a reach that is not on the grid is
+ * refused, write even distances. Heights are not on the grid.
+ */
+export function hit(
+  impact: Impact,
+  { height, near, far, damage = 0, contactAhead }: HitReach,
+): Hit {
+  const { top, bottom } = typeof height === 'number' ? { top: height, bottom: height } : height;
+
+  if (top < bottom) {
+    throw new RangeError('The top of the height range of a hit lies below its bottom');
+  }
+
+  for (const [edge, units] of Object.entries({ near, far })) {
+    if (units % RULE_GRID_UNITS !== 0) {
+      throw new RangeError(
+        `The ${edge} of the reach of a hit is ${String(units)}, but positions move on a grid of ${String(RULE_GRID_UNITS)} units: write an even distance`,
+      );
+    }
+  }
+
+  return { impact, near, far, top, bottom, damage, contactAhead };
+}

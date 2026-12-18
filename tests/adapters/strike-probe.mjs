@@ -2,7 +2,7 @@
 // window against a target pose, and check that an approaching enemy cannot step over it.
 // The attacker is any entity: an enemy, the player or a thrown object (its own position,
 // ground row and pose), so a projectile's hit is probed the same way.
-import { reachesAcross, reachesInHeight } from '../../dist/combat/reach.js';
+import { reachesAcross, reachesInHeight } from '../../dist/units/reach.js';
 import { Facing } from '../../dist/units/facing.js';
 
 /** Where both stand at the start, in world units. */
