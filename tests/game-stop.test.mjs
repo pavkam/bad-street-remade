@@ -8,7 +8,7 @@ for (const screen of ['splash', 'title', 'menu', 'stage card', 'street', 'demo',
   test(`stopping during a clock wait on the ${screen} ends the run without another picture`, async () => {
     let current = 'splash';
     let atStop;
-    const { environment, presenter, speaker } = testHost({
+    const { environment, renderer, speaker } = testHost({
       onPicture(picture) {
         if (picture === STAND_IN_DISPLAY.artwork.title) {
           current = 'title';
@@ -44,7 +44,7 @@ for (const screen of ['splash', 'title', 'menu', 'stage card', 'street', 'demo',
         assert.equal(atStop, undefined, 'the game waited again after stop');
 
         if (current === screen) {
-          atStop = presenter.presented;
+          atStop = renderer.presented;
           game.stop();
           assert.equal(speaker.requests.at(-1).kind, 'silence');
         }
@@ -54,13 +54,13 @@ for (const screen of ['splash', 'title', 'menu', 'stage card', 'street', 'demo',
 
     await game.run();
     assert.equal(game.isStopped(), true);
-    assert.equal(presenter.presented, atStop);
+    assert.equal(renderer.presented, atStop);
     assert.equal(game.highScoreScreen.nameEntry, undefined);
   });
 }
 
 test('stopping while waiting for the attack key to be released exits the high scores', async () => {
-  const { environment, presenter } = testHost();
+  const { environment, renderer } = testHost();
   const game = createGame(STAND_IN_DISPLAY, environment);
 
   game.startSession(game.newGame(1));
@@ -72,11 +72,11 @@ test('stopping while waiting for the attack key to be released exits the high sc
 
   await game.highScoreScreen.run(500_000);
   assert.equal(game.isStopped(), true);
-  assert.equal(presenter.presented, 0);
+  assert.equal(renderer.presented, 0);
 });
 
 test('stopping during a shake restores the camera without presenting the still frame', async () => {
-  const { environment, presenter } = testHost();
+  const { environment, renderer } = testHost();
   const game = createGame(STAND_IN_DISPLAY, environment);
 
   environment.waitMilliseconds = async () => game.stop();
@@ -84,5 +84,5 @@ test('stopping during a shake restores the camera without presenting the still f
   await game.renderFrame();
   assert.equal(game.isStopped(), true);
   assert.equal(game.camera.shaken, false);
-  assert.equal(presenter.presented, 1);
+  assert.equal(renderer.presented, 1);
 });

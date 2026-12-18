@@ -17,7 +17,7 @@
  * a row is a place counted downward from the top of the 256-row page (`UnitState.y`), and wraps the
  * same way (`wrapPage`): a sum that runs past the bottom of the page comes back in at the top. A
  * height is a number of rows upward from a unit's ground row, the row its feet stand on.
- * The layers of the street and the units are drawn in these units (streets/camera.ts says which of them
+ * The street and its sprites are drawn in these units (streets/camera.ts says which of them
  * are seen), and nothing in the world knows the resolution of the picture.
  *
  * The page is 256 wide and the rules keep the wrap because play reaches it: where a unit's extent

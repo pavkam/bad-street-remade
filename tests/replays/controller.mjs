@@ -90,7 +90,7 @@ export async function replayInput(
   const location = () =>
     `level ${input.level} ${input.name}, stage frame ${frame}, clock tick ${clock.readTick()}`;
   let lastDisplay;
-  // The rules check plays the game without composing a picture: no presenter, no pixel digests.
+  // The rules check plays the game without composing a picture: no renderer, no pixel digests.
   const browser = pictures
     ? replayCanvas((image) => {
         presentations.write([clock.readTick(), image.width, image.height]);
@@ -120,10 +120,10 @@ export async function replayInput(
       async yieldInput() {
         assert.fail(`${location()}: unexpected input wait`);
       },
-      present(picture) {
+      render(picture) {
         assert.ok(++presented < 6000, `${location()}: presentation budget exhausted`);
         onPresent?.(picture, frame);
-        browser?.present(picture);
+        browser?.render(picture);
       },
       onBoundary(name, current) {
         onBoundary?.(name, current);

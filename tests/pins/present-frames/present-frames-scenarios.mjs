@@ -19,7 +19,7 @@ function seededDraws() {
 
 /**
  * Run the controller with a scripted keyboard and record the hash of every picture it presents: its
- * colour numbers, drawn from the stand-in artwork.
+ * color numbers, drawn from the stand-in artwork.
  */
 export async function capture(script) {
   const stop = Symbol('scenario complete');
@@ -42,7 +42,7 @@ export async function capture(script) {
     async yieldInput() {
       assert.fail('unexpected input stall');
     },
-    present(picture) {
+    render(picture) {
       assert.ok(hashes.length < PRESENT_BUDGET, 'presentation budget exhausted');
       hashes.push(
         createHash('sha256')

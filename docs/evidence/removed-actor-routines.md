@@ -1014,7 +1014,7 @@ At `3bd0e8f7`, the game was the only production caller of `new Compositor`. Only
 
 ## Canvas presentation
 
-At `686aafdc`, only `BrowserGame` constructed `BrowserPresenter`. Only the presenter and viewport tests called `fitViewport`, which now lives beside `browserPresenter()`. Only the presenter, picture tests and the Node browser replay used `decodePicture`. The build already supplies RGBA pixels. The presenter now views them through `rgbaBytes` and refreshes the Canvas image when the source or either dimension changes. Only the replay retained those bytes across frames, so it takes an explicit copy. CSS controls display scaling. No game callback used the Canvas smoothing flag or the old staging buffer.
+At `686aafdc`, only `BrowserGame` constructed `BrowserPresenter`. Only the presenter and viewport tests called `fitViewport`, which now lives beside `browserRenderer()`. Only the presenter, picture tests and the Node browser replay used `decodePicture`. The build already supplies RGBA pixels. The presenter now views them through `rgbaBytes` and refreshes the Canvas image when the source or either dimension changes. Only the replay retained those bytes across frames, so it takes an explicit copy. CSS controls display scaling. No game callback used the Canvas smoothing flag or the old staging buffer.
 
 ## The slots
 

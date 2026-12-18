@@ -3,7 +3,7 @@ import type { NoiseBurst, Part } from './index.js';
 
 /** Check a track without starting its parts, which may run indefinitely. */
 export function validateParts(parts: readonly Part[]): void {
-  validateArray(parts, 'Track parts');
+  validateArray(parts, 'parts');
 
   if (parts.length === 0) {
     throw new RangeError('A track needs at least one part');
@@ -18,10 +18,10 @@ export function validateParts(parts: readonly Part[]): void {
 
 /** Check the whole mix before changing any oscillator. Zero denotes a silent part. */
 export function validateFrequencies(frequencies: readonly number[]): void {
-  validateArray(frequencies, 'Frequencies');
+  validateArray(frequencies, 'frequencies');
 
   for (const hz of frequencies) {
-    validateNumber(hz, 'Frequency');
+    validateNumber(hz, 'hz');
 
     if (hz < 0 || !Number.isFinite(Math.fround(hz))) {
       throw new RangeError('Frequency must be a non-negative Web Audio frequency');
@@ -33,13 +33,14 @@ const MAX_ARRAY_LENGTH = 0xffff_ffff;
 
 /** A burst needs a positive duration and an ordered range of positive pulse lengths. */
 export function validateNoise(noise: NoiseBurst): void {
-  validateObject(noise, 'Noise burst');
+  validateObject(noise, 'noise');
+
   const { milliseconds, pulses, shortestPulseMilliseconds, longestPulseMilliseconds } = noise;
 
-  validateNumber(milliseconds, 'Noise duration');
-  validateInteger(pulses, 'Pulse count', 1, MAX_ARRAY_LENGTH);
-  validateNumber(shortestPulseMilliseconds, 'Shortest pulse');
-  validateNumber(longestPulseMilliseconds, 'Longest pulse');
+  validateNumber(milliseconds, 'milliseconds');
+  validateInteger(pulses, 'pulses', 1, MAX_ARRAY_LENGTH);
+  validateNumber(shortestPulseMilliseconds, 'shortestPulseMilliseconds');
+  validateNumber(longestPulseMilliseconds, 'longestPulseMilliseconds');
 
   if (milliseconds <= 0) {
     throw new RangeError('Noise duration must be positive');

@@ -1,5 +1,5 @@
-import { SCREEN_COLOURS } from '../rendering/colour.js';
-import type { Area, Font, Layer, Surface } from '../rendering/index.js';
+import { SCREEN_COLORS } from '../rendering/color.js';
+import type { Area, Font, Surface } from '../rendering/index.js';
 
 /** A line of text on the screen: where it stands, in percents of the screen, and what it says. */
 export interface ScreenLine {
@@ -8,25 +8,21 @@ export interface ScreenLine {
   readonly top: number;
   readonly text: string;
   readonly align?: 'centre' | 'right';
-  /** The colour it is drawn in, where it is not the text's usual one. */
-  readonly colour?: number;
+  /** The color it is drawn in, where it is not the text's usual one. */
+  readonly color?: number;
 }
 
 /** A line of text is this tall, in percents of the screen. */
 export const TEXT_HEIGHT = 4;
 
 /** The text on the screen: the menu, a stage card, the high scores, the stage-complete banner. */
-export class TextScreen implements Layer {
+export class TextScreen {
   /** The lines in the order they were shown; on the screen until `clear`. */
   readonly lines: ScreenLine[] = [];
   /** How far the text has been carried to the left, in percents of the screen. */
   private carried = (): number => 0;
 
   constructor(private readonly font: Font) {}
-
-  get view(): Area {
-    return { left: this.carried(), top: 0, width: 100, height: 100 };
-  }
 
   /** Shows `lines` too. */
   show(lines: readonly ScreenLine[]): void {
@@ -45,14 +41,15 @@ export class TextScreen implements Layer {
     this.carried = () => ((camera.view.left - left) * 100) / camera.view.width;
   }
 
-  draw(surface: Surface): void {
-    for (const { text, colour = SCREEN_COLOURS.text, ...place } of this.lines) {
-      surface.text(text, {
+  draw(screen: Surface): void {
+    const surface = screen.view({ left: this.carried(), top: 0, width: 100, height: 100 });
+
+    for (const { text, color = SCREEN_COLORS.text, ...place } of this.lines) {
+      surface.text(text, this.font, {
         ...place,
-        font: this.font,
         height: TEXT_HEIGHT,
-        colour,
-        background: SCREEN_COLOURS.ground,
+        color,
+        background: SCREEN_COLORS.ground,
       });
     }
   }

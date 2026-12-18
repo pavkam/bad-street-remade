@@ -1,4 +1,4 @@
-import { colourOf } from '../dist/rendering/colour.js';
+import { colorOf } from '../dist/rendering/color.js';
 import { CombinationStrike, ForwardStrike, Sweep } from '../dist/units/player/actions/index.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
@@ -415,9 +415,9 @@ test('the game draws the hopper from the pictures its family brings', async () =
     }),
   ];
   // The pictures are already decoded. Change only the green body and preserve each pose's shape.
-  const body = colourOf(0x55ff55);
-  const replacement = colourOf(0xff5555);
-  const recoloured = Object.fromEntries(
+  const body = colorOf(0x55ff55);
+  const replacement = colorOf(0xff5555);
+  const recolored = Object.fromEntries(
     Object.entries(pictures).map(([name, picture]) => [
       name,
       { ...picture, pixels: picture.pixels.map((pixel) => (pixel === body ? replacement : pixel)) },
@@ -439,7 +439,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
           present = here ? present + 1 : present;
 
           if (present === 40) {
-            shown = game.screen.picture.pixels.slice();
+            shown = game.screen.pixels.slice();
           }
 
           return ++frames === 300 || shown !== undefined;
@@ -452,7 +452,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
   };
 
   const own = await frameWith(HOPPER);
-  const other = await frameWith({ ...HOPPER, pictures: recoloured });
+  const other = await frameWith({ ...HOPPER, pictures: recolored });
 
   assert.ok(own !== undefined && other !== undefined, 'the hopper stood in the street');
 

@@ -14,15 +14,17 @@ The recorded fixtures and tapes still call a street a "level" or a "variant" and
 ```text
 index.html
   └── BrowserGame  (src/page/browser-game.ts)     DOM events, Web Audio, the clock
-        ├── browserPresenter()  (src/rendering/browser-presenter.ts)   the picture on the Canvas and its size
+        ├── browserRenderer()  (src/rendering/browser-renderer.ts)   the picture on the Canvas and its size
         └── game()  (src/game/game.ts)         its parts, the session loop and key polling
 
 src/
-  ├── *.ts        parameters.ts (the numbers a designer tunes), utils.ts (small generic helpers)
+  ├── geometry.ts game resolution and display proportions
+  ├── parameters.ts  the numbers a designer tunes
+  ├── utils.ts    small generic helpers
   ├── game/       the game loop, sessions, frame pacing and keyboard input
   │               (index.ts defines the host, options and shared keys)
   ├── page/       the page that hosts the game, its clock, bundled artwork and font
-  ├── testing/    the host a test gives a game: a scripted clock, a recording speaker and presenter
+  ├── testing/    the host a test gives a game: a scripted clock, a recording speaker and renderer
   ├── session/    one playthrough: its players, turn, lives, score and clock; knows nothing of the game
   ├── lobby/      the opening, title menu, demo, high scores
   ├── streets/    what a street is, its encounter, the loop that plays it, and the ten streets
@@ -30,12 +32,12 @@ src/
   ├── units/      the enemies (enemies/), the player (player/), what they throw (projectiles/), the bubble, heart and
   │               bomb (props/), and what every unit shares: its script, poses, strikes and signals
   ├── hud/        the status panel: its layout, values and drawing
-  ├── rendering/  the compositor of layers and the presenter; knows nothing of what is shown
+  ├── rendering/  images, drawing surfaces and the browser renderer
   ├── sounds/     the music and the effects, one file each
   └── audio/      the sound system: plays sounds on an output, knows nothing of the game
 ```
 
-The page belongs to `BrowserGame` (`src/page/browser-game.ts`) and `browserPresenter()` (`src/rendering/browser-presenter.ts`). Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a presenter and a speaker).
+The page belongs to `BrowserGame` (`src/page/browser-game.ts`) and `browserRenderer()` (`src/rendering/browser-renderer.ts`). Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a renderer and a speaker).
 
 [`game(options, environment)`](../src/game/game.ts) builds one independent game. The [`Game` and `Keyboard` interfaces](../src/game/index.ts) describe the objects the factories return. Their methods keep their state when passed to a callback. For example, a test can run two sessions side by side without sharing input or a clock.
 
@@ -54,9 +56,9 @@ second.pollKey(); // undefined
 first.pollKey(); // 'X'
 ```
 
-A component test can call `game()` without a host. To run the full loop, supply artwork and a font in the options and a host with a clock, speaker, presenter and waits. Explicit options override the host's streets, unit families and random source. The [argument checks](../src/game/validation.ts) reject malformed objects with `TypeError` and invalid counts or street ids with `RangeError`. Clock and random source assertions run when those values are used. The clock must never go backwards, and a draw for a bound of five must return a whole number from zero through four.
+A component test can call `game()` without a host. To run the full loop, supply artwork and a font in the options and a host with a clock, speaker, renderer and waits. Explicit options override the host's streets, unit families and random source. The [argument checks](../src/game/validation.ts) reject malformed objects with `TypeError` and invalid counts or street ids with `RangeError`. Clock and random source assertions run when those values are used. The clock must never go backwards, and a draw for a bound of five must return a whole number from zero through four.
 
-The menu calls `newGame` or `newDemo` to create a fresh session. `startSession` makes it active, resets the purse counters and refreshes the HUD. The stage director and encounters read the current session on demand. The game passes values to the HUD when they should appear. Its clock holds the previous reading while a street scrolls in. Units get a [smaller interface](../src/units/index.ts) that lets them check the current street, request player orders and award points.
+The menu calls `newGame` or `newDemo` to create a fresh session. `startSession` makes it active, resets the purse counters and refreshes the HUD. The stage director and encounters read the current session on demand. The game sends display updates to the HUD, which keeps its state private. A player update changes only the supplied fields. The HUD copies the opponent’s health when it receives the unit. The game sends the new clock reading after the street scrolls in and calculates the time bonus from the session. Units get a [smaller interface](../src/units/index.ts) that lets them check the current street, request player orders and award points.
 
 Each `Game` owns a separate input queue created by [`keyboard()`](../src/game/keyboard.ts). The page sends presses and releases to `game.keyboard`, as do tests and replays. Holding a direction affects the next order the player requests. A quick tap that ends between updates still leaves a press in the queue. At each `Game.pollKey()`, the game applies all sound and music switches in order and returns the last key. Losing focus clears held buttons and preserves queued presses.
 
@@ -72,10 +74,10 @@ flowchart TD
   encounter --> deaths["player death or stage completion (session/player.ts, streets/stage-play.ts)"]
   deaths --> panels["timer and stamina panels (hud/index.ts)"]
   panels --> frame["render the frame (game/game.ts renderFrame)"]
-  frame --> compose["update the street, then draw the layers (streets/stage-director.ts, rendering/compositor.ts)"]
+  frame --> compose["update the street, then draw the frame (streets/stage-director.ts, game/game.ts)"]
   compose --> wait["game waits for the frame deadline and services sound"]
-  wait --> present["presenter: the picture's colours onto the Canvas (rendering/browser-presenter.ts)"]
-  present --> units["next frame: advance animations, choose actions (streets/playfield, units/action-cycle.ts)"]
+  wait --> render["renderer: the picture's colors onto the Canvas (rendering/browser-renderer.ts)"]
+  render --> units["next frame: advance animations, choose actions (streets/playfield, units/action-cycle.ts)"]
   units --> clock
 ```
 
@@ -83,34 +85,33 @@ flowchart TD
 2. **The stage loop.** [`runStageFrames`](../src/streets/stage-play.ts) is the heart of play. Each pass follows the player (score, street cues, the camera and the encounter), handles death or completion, updates the timer and stamina panels, renders until no frame is pending, and prepares the next frame.
 3. **The encounter.** [`StageDirector`](../src/streets/stage-director.ts) advances the active street's encounter once a frame. The encounter is a generator written in TypeScript under [`src/streets`](../src/streets): it performs its effects in methods (`spawn`, `waitPast`, `pauseScrolling`…) and yields a small scheduling signal; the [`Encounter`](../src/streets/encounter.ts) that hosts it resumes it on the next update or when a wait is satisfied. A unit's moves are generators too, run by [`UnitScript`](../src/units/unit-script.ts) with its own two beats (continue, pause).
 4. **The units, in the order of play.** The street holds its units as one list, in the order they came in ([`street-units.ts`](../src/streets/playfield/street-units.ts)). They play from the newest to the oldest, the player last, and that order is part of the game: [`Playfield.chooseActions`](../src/streets/playfield/playfield.ts) lets each live unit choose its next action, and [`Playfield.act`](../src/streets/playfield/playfield.ts) advances their animations. A unit is an instance of one class per kind, built when it comes in ([`StreetUnits.admit`](../src/streets/playfield/street-units.ts)) from the class its family names for the kind ([`families.ts`](../src/units/families.ts)); its data (poses, moves, hits, spawn presets) stays outside the class. Every class extends [`Unit`](../src/units/unit.ts); the player and the enemies are [`Character`](../src/units/character.ts)s, which have stamina and can be held. The player never sees a button: [`player-orders.ts`](../src/streets/player-orders.ts) turns the buttons held and the street's attacks into an order, which he asks for when he is ready for one. `Unit.strike` delivers a hit to the first eligible target in reach. `Unit.broadcast` sends a signal to every other unit that listens. Units choose opponents, test [reach](../src/units/reach.ts) from the last displayed poses and handle the [hit](../src/units/hit.ts). The default rules set the player against everyone else. `Game` records the struck opponent in `StreetUnits` before the victim reacts. The stage loop passes the player’s health and the tracked opponent’s health to the HUD. If the opponent disappears, the bar goes blank while `StreetUnits.updateOpponent()` waits to find another fighter.
-5. **The frame: first the update, then the picture.** [`StageDirector.update`](../src/streets/stage-director.ts) moves the camera on and then the units ([`UnitMotion.update`](../src/streets/playfield/motion.ts): what is seen of each, its step across the street, its projected place). Then the [`compositor`](../src/rendering/compositor.ts) draws its layers over each other into one picture: the status panel ([`hud/index.ts`](../src/hud/index.ts)), the street from its panorama, or a plain ground on a screen without one ([`street-scenery.ts`](../src/streets/street-scenery.ts)), the text of the screen: title, stage card, high scores ([`text-screen.ts`](../src/lobby/text-screen.ts)), and the units ([`unit-layer.ts`](../src/streets/playfield/unit-layer.ts)). [The picture](#the-picture) says how a layer works. The street that comes in pushes out the text of the screen before it, which leaves with the camera. The unit layer draws the others in the order they came in and the player over them, and keeps one rule of the recordings while it draws: the player's origin correction.
-6. **Presentation.** The game waits for the frame deadline, advances the session clock and services sound before presenting the composed picture. A shake adds one immediate picture before that wait. It lasts for the impact sound or one tick when muted. [`browserPresenter()`](../src/rendering/browser-presenter.ts) gives Canvas a live view of the picture's RGBA bytes and calls `putImageData` synchronously. Sounds go their own way: [`synthesizer`](../src/audio/synthesizer.ts) plays them a tick at a time and asks its output, on the page [`browserAudioSink`](../src/audio/browser-audio-sink.ts), for simultaneous tones, a noise burst or silence. The browser gives each part its own oscillator and shares the available volume equally across the parts that sound.
+5. **The frame: first the update, then the picture.** [`StageDirector.update`](../src/streets/stage-director.ts) moves the camera on and then the units ([`UnitMotion.update`](../src/streets/playfield/motion.ts): what is seen of each, its step across the street, its projected place). [`Game.drawFrame`](../src/game/game.ts) draws the [HUD](../src/hud/index.ts), [street](../src/streets/street-scenery.ts), [screen text](../src/lobby/text-screen.ts) and [unit sprites](../src/streets/playfield/unit-sprites.ts) in that order. The incoming street pushes the text off the screen. The sprites of the others are drawn in the order they came in and the player's over them, with the player's origin correction.
+6. **Presentation.** The game waits for the frame deadline, advances the session clock and services sound before presenting the composed picture. A shake adds one immediate picture before that wait. It lasts for the impact sound or one tick when muted. [`browserRenderer()`](../src/rendering/browser-renderer.ts) gives Canvas a live view of the picture's RGBA bytes and calls `putImageData` synchronously. Sounds go their own way: [`synthesizer`](../src/audio/synthesizer.ts) plays them a tick at a time and asks its output, on the page [`browserAudioSink`](../src/audio/browser-audio-sink.ts), for simultaneous tones, a noise burst or silence. The browser gives each part its own oscillator and shares the available volume equally across the parts that sound.
 
-The [lobby](../src/lobby/lobby.ts) chooses the splash and title pictures and their music. [`Game.showPicture`](../src/game/game.ts) presents each picture once and polls after each clock tick for up to three seconds. These holds leave the street and session clock alone. Menus, high-score entry, the demo and stage cards use `renderFrame` or `waitFrames` for moving pictures.
+The [lobby](../src/lobby/lobby.ts) chooses the splash and title pictures and their music. [`Game.showImage`](../src/game/game.ts) presents each picture once and polls after each clock tick for up to three seconds. These holds leave the street and session clock alone. Menus, high-score entry, the demo and stage cards use `renderFrame` or `waitFrames` for moving pictures.
 
 ## The picture
 
-[`src/rendering`](../src/rendering/index.ts) is a compositor of layers. It imports nothing from outside its folder and knows nothing of what it shows: whoever has something to show implements a `Layer`.
+An [`Image`](../src/rendering/index.ts) holds a width, a height and packed pixels. Sprites, panoramas and the masks returned by `Font.print(text)` are images. A [`Surface`](../src/rendering/surface.ts) extends `Image` with drawing methods. The game reuses one surface across frames. The renderer accepts the surface directly, or a still image for the splash and title. Recorders copy the pixels of any frame they keep.
 
 ```ts
-const sky: Layer = {
-  frame: { left: 0, top: 0, width: 100, height: 50 }, // the part of the screen it covers, in percents
-  view: { left: 40, top: 0, width: 320, height: 168 }, // the part of its own world seen there
-  draw(surface) {
-    surface.fill(0x0000aa);
-    surface.picture(cloud, { left: 100, top: 20, height: 30 });
-    surface.text('HELLO', { font, x: 200, top: 100, height: 8, align: 'centre', colour: 0xffffff });
-  },
-};
+import { GameResolution } from '../src/geometry.js';
+import { surface } from '../src/rendering/surface.js';
 
-const screen = compositor(PICTURE_SIZE, [sky, street, units]);
-const picture = screen.compose();
+const screen = surface(GameResolution);
+const sky = screen.view(
+  { left: 0, top: 0, width: 320, height: 168 },
+  { left: 0, top: 0, width: 100, height: 50 },
+);
+
+sky.fill(0x0000aa);
+sky.image(cloud, { left: 100, top: 20, height: 30 });
+sky.text('HELLO', font, { x: 200, top: 100, height: 8, align: 'centre', color: 0xffffff });
 ```
 
-- A layer draws in its own measure and never meets a pixel. Without a `frame` it covers the screen, and without a `view` it measures in percents of its frame: the status panel and every text screen do. The street and the units measure in world units.
-- Scrolling is moving the view. The [`Camera`](../src/streets/camera.ts) gives the street its view, and a shake moves the views of the street and the units for one frame.
-- The game composes at [`PICTURE_SIZE`](../src/rendering/index.ts), currently 320 × 200. The page fits that picture into a 4∶3 rectangle. Resizing changes the CSS size alone. [Compositor tests](../tests/compositor.test.mjs) also check the same scene at twice the resolution.
-- Each `compose()` reuses one pixel buffer. `rgbaBytes(picture)` views those same bytes. Recorders that keep a frame beyond the next draw must copy it with `.slice()`.
+- The default drawing coordinates run from 0 to 100 on each axis. `screen.view(area, frame)` maps the supplied area into a frame measured in percentages of the full image. It clips drawing to that frame. All views share the same pixels. The frame defaults to the whole image.
+- The [camera](../src/streets/camera.ts) supplies the scrolling street's view. A shake shifts the street and the sprites for one frame. Text uses screen percentages and moves with the incoming street.
+- The game draws at `GameResolution` (320 × 200 pixels). The page passes `DisplayAspectRatio` (4∶3) to the renderer for both frames and stills. [`src/geometry.ts`](../src/geometry.ts) defines these values independently of the playfield’s world units. Resizing changes the CSS size alone. [Surface tests](../tests/surface.test.mjs) also check the same scene at twice the resolution.
 
 ## The playfield
 
@@ -135,13 +136,13 @@ The picture, with every landmark numbered, is the header of that file.
 | Sounds and music                                                         | [`src/sounds/`](../src/sounds/README.md)                                                                                                                                                                                                                                                                     | One or more simultaneous parts per track, with priority supplied by the caller                                                                                                         |
 | Core game numbers (lives, health, the jump's momentum, the game's speed) | [`parameters.ts`](../src/parameters.ts) (the rest stand as named constants beside their code), pinned by `tests/parameters.test.mjs`                                                                                                                                                                         | A field of that object; byte wraps and layout geometry stay beside their code                                                                                                          |
 | The demo player's moves                                                  | [`session/demo-player.ts`](../src/session/demo-player.ts)                                                                                                                                                                                                                                                    | A weighted gesture: the buttons to hold and how many polls to read them before choosing again                                                                                          |
-| Screen text, font, HUD layout                                            | [`canvas-font.ts`](../src/rendering/canvas-font.ts) (whole lines in Press Start 2P), [`text-screen.ts`](../src/lobby/text-screen.ts) (a screen's lines, placed in percents), [`src/hud`](../src/hud) (the `hud()` layer holds the current displayed values and draws both stamina bars with `drawStamina()`) | Text rows, character spacing and glyph size                                                                                                                                            |
-| Colours                                                                  | Pictures carry their own palettes. [`rendering/colour.ts`](../src/rendering/colour.ts) defines `SCREEN_COLOURS` and the transparent pixel.                                                                                                                                                                   | Add a named colour to `SCREEN_COLOURS`                                                                                                                                                 |
+| Screen text, font, HUD layout                                            | [`canvas-font.ts`](../src/rendering/canvas-font.ts) (whole lines in Press Start 2P), [`text-screen.ts`](../src/lobby/text-screen.ts) (a screen's lines, placed in percents), [`src/hud`](../src/hud) (the `hud()` panel holds the current displayed values and draws both stamina bars with `drawStamina()`) | Text rows, character spacing and glyph size                                                                                                                                            |
+| Colors                                                                   | Pictures carry their own palettes. [`rendering/color.ts`](../src/rendering/color.ts) defines `SCREEN_COLORS` and the transparent pixel.                                                                                                                                                                      | Add a named color to `SCREEN_COLORS`                                                                                                                                                   |
 | Title and splash pictures                                                | [`assets/graphics`](../assets/graphics)                                                                                                                                                                                                                                                                      | [`shipped-artwork.mjs`](../tools/build/shipped-artwork.mjs) decodes the PNGs. [`BrowserGame`](../src/page/browser-game.ts) supplies the pictures to the game as `GameOptions.artwork`. |
 
 ## Rules that hold everywhere
 
-- **Byte arithmetic is explicit.** `x` lives in a 512-unit world that wraps; position and row quantities wrap at 256; health and pending steps are signed. Use the helpers in [`world.ts`](../src/units/world.ts) rather than unbounded arithmetic; a layer gives its view in them, and pixels are the compositor's alone.
+- **Byte arithmetic is explicit.** `x` lives in a 512-unit world that wraps; position and row quantities wrap at 256; health and pending steps are signed. Use the helpers in [`world.ts`](../src/units/world.ts) to keep coordinates within their ranges. Only the rendering code maps those coordinates to pixels.
 - **Update order is part of the game.** The order of play (the newest unit first, the player last), facing at refresh, linked follow-ups and the order of sound requests are pinned by the replays; do not reorder them without an approved change of play (the order of play itself is one: see [compatibility](evidence/compatibility.md)).
 - **Change one component at a time,** and run the gates in the [README](../README.md): `npm run verify`, the browser suite and, for anything that changes gameplay, rendering or sound, the locked `verify:reference`.
 - **The evidence stays out of `src/`.** DOS registers, packed banks and planes belong in the test adapters; `src/` speaks in streets, stages, encounters and units.
