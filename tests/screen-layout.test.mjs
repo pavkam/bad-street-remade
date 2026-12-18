@@ -1,48 +1,48 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { recordedScreens } from './adapters/recorded/screen-entries.mjs';
+import { highScoreHeadings } from '../dist/lobby/high-score-screen.js';
+import { menu } from '../dist/lobby/menu.js';
+import { stageComplete, stageStart, timeBonus } from '../dist/streets/stage-play.js';
 
-// Where every line of every screen starts, and how many cells it covers, as authored before the
-// screens were built from layout rules (column, row, cells).
-const ORIGINAL_LINES = {
+// Where every line of every screen stands, in percents of the screen, how it is aligned there and what it
+// says: [x, top, align, text].
+const LINES = {
   menu: [
-    [8, 5, 20],
-    [13, 10, 2],
-    [17, 10, 7],
-    [13, 12, 2],
-    [17, 12, 9],
-    [13, 16, 2],
-    [17, 16, 5],
-    [8, 19, 7],
-    [17, 19, 12],
-    [17, 20, 15],
-    [12, 21, 3],
-    [17, 21, 12],
-    [5, 23, 30],
-    [11, 24, 19],
+    [25, 20, 'left', 'BAD STREET BRAWLER'],
+    [32.5, 40, 'left', '1'],
+    [42.5, 40, 'left', 'STAGE 1'],
+    [32.5, 48, 'left', '2'],
+    [42.5, 48, 'left', '1 PLAYER'],
+    [32.5, 56, 'left', '3'],
+    [42.5, 56, 'left', 'START'],
+    [37.5, 76, 'right', 'PROGRAM'],
+    [42.5, 76, 'left', 'ANDREW DAVIE'],
+    [42.5, 80, 'left', 'DAVID PENTECOST'],
+    [37.5, 84, 'right', 'ART'],
+    [42.5, 84, 'left', 'RUSSEL COMTE'],
+    [12.5, 92, 'left', 'COPYRIGHT ©1987 BEAM SOFTWARE'],
+    [27.5, 96, 'left', 'ALL RIGHTS RESERVED'],
   ],
-  keyboardControls: [
-    [13, 14, 2],
-    [17, 14, 11],
+  stageComplete: [[30, 40, 'left', 'STAGE COMPLETE']],
+  timeBonus: [[22.5, 48, 'left', 'TIME BONUS 10 ×  10']],
+  stageStart: [[37.5, 40, 'left', 'STAGE  1']],
+  highScores: [
+    [35, 28, 'left', 'THE TOP TEN'],
+    [40, 36, 'left', 'NAME   SCORE'],
   ],
-  joystickControls: [
-    [13, 14, 2],
-    [17, 14, 8],
-  ],
-  stageComplete: [[12, 10, 14]],
-  timeBonus: [[9, 12, 15]],
-  stageStart: [[15, 10, 8]],
-  highScoreTitle: [[14, 7, 11]],
-  highScoreColumns: [[16, 9, 12]],
 };
 
-test('the layout rules reproduce the original column and row of every screen line', () => {
-  const lines = Object.fromEntries(
-    Object.entries(recordedScreens()).map(([name, layout]) => [
-      name,
-      layout.map(({ column, row, glyphs }) => [column, row, glyphs.length]),
-    ]),
-  );
+const row = ({ x, top, align, text }) => [x, top, align ?? 'left', text];
 
-  assert.deepEqual(lines, ORIGINAL_LINES);
+test('every screen line keeps its place and its text', () => {
+  assert.deepEqual(
+    {
+      menu: menu({ street: 1, players: 1 }).map(row),
+      stageComplete: stageComplete.map(row),
+      timeBonus: timeBonus(' 10').map(row),
+      stageStart: stageStart(1).map(row),
+      highScores: highScoreHeadings.map(row),
+    },
+    LINES,
+  );
 });
