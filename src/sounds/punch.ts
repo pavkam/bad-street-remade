@@ -1,7 +1,7 @@
-import { Track } from '../audio/index.js';
+import { track } from '../audio/index.js';
 
 /** The player punches. */
-export const punch = new Track([
+export const punch = track([
   function* (composer) {
     composer.slide(21);
     yield composer.G6(2, { tied: true });

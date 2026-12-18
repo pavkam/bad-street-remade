@@ -1,7 +1,7 @@
-import { Track } from '../../../dist/audio/index.js';
+import { track } from '../../../dist/audio/index.js';
 
 // Selector 5 of the original's table, which nothing requests (README.md).
-export const unusedRisingSlide = new Track([
+export const unusedRisingSlide = track([
   function* (composer) {
     yield composer.A1(24);
     yield composer.hold(12);

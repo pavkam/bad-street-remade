@@ -1,7 +1,7 @@
-import { Track } from '../audio/index.js';
+import { track } from '../audio/index.js';
 
 /** The player holds someone up. It plays until the hold is over, which ends it. */
-export const heldStrike = new Track([
+export const heldStrike = track([
   function* (composer) {
     composer.slide(115);
 

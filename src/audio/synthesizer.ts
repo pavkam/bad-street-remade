@@ -46,156 +46,178 @@ function atOctave(pitch: number, octave: number): number {
   return wrap(pitch * 2 ** octave);
 }
 
-/** The wave of a vibrato. A voice keeps it from one note to the next. */
-class Wave {
-  pitch = 0;
-  /** The note the wave was last started for; none yet. */
-  private note: number | undefined;
-  private stepsLeft = 0;
-  private rising = false;
-
-  private start(note: number, { halfCycleSteps, begins }: Vibrato): void {
-    this.note = note;
-    this.stepsLeft = begins === undefined ? Math.floor(halfCycleSteps / 2) : halfCycleSteps;
-    this.rising = begins !== 'falling';
-  }
-
-  /** A sliding pitch carries the wave along. */
-  follow(pitch: number, vibrato: Vibrato): void {
-    this.pitch = pitch;
-
-    if (this.note === undefined) {
-      this.start(pitch, vibrato);
-    }
-  }
-
-  /** A new note starts the wave again, unless it is a whole number of coarse steps from the last one. */
-  swingAround(note: number, vibrato: Vibrato): void {
-    if (this.note === undefined || (note - this.note) % COARSE !== 0) {
-      this.pitch = note;
-      this.start(note, vibrato);
-    }
-  }
-
-  /** Moves the wave one step; whether the voice takes its pitch. */
-  step({ depth, halfCycleSteps, stepped = false }: Vibrato): boolean {
-    this.stepsLeft--;
-
-    if (this.stepsLeft < 0) {
-      this.stepsLeft = halfCycleSteps - 1;
-      this.rising = !this.rising;
-    }
-
-    this.pitch = wrap(this.pitch + (this.rising ? depth : -depth));
-
-    return !stepped || this.stepsLeft === 0 || this.stepsLeft === Math.floor(halfCycleSteps / 2);
-  }
+interface Wave {
+  pitch: number;
+  follow(pitch: number, vibrato: Vibrato): void;
+  swingAround(note: number, vibrato: Vibrato): void;
+  step(vibrato: Vibrato): boolean;
 }
 
-/** Plays one voice of a sound, a step at a time. It is made for that sound, so nothing outlasts it. */
-class Channel {
-  /** What is heard of it: its pitch, and whether the note is still struck. */
-  readonly heard = { pitch: 0, struck: false };
-  private performance: Iterator<undefined, void> | undefined;
-  private readonly wave = new Wave();
-  private octave = 0;
-  /** The pitch of the note, and the one the voice is at on its way there. */
-  private note = 0;
-  private pitch = 0;
-  private struck = false;
-  private tied = false;
-  private stepsLeft = 0;
+/** The wave of a vibrato. A voice keeps it from one note to the next. */
+function wave(): Wave {
+  let lastNote: number | undefined;
+  let stepsLeft = 0;
+  let rising = false;
 
-  /** Without a voice the channel rests. */
-  constructor(voice: Voice | undefined) {
-    this.performance = voice && this.perform(voice(createComposer()));
+  function start(note: number, { halfCycleSteps, begins }: Vibrato): void {
+    lastNote = note;
+    stepsLeft = begins === undefined ? Math.floor(halfCycleSteps / 2) : halfCycleSteps;
+    rising = begins !== 'falling';
   }
 
-  get playing(): boolean {
-    return this.performance !== undefined;
-  }
+  return {
+    pitch: 0,
 
-  quiet(): void {
-    this.heard.pitch = 0;
-    this.heard.struck = false;
-  }
+    /** A sliding pitch carries the wave along. */
+    follow(pitch: number, vibrato: Vibrato): void {
+      this.pitch = pitch;
 
-  step(): void {
-    if (this.performance === undefined) {
-      return;
-    }
+      if (lastNote === undefined) {
+        start(pitch, vibrato);
+      }
+    },
 
-    if (this.performance.next().done === true) {
-      this.performance = undefined;
+    /** A new note starts the wave again, unless it is a whole number of coarse steps from the last one. */
+    swingAround(note: number, vibrato: Vibrato): void {
+      if (lastNote === undefined || (note - lastNote) % COARSE !== 0) {
+        this.pitch = note;
+        start(note, vibrato);
+      }
+    },
 
-      return;
-    }
+    /** Moves the wave one step; whether the voice takes its pitch. */
+    step({ depth, halfCycleSteps, stepped = false }: Vibrato): boolean {
+      stepsLeft--;
 
-    this.heard.pitch = this.pitch;
-    this.heard.struck = this.struck;
-  }
+      if (stepsLeft < 0) {
+        stepsLeft = halfCycleSteps - 1;
+        rising = !rising;
+      }
+
+      this.pitch = wrap(this.pitch + (rising ? depth : -depth));
+
+      return !stepped || stepsLeft === 0 || stepsLeft === Math.floor(halfCycleSteps / 2);
+    },
+  };
+}
+
+interface Channel {
+  readonly heard: { pitch: number; struck: boolean };
+  readonly playing: boolean;
+  readonly wave: Wave;
+  octave: number;
+  note: number;
+  pitch: number;
+  struck: boolean;
+  tied: boolean;
+  stepsLeft: number;
+  quiet(): void;
+  step(): void;
+  modulate(beat: Beat): void;
+}
+
+/** Plays one voice of a sound, a step at a time. Without a voice the channel rests. */
+function channel(voice: Voice | undefined): Channel {
+  let performance = voice && perform(voice(createComposer()));
+  const state: Channel = {
+    heard: { pitch: 0, struck: false },
+    wave: wave(),
+    octave: 0,
+    /** The pitch of the note, and the one the voice is at on its way there. */
+    note: 0,
+    pitch: 0,
+    struck: false,
+    tied: false,
+    stepsLeft: 0,
+
+    get playing(): boolean {
+      return performance !== undefined;
+    },
+
+    quiet(): void {
+      this.heard.pitch = 0;
+      this.heard.struck = false;
+    },
+
+    step(): void {
+      if (performance === undefined) {
+        return;
+      }
+
+      if (performance.next().done === true) {
+        performance = undefined;
+
+        return;
+      }
+
+      this.heard.pitch = this.pitch;
+      this.heard.struck = this.struck;
+    },
+
+    /** Moves the pitch one step, as the beat has it. */
+    modulate({ slide, vibrato }: Beat): void {
+      if (slide !== undefined) {
+        slideTowardNote(atOctave(slide, this.octave));
+      } else if (!vibrato) {
+        this.pitch = this.note;
+      }
+
+      if (!vibrato) {
+        return;
+      }
+
+      if (slide !== undefined) {
+        this.wave.follow(this.pitch, vibrato);
+      } else {
+        this.wave.swingAround(this.note, vibrato);
+      }
+
+      if (this.wave.step(vibrato)) {
+        this.pitch = this.wave.pitch;
+      }
+    },
+  };
+
+  return state;
 
   /** Plays the beats of a voice: one `yield` a step. */
-  private *perform(beats: Iterable<Beat>): Generator<undefined, void> {
+  function* perform(beats: Iterable<Beat>): Generator<undefined, void> {
     for (const beat of beats) {
-      this.begin(beat);
+      begin(beat);
 
-      for (this.stepsLeft = beat.steps; this.stepsLeft > 0; this.stepsLeft--) {
-        if (this.stepsLeft === 1 && beat.steps > 1 && !beat.tied) {
-          this.struck = false;
+      for (state.stepsLeft = beat.steps; state.stepsLeft > 0; state.stepsLeft--) {
+        if (state.stepsLeft === 1 && beat.steps > 1 && !beat.tied) {
+          state.struck = false;
         }
 
-        this.modulate(beat);
+        state.modulate(beat);
         yield;
       }
     }
   }
 
-  private begin({ sounds, tied }: Beat): void {
+  function begin({ sounds, tied }: Beat): void {
     if (sounds === 'rest') {
-      this.note = 0;
-      this.struck = false;
+      state.note = 0;
+      state.struck = false;
     } else if (sounds !== 'hold') {
-      this.octave = sounds.octave;
-      this.note = atOctave(NOTES[sounds.pitch], this.octave);
-      this.struck = true;
+      state.octave = sounds.octave;
+      state.note = atOctave(NOTES[sounds.pitch], state.octave);
+      state.struck = true;
     }
 
-    if (!this.tied) {
-      this.pitch = this.note;
+    if (!state.tied) {
+      state.pitch = state.note;
     }
 
-    this.tied = tied;
+    state.tied = tied;
   }
 
-  /** Moves the pitch one step, as the beat has it. */
-  private modulate({ slide, vibrato }: Beat): void {
-    if (slide !== undefined) {
-      this.slide(atOctave(slide, this.octave));
-    } else if (!vibrato) {
-      this.pitch = this.note;
-    }
-
-    if (!vibrato) {
-      return;
-    }
-
-    if (slide !== undefined) {
-      this.wave.follow(this.pitch, vibrato);
-    } else {
-      this.wave.swingAround(this.note, vibrato);
-    }
-
-    if (this.wave.step(vibrato)) {
-      this.pitch = this.wave.pitch;
-    }
-  }
-
-  private slide(distance: number): void {
-    if (this.pitch < this.note) {
-      this.pitch = Math.min(wrap(this.pitch + distance), this.note);
-    } else if (this.pitch > this.note) {
-      this.pitch = Math.max(wrap(this.pitch - distance), this.note);
+  function slideTowardNote(distance: number): void {
+    if (state.pitch < state.note) {
+      state.pitch = Math.min(wrap(state.pitch + distance), state.note);
+    } else if (state.pitch > state.note) {
+      state.pitch = Math.max(wrap(state.pitch - distance), state.note);
     }
   }
 }
@@ -204,12 +226,11 @@ class Channel {
  * What the output was last asked for by one voice. A voice asks again only for something new, one thing a
  * tick: first another coarse step, then the pitch within it, then the note that is still struck.
  */
-class Outlet {
-  private coarse = 0;
-  private fine = 0;
+function outlet(): (heard: Channel['heard']) => number | undefined {
+  let lastCoarse = 0;
+  let lastFine = 0;
 
-  /** The pitch to ask for now, or nothing. */
-  next(heard: Channel['heard']): number | undefined {
+  return (heard) => {
     const { pitch } = heard;
 
     if (pitch < LOWEST_PITCH) {
@@ -219,10 +240,10 @@ class Outlet {
     const coarse = Math.floor(pitch / COARSE);
     const fine = pitch % COARSE;
 
-    if (coarse !== this.coarse) {
-      this.coarse = coarse;
-    } else if (fine !== this.fine) {
-      this.fine = fine;
+    if (coarse !== lastCoarse) {
+      lastCoarse = coarse;
+    } else if (fine !== lastFine) {
+      lastFine = fine;
     } else if (heard.struck) {
       heard.struck = false;
     } else {
@@ -230,206 +251,236 @@ class Outlet {
     }
 
     return pitch;
-  }
+  };
+}
+
+interface Mixer {
+  secondHeardLast: boolean;
+  next(voices: readonly Channel[]): number | undefined;
 }
 
 /** What the output is asked for: one tone at a time, so the two voices take turns. */
-class Mixer {
-  private readonly first = new Outlet();
-  private readonly second = new Outlet();
-  private secondHeardLast = false;
+function mixer(): Mixer {
+  const firstOutlet = outlet();
+  const secondOutlet = outlet();
 
-  /** The pitch to ask for now, or nothing. */
-  next([first, second]: readonly Channel[]): number | undefined {
-    const firstPitch = first && this.first.next(first.heard);
-    const secondPitch = second && this.second.next(second.heard);
-    const useSecond =
-      secondPitch !== undefined && (firstPitch === undefined || !this.secondHeardLast);
-    const pitch = useSecond ? secondPitch : firstPitch;
+  return {
+    secondHeardLast: false,
+    /** The pitch to ask for now, or nothing. */
+    next([first, second]: readonly Channel[]): number | undefined {
+      const firstPitch = first && firstOutlet(first.heard);
+      const secondPitch = second && secondOutlet(second.heard);
+      const useSecond =
+        secondPitch !== undefined && (firstPitch === undefined || !this.secondHeardLast);
+      const pitch = useSecond ? secondPitch : firstPitch;
 
-    if (pitch !== undefined) {
-      this.secondHeardLast = useSecond;
-    }
+      if (pitch !== undefined) {
+        this.secondHeardLast = useSecond;
+      }
 
-    return pitch;
-  }
+      return pitch;
+    },
+  };
 }
 
 function channels(track?: Track): readonly Channel[] {
-  return Array.from({ length: VOICES }, (_, index) => new Channel(track?.voices[index]));
+  return Array.from({ length: VOICES }, (_, index) => channel(track?.voices[index]));
+}
+
+interface Synthesizer extends SoundSystem {
+  output: SoundOutput;
+  soundEnabled: boolean;
+  musicEnabled: boolean;
+  track: Track | undefined;
+  selected: Track | undefined;
+  priority: number;
+  asked: string | undefined;
+  started: Track | undefined;
+  restartPending: boolean;
+  pause: number;
+  music: readonly Channel[];
+  effects: readonly Channel[];
+  mixer: Mixer;
+  audible: readonly Channel[];
+  step(): void;
+  stepTrack(track: Track, starts: boolean): void;
+  stepEffect(effect: Track, starts: boolean): void;
+  begin(track: Track): void;
+  refresh(): void;
 }
 
 /** Plays music and the effects over it, on an output that sounds one tone at a time. */
-export class Synthesizer implements SoundSystem {
-  soundEnabled = true;
-  musicEnabled = true;
+export function synthesizer(output: SoundOutput): SoundSystem {
+  const effects = channels();
+  const audio: Synthesizer = {
+    output,
+    soundEnabled: true,
+    musicEnabled: true,
+    track: undefined,
+    /** What plays, either an effect or the music. */
+    selected: undefined,
+    /** Every effect plays over the music. */
+    priority: -Infinity,
+    asked: undefined,
+    /** What was started last, and whether to start it again all the same. */
+    started: undefined,
+    restartPending: false,
+    /** Steps until the music is heard, once it is its turn. */
+    pause: 0,
+    music: channels(),
+    effects,
+    mixer: mixer(),
+    audible: effects,
 
-  private track: Track | undefined;
-  /** What plays: an effect or the music. */
-  private selected: Track | undefined;
-  /** The priority of the effect that plays; every effect plays over the music. */
-  private priority = -Infinity;
-  private asked: string | undefined;
-  /** What was started last, and whether to start it again all the same. */
-  private started: Track | undefined;
-  private restartPending = false;
-  /** Steps until the music is heard, once it is its turn. */
-  private pause = 0;
+    get playing(): Track | undefined {
+      return this.selected;
+    },
 
-  private music = channels();
-  /** The channels of the effect; each effect gets new ones, and a new mixer, so it always sounds the same. */
-  private effects = channels();
-  private mixer = new Mixer();
-  /** The channels that are heard: the music's or the effect's. */
-  private audible = this.effects;
+    get reason(): string | undefined {
+      return this.asked;
+    },
 
-  constructor(private readonly output: SoundOutput) {}
+    enqueue(track: Track): void {
+      this.track = track;
+      this.pause = track.pauseSteps;
+      this.music = channels(track);
 
-  get playing(): Track | undefined {
-    return this.selected;
-  }
+      for (let over = 0; over < track.entersAfterSteps; over++) {
+        step(this.music);
+      }
+    },
 
-  get reason(): string | undefined {
-    return this.asked;
-  }
+    playMusic(): void {
+      this.selected = this.track;
+      this.priority = -Infinity;
+      this.asked = undefined;
+      this.restartPending = false;
+    },
 
-  enqueue(track: Track): void {
-    this.track = track;
-    this.pause = track.pauseSteps;
-    this.music = channels(track);
+    play(effect: Track, priority: number, reason: string): void {
+      if (priority <= this.priority) {
+        return;
+      }
 
-    for (let over = 0; over < track.entersAfterSteps; over++) {
-      step(this.music);
-    }
-  }
+      this.selected = effect;
+      this.priority = priority;
+      this.asked = reason;
+      this.restartPending = true;
+    },
 
-  playMusic(): void {
-    this.selected = this.track;
-    this.priority = -Infinity;
-    this.asked = undefined;
-    this.restartPending = false;
-  }
+    stop(effect: Track): void {
+      if (this.selected === effect) {
+        this.playMusic();
+      }
+    },
 
-  play(effect: Track, priority: number, reason: string): void {
-    if (priority <= this.priority) {
-      return;
-    }
+    playNoise(noise: Noise): void {
+      this.output.playNoise(noise);
+    },
 
-    this.selected = effect;
-    this.priority = priority;
-    this.asked = reason;
-    this.restartPending = true;
-  }
-
-  stop(effect: Track): void {
-    if (this.selected === effect) {
-      this.playMusic();
-    }
-  }
-
-  playNoise(noise: Noise): void {
-    this.output.playNoise(noise);
-  }
-
-  toggleSound(): void {
-    this.soundEnabled = !this.soundEnabled;
-    this.silence();
-  }
-
-  toggleMusic(): void {
-    this.musicEnabled = !this.musicEnabled;
-    this.silence();
-  }
-
-  silence(): void {
-    this.output.silence();
-  }
-
-  tick(): void {
-    if (!this.soundEnabled) {
-      return;
-    }
-
-    if (this.selected === this.track && !this.musicEnabled) {
+    toggleSound(): void {
+      this.soundEnabled = !this.soundEnabled;
       this.silence();
+    },
 
-      return;
-    }
+    toggleMusic(): void {
+      this.musicEnabled = !this.musicEnabled;
+      this.silence();
+    },
 
-    for (let count = 0; count < STEPS_PER_TICK; count++) {
-      this.step();
-    }
+    silence(): void {
+      this.output.silence();
+    },
 
-    this.refresh();
-  }
+    tick(): void {
+      if (!this.soundEnabled) {
+        return;
+      }
 
-  private step(): void {
-    const { selected, track } = this;
-
-    if (selected === undefined) {
-      return;
-    }
-
-    const starts = this.restartPending || this.started !== selected;
-
-    if (selected === track) {
-      this.stepTrack(track, starts);
-    } else {
-      this.stepEffect(selected, starts);
-    }
-  }
-
-  private stepTrack(track: Track, starts: boolean): void {
-    if (starts) {
-      if (this.pause > 0) {
-        this.pause--;
+      if (this.selected === this.track && !this.musicEnabled) {
+        this.silence();
 
         return;
       }
 
-      this.begin(track);
-      quiet(this.music);
-    }
+      for (let count = 0; count < STEPS_PER_TICK; count++) {
+        this.step();
+      }
 
-    this.audible = this.music;
-    step(this.music);
-  }
+      this.refresh();
+    },
 
-  /** The first step of an effect only gets its voices ready. After its last one the music comes back. */
-  private stepEffect(effect: Track, starts: boolean): void {
-    this.pause = this.track?.pauseSteps ?? 0;
+    step(): void {
+      const { selected, track } = this;
 
-    if (starts) {
-      this.begin(effect);
-      this.effects = channels(effect);
-      this.mixer = new Mixer();
-      this.audible = this.effects;
+      if (selected === undefined) {
+        return;
+      }
 
-      return;
-    }
+      const starts = this.restartPending || this.started !== selected;
 
-    if (step(this.effects) === 'ended') {
-      this.playMusic();
-    }
-  }
+      if (selected === track) {
+        this.stepTrack(track, starts);
+      } else {
+        this.stepEffect(selected, starts);
+      }
+    },
 
-  private begin(track: Track): void {
-    this.started = track;
-    this.restartPending = false;
-  }
+    stepTrack(track: Track, starts: boolean): void {
+      if (starts) {
+        if (this.pause > 0) {
+          this.pause--;
 
-  /** Asks the output for what is new. */
-  private refresh(): void {
-    const pitch = this.mixer.next(this.audible);
+          return;
+        }
 
-    if (pitch === undefined) {
-      this.silence();
+        this.begin(track);
+        quiet(this.music);
+      }
 
-      return;
-    }
+      this.audible = this.music;
+      step(this.music);
+    },
 
-    this.output.playTone(pitch * HERTZ_PER_UNIT);
-  }
+    /** The first step of an effect only gets its voices ready. After its last one the music comes back. */
+    stepEffect(effect: Track, starts: boolean): void {
+      this.pause = this.track?.pauseSteps ?? 0;
+
+      if (starts) {
+        this.begin(effect);
+        // Each effect starts with fresh channels and a fresh mixer so it always sounds the same.
+        this.effects = channels(effect);
+        this.mixer = mixer();
+        this.audible = this.effects;
+
+        return;
+      }
+
+      if (step(this.effects) === 'ended') {
+        this.playMusic();
+      }
+    },
+
+    begin(track: Track): void {
+      this.started = track;
+      this.restartPending = false;
+    },
+
+    /** Asks the output for what is new. */
+    refresh(): void {
+      const pitch = this.mixer.next(this.audible);
+
+      if (pitch === undefined) {
+        this.silence();
+
+        return;
+      }
+
+      this.output.playTone(pitch * HERTZ_PER_UNIT);
+    },
+  };
+
+  return audio;
 }
 
 /** One step of every voice; whether the last of them ended on it. */

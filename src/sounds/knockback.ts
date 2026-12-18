@@ -1,7 +1,7 @@
-import { Track } from '../audio/index.js';
+import { track } from '../audio/index.js';
 
 /** A blow pushes someone back. */
-export const knockback = new Track([
+export const knockback = track([
   // Nothing to play.
   () => [],
   function* (composer) {

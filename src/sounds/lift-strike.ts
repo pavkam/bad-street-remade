@@ -1,7 +1,7 @@
-import { Track } from '../audio/index.js';
+import { track } from '../audio/index.js';
 
 /** The player lifts someone. */
-export const liftStrike = new Track([
+export const liftStrike = track([
   function* (composer) {
     yield composer.hold(3);
     yield composer.C0(24);

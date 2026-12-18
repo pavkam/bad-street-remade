@@ -3,10 +3,10 @@
 Each file is one sound: the music of the streets (`street-theme.ts`), the noise of a frame that shakes (`impact.ts`) and the effects. `index.ts` gives them all. A unit plays one with `this.sound(jump, SoundPriority.jump, 'the player jumps')`. The sound system that plays them is [`src/audio`](../audio/index.ts).
 
 ```ts
-import { Track } from '../audio/index.js';
+import { track } from '../audio/index.js';
 
 /** The referee whistles. */
-export const whistle = new Track([
+export const whistle = track([
   function* (composer) {
     composer.slide(12);
     yield composer.C5(4, { tied: true });

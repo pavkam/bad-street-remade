@@ -1,7 +1,7 @@
-import { Track } from '../audio/index.js';
+import { track } from '../audio/index.js';
 
 /** The mafioso's outer strike. */
-export const mafiosoOuterStrike = new Track([
+export const mafiosoOuterStrike = track([
   // Nothing to play.
   () => [],
   function* (composer) {

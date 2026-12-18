@@ -1,7 +1,7 @@
-import { Track } from '../audio/index.js';
+import { track } from '../audio/index.js';
 
 /** A low blow lands. */
-export const lowHit = new Track([
+export const lowHit = track([
   function* (composer) {
     composer.slide(3);
     composer.vibrato({ depth: 160, halfCycleSteps: 2, begins: 'falling' });

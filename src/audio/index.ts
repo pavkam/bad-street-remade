@@ -1,13 +1,12 @@
 /**
- * The sound system, as everything outside it sees it. A game gives it tracks and it plays them on an
- * output; it knows nothing of the game. A `Track` (track.ts) is one voice or two, each a generator that
- * yields its notes, as a unit's move yields its frames. `Synthesizer` (synthesizer.ts) plays them,
- * `BrowserOutput` (browser-output.ts) is the output of the page; a test brings its own.
+ * A track has one or two voices. Each voice yields notes written with its composer.
+ * The game gives tracks to `synthesizer(output)`. The page uses `browserOutput()`
+ * and tests can supply their own output.
  */
 
 import type { Track } from './track.js';
 
-export { Track } from './track.js';
+export { track, type Track } from './track.js';
 
 /** The twelve notes of an octave. */
 export type Pitch =
