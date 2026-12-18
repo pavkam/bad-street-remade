@@ -53,9 +53,7 @@ export const ENTER_FROM_LEFT_X = OFFSCREEN_SPLIT_X + ENTRY_DISTANCE_FROM_SPLIT;
  * Where interaction extents are cut when they are compared: positions are measured from this x, so
  * an extent that crosses it has its low bound above its high bound and never matches. It lies in the
  * stretch where opponents enter, between the entry from the right and the entry from the left, so
- * an opponent that has just entered can neither hit nor be hit until it has cleared it (the
- * original behaves so; a margin added in its one-byte arithmetic put the cut here, and the
- * recordings pin it).
+ * an opponent that has just entered can neither hit nor be hit until it has cleared it.
  */
 export const HIT_SEAM_X = 384;
 /** The player's record starts here, past its wrap limit, so its first motion step places it at the left edge. */

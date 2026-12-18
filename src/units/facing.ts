@@ -18,8 +18,8 @@ export const BoundaryMode = {
 export type BoundaryMode = (typeof BoundaryMode)[keyof typeof BoundaryMode];
 
 /**
- * A unit's heading as a signed horizontal step: +1 steps right, -1 steps left. The original
- * kept it as a byte, 0 for right and 255 for left, and a fresh unit's 0 is a heading to the right.
+ * A unit's heading as a signed horizontal step: +1 steps right, -1 steps left. A fresh
+ * unit heads right.
  */
 export const UnitDirection = { Right: 1, Left: -1 } as const;
 export type UnitDirection = (typeof UnitDirection)[keyof typeof UnitDirection];
@@ -42,10 +42,7 @@ export function oppositeFacing(facing: Facing): Facing {
 /**
  * Whether and for how long a unit moves by its own speed: undefined while it stands still,
  * `Continuous` until something stops it, else the number of further frames it moves after this one.
- * The original kept one byte, where 0 to 127 moved the unit (127 never counted down) and 128 and up
- * held it still. Every writer stores 0, 20 (a vertical step restarts at 20), 127, 255 or a count
- * one lower than one of those, so no value from 128 to 254 occurs (the trace is in
- * docs/evidence/removed-actor-routines.md).
+ * A vertical step restarts the count at 20.
  */
 export const MotionFrames = { Continuous: 'continuous' } as const;
 export type MotionFrames = number | typeof MotionFrames.Continuous | undefined;

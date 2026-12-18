@@ -10,7 +10,7 @@ const purseSheet = poseSheet(
   'granny-purse',
   {
     Purse: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 16 },
-    // The original reached these two pictures by the karate hands' pose numbers (verified by the pins).
+    // These two pictures are reached by the karate hands' pose numbers.
     BlastDiagonal: {
       anchor: 24,
       hurt: UNTOUCHABLE,

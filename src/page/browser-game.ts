@@ -30,7 +30,7 @@ export class BrowserGame implements GameEnvironment {
   readonly speaker = new BrowserOutput();
   /** The keyboard of the game being played: each game starts with one that holds no keys. */
   keyboard = new BrowserKeyboard();
-  /** The streets and families to play; a page of its own sets them in a subclass, the original's when absent. */
+  /** The streets and families to play; a page of its own sets them in a subclass, the shipped ones when absent. */
   readonly streets?: readonly Street[];
   readonly families?: readonly UnitFamily[] | undefined;
   private readonly listeners = new AbortController();

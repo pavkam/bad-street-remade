@@ -17,7 +17,7 @@ const sheet = poseSheet(
     Exclamation: { anchor: 48, hurt: UNTOUCHABLE },
     NiceDog: { anchor: 48, hurt: UNTOUCHABLE },
     Brute: { anchor: 48, hurt: UNTOUCHABLE },
-    // The original reached this picture by the motorcyclist's pose number (verified by the pins).
+    // This picture is reached by the motorcyclist's pose number.
     RiderCrouched: {
       anchor: 96,
       hurt: { near: 70, far: 80, floor: 40, ceiling: 110 },
@@ -38,7 +38,7 @@ const OFFSET_UNITS = 24;
 
 /**
  * What a unit says: the bubble appears over the street, rises a little and is gone. Nothing lowers
- * its health (docs/evidence/removed-actor-routines.md), so it has no death of its own.
+ * its health, so it has no death of its own.
  */
 class SpeechBubble extends Unit {
   protected override readonly starts: Starts = {

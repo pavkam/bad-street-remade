@@ -12,7 +12,7 @@ interface HighScoreEntry {
 /** The name of a row nobody has typed into yet. */
 const BLANK_NAME = ' '.repeat(NAME_LENGTH);
 
-/** The initials and points a new game starts with, best first (the original game's table). */
+/** The initials and points a new game starts with, best first. */
 const STARTING_SCORES: Readonly<Record<string, number>> = {
   AMB: 9820,
   NSB: 9780,

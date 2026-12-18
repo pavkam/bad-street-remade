@@ -14,7 +14,7 @@ const invisibleSheet = poseSheet(
       hurt: { near: 6, far: 42, floor: 6, ceiling: 36 },
       picture: null,
     },
-    // The original reached these two pictures by the scalper's pose numbers (verified by the pins).
+    // These two pictures are reached by the scalper's pose numbers.
     ScalperUpright: {
       anchor: 48,
       hurt: { near: 14, far: 32, floor: 76, ceiling: 116 },

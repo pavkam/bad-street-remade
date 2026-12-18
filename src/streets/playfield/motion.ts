@@ -118,8 +118,8 @@ export class SlotMotion {
 
       // RULE: a frame moves its whole distance (speed times hold) in its first update and stands
       // for the rest. No frame of any move table goes as far as half the world (the longest, 45
-      // units, is the transformed hit's first spin), so the original's wrap of that distance at
-      // half the world never applies; scanned over every frame with a motion (docs/evidence/removed-actor-routines.md).
+      // units, is the transformed hit's first spin), so the distance never needs to
+      // wrap at half the world.
       const distance = slot.shownFrame.justStarted
         ? fromFractions(slot.motion.speed * slot.shownFrame.framesLeft)
         : 0;

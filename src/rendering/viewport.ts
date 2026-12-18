@@ -1,6 +1,6 @@
 import type { Size } from './index.js';
 
-/** The picture is shown in this shape, whatever pixels it has, as on the DOS display. */
+/** The picture is shown in this shape, whatever pixels it has. */
 const SHAPE = { width: 4, height: 3 } as const;
 
 /**

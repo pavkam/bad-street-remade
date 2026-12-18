@@ -42,7 +42,7 @@ const SPUTTERS = 27;
 const GRAB_SCORE = 500;
 
 /** A bounce climbs by these heights, one per frame, hangs two frames and drops back the same way. */
-// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per frame
+// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- heights, one per frame
 const BOUNCE = hop([16, 9, 4, 2, 1], 2).map((shift, index) =>
   step(index % 2 === 0 ? poses.FuseFirst : poses.FuseSecond, {
     shift,
@@ -52,7 +52,7 @@ const BOUNCE = hop([16, 9, 4, 2, 1], 2).map((shift, index) =>
 
 /**
  * The scalper's bomb. It fuses and explodes where it lands, and when the player's grab reaches it
- * while it fuses it bounces away for points. Nothing lowers its health (docs/evidence/removed-actor-routines.md),
+ * while it fuses it bounces away for points. Nothing lowers its health,
  * so it has no death or timeout of its own, and a bomb never receives a signal (it only sends one).
  */
 class Bomb extends Unit {

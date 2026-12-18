@@ -28,8 +28,8 @@ const DIGITS = 10;
 
 /**
  * The tile codes `font.png` draws, in sheet order. Blank has no cell, and codes 11 to 14 (the
- * characters `:` to `=`) draw nothing: the original drew pieces of the status panel's bars there,
- * which the panel now draws from its own pictures.
+ * characters `:` to `=`) draw nothing: the status panel
+ * draws its bars from its own pictures.
  */
 export const SHEET_TILES: readonly number[] = Array.from(
   { length: GlyphTile.scoreLabelEnd },

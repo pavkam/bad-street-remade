@@ -89,7 +89,7 @@ export class HighScoreScreen {
     this.drawTable(this.cursorBlinkedOn ? 'underscore' : 'blank');
   }
 
-  /** Blink once, then again while a key is held: the original waits a key out before polling for the next. */
+  /** Blink once, then again while a key is held: a key is waited out before polling for the next. */
   private async blinkUntilKeysReleased(): Promise<void> {
     do {
       await this.blinkCursor();
@@ -131,7 +131,7 @@ export class HighScoreScreen {
         break;
       }
 
-      // The original redraws the cursor after an edit only; a key that changed nothing is just waited out.
+      // The cursor is redrawn after an edit only; a key that changed nothing is just waited out.
       if (pressed === 'edited') {
         this.drawTable();
       }

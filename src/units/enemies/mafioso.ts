@@ -419,7 +419,7 @@ class Mafioso extends Fighter {
 export const mafioso = enemy({
   name: UnitKind.Mafioso,
   poses: sheet,
-  // The original has two entries that differ in side, health (3 and 4) and timeout (40 and 30).
+  // Two entries that differ in side, health (3 and 4) and timeout (40 and 30).
   enters: {
     right: { health: 3, timeoutFrames: 640 },
     left: { health: 4, timeoutFrames: 480 },

@@ -7,8 +7,7 @@ import { heldWidth, partnerOf, type Slot } from './state.js';
 export class Partnership {
   /**
    * The width the partner last held, noted when the unit takes a partner (a strike, a broadcast) and
-   * when it is read. A partner that has since left answers its last width, as the original's byte
-   * stays in the freed slot.
+   * when it is read. A partner that has since left answers its last width.
    */
   private lastWidth = 0;
 

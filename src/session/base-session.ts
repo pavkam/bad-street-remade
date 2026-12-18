@@ -108,11 +108,9 @@ export abstract class BaseSession implements Session {
    *
    * A round that earns a life changes the count: as many rounds follow as the player then has lives,
    * less this one, and a life earned by the ones adds `extraLifePoints` to the tens. So near an
-   * extra life the bonus pays more than its ten points a second. Verified original behaviour (the
-   * executable's time-bonus loop; see tests/pins/time-bonus/time-bonus-cases.mjs), where both came from
-   * redrawing the lives bar. Approved departure (Alex, 2026-12-16): the original added 7,300 points for
-   * player two and left a stray digit glyph in the score; both players get player one's 5,000.
-   * tests/score-places.test.mjs proves the rest over every score.
+   * extra life the bonus pays more than its ten points a second. Both players get the same 5,000
+   * (tests/pins/time-bonus/time-bonus-cases.mjs). tests/score-places.test.mjs proves the rest over
+   * every score.
    */
   awardTimeBonus(seconds: number): boolean {
     const ones = seconds % 10;

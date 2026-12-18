@@ -89,14 +89,14 @@ export class Reach {
       reach.far,
     );
     const hurtExtent = this.hurtExtentOf(target);
-    // Plain, as the original's reach test, and not from the split as the facing is
+    // Plain, as the reach test is, and not from the split as the facing is
     // (`isLeftOf`; see `setPlayerAttackerHeading`).
     const edge = target.seen.projectedX < slot.seen.projectedX ? hurtExtent.high : hurtExtent.low;
 
     return edge >= reachExtent.low && edge < reachExtent.high;
   }
 
-  /** Height bounds include the original extra lower-edge subtraction. */
+  /** Height bounds include an extra lower-edge subtraction. */
   reachesInHeight(attacker: Slot, target: Slot, reach: Pick<Hit, 'top' | 'bottom'>): boolean {
     const hurt = geometryOf(target.seen.pose).hurt;
     // A pose sheet states floor and ceiling in 0 to 255 (checked where the sheet is built).
@@ -111,7 +111,7 @@ export class Reach {
     const reachTop = wrapPage(attackerGround - reach.top);
     const reachBottom = wrapPage(attackerGround - reach.bottom);
 
-    // A strike at one height has its top and bottom meet, which is the original's single test.
+    // A strike at one height has its top and bottom meet, which is a single test.
     if (reachTop <= reachBottom) {
       return reachBottom >= highEdge && reachTop <= lowEdge;
     }
@@ -129,7 +129,7 @@ export class Reach {
   }
 
   /** The unit the hit reaches: the player for an enemy; for the player, the first enemy that its impact can move,
-   * from the highest slot down (the pool's order, which the recordings pin). */
+   * from the highest slot down (the pool's order). */
   findStruck(slot: Slot, hit: Hit): Slot | undefined {
     const { player } = this.slots;
 

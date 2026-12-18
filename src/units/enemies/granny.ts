@@ -245,7 +245,7 @@ class Granny extends Fighter {
 
   /**
    * The chance of throwing the purse grows with the bonus counter, one step per four counts. It is
-   * one chance for all grannies, as in the original: the one to start her patrol last sets it, and
+   * one chance for all grannies: the one to start her patrol last sets it, and
    * every granny rolls against it (tests/granny-shared-chance.test.mjs).
    */
   setPurseChanceForAllGrannies(): void {
@@ -271,10 +271,9 @@ class Granny extends Fighter {
  * she looks, by the player's bonus counter divided by four (the counter grows as the player hits
  * grannies). The chance is not monotonic: step 0 is never, step 6 is nearly always, and steps 19 to
  * 21 are always. Chances come in half percents because the draw has 200 values (see
- * `Unit.chance`). Provenance: the original's table of thresholds, each one 200 minus twice the
- * chance here (those of 200 and more, which can never be reached, are 0 here).
+ * `Unit.chance`). A step whose chance can never be reached is 0.
  */
-/* eslint-disable @typescript-eslint/no-magic-numbers -- the original's table, one chance per step */
+/* eslint-disable @typescript-eslint/no-magic-numbers -- one chance per step */
 const PURSE_THROW_CHANCE_PERCENT = [
   0, 25, 40, 50, 70, 95, 99.5, 44.5, 0, 54, 0, 54, 51, 1, 62, 53.5, 46.5, 41.5, 28.5, 100, 100, 100,
   0, 54, 46.5,
@@ -306,8 +305,8 @@ interface PurseCount {
 type PurseOwner = 'first' | 'second';
 
 /**
- * How close each player is to a granny throwing a purse. The original keeps these two counters in
- * the player's record, so each player has their own and they change hands with the turn; they are
+ * How close each player is to a granny throwing a purse. The two counters belong to
+ * the player, so each player has their own and they change hands with the turn; they are
  * the grannies' state, so they live here. Whoever's turn it is, is the player the units see.
  */
 export class PurseBonus {
@@ -370,7 +369,7 @@ export class PurseBonus {
 export const granny = enemy({
   name: UnitKind.Granny,
   poses: sheet,
-  // The original has two entries that differ in side, health (4 and 3) and timeout (15 and 20).
+  // Two entries that differ in side, health (4 and 3) and timeout (15 and 20).
   enters: {
     right: { health: 4, timeoutFrames: 240 },
     left: { health: 3, timeoutFrames: 320 },

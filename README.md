@@ -1,6 +1,6 @@
 # Bad Street Brawler
 
-A TypeScript reconstruction of the DOS game Bad Street Brawler. All ten streets run with the original artwork, music, encounters and controls. A Canvas presents the frames and Web Audio plays the tones and impact sounds. The game is checked, frame by frame, against recordings of the original.
+Bad Street Brawler in TypeScript, for the browser. All ten streets run with their artwork, music, encounters and controls. A Canvas presents the frames and Web Audio plays the tones and impact sounds. The game is checked against baselines of its own: every recorded tape is replayed and compared, frame by frame, with what the game did when the baseline was written.
 
 ## Play
 
@@ -31,4 +31,4 @@ GitHub Actions runs `verify` and the Chromium suite on every push and pull reque
 - **Change or add content** (a picture, a sound, a street, an enemy): [docs/README.md](docs/README.md) gives the reading order; [assets/README.md](assets/README.md) says where each file lives and how to add one.
 - **Find your way in `src/`**: [the architecture tour](docs/architecture.md).
 - **The scripts in `tools/`**: [tools/README.md](tools/README.md), including the baseline writer and the comparison between two builds.
-- **What is verified, and how**: [compatibility](docs/evidence/compatibility.md) and the [coverage matrix](docs/evidence/replay-coverage-matrix.md). The original files, its research and the extraction tools are in the Git tag [`dos-verification-v1`](https://github.com/pavkam/bad-street-remade/tree/dos-verification-v1).
+- **What is replayed, and the approved departures**: the [coverage matrix](docs/evidence/replay-coverage-matrix.md) and [compatibility](docs/evidence/compatibility.md). The DOS original and the research that rebuilt it stay in the Git tag `dos-verification-v1`.

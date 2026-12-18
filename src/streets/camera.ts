@@ -29,7 +29,7 @@ export const PREFILL_COLUMNS = 40;
 /**
  * How the camera follows the player: not at all, at a walk or at a run. Hysteresis of the player's
  * place decides it (`followPlayer`); it is not a distance. A walk and a run both advance a full
- * column every other update (`stepUnits`); the recordings keep the three as the numbers 0, 1, 2.
+ * column every other update (`stepUnits`). The three are the numbers 0, 1, 2.
  */
 const Follow = { Still: 0, Walk: 1, Run: 2 } as const;
 
@@ -84,9 +84,8 @@ export class Camera {
 
   /**
    * Waits and wave repeats compare strictly against the low column, including on a saved entry. The
-   * column is a plain number: the original held it in one byte, but no street reaches 256 columns (the
-   * longest ends at 236), so a landmark never meets that wrap and a longer street needs none
-   * (docs/evidence/removed-actor-routines.md, "The camera column's wrap at 256").
+   * column is a plain number that never wraps, so a street can be as long as it likes (the longest
+   * ends at 236).
    */
   hasPassedColumn(landmark: number): boolean {
     return this.worldColumn > landmark;

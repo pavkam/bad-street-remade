@@ -8,8 +8,7 @@ export const IDLE_FRAMES_BEFORE_DEMO = 160;
 
 /**
  * The streets the menu offers: streets 1 to 3 at first, then each street a game reached, but only below
- * street 8, so streets from there on never extend the menu. Provenance: `furthestVariant` at the tag
- * `dos-verification-v1` (`controller.ts` sets 3, `GameSession` raises it below 8).
+ * street 8, so streets from there on never extend the menu.
  */
 const REMEMBERED_STREETS = { offeredAtStart: 3, trackedBelow: 8 } as const;
 
