@@ -1,15 +1,13 @@
+import { ok } from '../utils.js';
+import { validateFrequencies, validateNoise } from './validation.js';
 import type { AudioSink, NoiseBurst } from './index.js';
 
 /** The gain of the output, which the tone and the noise share (1 is full scale). */
 const OUTPUT_VOLUME = 0.1;
 /** The high-pass filter attenuates lower frequencies. */
 const HIGH_PASS_HERTZ = 80;
-
-function ok(condition: unknown, message: string): asserts condition {
-  if (!condition) {
-    throw new Error(message);
-  }
-}
+/** Web Audio takes an unsigned 32-bit sample count. */
+const MAX_BUFFER_SAMPLES = 0xffff_ffff;
 
 /**
  * Play each part through its own square-wave oscillator. Impact noise temporarily mutes the mix.
@@ -25,7 +23,9 @@ export function browserAudioSink(): AudioSink {
 
   /** Without browser audio the sink stays silent. */
   async function activate(): Promise<void> {
-    ok(!context, 'Close the audio sink before activating it again');
+    if (context) {
+      throw new Error('Close the audio sink before activating it again');
+    }
 
     try {
       // Keep the context available for cleanup even if creating a node fails.
@@ -41,7 +41,7 @@ export function browserAudioSink(): AudioSink {
       highPass.frequency.value = HIGH_PASS_HERTZ;
       toneGain.connect(outputGain);
       outputGain.connect(highPass).connect(context.destination);
-      addTone(context, toneGain);
+      addTone();
       await context.resume();
     } catch (error) {
       console.warn('Browser audio activation unavailable', error);
@@ -82,26 +82,27 @@ export function browserAudioSink(): AudioSink {
     toneGain.gain.setValueAtTime(tonePlays && !activeNoise ? 1 : 0, context.currentTime);
   }
 
-  function addTone(audio: AudioContext, bus: GainNode): void {
-    const oscillator = audio.createOscillator();
-    const gain = audio.createGain();
+  function addTone(): void {
+    ok(context && toneGain, 'An oscillator needs an active audio context and tone gain');
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
 
     oscillator.type = 'square';
     gain.gain.value = 0;
-    oscillator.connect(gain).connect(bus);
+    oscillator.connect(gain).connect(toneGain);
     oscillator.start();
     tones.push({ oscillator, gain });
   }
 
   function playTones(frequenciesHz: readonly number[]): void {
+    validateFrequencies(frequenciesHz);
+
     if (!context) {
       return;
     }
 
-    ok(toneGain, 'An active audio sink needs a tone gain');
-
     while (tones.length < frequenciesHz.length) {
-      addTone(context, toneGain);
+      addTone();
     }
 
     // Share the original volume across the sounding parts. A rest never renumbers
@@ -129,12 +130,19 @@ export function browserAudioSink(): AudioSink {
   }
 
   function playNoise(noise: NoiseBurst): void {
+    validateNoise(noise);
+
     if (!context) {
       return;
     }
 
     ok(outputGain, 'An active audio sink needs an output gain');
     const length = Math.ceil((context.sampleRate * noise.milliseconds) / 1000);
+
+    if (!Number.isSafeInteger(length) || length < 1 || length > MAX_BUFFER_SAMPLES) {
+      throw new RangeError('Noise duration exceeds the Web Audio buffer range');
+    }
+
     const buffer = context.createBuffer(1, length, context.sampleRate);
     const source = context.createBufferSource();
 
@@ -170,6 +178,8 @@ function fillWithPulses(samples: Float32Array, noise: NoiseBurst): void {
       Math.random() * (longestPulseMilliseconds - shortestPulseMilliseconds),
   );
   const total = lengths.reduce((sum, length) => sum + length, 0);
+
+  ok(total > 0 && Number.isFinite(total), 'Pulse lengths must have a finite positive sum');
   let elapsed = 0;
   let start = 0;
 
@@ -182,4 +192,6 @@ function fillWithPulses(samples: Float32Array, noise: NoiseBurst): void {
     samples.fill(-1, middle, end);
     start = end;
   }
+
+  ok(start === samples.length, 'The pulses must fill the entire noise buffer');
 }

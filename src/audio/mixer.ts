@@ -1,5 +1,7 @@
+import { ok } from '../utils.js';
 import type { Channel } from './channel.js';
-import { COARSE } from './pitch.js';
+import { COARSE, PITCH_RANGE } from './pitch.js';
+import { validateArray, validateInteger, validateObject } from './validation.js';
 
 /** Tracks pitch changes and attacks independently for each part. */
 export interface Mixer {
@@ -13,6 +15,20 @@ export function mixer(): Mixer {
 
   return {
     next(channels): number[] {
+      validateArray(channels, 'Mixer channels');
+
+      // Check the whole frame before consuming any attacks.
+      for (const channel of channels) {
+        validateObject(channel, 'Mixer channel');
+        validateObject(channel.heard, 'Channel output');
+
+        if (typeof channel.playing !== 'boolean' || typeof channel.heard.struck !== 'boolean') {
+          throw new TypeError('Invalid channel state');
+        }
+
+        validateInteger(channel.heard.pitch, 'Channel pitch', 0, PITCH_RANGE - 1);
+      }
+
       return channels.map(({ heard, playing }, index) => {
         if (!playing || heard.pitch === 0) {
           return 0;
@@ -34,6 +50,7 @@ function offer(
 ): number | undefined {
   const { pitch } = heard;
 
+  ok(pitch > 0, 'Only sounding channels can offer a pitch');
   const coarse = Math.floor(pitch / COARSE);
   const fine = pitch % COARSE;
 

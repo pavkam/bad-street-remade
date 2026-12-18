@@ -6,6 +6,7 @@
 
 import { channel, type Channel } from './channel.js';
 import { stepsFor } from './time.js';
+import { validateFrequencies, validateNoise, validateObject, validateParts } from './validation.js';
 
 /** Instructions for writing a part. Durations are in milliseconds. */
 export { glideTo, hold, play, rest } from './instruction.js';
@@ -22,15 +23,15 @@ export type Note = `${Pitch | 'C#' | 'D#' | 'F#' | 'G#' | 'A#'}${Octave}`;
 
 /** Vibrato settings for one instruction. The channel keeps the phase between notes. */
 export interface VibratoOptions {
-  /** Pitch units per step. */
+  /** Whole pitch units per step, from zero to 65535. */
   readonly depth: number;
-  /** Time for a full oscillation. */
+  /** Duration of a full oscillation in milliseconds. Must be positive. */
   readonly periodMs: number;
   /** Only publish pitch changes at the middle and end of each half cycle. */
   readonly stepped?: boolean;
   /** Initial direction. Specifying it starts a full half cycle in that direction. */
   readonly begins?: 'rising' | 'falling';
-  /** How strongly the pitch returns to the note between swings, in octave-zero pitch units. */
+  /** Pull toward the note between swings, in whole, non-negative octave-zero pitch units. */
   readonly pull?: number;
 }
 
@@ -97,13 +98,10 @@ export interface Track {
 }
 
 /** Combine one or more simultaneous parts and set optional timing for use as music. */
-export function track(
-  parts: Track['parts'],
-  { entersAfterMs = 0, pauseMs = 0 }: MusicOptions = {},
-): Track {
-  if (parts.length === 0) {
-    throw new RangeError('A track needs at least one part');
-  }
+export function track(parts: Track['parts'], options: MusicOptions = {}): Track {
+  validateParts(parts);
+  validateObject(options, 'Music options');
+  const { entersAfterMs = 0, pauseMs = 0 } = options;
 
   return {
     parts,
@@ -117,7 +115,7 @@ export function track(
 export interface NoiseBurst {
   /** Total duration of the burst. */
   readonly milliseconds: number;
-  /** Number of pulses to generate. */
+  /** Positive integer number of pulses to generate. */
   readonly pulses: number;
   /** Minimum pulse duration before stretching. */
   readonly shortestPulseMilliseconds: number;
@@ -143,8 +141,8 @@ export interface AudioSink {
 export const NO_OUTPUT: AudioSink = {
   activate: () => Promise.resolve(),
   close: () => Promise.resolve(),
-  playTones: () => undefined,
-  playNoise: () => undefined,
+  playTones: validateFrequencies,
+  playNoise: validateNoise,
   silence: () => undefined,
 };
 
@@ -162,7 +160,7 @@ export interface SoundSystem {
   enqueue(music: Track): void;
   /** Select the music. Cancelling an effect before it starts preserves the music's position. */
   playMusic(): void;
-  /** Start an effect if its priority exceeds that of the current selection. */
+  /** Start an effect if its finite priority exceeds the current one. Provide a non-empty reason. */
   play(effect: Track, priority: number, reason: string): void;
   /** Stop this effect if it is currently selected. */
   stop(effect: Track): void;

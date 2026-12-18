@@ -304,6 +304,22 @@ test('impact noise retains the original pulse count, low-frequency body and full
   );
 });
 
+test('invalid frequencies and noise leave the active browser mix untouched', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, playTones, playNoise, close } = browser.speaker;
+
+  await activate();
+  playTones([220]);
+  assert.throws(() => playTones([440, NaN]), RangeError);
+  assert.throws(() => playNoise({ ...impact, pulses: -1 }), RangeError);
+  const { oscillators, sources } = contexts[0];
+
+  assert.equal(oscillators.length, 1);
+  assert.deepEqual(oscillators[0].frequency.events, [[220, 2]]);
+  assert.equal(sources.length, 0);
+  await close();
+});
+
 test('the sink shares volume across sounding parts, reuses their oscillators and stops them all', async (t) => {
   const { browser, contexts } = harness(t);
   const { activate, playTones, close } = browser.speaker;
