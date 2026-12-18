@@ -7,7 +7,7 @@
       "tall@1": "granted:tall@1",
       "wide": "granted:wide",
       "bubble": "granted:bubble",
-      "both-places": "denied:waits:0",
+      "both-places": "denied:waits:ordinary@0",
       "prop": "granted:prop",
       "player": "granted:player"
     },
@@ -18,7 +18,7 @@
       "tall@1": "granted:tall@0",
       "wide": "granted:wide",
       "bubble": "granted:bubble",
-      "both-places": "denied:waits:0",
+      "both-places": "denied:waits:ordinary@1",
       "prop": "granted:prop",
       "player": "granted:player"
     },
@@ -27,9 +27,9 @@
       "ordinary@1": "granted:ordinary@1",
       "tall@0": "granted:tall@1",
       "tall@1": "granted:tall@1",
-      "wide": "denied:waits:0",
-      "bubble": "denied:waits:0",
-      "both-places": "denied:waits:0",
+      "wide": "denied:waits:tall@0",
+      "bubble": "denied:waits:tall@0",
+      "both-places": "denied:waits:tall@0",
       "prop": "granted:prop",
       "player": "granted:player"
     },
@@ -38,20 +38,20 @@
       "ordinary@1": "granted:ordinary@0",
       "tall@0": "granted:tall@0",
       "tall@1": "granted:tall@0",
-      "wide": "denied:waits:0",
-      "bubble": "denied:waits:0",
-      "both-places": "denied:waits:0",
+      "wide": "denied:waits:tall@1",
+      "bubble": "denied:waits:tall@1",
+      "both-places": "denied:waits:tall@1",
       "prop": "granted:prop",
       "player": "granted:player"
     },
     "wide": {
       "ordinary@0": "granted:ordinary@0",
       "ordinary@1": "granted:ordinary@1",
-      "tall@0": "denied:dropped:0",
-      "tall@1": "denied:dropped:0",
-      "wide": "denied:waits:0",
-      "bubble": "denied:waits:0",
-      "both-places": "denied:waits:0",
+      "tall@0": "denied:dropped:wide",
+      "tall@1": "denied:dropped:wide",
+      "wide": "denied:waits:wide",
+      "bubble": "denied:waits:wide",
+      "both-places": "denied:waits:wide",
       "prop": "granted:prop",
       "player": "granted:player"
     },
@@ -67,13 +67,13 @@
       "player": "granted:player"
     },
     "both-places": {
-      "ordinary@0": "denied:dropped:0",
-      "ordinary@1": "denied:dropped:0",
-      "tall@0": "denied:dropped:0",
-      "tall@1": "denied:dropped:0",
-      "wide": "denied:waits:0",
-      "bubble": "denied:waits:0",
-      "both-places": "denied:waits:0",
+      "ordinary@0": "denied:dropped:both-places",
+      "ordinary@1": "denied:dropped:both-places",
+      "tall@0": "denied:dropped:both-places",
+      "tall@1": "denied:dropped:both-places",
+      "wide": "denied:waits:both-places",
+      "bubble": "denied:waits:both-places",
+      "both-places": "denied:waits:both-places",
       "prop": "granted:prop",
       "player": "granted:player"
     },
@@ -85,7 +85,7 @@
       "wide": "granted:wide",
       "bubble": "granted:bubble",
       "both-places": "granted:both-places",
-      "prop": "denied:waits:0",
+      "prop": "denied:waits:prop",
       "player": "granted:player"
     },
     "player": {
@@ -97,9 +97,9 @@
       "bubble": "granted:bubble",
       "both-places": "granted:both-places",
       "prop": "granted:prop",
-      "player": "denied:waits:0"
+      "player": "denied:waits:player"
     },
-    "free": {
+    "nobody": {
       "ordinary@0": "granted:ordinary@0",
       "ordinary@1": "granted:ordinary@1",
       "tall@0": "granted:tall@0",
@@ -117,17 +117,17 @@
     "bomb then bomb": ["spawned", "retry", "spawned"]
   },
   "counts": {
-    "selection": 900000,
-    "eviction": 69984,
+    "selection": 84258,
+    "eviction": 14058,
     "spawn": 2100,
-    "capacity": 161051,
+    "capacity": 14762,
     "replace": 810
   },
   "hashes": {
-    "selection": "3c197cf1e8e1c6382e6e5329f98831e7fb67cb3f0cdc69c86e668b965512b42c",
-    "eviction": "74276e0cdc00ff5d42957e6ce9f898d18e2a9f42a03804db0ac090e72e7bab21",
-    "spawn": "75ebf3249ff58aaaf52374bb87af8d68909d2a9a3392ca3ed9038bc02a143b67",
-    "capacity": "44e1a8e4cd2f99c768b300de5f3f4799f1e068ca7d2cda7000f3fd85d48bb7a2",
-    "replace": "dad329ad02bd1e385c63390c4e359467f88604021d192ef65784fbc7b72d74fc"
+    "selection": "3e11cc9d8e105876d6ab3a6a61129834a06a95e51296ac2e9aeee93bd3fb51b3",
+    "eviction": "554bb6b5ad354b034f064cf00f291867c33f2c6bd5848a237b703771da400b10",
+    "spawn": "85afd578fb5f046953981a4f02e7af7ce26043434e5175cf65d11f7eb77298ee",
+    "capacity": "d668f852144ccf6c8105f67a6b10dfb980016db94974bdc1c4a6a88132767157",
+    "replace": "fe4af384679d0cb4a2893c3942791becbc8078a4174835445d80e5e90297c1a9"
   }
 }
