@@ -14,6 +14,12 @@ const SCORE_CELLS = 6;
 const padded = ({ align, text }) =>
   align === 'right' && /^\d+$/.test(text) ? text.padStart(SCORE_CELLS) : text;
 
+/**
+ * The two lines the game centres where the original put them half a cell beside the middle (an approved
+ * departure of 2026-12-18, docs/evidence/compatibility.md): the column the recordings have each begin at.
+ */
+const RECORDED_COLUMNS = { 'ALL RIGHTS RESERVED': 11, 'THE TOP TEN': 14 };
+
 /** The cell at a place given in percents. */
 export const cellAt = (x, top) => ({ column: x / CELL.width, row: top / CELL.height });
 
@@ -22,11 +28,9 @@ export function inCells({ x, top, text, align, colour = SCREEN_COLOURS.text }) {
   const recorded = padded({ align, text });
   const part = { centre: 0.5, right: 1 }[align] ?? 0;
 
-  return {
-    ...cellAt(x - fontTiles(recorded).length * CELL.width * part, top),
-    text: recorded,
-    colour,
-  };
+  const cell = cellAt(x - fontTiles(recorded).length * CELL.width * part, top);
+
+  return { ...cell, column: RECORDED_COLUMNS[text] ?? cell.column, text: recorded, colour };
 }
 
 /**

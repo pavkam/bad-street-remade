@@ -5,7 +5,7 @@
 // paint them wrongly.
 //
 //   node tools/gates/compare-journeys.mjs <old build> <new build> [--random N] [--only text] [--jobs N] [--save directory]
-//     [--except left,top,width,height]
+//     [--except left,top,width,height[;left,top,width,height…]]
 //
 // A build is a checkout whose `npm run build` has been run. Both builds play every journey with the
 // same keys, the same random numbers and the same clock; every picture they present is hashed, and
@@ -16,9 +16,9 @@
 // pictures of those first differences as PNG files. --random is the number of random journeys (200).
 // Exit code 1 when a present differs or a journey does not run to its end.
 //
-// --except leaves a rectangle of the 320 x 200 picture out of the comparison. It is for a difference
-// that is meant: a run without it shows that the change is there, and a run with its rectangle left
-// out and 0 differ shows that it is nowhere else.
+// --except leaves a rectangle of the 320 x 200 picture out of the comparison, or several, with a
+// semicolon between them. It is for a difference that is meant: a run without it shows that the change
+// is there, and a run with its rectangles left out and 0 differ shows that it is nowhere else.
 //
 // How it was tried: the change of the status panel to values once left the second player's lives bar
 // in a one-player game started after a two-player game, and every replay passed. 7a296020 is the
@@ -80,17 +80,20 @@ function pngOf(colours) {
   });
 }
 
-/** The picture as it is compared: without the rectangle --except names. */
+/** The picture as it is compared: without the rectangles --except names. */
 function compared(video) {
   if (except === undefined || video.length !== 320 * 200) {
     return video;
   }
 
-  const [left, top, width, height] = except.split(',').map(Number);
   const copy = video.slice();
 
-  for (let y = top; y < top + height; y++) {
-    copy.fill(0, y * 320 + left, y * 320 + left + width);
+  for (const rectangle of except.split(';')) {
+    const [left, top, width, height] = rectangle.split(',').map(Number);
+
+    for (let y = top; y < top + height; y++) {
+      copy.fill(0, y * 320 + left, y * 320 + left + width);
+    }
   }
 
   return copy;

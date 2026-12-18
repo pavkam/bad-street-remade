@@ -26,7 +26,7 @@ export const highScoreTable = { top: 40, ranksEnd: 32.5, names: 40, pointsEnd: 7
 
 /** The title, and the heads of the columns over the first row. */
 export const highScoreHeadings: readonly ScreenLine[] = [
-  { x: 35, top: 28, text: 'THE TOP TEN' },
+  { x: 50, top: 28, text: 'THE TOP TEN', align: 'centre' },
   { x: highScoreTable.names, top: highScoreTable.top - TEXT_HEIGHT, text: 'NAME   SCORE' },
 ];
 

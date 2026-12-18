@@ -78,7 +78,7 @@ export function menu({ street, players }: MenuChoices): ScreenLine[] {
       ['ART', ['RUSSEL COMTE']],
     ]),
     { x: 12.5, top: 92, text: 'COPYRIGHT ©1987 BEAM SOFTWARE' },
-    { x: 27.5, top: 96, text: 'ALL RIGHTS RESERVED' },
+    { x: 50, top: 96, text: 'ALL RIGHTS RESERVED', align: 'centre' },
   ];
 }
 
