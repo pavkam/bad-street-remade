@@ -6,7 +6,8 @@
 // file passes to it: `streets` and `families` are the members of `GameEnvironment` a game fills in.
 import pictures from 'badstr:pictures:lurker';
 import { BrowserGame } from 'badstr/page/browser-game.js';
-import { FAMILIES, pictureRecord } from 'badstr/units/families.js';
+import { pictureRecord } from 'badstr/artwork/index.js';
+import { FAMILIES } from 'badstr/units/families.js';
 import { SHIPPED_STREETS } from 'badstr/streets/shipped-streets.js';
 import { lurker } from './lurker.js';
 import { lurkerStreet } from './street.js';

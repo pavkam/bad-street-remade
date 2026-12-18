@@ -1,4 +1,4 @@
-import { bitmapOf } from '../artwork/pictures.js';
+import { bitmapOf } from '../artwork/index.js';
 import type { Picture } from '../rendering/index.js';
 import { STREET_HEIGHT } from './camera.js';
 

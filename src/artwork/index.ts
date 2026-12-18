@@ -1,6 +1,7 @@
 import built from 'badstr:artwork';
+import { colourOf, HOLE } from '../rendering/colour.js';
 import type { Picture, Size } from '../rendering/index.js';
-import { pictureOf } from './pictures.js';
+import { requiredAt } from '../utils.js';
 
 /** The colours the game paints itself, as 0xRRGGBB. Pictures bring their own. */
 export const SCREEN_COLOURS = {
@@ -53,6 +54,45 @@ export interface BuiltArtwork extends BuiltPictures {
   readonly hud: Readonly<Record<string, PictureEntry>>;
   readonly splash: PictureEntry;
   readonly title: PictureEntry;
+}
+
+/** A picture of a built module: its numbers in the module's blob, turned into its colours. */
+export function pictureOf(module: BuiltPictures, entry: PictureEntry): Picture {
+  return bitmapOf(
+    entry.width,
+    entry.height,
+    module.data.subarray(entry.offset, entry.offset + entry.width * entry.height),
+    entry.colours,
+    entry.transparent,
+  );
+}
+
+/**
+ * A picture from a file's numbers: each pixel the colour its number names in `colours` (0xRRGGBB),
+ * the `transparent` number a hole.
+ */
+export function bitmapOf(
+  width: number,
+  height: number,
+  numbers: Uint8Array,
+  colours: readonly number[],
+  transparent?: number,
+): Picture {
+  const table = colours.map(colourOf);
+  const pixels = new Uint32Array(numbers.length);
+
+  for (const [at, number] of numbers.entries()) {
+    pixels[at] = number === transparent ? HOLE : requiredAt(table, number);
+  }
+
+  return { width, height, pixels };
+}
+
+/** The pictures a family brings, by image name (`badstr:pictures:<name>`, built from its folder). */
+export function pictureRecord(module: BuiltFamilyPictures): Readonly<Record<string, Picture>> {
+  return Object.fromEntries(
+    Object.entries(module.pictures).map(([name, entry]) => [name, pictureOf(module, entry)]),
+  );
 }
 
 /** The game's own pictures, as the build decoded them. */
