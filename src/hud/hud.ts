@@ -193,13 +193,11 @@ export function hud(look: {
     const livesLine = 2 * height;
 
     function label(value: string, x: number, top: number, color: number): void {
-      surface.text(value, font, { x, top, width: value.length * column, height, color });
+      surface.draw(x, top, font, value, { width: value.length * column, height, color });
     }
 
     function caption(value: string, top: number): void {
-      surface.text(value, font, {
-        x: labelEnd,
-        top,
+      surface.draw(labelEnd, top, font, value, {
         align: 'right',
         width: value.length * column,
         height,
@@ -208,7 +206,7 @@ export function hud(look: {
     }
 
     function piece(picture: Image, left: number, top: number): void {
-      surface.image(artwork(picture), { left, top, width: column, height });
+      surface.draw(left, top, artwork(picture), { width: column, height });
     }
 
     function drawPlayer(side: Side, left: number): void {
@@ -262,7 +260,7 @@ export function hud(look: {
       piece(staminaEnd, barStart + STAMINA_SEGMENTS * column, top);
     }
 
-    surface.image(artwork(background), { width: 100, height: HUD_HEIGHT });
+    surface.draw(0, 0, artwork(background), { width: 100, height: HUD_HEIGHT });
     drawPlayer('first', 0);
     drawPlayer('second', 100 - playerWidth);
 

@@ -17,23 +17,34 @@ const WHOLE: Area = { left: 0, top: 0, width: 100, height: 100 };
 const BLACK = 0x000000;
 const ALIGNMENT = { left: 0, centre: 0.5, right: 1 } as const;
 
-function validateArea({ left, top, width, height }: Area, allowEmpty = false): void {
-  if (
-    typeof left !== 'number' ||
-    typeof top !== 'number' ||
-    typeof width !== 'number' ||
-    typeof height !== 'number'
-  ) {
-    throw new TypeError('Drawing coordinates and dimensions must be numbers');
+function validatePosition(x: number, y: number): void {
+  if (typeof x !== 'number' || typeof y !== 'number') {
+    throw new TypeError('Drawing coordinates must be numbers');
   }
 
-  if (
-    !Number.isFinite(left) ||
-    !Number.isFinite(top) ||
-    !Number.isFinite(width) ||
-    !Number.isFinite(height)
-  ) {
-    throw new RangeError('Drawing coordinates and dimensions must be finite');
+  if (!Number.isFinite(x) || !Number.isFinite(y)) {
+    throw new RangeError('Drawing coordinates must be finite');
+  }
+}
+
+function validateDrawOptions(extra: unknown): asserts extra is object {
+  if (typeof extra !== 'object' || extra === null || Array.isArray(extra)) {
+    throw new TypeError('Drawing options must be an object');
+  }
+}
+
+function validateArea({ left, top, width, height }: Area, allowEmpty = false): void {
+  validatePosition(left, top);
+  validateDimensions(width, height, allowEmpty);
+}
+
+function validateDimensions(width: number, height: number, allowEmpty = false): void {
+  if (typeof width !== 'number' || typeof height !== 'number') {
+    throw new TypeError('Drawing dimensions must be numbers');
+  }
+
+  if (!Number.isFinite(width) || !Number.isFinite(height)) {
+    throw new RangeError('Drawing dimensions must be finite');
   }
 
   if (allowEmpty ? width < 0 || height < 0 : width <= 0 || height <= 0) {
@@ -107,12 +118,10 @@ function drawingView(target: Image, view: Area, region: Area): Surface {
 
   function bounds(source: Image, left: number, top: number, size: Partial<Size>, anchor = 0): Area {
     const { height = heightOf(source, size.width), width = widthOf(source, height) } = size;
-    const area = { left, top, width, height };
 
-    validateArea(area);
-    area.left -= width * anchor;
+    validateDimensions(width, height);
 
-    return area;
+    return { left: left - width * anchor, top, width, height };
   }
 
   function fill(color: number, area: Area = view): void {
@@ -131,7 +140,7 @@ function drawingView(target: Image, view: Area, region: Area): Surface {
   }
 
   /** Pictures carry their own colors. A text mask uses the requested ink for every opaque pixel. */
-  function draw(source: Image, area: Area, mirrored: boolean, ink?: number): void {
+  function blit(source: Image, area: Area, mirrored: boolean, ink?: number): void {
     const { width, height } = source;
     // A surface can draw itself. Read the original pixels even where the two areas overlap.
     const pixels =
@@ -169,50 +178,56 @@ function drawingView(target: Image, view: Area, region: Area): Surface {
       return drawingView(target, area, region);
     },
     fill,
-    image(source, geometry = {}): void {
-      validateImage(source);
+    draw(x, y, source, textOrExtra = {}, extra: Parameters<Surface['draw']>[4] = {}): void {
+      validatePosition(x, y);
 
-      if (frame.width === 0 || frame.height === 0) {
+      if (!('print' in source)) {
+        validateImage(source);
+        validateDrawOptions(textOrExtra);
+
+        const { mirrored = false } = textOrExtra;
+
+        if (typeof mirrored !== 'boolean') {
+          throw new TypeError('Image mirroring must be a boolean');
+        }
+
+        if (frame.width > 0 && frame.height > 0) {
+          blit(source, bounds(source, x, y, textOrExtra), mirrored);
+        }
+
         return;
       }
 
-      const { left = 0, top = 0, mirrored = false } = geometry;
+      validateFont(source);
 
-      if (typeof mirrored !== 'boolean') {
-        throw new TypeError('Image mirroring must be a boolean');
-      }
-
-      draw(source, bounds(source, left, top, geometry), mirrored);
-    },
-    text(text, font, style = {}): void {
-      if (typeof text !== 'string') {
+      if (typeof textOrExtra !== 'string') {
         throw new TypeError('Text must be a string');
       }
 
-      if (text.length === 0 || frame.width === 0 || frame.height === 0) {
+      if (textOrExtra.length === 0 || frame.width === 0 || frame.height === 0) {
         return;
       }
 
-      const { x = 0, top = 0, align = 'left', color = SCREEN_COLORS.text, background } = style;
+      validateDrawOptions(extra);
 
-      validateFont(font);
+      const { align = 'left', color = SCREEN_COLORS.text, background } = extra;
 
       if (typeof align !== 'string' || !Object.hasOwn(ALIGNMENT, align)) {
         throw new RangeError('Text alignment must be left, centre or right');
       }
 
       const ink = colorOf(color);
-      const line = font.print(text);
+      const line = source.print(textOrExtra);
 
       validateImage(line);
 
-      const area = bounds(line, x, top, style, ALIGNMENT[align]);
+      const area = bounds(line, x, y, extra, ALIGNMENT[align]);
 
       if (background !== undefined) {
         fill(background, area);
       }
 
-      draw(line, area, false, ink);
+      blit(line, area, false, ink);
     },
   };
 }

@@ -105,11 +105,11 @@ const sky = screen.view(
 );
 
 sky.fill(0x0000aa);
-sky.image(cloud, { left: 100, top: 20, height: 30 });
-sky.text('HELLO', font, { x: 200, top: 100, height: 8, align: 'centre', color: 0xffffff });
+sky.draw(100, 20, cloud, { height: 30 });
+sky.draw(200, 100, font, 'HELLO', { height: 8, align: 'centre', color: 0xffffff });
 ```
 
-- `screen.image(sprite)` and `screen.text('HELLO', font)` draw at the origin at native pixel size. Set one dimension to preserve proportions or both to stretch. All drawing options are optional. Text defaults to left alignment and `SCREEN_COLORS.text` ink. It leaves existing pixels behind the letters unless you supply a background color.
+- `screen.draw(x, y, sprite)` and `screen.draw(x, y, font, 'HELLO')` require both coordinates. The final options object is optional. Images and text use their native pixel size by default. Set one dimension to preserve proportions or both to stretch. Text defaults to left alignment and `SCREEN_COLORS.text` ink. It leaves existing pixels behind the letters unless you supply a background color.
 - The default drawing coordinates run from 0 to 100 on each axis. `screen.view(area, frame)` maps the supplied area into a frame measured in percentages of the full image. It clips drawing to that frame. All views share the same pixels. The frame defaults to the whole image.
 - The [camera](../src/streets/camera.ts) supplies the scrolling street's view. A shake shifts the street and the sprites for one frame. Text uses screen percentages and moves with the incoming street.
 - The game draws at `GameResolution` (320 × 200 pixels). The page passes `DisplayAspectRatio` (4∶3) to the renderer for both frames and stills. [`src/geometry.ts`](../src/geometry.ts) defines these values independently of the playfield’s world units. Resizing changes the CSS size alone. [Surface tests](../tests/surface.test.mjs) also check the same scene at twice the resolution.

@@ -45,25 +45,24 @@ export interface Surface extends Image {
   view(area: Area, frame?: Area): Surface;
   /** Fill an area or the entire current view. */
   fill(color: number, area?: Area): void;
-  /** Draw at the origin and native size by default. Set one dimension to keep proportions. */
-  image(
-    source: Image,
-    geometry?: {
-      readonly left?: number;
-      readonly top?: number;
+  /** Draw from (x, y) at native size. Set one dimension to keep proportions or both to stretch. */
+  draw(
+    x: number,
+    y: number,
+    image: Image,
+    extra?: {
       readonly width?: number;
       readonly height?: number;
       readonly mirrored?: boolean;
     },
   ): void;
-  /** Use the same sizing as images. Default to left-aligned yellow text at the origin over the existing pixels. */
-  text(
-    text: string,
+  /** Anchor text at (x, y). The default is left-aligned yellow ink over the existing pixels. */
+  draw(
+    x: number,
+    y: number,
     font: Font,
-    style?: {
-      /** Anchor the start, centre or end of the line here according to the alignment. */
-      readonly x?: number;
-      readonly top?: number;
+    text: string,
+    extra?: {
       readonly width?: number;
       readonly height?: number;
       readonly align?: 'left' | 'centre' | 'right';

@@ -178,9 +178,7 @@ export class UnitSprites {
 
     const flat = isSize(slot.standing, UnitSize.Prop) && !slot.doubledLines;
 
-    surface.image(sprite, {
-      left,
-      top,
+    surface.draw(left, top, sprite, {
       width: (sprite.width * SPRITE_PIXEL.width) / pose.artScale,
       height:
         (sprite.height * (flat ? SPRITE_PIXEL.flatHeight : SPRITE_PIXEL.height)) / pose.artScale,
