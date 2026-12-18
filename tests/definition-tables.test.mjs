@@ -9,9 +9,9 @@ const REWARD_THRESHOLDS = [
   245, 92, 107,
 ];
 
-// The original's table said "throw when the draw (0 to 199) reaches this"; the game says it as a chance.
+// The threshold table says "throw when the draw (0 to 199) reaches this"; the game says it as a chance.
 // For every step and every one of the 200 draws the two agree, and each decision asks for one draw.
-test('granny reward chances decide every draw as the original table does', () => {
+test('granny reward chances decide every draw as the threshold table does', () => {
   REWARD_THRESHOLDS.forEach((threshold, step) => {
     const percent = purseThrowChancePercent(step);
 

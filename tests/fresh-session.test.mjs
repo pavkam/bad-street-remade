@@ -46,8 +46,8 @@ test('a newly built game has the session state that the deleted reset left', () 
 
 test('the menu starts with no idle frames and the first streets, and a demo with its own length', () => {
   // These were session cells (and the saved player count, which the menu's own choice replaces). The menu
-  // holds its own now; it is built with the three streets the original offered before it first showed
-  // it, and a demo with the polls the original gave it when it began.
+  // holds its own now; it is built with the first three streets and a demo with its
+  // starting poll count.
   assert.equal(fresh.menuIdlePolls, 0);
   assert.equal(fresh.demoPollsLeft, 0);
   assert.equal(fresh.savedPlayerCount, 0);

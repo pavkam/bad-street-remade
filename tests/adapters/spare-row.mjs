@@ -3,7 +3,7 @@ import { HighScoreTable } from '../../dist/lobby/high-score-table.js';
 const BLANK_ROW = { score: 0, name: '   ' };
 
 /**
- * The table as the original kept it: the ranked rows, then one spare row, where a new score started
+ * The table as the records keep it: the ranked rows, then one spare row, where a new score started
  * before it moved up. The spare row holds nothing until a score ranks, then the row that fell off
  * the table. The recorded runs take at most one score into a new table, so the spare row is the
  * starting table's last row once the table differs from the starting one.

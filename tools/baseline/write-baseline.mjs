@@ -1,12 +1,11 @@
 // Writes the game's baselines. tests/replays/baseline.json: for every tape, the game's own state every 32 frames, with the clock
-// and the speaker requests, and the sound frame by frame, as the game plays it now. The baseline first came
-// from a run that matched the DOS recordings on every tape (commit f1d06093). It is written again only for an
+// and the speaker requests, and the sound frame by frame, as the game plays it now. It is written again only for an
 // approved change of play, in a commit of its own whose diff shows what moved; without --replace it refuses
 // to write over the file.
 // The same holds for the screens' baselines it writes after it: the menu, game over, stage cards and count,
 // two players, name entry, attract demo, session carry-over, actor play and keyboard fixtures in
 // tests/fixtures/, and the camera routes in tests/replays/camera-baseline.json. Their inputs (draws, keys,
-// route lengths) stay; their outputs come from the game. They began as the original's recordings. Then
+// route lengths) stay; their outputs come from the game. Then
 // the pins of tests/pins/, each fixture the whole output of its capture (the list at the end).
 //   node tools/baseline/write-baseline.mjs [--replace]
 import { execFileSync } from 'node:child_process';

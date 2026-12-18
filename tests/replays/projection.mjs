@@ -50,7 +50,7 @@ export function originalPixels(video, bios, destination) {
     return destination;
   }
 
-  assert.equal(bios.mode, 4, 'original CGA gameplay mode');
+  assert.equal(bios.mode, 4, 'gameplay video mode');
   const bright = bios.palette & 16 ? 8 : 0;
   const inks = bios.palette & 1 ? [3, 5, 7] : [2, 4, 6];
   const palette = [colors[bios.background & 15], ...inks.map((ink) => colors[ink + bright])];
@@ -71,7 +71,7 @@ export function originalPixels(video, bios, destination) {
   return destination;
 }
 
-// Original recorder column order (tests/replays/capture-original.mjs). Preserve
+// Recorder column order. Preserve
 // the source record separately for the v1 cross-check. Empty slots own no state.
 export function namedState([
   level,
@@ -114,8 +114,8 @@ export function namedState([
       const [role, health, sceneX, sceneY, direction, heightOffset, image] = actor;
       const kind = actorKinds[role];
 
-      assert.ok(kind, `unknown original actor role ${role}`);
-      assert.ok(direction === 0 || direction === 1, `unknown original facing ${direction}`);
+      assert.ok(kind, `unknown recorded actor role ${role}`);
+      assert.ok(direction === 0 || direction === 1, `unknown recorded facing ${direction}`);
 
       return [
         {

@@ -1,6 +1,6 @@
-// Games of two players played from the menu to the end, on the original (the dos-verification-v1 tag/
-// two-players.mjs) and on the game (tests/replays/two-players.mjs). Both seed the lives and the scores at
-// stage frame 1, kill the player to move at every stage frame, and clear the first street of the turn
+// Games of two players played from the menu to the end on the game
+// (tests/replays/two-players.mjs). It seeds the lives and the scores at
+// stage frame 1, kills the player to move at every stage frame, and clears the first street of the turn
 // of `clears` (a player's number) at the fifth stage frame of that turn, so the record is the cards,
 // the change of player at each lost life, the clear of one player's street while the other is waiting,
 // and the end of the game.

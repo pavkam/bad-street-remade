@@ -10,8 +10,7 @@ import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mj
 
 const expected = JSON.parse(readFileSync(new URL('./fixtures/hud-frames.json', import.meta.url)));
 
-// The pictures, drawn from stand-in artwork, and the ticks they were presented at; recorded with the code
-// that showed the original's panel on the original artwork (0b5dde94).
+// The pictures, drawn from stand-in artwork, and the ticks they were presented at.
 // Enter the first street with normal menu input before exercising each panel on that scene.
 test(`both player panels, stamina and low-time warning on the street`, async () => {
   const ready = Symbol('first gameplay frame');

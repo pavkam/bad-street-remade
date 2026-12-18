@@ -53,7 +53,7 @@ const streets = [
   syntheticStreet,
 ];
 
-test('a street added to the list is found by its id and the original list is unchanged', () => {
+test('a street added to the list is found by its id and the shipped list is unchanged', () => {
   assert.equal(TEN_STREETS.length, 10);
   assert.equal(streets.length, 11);
   assert.equal(streetById(streets, 11), syntheticStreet);

@@ -11,7 +11,7 @@ import { frameRecorder } from './frame-record.mjs';
 // menu idles into the demo, the demo's player dies, and a new game starts from the menu with the keys of
 // the first. Every picture presented from the first stage on is digested together with the cells that
 // matter here: the lives, the turn, the number of players and the stage number each panel shows.
-// It is a record of this game, not of the original: no random draw is needed (every one answers 0),
+// It is a record of this game: no random draw is needed (every one answers 0),
 // and tests/fixtures/session-carryover.json was recorded before the session was restructured (#1038).
 const DEMO_DEATH_FRAME = 5;
 

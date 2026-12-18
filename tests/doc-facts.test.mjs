@@ -22,8 +22,8 @@ const code = tracked
   .map(text)
   .join('\n');
 
-// The tag's own scripts, which the docs run in a disposable clone of the tag, not here.
-const SCRIPTS_OF_THE_TAG = new Set(['build:reference']);
+// Scripts the docs run in a separate checkout, not in this package.
+const SCRIPTS_RUN_ELSEWHERE = new Set(['build:reference']);
 
 test('the npm scripts the docs run exist', () => {
   const scripts = new Set(Object.keys(JSON.parse(text('package.json')).scripts));
@@ -31,7 +31,7 @@ test('the npm scripts the docs run exist', () => {
 
   for (const doc of docs) {
     for (const [, name] of text(doc).matchAll(/npm run ([a-z][a-z0-9:-]*)/g)) {
-      if (!scripts.has(name) && !SCRIPTS_OF_THE_TAG.has(name)) {
+      if (!scripts.has(name) && !SCRIPTS_RUN_ELSEWHERE.has(name)) {
         missing.push(`${doc}: npm run ${name}`);
       }
     }

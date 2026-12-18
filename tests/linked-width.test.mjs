@@ -1,6 +1,6 @@
 // A blow's anchor correction reads the width the partner holds. A broadcast links every actor to
-// its sender, which can leave (a bomb after its blast): the width is then the last it held, as in the
-// original, whose size byte stays in the freed slot. (Over the compare-builds interventions, 30 reads
+// its sender, which can leave (a bomb after its blast): the width is then the last it held, since its
+// size stays in the freed slot. (Over the compare-builds interventions, 30 reads
 // of a freed link threw before this: "The actor holds no size".)
 import assert from 'node:assert/strict';
 import test from 'node:test';

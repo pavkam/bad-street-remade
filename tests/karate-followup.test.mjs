@@ -6,8 +6,6 @@ import { Game } from '../dist/game/game.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { replay } from './replays/controller.mjs';
 
-// DOS 5e2d checks the partner's saved action. The second callback (5e3d) returns
-// carry clear for every action. The interpreter branches on carry at 4ca6.
 // Its baseline (tests/replays/baseline.json) holds the game's state every 32 frames.
 const tape = JSON.parse(readFileSync(new URL('./fixtures/karate-followup.json', import.meta.url)));
 

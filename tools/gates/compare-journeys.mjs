@@ -1086,7 +1086,7 @@ async function loadBuild(root) {
     load('dist/rendering/panorama.js').catch(() => ({})),
     load('tests/adapters/stage-completion.mjs'),
     load('tests/adapters/session-probe.mjs'),
-    // The journeys press the original's menu keys; a build from before 2026-12-16 still has that menu.
+    // The journeys press the old menu keys; a build from before 2026-12-16 still has that menu.
     // The host brings the keyboard since 2026-12-17; before, a game had its own.
     load('dist/keyboard/browser-keyboard.js').catch(() => undefined),
   ]);

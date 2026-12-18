@@ -39,7 +39,7 @@ const KEY_CHARACTERS = {
 
 const NAME_BYTES = 6;
 
-/** The summary of a render, as nameRecorder takes it: the original's bytes as the game holds them. */
+/** The summary of a render, as nameRecorder takes it: the recorded bytes as the game holds them. */
 function summaryOf({ session }, entry) {
   return [
     session.active.lives,
@@ -52,7 +52,7 @@ function summaryOf({ session }, entry) {
   ];
 }
 
-/** The table as the original keeps it: per row the score, high byte first, and the name tiles. */
+/** The table as the records keep it: per row the score, high byte first, and the name tiles. */
 function tableOf({ highScores }) {
   return rowsWithSpare(highScores).flatMap((entry) => {
     const score = entryScoreOf(entry);
@@ -62,9 +62,8 @@ function tableOf({ highScores }) {
 }
 
 /**
- * Plays one case of name-cases.mjs on the game, as name-entry.mjs of the dos-verification-v1 tag
- * plays it on the original: every presented picture from the seed on is recorded (the same record
- * the original's gives). Returns that record.
+ * Plays one case of name-cases.mjs on the game: every presented picture from the seed on is recorded.
+ * Returns that record.
  */
 export async function replayNameEntry(spec, random) {
   let drawn = 0;
@@ -82,7 +81,7 @@ export async function replayNameEntry(spec, random) {
     {
       randomInteger(limit) {
         const [bound, value] =
-          random[drawn++] ?? assert.fail('more random draws than the original made');
+          random[drawn++] ?? assert.fail('more random draws than the tape holds');
 
         assert.equal(limit, bound, `random draw ${drawn}`);
 
@@ -99,7 +98,7 @@ export async function replayNameEntry(spec, random) {
         if (frame >= FIRST_SEED_FRAME) {
           const { highScoreScreen } = game;
 
-          // The original's cells keep the last entry's end: the game's entry object does too.
+          // The recorded cells keep the last entry's end: the game's entry object does too.
           lastEntry = highScoreScreen.nameEntry ?? lastEntry;
 
           recorder.render(picture.pixels, summaryOf(game, lastEntry));

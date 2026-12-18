@@ -4,9 +4,9 @@ import { Unit } from '../dist/units/unit.js';
 import { UnitDirection } from '../dist/units/facing.js';
 import { isLeftOf } from '../dist/streets/landmarks.js';
 
-// The original has two rules for which of two actors is on the left: the facing counts from the split
-// of the off-screen stretch (routine 4a3f to 4a64, isLeftOf) and the side of a blow is a plain
-// comparison (502f). They differ when one actor stands in that stretch and the other does not, so they
+// The game has two rules for which of two actors is on the left: the facing counts from the split
+// of the off-screen stretch (isLeftOf) and the side of a blow is a plain
+// comparison. They differ when one actor stands in that stretch and the other does not, so they
 // are not one rule to unify.
 const STRETCH = 450;
 const STREET = 5;

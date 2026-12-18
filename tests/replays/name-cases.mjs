@@ -1,8 +1,8 @@
-// Games that end with a score that asks for a name. Each case is played on the original (recorded by
-// the dos-verification-v1 tag) and on the game (tests/replays/name-entry.mjs): the
+// Games that end with a score that asks for a name. Each case is played on the game
+// (tests/replays/name-entry.mjs): the
 // same menu key, the same seed at stage frame 5 (the last life, a score, the player's death), and
-// the same key at each poll of the name entry. A seed is what the tag's own scene 'high-score-name'
-// seeds (tools/verify_scenes.py there), so the original itself plays the whole way from the last
+// the same key at each poll of the name entry. A seed is the 'high-score-name'
+// scene's, so the game plays the whole way from the last
 // life to the typed name and back to the menu.
 
 /** [scan code, ASCII] of the keys a case types. */

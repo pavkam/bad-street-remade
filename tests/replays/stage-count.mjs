@@ -13,7 +13,7 @@ import {
 const FIRST_SEED_FRAME = 5;
 const SECOND_STREET_DIGIT = 50;
 
-/** The score's three packed bytes, low first, as the original keeps them. */
+/** The score's three packed bytes, low first, as the records keep them. */
 function scoreBytes(player) {
   const packed = scoreOf(player);
 
@@ -46,7 +46,7 @@ function countCase(spec) {
     summary: ({ session }) => [
       session.active.lives,
       session.activePlayerOrdinal,
-      // At the game over the original uses the score cells as scratch while a score is put into the table.
+      // At the game over the score cells are not compared while a score is put into the table.
       session.active.lives === 0 ? '-' : scoreBytes(session.active),
       timeDigits(session),
       displayedDigitsOf(session.active)[1],
@@ -56,7 +56,7 @@ function countCase(spec) {
   };
 }
 
-/** Plays a case on the game with the original's random draws; returns its record. */
+/** Plays a case on the game with the tape's random draws; returns its record. */
 export function replayStageCount(spec, random) {
   return replayFrames(countCase(spec), random);
 }

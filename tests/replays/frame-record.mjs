@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 
-// What both sides of a frame comparison keep of a run, built the same way on the original
-// (the dos-verification-v1 tag) and on the game (tests/replays/frame-replay.mjs):
+// What both sides of a frame comparison keep of a run, built by the game
+// (tests/replays/frame-replay.mjs):
 // per render the picture (visible RGBA bytes) and a summary (the cells a case watches), in digests of 32
 // renders. With `runs`, also the renders as runs of equal ones: [picture digest, summary, how many
 // renders in a row were equal], which stays small and shows where two sides part.

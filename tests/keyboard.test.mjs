@@ -6,7 +6,7 @@ import { playKeyboard } from './replays/keyboard.mjs';
 
 // The baseline (written by tools/baseline/write-baseline.mjs) holds, for each poll step of keyboardSteps(), the
 // key delivered, the controls byte (active low), the sound and music switches, the speaker silences and the
-// keys left in the buffer; or the exit of Ctrl-X. It was first the original's answers at its title menu.
+// keys left in the buffer; or the exit of Ctrl-X.
 const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/keyboard.json', import.meta.url), 'utf8'),
 );

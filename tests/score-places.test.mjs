@@ -6,18 +6,18 @@ import { OnePlayerSession } from '../dist/session/one-player-session.js';
 import { Player } from '../dist/session/player.js';
 import { addPacked, packedFromPoints, timeBonusPacked } from './adapters/bcd-score.mjs';
 
-// The score is a plain number. The original added it as three packed decimal bytes with a decimal
+// The score is a plain number. The packed-decimal form adds it as three packed decimal bytes with a decimal
 // adjust; that arithmetic is kept in tests/adapters/bcd-score.mjs and these tests prove that the
 // plain number gives the same results, for every score and every award, except in the one corner
 // that the lead and Alex approved to change (task #734, 2026-12-16; departures, below).
 
-// The corner (task #734, approved 2026-12-16): the original handed player two's tens addition the tile
+// The corner (task #734, approved 2026-12-16): the packed-decimal form hands player two's tens addition the tile
 // index of the cell left of the lives bar (109), adding 7,300 points; the game adds 5,000 for both players.
-/** Player, lives and score before, seconds left, the original's final score, the game's. */
+/** Player, lives and score before, seconds left, the packed-decimal final score, the game's. */
 export const departures = [
-  { player: 2, lives: 2, score: 49_999, seconds: 1, dos: 57_304, now: 55_004, finalLives: 5 },
-  { player: 2, lives: 4, score: 99_999, seconds: 1, dos: 107_304, now: 105_004, finalLives: 5 },
-  { player: 2, lives: 0, score: 100_000, seconds: 0, dos: 114_600, now: 110_000, finalLives: 4 },
+  { player: 2, lives: 2, score: 49_999, seconds: 1, bcd: 57_304, now: 55_004, finalLives: 5 },
+  { player: 2, lives: 4, score: 99_999, seconds: 1, bcd: 107_304, now: 105_004, finalLives: 5 },
+  { player: 2, lives: 0, score: 100_000, seconds: 0, bcd: 114_600, now: 110_000, finalLives: 4 },
 ];
 
 const SCORES = 1_000_000;
@@ -33,7 +33,7 @@ function addPoints(points, award) {
 
 const AWARDS = [0, 1, 5, 9, 10, 50, 99, 100, 300, 500, 999, 1000, 2500, 5000, 9999];
 
-test("every score plus every award is the packed original's sum", () => {
+test('every score plus every award is the packed-decimal sum', () => {
   for (let points = 0; points < SCORES; points++) {
     const packed = packedFromPoints(points);
 
@@ -50,7 +50,7 @@ test("every score plus every award is the packed original's sum", () => {
   }
 });
 
-test('every award below 10,000 adds as the original for scores spread over the whole range', () => {
+test('every award below 10,000 adds as the packed-decimal form for scores spread over the whole range', () => {
   for (let award = 0; award < 10_000; award++) {
     for (let points = award % 7; points < SCORES; points += 997) {
       assert.equal(
@@ -97,7 +97,7 @@ function timeBonusOf({ player, score, lives, seconds }) {
 
 const SECONDS = [0, 1, 7, 9, 10, 45, 99, 100, 123, 300, 999];
 
-test("the time bonus is the original's for every score (every player, lives and seconds in turn)", () => {
+test('the time bonus is the packed-decimal one for every score (every player, lives and seconds in turn)', () => {
   let corners = 0;
 
   for (let points = 0; points < SCORES; points++) {
@@ -105,19 +105,19 @@ test("the time bonus is the original's for every score (every player, lives and 
       const lives = (points + player) % 6;
       const seconds = SECONDS[(points + 3 * player) % SECONDS.length];
       const input = { player, score: points, lives, seconds };
-      const original = timeBonusPacked({ ...input, score: packedFromPoints(points) });
+      const bcdResult = timeBonusPacked({ ...input, score: packedFromPoints(points) });
       const game = timeBonusOf(input);
 
-      if (original.corner) {
-        // Player two's corner: the game gives what the original gives player one.
+      if (bcdResult.corner) {
+        // Player two's corner: the game gives what the packed-decimal form gives player one.
         const same = timeBonusPacked({ ...input, player: 1, score: packedFromPoints(points) });
 
         corners++;
         assert.equal(game.lives, same.lives, `corner lives ${JSON.stringify(input)}`);
         assert.equal(packedFromPoints(game.points), same.packed, `corner ${JSON.stringify(input)}`);
       } else {
-        assert.equal(game.lives, original.lives, JSON.stringify(input));
-        assert.equal(packedFromPoints(game.points), original.packed, JSON.stringify(input));
+        assert.equal(game.lives, bcdResult.lives, JSON.stringify(input));
+        assert.equal(packedFromPoints(game.points), bcdResult.packed, JSON.stringify(input));
       }
     }
   }
@@ -125,7 +125,7 @@ test("the time bonus is the original's for every score (every player, lives and 
   assert.ok(corners > 0, 'the corner is reached');
 });
 
-test("the time bonus is the original's for every score near the extra-life bands, whatever the lives and seconds", () => {
+test('the time bonus is the packed-decimal one for every score near the extra-life bands, whatever the lives and seconds', () => {
   const bands = [
     [49_000, 50_100],
     [59_000, 60_100],
@@ -139,10 +139,10 @@ test("the time bonus is the original's for every score near the extra-life bands
         for (let lives = 0; lives <= 5; lives++) {
           for (const seconds of SECONDS) {
             const input = { player, score: points, lives, seconds };
-            const original = timeBonusPacked({ ...input, score: packedFromPoints(points) });
-            const expected = original.corner
+            const bcdResult = timeBonusPacked({ ...input, score: packedFromPoints(points) });
+            const expected = bcdResult.corner
               ? timeBonusPacked({ ...input, player: 1, score: packedFromPoints(points) })
-              : original;
+              : bcdResult;
             const game = timeBonusOf(input);
 
             assert.equal(packedFromPoints(game.points), expected.packed, JSON.stringify(input));
@@ -154,15 +154,15 @@ test("the time bonus is the original's for every score near the extra-life bands
   }
 });
 
-test("the approved departures are the original's values for player two and what player one gets", () => {
-  for (const { player, lives, score, seconds, dos, now, finalLives } of departures) {
+test('the approved departures are the packed-decimal values for player two and what player one gets', () => {
+  for (const { player, lives, score, seconds, bcd, now, finalLives } of departures) {
     const input = { player, score, lives, seconds };
-    const original = timeBonusPacked({ ...input, score: packedFromPoints(score) });
+    const bcdResult = timeBonusPacked({ ...input, score: packedFromPoints(score) });
     const playerOne = timeBonusPacked({ ...input, player: 1, score: packedFromPoints(score) });
 
-    assert.ok(original.corner);
-    assert.equal(original.packed, packedFromPoints(dos), 'the original');
-    assert.equal(playerOne.packed, packedFromPoints(now), 'player one in the original');
+    assert.ok(bcdResult.corner);
+    assert.equal(bcdResult.packed, packedFromPoints(bcd), 'the packed-decimal sum');
+    assert.equal(playerOne.packed, packedFromPoints(now), 'player one in packed decimal');
     assert.deepEqual(timeBonusOf(input), { points: now, lives: finalLives });
   }
 });

@@ -1,8 +1,7 @@
-// The keyboard at the title menu, played on the original's own key poll and on the game's (the tag's
-// tests/keyboard-original.test.mjs, with the original's answers recorded in tests/fixtures/keyboard.json by
-// the dos-verification-v1 tag). A step is ['press', key, character?], ['release', key] or ['poll'].
+// The keyboard at the title menu, played on the game's key poll (answers in tests/fixtures/keyboard.json).
+// A step is ['press', key, character?], ['release', key] or ['poll'].
 
-/** The scan codes of the keys the browser game accepts (the original's keyboard). */
+/** The scan codes of the keys the browser game accepts (a PC keyboard's). */
 export const scanCodes = {
   ArrowUp: 0x48,
   ArrowDown: 0x50,
@@ -72,7 +71,7 @@ export const scanCodes = {
   CapsLock: 0x3a,
 };
 
-/** Every key alone, with a menu digit, and released before the poll; then the interplays of the tag's test. */
+/** Every key alone, with a menu digit, and released before the poll; then the interplays of keys. */
 export function keyboardSteps() {
   const steps = [['poll']];
 

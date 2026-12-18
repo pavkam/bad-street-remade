@@ -1,4 +1,4 @@
-// The keys a frame case presses by name, as the original takes them ([scan code, ASCII]) and as the game
+// The keys a frame case presses by name, as the records take them ([scan code, ASCII]) and as the game
 // takes them ([physical key, character]).
 const named = {
   Enter: { scan: 0x1c, ascii: 13, code: 'Enter', character: '\r' },
@@ -43,7 +43,7 @@ function keyNamed(name) {
   throw new Error(`No key named ${name}`);
 }
 
-/** The original's [scan code, ASCII] of a named key. */
+/** The [scan code, ASCII] of a named key. */
 export function originalKey(name) {
   const { scan, ascii } = keyNamed(name);
 

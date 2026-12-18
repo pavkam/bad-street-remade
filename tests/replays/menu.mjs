@@ -27,7 +27,7 @@ function menuCase(spec) {
   };
 }
 
-/** Plays a case on the game with the original's random draws; returns its record. */
+/** Plays a case on the game with the tape's random draws; returns its record. */
 export function replayMenu(spec, random) {
   return replayFrames(menuCase(spec), random);
 }

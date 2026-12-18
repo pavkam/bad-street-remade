@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodeIndexedPng } from '../../../tools/build/indexed-png.mjs';
-import { LEGACY_SPRITE_INKS } from '../../adapters/legacy-sprites.mjs';
+import { SPRITE_INKS } from '../../adapters/sprite-palette.mjs';
 import { PALETTE } from '../../adapters/palette-numbers.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -21,7 +21,7 @@ const palette = [...PALETTE, 0x000000];
 function bitmap(rows) {
   const width = rows[0].length;
   const pixels = Uint8Array.from(rows.join(''), (c) =>
-    c === '.' || c === '0' ? TRANSPARENT_INDEX : LEGACY_SPRITE_INKS[Number.parseInt(c, 16)],
+    c === '.' || c === '0' ? TRANSPARENT_INDEX : SPRITE_INKS[Number.parseInt(c, 16)],
   );
 
   return encodeIndexedPng({

@@ -10,7 +10,7 @@ const ALL_BUTTONS = 31;
 const NAMED_KEY = 0x80;
 const ON = 255;
 
-/** The value the original's poll leaves in its register: a character's code, or a named key's scan code with the high bit. */
+/** The value a menu poll answers: a character's code, or a named key's scan code with the high bit. */
 function menuValueOf(key) {
   if (key === undefined) {
     return 0;
@@ -21,12 +21,12 @@ function menuValueOf(key) {
 
 const MODIFIERS = /^(Control|Shift|Alt)|^CapsLock$/;
 const NUMBER_PAD_BUTTONS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Numpad5']);
-const DOS_KEY_BUFFER = 15;
+const KEY_BUFFER_SIZE = 15;
 /** The keys that always bring a character: a browser names none of them by its place alone. */
 const TYPING_KEYS = /^(?!Arrow|Numpad|F\d|Escape|Tab)/;
 
 /**
- * Whether a page can produce this press. The original's keyboard had four things a browser has not: the
+ * Whether a page can produce this press. A PC keyboard has four things a browser has not: the
  * number pad typed a digit with its arrows (and the game ignored it there), a modifier arrived as a key,
  * a key that types could come without its character, and presses past the fifteenth were lost. Ctrl-X is
  * the page's own (tests/browser-game.test.mjs).
@@ -37,12 +37,12 @@ function canHappen(key, character, pressesSincePoll) {
     character === '\x18' ||
     (character === undefined && TYPING_KEYS.test(key)) ||
     (NUMBER_PAD_BUTTONS.has(key) && character !== undefined && character !== '5') ||
-    pressesSincePoll >= DOS_KEY_BUFFER
+    pressesSincePoll >= KEY_BUFFER_SIZE
   );
 }
 
 /**
- * The answers of the game's keyboard to the steps, in the original's format; undefined for a poll after a
+ * The answers of the game's keyboard to the steps, in the fixture's format; undefined for a poll after a
  * press that a page cannot produce (it is left out).
  */
 export function playKeyboard() {

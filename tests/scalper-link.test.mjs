@@ -10,7 +10,7 @@ import { UnitKind } from '../dist/units/kinds.js';
 import { Facing } from '../dist/units/facing.js';
 
 // The scalper counts its encounters with the player in the same byte every actor uses for the slot
-// it is linked to (the original has one field). Any link written into a scalper therefore also
+// it is linked to (one field holds it). Any link written into a scalper therefore also
 // changes its count: a link to a slot above 0 reads as "has had an encounter", a link to slot 0
 // clears it. These scenarios drive each writer of
 // the link (a blast broadcast, a jump broadcast, a strike, a spawn, a fresh initialization) and the

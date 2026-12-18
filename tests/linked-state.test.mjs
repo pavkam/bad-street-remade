@@ -9,8 +9,7 @@ import {
 import { Game } from '../dist/game/game.js';
 import { UnitKind } from '../dist/units/kinds.js';
 
-// What a linked entity's state says to the actor that owns it, recorded from the byte compares the
-// original used: "< 254" for recovery-ready, "<= 0 or 1" for recovery-idle and the sign bit for an
+// What a linked entity's state says to the actor that owns it, expressed as the byte compares: "< 254" for recovery-ready, "<= 0 or 1" for recovery-idle and the sign bit for an
 // attack in progress. The writers store only these four states (released, idle, active, selected).
 const STATES = ['released', 'idle', 'active', 'selected'];
 
@@ -56,7 +55,7 @@ test('an attack is in progress from the moment it begins until it lets go', () =
 });
 
 // A hold's reaction fires in the update that sees the attacker move on, so nothing is remembered between
-// updates (the original's tests set the response only in states their own answer accepts).
+// updates (the response is set only in states whose own answer accepts it).
 test('every state that has moved on also ends the hold', () => {
   assert.ok(STATES.filter(hasLinkedAttackerMovedOn).every(canRecoverFromLinkedAttack));
   assert.ok(STATES.filter(isLinkedAttackerIdle).every(isLinkedAttackOver));

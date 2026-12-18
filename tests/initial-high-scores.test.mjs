@@ -16,7 +16,7 @@ const EXPECTED = [
   ['WIL', 1730],
 ];
 
-test('a new game starts with the original high-score table, best first', () => {
+test('a new game starts with the shipped high-score table, best first', () => {
   const { rows } = new Game().highScores;
 
   assert.deepEqual(

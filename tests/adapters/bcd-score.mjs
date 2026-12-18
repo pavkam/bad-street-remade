@@ -1,10 +1,10 @@
-// The original's packed-decimal score arithmetic, kept for tests only. The browser build holds a
+// Packed-decimal score arithmetic, kept for tests only. The browser build holds a
 // score as a plain number (src/session/player.ts); this is the byte-wise form it
 // replaced, so tests can prove that the plain rule gives the same results.
 const BYTE_MASK = 0xff;
 const NIBBLE_MASK = 0x0f;
 
-/** One decimal-adjusted byte addition, as the original's low, middle and high additions do it. */
+/** One decimal-adjusted byte addition, as the low, middle and high additions do it. */
 export function addDecimalByte(inputLeft, inputRight, incoming) {
   const left = inputLeft & BYTE_MASK;
   const right = inputRight & BYTE_MASK;
@@ -16,7 +16,7 @@ export function addDecimalByte(inputLeft, inputRight, incoming) {
   return { digit: adjusted & BYTE_MASK, carry };
 }
 
-/** The packed score after adding the two low bytes of an addend (the original's three-byte add). */
+/** The packed score after adding the two low bytes of an addend (the three-byte add). */
 export function addPacked(score, { low, middle }) {
   const lowResult = addDecimalByte(low, score, false);
   const middleResult = addDecimalByte(middle, score >>> 8, lowResult.carry);
@@ -40,7 +40,7 @@ export function packedFromPlaces(places) {
   return places.reduce((packed, place) => packed * 16 + place, 0);
 }
 
-/** The score and lives bar cell of the original's lives redraw: the tile left of the new bar. */
+/** The score and lives bar cell of the lives redraw: the tile left of the new bar. */
 const BAR_CELL = { 1: 0x50, 2: 109 };
 const MAX_LIVES = 5;
 const ROUNDS = 10;
@@ -53,7 +53,7 @@ function inExtraLifeBand(packed) {
 }
 
 /**
- * The original's time bonus on packed scores, byte by byte: ten rounds of ones, tens and hundreds
+ * The time bonus on packed scores, byte by byte: ten rounds of ones, tens and hundreds
  * additions; an extra life redraws the lives bar, which restarts the rounds at the lives drawn and
  * hands the tile left of the bar to the next tens addition. Player 0 has no bar. `corner` tells
  * whether a redraw during a ones addition fed that cell to a tens addition (the approved departure).

@@ -47,7 +47,7 @@ export function setStageNumber(player, number) {
   player.stageNumber = number;
 }
 
-// The original started a game on the street before the first one played and advanced at the first
+// A recorded game starts on the street before the first one played and advanced at the first
 // stage entry, so the recordings hold one less than the game does for a player who has not started.
 export function stageNumberOf(player) {
   return player.stageNumber;
@@ -65,10 +65,10 @@ export function recordedStreetOf(player) {
     : player.streetId;
 }
 
-// Recorded entry states hold the displayed ASCII digits, as the original kept them.
+// Recorded entry states hold the displayed ASCII digits.
 // Recorded entry states and fixtures name the street `variant` (and `level`); the player calls it streetId.
 // Every name in an entry is either translated here or a field of the player: any other name throws, so
-// a field renamed in the game can never be dropped silently (the tag hands over `completionCountdown`,
+// a field renamed in the game can never be dropped silently (the tapes hand over `completionCountdown`,
 // `variant`, `difficulty`, `stageTens`, `stageOnes` and `progress`).
 export function assignPlayerState(
   player,
@@ -84,15 +84,15 @@ export function assignPlayerState(
 
   Object.assign(player, rest);
 
-  // An entry that names a street and no completion names the street before the one to play, as the
-  // original started a game: that street is won and left, and the stage entry goes on from it.
+  // An entry that names a street and no completion names the street before the one to play, as a
+  // recorded game starts: that street is won and left, and the stage entry goes on from it.
   if (variant !== undefined && completionCountdown === undefined) {
     if (player.stage === 'not-started') {
       player.stage = 'cleared';
     }
   }
 
-  // The original kept the stage's completion as one byte (250 while the street is played). An entry
+  // The tapes keep the stage's completion as one byte (250 while the street is played). An entry
   // is read before a stage starts, where 0 is a street that is won and left.
   if (completionCountdown !== undefined) {
     Object.assign(
@@ -101,7 +101,7 @@ export function assignPlayerState(
     );
   }
 
-  // The original calls the restart point of the street its difficulty.
+  // The tapes call the restart point of the street its difficulty.
   if (difficulty !== undefined) {
     player.checkpoint = difficulty;
   }
@@ -119,7 +119,7 @@ export function assignPlayerState(
   }
 }
 
-// The opponent panel tracks one actor slot, or none (reported as 255 here). The original kept a flag
+// The opponent panel tracks one actor slot, or none (reported as 255 here). The recordings keep a flag
 // for the blank panel; the game derives it from the previous slot, so only the pairs a game reaches
 // (blank exactly while the previous slot is none) can be set.
 export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
@@ -313,11 +313,11 @@ export function menuDeviceMarkerOf(menu) {
 // The player records used to hold the stage "progress" as a byte: 0 before any stage was passed,
 // else the ASCII digit after the passed stage's ones digit (49 + digit), one in each record.
 // The game keeps whether a player earns the time bonus (Player.earnsTimeBonus); this adapter plays the
-// original's two records, following its three writers: a stage passed (the ones digit of the stage
+// two recorded records, following its three writers: a stage passed (the ones digit of the stage
 // number just completed, in the active record), a hand-over (the incoming record's value is copied to
 // both) and a test setting it. A new session starts with neither. After each writer the active player's value is the
 // active record's, so a pin that sets an unreachable pair (the incoming record passed) still sees the
-// original's results; for the states a game can reach, tests/passed-stage.test.mjs shows the two agree.
+// two-record results; for the states a game can reach, tests/passed-stage.test.mjs shows the two agree.
 const passedDigits = new WeakMap();
 const passedRecords = new WeakMap();
 const { moveOnTo } = BaseSession.prototype;
@@ -351,7 +351,7 @@ TwoPlayerSession.prototype.passTurn = function passTurnAndCopyDigit() {
   return switched;
 };
 
-// The original had one set of player records and one clock for as long as it ran. Its demo started with the
+// The recordings have one set of player records and one clock for a whole run. Their demo started with the
 // lives, the turn and the clock the last game left, and the menu showed them with the number of players it
 // offered. The game gives every playthrough a session of its own (approved by Alex, 2026-12-17), and the
 // pictures are the same; the recordings hold those values, so this adapter remembers them.
@@ -380,7 +380,7 @@ TitleMenu.prototype.run = async function runAndMarkOpen() {
   }
 };
 
-/** The session's values as the original held them: its demo and its menu keep what the last game left. */
+/** The session's values as the recordings hold them: its demo and its menu keep what the last game left. */
 export function recordedSessionOf({ session, lobby: { menu } }) {
   const inMenu = openMenus.has(menu);
   const { lives, alternateLives, ordinal, seconds } = left.get(session) ?? {
@@ -416,8 +416,8 @@ export function setProgress(player, progress) {
   player.earnsTimeBonus = progress !== 0;
 }
 
-// The original kept a positive mask and a byte of the last eight fire samples for each player
-// (g_0000_7571/7572 and g_0000_756f/7570, shifted right once per poll). Both copies always held the
+// The recordings keep a positive mask and a byte of the last eight fire samples for each player
+// (shifted right once per poll). Both copies always held the
 // same values, so the game keeps one set of buttons and no history; this adapter makes the polls and
 // keeps the mask and the byte itself, for the pins that record them, and shows the one set as two players.
 const polls = new WeakMap();
@@ -425,14 +425,14 @@ const lastPollOf = (game) => polls.get(game) ?? { controls: 0, fire: 0 };
 
 export const fireByteOf = (game) => lastPollOf(game).fire;
 
-/** The two players' controls as the original stored them: the same mask and fire byte twice. */
+/** The two players' controls as the recordings store them: the same mask and fire byte twice. */
 export function playerControlsOf(game) {
   const { controls, fire } = lastPollOf(game);
 
   return [0, 1].map(() => ({ controls, fire }));
 }
 
-/** One poll that finds the buttons of `source`, a control source in the original's stored form. */
+/** One poll that finds the buttons of `source`, a control source in the recorded stored form. */
 function pollFrom(game, source) {
   holdButtons(game, maskOf(source.readHeldButtons('keyboard')));
   polls.set(game, {
@@ -460,8 +460,8 @@ export function pollControls(game, source) {
   return { mask, firePressed: (mask & 16) !== 0, previousFireBit };
 }
 
-// A control source that speaks the old stored form: each read returns the raw active-low byte the
-// original's port gave (a clear bit is a pressed button). The game now sees the pressed mask; the
+// A control source that speaks the old stored form: each read returns the raw active-low byte a
+// control port gives (a clear bit is a pressed button). The game now sees the pressed mask; the
 // adapter keeps the last raw byte, which the fixtures recorded as `activeLowControls`.
 export function activeLowSource(readRaw) {
   let last = 0;
@@ -476,7 +476,7 @@ export function activeLowSource(readRaw) {
   };
 }
 
-// The conflict table the original kept: 255 where opposite directions are held together, else 0.
+// The direction conflict table: 255 where opposite directions are held together, else 0.
 export function directionConflictOf(controls) {
   const value = opposing(buttonsOf(controls & 15)) ? 255 : 0;
 

@@ -45,16 +45,16 @@ function glyphRow(glyphs, glyph, row) {
   return mask;
 }
 
-test('glyph and interface artwork matches the original character rows', () => {
+test('glyph and interface artwork matches the expected character rows', () => {
   const artwork = loadRuntimeArtwork();
 
   assert.equal(existsSync('assets/graphics/city'), false);
   assert.equal(existsSync('assets/graphics/glyphs'), false);
   assert.equal(existsSync('assets/graphics/interface'), false);
   assert.equal(artwork.glyphs.length, FONT_GLYPH_COUNT);
-  // Tiles 11 to 14 were the original's stamina and lives bar pieces, drawn into the font by rule. The
+  // Tiles 11 to 14 were the stamina and lives bar pieces, drawn into the font by rule. The
   // font has no glyph there any more (the panel draws its bars from its own pictures), so their
-  // original rows stand in for them here and the hash still covers the original's whole set.
+  // former rows stand in for them here and the hash still covers the whole set.
   const DOTTED = 0b10101010;
   const FILLED = 0b10111111;
   const EDGE = 0b10000000;

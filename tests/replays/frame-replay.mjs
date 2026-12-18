@@ -5,19 +5,19 @@ import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { pendingKeys } from '../adapters/engine-views.mjs';
 import { gameKey } from './frame-keys.mjs';
 import { replayClock } from './clock.mjs';
-// Gives the session the original's names for its cells, which the cases' summaries read.
+// Gives the session the recorded names for its cells, which the cases' summaries read.
 import '../adapters/session-probe.mjs';
 
-// Plays one case on the game as the dos-verification-v1 tag plays it on the original:
+// Plays one case on the game:
 // the same menu keys, the same keys at each poll of the high-score name entry, the same seeds at the same
-// stage frames, the original's random draws, and every presented picture from the case's first frame on.
-// A case holds (see the original's side for the shared fields):
+// stage frames, the tape's random draws, and every presented picture from the case's first frame on.
+// A case holds:
 //   menuKeys   [[code, character]] pressed at the first menu requests; the next request ends the run
 //   pollKeys   { boundary, keys }: at each GameBoundary 'boundary', the next entry of 'keys'
 //              ([code, character] or null) is pressed and released
 //   onFrame    (components, frame): called after each stage frame
 //   summary    (components, game): the cells of a presented picture, an array
-//   skipPresent (components, presents): true for a present that the original has no render for
+//   skipPresent (components, presents): true for a present that the baseline has no render for
 //   recorder   () => a recorder
 //   result     (recorder, { polls, components })
 export const FIRST_SEED_FRAME = 5;
@@ -40,7 +40,7 @@ export async function replayFrames(kase, random) {
     {
       randomInteger(limit) {
         const [bound, value] =
-          random[drawn++] ?? assert.fail('more random draws than the original made');
+          random[drawn++] ?? assert.fail('more random draws than the tape holds');
 
         assert.equal(limit, bound, `random draw ${drawn}`);
 
@@ -88,7 +88,7 @@ export async function replayFrames(kase, random) {
         const { keyboard } = current;
         const components = current;
 
-        // The title and the splash are presented before the menu; the original's renders start at the menu.
+        // The title and the splash are presented before the menu; the recorded renders start at the menu.
         if (name === 'stage.setup' || (name === 'menu.enter' && kase.observeBeforeStage)) {
           staged = true;
         }
@@ -105,7 +105,7 @@ export async function replayFrames(kase, random) {
           }
         }
 
-        // As the original's recorder does: a key already waiting in the buffer is read first.
+        // As the recorder does: a key already waiting in the buffer is read first.
         if (kase.pollKeys && name === kase.pollKeys.boundary && pendingKeys(keyboard) === 0) {
           const key = kase.pollKeys.keys[polls++];
 

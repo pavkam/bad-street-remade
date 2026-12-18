@@ -3,12 +3,12 @@ import test from 'node:test';
 import { selectJumpArc } from '../dist/units/player/actions/jump.js';
 import { GameParameters } from '../dist/parameters.js';
 
-// The arc a jump takes for every momentum the player can hold when he jumps, against the original's
+// The arc a jump takes for every momentum the player can hold when he jumps, against the
 // rule written out: add 65, saturate at 255, then below 195 the low tucked arc, below 255 the high
 // raised one, else the low raised one. Pins the cap to 255: 250, 254, 256 and 260 each change some arc.
 const arcs = { lowTuck: 'lowTuck', highRaised: 'highRaised', lowRaised: 'lowRaised' };
 
-test('every starting jump momentum picks the original arc and saturates at 255', () => {
+test('every starting jump momentum picks its arc and saturates at 255', () => {
   assert.equal(GameParameters.jump.momentumCap, 255);
 
   for (let momentum = 0; momentum < 256; momentum++) {

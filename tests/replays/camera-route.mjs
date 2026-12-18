@@ -4,7 +4,7 @@ import { digest } from './projection.mjs';
 // These are the reachable opening/saved entries, not every padded table index.
 export const checkpointCounts = [2, 2, 3, 3, 3, 2, 2, 3, 3, 3];
 
-// The original player scroll-request routine retains the previous request across these crossings.
+// The player scroll request retains the previous request across these crossings.
 export const scrollPlayerPositions = [
   189, 190, 190, 204, 205, 205, 203, 202, 188, 187, 256, 189, 187,
 ];

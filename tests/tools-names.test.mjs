@@ -5,16 +5,14 @@ import { dirname, join, relative, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-// The tools and the replay scripts that only a reference run starts (verify:archive, verify:reference,
-// route search) are not run by npm test, and they name files by text. Twice a rename left such a name
-// behind and only the reference run saw it. This test reads them, it does not run them (importing a
+// The tools and the replay scripts that npm test does not start name files by text, so a rename can leave such a name behind unnoticed. This test reads them, it does not run them (importing a
 // tool runs it): every script parses, every relative import resolves, and every path written as a
-// literal exists in this tree or is one of the paths that live in the evidence tag only.
+// literal exists in this tree or is listed in ARCHIVE_ONLY.
 //
 // What it cannot see: a name put together from parts or a field read by text.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** Paths of the evidence tag (dos-verification-v1), which the scripts read through the prepared archive. */
+/** Paths outside this tree that the scripts read through the prepared archive. */
 const ARCHIVE_ONLY = new Set([]);
 
 function scriptsUnder(directory) {
@@ -76,7 +74,7 @@ test('every relative import of the scripts resolves', () => {
   }
 });
 
-test('every path a script writes as a literal exists, or is one the evidence tag holds', () => {
+test('every path a script writes as a literal exists, or is one the archive holds', () => {
   const used = new Set();
 
   for (const script of scripts) {

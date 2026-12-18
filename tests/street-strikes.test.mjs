@@ -14,7 +14,7 @@ const PAIRS = [
   { up: actions.JumpKick, forward: actions.RaisedStrike, upForward: actions.JumpKick },
 ];
 
-test('each original street names the attacks the player had on it', () => {
+test('each shipped street names the attacks the player had on it', () => {
   const streets = [...TEN_STREETS].sort((a, b) => a.id - b.id);
 
   assert.deepEqual(

@@ -63,7 +63,7 @@ for (const definition of TEN_STREETS.filter((d) => !selected || d.id === selecte
   }
 }
 
-test('native stage progression preserves the original variant order and rejects invalid checkpoints', () => {
+test('native stage progression preserves the shipped variant order and rejects invalid checkpoints', () => {
   const order = [1];
   const game = new Game();
 
