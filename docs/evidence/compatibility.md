@@ -45,10 +45,8 @@ of what it touches stays pinned.
   2235a630, before the change). Provenance: the executable's time-bonus loop; the lives redraw and its cell.
 - **No joystick in the menu** (task #1397, approved by Alex on 2026-12-16). The original's third option
   switched between KEYBOARD and JOYSTICK, and START was the fourth. The game reads the keyboard only, so the
-  option is gone and START is 3. The recordings press the original's keys: `withRecordedMenu`
-  (`tests/adapters/recorded/recorded-menu.mjs`) gives a replay the original's two lines and keys, and
-  everything else of the menu is compared as before. The game's own options are in `tests/live-text.test.mjs`,
-  and `tests/browser-e2e/game.spec.mjs` uses them on the page.
+  option is gone and START is 3. Every replay starts with 3. The game's own options are in
+  `tests/live-text.test.mjs`, and `tests/browser-e2e/game.spec.mjs` uses them on the page.
 - **Every playthrough starts fresh** (Alex, 2026-12-17). The original had one set of player records and one
   stage clock for as long as it ran, so its demo began with the lives, the turn and the clock the last game
   left, and its menu kept them. A game and a demo now each have a session of their own (`src/session/`),
