@@ -17,12 +17,11 @@ test('granny reward chances decide every draw as the threshold table does', () =
 
     for (let draw = 0; draw < 200; draw++) {
       const requests = [];
-      const { game } = actorFixture('granny-from-right', (count) => {
+      const { unit: actor } = actorFixture('granny-from-right', (count) => {
         requests.push(count);
 
         return draw;
       });
-      const actor = game.units.create(1);
 
       assert.equal(actor.chance(percent), draw >= threshold, `step ${step}, draw ${draw}`);
       assert.deepEqual(requests, [200]);

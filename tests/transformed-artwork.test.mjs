@@ -19,10 +19,8 @@ const ARTWORKS_AFTER_EACH_UPDATE = [
 const artworkOf = ({ size, place }) => (place === undefined ? size : `${size} ${String(place)}`);
 
 function mafioso() {
-  const { game } = actorFixture('mafioso-from-right');
-  const actor = game.units.create(1);
-
-  const attacker = game.slots.player;
+  const { unit: actor, player } = actorFixture('mafioso-from-right');
+  const attacker = player.state;
 
   return { actor, attacker, artwork: () => artworkOf(actor.state.standing) };
 }

@@ -9,9 +9,9 @@ import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { Interruption } from '../dist/units/state.js';
 
 function mafioso() {
-  const { game, services } = actorFixture('mafioso-from-right');
+  const { unit, services } = actorFixture('mafioso-from-right');
 
-  return { actor: game.units.get(1), services };
+  return { actor: unit, services };
 }
 
 const waiting = (onCancel) => ({

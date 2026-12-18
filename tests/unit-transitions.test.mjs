@@ -3,40 +3,38 @@ import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
 import { UnitSignal } from '../dist/units/signal.js';
+import { GameParameters } from '../dist/parameters.js';
+import { bringIn, standIn, statesOf } from './adapters/street-units.mjs';
 
 for (const preset of ['invisible-scalper', 'scalper']) {
   for (const random of [20, 180]) {
-    for (const blocked of ['none', 'asset', 'pool', 'timeout']) {
+    for (const blocked of ['none', 'asset', 'street', 'timeout']) {
       test(`carrier ${preset}, random ${random}, blocked ${blocked}: bomb/life drops remain mutually exclusive`, () => {
-        const { game: state, services } = actorFixture(preset);
+        const { game: state, services, player, unit: carrier } = actorFixture(preset);
         let maximumDrops = 0;
 
         state.randomInteger = (limit) => random % limit;
-        state.slots.items[0].seen.projectedX = 200;
-        state.slots.items[1].seen.projectedX = 160;
+        player.state.seen.projectedX = 200;
+        carrier.state.seen.projectedX = 160;
 
         if (blocked === 'asset') {
-          assert.equal(
-            state.playfield.spawner.spawn(state.slots.at(2), state.cast.spawns['granny-purse']) ===
-              'spawned',
-            true,
-          );
-          state.slots.items[2].actionLockTicks = 2;
-        } else if (blocked === 'pool') {
-          for (const actor of state.slots.items.slice(2)) {
-            actor.role = UnitKind.MafiosoBlade;
-            actor.actionLockTicks = 2;
+          // Another thrown thing holds the room a drop needs.
+          bringIn(state, 'granny-purse').state.actionLockTicks = 2;
+        } else if (blocked === 'street') {
+          // The street is full: with the carrier, as many others as it holds, none of them in the room's way.
+          for (let others = 1; others < GameParameters.street.mostOthers; others++) {
+            standIn(state, undefined, UnitKind.MafiosoBlade).state.actionLockTicks = 2;
           }
         }
 
         for (let tick = 0; tick < 36; tick++) {
           if (blocked === 'timeout' && tick === 1) {
-            state.slots.items[1].timeout.passed = true;
+            carrier.state.timeout.passed = true;
           }
 
           state.playfield.advanceAnimations(services);
-          const drops = state.slots.items.filter(
-            (actor) => actor.role === UnitKind.FlyingHeart || actor.role === UnitKind.Bomb,
+          const drops = statesOf(state).filter(
+            ({ role }) => role === UnitKind.FlyingHeart || role === UnitKind.Bomb,
           ).length;
 
           assert.ok(drops <= 1, 'Bomb and life never coexist');
@@ -50,8 +48,7 @@ for (const preset of ['invisible-scalper', 'scalper']) {
 }
 
 test('a jump signal interrupts the active Mafioso routine on the next update', () => {
-  const { game, services } = actorFixture('mafioso-from-right');
-  const actor = game.units.get(1);
+  const { game, services, unit: actor } = actorFixture('mafioso-from-right');
 
   for (let tick = 0; tick < 5; tick++) {
     if (tick === 4) {

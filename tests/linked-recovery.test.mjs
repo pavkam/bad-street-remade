@@ -16,12 +16,11 @@ import { Interruption } from '../dist/units/state.js';
  * may interrupt it, then its behavior begins (see startSelection), so the lock comes from the selection.
  */
 function victimIn(impact) {
-  const { game, services } = actorFixture('mafioso-from-right');
-  const actor = game.units.get(1);
-  const player = game.slots.items[0];
+  const { unit: actor, player: playerUnit, services } = actorFixture('mafioso-from-right');
+  const player = playerUnit.state;
   const calls = [];
 
-  actor.state.partner = player;
+  actor.takePartner(player);
   player.holdState = HoldState.Selected;
 
   for (const name of ['refresh', 'face', 'leaveAtScreenEdge', 'changeSize']) {
