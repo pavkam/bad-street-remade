@@ -1,10 +1,12 @@
 /**
- * A track has one or two voices. Each voice yields notes written with its composer.
+ * A track has one or two parts. Each part yields its own instructions.
  * The game gives tracks to `synthesizer(output)`. The page uses `browserAudioSink()`
  * and tests can supply their own output.
  */
 
 import { stepsFor } from './time.js';
+
+export { glideTo, hold, play, rest } from './instruction.js';
 
 /** The twelve notes of an octave. */
 export type Pitch =
@@ -16,8 +18,8 @@ export type Octave = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
 /** Notes are written as D2, C#4, etc. */
 export type Note = `${Pitch | 'C#' | 'D#' | 'F#' | 'G#' | 'A#'}${Octave}`;
 
-/** One swing of the pitch. The wave keeps its phase between notes. */
-export interface Vibrato {
+/** Vibrato settings for one instruction. The channel keeps the phase between notes. */
+export interface VibratoOptions {
   /** Pitch units per step. */
   readonly depth: number;
   /** Time for a full oscillation. */
@@ -32,7 +34,7 @@ export interface Vibrato {
 export interface NoteOptions {
   /** Fine tuning relative to the measured note. One semitone is 100 cents. */
   readonly cents?: number;
-  readonly vibrato?: Vibrato;
+  readonly vibrato?: VibratoOptions;
   /** Sound through the final step instead of releasing the note. */
   readonly legato?: boolean;
 }
@@ -45,32 +47,22 @@ export interface GlideOptions extends NoteOptions {
 }
 
 /** One instruction in the synthesizer's 36-step clock. */
-export interface Beat {
+export interface Instruction {
   readonly sounds: { readonly pitch: Pitch; readonly octave: number } | 'rest' | 'hold';
   readonly steps: number;
   readonly tied: boolean;
   readonly cents: number;
-  readonly settle?: Exclude<Beat['sounds'], string>;
+  readonly settle?: Exclude<Instruction['sounds'], string>;
   readonly glide?: { readonly steps: number; readonly wraps: number };
   readonly slide: number | undefined;
   readonly vibrato:
-    (Omit<Vibrato, 'periodMs' | 'pull'> & { readonly halfCycleSteps: number }) | undefined;
+    (Omit<VibratoOptions, 'periodMs' | 'pull'> & { readonly halfCycleSteps: number }) | undefined;
 }
 
-/** Yield each instruction in sequence. Its options only apply to that instruction. */
-export interface Composer {
-  readonly play: (note: Note, milliseconds: number, options?: NoteOptions) => Beat;
-  /** Glide from the current pitch to the named endpoint during this instruction. */
-  readonly glideTo: (note: Note, milliseconds: number, options?: GlideOptions) => Beat;
-  /** Continue a note or silence. The optional target settles the pitch without a new attack. */
-  readonly hold: (milliseconds: number, options?: NoteOptions & { on?: Note }) => Beat;
-  readonly rest: (milliseconds: number) => Beat;
-}
+/** One musical part. Each call starts a fresh sequence of instructions. */
+export type Part = () => Iterable<Instruction>;
 
-/** One part of a track: called each time the track starts. A voice that loops never returns. */
-export type Voice = (composer: Composer) => Iterable<Beat>;
-
-/** What music says of itself besides its notes; an effect needs neither. */
+/** Where the theme starts and how long it waits before playing. */
 interface MusicOptions {
   /** Start this far into the music. */
   readonly entersAfterMs?: number;
@@ -78,40 +70,35 @@ interface MusicOptions {
   readonly pauseMs?: number;
 }
 
-/** A sound has this many voices at most. */
-const MOST_VOICES = 2;
+const MAX_PARTS = 2;
 
 /**
- * A sound: an effect, which plays once and ends with the last of its voices, or music, which plays while no
- * effect does and goes on from where one stopped it.
- *
- * It is one voice, or two that play at the same time. The output sounds one tone at a time, so two voices take
- * turns when both have something new, the second one first.
- * Nothing is left of the sound before it, so an effect always sounds the same.
+ * Each part runs independently. The mixer alternates between them when both offer a pitch.
+ * An effect ends when its last part ends. Music resumes where the effect interrupted it.
  */
 export interface Track {
-  readonly voices: readonly [Voice] | readonly [Voice, Voice];
+  readonly parts: readonly [Part] | readonly [Part, Part];
   readonly entersAfterSteps: number;
   readonly pauseSteps: number;
 }
 
 export function track(
-  voices: Track['voices'],
+  parts: Track['parts'],
   { entersAfterMs = 0, pauseMs = 0 }: MusicOptions = {},
 ): Track {
-  if (voices.length < 1 || voices.length > MOST_VOICES) {
-    throw new RangeError(`A sound has one voice or two, and this one has ${String(voices.length)}`);
+  if (parts.length < 1 || parts.length > MAX_PARTS) {
+    throw new RangeError(`A track needs one or two parts, received ${String(parts.length)}`);
   }
 
   return {
-    voices,
+    parts,
     entersAfterSteps: entersAfterMs === 0 ? 0 : stepsFor(entersAfterMs),
     pauseSteps: pauseMs === 0 ? 0 : stepsFor(pauseMs),
   };
 }
 
 /** A burst of noise: irregular pulses, stretched together to its length. */
-export interface Noise {
+export interface NoiseBurst {
   readonly milliseconds: number;
   readonly pulses: number;
   /** The shortest and the longest a pulse can be, before they are stretched. */
@@ -128,7 +115,7 @@ export interface AudioSink {
   /** Sounds this tone from now on; asked again at the same frequency, it is the same note going on. */
   playTone(frequencyHz: number): void;
   /** Sounds `noise` over the tone, which comes back after it. */
-  playNoise(noise: Noise): void;
+  playNoise(noise: NoiseBurst): void;
   silence(): void;
 }
 
@@ -163,7 +150,7 @@ export interface SoundSystem {
   /** Ends this effect, if it is the one playing. */
   stop(effect: Track): void;
   /** Sounds a burst of noise at once, whatever plays. */
-  playNoise(noise: Noise): void;
+  playNoise(noise: NoiseBurst): void;
   toggleSound(): void;
   toggleMusic(): void;
   /** Silence until the next tick. */

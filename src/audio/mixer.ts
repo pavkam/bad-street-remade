@@ -1,15 +1,15 @@
 import type { Channel } from './channel.js';
-import { outlet } from './outlet.js';
+import { COARSE, LOWEST_PITCH } from './pitch.js';
 
 export interface Mixer {
   readonly secondHeardLast: boolean;
-  next(voices: readonly Channel[]): number | undefined;
+  next(channels: readonly Channel[]): number | undefined;
 }
 
-/** What the output is asked for: one tone at a time, so the two voices take turns. */
+/** The speaker plays one tone at a time. When both channels offer a pitch, they take turns. */
 export function mixer(): Mixer {
-  const firstOutlet = outlet();
-  const secondOutlet = outlet();
+  const firstHistory = { coarse: 0, fine: 0 };
+  const secondHistory = { coarse: 0, fine: 0 };
   let secondHeardLast = false;
 
   return {
@@ -17,18 +17,50 @@ export function mixer(): Mixer {
       return secondHeardLast;
     },
 
-    /** The pitch to ask for now, or nothing. */
-    next([first, second]: readonly Channel[]): number | undefined {
-      const firstPitch = first && firstOutlet(first.heard);
-      const secondPitch = second && secondOutlet(second.heard);
-      const useSecond = secondPitch !== undefined && (firstPitch === undefined || !secondHeardLast);
-      const pitch = useSecond ? secondPitch : firstPitch;
+    next([first, second]): number | undefined {
+      // Both channels advance their pitch history, even when only one is heard.
+      const firstPitch = first && offer(first.heard, firstHistory);
+      const secondPitch = second && offer(second.heard, secondHistory);
 
-      if (pitch !== undefined) {
-        secondHeardLast = useSecond;
+      if (secondPitch !== undefined && (firstPitch === undefined || !secondHeardLast)) {
+        secondHeardLast = true;
+
+        return secondPitch;
       }
 
-      return pitch;
+      if (firstPitch !== undefined) {
+        secondHeardLast = false;
+      }
+
+      return firstPitch;
     },
   };
+}
+
+/** The original speaker handles one change per tick. The pitch band, the fine
+ * adjustment and the attack of a note each get a separate turn, in that order. */
+function offer(
+  heard: Channel['heard'],
+  last: { coarse: number; fine: number },
+): number | undefined {
+  const { pitch } = heard;
+
+  if (pitch < LOWEST_PITCH) {
+    return undefined;
+  }
+
+  const coarse = Math.floor(pitch / COARSE);
+  const fine = pitch % COARSE;
+
+  if (coarse !== last.coarse) {
+    last.coarse = coarse;
+  } else if (fine !== last.fine) {
+    last.fine = fine;
+  } else if (heard.struck) {
+    heard.struck = false;
+  } else {
+    return undefined;
+  }
+
+  return pitch;
 }

@@ -1,7 +1,7 @@
-import type { Noise } from '../audio/index.js';
+import type { NoiseBurst } from '../audio/index.js';
 
 /** The rough burst of a frame that shakes (measured on the original's recordings). */
-export const impact: Noise = {
+export const impact: NoiseBurst = {
   milliseconds: 80,
   pulses: 75,
   shortestPulseMilliseconds: 0.05,

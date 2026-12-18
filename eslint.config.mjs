@@ -129,7 +129,7 @@ export default tseslint.config(
     rules: { '@typescript-eslint/no-magic-numbers': ['error', unnamedNumbers] },
   },
   {
-    // Where sounds are written, a number given to the composer is a note's length: the same rule, but for those.
+    // Sound instructions take literal durations in milliseconds.
     files: ['src/sounds/**/*.ts', 'examples/**/*.ts'],
     rules: {
       '@typescript-eslint/no-magic-numbers': 'off',

@@ -1,4 +1,4 @@
-import type { AudioSink, Noise } from '../audio/index.js';
+import type { AudioSink, NoiseBurst } from '../audio/index.js';
 import type { GameClock } from '../game/index.js';
 import type { SpeakerRequest } from './index.js';
 
@@ -23,7 +23,7 @@ export class RecordingSpeaker implements AudioSink {
     this.requests.push({ tick: this.clock.readTick(), kind: 'tone', frequencyHz });
   }
 
-  playNoise({ milliseconds }: Noise): void {
+  playNoise({ milliseconds }: NoiseBurst): void {
     this.requests.push({ tick: this.clock.readTick(), kind: 'noise', milliseconds });
     this.onNoise?.(milliseconds);
   }

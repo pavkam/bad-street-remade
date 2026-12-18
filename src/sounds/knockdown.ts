@@ -1,8 +1,8 @@
-import { track } from '../audio/index.js';
+import { hold, play, track } from '../audio/index.js';
 
 /** The player goes down. */
 export const knockdown = track([
-  function* ({ play, hold }) {
+  function* () {
     yield hold(28);
     const vibrato = { depth: 48, periodMs: 167 } as const;
 
@@ -16,7 +16,7 @@ export const knockdown = track([
     yield play('C4', 222, { vibrato, legato: true });
     yield play('C4', 222, { vibrato });
   },
-  function* ({ play, hold }) {
+  function* () {
     const vibrato = { depth: 48, periodMs: 167 } as const;
 
     yield play('F#4', 333, { vibrato });

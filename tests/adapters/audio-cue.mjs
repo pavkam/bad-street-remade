@@ -39,12 +39,10 @@ export async function soundsOf(root) {
 
 /** Makes `sound` the one playing; `started` is the one whose voices count as started (nothing starts `sound` afresh). */
 export function startCue(audio, sound, ...started) {
-  audio.selected = sound;
-  audio.priority = priorityOf(sound);
+  audio.select(sound, priorityOf(sound));
 
   if (started.length > 0) {
-    [audio.started] = started;
-    audio.restartPending = audio.started === undefined;
+    audio.begin(started[0]);
   }
 }
 

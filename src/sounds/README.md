@@ -3,23 +3,23 @@
 Each file describes one sound. Here is [the jump](jump.ts).
 
 ```ts
-import { track } from '../audio/index.js';
+import { glideTo, play, track } from '../audio/index.js';
 
 export const jump = track([
-  function* ({ play, glideTo }) {
+  function* () {
     yield play('D2', 28);
     yield glideTo('E3', 1000, { cents: -34 });
   },
-  function* ({ play }) {
+  function* () {
     yield play('D1', 28);
     yield play('G2', 1000);
   },
 ]);
 ```
 
-Read each voice from top to bottom. The first plays D2 for 28 milliseconds, then glides for one second to a pitch 34 cents below E3. The second starts at the same time and jumps straight from D1 to G2. The speaker takes turns between the voices when both have something new to play.
+Read each part from top to bottom. The first plays D2 for 28 milliseconds, then glides for one second to a pitch 34 cents below E3. The second starts at the same time and jumps straight from D1 to G2. The speaker takes turns between the parts when both have something new to play.
 
-Each function writes one voice. The synthesizer starts a fresh copy whenever the effect starts. Each `yield` gives it the next instruction and waits for that instruction to finish. Use a loop for a repeated phrase, or `for (;;)` for a sound that continues until the game stops it. A track can have one or two voices.
+Each function is a `Part`. Its `Channel` keeps track of the current pitch and the time remaining. The synthesizer starts each part afresh whenever the effect starts. Each `yield` gives it the next instruction and waits for that instruction to finish. Use a loop for a repeated phrase, or `for (;;)` for a sound that continues until the game stops it. A track can have one or two parts.
 
 ## Notes and timing
 
@@ -36,7 +36,7 @@ A glide names the pitch it reaches. The original jump ran out of time on the way
 
 ## Special effects
 
-Options apply to one instruction. To reuse a vibrato, give it a name and pass it to each note that needs it.
+Import `play`, `glideTo`, `hold` and `rest` as needed from [the audio module](../audio/index.ts). Each returns one `Instruction`. Options apply to that instruction alone. To reuse a vibrato, give it a name and pass it to each note that needs it.
 
 ```ts
 const vibrato = { depth: 48, periodMs: 167 };
@@ -54,6 +54,6 @@ yield play('D4', 333);
 
 Export the sound from [index.ts](index.ts). A unit can request it with `this.sound(jump, SoundPriority.jump, 'the player jumps')`. The caller supplies the [priority](../units/sound-priority.ts) and reason. A higher priority interrupts a lower one.
 
-[Street music](street-theme.ts) uses `entersAfterMs` to start partway through the score and `pauseMs` for the silence before it starts or resumes. [Impact noise](impact.ts) specifies its duration and pulses separately.
+[Street music](street-theme.ts) uses `entersAfterMs` to start partway through the score and `pauseMs` for the silence before it starts or resumes. [Impact noise](impact.ts) uses a `NoiseBurst` to specify the duration and pulses of a single impact.
 
 Run `npm run build`, then `node --test tests/audio-effects.test.mjs tests/audio-cues.test.mjs tests/sound-cue-catalog.test.mjs`. These checks compare the shipped sounds with the [recordings](../../tests/audio-cues/README.md), including pitch, timing, loops and interruptions. [Sound departures](../../tests/sound-departures.test.mjs) checks the game's intentional differences from the recordings.

@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint';
 
 const base = tseslint.plugin.rules['no-magic-numbers'];
 
-/** Note lengths in milliseconds are part of the score. Only exempt calls that return a Beat. */
+/** Note lengths in milliseconds are part of the score. Only exempt calls that return an Instruction. */
 function isWrittenMusic(node, services, checker) {
   const call = node.parent;
 
@@ -13,7 +13,7 @@ function isWrittenMusic(node, services, checker) {
 
   return (
     checker.typeToString(checker.getTypeAtLocation(services.esTreeNodeToTSNodeMap.get(call))) ===
-    'Beat'
+    'Instruction'
   );
 }
 

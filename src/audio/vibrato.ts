@@ -1,23 +1,23 @@
-import type { Beat } from './index.js';
+import type { Instruction } from './index.js';
 import { COARSE, wrap } from './pitch.js';
 
-type Vibrato = NonNullable<Beat['vibrato']>;
+type Settings = NonNullable<Instruction['vibrato']>;
 
-export interface Wave {
+export interface Vibrato {
   readonly pitch: number;
-  follow(pitch: number, vibrato: Vibrato): void;
-  swingAround(note: number, vibrato: Vibrato): void;
-  step(vibrato: Vibrato): boolean;
+  follow(pitch: number, settings: Settings): void;
+  swingAround(note: number, settings: Settings): void;
+  step(settings: Settings): boolean;
 }
 
-/** The wave of a vibrato. A voice keeps it from one note to the next. */
-export function wave(): Wave {
+/** A channel carries the phase of its vibrato across notes. */
+export function vibrato(): Vibrato {
   let pitch = 0;
   let lastNote: number | undefined;
   let stepsLeft = 0;
   let rising = false;
 
-  function start(note: number, { halfCycleSteps, begins }: Vibrato): void {
+  function start(note: number, { halfCycleSteps, begins }: Settings): void {
     lastNote = note;
     stepsLeft = begins === undefined ? Math.floor(halfCycleSteps / 2) : halfCycleSteps;
     rising = begins !== 'falling';
@@ -29,24 +29,24 @@ export function wave(): Wave {
     },
 
     /** A sliding pitch carries the wave along. */
-    follow(nextPitch: number, vibrato: Vibrato): void {
+    follow(nextPitch: number, settings: Settings): void {
       pitch = nextPitch;
 
       if (lastNote === undefined) {
-        start(pitch, vibrato);
+        start(pitch, settings);
       }
     },
 
     /** A new note starts the wave again, unless it is a whole number of coarse steps from the last one. */
-    swingAround(note: number, vibrato: Vibrato): void {
+    swingAround(note: number, settings: Settings): void {
       if (lastNote === undefined || (note - lastNote) % COARSE !== 0) {
         pitch = note;
-        start(note, vibrato);
+        start(note, settings);
       }
     },
 
-    /** Moves the wave one step; whether the voice takes its pitch. */
-    step({ depth, halfCycleSteps, stepped = false }: Vibrato): boolean {
+    /** Advance the vibrato and report whether the channel takes its pitch. */
+    step({ depth, halfCycleSteps, stepped = false }: Settings): boolean {
       stepsLeft--;
 
       if (stepsLeft < 0) {

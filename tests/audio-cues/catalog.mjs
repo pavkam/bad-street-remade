@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { composer } from '../../dist/audio/composer.js';
 import { soundsOf } from '../adapters/audio-cue.mjs';
 import { archivedComposer } from './archived-composer.mjs';
 import { compareScore, scoredBeat } from '../adapters/recorded/score.mjs';
@@ -58,7 +57,7 @@ function phrasesOf(commands) {
 
 /**
  * What an instrument of the original's table does: it moves every note by so many octaves, which the game's
- * sounds have in the note itself, and sets a slide and a vibrato, which the composer does.
+ * sounds have in the note itself, and sets a slide rate and vibrato for its instructions.
  */
 export function instrumentFromArchive(patch) {
   return {
@@ -156,9 +155,11 @@ function asWritten(sounds, { octaves }) {
  * and the game's second.
  */
 function recordedVoices(sound) {
-  const [first, second] = sound.voices;
+  const [first, second] = sound.parts;
 
-  return [first, INNER_VOICES[nameOfSound(sound)], second];
+  const inner = INNER_VOICES[nameOfSound(sound)];
+
+  return [first, inner && (() => inner(archivedComposer())), second];
 }
 
 /** The beats of every phrase of the catalog, taken from the game's sounds played beside its tracks. */
@@ -172,8 +173,7 @@ export async function playedPhrases(root) {
     for (const { voice, commands } of tracks) {
       const { phrases, ends } = phrasesOf(commands);
       const archived = voice === 1 || RECORDED_CUES[cue].startsWith('unused-');
-      const writer = archived ? archivedComposer() : composer();
-      const beats = (voices[voice]?.(writer) ?? [])[Symbol.iterator]();
+      const beats = (voices[voice]?.() ?? [])[Symbol.iterator]();
       const playing = { beats, instrument: NO_INSTRUMENT, archived, current: [], scored: [] };
 
       for (const phrase of phrases) {

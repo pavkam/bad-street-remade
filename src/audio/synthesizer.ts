@@ -1,98 +1,80 @@
-import { type Channel, channels, quietChannels, stepChannels } from './channel.js';
-import type { AudioSink, Noise, SoundSystem, Track } from './index.js';
-import { type Mixer, mixer } from './mixer.js';
+import { channels, quietChannels, stepChannels } from './channel.js';
+import type { AudioSink, NoiseBurst, SoundSystem, Track } from './index.js';
+import { mixer } from './mixer.js';
 import { HERTZ_PER_UNIT } from './pitch.js';
 
 const STEPS_PER_TICK = 2;
 
-interface Synthesizer extends SoundSystem {
-  output: AudioSink;
-  soundEnabled: boolean;
-  musicEnabled: boolean;
-  track: Track | undefined;
-  selected: Track | undefined;
-  priority: number;
-  asked: string | undefined;
-  started: Track | undefined;
-  restartPending: boolean;
-  pause: number;
-  music: readonly Channel[];
-  effects: readonly Channel[];
-  mixer: Mixer;
-  audible: readonly Channel[];
-  step(): void;
-  stepTrack(track: Track, starts: boolean): void;
-  stepEffect(effect: Track, starts: boolean): void;
-  begin(track: Track): void;
-  refresh(): void;
-}
-
-/** Plays music and the effects over it, on an output that sounds one tone at a time. */
+/** Music keeps its place while an effect plays. Each effect starts with fresh channels. */
 export function synthesizer(output: AudioSink): SoundSystem {
+  let theme: Track | undefined;
+  let playing: Track | undefined;
+  let priority = -Infinity;
+  let reason: string | undefined;
+  // A request can be cancelled between steps. Keep the last track we actually started.
+  let started: Track | undefined;
+
   const effects = channels();
-  const audio: Synthesizer = {
+  const audio = {
     output,
     soundEnabled: true,
     musicEnabled: true,
-    track: undefined,
-    /** What plays, either an effect or the music. */
-    selected: undefined,
-    /** Every effect plays over the music. */
-    priority: -Infinity,
-    asked: undefined,
-    /** What was started last, and whether to start it again all the same. */
-    started: undefined,
     restartPending: false,
-    /** Steps until the music is heard, once it is its turn. */
     pause: 0,
     music: channels(),
     effects,
-    mixer: mixer(),
     audible: effects,
+    mixer: mixer(),
 
     get playing(): Track | undefined {
-      return audio.selected;
+      return playing;
     },
 
     get reason(): string | undefined {
-      return audio.asked;
+      return reason;
+    },
+
+    get started(): Track | undefined {
+      return started;
     },
 
     enqueue(track: Track): void {
-      audio.track = track;
+      theme = track;
       audio.pause = track.pauseSteps;
       audio.music = channels(track);
 
-      for (let over = 0; over < track.entersAfterSteps; over++) {
+      for (let step = 0; step < track.entersAfterSteps; step++) {
         stepChannels(audio.music);
       }
     },
 
+    select(track: Track | undefined, rank: number, why?: string): void {
+      playing = track;
+      priority = rank;
+      reason = why;
+    },
+
     playMusic(): void {
-      audio.selected = audio.track;
-      audio.priority = -Infinity;
-      audio.asked = undefined;
+      audio.select(theme, -Infinity);
       audio.restartPending = false;
     },
 
-    play(effect: Track, priority: number, reason: string): void {
-      if (priority <= audio.priority) {
+    play(effect: Track, rank: number, why: string): void {
+      if (rank <= priority) {
         return;
       }
 
-      audio.selected = effect;
-      audio.priority = priority;
-      audio.asked = reason;
+      audio.select(effect, rank, why);
       audio.restartPending = true;
     },
 
     stop(effect: Track): void {
-      if (audio.selected === effect) {
+      if (playing === effect) {
         audio.playMusic();
       }
     },
 
-    playNoise(noise: Noise): void {
+    playNoise(noise: NoiseBurst): void {
       audio.output.playNoise(noise);
     },
 
@@ -115,7 +97,7 @@ export function synthesizer(output: AudioSink): SoundSystem {
         return;
       }
 
-      if (audio.selected === audio.track && !audio.musicEnabled) {
+      if (playing === theme && !audio.musicEnabled) {
         audio.silence();
 
         return;
@@ -128,30 +110,47 @@ export function synthesizer(output: AudioSink): SoundSystem {
       audio.refresh();
     },
 
-    step(): void {
-      const { selected, track } = audio;
+    begin(track: Track | undefined): void {
+      started = track;
+      audio.restartPending = track === undefined;
+    },
 
-      if (selected === undefined) {
+    step(): void {
+      const track = playing;
+
+      if (!track) {
         return;
       }
 
-      const starts = audio.restartPending || audio.started !== selected;
+      const starts = audio.restartPending || started !== track;
 
-      if (selected === track) {
-        audio.stepTrack(track, starts);
-      } else {
-        audio.stepEffect(selected, starts);
+      if (track === theme) {
+        audio.stepMusic(track, starts);
+
+        return;
+      }
+
+      audio.pause = theme?.pauseSteps ?? 0;
+
+      if (starts) {
+        // The first step prepares the effect. The next one sounds its first note.
+        audio.begin(track);
+        audio.effects = channels(track);
+        audio.mixer = mixer();
+        audio.audible = audio.effects;
+      } else if (stepChannels(audio.effects) === 'ended') {
+        audio.playMusic();
       }
     },
 
-    stepTrack(track: Track, starts: boolean): void {
+    stepMusic(track: Track, starts: boolean): void {
+      if (starts && audio.pause > 0) {
+        audio.pause--;
+
+        return;
+      }
+
       if (starts) {
-        if (audio.pause > 0) {
-          audio.pause--;
-
-          return;
-        }
-
         audio.begin(track);
         quietChannels(audio.music);
       }
@@ -160,41 +159,14 @@ export function synthesizer(output: AudioSink): SoundSystem {
       stepChannels(audio.music);
     },
 
-    /** The first step of an effect only gets its voices ready. After its last one the music comes back. */
-    stepEffect(effect: Track, starts: boolean): void {
-      audio.pause = audio.track?.pauseSteps ?? 0;
-
-      if (starts) {
-        audio.begin(effect);
-        // Each effect starts with fresh channels and a fresh mixer so it always sounds the same.
-        audio.effects = channels(effect);
-        audio.mixer = mixer();
-        audio.audible = audio.effects;
-
-        return;
-      }
-
-      if (stepChannels(audio.effects) === 'ended') {
-        audio.playMusic();
-      }
-    },
-
-    begin(track: Track): void {
-      audio.started = track;
-      audio.restartPending = false;
-    },
-
-    /** Asks the output for what is new. */
     refresh(): void {
       const pitch = audio.mixer.next(audio.audible);
 
       if (pitch === undefined) {
         audio.silence();
-
-        return;
+      } else {
+        audio.output.playTone(pitch * HERTZ_PER_UNIT);
       }
-
-      audio.output.playTone(pitch * HERTZ_PER_UNIT);
     },
   };
 
