@@ -103,6 +103,35 @@ of what it touches stays pinned.
   the two screens moves. `tests/screen-layout.test.mjs` holds
   where every line stands.
 
+- **The street holds a list of units, not five slots** (ruled by Alex on 2026-12-18: "the slots were done
+  in the DOS game because thats how you did things those days - static array. [...] a street should have
+  spawned enemies tracked directly. no need for slots", and, shown that an exact imitation would keep the
+  leftovers of the slots, "we should not retain old stuff just to keep compatibility, simplification is
+  the key here"). The original kept its units in five fixed records. A unit that came in took the record
+  of one that had left, with what that one left in it, and the records were visited by their number.
+  The game holds its units in one list in the order they came in
+  (`src/streets/playfield/street-units.ts`), and this is what plays differently:
+  - **The order of play.** The others play from the newest to the oldest, then the player. The original
+    went down the record numbers, where an enemy from the edge took the lowest free record and a thrown
+    thing the highest, so the order depended on who had left before. The two agree whenever nobody has
+    left since the oldest unit came in. The pictures of the others are drawn in the order they came in,
+    the player's on top.
+  - **A unit that comes in starts from nothing.** It is seen in the first pose of its kind and on a whole
+    world unit. In the original it wore the last pose of the record's previous unit until its own first
+    pose was shown, was measured for hits by that pose and by where that unit was last seen, kept the
+    part of a world unit that unit had not yet moved, and its blow, hold and target.
+  - **The opponent's gauge follows a unit.** It is empty until a fighter is found or struck. The original
+    followed a record: at the start of a game the player's own, and after an opponent left, whoever took
+    its record.
+  - **The street is full at four others**, whoever they are (`GameParameters.street.mostOthers`), as
+    before; the player's place is his own.
+  How it was measured, on the 45 tapes and the 284 journeys of `tools/gates/compare-journeys.mjs`:
+  against the build before (`231eafa2`), 18 tapes play differently and 14 of them no longer reached
+  what their keys were recorded for, so their key routes were found again
+  (`tools/baseline/find-route.mjs`; the entry below names them); the change of structure after the
+  change of play (lists instead of records) moves nothing: 0 of 29,663 frames, 0 of 251,335 presents.
+  No recording of the original backs the new order: the tapes are the game's own from here on.
+
 ## Known differences, not yet decided by Alex
 
 - **The restart point earned on street 6 after a life lost in the clear delay of street 5 or 10**
