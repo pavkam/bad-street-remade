@@ -42,7 +42,7 @@ export async function capture(script) {
     async yieldInput() {
       assert.fail('unexpected input stall');
     },
-    present(picture) {
+    render(picture) {
       assert.ok(hashes.length < PRESENT_BUDGET, 'presentation budget exhausted');
       hashes.push(
         createHash('sha256')

@@ -27,8 +27,8 @@ export function testHost(options: TestHostOptions = {}): TestHost {
     ...rest,
     clock,
     speaker,
-    present: (picture) => {
-      renderer.present(picture);
+    render: (picture) => {
+      renderer.render(picture);
     },
     waitMilliseconds: () => Promise.resolve(),
     yieldInput: () =>

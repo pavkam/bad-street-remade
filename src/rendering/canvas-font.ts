@@ -1,12 +1,5 @@
 import type { Font, Picture } from './index.js';
 
-const HEIGHT = 8;
-const SLANTED_ROWS = 3;
-const RGBA_CHANNELS = 4;
-const ALPHA = 3;
-const HALF_OPAQUE = 128;
-const MAX_LINES = 128;
-
 /** Rasterize whole lines with Canvas. Keep recently used labels and scores between frames. */
 export function canvasFont(context: CanvasRenderingContext2D): Font {
   const lines = new Map<string, Picture>();
@@ -49,3 +42,10 @@ export function canvasFont(context: CanvasRenderingContext2D): Font {
     return line;
   };
 }
+
+const HEIGHT = 8;
+const SLANTED_ROWS = 3;
+const RGBA_CHANNELS = 4;
+const ALPHA = 3;
+const HALF_OPAQUE = 128;
+const MAX_LINES = 128;

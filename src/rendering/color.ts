@@ -10,12 +10,6 @@ export const SCREEN_COLORS = {
   Transparent: 0,
 } as const;
 
-const CHANNEL_MAX = 0xff;
-const RED_SHIFT = 16;
-const GREEN_SHIFT = 8;
-const ALPHA_SHIFT = 24;
-const LITTLE_ENDIAN = new Uint8Array(Uint32Array.of(1).buffer)[0] === 1;
-
 /**
  * The pixel of the opaque color `rgb` (0xRRGGBB): its red, green, blue and alpha bytes lie in
  * memory in that order, as a canvas holds them, so a picture is shown without converting it.
@@ -31,3 +25,9 @@ export function colorOf(rgb: number): number {
       : (red << ALPHA_SHIFT) | (green << RED_SHIFT) | (blue << GREEN_SHIFT) | CHANNEL_MAX) >>> 0
   );
 }
+
+const CHANNEL_MAX = 0xff;
+const RED_SHIFT = 16;
+const GREEN_SHIFT = 8;
+const ALPHA_SHIFT = 24;
+const LITTLE_ENDIAN = new Uint8Array(Uint32Array.of(1).buffer)[0] === 1;

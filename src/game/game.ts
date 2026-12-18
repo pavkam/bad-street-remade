@@ -339,7 +339,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       // tick), then still.
       if (response.takeShake()) {
         camera.shaken = true;
-        instance.host.present(screen.compose());
+        instance.host.render(screen.compose());
 
         if (audio.soundEnabled) {
           audio.playNoise(impact);
@@ -365,7 +365,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
       instance.session.passClockFrame();
       instance.serviceSoundTimer();
-      instance.host.present(picture);
+      instance.host.render(picture);
       instance.boundary('frame.after');
     },
 
@@ -384,7 +384,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       }
 
       validatePicture(picture);
-      instance.host.present(picture);
+      instance.host.render(picture);
 
       // A queued key can shorten the hold, but the picture gets at least its first tick.
       for (let left = seconds * framesPerSecond; left > 0; left--) {

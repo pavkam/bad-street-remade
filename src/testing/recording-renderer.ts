@@ -15,7 +15,7 @@ export class RecordingRenderer implements Renderer {
     private readonly onPicture?: (picture: Picture) => void,
   ) {}
 
-  present(picture: Picture): void {
+  render(picture: Picture): void {
     if (++this.presented > this.budget) {
       throw new RangeError(`The game showed more than ${String(this.budget)} pictures`);
     }

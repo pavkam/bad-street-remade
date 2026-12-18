@@ -23,7 +23,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     async yieldInput() {
       assert.fail('unexpected input wait');
     },
-    present(picture) {
+    render(picture) {
       frame = createHash('sha256').update(standInNumbers(picture.pixels)).digest('hex');
     },
     onBoundary(name, current) {

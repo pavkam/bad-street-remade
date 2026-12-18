@@ -48,7 +48,7 @@ async function observe(scenario) {
       async yieldInput() {
         assert.fail('unexpected input stall');
       },
-      present() {
+      render() {
         if (observing) {
           assert.ok(++presented < 240, 'display returned within its frame budget');
         }
