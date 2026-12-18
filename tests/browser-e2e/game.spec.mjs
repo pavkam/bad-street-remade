@@ -17,6 +17,18 @@ async function openMenu(page) {
   return played;
 }
 
+test('the demo starts after nine seconds on the menu', async ({ page }) => {
+  await openMenu(page);
+  const menu = await shownFrames(page);
+
+  // The two opening pictures took six seconds. The menu has been visible for half a second.
+  await page.clock.runFor(8_499);
+  expect(await shownFrames(page)).toBe(menu);
+
+  await page.clock.runFor(150);
+  expect(await shownFrames(page)).toBeGreaterThan(menu);
+});
+
 test('the menu and stage card stay on Canvas without repeated writes', async ({ page }) => {
   const played = await openMenu(page);
   const menu = await shownFrames(page);

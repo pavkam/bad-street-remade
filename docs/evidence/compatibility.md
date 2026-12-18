@@ -32,6 +32,10 @@ Where the game shows or scores something other than the original on purpose, it 
 date of the approval; every other difference is a bug. A departure has its own test table, and the rest
 of what it touches stays pinned.
 
+- **Menu inactivity** (approved 2026-12-18). The demo starts after nine seconds on an unchanged
+  menu. This adds three simulation steps to the previous wait at 18 Hz. The demo itself keeps its
+  original duration.
+
 - **High-score initials** (approved 2026-12-18). The game accepts the current name after 30 seconds
   without a key. Each key restarts the wait. The original counted 7,968 idle iterations before accepting
   the name. Empty names still become `?`, and Enter and fire still finish the name immediately.

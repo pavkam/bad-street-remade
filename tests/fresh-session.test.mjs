@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
+import { STEP_MS } from '../dist/timing.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 import { ordinalOfTurn, recordedStreetOf, scoreOf } from './adapters/session-probe.mjs';
@@ -60,7 +61,8 @@ test('the menu starts with no idle frames and the first streets, and a demo with
   assert.equal(game.lobby.furthestStreetId, 3);
   const demo = await game.lobby.choose();
 
-  assert.equal(host.clock.tick, 160);
+  // The first wait displays the menu. The idle clock starts there.
+  assert.equal((host.clock.tick - 1) * STEP_MS, 9_000);
   assert.equal(renderer.presented, 1);
   assert.equal(demo.isDemo, true);
   assert.equal(demo.pollsLeft, 160);
