@@ -99,7 +99,7 @@ export function recordedPresetEnum() {
   ]);
 }
 
-/** The role byte a recording holds for a slot: 255 for a free one. */
+/** The role byte a recording holds for a unit's record: 255 for one that no unit has. */
 export function roleByte(role) {
   return role === undefined ? 255 : kindNumber(role);
 }

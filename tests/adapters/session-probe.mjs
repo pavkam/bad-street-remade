@@ -116,33 +116,6 @@ export function assignPlayerState(
   }
 }
 
-// The opponent panel tracks one actor slot, or none (reported as 255 here). The recordings keep a flag
-// for the blank panel; the game derives it from the previous slot, so only the pairs a game reaches
-// (blank exactly while the previous slot is none) can be set.
-export function setOpponentPanel({ hud, slots }, { slot, previous, cleared, countdown }) {
-  if (cleared !== (previous === 255)) {
-    throw new RangeError('The panel is blank exactly while the previous slot is none');
-  }
-
-  // The recording numbers the actors by slot (255: none); the game holds the actors themselves.
-  // A number that names no pool slot becomes a record without a role: a tracked actor that is gone.
-  const actorOf = (number) =>
-    number === 255 ? undefined : (slots.items[number] ?? { slot: number, role: undefined });
-
-  slots.opponent = actorOf(slot);
-  // The panel was drawn for `previous` (the recordings kept it apart from the followed actor): it is framed
-  // exactly when there was one. The old fields could also hold a previous slot on a panel that was never
-  // framed (11 of the 216 cases of opponentPanelVisible); no play reaches that. After the constructor the
-  // followed actor and the previous one are slot 0 with no frame, and prepareFirstMenu's startGame
-  // (for one player, so not the demo) clears both before any update can run; so does every
-  // startGame after the menu (a game after the demo, a new game after game over). The demo never updates the
-  // panel (stage-play skips it), and a two-player hand-over runs no startGame: the panel keeps what the
-  // last update left, which is framed or cleared. Proof of the digest: this probe on 917080f5, the code
-  // before the previous slot went, gives the same digest as the code after.
-  hud.opponentStamina = previous === 255 ? undefined : 10;
-  slots.opponentCountdown = countdown;
-}
-
 // The stage clock's cells under the names the pins and tests use. The recordings
 // count to the next second in updates, 50 a second and three a frame; the game counts the 17 frames.
 Object.defineProperties(BaseSession.prototype, {

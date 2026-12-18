@@ -4,11 +4,13 @@ import { UnitKind } from '../../dist/units/kinds.js';
 import { SpawnBehavior } from '../../dist/units/action.js';
 import { spawnName } from './unit-record.mjs';
 import { game as createGame } from '../../dist/game/game.js';
+import { MAX_ROOM_HOLDERS } from '../../dist/streets/playfield/street-units.js';
+import { emptyStreet, othersOf, statesOf } from './street-units.mjs';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
   const game = createGame({ randomInteger: () => 0 });
 
-  game.playfield.spawner.clearSlots();
+  emptyStreet(game);
   game.session.active.streetId = variant;
   game.session.active.checkpoint = checkpoint;
 
@@ -16,21 +18,23 @@ export function scheduleFixture(variant, checkpoint, scenario) {
   let stalled = false;
   let tick = 0;
   let allocations = 0;
-  const capacity = game.slots.lowestFreeWithRoom.bind(game.slots);
-  const allocate = game.playfield.spawner.spawn.bind(game.playfield.spawner);
+  const { spawner, units } = game.playfield;
+  const enter = spawner.enter.bind(spawner);
+  const allocate = spawner.spawn.bind(spawner);
 
-  game.slots.lowestFreeWithRoom = (...asked) => {
-    // Force short stalls even in waves whose asset mix never fills the shared pool.
-    const result = scenario === 'backpressure' && tick % 37 < 3 ? undefined : capacity(...asked);
+  // What the street's script asks: a unit waits while the street is full or its room is all in use.
+  spawner.enter = (spawn, behavior) => {
+    // Force short stalls even in waves whose mix of sizes never fills the street.
+    const forced = scenario === 'backpressure' && tick % 37 < 3;
 
-    if (result === undefined) {
+    if (forced || units.roomHolders() >= MAX_ROOM_HOLDERS || !units.hasPlaceFor(spawn.role)) {
       stalled = true;
     }
 
-    return result;
+    return forced ? 'retry' : enter(spawn, behavior);
   };
 
-  game.playfield.spawner.spawn = (actor, spawn, behavior) => {
+  spawner.spawn = (spawn, behavior) => {
     allocations++;
     let result;
 
@@ -38,23 +42,16 @@ export function scheduleFixture(variant, checkpoint, scenario) {
     if (scenario === 'allocation-results' && allocations % 7 <= 1) {
       result = allocations % 2 === 0 ? 'dropped' : 'retry';
     } else {
-      result = allocate(actor, spawn, behavior);
+      result = allocate(spawn, behavior);
     }
 
     return result;
   };
 
   function removeOpponents() {
-    for (let slot = 0; slot < game.slots.items.length; slot++) {
-      const actor = game.slots.items[slot];
-
-      if (actor === game.slots.player || actor.role === undefined) {
-        continue;
-      }
-
-      game.playfield.spawner.leaveRoom(actor);
-      actor.role = undefined;
-      actor.standing = undefined;
+    for (const actor of othersOf(game)) {
+      spawner.leaveRoom(actor);
+      units.leave(actor);
     }
   }
 
@@ -84,14 +81,14 @@ export function scheduleDigest(level, entry, path) {
   const { game, advance } = fixture;
   const digest = createHash('sha256');
   let count = 0;
-  // The entities the encounter brought into the pool during the update it is advanced in.
+  // The units the encounter brought into the street during the update it is advanced in.
   let spawned = 0;
   // Whether the street's own player spawn is still to come: until a player spawn is accepted.
   let playerPending = true;
   const allocate = game.playfield.spawner.spawn.bind(game.playfield.spawner);
 
-  game.playfield.spawner.spawn = (actor, spawn, behavior = SpawnBehavior.Default) => {
-    const result = allocate(actor, spawn, behavior);
+  game.playfield.spawner.spawn = (spawn, behavior = SpawnBehavior.Default) => {
+    const result = allocate(spawn, behavior);
 
     spawned += Number(result === 'spawned');
 
@@ -99,7 +96,7 @@ export function scheduleDigest(level, entry, path) {
       playerPending = false;
     }
 
-    digest.update(JSON.stringify([count, [actor.index, spawnName(spawn), behavior], result]));
+    digest.update(JSON.stringify([count, [spawnName(spawn), behavior], result]));
 
     return result;
   };
@@ -108,8 +105,9 @@ export function scheduleDigest(level, entry, path) {
     spawned = 0;
     advance(count);
     const encounter = game.stage.encounter;
-    const actors = game.slots.items.map(({ role, health, timeout, x, y }) => [
-      role ?? null,
+    // Everyone in the street, in the order they came in.
+    const actors = statesOf(game).map(({ role, health, timeout, x, y }) => [
+      role,
       health,
       timeout.passed,
       x,
