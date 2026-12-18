@@ -1,5 +1,5 @@
-import type { Blow } from '../combat/index.js';
-import type { HoldState } from '../combat/hold.js';
+import type { Blow } from './hit.js';
+import type { HoldState } from './hold.js';
 import type { UnitSpawn } from '../streets/entry.js';
 import { SIZE_MEASURES, type Standing } from './unit-size.js';
 import type { UnitKind } from './kinds.js';

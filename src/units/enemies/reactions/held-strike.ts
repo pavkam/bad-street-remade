@@ -1,4 +1,4 @@
-import { canRecoverFromLinkedAttack, hasLinkedAttackerMovedOn } from '../../../combat/hold.js';
+import { canRecoverFromLinkedAttack, hasLinkedAttackerMovedOn } from '../../hold.js';
 import type { Fighter } from '../fighter.js';
 import { sheet as playerSheet } from '../../player/poses.js';
 import { step } from '../../shared/frames.js';

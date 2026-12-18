@@ -37,8 +37,7 @@ export abstract class Reaction extends Action {
   private damageOfBlow(): number {
     const struckBy = this.player.state.blow.by;
 
-    // Every damage read follows a strike, which sets struckBy (the only caller of requestImpact is
-    // Unit.strike).
+    // Unit.receiveHit records the blow before the pending reaction runs.
     if (struckBy === undefined) {
       throw new RangeError('The player has not been struck by a hit');
     }

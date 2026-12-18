@@ -4,7 +4,7 @@
 // is up. Its pictures are copies of shipped ones under new names (examples/lurker/pictures). The
 // street it appears in is street.ts; page.ts plays both in a page of their own.
 import { type ActionSelection, SpawnBehavior, type Starts } from 'badstr/units/action.js';
-import { hit } from 'badstr/combat/index.js';
+import { hit } from 'badstr/units/hit.js';
 import { Impact } from 'badstr/units/impact.js';
 import { UnitSize } from 'badstr/units/unit-size.js';
 import { Fighter } from 'badstr/units/enemies/fighter.js';

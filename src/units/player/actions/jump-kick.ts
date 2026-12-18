@@ -1,7 +1,7 @@
 import { jump } from '../../../sounds/index.js';
 import { SoundPriority } from '../../sound-priority.js';
 import { UnitSignal } from '../../signal.js';
-import { hit } from '../../../combat/index.js';
+import { hit } from '../../hit.js';
 import { Impact } from '../../impact.js';
 import { step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';

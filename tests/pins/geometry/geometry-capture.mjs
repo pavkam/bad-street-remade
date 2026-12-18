@@ -1,7 +1,7 @@
 // Serves geometry.json: the reach tests, anchors, floor standing and the movement and projection of the
 // playfield over a fixed pseudo-random sequence of slot states, in the game's terms.
 import { createHash } from 'node:crypto';
-import { hurtExtentOf, reachesAcross, reachesInHeight } from '../../../dist/combat/reach.js';
+import { hurtExtentOf, reachesAcross, reachesInHeight } from '../../../dist/units/reach.js';
 import { Game } from '../../../dist/game/game.js';
 import { FAMILIES } from '../../../dist/units/families.js';
 import { Facing, UnitDirection } from '../../../dist/units/facing.js';

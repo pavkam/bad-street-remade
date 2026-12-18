@@ -73,9 +73,16 @@ export class UnitRoster {
     return unit;
   }
 
-  prepareActions(): void {
+  /** Visit occupied slots lazily so a unit can leave or enter during the walk. */
+  *inUse(): Generator<Unit> {
     for (const slot of this.game.slots.inUse()) {
-      prepareAction(this.of(slot));
+      yield this.of(slot);
+    }
+  }
+
+  prepareActions(): void {
+    for (const unit of this.inUse()) {
+      prepareAction(unit);
     }
   }
 }

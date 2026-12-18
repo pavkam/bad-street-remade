@@ -15,7 +15,7 @@ import {
 } from './reactions/knockback.js';
 import type { ActionPolicy, ActionSelection } from '../action.js';
 import { Impact } from '../impact.js';
-import { type HoldState, isLinkedAttackInProgress } from '../../combat/hold.js';
+import { type HoldState, isLinkedAttackInProgress } from '../hold.js';
 import { Interruption, partnerOf } from '../state.js';
 import { Facing } from '../facing.js';
 import type { BehaviorFactory, UnitSequence } from '../unit-script.js';

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hit } from '../dist/combat/index.js';
+import { hit } from '../dist/units/hit.js';
 import { Impact } from '../dist/units/impact.js';
 import { advanceAnimation } from '../dist/units/action-cycle.js';
 import { SpawnBehavior } from '../dist/units/action.js';
+import { Facing } from '../dist/units/facing.js';
+import { PlayerUnit } from '../dist/units/player/player.js';
 import { Enemy } from '../dist/units/enemies/enemy.js';
 import { Interruption } from '../dist/units/state.js';
 import { UnitBeat } from '../dist/units/unit-script.js';
@@ -36,20 +38,31 @@ function slot(index, projectedX) {
     actionLockTicks: 0,
     shownFrame: { framesLeft: 0, justStarted: false },
     timeout: { stepsLeft: undefined, passed: false },
-    seen: { projectedX },
+    blow: {},
+    seen: {
+      projectedX,
+      groundRow: 128,
+      facing: Facing.Right,
+      pose: { anchor: 0, hurt: { near: 0, far: 10, floor: 0, ceiling: 60 } },
+    },
   };
 }
 
 test('a unit plays in a world a test makes, without a game or a street', () => {
   const happened = [];
   const player = slot(0, 100);
+  const target = new PlayerUnit(
+    {
+      slots: { player },
+      play: { onHit: (attacker) => happened.push(`${attacker.index} strikes`) },
+    },
+    player,
+  );
   const guard = new Guard(
     {
       slots: { player, free: (left) => happened.push(`place ${left.index} is free`) },
       play: { street: { enemyReach: REACH } },
-      combat: {
-        strike: (striker, { impact }) => happened.push(`${striker.state.index} strikes: ${impact}`),
-      },
+      units: { inUse: () => [target], of: () => target },
       response: { requestShake: () => happened.push('shake') },
       geometry: { updateFloorStanding: () => undefined },
     },
@@ -57,17 +70,14 @@ test('a unit plays in a world a test makes, without a game or a street', () => {
   );
   const services = { leaveRoom: ({ index }) => happened.push(`${index} leaves its room`) };
 
+  guard.state.seen.facing = Facing.Left;
   guard.initializeBehavior(SpawnBehavior.Default);
   advanceAnimation(guard, services);
   assert.deepEqual(happened, [], 'the player stands just out of reach');
 
   player.seen.projectedX += 1;
   advanceAnimation(guard, services);
-  assert.deepEqual(happened, [
-    '1 strikes: knockdown',
-    'shake',
-    '1 leaves its room',
-    'place 1 is free',
-  ]);
+  assert.deepEqual(happened, ['1 strikes', 'shake', '1 leaves its room', 'place 1 is free']);
+  assert.equal(player.blow.by, PUSH);
   assert.equal(guard.removed, true);
 });

@@ -8,7 +8,7 @@ import { Impact } from '../impact.js';
 import { Unit } from '../unit.js';
 import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../../streets/entry.js';
-import { hit } from '../../combat/index.js';
+import { hit } from '../hit.js';
 import { UnitKind } from '../kinds.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';

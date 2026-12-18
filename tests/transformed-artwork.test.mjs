@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { transformedHitReaction } from '../dist/units/enemies/reactions/transform.js';
-import { HoldState } from '../dist/combat/hold.js';
+import { HoldState } from '../dist/units/hold.js';
 
 // A struck enemy takes the narrow artwork, then the wide fight cloud one, and goes back to the artwork it
 // had before the transformation: when the hit ends, and when the actor leaves the street while

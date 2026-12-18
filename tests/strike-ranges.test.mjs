@@ -3,8 +3,8 @@ import { UnitKind } from '../dist/units/kinds.js';
 import { unitPoses } from '../dist/units/families.js';
 import test from 'node:test';
 import { Impact } from '../dist/units/impact.js';
-import { hit } from '../dist/combat/index.js';
-import { reachesAcross, reachesInHeight } from '../dist/combat/reach.js';
+import { hit } from '../dist/units/hit.js';
+import { reachesAcross, reachesInHeight } from '../dist/units/reach.js';
 import { approachLands, spanOf, strikeWindow } from './adapters/strike-probe.mjs';
 
 const STAND = unitPoses[UnitKind.Mafioso].poses.WalkUpright;

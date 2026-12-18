@@ -153,11 +153,6 @@ export abstract class UnitEngine {
     this.control.pending = { selection: this.answerToSignal(signal), policy };
   }
 
-  /** Whether a blow of this kind lands on the unit: whether it has a reaction to it. */
-  reactsToImpact(impact: Impact): boolean {
-    return this.answerToImpact(impact) !== undefined;
-  }
-
   requestImpact(impact: Impact): void {
     this.control.pending = { selection: this.answerToImpact(impact), policy: 'forced' };
   }

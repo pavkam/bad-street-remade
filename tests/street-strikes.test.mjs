@@ -60,3 +60,25 @@ test('the player strikes the highest eligible slot and the opponent gauge follow
     assert.equal(other.blow.by, undefined);
   }
 });
+
+test('a unit can choose another enemy as its target without changing the opponent gauge', () => {
+  const { game, slots } = startCast({
+    cast: [{ preset: 'mafioso-from-right' }, { preset: 'mafioso-from-right' }],
+  });
+  const [player, first, second] = slots;
+  const attacker = game.units.of(first);
+  const target = game.units.of(second);
+  const opponent = game.hud.gauges.opponent;
+
+  Object.assign(first.seen, { projectedX: 100, facing: Facing.Right, groundRow: 160 });
+  Object.assign(second.seen, { projectedX: 160, facing: Facing.Right, groundRow: 160 });
+  assert.equal(attacker.canStrike(target), false);
+
+  attacker.canStrike = (other) => other === target;
+  assert.equal(attacker.strike(actions.ForwardStrike.hit), true);
+  assert.equal(first.target, second);
+  assert.equal(second.partner, first);
+  assert.equal(second.blow.by, actions.ForwardStrike.hit);
+  assert.equal(player.blow.by, undefined);
+  assert.equal(game.hud.gauges.opponent, opponent);
+});

@@ -1,6 +1,5 @@
 /** What the units know of the game: every interface it hands them. A test hands them its own. */
 
-import type { CombatEngine } from '../combat/engine.js';
 import type { FighterBlows } from './enemies/index.js';
 import type { UnitSpawn } from '../streets/entry.js';
 import type { SoundSystem } from '../audio/index.js';
@@ -58,6 +57,8 @@ export interface UnitPlay {
   readonly street: { readonly enemyReach: number };
   /** Adds points to the player's score; whether that earned a life. */
   award(points: number): boolean;
+  /** A strike landed, before the target reacts. */
+  onHit(attacker: Slot, target: Slot): void;
 }
 
 /** The places of the street, as a unit sees them. */
@@ -74,6 +75,8 @@ export interface UnitPlaces {
 
 /** The units in those places. */
 export interface UnitsInPlaces {
+  /** Live units in update order. */
+  inUse(): Iterable<Unit>;
   get(index: number): Unit | undefined;
   of(slot: Slot): Unit;
 }
@@ -136,8 +139,6 @@ export interface UnitContext {
   /** Spawning, and changing a unit's size. */
   readonly spawner: RoomKeeper;
   readonly rules: UnitRules;
-  /** What strikes and warns: how the units fight each other. */
-  readonly combat: Pick<CombatEngine, 'strike' | 'broadcast'>;
   /** Where a unit's anchors are, and whether the player stands on the floor. */
   readonly geometry: Pick<
     Geometry,

@@ -1,4 +1,4 @@
-import { HoldState } from '../../../combat/hold.js';
+import { HoldState } from '../../hold.js';
 import { sheet } from '../poses.js';
 import { requiredNamed } from '../../../utils.js';
 import { sameIdentity } from '../../action.js';

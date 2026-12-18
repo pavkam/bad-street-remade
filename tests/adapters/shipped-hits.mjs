@@ -1,7 +1,7 @@
 // Every hit of the shipped game by name. The game keeps no such list: a hit stands on the action or the
 // unit that strikes with it. The names and their order are those of the table the game had until
 // 2026-12-17, by which the pins and the recordings know them.
-import { hit } from '../../dist/combat/index.js';
+import { hit } from '../../dist/units/hit.js';
 import { Impact } from '../../dist/units/impact.js';
 import { UnitKind } from '../../dist/units/kinds.js';
 import {
