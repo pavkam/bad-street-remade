@@ -16,7 +16,6 @@ import type { Camera } from '../streets/camera.js';
 import type { StreetShake } from '../streets/shake.js';
 import type { PurseBonus } from '../units/enemies/granny.js';
 import type { Hud } from '../hud/index.js';
-import type { DemoPlayer } from '../session/demo-player.js';
 import type { StagePlay } from '../streets/stage-play.js';
 
 /** Leave a stage, skip a wait or finish entering a high score. */
@@ -138,7 +137,6 @@ export interface Game {
   readonly purse: PurseBonus;
   readonly highScores: HighScores;
   readonly lobby: Lobby;
-  readonly demoPlayer: DemoPlayer;
   /** The current playthrough and the street of its active player. */
   readonly session: Session;
   readonly street: Street;

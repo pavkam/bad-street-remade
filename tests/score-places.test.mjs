@@ -2,8 +2,8 @@ import { turnOfOrdinal } from './adapters/session-probe.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameParameters } from '../dist/parameters.js';
-import { OnePlayerSession } from '../dist/session/one-player-session.js';
-import { Player } from '../dist/session/player.js';
+import { session as createSession } from '../dist/session/index.js';
+import { player, SCORE_PLACES } from '../dist/session/player.js';
 import { addPacked, packedFromPoints, timeBonusPacked } from './adapters/bcd-score.mjs';
 
 // The score is a plain number. The packed-decimal form adds it as three packed decimal bytes with a decimal
@@ -21,7 +21,7 @@ export const departures = [
 ];
 
 const SCORES = 1_000_000;
-const scorer = new Player({ lives: 5, streetId: 1, stageNumber: 1 });
+const scorer = player({ lives: 5, streetId: 1, stageNumber: 1 });
 
 /** The score after an award of points, by the player's own rule. */
 function addPoints(points, award) {
@@ -65,7 +65,8 @@ test('every award below 10,000 adds as the packed-decimal form for scores spread
   }
 });
 
-const session = new OnePlayerSession({
+const session = createSession({
+  players: 1,
   rules: GameParameters.session,
   streetId: 1,
   onExtraLife() {},
@@ -85,7 +86,7 @@ function timeBonusOf({ player, score, lives, seconds }) {
   session.award =
     player === 0
       ? (points) => {
-          award.call(session, points);
+          award(points);
 
           return false;
         }
@@ -168,7 +169,7 @@ test('the approved departures are the packed-decimal values for player two and w
 });
 
 test('a score has six decimal places, wraps past 999,999 and is none when zero', () => {
-  assert.equal(Player.scorePlaces, 6);
+  assert.equal(SCORE_PLACES, 6);
   assert.equal(addPoints(999_999, 1), 0);
 });
 
@@ -176,7 +177,7 @@ test('a score has six decimal places, wraps past 999,999 and is none when zero',
 function earnsLife(points) {
   Object.assign(session.active, { score: points, lives: 1 });
 
-  return award.call(session, 0) && session.active.lives === 2;
+  return award(0) && session.active.lives === 2;
 }
 
 test('the extra-life bands are the fifty and hundred thousands', () => {

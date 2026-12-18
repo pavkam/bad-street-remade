@@ -110,7 +110,7 @@ function demoGestures() {
     const held = [];
 
     for (let poll = 0; poll < 40; poll++) {
-      held.push(maskOf(game.demoPlayer.readButtons()));
+      held.push(maskOf(game.session.readButtons()));
     }
 
     rows.push([draw, held]);

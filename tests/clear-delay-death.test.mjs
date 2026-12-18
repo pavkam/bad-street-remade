@@ -101,7 +101,7 @@ async function playerOneLosesALife(completion) {
     });
 
   assert.equal(await lose(), 'restart-stage');
-  assert.equal(session.activePlayerOrdinal, 2);
+  assert.equal(session.turn, 'second');
 
   return { session, lose, one: session.players[0], two: session.players[1] };
 }

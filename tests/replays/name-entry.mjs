@@ -8,6 +8,7 @@ import {
   entryScoreOf,
   entryTimeoutOf,
   nameTilesOf,
+  ordinalOfTurn,
   setScore,
   useMode,
 } from '../adapters/session-probe.mjs';
@@ -43,7 +44,7 @@ const NAME_BYTES = 6;
 function summaryOf({ session }, entry) {
   return [
     session.active.lives,
-    session.activePlayerOrdinal,
+    ordinalOfTurn(session.turn),
     [
       entry?.letters ?? 0,
       entry ? entry.rank * NAME_BYTES + entry.letters : 0,
@@ -139,11 +140,7 @@ export async function replayNameEntry(spec, random) {
           useMode(components, 2);
           components.session.alternate.lives = 1;
         }
-      } else if (
-        spec.players === 2 &&
-        secondDeathFrame === null &&
-        session.activePlayerOrdinal === 2
-      ) {
+      } else if (spec.players === 2 && secondDeathFrame === null && session.turn === 'second') {
         secondDeathFrame = frame + SECOND_DEATH_DELAY;
       } else if (frame === secondDeathFrame) {
         units.player.health = 0;

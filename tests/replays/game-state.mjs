@@ -1,6 +1,7 @@
 // What a baseline (tests/replays/baseline.json) holds of a frame: the session and the live actors in the
 // game's own terms (street, restart point, score in points, actor kind, pose name).
 import assert from 'node:assert/strict';
+import { ordinalOfTurn } from '../adapters/session-probe.mjs';
 
 /** The state of one frame of play, as plain data. */
 export function frameState({ session, units, camera }) {
@@ -13,7 +14,7 @@ export function frameState({ session, units, camera }) {
     clearDelayLeft: active.stage === 'clearing' ? active.clearDelayLeft : null,
     lives: active.lives,
     score: active.score,
-    activePlayer: session.activePlayerOrdinal,
+    activePlayer: ordinalOfTurn(session.turn),
     secondsRemaining: session.secondsRemaining,
     worldColumn: camera.worldColumn,
     // Everyone in the street, in the order they came in.

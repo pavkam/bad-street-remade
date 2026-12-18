@@ -79,7 +79,7 @@ const parameters = {
   },
 
   clock: {
-    /** The speed of the game. A second on the stage clock is a frame shorter (`FRAMES_PER_CLOCK_SECOND` in session/base-session.ts). */
+    /** The speed of the game. A second on the stage clock is a frame shorter (`FRAMES_PER_CLOCK_SECOND` in session/index.ts). */
     framesPerSecond: 18,
     /** Late frames are caught up, but this far behind (a paused tab) the game goes on from where it is. */
     maxFramesBehind: 9,
