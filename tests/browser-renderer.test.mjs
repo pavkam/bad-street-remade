@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { DisplayAspectRatio } from '../dist/geometry.js';
 import { browserRenderer } from '../dist/rendering/browser-renderer.js';
 import { canvasFont } from '../dist/rendering/canvas-font.js';
-import { rgbaBytes } from '../dist/rendering/index.js';
+import { image } from '../dist/rendering/index.js';
 import { colorOf } from '../dist/rendering/color.js';
 
 test('the renderer shows each pixel as the color it holds, opaque', () => {
@@ -11,7 +11,7 @@ test('the renderer shows each pixel as the color it holds, opaque', () => {
   const pixels = Uint32Array.from({ length: colors.length * 2 }, (_, index) =>
     colorOf(colors[index % colors.length]),
   );
-  const frame = rgbaBytes({ width: colors.length, height: 2, pixels });
+  const frame = image({ width: colors.length, height: 2, pixels }).rgbaBytes();
 
   assert.equal(frame.byteLength, pixels.byteLength);
 
@@ -25,7 +25,7 @@ test('the renderer shows each pixel as the color it holds, opaque', () => {
 
 test('RGBA bytes expose only the picture inside a larger buffer and track later changes', () => {
   const storage = Uint32Array.of(0, colorOf(0x123456), 0);
-  const bytes = rgbaBytes({ width: 1, height: 1, pixels: storage.subarray(1, 2) });
+  const bytes = image({ width: 1, height: 1, pixels: storage.subarray(1, 2) }).rgbaBytes();
 
   assert.equal(bytes.buffer, storage.buffer);
   assert.deepEqual([...bytes], [18, 52, 86, 255]);
@@ -34,8 +34,15 @@ test('RGBA bytes expose only the picture inside a larger buffer and track later 
 });
 
 test('RGBA views reject malformed pictures before canvas presentation', () => {
-  assert.throws(() => rgbaBytes({ width: 2, height: 1, pixels: new Uint32Array(1) }), RangeError);
-  assert.throws(() => rgbaBytes({ width: 1, height: 1, pixels: [0] }), TypeError);
+  assert.throws(
+    () => image({ width: 2, height: 1, pixels: new Uint32Array(1) }).rgbaBytes(),
+    RangeError,
+  );
+  assert.throws(() => image({ width: 1, height: 1, pixels: [0] }), TypeError);
+  assert.throws(
+    () => image({ width: 1, height: 1, pixels: Uint32Array.of(0), name: 7 }),
+    /image.name/,
+  );
 });
 
 test('RGB colors are whole 24-bit values and picture dimensions are whole positive numbers', () => {
@@ -45,7 +52,10 @@ test('RGB colors are whole 24-bit values and picture dimensions are whole positi
     assert.throws(() => colorOf(invalid), RangeError);
   }
 
-  assert.throws(() => rgbaBytes({ width: '2', height: 1, pixels: new Uint32Array(2) }), TypeError);
+  assert.throws(
+    () => image({ width: '2', height: 1, pixels: new Uint32Array(2) }).rgbaBytes(),
+    TypeError,
+  );
 });
 
 test('the renderer checks its canvas, signal and drawing context before it starts', () => {
@@ -80,5 +90,6 @@ test('a canvas font rejects invalid lines and checks the canvas result before ca
   const line = font.print('A');
 
   assert.equal(line.pixels.length, 64);
+  assert.equal(line.rgbaBytes().buffer, line.pixels.buffer);
   assert.equal(font.print('A'), line);
 });

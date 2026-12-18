@@ -1,4 +1,4 @@
-import { validateFont } from '../rendering/index.js';
+import { validateFont } from '../rendering/validation.js';
 import type { GameEnvironment, GameOptions } from './index.js';
 import type { Session } from '../session/index.js';
 import {

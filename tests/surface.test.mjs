@@ -1,3 +1,4 @@
+import { image } from '../dist/rendering/index.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
@@ -9,11 +10,12 @@ import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 // A few colors by a digit, so that a picture reads as rows of digits; 0 is a hole, . the black it starts as.
 const RGB = { 1: 0xaa0000, 2: 0x00aa00, 3: 0x0000aa, 7: 0xffff55 };
 const pixelOf = (digit) => (digit === '0' ? SCREEN_COLORS.Transparent : colorOf(RGB[digit]));
-const picture = (...rows) => ({
-  width: rows[0].length,
-  height: rows.length,
-  pixels: Uint32Array.from(rows.join(''), pixelOf),
-});
+const picture = (...rows) =>
+  image({
+    width: rows[0].length,
+    height: rows.length,
+    pixels: Uint32Array.from(rows.join(''), pixelOf),
+  });
 const rowsOf = ({ width, height, pixels }) => {
   const digits = Array.from(
     pixels,
@@ -35,7 +37,7 @@ const sprite = picture('12', '03');
 function drawn(place) {
   const screen = inPixels(4, 4);
 
-  screen.image(sprite, { left: 0, top: 0, height: 4, ...place });
+  screen.image(sprite, { height: 4, ...place });
 
   return rowsOf(screen);
 }
@@ -45,6 +47,25 @@ test('a picture is as large as it is told, keeps its shape, and shows what is be
   assert.deepEqual(drawn({ height: 2 }), ['12..', '.3..', '....', '....']);
   assert.deepEqual(drawn({ width: 4, height: 2 }), ['1122', '..33', '....', '....']);
   assert.deepEqual(drawn({ mirrored: true }), ['2211', '2211', '33..', '33..']);
+});
+
+test('omitted geometry draws at native pixel size and defaults each coordinate to zero', () => {
+  const screen = surface({ width: 4, height: 3 });
+  const bar = picture('12');
+
+  screen.image(bar);
+  screen.image(bar, { left: 50 });
+  screen.image(bar, { top: 100 / 3, mirrored: true });
+  assert.deepEqual(rowsOf(screen), ['1212', '21..', '....']);
+});
+
+test('one dimension preserves the image proportions even when the view scales each axis differently', () => {
+  const screen = surface({ width: 8, height: 4 });
+  const bar = picture('12');
+
+  screen.image(bar, { width: 50 });
+  screen.image(bar, { height: 50, left: 50 });
+  assert.deepEqual(rowsOf(screen), ['11221122', '11221122', '........', '........']);
 });
 
 test('what leaves the view is cut off', () => {
@@ -70,11 +91,24 @@ test('a clipped view and its parent share one image and draw in call order', () 
   assert.deepEqual(rowsOf(front), ['1111', '1111']);
 });
 
+test('the screen and its views expose the same live RGBA bytes', () => {
+  const screen = surface({ width: 2, height: 1 });
+  const right = screen.view(
+    { left: 0, top: 0, width: 1, height: 1 },
+    { left: 50, top: 0, width: 50, height: 100 },
+  );
+  const bytes = right.rgbaBytes();
+
+  assert.equal(bytes.buffer, screen.pixels.buffer);
+  right.fill(0x123456);
+  assert.deepEqual([...bytes], [0, 0, 0, 255, 18, 52, 86, 255]);
+});
+
 test('a surface can draw its own image across overlapping pixels', () => {
   const screen = inPixels(4, 1);
 
-  screen.image(picture('1237'), { left: 0, top: 0, height: 1 });
-  screen.image(screen, { left: 1, top: 0, height: 1 });
+  screen.image(picture('1237'));
+  screen.image(screen, { left: 1 });
   assert.deepEqual(rowsOf(screen), ['1123']);
 });
 
@@ -125,13 +159,13 @@ test('past its end a street shows the scenery 230 columns earlier', () => {
   scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);
   scenery.entry = {
     firstColumn: 0,
-    panorama: {
+    panorama: image({
       width: columns * COLUMN,
       height: 168,
       pixels: Uint32Array.from({ length: columns * COLUMN * 168 }, (_, at) =>
         colorAt(Math.floor((at % (columns * COLUMN)) / COLUMN)),
       ),
-    },
+    }),
   };
   camera.worldColumn = columns + 1;
 
@@ -264,9 +298,12 @@ test('invalid surface inputs fail before drawing ink or a background', () => {
   const place = { left: 0, top: 0, height: 2 };
 
   assert.throws(() => surface.fill(RGB[1], { ...place, width: -1 }), RangeError);
+  assert.throws(() => surface.image({ ...sprite, rgbaBytes: null }), /rgbaBytes/);
   assert.throws(() => surface.image(sprite, { ...place, left: '0' }), TypeError);
   assert.throws(() => surface.image(sprite, { ...place, mirrored: 1 }), TypeError);
   assert.throws(() => surface.image(sprite, { ...place, width: NaN }), RangeError);
+  assert.throws(() => surface.image(sprite, { width: 0 }), RangeError);
+  assert.throws(() => surface.image(sprite, { height: -1 }), RangeError);
   assert.throws(() => surface.text(42, font, style), TypeError);
   assert.throws(() => surface.text('A', null, style), TypeError);
   assert.throws(() => surface.text('A', font, { ...style, align: 'constructor' }), RangeError);

@@ -1,3 +1,4 @@
+import { image } from '../dist/rendering/index.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { surface } from '../dist/rendering/surface.js';
@@ -35,7 +36,7 @@ test('a recording speaker keeps what it was asked, in order, with the tick of ea
 });
 
 test('a renderer counts pictures, keeps copies when asked and refuses more than its budget', () => {
-  const picture = { width: 1, height: 1, pixels: new Uint32Array([7]) };
+  const picture = image({ width: 1, height: 1, pixels: new Uint32Array([7]) });
   const keeping = new RecordingRenderer(2, true);
 
   keeping.render(picture);
@@ -69,7 +70,8 @@ test('recorded surfaces keep independent image data without live drawing methods
 
   recording.render(screen);
   screen.fill(0xffffff);
-  assert.deepEqual(recording.pictures, [{ width, height, pixels }]);
+  assert.deepEqual(recording.pictures, [image({ width, height, pixels })]);
+  assert.deepEqual([...recording.pictures[0].rgbaBytes()], [0, 0, 0, 255, 0, 0, 0, 255]);
 });
 
 test('a recording renderer rejects invalid options and counts only accepted pictures', () => {
@@ -77,7 +79,7 @@ test('a recording renderer rejects invalid options and counts only accepted pict
   assert.throws(() => new RecordingRenderer(1, 'yes'), TypeError);
   assert.throws(() => new RecordingRenderer(1, true, 42), TypeError);
   const renderer = new RecordingRenderer(1, true);
-  const picture = { width: 1, height: 1, pixels: Uint32Array.of(0) };
+  const picture = image({ width: 1, height: 1, pixels: Uint32Array.of(0) });
 
   assert.throws(() => renderer.render({ ...picture, width: 2 }), RangeError);
   assert.equal(renderer.presented, 0);

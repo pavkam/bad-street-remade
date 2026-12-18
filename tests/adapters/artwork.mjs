@@ -1,4 +1,5 @@
 // The game's artwork as it ships, and picture files as the game holds them.
+import { image } from '../../dist/rendering/index.js';
 import { readFileSync } from 'node:fs';
 import { hud } from '../../dist/hud/index.js';
 import { drawnBy } from './recording-surface.mjs';
@@ -27,13 +28,13 @@ export function fileBitmap(path) {
     path,
   );
 
-  return {
+  return image({
     width,
     height,
     pixels: Uint32Array.from(pixels, (index) =>
       index === transparent ? SCREEN_COLORS.Transparent : colorOf(palette[index]),
     ),
-  };
+  });
 }
 
 /** One life and a partly depleted bar exercise every picture the HUD imports. */

@@ -1,3 +1,4 @@
+import { image } from '../dist/rendering/index.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hud } from '../dist/hud/index.js';
@@ -171,7 +172,7 @@ test('the entire HUD scales independently on each axis, including right-aligned 
 
 test('a replacement background covers the panel at fractional scales and stops at the street', () => {
   const colors = [0x102030, 0x445566, 0x778899, 0xaabbcc].map(colorOf);
-  const background = { width: 2, height: 2, pixels: Uint32Array.from(colors) };
+  const background = image({ width: 2, height: 2, pixels: Uint32Array.from(colors) });
   const panel = hud({ font, pictures: new Map([['background', background]]) });
 
   // Keep the panel bare so all four corners of the stretched artwork are visible.

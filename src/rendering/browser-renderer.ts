@@ -1,4 +1,5 @@
-import { type Image, type Renderer, rgbaBytes, type Size, validateSize } from './index.js';
+import type { Image, Renderer, Size } from './index.js';
+import { validateSize } from './validation.js';
 
 /** Render on demand. A resize changes only the displayed size and never advances the game. */
 export function browserRenderer(
@@ -36,7 +37,7 @@ export function browserRenderer(
 
       // Stills and composed pictures can have the same size but different buffers, or vice versa.
       if (source !== pixels || frame?.width !== width || frame.height !== height) {
-        frame = new ImageData(rgbaBytes(image), width, height);
+        frame = new ImageData(image.rgbaBytes(), width, height);
         source = pixels;
       }
 

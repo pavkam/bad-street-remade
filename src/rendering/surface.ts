@@ -1,6 +1,7 @@
 import { colorOf, SCREEN_COLORS } from './color.js';
-import { validateFont, validateImage, validateSize } from './index.js';
-import type { Area, Font, Image, ImagePlace, Size, Surface, TextStyle } from './index.js';
+import { validateFont, validateImage, validateSize } from './validation.js';
+import { image } from './index.js';
+import type { Area, DrawGeometry, Font, Image, Size, Surface, TextStyle } from './index.js';
 
 /** Allocate one opaque black screen. All its views draw into the same pixel buffer. */
 export function surface(size: Size): Surface {
@@ -9,7 +10,7 @@ export function surface(size: Size): Surface {
   const { width, height } = size;
   const pixels = new Uint32Array(width * height).fill(colorOf(BLACK));
 
-  return drawingView({ width, height, pixels }, WHOLE, WHOLE);
+  return drawingView(image({ width, height, pixels }), WHOLE, WHOLE);
 }
 
 const WHOLE: Area = { left: 0, top: 0, width: 100, height: 100 };
@@ -95,6 +96,15 @@ function drawingView(target: Image, view: Area, region: Area): Surface {
     return (pixels * view.width) / frame.width;
   }
 
+  function heightOf(source: Image, width?: number): number {
+    const pixels =
+      width === undefined
+        ? source.height
+        : (width * frame.width * source.height) / (view.width * source.width);
+
+    return (pixels * view.height) / frame.height;
+  }
+
   function fill(color: number, area: Area = view): void {
     // A street can fill a zero-width area after scrolling fully into view.
     validateArea(area, true);
@@ -149,14 +159,20 @@ function drawingView(target: Image, view: Area, region: Area): Surface {
       return drawingView(target, area, region);
     },
     fill,
-    image(source: Image, place: ImagePlace): void {
+    image(source: Image, geometry: DrawGeometry = {}): void {
       validateImage(source);
 
       if (frame.width === 0 || frame.height === 0) {
         return;
       }
 
-      const { left, top, height, width = widthOf(source, height), mirrored = false } = place;
+      const {
+        left = 0,
+        top = 0,
+        height = heightOf(source, geometry.width),
+        width = widthOf(source, height),
+        mirrored = false,
+      } = geometry;
       const area = { left, top, width, height };
 
       validateArea(area);
