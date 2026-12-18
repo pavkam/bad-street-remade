@@ -1,6 +1,6 @@
 import { originalStreetPictures, withDuskNames } from './original-artwork.mjs';
 import { colourOf, HOLE } from '../../dist/rendering/colour.js';
-import { RECORDED_COLOURS } from './recorded/game-colours.mjs';
+import { PALETTE } from './palette-numbers.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/artwork/bundled-artwork.js';
 
 // Artwork for the tests of the drawing: every shipped picture's name and size, with pixels made up here.
@@ -31,8 +31,8 @@ function colours(name) {
 const SECOND_LIGHT_RED = 8;
 const OWN_COLOURS_FROM = 0x00_01_00;
 const standInRgb = (number) =>
-  number < RECORDED_COLOURS.length && number !== SECOND_LIGHT_RED
-    ? RECORDED_COLOURS[number]
+  number < PALETTE.length && number !== SECOND_LIGHT_RED
+    ? PALETTE[number]
     : OWN_COLOURS_FROM + number;
 const NUMBER_OF = new Map(
   Array.from({ length: TRANSPARENT }, (_, number) => [colourOf(standInRgb(number)), number]),

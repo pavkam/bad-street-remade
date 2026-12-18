@@ -6,12 +6,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodeIndexedPng } from '../../../tools/build/indexed-png.mjs';
 import { LEGACY_SPRITE_INKS } from '../../adapters/legacy-sprites.mjs';
-import { RECORDED_COLOURS } from '../../adapters/recorded/game-colours.mjs';
+import { PALETTE } from '../../adapters/palette-numbers.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 /** The number that draws nothing: the one after the game's sixteen colours. */
-const TRANSPARENT_INDEX = RECORDED_COLOURS.length;
-const palette = [...RECORDED_COLOURS, 0x000000];
+const TRANSPARENT_INDEX = PALETTE.length;
+const palette = [...PALETTE, 0x000000];
 
 /**
  * An indexed PNG of a picture drawn from rows of colour digits (hex: the figure is drawn in the
