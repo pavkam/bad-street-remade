@@ -2,6 +2,7 @@ import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { build } from 'esbuild';
+import { PictureError } from './indexed-png.mjs';
 import { keepImportsExceptPictures, pngImport } from './png-import.mjs';
 import { bundleOptions, bundlePage, GENERATED, inRoot, root } from './page-bundle.mjs';
 import { pictureModule } from './picture-pack.mjs';
@@ -25,7 +26,7 @@ function compileTypeScript() {
 }
 
 /**
- * The sources that import pictures (the streets, and the examples, which are transpiled beside them)
+ * The sources that import pictures (the HUD and the streets)
  * get the pictures put inside them, in dist/, where Node loads them; the browser bundle imports them itself.
  */
 async function putPicturesIn() {
@@ -34,14 +35,26 @@ async function putPicturesIn() {
     .map((file) => `src/${file}`)
     .filter((file) => /\.png';/.test(readFileSync(inRoot(file), 'utf8')));
 
-  await build({
+  const { metafile } = await build({
     ...bundleOptions,
+    metafile: true,
     entryPoints: importing,
     plugins: [pngImport, keepImportsExceptPictures],
     outdir: 'dist',
     outbase: 'src',
     allowOverwrite: true,
   });
+
+  // Imported paths are the source of truth for the HUD artwork.
+  const folder = 'assets/graphics/hud';
+
+  for (const file of readdirSync(inRoot(folder), { recursive: true })) {
+    const path = `${folder}/${file.replaceAll('\\', '/')}`;
+
+    if (path.endsWith('.png') && !(path in metafile.inputs)) {
+      throw new PictureError(path, 'The status panel imports no such picture');
+    }
+  }
 }
 
 async function writeModule(path, value) {

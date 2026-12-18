@@ -14,6 +14,11 @@ export interface Picture extends Size {
   readonly pixels: Uint32Array<ArrayBuffer>;
 }
 
+/** An imported PNG, identified by its filename without the extension. */
+export interface NamedPicture extends Picture {
+  readonly name: string;
+}
+
 /** The game's screen size in pixels before the page scales it to fit. */
 export const PICTURE_SIZE: Size = { width: 320, height: 200 };
 

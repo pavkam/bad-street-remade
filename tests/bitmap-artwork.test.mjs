@@ -79,10 +79,6 @@ test('the page and Node get the pictures the authored files hold, decoded when t
   assert.equal(artwork.title.width, title.width);
   assert.equal(artwork.title.height, title.height);
 
-  for (const [name, picture] of artwork.hud) {
-    assert.deepEqual(picture, fileBitmap(`assets/graphics/hud/${name}.png`), name);
-  }
-
   assert.deepEqual(artwork.title, fileBitmap('assets/graphics/title.png'));
 
   // The page receives RGBA pixels. The PNG decoder stays in the build.

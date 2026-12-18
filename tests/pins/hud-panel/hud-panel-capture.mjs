@@ -22,9 +22,9 @@ const MOST = 10;
 export function shownBy(hud) {
   return {
     labelsBuilt: hud.labelsVisible,
-    clock: hud.clock.text(),
-    clockSeconds: hud.clock.seconds,
-    clockDark: hud.clock.dark,
+    clock: hud.clockText(),
+    clockSeconds: hud.clockSeconds,
+    clockDark: hud.clockDark,
     stageNumber: hud.stageNumber ?? null,
     playerGauge: hud.playerStamina ?? null,
     opponentGauge: hud.opponentStamina ?? null,
@@ -91,20 +91,20 @@ export function captureHudPanel() {
 
   for (const seconds of [0, 5, 99, 100, 7, 120, 7]) {
     game.session.secondsRemaining = seconds;
-    hud.clock.show(game.session.secondsRemaining);
+    hud.showTime(game.session.secondsRemaining);
     note(`clock ${seconds}`);
   }
 
-  hud.clock.resetFlash();
+  hud.resetFlash();
   note('clock ink reset');
 
   for (const seconds of [30, 9, 9, 9]) {
     game.session.secondsRemaining = seconds;
-    hud.clock.show(game.session.secondsRemaining);
+    hud.showTime(game.session.secondsRemaining);
 
     for (let update = 0; update < 14; update++) {
-      hud.clock.blinkLowTimeWarning();
-      note(`warning ${seconds} update ${update}`, hud.clock.warningCountdown);
+      hud.blinkLowTimeWarning();
+      note(`warning ${seconds} update ${update}`, hud.warningCountdown);
     }
   }
 

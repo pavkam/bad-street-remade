@@ -1,22 +1,27 @@
+import background from '../../assets/graphics/hud/background.png';
+import life from '../../assets/graphics/hud/life.png';
+import livesEnd from '../../assets/graphics/hud/lives-end.png';
+import staminaFilled from '../../assets/graphics/hud/stamina-filled.png';
+import staminaDepleted from '../../assets/graphics/hud/stamina-depleted.png';
+import staminaEnd from '../../assets/graphics/hud/stamina-end.png';
 import { SCREEN_COLOURS } from '../rendering/colour.js';
-import type { Font, Layer, Picture, Surface } from '../rendering/index.js';
+import type { Font, Layer, NamedPicture, Picture, Surface } from '../rendering/index.js';
 import { ok, validateInteger, validateObject } from '../utils.js';
-import { clock, type HudClock } from './clock.js';
-import {
-  COLUMN_WIDTH,
-  GAUGES,
-  LINE_HEIGHT,
-  LINES,
-  numberText,
-  PANEL,
-  PANELS,
-  type Place,
-  STAGE_NUMBER_PLACES,
-} from './layout.js';
-import type { HudPictureName } from './pictures.js';
+
+/** Percentage of screen height reserved above the street, including the spacer. */
+export const HUD_HEIGHT = 16;
+
+/** Number of digits on the stage clock. Street time limits must fit. */
+export const CLOCK_DIGITS = 3;
+
+const LOW_TIME_SECONDS = 10;
+const FLASH_FRAMES = 3;
+const STAGE_DIGITS = 2;
 
 const INITIALS = 3;
 const SCORE_DIGITS = 6;
+// The lives end beneath the last score digit and can fill the left margin, too.
+const LIFE_SLOTS = SCORE_DIGITS + 1;
 const STAMINA_SEGMENTS = 10;
 const TURN_LABELS = { first: '1UP  S»', second: '2UP  S»' };
 
@@ -30,12 +35,22 @@ interface PlayerPanel {
 
 interface Look {
   readonly font: Font;
-  readonly pictures: ReadonlyMap<string, Picture>;
+  /** Optional replacements keyed by the imported filename without its extension. */
+  readonly pictures?: ReadonlyMap<string, Picture> | undefined;
 }
 
 /** Values currently on screen. Scores and lives change only when the caller displays them. */
 export interface Hud extends Layer {
-  readonly clock: HudClock;
+  clockSeconds: number | undefined;
+  clockDark: boolean;
+  warningCountdown: number;
+  showTime(seconds: number): void;
+  holdClock(): void;
+  releaseClock(): void;
+  resetFlash(): void;
+  blinkLowTimeWarning(): void;
+  /** The time bonus uses the digits even during the dark half of a flash. */
+  clockText(): string;
   readonly panels: Record<Side, PlayerPanel>;
   labelsVisible: boolean;
   leaderInitials: string;
@@ -50,6 +65,17 @@ export interface Hud extends Layer {
   showLeader(leader: { name: string; score: number }): void;
   startStamina(): void;
   updateStamina(player: number, opponent?: number): void;
+}
+
+function numberText(value: number, places: number): string {
+  return String(value % 10 ** places).padStart(places, ' ');
+}
+
+/** The stage number on both the card and the HUD wraps to zero after 99. */
+export function stageText(stage: number): string {
+  validateInteger(stage, 'Stage');
+
+  return numberText(stage, STAGE_DIGITS);
 }
 
 function blankPanel(): PlayerPanel {
@@ -72,15 +98,26 @@ function stamina(health: number): number {
 /** A status panel that draws the supplied values without reading the game or advancing play. */
 export function hud(look: Look): Hud {
   validateObject(look, 'HUD options');
-  validateObject(look.pictures, 'HUD pictures');
 
-  if (typeof look.font !== 'function' || typeof look.pictures.get !== 'function') {
-    throw new TypeError('The HUD needs a font and a picture map');
+  if (typeof look.font !== 'function') {
+    throw new TypeError('The HUD needs a font');
   }
 
+  if (look.pictures !== undefined) {
+    validateObject(look.pictures, 'HUD pictures');
+
+    if (typeof look.pictures.get !== 'function') {
+      throw new TypeError('HUD pictures must support get()');
+    }
+  }
+
+  // Keep the previous reading while the next street scrolls in.
+  let held: { clockSeconds: number | undefined; clockDark: boolean } | undefined;
   const panels = { first: blankPanel(), second: blankPanel() };
   const display: Hud = {
-    clock: clock(),
+    clockSeconds: undefined,
+    clockDark: false,
+    warningCountdown: 0,
     panels,
     labelsVisible: false,
     leaderInitials: 'TOP',
@@ -94,7 +131,44 @@ export function hud(look: Look): Hud {
       display.stageNumber = undefined;
       display.playerStamina = undefined;
       display.opponentStamina = undefined;
-      display.clock.reset();
+      display.clockSeconds = undefined;
+      display.clockDark = false;
+      held = undefined;
+    },
+    showTime(seconds) {
+      validateInteger(seconds, 'Clock seconds');
+      display.clockSeconds = seconds;
+    },
+    holdClock() {
+      held = { clockSeconds: display.clockSeconds, clockDark: display.clockDark };
+    },
+    releaseClock() {
+      held = undefined;
+    },
+    clockText() {
+      const { clockSeconds } = held ?? display;
+
+      return clockSeconds === undefined
+        ? ' '.repeat(CLOCK_DIGITS)
+        : numberText(clockSeconds, CLOCK_DIGITS);
+    },
+    resetFlash() {
+      display.clockDark = false;
+      display.warningCountdown = 0;
+    },
+    blinkLowTimeWarning() {
+      if (display.clockSeconds === undefined || display.clockSeconds >= LOW_TIME_SECONDS) {
+        return;
+      }
+
+      ok(display.warningCountdown >= 0 && display.warningCountdown < FLASH_FRAMES);
+
+      if (display.warningCountdown === 0) {
+        display.warningCountdown = FLASH_FRAMES;
+        display.clockDark = !display.clockDark;
+      }
+
+      display.warningCountdown--;
     },
     showTurn(player, twoPlayers) {
       checkSide(player);
@@ -124,7 +198,7 @@ export function hud(look: Look): Hud {
     },
     showLives(player, lives) {
       if (lives !== undefined) {
-        validateInteger(lives, 'Lives', 0, PANELS.first.livesEnd.x / COLUMN_WIDTH);
+        validateInteger(lives, 'Lives', 0, LIFE_SLOTS);
       }
 
       if (player !== undefined) {
@@ -160,7 +234,7 @@ export function hud(look: Look): Hud {
       }
     },
     draw(surface) {
-      draw(surface, look, display);
+      draw(surface, look, display, (held ?? display).clockDark);
     },
   };
 
@@ -168,59 +242,69 @@ export function hud(look: Look): Hud {
 }
 
 /** Draw the background, then the two panels and the shared middle column. */
-function draw(surface: Surface, { font, pictures }: Look, display: Hud): void {
+function draw(surface: Surface, { font, pictures }: Look, display: Hud, clockDark: boolean): void {
   const { text, highlight } = SCREEN_COLOURS;
-  const height = LINE_HEIGHT;
+  // Three rows and a spacer. Widths are percentages of the screen, one character per segment.
+  const rows = 4;
+  const height = HUD_HEIGHT / rows;
+  const column = 2.5;
+  const playerWidth = 27.5;
+  const headerInset = 7.5;
+  const labelEnd = 45;
+  const barStart = labelEnd + column;
+  const scoreLine = height;
+  const livesLine = 2 * height;
 
-  function label(value: string, place: Place & { align?: 'right' }, colour: number): void {
-    surface.text(value, { ...place, font, width: value.length * COLUMN_WIDTH, height, colour });
+  function label(value: string, x: number, top: number, colour: number): void {
+    surface.text(value, { x, top, font, width: value.length * column, height, colour });
   }
 
-  function pictureOf(name: HudPictureName): Picture {
-    const picture = pictures.get(name);
-
-    if (!picture) {
-      throw new RangeError(`The panel has no picture ${name}`);
-    }
-
-    return picture;
+  function caption(value: string, top: number): void {
+    surface.text(value, {
+      x: labelEnd,
+      top,
+      align: 'right',
+      font,
+      width: value.length * column,
+      height,
+      colour: text,
+    });
   }
 
-  function piece(name: HudPictureName, left: number, top: number): void {
-    surface.picture(pictureOf(name), { left, top, width: COLUMN_WIDTH, height });
+  function piece(picture: NamedPicture, left: number, top: number): void {
+    surface.picture(pictures?.get(picture.name) ?? picture, { left, top, width: column, height });
   }
 
-  function drawPlayer(side: Side): void {
+  function drawPlayer(side: Side, left: number): void {
     const { header, lives, score } = display.panels[side];
-    const place = PANELS[side];
+    const scoreLeft = left + column;
+    const scoreRight = scoreLeft + SCORE_DIGITS * column;
 
     if (header === 'turn') {
-      label(TURN_LABELS[side], place.turn, text);
+      label(TURN_LABELS[side], left + headerInset, 0, text);
     } else if (header === 'leader') {
       ok(side === 'second');
       const initials = display.leaderInitials.slice(0, INITIALS);
 
-      label(initials.padEnd(TURN_LABELS.second.length), place.turn, text);
+      label(initials.padEnd(TURN_LABELS.second.length), left + headerInset, 0, text);
     }
 
     if (display.stageNumber?.player === side) {
-      label(numberText(display.stageNumber.number, STAGE_NUMBER_PLACES), place.stage, highlight);
+      label(stageText(display.stageNumber.number), scoreRight + column, scoreLine, highlight);
     }
 
     if (score !== undefined) {
-      label(numberText(score, SCORE_DIGITS), place.score, highlight);
+      label(numberText(score, SCORE_DIGITS), scoreLeft, scoreLine, highlight);
     }
 
     if (lives !== undefined && lives > 0) {
-      const { x, top } = place.livesEnd;
+      ok(Number.isInteger(lives) && lives <= LIFE_SLOTS);
 
-      ok(Number.isInteger(lives) && lives * COLUMN_WIDTH <= x);
-
-      for (let life = lives; life > 0; life--) {
-        piece('life', x - life * COLUMN_WIDTH, top);
+      for (let remaining = lives; remaining > 0; remaining--) {
+        piece(life, scoreRight - remaining * column, livesLine);
       }
 
-      piece('lives-end', x, top);
+      piece(livesEnd, scoreRight, livesLine);
     }
   }
 
@@ -232,35 +316,34 @@ function draw(surface: Surface, { font, pictures }: Look, display: Hud): void {
     ok(Number.isInteger(segments) && segments >= 0 && segments <= STAMINA_SEGMENTS);
 
     for (let i = 0; i < STAMINA_SEGMENTS; i++) {
-      piece(
-        i < segments ? 'stamina-filled' : 'stamina-depleted',
-        GAUGES.left + i * COLUMN_WIDTH,
-        top,
-      );
+      piece(i < segments ? staminaFilled : staminaDepleted, barStart + i * column, top);
     }
 
-    piece('stamina-end', GAUGES.left + STAMINA_SEGMENTS * COLUMN_WIDTH, top);
+    piece(staminaEnd, barStart + STAMINA_SEGMENTS * column, top);
   }
 
-  surface.picture(pictureOf('background'), PANEL);
-  drawPlayer('first');
-  drawPlayer('second');
+  surface.picture(pictures?.get(background.name) ?? background, {
+    left: 0,
+    top: 0,
+    width: 100,
+    height: HUD_HEIGHT,
+  });
+  drawPlayer('first', 0);
+  drawPlayer('second', 100 - playerWidth);
 
   if (display.labelsVisible) {
-    label('TIME', { align: 'right', x: GAUGES.labelsEnd, top: LINES.turn }, text);
-    label('PLAYER', { align: 'right', x: GAUGES.labelsEnd, top: LINES.score }, text);
+    caption('TIME', 0);
+    caption('PLAYER', scoreLine);
   }
 
-  const digits = display.clock.visibleText();
-
-  if (digits !== undefined) {
-    label(digits, { x: GAUGES.left, top: LINES.turn }, highlight);
+  if (!clockDark) {
+    label(display.clockText(), barStart, 0, highlight);
   }
 
   if (display.opponentStamina !== undefined) {
-    label('ENEMY', { align: 'right', x: GAUGES.labelsEnd, top: LINES.lives }, text);
+    caption('ENEMY', livesLine);
   }
 
-  drawStamina(LINES.score, display.playerStamina);
-  drawStamina(LINES.lives, display.opponentStamina);
+  drawStamina(scoreLine, display.playerStamina);
+  drawStamina(livesLine, display.opponentStamina);
 }

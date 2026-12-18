@@ -2,7 +2,7 @@
  * The core game mechanics that several parts share: lives and health, what a blow costs and
  * scores, the jump's momentum and the game's speed. The units read theirs as their `rules` (`UnitRules` in units/index.ts). Every other
  * tunable value stands as a named constant in the file that uses it (the HUD's flash times in
- * hud/clock.ts, the clear delay in session/player.ts, the demo's gestures in session/demo-player.ts), and what decides an enemy's choices stands with the enemy in its own file.
+ * hud/index.ts, the clear delay in session/player.ts, the demo's gestures in session/demo-player.ts), and what decides an enemy's choices stands with the enemy in its own file.
  *
  * Times are in frames, unless a name says seconds: every unit takes one step in a frame, and every counter
  * goes down by one in it. Distances are world units (the world is 512 wide; a scene column is two), and

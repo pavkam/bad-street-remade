@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hud as panel } from '../dist/hud/index.js';
-import { hudPictureNames } from '../dist/hud/pictures.js';
-import { numberText } from '../dist/hud/layout.js';
+import { hud as panel, stageText } from '../dist/hud/index.js';
 import { drawnBy } from './adapters/recording-surface.mjs';
-
-const pictures = new Map(hudPictureNames.map((name) => [name, { name }]));
 
 // Every place of the status panel, in percents of the screen: where each word, figure and bar is drawn.
 const PLACES = {
@@ -35,12 +31,12 @@ const PLACES = {
 };
 
 test('the panel draws its words, figures and bars at their places', () => {
-  const hud = panel({ font: () => assert.fail('Unexpected rasterization'), pictures });
+  const hud = panel({ font: () => assert.fail('Unexpected rasterization') });
   const places = {};
 
   for (const name of ['first', 'second']) {
     hud.reset();
-    hud.clock.show(45);
+    hud.showTime(45);
     hud.startStamina();
     hud.updateStamina(10, 10);
     hud.showTurn(name, true);
@@ -97,7 +93,7 @@ test('the HUD validates inputs before changing a readout', () => {
   const hud = panel({ font: () => {}, pictures: new Map() });
 
   assert.throws(() => hud.showScore('first', '12'), TypeError);
-  assert.throws(() => hud.clock.show(null), TypeError);
+  assert.throws(() => hud.showTime(null), TypeError);
   assert.throws(() => hud.updateStamina('10'), TypeError);
   hud.showLives('first', 3);
 
@@ -105,8 +101,8 @@ test('the HUD validates inputs before changing a readout', () => {
     assert.throws(() => hud.showScore('first', invalid), RangeError);
     assert.throws(() => hud.showStage('first', invalid), RangeError);
     assert.throws(() => hud.showLives('first', invalid), RangeError);
-    assert.throws(() => hud.clock.show(invalid), RangeError);
-    assert.throws(() => numberText(invalid, 2), RangeError);
+    assert.throws(() => hud.showTime(invalid), RangeError);
+    assert.throws(() => stageText(invalid), RangeError);
   }
 
   assert.equal(hud.panels.first.lives, 3);
@@ -116,18 +112,17 @@ test('the HUD validates inputs before changing a readout', () => {
   assert.throws(() => hud.showLeader({ name: null, score: 100 }), TypeError);
   assert.throws(() => hud.updateStamina(1.5), RangeError);
   assert.throws(() => hud.updateStamina(3, Infinity), RangeError);
-  assert.throws(() => numberText(5, 0), RangeError);
-  assert.throws(() => numberText(5, Infinity), RangeError);
+  assert.throws(() => panel({ font: () => {}, pictures: {} }), TypeError);
 });
 
 test('the stage counter wraps at 100 and keeps leading places blank', () => {
-  assert.equal(numberText(99, 2), '99');
-  assert.equal(numberText(100, 2), ' 0');
-  assert.equal(numberText(101, 2), ' 1');
+  assert.equal(stageText(99), '99');
+  assert.equal(stageText(100), ' 0');
+  assert.equal(stageText(101), ' 1');
 });
 
 test('both stamina bars clamp health and distinguish an empty bar from a hidden one', () => {
-  const hud = panel({ font: () => {}, pictures });
+  const hud = panel({ font: () => {} });
   const bars = () => drawnBy(hud).filter(({ picture }) => picture?.name.startsWith('stamina-'));
 
   hud.reset();
@@ -158,21 +153,23 @@ test('both stamina bars clamp health and distinguish an empty bar from a hidden 
 });
 
 test('a held clock keeps its flash state and digits until the street is ready', () => {
-  const hud = panel({ font: () => {}, pictures });
+  const hud = panel({ font: () => {} });
 
   hud.reset();
-  hud.clock.show(9);
-  hud.clock.blinkLowTimeWarning();
-  hud.clock.hold();
-  hud.clock.resetFlash();
-  hud.clock.show(100);
+  hud.showTime(9);
+  hud.blinkLowTimeWarning();
+  hud.holdClock();
+  hud.resetFlash();
+  hud.showTime(100);
 
   const frame = drawnBy(hud);
 
   assert.deepEqual(drawnBy(hud), frame);
-  assert.deepEqual(frame[0], {
+  const { picture, ...place } = frame[0];
+
+  assert.equal(picture.name, 'background');
+  assert.deepEqual(place, {
     kind: 'picture',
-    picture: pictures.get('background'),
     left: 0,
     top: 0,
     width: 100,
@@ -184,7 +181,7 @@ test('a held clock keeps its flash state and digits until the street is ready', 
     frame.filter(({ kind }) => kind === 'text').map(({ text }) => text),
     ['TIME', 'PLAYER'],
   );
-  assert.equal(hud.clock.text(), '  9');
-  hud.clock.release();
+  assert.equal(hud.clockText(), '  9');
+  hud.releaseClock();
   assert.ok(drawnBy(hud).some(({ text }) => text === '100'));
 });

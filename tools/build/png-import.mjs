@@ -1,14 +1,23 @@
 import { readFile } from 'node:fs/promises';
-import { basename } from 'node:path';
-import { decodeIndexedPng } from './indexed-png.mjs';
+import { basename, join } from 'node:path';
+import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
 import { pictureModule, pictureOf } from './picture-pack.mjs';
 
-/** A panorama import gives the street a named picture ready to draw. */
+/** PNG imports give streets and the HUD named pictures ready to draw. */
 export const pngImport = {
   name: 'png-import',
   setup(builder) {
     builder.onLoad({ filter: /\.png$/ }, async ({ path }) => {
-      const picture = decodeIndexedPng(await readFile(path), basename(path));
+      const picture = decodeIndexedPng(await readFile(path), path);
+
+      // Transparent pixels would leave the previous frame visible on the reusable screen.
+      if (
+        path.endsWith(join('assets', 'graphics', 'hud', 'background.png')) &&
+        picture.transparent !== undefined &&
+        picture.pixels.includes(picture.transparent)
+      ) {
+        throw new PictureError(path, 'The status panel background must be opaque');
+      }
 
       return { contents: pictureModule({ name: basename(path, '.png'), ...pictureOf(picture) }) };
     });

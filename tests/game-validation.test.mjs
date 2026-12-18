@@ -31,6 +31,7 @@ test('the game rejects malformed options and ambiguous street ids at constructio
   assert.throws(() => game({ streets: [{ id: 3 }, { id: 3 }] }), /Duplicate street id 3/);
   assert.throws(() => game({ families: [null] }), /Unit family/);
   assert.throws(() => game({ artwork: { sprites: {}, hud: new Map() } }), /get\(\)/);
+  assert.throws(() => game({ artwork: { sprites: new Map(), hud: {} } }), /HUD.*get\(\)/);
   assert.throws(() => game({ font: [] }), /Font/);
   assert.throws(() => game({ randomInteger: 2 }), /Random integer source/);
 });
@@ -46,7 +47,7 @@ test('a supplied host must implement the loop before the game starts', async () 
   assert.throws(() => game({}, { ...environment, onBoundary: true }), /onBoundary/);
   assert.throws(() => game().pollKey(), /without a host/);
   await assert.rejects(game({}, environment).run(), /without its pictures/);
-  const artwork = { sprites: new Map(), hud: new Map() };
+  const artwork = { sprites: new Map() };
 
   await assert.rejects(game({ artwork }, environment).run(), /splash picture/);
 });

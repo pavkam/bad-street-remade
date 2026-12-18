@@ -70,7 +70,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
   const cast = new Cast(families);
   const camera = new Camera();
   const response = new StreetShake();
-  const panel = hud({ font, pictures: artwork?.hud ?? new Map() });
+  const panel = hud({ font, pictures: artwork?.hud });
   const playfield: Playfield = new Playfield({
     startingPose: INITIAL_POSE,
     kinds: cast,
@@ -234,7 +234,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
       panel.showLives('second', isTwoPlayerGame ? alternate.lives : undefined);
       panel.showLives('first', active.lives);
-      panel.clock.show(secondsRemaining);
+      panel.showTime(secondsRemaining);
       slots.opponent = undefined;
       panel.startStamina();
 

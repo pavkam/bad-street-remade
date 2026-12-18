@@ -89,7 +89,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     await sample(`stamina ${health} and ${opponent.health}`);
   }
 
-  hud.clock.resetFlash();
+  hud.resetFlash();
 
   for (const [digits, seconds] of [
     [[1, 0, 0], 100],
@@ -97,13 +97,13 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     [[0, 0, 9], 9],
   ]) {
     session.secondsRemaining = seconds;
-    hud.clock.show(seconds);
-    hud.clock.blinkLowTimeWarning();
+    hud.showTime(seconds);
+    hud.blinkLowTimeWarning();
     await sample(`clock ${digits.join('')}`);
   }
 
   for (let update = 1; update <= 6; update++) {
-    hud.clock.blinkLowTimeWarning();
+    hud.blinkLowTimeWarning();
     await sample(`warning update ${update}`);
   }
 

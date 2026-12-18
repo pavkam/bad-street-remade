@@ -189,7 +189,7 @@ export function updateStageClockOf(game, redraw) {
  */
 export function stageOutcomeOf(components, services) {
   components.hud.showLives = () => services.redrawLives();
-  components.hud.clock.resetFlash = () => services.markTimerTilesDirty();
+  components.hud.resetFlash = () => services.markTimerTilesDirty();
   const highScoreScreen = {
     run: async () => ((await services.enterHighScore()).returnToMenu ? 'to-menu' : 'continue'),
   };

@@ -1,13 +1,14 @@
 import { expect, test } from 'playwright/test';
-import artwork from '../../dist/page/compiled-artwork.js';
+import { fileBitmap } from '../adapters/artwork.mjs';
 import { frameOf } from './node-game.mjs';
 import { PlayedPage, screenshotPixels } from './page.mjs';
+
+const background = fileBitmap('assets/graphics/hud/background.png');
 
 test.use({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 1 });
 
 // Compare the ink in two places even if the background underneath them differs.
 function strip(pixels, x, y, width) {
-  const background = artwork.hud.get('background');
   const screen = new Uint32Array(pixels.buffer, pixels.byteOffset, pixels.byteLength / 4);
   const ink = new Uint32Array(width * 8);
 
