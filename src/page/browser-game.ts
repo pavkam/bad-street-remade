@@ -9,7 +9,7 @@ import { browserRenderer } from '../rendering/browser-renderer.js';
 import shippedArtwork from './compiled-artwork.js';
 import fontUrl from './compiled-font.js';
 import { canvasFont } from '../rendering/canvas-font.js';
-import type { Font, Picture, Renderer } from '../rendering/index.js';
+import type { Font, Image, Renderer } from '../rendering/index.js';
 import type { Street } from '../streets/street.js';
 import { requiredElement } from '../utils.js';
 import { BrowserClock, TICK_MILLISECONDS } from './browser-clock.js';
@@ -161,8 +161,8 @@ export class BrowserGame implements GameEnvironment {
     return this.waitMilliseconds(0);
   }
 
-  render(picture: Picture): void {
-    this.renderer.render(picture);
+  render(image: Image): void {
+    this.renderer.render(image);
   }
 
   private readonly keyDown = (event: KeyboardEvent): void => {

@@ -19,7 +19,7 @@ export class Lobby {
   async open(): Promise<void> {
     const { assets } = this.game;
 
-    await this.game.showPicture(assets.splash, SPLASH_SECONDS);
+    await this.game.showImage(assets.splash, SPLASH_SECONDS);
 
     if (this.game.isStopped()) {
       return;
@@ -27,7 +27,7 @@ export class Lobby {
 
     this.game.startSoundTimer();
     this.game.audio.playMusic();
-    await this.game.showPicture(assets.title, TITLE_SECONDS);
+    await this.game.showImage(assets.title, TITLE_SECONDS);
 
     if (this.game.isStopped()) {
       return;

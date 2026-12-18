@@ -7,9 +7,8 @@ import staminaEnd from '../../assets/graphics/hud/stamina-end.png';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import {
   type Font,
-  type Layer,
-  type NamedPicture,
-  type Picture,
+  type Image,
+  type NamedImage,
   type Surface,
   validateFont,
 } from '../rendering/index.js';
@@ -43,11 +42,12 @@ interface PlayerPanel {
 interface Look {
   readonly font: Font;
   /** Optional replacements keyed by the imported filename without its extension. */
-  readonly pictures?: ReadonlyMap<string, Picture> | undefined;
+  readonly pictures?: ReadonlyMap<string, Image> | undefined;
 }
 
 /** Values currently on screen. Scores and lives change only when the caller displays them. */
-export interface Hud extends Layer {
+export interface Hud {
+  draw(surface: Surface): void;
   clockSeconds: number | undefined;
   clockDark: boolean;
   warningCountdown: number;
@@ -275,8 +275,8 @@ function draw(surface: Surface, { font, pictures }: Look, display: Hud, clockDar
     });
   }
 
-  function piece(picture: NamedPicture, left: number, top: number): void {
-    surface.picture(pictures?.get(picture.name) ?? picture, { left, top, width: column, height });
+  function piece(picture: NamedImage, left: number, top: number): void {
+    surface.image(pictures?.get(picture.name) ?? picture, { left, top, width: column, height });
   }
 
   function drawPlayer(side: Side, left: number): void {
@@ -326,7 +326,7 @@ function draw(surface: Surface, { font, pictures }: Look, display: Hud, clockDar
     piece(staminaEnd, barStart + STAMINA_SEGMENTS * column, top);
   }
 
-  surface.picture(pictures?.get(background.name) ?? background, {
+  surface.image(pictures?.get(background.name) ?? background, {
     left: 0,
     top: 0,
     width: 100,

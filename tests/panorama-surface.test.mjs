@@ -37,13 +37,12 @@ for (const level of [1, 6]) {
         } else if (boundary === 'frame.after' && scenery.entry) {
           frames++;
 
-          const { picture } = screen;
-          const edge = picture.width - frames * COLUMN;
+          const edge = screen.width - frames * COLUMN;
           let covered = 0;
 
-          for (const [index, color] of picture.pixels.entries()) {
-            const x = index % picture.width;
-            const onStreet = index >= PLAYFIELD_TOP * picture.width && x >= edge;
+          for (const [index, color] of screen.pixels.entries()) {
+            const x = index % screen.width;
+            const onStreet = index >= PLAYFIELD_TOP * screen.width && x >= edge;
 
             if (onStreet && color !== (x === edge ? EDGE : STREET)) {
               covered++;
@@ -57,7 +56,7 @@ for (const level of [1, 6]) {
           }
 
           // The actors cover a part of the street, not most of it.
-          assert.ok(covered < (picture.width * picture.height) / 4, `frame ${frames}: ${covered}`);
+          assert.ok(covered < (screen.width * screen.height) / 4, `frame ${frames}: ${covered}`);
         }
 
         return boundary === 'stage.enter';

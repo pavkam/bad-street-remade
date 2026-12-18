@@ -1,8 +1,3 @@
-/*
- * The game decides when to compose and render. Layers describe where to draw in their own
- * coordinates. Only the compositor maps those coordinates to pixels.
- */
-
 /** A width and a height. */
 export interface Size {
   readonly width: number;
@@ -10,12 +5,12 @@ export interface Size {
 }
 
 /** Each row holds packed pixels from `colorOf` or `SCREEN_COLORS.Transparent`. */
-export interface Picture extends Size {
+export interface Image extends Size {
   readonly pixels: Uint32Array<ArrayBuffer>;
 }
 
 /** An imported PNG, identified by its filename without the extension. */
-export interface NamedPicture extends Picture {
+export interface NamedImage extends Image {
   readonly name: string;
 }
 
@@ -24,7 +19,7 @@ export function validateSize(size: Size): void {
   const { width, height } = size;
 
   if (typeof width !== 'number' || typeof height !== 'number') {
-    throw new TypeError('Picture width and height must be numbers');
+    throw new TypeError('Image width and height must be numbers');
   }
 
   if (
@@ -34,27 +29,27 @@ export function validateSize(size: Size): void {
     height <= 0 ||
     !Number.isSafeInteger(width * height)
   ) {
-    throw new RangeError('A picture needs positive whole pixel dimensions');
+    throw new RangeError('An image needs positive whole pixel dimensions');
   }
 }
 
 /** Check the whole source before clipping can hide a truncated row. */
-export function validatePicture(picture: Picture): void {
-  validateSize(picture);
+export function validateImage(image: Image): void {
+  validateSize(image);
 
-  if (!(picture.pixels instanceof Uint32Array)) {
-    throw new TypeError('Picture pixels must be a Uint32Array');
+  if (!(image.pixels instanceof Uint32Array)) {
+    throw new TypeError('Image pixels must be a Uint32Array');
   }
 
-  if (picture.pixels.length !== picture.width * picture.height) {
-    throw new RangeError('Picture dimensions do not match its pixels');
+  if (image.pixels.length !== image.width * image.height) {
+    throw new RangeError('Image dimensions do not match its pixels');
   }
 }
 
-/** A live RGBA view of exactly this picture. Copy it only when retaining a frame. */
-export function rgbaBytes(picture: Picture): Uint8ClampedArray<ArrayBuffer> {
-  validatePicture(picture);
-  const { pixels } = picture;
+/** A live RGBA view of exactly this image. Copy it only when retaining a frame. */
+export function rgbaBytes(image: Image): Uint8ClampedArray<ArrayBuffer> {
+  validateImage(image);
+  const { pixels } = image;
 
   return new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, pixels.byteLength);
 }
@@ -65,13 +60,13 @@ export interface Area extends Size {
   readonly top: number;
 }
 
-/** Where a picture goes on a surface, in the surface's measure. */
-export interface PicturePlace {
+/** Where an image goes on a surface, in the surface's measure. */
+export interface ImagePlace {
   readonly left: number;
   readonly top: number;
   /** How tall it stands there. */
   readonly height: number;
-  /** How wide; without it the picture keeps its shape. */
+  /** How wide; without it the image keeps its shape. */
   readonly width?: number;
   /** Whether it is turned left to right. */
   readonly mirrored?: boolean;
@@ -79,8 +74,8 @@ export interface PicturePlace {
 
 /** A font supplies a mask for a whole line. The surface chooses the ink color. */
 export interface Font {
-  /** Print a nonempty line on transparent pixels. The font may reuse a cached picture. */
-  print(text: string): Picture;
+  /** Print a nonempty line on transparent pixels. The font may reuse a cached image. */
+  print(text: string): Image;
 }
 
 /** Check a font without printing into the caller's canvas. */
@@ -112,31 +107,20 @@ export interface TextStyle {
   readonly background?: number;
 }
 
-/** What a layer draws on. What leaves the layer's view is cut off. */
-export interface Surface {
-  /** Fills an area with one color (0xRRGGBB); the whole view without one. */
+/**
+ * An image that accepts drawing commands. The default coordinates span 0 to 100 on each axis.
+ * A view changes drawing coordinates and clipping while sharing the full image and its pixels.
+ */
+export interface Surface extends Image {
+  /** Map an area to a frame in percentages of the full image. The default frame covers it all. */
+  view(area: Area, frame?: Area): Surface;
+  /** Fill an area or the entire current view. */
   fill(color: number, area?: Area): void;
-  picture(picture: Picture, place: PicturePlace): void;
+  image(source: Image, place: ImagePlace): void;
   text(text: string, font: Font, style: TextStyle): void;
 }
 
-/** One of the things on the screen. It draws itself over the layers behind it. */
-export interface Layer {
-  /** The part of the screen it covers, in percents of the screen; all of it when it does not say. */
-  readonly frame?: Area;
-  /** The part of its own world that is seen in the frame; 0 to 100 both ways when it does not say. */
-  readonly view?: Area;
-  draw(surface: Surface): void;
-}
-
-/** The game decides when to compose. Every call redraws the same pixel buffer. */
-export interface Compositor {
-  readonly picture: Picture;
-  readonly layers: readonly Layer[];
-  compose(): Picture;
-}
-
-/** Show the current picture synchronously. The game may reuse its pixels as soon as this returns. */
+/** Show an image synchronously. The game may reuse its pixels as soon as this returns. */
 export interface Renderer {
-  render(picture: Picture): void;
+  render(image: Image): void;
 }

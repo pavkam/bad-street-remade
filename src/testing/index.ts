@@ -4,7 +4,7 @@
  * of the loop's boundaries. Nothing in the shipped page imports this folder.
  */
 import type { Game, GameBoundary, GameEnvironment, GameOptions } from '../game/index.js';
-import type { Picture } from '../rendering/index.js';
+import type { Image } from '../rendering/index.js';
 import type { RecordingRenderer } from './recording-renderer.js';
 import type { RecordingSpeaker } from './recording-speaker.js';
 import type { ScriptedClock } from './scripted-clock.js';
@@ -22,7 +22,7 @@ export interface TestHostOptions extends Omit<GameOptions, 'artwork'> {
   /** Keep a copy of every picture shown (`renderer.pictures`). */
   readonly keepPictures?: boolean;
   /** Called with each picture as it is shown. */
-  readonly onPicture?: (picture: Picture) => void;
+  readonly onPicture?: (picture: Image) => void;
   /** Called as the game starts to wait for a tick: see `ScriptedClock`. */
   readonly onWait?: (tick: number) => void;
   /** Called with the length of each burst of noise the speaker is asked for. */

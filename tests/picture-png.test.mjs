@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { rgbaBytes } from '../dist/rendering/index.js';
 import { colorOf, SCREEN_COLORS } from '../dist/rendering/color.js';
-import { compositor } from '../dist/rendering/compositor.js';
+import { surface } from '../dist/rendering/surface.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
 import { FAMILIES } from '../dist/units/families.js';
 import { stomper } from '../dist/examples/stomper/stomper.js';
@@ -66,9 +66,9 @@ test('a picture may draw with any of the 256 colors and the screen shows that co
   const color = 40;
   const directory = await folderWith({ 'stand.png': png(2, [color, color, color, color]) });
   const { 'thing/stand': stand } = await readPictureFolder(directory);
-  const picture = compositor({ width: 4, height: 4 }, [
-    { draw: (surface) => surface.picture(stand, { left: 0, top: 0, height: 100 }) },
-  ]).compose();
+  const picture = surface({ width: 4, height: 4 });
+
+  picture.image(stand, { left: 0, top: 0, height: 100 });
 
   const shown = 0;
   const pixels = rgbaBytes(picture);

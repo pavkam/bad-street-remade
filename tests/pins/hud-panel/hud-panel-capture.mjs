@@ -50,9 +50,9 @@ export function captureHudPanel() {
   const pictures = {};
   const note = (label, result) => {
     values.push([label, shownBy(hud), result ?? null]);
-    screen.compose();
+    game.drawFrame();
     pictures[label] = createHash('sha256')
-      .update(standInNumbers(screen.picture.pixels.subarray(0, PANEL_LINES * screen.picture.width)))
+      .update(standInNumbers(screen.pixels.subarray(0, PANEL_LINES * screen.width)))
       .digest('hex');
   };
 
