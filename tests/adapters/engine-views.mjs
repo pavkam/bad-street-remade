@@ -11,8 +11,8 @@ export const isRunning = (actor) => actor.script.running;
 /** The frames the actor's running script has presented. */
 export const framesPresented = (actor) => actor.script.framesPresented;
 
-/** The colour at a pixel of a panorama, x from the left and y from the top of the art. */
-export function colourAt(panorama, x, y) {
+/** The color at a pixel of a panorama, x from the left and y from the top of the art. */
+export function colorAt(panorama, x, y) {
   const ink = x < panorama.width ? panorama.pixels[y * panorama.width + x] : undefined;
 
   if (ink === undefined) {
@@ -22,9 +22,9 @@ export function colourAt(panorama, x, y) {
   return ink;
 }
 
-/** The palette number of the colour at a pixel of a panorama (see `colourAt`). */
+/** The palette number of the color at a pixel of a panorama (see `colorAt`). */
 export function pixelAt(panorama, x, y) {
-  return paletteNumber(colourAt(panorama, x, y));
+  return paletteNumber(colorAt(panorama, x, y));
 }
 
 /** Puts an encounter's scroll gate at `gate`, as the street's script, the camera or the end of the street does. */

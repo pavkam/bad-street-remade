@@ -9,13 +9,13 @@ import { SPRITE_INKS } from '../../adapters/sprite-palette.mjs';
 import { PALETTE } from '../../adapters/palette-numbers.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-/** The number that draws nothing: the one after the game's sixteen colours. */
+/** The number that draws nothing: the one after the game's sixteen colors. */
 const TRANSPARENT_INDEX = PALETTE.length;
 const palette = [...PALETTE, 0x000000];
 
 /**
- * An indexed PNG of a picture drawn from rows of colour digits (hex: the figure is drawn in the
- * sixteen colours of the old sprite palette, which the table turns into the game's; '.' and 0 are
+ * An indexed PNG of a picture drawn from rows of color digits (hex: the figure is drawn in the
+ * sixteen colors of the old sprite palette, which the table turns into the game's; '.' and 0 are
  * transparent).
  */
 function bitmap(rows) {

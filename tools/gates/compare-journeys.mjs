@@ -52,10 +52,10 @@ const STALL_STEPS = 5000;
 const DONE = Symbol('journey done');
 
 /**
- * The colours (0xRRGGBB a pixel) a build shows for a picture, whatever it holds: palette numbers (a
- * build from before pictures held colours, with its `palette`) or colours as the canvas holds them.
+ * The colors (0xRRGGBB a pixel) a build shows for a picture, whatever it holds: palette numbers (a
+ * build from before pictures held colors, with its `palette`) or colors as the canvas holds them.
  */
-function shownColours(video, palette) {
+function shownColors(video, palette) {
   if (!(video instanceof Uint32Array)) {
     return Uint32Array.from(video, (number) => palette[number]);
   }
@@ -68,14 +68,14 @@ function shownColours(video, palette) {
   );
 }
 
-/** A picture of colours as an indexed PNG: its own palette of the colours it has (at most 256). */
-function pngOf(colours) {
-  const palette = [...new Set(colours)];
+/** A picture of colors as an indexed PNG: its own palette of the colors it has (at most 256). */
+function pngOf(colors) {
+  const palette = [...new Set(colors)];
 
   return encodeIndexedPng({
     width: 320,
     height: 200,
-    pixels: Uint8Array.from(colours, (colour) => palette.indexOf(colour)),
+    pixels: Uint8Array.from(colors, (color) => palette.indexOf(color)),
     palette,
   });
 }
@@ -1094,8 +1094,8 @@ async function loadBuild(root) {
         game.BadstrGame || game.Game ? game : load('dist/controller.js'),
       ),
     ),
-    // A build whose pictures hold colours has no palette.
-    load('dist/rendering/compiled-palette.js').catch(() => ({ default: { colours: [] } })),
+    // A build whose pictures hold colors has no palette.
+    load('dist/rendering/compiled-palette.js').catch(() => ({ default: {} })),
     loadArtwork(),
     // A street's picture has no class of its own since 2026-12-17 (the compositor).
     load('dist/rendering/panorama.js').catch(() => ({})),
@@ -1119,7 +1119,8 @@ async function loadBuild(root) {
           ? new gameModule.Game({ artwork, font }, environment)
           : new gameModule.BadstrGame(artwork, environment),
     newKeyboard: () => keyboard && new keyboard.BrowserKeyboard(),
-    palette: palette.colours,
+    // Older builds exported the compiled palette under its original British spelling.
+    palette: palette.colors ?? palette.colours ?? [],
     // Both builds draw the same made-up streets, so a repainted background is not a difference of play.
     artwork: { ...shippedArtwork, panoramas: panoramaStandIns(Panorama) },
     completion: completion.completionOfByte,
@@ -1190,7 +1191,7 @@ async function play(build, journey, keep) {
     },
     // A build from before 2026-12-16 presents the pixels alone.
     present(shown) {
-      const video = shownColours(shown.pixels ?? shown, build.palette);
+      const video = shownColors(shown.pixels ?? shown, build.palette);
 
       if (context.presents.length === keep) {
         picture = video;

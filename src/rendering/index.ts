@@ -9,7 +9,7 @@ export interface Size {
   readonly height: number;
 }
 
-/** Each row holds packed pixels from `colourOf` or `SCREEN_COLOURS.Transparent`. */
+/** Each row holds packed pixels from `colorOf` or `SCREEN_COLORS.Transparent`. */
 export interface Picture extends Size {
   readonly pixels: Uint32Array<ArrayBuffer>;
 }
@@ -83,16 +83,16 @@ export interface TextStyle {
   readonly width?: number;
   /** `left` unless it says otherwise. */
   readonly align?: 'left' | 'centre' | 'right';
-  /** The colour (0xRRGGBB) of the characters. */
-  readonly colour: number;
-  /** The colour behind them; without it what is behind the text shows. */
+  /** The color (0xRRGGBB) of the characters. */
+  readonly color: number;
+  /** The color behind them; without it what is behind the text shows. */
   readonly background?: number;
 }
 
 /** What a layer draws on. What leaves the layer's view is cut off. */
 export interface Surface {
-  /** Fills an area with one colour (0xRRGGBB); the whole view without one. */
-  fill(colour: number, area?: Area): void;
+  /** Fills an area with one color (0xRRGGBB); the whole view without one. */
+  fill(color: number, area?: Area): void;
   picture(picture: Picture, place: PicturePlace): void;
   text(text: string, style: TextStyle): void;
 }

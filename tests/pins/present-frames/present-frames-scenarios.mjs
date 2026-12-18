@@ -19,7 +19,7 @@ function seededDraws() {
 
 /**
  * Run the controller with a scripted keyboard and record the hash of every picture it presents: its
- * colour numbers, drawn from the stand-in artwork.
+ * color numbers, drawn from the stand-in artwork.
  */
 export async function capture(script) {
   const stop = Symbol('scenario complete');

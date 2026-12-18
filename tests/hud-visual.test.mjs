@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hud } from '../dist/hud/index.js';
-import { colourOf, SCREEN_COLOURS } from '../dist/rendering/colour.js';
+import { colorOf, SCREEN_COLORS } from '../dist/rendering/color.js';
 import { compositor } from '../dist/rendering/compositor.js';
 import { PICTURE_SIZE } from '../dist/rendering/index.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
 const { font, artwork } = STAND_IN_DISPLAY;
-const ground = colourOf(SCREEN_COLOURS.ground);
+const ground = colorOf(SCREEN_COLORS.ground);
 
 // Keep drawing into the same picture so an uncleared label or bar survives into the next assertion.
 function display() {
@@ -67,7 +67,7 @@ test('the clock disappears for three frames, stays held during entry and leaves 
   assert.deepEqual(
     digits,
     Uint32Array.from(font('120').pixels, (pixel) =>
-      pixel ? colourOf(SCREEN_COLOURS.highlight) : ground,
+      pixel ? colorOf(SCREEN_COLORS.highlight) : ground,
     ),
   );
 });
@@ -172,8 +172,8 @@ test('the entire HUD scales independently on each axis, including right-aligned 
 });
 
 test('a replacement background covers the panel at fractional scales and stops at the street', () => {
-  const colours = [0x102030, 0x445566, 0x778899, 0xaabbcc].map(colourOf);
-  const background = { width: 2, height: 2, pixels: Uint32Array.from(colours) };
+  const colors = [0x102030, 0x445566, 0x778899, 0xaabbcc].map(colorOf);
+  const background = { width: 2, height: 2, pixels: Uint32Array.from(colors) };
   const panel = hud({ font, pictures: new Map([['background', background]]) });
 
   // Keep the panel bare so all four corners of the stretched artwork are visible.
@@ -196,11 +196,11 @@ test('a replacement background covers the panel at fractional scales and stops a
       const middle = start + Math.ceil(width / 2);
 
       assert.ok(
-        pixels.subarray(start, middle).every((pixel) => pixel === colours[row]),
+        pixels.subarray(start, middle).every((pixel) => pixel === colors[row]),
         `left side of row ${y}`,
       );
       assert.ok(
-        pixels.subarray(middle, start + width).every((pixel) => pixel === colours[row + 1]),
+        pixels.subarray(middle, start + width).every((pixel) => pixel === colors[row + 1]),
         `right side of row ${y}`,
       );
     }

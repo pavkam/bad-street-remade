@@ -2,8 +2,8 @@
 export class RecordingSurface {
   drawn = [];
 
-  fill(colour, area) {
-    this.drawn.push({ kind: 'fill', colour, ...area });
+  fill(color, area) {
+    this.drawn.push({ kind: 'fill', color, ...area });
   }
 
   picture(picture, place) {

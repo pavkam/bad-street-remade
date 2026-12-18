@@ -1,6 +1,6 @@
 import { hudPictures } from './artwork.mjs';
 import { layoutPictures, withDuskNames } from './street-layouts.mjs';
-import { colourOf, SCREEN_COLOURS } from '../../dist/rendering/colour.js';
+import { colorOf, SCREEN_COLORS } from '../../dist/rendering/color.js';
 import { PALETTE } from './palette-numbers.mjs';
 import shippedArtwork from '../../dist/page/compiled-artwork.js';
 
@@ -10,7 +10,7 @@ import shippedArtwork from '../../dist/page/compiled-artwork.js';
 const TRANSPARENT = 255;
 
 /** Numbers from 0 to 254 that depend only on `name`, one after another. */
-function colours(name) {
+function colors(name) {
   let state = 0x81_1c9dc5;
 
   for (const character of name) {
@@ -25,35 +25,35 @@ function colours(name) {
 }
 
 /**
- * The colour of a made-up number: numbers 0 to 15 are the game's colours, as the numbers the game's
- * code paints with were before pictures held colours (so blue 6 meets the panel's ground as it did),
- * the others and the second light red (8) one colour each that nothing else has.
+ * The color of a made-up number: numbers 0 to 15 are the game's colors, as the numbers the game's
+ * code paints with were before pictures held colors (so blue 6 meets the panel's ground as it did),
+ * the others and the second light red (8) one color each that nothing else has.
  */
 const SECOND_LIGHT_RED = 8;
-const OWN_COLOURS_FROM = 0x00_01_00;
+const OWN_COLORS_FROM = 0x00_01_00;
 const standInRgb = (number) =>
   number < PALETTE.length && number !== SECOND_LIGHT_RED
     ? PALETTE[number]
-    : OWN_COLOURS_FROM + number;
+    : OWN_COLORS_FROM + number;
 const NUMBER_OF = new Map(
-  Array.from({ length: TRANSPARENT }, (_, number) => [colourOf(standInRgb(number)), number]),
+  Array.from({ length: TRANSPARENT }, (_, number) => [colorOf(standInRgb(number)), number]),
 );
 
 /** The made-up numbers of a picture drawn with stand-ins (255 is transparent), as the pins hold them. */
 export function standInNumbers(pixels) {
-  return Uint8Array.from(pixels, (colour) => {
-    const number = colour === SCREEN_COLOURS.Transparent ? TRANSPARENT : NUMBER_OF.get(colour);
+  return Uint8Array.from(pixels, (color) => {
+    const number = color === SCREEN_COLORS.Transparent ? TRANSPARENT : NUMBER_OF.get(color);
 
     if (number === undefined) {
-      throw new RangeError(`The colour ${colour.toString(16)} is no stand-in's`);
+      throw new RangeError(`The color ${color.toString(16)} is no stand-in's`);
     }
 
     return number;
   });
 }
 
-function standIn(name, { width, height }, pixelOf = (colour) => colour) {
-  const next = colours(name);
+function standIn(name, { width, height }, pixelOf = (color) => color) {
+  const next = colors(name);
 
   return {
     width,
@@ -61,7 +61,7 @@ function standIn(name, { width, height }, pixelOf = (colour) => colour) {
     pixels: Uint32Array.from({ length: width * height }, () => {
       const number = pixelOf(next());
 
-      return number === TRANSPARENT ? SCREEN_COLOURS.Transparent : colourOf(standInRgb(number));
+      return number === TRANSPARENT ? SCREEN_COLORS.Transparent : colorOf(standInRgb(number));
     }),
   };
 }
@@ -137,8 +137,8 @@ function standInFont(text) {
       '»': 46,
     };
     const seed = marks[character] ?? character.charCodeAt(0) - 47;
-    const ink = standIn(`glyph/${seed}`, { width: 8, height: 8 }, (colour) =>
-      colour % 2 === 0 ? TRANSPARENT : 1,
+    const ink = standIn(`glyph/${seed}`, { width: 8, height: 8 }, (color) =>
+      color % 2 === 0 ? TRANSPARENT : 1,
     );
 
     for (let row = 0; row < 8; row++) {
@@ -155,7 +155,7 @@ const hud = standIns('hud', hudPictures());
 hud.set('background', {
   width: 1,
   height: 1,
-  pixels: Uint32Array.of(colourOf(SCREEN_COLOURS.ground)),
+  pixels: Uint32Array.of(colorOf(SCREEN_COLORS.ground)),
 });
 
 const artwork = {
@@ -166,8 +166,8 @@ const artwork = {
     [...shippedArtwork.sprites].map(([name, picture]) => [
       name,
       doubled(
-        standIn(`sprite/${name}`, halved(picture), (colour) =>
-          colour % 4 === 0 ? TRANSPARENT : colour,
+        standIn(`sprite/${name}`, halved(picture), (color) =>
+          color % 4 === 0 ? TRANSPARENT : color,
         ),
       ),
     ]),

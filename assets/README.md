@@ -13,7 +13,7 @@ Every picture of the game lives here; its sounds are modules in [`src/sounds/`](
 | The title and the splash | `graphics/title.png`, `graphics/splash.png`                            | 320 × 200 and 640 × 200                                                                                                   |
 | A street's scenery       | `graphics/panoramas/<name>.png` (+ `<name>-<entry>.png`)               | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)                                   |
 
-Every picture is an 8-bit indexed PNG with its own palette of up to 256 colours: a pixel is the colour its file gives its number, and the file's transparent number (in a sprite) draws nothing. A pixel whose number the palette does not have stops the build with the file. A `.bmp` is refused. Panoramas are opaque.
+Every picture is an 8-bit indexed PNG with its own palette of up to 256 colors: a pixel is the color its file gives its number, and the file's transparent number (in a sprite) draws nothing. A pixel whose number the palette does not have stops the build with the file. A `.bmp` is refused. Panoramas are opaque.
 
 ## Screen text
 
@@ -23,7 +23,7 @@ The game uses [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P)
 
 Start from a copy of [`examples/stomper`](../examples/stomper) (an enemy: `stomper.ts`, `pictures/stomper/`); rename the folder, the files and the `name` of the enemy, which must be the name of its picture folder. [`tests/stomper-enemy.test.mjs`](../tests/stomper-enemy.test.mjs) plays it in a street and is the template for trying yours.
 
-1. Draw the PNG in your family's picture folder, `pictures/<enemy>/<pose>.png` ([`examples/lurker/pictures`](../examples/lurker/pictures)): an indexed PNG with any palette, its transparent colour drawing nothing, cropped so the figure touches all four edges.
+1. Draw the PNG in your family's picture folder, `pictures/<enemy>/<pose>.png` ([`examples/lurker/pictures`](../examples/lurker/pictures)): an indexed PNG with any palette, its transparent color drawing nothing, cropped so the figure touches all four edges.
 2. Name the pose in the enemy: `poses: { Pounce: { anchor: 20, hurt: BODY } }` in CamelCase; `anchor` and `hurt` only where the figure differs from its picture ([the poses](../docs/authoring-enemies.md#poses)).
 3. Hand the folder to the game: `readPictureFolder('examples/lurker/pictures')` in a test, or `node tools/build/build-page.mjs <page.ts> <out.js> <name>=<folder>` for the page ([a page of your own](../docs/authoring-enemies.md#a-page-of-your-own)).
 
@@ -35,7 +35,7 @@ A sound is no file here but a value in TypeScript: `export const thud: GameSound
 
 ## Add a panorama
 
-1. Paint `graphics/panoramas/<name>.png`: 168 rows, a width of 8 pixels for each world column (the width is the street's length), opaque, in any colours of the palette.
+1. Paint `graphics/panoramas/<name>.png`: 168 rows, a width of 8 pixels for each world column (the width is the street's length), opaque, in any colors of the palette.
 2. Where the street looks different from a restart point on, paint a whole second picture, `<name>-<entry>.png`, and import it in that checkpoint (`panorama`).
 3. Name it in a street: copy [`examples/promenade/street.ts`](../examples/promenade/street.ts), import the picture and set `panorama` to it and an `id` ([authoring a street](../docs/authoring-streets.md)).
 
