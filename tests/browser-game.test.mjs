@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import embedded from '../dist/page/compiled-artwork.js';
 import { BrowserGame } from '../dist/page/browser-game.js';
+import { GameParameters } from '../dist/parameters.js';
 import { impact } from '../dist/sounds/impact.js';
 import { colorOf } from '../dist/rendering/color.js';
 
@@ -219,12 +220,42 @@ test('the canvas follows both dimensions and the source when pictures have the s
   assert.deepEqual([...frames[2].data.subarray(0, 4)], [0, 255, 0, 255]);
 });
 
+test('browser timing retries an early wake, skips elapsed ticks and yields on zero delay', async (t) => {
+  const { browser } = harness(t);
+  const tick = 1000 / GameParameters.clock.framesPerSecond;
+  const delays = [];
+  let now = 0;
+
+  t.mock.method(performance, 'now', () => now);
+  t.mock.method(globalThis, 'setTimeout', (resume, milliseconds) => {
+    delays.push(milliseconds);
+    now += delays.length === 1 ? milliseconds - 0.5 : milliseconds;
+    resume();
+  });
+
+  assert.equal(await browser.waitForNextTick(0), 1);
+  assert.deepEqual(delays, [tick, 1]);
+  now = 1000;
+  assert.equal(await browser.waitForNextTick(1), GameParameters.clock.framesPerSecond);
+  await browser.waitMilliseconds(0);
+  assert.deepEqual(delays, [tick, 1, 0]);
+});
+
+test('browser timing rejects invalid ticks and non-finite waits', async (t) => {
+  const { browser } = harness(t);
+
+  await assert.rejects(browser.waitForNextTick(-1), RangeError);
+  await assert.rejects(browser.waitForNextTick(0.5), RangeError);
+  assert.throws(() => browser.waitMilliseconds(NaN), RangeError);
+  assert.throws(() => browser.waitMilliseconds('1'), TypeError);
+});
+
 // Let the real loop show its splash and pause at the first clock wait.
 function pauseOpening(t, browser) {
   let resume;
 
   t.mock.method(
-    browser.clock,
+    browser,
     'waitForNextTick',
     (previous) =>
       new Promise((resolve) => {
@@ -239,6 +270,9 @@ test('sessions own input, native audio and timers, then release everything befor
   const h = harness(t);
   const resume = pauseOpening(t, h.browser);
   const started = new Set();
+  let now = 1234;
+
+  t.mock.method(performance, 'now', () => now);
 
   await h.browser.initialize(embedded);
 
@@ -249,6 +283,10 @@ test('sessions own input, native audio and timers, then release everything befor
     const active = h.browser.game;
 
     assert.ok(active);
+    assert.equal(active.clock, h.browser);
+    assert.equal(active.clock.readTick(), 0);
+    now += 1000;
+    assert.equal(active.clock.readTick(), GameParameters.clock.framesPerSecond);
     started.add(active);
     assert.equal(h.intervals.size, 1);
     const audio = h.contexts.at(-1);
@@ -441,7 +479,7 @@ test('unavailable audio and cleanup errors still leave the game restartable', as
   t.mock.method(globalThis.AudioContext.prototype, 'close', async () => {
     throw Error('Audio already closed');
   });
-  t.mock.method(h.browser.clock, 'waitForNextTick', async (previous) => {
+  t.mock.method(h.browser, 'waitForNextTick', async (previous) => {
     h.browser.game.stop();
 
     return previous + 1;
