@@ -74,20 +74,32 @@ function lurkerStage() {
 
 test('the lurker throws pebbles that fly at the player and hurt', () => {
   const stage = lurkerStage();
-  // What the pebble's move chose to show. Until its start has run, a thing that is thrown is seen in the
-  // first pose of its kind (the flying one), whatever start it was given.
-  const chosen = new Set();
+  // What the pebble's move chose and what was seen of it, update by update.
+  const seen = [];
 
   for (let tick = 0; tick < 200 && stage.player.health === 10; tick++) {
     stage.update();
-    chosen.add(stage.withKind(PEBBLE_KIND)[0]?.selectedPose?.image);
+
+    const [pebble] = stage.withKind(PEBBLE_KIND);
+
+    if (pebble) {
+      seen.push({ chosen: pebble.selectedPose?.image, shown: pebble.shownPose?.image });
+    }
   }
 
+  const started = seen.filter(({ chosen }) => chosen !== undefined);
+  const coming = seen.filter(({ chosen }) => chosen === undefined);
+
   assert.ok(stage.player.health < 10, 'a pebble hurt the player');
-  assert.ok(
-    chosen.has('pebble/tumbling') && !chosen.has('pebble/flying'),
+  assert.ok(started.length > 0, 'the pebble played its start');
+  assert.deepEqual(
+    [...new Set(started.flatMap(({ chosen, shown }) => [chosen, shown]))],
+    ['pebble/tumbling'],
     'the pebble enters with the behaviour only this family has (TUMBLE) and shows its own picture',
   );
+  // A thing that is thrown takes nothing from one that was there before: until its start has run it is
+  // seen in the first pose of its kind, whatever start it was given.
+  assert.deepEqual([...new Set(coming.map(({ shown }) => shown))], ['pebble/flying']);
 });
 
 test('the first blow staggers the lurker, the second takes the shared reaction', () => {
