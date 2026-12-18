@@ -58,6 +58,15 @@ function plain(game) {
       return `unit ${String(value.state.index)}`;
     }
 
+    // The pinned calls recorded tracks before the middle part was restored. The two
+    // voices wired to the original speaker now occupy part indices 0 and 2.
+    if ('parts' in value && 'entersAfterSteps' in value) {
+      const { parts, entersAfterSteps, pauseSteps } = value;
+      const voices = parts.filter((_, index) => index !== 1);
+
+      return { voices, entersAfterSteps, pauseSteps };
+    }
+
     if ('impact' in value && 'contactAhead' in value) {
       return `hit ${hitName(value)}`;
     }
