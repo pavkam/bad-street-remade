@@ -10,9 +10,9 @@ const LEFT_HALF_OFFSCREEN = 300;
 const RIGHT_HALF_OFFSCREEN = 450;
 
 function opponent() {
-  const { game } = actorFixture('mafioso-from-right');
+  const { game, unit } = actorFixture('mafioso-from-right');
 
-  return { game, actor: game.slots.items[1] };
+  return { game, actor: unit.state };
 }
 
 test('the side an opponent left by survives changes of its boundary mode', () => {

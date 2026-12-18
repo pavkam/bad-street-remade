@@ -9,10 +9,7 @@ import { actorFixture } from './adapters/actor-native-fixture.mjs';
 test('no second motorcyclist can be alive beside one: he takes both places', () => {
   const { game } = actorFixture('motorcyclist');
 
-  assert.equal(
-    game.playfield.spawner.spawn(game.slots.at(2), game.cast.spawns['motorcyclist']),
-    'retry',
-  );
+  assert.equal(game.playfield.spawner.spawn(game.cast.spawns['motorcyclist']), 'retry');
 });
 
 test('no second thrown piece can be alive beside one: the room for a piece holds one', () => {
@@ -21,7 +18,7 @@ test('no second thrown piece can be alive beside one: the room for a piece holds
       const { game } = actorFixture(first);
 
       assert.equal(
-        game.playfield.spawner.spawn(game.slots.at(2), game.cast.spawns[second]),
+        game.playfield.spawner.spawn(game.cast.spawns[second]),
         'retry',
         `${first} then ${second}`,
       );

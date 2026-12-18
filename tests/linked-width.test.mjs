@@ -1,22 +1,20 @@
 // A blow's anchor correction reads the width the partner holds. A broadcast links every actor to
-// its sender, which can leave (a bomb after its blast): the width is then the last it held, since its
-// size stays in the freed slot. (Over the compare-builds interventions, 30 reads
-// of a freed link threw before this: "The actor holds no size".)
+// its sender, which can leave (a bomb after its blast): the width is then the last it held, which the
+// partnership remembers, since one that has left holds no size. (Over the compare-builds interventions,
+// 30 reads of a link to one that had left threw before this: "The actor holds no size".)
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { UnitKind } from '../dist/units/kinds.js';
 import { unitPoses } from '../dist/units/families.js';
 import { Facing } from '../dist/units/facing.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
+import { bringIn } from './adapters/street-units.mjs';
 
 function struckByBomb() {
-  const { game } = actorFixture('mafioso-from-right');
-  const bomb = game.slots.at(4);
+  const { game, unit: victim } = actorFixture('mafioso-from-right');
+  const bomb = bringIn(game, 'bomb').state;
 
-  game.playfield.spawner.spawn(bomb, game.cast.spawns['bomb']);
   bomb.seen.facing = Facing.Left;
-
-  const victim = game.units.get(1);
 
   Object.assign(victim.state.blow, { anchorShift: 44, strikerAnchorX: 120 });
   victim.takePartner(bomb);
@@ -35,7 +33,7 @@ test('a partner that has left answers the width it last held', () => {
   const { game, victim, bomb } = struckByBomb();
   const alive = correction(victim);
 
-  game.slots.free(bomb);
+  game.units.leave(bomb);
   assert.equal(correction(victim), alive);
 });
 
@@ -44,6 +42,6 @@ test('a width noted when it linked answers although it was never read', () => {
   const expected = correction(read.victim);
   const unread = struckByBomb();
 
-  unread.game.slots.free(unread.bomb);
+  unread.game.units.leave(unread.bomb);
   assert.equal(correction(unread.victim), expected);
 });

@@ -3,18 +3,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
+import { bringIn } from './adapters/street-units.mjs';
 
 test('the first granny rolls against the chance the second granny set', () => {
   let draw = 0;
-  const { game } = actorFixture('granny-from-right', () => draw);
-
-  assert.equal(
-    game.playfield.spawner.spawn(game.slots.at(2), game.cast.spawns['granny-from-right']) ===
-      'spawned',
-    true,
-  );
-  const first = game.units.create(1);
-  const second = game.units.create(2);
+  const { game, unit: first } = actorFixture('granny-from-right', () => draw);
+  const second = bringIn(game, 'granny-from-right');
 
   // Step 0 of the bonus counter is no chance; step 4 is 70 in 100 (a draw of 60 or more).
   game.purse.current.progress = 0;

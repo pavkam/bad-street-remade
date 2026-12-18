@@ -7,9 +7,9 @@ import { UnitBeat } from '../dist/units/unit-script.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 function mafioso() {
-  const { game, services } = actorFixture('mafioso-from-right');
+  const { unit, services } = actorFixture('mafioso-from-right');
 
-  return { actor: game.units.get(1), services };
+  return { actor: unit, services };
 }
 
 const waitsForever = {

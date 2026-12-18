@@ -295,20 +295,19 @@ const SCENARIOS = {
   },
   'player: held linked strike misses': {
     preset: 'mafioso-from-right',
-    slot: 0,
+    who: 'player',
     script: (actor) => new HeldLinkedStrike(actor).perform(),
     scripted: { strike: [false] },
   },
   'player: held linked strike lifts and throws': {
     preset: 'mafioso-from-right',
-    slot: 0,
+    who: 'player',
     script: (actor) => new HeldLinkedStrike(actor).perform(),
     scripted: { strike: [true] },
-    setup: (game) => {
-      const actor = game.units.get(0);
+    setup: (game, { player: actor, unit }) => {
       let holds = 0;
 
-      game.slots.items[0].target = game.slots.items[1];
+      actor.state.target = unit.state;
       // The player holds the command through three looks, then lets go and throws.
       const readSelection = actor.readSelection.bind(actor);
 
@@ -326,11 +325,11 @@ const SCENARIOS = {
   },
   'player: held linked strike strains against a fatty': {
     preset: 'fatty',
-    slot: 0,
+    who: 'player',
     script: (actor) => new HeldLinkedStrike(actor).perform(),
     scripted: { strike: [true] },
-    setup: (game) => {
-      game.slots.items[0].target = game.slots.items[1];
+    setup: (game, { player, unit }) => {
+      player.state.target = unit.state;
     },
   },
 };
