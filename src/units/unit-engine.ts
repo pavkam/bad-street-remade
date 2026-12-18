@@ -40,9 +40,9 @@ export abstract class UnitEngine {
 
   abstract initialBehavior(mode: SpawnBehavior): ActionSelection;
 
-  abstract impactResponse(impact: Impact): ActionSelection | undefined;
+  abstract answerToImpact(impact: Impact): ActionSelection | undefined;
 
-  abstract signalResponse(signal: UnitSignal): ActionSelection | undefined;
+  abstract answerToSignal(signal: UnitSignal): ActionSelection | undefined;
 
   /**
    * Sets the running action aside to be resumed; true when it did. `resumeWith` is the selection that
@@ -150,15 +150,15 @@ export abstract class UnitEngine {
   }
 
   requestSignal(signal: UnitSignal, policy: Exclude<RequestPolicy, 'none'> = 'interrupt'): void {
-    this.control.pending = { selection: this.signalResponse(signal), policy };
+    this.control.pending = { selection: this.answerToSignal(signal), policy };
   }
 
   /** Whether a blow of this kind lands on the unit: whether it has a reaction to it. */
   reactsToImpact(impact: Impact): boolean {
-    return this.impactResponse(impact) !== undefined;
+    return this.answerToImpact(impact) !== undefined;
   }
 
   requestImpact(impact: Impact): void {
-    this.control.pending = { selection: this.impactResponse(impact), policy: 'forced' };
+    this.control.pending = { selection: this.answerToImpact(impact), policy: 'forced' };
   }
 }

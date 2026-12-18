@@ -216,7 +216,7 @@ An enemy answers these by itself, and loses its health inside the reaction. To a
 
 - A blow that does not move it: name it in the attribute `unanswered`.
 - Another way to leave or to die: override `whenTimedOut` or `whenDead`, a move that ends with `remove()`.
-- Anything else: override `impactResponse(impact)`. Return `this.reaction(() => this.staggered(), 'stagger')` for a move of its own (it costs health only if it calls `loseStamina`), `super.impactResponse(impact)` for the usual answer, or `undefined` to let the blow pass through.
+- Anything else: override `answerToImpact(impact)`. Return `this.reaction(() => this.staggered(), 'stagger')` for a move of its own (it costs health only if it calls `loseStamina`), `super.answerToImpact(impact)` for the usual answer, or `undefined` to let the blow pass through.
 
 ## Throwing something
 
@@ -253,9 +253,9 @@ An ordinary or tall enemy that finds no room is dropped and the street goes on w
 
 The class extends `Fighter`, which extends `Enemy`, which extends `Character` (a unit that lives, as the player is), which extends `Unit` (any unit, a thrown thing too). An enemy that does not answer blows the usual way extends `Enemy` (the scalper, the motorcyclist). You write hooks and call verbs.
 
-- **Hooks:** `initialBehavior`, `impactResponse`, `signalResponse`, `deathResponse`, `timeoutResponse`, `whenDead`, `whenTimedOut`, `whenStruck`.
+- **Hooks:** `initialBehavior`, `answerToImpact`, `answerToSignal`, `answerToDeath`, `answerToTimeout`, `whenDead`, `whenTimedOut`, `whenStruck`.
 
-`initialBehavior` reads `starts`; override it only when a start depends on more than its name. The responses choose an action: `signalResponse` when another unit sends a signal (a blast), the others as their names say. `whenDead` and `whenTimedOut` are the moves `deathResponse` and `timeoutResponse` play. `whenStruck` runs as a hit lands, before the reaction to it (the granny's purse comes nearer).
+`initialBehavior` reads `starts`; override it only when a start depends on more than its name. The four answers choose an action: `answerToSignal` when another unit sends a signal (a blast), the others as their names say. `whenDead` and `whenTimedOut` are the moves `answerToDeath` and `answerToTimeout` play. `whenStruck` runs as a hit lands, before the reaction to it (the granny's purse comes nearer).
 
 A verb returns nothing, or a flag, unless it says that it yields a signal.
 
@@ -320,7 +320,7 @@ declare module 'badstr/units/action.js' {
 
 The impacts are `FamilyImpacts` in [`units/impact.ts`](../src/units/impact.ts), the signals `FamilySignals` in [`units/signal.ts`](../src/units/signal.ts); the module to declare is `badstr/units/…`.
 
-An impact of your own is answered only by enemies whose `impactResponse` knows it.
+An impact of your own is answered only by enemies whose `answerToImpact` knows it.
 
 ## Testing
 

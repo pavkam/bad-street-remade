@@ -33,14 +33,14 @@ const REACH_MARGIN_UNITS = 16;
  * blow of the player with a reaction of `reactions/`, at a price. The scalper and the motorcyclist are enemies that do not (they extend `Enemy`).
  */
 export abstract class Fighter extends Enemy {
-  override impactResponse(impact: Impact): ActionSelection | undefined {
+  override answerToImpact(impact: Impact): ActionSelection | undefined {
     if (this.attributes.unanswered.includes(impact)) {
       return undefined;
     }
 
     switch (impact) {
       case Impact.Knockdown:
-        return this.timeoutResponse();
+        return this.answerToTimeout();
       case Impact.Linked:
         return this.reaction(() => linkedHitReaction(this), 'impact:Linked', {
           facingOnRefresh: Facing.Left,

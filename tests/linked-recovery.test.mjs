@@ -35,7 +35,7 @@ function victimIn(impact) {
     };
   }
 
-  const selection = actor.impactResponse(impact);
+  const selection = actor.answerToImpact(impact);
 
   assert.ok(selection, 'the mafioso reacts to the impact');
   actor.setInterruption(selection.interruption);
