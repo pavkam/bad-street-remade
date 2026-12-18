@@ -64,14 +64,20 @@ export function unitRecord(slot) {
   );
 }
 
+/**
+ * The pool fields in the entity and geometry recordings. The HUD recordings track the opponent
+ * by slot number and its search delay separately, even now that both live on Slots.
+ */
+export function poolFields({ timeoutPrescaler, unitsMovedSincePicture, playerAnchorAtSnapshot }) {
+  return { timeoutPrescaler, unitsMovedSincePicture, playerAnchorAtSnapshot };
+}
+
 /** The slot pool and what all units share, every slot as `unitRecord` gives it. */
 export function poolRecord(slots, shared = {}) {
-  const { items, ...pool } = slots;
-
   return {
-    ...JSON.parse(JSON.stringify(pool)),
+    ...poolFields(slots),
     shared: JSON.parse(JSON.stringify(shared)),
-    items: items.map(unitRecord),
+    items: slots.items.map(unitRecord),
   };
 }
 
