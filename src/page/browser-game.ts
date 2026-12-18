@@ -4,7 +4,6 @@ import type { UnitFamily } from '../units/families.js';
 import { browserAudioSink } from '../audio/browser-audio-sink.js';
 import { Game } from '../game/game.js';
 import type { GameArtwork, GameEnvironment } from '../game/index.js';
-import { GameExit } from '../game/game-exit.js';
 import { BrowserPresenter } from '../rendering/browser-presenter.js';
 import shippedArtwork from './compiled-artwork.js';
 import fontUrl from './compiled-font.js';
@@ -113,6 +112,7 @@ export class BrowserGame implements GameEnvironment {
 
     this.phase = 'running';
     this.elements.start.disabled = true;
+    let message = 'Game ended';
 
     try {
       await this.speaker.activate();
@@ -132,18 +132,15 @@ export class BrowserGame implements GameEnvironment {
       await game.run();
     } catch (error) {
       if (!this.listeners.signal.aborted) {
-        if (error instanceof GameExit) {
-          this.showMessage('Game ended');
-        } else {
-          console.error(error);
-          this.showMessage('The game stopped unexpectedly');
-        }
+        console.error(error);
+        message = 'The game stopped unexpectedly';
       }
     } finally {
       await this.stopSession();
 
       if (!this.listeners.signal.aborted) {
         this.phase = 'ready';
+        this.showMessage(message);
         this.elements.start.hidden = false;
         this.elements.start.disabled = false;
         this.elements.start.textContent = 'Restart';

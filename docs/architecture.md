@@ -41,6 +41,8 @@ Only `BrowserGame` (`src/page/browser-game.ts`) and `BrowserPresenter` (`src/ren
 
 Each `Game` owns a [keyboard](../src/game/keyboard.ts). The page sends presses and releases to `game.keyboard`, as do tests and replays. Holding a direction affects the next order the player requests. A quick tap that ends between updates still leaves a press in the queue. At each `Game.pollKey()`, the game applies all sound and music switches in order and returns the last key. Losing focus clears held buttons and preserves queued presses.
 
+Ctrl+X and page disposal call `Game.stop()`. It silences audio immediately. The active loop checks `isStopped()` when its current wait ends and returns to `Game.run()`, which resolves without starting another session. The page releases its timer and speaker. Restart creates a new game. An unexpected failure still rejects the run and the page reports it.
+
 ## How a frame is produced
 
 ```mermaid

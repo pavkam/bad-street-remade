@@ -108,13 +108,18 @@ export class HighScoreScreen {
     await this.blinkUntilKeysReleased();
 
     // The name is taken as typed once the player has been idle this long; any key restarts the wait.
-    while (!typing.field.waitedOut()) {
+    while (!this.game.isStopped() && !typing.field.waitedOut()) {
       if (this.game.readFire()) {
         endedByFire = true;
         break;
       }
 
       await this.blinkCursor();
+
+      if (this.game.isStopped()) {
+        break;
+      }
+
       this.game.boundary('high-score.key');
       const key = this.game.pollKey();
 
@@ -139,9 +144,14 @@ export class HighScoreScreen {
       await this.blinkUntilKeysReleased();
     }
 
+    this.nameEntry = undefined;
+
+    if (this.game.isStopped()) {
+      return false;
+    }
+
     typing.field.finish(EMPTY_NAME);
     row.name = typing.field.text;
-    this.nameEntry = undefined;
     this.drawTable();
 
     return endedByFire;
@@ -164,6 +174,10 @@ export class HighScoreScreen {
 
       while (this.game.readFire()) {
         await environment.yieldInput();
+
+        if (this.game.isStopped()) {
+          return 'to-menu';
+        }
       }
 
       // RULE: fire that ends the name leaves the table too. Enter ends the name as a typed key, before the

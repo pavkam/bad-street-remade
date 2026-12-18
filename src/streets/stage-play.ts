@@ -175,7 +175,7 @@ export class StagePlay {
   }
 
   private async runStageFrames(): Promise<LifecycleOutcome> {
-    for (;;) {
+    while (!this.game.isStopped()) {
       this.followPlayer();
 
       if ((await this.game.demo.checkExit()) === 'to-menu') {
@@ -192,10 +192,16 @@ export class StagePlay {
 
       // One picture: preparing it clears the flag the actions set, so it is never shown twice.
       await this.game.renderFrame();
-      this.game.boundary('stage.frame.after');
 
+      if (this.game.isStopped()) {
+        return 'to-menu';
+      }
+
+      this.game.boundary('stage.frame.after');
       this.prepareNextFrame();
     }
+
+    return 'to-menu';
   }
 
   /**
@@ -225,6 +231,10 @@ export class StagePlay {
       if (exhausted) {
         this.game.hud.clock.resetFlash();
         afterTable = await this.game.highScoreScreen.run(session.active.score);
+
+        if (this.game.isStopped()) {
+          return 'to-menu';
+        }
       }
 
       const loser = session.active;

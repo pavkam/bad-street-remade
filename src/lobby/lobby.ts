@@ -22,15 +22,25 @@ export class Lobby {
     const { assets } = this.game;
 
     await this.showPicture(assets.splash, SPLASH_SECONDS);
+
+    if (this.game.isStopped()) {
+      return;
+    }
+
     this.game.startSoundTimer();
     this.game.audio.playMusic();
     await this.showPicture(assets.title, TITLE_SECONDS);
+
+    if (this.game.isStopped()) {
+      return;
+    }
+
     this.game.audio.playMusic();
     this.prepareFirstMenu();
   }
 
-  /** Shows the menu; gives the session that was chosen there: a game for one or two players, or the demo. */
-  async choose(): Promise<Session> {
+  /** The chosen session, or no session if the host stopped the game in the menu. */
+  async choose(): Promise<Session | undefined> {
     this.game.response.clear();
     this.game.beginScreen();
     this.game.response.holdStreetEdge();
@@ -47,7 +57,7 @@ export class Lobby {
     for (let left = seconds * GameParameters.clock.framesPerSecond; left > 0; left--) {
       await this.game.waitTick();
 
-      if (this.game.pollKey() !== undefined) {
+      if (this.game.isStopped() || this.game.pollKey() !== undefined) {
         return;
       }
     }

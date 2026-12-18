@@ -104,9 +104,9 @@ export class TitleMenu {
   /**
    * Opens the menu, for the first time or after the demo or a game, and runs it until a choice is
    * made. Gives the session that was chosen: a game of so many players, or the demo once the menu has
-   * idled long enough.
+   * idled long enough. Stopping in the menu returns no session.
    */
-  async run(): Promise<Session> {
+  async run(): Promise<Session | undefined> {
     this.game.boundary('menu.enter');
     const state = this.game;
 
@@ -163,8 +163,12 @@ export class TitleMenu {
    * Poll the menu until a choice is made: 'changed' after a setting was picked (the menu redraws),
    * a game to play, or the demo after the idle time has passed.
    */
-  private async waitForMenuChoice(): Promise<Session | 'changed'> {
-    for (;;) {
+  private async waitForMenuChoice(): Promise<Session | 'changed' | undefined> {
+    while (!this.game.isStopped()) {
+      if (this.idleFrames === IDLE_FRAMES_BEFORE_DEMO) {
+        return this.game.newDemo();
+      }
+
       const fire = this.game.readFire();
       const key = fire ? undefined : this.game.pollKey();
 
@@ -179,10 +183,8 @@ export class TitleMenu {
       await this.game.renderFrame();
 
       this.idleFrames++;
-
-      if (this.idleFrames === IDLE_FRAMES_BEFORE_DEMO) {
-        return this.game.newDemo();
-      }
     }
+
+    return undefined;
   }
 }

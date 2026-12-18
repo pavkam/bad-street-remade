@@ -993,3 +993,7 @@ Only the constructor used `Game.withSession`. The HUD reads `Game.session` direc
 ## Frame pacing
 
 At `4b78b0c4`, only `Game` constructed `FramePacer`. Only `Game.waitTick` and the pacer itself called its tick wait. Only `Game.renderFrame` called its frame wait. Both waits and the next-frame tick now live in `src/game/game.ts`. The first frame remains due at tick one and the catch-up limit still comes from `GameParameters.clock.maxFramesBehind`.
+
+## Host shutdown
+
+At `4b78b0c4`, `Game.pollKey` and `Game.renderFrame` were the only places that threw `GameExit`. Only `BrowserGame.start` caught it, and the DOM keyboard test checked the throw. Ctrl+X and session cleanup still call `Game.stop`. The active menu, frame or input wait now returns normally and `Game.run` checks the stop request before starting another session. The browser still releases resources in `finally`. No gameplay action selected the exception.
