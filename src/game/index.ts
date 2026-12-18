@@ -1,12 +1,11 @@
 // The game's host, options and shared keys. Game runs the loop in game.ts.
 import type { AudioSink, SoundSystem } from '../audio/index.js';
-import type { Font, Picture } from '../rendering/index.js';
+import type { Compositor, Font, Picture } from '../rendering/index.js';
 import type { Street } from '../streets/street.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
 import type { Button, Session } from '../session/index.js';
 import type { Playfield } from '../streets/playfield/playfield.js';
-import type { Compositor } from '../rendering/compositor.js';
 import type { TextScreen } from '../lobby/text-screen.js';
 import type { StreetScenery } from '../streets/street-scenery.js';
 import type { StageDirector } from '../streets/stage-director.js';

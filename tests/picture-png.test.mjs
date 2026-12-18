@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { decodePicture } from '../dist/rendering/browser-presenter.js';
 import { colourOf, SCREEN_COLOURS } from '../dist/rendering/colour.js';
-import { Compositor } from '../dist/rendering/compositor.js';
+import { compositor } from '../dist/rendering/compositor.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
 import { FAMILIES } from '../dist/units/families.js';
 import { stomper } from '../dist/examples/stomper/stomper.js';
@@ -66,7 +66,7 @@ test('a picture may draw with any of the 256 colours and the screen shows that c
   const colour = 40;
   const directory = await folderWith({ 'stand.png': png(2, [colour, colour, colour, colour]) });
   const { 'thing/stand': stand } = await readPictureFolder(directory);
-  const picture = new Compositor({ width: 4, height: 4 }, [
+  const picture = compositor({ width: 4, height: 4 }, [
     { draw: (surface) => surface.picture(stand, { left: 0, top: 0, height: 100 }) },
   ]).compose();
 
