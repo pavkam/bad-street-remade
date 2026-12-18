@@ -3,6 +3,7 @@ import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
+import { PREFILL_COLUMNS } from '../dist/streets/camera.js';
 import artwork from '../dist/page/compiled-artwork.js';
 import { STAND_IN_DISPLAY, standInNumbers } from './adapters/stand-in-artwork.mjs';
 import { replayClock } from './replays/clock.mjs';
@@ -93,9 +94,12 @@ test('a shake shows the street four rows lower under the panel for one frame, th
     },
     present: ({ pixels }) => shown.push(standInNumbers(pixels)),
   });
-  const { scenery, response, screen } = game;
+  const { scenery, response, screen, camera } = game;
 
   scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);
+  // At rest the camera looks at what lies before the street's first column, which is plain ground, and
+  // nobody is in the street: a shift of that shows nothing. Here the screen is full of the street.
+  camera.worldColumn = PREFILL_COLUMNS;
   await game.renderFrame();
   const still = shown.at(-1);
   const { width } = screen.picture;
