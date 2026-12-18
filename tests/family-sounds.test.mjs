@@ -6,6 +6,7 @@ import { heldStrike, jump, knockdown, landing, streetTheme } from '../dist/sound
 import { refreshed } from './adapters/audio-cue.mjs';
 import { LURKER_PRESET, lurkers, pounceSound } from './adapters/lurker-family.mjs';
 import { startCast } from './adapters/play-stage.mjs';
+import { firstOf } from './adapters/street-units.mjs';
 
 // An enemy of an example brings its own sound, a module value like the shipped ones: nothing registers it.
 
@@ -13,9 +14,8 @@ const families = [...FAMILIES, lurkers];
 
 function lurkerAt(x) {
   const stage = startCast({ families, cast: [{ preset: LURKER_PRESET, x }] });
-  const lurker = [...stage.game.slots.inUse()].find(({ role }) => role === LURKER_PRESET);
 
-  return { stage, audio: stage.game.audio, lurker: stage.game.units.of(lurker) };
+  return { stage, audio: stage.game.audio, lurker: firstOf(stage.game, LURKER_PRESET) };
 }
 
 test("an enemy's own sound is played from its own notes", () => {

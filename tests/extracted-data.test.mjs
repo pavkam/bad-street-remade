@@ -9,19 +9,18 @@ import { scoreOf, setScore } from './adapters/session-probe.mjs';
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-test('native starting records own their state and retain the shipped gameplay defaults', () => {
+test('a new game owns its state, has nobody in the street and retains the shipped gameplay defaults', () => {
   const first = createGame();
   const second = createGame();
 
   assert.equal(first.audio.soundEnabled, true);
   assert.equal(first.audio.musicEnabled, true);
-  assert.deepEqual(
-    first.slots.items.map((actor) => actor.health),
-    [0, 0, 0, 0, 0],
-  );
-  first.slots.items[0].health = 9;
+  assert.deepEqual(first.units.present(), []);
+  assert.equal(first.units.player.health, 0);
+  first.units.player.health = 9;
   setScore(first.session.active, 0x12);
-  assert.notEqual(first.slots.items[0], second.slots.items[0]);
+  assert.notEqual(first.units.player, second.units.player);
+  assert.equal(second.units.player.health, 0);
   assert.equal(scoreOf(second.session.active), 0);
 });
 

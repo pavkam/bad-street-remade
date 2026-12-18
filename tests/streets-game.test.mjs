@@ -19,7 +19,7 @@ for (const [index, next] of successors.entries()) {
       let frame = 0;
 
       await runSession((name, game) => {
-        const { session, stage, slots } = game;
+        const { session, stage, units } = game;
 
         if (name === 'menu.ready') {
           game.keyboard.press('Digit3', '3');
@@ -51,7 +51,7 @@ for (const [index, next] of successors.entries()) {
           if (advance) {
             Object.assign(session.active, completionOfByte(0));
           } else {
-            slots.player.health = 0;
+            units.player.health = 0;
           }
         }
       });

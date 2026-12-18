@@ -33,7 +33,7 @@ export async function captureOverlaps(root) {
       };
       const game = createGame(() => tick, speaker);
       const audio = game.audio;
-      const actor = new PlayerUnit(game, game.slots.items[0]);
+      const actor = new PlayerUnit(game, game.units.player);
 
       game.startSoundTimer();
       withRecordedSound(game);

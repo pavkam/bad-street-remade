@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { randomInteger } from '../dist/utils.js';
+import { bringIn } from './adapters/street-units.mjs';
 
 test('native randomness uses Math.random and supports deliberate injection', (t) => {
   const random = t.mock.method(Math, 'random', () => 0);
@@ -63,15 +64,10 @@ test('a released tone refreshes on a coarse step and again as its pitch settles'
 test('recovery owns a position and positive countdown rather than split bytes', () => {
   const game = createGame();
 
-  game.playfield.spawner.clearSlots();
-  assert.equal(
-    game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns['motorcyclist']) === 'spawned',
-    true,
-  );
-  const actor = game.slots.items[0];
+  const effect = bringIn(game, 'motorcyclist');
+  const actor = effect.state;
 
   actor.x = 400;
-  const effect = game.units.get(0);
 
   effect.beginRecovery();
   assert.deepEqual(game.cast.shared.recovery, { x: 400, ticksRemaining: 31 });

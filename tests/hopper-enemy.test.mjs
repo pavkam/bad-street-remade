@@ -22,6 +22,7 @@ import { pictureFolder, readPictureFolder } from '../tools/build/picture-folder.
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { startCast } from './adapters/play-stage.mjs';
+import { statesOf } from './adapters/street-units.mjs';
 import { traceMove } from './adapters/move-trace.mjs';
 import { fileURLToPath } from 'node:url';
 
@@ -224,7 +225,7 @@ function scenario() {
 
 test('the hopper throws a spark of its own kind that flies at the player and hurts', () => {
   const stage = scenario();
-  const sparkSlots = [];
+  const sparkPlaces = [];
   let hurtAt = null;
 
   for (let tick = 0; tick < 80; tick++) {
@@ -233,7 +234,7 @@ test('the hopper throws a spark of its own kind that flies at the player and hur
     const [spark] = stage.withKind(ids.kinds.spark);
 
     if (spark !== undefined) {
-      sparkSlots.push(spark.x);
+      sparkPlaces.push(spark.x);
     }
 
     if (hurtAt === null && stage.player.health < 10) {
@@ -241,8 +242,8 @@ test('the hopper throws a spark of its own kind that flies at the player and hur
     }
   }
 
-  assert.ok(sparkSlots.length > 1, 'a spark was thrown');
-  assert.ok(sparkSlots.at(-1) < sparkSlots[0], 'it flew towards the player (left, decreasing x)');
+  assert.ok(sparkPlaces.length > 1, 'a spark was thrown');
+  assert.ok(sparkPlaces.at(-1) < sparkPlaces[0], 'it flew towards the player (left, decreasing x)');
   assert.notEqual(hurtAt, null, 'it hurt the player');
   assert.equal(stage.player.health, 9, 'for the one damage of its hit');
   assert.equal(stage.present(ids.kinds.spark), false, 'and is gone after the hit');
@@ -335,9 +336,7 @@ test('the shipped sheets are the same objects with or without the family', () =>
 });
 
 test('the new kinds are registered without touching the shipped ones', () => {
-  const game = scenario().game;
-
-  assert.equal(game.slots.items[1].role, ids.kinds.hopper);
+  assert.ok(scenario().present(ids.kinds.hopper), 'a hopper comes in');
   assert.equal(rolesOf([...FAMILIES, HOPPER])[ids.kinds.spark].sheet, ids.kinds.spark);
   assert.equal(UNIT_CLASSES[ids.kinds.hopper], undefined);
   assert.equal(unitSpawns[ids.presets.hopper], undefined);
@@ -435,7 +434,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
         enterAuthoredStreet(name, game);
 
         if (name === 'stage.frame.after') {
-          const here = game.slots.items.some((entity) => entity.role === ids.kinds.hopper);
+          const here = statesOf(game).some((entity) => entity.role === ids.kinds.hopper);
 
           present = here ? present + 1 : present;
 

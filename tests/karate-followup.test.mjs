@@ -5,6 +5,7 @@ import { SpawnBehavior } from '../dist/units/action.js';
 import { game as createGame } from '../dist/game/game.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { replay } from './replays/controller.mjs';
+import { bringIn, statesOf } from './adapters/street-units.mjs';
 
 // Its baseline (tests/replays/baseline.json) holds the game's state every 32 frames.
 const tape = JSON.parse(readFileSync(new URL('./fixtures/karate-followup.json', import.meta.url)));
@@ -35,11 +36,13 @@ test(`Level 6 karate strike during a running jump and subsequent restart`, async
       assert.equal(actual.audio, expected.audio, `${where}: timed speaker requests`);
       assert.equal(actual.ownState, expected.state, `${where}: session and live actors`);
     },
-    (frame, { slots, session }, where) => {
-      if (frame === 645) {
-        const attacker = slots.items[2];
+    (frame, game, where) => {
+      const { units, session } = game;
 
-        assert.equal(attacker.role, UnitKind.KarateGuy, where);
+      if (frame === 645) {
+        const attacker = statesOf(game).find(({ role }) => role === UnitKind.KarateGuy);
+
+        assert.ok(attacker, `${where}: the karate guy is in the street`);
         assert.equal(
           attacker.shownPose.image,
           'karate-guy/throw-crouch',
@@ -49,7 +52,7 @@ test(`Level 6 karate strike during a running jump and subsequent restart`, async
 
       if (frame === 796) {
         assert.equal(session.active.lives, 4, where);
-        assert.equal(slots.player.health, 10, where);
+        assert.equal(units.player.health, 10, where);
       }
 
       if (frame === tape.frames) {
@@ -71,11 +74,7 @@ test('only the corresponding starting action of each linked enemy or effect bloc
   ]) {
     const game = createGame();
 
-    game.playfield.spawner.clearSlots();
-    assert.ok(
-      game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[preset]) === 'spawned',
-    );
-    const target = game.units.get(1);
+    const target = bringIn(game, preset);
 
     assert.equal(target.initialBehavior(blocks).allowsLinkedFollowup, false, blocks);
     assert.equal(target.initialBehavior(allows).allowsLinkedFollowup, true, allows);

@@ -76,10 +76,9 @@ function scenario() {
 test('a brawler authored from poses, moves, a hit and one class walks, strikes and leaves', () => {
   const stage = scenario();
   const { game } = stage;
-  const brawler = game.slots.items[1];
+  const brawler = stage.first(BRAWLER_KIND);
 
-  assert.equal(brawler.role, BRAWLER_KIND);
-  assert.ok(game.units.get(1) instanceof Brawler);
+  assert.ok(game.units.unitOf(brawler) instanceof Brawler);
   assert.equal(brawler.standing.size, MAFIOSO.size);
 
   const startX = brawler.x;
@@ -88,25 +87,25 @@ test('a brawler authored from poses, moves, a hit and one class walks, strikes a
 
   for (let tick = 0; tick < 60; tick++) {
     stage.update();
-    walked = Math.min(walked, game.slots.items[1].x);
+    walked = Math.min(walked, brawler.x);
 
-    if (game.slots.items[0].blow.by === Brawler.hit) {
+    if (stage.player.blow.by === Brawler.hit) {
       struck.push(tick);
     }
   }
 
   assert.ok(walked < startX, 'the brawler walked towards the player');
   assert.ok(struck.length > 0, "the brawler's hit reached the player");
-  assert.ok(game.slots.items[0].health < 10, 'the hit cost the player health');
-  assert.equal(game.slots.items[1].role, undefined, 'the brawler left the scene');
+  assert.ok(stage.player.health < 10, 'the hit cost the player health');
+  assert.equal(brawler.role, undefined, 'the brawler left the scene');
+  assert.equal(stage.present(BRAWLER_KIND), false);
 });
 
 test('the brawler is drawn from the mafioso sprite set', () => {
   const stage = scenario();
-  const { game } = stage;
 
   stage.update();
-  const brawler = game.slots.items[1];
+  const brawler = stage.first(BRAWLER_KIND);
   const { sheet: wornSheet } = rolesOf([...FAMILIES, BRAWLER])[BRAWLER_KIND];
 
   assert.equal(wornSheet, UnitKind.Mafioso);

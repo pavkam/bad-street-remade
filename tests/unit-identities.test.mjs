@@ -3,6 +3,7 @@ import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { unitSpawns } from './adapters/shipped.mjs';
+import { bringIn, standIn } from './adapters/street-units.mjs';
 import { spriteFiles } from '../dist/units/families.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
 
@@ -13,9 +14,7 @@ test('every kind is played by its own class', () => {
   const game = createGame();
 
   for (const [name, kind] of Object.entries(UnitKind)) {
-    game.units.release(1);
-    game.slots.items[1].role = kind;
-    assert.equal(game.units.create(1).constructor.name, CLASS_OF[name] ?? name, name);
+    assert.equal(standIn(game, undefined, kind).constructor.name, CLASS_OF[name] ?? name, name);
   }
 });
 
@@ -23,9 +22,7 @@ test('every spawn enters as its spawn says: its role, health, place and facing',
   for (const [name, spawn] of Object.entries(unitSpawns)) {
     const game = createGame();
 
-    game.playfield.spawner.clearSlots();
-    assert.equal(game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[name]), 'spawned');
-    const unit = game.slots.items[0];
+    const unit = bringIn(game, name).state;
 
     assert.equal(unit.role, spawn.role, name);
     assert.equal(unit.health, spawn.health, name);

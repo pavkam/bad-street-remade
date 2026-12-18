@@ -11,6 +11,7 @@ import { mafioso } from '../dist/units/enemies/mafioso.js';
 import { tenthStreet } from '../dist/streets/street-ten.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
+import { statesOf } from './adapters/street-units.mjs';
 
 /** The kinds the count of the street's cast leaves out: the player, and the mafioso every street has. */
 const NOT_CAST = [UnitKind.Player, UnitKind.Mafioso];
@@ -71,7 +72,7 @@ for (const [checkpoint, advance] of [
 
     await runSession(
       (name, game) => {
-        const { session, stage, slots } = game;
+        const { session, stage, units } = game;
 
         if (entries === 0) {
           enterAuthoredStreet(name, game, { checkpoint });
@@ -92,9 +93,7 @@ for (const [checkpoint, advance] of [
           frame++;
           enemies = Math.max(
             enemies,
-            slots.items.filter(
-              (actor) => actor.role !== undefined && !NOT_CAST.includes(actor.role),
-            ).length,
+            statesOf(game).filter((state) => !NOT_CAST.includes(state.role)).length,
           );
 
           if (frame === 60) {
@@ -103,7 +102,7 @@ for (const [checkpoint, advance] of [
             if (advance) {
               Object.assign(session.active, { stage: 'clearing', clearDelayLeft: 0 });
             } else {
-              slots.player.health = 0;
+              units.player.health = 0;
             }
           }
         }

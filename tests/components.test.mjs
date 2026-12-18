@@ -4,19 +4,20 @@ import assert from 'node:assert/strict';
 import { game as createGame } from '../dist/game/game.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { progressOf, setProgress, useMode } from './adapters/session-probe.mjs';
+import { bringIn } from './adapters/street-units.mjs';
 
 test('components own independent entity, audio, camera and high-score records', () => {
   const first = createGame();
   const second = createGame();
-  const previous = second.slots.items[0].x;
+  const previous = second.units.player.x;
 
-  first.slots.items[0].x = 511;
+  first.units.player.x = 511;
   first.audio.music[0].heard.pitch = 1234;
   first.camera.worldColumn = 9;
   first.highScores.rows[0].name = 'ZZZ';
 
-  assert.equal(second.slots.items[0].x, previous);
-  assert.notEqual(first.slots.items[0], second.slots.items[0]);
+  assert.equal(second.units.player.x, previous);
+  assert.notEqual(first.units.player, second.units.player);
   assert.notEqual(second.audio.music[0].heard.pitch, 1234);
   assert.equal(second.camera.worldColumn, 0);
   assert.notEqual(first.highScores.rows[0].name, second.highScores.rows[0].name);
@@ -136,7 +137,7 @@ test('the timer and key polls share elapsed sound ticks only while sound is runn
 
 test('units follow the active street without receiving the session', () => {
   const game = createGame();
-  const unit = game.units.of(game.slots.player);
+  const unit = bringIn(game, 'player');
   const next = game.newGame(1, 2);
 
   assert.equal('session' in unit.game, false);
