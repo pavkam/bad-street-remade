@@ -3,8 +3,6 @@ import type { UnitSize } from './unit-size.js';
 import { sheetsOf, type UnitSheets } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { UnitSpawn } from '../streets/entry.js';
-import type { BuiltFamilyPictures } from '../artwork/index.js';
-import { pictureOf } from '../artwork/pictures.js';
 import type { Picture } from '../rendering/index.js';
 import type { UnitKind } from './kinds.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
@@ -96,13 +94,6 @@ export const spriteFiles: readonly string[] = [
 ]
   .flatMap((sheet) => Object.values<Pose>(sheet.poses))
   .flatMap(({ image }) => (image === undefined ? [] : [image]));
-
-/** The pictures a family brings, by image name (`badstr:pictures:<name>`, built from its folder). */
-export function pictureRecord(module: BuiltFamilyPictures): Readonly<Record<string, Picture>> {
-  return Object.fromEntries(
-    Object.entries(module.pictures).map(([name, entry]) => [name, pictureOf(module, entry)]),
-  );
-}
 
 /**
  * The sprite pictures a game draws: the shipped ones and the bitmaps each family brings. A picture

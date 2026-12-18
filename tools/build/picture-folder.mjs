@@ -49,7 +49,7 @@ async function decodedFolder(directory) {
  * each. The folder is the whole list; adding a picture to it adds it to the family.
  */
 export async function readPictureFolder(directory) {
-  const { bitmapOf } = await import('../../dist/artwork/pictures.js');
+  const { bitmapOf } = await import('../../dist/artwork/index.js');
 
   return Object.fromEntries(
     Object.entries(await decodedFolder(directory)).map(([name, picture]) => [
@@ -62,7 +62,7 @@ export async function readPictureFolder(directory) {
 /**
  * An esbuild plugin that gives the page a family's pictures: `import pictures from
  * 'badstr:pictures:<name>'` is every bitmap below `directory`, decoded when the page is built, as
- * `pictureRecord` in src/units/families.ts reads them (found by looking in the folder: no list to edit).
+ * `pictureRecord` in src/artwork/index.ts reads them (found by looking in the folder: no list to edit).
  */
 export function pictureFolder(name, directory) {
   return picturesModule(`badstr:pictures:${name}`, async () => {
