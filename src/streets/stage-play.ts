@@ -2,8 +2,8 @@ import type { Street } from './street.js';
 import { type FlowStep, type Game, LEAVE_KEY } from '../game/index.js';
 import { UnitKind } from '../units/kinds.js';
 import { knockdown } from '../sounds/index.js';
-import { CLOCK_DIGITS, stageText } from '../hud/index.js';
-import { ok, validateInteger } from '../utils.js';
+import { CLOCK_DIGITS, STAGE_DIGITS } from '../hud/index.js';
+import { numberText, ok } from '../utils.js';
 import type { ScreenLine } from '../lobby/text-screen.js';
 
 /** The "STAGE n" message stays up this long. */
@@ -16,15 +16,14 @@ export const stageComplete: readonly ScreenLine[] = [{ x: 30, top: 40, text: 'ST
 
 /** The time bonus line: the bonus per second and the seconds left (the clock's digits as text). */
 export function timeBonus(seconds: number): ScreenLine[] {
-  validateInteger(seconds, 'Bonus seconds');
-  const clock = String(seconds).padStart(CLOCK_DIGITS, ' ');
+  const clock = numberText(seconds, CLOCK_DIGITS);
 
   return [{ x: 22.5, top: 48, text: `TIME BONUS 10 × ${clock}` }];
 }
 
 /** The banner that opens a stage; its number has two places, a zero in the first is blank. */
 export function stageStart(stage: number): ScreenLine[] {
-  return [{ x: 37.5, top: 40, text: `STAGE ${stageText(stage)}` }];
+  return [{ x: 37.5, top: 40, text: `STAGE ${numberText(stage, STAGE_DIGITS)}` }];
 }
 
 /**

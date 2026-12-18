@@ -13,7 +13,7 @@ import {
   validateFont,
 } from '../rendering/index.js';
 import type { Unit } from '../units/unit.js';
-import { ok, validateInteger, validateObject } from '../utils.js';
+import { numberText, ok, validateBoolean, validateInteger, validateObject } from '../utils.js';
 
 /** Percentage of screen height reserved above the street, including the spacer. */
 export const HUD_HEIGHT = 16;
@@ -21,9 +21,11 @@ export const HUD_HEIGHT = 16;
 /** Number of digits on the stage clock. Street time limits must fit. */
 export const CLOCK_DIGITS = 3;
 
+/** Width shared by the stage card and the player panel. */
+export const STAGE_DIGITS = 2;
+
 const LOW_TIME_SECONDS = 10;
 const FLASH_FRAMES = 3;
-const STAGE_DIGITS = 2;
 
 const INITIALS = 3;
 const SCORE_DIGITS = 6;
@@ -35,9 +37,9 @@ const TURN_LABELS = { first: '1UP  S»', second: '2UP  S»' };
 type Side = keyof typeof TURN_LABELS;
 
 interface PlayerPanel {
-  header: 'turn' | 'leader' | undefined;
-  score: number | undefined;
-  lives: number | undefined;
+  header?: 'turn' | 'leader' | undefined;
+  score?: number;
+  lives?: number | undefined;
 }
 
 /** Display updates from the game. A player update leaves omitted fields unchanged. */
@@ -56,32 +58,10 @@ export interface Hud {
   showStamina(health: number | undefined, opponent?: Unit): void;
 }
 
-function numberText(value: number, places: number): string {
-  return String(value % 10 ** places).padStart(places, ' ');
-}
-
-/** The stage number on both the card and the HUD wraps to zero after 99. */
-export function stageText(stage: number): string {
-  validateInteger(stage, 'Stage');
-
-  return numberText(stage, STAGE_DIGITS);
-}
-
-function blankPanel(): PlayerPanel {
-  return { header: undefined, score: undefined, lives: undefined };
-}
-
-function checkSide(player: unknown): void {
+function validatePlayer(player: unknown): void {
   if (player !== 'first' && player !== 'second') {
-    throw new RangeError('Expected the first or second player');
+    throw new RangeError('player must be first or second');
   }
-}
-
-function stamina(health: number): number {
-  validateInteger(health, 'Health', Number.MIN_SAFE_INTEGER);
-
-  // A finishing hit can take health below zero. The empty bar stays visible.
-  return Math.max(0, Math.min(health, STAMINA_SEGMENTS));
 }
 
 /** A status panel that draws the supplied values without reading the game or advancing play. */
@@ -90,12 +70,11 @@ export function hud(look: {
   /** Optional replacements keyed by the imported filename without its extension. */
   readonly pictures?: ReadonlyMap<string, Image> | undefined;
 }): Hud {
-  validateObject(look, 'HUD options');
-
+  validateObject(look, 'look');
   validateFont(look.font);
 
   if (look.pictures !== undefined) {
-    validateObject(look.pictures, 'HUD pictures');
+    validateObject(look.pictures, 'look.pictures');
 
     if (typeof look.pictures.get !== 'function') {
       throw new TypeError('HUD pictures must support get()');
@@ -103,12 +82,12 @@ export function hud(look: {
   }
 
   const { font, pictures } = look;
-  const panels = { first: blankPanel(), second: blankPanel() };
+  const panels: Record<Side, PlayerPanel> = { first: {}, second: {} };
   let labelsVisible = false;
   let leaderInitials = 'TOP';
   let stageNumber: { player: Side; number: number } | undefined;
-  let playerStamina: number | undefined;
-  let opponentStamina: number | undefined;
+  let playerHealth: number | undefined;
+  let opponentHealth: number | undefined;
   let clock = ' '.repeat(CLOCK_DIGITS);
   let clockDark = false;
   let warningCountdown = 0;
@@ -116,17 +95,17 @@ export function hud(look: {
   return {
     reset() {
       labelsVisible = true;
-      panels.first = blankPanel();
-      panels.second = blankPanel();
+      panels.first = {};
+      panels.second = {};
       stageNumber = undefined;
-      playerStamina = undefined;
-      opponentStamina = undefined;
+      playerHealth = undefined;
+      opponentHealth = undefined;
       clock = ' '.repeat(CLOCK_DIGITS);
       clockDark = false;
       warningCountdown = 0;
     },
     showTime(seconds, mode = 'paused') {
-      validateInteger(seconds, 'Clock seconds');
+      validateInteger(seconds, 'seconds');
 
       if (!['running', 'paused'].includes(mode)) {
         throw new RangeError('Expected a running or paused clock');
@@ -149,11 +128,8 @@ export function hud(look: {
       warningCountdown--;
     },
     showTurn(player, twoPlayers) {
-      checkSide(player);
-
-      if (typeof twoPlayers !== 'boolean') {
-        throw new TypeError('Expected a two-player flag');
-      }
+      validatePlayer(player);
+      validateBoolean(twoPlayers, 'twoPlayers');
 
       if (twoPlayers) {
         panels[player === 'first' ? 'second' : 'first'].header = undefined;
@@ -162,26 +138,28 @@ export function hud(look: {
       panels[player].header = 'turn';
     },
     showPlayer(player, values) {
-      validateObject(values, 'Player display');
+      validateObject(values, 'values');
+
       const { score, lives, stage } = values;
 
       if (score !== undefined) {
-        validateInteger(score, 'Score');
+        validateInteger(score, 'score');
       }
 
       if (lives !== undefined) {
-        validateInteger(lives, 'Lives', 0, LIFE_SLOTS);
+        validateInteger(lives, 'lives', 0, LIFE_SLOTS);
       }
 
       if (stage !== undefined) {
-        validateInteger(stage, 'Stage');
+        validateInteger(stage, 'stage');
       }
 
       if (player === undefined) {
         return;
       }
 
-      checkSide(player);
+      validatePlayer(player);
+
       const panel = panels[player];
 
       if (score !== undefined) {
@@ -201,7 +179,7 @@ export function hud(look: {
         throw new TypeError('Expected leader initials');
       }
 
-      validateInteger(score, 'Score');
+      validateInteger(score, 'score');
 
       // An empty score table leaves the previous initials in place.
       if (score !== 0) {
@@ -212,16 +190,19 @@ export function hud(look: {
       panels.second.header = 'leader';
     },
     showStamina(health, opponent) {
-      const current = health === undefined ? undefined : stamina(health);
+      if (health !== undefined) {
+        validateInteger(health, 'health', Number.MIN_SAFE_INTEGER);
+      }
 
       if (opponent !== undefined) {
-        validateObject(opponent, 'Opponent');
-        validateObject(opponent.state, 'Opponent state');
+        validateObject(opponent, 'opponent');
+        validateObject(opponent.state, 'opponent.state');
+        validateInteger(opponent.state.health, 'opponent.state.health', Number.MIN_SAFE_INTEGER);
       }
 
       // A unit's slot can be reused before the next panel update.
-      opponentStamina = opponent === undefined ? undefined : stamina(opponent.state.health);
-      playerStamina = current;
+      playerHealth = health;
+      opponentHealth = opponent?.state.health;
     },
     draw,
   };
@@ -273,7 +254,12 @@ export function hud(look: {
       }
 
       if (stageNumber?.player === side) {
-        label(stageText(stageNumber.number), scoreRight + column, scoreLine, highlight);
+        label(
+          numberText(stageNumber.number, STAGE_DIGITS),
+          scoreRight + column,
+          scoreLine,
+          highlight,
+        );
       }
 
       if (score !== undefined) {
@@ -291,15 +277,14 @@ export function hud(look: {
       }
     }
 
-    function drawStamina(top: number, segments: number | undefined): void {
-      if (segments === undefined) {
+    function drawStamina(top: number, health: number | undefined): void {
+      if (health === undefined) {
         return;
       }
 
-      ok(Number.isInteger(segments) && segments >= 0 && segments <= STAMINA_SEGMENTS);
-
+      // A finishing hit can leave health below zero. Only the ten visible segments count.
       for (let i = 0; i < STAMINA_SEGMENTS; i++) {
-        piece(i < segments ? staminaFilled : staminaDepleted, barStart + i * column, top);
+        piece(i < health ? staminaFilled : staminaDepleted, barStart + i * column, top);
       }
 
       piece(staminaEnd, barStart + STAMINA_SEGMENTS * column, top);
@@ -323,11 +308,11 @@ export function hud(look: {
       label(clock, barStart, 0, highlight);
     }
 
-    if (opponentStamina !== undefined) {
+    if (opponentHealth !== undefined) {
       caption('ENEMY', livesLine);
     }
 
-    drawStamina(scoreLine, playerStamina);
-    drawStamina(livesLine, opponentStamina);
+    drawStamina(scoreLine, playerHealth);
+    drawStamina(livesLine, opponentHealth);
   }
 }

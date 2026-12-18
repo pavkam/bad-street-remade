@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hud as panel, stageText } from '../dist/hud/index.js';
+import { hud as panel } from '../dist/hud/index.js';
+import { stageStart } from '../dist/streets/stage-play.js';
 import { drawnBy } from './adapters/recording-surface.mjs';
 
 const font = { print: () => assert.fail('Unexpected rasterization') };
@@ -94,7 +95,10 @@ test('the HUD validates inputs before changing a readout', () => {
 
   assert.throws(() => hud.showPlayer('first', { score: '12' }), TypeError);
   assert.throws(() => hud.showTime(null), TypeError);
-  assert.throws(() => hud.showStamina('10'), TypeError);
+  assert.throws(() => hud.showStamina('10'), {
+    name: 'TypeError',
+    message: 'health must be a number',
+  });
   hud.showPlayer('first', { lives: 3 });
 
   for (const invalid of [-1, 0.5, Infinity, NaN]) {
@@ -102,7 +106,7 @@ test('the HUD validates inputs before changing a readout', () => {
     assert.throws(() => hud.showPlayer('first', { stage: invalid }), RangeError);
     assert.throws(() => hud.showPlayer('first', { lives: invalid }), RangeError);
     assert.throws(() => hud.showTime(invalid), RangeError);
-    assert.throws(() => stageText(invalid), RangeError);
+    assert.throws(() => stageStart(invalid), RangeError);
   }
 
   assert.throws(() => hud.showPlayer('first', { lives: 4, stage: -1 }), RangeError);
@@ -111,7 +115,10 @@ test('the HUD validates inputs before changing a readout', () => {
   assert.throws(() => hud.showTime(9, 'fast'), RangeError);
   assert.throws(() => hud.showPlayer('first', { lives: 100 }), RangeError);
   assert.throws(() => hud.showTurn('third', true), RangeError);
-  assert.throws(() => hud.showTurn('first', 2), TypeError);
+  assert.throws(() => hud.showTurn('first', 2), {
+    name: 'TypeError',
+    message: 'twoPlayers must be a boolean',
+  });
   assert.throws(() => hud.showLeader({ name: null, score: 100 }), TypeError);
   assert.throws(() => hud.showStamina(1.5), RangeError);
   assert.throws(() => hud.showStamina(3, 5), TypeError);
@@ -121,9 +128,17 @@ test('the HUD validates inputs before changing a readout', () => {
 });
 
 test('the stage counter wraps at 100 and keeps leading places blank', () => {
-  assert.equal(stageText(99), '99');
-  assert.equal(stageText(100), ' 0');
-  assert.equal(stageText(101), ' 1');
+  const hud = panel({ font });
+
+  for (const [stage, digits] of [
+    [99, '99'],
+    [100, ' 0'],
+    [101, ' 1'],
+  ]) {
+    hud.showPlayer('first', { stage });
+    assert.equal(drawnBy(hud).find((row) => row.x === 20 && row.top === 4).text, digits);
+    assert.equal(stageStart(stage)[0].text, `STAGE ${digits}`);
+  }
 });
 
 test('both stamina bars clamp health and distinguish an empty bar from a hidden one', () => {

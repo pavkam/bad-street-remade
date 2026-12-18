@@ -22,6 +22,13 @@ export function validateArray(value: unknown, name: string): void {
   }
 }
 
+/** Reject truthy and falsy substitutes for a boolean flag. */
+export function validateBoolean(value: unknown, name: string): asserts value is boolean {
+  if (typeof value !== 'boolean') {
+    throw new TypeError(`${name} must be a boolean`);
+  }
+}
+
 /** Check numeric arguments before arithmetic can coerce strings or propagate NaN. */
 export function validateNumber(value: number, name: string): void {
   if (typeof value !== 'number') {
@@ -47,6 +54,16 @@ export function validateInteger(
       `${name} must be an integer between ${String(minimum)} and ${String(maximum)}`,
     );
   }
+}
+
+const MAX_NUMBER_PLACES = String(Number.MAX_SAFE_INTEGER).length;
+
+/** Right-align a nonnegative integer in a fixed width, keeping the last digits on overflow. */
+export function numberText(value: number, places: number): string {
+  validateInteger(value, 'value');
+  validateInteger(places, 'places', 1, MAX_NUMBER_PLACES);
+
+  return String(value % 10 ** places).padStart(places, ' ');
 }
 
 /** The value a table holds under a name; a name the table lacks is a bug in what registered it. */
