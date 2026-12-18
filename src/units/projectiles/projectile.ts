@@ -1,5 +1,5 @@
 import { simulationSteps } from '../../timing.js';
-import { wrapPage } from '../world.js';
+import { wrapPage } from '../../geometry.js';
 import { requiredAt } from '../../utils.js';
 import { headingOf } from '../facing.js';
 import { Interruption, partnerOf } from '../state.js';

@@ -1,7 +1,7 @@
 import { Enemy } from './enemy.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
-import { ENTER_FROM_RIGHT_X } from '../landmarks.js';
+import { ENTER_FROM_RIGHT_X } from '../../geometry.js';
 import { Facing } from '../facing.js';
 import { Interruption, type UnitState } from '../state.js';
 import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';

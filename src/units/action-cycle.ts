@@ -1,8 +1,9 @@
+import { updateFloorStanding } from './geometry.js';
 import { type ActionSelection, sameIdentity } from './action.js';
 import type { UnitServices, UnitUpdate } from './index.js';
 import type { Unit } from './unit.js';
 import { headingOf } from './facing.js';
-import { roamAndReturn } from './screen-edge.js';
+import { roamAndReturn } from './movement.js';
 import { HoldState } from './hold.js';
 import { Interruption, isDepleted, isLocked } from './state.js';
 
@@ -163,6 +164,6 @@ export function advanceAnimation(unit: Unit, services: UnitServices): void {
   }
 
   if (!update.removed) {
-    unit.game.geometry.updateFloorStanding(unit.state);
+    updateFloorStanding(unit.state);
   }
 }

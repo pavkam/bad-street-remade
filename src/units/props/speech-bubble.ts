@@ -1,5 +1,5 @@
-import { UnitSize } from '../unit-size.js';
-import { STREET_ROW } from '../landmarks.js';
+import { SIZE_MEASURES, UnitSize } from '../unit-size.js';
+import { standingRow } from '../../geometry.js';
 import { Interruption } from '../state.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { Unit } from '../unit.js';
@@ -31,8 +31,6 @@ const { poses } = sheet;
 
 /** A bubble stays for this many steps of its drift. */
 const DRIFT_STEPS = 9;
-/** How far above the street row a bubble appears. */
-const START_HEIGHT = 84;
 /** How far right of the player the exclamation appears, in world units. */
 const OFFSET_UNITS = 24;
 
@@ -78,7 +76,7 @@ class SpeechBubble extends Unit {
   }
 
   private placeAtBubbleHeight(): void {
-    this.state.y = STREET_ROW - START_HEIGHT;
+    this.state.y = standingRow(SIZE_MEASURES[UnitSize.Bubble].hangsAbove);
   }
 
   private placeBesidePlayer(): void {

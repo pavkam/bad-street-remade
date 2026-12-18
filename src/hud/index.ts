@@ -1,9 +1,6 @@
 import type { Surface } from '../rendering/index.js';
 import type { Unit } from '../units/unit.js';
 
-/** Percentage of screen height reserved above the street, including the spacer. */
-export const HUD_HEIGHT = 16;
-
 /** Number of digits on the stage clock. Street time limits must fit. */
 export const CLOCK_DIGITS = 3;
 

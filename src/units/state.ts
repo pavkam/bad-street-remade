@@ -1,3 +1,4 @@
+import type { Side } from '../geometry.js';
 import type { Blow } from './hit.js';
 import { HoldState } from './hold.js';
 import type { UnitSpawn } from './entry.js';
@@ -183,7 +184,7 @@ export interface UnitState {
   /** How the unit is kept in the playfield; every writer in the game sets one of the named modes. */
   boundaryMode: BoundaryMode;
   /** The side of the street the unit left through while off screen; undefined while it is on screen. */
-  offscreenSide: OffscreenSide | undefined;
+  offscreenSide: Side | undefined;
   /** The unit's horizontal motion; see `Motion`. */
   motion: Motion;
   /**
@@ -208,8 +209,6 @@ export interface UnitState {
    */
   previousStanding: Standing | undefined;
 }
-/** A side of the street. */
-type OffscreenSide = 'left' | 'right';
 
 /** The unit this one is partnered with, by its state; every unit has one from the moment it comes in. */
 export function partnerOf(state: UnitState): UnitState {

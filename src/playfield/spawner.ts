@@ -15,7 +15,7 @@ import {
   standingOf,
   UnitSize,
 } from '../units/unit-size.js';
-import { WORLD_WIDTH } from '../units/world.js';
+import { PLACES, validateWorldX } from '../geometry.js';
 import {
   ok,
   requiredNamed,
@@ -25,7 +25,6 @@ import {
   validateObject,
 } from '../utils.js';
 import type { StreetUnits, UnitSpawner } from './index.js';
-import { MAX_ROOM_HOLDERS } from './street-units.js';
 
 /** Try the preferred place first. Return the standing or the distinct holders blocking both attempts. */
 export function findRoom<T extends { readonly standing: Standing | undefined }>(
@@ -46,7 +45,7 @@ export function findRoom<T extends { readonly standing: Standing | undefined }>(
       validateSize(standing.size);
 
       if (standing.place !== undefined) {
-        validateInteger(standing.place, 'standing.place', 0, 1);
+        validateInteger(standing.place, 'standing.place', 0, PLACES.length - 1);
       }
 
       if ((SIZE_MEASURES[standing.size].places === 1) !== (standing.place !== undefined)) {
@@ -55,9 +54,11 @@ export function findRoom<T extends { readonly standing: Standing | undefined }>(
     }
   }
 
-  const { size, prefer = 0 } = request;
+  const { size, prefer = PLACES[0] } = request;
   const attempts: (Place | undefined)[] =
-    SIZE_MEASURES[size].places === 1 ? [prefer, prefer === 0 ? 1 : 0] : [undefined];
+    SIZE_MEASURES[size].places === 1
+      ? [prefer, ...PLACES.filter((place) => place !== prefer)]
+      : [undefined];
   const blockers = new Set<T>();
 
   for (const place of attempts) {
@@ -166,7 +167,7 @@ export function unitSpawner(
     enter(spawn, behavior = SpawnBehavior.Default) {
       validateSpawn(spawn, behavior);
 
-      if (!units.hasPlaceFor(spawn.role) || units.roomHolders() >= MAX_ROOM_HOLDERS) {
+      if (!units.hasPlaceFor(spawn.role) || units.roomHolders() >= PLACES.length) {
         return 'retry';
       }
 
@@ -248,7 +249,10 @@ function overlap(first: Standing, second: Standing): boolean {
   }
 
   const same = first.place === second.place;
-  const floor = a.places > 0 && b.places > 0 && (same || a.places === 2 || b.places === 2);
+  const floor =
+    a.places > 0 &&
+    b.places > 0 &&
+    (same || a.places === PLACES.length || b.places === PLACES.length);
   const top =
     a.topRow !== 'none' &&
     b.topRow !== 'none' &&
@@ -267,7 +271,7 @@ function validateRequest(request: RoomRequest, replacing?: object): void {
   validateSize(request.size);
 
   if (request.prefer !== undefined) {
-    validateInteger(request.prefer, 'request.prefer', 0, 1);
+    validateInteger(request.prefer, 'request.prefer', 0, PLACES.length - 1);
   }
 }
 
@@ -287,7 +291,7 @@ function validateSpawn(spawn: UnitSpawn, behavior: unknown): void {
 
   validateInteger(health, 'health');
   validateObject(entry, 'entry');
-  validateInteger(entry.x, 'entry.x', 0, WORLD_WIDTH - 1);
+  validateWorldX(entry.x, 'entry.x');
   validateInteger(entry.facing, 'entry.facing', Facing.Right, Facing.Left);
 
   if (timeoutMilliseconds !== undefined) {

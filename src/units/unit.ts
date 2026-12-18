@@ -1,10 +1,11 @@
+import { project } from './geometry.js';
 import type { UnitContext } from './index.js';
 import type { Hit } from './hit.js';
 import { HoldState } from './hold.js';
 import { reaches } from './reach.js';
 import { requiredNamed } from '../utils.js';
 import { isSize, type RoomRequest, UnitSize } from './unit-size.js';
-import { toFractions, wrapPage, wrapStep } from './world.js';
+import { inExitBand, toFractions, wrapPage, wrapStep } from '../geometry.js';
 import { Interruption, partnerOf, type UnitState } from './state.js';
 import { Facing, MotionFrames, UnitDirection } from './facing.js';
 import type { UnitKind } from './kinds.js';
@@ -29,7 +30,7 @@ import { PassCount } from './pass-count.js';
 import type { ReactionPhase } from './reactions.js';
 import { Partnership } from './partnership.js';
 import { poseOf } from './pose-of.js';
-import * as screenEdge from './screen-edge.js';
+import { roamFreely } from './movement.js';
 import { type Turn, turn } from './turning.js';
 
 /** What is made for a unit of one kind. */
@@ -199,7 +200,7 @@ export abstract class Unit extends UnitEngine {
     state.facing = facing;
     state.seen.facing = facing;
     state.seen.height = y;
-    state.seen.projectedX = this.game.geometry.project(state);
+    state.seen.projectedX = project(state);
   }
 
   nudge(delta: number): void {
@@ -358,12 +359,12 @@ export abstract class Unit extends UnitEngine {
 
   /** Lets the unit go beyond the edges of the field (nothing keeps it inside). */
   roamFreely(): void {
-    screenEdge.roamFreely(this.state);
+    roamFreely(this.state);
   }
 
   /** Whether the unit, as it was last drawn, stands in the band at the edge of the screen where it leaves. */
   isInExitBand(): boolean {
-    return screenEdge.isInExitBand(this.state);
+    return inExitBand(this.state.seen.projectedX);
   }
 
   /** Lands, gives back the borrowed size and refreshes: the recovery of a unit that cannot be hit this way. */

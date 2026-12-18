@@ -19,9 +19,8 @@ import { type HoldState, isLinkedAttackInProgress } from '../hold.js';
 import { Interruption, partnerOf } from '../state.js';
 import { Facing } from '../facing.js';
 import type { BehaviorFactory, UnitSequence } from '../unit-script.js';
-import { keepInsideStreet, roamAndReturn } from '../screen-edge.js';
-import { PAGE_WIDTH, wrapPage } from '../world.js';
-import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../landmarks.js';
+import { keepInsideStreet, roamAndReturn } from '../movement.js';
+import { beyondEntryLimit } from '../../geometry.js';
 import type { BlowPrice } from './index.js';
 import type { ReactionPhase } from '../reactions.js';
 
@@ -120,22 +119,9 @@ export abstract class Fighter extends Enemy {
     return this.horizontalPlayerDistance() < threshold;
   }
 
-  /**
-   * Whether the unit has cleared its side limit. The world is two pages: on the left page (x
-   * below 256) the unit must be left of the street's left edge; on the right page it must be more
-   * than `SECOND_PAGE_ENTRY_LIMIT_UNITS` past the page start. Both tests are in world units of the
-   * page (x within its page).
-   */
+  /** Whether the fighter has cleared its entry margin. */
   isBeyondEntryLimit(): boolean {
-    // A unit on the second page is measured from the page's start, not from the world's.
-    const pageX = wrapPage(this.state.x);
-
-    if (this.state.x >= PAGE_WIDTH) {
-      return SECOND_PAGE_ENTRY_LIMIT_UNITS < pageX;
-    }
-
-    // On the first page the unit has cleared its side once it is left of the street's left edge.
-    return pageX < STREET_LEFT_EDGE;
+    return beyondEntryLimit(this.state.x);
   }
 
   /** What a blow costs this unit in stamina, and what the player scores for it. */

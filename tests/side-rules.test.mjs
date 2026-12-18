@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Unit } from '../dist/units/unit.js';
 import { UnitDirection } from '../dist/units/facing.js';
-import { isLeftOf } from '../dist/units/landmarks.js';
+import { isLeftOf } from '../dist/geometry.js';
 
 // The game has two rules for which of two actors is on the left: the facing counts from the split
 // of the off-screen stretch (isLeftOf) and the side of a blow is a plain

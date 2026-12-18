@@ -1,6 +1,6 @@
 import type { UnitDirection } from './facing.js';
 import type { Impact } from './impact.js';
-import { RULE_GRID_UNITS } from './world.js';
+import { RULE_GRID_UNITS } from '../geometry.js';
 
 /**
  * One hit of a move (made with `hit`). Measured from the attacker in world units, the unit of

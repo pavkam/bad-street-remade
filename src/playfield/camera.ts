@@ -1,19 +1,13 @@
 import type { Camera, StreetShake } from './index.js';
 import { ok, validateInteger } from '../utils.js';
-import { PAGE_WIDTH, WORLD_WIDTH } from '../units/world.js';
-import { StreetColumnUnits, StreetHeight } from '../geometry.js';
-
-/** How far a shake moves the street and the units down, in world units. */
-const SHAKE_UNITS = 4;
-
-// Separate start and stop thresholds prevent flicker near a boundary.
-const WALK_FOLLOW_STARTS_AT_X = 190;
-const WALK_FOLLOW_STOPS_BELOW_X = 188;
-const RUN_FOLLOW_STARTS_AT_X = 205;
-const RUN_FOLLOW_STOPS_BELOW_X = 203;
-
-/** The street is drawn one screen's width of columns ahead of the camera. */
-export const PREFILL_COLUMNS = 40;
+import {
+  CameraTracking,
+  isOffscreen,
+  PREFILL_COLUMNS,
+  StreetColumnUnits,
+  streetView,
+  validateWorldX,
+} from '../geometry.js';
 
 const Follow = { Still: 0, Walk: 1, Run: 2 } as const;
 
@@ -29,12 +23,7 @@ export function camera(): Camera {
       return follow;
     },
     get view() {
-      return {
-        left: (position.worldColumn - PREFILL_COLUMNS) * StreetColumnUnits,
-        top: position.shaken ? -SHAKE_UNITS : 0,
-        width: PREFILL_COLUMNS * StreetColumnUnits,
-        height: StreetHeight,
-      };
+      return streetView(position.worldColumn, position.shaken);
     },
     atRest() {
       position.worldColumn = 0;
@@ -56,20 +45,20 @@ export function camera(): Camera {
       return position.worldColumn > landmark;
     },
     followPlayer(playerX) {
-      validateInteger(playerX, 'playerX', 0, WORLD_WIDTH - 1);
+      validateWorldX(playerX, 'playerX');
 
       // A player on the second page of the world is always followed at running speed.
-      if (playerX >= PAGE_WIDTH) {
+      if (isOffscreen(playerX)) {
         follow = Follow.Run;
       } else if (follow === Follow.Still) {
-        follow = playerX >= WALK_FOLLOW_STARTS_AT_X ? Follow.Walk : Follow.Still;
+        follow = playerX >= CameraTracking.walk ? Follow.Walk : Follow.Still;
       } else if (follow === Follow.Walk) {
-        if (playerX >= RUN_FOLLOW_STARTS_AT_X) {
+        if (playerX >= CameraTracking.run) {
           follow = Follow.Run;
-        } else if (playerX < WALK_FOLLOW_STOPS_BELOW_X) {
+        } else if (playerX < CameraTracking.walk - CameraTracking.release) {
           follow = Follow.Still;
         }
-      } else if (playerX < RUN_FOLLOW_STOPS_BELOW_X) {
+      } else if (playerX < CameraTracking.run - CameraTracking.release) {
         follow = Follow.Walk;
       }
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { BoundaryMode } from '../dist/units/facing.js';
+import { BoundaryMode, Facing } from '../dist/units/facing.js';
 
 // An opponent off screen remembers the side of the street it left through, whatever happens to its
 // boundary mode meanwhile (the mode is cleared and set again by attacks and reactions): coming back
@@ -43,4 +43,36 @@ test('the side is forgotten once the opponent is on screen again', () => {
   actor.x = 100;
   game.playfield.motion.advanceHorizontalMotionAndFacing();
   assert.equal(actor.offscreenSide, undefined);
+});
+
+test('crossing the offscreen split returns a unit on the opposite edge facing inward', () => {
+  for (const [from, to, destination, facing] of [
+    [389, 390, 346, Facing.Left],
+    [390, 389, 434, Facing.Right],
+  ]) {
+    const { game, actor } = opponent();
+    const { advanceHorizontalMotionAndFacing } = game.playfield.motion;
+
+    actor.boundaryMode = BoundaryMode.Free;
+    actor.x = from;
+    advanceHorizontalMotionAndFacing();
+    actor.x = to;
+    actor.motion.speed = 128;
+    actor.motion.fraction = 10;
+    advanceHorizontalMotionAndFacing();
+    assert.equal(actor.x, destination);
+    assert.equal(actor.facing, facing);
+    assert.equal(actor.motion.speed, 0);
+    assert.equal(actor.motion.fraction, 0);
+  }
+});
+
+test('a scroll wraps an attack anchor on its page while its owner wraps on the whole ring', () => {
+  const { game, actor } = opponent();
+
+  actor.x = 2;
+  actor.blow.strikerAnchorX = 2;
+  game.playfield.scrollLeft(8);
+  assert.equal(actor.x, 506);
+  assert.equal(actor.blow.strikerAnchorX, 250);
 });

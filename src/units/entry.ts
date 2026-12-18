@@ -1,7 +1,7 @@
 import { validateInteger } from '../utils.js';
 import type { UnitKind } from './kinds.js';
 import { Facing } from './facing.js';
-import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from './landmarks.js';
+import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X, type Side, validateWorldX } from '../geometry.js';
 
 /**
  * Where a unit first stands, in world units along the street, and which way it faces. Authors
@@ -39,18 +39,21 @@ export const ENTER_FROM_LEFT: EntryPosition = { x: ENTER_FROM_LEFT_X, facing: Fa
 /** Linked units start at zero before their owner positions them. */
 export const ENTER_AT_OWNER: EntryPosition = { x: 0, facing: Facing.Right };
 /** A unit that walks in facing left from somewhere inside the right edge band. */
-export const enterFacingLeftAt = (x: number): EntryPosition => ({
-  x,
-  facing: Facing.Left,
-});
+export function enterFacingLeftAt(x: number): EntryPosition {
+  validateWorldX(x, 'x');
+
+  return { x, facing: Facing.Left };
+}
+
 /** A unit that appears facing right at a given place (the player's start). */
-export const enterFacingRightAt = (x: number): EntryPosition => ({
-  x,
-  facing: Facing.Right,
-});
+export function enterFacingRightAt(x: number): EntryPosition {
+  validateWorldX(x, 'x');
+
+  return { x, facing: Facing.Right };
+}
 
 /** The edge of the street an enemy walks in from. */
-export type EntrySide = 'right' | 'left';
+export type EntrySide = Side;
 
 /**
  * How an enemy family can enter a street: one spawn per edge it uses. A family that enters from

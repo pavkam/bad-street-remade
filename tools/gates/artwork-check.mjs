@@ -1,7 +1,7 @@
 import { SIZE_MEASURES } from '../../dist/units/unit-size.js';
 import { findRoom } from '../../dist/playfield/spawner.js';
 import { castEntry } from '../../dist/units/entry.js';
-import { MAX_ROOM_HOLDERS } from '../../dist/playfield/street-units.js';
+import { PLACES } from '../../dist/geometry.js';
 import { GameParameters } from '../../dist/parameters.js';
 import { UnitKind } from '../../dist/units/kinds.js';
 import { StreetSignal } from '../../dist/streets/engine/index.js';
@@ -176,7 +176,7 @@ export function checkStreetEntry(street, entry, artworkOf, spawns, streetIndex =
       // The engine's first test: two holders of shared artwork are all that may exist.
       const holders = held.filter((other) => SIZE_MEASURES[other.standing.size].usesRoom);
 
-      if (SIZE_MEASURES[spawn.size].usesRoom && holders.length >= MAX_ROOM_HOLDERS) {
+      if (SIZE_MEASURES[spawn.size].usesRoom && holders.length >= PLACES.length) {
         findings.push({
           kind: 'enemy-limit',
           streetIndex,
@@ -185,7 +185,7 @@ export function checkStreetEntry(street, entry, artworkOf, spawns, streetIndex =
           outcome,
           spawn: spawn.label,
           conflictsWith: holders.map((other) => other.label),
-          message: `street ${String(streetIndex + 1)} (restart point ${String(entry)}), wave "${first}": ${describe} comes while ${holders.map((other) => other.label).join(' and ')} already hold the ${String(MAX_ROOM_HOLDERS)} places for enemies; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
+          message: `street ${String(streetIndex + 1)} (restart point ${String(entry)}), wave "${first}": ${describe} comes while ${holders.map((other) => other.label).join(' and ')} already hold the ${String(PLACES.length)} places for enemies; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
         });
 
         continue;

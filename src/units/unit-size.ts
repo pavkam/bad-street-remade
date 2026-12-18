@@ -1,3 +1,5 @@
+import { PLACES, UnitWidth } from '../geometry.js';
+
 /**
  * The street has room for two. Every unit has a size, and a unit with a size that uses the room
  * stands in one of its two places (the first or the second) for as long as it exists:
@@ -27,8 +29,7 @@ export const UnitSize = {
 export type UnitSize = (typeof UnitSize)[keyof typeof UnitSize];
 
 /** One of the two places of the street: the first is tried first. */
-export type Place = 0 | 1;
-export const PLACES: readonly Place[] = [0, 1];
+export type Place = (typeof PLACES)[number];
 
 /** What happens to a spawn that finds no room: the encounter drops it, or holds it back until there is room. Each size says why where it names its choice. */
 export type WhenDenied = 'dropped' | 'waits';
@@ -51,18 +52,12 @@ interface SizeMeasures {
   readonly whenDenied: WhenDenied;
 }
 
-/** The width of the picture of a unit that takes one place, in world units. */
-const ONE_PLACE_WIDTH = 48;
-/** The width of the picture of a unit that takes both places, in world units. */
-const BOTH_PLACES_WIDTH = 96;
-const PLAYER_WIDTH = 72;
-const PROP_WIDTH = 24;
 const ON_THE_STREET = 0;
 const SPEECH_BUBBLE_HANGS_ABOVE = 84;
 
 export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
   [UnitSize.Ordinary]: {
-    width: ONE_PLACE_WIDTH,
+    width: UnitWidth.onePlace,
     hangsAbove: ON_THE_STREET,
     usesRoom: true,
     places: 1,
@@ -71,7 +66,7 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
     whenDenied: 'dropped',
   },
   [UnitSize.Tall]: {
-    width: ONE_PLACE_WIDTH,
+    width: UnitWidth.onePlace,
     hangsAbove: ON_THE_STREET,
     usesRoom: true,
     places: 1,
@@ -80,7 +75,7 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
     whenDenied: 'dropped',
   },
   [UnitSize.Wide]: {
-    width: BOTH_PLACES_WIDTH,
+    width: UnitWidth.bothPlaces,
     hangsAbove: SPEECH_BUBBLE_HANGS_ABOVE,
     usesRoom: true,
     places: 0,
@@ -89,7 +84,7 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
     whenDenied: 'waits',
   },
   [UnitSize.Bubble]: {
-    width: BOTH_PLACES_WIDTH,
+    width: UnitWidth.bothPlaces,
     hangsAbove: SPEECH_BUBBLE_HANGS_ABOVE,
     usesRoom: true,
     places: 0,
@@ -98,16 +93,16 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
     whenDenied: 'waits',
   },
   [UnitSize.BothPlaces]: {
-    width: BOTH_PLACES_WIDTH,
+    width: UnitWidth.bothPlaces,
     hangsAbove: ON_THE_STREET,
     usesRoom: true,
-    places: 2,
+    places: PLACES.length,
     topRow: 'both places',
     // The encounter holds it back until the street has room for it.
     whenDenied: 'waits',
   },
   [UnitSize.Prop]: {
-    width: PROP_WIDTH,
+    width: UnitWidth.prop,
     hangsAbove: undefined,
     usesRoom: false,
     places: 0,
@@ -116,7 +111,7 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
     whenDenied: 'waits',
   },
   [UnitSize.Player]: {
-    width: PLAYER_WIDTH,
+    width: UnitWidth.player,
     hangsAbove: undefined,
     usesRoom: false,
     places: 0,
@@ -142,7 +137,7 @@ const STANDINGS = new Map<string, Standing>();
 
 /** The standing of a size (and place): the same object each time, so standings compare with ===. */
 export function standingOf(size: UnitSize, place?: Place): Standing {
-  const placed = SIZE_MEASURES[size].places === 1 ? (place ?? 0) : undefined;
+  const placed = SIZE_MEASURES[size].places === 1 ? (place ?? PLACES[0]) : undefined;
   const key = `${size}${String(placed ?? '')}`;
   let standing = STANDINGS.get(key);
 

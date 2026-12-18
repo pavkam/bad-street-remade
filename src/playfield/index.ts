@@ -1,7 +1,6 @@
 import type { Area, Image, Surface } from '../rendering/index.js';
 import type { SpawnBehavior } from '../units/action.js';
 import type { UnitSpawn } from '../units/entry.js';
-import type { Geometry } from '../units/geometry.js';
 import type {
   RoomKeeper,
   Shake,
@@ -19,7 +18,6 @@ import type { RoomRequest, Standing, WhenDenied } from '../units/unit-size.js';
 export interface Playfield {
   readonly units: StreetUnits;
   readonly spawner: UnitSpawner;
-  readonly geometry: Geometry;
   readonly motion: UnitMotion;
   /** Admit a scripted arrival or return the street's retry or drop decision. */
   enter: UnitSpawner['enter'];

@@ -5,7 +5,7 @@ import {
   validateNumber,
   validateObject,
 } from '../../utils.js';
-import { StreetColumnUnits, StreetHeight } from '../../geometry.js';
+import { panoramaColumns } from '../../geometry.js';
 import type { Image } from '../../rendering/index.js';
 import { SpawnBehavior } from '../../units/action.js';
 import type { EnemyCast, EntrySide, UnitSpawn } from '../../units/entry.js';
@@ -274,9 +274,9 @@ export function street<const Mark extends string = string>(spec: StreetSpec<Mark
   }
 
   validateObject(spec.attacks, 'spec.attacks');
-  validateObject(panorama, 'panorama');
-  validateInteger(panorama.width, 'panorama.width', 1);
-  validateInteger(panorama.height, 'panorama.height', 1);
+
+  const columns = panoramaColumns(panorama);
+
   validateArray(checkpoints, 'checkpoints');
   validateArray(marks, 'marks');
 
@@ -319,8 +319,6 @@ export function street<const Mark extends string = string>(spec: StreetSpec<Mark
     validateObject(unlistedRestartPoint, 'unlistedRestartPoint');
     validatePenalty(unlistedRestartPoint.timePenaltySeconds, timeLimitSeconds);
   }
-
-  const columns = (panorama.width * StreetHeight) / panorama.height / StreetColumnUnits;
 
   function restartAt(checkpoint: number): ReturnType<Street<Mark>['restartAt']> {
     const listed = checkpoints[checkpoint];

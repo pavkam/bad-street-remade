@@ -1,8 +1,7 @@
-import { HIT_SEAM_X } from './landmarks.js';
 import { Facing } from './facing.js';
 import { geometryOf } from './geometry.js';
 import type { Seen } from './state.js';
-import { worldCoordinate, wrapPage } from './world.js';
+import { HIT_SEAM_X, worldCoordinate, wrapPage } from '../geometry.js';
 import type { Hit } from './hit.js';
 
 /** Test the pose and position shown at the last render, even if a unit moved during this update. */

@@ -7,6 +7,7 @@ import { SpawnBehavior } from '../dist/units/action.js';
 import { Facing } from '../dist/units/facing.js';
 import { PlayerUnit } from '../dist/units/player/player.js';
 import { Enemy } from '../dist/units/enemies/enemy.js';
+import { standingOf } from '../dist/units/unit-size.js';
 import { Interruption } from '../dist/units/state.js';
 import { HoldState } from '../dist/units/hold.js';
 import { Unit } from '../dist/units/unit.js';
@@ -34,7 +35,9 @@ class Guard extends Enemy {
 /** What a unit's state holds, as far as a guard and the cycle of an update read it. */
 function stateAt(projectedX) {
   return {
+    x: projectedX,
     health: 1,
+    standing: standingOf('ordinary'),
     actionMode: Interruption.ByAnything,
     actionLockTicks: 0,
     shownFrame: { framesLeft: 0, justStarted: false },
@@ -71,7 +74,6 @@ test('a unit plays in a world a test makes, without a game or a street', () => {
         leave: (left) => happened.push(`${called(left)} leaves the street`),
       },
       response: { requestShake: () => happened.push('shake') },
-      geometry: { updateFloorStanding: () => undefined },
     },
     guarding,
   );
@@ -93,6 +95,7 @@ test('a unit plays in a world a test makes, without a game or a street', () => {
     'the guard leaves the street',
   ]);
   assert.equal(player.blow.by, PUSH);
+  assert.equal(player.blow.strikerAnchorX, 100 + REACH);
   assert.equal(guard.removed, true);
 });
 

@@ -1,7 +1,6 @@
 import { GameParameters } from '../parameters.js';
 import { advanceAnimation } from '../units/action-cycle.js';
 import type { Cast } from '../units/cast.js';
-import { Geometry } from '../units/geometry.js';
 import type { UnitServices } from '../units/index.js';
 import { PlayerUnit } from '../units/player/player.js';
 import { ok, validateMethods, validateObject } from '../utils.js';
@@ -24,8 +23,7 @@ export function playfield(options: {
 
   const units = streetUnits(kinds.unitClasses);
   const spawner = unitSpawner(units, kinds);
-  const geometry = new Geometry();
-  const motion = unitMotion(units, geometry, shake);
+  const motion = unitMotion(units, shake);
   const services = { leaveRoom: spawner.leaveRoom, redrawLives };
 
   function advanceAnimations(active: UnitServices = services): void {
@@ -51,7 +49,6 @@ export function playfield(options: {
   return {
     units,
     spawner,
-    geometry,
     motion,
     enter(spawn, behavior) {
       return spawner.enter(spawn, behavior);
