@@ -2,13 +2,13 @@
 
 `*.test.mjs` files are the suites. Everything else is support, grouped by what it serves:
 
-- `adapters/`: shared test adapters. Each maps current game state back to the representation the pinned fixtures were recorded in (`session-probe.mjs`, `recorded/recorded-entity.mjs` (the recorded-name adapters are in [`recorded/`](adapters/recorded/README.md)), `artwork.mjs`), or is a harness several suites share (`street-fixture.mjs`, `street-game-fixture.mjs`, `actor-native-fixture.mjs`).
+- `adapters/`: shared test adapters: records of the game's state in its own terms (`unit-record.mjs`, `session-probe.mjs`, `artwork.mjs`) and harnesses several suites share (`street-fixture.mjs`, `street-game-fixture.mjs`, `actor-native-fixture.mjs`). What still reads the recordings' numbering is in [`recorded/`](adapters/recorded/README.md).
 - `adapters/stand-in-artwork.mjs`: the shipped pictures' names and sizes with made-up pixels. Every test of the drawing uses it, so a repaint of the game breaks none.
-- `pins/<fixture>/`: the capture and scenario modules for one pinned fixture in `fixtures/`. `node tests/pins/print.mjs <fixture>` prints what the pin's capture finds today; the fixtures were recorded from earlier code, so never re-record one to make a test pass.
+- `pins/<fixture>/`: the capture and scenario modules for one pinned fixture in `fixtures/`. `tools/baseline/write-baseline.mjs --replace` writes every fixture from its capture; never re-record one to make a test pass.
 - `fixtures/`: pinned expectation data. Never edited or regenerated.
 - `replays/`: controller replay tapes, the random draws they are fed (`random.json`) and the game's baselines (`baseline.json` for the tapes, `camera-baseline.json` for the camera; the screens' baselines are in `fixtures/`), all written by `tools/baseline/write-baseline.mjs`.
 - `audio-cues/`, `browser-e2e/`: the cue comparison and the Chromium suite.
 
-A pin is three files: `tests/<name>.test.mjs` (compares the capture with the fixture), `pins/<name>/<name>-capture.mjs` (plays the game and returns what it did) and `fixtures/<name>.json` (what the earlier code did). Add its name to the table in `pins/print.mjs`. When the game now names or stores something the fixture holds differently, the test maps it back with an adapter in `adapters/` (`adapters/recorded/` for recorded numbers and names); the fixture stays as it is.
+A pin is three files: `tests/<name>.test.mjs` (compares the capture with the fixture), `pins/<name>/<name>-capture.mjs` (plays the game and returns what it did) and `fixtures/<name>.json` (what the earlier code did). Add it to the list of pins in `tools/baseline/write-baseline.mjs`, which writes each fixture as the whole output of its capture. A fixture changes only for an approved change of play, in its own commit, through that writer.
 
 Each support module starts with a comment naming the fixture it serves.

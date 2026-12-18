@@ -1,4 +1,4 @@
-// Shared by actor-actions and actor-transitions tests (no JSON fixture): drives one actor class natively and reads its entity record through recorded-entity.mjs.
+// Shared by the unit action and transition tests (no JSON fixture): drives one unit class as the game does.
 import { useMode } from './session-probe.mjs';
 import assert from 'node:assert/strict';
 import { Game } from '../../dist/game/game.js';

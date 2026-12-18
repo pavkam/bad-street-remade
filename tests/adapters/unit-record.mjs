@@ -74,3 +74,21 @@ export function poolRecord(slots, shared = {}) {
     items: items.map(unitRecord),
   };
 }
+
+/** A unit's record as one flat row of scalars, nested parts by dotted key: what compare-builds compares. */
+export function unitRow(slot) {
+  const row = {};
+  const add = (value, path) => {
+    if (value !== null && typeof value === 'object') {
+      for (const [key, inner] of Object.entries(value)) {
+        add(inner, path ? `${path}.${key}` : key);
+      }
+    } else {
+      row[path] = value;
+    }
+  };
+
+  add(unitRecord(slot), '');
+
+  return row;
+}

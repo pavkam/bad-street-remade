@@ -93,17 +93,17 @@ test('compare-builds divides a field of the new build by its --new-unit factor a
   try {
     copyOfBuild(join(directory, 'old'));
     copyOfBuild(join(directory, 'new'));
-    // Two copies of one build do not hold projectedX twice as large, so the converted field differs.
+    // Two copies of one build do not hold seen.projectedX twice as large, so the converted field differs.
     const result = compare(
       join(directory, 'old'),
       join(directory, 'new'),
       UNIT_SEEDS,
       '--new-unit',
-      'projectedX=2',
+      'seen.projectedX=2',
     );
 
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.match(result.stdout, /projectedX: /);
+    assert.match(result.stdout, /seen\.projectedX: /);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
