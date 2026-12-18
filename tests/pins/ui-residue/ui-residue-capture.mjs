@@ -56,7 +56,7 @@ function streets() {
     game.stagePlay.enterNextStreet();
     chain.push([
       game.session.active.streetId,
-      game.lobby.menu.furthestStreetId,
+      game.lobby.furthestStreetId,
       game.session.active.earnsTimeBonus,
       game.session.active.stageNumber,
     ]);
@@ -92,16 +92,16 @@ async function highScores() {
 
       useMode(game, 1);
       game.session.active.score = points;
-      const { outcome, entry } = await runHighScoreScreen(game, services, points);
+      const { outcome, entry, table } = await runHighScoreScreen(game, services, points);
 
       outcomes.push([
         points,
         name,
         outcome,
-        rowsWithSpare(game.highScores).map(({ score, name: letters }) => [score, letters]),
+        rowsWithSpare(table).map(({ score, name: letters }) => [score, letters]),
         entry === undefined
           ? null
-          : { rank: entry.rank, letters: entry.field.letters, idlePolls: entry.field.idlePolls },
+          : { rank: entry.rank, letters: entry.letters, idlePolls: entry.idlePolls },
       ]);
     }
   }

@@ -33,3 +33,24 @@ export function drawnBy(component) {
 
   return surface.drawn;
 }
+
+/** Read the text as the menu and stage cards draw it, without their font and background. */
+export function screenLines(screen) {
+  return drawnBy(screen).map(({ x, top, text, align }) => ({
+    x,
+    top,
+    text,
+    ...(align && { align }),
+  }));
+}
+
+/** Read the selected street and player count from the title menu. */
+export function menuChoices(game) {
+  const labels = screenLines(game.screenText).map((line) => line.text);
+
+  return {
+    street: Number(labels.find((label) => label.startsWith('STAGE ')).slice(6)),
+    players: labels.includes('1 PLAYER') ? 1 : 2,
+    furthest: game.lobby.furthestStreetId,
+  };
+}

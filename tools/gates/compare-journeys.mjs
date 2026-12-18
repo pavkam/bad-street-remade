@@ -760,11 +760,15 @@ function scripted() {
   add(
     'the menu through every street it can offer and round again',
     opened(function* (h) {
-      // The highest street the menu remembers: a game raises it below eight only (lobby/menu.ts). Older
+      // The highest street the menu remembers: a game raises it below eight only (lobby/lobby.ts). Older
       // builds keep it in the session.
       const { session, lobby } = h.parts;
 
-      ('furthestStreetId' in session ? session : lobby.menu).furthestStreetId = 7;
+      if (lobby?.offerStreet) {
+        lobby.offerStreet(7);
+      } else {
+        ('furthestStreetId' in session ? session : lobby.menu).furthestStreetId = 7;
+      }
 
       for (let choice = 0; choice < 17; choice++) {
         h.step(`menu: street choice ${String(choice)}`);

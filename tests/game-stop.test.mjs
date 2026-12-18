@@ -55,7 +55,7 @@ for (const screen of ['splash', 'title', 'menu', 'stage card', 'street', 'demo',
     await game.run();
     assert.equal(game.isStopped(), true);
     assert.equal(renderer.presented, atStop);
-    assert.equal(game.highScoreScreen.nameEntry, undefined);
+    assert.equal(game.highScores.entry, undefined);
   });
 }
 
@@ -70,7 +70,7 @@ test('stopping while waiting for the attack key to be released exits the high sc
     game.stop();
   };
 
-  await game.highScoreScreen.run(500_000);
+  await game.highScores.show(500_000);
   assert.equal(game.isStopped(), true);
   assert.equal(renderer.presented, 0);
 });

@@ -115,7 +115,7 @@ const streets = [
 ];
 ```
 
-The menu offers only the streets up to the furthest one reached, remembered for streets below 8 only (`REMEMBERED_STREETS.trackedBelow` in `src/lobby/menu.ts`, an original rule), so an eleventh street is reached through `nextId`.
+The [title menu](../src/lobby/lobby.ts) starts with streets 1 through 3. It remembers progress through street 7, as in the original game. Players reach later streets through `nextId`.
 
 ## Testing it
 

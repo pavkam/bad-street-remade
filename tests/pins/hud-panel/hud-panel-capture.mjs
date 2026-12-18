@@ -1,5 +1,5 @@
 // Record the visible panel and its pixels for the original hud-panel fixtures.
-import { drawnBy } from '../../adapters/recording-surface.mjs';
+import { drawnBy, screenLines } from '../../adapters/recording-surface.mjs';
 import { showStageCard } from '../../../dist/streets/stage-play.js';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
@@ -73,8 +73,8 @@ function showOpponent(game) {
   game.hud.showStamina(undefined, opponent && game.units.of(opponent));
 }
 
-/** The screen's text lines as the game holds them. */
-const textOf = (game) => JSON.parse(JSON.stringify(game.screenText.lines));
+/** The text as drawn on the screen. */
+const textOf = (game) => screenLines(game.screenText);
 
 const playersOf = (session) => (session.isDemo ? 0 : session.isTwoPlayerGame ? 2 : 1);
 
@@ -324,7 +324,7 @@ export async function captureHighScoreScreen() {
         session.active.score = score;
         // Enter ends the name of a score that ranks, and no fire comes; fire leaves the table of one that does not.
         const ranks = session.active.score > highScores.rows.at(-1).score;
-        const { outcome } = await runHighScoreScreen(
+        const { outcome, table } = await runHighScoreScreen(
           game,
           {
             renderFrame: async () => {},
@@ -344,7 +344,7 @@ export async function captureHighScoreScreen() {
           outcome,
           waits,
           session.active.score,
-          rowsWithSpare(highScores).map(({ score: points, name }) => [points, name]),
+          rowsWithSpare(table).map(({ score: points, name }) => [points, name]),
           screenOf(game),
         ]);
       }

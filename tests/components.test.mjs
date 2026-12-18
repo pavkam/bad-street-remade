@@ -13,13 +13,15 @@ test('components own independent entity, audio, camera and high-score records', 
   first.slots.items[0].x = 511;
   first.audio.music[0].heard.pitch = 1234;
   first.camera.worldColumn = 9;
-  first.highScores.rows[0].name = 'ZZZ';
+  assert.throws(() => {
+    first.highScores.rows[0].name = 'ZZZ';
+  }, TypeError);
 
   assert.equal(second.slots.items[0].x, previous);
   assert.notEqual(first.slots.items[0], second.slots.items[0]);
   assert.notEqual(second.audio.music[0].heard.pitch, 1234);
   assert.equal(second.camera.worldColumn, 0);
-  assert.notEqual(first.highScores.rows[0].name, second.highScores.rows[0].name);
+  assert.notEqual(first.highScores.leader, second.highScores.leader);
 });
 
 test('player switching exchanges complete records and copies the incoming progress to both records', () => {

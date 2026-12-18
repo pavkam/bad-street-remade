@@ -107,12 +107,12 @@ async function observe(scenario) {
   };
 
   if (scenario.attract) {
-    await game.demo.finish();
+    await game.lobby.finishDemo();
   } else {
     const lowest = game.highScores.rows.at(-1);
 
     assert.equal(
-      await game.highScoreScreen.run(game.session.active.score),
+      await game.highScores.show(game.session.active.score),
       scenario.keyAt ? 'to-menu' : 'continue',
     );
     assert.equal(!game.highScores.rows.includes(lowest), Boolean(scenario.ranked));

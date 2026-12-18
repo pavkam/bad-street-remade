@@ -5,6 +5,7 @@ import { StagePlay } from '../../dist/streets/stage-play.js';
 import { opposing } from '../../dist/streets/player-orders.js';
 import { buttonsOf, holdButtons, maskOf } from './buttons.mjs';
 import { packedFromPoints } from './bcd-score.mjs';
+import { menuChoices } from './recording-surface.mjs';
 import { completionOfByte } from './stage-completion.mjs';
 
 // The only place that knows how a score and the stage clock are stored. Scenarios and
@@ -168,14 +169,14 @@ export function stageOutcomeOf(components, services) {
   };
 
   components.hud.showTime = () => services.markTimerTilesDirty();
-  const highScoreScreen = {
-    run: async () => ((await services.enterHighScore()).returnToMenu ? 'to-menu' : 'continue'),
+  const highScores = {
+    show: async () => ((await services.enterHighScore()).returnToMenu ? 'to-menu' : 'continue'),
   };
 
   // The recordings name the two ways out of a stage differently: by a key, and by the demo's end.
   let demoEnded = false;
-  const demo = {
-    finish: async () => {
+  const lobby = {
+    finishDemo: async () => {
       demoEnded = true;
     },
   };
@@ -185,8 +186,8 @@ export function stageOutcomeOf(components, services) {
     components,
     Object.getOwnPropertyDescriptors({
       pollKey: () => services.pollKey(),
-      demo,
-      highScoreScreen,
+      lobby,
+      highScores,
     }),
   );
 
@@ -272,20 +273,6 @@ Object.defineProperty(BaseSession.prototype, 'activePlayerOrdinal', {
   },
 });
 
-// The menu's stored characters (read from what the menu has chosen: `street`, `players`): ASCII "1" (49) is the first street, 48 + count the player digit,
-// and 47 (blank) or 83 ("S") the plural marker.
-export function menuStageOf(menu) {
-  return 48 + menu.street;
-}
-
-export function menuPlayerMarkerOf(menu) {
-  return 48 + menu.players;
-}
-
-export function menuDeviceMarkerOf(menu) {
-  return menu.players === 1 ? 47 : 83;
-}
-
 // The player records used to hold the stage "progress" as a byte: 0 before any stage was passed,
 // else the ASCII digit after the passed stage's ones digit (49 + digit), one in each record.
 // The game keeps whether a player earns the time bonus (Player.earnsTimeBonus); this adapter plays the
@@ -332,36 +319,38 @@ TwoPlayerSession.prototype.passTurn = function passTurnAndCopyDigit() {
 // offered. The game gives every playthrough a session of its own (approved by Alex, 2026-12-17), and the
 // pictures are the same; the recordings hold those values, so this adapter remembers them.
 const left = new WeakMap();
-const openMenus = new WeakSet();
+const choices = new WeakMap();
 
 /** Observe only the replay being measured. A demo remembers the session that preceded it. */
 export function watchSessions(game) {
-  const { menu } = game.lobby;
-  const run = menu.run.bind(menu);
-  const { startSession } = game;
+  const { startSession, lobby, boundary } = game;
+
+  game.boundary = (name) => {
+    if (name === 'menu.ready') {
+      choices.set(lobby, { ...menuChoices(game), open: true });
+    }
+
+    boundary(name);
+  };
 
   game.startSession = (session) => {
+    const menu = choices.get(lobby);
+
+    if (menu) {
+      menu.open = false;
+    }
+
     if (session.isDemo) {
       left.set(session, recordedSessionOf(game));
     }
 
     startSession(session);
   };
-
-  menu.run = async () => {
-    openMenus.add(menu);
-
-    try {
-      return await run();
-    } finally {
-      openMenus.delete(menu);
-    }
-  };
 }
 
 /** The session's values as the recordings hold them: its demo and its menu keep what the last game left. */
-export function recordedSessionOf({ session, lobby: { menu } }) {
-  const inMenu = openMenus.has(menu);
+export function recordedSessionOf({ session, lobby }) {
+  const menu = choices.get(lobby);
   const { lives, alternateLives, ordinal, seconds } = left.get(session) ?? {
     lives: session.active.lives,
     alternateLives: session.alternate.lives,
@@ -370,12 +359,12 @@ export function recordedSessionOf({ session, lobby: { menu } }) {
   };
 
   return {
-    playerCount: inMenu ? menu.players : session.playerCount,
+    playerCount: menu?.open ? menu.players : session.playerCount,
     // The menu set the stage number to the street it offers, which the demo kept.
     stageNumber: recordedStageNumberOf(
-      inMenu
+      menu?.open
         ? { stage: 'not-started', streetId: menu.street, stageNumber: menu.street }
-        : { ...session.active, ...(session.isDemo && { stageNumber: menu.street }) },
+        : { ...session.active, ...(session.isDemo && menu && { stageNumber: menu.street }) },
     ),
     lives,
     alternateLives,
@@ -468,7 +457,7 @@ export function directionConflictTable() {
 
 // The name-entry timer was a 16-bit word counting up from 57568 to its wrap at zero.
 export function entryTimeoutOf(entry) {
-  return entry === undefined ? 0 : (57568 + entry.field.idlePolls) & 0xffff;
+  return entry === undefined ? 0 : (57568 + entry.idlePolls) & 0xffff;
 }
 
 // High-score initials were font tile numbers; blanks are 0.

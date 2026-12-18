@@ -17,7 +17,7 @@ import { surface } from '../rendering/surface.js';
 import { GameResolution } from '../geometry.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateImage } from '../rendering/validation.js';
-import { TextScreen } from '../lobby/text-screen.js';
+import { textScreen } from '../lobby/text-screen.js';
 import { StreetScenery } from '../streets/street-scenery.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
 import { StageDirector } from '../streets/stage-director.js';
@@ -42,12 +42,11 @@ import { DemoSession } from '../session/demo-session.js';
 import { OnePlayerSession } from '../session/one-player-session.js';
 import { TwoPlayerSession } from '../session/two-player-session.js';
 import { DemoPlayer } from '../session/demo-player.js';
-import { Demo } from '../lobby/demo.js';
-import { HighScoreScreen } from '../lobby/high-score-screen.js';
-import { HighScoreTable } from '../lobby/high-score-table.js';
+import type { HighScores, Lobby } from '../lobby/index.js';
+import { highScores } from '../lobby/high-scores.js';
 import { SHIPPED_STREETS } from '../streets/shipped-streets.js';
 import { StagePlay } from '../streets/stage-play.js';
-import { Lobby } from '../lobby/lobby.js';
+import { lobby } from '../lobby/lobby.js';
 
 /** The demo and new players start here unless the menu selects another street. */
 const FIRST_STREET = 1;
@@ -87,11 +86,10 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
   });
   const { slots, units } = playfield;
   const scenery = new StreetScenery(artwork?.panoramas, camera);
-  const screenText = new TextScreen(font);
+  const screenText = textScreen(font);
   const audio = synthesizer(environment?.speaker ?? NO_OUTPUT);
   const demoPlayer = new DemoPlayer(draw);
   const purse: PurseBonus = new PurseBonus(() => instance.session.turn);
-  const highScores = new HighScoreTable();
 
   audio.enqueue(streetTheme);
 
@@ -186,23 +184,19 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     hud: panel,
     stage,
     purse,
-    highScores,
     demoPlayer,
     session: newDemo(),
     newDemo,
 
     // The screens keep this same game object for the lifetime of the loop.
     get lobby(): Lobby {
-      return lobby;
+      return titles;
     },
-    get demo(): Demo {
-      return demo;
+    get highScores(): HighScores {
+      return scores;
     },
     get stagePlay(): StagePlay {
       return stagePlay;
-    },
-    get highScoreScreen(): HighScoreScreen {
-      return highScoreScreen;
     },
 
     get assets(): GameArtwork {
@@ -243,7 +237,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
         panel.showPlayer('second', { score: alternate.score, lives: alternate.lives });
       } else {
         panel.showPlayer('second', { lives: undefined });
-        panel.showLeader(highScores.leader);
+        panel.showLeader(scores.leader);
       }
 
       panel.showTime(secondsRemaining);
@@ -448,10 +442,9 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
   } satisfies Game;
 
   units.supply(unitContext(instance));
-  const lobby = new Lobby(instance);
+  const titles = lobby(instance);
   const stagePlay = new StagePlay(instance);
-  const demo = new Demo(instance);
-  const highScoreScreen = new HighScoreScreen(instance);
+  const scores = highScores(instance);
 
   return instance;
 }
