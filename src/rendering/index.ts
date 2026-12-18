@@ -30,40 +30,10 @@ export interface Area extends Size {
   readonly top: number;
 }
 
-/**
- * Place an image at the origin unless a position is given. One dimension preserves its
- * proportions, both stretch it to fit, and neither draws it at its native pixel size.
- */
-export interface DrawGeometry {
-  readonly left?: number;
-  readonly top?: number;
-  readonly width?: number;
-  readonly height?: number;
-  /** Flip the image horizontally. */
-  readonly mirrored?: boolean;
-}
-
 /** A font supplies a mask for a whole line. The surface chooses the ink color. */
 export interface Font {
   /** Print a nonempty line on transparent pixels. The font may reuse a cached image. */
   print(text: string): Image;
-}
-
-/** Where a line of text goes on a surface, in the surface's measure, and how it looks. */
-export interface TextStyle {
-  /** The place the text begins at, is centred on or ends at, as `align` says. */
-  readonly x: number;
-  readonly top: number;
-  /** How tall the line is. */
-  readonly height: number;
-  /** Width of the whole line in surface units. By default the text keeps its aspect ratio. */
-  readonly width?: number;
-  /** `left` unless it says otherwise. */
-  readonly align?: 'left' | 'centre' | 'right';
-  /** The color (0xRRGGBB) of the characters. */
-  readonly color: number;
-  /** The color behind them; without it what is behind the text shows. */
-  readonly background?: number;
 }
 
 /**
@@ -75,8 +45,33 @@ export interface Surface extends Image {
   view(area: Area, frame?: Area): Surface;
   /** Fill an area or the entire current view. */
   fill(color: number, area?: Area): void;
-  image(source: Image, geometry?: DrawGeometry): void;
-  text(text: string, font: Font, style: TextStyle): void;
+  /** Draw at the origin and native size by default. Set one dimension to keep proportions. */
+  image(
+    source: Image,
+    geometry?: {
+      readonly left?: number;
+      readonly top?: number;
+      readonly width?: number;
+      readonly height?: number;
+      readonly mirrored?: boolean;
+    },
+  ): void;
+  /** Use the same sizing as images. Default to left-aligned yellow text at the origin over the existing pixels. */
+  text(
+    text: string,
+    font: Font,
+    style?: {
+      /** Anchor the start, centre or end of the line here according to the alignment. */
+      readonly x?: number;
+      readonly top?: number;
+      readonly width?: number;
+      readonly height?: number;
+      readonly align?: 'left' | 'centre' | 'right';
+      /** Ink and optional background are 0xRRGGBB colors. */
+      readonly color?: number;
+      readonly background?: number;
+    },
+  ): void;
 }
 
 /** Show an image synchronously. The game may reuse its pixels as soon as this returns. */

@@ -136,10 +136,31 @@ const font = {
 function written(text, style) {
   const screen = inPixels(6, 2);
 
-  screen.text(text, font, { x: 0, top: 0, height: 2, color: RGB[7], ...style });
+  screen.text(text, font, style);
 
   return rowsOf(screen);
 }
+
+test('text needs only a font and leaves the existing background visible by default', () => {
+  const screen = surface({ width: 4, height: 3 });
+
+  screen.fill(RGB[3]);
+  screen.text('A', font);
+  assert.deepEqual(rowsOf(screen), ['7333', '3733', '3333']);
+  screen.text('A', font, { x: 50, color: RGB[1] });
+  assert.deepEqual(rowsOf(screen), ['7313', '3731', '3333']);
+});
+
+test('text and images use the same sizing rules for partial options', () => {
+  for (const options of [{}, { width: 50 }, { height: 50 }, { width: 75, height: 25 }]) {
+    const screen = surface({ width: 8, height: 4 });
+    const expected = surface(screen);
+
+    screen.text('A', font, { top: 25, color: RGB[1], ...options });
+    expected.image(font.print('A'), { top: 25, ...options });
+    assert.deepEqual(screen.pixels, expected.pixels);
+  }
+});
 
 test('text begins at its place, is centred on it or ends at it, over its background if it has one', () => {
   assert.deepEqual(written('0 0'), ['7...7.', '.7...7']);

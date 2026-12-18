@@ -44,11 +44,10 @@ export class TextScreen {
   draw(screen: Surface): void {
     const surface = screen.view({ left: this.carried(), top: 0, width: 100, height: 100 });
 
-    for (const { text, color = SCREEN_COLORS.text, ...place } of this.lines) {
+    for (const { text, ...place } of this.lines) {
       surface.text(text, this.font, {
         ...place,
         height: TEXT_HEIGHT,
-        color,
         background: SCREEN_COLORS.ground,
       });
     }
