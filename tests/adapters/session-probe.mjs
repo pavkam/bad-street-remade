@@ -1,4 +1,5 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
+import { STEP_MS } from '../../dist/timing.js';
 import { StagePlay } from '../../dist/streets/stage-play.js';
 import { opposing } from '../../dist/streets/player-orders.js';
 import { buttonsOf, holdButtons, maskOf } from './buttons.mjs';
@@ -425,7 +426,7 @@ export function directionConflictTable() {
 
 // The name-entry timer was a 16-bit word counting up from 57568 to its wrap at zero.
 export function entryTimeoutOf(entry) {
-  return entry === undefined ? 0 : (57568 + entry.idlePolls) & 0xffff;
+  return entry === undefined ? 0 : (57568 + Math.round(entry.idleMilliseconds / STEP_MS)) & 0xffff;
 }
 
 // High-score initials were font tile numbers; blanks are 0.

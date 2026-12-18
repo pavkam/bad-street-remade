@@ -21,6 +21,7 @@ export interface HighScores {
   readonly rows: readonly HighScore[];
   readonly leader: HighScore;
   readonly entry:
-    { readonly rank: number; readonly letters: number; readonly idlePolls: number } | undefined;
+    | { readonly rank: number; readonly letters: number; readonly idleMilliseconds: number }
+    | undefined;
   show(score?: number): Promise<FlowStep>;
 }

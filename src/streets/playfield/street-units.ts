@@ -1,3 +1,4 @@
+import { simulationSteps } from '../../timing.js';
 import type { UnitContext, UnitsInStreet } from '../../units/index.js';
 import { newUnitState, type UnitState } from '../../units/state.js';
 import { isSize, SIZE_MEASURES, type Standing, UnitSize } from '../../units/unit-size.js';
@@ -9,14 +10,10 @@ import type { UnitSpawn } from '../entry.js';
 import type { Unit, UnitClasses } from '../../units/unit.js';
 import { UnitKind } from '../../units/kinds.js';
 
-/**
- * The enemies' timers all step together, once every this many frames, so a spawn's `timeoutFrames`
- * must be a multiple of it.
- */
-export const TIMEOUT_STEP_FRAMES = 16;
-
-/** Frames to wait before looking again after an opponent was found. */
-const OPPONENT_SEARCH_DELAY = 9;
+/** All inactive enemies share one timeout pulse, about 889 ms apart. */
+export const TIMEOUT_INTERVAL_MS = 889;
+const TIMEOUT_STEPS = simulationSteps(TIMEOUT_INTERVAL_MS);
+const OPPONENT_SEARCH_DELAY_MS = 500;
 
 /** The street has room for this many units that use it; a spawn waits otherwise. */
 export const MAX_ROOM_HOLDERS = 2;
@@ -81,7 +78,7 @@ export class StreetUnits implements UnitsInStreet {
     for (const { state } of this.enemies()) {
       if (!isSize(state.standing, UnitSize.Prop, UnitSize.Wide, UnitSize.Bubble)) {
         this.opponent = state;
-        this.opponentCountdown = OPPONENT_SEARCH_DELAY;
+        this.opponentCountdown = simulationSteps(OPPONENT_SEARCH_DELAY_MS);
         break;
       }
     }
@@ -134,8 +131,8 @@ export class StreetUnits implements UnitsInStreet {
     ).length;
   }
 
-  /** Frames left until the next timeout step (`TIMEOUT_STEP_FRAMES`). */
-  private timeoutPrescaler: number = TIMEOUT_STEP_FRAMES;
+  /** Simulation steps until the next shared timeout pulse. */
+  private timeoutPrescaler: number = TIMEOUT_STEPS;
 
   /** The row a unit holding `standing` stands on: the street row less what its picture hangs above it, or the floor row. */
   groundRowOf(standing: Standing): number {
@@ -234,7 +231,7 @@ export class StreetUnits implements UnitsInStreet {
     this.arrived.clear();
   }
 
-  /** Decrement inactive-opponent timeouts every `timeoutStepFrames`th frame; a null timer is disabled. */
+  /** Decrement active timers on the shared street schedule. */
   advanceTimeouts(): void {
     this.timeoutPrescaler--;
 
@@ -242,7 +239,7 @@ export class StreetUnits implements UnitsInStreet {
       return;
     }
 
-    this.timeoutPrescaler = TIMEOUT_STEP_FRAMES;
+    this.timeoutPrescaler = TIMEOUT_STEPS;
 
     for (const { state } of this.enemies()) {
       const stepsLeft = state.timeout.stepsLeft;

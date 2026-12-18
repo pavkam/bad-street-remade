@@ -78,14 +78,13 @@ async function highScores() {
     for (const [name, keys] of Object.entries(scripts)) {
       const game = createGame({ randomInteger: () => 0 });
       const queue = [...keys];
-      let polls = 0;
       const services = {
         async waitFrame() {},
-        async waitFrames() {
+        async wait() {
           return 'continue';
         },
         pollKey: () => undefined,
-        readNameKey: () => (polls++ > 4000 ? undefined : queue.shift()),
+        readNameKey: () => queue.shift(),
         readFire: () => false,
         async waitMilliseconds() {},
       };
@@ -101,7 +100,7 @@ async function highScores() {
         rowsWithSpare(table).map(({ score, name: letters }) => [score, letters]),
         entry === undefined
           ? null
-          : { rank: entry.rank, letters: entry.letters, idlePolls: entry.idlePolls },
+          : { rank: entry.rank, letters: entry.letters, idleMilliseconds: entry.idleMilliseconds },
       ]);
     }
   }

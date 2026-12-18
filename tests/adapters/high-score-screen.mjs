@@ -8,16 +8,20 @@ import { highScores } from '../../dist/lobby/high-scores.js';
  */
 export async function runHighScoreScreen(components, services, score) {
   const last = components.highScores.rows.at(-1).score;
+  let tick = 0;
   let typing = false;
   let entry;
   // The game as the screen sees it: its parts, with the loop of `services`.
   const screen = highScores(
     overlay(components, {
-      clock: { waitMilliseconds: services.waitMilliseconds },
+      clock: { readTick: () => tick, waitMilliseconds: services.waitMilliseconds },
       lobby: { checkDemoExit: async () => 'continue' },
-      waitFrame: services.waitFrame,
+      async waitFrame() {
+        await services.waitFrame();
+        tick++;
+      },
       readFire: services.readFire,
-      waitFrames: services.waitFrames,
+      wait: services.wait,
       boundary(name) {
         typing = name === 'high-score.key';
         entry = screen.entry;

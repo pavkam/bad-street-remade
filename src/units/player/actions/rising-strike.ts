@@ -23,7 +23,7 @@ export class RisingStrike extends Attack {
   static readonly hit = hit(Impact.Low, { height: 54, near: 32, far: 60, contactAhead: 34 });
 
   override *perform(): UnitSequence {
-    yield this.show(poses.Ready, { hold: 2, stop: true });
+    yield this.show(poses.Ready, { milliseconds: 111, stop: true });
     yield* this.player.playSteps(RISING_STEPS, RisingStrike.hit);
     yield* this.settle();
   }

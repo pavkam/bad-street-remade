@@ -25,6 +25,7 @@ import { StreetScenery } from '../streets/street-scenery.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
 import { StageDirector } from '../streets/stage-director.js';
 import { type Street, streetById } from '../streets/street.js';
+import { simulationSteps, STEP_MS, STEPS_PER_SECOND } from '../timing.js';
 import { GameParameters } from '../parameters.js';
 import { Cast } from '../units/cast.js';
 import { checkDrawable, checkFamilies } from '../units/family-checks.js';
@@ -115,8 +116,32 @@ export function game(options: GameOptions = {}): Game {
   let lastTick = 0;
   let soundTick: number | undefined;
   let nextFrameTick = 1;
+  let presentationPhase = 0;
   let stopRequested = false;
   let pendingCard: readonly ScreenLine[] | undefined;
+
+  // Carry fractional display intervals across updates without accumulating rounding error.
+  function streetPictureDue(): boolean {
+    const { framesPerSecond } = GameParameters.clock;
+
+    validateInteger(framesPerSecond, 'framesPerSecond', 1);
+
+    if (framesPerSecond >= STEPS_PER_SECOND) {
+      presentationPhase = 0;
+
+      return true;
+    }
+
+    const due = presentationPhase <= 0;
+
+    if (due) {
+      presentationPhase += STEPS_PER_SECOND;
+    }
+
+    presentationPhase -= framesPerSecond;
+
+    return due;
+  }
 
   function onExtraLife(): void {
     // A second life earned while its cue plays must not restart it.
@@ -164,7 +189,7 @@ export function game(options: GameOptions = {}): Game {
 
     if (tick < nextFrameTick) {
       await waitTick(tick);
-    } else if (tick - nextFrameTick >= GameParameters.clock.maxFramesBehind) {
+    } else if ((tick - nextFrameTick) * STEP_MS >= GameParameters.clock.maxLagMilliseconds) {
       nextFrameTick = tick;
     }
 
@@ -403,7 +428,10 @@ export function game(options: GameOptions = {}): Game {
         }
       }
 
-      await finishFrame(instance.drawFrame(screen, outgoing));
+      // Composition also records pose and facing for the following update.
+      const picture = instance.drawFrame(screen, outgoing);
+
+      await finishFrame(streetPictureDue() ? picture : undefined);
     },
 
     showCard(lines): void {
@@ -429,10 +457,8 @@ export function game(options: GameOptions = {}): Game {
       return finishFrame(card);
     },
 
-    async showImage(image: Image, seconds: number): Promise<void> {
-      const { framesPerSecond } = GameParameters.clock;
-
-      validateInteger(seconds, 'seconds', 1, Math.floor(Number.MAX_SAFE_INTEGER / framesPerSecond));
+    async showImage(image: Image, milliseconds: number): Promise<void> {
+      const steps = simulationSteps(milliseconds);
 
       if (instance.isStopped()) {
         return;
@@ -443,19 +469,25 @@ export function game(options: GameOptions = {}): Game {
       render(image);
 
       // A queued key can shorten the hold, but the picture gets at least its first tick.
-      for (let left = seconds * framesPerSecond; left > 0; left--) {
+      const deadline = readTick() + steps;
+
+      do {
         await waitTick(readTick());
 
         if (instance.isStopped() || instance.pollKey() !== undefined) {
           return;
         }
-      }
+      } while (lastTick < deadline);
     },
 
-    async waitFrames(frames: number): Promise<FlowStep> {
-      validateInteger(frames, 'frames');
+    async wait(milliseconds?: number): Promise<FlowStep> {
+      if (milliseconds === 0) {
+        return 'continue';
+      }
 
-      for (let left = frames; left > 0; left--) {
+      const steps = milliseconds === undefined ? 1 : simulationSteps(milliseconds);
+
+      for (let left = steps; left > 0; left--) {
         if (instance.pollKey() === LEAVE_KEY) {
           return 'to-menu';
         }

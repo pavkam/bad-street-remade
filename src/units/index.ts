@@ -38,8 +38,8 @@ export interface UnitRules {
     readonly maxHealth: number;
     /** What being knocked off his feet costs the player, in health. */
     readonly knockdownStamina: number;
-    readonly lieDownRounds: number;
-    readonly deathHoldRounds: number;
+    readonly lieDownMilliseconds: number;
+    readonly deathHoldMilliseconds: number;
   };
   readonly blows: FighterBlows;
   /** The player's jump: how his momentum builds, what it changes and how far he drops to kick. */

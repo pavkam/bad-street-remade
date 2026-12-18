@@ -16,9 +16,9 @@ export class CombinationStrike extends Attack {
     this.player.sound(punch, SoundPriority.blow, 'the player punches');
     yield this.show(poses.ShortPunch);
     this.player.strike(CombinationStrike.hit);
-    yield this.show(poses.ShortPunch, { hold: 2 });
-    yield this.show(poses.Ready, { hold: 2 });
-    yield this.show(poses.AlternatePunch, { hold: 3 });
+    yield this.show(poses.ShortPunch, { milliseconds: 111 });
+    yield this.show(poses.Ready, { milliseconds: 111 });
+    yield this.show(poses.AlternatePunch, { milliseconds: 167 });
     yield this.show(poses.Ready);
     yield* this.settle();
   }

@@ -97,7 +97,7 @@ export const lurker = enemy({
     head: 'Stagger',
     flinch: 'Flinch',
   },
-  attributes: { timeoutFrames: 320 },
+  attributes: { timeoutMilliseconds: 17778 },
   enters: { right: {} },
   companions: [pebble],
 
@@ -105,14 +105,14 @@ export const lurker = enemy({
     const moves = {
       crawl: {
         stride: [
-          step(poses.CrawlWide, { hold: 2, ground: true, speed: 3 }),
-          step(poses.CrawlMid, { hold: 2 }),
-          step(poses.CrawlLow, { hold: 2 }),
+          step(poses.CrawlWide, { milliseconds: 111, ground: true, speed: 3 }),
+          step(poses.CrawlMid, { milliseconds: 111 }),
+          step(poses.CrawlLow, { milliseconds: 111 }),
         ],
       },
       throwPebble: {
-        windUp: step(poses.CrawlLow, { hold: 3, stop: true }),
-        release: step(poses.Pounce, { hold: 3 }),
+        windUp: step(poses.CrawlLow, { milliseconds: 167, stop: true }),
+        release: step(poses.Pounce, { milliseconds: 167 }),
         pebble: {
           kind: pebble.name,
           behavior: TUMBLE,
@@ -120,18 +120,18 @@ export const lurker = enemy({
           yOffset: 20,
           inheritFacing: true,
         },
-        recover: step(poses.CrawlMid, { hold: 2 }),
+        recover: step(poses.CrawlMid, { milliseconds: 111 }),
       },
       pounce: {
-        crouch: step(poses.CrawlLow, { hold: 2, ground: true, stop: true }),
+        crouch: step(poses.CrawlLow, { milliseconds: 111, ground: true, stop: true }),
         // eslint-disable-next-line names/no-magic-numbers -- the height gained on each update of the leap
         leap: [10, 6, 2, -2, -6, -10].map((shift) => step(poses.Pounce, { shift, speed: 8 })),
-        land: step(poses.CrawlWide, { hold: 3, ground: true, stop: true }),
+        land: step(poses.CrawlWide, { milliseconds: 167, ground: true, stop: true }),
       },
-      stagger: [step(poses.Stagger, { hold: 6, stop: true })],
+      stagger: [step(poses.Stagger, { milliseconds: 333, stop: true })],
       burrow: [
-        step(poses.Burrow, { hold: 4, stop: true }),
-        step(poses.Down, { hold: 4, stop: true }),
+        step(poses.Burrow, { milliseconds: 222, stop: true }),
+        step(poses.Down, { milliseconds: 222, stop: true }),
       ],
     };
 

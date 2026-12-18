@@ -88,14 +88,14 @@ function makeHopper(pictures, artScale) {
   const moves = {
     walk: {
       stride: [
-        step(poses.StepWide, { hold: 2, ground: true, speed: 3.75 }),
-        step(poses.Stand, { hold: 2 }),
-        step(poses.StepNear, { hold: 2 }),
+        step(poses.StepWide, { milliseconds: 111, ground: true, speed: 3.75 }),
+        step(poses.Stand, { milliseconds: 111 }),
+        step(poses.StepNear, { milliseconds: 111 }),
       ],
     },
     throwSpark: {
-      windUp: step(poses.Stand, { hold: 3, stop: true }),
-      release: step(poses.Throw, { hold: 3 }),
+      windUp: step(poses.Stand, { milliseconds: 167, stop: true }),
+      release: step(poses.Throw, { milliseconds: 167 }),
       spark: {
         kind: ids.presets.spark,
         behavior: SpawnBehavior.Default,
@@ -103,13 +103,13 @@ function makeHopper(pictures, artScale) {
         yOffset: 40,
         inheritFacing: true,
       },
-      recover: step(poses.Stand, { hold: 2 }),
+      recover: step(poses.Stand, { milliseconds: 111 }),
     },
     jump: {
-      crouch: step(poses.Crouch, { hold: 2, ground: true, stop: true }),
+      crouch: step(poses.Crouch, { milliseconds: 111, ground: true, stop: true }),
       ascent: [14, 8, 4, 2, 0].map((shift) => step(poses.Jump, { shift, speed: 6 })),
       descent: [-2, -4, -8, -14].map((shift) => step(poses.StepNear, { shift, speed: 6 })),
-      land: step(poses.Crouch, { hold: 2, ground: true, stop: true }),
+      land: step(poses.Crouch, { milliseconds: 111, ground: true, stop: true }),
     },
     spark: {
       flight: step(sparkSheet.poses.Bright, { speed: 14 }),

@@ -43,7 +43,7 @@ const GRAB_SCORE = 500;
 
 /** A bounce climbs by these heights, one per frame, hangs two frames and drops back the same way. */
 // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- heights, one per frame
-const BOUNCE = hop([16, 9, 4, 2, 1], 2).map((shift, index) =>
+const BOUNCE = hop([16, 9, 4, 2, 1], 111).map((shift, index) =>
   step(index % 2 === 0 ? poses.FuseFirst : poses.FuseSecond, {
     shift,
     ...motionOptions(index === 0 ? { speed: 9 } : 'preserve'),
@@ -91,7 +91,7 @@ class Bomb extends Unit {
     yield this.presentFrame(step(poses.FuseFirst));
     yield this.presentFrame(step(poses.Explosion, { shift: -5 }));
     yield this.presentFrame(step(poses.FuseFirst, { shift: 5 }));
-    yield this.presentFrame(step(poses.Explosion, { hold: 2, shift: -5 }));
+    yield this.presentFrame(step(poses.Explosion, { milliseconds: 111, shift: -5 }));
 
     yield this.remove();
   }

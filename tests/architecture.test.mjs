@@ -206,7 +206,7 @@ test('units know nothing of the HUD, the lobby, the players, the session or the 
   }
 });
 
-test('the root of src holds the browser host, asset declarations, geometry, parameters and utilities', () => {
+test('the root of src holds the browser host, asset declarations, geometry, parameters, timing and utilities', () => {
   const root = readdirSync('src', { withFileTypes: true }).filter((entry) => entry.isFile());
 
   assert.deepEqual(root.map(({ name }) => name).sort(), [
@@ -216,6 +216,7 @@ test('the root of src holds the browser host, asset declarations, geometry, para
     'compiled-font.d.ts',
     'geometry.ts',
     'parameters.ts',
+    'timing.ts',
     'utils.ts',
   ]);
 });
@@ -228,14 +229,14 @@ test('the keyboard only needs shared game types and keys', () => {
   }
 });
 
-test('session rules depend only on game types and utilities', () => {
+test('session rules depend only on game types, timing and utilities', () => {
   const source = readFileSync('src/game/session.ts', 'utf8');
 
   for (const [statement, from] of source.matchAll(/import [^;]*?from '([^']*)'/g)) {
     if (from === './index.js') {
       assert.match(statement, /^import type /);
     } else {
-      assert.equal(from, '../utils.js');
+      assert.ok(['../utils.js', '../timing.js'].includes(from), from);
     }
   }
 });

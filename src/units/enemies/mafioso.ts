@@ -128,10 +128,10 @@ class Mafioso extends Fighter {
     this.alignPartnerAnchor(playerSheet.poses.StrikeExtended);
     yield this.presentFrame(step(poses.KnifeLow, { ground: true }));
     yield* this.playSteps([
-      { frame: step(poses.WalkWide, { hold: 2 }), shiftBefore: 14 },
-      { frame: step(poses.KnifeLow, { hold: 3 }), shiftBefore: -14 },
-      { frame: step(poses.WalkWide, { hold: 3 }), shiftBefore: 14 },
-      { frame: step(poses.WalkWide, { hold: 3 }), shiftBefore: 5 },
+      { frame: step(poses.WalkWide, { milliseconds: 111 }), shiftBefore: 14 },
+      { frame: step(poses.KnifeLow, { milliseconds: 167 }), shiftBefore: -14 },
+      { frame: step(poses.WalkWide, { milliseconds: 167 }), shiftBefore: 14 },
+      { frame: step(poses.WalkWide, { milliseconds: 167 }), shiftBefore: 5 },
     ]);
     yield this.refresh();
   }
@@ -156,12 +156,12 @@ class Mafioso extends Fighter {
   }
 
   protected *nearAttack(): UnitSequence {
-    yield this.presentFrame(step(poses.WalkWide, { hold: 2, stop: true }));
+    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 111, stop: true }));
 
     if (!this.chance(DECLINE_PERCENT)) {
-      yield this.presentFrame(step(poses.WalkWide, { hold: 4 }));
+      yield this.presentFrame(step(poses.WalkWide, { milliseconds: 222 }));
       yield* this.upperThrust();
-      yield this.presentFrame(step(poses.WalkWide, { hold: 2 }));
+      yield this.presentFrame(step(poses.WalkWide, { milliseconds: 111 }));
     }
 
     yield this.refresh();
@@ -179,9 +179,9 @@ class Mafioso extends Fighter {
       }
 
       if (this.chance(ATTACK_PERCENT)) {
-        yield this.presentFrame(step(poses.WalkWide, { hold: 3, stop: true }));
+        yield this.presentFrame(step(poses.WalkWide, { milliseconds: 167, stop: true }));
         yield* this.overheadSwing();
-        yield this.presentFrame(step(poses.WalkWide, { hold: 2 }));
+        yield this.presentFrame(step(poses.WalkWide, { milliseconds: 111 }));
 
         if (!this.chance(SKIP_SECOND_STRIKE_PERCENT)) {
           yield* this.upperThrust();
@@ -206,7 +206,7 @@ class Mafioso extends Fighter {
     if (beyondEntryLimit) {
       yield* this.fastWalk();
     } else {
-      yield this.presentFrame(step(poses.BladeOverhead, { hold: 4, stop: true }));
+      yield this.presentFrame(step(poses.BladeOverhead, { milliseconds: 222, stop: true }));
     }
 
     yield this.refresh();
@@ -245,14 +245,14 @@ class Mafioso extends Fighter {
   }
 
   protected *fastAttack(): UnitSequence {
-    yield this.presentFrame(step(poses.WalkWide, { hold: 3, stop: true }));
+    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 167, stop: true }));
     yield* this.upperThrust();
     yield* this.overheadSwing();
     this.face('reverse');
-    yield this.presentFrame(step(poses.WalkWide, { hold: 4, stop: true }));
+    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 222, stop: true }));
     yield* this.lowerThrust();
     yield* this.upperThrust();
-    yield this.presentFrame(step(poses.WalkWide, { hold: 3 }));
+    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 167 }));
     this.face('partner');
     this.face('reverse');
 
@@ -279,7 +279,7 @@ class Mafioso extends Fighter {
     yield* this.upperThrust();
     yield this.presentFrame(step(poses.WalkWide));
     yield* this.overheadSwing();
-    yield this.presentFrame(step(poses.WalkWide, { hold: 2 }));
+    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 111 }));
     yield* this.upperThrust();
 
     if (!this.chance(SKIP_SLASHES_PERCENT)) {
@@ -324,8 +324,8 @@ class Mafioso extends Fighter {
 
     if (!this.chance(SKIP_FLINCH_PERCENT)) {
       this.face('partner');
-      yield this.presentFrame(step(poses.KnifeLow, { hold: 4 }));
-      yield this.presentFrame(step(poses.KnifeLow, { hold: 4 }));
+      yield this.presentFrame(step(poses.KnifeLow, { milliseconds: 222 }));
+      yield this.presentFrame(step(poses.KnifeLow, { milliseconds: 222 }));
     }
 
     yield this.presentFrame(step(poses.WalkWide));
@@ -348,14 +348,14 @@ class Mafioso extends Fighter {
   protected *overheadSwing(): UnitSequence {
     this.sound(mafiosoOuterStrike, SoundPriority.mafiosoStrike, 'the mafioso swings');
     this.setInterruption(Interruption.ByHitsOnly);
-    yield this.presentFrame(step(poses.BladeOverhead, { hold: 2, stop: true }));
+    yield this.presentFrame(step(poses.BladeOverhead, { milliseconds: 111, stop: true }));
     this.strike(Mafioso.hits.outerStrike);
     yield this.presentFrame(step(poses.BladeRaised));
 
     if (this.launchBlade(SpawnBehavior.Default)) {
       yield this.presentFrame(step(poses.BladeRaised));
-      yield this.presentFrame(step(poses.KnifeRetracted, { hold: 2 }));
-      yield this.presentFrame(step(poses.StrikeRecover, { hold: 2 }));
+      yield this.presentFrame(step(poses.KnifeRetracted, { milliseconds: 111 }));
+      yield this.presentFrame(step(poses.StrikeRecover, { milliseconds: 111 }));
     }
 
     this.setInterruption(Interruption.ByAnything);
@@ -376,7 +376,7 @@ class Mafioso extends Fighter {
 
     if (this.launchBlade(cut)) {
       yield this.presentFrame(step(poses.KnifeForward));
-      yield this.presentFrame(step(closing, { hold: 2 }));
+      yield this.presentFrame(step(closing, { milliseconds: 111 }));
     }
 
     this.setInterruption(Interruption.ByAnything);
@@ -409,9 +409,9 @@ class Mafioso extends Fighter {
   }
 
   protected *fastWalk(): UnitSequence {
-    yield this.presentFrame(step(poses.WalkWide, { hold: 2, ground: true, speed: 4.5 }));
-    yield this.presentFrame(step(poses.WalkUpright, { hold: 2 }));
-    yield this.presentFrame(step(poses.WalkStep, { hold: 2 }));
+    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 111, ground: true, speed: 4.5 }));
+    yield this.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
+    yield this.presentFrame(step(poses.WalkStep, { milliseconds: 111 }));
   }
 }
 
@@ -421,8 +421,8 @@ export const mafioso = enemy({
   poses: sheet,
   // Two entries that differ in side, health (3 and 4) and timeout (40 and 30).
   enters: {
-    right: { health: 3, timeoutFrames: 640 },
-    left: { health: 4, timeoutFrames: 480 },
+    right: { health: 3, timeoutMilliseconds: 35556 },
+    left: { health: 4, timeoutMilliseconds: 26667 },
   },
   companions: [mafiosoBlade],
   unit: () => Mafioso,

@@ -32,6 +32,10 @@ Where the game shows or scores something other than the original on purpose, it 
 date of the approval; every other difference is a bug. A departure has its own test table, and the rest
 of what it touches stays pinned.
 
+- **High-score initials** (approved 2026-12-18). The game accepts the current name after 30 seconds
+  without a key. Each key restarts the wait. The original counted 7,968 idle iterations before accepting
+  the name. Empty names still become `?`, and Enter and fire still finish the name immediately.
+
 - **Player two's time bonus** (task #734, approved by Alex on 2026-12-16). The score is a plain number.
   In the original an extra life earned inside the stage-end time bonus (fewer than five lives) hands the
   tens addition the tile index of the cell left of the new lives bar: 0x50 for player one, which adds

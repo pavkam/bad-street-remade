@@ -47,6 +47,10 @@ test('the game checks each supplied service independently', async () => {
   assert.throws(() => game({ clock: {} }), /readTick/);
   assert.throws(() => game({ clock: { readTick() {} } }), /waitForNextTick/);
   assert.throws(() => game({ clock: { readTick() {}, waitForNextTick() {} } }), /waitMilliseconds/);
+  assert.throws(
+    () => game({ clock: Object.assign(Object.create(clock), { readMilliseconds: 1 }) }),
+    /readMilliseconds/,
+  );
   assert.throws(() => game({ speaker: null }), /output must/);
   assert.throws(() => game({ speaker: {} }), /playTones/);
   assert.throws(() => game({ renderer: {} }), /implement render/);
@@ -91,16 +95,16 @@ test('bad player counts, streets and session handoffs leave the current session 
 test('invalid waits fail before polling keys or presenting a frame', async () => {
   const host = testHost();
   const { renderer } = host;
-  const { waitFrames, keyboard } = game(host);
+  const { wait, keyboard } = game(host);
 
   keyboard.press('Digit1', '1');
-  await assert.rejects(waitFrames('1'), TypeError);
+  await assert.rejects(wait('1'), TypeError);
 
-  for (const frames of [-1, 0.1, Infinity, NaN, Number.MAX_SAFE_INTEGER + 1]) {
-    await assert.rejects(waitFrames(frames), RangeError);
+  for (const milliseconds of [-1, 0.1, Infinity, NaN, Number.MAX_SAFE_INTEGER + 1]) {
+    await assert.rejects(wait(milliseconds), RangeError);
   }
 
-  assert.equal(await waitFrames(0), 'continue');
+  assert.equal(await wait(0), 'continue');
   assert.equal(keyboard.pendingCount, 1);
   assert.equal(renderer.presented, 0);
 });

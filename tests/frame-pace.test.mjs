@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
+import { GameParameters } from '../dist/parameters.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
 /** A game on a clock the test moves: `frames(n)` gives the tick each of the next frames was shown on. */
@@ -79,7 +80,7 @@ test('the game holds a still picture without composing frames or advancing the s
   const update = t.mock.method(game.stage, 'update');
   const passClock = t.mock.method(game.session, 'passClockFrame');
 
-  await game.showImage(game.assets.splash, 1);
+  await game.showImage(game.assets.splash, 1000);
   assert.deepEqual(shown, [0]);
   assert.equal(clock.tick, 18);
   assert.equal(draw.mock.callCount(), 0);
@@ -96,7 +97,7 @@ test('a held card advances time and sound without moving the street or redrawing
 
   game.startSoundTimer();
   game.showCard([{ x: 25, top: 20, text: 'STAGE 1' }]);
-  assert.equal(await game.waitFrames(25), 'continue');
+  assert.equal(await game.wait(1389), 'continue');
   assert.deepEqual(shown, [1]);
   assert.equal(clock.tick, 25);
   assert.equal(hud.mock.callCount(), 1);
@@ -105,7 +106,7 @@ test('a held card advances time and sound without moving the street or redrawing
   assert.equal(sound.mock.callCount(), 25);
 
   game.keyboard.press('Digit1', '1');
-  assert.equal(await game.waitFrames(10), 'to-menu');
+  assert.equal(await game.wait(556), 'to-menu');
   assert.equal(clock.tick, 25);
   assert.deepEqual(shown, [1]);
 });
@@ -140,9 +141,59 @@ test('a stopped game cannot render another picture or restart its loop', async (
   const { game, shown, clock } = pacedGame();
 
   game.stop();
-  await game.showImage(game.assets.title, 1);
+  await game.showImage(game.assets.title, 1000);
   await game.stepStreet();
   await game.run();
   assert.deepEqual(shown, []);
   assert.equal(clock.tick, 0);
+});
+
+test('changing display FPS during play leaves simulation and audio on the same timeline', async (t) => {
+  const { game, clock, frames } = pacedGame();
+  const update = t.mock.method(game.stage, 'update');
+  const sound = t.mock.method(game.audio, 'tick');
+  const original = GameParameters.clock.framesPerSecond;
+
+  t.after(() => {
+    GameParameters.clock.framesPerSecond = original;
+  });
+  game.startSoundTimer();
+
+  for (const [fps, pictures] of [
+    [9, 9],
+    [10, 10],
+    [60, 18],
+    [18, 18],
+  ]) {
+    GameParameters.clock.framesPerSecond = fps;
+    assert.equal((await frames(18)).length, pictures);
+    assert.equal(update.mock.callCount(), clock.tick);
+    assert.equal(sound.mock.callCount(), clock.tick);
+  }
+
+  assert.equal(clock.tick, 72);
+});
+
+test('the demo uses elapsed time from the first visible menu, even across a slow update', async () => {
+  const { game, clock } = pacedGame();
+  const readings = [1350, 10182, 10183];
+
+  clock.readMilliseconds = () => readings[clock.tick - 1];
+  const session = await game.lobby.choose();
+
+  assert.ok(session.isDemo);
+  assert.equal(clock.tick, 3);
+});
+
+test('a late opening picture does not extend its hold', async () => {
+  const { game, clock } = pacedGame();
+
+  clock.waitForNextTick = async () => {
+    clock.tick += 100;
+
+    return clock.tick;
+  };
+
+  await game.showImage(game.assets.title, 3000);
+  assert.equal(clock.tick, 100);
 });

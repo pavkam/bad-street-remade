@@ -65,7 +65,7 @@ class FlyingHeart extends Unit {
     this.leaveAtScreenEdge();
 
     for (;;) {
-      yield this.presentFrame(step(poses.Winged, { hold: 2, shift: -1 }));
+      yield this.presentFrame(step(poses.Winged, { milliseconds: 111, shift: -1 }));
 
       if (!this.touchesPlayer()) {
         if (this.carriedCountLeft(HOVERS)) {

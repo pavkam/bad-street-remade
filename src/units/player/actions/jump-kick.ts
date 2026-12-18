@@ -46,7 +46,7 @@ export class JumpKick extends Attack {
     yield this.show(poses.JumpRaised, { shift: -6 });
     yield this.show(poses.JumpRaised, { shift: -10 });
     yield this.show(poses.JumpRaised, { shift: -24 });
-    yield this.show(poses.WalkUpright, { hold: 2 });
+    yield this.show(poses.WalkUpright, { milliseconds: 111 });
     yield* this.settle();
   }
 }

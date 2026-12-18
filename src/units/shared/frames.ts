@@ -1,3 +1,4 @@
+import { simulationSteps } from '../../timing.js';
 import type { PoseRef } from './pose-sheet.js';
 
 /** What a frame does to the unit's speed: halts it, leaves it, or sets it (world units per frame). */
@@ -22,8 +23,8 @@ export interface ShiftedFrame {
 
 /** How a step of a move holds, shifts and moves its pose. */
 interface StepOptions {
-  /** Frames the pose stays up (1 if omitted). */
-  readonly hold?: number;
+  /** Pose duration in milliseconds, defaulting to one simulation step. */
+  readonly milliseconds?: number;
   /** Height the unit gains for this step (a negative number is a drop), and it accumulates (see the guide's "Jumping"). */
   readonly shift?: number;
   /** Drop the unit back to ground level. */
@@ -36,7 +37,8 @@ interface StepOptions {
 
 /** One step of a move: show `pose`, holding, shifting and moving it as the options say. */
 export function step(pose: PoseRef, options: StepOptions = {}): UnitFrame {
-  const { hold = 1, shift = 0, ground, speed, stop } = options;
+  const { milliseconds, shift = 0, ground, speed, stop } = options;
+  const hold = milliseconds === undefined ? 1 : simulationSteps(milliseconds);
   const motion: UnitMotion =
     speed !== undefined ? { speed } : stop === undefined ? 'preserve' : 'stop';
 
@@ -53,11 +55,13 @@ export function motionOptions(motion: UnitMotion): Pick<StepOptions, 'speed' | '
 }
 
 /**
- * A hop: the height gained on each update on the way up, `hang` updates (one if omitted) hanging at
+ * A hop: the height gained on each update on the way up, a pause in milliseconds (one update if omitted) hanging at
  * the top, then the same heights lost in reverse. It ends where it began, so it is described by its
  * climb alone.
  */
-export function hop(climb: readonly number[], hang = 1): readonly number[] {
+export function hop(climb: readonly number[], hangMilliseconds?: number): readonly number[] {
+  const hang = hangMilliseconds === undefined ? 1 : simulationSteps(hangMilliseconds);
+
   return [
     ...climb,
     ...Array<number>(hang).fill(0),

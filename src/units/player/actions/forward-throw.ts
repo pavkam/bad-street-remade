@@ -18,8 +18,8 @@ export class ForwardThrow extends Attack {
     yield this.show(poses.ThrowReach);
 
     if (!this.player.strike(ForwardThrow.hit)) {
-      yield this.show(poses.ThrowExtend, { hold: 3 });
-      yield this.show(poses.ThrowReach, { hold: 3 });
+      yield this.show(poses.ThrowExtend, { milliseconds: 167 });
+      yield this.show(poses.ThrowReach, { milliseconds: 167 });
       yield this.player.refresh();
 
       return;
@@ -35,10 +35,10 @@ export class ForwardThrow extends Attack {
       });
     }
 
-    yield this.show(poses.ThrowExtend, { hold: 3 });
+    yield this.show(poses.ThrowExtend, { milliseconds: 167 });
 
     do {
-      yield this.show(poses.ThrowReach, { hold: 3 });
+      yield this.show(poses.ThrowReach, { milliseconds: 167 });
     } while (this.player.commandUnchanged());
 
     this.letGo();

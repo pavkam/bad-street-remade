@@ -37,8 +37,8 @@ export interface Attributes {
    */
   readonly size: UnitSize;
   readonly health: number;
-  /** Frames before the street's timer sends it away, a multiple of 16; none: it stays. */
-  readonly timeoutFrames: number | undefined;
+  /** Milliseconds before the street sends it away. Omit to keep it on the street. */
+  readonly timeoutMilliseconds: number | undefined;
   /** The player cannot lift it: he strains against it and collapses, and it shakes off a transformation. */
   readonly tooHeavyToLift: boolean;
   /** Holding it makes the player's hold answer with a speech bubble. */
@@ -51,7 +51,7 @@ export interface Attributes {
 export const DEFAULT_ATTRIBUTES: Attributes = {
   size: UnitSize.Ordinary,
   health: 3,
-  timeoutFrames: undefined,
+  timeoutMilliseconds: undefined,
   tooHeavyToLift: false,
   answersHoldWithBubble: false,
   unanswered: [],

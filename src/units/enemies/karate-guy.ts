@@ -75,16 +75,16 @@ class KarateGuy extends Fighter {
     }
 
     this.face('forward');
-    yield this.presentFrame(step(poses.ThrowCrouch, { hold: 2 }));
+    yield this.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
     yield this.presentFrame(step(poses.ThrowCrouch, { stop: true }));
-    yield this.presentFrame(step(poses.Standing, { hold: 2 }));
+    yield this.presentFrame(step(poses.Standing, { milliseconds: 111 }));
     yield* this.firstProjectile();
     yield* this.secondProjectile();
-    yield this.presentFrame(step(poses.Standing, { hold: 4 }));
+    yield this.presentFrame(step(poses.Standing, { milliseconds: 222 }));
     yield* this.firstProjectile();
     yield* this.secondProjectile();
-    yield this.presentFrame(step(poses.Standing, { hold: 2 }));
-    yield this.presentFrame(step(poses.ThrowCrouch, { hold: 2 }));
+    yield this.presentFrame(step(poses.Standing, { milliseconds: 111 }));
+    yield this.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
     yield* this.walk();
     yield* this.walk();
     yield this.refresh();
@@ -105,14 +105,14 @@ class KarateGuy extends Fighter {
   protected *linkedAttack(): UnitSequence {
     if (this.partnerAllowsFollowup()) {
       this.face('forward');
-      yield this.presentFrame(step(poses.ThrowCrouch, { hold: 2 }));
-      yield this.presentFrame(step(poses.ThrowCrouch, { hold: 2, stop: true }));
+      yield this.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
+      yield this.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111, stop: true }));
       yield* this.firstProjectile();
       yield* this.secondProjectile();
       yield* this.firstProjectile();
       yield* this.secondProjectile();
-      yield this.presentFrame(step(poses.Standing, { hold: 2 }));
-      yield this.presentFrame(step(poses.ThrowCrouch, { hold: 2 }));
+      yield this.presentFrame(step(poses.Standing, { milliseconds: 111 }));
+      yield this.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
       this.face('reverse');
     }
 
@@ -128,13 +128,13 @@ class KarateGuy extends Fighter {
     const bump = KarateGuy.hits.roll;
 
     this.face('forward');
-    yield this.presentFrame(step(poses.RollSide, { hold: 2, speed: 9 }));
-    yield this.presentFrame(step(poses.RollTucked, { hold: 2 }));
+    yield this.presentFrame(step(poses.RollSide, { milliseconds: 111, speed: 9 }));
+    yield this.presentFrame(step(poses.RollTucked, { milliseconds: 111 }));
     this.strike(bump);
     this.face('backward');
-    yield this.presentFrame(step(poses.RollSide, { hold: 2 }));
+    yield this.presentFrame(step(poses.RollSide, { milliseconds: 111 }));
     this.strike(bump);
-    yield this.presentFrame(step(poses.RollFront, { hold: 2 }));
+    yield this.presentFrame(step(poses.RollFront, { milliseconds: 111 }));
     this.strike(bump);
   }
 
@@ -169,7 +169,7 @@ class KarateGuy extends Fighter {
     }
 
     yield this.presentFrame(step(poses.Standing));
-    yield this.presentFrame(step(followThrough, { hold: 2 }));
+    yield this.presentFrame(step(followThrough, { milliseconds: 111 }));
   }
 
   protected override *whenTimedOut(): UnitSequence {
@@ -204,7 +204,7 @@ export const karateGuy = enemy({
   // He is not lifted, staggered or knocked back.
   attributes: {
     health: 4,
-    timeoutFrames: 1280,
+    timeoutMilliseconds: 71111,
     unanswered: [Impact.Lift, Impact.Stagger, Impact.Knockback],
   },
   poses: sheet,

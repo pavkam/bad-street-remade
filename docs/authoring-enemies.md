@@ -34,13 +34,13 @@ export const stomper = enemy({
   // The pictures are stomper/stand, walk, stomp, hurt and down; a pose states only what its picture cannot tell.
   poses: { Stand: {}, Walk: {}, Stomp: {}, Hurt: {}, Down: {} },
   fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' },
-  attributes: { health: 2, timeoutFrames: 480 },
+  attributes: { health: 2, timeoutMilliseconds: 26667 },
   enters: { right: {} },
 
   unit: ({ poses }) => {
     const stride = [
-      step(poses.Stand, { hold: 3, ground: true, speed: 3 }),
-      step(poses.Walk, { hold: 3 }),
+      step(poses.Stand, { milliseconds: 167, ground: true, speed: 3 }),
+      step(poses.Walk, { milliseconds: 167 }),
     ];
 
     return class Stomper extends Fighter {
@@ -58,11 +58,11 @@ export const stomper = enemy({
       }
 
       *stomp(): UnitSequence {
-        yield this.presentFrame(step(poses.Stand, { hold: 6, stop: true }));
+        yield this.presentFrame(step(poses.Stand, { milliseconds: 333, stop: true }));
         // With the priority of a jump: it does not cut across one, nor one across it.
         this.sound(thud, SoundPriority.jump, 'the stomper stamps');
         this.strike(Stomper.hit);
-        yield this.presentFrame(step(poses.Stomp, { hold: 8 }));
+        yield this.presentFrame(step(poses.Stomp, { milliseconds: 444 }));
         yield this.refresh();
       }
     };
@@ -82,14 +82,14 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 
 ## Numbers
 
-| Number                    | Unit                                                                                                                       |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Distance, height, size    | World units, whatever resolution the pictures are drawn at. Up is positive.                                                |
-| Ahead and behind          | Along the way the unit faces: positive is ahead, negative is behind.                                                       |
-| `speed`                   | World units per frame. 3 to 4 is a walk, 6 to 14 a rush or a thrown thing.                                                 |
-| `hold`, `timeoutFrames`   | Frames, 18 a second. `timeoutFrames` is a multiple of 16; the shipped enemies stay 240 to 1,440 frames (13 to 80 seconds). |
-| Chances                   | Percent.                                                                                                                   |
-| `near` and `far` of a hit | World units, even numbers (an odd one is refused).                                                                         |
+| Number                                | Unit                                                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Distance, height, size                | World units, whatever resolution the pictures are drawn at. Up is positive.                                        |
+| Ahead and behind                      | Along the way the unit faces: positive is ahead, negative is behind.                                               |
+| `speed`                               | World units per frame. 3 to 4 is a walk, 6 to 14 a rush or a thrown thing.                                         |
+| `milliseconds`, `timeoutMilliseconds` | Pose durations use the nearest simulation step. Enemy timeouts use the nearest shared street pulse (about 889 ms). |
+| Chances                               | Percent.                                                                                                           |
+| `near` and `far` of a hit             | World units, even numbers (an odd one is refused).                                                                 |
 
 ## The declaration
 
@@ -99,7 +99,7 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 | `poses`          | Its pictures by name. `{}` is enough: the feet are then under the middle of the picture, and a hit lands anywhere on it.                            |
 | `fighter`        | The three poses a fighter needs: `stand`, `hurt` and `fallen`.                                                                                      |
 | `reactions`      | A pose for one part of a reaction, where `fighter` is not enough: `{ walkSecond: 'Walk' }`. The parts are `ReactionRole` in `shared/pose-sheet.ts`. |
-| `enters`         | `right` and `left`, the edges it can come in from: `{}`, or the `health` and `timeoutFrames` it has there when the two edges differ.                |
+| `enters`         | `right` and `left`, the edges it can come in from: `{}`, or the `health` and `timeoutMilliseconds` it has there when the two edges differ.          |
 | `attributes`     | What differs from an ordinary enemy: its `health`, its `size`, how long it stays, what does not move it. See [Attributes](#attributes).             |
 | `companions`     | What it makes while it fights: a blade, a thrown pebble. See [Throwing something](#throwing-something).                                             |
 | `pictureOptions` | `common`: the `anchor` and `hurt` of every pose that states none. `artScale`: the resolution of the pictures (the renderer draws only 1 for now).   |
@@ -115,7 +115,7 @@ What an enemy is like, apart from its pictures and its moves, is one value of th
 | ----------------------- | -------------- | -------------------------------------------------------------------------------- |
 | `size`                  | `Ordinary`     | How much of the street it needs. See [Sizes](#sizes).                            |
 | `health`                | 3              | The blows it can take, as the reactions count them.                              |
-| `timeoutFrames`         | none: it stays | Frames before the street sends it away, a multiple of 16.                        |
+| `timeoutMilliseconds`   | none: it stays | Milliseconds before the street sends it away.                                    |
 | `tooHeavyToLift`        | `false`        | The player strains against it and collapses, and it shakes off a transformation. |
 | `answersHoldWithBubble` | `false`        | Holding it makes a speech bubble appear.                                         |
 | `unanswered`            | none           | The blows that do not move it: `unanswered: [Impact.Lift]`.                      |
@@ -142,17 +142,17 @@ A move is a generator. It shows one step after the other, and what it does betwe
 
 ```ts
 *stomp(): UnitSequence {
-  yield this.presentFrame(step(poses.Stand, { hold: 6, stop: true }));
+  yield this.presentFrame(step(poses.Stand, { milliseconds: 333, stop: true }));
   this.sound(thud, SoundPriority.jump, 'the stomper stamps');
   this.strike(Stomper.hit);
-  yield this.presentFrame(step(poses.Stomp, { hold: 8 }));
+  yield this.presentFrame(step(poses.Stomp, { milliseconds: 444 }));
   yield this.refresh();
 }
 ```
 
 `step(pose, { ... })` takes:
 
-- `hold`: how many frames the picture stays up; 1 if not stated.
+- `milliseconds` sets the pose duration. Omit it for a single simulation step.
 - `speed`: the speed from here on. It stays until another step sets one or says `stop: true`.
 - `shift`: the height gained in this step, negative for a drop. It adds up: a jump's shifts come back to zero, or its last step says `ground: true`.
 - `ground: true`: puts the unit on the ground.

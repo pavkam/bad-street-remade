@@ -4,10 +4,8 @@
  * tunable value stands as a named constant in the file that uses it (the HUD's flash times in
  * hud/hud.ts, the clear delay and demo gestures in game/session.ts), and what decides an enemy's choices stands with the enemy in its own file.
  *
- * Times are in frames, unless a name says seconds: every unit takes one step in a frame, and every counter
- * goes down by one in it. Distances are world units (the world is 512 wide; a scene column is two), and
- * speeds world units per frame, whatever resolution the pictures are drawn at. Every value here is the
- * original game's; tests/parameters.test.mjs pins them, and the ones that moved out.
+ * Durations are milliseconds. Distances are world units (the world is 512 wide) and speeds are
+ * world units per fixed simulation step. Display FPS only limits presentation.
  */
 const parameters = {
   /** What a session is played by (`SessionRules` in game/index.ts). */
@@ -33,10 +31,10 @@ const parameters = {
     maxHealth: 10,
     /** What being knocked off his feet costs him, in health. */
     knockdownStamina: 5,
-    /** He lies on the ground for this many rounds of four frames before he gets up. */
-    lieDownRounds: 12,
-    /** He lies dead for this many rounds of two frames. */
-    deathHoldRounds: 22,
+    /** Time on the ground after a knockdown, in milliseconds. */
+    lieDownMilliseconds: 2667,
+    /** Time on the ground after losing a life, in milliseconds. */
+    deathHoldMilliseconds: 2444,
   },
 
   /** What each blow of the player takes from a fighter, in health, and what it scores (`FighterBlows` in units/enemies/index.ts). */
@@ -79,10 +77,10 @@ const parameters = {
   },
 
   clock: {
-    /** The speed of the game. A second on the stage clock is a frame shorter (`FRAMES_PER_CLOCK_SECOND` in game/session.ts). */
+    /** Maximum street presentations per second. A new picture requires a simulation update. */
     framesPerSecond: 18,
-    /** Late frames are caught up, but this far behind (a paused tab) the game goes on from where it is. */
-    maxFramesBehind: 9,
+    /** Resume in place after a long pause instead of replaying the backlog. */
+    maxLagMilliseconds: 500,
   },
 };
 

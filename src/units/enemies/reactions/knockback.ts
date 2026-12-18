@@ -24,12 +24,12 @@ export function* skidAway(unit: Fighter): UnitSequence {
   unit.keepInsideStreet();
   unit.game.response.releaseStreetEdge();
   unit.nudge(LAUNCH_SHIFT);
-  yield unit.presentFrame(step('reel', { hold: 2 }));
+  yield unit.presentFrame(step('reel', { milliseconds: 111 }));
   unit.nudge(GLIDE_SHIFT);
-  yield unit.presentFrame(step('reel', { hold: 2 }));
+  yield unit.presentFrame(step('reel', { milliseconds: 111 }));
   unit.game.response.holdStreetEdge();
   unit.nudge(STOP_SHIFT);
-  yield unit.presentFrame(step('reel', { hold: 2 }));
+  yield unit.presentFrame(step('reel', { milliseconds: 111 }));
   unit.roamAndReturn();
   yield unit.presentFrame(step('stance', { ground: true }));
 }
@@ -42,16 +42,16 @@ const AWAY_SHIFT = 6;
 export function* knockedBack(unit: Fighter): UnitSequence {
   unit.nudge(BACK_SHIFT);
   unit.alignPartnerAnchor(player.Crouch);
-  yield unit.presentFrame(step('reel', { hold: 2, ground: true }));
+  yield unit.presentFrame(step('reel', { milliseconds: 111, ground: true }));
   unit.sound(knockback, SoundPriority.blow, 'a blow pushes him back');
   unit.nudge(AWAY_SHIFT);
-  yield unit.presentFrame(step('grounded', { hold: 3 }));
+  yield unit.presentFrame(step('grounded', { milliseconds: 167 }));
 
   do {
-    yield unit.presentFrame(step('grounded', { hold: 3 }));
+    yield unit.presentFrame(step('grounded', { milliseconds: 167 }));
   } while (unit.partnerActionActive());
 
-  yield unit.presentFrame(step('grounded', { hold: 4 }));
+  yield unit.presentFrame(step('grounded', { milliseconds: 222 }));
   yield unit.refresh();
 }
 
@@ -65,7 +65,7 @@ export function* lowHitReaction(unit: Fighter): UnitSequence {
   unit.sound(lowHit, SoundPriority.heavyHit, 'a low blow lands');
   yield unit.presentFrame(step('stance', { ground: true }));
   unit.payBlow(unit.game.rules.blows.low);
-  yield unit.presentFrame(step('reel', { hold: 2 }));
+  yield unit.presentFrame(step('reel', { milliseconds: 111 }));
   yield* skidAway(unit);
   yield unit.refresh();
 }
@@ -92,7 +92,7 @@ export function* airborneHitReaction(unit: Fighter): UnitSequence {
   yield unit.presentFrame(step('recoil', { ground: true }));
   yield unit.presentFrame(step('recoil', { shift: 10 }));
   unit.nudge(THROWN_BACK_SHIFT);
-  yield unit.presentFrame(step('recoil', { hold: 3, shift: -10 }));
+  yield unit.presentFrame(step('recoil', { milliseconds: 167, shift: -10 }));
   unit.sound(lowHit, SoundPriority.heavyHit, 'a blow lands in the air');
   yield unit.presentFrame(step('recoil', { shift: 10 }));
   yield unit.presentFrame(step('recoil', { shift: 10, speed: 15 }));
@@ -113,10 +113,10 @@ export function* linkedHitReaction(unit: Fighter): UnitSequence {
   unit.face('attacker');
   unit.alignPartnerAnchor(player.Ready);
   yield unit.presentFrame(step('recoil', { ground: true }));
-  yield unit.presentFrame(step('recoil', { hold: 2, shift: 10 }));
+  yield unit.presentFrame(step('recoil', { milliseconds: 111, shift: 10 }));
   unit.nudge(THROWN_BACK_SHIFT);
-  yield unit.presentFrame(step('recoil', { hold: 3, shift: -10 }));
-  yield unit.presentFrame(step('reel', { hold: 3 }));
+  yield unit.presentFrame(step('recoil', { milliseconds: 167, shift: -10 }));
+  yield unit.presentFrame(step('reel', { milliseconds: 167 }));
   unit.payBlow(unit.game.rules.blows.linked);
   yield* skidAway(unit);
   yield unit.refresh();
@@ -134,7 +134,7 @@ export function* forwardHitReaction(unit: Fighter): UnitSequence {
   unit.payBlow(unit.game.rules.blows.forward);
   yield* unit.playSteps([
     { frame: step('reel', { shift: 6 }), shiftBefore: 12 },
-    { frame: step('reel', { hold: 2, shift: -6 }), shiftBefore: 28 },
+    { frame: step('reel', { milliseconds: 111, shift: -6 }), shiftBefore: 28 },
     { frame: step('reel'), shiftBefore: 20 },
     { frame: step('reel'), shiftBefore: 10 },
     { frame: step('reel'), shiftBefore: 5 },
@@ -148,9 +148,9 @@ export function* stoppedHitReaction(unit: Fighter): UnitSequence {
   yield unit.presentFrame(step('reel', { ground: true, stop: true }));
   unit.payBlow(unit.game.rules.blows.stopped);
   yield* unit.playSteps([
-    { frame: step('reel', { hold: 2 }), shiftBefore: 20 },
-    { frame: step('reel', { hold: 3 }), shiftBefore: 14 },
-    { frame: step('reel', { hold: 3 }), shiftBefore: 5 },
+    { frame: step('reel', { milliseconds: 111 }), shiftBefore: 20 },
+    { frame: step('reel', { milliseconds: 167 }), shiftBefore: 14 },
+    { frame: step('reel', { milliseconds: 167 }), shiftBefore: 5 },
   ]);
   yield unit.refresh();
 }

@@ -26,9 +26,9 @@ export class HeldLinkedStrike extends Attack {
     yield this.show(poses.StrikeExtended, { stop: true });
 
     if (this.player.strike(HeldLinkedStrike.hit)) {
-      yield this.show(poses.StrikeExtended, { hold: 2 });
+      yield this.show(poses.StrikeExtended, { milliseconds: 111 });
       this.player.nudge(-RECOIL_SHIFT);
-      yield this.show(poses.StrikeRecoil, { hold: 2 });
+      yield this.show(poses.StrikeRecoil, { milliseconds: 111 });
       this.player.sound(heldStrike, SoundPriority.heldStrike, 'the player takes hold');
       this.player.nudge(LIFT_SHIFT);
       this.player.setInterruption(Interruption.ByAnything);
@@ -47,18 +47,18 @@ export class HeldLinkedStrike extends Attack {
 
   /** The target is heaved up and held for as long as the order stands, then thrown. */
   private *holdAndThrow(): UnitSequence {
-    yield this.show(poses.GrabOverhead, { hold: 3 });
-    yield this.show(poses.LiftOverhead, { hold: 3 });
+    yield this.show(poses.GrabOverhead, { milliseconds: 167 });
+    yield this.show(poses.LiftOverhead, { milliseconds: 167 });
 
     for (;;) {
       this.player.sound(heldStrike, SoundPriority.heldStrike, 'the player holds someone up');
-      yield this.show(poses.GrabOverhead, { hold: 2 });
+      yield this.show(poses.GrabOverhead, { milliseconds: 111 });
 
       if (!this.stillAsked()) {
         break;
       }
 
-      yield this.show(poses.LiftOverhead, { hold: 2 });
+      yield this.show(poses.LiftOverhead, { milliseconds: 111 });
 
       if (!this.stillAsked()) {
         break;
@@ -68,7 +68,7 @@ export class HeldLinkedStrike extends Attack {
     this.player.sound(heldStrikeFinale, SoundPriority.finish, 'the player throws whom he held');
     this.letGo();
     this.player.nudge(THROW_SHIFT);
-    yield this.show(poses.StrikeExtended, { hold: 2 });
+    yield this.show(poses.StrikeExtended, { milliseconds: 111 });
     this.player.nudge(AFTER_THROW_SHIFT);
   }
 }

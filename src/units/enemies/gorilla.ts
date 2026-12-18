@@ -84,13 +84,13 @@ class Gorilla extends Fighter {
   }
 
   protected *walk(): UnitSequence {
-    yield this.presentFrame(step(poses.WalkBent, { hold: 3, shift: 2, speed: 3 }));
-    yield this.presentFrame(step(poses.KnuckleStand, { hold: 3, ground: true }));
-    yield this.presentFrame(step(poses.WalkTall, { hold: 3 }));
+    yield this.presentFrame(step(poses.WalkBent, { milliseconds: 167, shift: 2, speed: 3 }));
+    yield this.presentFrame(step(poses.KnuckleStand, { milliseconds: 167, ground: true }));
+    yield this.presentFrame(step(poses.WalkTall, { milliseconds: 167 }));
   }
 
   protected *nearAttack(): UnitSequence {
-    yield this.presentFrame(step(poses.KnuckleStand, { hold: 2 }));
+    yield this.presentFrame(step(poses.KnuckleStand, { milliseconds: 111 }));
     yield* this.projectileAttack();
     this.face('reverse');
 
@@ -170,8 +170,8 @@ class Gorilla extends Fighter {
       })
     ) {
       yield this.presentFrame(step(poses.KnuckleStand));
-      yield this.presentFrame(step(poses.ArmDrawn, { hold: 3 }));
-      yield this.presentFrame(step(poses.ArmExtended, { hold: 3 }));
+      yield this.presentFrame(step(poses.ArmDrawn, { milliseconds: 167 }));
+      yield this.presentFrame(step(poses.ArmExtended, { milliseconds: 167 }));
 
       if (!this.carriedCountLeft(ARM_SWINGS)) {
         break;
@@ -264,7 +264,7 @@ const ENTRY_NEARER_UNITS = 20;
 export const gorilla = enemy({
   name: UnitKind.Gorilla,
   // He is not lifted.
-  attributes: { health: 5, timeoutFrames: 1440, unanswered: [Impact.Lift] },
+  attributes: { health: 5, timeoutMilliseconds: 80000, unanswered: [Impact.Lift] },
   poses: sheet,
   enters: {
     right: { entry: enterFacingLeftAt(ENTER_FROM_RIGHT_X - ENTRY_NEARER_UNITS) },

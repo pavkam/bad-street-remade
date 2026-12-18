@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { impact } from '../dist/sounds/impact.js';
-import { TIMEOUT_STEP_FRAMES } from '../dist/streets/playfield/street-units.js';
-import { IDLE_FRAMES_BEFORE_DEMO } from '../dist/lobby/lobby.js';
-import { NAME_ENTRY_IDLE_POLLS } from '../dist/lobby/high-scores.js';
+import { TIMEOUT_INTERVAL_MS } from '../dist/streets/playfield/street-units.js';
+import { DEMO_IDLE_MS } from '../dist/lobby/lobby.js';
 import { GameParameters } from '../dist/parameters.js';
 import { SCREEN_COLORS } from '../dist/rendering/color.js';
-import { START_MESSAGE_FRAMES } from '../dist/streets/stage-play.js';
+import { START_MESSAGE_MS } from '../dist/streets/stage-play.js';
 
 // The tunables as the game had them before they were gathered in one place.
 test('the game parameters keep their original values', () => {
@@ -21,7 +20,12 @@ test('the game parameters keep their original values', () => {
       extraLifePoints: 5000,
     },
     street: { mostOthers: 4 },
-    player: { maxHealth: 10, knockdownStamina: 5, lieDownRounds: 12, deathHoldRounds: 22 },
+    player: {
+      maxHealth: 10,
+      knockdownStamina: 5,
+      lieDownMilliseconds: 2667,
+      deathHoldMilliseconds: 2444,
+    },
     blows: {
       low: { stamina: 2, score: 175 },
       upper: { stamina: 2, score: 150 },
@@ -43,16 +47,15 @@ test('the game parameters keep their original values', () => {
       kickDrop: 32,
       momentumDecay: { normal: 2, fast: 3 },
     },
-    clock: { framesPerSecond: 18, maxFramesBehind: 9 },
+    clock: { framesPerSecond: 18, maxLagMilliseconds: 500 },
   });
 });
 
 // The values that moved to the code that uses them, where a test or a tool reads them.
 test('the values that moved out of the parameters keep their original values', () => {
-  assert.equal(TIMEOUT_STEP_FRAMES, 16);
-  assert.equal(IDLE_FRAMES_BEFORE_DEMO, 160);
-  assert.equal(NAME_ENTRY_IDLE_POLLS, 7968);
-  assert.equal(START_MESSAGE_FRAMES, 25);
+  assert.equal(TIMEOUT_INTERVAL_MS, 889);
+  assert.equal(DEMO_IDLE_MS, 8833);
+  assert.equal(START_MESSAGE_MS, 1389);
   assert.deepEqual(SCREEN_COLORS, {
     ground: 0x0000aa,
     text: 0xffff55,

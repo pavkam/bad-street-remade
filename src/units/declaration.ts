@@ -25,7 +25,7 @@ import {
  * How an enemy comes into a street from one edge: what it has there that its attributes do not say
  * (two edges may differ in health and time).
  */
-interface Entrance extends Partial<Pick<Attributes, 'health' | 'timeoutFrames'>> {
+interface Entrance extends Partial<Pick<Attributes, 'health' | 'timeoutMilliseconds'>> {
   /** Where it stands when it comes in, where that is not the edge of the street (a game's `start` states it). */
   readonly entry?: EntryPosition;
 }
@@ -140,9 +140,14 @@ function spawnOf(
   entrance: Entrance,
   attributes: Partial<Attributes> = {},
 ): UnitSpawn {
-  const { health, timeoutFrames } = { ...DEFAULT_ATTRIBUTES, ...attributes, ...entrance };
+  const { health, timeoutMilliseconds } = { ...DEFAULT_ATTRIBUTES, ...attributes, ...entrance };
 
-  return { role, health, entry, ...(timeoutFrames === undefined ? {} : { timeoutFrames }) };
+  return {
+    role,
+    health,
+    entry,
+    ...(timeoutMilliseconds === undefined ? {} : { timeoutMilliseconds }),
+  };
 }
 
 /** A kind the enemy makes where its owner stands. It states its size: none of them is an ordinary figure. */

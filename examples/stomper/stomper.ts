@@ -25,13 +25,13 @@ export const stomper = enemy({
   // The pictures are stomper/stand, walk, stomp, hurt and down; a pose states only what its picture cannot tell.
   poses: { Stand: {}, Walk: {}, Stomp: {}, Hurt: {}, Down: {} },
   fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' },
-  attributes: { health: 2, timeoutFrames: 480 },
+  attributes: { health: 2, timeoutMilliseconds: 26667 },
   enters: { right: {} },
 
   unit: ({ poses }) => {
     const stride = [
-      step(poses.Stand, { hold: 3, ground: true, speed: 3 }),
-      step(poses.Walk, { hold: 3 }),
+      step(poses.Stand, { milliseconds: 167, ground: true, speed: 3 }),
+      step(poses.Walk, { milliseconds: 167 }),
     ];
 
     return class Stomper extends Fighter {
@@ -49,11 +49,11 @@ export const stomper = enemy({
       }
 
       *stomp(): UnitSequence {
-        yield this.presentFrame(step(poses.Stand, { hold: 6, stop: true }));
+        yield this.presentFrame(step(poses.Stand, { milliseconds: 333, stop: true }));
         // With the priority of a jump: it does not cut across one, nor one across it.
         this.sound(thud, SoundPriority.jump, 'the stomper stamps');
         this.strike(Stomper.hit);
-        yield this.presentFrame(step(poses.Stomp, { hold: 8 }));
+        yield this.presentFrame(step(poses.Stomp, { milliseconds: 444 }));
         yield this.refresh();
       }
     };

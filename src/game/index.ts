@@ -91,6 +91,8 @@ export interface GameOptions {
 
 /** Monotonic time in whole game ticks, with millisecond waits for audio and input. */
 export interface TimingProvider {
+  /** Monotonic elapsed milliseconds when the host has a continuous clock. */
+  readMilliseconds?(): number;
   /** Current whole tick, including time spent waiting for input. */
   readTick(): number;
   /** Resolve with the first tick observed after `previous`. */
@@ -131,7 +133,7 @@ export interface Player {
   /** The stage counter wraps independently of the street sequence. */
   stageNumber: number;
   stage: Stage;
-  /** Frames left while the stage is clearing. */
+  /** Simulation steps left while the stage is clearing. */
   clearDelayLeft: number;
   /** Returning to this player after a handover forfeits the time bonus. */
   earnsTimeBonus: boolean;
@@ -179,7 +181,7 @@ export interface Session {
   readonly alternate: Player;
   /** The stage clock: whole seconds left for the stage being played. */
   readonly secondsRemaining: number;
-  /** The demo supplies its own controls and runs for a fixed number of polls. */
+  /** The demo supplies its own controls and runs for a limited time. */
   readonly isDemo: boolean;
   /** Whether two players play in turn. */
   readonly isTwoPlayerGame: boolean;
@@ -188,7 +190,7 @@ export interface Session {
 
   /** A stage starts with this many seconds on the clock. */
   startClock(seconds: number): void;
-  /** A frame passes: the countdown to the clock's next second runs down, to zero and no further. */
+  /** Each simulation step advances the stage clock, including steps without a new picture. */
   passClockFrame(): void;
   /** One frame of the stage: when a second is up the clock runs down. Whether the time had run out before it. */
   updateClock(): boolean;
@@ -266,10 +268,10 @@ export interface Game {
   showCard(lines: readonly ScreenLine[]): void;
   /** Wait one frame without advancing the street. Only changed cards need drawing. */
   waitFrame(): Promise<void>;
-  /** Present once, then hold for up to this many seconds or until a key. No stage updates. */
-  showImage(image: Image, seconds: number): Promise<void>;
-  /** Wait up to this many frames, returning early on a leave key or stop. */
-  waitFrames(frames: number): Promise<FlowStep>;
+  /** Present once, then hold for up to this many milliseconds or until a key. No stage updates. */
+  showImage(image: Image, milliseconds: number): Promise<void>;
+  /** Wait for the given milliseconds (one update if omitted), returning early on a leave key or stop. */
+  wait(milliseconds?: number): Promise<FlowStep>;
   /** Run the opening, menu and stages until stopped. */
   run(): Promise<void>;
 }

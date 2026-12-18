@@ -20,8 +20,8 @@ const BRAWLER_KIND = 'brawler';
 const BRAWLER_PRESET = 'brawler';
 const MAFIOSO = rolesOf(FAMILIES)[UnitKind.Mafioso];
 const poses = unitPoses[UnitKind.Mafioso].poses;
-const LUNGE = step(poses.WalkUpright, { hold: 2 });
-const RECOVER = step(poses.WalkStep, { hold: 2 });
+const LUNGE = step(poses.WalkUpright, { milliseconds: 111 });
+const RECOVER = step(poses.WalkStep, { milliseconds: 111 });
 
 /** Walks left on the mafioso's poses until the player is in reach, then strikes once and stops. */
 class Brawler extends Fighter {
