@@ -35,7 +35,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { encodeIndexedPng } from '../build/indexed-png.mjs';
+import { PNG } from 'pngjs';
 import { panoramaStandIns } from '../../tests/adapters/stand-in-artwork.mjs';
 
 /** Steps (presents, boundaries, clock ticks and input waits) a script may wait for one condition. */
@@ -89,22 +89,24 @@ function shownColors(video, palette) {
 
   const bytes = new Uint8Array(video.buffer, video.byteOffset, video.length * 4);
 
-  return Uint32Array.from(
-    { length: video.length },
-    (_, at) => (bytes[at * 4] << 16) | (bytes[at * 4 + 1] << 8) | bytes[at * 4 + 2],
-  );
+  const colors = new Uint32Array(video.length);
+
+  for (let at = 0; at < video.length; at++) {
+    colors[at] = (bytes[at * 4] << 16) | (bytes[at * 4 + 1] << 8) | bytes[at * 4 + 2];
+  }
+
+  return colors;
 }
 
-/** A picture of colors as an indexed PNG: its own palette of the colors it has (at most 256). */
+/** Rendered text can bring a frame above the 256 colors an indexed PNG can hold. */
 function pngOf(colors) {
-  const palette = [...new Set(colors)];
+  const picture = new PNG({ width: 320, height: 200 });
 
-  return encodeIndexedPng({
-    width: 320,
-    height: 200,
-    pixels: Uint8Array.from(colors, (color) => palette.indexOf(color)),
-    palette,
-  });
+  for (const [at, color] of colors.entries()) {
+    picture.data.writeUInt32BE(((color << 8) | 255) >>> 0, at * 4);
+  }
+
+  return PNG.sync.write(picture);
 }
 
 /** The picture as it is compared: without the rectangles --except names. */
