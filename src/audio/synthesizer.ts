@@ -1,11 +1,14 @@
-import { channels, quietChannels, stepChannels } from './channel.js';
+import type { Channel } from './channel.js';
 import type { AudioSink, NoiseBurst, SoundSystem, Track } from './index.js';
 import { mixer } from './mixer.js';
 import { HERTZ_PER_UNIT } from './pitch.js';
 
 const STEPS_PER_TICK = 2;
 
-/** Music keeps its place while an effect plays. Each effect starts with fresh channels. */
+/**
+ * Play tracks through the supplied sink. Each effect starts with fresh channels while music
+ * keeps its place. Call `tick()` once per game tick to advance playback.
+ */
 export function synthesizer(output: AudioSink): SoundSystem {
   let theme: Track | undefined;
   let playing: Track | undefined;
@@ -14,16 +17,16 @@ export function synthesizer(output: AudioSink): SoundSystem {
   // A request can be cancelled between steps. Keep the last track we actually started.
   let started: Track | undefined;
 
-  const effects = channels();
+  const empty: readonly Channel[] = [];
   const audio = {
     output,
     soundEnabled: true,
     musicEnabled: true,
     restartPending: false,
     pause: 0,
-    music: channels(),
-    effects,
-    audible: effects,
+    music: empty,
+    effects: empty,
+    audible: empty,
     mixer: mixer(),
 
     get playing(): Track | undefined {
@@ -41,10 +44,12 @@ export function synthesizer(output: AudioSink): SoundSystem {
     enqueue(track: Track): void {
       theme = track;
       audio.pause = track.pauseSteps;
-      audio.music = channels(track);
+      audio.music = track.channels();
 
       for (let step = 0; step < track.entersAfterSteps; step++) {
-        stepChannels(audio.music);
+        for (const channel of audio.music) {
+          channel.step();
+        }
       }
     },
 
@@ -135,10 +140,21 @@ export function synthesizer(output: AudioSink): SoundSystem {
       if (starts) {
         // The first step prepares the effect. The next one sounds its first note.
         audio.begin(track);
-        audio.effects = channels(track);
+        audio.effects = track.channels();
         audio.mixer = mixer();
         audio.audible = audio.effects;
-      } else if (stepChannels(audio.effects) === 'ended') {
+
+        return;
+      }
+
+      // Resume music only on the step that finishes the last active part.
+      const wasPlaying = audio.effects.some((channel) => channel.playing);
+
+      for (const channel of audio.effects) {
+        channel.step();
+      }
+
+      if (wasPlaying && !audio.effects.some((channel) => channel.playing)) {
         audio.playMusic();
       }
     },
@@ -152,11 +168,13 @@ export function synthesizer(output: AudioSink): SoundSystem {
 
       if (starts) {
         audio.begin(track);
-        quietChannels(audio.music);
       }
 
       audio.audible = audio.music;
-      stepChannels(audio.music);
+
+      for (const channel of audio.music) {
+        channel.step();
+      }
     },
 
     refresh(): void {

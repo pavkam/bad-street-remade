@@ -3,14 +3,19 @@ import { COARSE, wrap } from './pitch.js';
 
 type Settings = NonNullable<Instruction['vibrato']>;
 
+/** The pitch and phase of one channel's vibrato across successive instructions. */
 export interface Vibrato {
+  /** Current pitch of the wave, including changes between audible steps. */
   readonly pitch: number;
+  /** Move the wave along with a gliding pitch. */
   follow(pitch: number, settings: Settings): void;
+  /** Set the centre of the swing, preserving phase across whole coarse pitch steps. */
   swingAround(note: number, settings: Settings): void;
+  /** Advance the wave and report whether the channel should use the new pitch. */
   step(settings: Settings): boolean;
 }
 
-/** A channel carries the phase of its vibrato across notes. */
+/** Start a vibrato whose first note sets the pitch and direction. */
 export function vibrato(): Vibrato {
   let pitch = 0;
   let lastNote: number | undefined;
@@ -28,7 +33,6 @@ export function vibrato(): Vibrato {
       return pitch;
     },
 
-    /** A sliding pitch carries the wave along. */
     follow(nextPitch: number, settings: Settings): void {
       pitch = nextPitch;
 
@@ -37,7 +41,6 @@ export function vibrato(): Vibrato {
       }
     },
 
-    /** A new note starts the wave again, unless it is a whole number of coarse steps from the last one. */
     swingAround(note: number, settings: Settings): void {
       if (lastNote === undefined || (note - lastNote) % COARSE !== 0) {
         pitch = note;
@@ -45,7 +48,6 @@ export function vibrato(): Vibrato {
       }
     },
 
-    /** Advance the vibrato and report whether the channel takes its pitch. */
     step({ depth, halfCycleSteps, stepped = false }: Settings): boolean {
       stepsLeft--;
 

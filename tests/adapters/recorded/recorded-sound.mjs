@@ -1,7 +1,6 @@
-import { channels as makeChannels } from '../../../dist/audio/channel.js';
 import { HERTZ_PER_UNIT, tuned } from '../../../dist/audio/pitch.js';
 import { writtenSound } from './score.mjs';
-import { NO_OUTPUT } from '../../../dist/audio/index.js';
+import { NO_OUTPUT, track } from '../../../dist/audio/index.js';
 import { synthesizer } from '../../../dist/audio/synthesizer.js';
 import { SoundPriority } from '../../../dist/units/sound-priority.js';
 import {
@@ -70,7 +69,7 @@ export function withSingleSpeaker(game) {
 function emptyChannels() {
   const empty = () => [];
 
-  return makeChannels({ parts: [empty, empty, empty] });
+  return track([empty, empty, empty]).channels();
 }
 
 /** The voices that began before they were given a vibrato, or the lack of one: they kept the one left to them. */

@@ -1,6 +1,7 @@
 /** Two musical steps per tick of the 18 Hz game clock. */
 export const STEPS_PER_SECOND = 36;
 
+/** Round a positive duration to the nearest musical step, with a minimum of one step. */
 export function stepsFor(milliseconds: number): number {
   const steps = Math.round((milliseconds * STEPS_PER_SECOND) / 1000);
 

@@ -1,15 +1,14 @@
 import type { Note, Pitch } from './index.js';
 
-/*
- * Pitches are whole numbers of one small unit, from 0 up to PITCH_RANGE, where they wrap round: a slide that
- * leaves at one end comes back at the other, which is heard in the falling effects. COARSE units are one
- * coarse step in the original speaker's pitch adjustment.
- */
 const CENTS_PER_OCTAVE = 1200;
 
+/** Number of distinct pitch units before a sweep wraps back to zero. */
 export const PITCH_RANGE = 65536;
 
+/** Frequency in hertz of one pitch unit on the measured scale. */
 export const HERTZ_PER_UNIT = 0.061133012491096164;
+
+/** Width of a coarse pitch step in the original speaker, in pitch units. */
 export const COARSE = 256;
 
 /** The pitch of each note in octave 0. */
@@ -28,6 +27,7 @@ export const NOTES: Readonly<Record<Pitch, number>> = {
   B: 506,
 };
 
+/** Split a note into pitch and octave, treating `C#4` and `CSharp4` alike. */
 export function parseNote(note: Note): { pitch: Pitch; octave: number } {
   const match = /^([A-G](?:#|Sharp)?)([0-9]|1[0-5])$/.exec(note);
   const pitch = match?.[1]?.replace('#', 'Sharp');
@@ -39,10 +39,12 @@ export function parseNote(note: Note): { pitch: Pitch; octave: number } {
   return { pitch: pitch as Pitch, octave: Number(match[2]) };
 }
 
+/** Fold a rising or falling pitch into the range from zero through `PITCH_RANGE - 1`. */
 export function wrap(pitch: number): number {
   return ((pitch % PITCH_RANGE) + PITCH_RANGE) % PITCH_RANGE;
 }
 
+/** Double an octave-zero pitch for each octave, wrapping at the top of the range. */
 export function atOctave(pitch: number, octave: number): number {
   return wrap(pitch * 2 ** octave);
 }

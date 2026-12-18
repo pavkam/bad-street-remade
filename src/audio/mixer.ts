@@ -1,11 +1,13 @@
 import type { Channel } from './channel.js';
 import { COARSE } from './pitch.js';
 
+/** Tracks pitch changes and attacks independently for each part. */
 export interface Mixer {
+  /** Return one pitch per channel in synthesizer units, with zero for silence. */
   next(channels: readonly Channel[]): readonly number[];
 }
 
-/** Keep each part in its own slot, even while other parts rest or finish. */
+/** Start a mix with no pitch history. Each part keeps its slot through rests and releases. */
 export function mixer(): Mixer {
   const history: { coarse: number; fine: number }[] = [];
 

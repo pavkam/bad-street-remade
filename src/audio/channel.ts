@@ -1,24 +1,35 @@
-import type { Instruction, Part, Track } from './index.js';
+import type { Instruction, Part } from './index.js';
 import { atOctave, PITCH_RANGE, tuned, wrap } from './pitch.js';
 import { type Vibrato, vibrato } from './vibrato.js';
 
+/** Playback state for one part, including its position in the score and its current pitch. */
 export interface Channel {
+  /** The latest pitch and attack offered to the mixer. The mixer can consume the attack. */
   readonly heard: { pitch: number; struck: boolean };
+  /** True until the part runs out of instructions. */
   readonly playing: boolean;
+  /** The wave shared by successive notes in this part. */
   readonly vibrato: Vibrato;
+  /** Octave used to scale pitch changes. */
   octave: number;
+  /** Target pitch in the synthesizer's units. */
   note: number;
+  /** Current pitch after applying the glide and vibrato. */
   pitch: number;
+  /** Whether the note is still sounding before release. */
   struck: boolean;
+  /** Whether the instruction carries its pitch into the next one. */
   tied: boolean;
+  /** Steps left in the current instruction, including the current step. */
   stepsLeft: number;
-  quiet(): void;
+  /** Advance the part by one musical step and publish its pitch to the mixer. */
   step(): void;
+  /** Apply one step of pitch movement for the current instruction. */
   modulate(instruction: Instruction): void;
 }
 
-/** A channel plays one part of a track. */
-function channel(part: Part): Channel {
+/** Start a fresh performance of a part. The first call to `step()` plays its first instruction. */
+export function channel(part: Part): Channel {
   let distance = 0;
   const performance = perform(part());
   let playing = true;
@@ -26,7 +37,6 @@ function channel(part: Part): Channel {
     heard: { pitch: 0, struck: false },
     vibrato: vibrato(),
     octave: 0,
-    /** The target pitch and the current pitch on the way there. */
     note: 0,
     pitch: 0,
     struck: false,
@@ -35,11 +45,6 @@ function channel(part: Part): Channel {
 
     get playing(): boolean {
       return playing;
-    },
-
-    quiet(): void {
-      state.heard.pitch = 0;
-      state.heard.struck = false;
     },
 
     step(): void {
@@ -140,26 +145,5 @@ function channel(part: Part): Channel {
     } else if (state.pitch > state.note) {
       state.pitch = Math.max(wrap(state.pitch - distance), state.note);
     }
-  }
-}
-
-export function channels(track?: Track): readonly Channel[] {
-  return track?.parts.map(channel) ?? [];
-}
-
-/** Advance all channels and report when the last part ends. */
-export function stepChannels(channels: readonly Channel[]): 'ended' | 'continues' {
-  const played = channels.some(({ playing }) => playing);
-
-  for (const channel of channels) {
-    channel.step();
-  }
-
-  return played && !channels.some(({ playing }) => playing) ? 'ended' : 'continues';
-}
-
-export function quietChannels(channels: readonly Channel[]): void {
-  for (const channel of channels) {
-    channel.quiet();
   }
 }

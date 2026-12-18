@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { channels } from '../../../dist/audio/channel.js';
+import { channel } from '../../../dist/audio/channel.js';
 import { parseNote, tuned } from '../../../dist/audio/pitch.js';
 
 // The score named a target even when the next beat cut the slide short. Recover those
@@ -61,7 +61,8 @@ export function scoredBeat(beat, phrase, instrument) {
 }
 
 export function compareScore(current, scored, where) {
-  const [actual, original] = channels({ parts: [() => current, () => scored] });
+  const actual = channel(() => current);
+  const original = channel(() => scored);
 
   for (let step = 1; actual.playing || original.playing; step++) {
     actual.step();
