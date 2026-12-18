@@ -3,17 +3,18 @@
 import type { UnitFamily } from '../units/families.js';
 import { browserAudioSink } from '../audio/browser-audio-sink.js';
 import { game as createGame } from '../game/game.js';
-import type { Game, GameArtwork } from '../game/index.js';
+import type { Game, GameArtwork, TimingProvider } from '../game/index.js';
 import { DisplayAspectRatio } from '../geometry.js';
+import { GameParameters } from '../parameters.js';
 import { browserRenderer } from '../rendering/browser-renderer.js';
 import shippedArtwork from './compiled-artwork.js';
 import fontUrl from './compiled-font.js';
 import { canvasFont } from '../rendering/canvas-font.js';
 import type { Font, Renderer } from '../rendering/index.js';
 import type { Street } from '../streets/street.js';
-import { requiredElement } from '../utils.js';
-import { BrowserClock, TICK_MILLISECONDS } from './browser-clock.js';
+import { requiredElement, validateInteger, validateNumber } from '../utils.js';
 
+const TICK_MILLISECONDS = 1000 / GameParameters.clock.framesPerSecond;
 const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';
 
 type BrowserPhase = 'loading' | 'ready' | 'running' | 'disposed';
@@ -25,8 +26,7 @@ interface BrowserGameElements {
 }
 
 /** Owns the page, input, canvas, timers and audio for one browser game. */
-export class BrowserGame {
-  readonly clock = new BrowserClock();
+export class BrowserGame implements TimingProvider {
   readonly speaker = browserAudioSink();
   /** The streets and families to play; a page of its own sets them in a subclass, the shipped ones when absent. */
   readonly streets?: readonly Street[];
@@ -37,6 +37,8 @@ export class BrowserGame {
   private display: { artwork: GameArtwork; font: Font } | undefined;
   private game: Game | undefined;
   private timer: ReturnType<typeof setInterval> | undefined;
+  private startedAt = 0;
+
   constructor(readonly elements: BrowserGameElements) {
     this.renderer = browserRenderer(elements.canvas, DisplayAspectRatio, this.listeners.signal);
     const options = { signal: this.listeners.signal };
@@ -122,10 +124,10 @@ export class BrowserGame {
         return;
       }
 
-      this.clock.start();
+      this.startedAt = performance.now();
       const game = createGame({
         ...this.display,
-        clock: this.clock,
+        clock: this,
         speaker: this.speaker,
         renderer: this.renderer,
         streets: this.streets,
@@ -154,6 +156,35 @@ export class BrowserGame {
         this.elements.start.textContent = 'Restart';
       }
     }
+  }
+
+  /** Whole ticks since the latest start, including time spent waiting for input. */
+  readTick(): number {
+    return Math.floor((performance.now() - this.startedAt) / TICK_MILLISECONDS);
+  }
+
+  /** Recheck the tick if the browser wakes the timer before its deadline. */
+  async waitForNextTick(previous: number): Promise<number> {
+    validateInteger(previous, 'previous');
+
+    const due = this.startedAt + (previous + 1) * TICK_MILLISECONDS;
+    let tick = this.readTick();
+
+    while (tick === previous) {
+      await this.waitMilliseconds(Math.max(1, due - performance.now()));
+      tick = this.readTick();
+    }
+
+    return tick;
+  }
+
+  /** A zero delay yields to pending browser input. */
+  waitMilliseconds(milliseconds: number): Promise<void> {
+    validateNumber(milliseconds, 'milliseconds');
+
+    return new Promise((resolve) => {
+      setTimeout(resolve, Math.max(0, milliseconds));
+    });
   }
 
   private showMessage(message: string): void {

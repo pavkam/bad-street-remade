@@ -1,7 +1,7 @@
-import type { GameClock } from '../game/index.js';
+import type { TimingProvider } from '../game/index.js';
 
 /** A clock that moves only when the game waits for it: each wait is one tick later. */
-export class ScriptedClock implements GameClock {
+export class ScriptedClock implements TimingProvider {
   /** Called as the game starts to wait, with the tick it waits on: a test presses keys or stops there. */
   constructor(
     public tick = 0,

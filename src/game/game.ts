@@ -4,13 +4,13 @@ import {
   type Game,
   type GameArtwork,
   type GameBoundary,
-  type GameClock,
   type GameOptions,
   LEAVE_KEY,
   MUSIC_KEY,
   type ScreenLine,
   SOUND_KEY,
   TEXT_HEIGHT,
+  type TimingProvider,
 } from './index.js';
 import { checkedRandom, validateGame, validateSession } from './validation.js';
 import { keyboard } from './keyboard.js';
@@ -316,7 +316,7 @@ export function game(options: GameOptions = {}): Game {
       scenery.leave();
     },
 
-    get clock(): GameClock {
+    get clock(): TimingProvider {
       ok(clock, 'This game was built without a clock');
 
       return clock;

@@ -69,7 +69,7 @@ export interface GameArtwork {
 /** Content and services for one game. Component tests can omit services they never use. */
 export interface GameOptions {
   /** Drives frame pacing, sound ticks and short waits. Required to run the loop. */
-  readonly clock?: GameClock;
+  readonly clock?: TimingProvider;
   /** Receives the finished frame. Required to show pictures. */
   readonly renderer?: Renderer;
   /** Receives the mix. The caller owns activation and shutdown. Omit for silent playback. */
@@ -88,8 +88,8 @@ export interface GameOptions {
   readonly randomInteger?: RandomInteger | undefined;
 }
 
-/** Monotonic time in game ticks, one per frame. */
-export interface GameClock {
+/** Monotonic time in whole game ticks, with millisecond waits for audio and input. */
+export interface TimingProvider {
   /** Current whole tick, including time spent waiting for input. */
   readTick(): number;
   /** Resolve with the first tick observed after `previous`. */
@@ -118,7 +118,7 @@ export type FlowStep = 'continue' | 'to-menu';
 
 /** One game owns its components and runs successive sessions with the same clock. */
 export interface Game {
-  readonly clock: GameClock;
+  readonly clock: TimingProvider;
   readonly assets: GameArtwork;
   readonly streets: readonly Street[];
   readonly randomInteger: RandomInteger;
