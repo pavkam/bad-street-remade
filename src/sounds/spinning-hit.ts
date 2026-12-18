@@ -2,12 +2,12 @@ import { track } from '../audio/index.js';
 
 /** A blow spins the player round. */
 export const spinningHit = track([
-  function* (composer) {
-    composer.slide(3);
-    composer.vibrato({ depth: 160, halfCycleSteps: 2, begins: 'falling' });
-    yield composer.C2(12);
+  function* ({ play }) {
+    const vibrato = { depth: 160, periodMs: 111, begins: 'falling', pull: 3 } as const;
+
+    yield play('C2', 333, { vibrato });
   },
-  function* (composer) {
-    yield composer.G2(12);
+  function* ({ play }) {
+    yield play('G2', 333);
   },
 ]);

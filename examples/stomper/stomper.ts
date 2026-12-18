@@ -14,9 +14,9 @@ const STOMP_REACH = 60;
 
 /** The stamp: two low notes. */
 export const thud = track([
-  function* (composer) {
-    yield composer.C2(3);
-    yield composer.G1(9);
+  function* ({ play }) {
+    yield play('C2', 83);
+    yield play('G1', 250);
   },
 ]);
 

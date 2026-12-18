@@ -27,11 +27,11 @@ export const TUMBLE = 'tumble' as const;
 
 /** The pounce: a low growl that rises. */
 export const pounceSound = track([
-  function* (composer) {
-    composer.slide(6);
-    composer.vibrato({ depth: 40, halfCycleSteps: 3 });
-    yield composer.C2(6);
-    yield composer.G2(12);
+  function* ({ play }) {
+    const vibrato = { depth: 40, periodMs: 167, pull: 6 } as const;
+
+    yield play('C2', 167, { vibrato });
+    yield play('G2', 333, { vibrato });
   },
 ]);
 

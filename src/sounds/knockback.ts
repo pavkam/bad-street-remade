@@ -4,8 +4,7 @@ import { track } from '../audio/index.js';
 export const knockback = track([
   // Nothing to play.
   () => [],
-  function* (composer) {
-    composer.slide(3);
-    yield composer.C4(24);
+  function* ({ play }) {
+    yield play('C4', 667);
   },
 ]);

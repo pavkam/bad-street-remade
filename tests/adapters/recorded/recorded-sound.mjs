@@ -1,7 +1,14 @@
+import { writtenSound } from './score.mjs';
+import { tuned } from '../../../dist/audio/pitch.js';
 import { NO_OUTPUT } from '../../../dist/audio/index.js';
 import { synthesizer } from '../../../dist/audio/synthesizer.js';
 import { SoundPriority } from '../../../dist/units/sound-priority.js';
-import { grannyProjectile, knockdown, recovery } from '../../../dist/sounds/index.js';
+import {
+  grannyProjectile,
+  heldStrikeFinale,
+  knockdown,
+  recovery,
+} from '../../../dist/sounds/index.js';
 
 /**
  * The sound the recordings were made with. The game departs from it in four approved ways
@@ -44,23 +51,52 @@ function carryVoices(audio, left = voicesAfter(knockdown)) {
     get: () => channels,
     set(next) {
       for (const [index, channel] of next.entries()) {
-        const { pitch, note, octave, wave, sounds } = channels[index];
+        const {
+          pitch,
+          octave,
+          wave,
+          sounds,
+          scoredNote: note = channels[index].note,
+        } = channels[index];
+        let first;
         const keeps = KEPT_VIBRATO.get(audio.selected)?.includes(index);
         const kept = vibratos[index];
         const modulate = channel.modulate.bind(channel);
 
         Object.assign(channel, { pitch, note, octave, wave, sounds });
         channel.modulate = (beat) => {
-          const isUnset = beat.slide === undefined && beat.vibrato === undefined;
+          // The projectile selects its own instrument after its opening G4.
+          first ??= beat;
+          const isUnset = audio.selected === grannyProjectile ? beat === first : !beat.vibrato;
           const played = keeps && isUnset ? { ...beat, vibrato: kept } : beat;
 
-          // The recording also names the last note, including the one left by the preceding effect.
-          channel.sounds = beat.sounds;
+          // An interrupted slide left its written target for the following effect.
+          const written = writtenSound(beat);
+
+          channel.sounds = written;
+          channel.scoredNote =
+            typeof written === 'string' ? channel.note : tuned(written.pitch, written.octave, 0);
           // The rest of the held strike was a note struck, too low to be heard.
           channel.struck ||= beat.sounds === 'rest';
           // Where a swing begins is the game's own; the original always began halfway up.
           vibratos[index] = played.vibrato && { ...played.vibrato, begins: undefined };
-          modulate(played);
+          // The second slide of the throw switches to instrument 14 (phrase 22).
+          // Its starting pitch still includes the wave from the first slide.
+          const slide =
+            beat.slide ?? (audio.selected === heldStrikeFinale && index === 1 ? 17 : undefined);
+
+          if (beat.glide && slide !== undefined) {
+            // With a phase inherited from another effect the wave can touch the old
+            // target early. Apply the original instrument's limit in that case.
+            const destination = channel.note;
+
+            channel.note = channel.scoredNote;
+            channel.octave = written.octave ?? channel.octave;
+            modulate({ ...played, slide, glide: undefined });
+            channel.note = destination;
+          } else {
+            modulate(played);
+          }
         };
       }
 

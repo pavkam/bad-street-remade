@@ -1,6 +1,6 @@
 import { composer } from './composer.js';
 import type { Beat, Track, Voice } from './index.js';
-import { atOctave, NOTES, wrap } from './pitch.js';
+import { atOctave, PITCH_RANGE, tuned, wrap } from './pitch.js';
 import { type Wave, wave } from './wave.js';
 
 const VOICES = 2;
@@ -22,6 +22,7 @@ export interface Channel {
 
 /** Plays one voice of a sound, a step at a time. Without a voice the channel rests. */
 function channel(voice: Voice | undefined): Channel {
+  let distance = 0;
   let performance = voice && perform(voice(composer()));
   const state: Channel = {
     heard: { pitch: 0, struck: false },
@@ -59,8 +60,17 @@ function channel(voice: Voice | undefined): Channel {
     },
 
     /** Moves the pitch one step, as the beat has it. */
-    modulate({ slide, vibrato }: Beat): void {
-      if (slide !== undefined) {
+    modulate({ slide, vibrato, glide, steps }: Beat): void {
+      const elapsed = steps - state.stepsLeft;
+
+      if (glide && elapsed < glide.steps) {
+        // Round the accumulated distance, so even a fractional step lands exactly on the note.
+        // Apply just the difference to keep any vibrato already sounding.
+        const position = (step: number): number =>
+          Math.round(distance * Math.min(1, step / glide.steps));
+
+        state.pitch = wrap(state.pitch + position(elapsed + 1) - position(elapsed));
+      } else if (slide !== undefined) {
         slideTowardNote(atOctave(slide, state.octave));
       } else if (!vibrato) {
         state.pitch = state.note;
@@ -70,7 +80,7 @@ function channel(voice: Voice | undefined): Channel {
         return;
       }
 
-      if (slide !== undefined) {
+      if (glide || slide !== undefined) {
         state.wave.follow(state.pitch, vibrato);
       } else {
         state.wave.swingAround(state.note, vibrato);
@@ -100,17 +110,26 @@ function channel(voice: Voice | undefined): Channel {
     }
   }
 
-  function begin({ sounds, tied }: Beat): void {
+  function begin({ sounds, tied, glide, cents, settle, vibrato }: Beat): void {
+    // When the wave continues it already carries its own offset from the note.
+    const from = vibrato ? state.note : state.pitch;
+    const target = settle ?? sounds;
+
     if (sounds === 'rest') {
       state.note = 0;
       state.struck = false;
-    } else if (sounds !== 'hold') {
-      state.octave = sounds.octave;
-      state.note = atOctave(NOTES[sounds.pitch], state.octave);
-      state.struck = true;
+    } else if (typeof target !== 'string') {
+      state.octave = target.octave;
+      state.note = tuned(target.pitch, target.octave, cents);
+
+      if (sounds !== 'hold') {
+        state.struck = true;
+      }
     }
 
-    if (!state.tied) {
+    if (glide) {
+      distance = state.note - from + glide.wraps * PITCH_RANGE;
+    } else if (!state.tied) {
       state.pitch = state.note;
     }
 

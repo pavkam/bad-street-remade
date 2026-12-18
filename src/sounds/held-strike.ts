@@ -2,19 +2,16 @@ import { track } from '../audio/index.js';
 
 /** The player holds someone up. It plays until the hold is over, which ends it. */
 export const heldStrike = track([
-  function* (composer) {
-    composer.slide(115);
-
+  function* ({ play }) {
     for (;;) {
-      yield composer.G5(2);
+      yield play('G5', 56);
     }
   },
-  function* (composer) {
-    composer.slide(17);
-    yield composer.rest(1, { tied: true });
+  function* ({ glideTo, rest }) {
+    yield rest(28);
 
     for (;;) {
-      yield composer.G2(48, { tied: true });
+      yield glideTo('G2', 1333, { overMs: 655.2, legato: true });
     }
   },
 ]);

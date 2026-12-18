@@ -4,6 +4,8 @@
  * and tests can supply their own output.
  */
 
+import { stepsFor } from './time.js';
+
 /** The twelve notes of an octave. */
 export type Pitch =
   'C' | 'CSharp' | 'D' | 'DSharp' | 'E' | 'F' | 'FSharp' | 'G' | 'GSharp' | 'A' | 'ASharp' | 'B';
@@ -11,54 +13,58 @@ export type Pitch =
 /** From the lowest up. From 8 on a pitch is too high for the range and folds back into it, lower. */
 export type Octave = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
 
-/** A pitch that swings around the note. */
+/** Notes are written as D2, C#4, etc. */
+export type Note = `${Pitch | 'C#' | 'D#' | 'F#' | 'G#' | 'A#'}${Octave}`;
+
+/** One swing of the pitch. The wave keeps its phase between notes. */
 export interface Vibrato {
-  /** How far the pitch moves each step, in pitch units. */
+  /** Pitch units per step. */
   readonly depth: number;
-  /** Steps before it turns round. */
-  readonly halfCycleSteps: number;
-  /** Heard only in the middle and at the end of each half cycle, so the pitch jumps. */
+  /** Time for a full oscillation. */
+  readonly periodMs: number;
+  /** Only publish pitch changes at the middle and end of each half cycle. */
   readonly stepped?: boolean;
-  /** The half cycle the first swing of a voice begins with; without it the swing begins halfway up. */
   readonly begins?: 'rising' | 'falling';
+  /** How strongly the pitch returns to the note between swings, in octave-zero pitch units. */
+  readonly pull?: number;
 }
 
-/** What a voice does next, for so many steps. The composer makes it and the voice yields it. */
+export interface NoteOptions {
+  /** Fine tuning relative to the measured note. One semitone is 100 cents. */
+  readonly cents?: number;
+  readonly vibrato?: Vibrato;
+  /** Sound through the final step instead of releasing the note. */
+  readonly legato?: boolean;
+}
+
+export interface GlideOptions extends NoteOptions {
+  /** Arrive early and stay on the note for the remainder of the duration. */
+  readonly overMs?: number;
+  /** Signed crossings of the pitch range, for the high, folding sweeps. */
+  readonly wraps?: number;
+}
+
+/** One instruction in the synthesizer's 36-step clock. */
 export interface Beat {
-  /** A note to strike, a `rest`, or a `hold` of what went before. */
   readonly sounds: { readonly pitch: Pitch; readonly octave: number } | 'rest' | 'hold';
   readonly steps: number;
   readonly tied: boolean;
+  readonly cents: number;
+  readonly settle?: Exclude<Beat['sounds'], string>;
+  readonly glide?: { readonly steps: number; readonly wraps: number };
   readonly slide: number | undefined;
-  readonly vibrato: Vibrato | undefined;
+  readonly vibrato:
+    (Omit<Vibrato, 'periodMs' | 'pull'> & { readonly halfCycleSteps: number }) | undefined;
 }
 
-export interface BeatOptions {
-  /** It sounds through its last step, and the next note slides on from its pitch. */
-  readonly tied?: boolean;
-}
-
-type WriteBeat = (steps: number, options?: BeatOptions) => Beat;
-
-/** A method for every note: `composer.G4(48)` is G in octave 4 for 48 steps, `composer.CSharp5(8)` C sharp in octave 5. */
-type Notes = Readonly<Record<`${Pitch}${Octave}`, WriteBeat>>;
-
-/**
- * What a voice writes its notes with. A note takes time, so it is yielded; `slide`, `vibrato` and `plain`
- * take none: they say how the notes after them are played. A step is half a tick of the system. A note falls
- * silent on its last step, unless it is tied, or lasts one step only.
- */
-export interface Composer extends Notes {
-  /** Keeps what sounds going: a tied note, with its slide and vibrato, or the silence after one that has ended. */
-  readonly hold: WriteBeat;
-  /** Silence. Tied, the next note slides up from the bottom of the range. */
-  readonly rest: WriteBeat;
-  /** From here on the pitch slides to a note after a tied one, by so many pitch units a step, doubled each octave up. */
-  slide(speed: number): void;
-  /** From here on the pitch swings around the notes. */
-  vibrato(vibrato: Vibrato): void;
-  /** From here on the notes are played as they are written: no slide and no vibrato. */
-  plain(): void;
+/** Yield each instruction in sequence. Its options only apply to that instruction. */
+export interface Composer {
+  readonly play: (note: Note, milliseconds: number, options?: NoteOptions) => Beat;
+  /** Glide from the current pitch to the named endpoint during this instruction. */
+  readonly glideTo: (note: Note, milliseconds: number, options?: GlideOptions) => Beat;
+  /** Continue a note or silence. The optional target settles the pitch without a new attack. */
+  readonly hold: (milliseconds: number, options?: NoteOptions & { on?: Note }) => Beat;
+  readonly rest: (milliseconds: number) => Beat;
 }
 
 /** One part of a track: called each time the track starts. A voice that loops never returns. */
@@ -66,10 +72,10 @@ export type Voice = (composer: Composer) => Iterable<Beat>;
 
 /** What music says of itself besides its notes; an effect needs neither. */
 interface MusicOptions {
-  /** Steps of it that are over when it is first heard. */
-  readonly entersAfterSteps?: number;
-  /** Steps of silence before it is first heard, and after an effect. */
-  readonly pauseSteps?: number;
+  /** Start this far into the music. */
+  readonly entersAfterMs?: number;
+  /** Silence before the music starts or resumes. */
+  readonly pauseMs?: number;
 }
 
 /** A sound has this many voices at most. */
@@ -91,13 +97,17 @@ export interface Track {
 
 export function track(
   voices: Track['voices'],
-  { entersAfterSteps = 0, pauseSteps = 0 }: MusicOptions = {},
+  { entersAfterMs = 0, pauseMs = 0 }: MusicOptions = {},
 ): Track {
   if (voices.length < 1 || voices.length > MOST_VOICES) {
     throw new RangeError(`A sound has one voice or two, and this one has ${String(voices.length)}`);
   }
 
-  return { voices, entersAfterSteps, pauseSteps };
+  return {
+    voices,
+    entersAfterSteps: entersAfterMs === 0 ? 0 : stepsFor(entersAfterMs),
+    pauseSteps: pauseMs === 0 ? 0 : stepsFor(pauseMs),
+  };
 }
 
 /** A burst of noise: irregular pulses, stretched together to its length. */

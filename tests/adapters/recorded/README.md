@@ -3,7 +3,7 @@
 What is left of the adapters that read the game in the recordings' numbering. Each file starts with a comment
 saying what it maps:
 
-- `cue-numbers.mjs`, `cue-priorities.mjs`, `ladder-rungs.mjs`, `recorded-sound.mjs`, `legacy-names.mjs`: the
+- `cue-numbers.mjs`, `cue-priorities.mjs`, `ladder-rungs.mjs`, `recorded-sound.mjs`, `score.mjs`, `legacy-names.mjs`: the
   sound cues by their recorded numbers (worked on with the sound code).
 - `kind-numbers.mjs`, `hit-numbers.mjs`: kinds and hits by recorded number.
 

@@ -2,21 +2,20 @@ import { track } from '../audio/index.js';
 
 /** Someone recovers and appears again. */
 export const recovery = track([
-  function* (composer) {
-    yield composer.hold(1);
-    yield composer.hold(18);
-    composer.vibrato({ depth: 64, halfCycleSteps: 2, stepped: true });
-    yield composer.GSharp2(1, { tied: true });
-    yield composer.B3(72);
-    yield composer.hold(24);
+  function* ({ play, hold }) {
+    yield hold(28);
+    yield hold(500);
+    const vibrato = { depth: 64, periodMs: 111, stepped: true } as const;
+
+    yield play('G#2', 28, { vibrato, legato: true });
+    yield play('B3', 2000, { vibrato });
+    yield hold(667, { vibrato });
   },
-  function* (composer) {
-    composer.slide(6);
-    yield composer.C2(1, { tied: true });
-    yield composer.G4(18);
-    composer.slide(2);
-    yield composer.C2(1, { tied: true });
-    yield composer.B3(48, { tied: true });
-    yield composer.B3(48);
+  function* ({ play, glideTo }) {
+    yield play('C2', 28, { legato: true });
+    yield glideTo('F3', 500, { cents: -39 });
+    yield play('C2', 28, { legato: true });
+    yield glideTo('A2', 1333, { cents: 34, legato: true });
+    yield glideTo('D#3', 1333, { cents: 43 });
   },
 ]);

@@ -2,15 +2,21 @@ import { track } from '../audio/index.js';
 
 /** The player lifts someone. */
 export const liftStrike = track([
-  function* (composer) {
-    yield composer.hold(3);
-    yield composer.C0(24);
-    yield composer.hold(12);
+  function* ({ play, hold }) {
+    yield hold(83);
+    yield play('C0', 667);
+    yield hold(333);
   },
-  function* (composer) {
-    composer.slide(3);
-    composer.vibrato({ depth: 254, halfCycleSteps: 4, stepped: true, begins: 'rising' });
-    yield composer.F3(1, { tied: true });
-    yield composer.CSharp3(24);
+  function* ({ play, glideTo }) {
+    const vibrato = {
+      depth: 254,
+      periodMs: 222,
+      stepped: true,
+      begins: 'rising',
+      pull: 3,
+    } as const;
+
+    yield play('F3', 28, { vibrato, legato: true });
+    yield glideTo('C#3', 667, { cents: 12, vibrato });
   },
 ]);
