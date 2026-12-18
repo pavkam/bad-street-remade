@@ -277,5 +277,22 @@ export async function presentFrameScenarios() {
     result[name] = await capture(script);
   }
 
+  // The recorded demo held the menu for 159 steps after its first picture. The approved
+  // nine-second wait holds it for 162 (docs/evidence/compatibility.md). Check every hold
+  // before mapping the unchanged menu back to the recording's timeline.
+  const menuStart = result.title.presents;
+  const { hashes } = result.attractDemo;
+  const recordedHolds = 159;
+  const menuHolds = 9 * 18;
+  const firstHold = menuStart + 1;
+
+  assert.deepEqual(
+    hashes.slice(firstHold, firstHold + menuHolds),
+    Array(menuHolds).fill(hashes[menuStart]),
+    'the same menu picture stays visible for nine seconds',
+  );
+  hashes.splice(firstHold + recordedHolds, menuHolds - recordedHolds);
+  result.attractDemo.presents = hashes.length;
+
   return result;
 }
