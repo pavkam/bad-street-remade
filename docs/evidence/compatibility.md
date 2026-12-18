@@ -103,7 +103,7 @@ of what it touches stays pinned.
   the two screens moves. `tests/screen-layout.test.mjs` holds
   where every line stands.
 
-- **The street holds a list of units, not five slots** (ruled by Alex on 2026-12-18: "the slots were done
+- **The street tracks units directly** (ruled by Alex on 2026-12-18: "the slots were done
   in the DOS game because thats how you did things those days - static array. [...] a street should have
   spawned enemies tracked directly. no need for slots", and, shown that an exact imitation would keep the
   leftovers of the slots, "we should not retain old stuff just to keep compatibility, simplification is
@@ -125,12 +125,27 @@ of what it touches stays pinned.
     its record.
   - **The street is full at four others**, whoever they are (`GameParameters.street.mostOthers`), as
     before; the player's place is his own.
-    How it was measured, on the 45 tapes and the 284 journeys of `tools/gates/compare-journeys.mjs`:
-    against the build before (`231eafa2`), 18 tapes play differently and 14 of them no longer reached
-    what their keys were recorded for, so their key routes were found again
-    (`tools/baseline/find-route.mjs`; the entry below names them); the change of structure after the
-    change of play (lists instead of records) moves nothing: 0 of 29,663 frames, 0 of 251,335 presents.
-    No recording of the original backs the new order: the tapes are the game's own from here on.
+
+  Against `231eafa2`, the change of play affected 18 of 45 scenarios. Once those rules were in place,
+  switching the storage to a list left all 29,663 measured frames and all 251,335 journey presentations unchanged.
+  Comparing the finished game with `1dab1ba1` under the same inputs, 37,822 of 251,335 presentations
+  differed across 284 journeys. For example, on street 4 the opponent gauge clears when the fighter leaves.
+  These rules describe the remake. The original recordings predate them.
+
+- **Replay routes for the new order of play** (approved 2026-12-18). The replacement keys in
+  `84aafb1c` cover `victory`, endings 3, 4, 7 and 8, clears 4, 6, 8, 9 and 10, and the checkpoint
+  deaths `death-6-cp1`, `death-10-cp2`, `death-8-deep` and `death-9-deep`. The keys for
+  `opening-10`, `ending-1` and `death-1` still work. Their random requests moved, as did the death
+  frame on street 1. For all 17 tapes, `tools/baseline/find-route.mjs` takes each old random value
+  modulo the requested bound and derives any extra values from the request number. The playback
+  checks still require every draw at its recorded frame and bound. Every street has an input-only
+  clear. Street 9 still loses one life after earning both checkpoints, then enters street 8 with four lives.
+
+- **The motorcyclist leaves on timeout.** During the street 10 search, the checkpoint transition
+  could call time on a rider. The shared landing action requested a stance the rider lacks.
+  Giving him a stationary pose left both places occupied indefinitely. He now leaves when the
+  timeout action starts, freeing room for the next wave. The test in `tests/actors.test.mjs`
+  admits a second rider after that transition.
 
 ## Known differences, not yet decided by Alex
 

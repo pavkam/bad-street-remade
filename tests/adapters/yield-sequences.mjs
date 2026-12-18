@@ -417,6 +417,7 @@ const DETAILED_EXTRA = {
       })(),
   },
 };
+
 export const ALL_DETAILED = { ...SCENARIOS, ...DETAILED_EXTRA };
 
 /** Record all the same sequences that the detailed trace tests play. */
