@@ -11,10 +11,6 @@ import type {
   TextStyle,
 } from './index.js';
 
-const WHOLE: Area = { left: 0, top: 0, width: 100, height: 100 };
-const BLACK = 0x000000;
-const ALIGNMENT = { left: 0, centre: 0.5, right: 1 } as const;
-
 /** Draw layers back to front into one reusable picture whenever the game asks for a frame. */
 export function compositor(size: Size, layers: readonly Layer[]): Compositor {
   validateSize(size);
@@ -35,6 +31,10 @@ export function compositor(size: Size, layers: readonly Layer[]): Compositor {
     },
   };
 }
+
+const WHOLE: Area = { left: 0, top: 0, width: 100, height: 100 };
+const BLACK = 0x000000;
+const ALIGNMENT = { left: 0, centre: 0.5, right: 1 } as const;
 
 /** Round adjacent edges at the same coordinate so neighbouring frames meet exactly. */
 function pixelsOf({ width, height }: Size, frame: Area): Area {

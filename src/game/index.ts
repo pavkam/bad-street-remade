@@ -168,7 +168,7 @@ export interface Game {
   isStopped(): boolean;
   /** Silence audio and leave the loop when the current wait ends. */
   stop(): void;
-  /** Update the street and present the next frame, including a requested shake. */
+  /** Update the street and render the next frame, including a requested shake. */
   renderFrame(): Promise<void>;
   /** Present once, then hold for up to this many seconds or until a key. No stage updates. */
   showPicture(picture: Picture, seconds: number): Promise<void>;

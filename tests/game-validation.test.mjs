@@ -42,7 +42,7 @@ test('a supplied host must implement the loop before the game starts', async () 
   assert.throws(() => game({}, null), /Game host/);
   assert.throws(() => game({}, { ...environment, clock: {} }), /readTick/);
   assert.throws(() => game({}, { ...environment, speaker: null }), /Game speaker/);
-  assert.throws(() => game({}, { ...environment, present: null }), /present/);
+  assert.throws(() => game({}, { ...environment, render: null }), /render/);
   assert.throws(() => game({}, { ...environment, yieldInput: 0 }), /yieldInput/);
   assert.throws(() => game({}, { ...environment, onBoundary: true }), /onBoundary/);
   assert.throws(() => game().pollKey(), /without a host/);

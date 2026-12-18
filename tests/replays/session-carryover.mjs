@@ -40,7 +40,7 @@ export async function playCarryover() {
       async yieldInput() {
         assert.fail('unexpected input wait');
       },
-      present(picture) {
+      render(picture) {
         if (staged) {
           const { lives, alternateLives, ordinal, playerCount, stageNumber } =
             recordedSessionOf(game);

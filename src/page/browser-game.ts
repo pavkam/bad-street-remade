@@ -160,8 +160,8 @@ export class BrowserGame implements GameEnvironment {
     return this.waitMilliseconds(0);
   }
 
-  present(picture: Picture): void {
-    this.renderer.present(picture);
+  render(picture: Picture): void {
+    this.renderer.render(picture);
   }
 
   private readonly keyDown = (event: KeyboardEvent): void => {

@@ -93,7 +93,7 @@ export async function replayNameEntry(spec, random) {
       async yieldInput() {
         assert.fail('unexpected input wait');
       },
-      present(picture) {
+      render(picture) {
         if (frame >= FIRST_SEED_FRAME) {
           const { highScoreScreen } = game;
 

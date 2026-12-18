@@ -74,8 +74,8 @@ flowchart TD
   panels --> frame["render the frame (game/game.ts renderFrame)"]
   frame --> compose["update the street, then draw the layers (streets/stage-director.ts, rendering/compositor.ts)"]
   compose --> wait["game waits for the frame deadline and services sound"]
-  wait --> present["renderer: the picture's colors onto the Canvas (rendering/browser-renderer.ts)"]
-  present --> units["next frame: advance animations, choose actions (streets/playfield, units/action-cycle.ts)"]
+  wait --> render["renderer: the picture's colors onto the Canvas (rendering/browser-renderer.ts)"]
+  render --> units["next frame: advance animations, choose actions (streets/playfield, units/action-cycle.ts)"]
   units --> clock
 ```
 

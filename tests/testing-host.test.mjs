@@ -37,18 +37,18 @@ test('a renderer counts pictures, keeps copies when asked and refuses more than 
   const picture = { width: 1, height: 1, pixels: new Uint32Array([7]) };
   const keeping = new RecordingRenderer(2, true);
 
-  keeping.present(picture);
+  keeping.render(picture);
   picture.pixels[0] = 9;
-  keeping.present(picture);
+  keeping.render(picture);
   assert.deepEqual(
     keeping.pictures.map(({ pixels }) => pixels[0]),
     [7, 9],
   );
-  assert.throws(() => keeping.present(picture), RangeError);
+  assert.throws(() => keeping.render(picture), RangeError);
 
   const counting = new RecordingRenderer(5);
 
-  counting.present(picture);
+  counting.render(picture);
   assert.equal(counting.presented, 1);
   assert.deepEqual(counting.pictures, []);
 });

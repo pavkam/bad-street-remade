@@ -1,25 +1,5 @@
 import { type Picture, type Renderer, rgbaBytes, type Size } from './index.js';
 
-/** The picture is shown in this shape, whatever pixels it has. */
-const SHAPE = { width: 4, height: 3 } as const;
-
-/**
- * The size a picture is shown at in `room`, both in CSS pixels, on a display with `devicePixelRatio` device
- * pixels to one: the largest that keeps its shape, rounded to a device pixel.
- */
-export function fitViewport(room: Size, devicePixelRatio: number): Size {
-  const ratio = devicePixelRatio > 0 ? devicePixelRatio : 1;
-  const width = Math.max(
-    0,
-    Math.min(room.width * ratio, (room.height * ratio * SHAPE.width) / SHAPE.height),
-  );
-
-  return {
-    width: Math.round(width) / ratio,
-    height: Math.round((width * SHAPE.height) / SHAPE.width) / ratio,
-  };
-}
-
 /** Present on demand. A resize changes only the displayed size and never advances the game. */
 export function browserRenderer(canvas: HTMLCanvasElement, signal: AbortSignal): Renderer {
   const context = canvas.getContext('2d', { alpha: false });
@@ -33,7 +13,7 @@ export function browserRenderer(canvas: HTMLCanvasElement, signal: AbortSignal):
   let frame: ImageData | undefined;
 
   return {
-    present(picture: Picture): void {
+    render(picture: Picture): void {
       const { width, height, pixels } = picture;
 
       // Stills and composed pictures can have the same size but different buffers, or vice versa.
@@ -91,4 +71,24 @@ function watchViewport(canvas: HTMLCanvasElement, signal: AbortSignal): void {
   }
 
   fitCanvas();
+}
+
+/** The picture is shown in this shape, whatever pixels it has. */
+const SHAPE = { width: 4, height: 3 } as const;
+
+/**
+ * The size a picture is shown at in `room`, both in CSS pixels, on a display with `devicePixelRatio` device
+ * pixels to one: the largest that keeps its shape, rounded to a device pixel.
+ */
+function fitViewport(room: Size, devicePixelRatio: number): Size {
+  const ratio = devicePixelRatio > 0 ? devicePixelRatio : 1;
+  const width = Math.max(
+    0,
+    Math.min(room.width * ratio, (room.height * ratio * SHAPE.width) / SHAPE.height),
+  );
+
+  return {
+    width: Math.round(width) / ratio,
+    height: Math.round((width * SHAPE.height) / SHAPE.width) / ratio,
+  };
 }

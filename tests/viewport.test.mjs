@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fitViewport } from '../dist/rendering/browser-renderer.js';
+import { browserRenderer } from '../dist/rendering/browser-renderer.js';
 
 // The picture is shown 4:3, whatever pixels it has, at the largest scale that fits.
 const cases = [
@@ -12,7 +12,39 @@ const cases = [
 ];
 
 for (const [name, area, ratio, width, height] of cases) {
-  test(`viewport: ${name}`, () => {
-    assert.deepEqual(fitViewport(area, ratio), { width, height });
+  test(`viewport: ${name}`, (t) => {
+    const { style } = viewport(t, area, ratio);
+
+    assert.deepEqual(style, { width: `${width}px`, height: `${height}px` });
   });
+}
+
+test('a resize updates the canvas until the renderer is released', (t) => {
+  const { style, stage, window, controller } = viewport(t, { width: 800, height: 600 }, 1);
+
+  stage.clientWidth = 400;
+  window.dispatchEvent(new Event('resize'));
+  assert.deepEqual(style, { width: '400px', height: '300px' });
+  controller.abort();
+  stage.clientWidth = 800;
+  window.dispatchEvent(new Event('resize'));
+  assert.equal(style.width, '400px');
+});
+
+/** Give the real renderer a stage and observe the CSS size it assigns to the canvas. */
+function viewport(t, { width, height }, devicePixelRatio) {
+  const controller = new AbortController();
+  const window = Object.assign(new EventTarget(), { devicePixelRatio });
+  const stage = { clientWidth: width, clientHeight: height };
+  const style = {};
+  const canvas = { parentElement: stage, style, getContext: () => ({ putImageData() {} }) };
+
+  globalThis.window = window;
+  t.after(() => {
+    controller.abort();
+    delete globalThis.window;
+  });
+  browserRenderer(canvas, controller.signal);
+
+  return { style, stage, window, controller };
 }

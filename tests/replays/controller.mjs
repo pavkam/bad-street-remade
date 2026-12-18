@@ -120,10 +120,10 @@ export async function replayInput(
       async yieldInput() {
         assert.fail(`${location()}: unexpected input wait`);
       },
-      present(picture) {
+      render(picture) {
         assert.ok(++presented < 6000, `${location()}: presentation budget exhausted`);
         onPresent?.(picture, frame);
-        browser?.present(picture);
+        browser?.render(picture);
       },
       onBoundary(name, current) {
         onBoundary?.(name, current);

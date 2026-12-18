@@ -21,7 +21,7 @@ function pacedGame(startTick = 0) {
     speaker: { playTones() {}, playNoise() {}, silence() {} },
     async waitMilliseconds() {},
     async yieldInput() {},
-    present: () => shown.push(clock.tick),
+    render: () => shown.push(clock.tick),
   });
 
   return {
@@ -114,7 +114,7 @@ test('a clock crossing the frame deadline between the check and the wait costs n
   assert.deepEqual(shown, [1]);
 });
 
-test('a stopped game cannot present another picture or restart its loop', async () => {
+test('a stopped game cannot render another picture or restart its loop', async () => {
   const { game, shown, clock } = pacedGame();
 
   game.stop();

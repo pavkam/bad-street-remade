@@ -90,7 +90,7 @@ export function validateGame(options: GameOptions, host?: GameEnvironment): void
   validateObject(host.speaker, 'Game speaker');
   validateObject(host.clock, 'Game clock');
   validateMethods(host.clock, 'Clock', 'readTick', 'waitForNextTick');
-  validateMethods(host, 'Host', 'present', 'waitMilliseconds', 'yieldInput');
+  validateMethods(host, 'Host', 'render', 'waitMilliseconds', 'yieldInput');
 
   if (host.onBoundary !== undefined) {
     validateMethods(host, 'Host', 'onBoundary');

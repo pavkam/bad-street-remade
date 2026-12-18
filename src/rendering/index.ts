@@ -1,5 +1,5 @@
 /*
- * The game decides when to compose and present. Layers describe where to draw in their own
+ * The game decides when to compose and render. Layers describe where to draw in their own
  * coordinates. Only the compositor maps those coordinates to pixels.
  */
 
@@ -115,5 +115,5 @@ export interface Compositor {
 
 /** Show the current picture synchronously. The game may reuse its pixels as soon as this returns. */
 export interface Renderer {
-  present(picture: Picture): void;
+  render(picture: Picture): void;
 }

@@ -163,15 +163,15 @@ test('one browser owner loads artwork, reuses pixels and shows the picture and t
   const picture = { width: 320, height: 200, pixels: new Uint32Array(320 * 200).fill(black) };
 
   picture.pixels.set([black, white]);
-  h.browser.present(picture);
+  h.browser.render(picture);
   const first = h.frames[0];
 
   assert.deepEqual([...first.data.slice(0, 8)], [0, 0, 0, 255, 255, 255, 255, 255]);
   picture.pixels[0] = white;
-  h.browser.present(picture);
+  h.browser.render(picture);
   assert.equal(h.frames[1], first);
   assert.deepEqual([...first.data.slice(0, 4)], [255, 255, 255, 255]);
-  h.browser.present({ width: 640, height: 200, pixels: new Uint32Array(640 * 200) });
+  h.browser.render({ width: 640, height: 200, pixels: new Uint32Array(640 * 200) });
   assert.equal(h.elements.canvas.width, 640);
   assert.notEqual(h.frames[2], first);
 });
@@ -180,8 +180,8 @@ test('the canvas follows both dimensions and the source when pictures have the s
   const { browser, elements, frames } = harness(t);
   const pixels = new Uint32Array(6).fill(colorOf(0xff0000));
 
-  browser.present({ width: 3, height: 2, pixels });
-  browser.present({ width: 2, height: 3, pixels });
+  browser.render({ width: 3, height: 2, pixels });
+  browser.render({ width: 2, height: 3, pixels });
   assert.equal(elements.canvas.width, 2);
   assert.equal(elements.canvas.height, 3);
   assert.deepEqual(
@@ -195,7 +195,7 @@ test('the canvas follows both dimensions and the source when pictures have the s
 
   const other = new Uint32Array(6).fill(colorOf(0x00ff00));
 
-  browser.present({ width: 2, height: 3, pixels: other });
+  browser.render({ width: 2, height: 3, pixels: other });
   assert.equal(frames[2].data.buffer, other.buffer);
   assert.deepEqual([...frames[2].data.subarray(0, 4)], [0, 255, 0, 255]);
 });
@@ -584,10 +584,10 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
 
 test('a failed run reports the error and still releases the session for restart', async (t) => {
   const h = harness(t);
-  const failure = new Error('Failed to present a frame');
+  const failure = new Error('Failed to render a frame');
   const log = t.mock.method(console, 'error', () => {});
 
-  t.mock.method(h.browser, 'present', () => {
+  t.mock.method(h.browser, 'render', () => {
     throw failure;
   });
   await h.browser.initialize(embedded);

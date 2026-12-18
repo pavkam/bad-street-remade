@@ -9,7 +9,7 @@ const opening = { ...scenarios.find(({ id }) => id === 'opening-1'), frames: 32 
 const draws = JSON.parse(readFileSync(new URL('./replays/random.json', import.meta.url)))[
   'opening-1'
 ];
-const present = BrowserGame.prototype.present;
+const render = BrowserGame.prototype.render;
 
 /** The first interval of the opening as the replays observe it; `onFrame` sees each stage frame. */
 async function observeOpening(onFrame) {
@@ -48,7 +48,7 @@ for (const [change, different] of [
     let splash;
     let displayed = 0;
 
-    t.mock.method(BrowserGame.prototype, 'present', function (picture) {
+    t.mock.method(BrowserGame.prototype, 'render', function (picture) {
       let output = picture;
 
       displayed++;
@@ -61,7 +61,7 @@ for (const [change, different] of [
         }
 
         if (displayed === 2) {
-          present.call(this, splash);
+          render.call(this, splash);
         }
       }
 
@@ -72,7 +72,7 @@ for (const [change, different] of [
         output.pixels[change === 'even scanline' ? 0 : 320] ^= 3;
       }
 
-      present.call(this, output);
+      render.call(this, output);
     });
     const observation = await observeOpening((frame, { slots }) => {
       stageFrame = frame;

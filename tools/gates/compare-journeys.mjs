@@ -1170,6 +1170,32 @@ async function play(build, journey, keep) {
     }
   };
 
+  // A build from before 2026-12-16 presents the pixels alone.
+  function render(shown) {
+    const video = shownColors(shown.pixels ?? shown, build.palette);
+
+    if (context.presents.length === keep) {
+      picture = video;
+    }
+
+    context.presents.push(
+      createHash('sha1')
+        .update(String(video.length))
+        .update(compared(video))
+        .digest('base64')
+        .slice(0, 12),
+    );
+    labels.push(context.label);
+    context.quiet = 0;
+    context.stall = 0;
+
+    if (context.presents.length > PRESENT_BUDGET) {
+      throw new Error('the journey exceeded its presentation budget');
+    }
+
+    step();
+  }
+
   const game = build.newGame(build.artwork, {
     randomInteger: (limit) => Math.floor(random() * limit),
     clock: {
@@ -1189,31 +1215,9 @@ async function play(build, journey, keep) {
       tick++;
       step();
     },
-    // A build from before 2026-12-16 presents the pixels alone.
-    present(shown) {
-      const video = shownColors(shown.pixels ?? shown, build.palette);
-
-      if (context.presents.length === keep) {
-        picture = video;
-      }
-
-      context.presents.push(
-        createHash('sha1')
-          .update(String(video.length))
-          .update(compared(video))
-          .digest('base64')
-          .slice(0, 12),
-      );
-      labels.push(context.label);
-      context.quiet = 0;
-      context.stall = 0;
-
-      if (context.presents.length > PRESENT_BUDGET) {
-        throw new Error('the journey exceeded its presentation budget');
-      }
-
-      step();
-    },
+    render,
+    // Older builds called the same host callback present().
+    present: render,
     onBoundary(name, current) {
       context.game = current;
       context.seen[name] = (context.seen[name] ?? 0) + 1;
