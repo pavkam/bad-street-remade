@@ -125,12 +125,12 @@ of what it touches stays pinned.
     its record.
   - **The street is full at four others**, whoever they are (`GameParameters.street.mostOthers`), as
     before; the player's place is his own.
-  How it was measured, on the 45 tapes and the 284 journeys of `tools/gates/compare-journeys.mjs`:
-  against the build before (`231eafa2`), 18 tapes play differently and 14 of them no longer reached
-  what their keys were recorded for, so their key routes were found again
-  (`tools/baseline/find-route.mjs`; the entry below names them); the change of structure after the
-  change of play (lists instead of records) moves nothing: 0 of 29,663 frames, 0 of 251,335 presents.
-  No recording of the original backs the new order: the tapes are the game's own from here on.
+    How it was measured, on the 45 tapes and the 284 journeys of `tools/gates/compare-journeys.mjs`:
+    against the build before (`231eafa2`), 18 tapes play differently and 14 of them no longer reached
+    what their keys were recorded for, so their key routes were found again
+    (`tools/baseline/find-route.mjs`; the entry below names them); the change of structure after the
+    change of play (lists instead of records) moves nothing: 0 of 29,663 frames, 0 of 251,335 presents.
+    No recording of the original backs the new order: the tapes are the game's own from here on.
 
 ## Known differences, not yet decided by Alex
 
