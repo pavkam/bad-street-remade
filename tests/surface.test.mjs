@@ -178,16 +178,16 @@ test('past its end a street shows the scenery 230 columns earlier', () => {
   const { camera, scenery } = game;
 
   scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);
-  scenery.entry = {
-    firstColumn: 0,
-    panorama: image({
+  scenery.enter(
+    image({
       width: columns * COLUMN,
       height: 168,
       pixels: Uint32Array.from({ length: columns * COLUMN * 168 }, (_, at) =>
         colorAt(Math.floor((at % (columns * COLUMN)) / COLUMN)),
       ),
     }),
-  };
+    0,
+  );
   camera.worldColumn = columns + 1;
 
   const { pixels, width } = game.drawFrame();

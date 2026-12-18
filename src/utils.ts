@@ -15,6 +15,21 @@ export function validateObject(value: unknown, name: string): void {
   }
 }
 
+/** Require the named methods before using a caller-supplied service. */
+export function validateMethods<T extends object>(
+  value: T,
+  name: string,
+  ...methods: (keyof T)[]
+): void {
+  validateObject(value, name);
+
+  for (const method of methods) {
+    if (typeof value[method] !== 'function') {
+      throw new TypeError(`${name} must implement ${String(method)}()`);
+    }
+  }
+}
+
 /** Check an array supplied by a caller without losing the element type of a readonly array. */
 export function validateArray(value: unknown, name: string): void {
   if (!Array.isArray(value)) {

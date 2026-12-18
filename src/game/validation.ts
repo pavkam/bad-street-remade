@@ -5,16 +5,9 @@ import {
   type RandomInteger,
   validateArray,
   validateInteger,
+  validateMethods,
   validateObject,
 } from '../utils.js';
-
-function validateMethods<T extends object>(value: T, name: string, ...methods: (keyof T)[]): void {
-  for (const method of methods) {
-    if (typeof value[method] !== 'function') {
-      throw new TypeError(`${name} must implement ${String(method)}()`);
-    }
-  }
-}
 
 /** Check caller-supplied configuration before building components or drawing random numbers. */
 export function validateGame(options: GameOptions): void {
@@ -22,7 +15,6 @@ export function validateGame(options: GameOptions): void {
   const { streets, families, randomInteger, artwork, font, clock, renderer } = options;
 
   if (clock !== undefined) {
-    validateObject(clock, 'clock');
     validateMethods(clock, 'clock', 'readTick', 'waitForNextTick', 'waitMilliseconds');
 
     if (clock.readMilliseconds !== undefined) {
@@ -31,7 +23,6 @@ export function validateGame(options: GameOptions): void {
   }
 
   if (renderer !== undefined) {
-    validateObject(renderer, 'renderer');
     validateMethods(renderer, 'renderer', 'render');
   }
 
@@ -76,16 +67,13 @@ export function validateGame(options: GameOptions): void {
 
   if (artwork !== undefined) {
     validateObject(artwork, 'artwork');
-    validateObject(artwork.sprites, 'artwork.sprites');
     validateMethods(artwork.sprites, 'artwork.sprites', 'get');
 
     if (artwork.hud !== undefined) {
-      validateObject(artwork.hud, 'artwork.hud');
       validateMethods(artwork.hud, 'artwork.hud', 'get');
     }
 
     if (artwork.panoramas !== undefined) {
-      validateObject(artwork.panoramas, 'artwork.panoramas');
       validateMethods(artwork.panoramas, 'artwork.panoramas', 'get');
     }
   }

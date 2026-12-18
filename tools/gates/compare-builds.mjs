@@ -534,7 +534,9 @@ function gameWithStreet(game, stageRecords) {
 
   const { actionFrames } = game;
 
-  actionFrames.createServices ??= actionFrames.createEntityActionServices;
+  actionFrames.createServices ??=
+    actionFrames.createEntityActionServices ??
+    ((options) => ({ ...options, leaveRoom: game.playfield.spawner.leaveRoom }));
   actionFrames.advanceAnimations ??= actionFrames.advanceEntityActionFrames;
   streets.set(game, streetOf(game, stageRecords));
 

@@ -1,128 +1,140 @@
-import type { Area } from '../rendering/index.js';
-import { PAGE_WIDTH } from '../units/world.js';
+import type { Camera, StreetShake } from './index.js';
+import { ok, validateInteger } from '../utils.js';
+import { PAGE_WIDTH, WORLD_WIDTH } from '../units/world.js';
 import { StreetColumnUnits, StreetHeight } from '../geometry.js';
 
 /** How far a shake moves the street and the units down, in world units. */
 const SHAKE_UNITS = 4;
 
-/*
- * Where the camera follows the player. Each speed starts at one x and stops a little below it, so
- * the camera does not flicker between two speeds at the edge.
- */
-/** The camera starts to follow at walking speed when the player reaches this x. */
+// Separate start and stop thresholds prevent flicker near a boundary.
 const WALK_FOLLOW_STARTS_AT_X = 190;
-/** ...and stops when the player falls back below this one. */
 const WALK_FOLLOW_STOPS_BELOW_X = 188;
-/** It follows at running speed from this x. */
 const RUN_FOLLOW_STARTS_AT_X = 205;
-/** ...and drops back to walking below this one. */
 const RUN_FOLLOW_STOPS_BELOW_X = 203;
 
 /** The street is drawn one screen's width of columns ahead of the camera. */
 export const PREFILL_COLUMNS = 40;
 
-/**
- * How the camera follows the player: not at all, at a walk or at a run. Hysteresis of the player's
- * place decides it (`followPlayer`); it is not a distance. A walk and a run both advance a full
- * column every other update (`stepUnits`). The three are the numbers 0, 1, 2.
- */
 const Follow = { Still: 0, Walk: 1, Run: 2 } as const;
 
-type FollowSpeed = (typeof Follow)[keyof typeof Follow];
+/** Follow the player in whole columns, retaining the phase of a partial scroll. */
+export function camera(): Camera {
+  let follow: Camera['follow'] = Follow.Still;
+  const position: Camera = {
+    shaken: false,
+    worldColumn: 0,
+    stepUnits: 0,
+    phaseUnits: 0,
+    get follow() {
+      return follow;
+    },
+    get view() {
+      return {
+        left: (position.worldColumn - PREFILL_COLUMNS) * StreetColumnUnits,
+        top: position.shaken ? -SHAKE_UNITS : 0,
+        width: PREFILL_COLUMNS * StreetColumnUnits,
+        height: StreetHeight,
+      };
+    },
+    atRest() {
+      position.worldColumn = 0;
+      position.stepUnits = 0;
+      position.phaseUnits = StreetColumnUnits - 1;
+      follow = Follow.Still;
+    },
+    beginPrefill(entryColumn) {
+      validateInteger(entryColumn, 'entryColumn', 0, Number.MAX_SAFE_INTEGER - PREFILL_COLUMNS);
 
-/**
- * The camera on the street: where the street is scrolled to and how it moves along it (following the
- * player under the street's scroll gate), and the shake. World columns include the 40-column entry
- * prefill. Steps and phases are measured in world units. The follow and gate rules stay here, beside
- * the position they move: the street's script waits on `hasPassedColumn`.
- */
-export class Camera {
-  /** Whether the picture is shaken now. */
-  shaken = false;
-  worldColumn = 0;
-  /** How far the camera moves this update: nothing, or one whole street column. */
-  stepUnits = 0;
-  private phaseUnits = 0;
-  follow: FollowSpeed = Follow.Still;
+      position.worldColumn = entryColumn;
+      position.stepUnits = StreetColumnUnits;
 
-  /**
-   * The part of the street that is seen, in world units from its upper left corner. It moves by whole
-   * columns; the units move by the steps between them too.
-   */
-  get view(): Area {
-    return {
-      left: (this.worldColumn - PREFILL_COLUMNS) * StreetColumnUnits,
-      top: this.shaken ? -SHAKE_UNITS : 0,
-      width: PREFILL_COLUMNS * StreetColumnUnits,
-      height: StreetHeight,
-    };
-  }
+      return entryColumn + PREFILL_COLUMNS;
+    },
+    hasPassedColumn(landmark) {
+      validateInteger(landmark, 'landmark');
 
-  resetViewport(phaseUnits = StreetColumnUnits - 1): void {
-    this.worldColumn = 0;
-    this.stepUnits = 0;
-    this.phaseUnits = phaseUnits;
-  }
+      return position.worldColumn > landmark;
+    },
+    followPlayer(playerX) {
+      validateInteger(playerX, 'playerX', 0, WORLD_WIDTH - 1);
 
-  /** The camera at rest at the street's start: no step, no follow request, the viewport reset. */
-  atRest(): void {
-    this.resetViewport();
-    this.follow = Follow.Still;
-  }
-
-  beginPrefill(entryColumn: number): number {
-    this.worldColumn = entryColumn;
-    this.stepUnits = StreetColumnUnits;
-
-    return entryColumn + PREFILL_COLUMNS;
-  }
-
-  /**
-   * Waits and wave repeats compare strictly against the low column, including on a saved entry. The
-   * column is a plain number that never wraps, so a street can be as long as it likes (the longest
-   * ends at 236).
-   */
-  hasPassedColumn(landmark: number): boolean {
-    return this.worldColumn > landmark;
-  }
-
-  followPlayer(playerX: number): void {
-    // A player on the second page of the world is always followed at running speed.
-    if (playerX >= PAGE_WIDTH) {
-      this.follow = Follow.Run;
-    } else if (this.follow === Follow.Still) {
-      this.follow = playerX >= WALK_FOLLOW_STARTS_AT_X ? Follow.Walk : Follow.Still;
-    } else if (this.follow === Follow.Walk) {
-      if (playerX >= RUN_FOLLOW_STARTS_AT_X) {
-        this.follow = Follow.Run;
-      } else if (playerX < WALK_FOLLOW_STOPS_BELOW_X) {
-        this.follow = Follow.Still;
+      // A player on the second page of the world is always followed at running speed.
+      if (playerX >= PAGE_WIDTH) {
+        follow = Follow.Run;
+      } else if (follow === Follow.Still) {
+        follow = playerX >= WALK_FOLLOW_STARTS_AT_X ? Follow.Walk : Follow.Still;
+      } else if (follow === Follow.Walk) {
+        if (playerX >= RUN_FOLLOW_STARTS_AT_X) {
+          follow = Follow.Run;
+        } else if (playerX < WALK_FOLLOW_STOPS_BELOW_X) {
+          follow = Follow.Still;
+        }
+      } else if (playerX < RUN_FOLLOW_STOPS_BELOW_X) {
+        follow = Follow.Walk;
       }
-    } else if (playerX < RUN_FOLLOW_STOPS_BELOW_X) {
-      this.follow = Follow.Walk;
-    }
 
-    // A camera that follows alternates a full column and rest, whether it walks or runs (the game's
-    // step is always nothing or one column).
-    this.stepUnits = this.follow !== Follow.Still && this.stepUnits === 0 ? StreetColumnUnits : 0;
-  }
+      // A camera that follows alternates a full column and rest, whether it walks or runs (the game's
+      // step is always nothing or one column).
+      position.stepUnits =
+        follow !== Follow.Still && position.stepUnits === 0 ? StreetColumnUnits : 0;
+    },
+    advance() {
+      const distance = position.stepUnits;
 
-  advance(): number {
-    const distance = this.stepUnits;
+      ok(
+        Number.isInteger(distance) && distance >= 0 && distance <= StreetColumnUnits,
+        'Invalid camera step',
+      );
+      position.phaseUnits -= distance;
 
-    if (distance === 0) {
+      if (position.phaseUnits < 0) {
+        position.phaseUnits += StreetColumnUnits;
+        position.worldColumn++;
+      }
+
       return distance;
-    }
+    },
+  };
 
-    const nextPhase = this.phaseUnits - distance;
-    const crossedColumn = nextPhase < 0;
+  return position;
+}
 
-    this.phaseUnits = crossedColumn ? nextPhase + StreetColumnUnits : nextPhase;
+/** Collect impacts for one picture. A skid releases the edge hold before another impact. */
+export function streetShake(): StreetShake {
+  let requested = false;
+  let held = false;
 
-    if (crossedColumn) {
-      this.worldColumn++;
-    }
+  return {
+    get shakeRequested() {
+      return requested;
+    },
+    get streetEdgeHeld() {
+      return held;
+    },
+    requestShake() {
+      requested = true;
+    },
+    requestShakeAtStreetEdge() {
+      if (!held) {
+        requested = true;
+        held = true;
+      }
+    },
+    holdStreetEdge() {
+      held = true;
+    },
+    releaseStreetEdge() {
+      held = false;
+    },
+    takeShake() {
+      const shake = requested;
 
-    return distance;
-  }
+      requested = false;
+
+      return shake;
+    },
+    clear() {
+      requested = false;
+    },
+  };
 }

@@ -15,11 +15,12 @@ function fixture(behavior = SpawnBehavior.Default, preset = 'speech-bubble') {
 
   unit.state.motion.framesLeft = MotionFrames.Continuous;
   const releases = [];
-  const services = game.playfield.createServices({
+  const services = {
+    leaveRoom: game.playfield.spawner.leaveRoom,
     redrawLives() {
       assert.fail('Effect changed lives');
     },
-  });
+  };
   const release = services.leaveRoom;
 
   services.leaveRoom = (state) => {
