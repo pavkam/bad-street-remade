@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hud as panel } from '../dist/hud/index.js';
+import { hudPictureNames } from '../dist/hud/pictures.js';
 import { numberText } from '../dist/hud/layout.js';
 import { drawnBy } from './adapters/recording-surface.mjs';
+
+const pictures = new Map(hudPictureNames.map((name) => [name, { name }]));
 
 // Every place of the status panel, in percents of the screen: where each word, figure and bar is drawn.
 const PLACES = {
@@ -32,12 +35,6 @@ const PLACES = {
 };
 
 test('the panel draws its words, figures and bars at their places', () => {
-  const pictures = new Map(
-    ['stamina-filled', 'stamina-depleted', 'stamina-end', 'life', 'lives-end'].map((name) => [
-      name,
-      { name },
-    ]),
-  );
   const hud = panel({ font: () => assert.fail('Unexpected rasterization'), pictures });
   const places = {};
 
@@ -130,11 +127,8 @@ test('the stage counter wraps at 100 and keeps leading places blank', () => {
 });
 
 test('both stamina bars clamp health and distinguish an empty bar from a hidden one', () => {
-  const pictures = new Map(
-    ['stamina-filled', 'stamina-depleted', 'stamina-end'].map((name) => [name, { name }]),
-  );
   const hud = panel({ font: () => {}, pictures });
-  const bars = () => drawnBy(hud).filter(({ kind }) => kind === 'picture');
+  const bars = () => drawnBy(hud).filter(({ picture }) => picture?.name.startsWith('stamina-'));
 
   hud.reset();
   assert.equal(bars().length, 0);
@@ -164,7 +158,7 @@ test('both stamina bars clamp health and distinguish an empty bar from a hidden 
 });
 
 test('a held clock keeps its flash state and digits until the street is ready', () => {
-  const hud = panel({ font: () => {}, pictures: new Map() });
+  const hud = panel({ font: () => {}, pictures });
 
   hud.reset();
   hud.clock.show(9);
@@ -176,7 +170,15 @@ test('a held clock keeps its flash state and digits until the street is ready', 
   const frame = drawnBy(hud);
 
   assert.deepEqual(drawnBy(hud), frame);
-  assert.equal(frame.filter(({ kind }) => kind === 'fill').length, 1);
+  assert.deepEqual(frame[0], {
+    kind: 'picture',
+    picture: pictures.get('background'),
+    left: 0,
+    top: 0,
+    width: 100,
+    height: 16,
+  });
+  assert.ok(frame.every(({ kind }) => kind !== 'fill'));
   assert.ok(frame.every(({ background }) => background === undefined));
   assert.deepEqual(
     frame.filter(({ kind }) => kind === 'text').map(({ text }) => text),

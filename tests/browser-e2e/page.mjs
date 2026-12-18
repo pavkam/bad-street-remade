@@ -56,14 +56,13 @@ export function shownFrames(page) {
   return page.evaluate(() => globalThis.shownFrames);
 }
 
-// The shipped page scales its 320×200 Canvas to 960×720. Sample the center of
-// every game pixel from Chromium's composited screenshot, including the HUD.
-export async function screenshotPixels(canvas, path) {
+// Sample the center of every game pixel from Chromium's composited screenshot, including the HUD.
+export async function screenshotPixels(canvas, path, size = [960, 720]) {
   const width = 320;
   const height = 200;
   const image = PNG.sync.read(await canvas.screenshot({ path }));
 
-  expect([image.width, image.height]).toEqual([960, 720]);
+  expect([image.width, image.height]).toEqual(size);
   const pixels = Buffer.alloc(width * height * 4);
 
   for (let y = 0; y < height; y++) {

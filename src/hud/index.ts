@@ -3,13 +3,13 @@ import type { Font, Layer, Picture, Surface } from '../rendering/index.js';
 import { ok, validateInteger, validateObject } from '../utils.js';
 import { clock, type HudClock } from './clock.js';
 import {
+  COLUMN_WIDTH,
   GAUGES,
   LINE_HEIGHT,
   LINES,
   numberText,
   PANEL,
   PANELS,
-  PIECE_WIDTH,
   type Place,
   STAGE_NUMBER_PLACES,
 } from './layout.js';
@@ -124,7 +124,7 @@ export function hud(look: Look): Hud {
     },
     showLives(player, lives) {
       if (lives !== undefined) {
-        validateInteger(lives, 'Lives', 0, PANELS.first.livesEnd.x / PIECE_WIDTH);
+        validateInteger(lives, 'Lives', 0, PANELS.first.livesEnd.x / COLUMN_WIDTH);
       }
 
       if (player !== undefined) {
@@ -167,23 +167,27 @@ export function hud(look: Look): Hud {
   return display;
 }
 
-/** Clear once, then draw the two panels and the shared middle column. */
+/** Draw the background, then the two panels and the shared middle column. */
 function draw(surface: Surface, { font, pictures }: Look, display: Hud): void {
-  const { ground, text, highlight } = SCREEN_COLOURS;
+  const { text, highlight } = SCREEN_COLOURS;
   const height = LINE_HEIGHT;
 
   function label(value: string, place: Place & { align?: 'right' }, colour: number): void {
-    surface.text(value, { ...place, font, height, colour });
+    surface.text(value, { ...place, font, width: value.length * COLUMN_WIDTH, height, colour });
   }
 
-  function piece(name: HudPictureName, left: number, top: number): void {
+  function pictureOf(name: HudPictureName): Picture {
     const picture = pictures.get(name);
 
     if (!picture) {
       throw new RangeError(`The panel has no picture ${name}`);
     }
 
-    surface.picture(picture, { left, top, height });
+    return picture;
+  }
+
+  function piece(name: HudPictureName, left: number, top: number): void {
+    surface.picture(pictureOf(name), { left, top, width: COLUMN_WIDTH, height });
   }
 
   function drawPlayer(side: Side): void {
@@ -210,10 +214,10 @@ function draw(surface: Surface, { font, pictures }: Look, display: Hud): void {
     if (lives !== undefined && lives > 0) {
       const { x, top } = place.livesEnd;
 
-      ok(Number.isInteger(lives) && lives * PIECE_WIDTH <= x);
+      ok(Number.isInteger(lives) && lives * COLUMN_WIDTH <= x);
 
       for (let life = lives; life > 0; life--) {
-        piece('life', x - life * PIECE_WIDTH, top);
+        piece('life', x - life * COLUMN_WIDTH, top);
       }
 
       piece('lives-end', x, top);
@@ -230,15 +234,15 @@ function draw(surface: Surface, { font, pictures }: Look, display: Hud): void {
     for (let i = 0; i < STAMINA_SEGMENTS; i++) {
       piece(
         i < segments ? 'stamina-filled' : 'stamina-depleted',
-        GAUGES.left + i * PIECE_WIDTH,
+        GAUGES.left + i * COLUMN_WIDTH,
         top,
       );
     }
 
-    piece('stamina-end', GAUGES.left + STAMINA_SEGMENTS * PIECE_WIDTH, top);
+    piece('stamina-end', GAUGES.left + STAMINA_SEGMENTS * COLUMN_WIDTH, top);
   }
 
-  surface.fill(ground, PANEL);
+  surface.picture(pictureOf('background'), PANEL);
   drawPlayer('first');
   drawPlayer('second');
 

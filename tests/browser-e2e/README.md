@@ -18,7 +18,7 @@ A test plays the page: Playwright seeds `Math.random` before the page loads, pau
 
 What the game itself does is checked in Node ([replays](../replays)). No test here reads [baseline.json](baseline.json): it holds what the first browser build showed.
 
-[hud.spec.mjs](hud.spec.mjs) compares the menu, two-player stage card, scrolling entry and first street. It checks the player panels, clock and enemy bar on Chromium screenshots and compares each complete frame with Node. The four PNGs go into the test’s folder under `test-results/browser/` for inspection. [The HUD pixel tests](../hud-visual.test.mjs) use stand-in artwork to check every stamina level, blinking digits and the boundary with the street.
+[hud.spec.mjs](hud.spec.mjs) compares the menu, two-player stage card, scrolling entry and first street. It checks the player panels, clock and enemy bar on Chromium screenshots and compares each complete frame with Node. It also samples the HUD again after resizing the canvas from 960 × 720 to 640 × 480. The PNGs go into the test’s folder under `test-results/browser/` for inspection. [The HUD pixel tests](../hud-visual.test.mjs) use stand-in artwork to check every stamina level, blinking digits and the boundary with the street.
 
 ## Web Audio
 

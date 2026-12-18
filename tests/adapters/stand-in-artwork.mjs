@@ -148,6 +148,15 @@ function standInFont(text) {
   return { width, height: 8, pixels };
 }
 
+const hud = standIns('hud', shippedArtwork.hud);
+
+// The recorded frames used a solid blue panel. Keep that test backdrop independent of repaints.
+hud.set('background', {
+  width: 1,
+  height: 1,
+  pixels: Uint32Array.of(colourOf(SCREEN_COLOURS.ground)),
+});
+
 const artwork = {
   splash: standIn('splash', shippedArtwork.splash),
   title: standIn('title', shippedArtwork.title),
@@ -162,7 +171,7 @@ const artwork = {
       ),
     ]),
   ),
-  hud: standIns('hud', shippedArtwork.hud),
+  hud,
   panoramas: panoramaStandIns(),
 };
 

@@ -88,6 +88,17 @@ test('the undamaged copy builds, and builds the artwork the game ships', async (
   assert.equal(built.sprites.size, artwork.sprites.size);
 });
 
+test('the HUD background must cover the previous frame', () =>
+  refuses(
+    'hud/background.png',
+    (bytes) => {
+      const picture = decodeIndexedPng(bytes, 'hud/background.png');
+
+      return encodeIndexedPng({ ...picture, transparent: picture.pixels[0] });
+    },
+    /background must be opaque/,
+  ));
+
 test('a truncated picture file is refused with its name', () =>
   refuses(FIRST_SPRITE, (bytes) => bytes.subarray(0, 10), /Damaged PNG|Not a PNG/));
 

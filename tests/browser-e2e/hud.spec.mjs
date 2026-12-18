@@ -1,20 +1,31 @@
 import { expect, test } from 'playwright/test';
+import artwork from '../../dist/page/compiled-artwork.js';
 import { frameOf } from './node-game.mjs';
 import { PlayedPage, screenshotPixels } from './page.mjs';
 
 test.use({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 1 });
 
-// Compare regions of the same playthrough so repainting the artwork needs no new screenshots.
+// Compare the ink in two places even if the background underneath them differs.
 function strip(pixels, x, y, width) {
-  const rows = [];
+  const background = artwork.hud.get('background');
+  const screen = new Uint32Array(pixels.buffer, pixels.byteOffset, pixels.byteLength / 4);
+  const ink = new Uint32Array(width * 8);
 
   for (let row = 0; row < 8; row++) {
-    const start = ((y + row) * 320 + x) * 4;
+    const source = Math.floor(((y + row) * background.height) / 32) * background.width;
 
-    rows.push(pixels.subarray(start, start + width * 4));
+    for (let column = 0; column < width; column++) {
+      const colour = screen[(y + row) * 320 + x + column];
+      const behind =
+        background.pixels[source + Math.floor(((x + column) * background.width) / 320)];
+
+      if (colour !== behind) {
+        ink[row * width + column] = colour;
+      }
+    }
   }
 
-  return Buffer.concat(rows);
+  return ink;
 }
 
 test('the second player replaces the leader and the clock waits for street entry', async ({
@@ -35,13 +46,13 @@ test('the second player replaces the leader and the clock waits for street entry
 
   await page.clock.runFor(6500);
   const menu = await see('menu');
-  const blankHeader = strip(menu, 256, 24, 56);
+  const blankHeader = new Uint32Array(56 * 8);
   const lives = strip(menu, 16, 16, 48);
   const zero = strip(menu, 8, 8, 48);
 
   expect(strip(menu, 256, 0, 56), 'leader initials').not.toEqual(blankHeader);
-  expect(lives, 'first player lives').not.toEqual(strip(menu, 16, 24, 48));
-  expect(zero, 'first player score').not.toEqual(strip(menu, 8, 24, 48));
+  expect(lives, 'first player lives').not.toEqual(new Uint32Array(48 * 8));
+  expect(zero, 'first player score').not.toEqual(new Uint32Array(48 * 8));
 
   await played.press('Digit2');
   await page.clock.runFor(300);
@@ -74,6 +85,15 @@ test('the second player replaces the leader and the clock waits for street entry
   expect(strip(street, 96, 16, 48), 'enemy label').not.toEqual(strip(card, 96, 16, 48));
   expect(strip(street, 152, 16, 88), 'enemy stamina').not.toEqual(strip(card, 152, 16, 88));
   expect(strip(street, 248, 16, 48), 'second player lives after entry').toEqual(lives);
+  // The clock is paused. Resizing should leave every sampled HUD pixel unchanged.
+  await page.addStyleTag({ content: 'main { width: 640px; height: 480px; }' });
+  await expect.poll(async () => (await played.canvas.boundingBox()).height).toBe(480);
+  const resized = await screenshotPixels(played.canvas, info.outputPath('resized.png'), [640, 480]);
+
+  expect(
+    resized.subarray(0, panelBytes).equals(street.subarray(0, panelBytes)),
+    'resized HUD',
+  ).toBe(true);
   await played.expectSameInNode();
   expect(await page.pageErrors()).toEqual([]);
 });

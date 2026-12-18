@@ -1,6 +1,6 @@
 /** Screen colours in 0xRRGGBB and the transparent pixel used in pictures. */
 export const SCREEN_COLOURS = {
-  /** Blue, behind the status panel, the text and every screen without a street. */
+  /** Blue behind text and screens without a street. */
   ground: 0x0000aa,
   /** Yellow, the words on the panel and the screens. */
   text: 0xffff55,

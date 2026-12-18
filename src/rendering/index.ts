@@ -52,8 +52,10 @@ export interface TextStyle {
   /** The place the text begins at, is centred on or ends at, as `align` says. */
   readonly x: number;
   readonly top: number;
-  /** How tall its characters are; they keep their shape. */
+  /** How tall the line is. */
   readonly height: number;
+  /** Width of the whole line in surface units. By default the text keeps its aspect ratio. */
+  readonly width?: number;
   /** `left` unless it says otherwise. */
   readonly align?: 'left' | 'centre' | 'right';
   /** The colour (0xRRGGBB) of the characters. */
