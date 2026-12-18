@@ -1,50 +1,5 @@
-import { recordedFrame } from '../adapters/recorded/recorded-poses.mjs';
-import { byteOfCompletion } from '../adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
-import { recordedHeightFrame } from '../adapters/recorded/recorded-height.mjs';
-import { scoreOf } from '../adapters/session-probe.mjs';
 import { BrowserGame } from '../../dist/page/browser-game.js';
-import { UnitKind } from '../../dist/units/kinds.js';
-
-const actorNames = new Map(Object.entries(UnitKind).map(([name, id]) => [id, name]));
-
-export function gameObservation({ session, slots, camera }) {
-  const { active } = session;
-  const scorePoints = Number(scoreOf(active).toString(16));
-
-  return {
-    level: active.streetId,
-    checkpoint: active.checkpoint,
-    lives: active.lives,
-    clearFramesRemaining: byteOfCompletion(active) < 128 ? byteOfCompletion(active) : null,
-    activePlayer: session.activePlayerOrdinal,
-    scorePoints,
-    timeSeconds: session.secondsRemaining,
-    worldColumn: camera.worldColumn,
-    actors: slots.items.flatMap((actor, slot) => {
-      if (actor.role === undefined) {
-        return [];
-      }
-
-      const kind = actorNames.get(actor.role);
-
-      assert.ok(kind, `unknown live actor role ${actor.role}`);
-
-      return [
-        {
-          slot,
-          kind,
-          health: actor.health,
-          sceneX: actor.x,
-          sceneY: actor.y,
-          facing: actor.facing === 0 ? 'right' : 'left',
-          heightOffset: recordedHeightFrame(actor),
-          spriteFrame: actor.shownPose === undefined ? null : recordedFrame(actor.shownPose),
-        },
-      ];
-    }),
-  };
-}
 
 // Use the shipped presenter. Node supplies the DOM endpoints and receives the
 // same ImageData as Canvas2D; it never interprets the video layout or palette.

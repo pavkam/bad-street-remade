@@ -4,19 +4,13 @@ import { Game } from '../../dist/game/game.js';
 import { StopRun } from '../../dist/testing/stop-run.js';
 import { testHost } from '../../dist/testing/test-host.js';
 import { loadRuntimeArtwork } from './artwork.mjs';
-import { withRecordedMenu } from './recorded/recorded-menu.mjs';
 
 const artwork = loadRuntimeArtwork();
 
 // Exercise the full controller with a bounded clock and short, explicit scenario setup.
-// `recordedMenu` plays it on the menu of the recordings (START on 4).
-export async function runSession(onBoundary, { recordedMenu = false, ...environment } = {}) {
+export async function runSession(onBoundary, environment = {}) {
   const host = testHost({ ...environment, randomInteger: () => 0, onBoundary });
   const game = new Game({ artwork }, host.environment);
-
-  if (recordedMenu) {
-    withRecordedMenu(game);
-  }
 
   try {
     await game.run();

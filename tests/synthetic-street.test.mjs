@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Street, streetById } from '../dist/streets/street.js';
-import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
+import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { Game } from '../dist/game/game.js';
 import { granny } from '../dist/units/enemies/granny.js';
 import { mafioso } from '../dist/units/enemies/mafioso.js';
@@ -47,14 +47,14 @@ const syntheticStreet = new Street({
 });
 
 const streets = [
-  ...ORIGINAL_TEN.map((original) =>
+  ...TEN_STREETS.map((original) =>
     original === tenthStreet ? new Street({ ...tenthStreet, nextId: 11 }) : original,
   ),
   syntheticStreet,
 ];
 
 test('a street added to the list is found by its id and the original list is unchanged', () => {
-  assert.equal(ORIGINAL_TEN.length, 10);
+  assert.equal(TEN_STREETS.length, 10);
   assert.equal(streets.length, 11);
   assert.equal(streetById(streets, 11), syntheticStreet);
   assert.equal(streetById(streets, 10).nextId, 11);

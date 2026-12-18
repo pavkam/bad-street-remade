@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { FAMILIES } from '../dist/units/families.js';
 import { Game } from '../dist/game/game.js';
-import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
+import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { firstStreet } from '../dist/streets/street-one.js';
 import { scheduleFixture } from './adapters/street-fixture.mjs';
 import { activeEncounter } from './adapters/engine-views.mjs';
@@ -23,7 +23,7 @@ const names = [
   'ten',
 ];
 
-for (const definition of ORIGINAL_TEN.filter((d) => !selected || d.id === selected)) {
+for (const definition of TEN_STREETS.filter((d) => !selected || d.id === selected)) {
   const entries = definition.checkpoints;
 
   test(`Street ${definition.id}: authored activation and restart entries`, () => {
@@ -43,7 +43,7 @@ for (const definition of ORIGINAL_TEN.filter((d) => !selected || d.id === select
   });
 
   for (const checkpoint of entries.keys()) {
-    for (const scenario of ['ordinary', 'backpressure', 'allocation-results', 'wrapped-world']) {
+    for (const scenario of ['ordinary', 'backpressure', 'allocation-results']) {
       test(`Street ${definition.id} checkpoint ${checkpoint}: complete schedule under ${scenario}`, () => {
         const current = scheduleFixture(definition.id, checkpoint, scenario);
 

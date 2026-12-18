@@ -1,7 +1,5 @@
-import { START_MESSAGE_FRAMES } from '../../dist/streets/stage-play.js';
 import { startedCue } from '../adapters/audio-cue.mjs';
 import { selectorOfCue } from '../adapters/recorded/cue-numbers.mjs';
-import { FROZEN_STAGE_CARD_FRAMES } from '../adapters/recorded/frozen-stage-card.mjs';
 
 // The sound of a tape frame by frame, as both sides keep it: per stage frame the cue selected, the cue
 // the sequencer has started (the original's data cells 0x7631 and 0x7632; the game's Synthesizer.selected
@@ -42,21 +40,16 @@ export function soundRuns() {
  */
 export function soundWatcher() {
   const cues = soundRuns();
-  // The replays hold the frozen controller's longer "STAGE n" card (withFrozenStageCard), which the
-  // original does not: its passes are not the original's, so they are taken out of the count.
-  const frozenCardPasses = FROZEN_STAGE_CARD_FRAMES - START_MESSAGE_FRAMES;
   let passes = 0;
-  let cardPending = false;
 
   return {
     inspectFrame(frame, components) {
       cues.row(
         selectorOfCue(components.audio.playing),
         selectorOfCue(startedCue(components.audio)),
-        cardPending ? passes - frozenCardPasses : passes,
+        passes,
       );
       passes = 0;
-      cardPending = false;
     },
     onBoundary(name) {
       // A pass of the main loop is one render of the entity scene (and its pace); a shake's
@@ -65,7 +58,6 @@ export function soundWatcher() {
         passes++;
       } else if (name === 'stage.setup') {
         passes = 0;
-        cardPending = true;
       }
     },
     encoded: () => encodeRuns(cues.runs),

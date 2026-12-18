@@ -11,9 +11,8 @@ export const menuCases = [
     schedule: [
       { render: 4, key: '1', hold: 2 },
       { render: 8, key: '2', hold: 2 },
-      { render: 12, key: '3', hold: 2 },
       { render: 16, key: '1', hold: 2 },
-      { render: 20, key: '4', hold: 2 },
+      { render: 20, key: '3', hold: 2 },
     ],
   },
   {
@@ -40,5 +39,5 @@ export const menuCases = [
   { id: 'demo-fire', end: 560, schedule: [{ render: 200, key: 'Enter', hold: 4 }] },
   { id: 'table-key', end: 560, schedule: [{ render: 400, key: 'A', hold: 2 }] },
   { id: 'table-fire', end: 560, schedule: [{ render: 400, key: 'Enter', hold: 4 }] },
-  { id: 'start-in-demo', end: 560, schedule: [{ render: 200, key: '4', hold: 2 }] },
+  { id: 'start-in-demo', end: 560, schedule: [{ render: 200, key: '3', hold: 2 }] },
 ];
