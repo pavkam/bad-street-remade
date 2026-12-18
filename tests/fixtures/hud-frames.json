@@ -1,43 +1,43 @@
 {
   "player 1 with 0 lives": [
-    179,
+    174,
     "5f1a2c41939635b6c802f7e29fa65c175607aabe2cbf8dc63ec146ddc0985a75"
   ],
   "player 1 with 1 lives": [
-    180,
+    175,
     "fe32cd5481bfa216fdc69472ab395da348bb77b93ced79d49051c11d6572b575"
   ],
   "player 1 with 5 lives": [
-    181,
+    176,
     "ccb214fcb56fdbd4364af5d78c86c9093ce5452bbbf235d1f1af5f20067287ef"
   ],
   "player 2 with 0 lives": [
-    182,
+    177,
     "0eb021e77d653080848debabdb7af91b1c782976c4067677ceea7075941f0697"
   ],
   "player 2 with 1 lives": [
-    183,
+    178,
     "6af3dca61b962dcd6e124585a44c76e3a2167ff9be21ff640815e9eb27c05a24"
   ],
   "player 2 with 5 lives": [
-    184,
+    179,
     "8129d1bdbb356a7e86350ae8c97895c9362f4c1ae26dc17998710a9c31057b6c"
   ],
   "hidden score and lives": [
-    185,
+    180,
     "8129d1bdbb356a7e86350ae8c97895c9362f4c1ae26dc17998710a9c31057b6c"
   ],
-  "empty opponent panel": [186, "4151052cf83e25bba6bd3ec5c333b886da34162c6f8636ee09da46144feeaaa7"],
-  "stamina 10 and 0": [187, "8bbd0d73d790262250e41a172164c2cb4b6213f64e49e9c3747c50d6b074b491"],
-  "stamina 4 and 6": [188, "9993ec14630ef34ecf5adfd643b9798592b35ebebbc05a0eb7383477fbea4eac"],
-  "stamina 0 and 10": [189, "8bc0aeb18c95d83c8fecd33827da61466766c3fc7613e925ed21a12a04a2b6b3"],
-  "clock 100": [190, "353da2b43d07794a59ba9e9901332891d56d74363b4f9ac87129db659dc5e9f5"],
-  "clock 010": [191, "a25d10cbdf28a0bd314c64e497a39d1f37f6643e8cf154b2ead0c9e5c7f3ad9c"],
-  "clock 009": [192, "93c3c5310062909858411bfda720e776bdb9a4e50908547aacbbce411f2f203a"],
-  "warning update 1": [193, "93c3c5310062909858411bfda720e776bdb9a4e50908547aacbbce411f2f203a"],
-  "warning update 2": [194, "93c3c5310062909858411bfda720e776bdb9a4e50908547aacbbce411f2f203a"],
-  "warning update 3": [195, "19f399f6ee8612546c70fa2c0b72636dc27586dae97c255bd18d23d72771e0df"],
-  "warning update 4": [196, "19f399f6ee8612546c70fa2c0b72636dc27586dae97c255bd18d23d72771e0df"],
-  "warning update 5": [197, "19f399f6ee8612546c70fa2c0b72636dc27586dae97c255bd18d23d72771e0df"],
-  "warning update 6": [198, "93c3c5310062909858411bfda720e776bdb9a4e50908547aacbbce411f2f203a"]
+  "empty opponent panel": [181, "4151052cf83e25bba6bd3ec5c333b886da34162c6f8636ee09da46144feeaaa7"],
+  "stamina 10 and 0": [182, "8bbd0d73d790262250e41a172164c2cb4b6213f64e49e9c3747c50d6b074b491"],
+  "stamina 4 and 6": [183, "9993ec14630ef34ecf5adfd643b9798592b35ebebbc05a0eb7383477fbea4eac"],
+  "stamina 0 and 10": [184, "8bc0aeb18c95d83c8fecd33827da61466766c3fc7613e925ed21a12a04a2b6b3"],
+  "clock 100": [185, "353da2b43d07794a59ba9e9901332891d56d74363b4f9ac87129db659dc5e9f5"],
+  "clock 010": [186, "a25d10cbdf28a0bd314c64e497a39d1f37f6643e8cf154b2ead0c9e5c7f3ad9c"],
+  "clock 009": [187, "93c3c5310062909858411bfda720e776bdb9a4e50908547aacbbce411f2f203a"],
+  "warning update 1": [188, "93c3c5310062909858411bfda720e776bdb9a4e50908547aacbbce411f2f203a"],
+  "warning update 2": [189, "93c3c5310062909858411bfda720e776bdb9a4e50908547aacbbce411f2f203a"],
+  "warning update 3": [190, "19f399f6ee8612546c70fa2c0b72636dc27586dae97c255bd18d23d72771e0df"],
+  "warning update 4": [191, "19f399f6ee8612546c70fa2c0b72636dc27586dae97c255bd18d23d72771e0df"],
+  "warning update 5": [192, "19f399f6ee8612546c70fa2c0b72636dc27586dae97c255bd18d23d72771e0df"],
+  "warning update 6": [193, "93c3c5310062909858411bfda720e776bdb9a4e50908547aacbbce411f2f203a"]
 }

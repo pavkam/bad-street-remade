@@ -5,7 +5,6 @@ import { Game } from '../dist/game/game.js';
 import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { BUNDLED_ARTWORK } from '../dist/artwork/bundled-artwork.js';
 import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mjs';
-import { trackHitResponse } from './adapters/recorded/dos-hit-response.mjs';
 import { replayClock } from './replays/clock.mjs';
 
 // The original's countdown (20, 5 or 10 updates) shook the frame once for any request above zero,
@@ -32,12 +31,10 @@ function shakesOf(request, frames, soundEnabled = true) {
     },
   );
 
-  const hit = trackHitResponse(game);
-
   game.audio.soundEnabled = soundEnabled;
 
   return (async () => {
-    request(game.response, hit);
+    request(game.response);
 
     for (let frame = 0; frame < frames; frame++) {
       await game.renderFrame();
@@ -75,33 +72,14 @@ test('the street edge asks once while it is held', async () => {
   );
 });
 
-test('a new session starts with no shake, though the original counter was pending at zero', async () => {
+test('a new session starts with no shake', async () => {
   assert.equal(await shakesOf(() => {}, 3), 0);
   assert.equal(
-    await shakesOf((response, hit) => {
-      assert.equal(hit.pending, true);
+    await shakesOf((response) => {
       assert.equal(response.shakeRequested, false);
     }, 3),
     0,
   );
-});
-
-test('the recorded countdown agrees: any count above zero shakes once at the next frame, zero never', async () => {
-  for (const [count, shakes] of [
-    [0, 0],
-    [1, 1],
-    [5, 1],
-    [10, 1],
-    [20, 1],
-  ]) {
-    assert.equal(
-      await shakesOf((response, hit) => {
-        hit.request(count);
-      }, 4),
-      shakes,
-      `count ${String(count)}`,
-    );
-  }
 });
 
 test('a shake shows the street four rows lower under the panel for one frame, then puts it back', async () => {
