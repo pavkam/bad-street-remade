@@ -54,6 +54,20 @@ function enterName(score, readNameKey) {
   );
 }
 
+test('initials accept only digits and capitals, up to three characters', async () => {
+  const keys = [':', ';', '<', '=', '>', '?', '@', 'a', ' ', 'AB', 'Tab', '0', '9', 'A', 'Z'];
+  const { table } = await enterName(10000, () => keys.shift() ?? '\r');
+
+  assert.equal(table.leader.name, '09A');
+});
+
+test('Backspace erases one initial, including in a full name, and stops at empty', async () => {
+  const keys = ['A', '\b', '\b', 'X', 'Y', 'Q', '\b', 'Z'];
+  const { table } = await enterName(10000, () => keys.shift() ?? '\r');
+
+  assert.equal(table.leader.name, 'XYZ');
+});
+
 test('a tied score follows the earlier player and a blank name shows a question mark', async () => {
   const { table } = await enterName(9820, () => '\r');
 
