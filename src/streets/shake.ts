@@ -5,11 +5,6 @@ import type { Shake } from '../units/index.js';
  * shake: a hit on the player (a blast or a break-free), the gorilla's blow as it lands, and a sprite
  * leaving through the street edge. The next frame shakes once however many ask before it. The edge
  * request is made once and then held, until a hit reaction's skid releases it.
- *
- * The DOS game counted this down from 20, 5 or 10 updates; every length above zero came to the same
- * one shake at the next frame (trace in docs/evidence/removed-actor-routines.md). The countdown is kept by
- * the test adapter `tests/adapters/recorded/dos-hit-response.mjs` for the pins and the recorded
- * random sequences.
  */
 export class StreetShake implements Shake {
   /** Whether the next frame shakes. */

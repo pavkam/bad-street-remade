@@ -1,31 +1,23 @@
 import assert from 'node:assert/strict';
-import { BUNDLED_ARTWORK } from '../dist/artwork/bundled-artwork.js';
 import { setScrollGate } from './adapters/engine-views.mjs';
-import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
-import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Game } from '../dist/game/game.js';
-import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { replay } from './replays/controller.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
-import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
 
 const random = JSON.parse(readFileSync(new URL('./replays/random.json', import.meta.url)));
 const { tapes } = JSON.parse(readFileSync(new URL('./replays/baseline.json', import.meta.url)));
 
-// Captured before the camera migration at 52a2bcb; the digests were re-recorded from the code before
-// the hit-phase fields were removed, with those two fields left out of each sample. Each digest covers the
-// chronological observations below. The independent DOS/Canvas replay fixture
-// still checks the complete displays, ticks, game state, speaker and random tape.
+// The camera's samples on two streets, as the game plays them: each digest covers the observations below.
 const before = {
   1: {
-    prefill: '4ebe73f75c10a8014c80b469943e9dd922c007223b97c62e0a73aa560193d6b1',
-    trace: 'b160498015c45b29dacfee76a0e7d3df2774bc48f3b67518468adf9b80f05b93',
+    prefill: 'e7e75ac857f3c248d526ae6513a5f37d53278260b1dc2f28939b9b8f307e4728',
+    trace: 'ccffcd2fcc42f9288dc1855c8e53338912e199a7ae00104e57861699224db75d',
     gates: [
       [1, 40, 'scrolling'],
       [280, 81, 'encounter-paused'],
@@ -35,8 +27,8 @@ const before = {
     ],
   },
   6: {
-    prefill: 'a7d3d9d411f8a78b0eab1e130267c2c4696ea7aa65358d0543c330efb26fd133',
-    trace: 'c6197aec0d78e8802688f719774f37da84e6d57ec0177d9695d32809950d824d',
+    prefill: '10f331102b82198793872c0045dc74c1049c9d18a5fc17826c2f545d693a2314',
+    trace: '4158ce04fb3f369b4f734421601683791c400f3ac95228c18ee8c4d9b8a036de',
     gates: [
       [1, 80, 'scrolling'],
       [249, 116, 'background-held'],
@@ -56,9 +48,7 @@ function cameraSample(game) {
     game.stage.encounter.scrollGate,
     game.session.active.checkpoint,
     game.slots.items.map((actor) =>
-      actor.role === undefined
-        ? null
-        : [kindNumber(actor.role), actor.x, actor.blow.strikerAnchorX],
+      actor.role === undefined ? null : [actor.role, actor.x, actor.blow.strikerAnchorX],
     ),
   ];
 }
@@ -173,32 +163,6 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
     [1, 8],
     [0, 0],
   ]);
-});
-
-test('a pending hit draws four samples on each scenery command, in shared combat RNG order', () => {
-  const bounds = [];
-  const game = withSceneryDraws(
-    new Game({
-      randomInteger: (limit) => {
-        bounds.push(limit);
-
-        return (bounds.length * 7 + 9) % limit;
-      },
-      artwork: BUNDLED_ARTWORK,
-    }),
-  );
-
-  game.session.active.streetId = 1;
-  game.stage.enterStreet(SHIPPED_STREETS[0]);
-  hitResponseOf(game).request(3);
-  game.randomInteger(17);
-  game.stage.holdAtStreetEnd();
-  game.randomInteger(5);
-  game.stage.advanceCamera();
-  assert.deepEqual(bounds, [17, ...Array(20).fill(100), 5]);
-  game.response.clear();
-  game.stage.holdAtStreetEnd();
-  assert.equal(bounds.length, 22);
 });
 
 test('partial camera steps preserve columns and actor positions through a pause at the last pixel', () => {

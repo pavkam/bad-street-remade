@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
 import { Game } from '../dist/game/game.js';
 import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { setScore, useMode } from './adapters/session-probe.mjs';
@@ -44,8 +43,6 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     },
   );
   const observed = {};
-
-  withFrozenStageCard(game);
 
   async function sample(name) {
     await game.renderFrame();
