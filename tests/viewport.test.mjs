@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { DisplayAspectRatio } from '../dist/geometry.js';
 import { browserRenderer } from '../dist/rendering/browser-renderer.js';
 
 // The picture is shown 4:3, whatever pixels it has, at the largest scale that fits.
@@ -19,6 +20,12 @@ for (const [name, area, ratio, width, height] of cases) {
   });
 }
 
+test('the renderer uses the display proportions supplied by the page', (t) => {
+  const { style } = viewport(t, { width: 800, height: 600 }, 1, { width: 16, height: 9 });
+
+  assert.deepEqual(style, { width: '800px', height: '450px' });
+});
+
 test('a resize updates the canvas until the renderer is released', (t) => {
   const { style, stage, window, controller } = viewport(t, { width: 800, height: 600 }, 1);
 
@@ -32,7 +39,7 @@ test('a resize updates the canvas until the renderer is released', (t) => {
 });
 
 /** Give the real renderer a stage and observe the CSS size it assigns to the canvas. */
-function viewport(t, { width, height }, devicePixelRatio) {
+function viewport(t, { width, height }, devicePixelRatio, aspect = DisplayAspectRatio) {
   const controller = new AbortController();
   const window = Object.assign(new EventTarget(), { devicePixelRatio });
   const stage = { clientWidth: width, clientHeight: height };
@@ -44,7 +51,7 @@ function viewport(t, { width, height }, devicePixelRatio) {
     controller.abort();
     delete globalThis.window;
   });
-  browserRenderer(canvas, controller.signal);
+  browserRenderer(canvas, aspect, controller.signal);
 
   return { style, stage, window, controller };
 }

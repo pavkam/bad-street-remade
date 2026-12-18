@@ -202,11 +202,12 @@ test('units know nothing of the HUD, the lobby, the players, the session or the 
   }
 });
 
-test('the root of src holds only the parameters and the utilities', () => {
+test('the root of src holds only asset declarations, geometry, parameters and utilities', () => {
   const root = readdirSync('src', { withFileTypes: true }).filter((entry) => entry.isFile());
 
   assert.deepEqual(root.map(({ name }) => name).sort(), [
     'asset-modules.d.ts',
+    'geometry.ts',
     'parameters.ts',
     'utils.ts',
   ]);

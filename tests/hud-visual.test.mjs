@@ -3,7 +3,7 @@ import test from 'node:test';
 import { hud } from '../dist/hud/index.js';
 import { colorOf, SCREEN_COLORS } from '../dist/rendering/color.js';
 import { compositor } from '../dist/rendering/compositor.js';
-import { PICTURE_SIZE } from '../dist/rendering/index.js';
+import { GameResolution } from '../dist/geometry.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
 const { font, artwork } = STAND_IN_DISPLAY;
@@ -12,7 +12,7 @@ const ground = colorOf(SCREEN_COLORS.ground);
 // Keep drawing into the same picture so an uncleared label or bar survives into the next assertion.
 function display() {
   const panel = hud({ font, pictures: artwork.hud });
-  const screen = compositor(PICTURE_SIZE, [panel]);
+  const screen = compositor(GameResolution, [panel]);
 
   panel.reset();
 
@@ -40,7 +40,7 @@ test('the clock disappears for three frames, stays held during entry and leaves 
   const dark = lit.slice();
 
   for (let y = 0; y < 8; y++) {
-    const start = y * PICTURE_SIZE.width + 152;
+    const start = y * GameResolution.width + 152;
 
     dark.fill(ground, start, start + 24);
   }

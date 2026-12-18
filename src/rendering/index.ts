@@ -19,9 +19,6 @@ export interface NamedPicture extends Picture {
   readonly name: string;
 }
 
-/** The game's screen size in pixels before the page scales it to fit. */
-export const PICTURE_SIZE: Size = { width: 320, height: 200 };
-
 /** Screens and source pictures must have whole, non-empty pixel dimensions. */
 export function validateSize(size: Size): void {
   const { width, height } = size;

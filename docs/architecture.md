@@ -18,7 +18,9 @@ index.html
         └── game()  (src/game/game.ts)         its parts, the session loop and key polling
 
 src/
-  ├── *.ts        parameters.ts (the numbers a designer tunes), utils.ts (small generic helpers)
+  ├── geometry.ts game resolution and display proportions
+  ├── parameters.ts  the numbers a designer tunes
+  ├── utils.ts    small generic helpers
   ├── game/       the game loop, sessions, frame pacing and keyboard input
   │               (index.ts defines the host, options and shared keys)
   ├── page/       the page that hosts the game, its clock, bundled artwork and font
@@ -95,6 +97,8 @@ The game calls `screen.compose()` to draw the layers, then calls `host.render(pi
 [`src/rendering`](../src/rendering/index.ts) is a compositor of layers. It imports nothing from outside its folder and knows nothing of what it shows: whoever has something to show implements a `Layer`.
 
 ```ts
+import { GameResolution } from '../src/geometry.js';
+
 const sky: Layer = {
   frame: { left: 0, top: 0, width: 100, height: 50 }, // the part of the screen it covers, in percents
   view: { left: 40, top: 0, width: 320, height: 168 }, // the part of its own world seen there
@@ -105,13 +109,13 @@ const sky: Layer = {
   },
 };
 
-const screen = compositor(PICTURE_SIZE, [sky, street, units]);
+const screen = compositor(GameResolution, [sky, street, units]);
 const picture = screen.compose();
 ```
 
 - A layer draws in its own measure and never meets a pixel. Without a `frame` it covers the screen, and without a `view` it measures in percents of its frame: the status panel and every text screen do. The street and the units measure in world units.
 - Scrolling is moving the view. The [`Camera`](../src/streets/camera.ts) gives the street its view, and a shake moves the views of the street and the units for one frame.
-- The game composes at [`PICTURE_SIZE`](../src/rendering/index.ts), currently 320 × 200. The page fits that picture into a 4∶3 rectangle. Resizing changes the CSS size alone. [Compositor tests](../tests/compositor.test.mjs) also check the same scene at twice the resolution.
+- The game composes at `GameResolution` (320 × 200 pixels). The page passes `DisplayAspectRatio` (4∶3) to the renderer for both frames and stills. [`src/geometry.ts`](../src/geometry.ts) defines these values independently of the playfield’s world units. Resizing changes the CSS size alone. [Compositor tests](../tests/compositor.test.mjs) also check the same scene at twice the resolution.
 - Each `compose()` reuses one pixel buffer. `rgbaBytes(picture)` views those same bytes. Recorders that keep a frame beyond the next draw must copy it with `.slice()`.
 
 ## The playfield

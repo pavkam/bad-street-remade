@@ -4,6 +4,7 @@ import type { UnitFamily } from '../units/families.js';
 import { browserAudioSink } from '../audio/browser-audio-sink.js';
 import { game as createGame } from '../game/game.js';
 import type { Game, GameArtwork, GameEnvironment } from '../game/index.js';
+import { DisplayAspectRatio } from '../geometry.js';
 import { browserRenderer } from '../rendering/browser-renderer.js';
 import shippedArtwork from './compiled-artwork.js';
 import fontUrl from './compiled-font.js';
@@ -37,7 +38,7 @@ export class BrowserGame implements GameEnvironment {
   private game: Game | undefined;
   private timer: ReturnType<typeof setInterval> | undefined;
   constructor(readonly elements: BrowserGameElements) {
-    this.renderer = browserRenderer(elements.canvas, this.listeners.signal);
+    this.renderer = browserRenderer(elements.canvas, DisplayAspectRatio, this.listeners.signal);
     const options = { signal: this.listeners.signal };
 
     elements.start.addEventListener('click', this.onStart, options);

@@ -1,7 +1,11 @@
-import { type Picture, type Renderer, rgbaBytes, type Size } from './index.js';
+import { type Picture, type Renderer, rgbaBytes, type Size, validateSize } from './index.js';
 
 /** Render on demand. A resize changes only the displayed size and never advances the game. */
-export function browserRenderer(canvas: HTMLCanvasElement, signal: AbortSignal): Renderer {
+export function browserRenderer(
+  canvas: HTMLCanvasElement,
+  aspect: Size,
+  signal: AbortSignal,
+): Renderer {
   if (typeof canvas.getContext !== 'function') {
     throw new TypeError('Renderer needs a canvas with getContext');
   }
@@ -10,6 +14,7 @@ export function browserRenderer(canvas: HTMLCanvasElement, signal: AbortSignal):
     throw new TypeError('Renderer needs an abort signal');
   }
 
+  validateSize(aspect);
   const context = canvas.getContext('2d', { alpha: false });
 
   if (!context) {
@@ -20,7 +25,7 @@ export function browserRenderer(canvas: HTMLCanvasElement, signal: AbortSignal):
     throw new TypeError('Canvas context must implement putImageData');
   }
 
-  watchViewport(canvas, signal);
+  watchViewport(canvas, aspect, signal);
   let source: Picture['pixels'] | undefined;
   let frame: ImageData | undefined;
 
@@ -49,7 +54,7 @@ export function browserRenderer(canvas: HTMLCanvasElement, signal: AbortSignal):
 }
 
 /** Follow the available room and display density until the page releases the canvas. */
-function watchViewport(canvas: HTMLCanvasElement, signal: AbortSignal): void {
+function watchViewport(canvas: HTMLCanvasElement, aspect: Size, signal: AbortSignal): void {
   const stage = canvas.parentElement;
 
   if (!stage || signal.aborted) {
@@ -64,7 +69,11 @@ function watchViewport(canvas: HTMLCanvasElement, signal: AbortSignal): void {
     }
 
     const ratio = window.devicePixelRatio || 1;
-    const size = fitViewport({ width: stage.clientWidth, height: stage.clientHeight }, ratio);
+    const size = fitViewport(
+      { width: stage.clientWidth, height: stage.clientHeight },
+      aspect,
+      ratio,
+    );
 
     canvas.style.width = `${String(size.width)}px`;
     canvas.style.height = `${String(size.height)}px`;
@@ -89,22 +98,16 @@ function watchViewport(canvas: HTMLCanvasElement, signal: AbortSignal): void {
   fitCanvas();
 }
 
-/** The picture is shown in this shape, whatever pixels it has. */
-const SHAPE = { width: 4, height: 3 } as const;
-
-/**
- * The size a picture is shown at in `room`, both in CSS pixels, on a display with `devicePixelRatio` device
- * pixels to one: the largest that keeps its shape, rounded to a device pixel.
- */
-function fitViewport(room: Size, devicePixelRatio: number): Size {
+/** Fit the display aspect ratio into the available CSS pixels, rounding to device pixels. */
+function fitViewport(room: Size, aspect: Size, devicePixelRatio: number): Size {
   const ratio = devicePixelRatio > 0 ? devicePixelRatio : 1;
   const width = Math.max(
     0,
-    Math.min(room.width * ratio, (room.height * ratio * SHAPE.width) / SHAPE.height),
+    Math.min(room.width * ratio, (room.height * ratio * aspect.width) / aspect.height),
   );
 
   return {
     width: Math.round(width) / ratio,
-    height: Math.round((width * SHAPE.height) / SHAPE.width) / ratio,
+    height: Math.round((width * aspect.height) / aspect.width) / ratio,
   };
 }

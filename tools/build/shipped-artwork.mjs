@@ -33,8 +33,8 @@ function titlePicture(picture, file, size) {
 
 /** Validate the shipped files and build the pictures in the form GameArtwork expects. */
 export async function shippedArtwork(root, spriteFiles) {
-  const { PICTURE_SIZE } = await import(pathToFileURL(join(root, 'dist/rendering/index.js')).href);
-  const monochromeWidth = PICTURE_SIZE.width * 2;
+  const { GameResolution } = await import(pathToFileURL(join(root, 'dist/geometry.js')).href);
+  const monochromeWidth = GameResolution.width * 2;
   const read = async (file) => new Uint8Array(await readFile(join(root, file)));
   const named = [...new Set(spriteFiles)].sort();
   const actual = await bitmapNames(join(root, SPRITE_FOLDER));
@@ -60,10 +60,10 @@ export async function shippedArtwork(root, spriteFiles) {
 
   const splash = decodeIndexedPng(await read(SPLASH_FILE), SPLASH_FILE);
 
-  if (splash.width !== monochromeWidth || splash.height !== PICTURE_SIZE.height) {
+  if (splash.width !== monochromeWidth || splash.height !== GameResolution.height) {
     throw new PictureError(
       SPLASH_FILE,
-      `The publisher splash must be ${String(monochromeWidth)} x ${String(PICTURE_SIZE.height)}`,
+      `The publisher splash must be ${String(monochromeWidth)} x ${String(GameResolution.height)}`,
     );
   }
 
@@ -74,7 +74,7 @@ export async function shippedArtwork(root, spriteFiles) {
   const titleFile = titlePicture(
     decodeIndexedPng(await read(TITLE_FILE), TITLE_FILE),
     TITLE_FILE,
-    PICTURE_SIZE,
+    GameResolution,
   );
 
   return { sprites, splash: pictureOf(splash), title: pictureOf(titleFile) };

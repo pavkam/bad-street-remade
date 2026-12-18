@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { DisplayAspectRatio } from '../dist/geometry.js';
 import { browserRenderer } from '../dist/rendering/browser-renderer.js';
 import { canvasFont } from '../dist/rendering/canvas-font.js';
 import { rgbaBytes } from '../dist/rendering/index.js';
@@ -51,10 +52,14 @@ test('the renderer checks its canvas, signal and drawing context before it start
   const { signal } = new AbortController();
   const canvas = { getContext: () => null };
 
-  assert.throws(() => browserRenderer({}, signal), /getContext/);
-  assert.throws(() => browserRenderer(canvas, {}), /abort signal/);
-  assert.throws(() => browserRenderer(canvas, signal), /Canvas2D unavailable/);
-  assert.throws(() => browserRenderer({ getContext: () => ({}) }, signal), /putImageData/);
+  assert.throws(() => browserRenderer({}, DisplayAspectRatio, signal), /getContext/);
+  assert.throws(() => browserRenderer(canvas, DisplayAspectRatio, {}), /abort signal/);
+  assert.throws(() => browserRenderer(canvas, { width: 4, height: 0 }, signal), RangeError);
+  assert.throws(() => browserRenderer(canvas, DisplayAspectRatio, signal), /Canvas2D unavailable/);
+  assert.throws(
+    () => browserRenderer({ getContext: () => ({}) }, DisplayAspectRatio, signal),
+    /putImageData/,
+  );
 });
 
 test('a canvas font rejects invalid lines and checks the canvas result before caching it', () => {

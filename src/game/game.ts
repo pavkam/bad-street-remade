@@ -14,7 +14,8 @@ import { checkedRandom, validateGame, validateSession } from './validation.js';
 import { keyboard } from './keyboard.js';
 import { ok, randomInteger, validateInteger } from '../utils.js';
 import { compositor } from '../rendering/compositor.js';
-import { type Font, type Picture, PICTURE_SIZE, validatePicture } from '../rendering/index.js';
+import { GameResolution } from '../geometry.js';
+import { type Font, type Picture, validatePicture } from '../rendering/index.js';
 import { TextScreen } from '../lobby/text-screen.js';
 import { StreetScenery } from '../streets/street-scenery.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
@@ -103,7 +104,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       return instance.session;
     },
   });
-  const screen = compositor(PICTURE_SIZE, [
+  const screen = compositor(GameResolution, [
     panel,
     scenery,
     screenText,
