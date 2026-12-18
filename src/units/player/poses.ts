@@ -50,6 +50,3 @@ export const sheet = poseSheet(
   {},
   { common: { anchor: 36 } },
 );
-
-/** What a new unit shows before any pose is selected for it. */
-export const INITIAL_POSE = sheet.poses.WalkWide;

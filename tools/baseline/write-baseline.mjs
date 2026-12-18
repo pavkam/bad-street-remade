@@ -187,6 +187,8 @@ for (const [name, play] of [
 
 // The pins: each capture's whole output is its fixture.
 const PINS = [
+  ['enemy-plays', '../../tests/adapters/enemy-plays.mjs', 'captureEnemyPlays'],
+  ['street-camera', '../../tests/adapters/street-camera.mjs', 'captureStreetCamera'],
   ['encounter-schedules', '../../tests/adapters/street-fixture.mjs', 'captureSchedules'],
   ['yield-sequences-detailed', '../../tests/adapters/yield-sequences.mjs', 'captureYieldSequences'],
   ['actor-facing', '../../tests/pins/actor-facing/actor-facing-capture.mjs', 'captureActorFacing'],

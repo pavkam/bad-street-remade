@@ -168,7 +168,7 @@ export function hud(look: {
         validateInteger(opponent.state.health, 'opponent.state.health', Number.MIN_SAFE_INTEGER);
       }
 
-      // A unit's slot can be reused before the next panel update.
+      // Keep the values shown at this update even if a fighter leaves before the draw.
       playerHealth = health;
       opponentHealth = opponent?.state.health;
     },
