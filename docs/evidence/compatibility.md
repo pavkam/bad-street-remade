@@ -10,7 +10,7 @@ original files, the recordings and the tools.
 ## What is checked
 
 - **Gameplay tapes**: all 46 tapes of the [coverage matrix](replay-coverage-matrix.md) have a baseline
-  (1,029 intervals of 32 frames, 32,288 gameplay frames). A tape is a starting state, key presses at
+  (998 intervals of 32 frames, 31,294 gameplay frames). A tape is a starting state, key presses at
   given frames and the random draws the game is fed (`tests/replays/random.json`). For every 32 frames
   the baseline holds a digest of the game's state in its own terms (street, restart point, stage, lives,
   score, clock, world column; each actor's kind, health, position, facing, floor row and pose name), the
