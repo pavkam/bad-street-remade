@@ -8,7 +8,7 @@ import { Facing, UnitDirection } from '../../../dist/units/facing.js';
 import { SIZE_MEASURES, standingOf } from '../../../dist/units/unit-size.js';
 import { FLOOR_ROW } from '../../../dist/streets/landmarks.js';
 import { SHIPPED_HITS } from '../../adapters/shipped-hits.mjs';
-import { poseName, SHIPPED_POSES, unitRecord } from '../../adapters/unit-record.mjs';
+import { poolFields, poseName, SHIPPED_POSES, unitRecord } from '../../adapters/unit-record.mjs';
 
 const HITS = Object.entries(SHIPPED_HITS);
 const KINDS = [
@@ -104,9 +104,13 @@ function randomizeSlots(game, random) {
 }
 
 function state(game) {
-  const { items, ...pool } = game.slots;
+  const { slots } = game;
 
-  return JSON.stringify([items.map(unitRecord), pool, game.response?.streetEdgeHeld]);
+  return JSON.stringify([
+    slots.items.map(unitRecord),
+    poolFields(slots),
+    game.response?.streetEdgeHeld,
+  ]);
 }
 
 const hit = (random) => HITS[random(HITS.length)][1];
