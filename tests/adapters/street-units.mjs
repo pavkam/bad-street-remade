@@ -2,6 +2,19 @@
 // (`game.units`: `player`, `present()`, `inPlay()`, `enemies()`, `unitOf(state)`); a test names a unit by
 // what it brought in, never by a place.
 import assert from 'node:assert/strict';
+import { UnitKind } from '../../dist/units/kinds.js';
+import { newUnitState } from '../../dist/units/state.js';
+
+/** A kind that has each size, for a unit that only has to hold a standing. */
+const KIND_OF_SIZE = {
+  ordinary: UnitKind.Mafioso,
+  tall: UnitKind.BasketBaller,
+  wide: UnitKind.Gorilla,
+  bubble: UnitKind.SpeechBubble,
+  'both-places': UnitKind.Motorcyclist,
+  prop: UnitKind.Bomb,
+  player: UnitKind.Player,
+};
 
 /** Empties the street, as the start of a stage does. */
 export function emptyStreet(game) {
@@ -24,6 +37,22 @@ export function bringIn(game, name, { behavior, at } = {}) {
   }
 
   return unit;
+}
+
+/**
+ * A unit comes in holding `standing`, with a record of its own, without asking the street for room and
+ * without an action: for a rule that reads the records alone (the room, the counts, the timers, the
+ * reach), on mixes of units that no play brings in. Its kind is `kind`, or one that has the size; a unit
+ * that holds no standing needs its kind named.
+ */
+export function standIn(game, standing, kind = KIND_OF_SIZE[standing?.size]) {
+  assert.ok(kind, 'a unit that holds no standing needs its kind named');
+  const state = newUnitState(undefined);
+
+  state.role = kind;
+  state.standing = standing;
+
+  return game.units.admit(state);
 }
 
 /** Puts a unit at `x`, where it is seen from then on, as a unit that appears there is. */

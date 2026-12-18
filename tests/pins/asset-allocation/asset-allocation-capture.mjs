@@ -1,11 +1,14 @@
 // Serves asset-allocation.json: every decision of the street's room for unit pictures (sizes and the
-// places they stand in), in the game's terms, swept over every mix of residents.
+// places they stand in), in the game's terms, swept over every mix of units a street holds.
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
+import { GameParameters } from '../../../dist/parameters.js';
 import { UnitKind } from '../../../dist/units/kinds.js';
 import { SIZE_MEASURES, standingOf } from '../../../dist/units/unit-size.js';
+import { emptyStreet, namesOf, standIn } from '../../adapters/street-units.mjs';
 
-const SLOTS = 5;
+/** A street holds the player and this many others. */
+const MOST_OTHERS = GameParameters.street.mostOthers;
 
 /** Every standing the game has: each size, in each of its places. Tests may register sizes of their own; they are left out. */
 const STANDINGS = Object.entries(SIZE_MEASURES)
@@ -13,6 +16,9 @@ const STANDINGS = Object.entries(SIZE_MEASURES)
   .flatMap(([size, { places }]) =>
     places === 1 ? [standingOf(size, 0), standingOf(size, 1)] : [standingOf(size)],
   );
+const PLAYER_STANDING = standingOf('player');
+/** What one of the others can hold. */
+const OTHER_STANDINGS = STANDINGS.filter(({ size }) => size !== 'player');
 const RESIDENTS = [...STANDINGS, undefined];
 const REQUESTS = STANDINGS.map(({ size, place }) =>
   place === undefined ? { size } : { size, prefer: place },
@@ -20,7 +26,7 @@ const REQUESTS = STANDINGS.map(({ size, place }) =>
 
 const nameOf = (standing) =>
   standing === undefined
-    ? 'free'
+    ? 'none'
     : standing.place === undefined
       ? standing.size
       : `${standing.size}@${standing.place}`;
@@ -29,32 +35,27 @@ const requestName = ({ size, prefer }) => (prefer === undefined ? size : `${size
 function newGame() {
   const game = createGame({ randomInteger: () => 0 });
 
-  game.playfield.spawner.clearSlots();
+  emptyStreet(game);
 
   return game;
 }
 
-/** A resident of each slot: its standing, and a role that can hold it (the bubble's is the speech bubble). */
-function occupy(game, residents, role = UnitKind.Mafioso) {
-  for (const [slot, standing] of residents.entries()) {
-    const actor = game.slots.items[slot];
+/**
+ * Empties the street, then one unit for each standing comes in, in that order, of a kind that has the
+ * size (the player's is the player). Gives the units.
+ */
+function occupy(game, standings) {
+  emptyStreet(game);
 
-    actor.standing = standing;
-    actor.role =
-      standing === undefined
-        ? undefined
-        : standing.size === 'bubble'
-          ? UnitKind.SpeechBubble
-          : role;
-  }
+  return standings.map((standing) => standIn(game, standing));
 }
 
-/** The street's answer to a request: the standing granted or "denied", what a denied request does, and the slots in the way. */
+/** The street's answer to a request: the standing granted or "denied", what a denied request does, and what those in the way hold. */
 function ask(game, request, replacing) {
   const { standing, blockers, whenDenied } = game.playfield.spawner.askForRoom(request, replacing);
 
   return standing === undefined
-    ? `denied:${whenDenied}:${[...(blockers ?? [])].map((slot) => slot.index ?? slot).join(',')}`
+    ? `denied:${whenDenied}:${blockers.map((blocker) => nameOf(blocker.standing)).join(',')}`
     : `granted:${nameOf(standing)}`;
 }
 
@@ -68,6 +69,7 @@ function digest(parts) {
   return hash.digest('hex');
 }
 
+/** Every list of `length` of the values, in every order; the one empty list for no length. */
 function* configurations(length, values) {
   const counters = Array.from({ length }, () => 0);
 
@@ -85,14 +87,39 @@ function* configurations(length, values) {
   }
 }
 
-function unitSnapshot(game, slot) {
-  const { role, standing, previousStanding, x, y, health, partner } = game.slots.items[slot];
+/**
+ * Every street the sweeps fill: up to as many others as a street holds, of the given values, in every
+ * order of arrival, with the player there before them and without him.
+ */
+function* streets(values) {
+  for (let others = 0; others <= MOST_OTHERS; others++) {
+    for (const list of configurations(others, values)) {
+      yield list;
+      yield [PLAYER_STANDING, ...list];
+    }
+  }
+}
 
-  return [role, nameOf(standing), nameOf(previousStanding), x, y, health, partner?.index].join(',');
+/** One unit as the room left it; another unit by the name the street's naming gives it. */
+function unitSnapshot(game, { role, standing, previousStanding, x, y, health, partner }) {
+  const name = namesOf(game.units);
+
+  return [
+    role,
+    nameOf(standing),
+    nameOf(previousStanding),
+    x,
+    y,
+    health,
+    partner === undefined ? undefined : name(partner),
+  ].join(',');
 }
 
 const residentsOf = (game) =>
-  game.slots.items.map((actor) => `${actor.role ?? 'free'}:${nameOf(actor.standing)}`).join(' ');
+  game.units
+    .present()
+    .map(({ state }) => `${state.role}:${nameOf(state.standing)}`)
+    .join(' ');
 
 export function captureAssetAllocation() {
   const game = newGame();
@@ -101,78 +128,92 @@ export function captureAssetAllocation() {
   const singleOccupant = {};
 
   for (const resident of RESIDENTS) {
-    occupy(game, [resident, undefined, undefined, undefined, undefined]);
-    singleOccupant[nameOf(resident)] = Object.fromEntries(
-      REQUESTS.map((request) => [requestName(request), ask(game, request)]),
+    singleOccupant[resident === undefined ? 'nobody' : nameOf(resident)] = Object.fromEntries(
+      REQUESTS.map((request) => {
+        occupy(game, resident === undefined ? [] : [resident]);
+
+        return [requestName(request), ask(game, request)];
+      }),
     );
   }
 
-  // 2. Every mix of residents in the five slots, for every request.
+  // 2. Every street, for every request.
   const selection = [];
 
-  for (const residents of configurations(SLOTS, RESIDENTS)) {
-    occupy(game, residents);
-
+  for (const standings of streets(OTHER_STANDINGS)) {
     for (const request of REQUESTS) {
+      occupy(game, standings);
       selection.push(ask(game, request));
     }
   }
 
-  // 3. A speech bubble gives way before the room is decided.
-  const bubbleStates = [
-    [undefined, UnitKind.Mafioso],
-    [standingOf('bubble'), UnitKind.SpeechBubble],
-    [standingOf('wide'), UnitKind.Mafioso],
-    [standingOf('ordinary', 0), UnitKind.Mafioso],
-    [standingOf('prop'), UnitKind.Bomb],
-    [standingOf('tall', 0), UnitKind.BasketBaller],
+  // 3. A speech bubble gives way before the room is decided: who is left in the street after the answer.
+  const bubbleMix = [
+    standingOf('bubble'),
+    standingOf('wide'),
+    standingOf('ordinary', 0),
+    standingOf('prop'),
+    standingOf('tall', 0),
   ];
   const eviction = [];
 
-  for (const states of configurations(SLOTS, bubbleStates)) {
+  for (const standings of streets(bubbleMix)) {
     for (const request of REQUESTS) {
-      game.playfield.spawner.clearSlots();
-
-      for (const [slot, [standing, role]] of states.entries()) {
-        game.slots.items[slot].standing = standing;
-        game.slots.items[slot].role = standing === undefined ? undefined : role;
-      }
-
+      occupy(game, standings);
       eviction.push([ask(game, request), residentsOf(game)].join('|'));
     }
   }
 
-  // 4. Spawning each spawn beside every pair of residents.
+  // 4. Each spawn coming in beside every pair of residents: the answer, and the newcomer when there is one.
   const spawn = [];
+  // The player comes in before anyone else, so the sweep leaves him out.
   const spawns = Object.keys(game.cast.spawns).filter((name) => name !== 'player');
 
-  for (const [first, second] of configurations(2, RESIDENTS)) {
-    // The player is never spawned into a slot beyond the first, so the sweep leaves it out.
+  for (const pair of configurations(2, RESIDENTS)) {
     for (const name of spawns) {
       const fresh = newGame();
+      const residents = occupy(
+        fresh,
+        pair.filter((standing) => standing !== undefined),
+      );
+      const result = fresh.playfield.spawner.spawn(fresh.cast.spawns[name]);
+      const newcomer = fresh.units.present().at(-1);
 
-      occupy(fresh, [first, second, undefined, undefined, undefined]);
-      const result = fresh.playfield.spawner.spawn(fresh.slots.at(2), fresh.cast.spawns[name]);
-
-      spawn.push([name, result, unitSnapshot(fresh, 2)].join('|'));
+      spawn.push(
+        [
+          name,
+          result,
+          result === 'spawned' && !residents.includes(newcomer)
+            ? unitSnapshot(fresh, newcomer.state)
+            : 'nobody',
+        ].join('|'),
+      );
     }
   }
 
-  // 5. Capacity: the lowest free slot with room.
+  // 5. Who may still come in: how many use the room, and whether the street has a place for another and
+  // for the player. A unit of the street's script waits while the room is all in use or the street is full.
   const capacity = [];
-  const states = [
-    [undefined, undefined],
-    ...STANDINGS.map((standing) => [UnitKind.Mafioso, standing]),
-    [UnitKind.Mafioso, undefined],
-  ];
 
-  for (const residents of configurations(SLOTS, states)) {
-    for (const [slot, [role, standing]] of residents.entries()) {
-      game.slots.items[slot].role = role;
-      game.slots.items[slot].standing = standing;
+  for (const holdings of streets([...OTHER_STANDINGS, 'none'])) {
+    emptyStreet(game);
+
+    for (const holding of holdings) {
+      if (holding === 'none') {
+        // In the street, holding nothing of its room.
+        standIn(game, undefined, UnitKind.Mafioso);
+      } else {
+        standIn(game, holding);
+      }
     }
 
-    capacity.push(String(game.slots.lowestFreeWithRoom()?.index));
+    capacity.push(
+      [
+        game.units.roomHolders(),
+        game.units.hasPlaceFor(UnitKind.Mafioso),
+        game.units.hasPlaceFor(UnitKind.Player),
+      ].join(','),
+    );
   }
 
   // 6. The bomb and the extra-life heart cannot both be in the street, and neither can two bombs.
@@ -184,35 +225,35 @@ export function captureAssetAllocation() {
     ['bomb', 'bomb'],
   ]) {
     const fresh = newGame();
-    const a = fresh.playfield.spawner.spawn(fresh.slots.at(1), fresh.cast.spawns[first]);
-    const b = fresh.playfield.spawner.spawn(fresh.slots.at(2), fresh.cast.spawns[second]);
+    const { spawner } = fresh.playfield;
+    const a = spawner.spawn(fresh.cast.spawns[first]);
+    const [{ state: earlier }] = fresh.units.present();
+    const b = spawner.spawn(fresh.cast.spawns[second]);
 
-    fresh.playfield.spawner.leaveRoom(fresh.slots.at(1));
-    fresh.slots.items[1].standing = undefined;
-    fresh.slots.items[1].role = undefined;
-    const c = fresh.playfield.spawner.spawn(fresh.slots.at(3), fresh.cast.spawns[second]);
+    spawner.leaveRoom(earlier);
+    fresh.units.leave(earlier);
+    const c = spawner.spawn(fresh.cast.spawns[second]);
 
     props[`${first} then ${second}`] = [a, b, c];
   }
 
-  // 7. A live unit changing size beside another.
+  // 7. A unit in the street changing size beside another.
   const replace = [];
 
   for (const own of STANDINGS) {
     for (const other of RESIDENTS) {
       for (const request of REQUESTS) {
         const fresh = newGame();
-
-        occupy(fresh, [undefined, own, other, undefined, undefined]);
+        const [unit] = occupy(fresh, other === undefined ? [own] : [own, other]);
         let changed;
 
         try {
-          changed = fresh.playfield.spawner.changeSize(fresh.slots.at(1), request);
+          changed = fresh.playfield.spawner.changeSize(unit.state, request);
         } catch (error) {
           changed = String(error);
         }
 
-        replace.push([changed, unitSnapshot(fresh, 1)].join('|'));
+        replace.push([changed, unitSnapshot(fresh, unit.state)].join('|'));
       }
     }
   }

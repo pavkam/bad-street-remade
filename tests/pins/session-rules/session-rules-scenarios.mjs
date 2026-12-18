@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto';
 import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 import { game as createGame } from '../../../dist/game/game.js';
 import { SHIPPED_STREETS } from '../../../dist/streets/shipped-streets.js';
-import { UnitKind } from '../../../dist/units/kinds.js';
 import { stageOutcomeOf, useMode } from '../../adapters/session-probe.mjs';
+import { bringIn } from '../../adapters/street-units.mjs';
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
@@ -125,8 +125,8 @@ function stageClockTicks() {
         const game = createGame();
 
         useMode(game, players);
-        const { session, slots } = game;
-        const player = slots.player;
+        const { session, units } = game;
+        const { player } = units;
         const trace = [];
 
         session.secondsRemaining = seconds;
@@ -222,7 +222,7 @@ async function lifecycle() {
                 const game = createGame();
 
                 useMode(game, players);
-                const { session, slots, stage } = game;
+                const { session, stage } = game;
                 const calls = [];
 
                 session.turn = 'first';
@@ -230,7 +230,11 @@ async function lifecycle() {
                 session.alternate.lives = alternateLives;
                 Object.assign(session.active, completion);
                 session.active.checkpoint = 2;
-                slots.player.role = playing ? UnitKind.Player : undefined;
+
+                // The player is in the street or he is not.
+                if (playing) {
+                  bringIn(game, 'player');
+                }
 
                 if (heldAtEnd) {
                   stage.encounter.holdAtEnd();

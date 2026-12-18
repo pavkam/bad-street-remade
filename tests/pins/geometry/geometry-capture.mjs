@@ -1,23 +1,21 @@
 // Serves geometry.json: the reach tests, anchors, floor standing and the movement and projection of the
-// playfield over a fixed pseudo-random sequence of slot states, in the game's terms.
+// playfield over a fixed pseudo-random sequence of streets, in the game's terms.
 import { createHash } from 'node:crypto';
 import { hurtExtentOf, reachesAcross, reachesInHeight } from '../../../dist/units/reach.js';
 import { game as createGame } from '../../../dist/game/game.js';
-import { FAMILIES } from '../../../dist/units/families.js';
 import { Facing, UnitDirection } from '../../../dist/units/facing.js';
 import { SIZE_MEASURES, standingOf } from '../../../dist/units/unit-size.js';
 import { FLOOR_ROW } from '../../../dist/streets/landmarks.js';
 import { SHIPPED_HITS } from '../../adapters/shipped-hits.mjs';
 import { poolFields, poseName, SHIPPED_POSES, unitRecord } from '../../adapters/unit-record.mjs';
+import { emptyStreet, standIn } from '../../adapters/street-units.mjs';
+import { GameParameters } from '../../../dist/parameters.js';
+import { newUnitState } from '../../../dist/units/state.js';
+import { UnitKind } from '../../../dist/units/kinds.js';
 
 const HITS = Object.entries(SHIPPED_HITS);
-const KINDS = [
-  ...new Set(
-    FAMILIES.flatMap((family) =>
-      Object.values(family.kinds ?? {}).map((kind) => kind.role ?? kind),
-    ),
-  ),
-];
+/** Every shipped kind but the player's: what the others in a street can be. */
+const OTHER_KINDS = Object.values(UnitKind).filter((kind) => kind !== UnitKind.Player);
 const STANDINGS = Object.entries(SIZE_MEASURES)
   .filter(([size]) => !size.startsWith('recorded-'))
   .flatMap(([size, { places }]) =>
@@ -43,14 +41,24 @@ function pose(random) {
   return random(8) === 0 ? undefined : SHIPPED_POSES[random(SHIPPED_POSES.length)];
 }
 
-function randomizeSlots(game, random) {
-  const slots = game.slots;
+/**
+ * A new street: the player and as many others as a street holds, each of a random kind, holding a random
+ * standing, with random values in everything the geometry reads. One in four of them has left again: it
+ * keeps its record, without a role or a standing. Gives the records of all of them, the player's first.
+ */
+function randomStreet(game, random) {
+  const { units } = game;
 
-  slots.unitsMovedSincePicture = random(2) === 1;
-  slots.playerAnchorAtSnapshot = pick(random, [0, 24]);
+  emptyStreet(game);
+  units.unitsMovedSincePicture = random(2) === 1;
+  units.playerAnchorAtSnapshot = pick(random, [0, 24]);
+  const records = [];
 
-  for (const actor of slots.items) {
-    actor.role = random(4) === 0 ? undefined : KINDS[random(KINDS.length)];
+  for (let arrival = 0; arrival <= GameParameters.street.mostOthers; arrival++) {
+    const kind = arrival === 0 ? UnitKind.Player : OTHER_KINDS[random(OTHER_KINDS.length)];
+    const { state: actor } = standIn(game, pick(random, STANDINGS), kind);
+
+    records.push(actor);
     actor.x = pick(random, [
       0,
       1,
@@ -81,7 +89,6 @@ function randomizeSlots(game, random) {
     actor.shownPose = pose(random);
     actor.seen.facing = pick(random, [Facing.Right, Facing.Left]);
     actor.facing = pick(random, [Facing.Right, Facing.Left]);
-    actor.standing = pick(random, STANDINGS);
     // Only the player stands on the floor line, at the floor row.
     actor.onFloorRow = actor.standing.size === 'player' && random(2) === 1;
 
@@ -101,31 +108,57 @@ function randomizeSlots(game, random) {
     actor.actionLockTicks = random(2);
     actor.direction = pick(random, [UnitDirection.Left, UnitDirection.Right]);
   }
+
+  for (const actor of records) {
+    if (random(4) === 0) {
+      units.leave(actor);
+    }
+  }
+
+  return records;
 }
 
-function state(game) {
-  const { slots } = game;
+/** How a record of the round names another: the player, or one of the others by its arrival. */
+const nameAmong = (records) => (other) =>
+  other === records[0] ? 'player' : `other ${String(records.indexOf(other))}`;
+
+function state(game, records) {
+  const name = nameAmong(records);
 
   return JSON.stringify([
-    slots.items.map(unitRecord),
-    poolFields(slots),
+    records.map((record) => unitRecord(record, name)),
+    poolFields(game.units),
     game.response?.streetEdgeHeld,
   ]);
 }
 
 const hit = (random) => HITS[random(HITS.length)][1];
 
+/**
+ * One of the round's records that is still in the street, for what measures a unit by its size; the
+ * player's record when nobody is, which then says that it holds no size.
+ */
+function pickPresent(random, records) {
+  const present = records.filter(({ role }) => role !== undefined);
+
+  return present.length === 0 ? records[0] : pick(random, present);
+}
+
+/**
+ * What each action does with the game and the round's records. The reach reads what was last seen of
+ * any of them, in the street or gone.
+ */
 const ACTIONS = {
-  horizontalOverlap: (game, random) =>
-    reachesAcross(game.slots.at(random(5)).seen, game.slots.at(random(5)).seen, hit(random)),
-  verticalOverlap: (game, random) =>
-    reachesInHeight(game.slots.at(random(5)).seen, game.slots.at(random(5)).seen, hit(random)),
-  nearAnchor: (game, random) =>
-    game.playfield.geometry.measureNearAnchor(game.slots.at(random(5)), pose(random)),
-  farAnchor: (game, random) =>
-    game.playfield.geometry.measureFarAnchor(game.slots.at(random(5)), pose(random)),
-  floorStanding: (game, random) =>
-    game.playfield.geometry.updateFloorStanding(game.slots.at(random(5))),
+  horizontalOverlap: (game, random, records) =>
+    reachesAcross(pick(random, records).seen, pick(random, records).seen, hit(random)),
+  verticalOverlap: (game, random, records) =>
+    reachesInHeight(pick(random, records).seen, pick(random, records).seen, hit(random)),
+  nearAnchor: (game, random, records) =>
+    game.playfield.geometry.measureNearAnchor(pickPresent(random, records), pose(random)),
+  farAnchor: (game, random, records) =>
+    game.playfield.geometry.measureFarAnchor(pickPresent(random, records), pose(random)),
+  floorStanding: (game, random, records) =>
+    game.playfield.geometry.updateFloorStanding(pickPresent(random, records)),
   scrollLeft: (game, random) => game.playfield.motion.scrollUnitsLeft(random(60)),
   advanceMotion: (game) => game.playfield.motion.advanceHorizontalMotionAndFacing(),
   snapshotGeometry: (game) => game.playfield.motion.snapshotGeometryAndFacing(),
@@ -134,14 +167,15 @@ const ACTIONS = {
 };
 
 /** The hurt extent and the heights the first hit reaches, for eight poses of the candidate, both at the origin facing right. */
-function extents(game) {
+function extents() {
   const table = {};
   const [, first] = HITS[0];
+  // Two records of their own: the reach reads what is seen of each, and nothing else.
+  const actor = newUnitState(undefined);
+  const candidate = newUnitState(undefined);
 
   for (const index of [0, 13, 26, 60, 90, 100, 120, SHIPPED_POSES.length - 1]) {
     const candidatePose = SHIPPED_POSES[index];
-    const actor = game.slots.items[0];
-    const candidate = game.slots.items[1];
 
     actor.seen.facing = Facing.Right;
     actor.seen.projectedX = 0;
@@ -181,22 +215,22 @@ export function captureGeometry() {
   const calls = Object.fromEntries(names.map((name) => [name, 0]));
 
   for (let round = 0; round < 40000; round++) {
-    randomizeSlots(game, random);
+    const records = randomStreet(game, random);
     const name = names[round % names.length];
     let result;
 
     try {
-      result = ACTIONS[name](game, random);
+      result = ACTIONS[name](game, random, records);
     } catch (error) {
       result = String(error);
     }
 
-    chains[name].update(JSON.stringify([result, state(game)]));
+    chains[name].update(JSON.stringify([result, state(game, records)]));
     calls[name]++;
   }
 
   return {
-    extents: extents(game),
+    extents: extents(),
     calls,
     chains: Object.fromEntries(names.map((name) => [name, chains[name].digest('hex')])),
   };

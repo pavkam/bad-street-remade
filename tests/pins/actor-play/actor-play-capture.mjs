@@ -5,11 +5,12 @@ import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
 import { loadRuntimeArtwork } from '../../adapters/artwork.mjs';
 import { unitRecord } from '../../adapters/unit-record.mjs';
+import { namesOf, othersOf, statesOf } from '../../adapters/street-units.mjs';
 
 // Records, frame by frame, how the actors behave in whole games: a two-player game with
 // alternating turns, deaths, respawns and continues, and a one-player stage with held attacks while
-// the heading is opposite to the facing. It captures every unit's record after each stage frame and
-// every sound request.
+// the heading is opposite to the facing. It captures the record of everyone in the street after each
+// stage frame, in the order they came in, and every sound request.
 const artwork = loadRuntimeArtwork();
 
 function lcg(seed) {
@@ -22,7 +23,14 @@ function lcg(seed) {
   };
 }
 
-const unitRow = (unit) => JSON.stringify(unitRecord(unit));
+/** Everyone in the street, in the order they came in, as one line. */
+function streetRow(game) {
+  const name = namesOf(game.units);
+
+  return statesOf(game)
+    .map((state) => JSON.stringify(unitRecord(state, name)))
+    .join('|');
+}
 
 async function play(seed, onBoundary) {
   const completed = Symbol('scenario complete');
@@ -104,7 +112,7 @@ async function twoPlayerAlternation() {
   let openedPlayers = false;
   let frames = 0;
   const sounds = await play(11, (name, game) => {
-    const { session, slots } = game;
+    const { session, units } = game;
 
     if (name === 'menu.ready') {
       if (!openedPlayers) {
@@ -129,10 +137,10 @@ async function twoPlayerAlternation() {
       game.keyboard[frames % 60 < 30 ? 'press' : 'release']('ArrowRight', '');
 
       if (frames % 90 === 45) {
-        slots.player.health = 0;
+        units.player.health = 0;
       }
 
-      rows.push(slots.items.map(unitRow).join('|'));
+      rows.push(streetRow(game));
     }
 
     return false;
@@ -165,7 +173,7 @@ async function heldAttacksAgainstFacing(stagePresses) {
   let pressed = 0;
   let frames = 0;
   const sounds = await play(23 + stagePresses, (name, game) => {
-    const { slots } = game;
+    const { units } = game;
 
     if (name === 'menu.ready') {
       game.keyboard.press(
@@ -186,10 +194,9 @@ async function heldAttacksAgainstFacing(stagePresses) {
       // Bring a live enemy next to the player as an attack starts, so the attack lands and its hold
       // loops (which compare the held command) run.
       if (frames % 25 === 2 && held.includes('Enter')) {
-        const player = slots.player;
-        const enemy = slots.items.find(
-          (entity) => entity !== slots.player && entity.role !== undefined,
-        );
+        const { player } = units;
+        // The one of the others who has been in the street longest.
+        const [enemy] = othersOf(game);
 
         if (enemy) {
           enemy.x = (player.x + (player.facing === 0 ? 28 : 484)) % 512;
@@ -200,12 +207,12 @@ async function heldAttacksAgainstFacing(stagePresses) {
       // Turn the player round in the middle of a hold, so the heading it set is opposite to its
       // facing while the attack command is still held.
       if (frames % 25 === 12 && held.includes('Enter')) {
-        const player = slots.player;
+        const { player } = units;
 
         player.facing = 1 - player.facing;
       }
 
-      rows.push(slots.items.map(unitRow).join('|'));
+      rows.push(streetRow(game));
 
       return frames === 900;
     }
