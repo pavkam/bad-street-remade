@@ -6,6 +6,13 @@ import { parseNote, tuned } from '../../../dist/audio/pitch.js';
 // spellings from the measured endpoints. The comparison below checks the entire path,
 // including the original instrument speed, so a change of endpoint cannot pass silently.
 const TARGETS = new Map([
+  [17440, 'G6'],
+  [8224, 'G4'],
+  [5680, 'F1'],
+  [5408, 'F1'],
+  [16544, 'G6'],
+  [2120, 'A2'],
+  [1610, 'A3'],
   [9680, 'G5'],
   [20480, 'G12'],
   [9152, 'G4'],

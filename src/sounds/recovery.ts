@@ -12,6 +12,13 @@ export const recovery = track([
     yield hold(667, { vibrato });
   },
   function* () {
+    yield play('D1', 28, { legato: true });
+    yield glideTo('G2', 500, { cents: 6 });
+    yield play('C2', 28, { legato: true });
+    yield glideTo('A2', 1333, { cents: 34, legato: true });
+    yield glideTo('D#3', 1333, { cents: 43 });
+  },
+  function* () {
     yield play('C2', 28, { legato: true });
     yield glideTo('F3', 500, { cents: -39 });
     yield play('C2', 28, { legato: true });

@@ -1,4 +1,7 @@
-import { withRecordedSound } from './adapters/recorded/recorded-sound.mjs';
+import { INNER_VOICES } from './audio-cues/inner-voices.mjs';
+import { archivedComposer } from './audio-cues/archived-composer.mjs';
+import { selectorOfCue } from './adapters/recorded/cue-numbers.mjs';
+import { withRecordedSound, withSingleSpeaker } from './adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
@@ -58,44 +61,87 @@ for (const [index, expected] of expectedTraces.entries()) {
   });
 }
 
-test('a track has one or two parts', () => {
-  const part = () => [play('A4', 111)];
+for (const [name, original] of Object.entries(INNER_VOICES)) {
+  test(`${name} plays the restored part as written`, () => {
+    const sound = sounds(selectorOfCue(name));
+    const [live, archived] = channels(track([sound.parts[1], () => original(archivedComposer())]));
+    let heard = false;
+    const audio = synthesizer({
+      ...NO_OUTPUT,
+      playTones(frequencies) {
+        heard ||= frequencies[1] > 0;
+      },
+    });
 
-  assert.equal(track([part]).parts.length, 1);
-  assert.equal(track([part, part]).parts.length, 2);
+    audio.play(sound, 1, name);
+
+    for (let step = 0; step < (name === 'street-theme' ? 3072 : 180); step++) {
+      live.step();
+      archived.step();
+      assert.equal(live.playing, archived.playing, `step ${step}`);
+      assert.deepEqual(live.heard, archived.heard, `step ${step}`);
+
+      if (step % 2 === 0) {
+        audio.tick();
+      }
+    }
+
+    assert.ok(heard, 'the restored part reached the speaker');
+  });
+}
+
+test('a track accepts any positive number of simultaneous parts', () => {
+  const parts = Array.from({ length: 32 }, (_, i) => () => [play('A4', 111, { cents: i })]);
+  const requests = [];
+  const audio = synthesizer({ ...NO_OUTPUT, playTones: (tones) => requests.push(tones) });
+
   assert.throws(() => track([]), RangeError);
-  assert.throws(() => track([part, part, part]), /one or two parts, received 3/);
+  audio.play(track(parts), 0, 'chord');
+  audio.tick();
+  assert.equal(new Set(requests[0]).size, 32);
+  assert.ok(requests[0].every((hz) => hz > 0));
 });
 
-test('both parts of a track are heard, taking turns when both have something new', () => {
-  const audio = synthesizer(NO_OUTPUT);
-  const asked = [];
+test('rests and shorter parts leave silent slots until the last part finishes', () => {
+  const requests = [];
+  const audio = synthesizer({
+    ...NO_OUTPUT,
+    playTones: (tones) => requests.push(tones),
+    silence: () => requests.push([]),
+  });
+  const chord = track([
+    () => [play('A4', 28)],
+    () => [rest(56), play('A4', 83, { legato: true })],
+    () => [play('A5', 139, { legato: true })],
+    () => [play('C1', 28)],
+  ]);
 
-  audio.play(
-    track([() => [play('A4', 222, { legato: true })], () => [play('A5', 222, { legato: true })]]),
-    0,
-    'two notes at once',
-  );
+  audio.play(chord, 0, 'chord');
+  audio.tick();
+  const [[note, , octave, low]] = requests;
 
-  for (let tick = 0; tick < 2; tick++) {
-    advanceStep(audio);
-    advanceStep(audio);
-    asked.push(refreshed(audio).frequencyHz);
-  }
-
-  assert.ok(asked.every((hertz) => hertz !== null));
-  assert.ok(
-    Math.abs(asked[0] / asked[1] - 2) < 0.01,
-    'the second part first, an octave above the first',
-  );
+  assert.ok(low > 0 && low < 47);
+  assert.equal(octave, note * 2);
+  assert.deepEqual(requests[0], [note, 0, octave, low]);
+  audio.tick();
+  audio.tick();
+  assert.equal(audio.playing, chord);
+  assert.deepEqual(requests.slice(1), [
+    [0, note, octave, 0],
+    [0, note, octave, 0],
+  ]);
+  audio.tick();
+  assert.equal(audio.playing, undefined);
+  assert.deepEqual(requests[3], []);
 });
 
 // Measured numbers: the lowest pitch that is heard, and the pitch at which a sweep folds back to the bottom.
-test('the synthesizer keeps the measured pitch limits to the bit', () => {
+test('the recorded speaker keeps the measured pitch limits to the bit', () => {
   const hertzPerUnit = 0.061133012491096164;
   const asked = (note) => {
     const audio = synthesizer(NO_OUTPUT);
 
+    withSingleSpeaker({ audio });
     audio.play(track([() => [play(note, 111)]]), 0, 'one note');
     advanceStep(audio);
     advanceStep(audio);
@@ -112,18 +158,19 @@ test('the synthesizer keeps the measured pitch limits to the bit', () => {
 });
 
 test('the jump climbs from D2 to 34 cents below E3 in one second', () => {
-  const pair = channels(jump);
-  const [melody, bass] = pair;
+  const parts = channels(jump);
+  const [melody, harmony, bass] = parts;
 
   for (let step = 0; step <= 36; step++) {
-    assert.equal(stepChannels(pair), 'continues');
+    assert.equal(stepChannels(parts), 'continues');
     assert.equal(melody.pitch, 1204 + 40 * step);
+    assert.equal(harmony.pitch, 9632 + 192 * step);
     assert.equal(bass.pitch, step === 0 ? 602 : 1604);
     assert.equal(melody.struck, step < 36);
   }
 
   assert.equal(melody.pitch, 2644);
-  assert.equal(stepChannels(pair), 'ended');
+  assert.equal(stepChannels(parts), 'ended');
 });
 
 test('each instruction owns its duration and modulation', () => {

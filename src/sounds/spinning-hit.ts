@@ -8,6 +8,11 @@ export const spinningHit = track([
     yield play('C2', 333, { vibrato });
   },
   function* () {
+    const vibrato = { depth: 252, periodMs: 111, pull: 1 };
+
+    yield play('C8', 333, { vibrato });
+  },
+  function* () {
     yield play('G2', 333);
   },
 ]);

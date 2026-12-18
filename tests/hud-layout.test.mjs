@@ -18,7 +18,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   const game = new Game(STAND_IN_DISPLAY, {
     clock,
     randomInteger: () => 0,
-    speaker: { playTone() {}, playNoise() {}, silence() {} },
+    speaker: { playTones() {}, playNoise() {}, silence() {} },
     async waitMilliseconds() {},
     async yieldInput() {
       assert.fail('unexpected input wait');

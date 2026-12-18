@@ -2,7 +2,7 @@ import type { AudioSink, NoiseBurst } from './index.js';
 
 /** The gain of the output, which the tone and the noise share (1 is full scale). */
 const OUTPUT_VOLUME = 0.1;
-/** Sound below this frequency is filtered out of the output. */
+/** The high-pass filter attenuates lower frequencies. */
 const HIGH_PASS_HERTZ = 80;
 
 function ok(condition: unknown, message: string): asserts condition {
@@ -11,13 +11,10 @@ function ok(condition: unknown, message: string): asserts condition {
   }
 }
 
-/**
- * The browser's sound: one square wave, and a noise that takes its place while it plays (mixed with the
- * tone it would sound brighter).
- */
+/** A square wave for each part. Impact noise temporarily mutes the whole mix. */
 export function browserAudioSink(): AudioSink {
   let context: AudioContext | undefined;
-  let oscillator: OscillatorNode | undefined;
+  const tones: { oscillator: OscillatorNode; gain: GainNode }[] = [];
   let toneGain: GainNode | undefined;
   let outputGain: GainNode | undefined;
   let activeNoise: AudioBufferSourceNode | undefined;
@@ -30,21 +27,18 @@ export function browserAudioSink(): AudioSink {
     try {
       // Keep the context available for cleanup even if creating a node fails.
       context = new AudioContext();
-      const tone = context.createOscillator();
 
       toneGain = context.createGain();
       outputGain = context.createGain();
       const highPass = context.createBiquadFilter();
 
-      tone.type = 'square';
       toneGain.gain.value = 0;
       outputGain.gain.value = OUTPUT_VOLUME;
       highPass.type = 'highpass';
       highPass.frequency.value = HIGH_PASS_HERTZ;
-      tone.connect(toneGain).connect(outputGain);
+      toneGain.connect(outputGain);
       outputGain.connect(highPass).connect(context.destination);
-      tone.start();
-      oscillator = tone;
+      addTone(context, toneGain);
       await context.resume();
     } catch (error) {
       console.warn('Browser audio activation unavailable', error);
@@ -57,8 +51,12 @@ export function browserAudioSink(): AudioSink {
 
     activeNoise?.stop();
     activeNoise = undefined;
-    oscillator?.stop();
-    oscillator = undefined;
+
+    for (const { oscillator } of tones) {
+      oscillator.stop();
+    }
+
+    tones.length = 0;
     toneGain = undefined;
     outputGain = undefined;
     context = undefined;
@@ -81,14 +79,44 @@ export function browserAudioSink(): AudioSink {
     toneGain.gain.setValueAtTime(tonePlays && !activeNoise ? 1 : 0, context.currentTime);
   }
 
-  function playTone(frequencyHz: number): void {
+  function addTone(audio: AudioContext, bus: GainNode): void {
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+
+    oscillator.type = 'square';
+    gain.gain.value = 0;
+    oscillator.connect(gain).connect(bus);
+    oscillator.start();
+    tones.push({ oscillator, gain });
+  }
+
+  function playTones(frequenciesHz: readonly number[]): void {
     if (!context) {
       return;
     }
 
-    ok(oscillator, 'An active audio sink needs an oscillator');
-    oscillator.frequency.setValueAtTime(frequencyHz, context.currentTime);
-    tonePlays = true;
+    ok(toneGain, 'An active audio sink needs a tone gain');
+
+    while (tones.length < frequenciesHz.length) {
+      addTone(context, toneGain);
+    }
+
+    // Share the original volume across the sounding parts. A rest never renumbers
+    // the other oscillators or resets their phase.
+    const count = frequenciesHz.filter((hz) => hz > 0).length;
+    const at = context.currentTime;
+
+    for (const [index, { oscillator, gain }] of tones.entries()) {
+      const hz = frequenciesHz[index] ?? 0;
+
+      if (hz > 0) {
+        oscillator.frequency.setValueAtTime(hz, at);
+      }
+
+      gain.gain.setValueAtTime(hz > 0 ? 1 / count : 0, at);
+    }
+
+    tonePlays = count > 0;
     updateToneGain();
   }
 
@@ -123,7 +151,7 @@ export function browserAudioSink(): AudioSink {
     source.start();
   }
 
-  return { activate, close, playTone, playNoise, silence };
+  return { activate, close, playTones, playNoise, silence };
 }
 
 /**

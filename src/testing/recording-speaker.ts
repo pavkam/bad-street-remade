@@ -19,8 +19,12 @@ export class RecordingSpeaker implements AudioSink {
     return Promise.resolve();
   }
 
-  playTone(frequencyHz: number): void {
-    this.requests.push({ tick: this.clock.readTick(), kind: 'tone', frequencyHz });
+  playTones(frequenciesHz: readonly number[]): void {
+    this.requests.push({
+      tick: this.clock.readTick(),
+      kind: 'tones',
+      frequenciesHz: [...frequenciesHz],
+    });
   }
 
   playNoise({ milliseconds }: NoiseBurst): void {

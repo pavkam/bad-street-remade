@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { soundsOf } from '../adapters/audio-cue.mjs';
-import { archivedComposer } from './archived-composer.mjs';
 import { compareScore, scoredBeat } from '../adapters/recorded/score.mjs';
-import { INNER_VOICES } from './inner-voices.mjs';
 import {
-  nameOfSound,
   RECORDED_CUES,
   recordedPriorities,
   selectorOfCue,
@@ -108,9 +105,9 @@ function takePhrase(voice, phrase, where) {
     const next =
       changes.length > 0 && instrumentFromArchive(RECORDED_CATALOG.instruments[changes[0]]);
 
-    // These two changes only set a slide rate on a plain note. Their positions
+    // These changes only set a slide rate on a plain note. Their positions
     // are inaudible until the following slide starts.
-    const startsAt = phrase === 58 ? 2 : phrase === 70 && changes[0] === 29 ? 19 : 0;
+    const startsAt = phrase === 58 ? 2 : [70, 71].includes(phrase) && changes[0] === 29 ? 19 : 0;
 
     if (next && steps - stepsLeft >= startsAt && isPlayedOn(beat, next, voice.archived)) {
       voice.instrument = next;
@@ -150,29 +147,17 @@ function asWritten(sounds, { octaves }) {
     : { ...sounds, octave: sounds.octave - octaves };
 }
 
-/**
- * The three voices the catalog numbers: the game's first, the inner voice the game dropped (inner-voices.mjs)
- * and the game's second.
- */
-function recordedVoices(sound) {
-  const [first, second] = sound.parts;
-
-  const inner = INNER_VOICES[nameOfSound(sound)];
-
-  return [first, inner && (() => inner(archivedComposer())), second];
-}
-
 /** The beats of every phrase of the catalog, taken from the game's sounds played beside its tracks. */
 export async function playedPhrases(root) {
   const soundFor = await soundsOf(root);
   const played = [];
 
   for (const { cue, tracks } of RECORDED_CATALOG.cues) {
-    const voices = recordedVoices(soundFor(cue));
+    const voices = soundFor(cue).parts;
 
     for (const { voice, commands } of tracks) {
       const { phrases, ends } = phrasesOf(commands);
-      const archived = voice === 1 || RECORDED_CUES[cue].startsWith('unused-');
+      const archived = RECORDED_CUES[cue].startsWith('unused-');
       const beats = (voices[voice]?.() ?? [])[Symbol.iterator]();
       const playing = { beats, instrument: NO_INSTRUMENT, archived, current: [], scored: [] };
 

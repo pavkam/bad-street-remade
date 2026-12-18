@@ -9,6 +9,12 @@ export const bulldogAttack = track([
     yield hold(56, { vibrato });
   },
   function* () {
+    const vibrato = { depth: 252, periodMs: 111, pull: 1 };
+
+    yield play('C9', 111, { vibrato });
+    yield hold(56, { vibrato });
+  },
+  function* () {
     yield play('G1', 111);
     yield hold(56);
   },

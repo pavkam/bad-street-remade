@@ -1,7 +1,5 @@
-// The inner voices of the original's sounds: the second of its three, which its speaker never played. The game
-// dropped them (Alex, 2026-12-18); they stay here as the evidence of the original's score, so that the catalog and
-// the content hashes of its notes are still checked (catalog.mjs). Each is the voice as the game had it, by the
-// name of its cue (tests/adapters/recorded/cue-numbers.mjs).
+// Independent copy of the middle parts in the step notation used before their removal.
+// audio-effects.test.mjs checks the restored parts against these by cue name.
 
 /** How often it repeats its last note. */
 const REPEATS = 9;

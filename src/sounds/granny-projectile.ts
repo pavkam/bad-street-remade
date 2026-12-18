@@ -8,4 +8,9 @@ export const grannyProjectile = track([
     yield glideTo('D5', 167, { cents: 8.6, legato: true });
     yield glideTo('G3', 1333, { overMs: 1321.9 });
   },
+  function* () {
+    yield play('G5', 56, { legato: true });
+    yield glideTo('C6', 167, { cents: 28.8, legato: true });
+    yield glideTo('B4', 1333, { cents: 27.2 });
+  },
 ]);

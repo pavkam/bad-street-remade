@@ -62,6 +62,7 @@ function harness(t) {
     sampleRate = 1000;
     destination = {};
     gains = [];
+    oscillators = [];
     sources = [];
     constructor() {
       contexts.push(this);
@@ -69,6 +70,8 @@ function harness(t) {
 
     createOscillator() {
       this.oscillator = { ...node(), frequency: param() };
+
+      this.oscillators.push(this.oscillator);
 
       return this.oscillator;
     }
@@ -200,13 +203,13 @@ test('sessions own input, native audio and timers, then release everything befor
     assert.equal(h.intervals.size, 1);
     const audio = h.contexts.at(-1);
 
-    h.browser.speaker.playTone(440);
+    h.browser.speaker.playTones([440]);
     assert.deepEqual(audio.oscillator.frequency.events.at(-1), [440, 2]);
     h.browser.speaker.silence();
     assert.deepEqual(audio.gains[0].gain.events.at(-1), [0, 2]);
     h.browser.speaker.playNoise(impact);
     assert.equal(audio.sources[0].buffer.getChannelData(0).length, 80);
-    h.browser.speaker.playTone(220);
+    h.browser.speaker.playTones([220]);
     assert.deepEqual(audio.gains[0].gain.events.at(-1), [0, 2], 'impact owns the speaker');
     h.browser.speaker.playNoise(impact);
     assert.equal(audio.sources[0].stopped, true);
@@ -301,14 +304,41 @@ test('impact noise retains the original pulse count, low-frequency body and full
   );
 });
 
+test('the sink shares volume across sounding parts, reuses their oscillators and stops them all', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, playTones, close } = browser.speaker;
+
+  await activate();
+  const { oscillators, gains } = contexts[0];
+  const volumes = () => gains.slice(2).map(({ gain }) => gain.events.at(-1)[0]);
+
+  playTones([220, 330, 440, 550]);
+  assert.deepEqual(
+    oscillators.map(({ frequency }) => frequency.events.at(-1)),
+    [
+      [220, 2],
+      [330, 2],
+      [440, 2],
+      [550, 2],
+    ],
+  );
+  assert.deepEqual(volumes(), [0.25, 0.25, 0.25, 0.25]);
+  playTones([0, 333]);
+  assert.equal(oscillators.length, 4);
+  assert.deepEqual(oscillators[1].frequency.events.at(-1), [333, 2]);
+  assert.deepEqual(volumes(), [0, 1, 0, 0]);
+  await close();
+  assert.ok(oscillators.every(({ stopped }) => stopped));
+});
+
 test('audio sink methods work independently of their receiver and activation requires a closed sink', async (t) => {
   const { browser, contexts } = harness(t);
-  const { activate, close, playTone, silence } = browser.speaker;
+  const { activate, close, playTones, silence } = browser.speaker;
 
   await activate();
   await assert.rejects(activate(), /Close the audio sink/);
   assert.equal(contexts.length, 1);
-  playTone(440);
+  playTones([440]);
   silence();
   assert.deepEqual(contexts[0].gains[0].gain.events, [
     [1, 2],
@@ -320,7 +350,7 @@ test('audio sink methods work independently of their receiver and activation req
 
 test('a failed node setup releases its context and leaves silent playback available', async (t) => {
   const { browser, contexts } = harness(t);
-  const { activate, playTone, playNoise, silence } = browser.speaker;
+  const { activate, playTones, playNoise, silence } = browser.speaker;
 
   t.mock.method(console, 'warn', () => {});
   t.mock.method(globalThis.AudioContext.prototype, 'createGain', () => {
@@ -328,7 +358,7 @@ test('a failed node setup releases its context and leaves silent playback availa
   });
   await activate();
   assert.equal(contexts[0].closed, true);
-  playTone(440);
+  playTones([440]);
   playNoise(impact);
   silence();
   assert.equal(contexts[0].sources.length, 0);

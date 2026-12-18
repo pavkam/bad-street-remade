@@ -24,7 +24,7 @@ export async function captureOverlaps(root) {
       let tick = 0;
       const hash = createHash('sha256');
       const speaker = {
-        playTone(frequency) {
+        playTones([frequency]) {
           hash.update(JSON.stringify([tick, speakerVoice(game.audio), frequency]));
         },
         silence() {

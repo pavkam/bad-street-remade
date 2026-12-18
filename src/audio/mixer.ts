@@ -1,38 +1,25 @@
 import type { Channel } from './channel.js';
-import { COARSE, LOWEST_PITCH } from './pitch.js';
+import { COARSE } from './pitch.js';
 
 export interface Mixer {
-  readonly secondHeardLast: boolean;
-  next(channels: readonly Channel[]): number | undefined;
+  next(channels: readonly Channel[]): readonly number[];
 }
 
-/** The speaker plays one tone at a time. When both channels offer a pitch, they take turns. */
+/** Keep each part in its own slot, even while other parts rest or finish. */
 export function mixer(): Mixer {
-  const firstHistory = { coarse: 0, fine: 0 };
-  const secondHistory = { coarse: 0, fine: 0 };
-  let secondHeardLast = false;
+  const history: { coarse: number; fine: number }[] = [];
 
   return {
-    get secondHeardLast(): boolean {
-      return secondHeardLast;
-    },
+    next(channels): number[] {
+      return channels.map(({ heard, playing }, index) => {
+        if (!playing || heard.pitch === 0) {
+          return 0;
+        }
 
-    next([first, second]): number | undefined {
-      // Both channels advance their pitch history, even when only one is heard.
-      const firstPitch = first && offer(first.heard, firstHistory);
-      const secondPitch = second && offer(second.heard, secondHistory);
+        const last = (history[index] ??= { coarse: 0, fine: 0 });
 
-      if (secondPitch !== undefined && (firstPitch === undefined || !secondHeardLast)) {
-        secondHeardLast = true;
-
-        return secondPitch;
-      }
-
-      if (firstPitch !== undefined) {
-        secondHeardLast = false;
-      }
-
-      return firstPitch;
+        return offer(heard, last) ?? 0;
+      });
     },
   };
 }
@@ -44,10 +31,6 @@ function offer(
   last: { coarse: number; fine: number },
 ): number | undefined {
   const { pitch } = heard;
-
-  if (pitch < LOWEST_PITCH) {
-    return undefined;
-  }
 
   const coarse = Math.floor(pitch / COARSE);
   const fine = pitch % COARSE;

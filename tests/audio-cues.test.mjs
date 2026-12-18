@@ -97,15 +97,6 @@ test('original half-steps retain pitch, note zero, release and modulation', asyn
     advanceStep(audio);
     const channel = channelOfTrack(audio, track);
 
-    // The inner voice of the held strike: the game does not play it, so there is nothing to compare.
-    if (channel === undefined) {
-      if (step % 2 === 0) {
-        refreshed(audio);
-      }
-
-      continue;
-    }
-
     const [note, target, pitch, gate, remaining, released, articulation] = originalState;
 
     assert.deepEqual(
@@ -170,12 +161,12 @@ test('a mistuned or mistimed note and a coalesced repeated frequency fail the in
 
   const coalesced = await cueRecorder('.', {}, (game) => {
     const { output } = withRecordedSound(game).audio;
-    const playTone = output.playTone.bind(output);
+    const playTones = output.playTones.bind(output);
     let previous;
 
-    output.playTone = (frequency) => {
+    output.playTones = ([frequency]) => {
       if (previous !== frequency) {
-        playTone(frequency);
+        playTones([frequency]);
       }
 
       previous = frequency;

@@ -51,7 +51,7 @@ export async function playDemo(cause) {
         },
       },
       speaker: {
-        playTone(hz) {
+        playTones([hz]) {
           record(sound, 'tone', hz);
         },
         playNoise({ milliseconds }) {

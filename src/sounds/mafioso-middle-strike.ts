@@ -1,9 +1,13 @@
-import { glideTo, play, track } from '../audio/index.js';
+import { glideTo, hold, play, track } from '../audio/index.js';
 
 /** The mafioso's middle strike. */
 export const mafiosoMiddleStrike = track([
-  // Nothing to play.
   () => [],
+  function* () {
+    yield play('G5', 83);
+    yield hold(333);
+    yield hold(56);
+  },
   function* () {
     const vibrato = { depth: 255, periodMs: 111, begins: 'rising', pull: 52 } as const;
 

@@ -37,7 +37,7 @@ export async function capture(script) {
   const game = new Game(STAND_IN_DISPLAY, {
     randomInteger: seededDraws(),
     clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
-    speaker: { playTone() {}, playNoise() {}, silence() {} },
+    speaker: { playTones() {}, playNoise() {}, silence() {} },
     async waitMilliseconds() {},
     async yieldInput() {
       assert.fail('unexpected input stall');

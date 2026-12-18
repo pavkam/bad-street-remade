@@ -6,7 +6,7 @@ import { SoundPriority } from '../dist/units/sound-priority.js';
 import { extraLife, knockdown, streetTheme } from '../dist/sounds/index.js';
 import { soundsOf, startedCue } from './adapters/audio-cue.mjs';
 import { priorityOf, RECORDED_CUES } from './adapters/recorded/cue-numbers.mjs';
-import { withRecordedSound } from './adapters/recorded/recorded-sound.mjs';
+import { withRecordedSound, withSingleSpeaker } from './adapters/recorded/recorded-sound.mjs';
 import { cueRecorder } from './audio-cues/capture.mjs';
 import { withoutLeftovers } from './pins/sound-departures/sound-departures.mjs';
 
@@ -29,7 +29,7 @@ const recorded = Object.fromEntries(
     .map(([cue, ...ticks]) => [cue, ticks]),
 );
 const asItIs = (game) => game;
-const replay = await cueRecorder('.', {}, asItIs);
+const replay = await cueRecorder('.', {}, withSingleSpeaker);
 const soundFor = await soundsOf('.');
 const SHIPPED_EFFECTS = [...RECORDED_CUES.entries()].filter(
   ([selector, name]) => selector > THEME && !name.startsWith('unused-'),
@@ -114,7 +114,7 @@ function heardAfter(before, effect) {
     {},
     {
       speaker: {
-        playTone: (hertz) => (asked = hertz),
+        playTones: (hertz) => (asked = hertz),
         playNoise() {},
         silence: () => (asked = undefined),
       },
@@ -147,7 +147,7 @@ function themeTicks(prepare, { count, at, act }) {
   const ticks = [];
   let asked;
   const output = {
-    playTone: (hertz) => (asked = hertz),
+    playTones: (hertz) => (asked = hertz),
     playNoise() {},
     silence: () => (asked = undefined),
   };

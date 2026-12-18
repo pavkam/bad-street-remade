@@ -1,5 +1,5 @@
 /**
- * A track has one or two parts. Each part yields its own instructions.
+ * A track has one or more parts. Each part yields its own instructions.
  * The game gives tracks to `synthesizer(output)`. The page uses `browserAudioSink()`
  * and tests can supply their own output.
  */
@@ -70,14 +70,9 @@ interface MusicOptions {
   readonly pauseMs?: number;
 }
 
-const MAX_PARTS = 2;
-
-/**
- * Each part runs independently. The mixer alternates between them when both offer a pitch.
- * An effect ends when its last part ends. Music resumes where the effect interrupted it.
- */
+/** Parts play together. The track ends when the last part finishes. */
 export interface Track {
-  readonly parts: readonly [Part] | readonly [Part, Part];
+  readonly parts: readonly Part[];
   readonly entersAfterSteps: number;
   readonly pauseSteps: number;
 }
@@ -86,8 +81,8 @@ export function track(
   parts: Track['parts'],
   { entersAfterMs = 0, pauseMs = 0 }: MusicOptions = {},
 ): Track {
-  if (parts.length < 1 || parts.length > MAX_PARTS) {
-    throw new RangeError(`A track needs one or two parts, received ${String(parts.length)}`);
+  if (parts.length === 0) {
+    throw new RangeError('A track needs at least one part');
   }
 
   return {
@@ -106,15 +101,15 @@ export interface NoiseBurst {
   readonly longestPulseMilliseconds: number;
 }
 
-/** Where the sound goes: one tone, or a burst of noise, or silence. */
+/** Output for simultaneous tones, a burst of noise or silence. */
 export interface AudioSink {
   /** Prepare the sink for playback. */
   activate(): Promise<void>;
   /** Release playback resources. The sink can be activated again. */
   close(): Promise<void>;
-  /** Sounds this tone from now on; asked again at the same frequency, it is the same note going on. */
-  playTone(frequencyHz: number): void;
-  /** Sounds `noise` over the tone, which comes back after it. */
+  /** Replace the current mix. Each part keeps its own slot. Zero means that part is silent. */
+  playTones(frequenciesHz: readonly number[]): void;
+  /** Sounds `noise` over the tones, which resume when it ends. */
   playNoise(noise: NoiseBurst): void;
   silence(): void;
 }
@@ -123,7 +118,7 @@ export interface AudioSink {
 export const NO_OUTPUT: AudioSink = {
   activate: () => Promise.resolve(),
   close: () => Promise.resolve(),
-  playTone: () => undefined,
+  playTones: () => undefined,
   playNoise: () => undefined,
   silence: () => undefined,
 };
