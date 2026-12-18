@@ -26,12 +26,12 @@ function instruction(
   };
 }
 
-/** Strike a note at its written pitch. */
+/** Strike a note for the given number of milliseconds, with optional tuning and vibrato. */
 export function play(note: Note, milliseconds: number, options?: NoteOptions): Instruction {
   return instruction(parseNote(note), milliseconds, options);
 }
 
-/** Glide from the current pitch to the named endpoint. */
+/** Glide from the current pitch to the target. Use `overMs` to arrive before the instruction ends. */
 export function glideTo(
   note: Note,
   milliseconds: number,
@@ -54,7 +54,7 @@ export function glideTo(
   return { ...next, glide: { steps, wraps } };
 }
 
-/** Continue a note or silence. Settle on a pitch without striking a new note. */
+/** Continue a note or silence. The optional `on` changes the target without a new attack. */
 export function hold(
   milliseconds: number,
   { on, ...options }: NoteOptions & { readonly on?: Note } = {},
@@ -64,6 +64,7 @@ export function hold(
   return on === undefined ? next : { ...next, settle: parseNote(on) };
 }
 
+/** Keep this part silent for the given number of milliseconds. */
 export function rest(milliseconds: number): Instruction {
   return instruction('rest', milliseconds);
 }

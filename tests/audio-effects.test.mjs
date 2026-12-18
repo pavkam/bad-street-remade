@@ -5,7 +5,7 @@ import { withRecordedSound, withSingleSpeaker } from './adapters/recorded/record
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { channels, stepChannels } from '../dist/audio/channel.js';
+import { channel } from '../dist/audio/channel.js';
 import { jump } from '../dist/sounds/index.js';
 import { synthesizer } from '../dist/audio/synthesizer.js';
 import { Game } from '../dist/game/game.js';
@@ -64,7 +64,8 @@ for (const [index, expected] of expectedTraces.entries()) {
 for (const [name, original] of Object.entries(INNER_VOICES)) {
   test(`${name} plays the restored part as written`, () => {
     const sound = sounds(selectorOfCue(name));
-    const [live, archived] = channels(track([sound.parts[1], () => original(archivedComposer())]));
+    const live = channel(sound.parts[1]);
+    const archived = channel(() => original(archivedComposer()));
     let heard = false;
     const audio = synthesizer({
       ...NO_OUTPUT,
@@ -89,6 +90,22 @@ for (const [name, original] of Object.entries(INNER_VOICES)) {
     assert.ok(heard, 'the restored part reached the speaker');
   });
 }
+
+test('each call to track.channels starts independent parts at the beginning', () => {
+  const first = jump.channels();
+  const second = jump.channels();
+
+  assert.equal(first.length, jump.parts.length);
+  assert.equal(second.length, first.length);
+
+  for (const [index, part] of first.entries()) {
+    part.step();
+    part.step();
+    assert.equal(second[index].pitch, 0);
+    second[index].step();
+    assert.notEqual(second[index].pitch, part.pitch);
+  }
+});
 
 test('a track accepts any positive number of simultaneous parts', () => {
   const parts = Array.from({ length: 32 }, (_, i) => () => [play('A4', 111, { cents: i })]);
@@ -158,11 +175,15 @@ test('the recorded speaker keeps the measured pitch limits to the bit', () => {
 });
 
 test('the jump climbs from D2 to 34 cents below E3 in one second', () => {
-  const parts = channels(jump);
+  const parts = jump.channels();
   const [melody, harmony, bass] = parts;
 
   for (let step = 0; step <= 36; step++) {
-    assert.equal(stepChannels(parts), 'continues');
+    for (const part of parts) {
+      part.step();
+      assert.equal(part.playing, true);
+    }
+
     assert.equal(melody.pitch, 1204 + 40 * step);
     assert.equal(harmony.pitch, 9632 + 192 * step);
     assert.equal(bass.pitch, step === 0 ? 602 : 1604);
@@ -170,7 +191,11 @@ test('the jump climbs from D2 to 34 cents below E3 in one second', () => {
   }
 
   assert.equal(melody.pitch, 2644);
-  assert.equal(stepChannels(parts), 'ended');
+
+  for (const part of parts) {
+    part.step();
+    assert.equal(part.playing, false);
+  }
 });
 
 test('each instruction owns its duration and modulation', () => {
@@ -187,14 +212,14 @@ test('each instruction owns its duration and modulation', () => {
 });
 
 test('a glide rounds its path without losing its endpoint and can arrive early', () => {
-  const [channel] = channels(track([() => [play('G3', 28), glideTo('A3', 250, { overMs: 167 })]]));
+  const part = channel(() => [play('G3', 28), glideTo('A3', 250, { overMs: 167 })]);
 
-  channel.step();
-  assert.equal(channel.pitch, 3208);
+  part.step();
+  assert.equal(part.pitch, 3208);
 
   // 167 ms falls just after step six. The remaining steps stay on A3.
   for (const pitch of [3275, 3341, 3408, 3474, 3541, 3607, 3608, 3608, 3608]) {
-    channel.step();
-    assert.equal(channel.pitch, pitch);
+    part.step();
+    assert.equal(part.pitch, pitch);
   }
 });

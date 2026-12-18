@@ -4,18 +4,20 @@
  * and tests can supply their own output.
  */
 
+import { channel, type Channel } from './channel.js';
 import { stepsFor } from './time.js';
 
+/** Instructions for writing a part. Durations are in milliseconds. */
 export { glideTo, hold, play, rest } from './instruction.js';
 
 /** The twelve notes of an octave. */
 export type Pitch =
   'C' | 'CSharp' | 'D' | 'DSharp' | 'E' | 'F' | 'FSharp' | 'G' | 'GSharp' | 'A' | 'ASharp' | 'B';
 
-/** From the lowest up. From 8 on a pitch is too high for the range and folds back into it, lower. */
+/** Octave number. Pitches from octave 8 upward wrap around the synthesizer's range. */
 export type Octave = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
 
-/** Notes are written as D2, C#4, etc. */
+/** Pitch and octave together, for example `D2`, `C#4` or `CSharp4`. */
 export type Note = `${Pitch | 'C#' | 'D#' | 'F#' | 'G#' | 'A#'}${Octave}`;
 
 /** Vibrato settings for one instruction. The channel keeps the phase between notes. */
@@ -26,19 +28,23 @@ export interface VibratoOptions {
   readonly periodMs: number;
   /** Only publish pitch changes at the middle and end of each half cycle. */
   readonly stepped?: boolean;
+  /** Initial direction. Specifying it starts a full half cycle in that direction. */
   readonly begins?: 'rising' | 'falling';
   /** How strongly the pitch returns to the note between swings, in octave-zero pitch units. */
   readonly pull?: number;
 }
 
+/** Tuning, modulation and release settings for a single instruction. */
 export interface NoteOptions {
   /** Fine tuning relative to the measured note. One semitone is 100 cents. */
   readonly cents?: number;
+  /** Apply a repeating pitch variation during this instruction. */
   readonly vibrato?: VibratoOptions;
   /** Sound through the final step instead of releasing the note. */
   readonly legato?: boolean;
 }
 
+/** Control when a glide reaches its target and how it crosses the pitch range. */
 export interface GlideOptions extends NoteOptions {
   /** Arrive early and stay on the note for the remainder of the duration. */
   readonly overMs?: number;
@@ -46,15 +52,23 @@ export interface GlideOptions extends NoteOptions {
   readonly wraps?: number;
 }
 
-/** One instruction in the synthesizer's 36-step clock. */
+/** A note, rest or hold with its duration converted to musical steps. */
 export interface Instruction {
+  /** The note to strike, a silence, or a continuation of the previous sound. */
   readonly sounds: { readonly pitch: Pitch; readonly octave: number } | 'rest' | 'hold';
+  /** Duration in steps, including the release. */
   readonly steps: number;
+  /** Keep the note sounding through the last step. */
   readonly tied: boolean;
+  /** Fine tuning of the target relative to the written note. */
   readonly cents: number;
+  /** Optional target for a hold that changes pitch without a new attack. */
   readonly settle?: Exclude<Instruction['sounds'], string>;
+  /** Travel time in steps and signed number of crossings of the pitch range. */
   readonly glide?: { readonly steps: number; readonly wraps: number };
+  /** Pull toward the target per step, in octave-zero pitch units. */
   readonly slide: number | undefined;
+  /** Vibrato with its half period measured in musical steps. */
   readonly vibrato:
     (Omit<VibratoOptions, 'periodMs' | 'pull'> & { readonly halfCycleSteps: number }) | undefined;
 }
@@ -72,11 +86,17 @@ interface MusicOptions {
 
 /** Parts play together. The track ends when the last part finishes. */
 export interface Track {
+  /** Independent sequences in the order the mixer receives them. */
   readonly parts: readonly Part[];
+  /** Steps to advance silently when queuing this track as music. */
   readonly entersAfterSteps: number;
+  /** Steps to wait before music starts or resumes. */
   readonly pauseSteps: number;
+  /** Start one independent channel per part. Each call starts from the beginning. */
+  channels(): readonly Channel[];
 }
 
+/** Combine one or more simultaneous parts and set optional timing for use as music. */
 export function track(
   parts: Track['parts'],
   { entersAfterMs = 0, pauseMs = 0 }: MusicOptions = {},
@@ -87,17 +107,21 @@ export function track(
 
   return {
     parts,
+    channels: () => parts.map(channel),
     entersAfterSteps: entersAfterMs === 0 ? 0 : stepsFor(entersAfterMs),
     pauseSteps: pauseMs === 0 ? 0 : stepsFor(pauseMs),
   };
 }
 
-/** A burst of noise: irregular pulses, stretched together to its length. */
+/** A burst of irregular pulses stretched to fit a fixed duration. */
 export interface NoiseBurst {
+  /** Total duration of the burst. */
   readonly milliseconds: number;
+  /** Number of pulses to generate. */
   readonly pulses: number;
-  /** The shortest and the longest a pulse can be, before they are stretched. */
+  /** Minimum pulse duration before stretching. */
   readonly shortestPulseMilliseconds: number;
+  /** Maximum pulse duration before stretching. */
   readonly longestPulseMilliseconds: number;
 }
 
@@ -109,12 +133,13 @@ export interface AudioSink {
   close(): Promise<void>;
   /** Replace the current mix. Each part keeps its own slot. Zero means that part is silent. */
   playTones(frequenciesHz: readonly number[]): void;
-  /** Sounds `noise` over the tones, which resume when it ends. */
+  /** Mute the tones for the duration of the noise burst. */
   playNoise(noise: NoiseBurst): void;
+  /** Mute the tones. Any noise already playing runs to its end. */
   silence(): void;
 }
 
-/** An output that makes no sound, for a synthesizer nobody listens to. */
+/** A silent sink for running the synthesizer without audio hardware. */
 export const NO_OUTPUT: AudioSink = {
   activate: () => Promise.resolve(),
   close: () => Promise.resolve(),
@@ -123,33 +148,32 @@ export const NO_OUTPUT: AudioSink = {
   silence: () => undefined,
 };
 
-/** What a game asks of the sound system. */
+/** Controls for music, prioritized effects and impact noise. */
 export interface SoundSystem {
-  /** Everything is heard, or nothing is and every sound stands still. */
+  /** Whether the synthesizer advances music and effects on each tick. */
   readonly soundEnabled: boolean;
-  /** The music is heard, or stands still; effects play either way. */
+  /** Whether the music advances between effects. */
   readonly musicEnabled: boolean;
-  /** The effect playing, or the music when none is; nothing before either was asked for. */
+  /** The selected effect or music, if any. */
   readonly playing: Track | undefined;
-  /** Why the effect that plays was asked for, in the words of who did; nothing while none plays. */
+  /** The caller's reason for requesting the selected effect. */
   readonly reason: string | undefined;
-  /** Puts music behind the effects, from its beginning. It is heard from `playMusic` on. */
+  /** Prepare the music at its entry point for the next call to `playMusic`. */
   enqueue(music: Track): void;
-  /** Goes to the music, and ends the effect that plays. One that has not begun leaves the music as it was. */
+  /** Select the music. Cancelling an effect before it starts preserves the music's position. */
   playMusic(): void;
-  /**
-   * Plays an effect from its beginning, over the music or an effect of a lower priority. One of the same
-   * or a higher priority plays on, and this one is not heard. The reason is for whoever looks into what plays.
-   */
+  /** Start an effect if its priority exceeds that of the current selection. */
   play(effect: Track, priority: number, reason: string): void;
-  /** Ends this effect, if it is the one playing. */
+  /** Stop this effect if it is currently selected. */
   stop(effect: Track): void;
-  /** Sounds a burst of noise at once, whatever plays. */
+  /** Send a burst of noise to the sink immediately. */
   playNoise(noise: NoiseBurst): void;
+  /** Freeze or resume both music and effects. */
   toggleSound(): void;
+  /** Pause or resume music while allowing effects to play. */
   toggleMusic(): void;
-  /** Silence until the next tick. */
+  /** Mute the tones until the next playback tick. */
   silence(): void;
-  /** The next moment of the sound: two steps of what plays, then what is new of it to the output. */
+  /** Advance playback by two musical steps and send the resulting mix to the sink. */
   tick(): void;
 }
