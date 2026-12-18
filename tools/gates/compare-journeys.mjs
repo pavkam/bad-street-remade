@@ -204,9 +204,9 @@ function makeHand(context) {
     },
     *start() {
       hand.step('stage start');
-      hand.press('Digit4');
+      hand.press('Digit3');
       yield* hand.boundary('stage.enter');
-      hand.release('Digit4');
+      hand.release('Digit3');
     },
     *frames(count) {
       for (let frame = 0; frame < count; frame++) {
@@ -721,9 +721,9 @@ function scripted() {
     add(
       `the street entering, left by 1 after ${String(after)} presents`,
       opened(function* (h) {
-        h.press('Digit4');
+        h.press('Digit3');
         yield* h.boundary('stage.setup');
-        h.release('Digit4');
+        h.release('Digit3');
         h.step('street entering');
         yield* h.presents(after);
         h.press('Digit1');
@@ -1061,7 +1061,6 @@ async function loadBuild(root) {
     { Panorama },
     completion,
     probe,
-    recordedMenu,
     keyboard,
   ] = await Promise.all([
     // The loop moved into the page's module on 2026-12-17.
@@ -1085,7 +1084,6 @@ async function loadBuild(root) {
     load('tests/adapters/stage-completion.mjs'),
     load('tests/adapters/session-probe.mjs'),
     // The journeys press the original's menu keys; a build from before 2026-12-16 still has that menu.
-    load('tests/adapters/recorded/recorded-menu.mjs').catch(() => undefined),
     // The host brings the keyboard since 2026-12-17; before, a game had its own.
     load('dist/keyboard/browser-keyboard.js').catch(() => undefined),
   ]);
@@ -1102,7 +1100,6 @@ async function loadBuild(root) {
     artwork: { ...BUNDLED_ARTWORK, panoramas: panoramaStandIns(Panorama) },
     completion: completion.completionOfByte,
     progress: (player) => probe.setProgress(player, 1),
-    withRecordedMenu: recordedMenu?.withRecordedMenu ?? ((game) => game),
   };
 }
 
@@ -1197,8 +1194,6 @@ async function play(build, journey, keep) {
       step();
     },
   });
-
-  build.withRecordedMenu(game);
   context.game = game;
   context.script = journey.script(makeHand(context));
 

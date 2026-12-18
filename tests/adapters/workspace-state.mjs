@@ -8,7 +8,6 @@ import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
 import { firstBandOf, recordedFirstBand } from './recorded/first-band.mjs';
 import { ownerRecords } from '../pins/asset-allocation/owner-cells.mjs';
 
-import { recordedDevice } from './recorded/recorded-menu.mjs';
 import { SCREEN_COLOURS } from '../../dist/artwork/colours.js';
 import { colourOf } from '../../dist/rendering/colour.js';
 import { recordedNumber } from './recorded/game-colours.mjs';
@@ -53,7 +52,7 @@ export function workspaceStateOf(game) {
   // The fixtures kept the buttons held and the ones the last poll found; the game only reads the first.
   out['input.heldButtons'] = maskOf(game.keyboard.heldButtons());
   out['input.controls'] = maskOf(game.keyboard.heldButtons());
-  out['input.inputDevice'] = recordedDevice(game);
+  out['input.inputDevice'] = 'keyboard';
   // The demo's player is its own object now; the fixtures kept its gesture with the input.
   const { pollsLeft: demoPollsRemaining, held: heldDemoButtons } = game.demoPlayer;
 

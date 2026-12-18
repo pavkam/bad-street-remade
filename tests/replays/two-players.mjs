@@ -28,7 +28,7 @@ function twoPlayerCase(spec) {
     id: spec.id,
     menuKeys: [
       ['Digit2', '2'],
-      ['Digit4', '4'],
+      ['Digit3', '3'],
     ],
     // A score that makes the table asks for a name: Enter at the first poll ends it at once.
     pollKeys: {

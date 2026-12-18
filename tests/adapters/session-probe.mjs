@@ -11,7 +11,6 @@ import { buttonsOf, holdButtons, maskOf } from './buttons.mjs';
 import { packedFromPoints } from './bcd-score.mjs';
 import { hitResponseOf } from './recorded/dos-hit-response.mjs';
 import { completionOfByte } from './stage-completion.mjs';
-import { recordedDevice } from './recorded/recorded-menu.mjs';
 
 // The only place that knows how a score and the stage clock are stored. Scenarios and
 // expectations speak in packed decimal scores (0x123456 is 123,456 points) and whole seconds.
@@ -437,7 +436,7 @@ export function playerControlsOf(game) {
 
 /** One poll that finds the buttons of `source`, a control source in the original's stored form. */
 function pollFrom(game, source) {
-  holdButtons(game, maskOf(source.readHeldButtons(recordedDevice(game))));
+  holdButtons(game, maskOf(source.readHeldButtons('keyboard')));
   polls.set(game, {
     controls: maskOf(game.keyboard.heldButtons()),
     fire: (fireByteOf(game) >> 1) | (game.readFire() ? 0x80 : 0),
