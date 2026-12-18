@@ -34,9 +34,8 @@ function strip({ width, pixels }, x, y, length) {
 
 test('the clock disappears for three frames, stays held during entry and leaves the rest of the picture alone', () => {
   const { panel, screen } = display();
-  const { clock } = panel;
 
-  clock.show(9);
+  panel.showTime(9);
   const lit = screen.compose().pixels.slice();
   const dark = lit.slice();
 
@@ -52,17 +51,17 @@ test('the clock disappears for three frames, stays held during entry and leaves 
   );
 
   for (let frame = 0; frame < 7; frame++) {
-    clock.blinkLowTimeWarning();
+    panel.blinkLowTimeWarning();
     const expected = frame >= 3 && frame < 6 ? lit : dark;
 
     assert.deepEqual(screen.compose().pixels, expected, `warning frame ${frame}`);
   }
 
-  clock.hold();
-  clock.resetFlash();
-  clock.show(120);
+  panel.holdClock();
+  panel.resetFlash();
+  panel.showTime(120);
   assert.deepEqual(screen.compose().pixels, dark);
-  clock.release();
+  panel.releaseClock();
   const digits = strip(screen.compose(), 152, 0, 24);
 
   assert.deepEqual(
@@ -145,7 +144,7 @@ test('the entire HUD scales independently on each axis, including right-aligned 
   panel.showScore('second', 789);
   panel.showLives('first', 5);
   panel.showLives('second', 3);
-  panel.clock.show(120);
+  panel.showTime(120);
   panel.startStamina();
   panel.updateStamina(7, 4);
   const original = screen.compose();
@@ -178,8 +177,8 @@ test('a replacement background covers the panel at fractional scales and stops a
   const panel = hud({ font, pictures: new Map([['background', background]]) });
 
   // Keep the panel bare so all four corners of the stretched artwork are visible.
-  panel.clock.show(9);
-  panel.clock.blinkLowTimeWarning();
+  panel.showTime(9);
+  panel.blinkLowTimeWarning();
 
   for (const [width, height] of [
     [853, 479],

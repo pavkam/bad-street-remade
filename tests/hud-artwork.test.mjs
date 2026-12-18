@@ -2,16 +2,16 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
 import artwork from '../dist/page/compiled-artwork.js';
-import { hudPictureNames } from '../dist/hud/pictures.js';
-import { fileBitmap } from './adapters/artwork.mjs';
+import { fileBitmap, hudPictures } from './adapters/artwork.mjs';
 
-test('the HUD background and bar pieces match the artwork files', () => {
+test('the HUD draws all its imported PNGs without a second copy in the artwork pack', () => {
+  const pictures = hudPictures();
   const files = readdirSync('assets/graphics/hud').sort();
 
-  assert.deepEqual(files, hudPictureNames.map((name) => `${name}.png`).sort());
-  assert.deepEqual([...artwork.hud.keys()].sort(), [...hudPictureNames].sort());
+  assert.equal('hud' in artwork, false);
+  assert.deepEqual(files, [...pictures.keys()].map((name) => `${name}.png`).sort());
 
-  for (const name of hudPictureNames) {
-    assert.deepEqual(artwork.hud.get(name), fileBitmap(`assets/graphics/hud/${name}.png`), name);
+  for (const [name, picture] of pictures) {
+    assert.deepEqual(picture, { name, ...fileBitmap(`assets/graphics/hud/${name}.png`) }, name);
   }
 });

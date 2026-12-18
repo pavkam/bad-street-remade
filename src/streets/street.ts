@@ -1,4 +1,4 @@
-import { CLOCK_DIGITS } from '../hud/layout.js';
+import { CLOCK_DIGITS } from '../hud/index.js';
 import { STREET_COLUMN_UNITS } from './camera.js';
 import type { Checkpoint, StreetAttacks, StreetMark, StreetSpec } from './index.js';
 import { type PanoramaPicture, panoramaUnits } from './panorama.js';

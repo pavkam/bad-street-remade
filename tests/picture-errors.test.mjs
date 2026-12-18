@@ -11,6 +11,8 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { build } from 'esbuild';
+import { pngImport } from '../tools/build/png-import.mjs';
 import { spriteFiles } from '../dist/units/families.js';
 import artwork from '../dist/page/compiled-artwork.js';
 import { decodeIndexedPng, encodeIndexedPng } from '../tools/build/indexed-png.mjs';
@@ -88,16 +90,37 @@ test('the undamaged copy builds, and builds the artwork the game ships', async (
   assert.equal(built.sprites.size, artwork.sprites.size);
 });
 
-test('the HUD background must cover the previous frame', () =>
-  refuses(
-    'hud/background.png',
-    (bytes) => {
-      const picture = decodeIndexedPng(bytes, 'hud/background.png');
+test('the HUD background must cover the previous frame', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'badstr-hud-'));
+  const folder = join(root, 'assets/graphics/hud');
+  const file = join(folder, 'background.png');
 
-      return encodeIndexedPng({ ...picture, transparent: picture.pixels[0] });
-    },
-    /background must be opaque/,
-  ));
+  try {
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(
+      file,
+      encodeIndexedPng({
+        width: 1,
+        height: 1,
+        palette: [0],
+        pixels: Uint8Array.of(0),
+        transparent: 0,
+      }),
+    );
+    await assert.rejects(
+      build({
+        entryPoints: [file],
+        plugins: [pngImport],
+        write: false,
+        logLevel: 'silent',
+        format: 'esm',
+      }),
+      /background.png: The status panel background must be opaque/,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 test('a truncated picture file is refused with its name', () =>
   refuses(FIRST_SPRITE, (bytes) => bytes.subarray(0, 10), /Damaged PNG|Not a PNG/));

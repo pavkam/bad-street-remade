@@ -7,7 +7,6 @@ import { pictureOf } from './picture-pack.mjs';
 const TITLE_FILE = 'assets/graphics/title.png';
 const SPLASH_FILE = 'assets/graphics/splash.png';
 const SPRITE_FOLDER = 'assets/graphics/sprites';
-const HUD_FOLDER = 'assets/graphics/hud';
 
 /**
  * The names of every picture below a folder, as the poses name them (`player/walk-wide`, the
@@ -34,11 +33,7 @@ function titlePicture(picture, file, size) {
 
 /** Validate the shipped files and build the pictures in the form GameArtwork expects. */
 export async function shippedArtwork(root, spriteFiles) {
-  const load = (path) => import(pathToFileURL(join(root, 'dist', path)).href);
-  const [{ PICTURE_SIZE }, { hudPictureNames }] = await Promise.all([
-    load('rendering/index.js'),
-    load('hud/pictures.js'),
-  ]);
+  const { PICTURE_SIZE } = await import(pathToFileURL(join(root, 'dist/rendering/index.js')).href);
   const monochromeWidth = PICTURE_SIZE.width * 2;
   const read = async (file) => new Uint8Array(await readFile(join(root, file)));
   const named = [...new Set(spriteFiles)].sort();
@@ -55,40 +50,12 @@ export async function shippedArtwork(root, spriteFiles) {
     );
   }
 
-  const hudFiles = await bitmapNames(join(root, HUD_FOLDER));
+  const sprites = new Map();
 
-  for (const name of hudFiles.filter((file) => !hudPictureNames.includes(file))) {
-    throw new PictureError(`${HUD_FOLDER}/${name}.png`, 'The status panel names no such picture');
-  }
+  for (const name of named) {
+    const file = `${SPRITE_FOLDER}/${name}.png`;
 
-  for (const name of hudPictureNames.filter((file) => !hudFiles.includes(file))) {
-    throw new PictureError(
-      `${HUD_FOLDER}/${name}.png`,
-      'The status panel names this picture but the file is missing',
-    );
-  }
-
-  async function pictures(folder, names) {
-    const result = new Map();
-
-    for (const name of names) {
-      const file = `${folder}/${name}.png`;
-
-      result.set(name, pictureOf(decodeIndexedPng(await read(file), file)));
-    }
-
-    return result;
-  }
-
-  const sprites = await pictures(SPRITE_FOLDER, named);
-  const hud = await pictures(HUD_FOLDER, hudPictureNames);
-
-  // A transparent pixel here would leave the previous frame visible on the reusable screen.
-  if (hud.get('background').pixels.includes(0)) {
-    throw new PictureError(
-      `${HUD_FOLDER}/background.png`,
-      'The status panel background must be opaque',
-    );
+    sprites.set(name, pictureOf(decodeIndexedPng(await read(file), file)));
   }
 
   const splash = decodeIndexedPng(await read(SPLASH_FILE), SPLASH_FILE);
@@ -110,5 +77,5 @@ export async function shippedArtwork(root, spriteFiles) {
     PICTURE_SIZE,
   );
 
-  return { sprites, hud, splash: pictureOf(splash), title: pictureOf(titleFile) };
+  return { sprites, splash: pictureOf(splash), title: pictureOf(titleFile) };
 }

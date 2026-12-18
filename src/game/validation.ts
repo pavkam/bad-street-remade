@@ -62,9 +62,12 @@ function validateOptions(options: GameOptions): void {
   if (artwork !== undefined) {
     validateObject(artwork, 'Artwork');
     validateObject(artwork.sprites, 'Sprite pictures');
-    validateObject(artwork.hud, 'HUD pictures');
     validateMethods(artwork.sprites, 'Sprite picture lookup', 'get');
-    validateMethods(artwork.hud, 'HUD picture lookup', 'get');
+
+    if (artwork.hud !== undefined) {
+      validateObject(artwork.hud, 'HUD pictures');
+      validateMethods(artwork.hud, 'HUD picture lookup', 'get');
+    }
 
     if (artwork.panoramas !== undefined) {
       validateObject(artwork.panoramas, 'Panoramas');

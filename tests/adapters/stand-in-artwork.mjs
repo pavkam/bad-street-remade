@@ -1,3 +1,4 @@
+import { hudPictures } from './artwork.mjs';
 import { layoutPictures, withDuskNames } from './street-layouts.mjs';
 import { colourOf, SCREEN_COLOURS } from '../../dist/rendering/colour.js';
 import { PALETTE } from './palette-numbers.mjs';
@@ -148,7 +149,7 @@ function standInFont(text) {
   return { width, height: 8, pixels };
 }
 
-const hud = standIns('hud', shippedArtwork.hud);
+const hud = standIns('hud', hudPictures());
 
 // The recorded frames used a solid blue panel. Keep that test backdrop independent of repaints.
 hud.set('background', {

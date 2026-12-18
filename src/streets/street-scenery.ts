@@ -1,5 +1,5 @@
 import { SCREEN_COLOURS } from '../rendering/colour.js';
-import { PANEL } from '../hud/layout.js';
+import { HUD_HEIGHT } from '../hud/index.js';
 import type { Area, Layer, Picture, Surface } from '../rendering/index.js';
 import { type Camera, STREET_COLUMN_UNITS, STREET_HEIGHT } from './camera.js';
 import type { PanoramaPicture } from './panorama.js';
@@ -25,7 +25,7 @@ interface StreetEntry {
  * colour while a screen shows no street.
  */
 export class StreetScenery implements Layer {
-  readonly frame: Area = { left: 0, top: PANEL.height, width: 100, height: 100 - PANEL.height };
+  readonly frame: Area = { left: 0, top: HUD_HEIGHT, width: 100, height: 100 - HUD_HEIGHT };
   /** The street the screen shows; undefined on a screen without one. */
   entry: StreetEntry | undefined;
 

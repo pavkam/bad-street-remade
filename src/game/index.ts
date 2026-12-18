@@ -52,8 +52,8 @@ export interface GameArtwork {
   title: Picture;
   /** Every pose's picture, by the pose's image name (`player/walk-wide`). */
   sprites: ReadonlyMap<string, Picture>;
-  /** The status panel's background and bar pieces, by name (`HudPictureName`). */
-  hud: ReadonlyMap<string, Picture>;
+  /** Optional replacements for HUD artwork, keyed by filename without its extension. */
+  hud?: ReadonlyMap<string, Picture>;
   /** Optional replacements for the streets' panoramas, keyed by picture name. */
   panoramas?: ReadonlyMap<string, Picture>;
 }
