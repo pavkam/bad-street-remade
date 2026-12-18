@@ -13,13 +13,14 @@
 //
 // A build is a checkout whose `npm run build` has been run (it holds `dist/` and
 // `tests/adapters/play-stage.mjs`). Both builds play the same scenarios with the same random
-// numbers and the same input; after every update a hash of every field of the five entity records and
-// the shared counters is compared. A refactoring of the actors is correct when no scenario differs.
+// numbers and the same input; after every update a hash of every field of the record of everyone in the
+// street, in the order they came in, and of the shared counters is compared. A refactoring of the actors
+// is correct when no scenario differs.
 //
 // The scenarios: every fighter alone beside the player at two distances, crowds, the thrown objects
 // and effects, and five street openings, each with a random input script (walking, striking, jumping,
-// ducking) and seven random interventions: an entity loses its stamina, its timer runs out, its slot
-// is freed in the middle of its script, the player dies, an entity is hit by any impact or any signal
+// ducking) and seven random interventions: an entity loses its stamina, its timer runs out, it leaves
+// the street in the middle of its script, the player dies, an entity is hit by any impact or any signal
 // (lifts, knockbacks, transformations, links), with the player moved beside it half the time. Then
 // every spawn preset with every behavior, killed at several updates. Exit code 1 when anything
 // differs, with the first differing update and fields of the first differing scenarios.
@@ -70,8 +71,9 @@ const CROWDS = [
   ['GrannyFromRight', 'KarateGuy'],
   ['GrannyFromLeft', 'GrannyFromRight'],
   ['Bulldog', 'Gorilla'],
-  ['Bulldog', 'Motorcyclist', 'Scalper'],
-  ['Gorilla', 'Motorcyclist', 'Scalper'],
+  // A motorcyclist takes both places: behind a walker it never comes in, so the crowds leave it out.
+  ['Bulldog', 'Scalper'],
+  ['Gorilla', 'Scalper'],
   ['MafiosoFromLeft', 'MafiosoFromRight'],
   ['KarateGuy', 'Fatty'],
 ];
@@ -144,7 +146,10 @@ function valuesByName(members, omitted = []) {
     .map(([, value]) => value);
 }
 
-/** How the build being run presents a unit's record: its own `unitRow` (tests/adapters/unit-record.mjs). */
+/**
+ * How the build being run presents a unit's record: its own `unitRow` (tests/adapters/unit-record.mjs),
+ * which is handed the record and how the street names another unit.
+ */
 let rowForm = (entity) => entity;
 
 /** Fields the new build no longer has (see --dropped-field): left out of every row, both builds'. */
@@ -155,16 +160,21 @@ function thrown(error) {
   return `THROW ${error.message.slice(0, 80)}`;
 }
 
+/** A row's fields that name another unit: the same name in every build (`Street.name`). */
+const NAMES_A_UNIT = new Set(['partner', 'target']);
+
 /** Every field of an entity record, and the picture of a pose, as one line. */
-function rowOf(entity) {
+function rowOf(street, entity) {
   const fields = [];
 
-  const recorded = rowForm(entity);
+  const recorded = rowForm(entity, street.name);
 
-  for (const [key, value] of Object.entries(recorded)) {
-    if (droppedFields.has(key)) {
+  for (const [key, raw] of Object.entries(recorded)) {
+    if (droppedFields.has(key) || street.leftOut(key)) {
       continue;
     }
+
+    const value = NAMES_A_UNIT.has(key) ? street.named(raw) : raw;
 
     if (value === undefined) {
       fields.push(`${key}=unset`);
@@ -364,39 +374,177 @@ async function load(directory) {
     behaviors: Object.values(action.SpawnBehavior),
     // The shipped list moved from its own module into the game's on 2026-12-17.
     streets: streets.SHIPPED_STREETS ?? components.SHIPPED_STREETS ?? streets.ORIGINAL_STREETS,
-    startCast: (options) => stageWithSlots(stage.startCast(options)),
-    startStreet: (options) => stageWithSlots(stage.startStreet(options)),
+    startCast: (options) => stageWithStreet(stage.startCast(options)),
+    startStreet: (options) => stageWithStreet(stage.startStreet(options)),
     // One Game since 2026-12-17; before, GameComponents held the parts.
-    newGame: (options) => gameWithSlots(createGame(options)),
+    newGame: (options) => gameWithStreet(createGame(options)),
     startMotion: motionStarter(motion),
     heldButtons: heldButtonsOf(buttons),
     unitRow,
   };
 }
 
-/** A game under the names it has now: a build from before #1389 calls the slots its entities. */
-function gameWithSlots(game) {
+/**
+ * Who is in a game's street, in the order they came in, whichever way the build holds them: what the
+ * scenarios ask of a street.
+ *
+ * - `present()`: the records of everyone in the street, in the order they came in.
+ * - `player()`: the player's record, which stays when he is gone.
+ * - `unitOf(record)`: the unit of a record.
+ * - `leave(record)`: the unit leaves the street, as the game makes one leave.
+ * - `empty()`: everyone leaves, as a stage's start does.
+ * - `comeIn(spawn, behavior)`: a unit comes in alone; its record, or undefined when the street refused it.
+ * - `name(record)`: how a row names another unit: 'player', or 'arrival n' among the others in the street.
+ * - `named(value)`: the same name for what the build's own row holds of another unit.
+ * - `leftOut(key)`: whether a key of the build's row says where the build keeps the record, not what
+ *   the unit does.
+ */
+function streetOf(game, stageRecords) {
+  return typeof game.units?.present === 'function'
+    ? listedStreet(game)
+    : slotStreet(game, stageRecords);
+}
+
+function nameAmong(present, player, record) {
+  if (record === player) {
+    return 'player';
+  }
+
+  const arrival = present.filter((other) => other !== player).indexOf(record);
+
+  return arrival < 0 ? 'gone' : `arrival ${String(arrival + 1)}`;
+}
+
+/** The street of a build that holds its units as a list (since 2026-12-18). */
+function listedStreet(game) {
+  const { units } = game;
+  const { spawner } = game.playfield;
+  const present = () => units.present().map(({ state }) => state);
+
+  return {
+    present,
+    player: () => units.player,
+    unitOf: (record) => units.unitOf(record),
+    leave(record) {
+      spawner.leaveRoom(record);
+      units.leave(record);
+
+      if (present().includes(record)) {
+        throw new Error('Leaving the street did not take the unit out of it in this build');
+      }
+    },
+    empty: () => game.playfield.clear(),
+    comeIn(spawn, behavior) {
+      return spawner.spawn(spawn, behavior) === 'spawned' ? present().at(-1) : undefined;
+    },
+    name: (record) => nameAmong(present(), units.player, record),
+    // The build's own row names another unit through `name` already.
+    named: (value) => value,
+    leftOut: () => false,
+  };
+}
+
+/**
+ * The street of a build from before 2026-12-18, which holds five slots: a static array of records, the
+ * player's first, that a unit takes while it is in the street. The order of arrival is not held by such
+ * a build: it is kept here, by looking at the slots every time the street is asked who is present (after
+ * every update), so a unit that came in is paired with the unit of a list build that came in at the same
+ * turn.
+ */
+function slotStreet(game, stageRecords) {
+  // A build from before #1389 calls the slots its entities.
+  const pool = game.slots ?? game.entities;
+  const records = stageRecords ?? pool.items;
+  const spawner = game.spawner ?? game.entityAssets;
+  const numberOf = (record) => record.index ?? record.slot ?? records.indexOf(record);
+  /** The numbers of the slots the build itself counts as in use: it asks its own pool, not a constant of the tool. */
+  const inUse = () => new Set([...pool.inUse()].map(numberOf));
+  const player = () => pool.player ?? records[0];
+  const arrived = [];
+
+  const present = () => {
+    const used = inUse();
+
+    for (let at = arrived.length - 1; at >= 0; at--) {
+      if (!used.has(numberOf(arrived[at]))) {
+        arrived.splice(at, 1);
+      }
+    }
+
+    for (const record of records) {
+      if (used.has(numberOf(record)) && !arrived.includes(record)) {
+        arrived.push(record);
+      }
+    }
+
+    return [...arrived];
+  };
+
+  return {
+    present,
+    player,
+    unitOf: (record) => (game.units ?? game.actors).get(numberOf(record)),
+    leave(record) {
+      spawner.leaveRoom(record);
+      record.role = undefined;
+
+      if (inUse().has(numberOf(record))) {
+        throw new Error('Leaving the street did not take the unit out of it in this build');
+      }
+    },
+    empty: () => (spawner.clearSlots ?? spawner.resetEntityPool).call(spawner),
+    comeIn(spawn, behavior) {
+      // The first slot is the player's; the unit comes into the one after it.
+      const record = records[1];
+      // Builds before #1063 took the slot number, later ones take the record, and their pool hands out
+      // the free record to spawn into (`lowestFreeWithRoom`, earlier `lowestFreeEntityWithRoom`, `findSpawnEntity`).
+      const takesRecord =
+        typeof pool.lowestFreeWithRoom === 'function' ||
+        typeof pool.lowestFreeEntityWithRoom === 'function' ||
+        typeof pool.findSpawnEntity === 'function';
+      // Builds before the spawner was named spawn as initializeEntityFromDescriptor.
+      const spawned = (spawner.spawn ?? spawner.initializeEntityFromDescriptor).call(
+        spawner,
+        takesRecord ? record : 1,
+        spawn,
+        behavior,
+      );
+
+      // Builds before #1063 answer with an object, later ones with a word.
+      return (spawned.initialized ?? spawned === 'spawned') ? record : undefined;
+    },
+    name: (record) => nameAmong(present(), player(), record),
+    // The build's row holds another unit as the number of its slot.
+    named: (value) =>
+      typeof value === 'number' ? nameAmong(present(), player(), records[value]) : value,
+    // The number of the record's slot.
+    leftOut: (key) => key === 'index',
+  };
+}
+
+const streets = new WeakMap();
+
+/** A game under the names it has now, with its street (`streetOf`). */
+function gameWithStreet(game, stageRecords) {
   // The spawner and the update of the actions are parts of the playfield since 2026-12-17.
   if (game.playfield) {
     game.spawner = game.playfield.spawner;
     game.actionFrames = game.playfield;
   }
 
-  const spawner = game.spawner ?? game.entityAssets;
   const { actionFrames } = game;
 
-  game.slots ??= game.entities;
-  spawner.clearSlots ??= spawner.resetEntityPool;
   actionFrames.createServices ??= actionFrames.createEntityActionServices;
   actionFrames.advanceAnimations ??= actionFrames.advanceEntityActionFrames;
+  streets.set(game, streetOf(game, stageRecords));
 
   return game;
 }
 
-/** The same for a stage of the build's play-stage adapter. */
-function stageWithSlots(stage) {
-  gameWithSlots(stage.game);
-  stage.slots ??= stage.entities;
+/** The same for a stage of the build's play-stage adapter, which holds the records of a build with slots. */
+function stageWithStreet(stage) {
+  gameWithStreet(stage.game, stage.slots ?? stage.entities);
+  stage.street = streets.get(stage.game);
 
   return stage;
 }
@@ -405,8 +553,9 @@ function stageWithSlots(stage) {
  * The values all actors of a kind share, wherever the build keeps them: in a record shared by kind,
  * or (an older build) as fields of the entity pool.
  */
-function sharedCounters(game, build) {
-  const pool = game.slots;
+function sharedCounters(game) {
+  // An older build's pool of entity records; a build that holds its units as a list has none.
+  const pool = game.slots ?? game.entities ?? {};
   // A build keeps them as plain values of the cast, or (an older one) by kind, or as pool fields.
   const shared = game.cast?.shared;
   const kinds = game.cast?.sharedByKind;
@@ -423,33 +572,11 @@ function sharedCounters(game, build) {
   ];
 }
 
-/** Whether the build itself counts the slot as in use: it asks its own pool, not a constant of the tool. */
-function slotInUse(stage, slot) {
-  for (const occupied of stage.game.slots.inUse()) {
-    if ((occupied.index ?? occupied.slot) === slot) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
 /**
- * Free a slot as the game does: the unit leaves the pool. The run stops when the build still counts the
- * slot as in use afterwards, so the comparison cannot silently go on with an intervention that did not happen.
+ * Seven things that happen to the entities of a run at random updates. Each picks one of the others by
+ * its turn of arrival among those in the street when it happens (the first to `cast`-th); nothing happens
+ * when the street holds fewer.
  */
-function freeSlot(build, stage, slot) {
-  const entity = stage.slots[slot];
-
-  stage.game.playfield.spawner.leaveRoom(entity);
-  entity.role = undefined;
-
-  if (slotInUse(stage, slot)) {
-    throw new Error(`Freeing slot ${String(slot)} did not free it in this build`);
-  }
-}
-
-/** Seven things that happen to the entities of a run at random updates. */
 function interventionsFor(build, seed, cast) {
   const random = lcg(seed * 31 + 7);
   const interventions = [];
@@ -457,31 +584,33 @@ function interventionsFor(build, seed, cast) {
   for (let n = 0; n < 7; n++) {
     const at = 10 + random(220);
     const kind = random(9);
-    const slot = 1 + random(Math.max(1, cast));
+    const arrival = 1 + random(Math.max(1, cast));
 
     interventions.push({
       at,
       // What an intervention picks (the impact, the signal, the side) is drawn when it happens.
-      apply(stage) {
-        const entity = stage.slots[slot];
-        const actor = (stage.game.units ?? stage.game.actors).get(slot);
+      apply({ street }) {
+        const player = street.player();
+        const entity = street.present().filter((record) => record !== player)[arrival - 1];
 
-        if (!entity || !slotInUse(stage, slot)) {
+        if (!entity) {
           return;
         }
+
+        const actor = street.unitOf(entity);
 
         if (kind === 0) {
           entity.health = 0;
         } else if (kind === 1) {
           entity.timeout.passed = true;
         } else if (kind === 2) {
-          freeSlot(build, stage, slot);
+          street.leave(entity);
         } else if (kind === 3) {
-          stage.slots[0].health = 0;
+          player.health = 0;
         } else if (kind === 5 || kind === 6) {
           const impact = build.impacts[random(build.impacts.length)];
 
-          if (slot !== 0 || !build.dealtByPlayerOnly.has(impact)) {
+          if (entity !== player || !build.dealtByPlayerOnly.has(impact)) {
             actor?.requestImpact(impact);
           }
         } else if (kind === 7) {
@@ -489,10 +618,10 @@ function interventionsFor(build, seed, cast) {
         } else if (kind === 8) {
           if (actor) {
             actor.requestImpact(build.impacts[random(build.impacts.length)]);
-            stage.slots[0].x = entity.x + (random(2) ? 12 : -12);
+            player.x = entity.x + (random(2) ? 12 : -12);
           }
         } else {
-          entity.x = Math.max(0, stage.slots[0].x + (random(2) ? 20 : -20));
+          entity.x = Math.max(0, player.x + (random(2) ? 20 : -20));
         }
       },
     });
@@ -529,10 +658,10 @@ function play(build, stage, seed, updates, interventions, keepRows) {
       break;
     }
 
-    const rows = stage.slots.map(rowOf);
+    const rows = stage.street.present().map((record) => rowOf(stage.street, record));
     const shared = [
       stage.game.audio.playing?.name ?? stage.game.audio.playing,
-      ...sharedCounters(stage.game, build),
+      ...sharedCounters(stage.game),
     ].join('#');
 
     records.push(
@@ -644,19 +773,6 @@ function scenarios(seeds) {
   return list;
 }
 
-/**
- * The argument that names an entity to the game's spawn: builds before #1063 took the slot number, later
- * ones take the record, and their pool hands out the free record to spawn into (`lowestFreeWithRoom`, earlier `lowestFreeEntityWithRoom`, `findSpawnEntity`).
- */
-function slotOrRecord(game, slot) {
-  const takesRecord =
-    typeof game.slots.lowestFreeWithRoom === 'function' ||
-    typeof game.slots.lowestFreeEntityWithRoom === 'function' ||
-    typeof game.slots.findSpawnEntity === 'function';
-
-  return takesRecord ? game.slots.items[slot] : slot;
-}
-
 /** What the spawner takes: the spawn itself, or (a build from before #1388) its name, which it looks up. */
 function spawnOrName(game, spawner, name) {
   return spawner.spawns === undefined && game.cast.spawns?.[name] !== undefined
@@ -687,7 +803,7 @@ function spawnScenarios(oldBuild) {
   const presets = Object.entries(oldBuild.presets).filter(([name]) => Number.isNaN(Number(name)));
 
   for (const [presetName] of presets) {
-    // The player spawns into the first slot only (#1037), where this sweep's player already stands.
+    // The sweep's units come in beside the player's record; he is not one of them.
     if (presetName === 'Player') {
       continue;
     }
@@ -704,10 +820,11 @@ function spawnScenarios(oldBuild) {
               const random = Object.assign(() => 0, { randomInteger: () => 0 });
               const game = build.newGame(random);
 
-              // Builds before the spawner was named have it as entityAssets, and spawn as initializeEntityFromDescriptor.
+              // Builds before the spawner was named have it as entityAssets.
               const spawner = game.spawner ?? game.entityAssets;
+              const street = streets.get(game);
 
-              spawner.clearSlots();
+              street.empty();
               // Builds before the street line was named still keep their height lanes in a table to fill.
               game.session.initializeEntityHeightLanes?.();
 
@@ -718,18 +835,16 @@ function spawnScenarios(oldBuild) {
                 game.session.active.streetId = street;
               }
 
-              game.slots.items[0].x = playerX;
+              street.player().x = playerX;
+              let entity;
 
               try {
-                const spawned = (spawner.spawn ?? spawner.initializeEntityFromDescriptor).call(
-                  spawner,
-                  slotOrRecord(game, 1),
+                entity = street.comeIn(
                   spawnOrName(game, spawner, build.presets[presetName]),
                   behavior,
                 );
 
-                // Builds before #1063 answer with an object, later ones with a word.
-                if (!(spawned.initialized ?? spawned === 'spawned')) {
+                if (entity === undefined) {
                   return ['not initialized'];
                 }
               } catch (error) {
@@ -737,10 +852,10 @@ function spawnScenarios(oldBuild) {
               }
 
               if (LAUNCHED_LOCKED.has(presetName)) {
-                game.slots.items[1].actionMode = LOCKED;
+                entity.actionMode = LOCKED;
               }
 
-              build.startMotion(game.slots.items[1]);
+              build.startMotion(entity);
               const services = game.actionFrames.createServices({
                 controls: {},
                 redrawLives() {},
@@ -751,7 +866,7 @@ function spawnScenarios(oldBuild) {
 
               for (let update = 0; update < SPAWN_UPDATES; update++) {
                 if (update === kill) {
-                  game.slots.items[1].health = 0;
+                  entity.health = 0;
                 }
 
                 try {
@@ -761,7 +876,7 @@ function spawnScenarios(oldBuild) {
                   break;
                 }
 
-                const rows = [rowOf(game.slots.items[1])];
+                const rows = [rowOf(street, entity)];
 
                 records.push(
                   keepRows
@@ -799,14 +914,19 @@ function firstDifference(oldRecords, newRecords) {
 
     const changes = [];
 
-    before.rows.forEach((row, slot) => {
-      const now = new Map(after.rows[slot]?.split(',').map((field) => field.split('=')));
+    if (before.rows.length !== after.rows.length) {
+      changes.push(`in the street: ${before.rows.length} against ${after.rows.length}`);
+    }
+
+    // The rows are in the order of arrival: the first is the player's while he is in the street.
+    before.rows.forEach((row, arrival) => {
+      const now = new Map(after.rows[arrival]?.split(',').map((field) => field.split('=')));
 
       for (const field of row.split(',')) {
         const [name, value] = field.split('=');
 
         if (now.get(name) !== value) {
-          changes.push(`slot ${slot} ${name}: ${value} against ${now.get(name)}`);
+          changes.push(`unit ${arrival} ${name}: ${value} against ${now.get(name)}`);
         }
       }
     });
@@ -861,7 +981,7 @@ const [oldBuild, newBuild] = await Promise.all([load(oldDirectory), load(newDire
  */
 function provePlayerMoves(build, label) {
   const stage = build.startCast({ cast: [], playerX: 100, random: lcg(1) });
-  const before = stage.slots[0].x;
+  const before = stage.street.player().x;
 
   holdButtons(stage, () => build.heldButtons(BUTTONS.right));
 
@@ -869,7 +989,7 @@ function provePlayerMoves(build, label) {
     playUpdate(stage);
   }
 
-  if (stage.slots[0].x === before) {
+  if (stage.street.player().x === before) {
     throw new Error(`The ${label} build did not move the player with the right button held`);
   }
 }
@@ -957,7 +1077,7 @@ const all = everything.filter((scenario) => !notPlayed.has(scenario.id));
 const differing = [];
 /**
  * Where the old build stops and the game plays on: a blow reads the width of a linked actor that has
- * left (a bomb after its blast, a freed slot). The old build threw, the game answers the last width (9a07b022, now `Partnership` in src/units/partnership.ts). Such a run is compared
+ * left (a bomb after its blast, a unit an intervention took out). The old build threw, the game answers the last width (9a07b022, now `Partnership` in src/units/partnership.ts). Such a run is compared
  * up to the stop, and counted.
  */
 const OLD_BUILD_STOP = 'THROW The actor holds no artwork';

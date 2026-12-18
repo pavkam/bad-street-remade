@@ -1,7 +1,8 @@
 import { SIZE_MEASURES } from '../../dist/units/unit-size.js';
 import { StreetRoom } from '../../dist/streets/playfield/room.js';
 import { castEntry } from '../../dist/streets/entry.js';
-import { SLOT_COUNT, MAX_ROOM_HOLDERS } from '../../dist/streets/playfield/slots.js';
+import { MAX_ROOM_HOLDERS } from '../../dist/streets/playfield/street-units.js';
+import { GameParameters } from '../../dist/parameters.js';
 import { UnitKind } from '../../dist/units/kinds.js';
 import { StreetSignal } from '../../dist/streets/street-signal.js';
 
@@ -9,7 +10,7 @@ import { StreetSignal } from '../../dist/streets/street-signal.js';
  * An author's tool (see docs/authoring-streets.md): a development-time check of a street's
  * encounter against the three limits an author cannot see in the script, in the order the engine
  * tests them when it spawns: at most two actors may use the room of the street at once (every enemy and
- * the speech bubble do), the five entity slots (the player takes one), and the room itself (the
+ * the speech bubble do), the street holds the player and four others, and the room itself (the
  * motorcyclist takes both places, so it fits only beside nobody). The game plays no
  * part in it and its behaviour is unchanged: when a limit is hit the engine retries the spawn on
  * the next update, or skips it in a repeating wave, and this check says which spawns that happens
@@ -19,6 +20,9 @@ import { StreetSignal } from '../../dist/streets/street-signal.js';
  * timeout between them; it starts empty apart from the player. That under-reports: actors left
  * alive by an earlier wave are not counted, because only play knows when they leave.
  */
+
+/** A street holds the player and this many others. */
+const MOST_OTHERS = GameParameters.street.mostOthers;
 
 /** The name of an entity kind in messages: the kind's own name. */
 function kindName(kind) {
@@ -187,8 +191,8 @@ export function checkStreetEntry(street, entry, artworkOf, spawns) {
         continue;
       }
 
-      // The second: the player holds one slot, so four others fit; the fifth spawn does not.
-      if (index + 1 > SLOT_COUNT - 1) {
+      // The second: the street is full at so many others beside the player; the next spawn does not fit.
+      if (index + 1 > MOST_OTHERS) {
         findings.push({
           kind: 'entity-cap',
           streetId,
@@ -199,7 +203,7 @@ export function checkStreetEntry(street, entry, artworkOf, spawns) {
           conflictsWith: wave.spawns
             .slice(0, index)
             .map((other) => `${other.label} (${kindName(other.kind)})`),
-          message: `street ${String(streetId)} (restart point ${String(entry)}), wave "${first}": ${describe} is spawn ${String(index + 1)} of the wave, but the player and ${String(SLOT_COUNT - 1)} others fill the ${String(SLOT_COUNT)} entity slots; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
+          message: `street ${String(streetId)} (restart point ${String(entry)}), wave "${first}": ${describe} is spawn ${String(index + 1)} of the wave, but the street is full with the player and ${String(MOST_OTHERS)} others; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
         });
 
         continue;
