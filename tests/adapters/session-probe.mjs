@@ -9,7 +9,6 @@ import { StagePlay } from '../../dist/streets/stage-play.js';
 import { opposing } from '../../dist/streets/player-orders.js';
 import { buttonsOf, holdButtons, maskOf } from './buttons.mjs';
 import { packedFromPoints } from './bcd-score.mjs';
-import { hitResponseOf } from './recorded/dos-hit-response.mjs';
 import { completionOfByte } from './stage-completion.mjs';
 
 // The only place that knows how a score and the stage clock are stored. Scenarios and
@@ -517,15 +516,4 @@ export function boundaryResponseHeldOf({ response }) {
 
 export function propDoubledLinesOf(slots) {
   return Number(slots.propDoubledLines);
-}
-
-/** The hit response as the original's byte recorded it: the updates left, or 255 for none. */
-export function responseCountOf(game) {
-  const { count } = hitResponseOf(game);
-
-  if (Number.isNaN(count)) {
-    throw new Error('The count of this request was not recorded');
-  }
-
-  return count ?? 255;
 }
