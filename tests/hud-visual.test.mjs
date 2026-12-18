@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hud } from '../dist/hud/index.js';
 import { colourOf, SCREEN_COLOURS } from '../dist/rendering/colour.js';
-import { Compositor } from '../dist/rendering/compositor.js';
+import { compositor } from '../dist/rendering/compositor.js';
 import { PICTURE_SIZE } from '../dist/rendering/index.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
@@ -12,7 +12,7 @@ const ground = colourOf(SCREEN_COLOURS.ground);
 // Keep drawing into the same picture so an uncleared label or bar survives into the next assertion.
 function display() {
   const panel = hud({ font, pictures: artwork.hud });
-  const screen = new Compositor(PICTURE_SIZE, [panel]);
+  const screen = compositor(PICTURE_SIZE, [panel]);
 
   panel.reset();
 
@@ -156,7 +156,7 @@ test('the entire HUD scales independently on each axis, including right-aligned 
     [3, 2],
   ]) {
     const size = { width: original.width * across, height: original.height * down };
-    const scaled = new Compositor(size, [panel]).compose();
+    const scaled = compositor(size, [panel]).compose();
 
     for (let y = 0; y < 32 * down; y++) {
       const row = Math.floor(y / down) * original.width;
@@ -185,7 +185,7 @@ test('a replacement background covers the panel at fractional scales and stops a
     [853, 479],
     [401, 301],
   ]) {
-    const screen = new Compositor({ width, height }, [panel]);
+    const screen = compositor({ width, height }, [panel]);
     const edge = Math.round(height * 0.16);
 
     screen.picture.pixels.fill(0);

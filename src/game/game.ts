@@ -13,7 +13,7 @@ import {
 import { checkedRandom, validateGame, validateSession } from './validation.js';
 import { keyboard } from './keyboard.js';
 import { ok, randomInteger, validateInteger } from '../utils.js';
-import { Compositor } from '../rendering/compositor.js';
+import { compositor } from '../rendering/compositor.js';
 import { type Picture, PICTURE_SIZE } from '../rendering/index.js';
 import { TextScreen } from '../lobby/text-screen.js';
 import { StreetScenery } from '../streets/street-scenery.js';
@@ -103,7 +103,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       return instance.session;
     },
   });
-  const screen = new Compositor(PICTURE_SIZE, [
+  const screen = compositor(PICTURE_SIZE, [
     panel,
     scenery,
     screenText,

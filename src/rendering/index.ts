@@ -9,17 +9,15 @@
  * the picture that comes out is the compositor's alone.
  */
 
-/** Each row holds packed pixels from `colourOf` or `SCREEN_COLOURS.Transparent`. */
-export interface Picture {
-  readonly width: number;
-  readonly height: number;
-  readonly pixels: Uint32Array;
-}
-
 /** A width and a height. */
 export interface Size {
   readonly width: number;
   readonly height: number;
+}
+
+/** Each row holds packed pixels from `colourOf` or `SCREEN_COLOURS.Transparent`. */
+export interface Picture extends Size {
+  readonly pixels: Uint32Array;
 }
 
 /** The game's screen size in pixels before the page scales it to fit. */
@@ -79,6 +77,13 @@ export interface Layer {
   /** The part of its own world that is seen in the frame; 0 to 100 both ways when it does not say. */
   readonly view?: Area;
   draw(surface: Surface): void;
+}
+
+/** The game decides when to compose. Every call redraws the same pixel buffer. */
+export interface Compositor {
+  readonly picture: Picture;
+  readonly layers: readonly Layer[];
+  compose(): Picture;
 }
 
 /** Puts pictures in front of somebody. */

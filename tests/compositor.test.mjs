@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { colourOf, SCREEN_COLOURS } from '../dist/rendering/colour.js';
-import { Compositor } from '../dist/rendering/compositor.js';
+import { compositor } from '../dist/rendering/compositor.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
@@ -27,7 +27,7 @@ const rowsOf = ({ width, height, pixels }) => {
 
 /** What layers look like on a screen of so many pixels. */
 const composed = ([width, height], ...layers) =>
-  rowsOf(new Compositor({ width, height }, layers).compose());
+  rowsOf(compositor({ width, height }, layers).compose());
 
 // A world as large as the screen has pixels, so that a place is the pixel it falls on.
 const inPixels = (width, height, draw) => ({ view: { left: 0, top: 0, width, height }, draw });
@@ -72,12 +72,12 @@ test('moving the view scrolls the layer, and drawing again gives the same pictur
       surface.picture(picture('12'), { left: 2, top: 0, height: 1 });
     },
   };
-  const compositor = new Compositor({ width: 4, height: 1 }, [layer]);
+  const screen = compositor({ width: 4, height: 1 }, [layer]);
 
-  assert.deepEqual(rowsOf(compositor.compose()), ['3312']);
-  assert.deepEqual(rowsOf(compositor.compose()), ['3312']);
+  assert.deepEqual(rowsOf(screen.compose()), ['3312']);
+  assert.deepEqual(rowsOf(screen.compose()), ['3312']);
   layer.view = { ...view, left: 1 };
-  assert.deepEqual(rowsOf(compositor.compose()), ['3123']);
+  assert.deepEqual(rowsOf(screen.compose()), ['3123']);
 });
 
 const font = (text) => (text === '0 0' ? picture('100010', '010001') : picture('10', '01'));
@@ -140,10 +140,7 @@ test('the game is the same picture at twice the pixels: nothing that is drawn kn
   const { picture: small, layers } = game.screen;
 
   game.screen.compose();
-  const large = new Compositor(
-    { width: small.width * 2, height: small.height * 2 },
-    layers,
-  ).compose();
+  const large = compositor({ width: small.width * 2, height: small.height * 2 }, layers).compose();
 
   assert.ok(new Set(small.pixels).size > 50, 'there is something to see');
   assert.deepEqual(
@@ -154,4 +151,72 @@ test('the game is the same picture at twice the pixels: nothing that is drawn kn
     ),
     small.pixels,
   );
+});
+
+test('the compositor reuses its picture and reads the frame and view at each draw', () => {
+  const layer = {
+    frame: { left: 0, top: 0, width: 50, height: 100 },
+    draw: (surface) => surface.fill(RGB[1]),
+  };
+  const { picture: output, compose } = compositor({ width: 4, height: 1 }, [
+    { draw: (surface) => surface.fill(RGB[2]) },
+    layer,
+  ]);
+
+  assert.equal(compose(), output);
+  assert.deepEqual(rowsOf(output), ['1122']);
+  layer.frame.left = 50;
+  assert.equal(compose(), output);
+  assert.deepEqual(rowsOf(output), ['2211']);
+});
+
+test('a frame outside the screen clips its fill and mirrored sprite without spilling onto another row', () => {
+  const layer = {
+    frame: { left: -25, top: 0, width: 100, height: 50 },
+    draw(surface) {
+      surface.fill(RGB[7]);
+      surface.picture(picture('1230'), {
+        left: 0,
+        top: 0,
+        width: 100,
+        height: 100,
+        mirrored: true,
+      });
+    },
+  };
+
+  assert.deepEqual(composed([4, 2], layer), ['321.', '....']);
+  layer.frame.left = 50;
+  assert.deepEqual(composed([4, 2], layer), ['..73', '....']);
+});
+
+test('invalid screen dimensions and truncated picture buffers fail before drawing', () => {
+  for (const width of [0, -1, 0.5, NaN, Infinity]) {
+    assert.throws(() => compositor({ width, height: 1 }, []), RangeError);
+  }
+
+  const truncated = { ...picture('12'), width: 3 };
+
+  assert.throws(
+    () =>
+      composed([3, 1], {
+        draw: (surface) => surface.picture(truncated, { left: 0, top: 0, height: 100 }),
+      }),
+    /dimensions/,
+  );
+});
+
+test('ordinary street frames draw the panorama once and shakes also fill the exposed strip', () => {
+  const { camera, scenery } = createGame(STAND_IN_DISPLAY);
+  const pictures = [];
+  const surface = { fill() {}, picture: (_, place) => pictures.push(place.top) };
+
+  scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);
+  camera.worldColumn = 52;
+  scenery.draw(surface);
+  assert.deepEqual(pictures, [0]);
+  pictures.length = 0;
+  camera.shaken = true;
+  scenery.draw(surface);
+  assert.deepEqual(pictures, [camera.view.top, 0]);
 });

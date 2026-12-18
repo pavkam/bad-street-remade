@@ -1005,3 +1005,9 @@ At `d5f65cd5`, the page constructed the game and only the game constructed its k
 ## Still pictures and frame deadlines
 
 At `9d74360d`, only `Lobby.open` called its private `showPicture` for the splash and title. Those holds, frame pacing and the silent shake were the only production callers of `Game.waitTick`. The game now presents and holds still pictures on the host clock. The lobby chooses their order, duration and music. The frame wait uses the tick it checked, so a deadline reached just before waiting is already satisfied. Only the game requests these waits. No unit or encounter callback selected them.
+
+## Composing a frame
+
+At `3bd0e8f7`, the game was the only production caller of `new Compositor`. Only its `compose` method constructed `LayerSurface`. Layers use the three `Surface` methods and keep no reference to the class. The compositor factory now owns the surface and reads each layer's current frame and view at composition time. The game's layer order and the unit layer's pose bookkeeping are unchanged.
+
+`StreetScenery.draw` drew the panorama twice at the same origin whenever the camera was level. Its second pass is needed only when a shake exposes a strip. The repeated scenery starts at column 230 and cannot intersect a view whose right edge ends there or earlier. The extra draws now run only for those two cases. No script or callback selects these draws.

@@ -67,8 +67,16 @@ export class StreetScenery implements Layer {
     };
 
     // What lies past the end of the street, and what a shake uncovers above it.
-    draw(SCENERY_LOOP_COLUMNS * STREET_COLUMN_UNITS, view.top);
-    draw(0, view.top);
+    const repeatAt = SCENERY_LOOP_COLUMNS * STREET_COLUMN_UNITS;
+
+    if (view.left + view.width > repeatAt) {
+      draw(repeatAt, view.top);
+    }
+
+    if (view.top !== 0) {
+      draw(0, view.top);
+    }
+
     draw(0, 0);
 
     // What lies before the first column is not the street's yet.
