@@ -1,3 +1,4 @@
+import { font } from './node-font.mjs';
 // Shared lifecycle harness (street-camera, session-lifecycle, levels-game, synthetic-level): the full game on a bounded clock, zero random draws and silent audio.
 import assert from 'node:assert/strict';
 import { Game } from '../../dist/game/game.js';
@@ -10,7 +11,7 @@ const artwork = loadRuntimeArtwork();
 // Exercise the full controller with a bounded clock and short, explicit scenario setup.
 export async function runSession(onBoundary, environment = {}) {
   const host = testHost({ ...environment, randomInteger: () => 0, onBoundary });
-  const game = new Game({ artwork }, host.environment);
+  const game = new Game({ artwork, font }, host.environment);
 
   try {
     await game.run();

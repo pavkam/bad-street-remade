@@ -76,7 +76,7 @@ export function menu({ street, players }: MenuChoices): ScreenLine[] {
       ['PROGRAM', ['ANDREW DAVIE', 'DAVID PENTECOST']],
       ['ART', ['RUSSEL COMTE']],
     ]),
-    { x: 12.5, top: 92, text: 'COPYRIGHT ©1987 BEAM SOFTWARE' },
+    { x: 12.5, top: 92, text: 'COPYRIGHT © 1987 BEAM SOFTWARE' },
     { x: 50, top: 96, text: 'ALL RIGHTS RESERVED', align: 'centre' },
   ];
 }

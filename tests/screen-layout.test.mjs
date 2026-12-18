@@ -20,7 +20,7 @@ const LINES = {
     [42.5, 80, 'left', 'DAVID PENTECOST'],
     [37.5, 84, 'right', 'ART'],
     [42.5, 84, 'left', 'RUSSEL COMTE'],
-    [12.5, 92, 'left', 'COPYRIGHT ©1987 BEAM SOFTWARE'],
+    [12.5, 92, 'left', 'COPYRIGHT © 1987 BEAM SOFTWARE'],
     [50, 96, 'centre', 'ALL RIGHTS RESERVED'],
   ],
   stageComplete: [[30, 40, 'left', 'STAGE COMPLETE']],

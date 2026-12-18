@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameFont } from '../dist/artwork/game-font.js';
 import { Game } from '../dist/game/game.js';
 import { colourOf, SCREEN_COLOURS } from '../dist/rendering/colour.js';
 import { Compositor } from '../dist/rendering/compositor.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
-import { STAND_IN_ARTWORK } from './adapters/stand-in-artwork.mjs';
+import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
 // A few colours by a digit, so that a picture reads as rows of digits; 0 is a hole, . the black it starts as.
 const RGB = { 1: 0xaa0000, 2: 0x00aa00, 3: 0x0000aa, 7: 0xffff55 };
@@ -81,8 +80,7 @@ test('moving the view scrolls the layer, and drawing again gives the same pictur
   assert.deepEqual(rowsOf(compositor.compose()), ['3123']);
 });
 
-// Two glyphs: blank (the space), and a diagonal (the digit zero).
-const font = new GameFont([picture('00', '00'), picture('10', '01')]);
+const font = (text) => (text === '0 0' ? picture('100010', '010001') : picture('10', '01'));
 const written = (text, style) =>
   composed(
     [6, 2],
@@ -96,14 +94,14 @@ test('text begins at its place, is centred on it or ends at it, over its backgro
   assert.deepEqual(written('0 0', { background: RGB[3] }), ['733373', '373337']);
   assert.deepEqual(written('0', { x: 6, align: 'right' }), ['....7.', '.....7']);
   assert.deepEqual(written('0', { x: 3, align: 'centre' }), ['..7...', '...7..']);
-  assert.throws(() => written('1'), RangeError);
+  assert.deepEqual(written(''), ['......', '......']);
 });
 
 test('past its end a street shows the scenery 230 columns earlier', () => {
   const COLUMN = 8;
   const columns = 240;
   const colourAt = (column) => colourOf(0x000100 + column);
-  const game = new Game({ artwork: STAND_IN_ARTWORK });
+  const game = new Game(STAND_IN_DISPLAY);
   const { camera, scenery, screen } = game;
 
   scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);
@@ -129,7 +127,7 @@ test('past its end a street shows the scenery 230 columns earlier', () => {
 });
 
 test('the game is the same picture at twice the pixels: nothing that is drawn knows how many there are', async () => {
-  const game = new Game({ artwork: STAND_IN_ARTWORK });
+  const game = new Game(STAND_IN_DISPLAY);
 
   game.hud.reset();
   game.startSession(game.newGame(2));

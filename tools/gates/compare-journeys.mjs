@@ -1093,11 +1093,15 @@ async function loadBuild(root) {
     load('dist/keyboard/browser-keyboard.js').catch(() => undefined),
   ]);
 
+  const { font } = existsSync(resolve(root, 'tests/adapters/node-font.mjs'))
+    ? await load('tests/adapters/node-font.mjs')
+    : {};
+
   return {
     // One Game since 2026-12-17, built from its options and its host; before, BadstrGame(artwork, host).
     newGame: (artwork, environment) =>
       gameModule.Game
-        ? new gameModule.Game({ artwork }, environment)
+        ? new gameModule.Game({ artwork, font }, environment)
         : new gameModule.BadstrGame(artwork, environment),
     newKeyboard: () => keyboard && new keyboard.BrowserKeyboard(),
     palette: palette.colours,

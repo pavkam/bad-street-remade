@@ -5,8 +5,6 @@ import { requiredAt } from '../utils.js';
 
 /** Shared character, interface and sprite pictures in their visible pixel order. */
 export interface GameArtwork {
-  /** One 8 × 8 picture per font tile code. */
-  glyphs: readonly Picture[];
   splash: Picture;
   title: Picture;
   /** Every pose's picture, by the pose's image name (`player/walk-wide`). */
@@ -39,7 +37,6 @@ export interface BuiltFamilyPictures extends BuiltPictures {
 
 /** The pictures of the build's artwork module: the shipped game (tools/build/shipped-artwork.mjs). */
 export interface BuiltArtwork extends BuiltPictures {
-  readonly glyphs: readonly PictureEntry[];
   readonly sprites: Readonly<Record<string, PictureEntry>>;
   readonly hud: Readonly<Record<string, PictureEntry>>;
   readonly splash: PictureEntry;
@@ -87,7 +84,6 @@ export function pictureRecord(module: BuiltFamilyPictures): Readonly<Record<stri
 /** The game's own pictures, as the build decoded them. */
 function artworkOf(module: BuiltArtwork): GameArtwork {
   return {
-    glyphs: module.glyphs.map((entry) => pictureOf(module, entry)),
     splash: pictureOf(module, module.splash),
     title: pictureOf(module, module.title),
     sprites: new Map(

@@ -1,3 +1,4 @@
+import { font } from '../../adapters/node-font.mjs';
 import { withRecordedSound } from '../../adapters/recorded/recorded-sound.mjs';
 // Serves actor-play.json: how the units behave in whole games, as digests of their records (unitRecord).
 import { createHash } from 'node:crypto';
@@ -30,7 +31,7 @@ async function play(seed, onBoundary) {
   const sounds = [];
   let tick = 0;
   const game = new Game(
-    { artwork },
+    { artwork, font },
     {
       randomInteger: (limit) => random(limit),
       clock: {

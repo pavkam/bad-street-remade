@@ -11,7 +11,6 @@ import { type RandomInteger, randomInteger } from '../utils.js';
 import { Compositor } from '../rendering/compositor.js';
 import { PICTURE_SIZE } from '../rendering/index.js';
 import type { GameArtwork } from '../artwork/index.js';
-import { GameFont } from '../artwork/game-font.js';
 import { TextScreen } from '../lobby/text-screen.js';
 import { StreetScenery } from '../streets/street-scenery.js';
 import { FAMILIES, spritesWithPictures, type UnitFamily } from '../units/families.js';
@@ -130,10 +129,9 @@ export class Game {
     this.slots = slots;
     this.units = units;
     const { artwork } = options;
-    const glyphs = artwork?.glyphs ?? [];
+    const font = options.font ?? noFont;
 
     this.scenery = new StreetScenery(artwork?.panoramas, this.camera);
-    const font = new GameFont(glyphs);
 
     this.screenText = new TextScreen(font);
     // The session's own parts: each takes only what it uses, built in dependency order.
@@ -402,4 +400,8 @@ export class Game {
       await this.stagePlay.playStages();
     }
   }
+}
+
+function noFont(): never {
+  throw new Error('Drawing text requires a font');
 }

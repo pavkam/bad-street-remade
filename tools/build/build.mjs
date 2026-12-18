@@ -50,6 +50,11 @@ async function writeModule(path, value) {
 await rm(new URL('../../dist/', import.meta.url), { recursive: true, force: true });
 compileTypeScript();
 await copyFile(inRoot('assets/fonts/OFL.txt'), inRoot('dist/OFL.txt'));
+await writeModule(
+  GENERATED.font,
+  'data:font/woff2;base64,' +
+    readFileSync(inRoot('assets/fonts/press-start-2p-latin.woff2')).toString('base64'),
+);
 await putPicturesIn();
 
 await mkdir(new URL('../../dist/data', import.meta.url), { recursive: true });

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../dist/game/game.js';
 import { testHost } from '../dist/testing/test-host.js';
-import { STAND_IN_ARTWORK } from './adapters/stand-in-artwork.mjs';
+import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
 /** Ends the name of a ranked score with one key, held; how many frames the table then stays up. */
 async function tableFramesAfter(code, key) {
@@ -19,7 +19,7 @@ async function tableFramesAfter(code, key) {
       }
     },
   });
-  const game = new Game({ artwork: STAND_IN_ARTWORK }, environment);
+  const game = new Game(STAND_IN_DISPLAY, environment);
 
   game.startSession(game.newGame(1));
   assert.equal(await game.highScoreScreen.run(500_000), 'continue');

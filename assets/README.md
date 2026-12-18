@@ -16,7 +16,7 @@ Every picture is an 8-bit indexed PNG with its own palette of up to 256 colours:
 
 ## Screen text
 
-The build uses [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38, the Latin 400 file from Fontsource 5.2.7 ([SIL Open Font License](fonts/OFL.txt)). [The font builder](../tools/build/screen-font.mjs) draws the characters into 8 × 8 cells for both the browser and the Node renderer. It shifts the top three rows of letters and digits one pixel to the right for the italic style. The game needs no installed font or network request.
+The game uses [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38, the Latin 400 file from Fontsource 5.2.7 ([SIL Open Font License](fonts/OFL.txt)). [Canvas](../src/rendering/canvas-font.ts) draws whole lines at 8 px in the browser and in Node replays. The top three rows lean one pixel to the right for the italic style. The game needs no installed font or network request.
 
 ## Add a sprite
 

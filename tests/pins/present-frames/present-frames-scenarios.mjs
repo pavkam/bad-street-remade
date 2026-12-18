@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { Game } from '../../../dist/game/game.js';
 import { BrowserKeyboard } from '../../../dist/keyboard/browser-keyboard.js';
-import { STAND_IN_ARTWORK, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
+import { STAND_IN_DISPLAY, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
 
 const PRESENT_BUDGET = 9000;
 
@@ -35,45 +35,42 @@ export async function capture(script) {
       throw stop;
     },
   };
-  const game = new Game(
-    { artwork: STAND_IN_ARTWORK },
-    {
-      randomInteger: seededDraws(),
-      clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
-      keyboard: new BrowserKeyboard(),
-      speaker: { playTone() {}, playNoise() {}, silence() {} },
-      async waitMilliseconds() {},
-      async yieldInput() {
-        assert.fail('unexpected input stall');
-      },
-      present(picture) {
-        assert.ok(hashes.length < PRESENT_BUDGET, 'presentation budget exhausted');
-        hashes.push(
-          createHash('sha256')
-            .update(`${picture.width}x${picture.height}`)
-            .update(standInNumbers(picture.pixels))
-            .digest('hex')
-            .slice(0, 16),
-        );
-      },
-      onBoundary(name, current) {
-        if (name === 'menu.ready') {
-          context.menus++;
-        }
-
-        if (name === 'stage.enter') {
-          context.stages++;
-          context.frame = 0;
-        }
-
-        if (name === 'stage.frame.after') {
-          context.frame++;
-        }
-
-        script(name, current, context);
-      },
+  const game = new Game(STAND_IN_DISPLAY, {
+    randomInteger: seededDraws(),
+    clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
+    keyboard: new BrowserKeyboard(),
+    speaker: { playTone() {}, playNoise() {}, silence() {} },
+    async waitMilliseconds() {},
+    async yieldInput() {
+      assert.fail('unexpected input stall');
     },
-  );
+    present(picture) {
+      assert.ok(hashes.length < PRESENT_BUDGET, 'presentation budget exhausted');
+      hashes.push(
+        createHash('sha256')
+          .update(`${picture.width}x${picture.height}`)
+          .update(standInNumbers(picture.pixels))
+          .digest('hex')
+          .slice(0, 16),
+      );
+    },
+    onBoundary(name, current) {
+      if (name === 'menu.ready') {
+        context.menus++;
+      }
+
+      if (name === 'stage.enter') {
+        context.stages++;
+        context.frame = 0;
+      }
+
+      if (name === 'stage.frame.after') {
+        context.frame++;
+      }
+
+      script(name, current, context);
+    },
+  });
 
   await assert.rejects(game.run(), (error) => error === stop);
 

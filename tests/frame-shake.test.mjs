@@ -1,10 +1,11 @@
+import { font } from './adapters/node-font.mjs';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../dist/game/game.js';
 import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { BUNDLED_ARTWORK } from '../dist/artwork/index.js';
-import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mjs';
+import { STAND_IN_DISPLAY, standInNumbers } from './adapters/stand-in-artwork.mjs';
 import { replayClock } from './replays/clock.mjs';
 
 // A shake countdown (20, 5 or 10 updates) shook the frame once for any request above zero,
@@ -13,7 +14,7 @@ function shakesOf(request, frames, soundEnabled = true) {
   const noises = [];
   const presents = [];
   const game = new Game(
-    { artwork: BUNDLED_ARTWORK },
+    { artwork: BUNDLED_ARTWORK, font },
     {
       clock: replayClock(),
       randomInteger: () => 0,
@@ -84,20 +85,17 @@ test('a new session starts with no shake', async () => {
 
 test('a shake shows the street four rows lower under the panel for one frame, then puts it back', async () => {
   const shown = [];
-  const game = new Game(
-    { artwork: STAND_IN_ARTWORK },
-    {
-      clock: replayClock(),
-      randomInteger: () => 0,
-      keyboard: new BrowserKeyboard(),
-      speaker: { playTone() {}, playNoise() {}, silence() {} },
-      async waitMilliseconds() {},
-      async yieldInput() {
-        assert.fail('unexpected input wait');
-      },
-      present: ({ pixels }) => shown.push(standInNumbers(pixels)),
+  const game = new Game(STAND_IN_DISPLAY, {
+    clock: replayClock(),
+    randomInteger: () => 0,
+    keyboard: new BrowserKeyboard(),
+    speaker: { playTone() {}, playNoise() {}, silence() {} },
+    async waitMilliseconds() {},
+    async yieldInput() {
+      assert.fail('unexpected input wait');
     },
-  );
+    present: ({ pixels }) => shown.push(standInNumbers(pixels)),
+  });
   const { scenery, response, screen } = game;
 
   scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);

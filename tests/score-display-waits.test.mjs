@@ -1,3 +1,4 @@
+import { font } from './adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -35,7 +36,7 @@ async function observe(scenario) {
   };
 
   const game = new Game(
-    { artwork },
+    { artwork, font },
     {
       randomInteger: () => 0,
       clock: { readTick: () => tick, waitForNextTick: async () => ++tick },

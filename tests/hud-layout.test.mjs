@@ -6,7 +6,7 @@ import { Game } from '../dist/game/game.js';
 import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { setScore, useMode } from './adapters/session-probe.mjs';
 import { replayClock } from './replays/clock.mjs';
-import { STAND_IN_ARTWORK, standInNumbers } from './adapters/stand-in-artwork.mjs';
+import { STAND_IN_DISPLAY, standInNumbers } from './adapters/stand-in-artwork.mjs';
 
 const expected = JSON.parse(readFileSync(new URL('./fixtures/hud-frames.json', import.meta.url)));
 
@@ -16,31 +16,28 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   const ready = Symbol('first gameplay frame');
   const clock = replayClock();
   let frame;
-  const game = new Game(
-    { artwork: STAND_IN_ARTWORK },
-    {
-      clock,
-      randomInteger: () => 0,
-      keyboard: new BrowserKeyboard(),
-      speaker: { playTone() {}, playNoise() {}, silence() {} },
-      async waitMilliseconds() {},
-      async yieldInput() {
-        assert.fail('unexpected input wait');
-      },
-      present(picture) {
-        frame = createHash('sha256').update(standInNumbers(picture.pixels)).digest('hex');
-      },
-      onBoundary(name, current) {
-        if (name === 'menu.ready') {
-          current.keyboard.press('Digit3', '3');
-        }
-
-        if (name === 'stage.frame.after') {
-          throw ready;
-        }
-      },
+  const game = new Game(STAND_IN_DISPLAY, {
+    clock,
+    randomInteger: () => 0,
+    keyboard: new BrowserKeyboard(),
+    speaker: { playTone() {}, playNoise() {}, silence() {} },
+    async waitMilliseconds() {},
+    async yieldInput() {
+      assert.fail('unexpected input wait');
     },
-  );
+    present(picture) {
+      frame = createHash('sha256').update(standInNumbers(picture.pixels)).digest('hex');
+    },
+    onBoundary(name, current) {
+      if (name === 'menu.ready') {
+        current.keyboard.press('Digit3', '3');
+      }
+
+      if (name === 'stage.frame.after') {
+        throw ready;
+      }
+    },
+  });
   const observed = {};
 
   async function sample(name) {

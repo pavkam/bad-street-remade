@@ -1,5 +1,4 @@
 import { LEAVE_KEY } from '../game/keys.js';
-import { isTypedNameCharacter } from '../artwork/font-tiles.js';
 
 /** The key that erases the last typed character. */
 const ERASE_KEY = '\b';
@@ -38,7 +37,7 @@ export class TextField {
     this.idlePolls = 0;
   }
 
-  /** Apply one key: erase, end the entry, or type a character the font accepts (lowercase is not folded). */
+  /** Apply one key: erase, end the entry, or type a digit or capital letter. */
   press(key: string): KeyResult {
     if (key === ERASE_KEY) {
       if (this.letters === 0) {
@@ -55,7 +54,7 @@ export class TextField {
       return 'finished';
     }
 
-    if (key.length !== 1 || !isTypedNameCharacter(key)) {
+    if (!/^[0-9A-Z]$/.test(key)) {
       return 'ignored';
     }
 

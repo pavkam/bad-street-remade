@@ -1,3 +1,4 @@
+import { font } from '../adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { decodePicture } from '../../dist/rendering/browser-presenter.js';
@@ -54,7 +55,7 @@ export async function playInNode(keys, count) {
       pictures.push({ width, height, pixels });
     },
   });
-  const game = new Game({ artwork: BUNDLED_ARTWORK }, host.environment);
+  const game = new Game({ artwork: BUNDLED_ARTWORK, font }, host.environment);
 
   await assert.rejects(game.run(), (error) => error === ended);
 

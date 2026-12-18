@@ -1,3 +1,4 @@
+import { font } from '../adapters/node-font.mjs';
 import { withRecordedSound } from '../adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
@@ -100,7 +101,7 @@ export async function replayInput(
       })
     : undefined;
   const game = new Game(
-    { artwork },
+    { artwork, font },
     {
       randomInteger(limit) {
         return drawRandom(frame, limit, location());

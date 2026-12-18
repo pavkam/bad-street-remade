@@ -1,3 +1,4 @@
+import { font } from '../adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import { BUNDLED_ARTWORK } from '../../dist/artwork/index.js';
 import { Game } from '../../dist/game/game.js';
@@ -31,7 +32,7 @@ export async function playCarryover() {
   const trace = [];
 
   const game = new Game(
-    { artwork: BUNDLED_ARTWORK },
+    { artwork: BUNDLED_ARTWORK, font },
     {
       randomInteger: () => 0,
       clock,

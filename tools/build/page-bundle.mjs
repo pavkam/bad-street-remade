@@ -9,6 +9,7 @@ export const inRoot = (path) => fileURLToPath(new URL(`../../${path}`, import.me
 
 /** The modules the build generates under dist/ and the page imports in place of the typed stubs. */
 export const GENERATED = {
+  font: inRoot('dist/page/compiled-font.js'),
   spriteSizes: inRoot('dist/units/shared/compiled-sprite-sizes.js'),
 };
 
@@ -25,6 +26,7 @@ export const bundleOptions = {
 export const authoredContent = {
   name: 'authored-content',
   setup(builder) {
+    builder.onResolve({ filter: /compiled-font\.js$/ }, () => ({ path: GENERATED.font }));
     builder.onResolve({ filter: /compiled-sprite-sizes\.js$/ }, () => ({
       path: GENERATED.spriteSizes,
     }));

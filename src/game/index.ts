@@ -2,7 +2,7 @@
 import type { AudioSink } from '../audio/index.js';
 import type { Keyboard } from '../keyboard/index.js';
 import type { GameArtwork } from '../artwork/index.js';
-import type { Picture } from '../rendering/index.js';
+import type { Font, Picture } from '../rendering/index.js';
 import type { Street } from '../streets/street.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
@@ -16,6 +16,8 @@ export interface GameOptions {
   readonly families?: readonly UnitFamily[] | undefined;
   /** The game's pictures; a game without them plays but cannot draw. */
   readonly artwork?: GameArtwork | undefined;
+  /** Draw a line of screen text when the game presents pictures. */
+  readonly font?: Font | undefined;
   /** The source of random numbers (an integer below its limit); the browser's by default. */
   readonly randomInteger?: RandomInteger | undefined;
 }
@@ -47,7 +49,7 @@ export type GameBoundary =
  * and how it waits. The page's is `BrowserGame` (src/page/browser-game.ts); a test's is scripted
  * (src/testing/test-host.ts).
  */
-export interface GameEnvironment extends Omit<GameOptions, 'artwork'> {
+export interface GameEnvironment extends Omit<GameOptions, 'artwork' | 'font'> {
   clock: GameClock;
   speaker: AudioSink;
   keyboard: Keyboard;
