@@ -26,7 +26,7 @@ function shakesOf(request, frames, soundEnabled = true) {
       async yieldInput() {
         assert.fail('unexpected input wait');
       },
-      present: () => presents.push(1),
+      render: () => presents.push(1),
     },
   );
 
@@ -91,14 +91,14 @@ test('a shake shows the street four rows lower under the panel for one frame, th
     async yieldInput() {
       assert.fail('unexpected input wait');
     },
-    present: ({ pixels }) => shown.push(standInNumbers(pixels)),
+    render: ({ pixels }) => shown.push(standInNumbers(pixels)),
   });
   const { scenery, response, screen } = game;
 
   scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);
   await game.renderFrame();
   const still = shown.at(-1);
-  const { width } = screen.picture;
+  const { width } = screen;
   const street = width * 32;
   const lower = width * 4;
 

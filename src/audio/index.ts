@@ -101,7 +101,8 @@ export interface Track {
 /** Combine one or more simultaneous parts and set optional timing for use as music. */
 export function track(parts: Track['parts'], options: MusicOptions = {}): Track {
   validateParts(parts);
-  validateObject(options, 'Music options');
+  validateObject(options, 'options');
+
   const { entersAfterMs = 0, pauseMs = 0 } = options;
 
   return {

@@ -23,7 +23,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     async yieldInput() {
       assert.fail('unexpected input wait');
     },
-    present(picture) {
+    render(picture) {
       frame = createHash('sha256').update(standInNumbers(picture.pixels)).digest('hex');
     },
     onBoundary(name, current) {
@@ -51,13 +51,13 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     session.activePlayerOrdinal = player;
     setScore(session.active, player === 1 ? 0x01_2345 : 0x09);
     session.active.stageNumber = player === 1 ? 7 : 10;
-    hud.showStage(session.turn, session.active.stageNumber);
+    hud.showPlayer(session.turn, { stage: session.active.stageNumber });
     hud.showTurn(session.turn, session.isTwoPlayerGame);
-    hud.showScore(session.turn, session.active.score);
+    hud.showPlayer(session.turn, { score: session.active.score });
 
     for (const lives of [0, 1, 5]) {
       session.active.lives = lives;
-      hud.showLives(session.turn, session.active.lives);
+      hud.showPlayer(session.turn, { lives: session.active.lives });
       await sample(`player ${player} with ${lives} lives`);
     }
   }
@@ -65,8 +65,8 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   session.activePlayerOrdinal = 0;
   setScore(session.active, 0x99_9999);
   session.active.lives = 3;
-  hud.showScore(session.turn, session.active.score);
-  hud.showLives(session.turn, session.active.lives);
+  hud.showPlayer(session.turn, { score: session.active.score });
+  hud.showPlayer(session.turn, { lives: session.active.lives });
   await sample('hidden score and lives');
 
   const player = slots.player;
@@ -78,18 +78,18 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   const opponent = slots.items[opponentSlot];
 
   slots.opponent = undefined;
-  hud.updateStamina(player.health);
+  hud.showStamina(player.health);
   await sample('empty opponent panel');
   slots.opponent = opponent;
 
   for (const health of [10, 4, 0]) {
     player.health = health;
     opponent.health = 10 - health;
-    hud.updateStamina(player.health, slots.updateOpponent()?.health);
+    const tracked = slots.updateOpponent();
+
+    hud.showStamina(player.health, tracked && game.units.of(tracked));
     await sample(`stamina ${health} and ${opponent.health}`);
   }
-
-  hud.resetFlash();
 
   for (const [digits, seconds] of [
     [[1, 0, 0], 100],
@@ -97,13 +97,12 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     [[0, 0, 9], 9],
   ]) {
     session.secondsRemaining = seconds;
-    hud.showTime(seconds);
-    hud.blinkLowTimeWarning();
+    hud.showTime(seconds, 'running');
     await sample(`clock ${digits.join('')}`);
   }
 
   for (let update = 1; update <= 6; update++) {
-    hud.blinkLowTimeWarning();
+    hud.showTime(session.secondsRemaining, 'running');
     await sample(`warning update ${update}`);
   }
 

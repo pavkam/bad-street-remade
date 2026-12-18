@@ -3,7 +3,7 @@ import type { UnitSize } from './unit-size.js';
 import { sheetsOf, type UnitSheets } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { UnitSpawn } from '../streets/entry.js';
-import type { Picture } from '../rendering/index.js';
+import type { Image } from '../rendering/index.js';
 import type { UnitKind } from './kinds.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
 import type { UnitClass } from './unit.js';
@@ -57,7 +57,7 @@ export interface UnitFamily {
    * The bitmaps of the sheets the family's kinds bring, by the pose's `image` name
    * (`hopper/walk`): exactly the pictures its poses name, no more and no fewer.
    */
-  readonly pictures?: Readonly<Record<string, Picture>>;
+  readonly pictures?: Readonly<Record<string, Image>>;
 }
 
 /** The game's families, in the order of their kinds. */
@@ -100,9 +100,9 @@ export const spriteFiles: readonly string[] = [
  * named like another is an error naming it.
  */
 export function spritesWithPictures(
-  shipped: ReadonlyMap<string, Picture>,
+  shipped: ReadonlyMap<string, Image>,
   families: readonly UnitFamily[],
-): ReadonlyMap<string, Picture> {
+): ReadonlyMap<string, Image> {
   const brought = families.flatMap(({ pictures = {} }) => Object.entries(pictures));
 
   if (brought.length === 0) {

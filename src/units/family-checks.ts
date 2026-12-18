@@ -1,4 +1,4 @@
-import type { Picture } from '../rendering/index.js';
+import type { Image } from '../rendering/index.js';
 import { UnitKind } from './kinds.js';
 import { SIZE_MEASURES } from './unit-size.js';
 import { Fighter } from './enemies/fighter.js';
@@ -97,7 +97,7 @@ const shippedSheets: ReadonlySet<unknown> = new Set(Object.values(unitPoses));
  */
 function checkPictures(
   kinds: Readonly<Record<UnitKind, FamilyKind>>,
-  pictures: Readonly<Record<string, Picture>>,
+  pictures: Readonly<Record<string, Image>>,
 ): void {
   const named = new Map<string, string>();
   const brought = Object.values(kinds).filter(({ poses }) => !shippedSheets.has(poses));

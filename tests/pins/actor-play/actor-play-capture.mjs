@@ -44,7 +44,7 @@ async function play(seed, onBoundary) {
         playNoise: ({ milliseconds }) => sounds.push(['noise', tick, milliseconds]),
         silence: () => sounds.push(['silence', tick]),
       },
-      present() {
+      render() {
         if (tick > 400000) {
           throw new Error('scenario exceeded its tick budget');
         }

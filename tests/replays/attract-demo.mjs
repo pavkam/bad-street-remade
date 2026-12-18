@@ -65,7 +65,7 @@ export async function playDemo(cause) {
       async yieldInput() {
         assert.fail('unexpected input wait');
       },
-      present() {
+      render() {
         presentations++;
       },
       onBoundary(name, current) {

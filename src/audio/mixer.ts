@@ -1,4 +1,4 @@
-import { ok, validateArray, validateInteger, validateObject } from '../utils.js';
+import { ok, validateArray, validateBoolean, validateInteger, validateObject } from '../utils.js';
 import type { Channel } from './channel.js';
 import { COARSE, PITCH_RANGE } from './pitch.js';
 
@@ -14,18 +14,15 @@ export function mixer(): Mixer {
 
   return {
     next(channels): number[] {
-      validateArray(channels, 'Mixer channels');
+      validateArray(channels, 'channels');
 
       // Check the whole frame before consuming any attacks.
       for (const channel of channels) {
-        validateObject(channel, 'Mixer channel');
-        validateObject(channel.heard, 'Channel output');
-
-        if (typeof channel.playing !== 'boolean' || typeof channel.heard.struck !== 'boolean') {
-          throw new TypeError('Invalid channel state');
-        }
-
-        validateInteger(channel.heard.pitch, 'Channel pitch', 0, PITCH_RANGE - 1);
+        validateObject(channel, 'channel');
+        validateObject(channel.heard, 'channel.heard');
+        validateBoolean(channel.playing, 'channel.playing');
+        validateBoolean(channel.heard.struck, 'channel.heard.struck');
+        validateInteger(channel.heard.pitch, 'channel.heard.pitch', 0, PITCH_RANGE - 1);
       }
 
       return channels.map(({ heard, playing }, index) => {
