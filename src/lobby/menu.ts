@@ -1,6 +1,6 @@
 import type { Game } from '../game/game.js';
 import type { Session } from '../session/index.js';
-import { SCREEN_COLOURS } from '../artwork/index.js';
+import { SCREEN_COLOURS } from '../rendering/colour.js';
 import { type ScreenLine, TEXT_HEIGHT } from './text-screen.js';
 
 /** After this many frames without a key the demo starts. */

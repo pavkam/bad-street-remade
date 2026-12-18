@@ -1,4 +1,4 @@
-import { SCREEN_COLOURS } from '../artwork/index.js';
+import { SCREEN_COLOURS } from '../rendering/colour.js';
 import type { Area, Font, Layer, Surface } from '../rendering/index.js';
 
 /** A line of text on the screen: where it stands, in percents of the screen, and what it says. */

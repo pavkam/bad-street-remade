@@ -1,17 +1,7 @@
 import built from 'badstr:artwork';
-import { colourOf, HOLE } from '../rendering/colour.js';
+import { colourOf, SCREEN_COLOURS } from '../rendering/colour.js';
 import type { Picture, Size } from '../rendering/index.js';
 import { requiredAt } from '../utils.js';
-
-/** The colours the game paints itself, as 0xRRGGBB. Pictures bring their own. */
-export const SCREEN_COLOURS = {
-  /** Blue, behind the status panel, the text and every screen without a street. */
-  ground: 0x0000aa,
-  /** Yellow, the words on the panel and the screens. */
-  text: 0xffff55,
-  /** White, the panel's figures and the menu's title. */
-  highlight: 0xffffff,
-} as const;
 
 /** Shared character, interface and sprite pictures in their visible pixel order. */
 export interface GameArtwork {
@@ -33,7 +23,7 @@ export interface PictureEntry extends Size {
   readonly offset: number;
   /** The colour (0xRRGGBB) of each number its pixels hold. */
   readonly colours: readonly number[];
-  /** The number that is a hole, if it has holes. */
+  /** The palette index of transparent pixels, if any. */
   readonly transparent?: number;
 }
 
@@ -68,8 +58,7 @@ export function pictureOf(module: BuiltPictures, entry: PictureEntry): Picture {
 }
 
 /**
- * A picture from a file's numbers: each pixel the colour its number names in `colours` (0xRRGGBB),
- * the `transparent` number a hole.
+ * Convert palette indices to pixels, leaving the optional transparent index clear.
  */
 export function bitmapOf(
   width: number,
@@ -82,7 +71,7 @@ export function bitmapOf(
   const pixels = new Uint32Array(numbers.length);
 
   for (const [at, number] of numbers.entries()) {
-    pixels[at] = number === transparent ? HOLE : requiredAt(table, number);
+    pixels[at] = number === transparent ? SCREEN_COLOURS.Transparent : requiredAt(table, number);
   }
 
   return { width, height, pixels };

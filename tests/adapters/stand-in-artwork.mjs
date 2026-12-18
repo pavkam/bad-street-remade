@@ -1,5 +1,5 @@
 import { layoutPictures, withDuskNames } from './street-layouts.mjs';
-import { colourOf, HOLE } from '../../dist/rendering/colour.js';
+import { colourOf, SCREEN_COLOURS } from '../../dist/rendering/colour.js';
 import { PALETTE } from './palette-numbers.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/artwork/index.js';
 
@@ -38,10 +38,10 @@ const NUMBER_OF = new Map(
   Array.from({ length: TRANSPARENT }, (_, number) => [colourOf(standInRgb(number)), number]),
 );
 
-/** The made-up numbers of a picture drawn with stand-ins (a hole is 255), as the pins hold them. */
+/** The made-up numbers of a picture drawn with stand-ins (255 is transparent), as the pins hold them. */
 export function standInNumbers(pixels) {
   return Uint8Array.from(pixels, (colour) => {
-    const number = colour === HOLE ? TRANSPARENT : NUMBER_OF.get(colour);
+    const number = colour === SCREEN_COLOURS.Transparent ? TRANSPARENT : NUMBER_OF.get(colour);
 
     if (number === undefined) {
       throw new RangeError(`The colour ${colour.toString(16)} is no stand-in's`);
@@ -60,7 +60,7 @@ function standIn(name, { width, height }, pixelOf = (colour) => colour) {
     pixels: Uint32Array.from({ length: width * height }, () => {
       const number = pixelOf(next());
 
-      return number === TRANSPARENT ? HOLE : colourOf(standInRgb(number));
+      return number === TRANSPARENT ? SCREEN_COLOURS.Transparent : colourOf(standInRgb(number));
     }),
   };
 }
@@ -121,7 +121,7 @@ function doubled({ width, height, pixels }) {
 }
 
 export const STAND_IN_ARTWORK = {
-  // A glyph's pixel is set or not (a hole).
+  // A glyph pixel is either ink or transparent.
   glyphs: BUNDLED_ARTWORK.glyphs.map((glyph, code) =>
     standIn(`glyph/${code}`, glyph, (colour) => (colour % 2 === 0 ? TRANSPARENT : 1)),
   ),

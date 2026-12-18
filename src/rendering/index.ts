@@ -9,7 +9,7 @@
  * the picture that comes out is the compositor's alone.
  */
 
-/** A picture: one colour a pixel, row by row, as `colourOf` gives it; `HOLE` where it shows what is behind it. */
+/** Each row holds packed pixels from `colourOf` or `SCREEN_COLOURS.Transparent`. */
 export interface Picture {
   readonly width: number;
   readonly height: number;

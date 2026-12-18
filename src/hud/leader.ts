@@ -1,5 +1,5 @@
 // The high-score leader's initials, in the place of the second player's turn label in a one-player game.
-import { SCREEN_COLOURS } from '../artwork/index.js';
+import { SCREEN_COLOURS } from '../rendering/colour.js';
 import type { PanelPainter } from './panel-painter.js';
 import { PANELS } from './player-panel.js';
 

@@ -3,7 +3,7 @@
 import type { PlayerName, Session } from '../session/index.js';
 import type { Slots } from '../streets/playfield/slots.js';
 import type { HighScoreTable } from '../lobby/high-score-table.js';
-import { SCREEN_COLOURS } from '../artwork/index.js';
+import { SCREEN_COLOURS } from '../rendering/colour.js';
 import type { Layer, Surface } from '../rendering/index.js';
 import { HudClock } from './clock.js';
 import { Leader } from './leader.js';

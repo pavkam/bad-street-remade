@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { decodePicture } from '../dist/rendering/browser-presenter.js';
-import { colourOf, HOLE } from '../dist/rendering/colour.js';
+import { colourOf, SCREEN_COLOURS } from '../dist/rendering/colour.js';
 import { Compositor } from '../dist/rendering/compositor.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
 import { FAMILIES } from '../dist/units/families.js';
@@ -47,7 +47,7 @@ test('a family picture is the PNG of its name: a pixel is the colour it is drawn
   assert.deepEqual([stand.width, stand.height], [2, 2]);
   assert.deepEqual(
     [...stand.pixels],
-    [HOLE, colourOf(palette[2]), colourOf(palette[7]), colourOf(palette[1])],
+    [SCREEN_COLOURS.Transparent, colourOf(palette[2]), colourOf(palette[7]), colourOf(palette[1])],
   );
 });
 

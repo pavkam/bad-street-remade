@@ -1,4 +1,4 @@
-import { colourOf, HOLE } from './colour.js';
+import { colourOf, SCREEN_COLOURS } from './colour.js';
 import type { Area, Picture, PicturePlace, Surface, TextStyle } from './index.js';
 
 /** The pixels between two edges: `from` is the first, `to` the one after the last. */
@@ -84,7 +84,7 @@ export class LayerSurface implements Surface {
     return { from: Math.max(from, start), to: Math.min(to, start + length) };
   }
 
-  /** Each pixel takes the colour of the picture where it falls on it, or `ink`; holes are left out. */
+  /** Draw each opaque pixel in its own colour or in `ink`. Skip transparent pixels. */
   private stretch(
     { width, height, pixels }: Picture,
     across: Span,
@@ -110,7 +110,7 @@ export class LayerSurface implements Surface {
           throw new RangeError('A picture holds fewer pixels than its size says');
         }
 
-        if (colour !== HOLE) {
+        if (colour !== SCREEN_COLOURS.Transparent) {
           target.pixels[start + at] = ink ?? colour;
         }
       }

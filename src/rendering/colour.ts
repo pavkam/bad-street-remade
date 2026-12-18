@@ -1,5 +1,14 @@
-/** The pixel where a picture has a hole: nothing is drawn there. */
-export const HOLE = 0;
+/** Screen colours in 0xRRGGBB and the transparent pixel used in pictures. */
+export const SCREEN_COLOURS = {
+  /** Blue, behind the status panel, the text and every screen without a street. */
+  ground: 0x0000aa,
+  /** Yellow, the words on the panel and the screens. */
+  text: 0xffff55,
+  /** White, the panel's figures and the menu's title. */
+  highlight: 0xffffff,
+  /** A packed pixel with zero alpha. Passing RGB zero to colourOf gives opaque black. */
+  Transparent: 0,
+} as const;
 
 const CHANNEL_MAX = 0xff;
 const RED_SHIFT = 16;

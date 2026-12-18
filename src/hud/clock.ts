@@ -1,7 +1,7 @@
 // The clock in the middle of the status panel: the seconds left, held while a street scrolls in,
 // and the low-time warning that flashes its digits.
 import type { Session } from '../session/index.js';
-import { SCREEN_COLOURS } from '../artwork/index.js';
+import { SCREEN_COLOURS } from '../rendering/colour.js';
 import { CLOCK_DIGITS, GAUGES, LINES } from './layout.js';
 import { numberText } from './number-text.js';
 import type { PanelPainter } from './panel-painter.js';
