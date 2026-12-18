@@ -131,3 +131,35 @@ export function scheduleDigest(level, entry, path) {
 
   return { count, digest: digest.digest('hex') };
 }
+
+/** Each restart point under each pattern of admission to the street. */
+export function* schedulePaths() {
+  for (const [level, entries] of [
+    [1, 2],
+    [2, 2],
+    [3, 3],
+    [4, 3],
+    [5, 3],
+    [6, 2],
+    [7, 2],
+    [8, 3],
+    [9, 3],
+    [10, 3],
+  ]) {
+    for (let entry = 0; entry < entries; entry++) {
+      for (const path of ['ordinary', 'backpressure', 'allocation-results']) {
+        yield { level, entry, path };
+      }
+    }
+  }
+}
+
+/** Record the schedules with the same keys the replay tests use. */
+export function captureSchedules() {
+  const schedules = {};
+  for (const { level, entry, path } of schedulePaths()) {
+    schedules[level] ??= {};
+    schedules[level][`${entry}-${path}`] = scheduleDigest(level, entry, path);
+  }
+  return schedules;
+}

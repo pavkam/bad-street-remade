@@ -16,8 +16,8 @@
 //
 // The game cannot be snapshotted (a unit's script is a suspended generator), so every candidate is played
 // from frame 0. The search plays without composing the picture (twenty times faster), which is only right
-// while no layer changes the game as it draws: --composed plays every candidate with the picture, should
-// a layer ever do so, and the route found is always played both ways and must agree. --check
+// while no drawing method changes the game as it draws: --composed plays every candidate with the picture, should
+// a drawing method ever do so, and the route found is always played both ways and must agree. --check
 // and --draws always compose. The search is a beam: the tape's recorded keys are kept before --from,
 // and from there on each step holds one of the 18 combinations of buttons that are an order
 // (src/streets/player-orders.ts) for --hold frames. The children of the beam are played, those that lost
@@ -248,7 +248,7 @@ function factsOf(frame, { session, units, camera, stage }) {
  * every frame of play (return STOP to end there). Gives the draws it made as [frame, bound, value], and
  * as `broke` what stopped the play when the tape's keys no longer carry it (a game that ends early leaves
  * the street for the high scores, which no tape plays).
- * With composed: false no layer is drawn (the picture decides nothing; the last proof plays composed).
+ * With composed: false the game skips drawing (the picture decides nothing; the last proof plays composed).
  */
 async function play(
   harness,
@@ -297,7 +297,7 @@ async function play(
       (name, game) => {
         if (!stubbed) {
           stubbed = true;
-          game.screen.compose = () => game.screen.picture;
+          game.drawFrame = () => game.screen;
         }
       },
       { pictures: false },
@@ -378,7 +378,7 @@ function prefixOf(scenario, options) {
   const from = options.from ?? kept.frame;
 
   assert.equal(
-    kept.id.replace(/^[a-z]+-/, ''),
+    kept.id.replace(/^[a-z]+-/, '').split('-')[0],
     scenario.id.replace(/^[a-z]+-/, '').split('-')[0],
     'the keys are of another street',
   );
@@ -590,7 +590,7 @@ async function searchRoute(harness, scenario, options) {
       const end = from + (step + 1) * search.hold;
 
       if (end > maxFrames) {
-        return { beam, reason: 'no route by frame ' + maxFrames };
+        return { beam, search, reason: 'no route by frame ' + maxFrames };
       }
 
       // A child that keeps its parent's keys comes first, so that of equal states the plainest stays.
