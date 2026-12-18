@@ -21,7 +21,7 @@ src/
   ├── *.ts        parameters.ts (the numbers a designer tunes), utils.ts (small generic helpers)
   ├── game/       the Game, which owns its parts and runs the loop, its timers, keys and sessions, and
   │               what it asks of its host (index.ts)
-  ├── page/       the page that hosts the game, and its clock
+  ├── page/       the page that hosts the game, its clock, bundled artwork and font
   ├── keyboard/   the buttons and what the game reads of a keyboard (index.ts), the browser's keyboard
   ├── testing/    the host a test gives a game: a scripted clock, a keyboard, a recording speaker and
   │               presenter
@@ -34,7 +34,6 @@ src/
   ├── combat/     how units fight each other: whom a hit reaches, and what holds the two together; it names no hit
   ├── hud/        the status panel: its layout, values and drawing
   ├── rendering/  the compositor of layers and the presenter; knows nothing of what is shown
-  ├── artwork/    the pictures that ship with the game
   ├── sounds/     the music and the effects, one file each
   └── audio/      the sound system: plays sounds on an output, knows nothing of the game
 ```
@@ -113,7 +112,7 @@ The picture, with every landmark numbered, is the header of that file.
 | The demo player's moves                                                  | [`session/demo-player.ts`](../src/session/demo-player.ts)                                                                                                                                                                                                                                                    | A weighted gesture: the buttons to hold and how many polls to read them before choosing again                                                                                          |
 | Screen text, font, HUD layout                                            | [`canvas-font.ts`](../src/rendering/canvas-font.ts) (whole lines in Press Start 2P), [`text-screen.ts`](../src/lobby/text-screen.ts) (a screen's lines, placed in percents), [`src/hud`](../src/hud) (the status panel: one class per part, each with its place, values and drawing; `hud.ts` combines them) | Text rows, character spacing and glyph size                                                                                                                                            |
 | Colours                                                                  | Pictures carry their own palettes. [`rendering/colour.ts`](../src/rendering/colour.ts) defines `SCREEN_COLOURS` and the transparent pixel.                                                                                                                                                                   | Add a named colour to `SCREEN_COLOURS`                                                                                                                                                 |
-| Title and splash pictures                                                | [`assets/graphics`](../assets/graphics)                                                                                                                                                                                                                                                                      | PNG files; the build decodes them ([`tools/build/shipped-artwork.mjs`](../tools/build/shipped-artwork.mjs)) and [`artwork/index.ts`](../src/artwork/index.ts) exposes them to the game |
+| Title and splash pictures                                                | [`assets/graphics`](../assets/graphics)                                                                                                                                                                                                                                                                      | [`shipped-artwork.mjs`](../tools/build/shipped-artwork.mjs) decodes the PNGs. [`BrowserGame`](../src/page/browser-game.ts) supplies the pictures to the game as `GameOptions.artwork`. |
 
 ## Rules that hold everywhere
 

@@ -1057,10 +1057,30 @@ async function loadBuild(root) {
 
       return import(pathToFileURL(resolve(root, other)).href);
     });
+
+  async function loadArtwork() {
+    const path = 'dist/page/compiled-artwork.js';
+
+    if (existsSync(resolve(root, path))) {
+      return (await load(path)).default;
+    }
+
+    // Earlier builds exposed a named export in the artwork, rendering or game module.
+    const previous = await load(
+      existsSync(resolve(root, 'dist/artwork/bundled-artwork.js'))
+        ? 'dist/artwork/bundled-artwork.js'
+        : 'dist/artwork/index.js',
+    )
+      .catch(() => load('dist/rendering/artwork.js'))
+      .catch(() => load('dist/game.js'));
+
+    return previous.BUNDLED_ARTWORK ?? (await load('dist/resources.js')).BUNDLED_ARTWORK;
+  }
+
   const [
     gameModule,
     { default: palette },
-    { BUNDLED_ARTWORK },
+    shippedArtwork,
     { Panorama },
     completion,
     probe,
@@ -1075,15 +1095,7 @@ async function loadBuild(root) {
     ),
     // A build whose pictures hold colours has no palette.
     load('dist/rendering/compiled-palette.js').catch(() => ({ default: { colours: [] } })),
-    // Older builds had a type-only artwork index and bundled the pictures separately.
-    load(
-      existsSync(resolve(root, 'dist/artwork/bundled-artwork.js'))
-        ? 'dist/artwork/bundled-artwork.js'
-        : 'dist/artwork/index.js',
-    )
-      .catch(() => load('dist/rendering/artwork.js'))
-      .catch(() => load('dist/game.js'))
-      .then((module) => (module.BUNDLED_ARTWORK ? module : load('dist/resources.js'))),
+    loadArtwork(),
     // A street's picture has no class of its own since 2026-12-17 (the compositor).
     load('dist/rendering/panorama.js').catch(() => ({})),
     load('tests/adapters/stage-completion.mjs'),
@@ -1106,7 +1118,7 @@ async function loadBuild(root) {
     newKeyboard: () => keyboard && new keyboard.BrowserKeyboard(),
     palette: palette.colours,
     // Both builds draw the same made-up streets, so a repainted background is not a difference of play.
-    artwork: { ...BUNDLED_ARTWORK, panoramas: panoramaStandIns(Panorama) },
+    artwork: { ...shippedArtwork, panoramas: panoramaStandIns(Panorama) },
     completion: completion.completionOfByte,
     progress: (player) => probe.setProgress(player, 1),
   };

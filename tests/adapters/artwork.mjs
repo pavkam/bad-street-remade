@@ -1,12 +1,12 @@
 // The game's artwork as it ships, and picture files as the game holds them.
 import { readFileSync } from 'node:fs';
 import { colourOf, SCREEN_COLOURS } from '../../dist/rendering/colour.js';
-import { BUNDLED_ARTWORK } from '../../dist/artwork/index.js';
+import artwork from '../../dist/page/compiled-artwork.js';
 import { decodeIndexedPng } from '../../tools/build/indexed-png.mjs';
 
 /** The game's artwork, as it ships. */
 export function loadRuntimeArtwork() {
-  return BUNDLED_ARTWORK;
+  return artwork;
 }
 
 /** A picture file under assets/graphics: a sprite as the game holds it, another picture as the build decodes it. */

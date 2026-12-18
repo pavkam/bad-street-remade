@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { decodePicture } from '../../dist/rendering/browser-presenter.js';
 import { Game } from '../../dist/game/game.js';
-import { BUNDLED_ARTWORK } from '../../dist/artwork/index.js';
+import artwork from '../../dist/page/compiled-artwork.js';
 import { impact } from '../../dist/sounds/impact.js';
 import { testHost } from '../../dist/testing/test-host.js';
 import { seededRandom } from './seeded-random.mjs';
@@ -55,7 +55,7 @@ export async function playInNode(keys, count) {
       pictures.push({ width, height, pixels });
     },
   });
-  const game = new Game({ artwork: BUNDLED_ARTWORK, font }, host.environment);
+  const game = new Game({ artwork, font }, host.environment);
 
   await assert.rejects(game.run(), (error) => error === ended);
 

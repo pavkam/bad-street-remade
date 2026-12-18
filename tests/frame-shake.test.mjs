@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../dist/game/game.js';
 import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
-import { BUNDLED_ARTWORK } from '../dist/artwork/index.js';
+import artwork from '../dist/page/compiled-artwork.js';
 import { STAND_IN_DISPLAY, standInNumbers } from './adapters/stand-in-artwork.mjs';
 import { replayClock } from './replays/clock.mjs';
 
@@ -14,7 +14,7 @@ function shakesOf(request, frames, soundEnabled = true) {
   const noises = [];
   const presents = [];
   const game = new Game(
-    { artwork: BUNDLED_ARTWORK, font },
+    { artwork, font },
     {
       clock: replayClock(),
       randomInteger: () => 0,

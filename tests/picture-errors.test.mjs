@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { spriteFiles } from '../dist/units/families.js';
-import { BUNDLED_ARTWORK } from '../dist/artwork/index.js';
+import artwork from '../dist/page/compiled-artwork.js';
 import { decodeIndexedPng, encodeIndexedPng } from '../tools/build/indexed-png.mjs';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
@@ -85,7 +85,7 @@ const field = (bytes, offset, value, size = 4) => {
 test('the undamaged copy builds, and builds the artwork the game ships', async () => {
   const built = await builtWith(FIRST_SPRITE);
 
-  assert.equal(built.sprites.size, BUNDLED_ARTWORK.sprites.size);
+  assert.equal(built.sprites.size, artwork.sprites.size);
 });
 
 test('a truncated picture file is refused with its name', () =>

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Game } from '../dist/game/game.js';
 import { GameExit } from '../dist/game/game-exit.js';
-import { BUNDLED_ARTWORK as embedded } from '../dist/artwork/index.js';
+import embedded from '../dist/page/compiled-artwork.js';
 import { BrowserGame } from '../dist/page/browser-game.js';
 import { impact } from '../dist/sounds/impact.js';
 import { pendingKeys } from './adapters/engine-views.mjs';
