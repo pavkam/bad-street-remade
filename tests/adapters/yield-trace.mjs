@@ -4,7 +4,7 @@
 // transparent (yield* delegation shows only as the yields), so a split into named sub-generators keeps
 // the trace.
 import { createHash } from 'node:crypto';
-import { Game } from '../../dist/game/game.js';
+import { game as createGame } from '../../dist/game/game.js';
 import { Interruption } from '../../dist/units/state.js';
 import { useMode } from './session-probe.mjs';
 import { hitName } from './shipped-hits.mjs';
@@ -127,7 +127,7 @@ export function traceBehavior({
   detailed = false,
 }) {
   let draws = 0;
-  const game = new Game({ randomInteger: random ?? ((limit) => (++draws * 37) % limit) });
+  const game = createGame({ randomInteger: random ?? ((limit) => (++draws * 37) % limit) });
   const terms = () => plain(game);
 
   useMode(game, 1);

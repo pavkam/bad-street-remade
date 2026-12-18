@@ -1,5 +1,4 @@
-import type { Game } from '../game/game.js';
-import type { GameBoundary, GameEnvironment } from '../game/index.js';
+import type { Game, GameBoundary, GameEnvironment } from '../game/index.js';
 import type { TestHost, TestHostOptions } from './index.js';
 import { RecordingPresenter } from './recording-presenter.js';
 import { RecordingSpeaker } from './recording-speaker.js';

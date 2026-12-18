@@ -351,9 +351,12 @@ async function load(directory) {
   const { Impact } = await unitModule(root, 'impact.js').catch(() => action);
   // Signals were the actors' until 2026-12-17.
   const signals = await unitModule(root, 'signal.js').catch(() => action);
+  const createGame = components.game
+    ? (options) => components.game({ ...options })
+    : (options) => new (components.GameComponents ?? components.Game)(options);
 
   return {
-    presets: spawnPresets.SpawnPreset ?? presetsOf(components),
+    presets: spawnPresets.SpawnPreset ?? presetsOf(createGame),
     // The guard impact no hit delivers is left out where a build still has it, so the draws index the same list.
     impacts: valuesByName(Impact, ['Guard']),
     dealtByPlayerOnly: new Set(DEALT_BY_PLAYER_ONLY.map((name) => Impact[name])),
@@ -364,8 +367,7 @@ async function load(directory) {
     startCast: (options) => stageWithSlots(stage.startCast(options)),
     startStreet: (options) => stageWithSlots(stage.startStreet(options)),
     // One Game since 2026-12-17; before, GameComponents held the parts.
-    newGame: (options) =>
-      gameWithSlots(new (components.GameComponents ?? components.Game)(options)),
+    newGame: (options) => gameWithSlots(createGame(options)),
     startMotion: motionStarter(motion),
     heldButtons: heldButtonsOf(buttons),
     unitRow,
@@ -663,8 +665,8 @@ function spawnOrName(game, spawner, name) {
 }
 
 /** A build's spawns by a PascalCase name (player, mafioso-from-right: Player, MafiosoFromRight). */
-function presetsOf(components) {
-  const game = new (components.GameComponents ?? components.Game)({ randomInteger: () => 0 });
+function presetsOf(createGame) {
+  const game = createGame({ randomInteger: () => 0 });
 
   return Object.fromEntries(
     Object.keys(game.cast.spawns).map((name) => [

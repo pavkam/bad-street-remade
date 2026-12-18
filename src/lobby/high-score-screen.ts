@@ -2,8 +2,7 @@ import { NAME_LENGTH } from './high-score-table.js';
 import { TextField } from './text-field.js';
 import { type ScreenLine, TEXT_HEIGHT } from './text-screen.js';
 import { requiredAt } from '../utils.js';
-import type { FlowStep } from '../game/index.js';
-import type { Game } from '../game/game.js';
+import type { FlowStep, Game } from '../game/index.js';
 
 /** Name entry ends on its own after this many polls without a key. */
 export const NAME_ENTRY_IDLE_POLLS = 7968;

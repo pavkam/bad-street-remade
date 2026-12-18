@@ -1,7 +1,7 @@
 // Serves session-residue.json: what a stage number does to the street a player enters next, what the title
 // menu starts for each run of keys, and what the demo player holds for each random draw.
 import { createHash } from 'node:crypto';
-import { Game } from '../../../dist/game/game.js';
+import { game as createGame } from '../../../dist/game/game.js';
 import { maskOf } from '../../adapters/buttons.mjs';
 import { runSession } from '../../adapters/street-game-fixture.mjs';
 
@@ -21,7 +21,7 @@ function stageNumbers() {
 
   for (let number = 0; number < 100; number++) {
     for (const streetId of [1, 3, 7, 10]) {
-      const game = new Game();
+      const game = createGame();
       const { active } = game.session;
 
       active.streetId = streetId;
@@ -104,7 +104,7 @@ function demoGestures() {
   const rows = [];
 
   for (const draw of [0, 3, 7, 15]) {
-    const game = new Game({ randomInteger: () => draw });
+    const game = createGame({ randomInteger: () => draw });
     const held = [];
 
     for (let poll = 0; poll < 40; poll++) {

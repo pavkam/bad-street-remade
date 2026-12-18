@@ -2,7 +2,7 @@ import { UnitKind } from '../dist/units/kinds.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import artwork from '../dist/page/compiled-artwork.js';
 import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
@@ -31,7 +31,7 @@ test('every pose that draws something has a picture of its own file', () => {
 });
 
 test('animation selection updates image IDs without packed entity tile caches', () => {
-  const game = new Game();
+  const game = createGame();
 
   game.slots.items.forEach((actor) => {
     actor.role = undefined;

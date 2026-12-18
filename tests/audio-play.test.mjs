@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { SoundPriority } from '../dist/units/sound-priority.js';
 import {
   extraLife,
@@ -44,7 +44,7 @@ test("an actor's sound replaces only one of a lower priority, and starts from it
 });
 
 test('the extra-life fanfare takes over one of a higher priority and does not restart itself', () => {
-  const { audio, session } = new Game();
+  const { audio, session } = createGame();
   const earnLife = () => {
     session.active.score = 50_000;
     session.active.lives = 2;
@@ -62,7 +62,7 @@ test('the extra-life fanfare takes over one of a higher priority and does not re
 });
 
 test('playMusic only selects the theme, and stop only when its effect is playing', () => {
-  const { audio } = new Game();
+  const { audio } = createGame();
 
   startCue(audio, knockdown, knockdown);
   audio.stop(heldStrike);

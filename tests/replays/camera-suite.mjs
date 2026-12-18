@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Game } from '../../dist/game/game.js';
+import { game as createGame } from '../../dist/game/game.js';
 import { verifyCameraRoute } from './camera.mjs';
 import { checkpointCounts } from './camera-route.mjs';
 
@@ -33,7 +33,7 @@ export function defineCameraReplays(shard, shards) {
   }
 
   test('player position selects and releases both scroll requests at the street thresholds', () => {
-    const game = new Game();
+    const game = createGame();
     const player = game.slots.player;
 
     for (const expected of scrollRequests) {

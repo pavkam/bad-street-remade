@@ -1,5 +1,5 @@
 import { withRecordedSound } from '../adapters/recorded/recorded-sound.mjs';
-import { soundsOf, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
+import { cueGameFactory, soundsOf, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
 import { priorityOf } from '../adapters/recorded/cue-numbers.mjs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
@@ -12,11 +12,8 @@ export async function captureOverlaps(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
 
   const soundFor = await soundsOf(root);
-  // The game moved into a folder of its own on 2026-12-17.
-  const { Game } = await module('game/game.js').catch(() => module('game.js'));
+  const createGame = await cueGameFactory(module);
   const { PlayerUnit } = await module('units/player/player.js');
-  // Only builds that supplied a browser keyboard through the host need one here.
-  const { BrowserKeyboard } = await module('keyboard/browser-keyboard.js').catch(() => ({}));
   const rows = [];
 
   for (let lead = 1; lead <= 23; lead++) {
@@ -34,14 +31,7 @@ export async function captureOverlaps(root) {
           hash.update(`s${tick}`);
         },
       };
-      const game = new Game(
-        { artwork: { sprites: new Map(), hud: new Map() } },
-        {
-          clock: { readTick: () => tick },
-          speaker,
-          keyboard: BrowserKeyboard && new BrowserKeyboard(),
-        },
-      );
+      const game = createGame(() => tick, speaker);
       const audio = game.audio;
       const actor = new PlayerUnit(game, game.slots.items[0]);
 

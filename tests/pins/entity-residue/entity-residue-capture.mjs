@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { unitSpawns } from '../../adapters/shipped.mjs';
 import { createHash } from 'node:crypto';
-import { Game } from '../../../dist/game/game.js';
+import { game as createGame } from '../../../dist/game/game.js';
 import { poolRecord } from '../../adapters/unit-record.mjs';
 import { opposing } from '../../../dist/streets/player-orders.js';
 import { buttonsOf } from '../../adapters/buttons.mjs';
@@ -92,7 +92,7 @@ function countsOf(slots, spawn) {
 }
 
 function newGame() {
-  return new Game({ randomInteger: () => 0 });
+  return createGame({ randomInteger: () => 0 });
 }
 
 export function captureEntityResidue() {

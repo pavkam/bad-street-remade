@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import artwork from '../../dist/page/compiled-artwork.js';
-import { Game } from '../../dist/game/game.js';
+import { game as createGame } from '../../dist/game/game.js';
 
 import { replayClock } from './clock.mjs';
 import { assertTapeInput } from './tape-input.mjs';
@@ -98,7 +98,7 @@ export async function replayInput(
         lastDisplay = image;
       })
     : undefined;
-  const game = new Game(
+  const game = createGame(
     { artwork, font },
     {
       randomInteger(limit) {

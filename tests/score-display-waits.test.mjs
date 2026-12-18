@@ -3,7 +3,7 @@ import { font } from './adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { scoreOf, setScore, useMode } from './adapters/session-probe.mjs';
 import artwork from '../dist/page/compiled-artwork.js';
 
@@ -34,7 +34,7 @@ async function observe(scenario) {
     }
   };
 
-  const game = new Game(
+  const game = createGame(
     { artwork, font },
     {
       randomInteger: () => 0,

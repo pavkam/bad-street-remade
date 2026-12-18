@@ -2,7 +2,7 @@ import { withRecordedSound } from '../adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { soundsOf, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
+import { cueGameFactory, soundsOf, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
 import { priorityOf } from '../adapters/recorded/cue-numbers.mjs';
 
 // The output encodes one call per token. Repeated tones and repeated silence survive.
@@ -17,12 +17,9 @@ export async function cueRecorder(root, replaced = {}, prepare = withRecordedSou
 
   const shipped = await soundsOf(root);
   const soundFor = (selector) => replaced[selector] ?? shipped(selector);
-  // The game moved into a folder of its own on 2026-12-17.
-  const { Game } = await module('game/game.js').catch(() => module('game.js'));
+  const createGame = await cueGameFactory(module);
   const { PlayerUnit } = await module('units/player/player.js');
   const { impact } = await module('sounds/impact.js');
-  // Only builds that supplied a browser keyboard through the host need one here.
-  const { BrowserKeyboard } = await module('keyboard/browser-keyboard.js').catch(() => ({}));
 
   return function replay(cue, length, actions = {}) {
     let tick = 0;
@@ -41,14 +38,7 @@ export async function cueRecorder(root, replaced = {}, prepare = withRecordedSou
         calls.push('-');
       },
     };
-    const game = new Game(
-      { artwork: { sprites: new Map(), hud: new Map() } },
-      {
-        clock: { readTick: () => tick },
-        speaker,
-        keyboard: BrowserKeyboard && new BrowserKeyboard(),
-      },
-    );
+    const game = createGame(() => tick, speaker);
     const actor = new PlayerUnit(game, game.slots.items[0]);
 
     // Enter just after the title's timer installation, using the shipped startup track cursors.

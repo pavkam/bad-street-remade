@@ -1,13 +1,13 @@
 import { beginAction } from '../dist/units/action-cycle.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { MotionFrames } from '../dist/units/facing.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { framesPresented, isRunning } from './adapters/engine-views.mjs';
 
 function fixture(behavior = SpawnBehavior.Default, preset = 'speech-bubble') {
-  const game = new Game({ randomInteger: () => 0 });
+  const game = createGame({ randomInteger: () => 0 });
 
   game.playfield.spawner.clearSlots();
   game.slots.items[0].x = 500;

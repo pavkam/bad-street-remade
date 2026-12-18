@@ -2,7 +2,7 @@
 // playfield over a fixed pseudo-random sequence of slot states, in the game's terms.
 import { createHash } from 'node:crypto';
 import { hurtExtentOf, reachesAcross, reachesInHeight } from '../../../dist/units/reach.js';
-import { Game } from '../../../dist/game/game.js';
+import { game as createGame } from '../../../dist/game/game.js';
 import { FAMILIES } from '../../../dist/units/families.js';
 import { Facing, UnitDirection } from '../../../dist/units/facing.js';
 import { SIZE_MEASURES, standingOf } from '../../../dist/units/unit-size.js';
@@ -170,7 +170,7 @@ function extents(game) {
 }
 
 export function captureGeometry() {
-  const game = new Game({ randomInteger: () => 0 });
+  const game = createGame({ randomInteger: () => 0 });
   const random = lcg(223);
   const names = Object.keys(ACTIONS);
   const chains = Object.fromEntries(names.map((name) => [name, createHash('sha256')]));

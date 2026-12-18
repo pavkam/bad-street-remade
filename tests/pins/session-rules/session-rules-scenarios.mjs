@@ -3,7 +3,7 @@
 // number while the sound is worked on elsewhere.
 import { createHash } from 'node:crypto';
 import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
-import { Game } from '../../../dist/game/game.js';
+import { game as createGame } from '../../../dist/game/game.js';
 import { SHIPPED_STREETS } from '../../../dist/streets/shipped-streets.js';
 import { UnitKind } from '../../../dist/units/kinds.js';
 import { stageOutcomeOf, useMode } from '../../adapters/session-probe.mjs';
@@ -33,7 +33,7 @@ function timeBonusMatrix() {
     for (let lives = 0; lives <= 5; lives++) {
       for (const score of scores) {
         for (const seconds of [0, 1, 7, 9, 10, 45, 99, 100, 123, 300]) {
-          const game = new Game();
+          const game = createGame();
           let bonusLives = 0;
           const award = game.session.award.bind(game.session);
 
@@ -76,7 +76,7 @@ function awardMatrix() {
   for (const points of [10, 50, 100, 200, 300, 500, 1000, 1500, 2500, 5000]) {
     for (const lives of [0, 3, 4, 5]) {
       for (const start of starts) {
-        const game = new Game();
+        const game = createGame();
 
         game.session.active.lives = lives;
         game.session.active.score = start;
@@ -105,7 +105,7 @@ function stageClockStart() {
   for (const street of SHIPPED_STREETS) {
     for (let checkpoint = 0; checkpoint <= 3; checkpoint++) {
       if (street.restartAt(checkpoint) !== undefined) {
-        const game = new Game();
+        const game = createGame();
 
         game.session.startClock(street.secondsFrom(checkpoint));
         rows.push([street.id, checkpoint, game.session.secondsRemaining]);
@@ -122,7 +122,7 @@ function stageClockTicks() {
   for (const seconds of [0, 1, 9, 10, 11, 100, 101, 120]) {
     for (const players of [0, 1, 2]) {
       for (const health of [0, 1, 5, 10]) {
-        const game = new Game();
+        const game = createGame();
 
         useMode(game, players);
         const { session, slots } = game;
@@ -164,7 +164,7 @@ function playerAlternation() {
   for (const players of [1, 2]) {
     for (const alternateLives of [0, 3]) {
       for (const turn of ['first', 'second']) {
-        const game = new Game();
+        const game = createGame();
 
         useMode(game, players);
         const { session } = game;
@@ -219,7 +219,7 @@ async function lifecycle() {
           for (const alternateLives of [0, 3]) {
             for (const completion of COMPLETIONS) {
               for (const heldAtEnd of [false, true]) {
-                const game = new Game();
+                const game = createGame();
 
                 useMode(game, players);
                 const { session, slots, stage } = game;

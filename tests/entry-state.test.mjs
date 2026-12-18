@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
 
@@ -28,7 +28,7 @@ test('the tapes hand over only the names the adapter translates', () => {
 
 test('every recorded entry reaches the player in full', () => {
   for (const [id, entry] of Object.entries(recordedEntries)) {
-    const { session } = new Game({ randomInteger: () => 0 });
+    const { session } = createGame({ randomInteger: () => 0 });
     const player = session.active;
 
     assignPlayerState(player, entry);
@@ -65,7 +65,7 @@ test('the scenarios build the same entries the fixture records', () => {
 });
 
 test('a name the adapter does not know is an error, not a dropped value', () => {
-  const player = new Game({ randomInteger: () => 0 }).session.active;
+  const player = createGame({ randomInteger: () => 0 }).session.active;
 
   assert.throws(
     () => assignPlayerState(player, { completionCountdwn: 250 }),

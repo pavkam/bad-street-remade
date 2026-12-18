@@ -1,11 +1,28 @@
 // The game's host, options and shared keys. Game runs the loop in game.ts.
-import type { AudioSink } from '../audio/index.js';
+import type { AudioSink, SoundSystem } from '../audio/index.js';
 import type { Font, Picture } from '../rendering/index.js';
 import type { Street } from '../streets/street.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
-import type { Game } from './game.js';
-import type { Button } from '../session/index.js';
+import type { Button, Session } from '../session/index.js';
+import type { Playfield } from '../streets/playfield/playfield.js';
+import type { Compositor } from '../rendering/compositor.js';
+import type { TextScreen } from '../lobby/text-screen.js';
+import type { StreetScenery } from '../streets/street-scenery.js';
+import type { StageDirector } from '../streets/stage-director.js';
+import type { Cast } from '../units/cast.js';
+import type { UnitRoster } from '../streets/playfield/roster.js';
+import type { Slots } from '../streets/playfield/slots.js';
+import type { Camera } from '../streets/camera.js';
+import type { StreetShake } from '../streets/shake.js';
+import type { PurseBonus } from '../units/enemies/granny.js';
+import type { Hud } from '../hud/hud.js';
+import type { DemoPlayer } from '../session/demo-player.js';
+import type { Demo } from '../lobby/demo.js';
+import type { HighScoreScreen } from '../lobby/high-score-screen.js';
+import type { HighScoreTable } from '../lobby/high-score-table.js';
+import type { StagePlay } from '../streets/stage-play.js';
+import type { Lobby } from '../lobby/lobby.js';
 
 /** Leave a stage, skip a wait or finish entering a high score. */
 export const LEAVE_KEY = '1';
@@ -99,3 +116,67 @@ export interface GameEnvironment extends Omit<GameOptions, 'artwork' | 'font'> {
 
 /** What a step of the game's loop decides: carry on, or leave for the title menu. */
 export type FlowStep = 'continue' | 'to-menu';
+
+/** One game owns its components and runs successive sessions on the same host. */
+export interface Game {
+  readonly environment: GameEnvironment | undefined;
+  /** The host and pictures are required when running the full loop. */
+  readonly host: GameEnvironment;
+  readonly assets: GameArtwork;
+  readonly streets: readonly Street[];
+  readonly randomInteger: RandomInteger;
+  readonly keyboard: Keyboard;
+  readonly audio: SoundSystem;
+  readonly playfield: Playfield;
+  readonly cast: Cast;
+  readonly units: UnitRoster;
+  readonly slots: Slots;
+  readonly camera: Camera;
+  readonly response: StreetShake;
+  readonly scenery: StreetScenery;
+  readonly screenText: TextScreen;
+  readonly screen: Compositor;
+  readonly hud: Hud;
+  readonly stage: StageDirector;
+  readonly stagePlay: StagePlay;
+  readonly purse: PurseBonus;
+  readonly highScores: HighScoreTable;
+  readonly lobby: Lobby;
+  readonly demo: Demo;
+  readonly demoPlayer: DemoPlayer;
+  readonly highScoreScreen: HighScoreScreen;
+  /** The current playthrough and the street of its active player. */
+  readonly session: Session;
+  readonly street: Street;
+
+  /** Prepare a one- or two-player session on the chosen street. */
+  newGame(players: 1 | 2, streetId?: number): Session;
+  /** Prepare a demo with the same gesture sequence as the preceding demo. */
+  newDemo(): Session;
+  /** Make a session current and reset the purse and status panel. */
+  startSession(session: Session): void;
+  /** Clear the street and reset the camera while keeping the status panel. */
+  beginScreen(): void;
+  /** Notify the host observer of a point in the game loop. */
+  boundary(boundary: GameBoundary): void;
+  /** Start sound at the current clock tick. */
+  startSoundTimer(): void;
+  /** Play every elapsed sound tick once. */
+  serviceSoundTimer(): void;
+  /** Apply all pending hotkeys in order and return the most recent press. */
+  pollKey(): string | undefined;
+  /** Whether the attack button is held. */
+  readFire(): boolean;
+  /** Whether this game has been permanently stopped. */
+  isStopped(): boolean;
+  /** Silence audio and leave the loop when the current wait ends. */
+  stop(): void;
+  /** Update the street and present the next frame, including a requested shake. */
+  renderFrame(): Promise<void>;
+  /** Wait until the host clock advances. */
+  waitTick(): Promise<void>;
+  /** Present up to this many frames, returning early on a leave key or stop. */
+  waitFrames(frames: number): Promise<FlowStep>;
+  /** Run the opening, menu and stages until stopped. */
+  run(): Promise<void>;
+}

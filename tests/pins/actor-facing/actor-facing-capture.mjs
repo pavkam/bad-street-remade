@@ -1,6 +1,6 @@
 import { useMode } from '../../adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
-import { Game } from '../../../dist/game/game.js';
+import { game as createGame } from '../../../dist/game/game.js';
 import { Facing, UnitDirection } from '../../../dist/units/facing.js';
 
 const MODES = [
@@ -24,7 +24,7 @@ const FACINGS = [Facing.Left, Facing.Right];
  * facing, heading and whether the pose was marked changed, hashed per mode.
  */
 export function captureActorFacing() {
-  const game = new Game({ randomInteger: () => 0 });
+  const game = createGame({ randomInteger: () => 0 });
 
   useMode(game, 1);
   game.session.turn = 'first';

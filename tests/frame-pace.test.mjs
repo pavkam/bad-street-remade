@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
 /** A game on a clock the test moves: `frames(n)` gives the tick each of the next frames was shown on. */
@@ -15,7 +15,7 @@ function pacedGame(startTick = 0) {
     },
   };
   const shown = [];
-  const game = new Game(STAND_IN_DISPLAY, {
+  const game = createGame(STAND_IN_DISPLAY, {
     clock,
     randomInteger: () => 0,
     speaker: { playTones() {}, playNoise() {}, silence() {} },

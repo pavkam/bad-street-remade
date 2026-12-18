@@ -12,7 +12,7 @@ import {
 } from '../../adapters/audio-cue.mjs';
 import { recordedPriorities, selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 import { useMode } from '../../adapters/session-probe.mjs';
-import { Game } from '../../../dist/game/game.js';
+import { game as createGame } from '../../../dist/game/game.js';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -24,7 +24,7 @@ async function audio() {
   const traces = {};
 
   for (let cue = 1; cue <= 23; cue++) {
-    const fresh = withRecordedSound(new Game({ randomInteger: () => 0 }));
+    const fresh = withRecordedSound(createGame({ randomInteger: () => 0 }));
     const rows = [];
 
     startCue(fresh.audio, sounds(cue));
@@ -46,7 +46,7 @@ async function audio() {
 
 /** Fourteen streets entered one after another from the first: what the player and the menu hold. */
 function streets() {
-  const game = new Game({ randomInteger: () => 0 });
+  const game = createGame({ randomInteger: () => 0 });
   const chain = [];
 
   game.session.active.streetId = 1;
@@ -76,7 +76,7 @@ async function highScores() {
 
   for (const points of [1, 100, 5000, 99999]) {
     for (const [name, keys] of Object.entries(scripts)) {
-      const game = new Game({ randomInteger: () => 0 });
+      const game = createGame({ randomInteger: () => 0 });
       const queue = [...keys];
       let polls = 0;
       const services = {

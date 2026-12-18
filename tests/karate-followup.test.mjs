@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/units/action.js';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { replay } from './replays/controller.mjs';
 
@@ -69,7 +69,7 @@ test('only the corresponding starting action of each linked enemy or effect bloc
     ['mafioso-blade', SpawnBehavior.LowerImpact, SpawnBehavior.CrossingImpact],
     ['speech-bubble', SpawnBehavior.ExclamationBubble, SpawnBehavior.NiceDogBubble],
   ]) {
-    const game = new Game();
+    const game = createGame();
 
     game.playfield.spawner.clearSlots();
     assert.ok(

@@ -5,7 +5,7 @@ import test from 'node:test';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Street, streetById } from '../dist/streets/street.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { granny } from '../dist/units/enemies/granny.js';
 import { mafioso } from '../dist/units/enemies/mafioso.js';
 import { tenthStreet } from '../dist/streets/street-ten.js';
@@ -114,7 +114,7 @@ for (const [checkpoint, advance] of [
 }
 
 test('finishing street 10 enters the synthetic street, which loops to street 6', () => {
-  const game = new Game({ randomInteger: () => 0, streets });
+  const game = createGame({ randomInteger: () => 0, streets });
 
   game.session.active.streetId = 10;
   game.stagePlay.enterNextStreet();

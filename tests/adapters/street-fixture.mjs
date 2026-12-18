@@ -3,10 +3,10 @@ import { createHash } from 'node:crypto';
 import { UnitKind } from '../../dist/units/kinds.js';
 import { SpawnBehavior } from '../../dist/units/action.js';
 import { spawnName } from './unit-record.mjs';
-import { Game } from '../../dist/game/game.js';
+import { game as createGame } from '../../dist/game/game.js';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
-  const game = new Game({ randomInteger: () => 0 });
+  const game = createGame({ randomInteger: () => 0 });
 
   game.playfield.spawner.clearSlots();
   game.session.active.streetId = variant;

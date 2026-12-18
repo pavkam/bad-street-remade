@@ -3,8 +3,7 @@
  * speaker that writes down what it is asked, a presenter that counts or keeps the pictures, and the observer
  * of the loop's boundaries. Nothing in the shipped page imports this folder.
  */
-import type { Game } from '../game/game.js';
-import type { GameBoundary, GameEnvironment, GameOptions } from '../game/index.js';
+import type { Game, GameBoundary, GameEnvironment, GameOptions } from '../game/index.js';
 import type { Picture } from '../rendering/index.js';
 import type { RecordingPresenter } from './recording-presenter.js';
 import type { RecordingSpeaker } from './recording-speaker.js';

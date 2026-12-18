@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { colourOf, SCREEN_COLOURS } from '../dist/rendering/colour.js';
 import { Compositor } from '../dist/rendering/compositor.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
@@ -101,7 +101,7 @@ test('past its end a street shows the scenery 230 columns earlier', () => {
   const COLUMN = 8;
   const columns = 240;
   const colourAt = (column) => colourOf(0x000100 + column);
-  const game = new Game(STAND_IN_DISPLAY);
+  const game = createGame(STAND_IN_DISPLAY);
   const { camera, scenery, screen } = game;
 
   scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);
@@ -127,7 +127,7 @@ test('past its end a street shows the scenery 230 columns earlier', () => {
 });
 
 test('the game is the same picture at twice the pixels: nothing that is drawn knows how many there are', async () => {
-  const game = new Game(STAND_IN_DISPLAY);
+  const game = createGame(STAND_IN_DISPLAY);
 
   game.hud.reset();
   game.startSession(game.newGame(2));

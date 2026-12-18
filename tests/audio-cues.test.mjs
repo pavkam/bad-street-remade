@@ -2,7 +2,7 @@ import { withRecordedSound } from './adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { track } from '../dist/audio/index.js';
 import { extraLife } from '../dist/sounds/index.js';
 import { priorityRanks } from './adapters/priority-ranks.mjs';
@@ -89,7 +89,7 @@ test('original half-steps retain pitch, note zero, release and modulation', asyn
     const [cue, track, step, ...originalState] = row.split('\t').map(Number);
 
     if (cue !== previous) {
-      ({ audio } = withRecordedSound(new Game()));
+      ({ audio } = withRecordedSound(createGame()));
       startCue(audio, soundFor(cue));
       previous = cue;
     }

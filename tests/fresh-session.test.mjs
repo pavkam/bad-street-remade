@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { TitleMenu } from '../dist/lobby/menu.js';
 import { recordedStreetOf, scoreOf } from './adapters/session-probe.mjs';
 import { byteOfCompletion } from './adapters/stage-completion.mjs';
@@ -29,7 +29,7 @@ function player(record) {
 }
 
 test('a newly built game has the session state that the deleted reset left', () => {
-  const { session, purse } = new Game();
+  const { session, purse } = createGame();
 
   assert.deepEqual(
     session.players.map((record) => player(record)),
@@ -54,7 +54,7 @@ test('the menu starts with no idle frames and the first streets, and a demo with
   assert.equal(new TitleMenu({}).idleFrames, 0);
   assert.equal(fresh.furthestStreetId, 0);
   assert.equal(new TitleMenu({}).furthestStreetId, 3);
-  assert.equal(new Game().session.pollsLeft, 160);
+  assert.equal(createGame().session.pollsLeft, 160);
 });
 
 test('the one field the reset changed from its built value is the live stage number', () => {

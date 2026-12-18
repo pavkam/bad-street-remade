@@ -6,8 +6,7 @@
 //
 //   const stage = startCast({ families, cast: [{ preset: CHARGER_PRESET, x: 300 }] });
 //   stage.update(80);                                     // plays 80 updates
-import { useMode } from './session-probe.mjs';
-import { Game } from '../../dist/game/game.js';
+import { game as createGame } from '../../dist/game/game.js';
 import { SLOT_COUNT } from '../../dist/streets/playfield/slots.js';
 
 /** The slot of the first player; enemies follow it, so a cast holds at most SLOT_COUNT - 1 of them. */
@@ -94,21 +93,18 @@ class PlayedStage {
   }
 }
 
-function newGame({ streets, families, random }) {
-  const game = new Game({ randomInteger: random ?? (() => 0), streets, families });
+function newGame({ streets, families, random, streetId }) {
+  const game = createGame({ randomInteger: random ?? (() => 0), streets, families });
 
-  useMode(game, 1);
-  game.session.turn = 'first';
+  game.startSession(game.newGame(1, streetId));
+  game.playfield.spawner.clearSlots();
 
   return game;
 }
 
 /** Enter `streetId` at `checkpoint` with one player; its scenario spawns the cast as the street plays. */
 export function startStreet({ streets, families, streetId, checkpoint = 0, random }) {
-  const game = newGame({ streets, families, random });
-
-  game.session.active.streetId = streetId;
-  game.playfield.spawner.clearSlots();
+  const game = newGame({ streets, families, random, streetId });
 
   const stage = new PlayedStage(game);
 
@@ -132,10 +128,8 @@ export function startCast({ families, cast, playerX = 100, streetId = 1, random 
     );
   }
 
-  const game = newGame({ families, random });
+  const game = newGame({ families, random, streetId });
 
-  game.session.active.streetId = streetId;
-  game.playfield.spawner.clearSlots();
   game.playfield.spawner.spawn(game.slots.at(PLAYER_SLOT), game.cast.spawns['player']);
   game.slots.items[PLAYER_SLOT].x = playerX;
 

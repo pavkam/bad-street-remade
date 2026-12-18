@@ -6,7 +6,7 @@ import { Impact } from '../dist/units/impact.js';
 import { UNIT_CLASSES } from './adapters/shipped.mjs';
 import { FAMILIES } from '../dist/units/families.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { UnitSize } from '../dist/units/unit-size.js';
 
@@ -42,7 +42,7 @@ test('a family that brings the next kind and preset is accepted', () => {
     spawns: { extra: spawn(kind) },
   };
 
-  assert.doesNotThrow(() => new Game({ randomInteger: () => 0, families: [...FAMILIES, extra] }));
+  assert.doesNotThrow(() => createGame({ randomInteger: () => 0, families: [...FAMILIES, extra] }));
 });
 
 test('two families that bring the same kind name collide with an error, not silently', () => {
