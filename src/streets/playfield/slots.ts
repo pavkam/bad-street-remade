@@ -132,11 +132,9 @@ export class Slots implements UnitPlaces {
   renew(place: Slot, pose: Pose | undefined): Slot {
     const record = freshRecord(place.index, pose);
 
-    // LEFTOVERS, each dropped in a commit of its own because it changes play: a unit that comes in
-    // wears the pose the last one in its place showed until its own first pose is shown, and starts
-    // from the part of a world unit that one had not yet moved.
+    // LEFTOVER, dropped in a commit of its own because it changes play: a unit that comes in wears
+    // the pose the last one in its place showed until its own first pose is shown.
     record.shownPose = place.shownPose;
-    record.motion.fraction = place.motion.fraction;
     this.items[place.index] = record;
     record.partner = this.player;
 
