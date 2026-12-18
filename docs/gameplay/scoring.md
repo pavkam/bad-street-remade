@@ -1,0 +1,34 @@
+# Points, extra lives and high scores
+
+[Gameplay](index.md)
+
+Fighters award points as they react to [particular blows](units/combat.md). Different moves take different amounts of stamina and pay different scores. Swinging, repeated knee drives and a struggle in a [fight cloud](units/combat.md#holds-and-releases) earn points in rounds. Once the victim runs out of stamina, the motion can continue without more scoring rounds. Release the command to finish. The swing pays a separate finishing award. Knocking someone away can give you breathing room without scoring. [Bomb throws, heart pickups](units/objects.md#heart-or-bomb) and motorcycle crashes have their own awards. The score rolls over when its display fills.
+
+## Extra lives
+
+You start with a full stock. When points are awarded, the resulting score is checked against special score ranges. If it falls inside a range and there's room, you earn a life. Jumping straight over the range misses it. Staying inside it can earn more lives on later awards until you're full. Earning a life can [interrupt another sound](music/effects.md#the-award-chord).
+
+## Time bonus
+
+A clear normally pays for time left on the clock. A [change of turns](modes.md#two-players) cancels the returning player's time bonus for the street already in progress. Entering a new street makes that player eligible again.
+
+The game pays the bonus in rounds, adding the ones, tens and hundreds separately. Each addition can earn a life. Earning a life on the ones adds extra points to the tens. A round that gives a life also resets the remaining round count to the new stock of lives, counting the current round. This is why the score change can differ from the multiplication shown on the completion card.
+
+```mermaid
+flowchart TD
+    Round[Add the ones] -->|Life earned| Extra[Add the tens with extra points]
+    Round -->|No life earned| Tens[Add the tens]
+    Extra --> Hundreds[Add the hundreds]
+    Tens --> Hundreds
+    Hundreds -->|Life earned this round| Reset[Reset rounds to lives held]
+    Hundreds -->|No life earned| Count[Count this round]
+    Reset --> Count
+    Count -->|Rounds left| Round
+    Count -->|Finished| Done[Show the score]
+```
+
+Even with an [empty clock](streets/checkpoints.md#running-out-of-time), those checks still run. If your score is already in a life range and you have room, you can earn a life and extra points.
+
+## High scores
+
+When a player runs out of lives, the table inserts their score ahead of the first lower score. Ties stay behind the existing entries. If nobody scores lower, there's no new entry. Type letters or digits for initials, use Backspace to correct them and Enter or Attack to finish. The [leave key](modes.md#leaving-and-restarting) also ends entry. Waiting too long keeps what you've typed, with a question mark for a blank name. The table keeps the new score when you return to the menu.
