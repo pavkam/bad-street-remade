@@ -65,7 +65,7 @@ export class PlayerUnit extends Character {
     return sameIdentity(this.readSelection().identity, this.control.lastSelection?.identity);
   }
 
-  override impactResponse(impact: Impact): ActionSelection | undefined {
+  override answerToImpact(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Knockdown:
         return this.struckBy(SlidingKnockdown, 'impact:Knockdown');
@@ -89,7 +89,7 @@ export class PlayerUnit extends Character {
     }
   }
 
-  override signalResponse(signal: UnitSignal): ActionSelection | undefined {
+  override answerToSignal(signal: UnitSignal): ActionSelection | undefined {
     switch (signal) {
       case UnitSignal.Jump:
         return this.select(this.bound(Crouch), 'signal:Jump', { facingOnRefresh: Facing.Right });

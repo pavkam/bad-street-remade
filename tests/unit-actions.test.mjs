@@ -38,7 +38,7 @@ test('projectile follow-ups use the linked target recovery policy for physical i
   }
 
   for (const impact of Object.values(Impact)) {
-    const response = player.impactResponse(impact);
+    const response = player.answerToImpact(impact);
 
     if (response === undefined) {
       continue;

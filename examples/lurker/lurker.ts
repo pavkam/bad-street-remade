@@ -144,14 +144,14 @@ export const lurker = enemy({
         [SpawnBehavior.Default]: () => this.approach(),
       };
 
-      override impactResponse(impact: Impact): ActionSelection | undefined {
+      override answerToImpact(impact: Impact): ActionSelection | undefined {
         this.blowsTaken++;
 
         if (this.blowsTaken === 1) {
           return this.reaction(() => this.staggered(), 'stagger');
         }
 
-        return super.impactResponse(impact);
+        return super.answerToImpact(impact);
       }
 
       protected override *whenTimedOut(): UnitSequence {
