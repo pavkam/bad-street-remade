@@ -87,6 +87,13 @@ export interface SoundOutput {
   silence(): void;
 }
 
+/** An output that makes no sound, for a synthesizer nobody listens to. */
+export const NO_OUTPUT: SoundOutput = {
+  playTone: () => undefined,
+  playNoise: () => undefined,
+  silence: () => undefined,
+};
+
 /** What a game asks of the sound system. */
 export interface SoundSystem {
   /** Everything is heard, or nothing is and every sound stands still. */
