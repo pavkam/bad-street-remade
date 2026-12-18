@@ -1,7 +1,6 @@
 import type { Attributes } from './index.js';
 import { requiredNamed } from '../../utils.js';
 import { Character } from '../character.js';
-import type { ReactionPhase } from '../reactions.js';
 import { UnitBeat } from '../unit-script.js';
 import { SpawnBehavior } from '../action.js';
 
@@ -44,11 +43,6 @@ export abstract class Enemy extends Character {
       this.game.randomInteger(CHANCE_DRAW_VALUES) >=
       CHANCE_DRAW_VALUES - percent * DRAW_VALUES_PER_PERCENT
     );
-  }
-
-  /** Takes back the reaction installed for a phase. */
-  stopReaction(phase: ReactionPhase): void {
-    this.reactions.remove(phase);
   }
 
   /** Goes back to the action that was set aside and carries on where it left off. */
