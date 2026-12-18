@@ -4,7 +4,7 @@ import { isSize, UnitSize } from '../../units/unit-size.js';
 import { Facing } from '../../units/facing.js';
 import type { Pose } from '../../units/shared/pose-sheet.js';
 import { worldCoordinate, wrapPage } from '../../units/world.js';
-import type { Area, Layer, Picture, Surface } from '../../rendering/index.js';
+import type { Area, Image, Surface } from '../../rendering/index.js';
 import type { Camera } from '../camera.js';
 
 /** How far above the row it stands on a prop's anchor lies. */
@@ -54,7 +54,7 @@ function propPlace(prop: UnitState): { x: number; y: number } | undefined {
 }
 
 /** Every unit's sprite, over everything else on the screen. */
-export class UnitLayer implements Layer {
+export class UnitSprites {
   /** The player's drawn pose its origin correction was taken at; undefined while he is not in the street. */
   private correctedPose: Pose | undefined = undefined;
   private correction = 0;
@@ -62,20 +62,17 @@ export class UnitLayer implements Layer {
   constructor(
     private readonly units: Pick<StreetUnits, 'present' | 'player'>,
     /** Every pose's picture: the shipped ones and those the game's families bring. */
-    private readonly pictures: ReadonlyMap<string, Picture>,
+    private readonly pictures: ReadonlyMap<string, Image>,
     private readonly camera: Pick<Camera, 'view'>,
   ) {}
-
-  /** A unit's place is on the screen already (its motion carries it there), so only a shake moves the view. */
-  get view(): Area {
-    return { ...WORLD_VIEW, top: WORLD_VIEW.top + this.camera.view.top };
-  }
 
   /**
    * The others are drawn in the order they came in, so what a unit throws lies over it, and the player
    * last, over them all.
    */
-  draw(surface: Surface): void {
+  draw(screen: Surface): void {
+    // Movement already projects the units onto the screen. Only a shake moves their view.
+    const surface = screen.view({ ...WORLD_VIEW, top: WORLD_VIEW.top + this.camera.view.top });
     const { player } = this.units;
     const others = this.units
       .present()
@@ -168,7 +165,7 @@ export class UnitLayer implements Layer {
 
     const flat = isSize(state.standing, UnitSize.Prop) && !state.doubledLines;
 
-    surface.picture(sprite, {
+    surface.image(sprite, {
       left,
       top,
       width: (sprite.width * SPRITE_PIXEL.width) / pose.artScale,

@@ -44,16 +44,16 @@ test('written notes validate options before a part starts playing', () => {
 
   const wave = { depth: 1, periodMs: 111 };
 
-  for (const invalid of [
-    { depth: -1 },
-    { depth: 1.5 },
-    { periodMs: 0 },
-    { periodMs: '111' },
-    { pull: -1 },
-    { stepped: 1 },
-    { begins: 'up' },
+  for (const [invalid, expected] of [
+    [{ depth: -1 }, /settings\.depth/],
+    [{ depth: 1.5 }, /settings\.depth/],
+    [{ periodMs: 0 }, /Vibrato period/],
+    [{ periodMs: '111' }, /settings\.periodMs/],
+    [{ pull: -1 }, /settings\.pull/],
+    [{ stepped: 1 }, /settings\.stepped/],
+    [{ begins: 'up' }, /Vibrato must begin/],
   ]) {
-    assert.throws(() => play('A4', 100, { vibrato: { ...wave, ...invalid } }), /vibrato/i);
+    assert.throws(() => play('A4', 100, { vibrato: { ...wave, ...invalid } }), expected);
   }
 });
 
@@ -101,7 +101,10 @@ test('channels reject invalid part results and malformed instructions when read'
   ]) {
     const voice = channel(() => [invalid && { ...note, ...invalid }]);
 
-    assert.throws(() => voice.step(), /instruction|tie|slide|glide|hold|vibrato/i);
+    assert.throws(
+      () => voice.step(),
+      /instruction|slide|glide|hold|vibrato|settings\.(depth|halfCycleSteps)/i,
+    );
   }
 });
 

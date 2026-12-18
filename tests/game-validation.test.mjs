@@ -24,25 +24,29 @@ test('game methods keep their own session, input and stop state when passed to a
 });
 
 test('the game rejects malformed options and ambiguous street ids at construction', () => {
-  assert.throws(() => game(null), /Game options/);
-  assert.throws(() => game({ streets: {} }), /Streets/);
+  assert.throws(() => game(null), /options must/);
+  assert.throws(() => game({ streets: {} }), /streets must/);
   assert.throws(() => game({ streets: [] }), /at least one street/);
-  assert.throws(() => game({ streets: [{ id: 0 }] }), /Street id/);
+  assert.throws(() => game({ streets: [{ id: 0 }] }), /street\.id must/);
   assert.throws(() => game({ streets: [{ id: 3 }, { id: 3 }] }), /Duplicate street id 3/);
-  assert.throws(() => game({ families: [null] }), /Unit family/);
+  assert.throws(() => game({ families: [null] }), /family must/);
   assert.throws(() => game({ artwork: { sprites: {}, hud: new Map() } }), /get\(\)/);
-  assert.throws(() => game({ artwork: { sprites: new Map(), hud: {} } }), /HUD.*get\(\)/);
+  assert.throws(
+    () => game({ artwork: { sprites: new Map(), hud: {} } }),
+    /artwork\.hud must implement get\(\)/,
+  );
   assert.throws(() => game({ font: [] }), /Font/);
+  assert.throws(() => game({ font: { print: 42 } }), /print/);
   assert.throws(() => game({ randomInteger: 2 }), /Random integer source/);
 });
 
 test('a supplied host must implement the loop before the game starts', async () => {
   const { environment } = testHost();
 
-  assert.throws(() => game({}, null), /Game host/);
+  assert.throws(() => game({}, null), /host must/);
   assert.throws(() => game({}, { ...environment, clock: {} }), /readTick/);
-  assert.throws(() => game({}, { ...environment, speaker: null }), /Game speaker/);
-  assert.throws(() => game({}, { ...environment, present: null }), /present/);
+  assert.throws(() => game({}, { ...environment, speaker: null }), /host\.speaker must/);
+  assert.throws(() => game({}, { ...environment, render: null }), /render/);
   assert.throws(() => game({}, { ...environment, yieldInput: 0 }), /yieldInput/);
   assert.throws(() => game({}, { ...environment, onBoundary: true }), /onBoundary/);
   assert.throws(() => game().pollKey(), /without a host/);
@@ -62,9 +66,9 @@ test('bad player counts, streets and session handoffs leave the current session 
     assert.throws(() => newGame(count), RangeError);
   }
 
-  assert.throws(() => newGame(1, 0), /Street id/);
+  assert.throws(() => newGame(1, 0), /streetId must/);
   assert.throws(() => newGame(1, 99), /Unknown street 99/);
-  assert.throws(() => startSession(null), /Session/);
+  assert.throws(() => startSession(null), /session must/);
   const invalid = newGame(1);
 
   invalid.players[1] = invalid.players[0];
@@ -73,7 +77,7 @@ test('bad player counts, streets and session handoffs leave the current session 
 });
 
 test('invalid waits fail before polling keys or presenting a frame', async () => {
-  const { environment, presenter } = testHost();
+  const { environment, renderer } = testHost();
   const { waitFrames, keyboard } = game({}, environment);
 
   keyboard.press('Digit1', '1');
@@ -85,12 +89,12 @@ test('invalid waits fail before polling keys or presenting a frame', async () =>
 
   assert.equal(await waitFrames(0), 'continue');
   assert.equal(keyboard.pendingCount, 1);
-  assert.equal(presenter.presented, 0);
+  assert.equal(renderer.presented, 0);
 });
 
 test('a clock must report whole ticks, advance after a wait and never run backwards', async () => {
   const { clock, environment } = testHost();
-  const { startSoundTimer, serviceSoundTimer, showPicture } = game({}, environment);
+  const { startSoundTimer, serviceSoundTimer, showImage } = game({}, environment);
 
   clock.tick = 0.5;
   assert.throws(startSoundTimer, /whole tick/);
@@ -100,7 +104,7 @@ test('a clock must report whole ticks, advance after a wait and never run backwa
   assert.throws(serviceSoundTimer, /backwards/);
   clock.tick = 5;
   clock.waitForNextTick = async (previous) => previous;
-  await assert.rejects(showPicture(STAND_IN_DISPLAY.artwork.splash, 1), /advance/);
+  await assert.rejects(showImage(STAND_IN_DISPLAY.artwork.splash, 1), /advance/);
 });
 
 test('an injected source receives one call per valid bound and must return an integer below it', () => {
@@ -113,27 +117,27 @@ test('an injected source receives one call per valid bound and must return an in
     },
   });
 
-  assert.throws(() => randomInteger(0), /Random bound/);
+  assert.throws(() => randomInteger(0), /limit must/);
   assert.deepEqual(bounds, []);
   assert.throws(() => randomInteger(7), /Random draw/);
   assert.deepEqual(bounds, [7]);
 });
 
 test('a still picture needs a positive duration before presentation', async () => {
-  const { environment, presenter } = testHost();
-  const { showPicture } = game({}, environment);
+  const { environment, renderer } = testHost();
+  const { showImage } = game({}, environment);
   const { splash } = STAND_IN_DISPLAY.artwork;
 
-  await assert.rejects(showPicture(splash, '3'), TypeError);
-  await assert.rejects(showPicture(splash, 0), RangeError);
-  assert.equal(presenter.presented, 0);
+  await assert.rejects(showImage(splash, '3'), TypeError);
+  await assert.rejects(showImage(splash, 0), RangeError);
+  assert.equal(renderer.presented, 0);
 });
 
-test('drawing a text layer without a font fails before presentation', async () => {
-  const { environment, presenter } = testHost();
+test('drawing text without a font fails before presentation', async () => {
+  const { environment, renderer } = testHost();
   const current = game({ artwork: STAND_IN_DISPLAY.artwork }, environment);
 
   current.screenText.show([{ text: 'HELLO', x: 0, top: 0 }]);
   await assert.rejects(current.renderFrame(), /requires a font/);
-  assert.equal(presenter.presented, 0);
+  assert.equal(renderer.presented, 0);
 });

@@ -1,36 +1,36 @@
 import type { GlideOptions, Instruction, Note, NoteOptions, VibratoOptions } from './index.js';
 import { parseNote, PITCH_RANGE } from './pitch.js';
 import { STEPS_PER_SECOND, stepsFor } from './time.js';
-import { validateInteger, validateNumber, validateObject } from '../utils.js';
+import { validateBoolean, validateInteger, validateNumber, validateObject } from '../utils.js';
 
 // Leave room for the distance between the two pitches at either end of the glide.
 const MAX_WRAPS = Math.floor(Number.MAX_SAFE_INTEGER / PITCH_RANGE);
 
 function validateVibrato(settings: VibratoOptions): void {
-  validateObject(settings, 'Vibrato');
-  validateInteger(settings.depth, 'Vibrato depth', 0, PITCH_RANGE - 1);
+  validateObject(settings, 'settings');
+  validateInteger(settings.depth, 'settings.depth', 0, PITCH_RANGE - 1);
 
-  if (settings.stepped !== undefined && typeof settings.stepped !== 'boolean') {
-    throw new TypeError('Stepped vibrato must be a boolean');
+  if (settings.stepped !== undefined) {
+    validateBoolean(settings.stepped, 'settings.stepped');
   }
 
   if (settings.begins !== undefined && !['rising', 'falling'].includes(settings.begins)) {
     throw new RangeError('Vibrato must begin rising or falling');
   }
 
-  validateNumber(settings.periodMs, 'Vibrato period');
+  validateNumber(settings.periodMs, 'settings.periodMs');
 
   if (settings.periodMs <= 0) {
     throw new RangeError('Vibrato period must be positive');
   }
 
   if (settings.pull !== undefined) {
-    validateInteger(settings.pull, 'Vibrato pull');
+    validateInteger(settings.pull, 'settings.pull');
   }
 }
 
 function validateWraps(wraps: number): void {
-  validateInteger(wraps, 'Glide crossings', -MAX_WRAPS, MAX_WRAPS);
+  validateInteger(wraps, 'wraps', -MAX_WRAPS, MAX_WRAPS);
 }
 
 /**
@@ -38,16 +38,13 @@ function validateWraps(wraps: number): void {
  * starts counting down, so invalid durations cannot skip a note or stall the sequence.
  */
 export function validateInstruction(instruction: Instruction): void {
-  validateObject(instruction, 'Instruction');
-  validateInteger(instruction.steps, 'Instruction duration', 1);
-  validateNumber(instruction.cents, 'Note tuning');
-
-  if (typeof instruction.tied !== 'boolean') {
-    throw new TypeError('An instruction needs a boolean tie');
-  }
+  validateObject(instruction, 'instruction');
+  validateInteger(instruction.steps, 'instruction.steps', 1);
+  validateNumber(instruction.cents, 'instruction.cents');
+  validateBoolean(instruction.tied, 'instruction.tied');
 
   if (instruction.sounds !== 'rest' && instruction.sounds !== 'hold') {
-    validateObject(instruction.sounds, 'Instruction note');
+    validateObject(instruction.sounds, 'instruction.sounds');
   }
 
   if (instruction.settle !== undefined) {
@@ -55,18 +52,18 @@ export function validateInstruction(instruction: Instruction): void {
       throw new TypeError('Only a hold can settle on a note');
     }
 
-    validateObject(instruction.settle, 'Hold target');
+    validateObject(instruction.settle, 'instruction.settle');
   }
 
   const { slide, glide, steps } = instruction;
 
   if (slide !== undefined) {
-    validateInteger(slide, 'Slide distance');
+    validateInteger(slide, 'slide');
   }
 
   if (glide !== undefined) {
-    validateObject(glide, 'Glide');
-    validateNumber(glide.steps, 'Glide duration');
+    validateObject(glide, 'glide');
+    validateNumber(glide.steps, 'glide.steps');
     validateWraps(glide.wraps);
 
     if (glide.steps <= 0 || glide.steps > steps) {
@@ -80,14 +77,12 @@ function instruction(
   milliseconds: number,
   options: NoteOptions = {},
 ): Instruction {
-  validateObject(options, 'Note options');
+  validateObject(options, 'options');
+
   const { legato = false, cents = 0, vibrato } = options;
 
-  validateNumber(cents, 'Note tuning');
-
-  if (typeof legato !== 'boolean') {
-    throw new TypeError('Legato must be a boolean');
-  }
+  validateNumber(cents, 'cents');
+  validateBoolean(legato, 'legato');
 
   if (vibrato !== undefined) {
     validateVibrato(vibrato);
@@ -121,7 +116,7 @@ export function glideTo(note: Note, milliseconds: number, options: GlideOptions 
   validateWraps(wraps);
 
   if (overMs !== undefined) {
-    validateNumber(overMs, 'Glide duration');
+    validateNumber(overMs, 'overMs');
 
     if (overMs <= 0 || overMs > milliseconds) {
       throw new RangeError('A glide must finish within its duration');

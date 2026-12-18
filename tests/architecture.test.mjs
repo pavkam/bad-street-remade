@@ -46,7 +46,7 @@ test('production functions and browser dependencies contain no CPU execution sca
 
   assert.ok(inputs.includes('src/game/game.ts'));
   assert.ok(inputs.every((source) => !source.startsWith('src/testing/')));
-  assert.ok(inputs.includes('src/rendering/compositor.ts'));
+  assert.ok(inputs.includes('src/rendering/surface.ts'));
   assert.ok(inputs.some((source) => source.endsWith('assets/graphics/panoramas/street-1.png')));
   assert.ok(inputs.every((source) => !source.includes('assets/graphics/city/')));
   assert.match(readFileSync('index.html', 'utf8'), /BrowserGame\.fromDocument\(\)\.initialize\(\)/);
@@ -204,11 +204,12 @@ test('units know nothing of the HUD, the lobby, the players, the session or the 
   }
 });
 
-test('the root of src holds only the parameters and the utilities', () => {
+test('the root of src holds only asset declarations, geometry, parameters and utilities', () => {
   const root = readdirSync('src', { withFileTypes: true }).filter((entry) => entry.isFile());
 
   assert.deepEqual(root.map(({ name }) => name).sort(), [
     'asset-modules.d.ts',
+    'geometry.ts',
     'parameters.ts',
     'utils.ts',
   ]);

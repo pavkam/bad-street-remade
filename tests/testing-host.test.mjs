@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { RecordingPresenter } from '../dist/testing/recording-presenter.js';
+import { surface } from '../dist/rendering/surface.js';
+import { RecordingRenderer } from '../dist/testing/recording-renderer.js';
 import { ScriptedClock } from '../dist/testing/scripted-clock.js';
 import { StopRun } from '../dist/testing/stop-run.js';
 import { testHost } from '../dist/testing/test-host.js';
@@ -33,22 +34,22 @@ test('a recording speaker keeps what it was asked, in order, with the tick of ea
   assert.deepEqual(noises, [80]);
 });
 
-test('a presenter counts pictures, keeps copies when asked and refuses more than its budget', () => {
+test('a renderer counts pictures, keeps copies when asked and refuses more than its budget', () => {
   const picture = { width: 1, height: 1, pixels: new Uint32Array([7]) };
-  const keeping = new RecordingPresenter(2, true);
+  const keeping = new RecordingRenderer(2, true);
 
-  keeping.present(picture);
+  keeping.render(picture);
   picture.pixels[0] = 9;
-  keeping.present(picture);
+  keeping.render(picture);
   assert.deepEqual(
     keeping.pictures.map(({ pixels }) => pixels[0]),
     [7, 9],
   );
-  assert.throws(() => keeping.present(picture), RangeError);
+  assert.throws(() => keeping.render(picture), RangeError);
 
-  const counting = new RecordingPresenter(5);
+  const counting = new RecordingRenderer(5);
 
-  counting.present(picture);
+  counting.render(picture);
   assert.equal(counting.presented, 1);
   assert.deepEqual(counting.pictures, []);
 });
@@ -58,4 +59,30 @@ test('a boundary observer that answers true stops the run with StopRun', () => {
 
   assert.doesNotThrow(() => environment.onBoundary('frame.before', undefined));
   assert.throws(() => environment.onBoundary('menu.ready', undefined), StopRun);
+});
+
+test('recorded surfaces keep independent image data without live drawing methods', () => {
+  const screen = surface({ width: 2, height: 1 });
+  const recording = new RecordingRenderer(1, true);
+  const { width, height } = screen;
+  const pixels = screen.pixels.slice();
+
+  recording.render(screen);
+  screen.fill(0xffffff);
+  assert.deepEqual(recording.pictures, [{ width, height, pixels }]);
+});
+
+test('a recording renderer rejects invalid options and counts only accepted pictures', () => {
+  assert.throws(() => new RecordingRenderer(-1), RangeError);
+  assert.throws(() => new RecordingRenderer(1, 'yes'), TypeError);
+  assert.throws(() => new RecordingRenderer(1, true, 42), TypeError);
+  const renderer = new RecordingRenderer(1, true);
+  const picture = { width: 1, height: 1, pixels: Uint32Array.of(0) };
+
+  assert.throws(() => renderer.render({ ...picture, width: 2 }), RangeError);
+  assert.equal(renderer.presented, 0);
+  renderer.render(picture);
+  assert.throws(() => renderer.render(picture), RangeError);
+  assert.equal(renderer.presented, 1);
+  assert.equal(renderer.pictures.length, 1);
 });

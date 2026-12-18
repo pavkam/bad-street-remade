@@ -1,12 +1,12 @@
 // The sprite pictures as the pinned tests know them: pixels numbered by the sprite palette
-// (index 0 draws nothing) and a palette of sixteen colours. The game's pictures hold the colour
+// (index 0 draws nothing) and a palette of sixteen colors. The game's pictures hold the color
 // they are drawn in (the game's palette index, 255 for nothing); this table turns one into the other.
 import { paletteNumbers } from './palette-numbers.mjs';
 
 /** The ink each sprite palette index was drawn in; 3 is a second black that is drawn, 12 and 13 the same red. */
 export const SPRITE_INKS = [0, 6, 5, 0, 2, 4, 9, 12, 11, 14, 13, 15, 10, 8, 7, 1];
 
-/** The colour (0xRRGGBB) of each sprite palette index. */
+/** The color (0xRRGGBB) of each sprite palette index. */
 export const SPRITE_PALETTE = [
   0x000000, 0x0000aa, 0x00aa00, 0x000000, 0xaa0000, 0xaa00aa, 0xaa5500, 0xaaaaaa, 0x555555,
   0x5555ff, 0x55ff55, 0x55ffff, 0xff5555, 0xff5555, 0xffff55, 0xffffff,
@@ -17,7 +17,7 @@ const TRANSPARENT = 255;
 /** The sprite palette index of each ink that a sprite is drawn in (the first index that has it). */
 const INDEX_OF_INK = new Map(SPRITE_INKS.map((ink, index) => [ink, index]).reverse());
 
-/** A picture of the game (its colours, or a file's numbers) as the sprite palette numbered it. */
+/** A picture of the game (its colors, or a file's numbers) as the sprite palette numbered it. */
 export function paletteSprite(picture) {
   const numbers =
     picture.pixels instanceof Uint32Array ? paletteNumbers(picture.pixels) : picture.pixels;

@@ -161,8 +161,13 @@ export function updateStageClockOf(game, redraw) {
  * calls of `services` ({ pollKey, redrawLives, markTimerTilesDirty, enterHighScore }).
  */
 export function stageOutcomeOf(components, services) {
-  components.hud.showLives = () => services.redrawLives();
-  components.hud.resetFlash = () => services.markTimerTilesDirty();
+  components.hud.showPlayer = (_, values) => {
+    if ('lives' in values) {
+      services.redrawLives();
+    }
+  };
+
+  components.hud.showTime = () => services.markTimerTilesDirty();
   const highScoreScreen = {
     run: async () => ((await services.enterHighScore()).returnToMenu ? 'to-menu' : 'continue'),
   };
@@ -472,11 +477,6 @@ export function nameTilesOf(name) {
     name,
     (character) => ({ ' ': 0, '?': 16 })[character] ?? character.charCodeAt(0) - 47,
   );
-}
-
-// The leader's initials as stored characters (font tile + 47).
-export function leaderCharactersOf(hud) {
-  return nameTilesOf(hud.leaderInitials).map((tile) => tile + 47);
 }
 
 // The ASCII digits the stage panel shows for a player's stage number.

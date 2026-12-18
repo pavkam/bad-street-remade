@@ -1,4 +1,4 @@
-import { ok, validateInteger, validateObject } from '../utils.js';
+import { ok, validateBoolean, validateInteger, validateObject } from '../utils.js';
 import type { Instruction } from './index.js';
 import { COARSE, PITCH_RANGE, wrap } from './pitch.js';
 
@@ -31,12 +31,12 @@ export function vibrato(): Vibrato {
       return;
     }
 
-    validateObject(settings, 'Vibrato');
-    validateInteger(settings.halfCycleSteps, 'Vibrato half cycle', 1);
-    validateInteger(settings.depth, 'Vibrato depth', 0, PITCH_RANGE - 1);
+    validateObject(settings, 'settings');
+    validateInteger(settings.halfCycleSteps, 'settings.halfCycleSteps', 1);
+    validateInteger(settings.depth, 'settings.depth', 0, PITCH_RANGE - 1);
 
-    if (settings.stepped !== undefined && typeof settings.stepped !== 'boolean') {
-      throw new TypeError('Stepped vibrato must be a boolean');
+    if (settings.stepped !== undefined) {
+      validateBoolean(settings.stepped, 'settings.stepped');
     }
 
     if (settings.begins !== undefined && !['rising', 'falling'].includes(settings.begins)) {
@@ -59,7 +59,8 @@ export function vibrato(): Vibrato {
     },
 
     follow(nextPitch: number, settings: Settings): void {
-      validateInteger(nextPitch, 'Gliding pitch', 0, PITCH_RANGE - 1);
+      validateInteger(nextPitch, 'nextPitch', 0, PITCH_RANGE - 1);
+
       use(settings);
 
       if (lastNote === undefined) {
@@ -70,7 +71,8 @@ export function vibrato(): Vibrato {
     },
 
     swingAround(note: number, settings: Settings): void {
-      validateInteger(note, 'Vibrato pitch', 0, PITCH_RANGE - 1);
+      validateInteger(note, 'note', 0, PITCH_RANGE - 1);
+
       use(settings);
 
       if (lastNote === undefined || (note - lastNote) % COARSE !== 0) {

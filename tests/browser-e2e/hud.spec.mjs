@@ -16,12 +16,12 @@ function strip(pixels, x, y, width) {
     const source = Math.floor(((y + row) * background.height) / 32) * background.width;
 
     for (let column = 0; column < width; column++) {
-      const colour = screen[(y + row) * 320 + x + column];
+      const color = screen[(y + row) * 320 + x + column];
       const behind =
         background.pixels[source + Math.floor(((x + column) * background.width) / 320)];
 
-      if (colour !== behind) {
-        ink[row * width + column] = colour;
+      if (color !== behind) {
+        ink[row * width + column] = color;
       }
     }
   }

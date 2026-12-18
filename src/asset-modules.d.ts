@@ -2,14 +2,14 @@
 
 declare module '*.png' {
   /** A picture file, imported: decoded when the game is built (`pngImport` in tools/build/png-import.mjs). */
-  const picture: import('./rendering/index.js').NamedPicture;
+  const picture: import('./rendering/index.js').NamedImage;
 
   export default picture;
 }
 
 declare module 'badstr:pictures:*' {
   /** The pictures of a family's folder, decoded when the page is built (`pictureFolder` in tools/build/picture-folder.mjs). */
-  const pictures: Readonly<Record<string, import('./rendering/index.js').Picture>>;
+  const pictures: Readonly<Record<string, import('./rendering/index.js').Image>>;
 
   export default pictures;
 }

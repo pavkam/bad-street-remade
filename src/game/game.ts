@@ -13,8 +13,9 @@ import {
 import { checkedRandom, validateGame, validateSession } from './validation.js';
 import { keyboard } from './keyboard.js';
 import { ok, randomInteger, validateInteger } from '../utils.js';
-import { compositor } from '../rendering/compositor.js';
-import { type Picture, PICTURE_SIZE, validatePicture } from '../rendering/index.js';
+import { surface } from '../rendering/surface.js';
+import { GameResolution } from '../geometry.js';
+import { type Font, type Image, type Surface, validateImage } from '../rendering/index.js';
 import { TextScreen } from '../lobby/text-screen.js';
 import { StreetScenery } from '../streets/street-scenery.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
@@ -33,7 +34,7 @@ import { extraLife, impact, streetTheme } from '../sounds/index.js';
 import { Camera } from '../streets/camera.js';
 import { StreetShake } from '../streets/shake.js';
 import { hud } from '../hud/index.js';
-import { UnitLayer } from '../streets/playfield/unit-layer.js';
+import { UnitSprites } from '../streets/playfield/unit-sprites.js';
 import type { Session, SessionOptions } from '../session/index.js';
 import { DemoSession } from '../session/demo-session.js';
 import { OnePlayerSession } from '../session/one-player-session.js';
@@ -54,7 +55,8 @@ const FIRST_STREET = 1;
  */
 export function game(options: GameOptions = {}, environment?: GameEnvironment): Game {
   validateGame(options, environment);
-  const { artwork, font = noFont } = options;
+
+  const { artwork, font = NO_FONT } = options;
   const streets = options.streets ?? environment?.streets ?? SHIPPED_STREETS;
   const families = options.families ?? environment?.families ?? FAMILIES;
   const source = options.randomInteger ?? environment?.randomInteger;
@@ -77,7 +79,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     redrawLives: () => {
       const { turn, active } = instance.session;
 
-      panel.showLives(turn, active.lives);
+      panel.showPlayer(turn, { lives: active.lives });
     },
   });
   const { units } = playfield;
@@ -101,12 +103,12 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       return instance.session;
     },
   });
-  const screen = compositor(PICTURE_SIZE, [
-    panel,
-    scenery,
-    screenText,
-    new UnitLayer(units, spritesWithPictures(artwork?.sprites ?? new Map(), families), camera),
-  ]);
+  const screen = surface(GameResolution);
+  const sprites = new UnitSprites(
+    units,
+    spritesWithPictures(artwork?.sprites ?? new Map(), families),
+    camera,
+  );
 
   let lastTick = 0;
   let soundTick: number | undefined;
@@ -210,8 +212,9 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     },
 
     newGame(players: 1 | 2, streetId = FIRST_STREET): Session {
-      validateInteger(players, 'Player count', 1, 2);
-      validateInteger(streetId, 'Street id', 1);
+      validateInteger(players, 'players', 1, 2);
+      validateInteger(streetId, 'streetId', 1);
+
       streetById(streets, streetId);
       const settings = sessionOptions(streetId);
 
@@ -220,6 +223,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
     startSession(session: Session): void {
       validateSession(session);
+
       instance.session = session;
       purse.reset();
 
@@ -229,19 +233,18 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
       const { active, alternate, isTwoPlayerGame, secondsRemaining } = session;
 
-      panel.showLives('second', isTwoPlayerGame ? alternate.lives : undefined);
-      panel.showLives('first', active.lives);
-      panel.showTime(secondsRemaining);
-      units.opponent = undefined;
-      panel.startStamina();
+      panel.showPlayer('first', { score: active.score, lives: active.lives });
 
       if (isTwoPlayerGame) {
-        panel.showScore('second', alternate.score);
+        panel.showPlayer('second', { score: alternate.score, lives: alternate.lives });
       } else {
+        panel.showPlayer('second', { lives: undefined });
         panel.showLeader(highScores.leader);
       }
 
-      panel.showScore('first', active.score);
+      panel.showTime(secondsRemaining);
+      units.opponent = undefined;
+      panel.showStamina(GameParameters.player.maxHealth);
     },
 
     beginScreen(): void {
@@ -322,6 +325,15 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       audio.silence();
     },
 
+    drawFrame(target: Surface = screen): Surface {
+      panel.draw(target);
+      scenery.draw(target);
+      screenText.draw(target);
+      sprites.draw(target);
+
+      return target;
+    },
+
     async renderFrame(): Promise<void> {
       if (instance.isStopped()) {
         return;
@@ -336,7 +348,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       // tick), then still.
       if (response.takeShake()) {
         camera.shaken = true;
-        instance.host.present(screen.compose());
+        instance.host.render(instance.drawFrame());
 
         if (audio.soundEnabled) {
           audio.playNoise(impact);
@@ -352,7 +364,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
         }
       }
 
-      const picture = screen.compose();
+      const image = instance.drawFrame();
 
       await waitUntilFrameIsDue();
 
@@ -362,26 +374,22 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
       instance.session.passClockFrame();
       instance.serviceSoundTimer();
-      instance.host.present(picture);
+      instance.host.render(image);
       instance.boundary('frame.after');
     },
 
-    async showPicture(picture: Picture, seconds: number): Promise<void> {
+    async showImage(image: Image, seconds: number): Promise<void> {
       const { framesPerSecond } = GameParameters.clock;
 
-      validateInteger(
-        seconds,
-        'Picture duration in seconds',
-        1,
-        Math.floor(Number.MAX_SAFE_INTEGER / framesPerSecond),
-      );
+      validateInteger(seconds, 'seconds', 1, Math.floor(Number.MAX_SAFE_INTEGER / framesPerSecond));
 
       if (instance.isStopped()) {
         return;
       }
 
-      validatePicture(picture);
-      instance.host.present(picture);
+      validateImage(image);
+
+      instance.host.render(image);
 
       // A queued key can shorten the hold, but the picture gets at least its first tick.
       for (let left = seconds * framesPerSecond; left > 0; left--) {
@@ -394,7 +402,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     },
 
     async waitFrames(frames: number): Promise<FlowStep> {
-      validateInteger(frames, 'Frame count');
+      validateInteger(frames, 'frames');
 
       for (let left = frames; left > 0; left--) {
         if (instance.pollKey() === LEAVE_KEY) {
@@ -488,6 +496,8 @@ function unitContext(game: Game): UnitContext {
   };
 }
 
-function noFont(): never {
-  throw new Error('Drawing text requires a font');
-}
+const NO_FONT: Font = {
+  print(): never {
+    throw new Error('Drawing text requires a font');
+  },
+};
