@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { decodePicture } from '../dist/rendering/browser-presenter.js';
+import { rgbaBytes } from '../dist/rendering/index.js';
 import { colourOf, SCREEN_COLOURS } from '../dist/rendering/colour.js';
 import { compositor } from '../dist/rendering/compositor.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
@@ -71,7 +71,7 @@ test('a picture may draw with any of the 256 colours and the screen shows that c
   ]).compose();
 
   const shown = 0;
-  const { pixels } = decodePicture(picture);
+  const pixels = rgbaBytes(picture);
   const rgb = [...pixels.subarray(shown * 4, shown * 4 + 3)];
 
   assert.equal(picture.pixels[shown], colourOf(palette[colour]));

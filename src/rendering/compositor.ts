@@ -1,4 +1,5 @@
 import { colourOf, SCREEN_COLOURS } from './colour.js';
+import { validatePicture, validateSize } from './index.js';
 import type {
   Area,
   Compositor,
@@ -15,11 +16,9 @@ const BLACK = 0x000000;
 const ALIGNMENT = { left: 0, centre: 0.5, right: 1 } as const;
 
 /** Draw layers back to front into one reusable picture whenever the game asks for a frame. */
-export function compositor({ width, height }: Size, layers: readonly Layer[]): Compositor {
-  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width <= 0 || height <= 0) {
-    throw new RangeError('A screen needs positive whole pixel dimensions');
-  }
-
+export function compositor(size: Size, layers: readonly Layer[]): Compositor {
+  validateSize(size);
+  const { width, height } = size;
   const picture = { width, height, pixels: new Uint32Array(width * height).fill(colourOf(BLACK)) };
 
   return {
@@ -110,16 +109,14 @@ function layerSurface(target: Picture, frame: Area, view: Area): Surface {
 
   /** Pictures carry their own colours. A text mask uses the requested ink for every opaque pixel. */
   function draw(
-    { width, height, pixels }: Picture,
+    source: Picture,
     columns: Span,
     lines: Span,
     mirrored: boolean,
     ink?: number,
   ): void {
-    if (pixels.length !== width * height) {
-      throw new RangeError('Picture dimensions do not match its pixels');
-    }
-
+    validatePicture(source);
+    const { width, height, pixels } = source;
     const drawnWidth = columns.end - columns.start;
     const drawnHeight = lines.end - lines.start;
 

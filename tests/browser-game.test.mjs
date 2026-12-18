@@ -176,6 +176,30 @@ test('one browser owner loads artwork, reuses pixels and shows the picture and t
   assert.notEqual(h.frames[2], first);
 });
 
+test('the canvas follows both dimensions and the source when pictures have the same pixel count', (t) => {
+  const { browser, elements, frames } = harness(t);
+  const pixels = new Uint32Array(6).fill(colourOf(0xff0000));
+
+  browser.present({ width: 3, height: 2, pixels });
+  browser.present({ width: 2, height: 3, pixels });
+  assert.equal(elements.canvas.width, 2);
+  assert.equal(elements.canvas.height, 3);
+  assert.deepEqual(
+    frames.map(({ width, height }) => [width, height]),
+    [
+      [3, 2],
+      [2, 3],
+    ],
+  );
+  assert.equal(frames[1].data.buffer, pixels.buffer);
+
+  const other = new Uint32Array(6).fill(colourOf(0x00ff00));
+
+  browser.present({ width: 2, height: 3, pixels: other });
+  assert.equal(frames[2].data.buffer, other.buffer);
+  assert.deepEqual([...frames[2].data.subarray(0, 4)], [0, 255, 0, 255]);
+});
+
 // Let the real loop show its splash and pause at the first clock wait.
 function pauseOpening(t, browser) {
   let resume;

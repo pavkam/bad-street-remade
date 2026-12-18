@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { decodePicture } from '../dist/rendering/browser-presenter.js';
+import { rgbaBytes } from '../dist/rendering/index.js';
 import { colourOf } from '../dist/rendering/colour.js';
 
 test('the presenter shows each pixel as the colour it holds, opaque', () => {
@@ -8,12 +8,12 @@ test('the presenter shows each pixel as the colour it holds, opaque', () => {
   const pixels = Uint32Array.from({ length: colours.length * 2 }, (_, index) =>
     colourOf(colours[index % colours.length]),
   );
-  const frame = decodePicture({ width: colours.length, height: 2, pixels });
+  const frame = rgbaBytes({ width: colours.length, height: 2, pixels });
 
-  assert.deepEqual([frame.width, frame.height], [colours.length, 2]);
+  assert.equal(frame.byteLength, pixels.byteLength);
 
   for (const index of pixels.keys()) {
-    const [red, green, blue, alpha] = frame.pixels.subarray(index * 4, index * 4 + 4);
+    const [red, green, blue, alpha] = frame.subarray(index * 4, index * 4 + 4);
 
     assert.equal(
       red * 65536 + green * 256 + blue,
@@ -22,4 +22,19 @@ test('the presenter shows each pixel as the colour it holds, opaque', () => {
     );
     assert.equal(alpha, 255);
   }
+});
+
+test('RGBA bytes expose only the picture inside a larger buffer and track later changes', () => {
+  const storage = Uint32Array.of(0, colourOf(0x123456), 0);
+  const bytes = rgbaBytes({ width: 1, height: 1, pixels: storage.subarray(1, 2) });
+
+  assert.equal(bytes.buffer, storage.buffer);
+  assert.deepEqual([...bytes], [18, 52, 86, 255]);
+  storage[1] = colourOf(0xffffff);
+  assert.deepEqual([...bytes], [255, 255, 255, 255]);
+});
+
+test('RGBA views reject malformed pictures before canvas presentation', () => {
+  assert.throws(() => rgbaBytes({ width: 2, height: 1, pixels: new Uint32Array(1) }), RangeError);
+  assert.throws(() => rgbaBytes({ width: 1, height: 1, pixels: [0] }), TypeError);
 });

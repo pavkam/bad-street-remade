@@ -4,11 +4,11 @@ import type { UnitFamily } from '../units/families.js';
 import { browserAudioSink } from '../audio/browser-audio-sink.js';
 import { game as createGame } from '../game/game.js';
 import type { Game, GameArtwork, GameEnvironment } from '../game/index.js';
-import { BrowserPresenter } from '../rendering/browser-presenter.js';
+import { browserPresenter } from '../rendering/browser-presenter.js';
 import shippedArtwork from './compiled-artwork.js';
 import fontUrl from './compiled-font.js';
 import { canvasFont } from '../rendering/canvas-font.js';
-import type { Font, Picture } from '../rendering/index.js';
+import type { Font, Picture, Presenter } from '../rendering/index.js';
 import type { Street } from '../streets/street.js';
 import { requiredElement } from '../utils.js';
 import { BrowserClock, TICK_MILLISECONDS } from './browser-clock.js';
@@ -31,13 +31,13 @@ export class BrowserGame implements GameEnvironment {
   readonly streets?: readonly Street[];
   readonly families?: readonly UnitFamily[] | undefined;
   private readonly listeners = new AbortController();
-  private readonly canvas: BrowserPresenter;
+  private readonly canvas: Presenter;
   private phase: BrowserPhase = 'loading';
   private display: { artwork: GameArtwork; font: Font } | undefined;
   private game: Game | undefined;
   private timer: ReturnType<typeof setInterval> | undefined;
   constructor(readonly elements: BrowserGameElements) {
-    this.canvas = new BrowserPresenter(elements.canvas, this.listeners.signal);
+    this.canvas = browserPresenter(elements.canvas, this.listeners.signal);
     const options = { signal: this.listeners.signal };
 
     elements.start.addEventListener('click', this.onStart, options);

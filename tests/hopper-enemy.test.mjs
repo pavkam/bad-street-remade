@@ -1,3 +1,4 @@
+import { colourOf } from '../dist/rendering/colour.js';
 import { CombinationStrike, ForwardStrike, Sweep } from '../dist/units/player/actions/index.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
@@ -414,19 +415,16 @@ test('the game draws the hopper from the pictures its family brings', async () =
       ],
     }),
   ];
-  /** The same family with its pictures' body colour (10) painted another (12). */
+  // The pictures are already decoded. Change only the green body and preserve each pose's shape.
+  const body = colourOf(0x55ff55);
+  const replacement = colourOf(0xff5555);
   const recoloured = Object.fromEntries(
-    Object.entries(pictures).map(([name, bytes]) => {
-      const copy = new Uint8Array(bytes);
-
-      for (let at = 118; at < copy.length; at++) {
-        copy[at] = copy[at] === 10 ? 12 : copy[at];
-      }
-
-      return [name, copy];
-    }),
+    Object.entries(pictures).map(([name, picture]) => [
+      name,
+      { ...picture, pixels: picture.pixels.map((pixel) => (pixel === body ? replacement : pixel)) },
+    ]),
   );
-  /** The picture on the tenth frame after the hopper first stands in the street. */
+  /** The picture on the fortieth frame with the hopper in the street. */
   const frameWith = async (family) => {
     let frames = 0;
     let present = 0;
@@ -442,7 +440,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
           present = here ? present + 1 : present;
 
           if (present === 40) {
-            shown = new Uint8Array(game.screen.picture.pixels);
+            shown = game.screen.picture.pixels.slice();
           }
 
           return ++frames === 300 || shown !== undefined;
@@ -456,9 +454,18 @@ test('the game draws the hopper from the pictures its family brings', async () =
 
   const own = await frameWith(HOPPER);
   const other = await frameWith({ ...HOPPER, pictures: recoloured });
-  const differing = own.reduce((count, pixel, at) => count + (pixel === other[at] ? 0 : 1), 0);
 
   assert.ok(own !== undefined && other !== undefined, 'the hopper stood in the street');
+
+  let differing = 0;
+
+  for (const [at, pixel] of own.entries()) {
+    if (pixel !== other[at]) {
+      assert.equal(pixel, body);
+      assert.equal(other[at], replacement);
+      differing++;
+    }
+  }
 
   // The same figure drawn at twice the resolution (artScale 2) fills the same pixels of the screen.
   const double = makeHopper(pictures2x, 2).family;
