@@ -187,6 +187,21 @@ export abstract class Unit extends UnitEngine {
     }
   }
 
+  /**
+   * Puts the unit somewhere, facing a way. It is seen there at once: what the rules read of a unit
+   * until a picture has shown it (`Seen`) is its own place, from the update it comes in.
+   */
+  appearAt({ x, y, facing }: { x: number; y: number; facing: Facing }): void {
+    const { state } = this;
+
+    state.x = x;
+    state.y = y;
+    state.facing = facing;
+    state.seen.facing = facing;
+    state.seen.height = y;
+    state.seen.projectedX = this.game.geometry.project(state);
+  }
+
   nudge(delta: number): void {
     // A byte, see `Blow.strikerAnchorX`.
     this.state.horizontalDelta = wrapStep(
@@ -403,7 +418,7 @@ export abstract class Unit extends UnitEngine {
   partnerCommandMatches(): boolean {
     return sameIdentity(
       this.control.partnerIdentity ?? NO_ORDER,
-      this.game.units.get(partnerOf(this.state).index)?.control.lastSelection?.identity,
+      this.game.units.unitOf(partnerOf(this.state))?.control.lastSelection?.identity,
     );
   }
 

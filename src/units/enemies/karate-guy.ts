@@ -192,8 +192,8 @@ class KarateGuy extends Fighter {
   /** Use the target’s last selected action, even while a new request is pending. */
   partnerAllowsFollowup(): boolean {
     return (
-      this.game.units.get(partnerOf(this.state).index)?.control.lastSelection
-        ?.allowsLinkedFollowup ?? true
+      this.game.units.unitOf(partnerOf(this.state))?.control.lastSelection?.allowsLinkedFollowup ??
+      true
     );
   }
 }

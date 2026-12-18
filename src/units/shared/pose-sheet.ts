@@ -110,6 +110,8 @@ export interface PoseSheet<Name extends string> {
   /** The folder under `assets/graphics/sprites` that holds the sheet's own pictures. */
   readonly folder: string;
   readonly poses: Readonly<Record<Name, Pose>>;
+  /** The pose a unit of the sheet is in when it comes into the street, until its action selects one: the first listed. */
+  readonly first: Pose | undefined;
   /** The pose that plays each reaction role, for the sheets that take part. */
   readonly reactions: Readonly<Partial<Record<ReactionRole, Pose>>>;
 }
@@ -220,6 +222,7 @@ export function poseSheet<const Name extends string>(
   return {
     folder,
     poses: records,
+    first: names[0] === undefined ? undefined : records[names[0]],
     reactions: reactionPosesOf(folder, records, reactions, options.fighter),
   };
 }

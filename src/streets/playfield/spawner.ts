@@ -16,9 +16,10 @@ import { PLAYER_SLOT, type Slots } from './slots.js';
 
 import { requiredNamed } from '../../utils.js';
 
-import type { RoleDefinition } from '../../units/cast.js';
+import type { Cast } from '../../units/cast.js';
 import type { UnitRoster } from './roster.js';
 import { UnitKind } from '../../units/kinds.js';
+import type { Unit } from '../../units/unit.js';
 
 /** The street's answer to a request for room: the standing granted, or none and what a denied spawn does. */
 interface RoomOutcome {
@@ -37,7 +38,7 @@ export class UnitSpawner implements RoomKeeper {
   constructor(
     private readonly slots: Slots,
     private readonly units: UnitRoster,
-    private readonly roles: Readonly<Record<UnitKind, RoleDefinition>>,
+    private readonly kinds: Pick<Cast, 'roles' | 'sheets'>,
   ) {}
 
   /** The unit leaves its place: it holds no standing from here on, so the street's room counts the place free. */
@@ -124,9 +125,7 @@ export class UnitSpawner implements RoomKeeper {
     }
   }
 
-  startUnit(slot: Slot, behavior: SpawnBehavior): void {
-    this.units.release(slot.index);
-
+  startUnit(slot: Slot, behavior: SpawnBehavior): Unit {
     slot.direction = UnitDirection.Right;
     slot.timeout.passed = false;
     slot.shownFrame.framesLeft = 0;
@@ -138,39 +137,58 @@ export class UnitSpawner implements RoomKeeper {
     // A new unit starts with the player as its partner.
     created.takePartner(this.slots.player);
     created.initializeBehavior(behavior);
+
+    return created;
   }
 
+  /**
+   * A unit makes another, which takes the highest free place; none when every place is taken or the
+   * street has no room for it.
+   */
+  launch(spawn: UnitSpawn, behavior: SpawnBehavior): Unit | undefined {
+    const place = this.slots.highestFree();
+
+    if (place === undefined || this.spawn(place, spawn, behavior) !== 'spawned') {
+      return undefined;
+    }
+
+    return this.units.of(this.slots.at(place.index));
+  }
+
+  /**
+   * A unit comes into the free place `place`. It gets a record of its own there (`Slots.renew`):
+   * what the unit before it left in the place is not its to take.
+   */
   spawn(
-    slot: Slot,
+    place: Slot,
     spawn: UnitSpawn,
     behavior: SpawnBehavior = SpawnBehavior.Default,
   ): SpawnResult {
     const { role } = spawn;
 
-    if (slot.standing !== undefined) {
+    if (place.standing !== undefined) {
       throw new RangeError(
-        `Slot ${String(slot.index)} holds a unit; a spawn takes a free slot (the pool's searches)`,
+        `Slot ${String(place.index)} holds a unit; a spawn takes a free slot (the pool's searches)`,
       );
     }
 
-    slot.health = spawn.health;
-
-    // The player only ever stands in the first slot (PLAYER_SLOT). Another unit may take that slot
-    // while no player lives, so the reverse is not checked.
-    if (role === UnitKind.Player && slot.index !== PLAYER_SLOT) {
+    // The first slot (PLAYER_SLOT) is the player's, and only his.
+    if ((role === UnitKind.Player) !== (place.index === PLAYER_SLOT)) {
       throw new RangeError(
-        `The player spawns into the first slot (slot ${String(PLAYER_SLOT)}) only, not slot ${String(slot.index)}.`,
+        `The player, and only the player, spawns into the first slot (slot ${String(PLAYER_SLOT)}): a ${role} cannot take slot ${String(place.index)}.`,
       );
     }
 
-    const { standing, whenDenied } = this.askForRoom({
-      size: requiredNamed(this.roles, role).size,
-    });
+    const { size, sheet } = requiredNamed(this.kinds.roles, role);
+    const { standing, whenDenied } = this.askForRoom({ size });
 
     if (standing === undefined) {
       return whenDenied === 'waits' ? 'retry' : 'dropped';
     }
 
+    const slot = this.slots.renew(place, this.kinds.sheets.poses[sheet]?.first);
+
+    slot.health = spawn.health;
     slot.spawn = spawn;
     slot.role = role;
 
@@ -182,8 +200,7 @@ export class UnitSpawner implements RoomKeeper {
     }
 
     this.resetMotionAndFrames(slot, standing);
-    this.startUnit(slot, behavior);
-    this.placeAtEntry(slot, spawn, standing);
+    this.placeAtEntry(this.startUnit(slot, behavior), spawn, standing);
 
     return 'spawned';
   }
@@ -204,17 +221,15 @@ export class UnitSpawner implements RoomKeeper {
   }
 
   /** Puts the unit at its entry point, facing the way it walks in, on the row of its lane. */
-  private placeAtEntry(slot: Slot, spawn: UnitSpawn, standing: Standing): void {
+  private placeAtEntry(unit: Unit, spawn: UnitSpawn, standing: Standing): void {
     const { x, facing } = spawn.entry;
     const row = this.slots.groundRowOf(standing);
+    const slot = unit.state;
 
     slot.timeout.stepsLeft =
       spawn.timeoutFrames === undefined ? undefined : timeoutSteps(spawn.timeoutFrames);
-    slot.x = x;
-    slot.facing = facing;
-    slot.seen.facing = facing;
     slot.direction = headingOf(facing);
-    slot.y = row;
     slot.seen.groundRow = row;
+    unit.appearAt({ x, y: row, facing });
   }
 }
