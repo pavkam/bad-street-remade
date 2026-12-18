@@ -18,7 +18,7 @@ function pacedGame(startTick = 0) {
   const game = new Game(STAND_IN_DISPLAY, {
     clock,
     randomInteger: () => 0,
-    speaker: { playTone() {}, playNoise() {}, silence() {} },
+    speaker: { playTones() {}, playNoise() {}, silence() {} },
     async waitMilliseconds() {},
     async yieldInput() {},
     present: () => shown.push(clock.tick),

@@ -28,7 +28,7 @@ export async function cueRecorder(root, replaced = {}, prepare = withRecordedSou
     let tick = 0;
     let calls = [];
     const speaker = {
-      playTone(hz) {
+      playTones([hz]) {
         const pitch = Math.round(hz / hertzPerUnit);
 
         assert.equal(hz, pitch * hertzPerUnit, 'tone uses the accepted linear hertz scale');

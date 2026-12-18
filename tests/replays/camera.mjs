@@ -45,7 +45,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
 
         return sample[2];
       },
-      speaker: { playTone() {}, playNoise() {}, silence() {} },
+      speaker: { playTones() {}, playNoise() {}, silence() {} },
       async waitMilliseconds() {},
       async yieldInput() {
         assert.fail(`${label}: unexpected input wait`);

@@ -1,3 +1,4 @@
+import { withSingleSpeaker } from './adapters/recorded/recorded-sound.mjs';
 import { font } from './adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -39,7 +40,7 @@ async function observe(scenario) {
       randomInteger: () => 0,
       clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
       speaker: {
-        playTone: (hz) => notes('tone', hz),
+        playTones: ([hz]) => notes('tone', hz),
         playNoise: ({ milliseconds }) => notes('noise', milliseconds),
         silence: () => notes('silence'),
       },
@@ -77,6 +78,7 @@ async function observe(scenario) {
     },
   );
 
+  withSingleSpeaker(game);
   await assert.rejects(game.run(), (error) => error === start);
   observing = true;
   startTick = tick;

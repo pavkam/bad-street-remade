@@ -40,7 +40,7 @@ async function play(seed, onBoundary) {
         },
       },
       speaker: {
-        playTone: (...args) => sounds.push(['tone', tick, ...args]),
+        playTones: (args) => sounds.push(['tone', tick, ...args]),
         playNoise: ({ milliseconds }) => sounds.push(['noise', tick, milliseconds]),
         silence: () => sounds.push(['silence', tick]),
       },

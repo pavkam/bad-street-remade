@@ -7,6 +7,10 @@ export const jump = track([
     yield glideTo('E3', 1000, { cents: -34 });
   },
   function* () {
+    yield play('D5', 28, { legato: true });
+    yield glideTo('B5', 1000, { cents: 37.2 });
+  },
+  function* () {
     yield play('D1', 28);
     yield play('G2', 1000);
   },

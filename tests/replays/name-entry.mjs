@@ -88,7 +88,7 @@ export async function replayNameEntry(spec, random) {
         return value;
       },
       clock,
-      speaker: { playTone() {}, playNoise() {}, silence() {} },
+      speaker: { playTones() {}, playNoise() {}, silence() {} },
       async waitMilliseconds() {},
       async yieldInput() {
         assert.fail('unexpected input wait');

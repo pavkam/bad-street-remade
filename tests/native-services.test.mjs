@@ -1,4 +1,4 @@
-import { offeredByVoices, refreshed } from './adapters/audio-cue.mjs';
+import { mixer } from '../dist/audio/mixer.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Game } from '../dist/game/game.js';
@@ -31,32 +31,33 @@ test('native randomness uses Math.random and supports deliberate injection', (t)
   assert.deepEqual(bounds, [7]);
 });
 
-test('the output is asked for frequencies, cycles pending voices and silences an empty mix', () => {
-  const { audio } = new Game();
-  const [first, , third] = offeredByVoices(audio);
+test('each part settles its pitch and consumes its own attack independently', () => {
+  const mix = mixer();
+  const first = { pitch: 7680, struck: true };
+  const third = { pitch: 8576, struck: true };
+  const parts = [first, { pitch: 0, struck: false }, third].map((heard) => ({
+    heard,
+    playing: true,
+  }));
 
-  assert.deepEqual(refreshed(audio), { voice: null, frequencyHz: null });
-  Object.assign(first, { pitch: 7680, struck: true });
-  assert.deepEqual(refreshed(audio), { voice: 0, frequencyHz: 469.50153593161855 });
+  assert.deepEqual(mix.next([]), []);
+  assert.deepEqual(mix.next(parts), [7680, 0, 8576]);
   assert.equal(first.struck, true, 'a pitch change must not consume the struck note');
-  refreshed(audio);
-  assert.equal(first.struck, false, 'the stable pitch consumes it on a later refresh');
-  Object.assign(third, { pitch: 8576, struck: true });
-  assert.deepEqual(refreshed(audio), { voice: 2, frequencyHz: 524.2767151236407 });
+  assert.deepEqual(mix.next(parts), [7680, 0, 8576]);
+  assert.equal(first.struck, false);
+  assert.equal(third.struck, true);
+  assert.deepEqual(mix.next(parts), [0, 0, 8576]);
+  assert.equal(third.struck, false);
 });
 
 test('a released tone refreshes on a coarse step and again as its pitch settles', () => {
-  const { audio } = new Game();
-  const [first] = offeredByVoices(audio);
-  const tick = () => refreshed(audio).frequencyHz;
-  // Two adjacent measured frequencies on opposite sides of a refresh boundary.
-  const bandEdgeHz = 135 * 15.650051197720618;
-  const previousHz = 34559 * 0.061133012491096164;
+  const mix = mixer();
+  const heard = { pitch: 34559, struck: false };
+  const tick = () => mix.next([{ playing: true, heard }])[0];
 
-  first.pitch = 34559;
-  assert.deepEqual([tick(), tick(), tick()], [previousHz, previousHz, null]);
-  first.pitch = 34560;
-  assert.deepEqual([tick(), tick(), tick()], [bandEdgeHz, bandEdgeHz, null]);
+  assert.deepEqual([tick(), tick(), tick()], [34559, 34559, 0]);
+  heard.pitch = 34560;
+  assert.deepEqual([tick(), tick(), tick()], [34560, 34560, 0]);
 });
 
 test('recovery owns a position and positive countdown rather than split bytes', () => {

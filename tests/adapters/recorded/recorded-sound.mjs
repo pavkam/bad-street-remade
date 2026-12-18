@@ -1,5 +1,6 @@
+import { channels as makeChannels } from '../../../dist/audio/channel.js';
+import { HERTZ_PER_UNIT, tuned } from '../../../dist/audio/pitch.js';
 import { writtenSound } from './score.mjs';
-import { tuned } from '../../../dist/audio/pitch.js';
 import { NO_OUTPUT } from '../../../dist/audio/index.js';
 import { synthesizer } from '../../../dist/audio/synthesizer.js';
 import { SoundPriority } from '../../../dist/units/sound-priority.js';
@@ -11,7 +12,7 @@ import {
 } from '../../../dist/sounds/index.js';
 
 /**
- * The sound the recordings were made with. The game departs from it in four approved ways
+ * The sound the recordings were made with. The game departs from it in five ways
  * (docs/evidence/compatibility.md, tests/sound-departures.test.mjs); `withRecordedSound` takes them back
  * for one game, so that everything else of its sound is compared with the original.
  */
@@ -22,12 +23,54 @@ const PAUSE_REGROWS_EVERY = 8;
 export function withRecordedSound(game) {
   const { audio } = game;
 
+  withSingleSpeaker(game);
   carryVoices(audio);
   muteBlows(audio);
   regrowPause(audio);
   keepEndedFanfare(game);
 
   return game;
+}
+
+/** Project the live parts onto the two slots wired to the original PC speaker.
+ * This also lets us check the pre-polyphony recordings independently of the
+ * four older playback differences. Each new mixer gives the high voice first turn.
+ */
+export function withSingleSpeaker(game) {
+  const { audio } = game;
+  let previousMixer;
+
+  audio.refresh = () => {
+    if (previousMixer !== audio.mixer) {
+      previousMixer = audio.mixer;
+      audio.lastVoice = 0;
+    }
+
+    // The speaker ignored pitches below 768 units and could still offer
+    // the final pitch of a part after its instructions had run out.
+    const speakers = audio.audible.map(({ heard }) => ({
+      playing: true,
+      heard: heard.pitch < 768 ? { pitch: 0, struck: false } : heard,
+    }));
+    const [low, , high] = audio.mixer.next(speakers);
+
+    if (!low && !high) {
+      audio.silence();
+
+      return;
+    }
+
+    audio.lastVoice = high && (!low || audio.lastVoice === 0) ? 2 : 0;
+    audio.output.playTones([(audio.lastVoice === 2 ? high : low) * HERTZ_PER_UNIT]);
+  };
+
+  return game;
+}
+
+function emptyChannels() {
+  const empty = () => [];
+
+  return makeChannels({ parts: [empty, empty, empty] });
 }
 
 /** The voices that began before they were given a vibrato, or the lack of one: they kept the one left to them. */
@@ -50,6 +93,11 @@ function carryVoices(audio, left = voicesAfter(knockdown)) {
   Object.defineProperty(audio, 'effects', {
     get: () => channels,
     set(next) {
+      // The recording keeps three slots even when a cue has fewer parts.
+      const spare = emptyChannels();
+
+      next.push(...spare.slice(next.length));
+
       for (const [index, channel] of next.entries()) {
         const {
           pitch,
@@ -83,7 +131,7 @@ function carryVoices(audio, left = voicesAfter(knockdown)) {
           // The second slide of the throw switches to instrument 14 (phrase 22).
           // Its starting pitch still includes the wave from the first slide.
           const slide =
-            beat.slide ?? (audio.playing === heldStrikeFinale && index === 1 ? 17 : undefined);
+            beat.slide ?? (audio.playing === heldStrikeFinale && index === 2 ? 17 : undefined);
 
           if (beat.glide && slide !== undefined) {
             // With a phase inherited from another effect the wave can touch the old
@@ -110,7 +158,7 @@ function carryVoices(audio, left = voicesAfter(knockdown)) {
 /** What a sound that has been played to its end leaves of its voices, when nothing was left to it. */
 function voicesAfter(sound) {
   const audio = synthesizer(NO_OUTPUT);
-  const { vibratos, current } = carryVoices(audio, { channels: audio.effects, vibratos: [] });
+  const { vibratos, current } = carryVoices(audio, { channels: emptyChannels(), vibratos: [] });
 
   audio.play(sound, 0, 'what it leaves');
 

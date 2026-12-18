@@ -11,15 +11,21 @@ export const jump = track([
     yield glideTo('E3', 1000, { cents: -34 });
   },
   function* () {
+    yield play('D5', 28, { legato: true });
+    yield glideTo('B5', 1000, { cents: 37.2 });
+  },
+  function* () {
     yield play('D1', 28);
     yield play('G2', 1000);
   },
 ]);
 ```
 
-Read each part from top to bottom. The first plays D2 for 28 milliseconds, then glides for one second to a pitch 34 cents below E3. The second starts at the same time and jumps straight from D1 to G2. The speaker takes turns between the parts when both have something new to play.
+Read each part from top to bottom. The first plays D2 for 28 milliseconds, then glides for one second to a pitch 34 cents below E3. The second glides from D5 to just above B5. The third jumps straight from D1 to G2. All three start together.
 
-Each function is a `Part`. Its `Channel` keeps track of the current pitch and the time remaining. The synthesizer starts each part afresh whenever the effect starts. Each `yield` gives it the next instruction and waits for that instruction to finish. Use a loop for a repeated phrase, or `for (;;)` for a sound that continues until the game stops it. A track can have one or two parts.
+Each function is a `Part`. Its `Channel` keeps track of the current pitch and the time remaining. The synthesizer starts each part afresh whenever the effect starts. Each `yield` gives it the next instruction and waits for that instruction to finish. Use a loop for a repeated phrase, or `for (;;)` for a sound that continues until the game stops it. A track needs at least one part. Add as many as you need. The last part to finish determines when the track ends.
+
+The browser gives each part its own oscillator. A rest silences just that part. The parts you hear share the available volume equally. In a few original effects, `() => []` preserves an empty first part so the other parts keep their positions in the score.
 
 ## Notes and timing
 

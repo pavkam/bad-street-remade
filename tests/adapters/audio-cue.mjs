@@ -51,9 +51,9 @@ export function startedCue(audio) {
   return audio.restartPending ? undefined : audio.started;
 }
 
-/** The voice the output played last, as the recordings number them: 0 or 2 (the game's second). */
+/** The voice the output played last, as the recordings number them: 0 or 2. */
 export function speakerVoice(audio) {
-  return audio.mixer.secondHeardLast ? 2 : 0;
+  return audio.lastVoice ?? 0;
 }
 
 /** Plays one step, half a tick, without asking the output for anything. */
@@ -61,27 +61,17 @@ export function advanceStep(audio) {
   audio.step();
 }
 
-/**
- * What each voice offers the output: its pitch and whether its note is still struck. The recordings number
- * three: between the game's two they had an inner voice that no speaker played, and which the game does not have.
- */
+/** The frozen UI trace predates the restored middle part. Keep that slot silent here. */
 export function offeredByVoices(audio) {
-  const [first, second] = audio.audible.map(({ heard }) => heard);
+  const quiet = { pitch: 0, struck: false };
 
-  return [first, { pitch: 0, struck: false }, second];
+  return [audio.audible[0]?.heard ?? quiet, quiet, audio.audible[2]?.heard ?? quiet];
 }
 
-/** The recordings' number of a track (three of the music, then three of the effects) as the game's channel. */
+/** Three music slots followed by three effect slots in the original recordings. */
 export function channelOfTrack(audio, track) {
   const TRACKS = 3;
-  const INNER = 1;
-  const voice = track % TRACKS;
-
-  if (voice === INNER) {
-    return undefined;
-  }
-
-  const channel = (track < TRACKS ? audio.music : audio.effects)[voice === 0 ? 0 : 1];
+  const channel = (track < TRACKS ? audio.music : audio.effects)[track % TRACKS];
 
   // Phrasing records the original target separately from the pitch being played.
   return { ...channel, note: channel.scoredNote ?? channel.note };
@@ -94,7 +84,7 @@ export function refreshed(audio) {
 
   audio.output = {
     ...output,
-    playTone: (hertz) => {
+    playTones: ([hertz]) => {
       frequencyHz = hertz;
     },
     silence() {},

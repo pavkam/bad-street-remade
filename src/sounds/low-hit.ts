@@ -8,6 +8,11 @@ export const lowHit = track([
     yield play('C2', 667, { vibrato });
   },
   function* () {
+    const vibrato = { depth: 252, periodMs: 111, pull: 1 };
+
+    yield play('C8', 667, { vibrato });
+  },
+  function* () {
     yield play('G4', 667);
   },
 ]);

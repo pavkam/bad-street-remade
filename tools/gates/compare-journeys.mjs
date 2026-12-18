@@ -1177,7 +1177,8 @@ async function play(build, journey, keep) {
         return tick;
       },
     },
-    speaker: { playTone() {}, playNoise() {}, silence() {} },
+    // Older builds ask for one tone at a time.
+    speaker: { playTone() {}, playTones() {}, playNoise() {}, silence() {} },
     keyboard: build.newKeyboard(),
     async waitMilliseconds() {},
     async yieldInput() {

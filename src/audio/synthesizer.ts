@@ -160,12 +160,12 @@ export function synthesizer(output: AudioSink): SoundSystem {
     },
 
     refresh(): void {
-      const pitch = audio.mixer.next(audio.audible);
+      const pitches = audio.mixer.next(audio.audible);
 
-      if (pitch === undefined) {
-        audio.silence();
+      if (pitches.some((pitch) => pitch > 0)) {
+        audio.output.playTones(pitches.map((pitch) => pitch * HERTZ_PER_UNIT));
       } else {
-        audio.output.playTone(pitch * HERTZ_PER_UNIT);
+        audio.silence();
       }
     },
   };

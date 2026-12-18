@@ -2,8 +2,6 @@ import type { Instruction, Part, Track } from './index.js';
 import { atOctave, PITCH_RANGE, tuned, wrap } from './pitch.js';
 import { type Vibrato, vibrato } from './vibrato.js';
 
-const CHANNELS = 2;
-
 export interface Channel {
   readonly heard: { pitch: number; struck: boolean };
   readonly playing: boolean;
@@ -19,10 +17,11 @@ export interface Channel {
   modulate(instruction: Instruction): void;
 }
 
-/** A channel plays one part of a track. The spare channel rests on a single-part track. */
-function channel(part: Part | undefined): Channel {
+/** A channel plays one part of a track. */
+function channel(part: Part): Channel {
   let distance = 0;
-  let performance = part && perform(part());
+  const performance = perform(part());
+  let playing = true;
   const state: Channel = {
     heard: { pitch: 0, struck: false },
     vibrato: vibrato(),
@@ -35,7 +34,7 @@ function channel(part: Part | undefined): Channel {
     stepsLeft: 0,
 
     get playing(): boolean {
-      return performance !== undefined;
+      return playing;
     },
 
     quiet(): void {
@@ -44,12 +43,12 @@ function channel(part: Part | undefined): Channel {
     },
 
     step(): void {
-      if (performance === undefined) {
+      if (!playing) {
         return;
       }
 
       if (performance.next().done === true) {
-        performance = undefined;
+        playing = false;
 
         return;
       }
@@ -145,10 +144,10 @@ function channel(part: Part | undefined): Channel {
 }
 
 export function channels(track?: Track): readonly Channel[] {
-  return Array.from({ length: CHANNELS }, (_, index) => channel(track?.parts[index]));
+  return track?.parts.map(channel) ?? [];
 }
 
-/** Advance both channels and report when the last part ends. */
+/** Advance all channels and report when the last part ends. */
 export function stepChannels(channels: readonly Channel[]): 'ended' | 'continues' {
   const played = channels.some(({ playing }) => playing);
 

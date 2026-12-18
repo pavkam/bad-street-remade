@@ -1,6 +1,6 @@
 import { expect, test } from 'playwright/test';
 import { readFileSync } from 'node:fs';
-import { afterDeparture } from '../pins/sound-departures/sound-departures.mjs';
+import { afterDeparture, strikeOnThePage } from '../pins/sound-departures/sound-departures.mjs';
 import { openGame } from './page.mjs';
 
 const reference = JSON.parse(readFileSync(new URL('./audio-controls.json', import.meta.url)));
@@ -23,15 +23,24 @@ function observeWebAudio() {
       };
 
       contexts.push(session);
+      let nextPart = 0;
       const createOscillator = this.createOscillator.bind(this);
 
       this.createOscillator = () => {
+        const part = nextPart++;
         const oscillator = createOscillator();
         const setPitch = oscillator.frequency.setValueAtTime.bind(oscillator.frequency);
 
         oscillator.frequency.setValueAtTime = (frequency, at) => {
           bookmark(at);
-          session.events.push([stamp(), 'tone', frequency]);
+          const time = stamp();
+          const last = session.events.at(-1);
+
+          if (!last?.tones || last.time !== time) {
+            session.events.push({ time, tones: [] });
+          }
+
+          session.events.at(-1).tones[part] = frequency;
 
           return setPitch(frequency, at);
         };
@@ -68,7 +77,7 @@ function observeWebAudio() {
         source.start = (...when) => {
           const duration = source.buffer.duration * 1000;
 
-          session.events.push([stamp(), 'impact', duration]);
+          session.events.push({ time: stamp(), impact: duration });
           session.noise.push({
             toneGainAtStart: session.gains.at(-1),
             ended: new Promise((resolve) => {
@@ -83,6 +92,30 @@ function observeWebAudio() {
       };
     }
   };
+}
+
+// Compare the outer parts in the original speaker order. The strike starts a fresh mixer.
+function singleSpeaker(frames) {
+  const projected = [];
+  let previous = 0;
+
+  for (const { time, tones, impact } of frames) {
+    if (impact) {
+      projected.push([time, 'impact', impact]);
+      continue;
+    }
+
+    if (time === strikeOnThePage[0].at) {
+      previous = 0;
+    }
+
+    if (tones[0] || tones[2]) {
+      previous = tones[2] && (!tones[0] || previous === 0) ? 2 : 0;
+      projected.push([time, 'tone', tones[previous]]);
+    }
+  }
+
+  return projected;
 }
 
 test(`plays the score, toggles music and sound, yields to impact and restarts audio`, async ({
@@ -144,8 +177,10 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
     return { events, lookahead, state: context.state, lastGain: gains.at(-1) };
   });
 
-  // The strike at the end is heard, which the original does not let it be (an approved departure).
-  expect(performance.events).toEqual(afterDeparture(reference));
+  expect(performance.events[0].tones).toEqual([
+    77.76119188867432, 130.7635137184547, 526.1107054983736,
+  ]);
+  expect(singleSpeaker(performance.events)).toEqual(afterDeparture(reference));
   expect([performance.lookahead, performance.state, performance.lastGain]).toEqual([
     0,
     'closed',

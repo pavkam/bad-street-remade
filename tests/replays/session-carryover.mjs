@@ -35,7 +35,7 @@ export async function playCarryover() {
     {
       randomInteger: () => 0,
       clock,
-      speaker: { playTone() {}, playNoise() {}, silence() {} },
+      speaker: { playTones() {}, playNoise() {}, silence() {} },
       async waitMilliseconds() {},
       async yieldInput() {
         assert.fail('unexpected input wait');

@@ -1,7 +1,7 @@
 import { track } from '../../dist/audio/index.js';
 import { NOTES } from '../../dist/audio/pitch.js';
 
-// Only the unplayed inner voices and unreachable cues still use the original step notation.
+// Only the archived parts and unreachable cues still use the original step notation.
 export function archivedComposer() {
   let slide;
   let vibrato;

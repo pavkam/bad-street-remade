@@ -9,6 +9,38 @@ import {
 
 const FANFARE: VibratoOptions = { depth: 30, periodMs: 222, pull: 4 };
 
+const BASS: VibratoOptions = { depth: 5, periodMs: 444 };
+
+function* bassPulse(): Iterable<Instruction> {
+  yield play('C3', 222, { vibrato: BASS });
+  yield hold(667, { vibrato: BASS });
+  yield play('C3', 222, { vibrato: BASS });
+  yield hold(111, { vibrato: BASS });
+  yield play('C3', 333, { vibrato: BASS, legato: true });
+  yield play('C3', 222, { vibrato: BASS });
+}
+
+function* bassAnswer(): Iterable<Instruction> {
+  yield play('D3', 222, { vibrato: BASS });
+  yield hold(667, { vibrato: BASS });
+  yield play('C3', 222, { vibrato: BASS });
+  yield hold(111, { vibrato: BASS });
+  yield play('C3', 333, { vibrato: BASS, legato: true });
+  yield play('C3', 222, { vibrato: BASS });
+  yield play('C3', 167, { vibrato: BASS });
+  yield hold(56, { vibrato: BASS });
+  yield play('C3', 111, { vibrato: BASS });
+  yield play('G2', 111, { vibrato: BASS });
+  yield play('A#2', 111, { vibrato: BASS });
+  yield play('C3', 111, { vibrato: BASS });
+  yield hold(111, { vibrato: BASS });
+  yield play('C3', 111, { vibrato: BASS });
+  yield play('G2', 222, { vibrato: BASS });
+  yield hold(111, { vibrato: BASS });
+  yield play('G2', 333, { vibrato: BASS, legato: true });
+  yield play('G2', 222, { vibrato: BASS });
+}
+
 function* openingArpeggio(): Iterable<Instruction> {
   yield* [play('C2', 222), play('E2', 222), play('G2', 222), play('A2', 194)];
   yield* [play('A2', 28), play('A#2', 222), play('A2', 222), play('G2', 222)];
@@ -210,6 +242,15 @@ export const streetTheme = track(
         yield* walk();
         yield* walk();
         yield* walk();
+      }
+    },
+    function* () {
+      for (;;) {
+        yield* bassPulse();
+        yield* bassPulse();
+        yield* bassPulse();
+        yield* bassPulse();
+        yield* bassAnswer();
       }
     },
     function* () {

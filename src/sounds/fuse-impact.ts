@@ -7,6 +7,10 @@ export const fuseImpact = track([
     yield play('G4', 1333);
   },
   function* () {
+    yield play('G5', 1333, { legato: true });
+    yield play('G5', 1333);
+  },
+  function* () {
     yield play('G1', 1333, { legato: true });
     yield play('G1', 1333);
   },

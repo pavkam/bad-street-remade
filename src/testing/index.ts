@@ -12,7 +12,7 @@ import type { ScriptedClock } from './scripted-clock.js';
 
 /** One request the game made of the speaker, with the tick it was made on. */
 export type SpeakerRequest =
-  | { readonly tick: number; readonly kind: 'tone'; readonly frequencyHz: number }
+  | { readonly tick: number; readonly kind: 'tones'; readonly frequenciesHz: readonly number[] }
   | { readonly tick: number; readonly kind: 'noise'; readonly milliseconds: number }
   | { readonly tick: number; readonly kind: 'silence' };
 

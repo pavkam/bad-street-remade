@@ -18,7 +18,7 @@ function shakesOf(request, frames, soundEnabled = true) {
       clock: replayClock(),
       randomInteger: () => 0,
       speaker: {
-        playTone() {},
+        playTones() {},
         playNoise: ({ milliseconds }) => noises.push(milliseconds),
         silence() {},
       },
@@ -86,7 +86,7 @@ test('a shake shows the street four rows lower under the panel for one frame, th
   const game = new Game(STAND_IN_DISPLAY, {
     clock: replayClock(),
     randomInteger: () => 0,
-    speaker: { playTone() {}, playNoise() {}, silence() {} },
+    speaker: { playTones() {}, playNoise() {}, silence() {} },
     async waitMilliseconds() {},
     async yieldInput() {
       assert.fail('unexpected input wait');

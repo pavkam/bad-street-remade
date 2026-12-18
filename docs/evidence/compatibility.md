@@ -80,16 +80,20 @@ of what it touches stays pinned.
   build before the changes (0b09c44a): 60 games of random keys and 750,000 ticks of random requests ask the speaker for
   the same. When the effects came to start afresh it was held to itself before that (0480d51c), with 1,000,000 ticks of random requests.
 
-- **A sound has no inner voice** (approved by Alex on 2026-12-18). The original wrote three voices for a sound
-  and its speaker played the first and the third; the second was kept in time and never heard. The game's
-  sounds have the two that are heard (`src/sounds/`), and the sound system plays one voice or two
-  (`src/audio/index.ts`). Nothing that is heard changes: in no sound was the inner voice the longest, so no
-  sound ends sooner. Proof: the build before (930c3a68) and the game were given the same 4,000 scripts of
-  plays, stops, switches and ticks, 7,900,000 ticks, and asked the speaker for the same on every one; the
-  gameplay baseline is unchanged. The inner voices are kept as evidence in
-  `tests/audio-cues/inner-voices.mjs`, where the catalog of the original's score and the hashes of its notes
-  still check them. One pin held what the inner voice offered, `tests/fixtures/ui-residue.json`: its 23 sound
-  digests were written again, and are the digests of the build before with the inner voice left out.
+- **Parts play together** (requested by Alex on 2026-12-18). The original sequencer advanced up to three
+  parts. The PC speaker alternated between the first and third and never played the second. The browser
+  now plays all supplied parts at once. This restores 18 middle parts in the shipped music and effects.
+  It also allows pitches below the old 768-unit cutoff, including the C1 in knockback. A finished part
+  goes silent even when other parts continue. These are audible differences from the DOS recordings.
+  [The score tests](../../tests/audio-effects.test.mjs) compare the restored parts to the archived notes
+  step by step. [The browser test](../../tests/browser-e2e/audio.spec.mjs) checks the three opening tones
+  together and compares the outer parts in the original speaker order with the recorded timeline.
+
+  This supersedes the earlier removal of the middle parts on the same date. That change preserved the
+  speaker requests of 930c3a68 over 7,900,000 ticks because no middle part outlasted the other parts.
+  The 23 sound digests in `tests/fixtures/ui-residue.json` were recorded without the middle parts.
+  The comparison adapter still omits them for those digests. The recordings remain unchanged.
+
 - **Two lines of text stand in the middle of the screen** (approved by Alex on 2026-12-18). "ALL RIGHTS
   RESERVED" on the menu and "THE TOP TEN" over the high-score table are centred. The original placed text
   by cell, 40 to a line, where a line with an odd number of letters cannot stand in the middle: the first

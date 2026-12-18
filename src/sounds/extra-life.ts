@@ -5,4 +5,7 @@ export const extraLife = track([
   function* () {
     yield play('C5', 2000);
   },
+  function* () {
+    yield play('G3', 2000);
+  },
 ]);
