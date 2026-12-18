@@ -4,15 +4,19 @@ Every picture of the game lives here; its sounds are modules in [`src/sounds/`](
 
 ## Where each kind of file is
 
-| What                     | Where                                                    | Name and size                                                                                                             |
-| ------------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| A sprite (one pose)      | `graphics/sprites/<family>/<pose>.png`                   | The pose's name in kebab-case (`WalkWide` is `walk-wide.png`), cropped to its opaque pixels; one pixel is two world units |
-| A status-panel piece     | `graphics/hud/<name>.png`                                | 8 × 8: `stamina-filled`, `stamina-depleted`, `stamina-end`, `life`, `lives-end`; named in `src/hud/hud.ts`                |
-| The screen font          | `graphics/font.png`                                      | 128 × 24: one 8 × 8 cell per glyph; `src/artwork/font-tiles.ts` maps characters to cells                                  |
-| The title and the splash | `graphics/title.png`, `graphics/splash.png`              | 320 × 200 and 640 × 200                                                                                                   |
-| A street's scenery       | `graphics/panoramas/<name>.png` (+ `<name>-<entry>.png`) | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)                                   |
+| What                     | Where                                                                  | Name and size                                                                                                             |
+| ------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| A sprite (one pose)      | `graphics/sprites/<family>/<pose>.png`                                 | The pose's name in kebab-case (`WalkWide` is `walk-wide.png`), cropped to its opaque pixels; one pixel is two world units |
+| A status-panel piece     | `graphics/hud/<name>.png`                                              | 8 × 8: `stamina-filled`, `stamina-depleted`, `stamina-end`, `life`, `lives-end`; named in `src/hud/hud.ts`                |
+| The screen font          | [`fonts/press-start-2p-latin.woff2`](fonts/press-start-2p-latin.woff2) | Press Start 2P at 8 px, with a one-pixel italic slant                                                                     |
+| The title and the splash | `graphics/title.png`, `graphics/splash.png`                            | 320 × 200 and 640 × 200                                                                                                   |
+| A street's scenery       | `graphics/panoramas/<name>.png` (+ `<name>-<entry>.png`)               | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)                                   |
 
 Every picture is an 8-bit indexed PNG with its own palette of up to 256 colours: a pixel is the colour its file gives its number, and the file's transparent number (in a sprite) draws nothing. A pixel whose number the palette does not have stops the build with the file. A `.bmp` is refused. Panoramas are opaque.
+
+## Screen text
+
+The build uses [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38, the Latin 400 file from Fontsource 5.2.7 ([SIL Open Font License](fonts/OFL.txt)). [The font builder](../tools/build/screen-font.mjs) draws the characters into 8 × 8 cells for both the browser and the Node renderer. It shifts the top three rows of letters and digits one pixel to the right for the italic style. The game needs no installed font or network request.
 
 ## Add a sprite
 

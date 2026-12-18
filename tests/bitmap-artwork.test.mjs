@@ -3,13 +3,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { Game } from '../dist/game/game.js';
-import { SCREEN_COLOURS } from '../dist/rendering/colour.js';
 import { BUNDLED_ARTWORK } from '../dist/artwork/index.js';
 import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
-import { createHash } from 'node:crypto';
-
-import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/artwork/font-tiles.js';
 import { bitmapFile, fileBitmap, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { sharedSheets, unitPoses } from '../dist/units/families.js';
 
@@ -32,59 +28,6 @@ test('every pose that draws something has a picture of its own file', () => {
       `${file} shows something`,
     );
   }
-});
-
-/** The eight pixels of a glyph's row as bits, the leftmost the highest. */
-function glyphRow(glyphs, glyph, row) {
-  let mask = 0;
-
-  for (let x = 0; x < 8; x++) {
-    mask = (mask << 1) | Number(glyphs[glyph].pixels[row * 8 + x] !== SCREEN_COLOURS.Transparent);
-  }
-
-  return mask;
-}
-
-test('glyph and interface artwork matches the expected character rows', () => {
-  const artwork = loadRuntimeArtwork();
-
-  assert.equal(existsSync('assets/graphics/city'), false);
-  assert.equal(existsSync('assets/graphics/glyphs'), false);
-  assert.equal(existsSync('assets/graphics/interface'), false);
-  assert.equal(artwork.glyphs.length, FONT_GLYPH_COUNT);
-  // Tiles 11 to 14 were the stamina and lives bar pieces, drawn into the font by rule. The
-  // font has no glyph there any more (the panel draws its bars from its own pictures), so their
-  // former rows stand in for them here and the hash still covers the whole set.
-  const DOTTED = 0b10101010;
-  const FILLED = 0b10111111;
-  const EDGE = 0b10000000;
-  const originalBarRows = {
-    11: [DOTTED, FILLED, FILLED, FILLED, FILLED, FILLED, DOTTED, 0],
-    12: [EDGE, EDGE, EDGE, EDGE, EDGE, EDGE, EDGE, 0],
-    13: [0, 0, DOTTED, FILLED, FILLED, FILLED, DOTTED, 0],
-    14: [0, 0, EDGE, EDGE, EDGE, EDGE, EDGE, 0],
-  };
-  const rows = Uint8Array.from({ length: FONT_GLYPH_COUNT * 8 }, (_, i) => {
-    const tile = Math.floor(i / 8);
-
-    return originalBarRows[tile]?.[i % 8] ?? glyphRow(artwork.glyphs, tile, i % 8);
-  });
-
-  // The sheet holds the first 47 of the 76 individual glyph bitmaps this font replaced. This is
-  // the hash of exactly those rows, computed from the old files at commit 4f4d045. The other 29
-  // were fragments of a large title logo (tile codes 47 to 73) and two blanks that no text,
-  // HUD, score, high-score name or stage digit can select.
-  assert.equal(
-    createHash('sha256').update(rows).digest('hex'),
-    '248d7ce6b66315fbb94d072673c4c9bdaa786e480f35a1b5d9a409d6c14e5889',
-  );
-
-  const zero = artwork.glyphs[GlyphTile.digitZero];
-
-  assert.deepEqual(
-    [...zero.pixels.slice(0, 8)].map((pixel) => Number(pixel !== SCREEN_COLOURS.Transparent)),
-    [0, 0, 1, 1, 1, 1, 0, 0],
-  );
 });
 
 test('animation selection updates image IDs without packed entity tile caches', () => {
@@ -117,8 +60,10 @@ test('the page and Node get the pictures the authored files hold, decoded when t
   );
   const artwork = BUNDLED_ARTWORK;
 
-  // Three pictures are not sprites; the game may have gained sprites since.
-  assert.ok(['font.png', 'splash.png', 'title.png'].every((file) => files.includes(file)));
+  assert.equal(existsSync('assets/graphics/city'), false);
+  assert.equal(existsSync('assets/graphics/glyphs'), false);
+  assert.equal(existsSync('assets/graphics/interface'), false);
+  assert.ok(['splash.png', 'title.png'].every((file) => files.includes(file)));
 
   for (const name of artwork.sprites.keys()) {
     const path = `assets/graphics/sprites/${name}.png`;

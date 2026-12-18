@@ -29,6 +29,7 @@ async function builtWith(file, damage) {
   try {
     cpSync('assets/graphics', join(root, 'assets/graphics'), { recursive: true });
     symlinkSync(join(process.cwd(), 'dist'), join(root, 'dist'));
+    cpSync('assets/fonts', join(root, 'assets/fonts'), { recursive: true });
     const path = join(root, 'assets/graphics', file);
 
     if (damage) {
@@ -151,11 +152,11 @@ test('a picture a pose names but the folder lacks is refused with its name', asy
   }
 });
 
-test('a font sheet of the wrong size is refused with its name', () =>
-  refuses('font.png', redrawn('font.png', { width: 120 }), /font sheet must be/));
-
-test('a font sheet of more than one bit is refused with its name', () =>
-  refuses('font.png', redrawn('font.png', { pixel: 2 }), /font sheet must be/));
+test('a damaged web font is refused with its name', () =>
+  assert.rejects(
+    builtWith('../fonts/press-start-2p-latin.woff2', () => Buffer.from('broken')),
+    /press-start-2p-latin\.woff2/,
+  ));
 
 test('a title picture of the wrong size is refused with its name', () =>
   refuses('title.png', redrawn('title.png', { width: 312 }), /title picture must be/));

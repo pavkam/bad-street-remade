@@ -3,9 +3,9 @@ import { join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
 import { PicturePacker, picturesModule } from './picture-pack.mjs';
+import { screenGlyphs } from './screen-font.mjs';
 
 const TITLE_FILE = 'assets/graphics/title.png';
-const FONT_FILE = 'assets/graphics/font.png';
 const SPLASH_FILE = 'assets/graphics/splash.png';
 const SPRITE_FOLDER = 'assets/graphics/sprites';
 const HUD_FOLDER = 'assets/graphics/hud';
@@ -19,55 +19,6 @@ async function bitmapNames(directory) {
     .filter((file) => file.endsWith('.png'))
     .map((file) => file.slice(0, -'.png'.length).split(sep).join('/'))
     .sort();
-}
-
-/** Glyph cells per row of `font.png`. */
-export const FONT_SHEET_COLUMNS = 16;
-
-/** The tile codes that `font.png` draws, in sheet order (`SHEET_TILES` of the font): cell n holds tile n of the list. */
-export function fontSheetTiles(font) {
-  return font.SHEET_TILES;
-}
-
-/** The font sheet cut into one square picture per tile code (see `fontSheetTiles`); a code without a cell is blank. */
-function fontGlyphs(sheet, font) {
-  const tileSize = sheet.width / FONT_SHEET_COLUMNS;
-  const sheetTiles = fontSheetTiles(font);
-  const rows = Math.ceil(sheetTiles.length / FONT_SHEET_COLUMNS);
-
-  if (
-    !Number.isInteger(tileSize) ||
-    sheet.height !== rows * tileSize ||
-    sheet.pixels.some((pixel) => pixel > 1)
-  ) {
-    throw new PictureError(
-      FONT_FILE,
-      `The font sheet must be ${String(rows)} rows of ${String(FONT_SHEET_COLUMNS)} square one bit shapes (index 0 and 1)`,
-    );
-  }
-
-  return Array.from({ length: font.FONT_GLYPH_COUNT }, (_, tile) => {
-    const cell = sheetTiles.indexOf(tile);
-    const left = (cell % FONT_SHEET_COLUMNS) * tileSize;
-    const top = Math.floor(cell / FONT_SHEET_COLUMNS) * tileSize;
-    const pixels = new Uint8Array(tileSize * tileSize);
-
-    for (let y = 0; cell >= 0 && y < tileSize; y++) {
-      pixels.set(
-        sheet.pixels.subarray(
-          (top + y) * sheet.width + left,
-          (top + y) * sheet.width + left + tileSize,
-        ),
-        y * tileSize,
-      );
-    }
-
-    return {
-      width: tileSize,
-      height: tileSize,
-      pixels,
-    };
-  });
 }
 
 /** The title picture: its size is the picture's. */
@@ -84,12 +35,12 @@ function titlePicture(picture, file, size) {
 
 /**
  * Every picture the game ships, decoded and checked: the sprites (exactly the files the poses
- * name), the status panel's bar pieces (exactly the files it names), the font cut into tiles, the publisher splash and the title picture. The pixels are
+ * name), the status panel's bar pieces (exactly the files it names), the screen font, the publisher splash and the title picture. The pixels are
  * one blob `data`; the rest says where each picture is in it.
  */
 export async function shippedArtwork(root, spriteFiles) {
   const load = (path) => import(pathToFileURL(join(root, 'dist', path)).href);
-  const [font, { PICTURE_SIZE }, { hudPictureNames }] = await Promise.all([
+  const [{ FONT_CHARACTERS }, { PICTURE_SIZE }, { hudPictureNames }] = await Promise.all([
     load('artwork/font-tiles.js'),
     load('rendering/index.js'),
     load('hud/pictures.js'),
@@ -124,12 +75,7 @@ export async function shippedArtwork(root, spriteFiles) {
   }
 
   const packer = new PicturePacker();
-  const fontSheet = decodeIndexedPng(await read(FONT_FILE), FONT_FILE);
-  const glyphs = fontGlyphs(
-    fontSheet,
-    font,
-    // A glyph's number 0 is the cell around the character: a hole, which the text's ink fills.
-  ).map((glyph) => packer.add({ ...glyph, colours: fontSheet.palette, transparent: 0 }));
+  const glyphs = (await screenGlyphs(root, FONT_CHARACTERS)).map((glyph) => packer.add(glyph));
   const sprites = {};
 
   for (const name of named) {
