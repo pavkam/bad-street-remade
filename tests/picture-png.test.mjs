@@ -67,7 +67,7 @@ test('a picture may draw with any of the 256 colors and the screen shows that co
   const { 'thing/stand': stand } = await readPictureFolder(directory);
   const picture = surface({ width: 4, height: 4 });
 
-  picture.image(stand, { left: 0, top: 0, height: 100 });
+  picture.draw(0, 0, stand, { height: 100 });
 
   const shown = 0;
   const pixels = picture.rgbaBytes();

@@ -44,9 +44,9 @@ export class TextScreen {
   draw(screen: Surface): void {
     const surface = screen.view({ left: this.carried(), top: 0, width: 100, height: 100 });
 
-    for (const { text, ...place } of this.lines) {
-      surface.text(text, this.font, {
-        ...place,
+    for (const { x, top, text, ...style } of this.lines) {
+      surface.draw(x, top, this.font, text, {
+        ...style,
         height: TEXT_HEIGHT,
         background: SCREEN_COLORS.ground,
       });

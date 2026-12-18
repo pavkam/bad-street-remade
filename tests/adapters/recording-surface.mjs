@@ -8,12 +8,20 @@ export class RecordingSurface {
     this.drawn.push({ kind: 'fill', color, ...area });
   }
 
-  image(picture, { left = 0, top = 0, ...place } = {}) {
-    this.drawn.push({ kind: 'picture', picture, left, top, ...place });
-  }
-
-  text(text, font, { x = 0, top = 0, color = SCREEN_COLORS.text, ...style } = {}) {
-    this.drawn.push({ kind: 'text', text, font, x, top, color, ...style });
+  draw(x, y, source, textOrExtra, extra) {
+    if (typeof textOrExtra === 'string') {
+      this.drawn.push({
+        kind: 'text',
+        text: textOrExtra,
+        font: source,
+        x,
+        top: y,
+        color: SCREEN_COLORS.text,
+        ...extra,
+      });
+    } else {
+      this.drawn.push({ kind: 'picture', picture: source, left: x, top: y, ...textOrExtra });
+    }
   }
 }
 

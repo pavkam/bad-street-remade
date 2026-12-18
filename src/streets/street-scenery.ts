@@ -61,7 +61,7 @@ export class StreetScenery {
 
     const { panorama, firstColumn } = entry;
     const draw = (left: number, top: number): void => {
-      surface.image(panorama, { left, top, height: STREET_HEIGHT });
+      surface.draw(left, top, panorama, { height: STREET_HEIGHT });
     };
 
     // What lies past the end of the street, and what a shake uncovers above it.
