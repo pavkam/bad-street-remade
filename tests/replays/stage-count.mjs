@@ -31,7 +31,7 @@ function timeDigits(session) {
 function countCase(spec) {
   return {
     id: spec.id,
-    menuKeys: [['Digit4', '4']],
+    menuKeys: [['Digit3', '3']],
     pollKeys: { boundary: 'high-score.key', keys: [['Enter', '\r']] },
     onFrame({ session, slots }, frame) {
       if (frame === FIRST_SEED_FRAME) {

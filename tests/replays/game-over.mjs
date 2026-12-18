@@ -22,7 +22,7 @@ function gameOverCase(spec) {
 
   return {
     id: spec.id,
-    menuKeys: [['Digit4', '4']],
+    menuKeys: [['Digit3', '3']],
     pollKeys: { boundary: 'high-score.key', keys: [['Enter', '\r']] },
     schedule: spec.schedule,
     onFrame({ session, slots }, frame) {

@@ -5,7 +5,6 @@ import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { displayedDigitsOf, recordedSessionOf } from '../adapters/session-probe.mjs';
 import { replayClock } from './clock.mjs';
 import { frameRecorder } from './frame-record.mjs';
-import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 
 // What the recorded session carried from one game to the next (the game's own starts each one fresh, and
 // `recordedSessionOf` remembers what was left). A two-player game ends on player two's turn, the
@@ -71,11 +70,11 @@ export async function playCarryover() {
 
           // 1: choose two players, 2: start; 3: the menu after the game, left idle for the demo;
           // 4: the menu after the demo, start again; 5: the menu after the second game.
-          const keys = { 1: '2', 2: '4', 4: '4' }[menuRequests];
+          const keys = { 1: '2', 2: '3', 4: '3' }[menuRequests];
 
           if (keys) {
             keyboard.press(...menuKey(keys));
-            newGame = keys === '4';
+            newGame = keys === '3';
           } else if (menuRequests === 5) {
             throw complete;
           }
@@ -102,8 +101,6 @@ export async function playCarryover() {
       },
     },
   );
-
-  withRecordedMenu(game);
 
   try {
     await game.run();

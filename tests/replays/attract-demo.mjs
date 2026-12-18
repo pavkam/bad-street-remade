@@ -6,7 +6,6 @@ import { Game } from '../../dist/game/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { PlayerUnit } from '../../dist/units/player/player.js';
 import { loadRuntimeArtwork } from '../adapters/artwork.mjs';
-import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 
 const artwork = loadRuntimeArtwork();
 
@@ -98,7 +97,6 @@ export async function playDemo(cause) {
     return finish();
   };
 
-  withRecordedMenu(game);
   withRecordedSound(game);
 
   try {

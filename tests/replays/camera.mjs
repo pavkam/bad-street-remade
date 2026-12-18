@@ -1,7 +1,6 @@
 import { streetById } from '../../dist/streets/street.js';
 import { setScrollGate } from '../adapters/engine-views.mjs';
 import assert from 'node:assert/strict';
-import { hitResponseOf } from '../adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { Game } from '../../dist/game/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
@@ -9,10 +8,6 @@ import { BUNDLED_ARTWORK } from '../../dist/artwork/bundled-artwork.js';
 import { cameraInput, cameraRecording } from './camera-route.mjs';
 import { replayClock } from './clock.mjs';
 import { entryState } from './scenarios.mjs';
-import { recordedStreet } from '../adapters/recorded/recorded-streets.mjs';
-import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
-import { withFrozenStageCard } from '../adapters/recorded/frozen-stage-card.mjs';
-import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 
 const artwork = BUNDLED_ARTWORK;
 
@@ -70,7 +65,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
           if (menuSteps-- > 0) {
             current.keyboard.press('Digit1', '1');
           } else {
-            current.keyboard.press('Digit4', '4');
+            current.keyboard.press('Digit3', '3');
           }
         }
 
@@ -84,7 +79,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
 
         if (name === 'frame.before' && !started && camera.stepUnits === 8) {
           played.origin = camera.worldColumn;
-          played.layout = recordedStreet(streetById(current.streets, level)).backgroundLayout;
+          played.layout = streetById(current.streets, level).panorama.name;
 
           if (check) {
             assert.equal(played.origin, expected.origin, `${label} checkpoint origin`);
@@ -107,9 +102,6 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
     },
   );
 
-  withSceneryDraws(game);
-  withFrozenStageCard(game);
-  withRecordedMenu(game);
   const { camera, stage } = game;
 
   function observe() {
@@ -160,8 +152,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
     }
   }
 
-  // Keep the prefilled scene intact and run the same background-stream and
-  // paced scene update calls that the original executes at 1DA6h/1DABh.
+  // Keep the prefilled scene and run the street's own end check and a paced frame, as a stage update does.
   while (frame < expected.segments.at(-1).frame) {
     const input = inputAt(frame + 1);
 
@@ -174,7 +165,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
     }
 
     if (input.impact) {
-      hitResponseOf(game).request(3);
+      game.response.requestShake();
     }
 
     stage.holdAtStreetEnd();

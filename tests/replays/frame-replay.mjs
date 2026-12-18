@@ -5,7 +5,6 @@ import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { pendingKeys } from '../adapters/engine-views.mjs';
 import { gameKey } from './frame-keys.mjs';
 import { replayClock } from './clock.mjs';
-import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 // Gives the session the original's names for its cells, which the cases' summaries read.
 import '../adapters/session-probe.mjs';
 
@@ -123,8 +122,6 @@ export async function replayFrames(kase, random) {
       },
     },
   );
-
-  withRecordedMenu(game);
 
   try {
     await game.run();
