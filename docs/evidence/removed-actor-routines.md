@@ -946,7 +946,7 @@ Restore with `git show <parent of the commit adding this entry>:src/units/player
 
 ## The inner voice of the sounds
 
-Removed from `src/sounds/` (Alex, 2026-12-18): the second of the three voices the original wrote for a sound, in 18 of the game's sounds and in the unrequested cue `unused-rising-slide`, with the helpers only it used (`PULSE`, `bassPulse` and `bassAnswer` of the street theme, `REPEATS` of the knockdown). `Track` now takes one voice or two, and the mixer of `src/audio/synthesizer.ts` hears both.
+Removed from `src/sounds/` (Alex, 2026-12-18): the second of the three voices the original wrote for a sound, in 18 of the game's sounds and in the unrequested cue `unused-rising-slide`, with the helpers only it used (`PULSE`, `bassPulse` and `bassAnswer` of the street theme, `REPEATS` of the knockdown). `Track` now takes one voice or two, and the mixer in `src/audio/mixer.ts` hears both.
 
 Reader trace (ours, at 930c3a68):
 
