@@ -1,6 +1,6 @@
 # Documentation
 
-Start with the [game rules](game-rules.md) to understand how a game plays, from choosing a mode to finishing a street and earning a place on the score table. The guide also covers the music and how effects interrupt it.
+Start with the [game rules](gameplay/index.md) to understand how a game plays, from choosing a mode to finishing a street and earning a place on the score table. The guide also covers the music and how effects interrupt it.
 
 To change the game, read these guides in order.
 

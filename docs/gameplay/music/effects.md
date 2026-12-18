@@ -1,0 +1,65 @@
+# How effects interrupt each other
+
+[Gameplay](../index.md) › [Music and effects](index.md)
+
+A pitched effect takes over from the [music](index.md). The theme waits at its current place. Only a higher-priority effect can take over from another effect. Equal or lower requests are discarded. Each effect starts fresh. An interrupted effect is lost. After the last part of the winning effect finishes, the theme resumes after a short pause.
+
+## Priority order
+
+Read this table from the weakest requests to the strongest. Effects on the same row have equal priority.
+
+| Sound                              | What requests it                                                                                                 |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Punch, forward strike or knockback | A short punch, a successful headbutt, a sweep, a shove or the strain of lifting a heavy opponent                 |
+| Footfall or turn                   | A jump landing, a gorilla landing or Granny turning                                                              |
+| Knee drive                         | Repeated blows while holding a fighter                                                                           |
+| Knife swing or thrust              | The changing cuts of the [mafioso](../units/enemies.md#mafioso)                                                  |
+| Jump                               | Taking off for a [jump or jumping kick](../units/player.md)                                                      |
+| Award or purse                     | Catching a heart, earning a life or Granny launching her purse                                                   |
+| Bark                               | The bulldog stopping to bark                                                                                     |
+| Heavy hit                          | A long punch landing, a low blow, an airborne hit or the player spinning back                                    |
+| Overhead hold                      | Lifting and holding an opponent                                                                                  |
+| Blast or recovery                  | A bomb going off, a motorcycle crashing or the rider recovering                                                  |
+| Finish                             | Throwing the [held fighter](../units/combat.md#holds-and-releases) or the player going down at the end of a life |
+
+## A jump
+
+High and low parts rise together while another changes pitch in a step. The landing has lower priority than the jump. If the jump sound is still playing when you touch down, you won't hear the landing. See the [jump and landing timing diagram](index.md#what-happens-during-a-fight).
+
+## A hold and throw
+
+A high repeating note, a changing lower pattern and a sliding part loop together. Asking for the hold again leaves the loop running. Releasing it brings in a separate finishing phrase with falling pitches and a buzzing close. A broken hold can stop the loop early. Stopping a particular effect leaves a different effect alone.
+
+Follow the [hold and release](../units/combat.md#holds-and-releases) across the sound parts.
+
+| Part         | At the catch         | While you hold            | When you throw                                       |
+| ------------ | -------------------- | ------------------------- | ---------------------------------------------------- |
+| High notes   | A high note starts   | The same note repeats     | The phrase dips, rises and settles into a low wobble |
+| Middle part  | A lower note answers | A short pattern repeats   | A sliding tone gives way to a high buzz              |
+| Sliding part | A brief rest         | A repeated glide joins in | A final slide leads into a sustained note            |
+| Theme        | Pauses in place      | Waits                     | Resumes after the finish and a short pause           |
+
+A blast can interrupt the loop. Requests to repeat the loop during the blast are discarded. The finishing phrase has enough priority to cut across either sound.
+
+## The award chord
+
+A [heart](../units/objects.md#heart-or-bomb) and an [extra life](../scoring.md#extra-lives) use the same award chord. Catching a heart follows ordinary priority. Earning a life clears the current effect first so the award can play, unless that chord is already selected. Repeated awards leave the chord playing.
+
+## The sound of a shake
+
+The short impact noise follows the [shake](../streets/scrolling.md#shaking-the-view) independently of pitched effects. The browser briefly mutes the tones while the noise plays. A bomb can therefore produce both the sharp impact and the pitched blast. The noise doesn't replace the selected tune or effect.
+
+```mermaid
+sequenceDiagram
+    participant B as Bomb
+    participant T as Pitched sound
+    participant V as View
+    B->>V: Request a shake
+    B->>T: Request the blast
+    V->>V: Shake the street
+    Note over T,V: Impact noise briefly covers the tones
+    V->>V: Settle the picture
+    Note over T,V: Any tone still playing becomes audible again
+```
+
+The [sound switches](index.md#sound-switches) let you listen to the effects with the theme turned off.
