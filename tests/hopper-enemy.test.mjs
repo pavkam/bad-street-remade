@@ -18,7 +18,7 @@ import { poseSheet } from '../dist/units/shared/pose-sheet.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
 import { UnitSize } from '../dist/units/unit-size.js';
 import { pictureFolder, readPictureFolder } from '../tools/build/picture-folder.mjs';
-import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
+import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 import { traceMove } from './adapters/move-trace.mjs';
@@ -396,7 +396,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
   const HOPPER_SPAWN = HOPPER.spawns[ids.presets.hopper];
   const cast = { entries: { right: HOPPER_SPAWN } };
   const streets = [
-    ...ORIGINAL_TEN,
+    ...TEN_STREETS,
     new Street({
       id: 11,
       nextId: 6,

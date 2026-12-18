@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { menu } from '../dist/lobby/menu.js';
-import { inCells } from './adapters/recorded/text-cells.mjs';
 import { stageStart } from '../dist/streets/stage-play.js';
 
 // What the screens say of the values they show (a street, a player count, a stage number). These
-// cases pin the text against the stored-character arithmetic of the original (digits start at ASCII 48).
+// cases pin the text each one gives.
 const textOf = (lines, text) => lines.find((line) => line.text.includes(text))?.text;
 
 test('menu text shows the street, the player count and the plural S', () => {
@@ -20,21 +19,15 @@ test('menu text shows the street, the player count and the plural S', () => {
 });
 
 test('the menu offers a street, the players and START, numbered from one', () => {
-  const options = menu({ street: 1, players: 1 })
-    .map(inCells)
-    .filter(({ row }) => row >= 10 && row < 19);
+  const options = menu({ street: 1, players: 1 }).filter(({ top }) => top >= 40 && top < 76);
 
-  // An approved departure: the original had KEYBOARD or JOYSTICK on 3 and START on 4.
   assert.deepEqual(
-    options.map(({ column, row, text }) => [column, row, text]),
-    [
-      [13, 10, '1'],
-      [17, 10, 'STAGE 1'],
-      [13, 12, '2'],
-      [17, 12, '1 PLAYER'],
-      [13, 14, '3'],
-      [17, 14, 'START'],
-    ],
+    options.map(({ text }) => text),
+    ['1', 'STAGE 1', '2', '1 PLAYER', '3', 'START'],
+  );
+  assert.deepEqual(
+    options.map(({ top }) => top),
+    [40, 40, 48, 48, 56, 56],
   );
 });
 

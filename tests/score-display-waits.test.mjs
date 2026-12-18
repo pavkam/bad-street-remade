@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
 import { Game } from '../dist/game/game.js';
 import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { scoreOf, setScore, useMode } from './adapters/session-probe.mjs';
@@ -80,8 +79,6 @@ async function observe(scenario) {
     },
   );
 
-  withFrozenStageCard(game);
-
   await assert.rejects(game.run(), (error) => error === start);
   observing = true;
   startTick = tick;
@@ -134,49 +131,50 @@ async function observe(scenario) {
   };
 }
 
-// Each display used one clock tick per frame on the reference tape (512ea48).
+// Each display uses one clock tick per frame. The digests were taken with the stage card the game shows
+// (25 frames): the tune already playing is five frames further on than with the recordings' 30.
 
 // The speaker digest includes the tick of every request.
 const expected = {
   'unranked score': {
     frames: 70,
     attract: 0,
-    sound: 'G/PeLzyhPEWdnC22LcXF0vV60A6woCsEcNbP2jZL2y8=',
+    sound: 'LDGe+k/Dyewg2oQc5QPpNepRk4kdpb1M/yZjEQyuCv4=',
   },
   'name entered': {
     frames: 91,
     attract: 0,
-    sound: 'SKFwlLtkhTpSE8yJGLwPaK8MjMF+KnHxlUgi9aiTjPw=',
+    sound: 'sSwVXJAwGanvG7FxCTjcUeQC5Dq+J/cm+jTkyy2UlGc=',
   },
   'fire held at name entry': {
     frames: 2,
     attract: 0,
-    sound: '2vajVIQTK1JczCLT59LgntP+EqTIgmlvV1i107mQUo4=',
+    sound: 'SfiuvT4VdpmnH3BTF95fG0wSyt0YO7qcXC5Xm+0j9K8=',
   },
   'menu key during score display': {
     frames: 5,
     attract: 0,
-    sound: 'WvAc7+gPqXBrzMGAY4zJQun5NfpH4qmd354H604tKTQ=',
+    sound: 'UfQlV0jvE7DLFxkiZDxlKFvqyw85xev81EYqmbrcriA=',
   },
   'full demo exit': {
     frames: 170,
     attract: 170,
-    sound: 'r5SbKlivTBi/s0O7ZLn05lqGuclFA9joioXFPso+JeE=',
+    sound: 'JiQeO51mWAxIXcKUMViT5Lu9LGvaEE0VXRDeCgVgjHI=',
   },
   'demo expires inside the table': {
     frames: 172,
     attract: 186,
-    sound: 'E4JCEQFifJEmwNn4o76dw7VisYnVWNBqILrZbWNoyO8=',
+    sound: 'xZpgiptO/6E6qQOzeQsRj6WmC1xKQhnR9f86K4EKTgM=',
   },
   'menu key inside nested exit': {
     frames: 4,
     attract: 254,
-    sound: 'LWlNwuV7DwavYE3kdCcOuIVTuIAuYN1V619SIwMrOdI=',
+    sound: 'VKK17VTwBb4tWjazXICyyz4VidAE0F1vFmXSCgRiTqM=',
   },
   'fire during final demo wait': {
     frames: 73,
     attract: 170,
-    sound: 'I0PHkaqUIdjUgOrfGsmNvSWnQendVU098EajWRdbYXU=',
+    sound: 'BEIKB1XHQRfUpm6R9ybSYgoypYnxonPd8Wc1Znxbawc=',
   },
 };
 

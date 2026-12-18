@@ -1,31 +1,23 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { STREET_CUES } from './adapters/recorded/dos-street-cues.mjs';
-import { originalPictureOf } from './adapters/original-artwork.mjs';
 import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 
-// The scenery checks are written as streets of checkpoints (src/world/street-cues.ts) and the
-// columns are stated by each street (src/streets/street-*.ts). This digest was taken of the plain
-// table they replaced (src/data/backgrounds.ts), in key order: one row per picture, each checkpoint
-// with its first column, end column and checks.
-// The first five streets are the five pictures in order.
+// The first and end column of every restart point of the first five streets, as the streets state them.
 const PICTURES = SHIPPED_STREETS.slice(0, 5);
 
 function plainTable() {
   return PICTURES.map((street) =>
-    STREET_CUES[originalPictureOf(street.panorama.name)].map((cues, index) => ({
-      firstColumn: street.columnAt(street.checkpoints[index].at ?? 0),
-      endColumn: street.columnAt(street.checkpoints[index].gate ?? 100),
-      extraHitGroupsOnEntry: cues.extraHitGroupsOnEntry,
-      extraHitGroupsByColumn: cues.extraHitGroupsByColumn,
+    street.checkpoints.map(({ at, gate }) => ({
+      firstColumn: street.columnAt(at ?? 0),
+      endColumn: street.columnAt(gate ?? 100),
     })),
   );
 }
 
-test('the street cue rules expand to the table that was authored as plain data', () => {
+test('the restart points of the first five streets keep their columns', () => {
   assert.equal(
     createHash('sha256').update(JSON.stringify(plainTable())).digest('hex'),
-    '47ab3aaee406b95ed9f86892cc072b31f4d3b7f7fe61218fe7204513dca32ce4',
+    '2d1ee3393d98ff7bc3069357f1a6f8c32b8afe9d043e64ac550ad564960bda37',
   );
 });

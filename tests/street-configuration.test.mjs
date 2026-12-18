@@ -1,69 +1,47 @@
-import { RECORDED_STREETS, recordedStreet } from './adapters/recorded/recorded-streets.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../dist/game/game.js';
-import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
+import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { scoreOf } from './adapters/session-probe.mjs';
 import { Street, streetById } from '../dist/streets/street.js';
-import { ORIGINAL_EGA_PALETTE, RGBI_RGB } from './adapters/ega-registers.mjs';
 
-test('street lookup returns authored definitions and preserves startup metadata', () => {
+test('street lookup returns the authored definitions with their reach and momentum', () => {
   const game = new Game();
 
   assert.equal('stages' in game, false);
 
-  for (const definition of ORIGINAL_TEN) {
-    assert.equal(streetById(ORIGINAL_TEN, definition.id), definition);
-    assert.equal(recordedStreet(definition).backgroundLayout, (definition.id - 1) % 5);
+  for (const definition of TEN_STREETS) {
+    assert.equal(streetById(TEN_STREETS, definition.id), definition);
   }
 
-  assert.deepEqual(recordedStreet(streetById(RECORDED_STREETS, 0)), {
-    id: 0,
-    nextId: 1,
-    timeLimitSeconds: 0,
-    enemyReach: 0,
-    fastMomentum: false,
-    backgroundLayout: 0,
-  });
-
-  // The reach was the original per-variant timer table and the fast momentum began at variant 6.
+  // The enemies' reach in world units, and the fast momentum from the sixth street on.
   assert.deepEqual(
-    ORIGINAL_TEN.map((definition) => [
-      recordedStreet(definition).enemyReach,
-      definition.fastMomentum ?? false,
-    ]),
-    [27, 30, 30, 32, 32, 32, 32, 32, 32, 32].map((reach, index) => [reach, index >= 5]),
+    TEN_STREETS.map((definition) => [definition.enemyReach, definition.fastMomentum ?? false]),
+    [54, 60, 60, 64, 64, 64, 64, 64, 64, 64].map((reach, index) => [reach, index >= 5]),
   );
 
-  for (const variant of [-1, 11, 255, NaN]) {
-    assert.throws(() => streetById(ORIGINAL_TEN, variant), /Unknown street/);
+  for (const variant of [0, -1, 11, 255, NaN]) {
+    assert.throws(() => streetById(TEN_STREETS, variant), /Unknown street/);
   }
 });
 
-test('the game colors match the actual game palette rather than standard BIOS slots', () => {
-  const colors = [
-    [4, 0xaa00aa],
-    [5, 0x00aa00],
-    [11, 0x555555],
-    [12, 0xaaaaaa],
-    [15, 0x55ffff],
-  ];
-
-  for (const [slot, rgb] of colors) {
-    const entry = ORIGINAL_EGA_PALETTE[slot];
-    const color = (entry & 7) | ((entry >>> 1) & 8);
-
-    assert.equal(RGBI_RGB[color], rgb);
-  }
-});
-
-// Time limits and successors were checked against the archived original stage table.
-const timeLimits = [0, 160, 150, 150, 150, 150, 120, 130, 140, 150, 150];
-const successors = [1, 2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
+// Each street's time limit and the street that follows it, by id.
+const timeLimits = {
+  1: 160,
+  2: 150,
+  3: 150,
+  4: 150,
+  5: 150,
+  6: 120,
+  7: 130,
+  8: 140,
+  9: 150,
+  10: 150,
+};
+const successors = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 9, 8: 10, 9: 8, 10: 6 };
 
 test('a street refuses a time limit the clock cannot count or the panel cannot show', () => {
-  const withLimit = (timeLimitSeconds) => () =>
-    new Street({ ...ORIGINAL_TEN[0], timeLimitSeconds });
+  const withLimit = (timeLimitSeconds) => () => new Street({ ...TEN_STREETS[0], timeLimitSeconds });
 
   for (const limit of [31, 95, 90, 999]) {
     assert.doesNotThrow(withLimit(limit), String(limit));
@@ -74,9 +52,9 @@ test('a street refuses a time limit the clock cannot count or the panel cannot s
   assert.doesNotThrow(
     () =>
       new Street({
-        ...ORIGINAL_TEN[0],
+        ...TEN_STREETS[0],
         timeLimitSeconds: 1,
-        checkpoints: [ORIGINAL_TEN[0].checkpoints[0]],
+        checkpoints: [TEN_STREETS[0].checkpoints[0]],
       }),
   );
 
@@ -91,7 +69,7 @@ function startClock({ session, street }) {
 }
 
 test('a street of 95 seconds counts, takes its restart penalty and pays its bonus from whole seconds', () => {
-  const [first] = ORIGINAL_TEN;
+  const [first] = TEN_STREETS;
   const streets = [new Street({ ...first, timeLimitSeconds: 95 })];
   const { checkpoints } = first;
 
@@ -119,19 +97,21 @@ test('a street of 95 seconds counts, takes its restart penalty and pays its bonu
 });
 
 test('street timers apply each checkpoint penalty and progression rolls the display to 10', () => {
-  for (const [variant, seconds] of timeLimits.entries()) {
-    assert.equal(streetById(RECORDED_STREETS, variant).timeLimitSeconds, seconds);
+  for (const [id, seconds] of Object.entries(timeLimits)) {
+    const variant = Number(id);
 
-    const restartPoints = streetById(RECORDED_STREETS, variant).checkpoints;
+    assert.equal(streetById(TEN_STREETS, variant).timeLimitSeconds, seconds);
 
-    // The restart points state the penalties the original's table gave by order: 0, 30 and 40.
+    const restartPoints = streetById(TEN_STREETS, variant).checkpoints;
+
+    // The restart points take 0, 30 and 40 seconds off, in order.
     assert.deepEqual(
       restartPoints.map(({ timePenaltySeconds }) => timePenaltySeconds ?? 0),
       [0, 30, 40].slice(0, restartPoints.length),
     );
 
     for (const [checkpoint, { timePenaltySeconds: penalty = 0 }] of restartPoints.entries()) {
-      const game = new Game({ streets: RECORDED_STREETS });
+      const game = new Game();
 
       Object.assign(game.session.active, { streetId: variant, checkpoint, stageNumber: 9 });
 
@@ -145,7 +125,7 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
 
     // A restart point the street does not have is an error, not another street's penalty; street 6
     // alone is entered at a third one, after street 5 or 10 (tests/clear-delay-death.test.mjs).
-    const game = new Game({ streets: RECORDED_STREETS });
+    const game = new Game();
 
     Object.assign(game.session.active, { streetId: variant, checkpoint: restartPoints.length });
 

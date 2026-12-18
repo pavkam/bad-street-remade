@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
+import { TEN_STREETS } from './adapters/ten-streets.mjs';
 
 // The world column each landmark was authored at before streets were written as percentages
 // (afterWorldColumn in the street files, as recorded in the encounter-schedules fixture).
@@ -113,13 +113,13 @@ const RECORDED_END_GATES = [116, 148, 174, 236, 223];
 
 test('a street is as long as its picture is wide', () => {
   assert.deepEqual(
-    ORIGINAL_TEN.map((street) => street.columns),
+    TEN_STREETS.map((street) => street.columns),
     LENGTHS,
   );
 });
 
 test('every restart point and end gate resolves to its recorded world column', () => {
-  for (const [index, street] of ORIGINAL_TEN.entries()) {
+  for (const [index, street] of TEN_STREETS.entries()) {
     const last = street.checkpoints[street.checkpoints.length - 1];
 
     assert.deepEqual(
@@ -139,7 +139,7 @@ test('every mark of every street resolves to its original world column', () => {
   let checked = 0;
 
   for (const [index, name] of NAMES.entries()) {
-    const street = ORIGINAL_TEN[index];
+    const street = TEN_STREETS[index];
     const source = readFileSync(`src/streets/street-${name}.ts`, 'utf8');
 
     // The columns were recorded by the marks' old display names; they come in the order the street declares them.

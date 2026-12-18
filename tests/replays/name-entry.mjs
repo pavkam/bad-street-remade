@@ -13,7 +13,6 @@ import {
 } from '../adapters/session-probe.mjs';
 import { nameRecorder } from './name-record.mjs';
 import { packedFromPoints } from '../adapters/bcd-score.mjs';
-import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 
 const FIRST_SEED_FRAME = 5;
 const SECOND_DEATH_DELAY = 5;
@@ -112,7 +111,7 @@ export async function replayNameEntry(spec, random) {
 
         if (name === 'menu.ready') {
           if (++menuRequests === 1) {
-            keyboard.press('Digit4', '4');
+            keyboard.press('Digit3', '3');
           } else {
             throw complete;
           }
@@ -157,8 +156,6 @@ export async function replayNameEntry(spec, random) {
       },
     },
   );
-
-  withRecordedMenu(game);
 
   try {
     await game.run();
