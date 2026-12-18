@@ -61,12 +61,12 @@ class Bomb extends Unit {
     return this.select(this.bombFuse.bind(this), 'spawn:Bomb');
   }
 
-  override impactResponse(impact: Impact): ActionSelection | undefined {
+  override answerToImpact(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Knockback:
         return this.select(this.bonusBounce.bind(this), 'impact:Knockback');
       default:
-        return super.impactResponse(impact);
+        return super.answerToImpact(impact);
     }
   }
 

@@ -64,14 +64,14 @@ class Bulldog extends Fighter {
   };
 
   /** He cannot be lifted, and a knockback sends him away for good. */
-  override impactResponse(impact: Impact): ActionSelection | undefined {
+  override answerToImpact(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Lift:
         return undefined;
       case Impact.Knockback:
         return this.reaction(this.timeoutKnockback.bind(this), 'impact:Knockback');
       default:
-        return super.impactResponse(impact);
+        return super.answerToImpact(impact);
     }
   }
 
