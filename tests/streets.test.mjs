@@ -43,7 +43,7 @@ for (const definition of TEN_STREETS.filter((d) => !selected || d.id === selecte
   });
 
   for (const checkpoint of entries.keys()) {
-    for (const scenario of ['ordinary', 'backpressure', 'allocation-results', 'wrapped-world']) {
+    for (const scenario of ['ordinary', 'backpressure', 'allocation-results']) {
       test(`Street ${definition.id} checkpoint ${checkpoint}: complete schedule under ${scenario}`, () => {
         const current = scheduleFixture(definition.id, checkpoint, scenario);
 

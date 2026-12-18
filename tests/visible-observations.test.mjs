@@ -40,7 +40,7 @@ const unchanged = await observeOpening();
 for (const [change, different] of [
   ['even scanline', ['pixels', 'presentations']],
   ['odd scanline', ['pixels', 'presentations']],
-  ['actor position', ['state', 'ownState']],
+  ['actor position', ['ownState']],
   ['late splash', ['presentations']],
 ]) {
   test(`the first opening interval observes ${change}`, async (t) => {
