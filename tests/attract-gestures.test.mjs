@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ControlButton, maskOf } from './adapters/buttons.mjs';
-import { drawGesture } from '../dist/session/demo-player.js';
+import { demoButtons } from '../dist/session/demo-player.js';
 
 const { Up, Down, Left, Right, Attack } = ControlButton;
 
@@ -30,17 +30,21 @@ test('the attract demo draws each gesture with its table odds and order', () => 
   const asked = [];
 
   DRAWS.forEach(([buttons, polls], index) => {
-    const gesture = drawGesture((count) => {
+    const readButtons = demoButtons((count) => {
       asked.push(count);
 
       return index;
     });
 
-    assert.deepEqual(
-      [maskOf(gesture.buttons), gesture.polls],
-      [buttons, polls],
-      `draw ${String(index)}`,
-    );
+    const before = asked.length;
+
+    for (let poll = 0; poll < polls; poll++) {
+      assert.equal(maskOf(readButtons()), buttons, `draw ${index}, poll ${poll}`);
+    }
+
+    assert.equal(asked.length, before + 1);
+    readButtons();
+    assert.equal(asked.length, before + 2);
   });
   assert.deepEqual(new Set(asked), new Set([DRAWS.length]));
 });

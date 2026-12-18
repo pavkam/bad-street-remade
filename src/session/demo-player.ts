@@ -1,107 +1,39 @@
 import type { Button } from './index.js';
 import { type RandomInteger, requiredAt } from '../utils.js';
 
-/**
- * What the demo player does. A gesture holds its buttons for `polls` player-action polls (movement
- * and animation can take several frames between them; a tap is one poll), and `weight` is how
- * many of the equally likely draws pick it. The order of the gestures is below and matters: the
- * enemies share the random source.
- */
-const GESTURE_VALUES = {
-  walkRight: { polls: 7, weight: 3 },
-  walkLeft: { polls: 6, weight: 1 },
-  jump: { weight: 1 },
-  jumpForward: { weight: 1 },
-  duck: { polls: 6, weight: 1 },
-  upAttack: { weight: 4 },
-  forwardAttack: { weight: 2 },
-  backAttack: { weight: 3 },
-} as const;
+/** The game keeps this reader across demos so an interrupted gesture resumes on the next poll. */
+export function demoButtons(randomInteger: RandomInteger): () => ReadonlySet<Button> {
+  if (typeof randomInteger !== 'function') {
+    throw new TypeError('randomInteger must be a function');
+  }
 
-/** What the demo player does: the buttons it holds for a number of player-action polls. */
-interface Gesture {
-  readonly buttons: ReadonlySet<Button>;
-  readonly polls: number;
-}
+  let gesture: (typeof DRAWS)[number] | undefined;
+  let pollsLeft = 0;
 
-interface WeightedGesture extends Gesture {
-  /** How many of the equally likely draws pick this gesture. */
-  readonly weight: number;
-}
-
-/**
- * Holds the buttons for `polls` player-action polls; movement and animation can take several game
- * updates between those polls. `weight` is how many of the equally likely draws pick it.
- */
-const hold = (
-  buttons: ReadonlySet<Button>,
-  { polls, weight = 1 }: { polls: number; weight?: number },
-): WeightedGesture => ({
-  buttons,
-  polls,
-  weight,
-});
-/** Presses the buttons for a single poll. */
-const tap = (
-  buttons: ReadonlySet<Button>,
-  { weight = 1 }: { weight?: number } = {},
-): WeightedGesture => hold(buttons, { polls: 1, weight });
-
-const buttons = (...held: Button[]): ReadonlySet<Button> => new Set(held);
-const walkRight = hold(buttons('right'), GESTURE_VALUES.walkRight);
-const walkLeft = hold(buttons('left'), GESTURE_VALUES.walkLeft);
-const jump = tap(buttons('up'), GESTURE_VALUES.jump);
-const jumpForward = tap(buttons('up', 'right'), GESTURE_VALUES.jumpForward);
-const duck = hold(buttons('down'), GESTURE_VALUES.duck);
-const upAttack = tap(buttons('up', 'attack'), GESTURE_VALUES.upAttack);
-const forwardAttack = tap(buttons('right', 'attack'), GESTURE_VALUES.forwardAttack);
-const backAttack = tap(buttons('left', 'attack'), GESTURE_VALUES.backAttack);
-
-/**
- * The gestures in a fixed order. One draw of `DRAWS.length` values picks the gesture: a gesture
- * owns as many consecutive draws as its weight, in this order. The order matters, and the
- * enemies share the random source, so a reorder changes the demo's moves.
- */
-const GESTURES = [
-  walkRight,
-  walkLeft,
-  jump,
-  jumpForward,
-  duck,
-  upAttack,
-  forwardAttack,
-  backAttack,
-];
-
-// Preserve the draw order as well as the odds, since the enemies share this random source.
-const DRAWS: readonly Gesture[] = GESTURES.flatMap((gesture) =>
-  Array.from({ length: gesture.weight }, () => gesture),
-);
-
-/** The demo player's next gesture, drawn with `randomInteger`. */
-export function drawGesture(randomInteger: (count: number) => number): Gesture {
-  return requiredAt(DRAWS, randomInteger(DRAWS.length));
-}
-
-/** The demo's player: a scripted one that holds the buttons of one gesture after another. */
-export class DemoPlayer {
-  /** Polls left of the current gesture; at zero the next gesture is drawn first, then counted. */
-  private pollsLeft = 0;
-  private held: ReadonlySet<Button> = new Set();
-
-  constructor(private readonly randomInteger: RandomInteger) {}
-
-  /** The buttons held at this poll. */
-  readButtons(): ReadonlySet<Button> {
-    if (this.pollsLeft === 0) {
-      const gesture = drawGesture(this.randomInteger);
-
-      this.held = gesture.buttons;
-      this.pollsLeft = gesture.polls;
+  return () => {
+    if (!gesture || pollsLeft === 0) {
+      gesture = requiredAt(DRAWS, randomInteger(DRAWS.length));
+      pollsLeft = gesture.polls;
     }
 
-    this.pollsLeft--;
+    pollsLeft--;
 
-    return this.held;
-  }
+    return gesture.buttons;
+  };
 }
+
+const buttons = (...held: Button[]): ReadonlySet<Button> => new Set(held);
+
+// Each weight occupies consecutive draws in this order. The enemies share this random source.
+// Durations count player action polls, which can be several frames apart.
+const GESTURES = [
+  { buttons: buttons('right'), polls: 7, weight: 3 },
+  { buttons: buttons('left'), polls: 6, weight: 1 },
+  { buttons: buttons('up'), polls: 1, weight: 1 },
+  { buttons: buttons('up', 'right'), polls: 1, weight: 1 },
+  { buttons: buttons('down'), polls: 6, weight: 1 },
+  { buttons: buttons('up', 'attack'), polls: 1, weight: 4 },
+  { buttons: buttons('right', 'attack'), polls: 1, weight: 2 },
+  { buttons: buttons('left', 'attack'), polls: 1, weight: 3 },
+];
+const DRAWS = GESTURES.flatMap((gesture) => Array.from({ length: gesture.weight }, () => gesture));

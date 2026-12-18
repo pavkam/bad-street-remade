@@ -31,7 +31,7 @@ test('player switching exchanges complete records and copies the incoming progre
   useMode(world, 2);
   const session = world.session;
 
-  assert.equal(session.playerCount, 2);
+  assert.equal(session.isTwoPlayerGame, true);
   session.turn = 'first';
   Object.assign(session.active, {
     lives: 4,
@@ -51,7 +51,7 @@ test('player switching exchanges complete records and copies the incoming progre
   assert.equal(session.passTurn(), true);
   assert.equal(session.active, incoming);
   assert.equal(session.alternate, outgoing);
-  assert.equal(session.activePlayerOrdinal, 2);
+  assert.equal(session.turn, 'second');
   assert.equal(session.active.streetId, 8);
   assert.equal(session.alternate.streetId, 2);
   assert.equal(progressOf(session.active), 9);

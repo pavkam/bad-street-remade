@@ -12,7 +12,7 @@ function menuCase(spec) {
     schedule: spec.schedule,
     onFrame({ session, units }) {
       // The demo has no players; a game has one or two.
-      if (session.playerCount !== 0) {
+      if (!session.isDemo) {
         session.active.lives = 1;
         units.player.health = 0;
       }

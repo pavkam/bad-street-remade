@@ -1,6 +1,6 @@
 import { compactRecord, frameRecorder } from './frame-record.mjs';
 import { replayFrames } from './frame-replay.mjs';
-import { displayedDigitsOf } from '../adapters/session-probe.mjs';
+import { displayedDigitsOf, ordinalOfTurn, playerCountOf } from '../adapters/session-probe.mjs';
 
 /** The game's key for a menu digit: [physical key, character]. */
 function menuKey(digit) {
@@ -32,8 +32,8 @@ function cardCase(spec) {
     summary: ({ session }) => [
       session.active.lives,
       session.alternate.lives,
-      session.activePlayerOrdinal,
-      session.playerCount,
+      ordinalOfTurn(session.turn),
+      playerCountOf(session),
       ...displayedDigitsOf(session.active),
       session.active.streetId,
     ],

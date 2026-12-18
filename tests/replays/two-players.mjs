@@ -2,6 +2,7 @@ import { packedFromPoints } from '../adapters/bcd-score.mjs';
 import { completionOfByte } from '../adapters/stage-completion.mjs';
 import {
   displayedDigitsOf,
+  ordinalOfTurn,
   recordedStageNumberOf,
   scoreOf,
   setScore,
@@ -47,7 +48,7 @@ function twoPlayerCase(spec) {
         setScore(session.alternate, packedFromPoints(spec.points[1]));
       }
 
-      const ordinal = session.activePlayerOrdinal;
+      const ordinal = ordinalOfTurn(session.turn);
 
       turnFrames = ordinal === player ? turnFrames + 1 : 1;
       player = ordinal;
@@ -71,7 +72,7 @@ function twoPlayerCase(spec) {
       return [
         session.active.lives,
         session.alternate.lives,
-        session.activePlayerOrdinal,
+        ordinalOfTurn(session.turn),
         activeOut ? '-' : scoreBytes(session.active),
         over ? '-' : scoreBytes(session.alternate),
         displayedDigitsOf(session.active)[1],

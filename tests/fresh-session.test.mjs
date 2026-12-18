@@ -4,7 +4,7 @@ import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
-import { recordedStreetOf, scoreOf } from './adapters/session-probe.mjs';
+import { ordinalOfTurn, recordedStreetOf, scoreOf } from './adapters/session-probe.mjs';
 import { byteOfCompletion } from './adapters/stage-completion.mjs';
 
 // The session used to be reset once, before the title menu, on the state the controller had just
@@ -36,9 +36,9 @@ test('a newly built game has the session state that the deleted reset left', () 
     session.players.map((record) => player(record)),
     fresh.players,
   );
-  assert.equal(session.activePlayerOrdinal, fresh.ordinal);
+  assert.equal(ordinalOfTurn(session.turn), fresh.ordinal);
   assert.equal(session.secondsRemaining, fresh.stageSecondsRemaining);
-  assert.equal(session.updatesToNextStageSecond, fresh.updatesToNextStageSecond);
+  assert.equal(session.framesToNextSecond, Math.ceil(fresh.updatesToNextStageSecond / 3));
   assert.deepEqual([{ ...purse.of(1) }, { ...purse.of(2) }], fresh.purse);
   // No game yet: the number of players was 0, which is the demo's mode.
   assert.equal(fresh.playerCount, 0);

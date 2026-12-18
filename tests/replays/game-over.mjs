@@ -1,6 +1,12 @@
 import { rowsWithSpare } from '../adapters/spare-row.mjs';
 import { packedFromPoints } from '../adapters/bcd-score.mjs';
-import { entryScoreOf, entryTimeoutOf, nameTilesOf, setScore } from '../adapters/session-probe.mjs';
+import {
+  entryScoreOf,
+  entryTimeoutOf,
+  nameTilesOf,
+  ordinalOfTurn,
+  setScore,
+} from '../adapters/session-probe.mjs';
 import { compactRecord, frameRecorder } from './frame-record.mjs';
 import { replayFrames } from './frame-replay.mjs';
 
@@ -37,7 +43,7 @@ function gameOverCase(spec) {
 
       return [
         session.active.lives,
-        session.activePlayerOrdinal,
+        ordinalOfTurn(session.turn),
         lastEntry?.letters ?? 0,
         lastEntry ? lastEntry.rank * NAME_BYTES + lastEntry.letters : 0,
         entryTimeoutOf(lastEntry),

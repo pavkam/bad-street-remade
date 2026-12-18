@@ -38,11 +38,8 @@ import { Camera } from '../streets/camera.js';
 import { StreetShake } from '../streets/shake.js';
 import { hud } from '../hud/hud.js';
 import { UnitSprites } from '../streets/playfield/unit-sprites.js';
-import type { Session, SessionOptions } from '../session/index.js';
-import { DemoSession } from '../session/demo-session.js';
-import { OnePlayerSession } from '../session/one-player-session.js';
-import { TwoPlayerSession } from '../session/two-player-session.js';
-import { DemoPlayer } from '../session/demo-player.js';
+import { session as createSession, type Session } from '../session/index.js';
+import { demoButtons } from '../session/demo-player.js';
 import type { HighScores, Lobby } from '../lobby/index.js';
 import { highScores } from '../lobby/high-scores.js';
 import { SHIPPED_STREETS } from '../streets/shipped-streets.js';
@@ -92,7 +89,7 @@ export function game(options: GameOptions = {}): Game {
   });
   const { units } = playfield;
   const scenery = new StreetScenery(artwork?.panoramas, camera);
-  const demoPlayer = new DemoPlayer(draw);
+  const demo = demoButtons(draw);
   const purse: PurseBonus = new PurseBonus(() => instance.session.turn);
 
   audio.enqueue(streetTheme);
@@ -121,23 +118,21 @@ export function game(options: GameOptions = {}): Game {
   let stopRequested = false;
   let pendingCard: readonly ScreenLine[] | undefined;
 
-  function sessionOptions(streetId: number): SessionOptions {
-    return {
-      rules: GameParameters.session,
-      streetId,
-      onExtraLife: () => {
-        // A second life earned while its cue plays must not restart it.
-        if (audio.playing !== extraLife) {
-          audio.playMusic();
-          audio.play(extraLife, SoundPriority.award, 'the player earns a life');
-        }
-      },
-    };
+  function onExtraLife(): void {
+    // A second life earned while its cue plays must not restart it.
+    if (audio.playing !== extraLife) {
+      audio.playMusic();
+      audio.play(extraLife, SoundPriority.award, 'the player earns a life');
+    }
   }
 
-  /** Each demo gets a fresh session but keeps the same player's gestures. */
   function newDemo(): Session {
-    return new DemoSession(sessionOptions(FIRST_STREET), demoPlayer);
+    return createSession({
+      rules: GameParameters.session,
+      streetId: FIRST_STREET,
+      demo,
+      onExtraLife,
+    });
   }
 
   function render(image: Image): void {
@@ -247,7 +242,6 @@ export function game(options: GameOptions = {}): Game {
     hud: panel,
     stage,
     purse,
-    demoPlayer,
     session: newDemo(),
     newDemo,
 
@@ -273,13 +267,11 @@ export function game(options: GameOptions = {}): Game {
     },
 
     newGame(players: 1 | 2, streetId = FIRST_STREET): Session {
-      validateInteger(players, 'players', 1, 2);
       validateInteger(streetId, 'streetId', 1);
 
       streetById(streets, streetId);
-      const settings = sessionOptions(streetId);
 
-      return players === 1 ? new OnePlayerSession(settings) : new TwoPlayerSession(settings);
+      return createSession({ rules: GameParameters.session, streetId, players, onExtraLife });
     },
 
     startSession(session: Session): void {

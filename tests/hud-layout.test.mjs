@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
-import { setScore, useMode } from './adapters/session-probe.mjs';
+import { setScore, turnOfOrdinal, useMode } from './adapters/session-probe.mjs';
 import { replayClock } from './replays/clock.mjs';
 import { STAND_IN_DISPLAY, standInNumbers } from './adapters/stand-in-artwork.mjs';
 import { othersOf } from './adapters/street-units.mjs';
@@ -47,7 +47,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   const { session, hud, units } = game;
 
   for (const player of [1, 2]) {
-    session.activePlayerOrdinal = player;
+    session.turn = turnOfOrdinal(player);
     setScore(session.active, player === 1 ? 0x01_2345 : 0x09);
     session.active.stageNumber = player === 1 ? 7 : 10;
     hud.showPlayer(session.turn, { stage: session.active.stageNumber });
@@ -61,7 +61,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     }
   }
 
-  session.activePlayerOrdinal = 0;
+  session.turn = undefined;
   setScore(session.active, 0x99_9999);
   session.active.lives = 3;
   hud.showPlayer(session.turn, { score: session.active.score });

@@ -2,7 +2,15 @@ import { completionOfByte } from './adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs';
-import { nameTilesOf, scoreOf, setProgress, setScore } from './adapters/session-probe.mjs';
+import {
+  copyPlayer,
+  nameTilesOf,
+  ordinalOfTurn,
+  scoreOf,
+  setProgress,
+  setScore,
+  turnOfOrdinal,
+} from './adapters/session-probe.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
 
 test(`two-player deaths hand control back with independent remaining lives`, async () => {
@@ -31,7 +39,7 @@ test(`two-player deaths hand control back with independent remaining lives`, asy
       ][stageEntries - 1];
 
       assert.deepEqual(
-        [session.activePlayerOrdinal, session.active.lives, session.alternate.lives],
+        [ordinalOfTurn(session.turn), session.active.lives, session.alternate.lives],
         expected,
       );
 
@@ -169,8 +177,8 @@ for (const bonus of bonusCases) {
 
       if (frames === 5) {
         // Player two's turn: the stage in progress moves into player two's record, which the ordinal names.
-        session.activePlayerOrdinal = bonus.player;
-        Object.assign(session.active, session.players[0]);
+        session.turn = turnOfOrdinal(bonus.player);
+        copyPlayer(session.active, session.players[0]);
         Object.assign(session.active, {
           ...completionOfByte(0),
           lives: bonus.lives,

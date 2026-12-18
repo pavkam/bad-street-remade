@@ -4,6 +4,7 @@ import { packedFromPoints } from '../adapters/bcd-score.mjs';
 import { completionOfByte } from '../adapters/stage-completion.mjs';
 import {
   displayedDigitsOf,
+  ordinalOfTurn,
   scoreOf,
   secondsOf,
   setScore,
@@ -45,7 +46,7 @@ function countCase(spec) {
     },
     summary: ({ session }) => [
       session.active.lives,
-      session.activePlayerOrdinal,
+      ordinalOfTurn(session.turn),
       // At the game over the score cells are not compared while a score is put into the table.
       session.active.lives === 0 ? '-' : scoreBytes(session.active),
       timeDigits(session),
