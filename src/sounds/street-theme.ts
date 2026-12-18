@@ -1,4 +1,4 @@
-import { type Beat, type Composer, Track, type Vibrato } from '../audio/index.js';
+import { type Beat, type Composer, track, type Vibrato } from '../audio/index.js';
 
 const FANFARE: Vibrato = { depth: 30, halfCycleSteps: 4 };
 const FANFARE_SLIDE = 4;
@@ -127,7 +127,7 @@ function* walk(composer: Composer): Iterable<Beat> {
 }
 
 /** The music of the title and the streets. */
-export const streetTheme = new Track(
+export const streetTheme = track(
   [
     function* (composer) {
       for (;;) {

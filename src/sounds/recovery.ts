@@ -1,7 +1,7 @@
-import { Track } from '../audio/index.js';
+import { track } from '../audio/index.js';
 
 /** Someone recovers and appears again. */
-export const recovery = new Track([
+export const recovery = track([
   function* (composer) {
     yield composer.hold(1);
     yield composer.hold(18);

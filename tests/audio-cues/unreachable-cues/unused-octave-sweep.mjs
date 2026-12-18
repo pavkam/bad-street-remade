@@ -1,7 +1,7 @@
-import { Track } from '../../../dist/audio/index.js';
+import { track } from '../../../dist/audio/index.js';
 
 // Selector 13 of the original's table, which nothing requests (README.md).
-export const unusedOctaveSweep = new Track([
+export const unusedOctaveSweep = track([
   function* (composer) {
     composer.slide(21);
     yield composer.G9(2, { tied: true });

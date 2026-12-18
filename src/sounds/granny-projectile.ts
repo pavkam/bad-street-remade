@@ -1,7 +1,7 @@
-import { Track } from '../audio/index.js';
+import { track } from '../audio/index.js';
 
 /** The granny throws her purse. */
-export const grannyProjectile = new Track([
+export const grannyProjectile = track([
   function* (composer) {
     yield composer.G4(2);
     composer.slide(17);

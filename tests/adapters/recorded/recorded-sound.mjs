@@ -1,4 +1,5 @@
-import { Synthesizer } from '../../../dist/audio/synthesizer.js';
+import { NO_OUTPUT } from '../../../dist/audio/index.js';
+import { synthesizer } from '../../../dist/audio/synthesizer.js';
 import { SoundPriority } from '../../../dist/units/sound-priority.js';
 import { grannyProjectile, knockdown, recovery } from '../../../dist/sounds/index.js';
 
@@ -43,16 +44,18 @@ function carryVoices(audio, left = voicesAfter(knockdown)) {
     get: () => channels,
     set(next) {
       for (const [index, channel] of next.entries()) {
-        const { pitch, note, octave, wave } = channels[index];
+        const { pitch, note, octave, wave, sounds } = channels[index];
         const keeps = KEPT_VIBRATO.get(audio.selected)?.includes(index);
         const kept = vibratos[index];
         const modulate = channel.modulate.bind(channel);
 
-        Object.assign(channel, { pitch, note, octave, wave });
+        Object.assign(channel, { pitch, note, octave, wave, sounds });
         channel.modulate = (beat) => {
           const isUnset = beat.slide === undefined && beat.vibrato === undefined;
           const played = keeps && isUnset ? { ...beat, vibrato: kept } : beat;
 
+          // The recording also names the last note, including the one left by the preceding effect.
+          channel.sounds = beat.sounds;
           // The rest of the held strike was a note struck, too low to be heard.
           channel.struck ||= beat.sounds === 'rest';
           // Where a swing begins is the game's own; the original always began halfway up.
@@ -70,7 +73,7 @@ function carryVoices(audio, left = voicesAfter(knockdown)) {
 
 /** What a sound that has been played to its end leaves of its voices, when nothing was left to it. */
 function voicesAfter(sound) {
-  const audio = new Synthesizer({ playTone() {}, playNoise() {}, silence() {} });
+  const audio = synthesizer(NO_OUTPUT);
   const { vibratos, current } = carryVoices(audio, { channels: audio.effects, vibratos: [] });
 
   audio.play(sound, 0, 'what it leaves');
@@ -95,13 +98,14 @@ function muteBlows(audio) {
 
 /** An effect called off before its first step left the theme to start again, after what its pause had regrown to. */
 function regrowPause(audio) {
+  const playMusic = audio.playMusic.bind(audio);
   const stepTrack = audio.stepTrack.bind(audio);
   let played = 0;
 
   audio.playMusic = () => {
     const { started, restartPending } = audio;
 
-    Synthesizer.prototype.playMusic.call(audio);
+    playMusic();
     Object.assign(audio, { started, restartPending });
   };
 

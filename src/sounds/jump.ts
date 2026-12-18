@@ -1,7 +1,7 @@
-import { Track } from '../audio/index.js';
+import { track } from '../audio/index.js';
 
 /** The player leaves the ground. */
-export const jump = new Track([
+export const jump = track([
   function* (composer) {
     composer.slide(5);
     yield composer.D2(1, { tied: true });

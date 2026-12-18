@@ -1,7 +1,7 @@
-import { Track } from '../audio/index.js';
+import { track } from '../audio/index.js';
 
 /** The player goes down. */
-export const knockdown = new Track([
+export const knockdown = track([
   function* (composer) {
     yield composer.hold(1);
     composer.vibrato({ depth: 48, halfCycleSteps: 3 });

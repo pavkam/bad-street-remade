@@ -28,7 +28,7 @@ import { ButtonOrders } from '../streets/player-orders.js';
 import type { PlayerOrders } from '../units/player/index.js';
 import { PurseBonus } from '../units/enemies/granny.js';
 import { NO_OUTPUT, type SoundSystem } from '../audio/index.js';
-import { Synthesizer } from '../audio/synthesizer.js';
+import { synthesizer } from '../audio/synthesizer.js';
 import { INITIAL_POSE } from '../units/player/poses.js';
 import type { Slots } from '../streets/playfield/slots.js';
 import { impact, streetTheme } from '../sounds/index.js';
@@ -137,7 +137,7 @@ export class Game {
 
     this.screenText = new TextScreen(font);
     // The session's own parts: each takes only what it uses, built in dependency order.
-    this.audio = new Synthesizer(environment?.speaker ?? NO_OUTPUT);
+    this.audio = synthesizer(environment?.speaker ?? NO_OUTPUT);
     this.audio.enqueue(streetTheme);
     this.soundTimer = new SoundTimer(this.audio, () => this.host.clock);
     this.keys = new KeyReader(() => this.keyboard, this.audio);

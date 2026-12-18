@@ -2,16 +2,16 @@ import { withRecordedSound } from './adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { BrowserOutput } from '../dist/audio/browser-output.js';
-import { Synthesizer } from '../dist/audio/synthesizer.js';
+import { browserOutput } from '../dist/audio/browser-output.js';
+import { synthesizer } from '../dist/audio/synthesizer.js';
 import { Game } from '../dist/game/game.js';
-import { Track } from '../dist/audio/index.js';
+import { NO_OUTPUT, track } from '../dist/audio/index.js';
 import { impact } from '../dist/sounds/impact.js';
 import { advanceStep, refreshed, soundsOf, startCue } from './adapters/audio-cue.mjs';
 
 /** Play one impact on an output whose audio context hands out `samples` as the noise buffer. */
 function playImpactInto(samples) {
-  const output = new BrowserOutput();
+  const output = browserOutput();
   const source = { connect() {}, start() {}, stop() {} };
 
   output.graph = {
@@ -106,18 +106,18 @@ for (const [index, expected] of expectedTraces.entries()) {
 test('a sound has one voice or two', () => {
   const voice = (composer) => [composer.A4(4)];
 
-  assert.equal(new Track([voice]).voices.length, 1);
-  assert.equal(new Track([voice, voice]).voices.length, 2);
-  assert.throws(() => new Track([]), RangeError);
-  assert.throws(() => new Track([voice, voice, voice]), /one voice or two, and this one has 3/);
+  assert.equal(track([voice]).voices.length, 1);
+  assert.equal(track([voice, voice]).voices.length, 2);
+  assert.throws(() => track([]), RangeError);
+  assert.throws(() => track([voice, voice, voice]), /one voice or two, and this one has 3/);
 });
 
 test('both voices of a sound are heard, taking turns when both have something new', () => {
-  const audio = new Synthesizer({ playTone() {}, playNoise() {}, silence() {} });
+  const audio = synthesizer(NO_OUTPUT);
   const asked = [];
 
   audio.play(
-    new Track([
+    track([
       (composer) => [composer.A4(8, { tied: true })],
       (composer) => [composer.A5(8, { tied: true })],
     ]),
@@ -142,9 +142,9 @@ test('both voices of a sound are heard, taking turns when both have something ne
 test('the synthesizer keeps the measured pitch limits to the bit', () => {
   const hertzPerUnit = 0.061133012491096164;
   const asked = (note) => {
-    const audio = new Synthesizer({ playTone() {}, playNoise() {}, silence() {} });
+    const audio = synthesizer(NO_OUTPUT);
 
-    audio.play(new Track([(composer) => [composer[note](4)]]), 0, 'one note');
+    audio.play(track([(composer) => [composer[note](4)]]), 0, 'one note');
     advanceStep(audio);
     advanceStep(audio);
 

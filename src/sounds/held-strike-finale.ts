@@ -1,7 +1,7 @@
-import { Track } from '../audio/index.js';
+import { track } from '../audio/index.js';
 
 /** The player throws whom they held. */
-export const heldStrikeFinale = new Track([
+export const heldStrikeFinale = track([
   function* (composer) {
     composer.slide(115);
     yield composer.G5(3);

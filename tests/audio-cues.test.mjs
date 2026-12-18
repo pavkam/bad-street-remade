@@ -2,9 +2,8 @@ import { withRecordedSound } from './adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { Synthesizer } from '../dist/audio/synthesizer.js';
 import { Game } from '../dist/game/game.js';
-import { Track } from '../dist/audio/index.js';
+import { track } from '../dist/audio/index.js';
 import { extraLife } from '../dist/sounds/index.js';
 import { priorityRanks } from './adapters/priority-ranks.mjs';
 import {
@@ -75,7 +74,7 @@ test('every isolated tone selects the original voice and yields the recorded ori
   }
 });
 
-test('original half-steps retain pitch, note zero, release and modulation', async (t) => {
+test('original half-steps retain pitch, note zero, release and modulation', async () => {
   const soundFor = await soundsOf('.');
   const names = [
     'hold',
@@ -83,17 +82,6 @@ test('original half-steps retain pitch, note zero, release and modulation', asyn
   ];
   // The rest of the held strike was a C too low to be heard.
   const writtenName = (sounds) => (sounds === 'rest' ? 'C' : (sounds.pitch ?? 'hold'));
-  // A channel keeps no note name; the recording does, so the name is taken from the beat it begins. It is kept
-  // by the channel's wave, which the recorded sound hands on from one effect to the next, as it does the note.
-  const notes = new WeakMap();
-  const Channel = Object.getPrototypeOf(new Game().audio.music[0]);
-  const { begin } = Channel;
-
-  t.mock.method(Channel, 'begin', function (beat) {
-    notes.set(this.wave, writtenName(beat.sounds));
-    begin.call(this, beat);
-  });
-
   let previous;
   let audio;
 
@@ -122,7 +110,7 @@ test('original half-steps retain pitch, note zero, release and modulation', asyn
 
     assert.deepEqual(
       [
-        notes.get(channel.wave) ?? 'hold',
+        writtenName(channel.sounds ?? 'hold'),
         channel.note,
         channel.pitch,
         channel.struck,
@@ -162,9 +150,9 @@ test('the sounds retain the phrases, lengths, instruments, requests and order of
   assert.deepEqual(ranked(await requestsAndPriorities()), ranked(RECORDED_CATALOG.cues));
 });
 
-test('a mistuned or mistimed note and a coalesced repeated frequency fail the independent interval', async (t) => {
+test('a mistuned or mistimed note and a coalesced repeated frequency fail the independent interval', async () => {
   const changedLife = (change) =>
-    new Track(extraLife.voices.map((voice) => (composer) => Array.from(voice(composer), change)));
+    track(extraLife.voices.map((voice) => (composer) => Array.from(voice(composer), change)));
   const mistuned = changedLife(({ sounds, ...beat }) => ({
     ...beat,
     sounds: { ...sounds, octave: sounds.octave + 1 },
@@ -180,28 +168,21 @@ test('a mistuned or mistimed note and a coalesced repeated frequency fail the in
     /cue 4 tick /,
   );
 
-  const { refresh } = Synthesizer.prototype;
-  const previous = new WeakMap();
+  const coalesced = await cueRecorder('.', {}, (game) => {
+    const { output } = withRecordedSound(game).audio;
+    const playTone = output.playTone.bind(output);
+    let previous;
 
-  t.mock.method(Synthesizer.prototype, 'refresh', function () {
-    const { output } = this;
+    output.playTone = (frequency) => {
+      if (previous !== frequency) {
+        playTone(frequency);
+      }
 
-    this.output = {
-      ...output,
-      playTone: (frequency) => {
-        if (previous.get(this) !== frequency) {
-          output.playTone(frequency);
-        }
-
-        previous.set(this, frequency);
-      },
+      previous = frequency;
     };
-    refresh.call(this);
-    this.output = output;
   });
-  const coalesced = await capture('.');
 
-  assert.throws(() => compare(4, coalesced[4]), /cue 4 tick 2/);
+  assert.throws(() => compare(4, coalesced(4, 80)), /cue 4 tick 2/);
   assert.equal(4288 * hertzPerUnit, 262.1383575618203);
 });
 

@@ -1,7 +1,7 @@
-import { Track } from '../audio/index.js';
+import { track } from '../audio/index.js';
 
 /** The player strikes forward. */
-export const forwardStrike = new Track([
+export const forwardStrike = track([
   function* (composer) {
     composer.vibrato({ depth: 9, halfCycleSteps: 4 });
     yield composer.C2(48, { tied: true });

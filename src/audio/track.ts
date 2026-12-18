@@ -19,21 +19,19 @@ const MOST_VOICES = 2;
  * turns when both have something new, the second one first.
  * Nothing is left of the sound before it, so an effect always sounds the same.
  */
-export class Track {
+export interface Track {
+  readonly voices: readonly [Voice] | readonly [Voice, Voice];
   readonly entersAfterSteps: number;
   readonly pauseSteps: number;
+}
 
-  constructor(
-    readonly voices: readonly [Voice] | readonly [Voice, Voice],
-    { entersAfterSteps = 0, pauseSteps = 0 }: MusicOptions = {},
-  ) {
-    if (voices.length < 1 || voices.length > MOST_VOICES) {
-      throw new RangeError(
-        `A sound has one voice or two, and this one has ${String(voices.length)}`,
-      );
-    }
-
-    this.entersAfterSteps = entersAfterSteps;
-    this.pauseSteps = pauseSteps;
+export function track(
+  voices: Track['voices'],
+  { entersAfterSteps = 0, pauseSteps = 0 }: MusicOptions = {},
+): Track {
+  if (voices.length < 1 || voices.length > MOST_VOICES) {
+    throw new RangeError(`A sound has one voice or two, and this one has ${String(voices.length)}`);
   }
+
+  return { voices, entersAfterSteps, pauseSteps };
 }

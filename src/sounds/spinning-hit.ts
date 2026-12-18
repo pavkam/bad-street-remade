@@ -1,7 +1,7 @@
-import { Track } from '../audio/index.js';
+import { track } from '../audio/index.js';
 
 /** A blow spins the player round. */
-export const spinningHit = new Track([
+export const spinningHit = track([
   function* (composer) {
     composer.slide(3);
     composer.vibrato({ depth: 160, halfCycleSteps: 2, begins: 'falling' });

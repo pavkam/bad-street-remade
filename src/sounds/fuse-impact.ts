@@ -1,7 +1,7 @@
-import { Track } from '../audio/index.js';
+import { track } from '../audio/index.js';
 
 /** The bomb goes off, or the motorcycle crashes. */
-export const fuseImpact = new Track([
+export const fuseImpact = track([
   function* (composer) {
     yield composer.G4(48, { tied: true });
     yield composer.G4(48);
