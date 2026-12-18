@@ -1,8 +1,16 @@
-/*
- * The game's pictures: what a game draws from, and what the build makes of the picture files. The shipped
- * ones are in bundled-artwork.ts.
- */
+import built from 'badstr:artwork';
 import type { Picture, Size } from '../rendering/index.js';
+import { pictureOf } from './pictures.js';
+
+/** The colours the game paints itself, as 0xRRGGBB. Pictures bring their own. */
+export const SCREEN_COLOURS = {
+  /** Blue, behind the status panel, the text and every screen without a street. */
+  ground: 0x0000aa,
+  /** Yellow, the words on the panel and the screens. */
+  text: 0xffff55,
+  /** White, the panel's figures and the menu's title. */
+  highlight: 0xffffff,
+} as const;
 
 /** Shared character, interface and sprite pictures in their visible pixel order. */
 export interface GameArtwork {
@@ -46,3 +54,21 @@ export interface BuiltArtwork extends BuiltPictures {
   readonly splash: PictureEntry;
   readonly title: PictureEntry;
 }
+
+/** The game's own pictures, as the build decoded them. */
+function artworkOf(module: BuiltArtwork): GameArtwork {
+  return {
+    glyphs: module.glyphs.map((entry) => pictureOf(module, entry)),
+    splash: pictureOf(module, module.splash),
+    title: pictureOf(module, module.title),
+    sprites: new Map(
+      Object.entries(module.sprites).map(([name, entry]) => [name, pictureOf(module, entry)]),
+    ),
+    hud: new Map(
+      Object.entries(module.hud).map(([name, entry]) => [name, pictureOf(module, entry)]),
+    ),
+  };
+}
+
+/** The pictures the build bundles into the page. */
+export const BUNDLED_ARTWORK: GameArtwork = artworkOf(built);

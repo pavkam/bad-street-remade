@@ -1,4 +1,4 @@
-import { SCREEN_COLOURS } from '../artwork/colours.js';
+import { SCREEN_COLOURS } from '../artwork/index.js';
 import { PANEL } from '../hud/layout.js';
 import type { Area, Layer, Picture, Surface } from '../rendering/index.js';
 import { type Camera, STREET_COLUMN_UNITS, STREET_HEIGHT } from './camera.js';

@@ -1,4 +1,4 @@
-import { SCREEN_COLOURS } from '../artwork/colours.js';
+import { SCREEN_COLOURS } from '../artwork/index.js';
 import type { Font, Picture, Surface } from '../rendering/index.js';
 import { LINE_HEIGHT } from './layout.js';
 import type { HudPictureName } from './pictures.js';

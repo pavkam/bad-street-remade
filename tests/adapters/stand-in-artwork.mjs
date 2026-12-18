@@ -1,7 +1,7 @@
 import { layoutPictures, withDuskNames } from './street-layouts.mjs';
 import { colourOf, HOLE } from '../../dist/rendering/colour.js';
 import { PALETTE } from './palette-numbers.mjs';
-import { BUNDLED_ARTWORK } from '../../dist/artwork/bundled-artwork.js';
+import { BUNDLED_ARTWORK } from '../../dist/artwork/index.js';
 
 // Artwork for the tests of the drawing: every shipped picture's name and size, with pixels made up here.
 // A repaint of the game's pictures therefore leaves those tests alone. Neighbouring pixels differ, so a
