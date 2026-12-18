@@ -27,7 +27,13 @@ const sheet = poseSheet(
       picture: null,
     },
   },
-  { recoveryHidden: 'Hidden', recoveryRide: 'RideForward', recoveryCrouched: 'RideCrouched' },
+  // The shared timeout action lands in the rider's upright pose.
+  {
+    stance: 'RideForward',
+    recoveryHidden: 'Hidden',
+    recoveryRide: 'RideForward',
+    recoveryCrouched: 'RideCrouched',
+  },
   { common: { anchor: 96 } },
 );
 const { poses } = sheet;
