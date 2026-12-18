@@ -1,4 +1,4 @@
-import { SCREEN_COLOURS } from '../rendering/colour.js';
+import { SCREEN_COLORS } from '../rendering/color.js';
 import type { Area, Font, Layer, Surface } from '../rendering/index.js';
 
 /** A line of text on the screen: where it stands, in percents of the screen, and what it says. */
@@ -8,8 +8,8 @@ export interface ScreenLine {
   readonly top: number;
   readonly text: string;
   readonly align?: 'centre' | 'right';
-  /** The colour it is drawn in, where it is not the text's usual one. */
-  readonly colour?: number;
+  /** The color it is drawn in, where it is not the text's usual one. */
+  readonly color?: number;
 }
 
 /** A line of text is this tall, in percents of the screen. */
@@ -46,13 +46,13 @@ export class TextScreen implements Layer {
   }
 
   draw(surface: Surface): void {
-    for (const { text, colour = SCREEN_COLOURS.text, ...place } of this.lines) {
+    for (const { text, color = SCREEN_COLORS.text, ...place } of this.lines) {
       surface.text(text, {
         ...place,
         font: this.font,
         height: TEXT_HEIGHT,
-        colour,
-        background: SCREEN_COLOURS.ground,
+        color,
+        background: SCREEN_COLORS.ground,
       });
     }
   }

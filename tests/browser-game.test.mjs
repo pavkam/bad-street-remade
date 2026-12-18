@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import embedded from '../dist/page/compiled-artwork.js';
 import { BrowserGame } from '../dist/page/browser-game.js';
 import { impact } from '../dist/sounds/impact.js';
-import { colourOf } from '../dist/rendering/colour.js';
+import { colorOf } from '../dist/rendering/color.js';
 
 /** Native browser services are mocked at the boundary; the real game components are assembled. */
 function harness(t) {
@@ -158,8 +158,8 @@ test('one browser owner loads artwork, reuses pixels and shows the picture and t
   await h.browser.initialize();
   assert.equal(h.requests.length, 0);
   assert.equal(h.elements.start.disabled, false);
-  const black = colourOf(0x000000);
-  const white = colourOf(0xffffff);
+  const black = colorOf(0x000000);
+  const white = colorOf(0xffffff);
   const picture = { width: 320, height: 200, pixels: new Uint32Array(320 * 200).fill(black) };
 
   picture.pixels.set([black, white]);
@@ -178,7 +178,7 @@ test('one browser owner loads artwork, reuses pixels and shows the picture and t
 
 test('the canvas follows both dimensions and the source when pictures have the same pixel count', (t) => {
   const { browser, elements, frames } = harness(t);
-  const pixels = new Uint32Array(6).fill(colourOf(0xff0000));
+  const pixels = new Uint32Array(6).fill(colorOf(0xff0000));
 
   browser.present({ width: 3, height: 2, pixels });
   browser.present({ width: 2, height: 3, pixels });
@@ -193,7 +193,7 @@ test('the canvas follows both dimensions and the source when pictures have the s
   );
   assert.equal(frames[1].data.buffer, pixels.buffer);
 
-  const other = new Uint32Array(6).fill(colourOf(0x00ff00));
+  const other = new Uint32Array(6).fill(colorOf(0x00ff00));
 
   browser.present({ width: 2, height: 3, pixels: other });
   assert.equal(frames[2].data.buffer, other.buffer);

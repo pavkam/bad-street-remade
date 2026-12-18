@@ -1,4 +1,4 @@
-import { colourOf, SCREEN_COLOURS } from './colour.js';
+import { colorOf, SCREEN_COLORS } from './color.js';
 import { validatePicture, validateSize } from './index.js';
 import type {
   Area,
@@ -19,7 +19,7 @@ const ALIGNMENT = { left: 0, centre: 0.5, right: 1 } as const;
 export function compositor(size: Size, layers: readonly Layer[]): Compositor {
   validateSize(size);
   const { width, height } = size;
-  const picture = { width, height, pixels: new Uint32Array(width * height).fill(colourOf(BLACK)) };
+  const picture = { width, height, pixels: new Uint32Array(width * height).fill(colorOf(BLACK)) };
 
   return {
     picture,
@@ -95,10 +95,10 @@ function layerSurface(target: Picture, frame: Area, view: Area): Surface {
     return (pixels * view.width) / frame.width;
   }
 
-  function fill(colour: number, area: Area = view): void {
+  function fill(color: number, area: Area = view): void {
     const columns = across(area.left, area.width);
     const lines = down(area.top, area.height);
-    const pixel = colourOf(colour);
+    const pixel = colorOf(color);
 
     for (let line = lines.from; line < lines.to && columns.from < columns.to; line++) {
       const start = line * target.width;
@@ -107,7 +107,7 @@ function layerSurface(target: Picture, frame: Area, view: Area): Surface {
     }
   }
 
-  /** Pictures carry their own colours. A text mask uses the requested ink for every opaque pixel. */
+  /** Pictures carry their own colors. A text mask uses the requested ink for every opaque pixel. */
   function draw(
     source: Picture,
     columns: Span,
@@ -126,10 +126,10 @@ function layerSurface(target: Picture, frame: Area, view: Area): Surface {
 
       for (let at = columns.from; at < columns.to; at++) {
         const along = mirrored ? columns.end - 1 - at : at - columns.start;
-        const colour = pixels[row + Math.floor((along * width) / drawnWidth)];
+        const color = pixels[row + Math.floor((along * width) / drawnWidth)];
 
-        if (colour !== undefined && colour !== SCREEN_COLOURS.Transparent) {
-          target.pixels[start + at] = ink ?? colour;
+        if (color !== undefined && color !== SCREEN_COLORS.Transparent) {
+          target.pixels[start + at] = ink ?? color;
         }
       }
     }
@@ -148,7 +148,7 @@ function layerSurface(target: Picture, frame: Area, view: Area): Surface {
         return;
       }
 
-      const { font, x, top, height, align = 'left', colour, background } = style;
+      const { font, x, top, height, align = 'left', color, background } = style;
       const line = font(text);
       const width = style.width ?? widthOf(line, height);
       const left = x - width * ALIGNMENT[align];
@@ -157,7 +157,7 @@ function layerSurface(target: Picture, frame: Area, view: Area): Surface {
         fill(background, { left, top, width, height });
       }
 
-      draw(line, across(left, width), down(top, height), false, colourOf(colour));
+      draw(line, across(left, width), down(top, height), false, colorOf(color));
     },
   };
 }

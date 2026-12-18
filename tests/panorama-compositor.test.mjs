@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { colourOf } from '../dist/rendering/colour.js';
+import { colorOf } from '../dist/rendering/color.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { entryState } from './replays/scenarios.mjs';
 
-// Colours no shipped picture uses: the street's first pixel column, and the rest of it.
-const EDGE = colourOf(0x1234c9);
-const STREET = colourOf(0x1234c8);
+// Colors no shipped picture uses: the street's first pixel column, and the rest of it.
+const EDGE = colorOf(0x1234c9);
+const STREET = colorOf(0x1234c8);
 const COLUMN = 8;
 const PREFILL_FRAMES = 40;
 const PLAYFIELD_TOP = 32;
@@ -41,14 +41,14 @@ for (const level of [1, 6]) {
           const edge = picture.width - frames * COLUMN;
           let covered = 0;
 
-          for (const [index, colour] of picture.pixels.entries()) {
+          for (const [index, color] of picture.pixels.entries()) {
             const x = index % picture.width;
             const onStreet = index >= PLAYFIELD_TOP * picture.width && x >= edge;
 
-            if (onStreet && colour !== (x === edge ? EDGE : STREET)) {
+            if (onStreet && color !== (x === edge ? EDGE : STREET)) {
               covered++;
             } else if (!onStreet) {
-              assert.ok(colour !== STREET && colour !== EDGE, `frame ${frames}: street at ${x}`);
+              assert.ok(color !== STREET && color !== EDGE, `frame ${frames}: street at ${x}`);
             }
           }
 

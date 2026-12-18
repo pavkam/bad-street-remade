@@ -3,18 +3,18 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdirSync } from 'node:fs';
 import { fileBitmap } from './adapters/artwork.mjs';
-import { colourAt } from './adapters/engine-views.mjs';
+import { colorAt } from './adapters/engine-views.mjs';
 import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
 
-/** Every colour of a street picture, left to right and top to bottom, however it is stored. */
+/** Every color of a street picture, left to right and top to bottom, however it is stored. */
 function composedPixels(picture) {
   const pixels = new Uint32Array(picture.width * picture.height);
 
   for (let y = 0; y < picture.height; y++) {
     for (let x = 0; x < picture.width; x++) {
-      pixels[y * picture.width + x] = colourAt(picture, x, y);
+      pixels[y * picture.width + x] = colorAt(picture, x, y);
     }
   }
 

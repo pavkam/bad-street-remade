@@ -1,6 +1,6 @@
 import type { Game } from '../game/index.js';
 import type { Session } from '../session/index.js';
-import { SCREEN_COLOURS } from '../rendering/colour.js';
+import { SCREEN_COLORS } from '../rendering/color.js';
 import { type ScreenLine, TEXT_HEIGHT } from './text-screen.js';
 
 /** After this many frames without a key the demo starts. */
@@ -68,7 +68,7 @@ interface MenuChoices {
 export function menu({ street, players }: MenuChoices): ScreenLine[] {
   return [
     // Exception: the title is white where the rest is yellow.
-    { x: 25, top: 20, text: 'BAD STREET BRAWLER', colour: SCREEN_COLOURS.highlight },
+    { x: 25, top: 20, text: 'BAD STREET BRAWLER', color: SCREEN_COLORS.highlight },
     ...menuOption('stage', `STAGE ${String(street)}`),
     ...menuOption('players', `${String(players)} PLAYER${players === 1 ? '' : 'S'}`),
     ...menuOption('start', 'START'),

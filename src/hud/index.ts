@@ -4,7 +4,7 @@ import livesEnd from '../../assets/graphics/hud/lives-end.png';
 import staminaFilled from '../../assets/graphics/hud/stamina-filled.png';
 import staminaDepleted from '../../assets/graphics/hud/stamina-depleted.png';
 import staminaEnd from '../../assets/graphics/hud/stamina-end.png';
-import { SCREEN_COLOURS } from '../rendering/colour.js';
+import { SCREEN_COLORS } from '../rendering/color.js';
 import type { Font, Layer, NamedPicture, Picture, Surface } from '../rendering/index.js';
 import { ok, validateInteger, validateObject } from '../utils.js';
 
@@ -243,7 +243,7 @@ export function hud(look: Look): Hud {
 
 /** Draw the background, then the two panels and the shared middle column. */
 function draw(surface: Surface, { font, pictures }: Look, display: Hud, clockDark: boolean): void {
-  const { text, highlight } = SCREEN_COLOURS;
+  const { text, highlight } = SCREEN_COLORS;
   // Three rows and a spacer. Widths are percentages of the screen, one character per segment.
   const rows = 4;
   const height = HUD_HEIGHT / rows;
@@ -255,8 +255,8 @@ function draw(surface: Surface, { font, pictures }: Look, display: Hud, clockDar
   const scoreLine = height;
   const livesLine = 2 * height;
 
-  function label(value: string, x: number, top: number, colour: number): void {
-    surface.text(value, { x, top, font, width: value.length * column, height, colour });
+  function label(value: string, x: number, top: number, color: number): void {
+    surface.text(value, { x, top, font, width: value.length * column, height, color });
   }
 
   function caption(value: string, top: number): void {
@@ -267,7 +267,7 @@ function draw(surface: Surface, { font, pictures }: Look, display: Hud, clockDar
       font,
       width: value.length * column,
       height,
-      colour: text,
+      color: text,
     });
   }
 

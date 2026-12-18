@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
-import { colourOf, SCREEN_COLOURS } from '../dist/rendering/colour.js';
+import { colorOf, SCREEN_COLORS } from '../dist/rendering/color.js';
 import { compositor } from '../dist/rendering/compositor.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
-// A few colours by a digit, so that a picture reads as rows of digits; 0 is a hole, . the black it starts as.
+// A few colors by a digit, so that a picture reads as rows of digits; 0 is a hole, . the black it starts as.
 const RGB = { 1: 0xaa0000, 2: 0x00aa00, 3: 0x0000aa, 7: 0xffff55 };
-const pixelOf = (digit) => (digit === '0' ? SCREEN_COLOURS.Transparent : colourOf(RGB[digit]));
+const pixelOf = (digit) => (digit === '0' ? SCREEN_COLORS.Transparent : colorOf(RGB[digit]));
 const picture = (...rows) => ({
   width: rows[0].length,
   height: rows.length,
@@ -85,7 +85,7 @@ const written = (text, style) =>
   composed(
     [6, 2],
     inPixels(6, 2, (surface) =>
-      surface.text(text, { font, x: 0, top: 0, height: 2, colour: RGB[7], ...style }),
+      surface.text(text, { font, x: 0, top: 0, height: 2, color: RGB[7], ...style }),
     ),
   );
 
@@ -100,7 +100,7 @@ test('text begins at its place, is centred on it or ends at it, over its backgro
 test('past its end a street shows the scenery 230 columns earlier', () => {
   const COLUMN = 8;
   const columns = 240;
-  const colourAt = (column) => colourOf(0x000100 + column);
+  const colorAt = (column) => colorOf(0x000100 + column);
   const game = createGame(STAND_IN_DISPLAY);
   const { camera, scenery, screen } = game;
 
@@ -111,7 +111,7 @@ test('past its end a street shows the scenery 230 columns earlier', () => {
       width: columns * COLUMN,
       height: 168,
       pixels: Uint32Array.from({ length: columns * COLUMN * 168 }, (_, at) =>
-        colourAt(Math.floor((at % (columns * COLUMN)) / COLUMN)),
+        colorAt(Math.floor((at % (columns * COLUMN)) / COLUMN)),
       ),
     },
   };
@@ -121,9 +121,9 @@ test('past its end a street shows the scenery 230 columns earlier', () => {
   const line = pixels.subarray(100 * width, 101 * width);
 
   // The camera's column is the one past the right edge: the last column on the screen is column 240.
-  assert.equal(line[width - COLUMN - 1], colourAt(columns - 1));
-  assert.equal(line[width - COLUMN], colourAt(10));
-  assert.equal(line[width - 1], colourAt(10));
+  assert.equal(line[width - COLUMN - 1], colorAt(columns - 1));
+  assert.equal(line[width - COLUMN], colorAt(10));
+  assert.equal(line[width - 1], colorAt(10));
 });
 
 test('the game is the same picture at twice the pixels: nothing that is drawn knows how many there are', async () => {

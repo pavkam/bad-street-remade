@@ -1,13 +1,13 @@
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
 
 // One picture format for the whole game: an 8-bit indexed PNG. A pixel is its palette index, the file
-// holds the colour of every index, and one index is transparent (a tRNS entry of alpha 0).
+// holds the color of every index, and one index is transparent (a tRNS entry of alpha 0).
 // Only what the game's pictures use is read: no interlacing, 8 bits per index, one image.
 
 const SIGNATURE = Uint8Array.of(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
-const COLOUR_TYPE_INDEXED = 3;
+const COLOR_TYPE_INDEXED = 3;
 const BIT_DEPTH = 8;
-const COLOURS = 256;
+const COLORS = 256;
 const IHDR_BYTES = 13;
 const CHUNK_OVERHEAD = 12;
 
@@ -32,7 +32,7 @@ function chunk(type, data) {
 }
 
 /**
- * The PNG of a picture: `pixels` are palette indices, `palette` the 0xRRGGBB colour of each index
+ * The PNG of a picture: `pixels` are palette indices, `palette` the 0xRRGGBB color of each index
  * (at most 256), `transparent` the one index that draws nothing, if any.
  */
 export function encodeIndexedPng({ width, height, pixels, palette, transparent }) {
@@ -42,7 +42,7 @@ export function encodeIndexedPng({ width, height, pixels, palette, transparent }
   view.setUint32(0, width);
   view.setUint32(4, height);
   header[8] = BIT_DEPTH;
-  header[9] = COLOUR_TYPE_INDEXED;
+  header[9] = COLOR_TYPE_INDEXED;
 
   const rows = new Uint8Array(height * (width + 1));
 
@@ -116,7 +116,7 @@ function unfilter(data, width, height, file) {
 }
 
 /**
- * Reads an 8-bit indexed PNG: `{ width, height, pixels, palette, transparent }`, with the colour of
+ * Reads an 8-bit indexed PNG: `{ width, height, pixels, palette, transparent }`, with the color of
  * each index as 0xRRGGBB and the index a tRNS entry of alpha 0 makes transparent (undefined if none).
  */
 export function decodeIndexedPng(bytes, file) {
@@ -143,7 +143,7 @@ export function decodeIndexedPng(bytes, file) {
 
       if (
         body[8] !== BIT_DEPTH ||
-        body[9] !== COLOUR_TYPE_INDEXED ||
+        body[9] !== COLOR_TYPE_INDEXED ||
         body[12] !== 0 ||
         width === 0 ||
         height === 0
@@ -151,7 +151,7 @@ export function decodeIndexedPng(bytes, file) {
         throw new PictureError(file, 'A picture is an 8-bit indexed PNG without interlacing');
       }
     } else if (type === 'PLTE') {
-      palette = Array.from({ length: Math.min(length / 3, COLOURS) }, (_, index) => {
+      palette = Array.from({ length: Math.min(length / 3, COLORS) }, (_, index) => {
         return (body[index * 3] << 16) | (body[index * 3 + 1] << 8) | body[index * 3 + 2];
       });
     } else if (type === 'tRNS') {
@@ -187,7 +187,7 @@ export function decodeIndexedPng(bytes, file) {
   if (largest >= palette.length) {
     throw new PictureError(
       file,
-      `A pixel is index ${String(largest)}, the palette has ${String(palette.length)} colours`,
+      `A pixel is index ${String(largest)}, the palette has ${String(palette.length)} colors`,
     );
   }
 

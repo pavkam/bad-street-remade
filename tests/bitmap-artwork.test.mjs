@@ -24,7 +24,7 @@ test('every pose that draws something has a picture of its own file', () => {
 
     assert.equal(pixels.length, width * height, file);
     assert.ok(
-      pixels.some((colour) => colour !== 255),
+      pixels.some((color) => color !== 255),
       `${file} shows something`,
     );
   }

@@ -74,7 +74,7 @@ flowchart TD
   panels --> frame["render the frame (game/game.ts renderFrame)"]
   frame --> compose["update the street, then draw the layers (streets/stage-director.ts, rendering/compositor.ts)"]
   compose --> wait["game waits for the frame deadline and services sound"]
-  wait --> present["presenter: the picture's colours onto the Canvas (rendering/browser-presenter.ts)"]
+  wait --> present["presenter: the picture's colors onto the Canvas (rendering/browser-presenter.ts)"]
   present --> units["next frame: advance animations, choose actions (streets/playfield, units/action-cycle.ts)"]
   units --> clock
 ```
@@ -99,7 +99,7 @@ const sky: Layer = {
   draw(surface) {
     surface.fill(0x0000aa);
     surface.picture(cloud, { left: 100, top: 20, height: 30 });
-    surface.text('HELLO', { font, x: 200, top: 100, height: 8, align: 'centre', colour: 0xffffff });
+    surface.text('HELLO', { font, x: 200, top: 100, height: 8, align: 'centre', color: 0xffffff });
   },
 };
 
@@ -136,7 +136,7 @@ The picture, with every landmark numbered, is the header of that file.
 | Core game numbers (lives, health, the jump's momentum, the game's speed) | [`parameters.ts`](../src/parameters.ts) (the rest stand as named constants beside their code), pinned by `tests/parameters.test.mjs`                                                                                                                                                                         | A field of that object; byte wraps and layout geometry stay beside their code                                                                                                          |
 | The demo player's moves                                                  | [`session/demo-player.ts`](../src/session/demo-player.ts)                                                                                                                                                                                                                                                    | A weighted gesture: the buttons to hold and how many polls to read them before choosing again                                                                                          |
 | Screen text, font, HUD layout                                            | [`canvas-font.ts`](../src/rendering/canvas-font.ts) (whole lines in Press Start 2P), [`text-screen.ts`](../src/lobby/text-screen.ts) (a screen's lines, placed in percents), [`src/hud`](../src/hud) (the `hud()` layer holds the current displayed values and draws both stamina bars with `drawStamina()`) | Text rows, character spacing and glyph size                                                                                                                                            |
-| Colours                                                                  | Pictures carry their own palettes. [`rendering/colour.ts`](../src/rendering/colour.ts) defines `SCREEN_COLOURS` and the transparent pixel.                                                                                                                                                                   | Add a named colour to `SCREEN_COLOURS`                                                                                                                                                 |
+| Colors                                                                   | Pictures carry their own palettes. [`rendering/color.ts`](../src/rendering/color.ts) defines `SCREEN_COLORS` and the transparent pixel.                                                                                                                                                                      | Add a named color to `SCREEN_COLORS`                                                                                                                                                   |
 | Title and splash pictures                                                | [`assets/graphics`](../assets/graphics)                                                                                                                                                                                                                                                                      | [`shipped-artwork.mjs`](../tools/build/shipped-artwork.mjs) decodes the PNGs. [`BrowserGame`](../src/page/browser-game.ts) supplies the pictures to the game as `GameOptions.artwork`. |
 
 ## Rules that hold everywhere
