@@ -69,7 +69,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 6 | death-6-cp1, karate-followup |
 | 7 | death-7 |
 | 8 | death-8-cp1-entry, death-8, death-8-deep |
-| 9 | death-9-cp1-entry, death-9, death-9-deep |
+| 9 | clear-9, death-9-cp1-entry, death-9, death-9-deep |
 | 10 | death-10, death-10-cp2 |
 
 ## Ending: the street is cleared and its successor opens
@@ -118,23 +118,23 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | opening-10 | 10 | opening, cp 0 | 150 | yes |
 | checkpoint-death | 4 | checkpoint, cp 2 | 500 | yes |
 | bomb | 7 | checkpoint, cp 1 | 120 | yes |
-| victory | 2 | menu, cp 0 | 1090 | yes |
+| victory | 2 | menu, cp 0 | 1165 | yes |
 | ending-1 | 1 | menu, cp 0 | 914 | yes |
-| ending-3 | 3 | menu, cp 0 | 1047 | yes |
-| ending-4 | 4 | checkpoint, cp 2 | 371 | yes |
+| ending-3 | 3 | menu, cp 0 | 953 | yes |
+| ending-4 | 4 | checkpoint, cp 2 | 490 | yes |
 | ending-5 | 5 | checkpoint, cp 2 | 1220 | yes |
 | ending-6 | 6 | checkpoint, cp 1 | 283 | yes |
-| ending-7 | 7 | checkpoint, cp 1 | 627 | yes |
-| ending-8 | 8 | checkpoint, cp 2 | 252 | yes |
+| ending-7 | 7 | checkpoint, cp 1 | 756 | yes |
+| ending-8 | 8 | checkpoint, cp 2 | 237 | yes |
 | ending-9 | 9 | checkpoint, cp 2 | 372 | yes |
 | ending-10 | 10 | checkpoint, cp 2 | 761 | yes |
-| clear-4 | 4 | opening, cp 0 | 1294 | yes |
+| clear-4 | 4 | opening, cp 0 | 1212 | yes |
 | clear-5 | 5 | opening, cp 0 | 1718 | yes |
 | clear-7 | 7 | opening, cp 0 | 1162 | yes |
-| clear-6 | 6 | opening, cp 0 | 1037 | yes |
-| clear-10 | 10 | opening, cp 0 | 1173 | yes |
-| clear-8 | 8 | opening, cp 0 | 1715 | yes |
-| clear-9 | 9 | opening, cp 0 | 4232 | yes |
+| clear-6 | 6 | opening, cp 0 | 1914 | yes |
+| clear-10 | 10 | opening, cp 0 | 1104 | yes |
+| clear-8 | 8 | opening, cp 0 | 1125 | yes |
+| clear-9 | 9 | opening, cp 0 | 3315 | yes |
 | death-8-cp1-entry | 8 | checkpoint, cp 1 | 700 | yes |
 | death-9-cp1-entry | 9 | checkpoint, cp 1 | 700 | yes |
 | death-10 | 10 | opening, cp 0 | 166 | yes |
@@ -147,8 +147,8 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | death-9 | 9 | opening, cp 0 | 297 | yes |
 | death-4-cp1 | 4 | opening, cp 0 | 637 | yes |
 | death-5-cp1 | 5 | opening, cp 0 | 675 | yes |
-| death-6-cp1 | 6 | opening, cp 0 | 424 | yes |
-| death-10-cp2 | 10 | opening, cp 0 | 897 | yes |
-| death-8-deep | 8 | opening, cp 0 | 1172 | yes |
-| death-9-deep | 9 | opening, cp 0 | 2366 | yes |
+| death-6-cp1 | 6 | opening, cp 0 | 804 | yes |
+| death-10-cp2 | 10 | opening, cp 0 | 711 | yes |
+| death-8-deep | 8 | opening, cp 0 | 974 | yes |
+| death-9-deep | 9 | opening, cp 0 | 1943 | yes |
 | karate-followup | 6 | checkpoint, cp 1 | 879 | yes |
