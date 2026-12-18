@@ -27,6 +27,7 @@ What `npm run build` and the page bundles read and produce.
 ## The baseline (baseline/)
 
 - `baseline/write-baseline.mjs` (`node tools/baseline/write-baseline.mjs --replace`): writes `tests/replays/baseline.json`, the game's own state, clock, speaker and sound for every tape. Only for an approved change of play, in a commit of its own.
+- `baseline/find-route.mjs`: after an approved change of play, finds a tape's keys again. `node tools/baseline/find-route.mjs --check` plays every tape and says which still do what the suite checks; `node tools/baseline/find-route.mjs <tape> --from <frame> --out <file>` searches keys that clear the street from that frame on (a beam over the held buttons, every candidate played from frame 0 without pictures), `--death` keys that lose a life, `--route <file> --apply` proves a found route and writes it into `tests/replays/ending-routes.mjs`, and `--draws --write` records the random requests of every tape whose requests moved in `tests/replays/random.json`, by a fixed rule (the recorded value below the bound now asked). Its header lists the options.
 
 ## Proofs
 

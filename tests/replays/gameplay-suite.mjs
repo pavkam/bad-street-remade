@@ -13,7 +13,8 @@ import { soundWatcher } from './sound-frames.mjs';
 const { tapes } = JSON.parse(readFileSync(new URL('./baseline.json', import.meta.url)));
 const random = JSON.parse(readFileSync(new URL('./random.json', import.meta.url)));
 
-function checkEnding(scenario, frame, { session, units, stage, camera }, where) {
+/** What an ending tape must show at a frame: the street, the scripted transition, the countdown and the arrival. */
+export function checkEnding(scenario, frame, { session, units, stage, camera }, where) {
   const player = session.active;
   const { arrival, successor, display } = scenario.ending;
   // The successor opens one gameplay frame after the last countdown tick.
@@ -56,7 +57,8 @@ function checkEnding(scenario, frame, { session, units, stage, camera }, where) 
   }
 }
 
-function checkFrame(scenario, frame, components, where) {
+/** What a tape must show at a frame: its ending, its entry and its landmarks. */
+export function checkFrame(scenario, frame, components, where) {
   const { session, units, camera } = components;
 
   if (scenario.ending) {
