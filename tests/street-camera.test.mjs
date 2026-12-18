@@ -5,7 +5,7 @@ import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { replay } from './replays/controller.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
@@ -135,7 +135,7 @@ for (const level of [1, 6]) {
 }
 
 test('camera speed requests retain both hysteresis bands and apply whole-column pulses', () => {
-  const game = new Game();
+  const game = createGame();
   const player = game.slots.player;
   const observed = [];
 
@@ -166,7 +166,7 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
 });
 
 test('partial camera steps preserve columns and actor positions through a pause at the last pixel', () => {
-  const game = new Game();
+  const game = createGame();
   const world = game.stage;
 
   game.camera.phaseUnits = 7;

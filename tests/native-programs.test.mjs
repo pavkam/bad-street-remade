@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { UnitKind } from '../dist/units/kinds.js';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { standingOf, UnitSize } from '../dist/units/unit-size.js';
 
 test('a full actor pool has no spawn capacity', () => {
-  const game = new Game();
+  const game = createGame();
 
   for (const actor of game.slots.items) {
     actor.role = UnitKind.Player;
@@ -16,7 +16,7 @@ test('a full actor pool has no spawn capacity', () => {
 });
 
 test('actor allocation selects the highest free slot', () => {
-  const game = new Game();
+  const game = createGame();
 
   for (const actor of game.slots.items) {
     actor.role = UnitKind.Player;
@@ -29,7 +29,7 @@ test('actor allocation selects the highest free slot', () => {
 });
 
 test('every sixteenth pass expires opponents and exempts the player, free slots and disabled timers', () => {
-  const { slots } = new Game();
+  const { slots } = createGame();
 
   slots.timeoutPrescaler = 16;
   // undefined: a timer that is disabled.

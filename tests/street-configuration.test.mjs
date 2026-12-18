@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { scoreOf } from './adapters/session-probe.mjs';
 import { Street, streetById } from '../dist/streets/street.js';
 
 test('street lookup returns the authored definitions with their reach and momentum', () => {
-  const game = new Game();
+  const game = createGame();
 
   assert.equal('stages' in game, false);
 
@@ -79,19 +79,19 @@ test('a street of 95 seconds counts, takes its restart penalty and pays its bonu
     [0, 95],
     [1, 65],
   ]) {
-    const game = new Game({ streets });
+    const game = createGame({ streets });
 
     Object.assign(game.session.active, { streetId: first.id, checkpoint });
     startClock(game);
 
     assert.equal(game.session.secondsRemaining, seconds);
 
-    const plain = new Game();
+    const plain = createGame();
 
     plain.session.awardTimeBonus(seconds);
     game.session.awardTimeBonus(game.session.secondsRemaining);
 
-    assert.notDeepEqual(scoreOf(game.session.active), scoreOf(new Game().session.active));
+    assert.notDeepEqual(scoreOf(game.session.active), scoreOf(createGame().session.active));
     assert.deepEqual(scoreOf(game.session.active), scoreOf(plain.session.active), String(seconds));
   }
 });
@@ -111,7 +111,7 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
     );
 
     for (const [checkpoint, { timePenaltySeconds: penalty = 0 }] of restartPoints.entries()) {
-      const game = new Game();
+      const game = createGame();
 
       Object.assign(game.session.active, { streetId: variant, checkpoint, stageNumber: 9 });
 
@@ -125,7 +125,7 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
 
     // A restart point the street does not have is an error, not another street's penalty; street 6
     // alone is entered at a third one, after street 5 or 10 (tests/clear-delay-death.test.mjs).
-    const game = new Game();
+    const game = createGame();
 
     Object.assign(game.session.active, { streetId: variant, checkpoint: restartPoints.length });
 

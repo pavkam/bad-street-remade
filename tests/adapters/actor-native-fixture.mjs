@@ -1,11 +1,11 @@
 // Shared by the unit action and transition tests (no JSON fixture): drives one unit class as the game does.
 import { useMode } from './session-probe.mjs';
 import assert from 'node:assert/strict';
-import { Game } from '../../dist/game/game.js';
+import { game as createGame } from '../../dist/game/game.js';
 
 export function actorFixture(preset, random) {
   let randomCalls = 0;
-  const game = new Game({
+  const game = createGame({
     randomInteger: random ?? ((limit) => (++randomCalls * 37) % limit),
   });
 

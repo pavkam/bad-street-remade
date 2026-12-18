@@ -6,7 +6,7 @@ import {
   isLinkedAttackerIdle,
   isLinkedAttackOver,
 } from '../dist/units/hold.js';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { UnitKind } from '../dist/units/kinds.js';
 
 // What a linked entity's state says to the actor that owns it, expressed as the byte compares: "< 254" for recovery-ready, "<= 0 or 1" for recovery-idle and the sign bit for an
@@ -14,7 +14,7 @@ import { UnitKind } from '../dist/units/kinds.js';
 const STATES = ['released', 'idle', 'active', 'selected'];
 
 function ownerOf(state) {
-  const game = new Game();
+  const game = createGame();
 
   // A fighter: the one kind of unit that is held.
   game.slots.at(2).role = UnitKind.Mafioso;

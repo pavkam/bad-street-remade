@@ -1,7 +1,7 @@
 import { mixer } from '../dist/audio/mixer.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { randomInteger } from '../dist/utils.js';
 
 test('native randomness uses Math.random and supports deliberate injection', (t) => {
@@ -19,7 +19,7 @@ test('native randomness uses Math.random and supports deliberate injection', (t)
   }
 
   const bounds = [];
-  const game = new Game({
+  const game = createGame({
     randomInteger: (bound) => {
       bounds.push(bound);
 
@@ -61,7 +61,7 @@ test('a released tone refreshes on a coarse step and again as its pitch settles'
 });
 
 test('recovery owns a position and positive countdown rather than split bytes', () => {
-  const game = new Game();
+  const game = createGame();
 
   game.playfield.spawner.clearSlots();
   assert.equal(

@@ -1,11 +1,11 @@
 import { font } from '../adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import artwork from '../../dist/page/compiled-artwork.js';
-import { Game } from '../../dist/game/game.js';
+import { game as createGame } from '../../dist/game/game.js';
 import { gameKey } from './frame-keys.mjs';
 import { replayClock } from './clock.mjs';
 // Gives the session the recorded names for its cells, which the cases' summaries read.
-import '../adapters/session-probe.mjs';
+import { watchSessions } from '../adapters/session-probe.mjs';
 
 // Plays one case on the game:
 // the same menu keys, the same keys at each poll of the high-score name entry, the same seeds at the same
@@ -34,7 +34,7 @@ export async function replayFrames(kase, random) {
   const releases = [];
   let staged = false;
 
-  const game = new Game(
+  const game = createGame(
     { artwork, font },
     {
       randomInteger(limit) {
@@ -120,6 +120,8 @@ export async function replayFrames(kase, random) {
       },
     },
   );
+
+  watchSessions(game);
 
   try {
     await game.run();

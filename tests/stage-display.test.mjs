@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { startOnStreet } from './adapters/session-probe.mjs';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 
 // The displayed stage number counts the streets played; the street itself follows each
 // definition's nextId, so the displayed number is not the street's id once the order leaves 1 to 7.
 test('the displayed stage number counts streets while the street id follows progression', () => {
-  const game = new Game({ randomInteger: () => 0 });
+  const game = createGame({ randomInteger: () => 0 });
   const walked = [[1, 1]];
 
   startOnStreet(game.session, 1);

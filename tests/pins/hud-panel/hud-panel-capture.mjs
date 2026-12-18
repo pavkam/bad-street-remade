@@ -4,7 +4,7 @@
 // fixtures through captureHudFixtures.
 import { showStageCard } from '../../../dist/streets/stage-play.js';
 import { createHash } from 'node:crypto';
-import { Game } from '../../../dist/game/game.js';
+import { game as createGame } from '../../../dist/game/game.js';
 import { UnitKind } from '../../../dist/units/kinds.js';
 import { standingOf } from '../../../dist/units/unit-size.js';
 import { STAND_IN_DISPLAY, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
@@ -44,7 +44,7 @@ const textOf = (game) => JSON.parse(JSON.stringify(game.screenText.lines));
 const playersOf = (session) => (session.isDemo ? 0 : session.isTwoPlayerGame ? 2 : 1);
 
 export function captureHudPanel() {
-  const game = new Game(STAND_IN_DISPLAY);
+  const game = createGame(STAND_IN_DISPLAY);
   const { hud, slots, screen } = game;
   const values = [];
   const pictures = {};
@@ -196,7 +196,7 @@ export function captureStageLabels() {
   for (const turn of ['first', 'second']) {
     for (const mode of ['attract', 'players']) {
       for (let number = 0; number < 100; number++) {
-        const game = new Game();
+        const game = createGame();
 
         useMode(game, mode === 'attract' ? 0 : 2);
         const { session } = game;
@@ -221,7 +221,7 @@ export function captureOpponentPanel() {
     for (const followed of [null, 0, 1, 3, 4]) {
       for (const gauge of [undefined, MOST]) {
         for (const countdown of [0, 3]) {
-          const game = new Game();
+          const game = createGame();
           const { hud, slots } = game;
 
           for (let index = 0; index < 5; index++) {
@@ -262,7 +262,7 @@ export async function captureHighScoreScreen() {
   for (const attract of [false, true]) {
     for (const score of [0, 1, 9_820, 9_821, 123_456, 999_999]) {
       for (const waitsReturn of [false, true]) {
-        const game = new Game();
+        const game = createGame();
 
         useMode(game, attract ? 0 : 1);
         const { session, highScores } = game;
@@ -310,7 +310,7 @@ export function captureScoreLeader() {
 
     for (const score of scores) {
       for (const players of [0, 1, 2]) {
-        const game = new Game();
+        const game = createGame();
 
         useMode(game, players);
         const { session, hud } = game;
@@ -336,7 +336,7 @@ export function captureNewGame() {
   const rows = [];
 
   for (const players of [0, 1, 2]) {
-    const game = new Game();
+    const game = createGame();
 
     useMode(game, players);
     const { session, hud } = game;

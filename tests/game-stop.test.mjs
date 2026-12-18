@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
@@ -50,7 +50,7 @@ for (const screen of ['splash', 'title', 'menu', 'stage card', 'street', 'demo',
         }
       },
     });
-    const game = new Game(STAND_IN_DISPLAY, environment);
+    const game = createGame(STAND_IN_DISPLAY, environment);
 
     await game.run();
     assert.equal(game.isStopped(), true);
@@ -61,7 +61,7 @@ for (const screen of ['splash', 'title', 'menu', 'stage card', 'street', 'demo',
 
 test('stopping while waiting for the attack key to be released exits the high scores', async () => {
   const { environment, presenter } = testHost();
-  const game = new Game(STAND_IN_DISPLAY, environment);
+  const game = createGame(STAND_IN_DISPLAY, environment);
 
   game.startSession(game.newGame(1));
   game.keyboard.press('Enter');
@@ -77,7 +77,7 @@ test('stopping while waiting for the attack key to be released exits the high sc
 
 test('stopping during a shake restores the camera without presenting the still frame', async () => {
   const { environment, presenter } = testHost();
-  const game = new Game(STAND_IN_DISPLAY, environment);
+  const game = createGame(STAND_IN_DISPLAY, environment);
 
   environment.waitMilliseconds = async () => game.stop();
   game.response.requestShake();

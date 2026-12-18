@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { channel } from '../dist/audio/channel.js';
 import { jump } from '../dist/sounds/index.js';
 import { synthesizer } from '../dist/audio/synthesizer.js';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { glideTo, NO_OUTPUT, play, rest, track } from '../dist/audio/index.js';
 import { advanceStep, refreshed, soundsOf, startCue } from './adapters/audio-cue.mjs';
 
@@ -44,7 +44,7 @@ const sounds = await soundsOf('.');
 
 for (const [index, expected] of expectedTraces.entries()) {
   test(`sound sequence ${index + 1} keeps its voice, tone and silence for 64 ticks`, () => {
-    const game = withRecordedSound(new Game());
+    const game = withRecordedSound(createGame());
 
     startCue(game.audio, sounds(index + 1), undefined);
     const hash = createHash('sha256');

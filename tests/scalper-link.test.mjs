@@ -4,7 +4,7 @@ import test from 'node:test';
 import { UnitSignal } from '../dist/units/signal.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { UNPLAYED_KNOCKDOWN } from './adapters/shipped-hits.mjs';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { Character } from '../dist/units/character.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { Facing } from '../dist/units/facing.js';
@@ -29,7 +29,7 @@ function standInFront(game, slot, striker) {
 const STRIKE_DISTANCE = 60;
 
 function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
-  const game = new Game({ randomInteger: () => 0 });
+  const game = createGame({ randomInteger: () => 0 });
 
   useMode(game, 1);
   game.session.turn = 'first';

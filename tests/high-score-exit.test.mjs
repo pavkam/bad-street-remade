@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
@@ -19,7 +19,7 @@ async function tableFramesAfter(code, key) {
       }
     },
   });
-  const game = new Game(STAND_IN_DISPLAY, environment);
+  const game = createGame(STAND_IN_DISPLAY, environment);
 
   game.startSession(game.newGame(1));
   assert.equal(await game.highScoreScreen.run(500_000), 'continue');

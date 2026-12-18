@@ -1,10 +1,10 @@
 import { startGame } from './adapters/session-probe.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 
 test('the turn passes between two players while the other has lives', () => {
-  const game = new Game();
+  const game = createGame();
 
   startGame(game, 2);
   const { session } = game;
@@ -20,7 +20,7 @@ test('the turn passes between two players while the other has lives', () => {
 });
 
 test("it is nobody's turn in the demo, and a game starts with the first player's", () => {
-  const game = new Game();
+  const game = createGame();
 
   assert.equal(game.session.isDemo, true, 'a game that was just built holds a demo');
   assert.equal(game.session.turn, undefined);
@@ -34,7 +34,7 @@ test("it is nobody's turn in the demo, and a game starts with the first player's
 });
 
 test('a game starts anew whatever the one before it left', () => {
-  const game = new Game();
+  const game = createGame();
 
   for (const players of [2, 1, 0, 2]) {
     const { session: last } = game;

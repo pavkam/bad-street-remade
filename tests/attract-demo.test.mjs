@@ -2,7 +2,7 @@ import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { playDemo } from './replays/attract-demo.mjs';
 
 const reference = JSON.parse(
@@ -13,7 +13,7 @@ const reference = JSON.parse(
 // These runs count the selection poll itself. Consecutive identical moves still draw again.
 test('the attract player holds each choice for its measured number of input polls', () => {
   let draws = 0;
-  const game = new Game({
+  const game = createGame({
     randomInteger: (limit) => {
       assert.equal(limit, 16);
 
@@ -51,7 +51,7 @@ test('the attract player holds each choice for its measured number of input poll
   }
 
   let freshDraws = 0;
-  const fresh = new Game({
+  const fresh = createGame({
     randomInteger: () => {
       freshDraws++;
 

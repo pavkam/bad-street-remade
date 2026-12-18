@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { unitRow } from '../adapters/unit-record.mjs';
-import { Game } from '../../dist/game/game.js';
+import { game as createGame } from '../../dist/game/game.js';
 
 // tools/gates/compare-builds.mjs compares two builds' units row by row (its rowOf takes every scalar of
 // unitRow). Each case below changes one value of a live unit and names the key of the row that must
 // differ, so a field the row leaves out cannot hide a difference.
 
 function liveUnit() {
-  const game = new Game({ randomInteger: () => 0 });
+  const game = createGame({ randomInteger: () => 0 });
 
   game.playfield.spawner.clearSlots();
   game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns['scalper']);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/units/impact.js';
 import { FAMILIES } from '../dist/units/families.js';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { tenthStreet } from '../dist/streets/street-ten.js';
 import { Street } from '../dist/streets/street.js';
@@ -26,7 +26,7 @@ const streets = [
 ];
 
 test('progression: street 10 leads to 11, which leads to 1', () => {
-  const game = new Game({ randomInteger: () => 0, streets, families });
+  const game = createGame({ randomInteger: () => 0, streets, families });
 
   game.session.active.streetId = 10;
   game.stagePlay.enterNextStreet();

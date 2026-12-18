@@ -2,7 +2,7 @@ import { font } from './adapters/node-font.mjs';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import artwork from '../dist/page/compiled-artwork.js';
 import { STAND_IN_DISPLAY, standInNumbers } from './adapters/stand-in-artwork.mjs';
 import { replayClock } from './replays/clock.mjs';
@@ -12,7 +12,7 @@ import { replayClock } from './replays/clock.mjs';
 function shakesOf(request, frames, soundEnabled = true) {
   const noises = [];
   const presents = [];
-  const game = new Game(
+  const game = createGame(
     { artwork, font },
     {
       clock: replayClock(),
@@ -83,7 +83,7 @@ test('a new session starts with no shake', async () => {
 
 test('a shake shows the street four rows lower under the panel for one frame, then puts it back', async () => {
   const shown = [];
-  const game = new Game(STAND_IN_DISPLAY, {
+  const game = createGame(STAND_IN_DISPLAY, {
     clock: replayClock(),
     randomInteger: () => 0,
     speaker: { playTones() {}, playNoise() {}, silence() {} },

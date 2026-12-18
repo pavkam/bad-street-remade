@@ -1,13 +1,13 @@
 import { maskOf } from './adapters/buttons.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { progressOf, setProgress, useMode } from './adapters/session-probe.mjs';
 
 test('components own independent entity, audio, camera and high-score records', () => {
-  const first = new Game();
-  const second = new Game();
+  const first = createGame();
+  const second = createGame();
   const previous = second.slots.items[0].x;
 
   first.slots.items[0].x = 511;
@@ -23,7 +23,7 @@ test('components own independent entity, audio, camera and high-score records', 
 });
 
 test('player switching exchanges complete records and copies the incoming progress to both records', () => {
-  const world = new Game();
+  const world = createGame();
 
   useMode(world, 2);
   const session = world.session;
@@ -59,20 +59,20 @@ test('player switching exchanges complete records and copies the incoming progre
 
 test('each game owns its held buttons and pending key presses', () => {
   const { environment } = testHost();
-  const first = new Game({}, environment);
-  const second = new Game({}, environment);
+  const first = createGame({}, environment);
+  const second = createGame({}, environment);
 
   first.keyboard.press('Enter');
   assert.equal(first.readFire(), true);
   assert.equal(second.readFire(), false);
   assert.equal(second.pollKey(), undefined);
   assert.equal(first.pollKey(), '\r');
-  assert.equal(new Game().readFire(), false);
+  assert.equal(createGame().readFire(), false);
 });
 
 test('a poll gives the last press, works every hotkey and leaves the held buttons alone', () => {
   const { environment, speaker } = testHost();
-  const game = new Game({}, environment);
+  const game = createGame({}, environment);
   const { keyboard } = game;
   const poll = () => game.pollKey();
 
@@ -109,7 +109,7 @@ test('a poll gives the last press, works every hotkey and leaves the held button
 
 test('the timer and key polls share elapsed sound ticks only while sound is running', (t) => {
   const { environment, clock } = testHost();
-  const game = new Game({}, environment);
+  const game = createGame({}, environment);
   const tick = t.mock.method(game.audio, 'tick');
 
   clock.tick = 20;
@@ -135,7 +135,7 @@ test('the timer and key polls share elapsed sound ticks only while sound is runn
 });
 
 test('units follow the active street without receiving the session', () => {
-  const game = new Game();
+  const game = createGame();
   const unit = game.units.of(game.slots.player);
   const next = game.newGame(1, 2);
 

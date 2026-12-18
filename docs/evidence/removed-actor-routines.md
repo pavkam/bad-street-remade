@@ -997,3 +997,7 @@ At `4b78b0c4`, only `Game` constructed `FramePacer`. Only `Game.waitTick` and th
 ## Host shutdown
 
 At `4b78b0c4`, `Game.pollKey` and `Game.renderFrame` were the only places that threw `GameExit`. Only `BrowserGame.start` caught it, and the DOM keyboard test checked the throw. Ctrl+X and session cleanup still call `Game.stop`. The active menu, frame or input wait now returns normally and `Game.run` checks the stop request before starting another session. The browser still releases resources in `finally`. No gameplay action selected the exception.
+
+## Game and keyboard factories
+
+At `d5f65cd5`, the page constructed the game and only the game constructed its keyboard in production. The page and replay drivers supplied key events. The game consumed queued presses and the player orders read held buttons. Tests can read the queue length through `pendingCount`. The browser tests now exercise the loop through the host clock and presenter, and the replay adapter observes session changes on the game under test. Comparison tools still accept the constructors from older builds. No original action or callback selected either constructor. Input order, session resets and the frame and sound waits remain in place.

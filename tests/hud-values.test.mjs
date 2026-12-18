@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { drawnBy } from './adapters/recording-surface.mjs';
 
 // Every place of the status panel, in percents of the screen: where each word, figure and bar is drawn.
@@ -37,7 +37,7 @@ test('the panel draws its words, figures and bars at their places', () => {
       { name },
     ]),
   );
-  const { hud } = new Game({ artwork: { sprites: new Map(), hud: pictures } });
+  const { hud } = createGame({ artwork: { sprites: new Map(), hud: pictures } });
 
   hud.reset();
   hud.stageNumber = undefined;

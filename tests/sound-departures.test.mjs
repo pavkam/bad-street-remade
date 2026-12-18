@@ -1,7 +1,8 @@
+import { testHost } from '../dist/testing/test-host.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { SoundPriority } from '../dist/units/sound-priority.js';
 import { extraLife, heldStrike, knockdown, streetTheme } from '../dist/sounds/index.js';
 import { soundsOf, startedCue } from './adapters/audio-cue.mjs';
@@ -49,7 +50,7 @@ for (const name of BLOWS) {
 
     assert.deepEqual(ticks.slice(askedAt, askedAt + length), score.slice(0, length));
 
-    const original = withRecordedSound(new Game());
+    const original = withRecordedSound(createGame());
 
     original.audio.playMusic();
     original.audio.play(soundFor(selector), SoundPriority.blow, 'a blow');
@@ -110,9 +111,10 @@ test('an effect sounds the same whatever was heard before it', () => {
 /** What a game asks for in each tick of an effect, after so many ticks of each sound before it. */
 function heardAfter(before, effect) {
   let asked;
-  const { audio } = new Game(
+  const { audio } = createGame(
     {},
     {
+      ...testHost().environment,
       speaker: {
         playTones: (hertz) => (asked = hertz),
         playNoise() {},
@@ -151,7 +153,7 @@ function themeTicks(prepare, { count, at, act }) {
     playNoise() {},
     silence: () => (asked = undefined),
   };
-  const { audio } = prepare(new Game({}, { speaker: output }));
+  const { audio } = prepare(createGame({}, { ...testHost().environment, speaker: output }));
 
   audio.playMusic();
 
@@ -205,7 +207,7 @@ test('stopping a held strike silences all its parts while the theme waits to res
 test('after an effect that was heard the theme is silent for its whole pause', () => {
   const at = 100;
   const played = 4;
-  const { audio } = new Game();
+  const { audio } = createGame();
 
   audio.playMusic();
 

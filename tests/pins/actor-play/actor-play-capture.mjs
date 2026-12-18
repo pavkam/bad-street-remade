@@ -2,7 +2,7 @@ import { font } from '../../adapters/node-font.mjs';
 import { withRecordedSound } from '../../adapters/recorded/recorded-sound.mjs';
 // Serves actor-play.json: how the units behave in whole games, as digests of their records (unitRecord).
 import { createHash } from 'node:crypto';
-import { Game } from '../../../dist/game/game.js';
+import { game as createGame } from '../../../dist/game/game.js';
 import { loadRuntimeArtwork } from '../../adapters/artwork.mjs';
 import { unitRecord } from '../../adapters/unit-record.mjs';
 
@@ -29,7 +29,7 @@ async function play(seed, onBoundary) {
   const random = lcg(seed);
   const sounds = [];
   let tick = 0;
-  const game = new Game(
+  const game = createGame(
     { artwork, font },
     {
       randomInteger: (limit) => random(limit),

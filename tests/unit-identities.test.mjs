@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { unitSpawns } from './adapters/shipped.mjs';
 import { spriteFiles } from '../dist/units/families.js';
@@ -10,7 +10,7 @@ import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
 const CLASS_OF = { InvisibleScalper: 'Scalper', Player: 'PlayerUnit' };
 
 test('every kind is played by its own class', () => {
-  const game = new Game();
+  const game = createGame();
 
   for (const [name, kind] of Object.entries(UnitKind)) {
     game.units.release(1);
@@ -21,7 +21,7 @@ test('every kind is played by its own class', () => {
 
 test('every spawn enters as its spawn says: its role, health, place and facing', () => {
   for (const [name, spawn] of Object.entries(unitSpawns)) {
-    const game = new Game();
+    const game = createGame();
 
     game.playfield.spawner.clearSlots();
     assert.equal(game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns[name]), 'spawned');

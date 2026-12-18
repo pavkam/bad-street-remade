@@ -1,3 +1,4 @@
+import { testHost } from '../../dist/testing/test-host.js';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
@@ -97,4 +98,28 @@ export function refreshed(audio) {
   }
 
   return { voice: frequencyHz === null ? null : speakerVoice(audio), frequencyHz };
+}
+
+/** Build a game from the selected revision, including older constructor-based builds. */
+export async function cueGameFactory(load) {
+  const { game, Game } = await load('game/game.js').catch(() => load('game.js'));
+
+  if (game) {
+    return (readTick, speaker) => {
+      const { environment } = testHost();
+
+      environment.clock.readTick = readTick;
+      environment.speaker = speaker;
+
+      return game({}, environment);
+    };
+  }
+
+  const { BrowserKeyboard } = await load('keyboard/browser-keyboard.js').catch(() => ({}));
+
+  return (readTick, speaker) =>
+    new Game(
+      { artwork: { sprites: new Map(), hud: new Map() } },
+      { clock: { readTick }, speaker, keyboard: BrowserKeyboard && new BrowserKeyboard() },
+    );
 }

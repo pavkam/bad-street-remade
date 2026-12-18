@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { FAMILIES } from '../dist/units/families.js';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { firstStreet } from '../dist/streets/street-one.js';
 import { scheduleFixture } from './adapters/street-fixture.mjs';
@@ -28,7 +28,7 @@ for (const definition of TEN_STREETS.filter((d) => !selected || d.id === selecte
 
   test(`Street ${definition.id}: authored activation and restart entries`, () => {
     for (const checkpoint of entries.keys()) {
-      const game = new Game();
+      const game = createGame();
 
       game.session.active.streetId = definition.id;
       game.session.active.checkpoint = checkpoint;
@@ -65,7 +65,7 @@ for (const definition of TEN_STREETS.filter((d) => !selected || d.id === selecte
 
 test('native stage progression preserves the shipped variant order and rejects invalid checkpoints', () => {
   const order = [1];
-  const game = new Game();
+  const game = createGame();
 
   while (order.length < 11) {
     game.session.active.streetId = order.at(-1);
@@ -93,7 +93,7 @@ test('native stage progression preserves the shipped variant order and rejects i
 });
 
 test('a game given its own copy of the families still selects the authored schedule', () => {
-  const custom = new Game({ families: [...FAMILIES] });
+  const custom = createGame({ families: [...FAMILIES] });
 
   custom.session.active.streetId = 1;
   custom.stage.startActiveStreet();

@@ -15,7 +15,7 @@ The recorded fixtures and tapes still call a street a "level" or a "variant" and
 index.html
   └── BrowserGame  (src/page/browser-game.ts)     DOM events, Web Audio, the clock
         ├── BrowserPresenter  (src/rendering/browser-presenter.ts)   the picture on the Canvas and its size
-        └── Game  (src/game/game.ts)         its parts, the session loop and key polling
+        └── game()  (src/game/game.ts)         its parts, the session loop and key polling
 
 src/
   ├── *.ts        parameters.ts (the numbers a designer tunes), utils.ts (small generic helpers)
@@ -37,9 +37,28 @@ src/
 
 Only `BrowserGame` (`src/page/browser-game.ts`) and `BrowserPresenter` (`src/rendering/browser-presenter.ts`) touch the page, and both only inside their methods. Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a presenter and a speaker).
 
-[`Game`](../src/game/game.ts) builds the components once. The menu calls `newGame` or `newDemo` to create a fresh session. `startSession` makes it active, resets the purse counters and refreshes the HUD. The HUD, stage director and encounters read the current session on demand. Units get a [smaller interface](../src/units/index.ts) that lets them check the current street, request player orders and award points.
+[`game(options, environment)`](../src/game/game.ts) builds one independent game. The [`Game` and `Keyboard` interfaces](../src/game/index.ts) describe the objects the factories return. Their methods keep their state when passed to a callback. For example, a test can run two sessions side by side without sharing input or a clock.
 
-Each `Game` owns a [keyboard](../src/game/keyboard.ts). The page sends presses and releases to `game.keyboard`, as do tests and replays. Holding a direction affects the next order the player requests. A quick tap that ends between updates still leaves a press in the queue. At each `Game.pollKey()`, the game applies all sound and music switches in order and returns the last key. Losing focus clears held buttons and preserves queued presses.
+```ts
+import { game } from '../src/game/game.js';
+import { testHost } from '../src/testing/test-host.js';
+
+const { environment } = testHost();
+const first = game({}, environment);
+const second = game({}, testHost().environment);
+const { newGame, startSession } = first;
+
+startSession(newGame(2, 3));
+first.keyboard.press('KeyX', 'x');
+second.pollKey(); // undefined
+first.pollKey(); // 'X'
+```
+
+A component test can call `game()` without a host. To run the full loop, supply artwork and a font in the options and a host with a clock, speaker, presenter and waits. Explicit options override the host's streets, unit families and random source. The [argument checks](../src/game/validation.ts) reject malformed objects with `TypeError` and invalid counts or street ids with `RangeError`. Clock and random source assertions run when those values are used. The clock must never go backwards, and a draw for a bound of five must return a whole number from zero through four.
+
+The menu calls `newGame` or `newDemo` to create a fresh session. `startSession` makes it active, resets the purse counters and refreshes the HUD. The HUD, stage director and encounters read the current session on demand. Units get a [smaller interface](../src/units/index.ts) that lets them check the current street, request player orders and award points.
+
+Each `Game` owns a separate input queue created by [`keyboard()`](../src/game/keyboard.ts). The page sends presses and releases to `game.keyboard`, as do tests and replays. Holding a direction affects the next order the player requests. A quick tap that ends between updates still leaves a press in the queue. At each `Game.pollKey()`, the game applies all sound and music switches in order and returns the last key. Losing focus clears held buttons and preserves queued presses.
 
 Ctrl+X and page disposal call `Game.stop()`. It silences audio immediately. The active loop checks `isStopped()` when its current wait ends and returns to `Game.run()`, which resolves without starting another session. The page releases its timer and speaker. Restart creates a new game. An unexpected failure still rejects the run and the page reports it.
 
@@ -59,7 +78,7 @@ flowchart TD
   units --> clock
 ```
 
-1. **The clock.** The game runs at 18 frames a second ([`Game.waitUntilFrameIsDue`](../src/game/game.ts)), and every rule counts frames. The browser supplies a clock of 18 ticks a second ([`BrowserClock`](../src/page/browser-clock.ts)) and tests inject their own. After a long pause the game skips the backlog of frames. Sound advances once for every elapsed tick from the start of the title music. The browser timer, key polls and frames all call `Game.serviceSoundTimer()`, which remembers the last tick it played.
+1. **The clock.** The game runs at 18 frames a second ([`waitUntilFrameIsDue`](../src/game/game.ts)), and every rule counts frames. The browser supplies a clock of 18 ticks a second ([`BrowserClock`](../src/page/browser-clock.ts)) and tests inject their own. After a long pause the game skips the backlog of frames. Sound advances once for every elapsed tick from the start of the title music. The browser timer, key polls and frames all call `Game.serviceSoundTimer()`, which remembers the last tick it played.
 2. **The stage loop.** [`runStageFrames`](../src/streets/stage-play.ts) is the heart of play. Each pass follows the player (score, street cues, the camera and the encounter), handles death or completion, updates the timer and stamina panels, renders until no frame is pending, and prepares the next frame.
 3. **The encounter.** [`StageDirector`](../src/streets/stage-director.ts) advances the active street's encounter once a frame. The encounter is a generator written in TypeScript under [`src/streets`](../src/streets): it performs its effects in methods (`spawn`, `waitPast`, `pauseScrolling`…) and yields a small scheduling signal; the [`Encounter`](../src/streets/encounter.ts) that hosts it resumes it on the next update or when a wait is satisfied. A unit's moves are generators too, run by [`UnitScript`](../src/units/unit-script.ts) with its own two beats (continue, pause).
 4. **The units, in slot order.** A unit stands in one of five slots ([`slots.ts`](../src/streets/playfield/slots.ts)). Slots are visited from the highest down, and that order is part of the game: [`Playfield.chooseActions`](../src/streets/playfield/playfield.ts) lets each live unit choose its next action, and [`Playfield.act`](../src/streets/playfield/playfield.ts) advances their animations. A unit is an instance of one class per kind, built by [`UnitRoster.create`](../src/streets/playfield/roster.ts) from the class its family names for the kind ([`families.ts`](../src/units/families.ts)); its data (poses, moves, hits, spawn presets) stays outside the class. Every class extends [`Unit`](../src/units/unit.ts); the player and the enemies are [`Character`](../src/units/character.ts)s, which have stamina and can be held. The player never sees a button: [`player-orders.ts`](../src/streets/player-orders.ts) turns the buttons held and the street's attacks into an order, which he asks for when he is ready for one. `Unit.strike` delivers a hit to the first eligible target in reach. `Unit.broadcast` sends a signal to every other unit that listens. Units choose opponents, test [reach](../src/units/reach.ts) from the last displayed poses and handle the [hit](../src/units/hit.ts). The default rules pair the player's slot with the other slots. `Game` updates the opponent gauge before the victim reacts.

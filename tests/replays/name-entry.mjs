@@ -2,7 +2,7 @@ import { font } from '../adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import { rowsWithSpare } from '../adapters/spare-row.mjs';
 import artwork from '../../dist/page/compiled-artwork.js';
-import { Game } from '../../dist/game/game.js';
+import { game as createGame } from '../../dist/game/game.js';
 import { replayClock } from './clock.mjs';
 import {
   entryScoreOf,
@@ -76,7 +76,7 @@ export async function replayNameEntry(spec, random) {
   let polls = 0;
   let lastEntry;
 
-  const game = new Game(
+  const game = createGame(
     { artwork, font },
     {
       randomInteger(limit) {

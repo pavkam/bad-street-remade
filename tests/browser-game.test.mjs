@@ -1,7 +1,6 @@
 import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Game } from '../dist/game/game.js';
 import embedded from '../dist/page/compiled-artwork.js';
 import { BrowserGame } from '../dist/page/browser-game.js';
 import { impact } from '../dist/sounds/impact.js';
@@ -177,27 +176,37 @@ test('one browser owner loads artwork, reuses pixels and shows the picture and t
   assert.notEqual(h.frames[2], first);
 });
 
+// Let the real loop show its splash and pause at the first clock wait.
+function pauseOpening(t, browser) {
+  let resume;
+
+  t.mock.method(
+    browser.clock,
+    'waitForNextTick',
+    (previous) =>
+      new Promise((resolve) => {
+        resume = () => resolve(previous + 1);
+      }),
+  );
+
+  return () => resume();
+}
+
 test('sessions own input, native audio and timers, then release everything before restart', async (t) => {
   const h = harness(t);
-  let end;
-  let active;
-  const started = [];
+  const resume = pauseOpening(t, h.browser);
+  const started = new Set();
 
-  t.mock.method(Game.prototype, 'run', function () {
-    active = this;
-    started.push(this.environment);
-
-    return new Promise((resolve) => {
-      end = resolve;
-    });
-  });
   await h.browser.initialize(embedded);
 
   for (let restart = 0; restart < 2; restart++) {
     const session = h.browser.start();
 
     await new Promise(setImmediate);
+    const active = h.browser.game;
+
     assert.ok(active);
+    started.add(active);
     assert.equal(h.intervals.size, 1);
     const audio = h.contexts.at(-1);
 
@@ -233,7 +242,8 @@ test('sessions own input, native audio and timers, then release everything befor
     h.window.dispatchEvent(new Event('blur'));
     assert.equal(active.keyboard.heldButtons().has('left'), false);
     assert.equal(active.pollKey(), 'ArrowLeft');
-    end();
+    active.stop();
+    resume();
     await session;
     assert.equal(audio.closed, true);
     assert.equal(audio.sources[2].stopped, true);
@@ -242,7 +252,7 @@ test('sessions own input, native audio and timers, then release everything befor
     assert.equal(h.elements.start.hidden, false);
   }
 
-  assert.equal(started.length, 2);
+  assert.equal(started.size, 2);
   await h.browser.dispose();
   assert.equal(await h.browser.start(), undefined);
 });
@@ -388,11 +398,15 @@ test('unavailable audio and cleanup errors still leave the game restartable', as
   t.mock.method(globalThis.AudioContext.prototype, 'close', async () => {
     throw Error('Audio already closed');
   });
-  const run = t.mock.method(Game.prototype, 'run', async () => {});
+  t.mock.method(h.browser.clock, 'waitForNextTick', async (previous) => {
+    h.browser.game.stop();
+
+    return previous + 1;
+  });
 
   await h.browser.initialize(embedded);
   await h.browser.start();
-  assert.equal(run.mock.callCount(), 1, 'gameplay can run silently');
+  assert.equal(h.frames.length, 1, 'the splash can run silently');
   assert.equal(h.contexts[0].oscillator.stopped, true);
   assert.equal(warnings.mock.callCount(), 2);
   assert.equal(h.intervals.size, 0);
@@ -401,21 +415,14 @@ test('unavailable audio and cleanup errors still leave the game restartable', as
 
 test('disposing an active session stops its controller and removes input listeners', async (t) => {
   const h = harness(t);
-  let end;
-  let active;
+  const resume = pauseOpening(t, h.browser);
 
-  t.mock.method(Game.prototype, 'run', function () {
-    active = this;
-
-    return new Promise((resolve) => {
-      end = resolve;
-    });
-  });
   await h.browser.initialize(embedded);
   assert.equal(globalThis.document.fonts.size, 1);
   const session = h.browser.start();
 
   await new Promise(setImmediate);
+  const active = h.browser.game;
   const stop = t.mock.method(active, 'stop');
   const input = t.mock.method(active.keyboard, 'press');
 
@@ -433,27 +440,20 @@ test('disposing an active session stops its controller and removes input listene
 
   h.elements.canvas.dispatchEvent(key);
   assert.equal(input.mock.callCount(), 0);
-  end();
+  resume();
   await session;
   assert.equal(h.elements.start.disabled, true, 'completion cannot resurrect a disposed page');
 });
 
 test('DOM physical keys, characters, modifiers, repeat and blur reach the game', async (t) => {
   const h = harness(t);
-  let active;
-  let end;
+  const resume = pauseOpening(t, h.browser);
 
-  t.mock.method(Game.prototype, 'run', function () {
-    active = this;
-
-    return new Promise((resolve) => {
-      end = resolve;
-    });
-  });
   await h.browser.initialize(embedded);
   const session = h.browser.start();
 
   await new Promise(setImmediate);
+  const active = h.browser.game;
 
   function send(type, code, key, options = {}) {
     const event = Object.assign(new Event(type, { cancelable: true }), {
@@ -553,7 +553,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   assert.equal(send('keydown', 'KeyX', 'x', { ctrlKey: true }), true);
   assert.equal(active.isStopped(), true);
   assert.equal(active.pollKey(), undefined);
-  end();
+  resume();
   await session;
   assert.equal(h.elements.status.textContent, 'Game ended');
 });
@@ -563,7 +563,7 @@ test('a failed run reports the error and still releases the session for restart'
   const failure = new Error('Failed to present a frame');
   const log = t.mock.method(console, 'error', () => {});
 
-  t.mock.method(Game.prototype, 'run', async () => {
+  t.mock.method(h.browser, 'present', () => {
     throw failure;
   });
   await h.browser.initialize(embedded);

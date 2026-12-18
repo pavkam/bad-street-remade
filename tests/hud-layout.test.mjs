@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Game } from '../dist/game/game.js';
+import { game as createGame } from '../dist/game/game.js';
 import { setScore, useMode } from './adapters/session-probe.mjs';
 import { replayClock } from './replays/clock.mjs';
 import { STAND_IN_DISPLAY, standInNumbers } from './adapters/stand-in-artwork.mjs';
@@ -15,7 +15,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   const ready = Symbol('first gameplay frame');
   const clock = replayClock();
   let frame;
-  const game = new Game(STAND_IN_DISPLAY, {
+  const game = createGame(STAND_IN_DISPLAY, {
     clock,
     randomInteger: () => 0,
     speaker: { playTones() {}, playNoise() {}, silence() {} },

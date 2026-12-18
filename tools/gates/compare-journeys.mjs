@@ -1112,9 +1112,11 @@ async function loadBuild(root) {
   return {
     // One Game since 2026-12-17, built from its options and its host; before, BadstrGame(artwork, host).
     newGame: (artwork, environment) =>
-      gameModule.Game
-        ? new gameModule.Game({ artwork, font }, environment)
-        : new gameModule.BadstrGame(artwork, environment),
+      gameModule.game
+        ? gameModule.game({ artwork, font }, environment)
+        : gameModule.Game
+          ? new gameModule.Game({ artwork, font }, environment)
+          : new gameModule.BadstrGame(artwork, environment),
     newKeyboard: () => keyboard && new keyboard.BrowserKeyboard(),
     palette: palette.colours,
     // Both builds draw the same made-up streets, so a repainted background is not a difference of play.

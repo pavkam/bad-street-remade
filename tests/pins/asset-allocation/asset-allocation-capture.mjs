@@ -1,7 +1,7 @@
 // Serves asset-allocation.json: every decision of the street's room for unit pictures (sizes and the
 // places they stand in), in the game's terms, swept over every mix of residents.
 import { createHash } from 'node:crypto';
-import { Game } from '../../../dist/game/game.js';
+import { game as createGame } from '../../../dist/game/game.js';
 import { UnitKind } from '../../../dist/units/kinds.js';
 import { SIZE_MEASURES, standingOf } from '../../../dist/units/unit-size.js';
 
@@ -27,7 +27,7 @@ const nameOf = (standing) =>
 const requestName = ({ size, prefer }) => (prefer === undefined ? size : `${size}@${prefer}`);
 
 function newGame() {
-  const game = new Game({ randomInteger: () => 0 });
+  const game = createGame({ randomInteger: () => 0 });
 
   game.playfield.spawner.clearSlots();
 

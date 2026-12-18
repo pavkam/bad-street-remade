@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { Game } from '../../dist/game/game.js';
+import { game as createGame } from '../../dist/game/game.js';
 import { testHost } from '../../dist/testing/test-host.js';
 import { maskOf } from '../adapters/buttons.mjs';
 import { keyboardSteps, scanCodes } from './keyboard-cases.mjs';
@@ -46,7 +46,7 @@ function canHappen(key, character, pressesSincePoll) {
  */
 export function playKeyboard() {
   const { environment, speaker } = testHost();
-  const game = new Game({}, environment);
+  const game = createGame({}, environment);
   const { keyboard } = game;
   const answers = [];
   let presses = 0;

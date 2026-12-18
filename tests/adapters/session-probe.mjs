@@ -1,6 +1,4 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
-import { Game } from '../../dist/game/game.js';
-import { TitleMenu } from '../../dist/lobby/menu.js';
 import { BaseSession } from '../../dist/session/base-session.js';
 import { TwoPlayerSession } from '../../dist/session/two-player-session.js';
 import { StagePlay } from '../../dist/streets/stage-play.js';
@@ -207,11 +205,14 @@ export function stageOutcomeOf(components, services) {
   };
 
   // The game as the stage sees it, with the keys, the demo and the high-score screen of the test.
-  const game = Object.assign(Object.create(components), {
-    pollKey: () => services.pollKey(),
-    demo,
-    highScoreScreen,
-  });
+  const game = Object.create(
+    components,
+    Object.getOwnPropertyDescriptors({
+      pollKey: () => services.pollKey(),
+      demo,
+      highScoreScreen,
+    }),
+  );
 
   return new StagePlay(game).outcomeAfterCheck().then((outcome) => {
     if (outcome !== 'to-menu') {
@@ -276,7 +277,7 @@ export function useMode(game, count) {
   session.turn = previous.turn;
   session.secondsRemaining = previous.secondsRemaining;
   session.framesToNextSecond = previous.framesToNextSecond;
-  game.current = session;
+  game.session = session;
 }
 
 // Whose turn it is as the recordings number it: 0 nobody, 1 and 2 the players. The game names them.
@@ -356,28 +357,31 @@ TwoPlayerSession.prototype.passTurn = function passTurnAndCopyDigit() {
 // pictures are the same; the recordings hold those values, so this adapter remembers them.
 const left = new WeakMap();
 const openMenus = new WeakSet();
-const { startSession } = Game.prototype;
-const { run } = TitleMenu.prototype;
 
-Game.prototype.startSession = function startAndRememberWhatWasLeft(session) {
-  const last = recordedSessionOf(this);
+/** Observe only the replay being measured. A demo remembers the session that preceded it. */
+export function watchSessions(game) {
+  const { menu } = game.lobby;
+  const run = menu.run.bind(menu);
+  const { startSession } = game;
 
-  startSession.call(this, session);
+  game.startSession = (session) => {
+    if (session.isDemo) {
+      left.set(session, recordedSessionOf(game));
+    }
 
-  if (session.isDemo) {
-    left.set(session, last);
-  }
-};
+    startSession(session);
+  };
 
-TitleMenu.prototype.run = async function runAndMarkOpen() {
-  openMenus.add(this);
+  menu.run = async () => {
+    openMenus.add(menu);
 
-  try {
-    return await run.call(this);
-  } finally {
-    openMenus.delete(this);
-  }
-};
+    try {
+      return await run();
+    } finally {
+      openMenus.delete(menu);
+    }
+  };
+}
 
 /** The session's values as the recordings hold them: its demo and its menu keep what the last game left. */
 export function recordedSessionOf({ session, lobby: { menu } }) {

@@ -2,8 +2,8 @@
 // (index.html) builds one and starts it; it builds a Game and feeds it keys and ticks.
 import type { UnitFamily } from '../units/families.js';
 import { browserAudioSink } from '../audio/browser-audio-sink.js';
-import { Game } from '../game/game.js';
-import type { GameArtwork, GameEnvironment } from '../game/index.js';
+import { game as createGame } from '../game/game.js';
+import type { Game, GameArtwork, GameEnvironment } from '../game/index.js';
 import { BrowserPresenter } from '../rendering/browser-presenter.js';
 import shippedArtwork from './compiled-artwork.js';
 import fontUrl from './compiled-font.js';
@@ -122,7 +122,7 @@ export class BrowserGame implements GameEnvironment {
       }
 
       this.clock.start();
-      const game = new Game(this.display, this);
+      const game = createGame(this.display, this);
 
       this.game = game;
       this.timer = setInterval(() => game.serviceSoundTimer(), TICK_MILLISECONDS);

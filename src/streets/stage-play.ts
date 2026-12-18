@@ -1,6 +1,5 @@
 import type { Street } from './street.js';
-import { type FlowStep, LEAVE_KEY } from '../game/index.js';
-import type { Game } from '../game/game.js';
+import { type FlowStep, type Game, LEAVE_KEY } from '../game/index.js';
 import { UnitKind } from '../units/kinds.js';
 import { knockdown } from '../sounds/index.js';
 import { numberText } from '../hud/number-text.js';
