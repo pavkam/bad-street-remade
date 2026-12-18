@@ -1,7 +1,7 @@
 import { colorOf, SCREEN_COLORS } from './color.js';
 import { validateFont, validateImage, validateSize } from './validation.js';
 import { image } from './index.js';
-import type { Area, DrawGeometry, Font, Image, Size, Surface, TextStyle } from './index.js';
+import type { Area, Image, Size, Surface } from './index.js';
 
 /** Allocate one opaque black screen. All its views draw into the same pixel buffer. */
 export function surface(size: Size): Surface {
@@ -105,6 +105,16 @@ function drawingView(target: Image, view: Area, region: Area): Surface {
     return (pixels * view.height) / frame.height;
   }
 
+  function bounds(source: Image, left: number, top: number, size: Partial<Size>, anchor = 0): Area {
+    const { height = heightOf(source, size.width), width = widthOf(source, height) } = size;
+    const area = { left, top, width, height };
+
+    validateArea(area);
+    area.left -= width * anchor;
+
+    return area;
+  }
+
   function fill(color: number, area: Area = view): void {
     // A street can fill a zero-width area after scrolling fully into view.
     validateArea(area, true);
@@ -159,31 +169,22 @@ function drawingView(target: Image, view: Area, region: Area): Surface {
       return drawingView(target, area, region);
     },
     fill,
-    image(source: Image, geometry: DrawGeometry = {}): void {
+    image(source, geometry = {}): void {
       validateImage(source);
 
       if (frame.width === 0 || frame.height === 0) {
         return;
       }
 
-      const {
-        left = 0,
-        top = 0,
-        height = heightOf(source, geometry.width),
-        width = widthOf(source, height),
-        mirrored = false,
-      } = geometry;
-      const area = { left, top, width, height };
-
-      validateArea(area);
+      const { left = 0, top = 0, mirrored = false } = geometry;
 
       if (typeof mirrored !== 'boolean') {
         throw new TypeError('Image mirroring must be a boolean');
       }
 
-      draw(source, area, mirrored);
+      draw(source, bounds(source, left, top, geometry), mirrored);
     },
-    text(text: string, font: Font, style: TextStyle): void {
+    text(text, font, style = {}): void {
       if (typeof text !== 'string') {
         throw new TypeError('Text must be a string');
       }
@@ -192,7 +193,7 @@ function drawingView(target: Image, view: Area, region: Area): Surface {
         return;
       }
 
-      const { x, top, height, align = 'left', color, background } = style;
+      const { x = 0, top = 0, align = 'left', color = SCREEN_COLORS.text, background } = style;
 
       validateFont(font);
 
@@ -205,11 +206,7 @@ function drawingView(target: Image, view: Area, region: Area): Surface {
 
       validateImage(line);
 
-      const { width = widthOf(line, height) } = style;
-
-      validateArea({ left: x, top, width, height });
-
-      const area = { left: x - width * ALIGNMENT[align], top, width, height };
+      const area = bounds(line, x, top, style, ALIGNMENT[align]);
 
       if (background !== undefined) {
         fill(background, area);
