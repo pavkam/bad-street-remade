@@ -13,6 +13,8 @@ npm start
 
 Open [the local game](http://127.0.0.1:8088), click **Play**. Move with the arrows. Combine a direction with Enter or Numpad 5 to attack. F1 toggles sound, F2 toggles music and Ctrl-X ends the game.
 
+See the [game rules](docs/game-rules.md) for attacks, enemies, checkpoints, the street route, scoring and sound.
+
 ## Check it
 
 Run `npm run verify` before every commit. The browser suite needs Chromium once: `npx playwright install chromium --only-shell`.
