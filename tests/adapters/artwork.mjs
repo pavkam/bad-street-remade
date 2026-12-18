@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { hud } from '../../dist/hud/hud.js';
 import { drawnBy } from './recording-surface.mjs';
 import { colorOf, SCREEN_COLORS } from '../../dist/rendering/color.js';
-import artwork from '../../dist/page/compiled-artwork.js';
+import artwork from '../../dist/compiled-artwork.js';
 import { decodeIndexedPng } from '../../tools/build/indexed-png.mjs';
 
 /** The game's artwork, as it ships. */

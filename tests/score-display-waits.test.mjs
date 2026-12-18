@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { scoreOf, setScore, useMode } from './adapters/session-probe.mjs';
-import artwork from '../dist/page/compiled-artwork.js';
+import artwork from '../dist/compiled-artwork.js';
 
 const cases = [
   { name: 'unranked score', waits: 70, pictures: 1 },

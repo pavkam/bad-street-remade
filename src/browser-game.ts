@@ -1,19 +1,31 @@
-import { browserAudioSink } from '../audio/browser-audio-sink.js';
-import { game } from '../game/game.js';
-import type { Game, GameArtwork, GameOptions } from '../game/index.js';
-import { validateGame } from '../game/validation.js';
-import { DisplayAspectRatio } from '../geometry.js';
-import { GameParameters } from '../parameters.js';
-import { browserRenderer } from '../rendering/browser-renderer.js';
-import { canvasFont } from '../rendering/canvas-font.js';
-import type { Font } from '../rendering/index.js';
-import { requiredElement, validateInteger, validateNumber, validateObject } from '../utils.js';
+import type { AudioSink } from './audio/index.js';
+import { browserAudioSink } from './audio/browser-audio-sink.js';
+import { game } from './game/game.js';
+import type { Game, GameArtwork, GameOptions, TimingProvider } from './game/index.js';
+import { validateGame } from './game/validation.js';
+import { DisplayAspectRatio } from './geometry.js';
+import { GameParameters } from './parameters.js';
+import { browserRenderer } from './rendering/browser-renderer.js';
+import { canvasFont } from './rendering/canvas-font.js';
+import type { Font, Renderer } from './rendering/index.js';
+import { requiredElement, validateInteger, validateNumber, validateObject } from './utils.js';
 import shippedArtwork from './compiled-artwork.js';
 import fontUrl from './compiled-font.js';
-import type { BrowserGame } from './index.js';
 
 const TICK_MILLISECONDS = 1000 / GameParameters.clock.framesPerSecond;
 const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';
+
+/** The browser page supplies timing, drawing and sound for each run. */
+export interface BrowserGame extends TimingProvider {
+  readonly renderer: Renderer;
+  readonly speaker: AudioSink;
+  /** Load the screen font and enable Play. */
+  initialize(artwork?: GameArtwork): Promise<void>;
+  /** Run until the player quits or the page closes. */
+  start(): Promise<void>;
+  /** Stop the game and release the page's listeners, font and audio. */
+  dispose(): Promise<void>;
+}
 
 /** Use the page's controls by default. Custom pages can supply their own streets and enemies. */
 export function browserGame(

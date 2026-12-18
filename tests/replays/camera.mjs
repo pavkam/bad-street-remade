@@ -4,7 +4,7 @@ import { setScrollGate } from '../adapters/engine-views.mjs';
 import assert from 'node:assert/strict';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { game as createGame } from '../../dist/game/game.js';
-import artwork from '../../dist/page/compiled-artwork.js';
+import artwork from '../../dist/compiled-artwork.js';
 import { cameraInput, cameraRecording } from './camera-route.mjs';
 import { replayClock } from './clock.mjs';
 import { entryState } from './scenarios.mjs';

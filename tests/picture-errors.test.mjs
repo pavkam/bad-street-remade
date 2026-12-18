@@ -14,7 +14,7 @@ import { test } from 'node:test';
 import { build } from 'esbuild';
 import { pngImport } from '../tools/build/png-import.mjs';
 import { spriteFiles } from '../dist/units/families.js';
-import artwork from '../dist/page/compiled-artwork.js';
+import artwork from '../dist/compiled-artwork.js';
 import { decodeIndexedPng, encodeIndexedPng } from '../tools/build/indexed-png.mjs';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';

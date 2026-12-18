@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { game as createGame } from '../dist/game/game.js';
-import artwork from '../dist/page/compiled-artwork.js';
+import artwork from '../dist/compiled-artwork.js';
 import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
 import { bitmapFile, fileBitmap, loadRuntimeArtwork } from './adapters/artwork.mjs';
