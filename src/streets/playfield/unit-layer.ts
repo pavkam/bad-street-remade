@@ -1,11 +1,9 @@
 import { hasActed, heldWidth, type Slot } from '../../units/state.js';
-import { PLAYER_SLOT, SLOT_COUNT, type Slots } from './slots.js';
+import type { Slots } from './slots.js';
 import { isSize, UnitSize } from '../../units/unit-size.js';
 import { Facing } from '../../units/facing.js';
-import { INITIAL_POSE } from '../../units/player/poses.js';
 import type { Pose } from '../../units/shared/pose-sheet.js';
 import { worldCoordinate, wrapPage } from '../../units/world.js';
-import type { UnitKind } from '../../units/kinds.js';
 import type { Area, Layer, Picture, Surface } from '../../rendering/index.js';
 import type { Camera } from '../camera.js';
 
@@ -18,17 +16,6 @@ const SPRITE_PIXEL = { width: 2, height: 2, flatHeight: 1 } as const;
 const SPRITE_GRID_UNITS = 8;
 /** The player's pose on the floor row moves its origin by this much; in the air there is no correction. */
 const PLAYER_POSE_ORIGIN_CORRECTION = 8;
-
-/** The correction before the player's first change of pose. */
-const FIRST_POSE_ORIGIN_CORRECTION = 6;
-/** The slot where launched things go, the highest; it is drawn last and so on top. */
-const LAUNCHED_SLOT = SLOT_COUNT - 1;
-
-/** Slots in the order their sprites are drawn: the others from the highest down, then the launched. */
-const SPRITE_DRAW_ORDER: readonly number[] = [
-  ...Array.from({ length: LAUNCHED_SLOT }, (_, below) => LAUNCHED_SLOT - 1 - below),
-  LAUNCHED_SLOT,
-];
 
 /** The part of the world that is seen on the whole screen, the status panel too: a unit may stand over it. */
 const WORLD_VIEW: Area = { left: 24, top: 50, width: 320, height: 200 };
@@ -43,7 +30,7 @@ function evenRow(row: number): number {
   return row & ~1;
 }
 
-/** What a slot draws now: its pose, and where its picture's left edge (world units) and top (rows) lie. */
+/** What a unit draws now: its pose, and where its picture's left edge (world units) and top (rows) lie. */
 interface PlacedSprite {
   pose: Pose;
   left: number;
@@ -68,12 +55,12 @@ function propPlace(prop: Slot): { x: number; y: number } | undefined {
 
 /** Every unit's sprite, over everything else on the screen. */
 export class UnitLayer implements Layer {
-  /** The player's drawn pose its origin correction was taken at; undefined while nothing is drawn. */
-  private correctedPose: Pose | undefined = INITIAL_POSE;
-  private correction = FIRST_POSE_ORIGIN_CORRECTION;
+  /** The player's drawn pose its origin correction was taken at; undefined while he is not in the street. */
+  private correctedPose: Pose | undefined = undefined;
+  private correction = 0;
 
   constructor(
-    private readonly slots: Pick<Slots, 'at' | 'items'>,
+    private readonly slots: Pick<Slots, 'present' | 'player'>,
     /** Every pose's picture: the shipped ones and those the game's families bring. */
     private readonly pictures: ReadonlyMap<string, Picture>,
     private readonly camera: Pick<Camera, 'view'>,
@@ -84,14 +71,25 @@ export class UnitLayer implements Layer {
     return { ...WORLD_VIEW, top: WORLD_VIEW.top + this.camera.view.top };
   }
 
+  /**
+   * The others are drawn in the order they came in, so what a unit throws lies over it, and the player
+   * last, over them all.
+   */
   draw(surface: Surface): void {
-    for (const index of SPRITE_DRAW_ORDER) {
-      const slot = this.slots.at(index);
-      const placed = this.place(slot);
+    const { player } = this.slots;
+    const others = this.slots.present().filter((slot) => slot !== player);
+
+    for (const slot of player.role === undefined ? others : [...others, player]) {
+      const placed = this.place(slot, slot === player ? this.playerCorrection(player) : 0);
 
       if (placed) {
         this.drawPose(surface, slot, placed);
       }
+    }
+
+    if (player.role === undefined) {
+      // He is gone: his next first picture takes the correction again.
+      this.correctedPose = undefined;
     }
   }
 
@@ -100,52 +98,39 @@ export class UnitLayer implements Layer {
    * (it is not derived from the current pose). It is taken when
    * the picture is drawn, because only then has this update's geometry said whether the player
    * stands on the floor row; at the moment the pose is shown that is still last update's answer.
-   * An empty slot forgets the drawn pose, so the
-   * next frame takes it again.
    */
-  private playerCorrection(player: Slot, empty: boolean): number {
+  private playerCorrection(player: Slot): number {
     if (this.correctedPose !== player.shownPose) {
       this.correctedPose = player.shownPose;
       this.correction = player.onFloorRow ? PLAYER_POSE_ORIGIN_CORRECTION : 0;
-    }
-
-    if (empty) {
-      this.correctedPose = undefined;
     }
 
     return this.correction;
   }
 
   /**
-   * The box of the slot's sprite, or undefined when nothing is drawn. An empty slot also forgets the
-   * pose it showed. A prop has its own rule (`propPlace`).
+   * The box of the unit's sprite, or undefined when nothing is drawn. A prop has its own rule
+   * (`propPlace`).
    */
-  private place(slot: Slot): PlacedSprite | undefined {
-    let role: UnitKind | undefined = slot.role;
+  private place(slot: Slot, correction: number): PlacedSprite | undefined {
+    const pose = slot.shownPose;
     let x: number;
     let y: number;
 
     if (isSize(slot.standing, UnitSize.Prop)) {
       const place = propPlace(slot);
 
-      x = place?.x ?? 0;
-      y = place?.y ?? 0;
-      role = place === undefined ? undefined : slot.role;
+      if (place === undefined) {
+        return undefined;
+      }
+
+      ({ x, y } = place);
     } else {
       x = gridX(slot.x);
       y = evenRow(slot.y);
     }
 
-    const correction =
-      slot.index === PLAYER_SLOT ? this.playerCorrection(slot, role === undefined) : 0;
-
-    if (role === undefined) {
-      slot.shownPose = undefined;
-    }
-
-    const pose = slot.shownPose;
-
-    if (role === undefined || pose === undefined) {
+    if (pose === undefined) {
       return undefined;
     }
 

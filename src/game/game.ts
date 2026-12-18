@@ -29,7 +29,6 @@ import { SoundPriority } from '../units/sound-priority.js';
 import { PurseBonus } from '../units/enemies/granny.js';
 import { NO_OUTPUT } from '../audio/index.js';
 import { synthesizer } from '../audio/synthesizer.js';
-import { INITIAL_POSE } from '../units/player/poses.js';
 import { extraLife, impact, streetTheme } from '../sounds/index.js';
 import { Camera } from '../streets/camera.js';
 import { StreetShake } from '../streets/shake.js';
@@ -72,7 +71,6 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
   const response = new StreetShake();
   const panel = hud({ font, pictures: artwork?.hud });
   const playfield: Playfield = new Playfield({
-    startingPose: INITIAL_POSE,
     kinds: cast,
     street: () => instance.street,
     shake: response,

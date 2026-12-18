@@ -1,4 +1,3 @@
-import type { Pose } from '../../units/shared/pose-sheet.js';
 import type { Cast } from '../../units/cast.js';
 import type { Street } from '../street.js';
 import type { StreetShake } from '../shake.js';
@@ -17,8 +16,6 @@ import { UnitKind } from '../../units/kinds.js';
 
 /** What the playfield is made from. */
 export interface PlayfieldOptions {
-  /** The pose every place shows before a unit has stood in it. */
-  readonly startingPose: Pose;
   /** The class and the description of every kind that can stand in the street. */
   readonly kinds: Pick<Cast, 'unitClasses' | 'roles' | 'sheets'>;
   /** The street being played. */
@@ -29,9 +26,9 @@ export interface PlayfieldOptions {
 }
 
 /**
- * The street while it is played: its five places, who stands in them, who may enter, and how everyone
- * moves. The street's script sends units in (`enter`), the camera carries them (`scrollLeft`), and the
- * stage loop runs them once a frame, from the highest place down: `act`, `chooseActions`, `move`.
+ * The street while it is played: who stands in it, who may enter, and how everyone moves. The
+ * street's script sends units in (`enter`), the camera carries them (`scrollLeft`), and the stage loop
+ * runs them once a frame, the newest first and the player last: `act`, `chooseActions`, `move`.
  */
 export class Playfield {
   readonly slots: Slots;
@@ -42,9 +39,9 @@ export class Playfield {
   private readonly services: UnitServices;
 
   constructor(private readonly options: PlayfieldOptions) {
-    const { startingPose, kinds, shake, redrawLives } = options;
+    const { kinds, shake, redrawLives } = options;
 
-    this.slots = new Slots(startingPose);
+    this.slots = new Slots();
     this.units = new UnitRoster({ slots: this.slots, unitClasses: kinds.unitClasses });
     this.spawner = new UnitSpawner(this.slots, this.units, kinds);
     this.motion = new SlotMotion(this.slots, this.geometry, shake);
@@ -122,7 +119,7 @@ export class Playfield {
 
   /** A stage is over: nothing glides on. */
   stopGliding(): void {
-    for (const slot of this.slots.allSlots()) {
+    for (const slot of this.slots.inUse()) {
       slot.motion.framesLeft = 0;
     }
   }
