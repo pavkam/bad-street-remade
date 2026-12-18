@@ -5,6 +5,7 @@ import { BaseSession } from '../../dist/session/base-session.js';
 import { TwoPlayerSession } from '../../dist/session/two-player-session.js';
 import { StagePlay } from '../../dist/streets/stage-play.js';
 import { opposing } from '../../dist/streets/player-orders.js';
+import { NO_KEYS } from '../../dist/testing/no-keys.js';
 import { buttonsOf, holdButtons, maskOf } from './buttons.mjs';
 import { packedFromPoints } from './bcd-score.mjs';
 import { completionOfByte } from './stage-completion.mjs';
@@ -257,6 +258,10 @@ export function startOnStreet(session, streetId) {
  * uses it.
  */
 export function useMode(game, count) {
+  if (count > 0) {
+    game.keyboard ??= NO_KEYS;
+  }
+
   const previous = game.session;
 
   if (previous.playerCount === count) {
