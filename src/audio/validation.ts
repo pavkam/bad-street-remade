@@ -1,45 +1,5 @@
+import { validateArray, validateInteger, validateNumber, validateObject } from '../utils.js';
 import type { NoiseBurst, Part } from './index.js';
-
-/** Reject null, arrays and primitive values before reading an options object. */
-export function validateObject(value: unknown, name: string): void {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    throw new TypeError(`${name} must be an object`);
-  }
-}
-
-/** Check an array supplied by a caller without losing the element type of a readonly array. */
-export function validateArray(value: unknown, name: string): void {
-  if (!Array.isArray(value)) {
-    throw new TypeError(`${name} must be an array`);
-  }
-}
-
-/** Check numeric arguments before arithmetic can coerce strings or propagate NaN. */
-export function validateNumber(value: number, name: string): void {
-  if (typeof value !== 'number') {
-    throw new TypeError(`${name} must be a number`);
-  }
-
-  if (!Number.isFinite(value)) {
-    throw new RangeError(`${name} must be finite`);
-  }
-}
-
-/** Check a whole-number count or pitch against its inclusive bounds. */
-export function validateInteger(
-  value: number,
-  name: string,
-  minimum = 0,
-  maximum = Number.MAX_SAFE_INTEGER,
-): void {
-  validateNumber(value, name);
-
-  if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
-    throw new RangeError(
-      `${name} must be an integer between ${String(minimum)} and ${String(maximum)}`,
-    );
-  }
-}
 
 /** Check a track without starting its parts, which may run indefinitely. */
 export function validateParts(parts: readonly Part[]): void {

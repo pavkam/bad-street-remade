@@ -5,7 +5,6 @@ import { Game } from '../dist/game/game.js';
 import embedded from '../dist/page/compiled-artwork.js';
 import { BrowserGame } from '../dist/page/browser-game.js';
 import { impact } from '../dist/sounds/impact.js';
-import { pendingKeys } from './adapters/engine-views.mjs';
 import { colourOf } from '../dist/rendering/colour.js';
 
 /** Native browser services are mocked at the boundary; the real game components are assembled. */
@@ -542,7 +541,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
 
   send('keydown', 'F1', 'F1');
   send('keydown', 'F1', 'F1', { repeat: true });
-  assert.equal(pendingKeys(active.keyboard), 2);
+  assert.equal(active.keyboard.pendingCount, 2);
   assert.equal(active.pollKey(), 'F1');
   assert.equal(active.audio.soundEnabled, sound);
   send('keydown', 'ArrowLeft', 'ArrowLeft');

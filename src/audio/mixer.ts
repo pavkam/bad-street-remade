@@ -1,7 +1,6 @@
-import { ok } from '../utils.js';
+import { ok, validateArray, validateInteger, validateObject } from '../utils.js';
 import type { Channel } from './channel.js';
 import { COARSE, PITCH_RANGE } from './pitch.js';
-import { validateArray, validateInteger, validateObject } from './validation.js';
 
 /** Tracks pitch changes and attacks independently for each part. */
 export interface Mixer {

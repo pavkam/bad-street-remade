@@ -1,7 +1,6 @@
-import { ok } from '../utils.js';
+import { ok, validateInteger, validateObject } from '../utils.js';
 import type { Instruction } from './index.js';
 import { COARSE, PITCH_RANGE, wrap } from './pitch.js';
-import { validateInteger, validateObject } from './validation.js';
 
 type Settings = NonNullable<Instruction['vibrato']>;
 

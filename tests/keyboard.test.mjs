@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Keyboard } from '../dist/game/keyboard.js';
+import { keyboard as createKeyboard } from '../dist/game/keyboard.js';
 import { playKeyboard } from './replays/keyboard.mjs';
 
 // The baseline (written by tools/baseline/write-baseline.mjs) holds, for each poll step of keyboardSteps(), the
@@ -24,7 +24,7 @@ test('keyboard polls and hotkeys keep their baseline, for every press a page can
 });
 
 test('the buttons a caller was given stay as they were when later keys go down and up', () => {
-  const keyboard = new Keyboard();
+  const keyboard = createKeyboard();
 
   keyboard.press('ArrowRight');
   const before = keyboard.heldButtons();
@@ -36,7 +36,7 @@ test('the buttons a caller was given stay as they were when later keys go down a
 });
 
 test('the keyboard takes the keys of the game and leaves the others to the page', () => {
-  const keyboard = new Keyboard();
+  const keyboard = createKeyboard();
 
   for (const [code, key] of [
     ['F5', 'F5'],
@@ -68,4 +68,20 @@ test('the keyboard takes the keys of the game and leaves the others to the page'
   keyboard.releaseAll();
   assert.equal(keyboard.heldButtons().size, 0);
   assert.equal(keyboard.release('ArrowUp'), false);
+});
+
+test('keyboard handlers work detached and reject invalid input before changing state', () => {
+  const keys = createKeyboard();
+  const { press, release, nextKey, heldButtons, releaseAll } = keys;
+
+  assert.equal(press('Enter'), true);
+  assert.throws(() => press('ArrowRight', null), TypeError);
+  assert.throws(() => press(1, 'a'), TypeError);
+  assert.throws(() => release({}), TypeError);
+  assert.equal(keys.pendingCount, 1);
+  assert.deepEqual([...heldButtons()], ['attack']);
+  assert.equal(release('Enter'), true);
+  releaseAll();
+  assert.equal(nextKey(), '\r');
+  assert.equal(keys.pendingCount, 0);
 });

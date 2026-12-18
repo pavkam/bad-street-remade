@@ -1,7 +1,7 @@
 import type { GlideOptions, Instruction, Note, NoteOptions, VibratoOptions } from './index.js';
 import { parseNote, PITCH_RANGE } from './pitch.js';
 import { STEPS_PER_SECOND, stepsFor } from './time.js';
-import { validateInteger, validateNumber, validateObject } from './validation.js';
+import { validateInteger, validateNumber, validateObject } from '../utils.js';
 
 // Leave room for the distance between the two pitches at either end of the glide.
 const MAX_WRAPS = Math.floor(Number.MAX_SAFE_INTEGER / PITCH_RANGE);
