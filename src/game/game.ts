@@ -14,7 +14,7 @@ import { checkedRandom, validateGame, validateSession } from './validation.js';
 import { keyboard } from './keyboard.js';
 import { ok, randomInteger, validateInteger } from '../utils.js';
 import { compositor } from '../rendering/compositor.js';
-import { type Picture, PICTURE_SIZE } from '../rendering/index.js';
+import { type Picture, PICTURE_SIZE, validatePicture } from '../rendering/index.js';
 import { TextScreen } from '../lobby/text-screen.js';
 import { StreetScenery } from '../streets/street-scenery.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
@@ -383,6 +383,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
         return;
       }
 
+      validatePicture(picture);
       instance.host.present(picture);
 
       // A queued key can shorten the hold, but the picture gets at least its first tick.

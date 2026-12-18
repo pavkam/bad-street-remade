@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fitViewport } from '../dist/rendering/viewport.js';
+import { fitViewport } from '../dist/rendering/browser-presenter.js';
 
 // The picture is shown 4:3, whatever pixels it has, at the largest scale that fits.
 const cases = [

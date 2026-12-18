@@ -1,12 +1,6 @@
 /*
- * The rendering system: a compositor of layers. It knows nothing of what it shows. Whoever has something
- * to show implements a `Layer`; the `Compositor` (compositor.ts) lays the layers over each other, the first
- * one at the back, and a `Presenter` puts the picture that comes out in front of somebody.
- *
- * A layer never meets a pixel. It says which part of the screen it covers (`frame`) and which part of its own
- * world is seen there (`view`), and it draws in the measure of that world: percents of the screen unless it
- * says otherwise, metres or the steps of a man if it does. Scrolling a layer is moving its view, and the size of
- * the picture that comes out is the compositor's alone.
+ * The game decides when to compose and present. Layers describe where to draw in their own
+ * coordinates. Only the compositor maps those coordinates to pixels.
  */
 
 /** A width and a height. */
@@ -17,11 +11,39 @@ export interface Size {
 
 /** Each row holds packed pixels from `colourOf` or `SCREEN_COLOURS.Transparent`. */
 export interface Picture extends Size {
-  readonly pixels: Uint32Array;
+  readonly pixels: Uint32Array<ArrayBuffer>;
 }
 
 /** The game's screen size in pixels before the page scales it to fit. */
 export const PICTURE_SIZE: Size = { width: 320, height: 200 };
+
+/** Screens and source pictures must have whole, non-empty pixel dimensions. */
+export function validateSize({ width, height }: Size): void {
+  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width <= 0 || height <= 0) {
+    throw new RangeError('A picture needs positive whole pixel dimensions');
+  }
+}
+
+/** Check the whole source before clipping can hide a truncated row. */
+export function validatePicture(picture: Picture): void {
+  validateSize(picture);
+
+  if (!(picture.pixels instanceof Uint32Array)) {
+    throw new TypeError('Picture pixels must be a Uint32Array');
+  }
+
+  if (picture.pixels.length !== picture.width * picture.height) {
+    throw new RangeError('Picture dimensions do not match its pixels');
+  }
+}
+
+/** A live RGBA view of exactly this picture. Copy it only when retaining a frame. */
+export function rgbaBytes(picture: Picture): Uint8ClampedArray<ArrayBuffer> {
+  validatePicture(picture);
+  const { pixels } = picture;
+
+  return new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, pixels.byteLength);
+}
 
 /** A part of something: where its upper left corner is and how large it is. */
 export interface Area extends Size {
@@ -86,7 +108,7 @@ export interface Compositor {
   compose(): Picture;
 }
 
-/** Puts pictures in front of somebody. */
+/** Show the current picture synchronously. The game may reuse its pixels as soon as this returns. */
 export interface Presenter {
   present(picture: Picture): void;
 }

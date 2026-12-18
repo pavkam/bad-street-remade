@@ -1,7 +1,7 @@
 import { font } from '../adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { decodePicture } from '../../dist/rendering/browser-presenter.js';
+import { rgbaBytes } from '../../dist/rendering/index.js';
 import { game as createGame } from '../../dist/game/game.js';
 import artwork from '../../dist/page/compiled-artwork.js';
 import { impact } from '../../dist/sounds/impact.js';
@@ -50,9 +50,10 @@ export async function playInNode(keys, count) {
       }
     },
     onPicture: (picture) => {
-      const { width, height, pixels } = decodePicture(picture);
+      // A recording outlives the next draw into the same picture.
+      const { width, height } = picture;
 
-      pictures.push({ width, height, pixels });
+      pictures.push({ width, height, pixels: rgbaBytes(picture).slice() });
     },
   });
   const game = createGame({ artwork, font }, host.environment);
