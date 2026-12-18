@@ -27,13 +27,7 @@ const sheet = poseSheet(
       picture: null,
     },
   },
-  // The shared timeout action lands in the rider's upright pose.
-  {
-    stance: 'RideForward',
-    recoveryHidden: 'Hidden',
-    recoveryRide: 'RideForward',
-    recoveryCrouched: 'RideCrouched',
-  },
+  { recoveryHidden: 'Hidden', recoveryRide: 'RideForward', recoveryCrouched: 'RideCrouched' },
   { common: { anchor: 96 } },
 );
 const { poses } = sheet;
@@ -79,6 +73,12 @@ class Motorcyclist extends Enemy {
       default:
         return super.answerToImpact(impact);
     }
+  }
+
+  // Street ten can end a wave while the rider still holds both places. The shared
+  // landing action would leave him stationary, blocking every following rider.
+  protected override *whenTimedOut(): UnitSequence {
+    yield this.remove();
   }
 
   /** He is flung away, slower with every frame. */
