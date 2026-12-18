@@ -8,7 +8,7 @@ import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 
 import { replayClock } from './clock.mjs';
 import { assertTapeInput } from './tape-input.mjs';
-import { gameObservation, replayCanvas } from './visible.mjs';
+import { replayCanvas } from './visible.mjs';
 import { frameState } from './game-state.mjs';
 
 const artwork = BUNDLED_ARTWORK;
@@ -87,7 +87,6 @@ export async function replayInput(
   let audio = eventDigest();
   let presentations = eventDigest();
   let pixels = eventDigest();
-  let state = eventDigest();
   let ownState = eventDigest();
   const location = () =>
     `level ${input.level} ${input.name}, stage frame ${frame}, clock tick ${clock.readTick()}`;
@@ -149,7 +148,6 @@ export async function replayInput(
 
         frame++;
         inspectFrame?.(frame, current, location());
-        state.write(gameObservation(current));
         ownState.write(frameState(current));
 
         if (pictures) {
@@ -162,7 +160,6 @@ export async function replayInput(
             {
               frame,
               tick: clock.readTick(),
-              state: state.finish(),
               ownState: ownState.finish(),
               pixels: pixels.finish(),
               presentations: presentations.finish(),
@@ -170,7 +167,6 @@ export async function replayInput(
             },
             location(),
           );
-          state = eventDigest();
           ownState = eventDigest();
           pixels = eventDigest();
           presentations = eventDigest();

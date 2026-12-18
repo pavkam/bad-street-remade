@@ -107,8 +107,6 @@ const SPAWN_INPUTS = [
   [0, 20],
   [16, 100],
 ];
-/** The role byte of a free slot in the original; a build that holds a free slot another way says so in its adapter. */
-const UNUSED_ROLE = 0xff;
 const SPAWN_UPDATES = 160;
 /**
  * The streets the spawns are played on, one for each kind of street rule an actor reads: enemy reach
@@ -146,41 +144,25 @@ function valuesByName(members, omitted = []) {
     .map(([, value]) => value);
 }
 
-/**
- * How the build being run presents an entity record in the form the recordings hold: the adapter the
- * build brings (tests/adapters/recorded/recorded-entity.mjs; tests/adapters/recorded-entity.mjs before the folder), so a field that was renamed or changed its
- * representation compares as what it was. A build without one is compared as it is.
- */
-let recordedForm = (entity) => entity;
+/** How the build being run presents a unit's record: its own `unitRow` (tests/adapters/unit-record.mjs). */
+let rowForm = (entity) => entity;
 
 /** Fields the new build no longer has (see --dropped-field): left out of every row, both builds'. */
 let droppedFields = new Set();
 
-/** How the build being run words an error in the form the recordings hold (its adapter's `recordedError`). */
-let recordedError = (message) => message;
-
-/** How the build being run numbers the cue that is playing, as the recordings do (its adapter's `recordedCue`). */
-let recordedCue = (cue) => cue;
-
 /** An error a build threw, as one line of a scenario's record. */
 function thrown(error) {
-  return `THROW ${recordedError(error.message).slice(0, 80)}`;
+  return `THROW ${error.message.slice(0, 80)}`;
 }
 
 /** Every field of an entity record, and the picture of a pose, as one line. */
 function rowOf(entity) {
   const fields = [];
 
-  const recorded = recordedForm(entity);
+  const recorded = rowForm(entity);
 
   for (const [key, value] of Object.entries(recorded)) {
     if (droppedFields.has(key)) {
-      continue;
-    }
-
-    // The heading of an actor that is not moving: the old build keeps it beside the rate, the new one
-    // holds one signed speed and has no side at 0. Nothing reads it (docs/evidence/removed-actor-routines.md).
-    if (key === 'movingLeft' && recorded.motionRate === 0) {
       continue;
     }
 
@@ -318,9 +300,8 @@ async function noteHeightPhases(root) {
 }
 
 /**
- * The impacts only the player deals. No hit lands one on him, in the original either (the trace is in
- * docs/evidence/removed-actor-routines.md, "The player's answers to his own blows"), and a build from
- * after 2026-12-17 has no answer to one, so he is not given them.
+ * The impacts only the player deals. No hit lands one on him, and the game has no answer to one, so he
+ * is not given them.
  */
 const DEALT_BY_PLAYER_ONLY = [
   'Light',
@@ -338,9 +319,7 @@ async function load(directory) {
   const here = (path) => import(pathToFileURL(`${root}/${path}`).href);
 
   await noteHeightPhases(root);
-  const recorded = await here('tests/adapters/recorded/recorded-entity.mjs')
-    .catch(() => here('tests/adapters/recorded-entity.mjs'))
-    .catch(() => undefined);
+  const { unitRow } = await here('tests/adapters/unit-record.mjs');
   const [spawnPresets, action, streets, stage, components, motion, buttons] = await Promise.all([
     // An older build keeps its presets in a file of their own.
     here('dist/entities/spawn-presets.js').catch(() => unitModule(root, 'kinds.js')),
@@ -373,9 +352,7 @@ async function load(directory) {
   const signals = await unitModule(root, 'signal.js').catch(() => action);
 
   return {
-    presets:
-      spawnPresets.SpawnPreset ??
-      (await here('tests/adapters/recorded/kind-numbers.mjs')).SpawnPreset,
+    presets: spawnPresets.SpawnPreset ?? presetsOf(components),
     // The guard impact no hit delivers is left out where a build still has it, so the draws index the same list.
     impacts: valuesByName(Impact, ['Guard']),
     dealtByPlayerOnly: new Set(DEALT_BY_PLAYER_ONLY.map((name) => Impact[name])),
@@ -390,12 +367,7 @@ async function load(directory) {
       gameWithSlots(new (components.GameComponents ?? components.Game)(options)),
     startMotion: motionStarter(motion),
     heldButtons: heldButtonsOf(buttons),
-    recordedEntity: recorded?.recordedEntity,
-    recordedJumpMomentum: recorded?.recordedJumpMomentum,
-    freeRecordedSlot: recorded?.freeRecordedSlot,
-    recordedError: recorded?.recordedError,
-    recordedCue: recorded?.recordedCue,
-    triggerTimeout: recorded?.triggerTimeout,
+    unitRow,
   };
 }
 
@@ -437,28 +409,19 @@ function sharedCounters(game, build) {
   const kinds = game.cast?.sharedByKind;
 
   return [
-    kinds?.player?.jumpMomentum ?? build.recordedJumpMomentum?.(pool) ?? pool.jumpMomentum,
+    kinds?.player?.jumpMomentum ?? pool.player?.jumpMomentum ?? pool.jumpMomentum,
     (shared?.recovery ?? kinds?.effect.recovery ?? pool.recovery)?.ticksRemaining,
     shared || kinds
       ? (kinds?.effect.verticalPhase ?? lastHeightPhases.get(shared ?? kinds) ?? 0)
       : pool.verticalPhase,
     shared?.facingSnapshot ?? kinds?.effect.facingSnapshot ?? pool.facingSnapshot,
     shared?.armsKeepSwinging ?? kinds?.gorilla.armsKeepSwinging ?? pool.linkedCommandBypass,
-    // The original's threshold a draw must reach: 200 less twice the chance in percent. A draw is at
-    // most 199, so the 201 the original's table holds for "never" is the same as 200 (no chance).
-    shared || kinds
-      ? 200 - 2 * (shared?.throwChancePercent ?? kinds.granny.throwChancePercent)
-      : Math.min(200, pool.rewardThreshold ?? 200 - 2 * pool.grannyThrowChancePercent),
+    shared?.throwChancePercent ?? kinds?.granny.throwChancePercent,
   ];
 }
 
 /** Whether the build itself counts the slot as in use: it asks its own pool, not a constant of the tool. */
 function slotInUse(stage, slot) {
-  // A build from before the pool could say it holds a free slot as the original's role byte.
-  if (typeof stage.game.slots.inUse !== 'function') {
-    return stage.slots[slot].role !== UNUSED_ROLE;
-  }
-
   for (const occupied of stage.game.slots.inUse()) {
     if ((occupied.index ?? occupied.slot) === slot) {
       return true;
@@ -469,19 +432,14 @@ function slotInUse(stage, slot) {
 }
 
 /**
- * Free a slot the way the original does, in the build's own representation: a build whose adapter
- * has `freeRecordedSlot` frees it its own way; one without holds the original's role byte as it is. The
- * run stops when the build still counts the slot as in use afterwards, so the comparison cannot
- * silently go on with an intervention that did not happen.
+ * Free a slot as the game does: the unit leaves the pool. The run stops when the build still counts the
+ * slot as in use afterwards, so the comparison cannot silently go on with an intervention that did not happen.
  */
 function freeSlot(build, stage, slot) {
   const entity = stage.slots[slot];
 
-  if (build.freeRecordedSlot) {
-    build.freeRecordedSlot(entity);
-  } else {
-    entity.role = UNUSED_ROLE;
-  }
+  stage.game.playfield.spawner.leaveRoom(entity);
+  entity.role = undefined;
 
   if (slotInUse(stage, slot)) {
     throw new Error(`Freeing slot ${String(slot)} did not free it in this build`);
@@ -512,12 +470,7 @@ function interventionsFor(build, seed, cast) {
         if (kind === 0) {
           entity.health = 0;
         } else if (kind === 1) {
-          // A build whose adapter does not bring triggerTimeout sets the field the original had.
-          if (build.triggerTimeout) {
-            build.triggerTimeout(entity);
-          } else {
-            entity.timeoutTrigger = 1;
-          }
+          entity.timeout.passed = true;
         } else if (kind === 2) {
           freeSlot(build, stage, slot);
         } else if (kind === 3) {
@@ -575,7 +528,7 @@ function play(build, stage, seed, updates, interventions, keepRows) {
 
     const rows = stage.slots.map(rowOf);
     const shared = [
-      recordedCue(stage.game.audio.playing ?? stage.game.audio.soundSequence),
+      stage.game.audio.playing?.name ?? stage.game.audio.playing,
       ...sharedCounters(stage.game, build),
     ].join('#');
 
@@ -706,6 +659,18 @@ function spawnOrName(game, spawner, name) {
   return spawner.spawns === undefined && game.cast.spawns?.[name] !== undefined
     ? game.cast.spawns[name]
     : name;
+}
+
+/** A build's spawns by a PascalCase name (player, mafioso-from-right: Player, MafiosoFromRight). */
+function presetsOf(components) {
+  const game = new (components.GameComponents ?? components.Game)({ randomInteger: () => 0 });
+
+  return Object.fromEntries(
+    Object.keys(game.cast.spawns).map((name) => [
+      name.replace(/(^|-)(\w)/g, (_, dash, letter) => letter.toUpperCase()),
+      name,
+    ]),
+  );
 }
 
 /** The name of one spawn scenario. */
@@ -912,9 +877,7 @@ provePlayerMoves(newBuild, 'new');
 /** Run a scenario on a build; the new build's unit factors apply to what it reports. */
 function runOn(build, scenario, keepRows) {
   unitFactors = build === newBuild ? newUnits : new Map();
-  recordedForm = build.recordedEntity ?? ((entity) => entity);
-  recordedError = build.recordedError ?? ((message) => message);
-  recordedCue = build.recordedCue ?? ((cue) => cue);
+  rowForm = build.unitRow;
 
   return scenario.run(build, keepRows);
 }
@@ -991,8 +954,7 @@ const all = everything.filter((scenario) => !notPlayed.has(scenario.id));
 const differing = [];
 /**
  * Where the old build stops and the game plays on: a blow reads the width of a linked actor that has
- * left (a bomb after its blast, a freed slot). The original reads the byte that stays in the slot; the
- * old build threw, the game answers the last width (9a07b022, now `Partnership` in src/units/partnership.ts). Such a run is compared
+ * left (a bomb after its blast, a freed slot). The old build threw, the game answers the last width (9a07b022, now `Partnership` in src/units/partnership.ts). Such a run is compared
  * up to the stop, and counted.
  */
 const OLD_BUILD_STOP = 'THROW The actor holds no artwork';

@@ -41,9 +41,9 @@ import {
   timedRemoval,
 } from '../dist/units/enemies/walks.js';
 
-// The long behavior generators, traced as they were before they were split into named
-// sub-generators: every yielded signal, and the entity's record after it and after every call to the
-// actor's own methods. A split keeps the same yields in the same order, so each digest holds.
+// The long behavior generators: every yielded signal, and the unit's record after it and after every call
+// to the unit's own methods. A split into named sub-generators keeps the same yields in the same order, so
+// each digest holds.
 const SCENARIOS = {
   'transformed hit: curls, spins and gets up': {
     preset: 'mafioso-from-right',
@@ -54,81 +54,81 @@ const SCENARIOS = {
     preset: 'mafioso-from-right',
     start: (actor) => actor.answerToImpact(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
-    scripted: { replaceAsset: [true, true], isStaminaDepleted: [true, true, false] },
+    scripted: { changeSize: [true, true], isStaminaDepleted: [true, true, false] },
   },
   'transformed hit: no curled variant free': {
     preset: 'mafioso-from-right',
     start: (actor) => actor.answerToImpact(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
-    scripted: { replaceAsset: [true, false, true] },
+    scripted: { changeSize: [true, false, true] },
   },
   'transformed hit: no transform variant free': {
     preset: 'mafioso-from-right',
     start: (actor) => actor.answerToImpact(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
-    scripted: { replaceAsset: [false] },
+    scripted: { changeSize: [false] },
   },
   'transformed hit: cannot restore, leaves': {
     preset: 'mafioso-from-right',
     start: (actor) => actor.answerToImpact(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
-    scripted: { replaceAsset: [true, true, false] },
+    scripted: { changeSize: [true, true, false] },
   },
   'transformed hit: a fatty struggles free': {
     preset: 'fatty',
     start: (actor) => actor.answerToImpact(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
-    scripted: { replaceAsset: [true, true] },
+    scripted: { changeSize: [true, true] },
   },
   'transformed hit: a fatty lands without restoring': {
     preset: 'fatty',
     start: (actor) => actor.answerToImpact(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
-    scripted: { replaceAsset: [true, false] },
+    scripted: { changeSize: [true, false] },
   },
   'lift: slammed': {
     preset: 'mafioso-from-right',
     start: (actor) => actor.answerToImpact(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
-    scripted: { replaceAsset: [true, true], linkedCommandMatches: [true, true, true] },
+    scripted: { changeSize: [true, true], partnerCommandMatches: [true, true, true] },
   },
   'lift: a fatty struggles free': {
     preset: 'fatty',
     start: (actor) => actor.answerToImpact(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
-    scripted: { replaceAsset: [true, true] },
+    scripted: { changeSize: [true, true] },
   },
   'lift: a fatty cannot restore': {
     preset: 'fatty',
     start: (actor) => actor.answerToImpact(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
-    scripted: { replaceAsset: [true, false] },
+    scripted: { changeSize: [true, false] },
   },
   'lift: no held variant free': {
     preset: 'mafioso-from-right',
     start: (actor) => actor.answerToImpact(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
-    scripted: { replaceAsset: [false] },
+    scripted: { changeSize: [false] },
   },
   'collectable: picked up at once': {
     preset: 'flying-heart',
     method: 'collectableApproach',
-    scripted: { interact: [true] },
+    scripted: { strike: [true] },
   },
   'collectable: bobs, then is collected': {
     preset: 'flying-heart',
     method: 'collectableApproach',
-    scripted: { interact: [false, false, false, true] },
+    scripted: { strike: [false, false, false, true] },
   },
   'collectable: bobs out and is removed': {
     preset: 'flying-heart',
     method: 'collectableApproach',
-    scripted: { interact: Array(40).fill(false), isPastPickupTurnHeight: [false] },
+    scripted: { strike: Array(40).fill(false), isPastPickupTurnHeight: [false] },
   },
   'collectable: bobs out and turns around': {
     preset: 'flying-heart',
     method: 'collectableApproach',
-    scripted: { interact: [...Array(40).fill(false), true], isPastPickupTurnHeight: [true] },
+    scripted: { strike: [...Array(40).fill(false), true], isPastPickupTurnHeight: [true] },
   },
   'granny: earned bonus bubble': {
     preset: 'granny-from-right',
@@ -138,16 +138,16 @@ const SCENARIOS = {
   'granny: no show': {
     preset: 'granny-from-right',
     method: 'rewardCheck',
-    scripted: { recordBonusProgress: [false], randomAtLeast: [false] },
+    scripted: { recordBonusProgress: [false], chance: [false] },
   },
   'granny: show-off with lift-off': {
     preset: 'granny-from-right',
     method: 'rewardCheck',
     scripted: {
       recordBonusProgress: [false],
-      randomAtLeast: [true, false],
-      passesEntryLimit: [false],
-      replaceAsset: [true],
+      chance: [true, false],
+      isBeyondEntryLimit: [false],
+      changeSize: [true],
     },
   },
   'granny: show-off without lift-off, entry limit passed': {
@@ -155,22 +155,22 @@ const SCENARIOS = {
     method: 'rewardCheck',
     scripted: {
       recordBonusProgress: [false],
-      randomAtLeast: [true, false],
-      passesEntryLimit: [true],
-      replaceAsset: [false],
+      chance: [true, false],
+      isBeyondEntryLimit: [true],
+      changeSize: [false],
     },
   },
   'gorilla: past the entry limit it just walks': {
     preset: 'gorilla',
     method: 'boundaryApproach',
-    scripted: { passesEntryLimit: [true] },
+    scripted: { isBeyondEntryLimit: [true] },
   },
   'gorilla: jumps, leaps and stalks': {
     preset: 'gorilla',
     method: 'boundaryApproach',
     scripted: {
-      passesEntryLimit: [false],
-      randomAtLeast: [false],
+      isBeyondEntryLimit: [false],
+      chance: [false],
       isPlayerWithinLeapRange: [false, true],
       isPlayerWithinMarginalReach: [false, true, false, true],
     },
@@ -179,8 +179,8 @@ const SCENARIOS = {
     preset: 'gorilla',
     method: 'boundaryApproach',
     scripted: {
-      passesEntryLimit: [false],
-      randomAtLeast: [true, false],
+      isBeyondEntryLimit: [false],
+      chance: [true, false],
       isPlayerWithinLeapRange: [true],
     },
   },
@@ -196,7 +196,7 @@ const SCENARIOS = {
     preset: 'mafioso-from-right',
     start: (actor) => actor.answerToImpact(Impact.Combination),
     script: (actor) => heldComboReaction(actor),
-    scripted: { repeat: [true, false, true, true, false], isStaminaDepleted: [true, false] },
+    scripted: { anotherPass: [true, false, true, true, false], isStaminaDepleted: [true, false] },
   },
   'combo: finishes interruptible': {
     preset: 'mafioso-from-right',
@@ -217,7 +217,7 @@ const SCENARIOS = {
     preset: 'mafioso-from-right',
     start: (actor) => actor.answerToImpact(Impact.Knockback),
     script: (actor) => linkedKnockback(actor),
-    scripted: { linkedActionActive: [true, true, false] },
+    scripted: { partnerActionActive: [true, true, false] },
   },
   'hit: low': {
     preset: 'mafioso-from-right',
@@ -262,7 +262,7 @@ const SCENARIOS = {
     preset: 'bulldog',
     start: (actor) => actor.answerToImpact(Impact.Knockback),
     method: 'timeoutKnockback',
-    scripted: { linkedActionActive: [true, false] },
+    scripted: { partnerActionActive: [true, false] },
   },
   'walk: the standard walk': {
     preset: 'mafioso-from-right',
@@ -275,35 +275,35 @@ const SCENARIOS = {
   'exit: the standard exit walks until clear of the screen': {
     preset: 'mafioso-from-right',
     script: (actor) => standardExit(actor),
-    scripted: { clearBoundaryModeAndCheckExitBand: [false, false, true] },
+    scripted: { isInExitBand: [false, false, true] },
   },
   'exit: the standard exit when already clear': {
     preset: 'mafioso-from-right',
     script: (actor) => standardExit(actor),
-    scripted: { clearBoundaryModeAndCheckExitBand: [true] },
+    scripted: { isInExitBand: [true] },
   },
   'exit: the four-frame exit': {
     preset: 'granny-from-right',
     script: (actor) => fourFrameExit(actor),
-    scripted: { clearBoundaryModeAndCheckExitBand: [false, true] },
+    scripted: { isInExitBand: [false, true] },
   },
   'removal: a dead actor lies still, then is removed': {
     preset: 'mafioso-from-right',
     start: (actor) => actor.answerToDeath(),
     script: (actor) => timedRemoval(actor),
-    scripted: { repeat: [true, true, false] },
+    scripted: { anotherPass: [true, true, false] },
   },
   'player: held linked strike misses': {
     preset: 'mafioso-from-right',
     slot: 0,
     script: (actor) => new HeldLinkedStrike(actor).perform(),
-    scripted: { interact: [false] },
+    scripted: { strike: [false] },
   },
   'player: held linked strike lifts and throws': {
     preset: 'mafioso-from-right',
     slot: 0,
     script: (actor) => new HeldLinkedStrike(actor).perform(),
-    scripted: { interact: [true] },
+    scripted: { strike: [true] },
     setup: (game) => {
       const actor = game.units.get(0);
       let holds = 0;
@@ -328,19 +328,13 @@ const SCENARIOS = {
     preset: 'fatty',
     slot: 0,
     script: (actor) => new HeldLinkedStrike(actor).perform(),
-    scripted: { interact: [true] },
+    scripted: { strike: [true] },
     setup: (game) => {
       game.slots.items[0].target = game.slots.items[1];
     },
   },
 };
 
-// The digests were recorded on 8894b33, where the one-caller helpers (face's four, the artwork save and
-// restore, the facing snapshot, the player-facing test, the prop's line draw) were still methods. The
-// trace does not name those calls but takes the actor's whole record (and the player's and the shared
-// counters) after every remaining call as well as after every yield, so what a helper wrote, and
-// when, is still in the digest; the earlier table, which named every call, was retired with them.
-// `DETAILED_RECORDING=1 node --test tests/yield-sequences.test.mjs` prints the table.
 // Scenarios only the detailed trace has: the effect's recovery and the facing snapshot, which no
 // behavior above reaches. The motorcyclist recovers through beginFixedRecovery; a change of facing
 // after the snapshot saves the action and takes a new snapshot.
@@ -429,10 +423,7 @@ const DETAILED_EXTRA = {
 };
 const ALL_DETAILED = { ...SCENARIOS, ...DETAILED_EXTRA };
 
-// The detailed trace of every scenario: the whole record after every call and every yield, with the
-// actor's lifecycle plumbing and the one-caller helpers not named (see PLUMBING and INLINED_HELPERS in the
-// adapter). Recorded on 3f7777b, before the actor classes were merged; the earlier table, which named
-// the plumbing, was retired with the merge.
+// The detailed trace of every scenario: the whole record after every yield, and every call the unit makes.
 const DETAILED = JSON.parse(
   readFileSync(new URL('./fixtures/yield-sequences-detailed.json', import.meta.url), 'utf8'),
 );

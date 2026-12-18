@@ -160,9 +160,9 @@ const routes = [
       afterFrame: 140,
       worldColumn: 92,
       actors: [
-        [6, 0],
-        [4, 2],
-        [13, 3],
+        ['bulldog', 0],
+        ['granny', 2],
+        ['speech-bubble', 3],
       ],
     },
     keys: {
@@ -210,9 +210,9 @@ const routes = [
       afterFrame: 180,
       worldColumn: 158,
       actors: [
-        [18, 10],
-        [1, 0],
-        [19, 3],
+        ['scalper', 10],
+        ['mafioso', 0],
+        ['bomb', 3],
       ],
     },
     keys: {
@@ -240,9 +240,9 @@ const routes = [
       afterFrame: 180,
       worldColumn: 210,
       actors: [
-        [6, 2],
-        [18, 10],
-        [13, 3],
+        ['bulldog', 2],
+        ['scalper', 10],
+        ['speech-bubble', 3],
       ],
     },
     keys: {
