@@ -1,5 +1,5 @@
 import type { UnitContext, UnitServices, UnitUpdate } from './index.js';
-import { Interruption, type Slot } from './state.js';
+import { Interruption, type UnitState } from './state.js';
 import { ActionScript } from './action-script.js';
 import { Reactions } from './reactions.js';
 import {
@@ -27,7 +27,7 @@ export abstract class UnitEngine {
 
   constructor(
     readonly game: UnitContext,
-    readonly state: Slot,
+    readonly state: UnitState,
   ) {}
 
   get removed(): boolean {

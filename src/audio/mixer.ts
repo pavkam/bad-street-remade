@@ -8,7 +8,7 @@ export interface Mixer {
   next(channels: readonly Channel[]): readonly number[];
 }
 
-/** Start a mix with no pitch history. Each part keeps its slot through rests and releases. */
+/** Start a mix with no pitch history. Each part keeps its state through rests and releases. */
 export function mixer(): Mixer {
   const history: { coarse: number; fine: number }[] = [];
 

@@ -1,6 +1,6 @@
 import { isLeftOf } from '../streets/landmarks.js';
 import { Facing, facingOf, headingOf, oppositeFacing, UnitDirection } from './facing.js';
-import { partnerOf, type Slot } from './state.js';
+import { partnerOf, type UnitState } from './state.js';
 import { RULE_GRID_UNITS, worldCoordinate } from './world.js';
 
 /**
@@ -33,7 +33,7 @@ export type Turn =
   | 'left';
 
 /** Turns the unit in `state`; its picture is redrawn whether or not the side changed. */
-export function turn(state: Slot, toward: Turn): void {
+export function turn(state: UnitState, toward: Turn): void {
   switch (toward) {
     case 'attacker-direction':
     case 'attacker':

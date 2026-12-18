@@ -34,7 +34,7 @@ export function defineCameraReplays(shard, shards) {
 
   test('player position selects and releases both scroll requests at the street thresholds', () => {
     const game = createGame();
-    const player = game.slots.player;
+    const player = game.units.player;
 
     for (const expected of scrollRequests) {
       player.x = expected.x;

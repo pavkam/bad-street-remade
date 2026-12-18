@@ -129,11 +129,11 @@ export async function replayNameEntry(spec, random) {
         }
 
         frame++;
-        const { session, slots } = components;
+        const { session, units } = components;
 
         if (frame === FIRST_SEED_FRAME) {
           session.active.lives = 1;
-          slots.player.health = 0;
+          units.player.health = 0;
           const owner = spec.players === 2 ? session.alternate : session.active;
 
           setScore(owner, packedFromPoints(spec.points));
@@ -149,7 +149,7 @@ export async function replayNameEntry(spec, random) {
         ) {
           secondDeathFrame = frame + SECOND_DEATH_DELAY;
         } else if (frame === secondDeathFrame) {
-          slots.player.health = 0;
+          units.player.health = 0;
         }
       },
     },

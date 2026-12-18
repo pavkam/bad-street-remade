@@ -2,14 +2,14 @@ import type { Camera } from './camera.js';
 import { Encounter, type EncounterContext } from './encounter.js';
 import { EncounterState } from './encounter-state.js';
 import type { Playfield } from './playfield/playfield.js';
-import type { Slots } from './playfield/slots.js';
+import type { StreetUnits } from './playfield/street-units.js';
 import type { Street } from './street.js';
 import type { StreetScenery } from './street-scenery.js';
 
 /** The director and its encounters share the live session, playfield and camera. */
 type StageDirectorContext = EncounterContext & {
   readonly playfield: Pick<Playfield, 'move' | 'scrollLeft'> & {
-    readonly slots: Pick<Slots, 'advanceTimeouts'>;
+    readonly units: Pick<StreetUnits, 'advanceTimeouts'>;
   };
   readonly streets: readonly Street[];
   readonly camera: Pick<Camera, 'advance' | 'worldColumn'>;
@@ -73,7 +73,7 @@ export class StageDirector {
   }
 
   advanceEncounters(): void {
-    this.game.playfield.slots.advanceTimeouts();
+    this.game.playfield.units.advanceTimeouts();
 
     if (!this.running) {
       throw new Error('No encounter has been started');

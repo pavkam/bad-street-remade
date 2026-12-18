@@ -68,7 +68,7 @@ function* heavyThrown(unit: Fighter): UnitSequence {
 /** The fight cloud variant is free: the unit goes into the cloud, hands recovery to the idle check and spins. */
 function* enterFightCloud(unit: Fighter, untransformed: Standing): UnitSequence {
   // The fight cloud is shifted along when the player faces left.
-  if (unit.game.slots.player.facing === Facing.Left) {
+  if (unit.game.units.player.facing === Facing.Left) {
     unit.nudge(CLOUD_SHIFT);
   }
 

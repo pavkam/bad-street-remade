@@ -10,8 +10,7 @@ import type { TextScreen } from '../lobby/text-screen.js';
 import type { StreetScenery } from '../streets/street-scenery.js';
 import type { StageDirector } from '../streets/stage-director.js';
 import type { Cast } from '../units/cast.js';
-import type { UnitRoster } from '../streets/playfield/roster.js';
-import type { Slots } from '../streets/playfield/slots.js';
+import type { StreetUnits } from '../streets/playfield/street-units.js';
 import type { Camera } from '../streets/camera.js';
 import type { StreetShake } from '../streets/shake.js';
 import type { PurseBonus } from '../units/enemies/granny.js';
@@ -126,8 +125,8 @@ export interface Game {
   readonly audio: SoundSystem;
   readonly playfield: Playfield;
   readonly cast: Cast;
-  readonly units: UnitRoster;
-  readonly slots: Slots;
+  /** Everyone in the street (the playfield's). */
+  readonly units: StreetUnits;
   readonly camera: Camera;
   readonly response: StreetShake;
   readonly scenery: StreetScenery;

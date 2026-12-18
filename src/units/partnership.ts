@@ -1,8 +1,8 @@
-import { heldWidth, partnerOf, type Slot } from './state.js';
+import { heldWidth, partnerOf, type UnitState } from './state.js';
 
 /**
  * What a unit remembers of its partner: its attacker, its spawner, whoever last broadcast to it, or
- * the player. Who the partner is stands in the slot (`Slot.partner`), where the street reads it too.
+ * the player. Who the partner is stands in the state (`UnitState.partner`), where the street reads it too.
  */
 export class Partnership {
   /**
@@ -11,10 +11,10 @@ export class Partnership {
    */
   private lastWidth = 0;
 
-  constructor(private readonly state: Slot) {}
+  constructor(private readonly state: UnitState) {}
 
   /** The unit is now partnered with `other`. */
-  take(other: Slot): void {
+  take(other: UnitState): void {
     this.state.partner = other;
     this.width();
   }

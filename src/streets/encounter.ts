@@ -15,7 +15,7 @@ import type {
   StreetSequence,
 } from './index.js';
 import type { Playfield } from './playfield/playfield.js';
-import type { Slots } from './playfield/slots.js';
+import type { StreetUnits } from './playfield/street-units.js';
 import type { Street } from './street.js';
 import { StreetSignal } from './street-signal.js';
 
@@ -25,7 +25,7 @@ type EncounterStatus = 'ready' | 'running' | 'waiting' | 'yielded' | 'finished' 
 export interface EncounterContext {
   readonly camera: Pick<Camera, 'hasPassedColumn'>;
   readonly playfield: Pick<Playfield, 'enter'> & {
-    readonly slots: Pick<Slots, 'hasAnyOf' | 'enemies'>;
+    readonly units: Pick<StreetUnits, 'hasAnyOf' | 'enemies'>;
   };
   readonly session: Pick<Session, 'active'>;
   readonly spawns: Cast['spawns'];
@@ -183,13 +183,13 @@ export class Encounter implements EncounterScene {
   triggerEnemyTimeouts(cast?: EnemyCast, which: EnemyFilter = {}): void {
     const requested = cast && this.spawnOf(cast, 'a timeout', which.from);
 
-    for (const slot of this.game.playfield.slots.enemies()) {
-      if (isSize(slot.standing, UnitSize.Prop)) {
+    for (const { state } of this.game.playfield.units.enemies()) {
+      if (isSize(state.standing, UnitSize.Prop)) {
         continue;
       }
 
-      if (requested === undefined || slot.spawn === requested) {
-        slot.timeout.passed = true;
+      if (requested === undefined || state.spawn === requested) {
+        state.timeout.passed = true;
       }
     }
   }
@@ -277,7 +277,7 @@ export class Encounter implements EncounterScene {
     const spawn = this.spawnOf(cast, label, which.from);
 
     return this.retry(() => {
-      const waiting = this.game.playfield.slots.hasAnyOf(spawn);
+      const waiting = this.game.playfield.units.hasAnyOf(spawn);
 
       this.encounter.unavailableSpawn = waiting ? 'skip' : 'retry';
 
@@ -298,7 +298,7 @@ export class Encounter implements EncounterScene {
   repeatWhileEnemiesRemain(cast: EnemyCast, label: string, which: EnemyFilter = {}): StreetSignal {
     const spawn = this.spawnOf(cast, label, which.from);
 
-    const repeat = this.game.playfield.slots.hasAnyOf(spawn);
+    const repeat = this.game.playfield.units.hasAnyOf(spawn);
 
     return this.repeatWave(repeat);
   }

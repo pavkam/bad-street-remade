@@ -1,5 +1,5 @@
-import { hasActed, heldWidth, type Slot } from '../../units/state.js';
-import type { Slots } from './slots.js';
+import { hasActed, heldWidth, type UnitState } from '../../units/state.js';
+import type { StreetUnits } from './street-units.js';
 import { isSize, UnitSize } from '../../units/unit-size.js';
 import { Facing } from '../../units/facing.js';
 import type { Pose } from '../../units/shared/pose-sheet.js';
@@ -42,7 +42,7 @@ interface PlacedSprite {
  * even row; the prop is not drawn when its column
  * or its anchor is zero.
  */
-function propPlace(prop: Slot): { x: number; y: number } | undefined {
+function propPlace(prop: UnitState): { x: number; y: number } | undefined {
   if (!hasActed(prop)) {
     return undefined;
   }
@@ -60,7 +60,7 @@ export class UnitLayer implements Layer {
   private correction = 0;
 
   constructor(
-    private readonly slots: Pick<Slots, 'present' | 'player'>,
+    private readonly units: Pick<StreetUnits, 'present' | 'player'>,
     /** Every pose's picture: the shipped ones and those the game's families bring. */
     private readonly pictures: ReadonlyMap<string, Picture>,
     private readonly camera: Pick<Camera, 'view'>,
@@ -76,14 +76,17 @@ export class UnitLayer implements Layer {
    * last, over them all.
    */
   draw(surface: Surface): void {
-    const { player } = this.slots;
-    const others = this.slots.present().filter((slot) => slot !== player);
+    const { player } = this.units;
+    const others = this.units
+      .present()
+      .map(({ state }) => state)
+      .filter((state) => state !== player);
 
-    for (const slot of player.role === undefined ? others : [...others, player]) {
-      const placed = this.place(slot, slot === player ? this.playerCorrection(player) : 0);
+    for (const state of player.role === undefined ? others : [...others, player]) {
+      const placed = this.place(state, state === player ? this.playerCorrection(player) : 0);
 
       if (placed) {
-        this.drawPose(surface, slot, placed);
+        this.drawPose(surface, state, placed);
       }
     }
 
@@ -99,7 +102,7 @@ export class UnitLayer implements Layer {
    * the picture is drawn, because only then has this update's geometry said whether the player
    * stands on the floor row; at the moment the pose is shown that is still last update's answer.
    */
-  private playerCorrection(player: Slot): number {
+  private playerCorrection(player: UnitState): number {
     if (this.correctedPose !== player.shownPose) {
       this.correctedPose = player.shownPose;
       this.correction = player.onFloorRow ? PLAYER_POSE_ORIGIN_CORRECTION : 0;
@@ -112,13 +115,13 @@ export class UnitLayer implements Layer {
    * The box of the unit's sprite, or undefined when nothing is drawn. A prop has its own rule
    * (`propPlace`).
    */
-  private place(slot: Slot, correction: number): PlacedSprite | undefined {
-    const pose = slot.shownPose;
+  private place(state: UnitState, correction: number): PlacedSprite | undefined {
+    const pose = state.shownPose;
     let x: number;
     let y: number;
 
-    if (isSize(slot.standing, UnitSize.Prop)) {
-      const place = propPlace(slot);
+    if (isSize(state.standing, UnitSize.Prop)) {
+      const place = propPlace(state);
 
       if (place === undefined) {
         return undefined;
@@ -126,8 +129,8 @@ export class UnitLayer implements Layer {
 
       ({ x, y } = place);
     } else {
-      x = gridX(slot.x);
-      y = evenRow(slot.y);
+      x = gridX(state.x);
+      y = evenRow(state.y);
     }
 
     if (pose === undefined) {
@@ -138,12 +141,12 @@ export class UnitLayer implements Layer {
 
     let right: number;
 
-    if (slot.facing === Facing.Right) {
+    if (state.facing === Facing.Right) {
       right = worldCoordinate(worldCoordinate(x + drawn.bearing) + drawn.width);
     } else {
       // A mirrored picture is laid out inside the picture's size: its right edge is that width from
       // the origin, less the bearing (tests/artwork-layout.test.mjs).
-      right = worldCoordinate(x + heldWidth(slot) - drawn.bearing);
+      right = worldCoordinate(x + heldWidth(state) - drawn.bearing);
     }
 
     const bottom = wrapPage(y - drawn.bottomInset - correction);
@@ -151,7 +154,7 @@ export class UnitLayer implements Layer {
     return { pose, left: right - drawn.width, top: wrapPage(bottom - drawn.height) };
   }
 
-  private drawPose(surface: Surface, slot: Slot, { pose, left, top }: PlacedSprite): void {
+  private drawPose(surface: Surface, state: UnitState, { pose, left, top }: PlacedSprite): void {
     // A pose that draws nothing holds the unit's place only.
     if (pose.image === undefined) {
       return;
@@ -163,7 +166,7 @@ export class UnitLayer implements Layer {
       throw new RangeError(`No picture for sprite ${pose.image}`);
     }
 
-    const flat = isSize(slot.standing, UnitSize.Prop) && !slot.doubledLines;
+    const flat = isSize(state.standing, UnitSize.Prop) && !state.doubledLines;
 
     surface.picture(sprite, {
       left,
@@ -171,7 +174,7 @@ export class UnitLayer implements Layer {
       width: (sprite.width * SPRITE_PIXEL.width) / pose.artScale,
       height:
         (sprite.height * (flat ? SPRITE_PIXEL.flatHeight : SPRITE_PIXEL.height)) / pose.artScale,
-      mirrored: slot.facing !== Facing.Right,
+      mirrored: state.facing !== Facing.Right,
     });
   }
 }

@@ -3,7 +3,7 @@ import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { ENTER_FROM_RIGHT_X } from '../../streets/landmarks.js';
 import { Facing } from '../facing.js';
-import { Interruption, type Slot } from '../state.js';
+import { Interruption, type UnitState } from '../state.js';
 import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import { companion, enemy } from '../declaration.js';
@@ -207,9 +207,9 @@ class Scalper extends Enemy {
    * clears it. Every writer of a link goes through here. (The count itself is a yes or no here: play
    * cannot count to 256.)
    */
-  override takePartner(other: Slot): void {
+  override takePartner(other: UnitState): void {
     super.takePartner(other);
-    this.hadEncounter = other !== this.game.slots.player;
+    this.hadEncounter = other !== this.game.units.player;
   }
 
   /**
@@ -222,7 +222,7 @@ class Scalper extends Enemy {
   forgetEncounter(): boolean {
     const hadEncounter = this.hadEncounter;
 
-    this.takePartner(this.game.slots.player);
+    this.takePartner(this.game.units.player);
 
     return hadEncounter;
   }
@@ -257,9 +257,9 @@ class Scalper extends Enemy {
 
   /** He starts over on the right, unless the player is on the left. */
   private clearLinkAndPlaceOnRight(): void {
-    this.takePartner(this.game.slots.player);
+    this.takePartner(this.game.units.player);
 
-    if (this.game.slots.player.seen.projectedX >= CENTER_SIDE_X) {
+    if (this.game.units.player.seen.projectedX >= CENTER_SIDE_X) {
       this.state.x = RIGHT_ENTRY_X;
     }
   }
