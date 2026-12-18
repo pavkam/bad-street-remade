@@ -5,6 +5,7 @@ import type { Area, Font, Image, ImagePlace, Size, Surface, TextStyle } from './
 /** Allocate one opaque black screen. All its views draw into the same pixel buffer. */
 export function surface(size: Size): Surface {
   validateSize(size);
+
   const { width, height } = size;
   const pixels = new Uint32Array(width * height).fill(colorOf(BLACK));
 
@@ -97,6 +98,7 @@ function drawingView(target: Image, view: Area, region: Area): Surface {
   function fill(color: number, area: Area = view): void {
     // A street can fill a zero-width area after scrolling fully into view.
     validateArea(area, true);
+
     const columns = across(area.left, area.width);
     const lines = down(area.top, area.height);
     const pixel = colorOf(color);
@@ -186,9 +188,11 @@ function drawingView(target: Image, view: Area, region: Area): Surface {
       const line = font.print(text);
 
       validateImage(line);
+
       const { width = widthOf(line, height) } = style;
 
       validateArea({ left: x, top, width, height });
+
       const area = { left: x - width * ALIGNMENT[align], top, width, height };
 
       if (background !== undefined) {

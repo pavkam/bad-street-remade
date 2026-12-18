@@ -1,4 +1,11 @@
-import { ok, validateArray, validateInteger, validateNumber, validateObject } from '../utils.js';
+import {
+  ok,
+  validateArray,
+  validateBoolean,
+  validateInteger,
+  validateNumber,
+  validateObject,
+} from '../utils.js';
 import type { Channel } from './channel.js';
 import type { AudioSink, NoiseBurst, SoundSystem, Track } from './index.js';
 import { mixer } from './mixer.js';
@@ -8,10 +15,10 @@ import { validateNoise, validateParts } from './validation.js';
 const STEPS_PER_TICK = 2;
 
 function validateTrack(track: Track): void {
-  validateObject(track, 'Track');
+  validateObject(track, 'track');
   validateParts(track.parts);
-  validateInteger(track.entersAfterSteps, 'Music entry step');
-  validateInteger(track.pauseSteps, 'Music pause');
+  validateInteger(track.entersAfterSteps, 'track.entersAfterSteps');
+  validateInteger(track.pauseSteps, 'track.pauseSteps');
 
   if (typeof track.channels !== 'function') {
     throw new TypeError('A track must provide channels()');
@@ -21,16 +28,17 @@ function validateTrack(track: Track): void {
 function startChannels(track: Track): readonly Channel[] {
   const channels = track.channels();
 
-  validateArray(channels, 'Playback channels');
+  validateArray(channels, 'channels');
 
   if (channels.length !== track.parts.length) {
     throw new TypeError('A track must start one channel per part');
   }
 
   for (const channel of channels) {
-    validateObject(channel, 'Playback channel');
+    validateObject(channel, 'channel');
+    validateBoolean(channel.playing, 'channel.playing');
 
-    if (typeof channel.step !== 'function' || typeof channel.playing !== 'boolean') {
+    if (typeof channel.step !== 'function') {
       throw new TypeError('Invalid playback channel');
     }
   }
@@ -45,7 +53,7 @@ function startChannels(track: Track): readonly Channel[] {
 export function synthesizer(
   output: Pick<AudioSink, 'playTones' | 'playNoise' | 'silence'>,
 ): SoundSystem {
-  validateObject(output, 'Audio output');
+  validateObject(output, 'output');
 
   if (
     typeof output.playTones !== 'function' ||
@@ -88,6 +96,7 @@ export function synthesizer(
 
     enqueue(track: Track): void {
       validateTrack(track);
+
       const music = startChannels(track);
 
       for (let step = 0; step < track.entersAfterSteps; step++) {
@@ -118,7 +127,7 @@ export function synthesizer(
 
     play(effect: Track, rank: number, why: string): void {
       validateTrack(effect);
-      validateNumber(rank, 'Effect priority');
+      validateNumber(rank, 'rank');
 
       if (typeof why !== 'string' || !why.trim()) {
         throw new TypeError('An effect needs a non-empty reason');
@@ -142,6 +151,7 @@ export function synthesizer(
 
     playNoise(noise: NoiseBurst): void {
       validateNoise(noise);
+
       audio.output.playNoise(noise);
     },
 

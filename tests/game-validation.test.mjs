@@ -24,14 +24,17 @@ test('game methods keep their own session, input and stop state when passed to a
 });
 
 test('the game rejects malformed options and ambiguous street ids at construction', () => {
-  assert.throws(() => game(null), /Game options/);
-  assert.throws(() => game({ streets: {} }), /Streets/);
+  assert.throws(() => game(null), /options must/);
+  assert.throws(() => game({ streets: {} }), /streets must/);
   assert.throws(() => game({ streets: [] }), /at least one street/);
-  assert.throws(() => game({ streets: [{ id: 0 }] }), /Street id/);
+  assert.throws(() => game({ streets: [{ id: 0 }] }), /street\.id must/);
   assert.throws(() => game({ streets: [{ id: 3 }, { id: 3 }] }), /Duplicate street id 3/);
-  assert.throws(() => game({ families: [null] }), /Unit family/);
+  assert.throws(() => game({ families: [null] }), /family must/);
   assert.throws(() => game({ artwork: { sprites: {}, hud: new Map() } }), /get\(\)/);
-  assert.throws(() => game({ artwork: { sprites: new Map(), hud: {} } }), /HUD.*get\(\)/);
+  assert.throws(
+    () => game({ artwork: { sprites: new Map(), hud: {} } }),
+    /artwork\.hud must implement get\(\)/,
+  );
   assert.throws(() => game({ font: [] }), /Font/);
   assert.throws(() => game({ font: { print: 42 } }), /print/);
   assert.throws(() => game({ randomInteger: 2 }), /Random integer source/);
@@ -40,9 +43,9 @@ test('the game rejects malformed options and ambiguous street ids at constructio
 test('a supplied host must implement the loop before the game starts', async () => {
   const { environment } = testHost();
 
-  assert.throws(() => game({}, null), /Game host/);
+  assert.throws(() => game({}, null), /host must/);
   assert.throws(() => game({}, { ...environment, clock: {} }), /readTick/);
-  assert.throws(() => game({}, { ...environment, speaker: null }), /Game speaker/);
+  assert.throws(() => game({}, { ...environment, speaker: null }), /host\.speaker must/);
   assert.throws(() => game({}, { ...environment, render: null }), /render/);
   assert.throws(() => game({}, { ...environment, yieldInput: 0 }), /yieldInput/);
   assert.throws(() => game({}, { ...environment, onBoundary: true }), /onBoundary/);
@@ -63,9 +66,9 @@ test('bad player counts, streets and session handoffs leave the current session 
     assert.throws(() => newGame(count), RangeError);
   }
 
-  assert.throws(() => newGame(1, 0), /Street id/);
+  assert.throws(() => newGame(1, 0), /streetId must/);
   assert.throws(() => newGame(1, 99), /Unknown street 99/);
-  assert.throws(() => startSession(null), /Session/);
+  assert.throws(() => startSession(null), /session must/);
   const invalid = newGame(1);
 
   invalid.players[1] = invalid.players[0];
@@ -114,7 +117,7 @@ test('an injected source receives one call per valid bound and must return an in
     },
   });
 
-  assert.throws(() => randomInteger(0), /Random bound/);
+  assert.throws(() => randomInteger(0), /limit must/);
   assert.deepEqual(bounds, []);
   assert.throws(() => randomInteger(7), /Random draw/);
   assert.deepEqual(bounds, [7]);

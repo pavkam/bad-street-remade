@@ -56,6 +56,7 @@ const FIRST_STREET = 1;
  */
 export function game(options: GameOptions = {}, environment?: GameEnvironment): Game {
   validateGame(options, environment);
+
   const { artwork, font = NO_FONT } = options;
   const streets = options.streets ?? environment?.streets ?? SHIPPED_STREETS;
   const families = options.families ?? environment?.families ?? FAMILIES;
@@ -214,8 +215,9 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     },
 
     newGame(players: 1 | 2, streetId = FIRST_STREET): Session {
-      validateInteger(players, 'Player count', 1, 2);
-      validateInteger(streetId, 'Street id', 1);
+      validateInteger(players, 'players', 1, 2);
+      validateInteger(streetId, 'streetId', 1);
+
       streetById(streets, streetId);
       const settings = sessionOptions(streetId);
 
@@ -224,6 +226,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
     startSession(session: Session): void {
       validateSession(session);
+
       instance.session = session;
       purse.reset();
 
@@ -381,18 +384,14 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     async showImage(image: Image, seconds: number): Promise<void> {
       const { framesPerSecond } = GameParameters.clock;
 
-      validateInteger(
-        seconds,
-        'Image duration in seconds',
-        1,
-        Math.floor(Number.MAX_SAFE_INTEGER / framesPerSecond),
-      );
+      validateInteger(seconds, 'seconds', 1, Math.floor(Number.MAX_SAFE_INTEGER / framesPerSecond));
 
       if (instance.isStopped()) {
         return;
       }
 
       validateImage(image);
+
       instance.host.render(image);
 
       // A queued key can shorten the hold, but the picture gets at least its first tick.
@@ -406,7 +405,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     },
 
     async waitFrames(frames: number): Promise<FlowStep> {
-      validateInteger(frames, 'Frame count');
+      validateInteger(frames, 'frames');
 
       for (let left = frames; left > 0; left--) {
         if (instance.pollKey() === LEAVE_KEY) {

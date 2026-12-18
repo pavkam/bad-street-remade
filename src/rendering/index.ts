@@ -49,6 +49,7 @@ export function validateImage(image: Image): void {
 /** A live RGBA view of exactly this image. Copy it only when retaining a frame. */
 export function rgbaBytes(image: Image): Uint8ClampedArray<ArrayBuffer> {
   validateImage(image);
+
   const { pixels } = image;
 
   return new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, pixels.byteLength);

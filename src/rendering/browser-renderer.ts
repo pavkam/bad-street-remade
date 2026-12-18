@@ -15,6 +15,7 @@ export function browserRenderer(
   }
 
   validateSize(aspect);
+
   const context = canvas.getContext('2d', { alpha: false });
 
   if (!context) {
