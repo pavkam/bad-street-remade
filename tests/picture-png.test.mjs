@@ -3,7 +3,6 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { rgbaBytes } from '../dist/rendering/index.js';
 import { colorOf, SCREEN_COLORS } from '../dist/rendering/color.js';
 import { surface } from '../dist/rendering/surface.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
@@ -68,10 +67,10 @@ test('a picture may draw with any of the 256 colors and the screen shows that co
   const { 'thing/stand': stand } = await readPictureFolder(directory);
   const picture = surface({ width: 4, height: 4 });
 
-  picture.image(stand, { left: 0, top: 0, height: 100 });
+  picture.draw(0, 0, stand, { height: 100 });
 
   const shown = 0;
-  const pixels = rgbaBytes(picture);
+  const pixels = picture.rgbaBytes();
   const rgb = [...pixels.subarray(shown * 4, shown * 4 + 3)];
 
   assert.equal(picture.pixels[shown], colorOf(palette[color]));

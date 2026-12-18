@@ -45,6 +45,10 @@ export async function bundlePage({ entry, outfile, pictureFolders = {} }) {
   await build({
     ...bundleOptions,
     entryPoints: [entry],
+    // Generated PNG imports and the page must use the same image factory.
+    alias: entry.startsWith('src/')
+      ? { 'badstr/rendering/index.js': inRoot('src/rendering/index.ts') }
+      : {},
     plugins: [
       pngImport,
       ...Object.entries(pictureFolders).map(([name, directory]) => pictureFolder(name, directory)),

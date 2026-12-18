@@ -2,7 +2,7 @@
 
 declare module '*.png' {
   /** A picture file, imported: decoded when the game is built (`pngImport` in tools/build/png-import.mjs). */
-  const picture: import('./rendering/index.js').NamedImage;
+  const picture: import('./rendering/index.js').Image;
 
   export default picture;
 }

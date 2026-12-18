@@ -5,6 +5,11 @@ export function replayClock() {
 
   return {
     readTick: () => tick,
+    async waitMilliseconds(ms) {
+      if (ms === 0) {
+        throw new Error('unexpected input wait');
+      }
+    },
     async waitForNextTick() {
       return ++tick;
     },

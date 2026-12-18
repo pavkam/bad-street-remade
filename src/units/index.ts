@@ -2,7 +2,7 @@
 
 import type { FighterBlows } from './enemies/index.js';
 import type { UnitSpawn } from '../streets/entry.js';
-import type { SoundSystem } from '../audio/index.js';
+import type { Track } from '../audio/index.js';
 import type { Facing } from './facing.js';
 import type { UnitKind } from './kinds.js';
 import type { Geometry } from './geometry.js';
@@ -137,7 +137,10 @@ export interface UnitContext {
     'measureFarAnchor' | 'measureNearAnchor' | 'project' | 'updateFloorStanding'
   >;
   /** What plays the units' sounds (see `Unit.sound`). */
-  readonly audio: Pick<SoundSystem, 'play' | 'stop'>;
+  readonly audio: {
+    play(effect: Track, priority: number, reason: string): void;
+    stop(effect: Track): void;
+  };
   /** The grannies' purse counters of the player whose turn it is. */
   readonly purse: Pick<PurseBonus, 'grow' | 'spend' | 'chanceSteps' | 'noteGrowth'>;
   /** What units read of the game being played, and award for what they score. */

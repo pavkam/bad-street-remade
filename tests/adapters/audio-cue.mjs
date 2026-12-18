@@ -10,8 +10,7 @@ import {
 } from './recorded/cue-numbers.mjs';
 
 // Tests play the 23 cues of the recordings by selector, whatever their priority, and read what the
-// synthesizer has started and what each voice does; the game itself only asks (`SoundSystem`), so these
-// reach into its private parts.
+// synthesizer has started and what each voice does. Only these adapters inspect playback internals.
 
 /** What the build in `root` plays for a recorded selector: its sound, nothing for 0 (silence). */
 export async function soundsOf(root) {
@@ -106,12 +105,19 @@ export async function cueGameFactory(load) {
 
   if (game) {
     return (readTick, speaker) => {
-      const { environment } = testHost();
+      const { clock } = testHost();
 
-      environment.clock.readTick = readTick;
-      environment.speaker = speaker;
+      clock.readTick = readTick;
+      // Earlier factories took a second argument with the full set of host callbacks.
+      const legacy = {
+        clock,
+        speaker,
+        render() {},
+        async waitMilliseconds() {},
+        async yieldInput() {},
+      };
 
-      return game({}, environment);
+      return game({ clock, speaker, randomInteger: () => 0 }, legacy);
     };
   }
 

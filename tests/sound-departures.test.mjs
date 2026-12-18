@@ -1,4 +1,3 @@
-import { testHost } from '../dist/testing/test-host.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -111,17 +110,13 @@ test('an effect sounds the same whatever was heard before it', () => {
 /** What a game asks for in each tick of an effect, after so many ticks of each sound before it. */
 function heardAfter(before, effect) {
   let asked;
-  const { audio } = createGame(
-    {},
-    {
-      ...testHost().environment,
-      speaker: {
-        playTones: (hertz) => (asked = hertz),
-        playNoise() {},
-        silence: () => (asked = undefined),
-      },
+  const { audio } = createGame({
+    speaker: {
+      playTones: (hertz) => (asked = hertz),
+      playNoise() {},
+      silence: () => (asked = undefined),
     },
-  );
+  });
 
   const play = (sound, count) => {
     const heard = [];
@@ -153,7 +148,7 @@ function themeTicks(prepare, { count, at, act }) {
     playNoise() {},
     silence: () => (asked = undefined),
   };
-  const { audio } = prepare(createGame({}, { ...testHost().environment, speaker: output }));
+  const { audio } = prepare(createGame({ speaker: output }));
 
   audio.playMusic();
 

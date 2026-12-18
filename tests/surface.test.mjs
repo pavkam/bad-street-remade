@@ -1,3 +1,4 @@
+import { image } from '../dist/rendering/index.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
@@ -9,11 +10,12 @@ import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 // A few colors by a digit, so that a picture reads as rows of digits; 0 is a hole, . the black it starts as.
 const RGB = { 1: 0xaa0000, 2: 0x00aa00, 3: 0x0000aa, 7: 0xffff55 };
 const pixelOf = (digit) => (digit === '0' ? SCREEN_COLORS.Transparent : colorOf(RGB[digit]));
-const picture = (...rows) => ({
-  width: rows[0].length,
-  height: rows.length,
-  pixels: Uint32Array.from(rows.join(''), pixelOf),
-});
+const picture = (...rows) =>
+  image({
+    width: rows[0].length,
+    height: rows.length,
+    pixels: Uint32Array.from(rows.join(''), pixelOf),
+  });
 const rowsOf = ({ width, height, pixels }) => {
   const digits = Array.from(
     pixels,
@@ -32,10 +34,10 @@ function inPixels(width, height) {
 
 const sprite = picture('12', '03');
 
-function drawn(place) {
+function drawn({ left = 0, top = 0, ...options }) {
   const screen = inPixels(4, 4);
 
-  screen.image(sprite, { left: 0, top: 0, height: 4, ...place });
+  screen.draw(left, top, sprite, { height: 4, ...options });
 
   return rowsOf(screen);
 }
@@ -45,6 +47,25 @@ test('a picture is as large as it is told, keeps its shape, and shows what is be
   assert.deepEqual(drawn({ height: 2 }), ['12..', '.3..', '....', '....']);
   assert.deepEqual(drawn({ width: 4, height: 2 }), ['1122', '..33', '....', '....']);
   assert.deepEqual(drawn({ mirrored: true }), ['2211', '2211', '33..', '33..']);
+});
+
+test('images draw at the supplied coordinates at native pixel size by default', () => {
+  const screen = surface({ width: 4, height: 3 });
+  const bar = picture('12');
+
+  screen.draw(0, 0, bar);
+  screen.draw(50, 0, bar);
+  screen.draw(0, 100 / 3, bar, { mirrored: true });
+  assert.deepEqual(rowsOf(screen), ['1212', '21..', '....']);
+});
+
+test('one dimension preserves the image proportions even when the view scales each axis differently', () => {
+  const screen = surface({ width: 8, height: 4 });
+  const bar = picture('12');
+
+  screen.draw(0, 0, bar, { width: 50 });
+  screen.draw(50, 0, bar, { height: 50 });
+  assert.deepEqual(rowsOf(screen), ['11221122', '11221122', '........', '........']);
 });
 
 test('what leaves the view is cut off', () => {
@@ -70,11 +91,24 @@ test('a clipped view and its parent share one image and draw in call order', () 
   assert.deepEqual(rowsOf(front), ['1111', '1111']);
 });
 
+test('the screen and its views expose the same live RGBA bytes', () => {
+  const screen = surface({ width: 2, height: 1 });
+  const right = screen.view(
+    { left: 0, top: 0, width: 1, height: 1 },
+    { left: 50, top: 0, width: 50, height: 100 },
+  );
+  const bytes = right.rgbaBytes();
+
+  assert.equal(bytes.buffer, screen.pixels.buffer);
+  right.fill(0x123456);
+  assert.deepEqual([...bytes], [0, 0, 0, 255, 18, 52, 86, 255]);
+});
+
 test('a surface can draw its own image across overlapping pixels', () => {
   const screen = inPixels(4, 1);
 
-  screen.image(picture('1237'), { left: 0, top: 0, height: 1 });
-  screen.image(screen, { left: 1, top: 0, height: 1 });
+  screen.draw(0, 0, picture('1237'));
+  screen.draw(1, 0, screen);
   assert.deepEqual(rowsOf(screen), ['1123']);
 });
 
@@ -85,7 +119,7 @@ test('moving the view scrolls the image and drawing again gives the same pixels'
     const view = screen.view({ left, top: 0, width: 4, height: 1 });
 
     view.fill(RGB[3]);
-    view.image(picture('12'), { left: 2, top: 0, height: 1 });
+    view.draw(2, 0, picture('12'), { height: 1 });
 
     return rowsOf(screen);
   }
@@ -99,13 +133,34 @@ const font = {
   print: (text) => (text === '0 0' ? picture('100010', '010001') : picture('10', '01')),
 };
 
-function written(text, style) {
+function written(text, { x = 0, ...style } = {}) {
   const screen = inPixels(6, 2);
 
-  screen.text(text, font, { x: 0, top: 0, height: 2, color: RGB[7], ...style });
+  screen.draw(x, 0, font, text, style);
 
   return rowsOf(screen);
 }
+
+test('text draws at the supplied coordinates and leaves the existing background visible by default', () => {
+  const screen = surface({ width: 4, height: 3 });
+
+  screen.fill(RGB[3]);
+  screen.draw(0, 0, font, 'A');
+  assert.deepEqual(rowsOf(screen), ['7333', '3733', '3333']);
+  screen.draw(50, 0, font, 'A', { color: RGB[1] });
+  assert.deepEqual(rowsOf(screen), ['7313', '3731', '3333']);
+});
+
+test('text and images use the same sizing rules for partial options', () => {
+  for (const options of [{}, { width: 50 }, { height: 50 }, { width: 75, height: 25 }]) {
+    const screen = surface({ width: 8, height: 4 });
+    const expected = surface(screen);
+
+    screen.draw(0, 25, font, 'A', { color: RGB[1], ...options });
+    expected.draw(0, 25, font.print('A'), options);
+    assert.deepEqual(screen.pixels, expected.pixels);
+  }
+});
 
 test('text begins at its place, is centred on it or ends at it, over its background if it has one', () => {
   assert.deepEqual(written('0 0'), ['7...7.', '.7...7']);
@@ -125,13 +180,13 @@ test('past its end a street shows the scenery 230 columns earlier', () => {
   scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);
   scenery.entry = {
     firstColumn: 0,
-    panorama: {
+    panorama: image({
       width: columns * COLUMN,
       height: 168,
       pixels: Uint32Array.from({ length: columns * COLUMN * 168 }, (_, at) =>
         colorAt(Math.floor((at % (columns * COLUMN)) / COLUMN)),
       ),
-    },
+    }),
   };
   camera.worldColumn = columns + 1;
 
@@ -196,7 +251,7 @@ test('a frame outside the screen clips its fill and mirrored sprite without spil
     const view = screen.view(area, { left, top: 0, width: 100, height: 50 });
 
     view.fill(RGB[7]);
-    view.image(picture('1230'), { ...area, mirrored: true });
+    view.draw(0, 0, picture('1230'), { width: 100, height: 100, mirrored: true });
 
     return rowsOf(screen);
   }
@@ -214,7 +269,7 @@ test('invalid screen dimensions and truncated picture buffers fail before drawin
 
   const screen = surface({ width: 3, height: 1 });
 
-  assert.throws(() => screen.image(truncated, { left: 0, top: 0, height: 100 }), /dimensions/);
+  assert.throws(() => screen.draw(0, 0, truncated, { height: 100 }), /dimensions/);
 });
 
 test('ordinary street frames draw the panorama once and shakes also fill the exposed strip', () => {
@@ -225,7 +280,7 @@ test('ordinary street frames draw the panorama once and shakes also fill the exp
       return this;
     },
     fill() {},
-    image: (_, place) => pictures.push(place.top),
+    draw: (_, y) => pictures.push(y),
   };
 
   scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);
@@ -253,27 +308,51 @@ test('a frame rounded to zero pixels leaves the screen unchanged', () => {
   const view = screen.view(area, area);
 
   view.fill(RGB[1]);
-  view.image(sprite, area);
-  view.text('A', font, { x: 0, top: 0, height: 1, color: RGB[1] });
+  view.draw(0, 0, sprite);
+  view.draw(0, 0, font, 'A', { height: 1, color: RGB[1] });
   assert.deepEqual(rowsOf(screen), ['..']);
 });
 
+test('draw requires two finite coordinates followed by an image or a font and text', () => {
+  const screen = inPixels(4, 2);
+
+  assert.throws(() => screen.draw(sprite), TypeError);
+  assert.throws(() => screen.draw(0, sprite), TypeError);
+  assert.throws(() => screen.draw(undefined, 0, font, 'A'), TypeError);
+  assert.throws(() => screen.draw(0, undefined, sprite), TypeError);
+  assert.throws(() => screen.draw(NaN, 0, sprite), RangeError);
+  assert.throws(() => screen.draw(0, Infinity, font, 'A'), RangeError);
+  assert.throws(() => screen.draw(0, 0, 'A', font), TypeError);
+  assert.throws(() => screen.draw(0, 0, font), TypeError);
+  assert.throws(() => screen.draw(0, 0, sprite, 'A'), TypeError);
+  assert.throws(() => screen.draw(0, 0, sprite, null), TypeError);
+  assert.throws(() => screen.draw(0, 0, font, 'A', []), TypeError);
+  assert.throws(() => screen.draw(0, 0, font, 'A', 1), TypeError);
+  assert.deepEqual(rowsOf(screen), ['....', '....']);
+});
+
 test('invalid surface inputs fail before drawing ink or a background', () => {
-  const style = { x: 0, top: 0, height: 2, color: RGB[1], background: RGB[2] };
+  const style = { height: 2, color: RGB[1], background: RGB[2] };
   const surface = inPixels(4, 2);
   const place = { left: 0, top: 0, height: 2 };
 
   assert.throws(() => surface.fill(RGB[1], { ...place, width: -1 }), RangeError);
-  assert.throws(() => surface.image(sprite, { ...place, left: '0' }), TypeError);
-  assert.throws(() => surface.image(sprite, { ...place, mirrored: 1 }), TypeError);
-  assert.throws(() => surface.image(sprite, { ...place, width: NaN }), RangeError);
-  assert.throws(() => surface.text(42, font, style), TypeError);
-  assert.throws(() => surface.text('A', null, style), TypeError);
-  assert.throws(() => surface.text('A', font, { ...style, align: 'constructor' }), RangeError);
-  assert.throws(() => surface.text('A', font, { ...style, color: -1 }), RangeError);
-  assert.throws(() => surface.text('A', font, { ...style, width: 0 }), RangeError);
+  assert.throws(() => surface.draw(0, 0, { ...sprite, rgbaBytes: null }), /rgbaBytes/);
+  assert.throws(() => surface.draw('0', 0, sprite), TypeError);
+  assert.throws(() => surface.draw(0, 0, sprite, { mirrored: 1 }), TypeError);
+  assert.throws(() => surface.draw(0, 0, sprite, { width: NaN }), RangeError);
+  assert.throws(() => surface.draw(0, 0, sprite, { width: 0 }), RangeError);
+  assert.throws(() => surface.draw(0, 0, sprite, { height: -1 }), RangeError);
+  assert.throws(() => surface.draw(0, 0, font, 42, style), TypeError);
+  assert.throws(() => surface.draw(0, 0, null, 'A', style), TypeError);
   assert.throws(
-    () => surface.text('A', { print: () => ({ ...sprite, width: 9 }) }, style),
+    () => surface.draw(0, 0, font, 'A', { ...style, align: 'constructor' }),
+    RangeError,
+  );
+  assert.throws(() => surface.draw(0, 0, font, 'A', { ...style, color: -1 }), RangeError);
+  assert.throws(() => surface.draw(0, 0, font, 'A', { ...style, width: 0 }), RangeError);
+  assert.throws(
+    () => surface.draw(0, 0, { print: () => ({ ...sprite, width: 9 }) }, 'A', style),
     /pixels/,
   );
 

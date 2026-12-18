@@ -1,7 +1,7 @@
 import { CLOCK_DIGITS } from '../hud/index.js';
 import { STREET_COLUMN_UNITS } from './camera.js';
 import type { Checkpoint, StreetAttacks, StreetMark, StreetSpec } from './index.js';
-import type { NamedImage } from '../rendering/index.js';
+import type { Image } from '../rendering/index.js';
 import { panoramaUnits } from './panorama.js';
 
 /** The longest time limit the clock panel can show: all its digit cells at nine. */
@@ -20,7 +20,7 @@ export class Street<const Mark extends string = string> {
   readonly enemyReach: number;
   readonly fastMomentum?: boolean;
   readonly attacks: StreetAttacks;
-  readonly panorama: NamedImage;
+  readonly panorama: Image;
   readonly checkpoints: readonly Checkpoint<Mark>[];
   readonly marks: readonly StreetMark<Mark>[];
   readonly unlistedRestartPoint?: { readonly timePenaltySeconds: number };

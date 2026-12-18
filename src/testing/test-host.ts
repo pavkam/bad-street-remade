@@ -1,4 +1,3 @@
-import type { Game, GameBoundary, GameEnvironment } from '../game/index.js';
 import type { TestHost, TestHostOptions } from './index.js';
 import { RecordingRenderer } from './recording-renderer.js';
 import { RecordingSpeaker } from './recording-speaker.js';
@@ -22,25 +21,19 @@ export function testHost(options: TestHostOptions = {}): TestHost {
   const clock = new ScriptedClock(0, onWait);
   const speaker = new RecordingSpeaker(clock, onNoise);
   const renderer = new RecordingRenderer(presentationBudget, keepPictures, onPicture);
-  const environment: GameEnvironment = {
+
+  return {
     randomInteger: () => 0,
     ...rest,
     clock,
     speaker,
-    render: (picture) => {
-      renderer.render(picture);
-    },
-    waitMilliseconds: () => Promise.resolve(),
-    yieldInput: () =>
-      Promise.reject(new RangeError('The game asked for input outside the scenario')),
+    renderer,
     ...(onBoundary && {
-      onBoundary: (boundary: GameBoundary, game: Game) => {
+      onBoundary(boundary, game) {
         if (onBoundary(boundary, game) === true) {
           throw new StopRun();
         }
       },
     }),
   };
-
-  return { environment, clock, speaker, renderer };
 }

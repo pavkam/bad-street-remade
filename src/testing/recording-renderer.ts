@@ -1,4 +1,5 @@
-import { type Image, type Renderer, validateImage } from '../rendering/index.js';
+import { image as createImage, type Image, type Renderer } from '../rendering/index.js';
+import { validateImage } from '../rendering/validation.js';
 import { validateBoolean, validateInteger } from '../utils.js';
 
 /**
@@ -35,7 +36,7 @@ export class RecordingRenderer implements Renderer {
     if (this.keep) {
       const { width, height, pixels } = image;
 
-      this.pictures.push({ width, height, pixels: pixels.slice() });
+      this.pictures.push(createImage({ width, height, pixels: pixels.slice() }));
     }
 
     this.onPicture?.(image);

@@ -788,11 +788,15 @@ function scripted() {
   add(
     'the menu through every street it can offer and round again',
     opened(function* (h) {
-      // The highest street the menu remembers: a game raises it below eight only (lobby/menu.ts). Older
+      // The highest street the menu remembers: a game raises it below eight only (lobby/lobby.ts). Older
       // builds keep it in the session.
       const { session, lobby } = h.parts;
 
-      ('furthestStreetId' in session ? session : lobby.menu).furthestStreetId = 7;
+      if (lobby?.offerStreet) {
+        lobby.offerStreet(7);
+      } else {
+        ('furthestStreetId' in session ? session : lobby.menu).furthestStreetId = 7;
+      }
 
       for (let choice = 0; choice < 17; choice++) {
         h.step(`menu: street choice ${String(choice)}`);
@@ -1138,10 +1142,10 @@ async function loadBuild(root) {
     : {};
 
   return {
-    // One Game since 2026-12-17, built from its options and its host; before, BadstrGame(artwork, host).
+    // Supply services in the options and in the separate argument used by older builds.
     newGame: (artwork, environment) =>
       gameModule.game
-        ? gameModule.game({ artwork, font }, environment)
+        ? gameModule.game({ artwork, font, ...environment }, environment)
         : gameModule.Game
           ? new gameModule.Game({ artwork, font }, environment)
           : new gameModule.BadstrGame(artwork, environment),
@@ -1227,6 +1231,12 @@ async function play(build, journey, keep) {
     randomInteger: (limit) => Math.floor(random() * limit),
     clock: {
       readTick: () => tick,
+      async waitMilliseconds(ms) {
+        if (ms === 0) {
+          tick++;
+          step();
+        }
+      },
       async waitForNextTick() {
         tick++;
         step();
@@ -1242,6 +1252,7 @@ async function play(build, journey, keep) {
       tick++;
       step();
     },
+    renderer: { render },
     render,
     // Older builds called the same host callback present().
     present: render,

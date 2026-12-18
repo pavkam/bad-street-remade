@@ -74,7 +74,7 @@ export async function replayInput(
   inspectFrame,
   onPresent,
   onBoundary,
-  { pictures = true } = {},
+  { pictures = true, createRenderer = replayCanvas } = {},
 ) {
   assertTapeInput(input, { exact: false });
   const complete = Symbol('last replay frame');
@@ -91,104 +91,101 @@ export async function replayInput(
     `level ${input.level} ${input.name}, stage frame ${frame}, clock tick ${clock.readTick()}`;
   let lastDisplay;
   // The rules check plays the game without composing a picture: no renderer, no pixel digests.
-  const browser = pictures
-    ? replayCanvas((image) => {
+  const canvas = pictures
+    ? createRenderer((image) => {
         presentations.write([clock.readTick(), image.width, image.height]);
         presentations.bytes(image.data);
         lastDisplay = image;
       })
     : undefined;
-  const game = createGame(
-    { artwork, font },
-    {
-      randomInteger(limit) {
-        return drawRandom(frame, limit, location());
+  const game = createGame({
+    artwork,
+    font,
+    randomInteger(limit) {
+      return drawRandom(frame, limit, location());
+    },
+    clock,
+    speaker: {
+      playTones([hz]) {
+        audio.write([clock.readTick(), 'tone', hz]);
       },
-      clock,
-      speaker: {
-        playTones([hz]) {
-          audio.write([clock.readTick(), 'tone', hz]);
-        },
-        playNoise({ milliseconds }) {
-          audio.write([clock.readTick(), 'noise', milliseconds]);
-        },
-        silence() {
-          audio.write([clock.readTick(), 'silence']);
-        },
+      playNoise({ milliseconds }) {
+        audio.write([clock.readTick(), 'noise', milliseconds]);
       },
-      async waitMilliseconds() {},
-      async yieldInput() {
-        assert.fail(`${location()}: unexpected input wait`);
+      silence() {
+        audio.write([clock.readTick(), 'silence']);
       },
+    },
+    renderer: {
       render(picture) {
         assert.ok(++presented < 6000, `${location()}: presentation budget exhausted`);
         onPresent?.(picture, frame);
-        browser?.render(picture);
-      },
-      onBoundary(name, current) {
-        onBoundary?.(name, current);
-
-        if (name === 'menu.ready') {
-          const code = input.menuKeys[menuIndex++];
-
-          assert.ok(code, `${location()}: unexpected menu input request`);
-          submit(current.keyboard, code, true);
-        }
-
-        if (name === 'stage.setup' && !initialized) {
-          initialized = true;
-          assignPlayerState(current.session.active, input.firstEntry);
-        }
-
-        if (name !== 'stage.frame.after') {
-          return;
-        }
-
-        frame++;
-        inspectFrame?.(frame, current, location());
-        ownState.write(frameState(current));
-
-        if (pictures) {
-          assert.ok(lastDisplay, `${location()}: no displayed frame`);
-          pixels.bytes(lastDisplay.data);
-        }
-
-        if (frame % FRAMES_PER_INTERVAL === 0 || frame === input.frames) {
-          observe(
-            {
-              frame,
-              tick: clock.readTick(),
-              ownState: ownState.finish(),
-              pixels: pixels.finish(),
-              presentations: presentations.finish(),
-              audio: audio.finish(),
-            },
-            location(),
-          );
-          ownState = eventDigest();
-          pixels = eventDigest();
-          presentations = eventDigest();
-          audio = eventDigest();
-        }
-
-        if (frame === input.frames) {
-          throw complete;
-        }
-
-        if (frame === input.finishSpawnSchedule?.afterFrame) {
-          // Scripted transition: suppress all future waves after this frame.
-          // The controller continues to update the existing opponents, scroll gate and countdown.
-          current.stage.encounter.finished = true;
-        }
-
-        for (const [afterFrame, code, pressed] of input.inputs) {
-          if (frame === afterFrame) {
-            submit(current.keyboard, code, pressed);
-          }
-        }
+        canvas?.render(picture);
       },
     },
-  );
+    onBoundary(name, current) {
+      onBoundary?.(name, current);
+
+      if (name === 'menu.ready') {
+        const code = input.menuKeys[menuIndex++];
+
+        assert.ok(code, `${location()}: unexpected menu input request`);
+        submit(current.keyboard, code, true);
+      }
+
+      if (name === 'stage.setup' && !initialized) {
+        initialized = true;
+        assignPlayerState(current.session.active, input.firstEntry);
+      }
+
+      if (name !== 'stage.frame.after') {
+        return;
+      }
+
+      frame++;
+      inspectFrame?.(frame, current, location());
+      ownState.write(frameState(current));
+
+      if (pictures) {
+        assert.ok(lastDisplay, `${location()}: no displayed frame`);
+        pixels.bytes(lastDisplay.data);
+      }
+
+      if (frame % FRAMES_PER_INTERVAL === 0 || frame === input.frames) {
+        observe(
+          {
+            frame,
+            tick: clock.readTick(),
+            ownState: ownState.finish(),
+            pixels: pixels.finish(),
+            presentations: presentations.finish(),
+            audio: audio.finish(),
+          },
+          location(),
+        );
+        ownState = eventDigest();
+        pixels = eventDigest();
+        presentations = eventDigest();
+        audio = eventDigest();
+      }
+
+      if (frame === input.frames) {
+        throw complete;
+      }
+
+      if (frame === input.finishSpawnSchedule?.afterFrame) {
+        // Scripted transition: suppress all future waves after this frame.
+        // The controller continues to update the existing opponents, scroll gate and countdown.
+        current.stage.encounter.finished = true;
+      }
+
+      for (const [afterFrame, code, pressed] of input.inputs) {
+        if (frame === afterFrame) {
+          submit(current.keyboard, code, pressed);
+        }
+      }
+    },
+  });
 
   withRecordedSound(game);
 
@@ -203,8 +200,6 @@ export async function replayInput(
     assert.ok(initialized, `${location()}: first stage setup was never reached`);
 
     return;
-  } finally {
-    await browser?.dispose();
   }
 
   assert.fail(`${location()}: the controller exited before the end of the tape`);

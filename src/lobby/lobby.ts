@@ -1,60 +1,173 @@
 import type { Game } from '../game/index.js';
-import type { Session } from '../session/index.js';
-import { TitleMenu } from './menu.js';
+import { SCREEN_COLORS } from '../rendering/color.js';
+import { validateInteger, validateObject } from '../utils.js';
+import type { Lobby, ScreenLine } from './index.js';
 
-/** The splash picture stays up this many seconds, or until a key. */
-const SPLASH_SECONDS = 3;
-/** The title picture stays up this many seconds before the menu, or until a key. */
-const TITLE_SECONDS = 3;
+/** The menu starts the demo after this many frames without a choice. */
+export const IDLE_FRAMES_BEFORE_DEMO = 160;
 
-/** What is on the screen before a game: the opening pictures once, then the menu between games. */
-export class Lobby {
-  readonly menu: TitleMenu;
+const OPENING_IMAGE_SECONDS = 3;
+const DEMO_EXIT_WAITS = 100;
+// The original menu offers the first three streets and remembers progress only below street eight.
+const INITIAL_STREETS = 3;
+const FIRST_UNLISTED_STREET = 8;
+const STAGE_KEY = '1';
+const PLAYERS_KEY = '2';
+const START_KEY = '3';
 
-  constructor(private readonly game: Game) {
-    this.menu = new TitleMenu(game);
-  }
+/** The title menu, including the choices currently offered to the player. */
+export function menu(choices: { street: number; players: 1 | 2 }): ScreenLine[] {
+  validateObject(choices, 'choices');
 
-  /** The publisher's splash, the title picture with its music, and what the first menu stands under. */
-  async open(): Promise<void> {
-    const { assets } = this.game;
+  const { street, players } = choices;
 
-    await this.game.showImage(assets.splash, SPLASH_SECONDS);
+  validateInteger(street, 'street', 1);
+  validateInteger(players, 'players', 1, 2);
 
-    if (this.game.isStopped()) {
-      return;
-    }
+  return [
+    { x: 25, top: 20, text: 'BAD STREET BRAWLER', color: SCREEN_COLORS.highlight },
+    { x: 32.5, top: 40, text: STAGE_KEY },
+    { x: 42.5, top: 40, text: `STAGE ${String(street)}` },
+    { x: 32.5, top: 48, text: PLAYERS_KEY },
+    { x: 42.5, top: 48, text: players === 1 ? '1 PLAYER' : '2 PLAYERS' },
+    { x: 32.5, top: 56, text: START_KEY },
+    { x: 42.5, top: 56, text: 'START' },
+    { x: 37.5, top: 76, text: 'PROGRAM', align: 'right' },
+    { x: 42.5, top: 76, text: 'ANDREW DAVIE' },
+    { x: 42.5, top: 80, text: 'DAVID PENTECOST' },
+    { x: 37.5, top: 84, text: 'ART', align: 'right' },
+    { x: 42.5, top: 84, text: 'RUSSEL COMTE' },
+    { x: 12.5, top: 92, text: 'COPYRIGHT © 1987 BEAM SOFTWARE' },
+    { x: 50, top: 96, text: 'ALL RIGHTS RESERVED', align: 'centre' },
+  ];
+}
 
-    this.game.startSoundTimer();
-    this.game.audio.playMusic();
-    await this.game.showImage(assets.title, TITLE_SECONDS);
+/** Keep the menu's choices across sessions, including an interruption by the demo. */
+export function lobby(game: Game): Lobby {
+  validateObject(game, 'game');
 
-    if (this.game.isStopped()) {
-      return;
-    }
+  let street = 1;
+  let players: 1 | 2 = 1;
+  let furthest = INITIAL_STREETS;
 
-    this.game.audio.playMusic();
-    this.prepareFirstMenu();
-  }
+  const screens: Lobby = {
+    get furthestStreetId() {
+      return furthest;
+    },
+    offerStreet(streetId) {
+      validateInteger(streetId, 'streetId', 1);
 
-  /** The chosen session, or no session if the host stopped the game in the menu. */
-  async choose(): Promise<Session | undefined> {
-    this.game.response.clear();
-    this.game.beginScreen();
-    this.game.response.holdStreetEdge();
-    this.game.audio.playMusic();
+      if (streetId < FIRST_UNLISTED_STREET) {
+        furthest = Math.max(furthest, streetId);
+      }
+    },
+    async open() {
+      const { assets } = game;
 
-    return this.menu.run();
-  }
+      await game.showImage(assets.splash, OPENING_IMAGE_SECONDS);
 
-  /**
-   * The first menu stands under the status panel of a new game for one player: full lives, no points,
-   * the best score. Every later menu has the panel the game or the demo before it left.
-   */
-  private prepareFirstMenu(): void {
-    this.game.beginScreen();
-    this.game.response.holdStreetEdge();
-    this.game.hud.reset();
-    this.game.startSession(this.game.newGame(1));
-  }
+      if (game.isStopped()) {
+        return;
+      }
+
+      game.startSoundTimer();
+      game.audio.playMusic();
+      await game.showImage(assets.title, OPENING_IMAGE_SECONDS);
+
+      if (game.isStopped()) {
+        return;
+      }
+
+      // Only the first menu starts with a fresh one-player panel.
+      game.audio.playMusic();
+      game.beginScreen();
+      game.response.holdStreetEdge();
+      game.hud.reset();
+      game.startSession(game.newGame(1));
+    },
+    async choose() {
+      game.response.clear();
+      game.beginScreen();
+      game.response.holdStreetEdge();
+      game.audio.playMusic();
+      game.boundary('menu.enter');
+
+      if (players === 1) {
+        game.hud.showLeader(game.highScores.leader);
+      }
+
+      while (!game.isStopped()) {
+        game.screenText.clear();
+        game.screenText.show(menu({ street, players }));
+
+        while (game.pollKey() !== undefined) {
+          // A key held over from the previous screen cannot select a new option.
+        }
+
+        game.boundary('menu.ready');
+        let idleFrames = 0;
+
+        while (!game.isStopped()) {
+          if (idleFrames === IDLE_FRAMES_BEFORE_DEMO) {
+            return game.newDemo();
+          }
+
+          const fire = game.readFire();
+          const key = fire ? undefined : game.pollKey();
+
+          if (fire || key === START_KEY) {
+            return game.newGame(players, street);
+          }
+
+          if (key === STAGE_KEY) {
+            street = street === furthest ? 1 : street + 1;
+            break;
+          }
+
+          if (key === PLAYERS_KEY) {
+            players = players === 1 ? 2 : 1;
+            break;
+          }
+
+          await game.renderFrame();
+          idleFrames++;
+        }
+      }
+
+      return undefined;
+    },
+    async checkDemoExit() {
+      const { session } = game;
+
+      if (!session.isDemo) {
+        return 'continue';
+      }
+
+      if (game.pollKey() !== undefined) {
+        return 'to-menu';
+      }
+
+      if (session.timeIsUp()) {
+        await screens.finishDemo();
+
+        return 'to-menu';
+      }
+
+      return game.readFire() ? 'to-menu' : 'continue';
+    },
+    async finishDemo() {
+      // The demo's points are nobody's. Show the table without ranking them.
+      if ((await game.highScores.show()) === 'to-menu') {
+        return;
+      }
+
+      for (let remaining = DEMO_EXIT_WAITS; remaining > 0; remaining--) {
+        if ((await game.waitFrames(1)) === 'to-menu' || game.readFire()) {
+          return;
+        }
+      }
+    },
+  };
+
+  return screens;
 }

@@ -1,4 +1,6 @@
-import { HighScoreTable } from '../../dist/lobby/high-score-table.js';
+import { game } from '../../dist/game/game.js';
+
+const starting = game().highScores.rows;
 
 const BLANK_ROW = { score: 0, name: '   ' };
 
@@ -9,7 +11,6 @@ const BLANK_ROW = { score: 0, name: '   ' };
  * starting table's last row once the table differs from the starting one.
  */
 export function rowsWithSpare(table) {
-  const starting = new HighScoreTable().rows;
   const changed = JSON.stringify(table.rows) !== JSON.stringify(starting);
 
   return [...table.rows, changed ? starting.at(-1) : BLANK_ROW];

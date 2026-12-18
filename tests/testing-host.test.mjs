@@ -1,3 +1,4 @@
+import { image } from '../dist/rendering/index.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { surface } from '../dist/rendering/surface.js';
@@ -11,6 +12,8 @@ test('a scripted clock moves one tick a wait and refuses a wait on another tick'
   const clock = new ScriptedClock(5, (tick) => waited.push(tick));
 
   assert.equal(await clock.waitForNextTick(5), 6);
+  await clock.waitMilliseconds(80);
+  await assert.rejects(clock.waitMilliseconds(0), /input outside the scenario/);
   assert.equal(clock.readTick(), 6);
   assert.deepEqual(waited, [5]);
   assert.throws(() => clock.waitForNextTick(5), RangeError);
@@ -20,12 +23,10 @@ test('a recording speaker keeps what it was asked, in order, with the tick of ea
   const noises = [];
   const { clock, speaker } = testHost({ onNoise: (milliseconds) => noises.push(milliseconds) });
 
-  await speaker.activate();
   speaker.playTones([440, 0, 660]);
   await clock.waitForNextTick(0);
   speaker.playNoise({ milliseconds: 80 });
   speaker.silence();
-  await speaker.close();
   assert.deepEqual(speaker.requests, [
     { tick: 0, kind: 'tones', frequenciesHz: [440, 0, 660] },
     { tick: 1, kind: 'noise', milliseconds: 80 },
@@ -35,7 +36,7 @@ test('a recording speaker keeps what it was asked, in order, with the tick of ea
 });
 
 test('a renderer counts pictures, keeps copies when asked and refuses more than its budget', () => {
-  const picture = { width: 1, height: 1, pixels: new Uint32Array([7]) };
+  const picture = image({ width: 1, height: 1, pixels: new Uint32Array([7]) });
   const keeping = new RecordingRenderer(2, true);
 
   keeping.render(picture);
@@ -55,10 +56,10 @@ test('a renderer counts pictures, keeps copies when asked and refuses more than 
 });
 
 test('a boundary observer that answers true stops the run with StopRun', () => {
-  const { environment } = testHost({ onBoundary: (boundary) => boundary === 'menu.ready' });
+  const host = testHost({ onBoundary: (boundary) => boundary === 'menu.ready' });
 
-  assert.doesNotThrow(() => environment.onBoundary('frame.before', undefined));
-  assert.throws(() => environment.onBoundary('menu.ready', undefined), StopRun);
+  assert.doesNotThrow(() => host.onBoundary('frame.before', undefined));
+  assert.throws(() => host.onBoundary('menu.ready', undefined), StopRun);
 });
 
 test('recorded surfaces keep independent image data without live drawing methods', () => {
@@ -69,7 +70,8 @@ test('recorded surfaces keep independent image data without live drawing methods
 
   recording.render(screen);
   screen.fill(0xffffff);
-  assert.deepEqual(recording.pictures, [{ width, height, pixels }]);
+  assert.deepEqual(recording.pictures, [image({ width, height, pixels })]);
+  assert.deepEqual([...recording.pictures[0].rgbaBytes()], [0, 0, 0, 255, 0, 0, 0, 255]);
 });
 
 test('a recording renderer rejects invalid options and counts only accepted pictures', () => {
@@ -77,7 +79,7 @@ test('a recording renderer rejects invalid options and counts only accepted pict
   assert.throws(() => new RecordingRenderer(1, 'yes'), TypeError);
   assert.throws(() => new RecordingRenderer(1, true, 42), TypeError);
   const renderer = new RecordingRenderer(1, true);
-  const picture = { width: 1, height: 1, pixels: Uint32Array.of(0) };
+  const picture = image({ width: 1, height: 1, pixels: Uint32Array.of(0) });
 
   assert.throws(() => renderer.render({ ...picture, width: 2 }), RangeError);
   assert.equal(renderer.presented, 0);

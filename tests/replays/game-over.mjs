@@ -32,14 +32,14 @@ function gameOverCase(spec) {
         units.player.health = 0;
       }
     },
-    summary({ session }, { highScoreScreen }) {
-      lastEntry = highScoreScreen.nameEntry ?? lastEntry;
+    summary({ session }, { highScores }) {
+      lastEntry = highScores.entry ?? lastEntry;
 
       return [
         session.active.lives,
         session.activePlayerOrdinal,
-        lastEntry?.field.letters ?? 0,
-        lastEntry ? lastEntry.rank * NAME_BYTES + lastEntry.field.letters : 0,
+        lastEntry?.letters ?? 0,
+        lastEntry ? lastEntry.rank * NAME_BYTES + lastEntry.letters : 0,
         entryTimeoutOf(lastEntry),
       ];
     },

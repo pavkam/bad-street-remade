@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { impact } from '../dist/sounds/impact.js';
 import { TIMEOUT_STEP_FRAMES } from '../dist/streets/playfield/street-units.js';
-import { IDLE_FRAMES_BEFORE_DEMO } from '../dist/lobby/menu.js';
-import { NAME_ENTRY_IDLE_POLLS } from '../dist/lobby/high-score-screen.js';
+import { IDLE_FRAMES_BEFORE_DEMO } from '../dist/lobby/lobby.js';
+import { NAME_ENTRY_IDLE_POLLS } from '../dist/lobby/high-scores.js';
 import { GameParameters } from '../dist/parameters.js';
 import { SCREEN_COLORS } from '../dist/rendering/color.js';
 import { START_MESSAGE_FRAMES } from '../dist/streets/stage-play.js';
@@ -42,8 +42,6 @@ test('the game parameters keep their original values', () => {
       kickDrop: 32,
       momentumDecay: { normal: 2, fast: 3 },
     },
-    // The original had room for the player and four others.
-    street: { mostOthers: 4 },
     clock: { framesPerSecond: 18, maxFramesBehind: 9 },
   });
 });
