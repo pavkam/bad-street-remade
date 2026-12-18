@@ -35,13 +35,13 @@ test('player switching exchanges complete records and copies the incoming progre
   session.turn = 'first';
   Object.assign(session.active, {
     lives: 4,
-    streetId: 2,
+    streetIndex: 1,
     checkpoint: 3,
   });
   setProgress(session.active, 7);
   Object.assign(session.alternate, {
     lives: 2,
-    streetId: 8,
+    streetIndex: 7,
     checkpoint: 1,
   });
   setProgress(session.alternate, 9);
@@ -52,8 +52,8 @@ test('player switching exchanges complete records and copies the incoming progre
   assert.equal(session.active, incoming);
   assert.equal(session.alternate, outgoing);
   assert.equal(session.turn, 'second');
-  assert.equal(session.active.streetId, 8);
-  assert.equal(session.alternate.streetId, 2);
+  assert.equal(session.active.streetIndex, 7);
+  assert.equal(session.alternate.streetIndex, 1);
   assert.equal(progressOf(session.active), 9);
   assert.equal(progressOf(session.alternate), 9);
   useMode(world, 0);
@@ -142,11 +142,11 @@ test('the timer and key polls share elapsed sound ticks only while sound is runn
 test('units follow the active street without receiving the session', () => {
   const game = createGame();
   const unit = bringIn(game, 'player');
-  const next = game.newGame(1, 2);
+  const next = game.newGame(1, 1);
 
   assert.equal('session' in unit.game, false);
   assert.equal(unit.game.play.street, game.street);
   game.startSession(next);
-  assert.equal(game.street.id, 2);
+  assert.equal(game.street, game.streets[1]);
   assert.equal(unit.game.play.street, game.street);
 });

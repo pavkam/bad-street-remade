@@ -34,7 +34,7 @@ test('every recorded entry reaches the player in full', () => {
     assignPlayerState(player, entry);
 
     if (entry.variant !== undefined) {
-      assert.equal(player.streetId, entry.variant, id);
+      assert.equal(player.streetIndex, entry.variant - 1, id);
     }
 
     if (entry.difficulty !== undefined) {

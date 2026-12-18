@@ -272,6 +272,10 @@ function makeHand(context) {
       // Older builds' adapters name the state as one `completion` object, newer ones as the player's fields.
       const done = context.completion(0);
 
+      const { streetId, ...rest } = set;
+      if (streetId !== undefined && 'streetIndex' in session.active) {
+        set = { ...rest, streetIndex: streetId - 1 };
+      }
       Object.assign(session.active, 'stage' in done ? done : { completion: done }, set);
       context.progress(session.active);
       setSecondsRemaining(session, seconds);
@@ -795,7 +799,7 @@ function scripted() {
       const { session, lobby } = h.parts;
 
       if (lobby?.offerStreet) {
-        lobby.offerStreet(7);
+        lobby.offerStreet('furthestStreetIndex' in lobby ? 6 : 7);
       } else {
         ('furthestStreetId' in session ? session : lobby.menu).furthestStreetId = 7;
       }

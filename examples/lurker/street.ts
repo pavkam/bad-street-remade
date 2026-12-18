@@ -4,16 +4,14 @@
 import { CombinationStrike, ForwardStrike, Sweep } from 'badstr/units/player/actions/index.js';
 import { mafioso } from 'badstr/units/enemies/mafioso.js';
 import type { DeclaredEnemy } from 'badstr/units/declaration.js';
-import { fromRight, rushFromRight, Street } from 'badstr/streets/engine/index.js';
+import { fromRight, rushFromRight, street, type Street } from 'badstr/streets/engine/index.js';
 import brickRowhouses from '../../assets/graphics/panoramas/street-2.png';
 
 /** The street for a Lurker family (the pictures it needs are decoded by the caller). */
-export function lurkerStreet(enemy: DeclaredEnemy, id: number, nextId: number): Street {
+export function lurkerStreet(enemy: DeclaredEnemy): Street {
   const lurker = enemy.cast;
 
-  return new Street({
-    id,
-    nextId,
+  return street({
     timeLimitSeconds: 90,
     enemyReach: 60,
     attacks: { up: CombinationStrike, forward: ForwardStrike, back: Sweep },

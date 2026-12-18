@@ -3,15 +3,16 @@ import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { scoreOf } from './adapters/session-probe.mjs';
-import { Street, streetById } from '../dist/streets/engine/index.js';
+import { street } from '../dist/streets/engine/index.js';
 
 test('street lookup returns the authored definitions with their reach and momentum', () => {
   const game = createGame();
 
   assert.equal('stages' in game, false);
 
-  for (const definition of TEN_STREETS) {
-    assert.equal(streetById(TEN_STREETS, definition.id), definition);
+  for (const [index, definition] of TEN_STREETS.entries()) {
+    game.startSession(game.newGame(1, index));
+    assert.equal(game.street, definition);
   }
 
   // The enemies' reach in world units, and the fast momentum from the sixth street on.
@@ -20,12 +21,12 @@ test('street lookup returns the authored definitions with their reach and moment
     [54, 60, 60, 64, 64, 64, 64, 64, 64, 64].map((reach, index) => [reach, index >= 5]),
   );
 
-  for (const variant of [0, -1, 11, 255, NaN]) {
-    assert.throws(() => streetById(TEN_STREETS, variant), /Unknown street/);
+  for (const index of [-1, 10, 255, NaN]) {
+    assert.throws(() => game.newGame(1, index), RangeError);
   }
 });
 
-// Each street's time limit and the street that follows it, by id.
+// Each street's time limit and the street that follows it, by displayed street number.
 const timeLimits = {
   1: 160,
   2: 150,
@@ -41,7 +42,7 @@ const timeLimits = {
 const successors = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 9, 8: 10, 9: 8, 10: 6 };
 
 test('a street refuses a time limit the clock cannot count or the panel cannot show', () => {
-  const withLimit = (timeLimitSeconds) => () => new Street({ ...TEN_STREETS[0], timeLimitSeconds });
+  const withLimit = (timeLimitSeconds) => () => street({ ...TEN_STREETS[0], timeLimitSeconds });
 
   for (const limit of [31, 95, 90, 999]) {
     assert.doesNotThrow(withLimit(limit), String(limit));
@@ -49,13 +50,12 @@ test('a street refuses a time limit the clock cannot count or the panel cannot s
 
   // Its last restart point takes 30 seconds off: nothing would be left to play in.
   assert.throws(withLimit(30), /leaves nothing of its 30/);
-  assert.doesNotThrow(
-    () =>
-      new Street({
-        ...TEN_STREETS[0],
-        timeLimitSeconds: 1,
-        checkpoints: [TEN_STREETS[0].checkpoints[0]],
-      }),
+  assert.doesNotThrow(() =>
+    street({
+      ...TEN_STREETS[0],
+      timeLimitSeconds: 1,
+      checkpoints: [TEN_STREETS[0].checkpoints[0]],
+    }),
   );
 
   for (const limit of [0, -10, 90.5, 1000, Number.NaN]) {
@@ -70,7 +70,7 @@ function startClock({ session, street }) {
 
 test('a street of 95 seconds counts, takes its restart penalty and pays its bonus from whole seconds', () => {
   const [first] = TEN_STREETS;
-  const streets = [new Street({ ...first, timeLimitSeconds: 95 })];
+  const streets = [street({ ...first, timeLimitSeconds: 95 })];
   const { checkpoints } = first;
 
   assert.equal(checkpoints[1].timePenaltySeconds, 30);
@@ -81,7 +81,7 @@ test('a street of 95 seconds counts, takes its restart penalty and pays its bonu
   ]) {
     const game = createGame({ streets });
 
-    Object.assign(game.session.active, { streetId: first.id, checkpoint });
+    Object.assign(game.session.active, { streetIndex: 0, checkpoint });
     startClock(game);
 
     assert.equal(game.session.secondsRemaining, seconds);
@@ -100,9 +100,9 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
   for (const [id, seconds] of Object.entries(timeLimits)) {
     const variant = Number(id);
 
-    assert.equal(streetById(TEN_STREETS, variant).timeLimitSeconds, seconds);
+    assert.equal(TEN_STREETS[variant - 1].timeLimitSeconds, seconds);
 
-    const restartPoints = streetById(TEN_STREETS, variant).checkpoints;
+    const restartPoints = TEN_STREETS[variant - 1].checkpoints;
 
     // The restart points take 0, 30 and 40 seconds off, in order.
     assert.deepEqual(
@@ -113,13 +113,13 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
     for (const [checkpoint, { timePenaltySeconds: penalty = 0 }] of restartPoints.entries()) {
       const game = createGame();
 
-      Object.assign(game.session.active, { streetId: variant, checkpoint, stageNumber: 9 });
+      Object.assign(game.session.active, { streetIndex: variant - 1, checkpoint, stageNumber: 9 });
 
       startClock(game);
 
       assert.equal(game.session.secondsRemaining, seconds - penalty);
       game.stagePlay.enterNextStreet();
-      assert.equal(game.session.active.streetId, successors[variant]);
+      assert.equal(game.session.active.streetIndex, successors[variant] - 1);
       assert.equal(game.session.active.stageNumber, 10);
     }
 
@@ -127,7 +127,10 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
     // alone is entered at a third one, after street 5 or 10 (tests/clear-delay-death.test.mjs).
     const game = createGame();
 
-    Object.assign(game.session.active, { streetId: variant, checkpoint: restartPoints.length });
+    Object.assign(game.session.active, {
+      streetIndex: variant - 1,
+      checkpoint: restartPoints.length,
+    });
 
     if (variant === 6) {
       startClock(game);
@@ -136,4 +139,72 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
       assert.throws(() => startClock(game), RangeError);
     }
   }
+});
+
+test('a street factory returns independent methods with no route metadata', () => {
+  const definition = street({ ...TEN_STREETS[0], timeLimitSeconds: 100 });
+  const { columnAt, percentOf, restartAt, secondsFrom } = definition;
+
+  assert.equal(Object.getPrototypeOf(definition), Object.prototype);
+  assert.equal('id' in definition, false);
+  assert.equal('nextId' in definition, false);
+  assert.equal(columnAt(100), definition.columns);
+  assert.equal(percentOf(definition.marks[0].id), definition.marks[0].percent);
+  assert.equal(restartAt(1).opens, definition.checkpoints[1]);
+  assert.equal(secondsFrom(1), 70);
+  assert.equal(TEN_STREETS[0].secondsFrom(1), 130);
+});
+
+test('street authoring rejects invalid checkpoints and ambiguous marks', () => {
+  const first = TEN_STREETS[0];
+  const mark = first.marks[0];
+
+  assert.throws(() => street({ ...first, checkpoints: [] }), /opening checkpoint/);
+  assert.throws(() => street({ ...first, checkpoints: [{}] }), /checkpoint.play/);
+  assert.throws(() => street({ ...first, marks: [mark, mark] }), /unique/);
+  assert.throws(() => street({ ...first, marks: [{ ...mark, percent: 101 }] }), RangeError);
+});
+
+test('custom lists can reorder and repeat the same street without sharing encounter state', () => {
+  const [first, second] = TEN_STREETS;
+  const game = createGame({ streets: [second, first, second] });
+
+  game.startSession(game.newGame(1));
+  assert.equal(game.street, second);
+  game.stage.startActiveStreet();
+  const original = game.stage.encounter;
+
+  original.scrollGate = 'background-held';
+
+  game.stagePlay.enterNextStreet();
+  assert.equal(game.street, first);
+  game.stagePlay.enterNextStreet();
+  assert.equal(game.street, second);
+  assert.equal(game.session.active.streetIndex, 2);
+  game.stage.startActiveStreet();
+  assert.notEqual(game.stage.encounter, original);
+  assert.equal(game.stage.encounter.scrollGate, 'scrolling');
+  game.stagePlay.enterNextStreet();
+  assert.equal(game.session.active.streetIndex, 0);
+  assert.equal(game.session.active.stageNumber, 4);
+});
+
+test('the game checks a route only at completion and rejects an invalid result before changing progress', () => {
+  const calls = [];
+  const game = createGame({
+    streets: TEN_STREETS.slice(0, 2),
+    nextStreetIndex(index) {
+      calls.push(index);
+
+      return 2;
+    },
+  });
+
+  game.startSession(game.newGame(1, 1));
+  assert.deepEqual(calls, []);
+  assert.throws(() => game.stagePlay.enterNextStreet(), /nextStreetIndex/);
+  assert.deepEqual(calls, [1]);
+  assert.equal(game.session.active.streetIndex, 1);
+  assert.equal(game.session.active.stageNumber, 2);
+  assert.equal(game.lobby.furthestStreetIndex, 1);
 });

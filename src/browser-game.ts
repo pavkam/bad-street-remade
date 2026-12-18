@@ -28,7 +28,7 @@ export interface BrowserGame extends TimingProvider {
 
 /** Use the page's controls by default. Custom pages can supply their own streets and enemies. */
 export function browserGame(
-  options: Pick<GameOptions, 'streets' | 'families'> & {
+  options: Pick<GameOptions, 'streets' | 'nextStreetIndex' | 'families'> & {
     elements?: { canvas: HTMLCanvasElement; start: HTMLButtonElement; status: HTMLElement };
     /** Observe each new game just before the opening picture. */
     onStart?: (game: Game) => void;
@@ -38,6 +38,7 @@ export function browserGame(
 
   const {
     streets,
+    nextStreetIndex,
     families,
     onStart,
     elements = {
@@ -47,7 +48,7 @@ export function browserGame(
     },
   } = options;
 
-  validateGame({ streets, families });
+  validateGame({ streets, nextStreetIndex, families });
   validateObject(elements, 'elements');
 
   if (onStart !== undefined && typeof onStart !== 'function') {
@@ -151,7 +152,15 @@ export function browserGame(
         }
 
         startedAt = performance.now();
-        const current = game({ ...display, clock: page, speaker, renderer, streets, families });
+        const current = game({
+          ...display,
+          clock: page,
+          speaker,
+          renderer,
+          streets,
+          nextStreetIndex,
+          families,
+        });
 
         active = current;
         timer = setInterval(() => current.serviceSoundTimer(), STEP_MS);

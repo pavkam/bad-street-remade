@@ -219,7 +219,7 @@ function factsOf(frame, { session, units, camera, stage }) {
 
   return {
     frame,
-    street: player.streetId,
+    street: player.streetIndex + 1,
     checkpoint: player.checkpoint,
     stageNumber: player.stageNumber,
     lives: player.lives,
@@ -435,7 +435,7 @@ async function judge(harness, scenario, search, actions) {
       const health = game.units.player.health;
       const lost = search.startLives - player.lives;
 
-      if (player.streetId !== scenario.level) {
+      if (player.streetIndex + 1 !== scenario.level) {
         arrival = frame;
         at ??= factsOf(frame, game);
 

@@ -36,7 +36,8 @@ class RecordingScene {
   waves = [];
   open = undefined;
 
-  constructor(street, artworkOf, spawns) {
+  constructor(street, artworkOf, spawns, streetIndex) {
+    this.streetIndex = streetIndex;
     this.street = street;
     this.artworkOf = artworkOf;
     this.spawns = spawns;
@@ -46,7 +47,7 @@ class RecordingScene {
   checkCast(cast, label, from) {
     if (this.spawns && !Object.values(this.spawns).includes(castEntry(cast, from))) {
       throw new RangeError(
-        `Street ${this.street.id} names "${label}", a cast the game does not have`,
+        `Street ${this.streetIndex + 1} names "${label}", a cast the game does not have`,
       );
     }
   }
@@ -135,8 +136,8 @@ class RecordingScene {
 const MOST_STEPS = 10_000;
 
 /** Run a street's stretches from restart point `first` on against the recording scene; a repeat runs once. */
-function recordWaves(street, first, artworkOf, spawns) {
-  const scene = new RecordingScene(street, artworkOf, spawns);
+function recordWaves(street, first, artworkOf, spawns, streetIndex) {
+  const scene = new RecordingScene(street, artworkOf, spawns, streetIndex);
 
   for (const [index, checkpoint] of street.checkpoints.slice(first).entries()) {
     const script = checkpoint.play(scene);
@@ -147,7 +148,7 @@ function recordWaves(street, first, artworkOf, spawns) {
       // Every call has already recorded itself; nothing else is read from the yielded signal.
       if (++steps > MOST_STEPS) {
         throw new RangeError(
-          `Street ${street.id}, stretch ${first + index}: no end after ${MOST_STEPS} calls (a loop that waits for a yes the check never gives?)`,
+          `Street ${streetIndex + 1}, stretch ${first + index}: no end after ${MOST_STEPS} calls (a loop that waits for a yes the check never gives?)`,
         );
       }
     }
@@ -161,11 +162,10 @@ function recordWaves(street, first, artworkOf, spawns) {
  * (kind to role, with its size); `spawns`, when given, are the game's spawns by preset, and a cast
  * outside them is an error.
  */
-export function checkStreetEntry(street, entry, artworkOf, spawns) {
+export function checkStreetEntry(street, entry, artworkOf, spawns, streetIndex = 0) {
   const findings = [];
-  const streetId = street.id;
 
-  for (const wave of recordWaves(street, entry, artworkOf, spawns).waves) {
+  for (const wave of recordWaves(street, entry, artworkOf, spawns, streetIndex).waves) {
     const held = [];
     const first = wave.spawns[0]?.label ?? '';
     const outcome = wave.repeats ? 'skipped' : 'waits';
@@ -179,13 +179,13 @@ export function checkStreetEntry(street, entry, artworkOf, spawns) {
       if (SIZE_MEASURES[spawn.size].usesRoom && holders.length >= MAX_ROOM_HOLDERS) {
         findings.push({
           kind: 'enemy-limit',
-          streetId,
+          streetIndex,
           entry,
           wave: first,
           outcome,
           spawn: spawn.label,
           conflictsWith: holders.map((other) => other.label),
-          message: `street ${String(streetId)} (restart point ${String(entry)}), wave "${first}": ${describe} comes while ${holders.map((other) => other.label).join(' and ')} already hold the ${String(MAX_ROOM_HOLDERS)} places for enemies; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
+          message: `street ${String(streetIndex + 1)} (restart point ${String(entry)}), wave "${first}": ${describe} comes while ${holders.map((other) => other.label).join(' and ')} already hold the ${String(MAX_ROOM_HOLDERS)} places for enemies; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
         });
 
         continue;
@@ -195,7 +195,7 @@ export function checkStreetEntry(street, entry, artworkOf, spawns) {
       if (index + 1 > MOST_OTHERS) {
         findings.push({
           kind: 'entity-cap',
-          streetId,
+          streetIndex,
           entry,
           wave: first,
           outcome,
@@ -203,7 +203,7 @@ export function checkStreetEntry(street, entry, artworkOf, spawns) {
           conflictsWith: wave.spawns
             .slice(0, index)
             .map((other) => `${other.label} (${kindName(other.kind)})`),
-          message: `street ${String(streetId)} (restart point ${String(entry)}), wave "${first}": ${describe} is spawn ${String(index + 1)} of the wave, but the street is full with the player and ${String(MOST_OTHERS)} others; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
+          message: `street ${String(streetIndex + 1)} (restart point ${String(entry)}), wave "${first}": ${describe} is spawn ${String(index + 1)} of the wave, but the street is full with the player and ${String(MOST_OTHERS)} others; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
         });
 
         continue;
@@ -215,13 +215,13 @@ export function checkStreetEntry(street, entry, artworkOf, spawns) {
       if (standing === undefined) {
         findings.push({
           kind: 'no-room',
-          streetId,
+          streetIndex,
           entry,
           wave: first,
           outcome,
           spawn: spawn.label,
           conflictsWith: blockers,
-          message: `street ${String(streetId)} (restart point ${String(entry)}), wave "${first}": ${describe} needs room in the street, which is held by ${blockers.join(', ')}; it ${outcome === 'waits' ? 'waits until they leave' : 'is skipped'}`,
+          message: `street ${String(streetIndex + 1)} (restart point ${String(entry)}), wave "${first}": ${describe} needs room in the street, which is held by ${blockers.join(', ')}; it ${outcome === 'waits' ? 'waits until they leave' : 'is skipped'}`,
         });
 
         continue;
@@ -235,8 +235,8 @@ export function checkStreetEntry(street, entry, artworkOf, spawns) {
 }
 
 /** The findings of every restart point of a street. */
-export function checkStreetArtwork(street, artworkOf, spawns) {
+export function checkStreetArtwork(street, artworkOf, spawns, streetIndex = 0) {
   return street.checkpoints.flatMap((_, index) =>
-    checkStreetEntry(street, index, artworkOf, spawns),
+    checkStreetEntry(street, index, artworkOf, spawns, streetIndex),
   );
 }

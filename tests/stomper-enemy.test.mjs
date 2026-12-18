@@ -10,10 +10,10 @@ import { startStreet } from './adapters/play-stage.mjs';
 const STOMPER_KIND = stomper.name;
 const pictures = await readPictureFolder('examples/stomper/pictures');
 const families = [...FAMILIES, stomper.family(pictures)];
-const streets = [promenadeStreet(11, 1, stomper.cast)];
+const streets = [promenadeStreet(stomper.cast)];
 
 test('the stomper walks in, stamps and hurts the player', () => {
-  const play = startStreet({ streets, families, streetId: 11 });
+  const play = startStreet({ streets, families, streetIndex: 0 });
   const entered = play.until(() => play.present(STOMPER_KIND));
   const struck = play.until(() => play.player.blow.by !== undefined);
 
@@ -22,7 +22,7 @@ test('the stomper walks in, stamps and hurts the player', () => {
 });
 
 test('a blow hurts it, and its time running out sends it off', () => {
-  const play = startStreet({ streets, families, streetId: 11 });
+  const play = startStreet({ streets, families, streetIndex: 0 });
 
   play.until(() => play.present(STOMPER_KIND));
   play.blow(STOMPER_KIND, Impact.Low);
@@ -36,7 +36,7 @@ test('a blow hurts it, and its time running out sends it off', () => {
 });
 
 test('its stamp has its own sound', () => {
-  const play = startStreet({ streets, families, streetId: 11 });
+  const play = startStreet({ streets, families, streetIndex: 0 });
 
   assert.notEqual(
     play.until(() => play.game.audio.playing === thud),

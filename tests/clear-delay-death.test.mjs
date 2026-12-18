@@ -25,12 +25,12 @@ async function loseALifeInTheClearDelay(street, checkpoint, wonAtFrame) {
     }
 
     if (setups <= 1) {
-      enterAuthoredStreet(name, game, { streetId: street, checkpoint });
+      enterAuthoredStreet(name, game, { streetIndex: street - 1, checkpoint });
     }
 
     if (name === 'stage.enter' && setups === 2) {
       Object.assign(seen, {
-        street: session.active.streetId,
+        street: session.active.streetIndex + 1,
         restartPoint: session.active.checkpoint,
         clock: session.secondsRemaining,
         firstColumn: scenery.entry.firstColumn,

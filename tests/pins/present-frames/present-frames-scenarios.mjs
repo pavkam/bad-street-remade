@@ -182,7 +182,7 @@ export const createScenarios = () => ({
 
     if (name === 'stage.setup' && context.stages === 0) {
       Object.assign(game.session.active, {
-        streetId: 5,
+        streetIndex: 4,
         stageNumber: 5,
         stage: 'held',
         clearDelayLeft: 0,

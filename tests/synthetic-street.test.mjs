@@ -3,12 +3,11 @@ import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/units/action.js';
-import { Street, streetById } from '../dist/streets/engine/index.js';
+import { street } from '../dist/streets/engine/index.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { game as createGame } from '../dist/game/game.js';
 import { granny } from '../dist/units/enemies/granny.js';
 import { mafioso } from '../dist/units/enemies/mafioso.js';
-import { tenthStreet } from '../dist/streets/street-ten.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
 import { statesOf } from './adapters/street-units.mjs';
@@ -33,9 +32,7 @@ function* playSyntheticStreet(scene) {
   scene.triggerEnemyTimeouts();
 }
 
-const syntheticStreet = new Street({
-  id: 11,
-  nextId: 6,
+const syntheticStreet = street({
   timeLimitSeconds: 90,
   enemyReach: 64,
   fastMomentum: true,
@@ -47,19 +44,17 @@ const syntheticStreet = new Street({
   ],
 });
 
-const streets = [
-  ...TEN_STREETS.map((original) =>
-    original === tenthStreet ? new Street({ ...tenthStreet, nextId: 11 }) : original,
-  ),
-  syntheticStreet,
-];
+const streets = [...TEN_STREETS, syntheticStreet];
 
-test('a street added to the list is found by its id and the shipped list is unchanged', () => {
+test('a street added to the list is found by position and the shipped list is unchanged', () => {
   assert.equal(TEN_STREETS.length, 10);
   assert.equal(streets.length, 11);
-  assert.equal(streetById(streets, 11), syntheticStreet);
-  assert.equal(streetById(streets, 10).nextId, 11);
+  assert.equal(streets[10], syntheticStreet);
+  assert.equal(streets[9], TEN_STREETS[9]);
 });
+
+// The route belongs to this game, so the same street can lead elsewhere in another game.
+const nextStreetIndex = (index) => (index === 10 ? 5 : index + 1);
 
 for (const [checkpoint, advance] of [
   [0, true],
@@ -82,8 +77,8 @@ for (const [checkpoint, advance] of [
           entries++;
           const variant = entries === 2 && advance ? 6 : 11;
 
-          assert.equal(session.active.streetId, variant);
-          assert.equal(activeEncounter(stage).street.id, variant);
+          assert.equal(session.active.streetIndex, variant - 1);
+          assert.equal(activeEncounter(stage).street, streets[variant - 1]);
           assert.equal(session.active.checkpoint, checkpoint);
 
           return entries === 2;
@@ -107,19 +102,19 @@ for (const [checkpoint, advance] of [
           }
         }
       },
-      { streets },
+      { streets, nextStreetIndex },
     );
   });
 }
 
 test('finishing street 10 enters the synthetic street, which loops to street 6', () => {
-  const game = createGame({ randomInteger: () => 0, streets });
+  const game = createGame({ randomInteger: () => 0, streets, nextStreetIndex });
 
-  game.session.active.streetId = 10;
+  game.session.active.streetIndex = 9;
   game.stagePlay.enterNextStreet();
-  assert.equal(game.session.active.streetId, 11);
+  assert.equal(game.session.active.streetIndex, 10);
   game.stagePlay.enterNextStreet();
-  assert.equal(game.session.active.streetId, 6);
+  assert.equal(game.session.active.streetIndex, 5);
 });
 
 // The engine earns a restart point when a stretch that is not the last ends: a stage opened at
@@ -127,9 +122,8 @@ test('finishing street 10 enters the synthetic street, which loops to street 6',
 // the last stretch earns none. A restart point the street does not list opens as the opening does,
 // and the point it earns is counted from there (street 6 entered at a third point earns its second).
 const instantStretch = { *play() {} };
-const unlistedStreet = new Street({
+const unlistedStreet = street({
   ...syntheticStreet,
-  id: 12,
   checkpoints: [instantStretch, { ...instantStretch, at: 34.48, timePenaltySeconds: 30 }],
   unlistedRestartPoint: { timePenaltySeconds: 0 },
 });
@@ -146,7 +140,7 @@ for (const [checkpoint, earned] of [
     await runSession(
       (name, game) => {
         if (frame === 0) {
-          enterAuthoredStreet(name, game, { streetId: unlistedStreet.id, checkpoint });
+          enterAuthoredStreet(name, game, { streetIndex: streets.length, checkpoint });
         }
 
         if (name === 'stage.frame.after' && ++frame === 60) {

@@ -10,13 +10,11 @@ import {
   patrolFromRight,
   patrolling,
   rushFromRight,
-  Street,
+  street,
 } from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-2.png';
 
-export const secondStreet = new Street({
-  id: 2,
-  nextId: 3,
+export const secondStreet = street({
   timeLimitSeconds: 150,
   enemyReach: 60,
   attacks: { up: RepeatedStrike, forward: LiftStrike, back: Sweep },

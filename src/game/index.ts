@@ -79,6 +79,8 @@ export interface GameOptions {
   readonly onBoundary?: (boundary: GameBoundary, game: Game) => void;
   /** The playable streets; the shipped ten by default. */
   readonly streets?: readonly Street[] | undefined;
+  /** Choose a zero-based successor on completion. Custom lists normally advance in order and loop. */
+  readonly nextStreetIndex?: ((index: number) => number) | undefined;
   /** The families of units, which bring their kinds and spawns; the shipped ones by default. */
   readonly families?: readonly UnitFamily[] | undefined;
   /** The game's pictures; a game without them plays but cannot draw. */
@@ -129,7 +131,8 @@ export type Stage = 'not-started' | 'held' | 'clearing' | 'finished' | 'cleared'
 export interface Player {
   lives: number;
   score: number;
-  streetId: number;
+  /** Zero-based position in this game's street list. */
+  streetIndex: number;
   /** The stage counter wraps independently of the street sequence. */
   stageNumber: number;
   stage: Stage;
@@ -164,8 +167,8 @@ export interface SessionRules {
 /** Choose one or two players, or supply a button reader for a demo. */
 export type SessionOptions = {
   readonly rules: SessionRules;
-  /** The opening street. Human players start at the matching stage number. */
-  readonly streetId: number;
+  /** Opening list index. Human players start at the displayed stage number one higher. */
+  readonly streetIndex: number;
   /** A player earned a life. */
   readonly onExtraLife: () => void;
 } & ({ readonly players: 1 | 2 } | { readonly demo: () => ReadonlySet<Button> });
@@ -197,7 +200,7 @@ export interface Session {
   /** The active player's first stage of the session: they play the street they start on. */
   startFirstStreet(): void;
   /** The active player goes on from a cleared street to this one. */
-  moveOnTo(streetId: number): void;
+  moveOnTo(streetIndex: number): void;
   /** The active player died: one life less; whether none is left. */
   takeLife(): boolean;
   /** The turn goes to the other player if there is one with a life left; whether it did. */
@@ -216,6 +219,7 @@ export interface Session {
 export interface Game {
   readonly clock: TimingProvider;
   readonly assets: GameArtwork;
+  /** Playable streets in menu order. A definition can appear more than once. */
   readonly streets: readonly Street[];
   readonly randomInteger: RandomInteger;
   readonly keyboard: Keyboard;
@@ -238,8 +242,8 @@ export interface Game {
   readonly session: Session;
   readonly street: Street;
 
-  /** Prepare a one- or two-player session on the chosen street. */
-  newGame(players: 1 | 2, streetId?: number): Session;
+  /** Prepare a one- or two-player session at a zero-based index, defaulting to the first street. */
+  newGame(players: 1 | 2, streetIndex?: number): Session;
   /** Prepare a demo with the same gesture sequence as the preceding demo. */
   newDemo(): Session;
   /** Make a session current and reset the purse and status panel. */

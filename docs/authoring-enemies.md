@@ -334,7 +334,7 @@ An impact of your own is answered only by enemies whose `answerToImpact` knows i
 
 ```js
 const families = [...FAMILIES, stomper.family(pictures)];
-const stage = startCast({ families, cast: [{ preset: 'stomper', x: 300 }] }); // or startStreet({ streets, families, streetId })
+const stage = startCast({ families, cast: [{ preset: 'stomper', x: 300 }] }); // or startStreet({ streets, families, streetIndex })
 
 stage.update(60); // play 60 frames
 stage.blow('stomper', Impact.Low); // a blow reached it

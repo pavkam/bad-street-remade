@@ -4,13 +4,11 @@
 import { CombinationStrike, ForwardStrike, Sweep } from 'badstr/units/player/actions/index.js';
 import type { EnemyCast } from 'badstr/units/entry.js';
 import greyStoops from '../../assets/graphics/panoramas/street-1.png';
-import { Street } from 'badstr/streets/engine/index.js';
+import { street, type Street } from 'badstr/streets/engine/index.js';
 
-/** The street; `id` and `nextId` place it in the list of streets, `enemy` is the one that walks in. */
-export function promenadeStreet(id: number, nextId: number, enemy?: EnemyCast): Street {
-  return new Street({
-    id,
-    nextId,
+/** An optional enemy enters the promenade halfway along it. */
+export function promenadeStreet(enemy?: EnemyCast): Street {
+  return street({
     timeLimitSeconds: 60,
     enemyReach: 60,
     attacks: { up: CombinationStrike, forward: ForwardStrike, back: Sweep },

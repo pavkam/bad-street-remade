@@ -5,12 +5,12 @@ import { GameParameters } from '../dist/parameters.js';
 import { demoButtons, session } from '../dist/game/session.js';
 
 const rules = GameParameters.session;
-const options = { rules, streetId: 1, players: 2, onExtraLife() {} };
+const options = { rules, streetIndex: 0, players: 2, onExtraLife() {} };
 
 test('session validates its mode, starting street, callback and score rules', () => {
   assert.throws(() => session(null), TypeError);
   assert.throws(() => session({ ...options, players: 0 }), RangeError);
-  assert.throws(() => session({ ...options, streetId: -1 }), RangeError);
+  assert.throws(() => session({ ...options, streetIndex: -1 }), RangeError);
   assert.throws(() => session({ ...options, onExtraLife: null }), TypeError);
   assert.throws(() => session({ ...options, demo: () => new Set() }), TypeError);
   assert.throws(() => demoButtons(null), TypeError);
@@ -52,11 +52,11 @@ test('rejected updates leave the clock, street, lives and score untouched', () =
 
   startClock(30);
   assert.throws(() => startClock(-1), RangeError);
-  assert.throws(() => moveOnTo(0), RangeError);
+  assert.throws(() => moveOnTo(-1), RangeError);
   assert.throws(() => award(0.5), RangeError);
   assert.throws(() => awardTimeBonus(NaN), RangeError);
   assert.equal(current.secondsRemaining, 30);
-  assert.equal(active.streetId, 1);
+  assert.equal(active.streetIndex, 0);
   assert.equal(active.stageNumber, 1);
   assert.equal(active.score, 0);
   assert.equal(active.lives, rules.startingLives);

@@ -11,7 +11,7 @@ const OPENING_IMAGE_MS = 3000;
 const DEMO_EXIT_MS = 5556;
 // The original menu offers the first three streets and remembers progress only below street eight.
 const INITIAL_STREETS = 3;
-const FIRST_UNLISTED_STREET = 8;
+const FIRST_UNLISTED_INDEX = 7;
 const STAGE_KEY = '1';
 const PLAYERS_KEY = '2';
 const START_KEY = '3';
@@ -47,19 +47,19 @@ export function menu(choices: { street: number; players: 1 | 2 }): ScreenLine[] 
 export function lobby(game: Game): Lobby {
   validateObject(game, 'game');
 
-  let street = 1;
+  let streetIndex = 0;
   let players: 1 | 2 = 1;
-  let furthest = INITIAL_STREETS;
+  let furthest = Math.min(INITIAL_STREETS, game.streets.length) - 1;
 
   const screens: Lobby = {
-    get furthestStreetId() {
+    get furthestStreetIndex() {
       return furthest;
     },
-    offerStreet(streetId) {
-      validateInteger(streetId, 'streetId', 1);
+    offerStreet(streetIndex) {
+      validateInteger(streetIndex, 'streetIndex', 0, game.streets.length - 1);
 
-      if (streetId < FIRST_UNLISTED_STREET) {
-        furthest = Math.max(furthest, streetId);
+      if (streetIndex < FIRST_UNLISTED_INDEX) {
+        furthest = Math.max(furthest, streetIndex);
       }
     },
     async open() {
@@ -98,7 +98,7 @@ export function lobby(game: Game): Lobby {
       }
 
       while (!game.isStopped()) {
-        game.showCard(menu({ street, players }));
+        game.showCard(menu({ street: streetIndex + 1, players }));
 
         while (game.pollKey() !== undefined) {
           // A key held over from the previous screen cannot select a new option.
@@ -119,11 +119,11 @@ export function lobby(game: Game): Lobby {
           const key = fire ? undefined : game.pollKey();
 
           if (fire || key === START_KEY) {
-            return game.newGame(players, street);
+            return game.newGame(players, streetIndex);
           }
 
           if (key === STAGE_KEY) {
-            street = street === furthest ? 1 : street + 1;
+            streetIndex = streetIndex === furthest ? 0 : streetIndex + 1;
             break;
           }
 

@@ -10,13 +10,11 @@ import {
   repeatedFromRight,
   rushFromLeft,
   slowFromRight,
-  Street,
+  street,
 } from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-6.png';
 
-export const sixthStreet = new Street({
-  id: 6,
-  nextId: 7,
+export const sixthStreet = street({
   timeLimitSeconds: 120,
   enemyReach: 64,
   fastMomentum: true,

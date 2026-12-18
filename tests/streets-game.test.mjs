@@ -29,7 +29,7 @@ for (const [index, next] of successors.entries()) {
           const displayed = level === 9 ? 8 : level === 8 ? 9 : level;
 
           Object.assign(session.active, {
-            streetId: level,
+            streetIndex: level - 1,
             checkpoint,
             ...completionOfByte(250),
             stageNumber: displayed,
@@ -40,8 +40,8 @@ for (const [index, next] of successors.entries()) {
           entries++;
           const variant = entries === 2 && advance ? next : level;
 
-          assert.equal(session.active.streetId, variant);
-          assert.equal(activeEncounter(stage).street.id, variant);
+          assert.equal(session.active.streetIndex, variant - 1);
+          assert.equal(activeEncounter(stage).street, game.streets[variant - 1]);
           assert.equal(session.active.checkpoint, checkpoint);
 
           return entries === 2;

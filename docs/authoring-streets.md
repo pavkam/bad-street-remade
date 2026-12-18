@@ -1,24 +1,20 @@
 # Authoring a street
 
-Older commits, tapes and fixtures call a street a "level" or a "variant" (and its encounter host `Level`); the code says `streetId`, `Street` and `Encounter`.
-
-A street is **one value in one file**, an instance of `Street` (`new Street({ … })`): its identity, successor, time limit, the picture it draws and its restart points, each with the stretch of the street that follows it. The engine needs no change to play it. [tests/synthetic-street.test.mjs](../tests/synthetic-street.test.mjs) is a worked example: a street 11 that reuses street 6's picture, follows street 10 and loops back to street 6. [examples/promenade/street.ts](../examples/promenade/street.ts) is the smallest street that can be played from the menu.
+Create **one definition per file** with `street({ … })`. It holds the picture, time limit, player attacks and checkpoint scripts. A definition can appear at any position in a game's list, even more than once. The [promenade example](../examples/promenade/street.ts) is a complete street with an optional enemy.
 
 ## The street
 
-Import `Street` and the entrance presets from the [street engine](../src/streets/engine/index.ts). Set `attacks` to the actions available to the player. Import the participating enemies from their own modules and pass each enemy’s `cast` to `scene.spawn` where it should enter. Those calls define the cast for the street, so there is no second list to maintain.
+Import `street` and the entrance presets from the [street engine](../src/streets/engine/index.ts). Set `attacks` to the actions available to the player. Import the participating enemies from their own modules and pass each enemy’s `cast` to `scene.spawn` where it should enter. Those calls define the cast for the street, so there is no second list to maintain.
 
 Each checkpoint supplies a generator that receives an `EncounterScene`. Use the scene to request entries, wait for a landmark or an enemy to leave, and pause scrolling for a fight. The [encounter](../src/streets/engine/encounter.ts) handles retries and resumes. The game handles input, movement, combat and drawing.
 
 ```ts
 import { mafioso } from '../units/enemies/mafioso.js';
 import { CombinationStrike, ForwardStrike, Sweep } from '../units/player/actions/index.js';
-import { fromRight, Street } from './engine/index.js';
+import { fromRight, street } from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-1.png';
 
-export const firstStreet = new Street({
-  id: 1,
-  nextId: 2,
+export const firstStreet = street({
   timeLimitSeconds: 160,
   enemyReach: 54,
   attacks: { up: CombinationStrike, forward: ForwardStrike, back: Sweep },
@@ -54,8 +50,7 @@ export const firstStreet = new Street({
 });
 ```
 
-- **id** identifies the street; **nextId** is the whole of progression (the order 7 → 9 → 8 → 10 → 6 is data too). The displayed stage number only counts the streets played.
-- **timeLimitSeconds** is the countdown when the street is entered, a whole number of seconds from 1 to 999; the `Street` constructor throws a `RangeError` for any other.
+- **timeLimitSeconds** is the countdown when the street is entered, a whole number of seconds from 1 to 999; the `street()` factory throws a `RangeError` for any other.
 - **enemyReach** is how near the player must be, in world units, before the shipped enemies act. **fastMomentum** is about the player: the running-jump momentum fades faster (`GameParameters.jump.momentumDecay`). **attacks** are the player's attacks here, what the attack button does with a direction held: `up` and `forward`, and, where the street has them, `back` and `upForward`. Each is an action of [`src/units/player/actions`](../src/units/player/actions/index.ts), one file each, so a street can bring an attack of its own (a class that extends `Attack`). Down throws on every street, and moving is the same on all of them.
 - **marks** are the places the script names, each declared once with its percent: `arriveAt('reinforcements')`. The ids are a type the street infers from this list, so a mistyped id does not compile.
 - **panorama** is the picture, imported from its file under [`assets/graphics/panoramas`](../assets/graphics/panoramas); its width is the street's length in world columns (`street.columns`).
@@ -63,7 +58,7 @@ export const firstStreet = new Street({
 
 A position is a percent of the street's length with two decimals; the engine turns it into the nearest column (`Street.columnAt` in [the street engine](../src/streets/engine/index.ts)), so two decimals reach every original column. Declare each one once, as a mark.
 
-**Cleared.** A street is cleared when its last stretch has returned, the camera holds at the end gate and no enemy is left. The clear delay then runs, the time bonus is paid and the street `nextId` names is entered. A street with no enemy (the promenade) is cleared by walking right to the gate.
+**Cleared.** A street is cleared when its last stretch has returned, the camera holds at the end gate and no enemy is left. The clear delay then runs, the time bonus is paid and the game selects the next street. A street with no enemy (the promenade) is cleared by walking right to the gate.
 
 ## The scene
 
@@ -103,26 +98,38 @@ for (const finding of checkStreetArtwork(myStreet, (kind) => roles[kind], spawns
 
 A street draws one of the panoramas in [assets/graphics/panoramas](../assets/graphics/panoramas), which it imports (`import streetPicture from '../../assets/graphics/panoramas/street-1.png'`; the build decodes the file and stops with its name if it is wrong). Each of the shipped ten has its own. A picture of your own is a PNG there, its width the street's length (8 pixels to a column): [assets/README.md](../assets/README.md#add-a-panorama) lists the steps. The street states its restart points in percent. [tests/street-scenery.test.mjs](../tests/street-scenery.test.mjs) checks the shipped ten's places against the original's columns. The camera can scroll one column past the art where the original repeats the scenery (`SCENERY_LOOP_COLUMNS` in `src/playfield/street-scenery.ts`); a new street that scrolls past its art needs that period measured. The originals' measured layouts are in [tests/assets/street-layouts](../tests/assets/street-layouts/README.md).
 
-## Adding it
+## Choosing the order
 
-Write a file in `src/streets/`, append the street to `SHIPPED_STREETS` in [shipped-streets.ts](../src/streets/shipped-streets.ts) and point the preceding street's `nextId` to its id. To try a custom list, pass it to the [game factory](../src/game/game.ts) with `game({ streets, families })`. Give each street a unique positive integer id. If the list only contains street 11, start a session there with `instance.startSession(instance.newGame(1, 11))`. The following test keeps the shipped ten intact.
+Pass a list to `game({ streets })` or `browserGame({ streets })`. For a custom list, finishing a street advances to the following entry and the last loops to the first. A one-street game starts at index `0` and repeats that street. Each player keeps their own `streetIndex` and checkpoint.
 
-```js
-const streets = [
-  ...SHIPPED_STREETS.map((original) =>
-    original === tenthStreet ? { ...tenthStreet, nextId: 11 } : original,
-  ),
-  syntheticStreet,
-];
+For a different route, supply `nextStreetIndex(currentIndex)`. It runs when a player clears a street. Return an integer from `0` through `streets.length - 1`. The game checks the destination before it changes the player's progress. Restarting after a death keeps the same index.
+
+This example adds a street after the shipped ten and loops from it to street six. The other streets keep their [shipped order](../src/streets/shipped-streets.ts), including the turn from street seven to nine.
+
+```ts
+import { game } from '../game/game.js';
+import { nextShippedStreetIndex, SHIPPED_STREETS } from './shipped-streets.js';
+
+const extra = SHIPPED_STREETS.length;
+const instance = game({
+  streets: [...SHIPPED_STREETS, syntheticStreet],
+  nextStreetIndex(index) {
+    if (index === extra - 1) {
+      return extra;
+    }
+    return index === extra ? 5 : nextShippedStreetIndex(index);
+  },
+});
+instance.startSession(instance.newGame(1, extra));
 ```
 
-The [title menu](../src/lobby/lobby.ts) starts with streets 1 through 3. It remembers progress through street 7, as in the original game. Players reach later streets through `nextId`.
+The [title menu](../src/lobby/lobby.ts) shows index plus one. It initially offers up to three streets and remembers progress through street seven. The displayed stage number advances after each clear, independently of the route. Recordings use one-based street numbers.
 
 ## Testing it
 
-1. **Component level.** [`startStreet({ streets, families, streetId, checkpoint })`](../tests/adapters/play-stage.mjs) enters a street without the menu; [tests/authoring-trial.test.mjs](../tests/authoring-trial.test.mjs) is a worked example.
+1. **Component level.** [`startStreet({ streets, families, streetIndex, checkpoint })`](../tests/adapters/play-stage.mjs) enters a street without the menu; [tests/authoring-trial.test.mjs](../tests/authoring-trial.test.mjs) is a worked example.
 2. **Through the controller.** [tests/synthetic-street.test.mjs](../tests/synthetic-street.test.mjs) enters the street at each checkpoint, lets frames run and asserts the cast spawned, then clears the street or kills the player.
-3. **Progression.** `game.stagePlay.enterNextStreet()` goes on to each next street; assert the loop closes.
+3. **Progression.** Check the sequence of visited indices and the stage counter as in [the route tests](../tests/street-configuration.test.mjs).
 4. **A tape.** For a street with no DOS original, record from the candidate, review the frames and check in the observations as a new fixture. Never edit the observations of the original streets (README, "Check gameplay").
 5. **A browser.** [tests/browser-e2e/promenade-page.spec.mjs](../tests/browser-e2e/promenade-page.spec.mjs) plays the promenade page from the menu to the end gate.
 6. **The gates.** `npm run verify` and `npm run test:e2e:browser`; the gameplay tapes of the shipped ten must stay on their baseline.

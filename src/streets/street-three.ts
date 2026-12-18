@@ -12,13 +12,11 @@ import {
   rushFromRight,
   slowFromLeft,
   slowFromRight,
-  Street,
+  street,
 } from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-3.png';
 
-export const thirdStreet = new Street({
-  id: 3,
-  nextId: 4,
+export const thirdStreet = street({
   timeLimitSeconds: 150,
   enemyReach: 60,
   attacks: { up: RisingStrike, forward: TurningStrike, back: Sweep },

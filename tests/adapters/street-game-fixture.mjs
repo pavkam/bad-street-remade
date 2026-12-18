@@ -32,14 +32,14 @@ export async function runSession(onBoundary, options = {}) {
  * (start), and the stage that follows is set up on the street, at its restart point, with the
  * street's start-of-play completion and a displayed stage number of 10.
  */
-export function enterAuthoredStreet(name, game, { streetId = 11, checkpoint = 0 } = {}) {
+export function enterAuthoredStreet(name, game, { streetIndex = 10, checkpoint = 0 } = {}) {
   if (name === 'menu.ready') {
     game.keyboard.press('Digit3', '3');
   }
 
   if (name === 'stage.setup') {
     Object.assign(game.session.active, {
-      streetId,
+      streetIndex,
       checkpoint,
       stage: 'held',
       stageNumber: 10,

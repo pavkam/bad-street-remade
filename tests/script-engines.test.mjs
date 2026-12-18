@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { UnitBeat, UnitScript } from '../dist/units/unit-script.js';
 import { UnitKind } from '../dist/units/kinds.js';
-import { Encounter } from '../dist/streets/engine/encounter.js';
+import { encounter as createEncounter } from '../dist/streets/engine/encounter.js';
 
 // The street's engine is its encounter: it runs the street's script, retries a blocked step and
 // answers wave repeats. An actor's engine runs one action's generator and survives a cancel from
@@ -11,7 +11,6 @@ import { Encounter } from '../dist/streets/engine/encounter.js';
 /** An encounter that plays `play` as the only stretch of a street whose camera is `camera`. */
 function encounterOf(play, camera) {
   const street = {
-    id: 1,
     checkpoints: [{ play }],
     columnAt: (percent) => percent,
     percentOf: (place) => place,
@@ -21,9 +20,12 @@ function encounterOf(play, camera) {
     enter: () => 'spawned',
     spawns: { [UnitKind.Player]: { role: UnitKind.Player } },
   };
-  const encounter = new Encounter(host, street, 0);
+  const encounter = createEncounter(host, street, 0);
 
-  encounter.tick();
+  assert.equal(Object.getPrototypeOf(encounter), Object.prototype);
+  const { tick } = encounter;
+
+  tick();
   assert.equal(encounter.status, 'yielded', 'the player enters first');
 
   return encounter;
@@ -72,7 +74,7 @@ test('the encounter runs a wave and awards its checkpoint through the host alone
       },
     ],
   };
-  const encounter = new Encounter(host, street, 0);
+  const encounter = createEncounter(host, street, 0);
 
   encounter.advance();
   assert.deepEqual(events, [player]);
@@ -140,8 +142,10 @@ test('cancelling a blocked script cleans it up once without retrying or running 
   );
 
   encounter.tick();
-  encounter.cancel();
-  encounter.cancel();
+  const { cancel } = encounter;
+
+  cancel();
+  cancel();
   assert.deepEqual(effects, ['cleanup']);
   assert.equal(asked, 1);
   assert.equal(encounter.status, 'cancelled');

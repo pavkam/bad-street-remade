@@ -21,10 +21,10 @@ const REPEAT_MS = 14167;
 /** Start a fresh playthrough. Only the demo's gesture reader survives across playthroughs. */
 export function session(options: SessionOptions): Session {
   validateObject(options, 'options');
-  const { rules, streetId, onExtraLife } = options;
+  const { rules, streetIndex, onExtraLife } = options;
 
   validateRules(rules);
-  validateInteger(streetId, 'streetId', 1);
+  validateInteger(streetIndex, 'streetIndex');
 
   if (typeof onExtraLife !== 'function') {
     throw new TypeError('onExtraLife must be a function');
@@ -41,8 +41,8 @@ export function session(options: SessionOptions): Session {
   }
 
   const start = {
-    streetId,
-    stageNumber: isDemo ? 0 : streetId,
+    streetIndex,
+    stageNumber: isDemo ? 0 : streetIndex + 1,
     lives: isDemo ? 0 : rules.startingLives,
   };
   const players: [Player, Player] = [player(start), player(start)];
@@ -92,13 +92,13 @@ export function session(options: SessionOptions): Session {
       current.active.hold();
       current.active.earnsTimeBonus = true;
     },
-    moveOnTo(nextStreetId: number): void {
-      validateInteger(nextStreetId, 'nextStreetId', 1);
+    moveOnTo(nextStreetIndex: number): void {
+      validateInteger(nextStreetIndex, 'nextStreetIndex');
       const { active } = current;
 
       active.earnsTimeBonus = true;
       active.stageNumber = (active.stageNumber + 1) % STAGE_NUMBER_LIMIT;
-      active.streetId = nextStreetId;
+      active.streetIndex = nextStreetIndex;
     },
     takeLife(): boolean {
       const { active } = current;
@@ -233,14 +233,14 @@ const SCORE_LIMIT = 1_000_000;
 
 /** Each player keeps their score and progress while the other plays. */
 function player({
-  streetId,
+  streetIndex,
   stageNumber,
   lives,
-}: Pick<Player, 'streetId' | 'stageNumber' | 'lives'>): Player {
+}: Pick<Player, 'streetIndex' | 'stageNumber' | 'lives'>): Player {
   const record: Player = {
     lives,
     score: 0,
-    streetId,
+    streetIndex,
     stageNumber,
     stage: 'not-started',
     clearDelayLeft: 0,

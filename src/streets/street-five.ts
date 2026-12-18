@@ -6,12 +6,10 @@ import { granny } from '../units/enemies/granny.js';
 import { mafioso } from '../units/enemies/mafioso.js';
 import { motorcyclist } from '../units/enemies/motorcyclist.js';
 import { scalper } from '../units/enemies/scalper.js';
-import { fromLeft, fromRight, repeatedFromRight, slowFromRight, Street } from './engine/index.js';
+import { fromLeft, fromRight, repeatedFromRight, slowFromRight, street } from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-5.png';
 
-export const fifthStreet = new Street({
-  id: 5,
-  nextId: 6,
+export const fifthStreet = street({
   timeLimitSeconds: 150,
   enemyReach: 64,
   attacks: { up: JumpKick, forward: RaisedStrike, back: Sweep, upForward: JumpKick },

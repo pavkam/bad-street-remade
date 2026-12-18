@@ -7,22 +7,17 @@
 import pictures from 'badstr:pictures:lurker';
 import { type BrowserGame, browserGame } from 'badstr/browser-game.js';
 import { FAMILIES } from 'badstr/units/families.js';
-import { SHIPPED_STREETS } from 'badstr/streets/shipped-streets.js';
+import { nextShippedStreetIndex, SHIPPED_STREETS } from 'badstr/streets/shipped-streets.js';
 import { lurker } from './lurker.js';
 import { lurkerStreet } from './street.js';
 
 const lurkers = lurker.family(pictures);
-/** The Lurker's street takes the place of the first street and hands on to the second. */
-const FIRST_STREET = 1;
-const SECOND_STREET = 2;
 
 /** Build the page for the example's custom street. */
 export function start(): BrowserGame {
   return browserGame({
     families: [...FAMILIES, lurkers],
-    streets: [
-      lurkerStreet(lurker, FIRST_STREET, SECOND_STREET),
-      ...SHIPPED_STREETS.filter((street) => street.id !== FIRST_STREET),
-    ],
+    nextStreetIndex: nextShippedStreetIndex,
+    streets: [lurkerStreet(lurker), ...SHIPPED_STREETS.slice(1)],
   });
 }

@@ -140,7 +140,7 @@ export function traceBehavior({
 
   useMode(game, 1);
   game.session.turn = 'first';
-  game.session.active.streetId = 1;
+  game.session.active.streetIndex = 0;
   emptyStreet(game);
   const playerUnit = bringIn(game, 'player', { at: PLAYER_X });
   const unit = bringIn(game, preset, { at: UNIT_X });

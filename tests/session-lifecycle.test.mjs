@@ -166,7 +166,7 @@ for (const bonus of bonusCases) {
 
       frames++;
 
-      if (session.active.streetId === 2) {
+      if (session.active.streetIndex === 1) {
         assert.equal(session.active.lives, bonus.finalLives);
         assert.deepEqual(scoreOf(session.active), packedScore(bonus.finalScore));
 

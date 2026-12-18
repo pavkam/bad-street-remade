@@ -18,17 +18,12 @@ const PAIRS = [
 ];
 
 test('each shipped street names the attacks the player had on it', () => {
-  const streets = [...TEN_STREETS].sort((a, b) => a.id - b.id);
+  assert.equal(TEN_STREETS.length, 10);
 
-  assert.deepEqual(
-    streets.map((street) => street.id),
-    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-  );
-
-  for (const street of streets) {
+  for (const [index, street] of TEN_STREETS.entries()) {
     assert.deepEqual(street.attacks, {
-      ...PAIRS[(street.id - 1) % 5],
-      ...(street.id <= 5 ? { back: actions.Sweep } : {}),
+      ...PAIRS[index % 5],
+      ...(index < 5 ? { back: actions.Sweep } : {}),
     });
   }
 });

@@ -20,7 +20,7 @@ export const departures = [
 ];
 
 const SCORES = 1_000_000;
-const options = { players: 1, rules: GameParameters.session, streetId: 1, onExtraLife() {} };
+const options = { players: 1, rules: GameParameters.session, streetIndex: 0, onExtraLife() {} };
 const scorer = createSession(options).active;
 
 /** The score after an award of points, by the player's own rule. */

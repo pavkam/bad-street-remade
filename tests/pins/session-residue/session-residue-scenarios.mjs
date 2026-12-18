@@ -25,17 +25,17 @@ function stageNumbers() {
       const game = createGame();
       const { active } = game.session;
 
-      active.streetId = streetId;
+      active.streetIndex = streetId - 1;
       active.stageNumber = number;
       game.stagePlay.enterNextStreet();
 
       rows.push([
         number,
         streetId,
-        active.streetId,
+        active.streetIndex + 1,
         active.stageNumber,
         active.earnsTimeBonus,
-        game.lobby.furthestStreetId,
+        game.lobby.furthestStreetIndex + 1,
       ]);
     }
   }
@@ -78,13 +78,13 @@ async function menuSelections() {
 
       if (name === 'stage.enter') {
         record = {
-          streetId: session.active.streetId,
+          streetId: session.active.streetIndex + 1,
           stageNumber: session.active.stageNumber,
           alternate:
             session.alternate === undefined
               ? null
               : {
-                  streetId: session.alternate.streetId,
+                  streetId: session.alternate.streetIndex + 1,
                   stageNumber: session.alternate.stageNumber,
                 },
           twoPlayers: session.isTwoPlayerGame,

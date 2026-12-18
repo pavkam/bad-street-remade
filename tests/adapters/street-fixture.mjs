@@ -11,7 +11,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
   const game = createGame({ randomInteger: () => 0 });
 
   emptyStreet(game);
-  game.session.active.streetId = variant;
+  game.session.active.streetIndex = variant - 1;
   game.session.active.checkpoint = checkpoint;
 
   game.stage.startActiveStreet();

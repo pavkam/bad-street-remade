@@ -46,18 +46,14 @@ export function validateGame(options: GameOptions): void {
       throw new RangeError('A game needs at least one street');
     }
 
-    const ids = new Set<number>();
-
     for (const street of streets) {
       validateObject(street, 'street');
-      validateInteger(street.id, 'street.id', 1);
-
-      if (ids.has(street.id)) {
-        throw new RangeError(`Duplicate street id ${String(street.id)}`);
-      }
-
-      ids.add(street.id);
+      validateMethods(street, 'street', 'restartAt', 'secondsFrom', 'columnAt', 'percentOf');
     }
+  }
+
+  if (options.nextStreetIndex !== undefined && typeof options.nextStreetIndex !== 'function') {
+    throw new TypeError('nextStreetIndex must be a function');
   }
 
   if (families !== undefined) {
