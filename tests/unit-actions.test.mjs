@@ -5,30 +5,31 @@ import { Impact } from '../dist/units/impact.js';
 import { ControlButton, holdButtons } from './adapters/buttons.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { isRunning } from './adapters/engine-views.mjs';
+import { bringIn, emptyStreet } from './adapters/street-units.mjs';
 
-test('an actor owns isolated action state and disposes it when its slot is reused', () => {
-  const { game } = actorFixture('mafioso-from-right');
-  const actor = game.units.get(1);
-  const player = game.units.get(0);
+test('a unit owns isolated action state: the next of its kind starts with none, and a new stage stops it', () => {
+  const { game, unit: actor, player } = actorFixture('mafioso-from-right');
 
   assert.notEqual(actor.control, player.control);
   assert.equal(Object.hasOwn(actor.state, 'control'), false);
   actor.requestSignal(UnitSignal.Jump);
   assert.equal(player.control.pending, null);
-  game.units.release(1);
-  const replacement = game.units.create(1);
+  game.playfield.spawner.leaveRoom(actor.state);
+  game.units.leave(actor.state);
+  const replacement = bringIn(game, 'mafioso-from-right');
 
   assert.notEqual(replacement, actor);
+  assert.notEqual(replacement.control, actor.control);
   assert.equal(replacement.control.pending, null);
+  emptyStreet(game);
   assert.equal(isRunning(actor), false);
+  assert.equal(isRunning(replacement), false);
 });
 
 test('projectile follow-ups use the linked target recovery policy for physical input and impacts', () => {
-  const { game } = actorFixture('karate-guy');
-  const actor = game.units.get(1);
-  const player = game.units.get(0);
+  const { game, unit: actor, player } = actorFixture('karate-guy');
 
-  actor.state.partner = game.slots.items[0];
+  actor.takePartner(player.state);
 
   for (let buttons = 0; buttons <= ControlButton.All; buttons++) {
     player.control.lastSelection = player.control.defaultSelection;
