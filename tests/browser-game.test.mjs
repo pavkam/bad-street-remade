@@ -3,7 +3,7 @@ import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import embedded from '../dist/page/compiled-artwork.js';
-import { BrowserGame } from '../dist/page/browser-game.js';
+import { browserGame } from '../dist/page/browser-game.js';
 import { GameParameters } from '../dist/parameters.js';
 import { impact } from '../dist/sounds/impact.js';
 import { colorOf } from '../dist/rendering/color.js';
@@ -151,12 +151,48 @@ function harness(t) {
   t.mock.method(globalThis, 'clearInterval', (callback) => {
     intervals.delete(callback);
   });
-  const browser = new BrowserGame(elements);
+  const games = [];
+  const browser = browserGame({ elements, onStart: (game) => games.push(game) });
 
   t.after(() => browser.dispose());
 
-  return { browser, elements, window, frames, contexts, requests, intervals };
+  return { browser, games, elements, window, frames, contexts, requests, intervals };
 }
+
+test('the browser factory validates its controls and startup options before attaching listeners', (t) => {
+  const { elements } = harness(t);
+  const added = t.mock.method(elements.start, 'addEventListener');
+
+  assert.throws(() => browserGame(null), TypeError);
+  assert.throws(() => browserGame({ elements: null }), TypeError);
+  assert.throws(() => browserGame({ elements: { ...elements, canvas: {} } }), /canvas/);
+  assert.throws(() => browserGame({ elements: { ...elements, start: {} } }), /start/);
+  assert.throws(() => browserGame({ elements: { ...elements, status: null } }), /status/);
+  assert.throws(() => browserGame({ elements, streets: [] }), RangeError);
+  assert.throws(() => browserGame({ elements, onStart: 1 }), /onStart/);
+  assert.equal(added.mock.callCount(), 0);
+});
+
+test('detached page methods share one session and cannot restart after disposal', async (t) => {
+  const { browser, games, elements } = harness(t);
+  const { initialize, start, dispose } = browser;
+  const resume = pauseOpening(t, browser);
+
+  await assert.rejects(initialize({}), /sprites/);
+  assert.equal(elements.start.disabled, true);
+  await initialize();
+  const running = start();
+
+  await start();
+  await new Promise(setImmediate);
+  assert.equal(games.length, 1);
+  assert.equal(games[0].clock, browser);
+  await dispose();
+  resume();
+  await running;
+  await start();
+  assert.equal(games.length, 1);
+});
 
 test('one browser owner loads artwork, reuses pixels and shows the picture and the splash', async (t) => {
   const h = harness(t);
@@ -280,7 +316,7 @@ test('sessions own input, native audio and timers, then release everything befor
     const session = h.browser.start();
 
     await new Promise(setImmediate);
-    const active = h.browser.game;
+    const active = h.games.at(-1);
 
     assert.ok(active);
     assert.equal(active.clock, h.browser);
@@ -350,10 +386,23 @@ test('a font failure leaves Play disabled and explains why', async (t) => {
   assert.match(h.elements.status.textContent, /font/);
 });
 
+test('a font that finishes loading after pagehide cannot enable Play', async (t) => {
+  const { browser, elements, window, games } = harness(t);
+  const loading = browser.initialize();
+
+  window.dispatchEvent(new Event('pagehide'));
+  await loading;
+  await browser.start();
+
+  assert.equal(globalThis.document.fonts.size, 0);
+  assert.equal(elements.start.disabled, true);
+  assert.equal(games.length, 0);
+});
+
 test('disposed pages cannot start a session', async (t) => {
   const h = harness(t);
   const start = Object.assign(new EventTarget(), { disabled: true });
-  const disposed = new BrowserGame({ ...h.elements, start });
+  const disposed = browserGame({ elements: { ...h.elements, start } });
 
   await disposed.dispose();
   await disposed.initialize(embedded);
@@ -480,7 +529,7 @@ test('unavailable audio and cleanup errors still leave the game restartable', as
     throw Error('Audio already closed');
   });
   t.mock.method(h.browser, 'waitForNextTick', async (previous) => {
-    h.browser.game.stop();
+    h.games.at(-1).stop();
 
     return previous + 1;
   });
@@ -503,7 +552,7 @@ test('disposing an active session stops its controller and removes input listene
   const session = h.browser.start();
 
   await new Promise(setImmediate);
-  const active = h.browser.game;
+  const active = h.games.at(-1);
   const stop = t.mock.method(active, 'stop');
   const input = t.mock.method(active.keyboard, 'press');
 
@@ -534,7 +583,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   const session = h.browser.start();
 
   await new Promise(setImmediate);
-  const active = h.browser.game;
+  const active = h.games.at(-1);
 
   function send(type, code, key, options = {}) {
     const event = Object.assign(new Event(type, { cancelable: true }), {
