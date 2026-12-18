@@ -32,7 +32,7 @@ function strip({ width, pixels }, x, y, length) {
   return result;
 }
 
-test('the clock disappears for three frames, stays held during entry and leaves the rest of the picture alone', () => {
+test('the clock flashes every three play frames and stays still between updates', () => {
   const { panel, screen } = display();
 
   panel.showTime(9);
@@ -51,17 +51,16 @@ test('the clock disappears for three frames, stays held during entry and leaves 
   );
 
   for (let frame = 0; frame < 7; frame++) {
-    panel.blinkLowTimeWarning();
+    panel.showTime(9, 'running');
     const expected = frame >= 3 && frame < 6 ? lit : dark;
 
     assert.deepEqual(screen.compose().pixels, expected, `warning frame ${frame}`);
   }
 
-  panel.holdClock();
-  panel.resetFlash();
-  panel.showTime(120);
   assert.deepEqual(screen.compose().pixels, dark);
-  panel.releaseClock();
+  panel.showTime(9);
+  assert.deepEqual(screen.compose().pixels, lit);
+  panel.showTime(120);
   const digits = strip(screen.compose(), 152, 0, 24);
 
   assert.deepEqual(
@@ -75,10 +74,8 @@ test('the clock disappears for three frames, stays held during entry and leaves 
 test('both stamina bars show each segment in order and clear the whole enemy line on departure', () => {
   const { panel, screen } = display();
 
-  panel.startStamina();
-
   for (let health = 0; health <= 10; health++) {
-    panel.updateStamina(health, 10 - health);
+    panel.showStamina(health, { state: { health: 10 - health } });
     const picture = screen.compose();
 
     for (const [row, filled] of [
@@ -103,7 +100,7 @@ test('both stamina bars show each segment in order and clear the whole enemy lin
     strip(screen.picture, 96, 16, 48).some((pixel) => pixel !== ground),
     'ENEMY is visible',
   );
-  panel.updateStamina(10);
+  panel.showStamina(10);
   const after = screen.compose();
 
   assert.deepEqual(strip(after, 96, 16, 144), new Uint32Array(144 * 8).fill(ground));
@@ -120,11 +117,10 @@ test('reset erases both player panels, including the spacer above the street, wi
   const blank = screen.compose().pixels.slice(0, edge);
 
   panel.showTurn('second', true);
-  panel.showStage('second', 42);
-  panel.showScore('first', 123456);
-  panel.showLives('second', 5);
-  panel.startStamina();
-  panel.updateStamina(3, 5);
+  panel.showPlayer('second', { stage: 42 });
+  panel.showPlayer('first', { score: 123456 });
+  panel.showPlayer('second', { lives: 5 });
+  panel.showStamina(3, { state: { health: 5 } });
   screen.compose();
   screen.picture.pixels.fill(0, width * 24);
   panel.reset();
@@ -139,14 +135,10 @@ test('the entire HUD scales independently on each axis, including right-aligned 
   const { panel, screen } = display();
 
   panel.showTurn('second', true);
-  panel.showStage('second', 42);
-  panel.showScore('first', 123456);
-  panel.showScore('second', 789);
-  panel.showLives('first', 5);
-  panel.showLives('second', 3);
+  panel.showPlayer('first', { score: 123456, lives: 5 });
+  panel.showPlayer('second', { score: 789, lives: 3, stage: 42 });
   panel.showTime(120);
-  panel.startStamina();
-  panel.updateStamina(7, 4);
+  panel.showStamina(7, { state: { health: 4 } });
   const original = screen.compose();
 
   for (const [across, down] of [
@@ -178,7 +170,7 @@ test('a replacement background covers the panel at fractional scales and stops a
 
   // Keep the panel bare so all four corners of the stretched artwork are visible.
   panel.showTime(9);
-  panel.blinkLowTimeWarning();
+  panel.showTime(9, 'running');
 
   for (const [width, height] of [
     [853, 479],

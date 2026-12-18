@@ -40,9 +40,8 @@ export function fileBitmap(path) {
 export function hudPictures() {
   const panel = hud({ font: () => {} });
 
-  panel.showLives('first', 1);
-  panel.startStamina();
-  panel.updateStamina(5);
+  panel.showPlayer('first', { lives: 1 });
+  panel.showStamina(5);
 
   return new Map(
     drawnBy(panel)

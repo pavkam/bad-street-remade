@@ -39,7 +39,7 @@ test('every screen line keeps its place and its text', () => {
     {
       menu: menu({ street: 1, players: 1 }).map(row),
       stageComplete: stageComplete.map(row),
-      timeBonus: timeBonus(' 10').map(row),
+      timeBonus: timeBonus(10).map(row),
       stageStart: stageStart(1).map(row),
       highScores: highScoreHeadings.map(row),
     },
