@@ -39,7 +39,7 @@ const WATCHED = [
  */
 export function watchLifecycle(stage) {
   const { units } = stage.game;
-  const create = units.create;
+  const make = units.of;
   // The two engines that run scripts: an actor's action and the street's encounter.
   const engines = [UnitScript, Encounter].map((engine) => ({
     engine,
@@ -78,8 +78,9 @@ export function watchLifecycle(stage) {
     };
   }
 
-  units.create = function (slot) {
-    const actor = create.call(this, slot);
+  units.of = function (record) {
+    const actor = make.call(this, record);
+    const slot = record.index;
 
     if (!wrapped.has(actor)) {
       wrapped.add(actor);
@@ -114,7 +115,7 @@ export function watchLifecycle(stage) {
         engine.prototype.cancel = cancel;
       }
 
-      units.create = create;
+      units.of = make;
     },
   };
 }

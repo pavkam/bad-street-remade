@@ -110,8 +110,6 @@ export interface PoseSheet<Name extends string> {
   /** The folder under `assets/graphics/sprites` that holds the sheet's own pictures. */
   readonly folder: string;
   readonly poses: Readonly<Record<Name, Pose>>;
-  /** The pose a unit of the sheet is in when it comes into the street, until its action selects one: the first listed. */
-  readonly first: Pose | undefined;
   /** The pose that plays each reaction role, for the sheets that take part. */
   readonly reactions: Readonly<Partial<Record<ReactionRole, Pose>>>;
 }
@@ -222,7 +220,6 @@ export function poseSheet<const Name extends string>(
   return {
     folder,
     poses: records,
-    first: names[0] === undefined ? undefined : records[names[0]],
     reactions: reactionPosesOf(folder, records, reactions, options.fighter),
   };
 }
@@ -381,4 +378,9 @@ function worldUnitsOf(pixels: number, artScale: number, image: string): number {
 /** Kebab-case picture name of a PascalCase pose name. */
 function poseFileName(pose: string): string {
   return pose.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+}
+
+/** The pose a unit of the sheet is in when it comes into the street, until its action selects one: the first listed. */
+export function firstPoseOf(sheet: Pick<PoseSheet<string>, 'poses'> | undefined): Pose | undefined {
+  return sheet === undefined ? undefined : Object.values<Pose>(sheet.poses)[0];
 }

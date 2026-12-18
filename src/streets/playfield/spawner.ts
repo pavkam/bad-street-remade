@@ -17,6 +17,7 @@ import { PLAYER_SLOT, type Slots } from './slots.js';
 import { requiredNamed } from '../../utils.js';
 
 import type { Cast } from '../../units/cast.js';
+import { firstPoseOf } from '../../units/shared/pose-sheet.js';
 import type { UnitRoster } from './roster.js';
 import { UnitKind } from '../../units/kinds.js';
 import type { Unit } from '../../units/unit.js';
@@ -186,7 +187,7 @@ export class UnitSpawner implements RoomKeeper {
       return whenDenied === 'waits' ? 'retry' : 'dropped';
     }
 
-    const slot = this.slots.renew(place, this.kinds.sheets.poses[sheet]?.first);
+    const slot = this.slots.renew(place, firstPoseOf(this.kinds.sheets.poses[sheet]));
 
     slot.health = spawn.health;
     slot.spawn = spawn;

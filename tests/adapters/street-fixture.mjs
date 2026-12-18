@@ -19,9 +19,9 @@ export function scheduleFixture(variant, checkpoint, scenario) {
   const capacity = game.slots.lowestFreeWithRoom.bind(game.slots);
   const allocate = game.playfield.spawner.spawn.bind(game.playfield.spawner);
 
-  game.slots.lowestFreeWithRoom = () => {
+  game.slots.lowestFreeWithRoom = (...asked) => {
     // Force short stalls even in waves whose asset mix never fills the shared pool.
-    const result = scenario === 'backpressure' && tick % 37 < 3 ? undefined : capacity();
+    const result = scenario === 'backpressure' && tick % 37 < 3 ? undefined : capacity(...asked);
 
     if (result === undefined) {
       stalled = true;

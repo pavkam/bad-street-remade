@@ -81,7 +81,6 @@ export class Slots implements UnitPlaces {
 
       return record;
     });
-    this.opponent = this.player;
 
     for (const slot of this.items) {
       slot.partner = this.player;
