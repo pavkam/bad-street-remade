@@ -31,8 +31,8 @@ export const landmarks = {
     849: { checkpoint: 1 },
     850: { checkpoint: 2 },
     877: { worldColumn: 225 },
-    1285: { level: 4, checkpoint: 2, lives: 5 },
-    1286: { level: 5, checkpoint: 0, lives: 5 },
+    1203: { level: 4, checkpoint: 2, lives: 5 },
+    1204: { level: 5, checkpoint: 0, lives: 5 },
   },
   // Complete Level 5 clear from the opening: checkpoint transitions and the successor, no life lost.
   'clear-5': {
@@ -52,45 +52,45 @@ export const landmarks = {
   },
   // Complete Level 6 clear from the opening: checkpoint transitions and the successor, no life lost.
   'clear-6': {
-    288: { level: 6, checkpoint: 0, lives: 5 },
-    289: { level: 6, checkpoint: 1, lives: 5 },
-    1028: { level: 6, lives: 5 },
-    1029: { level: 7, checkpoint: 0, lives: 5 },
+    232: { level: 6, checkpoint: 0, lives: 5 },
+    233: { level: 6, checkpoint: 1, lives: 5 },
+    1905: { level: 6, lives: 5 },
+    1906: { level: 7, checkpoint: 0, lives: 5 },
   },
   // Complete Level 10 clear from the opening: checkpoint transitions and the successor, no life lost.
   'clear-10': {
-    622: { level: 10, checkpoint: 0, lives: 5 },
-    623: { level: 10, checkpoint: 1, lives: 5 },
-    779: { level: 10, checkpoint: 1, lives: 5 },
-    780: { level: 10, checkpoint: 2, lives: 5 },
-    1164: { level: 10, lives: 5 },
-    1165: { level: 6, checkpoint: 0, lives: 5 },
+    399: { level: 10, checkpoint: 0, lives: 5 },
+    400: { level: 10, checkpoint: 1, lives: 5 },
+    556: { level: 10, checkpoint: 1, lives: 5 },
+    557: { level: 10, checkpoint: 2, lives: 5 },
+    1095: { level: 10, lives: 5 },
+    1096: { level: 6, checkpoint: 0, lives: 5 },
   },
   // Complete Level 8 clear from the opening: checkpoint transitions and the successor, no life lost.
   'clear-8': {
-    353: { level: 8, checkpoint: 0, lives: 5 },
-    354: { level: 8, checkpoint: 1, lives: 5 },
-    1213: { level: 8, checkpoint: 1, lives: 5 },
-    1214: { level: 8, checkpoint: 2, lives: 5 },
-    1706: { level: 8, lives: 5 },
-    1707: { level: 10, checkpoint: 0, lives: 5 },
+    345: { level: 8, checkpoint: 0, lives: 5 },
+    346: { level: 8, checkpoint: 1, lives: 5 },
+    750: { level: 8, checkpoint: 1, lives: 5 },
+    751: { level: 8, checkpoint: 2, lives: 5 },
+    1116: { level: 8, lives: 5 },
+    1117: { level: 10, checkpoint: 0, lives: 5 },
   },
   // Complete Level 9 clear from the opening that loses ONE life: both checkpoints, a death after the second (the street
   // restarts at it with a fresh stage clock and full stamina), then the successor with four lives.
   'clear-9': {
     809: { level: 9, checkpoint: 0, lives: 5 },
     810: { level: 9, checkpoint: 1, lives: 5 },
-    1837: { level: 9, checkpoint: 1, lives: 5 },
-    1838: { level: 9, checkpoint: 2, lives: 5 },
-    2299: { level: 9, lives: 5 },
-    2300: { level: 9, checkpoint: 2, lives: 4 },
-    4223: { level: 9, lives: 4 },
-    4224: { level: 8, checkpoint: 0, lives: 4 },
+    1379: { level: 9, checkpoint: 1, lives: 5 },
+    1380: { level: 9, checkpoint: 2, lives: 5 },
+    1907: { level: 9, lives: 5, health: 0 },
+    1908: { level: 9, checkpoint: 2, lives: 4, health: 10 },
+    3306: { level: 9, lives: 4 },
+    3307: { level: 8, checkpoint: 0, lives: 4 },
   },
   // Input-only run to a lost life: five lives before the fatal frame, four after, same street and checkpoint.
   'death-1': {
-    413: { level: 1, checkpoint: 0, lives: 5 },
-    414: { level: 1, checkpoint: 0, lives: 4 },
+    417: { level: 1, checkpoint: 0, lives: 5 },
+    418: { level: 1, checkpoint: 0, lives: 4 },
   },
   // Input-only run to a lost life: five lives before the fatal frame, four after, same street and checkpoint.
   'death-2': {
@@ -119,10 +119,10 @@ export const landmarks = {
     444: { level: 1, checkpoint: 1, lives: 5 },
   },
   'ending-3': {
-    311: { level: 3, checkpoint: 0, lives: 5 },
-    312: { level: 3, checkpoint: 1, lives: 5 },
-    646: { level: 3, checkpoint: 1, lives: 5 },
-    647: { level: 3, checkpoint: 2, lives: 5 },
+    362: { level: 3, checkpoint: 0, lives: 5 },
+    363: { level: 3, checkpoint: 1, lives: 5 },
+    557: { level: 3, checkpoint: 1, lives: 5 },
+    558: { level: 3, checkpoint: 2, lives: 5 },
   },
   // Input-only run to a lost life: five lives before the fatal frame, four after; the street restarts at checkpoint 0.
   'death-3': {
@@ -151,42 +151,42 @@ export const landmarks = {
   },
   // Input-only run to a lost life: five lives before the fatal frame, four after; the street restarts at checkpoint 1.
   'death-6-cp1': {
-    392: { level: 6, lives: 5 },
-    393: { level: 6, checkpoint: 1, lives: 4 },
+    772: { level: 6, lives: 5 },
+    773: { level: 6, checkpoint: 1, lives: 4, health: 10 },
   },
   // Input-only run to a lost life: five lives before the fatal frame, four after; the street restarts at checkpoint 2.
   'death-10-cp2': {
-    865: { level: 10, lives: 5 },
-    866: { level: 10, checkpoint: 2, lives: 4 },
+    679: { level: 10, lives: 5 },
+    680: { level: 10, checkpoint: 2, lives: 4, health: 10 },
   },
-  // Input-only run to a lost life deep in the street (world column 174): checkpoint 1 at frame 346, checkpoint 2 at 651,
+  // Input-only run to a lost life deep in the street (world column 174): checkpoint 1 at frame 346, checkpoint 2 at 751,
   // then five lives before the fatal frame and four after; the street restarts at checkpoint 2.
   'death-8-deep': {
     345: { level: 8, checkpoint: 0, lives: 5 },
     346: { level: 8, checkpoint: 1, lives: 5 },
-    650: { level: 8, checkpoint: 1, lives: 5 },
-    651: { level: 8, checkpoint: 2, lives: 5 },
-    1140: { level: 8, lives: 5 },
-    1141: { level: 8, checkpoint: 2, lives: 4 },
+    750: { level: 8, checkpoint: 1, lives: 5 },
+    751: { level: 8, checkpoint: 2, lives: 5 },
+    942: { level: 8, lives: 5, worldColumn: 174, health: 0 },
+    943: { level: 8, checkpoint: 2, lives: 4, health: 10 },
   },
   // Input-only run to a lost life in the final fight (world column 236, past the 233 columns of the art): checkpoint 1 at
-  // frame 810, checkpoint 2 at 1515, then five lives before the fatal frame and four after; the street restarts at checkpoint 2.
+  // frame 810, checkpoint 2 at 1380, then five lives before the fatal frame and four after; the street restarts at checkpoint 2.
   'death-9-deep': {
     809: { level: 9, checkpoint: 0, lives: 5 },
     810: { level: 9, checkpoint: 1, lives: 5 },
-    1514: { level: 9, checkpoint: 1, lives: 5 },
-    1515: { level: 9, checkpoint: 2, lives: 5 },
-    2334: { level: 9, lives: 5 },
-    2335: { level: 9, checkpoint: 2, lives: 4 },
+    1379: { level: 9, checkpoint: 1, lives: 5 },
+    1380: { level: 9, checkpoint: 2, lives: 5 },
+    1911: { level: 9, lives: 5, worldColumn: 236, health: 0 },
+    1912: { level: 9, checkpoint: 2, lives: 4, health: 10 },
   },
   bomb: {
     46: { drops: [BOMB] },
     103: { health: 5 },
   },
   victory: {
-    625: { level: 2, checkpoint: 0 },
-    626: { level: 2, checkpoint: 1, lives: 5 },
-    1066: { level: 2, score: 1325, actors: [['player', 6]] },
-    1067: { level: 3, checkpoint: 0, lives: 5, health: 10, score: 2195 },
+    615: { level: 2, checkpoint: 0 },
+    616: { level: 2, checkpoint: 1, lives: 5 },
+    1141: { level: 2, score: 2250, actors: [['player', 10]] },
+    1142: { level: 3, checkpoint: 0, lives: 5, health: 10, score: 3070 },
   },
 };
