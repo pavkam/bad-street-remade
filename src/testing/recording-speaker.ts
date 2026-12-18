@@ -1,15 +1,23 @@
-import type { Noise, SoundOutput } from '../audio/index.js';
+import type { AudioSink, Noise } from '../audio/index.js';
 import type { GameClock } from '../game/index.js';
 import type { SpeakerRequest } from './index.js';
 
 /** A speaker that makes no sound and keeps what it was asked, in order. */
-export class RecordingSpeaker implements SoundOutput {
+export class RecordingSpeaker implements AudioSink {
   readonly requests: SpeakerRequest[] = [];
 
   constructor(
     private readonly clock: GameClock,
     private readonly onNoise?: (milliseconds: number) => void,
   ) {}
+
+  activate(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  close(): Promise<void> {
+    return Promise.resolve();
+  }
 
   playTone(frequencyHz: number): void {
     this.requests.push({ tick: this.clock.readTick(), kind: 'tone', frequencyHz });

@@ -1,4 +1,4 @@
-import type { Noise, SoundOutput } from './index.js';
+import type { AudioSink, Noise } from './index.js';
 
 /** The gain of the output, which the tone and the noise share (1 is full scale). */
 const OUTPUT_VOLUME = 0.1;
@@ -12,12 +12,7 @@ interface Graph {
   readonly outputGain: GainNode;
 }
 
-export interface BrowserOutput extends SoundOutput {
-  activate(): Promise<void>;
-  close(): Promise<void>;
-}
-
-interface Playback extends BrowserOutput {
+interface Playback extends AudioSink {
   graph: Graph | undefined;
   noise: AudioBufferSourceNode | undefined;
   tonePlays: boolean;
@@ -28,7 +23,7 @@ interface Playback extends BrowserOutput {
  * The browser's sound: one square wave, and a noise that takes its place while it plays (mixed with the
  * tone it would sound brighter).
  */
-export function browserOutput(): BrowserOutput {
+export function browserAudioSink(): AudioSink {
   const output: Playback = {
     graph: undefined,
     noise: undefined,

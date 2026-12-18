@@ -1,5 +1,5 @@
 // What the game asks of its host and tells it, and what it is built from. The game itself is `Game` (game.ts).
-import type { SoundOutput } from '../audio/index.js';
+import type { AudioSink } from '../audio/index.js';
 import type { Keyboard } from '../keyboard/index.js';
 import type { GameArtwork } from '../artwork/index.js';
 import type { Picture } from '../rendering/index.js';
@@ -49,7 +49,7 @@ export type GameBoundary =
  */
 export interface GameEnvironment extends Omit<GameOptions, 'artwork'> {
   clock: GameClock;
-  speaker: SoundOutput;
+  speaker: AudioSink;
   keyboard: Keyboard;
   /** Show a picture. */
   present(picture: Picture): void;

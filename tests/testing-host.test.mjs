@@ -19,10 +19,12 @@ test('a recording speaker keeps what it was asked, in order, with the tick of ea
   const noises = [];
   const { clock, speaker } = testHost({ onNoise: (milliseconds) => noises.push(milliseconds) });
 
+  await speaker.activate();
   speaker.playTone(440);
   await clock.waitForNextTick(0);
   speaker.playNoise({ milliseconds: 80 });
   speaker.silence();
+  await speaker.close();
   assert.deepEqual(speaker.requests, [
     { tick: 0, kind: 'tone', frequencyHz: 440 },
     { tick: 1, kind: 'noise', milliseconds: 80 },
