@@ -33,7 +33,7 @@
  * these units before any rule compares it (the original counted whole scene columns). This is a
  * game rule, not a property of the artwork: a picture drawn at a finer resolution is still placed,
  * hit and compared on this grid. A hit boundary between two grid lines acts like the next line to
- * the right (see `interactionTable`).
+ * the right, so `hit` (src/combat/hit.ts) refuses a reach that is not on it.
  */
 export const RULE_GRID_UNITS = 2;
 /** The world wraps after this many units. */
