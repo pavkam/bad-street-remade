@@ -1,4 +1,4 @@
-import { createComposer } from './composer.js';
+import { composer } from './composer.js';
 import type { AudioSink, Beat, Noise, Pitch, SoundSystem, Track, Vibrato, Voice } from './index.js';
 
 /*
@@ -109,7 +109,7 @@ interface Channel {
 
 /** Plays one voice of a sound, a step at a time. Without a voice the channel rests. */
 function channel(voice: Voice | undefined): Channel {
-  let performance = voice && perform(voice(createComposer()));
+  let performance = voice && perform(voice(composer()));
   const state: Channel = {
     heard: { pitch: 0, struck: false },
     wave: wave(),

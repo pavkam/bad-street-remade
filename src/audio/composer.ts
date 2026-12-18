@@ -18,7 +18,7 @@ const PITCHES: readonly Pitch[] = [
 const OCTAVES = 16;
 
 /** The composer of one voice: it remembers the slide and the vibrato, and gives them to every beat it makes. */
-export function createComposer(): Composer {
+export function composer(): Composer {
   let slide: number | undefined;
   let vibrato: Vibrato | undefined;
 
