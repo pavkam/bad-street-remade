@@ -73,7 +73,7 @@ test('bad player counts, streets and session handoffs leave the current session 
 });
 
 test('invalid waits fail before polling keys or presenting a frame', async () => {
-  const { environment, presenter } = testHost();
+  const { environment, renderer } = testHost();
   const { waitFrames, keyboard } = game({}, environment);
 
   keyboard.press('Digit1', '1');
@@ -85,7 +85,7 @@ test('invalid waits fail before polling keys or presenting a frame', async () =>
 
   assert.equal(await waitFrames(0), 'continue');
   assert.equal(keyboard.pendingCount, 1);
-  assert.equal(presenter.presented, 0);
+  assert.equal(renderer.presented, 0);
 });
 
 test('a clock must report whole ticks, advance after a wait and never run backwards', async () => {
@@ -120,20 +120,20 @@ test('an injected source receives one call per valid bound and must return an in
 });
 
 test('a still picture needs a positive duration before presentation', async () => {
-  const { environment, presenter } = testHost();
+  const { environment, renderer } = testHost();
   const { showPicture } = game({}, environment);
   const { splash } = STAND_IN_DISPLAY.artwork;
 
   await assert.rejects(showPicture(splash, '3'), TypeError);
   await assert.rejects(showPicture(splash, 0), RangeError);
-  assert.equal(presenter.presented, 0);
+  assert.equal(renderer.presented, 0);
 });
 
 test('drawing a text layer without a font fails before presentation', async () => {
-  const { environment, presenter } = testHost();
+  const { environment, renderer } = testHost();
   const current = game({ artwork: STAND_IN_DISPLAY.artwork }, environment);
 
   current.screenText.show([{ text: 'HELLO', x: 0, top: 0 }]);
   await assert.rejects(current.renderFrame(), /requires a font/);
-  assert.equal(presenter.presented, 0);
+  assert.equal(renderer.presented, 0);
 });

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { rgbaBytes } from '../dist/rendering/index.js';
 import { colorOf } from '../dist/rendering/color.js';
 
-test('the presenter shows each pixel as the color it holds, opaque', () => {
+test('the renderer shows each pixel as the color it holds, opaque', () => {
   const colors = [0x000000, 0xffffff, 0x123456, 0xff5555, 0x0000aa, 0xabcdef];
   const pixels = Uint32Array.from({ length: colors.length * 2 }, (_, index) =>
     colorOf(colors[index % colors.length]),
