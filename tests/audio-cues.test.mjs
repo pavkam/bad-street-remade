@@ -152,7 +152,7 @@ test('the sounds retain the phrases, lengths, instruments, requests and order of
 
 test('a mistuned or mistimed note and a coalesced repeated frequency fail the independent interval', async () => {
   const changedLife = (change) =>
-    track(extraLife.voices.map((voice) => (composer) => Array.from(voice(composer), change)));
+    track(extraLife.parts.map((part) => () => Array.from(part(), change)));
   const mistuned = changedLife(({ sounds, ...beat }) => ({
     ...beat,
     sounds: { ...sounds, octave: sounds.octave + 1 },

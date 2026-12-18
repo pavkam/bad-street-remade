@@ -1,20 +1,27 @@
-import { type Beat, type Composer, track, type Vibrato } from '../audio/index.js';
+import {
+  glideTo,
+  hold,
+  type Instruction,
+  play,
+  track,
+  type VibratoOptions,
+} from '../audio/index.js';
 
-const FANFARE: Vibrato = { depth: 30, periodMs: 222, pull: 4 };
+const FANFARE: VibratoOptions = { depth: 30, periodMs: 222, pull: 4 };
 
-function* openingArpeggio({ play }: Composer): Iterable<Beat> {
+function* openingArpeggio(): Iterable<Instruction> {
   yield* [play('C2', 222), play('E2', 222), play('G2', 222), play('A2', 194)];
   yield* [play('A2', 28), play('A#2', 222), play('A2', 222), play('G2', 222)];
   yield* [play('E2', 222)];
 }
 
-function* subdominantArpeggio({ play }: Composer): Iterable<Beat> {
+function* subdominantArpeggio(): Iterable<Instruction> {
   yield* [play('F2', 222), play('A2', 222), play('C3', 222), play('D3', 194)];
   yield* [play('D3', 28), play('D#3', 222), play('D3', 222), play('C3', 222)];
   yield* [play('A2', 222)];
 }
 
-function* turnaround({ play }: Composer): Iterable<Beat> {
+function* turnaround(): Iterable<Instruction> {
   yield* [play('G2', 222), play('B2', 222), play('D3', 222), play('E3', 194)];
   yield* [play('E3', 28), play('F2', 222), play('A2', 222), play('C3', 222)];
   yield* [play('D3', 194), play('D3', 28), play('C2', 222), play('E2', 222)];
@@ -22,23 +29,23 @@ function* turnaround({ play }: Composer): Iterable<Beat> {
   yield* [play('F2', 222), play('E2', 222), play('D2', 194), play('D2', 28)];
 }
 
-function* upperPulse({ play, hold }: Composer): Iterable<Beat> {
+function* upperPulse(): Iterable<Instruction> {
   yield* [play('E4', 222), hold(667), play('E4', 222), hold(111)];
   yield* [play('E4', 333, { legato: true }), play('E4', 222)];
 }
 
-function* upperAnswer({ play, hold }: Composer): Iterable<Beat> {
+function* upperAnswer(): Iterable<Instruction> {
   yield* [play('F4', 222), hold(667), play('F4', 222), hold(111)];
   yield* [play('F4', 333, { legato: true }), play('F4', 222)];
 }
 
-function* upperTurn({ play, hold }: Composer): Iterable<Beat> {
+function* upperTurn(): Iterable<Instruction> {
   yield* [play('G4', 222), hold(667), play('F4', 222), hold(111)];
   yield* [play('F4', 333, { legato: true }), play('F4', 222), play('E4', 222), hold(667)];
   yield* [play('D4', 222), hold(111), play('D4', 333, { legato: true }), play('D4', 222)];
 }
 
-function* fanfareCall({ play, glideTo }: Composer): Iterable<Beat> {
+function* fanfareCall(): Iterable<Instruction> {
   yield* [
     play('A#4', 111, { vibrato: FANFARE, legato: true }),
     glideTo('B4', 111, { cents: 10.2, vibrato: FANFARE }),
@@ -48,7 +55,7 @@ function* fanfareCall({ play, glideTo }: Composer): Iterable<Beat> {
   yield* [play('C5', 111, { vibrato: FANFARE }), play('C5', 111, { vibrato: FANFARE })];
 }
 
-function* fanfareRun({ play, glideTo, hold }: Composer): Iterable<Beat> {
+function* fanfareRun(): Iterable<Instruction> {
   yield* [
     play('G4', 111, { vibrato: FANFARE }),
     play('A#4', 111, { vibrato: FANFARE }),
@@ -118,7 +125,7 @@ function* fanfareRun({ play, glideTo, hold }: Composer): Iterable<Beat> {
   yield* [play('C5', 111, { vibrato: FANFARE })];
 }
 
-function* fanfareClose({ play, hold }: Composer): Iterable<Beat> {
+function* fanfareClose(): Iterable<Instruction> {
   yield* [
     play('C5', 111, { vibrato: FANFARE }),
     play('A#4', 222, { vibrato: FANFARE }),
@@ -146,19 +153,19 @@ function* fanfareClose({ play, hold }: Composer): Iterable<Beat> {
   yield* [play('F4', 111, { vibrato: FANFARE }), play('D4', 111, { vibrato: FANFARE })];
 }
 
-function* walkingLine({ play }: Composer): Iterable<Beat> {
+function* walkingLine(): Iterable<Instruction> {
   yield* [play('C2', 111), play('C2', 111), play('D#2', 111), play('D#2', 111)];
   yield* [play('F2', 111), play('F2', 111), play('D#2', 111), play('D#2', 111)];
   yield* [play('C2', 111), play('C2', 111), play('D#2', 111), play('D#2', 111)];
   yield* [play('F2', 111), play('F2', 111), play('D#2', 111), play('D#2', 111)];
 }
 
-function* walkingAnswer({ play }: Composer): Iterable<Beat> {
+function* walkingAnswer(): Iterable<Instruction> {
   yield* [play('F2', 111), play('F2', 111), play('G#2', 111), play('G#2', 111)];
   yield* [play('A#2', 111), play('A#2', 111), play('G#2', 111), play('G#2', 111)];
 }
 
-function* walkingTurn({ play }: Composer): Iterable<Beat> {
+function* walkingTurn(): Iterable<Instruction> {
   yield* [play('G2', 111), play('G2', 111), play('A#2', 111), play('A#2', 111)];
   yield* [play('C3', 111), play('C3', 111), play('A#2', 111), play('A#2', 111)];
   yield* [play('F2', 111), play('F2', 111), play('G#2', 111), play('G#2', 111)];
@@ -169,59 +176,59 @@ function* walkingTurn({ play }: Composer): Iterable<Beat> {
   yield* [play('C3', 111), play('C3', 111), play('A#2', 111), play('A#2', 111)];
 }
 
-function* minorPulse({ play, hold }: Composer): Iterable<Beat> {
+function* minorPulse(): Iterable<Instruction> {
   yield* [play('D#4', 222), hold(667), play('D#4', 222), hold(111)];
   yield* [play('D#4', 333, { legato: true }), play('D#4', 222)];
 }
 
-function* upperLift({ play, hold }: Composer): Iterable<Beat> {
+function* upperLift(): Iterable<Instruction> {
   yield* [play('G4', 222), hold(667), play('F4', 222), hold(111)];
   yield* [play('F4', 333, { legato: true }), play('F4', 222), play('D#4', 222), hold(667)];
   yield* [play('D4', 222), hold(111), play('D4', 333, { legato: true }), play('D4', 222)];
 }
 
 /** The walking part that the arpeggio and the melody both play. */
-function* walk(composer: Composer): Iterable<Beat> {
-  yield* walkingLine(composer);
-  yield* walkingLine(composer);
-  yield* walkingAnswer(composer);
-  yield* walkingAnswer(composer);
-  yield* walkingLine(composer);
-  yield* walkingTurn(composer);
+function* walk(): Iterable<Instruction> {
+  yield* walkingLine();
+  yield* walkingLine();
+  yield* walkingAnswer();
+  yield* walkingAnswer();
+  yield* walkingLine();
+  yield* walkingTurn();
 }
 
 /** The music of the title and the streets. */
 export const streetTheme = track(
   [
-    function* (composer) {
+    function* () {
       for (;;) {
-        yield* openingArpeggio(composer);
-        yield* openingArpeggio(composer);
-        yield* subdominantArpeggio(composer);
-        yield* openingArpeggio(composer);
-        yield* turnaround(composer);
-        yield* walk(composer);
-        yield* walk(composer);
-        yield* walk(composer);
+        yield* openingArpeggio();
+        yield* openingArpeggio();
+        yield* subdominantArpeggio();
+        yield* openingArpeggio();
+        yield* turnaround();
+        yield* walk();
+        yield* walk();
+        yield* walk();
       }
     },
-    function* (composer) {
+    function* () {
       for (;;) {
-        yield* upperPulse(composer);
-        yield* upperPulse(composer);
-        yield* upperAnswer(composer);
-        yield* upperPulse(composer);
-        yield* upperTurn(composer);
-        yield* walk(composer);
-        yield* minorPulse(composer);
-        yield* walkingLine(composer);
-        yield* upperAnswer(composer);
-        yield* walkingLine(composer);
-        yield* upperLift(composer);
-        yield* fanfareCall(composer);
-        yield* fanfareRun(composer);
-        yield* fanfareCall(composer);
-        yield* fanfareClose(composer);
+        yield* upperPulse();
+        yield* upperPulse();
+        yield* upperAnswer();
+        yield* upperPulse();
+        yield* upperTurn();
+        yield* walk();
+        yield* minorPulse();
+        yield* walkingLine();
+        yield* upperAnswer();
+        yield* walkingLine();
+        yield* upperLift();
+        yield* fanfareCall();
+        yield* fanfareRun();
+        yield* fanfareCall();
+        yield* fanfareClose();
       }
     },
   ],

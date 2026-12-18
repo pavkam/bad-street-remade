@@ -1,8 +1,8 @@
-import { track } from '../audio/index.js';
+import { glideTo, hold, play, track } from '../audio/index.js';
 
 /** Someone recovers and appears again. */
 export const recovery = track([
-  function* ({ play, hold }) {
+  function* () {
     yield hold(28);
     yield hold(500);
     const vibrato = { depth: 64, periodMs: 111, stepped: true } as const;
@@ -11,7 +11,7 @@ export const recovery = track([
     yield play('B3', 2000, { vibrato });
     yield hold(667, { vibrato });
   },
-  function* ({ play, glideTo }) {
+  function* () {
     yield play('C2', 28, { legato: true });
     yield glideTo('F3', 500, { cents: -39 });
     yield play('C2', 28, { legato: true });

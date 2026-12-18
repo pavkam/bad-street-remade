@@ -54,20 +54,20 @@ function carryVoices(audio, left = voicesAfter(knockdown)) {
         const {
           pitch,
           octave,
-          wave,
+          vibrato,
           sounds,
           scoredNote: note = channels[index].note,
         } = channels[index];
         let first;
-        const keeps = KEPT_VIBRATO.get(audio.selected)?.includes(index);
+        const keeps = KEPT_VIBRATO.get(audio.playing)?.includes(index);
         const kept = vibratos[index];
         const modulate = channel.modulate.bind(channel);
 
-        Object.assign(channel, { pitch, note, octave, wave, sounds });
+        Object.assign(channel, { pitch, note, octave, vibrato, sounds });
         channel.modulate = (beat) => {
           // The projectile selects its own instrument after its opening G4.
           first ??= beat;
-          const isUnset = audio.selected === grannyProjectile ? beat === first : !beat.vibrato;
+          const isUnset = audio.playing === grannyProjectile ? beat === first : !beat.vibrato;
           const played = keeps && isUnset ? { ...beat, vibrato: kept } : beat;
 
           // An interrupted slide left its written target for the following effect.
@@ -83,7 +83,7 @@ function carryVoices(audio, left = voicesAfter(knockdown)) {
           // The second slide of the throw switches to instrument 14 (phrase 22).
           // Its starting pitch still includes the wave from the first slide.
           const slide =
-            beat.slide ?? (audio.selected === heldStrikeFinale && index === 1 ? 17 : undefined);
+            beat.slide ?? (audio.playing === heldStrikeFinale && index === 1 ? 17 : undefined);
 
           if (beat.glide && slide !== undefined) {
             // With a phase inherited from another effect the wave can touch the old
@@ -135,20 +135,20 @@ function muteBlows(audio) {
 /** An effect called off before its first step left the theme to start again, after what its pause had regrown to. */
 function regrowPause(audio) {
   const playMusic = audio.playMusic.bind(audio);
-  const stepTrack = audio.stepTrack.bind(audio);
+  const stepMusic = audio.stepMusic.bind(audio);
   let played = 0;
 
   audio.playMusic = () => {
-    const { started, restartPending } = audio;
+    const { restartPending } = audio;
 
     playMusic();
-    Object.assign(audio, { started, restartPending });
+    audio.restartPending = restartPending;
   };
 
-  audio.stepTrack = (track, starts) => {
+  audio.stepMusic = (track, starts) => {
     const waits = starts && audio.pause > 0;
 
-    stepTrack(track, starts);
+    stepMusic(track, starts);
 
     if (!waits && audio.pause < track.pauseSteps && ++played === PAUSE_REGROWS_EVERY) {
       played = 0;

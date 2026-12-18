@@ -1,14 +1,13 @@
-import { composer } from './composer.js';
-import type { Beat, Track, Voice } from './index.js';
+import type { Instruction, Part, Track } from './index.js';
 import { atOctave, PITCH_RANGE, tuned, wrap } from './pitch.js';
-import { type Wave, wave } from './wave.js';
+import { type Vibrato, vibrato } from './vibrato.js';
 
-const VOICES = 2;
+const CHANNELS = 2;
 
 export interface Channel {
   readonly heard: { pitch: number; struck: boolean };
   readonly playing: boolean;
-  readonly wave: Wave;
+  readonly vibrato: Vibrato;
   octave: number;
   note: number;
   pitch: number;
@@ -17,18 +16,18 @@ export interface Channel {
   stepsLeft: number;
   quiet(): void;
   step(): void;
-  modulate(beat: Beat): void;
+  modulate(instruction: Instruction): void;
 }
 
-/** Plays one voice of a sound, a step at a time. Without a voice the channel rests. */
-function channel(voice: Voice | undefined): Channel {
+/** A channel plays one part of a track. The spare channel rests on a single-part track. */
+function channel(part: Part | undefined): Channel {
   let distance = 0;
-  let performance = voice && perform(voice(composer()));
+  let performance = part && perform(part());
   const state: Channel = {
     heard: { pitch: 0, struck: false },
-    wave: wave(),
+    vibrato: vibrato(),
     octave: 0,
-    /** The pitch of the note, and the one the voice is at on its way there. */
+    /** The target pitch and the current pitch on the way there. */
     note: 0,
     pitch: 0,
     struck: false,
@@ -59,8 +58,8 @@ function channel(voice: Voice | undefined): Channel {
       state.heard.struck = state.struck;
     },
 
-    /** Moves the pitch one step, as the beat has it. */
-    modulate({ slide, vibrato, glide, steps }: Beat): void {
+    /** Moves the pitch one step, as the instruction has it. */
+    modulate({ slide, vibrato, glide, steps }: Instruction): void {
       const elapsed = steps - state.stepsLeft;
 
       if (glide && elapsed < glide.steps) {
@@ -81,36 +80,36 @@ function channel(voice: Voice | undefined): Channel {
       }
 
       if (glide || slide !== undefined) {
-        state.wave.follow(state.pitch, vibrato);
+        state.vibrato.follow(state.pitch, vibrato);
       } else {
-        state.wave.swingAround(state.note, vibrato);
+        state.vibrato.swingAround(state.note, vibrato);
       }
 
-      if (state.wave.step(vibrato)) {
-        state.pitch = state.wave.pitch;
+      if (state.vibrato.step(vibrato)) {
+        state.pitch = state.vibrato.pitch;
       }
     },
   };
 
   return state;
 
-  /** Plays the beats of a voice: one `yield` a step. */
-  function* perform(beats: Iterable<Beat>): Generator<undefined, void> {
-    for (const beat of beats) {
-      begin(beat);
+  /** Plays the instructions of a part: one `yield` a step. */
+  function* perform(instructions: Iterable<Instruction>): Generator<undefined, void> {
+    for (const instruction of instructions) {
+      begin(instruction);
 
-      for (state.stepsLeft = beat.steps; state.stepsLeft > 0; state.stepsLeft--) {
-        if (state.stepsLeft === 1 && beat.steps > 1 && !beat.tied) {
+      for (state.stepsLeft = instruction.steps; state.stepsLeft > 0; state.stepsLeft--) {
+        if (state.stepsLeft === 1 && instruction.steps > 1 && !instruction.tied) {
           state.struck = false;
         }
 
-        state.modulate(beat);
+        state.modulate(instruction);
         yield;
       }
     }
   }
 
-  function begin({ sounds, tied, glide, cents, settle, vibrato }: Beat): void {
+  function begin({ sounds, tied, glide, cents, settle, vibrato }: Instruction): void {
     // When the wave continues it already carries its own offset from the note.
     const from = vibrato ? state.note : state.pitch;
     const target = settle ?? sounds;
@@ -146,22 +145,22 @@ function channel(voice: Voice | undefined): Channel {
 }
 
 export function channels(track?: Track): readonly Channel[] {
-  return Array.from({ length: VOICES }, (_, index) => channel(track?.voices[index]));
+  return Array.from({ length: CHANNELS }, (_, index) => channel(track?.parts[index]));
 }
 
-/** One step of every voice; whether the last of them ended on it. */
-export function stepChannels(voices: readonly Channel[]): 'ended' | 'continues' {
-  const played = voices.some(({ playing }) => playing);
+/** Advance both channels and report when the last part ends. */
+export function stepChannels(channels: readonly Channel[]): 'ended' | 'continues' {
+  const played = channels.some(({ playing }) => playing);
 
-  for (const channel of voices) {
+  for (const channel of channels) {
     channel.step();
   }
 
-  return played && !voices.some(({ playing }) => playing) ? 'ended' : 'continues';
+  return played && !channels.some(({ playing }) => playing) ? 'ended' : 'continues';
 }
 
-export function quietChannels(voices: readonly Channel[]): void {
-  for (const channel of voices) {
+export function quietChannels(channels: readonly Channel[]): void {
+  for (const channel of channels) {
     channel.quiet();
   }
 }

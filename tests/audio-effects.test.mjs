@@ -3,11 +3,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { channels, stepChannels } from '../dist/audio/channel.js';
-import { composer } from '../dist/audio/composer.js';
 import { jump } from '../dist/sounds/index.js';
 import { synthesizer } from '../dist/audio/synthesizer.js';
 import { Game } from '../dist/game/game.js';
-import { NO_OUTPUT, track } from '../dist/audio/index.js';
+import { glideTo, NO_OUTPUT, play, rest, track } from '../dist/audio/index.js';
 import { advanceStep, refreshed, soundsOf, startCue } from './adapters/audio-cue.mjs';
 
 // Each 64-tick trace was recorded while the archived mixer comparison checked the original
@@ -59,24 +58,21 @@ for (const [index, expected] of expectedTraces.entries()) {
   });
 }
 
-test('a sound has one voice or two', () => {
-  const voice = ({ play }) => [play('A4', 111)];
+test('a track has one or two parts', () => {
+  const part = () => [play('A4', 111)];
 
-  assert.equal(track([voice]).voices.length, 1);
-  assert.equal(track([voice, voice]).voices.length, 2);
+  assert.equal(track([part]).parts.length, 1);
+  assert.equal(track([part, part]).parts.length, 2);
   assert.throws(() => track([]), RangeError);
-  assert.throws(() => track([voice, voice, voice]), /one voice or two, and this one has 3/);
+  assert.throws(() => track([part, part, part]), /one or two parts, received 3/);
 });
 
-test('both voices of a sound are heard, taking turns when both have something new', () => {
+test('both parts of a track are heard, taking turns when both have something new', () => {
   const audio = synthesizer(NO_OUTPUT);
   const asked = [];
 
   audio.play(
-    track([
-      ({ play }) => [play('A4', 222, { legato: true })],
-      ({ play }) => [play('A5', 222, { legato: true })],
-    ]),
+    track([() => [play('A4', 222, { legato: true })], () => [play('A5', 222, { legato: true })]]),
     0,
     'two notes at once',
   );
@@ -90,7 +86,7 @@ test('both voices of a sound are heard, taking turns when both have something ne
   assert.ok(asked.every((hertz) => hertz !== null));
   assert.ok(
     Math.abs(asked[0] / asked[1] - 2) < 0.01,
-    'the second voice first, an octave above the first',
+    'the second part first, an octave above the first',
   );
 });
 
@@ -100,7 +96,7 @@ test('the synthesizer keeps the measured pitch limits to the bit', () => {
   const asked = (note) => {
     const audio = synthesizer(NO_OUTPUT);
 
-    audio.play(track([({ play }) => [play(note, 111)]]), 0, 'one note');
+    audio.play(track([() => [play(note, 111)]]), 0, 'one note');
     advanceStep(audio);
     advanceStep(audio);
 
@@ -116,21 +112,21 @@ test('the synthesizer keeps the measured pitch limits to the bit', () => {
 });
 
 test('the jump climbs from D2 to 34 cents below E3 in one second', () => {
-  const voices = channels(jump);
+  const pair = channels(jump);
+  const [melody, bass] = pair;
 
   for (let step = 0; step <= 36; step++) {
-    assert.equal(stepChannels(voices), 'continues');
-    assert.equal(voices[0].pitch, 1204 + 40 * step);
-    assert.equal(voices[1].pitch, step === 0 ? 602 : 1604);
-    assert.equal(voices[0].struck, step < 36);
+    assert.equal(stepChannels(pair), 'continues');
+    assert.equal(melody.pitch, 1204 + 40 * step);
+    assert.equal(bass.pitch, step === 0 ? 602 : 1604);
+    assert.equal(melody.struck, step < 36);
   }
 
-  assert.equal(voices[0].pitch, 2644);
-  assert.equal(stepChannels(voices), 'ended');
+  assert.equal(melody.pitch, 2644);
+  assert.equal(stepChannels(pair), 'ended');
 });
 
 test('each instruction owns its duration and modulation', () => {
-  const { play, glideTo, rest } = composer();
   const first = play('C#4', 20, { vibrato: { depth: 10, periodMs: 111 } });
 
   assert.equal(first.steps, 1);
@@ -144,16 +140,14 @@ test('each instruction owns its duration and modulation', () => {
 });
 
 test('a glide rounds its path without losing its endpoint and can arrive early', () => {
-  const [voice] = channels(
-    track([({ play, glideTo }) => [play('G3', 28), glideTo('A3', 250, { overMs: 167 })]]),
-  );
+  const [channel] = channels(track([() => [play('G3', 28), glideTo('A3', 250, { overMs: 167 })]]));
 
-  voice.step();
-  assert.equal(voice.pitch, 3208);
+  channel.step();
+  assert.equal(channel.pitch, 3208);
 
   // 167 ms falls just after step six. The remaining steps stay on A3.
   for (const pitch of [3275, 3341, 3408, 3474, 3541, 3607, 3608, 3608, 3608]) {
-    voice.step();
-    assert.equal(voice.pitch, pitch);
+    channel.step();
+    assert.equal(channel.pitch, pitch);
   }
 });

@@ -54,7 +54,7 @@ export function scoredBeat(beat, phrase, instrument) {
 }
 
 export function compareScore(current, scored, where) {
-  const [actual, original] = channels({ voices: [() => current, () => scored] });
+  const [actual, original] = channels({ parts: [() => current, () => scored] });
 
   for (let step = 1; actual.playing || original.playing; step++) {
     actual.step();

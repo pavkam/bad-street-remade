@@ -1,8 +1,8 @@
-import { track } from '../audio/index.js';
+import { glideTo, play, track } from '../audio/index.js';
 
 /** The player throws whom they held. */
 export const heldStrikeFinale = track([
-  function* ({ play, glideTo }) {
+  function* () {
     yield play('G5', 83);
     yield play('G5', 56, { legato: true });
     yield glideTo('C#5', 56, { cents: 12.1 });
@@ -15,7 +15,7 @@ export const heldStrikeFinale = track([
     yield play('C2', 1333, { vibrato, legato: true });
     yield play('C2', 222, { vibrato });
   },
-  function* ({ play, glideTo }) {
+  function* () {
     const vibrato = { depth: 40, periodMs: 222, stepped: true, begins: 'rising', pull: 3 } as const;
 
     yield play('D4', 28, { vibrato, legato: true });

@@ -1,12 +1,12 @@
-import { track } from '../audio/index.js';
+import { play, track } from '../audio/index.js';
 
 /** The bomb goes off, or the motorcycle crashes. */
 export const fuseImpact = track([
-  function* ({ play }) {
+  function* () {
     yield play('G4', 1333, { legato: true });
     yield play('G4', 1333);
   },
-  function* ({ play }) {
+  function* () {
     yield play('G1', 1333, { legato: true });
     yield play('G1', 1333);
   },

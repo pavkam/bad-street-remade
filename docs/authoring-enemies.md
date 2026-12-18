@@ -15,7 +15,7 @@ import { hit } from 'badstr/combat/index.js';
 import { Impact } from 'badstr/units/impact.js';
 import { step } from 'badstr/units/shared/frames.js';
 import { SoundPriority } from 'badstr/units/sound-priority.js';
-import { track } from 'badstr/audio/index.js';
+import { play, track } from 'badstr/audio/index.js';
 import type { UnitSequence } from 'badstr/units/unit-script.js';
 
 /** How close the player must come (world units) for the stomper to stomp. */
@@ -23,7 +23,7 @@ const STOMP_REACH = 60;
 
 /** The stamp: two low notes. */
 export const thud = track([
-  function* ({ play }) {
+  function* () {
     yield play('C2', 83);
     yield play('G1', 250);
   },

@@ -1,13 +1,13 @@
-import { track } from '../audio/index.js';
+import { glideTo, play, rest, track } from '../audio/index.js';
 
 /** The player holds someone up. It plays until the hold is over, which ends it. */
 export const heldStrike = track([
-  function* ({ play }) {
+  function* () {
     for (;;) {
       yield play('G5', 56);
     }
   },
-  function* ({ glideTo, rest }) {
+  function* () {
     yield rest(28);
 
     for (;;) {

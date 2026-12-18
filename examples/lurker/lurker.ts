@@ -12,7 +12,7 @@ import { companion, enemy } from 'badstr/units/declaration.js';
 import { Projectile } from 'badstr/units/projectiles/projectile.js';
 import { step } from 'badstr/units/shared/frames.js';
 import { SoundPriority } from 'badstr/units/sound-priority.js';
-import { track } from 'badstr/audio/index.js';
+import { play, track } from 'badstr/audio/index.js';
 import type { UnitSequence } from 'badstr/units/unit-script.js';
 
 declare module 'badstr/units/action.js' {
@@ -27,7 +27,7 @@ export const TUMBLE = 'tumble' as const;
 
 /** The pounce: a low growl that rises. */
 export const pounceSound = track([
-  function* ({ play }) {
+  function* () {
     const vibrato = { depth: 40, periodMs: 167, pull: 6 } as const;
 
     yield play('C2', 167, { vibrato });

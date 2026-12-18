@@ -1,4 +1,4 @@
-import type { AudioSink, Noise } from './index.js';
+import type { AudioSink, NoiseBurst } from './index.js';
 
 /** The gain of the output, which the tone and the noise share (1 is full scale). */
 const OUTPUT_VOLUME = 0.1;
@@ -97,7 +97,7 @@ export function browserAudioSink(): AudioSink {
     updateToneGain();
   }
 
-  function playNoise(noise: Noise): void {
+  function playNoise(noise: NoiseBurst): void {
     if (!context) {
       return;
     }
@@ -130,7 +130,7 @@ export function browserAudioSink(): AudioSink {
  * Fills `samples` with pulses of irregular length, stretched together to fill it. They keep full strength to
  * the end: an early fade turns a rough impact into a short, bright click.
  */
-function fillWithPulses(samples: Float32Array, noise: Noise): void {
+function fillWithPulses(samples: Float32Array, noise: NoiseBurst): void {
   const { pulses, shortestPulseMilliseconds, longestPulseMilliseconds } = noise;
   const lengths = Array.from(
     { length: pulses },
