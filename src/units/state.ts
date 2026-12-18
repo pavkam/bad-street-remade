@@ -13,7 +13,7 @@ import type { Pose } from './shared/pose-sheet.js';
  * pose, facing or position during an update is judged by what was drawn until the next render step.
  * A launched unit has seen nothing yet, so it carries the last occupant of its slot.
  */
-interface Seen {
+export interface Seen {
   /** `shownPose` as it was at the start of the update. */
   pose: Pose | undefined;
   /**

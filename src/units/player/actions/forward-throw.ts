@@ -1,5 +1,5 @@
 import { UnitSignal } from '../../signal.js';
-import { hit } from '../../../combat/hit.js';
+import { hit } from '../../../combat/index.js';
 import { Impact } from '../../impact.js';
 import { SpawnBehavior } from '../../action.js';
 import { UnitKind } from '../../kinds.js';

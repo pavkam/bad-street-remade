@@ -2,7 +2,7 @@
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
 import { Fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
-import { hit } from 'badstr/combat/hit.js';
+import { hit } from 'badstr/combat/index.js';
 import { Impact } from 'badstr/units/impact.js';
 import { step } from 'badstr/units/shared/frames.js';
 import { SoundPriority } from 'badstr/units/sound-priority.js';

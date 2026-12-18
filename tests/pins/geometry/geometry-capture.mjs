@@ -1,6 +1,7 @@
 // Serves geometry.json: the reach tests, anchors, floor standing and the movement and projection of the
 // playfield over a fixed pseudo-random sequence of slot states, in the game's terms.
 import { createHash } from 'node:crypto';
+import { hurtExtentOf, reachesAcross, reachesInHeight } from '../../../dist/combat/reach.js';
 import { Game } from '../../../dist/game/game.js';
 import { FAMILIES } from '../../../dist/units/families.js';
 import { Facing, UnitDirection } from '../../../dist/units/facing.js';
@@ -112,17 +113,9 @@ const hit = (random) => HITS[random(HITS.length)][1];
 
 const ACTIONS = {
   horizontalOverlap: (game, random) =>
-    game.combat.reach.reachesAcross(
-      game.slots.at(random(5)),
-      game.slots.at(random(5)),
-      hit(random),
-    ),
+    reachesAcross(game.slots.at(random(5)).seen, game.slots.at(random(5)).seen, hit(random)),
   verticalOverlap: (game, random) =>
-    game.combat.reach.reachesInHeight(
-      game.slots.at(random(5)),
-      game.slots.at(random(5)),
-      hit(random),
-    ),
+    reachesInHeight(game.slots.at(random(5)).seen, game.slots.at(random(5)).seen, hit(random)),
   nearAnchor: (game, random) =>
     game.playfield.geometry.measureNearAnchor(game.slots.at(random(5)), pose(random)),
   farAnchor: (game, random) =>
@@ -152,8 +145,8 @@ function extents(game) {
     candidate.seen.facing = Facing.Right;
     candidate.seen.projectedX = 0;
     candidate.seen.pose = candidatePose;
-    const horizontal = game.combat.reach.reachesAcross(game.slots.at(0), game.slots.at(1), first);
-    const { low, high } = game.combat.reach.hurtExtentOf(candidate);
+    const horizontal = reachesAcross(actor.seen, candidate.seen, first);
+    const { low, high } = hurtExtentOf(candidate.seen);
 
     candidate.seen.groundRow = 200;
     const edges = [];
@@ -161,7 +154,7 @@ function extents(game) {
     for (let height = 0; height < 256; height++) {
       actor.seen.groundRow = height;
 
-      if (game.combat.reach.reachesInHeight(game.slots.at(0), game.slots.at(1), first)) {
+      if (reachesInHeight(actor.seen, candidate.seen, first)) {
         edges.push(height);
       }
     }

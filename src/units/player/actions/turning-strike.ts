@@ -1,4 +1,4 @@
-import { hit } from '../../../combat/hit.js';
+import { hit } from '../../../combat/index.js';
 import { Impact } from '../../impact.js';
 import { step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';

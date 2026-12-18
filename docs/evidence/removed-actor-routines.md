@@ -965,3 +965,9 @@ At `5fef48ea`, `Game` was the only caller of `KeyReader.takeLast` and `KeyReader
 The page and the test host constructed `BrowserKeyboard` for `GameEnvironment.keyboard`. The page forwarded key presses, releases and focus loss, and replays supplied the same events. Each game now constructs that keyboard in `src/game/keyboard.ts`. Only the test adapters `useMode` and `holdButtons` supplied `NO_KEYS` for a missing keyboard. A new keyboard starts empty, so neither adapter needs that fallback. The demo still supplies its own held buttons. These changes move input handling and leave every gameplay routine in place.
 
 The earlier code is in `5fef48ea:src/game/key-reader.ts`, `5fef48ea:src/keyboard/` and `5fef48ea:src/testing/no-keys.ts`.
+
+## Combat target selection and reach
+
+At `d547e0a3`, only `CombatEngine.strike` called `Reach.findStruck`, and only that search called `Reach.acceptsImpact`. The search and interruption checks now live in `CombatEngine.findStruck`. `Slots.enemies()` walks the same occupied slots from highest to lowest, excluding the player. Enemy strikes still check the player's interruption state and reach directly. The HUD still receives the chosen opponent before the victim reacts, and the reaction still precedes partner assignment.
+
+The reach calculations now take the same `Slot.seen` snapshots as functions in `src/combat/reach.ts`. The tests and geometry capture call those functions directly. The hit constructor moved to `src/combat/index.ts`. No move or reaction was removed. The previous implementations are in `d547e0a3:src/combat/` and the original wiring is in `d547e0a3:src/game/game.ts`.
