@@ -1001,3 +1001,7 @@ At `4b78b0c4`, `Game.pollKey` and `Game.renderFrame` were the only places that t
 ## Game and keyboard factories
 
 At `d5f65cd5`, the page constructed the game and only the game constructed its keyboard in production. The page and replay drivers supplied key events. The game consumed queued presses and the player orders read held buttons. Tests can read the queue length through `pendingCount`. The browser tests now exercise the loop through the host clock and presenter, and the replay adapter observes session changes on the game under test. Comparison tools still accept the constructors from older builds. No original action or callback selected either constructor. Input order, session resets and the frame and sound waits remain in place.
+
+## Still pictures and frame deadlines
+
+At `9d74360d`, only `Lobby.open` called its private `showPicture` for the splash and title. Those holds, frame pacing and the silent shake were the only production callers of `Game.waitTick`. The game now presents and holds still pictures on the host clock. The lobby chooses their order, duration and music. The frame wait uses the tick it checked, so a deadline reached just before waiting is already satisfied. Only the game requests these waits. No unit or encounter callback selected them.

@@ -18,13 +18,15 @@ export class BrowserClock implements GameClock {
   }
 
   async waitForNextTick(previous: number): Promise<number> {
-    while (this.readTick() === previous) {
-      const due = this.startedAt + (this.readTick() + 1) * TICK_MILLISECONDS;
+    const due = this.startedAt + (previous + 1) * TICK_MILLISECONDS;
+    let tick = this.readTick();
 
+    while (tick === previous) {
       await this.waitMilliseconds(Math.max(1, due - performance.now()));
+      tick = this.readTick();
     }
 
-    return this.readTick();
+    return tick;
   }
 
   waitMilliseconds(milliseconds: number): Promise<void> {

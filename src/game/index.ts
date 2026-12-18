@@ -173,8 +173,8 @@ export interface Game {
   stop(): void;
   /** Update the street and present the next frame, including a requested shake. */
   renderFrame(): Promise<void>;
-  /** Wait until the host clock advances. */
-  waitTick(): Promise<void>;
+  /** Present once, then hold for up to this many seconds or until a key. No stage updates. */
+  showPicture(picture: Picture, seconds: number): Promise<void>;
   /** Present up to this many frames, returning early on a leave key or stop. */
   waitFrames(frames: number): Promise<FlowStep>;
   /** Run the opening, menu and stages until stopped. */

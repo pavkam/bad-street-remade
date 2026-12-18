@@ -14,7 +14,7 @@ import { checkedRandom, validateGame, validateSession } from './validation.js';
 import { keyboard } from './keyboard.js';
 import { ok, randomInteger, validateInteger } from '../utils.js';
 import { Compositor } from '../rendering/compositor.js';
-import { PICTURE_SIZE } from '../rendering/index.js';
+import { type Picture, PICTURE_SIZE } from '../rendering/index.js';
 import { TextScreen } from '../lobby/text-screen.js';
 import { StreetScenery } from '../streets/street-scenery.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
@@ -145,12 +145,19 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     return tick;
   }
 
+  async function waitTick(previous: number): Promise<void> {
+    const next = await instance.host.clock.waitForNextTick(previous);
+
+    ok(Number.isSafeInteger(next) && next > previous, 'Clock must advance after a wait');
+    lastTick = Math.max(lastTick, next);
+  }
+
   /** Catch up late frames, but discard the backlog after a long pause. */
   async function waitUntilFrameIsDue(): Promise<void> {
     const tick = readTick();
 
     if (tick < nextFrameTick) {
-      await instance.waitTick();
+      await waitTick(tick);
     } else if (tick - nextFrameTick >= GameParameters.clock.maxFramesBehind) {
       nextFrameTick = tick;
     }
@@ -338,7 +345,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
           audio.playNoise(impact);
           await instance.host.waitMilliseconds(impact.milliseconds);
         } else {
-          await instance.waitTick();
+          await waitTick(readTick());
         }
 
         camera.shaken = false;
@@ -348,7 +355,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
         }
       }
 
-      screen.compose();
+      const picture = screen.compose();
 
       await waitUntilFrameIsDue();
 
@@ -358,16 +365,34 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
       instance.session.passClockFrame();
       instance.serviceSoundTimer();
-      instance.host.present(screen.picture);
+      instance.host.present(picture);
       instance.boundary('frame.after');
     },
 
-    async waitTick(): Promise<void> {
-      const previous = readTick();
-      const next = await instance.host.clock.waitForNextTick(previous);
+    async showPicture(picture: Picture, seconds: number): Promise<void> {
+      const { framesPerSecond } = GameParameters.clock;
 
-      ok(Number.isSafeInteger(next) && next > previous, 'Clock must advance after a wait');
-      lastTick = Math.max(lastTick, next);
+      validateInteger(
+        seconds,
+        'Picture duration in seconds',
+        1,
+        Math.floor(Number.MAX_SAFE_INTEGER / framesPerSecond),
+      );
+
+      if (instance.isStopped()) {
+        return;
+      }
+
+      instance.host.present(picture);
+
+      // A queued key can shorten the hold, but the picture gets at least its first tick.
+      for (let left = seconds * framesPerSecond; left > 0; left--) {
+        await waitTick(readTick());
+
+        if (instance.isStopped() || instance.pollKey() !== undefined) {
+          return;
+        }
+      }
     },
 
     async waitFrames(frames: number): Promise<FlowStep> {
