@@ -16,6 +16,7 @@ import {
 } from './adapters/lurker-family.mjs';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
+import { statesOf } from './adapters/street-units.mjs';
 
 const families = [...FAMILIES, lurkers];
 const streets = [
@@ -52,13 +53,11 @@ for (const checkpoint of [0, 1]) {
 
     await runSession(
       (name, game) => {
-        const { slots } = game;
-
         enterAuthoredStreet(name, game, { checkpoint });
 
         if (name === 'stage.frame.after') {
           frame++;
-          lurkerSeen ||= slots.items.some((entity) => entity.role === LURKER_KIND);
+          lurkerSeen ||= statesOf(game).some((entity) => entity.role === LURKER_KIND);
 
           return frame === 400;
         }
@@ -75,16 +74,18 @@ function lurkerStage() {
 
 test('the lurker throws pebbles that fly at the player and hurt', () => {
   const stage = lurkerStage();
-  const shown = new Set();
+  // What the pebble's move chose to show. Until its start has run, a thing that is thrown is seen in the
+  // first pose of its kind (the flying one), whatever start it was given.
+  const chosen = new Set();
 
   for (let tick = 0; tick < 200 && stage.player.health === 10; tick++) {
     stage.update();
-    shown.add(stage.withKind(PEBBLE_KIND)[0]?.shownPose?.image);
+    chosen.add(stage.withKind(PEBBLE_KIND)[0]?.selectedPose?.image);
   }
 
   assert.ok(stage.player.health < 10, 'a pebble hurt the player');
   assert.ok(
-    shown.has('pebble/tumbling') && !shown.has('pebble/flying'),
+    chosen.has('pebble/tumbling') && !chosen.has('pebble/flying'),
     'the pebble enters with the behaviour only this family has (TUMBLE) and shows its own picture',
   );
 });

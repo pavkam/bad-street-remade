@@ -13,7 +13,7 @@ import { SIZE_MEASURES } from '../dist/units/unit-size.js';
 import { checkStreetArtwork, checkStreetEntry } from '../tools/gates/artwork-check.mjs';
 import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 
-// The development-time artwork and entity-slot check (tools/gates/artwork-check.mjs). It changes
+// The development-time check of the artwork and of who fits in the street (tools/gates/artwork-check.mjs). It changes
 // nothing in play; these tests pin what it reports for the shipped streets and for small authored ones.
 const roles = rolesOf(FAMILIES);
 const artworkOf = (kind) => roles[kind];
@@ -31,7 +31,7 @@ function street(play) {
  * spawn that comes while two others of its wave are alive. Before the check named its reasons in the
  * engine's order, the rows of level 3 to 10 read 'no-room' (the tiles never refused them: two
  * ordinary enemies and a tall one always fit) and the level 9 karate wave and level 10 closing
- * motorcyclists read 'entity-cap' (the five slots are never reached by enemies: the third is refused
+ * motorcyclists read 'entity-cap' (a street full of others is never reached by enemies: the third is refused
  * first). Each row below lists the same spawn as before, only the reason changed.
  * - waits: the script spawns the actors back to back and the engine retries the later one until one
  *   of the two enemies has left, so the wave arrives in turns;
@@ -174,8 +174,8 @@ test('the full-field motorcyclist conflicts with every other enemy', () => {
   assert.deepEqual(finding.conflictsWith, ['Karate (KarateGuy)']);
 });
 
-test('more spawns in a wave than the entity slots hold are named', () => {
-  // Sizes that never conflict (each is a size of its own, drawn on its own), so only the slots limit the wave.
+test('more spawns in a wave than a street holds others are named', () => {
+  // Sizes that never conflict (each is a size of its own, drawn on its own), so only the number of others limits the wave.
   let made = 0;
   const free = () => {
     const size = `test-size-${String(made++)}`;

@@ -4,7 +4,7 @@ import test from 'node:test';
 import { captureActorLifecycle } from './pins/actor-lifecycle/actor-lifecycle-capture.mjs';
 
 // The baseline (tools/baseline/write-baseline.mjs) of what happens and in which order: the unit methods,
-// script ticks and cancels, and every slot as the game holds it after each update. A mismatch names the
+// script ticks and cancels, and every unit's record as the game holds it after each update. A mismatch names the
 // scenario and the block of updates (the capture's BLOCK) it first differs in.
 const recorded = JSON.parse(
   readFileSync(new URL('./fixtures/actor-lifecycle.json', import.meta.url), 'utf8'),
