@@ -18,6 +18,8 @@ A test plays the page: Playwright seeds `Math.random` before the page loads, pau
 
 What the game itself does is checked in Node ([replays](../replays)). No test here reads [baseline.json](baseline.json): it holds what the first browser build showed.
 
+[hud.spec.mjs](hud.spec.mjs) compares the menu, two-player stage card, scrolling entry and first street. It checks the player panels, clock and enemy bar on Chromium screenshots and compares each complete frame with Node. The four PNGs go into the test’s folder under `test-results/browser/` for inspection. [The HUD pixel tests](../hud-visual.test.mjs) use stand-in artwork to check every stamina level, blinking digits and the boundary with the street.
+
 ## Web Audio
 
 The [playback test](audio.spec.mjs) listens to Chromium's native oscillators and noise buffer on the shipped page. The [reference events](audio-controls.json) are the tone frequencies in hertz and impact durations in milliseconds, timestamped in microseconds from Play on the controlled browser clock. The same F2, F1, movement, attack and quit sequence reproduced all 246 audible requests in the pinned `dos-verification-v1` browser build. The test checks all three opening pitches, then selects the outer parts in the original speaker order to compare with the recording. The last six tones reflect the forward strike ([approved departure](../../docs/evidence/compatibility.md#approved-departures-from-the-original)); `tests/pins/sound-departures/sound-departures.mjs` lists them. CGA releases the keys and EGA blurs the window at the same instant.

@@ -1,4 +1,5 @@
 import { expect } from 'playwright/test';
+import { PNG } from 'pngjs';
 import { seededRandom } from './seeded-random.mjs';
 import { frameOf, playInNode } from './node-game.mjs';
 
@@ -53,6 +54,30 @@ export function readGameState(page) {
 /** How many pictures the game has shown since the page was opened. */
 export function shownFrames(page) {
   return page.evaluate(() => globalThis.shownFrames);
+}
+
+// The shipped page scales its 320×200 Canvas to 960×720. Sample the center of
+// every game pixel from Chromium's composited screenshot, including the HUD.
+export async function screenshotPixels(canvas, path) {
+  const width = 320;
+  const height = 200;
+  const image = PNG.sync.read(await canvas.screenshot({ path }));
+
+  expect([image.width, image.height]).toEqual([960, 720]);
+  const pixels = Buffer.alloc(width * height * 4);
+
+  for (let y = 0; y < height; y++) {
+    const row = Math.floor(((y + 0.5) * image.height) / height) * image.width;
+
+    for (let x = 0; x < width; x++) {
+      const column = Math.floor(((x + 0.5) * image.width) / width);
+      const source = (row + column) * 4;
+
+      image.data.copy(pixels, (y * width + x) * 4, source, source + 4);
+    }
+  }
+
+  return pixels;
 }
 
 export async function readFrame(canvas) {
