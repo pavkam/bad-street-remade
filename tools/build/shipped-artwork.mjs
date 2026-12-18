@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
-import { PicturePacker, picturesModule } from './picture-pack.mjs';
+import { pictureOf } from './picture-pack.mjs';
 
 const TITLE_FILE = 'assets/graphics/title.png';
 const SPLASH_FILE = 'assets/graphics/splash.png';
@@ -32,11 +32,7 @@ function titlePicture(picture, file, size) {
   return picture;
 }
 
-/**
- * Every picture the game ships, decoded and checked: the sprites (exactly the files the poses
- * name), the status panel's bar pieces (exactly the files it names), the publisher splash and the title picture. The pixels are
- * one blob `data`; the rest says where each picture is in it.
- */
+/** Validate the shipped files and build the pictures in the form GameArtwork expects. */
 export async function shippedArtwork(root, spriteFiles) {
   const load = (path) => import(pathToFileURL(join(root, 'dist', path)).href);
   const [{ PICTURE_SIZE }, { hudPictureNames }] = await Promise.all([
@@ -72,25 +68,20 @@ export async function shippedArtwork(root, spriteFiles) {
     );
   }
 
-  const packer = new PicturePacker();
-  const sprites = {};
+  async function pictures(folder, names) {
+    const result = new Map();
 
-  for (const name of named) {
-    const file = `${SPRITE_FOLDER}/${name}.png`;
-    const sprite = decodeIndexedPng(await read(file), file);
+    for (const name of names) {
+      const file = `${folder}/${name}.png`;
 
-    sprites[name] = packer.add({ ...sprite, colours: sprite.palette });
+      result.set(name, pictureOf(decodeIndexedPng(await read(file), file)));
+    }
+
+    return result;
   }
 
-  const hud = {};
-
-  for (const name of hudPictureNames) {
-    const file = `${HUD_FOLDER}/${name}.png`;
-    const picture = decodeIndexedPng(await read(file), file);
-
-    hud[name] = packer.add({ ...picture, colours: picture.palette });
-  }
-
+  const sprites = await pictures(SPRITE_FOLDER, named);
+  const hud = await pictures(HUD_FOLDER, hudPictureNames);
   const splash = decodeIndexedPng(await read(SPLASH_FILE), SPLASH_FILE);
 
   if (splash.width !== monochromeWidth || splash.height !== PICTURE_SIZE.height) {
@@ -109,19 +100,6 @@ export async function shippedArtwork(root, spriteFiles) {
     TITLE_FILE,
     PICTURE_SIZE,
   );
-  const title = packer.add({ ...titleFile, colours: titleFile.palette });
 
-  const splashEntry = packer.add({ ...splash, colours: splash.palette });
-  const { data } = packer.finish();
-
-  return { data, sprites, hud, splash: splashEntry, title };
-}
-
-/** The esbuild plugin that serves `badstr:artwork`: the shipped pictures, decoded when the game is built. */
-export function shippedArtworkPlugin(root, spriteFiles) {
-  return picturesModule('badstr:artwork', async () => {
-    const { data, ...fields } = await shippedArtwork(root, spriteFiles);
-
-    return { data, fields };
-  });
+  return { sprites, hud, splash: pictureOf(splash), title: pictureOf(titleFile) };
 }

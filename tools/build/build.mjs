@@ -4,7 +4,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { build } from 'esbuild';
 import { keepImportsExceptPictures, pngImport } from './png-import.mjs';
 import { bundleOptions, bundlePage, GENERATED, inRoot, root } from './page-bundle.mjs';
-import { shippedArtworkPlugin } from './shipped-artwork.mjs';
+import { pictureModule } from './picture-pack.mjs';
+import { shippedArtwork } from './shipped-artwork.mjs';
 import { spriteSizes } from './sprite-sizes.mjs';
 
 // The browser bundle and the Node tools load the same content, generated here from the authored files under
@@ -64,31 +65,12 @@ await writeModule(GENERATED.spriteSizes, await spriteSizes(root));
 
 const { spriteFiles } = await import('../../dist/units/families.js');
 
-// The page: the generated modules replace the typed stubs the sources import.
+// Node and the browser import the same generated artwork.
+await writeFile(GENERATED.artwork, pictureModule(await shippedArtwork(root, spriteFiles)));
+
 await bundlePage({
   entry: 'src/page/browser-game.ts',
   outfile: 'dist/browser-bundle.js',
-  spriteFiles,
-});
-
-// The artwork module again, for Node tools and tests: it holds the decoded pictures
-// (BUNDLED_ARTWORK) and takes every other module from dist/ beside it, so a test that replaces a
-// method of one of the game's classes changes the class the page's game runs. Only the game
-// bundle above is loaded by the page.
-const siblingModules = {
-  name: 'sibling-modules',
-  setup(builder) {
-    builder.onResolve({ filter: /^\.\.?\// }, (args) =>
-      args.kind === 'entry-point' ? undefined : { path: args.path, external: true },
-    );
-  },
-};
-
-await build({
-  ...bundleOptions,
-  entryPoints: ['src/artwork/index.ts'],
-  plugins: [siblingModules, shippedArtworkPlugin(root, spriteFiles)],
-  outfile: 'dist/artwork/index.js',
 });
 
 // The examples are not part of the game: each is transpiled beside the others in dist/examples, where

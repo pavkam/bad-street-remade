@@ -1,4 +1,4 @@
-import { SHIPPED_PANORAMAS } from './adapters/shipped-panoramas.mjs';
+import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -9,7 +9,7 @@ const originals = readdirSync(STREET_LAYOUTS).filter((file) => file.endsWith('.j
 // A shipped background may be repainted, but the tapes and the scenarios rely on the size of the
 // street layout it stands for.
 test('every street picture keeps the size of the layout it stands for', () => {
-  for (const [name, picture] of SHIPPED_PANORAMAS) {
+  for (const [name, picture] of SHIPPED_PICTURES) {
     const filename = `${layoutPictureOf(name)}.json`;
 
     assert.ok(originals.includes(filename), name);

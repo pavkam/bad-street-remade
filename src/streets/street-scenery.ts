@@ -2,7 +2,7 @@ import { SCREEN_COLOURS } from '../rendering/colour.js';
 import { PANEL } from '../hud/layout.js';
 import type { Area, Layer, Picture, Surface } from '../rendering/index.js';
 import { type Camera, STREET_COLUMN_UNITS, STREET_HEIGHT } from './camera.js';
-import { panoramaOf, type PanoramaPicture } from './panorama.js';
+import type { PanoramaPicture } from './panorama.js';
 
 /**
  * The camera can scroll one column past the artwork: Encounter 5 played from the opening earns its
@@ -42,7 +42,7 @@ export class StreetScenery implements Layer {
   /** The street whose picture is `picture` comes in, `firstColumn` first. */
   enter(picture: PanoramaPicture, firstColumn: number): void {
     this.entry = {
-      panorama: this.replacements?.get(picture.name) ?? panoramaOf(picture),
+      panorama: this.replacements?.get(picture.name) ?? picture,
       firstColumn,
     };
   }

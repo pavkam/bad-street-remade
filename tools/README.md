@@ -9,8 +9,8 @@ What `npm run build` and the page bundles read and produce.
 - `build/build.mjs` (`npm run build`): compiles `src/` to `dist/`, generates the street pictures, sprite sizes and picture modules, and bundles the page (`dist/browser-bundle.js`).
 - `build/serve.mjs` (`npm start`): serves `index.html` and `dist/` for the browser.
 - `build/indexed-png.mjs`: reads and writes the one picture format, an 8-bit indexed PNG; a wrong picture stops with its file name and what is wrong.
-- `build/shipped-artwork.mjs`: decodes every shipped picture once (sprites, HUD, splash, titles) into the module `badstr:artwork`.
-- `build/picture-pack.mjs`: packs decoded pictures into one blob and an index and serves them to esbuild as a module.
+- `build/shipped-artwork.mjs`: validates the shipped pictures and prepares `GameArtwork` for `dist/artwork/compiled-artwork.js`.
+- `build/picture-pack.mjs`: converts indexed pixels to RGBA and writes an ES module with one gzip block. At import, `DecompressionStream` inflates it and the pictures share the resulting buffer.
 - `build/picture-folder.mjs`: a family's own pictures, for Node (`readPictureFolder`) and for the page (`pictureFolder` plugin).
 - `build/page-bundle.mjs`, `build/build-page.mjs`: the page bundle step `npm run build` uses, and a command that runs it for a game page of your own (its streets, families and picture folders); see [A page of your own](../docs/authoring-enemies.md#a-page-of-your-own).
 - `build/sprite-sizes.mjs`: the size of every sprite bitmap, which the shipped pose sheets read while they load.

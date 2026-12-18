@@ -1,32 +1,16 @@
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { decodeIndexedPng } from './indexed-png.mjs';
+import { pictureModule, pictureOf } from './picture-pack.mjs';
 
-/**
- * The esbuild plugin that lets a source import a picture file: `import streetPicture from
- * '../../assets/graphics/panoramas/street-1.png'` is the picture (`PanoramaPicture`): its name (the
- * file's), size, the number of each pixel and the colours the numbers have. The file is decoded when the
- * game is built, and a file that is not a valid indexed picture stops the build with its name.
- */
+/** A panorama import gives the street a named picture ready to draw. */
 export const pngImport = {
   name: 'png-import',
   setup(builder) {
     builder.onLoad({ filter: /\.png$/ }, async ({ path }) => {
-      const filename = basename(path);
-      const { width, height, pixels, palette } = decodeIndexedPng(
-        new Uint8Array(await readFile(path)),
-        filename,
-      );
-      const numbers = Buffer.from(pixels).toString('base64');
+      const picture = decodeIndexedPng(await readFile(path), basename(path));
 
-      return {
-        loader: 'js',
-        contents: [
-          `const text = atob('${numbers}');`,
-          'const pixels = Uint8Array.from(text, (character) => character.charCodeAt(0));',
-          `export default { name: '${filename.replace(/\.png$/, '')}', width: ${String(width)}, height: ${String(height)}, pixels, colours: ${JSON.stringify(palette)} };`,
-        ].join('\n'),
-      };
+      return { contents: pictureModule({ name: basename(path, '.png'), ...pictureOf(picture) }) };
     });
   },
 };
