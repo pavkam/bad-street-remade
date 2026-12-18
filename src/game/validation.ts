@@ -1,3 +1,4 @@
+import { validateFont } from '../rendering/index.js';
 import type { GameEnvironment, GameOptions } from './index.js';
 import type { Session } from '../session/index.js';
 import {
@@ -55,8 +56,8 @@ function validateOptions(options: GameOptions): void {
     throw new TypeError('Random integer source must be a function');
   }
 
-  if (font !== undefined && typeof font !== 'function') {
-    throw new TypeError('Font must be a function');
+  if (font !== undefined) {
+    validateFont(font);
   }
 
   if (artwork !== undefined) {

@@ -5,7 +5,14 @@ import staminaFilled from '../../assets/graphics/hud/stamina-filled.png';
 import staminaDepleted from '../../assets/graphics/hud/stamina-depleted.png';
 import staminaEnd from '../../assets/graphics/hud/stamina-end.png';
 import { SCREEN_COLORS } from '../rendering/color.js';
-import type { Font, Layer, NamedPicture, Picture, Surface } from '../rendering/index.js';
+import {
+  type Font,
+  type Layer,
+  type NamedPicture,
+  type Picture,
+  type Surface,
+  validateFont,
+} from '../rendering/index.js';
 import { ok, validateInteger, validateObject } from '../utils.js';
 
 /** Percentage of screen height reserved above the street, including the spacer. */
@@ -99,9 +106,7 @@ function stamina(health: number): number {
 export function hud(look: Look): Hud {
   validateObject(look, 'HUD options');
 
-  if (typeof look.font !== 'function') {
-    throw new TypeError('The HUD needs a font');
-  }
+  validateFont(look.font);
 
   if (look.pictures !== undefined) {
     validateObject(look.pictures, 'HUD pictures');
@@ -256,15 +261,14 @@ function draw(surface: Surface, { font, pictures }: Look, display: Hud, clockDar
   const livesLine = 2 * height;
 
   function label(value: string, x: number, top: number, color: number): void {
-    surface.text(value, { x, top, font, width: value.length * column, height, color });
+    surface.text(value, font, { x, top, width: value.length * column, height, color });
   }
 
   function caption(value: string, top: number): void {
-    surface.text(value, {
+    surface.text(value, font, {
       x: labelEnd,
       top,
       align: 'right',
-      font,
       width: value.length * column,
       height,
       color: text,

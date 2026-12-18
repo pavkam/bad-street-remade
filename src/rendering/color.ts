@@ -15,6 +15,14 @@ export const SCREEN_COLORS = {
  * memory in that order, as a canvas holds them, so a picture is shown without converting it.
  */
 export function colorOf(rgb: number): number {
+  if (typeof rgb !== 'number') {
+    throw new TypeError('RGB color must be a number');
+  }
+
+  if (!Number.isInteger(rgb) || rgb < 0 || rgb > RGB_MAX) {
+    throw new RangeError('RGB color must be a whole number from 0 to 0xffffff');
+  }
+
   const red = (rgb >>> RED_SHIFT) & CHANNEL_MAX;
   const green = (rgb >>> GREEN_SHIFT) & CHANNEL_MAX;
   const blue = rgb & CHANNEL_MAX;
@@ -26,6 +34,7 @@ export function colorOf(rgb: number): number {
   );
 }
 
+const RGB_MAX = 0xff_ffff;
 const CHANNEL_MAX = 0xff;
 const RED_SHIFT = 16;
 const GREEN_SHIFT = 8;

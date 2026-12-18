@@ -80,12 +80,14 @@ test('moving the view scrolls the layer, and drawing again gives the same pictur
   assert.deepEqual(rowsOf(screen.compose()), ['3123']);
 });
 
-const font = (text) => (text === '0 0' ? picture('100010', '010001') : picture('10', '01'));
+const font = {
+  print: (text) => (text === '0 0' ? picture('100010', '010001') : picture('10', '01')),
+};
 const written = (text, style) =>
   composed(
     [6, 2],
     inPixels(6, 2, (surface) =>
-      surface.text(text, { font, x: 0, top: 0, height: 2, color: RGB[7], ...style }),
+      surface.text(text, font, { x: 0, top: 0, height: 2, color: RGB[7], ...style }),
     ),
   );
 
@@ -219,4 +221,46 @@ test('ordinary street frames draw the panorama once and shakes also fill the exp
   camera.shaken = true;
   scenery.draw(surface);
   assert.deepEqual(pictures, [camera.view.top, 0]);
+});
+
+test('layers need a draw method and a valid view each time they are drawn', () => {
+  const size = { width: 3, height: 2 };
+
+  assert.throws(() => compositor(size, {}), TypeError);
+  assert.throws(() => compositor(size, [{}]), /draw/);
+  const layer = inPixels(3, 2, (surface) => surface.fill(RGB[1]));
+  const screen = compositor(size, [layer]);
+
+  screen.compose();
+  layer.view.width = 0;
+  assert.throws(screen.compose, /positive/);
+  layer.view.width = 3;
+  layer.frame = { ...layer.view, top: Infinity };
+  assert.throws(screen.compose, /finite/);
+});
+
+test('invalid surface inputs fail before drawing ink or a background', () => {
+  const style = { x: 0, top: 0, height: 2, color: RGB[1], background: RGB[2] };
+  const layer = inPixels(4, 2, (surface) => {
+    const place = { left: 0, top: 0, height: 2 };
+
+    assert.throws(() => surface.fill(RGB[1], { ...place, width: -1 }), RangeError);
+    assert.throws(() => surface.picture(sprite, { ...place, left: '0' }), TypeError);
+    assert.throws(() => surface.picture(sprite, { ...place, mirrored: 1 }), TypeError);
+    assert.throws(() => surface.picture(sprite, { ...place, width: NaN }), RangeError);
+    assert.throws(() => surface.text(42, font, style), TypeError);
+    assert.throws(() => surface.text('A', null, style), TypeError);
+    assert.throws(() => surface.text('A', font, { ...style, align: 'constructor' }), RangeError);
+    assert.throws(() => surface.text('A', font, { ...style, color: -1 }), RangeError);
+    assert.throws(() => surface.text('A', font, { ...style, width: 0 }), RangeError);
+    assert.throws(
+      () => surface.text('A', { print: () => ({ ...sprite, width: 9 }) }, style),
+      /pixels/,
+    );
+
+    // Empty fills are valid when a scrolling street reaches the edge.
+    surface.fill(RGB[1], { ...place, width: 0 });
+  });
+
+  assert.deepEqual(composed([4, 2], layer), ['....', '....']);
 });

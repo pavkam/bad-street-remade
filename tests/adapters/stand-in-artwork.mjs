@@ -176,4 +176,4 @@ const artwork = {
   panoramas: panoramaStandIns(),
 };
 
-export const STAND_IN_DISPLAY = { artwork, font: standInFont };
+export const STAND_IN_DISPLAY = { artwork, font: { print: standInFont } };

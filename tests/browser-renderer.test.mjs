@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { browserRenderer } from '../dist/rendering/browser-renderer.js';
+import { canvasFont } from '../dist/rendering/canvas-font.js';
 import { rgbaBytes } from '../dist/rendering/index.js';
 import { colorOf } from '../dist/rendering/color.js';
 
@@ -33,4 +35,45 @@ test('RGBA bytes expose only the picture inside a larger buffer and track later 
 test('RGBA views reject malformed pictures before canvas presentation', () => {
   assert.throws(() => rgbaBytes({ width: 2, height: 1, pixels: new Uint32Array(1) }), RangeError);
   assert.throws(() => rgbaBytes({ width: 1, height: 1, pixels: [0] }), TypeError);
+});
+
+test('RGB colors are whole 24-bit values and picture dimensions are whole positive numbers', () => {
+  assert.throws(() => colorOf('255'), TypeError);
+
+  for (const invalid of [-1, 0x1000000, 0.5, Infinity, NaN]) {
+    assert.throws(() => colorOf(invalid), RangeError);
+  }
+
+  assert.throws(() => rgbaBytes({ width: '2', height: 1, pixels: new Uint32Array(2) }), TypeError);
+});
+
+test('the renderer checks its canvas, signal and drawing context before it starts', () => {
+  const { signal } = new AbortController();
+  const canvas = { getContext: () => null };
+
+  assert.throws(() => browserRenderer({}, signal), /getContext/);
+  assert.throws(() => browserRenderer(canvas, {}), /abort signal/);
+  assert.throws(() => browserRenderer(canvas, signal), /Canvas2D unavailable/);
+  assert.throws(() => browserRenderer({ getContext: () => ({}) }, signal), /putImageData/);
+});
+
+test('a canvas font rejects invalid lines and checks the canvas result before caching it', () => {
+  assert.throws(() => canvasFont({}), TypeError);
+  const canvas = { width: 1, height: 1 };
+  const context = {
+    canvas,
+    fillText() {},
+    getImageData: () => ({ data: new Uint8ClampedArray(0) }),
+  };
+  const font = canvasFont(context);
+
+  assert.throws(() => font.print(42), TypeError);
+  assert.throws(() => font.print(''), RangeError);
+  assert.equal(canvas.width, 1);
+  assert.throws(() => font.print('A'), /RGBA/);
+  context.getImageData = () => ({ data: new Uint8ClampedArray(canvas.width * canvas.height * 4) });
+  const line = font.print('A');
+
+  assert.equal(line.pixels.length, 64);
+  assert.equal(font.print('A'), line);
 });

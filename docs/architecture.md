@@ -90,6 +90,8 @@ The [lobby](../src/lobby/lobby.ts) chooses the splash and title pictures and the
 
 ## The picture
 
+The game calls `screen.compose()` to draw the layers, then calls `host.render(picture)` when the frame is due. A `Font` has one method, `print(text)`. It returns a picture whose opaque pixels form the text mask. The surface skips empty strings and applies the requested color, alignment and background. A font can cache each mask because drawing leaves it unchanged.
+
 [`src/rendering`](../src/rendering/index.ts) is a compositor of layers. It imports nothing from outside its folder and knows nothing of what it shows: whoever has something to show implements a `Layer`.
 
 ```ts
@@ -99,7 +101,7 @@ const sky: Layer = {
   draw(surface) {
     surface.fill(0x0000aa);
     surface.picture(cloud, { left: 100, top: 20, height: 30 });
-    surface.text('HELLO', { font, x: 200, top: 100, height: 8, align: 'centre', color: 0xffffff });
+    surface.text('HELLO', font, { x: 200, top: 100, height: 8, align: 'centre', color: 0xffffff });
   },
 };
 

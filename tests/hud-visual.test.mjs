@@ -66,7 +66,7 @@ test('the clock disappears for three frames, stays held during entry and leaves 
 
   assert.deepEqual(
     digits,
-    Uint32Array.from(font('120').pixels, (pixel) =>
+    Uint32Array.from(font.print('120').pixels, (pixel) =>
       pixel ? colorOf(SCREEN_COLORS.highlight) : ground,
     ),
   );

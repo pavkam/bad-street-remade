@@ -47,9 +47,8 @@ export class TextScreen implements Layer {
 
   draw(surface: Surface): void {
     for (const { text, color = SCREEN_COLORS.text, ...place } of this.lines) {
-      surface.text(text, {
+      surface.text(text, this.font, {
         ...place,
-        font: this.font,
         height: TEXT_HEIGHT,
         color,
         background: SCREEN_COLORS.ground,
