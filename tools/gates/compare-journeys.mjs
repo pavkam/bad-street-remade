@@ -905,7 +905,8 @@ function scripted() {
 
           for (
             let attempt = 0;
-            attempt < 120 && (hud.gauges ?? hud).opponent !== target;
+            attempt < 120 &&
+            ('opponent' in slots ? slots : (hud.gauges ?? hud)).opponent !== target;
             attempt++
           ) {
             const held = keys[attempt % keys.length];

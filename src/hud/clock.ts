@@ -1,113 +1,81 @@
-// The clock in the middle of the status panel: the seconds left, held while a street scrolls in,
-// and the low-time warning that flashes its digits.
-import type { Session } from '../session/index.js';
-import { SCREEN_COLOURS } from '../rendering/colour.js';
-import { CLOCK_DIGITS, GAUGES, LINES } from './layout.js';
-import { numberText } from './number-text.js';
-import type { PanelPainter } from './panel-painter.js';
+import { ok, validateInteger } from '../utils.js';
+import { CLOCK_DIGITS, numberText } from './layout.js';
 
-/** The clock flashes below this many seconds. */
 const LOW_TIME_SECONDS = 10;
-/** The clock flashes once every this many frames. */
-const LOW_TIME_FLASH_FRAMES = 3;
+const FLASH_FRAMES = 3;
 
-interface ClockReading {
-  readonly seconds: number | undefined;
-  readonly dark: boolean;
+interface Reading {
+  seconds: number | undefined;
+  dark: boolean;
 }
 
-/** The clock, as the panel shows it. */
-export class HudClock {
-  /** Whether the word TIME is on the panel: from the panel's first build. */
-  labelled = false;
-  /** The seconds on the digits; undefined while they are blank (before the first write). */
-  seconds: number | undefined = undefined;
-  /** Whether the digits are dark, drawn in the background colour (the low-time warning alternates it). */
-  dark = false;
-  /** Updates to pass before the low-time warning flashes again; it flashes when this is zero. */
-  warningCountdown = 0;
+/** The clock display can hold its old reading while the next street scrolls in. */
+export interface HudClock extends Reading {
+  warningCountdown: number;
+  reset(): void;
+  hold(): void;
+  release(): void;
+  show(seconds: number): void;
+  resetFlash(): void;
+  blinkLowTimeWarning(): void;
+  /** The time bonus uses the digits even during the dark half of a flash. */
+  text(): string;
+  visibleText(): string | undefined;
+}
 
-  /**
-   * Rule clock-waits-for-street. A stage starts the clock at its full time while the street scrolls
-   * in, and the picture keeps showing what the clock showed until the street has scrolled in: at the
-   * first start 0, after a cleared stage the seconds that were left, after a lost life or at a
-   * checkpoint start the seconds on the clock when the life was lost; the new time appears when the
-   * entry ends. The reading held for that time; undefined when the picture follows the clock.
-   */
-  private entryReading: ClockReading | undefined = undefined;
+/** A display clock. The caller supplies the remaining time and advances the warning once per frame. */
+export function clock(): HudClock {
+  let held: Reading | undefined;
 
-  constructor(
-    private readonly game: { readonly session: Pick<Session, 'isDemo' | 'secondsRemaining'> },
-  ) {}
-
-  /** The panel is rebuilt: the word is on it, the digits are blank and lit. */
-  reset(): void {
-    this.labelled = true;
-    this.seconds = undefined;
-    this.dark = false;
-    this.entryReading = undefined;
-  }
-
-  /** A stage entry begins: the picture keeps the reading as it stands now until the street is in. */
-  hold(): void {
-    this.entryReading = { seconds: this.seconds, dark: this.dark };
-  }
-
-  /** The street has scrolled in: the picture follows the clock again. */
-  release(): void {
-    this.entryReading = undefined;
-  }
-
-  /** The clock as the picture shows it: its reading, held while the street scrolls in. */
-  reading(): ClockReading {
-    return this.entryReading ?? { seconds: this.seconds, dark: this.dark };
-  }
-
-  /** The digits as the picture shows them now: blank before the first write. */
-  text(): string {
-    const { seconds } = this.reading();
+  function text(): string {
+    const { seconds } = held ?? display;
 
     return seconds === undefined ? ' '.repeat(CLOCK_DIGITS) : numberText(seconds, CLOCK_DIGITS);
   }
 
-  /** The digits show the session clock's seconds. */
-  show(): void {
-    this.seconds = this.game.session.secondsRemaining;
-  }
+  const display: HudClock = {
+    seconds: undefined,
+    dark: false,
+    warningCountdown: 0,
+    reset() {
+      display.seconds = undefined;
+      display.dark = false;
+      held = undefined;
+    },
+    hold() {
+      held = { seconds: display.seconds, dark: display.dark };
+    },
+    release() {
+      held = undefined;
+    },
+    show(seconds) {
+      validateInteger(seconds, 'Clock seconds');
 
-  /** The digits are lit again, and the warning flashes at once. */
-  resetFlash(): void {
-    this.dark = false;
-    this.warningCountdown = 0;
-  }
+      display.seconds = seconds;
+    },
+    resetFlash() {
+      display.dark = false;
+      display.warningCountdown = 0;
+    },
+    blinkLowTimeWarning() {
+      if (display.seconds === undefined || display.seconds >= LOW_TIME_SECONDS) {
+        return;
+      }
 
-  /** Under the low-time mark the digits flash, every few updates. */
-  blinkLowTimeWarning(): void {
-    if (this.game.session.isDemo || this.game.session.secondsRemaining >= LOW_TIME_SECONDS) {
-      return;
-    }
+      ok(display.warningCountdown >= 0 && display.warningCountdown < FLASH_FRAMES);
 
-    if (this.warningCountdown > 0) {
-      this.warningCountdown--;
+      if (display.warningCountdown === 0) {
+        display.warningCountdown = FLASH_FRAMES;
+        display.dark = !display.dark;
+      }
 
-      return;
-    }
+      display.warningCountdown--;
+    },
+    text,
+    visibleText() {
+      return (held ?? display).dark ? undefined : text();
+    },
+  };
 
-    this.warningCountdown = LOW_TIME_FLASH_FRAMES - 1;
-    this.dark = !this.dark;
-  }
-
-  paint(painter: PanelPainter): void {
-    const { text, ground, highlight } = SCREEN_COLOURS;
-
-    if (this.labelled) {
-      painter.text('TIME', { x: GAUGES.labelsEnd, top: LINES.turn, align: 'right', colour: text });
-    }
-
-    painter.text(this.text(), {
-      x: GAUGES.left,
-      top: LINES.turn,
-      colour: this.reading().dark ? ground : highlight,
-    });
-  }
+  return display;
 }

@@ -3,10 +3,16 @@ import type { Pose } from '../../units/shared/pose-sheet.js';
 import { Interruption, type Slot } from '../../units/state.js';
 import { BoundaryMode, Facing, UnitDirection } from '../../units/facing.js';
 import { UnitKind } from '../../units/kinds.js';
-import { SIZE_MEASURES, type Standing, standingOf, UnitSize } from '../../units/unit-size.js';
+import {
+  isSize,
+  SIZE_MEASURES,
+  type Standing,
+  standingOf,
+  UnitSize,
+} from '../../units/unit-size.js';
 import { HoldState } from '../../units/hold.js';
 import { standingRow } from '../landmarks.js';
-import { requiredAt } from '../../utils.js';
+import { ok, requiredAt } from '../../utils.js';
 import type { UnitSpawn } from '../entry.js';
 
 /**
@@ -14,6 +20,9 @@ import type { UnitSpawn } from '../entry.js';
  * must be a multiple of it.
  */
 export const TIMEOUT_STEP_FRAMES = 16;
+
+/** Frames to wait before looking again after an opponent was found. */
+const OPPONENT_SEARCH_DELAY = 9;
 
 /** How many units the street holds at once: the player and four others. */
 export const SLOT_COUNT = 5;
@@ -74,6 +83,7 @@ export class Slots implements UnitPlaces {
   /** `startingPose` is the picture every record shows until an action selects its own. */
   constructor(startingPose: Pose) {
     this.items = startingSlots(startingPose);
+    this.opponent = this.player;
 
     // Every record starts partnered with and targeting, the player's place: the first slot, where the
     // player always spawns in play (each stage resets the pool and spawns the player into it first).
@@ -84,6 +94,41 @@ export class Slots implements UnitPlaces {
   }
 
   items: Slot[];
+
+  /** Follow the most recent target of a player hit, or find a fighter when no target remains. */
+  opponent: Slot | undefined;
+  /** Counts down only while searching. Losing a target or restarting play preserves this delay. */
+  opponentCountdown = 0;
+
+  /** Once a frame, keep the current opponent or look for the highest numbered live fighter. */
+  updateOpponent(): Slot | undefined {
+    if (this.opponent !== undefined) {
+      // A disappearing opponent leaves the bar blank for at least this frame.
+      if (this.opponent.role === undefined) {
+        this.opponent = undefined;
+      }
+
+      return this.opponent;
+    }
+
+    ok(Number.isInteger(this.opponentCountdown) && this.opponentCountdown >= 0);
+
+    if (this.opponentCountdown > 0) {
+      this.opponentCountdown--;
+
+      return undefined;
+    }
+
+    for (const slot of this.enemies()) {
+      if (!isSize(slot.standing, UnitSize.Prop, UnitSize.Wide, UnitSize.Bubble)) {
+        this.opponent = slot;
+        this.opponentCountdown = OPPONENT_SEARCH_DELAY;
+        break;
+      }
+    }
+
+    return this.opponent;
+  }
 
   /** Frames left until the next timeout step (`TIMEOUT_STEP_FRAMES`). */
   private timeoutPrescaler: number = TIMEOUT_STEP_FRAMES;

@@ -2,6 +2,7 @@
  * Where the status panel's parts stand, in percents of the screen: three lines of text across the top, a
  * player's panel at each side, and the clock over the two stamina gauges between them.
  */
+import { validateInteger } from '../utils.js';
 import type { Area } from '../rendering/index.js';
 
 /** The panel: its three lines and an empty one under them, where the street begins. */
@@ -20,3 +21,35 @@ export const GAUGES = { left: 47.5, labelsEnd: 45 } as const;
 
 /** The clock shows this many digits. */
 export const CLOCK_DIGITS = 3;
+
+/** The stage number wraps to zero after 99, both here and on the stage card. */
+export const STAGE_NUMBER_PLACES = 2;
+
+/** The top of each readout and its horizontal anchor, in screen percentages. */
+export interface Place {
+  readonly x: number;
+  readonly top: number;
+}
+
+const PANEL_WIDTH = 27.5;
+const OFFSETS = { turn: 7.5, score: 2.5, stage: 20, livesEnd: 17.5 };
+
+function panelAt(left: number): Record<keyof typeof OFFSETS, Place> {
+  return {
+    turn: { x: left + OFFSETS.turn, top: LINES.turn },
+    score: { x: left + OFFSETS.score, top: LINES.score },
+    stage: { x: left + OFFSETS.stage, top: LINES.score },
+    livesEnd: { x: left + OFFSETS.livesEnd, top: LINES.lives },
+  };
+}
+
+/** The two player panels sit at opposite edges of the screen. */
+export const PANELS = { first: panelAt(0), second: panelAt(100 - PANEL_WIDTH) };
+
+/** A whole number, right aligned, keeping only the last digits when it overflows. */
+export function numberText(value: number, places: number): string {
+  validateInteger(value, 'Panel number');
+  validateInteger(places, 'Digits per line', 1, 100 / PIECE_WIDTH);
+
+  return String(value % 10 ** places).padStart(places, ' ');
+}

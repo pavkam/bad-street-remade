@@ -51,13 +51,13 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     session.activePlayerOrdinal = player;
     setScore(session.active, player === 1 ? 0x01_2345 : 0x09);
     session.active.stageNumber = player === 1 ? 7 : 10;
-    hud.showStageNumber();
-    hud.showPlayerTurnLabel();
-    hud.showActivePlayerScore();
+    hud.showStage(session.turn, session.active.stageNumber);
+    hud.showTurn(session.turn, session.isTwoPlayerGame);
+    hud.showScore(session.turn, session.active.score);
 
     for (const lives of [0, 1, 5]) {
       session.active.lives = lives;
-      hud.showActivePlayerLives();
+      hud.showLives(session.turn, session.active.lives);
       await sample(`player ${player} with ${lives} lives`);
     }
   }
@@ -65,8 +65,8 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   session.activePlayerOrdinal = 0;
   setScore(session.active, 0x99_9999);
   session.active.lives = 3;
-  hud.showActivePlayerScore();
-  hud.showActivePlayerLives();
+  hud.showScore(session.turn, session.active.score);
+  hud.showLives(session.turn, session.active.lives);
   await sample('hidden score and lives');
 
   const player = slots.player;
@@ -77,15 +77,15 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   assert.ok(opponentSlot >= 0);
   const opponent = slots.items[opponentSlot];
 
-  hud.gauges.clearOpponent();
+  slots.opponent = undefined;
+  hud.updateStamina(player.health);
   await sample('empty opponent panel');
-  hud.gauges.opponent = opponent;
+  slots.opponent = opponent;
 
   for (const health of [10, 4, 0]) {
     player.health = health;
     opponent.health = 10 - health;
-    hud.gauges.showPlayer();
-    hud.gauges.updateOpponent();
+    hud.updateStamina(player.health, slots.updateOpponent()?.health);
     await sample(`stamina ${health} and ${opponent.health}`);
   }
 
@@ -97,7 +97,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
     [[0, 0, 9], 9],
   ]) {
     session.secondsRemaining = seconds;
-    hud.clock.show();
+    hud.clock.show(seconds);
     hud.clock.blinkLowTimeWarning();
     await sample(`clock ${digits.join('')}`);
   }

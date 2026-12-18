@@ -11,4 +11,5 @@ export const hudPictureNames = [
   'lives-end',
 ] as const;
 
+/** A bar piece that the HUD can request from its picture map. */
 export type HudPictureName = (typeof hudPictureNames)[number];

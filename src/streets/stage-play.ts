@@ -2,8 +2,8 @@ import type { Street } from './street.js';
 import { type FlowStep, type Game, LEAVE_KEY } from '../game/index.js';
 import { UnitKind } from '../units/kinds.js';
 import { knockdown } from '../sounds/index.js';
-import { numberText } from '../hud/number-text.js';
-import { STAGE_NUMBER_PLACES } from '../hud/player-panel.js';
+import { numberText, STAGE_NUMBER_PLACES } from '../hud/layout.js';
+import { ok } from '../utils.js';
 import type { ScreenLine } from '../lobby/text-screen.js';
 
 /** The "STAGE n" message stays up this long. */
@@ -35,7 +35,8 @@ export function showStageCard(state: Pick<Game, 'hud' | 'screenText' | 'session'
     return false;
   }
 
-  hud.showStageNumber();
+  ok(session.turn, 'A stage card needs an active player');
+  hud.showStage(session.turn, session.active.stageNumber);
   screenText.clear();
   screenText.show(stageStart(session.active.stageNumber));
 
@@ -65,7 +66,13 @@ export class StagePlay {
   /** Show the stage's cards and prepare its scene; 'to-menu' when a key or the demo's end leaves. */
   private async enterStage(): Promise<FlowStep> {
     this.game.boundary('stage.setup');
-    this.game.hud.showPlayerTurnLabel();
+    const { session } = this.game;
+
+    if (!session.isDemo) {
+      ok(session.turn, 'A stage needs an active player');
+      this.game.hud.showTurn(session.turn, session.isTwoPlayerGame);
+    }
+
     this.game.beginScreen();
 
     if ((await this.startDueStreet()) === 'to-menu') {
@@ -79,15 +86,15 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    if (!this.game.session.isDemo) {
+    if (!session.isDemo) {
       // Until the street has scrolled in, the panel shows the clock as it was, not the new street's
       // full time. A key that leaves during the scroll leaves it so, for the menu.
       this.game.hud.clock.hold();
-      const { session, street } = this.game;
+      const { street } = this.game;
 
       session.startClock(street.secondsFrom(session.active.checkpoint));
       this.game.hud.clock.resetFlash();
-      this.game.hud.clock.show();
+      this.game.hud.clock.show(session.secondsRemaining);
     }
 
     const street = this.resetStageState();
@@ -225,7 +232,7 @@ export class StagePlay {
       const exhausted = session.takeLife();
       let afterTable: FlowStep = 'continue';
 
-      this.game.hud.showActivePlayerLives();
+      this.game.hud.showLives(session.turn, session.active.lives);
 
       if (exhausted) {
         this.game.hud.clock.resetFlash();
@@ -296,8 +303,10 @@ export class StagePlay {
 
   /** Start of a frame: the score, the street cues, the camera and the encounter follow the player. */
   private followPlayer(): void {
-    if (!this.game.session.isDemo) {
-      this.game.hud.showActivePlayerScore();
+    const { session, hud } = this.game;
+
+    if (!session.isDemo) {
+      hud.showScore(session.turn, session.active.score);
     }
 
     this.game.stage.holdAtStreetEnd();
@@ -309,20 +318,16 @@ export class StagePlay {
 
   /** The timer, the low-time blink and the stamina panels. */
   private updateStatusPanels(): void {
-    const { session, hud } = this.game;
+    const { session, slots, hud } = this.game;
 
-    // The demo has no clock and no stamina bars.
-    if (!session.isDemo) {
-      this.runClock();
-      hud.clock.show();
+    if (session.isDemo) {
+      return;
     }
 
+    this.runClock();
+    hud.clock.show(session.secondsRemaining);
     hud.clock.blinkLowTimeWarning();
-
-    if (!session.isDemo) {
-      hud.gauges.showPlayer();
-      hud.gauges.updateOpponent();
-    }
+    hud.updateStamina(slots.player.health, slots.updateOpponent()?.health);
   }
 
   /** One frame of the clock. Once the time has run out, each further second costs the player health, until none is left. */
@@ -342,19 +347,21 @@ export class StagePlay {
 
   /** Show the stage-complete banner and the time bonus; 'to-menu' when a key skips the wait. */
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
+    const { session, hud } = this.game;
+
     this.game.screenText.show(stageComplete);
 
-    if (this.game.session.secondsRemaining !== 0) {
-      this.game.screenText.show(timeBonus(this.game.hud.clock.text()));
+    if (session.secondsRemaining !== 0) {
+      this.game.screenText.show(timeBonus(hud.clock.text()));
     }
 
     // The bar is drawn when the lives change. In play it already shows them; a test that sets the
     // lives by hand shows the old bar through the count.
-    if (this.game.session.awardTimeBonus(this.game.session.secondsRemaining)) {
-      this.game.hud.showActivePlayerLives();
+    if (session.awardTimeBonus(session.secondsRemaining)) {
+      hud.showLives(session.turn, session.active.lives);
     }
 
-    this.game.hud.showActivePlayerScore();
+    hud.showScore(session.turn, session.active.score);
 
     if ((await this.game.waitFrames(COMPLETE_BANNER_FRAMES)) === 'to-menu') {
       return 'to-menu';

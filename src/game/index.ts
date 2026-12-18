@@ -16,7 +16,7 @@ import type { Slots } from '../streets/playfield/slots.js';
 import type { Camera } from '../streets/camera.js';
 import type { StreetShake } from '../streets/shake.js';
 import type { PurseBonus } from '../units/enemies/granny.js';
-import type { Hud } from '../hud/hud.js';
+import type { Hud } from '../hud/index.js';
 import type { DemoPlayer } from '../session/demo-player.js';
 import type { Demo } from '../lobby/demo.js';
 import type { HighScoreScreen } from '../lobby/high-score-screen.js';

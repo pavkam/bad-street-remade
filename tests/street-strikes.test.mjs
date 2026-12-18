@@ -55,7 +55,7 @@ test('the player strikes the highest eligible slot and the opponent gauge follow
 
     assert.equal(game.units.of(player).strike(actions.ForwardStrike.hit), true);
     assert.equal(player.target, target);
-    assert.equal(game.hud.gauges.opponent, target);
+    assert.equal(game.slots.opponent, target);
     assert.equal(target.blow.by, actions.ForwardStrike.hit);
     assert.equal(other.blow.by, undefined);
   }
@@ -68,7 +68,7 @@ test('a unit can choose another enemy as its target without changing the opponen
   const [player, first, second] = slots;
   const attacker = game.units.of(first);
   const target = game.units.of(second);
-  const opponent = game.hud.gauges.opponent;
+  const opponent = game.slots.opponent;
 
   Object.assign(first.seen, { projectedX: 100, facing: Facing.Right, groundRow: 160 });
   Object.assign(second.seen, { projectedX: 160, facing: Facing.Right, groundRow: 160 });
@@ -80,5 +80,5 @@ test('a unit can choose another enemy as its target without changing the opponen
   assert.equal(second.partner, first);
   assert.equal(second.blow.by, actions.ForwardStrike.hit);
   assert.equal(player.blow.by, undefined);
-  assert.equal(game.hud.gauges.opponent, opponent);
+  assert.equal(game.slots.opponent, opponent);
 });
