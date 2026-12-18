@@ -2,12 +2,10 @@ import type { UnitPlaces } from '../../units/index.js';
 import type { Pose } from '../../units/shared/pose-sheet.js';
 import { Interruption, type Slot } from '../../units/state.js';
 import { BoundaryMode, Facing, UnitDirection } from '../../units/facing.js';
-import { UnitKind } from '../../units/kinds.js';
 import {
   isSize,
   SIZE_MEASURES,
   type Standing,
-  standingOf,
   UnitSize,
 } from '../../units/unit-size.js';
 import { HoldState } from '../../units/hold.js';
@@ -27,28 +25,22 @@ const OPPONENT_SEARCH_DELAY = 9;
 /** How many units the street holds at once: the player and four others. */
 export const SLOT_COUNT = 5;
 
-/**
- * The slot the player stands in. The player only ever stands in the first slot; between the player's
- * death and the restart another unit can stand there (level 10's final encounter).
- * Its spawn is the first of a stage and takes the first free slot of an emptied pool.
- */
+/** The slot the player stands in: the first, which no other unit takes. */
 export const PLAYER_SLOT = 0;
 
 /** The street has room for this many units that use it; a spawn waits otherwise. */
 export const MAX_ROOM_HOLDERS = 2;
 
 /**
- * The five records in their starting state, which is also the state a session starts in: the session's
- * reset ran once, on a pool just built, and left every field as it stands here (traced over
- * 106 sessions); nothing read a record's role or artwork between the construction and that reset
- * or from it to the stage's first clearing of the slots. Each shows `startingPose`.
+ * The record of a place nobody stands in yet, which is also what a unit that comes in starts from:
+ * still, unstruck, free to be interrupted, and seen in `pose` (the first of its kind).
  */
-function startingSlots(startingPose: Pose): Slot[] {
-  return Array.from({ length: SLOT_COUNT }, (_, index) => ({
+function freshRecord(index: number, pose: Pose | undefined): Slot {
+  return {
     index,
     doubledLines: true,
     blow: { by: undefined, anchorShift: 0, strikerAnchorX: 0, direction: UnitDirection.Right },
-    role: UnitKind.Player,
+    role: undefined,
     timeout: { stepsLeft: 0, passed: false },
     health: 0,
     direction: UnitDirection.Right,
@@ -57,13 +49,12 @@ function startingSlots(startingPose: Pose): Slot[] {
     x: 0,
     y: 0,
     facing: Facing.Right,
-    standing: standingOf(UnitSize.Tall, 0),
+    standing: undefined,
     onFloorRow: false,
     spawn: undefined,
-    seen: { pose: startingPose, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
-    // A new unit shows frame 0, the first pose.
-    shownPose: startingPose,
-    // Set to the first slot's record in the constructor, once all five exist.
+    seen: { pose, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
+    shownPose: pose,
+    // The player's record, once the place is taken (`renew`).
     partner: undefined,
     holdState: HoldState.Released,
     actionLockTicks: 0,
@@ -71,24 +62,28 @@ function startingSlots(startingPose: Pose): Slot[] {
     boundaryMode: BoundaryMode.Free,
     offscreenSide: undefined,
     motion: { framesLeft: 0, speed: 0, fraction: 0 },
-    selectedPose: startingPose,
-    poseChanged: true,
+    selectedPose: undefined,
+    poseChanged: false,
     shownFrame: { framesLeft: 0, justStarted: false },
-    previousStanding: standingOf(UnitSize.Tall, 0),
-  }));
+    previousStanding: undefined,
+  };
 }
 
 /** The five slots, the allocation and timeout rules over them, and the values units share. */
 export class Slots implements UnitPlaces {
-  /** `startingPose` is the picture every record shows until an action selects its own. */
+  /** `startingPose` is the picture the first unit of every place shows until an action selects its own. */
   constructor(startingPose: Pose) {
-    this.items = startingSlots(startingPose);
+    this.items = Array.from({ length: SLOT_COUNT }, (_, index) => {
+      const record = freshRecord(index, undefined);
+
+      // LEFTOVER (goes with the pose a unit shows when it comes in): see `renew`.
+      record.shownPose = startingPose;
+
+      return record;
+    });
     this.opponent = this.player;
 
-    // Every record starts partnered with and targeting, the player's place: the first slot, where the
-    // player always spawns in play (each stage resets the pool and spawns the player into it first).
     for (const slot of this.items) {
-      slot.target = this.player;
       slot.partner = this.player;
     }
   }
@@ -130,6 +125,25 @@ export class Slots implements UnitPlaces {
     return this.opponent;
   }
 
+  /**
+   * A unit comes into a free place: it gets a record of its own, seen in `pose`, the first of its kind,
+   * and partnered with the player. Whoever still holds the record of the unit that stood there before
+   * (its partner, the gauge that followed it) keeps what that unit left.
+   */
+  renew(place: Slot, pose: Pose | undefined): Slot {
+    const record = freshRecord(place.index, pose);
+
+    // LEFTOVERS, each dropped in a commit of its own because it changes play: a unit that comes in
+    // wears the pose the last one in its place showed until its own first pose is shown, and starts
+    // from the part of a world unit that one had not yet moved.
+    record.shownPose = place.shownPose;
+    record.motion.fraction = place.motion.fraction;
+    this.items[place.index] = record;
+    record.partner = this.player;
+
+    return record;
+  }
+
   /** Frames left until the next timeout step (`TIMEOUT_STEP_FRAMES`). */
   private timeoutPrescaler: number = TIMEOUT_STEP_FRAMES;
 
@@ -156,8 +170,8 @@ export class Slots implements UnitPlaces {
   }
 
   /**
-   * The player's slot, the first (`PLAYER_SLOT`). Between the player's death and the restart
-   * another unit can stand there, so a reader that needs a player tests the role first.
+   * The player's record, in the first slot (`PLAYER_SLOT`). It stays when the player is gone: the
+   * camera and the enemies still look where he was, and a reader that needs him there tests the role first.
    */
   get player(): Slot {
     return this.at(PLAYER_SLOT);
@@ -218,13 +232,13 @@ export class Slots implements UnitPlaces {
   }
 
   /**
-   * The highest free slot, which a unit takes for what it launches (a thrown piece, an arm, a blade);
-   * unlike the street's search it may take slot zero. The slots update from the highest down, so a piece
+   * The highest free slot, which a unit takes for what it launches (a thrown piece, an arm, a blade).
+   * The slots update from the highest down, so a piece
    * launched into a slot above its launcher's has had its turn of this update and first acts in the next.
    */
   highestFree(): Slot | undefined {
     for (const slot of this.allSlots()) {
-      if (slot.role === undefined) {
+      if (slot.role === undefined && slot.index !== PLAYER_SLOT) {
         return slot;
       }
     }
@@ -270,11 +284,11 @@ export class Slots implements UnitPlaces {
   }
 
   /**
-   * The lowest free slot, which the street's encounters take for the units they spawn: the pool fills
-   * from the front, and none is given while MAX_ROOM_HOLDERS units already use the room of the street.
-   * The two searches differ on purpose; play depends on each of them.
+   * The place a unit of the street's script takes: the player's own for the player, and for another the
+   * lowest free slot (the pool fills from the front). None is given while MAX_ROOM_HOLDERS units
+   * already use the room of the street. The two searches differ on purpose; play depends on each of them.
    */
-  lowestFreeWithRoom(): Slot | undefined {
+  lowestFreeWithRoom(forPlayer: boolean): Slot | undefined {
     let owners = 0;
 
     for (const slot of this.allSlots()) {
@@ -285,6 +299,8 @@ export class Slots implements UnitPlaces {
 
     return owners >= MAX_ROOM_HOLDERS
       ? undefined
-      : this.items.find((slot) => slot.role === undefined);
+      : this.items.find(
+          (slot) => slot.role === undefined && (slot.index === PLAYER_SLOT) === forPlayer,
+        );
   }
 }

@@ -1,7 +1,7 @@
 import { SIZE_MEASURES, type Standing, UnitSize } from './unit-size.js';
 import { Facing } from './facing.js';
 import { FLOOR_ROW } from '../streets/landmarks.js';
-import { wrapPage } from './world.js';
+import { RULE_GRID_UNITS, worldCoordinate, wrapPage } from './world.js';
 
 import type { Pose, PoseGeometry } from './shared/pose-sheet.js';
 import { heldStanding, type Slot } from './state.js';
@@ -34,6 +34,21 @@ export class Geometry {
     // A negative offset is stored as a byte (-4 is 252), and the sums that follow rely on that: a mirrored
     // unit's anchors come out on the other side of its picture.
     return wrapPage(this.mirrorOffset(standing, pose));
+  }
+
+  /**
+   * Where the unit's origin lies for the rules (`Seen.projectedX`): its x cut down to the rule grid, plus
+   * the mirror offset while it is seen facing left.
+   */
+  project(slot: Slot): number {
+    const x = RULE_GRID_UNITS * Math.floor(slot.x / RULE_GRID_UNITS);
+    const offset =
+      slot.seen.facing === Facing.Left
+        ? this.mirrorOffset(heldStanding(slot), slot.seen.pose)
+        : 0;
+
+    // Every picture is placed on the ring: one that starts left of the world's start appears at its far end.
+    return worldCoordinate(x + offset);
   }
 
   measureNearAnchor(slot: Slot, pose: Pose | undefined): number {

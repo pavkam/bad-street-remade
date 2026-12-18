@@ -13,13 +13,14 @@ import type { SpawnBehavior } from '../../units/action.js';
 import { advanceAnimation } from '../../units/action-cycle.js';
 import { GameParameters } from '../../parameters.js';
 import { PlayerUnit } from '../../units/player/player.js';
+import { UnitKind } from '../../units/kinds.js';
 
 /** What the playfield is made from. */
 export interface PlayfieldOptions {
   /** The pose every place shows before a unit has stood in it. */
   readonly startingPose: Pose;
   /** The class and the description of every kind that can stand in the street. */
-  readonly kinds: Pick<Cast, 'unitClasses' | 'roles'>;
+  readonly kinds: Pick<Cast, 'unitClasses' | 'roles' | 'sheets'>;
   /** The street being played. */
   readonly street: () => Pick<Street, 'fastMomentum'>;
   readonly shake: StreetShake;
@@ -45,7 +46,7 @@ export class Playfield {
 
     this.slots = new Slots(startingPose);
     this.units = new UnitRoster({ slots: this.slots, unitClasses: kinds.unitClasses });
-    this.spawner = new UnitSpawner(this.slots, this.units, kinds.roles);
+    this.spawner = new UnitSpawner(this.slots, this.units, kinds);
     this.motion = new SlotMotion(this.slots, this.geometry, shake);
     this.services = this.createServices({ redrawLives });
   }
@@ -56,11 +57,12 @@ export class Playfield {
   }
 
   /**
-   * A unit of the street's script comes in: it takes the lowest free place. 'retry' when every place
-   * the street lets its script fill is taken, or when the unit's size waits for room.
+   * A unit of the street's script comes in: the player takes his own place, another the lowest free
+   * one. 'retry' when every place the street lets its script fill is taken, or when the unit's size
+   * waits for room.
    */
   enter(spawn: UnitSpawn, behavior?: SpawnBehavior): SpawnResult {
-    const free = this.slots.lowestFreeWithRoom();
+    const free = this.slots.lowestFreeWithRoom(spawn.role === UnitKind.Player);
 
     return free === undefined ? 'retry' : this.spawner.spawn(free, spawn, behavior);
   }

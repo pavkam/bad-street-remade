@@ -45,15 +45,16 @@ export abstract class Character extends Unit {
 
   /** Puts a linked thing into play beside it: a blade, a purse, a ball. False when it could not. */
   launch(spawn: LaunchedSpawn): boolean {
-    const created = this.game.slots.highestFree();
-    const thrown = requiredNamed(this.game.spawns, spawn.kind);
+    const made = this.game.spawner.launch(
+      requiredNamed(this.game.spawns, spawn.kind),
+      spawn.behavior,
+    );
 
-    if (
-      created === undefined ||
-      this.game.spawner.spawn(created, thrown, spawn.behavior) === 'retry'
-    ) {
+    if (made === undefined) {
       return false;
     }
+
+    const created = made.state;
 
     created.actionMode = Interruption.ByNothing;
     created.actionLockTicks = ActionLock.MadeByUnit;
@@ -62,19 +63,19 @@ export abstract class Character extends Unit {
     created.motion.framesLeft = this.state.motion.framesLeft;
     created.motion.speed = this.state.motion.speed;
     const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;
-
-    created.facing = facing;
-    created.seen.facing = facing;
     // Facing left, the thrown thing is placed from the thrower's far edge back to its own far edge.
     const offset =
       facing === Facing.Right
         ? spawn.xOffset
         : heldWidth(this.state) - spawn.xOffset - heldWidth(created);
 
-    // The thrown thing appears across the world's seam when its thrower stands within reach of it.
-    created.x = worldCoordinate(this.state.x + offset);
-    // Rows count down the page: one thrown from the bottom row appears at the top (as the ball does, below).
-    created.y = wrapPage(this.state.y - spawn.yOffset);
+    made.appearAt({
+      // The thrown thing appears across the world's seam when its thrower stands within reach of it.
+      x: worldCoordinate(this.state.x + offset),
+      // Rows count down the page: one thrown from the bottom row appears at the top (as the ball does, below).
+      y: wrapPage(this.state.y - spawn.yOffset),
+      facing,
+    });
 
     return true;
   }

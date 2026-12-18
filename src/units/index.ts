@@ -63,12 +63,10 @@ export interface UnitPlay {
 
 /** The places of the street, as a unit sees them. */
 export interface UnitPlaces {
-  /** The player's place. Another unit can stand there between his death and the restart. */
+  /** The player's record; it stays, with what he left, when he is gone. */
   readonly player: Slot;
   /** The row a unit of this standing has its feet on. */
   groundRowOf(standing: Standing): number;
-  /** The place for what a unit launches; none when all are taken. */
-  highestFree(): Slot | undefined;
   /** The unit in this place is gone. */
   free(slot: Slot): void;
 }
@@ -77,7 +75,8 @@ export interface UnitPlaces {
 export interface UnitsInPlaces {
   /** Live units in update order. */
   inUse(): Iterable<Unit>;
-  get(index: number): Unit | undefined;
+  /** The unit of a record, if one was made for it: a unit that has left is still its record's. */
+  unitOf(slot: Slot): Unit | undefined;
   of(slot: Slot): Unit;
 }
 
@@ -92,6 +91,8 @@ export type SpawnResult = 'spawned' | 'dropped' | 'retry';
 export interface RoomKeeper {
   /** A unit comes into a free place. */
   spawn(slot: Slot, spawn: UnitSpawn, behavior?: SpawnBehavior): SpawnResult;
+  /** A unit makes another; none when the street is full or has no room for it. */
+  launch(spawn: UnitSpawn, behavior: SpawnBehavior): Unit | undefined;
   /** The unit takes another size; false when there is no room for it. */
   changeSize(slot: Slot, request: RoomRequest | undefined): boolean;
 }
@@ -142,7 +143,7 @@ export interface UnitContext {
   /** Where a unit's anchors are, and whether the player stands on the floor. */
   readonly geometry: Pick<
     Geometry,
-    'measureFarAnchor' | 'measureNearAnchor' | 'updateFloorStanding'
+    'measureFarAnchor' | 'measureNearAnchor' | 'project' | 'updateFloorStanding'
   >;
   /** What plays the units' sounds (see `Unit.sound`). */
   readonly audio: Pick<SoundSystem, 'play' | 'stop'>;

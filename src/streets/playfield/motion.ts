@@ -5,7 +5,6 @@ import type { StreetShake } from '../shake.js';
 import {
   fromFractions,
   pendingStepDistance,
-  RULE_GRID_UNITS,
   toFractions,
   WORLD_WIDTH,
   worldCoordinate,
@@ -241,14 +240,7 @@ export class SlotMotion {
 
   projectPositions(): void {
     for (const slot of this.slots.inUse()) {
-      let x = RULE_GRID_UNITS * Math.floor(slot.x / RULE_GRID_UNITS);
-
-      if (slot.seen.facing === Facing.Left) {
-        x += this.geometry.mirrorOffset(heldStanding(slot), slot.seen.pose);
-      }
-
-      // Every picture is placed on the ring: one that starts left of the world's start appears at its far end.
-      slot.seen.projectedX = worldCoordinate(x);
+      slot.seen.projectedX = this.geometry.project(slot);
     }
   }
 }

@@ -202,19 +202,19 @@ class Scalper extends Enemy {
 
   /**
    * RULE (pinned by tests/scalper-link.test.mjs): the link and a scalper's encounter count
-   * share one value, so linking a scalper to a slot above 0 leaves
-   * it as having had an encounter (a bomb's blast, for one), and linking it to slot 0 (the player)
+   * share one value, so linking a scalper to anyone but the player leaves
+   * it as having had an encounter (a bomb's blast, for one), and linking it to the player
    * clears it. Every writer of a link goes through here. (The count itself is a yes or no here: play
    * cannot count to 256.)
    */
   override takePartner(other: Slot): void {
     super.takePartner(other);
-    this.hadEncounter = other.index >= 1;
+    this.hadEncounter = other !== this.game.slots.player;
   }
 
   /**
    * Whether he has met the player. The spawn links him to the player before anything reads it, so it
-   * belongs to the unit, which lives as long as the occupant of the slot.
+   * belongs to the unit.
    */
   private hadEncounter = false;
 

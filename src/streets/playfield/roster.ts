@@ -10,9 +10,10 @@ interface UnitRosterContext {
   readonly unitClasses: UnitClasses;
 }
 
-/** Builds the unit for each occupied slot from its kind's class and owns each live instance. */
+/** Builds the unit for each record from its kind's class and knows which unit drives which record. */
 export class UnitRoster {
-  private readonly instances = new Map<number, Unit>();
+  /** A unit that has left the street stays the unit of its record, for whoever is still partnered with it. */
+  private readonly instances = new WeakMap<Slot, Unit>();
   private context: UnitContext | undefined;
 
   constructor(private readonly game: UnitRosterContext) {}
@@ -26,49 +27,56 @@ export class UnitRoster {
     this.context = context;
   }
 
+  /** The unit in a place, if one was made for the record there. */
   get(index: number): Unit | undefined {
-    return this.instances.get(index);
+    return this.unitOf(this.game.slots.at(index));
+  }
+
+  /** The unit of a record, if one was made for it; a unit that has left is still its record's. */
+  unitOf(slot: Slot): Unit | undefined {
+    return this.instances.get(slot);
   }
 
   release(index: number): void {
-    this.instances.get(index)?.dispose();
-    this.instances.delete(index);
-  }
+    const slot = this.game.slots.at(index);
 
-  clear(): void {
-    for (const unit of this.instances.values()) {
-      unit.dispose();
-    }
-
-    this.instances.clear();
-  }
-
-  /** The unit in a slot, made when the slot has none yet. */
-  of(slot: Slot): Unit {
-    return this.create(slot.index);
+    this.instances.get(slot)?.dispose();
+    this.instances.delete(slot);
   }
 
   create(index: number): Unit {
-    const current = this.instances.get(index);
+    return this.of(this.game.slots.at(index));
+  }
+
+  /** A stage begins: the units of the last one stop for good. */
+  clear(): void {
+    for (const slot of this.game.slots.items) {
+      this.instances.get(slot)?.dispose();
+      this.instances.delete(slot);
+    }
+  }
+
+  /** The unit of a record, made when the record has none yet. */
+  of(slot: Slot): Unit {
+    const current = this.instances.get(slot);
 
     if (current) {
       return current;
     }
 
-    const state = this.game.slots.at(index);
-    const UnitClass = state.role === undefined ? undefined : this.game.unitClasses[state.role];
+    const UnitClass = slot.role === undefined ? undefined : this.game.unitClasses[slot.role];
 
     if (!UnitClass) {
-      throw new RangeError(`No unit class is registered for unit kind ${String(state.role)}`);
+      throw new RangeError(`No unit class is registered for unit kind ${String(slot.role)}`);
     }
 
     if (!this.context) {
       throw new Error('The roster has no unit context yet');
     }
 
-    const unit = new UnitClass(this.context, state);
+    const unit = new UnitClass(this.context, slot);
 
-    this.instances.set(index, unit);
+    this.instances.set(slot, unit);
 
     return unit;
   }
