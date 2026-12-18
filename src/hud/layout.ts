@@ -10,11 +10,11 @@ export const PANEL: Area = { left: 0, top: 0, width: 100, height: 16 };
 
 /** A line of the panel is this tall, and so is a piece of a bar. */
 export const LINE_HEIGHT = 4;
-/** A piece of a bar is this wide. */
-export const PIECE_WIDTH = 2.5;
+/** One text character or bar segment, as a percentage of the screen width. */
+export const COLUMN_WIDTH = 2.5;
 
 /** The tops of the lines: the turn and the clock, the score and the player's stamina, the lives and the enemy's. */
-export const LINES = { turn: 0, score: 4, lives: 8 } as const;
+export const LINES = { turn: 0, score: LINE_HEIGHT, lives: 2 * LINE_HEIGHT } as const;
 
 /** The clock and the gauges begin at one place; the words before them end at another. */
 export const GAUGES = { left: 47.5, labelsEnd: 45 } as const;
@@ -49,7 +49,7 @@ export const PANELS = { first: panelAt(0), second: panelAt(100 - PANEL_WIDTH) };
 /** A whole number, right aligned, keeping only the last digits when it overflows. */
 export function numberText(value: number, places: number): string {
   validateInteger(value, 'Panel number');
-  validateInteger(places, 'Digits per line', 1, 100 / PIECE_WIDTH);
+  validateInteger(places, 'Digits per line', 1, 100 / COLUMN_WIDTH);
 
   return String(value % 10 ** places).padStart(places, ' ');
 }

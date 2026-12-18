@@ -5,7 +5,7 @@ import artwork from '../dist/page/compiled-artwork.js';
 import { hudPictureNames } from '../dist/hud/pictures.js';
 import { fileBitmap } from './adapters/artwork.mjs';
 
-test('the status panel brings one picture for each piece of its bars, as its files hold them', () => {
+test('the HUD background and bar pieces match the artwork files', () => {
   const files = readdirSync('assets/graphics/hud').sort();
 
   assert.deepEqual(files, hudPictureNames.map((name) => `${name}.png`).sort());

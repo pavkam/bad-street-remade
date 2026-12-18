@@ -47,7 +47,7 @@ export class LayerSurface implements Surface {
     }
 
     const line = font(text);
-    const width = this.widthOf(line, height);
+    const width = style.width ?? this.widthOf(line, height);
     const left = x - width * ALIGNMENT[align];
 
     if (background !== undefined) {

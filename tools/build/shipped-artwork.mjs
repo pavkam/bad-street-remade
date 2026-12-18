@@ -82,6 +82,15 @@ export async function shippedArtwork(root, spriteFiles) {
 
   const sprites = await pictures(SPRITE_FOLDER, named);
   const hud = await pictures(HUD_FOLDER, hudPictureNames);
+
+  // A transparent pixel here would leave the previous frame visible on the reusable screen.
+  if (hud.get('background').pixels.includes(0)) {
+    throw new PictureError(
+      `${HUD_FOLDER}/background.png`,
+      'The status panel background must be opaque',
+    );
+  }
+
   const splash = decodeIndexedPng(await read(SPLASH_FILE), SPLASH_FILE);
 
   if (splash.width !== monochromeWidth || splash.height !== PICTURE_SIZE.height) {

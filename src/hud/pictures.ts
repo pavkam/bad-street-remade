@@ -1,9 +1,6 @@
-/**
- * The status panel's bar pieces, as pictures (`assets/graphics/hud/<name>.png`, built into the game like
- * the sprites): a gauge's segment filled or depleted and its end cap, one life and the end cap of the
- * lives bar. Each is as large as a character.
- */
+/** Artwork in assets/graphics/hud. The opaque background covers the panel and its spacer. */
 export const hudPictureNames = [
+  'background',
   'stamina-filled',
   'stamina-depleted',
   'stamina-end',
@@ -11,5 +8,5 @@ export const hudPictureNames = [
   'lives-end',
 ] as const;
 
-/** A bar piece that the HUD can request from its picture map. */
+/** A picture that the HUD can request from its picture map. */
 export type HudPictureName = (typeof hudPictureNames)[number];
