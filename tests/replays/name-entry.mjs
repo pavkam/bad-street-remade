@@ -45,8 +45,8 @@ function summaryOf({ session }, entry) {
     session.active.lives,
     session.activePlayerOrdinal,
     [
-      entry?.field.letters ?? 0,
-      entry ? entry.rank * NAME_BYTES + entry.field.letters : 0,
+      entry?.letters ?? 0,
+      entry ? entry.rank * NAME_BYTES + entry.letters : 0,
       entryTimeoutOf(entry),
     ],
   ];
@@ -95,10 +95,10 @@ export async function replayNameEntry(spec, random) {
       },
       render(picture) {
         if (frame >= FIRST_SEED_FRAME) {
-          const { highScoreScreen } = game;
+          const { highScores } = game;
 
           // The recorded cells keep the last entry's end: the game's entry object does too.
-          lastEntry = highScoreScreen.nameEntry ?? lastEntry;
+          lastEntry = highScores.entry ?? lastEntry;
 
           recorder.render(picture.pixels, summaryOf(game, lastEntry));
         }

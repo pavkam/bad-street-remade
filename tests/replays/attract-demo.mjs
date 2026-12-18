@@ -88,9 +88,9 @@ export async function playDemo(cause) {
       },
     },
   );
-  const finish = game.demo.finish.bind(game.demo);
+  const finish = game.lobby.finishDemo;
 
-  game.demo.finish = () => {
+  game.lobby.finishDemo = () => {
     expiries++;
 
     return finish();

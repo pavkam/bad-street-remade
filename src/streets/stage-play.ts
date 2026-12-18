@@ -4,7 +4,7 @@ import { UnitKind } from '../units/kinds.js';
 import { knockdown } from '../sounds/index.js';
 import { CLOCK_DIGITS, STAGE_DIGITS } from '../hud/index.js';
 import { formatCounter, ok } from '../utils.js';
-import type { ScreenLine } from '../lobby/text-screen.js';
+import type { ScreenLine } from '../lobby/index.js';
 
 /** The "STAGE n" message stays up this long. */
 export const START_MESSAGE_FRAMES = 25;
@@ -125,7 +125,7 @@ export class StagePlay {
 
     if (stage === 'not-started') {
       session.startFirstStreet();
-      this.game.lobby.menu.offerStreet(session.active.streetId);
+      this.game.lobby.offerStreet(session.active.streetId);
     } else if (stage === 'cleared') {
       if (earnsTimeBonus && (await this.awardRemainingTimeBonus()) === 'to-menu') {
         return 'to-menu';
@@ -142,7 +142,7 @@ export class StagePlay {
     const { nextId } = this.game.street;
 
     this.game.session.moveOnTo(nextId);
-    this.game.lobby.menu.offerStreet(nextId);
+    this.game.lobby.offerStreet(nextId);
   }
 
   /** Reset the slots, attack progress and spawn stream; returns the stage's street. */
@@ -170,7 +170,7 @@ export class StagePlay {
 
       if (
         (await this.game.waitFrames(1)) === 'to-menu' ||
-        (await this.game.demo.checkExit()) === 'to-menu'
+        (await this.game.lobby.checkDemoExit()) === 'to-menu'
       ) {
         return 'to-menu';
       }
@@ -186,7 +186,7 @@ export class StagePlay {
     while (!this.game.isStopped()) {
       this.followPlayer();
 
-      if ((await this.game.demo.checkExit()) === 'to-menu') {
+      if ((await this.game.lobby.checkDemoExit()) === 'to-menu') {
         return 'to-menu';
       }
 
@@ -226,7 +226,7 @@ export class StagePlay {
 
     if (this.game.slots.player.role !== UnitKind.Player) {
       if (session.isDemo) {
-        await this.game.demo.finish();
+        await this.game.lobby.finishDemo();
 
         return 'to-menu';
       }
@@ -238,7 +238,7 @@ export class StagePlay {
 
       if (exhausted) {
         this.game.hud.showTime(session.secondsRemaining);
-        afterTable = await this.game.highScoreScreen.run(session.active.score);
+        afterTable = await this.game.highScores.show(session.active.score);
 
         if (this.game.isStopped()) {
           return 'to-menu';

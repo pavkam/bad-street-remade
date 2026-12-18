@@ -1,55 +1,84 @@
-import { SCREEN_COLORS } from '../rendering/color.js';
-import type { Area, Font, Surface } from '../rendering/index.js';
+import { colorOf, SCREEN_COLORS } from '../rendering/color.js';
+import type { Font } from '../rendering/index.js';
+import { validateFont } from '../rendering/validation.js';
+import { ok, validateArray, validateNumber, validateObject } from '../utils.js';
+import { type ScreenLine, TEXT_HEIGHT, type TextScreen } from './index.js';
 
-/** A line of text on the screen: where it stands, in percents of the screen, and what it says. */
-export interface ScreenLine {
-  /** The place it begins at, is centred on or ends at, as `align` says. */
-  readonly x: number;
-  readonly top: number;
-  readonly text: string;
-  readonly align?: 'centre' | 'right';
-  /** The color it is drawn in, where it is not the text's usual one. */
-  readonly color?: number;
-}
+/** Hold the menu, stage cards or score table until the game clears the screen. */
+export function textScreen(font: Font): TextScreen {
+  validateFont(font);
 
-/** A line of text is this tall, in percents of the screen. */
-export const TEXT_HEIGHT = 4;
+  const lines: ScreenLine[] = [];
+  let offset: (() => number) | undefined;
 
-/** The text on the screen: the menu, a stage card, the high scores, the stage-complete banner. */
-export class TextScreen {
-  /** The lines in the order they were shown; on the screen until `clear`. */
-  readonly lines: ScreenLine[] = [];
-  /** How far the text has been carried to the left, in percents of the screen. */
-  private carried = (): number => 0;
+  return {
+    show(additions) {
+      validateArray(additions, 'additions');
 
-  constructor(private readonly font: Font) {}
+      for (const line of additions) {
+        validateObject(line, 'line');
+        validateNumber(line.x, 'line.x');
+        validateNumber(line.top, 'line.top');
 
-  /** Shows `lines` too. */
-  show(lines: readonly ScreenLine[]): void {
-    this.lines.push(...lines);
-  }
+        if (typeof line.text !== 'string') {
+          throw new TypeError('line.text must be a string');
+        }
 
-  clear(): void {
-    this.lines.length = 0;
-    this.carried = () => 0;
-  }
+        if (line.align !== undefined && !['centre', 'right'].includes(line.align)) {
+          throw new RangeError('line.align must be centre or right');
+        }
 
-  /** From here on the text moves with the street that comes in, out of the screen. */
-  leaveWith(camera: { readonly view: Area }): void {
-    const { left } = camera.view;
+        if (line.color !== undefined) {
+          colorOf(line.color);
+        }
+      }
 
-    this.carried = () => ((camera.view.left - left) * 100) / camera.view.width;
-  }
+      for (const line of additions) {
+        lines.push({ ...line });
+      }
+    },
+    clear() {
+      lines.length = 0;
+      offset = undefined;
+    },
+    leaveWith(camera) {
+      validateObject(camera, 'camera');
+      validateObject(camera.view, 'camera.view');
+      validateNumber(camera.view.left, 'camera.view.left');
+      validateNumber(camera.view.width, 'camera.view.width');
 
-  draw(screen: Surface): void {
-    const surface = screen.view({ left: this.carried(), top: 0, width: 100, height: 100 });
+      if (camera.view.width <= 0) {
+        throw new RangeError('camera.view.width must be positive');
+      }
 
-    for (const { x, top, text, ...style } of this.lines) {
-      surface.draw(x, top, this.font, text, {
-        ...style,
-        height: TEXT_HEIGHT,
-        background: SCREEN_COLORS.ground,
-      });
-    }
-  }
+      const { left } = camera.view;
+
+      offset = () => {
+        const view = camera.view;
+
+        ok(view.width > 0, 'A scrolling view must have positive width');
+
+        return ((view.left - left) * 100) / view.width;
+      };
+    },
+    draw(screen) {
+      validateObject(screen, 'screen');
+
+      if (typeof screen.draw !== 'function' || (offset && typeof screen.view !== 'function')) {
+        throw new TypeError('screen must support drawing and scrolling when needed');
+      }
+
+      const surface = offset
+        ? screen.view({ left: offset(), top: 0, width: 100, height: 100 })
+        : screen;
+
+      for (const { x, top, text, ...style } of lines) {
+        surface.draw(x, top, font, text, {
+          ...style,
+          height: TEXT_HEIGHT,
+          background: SCREEN_COLORS.ground,
+        });
+      }
+    },
+  };
 }

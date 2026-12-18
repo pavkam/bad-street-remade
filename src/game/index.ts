@@ -1,12 +1,12 @@
 // The game's host, options and shared keys. Game runs the loop in game.ts.
 import type { AudioSink, SoundSystem } from '../audio/index.js';
 import type { Font, Image, Renderer, Surface } from '../rendering/index.js';
+import type { HighScores, Lobby, TextScreen } from '../lobby/index.js';
 import type { Street } from '../streets/street.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
 import type { Button, Session } from '../session/index.js';
 import type { Playfield } from '../streets/playfield/playfield.js';
-import type { TextScreen } from '../lobby/text-screen.js';
 import type { StreetScenery } from '../streets/street-scenery.js';
 import type { StageDirector } from '../streets/stage-director.js';
 import type { Cast } from '../units/cast.js';
@@ -17,11 +17,7 @@ import type { StreetShake } from '../streets/shake.js';
 import type { PurseBonus } from '../units/enemies/granny.js';
 import type { Hud } from '../hud/index.js';
 import type { DemoPlayer } from '../session/demo-player.js';
-import type { Demo } from '../lobby/demo.js';
-import type { HighScoreScreen } from '../lobby/high-score-screen.js';
-import type { HighScoreTable } from '../lobby/high-score-table.js';
 import type { StagePlay } from '../streets/stage-play.js';
-import type { Lobby } from '../lobby/lobby.js';
 
 /** Leave a stage, skip a wait or finish entering a high score. */
 export const LEAVE_KEY = '1';
@@ -137,11 +133,9 @@ export interface Game {
   readonly stage: StageDirector;
   readonly stagePlay: StagePlay;
   readonly purse: PurseBonus;
-  readonly highScores: HighScoreTable;
+  readonly highScores: HighScores;
   readonly lobby: Lobby;
-  readonly demo: Demo;
   readonly demoPlayer: DemoPlayer;
-  readonly highScoreScreen: HighScoreScreen;
   /** The current playthrough and the street of its active player. */
   readonly session: Session;
   readonly street: Street;
