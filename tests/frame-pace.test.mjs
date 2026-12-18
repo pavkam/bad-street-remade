@@ -73,3 +73,54 @@ test('the opening pictures stay three seconds each, or until a key', async () =>
   await hurried.game.lobby.open();
   assert.deepEqual(hurried.shown, [0, 1]);
 });
+
+test('the game holds a still picture without composing frames or advancing the stage', async (t) => {
+  const { game, shown, clock } = pacedGame();
+  const compose = t.mock.method(game.screen, 'compose');
+  const update = t.mock.method(game.stage, 'update');
+  const passClock = t.mock.method(game.session, 'passClockFrame');
+
+  await game.showPicture(game.assets.splash, 1);
+  assert.deepEqual(shown, [0]);
+  assert.equal(clock.tick, 18);
+  assert.equal(compose.mock.callCount(), 0);
+  assert.equal(update.mock.callCount(), 0);
+  assert.equal(passClock.mock.callCount(), 0);
+});
+
+test('a clock crossing the frame deadline between the check and the wait costs no extra tick', async () => {
+  const { game, clock, shown } = pacedGame();
+  const readTick = clock.readTick;
+  let reads = 0;
+
+  clock.readTick = () => {
+    const tick = readTick();
+
+    // The timer is serviced first, then the frame is checked against tick one.
+    if (++reads === 2) {
+      clock.tick++;
+    }
+
+    return tick;
+  };
+
+  clock.waitForNextTick = async (previous) => {
+    clock.tick = Math.max(clock.tick, previous + 1);
+
+    return clock.tick;
+  };
+
+  await game.renderFrame();
+  assert.deepEqual(shown, [1]);
+});
+
+test('a stopped game cannot present another picture or restart its loop', async () => {
+  const { game, shown, clock } = pacedGame();
+
+  game.stop();
+  await game.showPicture(game.assets.title, 1);
+  await game.renderFrame();
+  await game.run();
+  assert.deepEqual(shown, []);
+  assert.equal(clock.tick, 0);
+});

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game } from '../dist/game/game.js';
 import { testHost } from '../dist/testing/test-host.js';
+import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
 test('game methods keep their own session, input and stop state when passed to a host', () => {
   const first = game({}, testHost().environment);
@@ -88,7 +89,7 @@ test('invalid waits fail before polling keys or presenting a frame', async () =>
 
 test('a clock must report whole ticks, advance after a wait and never run backwards', async () => {
   const { clock, environment } = testHost();
-  const { startSoundTimer, serviceSoundTimer, waitTick } = game({}, environment);
+  const { startSoundTimer, serviceSoundTimer, showPicture } = game({}, environment);
 
   clock.tick = 0.5;
   assert.throws(startSoundTimer, /whole tick/);
@@ -98,7 +99,7 @@ test('a clock must report whole ticks, advance after a wait and never run backwa
   assert.throws(serviceSoundTimer, /backwards/);
   clock.tick = 5;
   clock.waitForNextTick = async (previous) => previous;
-  await assert.rejects(waitTick(), /advance/);
+  await assert.rejects(showPicture(STAND_IN_DISPLAY.artwork.splash, 1), /advance/);
 });
 
 test('an injected source receives one call per valid bound and must return an integer below it', () => {
@@ -115,4 +116,23 @@ test('an injected source receives one call per valid bound and must return an in
   assert.deepEqual(bounds, []);
   assert.throws(() => randomInteger(7), /Random draw/);
   assert.deepEqual(bounds, [7]);
+});
+
+test('a still picture needs a positive duration before presentation', async () => {
+  const { environment, presenter } = testHost();
+  const { showPicture } = game({}, environment);
+  const { splash } = STAND_IN_DISPLAY.artwork;
+
+  await assert.rejects(showPicture(splash, '3'), TypeError);
+  await assert.rejects(showPicture(splash, 0), RangeError);
+  assert.equal(presenter.presented, 0);
+});
+
+test('drawing a text layer without a font fails before presentation', async () => {
+  const { environment, presenter } = testHost();
+  const current = game({ artwork: STAND_IN_DISPLAY.artwork }, environment);
+
+  current.screenText.show([{ text: 'HELLO', x: 0, top: 0 }]);
+  await assert.rejects(current.renderFrame(), /requires a font/);
+  assert.equal(presenter.presented, 0);
 });

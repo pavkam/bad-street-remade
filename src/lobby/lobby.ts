@@ -1,6 +1,4 @@
 import type { Game } from '../game/index.js';
-import { GameParameters } from '../parameters.js';
-import type { Picture } from '../rendering/index.js';
 import type { Session } from '../session/index.js';
 import { TitleMenu } from './menu.js';
 
@@ -21,7 +19,7 @@ export class Lobby {
   async open(): Promise<void> {
     const { assets } = this.game;
 
-    await this.showPicture(assets.splash, SPLASH_SECONDS);
+    await this.game.showPicture(assets.splash, SPLASH_SECONDS);
 
     if (this.game.isStopped()) {
       return;
@@ -29,7 +27,7 @@ export class Lobby {
 
     this.game.startSoundTimer();
     this.game.audio.playMusic();
-    await this.showPicture(assets.title, TITLE_SECONDS);
+    await this.game.showPicture(assets.title, TITLE_SECONDS);
 
     if (this.game.isStopped()) {
       return;
@@ -48,19 +46,6 @@ export class Lobby {
     this.game.audio.playMusic();
 
     return this.menu.run();
-  }
-
-  /** Shows a picture for so many seconds, or until a key. */
-  private async showPicture(picture: Picture, seconds: number): Promise<void> {
-    this.game.host.present(picture);
-
-    for (let left = seconds * GameParameters.clock.framesPerSecond; left > 0; left--) {
-      await this.game.waitTick();
-
-      if (this.game.isStopped() || this.game.pollKey() !== undefined) {
-        return;
-      }
-    }
   }
 
   /**
