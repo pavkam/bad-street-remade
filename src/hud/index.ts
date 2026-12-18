@@ -13,7 +13,7 @@ import {
   validateFont,
 } from '../rendering/index.js';
 import type { Unit } from '../units/unit.js';
-import { numberText, ok, validateBoolean, validateInteger, validateObject } from '../utils.js';
+import { formatCounter, ok, validateBoolean, validateInteger, validateObject } from '../utils.js';
 
 /** Percentage of screen height reserved above the street, including the spacer. */
 export const HUD_HEIGHT = 16;
@@ -111,7 +111,7 @@ export function hud(look: {
         throw new RangeError('Expected a running or paused clock');
       }
 
-      clock = numberText(seconds, CLOCK_DIGITS);
+      clock = formatCounter(seconds, CLOCK_DIGITS);
 
       if (mode === 'paused' || seconds >= LOW_TIME_SECONDS) {
         clockDark = false;
@@ -255,7 +255,7 @@ export function hud(look: {
 
       if (stageNumber?.player === side) {
         label(
-          numberText(stageNumber.number, STAGE_DIGITS),
+          formatCounter(stageNumber.number, STAGE_DIGITS),
           scoreRight + column,
           scoreLine,
           highlight,
@@ -263,7 +263,7 @@ export function hud(look: {
       }
 
       if (score !== undefined) {
-        label(numberText(score, SCORE_DIGITS), scoreLeft, scoreLine, highlight);
+        label(formatCounter(score, SCORE_DIGITS), scoreLeft, scoreLine, highlight);
       }
 
       if (lives !== undefined && lives > 0) {

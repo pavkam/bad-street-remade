@@ -59,7 +59,7 @@ export function validateInteger(
 const MAX_NUMBER_PLACES = String(Number.MAX_SAFE_INTEGER).length;
 
 /** Right-align a nonnegative integer in a fixed width, keeping the last digits on overflow. */
-export function numberText(value: number, places: number): string {
+export function formatCounter(value: number, places: number): string {
   validateInteger(value, 'value');
   validateInteger(places, 'places', 1, MAX_NUMBER_PLACES);
 
