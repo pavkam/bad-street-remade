@@ -70,19 +70,14 @@
     {
       "level": 1,
       "checkpoint": 0,
-      "layout": 0,
+      "layout": "street-1",
       "origin": 0,
       "firstHold": {
         "frame": 133,
         "elapsedTicks": 132,
         "column": 116
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -229,19 +224,14 @@
     {
       "level": 1,
       "checkpoint": 1,
-      "layout": 0,
+      "layout": "street-1",
       "origin": 40,
       "firstHold": {
         "frame": 93,
         "elapsedTicks": 92,
         "column": 116
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -368,19 +358,14 @@
     {
       "level": 2,
       "checkpoint": 0,
-      "layout": 1,
+      "layout": "street-2",
       "origin": 0,
       "firstHold": {
         "frame": 165,
         "elapsedTicks": 164,
         "column": 148
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -537,19 +522,14 @@
     {
       "level": 2,
       "checkpoint": 1,
-      "layout": 1,
+      "layout": "street-2",
       "origin": 62,
       "firstHold": {
         "frame": 103,
         "elapsedTicks": 102,
         "column": 148
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -686,19 +666,14 @@
     {
       "level": 3,
       "checkpoint": 0,
-      "layout": 2,
+      "layout": "street-3",
       "origin": 0,
       "firstHold": {
         "frame": 191,
         "elapsedTicks": 190,
         "column": 174
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -865,19 +840,14 @@
     {
       "level": 3,
       "checkpoint": 1,
-      "layout": 2,
+      "layout": "street-3",
       "origin": 40,
       "firstHold": {
         "frame": 151,
         "elapsedTicks": 150,
         "column": 174
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -1024,19 +994,14 @@
     {
       "level": 3,
       "checkpoint": 2,
-      "layout": 2,
+      "layout": "street-3",
       "origin": 100,
       "firstHold": {
         "frame": 91,
         "elapsedTicks": 90,
         "column": 174
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -1163,19 +1128,14 @@
     {
       "level": 4,
       "checkpoint": 0,
-      "layout": 3,
+      "layout": "street-4",
       "origin": 0,
       "firstHold": {
         "frame": 253,
         "elapsedTicks": 252,
         "column": 236
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -1352,19 +1312,14 @@
     {
       "level": 4,
       "checkpoint": 1,
-      "layout": 3,
+      "layout": "street-4",
       "origin": 61,
       "firstHold": {
         "frame": 192,
         "elapsedTicks": 191,
         "column": 236
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -1531,19 +1486,14 @@
     {
       "level": 4,
       "checkpoint": 2,
-      "layout": 3,
+      "layout": "street-4",
       "origin": 154,
       "firstHold": {
         "frame": 99,
         "elapsedTicks": 98,
         "column": 236
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -1680,19 +1630,14 @@
     {
       "level": 5,
       "checkpoint": 0,
-      "layout": 4,
+      "layout": "street-5",
       "origin": 0,
       "firstHold": {
         "frame": 250,
         "elapsedTicks": 249,
         "column": 233
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -1869,19 +1814,14 @@
     {
       "level": 5,
       "checkpoint": 1,
-      "layout": 4,
+      "layout": "street-5",
       "origin": 54,
       "firstHold": {
         "frame": 196,
         "elapsedTicks": 195,
         "column": 233
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -2048,19 +1988,14 @@
     {
       "level": 5,
       "checkpoint": 2,
-      "layout": 4,
+      "layout": "street-5",
       "origin": 132,
       "firstHold": {
         "frame": 108,
         "elapsedTicks": 107,
         "column": 223
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -2197,19 +2132,14 @@
     {
       "level": 6,
       "checkpoint": 0,
-      "layout": 0,
+      "layout": "street-6",
       "origin": 0,
       "firstHold": {
         "frame": 133,
         "elapsedTicks": 132,
         "column": 116
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -2356,19 +2286,14 @@
     {
       "level": 6,
       "checkpoint": 1,
-      "layout": 0,
+      "layout": "street-6",
       "origin": 40,
       "firstHold": {
         "frame": 93,
         "elapsedTicks": 92,
         "column": 116
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -2495,19 +2420,14 @@
     {
       "level": 7,
       "checkpoint": 0,
-      "layout": 1,
+      "layout": "street-7",
       "origin": 0,
       "firstHold": {
         "frame": 165,
         "elapsedTicks": 164,
         "column": 148
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -2664,19 +2584,14 @@
     {
       "level": 7,
       "checkpoint": 1,
-      "layout": 1,
+      "layout": "street-7",
       "origin": 62,
       "firstHold": {
         "frame": 103,
         "elapsedTicks": 102,
         "column": 148
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -2813,19 +2728,14 @@
     {
       "level": 8,
       "checkpoint": 0,
-      "layout": 2,
+      "layout": "street-8",
       "origin": 0,
       "firstHold": {
         "frame": 191,
         "elapsedTicks": 190,
         "column": 174
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -2992,19 +2902,14 @@
     {
       "level": 8,
       "checkpoint": 1,
-      "layout": 2,
+      "layout": "street-8",
       "origin": 40,
       "firstHold": {
         "frame": 151,
         "elapsedTicks": 150,
         "column": 174
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -3151,19 +3056,14 @@
     {
       "level": 8,
       "checkpoint": 2,
-      "layout": 2,
+      "layout": "street-8",
       "origin": 100,
       "firstHold": {
         "frame": 91,
         "elapsedTicks": 90,
         "column": 174
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -3290,19 +3190,14 @@
     {
       "level": 9,
       "checkpoint": 0,
-      "layout": 3,
+      "layout": "street-9",
       "origin": 0,
       "firstHold": {
         "frame": 253,
         "elapsedTicks": 252,
         "column": 236
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -3479,19 +3374,14 @@
     {
       "level": 9,
       "checkpoint": 1,
-      "layout": 3,
+      "layout": "street-9",
       "origin": 61,
       "firstHold": {
         "frame": 192,
         "elapsedTicks": 191,
         "column": 236
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -3658,19 +3548,14 @@
     {
       "level": 9,
       "checkpoint": 2,
-      "layout": 3,
+      "layout": "street-9",
       "origin": 154,
       "firstHold": {
         "frame": 99,
         "elapsedTicks": 98,
         "column": 236
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -3807,19 +3692,14 @@
     {
       "level": 10,
       "checkpoint": 0,
-      "layout": 4,
+      "layout": "street-10",
       "origin": 0,
       "firstHold": {
         "frame": 250,
         "elapsedTicks": 249,
         "column": 233
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -3996,19 +3876,14 @@
     {
       "level": 10,
       "checkpoint": 1,
-      "layout": 4,
+      "layout": "street-10",
       "origin": 54,
       "firstHold": {
         "frame": 196,
         "elapsedTicks": 195,
         "column": 233
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
@@ -4175,19 +4050,14 @@
     {
       "level": 10,
       "checkpoint": 2,
-      "layout": 4,
+      "layout": "street-10",
       "origin": 132,
       "firstHold": {
         "frame": 108,
         "elapsedTicks": 107,
         "column": 223
       },
-      "draws": [
-        [55, 100, 42],
-        [55, 100, 73],
-        [55, 100, 18],
-        [55, 100, 57]
-      ],
+      "draws": [],
       "segments": [
         {
           "frame": 8,
