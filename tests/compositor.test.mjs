@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameFont } from '../dist/artwork/game-font.js';
 import { Game } from '../dist/game/game.js';
-import { colourOf, HOLE } from '../dist/rendering/colour.js';
+import { colourOf, SCREEN_COLOURS } from '../dist/rendering/colour.js';
 import { Compositor } from '../dist/rendering/compositor.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import { STAND_IN_ARTWORK } from './adapters/stand-in-artwork.mjs';
 
 // A few colours by a digit, so that a picture reads as rows of digits; 0 is a hole, . the black it starts as.
 const RGB = { 1: 0xaa0000, 2: 0x00aa00, 3: 0x0000aa, 7: 0xffff55 };
-const pixelOf = (digit) => (digit === '0' ? HOLE : colourOf(RGB[digit]));
+const pixelOf = (digit) => (digit === '0' ? SCREEN_COLOURS.Transparent : colourOf(RGB[digit]));
 const picture = (...rows) => ({
   width: rows[0].length,
   height: rows.length,

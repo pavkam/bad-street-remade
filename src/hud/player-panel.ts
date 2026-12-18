@@ -1,6 +1,6 @@
 // One player's panel at a side of the status panel: the turn label, the score, the stage number
 // and the lives bar.
-import { SCREEN_COLOURS } from '../artwork/index.js';
+import { SCREEN_COLOURS } from '../rendering/colour.js';
 import type { PlayerName } from '../session/index.js';
 import { LINES, PIECE_WIDTH } from './layout.js';
 import { numberText } from './number-text.js';

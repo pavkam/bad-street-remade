@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { Game } from '../dist/game/game.js';
+import { SCREEN_COLOURS } from '../dist/rendering/colour.js';
 import { BUNDLED_ARTWORK } from '../dist/artwork/index.js';
 import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
@@ -38,8 +39,7 @@ function glyphRow(glyphs, glyph, row) {
   let mask = 0;
 
   for (let x = 0; x < 8; x++) {
-    // A glyph's pixel is set where it is not a hole.
-    mask = (mask << 1) | Number(glyphs[glyph].pixels[row * 8 + x] !== 0);
+    mask = (mask << 1) | Number(glyphs[glyph].pixels[row * 8 + x] !== SCREEN_COLOURS.Transparent);
   }
 
   return mask;
@@ -82,7 +82,7 @@ test('glyph and interface artwork matches the expected character rows', () => {
   const zero = artwork.glyphs[GlyphTile.digitZero];
 
   assert.deepEqual(
-    [...zero.pixels.slice(0, 8)].map((pixel) => Number(pixel !== 0)),
+    [...zero.pixels.slice(0, 8)].map((pixel) => Number(pixel !== SCREEN_COLOURS.Transparent)),
     [0, 0, 1, 1, 1, 1, 0, 0],
   );
 });

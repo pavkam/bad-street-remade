@@ -5,7 +5,7 @@ import { TIMEOUT_STEP_FRAMES } from '../dist/streets/playfield/slots.js';
 import { IDLE_FRAMES_BEFORE_DEMO } from '../dist/lobby/menu.js';
 import { NAME_ENTRY_IDLE_POLLS } from '../dist/lobby/high-score-screen.js';
 import { GameParameters } from '../dist/parameters.js';
-import { SCREEN_COLOURS } from '../dist/artwork/index.js';
+import { SCREEN_COLOURS } from '../dist/rendering/colour.js';
 import { START_MESSAGE_FRAMES } from '../dist/streets/stage-play.js';
 
 // The tunables as the game had them before they were gathered in one place.
@@ -52,7 +52,12 @@ test('the values that moved out of the parameters keep their original values', (
   assert.equal(IDLE_FRAMES_BEFORE_DEMO, 160);
   assert.equal(NAME_ENTRY_IDLE_POLLS, 7968);
   assert.equal(START_MESSAGE_FRAMES, 25);
-  assert.deepEqual(SCREEN_COLOURS, { ground: 0x0000aa, text: 0xffff55, highlight: 0xffffff });
+  assert.deepEqual(SCREEN_COLOURS, {
+    ground: 0x0000aa,
+    text: 0xffff55,
+    highlight: 0xffffff,
+    Transparent: 0,
+  });
   assert.deepEqual(impact, {
     milliseconds: 80,
     pulses: 75,
