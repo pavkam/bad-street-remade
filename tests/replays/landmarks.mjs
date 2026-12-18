@@ -1,22 +1,22 @@
 // Expected player and actor state at named stage frames of the recorded tapes. The replay test checks
 // them; the coverage matrix reads the checkpoint, life and health facts from the same table.
-// Unit identities are the original content IDs. Scores use low/middle/high packed BCD bytes.
-export const FLYING_HEART = 16;
-export const BOMB = 19;
+// Units are named by kind; scores are in points.
+export const FLYING_HEART = 'flying-heart';
+export const BOMB = 'bomb';
 export const landmarks = {
   'opening-1': {
     39: {
       actors: [
-        [0, 10],
-        [1, 2],
+        ['player', 10],
+        ['mafioso', 2],
       ],
-      score: [0x25, 2, 0],
+      score: 225,
     },
     98: { health: 9 },
   },
   'checkpoint-death': {
     46: { drops: [FLYING_HEART] },
-    92: { drops: [], score: [0, 0x10, 0] },
+    92: { drops: [], score: 1000 },
     373: { health: 0, lives: 5 },
     425: { level: 4, checkpoint: 2, health: 10, lives: 4 },
     470: { drops: [BOMB] },
@@ -186,7 +186,7 @@ export const landmarks = {
   victory: {
     625: { level: 2, checkpoint: 0 },
     626: { level: 2, checkpoint: 1, lives: 5 },
-    1066: { level: 2, score: [0x25, 0x13, 0], actors: [[0, 6]] },
-    1067: { level: 3, checkpoint: 0, lives: 5, health: 10, score: [0x95, 0x21, 0] },
+    1066: { level: 2, score: 1325, actors: [['player', 6]] },
+    1067: { level: 3, checkpoint: 0, lives: 5, health: 10, score: 2195 },
   },
 };
