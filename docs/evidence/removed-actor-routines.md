@@ -989,3 +989,7 @@ At `068f99ef`, only `Unit.strike` and `Unit.broadcast` imported the two function
 At `517ce0d7`, only `src/game/game.ts` constructed `SessionMaker` and `SoundTimer`. The menu and lobby still use `Game.newGame` and `Game.newDemo`. These methods now create sessions directly with the same extra-life callback and shared demo player. The lobby starts sound after the splash. The browser timer, frame loop and key polls still service it through `Game.serviceSoundTimer`. Starting sets the last tick to the current tick, so no writer needs to count ticks before startup or after `Game.stop`.
 
 Only the constructor used `Game.withSession`. The HUD reads `Game.session` directly and the director shares one live session getter with its encounters. No unit read the injected session. The roster receives its declared `UnitContext` directly. The shared keys moved from `src/game/keys.ts` to `src/game/index.ts`. All game moves and input bindings remain in place.
+
+## Frame pacing
+
+At `4b78b0c4`, only `Game` constructed `FramePacer`. Only `Game.waitTick` and the pacer itself called its tick wait. Only `Game.renderFrame` called its frame wait. Both waits and the next-frame tick now live in `src/game/game.ts`. The first frame remains due at tick one and the catch-up limit still comes from `GameParameters.clock.maxFramesBehind`.

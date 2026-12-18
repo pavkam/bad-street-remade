@@ -10,7 +10,6 @@ import {
   SOUND_KEY,
 } from './index.js';
 import { GameExit } from './game-exit.js';
-import { FramePacer } from './frame-pacer.js';
 import { Keyboard } from './keyboard.js';
 import { ok, type RandomInteger, randomInteger } from '../utils.js';
 import { Compositor } from '../rendering/compositor.js';
@@ -97,7 +96,8 @@ export class Game {
   private readonly artwork: GameArtwork | undefined;
   /** Last tick played, or undefined before the title music starts and after stop(). */
   private soundTick: number | undefined;
-  private readonly pacer = new FramePacer(() => this.host.clock);
+  /** Tick when the next frame is due. */
+  private nextFrameTick = 1;
   private stopped = false;
 
   /** Explicit options take precedence over the defaults supplied by the host. */
@@ -328,7 +328,7 @@ export class Game {
 
     screen.compose();
 
-    await this.pacer.waitUntilFrameIsDue();
+    await this.waitUntilFrameIsDue();
     this.session.passClockFrame();
     this.serviceSoundTimer();
     this.host.present(screen.picture);
@@ -337,7 +337,22 @@ export class Game {
 
   /** Waits for the clock's next tick. */
   async waitTick(): Promise<void> {
-    await this.pacer.waitTick();
+    const { clock } = this.host;
+
+    await clock.waitForNextTick(clock.readTick());
+  }
+
+  /** Catch up late frames, but discard the backlog after a long pause. */
+  private async waitUntilFrameIsDue(): Promise<void> {
+    const tick = this.host.clock.readTick();
+
+    if (tick < this.nextFrameTick) {
+      await this.waitTick();
+    } else if (tick - this.nextFrameTick >= GameParameters.clock.maxFramesBehind) {
+      this.nextFrameTick = tick;
+    }
+
+    this.nextFrameTick++;
   }
 
   /** Draws this many frames, polling before each for the key that leaves; 'to-menu' when it was pressed. */
