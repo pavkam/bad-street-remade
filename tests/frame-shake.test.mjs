@@ -12,25 +12,22 @@ import { replayClock } from './replays/clock.mjs';
 function shakesOf(request, frames, soundEnabled = true) {
   const noises = [];
   const presents = [];
-  const game = createGame(
-    { artwork, font },
-    {
-      clock: replayClock(),
-      randomInteger: () => 0,
-      speaker: {
-        playTones() {},
-        playNoise: ({ milliseconds }) => noises.push(milliseconds),
-        silence() {},
-      },
-      async waitMilliseconds() {},
-      async yieldInput() {
-        assert.fail('unexpected input wait');
-      },
-      render: () => presents.push(1),
+  const game = createGame({
+    artwork,
+    font,
+    clock: replayClock(),
+    randomInteger: () => 0,
+    speaker: {
+      playTones() {},
+      playNoise: ({ milliseconds }) => noises.push(milliseconds),
+      silence() {},
     },
-  );
+    renderer: { render: () => presents.push(1) },
+  });
 
-  game.audio.soundEnabled = soundEnabled;
+  if (!soundEnabled) {
+    game.audio.toggleSound();
+  }
 
   return (async () => {
     request(game.response);
@@ -83,15 +80,11 @@ test('a new session starts with no shake', async () => {
 
 test('a shake shows the street four rows lower under the panel for one frame, then puts it back', async () => {
   const shown = [];
-  const game = createGame(STAND_IN_DISPLAY, {
+  const game = createGame({
+    ...STAND_IN_DISPLAY,
     clock: replayClock(),
     randomInteger: () => 0,
-    speaker: { playTones() {}, playNoise() {}, silence() {} },
-    async waitMilliseconds() {},
-    async yieldInput() {
-      assert.fail('unexpected input wait');
-    },
-    render: ({ pixels }) => shown.push(standInNumbers(pixels)),
+    renderer: { render: ({ pixels }) => shown.push(standInNumbers(pixels)) },
   });
   const { scenery, response, screen } = game;
 

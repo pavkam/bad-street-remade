@@ -172,15 +172,15 @@ test('one browser owner loads artwork, reuses pixels and shows the picture and t
   });
 
   picture.pixels.set([black, white]);
-  h.browser.render(picture);
+  h.browser.renderer.render(picture);
   const first = h.frames[0];
 
   assert.deepEqual([...first.data.slice(0, 8)], [0, 0, 0, 255, 255, 255, 255, 255]);
   picture.pixels[0] = white;
-  h.browser.render(picture);
+  h.browser.renderer.render(picture);
   assert.equal(h.frames[1], first);
   assert.deepEqual([...first.data.slice(0, 4)], [255, 255, 255, 255]);
-  h.browser.render(image({ width: 640, height: 200, pixels: new Uint32Array(640 * 200) }));
+  h.browser.renderer.render(image({ width: 640, height: 200, pixels: new Uint32Array(640 * 200) }));
   assert.equal(h.elements.canvas.width, 640);
   assert.notEqual(h.frames[2], first);
 });
@@ -189,9 +189,9 @@ test('a cached frame cannot be rendered after its pixels have been transferred',
   const { browser, frames } = harness(t);
   const picture = image({ width: 1, height: 1, pixels: new Uint32Array(1) });
 
-  browser.render(picture);
+  browser.renderer.render(picture);
   structuredClone(picture.pixels, { transfer: [picture.pixels.buffer] });
-  assert.throws(() => browser.render(picture), /lost its pixel buffer/);
+  assert.throws(() => browser.renderer.render(picture), /lost its pixel buffer/);
   assert.equal(frames.length, 1);
 });
 
@@ -199,8 +199,8 @@ test('the canvas follows both dimensions and the source when pictures have the s
   const { browser, elements, frames } = harness(t);
   const pixels = new Uint32Array(6).fill(colorOf(0xff0000));
 
-  browser.render(image({ width: 3, height: 2, pixels }));
-  browser.render(image({ width: 2, height: 3, pixels }));
+  browser.renderer.render(image({ width: 3, height: 2, pixels }));
+  browser.renderer.render(image({ width: 2, height: 3, pixels }));
   assert.equal(elements.canvas.width, 2);
   assert.equal(elements.canvas.height, 3);
   assert.deepEqual(
@@ -214,7 +214,7 @@ test('the canvas follows both dimensions and the source when pictures have the s
 
   const other = new Uint32Array(6).fill(colorOf(0x00ff00));
 
-  browser.render(image({ width: 2, height: 3, pixels: other }));
+  browser.renderer.render(image({ width: 2, height: 3, pixels: other }));
   assert.equal(frames[2].data.buffer, other.buffer);
   assert.deepEqual([...frames[2].data.subarray(0, 4)], [0, 255, 0, 255]);
 });
@@ -606,7 +606,7 @@ test('a failed run reports the error and still releases the session for restart'
   const failure = new Error('Failed to render a frame');
   const log = t.mock.method(console, 'error', () => {});
 
-  t.mock.method(h.browser, 'render', () => {
+  t.mock.method(h.browser.renderer, 'render', () => {
     throw failure;
   });
   await h.browser.initialize(embedded);

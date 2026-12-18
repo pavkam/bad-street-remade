@@ -1,3 +1,4 @@
+import { impact } from '../dist/sounds/impact.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
@@ -8,7 +9,7 @@ for (const screen of ['splash', 'title', 'menu', 'stage card', 'street', 'demo',
   test(`stopping during a clock wait on the ${screen} ends the run without another picture`, async () => {
     let current = 'splash';
     let atStop;
-    const { environment, renderer, speaker } = testHost({
+    const host = testHost({
       onPicture(picture) {
         if (picture === STAND_IN_DISPLAY.artwork.title) {
           current = 'title';
@@ -50,7 +51,8 @@ for (const screen of ['splash', 'title', 'menu', 'stage card', 'street', 'demo',
         }
       },
     });
-    const game = createGame(STAND_IN_DISPLAY, environment);
+    const { renderer, speaker } = host;
+    const game = createGame({ ...STAND_IN_DISPLAY, ...host });
 
     await game.run();
     assert.equal(game.isStopped(), true);
@@ -60,12 +62,14 @@ for (const screen of ['splash', 'title', 'menu', 'stage card', 'street', 'demo',
 }
 
 test('stopping while waiting for the attack key to be released exits the high scores', async () => {
-  const { environment, renderer } = testHost();
-  const game = createGame(STAND_IN_DISPLAY, environment);
+  const host = testHost();
+  const { renderer } = host;
+  const game = createGame({ ...STAND_IN_DISPLAY, ...host });
 
   game.startSession(game.newGame(1));
   game.keyboard.press('Enter');
-  environment.yieldInput = async () => {
+  host.clock.waitMilliseconds = async (ms) => {
+    assert.equal(ms, 0);
     assert.equal(game.isStopped(), false, 'the game waited for input again after stop');
     game.stop();
   };
@@ -76,10 +80,16 @@ test('stopping while waiting for the attack key to be released exits the high sc
 });
 
 test('stopping during a shake restores the camera without presenting the still frame', async () => {
-  const { environment, renderer } = testHost();
-  const game = createGame(STAND_IN_DISPLAY, environment);
+  const host = testHost();
+  const { renderer } = host;
+  const game = createGame({ ...STAND_IN_DISPLAY, ...host });
 
-  environment.waitMilliseconds = async () => game.stop();
+  host.clock.waitMilliseconds = async (ms) => {
+    assert.equal(ms, impact.milliseconds);
+    assert.equal(host.speaker.requests.at(-1).kind, 'noise');
+    game.stop();
+  };
+
   game.response.requestShake();
   await game.renderFrame();
   assert.equal(game.isStopped(), true);

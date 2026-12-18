@@ -1115,10 +1115,10 @@ async function loadBuild(root) {
     : {};
 
   return {
-    // One Game since 2026-12-17, built from its options and its host; before, BadstrGame(artwork, host).
+    // Supply services in the options and in the separate argument used by older builds.
     newGame: (artwork, environment) =>
       gameModule.game
-        ? gameModule.game({ artwork, font }, environment)
+        ? gameModule.game({ artwork, font, ...environment }, environment)
         : gameModule.Game
           ? new gameModule.Game({ artwork, font }, environment)
           : new gameModule.BadstrGame(artwork, environment),
@@ -1204,6 +1204,12 @@ async function play(build, journey, keep) {
     randomInteger: (limit) => Math.floor(random() * limit),
     clock: {
       readTick: () => tick,
+      async waitMilliseconds(ms) {
+        if (ms === 0) {
+          tick++;
+          step();
+        }
+      },
       async waitForNextTick() {
         tick++;
         step();
@@ -1219,6 +1225,7 @@ async function play(build, journey, keep) {
       tick++;
       step();
     },
+    renderer: { render },
     render,
     // Older builds called the same host callback present().
     present: render,

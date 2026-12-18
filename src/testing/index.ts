@@ -3,7 +3,7 @@
  * speaker that writes down what it is asked, a renderer that counts or keeps the pictures, and the observer
  * of the loop's boundaries. Nothing in the shipped page imports this folder.
  */
-import type { Game, GameBoundary, GameEnvironment, GameOptions } from '../game/index.js';
+import type { Game, GameBoundary, GameOptions } from '../game/index.js';
 import type { Image } from '../rendering/index.js';
 import type { RecordingRenderer } from './recording-renderer.js';
 import type { RecordingSpeaker } from './recording-speaker.js';
@@ -16,7 +16,10 @@ export type SpeakerRequest =
   | { readonly tick: number; readonly kind: 'silence' };
 
 /** What `testHost` is told: the game's options, and what to watch and steer. */
-export interface TestHostOptions extends Omit<GameOptions, 'artwork'> {
+export interface TestHostOptions extends Pick<
+  GameOptions,
+  'streets' | 'families' | 'randomInteger'
+> {
   /** The most pictures the game may show (3000). */
   readonly presentationBudget?: number;
   /** Keep a copy of every picture shown (`renderer.pictures`). */
@@ -31,9 +34,8 @@ export interface TestHostOptions extends Omit<GameOptions, 'artwork'> {
   readonly onBoundary?: (boundary: GameBoundary, game: Game) => boolean | undefined;
 }
 
-/** A game's host as a test sees it: the environment to give a game, and the parts to read afterwards. */
-export interface TestHost {
-  readonly environment: GameEnvironment;
+/** Pass these options straight to game() and inspect the recordings afterwards. */
+export interface TestHost extends GameOptions {
   readonly clock: ScriptedClock;
   readonly speaker: RecordingSpeaker;
   readonly renderer: RecordingRenderer;

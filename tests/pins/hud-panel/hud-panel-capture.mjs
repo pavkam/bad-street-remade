@@ -332,7 +332,7 @@ export async function captureHighScoreScreen() {
             pollKey: () => undefined,
             readNameKey: () => '\r',
             readFire: () => ++fire === 2 && !ranks,
-            yieldInput: async () => {},
+            waitMilliseconds: async () => {},
           },
           session.active.score,
         );

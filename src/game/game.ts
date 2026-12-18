@@ -4,7 +4,7 @@ import {
   type Game,
   type GameArtwork,
   type GameBoundary,
-  type GameEnvironment,
+  type GameClock,
   type GameOptions,
   LEAVE_KEY,
   MUSIC_KEY,
@@ -51,16 +51,21 @@ import { lobby } from '../lobby/lobby.js';
 /** The demo and new players start here unless the menu selects another street. */
 const FIRST_STREET = 1;
 
-/** Build an independent game. Explicit options override the host's defaults.
- * A game without a host can still exercise its components and sessions.
- */
-export function game(options: GameOptions = {}, environment?: GameEnvironment): Game {
-  validateGame(options, environment);
+/** Build one game. Isolated components can run without a clock or renderer. */
+export function game(options: GameOptions = {}): Game {
+  validateGame(options);
 
-  const { artwork, font = NO_FONT } = options;
-  const streets = options.streets ?? environment?.streets ?? SHIPPED_STREETS;
-  const families = options.families ?? environment?.families ?? FAMILIES;
-  const source = options.randomInteger ?? environment?.randomInteger;
+  const {
+    artwork,
+    font = NO_FONT,
+    clock,
+    renderer,
+    speaker = NO_OUTPUT,
+    onBoundary,
+    streets = SHIPPED_STREETS,
+    families = FAMILIES,
+    randomInteger: source,
+  } = options;
   const draw = source ? checkedRandom(source) : randomInteger;
 
   checkFamilies(families);
@@ -69,6 +74,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     checkDrawable(families);
   }
 
+  const audio = synthesizer(speaker);
   const cast = new Cast(families);
   const camera = new Camera();
   const response = new StreetShake();
@@ -87,7 +93,6 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
   const { slots, units } = playfield;
   const scenery = new StreetScenery(artwork?.panoramas, camera);
   const screenText = textScreen(font);
-  const audio = synthesizer(environment?.speaker ?? NO_OUTPUT);
   const demoPlayer = new DemoPlayer(draw);
   const purse: PurseBonus = new PurseBonus(() => instance.session.turn);
 
@@ -135,8 +140,13 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     return new DemoSession(sessionOptions(FIRST_STREET), demoPlayer);
   }
 
+  function render(image: Image): void {
+    ok(renderer, 'Showing a picture requires a renderer');
+    renderer.render(image);
+  }
+
   function readTick(): number {
-    const tick = instance.host.clock.readTick();
+    const tick = instance.clock.readTick();
 
     ok(Number.isSafeInteger(tick) && tick >= 0, 'Clock must return a non-negative whole tick');
 
@@ -147,7 +157,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
   }
 
   async function waitTick(previous: number): Promise<void> {
-    const next = await instance.host.clock.waitForNextTick(previous);
+    const next = await instance.clock.waitForNextTick(previous);
 
     ok(Number.isSafeInteger(next) && next > previous, 'Clock must advance after a wait');
     lastTick = Math.max(lastTick, next);
@@ -167,7 +177,6 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
   }
 
   const instance = {
-    environment,
     streets,
     randomInteger: draw,
     keyboard: keyboard(),
@@ -252,14 +261,14 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       scenery.leave();
     },
 
-    get host(): GameEnvironment {
-      ok(environment, 'This game was built without a host to run on');
+    get clock(): GameClock {
+      ok(clock, 'This game was built without a clock');
 
-      return environment;
+      return clock;
     },
 
     boundary(boundary: GameBoundary): void {
-      environment?.onBoundary?.(boundary, instance);
+      onBoundary?.(boundary, instance);
     },
 
     startSoundTimer(): void {
@@ -346,11 +355,11 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       // tick), then still.
       if (response.takeShake()) {
         camera.shaken = true;
-        instance.host.render(instance.drawFrame());
+        render(instance.drawFrame());
 
         if (audio.soundEnabled) {
           audio.playNoise(impact);
-          await instance.host.waitMilliseconds(impact.milliseconds);
+          await instance.clock.waitMilliseconds(impact.milliseconds);
         } else {
           await waitTick(readTick());
         }
@@ -372,7 +381,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
       instance.session.passClockFrame();
       instance.serviceSoundTimer();
-      instance.host.render(image);
+      render(image);
       instance.boundary('frame.after');
     },
 
@@ -387,7 +396,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
       validateImage(image);
 
-      instance.host.render(image);
+      render(image);
 
       // A queued key can shorten the hold, but the picture gets at least its first tick.
       for (let left = seconds * framesPerSecond; left > 0; left--) {
@@ -423,6 +432,9 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       }
 
       const { splash, title } = instance.assets;
+
+      ok(clock, 'Running a game requires a clock');
+      ok(renderer, 'Running a game requires a renderer');
 
       ok(splash, 'The opening needs a splash picture');
       ok(title, 'The opening needs a title picture');

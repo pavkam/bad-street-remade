@@ -53,8 +53,9 @@ test('the menu starts with no idle frames and the first streets, and a demo with
   assert.equal(fresh.demoPollsLeft, 0);
   assert.equal(fresh.savedPlayerCount, 0);
   assert.equal(fresh.furthestStreetId, 0);
-  const { environment, renderer } = testHost();
-  const game = createGame(STAND_IN_DISPLAY, environment);
+  const host = testHost();
+  const { renderer } = host;
+  const game = createGame({ ...STAND_IN_DISPLAY, ...host });
 
   assert.equal(game.lobby.furthestStreetId, 3);
   const demo = await game.lobby.choose();

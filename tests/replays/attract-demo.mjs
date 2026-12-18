@@ -32,62 +32,62 @@ export async function playDemo(cause) {
     return action;
   };
 
-  const game = createGame(
-    { artwork, font },
-    {
-      randomInteger(limit) {
-        const choice = draws++ % limit;
+  const game = createGame({
+    artwork,
+    font,
+    randomInteger(limit) {
+      const choice = draws++ % limit;
 
-        record(actions, 'draw', limit, choice);
+      record(actions, 'draw', limit, choice);
 
-        return choice;
+      return choice;
+    },
+    clock: {
+      async waitMilliseconds(ms) {
+        assert.ok(ms > 0, 'unexpected input wait');
       },
-      clock: {
-        readTick: () => tick,
-        async waitForNextTick() {
-          assert.ok(tick < 1000, 'demo returned to the menu on time');
+      readTick: () => tick,
+      async waitForNextTick() {
+        assert.ok(tick < 1000, 'demo returned to the menu on time');
 
-          return ++tick;
-        },
+        return ++tick;
       },
-      speaker: {
-        playTones([hz]) {
-          record(sound, 'tone', hz);
-        },
-        playNoise({ milliseconds }) {
-          record(sound, 'noise', milliseconds);
-        },
-        silence() {
-          record(sound, 'silence');
-        },
+    },
+    speaker: {
+      playTones([hz]) {
+        record(sound, 'tone', hz);
       },
-      async waitMilliseconds() {},
-      async yieldInput() {
-        assert.fail('unexpected input wait');
+      playNoise({ milliseconds }) {
+        record(sound, 'noise', milliseconds);
       },
+      silence() {
+        record(sound, 'silence');
+      },
+    },
+    renderer: {
       render() {
         presentations++;
       },
-      onBoundary(name, current) {
-        if (name === 'stage.frame.after') {
-          frames++;
-          assert.equal(current.session.isDemo, true);
-
-          if (frames === 14 && cause === 'key') {
-            current.keyboard.press('KeyA', 'a');
-          }
-
-          if (frames === 14 && cause === 'fire') {
-            current.keyboard.press('Numpad5');
-          }
-        }
-
-        if (name === 'menu.enter' && frames > 0) {
-          throw completed;
-        }
-      },
     },
-  );
+    onBoundary(name, current) {
+      if (name === 'stage.frame.after') {
+        frames++;
+        assert.equal(current.session.isDemo, true);
+
+        if (frames === 14 && cause === 'key') {
+          current.keyboard.press('KeyA', 'a');
+        }
+
+        if (frames === 14 && cause === 'fire') {
+          current.keyboard.press('Numpad5');
+        }
+      }
+
+      if (name === 'menu.enter' && frames > 0) {
+        throw completed;
+      }
+    },
+  });
   const finish = game.lobby.finishDemo;
 
   game.lobby.finishDemo = () => {

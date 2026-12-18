@@ -15,16 +15,14 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   const ready = Symbol('first gameplay frame');
   const clock = replayClock();
   let frame;
-  const game = createGame(STAND_IN_DISPLAY, {
+  const game = createGame({
+    ...STAND_IN_DISPLAY,
     clock,
     randomInteger: () => 0,
-    speaker: { playTones() {}, playNoise() {}, silence() {} },
-    async waitMilliseconds() {},
-    async yieldInput() {
-      assert.fail('unexpected input wait');
-    },
-    render(picture) {
-      frame = createHash('sha256').update(standInNumbers(picture.pixels)).digest('hex');
+    renderer: {
+      render(picture) {
+        frame = createHash('sha256').update(standInNumbers(picture.pixels)).digest('hex');
+      },
     },
     onBoundary(name, current) {
       if (name === 'menu.ready') {

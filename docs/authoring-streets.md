@@ -104,7 +104,7 @@ A street draws one of the panoramas in [assets/graphics/panoramas](../assets/gra
 
 ## Adding it
 
-Write a file in `src/streets/`, append the street to `SHIPPED_STREETS` in [shipped-streets.ts](../src/streets/shipped-streets.ts) and point the preceding street's `nextId` to its id. To try a custom list, pass it to the [game factory](../src/game/game.ts) with `game({ streets, families })` or supply `GameEnvironment.streets`. Give each street a unique positive integer id. If the list only contains street 11, start a session there with `instance.startSession(instance.newGame(1, 11))`. The following test keeps the shipped ten intact.
+Write a file in `src/streets/`, append the street to `SHIPPED_STREETS` in [shipped-streets.ts](../src/streets/shipped-streets.ts) and point the preceding street's `nextId` to its id. To try a custom list, pass it to the [game factory](../src/game/game.ts) with `game({ streets, families })`. Give each street a unique positive integer id. If the list only contains street 11, start a session there with `instance.startSession(instance.newGame(1, 11))`. The following test keeps the shipped ten intact.
 
 ```js
 const streets = [

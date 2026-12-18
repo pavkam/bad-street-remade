@@ -55,7 +55,7 @@ export async function playInNode(keys, count) {
       pictures.push({ width, height, pixels: picture.rgbaBytes().slice() });
     },
   });
-  const game = createGame({ artwork, font }, host.environment);
+  const game = createGame({ artwork, font, ...host });
 
   await assert.rejects(game.run(), (error) => error === ended);
 

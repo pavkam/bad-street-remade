@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { font } from '../../adapters/node-font.mjs';
 import { withRecordedSound } from '../../adapters/recorded/recorded-sound.mjs';
 // Serves actor-play.json: how the units behave in whole games, as digests of their records (unitRecord).
@@ -29,37 +30,37 @@ async function play(seed, onBoundary) {
   const random = lcg(seed);
   const sounds = [];
   let tick = 0;
-  const game = createGame(
-    { artwork, font },
-    {
-      randomInteger: (limit) => random(limit),
-      clock: {
-        readTick: () => tick,
-        async waitForNextTick() {
-          return ++tick;
-        },
+  const game = createGame({
+    artwork,
+    font,
+    randomInteger: (limit) => random(limit),
+    clock: {
+      async waitMilliseconds(ms) {
+        assert.ok(ms > 0, 'unexpected input wait');
       },
-      speaker: {
-        playTones: (args) => sounds.push(['tone', tick, ...args]),
-        playNoise: ({ milliseconds }) => sounds.push(['noise', tick, milliseconds]),
-        silence: () => sounds.push(['silence', tick]),
+      readTick: () => tick,
+      async waitForNextTick() {
+        return ++tick;
       },
+    },
+    speaker: {
+      playTones: (args) => sounds.push(['tone', tick, ...args]),
+      playNoise: ({ milliseconds }) => sounds.push(['noise', tick, milliseconds]),
+      silence: () => sounds.push(['silence', tick]),
+    },
+    renderer: {
       render() {
         if (tick > 400000) {
           throw new Error('scenario exceeded its tick budget');
         }
       },
-      async waitMilliseconds() {},
-      async yieldInput() {
-        throw new Error('controller requested input outside the scenario');
-      },
-      onBoundary(name, current) {
-        if (onBoundary(name, current)) {
-          throw completed;
-        }
-      },
     },
-  );
+    onBoundary(name, current) {
+      if (onBoundary(name, current)) {
+        throw completed;
+      }
+    },
+  });
 
   // The sound is played as the recordings had it while the sound is worked on elsewhere.
   withRecordedSound(game);

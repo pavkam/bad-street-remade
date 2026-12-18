@@ -7,7 +7,7 @@ import {
   validateObject,
 } from '../utils.js';
 import type { Channel } from './channel.js';
-import type { AudioSink, NoiseBurst, SoundSystem, Track } from './index.js';
+import type { AudioSink, NoiseBurst, Track } from './index.js';
 import { mixer } from './mixer.js';
 import { HERTZ_PER_UNIT } from './pitch.js';
 import { validateNoise, validateParts } from './validation.js';
@@ -50,9 +50,25 @@ function startChannels(track: Track): readonly Channel[] {
  * Play tracks through the supplied sink. Each effect starts with fresh channels while music
  * keeps its place. Call `tick()` once per game tick to advance playback.
  */
-export function synthesizer(
-  output: Pick<AudioSink, 'playTones' | 'playNoise' | 'silence'>,
-): SoundSystem {
+export function synthesizer(output: AudioSink): {
+  readonly soundEnabled: boolean;
+  readonly musicEnabled: boolean;
+  readonly playing: Track | undefined;
+  readonly reason: string | undefined;
+  /** Prepare a theme at its entry point. */
+  enqueue(music: Track): void;
+  /** Resume the theme, cancelling any pending effect. */
+  playMusic(): void;
+  /** Request an effect with strictly higher priority than the current selection. */
+  play(effect: Track, priority: number, reason: string): void;
+  /** Resume music only if this effect is selected. */
+  stop(effect: Track): void;
+  playNoise(noise: NoiseBurst): void;
+  toggleSound(): void;
+  toggleMusic(): void;
+  silence(): void;
+  tick(): void;
+} {
   validateObject(output, 'output');
 
   if (

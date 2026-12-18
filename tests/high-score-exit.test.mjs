@@ -10,7 +10,7 @@ import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 async function tableFramesAfter(code, key) {
   let polls = 0;
   let tableFrames = 0;
-  const { environment } = testHost({
+  const host = testHost({
     onBoundary(name, game) {
       if (name === 'high-score.key' && ++polls === 1) {
         game.keyboard.press(code, key);
@@ -21,7 +21,7 @@ async function tableFramesAfter(code, key) {
       }
     },
   });
-  const game = createGame(STAND_IN_DISPLAY, environment);
+  const game = createGame({ ...STAND_IN_DISPLAY, ...host });
 
   game.startSession(game.newGame(1));
   assert.equal(await game.highScores.show(500_000), 'continue');
@@ -48,7 +48,7 @@ function enterName(score, readNameKey) {
       readFire: () => false,
       pollKey: () => undefined,
       readNameKey,
-      async yieldInput() {},
+      async waitMilliseconds() {},
     },
     score,
   );

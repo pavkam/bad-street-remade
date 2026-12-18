@@ -13,7 +13,7 @@ export async function runHighScoreScreen(components, services, score) {
   // The game as the screen sees it: its parts, with the loop of `services`.
   const screen = highScores(
     overlay(components, {
-      host: { yieldInput: services.yieldInput },
+      clock: { waitMilliseconds: services.waitMilliseconds },
       lobby: { checkDemoExit: async () => 'continue' },
       renderFrame: services.renderFrame,
       readFire: services.readFire,
@@ -40,7 +40,7 @@ export async function runHighScoreScreen(components, services, score) {
   };
 }
 
-/** `base` with `members` in front, getters of the game's own (its `host`) among those they replace. */
+/** `base` with `members` in front, getters of the game's own (its `clock`) among those they replace. */
 function overlay(base, members) {
   return Object.create(base, Object.getOwnPropertyDescriptors(members));
 }

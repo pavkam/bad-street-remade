@@ -87,7 +87,7 @@ async function highScores() {
         pollKey: () => undefined,
         readNameKey: () => (polls++ > 4000 ? undefined : queue.shift()),
         readFire: () => false,
-        async yieldInput() {},
+        async waitMilliseconds() {},
       };
 
       useMode(game, 1);

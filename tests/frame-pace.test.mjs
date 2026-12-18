@@ -7,6 +7,7 @@ import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 function pacedGame(startTick = 0) {
   const clock = {
     tick: startTick,
+    async waitMilliseconds() {},
     readTick: () => clock.tick,
     async waitForNextTick(previous) {
       assert.equal(previous, clock.tick);
@@ -15,13 +16,11 @@ function pacedGame(startTick = 0) {
     },
   };
   const shown = [];
-  const game = createGame(STAND_IN_DISPLAY, {
+  const game = createGame({
+    ...STAND_IN_DISPLAY,
     clock,
     randomInteger: () => 0,
-    speaker: { playTones() {}, playNoise() {}, silence() {} },
-    async waitMilliseconds() {},
-    async yieldInput() {},
-    render: () => shown.push(clock.tick),
+    renderer: { render: () => shown.push(clock.tick) },
   });
 
   return {
