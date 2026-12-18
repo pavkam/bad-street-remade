@@ -2280,7 +2280,7 @@
       },
       "leaderName": "AMB"
     },
-    1
+    "unit 1"
   ],
   [
     "opponent 0 stamina 6",
@@ -2304,7 +2304,7 @@
       },
       "leaderName": "AMB"
     },
-    1
+    "unit 1"
   ],
   [
     "opponent 0 stamina 0",
@@ -2328,7 +2328,7 @@
       },
       "leaderName": "AMB"
     },
-    1
+    "unit 1"
   ],
   [
     "opponent 0 stamina 12",
@@ -2352,7 +2352,7 @@
       },
       "leaderName": "AMB"
     },
-    1
+    "unit 1"
   ],
   [
     "opponent 1 stamina 10",
@@ -2376,7 +2376,7 @@
       },
       "leaderName": "AMB"
     },
-    2
+    "unit 2"
   ],
   [
     "opponent 1 stamina 6",
@@ -2400,7 +2400,7 @@
       },
       "leaderName": "AMB"
     },
-    2
+    "unit 2"
   ],
   [
     "opponent 1 stamina 0",
@@ -2424,7 +2424,7 @@
       },
       "leaderName": "AMB"
     },
-    2
+    "unit 2"
   ],
   [
     "opponent 1 stamina 12",
@@ -2448,7 +2448,7 @@
       },
       "leaderName": "AMB"
     },
-    2
+    "unit 2"
   ],
   [
     "opponent search 0",
@@ -2472,7 +2472,7 @@
       },
       "leaderName": "AMB"
     },
-    [2, 9]
+    ["unit 2", 9]
   ],
   [
     "opponent search 1",
@@ -2496,7 +2496,7 @@
       },
       "leaderName": "AMB"
     },
-    [2, 9]
+    ["unit 2", 9]
   ],
   [
     "opponent search 2",
@@ -2520,7 +2520,7 @@
       },
       "leaderName": "AMB"
     },
-    [2, 9]
+    ["unit 2", 9]
   ],
   [
     "start of a 1-player game",
