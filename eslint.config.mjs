@@ -89,7 +89,7 @@ export default tseslint.config(
     // the replays rely on that order: only the source itself (randomInteger in utils.ts) and the output's noise, which
     // no replay compares, call Math.random.
     files: ['src/**/*.ts', 'examples/**/*.ts'],
-    ignores: ['src/audio/browser-output.ts', 'src/utils.ts'],
+    ignores: ['src/audio/browser-audio-sink.ts', 'src/utils.ts'],
     rules: {
       'no-restricted-properties': [
         'error',

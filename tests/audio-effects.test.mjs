@@ -2,7 +2,7 @@ import { withRecordedSound } from './adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { browserOutput } from '../dist/audio/browser-output.js';
+import { browserAudioSink } from '../dist/audio/browser-audio-sink.js';
 import { synthesizer } from '../dist/audio/synthesizer.js';
 import { Game } from '../dist/game/game.js';
 import { NO_OUTPUT, track } from '../dist/audio/index.js';
@@ -11,7 +11,7 @@ import { advanceStep, refreshed, soundsOf, startCue } from './adapters/audio-cue
 
 /** Play one impact on an output whose audio context hands out `samples` as the noise buffer. */
 function playImpactInto(samples) {
-  const output = browserOutput();
+  const output = browserAudioSink();
   const source = { connect() {}, start() {}, stop() {} };
 
   output.graph = {

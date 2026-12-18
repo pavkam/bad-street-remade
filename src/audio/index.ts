@@ -1,6 +1,6 @@
 /**
  * A track has one or two voices. Each voice yields notes written with its composer.
- * The game gives tracks to `synthesizer(output)`. The page uses `browserOutput()`
+ * The game gives tracks to `synthesizer(output)`. The page uses `browserAudioSink()`
  * and tests can supply their own output.
  */
 
@@ -78,7 +78,11 @@ export interface Noise {
 }
 
 /** Where the sound goes: one tone, or a burst of noise, or silence. */
-export interface SoundOutput {
+export interface AudioSink {
+  /** Prepare the sink for playback. */
+  activate(): Promise<void>;
+  /** Release playback resources. The sink can be activated again. */
+  close(): Promise<void>;
   /** Sounds this tone from now on; asked again at the same frequency, it is the same note going on. */
   playTone(frequencyHz: number): void;
   /** Sounds `noise` over the tone, which comes back after it. */
@@ -87,7 +91,9 @@ export interface SoundOutput {
 }
 
 /** An output that makes no sound, for a synthesizer nobody listens to. */
-export const NO_OUTPUT: SoundOutput = {
+export const NO_OUTPUT: AudioSink = {
+  activate: () => Promise.resolve(),
+  close: () => Promise.resolve(),
   playTone: () => undefined,
   playNoise: () => undefined,
   silence: () => undefined,

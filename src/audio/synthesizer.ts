@@ -1,14 +1,5 @@
 import { createComposer } from './composer.js';
-import type {
-  Beat,
-  Noise,
-  Pitch,
-  SoundOutput,
-  SoundSystem,
-  Track,
-  Vibrato,
-  Voice,
-} from './index.js';
+import type { AudioSink, Beat, Noise, Pitch, SoundSystem, Track, Vibrato, Voice } from './index.js';
 
 /*
  * Pitches are whole numbers of one small unit, from 0 up to PITCH_RANGE, where they wrap round: a slide that
@@ -288,7 +279,7 @@ function channels(track?: Track): readonly Channel[] {
 }
 
 interface Synthesizer extends SoundSystem {
-  output: SoundOutput;
+  output: AudioSink;
   soundEnabled: boolean;
   musicEnabled: boolean;
   track: Track | undefined;
@@ -310,7 +301,7 @@ interface Synthesizer extends SoundSystem {
 }
 
 /** Plays music and the effects over it, on an output that sounds one tone at a time. */
-export function synthesizer(output: SoundOutput): SoundSystem {
+export function synthesizer(output: AudioSink): SoundSystem {
   const effects = channels();
   const audio: Synthesizer = {
     output,
