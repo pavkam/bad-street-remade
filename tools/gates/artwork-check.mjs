@@ -1,5 +1,5 @@
 import { SIZE_MEASURES } from '../../dist/units/unit-size.js';
-import { StreetRoom } from '../../dist/playfield/room.js';
+import { findRoom } from '../../dist/playfield/spawner.js';
 import { castEntry } from '../../dist/units/entry.js';
 import { MAX_ROOM_HOLDERS } from '../../dist/playfield/street-units.js';
 import { GameParameters } from '../../dist/parameters.js';
@@ -209,7 +209,7 @@ export function checkStreetEntry(street, entry, artworkOf, spawns, streetIndex =
         continue;
       }
 
-      const { standing, blockers: blocking } = new StreetRoom(() => held).ask({ size: spawn.size });
+      const { standing, blockers: blocking } = findRoom(held, { size: spawn.size });
       const blockers = blocking.map(({ label }) => label);
 
       if (standing === undefined) {

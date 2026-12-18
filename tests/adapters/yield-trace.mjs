@@ -151,9 +151,7 @@ export function traceBehavior({
 
   setup?.(game, { player: playerUnit, unit });
 
-  const services = game.playfield.createServices({
-    redrawLives() {},
-  });
+  const services = { leaveRoom: game.playfield.spawner.leaveRoom, redrawLives() {} };
   const actor = who === 'player' ? playerUnit : unit;
   const name = namesOf(game.units);
 

@@ -1,167 +1,213 @@
-import { timeoutSteps, type UnitSpawn } from '../units/entry.js';
 import { SpawnBehavior } from '../units/action.js';
-import type { RoomKeeper, SpawnResult } from '../units/index.js';
+import type { Cast } from '../units/cast.js';
+import { timeoutSteps, type UnitSpawn } from '../units/entry.js';
+import { BoundaryMode, Facing, headingOf } from '../units/facing.js';
+import { UnitKind } from '../units/kinds.js';
+import { firstPoseOf } from '../units/shared/pose-sheet.js';
+import { ActionLock, newUnitState } from '../units/state.js';
+import type { Unit } from '../units/unit.js';
 import {
   isSize,
+  type Place,
   type RoomRequest,
   SIZE_MEASURES,
   type Standing,
+  standingOf,
   UnitSize,
-  type WhenDenied,
 } from '../units/unit-size.js';
-import { bubbleGivesWayTo, StreetRoom } from './room.js';
-import { BoundaryMode, headingOf } from '../units/facing.js';
-import { ActionLock, newUnitState, type UnitState } from '../units/state.js';
-import { MAX_ROOM_HOLDERS, type StreetUnits } from './street-units.js';
+import { WORLD_WIDTH } from '../units/world.js';
+import {
+  ok,
+  requiredNamed,
+  validateArray,
+  validateInteger,
+  validateMethods,
+  validateObject,
+} from '../utils.js';
+import type { StreetUnits, UnitSpawner } from './index.js';
+import { MAX_ROOM_HOLDERS } from './street-units.js';
 
-import { requiredNamed } from '../utils.js';
+/** Try the preferred place first. Return the standing or the distinct holders blocking both attempts. */
+export function findRoom<T extends { readonly standing: Standing | undefined }>(
+  holders: readonly T[],
+  request: RoomRequest,
+  replacing?: T,
+): { standing: Standing | undefined; blockers: T[] } {
+  validateArray(holders, 'holders');
+  validateRequest(request, replacing);
 
-import type { Cast } from '../units/cast.js';
-import { firstPoseOf } from '../units/shared/pose-sheet.js';
-import { UnitKind } from '../units/kinds.js';
-import type { Unit } from '../units/unit.js';
+  for (const holder of holders) {
+    validateObject(holder, 'holder');
 
-/** The street's answer to a request for room: the standing granted, or none and what a denied spawn does. */
-interface RoomOutcome {
-  readonly standing: Standing | undefined;
-  /** The holders in the way when there is no room. */
-  readonly blockers: UnitState[];
-  /** Whether a denied spawn is dropped from the encounter's schedule or waits for room (see `SIZE_MEASURES`). */
-  readonly whenDenied: WhenDenied;
-}
+    const { standing } = holder;
 
-/** Lets a unit come into the street: it gives the unit its size and place in the street's room, a state of its own and its first action. */
-export class UnitSpawner implements RoomKeeper {
-  /** Who holds what in the street: the room reads the units' standings. */
-  readonly room = new StreetRoom(() => [...this.units.inPlay()].map(({ state }) => state));
+    if (standing !== undefined) {
+      validateObject(standing, 'standing');
+      validateSize(standing.size);
 
-  constructor(
-    private readonly units: StreetUnits,
-    private readonly kinds: Pick<Cast, 'roles' | 'sheets'>,
-  ) {}
-
-  /** The unit leaves its place: it holds no standing from here on, so the street's room counts the place free. */
-  leaveRoom(state: UnitState): void {
-    const standing = state.standing;
-
-    if (standing === undefined) {
-      throw new RangeError('The unit holds no standing');
-    }
-
-    // The street's room reads standings: the place is free once the unit holds none.
-    state.standing = undefined;
-  }
-
-  /** Gives the unit the requested size, if there is room for it beside the other units (itself aside). */
-  changeSize(state: UnitState, request: RoomRequest | undefined): boolean {
-    if (request === undefined) {
-      throw new RangeError('No size was requested');
-    }
-
-    state.previousStanding = state.standing;
-    const { standing } = this.askForRoom(request, state);
-
-    if (standing === undefined) {
-      return false;
-    }
-
-    this.leaveRoom(state);
-    state.standing = standing;
-
-    if (SIZE_MEASURES[standing.size].hangsAbove === undefined) {
-      throw new Error('A size in the street hangs a set height above the street row');
-    }
-
-    state.y = this.units.groundRowOf(standing);
-    state.poseChanged = true;
-    state.onFloorRow = false;
-
-    return true;
-  }
-
-  /**
-   * A speech bubble gives way to anything that needs the top row. Only the first such bubble is
-   * cleared, and it is cleared before anyone knows whether the request will succeed.
-   */
-  bubbleGivesWay(size: UnitSize): void {
-    if (!bubbleGivesWayTo(size)) {
-      return;
-    }
-
-    for (const { state } of this.units.inPlay()) {
-      if (!isSize(state.standing, UnitSize.Bubble)) {
-        continue;
+      if (standing.place !== undefined) {
+        validateInteger(standing.place, 'standing.place', 0, 1);
       }
 
-      this.leaveRoom(state);
-      this.units.leave(state);
-      break;
+      if ((SIZE_MEASURES[standing.size].places === 1) !== (standing.place !== undefined)) {
+        throw new RangeError('The standing does not match the number of places this size occupies');
+      }
     }
   }
 
-  /**
-   * Where the street has room for the requested size beside the units now (`StreetRoom.ask`), after a
-   * speech bubble has given way. A spawn that finds no room is dropped when its size is a walker (an
-   * ordinary or tall enemy: the encounter goes on without it) and waits for room when it is not (the
-   * motorcyclist, a prop, a bubble); `SIZE_MEASURES` says which, with the reason. In practice
-   * spawns are dropped only while the motorcyclist holds the street.
-   */
-  askForRoom(request: RoomRequest, replacing?: UnitState): RoomOutcome {
-    this.bubbleGivesWay(request.size);
-    const { standing, blockers } = this.room.ask(request, replacing);
+  const { size, prefer = 0 } = request;
+  const attempts: (Place | undefined)[] =
+    SIZE_MEASURES[size].places === 1 ? [prefer, prefer === 0 ? 1 : 0] : [undefined];
+  const blockers = new Set<T>();
 
-    return { standing, blockers, whenDenied: SIZE_MEASURES[request.size].whenDenied };
-  }
+  for (const place of attempts) {
+    const wanted = standingOf(size, place);
+    let free = true;
 
-  /**
-   * A unit of the street's script comes in. 'retry' while the street's room is all in use, while the
-   * street is full, or when the unit's size waits for room.
-   */
-  enter(spawn: UnitSpawn, behavior: SpawnBehavior = SpawnBehavior.Default): SpawnResult {
-    if (this.units.roomHolders() >= MAX_ROOM_HOLDERS || !this.units.hasPlaceFor(spawn.role)) {
-      return 'retry';
+    for (const holder of holders) {
+      if (holder !== replacing && holder.standing && overlap(wanted, holder.standing)) {
+        blockers.add(holder);
+        free = false;
+      }
     }
 
-    return this.spawn(spawn, behavior);
-  }
-
-  /** A unit makes another; none when the street is full or has no room for it. */
-  launch(spawn: UnitSpawn, behavior: SpawnBehavior): Unit | undefined {
-    if (!this.units.hasPlaceFor(spawn.role)) {
-      return undefined;
+    if (free) {
+      return { standing: wanted, blockers: [] };
     }
-
-    const made = this.bring(spawn, behavior);
-
-    return typeof made === 'string' ? undefined : made;
   }
 
-  /** A unit comes in, wherever the street has room for its size; the street must not be full. */
-  spawn(spawn: UnitSpawn, behavior: SpawnBehavior = SpawnBehavior.Default): SpawnResult {
-    if (!this.units.hasPlaceFor(spawn.role)) {
-      throw new RangeError(`The street is full: a ${spawn.role} cannot come in`);
-    }
+  return { standing: undefined, blockers: [...blockers] };
+}
 
-    const made = this.bring(spawn, behavior);
+/** Place arrivals and give them fresh state, a partner and their initial action. */
+export function unitSpawner(
+  units: StreetUnits,
+  kinds: Pick<Cast, 'roles' | 'sheets'>,
+): UnitSpawner {
+  validateMethods(
+    units,
+    'units',
+    'admit',
+    'inPlay',
+    'hasPlaceFor',
+    'roomHolders',
+    'leave',
+    'groundRowOf',
+  );
+  validateObject(kinds, 'kinds');
+  validateObject(kinds.roles, 'kinds.roles');
+  validateObject(kinds.sheets, 'kinds.sheets');
+  validateObject(kinds.sheets.poses, 'kinds.sheets.poses');
 
-    return typeof made === 'string' ? made : 'spawned';
-  }
+  const spawner: UnitSpawner = {
+    leaveRoom(state) {
+      validateObject(state, 'state');
 
-  /**
-   * Brings a unit in if the street has room for its size. It starts from a state of its own, seen in
-   * the first pose of its kind and partnered with the player; nothing of a unit that was here before
-   * is its to take.
-   */
-  private bring(spawn: UnitSpawn, behavior: SpawnBehavior): Unit | 'dropped' | 'retry' {
-    const { role } = spawn;
-    const { size, sheet } = requiredNamed(this.kinds.roles, role);
-    const { standing, whenDenied } = this.askForRoom({ size });
+      if (!state.standing) {
+        throw new RangeError('The unit holds no standing');
+      }
 
-    if (standing === undefined) {
+      state.standing = undefined;
+    },
+
+    changeSize(state, request) {
+      validateObject(state, 'state');
+
+      if (!request) {
+        throw new RangeError('No size was requested');
+      }
+
+      if (!state.standing) {
+        throw new RangeError('The unit holds no standing');
+      }
+
+      const previous = state.standing;
+      const { standing } = spawner.askForRoom(request, state);
+
+      // Even a refused change remembers which standing to restore.
+      state.previousStanding = previous;
+
+      if (!standing) {
+        return false;
+      }
+
+      // A bubble may have surrendered its own standing during the request.
+      spawner.leaveRoom(state);
+      state.standing = standing;
+      ok(
+        SIZE_MEASURES[standing.size].hangsAbove !== undefined,
+        'A size in the street hangs a set height above the street row',
+      );
+      state.y = units.groundRowOf(standing);
+      state.poseChanged = true;
+      state.onFloorRow = false;
+
+      return true;
+    },
+
+    askForRoom(request, replacing) {
+      validateRequest(request, replacing);
+
+      const { usesRoom, topRow, whenDenied } = SIZE_MEASURES[request.size];
+      const holders = [...units.inPlay()].map(({ state }) => state);
+
+      // The first bubble gives way even when a different holder blocks the request.
+      if (usesRoom && topRow !== 'none') {
+        const bubble = holders.find(({ standing }) => isSize(standing, UnitSize.Bubble));
+
+        if (bubble) {
+          units.leave(bubble);
+        }
+      }
+
+      return { ...findRoom(holders, request, replacing), whenDenied };
+    },
+
+    enter(spawn, behavior = SpawnBehavior.Default) {
+      validateSpawn(spawn, behavior);
+
+      if (!units.hasPlaceFor(spawn.role) || units.roomHolders() >= MAX_ROOM_HOLDERS) {
+        return 'retry';
+      }
+
+      return spawner.spawn(spawn, behavior);
+    },
+
+    launch(spawn, behavior) {
+      validateSpawn(spawn, behavior);
+
+      if (!units.hasPlaceFor(spawn.role)) {
+        return undefined;
+      }
+
+      const made = bring(spawn, behavior);
+
+      return typeof made === 'string' ? undefined : made;
+    },
+
+    spawn(spawn, behavior = SpawnBehavior.Default) {
+      validateSpawn(spawn, behavior);
+
+      if (!units.hasPlaceFor(spawn.role)) {
+        throw new RangeError(`The street is full: a ${spawn.role} cannot come in`);
+      }
+
+      const made = bring(spawn, behavior);
+
+      return typeof made === 'string' ? made : 'spawned';
+    },
+  };
+
+  function bring(spawn: UnitSpawn, behavior: SpawnBehavior): Unit | 'dropped' | 'retry' {
+    const { role, entry, timeoutMilliseconds } = spawn;
+    const { size, sheet } = requiredNamed(kinds.roles, role);
+    const { standing, whenDenied } = spawner.askForRoom({ size });
+
+    if (!standing) {
       return whenDenied === 'waits' ? 'retry' : 'dropped';
     }
 
-    const state = newUnitState(firstPoseOf(this.kinds.sheets.poses[sheet]));
+    const state = newUnitState(firstPoseOf(kinds.sheets.poses[sheet]));
 
     state.health = spawn.health;
     state.spawn = spawn;
@@ -174,28 +220,81 @@ export class UnitSpawner implements RoomKeeper {
     state.actionLockTicks = isSize(standing, UnitSize.Prop, UnitSize.Bubble)
       ? ActionLock.Prop
       : ActionLock.None;
+    state.partner = role === UnitKind.Player ? state : units.player;
 
-    state.partner = role === UnitKind.Player ? state : this.units.player;
+    const unit = units.admit(state);
 
-    const unit = this.units.admit(state);
-
-    unit.takePartner(this.units.player);
+    unit.takePartner(units.player);
     unit.initializeBehavior(behavior);
-    this.placeAtEntry(unit, spawn, standing);
+    state.timeout.stepsLeft =
+      timeoutMilliseconds === undefined ? undefined : timeoutSteps(timeoutMilliseconds);
+    state.direction = headingOf(entry.facing);
+    state.seen.groundRow = units.groundRowOf(standing);
+    unit.appearAt({ x: entry.x, y: state.seen.groundRow, facing: entry.facing });
 
     return unit;
   }
 
-  /** Puts the unit at its entry point, facing the way it walks in, on the row of its lane. */
-  private placeAtEntry(unit: Unit, spawn: UnitSpawn, standing: Standing): void {
-    const { x, facing } = spawn.entry;
-    const row = this.units.groundRowOf(standing);
-    const state = unit.state;
+  return spawner;
+}
 
-    state.timeout.stepsLeft =
-      spawn.timeoutMilliseconds === undefined ? undefined : timeoutSteps(spawn.timeoutMilliseconds);
-    state.direction = headingOf(facing);
-    state.seen.groundRow = row;
-    unit.appearAt({ x, y: row, facing });
+// Props and players each have their own place. Other sizes can conflict on the floor or above it.
+function overlap(first: Standing, second: Standing): boolean {
+  const a = SIZE_MEASURES[first.size];
+  const b = SIZE_MEASURES[second.size];
+
+  if (!a.usesRoom || !b.usesRoom) {
+    return first.size === second.size;
+  }
+
+  const same = first.place === second.place;
+  const floor = a.places > 0 && b.places > 0 && (same || a.places === 2 || b.places === 2);
+  const top =
+    a.topRow !== 'none' &&
+    b.topRow !== 'none' &&
+    (same || a.topRow === 'both places' || b.topRow === 'both places');
+
+  return floor || top;
+}
+
+function validateRequest(request: RoomRequest, replacing?: object): void {
+  validateObject(request, 'request');
+
+  if (replacing !== undefined) {
+    validateObject(replacing, 'replacing');
+  }
+
+  validateSize(request.size);
+
+  if (request.prefer !== undefined) {
+    validateInteger(request.prefer, 'request.prefer', 0, 1);
+  }
+}
+
+function validateSize(size: UnitSize): void {
+  if (typeof size !== 'string') {
+    throw new TypeError('size must be a string');
+  }
+
+  if (!Object.hasOwn(SIZE_MEASURES, size)) {
+    throw new RangeError('Unknown room size');
+  }
+}
+
+function validateSpawn(spawn: UnitSpawn, behavior: unknown): void {
+  validateObject(spawn, 'spawn');
+  const { health, entry, timeoutMilliseconds } = spawn;
+
+  validateInteger(health, 'health');
+  validateObject(entry, 'entry');
+  validateInteger(entry.x, 'entry.x', 0, WORLD_WIDTH - 1);
+  validateInteger(entry.facing, 'entry.facing', Facing.Right, Facing.Left);
+
+  if (timeoutMilliseconds !== undefined) {
+    validateInteger(timeoutMilliseconds, 'timeoutMilliseconds', 1);
+  }
+
+  if (typeof behavior !== 'string' || behavior.length === 0) {
+    throw new TypeError('behavior must name a starting action');
   }
 }

@@ -64,9 +64,7 @@ function world({ bombFirst = false, near = false } = {}) {
   scalper.state.seen.projectedX = 300;
   bomb.state.seen.projectedX = 380;
 
-  const services = game.playfield.createServices({
-    redrawLives() {},
-  });
+  const services = { leaveRoom: game.playfield.spawner.leaveRoom, redrawLives() {} };
 
   for (const unit of [player, scalper, bomb]) {
     unit.servicesValue = services;

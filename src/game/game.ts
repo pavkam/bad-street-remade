@@ -1,4 +1,4 @@
-import { Playfield } from '../playfield/playfield.js';
+import { playfield } from '../playfield/playfield.js';
 import {
   type FlowStep,
   type Game,
@@ -21,7 +21,7 @@ import { GameResolution } from '../geometry.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateImage } from '../rendering/validation.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
-import { StreetScenery } from '../playfield/street-scenery.js';
+import { streetScenery } from '../playfield/drawing.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
 import { StageDirector } from './stage-director.js';
 import type { Street } from '../streets/engine/index.js';
@@ -36,10 +36,8 @@ import { PurseBonus } from '../units/enemies/granny.js';
 import { NO_OUTPUT } from '../audio/index.js';
 import { synthesizer } from '../audio/synthesizer.js';
 import { extraLife, impact, streetTheme } from '../sounds/index.js';
-import { Camera } from '../playfield/camera.js';
-import { StreetShake } from '../playfield/shake.js';
+import { camera, streetShake } from '../playfield/camera.js';
 import { hud } from '../hud/hud.js';
-import { UnitSprites } from '../playfield/unit-sprites.js';
 import { session as createSession, demoButtons } from './session.js';
 import type { HighScores, Lobby } from '../lobby/index.js';
 import { highScores } from '../lobby/high-scores.js';
@@ -75,10 +73,10 @@ export function game(options: GameOptions = {}): Game {
 
   const audio = synthesizer(speaker);
   const cast = new Cast(families);
-  const camera = new Camera();
-  const response = new StreetShake();
+  const view = camera();
+  const response = streetShake();
   const panel = hud({ font, pictures: artwork?.hud });
-  const playfield: Playfield = new Playfield({
+  const field = playfield({
     kinds: cast,
     fastMomentum: () => instance.street.fastMomentum ?? false,
     shake: response,
@@ -88,19 +86,19 @@ export function game(options: GameOptions = {}): Game {
       panel.showPlayer(turn, { lives: active.lives });
     },
   });
-  const { units } = playfield;
-  const scenery = new StreetScenery(artwork?.panoramas, camera);
+  const { units } = field;
+  const scenery = streetScenery({
+    camera: view,
+    units,
+    pictures: spritesWithPictures(artwork?.sprites ?? new Map(), families),
+    replacements: artwork?.panoramas,
+  });
   const demo = demoButtons(draw);
   const purse: PurseBonus = new PurseBonus(() => instance.session.turn);
 
   audio.enqueue(streetTheme);
 
   const screen = surface(GameResolution);
-  const sprites = new UnitSprites(
-    units,
-    spritesWithPictures(artwork?.sprites ?? new Map(), families),
-    camera,
-  );
 
   let lastTick = 0;
   let soundTick: number | undefined;
@@ -225,7 +223,7 @@ export function game(options: GameOptions = {}): Game {
 
   /** Show the displaced street for the impact burst, or one tick with sound disabled. */
   async function shake(outgoing?: Image): Promise<void> {
-    camera.shaken = true;
+    view.shaken = true;
 
     try {
       render(instance.drawFrame(screen, outgoing));
@@ -237,7 +235,7 @@ export function game(options: GameOptions = {}): Game {
         await waitTick(readTick());
       }
     } finally {
-      camera.shaken = false;
+      view.shaken = false;
     }
   }
 
@@ -246,10 +244,10 @@ export function game(options: GameOptions = {}): Game {
     randomInteger: draw,
     keyboard: keyboard(),
     audio,
-    playfield,
+    playfield: field,
     cast,
     units,
-    camera,
+    camera: view,
     response,
     scenery,
     screen,
@@ -320,8 +318,8 @@ export function game(options: GameOptions = {}): Game {
 
     beginScreen(): void {
       pendingCard = undefined;
-      playfield.empty();
-      camera.atRest();
+      field.empty();
+      view.atRest();
       stage.encounter.scrollGate = 'scrolling';
       scenery.leave();
     },
@@ -400,7 +398,6 @@ export function game(options: GameOptions = {}): Game {
     drawFrame(target: Surface = screen, outgoing?: Image): Surface {
       panel.draw(target);
       scenery.draw(target, outgoing);
-      sprites.draw(target);
 
       return target;
     },

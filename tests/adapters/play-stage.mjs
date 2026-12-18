@@ -16,9 +16,7 @@ class PlayedStage {
   constructor(game) {
     this.game = game;
     this.updates = 0;
-    this.services = game.playfield.createServices({
-      redrawLives() {},
-    });
+    this.services = { leaveRoom: game.playfield.spawner.leaveRoom, redrawLives() {} };
     /** Set by startStreet: the street's encounter is advanced before each update. */
     this.streetPlaying = false;
   }

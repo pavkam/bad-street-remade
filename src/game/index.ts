@@ -6,13 +6,15 @@ import type { HighScores, Lobby } from '../lobby/index.js';
 import type { Street } from '../streets/engine/index.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
-import type { Playfield } from '../playfield/playfield.js';
-import type { StreetScenery } from '../playfield/street-scenery.js';
+import type {
+  Camera,
+  Playfield,
+  StreetScenery,
+  StreetShake,
+  StreetUnits,
+} from '../playfield/index.js';
 import type { StageDirector } from './stage-director.js';
 import type { Cast } from '../units/cast.js';
-import type { StreetUnits } from '../playfield/street-units.js';
-import type { Camera } from '../playfield/camera.js';
-import type { StreetShake } from '../playfield/shake.js';
 import type { PurseBonus } from '../units/enemies/granny.js';
 import type { Hud } from '../hud/index.js';
 import type { StagePlay } from './stage-play.js';

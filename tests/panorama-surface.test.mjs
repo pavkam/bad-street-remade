@@ -34,7 +34,7 @@ for (const level of [1, 6]) {
             index % width === firstColumn * COLUMN ? EDGE : STREET,
           );
 
-          scenery.entry = { firstColumn, panorama: image({ width, height, pixels }) };
+          scenery.enter(image({ width, height, pixels }), firstColumn);
         } else if (boundary === 'frame.after' && scenery.entry) {
           frames++;
 
