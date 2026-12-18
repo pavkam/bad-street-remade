@@ -83,7 +83,7 @@ of what it touches stays pinned.
 - **A sound has no inner voice** (approved by Alex on 2026-12-18). The original wrote three voices for a sound
   and its speaker played the first and the third; the second was kept in time and never heard. The game's
   sounds have the two that are heard (`src/sounds/`), and the sound system plays one voice or two
-  (`src/audio/track.ts`). Nothing that is heard changes: in no sound was the inner voice the longest, so no
+  (`src/audio/index.ts`). Nothing that is heard changes: in no sound was the inner voice the longest, so no
   sound ends sooner. Proof: the build before (930c3a68) and the game were given the same 4,000 scripts of
   plays, stops, switches and ticks, 7,900,000 ticks, and asked the speaker for the same on every one; the
   gameplay baseline is unchanged. The inner voices are kept as evidence in
