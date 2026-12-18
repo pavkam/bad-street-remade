@@ -1,5 +1,4 @@
-import type { Button } from '../session/index.js';
-import { type Keyboard, MUSIC_KEY, SOUND_KEY } from './index.js';
+import { type Button, type Keyboard, MUSIC_KEY, SOUND_KEY } from './index.js';
 
 /** The keys that are buttons, by their place on the keyboard (`KeyboardEvent.code`). */
 const BUTTON_KEYS = new Map<string, Button>([

@@ -2,9 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game } from '../dist/game/game.js';
 import { GameParameters } from '../dist/parameters.js';
-import { session } from '../dist/session/index.js';
-import { player } from '../dist/session/player.js';
-import { demoButtons } from '../dist/session/demo-player.js';
+import { demoButtons, session } from '../dist/game/session.js';
 
 const rules = GameParameters.session;
 const options = { rules, streetId: 1, players: 2, onExtraLife() {} };
@@ -18,6 +16,7 @@ test('session validates its mode, starting street, callback and score rules', ()
   assert.throws(() => demoButtons(null), TypeError);
 
   for (const change of [
+    { startingLives: -1 },
     { startingLives: 0 },
     { maxLives: rules.startingLives - 1 },
     { extraLifePoints: -1 },
@@ -68,7 +67,6 @@ test('rejected updates leave the clock, street, lives and score untouched', () =
 
   assert.throws(takeLife, /eliminated/);
   assert.equal(active.lives, 0);
-  assert.throws(() => player({ lives: -1, streetId: 1, stageNumber: 1 }), RangeError);
 });
 
 test('a new demo resets the time limit and resumes the unfinished gesture', () => {

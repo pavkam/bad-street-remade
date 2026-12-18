@@ -1,4 +1,4 @@
-// Game options, timing and shared keys. Game runs the loop in game.ts.
+// Shared types and keys for the game loop, sessions and input.
 import type { AudioSink } from '../audio/index.js';
 import type { synthesizer } from '../audio/synthesizer.js';
 import type { Font, Image, Renderer, Surface } from '../rendering/index.js';
@@ -6,7 +6,6 @@ import type { HighScores, Lobby } from '../lobby/index.js';
 import type { Street } from '../streets/street.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
-import type { Button, Session } from '../session/index.js';
 import type { Playfield } from '../streets/playfield/playfield.js';
 import type { StreetScenery } from '../streets/street-scenery.js';
 import type { StageDirector } from '../streets/stage-director.js';
@@ -36,6 +35,9 @@ export interface ScreenLine {
 
 /** Height of a text row as a percentage of the screen. */
 export const TEXT_HEIGHT = 4;
+
+/** The buttons a person or the demo player can hold. */
+export type Button = 'up' | 'down' | 'left' | 'right' | 'attack';
 
 /** Physical keys feed held buttons and an independent queue of typed presses. */
 export interface Keyboard {
@@ -114,6 +116,99 @@ export type GameBoundary =
 
 /** What a step of the game's loop decides: carry on, or leave for the title menu. */
 export type FlowStep = 'continue' | 'to-menu';
+
+/** Each player has a panel on their side of the screen. */
+export type PlayerName = 'first' | 'second';
+
+/** Leaving during the clear delay still counts as clearing the street. */
+export type Stage = 'not-started' | 'held' | 'clearing' | 'finished' | 'cleared';
+
+/** One player's score, lives and progress across turns. */
+export interface Player {
+  lives: number;
+  score: number;
+  streetId: number;
+  /** The stage counter wraps independently of the street sequence. */
+  stageNumber: number;
+  stage: Stage;
+  /** Frames left while the stage is clearing. */
+  clearDelayLeft: number;
+  /** Returning to this player after a handover forfeits the time bonus. */
+  earnsTimeBonus: boolean;
+  /** Zero at the opening, then one more per checkpoint. */
+  checkpoint: number;
+  /** Keep playing the current street. */
+  hold(): void;
+  startClearing(): void;
+  /** True on the frame after the clear delay expires. */
+  stepClearing(): boolean;
+  leaveStage(): void;
+  /** The six-digit score wraps after 999,999. */
+  addPoints(points: number): void;
+}
+
+/** The numbers a session is played by. */
+export interface SessionRules {
+  /** A game gives each player this many lives. */
+  readonly startingLives: number;
+  /** The most lives a player can hold; none is earned beyond it. */
+  readonly maxLives: number;
+  /** Points that land the score inside one of these bands (its first and last points) earn a life. */
+  readonly extraLifeBands: readonly { readonly first: number; readonly last: number }[];
+  /** What a life earned by the ones of the time bonus adds to its tens (see `Session.awardTimeBonus`). */
+  readonly extraLifePoints: number;
+}
+
+/** Choose one or two players, or supply a button reader for a demo. */
+export type SessionOptions = {
+  readonly rules: SessionRules;
+  /** The opening street. Human players start at the matching stage number. */
+  readonly streetId: number;
+  /** A player earned a life. */
+  readonly onExtraLife: () => void;
+} & ({ readonly players: 1 | 2 } | { readonly demo: () => ReadonlySet<Button> });
+
+/** One playthrough owns both player records and the stage clock. The game supplies input and audio. */
+export interface Session {
+  readonly players: readonly [Player, Player];
+  /** The demo has no turn and uses the first player record. */
+  readonly turn: PlayerName | undefined;
+  /** The player currently on screen. */
+  readonly active: Player;
+  /** The other player. */
+  readonly alternate: Player;
+  /** The stage clock: whole seconds left for the stage being played. */
+  readonly secondsRemaining: number;
+  /** The demo supplies its own controls and runs for a fixed number of polls. */
+  readonly isDemo: boolean;
+  /** Whether two players play in turn. */
+  readonly isTwoPlayerGame: boolean;
+  /** Whether the player whose turn it is has no life left (read after `passTurn`). */
+  readonly gameOver: boolean;
+
+  /** A stage starts with this many seconds on the clock. */
+  startClock(seconds: number): void;
+  /** A frame passes: the countdown to the clock's next second runs down, to zero and no further. */
+  passClockFrame(): void;
+  /** One frame of the stage: when a second is up the clock runs down. Whether the time had run out before it. */
+  updateClock(): boolean;
+  /** The active player's first stage of the session: they play the street they start on. */
+  startFirstStreet(): void;
+  /** The active player goes on from a cleared street to this one. */
+  moveOnTo(streetId: number): void;
+  /** The active player died: one life less; whether none is left. */
+  takeLife(): boolean;
+  /** The turn goes to the other player if there is one with a life left; whether it did. */
+  passTurn(): boolean;
+  /** Adds points to the active player, and a life if they earn one; whether they did. */
+  award(points: number): boolean;
+  /** Pays the active player for the seconds left on the clock; whether a life came of it. */
+  awardTimeBonus(seconds: number): boolean;
+  /** The buttons a session that plays itself holds at this poll; undefined when a person plays. */
+  readButtons(): ReadonlySet<Button> | undefined;
+  /** Counts one poll of a session that ends by itself (the demo); whether its time is up. */
+  timeIsUp(): boolean;
+}
 
 /** One game owns its components and runs successive sessions with the same clock. */
 export interface Game {

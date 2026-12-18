@@ -49,7 +49,7 @@ of what it touches stays pinned.
   `tests/live-text.test.mjs`, and `tests/browser-e2e/game.spec.mjs` uses them on the page.
 - **Every playthrough starts fresh** (Alex, 2026-12-17). The original had one set of player records and one
   stage clock for as long as it ran, so its demo began with the lives, the turn and the clock the last game
-  left, and its menu kept them. A game and a demo now each have a session of their own (`src/session/`),
+  left, and its menu kept them. A game and a demo now each have a session of their own (`src/game/session.ts`),
   and the demo has no lives and nobody's turn. Nothing that is shown, heard or played reads the difference.
   The recordings hold the original's values: `recordedSessionOf` (`tests/adapters/session-probe.mjs`)
   remembers what the last game left for the replays of the menu and of a game, the demo and a new game.

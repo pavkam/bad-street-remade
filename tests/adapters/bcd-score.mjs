@@ -1,5 +1,5 @@
 // Packed-decimal score arithmetic, kept for tests only. The browser build holds a
-// score as a plain number (src/session/player.ts); this is the byte-wise form it
+// score as a plain number (src/game/session.ts); this is the byte-wise form it
 // replaced, so tests can prove that the plain rule gives the same results.
 const BYTE_MASK = 0xff;
 const NIBBLE_MASK = 0x0f;

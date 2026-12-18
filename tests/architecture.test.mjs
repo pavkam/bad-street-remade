@@ -199,7 +199,7 @@ test('production functions and browser dependencies contain no CPU execution sca
 });
 
 test('units know nothing of the HUD, the lobby, the players, the session or the keyboard', () => {
-  const outside = /from '(?:\.\.\/)+(?:hud\/|lobby\/|session\/|game\/)/;
+  const outside = /from '(?:\.\.\/)+(?:hud\/|lobby\/|game\/)/;
 
   for (const file of files('src/units').filter((file) => file.endsWith('.ts'))) {
     assert.doesNotMatch(readFileSync(file, 'utf8'), outside, file);
@@ -220,18 +220,22 @@ test('the root of src holds the browser host, asset declarations, geometry, para
   ]);
 });
 
-test('the keyboard only needs the session button type and game keys', () => {
+test('the keyboard only needs shared game types and keys', () => {
   const source = readFileSync('src/game/keyboard.ts', 'utf8');
 
   for (const [, from] of source.matchAll(/from '([^']*)'/g)) {
-    assert.ok(['../session/index.js', './index.js'].includes(from), from);
+    assert.equal(from, './index.js');
   }
 });
 
-test('a session knows nothing of the game that plays it', () => {
-  for (const file of files('src/session').filter((file) => file.endsWith('.ts'))) {
-    for (const [, from] of readFileSync(file, 'utf8').matchAll(/from '(\.\.\/[^']*)'/g)) {
-      assert.equal(from, '../utils.js', `${file} imports ${from}`);
+test('session rules depend only on game types and utilities', () => {
+  const source = readFileSync('src/game/session.ts', 'utf8');
+
+  for (const [statement, from] of source.matchAll(/import [^;]*?from '([^']*)'/g)) {
+    if (from === './index.js') {
+      assert.match(statement, /^import type /);
+    } else {
+      assert.equal(from, '../utils.js');
     }
   }
 });

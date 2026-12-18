@@ -1,106 +1,12 @@
-import { ok, validateArray, validateInteger, validateObject } from '../utils.js';
-import { player } from './player.js';
-
-/** The buttons a person or the demo player can hold. */
-export type Button = 'up' | 'down' | 'left' | 'right' | 'attack';
-
-/** The two players. Each has a panel at their side of the screen. */
-export type PlayerName = 'first' | 'second';
-
-/**
- * Where a player is with their street. A new session has `not-started` it; it is played (`held`) until
- * the last opponent is gone, then the clear delay counts down (`clearing`, with `clearDelayLeft`), and
- * when the count runs out the street is `finished`. Leaving a street that is clearing or finished leaves
- * it `cleared`: the player's next stage entry goes on to the next street.
- */
-export type Stage = 'not-started' | 'held' | 'clearing' | 'finished' | 'cleared';
-
-/** One player's score, lives and progress. Leaving during the clear delay still wins the street. */
-export interface Player {
-  lives: number;
-  score: number;
-  streetId: number;
-  /** The stage counter wraps independently of the street sequence. */
-  stageNumber: number;
-  stage: Stage;
-  /** Frames left while the stage is clearing. */
-  clearDelayLeft: number;
-  /** Returning to this player after a handover forfeits the time bonus. */
-  earnsTimeBonus: boolean;
-  /** Zero at the opening, then one more per checkpoint. */
-  checkpoint: number;
-  /** Keep playing the current street. */
-  hold(): void;
-  startClearing(): void;
-  /** True on the frame after the clear delay expires. */
-  stepClearing(): boolean;
-  leaveStage(): void;
-  /** The six-digit score wraps after 999,999. */
-  addPoints(points: number): void;
-}
-
-/** The numbers a session is played by. */
-export interface SessionRules {
-  /** A game gives each player this many lives. */
-  readonly startingLives: number;
-  /** The most lives a player can hold; none is earned beyond it. */
-  readonly maxLives: number;
-  /** Points that land the score inside one of these bands (its first and last points) earn a life. */
-  readonly extraLifeBands: readonly { readonly first: number; readonly last: number }[];
-  /** What a life earned by the ones of the time bonus adds to its tens (see `Session.awardTimeBonus`). */
-  readonly extraLifePoints: number;
-}
-
-/** Choose one or two players, or supply a button reader for a demo. */
-export type SessionOptions = {
-  readonly rules: SessionRules;
-  /** The street every player starts on, which is also the stage number they start with. */
-  readonly streetId: number;
-  /** A player earned a life. */
-  readonly onExtraLife: () => void;
-} & ({ readonly players: 1 | 2 } | { readonly demo: () => ReadonlySet<Button> });
-
-/** One playthrough owns both player records and the stage clock. The game supplies input and audio. */
-export interface Session {
-  readonly players: readonly [Player, Player];
-  /** Whose turn it is; nobody's in the demo. */
-  readonly turn: PlayerName | undefined;
-  /** The player whose turn it is; the first one's record in the demo. */
-  readonly active: Player;
-  /** The other player. */
-  readonly alternate: Player;
-  /** The stage clock: whole seconds left for the stage being played. */
-  readonly secondsRemaining: number;
-  /** The demo supplies its own controls and runs for a fixed number of polls. */
-  readonly isDemo: boolean;
-  /** Whether two players play in turn. */
-  readonly isTwoPlayerGame: boolean;
-  /** Whether the player whose turn it is has no life left (read after `passTurn`). */
-  readonly gameOver: boolean;
-
-  /** A stage starts with this many seconds on the clock. */
-  startClock(seconds: number): void;
-  /** A frame passes: the countdown to the clock's next second runs down, to zero and no further. */
-  passClockFrame(): void;
-  /** One frame of the stage: when a second is up the clock runs down. Whether the time had run out before it. */
-  updateClock(): boolean;
-  /** The active player's first stage of the session: they play the street they start on. */
-  startFirstStreet(): void;
-  /** The active player goes on from a cleared street to this one. */
-  moveOnTo(streetId: number): void;
-  /** The active player died: one life less; whether none is left. */
-  takeLife(): boolean;
-  /** The turn goes to the other player if there is one with a life left; whether it did. */
-  passTurn(): boolean;
-  /** Adds points to the active player, and a life if they earn one; whether they did. */
-  award(points: number): boolean;
-  /** Pays the active player for the seconds left on the clock; whether a life came of it. */
-  awardTimeBonus(seconds: number): boolean;
-  /** The buttons a session that plays itself holds at this poll; undefined when a person plays. */
-  readButtons(): ReadonlySet<Button> | undefined;
-  /** Counts one poll of a session that ends by itself (the demo); whether its time is up. */
-  timeIsUp(): boolean;
-}
+import type { Button, Player, PlayerName, Session, SessionOptions, SessionRules } from './index.js';
+import {
+  ok,
+  type RandomInteger,
+  requiredAt,
+  validateArray,
+  validateInteger,
+  validateObject,
+} from '../utils.js';
 
 // A second on the stage clock is one frame shorter than the 18 Hz game clock.
 const FRAMES_PER_CLOCK_SECOND = 17;
@@ -279,6 +185,27 @@ export function session(options: SessionOptions): Session {
   return current;
 }
 
+/** The game keeps this reader across demos so an interrupted gesture resumes on the next poll. */
+export function demoButtons(randomInteger: RandomInteger): () => ReadonlySet<Button> {
+  if (typeof randomInteger !== 'function') {
+    throw new TypeError('randomInteger must be a function');
+  }
+
+  let gesture: (typeof DRAWS)[number] | undefined;
+  let pollsLeft = 0;
+
+  return () => {
+    if (!gesture || pollsLeft === 0) {
+      gesture = requiredAt(DRAWS, randomInteger(DRAWS.length));
+      pollsLeft = gesture.polls;
+    }
+
+    pollsLeft--;
+
+    return gesture.buttons;
+  };
+}
+
 function validateRules(rules: SessionRules): void {
   validateObject(rules, 'rules');
   validateInteger(rules.maxLives, 'rules.maxLives', 1);
@@ -297,3 +224,73 @@ function validateRules(rules: SessionRules): void {
     validateInteger(band.last, 'band.last', band.first);
   }
 }
+
+/** The finished stage keeps running this long after its last opponent is gone. */
+const CLEAR_DELAY_FRAMES = 25;
+
+const SCORE_LIMIT = 1_000_000;
+
+/** Each player keeps their score and progress while the other plays. */
+function player({
+  streetId,
+  stageNumber,
+  lives,
+}: Pick<Player, 'streetId' | 'stageNumber' | 'lives'>): Player {
+  const record: Player = {
+    lives,
+    score: 0,
+    streetId,
+    stageNumber,
+    stage: 'not-started',
+    clearDelayLeft: 0,
+    earnsTimeBonus: false,
+    checkpoint: 0,
+
+    hold() {
+      record.stage = 'held';
+    },
+    startClearing() {
+      record.stage = 'clearing';
+      record.clearDelayLeft = CLEAR_DELAY_FRAMES;
+    },
+    // The frame after the countdown reaches zero finishes the street.
+    stepClearing() {
+      if (record.clearDelayLeft > 0) {
+        record.clearDelayLeft--;
+
+        return false;
+      }
+
+      record.stage = 'finished';
+
+      return true;
+    },
+    leaveStage() {
+      if (record.stage === 'clearing' || record.stage === 'finished') {
+        record.stage = 'cleared';
+      }
+    },
+    addPoints(points) {
+      validateInteger(points, 'points');
+      record.score = (record.score + (points % SCORE_LIMIT)) % SCORE_LIMIT;
+    },
+  };
+
+  return record;
+}
+
+const buttons = (...held: Button[]): ReadonlySet<Button> => new Set(held);
+
+// Each weight occupies consecutive draws in this order. The enemies share this random source.
+// Durations count player action polls, which can be several frames apart.
+const GESTURES = [
+  { buttons: buttons('right'), polls: 7, weight: 3 },
+  { buttons: buttons('left'), polls: 6, weight: 1 },
+  { buttons: buttons('up'), polls: 1, weight: 1 },
+  { buttons: buttons('up', 'right'), polls: 1, weight: 1 },
+  { buttons: buttons('down'), polls: 6, weight: 1 },
+  { buttons: buttons('up', 'attack'), polls: 1, weight: 4 },
+  { buttons: buttons('right', 'attack'), polls: 1, weight: 2 },
+  { buttons: buttons('left', 'attack'), polls: 1, weight: 3 },
+];
+const DRAWS = GESTURES.flatMap((gesture) => Array.from({ length: gesture.weight }, () => gesture));

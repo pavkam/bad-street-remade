@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ControlButton, maskOf } from './adapters/buttons.mjs';
-import { demoButtons } from '../dist/session/demo-player.js';
+import { demoButtons } from '../dist/game/session.js';
 
 const { Up, Down, Left, Right, Attack } = ControlButton;
 
