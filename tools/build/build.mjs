@@ -1,4 +1,4 @@
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { build } from 'esbuild';
@@ -49,6 +49,7 @@ async function writeModule(path, value) {
 
 await rm(new URL('../../dist/', import.meta.url), { recursive: true, force: true });
 compileTypeScript();
+await copyFile(inRoot('assets/fonts/OFL.txt'), inRoot('dist/OFL.txt'));
 await putPicturesIn();
 
 await mkdir(new URL('../../dist/data', import.meta.url), { recursive: true });
