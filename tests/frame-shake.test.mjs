@@ -34,7 +34,7 @@ function shakesOf(request, frames, soundEnabled = true) {
     request(game.response);
 
     for (let frame = 0; frame < frames; frame++) {
-      await game.renderFrame();
+      await game.stepStreet();
     }
 
     return noises.length;
@@ -93,7 +93,7 @@ test('a shake shows the street four rows lower under the panel for one frame, th
   // At rest the camera looks at what lies before the street's first column, which is plain ground, and
   // nobody is in the street: a shift of that shows nothing. Here the screen is full of the street.
   camera.worldColumn = PREFILL_COLUMNS;
-  await game.renderFrame();
+  await game.stepStreet();
   const still = shown.at(-1);
   const { width } = screen;
   const street = width * 32;
@@ -101,7 +101,7 @@ test('a shake shows the street four rows lower under the panel for one frame, th
 
   shown.length = 0;
   response.requestShake();
-  await game.renderFrame();
+  await game.stepStreet();
 
   const shaken = shown.filter((pixels) => !Buffer.from(pixels).equals(still));
 

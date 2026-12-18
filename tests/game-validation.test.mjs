@@ -153,7 +153,7 @@ test('drawing text without a font fails before presentation', async () => {
   const { renderer } = host;
   const current = game({ artwork: STAND_IN_DISPLAY.artwork, ...host });
 
-  current.screenText.show([{ text: 'HELLO', x: 0, top: 0 }]);
-  await assert.rejects(current.renderFrame(), /requires a font/);
+  current.showCard([{ text: 'HELLO', x: 0, top: 0 }]);
+  await assert.rejects(current.waitFrame(), /requires a font/);
   assert.equal(renderer.presented, 0);
 });

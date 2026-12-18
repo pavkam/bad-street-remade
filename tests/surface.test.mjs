@@ -207,7 +207,6 @@ test('the game is the same picture at twice the pixels: nothing that is drawn kn
   game.scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);
   game.camera.worldColumn = 52;
   game.camera.shaken = true;
-  game.screenText.show([{ x: 50, top: 40, text: 'STAGE 1', align: 'centre' }]);
   Object.assign(game.units.player, { x: 100, y: 180, role: 'player' });
 
   const small = game.drawFrame();

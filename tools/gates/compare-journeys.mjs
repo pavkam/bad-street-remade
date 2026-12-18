@@ -1143,11 +1143,16 @@ async function loadBuild(root) {
     ? await load('tests/adapters/node-font.mjs')
     : {};
 
+  // Journeys sample what remains visible on each tick, including unchanged menus and stage cards.
+  const createGame = existsSync(resolve(root, 'tests/adapters/visible-frames.mjs'))
+    ? (await load('tests/adapters/visible-frames.mjs')).recordedGame
+    : gameModule.game;
+
   return {
     // Supply services in the options and in the separate argument used by older builds.
     newGame: (artwork, environment) =>
-      gameModule.game
-        ? gameModule.game({ artwork, font, ...environment }, environment)
+      createGame
+        ? createGame({ artwork, font, ...environment }, environment)
         : gameModule.Game
           ? new gameModule.Game({ artwork, font }, environment)
           : new gameModule.BadstrGame(artwork, environment),

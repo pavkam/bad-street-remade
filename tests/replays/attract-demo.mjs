@@ -3,7 +3,7 @@ import { withRecordedSound } from '../adapters/recorded/recorded-sound.mjs';
 import { recordedIdentity } from '../adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { game as createGame } from '../../dist/game/game.js';
+import { recordedGame } from '../adapters/visible-frames.mjs';
 import { PlayerUnit } from '../../dist/units/player/player.js';
 import { loadRuntimeArtwork } from '../adapters/artwork.mjs';
 
@@ -32,7 +32,7 @@ export async function playDemo(cause) {
     return action;
   };
 
-  const game = createGame({
+  const game = recordedGame({
     artwork,
     font,
     randomInteger(limit) {

@@ -162,7 +162,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
     }
 
     stage.holdAtStreetEnd();
-    await game.waitFrames(1);
+    await game.stepStreet();
   }
 
   assert.equal(segment, expected.segments.length, `${label} completed intervals`);

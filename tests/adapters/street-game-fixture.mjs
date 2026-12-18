@@ -1,3 +1,4 @@
+import { watchCards } from './recording-surface.mjs';
 import { font } from './node-font.mjs';
 // Shared lifecycle harness (street-camera, session-lifecycle, levels-game, synthetic-level): the full game on a bounded clock, zero random draws and silent audio.
 import assert from 'node:assert/strict';
@@ -11,7 +12,7 @@ const artwork = loadRuntimeArtwork();
 // Exercise the full controller with a bounded clock and short, explicit scenario setup.
 export async function runSession(onBoundary, options = {}) {
   const host = testHost({ ...options, randomInteger: () => 0, onBoundary });
-  const game = createGame({ artwork, font, ...host });
+  const game = watchCards(createGame({ artwork, font, ...host }));
 
   try {
     await game.run();

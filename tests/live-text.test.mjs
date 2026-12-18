@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
-import { screenLines } from './adapters/recording-surface.mjs';
+import { testHost } from '../dist/testing/test-host.js';
+import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 import { menu } from '../dist/lobby/lobby.js';
 import { stageStart } from '../dist/streets/stage-play.js';
 
@@ -55,9 +56,12 @@ test('the menu rejects invalid street and player choices', () => {
   assert.equal(lobby.furthestStreetId, 7);
 });
 
-test('a malformed batch adds no text and clearing releases the scrolling view', () => {
-  const { screenText } = createGame();
+test('invalid lines cannot reach the renderer', async () => {
+  const host = testHost();
+  const game = createGame({ ...STAND_IN_DISPLAY, ...host });
   const line = { x: 10, top: 20, text: 'HELLO' };
+
+  assert.throws(() => game.showCard(null), TypeError);
 
   for (const change of [
     { x: NaN },
@@ -66,14 +70,9 @@ test('a malformed batch adds no text and clearing releases the scrolling view', 
     { color: -1 },
     { align: 'bad' },
   ]) {
-    assert.throws(() => screenText.show([line, { ...line, ...change }]));
+    game.showCard([line, { ...line, ...change }]);
+    await assert.rejects(game.waitFrame());
   }
 
-  assert.deepEqual(screenLines(screenText), []);
-  assert.throws(() => screenText.leaveWith({ view: { left: 0, width: 0 } }), RangeError);
-  screenText.leaveWith({ view: { left: 0, width: 320 } });
-  screenText.clear();
-  screenText.show([line]);
-  line.text = 'CHANGED';
-  assert.deepEqual(screenLines(screenText), [{ x: 10, top: 20, text: 'HELLO' }]);
+  assert.equal(host.renderer.presented, 0);
 });

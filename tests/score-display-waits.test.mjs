@@ -8,14 +8,14 @@ import { scoreOf, setScore, useMode } from './adapters/session-probe.mjs';
 import artwork from '../dist/page/compiled-artwork.js';
 
 const cases = [
-  { name: 'unranked score', waits: 70 },
-  { name: 'name entered', ranked: true, waits: 89 },
-  { name: 'fire held at name entry', ranked: true, held: true, waits: 0 },
-  { name: 'menu key during score display', keyAt: 6, waits: 6 },
-  { name: 'full demo exit', attract: 240, waits: 170 },
-  { name: 'demo expires inside the table', attract: 2, waits: 172 },
-  { name: 'menu key inside nested exit', attract: 2, keyAt: 5, waits: 5 },
-  { name: 'fire during final demo wait', attract: 240, fireAt: 73, waits: 73 },
+  { name: 'unranked score', waits: 70, pictures: 1 },
+  { name: 'name entered', ranked: true, waits: 89, pictures: 3 },
+  { name: 'fire held at name entry', ranked: true, held: true, waits: 0, pictures: 2 },
+  { name: 'menu key during score display', keyAt: 6, waits: 6, pictures: 1 },
+  { name: 'full demo exit', attract: 240, waits: 170, pictures: 1 },
+  { name: 'demo expires inside the table', attract: 2, waits: 172, pictures: 2 },
+  { name: 'menu key inside nested exit', attract: 2, keyAt: 5, waits: 5, pictures: 2 },
+  { name: 'fire during final demo wait', attract: 240, fireAt: 73, waits: 73, pictures: 1 },
 ];
 
 async function observe(scenario) {
@@ -186,7 +186,7 @@ for (const scenario of cases) {
     const result = await observe(scenario);
     const baseline = expected[scenario.name];
 
-    assert.equal(result.presented, baseline.frames);
+    assert.equal(result.presented, scenario.pictures);
     assert.equal(result.elapsed, baseline.frames);
     assert.equal(result.attract, baseline.attract);
     assert.ok(result.tones > 0);
