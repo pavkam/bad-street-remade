@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { testHost } from '../dist/testing/test-host.js';
-import { screenLines } from './adapters/recording-surface.mjs';
+import { screenLines, watchCards } from './adapters/recording-surface.mjs';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 import { menu } from '../dist/lobby/lobby.js';
 import { stageComplete, stageStart, timeBonus } from '../dist/streets/stage-play.js';
@@ -38,7 +38,7 @@ const LINES = {
 const row = ({ x, top, align, text }) => [x, top, align ?? 'left', text];
 
 test('every screen line keeps its place and its text', async () => {
-  const game = createGame({ ...STAND_IN_DISPLAY, ...testHost() });
+  const game = watchCards(createGame({ ...STAND_IN_DISPLAY, ...testHost() }));
 
   await game.highScores.show();
 
@@ -48,7 +48,7 @@ test('every screen line keeps its place and its text', async () => {
       stageComplete: stageComplete.map(row),
       timeBonus: timeBonus(10).map(row),
       stageStart: stageStart(1).map(row),
-      highScores: screenLines(game.screenText).slice(0, 2).map(row),
+      highScores: screenLines(game).slice(0, 2).map(row),
     },
     LINES,
   );

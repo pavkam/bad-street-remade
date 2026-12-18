@@ -60,7 +60,8 @@ test('the menu starts with no idle frames and the first streets, and a demo with
   assert.equal(game.lobby.furthestStreetId, 3);
   const demo = await game.lobby.choose();
 
-  assert.equal(renderer.presented, 160);
+  assert.equal(host.clock.tick, 160);
+  assert.equal(renderer.presented, 1);
   assert.equal(demo.isDemo, true);
   assert.equal(demo.pollsLeft, 160);
 });

@@ -1,7 +1,7 @@
 import { font } from '../adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import artwork from '../../dist/page/compiled-artwork.js';
-import { game as createGame } from '../../dist/game/game.js';
+import { recordedGame } from '../adapters/visible-frames.mjs';
 import { gameKey } from './frame-keys.mjs';
 import { replayClock } from './clock.mjs';
 // Gives the session the recorded names for its cells, which the cases' summaries read.
@@ -34,7 +34,7 @@ export async function replayFrames(kase, random) {
   const releases = [];
   let staged = false;
 
-  const game = createGame({
+  const game = recordedGame({
     artwork,
     font,
     randomInteger(limit) {

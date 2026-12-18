@@ -8,16 +8,18 @@ import {
   type GameOptions,
   LEAVE_KEY,
   MUSIC_KEY,
+  type ScreenLine,
   SOUND_KEY,
+  TEXT_HEIGHT,
 } from './index.js';
 import { checkedRandom, validateGame, validateSession } from './validation.js';
 import { keyboard } from './keyboard.js';
-import { ok, randomInteger, validateInteger } from '../utils.js';
+import { ok, randomInteger, validateArray, validateInteger } from '../utils.js';
 import { surface } from '../rendering/surface.js';
 import { GameResolution } from '../geometry.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateImage } from '../rendering/validation.js';
-import { textScreen } from '../lobby/text-screen.js';
+import { SCREEN_COLORS } from '../rendering/color.js';
 import { StreetScenery } from '../streets/street-scenery.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
 import { StageDirector } from '../streets/stage-director.js';
@@ -90,7 +92,6 @@ export function game(options: GameOptions = {}): Game {
   });
   const { units } = playfield;
   const scenery = new StreetScenery(artwork?.panoramas, camera);
-  const screenText = textScreen(font);
   const demoPlayer = new DemoPlayer(draw);
   const purse: PurseBonus = new PurseBonus(() => instance.session.turn);
 
@@ -118,6 +119,7 @@ export function game(options: GameOptions = {}): Game {
   let soundTick: number | undefined;
   let nextFrameTick = 1;
   let stopRequested = false;
+  let pendingCard: readonly ScreenLine[] | undefined;
 
   function sessionOptions(streetId: number): SessionOptions {
     return {
@@ -174,6 +176,62 @@ export function game(options: GameOptions = {}): Game {
     nextFrameTick++;
   }
 
+  function drawCard(lines: readonly ScreenLine[]): Surface {
+    screen.fill(SCREEN_COLORS.ground);
+    panel.draw(screen);
+
+    for (const { x, top, text, ...style } of lines) {
+      screen.draw(x, top, font, text, {
+        ...style,
+        height: TEXT_HEIGHT,
+        background: SCREEN_COLORS.ground,
+      });
+    }
+
+    return screen;
+  }
+
+  function beginFrame(): void {
+    instance.serviceSoundTimer();
+    instance.boundary('frame.before');
+  }
+
+  /** Even a held picture consumes a tick, with the same sound and input timing as a moving one. */
+  async function finishFrame(picture?: Image): Promise<void> {
+    await waitUntilFrameIsDue();
+
+    if (stopRequested) {
+      return;
+    }
+
+    instance.session.passClockFrame();
+    instance.serviceSoundTimer();
+
+    if (picture) {
+      render(picture);
+    }
+
+    instance.boundary('frame.after');
+  }
+
+  /** Show the displaced street for the impact burst, or one tick with sound disabled. */
+  async function shake(outgoing?: Image): Promise<void> {
+    camera.shaken = true;
+
+    try {
+      render(instance.drawFrame(screen, outgoing));
+
+      if (audio.soundEnabled) {
+        audio.playNoise(impact);
+        await instance.clock.waitMilliseconds(impact.milliseconds);
+      } else {
+        await waitTick(readTick());
+      }
+    } finally {
+      camera.shaken = false;
+    }
+  }
+
   const instance = {
     streets,
     randomInteger: draw,
@@ -185,7 +243,6 @@ export function game(options: GameOptions = {}): Game {
     camera,
     response,
     scenery,
-    screenText,
     screen,
     hud: panel,
     stage,
@@ -252,6 +309,7 @@ export function game(options: GameOptions = {}): Game {
     },
 
     beginScreen(): void {
+      pendingCard = undefined;
       playfield.empty();
       camera.atRest();
       stage.encounter.resumeScrolling();
@@ -329,57 +387,54 @@ export function game(options: GameOptions = {}): Game {
       audio.silence();
     },
 
-    drawFrame(target: Surface = screen): Surface {
+    drawFrame(target: Surface = screen, outgoing?: Image): Surface {
       panel.draw(target);
-      scenery.draw(target);
-      screenText.draw(target);
+      scenery.draw(target, outgoing);
       sprites.draw(target);
 
       return target;
     },
 
-    async renderFrame(): Promise<void> {
-      if (instance.isStopped()) {
+    async stepStreet(outgoing?: Image): Promise<void> {
+      if (stopRequested) {
         return;
       }
 
-      instance.serviceSoundTimer();
-      instance.boundary('frame.before');
-
+      beginFrame();
       stage.update();
 
-      // A requested shake shows the frame shaken once, with its noise burst (or, with the sound off, one
-      // tick), then still.
       if (response.takeShake()) {
-        camera.shaken = true;
-        render(instance.drawFrame());
-
-        if (audio.soundEnabled) {
-          audio.playNoise(impact);
-          await instance.clock.waitMilliseconds(impact.milliseconds);
-        } else {
-          await waitTick(readTick());
-        }
-
-        camera.shaken = false;
+        await shake(outgoing);
 
         if (instance.isStopped()) {
           return;
         }
       }
 
-      const image = instance.drawFrame();
+      await finishFrame(instance.drawFrame(screen, outgoing));
+    },
 
-      await waitUntilFrameIsDue();
+    showCard(lines): void {
+      validateArray(lines, 'lines');
+      pendingCard = lines;
+    },
 
-      if (instance.isStopped()) {
+    async waitFrame(): Promise<void> {
+      if (stopRequested) {
         return;
       }
 
-      instance.session.passClockFrame();
-      instance.serviceSoundTimer();
-      render(image);
-      instance.boundary('frame.after');
+      beginFrame();
+
+      if (!pendingCard) {
+        return finishFrame();
+      }
+
+      const card = drawCard(pendingCard);
+
+      pendingCard = undefined;
+
+      return finishFrame(card);
     },
 
     async showImage(image: Image, seconds: number): Promise<void> {
@@ -413,7 +468,7 @@ export function game(options: GameOptions = {}): Game {
           return 'to-menu';
         }
 
-        await instance.renderFrame();
+        await instance.waitFrame();
 
         if (instance.isStopped()) {
           return 'to-menu';

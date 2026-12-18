@@ -1,6 +1,12 @@
-import { type FlowStep, type Game, LEAVE_KEY } from '../game/index.js';
+import {
+  type FlowStep,
+  type Game,
+  LEAVE_KEY,
+  type ScreenLine,
+  TEXT_HEIGHT,
+} from '../game/index.js';
 import { ok, requiredAt, validateInteger, validateObject } from '../utils.js';
-import { type HighScores, type ScreenLine, TEXT_HEIGHT } from './index.js';
+import type { HighScores } from './index.js';
 
 /** Name entry ends after this many consecutive polls without a key. */
 export const NAME_ENTRY_IDLE_POLLS = 7968;
@@ -29,7 +35,7 @@ const HEADINGS: readonly ScreenLine[] = [
   { x: NAME_COLUMN, top: FIRST_ROW - TEXT_HEIGHT, text: 'NAME   SCORE' },
 ];
 
-/** Rank scores, take initials for a new entry and show the table on the game's text screen. */
+/** Rank scores, take initials for a new entry and show the table. */
 export function highScores(game: Game): HighScores {
   validateObject(game, 'game');
 
@@ -53,8 +59,7 @@ export function highScores(game: Game): HighScores {
       );
     }
 
-    game.screenText.clear();
-    game.screenText.show(lines);
+    game.showCard(lines);
   }
 
   async function takeName(rank: number): Promise<boolean> {
@@ -74,11 +79,15 @@ export function highScores(game: Game): HighScores {
     });
 
     async function blink(): Promise<void> {
-      await game.renderFrame();
+      await game.waitFrame();
       underscore = !underscore;
-      const cursor = underscore && initials.length < NAME_LENGTH ? '_' : '';
 
-      drawTable({ rank, text: (initials + cursor).padEnd(NAME_LENGTH) });
+      // A full name has no cursor. Keep its picture while the blink phase still advances.
+      if (initials.length < NAME_LENGTH) {
+        const cursor = underscore ? '_' : '';
+
+        drawTable({ rank, text: (initials + cursor).padEnd(NAME_LENGTH) });
+      }
     }
 
     async function waitForRelease(): Promise<void> {
@@ -118,14 +127,14 @@ export function highScores(game: Game): HighScores {
 
         const erase = key === '\b' && initials.length > 0;
 
-        if (erase || /^[0-9A-Z]$/.test(key)) {
+        if (erase || (initials.length < NAME_LENGTH && /^[0-9A-Z]$/.test(key))) {
           if (erase) {
             initials = initials.slice(0, -1);
-          } else if (initials.length < NAME_LENGTH) {
+          } else {
             initials += key;
           }
 
-          // A valid key blanks the cursor even when the name is already full.
+          // A valid edit blanks the cursor.
           rows[rank] = Object.freeze({ score, name: initials.padEnd(NAME_LENGTH) });
           drawTable();
         }
@@ -136,7 +145,7 @@ export function highScores(game: Game): HighScores {
       entry = undefined;
     }
 
-    if (!game.isStopped()) {
+    if (!game.isStopped() && initials.length < NAME_LENGTH) {
       rows[rank] = Object.freeze({ score, name: (initials || '?').padEnd(NAME_LENGTH) });
       drawTable();
     }

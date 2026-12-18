@@ -1,7 +1,7 @@
 import { font } from '../adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import artwork from '../../dist/page/compiled-artwork.js';
-import { game as createGame } from '../../dist/game/game.js';
+import { recordedGame } from '../adapters/visible-frames.mjs';
 import { displayedDigitsOf, recordedSessionOf, watchSessions } from '../adapters/session-probe.mjs';
 import { replayClock } from './clock.mjs';
 import { frameRecorder } from './frame-record.mjs';
@@ -30,7 +30,7 @@ export async function playCarryover() {
   let demoFrames = 0;
   const trace = [];
 
-  const game = createGame({
+  const game = recordedGame({
     artwork,
     font,
     randomInteger: () => 0,

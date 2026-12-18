@@ -15,7 +15,7 @@ export async function runHighScoreScreen(components, services, score) {
     overlay(components, {
       clock: { waitMilliseconds: services.waitMilliseconds },
       lobby: { checkDemoExit: async () => 'continue' },
-      renderFrame: services.renderFrame,
+      waitFrame: services.waitFrame,
       readFire: services.readFire,
       waitFrames: services.waitFrames,
       boundary(name) {

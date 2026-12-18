@@ -5,7 +5,7 @@ import { StagePlay } from '../../dist/streets/stage-play.js';
 import { opposing } from '../../dist/streets/player-orders.js';
 import { buttonsOf, holdButtons, maskOf } from './buttons.mjs';
 import { packedFromPoints } from './bcd-score.mjs';
-import { menuChoices } from './recording-surface.mjs';
+import { menuChoices, watchCards } from './recording-surface.mjs';
 import { completionOfByte } from './stage-completion.mjs';
 
 // The only place that knows how a score and the stage clock are stored. Scenarios and
@@ -323,6 +323,7 @@ const choices = new WeakMap();
 
 /** Observe only the replay being measured. A demo remembers the session that preceded it. */
 export function watchSessions(game) {
+  watchCards(game);
   const { startSession, lobby, boundary } = game;
 
   game.boundary = (name) => {

@@ -1,10 +1,10 @@
 import type { Street } from './street.js';
-import { type FlowStep, type Game, LEAVE_KEY } from '../game/index.js';
+import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from '../game/index.js';
 import { UnitKind } from '../units/kinds.js';
 import { knockdown } from '../sounds/index.js';
 import { CLOCK_DIGITS, STAGE_DIGITS } from '../hud/index.js';
 import { formatCounter, ok } from '../utils.js';
-import type { ScreenLine } from '../lobby/index.js';
+import { image } from '../rendering/index.js';
 
 /** The "STAGE n" message stays up this long. */
 export const START_MESSAGE_FRAMES = 25;
@@ -30,8 +30,8 @@ export function stageStart(stage: number): ScreenLine[] {
  * The stage card: the stage number in the player's panel and, in a game that is played, the start
  * message. False in the demo, which shows no message.
  */
-export function showStageCard(state: Pick<Game, 'hud' | 'screenText' | 'session'>): boolean {
-  const { hud, screenText, session } = state;
+export function showStageCard(state: Pick<Game, 'hud' | 'showCard' | 'session'>): boolean {
+  const { hud, session } = state;
 
   if (session.isDemo) {
     return false;
@@ -39,8 +39,7 @@ export function showStageCard(state: Pick<Game, 'hud' | 'screenText' | 'session'
 
   ok(session.turn, 'A stage card needs an active player');
   hud.showPlayer(session.turn, { stage: session.active.stageNumber });
-  screenText.clear();
-  screenText.show(stageStart(session.active.stageNumber));
+  state.showCard(stageStart(session.active.stageNumber));
 
   return true;
 }
@@ -162,22 +161,25 @@ export class StagePlay {
     this.game.playfield.act();
     const firstPlayableColumn = this.game.camera.beginPrefill(entryColumn);
 
-    // What the screen said before (the stage card, the menu the demo began from) goes out as the street comes in.
-    this.game.screenText.leaveWith(this.game.camera);
+    // The street replaces the stage card, or the menu when the demo starts.
+    const { width, height, pixels } = this.game.screen;
+    const outgoing = image({ width, height, pixels: pixels.slice() });
 
     do {
       this.game.stage.holdAtStreetEnd();
 
-      if (
-        (await this.game.waitFrames(1)) === 'to-menu' ||
-        (await this.game.lobby.checkDemoExit()) === 'to-menu'
-      ) {
+      if (this.game.pollKey() === LEAVE_KEY) {
+        return 'to-menu';
+      }
+
+      await this.game.stepStreet(outgoing);
+
+      if (this.game.isStopped() || (await this.game.lobby.checkDemoExit()) === 'to-menu') {
         return 'to-menu';
       }
     } while (this.game.camera.worldColumn < firstPlayableColumn);
 
     this.game.camera.stepUnits = 0;
-    this.game.screenText.clear();
 
     return 'continue';
   }
@@ -199,7 +201,7 @@ export class StagePlay {
       this.updateStatusPanels();
 
       // One picture: preparing it clears the flag the actions set, so it is never shown twice.
-      await this.game.renderFrame();
+      await this.game.stepStreet();
 
       if (this.game.isStopped()) {
         return 'to-menu';
@@ -352,11 +354,11 @@ export class StagePlay {
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
     const { session, hud } = this.game;
 
-    this.game.screenText.show(stageComplete);
-
-    if (session.secondsRemaining !== 0) {
-      this.game.screenText.show(timeBonus(session.secondsRemaining));
-    }
+    this.game.showCard(
+      session.secondsRemaining === 0
+        ? stageComplete
+        : [...stageComplete, ...timeBonus(session.secondsRemaining)],
+    );
 
     // The bar is drawn when the lives change. In play it already shows them; a test that sets the
     // lives by hand shows the old bar through the count.
@@ -371,7 +373,6 @@ export class StagePlay {
     }
 
     this.game.beginScreen();
-    this.game.screenText.clear();
 
     return 'continue';
   }

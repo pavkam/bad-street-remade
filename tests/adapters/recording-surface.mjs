@@ -34,9 +34,22 @@ export function drawnBy(component) {
   return surface.drawn;
 }
 
-/** Read the text as the menu and stage cards draw it, without their font and background. */
-export function screenLines(screen) {
-  return drawnBy(screen).map(({ x, top, text, align }) => ({
+// Record the actual card requests in tests that inspect text without a font or a running clock.
+const cards = new WeakMap();
+
+export function watchCards(game) {
+  const { showCard } = game;
+
+  game.showCard = (lines) => {
+    cards.set(game, lines);
+    showCard(lines);
+  };
+
+  return game;
+}
+
+export function screenLines(game) {
+  return (cards.get(game) ?? []).map(({ x, top, text, align }) => ({
     x,
     top,
     text,
@@ -46,7 +59,7 @@ export function screenLines(screen) {
 
 /** Read the selected street and player count from the title menu. */
 export function menuChoices(game) {
-  const labels = screenLines(game.screenText).map((line) => line.text);
+  const labels = screenLines(game).map((line) => line.text);
 
   return {
     street: Number(labels.find((label) => label.startsWith('STAGE ')).slice(6)),

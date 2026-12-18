@@ -2,7 +2,7 @@
 import type { AudioSink } from '../audio/index.js';
 import type { synthesizer } from '../audio/synthesizer.js';
 import type { Font, Image, Renderer, Surface } from '../rendering/index.js';
-import type { HighScores, Lobby, TextScreen } from '../lobby/index.js';
+import type { HighScores, Lobby } from '../lobby/index.js';
 import type { Street } from '../streets/street.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
@@ -25,6 +25,18 @@ export const LEAVE_KEY = '1';
 export const SOUND_KEY = 'F1';
 /** Toggle music. */
 export const MUSIC_KEY = 'F2';
+
+/** A line positioned in percentages of the screen. */
+export interface ScreenLine {
+  readonly x: number;
+  readonly top: number;
+  readonly text: string;
+  readonly align?: 'centre' | 'right';
+  readonly color?: number;
+}
+
+/** Height of a text row as a percentage of the screen. */
+export const TEXT_HEIGHT = 4;
 
 /** Physical keys feed held buttons and an independent queue of typed presses. */
 export interface Keyboard {
@@ -119,7 +131,6 @@ export interface Game {
   readonly camera: Camera;
   readonly response: StreetShake;
   readonly scenery: StreetScenery;
-  readonly screenText: TextScreen;
   readonly screen: Surface;
   readonly hud: Hud;
   readonly stage: StageDirector;
@@ -154,13 +165,17 @@ export interface Game {
   isStopped(): boolean;
   /** Silence audio and leave the loop when the current wait ends. */
   stop(): void;
-  /** Draw the current game without advancing the simulation or presenting it. */
-  drawFrame(target?: Surface): Surface;
-  /** Update the street and render the next frame, including a requested shake. */
-  renderFrame(): Promise<void>;
+  /** Compose the street without advancing the simulation or presenting it. */
+  drawFrame(target?: Surface, outgoing?: Image): Surface;
+  /** Advance the moving street by one frame, optionally scrolling the previous picture away. */
+  stepStreet(outgoing?: Image): Promise<void>;
+  /** Replace the menu, score table or stage message on the next tick. */
+  showCard(lines: readonly ScreenLine[]): void;
+  /** Wait one frame without advancing the street. Only changed cards need drawing. */
+  waitFrame(): Promise<void>;
   /** Present once, then hold for up to this many seconds or until a key. No stage updates. */
   showImage(image: Image, seconds: number): Promise<void>;
-  /** Present up to this many frames, returning early on a leave key or stop. */
+  /** Wait up to this many frames, returning early on a leave key or stop. */
   waitFrames(frames: number): Promise<FlowStep>;
   /** Run the opening, menu and stages until stopped. */
   run(): Promise<void>;

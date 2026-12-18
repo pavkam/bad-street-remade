@@ -1,7 +1,7 @@
 // Serves present-frames.json: the pictures presented per scenario, drawn from stand-in artwork.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { game as createGame } from '../../../dist/game/game.js';
+import { recordedGame } from '../../adapters/visible-frames.mjs';
 import { STAND_IN_DISPLAY, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
 
 const PRESENT_BUDGET = 9000;
@@ -34,7 +34,7 @@ export async function capture(script) {
       throw stop;
     },
   };
-  const game = createGame({
+  const game = recordedGame({
     ...STAND_IN_DISPLAY,
     randomInteger: seededDraws(),
     clock: {

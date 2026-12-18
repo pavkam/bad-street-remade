@@ -1,5 +1,5 @@
 import { expect, test } from 'playwright/test';
-import { PlayedPage } from './page.mjs';
+import { PlayedPage, shownFrames } from './page.mjs';
 import { frameOf, playInNode } from './node-game.mjs';
 
 const SECOND = 1000;
@@ -16,6 +16,25 @@ async function openMenu(page) {
 
   return played;
 }
+
+test('the menu and stage card stay on Canvas without repeated writes', async ({ page }) => {
+  const played = await openMenu(page);
+  const menu = await shownFrames(page);
+
+  await page.clock.runFor(1000);
+  expect(await shownFrames(page)).toBe(menu);
+
+  await played.press('Digit2');
+  await page.clock.runFor(400);
+  expect(await shownFrames(page)).toBe(menu + 1);
+
+  await played.press('Digit3');
+  await page.clock.runFor(1000);
+  expect(await shownFrames(page)).toBe(menu + 2);
+
+  await page.clock.runFor(1000);
+  expect(await shownFrames(page)).toBeGreaterThan(menu + 2);
+});
 
 test('the first street: menu, walk, attack, score, quit and restart', async ({ page }) => {
   const played = await openMenu(page);

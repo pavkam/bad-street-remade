@@ -41,7 +41,7 @@ function enterName(score, readNameKey) {
   return runHighScoreScreen(
     createGame(),
     {
-      async renderFrame() {},
+      async waitFrame() {},
       async waitFrames() {
         return 'continue';
       },

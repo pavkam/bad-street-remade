@@ -48,7 +48,7 @@ export class StreetScenery {
     this.entry = undefined;
   }
 
-  draw(screen: Surface): void {
+  draw(screen: Surface, outgoing?: Image): void {
     const { entry } = this;
     const { view } = this.camera;
     const surface = screen.view(view, this.frame);
@@ -77,10 +77,17 @@ export class StreetScenery {
 
     draw(0, 0);
 
-    // What lies before the first column is not the street's yet.
-    surface.fill(SCREEN_COLORS.ground, {
-      ...view,
-      width: Math.max(0, firstColumn * STREET_COLUMN_UNITS - view.left),
-    });
+    // The previous picture slides out below the fixed HUD as the first column moves left.
+    const remaining = firstColumn * STREET_COLUMN_UNITS - view.left;
+
+    if (remaining > 0) {
+      if (outgoing) {
+        const left = (remaining / view.width - 1) * 100;
+
+        screen.view(this.frame, this.frame).draw(left, 0, outgoing, { width: 100, height: 100 });
+      } else {
+        surface.fill(SCREEN_COLORS.ground, { ...view, width: remaining });
+      }
+    }
   }
 }

@@ -1,5 +1,5 @@
 // Record the visible panel and its pixels for the original hud-panel fixtures.
-import { drawnBy, screenLines } from '../../adapters/recording-surface.mjs';
+import { drawnBy, screenLines, watchCards } from '../../adapters/recording-surface.mjs';
 import { showStageCard } from '../../../dist/streets/stage-play.js';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
@@ -74,7 +74,7 @@ function showOpponent(game) {
 }
 
 /** The text as drawn on the screen. */
-const textOf = (game) => screenLines(game.screenText);
+const textOf = (game) => screenLines(game);
 
 const playersOf = (session) => (session.isDemo ? 0 : session.isTwoPlayerGame ? 2 : 1);
 
@@ -244,7 +244,7 @@ export function captureStageLabels() {
   for (const turn of ['first', 'second']) {
     for (const mode of ['attract', 'players']) {
       for (let number = 0; number < 100; number++) {
-        const game = createGame();
+        const game = watchCards(createGame());
 
         useMode(game, mode === 'attract' ? 0 : 2);
         const { session } = game;
@@ -336,7 +336,7 @@ export async function captureHighScoreScreen() {
   for (const attract of [false, true]) {
     for (const score of [0, 1, 9_820, 9_821, 123_456, 999_999]) {
       for (const waitsReturn of [false, true]) {
-        const game = createGame();
+        const game = watchCards(createGame());
 
         useMode(game, attract ? 0 : 1);
         const { session, highScores } = game;
@@ -349,7 +349,7 @@ export async function captureHighScoreScreen() {
         const { outcome, table } = await runHighScoreScreen(
           game,
           {
-            renderFrame: async () => {},
+            waitFrame: async () => {},
             waitFrames: async () => (++waits === 5 && waitsReturn ? 'to-menu' : 'continue'),
             pollKey: () => undefined,
             readNameKey: () => '\r',

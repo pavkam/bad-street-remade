@@ -38,7 +38,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   const observed = {};
 
   async function sample(name) {
-    await game.renderFrame();
+    await game.stepStreet();
     observed[name] = [clock.readTick(), frame];
   }
 

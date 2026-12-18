@@ -1,7 +1,7 @@
-import type { Game } from '../game/index.js';
+import type { Game, ScreenLine } from '../game/index.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import { validateInteger, validateObject } from '../utils.js';
-import type { Lobby, ScreenLine } from './index.js';
+import type { Lobby } from './index.js';
 
 /** The menu starts the demo after this many frames without a choice. */
 export const IDLE_FRAMES_BEFORE_DEMO = 160;
@@ -97,8 +97,7 @@ export function lobby(game: Game): Lobby {
       }
 
       while (!game.isStopped()) {
-        game.screenText.clear();
-        game.screenText.show(menu({ street, players }));
+        game.showCard(menu({ street, players }));
 
         while (game.pollKey() !== undefined) {
           // A key held over from the previous screen cannot select a new option.
@@ -129,7 +128,7 @@ export function lobby(game: Game): Lobby {
             break;
           }
 
-          await game.renderFrame();
+          await game.waitFrame();
           idleFrames++;
         }
       }

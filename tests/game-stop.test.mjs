@@ -91,7 +91,7 @@ test('stopping during a shake restores the camera without presenting the still f
   };
 
   game.response.requestShake();
-  await game.renderFrame();
+  await game.stepStreet();
   assert.equal(game.isStopped(), true);
   assert.equal(game.camera.shaken, false);
   assert.equal(renderer.presented, 1);

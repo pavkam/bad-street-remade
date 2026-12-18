@@ -31,7 +31,7 @@ function pacedGame(startTick = 0) {
       const first = shown.length;
 
       for (let frame = 0; frame < count; frame++) {
-        await game.renderFrame();
+        await game.stepStreet();
       }
 
       return shown.slice(first);
@@ -87,6 +87,29 @@ test('the game holds a still picture without composing frames or advancing the s
   assert.equal(passClock.mock.callCount(), 0);
 });
 
+test('a held card advances time and sound without moving the street or redrawing the HUD', async (t) => {
+  const { game, clock, shown } = pacedGame();
+  const hud = t.mock.method(game.hud, 'draw');
+  const update = t.mock.method(game.stage, 'update');
+  const passClock = t.mock.method(game.session, 'passClockFrame');
+  const sound = t.mock.method(game.audio, 'tick');
+
+  game.startSoundTimer();
+  game.showCard([{ x: 25, top: 20, text: 'STAGE 1' }]);
+  assert.equal(await game.waitFrames(25), 'continue');
+  assert.deepEqual(shown, [1]);
+  assert.equal(clock.tick, 25);
+  assert.equal(hud.mock.callCount(), 1);
+  assert.equal(update.mock.callCount(), 0);
+  assert.equal(passClock.mock.callCount(), 25);
+  assert.equal(sound.mock.callCount(), 25);
+
+  game.keyboard.press('Digit1', '1');
+  assert.equal(await game.waitFrames(10), 'to-menu');
+  assert.equal(clock.tick, 25);
+  assert.deepEqual(shown, [1]);
+});
+
 test('a clock crossing the frame deadline between the check and the wait costs no extra tick', async () => {
   const { game, clock, shown } = pacedGame();
   const readTick = clock.readTick;
@@ -109,7 +132,7 @@ test('a clock crossing the frame deadline between the check and the wait costs n
     return clock.tick;
   };
 
-  await game.renderFrame();
+  await game.stepStreet();
   assert.deepEqual(shown, [1]);
 });
 
@@ -118,7 +141,7 @@ test('a stopped game cannot render another picture or restart its loop', async (
 
   game.stop();
   await game.showImage(game.assets.title, 1);
-  await game.renderFrame();
+  await game.stepStreet();
   await game.run();
   assert.deepEqual(shown, []);
   assert.equal(clock.tick, 0);

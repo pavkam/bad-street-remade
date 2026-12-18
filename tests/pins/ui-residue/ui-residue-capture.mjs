@@ -80,7 +80,7 @@ async function highScores() {
       const queue = [...keys];
       let polls = 0;
       const services = {
-        async renderFrame() {},
+        async waitFrame() {},
         async waitFrames() {
           return 'continue';
         },
