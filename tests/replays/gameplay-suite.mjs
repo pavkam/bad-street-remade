@@ -13,7 +13,7 @@ import { soundWatcher } from './sound-frames.mjs';
 const { tapes } = JSON.parse(readFileSync(new URL('./baseline.json', import.meta.url)));
 const random = JSON.parse(readFileSync(new URL('./random.json', import.meta.url)));
 
-function checkEnding(scenario, frame, { session, slots, stage, camera }, where) {
+function checkEnding(scenario, frame, { session, units, stage, camera }, where) {
   const player = session.active;
   const { arrival, successor, display } = scenario.ending;
   // The successor opens one gameplay frame after the last countdown tick.
@@ -30,9 +30,10 @@ function checkEnding(scenario, frame, { session, slots, stage, camera }, where) 
     assert.equal(byteOfCompletion(player), 250, where);
     assert.equal(camera.worldColumn, scenario.finishSpawnSchedule.worldColumn, where);
     assert.deepEqual(
-      slots.items
-        .filter((e) => e.role !== undefined && e.role !== UnitKind.Player)
-        .map(({ role, health }) => [role, health]),
+      units
+        .present()
+        .filter(({ state }) => state.role !== UnitKind.Player)
+        .map(({ state }) => [state.role, state.health]),
       scenario.finishSpawnSchedule.actors,
       where,
     );
@@ -43,7 +44,7 @@ function checkEnding(scenario, frame, { session, slots, stage, camera }, where) 
     assert.equal(stage.encounter.finished, true, where);
     assert.equal(stage.encounter.scrollGate, 'background-held', where);
     assert.deepEqual(
-      slots.items.filter((e) => e.role !== undefined).map((e) => e.role),
+      units.present().map(({ state }) => state.role),
       [UnitKind.Player],
       where,
     );
@@ -56,7 +57,7 @@ function checkEnding(scenario, frame, { session, slots, stage, camera }, where) 
 }
 
 function checkFrame(scenario, frame, components, where) {
-  const { session, slots, camera } = components;
+  const { session, units, camera } = components;
 
   if (scenario.ending) {
     checkEnding(scenario, frame, components, where);
@@ -75,7 +76,7 @@ function checkFrame(scenario, frame, components, where) {
     return;
   }
 
-  const actors = slots.items.filter((actor) => actor.role !== undefined);
+  const actors = units.present().map(({ state }) => state);
   const drops = actors
     .filter((actor) => actor.role === FLYING_HEART || actor.role === BOMB)
     .map((actor) => actor.role);
@@ -90,7 +91,7 @@ function checkFrame(scenario, frame, components, where) {
       checkpoint: player.checkpoint,
       lives: player.lives,
       worldColumn: camera.worldColumn,
-      health: slots.player.health,
+      health: units.player.health,
       score: player.score,
       actors: actors.map(({ role, health }) => [role, health]),
       drops,

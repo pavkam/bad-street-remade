@@ -1,18 +1,16 @@
 import type { Cast } from '../../units/cast.js';
 import type { Street } from '../street.js';
 import type { StreetShake } from '../shake.js';
-import { PLAYER_SLOT, Slots } from './slots.js';
-import { UnitRoster } from './roster.js';
+import { StreetUnits } from './street-units.js';
 import type { SpawnResult, UnitServices } from '../../units/index.js';
 import { UnitSpawner } from './spawner.js';
 import { Geometry } from '../../units/geometry.js';
-import { SlotMotion } from './motion.js';
+import { UnitMotion } from './motion.js';
 import type { UnitSpawn } from '../entry.js';
 import type { SpawnBehavior } from '../../units/action.js';
 import { advanceAnimation } from '../../units/action-cycle.js';
 import { GameParameters } from '../../parameters.js';
 import { PlayerUnit } from '../../units/player/player.js';
-import { UnitKind } from '../../units/kinds.js';
 
 /** What the playfield is made from. */
 export interface PlayfieldOptions {
@@ -31,20 +29,19 @@ export interface PlayfieldOptions {
  * runs them once a frame, the newest first and the player last: `act`, `chooseActions`, `move`.
  */
 export class Playfield {
-  readonly slots: Slots;
-  readonly units: UnitRoster;
+  /** Everyone in the street, in the order they came in. */
+  readonly units: StreetUnits;
   readonly spawner: UnitSpawner;
   readonly geometry = new Geometry();
-  readonly motion: SlotMotion;
+  readonly motion: UnitMotion;
   private readonly services: UnitServices;
 
   constructor(private readonly options: PlayfieldOptions) {
     const { kinds, shake, redrawLives } = options;
 
-    this.slots = new Slots();
-    this.units = new UnitRoster({ slots: this.slots, unitClasses: kinds.unitClasses });
-    this.spawner = new UnitSpawner(this.slots, this.units, kinds);
-    this.motion = new SlotMotion(this.slots, this.geometry, shake);
+    this.units = new StreetUnits(kinds.unitClasses);
+    this.spawner = new UnitSpawner(this.units, kinds);
+    this.motion = new UnitMotion(this.units, this.geometry, shake);
     this.services = this.createServices({ redrawLives });
   }
 
@@ -54,14 +51,11 @@ export class Playfield {
   }
 
   /**
-   * A unit of the street's script comes in: the player takes his own place, another the lowest free
-   * one. 'retry' when every place the street lets its script fill is taken, or when the unit's size
-   * waits for room.
+   * A unit of the street's script comes in. 'retry' while the street is full or its room is all in
+   * use, or when the unit's size waits for room.
    */
   enter(spawn: UnitSpawn, behavior?: SpawnBehavior): SpawnResult {
-    const free = this.slots.lowestFreeWithRoom(spawn.role === UnitKind.Player);
-
-    return free === undefined ? 'retry' : this.spawner.spawn(free, spawn, behavior);
+    return this.spawner.enter(spawn, behavior);
   }
 
   /**
@@ -70,18 +64,18 @@ export class Playfield {
    */
   act(): void {
     this.advanceAnimations();
-    this.slots.showSelectedPoses();
-    this.slots.unitsMovedSincePicture = true;
+    this.units.showSelectedPoses();
+    this.units.unitsMovedSincePicture = true;
   }
 
   /** Every unit plays one update of its action; the player's jump loses momentum. */
   advanceAnimations(services: UnitServices = this.services): void {
-    for (const slot of this.slots.inUse()) {
-      advanceAnimation(this.units.of(slot), services);
+    for (const unit of this.units.inPlay()) {
+      advanceAnimation(unit, services);
     }
 
     const { momentumDecay } = GameParameters.jump;
-    const player = this.units.get(PLAYER_SLOT);
+    const player = this.units.unitOf(this.units.player);
 
     if (player instanceof PlayerUnit && player.state.role !== undefined) {
       player.loseJumpMomentum(
@@ -107,20 +101,18 @@ export class Playfield {
 
   /** Nobody is shown any more; what the units were doing is kept until the next stage clears it. */
   empty(): void {
-    for (const slot of this.slots.allSlots()) {
-      this.slots.free(slot);
-    }
+    this.units.empty();
   }
 
-  /** A stage begins: every unit goes, and every place is as new. */
+  /** A stage begins: every unit goes. */
   clear(): void {
-    this.spawner.clearSlots();
+    this.units.clear();
   }
 
   /** A stage is over: nothing glides on. */
   stopGliding(): void {
-    for (const slot of this.slots.inUse()) {
-      slot.motion.framesLeft = 0;
+    for (const { state } of this.units.inPlay()) {
+      state.motion.framesLeft = 0;
     }
   }
 }

@@ -82,7 +82,7 @@ class SpeechBubble extends Unit {
   }
 
   private placeBesidePlayer(): void {
-    this.state.x = this.game.slots.player.x + OFFSET_UNITS;
+    this.state.x = this.game.units.player.x + OFFSET_UNITS;
   }
 }
 

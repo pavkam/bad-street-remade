@@ -4,7 +4,7 @@ import { FLOOR_ROW } from '../streets/landmarks.js';
 import { RULE_GRID_UNITS, worldCoordinate, wrapPage } from './world.js';
 
 import type { Pose, PoseGeometry } from './shared/pose-sheet.js';
-import { heldStanding, type Slot } from './state.js';
+import { heldStanding, type UnitState } from './state.js';
 
 /**
  * What a unit with no pose is measured by (it has none while its artwork changes). These are
@@ -40,29 +40,29 @@ export class Geometry {
    * Where the unit's origin lies for the rules (`Seen.projectedX`): its x cut down to the rule grid, plus
    * the mirror offset while it is seen facing left.
    */
-  project(slot: Slot): number {
-    const x = RULE_GRID_UNITS * Math.floor(slot.x / RULE_GRID_UNITS);
+  project(state: UnitState): number {
+    const x = RULE_GRID_UNITS * Math.floor(state.x / RULE_GRID_UNITS);
     const offset =
-      slot.seen.facing === Facing.Left
-        ? this.mirrorOffset(heldStanding(slot), slot.seen.pose)
+      state.seen.facing === Facing.Left
+        ? this.mirrorOffset(heldStanding(state), state.seen.pose)
         : 0;
 
     // Every picture is placed on the ring: one that starts left of the world's start appears at its far end.
     return worldCoordinate(x + offset);
   }
 
-  measureNearAnchor(slot: Slot, pose: Pose | undefined): number {
-    if (slot.seen.facing === Facing.Right) {
+  measureNearAnchor(state: UnitState, pose: Pose | undefined): number {
+    if (state.seen.facing === Facing.Right) {
       return 0;
     }
 
-    return this.mirrorShift(heldStanding(slot), pose);
+    return this.mirrorShift(heldStanding(state), pose);
   }
 
-  measureFarAnchor(slot: Slot, pose: Pose | undefined): number {
+  measureFarAnchor(state: UnitState, pose: Pose | undefined): number {
     const width =
-      slot.seen.facing === Facing.Left
-        ? SIZE_MEASURES[heldStanding(slot).size].width
+      state.seen.facing === Facing.Left
+        ? SIZE_MEASURES[heldStanding(state).size].width
         : geometryOf(pose).anchor;
 
     // A byte: a unit with no pose has anchor 384, which reads as 128.
@@ -73,14 +73,14 @@ export class Geometry {
    * Whether the player stands on the floor row. Every unit that stands on the street row (which
    * hangs 0 above it) still has its picture marked as changed.
    */
-  updateFloorStanding(slot: Slot): void {
-    const { size } = heldStanding(slot);
+  updateFloorStanding(state: UnitState): void {
+    const { size } = heldStanding(state);
 
     if (SIZE_MEASURES[size].hangsAbove !== undefined) {
-      slot.poseChanged = true;
+      state.poseChanged = true;
     }
 
     // Only the player's variant stands on the floor row.
-    slot.onFloorRow = size === UnitSize.Player && slot.y === FLOOR_ROW;
+    state.onFloorRow = size === UnitSize.Player && state.y === FLOOR_ROW;
   }
 }

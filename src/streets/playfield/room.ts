@@ -7,7 +7,7 @@ import {
   standingOf,
   type UnitSize,
 } from '../../units/unit-size.js';
-import type { Slot } from '../../units/state.js';
+import type { UnitState } from '../../units/state.js';
 
 /** Who stands where: all the room needs of a unit. */
 interface Holder {
@@ -61,7 +61,7 @@ function inTheWay(first: Covered, second: Covered): boolean {
  * Answers whether the street has room for a size and where. It reads who holds what from the holders'
  * standings.
  */
-export class StreetRoom<Held extends Holder = Slot> {
+export class StreetRoom<Held extends Holder = UnitState> {
   constructor(private readonly holders: () => readonly Held[]) {}
 
   /**

@@ -73,6 +73,11 @@ const parameters = {
     momentumDecay: { normal: 2, fast: 3 },
   },
 
+  street: {
+    /** How many units besides the player are in the street at once: one more does not come in. */
+    mostOthers: 4,
+  },
+
   clock: {
     /** The speed of the game. A second on the stage clock is a frame shorter (`FRAMES_PER_CLOCK_SECOND` in session/base-session.ts). */
     framesPerSecond: 18,

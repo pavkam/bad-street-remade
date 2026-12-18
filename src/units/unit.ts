@@ -5,7 +5,7 @@ import { reaches } from './reach.js';
 import { requiredNamed } from '../utils.js';
 import { isSize, type RoomRequest, UnitSize } from './unit-size.js';
 import { toFractions, wrapPage, wrapStep } from './world.js';
-import { Interruption, partnerOf, type Slot } from './state.js';
+import { Interruption, partnerOf, type UnitState } from './state.js';
 import { Facing, MotionFrames, UnitDirection } from './facing.js';
 import type { UnitKind } from './kinds.js';
 import {
@@ -33,13 +33,13 @@ import * as screenEdge from './screen-edge.js';
 import { type Turn, turn } from './turning.js';
 
 /** What is made for a unit of one kind. */
-export type UnitClass = new (game: UnitContext, state: Slot) => Unit;
+export type UnitClass = new (game: UnitContext, state: UnitState) => Unit;
 
 /** The units a game is built from: the class that plays each unit kind, keyed by kind. */
 export type UnitClasses = Readonly<Record<UnitKind, UnitClass>>;
 
 /**
- * One unit drives one slot (its slot in the pool) with a running script. A family extends it
+ * One unit drives one state (its state in the pool) with a running script. A family extends it
  * (through `Fighter`, `Enemy` or `Projectile`, or directly) and writes the hooks; its moves call the
  * verbs. The engine side, `UnitEngine` in `unit-engine.ts`, is how the roster runs the script; families
  * do not call it.
@@ -118,7 +118,7 @@ export abstract class Unit extends UnitEngine {
    * can briefly hold another unit after a death. A different cast can choose other opponents.
    */
   canStrike(target: Unit): boolean {
-    const { player } = this.game.slots;
+    const { player } = this.game.units;
 
     return (this.state === player) !== (target.state === player);
   }
@@ -129,7 +129,7 @@ export abstract class Unit extends UnitEngine {
       return false;
     }
 
-    return this.state === this.game.slots.player || this.answerToImpact(hit.impact) !== undefined;
+    return this.state === this.game.units.player || this.answerToImpact(hit.impact) !== undefined;
   }
 
   /** A blow has reached this unit, which it has yet to react to. */
@@ -150,7 +150,7 @@ export abstract class Unit extends UnitEngine {
     const { role } = this.state;
 
     if (role === undefined) {
-      throw new Error('A freed slot presents no frame');
+      throw new Error('A freed state presents no frame');
     }
 
     const pose = poseOf(frame.pose, requiredNamed(this.game.roles, role).sheet, this.game.sheets);
@@ -170,7 +170,7 @@ export abstract class Unit extends UnitEngine {
         throw new Error('Unit has no size');
       }
 
-      this.state.y = this.game.slots.groundRowOf(standing);
+      this.state.y = this.game.units.groundRowOf(standing);
     } else {
       this.state.y = wrapPage(this.state.y + frame.verticalStep);
     }
@@ -222,14 +222,14 @@ export abstract class Unit extends UnitEngine {
 
   /** Strike the first eligible target in reach. Let it react before changing partners. */
   strike(hit: Hit): boolean {
-    for (const target of this.game.units.inUse()) {
+    for (const target of this.game.units.inPlay()) {
       if (target === this || !this.canStrike(target) || !target.acceptsHit(hit)) {
         continue;
       }
 
       if (this.reaches(target, hit)) {
         target.receiveHit(this, hit);
-        this.becomePartnerOf(target.state);
+        this.becomePartnerOf(target);
         this.state.holdState = HoldState.Selected;
         this.state.target = target.state;
 
@@ -254,21 +254,19 @@ export abstract class Unit extends UnitEngine {
   }
 
   /** This unit is now partnered with `other`: its attacker, spawner or last broadcaster, or the player. */
-  takePartner(other: Slot): void {
+  takePartner(other: UnitState): void {
     this.partnership.take(other);
   }
 
   /** The unit this one threw or struck is now its partner, and knows the action that did it. */
-  becomePartnerOf(other: Slot): void {
-    const unit = this.game.units.of(other);
-
-    unit.takePartner(this.state);
-    unit.control.partnerIdentity = this.control.lastSelection?.identity ?? null;
+  becomePartnerOf(other: Unit): void {
+    other.takePartner(this.state);
+    other.control.partnerIdentity = this.control.lastSelection?.identity ?? null;
   }
 
   /** Tells every other unit in the street something. */
   broadcast(signal: UnitSignal): void {
-    for (const listener of this.game.units.inUse()) {
+    for (const listener of this.game.units.inPlay()) {
       if (listener !== this && listener.hearsSignals) {
         listener.receiveSignal(this, signal);
       }
@@ -406,7 +404,7 @@ export abstract class Unit extends UnitEngine {
    * (`OFFSCREEN_SPLIT_X`). Both stay as they are; `tests/side-rules.test.mjs` pins the case.
    */
   setPlayerAttackerHeading(): void {
-    const { player } = this.game.slots;
+    const { player } = this.game.units;
 
     player.blow.direction =
       this.state.seen.projectedX < player.seen.projectedX
@@ -431,7 +429,7 @@ export abstract class Unit extends UnitEngine {
 
   remove(): UnitBeat {
     this.services.leaveRoom(this.state);
-    this.game.slots.free(this.state);
+    this.game.units.leave(this.state);
     this.removed = true;
 
     return UnitBeat.Continue;

@@ -1,4 +1,4 @@
-import { TIMEOUT_STEP_FRAMES } from './playfield/slots.js';
+import { TIMEOUT_STEP_FRAMES } from './playfield/street-units.js';
 import type { UnitKind } from '../units/kinds.js';
 import { Facing } from '../units/facing.js';
 import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from './landmarks.js';

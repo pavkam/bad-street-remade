@@ -12,8 +12,8 @@ import {
 } from '../../units/world.js';
 
 import type { Geometry } from '../../units/geometry.js';
-import { heldStanding, type Slot } from '../../units/state.js';
-import type { Slots } from './slots.js';
+import { heldStanding, type UnitState } from '../../units/state.js';
+import type { StreetUnits } from './street-units.js';
 import {
   OFFSCREEN_SPLIT_X,
   OPPONENT_RIGHT_EDGE,
@@ -31,65 +31,65 @@ const HALF_WORLD_WIDTH = WORLD_WIDTH / 2;
 const PLAYER_MOVING_GROUND_OFFSET = 9;
 
 /** Moves every unit each update and keeps it inside the street. */
-export class SlotMotion {
+export class UnitMotion {
   constructor(
-    private readonly slots: Slots,
+    private readonly units: StreetUnits,
     private readonly geometry: Geometry,
     private readonly response: Pick<StreetShake, 'requestShakeAtStreetEdge'>,
   ) {}
 
   /** One frame's update of every unit: what is seen of it, its step across the street, its projected place. */
   update(): void {
-    if (this.slots.unitsMovedSincePicture) {
+    if (this.units.unitsMovedSincePicture) {
       this.snapshotGeometryAndFacing();
     }
 
     this.advanceHorizontalMotionAndFacing();
-    this.slots.unitsMovedSincePicture = false;
+    this.units.unitsMovedSincePicture = false;
     this.projectPositions();
   }
 
   scrollUnitsLeft(distance: number): void {
-    for (const slot of this.slots.inUse()) {
+    for (const { state } of this.units.inPlay()) {
       // The striker's anchor is a byte (see `Blow.strikerAnchorX`). The unit itself traverses the
       // whole ring: one at the world's left end is carried to the right end by the scroll.
-      slot.blow.strikerAnchorX = wrapPage(slot.blow.strikerAnchorX - distance);
-      slot.x = worldCoordinate(slot.x - distance);
+      state.blow.strikerAnchorX = wrapPage(state.blow.strikerAnchorX - distance);
+      state.x = worldCoordinate(state.x - distance);
     }
   }
 
-  stopHorizontalMotion(slot: Slot): void {
-    slot.motion.framesLeft = 0;
-    slot.motion.fraction = 0;
-    slot.motion.speed = 0;
+  stopHorizontalMotion(state: UnitState): void {
+    state.motion.framesLeft = 0;
+    state.motion.fraction = 0;
+    state.motion.speed = 0;
   }
 
-  setFacing(slot: Slot, mirrored: boolean): void {
-    slot.facing = mirrored ? Facing.Left : Facing.Right;
-    slot.direction = headingOf(slot.facing);
-    slot.motion.speed = Math.abs(slot.motion.speed) * slot.direction;
+  setFacing(state: UnitState, mirrored: boolean): void {
+    state.facing = mirrored ? Facing.Left : Facing.Right;
+    state.direction = headingOf(state.facing);
+    state.motion.speed = Math.abs(state.motion.speed) * state.direction;
   }
 
   /** The fixed-point movement and edge decisions retain their original order. */
   advanceHorizontalMotionAndFacing(): void {
-    for (const slot of this.slots.inUse()) {
-      const previousHalf = Math.floor(slot.x / HALF_WORLD_WIDTH);
-      const isPlayer = slot === this.slots.player;
+    for (const { state } of this.units.inPlay()) {
+      const previousHalf = Math.floor(state.x / HALF_WORLD_WIDTH);
+      const isPlayer = state === this.units.player;
 
-      if (!this.advanceHorizontalPosition(slot, isPlayer)) {
+      if (!this.advanceHorizontalPosition(state, isPlayer)) {
         continue;
       }
 
       // Entering the visible half defers boundary responses until the next update.
-      if (Math.floor(slot.x / HALF_WORLD_WIDTH) !== previousHalf && slot.x < HALF_WORLD_WIDTH) {
+      if (Math.floor(state.x / HALF_WORLD_WIDTH) !== previousHalf && state.x < HALF_WORLD_WIDTH) {
         continue;
       }
 
       if (isPlayer) {
-        this.keepPlayerInsideStreet(slot);
+        this.keepPlayerInsideStreet(state);
       } else {
-        this.turnOpponentAtStreetEdge(slot);
-        this.trackOpponentOffscreen(slot);
+        this.turnOpponentAtStreetEdge(state);
+        this.trackOpponentOffscreen(state);
       }
     }
   }
@@ -98,35 +98,35 @@ export class SlotMotion {
    * Moves the unit by its pending step or by its fixed-point speed. Returns false when the
    * player is mid-way through a locked motion phase, which also skips its boundary checks.
    */
-  private advanceHorizontalPosition(slot: Slot, isPlayer: boolean): boolean {
-    const delta = slot.horizontalDelta;
-    const framesLeft = slot.motion.framesLeft;
+  private advanceHorizontalPosition(state: UnitState, isPlayer: boolean): boolean {
+    const delta = state.horizontalDelta;
+    const framesLeft = state.motion.framesLeft;
 
     // A pending step (a nudge from an action or an anchor correction) takes the place of the update's
     // own motion: while units have moved since the last picture and a step is pending, the unit
     // takes the step and its fixed-point motion does not run that update, nor does its motion count
     // down. The step is taken once and cleared.
-    if (this.slots.unitsMovedSincePicture && delta !== 0) {
-      slot.horizontalDelta = 0;
+    if (this.units.unitsMovedSincePicture && delta !== 0) {
+      state.horizontalDelta = 0;
       // A unit taking a step at the world's end comes out at the other end of the ring.
-      slot.x = worldCoordinate(slot.x + pendingStepDistance(delta));
+      state.x = worldCoordinate(state.x + pendingStepDistance(delta));
     } else if (framesLeft !== undefined) {
       if (framesLeft !== MotionFrames.Continuous) {
-        slot.motion.framesLeft = framesLeft === 0 ? undefined : framesLeft - 1;
+        state.motion.framesLeft = framesLeft === 0 ? undefined : framesLeft - 1;
       }
 
       // RULE: a frame moves its whole distance (speed times hold) in its first update and stands
       // for the rest. No frame of any move table goes as far as half the world (the longest, 45
       // units, is the transformed hit's first spin), so the distance never needs to
       // wrap at half the world.
-      const distance = slot.shownFrame.justStarted
-        ? fromFractions(slot.motion.speed * slot.shownFrame.framesLeft)
+      const distance = state.shownFrame.justStarted
+        ? fromFractions(state.motion.speed * state.shownFrame.framesLeft)
         : 0;
       // An opponent that walks out of the street and round the ring reaches the far side by this wrap.
-      const position = worldCoordinate(slot.x + fromFractions(slot.motion.fraction) + distance);
+      const position = worldCoordinate(state.x + fromFractions(state.motion.fraction) + distance);
 
-      slot.x = Math.floor(position);
-      slot.motion.fraction = toFractions(position - slot.x);
+      state.x = Math.floor(position);
+      state.motion.fraction = toFractions(position - state.x);
     } else if (isPlayer) {
       return false;
     }
@@ -135,33 +135,33 @@ export class SlotMotion {
   }
 
   /** The player stays between the street's left limit and its right limit (or wraps back to the start). */
-  private keepPlayerInsideStreet(slot: Slot): void {
-    const anchor = this.slots.playerAnchorAtSnapshot;
+  private keepPlayerInsideStreet(state: UnitState): void {
+    const anchor = this.units.playerAnchorAtSnapshot;
     // The player starts at 460 (past the wrap limit): its first step brings it to the street's left edge.
-    const position = worldCoordinate(slot.x + anchor);
+    const position = worldCoordinate(state.x + anchor);
 
     if (position < STREET_LEFT_EDGE || position > PLAYER_WRAPPED_LEFT_FROM) {
-      slot.x = anchor === 0 ? STREET_LEFT_EDGE : 0;
+      state.x = anchor === 0 ? STREET_LEFT_EDGE : 0;
     } else if (position > PLAYER_RIGHT_EDGE) {
-      slot.x = anchor === 0 ? PLAYER_RIGHT_EDGE : PLAYER_RIGHT_EDGE - anchor;
+      state.x = anchor === 0 ? PLAYER_RIGHT_EDGE : PLAYER_RIGHT_EDGE - anchor;
     }
   }
 
   /** An edge-bound opponent whose picture crosses a street edge stops or turns around. */
-  private turnOpponentAtStreetEdge(slot: Slot): void {
-    const mode = slot.boundaryMode;
+  private turnOpponentAtStreetEdge(state: UnitState): void {
+    const mode = state.boundaryMode;
 
-    if (mode < BoundaryMode.KeptInside || isSize(slot.standing, UnitSize.Prop)) {
+    if (mode < BoundaryMode.KeptInside || isSize(state.standing, UnitSize.Prop)) {
       return;
     }
 
-    const near = worldCoordinate(slot.x + this.geometry.measureNearAnchor(slot, slot.seen.pose));
+    const near = worldCoordinate(state.x + this.geometry.measureNearAnchor(state, state.seen.pose));
 
     const outsideLeft = near < STREET_LEFT_EDGE || near >= OPPONENT_WRAPPED_LEFT_FROM;
     let outsideRight = false;
 
     if (!outsideLeft) {
-      const far = worldCoordinate(slot.x + this.geometry.measureFarAnchor(slot, slot.seen.pose));
+      const far = worldCoordinate(state.x + this.geometry.measureFarAnchor(state, state.seen.pose));
 
       outsideRight = far >= OPPONENT_RIGHT_EDGE;
     }
@@ -171,7 +171,7 @@ export class SlotMotion {
     }
 
     this.response.requestShakeAtStreetEdge();
-    this.setFacing(slot, outsideRight);
+    this.setFacing(state, outsideRight);
   }
 
   /**
@@ -179,68 +179,68 @@ export class SlotMotion {
    * re-enters from the opposite side once it has come back through the far edge. The side is kept
    * apart from the boundary mode: it survives a change of mode while the unit stays off screen.
    */
-  private trackOpponentOffscreen(slot: Slot): void {
-    if (slot.x < HALF_WORLD_WIDTH) {
-      slot.offscreenSide = undefined;
+  private trackOpponentOffscreen(state: UnitState): void {
+    if (state.x < HALF_WORLD_WIDTH) {
+      state.offscreenSide = undefined;
 
       return;
     }
 
-    const right = slot.x >= OFFSCREEN_SPLIT_X;
+    const right = state.x >= OFFSCREEN_SPLIT_X;
     const side = right ? 'right' : 'left';
 
-    if (slot.offscreenSide === undefined) {
-      slot.offscreenSide = side;
+    if (state.offscreenSide === undefined) {
+      state.offscreenSide = side;
 
       return;
     }
 
-    if (slot.offscreenSide === side) {
+    if (state.offscreenSide === side) {
       return;
     }
 
-    slot.x = right ? REENTRY_FROM_RIGHT_X : REENTRY_FROM_LEFT_X;
-    this.setFacing(slot, right);
+    state.x = right ? REENTRY_FROM_RIGHT_X : REENTRY_FROM_LEFT_X;
+    this.setFacing(state, right);
 
-    if (slot.boundaryMode === BoundaryMode.Free) {
-      this.stopHorizontalMotion(slot);
+    if (state.boundaryMode === BoundaryMode.Free) {
+      this.stopHorizontalMotion(state);
     }
 
-    if (right && slot.boundaryMode !== BoundaryMode.Free) {
-      slot.offscreenSide = 'left';
+    if (right && state.boundaryMode !== BoundaryMode.Free) {
+      state.offscreenSide = 'left';
     }
   }
 
   /** First phase of render preparation: snapshot geometry and correct the sprite origin when facing changes. */
   snapshotGeometryAndFacing(): void {
-    for (const slot of this.slots.inUse()) {
-      const height = slot.y;
+    for (const { state } of this.units.inPlay()) {
+      const height = state.y;
 
-      slot.seen.height = height;
+      state.seen.height = height;
       // `onFloorRow` is set only for the player standing on the floor row (236), so the ground row is 227.
-      slot.seen.groundRow = height - (slot.onFloorRow ? PLAYER_MOVING_GROUND_OFFSET : 0);
-      slot.seen.pose = slot.shownPose;
-      const facing = slot.facing;
+      state.seen.groundRow = height - (state.onFloorRow ? PLAYER_MOVING_GROUND_OFFSET : 0);
+      state.seen.pose = state.shownPose;
+      const facing = state.facing;
 
-      if (facing === slot.seen.facing) {
+      if (facing === state.seen.facing) {
         continue;
       }
 
-      slot.seen.facing = facing;
+      state.seen.facing = facing;
       // Turning around moves the origin to the other side of the picture.
-      const correction = this.geometry.mirrorShift(heldStanding(slot), slot.seen.pose);
+      const correction = this.geometry.mirrorShift(heldStanding(state), state.seen.pose);
 
       // Turning around at the world's end carries the unit across the seam.
-      slot.x = worldCoordinate(slot.x + (facing === Facing.Left ? -correction : correction));
+      state.x = worldCoordinate(state.x + (facing === Facing.Left ? -correction : correction));
     }
 
-    this.slots.playerAnchorAtSnapshot =
-      this.slots.player.seen.facing === Facing.Right ? 0 : STREET_LEFT_EDGE;
+    this.units.playerAnchorAtSnapshot =
+      this.units.player.seen.facing === Facing.Right ? 0 : STREET_LEFT_EDGE;
   }
 
   projectPositions(): void {
-    for (const slot of this.slots.inUse()) {
-      slot.seen.projectedX = this.geometry.project(slot);
+    for (const { state } of this.units.inPlay()) {
+      state.seen.projectedX = this.geometry.project(state);
     }
   }
 }

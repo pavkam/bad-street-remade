@@ -130,7 +130,7 @@ export interface AudioSink {
   activate(): Promise<void>;
   /** Release playback resources. The sink can be activated again. */
   close(): Promise<void>;
-  /** Replace the current mix. Each part keeps its own slot. Zero means that part is silent. */
+  /** Replace the current mix. Each part keeps its own state. Zero means that part is silent. */
   playTones(frequenciesHz: readonly number[]): void;
   /** Mute the tones for the duration of the noise burst. */
   playNoise(noise: NoiseBurst): void;

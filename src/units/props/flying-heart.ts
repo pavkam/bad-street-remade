@@ -121,7 +121,7 @@ class FlyingHeart extends Unit {
   }
 
   private restorePlayerHealth(): void {
-    this.game.slots.player.health = this.game.rules.player.maxHealth;
+    this.game.units.player.health = this.game.rules.player.maxHealth;
   }
 }
 

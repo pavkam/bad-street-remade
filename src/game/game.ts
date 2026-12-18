@@ -80,7 +80,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       panel.showLives(turn, active.lives);
     },
   });
-  const { slots, units } = playfield;
+  const { units } = playfield;
   const scenery = new StreetScenery(artwork?.panoramas, camera);
   const screenText = new TextScreen(font);
   const audio = synthesizer(environment?.speaker ?? NO_OUTPUT);
@@ -105,7 +105,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     panel,
     scenery,
     screenText,
-    new UnitLayer(slots, spritesWithPictures(artwork?.sprites ?? new Map(), families), camera),
+    new UnitLayer(units, spritesWithPictures(artwork?.sprites ?? new Map(), families), camera),
   ]);
 
   let lastTick = 0;
@@ -172,7 +172,6 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     playfield,
     cast,
     units,
-    slots,
     camera,
     response,
     scenery,
@@ -233,7 +232,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       panel.showLives('second', isTwoPlayerGame ? alternate.lives : undefined);
       panel.showLives('first', active.lives);
       panel.showTime(secondsRemaining);
-      slots.opponent = undefined;
+      units.opponent = undefined;
       panel.startStamina();
 
       if (isTwoPlayerGame) {
@@ -447,7 +446,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
 /** Units read the current street and controls through these hooks across session changes. */
 function unitContext(game: Game): UnitContext {
-  const { slots, units, spawner, geometry } = game.playfield;
+  const { units, spawner, geometry } = game.playfield;
 
   const play: UnitPlay = {
     get street() {
@@ -455,8 +454,8 @@ function unitContext(game: Game): UnitContext {
     },
     award: (points) => game.session.award(points),
     onHit: (attacker, target) => {
-      if (attacker === slots.player) {
-        slots.opponent = target;
+      if (attacker === units.player) {
+        units.opponent = target;
       }
     },
   };
@@ -475,7 +474,6 @@ function unitContext(game: Game): UnitContext {
     roles: game.cast.roles,
     sheets: game.cast.sheets,
     spawns: game.cast.spawns,
-    slots,
     shared: game.cast.shared,
     units,
     spawner,

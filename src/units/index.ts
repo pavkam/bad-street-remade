@@ -10,7 +10,7 @@ import type { RandomInteger } from '../utils.js';
 import type { PlayerOrders } from './player/index.js';
 import type { SpawnBehavior } from './action.js';
 import type { RoomRequest, Standing } from './unit-size.js';
-import type { Slot } from './state.js';
+import type { UnitState } from './state.js';
 import type { Unit } from './unit.js';
 import type { PurseBonus } from './enemies/granny.js';
 import type { RoleDefinition, UnitSheets } from './cast.js';
@@ -58,26 +58,21 @@ export interface UnitPlay {
   /** Adds points to the player's score; whether that earned a life. */
   award(points: number): boolean;
   /** A strike landed, before the target reacts. */
-  onHit(attacker: Slot, target: Slot): void;
+  onHit(attacker: UnitState, target: UnitState): void;
 }
 
-/** The places of the street, as a unit sees them. */
-export interface UnitPlaces {
-  /** The player's record; it stays, with what he left, when he is gone. */
-  readonly player: Slot;
+/** Everyone in the street, as a unit sees them. */
+export interface UnitsInStreet {
+  /** The player's state; it stays, with what he left, when he is gone. */
+  readonly player: UnitState;
   /** The row a unit of this standing has its feet on. */
   groundRowOf(standing: Standing): number;
-  /** The unit in this place is gone. */
-  free(slot: Slot): void;
-}
-
-/** The units in those places. */
-export interface UnitsInPlaces {
-  /** Live units in update order. */
-  inUse(): Iterable<Unit>;
-  /** The unit of a record, if one was made for it: a unit that has left is still its record's. */
-  unitOf(slot: Slot): Unit | undefined;
-  of(slot: Slot): Unit;
+  /** Everyone in the street, in the order of play: the newest first, the player last. */
+  inPlay(): Iterable<Unit>;
+  /** The unit a state belongs to; one that has left is still its state's. */
+  unitOf(state: UnitState): Unit | undefined;
+  /** The unit leaves the street. */
+  leave(state: UnitState): void;
 }
 
 /**
@@ -89,12 +84,10 @@ export type SpawnResult = 'spawned' | 'dropped' | 'retry';
 
 /** Who gives units their room in the street. */
 export interface RoomKeeper {
-  /** A unit comes into a free place. */
-  spawn(slot: Slot, spawn: UnitSpawn, behavior?: SpawnBehavior): SpawnResult;
   /** A unit makes another; none when the street is full or has no room for it. */
   launch(spawn: UnitSpawn, behavior: SpawnBehavior): Unit | undefined;
   /** The unit takes another size; false when there is no room for it. */
-  changeSize(slot: Slot, request: RoomRequest | undefined): boolean;
+  changeSize(state: UnitState, request: RoomRequest | undefined): boolean;
 }
 
 /** The shake of the picture, which a blow asks for. */
@@ -107,7 +100,7 @@ export interface Shake {
 /** What a unit may ask for while its update runs. */
 export interface UnitServices {
   /** The unit gives back the room it holds in the street. */
-  leaveRoom(unit: Slot): void;
+  leaveRoom(unit: UnitState): void;
   /** The lives the panel shows changed. */
   redrawLives(): void;
 }
@@ -131,12 +124,10 @@ export interface UnitContext {
   readonly sheets: UnitSheets;
   /** The spawn of every thing a unit throws, by its kind (and of the enemies, by their entries). */
   readonly spawns: Readonly<Record<string, UnitSpawn>>;
-  /** The five places of the street. */
-  readonly slots: UnitPlaces;
   /** The values that units of one kind share (see SharedValues). */
   readonly shared: SharedValues;
-  /** The other units, by slot. */
-  readonly units: UnitsInPlaces;
+  /** Everyone in the street. */
+  readonly units: UnitsInStreet;
   /** Spawning, and changing a unit's size. */
   readonly spawner: RoomKeeper;
   readonly rules: UnitRules;

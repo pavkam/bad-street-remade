@@ -19,7 +19,7 @@ export abstract class Enemy extends Character {
     const { role } = this.state;
 
     if (role === undefined) {
-      throw new RangeError('A freed slot has no attributes');
+      throw new RangeError('A freed state has no attributes');
     }
 
     return requiredNamed(this.game.roles, role).attributes;
@@ -27,7 +27,7 @@ export abstract class Enemy extends Character {
 
   /** How far the player is along the street, in world units. */
   horizontalPlayerDistance(): number {
-    return Math.abs(this.state.seen.projectedX - this.game.slots.player.seen.projectedX);
+    return Math.abs(this.state.seen.projectedX - this.game.units.player.seen.projectedX);
   }
 
   // ---- The verbs its moves use -------------------------------------------------------------------

@@ -143,7 +143,7 @@ export class StagePlay {
     this.game.lobby.menu.offerStreet(nextId);
   }
 
-  /** Reset the slots, attack progress and spawn stream; returns the stage's street. */
+  /** Empty the street, reset the attack progress and the spawn stream; returns the stage's street. */
   private resetStageState(): Street {
     this.game.playfield.clear();
     this.game.stage.startActiveStreet();
@@ -222,7 +222,7 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    if (this.game.slots.player.role !== UnitKind.Player) {
+    if (this.game.units.player.role !== UnitKind.Player) {
       if (session.isDemo) {
         await this.game.demo.finish();
 
@@ -277,7 +277,7 @@ export class StagePlay {
     const { active } = this.game.session;
 
     if (active.stage !== 'clearing') {
-      if (this.game.stage.heldAtEnd && this.game.slots.countEnemies() === 0) {
+      if (this.game.stage.heldAtEnd && this.game.units.countEnemies() === 0) {
         active.startClearing();
       }
 
@@ -310,7 +310,7 @@ export class StagePlay {
     }
 
     this.game.stage.holdAtStreetEnd();
-    const { player } = this.game.slots;
+    const { player } = this.game.units;
 
     this.game.camera.followPlayer(player.x);
     this.game.stage.advanceEncounters();
@@ -318,7 +318,7 @@ export class StagePlay {
 
   /** The timer, the low-time blink and the stamina panels. */
   private updateStatusPanels(): void {
-    const { session, slots, hud } = this.game;
+    const { session, units, hud } = this.game;
 
     if (session.isDemo) {
       return;
@@ -327,15 +327,15 @@ export class StagePlay {
     this.runClock();
     hud.showTime(session.secondsRemaining);
     hud.blinkLowTimeWarning();
-    hud.updateStamina(slots.player.health, slots.updateOpponent()?.health);
+    hud.updateStamina(units.player.health, units.updateOpponent()?.health);
   }
 
   /** One frame of the clock. Once the time has run out, each further second costs the player health, until none is left. */
   private runClock(): void {
-    const { session, slots } = this.game;
+    const { session, units } = this.game;
 
-    if (session.updateClock() && slots.player.health > 0) {
-      slots.player.health--;
+    if (session.updateClock() && units.player.health > 0) {
+      units.player.health--;
     }
   }
 

@@ -55,6 +55,21 @@ const DONE = Symbol('journey done');
  * The colours (0xRRGGBB a pixel) a build shows for a picture, whatever it holds: palette numbers (a
  * build from before pictures held colours, with its `palette`) or colours as the canvas holds them.
  */
+/**
+ * Everyone in the street but the player, in the order they came in. A build that still has the five
+ * slots but no such order gives them in slot order.
+ */
+function othersOf(street) {
+  if (typeof street.present !== 'function') {
+    return [1, 2, 3, 4].map((slot) => street.items[slot]);
+  }
+
+  return street
+    .present()
+    .map((unit) => unit.state ?? unit)
+    .filter((state) => state !== street.player);
+}
+
 function shownColours(video, palette) {
   if (!(video instanceof Uint32Array)) {
     return Uint32Array.from(video, (number) => palette[number]);
@@ -149,8 +164,9 @@ function makeHand(context) {
       // A build from before 2026-12-17 holds its parts on `components`; a later one is one Game.
       const components = context.game.components ?? context.game;
 
-      // A build from before #1389 calls the slots its entities.
-      components.slots ??= components.entities;
+      // A build from before #1389 calls the slots its entities; one since the slots went holds everyone
+      // in the street as its units, which answer the same questions about the player and the gauge.
+      components.slots ??= components.entities ?? components.units;
 
       return components;
     },
@@ -856,11 +872,9 @@ function scripted() {
         yield* h.boundary('stage.enter');
         const { slots, hud, session } = h.parts;
         const fighters = () =>
-          [1, 2, 3, 4]
-            .map((slot) => slots.items[slot])
-            .filter(
-              (entity) => entity.role !== undefined && !/bubble|bomb|heart/.test(entity.role),
-            );
+          othersOf(slots).filter(
+            (entity) => entity.role !== undefined && !/bubble|bomb|heart/.test(entity.role),
+          );
         let pair = [];
 
         h.press('ArrowRight');

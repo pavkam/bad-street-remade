@@ -59,7 +59,7 @@ export abstract class Character extends Unit {
     created.actionMode = Interruption.ByNothing;
     created.actionLockTicks = ActionLock.MadeByUnit;
     created.direction = this.state.direction;
-    this.becomePartnerOf(created);
+    this.becomePartnerOf(made);
     created.motion.framesLeft = this.state.motion.framesLeft;
     created.motion.speed = this.state.motion.speed;
     const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;

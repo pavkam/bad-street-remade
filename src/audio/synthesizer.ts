@@ -254,7 +254,7 @@ export function synthesizer(
 
       const pitches = audio.mixer.next(audio.audible);
 
-      ok(pitches.length === audio.audible.length, 'The mixer must preserve every channel slot');
+      ok(pitches.length === audio.audible.length, 'The mixer must preserve every channel state');
 
       if (pitches.some((pitch) => pitch > 0)) {
         audio.output.playTones(pitches.map((pitch) => pitch * HERTZ_PER_UNIT));

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 
 /** The state of one frame of play, as plain data. */
-export function frameState({ session, slots, camera }) {
+export function frameState({ session, units, camera }) {
   const { active } = session;
 
   return {
@@ -16,16 +16,12 @@ export function frameState({ session, slots, camera }) {
     activePlayer: session.activePlayerOrdinal,
     secondsRemaining: session.secondsRemaining,
     worldColumn: camera.worldColumn,
-    actors: slots.items.flatMap((actor, slot) => {
-      if (actor.role === undefined) {
-        return [];
-      }
-
-      assert.ok(actor.role, `a live actor without a kind in slot ${slot}`);
+    // Everyone in the street, in the order they came in.
+    actors: units.present().flatMap(({ state: actor }) => {
+      assert.ok(actor.role, 'a unit in the street without a kind');
 
       return [
         {
-          slot,
           kind: actor.role,
           health: actor.health,
           x: actor.x,
