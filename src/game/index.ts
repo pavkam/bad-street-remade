@@ -1,6 +1,6 @@
 // The game's host, options and shared keys. Game runs the loop in game.ts.
 import type { AudioSink, SoundSystem } from '../audio/index.js';
-import type { Compositor, Font, Picture, Renderer } from '../rendering/index.js';
+import type { Font, Image, Renderer, Surface } from '../rendering/index.js';
 import type { Street } from '../streets/street.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
@@ -48,14 +48,14 @@ export interface Keyboard {
 
 /** Pictures for the opening, status panel, streets and units. */
 export interface GameArtwork {
-  splash: Picture;
-  title: Picture;
+  splash: Image;
+  title: Image;
   /** Every pose's picture, by the pose's image name (`player/walk-wide`). */
-  sprites: ReadonlyMap<string, Picture>;
+  sprites: ReadonlyMap<string, Image>;
   /** Optional replacements for HUD artwork, keyed by filename without its extension. */
-  hud?: ReadonlyMap<string, Picture>;
+  hud?: ReadonlyMap<string, Image>;
   /** Optional replacements for the streets' panoramas, keyed by picture name. */
-  panoramas?: ReadonlyMap<string, Picture>;
+  panoramas?: ReadonlyMap<string, Image>;
 }
 
 /** What a game is built from: its streets and its families of units, its pictures and its random numbers. */
@@ -132,7 +132,7 @@ export interface Game {
   readonly response: StreetShake;
   readonly scenery: StreetScenery;
   readonly screenText: TextScreen;
-  readonly screen: Compositor;
+  readonly screen: Surface;
   readonly hud: Hud;
   readonly stage: StageDirector;
   readonly stagePlay: StagePlay;
@@ -168,10 +168,12 @@ export interface Game {
   isStopped(): boolean;
   /** Silence audio and leave the loop when the current wait ends. */
   stop(): void;
+  /** Draw the current game without advancing the simulation or presenting it. */
+  drawFrame(target?: Surface): Surface;
   /** Update the street and render the next frame, including a requested shake. */
   renderFrame(): Promise<void>;
   /** Present once, then hold for up to this many seconds or until a key. No stage updates. */
-  showPicture(picture: Picture, seconds: number): Promise<void>;
+  showImage(image: Image, seconds: number): Promise<void>;
   /** Present up to this many frames, returning early on a leave key or stop. */
   waitFrames(frames: number): Promise<FlowStep>;
   /** Run the opening, menu and stages until stopped. */

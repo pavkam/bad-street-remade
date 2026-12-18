@@ -76,14 +76,14 @@ test('the opening pictures stay three seconds each, or until a key', async () =>
 
 test('the game holds a still picture without composing frames or advancing the stage', async (t) => {
   const { game, shown, clock } = pacedGame();
-  const compose = t.mock.method(game.screen, 'compose');
+  const draw = t.mock.method(game, 'drawFrame');
   const update = t.mock.method(game.stage, 'update');
   const passClock = t.mock.method(game.session, 'passClockFrame');
 
-  await game.showPicture(game.assets.splash, 1);
+  await game.showImage(game.assets.splash, 1);
   assert.deepEqual(shown, [0]);
   assert.equal(clock.tick, 18);
-  assert.equal(compose.mock.callCount(), 0);
+  assert.equal(draw.mock.callCount(), 0);
   assert.equal(update.mock.callCount(), 0);
   assert.equal(passClock.mock.callCount(), 0);
 });
@@ -118,7 +118,7 @@ test('a stopped game cannot render another picture or restart its loop', async (
   const { game, shown, clock } = pacedGame();
 
   game.stop();
-  await game.showPicture(game.assets.title, 1);
+  await game.showImage(game.assets.title, 1);
   await game.renderFrame();
   await game.run();
   assert.deepEqual(shown, []);

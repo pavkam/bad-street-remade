@@ -91,7 +91,7 @@ test('invalid waits fail before polling keys or presenting a frame', async () =>
 
 test('a clock must report whole ticks, advance after a wait and never run backwards', async () => {
   const { clock, environment } = testHost();
-  const { startSoundTimer, serviceSoundTimer, showPicture } = game({}, environment);
+  const { startSoundTimer, serviceSoundTimer, showImage } = game({}, environment);
 
   clock.tick = 0.5;
   assert.throws(startSoundTimer, /whole tick/);
@@ -101,7 +101,7 @@ test('a clock must report whole ticks, advance after a wait and never run backwa
   assert.throws(serviceSoundTimer, /backwards/);
   clock.tick = 5;
   clock.waitForNextTick = async (previous) => previous;
-  await assert.rejects(showPicture(STAND_IN_DISPLAY.artwork.splash, 1), /advance/);
+  await assert.rejects(showImage(STAND_IN_DISPLAY.artwork.splash, 1), /advance/);
 });
 
 test('an injected source receives one call per valid bound and must return an integer below it', () => {
@@ -122,15 +122,15 @@ test('an injected source receives one call per valid bound and must return an in
 
 test('a still picture needs a positive duration before presentation', async () => {
   const { environment, renderer } = testHost();
-  const { showPicture } = game({}, environment);
+  const { showImage } = game({}, environment);
   const { splash } = STAND_IN_DISPLAY.artwork;
 
-  await assert.rejects(showPicture(splash, '3'), TypeError);
-  await assert.rejects(showPicture(splash, 0), RangeError);
+  await assert.rejects(showImage(splash, '3'), TypeError);
+  await assert.rejects(showImage(splash, 0), RangeError);
   assert.equal(renderer.presented, 0);
 });
 
-test('drawing a text layer without a font fails before presentation', async () => {
+test('drawing text without a font fails before presentation', async () => {
   const { environment, renderer } = testHost();
   const current = game({ artwork: STAND_IN_DISPLAY.artwork }, environment);
 

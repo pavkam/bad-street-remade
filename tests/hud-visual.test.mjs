@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hud } from '../dist/hud/index.js';
 import { colorOf, SCREEN_COLORS } from '../dist/rendering/color.js';
-import { compositor } from '../dist/rendering/compositor.js';
+import { surface } from '../dist/rendering/surface.js';
 import { GameResolution } from '../dist/geometry.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
@@ -12,11 +12,17 @@ const ground = colorOf(SCREEN_COLORS.ground);
 // Keep drawing into the same picture so an uncleared label or bar survives into the next assertion.
 function display() {
   const panel = hud({ font, pictures: artwork.hud });
-  const screen = compositor(GameResolution, [panel]);
+  const screen = surface(GameResolution);
 
   panel.reset();
 
   return { panel, screen };
+}
+
+function draw(panel, screen) {
+  panel.draw(screen);
+
+  return screen;
 }
 
 // Read the actual pixels independently of the percentage layout in src/hud.
@@ -36,7 +42,7 @@ test('the clock disappears for three frames, stays held during entry and leaves 
   const { panel, screen } = display();
 
   panel.showTime(9);
-  const lit = screen.compose().pixels.slice();
+  const lit = draw(panel, screen).pixels.slice();
   const dark = lit.slice();
 
   for (let y = 0; y < 8; y++) {
@@ -54,15 +60,15 @@ test('the clock disappears for three frames, stays held during entry and leaves 
     panel.blinkLowTimeWarning();
     const expected = frame >= 3 && frame < 6 ? lit : dark;
 
-    assert.deepEqual(screen.compose().pixels, expected, `warning frame ${frame}`);
+    assert.deepEqual(draw(panel, screen).pixels, expected, `warning frame ${frame}`);
   }
 
   panel.holdClock();
   panel.resetFlash();
   panel.showTime(120);
-  assert.deepEqual(screen.compose().pixels, dark);
+  assert.deepEqual(draw(panel, screen).pixels, dark);
   panel.releaseClock();
-  const digits = strip(screen.compose(), 152, 0, 24);
+  const digits = strip(draw(panel, screen), 152, 0, 24);
 
   assert.deepEqual(
     digits,
@@ -79,7 +85,7 @@ test('both stamina bars show each segment in order and clear the whole enemy lin
 
   for (let health = 0; health <= 10; health++) {
     panel.updateStamina(health, 10 - health);
-    const picture = screen.compose();
+    const picture = draw(panel, screen);
 
     for (const [row, filled] of [
       [8, health],
@@ -97,14 +103,14 @@ test('both stamina bars show each segment in order and clear the whole enemy lin
     }
   }
 
-  const before = screen.picture.pixels.slice();
+  const before = screen.pixels.slice();
 
   assert.ok(
-    strip(screen.picture, 96, 16, 48).some((pixel) => pixel !== ground),
+    strip(screen, 96, 16, 48).some((pixel) => pixel !== ground),
     'ENEMY is visible',
   );
   panel.updateStamina(10);
-  const after = screen.compose();
+  const after = draw(panel, screen);
 
   assert.deepEqual(strip(after, 96, 16, 144), new Uint32Array(144 * 8).fill(ground));
   assert.deepEqual(
@@ -115,9 +121,9 @@ test('both stamina bars show each segment in order and clear the whole enemy lin
 
 test('reset erases both player panels, including the spacer above the street, without touching the street', () => {
   const { panel, screen } = display();
-  const { width } = screen.picture;
+  const { width } = screen;
   const edge = width * 32;
-  const blank = screen.compose().pixels.slice(0, edge);
+  const blank = draw(panel, screen).pixels.slice(0, edge);
 
   panel.showTurn('second', true);
   panel.showStage('second', 42);
@@ -125,10 +131,10 @@ test('reset erases both player panels, including the spacer above the street, wi
   panel.showLives('second', 5);
   panel.startStamina();
   panel.updateStamina(3, 5);
-  screen.compose();
-  screen.picture.pixels.fill(0, width * 24);
+  draw(panel, screen);
+  screen.pixels.fill(0, width * 24);
   panel.reset();
-  const { pixels } = screen.compose();
+  const { pixels } = draw(panel, screen);
 
   assert.deepEqual(pixels.subarray(0, edge), blank);
   assert.ok(pixels.subarray(width * 24, edge).every((pixel) => pixel === ground));
@@ -147,7 +153,7 @@ test('the entire HUD scales independently on each axis, including right-aligned 
   panel.showTime(120);
   panel.startStamina();
   panel.updateStamina(7, 4);
-  const original = screen.compose();
+  const original = draw(panel, screen);
 
   for (const [across, down] of [
     [2, 1],
@@ -155,7 +161,7 @@ test('the entire HUD scales independently on each axis, including right-aligned 
     [3, 2],
   ]) {
     const size = { width: original.width * across, height: original.height * down };
-    const scaled = compositor(size, [panel]).compose();
+    const scaled = draw(panel, surface(size));
 
     for (let y = 0; y < 32 * down; y++) {
       const row = Math.floor(y / down) * original.width;
@@ -184,11 +190,11 @@ test('a replacement background covers the panel at fractional scales and stops a
     [853, 479],
     [401, 301],
   ]) {
-    const screen = compositor({ width, height }, [panel]);
+    const screen = surface({ width, height });
     const edge = Math.round(height * 0.16);
 
-    screen.picture.pixels.fill(0);
-    const { pixels } = screen.compose();
+    screen.pixels.fill(0);
+    const { pixels } = draw(panel, screen);
 
     for (let y = 0; y < edge; y++) {
       const row = y < edge / 2 ? 0 : 2;

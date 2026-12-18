@@ -1,7 +1,7 @@
 import type { ActionClass } from '../units/player/actions/index.js';
 import type { SpawnBehavior } from '../units/action.js';
 import type { EnemyCast, EntrySide } from './entry.js';
-import type { PanoramaPicture } from './panorama.js';
+import type { NamedImage } from '../rendering/index.js';
 import type { Street } from './street.js';
 import type { StreetSignal } from './street-signal.js';
 
@@ -30,7 +30,7 @@ export interface Checkpoint<Mark extends string = string> {
    * The picture this restart point shows, where part of the street looks different from here on: a
    * picture under assets/graphics/panoramas of the street's size. Without one it shows the street's.
    */
-  readonly panorama?: PanoramaPicture;
+  readonly panorama?: NamedImage;
   /** Seconds taken off the street's time limit when a stage starts at this restart point. */
   readonly timePenaltySeconds?: number;
   /** Where the end gate holds the picture when it is not the street's end, as a percent of its length. */
@@ -59,7 +59,7 @@ export interface StreetSpec<Mark extends string = string> {
   /** The attacks the player has here. */
   readonly attacks: StreetAttacks;
   /** The picture it draws (a file under assets/graphics/panoramas, imported); its width is the street's length. */
-  readonly panorama: PanoramaPicture;
+  readonly panorama: NamedImage;
   /**
    * The places its script names (`arriveAt('karate-fight')`), each declared once: the ids a script may
    * use are these, so a mistyped one does not compile.

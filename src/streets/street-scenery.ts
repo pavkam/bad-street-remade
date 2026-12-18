@@ -1,8 +1,7 @@
 import { SCREEN_COLORS } from '../rendering/color.js';
 import { HUD_HEIGHT } from '../hud/index.js';
-import type { Area, Layer, Picture, Surface } from '../rendering/index.js';
+import type { Area, Image, NamedImage, Surface } from '../rendering/index.js';
 import { type Camera, STREET_COLUMN_UNITS, STREET_HEIGHT } from './camera.js';
-import type { PanoramaPicture } from './panorama.js';
 
 /**
  * The camera can scroll one column past the artwork: Encounter 5 played from the opening earns its
@@ -16,7 +15,7 @@ const SCENERY_LOOP_COLUMNS = 230;
 
 /** A panorama and the first column of the checkpoint that shows it. */
 interface StreetEntry {
-  readonly panorama: Picture;
+  readonly panorama: Image;
   readonly firstColumn: number;
 }
 
@@ -24,23 +23,19 @@ interface StreetEntry {
  * The street behind the units, below the status panel: its panorama where the camera is, or one plain
  * color while a screen shows no street.
  */
-export class StreetScenery implements Layer {
-  readonly frame: Area = { left: 0, top: HUD_HEIGHT, width: 100, height: 100 - HUD_HEIGHT };
+export class StreetScenery {
+  private readonly frame: Area = { left: 0, top: HUD_HEIGHT, width: 100, height: 100 - HUD_HEIGHT };
   /** The street the screen shows; undefined on a screen without one. */
   entry: StreetEntry | undefined;
 
   constructor(
     /** Pictures drawn in place of the streets' own, by name. */
-    private readonly replacements: ReadonlyMap<string, Picture> | undefined,
+    private readonly replacements: ReadonlyMap<string, Image> | undefined,
     private readonly camera: Pick<Camera, 'view'>,
   ) {}
 
-  get view(): Area {
-    return this.camera.view;
-  }
-
   /** The street whose picture is `picture` comes in, `firstColumn` first. */
-  enter(picture: PanoramaPicture, firstColumn: number): void {
+  enter(picture: NamedImage, firstColumn: number): void {
     this.entry = {
       panorama: this.replacements?.get(picture.name) ?? picture,
       firstColumn,
@@ -52,8 +47,10 @@ export class StreetScenery implements Layer {
     this.entry = undefined;
   }
 
-  draw(surface: Surface): void {
-    const { entry, view } = this;
+  draw(screen: Surface): void {
+    const { entry } = this;
+    const { view } = this.camera;
+    const surface = screen.view(view, this.frame);
 
     if (entry === undefined) {
       surface.fill(SCREEN_COLORS.ground);
@@ -63,7 +60,7 @@ export class StreetScenery implements Layer {
 
     const { panorama, firstColumn } = entry;
     const draw = (left: number, top: number): void => {
-      surface.picture(panorama, { left, top, height: STREET_HEIGHT });
+      surface.image(panorama, { left, top, height: STREET_HEIGHT });
     };
 
     // What lies past the end of the street, and what a shake uncovers above it.

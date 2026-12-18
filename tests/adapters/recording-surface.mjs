@@ -1,4 +1,4 @@
-/** A surface that keeps what a layer draws on it, in order. */
+/** A surface that keeps what a component draws on it, in order. */
 export class RecordingSurface {
   drawn = [];
 
@@ -6,7 +6,7 @@ export class RecordingSurface {
     this.drawn.push({ kind: 'fill', color, ...area });
   }
 
-  picture(picture, place) {
+  image(picture, place) {
     this.drawn.push({ kind: 'picture', picture, ...place });
   }
 
@@ -15,11 +15,11 @@ export class RecordingSurface {
   }
 }
 
-/** What `layer` draws. */
-export function drawnBy(layer) {
+/** What `component` draws. */
+export function drawnBy(component) {
   const surface = new RecordingSurface();
 
-  layer.draw(surface);
+  component.draw(surface);
 
   return surface.drawn;
 }

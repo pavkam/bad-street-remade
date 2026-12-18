@@ -440,7 +440,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
           present = here ? present + 1 : present;
 
           if (present === 40) {
-            shown = game.screen.picture.pixels.slice();
+            shown = game.screen.pixels.slice();
           }
 
           return ++frames === 300 || shown !== undefined;

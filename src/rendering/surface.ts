@@ -1,55 +1,19 @@
 import { colorOf, SCREEN_COLORS } from './color.js';
-import { validateFont, validatePicture, validateSize } from './index.js';
-import type {
-  Area,
-  Compositor,
-  Font,
-  Layer,
-  Picture,
-  PicturePlace,
-  Size,
-  Surface,
-  TextStyle,
-} from './index.js';
+import { validateFont, validateImage, validateSize } from './index.js';
+import type { Area, Font, Image, ImagePlace, Size, Surface, TextStyle } from './index.js';
 
-/** Draw layers back to front into one reusable picture whenever the game asks for a frame. */
-export function compositor(size: Size, layers: readonly Layer[]): Compositor {
+/** Allocate one opaque black screen. All its views draw into the same pixel buffer. */
+export function surface(size: Size): Surface {
   validateSize(size);
-  validateLayers(layers);
   const { width, height } = size;
-  const picture = { width, height, pixels: new Uint32Array(width * height).fill(colorOf(BLACK)) };
+  const pixels = new Uint32Array(width * height).fill(colorOf(BLACK));
 
-  return {
-    picture,
-    layers,
-    compose(): Picture {
-      for (const layer of layers) {
-        // Both can move between frames. Read each getter once per draw.
-        const { frame = WHOLE, view = WHOLE } = layer;
-
-        validateArea(frame);
-        validateArea(view);
-        const bounds = pixelsOf(picture, frame);
-
-        if (bounds.width > 0 && bounds.height > 0) {
-          layer.draw(layerSurface(picture, bounds, view));
-        }
-      }
-
-      return picture;
-    },
-  };
+  return drawingView({ width, height, pixels }, WHOLE, WHOLE);
 }
 
 const WHOLE: Area = { left: 0, top: 0, width: 100, height: 100 };
 const BLACK = 0x000000;
 const ALIGNMENT = { left: 0, centre: 0.5, right: 1 } as const;
-
-function validateLayers(layers: readonly Layer[]): void {
-  if (!Array.isArray(layers) || layers.some((layer: Layer) => typeof layer.draw !== 'function')) {
-    throw new TypeError('Screen layers must be an array of objects with draw()');
-  }
-}
 
 function validateArea({ left, top, width, height }: Area, allowEmpty = false): void {
   if (
@@ -118,13 +82,14 @@ function span(
   };
 }
 
-/** Translate the layer's own coordinates into a clipped region of the output picture. */
-function layerSurface(target: Picture, frame: Area, view: Area): Surface {
+/** Keep clipping and scaling local to each view, including when a camera moves between frames. */
+function drawingView(target: Image, view: Area, region: Area): Surface {
+  const frame = pixelsOf(target, region);
   const across = span(frame.left, frame.width, view.left, view.width, target.width);
   const down = span(frame.top, frame.height, view.top, view.height, target.height);
 
-  function widthOf(picture: Picture, height: number): number {
-    const pixels = (height * frame.height * picture.width) / (view.height * picture.height);
+  function widthOf(source: Image, height: number): number {
+    const pixels = (height * frame.height * source.width) / (view.height * source.height);
 
     return (pixels * view.width) / frame.width;
   }
@@ -144,8 +109,11 @@ function layerSurface(target: Picture, frame: Area, view: Area): Surface {
   }
 
   /** Pictures carry their own colors. A text mask uses the requested ink for every opaque pixel. */
-  function draw(source: Picture, area: Area, mirrored: boolean, ink?: number): void {
-    const { width, height, pixels } = source;
+  function draw(source: Image, area: Area, mirrored: boolean, ink?: number): void {
+    const { width, height } = source;
+    // A surface can draw itself. Read the original pixels even where the two areas overlap.
+    const pixels =
+      source.pixels.buffer === target.pixels.buffer ? source.pixels.slice() : source.pixels;
     const columns = across(area.left, area.width);
     const lines = down(area.top, area.height);
     const drawnWidth = columns.end - columns.start;
@@ -160,7 +128,7 @@ function layerSurface(target: Picture, frame: Area, view: Area): Surface {
         const color = pixels[row + Math.floor((along * width) / drawnWidth)];
 
         if (color === undefined) {
-          throw new Error('Clipped sample fell outside the source picture');
+          throw new Error('Clipped sample fell outside the source image');
         }
 
         if (color !== SCREEN_COLORS.Transparent) {
@@ -171,26 +139,38 @@ function layerSurface(target: Picture, frame: Area, view: Area): Surface {
   }
 
   return {
+    ...target,
+    view(area: Area, region: Area = WHOLE): Surface {
+      validateArea(area);
+      validateArea(region);
+
+      return drawingView(target, area, region);
+    },
     fill,
-    picture(picture: Picture, place: PicturePlace): void {
-      validatePicture(picture);
-      const { left, top, height, width = widthOf(picture, height), mirrored = false } = place;
+    image(source: Image, place: ImagePlace): void {
+      validateImage(source);
+
+      if (frame.width === 0 || frame.height === 0) {
+        return;
+      }
+
+      const { left, top, height, width = widthOf(source, height), mirrored = false } = place;
       const area = { left, top, width, height };
 
       validateArea(area);
 
       if (typeof mirrored !== 'boolean') {
-        throw new TypeError('Picture mirroring must be a boolean');
+        throw new TypeError('Image mirroring must be a boolean');
       }
 
-      draw(picture, area, mirrored);
+      draw(source, area, mirrored);
     },
     text(text: string, font: Font, style: TextStyle): void {
       if (typeof text !== 'string') {
         throw new TypeError('Text must be a string');
       }
 
-      if (text.length === 0) {
+      if (text.length === 0 || frame.width === 0 || frame.height === 0) {
         return;
       }
 
@@ -205,7 +185,7 @@ function layerSurface(target: Picture, frame: Area, view: Area): Surface {
       const ink = colorOf(color);
       const line = font.print(text);
 
-      validatePicture(line);
+      validateImage(line);
       const { width = widthOf(line, height) } = style;
 
       validateArea({ left: x, top, width, height });

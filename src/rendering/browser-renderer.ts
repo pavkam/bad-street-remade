@@ -1,4 +1,4 @@
-import { type Picture, type Renderer, rgbaBytes, type Size, validateSize } from './index.js';
+import { type Image, type Renderer, rgbaBytes, type Size, validateSize } from './index.js';
 
 /** Render on demand. A resize changes only the displayed size and never advances the game. */
 export function browserRenderer(
@@ -26,16 +26,16 @@ export function browserRenderer(
   }
 
   watchViewport(canvas, aspect, signal);
-  let source: Picture['pixels'] | undefined;
+  let source: Image['pixels'] | undefined;
   let frame: ImageData | undefined;
 
   return {
-    render(picture: Picture): void {
-      const { width, height, pixels } = picture;
+    render(image: Image): void {
+      const { width, height, pixels } = image;
 
       // Stills and composed pictures can have the same size but different buffers, or vice versa.
       if (source !== pixels || frame?.width !== width || frame.height !== height) {
-        frame = new ImageData(rgbaBytes(picture), width, height);
+        frame = new ImageData(rgbaBytes(image), width, height);
         source = pixels;
       }
 

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { surface } from '../dist/rendering/surface.js';
 import { RecordingRenderer } from '../dist/testing/recording-renderer.js';
 import { ScriptedClock } from '../dist/testing/scripted-clock.js';
 import { StopRun } from '../dist/testing/stop-run.js';
@@ -58,6 +59,17 @@ test('a boundary observer that answers true stops the run with StopRun', () => {
 
   assert.doesNotThrow(() => environment.onBoundary('frame.before', undefined));
   assert.throws(() => environment.onBoundary('menu.ready', undefined), StopRun);
+});
+
+test('recorded surfaces keep independent image data without live drawing methods', () => {
+  const screen = surface({ width: 2, height: 1 });
+  const recording = new RecordingRenderer(1, true);
+  const { width, height } = screen;
+  const pixels = screen.pixels.slice();
+
+  recording.render(screen);
+  screen.fill(0xffffff);
+  assert.deepEqual(recording.pictures, [{ width, height, pixels }]);
 });
 
 test('a recording renderer rejects invalid options and counts only accepted pictures', () => {

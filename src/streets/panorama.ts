@@ -1,10 +1,7 @@
-import type { NamedPicture } from '../rendering/index.js';
+import type { NamedImage } from '../rendering/index.js';
 import { STREET_HEIGHT } from './camera.js';
 
-/** The picture's filename without the extension identifies its replacement in a replay. */
-export type PanoramaPicture = NamedPicture;
-
 /** How long the street a picture shows is, in world units: the picture is as tall as the street. */
-export function panoramaUnits({ width, height }: PanoramaPicture): number {
+export function panoramaUnits({ width, height }: NamedImage): number {
   return (width * STREET_HEIGHT) / height;
 }

@@ -13,9 +13,9 @@ import {
 import { checkedRandom, validateGame, validateSession } from './validation.js';
 import { keyboard } from './keyboard.js';
 import { ok, randomInteger, validateInteger } from '../utils.js';
-import { compositor } from '../rendering/compositor.js';
+import { surface } from '../rendering/surface.js';
 import { GameResolution } from '../geometry.js';
-import { type Font, type Picture, validatePicture } from '../rendering/index.js';
+import { type Font, type Image, type Surface, validateImage } from '../rendering/index.js';
 import { TextScreen } from '../lobby/text-screen.js';
 import { StreetScenery } from '../streets/street-scenery.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
@@ -35,7 +35,7 @@ import { extraLife, impact, streetTheme } from '../sounds/index.js';
 import { Camera } from '../streets/camera.js';
 import { StreetShake } from '../streets/shake.js';
 import { hud } from '../hud/index.js';
-import { UnitLayer } from '../streets/playfield/unit-layer.js';
+import { UnitSprites } from '../streets/playfield/unit-sprites.js';
 import type { Session, SessionOptions } from '../session/index.js';
 import { DemoSession } from '../session/demo-session.js';
 import { OnePlayerSession } from '../session/one-player-session.js';
@@ -104,12 +104,12 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       return instance.session;
     },
   });
-  const screen = compositor(GameResolution, [
-    panel,
-    scenery,
-    screenText,
-    new UnitLayer(slots, spritesWithPictures(artwork?.sprites ?? new Map(), families), camera),
-  ]);
+  const screen = surface(GameResolution);
+  const sprites = new UnitSprites(
+    slots,
+    spritesWithPictures(artwork?.sprites ?? new Map(), families),
+    camera,
+  );
 
   let lastTick = 0;
   let soundTick: number | undefined;
@@ -326,6 +326,15 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       audio.silence();
     },
 
+    drawFrame(target: Surface = screen): Surface {
+      panel.draw(target);
+      scenery.draw(target);
+      screenText.draw(target);
+      sprites.draw(target);
+
+      return target;
+    },
+
     async renderFrame(): Promise<void> {
       if (instance.isStopped()) {
         return;
@@ -340,7 +349,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       // tick), then still.
       if (response.takeShake()) {
         camera.shaken = true;
-        instance.host.render(screen.compose());
+        instance.host.render(instance.drawFrame());
 
         if (audio.soundEnabled) {
           audio.playNoise(impact);
@@ -356,7 +365,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
         }
       }
 
-      const picture = screen.compose();
+      const image = instance.drawFrame();
 
       await waitUntilFrameIsDue();
 
@@ -366,16 +375,16 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
       instance.session.passClockFrame();
       instance.serviceSoundTimer();
-      instance.host.render(picture);
+      instance.host.render(image);
       instance.boundary('frame.after');
     },
 
-    async showPicture(picture: Picture, seconds: number): Promise<void> {
+    async showImage(image: Image, seconds: number): Promise<void> {
       const { framesPerSecond } = GameParameters.clock;
 
       validateInteger(
         seconds,
-        'Picture duration in seconds',
+        'Image duration in seconds',
         1,
         Math.floor(Number.MAX_SAFE_INTEGER / framesPerSecond),
       );
@@ -384,8 +393,8 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
         return;
       }
 
-      validatePicture(picture);
-      instance.host.render(picture);
+      validateImage(image);
+      instance.host.render(image);
 
       // A queued key can shorten the hold, but the picture gets at least its first tick.
       for (let left = seconds * framesPerSecond; left > 0; left--) {
