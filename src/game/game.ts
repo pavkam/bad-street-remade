@@ -33,7 +33,7 @@ import { INITIAL_POSE } from '../units/player/poses.js';
 import { extraLife, impact, streetTheme } from '../sounds/index.js';
 import { Camera } from '../streets/camera.js';
 import { StreetShake } from '../streets/shake.js';
-import { Hud } from '../hud/hud.js';
+import { hud } from '../hud/index.js';
 import { UnitLayer } from '../streets/playfield/unit-layer.js';
 import type { Session, SessionOptions } from '../session/index.js';
 import { DemoSession } from '../session/demo-session.js';
@@ -70,12 +70,17 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
   const cast = new Cast(families);
   const camera = new Camera();
   const response = new StreetShake();
+  const panel = hud({ font, pictures: artwork?.hud ?? new Map() });
   const playfield: Playfield = new Playfield({
     startingPose: INITIAL_POSE,
     kinds: cast,
     street: () => instance.street,
     shake: response,
-    redrawLives: () => hud.showActivePlayerLives(),
+    redrawLives: () => {
+      const { turn, active } = instance.session;
+
+      panel.showLives(turn, active.lives);
+    },
   });
   const { slots, units } = playfield;
   const scenery = new StreetScenery(artwork?.panoramas, camera);
@@ -87,10 +92,8 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
   audio.enqueue(streetTheme);
 
-  // The HUD and encounters must see the current session after every menu choice.
-  const scene = {
-    slots,
-    highScores,
+  // Encounters must see the current session after every menu choice.
+  const stage = new StageDirector({
     playfield,
     streets,
     spawns: cast.spawns,
@@ -99,11 +102,9 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     get session(): Session {
       return instance.session;
     },
-  };
-  const hud = new Hud(scene, { font, pictures: artwork?.hud ?? new Map() });
-  const stage = new StageDirector(scene);
+  });
   const screen = new Compositor(PICTURE_SIZE, [
-    hud,
+    panel,
     scenery,
     screenText,
     new UnitLayer(slots, spritesWithPictures(artwork?.sprites ?? new Map(), families), camera),
@@ -172,7 +173,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     scenery,
     screenText,
     screen,
-    hud,
+    hud: panel,
     stage,
     purse,
     highScores,
@@ -217,7 +218,26 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       validateSession(session);
       instance.session = session;
       purse.reset();
-      hud.showNewGame();
+
+      if (session.isDemo) {
+        return;
+      }
+
+      const { active, alternate, isTwoPlayerGame, secondsRemaining } = session;
+
+      panel.showLives('second', isTwoPlayerGame ? alternate.lives : undefined);
+      panel.showLives('first', active.lives);
+      panel.clock.show(secondsRemaining);
+      slots.opponent = undefined;
+      panel.startStamina();
+
+      if (isTwoPlayerGame) {
+        panel.showScore('second', alternate.score);
+      } else {
+        panel.showLeader(highScores.leader);
+      }
+
+      panel.showScore('first', active.score);
     },
 
     beginScreen(): void {
@@ -412,7 +432,7 @@ function unitContext(game: Game): UnitContext {
     award: (points) => game.session.award(points),
     onHit: (attacker, target) => {
       if (attacker === slots.player) {
-        game.hud.gauges.opponent = target;
+        slots.opponent = target;
       }
     },
   };

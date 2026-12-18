@@ -113,7 +113,7 @@ export class TitleMenu {
     state.beginScreen();
 
     if (this.players === 1) {
-      state.hud.showHighScoreLeader();
+      state.hud.showLeader(state.highScores.leader);
     }
 
     for (;;) {

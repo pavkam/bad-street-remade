@@ -21,21 +21,21 @@ const MOST = 10;
 /** What the panel shows now, as plain values. */
 export function shownBy(hud) {
   return {
-    labelsBuilt: hud.clock.labelled,
+    labelsBuilt: hud.labelsVisible,
     clock: hud.clock.text(),
     clockSeconds: hud.clock.seconds,
     clockDark: hud.clock.dark,
     stageNumber: hud.stageNumber ?? null,
-    playerGauge: hud.gauges.player ?? null,
-    opponentGauge: hud.gauges.opponentGauge ?? null,
+    playerGauge: hud.playerStamina ?? null,
+    opponentGauge: hud.opponentStamina ?? null,
     first: panelShown(hud.panels.first),
     second: panelShown(hud.panels.second),
-    leaderName: hud.leader.shown ?? null,
+    leaderName: hud.panels.second.header === 'leader' ? hud.leaderInitials : null,
   };
 }
 
-function panelShown({ turnLabel, score, lives }) {
-  return { turnLabel, score, lives };
+function panelShown({ header, score, lives }) {
+  return { turnLabel: header === 'turn', score, lives };
 }
 
 /** The screen's text lines as the game holds them. */
@@ -65,18 +65,18 @@ export function captureHudPanel() {
 
   for (const turn of ['first', 'second']) {
     game.session.turn = turn;
-    hud.showPlayerTurnLabel();
+    hud.showTurn(game.session.turn, game.session.isTwoPlayerGame);
     note(`turn label ${turn}`);
 
     for (const score of [0, 7, 120, 99999, 999999]) {
       game.session.active.score = score;
-      hud.showActivePlayerScore();
+      hud.showScore(game.session.turn, game.session.active.score);
       note(`score ${turn} ${score}`);
     }
 
     for (const lives of [5, 3, 1, 0, 4]) {
       game.session.active.lives = lives;
-      hud.showActivePlayerLives();
+      hud.showLives(game.session.turn, game.session.active.lives);
 
       note(`lives ${turn} ${lives}`, { lives });
     }
@@ -84,14 +84,14 @@ export function captureHudPanel() {
 
   useMode(game, 1);
   game.session.turn = 'first';
-  hud.showPlayerTurnLabel();
+  hud.showTurn(game.session.turn, game.session.isTwoPlayerGame);
   note('turn label single player');
-  hud.showHighScoreLeader();
+  hud.showLeader(game.highScores.leader);
   note('leader');
 
   for (const seconds of [0, 5, 99, 100, 7, 120, 7]) {
     game.session.secondsRemaining = seconds;
-    hud.clock.show();
+    hud.clock.show(game.session.secondsRemaining);
     note(`clock ${seconds}`);
   }
 
@@ -100,7 +100,7 @@ export function captureHudPanel() {
 
   for (const seconds of [30, 9, 9, 9]) {
     game.session.secondsRemaining = seconds;
-    hud.clock.show();
+    hud.clock.show(game.session.secondsRemaining);
 
     for (let update = 0; update < 14; update++) {
       hud.clock.blinkLowTimeWarning();
@@ -125,36 +125,34 @@ export function captureHudPanel() {
   for (const health of [10, 7, 0, 11, 255, 3]) {
     held = health <= MOST ? health : held;
     player.health = held;
-    hud.gauges.showPlayer();
+    hud.updateStamina(player.health);
     note(`player stamina ${health}`);
   }
 
-  hud.gauges.clearOpponent();
+  slots.opponent = undefined;
+  hud.updateStamina(player.health);
   note('opponent cleared');
   const opponents = slots.items.filter(
     (entity) => entity.role !== undefined && entity !== slots.player,
   );
 
   for (const [index, entity] of opponents.slice(0, 2).entries()) {
-    hud.gauges.opponent = entity;
+    slots.opponent = entity;
     held = MOST;
 
     for (const health of [10, 6, 0, 12]) {
       held = health <= MOST ? health : held;
       entity.health = held;
-      hud.gauges.updateOpponent();
-      note(`opponent ${index} stamina ${health}`, hud.gauges.opponent?.index ?? null);
+      hud.updateStamina(slots.player.health, slots.updateOpponent()?.health);
+      note(`opponent ${index} stamina ${health}`, slots.opponent?.index ?? null);
     }
   }
 
-  hud.gauges.opponent = undefined;
+  slots.opponent = undefined;
 
   for (let update = 0; update < 3; update++) {
-    hud.gauges.updateOpponent();
-    note(`opponent search ${update}`, [
-      hud.gauges.opponent?.index ?? null,
-      hud.gauges.opponentCountdown,
-    ]);
+    hud.updateStamina(slots.player.health, slots.updateOpponent()?.health);
+    note(`opponent search ${update}`, [slots.opponent?.index ?? null, slots.opponentCountdown]);
   }
 
   for (const count of [1, 2]) {
@@ -232,17 +230,17 @@ export function captureOpponentPanel() {
             unit.health = 6;
           }
 
-          hud.gauges.opponent = followed === null ? undefined : slots.items[followed];
-          hud.gauges.opponentGauge = gauge;
-          hud.gauges.opponentCountdown = countdown;
-          hud.gauges.updateOpponent();
+          slots.opponent = followed === null ? undefined : slots.items[followed];
+          hud.opponentStamina = gauge;
+          slots.opponentCountdown = countdown;
+          hud.updateStamina(slots.player.health, slots.updateOpponent()?.health);
           rows.push([
             liveMask,
             followed,
             gauge ?? null,
             countdown,
-            hud.gauges.opponent?.index ?? null,
-            hud.gauges.opponentCountdown,
+            slots.opponent?.index ?? null,
+            slots.opponentCountdown,
             shownBy(hud),
           ]);
         }
@@ -317,14 +315,14 @@ export function captureScoreLeader() {
 
         session.turn = turn;
         session.active.score = score;
-        hud.showActivePlayerScore();
+        hud.showScore(game.session.turn, game.session.active.score);
 
         // With two players the second panel is theirs.
         if (players !== 2) {
-          hud.showHighScoreLeader();
+          hud.showLeader(game.highScores.leader);
         }
 
-        rows.push([turn ?? null, score, players, hud.leader.initials, shownBy(hud)]);
+        rows.push([turn ?? null, score, players, hud.leaderInitials, shownBy(hud)]);
       }
     }
   }
