@@ -7,7 +7,8 @@
 // tests/fixtures/, and the camera routes in tests/replays/camera-baseline.json. Their inputs (draws, keys,
 // route lengths) stay; their outputs come from the game. Then
 // the pins of tests/pins/, each fixture the whole output of its capture (the list at the end).
-//   node tools/baseline/write-baseline.mjs [--replace]
+//   node tools/baseline/write-baseline.mjs [--replace] [--only name-entry --only ui-residue]
+import { parseArgs } from 'node:util';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -42,48 +43,69 @@ const BASELINE = new URL('../../tests/replays/baseline.json', import.meta.url);
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const random = read('../../tests/replays/random.json');
 
+const {
+  values: { replace, only },
+} = parseArgs({
+  options: {
+    replace: { type: 'boolean' },
+    only: { type: 'string', multiple: true },
+  },
+});
+const pending = new Set(only);
+
+function selected(name) {
+  pending.delete(name);
+  return only === undefined || only.includes(name);
+}
+
 assert.ok(
-  !existsSync(BASELINE) || process.argv.includes('--replace'),
+  replace || (!only && !existsSync(BASELINE)),
   'tests/replays/baseline.json exists; pass --replace to write it again',
 );
 
-const tapes = {};
+if (selected('tapes')) {
+  const tapes = {};
 
-for (const scenario of [...scenarios, karate]) {
-  const tape = random[scenario.id];
-  const intervals = [];
-  const sound = soundWatcher();
-  let draws = 0;
+  for (const scenario of [...scenarios, karate]) {
+    const tape = random[scenario.id];
+    const intervals = [];
+    const sound = soundWatcher();
+    let draws = 0;
 
-  await replay(
-    scenario,
-    (frame, limit) => {
-      const next = tape[draws++];
+    await replay(
+      scenario,
+      (frame, limit) => {
+        const next = tape[draws++];
 
-      assert.deepEqual([frame, limit], next.slice(0, 2), `${scenario.id}: random request ${draws}`);
+        assert.deepEqual(
+          [frame, limit],
+          next.slice(0, 2),
+          `${scenario.id}: random request ${draws}`,
+        );
 
-      return next[2];
-    },
-    (actual) => {
-      intervals.push({
-        frame: actual.frame,
-        tick: actual.tick,
-        state: actual.ownState,
-        audio: actual.audio,
-      });
-    },
-    (frame, game) => sound.inspectFrame(frame, game),
-    undefined,
-    sound.onBoundary,
-    { pictures: false },
-  );
-  assert.equal(draws, tape.length, `${scenario.id}: every random draw`);
-  tapes[scenario.id] = { intervals, sound: sound.encoded() };
-  console.log(scenario.id, intervals.length);
+        return next[2];
+      },
+      (actual) => {
+        intervals.push({
+          frame: actual.frame,
+          tick: actual.tick,
+          state: actual.ownState,
+          audio: actual.audio,
+        });
+      },
+      (frame, game) => sound.inspectFrame(frame, game),
+      undefined,
+      sound.onBoundary,
+      { pictures: false },
+    );
+    assert.equal(draws, tape.length, `${scenario.id}: every random draw`);
+    tapes[scenario.id] = { intervals, sound: sound.encoded() };
+    console.log(scenario.id, intervals.length);
+  }
+
+  writeFileSync(BASELINE, `${JSON.stringify({ version: 1, tapes }, null, 2)}\n`);
+  console.log(`${Object.keys(tapes).length} tapes written`);
 }
-
-writeFileSync(BASELINE, `${JSON.stringify({ version: 1, tapes }, null, 2)}\n`);
-console.log(`${Object.keys(tapes).length} tapes written`);
 
 // The screens' baselines. Each keeps its inputs (draws, keys, lengths) and gets its outputs from the game.
 
@@ -103,6 +125,10 @@ function refreshed(stored, played, id) {
 const INPUTS = new Set(['random', 'draws', 'level', 'checkpoint']);
 
 async function rewrite(name, play) {
+  if (!selected(name)) {
+    return;
+  }
+
   const url = new URL(`../../tests/fixtures/${name}.json`, import.meta.url);
   const stored = JSON.parse(readFileSync(url, 'utf8'));
   const entries = {};
@@ -141,6 +167,10 @@ for (const [name, play] of [
   ['session-carryover', async () => framed(await playCarryover())],
   ['actor-play', captureActorPlay],
 ]) {
+  if (!selected(name)) {
+    continue;
+  }
+
   const url = new URL(`../../tests/fixtures/${name}.json`, import.meta.url);
   const stored = JSON.parse(readFileSync(url, 'utf8'));
 
@@ -148,7 +178,7 @@ for (const [name, play] of [
   console.log(name);
 }
 
-{
+if (selected('keyboard')) {
   // A press no page can produce (the test leaves it out) keeps its stored answer.
   const url = new URL('../../tests/fixtures/keyboard.json', import.meta.url);
   const stored = JSON.parse(readFileSync(url, 'utf8'));
@@ -166,7 +196,7 @@ for (const [name, play] of [
   console.log('keyboard', answers.length);
 }
 
-{
+if (selected('camera')) {
   const url = new URL('../../tests/replays/camera-baseline.json', import.meta.url);
   const stored = JSON.parse(readFileSync(url, 'utf8'));
   const routes = [];
@@ -242,6 +272,12 @@ const PINS = [
 // Each pin plays in a process of its own, as its test does: some pins still import adapters that change
 // the game for the whole process, and one pin's must not reach another's play.
 for (const [fixture, module, name] of PINS) {
+  if (
+    fixture === '*' ? only && !only.some((id) => id.startsWith('hud-panel-')) : !selected(fixture)
+  ) {
+    continue;
+  }
+
   const source = `const { ${name} } = await import(${JSON.stringify(new URL(module, import.meta.url).href)});
 process.stdout.write(JSON.stringify(await ${name}()));`;
   const played = JSON.parse(
@@ -255,6 +291,10 @@ process.stdout.write(JSON.stringify(await ${name}()));`;
   const fixtures = fixture === '*' ? played : { [fixture]: played };
 
   for (const [name, value] of Object.entries(fixtures)) {
+    if (!selected(name)) {
+      continue;
+    }
+
     writeFileSync(
       new URL(`../../tests/fixtures/${name}.json`, import.meta.url),
       `${JSON.stringify(value, null, 2)}\n`,
@@ -262,3 +302,5 @@ process.stdout.write(JSON.stringify(await ${name}()));`;
     console.log(name);
   }
 }
+
+assert.deepEqual([...pending], [], 'Unknown baseline names');
