@@ -9,7 +9,6 @@ import {
   MUSIC_KEY,
   SOUND_KEY,
 } from './index.js';
-import { GameExit } from './game-exit.js';
 import { Keyboard } from './keyboard.js';
 import { ok, type RandomInteger, randomInteger } from '../utils.js';
 import { Compositor } from '../rendering/compositor.js';
@@ -98,7 +97,7 @@ export class Game {
   private soundTick: number | undefined;
   /** Tick when the next frame is due. */
   private nextFrameTick = 1;
-  private stopped = false;
+  private stopRequested = false;
 
   /** Explicit options take precedence over the defaults supplied by the host. */
   constructor(
@@ -265,6 +264,10 @@ export class Game {
 
   /** The last key pressed since the previous poll, if any. */
   pollKey(): string | undefined {
+    if (this.isStopped()) {
+      return undefined;
+    }
+
     this.serviceSoundTimer();
     let last: string | undefined;
 
@@ -279,10 +282,6 @@ export class Game {
       last = key;
     }
 
-    if (this.stopped) {
-      throw new GameExit();
-    }
-
     return last;
   }
 
@@ -291,17 +290,26 @@ export class Game {
     return this.keyboard.heldButtons().has('attack');
   }
 
-  /** Ends the game: it is silent at once, and its loop leaves at its next poll or frame. */
+  /** A stopped game never resumes. Restart creates a new Game. */
+  isStopped(): boolean {
+    return this.stopRequested;
+  }
+
+  /** Silence the game immediately. The active loop returns when its current wait ends. */
   stop(): void {
-    this.stopped = true;
+    if (this.isStopped()) {
+      return;
+    }
+
+    this.stopRequested = true;
     this.soundTick = undefined;
     this.audio.silence();
   }
 
   /** Update the street, draw any shake, then present the still frame when it is due. */
   async renderFrame(): Promise<void> {
-    if (this.stopped) {
-      throw new GameExit();
+    if (this.isStopped()) {
+      return;
     }
 
     this.serviceSoundTimer();
@@ -324,11 +332,20 @@ export class Game {
       }
 
       this.camera.shaken = false;
+
+      if (this.isStopped()) {
+        return;
+      }
     }
 
     screen.compose();
 
     await this.waitUntilFrameIsDue();
+
+    if (this.isStopped()) {
+      return;
+    }
+
     this.session.passClockFrame();
     this.serviceSoundTimer();
     this.host.present(screen.picture);
@@ -355,7 +372,7 @@ export class Game {
     this.nextFrameTick++;
   }
 
-  /** Draws this many frames, polling before each for the key that leaves; 'to-menu' when it was pressed. */
+  /** Return control to the outer loop on the leave key or a host stop. */
   async waitFrames(frames: number): Promise<FlowStep> {
     for (let left = frames; left > 0; left--) {
       if (this.pollKey() === LEAVE_KEY) {
@@ -363,17 +380,31 @@ export class Game {
       }
 
       await this.renderFrame();
+
+      if (this.isStopped()) {
+        return 'to-menu';
+      }
     }
 
     return 'continue';
   }
 
-  /** The opening, then for as long as the page wants it: the lobby, and what was chosen there. */
+  /** Run the opening, menu and stages until the host calls stop(). */
   async run(): Promise<void> {
+    if (this.isStopped()) {
+      return;
+    }
+
     await this.lobby.open();
 
-    for (;;) {
-      this.startSession(await this.lobby.choose());
+    while (!this.isStopped()) {
+      const session = await this.lobby.choose();
+
+      if (!session || this.isStopped()) {
+        return;
+      }
+
+      this.startSession(session);
       await this.stagePlay.playStages();
     }
   }

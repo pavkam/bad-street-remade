@@ -2,7 +2,6 @@ import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Game } from '../dist/game/game.js';
-import { GameExit } from '../dist/game/game-exit.js';
 import embedded from '../dist/page/compiled-artwork.js';
 import { BrowserGame } from '../dist/page/browser-game.js';
 import { impact } from '../dist/sounds/impact.js';
@@ -552,8 +551,28 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   assert.equal(maskOf(active.keyboard.heldButtons()), 0);
   assert.equal(send('keyup', 'ArrowDown', 'ArrowDown'), false);
   assert.equal(active.pollKey(), 'ArrowDown');
-  send('keydown', 'KeyX', 'x', { ctrlKey: true });
-  assert.throws(() => active.pollKey(), GameExit);
+  assert.equal(send('keydown', 'KeyX', 'x', { ctrlKey: true }), true);
+  assert.equal(active.isStopped(), true);
+  assert.equal(active.pollKey(), undefined);
   end();
   await session;
+  assert.equal(h.elements.status.textContent, 'Game ended');
+});
+
+test('a failed run reports the error and still releases the session for restart', async (t) => {
+  const h = harness(t);
+  const failure = new Error('Failed to present a frame');
+  const log = t.mock.method(console, 'error', () => {});
+
+  t.mock.method(Game.prototype, 'run', async () => {
+    throw failure;
+  });
+  await h.browser.initialize(embedded);
+  await h.browser.start();
+
+  assert.deepEqual(log.mock.calls[0].arguments, [failure]);
+  assert.equal(h.elements.status.textContent, 'The game stopped unexpectedly');
+  assert.equal(h.elements.start.disabled, false);
+  assert.equal(h.intervals.size, 0);
+  assert.equal(h.contexts[0].closed, true);
 });
