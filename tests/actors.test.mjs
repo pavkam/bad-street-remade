@@ -101,9 +101,11 @@ test('the ride-in starts a native sequence and session reset disposes it', () =>
   assert.equal(game.units.unitOf(actor.state), undefined);
 });
 
-test('a motorcyclist can land in his riding pose when the street calls time', () => {
-  const { unit, services } = fixture(SpawnBehavior.Default, 'motorcyclist');
+test('a timed-out motorcyclist frees both places for the next rider', () => {
+  const { game, unit, services } = fixture(SpawnBehavior.Default, 'motorcyclist');
 
   beginAction(unit, unit.answerToTimeout(), services);
-  assert.equal(unit.state.shownPose.image, 'motorcyclist/ride-forward');
+  assert.equal(unit.removed, true);
+  assert.deepEqual(game.units.present(), []);
+  assert.notEqual(bringIn(game, 'motorcyclist'), unit);
 });
