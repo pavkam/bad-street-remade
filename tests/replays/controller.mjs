@@ -3,7 +3,7 @@ import { withRecordedSound } from '../adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
-import { BUNDLED_ARTWORK } from '../../dist/artwork/index.js';
+import artwork from '../../dist/page/compiled-artwork.js';
 import { Game } from '../../dist/game/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 
@@ -12,7 +12,6 @@ import { assertTapeInput } from './tape-input.mjs';
 import { replayCanvas } from './visible.mjs';
 import { frameState } from './game-state.mjs';
 
-const artwork = BUNDLED_ARTWORK;
 const FRAMES_PER_INTERVAL = 32;
 const characters = { Digit1: '1', Digit3: '3', Enter: '\r' };
 

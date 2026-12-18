@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { Game } from '../dist/game/game.js';
-import { BUNDLED_ARTWORK } from '../dist/artwork/index.js';
+import artwork from '../dist/page/compiled-artwork.js';
 import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
 import { bitmapFile, fileBitmap, loadRuntimeArtwork } from './adapters/artwork.mjs';
@@ -58,7 +58,6 @@ test('the page and Node get the pictures the authored files hold, decoded when t
   const files = readdirSync('assets/graphics', { recursive: true }).filter(
     (file) => file.endsWith('.png') && !file.startsWith('panoramas') && !file.startsWith('hud'),
   );
-  const artwork = BUNDLED_ARTWORK;
 
   assert.equal(existsSync('assets/graphics/city'), false);
   assert.equal(existsSync('assets/graphics/glyphs'), false);

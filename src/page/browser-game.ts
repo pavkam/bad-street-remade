@@ -3,11 +3,11 @@
 import type { UnitFamily } from '../units/families.js';
 import { browserAudioSink } from '../audio/browser-audio-sink.js';
 import { Game } from '../game/game.js';
-import type { GameEnvironment } from '../game/index.js';
+import type { GameArtwork, GameEnvironment } from '../game/index.js';
 import { GameExit } from '../game/game-exit.js';
 import { BrowserKeyboard } from '../keyboard/browser-keyboard.js';
-import { BUNDLED_ARTWORK, type GameArtwork } from '../artwork/index.js';
 import { BrowserPresenter } from '../rendering/browser-presenter.js';
+import shippedArtwork from './compiled-artwork.js';
 import fontUrl from './compiled-font.js';
 import { canvasFont } from '../rendering/canvas-font.js';
 import type { Font, Picture } from '../rendering/index.js';
@@ -61,7 +61,7 @@ export class BrowserGame implements GameEnvironment {
     });
   }
 
-  async initialize(artwork: GameArtwork = BUNDLED_ARTWORK): Promise<void> {
+  async initialize(artwork: GameArtwork = shippedArtwork): Promise<void> {
     if (this.phase !== 'loading') {
       return;
     }

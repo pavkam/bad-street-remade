@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
-import { BUNDLED_ARTWORK } from '../dist/artwork/index.js';
+import artwork from '../dist/page/compiled-artwork.js';
 import { hudPictureNames } from '../dist/hud/pictures.js';
 import { fileBitmap } from './adapters/artwork.mjs';
 
@@ -9,13 +9,9 @@ test('the status panel brings one picture for each piece of its bars, as its fil
   const files = readdirSync('assets/graphics/hud').sort();
 
   assert.deepEqual(files, hudPictureNames.map((name) => `${name}.png`).sort());
-  assert.deepEqual([...BUNDLED_ARTWORK.hud.keys()].sort(), [...hudPictureNames].sort());
+  assert.deepEqual([...artwork.hud.keys()].sort(), [...hudPictureNames].sort());
 
   for (const name of hudPictureNames) {
-    assert.deepEqual(
-      BUNDLED_ARTWORK.hud.get(name),
-      fileBitmap(`assets/graphics/hud/${name}.png`),
-      name,
-    );
+    assert.deepEqual(artwork.hud.get(name), fileBitmap(`assets/graphics/hud/${name}.png`), name);
   }
 });

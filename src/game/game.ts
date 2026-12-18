@@ -1,6 +1,6 @@
 import { Playfield } from '../streets/playfield/playfield.js';
 import { CombatEngine } from '../combat/engine.js';
-import type { FlowStep, GameBoundary, GameEnvironment, GameOptions } from './index.js';
+import type { FlowStep, GameArtwork, GameBoundary, GameEnvironment, GameOptions } from './index.js';
 import { GameExit } from './game-exit.js';
 import { FramePacer } from './frame-pacer.js';
 import { KeyReader } from './key-reader.js';
@@ -10,7 +10,6 @@ import { SoundTimer } from './sound-timer.js';
 import { type RandomInteger, randomInteger } from '../utils.js';
 import { Compositor } from '../rendering/compositor.js';
 import { PICTURE_SIZE } from '../rendering/index.js';
-import type { GameArtwork } from '../artwork/index.js';
 import { TextScreen } from '../lobby/text-screen.js';
 import { StreetScenery } from '../streets/street-scenery.js';
 import { FAMILIES, spritesWithPictures, type UnitFamily } from '../units/families.js';

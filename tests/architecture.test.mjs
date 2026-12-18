@@ -238,8 +238,8 @@ test('only the rendering system meets the pixels of the screen', () => {
   for (const file of files('src').filter((file) => file.endsWith('.ts'))) {
     const path = relative('.', file);
 
-    // The artwork makes pictures of the numbers in the files; testing.ts keeps a copy of what was shown.
-    if (!/^src\/(?:rendering|artwork|testing)/.test(path)) {
+    // The testing host keeps a copy of the presented picture.
+    if (!/^src\/(?:rendering|testing)/.test(path)) {
       assert.doesNotMatch(readFileSync(file, 'utf8'), /\.pixels\b/, path);
     }
   }

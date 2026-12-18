@@ -1,7 +1,7 @@
 import { layoutPictures, withDuskNames } from './street-layouts.mjs';
 import { colourOf, SCREEN_COLOURS } from '../../dist/rendering/colour.js';
 import { PALETTE } from './palette-numbers.mjs';
-import { BUNDLED_ARTWORK } from '../../dist/artwork/index.js';
+import shippedArtwork from '../../dist/page/compiled-artwork.js';
 
 // Artwork for the tests of the drawing: every shipped picture's name and size, with pixels made up here.
 // A repaint of the game's pictures therefore leaves those tests alone. Neighbouring pixels differ, so a
@@ -149,11 +149,11 @@ function standInFont(text) {
 }
 
 const artwork = {
-  splash: standIn('splash', BUNDLED_ARTWORK.splash),
-  title: standIn('title', BUNDLED_ARTWORK.title),
+  splash: standIn('splash', shippedArtwork.splash),
+  title: standIn('title', shippedArtwork.title),
   // About a quarter of a sprite shows what is behind it.
   sprites: new Map(
-    [...BUNDLED_ARTWORK.sprites].map(([name, picture]) => [
+    [...shippedArtwork.sprites].map(([name, picture]) => [
       name,
       doubled(
         standIn(`sprite/${name}`, halved(picture), (colour) =>
@@ -162,7 +162,7 @@ const artwork = {
       ),
     ]),
   ),
-  hud: standIns('hud', BUNDLED_ARTWORK.hud),
+  hud: standIns('hud', shippedArtwork.hud),
   panoramas: panoramaStandIns(),
 };
 

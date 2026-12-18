@@ -1,12 +1,23 @@
 // What the game asks of its host and tells it, and what it is built from. The game itself is `Game` (game.ts).
 import type { AudioSink } from '../audio/index.js';
 import type { Keyboard } from '../keyboard/index.js';
-import type { GameArtwork } from '../artwork/index.js';
 import type { Font, Picture } from '../rendering/index.js';
 import type { Street } from '../streets/street.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
 import type { Game } from './game.js';
+
+/** Shared interface and sprite pictures in their visible pixel order. */
+export interface GameArtwork {
+  splash: Picture;
+  title: Picture;
+  /** Every pose's picture, by the pose's image name (`player/walk-wide`). */
+  sprites: ReadonlyMap<string, Picture>;
+  /** The status panel's bar pieces, by name (`HudPictureName`). */
+  hud: ReadonlyMap<string, Picture>;
+  /** Optional replacements for the streets' panoramas, keyed by picture name. */
+  panoramas?: ReadonlyMap<string, Picture>;
+}
 
 /** What a game is built from: its streets and its families of units, its pictures and its random numbers. */
 export interface GameOptions {

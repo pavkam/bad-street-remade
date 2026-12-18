@@ -1,6 +1,6 @@
 import { font } from '../adapters/node-font.mjs';
 import assert from 'node:assert/strict';
-import { BUNDLED_ARTWORK } from '../../dist/artwork/index.js';
+import artwork from '../../dist/page/compiled-artwork.js';
 import { Game } from '../../dist/game/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 import { pendingKeys } from '../adapters/engine-views.mjs';
@@ -37,7 +37,7 @@ export async function replayFrames(kase, random) {
   let staged = false;
 
   const game = new Game(
-    { artwork: BUNDLED_ARTWORK, font },
+    { artwork, font },
     {
       randomInteger(limit) {
         const [bound, value] =

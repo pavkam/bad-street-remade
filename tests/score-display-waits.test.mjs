@@ -5,9 +5,8 @@ import test from 'node:test';
 import { Game } from '../dist/game/game.js';
 import { BrowserKeyboard } from '../dist/keyboard/browser-keyboard.js';
 import { scoreOf, setScore, useMode } from './adapters/session-probe.mjs';
-import { BUNDLED_ARTWORK } from '../dist/artwork/index.js';
+import artwork from '../dist/page/compiled-artwork.js';
 
-const artwork = BUNDLED_ARTWORK;
 const cases = [
   { name: 'unranked score', waits: 70 },
   { name: 'name entered', ranked: true, waits: 89 },
