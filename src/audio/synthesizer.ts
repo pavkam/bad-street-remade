@@ -160,6 +160,13 @@ export function synthesizer(output: AudioSink): SoundSystem {
     },
 
     refresh(): void {
+      // The theme can be waiting to resume while the channels still belong to a stopped effect.
+      if (started !== playing) {
+        audio.silence();
+
+        return;
+      }
+
       const pitches = audio.mixer.next(audio.audible);
 
       if (pitches.some((pitch) => pitch > 0)) {

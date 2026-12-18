@@ -84,7 +84,8 @@ of what it touches stays pinned.
   parts. The PC speaker alternated between the first and third and never played the second. The browser
   now plays all supplied parts at once. This restores 18 middle parts in the shipped music and effects.
   It also allows pitches below the old 768-unit cutoff, including the C1 in knockback. A finished part
-  goes silent even when other parts continue. These are audible differences from the DOS recordings.
+  goes silent even when other parts continue. Stopping an effect silences all its parts on the next
+  tick, including during the pause before music resumes. These are audible differences from the DOS recordings.
   [The score tests](../../tests/audio-effects.test.mjs) compare the restored parts to the archived notes
   step by step. [The browser test](../../tests/browser-e2e/audio.spec.mjs) checks the three opening tones
   together and compares the outer parts in the original speaker order with the recorded timeline.

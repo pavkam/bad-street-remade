@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Game } from '../dist/game/game.js';
 import { SoundPriority } from '../dist/units/sound-priority.js';
-import { extraLife, knockdown, streetTheme } from '../dist/sounds/index.js';
+import { extraLife, heldStrike, knockdown, streetTheme } from '../dist/sounds/index.js';
 import { soundsOf, startedCue } from './adapters/audio-cue.mjs';
 import { priorityOf, RECORDED_CUES } from './adapters/recorded/cue-numbers.mjs';
 import { withRecordedSound, withSingleSpeaker } from './adapters/recorded/recorded-sound.mjs';
@@ -181,6 +181,24 @@ test('an effect called off before it is heard leaves the theme as it was', () =>
     themeTicks(withRecordedSound, { ...run, act: callOff }),
     undisturbed,
     'in the original the theme fell silent for its pause',
+  );
+});
+
+test('stopping a held strike silences all its parts while the theme waits to resume', () => {
+  const ticks = themeTicks(asItIs, {
+    count: 108,
+    at: 100,
+    act(audio) {
+      audio.play(heldStrike, SoundPriority.heldStrike, 'a hold');
+      audio.tick();
+      audio.stop(heldStrike);
+    },
+  });
+
+  assert.deepEqual(ticks.slice(100, 107), Array(7).fill(undefined));
+  assert.ok(
+    ticks[107]?.some((hz) => hz > 0),
+    'the theme resumes after its 15-step pause',
   );
 });
 
