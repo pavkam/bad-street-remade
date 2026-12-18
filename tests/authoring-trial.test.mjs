@@ -25,9 +25,9 @@ const CHARGER_PRESET = 'charger';
 const MAFIOSO = rolesOf(FAMILIES)[UnitKind.Mafioso];
 const poses = unitPoses[UnitKind.Mafioso].poses;
 const RUN = [
-  step(poses.WalkWide, { hold: 1, ground: true, speed: 7 }),
-  step(poses.WalkUpright, { hold: 1 }),
-  step(poses.WalkStep, { hold: 1 }),
+  step(poses.WalkWide, { milliseconds: 56, ground: true, speed: 7 }),
+  step(poses.WalkUpright, { milliseconds: 56 }),
+  step(poses.WalkStep, { milliseconds: 56 }),
 ];
 
 /** Runs at the player on the mafioso's poses and strikes once when close; the timer sends it off. */
@@ -59,7 +59,7 @@ const CHARGER_SPAWN = {
   role: CHARGER_KIND,
   health: 2,
   entry: ENTER_FROM_RIGHT,
-  timeoutFrames: 480,
+  timeoutMilliseconds: 26667,
 };
 const CHARGER = {
   kinds: {

@@ -5,14 +5,15 @@ import {
   type ScreenLine,
   TEXT_HEIGHT,
 } from '../game/index.js';
+import { nowMilliseconds, simulationSteps } from '../timing.js';
 import { ok, requiredAt, validateInteger, validateObject } from '../utils.js';
 import type { HighScores } from './index.js';
 
-/** Name entry ends after this many consecutive polls without a key. */
-export const NAME_ENTRY_IDLE_POLLS = 7968;
+// Accept the current initials after 30 seconds without a key, even if a frame runs late.
+const NAME_ENTRY_TIMEOUT_MS = 30_000;
 
-const RANKED_SCORE_FRAMES = 89;
-const UNRANKED_SCORE_FRAMES = 70;
+const RANKED_SCORE_MS = 4944;
+const UNRANKED_SCORE_MS = 3889;
 const NAME_LENGTH = 3;
 const FIRST_ROW = 40;
 const NAME_COLUMN = 40;
@@ -65,7 +66,8 @@ export function highScores(game: Game): HighScores {
   async function takeName(rank: number): Promise<boolean> {
     const { score } = requiredAt(rows, rank);
     let initials = '';
-    let idlePolls = 0;
+    let lastInput = nowMilliseconds(game.clock);
+    let idleMilliseconds = 0;
     let endedByFire = false;
 
     entry = Object.freeze({
@@ -73,13 +75,14 @@ export function highScores(game: Game): HighScores {
       get letters() {
         return initials.length;
       },
-      get idlePolls() {
-        return idlePolls;
+      get idleMilliseconds() {
+        return idleMilliseconds;
       },
     });
 
     async function blink(): Promise<void> {
       await game.waitFrame();
+      idleMilliseconds = nowMilliseconds(game.clock) - lastInput;
       underscore = !underscore;
 
       // A full name has no cursor. Keep its picture while the blink phase still advances.
@@ -93,13 +96,17 @@ export function highScores(game: Game): HighScores {
     async function waitForRelease(): Promise<void> {
       do {
         await blink();
-      } while (!game.isStopped() && game.pollKey() !== undefined);
+      } while (
+        !game.isStopped() &&
+        idleMilliseconds < NAME_ENTRY_TIMEOUT_MS &&
+        game.pollKey() !== undefined
+      );
     }
 
     try {
       await waitForRelease();
 
-      while (!game.isStopped() && ++idlePolls < NAME_ENTRY_IDLE_POLLS) {
+      while (!game.isStopped() && idleMilliseconds < NAME_ENTRY_TIMEOUT_MS) {
         if (game.readFire()) {
           endedByFire = true;
           break;
@@ -111,6 +118,10 @@ export function highScores(game: Game): HighScores {
           return false;
         }
 
+        if (idleMilliseconds >= NAME_ENTRY_TIMEOUT_MS) {
+          break;
+        }
+
         game.boundary('high-score.key');
         const key = game.pollKey();
 
@@ -119,7 +130,8 @@ export function highScores(game: Game): HighScores {
         }
 
         ok(typeof key === 'string', 'Expected a name entry key');
-        idlePolls = 0;
+        lastInput = nowMilliseconds(game.clock);
+        idleMilliseconds = 0;
 
         if (key === '\r' || key === LEAVE_KEY) {
           break;
@@ -197,13 +209,10 @@ export function highScores(game: Game): HighScores {
         }
       }
 
-      const frames = rank >= 0 ? RANKED_SCORE_FRAMES : UNRANKED_SCORE_FRAMES;
+      const milliseconds = rank >= 0 ? RANKED_SCORE_MS : UNRANKED_SCORE_MS;
 
-      for (let remaining = frames; remaining > 0; remaining--) {
-        if (
-          (await game.waitFrames(1)) === 'to-menu' ||
-          (await game.lobby.checkDemoExit()) === 'to-menu'
-        ) {
+      for (let remaining = simulationSteps(milliseconds); remaining > 0; remaining--) {
+        if ((await game.wait()) === 'to-menu' || (await game.lobby.checkDemoExit()) === 'to-menu') {
           return 'to-menu';
         }
 

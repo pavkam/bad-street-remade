@@ -68,14 +68,14 @@ class Fatty extends Fighter {
   }
 
   protected *walk(): UnitSequence {
-    yield this.presentFrame(step(poses.WalkWide, { hold: 2, ground: true, speed: 4.5 }));
-    yield this.presentFrame(step(poses.WalkUpright, { hold: 2 }));
-    yield this.presentFrame(step(poses.WalkForward, { hold: 2 }));
-    yield this.presentFrame(step(poses.WalkBent, { hold: 2 }));
+    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 111, ground: true, speed: 4.5 }));
+    yield this.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
+    yield this.presentFrame(step(poses.WalkForward, { milliseconds: 111 }));
+    yield this.presentFrame(step(poses.WalkBent, { milliseconds: 111 }));
   }
 
   protected *bump(): UnitSequence {
-    yield this.presentFrame(step(poses.StrikeReady, { hold: 4, speed: 6 }));
+    yield this.presentFrame(step(poses.StrikeReady, { milliseconds: 222, speed: 6 }));
     this.setInterruption(Interruption.ByHitsOnly);
 
     const bumps = this.countedPasses(BUMPS);

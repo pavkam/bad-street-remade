@@ -52,7 +52,7 @@ export abstract class Jump extends Action {
 
     // The landing sounds just before its pose.
     this.player.sound(landing, SoundPriority.footfall, 'the player lands');
-    yield this.show(poses.WalkUpright, { hold: 2 });
+    yield this.show(poses.WalkUpright, { milliseconds: 111 });
     yield this.player.refresh();
   }
 

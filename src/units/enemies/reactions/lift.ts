@@ -23,7 +23,7 @@ function* slamDown(unit: Fighter): UnitSequence {
   const slamCycles = unit.countedPasses(SLAM_CYCLES);
 
   do {
-    yield unit.presentFrame(step('head', { hold: 4 }));
+    yield unit.presentFrame(step('head', { milliseconds: 222 }));
   } while (slamCycles.another());
 
   unit.changeSize('previous');
@@ -43,10 +43,10 @@ export function* heldLiftReaction(unit: Fighter): UnitSequence {
       create: () => restoreLiftAsset(unit),
     });
     yield* unit.playSteps([
-      { frame: step('recoil', { hold: 2, shift: 12 }), shiftBefore: -16 },
-      { frame: step('recoil', { hold: 2, shift: 29 }), shiftBefore: -32 },
-      { frame: step('recoil', { hold: 2 }) },
-      { frame: step('recoil', { hold: 2, shift: -9 }), shiftBefore: 10 },
+      { frame: step('recoil', { milliseconds: 111, shift: 12 }), shiftBefore: -16 },
+      { frame: step('recoil', { milliseconds: 111, shift: 29 }), shiftBefore: -32 },
+      { frame: step('recoil', { milliseconds: 111 }) },
+      { frame: step('recoil', { milliseconds: 111, shift: -9 }), shiftBefore: 10 },
     ]);
 
     if (unit.tooHeavyToLift) {
@@ -88,9 +88,9 @@ export function* heldComboReaction(unit: Fighter): UnitSequence {
     do {
       unit.nudge(COMBO_SHIFT);
       unit.alignPartnerAnchor(player.Ready);
-      yield unit.presentFrame(step('recoil', { hold: 2, ground: true }));
+      yield unit.presentFrame(step('recoil', { milliseconds: 111, ground: true }));
       unit.nudge(-COMBO_SHIFT);
-      yield unit.presentFrame(step('reel', { hold: 2 }));
+      yield unit.presentFrame(step('reel', { milliseconds: 111 }));
     } while (unit.carriedCountLeft(COMBO_CYCLES) || unit.isStaminaDepleted());
   }
 }

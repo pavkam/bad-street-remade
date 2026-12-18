@@ -103,8 +103,8 @@ class Scalper extends Enemy {
 
   protected *pauseAndPatrol(): UnitSequence {
     for (;;) {
-      yield this.presentFrame(step('stance', { hold: 4, stop: true }));
-      yield this.presentFrame(step('stance', { hold: 4 }));
+      yield this.presentFrame(step('stance', { milliseconds: 222, stop: true }));
+      yield this.presentFrame(step('stance', { milliseconds: 222 }));
 
       do {
         yield* this.walk();
@@ -151,18 +151,18 @@ class Scalper extends Enemy {
         return;
       }
 
-      yield this.presentFrame(step('openCoat', { hold: 2, stop: true }));
+      yield this.presentFrame(step('openCoat', { milliseconds: 111, stop: true }));
 
       // Both are tried, and the street has room for one of them: that is what keeps him from dropping both.
       if (!this.chance(SKIP_BOMB_PERCENT) && !this.launchBomb()) {
-        yield this.presentFrame(step('openCoat', { hold: 4, stop: true }));
+        yield this.presentFrame(step('openCoat', { milliseconds: 222, stop: true }));
         yield* this.leaveScene();
 
         return;
       }
 
       this.launchHeart();
-      yield this.presentFrame(step('openCoat', { hold: 4, stop: true }));
+      yield this.presentFrame(step('openCoat', { milliseconds: 222, stop: true }));
     }
 
     yield* this.leaveScene();
@@ -189,9 +189,9 @@ class Scalper extends Enemy {
   }
 
   protected *walk(): UnitSequence {
-    yield this.presentFrame(step('stance', { hold: 2, speed: 3 }));
-    yield this.presentFrame(step('walkSecond', { hold: 2 }));
-    yield this.presentFrame(step('walkThird', { hold: 2 }));
+    yield this.presentFrame(step('stance', { milliseconds: 111, speed: 3 }));
+    yield this.presentFrame(step('walkSecond', { milliseconds: 111 }));
+    yield this.presentFrame(step('walkThird', { milliseconds: 111 }));
   }
 
   protected *run(): UnitSequence {
@@ -271,7 +271,7 @@ const ENTRY_NEARER_UNITS = 40;
 /** The ticket scalper, and the one nobody sees, who drops a bomb or a heart all the same. */
 export const scalper = enemy({
   name: UnitKind.Scalper,
-  attributes: { health: 10, timeoutFrames: 128 },
+  attributes: { health: 10, timeoutMilliseconds: 7111 },
   poses: sheet,
   enters: {
     right: { entry: enterFacingLeftAt(ENTER_FROM_RIGHT_X - ENTRY_NEARER_UNITS) },

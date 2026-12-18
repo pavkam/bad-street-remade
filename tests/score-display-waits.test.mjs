@@ -96,9 +96,9 @@ async function observe(scenario) {
   const score = scenario.ranked ? 0x34_5678 : 0;
 
   setScore(session.active, score);
-  const wait = game.waitFrames.bind(game);
+  const wait = game.wait.bind(game);
 
-  game.waitFrames = (frames) => {
+  game.wait = (milliseconds) => {
     waits++;
 
     if (waits === scenario.keyAt) {
@@ -106,7 +106,7 @@ async function observe(scenario) {
       game.keyboard.release('Digit1');
     }
 
-    return wait(frames);
+    return wait(milliseconds);
   };
 
   if (scenario.attract) {

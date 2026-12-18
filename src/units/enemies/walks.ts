@@ -11,7 +11,7 @@ export function* timedRemoval(unit: Fighter): UnitSequence {
   const rests = unit.countedPasses(RESTS);
 
   do {
-    yield unit.presentFrame(step('grounded', { hold: 4 }));
+    yield unit.presentFrame(step('grounded', { milliseconds: 222 }));
   } while (rests.another());
 
   yield unit.remove();
@@ -19,9 +19,9 @@ export function* timedRemoval(unit: Fighter): UnitSequence {
 
 /** One stride of the standard walk. Many kinds share it, so it names parts of a sheet, not poses. */
 export const STRIDE = [
-  step('stance', { hold: 2, ground: true, speed: 3.75 }),
-  step('walkSecond', { hold: 2 }),
-  step('walkThird', { hold: 2 }),
+  step('stance', { milliseconds: 111, ground: true, speed: 3.75 }),
+  step('walkSecond', { milliseconds: 111 }),
+  step('walkThird', { milliseconds: 111 }),
 ] as const;
 
 export function* standardWalk(unit: Fighter): UnitSequence {
@@ -29,10 +29,10 @@ export function* standardWalk(unit: Fighter): UnitSequence {
 }
 
 export function* fourFrameWalk(unit: Fighter): UnitSequence {
-  yield unit.presentFrame(step('stance', { hold: 2, speed: 6 }));
-  yield unit.presentFrame(step('walkSecond', { hold: 2 }));
-  yield unit.presentFrame(step('walkThird', { hold: 2 }));
-  yield unit.presentFrame(step('walkFourth', { hold: 2 }));
+  yield unit.presentFrame(step('stance', { milliseconds: 111, speed: 6 }));
+  yield unit.presentFrame(step('walkSecond', { milliseconds: 111 }));
+  yield unit.presentFrame(step('walkThird', { milliseconds: 111 }));
+  yield unit.presentFrame(step('walkFourth', { milliseconds: 111 }));
 }
 
 export function* standardExit(unit: Fighter): UnitSequence {

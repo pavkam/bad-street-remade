@@ -7,6 +7,7 @@ import { Reaction } from './reaction.js';
 import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
+const KNOCKDOWN_POSE_MS = 222;
 
 /** The fall of a heavy blow: the height gained (negative is a drop) in each update of the arc. */
 /* eslint-disable @typescript-eslint/no-magic-numbers -- heights, one per frame */
@@ -38,12 +39,7 @@ export class HeavyKnockdown extends Reaction {
       return;
     }
 
-    const rests = this.player.countedPasses(this.player.game.rules.player.lieDownRounds);
-
-    do {
-      yield this.show(poses.Grounded, { hold: 4 });
-    } while (rests.another());
-
+    yield* this.stayDown(this.player.game.rules.player.lieDownMilliseconds, KNOCKDOWN_POSE_MS);
     yield this.player.refresh();
   }
 }

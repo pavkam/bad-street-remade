@@ -1,3 +1,4 @@
+import { simulationSteps } from '../../timing.js';
 import { wrapPage } from '../world.js';
 import { requiredAt } from '../../utils.js';
 import { headingOf } from '../facing.js';
@@ -18,8 +19,8 @@ const FLYING_PIECE_DROPS: readonly number[] = Object.values({
   slowest: 6,
 });
 
-/** A flying piece keeps moving on its own for this many frames after each vertical step (see `MotionFrames`). */
-const MOTION_FRAMES_AFTER_STEP = 20;
+/** A flying piece keeps moving on its own for this many milliseconds after each vertical step (see `MotionFrames`). */
+const MOTION_AFTER_STEP_MS = 1111;
 /** The top of the play area: a flying piece that has risen above this row is out of play (rows count down the screen). */
 const CEILING_ROW = 20;
 
@@ -65,7 +66,7 @@ export abstract class Projectile extends Unit {
 
     // A ball that drops past the page's bottom row comes back at its top.
     unit.y = wrapPage(requiredAt(FLYING_PIECE_DROPS, phase) + unit.y);
-    unit.motion.framesLeft = MOTION_FRAMES_AFTER_STEP;
+    unit.motion.framesLeft = simulationSteps(MOTION_AFTER_STEP_MS);
   }
 
   /** Whether the unit has risen above the ceiling row (rows count down the screen, so smaller is higher). */

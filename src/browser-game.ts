@@ -4,7 +4,7 @@ import { game } from './game/game.js';
 import type { Game, GameArtwork, GameOptions, TimingProvider } from './game/index.js';
 import { validateGame } from './game/validation.js';
 import { DisplayAspectRatio } from './geometry.js';
-import { GameParameters } from './parameters.js';
+import { STEP_MS } from './timing.js';
 import { browserRenderer } from './rendering/browser-renderer.js';
 import { canvasFont } from './rendering/canvas-font.js';
 import type { Font, Renderer } from './rendering/index.js';
@@ -12,7 +12,6 @@ import { requiredElement, validateInteger, validateNumber, validateObject } from
 import shippedArtwork from './compiled-artwork.js';
 import fontUrl from './compiled-font.js';
 
-const TICK_MILLISECONDS = 1000 / GameParameters.clock.framesPerSecond;
 const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';
 
 /** The browser page supplies timing, drawing and sound for each run. */
@@ -155,7 +154,7 @@ export function browserGame(
         const current = game({ ...display, clock: page, speaker, renderer, streets, families });
 
         active = current;
-        timer = setInterval(() => current.serviceSoundTimer(), TICK_MILLISECONDS);
+        timer = setInterval(() => current.serviceSoundTimer(), STEP_MS);
         canvas.focus();
         button.hidden = true;
         status.textContent = HELP_TEXT;
@@ -183,13 +182,16 @@ export function browserGame(
       listeners.abort();
       await stopSession();
     },
+    readMilliseconds() {
+      return performance.now() - startedAt;
+    },
     readTick() {
-      return Math.floor((performance.now() - startedAt) / TICK_MILLISECONDS);
+      return Math.floor((performance.now() - startedAt) / STEP_MS);
     },
     async waitForNextTick(previous) {
       validateInteger(previous, 'previous');
 
-      const due = startedAt + (previous + 1) * TICK_MILLISECONDS;
+      const due = startedAt + (previous + 1) * STEP_MS;
       let tick = page.readTick();
 
       // A browser timer can wake before the tick's deadline.

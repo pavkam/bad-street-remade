@@ -66,9 +66,9 @@ const FAST_SHAKES = 3;
 const HOVERS = 12;
 const TURNS = 3;
 
-/** She shakes the purse, holding each of its two poses for `hold` frames: the fewer, the faster. */
-function shake({ hold }: { readonly hold: number }): readonly UnitFrame[] {
-  return [step(poses.PurseDrawn, { hold }), step(poses.PurseRaised, { hold })];
+/** She shakes the purse, holding each of its two poses for the given milliseconds. */
+function shake({ milliseconds }: { readonly milliseconds: number }): readonly UnitFrame[] {
+  return [step(poses.PurseDrawn, { milliseconds }), step(poses.PurseRaised, { milliseconds })];
 }
 
 /** The purse lifts her off the ground, faster and faster sideways. */
@@ -136,8 +136,8 @@ class Granny extends Fighter {
   }
 
   protected *walk(): UnitSequence {
-    yield this.presentFrame(step(poses.WalkWide, { hold: 2, speed: 3 }));
-    yield this.presentFrame(step(poses.WalkUpright, { hold: 2 }));
+    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 111, speed: 3 }));
+    yield this.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
   }
 
   /** A bubble says that the player has earned more of her purse; otherwise she may show it off. */
@@ -168,18 +168,18 @@ class Granny extends Fighter {
   /** She shakes the purse, faster and faster, and may rise from the ground, until she walks on. */
   private *showOff(): UnitSequence {
     this.face('partner');
-    yield this.presentFrame(step(poses.PurseDrawn, { hold: 4, stop: true }));
-    yield this.presentFrame(step(poses.PurseRaised, { hold: 4 }));
+    yield this.presentFrame(step(poses.PurseDrawn, { milliseconds: 222, stop: true }));
+    yield this.presentFrame(step(poses.PurseRaised, { milliseconds: 222 }));
 
     if (!this.isBeyondEntryLimit()) {
       this.say(SpawnBehavior.ExclamationBubble);
     }
 
-    yield* this.presentFrames(shake({ hold: 3 }));
-    yield* this.presentFrames(shake({ hold: 2 }));
+    yield* this.presentFrames(shake({ milliseconds: 167 }));
+    yield* this.presentFrames(shake({ milliseconds: 111 }));
 
     do {
-      yield* this.presentFrames(shake({ hold: 1 }));
+      yield* this.presentFrames(shake({ milliseconds: 56 }));
     } while (this.carriedCountLeft(FAST_SHAKES));
 
     this.setInterruption(Interruption.ByNothing);
@@ -189,10 +189,10 @@ class Granny extends Fighter {
     }
 
     this.setInterruption(Interruption.ByAnything);
-    yield this.presentFrame(step(poses.WalkWide, { hold: 4 }));
-    yield* this.presentFrames(shake({ hold: 2 }));
-    yield* this.presentFrames(shake({ hold: 3 }));
-    yield* this.presentFrames(shake({ hold: 4 }));
+    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 222 }));
+    yield* this.presentFrames(shake({ milliseconds: 111 }));
+    yield* this.presentFrames(shake({ milliseconds: 167 }));
+    yield* this.presentFrames(shake({ milliseconds: 222 }));
   }
 
   private *liftOff(): UnitSequence {
@@ -210,12 +210,12 @@ class Granny extends Fighter {
 
   protected *turn(): UnitSequence {
     yield this.presentFrame(step(poses.PurseDrawn, { stop: true }));
-    yield this.presentFrame(step(poses.PurseRaised, { hold: 2 }));
+    yield this.presentFrame(step(poses.PurseRaised, { milliseconds: 111 }));
 
     do {
       this.sound(grannyTurn, SoundPriority.footfall, 'the granny turns');
       this.face('partner');
-      yield* this.presentFrames(shake({ hold: 2 }));
+      yield* this.presentFrames(shake({ milliseconds: 111 }));
     } while (this.carriedCountLeft(TURNS));
   }
 
@@ -371,8 +371,8 @@ export const granny = enemy({
   poses: sheet,
   // Two entries that differ in side, health (4 and 3) and timeout (15 and 20).
   enters: {
-    right: { health: 4, timeoutFrames: 240 },
-    left: { health: 3, timeoutFrames: 320 },
+    right: { health: 4, timeoutMilliseconds: 13333 },
+    left: { health: 3, timeoutMilliseconds: 17778 },
   },
   companions: [grannyPurse],
   unit: () => Granny,

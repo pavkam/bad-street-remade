@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
-import { NAME_ENTRY_IDLE_POLLS } from '../dist/lobby/high-scores.js';
+import { STEP_MS } from '../dist/timing.js';
 import { runHighScoreScreen } from './adapters/high-score-screen.mjs';
 import { testHost } from '../dist/testing/test-host.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
@@ -42,7 +42,7 @@ function enterName(score, readNameKey) {
     createGame(),
     {
       async waitFrame() {},
-      async waitFrames() {
+      async wait() {
         return 'continue';
       },
       readFire: () => false,
@@ -78,14 +78,80 @@ test('a tied score follows the earlier player and a blank name shows a question 
   ]);
 });
 
-test('typing restarts the full idle wait before accepting a short name', async () => {
-  let polls = 0;
-  const { table, entry } = await enterName(10000, () => (++polls === 3 ? 'A' : undefined));
+const timeoutTicks = Math.round(30_000 / STEP_MS);
 
-  assert.equal(polls, 3 + NAME_ENTRY_IDLE_POLLS - 1);
-  assert.equal(entry.idlePolls, NAME_ENTRY_IDLE_POLLS);
-  assert.equal(table.entry, undefined);
-  assert.equal(table.leader.name, 'A  ');
+for (const [typed, expected] of [
+  ['', '?  '],
+  ['A', 'A  '],
+  ['ABC', 'ABC'],
+]) {
+  test(`initials "${typed}" are accepted after 30 seconds without a key`, async () => {
+    const keys = [...typed];
+    let lastInput = 0;
+    let finished;
+    const host = testHost({
+      onBoundary(name, current) {
+        const tick = current.clock.readTick();
+
+        if (name === 'high-score.key' && keys.length && tick - lastInput === timeoutTicks - 1) {
+          const key = keys.shift();
+
+          current.keyboard.press(`Key${key}`, key);
+          current.keyboard.release(`Key${key}`);
+          lastInput = tick;
+        }
+
+        if (name === 'frame.before' && !current.highScores.entry) {
+          finished ??= tick;
+        }
+      },
+    });
+    const game = createGame({ ...STAND_IN_DISPLAY, ...host });
+
+    game.startSession(game.newGame(1));
+    await game.highScores.show(10000);
+    assert.deepEqual(keys, []);
+    assert.equal(finished - lastInput, timeoutTicks);
+    assert.equal(game.highScores.entry, undefined);
+    assert.equal(game.highScores.leader.name, expected);
+  });
+}
+
+test('a late frame counts towards the 30 seconds of inactivity', async () => {
+  let polls = 0;
+  const host = testHost({
+    onBoundary(name) {
+      if (name === 'high-score.key' && ++polls === 1) {
+        host.clock.tick += timeoutTicks;
+      }
+    },
+  });
+  const game = createGame({ ...STAND_IN_DISPLAY, ...host });
+
+  game.startSession(game.newGame(1));
+  await game.highScores.show(10000);
+  assert.equal(game.highScores.leader.name, '?  ');
+  assert.equal(polls, 1);
+});
+
+test('the browser clock expires at 30,000 milliseconds even with very few input polls', async () => {
+  const polls = [];
+  const host = testHost({
+    onBoundary(name) {
+      if (name === 'high-score.key') {
+        polls.push(host.clock.readMilliseconds());
+      }
+    },
+  });
+  const readings = [1000, 1055, 30999, 31000];
+
+  host.clock.readMilliseconds = () => readings[host.clock.tick];
+  const game = createGame({ ...STAND_IN_DISPLAY, ...host });
+
+  game.startSession(game.newGame(1));
+  await game.highScores.show(10000);
+  assert.deepEqual(polls, [30999]);
+  assert.equal(game.highScores.leader.name, '?  ');
 });
 
 test('an invalid score is rejected before the table or screen changes', async () => {

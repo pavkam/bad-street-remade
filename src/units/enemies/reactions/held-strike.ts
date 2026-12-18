@@ -29,12 +29,12 @@ export function* heldStrikeReaction(unit: Fighter): UnitSequence {
   unit.face('attacker');
   unit.nudge(PULL_SHIFT);
   unit.alignPartnerAnchor(playerSheet.poses.Ready);
-  yield unit.presentFrame(step('recoil', { hold: 3, ground: true }));
+  yield unit.presentFrame(step('recoil', { milliseconds: 167, ground: true }));
   unit.nudge(SWAY_SHIFT);
-  yield unit.presentFrame(step('stance', { hold: 4 }));
+  yield unit.presentFrame(step('stance', { milliseconds: 222 }));
   unit.face('forward');
   unit.nudge(SWAY_SHIFT);
-  yield unit.presentFrame(step('recoil', { hold: 4 }));
+  yield unit.presentFrame(step('recoil', { milliseconds: 222 }));
 
   for (;;) {
     unit.payBlow(unit.game.rules.blows.heldStrike);
@@ -42,12 +42,12 @@ export function* heldStrikeReaction(unit: Fighter): UnitSequence {
     do {
       unit.face('backward');
       unit.nudge(LUNGE_SHIFT);
-      yield unit.presentFrame(step('recoil', { hold: 3 }));
+      yield unit.presentFrame(step('recoil', { milliseconds: 167 }));
       unit.nudge(SWAY_SHIFT);
-      yield unit.presentFrame(step('stance', { hold: 3 }));
+      yield unit.presentFrame(step('stance', { milliseconds: 167 }));
       unit.face('forward');
       unit.nudge(SWAY_SHIFT);
-      yield unit.presentFrame(step('recoil', { hold: 3 }));
+      yield unit.presentFrame(step('recoil', { milliseconds: 167 }));
     } while (unit.isStaminaDepleted());
   }
 }

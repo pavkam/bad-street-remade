@@ -20,10 +20,10 @@ export class RaisedStrike extends Attack {
 
     if (this.player.strike(RaisedStrike.hit)) {
       yield* this.player.playSteps([
-        { frame: step(poses.StrikeExtended, { hold: 2 }) },
-        { frame: step(poses.StrikeRecoil, { hold: 2 }), shiftBefore: 4 },
-        { frame: step(poses.LiftOverhead, { hold: 4 }), shiftBefore: 8 },
-        { frame: step(poses.JumpRaised, { hold: 2 }), shiftBefore: 2 },
+        { frame: step(poses.StrikeExtended, { milliseconds: 111 }) },
+        { frame: step(poses.StrikeRecoil, { milliseconds: 111 }), shiftBefore: 4 },
+        { frame: step(poses.LiftOverhead, { milliseconds: 222 }), shiftBefore: 8 },
+        { frame: step(poses.JumpRaised, { milliseconds: 111 }), shiftBefore: 2 },
       ]);
 
       if (this.targetIs('tooHeavyToLift')) {

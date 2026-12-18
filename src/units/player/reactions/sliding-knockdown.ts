@@ -26,11 +26,11 @@ export class SlidingKnockdown extends Reaction {
       return;
     }
 
-    yield this.show(poses.Grounded, { hold: 4 });
-    yield this.show(poses.Grounded, { hold: 4 });
-    yield this.show(poses.Grounded, { hold: 4 });
-    yield this.show(poses.Grounded, { hold: 4 });
-    yield this.show(poses.FallingSeated, { hold: 2 });
+    yield this.show(poses.Grounded, { milliseconds: 222 });
+    yield this.show(poses.Grounded, { milliseconds: 222 });
+    yield this.show(poses.Grounded, { milliseconds: 222 });
+    yield this.show(poses.Grounded, { milliseconds: 222 });
+    yield this.show(poses.FallingSeated, { milliseconds: 111 });
     yield this.player.refresh();
   }
 }

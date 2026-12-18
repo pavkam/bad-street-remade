@@ -23,17 +23,17 @@ export class RepeatedStrike extends Attack {
       return;
     }
 
-    yield* this.swing({ windUp: 4, swing: 4, recover: 4 });
+    yield* this.swing({ windUp: 222, swing: 222, recover: 222 });
 
     for (;;) {
       this.player.face('forward');
-      yield this.show(poses.StrikeRecoil, { hold: 2 });
+      yield this.show(poses.StrikeRecoil, { milliseconds: 111 });
 
       if (!this.stillAsked()) {
         break;
       }
 
-      yield* this.swing({ windUp: 1, swing: 3, recover: 2 });
+      yield* this.swing({ windUp: 56, swing: 167, recover: 111 });
 
       if (!this.stillAsked()) {
         break;
@@ -43,22 +43,22 @@ export class RepeatedStrike extends Attack {
     }
 
     this.letGo();
-    yield this.show(poses.StrikeRecoil, { hold: 2 });
-    yield this.show(poses.Ready, { hold: 2 });
+    yield this.show(poses.StrikeRecoil, { milliseconds: 111 });
+    yield this.show(poses.Ready, { milliseconds: 111 });
     yield this.player.refresh();
   }
 
-  /** One swing, each part held for so many frames: wind up, swing, recover facing back. */
-  private *swing(hold: {
+  /** One swing, each part held for the given milliseconds: wind up, swing, recover facing back. */
+  private *swing(duration: {
     readonly windUp: number;
     readonly swing: number;
     readonly recover: number;
   }): UnitSequence {
-    yield this.show(poses.StrikeRecoil, { hold: hold.windUp });
+    yield this.show(poses.StrikeRecoil, { milliseconds: duration.windUp });
     this.player.nudge(SWING_SHIFT);
-    yield this.show(poses.StrikeRaised, { hold: hold.swing });
+    yield this.show(poses.StrikeRaised, { milliseconds: duration.swing });
     this.player.face('backward');
     this.player.nudge(-SWING_SHIFT);
-    yield this.show(poses.StrikeRecoil, { hold: hold.recover });
+    yield this.show(poses.StrikeRecoil, { milliseconds: duration.recover });
   }
 }

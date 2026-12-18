@@ -1,13 +1,14 @@
 import type { Game, ScreenLine } from '../game/index.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import { validateInteger, validateObject } from '../utils.js';
+import { nowMilliseconds, simulationSteps } from '../timing.js';
 import type { Lobby } from './index.js';
 
-/** The menu starts the demo after this many frames without a choice. */
-export const IDLE_FRAMES_BEFORE_DEMO = 160;
+/** Time from the first visible menu picture to the demo, in milliseconds. */
+export const DEMO_IDLE_MS = 8833;
 
-const OPENING_IMAGE_SECONDS = 3;
-const DEMO_EXIT_WAITS = 100;
+const OPENING_IMAGE_MS = 3000;
+const DEMO_EXIT_MS = 5556;
 // The original menu offers the first three streets and remembers progress only below street eight.
 const INITIAL_STREETS = 3;
 const FIRST_UNLISTED_STREET = 8;
@@ -64,7 +65,7 @@ export function lobby(game: Game): Lobby {
     async open() {
       const { assets } = game;
 
-      await game.showImage(assets.splash, OPENING_IMAGE_SECONDS);
+      await game.showImage(assets.splash, OPENING_IMAGE_MS);
 
       if (game.isStopped()) {
         return;
@@ -72,7 +73,7 @@ export function lobby(game: Game): Lobby {
 
       game.startSoundTimer();
       game.audio.playMusic();
-      await game.showImage(assets.title, OPENING_IMAGE_SECONDS);
+      await game.showImage(assets.title, OPENING_IMAGE_MS);
 
       if (game.isStopped()) {
         return;
@@ -104,10 +105,13 @@ export function lobby(game: Game): Lobby {
         }
 
         game.boundary('menu.ready');
-        let idleFrames = 0;
+        let visibleSince: number | undefined;
 
         while (!game.isStopped()) {
-          if (idleFrames === IDLE_FRAMES_BEFORE_DEMO) {
+          if (
+            visibleSince !== undefined &&
+            nowMilliseconds(game.clock) - visibleSince >= DEMO_IDLE_MS
+          ) {
             return game.newDemo();
           }
 
@@ -129,7 +133,7 @@ export function lobby(game: Game): Lobby {
           }
 
           await game.waitFrame();
-          idleFrames++;
+          visibleSince ??= nowMilliseconds(game.clock);
         }
       }
 
@@ -160,8 +164,8 @@ export function lobby(game: Game): Lobby {
         return;
       }
 
-      for (let remaining = DEMO_EXIT_WAITS; remaining > 0; remaining--) {
-        if ((await game.waitFrames(1)) === 'to-menu' || game.readFire()) {
+      for (let remaining = simulationSteps(DEMO_EXIT_MS); remaining > 0; remaining--) {
+        if ((await game.wait()) === 'to-menu' || game.readFire()) {
           return;
         }
       }

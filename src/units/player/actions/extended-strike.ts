@@ -19,13 +19,13 @@ export class ExtendedStrike extends Attack {
   override *perform(): UnitSequence {
     this.player.nudge(-REACH_SHIFT);
     this.player.broadcast(UnitSignal.ThrowRelease);
-    yield this.show(poses.OverheadReach, { hold: 2 });
+    yield this.show(poses.OverheadReach, { milliseconds: 111 });
     this.player.nudge(REACH_SHIFT);
-    yield this.show(poses.AirPunch, { hold: 2 });
+    yield this.show(poses.AirPunch, { milliseconds: 111 });
 
     if (this.player.strike(ExtendedStrike.hit)) {
       this.player.sound(lowHit, SoundPriority.heavyHit, 'the long punch lands');
-      yield this.show(poses.AirPunch, { hold: 2 });
+      yield this.show(poses.AirPunch, { milliseconds: 111 });
     }
 
     yield* this.settle();

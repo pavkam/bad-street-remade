@@ -1,3 +1,4 @@
+import { simulationSteps } from '../../timing.js';
 import { basketball } from '../projectiles/basketball.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
@@ -48,8 +49,8 @@ const { poses } = sheet;
 
 /** How often, in percent, he throws at once; otherwise he dribbles two more strides before the throw. */
 const THROW_AT_ONCE_PERCENT = 90;
-/** Frames he stands with the arm out after the throw. */
-const THROW_FRAMES = 7;
+/** Milliseconds he stands with the arm out after the throw. */
+const THROW_MS = 389;
 
 /** Dribbles up to the player, throws the ball and turns away. */
 class BasketBaller extends Fighter {
@@ -90,11 +91,11 @@ class BasketBaller extends Fighter {
       }
 
       this.face('partner');
-      yield this.presentFrame(step(poses.DribbleAtHip, { hold: 2, stop: true }));
-      yield this.presentFrame(step(poses.BallRaised, { hold: 3 }));
+      yield this.presentFrame(step(poses.DribbleAtHip, { milliseconds: 111, stop: true }));
+      yield this.presentFrame(step(poses.BallRaised, { milliseconds: 167 }));
 
       if (this.launchBall()) {
-        const throwFrames = this.countedPasses(THROW_FRAMES);
+        const throwFrames = this.countedPasses(simulationSteps(THROW_MS));
 
         do {
           yield this.presentFrame(step(poses.RaisedKnee));
@@ -120,10 +121,12 @@ class BasketBaller extends Fighter {
   }
 
   protected *walk(): UnitSequence {
-    yield this.presentFrame(step(poses.DribbleAtHip, { hold: 2, ground: true, speed: 3 }));
-    yield this.presentFrame(step(poses.DribbleRaised, { hold: 2 }));
-    yield this.presentFrame(step(poses.DribbleMid, { hold: 2 }));
-    yield this.presentFrame(step(poses.DribbleLow, { hold: 2 }));
+    yield this.presentFrame(
+      step(poses.DribbleAtHip, { milliseconds: 111, ground: true, speed: 3 }),
+    );
+    yield this.presentFrame(step(poses.DribbleRaised, { milliseconds: 111 }));
+    yield this.presentFrame(step(poses.DribbleMid, { milliseconds: 111 }));
+    yield this.presentFrame(step(poses.DribbleLow, { milliseconds: 111 }));
   }
 
   protected *retreat(): UnitSequence {

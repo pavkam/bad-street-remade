@@ -1,3 +1,4 @@
+import { simulationSteps } from '../../timing.js';
 import { Enemy } from './enemy.js';
 import { fuseImpact, knockback, recovery } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
@@ -33,10 +34,10 @@ const sheet = poseSheet(
 const { poses } = sheet;
 
 const SCORE = 500;
-/** The recovery waits this many steps before the unit appears, one counted off per pass of its waiting frame. */
-const RECOVERY_WAIT_STEPS = 31;
+/** Recovery countdown in milliseconds. It advances while the rider is hidden. */
+const RECOVERY_WAIT_MS = 1722;
 /** The shorter wait that follows once the recovery has restarted. */
-const RECOVERY_RESTART_WAIT_STEPS = 11;
+const RECOVERY_RESTART_WAIT_MS = 611;
 
 /** The rider bounces away: the two drawings take turns, the first one crouched. */
 const BOUNCE = [
@@ -99,7 +100,7 @@ class Motorcyclist extends Enemy {
   protected *finishMotorcyclistImpact(): UnitSequence {
     this.loseStamina(10);
     this.sound(fuseImpact, SoundPriority.blast, 'the motorcycle crashes');
-    yield this.presentFrame(step(poses.ImpactRecoil, { hold: 4, stop: true }));
+    yield this.presentFrame(step(poses.ImpactRecoil, { milliseconds: 222, stop: true }));
     this.award(SCORE);
     yield this.remove();
   }
@@ -165,12 +166,12 @@ class Motorcyclist extends Enemy {
   beginRecovery(): void {
     this.game.shared.recovery = {
       x: this.state.x,
-      ticksRemaining: RECOVERY_WAIT_STEPS,
+      ticksRemaining: simulationSteps(RECOVERY_WAIT_MS),
     };
   }
 
   restartRecoveryCountdown(): void {
-    this.game.shared.recovery.ticksRemaining = RECOVERY_RESTART_WAIT_STEPS;
+    this.game.shared.recovery.ticksRemaining = simulationSteps(RECOVERY_RESTART_WAIT_MS);
   }
 
   advanceRecovery(): { ticksRemaining: number; finished: boolean } {

@@ -99,9 +99,9 @@ class Bulldog extends Fighter {
 
   protected *hop(): UnitSequence {
     this.face('forward');
-    yield this.presentFrame(step(poses.SitWide, { hold: 2, speed: 4.5 }));
+    yield this.presentFrame(step(poses.SitWide, { milliseconds: 111, speed: 4.5 }));
     yield* this.presentFrames(hop([2, 1]).map((shift) => step(poses.SitUpright, { shift })));
-    yield this.presentFrame(step(poses.SitWide, { hold: 2 }));
+    yield this.presentFrame(step(poses.SitWide, { milliseconds: 111 }));
   }
 
   protected *nearAttack(): UnitSequence {
@@ -123,7 +123,7 @@ class Bulldog extends Fighter {
     yield* this.presentFrames(LEAP.map((shift) => step(poses.Leap, { shift })));
     this.stopReaction('interruptible');
     yield this.presentFrame(step(poses.SitWide, { shift: -11 }));
-    yield this.presentFrame(step(poses.SitWide, { hold: 3, shift: -9 }));
+    yield this.presentFrame(step(poses.SitWide, { milliseconds: 167, shift: -9 }));
   }
 
   /** Each frame of the leap tries to bite; the leap goes on where it was when nothing is in reach. */
@@ -156,23 +156,23 @@ class Bulldog extends Fighter {
 
     do {
       this.sound(bulldogAttack, SoundPriority.bark, 'the bulldog barks');
-      yield this.presentFrame(step(poses.SitUpright, { hold: 3, stop: true }));
-      yield this.presentFrame(step(poses.Bark, { hold: 3 }));
+      yield this.presentFrame(step(poses.SitUpright, { milliseconds: 167, stop: true }));
+      yield this.presentFrame(step(poses.Bark, { milliseconds: 167 }));
     } while (barks.another());
   }
 
   /** Turns on the spot: scoots one way, looks up, scoots back. */
   protected *standingAttack(): UnitSequence {
-    const turn = step(poses.CrouchTurn, { hold: 2, stop: true });
+    const turn = step(poses.CrouchTurn, { milliseconds: 111, stop: true });
     const scoot = [
-      step(poses.SitWide, { hold: 2, speed: 1.5 }),
-      step(poses.SitUpright, { hold: 2 }),
+      step(poses.SitWide, { milliseconds: 111, speed: 1.5 }),
+      step(poses.SitUpright, { milliseconds: 111 }),
     ];
 
     yield this.presentFrame(turn);
     this.face('reverse');
     yield* this.presentFrames(scoot);
-    yield this.presentFrame(step(poses.FaceFront, { hold: 2, stop: true }));
+    yield this.presentFrame(step(poses.FaceFront, { milliseconds: 111, stop: true }));
     this.face('reverse');
     yield* this.presentFrames(scoot);
     yield this.presentFrame(turn);
@@ -183,7 +183,7 @@ class Bulldog extends Fighter {
 /** The bulldog trots in from the left edge, bites, and gives up after a while. */
 export const bulldog = enemy({
   name: UnitKind.Bulldog,
-  attributes: { health: 5, timeoutFrames: 480, answersHoldWithBubble: true },
+  attributes: { health: 5, timeoutMilliseconds: 26667, answersHoldWithBubble: true },
   poses: sheet,
   enters: { left: {} },
   unit: () => Bulldog,

@@ -1,3 +1,4 @@
+import { simulationSteps } from '../timing.js';
 import background from '../../assets/graphics/hud/background.png';
 import life from '../../assets/graphics/hud/life.png';
 import livesEnd from '../../assets/graphics/hud/lives-end.png';
@@ -11,7 +12,7 @@ import { CLOCK_DIGITS, type Hud, HUD_HEIGHT, type Side, STAGE_DIGITS } from './i
 import { formatCounter, ok, validateBoolean, validateInteger, validateObject } from '../utils.js';
 
 const LOW_TIME_SECONDS = 10;
-const FLASH_FRAMES = 3;
+const FLASH_MS = 167;
 
 const INITIALS = 3;
 const SCORE_DIGITS = 6;
@@ -89,7 +90,7 @@ export function hud(look: {
       }
 
       if (warningCountdown === 0) {
-        warningCountdown = FLASH_FRAMES;
+        warningCountdown = simulationSteps(FLASH_MS);
         clockDark = !clockDark;
       }
 

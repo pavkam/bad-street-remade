@@ -14,14 +14,14 @@ export class TurningStrike extends Attack {
 
   override *perform(): UnitSequence {
     this.player.nudge(LUNGE_SHIFT);
-    yield this.show(poses.StrikeExtended, { hold: 2 });
+    yield this.show(poses.StrikeExtended, { milliseconds: 111 });
 
     if (this.player.strike(TurningStrike.hit)) {
       yield* this.player.playSteps([
-        { frame: step(poses.StrikeExtended, { hold: 3 }) },
-        { frame: step(poses.StrikeRecoil, { hold: 3 }), shiftBefore: -20 },
-        { frame: step(poses.KneeRaised, { hold: 3 }), shiftBefore: 14 },
-        { frame: step(poses.Ready, { hold: 3 }), shiftBefore: 12 },
+        { frame: step(poses.StrikeExtended, { milliseconds: 167 }) },
+        { frame: step(poses.StrikeRecoil, { milliseconds: 167 }), shiftBefore: -20 },
+        { frame: step(poses.KneeRaised, { milliseconds: 167 }), shiftBefore: 14 },
+        { frame: step(poses.Ready, { milliseconds: 167 }), shiftBefore: 12 },
       ]);
     } else {
       this.player.nudge(-LUNGE_SHIFT);

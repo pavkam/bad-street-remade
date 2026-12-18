@@ -31,8 +31,8 @@ export class LiftStrike extends Attack {
 
     do {
       this.player.sound(liftStrikeSound, SoundPriority.lift, 'the player lifts someone');
-      yield this.show(poses.StrikeExtended, { hold: 2 });
-      yield this.show(poses.KneeDrive, { hold: 2 });
+      yield this.show(poses.StrikeExtended, { milliseconds: 111 });
+      yield this.show(poses.KneeDrive, { milliseconds: 111 });
     } while (this.player.commandUnchanged());
 
     this.letGo();

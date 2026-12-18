@@ -51,7 +51,7 @@ class SpeechBubble extends Unit {
   };
 
   protected *showNiceDogBubble(): UnitSequence {
-    yield* this.drift(step(poses.NiceDog, { hold: 2, shift: 1 }));
+    yield* this.drift(step(poses.NiceDog, { milliseconds: 111, shift: 1 }));
   }
 
   protected *showBruteBubble(): UnitSequence {
@@ -73,7 +73,7 @@ class SpeechBubble extends Unit {
     this.setInterruption(Interruption.ByNothing);
     this.placeAtBubbleHeight();
     this.placeBesidePlayer();
-    yield this.presentFrame(step(poses.Exclamation, { hold: 4, shift: 2, stop: true }));
+    yield this.presentFrame(step(poses.Exclamation, { milliseconds: 222, shift: 2, stop: true }));
     yield this.remove();
   }
 
@@ -89,7 +89,7 @@ class SpeechBubble extends Unit {
 /** The bubble the granny and the bulldog speak with. */
 export const speechBubble = unit({
   name: UnitKind.SpeechBubble,
-  attributes: { size: UnitSize.Bubble, timeoutFrames: 48 },
+  attributes: { size: UnitSize.Bubble, timeoutMilliseconds: 2667 },
   poses: sheet,
   enters: { start: { entry: ENTER_AT_OWNER } },
   unit: () => SpeechBubble,

@@ -1,3 +1,4 @@
+import { simulationSteps } from '../timing.js';
 import type { Button, Player, PlayerName, Session, SessionOptions, SessionRules } from './index.js';
 import {
   ok,
@@ -8,14 +9,14 @@ import {
   validateObject,
 } from '../utils.js';
 
-// A second on the stage clock is one frame shorter than the 18 Hz game clock.
-const FRAMES_PER_CLOCK_SECOND = 17;
+// The original stage clock runs slightly faster than real time.
+const STAGE_SECOND_MS = 944;
 const TIME_BONUS_ROUNDS = 10;
 const MAX_TENS = 90;
 const STAGE_NUMBER_LIMIT = 100;
-// The demo starts with the idle menu's 160 polls. A table left up after expiry restarts the count.
-const DEMO_POLLS = 160;
-const REPEAT_POLLS = 255;
+// A score table left up after demo expiry starts a longer countdown.
+const DEMO_MS = 8889;
+const REPEAT_MS = 14167;
 
 /** Start a fresh playthrough. Only the demo's gesture reader survives across playthroughs. */
 export function session(options: SessionOptions): Session {
@@ -52,7 +53,7 @@ export function session(options: SessionOptions): Session {
     isTwoPlayerGame: !isDemo && options.players === 2,
     secondsRemaining: 0,
     framesToNextSecond: 0,
-    pollsLeft: isDemo ? DEMO_POLLS : 0,
+    pollsLeft: isDemo ? simulationSteps(DEMO_MS) : 0,
 
     get active(): Player {
       return players[current.turn === 'second' ? 1 : 0];
@@ -76,7 +77,7 @@ export function session(options: SessionOptions): Session {
         return false;
       }
 
-      current.framesToNextSecond = FRAMES_PER_CLOCK_SECOND;
+      current.framesToNextSecond = simulationSteps(STAGE_SECOND_MS);
 
       if (current.secondsRemaining === 0) {
         return true;
@@ -171,7 +172,7 @@ export function session(options: SessionOptions): Session {
       }
 
       if (current.pollsLeft === 0) {
-        current.pollsLeft = REPEAT_POLLS;
+        current.pollsLeft = simulationSteps(REPEAT_MS);
 
         return false;
       }
@@ -226,7 +227,7 @@ function validateRules(rules: SessionRules): void {
 }
 
 /** The finished stage keeps running this long after its last opponent is gone. */
-const CLEAR_DELAY_FRAMES = 25;
+const CLEAR_DELAY_MS = 1389;
 
 const SCORE_LIMIT = 1_000_000;
 
@@ -251,7 +252,7 @@ function player({
     },
     startClearing() {
       record.stage = 'clearing';
-      record.clearDelayLeft = CLEAR_DELAY_FRAMES;
+      record.clearDelayLeft = simulationSteps(CLEAR_DELAY_MS);
     },
     // The frame after the countdown reaches zero finishes the street.
     stepClearing() {

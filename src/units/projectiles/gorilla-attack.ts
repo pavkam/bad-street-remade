@@ -44,10 +44,10 @@ class GorillaAttack extends Projectile {
     });
     yield this.presentFrame(step(ArmLevel, { stop: true }));
     this.strike(GorillaAttack.hits.arms);
-    yield this.presentFrame(step(ArmLevel, { hold: 2 }));
+    yield this.presentFrame(step(ArmLevel, { milliseconds: 111 }));
     yield this.presentFrame(step(ArmRaised));
     this.strike(GorillaAttack.hits.arms);
-    yield this.presentFrame(step(ArmRaised, { hold: 2 }));
+    yield this.presentFrame(step(ArmRaised, { milliseconds: 111 }));
     yield this.remove();
   }
 

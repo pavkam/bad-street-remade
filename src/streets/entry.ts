@@ -1,4 +1,5 @@
-import { TIMEOUT_STEP_FRAMES } from './playfield/street-units.js';
+import { validateInteger } from '../utils.js';
+import { TIMEOUT_INTERVAL_MS } from './playfield/street-units.js';
 import type { UnitKind } from '../units/kinds.js';
 import { Facing } from '../units/facing.js';
 import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from './landmarks.js';
@@ -19,24 +20,15 @@ export interface UnitSpawn {
   readonly role: UnitKind;
   readonly health: number;
   readonly entry: EntryPosition;
-  /**
-   * How many frames the unit stays before the street's timer sends it away, a multiple of 16: the timers
-   * step together (`TIMEOUT_STEP_FRAMES`). Omit it for units without a timer.
-   */
-  readonly timeoutFrames?: number;
+  /** Time before the street sends an inactive unit away. Omit for units without a timer. */
+  readonly timeoutMilliseconds?: number;
 }
 
-/** The timer steps of a spawn's timeout, which must be a whole number of them. */
-export function timeoutSteps(timeoutFrames: number): number {
-  const steps = timeoutFrames / TIMEOUT_STEP_FRAMES;
+/** Round to the nearest shared street timer pulse, with at least one pulse per timeout. */
+export function timeoutSteps(timeoutMilliseconds: number): number {
+  validateInteger(timeoutMilliseconds, 'timeoutMilliseconds', 1);
 
-  if (!Number.isInteger(steps)) {
-    throw new RangeError(
-      `A timeout of ${String(timeoutFrames)} frames is not a multiple of ${String(TIMEOUT_STEP_FRAMES)}`,
-    );
-  }
-
-  return steps;
+  return Math.max(1, Math.round(timeoutMilliseconds / TIMEOUT_INTERVAL_MS));
 }
 
 /** Just past the street's right edge: the opponent walks in facing left. */

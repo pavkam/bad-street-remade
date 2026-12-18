@@ -350,7 +350,7 @@ export async function captureHighScoreScreen() {
           game,
           {
             waitFrame: async () => {},
-            waitFrames: async () => (++waits === 5 && waitsReturn ? 'to-menu' : 'continue'),
+            wait: async () => (++waits === 5 && waitsReturn ? 'to-menu' : 'continue'),
             pollKey: () => undefined,
             readNameKey: () => '\r',
             readFire: () => ++fire === 2 && !ranks,

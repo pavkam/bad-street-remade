@@ -17,17 +17,17 @@ export class ForwardStrike extends Attack {
   override *perform(): UnitSequence {
     this.player.broadcast(UnitSignal.ThrowRelease);
     this.player.nudge(LUNGE_SHIFT);
-    yield this.show(poses.StrikeExtended, { hold: 2 });
+    yield this.show(poses.StrikeExtended, { milliseconds: 111 });
 
     if (this.player.strike(ForwardStrike.hit)) {
-      yield this.show(poses.StrikeExtended, { hold: 4 });
+      yield this.show(poses.StrikeExtended, { milliseconds: 222 });
       this.player.nudge(-RECOIL_SHIFT);
-      yield this.show(poses.StrikeRecoil, { hold: 3 });
+      yield this.show(poses.StrikeRecoil, { milliseconds: 167 });
       this.player.sound(forwardStrikeSound, SoundPriority.blow, 'the strike forward lands');
       this.player.nudge(RECOIL_SHIFT);
-      yield this.show(poses.BentForward, { hold: 3 });
+      yield this.show(poses.BentForward, { milliseconds: 167 });
       this.player.nudge(-LUNGE_SHIFT);
-      yield this.show(poses.StrikeRecoil, { hold: 3 });
+      yield this.show(poses.StrikeRecoil, { milliseconds: 167 });
     } else {
       this.player.nudge(-LUNGE_SHIFT);
     }

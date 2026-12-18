@@ -12,8 +12,8 @@ export class Death extends Reaction {
   override *perform(): UnitSequence {
     this.player.endHeldStrikeSound();
     this.player.setInterruption(Interruption.ByNothing);
-    yield this.show(poses.FallingBack, { hold: 2, ground: true });
-    yield this.show(poses.FallingSeated, { hold: 2 });
+    yield this.show(poses.FallingBack, { milliseconds: 111, ground: true });
+    yield this.show(poses.FallingSeated, { milliseconds: 111 });
     this.player.sound(knockdown, SoundPriority.finish, 'the player goes down');
     yield* this.lieDead();
   }

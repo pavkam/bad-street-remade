@@ -24,6 +24,10 @@ export function validateGame(options: GameOptions): void {
   if (clock !== undefined) {
     validateObject(clock, 'clock');
     validateMethods(clock, 'clock', 'readTick', 'waitForNextTick', 'waitMilliseconds');
+
+    if (clock.readMilliseconds !== undefined) {
+      validateMethods(clock, 'clock', 'readMilliseconds');
+    }
   }
 
   if (renderer !== undefined) {

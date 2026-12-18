@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import embedded from '../dist/compiled-artwork.js';
 import { browserGame } from '../dist/browser-game.js';
-import { GameParameters } from '../dist/parameters.js';
+import { STEP_MS, STEPS_PER_SECOND } from '../dist/timing.js';
 import { impact } from '../dist/sounds/impact.js';
 import { colorOf } from '../dist/rendering/color.js';
 
@@ -258,7 +258,7 @@ test('the canvas follows both dimensions and the source when pictures have the s
 
 test('browser timing retries an early wake, skips elapsed ticks and yields on zero delay', async (t) => {
   const { browser } = harness(t);
-  const tick = 1000 / GameParameters.clock.framesPerSecond;
+  const tick = STEP_MS;
   const delays = [];
   let now = 0;
 
@@ -272,7 +272,7 @@ test('browser timing retries an early wake, skips elapsed ticks and yields on ze
   assert.equal(await browser.waitForNextTick(0), 1);
   assert.deepEqual(delays, [tick, 1]);
   now = 1000;
-  assert.equal(await browser.waitForNextTick(1), GameParameters.clock.framesPerSecond);
+  assert.equal(await browser.waitForNextTick(1), STEPS_PER_SECOND);
   await browser.waitMilliseconds(0);
   assert.deepEqual(delays, [tick, 1, 0]);
 });
@@ -322,7 +322,7 @@ test('sessions own input, native audio and timers, then release everything befor
     assert.equal(active.clock, h.browser);
     assert.equal(active.clock.readTick(), 0);
     now += 1000;
-    assert.equal(active.clock.readTick(), GameParameters.clock.framesPerSecond);
+    assert.equal(active.clock.readTick(), STEPS_PER_SECOND);
     started.add(active);
     assert.equal(h.intervals.size, 1);
     const audio = h.contexts.at(-1);

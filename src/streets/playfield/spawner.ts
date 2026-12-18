@@ -193,7 +193,7 @@ export class UnitSpawner implements RoomKeeper {
     const state = unit.state;
 
     state.timeout.stepsLeft =
-      spawn.timeoutFrames === undefined ? undefined : timeoutSteps(spawn.timeoutFrames);
+      spawn.timeoutMilliseconds === undefined ? undefined : timeoutSteps(spawn.timeoutMilliseconds);
     state.direction = headingOf(facing);
     state.seen.groundRow = row;
     unit.appearAt({ x, y: row, facing });

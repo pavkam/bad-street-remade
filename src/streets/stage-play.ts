@@ -7,9 +7,9 @@ import { formatCounter, ok } from '../utils.js';
 import { image } from '../rendering/index.js';
 
 /** The "STAGE n" message stays up this long. */
-export const START_MESSAGE_FRAMES = 25;
+export const START_MESSAGE_MS = 1389;
 /** The stage-complete banner stays up this long. */
-const COMPLETE_BANNER_FRAMES = 50;
+const COMPLETE_BANNER_MS = 2778;
 
 /** The banner of a finished stage. */
 export const stageComplete: readonly ScreenLine[] = [{ x: 30, top: 40, text: 'STAGE COMPLETE' }];
@@ -84,10 +84,7 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    if (
-      showStageCard(this.game) &&
-      (await this.game.waitFrames(START_MESSAGE_FRAMES)) === 'to-menu'
-    ) {
+    if (showStageCard(this.game) && (await this.game.wait(START_MESSAGE_MS)) === 'to-menu') {
       return 'to-menu';
     }
 
@@ -368,7 +365,7 @@ export class StagePlay {
 
     hud.showPlayer(session.turn, { score: session.active.score });
 
-    if ((await this.game.waitFrames(COMPLETE_BANNER_FRAMES)) === 'to-menu') {
+    if ((await this.game.wait(COMPLETE_BANNER_MS)) === 'to-menu') {
       return 'to-menu';
     }
 

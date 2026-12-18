@@ -31,9 +31,9 @@ export function* struggleFree(unit: Fighter): UnitSequence {
 
   yield unit.presentFrame(step('recoil'));
   yield unit.presentFrame(step('reel'));
-  yield unit.presentFrame(step('recoil', { hold: 2 }));
-  yield unit.presentFrame(step('reel', { hold: 2 }));
-  yield unit.presentFrame(step('recoil', { hold: 3 }));
+  yield unit.presentFrame(step('recoil', { milliseconds: 111 }));
+  yield unit.presentFrame(step('reel', { milliseconds: 111 }));
+  yield unit.presentFrame(step('recoil', { milliseconds: 167 }));
   yield unit.refresh();
 }
 
@@ -43,10 +43,10 @@ function* spinInFightCloud(unit: Fighter): UnitSequence {
     unit.payBlow(unit.game.rules.blows.cloudRound);
 
     do {
-      yield unit.presentFrame(step(LimbLeft, { hold: 2 }));
-      yield unit.presentFrame(step(LimbBelow, { hold: 2 }));
-      yield unit.presentFrame(step(LimbRight, { hold: 2 }));
-      yield unit.presentFrame(step(LimbTop, { hold: 2 }));
+      yield unit.presentFrame(step(LimbLeft, { milliseconds: 111 }));
+      yield unit.presentFrame(step(LimbBelow, { milliseconds: 111 }));
+      yield unit.presentFrame(step(LimbRight, { milliseconds: 111 }));
+      yield unit.presentFrame(step(LimbTop, { milliseconds: 111 }));
     } while (unit.isStaminaDepleted());
   }
 }
@@ -109,7 +109,7 @@ export function* transformedHitReaction(unit: Fighter): UnitSequence {
     const untransformed = heldBefore(unit);
 
     unit.nudge(THROW_SHIFT);
-    yield unit.presentFrame(step('stance', { hold: 2, shift: 31 }));
+    yield unit.presentFrame(step('stance', { milliseconds: 111, shift: 31 }));
 
     if (unit.tooHeavyToLift) {
       yield* heavyThrown(unit);
