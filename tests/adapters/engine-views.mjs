@@ -1,12 +1,9 @@
 // Reads of engine state that no part of the game reads, for tests: the street the stage director is
-// playing, an actor's script, the keyboard's queued keys and a panorama's visible pixel.
+// playing, an actor's script, and a panorama's visible pixel.
 import { paletteNumber } from './palette-numbers.mjs';
 
 /** The encounter playing the current street, or null between streets. */
 export const activeEncounter = (stage) => stage.running;
-
-/** The keys the keyboard has queued and nothing has taken yet. */
-export const pendingKeys = (keyboard) => keyboard.pressed.length;
 
 /** Whether the actor has a script running. */
 export const isRunning = (actor) => actor.script.running;

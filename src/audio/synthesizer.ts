@@ -1,16 +1,9 @@
-import { ok } from '../utils.js';
+import { ok, validateArray, validateInteger, validateNumber, validateObject } from '../utils.js';
 import type { Channel } from './channel.js';
 import type { AudioSink, NoiseBurst, SoundSystem, Track } from './index.js';
 import { mixer } from './mixer.js';
 import { HERTZ_PER_UNIT } from './pitch.js';
-import {
-  validateArray,
-  validateInteger,
-  validateNoise,
-  validateNumber,
-  validateObject,
-  validateParts,
-} from './validation.js';
+import { validateNoise, validateParts } from './validation.js';
 
 const STEPS_PER_TICK = 2;
 

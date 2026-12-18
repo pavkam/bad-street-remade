@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { Game } from '../../dist/game/game.js';
 import { testHost } from '../../dist/testing/test-host.js';
 import { maskOf } from '../adapters/buttons.mjs';
-import { pendingKeys } from '../adapters/engine-views.mjs';
 import { keyboardSteps, scanCodes } from './keyboard-cases.mjs';
 
 // The game's keyboard at the title menu, given the presses, releases and polls of keyboardSteps().
@@ -69,7 +68,7 @@ export function playKeyboard() {
         game.audio.soundEnabled ? ON : 0,
         game.audio.musicEnabled ? ON : 0,
         speaker.requests.filter(({ kind }) => kind === 'silence').length,
-        pendingKeys(keyboard),
+        keyboard.pendingCount,
       ].join(' ');
 
       answers.push(leftOut ? undefined : answer);

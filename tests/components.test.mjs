@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { Game } from '../dist/game/game.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { progressOf, setProgress, useMode } from './adapters/session-probe.mjs';
-import { pendingKeys } from './adapters/engine-views.mjs';
 
 test('components own independent entity, audio, camera and high-score records', () => {
   const first = new Game();
@@ -89,7 +88,7 @@ test('a poll gives the last press, works every hotkey and leaves the held button
 
   keyboard.press('F2');
   keyboard.press('ArrowLeft');
-  assert.equal(pendingKeys(keyboard), 17);
+  assert.equal(keyboard.pendingCount, 17);
   assert.equal(game.audio.soundEnabled, true);
   assert.equal(game.audio.musicEnabled, true);
   assert.equal(speaker.requests.length, 0);

@@ -6,7 +6,8 @@
 
 import { channel, type Channel } from './channel.js';
 import { stepsFor } from './time.js';
-import { validateFrequencies, validateNoise, validateObject, validateParts } from './validation.js';
+import { validateObject } from '../utils.js';
+import { validateFrequencies, validateNoise, validateParts } from './validation.js';
 
 /** Instructions for writing a part. Durations are in milliseconds. */
 export { glideTo, hold, play, rest } from './instruction.js';

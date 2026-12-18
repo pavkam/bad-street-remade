@@ -2,7 +2,6 @@ import { font } from '../adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import artwork from '../../dist/page/compiled-artwork.js';
 import { Game } from '../../dist/game/game.js';
-import { pendingKeys } from '../adapters/engine-views.mjs';
 import { gameKey } from './frame-keys.mjs';
 import { replayClock } from './clock.mjs';
 // Gives the session the recorded names for its cells, which the cases' summaries read.
@@ -105,7 +104,7 @@ export async function replayFrames(kase, random) {
         }
 
         // As the recorder does: a key already waiting in the buffer is read first.
-        if (kase.pollKeys && name === kase.pollKeys.boundary && pendingKeys(keyboard) === 0) {
+        if (kase.pollKeys && name === kase.pollKeys.boundary && keyboard.pendingCount === 0) {
           const key = kase.pollKeys.keys[polls++];
 
           if (key) {

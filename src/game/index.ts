@@ -5,6 +5,7 @@ import type { Street } from '../streets/street.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
 import type { Game } from './game.js';
+import type { Button } from '../session/index.js';
 
 /** Leave a stage, skip a wait or finish entering a high score. */
 export const LEAVE_KEY = '1';
@@ -12,6 +13,22 @@ export const LEAVE_KEY = '1';
 export const SOUND_KEY = 'F1';
 /** Toggle music. */
 export const MUSIC_KEY = 'F2';
+
+/** Physical keys feed held buttons and an independent queue of typed presses. */
+export interface Keyboard {
+  /** Number of presses left in the queue. */
+  readonly pendingCount: number;
+  /** Accept a physical key and its character. False leaves the key to the page. */
+  press(code: string, key?: string): boolean;
+  /** Release a key and report whether its press was accepted. */
+  release(code: string): boolean;
+  /** Clear held buttons on focus loss while retaining queued presses. */
+  releaseAll(): void;
+  /** Return a snapshot unaffected by subsequent input. */
+  heldButtons(): ReadonlySet<Button>;
+  /** Consume the oldest press, even if its key has been released. */
+  nextKey(): string | undefined;
+}
 
 /** Pictures for the opening, status panel, streets and units. */
 export interface GameArtwork {

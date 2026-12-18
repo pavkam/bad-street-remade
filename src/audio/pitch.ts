@@ -1,5 +1,5 @@
 import type { Note, Pitch } from './index.js';
-import { validateInteger, validateNumber } from './validation.js';
+import { validateInteger, validateNumber } from '../utils.js';
 
 const HIGHEST_OCTAVE = 15;
 const CENTS_PER_OCTAVE = 1200;

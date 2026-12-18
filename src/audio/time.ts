@@ -1,4 +1,4 @@
-import { validateNumber } from './validation.js';
+import { validateNumber } from '../utils.js';
 
 /** Two musical steps per tick of the 18 Hz game clock. */
 export const STEPS_PER_SECOND = 36;

@@ -9,7 +9,7 @@ import {
   MUSIC_KEY,
   SOUND_KEY,
 } from './index.js';
-import { Keyboard } from './keyboard.js';
+import { keyboard } from './keyboard.js';
 import { ok, type RandomInteger, randomInteger } from '../utils.js';
 import { Compositor } from '../rendering/compositor.js';
 import { PICTURE_SIZE } from '../rendering/index.js';
@@ -59,7 +59,7 @@ const FIRST_STREET = 1;
 export class Game {
   readonly streets: readonly Street[];
   readonly randomInteger: RandomInteger;
-  readonly keyboard = new Keyboard();
+  readonly keyboard = keyboard();
   /** The street while it is played: who stands where, who may enter, and how everyone moves. */
   readonly playfield: Playfield;
   /** The tables the unit families make, and the values units of a kind share; see Cast. */
