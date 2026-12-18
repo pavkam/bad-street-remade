@@ -14,7 +14,7 @@ The recorded fixtures and tapes still call a street a "level" or a "variant" and
 ```text
 index.html
   └── BrowserGame  (src/page/browser-game.ts)     DOM events, Web Audio, the clock
-        ├── browserPresenter()  (src/rendering/browser-presenter.ts)   the picture on the Canvas and its size
+        ├── browserRenderer()  (src/rendering/browser-renderer.ts)   the picture on the Canvas and its size
         └── game()  (src/game/game.ts)         its parts, the session loop and key polling
 
 src/
@@ -22,7 +22,7 @@ src/
   ├── game/       the game loop, sessions, frame pacing and keyboard input
   │               (index.ts defines the host, options and shared keys)
   ├── page/       the page that hosts the game, its clock, bundled artwork and font
-  ├── testing/    the host a test gives a game: a scripted clock, a recording speaker and presenter
+  ├── testing/    the host a test gives a game: a scripted clock, a recording speaker and renderer
   ├── session/    one playthrough: its players, turn, lives, score and clock; knows nothing of the game
   ├── lobby/      the opening, title menu, demo, high scores
   ├── streets/    what a street is, its encounter, the loop that plays it, and the ten streets
@@ -30,12 +30,12 @@ src/
   ├── units/      the enemies (enemies/), the player (player/), what they throw (projectiles/), the bubble, heart and
   │               bomb (props/), and what every unit shares: its script, poses, strikes and signals
   ├── hud/        the status panel: its layout, values and drawing
-  ├── rendering/  the compositor of layers and the presenter; knows nothing of what is shown
+  ├── rendering/  the compositor of layers and the renderer; knows nothing of what is shown
   ├── sounds/     the music and the effects, one file each
   └── audio/      the sound system: plays sounds on an output, knows nothing of the game
 ```
 
-The page belongs to `BrowserGame` (`src/page/browser-game.ts`) and `browserPresenter()` (`src/rendering/browser-presenter.ts`). Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a presenter and a speaker).
+The page belongs to `BrowserGame` (`src/page/browser-game.ts`) and `browserRenderer()` (`src/rendering/browser-renderer.ts`). Everything under `src/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a renderer and a speaker).
 
 [`game(options, environment)`](../src/game/game.ts) builds one independent game. The [`Game` and `Keyboard` interfaces](../src/game/index.ts) describe the objects the factories return. Their methods keep their state when passed to a callback. For example, a test can run two sessions side by side without sharing input or a clock.
 
@@ -54,7 +54,7 @@ second.pollKey(); // undefined
 first.pollKey(); // 'X'
 ```
 
-A component test can call `game()` without a host. To run the full loop, supply artwork and a font in the options and a host with a clock, speaker, presenter and waits. Explicit options override the host's streets, unit families and random source. The [argument checks](../src/game/validation.ts) reject malformed objects with `TypeError` and invalid counts or street ids with `RangeError`. Clock and random source assertions run when those values are used. The clock must never go backwards, and a draw for a bound of five must return a whole number from zero through four.
+A component test can call `game()` without a host. To run the full loop, supply artwork and a font in the options and a host with a clock, speaker, renderer and waits. Explicit options override the host's streets, unit families and random source. The [argument checks](../src/game/validation.ts) reject malformed objects with `TypeError` and invalid counts or street ids with `RangeError`. Clock and random source assertions run when those values are used. The clock must never go backwards, and a draw for a bound of five must return a whole number from zero through four.
 
 The menu calls `newGame` or `newDemo` to create a fresh session. `startSession` makes it active, resets the purse counters and refreshes the HUD. The stage director and encounters read the current session on demand. The game passes values to the HUD when they should appear. Its clock holds the previous reading while a street scrolls in. Units get a [smaller interface](../src/units/index.ts) that lets them check the current street, request player orders and award points.
 
@@ -74,7 +74,7 @@ flowchart TD
   panels --> frame["render the frame (game/game.ts renderFrame)"]
   frame --> compose["update the street, then draw the layers (streets/stage-director.ts, rendering/compositor.ts)"]
   compose --> wait["game waits for the frame deadline and services sound"]
-  wait --> present["presenter: the picture's colors onto the Canvas (rendering/browser-presenter.ts)"]
+  wait --> present["renderer: the picture's colors onto the Canvas (rendering/browser-renderer.ts)"]
   present --> units["next frame: advance animations, choose actions (streets/playfield, units/action-cycle.ts)"]
   units --> clock
 ```
@@ -84,7 +84,7 @@ flowchart TD
 3. **The encounter.** [`StageDirector`](../src/streets/stage-director.ts) advances the active street's encounter once a frame. The encounter is a generator written in TypeScript under [`src/streets`](../src/streets): it performs its effects in methods (`spawn`, `waitPast`, `pauseScrolling`…) and yields a small scheduling signal; the [`Encounter`](../src/streets/encounter.ts) that hosts it resumes it on the next update or when a wait is satisfied. A unit's moves are generators too, run by [`UnitScript`](../src/units/unit-script.ts) with its own two beats (continue, pause).
 4. **The units, in slot order.** A unit stands in one of five slots ([`slots.ts`](../src/streets/playfield/slots.ts)). Slots are visited from the highest down, and that order is part of the game: [`Playfield.chooseActions`](../src/streets/playfield/playfield.ts) lets each live unit choose its next action, and [`Playfield.act`](../src/streets/playfield/playfield.ts) advances their animations. A unit is an instance of one class per kind, built by [`UnitRoster.create`](../src/streets/playfield/roster.ts) from the class its family names for the kind ([`families.ts`](../src/units/families.ts)); its data (poses, moves, hits, spawn presets) stays outside the class. Every class extends [`Unit`](../src/units/unit.ts); the player and the enemies are [`Character`](../src/units/character.ts)s, which have stamina and can be held. The player never sees a button: [`player-orders.ts`](../src/streets/player-orders.ts) turns the buttons held and the street's attacks into an order, which he asks for when he is ready for one. `Unit.strike` delivers a hit to the first eligible target in reach. `Unit.broadcast` sends a signal to every other unit that listens. Units choose opponents, test [reach](../src/units/reach.ts) from the last displayed poses and handle the [hit](../src/units/hit.ts). The default rules pair the player's slot with the other slots. `Game` records the struck opponent in `Slots` before the victim reacts. The stage loop passes the player’s health and the tracked opponent’s health to the HUD. If the opponent disappears, the bar goes blank while `Slots.updateOpponent()` waits to find another fighter.
 5. **The frame: first the update, then the picture.** [`StageDirector.update`](../src/streets/stage-director.ts) moves the camera on and then the units ([`SlotMotion.update`](../src/streets/playfield/motion.ts): what is seen of each, its step across the street, its projected place). Then the [`compositor`](../src/rendering/compositor.ts) draws its layers over each other into one picture: the status panel ([`hud/index.ts`](../src/hud/index.ts)), the street from its panorama, or a plain ground on a screen without one ([`street-scenery.ts`](../src/streets/street-scenery.ts)), the text of the screen: title, stage card, high scores ([`text-screen.ts`](../src/lobby/text-screen.ts)), and the units ([`unit-layer.ts`](../src/streets/playfield/unit-layer.ts)). [The picture](#the-picture) says how a layer works. The street that comes in pushes out the text of the screen before it, which leaves with the camera. The unit layer keeps two rules of the recordings while it draws: the player's origin correction, and the cleared pose of an empty slot.
-6. **Presentation.** The game waits for the frame deadline, advances the session clock and services sound before presenting the composed picture. A shake adds one immediate picture before that wait. It lasts for the impact sound or one tick when muted. [`browserPresenter()`](../src/rendering/browser-presenter.ts) gives Canvas a live view of the picture's RGBA bytes and calls `putImageData` synchronously. Sounds go their own way: [`synthesizer`](../src/audio/synthesizer.ts) plays them a tick at a time and asks its output, on the page [`browserAudioSink`](../src/audio/browser-audio-sink.ts), for simultaneous tones, a noise burst or silence. The browser gives each part its own oscillator and shares the available volume equally across the parts that sound.
+6. **Presentation.** The game waits for the frame deadline, advances the session clock and services sound before presenting the composed picture. A shake adds one immediate picture before that wait. It lasts for the impact sound or one tick when muted. [`browserRenderer()`](../src/rendering/browser-renderer.ts) gives Canvas a live view of the picture's RGBA bytes and calls `putImageData` synchronously. Sounds go their own way: [`synthesizer`](../src/audio/synthesizer.ts) plays them a tick at a time and asks its output, on the page [`browserAudioSink`](../src/audio/browser-audio-sink.ts), for simultaneous tones, a noise burst or silence. The browser gives each part its own oscillator and shares the available volume equally across the parts that sound.
 
 The [lobby](../src/lobby/lobby.ts) chooses the splash and title pictures and their music. [`Game.showPicture`](../src/game/game.ts) presents each picture once and polls after each clock tick for up to three seconds. These holds leave the street and session clock alone. Menus, high-score entry, the demo and stage cards use `renderFrame` or `waitFrames` for moving pictures.
 

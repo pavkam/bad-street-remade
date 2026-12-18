@@ -1,4 +1,4 @@
-import { type Picture, type Presenter, rgbaBytes, type Size } from './index.js';
+import { type Picture, type Renderer, rgbaBytes, type Size } from './index.js';
 
 /** The picture is shown in this shape, whatever pixels it has. */
 const SHAPE = { width: 4, height: 3 } as const;
@@ -21,7 +21,7 @@ export function fitViewport(room: Size, devicePixelRatio: number): Size {
 }
 
 /** Present on demand. A resize changes only the displayed size and never advances the game. */
-export function browserPresenter(canvas: HTMLCanvasElement, signal: AbortSignal): Presenter {
+export function browserRenderer(canvas: HTMLCanvasElement, signal: AbortSignal): Renderer {
   const context = canvas.getContext('2d', { alpha: false });
 
   if (!context) {

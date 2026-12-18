@@ -1,11 +1,11 @@
 /*
  * What a test or a tool puts in the place of a game's host (`testHost`, test-host.ts): a clock it moves, a
- * speaker that writes down what it is asked, a presenter that counts or keeps the pictures, and the observer
+ * speaker that writes down what it is asked, a renderer that counts or keeps the pictures, and the observer
  * of the loop's boundaries. Nothing in the shipped page imports this folder.
  */
 import type { Game, GameBoundary, GameEnvironment, GameOptions } from '../game/index.js';
 import type { Picture } from '../rendering/index.js';
-import type { RecordingPresenter } from './recording-presenter.js';
+import type { RecordingRenderer } from './recording-renderer.js';
 import type { RecordingSpeaker } from './recording-speaker.js';
 import type { ScriptedClock } from './scripted-clock.js';
 
@@ -19,7 +19,7 @@ export type SpeakerRequest =
 export interface TestHostOptions extends Omit<GameOptions, 'artwork'> {
   /** The most pictures the game may show (3000). */
   readonly presentationBudget?: number;
-  /** Keep a copy of every picture shown (`presenter.pictures`). */
+  /** Keep a copy of every picture shown (`renderer.pictures`). */
   readonly keepPictures?: boolean;
   /** Called with each picture as it is shown. */
   readonly onPicture?: (picture: Picture) => void;
@@ -36,5 +36,5 @@ export interface TestHost {
   readonly environment: GameEnvironment;
   readonly clock: ScriptedClock;
   readonly speaker: RecordingSpeaker;
-  readonly presenter: RecordingPresenter;
+  readonly renderer: RecordingRenderer;
 }

@@ -114,6 +114,6 @@ export interface Compositor {
 }
 
 /** Show the current picture synchronously. The game may reuse its pixels as soon as this returns. */
-export interface Presenter {
+export interface Renderer {
   present(picture: Picture): void;
 }

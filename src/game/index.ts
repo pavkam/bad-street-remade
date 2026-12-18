@@ -1,6 +1,6 @@
 // The game's host, options and shared keys. Game runs the loop in game.ts.
 import type { AudioSink, SoundSystem } from '../audio/index.js';
-import type { Compositor, Font, Picture, Presenter } from '../rendering/index.js';
+import type { Compositor, Font, Picture, Renderer } from '../rendering/index.js';
 import type { Street } from '../streets/street.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
@@ -100,7 +100,7 @@ export type GameBoundary =
  * how it waits. The page's is `BrowserGame` (src/page/browser-game.ts); a test's is scripted
  * (src/testing/test-host.ts).
  */
-export interface GameEnvironment extends Omit<GameOptions, 'artwork' | 'font'>, Presenter {
+export interface GameEnvironment extends Omit<GameOptions, 'artwork' | 'font'>, Renderer {
   clock: GameClock;
   speaker: AudioSink;
   /** Give the host a chance to deliver input while the game waits for a key release. */

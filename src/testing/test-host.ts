@@ -1,12 +1,12 @@
 import type { Game, GameBoundary, GameEnvironment } from '../game/index.js';
 import type { TestHost, TestHostOptions } from './index.js';
-import { RecordingPresenter } from './recording-presenter.js';
+import { RecordingRenderer } from './recording-renderer.js';
 import { RecordingSpeaker } from './recording-speaker.js';
 import { ScriptedClock } from './scripted-clock.js';
 import { StopRun } from './stop-run.js';
 
 /**
- * A host for a game in Node: a scripted clock, a recording speaker and presenter, no random draws unless
+ * A host for a game in Node: a scripted clock, a recording speaker and renderer, no random draws unless
  * `randomInteger` says so, no waiting in milliseconds and no input to wait for.
  */
 export function testHost(options: TestHostOptions = {}): TestHost {
@@ -21,14 +21,14 @@ export function testHost(options: TestHostOptions = {}): TestHost {
   } = options;
   const clock = new ScriptedClock(0, onWait);
   const speaker = new RecordingSpeaker(clock, onNoise);
-  const presenter = new RecordingPresenter(presentationBudget, keepPictures, onPicture);
+  const renderer = new RecordingRenderer(presentationBudget, keepPictures, onPicture);
   const environment: GameEnvironment = {
     randomInteger: () => 0,
     ...rest,
     clock,
     speaker,
     present: (picture) => {
-      presenter.present(picture);
+      renderer.present(picture);
     },
     waitMilliseconds: () => Promise.resolve(),
     yieldInput: () =>
@@ -42,5 +42,5 @@ export function testHost(options: TestHostOptions = {}): TestHost {
     }),
   };
 
-  return { environment, clock, speaker, presenter };
+  return { environment, clock, speaker, renderer };
 }

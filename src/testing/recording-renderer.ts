@@ -1,11 +1,11 @@
-import type { Picture } from '../rendering/index.js';
+import type { Picture, Renderer } from '../rendering/index.js';
 
 /**
- * A presenter that counts the pictures it is shown and refuses more than `budget`, so a game that
+ * A renderer that counts the pictures it is shown and refuses more than `budget`, so a game that
  * never reaches what a test waits for ends with an error. It keeps a copy of each picture when asked
  * (the game draws every frame into one picture, so a reference would only show the last).
  */
-export class RecordingPresenter {
+export class RecordingRenderer implements Renderer {
   readonly pictures: Picture[] = [];
   presented = 0;
 

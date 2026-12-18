@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { RecordingPresenter } from '../dist/testing/recording-presenter.js';
+import { RecordingRenderer } from '../dist/testing/recording-renderer.js';
 import { ScriptedClock } from '../dist/testing/scripted-clock.js';
 import { StopRun } from '../dist/testing/stop-run.js';
 import { testHost } from '../dist/testing/test-host.js';
@@ -33,9 +33,9 @@ test('a recording speaker keeps what it was asked, in order, with the tick of ea
   assert.deepEqual(noises, [80]);
 });
 
-test('a presenter counts pictures, keeps copies when asked and refuses more than its budget', () => {
+test('a renderer counts pictures, keeps copies when asked and refuses more than its budget', () => {
   const picture = { width: 1, height: 1, pixels: new Uint32Array([7]) };
-  const keeping = new RecordingPresenter(2, true);
+  const keeping = new RecordingRenderer(2, true);
 
   keeping.present(picture);
   picture.pixels[0] = 9;
@@ -46,7 +46,7 @@ test('a presenter counts pictures, keeps copies when asked and refuses more than
   );
   assert.throws(() => keeping.present(picture), RangeError);
 
-  const counting = new RecordingPresenter(5);
+  const counting = new RecordingRenderer(5);
 
   counting.present(picture);
   assert.equal(counting.presented, 1);
