@@ -384,11 +384,17 @@ test('the page finds a family folder without a list: the plugin bundles every bi
     await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`)
   ).default;
 
-  assert.deepEqual(
-    Object.keys(decoded).sort(),
-    Object.keys(await readPictureFolder(HOPPER_PICTURES)).sort(),
-  );
-  assert.deepEqual(decoded, await readPictureFolder(HOPPER_PICTURES));
+  const originals = await readPictureFolder(HOPPER_PICTURES);
+
+  assert.deepEqual(Object.keys(decoded).sort(), Object.keys(originals).sort());
+
+  for (const [name, original] of Object.entries(originals)) {
+    const bundled = decoded[name];
+
+    assert.equal(bundled.width, original.width, name);
+    assert.equal(bundled.height, original.height, name);
+    assert.deepEqual(bundled.rgbaBytes(), original.rgbaBytes(), name);
+  }
 });
 
 test('the game draws the hopper from the pictures its family brings', async () => {

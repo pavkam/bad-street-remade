@@ -127,11 +127,7 @@ export interface NoiseBurst {
 
 /** Output for simultaneous tones, a burst of noise or silence. */
 export interface AudioSink {
-  /** Prepare the sink for playback. */
-  activate(): Promise<void>;
-  /** Release playback resources. The sink can be activated again. */
-  close(): Promise<void>;
-  /** Replace the current mix. Each part keeps its own state. Zero means that part is silent. */
+  /** Replace the current mix. Each part keeps its own slot. Zero means that part is silent. */
   playTones(frequenciesHz: readonly number[]): void;
   /** Mute the tones for the duration of the noise burst. */
   playNoise(noise: NoiseBurst): void;
@@ -141,39 +137,7 @@ export interface AudioSink {
 
 /** A silent sink for running the synthesizer without audio hardware. */
 export const NO_OUTPUT: AudioSink = {
-  activate: () => Promise.resolve(),
-  close: () => Promise.resolve(),
   playTones: validateFrequencies,
   playNoise: validateNoise,
   silence: () => undefined,
 };
-
-/** Controls for music, prioritized effects and impact noise. */
-export interface SoundSystem {
-  /** Whether the synthesizer advances music and effects on each tick. */
-  readonly soundEnabled: boolean;
-  /** Whether the music advances between effects. */
-  readonly musicEnabled: boolean;
-  /** The selected effect or music, if any. */
-  readonly playing: Track | undefined;
-  /** The caller's reason for requesting the selected effect. */
-  readonly reason: string | undefined;
-  /** Prepare the music at its entry point for the next call to `playMusic`. */
-  enqueue(music: Track): void;
-  /** Select the music. Cancelling an effect before it starts preserves the music's position. */
-  playMusic(): void;
-  /** Start an effect if its finite priority exceeds the current one. Provide a non-empty reason. */
-  play(effect: Track, priority: number, reason: string): void;
-  /** Stop this effect if it is currently selected. */
-  stop(effect: Track): void;
-  /** Send a burst of noise to the sink immediately. */
-  playNoise(noise: NoiseBurst): void;
-  /** Freeze or resume both music and effects. */
-  toggleSound(): void;
-  /** Pause or resume music while allowing effects to play. */
-  toggleMusic(): void;
-  /** Mute the tones until the next playback tick. */
-  silence(): void;
-  /** Advance playback by two musical steps and send the resulting mix to the sink. */
-  tick(): void;
-}

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
-import { TitleMenu } from '../dist/lobby/menu.js';
+import { testHost } from '../dist/testing/test-host.js';
+import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 import { recordedStreetOf, scoreOf } from './adapters/session-probe.mjs';
 import { byteOfCompletion } from './adapters/stage-completion.mjs';
 
@@ -44,17 +45,24 @@ test('a newly built game has the session state that the deleted reset left', () 
   assert.equal(session.isDemo, true);
 });
 
-test('the menu starts with no idle frames and the first streets, and a demo with its own length', () => {
+test('the menu starts with no idle frames and the first streets, and a demo with its own length', async () => {
   // These were session cells (and the saved player count, which the menu's own choice replaces). The menu
   // holds its own now; it is built with the first three streets and a demo with its
   // starting poll count.
   assert.equal(fresh.menuIdlePolls, 0);
   assert.equal(fresh.demoPollsLeft, 0);
   assert.equal(fresh.savedPlayerCount, 0);
-  assert.equal(new TitleMenu({}).idleFrames, 0);
   assert.equal(fresh.furthestStreetId, 0);
-  assert.equal(new TitleMenu({}).furthestStreetId, 3);
-  assert.equal(createGame().session.pollsLeft, 160);
+  const host = testHost();
+  const { renderer } = host;
+  const game = createGame({ ...STAND_IN_DISPLAY, ...host });
+
+  assert.equal(game.lobby.furthestStreetId, 3);
+  const demo = await game.lobby.choose();
+
+  assert.equal(renderer.presented, 160);
+  assert.equal(demo.isDemo, true);
+  assert.equal(demo.pollsLeft, 160);
 });
 
 test('the one field the reset changed from its built value is the live stage number', () => {

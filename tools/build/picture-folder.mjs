@@ -29,12 +29,13 @@ async function pictureFiles(directory) {
 /** Read a family's pictures by pose name for both Node and the page. */
 export async function readPictureFolder(directory) {
   const files = await pictureFiles(directory);
+  const { image } = await import('badstr/rendering/index.js');
 
   return Object.fromEntries(
     await Promise.all(
       [...files].map(async ([name, file]) => {
         const path = join(directory, file);
-        return [name, pictureOf(decodeIndexedPng(await readFile(path), path))];
+        return [name, image(pictureOf(decodeIndexedPng(await readFile(path), path)))];
       }),
     ),
   );
@@ -51,6 +52,7 @@ export function pictureFolder(name, directory) {
         path === module ? { path, namespace: module } : undefined,
       );
       builder.onLoad({ filter: /.*/, namespace: module }, async () => ({
+        resolveDir: import.meta.dirname,
         contents: pictureModule(await readPictureFolder(directory)),
       }));
     },

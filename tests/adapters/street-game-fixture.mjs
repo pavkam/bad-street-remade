@@ -9,9 +9,9 @@ import { loadRuntimeArtwork } from './artwork.mjs';
 const artwork = loadRuntimeArtwork();
 
 // Exercise the full controller with a bounded clock and short, explicit scenario setup.
-export async function runSession(onBoundary, environment = {}) {
-  const host = testHost({ ...environment, randomInteger: () => 0, onBoundary });
-  const game = createGame({ artwork, font }, host.environment);
+export async function runSession(onBoundary, options = {}) {
+  const host = testHost({ ...options, randomInteger: () => 0, onBoundary });
+  const game = createGame({ artwork, font, ...host });
 
   try {
     await game.run();

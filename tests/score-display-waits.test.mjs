@@ -34,49 +34,52 @@ async function observe(scenario) {
     }
   };
 
-  const game = createGame(
-    { artwork, font },
-    {
-      randomInteger: () => 0,
-      clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
-      speaker: {
-        playTones: ([hz]) => notes('tone', hz),
-        playNoise: ({ milliseconds }) => notes('noise', milliseconds),
-        silence: () => notes('silence'),
+  const game = createGame({
+    artwork,
+    font,
+    randomInteger: () => 0,
+    clock: {
+      async waitMilliseconds(ms) {
+        assert.ok(ms > 0, 'unexpected input wait');
       },
-      async waitMilliseconds() {},
-      async yieldInput() {
-        assert.fail('unexpected input stall');
-      },
+      readTick: () => tick,
+      waitForNextTick: async () => ++tick,
+    },
+    speaker: {
+      playTones: ([hz]) => notes('tone', hz),
+      playNoise: ({ milliseconds }) => notes('noise', milliseconds),
+      silence: () => notes('silence'),
+    },
+    renderer: {
       render() {
         if (observing) {
           assert.ok(++presented < 240, 'display returned within its frame budget');
         }
       },
-      onBoundary(name, current) {
-        if (name === 'menu.ready') {
-          current.keyboard.press('Digit3', '3');
-        }
-
-        if (name === 'stage.enter') {
-          throw start;
-        }
-
-        if (observing && name === 'high-score.key') {
-          current.keyboard.press('Enter', '\r');
-          current.keyboard.release('Enter');
-        }
-
-        if (
-          observing &&
-          name === 'frame.after' &&
-          ((scenario.held && presented === 1) || waits === scenario.fireAt)
-        ) {
-          current.keyboard.press('Numpad5');
-        }
-      },
     },
-  );
+    onBoundary(name, current) {
+      if (name === 'menu.ready') {
+        current.keyboard.press('Digit3', '3');
+      }
+
+      if (name === 'stage.enter') {
+        throw start;
+      }
+
+      if (observing && name === 'high-score.key') {
+        current.keyboard.press('Enter', '\r');
+        current.keyboard.release('Enter');
+      }
+
+      if (
+        observing &&
+        name === 'frame.after' &&
+        ((scenario.held && presented === 1) || waits === scenario.fireAt)
+      ) {
+        current.keyboard.press('Numpad5');
+      }
+    },
+  });
 
   withSingleSpeaker(game);
   await assert.rejects(game.run(), (error) => error === start);
@@ -107,12 +110,12 @@ async function observe(scenario) {
   };
 
   if (scenario.attract) {
-    await game.demo.finish();
+    await game.lobby.finishDemo();
   } else {
     const lowest = game.highScores.rows.at(-1);
 
     assert.equal(
-      await game.highScoreScreen.run(game.session.active.score),
+      await game.highScores.show(game.session.active.score),
       scenario.keyAt ? 'to-menu' : 'continue',
     );
     assert.equal(!game.highScores.rows.includes(lowest), Boolean(scenario.ranked));

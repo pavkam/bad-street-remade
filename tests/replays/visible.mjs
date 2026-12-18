@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { BrowserGame } from '../../dist/page/browser-game.js';
+import { browserRenderer } from '../../dist/rendering/browser-renderer.js';
+import { DisplayAspectRatio } from '../../dist/geometry.js';
 
 // Use the shipped renderer. Node supplies the DOM endpoints and receives the
 // same ImageData as Canvas2D; it never interprets the video layout or palette.
 export function replayCanvas(onFrame) {
-  globalThis.window ??= new EventTarget();
   globalThis.ImageData ??= class {
     constructor(data, width, height) {
       Object.assign(this, { data, width, height });
@@ -20,5 +20,5 @@ export function replayCanvas(onFrame) {
 
   canvas.getContext = () => context;
 
-  return new BrowserGame({ canvas, start: new EventTarget() });
+  return browserRenderer(canvas, DisplayAspectRatio, new AbortController().signal);
 }

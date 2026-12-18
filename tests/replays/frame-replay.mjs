@@ -34,23 +34,19 @@ export async function replayFrames(kase, random) {
   const releases = [];
   let staged = false;
 
-  const game = createGame(
-    { artwork, font },
-    {
-      randomInteger(limit) {
-        const [bound, value] =
-          random[drawn++] ?? assert.fail('more random draws than the tape holds');
+  const game = createGame({
+    artwork,
+    font,
+    randomInteger(limit) {
+      const [bound, value] =
+        random[drawn++] ?? assert.fail('more random draws than the tape holds');
 
-        assert.equal(limit, bound, `random draw ${drawn}`);
+      assert.equal(limit, bound, `random draw ${drawn}`);
 
-        return value;
-      },
-      clock,
-      speaker: { playTones() {}, playNoise() {}, silence() {} },
-      async waitMilliseconds() {},
-      async yieldInput() {
-        assert.fail('unexpected input wait');
-      },
+      return value;
+    },
+    clock,
+    renderer: {
       render(picture) {
         presents++;
 
@@ -82,44 +78,44 @@ export async function replayFrames(kase, random) {
           }
         }
       },
-      onBoundary(name, current) {
-        const { keyboard } = current;
-        const components = current;
-
-        // The title and the splash are presented before the menu; the recorded renders start at the menu.
-        if (name === 'stage.setup' || (name === 'menu.enter' && kase.observeBeforeStage)) {
-          staged = true;
-        }
-
-        if (name === 'menu.ready' && kase.menuKeys) {
-          if (menuRequests < kase.menuKeys.length) {
-            const key = kase.menuKeys[menuRequests++];
-
-            if (key !== null) {
-              keyboard.press(...key);
-            }
-          } else {
-            throw complete;
-          }
-        }
-
-        // As the recorder does: a key already waiting in the buffer is read first.
-        if (kase.pollKeys && name === kase.pollKeys.boundary && keyboard.pendingCount === 0) {
-          const key = kase.pollKeys.keys[polls++];
-
-          if (key) {
-            keyboard.press(key[0], key[1]);
-            keyboard.release(key[0]);
-          }
-        }
-
-        if (name === 'stage.frame.after') {
-          frame++;
-          kase.onFrame(components, frame);
-        }
-      },
     },
-  );
+    onBoundary(name, current) {
+      const { keyboard } = current;
+      const components = current;
+
+      // The title and the splash are presented before the menu; the recorded renders start at the menu.
+      if (name === 'stage.setup' || (name === 'menu.enter' && kase.observeBeforeStage)) {
+        staged = true;
+      }
+
+      if (name === 'menu.ready' && kase.menuKeys) {
+        if (menuRequests < kase.menuKeys.length) {
+          const key = kase.menuKeys[menuRequests++];
+
+          if (key !== null) {
+            keyboard.press(...key);
+          }
+        } else {
+          throw complete;
+        }
+      }
+
+      // As the recorder does: a key already waiting in the buffer is read first.
+      if (kase.pollKeys && name === kase.pollKeys.boundary && keyboard.pendingCount === 0) {
+        const key = kase.pollKeys.keys[polls++];
+
+        if (key) {
+          keyboard.press(key[0], key[1]);
+          keyboard.release(key[0]);
+        }
+      }
+
+      if (name === 'stage.frame.after') {
+        frame++;
+        kase.onFrame(components, frame);
+      }
+    },
+  });
 
   watchSessions(game);
 

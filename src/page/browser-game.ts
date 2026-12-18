@@ -3,13 +3,13 @@
 import type { UnitFamily } from '../units/families.js';
 import { browserAudioSink } from '../audio/browser-audio-sink.js';
 import { game as createGame } from '../game/game.js';
-import type { Game, GameArtwork, GameEnvironment } from '../game/index.js';
+import type { Game, GameArtwork } from '../game/index.js';
 import { DisplayAspectRatio } from '../geometry.js';
 import { browserRenderer } from '../rendering/browser-renderer.js';
 import shippedArtwork from './compiled-artwork.js';
 import fontUrl from './compiled-font.js';
 import { canvasFont } from '../rendering/canvas-font.js';
-import type { Font, Image, Renderer } from '../rendering/index.js';
+import type { Font, Renderer } from '../rendering/index.js';
 import type { Street } from '../streets/street.js';
 import { requiredElement } from '../utils.js';
 import { BrowserClock, TICK_MILLISECONDS } from './browser-clock.js';
@@ -25,14 +25,14 @@ interface BrowserGameElements {
 }
 
 /** Owns the page, input, canvas, timers and audio for one browser game. */
-export class BrowserGame implements GameEnvironment {
+export class BrowserGame {
   readonly clock = new BrowserClock();
   readonly speaker = browserAudioSink();
   /** The streets and families to play; a page of its own sets them in a subclass, the shipped ones when absent. */
   readonly streets?: readonly Street[];
   readonly families?: readonly UnitFamily[] | undefined;
+  readonly renderer: Renderer;
   private readonly listeners = new AbortController();
-  private readonly renderer: Renderer;
   private phase: BrowserPhase = 'loading';
   private display: { artwork: GameArtwork; font: Font } | undefined;
   private game: Game | undefined;
@@ -123,7 +123,14 @@ export class BrowserGame implements GameEnvironment {
       }
 
       this.clock.start();
-      const game = createGame(this.display, this);
+      const game = createGame({
+        ...this.display,
+        clock: this.clock,
+        speaker: this.speaker,
+        renderer: this.renderer,
+        streets: this.streets,
+        families: this.families,
+      });
 
       this.game = game;
       this.timer = setInterval(() => game.serviceSoundTimer(), TICK_MILLISECONDS);
@@ -151,18 +158,6 @@ export class BrowserGame implements GameEnvironment {
 
   private showMessage(message: string): void {
     this.elements.status.textContent = message;
-  }
-
-  waitMilliseconds(milliseconds: number): Promise<void> {
-    return this.clock.waitMilliseconds(milliseconds);
-  }
-
-  yieldInput(): Promise<void> {
-    return this.waitMilliseconds(0);
-  }
-
-  render(image: Image): void {
-    this.renderer.render(image);
   }
 
   private readonly keyDown = (event: KeyboardEvent): void => {

@@ -63,6 +63,11 @@ async function writeModule(path, value) {
 
 await rm(new URL('../../dist/', import.meta.url), { recursive: true, force: true });
 compileTypeScript();
+// A comparison can copy dist/ away from the checkout. Keep badstr/* imports local to that build.
+await writeFile(
+  inRoot('dist/package.json'),
+  JSON.stringify({ name: 'badstr', private: true, type: 'module', exports: { './*': './*' } }),
+);
 await copyFile(inRoot('assets/fonts/OFL.txt'), inRoot('dist/OFL.txt'));
 await writeModule(
   GENERATED.font,

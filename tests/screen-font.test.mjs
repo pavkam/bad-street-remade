@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { TextField } from '../dist/lobby/text-field.js';
+import { textField } from '../dist/lobby/text-field.js';
 import { font } from './adapters/node-font.mjs';
 
 test('Canvas text uses fixed spacing for whole lines, including punctuation and blanks', () => {
@@ -15,7 +15,7 @@ test('Canvas text uses fixed spacing for whole lines, including punctuation and 
 });
 
 test('a high-score name takes digits and capitals only', () => {
-  const field = new TextField(4, 10);
+  const field = textField(4);
 
   for (const character of [':', ';', '<', '=', '>', '?', '@', 'a', ' ', 'AB']) {
     assert.equal(field.press(character), 'ignored', character);

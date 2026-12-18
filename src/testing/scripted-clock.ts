@@ -12,6 +12,13 @@ export class ScriptedClock implements GameClock {
     return this.tick;
   }
 
+  /** Shake delays consume no scripted ticks. An input wait needs an explicit release in the script. */
+  waitMilliseconds(milliseconds: number): Promise<void> {
+    return milliseconds === 0
+      ? Promise.reject(new RangeError('The game asked for input outside the scenario'))
+      : Promise.resolve();
+  }
+
   waitForNextTick(previous: number): Promise<number> {
     if (previous !== this.tick) {
       throw new RangeError(

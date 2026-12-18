@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
 import { maskOf } from '../../adapters/buttons.mjs';
+import { menuChoices } from '../../adapters/recording-surface.mjs';
 import { runSession } from '../../adapters/street-game-fixture.mjs';
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -34,7 +35,7 @@ function stageNumbers() {
         active.streetId,
         active.stageNumber,
         active.earnsTimeBonus,
-        game.lobby.menu.furthestStreetId,
+        game.lobby.furthestStreetId,
       ]);
     }
   }
@@ -62,12 +63,13 @@ async function menuSelections() {
   for (const script of MENU_SCRIPTS) {
     let step = 0;
     let record;
+    let choices;
 
     await runSession((name, game) => {
       const { session } = game;
-      const { menu } = game.lobby;
 
       if (name === 'menu.ready') {
+        choices = menuChoices(game);
         const key = script[step++];
 
         game.keyboard.press(`Digit${key}`, key);
@@ -86,7 +88,7 @@ async function menuSelections() {
                   stageNumber: session.alternate.stageNumber,
                 },
           twoPlayers: session.isTwoPlayerGame,
-          menu: { street: menu.street, players: menu.players, furthest: menu.furthestStreetId },
+          menu: choices,
         };
 
         return true;

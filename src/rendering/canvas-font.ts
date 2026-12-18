@@ -1,4 +1,4 @@
-import type { Font, Image } from './index.js';
+import { type Font, type Image, image } from './index.js';
 
 /** Rasterize whole lines with Canvas. Keep recently used labels and scores between frames. */
 export function canvasFont(context: CanvasRenderingContext2D): Font {
@@ -56,7 +56,7 @@ export function canvasFont(context: CanvasRenderingContext2D): Font {
         }
       }
 
-      const line = { width, height: HEIGHT, pixels };
+      const line = image({ width, height: HEIGHT, pixels });
 
       if (lines.size >= MAX_LINES) {
         lines.clear();

@@ -1,6 +1,6 @@
 import { SCREEN_COLORS } from '../rendering/color.js';
 import { HUD_HEIGHT } from '../hud/index.js';
-import type { Area, Image, NamedImage, Surface } from '../rendering/index.js';
+import type { Area, Image, Surface } from '../rendering/index.js';
 import { type Camera, STREET_COLUMN_UNITS, STREET_HEIGHT } from './camera.js';
 
 /**
@@ -35,9 +35,10 @@ export class StreetScenery {
   ) {}
 
   /** The street whose picture is `picture` comes in, `firstColumn` first. */
-  enter(picture: NamedImage, firstColumn: number): void {
+  enter(picture: Image, firstColumn: number): void {
     this.entry = {
-      panorama: this.replacements?.get(picture.name) ?? picture,
+      panorama:
+        picture.name === undefined ? picture : (this.replacements?.get(picture.name) ?? picture),
       firstColumn,
     };
   }
@@ -60,7 +61,7 @@ export class StreetScenery {
 
     const { panorama, firstColumn } = entry;
     const draw = (left: number, top: number): void => {
-      surface.image(panorama, { left, top, height: STREET_HEIGHT });
+      surface.draw(left, top, panorama, { height: STREET_HEIGHT });
     };
 
     // What lies past the end of the street, and what a shake uncovers above it.

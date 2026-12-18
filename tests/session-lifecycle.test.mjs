@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs';
 import { nameTilesOf, scoreOf, setProgress, setScore } from './adapters/session-probe.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
-import { IDLE_FRAMES_BEFORE_DEMO } from '../dist/lobby/menu.js';
 
 test(`two-player deaths hand control back with independent remaining lives`, async () => {
   let stageEntries = 0;
@@ -110,11 +109,6 @@ for (const cause of ['countdown', 'death', 'key']) {
     await runSession((name, game) => {
       const { session, units } = game;
 
-      // The menu is left idle: its next poll starts the demo.
-      if (name === 'menu.ready' && !finished) {
-        game.lobby.menu.idleFrames = IDLE_FRAMES_BEFORE_DEMO - 1;
-      }
-
       if (name === 'stage.frame.after' && ++frames === 5) {
         assert.equal(session.isDemo, true);
 
@@ -140,13 +134,21 @@ for (const cause of ['countdown', 'death', 'key']) {
 
 for (const bonus of bonusCases) {
   test(`player ${bonus.player} enters street 2 with ${bonus.finalScore} points and ${bonus.finalLives} lives after the time bonus`, async () => {
+    let choosePlayers = bonus.player === 2;
     let frames = 0;
 
     await runSession((name, game) => {
       const { session } = game;
 
       if (name === 'menu.ready') {
-        game.lobby.menu.players = bonus.player;
+        if (choosePlayers) {
+          choosePlayers = false;
+          game.keyboard.press('Digit2', '2');
+          game.keyboard.release('Digit2');
+
+          return;
+        }
+
         game.keyboard.press('Digit3', '3');
       }
 

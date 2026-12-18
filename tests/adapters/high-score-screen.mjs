@@ -1,5 +1,5 @@
 // The high-score screen on parts alone: the game's loop is the functions of `services`.
-import { HighScoreScreen } from '../../dist/lobby/high-score-screen.js';
+import { highScores } from '../../dist/lobby/high-scores.js';
 
 /**
  * Runs the screen for `score`; answers as the recordings do: whether a key left for the menu, whether the
@@ -11,16 +11,16 @@ export async function runHighScoreScreen(components, services, score) {
   let typing = false;
   let entry;
   // The game as the screen sees it: its parts, with the loop of `services`.
-  const screen = new HighScoreScreen(
+  const screen = highScores(
     overlay(components, {
-      host: { yieldInput: services.yieldInput },
-      demo: { checkExit: async () => 'continue' },
+      clock: { waitMilliseconds: services.waitMilliseconds },
+      lobby: { checkDemoExit: async () => 'continue' },
       renderFrame: services.renderFrame,
       readFire: services.readFire,
       waitFrames: services.waitFrames,
       boundary(name) {
         typing = name === 'high-score.key';
-        entry = screen.nameEntry;
+        entry = screen.entry;
       },
       pollKey() {
         const key = typing ? services.readNameKey() : services.pollKey();
@@ -31,12 +31,16 @@ export async function runHighScoreScreen(components, services, score) {
       },
     }),
   );
-  const step = await screen.run(score);
+  const step = await screen.show(score);
 
-  return { outcome: { returnToMenu: step === 'to-menu', inserted: score > last }, entry };
+  return {
+    outcome: { returnToMenu: step === 'to-menu', inserted: score > last },
+    entry,
+    table: screen,
+  };
 }
 
-/** `base` with `members` in front, getters of the game's own (its `host`) among those they replace. */
+/** `base` with `members` in front, getters of the game's own (its `clock`) among those they replace. */
 function overlay(base, members) {
   return Object.create(base, Object.getOwnPropertyDescriptors(members));
 }

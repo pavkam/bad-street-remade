@@ -5,8 +5,8 @@ import { testHost } from '../dist/testing/test-host.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
 test('game methods keep their own session, input and stop state when passed to a host', () => {
-  const first = game({}, testHost().environment);
-  const second = game({}, testHost().environment);
+  const first = game(testHost());
+  const second = game(testHost());
   const { newGame, startSession, pollKey, stop } = first;
   const session = newGame(2, 3);
 
@@ -40,20 +40,32 @@ test('the game rejects malformed options and ambiguous street ids at constructio
   assert.throws(() => game({ randomInteger: 2 }), /Random integer source/);
 });
 
-test('a supplied host must implement the loop before the game starts', async () => {
-  const { environment } = testHost();
+test('the game checks each supplied service independently', async () => {
+  const { clock, renderer, speaker } = testHost();
 
-  assert.throws(() => game({}, null), /host must/);
-  assert.throws(() => game({}, { ...environment, clock: {} }), /readTick/);
-  assert.throws(() => game({}, { ...environment, speaker: null }), /host\.speaker must/);
-  assert.throws(() => game({}, { ...environment, render: null }), /render/);
-  assert.throws(() => game({}, { ...environment, yieldInput: 0 }), /yieldInput/);
-  assert.throws(() => game({}, { ...environment, onBoundary: true }), /onBoundary/);
-  assert.throws(() => game().pollKey(), /without a host/);
-  await assert.rejects(game({}, environment).run(), /without its pictures/);
+  assert.throws(() => game({ clock: null }), /clock must/);
+  assert.throws(() => game({ clock: {} }), /readTick/);
+  assert.throws(() => game({ clock: { readTick() {} } }), /waitForNextTick/);
+  assert.throws(() => game({ clock: { readTick() {}, waitForNextTick() {} } }), /waitMilliseconds/);
+  assert.throws(() => game({ speaker: null }), /output must/);
+  assert.throws(() => game({ speaker: {} }), /playTones/);
+  assert.throws(() => game({ renderer: {} }), /implement render/);
+  assert.throws(() => game({ onBoundary: true }), /onBoundary/);
+  assert.throws(() => game().pollKey(), /without a clock/);
+  await assert.rejects(game({ clock, renderer }).run(), /without its pictures/);
+  await assert.rejects(game({ ...STAND_IN_DISPLAY, renderer }).run(), /requires a clock/);
+  await assert.rejects(game({ ...STAND_IN_DISPLAY, clock }).run(), /requires a renderer/);
   const artwork = { sprites: new Map() };
 
-  await assert.rejects(game({ artwork }, environment).run(), /splash picture/);
+  await assert.rejects(game({ artwork, clock, renderer }).run(), /splash picture/);
+  assert.equal(renderer.presented, 0);
+
+  const current = game({ clock, speaker });
+
+  assert.equal(current.clock, clock);
+  current.keyboard.press('F1');
+  current.pollKey();
+  assert.deepEqual(speaker.requests, [{ tick: 0, kind: 'silence' }]);
 });
 
 test('bad player counts, streets and session handoffs leave the current session alone', () => {
@@ -77,8 +89,9 @@ test('bad player counts, streets and session handoffs leave the current session 
 });
 
 test('invalid waits fail before polling keys or presenting a frame', async () => {
-  const { environment, renderer } = testHost();
-  const { waitFrames, keyboard } = game({}, environment);
+  const host = testHost();
+  const { renderer } = host;
+  const { waitFrames, keyboard } = game(host);
 
   keyboard.press('Digit1', '1');
   await assert.rejects(waitFrames('1'), TypeError);
@@ -93,8 +106,9 @@ test('invalid waits fail before polling keys or presenting a frame', async () =>
 });
 
 test('a clock must report whole ticks, advance after a wait and never run backwards', async () => {
-  const { clock, environment } = testHost();
-  const { startSoundTimer, serviceSoundTimer, showImage } = game({}, environment);
+  const host = testHost();
+  const { clock } = host;
+  const { startSoundTimer, serviceSoundTimer, showImage } = game(host);
 
   clock.tick = 0.5;
   assert.throws(startSoundTimer, /whole tick/);
@@ -124,8 +138,9 @@ test('an injected source receives one call per valid bound and must return an in
 });
 
 test('a still picture needs a positive duration before presentation', async () => {
-  const { environment, renderer } = testHost();
-  const { showImage } = game({}, environment);
+  const host = testHost();
+  const { renderer } = host;
+  const { showImage } = game(host);
   const { splash } = STAND_IN_DISPLAY.artwork;
 
   await assert.rejects(showImage(splash, '3'), TypeError);
@@ -134,8 +149,9 @@ test('a still picture needs a positive duration before presentation', async () =
 });
 
 test('drawing text without a font fails before presentation', async () => {
-  const { environment, renderer } = testHost();
-  const current = game({ artwork: STAND_IN_DISPLAY.artwork }, environment);
+  const host = testHost();
+  const { renderer } = host;
+  const current = game({ artwork: STAND_IN_DISPLAY.artwork, ...host });
 
   current.screenText.show([{ text: 'HELLO', x: 0, top: 0 }]);
   await assert.rejects(current.renderFrame(), /requires a font/);

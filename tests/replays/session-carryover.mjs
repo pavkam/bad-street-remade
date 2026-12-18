@@ -30,16 +30,12 @@ export async function playCarryover() {
   let demoFrames = 0;
   const trace = [];
 
-  const game = createGame(
-    { artwork, font },
-    {
-      randomInteger: () => 0,
-      clock,
-      speaker: { playTones() {}, playNoise() {}, silence() {} },
-      async waitMilliseconds() {},
-      async yieldInput() {
-        assert.fail('unexpected input wait');
-      },
+  const game = createGame({
+    artwork,
+    font,
+    randomInteger: () => 0,
+    clock,
+    renderer: {
       render(picture) {
         if (staged) {
           const { lives, alternateLives, ordinal, playerCount, stageNumber } =
@@ -54,52 +50,52 @@ export async function playCarryover() {
           ]);
         }
       },
-      onBoundary(name, current) {
-        const { keyboard } = current;
-        const components = current;
-        const { session, units } = components;
-
-        if (name === 'stage.setup') {
-          staged = true;
-        }
-
-        if (name === 'menu.ready') {
-          menuRequests++;
-          trace.push(['menu', menuRequests, recordedSessionOf(current).playerCount]);
-
-          // 1: choose two players, 2: start; 3: the menu after the game, left idle for the demo;
-          // 4: the menu after the demo, start again; 5: the menu after the second game.
-          const keys = { 1: '2', 2: '3', 4: '3' }[menuRequests];
-
-          if (keys) {
-            keyboard.press(...menuKey(keys));
-            newGame = keys === '3';
-          } else if (menuRequests === 5) {
-            throw complete;
-          }
-        }
-
-        if (name === 'stage.frame.after') {
-          if (session.isDemo) {
-            if (++demoFrames === DEMO_DEATH_FRAME) {
-              units.player.health = 0;
-            }
-
-            return;
-          }
-
-          if (newGame) {
-            // Each player has one life: the game goes to player two and ends there.
-            session.active.lives = 1;
-            session.alternate.lives = 1;
-            newGame = false;
-          }
-
-          units.player.health = 0;
-        }
-      },
     },
-  );
+    onBoundary(name, current) {
+      const { keyboard } = current;
+      const components = current;
+      const { session, units } = components;
+
+      if (name === 'stage.setup') {
+        staged = true;
+      }
+
+      if (name === 'menu.ready') {
+        menuRequests++;
+        trace.push(['menu', menuRequests, recordedSessionOf(current).playerCount]);
+
+        // 1: choose two players, 2: start; 3: the menu after the game, left idle for the demo;
+        // 4: the menu after the demo, start again; 5: the menu after the second game.
+        const keys = { 1: '2', 2: '3', 4: '3' }[menuRequests];
+
+        if (keys) {
+          keyboard.press(...menuKey(keys));
+          newGame = keys === '3';
+        } else if (menuRequests === 5) {
+          throw complete;
+        }
+      }
+
+      if (name === 'stage.frame.after') {
+        if (session.isDemo) {
+          if (++demoFrames === DEMO_DEATH_FRAME) {
+            units.player.health = 0;
+          }
+
+          return;
+        }
+
+        if (newGame) {
+          // Each player has one life: the game goes to player two and ends there.
+          session.active.lives = 1;
+          session.alternate.lives = 1;
+          newGame = false;
+        }
+
+        units.player.health = 0;
+      }
+    },
+  });
 
   watchSessions(game);
 

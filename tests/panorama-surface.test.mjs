@@ -1,3 +1,4 @@
+import { image } from '../dist/rendering/index.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { colorOf } from '../dist/rendering/color.js';
@@ -33,7 +34,7 @@ for (const level of [1, 6]) {
             index % width === firstColumn * COLUMN ? EDGE : STREET,
           );
 
-          scenery.entry = { firstColumn, panorama: { width, height, pixels } };
+          scenery.entry = { firstColumn, panorama: image({ width, height, pixels }) };
         } else if (boundary === 'frame.after' && scenery.entry) {
           frames++;
 

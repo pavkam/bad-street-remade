@@ -104,7 +104,7 @@ A street draws one of the panoramas in [assets/graphics/panoramas](../assets/gra
 
 ## Adding it
 
-Write a file in `src/streets/`, append the street to `SHIPPED_STREETS` in [shipped-streets.ts](../src/streets/shipped-streets.ts) and point the preceding street's `nextId` to its id. To try a custom list, pass it to the [game factory](../src/game/game.ts) with `game({ streets, families })` or supply `GameEnvironment.streets`. Give each street a unique positive integer id. If the list only contains street 11, start a session there with `instance.startSession(instance.newGame(1, 11))`. The following test keeps the shipped ten intact.
+Write a file in `src/streets/`, append the street to `SHIPPED_STREETS` in [shipped-streets.ts](../src/streets/shipped-streets.ts) and point the preceding street's `nextId` to its id. To try a custom list, pass it to the [game factory](../src/game/game.ts) with `game({ streets, families })`. Give each street a unique positive integer id. If the list only contains street 11, start a session there with `instance.startSession(instance.newGame(1, 11))`. The following test keeps the shipped ten intact.
 
 ```js
 const streets = [
@@ -115,7 +115,7 @@ const streets = [
 ];
 ```
 
-The menu offers only the streets up to the furthest one reached, remembered for streets below 8 only (`REMEMBERED_STREETS.trackedBelow` in `src/lobby/menu.ts`, an original rule), so an eleventh street is reached through `nextId`.
+The [title menu](../src/lobby/lobby.ts) starts with streets 1 through 3. It remembers progress through street 7, as in the original game. Players reach later streets through `nextId`.
 
 ## Testing it
 

@@ -1,5 +1,5 @@
-import { validateFont } from '../rendering/index.js';
-import type { GameEnvironment, GameOptions } from './index.js';
+import { validateFont } from '../rendering/validation.js';
+import type { GameOptions } from './index.js';
 import type { Session } from '../session/index.js';
 import {
   ok,
@@ -18,8 +18,23 @@ function validateMethods<T extends object>(value: T, name: string, ...methods: (
 }
 
 /** Check caller-supplied configuration before building components or drawing random numbers. */
-function validateOptions(options: GameOptions): void {
-  const { streets, families, randomInteger, artwork, font } = options;
+export function validateGame(options: GameOptions): void {
+  validateObject(options, 'options');
+  const { streets, families, randomInteger, artwork, font, clock, renderer } = options;
+
+  if (clock !== undefined) {
+    validateObject(clock, 'clock');
+    validateMethods(clock, 'clock', 'readTick', 'waitForNextTick', 'waitMilliseconds');
+  }
+
+  if (renderer !== undefined) {
+    validateObject(renderer, 'renderer');
+    validateMethods(renderer, 'renderer', 'render');
+  }
+
+  if (options.onBoundary !== undefined) {
+    validateMethods(options, 'options', 'onBoundary');
+  }
 
   if (streets !== undefined) {
     validateArray(streets, 'streets');
@@ -74,27 +89,6 @@ function validateOptions(options: GameOptions): void {
       validateObject(artwork.panoramas, 'artwork.panoramas');
       validateMethods(artwork.panoramas, 'artwork.panoramas', 'get');
     }
-  }
-}
-
-/** A host is optional for isolated components. A supplied host must be able to run the loop. */
-export function validateGame(options: GameOptions, host?: GameEnvironment): void {
-  validateObject(options, 'options');
-  validateOptions(options);
-
-  if (host === undefined) {
-    return;
-  }
-
-  validateObject(host, 'host');
-  validateOptions(host);
-  validateObject(host.speaker, 'host.speaker');
-  validateObject(host.clock, 'host.clock');
-  validateMethods(host.clock, 'host.clock', 'readTick', 'waitForNextTick');
-  validateMethods(host, 'host', 'render', 'waitMilliseconds', 'yieldInput');
-
-  if (host.onBoundary !== undefined) {
-    validateMethods(host, 'host', 'onBoundary');
   }
 }
 

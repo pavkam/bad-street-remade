@@ -4,7 +4,7 @@ import {
   type Game,
   type GameArtwork,
   type GameBoundary,
-  type GameEnvironment,
+  type GameClock,
   type GameOptions,
   LEAVE_KEY,
   MUSIC_KEY,
@@ -15,8 +15,9 @@ import { keyboard } from './keyboard.js';
 import { ok, randomInteger, validateInteger } from '../utils.js';
 import { surface } from '../rendering/surface.js';
 import { GameResolution } from '../geometry.js';
-import { type Font, type Image, type Surface, validateImage } from '../rendering/index.js';
-import { TextScreen } from '../lobby/text-screen.js';
+import type { Font, Image, Surface } from '../rendering/index.js';
+import { validateImage } from '../rendering/validation.js';
+import { textScreen } from '../lobby/text-screen.js';
 import { StreetScenery } from '../streets/street-scenery.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
 import { StageDirector } from '../streets/stage-director.js';
@@ -33,33 +34,37 @@ import { synthesizer } from '../audio/synthesizer.js';
 import { extraLife, impact, streetTheme } from '../sounds/index.js';
 import { Camera } from '../streets/camera.js';
 import { StreetShake } from '../streets/shake.js';
-import { hud } from '../hud/index.js';
+import { hud } from '../hud/hud.js';
 import { UnitSprites } from '../streets/playfield/unit-sprites.js';
 import type { Session, SessionOptions } from '../session/index.js';
 import { DemoSession } from '../session/demo-session.js';
 import { OnePlayerSession } from '../session/one-player-session.js';
 import { TwoPlayerSession } from '../session/two-player-session.js';
 import { DemoPlayer } from '../session/demo-player.js';
-import { Demo } from '../lobby/demo.js';
-import { HighScoreScreen } from '../lobby/high-score-screen.js';
-import { HighScoreTable } from '../lobby/high-score-table.js';
+import type { HighScores, Lobby } from '../lobby/index.js';
+import { highScores } from '../lobby/high-scores.js';
 import { SHIPPED_STREETS } from '../streets/shipped-streets.js';
 import { StagePlay } from '../streets/stage-play.js';
-import { Lobby } from '../lobby/lobby.js';
+import { lobby } from '../lobby/lobby.js';
 
 /** The demo and new players start here unless the menu selects another street. */
 const FIRST_STREET = 1;
 
-/** Build an independent game. Explicit options override the host's defaults.
- * A game without a host can still exercise its components and sessions.
- */
-export function game(options: GameOptions = {}, environment?: GameEnvironment): Game {
-  validateGame(options, environment);
+/** Build one game. Isolated components can run without a clock or renderer. */
+export function game(options: GameOptions = {}): Game {
+  validateGame(options);
 
-  const { artwork, font = NO_FONT } = options;
-  const streets = options.streets ?? environment?.streets ?? SHIPPED_STREETS;
-  const families = options.families ?? environment?.families ?? FAMILIES;
-  const source = options.randomInteger ?? environment?.randomInteger;
+  const {
+    artwork,
+    font = NO_FONT,
+    clock,
+    renderer,
+    speaker = NO_OUTPUT,
+    onBoundary,
+    streets = SHIPPED_STREETS,
+    families = FAMILIES,
+    randomInteger: source,
+  } = options;
   const draw = source ? checkedRandom(source) : randomInteger;
 
   checkFamilies(families);
@@ -68,6 +73,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     checkDrawable(families);
   }
 
+  const audio = synthesizer(speaker);
   const cast = new Cast(families);
   const camera = new Camera();
   const response = new StreetShake();
@@ -84,11 +90,9 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
   });
   const { units } = playfield;
   const scenery = new StreetScenery(artwork?.panoramas, camera);
-  const screenText = new TextScreen(font);
-  const audio = synthesizer(environment?.speaker ?? NO_OUTPUT);
+  const screenText = textScreen(font);
   const demoPlayer = new DemoPlayer(draw);
   const purse: PurseBonus = new PurseBonus(() => instance.session.turn);
-  const highScores = new HighScoreTable();
 
   audio.enqueue(streetTheme);
 
@@ -134,8 +138,13 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     return new DemoSession(sessionOptions(FIRST_STREET), demoPlayer);
   }
 
+  function render(image: Image): void {
+    ok(renderer, 'Showing a picture requires a renderer');
+    renderer.render(image);
+  }
+
   function readTick(): number {
-    const tick = instance.host.clock.readTick();
+    const tick = instance.clock.readTick();
 
     ok(Number.isSafeInteger(tick) && tick >= 0, 'Clock must return a non-negative whole tick');
 
@@ -146,7 +155,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
   }
 
   async function waitTick(previous: number): Promise<void> {
-    const next = await instance.host.clock.waitForNextTick(previous);
+    const next = await instance.clock.waitForNextTick(previous);
 
     ok(Number.isSafeInteger(next) && next > previous, 'Clock must advance after a wait');
     lastTick = Math.max(lastTick, next);
@@ -166,7 +175,6 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
   }
 
   const instance = {
-    environment,
     streets,
     randomInteger: draw,
     keyboard: keyboard(),
@@ -182,23 +190,19 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     hud: panel,
     stage,
     purse,
-    highScores,
     demoPlayer,
     session: newDemo(),
     newDemo,
 
     // The screens keep this same game object for the lifetime of the loop.
     get lobby(): Lobby {
-      return lobby;
+      return titles;
     },
-    get demo(): Demo {
-      return demo;
+    get highScores(): HighScores {
+      return scores;
     },
     get stagePlay(): StagePlay {
       return stagePlay;
-    },
-    get highScoreScreen(): HighScoreScreen {
-      return highScoreScreen;
     },
 
     get assets(): GameArtwork {
@@ -239,7 +243,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
         panel.showPlayer('second', { score: alternate.score, lives: alternate.lives });
       } else {
         panel.showPlayer('second', { lives: undefined });
-        panel.showLeader(highScores.leader);
+        panel.showLeader(scores.leader);
       }
 
       panel.showTime(secondsRemaining);
@@ -254,14 +258,14 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       scenery.leave();
     },
 
-    get host(): GameEnvironment {
-      ok(environment, 'This game was built without a host to run on');
+    get clock(): GameClock {
+      ok(clock, 'This game was built without a clock');
 
-      return environment;
+      return clock;
     },
 
     boundary(boundary: GameBoundary): void {
-      environment?.onBoundary?.(boundary, instance);
+      onBoundary?.(boundary, instance);
     },
 
     startSoundTimer(): void {
@@ -348,11 +352,11 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
       // tick), then still.
       if (response.takeShake()) {
         camera.shaken = true;
-        instance.host.render(instance.drawFrame());
+        render(instance.drawFrame());
 
         if (audio.soundEnabled) {
           audio.playNoise(impact);
-          await instance.host.waitMilliseconds(impact.milliseconds);
+          await instance.clock.waitMilliseconds(impact.milliseconds);
         } else {
           await waitTick(readTick());
         }
@@ -374,7 +378,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
       instance.session.passClockFrame();
       instance.serviceSoundTimer();
-      instance.host.render(image);
+      render(image);
       instance.boundary('frame.after');
     },
 
@@ -389,7 +393,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
       validateImage(image);
 
-      instance.host.render(image);
+      render(image);
 
       // A queued key can shorten the hold, but the picture gets at least its first tick.
       for (let left = seconds * framesPerSecond; left > 0; left--) {
@@ -426,6 +430,9 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
       const { splash, title } = instance.assets;
 
+      ok(clock, 'Running a game requires a clock');
+      ok(renderer, 'Running a game requires a renderer');
+
       ok(splash, 'The opening needs a splash picture');
       ok(title, 'The opening needs a title picture');
       await instance.lobby.open();
@@ -444,10 +451,9 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
   } satisfies Game;
 
   units.supply(unitContext(instance));
-  const lobby = new Lobby(instance);
+  const titles = lobby(instance);
   const stagePlay = new StagePlay(instance);
-  const demo = new Demo(instance);
-  const highScoreScreen = new HighScoreScreen(instance);
+  const scores = highScores(instance);
 
   return instance;
 }

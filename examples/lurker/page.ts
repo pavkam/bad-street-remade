@@ -3,7 +3,7 @@
 //
 //   node tools/build/build-page.mjs examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures//
 // and open dist/lurker-page.html from `npm start`. The game is the one `npm run build` makes except for what this
-// file passes to it: `streets` and `families` are the members of `GameEnvironment` a game fills in.
+// file passes to it through the `streets` and `families` game options.
 import pictures from 'badstr:pictures:lurker';
 import { BrowserGame } from 'badstr/page/browser-game.js';
 import { FAMILIES } from 'badstr/units/families.js';
