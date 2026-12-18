@@ -35,7 +35,8 @@ export function spawnName(spawn) {
 const isHit = (value) =>
   value !== null && typeof value === 'object' && 'impact' in value && 'contactAhead' in value;
 
-const isUnitState = (value) =>
+/** Whether a value is a unit's record. */
+export const isUnitState = (value) =>
   value !== null && typeof value === 'object' && 'seen' in value && 'actionLockTicks' in value;
 
 /** Without a naming, a record says only whether it refers to itself. */

@@ -1,8 +1,16 @@
 // Shared by the unit action and transition tests (no JSON fixture): drives one unit class as the game does.
 import { useMode } from './session-probe.mjs';
-import assert from 'node:assert/strict';
 import { game as createGame } from '../../dist/game/game.js';
+import { bringIn, emptyStreet } from './street-units.mjs';
 
+/** Where the player stands and is seen, and where the unit beside him does. */
+const PLAYER_X = 100;
+const UNIT_X = 150;
+
+/**
+ * A street with the player and one unit of `preset` beside him: `player` and `unit` are the units
+ * themselves (their records are `.state`). For the 'player' preset he is alone, and `unit` is the player.
+ */
 export function actorFixture(preset, random) {
   let randomCalls = 0;
   const game = createGame({
@@ -12,22 +20,10 @@ export function actorFixture(preset, random) {
   useMode(game, 1);
   game.session.turn = 'first';
   game.session.active.streetId = 1;
-  game.playfield.spawner.clearSlots();
-  assert.equal(
-    game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns['player']) === 'spawned',
-    true,
-  );
-
-  if (preset !== 'player') {
-    assert.equal(
-      game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[preset]) === 'spawned',
-      true,
-    );
-  }
-
-  game.slots.items[0].x = 100;
-  game.slots.items[1].x = 150;
+  emptyStreet(game);
+  const player = bringIn(game, 'player', { at: PLAYER_X });
+  const unit = preset === 'player' ? player : bringIn(game, preset, { at: UNIT_X });
   const services = game.playfield.createServices({ redrawLives() {} });
 
-  return { game, services };
+  return { game, services, player, unit };
 }

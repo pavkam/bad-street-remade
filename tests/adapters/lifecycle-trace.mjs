@@ -5,6 +5,7 @@
 import { UnitScript } from '../../dist/units/unit-script.js';
 import { Encounter } from '../../dist/streets/encounter.js';
 import { unitRecord } from './unit-record.mjs';
+import { namesOf } from './street-units.mjs';
 
 /** The actor methods the engine and the families call, by their current names. A name an actor lacks is skipped. */
 const WATCHED = [
@@ -34,12 +35,14 @@ const WATCHED = [
 ];
 
 /**
- * Starts watching a played stage. `events` collects what happened since the last `takeEvents`;
- * `stop` puts everything back.
+ * Starts watching a played stage: everyone in the street now and whoever comes in later. `events`
+ * collects what happened since the last `takeEvents`, each call under the name of its unit (`namesOf`:
+ * 'player', 'unit 1'…); `stop` puts everything back.
  */
 export function watchLifecycle(stage) {
   const { units } = stage.game;
-  const make = units.of;
+  const admit = units.admit;
+  const name = namesOf(units);
   // The two engines that run scripts: an actor's action and the street's encounter.
   const engines = [UnitScript, Encounter].map((engine) => ({
     engine,
@@ -47,7 +50,6 @@ export function watchLifecycle(stage) {
     cancel: engine.prototype.cancel,
   }));
   const scriptIds = new Map();
-  const wrapped = new WeakSet();
   let events = [];
 
   const idOf = (script) => {
@@ -78,27 +80,32 @@ export function watchLifecycle(stage) {
     };
   }
 
-  units.of = function (record) {
-    const actor = make.call(this, record);
-    const slot = record.index;
+  const watch = (unit) => {
+    const who = name(unit.state);
 
-    if (!wrapped.has(actor)) {
-      wrapped.add(actor);
+    for (const method of WATCHED) {
+      const original = unit[method];
 
-      for (const name of WATCHED) {
-        const method = actor[name];
+      if (typeof original === 'function') {
+        unit[method] = function (...args) {
+          events.push(`${who}.${method}`);
 
-        if (typeof method === 'function') {
-          actor[name] = function (...args) {
-            events.push(`${slot}.${name}`);
-
-            return method.apply(this, args);
-          };
-        }
+          return original.apply(this, args);
+        };
       }
     }
+  };
 
-    return actor;
+  for (const unit of units.present()) {
+    watch(unit);
+  }
+
+  units.admit = function (state) {
+    const unit = admit.call(this, state);
+
+    watch(unit);
+
+    return unit;
   };
 
   return {
@@ -115,12 +122,13 @@ export function watchLifecycle(stage) {
         engine.prototype.cancel = cancel;
       }
 
-      units.of = make;
+      // The watch was the units' own; without it the class's method shows again.
+      delete units.admit;
     },
   };
 }
 
-/** One slot as the game holds it, as one line. */
-export function entityRow(entity) {
-  return JSON.stringify(unitRecord(entity));
+/** One unit's record as the game holds it, as one line; `name` says how it names another unit (`namesOf`). */
+export function entityRow(entity, name) {
+  return JSON.stringify(unitRecord(entity, name));
 }

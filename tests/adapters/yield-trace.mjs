@@ -8,7 +8,8 @@ import { game as createGame } from '../../dist/game/game.js';
 import { Interruption } from '../../dist/units/state.js';
 import { useMode } from './session-probe.mjs';
 import { hitName } from './shipped-hits.mjs';
-import { poolRecord, poseName, spawnName, unitRecord } from './unit-record.mjs';
+import { isUnitState, poolRecord, poseName, spawnName, unitRecord } from './unit-record.mjs';
+import { bringIn, emptyStreet, namesOf } from './street-units.mjs';
 
 const MAX_YIELDS = 400;
 
@@ -33,9 +34,10 @@ const UNRECORDED = new Set([
   'reaches',
 ]);
 
-/** A value of a call or a step as plain data: units, slots, poses, spawns, hits and functions by name. */
+/** A value of a call or a step as plain data: units, their records, poses, spawns, hits and functions by name. */
 function plain(game) {
   const seen = new WeakSet();
+  const name = namesOf(game.units);
 
   return (key, value) => {
     if (value === undefined) {
@@ -54,12 +56,12 @@ function plain(game) {
       return 'game';
     }
 
-    if ('seen' in value && 'index' in value) {
-      return `slot ${String(value.index)}`;
+    if (isUnitState(value)) {
+      return `record of ${name(value)}`;
     }
 
     if ('state' in value && 'game' in value) {
-      return `unit ${String(value.state.index)}`;
+      return name(value.state);
     }
 
     // The pinned calls recorded tracks before the middle part was restored. The two
@@ -108,15 +110,21 @@ function stepTerms(value) {
     : value;
 }
 
+/** Where the player stands and is seen, and where the unit of the preset does. */
+const PLAYER_X = 100;
+const UNIT_X = 150;
+
 /**
+ * The player comes in, then a unit of `preset`, then one of each of `occupy` (to make artwork variants
+ * unavailable); the behavior of the preset's unit is run, or the player's with `who: 'player'`.
  * `scripted` replaces a unit method's results with a fixed list (then falls back to the real one);
- * `anotherPass` answers the passes of a counted stretch. `occupy` spawns those presets into the other
- * slots first, to make artwork variants unavailable.
+ * `anotherPass` answers the passes of a counted stretch. `setup` gets the game and the two units
+ * (`{ player, unit }`).
  */
 export function traceBehavior({
   preset,
   method,
-  slot = 1,
+  who = 'unit',
   via,
   script,
   scripted = {},
@@ -133,20 +141,21 @@ export function traceBehavior({
   useMode(game, 1);
   game.session.turn = 'first';
   game.session.active.streetId = 1;
-  game.playfield.spawner.clearSlots();
-  game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns['player']);
-  game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns[preset]);
-  occupy.forEach((other, index) => {
-    game.playfield.spawner.spawn(game.slots.at(index + 2), game.cast.spawns[other]);
-  });
-  game.slots.items[0].x = 100;
-  game.slots.items[1].x = 150;
-  setup?.(game);
+  emptyStreet(game);
+  const playerUnit = bringIn(game, 'player', { at: PLAYER_X });
+  const unit = bringIn(game, preset, { at: UNIT_X });
+
+  for (const other of occupy) {
+    bringIn(game, other);
+  }
+
+  setup?.(game, { player: playerUnit, unit });
 
   const services = game.playfield.createServices({
     redrawLives() {},
   });
-  const actor = game.units.get(slot);
+  const actor = who === 'player' ? playerUnit : unit;
+  const name = namesOf(game.units);
 
   actor.servicesValue = services;
   const log = [];
@@ -230,12 +239,12 @@ export function traceBehavior({
       return recording(name, value, receiver);
     },
   });
-  // The sender and its roster entry must be the same object for self-exclusion.
-  const roster = game.units.inUse.bind(game.units);
+  // The sender and the one the walk over the street gives must be the same object for self-exclusion.
+  const inPlay = game.units.inPlay.bind(game.units);
 
-  game.units.inUse = function* () {
-    for (const unit of roster()) {
-      yield unit === actor ? proxy : unit;
+  game.units.inPlay = function* () {
+    for (const other of inPlay()) {
+      yield other === actor ? proxy : other;
     }
   };
 
@@ -256,8 +265,8 @@ export function traceBehavior({
 
   for (let count = 0; count < MAX_YIELDS; count++) {
     const { value, done } = generator.next();
-    const state = game.slots.items[slot];
-    const player = game.slots.items[0];
+    const { state } = actor;
+    const player = playerUnit.state;
 
     steps.push([
       JSON.stringify(stepTerms(value), terms()) ?? 'undefined',
@@ -276,14 +285,12 @@ export function traceBehavior({
       log.splice(0),
       ...(detailed
         ? [
-            JSON.stringify(
-              [
-                unitRecord(state),
-                unitRecord(player),
-                poolRecord(game.slots, game.cast.shared).shared,
-              ],
-              terms(),
-            ),
+            // The records are plain data already, with every unit under its name.
+            JSON.stringify([
+              unitRecord(state, name),
+              unitRecord(player, name),
+              poolRecord(game.units, game.cast.shared).shared,
+            ]),
           ]
         : []),
     ]);
