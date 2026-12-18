@@ -3,7 +3,7 @@ import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/units/action.js';
-import { Street, streetById } from '../dist/streets/street.js';
+import { Street, streetById } from '../dist/streets/engine/index.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { game as createGame } from '../dist/game/game.js';
 import { granny } from '../dist/units/enemies/granny.js';

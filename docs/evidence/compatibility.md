@@ -118,7 +118,7 @@ of what it touches stays pinned.
   the key here"). The original kept its units in five fixed records. A unit that came in took the record
   of one that had left, with what that one left in it, and the records were visited by their number.
   The game holds its units in one list in the order they came in
-  (`src/streets/playfield/street-units.ts`), and this is what plays differently:
+  (`src/playfield/street-units.ts`), and this is what plays differently:
   - **The order of play.** The others play from the newest to the oldest, then the player. The original
     went down the record numbers, where an enemy from the edge took the lowest free record and a thrown
     thing the highest, so the order depended on who had left before. The two agree whenever nobody has

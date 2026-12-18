@@ -1,10 +1,10 @@
 import { UnitSize } from '../unit-size.js';
-import { STREET_ROW } from '../../streets/landmarks.js';
+import { STREET_ROW } from '../landmarks.js';
 import { Interruption } from '../state.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { Unit } from '../unit.js';
 import { unit } from '../declaration.js';
-import { ENTER_AT_OWNER } from '../../streets/entry.js';
+import { ENTER_AT_OWNER } from '../entry.js';
 import { UnitKind } from '../kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { step, type UnitFrame } from '../shared/frames.js';

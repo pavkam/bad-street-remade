@@ -1,4 +1,4 @@
-import type { Button } from '../game/index.js';
+import type { Button } from './index.js';
 import { NO_ORDER } from '../units/action.js';
 import { Facing } from '../units/facing.js';
 import {
@@ -13,8 +13,7 @@ import {
 } from '../units/player/actions/index.js';
 import { Death, HeavyKnockdown, SlidingKnockdown } from '../units/player/reactions/index.js';
 import type { PlayerOrder, PlayerOrders } from '../units/player/index.js';
-import type { StreetAttacks } from './index.js';
-import type { Street } from './street.js';
+import type { StreetAttacks } from '../streets/engine/index.js';
 
 type Buttons = ReadonlySet<Button>;
 
@@ -39,7 +38,7 @@ const BUTTON_ORDER: readonly Button[] = ['up', 'down', 'left', 'right', 'attack'
 export class ButtonOrders implements PlayerOrders {
   constructor(
     private readonly controls: Controls,
-    private readonly street: () => Pick<Street, 'attacks'>,
+    private readonly attacks: () => StreetAttacks,
   ) {}
 
   current(facing: Facing): PlayerOrder | undefined {
@@ -65,7 +64,7 @@ export class ButtonOrders implements PlayerOrders {
 
     if (buttons.has('attack')) {
       return {
-        action: attackOf(buttons, this.street().attacks),
+        action: attackOf(buttons, this.attacks()),
         identity: { kind: 'order', name, turned: nameOf(mirrored(buttons)) },
         allowsLinkedFollowup,
       };

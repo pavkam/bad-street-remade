@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { UnitBeat, UnitScript } from '../dist/units/unit-script.js';
 import { UnitKind } from '../dist/units/kinds.js';
-import { Encounter } from '../dist/streets/encounter.js';
+import { Encounter } from '../dist/streets/engine/encounter.js';
 
 // The street's engine is its encounter: it runs the street's script, retries a blocked step and
 // answers wave repeats. An actor's engine runs one action's generator and survives a cancel from
@@ -16,19 +16,74 @@ function encounterOf(play, camera) {
     columnAt: (percent) => percent,
     percentOf: (place) => place,
   };
-  const game = {
-    camera,
-    playfield: { enter: () => 'spawned' },
-    session: { active: { checkpoint: 0 } },
+  const host = {
+    hasPassedColumn: camera.hasPassedColumn,
+    enter: () => 'spawned',
     spawns: { [UnitKind.Player]: { role: UnitKind.Player } },
   };
-  const encounter = new Encounter(game, street, 0);
+  const encounter = new Encounter(host, street, 0);
 
   encounter.tick();
   assert.equal(encounter.status, 'yielded', 'the player enters first');
 
   return encounter;
 }
+
+test('the encounter runs a wave and awards its checkpoint through the host alone', () => {
+  const player = { role: UnitKind.Player };
+  const guard = { role: UnitKind.Mafioso };
+  const cast = { entries: { right: guard } };
+  const events = [];
+  let present = true;
+  const host = {
+    spawns: { [UnitKind.Player]: player, guard },
+    enter(spawn) {
+      events.push(spawn);
+
+      return 'spawned';
+    },
+    triggerEnemyTimeouts(spawn) {
+      assert.equal(spawn, guard);
+      events.push('timeout');
+    },
+    hasAnyOf(spawn) {
+      assert.equal(spawn, guard);
+
+      return present;
+    },
+    reachCheckpoint(index) {
+      events.push(index);
+    },
+  };
+  const street = {
+    checkpoints: [
+      {
+        *play(scene) {
+          const enemy = yield* scene.spawn(cast, 'Guard');
+
+          scene.triggerEnemyTimeouts(cast);
+          yield scene.defeated(enemy);
+        },
+      },
+      {
+        *play(scene) {
+          yield* scene.spawn(cast, 'Returning guard');
+        },
+      },
+    ],
+  };
+  const encounter = new Encounter(host, street, 0);
+
+  encounter.advance();
+  assert.deepEqual(events, [player]);
+  encounter.advance();
+  assert.equal(encounter.status, 'waiting');
+  assert.deepEqual(events, [player, guard, 'timeout']);
+  present = false;
+  encounter.advance();
+  assert.deepEqual(events, [player, guard, 'timeout', 1, guard]);
+  assert.equal(encounter.status, 'finished');
+});
 
 test('a blocked step is tried again each update without replaying earlier effects', () => {
   const effects = [];

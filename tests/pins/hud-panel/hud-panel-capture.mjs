@@ -1,6 +1,6 @@
 // Record the visible panel and its pixels for the original hud-panel fixtures.
 import { drawnBy, screenLines, watchCards } from '../../adapters/recording-surface.mjs';
-import { showStageCard } from '../../../dist/streets/stage-play.js';
+import { showStageCard } from '../../../dist/game/stage-play.js';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
 import { standingOf } from '../../../dist/units/unit-size.js';

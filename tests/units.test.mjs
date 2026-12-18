@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { step } from '../dist/units/shared/frames.js';
-import { timeoutSteps } from '../dist/streets/entry.js';
+import { timeoutSteps } from '../dist/units/entry.js';
 
 test('the shipped timeouts, written in milliseconds, match the step counts of the tapes', () => {
   const recorded = {

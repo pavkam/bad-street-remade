@@ -1,5 +1,5 @@
 import { UnitSize } from '../unit-size.js';
-import { STREET_ROW } from '../../streets/landmarks.js';
+import { STREET_ROW } from '../landmarks.js';
 import { Interruption } from '../state.js';
 import { extraLife } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
@@ -7,7 +7,7 @@ import type { ActionSelection } from '../action.js';
 import { Impact } from '../impact.js';
 import { Unit } from '../unit.js';
 import { unit } from '../declaration.js';
-import { ENTER_AT_OWNER } from '../../streets/entry.js';
+import { ENTER_AT_OWNER } from '../entry.js';
 import { hit } from '../hit.js';
 import { UnitKind } from '../kinds.js';
 import { step } from '../shared/frames.js';

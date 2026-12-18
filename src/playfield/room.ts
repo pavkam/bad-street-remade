@@ -6,8 +6,8 @@ import {
   type Standing,
   standingOf,
   type UnitSize,
-} from '../../units/unit-size.js';
-import type { UnitState } from '../../units/state.js';
+} from '../units/unit-size.js';
+import type { UnitState } from '../units/state.js';
 
 /** Who stands where: all the room needs of a unit. */
 interface Holder {

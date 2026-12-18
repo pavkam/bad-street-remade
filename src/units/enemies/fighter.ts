@@ -21,7 +21,7 @@ import { Facing } from '../facing.js';
 import type { BehaviorFactory, UnitSequence } from '../unit-script.js';
 import { keepInsideStreet, roamAndReturn } from '../screen-edge.js';
 import { PAGE_WIDTH, wrapPage } from '../world.js';
-import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../../streets/landmarks.js';
+import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../landmarks.js';
 import type { BlowPrice } from './index.js';
 import type { ReactionPhase } from '../reactions.js';
 

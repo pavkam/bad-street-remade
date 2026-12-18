@@ -2,9 +2,9 @@
 // stoops' picture and restart points, a minute on the clock and no enemy, so a player who only walks
 // right reaches the end gate. Where it stands in the order is the caller's.
 import { CombinationStrike, ForwardStrike, Sweep } from 'badstr/units/player/actions/index.js';
-import type { EnemyCast } from 'badstr/streets/entry.js';
+import type { EnemyCast } from 'badstr/units/entry.js';
 import greyStoops from '../../assets/graphics/panoramas/street-1.png';
-import { Street } from 'badstr/streets/street.js';
+import { Street } from 'badstr/streets/engine/index.js';
 
 /** The street; `id` and `nextId` place it in the list of streets, `enemy` is the one that walks in. */
 export function promenadeStreet(id: number, nextId: number, enemy?: EnemyCast): Street {

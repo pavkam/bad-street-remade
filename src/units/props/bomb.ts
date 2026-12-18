@@ -7,7 +7,7 @@ import { fuseImpact } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
 import { Unit } from '../unit.js';
 import { unit } from '../declaration.js';
-import { ENTER_AT_OWNER } from '../../streets/entry.js';
+import { ENTER_AT_OWNER } from '../entry.js';
 import { UnitKind } from '../kinds.js';
 import { hop, motionOptions, step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';

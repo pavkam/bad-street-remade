@@ -1,13 +1,13 @@
 import { Enemy } from './enemy.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
-import { ENTER_FROM_RIGHT_X } from '../../streets/landmarks.js';
+import { ENTER_FROM_RIGHT_X } from '../landmarks.js';
 import { Facing } from '../facing.js';
 import { Interruption, type UnitState } from '../state.js';
 import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import { companion, enemy } from '../declaration.js';
-import { ENTER_FROM_LEFT, enterFacingLeftAt } from '../../streets/entry.js';
+import { ENTER_FROM_LEFT, enterFacingLeftAt } from '../entry.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';

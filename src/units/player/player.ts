@@ -13,11 +13,11 @@ import {
 } from './reactions/index.js';
 import type { PlayerOrder } from './index.js';
 import { unit } from '../declaration.js';
-import { enterFacingRightAt } from '../../streets/entry.js';
+import { enterFacingRightAt } from '../entry.js';
 import { UnitKind } from '../kinds.js';
 import { GameParameters } from '../../parameters.js';
 import { UnitSize } from '../unit-size.js';
-import { PLAYER_START_X } from '../../streets/landmarks.js';
+import { PLAYER_START_X } from '../landmarks.js';
 import { sheet } from './poses.js';
 import type { UnitSequence } from '../unit-script.js';
 

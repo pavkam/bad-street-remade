@@ -1,5 +1,5 @@
-import type { Street } from './street.js';
-import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from '../game/index.js';
+import type { Street } from '../streets/engine/index.js';
+import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from './index.js';
 import { UnitKind } from '../units/kinds.js';
 import { knockdown } from '../sounds/index.js';
 import { CLOCK_DIGITS, STAGE_DIGITS } from '../hud/index.js';

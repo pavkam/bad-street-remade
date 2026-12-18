@@ -1,4 +1,4 @@
-import { EXIT_BAND_END_X, EXIT_BAND_START_X } from '../streets/landmarks.js';
+import { EXIT_BAND_END_X, EXIT_BAND_START_X } from './landmarks.js';
 import { BoundaryMode } from './facing.js';
 import type { UnitState } from './state.js';
 

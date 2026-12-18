@@ -14,9 +14,9 @@ import {
   rushFromLeft,
   rushFromRight,
   slowFromRight,
-} from './entry.js';
+  Street,
+} from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-4.png';
-import { Street } from './street.js';
 
 // Each mark is named for the encounter it releases. The opening, the second encounter
 // and the final stretch each have their own run of marks.

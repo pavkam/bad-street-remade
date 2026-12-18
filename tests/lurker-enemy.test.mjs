@@ -5,7 +5,7 @@ import { FAMILIES } from '../dist/units/families.js';
 import { game as createGame } from '../dist/game/game.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { tenthStreet } from '../dist/streets/street-ten.js';
-import { Street } from '../dist/streets/street.js';
+import { Street } from '../dist/streets/engine/index.js';
 import { lurkerStreet } from '../dist/examples/lurker/street.js';
 import {
   lurker,

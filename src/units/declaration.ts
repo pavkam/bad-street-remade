@@ -8,7 +8,7 @@ import {
   type EntryPosition,
   type EntrySide,
   type UnitSpawn,
-} from '../streets/entry.js';
+} from './entry.js';
 import type { FamilyKind, UnitFamily } from './families.js';
 import type { UnitClass } from './unit.js';
 import {

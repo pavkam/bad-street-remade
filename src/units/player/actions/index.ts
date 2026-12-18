@@ -1,6 +1,6 @@
 /**
  * What the player can be asked to do, one file each. A street names the attacks he has on it
- * (`StreetAttacks` in streets/street.ts); the way he moves is the same on all of them.
+ * (`StreetAttacks` in streets/engine/index.ts); the way he moves is the same on all of them.
  */
 export { Action, type ActionClass } from './action.js';
 export { Attack } from './attack.js';

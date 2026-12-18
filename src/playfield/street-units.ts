@@ -1,17 +1,15 @@
-import { simulationSteps } from '../../timing.js';
-import type { UnitContext, UnitsInStreet } from '../../units/index.js';
-import { newUnitState, type UnitState } from '../../units/state.js';
-import { isSize, SIZE_MEASURES, type Standing, UnitSize } from '../../units/unit-size.js';
-import { GameParameters } from '../../parameters.js';
-import { prepareAction } from '../../units/action-cycle.js';
-import { standingRow } from '../landmarks.js';
-import { ok } from '../../utils.js';
-import type { UnitSpawn } from '../entry.js';
-import type { Unit, UnitClasses } from '../../units/unit.js';
-import { UnitKind } from '../../units/kinds.js';
+import { simulationSteps } from '../timing.js';
+import type { UnitContext, UnitsInStreet } from '../units/index.js';
+import { newUnitState, type UnitState } from '../units/state.js';
+import { isSize, SIZE_MEASURES, type Standing, UnitSize } from '../units/unit-size.js';
+import { GameParameters } from '../parameters.js';
+import { prepareAction } from '../units/action-cycle.js';
+import { standingRow } from '../units/landmarks.js';
+import { ok } from '../utils.js';
+import { TIMEOUT_INTERVAL_MS, type UnitSpawn } from '../units/entry.js';
+import type { Unit, UnitClasses } from '../units/unit.js';
+import { UnitKind } from '../units/kinds.js';
 
-/** All inactive enemies share one timeout pulse, about 889 ms apart. */
-export const TIMEOUT_INTERVAL_MS = 889;
 const TIMEOUT_STEPS = simulationSteps(TIMEOUT_INTERVAL_MS);
 const OPPONENT_SEARCH_DELAY_MS = 500;
 
@@ -229,6 +227,19 @@ export class StreetUnits implements UnitsInStreet {
 
     this.leave(this.player);
     this.arrived.clear();
+  }
+
+  /** Send a wave away. Props and the player never take part in an enemy timeout. */
+  triggerEnemyTimeouts(requested?: UnitSpawn): void {
+    for (const { state } of this.enemies()) {
+      if (isSize(state.standing, UnitSize.Prop)) {
+        continue;
+      }
+
+      if (requested === undefined || state.spawn === requested) {
+        state.timeout.passed = true;
+      }
+    }
   }
 
   /** Decrement active timers on the shared street schedule. */

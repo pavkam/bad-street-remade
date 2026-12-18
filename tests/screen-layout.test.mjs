@@ -5,7 +5,7 @@ import { testHost } from '../dist/testing/test-host.js';
 import { screenLines, watchCards } from './adapters/recording-surface.mjs';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 import { menu } from '../dist/lobby/lobby.js';
-import { stageComplete, stageStart, timeBonus } from '../dist/streets/stage-play.js';
+import { stageComplete, stageStart, timeBonus } from '../dist/game/stage-play.js';
 
 // Where every line of every screen stands, in percents of the screen, how it is aligned there and what it
 // says: [x, top, align, text].

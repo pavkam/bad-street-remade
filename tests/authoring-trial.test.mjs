@@ -1,6 +1,6 @@
 import { CombinationStrike, ForwardStrike, Sweep } from '../dist/units/player/actions/index.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
-import { ENTER_FROM_RIGHT } from '../dist/streets/entry.js';
+import { ENTER_FROM_RIGHT } from '../dist/units/entry.js';
 import { FAMILIES, unitPoses } from '../dist/units/families.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -12,7 +12,7 @@ import { standardExit } from '../dist/units/enemies/walks.js';
 import { rolesOf } from '../dist/units/cast.js';
 import { step } from '../dist/units/shared/frames.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
-import { Street } from '../dist/streets/street.js';
+import { Street } from '../dist/streets/engine/index.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';

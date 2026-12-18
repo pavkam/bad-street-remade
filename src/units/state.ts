@@ -1,6 +1,6 @@
 import type { Blow } from './hit.js';
 import { HoldState } from './hold.js';
-import type { UnitSpawn } from '../streets/entry.js';
+import type { UnitSpawn } from './entry.js';
 import { SIZE_MEASURES, type Standing } from './unit-size.js';
 import type { UnitKind } from './kinds.js';
 import { BoundaryMode, Facing, type MotionFrames, UnitDirection } from './facing.js';

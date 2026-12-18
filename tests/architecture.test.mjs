@@ -66,8 +66,8 @@ test('production functions and browser dependencies contain no CPU execution sca
     assert.ok(inputs.includes(`src/streets/street-${name}.ts`));
   }
 
-  const stages = ['street', 'encounter', 'encounter-state', 'stage-director']
-    .map((name) => readFileSync(`src/streets/${name}.ts`, 'utf8'))
+  const stages = [...files('src/streets/engine'), 'src/game/stage-director.ts']
+    .map((file) => readFileSync(file, 'utf8'))
     .join('\n');
 
   assert.doesNotMatch(
@@ -180,8 +180,8 @@ test('production functions and browser dependencies contain no CPU execution sca
     'src/slots/action-script.ts',
     'src/slots/callback-map.ts',
     'src/slots/callbacks.ts',
-    'src/streets/playfield/slots.ts',
-    'src/streets/playfield/roster.ts',
+    'src/playfield/slots.ts',
+    'src/playfield/roster.ts',
     'dist/data/stage-scripts.js',
     'src/data/scripts.ts',
     'src/data/tables.ts',
@@ -195,6 +195,22 @@ test('production functions and browser dependencies contain no CPU execution sca
     'dist/recovered',
   ]) {
     assert.equal(existsSync(stale), false, stale);
+  }
+});
+
+test('street scripts leave the game loop, presentation and live units to their host', () => {
+  for (const file of files('src/streets')) {
+    const source = readFileSync(file, 'utf8');
+
+    for (const [, from] of source.matchAll(/from '([^']*)'/g)) {
+      assert.doesNotMatch(from, /\/(?:game|playfield|lobby|hud|audio|sounds)\//, file);
+    }
+  }
+
+  for (const directory of ['src/units', 'src/playfield']) {
+    for (const file of files(directory)) {
+      assert.doesNotMatch(readFileSync(file, 'utf8'), /from '[^']*\/streets\//, file);
+    }
   }
 });
 

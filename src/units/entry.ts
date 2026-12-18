@@ -1,9 +1,7 @@
 import { validateInteger } from '../utils.js';
-import { TIMEOUT_INTERVAL_MS } from './playfield/street-units.js';
-import type { UnitKind } from '../units/kinds.js';
-import { Facing } from '../units/facing.js';
+import type { UnitKind } from './kinds.js';
+import { Facing } from './facing.js';
 import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from './landmarks.js';
-import { SpawnBehavior } from '../units/action.js';
 
 /**
  * Where a unit first stands, in world units along the street, and which way it faces. Authors
@@ -23,6 +21,9 @@ export interface UnitSpawn {
   /** Time before the street sends an inactive unit away. Omit for units without a timer. */
   readonly timeoutMilliseconds?: number;
 }
+
+/** All inactive enemies share one timeout pulse, about 889 ms apart. */
+export const TIMEOUT_INTERVAL_MS = 889;
 
 /** Round to the nearest shared street timer pulse, with at least one pulse per timeout. */
 export function timeoutSteps(timeoutMilliseconds: number): number {
@@ -73,23 +74,3 @@ export function castEntry(cast: EnemyCast, from?: EntrySide): UnitSpawn {
 
   return spawn;
 }
-
-/*
- * How enemies come onto the street, the same on every street. They name the side an enemy enters
- * from and how it then moves; an enemy without a side (a scalper, a bulldog) takes only the move.
- */
-export const fromRight = { from: 'right' } as const;
-export const fromLeft = { from: 'left' } as const;
-/** Rushing: the fast approach. */
-export const rushFromRight = { from: 'right', behavior: SpawnBehavior.FastApproach } as const;
-export const rushFromLeft = { from: 'left', behavior: SpawnBehavior.FastApproach } as const;
-export const patrolFromRight = { from: 'right', behavior: SpawnBehavior.Patrol } as const;
-export const patrolFromLeft = { from: 'left', behavior: SpawnBehavior.Patrol } as const;
-export const slowFromRight = { from: 'right', behavior: SpawnBehavior.SlowApproach } as const;
-export const slowFromLeft = { from: 'left', behavior: SpawnBehavior.SlowApproach } as const;
-export const marginFromRight = { from: 'right', behavior: SpawnBehavior.MarginApproach } as const;
-export const repeatedFromRight = {
-  from: 'right',
-  behavior: SpawnBehavior.RepeatedApproach,
-} as const;
-export const patrolling = { behavior: SpawnBehavior.Patrol } as const;

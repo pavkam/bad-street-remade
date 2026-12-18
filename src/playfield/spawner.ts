@@ -1,6 +1,6 @@
-import { timeoutSteps, type UnitSpawn } from '../entry.js';
-import { SpawnBehavior } from '../../units/action.js';
-import type { RoomKeeper, SpawnResult } from '../../units/index.js';
+import { timeoutSteps, type UnitSpawn } from '../units/entry.js';
+import { SpawnBehavior } from '../units/action.js';
+import type { RoomKeeper, SpawnResult } from '../units/index.js';
 import {
   isSize,
   type RoomRequest,
@@ -8,18 +8,18 @@ import {
   type Standing,
   UnitSize,
   type WhenDenied,
-} from '../../units/unit-size.js';
+} from '../units/unit-size.js';
 import { bubbleGivesWayTo, StreetRoom } from './room.js';
-import { BoundaryMode, headingOf } from '../../units/facing.js';
-import { ActionLock, newUnitState, type UnitState } from '../../units/state.js';
+import { BoundaryMode, headingOf } from '../units/facing.js';
+import { ActionLock, newUnitState, type UnitState } from '../units/state.js';
 import { MAX_ROOM_HOLDERS, type StreetUnits } from './street-units.js';
 
-import { requiredNamed } from '../../utils.js';
+import { requiredNamed } from '../utils.js';
 
-import type { Cast } from '../../units/cast.js';
-import { firstPoseOf } from '../../units/shared/pose-sheet.js';
-import { UnitKind } from '../../units/kinds.js';
-import type { Unit } from '../../units/unit.js';
+import type { Cast } from '../units/cast.js';
+import { firstPoseOf } from '../units/shared/pose-sheet.js';
+import { UnitKind } from '../units/kinds.js';
+import type { Unit } from '../units/unit.js';
 
 /** The street's answer to a request for room: the standing granted, or none and what a denied spawn does. */
 interface RoomOutcome {

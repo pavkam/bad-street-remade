@@ -1,14 +1,9 @@
 import type { Area } from '../rendering/index.js';
 import { PAGE_WIDTH } from '../units/world.js';
-import type { ScrollGate } from './index.js';
+import { StreetColumnUnits, StreetHeight } from '../geometry.js';
 
 /** How far a shake moves the street and the units down, in world units. */
 const SHAKE_UNITS = 4;
-
-/** World units across one street column: the camera moves along the street in whole columns. */
-export const STREET_COLUMN_UNITS = 8;
-/** How much of the street is seen below the status panel, from its top to its foot, in world units. */
-export const STREET_HEIGHT = 168;
 
 /*
  * Where the camera follows the player. Each speed starts at one x and stops a little below it, so
@@ -56,14 +51,14 @@ export class Camera {
    */
   get view(): Area {
     return {
-      left: (this.worldColumn - PREFILL_COLUMNS) * STREET_COLUMN_UNITS,
+      left: (this.worldColumn - PREFILL_COLUMNS) * StreetColumnUnits,
       top: this.shaken ? -SHAKE_UNITS : 0,
-      width: PREFILL_COLUMNS * STREET_COLUMN_UNITS,
-      height: STREET_HEIGHT,
+      width: PREFILL_COLUMNS * StreetColumnUnits,
+      height: StreetHeight,
     };
   }
 
-  resetViewport(phaseUnits = STREET_COLUMN_UNITS - 1): void {
+  resetViewport(phaseUnits = StreetColumnUnits - 1): void {
     this.worldColumn = 0;
     this.stepUnits = 0;
     this.phaseUnits = phaseUnits;
@@ -77,7 +72,7 @@ export class Camera {
 
   beginPrefill(entryColumn: number): number {
     this.worldColumn = entryColumn;
-    this.stepUnits = STREET_COLUMN_UNITS;
+    this.stepUnits = StreetColumnUnits;
 
     return entryColumn + PREFILL_COLUMNS;
   }
@@ -109,11 +104,11 @@ export class Camera {
 
     // A camera that follows alternates a full column and rest, whether it walks or runs (the game's
     // step is always nothing or one column).
-    this.stepUnits = this.follow !== Follow.Still && this.stepUnits === 0 ? STREET_COLUMN_UNITS : 0;
+    this.stepUnits = this.follow !== Follow.Still && this.stepUnits === 0 ? StreetColumnUnits : 0;
   }
 
-  advance(gate: ScrollGate): number {
-    const distance = gate === 'scrolling' ? this.stepUnits : 0;
+  advance(): number {
+    const distance = this.stepUnits;
 
     if (distance === 0) {
       return distance;
@@ -122,7 +117,7 @@ export class Camera {
     const nextPhase = this.phaseUnits - distance;
     const crossedColumn = nextPhase < 0;
 
-    this.phaseUnits = crossedColumn ? nextPhase + STREET_COLUMN_UNITS : nextPhase;
+    this.phaseUnits = crossedColumn ? nextPhase + StreetColumnUnits : nextPhase;
 
     if (crossedColumn) {
       this.worldColumn++;

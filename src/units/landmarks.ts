@@ -1,4 +1,4 @@
-import { worldCoordinate } from '../units/world.js';
+import { worldCoordinate } from './world.js';
 
 /*
  * Where things are along x. The world is a ring of 512 units that wraps (`WORLD_WIDTH`, two pages of

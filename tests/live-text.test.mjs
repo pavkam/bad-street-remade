@@ -4,7 +4,7 @@ import { game as createGame } from '../dist/game/game.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 import { menu } from '../dist/lobby/lobby.js';
-import { stageStart } from '../dist/streets/stage-play.js';
+import { stageStart } from '../dist/game/stage-play.js';
 
 // What the screens say of the values they show (a street, a player count, a stage number). These
 // cases pin the text each one gives.

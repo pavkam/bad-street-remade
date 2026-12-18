@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hud as panel } from '../dist/hud/hud.js';
-import { stageStart } from '../dist/streets/stage-play.js';
+import { stageStart } from '../dist/game/stage-play.js';
 import { drawnBy } from './adapters/recording-surface.mjs';
 
 const font = { print: () => assert.fail('Unexpected rasterization') };

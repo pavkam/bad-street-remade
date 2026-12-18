@@ -1,5 +1,5 @@
 import { font } from '../adapters/node-font.mjs';
-import { streetById } from '../../dist/streets/street.js';
+import { streetById } from '../../dist/streets/engine/index.js';
 import { setScrollGate } from '../adapters/engine-views.mjs';
 import assert from 'node:assert/strict';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
