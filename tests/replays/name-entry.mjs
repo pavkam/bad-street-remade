@@ -1,3 +1,4 @@
+import { font } from '../adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import { rowsWithSpare } from '../adapters/spare-row.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/artwork/index.js';
@@ -77,7 +78,7 @@ export async function replayNameEntry(spec, random) {
   let lastEntry;
 
   const game = new Game(
-    { artwork: BUNDLED_ARTWORK },
+    { artwork: BUNDLED_ARTWORK, font },
     {
       randomInteger(limit) {
         const [bound, value] =

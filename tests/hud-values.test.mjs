@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fontTiles } from '../dist/artwork/font-tiles.js';
 import { Game } from '../dist/game/game.js';
 import { drawnBy } from './adapters/recording-surface.mjs';
 
@@ -8,8 +7,8 @@ import { drawnBy } from './adapters/recording-surface.mjs';
 const PLACES = {
   hudLayout: {
     labels: [
-      { at: { x: 45, top: 0, align: 'right' }, glyphs: [37, 26, 30, 22] },
-      { at: { x: 45, top: 4, align: 'right' }, glyphs: [33, 29, 18, 42, 22, 35] },
+      { at: { x: 45, top: 0, align: 'right' }, text: 'TIME' },
+      { at: { x: 45, top: 4, align: 'right' }, text: 'PLAYER' },
     ],
     timer: { at: { x: 47.5, top: 0 }, digits: 3 },
     stamina: { player: { left: 47.5, top: 4 }, opponent: { left: 47.5, top: 8 }, segments: 10 },
@@ -38,7 +37,7 @@ test('the panel draws its words, figures and bars at their places', () => {
       { name },
     ]),
   );
-  const { hud } = new Game({ artwork: { glyphs: [], sprites: new Map(), hud: pictures } });
+  const { hud } = new Game({ artwork: { sprites: new Map(), hud: pictures } });
 
   hud.reset();
   hud.stageNumber = undefined;
@@ -73,7 +72,7 @@ test('the panel draws its words, figures and bars at their places', () => {
     };
 
     if (name === 'second') {
-      const label = (text) => ({ at: at(text), glyphs: fontTiles(text) });
+      const label = (text) => ({ at: at(text), text });
       const segments = drawn.filter(({ picture }) => picture?.name === 'stamina-filled');
 
       assert.deepEqual(

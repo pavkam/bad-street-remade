@@ -120,11 +120,35 @@ function doubled({ width, height, pixels }) {
   };
 }
 
-export const STAND_IN_ARTWORK = {
-  // A glyph pixel is either ink or transparent.
-  glyphs: BUNDLED_ARTWORK.glyphs.map((glyph, code) =>
-    standIn(`glyph/${code}`, glyph, (colour) => (colour % 2 === 0 ? TRANSPARENT : 1)),
-  ),
+// The drawing pins predate Canvas text. Use their original seeds for the fake ink.
+function standInFont(text) {
+  const width = text.length * 8;
+  const pixels = new Uint32Array(width * 8);
+
+  for (let column = 0; column < text.length; column++) {
+    const character = text[column];
+    const marks = {
+      ' ': text[column - 1] === '©' ? 45 : 0,
+      '×': 15,
+      '?': 16,
+      _: 17,
+      '©': 44,
+      '»': 46,
+    };
+    const seed = marks[character] ?? character.charCodeAt(0) - 47;
+    const ink = standIn(`glyph/${seed}`, { width: 8, height: 8 }, (colour) =>
+      colour % 2 === 0 ? TRANSPARENT : 1,
+    );
+
+    for (let row = 0; row < 8; row++) {
+      pixels.set(ink.pixels.subarray(row * 8, row * 8 + 8), row * width + column * 8);
+    }
+  }
+
+  return { width, height: 8, pixels };
+}
+
+const artwork = {
   splash: standIn('splash', BUNDLED_ARTWORK.splash),
   title: standIn('title', BUNDLED_ARTWORK.title),
   // About a quarter of a sprite shows what is behind it.
@@ -141,3 +165,5 @@ export const STAND_IN_ARTWORK = {
   hud: standIns('hud', BUNDLED_ARTWORK.hud),
   panoramas: panoramaStandIns(),
 };
+
+export const STAND_IN_DISPLAY = { artwork, font: standInFont };

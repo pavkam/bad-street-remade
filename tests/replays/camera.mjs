@@ -1,3 +1,4 @@
+import { font } from '../adapters/node-font.mjs';
 import { streetById } from '../../dist/streets/street.js';
 import { setScrollGate } from '../adapters/engine-views.mjs';
 import assert from 'node:assert/strict';
@@ -36,7 +37,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
   const prefilled = Symbol('playable viewport');
   const label = `level ${level} checkpoint ${checkpoint}`;
   const game = new Game(
-    { artwork },
+    { artwork, font },
     {
       clock,
       randomInteger(bound) {

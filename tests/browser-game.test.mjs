@@ -110,6 +110,15 @@ function harness(t) {
   }
 
   install('window', window);
+  install('document', { fonts: new Set(), createElement: () => canvas });
+  install(
+    'FontFace',
+    class {
+      async load() {
+        return this;
+      }
+    },
+  );
   install('AudioContext', Audio);
   install(
     'ImageData',
@@ -146,7 +155,7 @@ function harness(t) {
 test('one browser owner loads artwork, reuses pixels and shows the picture and the splash', async (t) => {
   const h = harness(t);
 
-  h.browser.initialize();
+  await h.browser.initialize();
   assert.equal(h.requests.length, 0);
   assert.equal(h.elements.start.disabled, false);
   const black = colourOf(0x000000);
@@ -181,7 +190,7 @@ test('sessions own input, native audio and timers, then release everything befor
       end = resolve;
     });
   });
-  h.browser.initialize(embedded);
+  await h.browser.initialize(embedded);
 
   for (let restart = 0; restart < 2; restart++) {
     const session = h.browser.start();
@@ -237,13 +246,25 @@ test('sessions own input, native audio and timers, then release everything befor
   assert.equal(await h.browser.start(), undefined);
 });
 
+test('a font failure leaves Play disabled and explains why', async (t) => {
+  const h = harness(t);
+
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(globalThis.FontFace.prototype, 'load', async () => {
+    throw Error('Bad font');
+  });
+  await h.browser.initialize();
+  assert.equal(h.elements.start.disabled, true);
+  assert.match(h.elements.status.textContent, /font/);
+});
+
 test('disposed pages cannot start a session', async (t) => {
   const h = harness(t);
   const start = Object.assign(new EventTarget(), { disabled: true });
   const disposed = new BrowserGame({ ...h.elements, start });
 
   await disposed.dispose();
-  disposed.initialize(embedded);
+  await disposed.initialize(embedded);
   assert.equal(start.disabled, true);
 });
 
@@ -325,7 +346,7 @@ test('unavailable audio and cleanup errors still leave the game restartable', as
   });
   const run = t.mock.method(Game.prototype, 'run', async () => {});
 
-  h.browser.initialize(embedded);
+  await h.browser.initialize(embedded);
   await h.browser.start();
   assert.equal(run.mock.callCount(), 1, 'gameplay can run silently');
   assert.equal(h.contexts[0].oscillator.stopped, true);
@@ -346,7 +367,8 @@ test('disposing an active session stops its controller and removes input listene
       end = resolve;
     });
   });
-  h.browser.initialize(embedded);
+  await h.browser.initialize(embedded);
+  assert.equal(globalThis.document.fonts.size, 1);
   const session = h.browser.start();
 
   await new Promise(setImmediate);
@@ -354,6 +376,7 @@ test('disposing an active session stops its controller and removes input listene
   const input = t.mock.method(active.keyboard, 'press');
 
   await h.browser.dispose();
+  assert.equal(globalThis.document.fonts.size, 0);
   assert.equal(stop.mock.callCount(), 1);
   assert.equal(h.contexts[0].closed, true);
   assert.equal(h.intervals.size, 0);
@@ -383,7 +406,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
       end = resolve;
     });
   });
-  h.browser.initialize(embedded);
+  await h.browser.initialize(embedded);
   const session = h.browser.start();
 
   await new Promise(setImmediate);

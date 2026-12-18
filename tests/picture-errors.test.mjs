@@ -29,7 +29,6 @@ async function builtWith(file, damage) {
   try {
     cpSync('assets/graphics', join(root, 'assets/graphics'), { recursive: true });
     symlinkSync(join(process.cwd(), 'dist'), join(root, 'dist'));
-    cpSync('assets/fonts', join(root, 'assets/fonts'), { recursive: true });
     const path = join(root, 'assets/graphics', file);
 
     if (damage) {
@@ -87,7 +86,6 @@ test('the undamaged copy builds, and builds the artwork the game ships', async (
   const built = await builtWith(FIRST_SPRITE);
 
   assert.equal(Object.keys(built.sprites).length, BUNDLED_ARTWORK.sprites.size);
-  assert.equal(built.glyphs.length, 47);
 });
 
 test('a truncated picture file is refused with its name', () =>
@@ -151,12 +149,6 @@ test('a picture a pose names but the folder lacks is refused with its name', asy
     rmSync(root, { recursive: true, force: true });
   }
 });
-
-test('a damaged web font is refused with its name', () =>
-  assert.rejects(
-    builtWith('../fonts/press-start-2p-latin.woff2', () => Buffer.from('broken')),
-    /press-start-2p-latin\.woff2/,
-  ));
 
 test('a title picture of the wrong size is refused with its name', () =>
   refuses('title.png', redrawn('title.png', { width: 312 }), /title picture must be/));

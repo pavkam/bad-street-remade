@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { Game } from '../../../dist/game/game.js';
 import { UnitKind } from '../../../dist/units/kinds.js';
 import { standingOf } from '../../../dist/units/unit-size.js';
-import { STAND_IN_ARTWORK, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
+import { STAND_IN_DISPLAY, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import { startGame, useMode } from '../../adapters/session-probe.mjs';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
@@ -44,7 +44,7 @@ const textOf = (game) => JSON.parse(JSON.stringify(game.screenText.lines));
 const playersOf = (session) => (session.isDemo ? 0 : session.isTwoPlayerGame ? 2 : 1);
 
 export function captureHudPanel() {
-  const game = new Game({ artwork: STAND_IN_ARTWORK });
+  const game = new Game(STAND_IN_DISPLAY);
   const { hud, slots, screen } = game;
   const values = [];
   const pictures = {};

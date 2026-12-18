@@ -43,10 +43,8 @@ export interface PicturePlace {
   readonly mirrored?: boolean;
 }
 
-/** Gives the pictures of the characters of a text, in the order they stand. */
-export interface Font {
-  glyphsOf(text: string): readonly Picture[];
-}
+/** Draw a whole line as ink on transparent pixels. */
+export type Font = (text: string) => Picture;
 
 /** Where a line of text goes on a surface, in the surface's measure, and how it looks. */
 export interface TextStyle {

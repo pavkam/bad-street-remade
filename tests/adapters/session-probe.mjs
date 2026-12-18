@@ -1,5 +1,4 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
-import { fontTiles } from '../../dist/artwork/font-tiles.js';
 import { Game } from '../../dist/game/game.js';
 import { TitleMenu } from '../../dist/lobby/menu.js';
 import { BaseSession } from '../../dist/session/base-session.js';
@@ -494,12 +493,15 @@ export function entryTimeoutOf(entry) {
 
 // High-score initials were font tile numbers; blanks are 0.
 export function nameTilesOf(name) {
-  return fontTiles(name);
+  return Array.from(
+    name,
+    (character) => ({ ' ': 0, '?': 16 })[character] ?? character.charCodeAt(0) - 47,
+  );
 }
 
 // The leader's initials as stored characters (font tile + 47).
 export function leaderCharactersOf(hud) {
-  return fontTiles(hud.leader.initials).map((tile) => tile + 47);
+  return nameTilesOf(hud.leader.initials).map((tile) => tile + 47);
 }
 
 // The ASCII digits the stage panel shows for a player's stage number.

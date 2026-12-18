@@ -8,7 +8,9 @@ import { GameExit } from '../game/game-exit.js';
 import { BrowserKeyboard } from '../keyboard/browser-keyboard.js';
 import { BUNDLED_ARTWORK, type GameArtwork } from '../artwork/index.js';
 import { BrowserPresenter } from '../rendering/browser-presenter.js';
-import type { Picture } from '../rendering/index.js';
+import fontUrl from './compiled-font.js';
+import { canvasFont } from '../rendering/canvas-font.js';
+import type { Font, Picture } from '../rendering/index.js';
 import type { Street } from '../streets/street.js';
 import { requiredElement } from '../utils.js';
 import { BrowserClock, TICK_MILLISECONDS } from './browser-clock.js';
@@ -35,7 +37,7 @@ export class BrowserGame implements GameEnvironment {
   private readonly listeners = new AbortController();
   private readonly canvas: BrowserPresenter;
   private phase: BrowserPhase = 'loading';
-  private artwork: GameArtwork | undefined;
+  private display: { artwork: GameArtwork; font: Font } | undefined;
   private game: Game | undefined;
   private timer: ReturnType<typeof setInterval> | undefined;
   constructor(readonly elements: BrowserGameElements) {
@@ -59,12 +61,42 @@ export class BrowserGame implements GameEnvironment {
     });
   }
 
-  initialize(artwork: GameArtwork = BUNDLED_ARTWORK): void {
+  async initialize(artwork: GameArtwork = BUNDLED_ARTWORK): Promise<void> {
     if (this.phase !== 'loading') {
       return;
     }
 
-    this.artwork = artwork;
+    const { signal } = this.listeners;
+
+    try {
+      const face = await new FontFace('Press Start 2P', `url(${fontUrl})`).load();
+
+      if (signal.aborted || this.display) {
+        return;
+      }
+
+      const context = document
+        .createElement('canvas')
+        .getContext('2d', { willReadFrequently: true });
+
+      if (!context) {
+        throw new Error('Canvas text is unavailable');
+      }
+
+      const { fonts } = document;
+
+      fonts.add(face);
+      signal.addEventListener('abort', () => fonts.delete(face));
+      this.display = { artwork, font: canvasFont(context) };
+    } catch (error) {
+      if (!signal.aborted) {
+        console.error(error);
+        this.showMessage('The screen font could not load');
+      }
+
+      return;
+    }
+
     this.phase = 'ready';
     this.elements.start.disabled = false;
     this.showMessage(HELP_TEXT);
@@ -78,7 +110,7 @@ export class BrowserGame implements GameEnvironment {
   };
 
   async start(): Promise<void> {
-    if (this.phase !== 'ready' || !this.artwork) {
+    if (this.phase !== 'ready' || !this.display) {
       return;
     }
 
@@ -94,7 +126,7 @@ export class BrowserGame implements GameEnvironment {
 
       this.clock.start();
       this.keyboard = new BrowserKeyboard();
-      const game = new Game({ artwork: this.artwork }, this);
+      const game = new Game(this.display, this);
 
       this.game = game;
       this.timer = setInterval(() => game.serviceSoundTimer(), TICK_MILLISECONDS);

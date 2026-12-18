@@ -41,26 +41,20 @@ export class LayerSurface implements Surface {
 
   text(text: string, style: TextStyle): void {
     const { font, x, top, height, align = 'left', colour, background } = style;
-    const glyphs = font.glyphsOf(text);
-    const width = glyphs.reduce((sum, glyph) => sum + this.widthOf(glyph, height), 0);
-    let left = x - width * ALIGNMENT[align];
+
+    if (!text) {
+      return;
+    }
+
+    const line = font(text);
+    const width = this.widthOf(line, height);
+    const left = x - width * ALIGNMENT[align];
 
     if (background !== undefined) {
       this.fill(background, { left, top, width, height });
     }
 
-    for (const glyph of glyphs) {
-      const glyphWidth = this.widthOf(glyph, height);
-
-      this.stretch(
-        glyph,
-        this.across(left, glyphWidth),
-        this.down(top, height),
-        false,
-        colourOf(colour),
-      );
-      left += glyphWidth;
-    }
+    this.stretch(line, this.across(left, width), this.down(top, height), false, colourOf(colour));
   }
 
   /** How wide a picture is in the layer's measure when it stands this tall and keeps its shape. */

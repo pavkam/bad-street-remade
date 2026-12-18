@@ -3,7 +3,6 @@ import { join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
 import { PicturePacker, picturesModule } from './picture-pack.mjs';
-import { screenGlyphs } from './screen-font.mjs';
 
 const TITLE_FILE = 'assets/graphics/title.png';
 const SPLASH_FILE = 'assets/graphics/splash.png';
@@ -35,13 +34,12 @@ function titlePicture(picture, file, size) {
 
 /**
  * Every picture the game ships, decoded and checked: the sprites (exactly the files the poses
- * name), the status panel's bar pieces (exactly the files it names), the screen font, the publisher splash and the title picture. The pixels are
+ * name), the status panel's bar pieces (exactly the files it names), the publisher splash and the title picture. The pixels are
  * one blob `data`; the rest says where each picture is in it.
  */
 export async function shippedArtwork(root, spriteFiles) {
   const load = (path) => import(pathToFileURL(join(root, 'dist', path)).href);
-  const [{ FONT_CHARACTERS }, { PICTURE_SIZE }, { hudPictureNames }] = await Promise.all([
-    load('artwork/font-tiles.js'),
+  const [{ PICTURE_SIZE }, { hudPictureNames }] = await Promise.all([
     load('rendering/index.js'),
     load('hud/pictures.js'),
   ]);
@@ -75,7 +73,6 @@ export async function shippedArtwork(root, spriteFiles) {
   }
 
   const packer = new PicturePacker();
-  const glyphs = (await screenGlyphs(root, FONT_CHARACTERS)).map((glyph) => packer.add(glyph));
   const sprites = {};
 
   for (const name of named) {
@@ -117,7 +114,7 @@ export async function shippedArtwork(root, spriteFiles) {
   const splashEntry = packer.add({ ...splash, colours: splash.palette });
   const { data } = packer.finish();
 
-  return { data, glyphs, sprites, hud, splash: splashEntry, title };
+  return { data, sprites, hud, splash: splashEntry, title };
 }
 
 /** The esbuild plugin that serves `badstr:artwork`: the shipped pictures, decoded when the game is built. */

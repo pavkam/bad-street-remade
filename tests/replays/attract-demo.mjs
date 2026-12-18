@@ -1,3 +1,4 @@
+import { font } from '../adapters/node-font.mjs';
 import { withRecordedSound } from '../adapters/recorded/recorded-sound.mjs';
 import { recordedIdentity } from '../adapters/buttons.mjs';
 import assert from 'node:assert/strict';
@@ -33,7 +34,7 @@ export async function playDemo(cause) {
   };
 
   const game = new Game(
-    { artwork },
+    { artwork, font },
     {
       randomInteger(limit) {
         const choice = draws++ % limit;
