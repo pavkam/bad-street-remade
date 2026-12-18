@@ -1,10 +1,8 @@
 // Serves encounter-schedules.json: drives a street scenario on artificial columns and reports its spawn schedule.
 import { createHash } from 'node:crypto';
-import { recordedSpawn } from './recorded/spawn-result.mjs';
 import { UnitKind } from '../../dist/units/kinds.js';
 import { SpawnBehavior } from '../../dist/units/action.js';
-import { roleByte } from './recorded/kind-numbers.mjs';
-import { spawnNumber } from './recorded/recorded-entity.mjs';
+import { spawnName } from './unit-record.mjs';
 import { Game } from '../../dist/game/game.js';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
@@ -17,7 +15,6 @@ export function scheduleFixture(variant, checkpoint, scenario) {
   game.stage.startActiveStreet();
   let stalled = false;
   let tick = 0;
-  let recordedColumn = 0;
   let allocations = 0;
   const capacity = game.slots.lowestFreeWithRoom.bind(game.slots);
   const allocate = game.playfield.spawner.spawn.bind(game.playfield.spawner);
@@ -66,17 +63,10 @@ export function scheduleFixture(variant, checkpoint, scenario) {
     get stalled() {
       return stalled;
     },
-    get recordedColumn() {
-      return recordedColumn;
-    },
     advance(frame) {
       tick = frame;
       const column = Math.min(250, Math.floor(frame / 3));
 
-      // The original held the column in a byte, so a column past 256 meant the same street column
-      // again; the game keeps a plain number and no street goes past 256, so the pin gives it the
-      // wrapped column and keeps the byte's other form for its digest.
-      recordedColumn = column + (scenario === 'wrapped-world' ? 256 : 0);
       game.camera.worldColumn = column;
 
       if (frame % (scenario === 'backpressure' ? 37 : 11) === 0) {
@@ -96,25 +86,20 @@ export function scheduleDigest(level, entry, path) {
   let count = 0;
   // The entities the encounter brought into the pool during the update it is advanced in.
   let spawned = 0;
-  // Whether the street's own player spawn is still to come: the original held this as a flag until the
-  // player spawn was accepted.
+  // Whether the street's own player spawn is still to come: until a player spawn is accepted.
   let playerPending = true;
   const allocate = game.playfield.spawner.spawn.bind(game.playfield.spawner);
 
   game.playfield.spawner.spawn = (actor, spawn, behavior = SpawnBehavior.Default) => {
     const result = allocate(actor, spawn, behavior);
 
-    const { initialized, accepted } = recordedSpawn(result);
+    spawned += Number(result === 'spawned');
 
-    spawned += Number(initialized);
-
-    if (spawn.role === UnitKind.Player && accepted) {
+    if (spawn.role === UnitKind.Player && result !== 'retry') {
       playerPending = false;
     }
 
-    digest.update(
-      JSON.stringify([count, [actor.index, spawnNumber(spawn), behavior], accepted, initialized]),
-    );
+    digest.update(JSON.stringify([count, [actor.index, spawnName(spawn), behavior], result]));
 
     return result;
   };
@@ -124,10 +109,9 @@ export function scheduleDigest(level, entry, path) {
     advance(count);
     const encounter = game.stage.encounter;
     const actors = game.slots.items.map(({ role, health, timeout, x, y }) => [
-      roleByte(role),
+      role ?? null,
       health,
-      // The digest was recorded with the flag as the byte the original held.
-      timeout.passed ? 1 : 0,
+      timeout.passed,
       x,
       y,
     ]);
@@ -135,7 +119,7 @@ export function scheduleDigest(level, entry, path) {
     digest.update(
       JSON.stringify([
         count,
-        fixture.recordedColumn,
+        game.camera.worldColumn,
         spawned,
         game.session.active.checkpoint,
         encounter.scrollGate,

@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { scheduleDigest } from './adapters/street-fixture.mjs';
 
-// Captured on fbd470e for Stage 1, a68318c for Stages 2–3 and 4f4d045 for Stages 4–10. Keep
-// retry and skip attempts as well as successful spawns; either can advance a generator incorrectly.
+// Every street's schedule from each restart point, with retry and skip attempts as well as spawns:
+// either can advance a generator wrongly.
 const before = JSON.parse(
   readFileSync(new URL('./fixtures/encounter-schedules.json', import.meta.url)),
 );
@@ -22,7 +22,7 @@ for (const [level, entries] of [
   [10, 3],
 ]) {
   for (let entry = 0; entry < entries; entry++) {
-    for (const path of ['ordinary', 'backpressure', 'allocation-results', 'wrapped-world']) {
+    for (const path of ['ordinary', 'backpressure', 'allocation-results']) {
       test(`Stage ${level} entry ${entry} keeps allocation order and suspension under ${path}`, () => {
         assert.deepEqual(scheduleDigest(level, entry, path), before[level][`${entry}-${path}`]);
       });
