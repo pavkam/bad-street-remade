@@ -103,6 +103,41 @@ for (const [index, expected] of expectedTraces.entries()) {
   });
 }
 
+test('a sound has one voice or two', () => {
+  const voice = (composer) => [composer.A4(4)];
+
+  assert.equal(new Track([voice]).voices.length, 1);
+  assert.equal(new Track([voice, voice]).voices.length, 2);
+  assert.throws(() => new Track([]), RangeError);
+  assert.throws(() => new Track([voice, voice, voice]), /one voice or two, and this one has 3/);
+});
+
+test('both voices of a sound are heard, taking turns when both have something new', () => {
+  const audio = new Synthesizer({ playTone() {}, playNoise() {}, silence() {} });
+  const asked = [];
+
+  audio.play(
+    new Track([
+      (composer) => [composer.A4(8, { tied: true })],
+      (composer) => [composer.A5(8, { tied: true })],
+    ]),
+    0,
+    'two notes at once',
+  );
+
+  for (let tick = 0; tick < 2; tick++) {
+    advanceStep(audio);
+    advanceStep(audio);
+    asked.push(refreshed(audio).frequencyHz);
+  }
+
+  assert.ok(asked.every((hertz) => hertz !== null));
+  assert.ok(
+    Math.abs(asked[0] / asked[1] - 2) < 0.01,
+    'the second voice first, an octave above the first',
+  );
+});
+
 // Measured numbers: the lowest pitch that is heard, and the pitch at which a sweep folds back to the bottom.
 test('the synthesizer keeps the measured pitch limits to the bit', () => {
   const hertzPerUnit = 0.061133012491096164;

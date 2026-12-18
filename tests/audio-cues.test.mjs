@@ -7,7 +7,13 @@ import { Game } from '../dist/game/game.js';
 import { Track } from '../dist/audio/index.js';
 import { extraLife } from '../dist/sounds/index.js';
 import { priorityRanks } from './adapters/priority-ranks.mjs';
-import { advanceStep, refreshed, soundsOf, startCue } from './adapters/audio-cue.mjs';
+import {
+  advanceStep,
+  channelOfTrack,
+  refreshed,
+  soundsOf,
+  startCue,
+} from './adapters/audio-cue.mjs';
 import { capture, cueRecorder, hertzPerUnit } from './audio-cues/capture.mjs';
 import { captureOverlaps } from './audio-cues/overlaps.mjs';
 import { playedPhrases, RECORDED_CATALOG, requestsAndPriorities } from './audio-cues/catalog.mjs';
@@ -101,7 +107,17 @@ test('original half-steps retain pitch, note zero, release and modulation', asyn
     }
 
     advanceStep(audio);
-    const channel = [...audio.music, ...audio.effects][track];
+    const channel = channelOfTrack(audio, track);
+
+    // The inner voice of the held strike: the game does not play it, so there is nothing to compare.
+    if (channel === undefined) {
+      if (step % 2 === 0) {
+        refreshed(audio);
+      }
+
+      continue;
+    }
+
     const [note, target, pitch, gate, remaining, released, articulation] = originalState;
 
     assert.deepEqual(

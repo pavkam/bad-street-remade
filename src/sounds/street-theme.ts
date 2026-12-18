@@ -1,6 +1,5 @@
 import { type Beat, type Composer, Track, type Vibrato } from '../audio/index.js';
 
-const PULSE: Vibrato = { depth: 5, halfCycleSteps: 8 };
 const FANFARE: Vibrato = { depth: 30, halfCycleSteps: 4 };
 const FANFARE_SLIDE = 4;
 
@@ -23,20 +22,6 @@ function* turnaround(composer: Composer): Iterable<Beat> {
   yield* [composer.D3(7), composer.D3(1), composer.C2(8), composer.E2(8)];
   yield* [composer.G2(8), composer.A2(7), composer.A2(1), composer.G2(8)];
   yield* [composer.F2(8), composer.E2(8), composer.D2(7), composer.D2(1)];
-}
-
-function* bassPulse(composer: Composer): Iterable<Beat> {
-  composer.vibrato(PULSE);
-  yield* [composer.C3(8), composer.hold(24), composer.C3(8), composer.hold(4)];
-  yield* [composer.C3(12, { tied: true }), composer.C3(8)];
-}
-
-function* bassAnswer(composer: Composer): Iterable<Beat> {
-  yield* [composer.D3(8), composer.hold(24), composer.C3(8), composer.hold(4)];
-  yield* [composer.C3(12, { tied: true }), composer.C3(8), composer.C3(6), composer.hold(2)];
-  yield* [composer.C3(4), composer.G2(4), composer.ASharp2(4), composer.C3(4)];
-  yield* [composer.hold(4), composer.C3(4), composer.G2(8), composer.hold(4)];
-  yield* [composer.G2(12, { tied: true }), composer.G2(8)];
 }
 
 function* upperPulse(composer: Composer): Iterable<Beat> {
@@ -154,15 +139,6 @@ export const streetTheme = new Track(
         yield* walk(composer);
         yield* walk(composer);
         yield* walk(composer);
-      }
-    },
-    function* (composer) {
-      for (;;) {
-        yield* bassPulse(composer);
-        yield* bassPulse(composer);
-        yield* bassPulse(composer);
-        yield* bassPulse(composer);
-        yield* bassAnswer(composer);
       }
     },
     function* (composer) {

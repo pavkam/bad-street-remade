@@ -1,6 +1,6 @@
 /**
  * The sound system, as everything outside it sees it. A game gives it tracks and it plays them on an
- * output; it knows nothing of the game. A `Track` (track.ts) is up to three voices, each a generator that
+ * output; it knows nothing of the game. A `Track` (track.ts) is one voice or two, each a generator that
  * yields its notes, as a unit's move yields its frames. `Synthesizer` (synthesizer.ts) plays them,
  * `BrowserOutput` (browser-output.ts) is the output of the page; a test brings its own.
  */

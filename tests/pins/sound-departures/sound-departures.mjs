@@ -8,7 +8,7 @@ export const APPROVED = '2026-12-17';
  * The effects that let something of the one before be heard, a knockdown in the recordings: the selector, and
  * the first ticks in the original and in the game (voice/pitch, - for silence). The lift and the purse are as
  * recorded after these. In the recovery the tail of the knockdown sounded through the rest its first
- * voice begins with (0/4496, 0/4592); without it, the third voice takes every turn until the first comes in.
+ * voice begins with (0/4496, 0/4592); without it, the second voice (2 in the recordings) takes every turn until the first comes in.
  */
 export const withoutLeftovers = {
   'lift-strike': { selector: 14, dos: '2/2864 0/4288 2/3276', now: '2/2864 2/3070 2/3276' },

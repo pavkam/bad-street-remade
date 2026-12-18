@@ -10,17 +10,6 @@ export const heldStrike = new Track([
     }
   },
   function* (composer) {
-    for (;;) {
-      yield composer.G4(2);
-      yield composer.hold(3);
-      yield composer.F3(2);
-      yield composer.hold(2);
-      yield composer.F1(2);
-      yield composer.C4(2);
-      yield composer.hold(1);
-    }
-  },
-  function* (composer) {
     composer.slide(17);
     yield composer.rest(1, { tied: true });
 

@@ -943,3 +943,17 @@ Writers traced:
 The definition lives on in `tests/adapters/shipped-hits.mjs` (`UNPLAYED_KNOCKDOWN`), so the recorded numbering and the geometry pin keep their entries.
 
 Restore with `git show <parent of the commit adding this entry>:src/units/player/player.ts`.
+
+## The inner voice of the sounds
+
+Removed from `src/sounds/` (Alex, 2026-12-18): the second of the three voices the original wrote for a sound, in 17 of the game's sounds and in the unrequested cue `unused-rising-slide`, with the helpers only it used (`PULSE`, `bassPulse` and `bassAnswer` of the street theme, `REPEATS` of the knockdown). `Track` now takes one voice or two, and the mixer of `src/audio/synthesizer.ts` hears both.
+
+Reader trace (ours, at 930c3a68):
+
+1. **The speaker.** `Mixer.next` read the channels of index 0 and 2 only; nothing else passes a pitch to the `SoundOutput`. The original's mixer did the same (`tests/audio-cues/README.md`: "Voice 1 still sequences, but only 0 and 2 feed the PC speaker mixer").
+2. **The length of a sound.** A sound ends when all its voices have ended, so an inner voice longer than the others would have kept it playing. In no sound was it the longest (in steps, first/inner/last: knockdown 89/86/112, lift strike 39/25/25, mafioso's outer strike 0/20/24, granny's projectile 58/56; the theme never ends).
+3. **Nothing else.** No game rule reads a voice: the game knows which sound plays, its priority and its reason.
+
+Proof that nothing heard changed: 4,000 seeded scripts of plays, stops, switches and ticks (7,900,000 ticks) ask the speaker for the same on 930c3a68 and on the commit that carries this entry, and `tests/replays/baseline.json` is unchanged.
+
+The voices live on in `tests/audio-cues/inner-voices.mjs`, by the recorded name of their cue, where the catalog and the note hashes of `tests/extracted-data.test.mjs` still check them. To restore one, put it back as the second of three voices and let `Track` and the mixer take three again: `git show 930c3a68:src/audio/synthesizer.ts`, `git show 930c3a68:src/audio/track.ts` and `git show 930c3a68:src/sounds/<sound>.ts`.

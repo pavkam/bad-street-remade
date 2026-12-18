@@ -9,12 +9,6 @@ export const bulldogAttack = new Track([
     yield composer.hold(2);
   },
   function* (composer) {
-    composer.slide(1);
-    composer.vibrato({ depth: 252, halfCycleSteps: 2 });
-    yield composer.C9(4);
-    yield composer.hold(2);
-  },
-  function* (composer) {
     yield composer.G1(4);
     yield composer.hold(2);
   },

@@ -36,7 +36,7 @@ const NOTES: Readonly<Record<Pitch, number>> = {
 };
 
 const STEPS_PER_TICK = 2;
-const VOICES = 3;
+const VOICES = 2;
 
 function wrap(pitch: number): number {
   return ((pitch % PITCH_RANGE) + PITCH_RANGE) % PITCH_RANGE;
@@ -233,21 +233,22 @@ class Outlet {
   }
 }
 
-/** What the output is asked for: one tone at a time, so the first and the third voice take turns. */
+/** What the output is asked for: one tone at a time, so the two voices take turns. */
 class Mixer {
   private readonly first = new Outlet();
-  private readonly third = new Outlet();
-  private thirdHeardLast = false;
+  private readonly second = new Outlet();
+  private secondHeardLast = false;
 
   /** The pitch to ask for now, or nothing. */
-  next([first, , third]: readonly Channel[]): number | undefined {
+  next([first, second]: readonly Channel[]): number | undefined {
     const firstPitch = first && this.first.next(first.heard);
-    const thirdPitch = third && this.third.next(third.heard);
-    const useThird = thirdPitch !== undefined && (firstPitch === undefined || !this.thirdHeardLast);
-    const pitch = useThird ? thirdPitch : firstPitch;
+    const secondPitch = second && this.second.next(second.heard);
+    const useSecond =
+      secondPitch !== undefined && (firstPitch === undefined || !this.secondHeardLast);
+    const pitch = useSecond ? secondPitch : firstPitch;
 
     if (pitch !== undefined) {
-      this.thirdHeardLast = useThird;
+      this.secondHeardLast = useSecond;
     }
 
     return pitch;
