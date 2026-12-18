@@ -92,6 +92,13 @@ of what it touches stays pinned.
   `tests/audio-cues/inner-voices.mjs`, where the catalog of the original's score and the hashes of its notes
   still check them. One pin held what the inner voice offered, `tests/fixtures/ui-residue.json`: its 23 sound
   digests were written again, and are the digests of the build before with the inner voice left out.
+- **Two lines of text stand in the middle of the screen** (approved by Alex on 2026-12-18). "ALL RIGHTS
+  RESERVED" on the menu and "THE TOP TEN" over the high-score table are centred. The original placed text
+  by cell, 40 to a line, where a line with an odd number of letters cannot stand in the middle: the first
+  began at column 11, half a cell right of it, the second at column 14, half a cell left. Each moves by that
+  half cell, 4 pixels of the original's 320: the first to the left, the second to the right. Nothing else of
+  the two screens moves. The recordings are unchanged: `inCells`
+  (`tests/adapters/recorded/text-cells.mjs`) gives the two lines the columns the original had them at.
 
 ## Known differences, not yet decided by Alex
 
