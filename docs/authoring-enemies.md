@@ -268,6 +268,7 @@ _Show and move_
 - `playSteps(steps, hit?)`: `yield*` it to show each step after its shift, striking after each pose when given a hit.
 - `nudge(distance)`: shift the unit along its heading just before the next frame (positive is forward).
 - `face(toward)`: turn the unit; each way of turning chooses the side (toward or away from its heading, the attacker, the partner, or fixed left); `Turn` in [`turning.ts`](../src/units/turning.ts) documents them.
+- `appearAt({ x, y, facing })`: put the unit somewhere, facing a way. It is seen there at once, so the rules measure it there before a picture has shown it; a unit that comes in and the thing `launch` throws are placed with it.
 
 _Act on others and on the world_
 
