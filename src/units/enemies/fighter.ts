@@ -23,6 +23,7 @@ import { keepInsideStreet, roamAndReturn } from '../screen-edge.js';
 import { PAGE_WIDTH, wrapPage } from '../world.js';
 import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../../streets/landmarks.js';
 import type { BlowPrice } from './index.js';
+import type { ReactionPhase } from '../reactions.js';
 
 /** World units added to a stage's enemy reach to decide whether the player is within marginal reach. */
 const REACH_MARGIN_UNITS = 16;
@@ -141,6 +142,11 @@ export abstract class Fighter extends Enemy {
   payBlow({ stamina, score }: BlowPrice): void {
     this.loseStamina(stamina);
     this.award(score);
+  }
+
+  /** Takes back the reaction installed for a phase. */
+  stopReaction(phase: ReactionPhase): void {
+    this.reactions.remove(phase);
   }
 
   /** It may go beyond the edges of the field, and comes back turned round. */
