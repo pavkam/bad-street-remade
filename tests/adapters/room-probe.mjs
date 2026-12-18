@@ -5,20 +5,7 @@
 // `settle`), and the adapter answers with those objects.
 import { game as createGame } from '../../dist/game/game.js';
 import { standingOf } from '../../dist/units/unit-size.js';
-import { newUnitState } from '../../dist/units/state.js';
-import { UnitKind } from '../../dist/units/kinds.js';
-import { emptyStreet } from './street-units.mjs';
-
-/** A kind that can hold each size (the room reads the standing alone). */
-const ROLES = {
-  ordinary: UnitKind.Mafioso,
-  tall: UnitKind.BasketBaller,
-  wide: UnitKind.Gorilla,
-  bubble: UnitKind.SpeechBubble,
-  'both-places': UnitKind.Motorcyclist,
-  prop: UnitKind.Bomb,
-  player: UnitKind.Player,
-};
+import { emptyStreet, standIn } from './street-units.mjs';
 
 /** The record of each holder the test named, by game. */
 const records = new WeakMap();
@@ -38,11 +25,8 @@ export function newRoom() {
 }
 
 function comeIn(game, holder) {
-  const state = newUnitState(undefined);
+  const { state } = standIn(game, standingOf(holder.size, holder.place));
 
-  state.role = ROLES[holder.size];
-  state.standing = standingOf(holder.size, holder.place);
-  game.units.admit(state);
   records.get(game).set(holder, state);
 }
 

@@ -2,6 +2,7 @@ import { useMode } from '../../adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
 import { Facing, UnitDirection } from '../../../dist/units/facing.js';
+import { bringIn, emptyStreet } from '../../adapters/street-units.mjs';
 
 const MODES = [
   'forward',
@@ -29,13 +30,11 @@ export function captureActorFacing() {
   useMode(game, 1);
   game.session.turn = 'first';
   game.session.active.streetId = 1;
-  game.playfield.spawner.clearSlots();
-  game.playfield.spawner.spawn(game.slots.at(0), game.cast.spawns['player']);
-  game.playfield.spawner.spawn(game.slots.at(1), game.cast.spawns['mafioso-from-right']);
-  game.playfield.spawner.spawn(game.slots.at(2), game.cast.spawns['mafioso-from-right']);
-  const actor = game.units.get(1);
-  const state = game.slots.items[1];
-  const linked = game.slots.items[2];
+  emptyStreet(game);
+  bringIn(game, 'player');
+  const actor = bringIn(game, 'mafioso-from-right');
+  const { state } = actor;
+  const { state: linked } = bringIn(game, 'mafioso-from-right');
 
   actor.takePartner(linked);
   const result = {};

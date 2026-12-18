@@ -3,13 +3,16 @@ import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 // Serves actor-lifecycle.json: the order in which actors run, suspend, resume and cancel their scripts,
 // recorded update by update (through adapters/lifecycle-trace.mjs) in fights with every kind of enemy,
 // in timeouts and deaths, and in the opening of a street. Each update records the actor methods and
-// script ticks and cancels in the order they happened, then every slot as the game holds it and the jump
-// momentum, so reorganising the actor classes cannot change when anything happens.
+// script ticks and cancels in the order they happened, then the record of everyone in the street, in the
+// order they came in, and the jump momentum, so reorganising the actor classes cannot change when anything
+// happens.
 import { holdButtons } from '../../adapters/buttons.mjs';
+import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { SHIPPED_STREETS } from '../../../dist/streets/shipped-streets.js';
 import { startCast, startStreet } from '../../adapters/play-stage.mjs';
 import { entityRow, watchLifecycle } from '../../adapters/lifecycle-trace.mjs';
+import { namesOf, othersOf } from '../../adapters/street-units.mjs';
 
 /** Updates in a block; a mismatch is reported by block, so a change is found within this many updates. */
 const BLOCK = 40;
@@ -67,6 +70,7 @@ function sha(parts) {
 /** Plays `updates` updates of a stage and records how its actors ran. */
 function record(stage, { updates, seed, interventions = [] }) {
   const watch = watchLifecycle(stage);
+  const nameOf = namesOf(stage.game.units);
   const held = playerScript(seed);
   const counts = {};
   const blocks = [];
@@ -93,20 +97,20 @@ function record(stage, { updates, seed, interventions = [] }) {
       for (const event of events) {
         const name = event
           .replace(/^script\d+\./, 'script.')
-          .replace(/^\d+\./, '')
+          .replace(/^(player|unit \d+)\./, '')
           .replace(/ .*/, '');
 
         counts[name] = (counts[name] ?? 0) + 1;
       }
 
-      const slots = [...stage.slots.keys()].reverse().map((slot) => entityRow(stage.slots[slot]));
+      const records = stage.states.map((state) => entityRow(state, nameOf));
 
       block.push(
         [
           events.join(' '),
-          slots.join(' | '),
+          records.join(' | '),
           selectorOfCue(stage.game.audio.playing),
-          stage.game.units.get(0)?.jumpMomentum ?? 0,
+          stage.game.units.unitOf(stage.player)?.jumpMomentum ?? 0,
         ].join(' // '),
       );
 
@@ -161,8 +165,7 @@ function fights() {
   return results;
 }
 
-// Casts whose artwork can stand together (the sprite budget refuses the others, and the stage then
-// holds fewer enemies than asked): pairs, and the one three-enemy cast a street has.
+// Casts the street has room for: two that take a place each, or one of them with a wide body.
 const CROWDS = {
   'bulldog, mafioso': ['bulldog', 'mafioso-from-right'],
   'gorilla, karate guy': ['gorilla', 'karate-guy'],
@@ -171,9 +174,9 @@ const CROWDS = {
   'granny, karate guy': ['granny-from-right', 'karate-guy'],
   grannies: ['granny-from-left', 'granny-from-right'],
   'bulldog, gorilla': ['bulldog', 'gorilla'],
-  'bulldog, motorcyclist, scalper': ['bulldog', 'motorcyclist', 'scalper'],
-  'gorilla, motorcyclist, scalper': ['gorilla', 'motorcyclist', 'scalper'],
-  'granny, motorcyclist, scalper': ['granny-from-left', 'motorcyclist', 'scalper'],
+  'bulldog, scalper': ['bulldog', 'scalper'],
+  'gorilla, scalper': ['gorilla', 'scalper'],
+  'granny, scalper': ['granny-from-left', 'scalper'],
 };
 
 function crowds() {
@@ -194,20 +197,24 @@ function crowds() {
 }
 
 const TIMEOUT_AT = 50;
-/** The first enemy loses its stamina while free, the second an update later (often while locked), the third late. */
-const DEATH_AT = [30, 31, 90];
+/** The first enemy loses its stamina while free, the second an update later (often while locked). */
+const DEATH_AT = [30, 31];
+/** A death long after the first one's. */
+const LATE_DEATH_AT = 90;
 
 /** The street's timer running out on every enemy, and enemies losing their stamina while free and while locked. */
 function endings() {
   const results = {};
   const casts = [
-    ['bulldog', 'mafioso-from-right'],
-    ['gorilla', 'karate-guy'],
-    ['basket-baller', 'granny-from-left'],
-    ['karate-guy', 'motorcyclist', 'scalper'],
+    { names: ['bulldog', 'mafioso-from-right'] },
+    { names: ['gorilla', 'karate-guy'] },
+    { names: ['basket-baller', 'granny-from-left'] },
+    { names: ['karate-guy', 'scalper'], deaths: [DEATH_AT[0], LATE_DEATH_AT] },
   ];
 
-  casts.forEach((names, index) => {
+  casts.forEach(({ names, deaths = DEATH_AT }, index) => {
+    assert.equal(deaths.length, names.length, 'each of a cast has its death');
+
     for (const seed of SEEDS) {
       const cast = names.map((name, at) => ({ preset: name, x: 130 + 30 * at }));
       const timeout = startCast({ cast, random: lcg(seed + 200) });
@@ -220,8 +227,8 @@ function endings() {
             at: TIMEOUT_AT,
             apply: (stage) => {
               // The street's timer runs out on the enemies; props (thrown objects) never time out.
-              for (const entity of stage.slots.slice(1)) {
-                if (entity.role !== undefined && entity.standing.size !== 'prop') {
+              for (const entity of othersOf(stage.game)) {
+                if (entity.standing.size !== 'prop') {
                   entity.timeout.passed = true;
                 }
               }
@@ -231,17 +238,17 @@ function endings() {
       });
 
       const death = startCast({ cast, random: lcg(seed + 300) });
-      // Only the enemies the cast started with lose their stamina: a slot can hold a thrown object by then.
-      const starting = death.slots.map((entity) => entity.role);
+      // Only the enemies the cast started with lose their stamina, each while it is still in the street.
+      const starting = othersOf(death.game);
 
       results[`death cast ${index} seed ${seed}`] = record(death, {
         updates: 260,
         seed,
-        interventions: DEATH_AT.slice(0, cast.length).map((at, slot) => ({
+        interventions: deaths.map((at, arrival) => ({
           at,
-          apply: (stage) => {
-            if (stage.slots[slot + 1].role === starting[slot + 1]) {
-              stage.slots[slot + 1].health = 0;
+          apply: () => {
+            if (starting[arrival].role !== undefined) {
+              starting[arrival].health = 0;
             }
           },
         })),

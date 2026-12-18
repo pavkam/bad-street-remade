@@ -22,8 +22,8 @@ function poseName(entity) {
 
 /** One update's row: the thrown object (if any), the player, the score and the sound being played. */
 function row(stage) {
-  const prop = stage.slots.find((entity, slot) => slot > 0 && PROPS.includes(entity.role));
   const { player } = stage;
+  const prop = stage.states.find((entity) => entity !== player && PROPS.includes(entity.role));
   const thing =
     prop === undefined
       ? '-'

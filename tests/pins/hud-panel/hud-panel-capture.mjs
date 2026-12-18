@@ -5,12 +5,12 @@
 import { showStageCard } from '../../../dist/streets/stage-play.js';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
-import { UnitKind } from '../../../dist/units/kinds.js';
 import { standingOf } from '../../../dist/units/unit-size.js';
 import { STAND_IN_DISPLAY, standInNumbers } from '../../adapters/stand-in-artwork.mjs';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import { startGame, useMode } from '../../adapters/session-probe.mjs';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
+import { bringIn, emptyStreet, namesOf, standIn } from '../../adapters/street-units.mjs';
 
 /** The lines of the picture the panel covers. */
 const PANEL_LINES = 24;
@@ -45,7 +45,10 @@ const playersOf = (session) => (session.isDemo ? 0 : session.isTwoPlayerGame ? 2
 
 export function captureHudPanel() {
   const game = createGame(STAND_IN_DISPLAY);
-  const { hud, slots, screen } = game;
+  const { hud, units, screen } = game;
+  const nameOf = namesOf(units);
+  /** The unit the panel follows, by its name in the street, or none. */
+  const followed = () => (units.opponent === undefined ? null : nameOf(units.opponent));
   const values = [];
   const pictures = {};
   const note = (label, result) => {
@@ -56,7 +59,7 @@ export function captureHudPanel() {
       .digest('hex');
   };
 
-  game.playfield.spawner.clearSlots();
+  emptyStreet(game);
   game.beginScreen();
   // The panel's words are built with the scene; its calls come after.
   game.hud.reset();
@@ -108,17 +111,12 @@ export function captureHudPanel() {
     }
   }
 
-  // Three live actors: the player and two fighters to follow.
-  for (const [slot, role] of [
-    [slots.player.index, UnitKind.Mafioso],
-    [1, UnitKind.BasketBaller],
-    [2, UnitKind.MafiosoBlade],
-  ]) {
-    slots.items[slot].role = role;
-    slots.items[slot].assetVariant = 0;
-  }
-
-  const player = slots.player;
+  // Three in the street: the player and two fighters to follow.
+  bringIn(game, 'player');
+  const opponents = [bringIn(game, 'basket-baller'), bringIn(game, 'mafioso-from-right')].map(
+    ({ state }) => state,
+  );
+  const { player } = units;
   let held = MOST;
 
   // A stamina beyond the gauge shows the gauge as it was: the trace offers what the gauge held.
@@ -129,30 +127,28 @@ export function captureHudPanel() {
     note(`player stamina ${health}`);
   }
 
-  slots.opponent = undefined;
+  units.opponent = undefined;
   hud.updateStamina(player.health);
   note('opponent cleared');
-  const opponents = slots.items.filter(
-    (entity) => entity.role !== undefined && entity !== slots.player,
-  );
 
-  for (const [index, entity] of opponents.slice(0, 2).entries()) {
-    slots.opponent = entity;
+  for (const [index, entity] of opponents.entries()) {
+    units.opponent = entity;
     held = MOST;
 
     for (const health of [10, 6, 0, 12]) {
       held = health <= MOST ? health : held;
       entity.health = held;
-      hud.updateStamina(slots.player.health, slots.updateOpponent()?.health);
-      note(`opponent ${index} stamina ${health}`, slots.opponent?.index ?? null);
+      hud.updateStamina(units.player.health, units.updateOpponent()?.health);
+      note(`opponent ${index} stamina ${health}`, followed());
     }
   }
 
-  slots.opponent = undefined;
+  units.opponent = undefined;
 
+  // The search finds the fighter that came in last.
   for (let update = 0; update < 3; update++) {
-    hud.updateStamina(slots.player.health, slots.updateOpponent()?.health);
-    note(`opponent search ${update}`, [slots.opponent?.index ?? null, slots.opponentCountdown]);
+    hud.updateStamina(units.player.health, units.updateOpponent()?.health);
+    note(`opponent search ${update}`, [followed(), units.opponentCountdown]);
   }
 
   for (const count of [1, 2]) {
@@ -172,13 +168,16 @@ export function captureHudPanel() {
   return { values, pictures };
 }
 
-/** What the five actors stand as: a fighter, a prop, a wide body, a fighter, a prop; the panel follows only fighters. */
-const STANDINGS = [
-  standingOf('tall', 0),
-  standingOf('prop'),
-  standingOf('wide'),
-  standingOf('tall', 0),
-  standingOf('prop'),
+/**
+ * Who can be in the street, in the order they come in, and what each holds: the player, a prop, a wide
+ * body, a fighter and another prop. The panel follows only fighters.
+ */
+const CAST = [
+  ['player', standingOf('player')],
+  ['first prop', standingOf('prop')],
+  ['wide body', standingOf('wide')],
+  ['fighter', standingOf('tall', 0)],
+  ['second prop', standingOf('prop')],
 ];
 
 const digestOf = (rows) => ({
@@ -211,36 +210,59 @@ export function captureStageLabels() {
   return digestOf(rows);
 }
 
-/** What the opponent's panel shows for each set of live units, followed unit, gauge shown and countdown. */
+/** Which of the cast are in the street: nobody, the player alone, a prop alone, the player with the wide body, the player with a prop, everyone. */
+const IN_THE_STREET = [
+  [],
+  ['player'],
+  ['first prop'],
+  ['player', 'wide body'],
+  ['player', 'second prop'],
+  CAST.map(([who]) => who),
+];
+
+/**
+ * What the opponent's panel shows for each set of units in the street, followed unit (one of the cast,
+ * in the street or gone from it), gauge shown and countdown.
+ */
 export function captureOpponentPanel() {
   const rows = [];
 
-  for (const liveMask of [0, 1, 2, 5, 17, 31]) {
-    for (const followed of [null, 0, 1, 3, 4]) {
+  for (const present of IN_THE_STREET) {
+    for (const followed of [null, 'player', 'first prop', 'fighter', 'second prop']) {
       for (const gauge of [undefined, MOST]) {
         for (const countdown of [0, 3]) {
           const game = createGame();
-          const { hud, slots } = game;
+          const { hud, units } = game;
+          const records = new Map();
 
-          for (let index = 0; index < 5; index++) {
-            const unit = slots.items[index];
+          // Everyone comes in; who is not in the street has left again and keeps its record.
+          for (const [who, standing] of CAST) {
+            const { state } = standIn(game, standing);
 
-            unit.role = (liveMask >> index) & 1 ? UnitKind.MafiosoBlade : undefined;
-            unit.standing = STANDINGS[index];
-            unit.health = 6;
+            state.health = 6;
+            records.set(who, state);
           }
 
-          slots.opponent = followed === null ? undefined : slots.items[followed];
+          for (const [who, state] of records) {
+            if (!present.includes(who)) {
+              units.leave(state);
+            }
+          }
+
+          const whoIs = (state) =>
+            state === undefined ? null : [...records].find(([, record]) => record === state)[0];
+
+          units.opponent = followed === null ? undefined : records.get(followed);
           hud.opponentStamina = gauge;
-          slots.opponentCountdown = countdown;
-          hud.updateStamina(slots.player.health, slots.updateOpponent()?.health);
+          units.opponentCountdown = countdown;
+          hud.updateStamina(units.player.health, units.updateOpponent()?.health);
           rows.push([
-            liveMask,
+            present,
             followed,
             gauge ?? null,
             countdown,
-            slots.opponent?.index ?? null,
-            slots.opponentCountdown,
+            whoIs(units.opponent),
+            units.opponentCountdown,
             shownBy(hud),
           ]);
         }
