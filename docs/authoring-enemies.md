@@ -182,7 +182,7 @@ Every action begins open to anything. `setInterruption` changes that from then o
 
 Define each [hit](../src/units/hit.ts) on the class that uses it. Call `this.strike(hit)` from the move. It returns `true` when a unit takes the hit.
 
-The [combat functions](../src/combat/index.ts) visit units in descending slot order and skip the attacker. Override `canStrike(target)` to change whom your unit can attack. The shipped units fight across the two sides defined by the player's slot and the other slots. A target checks `acceptsHit(hit)` before the attacker tests `reaches(target, hit)` against the last displayed poses. The first matching target receives the complete object in `receiveHit(attacker, hit)`. For an ordinary reaction, override `answerToImpact` so the standard handling of interruption, alignment and holds stays intact.
+[`Unit.strike`](../src/units/unit.ts) visits units in descending slot order and skips the attacker. Override `canStrike(target)` to change whom your unit can attack. The shipped units fight across the two sides defined by the player's slot and the other slots. A target checks `acceptsHit(hit)` before the attacker tests `reaches(target, hit)` against the last displayed poses. The first matching target receives the complete object in `receiveHit(attacker, hit)`. For an ordinary reaction, override `answerToImpact` so the standard handling of interruption, alignment and holds stays intact.
 
 ```ts
 static readonly hit = hit(Impact.Combination, { height: 40, near: 10, far: 60, damage: 1 });

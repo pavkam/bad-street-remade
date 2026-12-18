@@ -8,6 +8,8 @@ import { Facing } from '../dist/units/facing.js';
 import { PlayerUnit } from '../dist/units/player/player.js';
 import { Enemy } from '../dist/units/enemies/enemy.js';
 import { Interruption } from '../dist/units/state.js';
+import { HoldState } from '../dist/units/hold.js';
+import { Unit } from '../dist/units/unit.js';
 import { UnitBeat } from '../dist/units/unit-script.js';
 
 // A unit knows the game only by the interfaces of src/units/index.ts, so it plays in a world a test
@@ -80,4 +82,59 @@ test('a unit plays in a world a test makes, without a game or a street', () => {
   assert.deepEqual(happened, ['1 strikes', 'shake', '1 leaves its room', 'place 1 is free']);
   assert.equal(player.blow.by, PUSH);
   assert.equal(guard.removed, true);
+});
+
+test('a strike delivers the hit unchanged to the first eligible target before linking it', () => {
+  const offeredHit = new Proxy(
+    {},
+    {
+      get() {
+        assert.fail('Only units interpret the hit');
+      },
+    },
+  );
+  const units = [];
+  const target = new Unit({}, {});
+  const attacker = new Unit({ units: { inUse: () => units, of: () => target } }, {});
+  const ally = {};
+  const guarded = { acceptsHit: () => false };
+  const distant = { acceptsHit: () => true };
+  let received = 0;
+
+  attacker.canStrike = (other) => other !== ally;
+  attacker.reaches = (other, offered) => offered === offeredHit && other !== distant;
+  target.acceptsHit = (offered) => offered === offeredHit;
+  target.receiveHit = (from, offered) => {
+    assert.equal(from, attacker);
+    assert.equal(offered, offeredHit);
+    assert.equal(target.state.partner, undefined);
+    received++;
+  };
+
+  units.push(attacker, ally, guarded, distant);
+  assert.equal(attacker.strike(offeredHit), false);
+  units.push(target, { acceptsHit: () => assert.fail('The strike already landed') });
+  assert.equal(attacker.strike(offeredHit), true);
+  assert.equal(received, 1);
+  assert.equal(attacker.state.target, target.state);
+  assert.equal(target.state.partner, attacker.state);
+  assert.equal(attacker.state.holdState, HoldState.Selected);
+});
+
+test('a broadcast reaches only other listeners and preserves their order', () => {
+  const heard = [];
+  const listener = (name) => ({
+    hearsSignals: true,
+    receiveSignal: (from, signal) => heard.push([name, from, signal]),
+  });
+  const units = [];
+  const sender = new Unit({ units: { inUse: () => units } }, {});
+
+  units.push(listener('first'), sender, { hearsSignals: false }, listener('last'));
+  sender.broadcast('alarm');
+  assert.deepEqual(heard, [
+    ['first', sender, 'alarm'],
+    ['last', sender, 'alarm'],
+  ]);
+  assert.equal(sender.state.holdState, HoldState.Active);
 });

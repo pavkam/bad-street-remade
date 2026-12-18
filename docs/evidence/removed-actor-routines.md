@@ -979,3 +979,7 @@ At `fcc87bf4`, `Game` constructed the only `CombatEngine`. Its only entry points
 The roster still walks occupied slots from highest to lowest. `Unit.canStrike` selects the opposing side and `Unit.reaches` tests the displayed geometry. `Unit.receiveHit` reports contact to the game, calls `whenStruck`, saves direction and anchor, requests the reaction and records the hit. Only then does the attacker link the target. A listener still receives a signal before taking its sender as partner.
 
 No attack or reaction was removed. The previous dispatch and geometry are in `fcc87bf4:src/combat/`, and the earlier unit hooks and wiring are in `fcc87bf4:src/units/` and `fcc87bf4:src/game/game.ts`.
+
+## Unit strikes and broadcasts
+
+At `068f99ef`, only `Unit.strike` and `Unit.broadcast` imported the two functions in `src/combat/index.ts` at runtime. The only other importer was `tests/combat.test.mjs`. Both loops now run directly in those unit methods, and `tests/unit-alone.test.mjs` exercises them there. No move, signal or reaction changed.
