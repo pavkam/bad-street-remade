@@ -6,7 +6,7 @@ Each file starts with a comment saying what it restores. The tests and the pin c
 
 - `legacy-names.mjs`, `recorded-selectors.mjs`: the names the authored move, hit and selector tables had.
 - `pose-numbers.mjs`, `pose-pictures.mjs`, `recorded-poses.mjs`, `recorded-hurt.mjs`: poses as numbers, pictures and hurt boxes.
-- `recorded-spawns.mjs`, `recorded-variants.mjs`: spawn timeouts and artwork variants as recorded.
+- `recorded-variants.mjs`: artwork variants as recorded.
 - `recorded-entity.mjs`, `recorded-interaction.mjs`, `projected.mjs`: entity records in the original's byte units, interaction ranges and projected positions.
 
 An adapter is only for translating a recording. A harness that plays or probes the game (`play-stage.mjs`, `street-game-fixture.mjs`, the traces and probes) stays in `tests/adapters/`.
