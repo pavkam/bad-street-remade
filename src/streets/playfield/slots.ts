@@ -71,16 +71,8 @@ function freshRecord(index: number, pose: Pose | undefined): Slot {
 
 /** The five slots, the allocation and timeout rules over them, and the values units share. */
 export class Slots implements UnitPlaces {
-  /** `startingPose` is the picture the first unit of every place shows until an action selects its own. */
-  constructor(startingPose: Pose) {
-    this.items = Array.from({ length: SLOT_COUNT }, (_, index) => {
-      const record = freshRecord(index, undefined);
-
-      // LEFTOVER (goes with the pose a unit shows when it comes in): see `renew`.
-      record.shownPose = startingPose;
-
-      return record;
-    });
+  constructor() {
+    this.items = Array.from({ length: SLOT_COUNT }, (_, index) => freshRecord(index, undefined));
 
     for (const slot of this.items) {
       slot.partner = this.player;
@@ -124,6 +116,10 @@ export class Slots implements UnitPlaces {
     return this.opponent;
   }
 
+  /** When each unit came in: one that came later counts higher. */
+  private readonly arrivals = new WeakMap<Slot, number>();
+  private arrived = 0;
+
   /**
    * A unit comes into a free place: it gets a record of its own, seen in `pose`, the first of its kind,
    * and partnered with the player. Whoever still holds the record of the unit that stood there before
@@ -132,11 +128,9 @@ export class Slots implements UnitPlaces {
   renew(place: Slot, pose: Pose | undefined): Slot {
     const record = freshRecord(place.index, pose);
 
-    // LEFTOVER, dropped in a commit of its own because it changes play: a unit that comes in wears
-    // the pose the last one in its place showed until its own first pose is shown.
-    record.shownPose = place.shownPose;
     this.items[place.index] = record;
     record.partner = this.player;
+    this.arrivals.set(record, ++this.arrived);
 
     return record;
   }
@@ -174,20 +168,35 @@ export class Slots implements UnitPlaces {
     return this.at(PLAYER_SLOT);
   }
 
-  /**
-   * Every slot, free or not, in update order: the highest slot first. The one place that
-   * states the order; every walk over the slots goes through it. A slot is looked at when the loop
-   * reaches it, so one that a body of the loop frees or fills further down is seen as it then is.
-   */
+  /** Every slot, free or not, from the highest down. */
   *allSlots(): Generator<Slot> {
     for (let index = SLOT_COUNT - 1; index >= 0; index--) {
       yield this.at(index);
     }
   }
 
-  /** The slots that hold a unit, in the same order. */
+  /** Everyone in the street, in the order they came in. */
+  present(): Slot[] {
+    const arrival = (slot: Slot): number => this.arrivals.get(slot) ?? 0;
+
+    return this.items
+      .filter((slot) => slot.role !== undefined)
+      .sort((first, second) => arrival(first) - arrival(second) || first.index - second.index);
+  }
+
+  /**
+   * Everyone in the street, in the order of play: the others from the newest to the oldest, then the
+   * player. The one place that states the order; every walk over the units goes through it. It walks
+   * those who are here when it starts: one that leaves before its turn is passed over, and one that
+   * comes in during the walk (a thing another unit throws) waits for the next walk.
+   */
   *inUse(): Generator<Slot> {
-    for (const slot of this.allSlots()) {
+    const { player } = this;
+    const others = this.present()
+      .filter((slot) => slot !== player)
+      .reverse();
+
+    for (const slot of [...others, player]) {
       if (slot.role !== undefined) {
         yield slot;
       }
@@ -204,17 +213,14 @@ export class Slots implements UnitPlaces {
   }
 
   /**
-   * Shows the selected pose of every unit in use whose pose changed, then clears the change marks of
-   * every slot.
+   * Shows the selected pose of every unit whose pose changed, and clears its change mark.
    */
   showSelectedPoses(): void {
     for (const slot of this.inUse()) {
       if (slot.poseChanged) {
         slot.shownPose = slot.selectedPose;
       }
-    }
 
-    for (const slot of this.allSlots()) {
       slot.poseChanged = false;
     }
   }
@@ -228,11 +234,7 @@ export class Slots implements UnitPlaces {
     slot.standing = undefined;
   }
 
-  /**
-   * The highest free slot, which a unit takes for what it launches (a thrown piece, an arm, a blade).
-   * The slots update from the highest down, so a piece
-   * launched into a slot above its launcher's has had its turn of this update and first acts in the next.
-   */
+  /** The highest free slot, which a unit takes for what it launches (a thrown piece, an arm, a blade). */
   highestFree(): Slot | undefined {
     for (const slot of this.allSlots()) {
       if (slot.role === undefined && slot.index !== PLAYER_SLOT) {

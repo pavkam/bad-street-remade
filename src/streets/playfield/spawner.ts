@@ -34,7 +34,7 @@ interface RoomOutcome {
 /** Lets a unit enter the street: it gives the unit its size and place in the street's room, spawns it into a free slot and releases it. */
 export class UnitSpawner implements RoomKeeper {
   /** Who holds what in the street: the room reads the units' standings. */
-  readonly room = new StreetRoom(() => this.slots.items);
+  readonly room = new StreetRoom(() => [...this.slots.inUse()]);
 
   constructor(
     private readonly slots: Slots,
@@ -120,9 +120,6 @@ export class UnitSpawner implements RoomKeeper {
 
     for (const slot of this.slots.allSlots()) {
       this.slots.free(slot);
-      slot.motion.framesLeft = undefined;
-      slot.motion.fraction = 0;
-      slot.x = 0;
     }
   }
 
