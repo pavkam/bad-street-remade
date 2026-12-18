@@ -79,7 +79,7 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
     redrawLives: () => {
       const { turn, active } = instance.session;
 
-      panel.showLives(turn, active.lives);
+      panel.showPlayer(turn, { lives: active.lives });
     },
   });
   const { slots, units } = playfield;
@@ -232,19 +232,18 @@ export function game(options: GameOptions = {}, environment?: GameEnvironment): 
 
       const { active, alternate, isTwoPlayerGame, secondsRemaining } = session;
 
-      panel.showLives('second', isTwoPlayerGame ? alternate.lives : undefined);
-      panel.showLives('first', active.lives);
-      panel.showTime(secondsRemaining);
-      slots.opponent = undefined;
-      panel.startStamina();
+      panel.showPlayer('first', { score: active.score, lives: active.lives });
 
       if (isTwoPlayerGame) {
-        panel.showScore('second', alternate.score);
+        panel.showPlayer('second', { score: alternate.score, lives: alternate.lives });
       } else {
+        panel.showPlayer('second', { lives: undefined });
         panel.showLeader(highScores.leader);
       }
 
-      panel.showScore('first', active.score);
+      panel.showTime(secondsRemaining);
+      slots.opponent = undefined;
+      panel.showStamina(GameParameters.player.maxHealth);
     },
 
     beginScreen(): void {
