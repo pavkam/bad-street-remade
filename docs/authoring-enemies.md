@@ -182,7 +182,7 @@ Every action begins open to anything. `setInterruption` changes that from then o
 
 Define each [hit](../src/units/hit.ts) on the class that uses it. Call `this.strike(hit)` from the move. It returns `true` when a unit takes the hit.
 
-[`Unit.strike`](../src/units/unit.ts) visits units in descending slot order and skips the attacker. Override `canStrike(target)` to change whom your unit can attack. The shipped units fight across the two sides defined by the player's slot and the other slots. A target checks `acceptsHit(hit)` before the attacker tests `reaches(target, hit)` against the last displayed poses. The first matching target receives the complete object in `receiveHit(attacker, hit)`. For an ordinary reaction, override `answerToImpact` so the standard handling of interruption, alignment and holds stays intact.
+[`Unit.strike`](../src/units/unit.ts) visits the units in the order of play (the newest first, the player last) and skips the attacker. Override `canStrike(target)` to change whom your unit can attack. The shipped units fight across two sides: the player, and everyone else. A target checks `acceptsHit(hit)` before the attacker tests `reaches(target, hit)` against the last displayed poses. The first matching target receives the complete object in `receiveHit(attacker, hit)`. For an ordinary reaction, override `answerToImpact` so the standard handling of interruption, alignment and holds stays intact.
 
 ```ts
 static readonly hit = hit(Impact.Combination, { height: 40, near: 10, far: 60, damage: 1 });
@@ -304,7 +304,7 @@ _End the action_
 
 - `refresh()`: end this action and let selection start the next one; yields a signal.
 - `resume()`: go back to an action that was set aside and carry on where it left off; yields a signal.
-- `remove()`: free the slot and its place in the street; yields a signal.
+- `remove()`: leave the street and give back its room; yields a signal.
 - `setAsideAction()`: keep the current action so a reaction may interrupt it and `resume()` it later (a side effect, so it is a call of its own, never a `react` test).
 
 `Enemy` (`src/units/enemies/enemy.ts`) adds what any enemy asks before it chooses, besides its attributes: `horizontalPlayerDistance()` (how far the player is along the street, in world units). `Fighter` (`src/units/enemies/fighter.ts`) adds what an enemy that fights asks, `isPlayerWithinStageReach()`, `isPlayerWithinMarginalReach()` and `isBeyondEntryLimit()`, and the answers to blows with what they use: `payBlow(price)` (what a blow costs it in stamina and earns the player in score, one price for both; the shared prices are the game's, in `src/parameters.ts`), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `partnerActionActive()`, `stopReaction(phase)` (takes back the reaction installed for a phase), `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the unit). `Projectile` (`src/units/projectiles/projectile.ts`), the base of what an enemy throws or swings, adds the flights: `flyFromStart`, `flyUntilHit`, and for one that drops at random as it flies `chooseRandomHeightPhase`, `applyRandomHeightOffsetAndResetMotionPhase`, `isAboveHighRowLimit` and `copyPartnerMovementFacing`.
