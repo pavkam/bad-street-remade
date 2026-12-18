@@ -31,10 +31,9 @@ class Guard extends Enemy {
   }
 }
 
-/** What a unit's slot holds, as far as a guard and the cycle of an update read it. */
-function slot(index, projectedX) {
+/** What a unit's state holds, as far as a guard and the cycle of an update read it. */
+function stateAt(projectedX) {
   return {
-    index,
     health: 1,
     actionMode: Interruption.ByAnything,
     actionLockTicks: 0,
@@ -52,25 +51,33 @@ function slot(index, projectedX) {
 
 test('a unit plays in a world a test makes, without a game or a street', () => {
   const happened = [];
-  const player = slot(0, 100);
+  const player = stateAt(100);
+  const guarding = stateAt(100 + REACH);
+  const called = (state) => (state === guarding ? 'the guard' : 'the player');
   const target = new PlayerUnit(
     {
-      slots: { player },
-      play: { onHit: (attacker) => happened.push(`${attacker.index} strikes`) },
+      units: { player },
+      play: { onHit: (attacker) => happened.push(`${called(attacker)} strikes`) },
     },
     player,
   );
   const guard = new Guard(
     {
-      slots: { player, free: (left) => happened.push(`place ${left.index} is free`) },
       play: { street: { enemyReach: REACH } },
-      units: { inUse: () => [target], of: () => target },
+      units: {
+        player,
+        inPlay: () => [target],
+        unitOf: () => target,
+        leave: (left) => happened.push(`${called(left)} leaves the street`),
+      },
       response: { requestShake: () => happened.push('shake') },
       geometry: { updateFloorStanding: () => undefined },
     },
-    slot(1, 100 + REACH),
+    guarding,
   );
-  const services = { leaveRoom: ({ index }) => happened.push(`${index} leaves its room`) };
+  const services = {
+    leaveRoom: (state) => happened.push(`${called(state)} leaves its room`),
+  };
 
   guard.state.seen.facing = Facing.Left;
   guard.initializeBehavior(SpawnBehavior.Default);
@@ -79,7 +86,12 @@ test('a unit plays in a world a test makes, without a game or a street', () => {
 
   player.seen.projectedX += 1;
   advanceAnimation(guard, services);
-  assert.deepEqual(happened, ['1 strikes', 'shake', '1 leaves its room', 'place 1 is free']);
+  assert.deepEqual(happened, [
+    'the guard strikes',
+    'shake',
+    'the guard leaves its room',
+    'the guard leaves the street',
+  ]);
   assert.equal(player.blow.by, PUSH);
   assert.equal(guard.removed, true);
 });
@@ -95,7 +107,7 @@ test('a strike delivers the hit unchanged to the first eligible target before li
   );
   const units = [];
   const target = new Unit({}, {});
-  const attacker = new Unit({ units: { inUse: () => units, of: () => target } }, {});
+  const attacker = new Unit({ units: { inPlay: () => units, unitOf: () => target } }, {});
   const ally = {};
   const guarded = { acceptsHit: () => false };
   const distant = { acceptsHit: () => true };
@@ -128,7 +140,7 @@ test('a broadcast reaches only other listeners and preserves their order', () =>
     receiveSignal: (from, signal) => heard.push([name, from, signal]),
   });
   const units = [];
-  const sender = new Unit({ units: { inUse: () => units } }, {});
+  const sender = new Unit({ units: { inPlay: () => units } }, {});
 
   units.push(listener('first'), sender, { hearsSignals: false }, listener('last'));
   sender.broadcast('alarm');

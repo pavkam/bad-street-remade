@@ -33,12 +33,13 @@ test('each shipped street names the attacks the player had on it', () => {
   }
 });
 
-test('the player strikes the highest eligible slot and the opponent gauge follows it', () => {
+// A strike goes through the units in the order of play, the newest first, and lands on the first it can.
+test('the player strikes the newest eligible unit and the opponent gauge follows it', () => {
   for (const protectedSecond of [false, true]) {
-    const { game, slots } = startCast({
+    const { game, states } = startCast({
       cast: [{ preset: 'mafioso-from-right' }, { preset: 'mafioso-from-right' }],
     });
-    const [player, first, second] = slots;
+    const [player, first, second] = states;
 
     Object.assign(player.seen, { projectedX: 100, facing: Facing.Right, groundRow: 160 });
 
@@ -53,22 +54,22 @@ test('the player strikes the highest eligible slot and the opponent gauge follow
     const target = protectedSecond ? first : second;
     const other = protectedSecond ? second : first;
 
-    assert.equal(game.units.of(player).strike(actions.ForwardStrike.hit), true);
+    assert.equal(game.units.unitOf(player).strike(actions.ForwardStrike.hit), true);
     assert.equal(player.target, target);
-    assert.equal(game.slots.opponent, target);
+    assert.equal(game.units.opponent, target);
     assert.equal(target.blow.by, actions.ForwardStrike.hit);
     assert.equal(other.blow.by, undefined);
   }
 });
 
 test('a unit can choose another enemy as its target without changing the opponent gauge', () => {
-  const { game, slots } = startCast({
+  const { game, states } = startCast({
     cast: [{ preset: 'mafioso-from-right' }, { preset: 'mafioso-from-right' }],
   });
-  const [player, first, second] = slots;
-  const attacker = game.units.of(first);
-  const target = game.units.of(second);
-  const opponent = game.slots.opponent;
+  const [player, first, second] = states;
+  const attacker = game.units.unitOf(first);
+  const target = game.units.unitOf(second);
+  const opponent = game.units.opponent;
 
   Object.assign(first.seen, { projectedX: 100, facing: Facing.Right, groundRow: 160 });
   Object.assign(second.seen, { projectedX: 160, facing: Facing.Right, groundRow: 160 });
@@ -80,5 +81,5 @@ test('a unit can choose another enemy as its target without changing the opponen
   assert.equal(second.partner, first);
   assert.equal(second.blow.by, actions.ForwardStrike.hit);
   assert.equal(player.blow.by, undefined);
-  assert.equal(game.slots.opponent, opponent);
+  assert.equal(game.units.opponent, opponent);
 });
