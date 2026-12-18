@@ -33,15 +33,10 @@ export async function openGame(page, url = process.env.BADSTR_URL) {
   return canvas;
 }
 
-/**
- * What a page of an author's own lets a test read of its game: the stage number, the stage clock and the
- * street the player stands in. The page keeps its `BrowserGame` in `globalThis.trialGame`, and a
- * `BrowserGame` keeps its game private (nothing in the game needs it public), so this is the one place
- * that reaches for it.
- */
+/** The promenade example records each new game in its onStart callback. */
 export function readGameState(page) {
   return page.evaluate(() => {
-    const { session } = globalThis.trialGame.game;
+    const { session } = globalThis.trialGame;
 
     return {
       stageNumber: session.active.stageNumber,

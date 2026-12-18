@@ -4,7 +4,7 @@
 //   node tools/build/build-page.mjs examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures
 //   npm start       # then open /dist/lurker-page.html
 //
-// The entry is a TypeScript module (an example's, or your own) that exports `start()`, which makes a BrowserGame with its own
+// The TypeScript entry exports `start()`, which calls `browserGame()` with the page's own
 // streets and families (examples/lurker/page.ts is one); each name=folder gives the entry
 // `import pictures from 'badstr:pictures:<name>'`, every bitmap below the folder. The shipped game is
 // built by `npm run build` and does not change.
