@@ -20,11 +20,7 @@ test('a declared start its class does not read stops', () => {
   const start = (family, behavior) => {
     const { game } = stage(family);
 
-    return game.playfield.spawner.spawn(
-      game.slots.at(2),
-      game.cast.spawns[PEBBLE_PRESET],
-      behavior,
-    );
+    return game.playfield.spawner.spawn(game.cast.spawns[PEBBLE_PRESET], behavior);
   };
 
   assert.throws(() => start(lurkers, 'other'), /The pebble has no start named 'other'/);
@@ -42,7 +38,7 @@ test('every shipped class stops on a declared start it does not read, naming its
     const { game } = startCast({ families, cast: [] });
 
     assert.throws(
-      () => game.playfield.spawner.spawn(game.slots.at(2), game.cast.spawns[preset], 'unread'),
+      () => game.playfield.spawner.spawn(game.cast.spawns[preset], 'unread'),
       /has no start named 'unread'/,
       preset,
     );

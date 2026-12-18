@@ -9,6 +9,7 @@ import { Impact } from '../dist/units/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { holdButtons, maskOf } from './adapters/buttons.mjs';
+import { bringIn } from './adapters/street-units.mjs';
 
 // What the lifecycles and the recordings do not reach of an enemy, played frame by frame: the rider thrown off
 // his motorcycle, the scalper's rounds, pauses, encounters and drops, the
@@ -28,7 +29,7 @@ function seeded(seed) {
   };
 }
 
-/** Every actor of the stage after each frame: what it is, where it stands, what it shows. */
+/** Everyone in the street after each frame, in the order they came in: what it is, where it stands, what it shows. */
 function play(stage, frames, beforeFrame = () => undefined) {
   const rows = [];
 
@@ -41,14 +42,14 @@ function play(stage, frames, beforeFrame = () => undefined) {
       stage.game.session.active.score,
       // The recorded rows name it.
       nameOfSound(stage.game.audio.playing) ?? 'silence',
-      ...[...stage.game.slots.inUse()].map((slot) => [
-        slot.role,
-        slot.x,
-        slot.y,
-        slot.facing,
-        slot.health,
-        slot.shownPose?.image,
-        slot.motion.speed,
+      ...stage.states.map((unit) => [
+        unit.role,
+        unit.x,
+        unit.y,
+        unit.facing,
+        unit.health,
+        unit.shownPose?.image,
+        unit.motion.speed,
       ]),
     ]);
   }
@@ -184,10 +185,7 @@ const PLAYS = {
             stage.player.x = (playerX + 2 * Math.abs((frame % 240) - 120)) % 512;
 
             if (frame === 600 && !stage.present(preset)) {
-              stage.game.playfield.spawner.spawn(
-                stage.game.slots.at(1),
-                stage.game.cast.spawns[preset],
-              );
+              stage.game.playfield.spawner.spawn(stage.game.cast.spawns[preset]);
             }
           });
         },
@@ -200,7 +198,7 @@ const PLAYS = {
         `mafioso, ${behavior}: the player at ${playerX}`,
         () => {
           const stage = startCast({ cast: [], playerX, random: seeded(playerX) });
-          const { slots, units } = stage.game;
+          const { units } = stage.game;
           const { spawner } = stage.game.playfield;
           const { spawns } = stage.game.cast;
 
@@ -209,11 +207,15 @@ const PLAYS = {
             stage.player.health = 10;
 
             if (!stage.present(UnitKind.Mafioso)) {
-              spawner.spawn(slots.at(1), spawns['mafioso-from-right'], SpawnBehavior[behavior]);
+              spawner.spawn(spawns['mafioso-from-right'], SpawnBehavior[behavior]);
             }
 
             if (frame % 97 === 96) {
-              units.get(1)?.requestSignal(UnitSignal.Jump);
+              const [mafioso] = stage.withKind(UnitKind.Mafioso);
+
+              if (mafioso !== undefined) {
+                units.unitOf(mafioso).requestSignal(UnitSignal.Jump);
+              }
             }
           });
         },
@@ -231,12 +233,8 @@ const PLAYS = {
       `${preset}, ${behavior}: alone with the player`,
       () => {
         const stage = startCast({ cast: [], playerX: 120, random: seeded(1) });
-        const { slots } = stage.game;
-        const { spawner } = stage.game.playfield;
-        const { spawns } = stage.game.cast;
 
-        spawner.spawn(slots.at(1), spawns[preset], SpawnBehavior[behavior]);
-        slots.at(1).x = 200;
+        bringIn(stage.game, preset, { behavior: SpawnBehavior[behavior], at: 200 });
 
         if (preset === 'bomb') {
           stage.update(5);

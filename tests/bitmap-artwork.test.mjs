@@ -8,6 +8,7 @@ import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
 import { bitmapFile, fileBitmap, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { sharedSheets, unitPoses } from '../dist/units/families.js';
+import { bringIn } from './adapters/street-units.mjs';
 
 test('every pose that draws something has a picture of its own file', () => {
   const { sprites } = loadRuntimeArtwork();
@@ -33,24 +34,21 @@ test('every pose that draws something has a picture of its own file', () => {
 test('animation selection updates image IDs without packed entity tile caches', () => {
   const game = createGame();
 
-  game.slots.items.forEach((actor) => {
-    actor.role = undefined;
-  });
-  const actor = game.slots.items[0];
+  const actor = bringIn(game, 'player').state;
 
   const { WalkUpright: second, WalkFrontFoot: third } = unitPoses[UnitKind.Player].poses;
   const { LimbLeft: FightCloudLimbLeft } = sharedSheets.fightCloud.poses;
 
-  Object.assign(actor, { role: UnitKind.Player, poseChanged: true, selectedPose: second });
-  game.slots.showSelectedPoses();
+  Object.assign(actor, { poseChanged: true, selectedPose: second });
+  game.units.showSelectedPoses();
   assert.equal(actor.shownPose, second);
   actor.poseChanged = false;
   actor.selectedPose = third;
-  game.slots.showSelectedPoses();
+  game.units.showSelectedPoses();
   assert.equal(actor.shownPose, second);
   actor.poseChanged = true;
   actor.selectedPose = FightCloudLimbLeft;
-  game.slots.showSelectedPoses();
+  game.units.showSelectedPoses();
   assert.equal(actor.shownPose, FightCloudLimbLeft);
 });
 

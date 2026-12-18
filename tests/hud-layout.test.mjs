@@ -6,6 +6,7 @@ import { game as createGame } from '../dist/game/game.js';
 import { setScore, useMode } from './adapters/session-probe.mjs';
 import { replayClock } from './replays/clock.mjs';
 import { STAND_IN_DISPLAY, standInNumbers } from './adapters/stand-in-artwork.mjs';
+import { othersOf } from './adapters/street-units.mjs';
 
 const expected = JSON.parse(readFileSync(new URL('./fixtures/hud-frames.json', import.meta.url)));
 
@@ -45,7 +46,7 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
 
   await assert.rejects(game.run(), (error) => error === ready);
   useMode(game, 2);
-  const { session, hud, slots } = game;
+  const { session, hud, units } = game;
 
   for (const player of [1, 2]) {
     session.activePlayerOrdinal = player;
@@ -69,23 +70,19 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
   hud.showLives(session.turn, session.active.lives);
   await sample('hidden score and lives');
 
-  const player = slots.player;
-  const opponentSlot = slots.items.findIndex(
-    (actor) => actor.role !== undefined && actor !== player,
-  );
+  const player = units.player;
+  const [opponent] = othersOf(game);
 
-  assert.ok(opponentSlot >= 0);
-  const opponent = slots.items[opponentSlot];
-
-  slots.opponent = undefined;
+  assert.ok(opponent, 'an enemy is in the street');
+  units.opponent = undefined;
   hud.updateStamina(player.health);
   await sample('empty opponent panel');
-  slots.opponent = opponent;
+  units.opponent = opponent;
 
   for (const health of [10, 4, 0]) {
     player.health = health;
     opponent.health = 10 - health;
-    hud.updateStamina(player.health, slots.updateOpponent()?.health);
+    hud.updateStamina(player.health, units.updateOpponent()?.health);
     await sample(`stamina ${health} and ${opponent.health}`);
   }
 

@@ -5,6 +5,7 @@ import { colourOf, SCREEN_COLOURS } from '../dist/rendering/colour.js';
 import { compositor } from '../dist/rendering/compositor.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
+import { bringIn } from './adapters/street-units.mjs';
 
 // A few colours by a digit, so that a picture reads as rows of digits; 0 is a hole, . the black it starts as.
 const RGB = { 1: 0xaa0000, 2: 0x00aa00, 3: 0x0000aa, 7: 0xffff55 };
@@ -135,7 +136,7 @@ test('the game is the same picture at twice the pixels: nothing that is drawn kn
   game.camera.worldColumn = 52;
   game.camera.shaken = true;
   game.screenText.show([{ x: 50, top: 40, text: 'STAGE 1', align: 'centre' }]);
-  Object.assign(game.slots.player, { x: 100, y: 180, role: 'player' });
+  bringIn(game, 'player', { at: 100 });
 
   const { picture: small, layers } = game.screen;
 

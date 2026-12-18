@@ -16,6 +16,7 @@ import { Street } from '../dist/streets/street.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
+import { statesOf } from './adapters/street-units.mjs';
 
 // The authoring trial: a family and a street written from docs/authoring-enemies.md and
 // docs/authoring-streets.md, registered through the game's options only and played by the game.
@@ -99,20 +100,18 @@ test('the full game plays the charger street with the charger family', async () 
 
   await runSession(
     (name, game) => {
-      const { slots } = game;
-
       enterAuthoredStreet(name, game);
 
       if (name === 'stage.frame.after') {
-        const present = slots.items.some((entity) => entity.role === CHARGER_KIND);
+        const present = statesOf(game).some((entity) => entity.role === CHARGER_KIND);
 
         if (present && entered < 0) {
           entered = frames;
         }
 
-        startHealth ??= slots.items[0].health;
+        startHealth ??= game.units.player.health;
 
-        if (slots.items[0].health < startHealth && struck < 0) {
+        if (game.units.player.health < startHealth && struck < 0) {
           struck = frames;
         }
 
@@ -146,7 +145,7 @@ test('the charger street spawns a charger that runs at the player, strikes and t
 
 test('a charger is hit like any combatant, and a timeout sends it off the way a mafioso goes', () => {
   const stage = startCast({ families, cast: [{ preset: CHARGER_PRESET, x: 300 }] });
-  const [, charger] = stage.slots;
+  const charger = stage.first(CHARGER_KIND);
   const healths = new Set();
 
   stage.blow(CHARGER_KIND, Impact.Low);

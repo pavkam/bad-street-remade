@@ -18,7 +18,7 @@ async function loseALifeInTheClearDelay(street, checkpoint, wonAtFrame) {
   let frames = 0;
 
   await runSession((name, game) => {
-    const { session, slots, stage, scenery } = game;
+    const { session, units, stage, scenery } = game;
 
     if (name === 'stage.setup') {
       setups++;
@@ -43,15 +43,15 @@ async function loseALifeInTheClearDelay(street, checkpoint, wonAtFrame) {
       frames++;
 
       if (frames >= DOWNED_AT_FRAME) {
-        slots.player.health = 0;
+        units.player.health = 0;
       }
 
       if (frames >= wonAtFrame) {
         stage.encounter.finished = true;
         setScrollGate(stage.encounter, 'background-held');
 
-        for (const enemy of [...slots.enemies()]) {
-          enemy.role = undefined;
+        for (const { state } of [...units.enemies()]) {
+          units.leave(state);
         }
       }
 
@@ -90,7 +90,8 @@ async function playerOneLosesALife(completion) {
     player.lives = 3;
   });
   Object.assign(session.active, completion);
-  game.slots.player.role = undefined;
+  // He has fallen: the player is not in the street.
+  game.units.leave(game.units.player);
   const lose = () =>
     stageOutcomeOf(game, {
       pollKey: () => undefined,

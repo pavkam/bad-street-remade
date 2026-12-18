@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { setScrollGate } from './adapters/engine-views.mjs';
-import { UnitKind } from '../dist/units/kinds.js';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
+import { bringIn, statesOf } from './adapters/street-units.mjs';
 import { replay } from './replays/controller.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
 
@@ -47,9 +47,7 @@ function cameraSample(game) {
     camera.follow,
     game.stage.encounter.scrollGate,
     game.session.active.checkpoint,
-    game.slots.items.map((actor) =>
-      actor.role === undefined ? null : [actor.role, actor.x, actor.blow.strikerAnchorX],
-    ),
+    statesOf(game).map(({ role, x, blow }) => [role, x, blow.strikerAnchorX]),
   ];
 }
 
@@ -136,7 +134,7 @@ for (const level of [1, 6]) {
 
 test('camera speed requests retain both hysteresis bands and apply whole-column pulses', () => {
   const game = createGame();
-  const player = game.slots.player;
+  const player = game.units.player;
   const observed = [];
 
   for (const x of [187, 188, 189, 190, 190, 204, 205, 205, 203, 202, 188, 187, 255, 256, 0, 0]) {
@@ -172,17 +170,24 @@ test('partial camera steps preserve columns and actor positions through a pause 
   game.camera.phaseUnits = 7;
   game.response.clear();
 
-  for (const [slot, x, anchor] of [
-    [0, 0, 0],
-    [1, 256, 1],
-    [2, 511, 255],
-    [3, 17, 19],
-  ]) {
-    Object.assign(game.slots.items[slot], {
-      role: slot === 3 ? undefined : UnitKind.Player,
-      x,
-      blow: { ...game.slots.items[slot].blow, strikerAnchorX: anchor },
-    });
+  // Three in the street and one that has left it: the camera carries only those who are there.
+  const gone = bringIn(game, 'bomb').state;
+
+  game.units.leave(gone);
+  const states = [
+    bringIn(game, 'player').state,
+    bringIn(game, 'mafioso-from-right').state,
+    bringIn(game, 'mafioso-from-left').state,
+    gone,
+  ];
+
+  for (const [at, [x, anchor]] of [
+    [0, 0],
+    [256, 1],
+    [511, 255],
+    [17, 19],
+  ].entries()) {
+    Object.assign(states[at], { x, blow: { ...states[at].blow, strikerAnchorX: anchor } });
   }
 
   const events = [];
@@ -212,7 +217,7 @@ test('partial camera steps preserve columns and actor positions through a pause 
     events.push([
       game.camera.worldColumn,
       game.camera.phaseUnits,
-      game.slots.items.slice(0, 4).map((actor) => [actor.x, actor.blow.strikerAnchorX]),
+      states.map((state) => [state.x, state.blow.strikerAnchorX]),
     ]);
   }
 
