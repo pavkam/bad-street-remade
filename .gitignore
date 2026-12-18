@@ -4,3 +4,4 @@ test-results/
 .analysis/
 .DS_Store
 /.worktrees/
+/.tasks/

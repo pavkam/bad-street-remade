@@ -8,13 +8,11 @@ import test from 'node:test';
 // is a stale doc, so this fails with the doc, the line and the missing path.
 const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
 // Every tracked Markdown file: the docs, the README and AGENTS.md, and the READMEs beside the tools,
-// the tests and the assets. The task tracker's own notes (.tasks/) are not documentation.
+// the tests and the assets.
 // The log of removed routines names files that no longer exist, by
 // design, so it is the one document that is not held to this check.
 const HISTORICAL_LOG = 'docs/evidence/removed-actor-routines.md';
-const docs = tracked.filter(
-  (file) => file.endsWith('.md') && !file.startsWith('.tasks/') && file !== HISTORICAL_LOG,
-);
+const docs = tracked.filter((file) => file.endsWith('.md') && file !== HISTORICAL_LOG);
 const TOP_LEVEL_DIRECTORIES = /^(?:src|tests|docs|assets|tools)\//;
 const FILE_EXTENSION = /\.(?:ts|mjs|js|json|md|html|bmp|png|patches|css)$/;
 
