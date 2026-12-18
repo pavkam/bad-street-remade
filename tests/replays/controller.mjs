@@ -2,7 +2,7 @@ import { withRecordedSound } from '../adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
-import { BUNDLED_ARTWORK } from '../../dist/artwork/bundled-artwork.js';
+import { BUNDLED_ARTWORK } from '../../dist/artwork/index.js';
 import { Game } from '../../dist/game/game.js';
 import { BrowserKeyboard } from '../../dist/keyboard/browser-keyboard.js';
 

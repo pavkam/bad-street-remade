@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
-import { BUNDLED_ARTWORK } from '../dist/artwork/bundled-artwork.js';
+import { BUNDLED_ARTWORK } from '../dist/artwork/index.js';
 import { hudPictureNames } from '../dist/hud/pictures.js';
 import { fileBitmap } from './adapters/artwork.mjs';
 
