@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { hud } from '../../dist/hud/index.js';
 import { drawnBy } from './recording-surface.mjs';
-import { colourOf, SCREEN_COLOURS } from '../../dist/rendering/colour.js';
+import { colorOf, SCREEN_COLORS } from '../../dist/rendering/color.js';
 import artwork from '../../dist/page/compiled-artwork.js';
 import { decodeIndexedPng } from '../../tools/build/indexed-png.mjs';
 
@@ -31,18 +31,23 @@ export function fileBitmap(path) {
     width,
     height,
     pixels: Uint32Array.from(pixels, (index) =>
-      index === transparent ? SCREEN_COLOURS.Transparent : colourOf(palette[index]),
+      index === transparent ? SCREEN_COLORS.Transparent : colorOf(palette[index]),
     ),
   };
 }
 
 /** One life and a partly depleted bar exercise every picture the HUD imports. */
 export function hudPictures() {
-  const panel = hud({ font: () => {} });
+  const panel = hud({
+    font: {
+      print() {
+        throw new Error('HUD picture discovery should not print text');
+      },
+    },
+  });
 
-  panel.showLives('first', 1);
-  panel.startStamina();
-  panel.updateStamina(5);
+  panel.showPlayer('first', { lives: 1 });
+  panel.showStamina(5);
 
   return new Map(
     drawnBy(panel)

@@ -1,3 +1,4 @@
+import { validateFont } from '../rendering/index.js';
 import type { GameEnvironment, GameOptions } from './index.js';
 import type { Session } from '../session/index.js';
 import {
@@ -21,7 +22,7 @@ function validateOptions(options: GameOptions): void {
   const { streets, families, randomInteger, artwork, font } = options;
 
   if (streets !== undefined) {
-    validateArray(streets, 'Streets');
+    validateArray(streets, 'streets');
 
     if (streets.length === 0) {
       throw new RangeError('A game needs at least one street');
@@ -30,8 +31,8 @@ function validateOptions(options: GameOptions): void {
     const ids = new Set<number>();
 
     for (const street of streets) {
-      validateObject(street, 'Street');
-      validateInteger(street.id, 'Street id', 1);
+      validateObject(street, 'street');
+      validateInteger(street.id, 'street.id', 1);
 
       if (ids.has(street.id)) {
         throw new RangeError(`Duplicate street id ${String(street.id)}`);
@@ -42,12 +43,12 @@ function validateOptions(options: GameOptions): void {
   }
 
   if (families !== undefined) {
-    validateArray(families, 'Unit families');
+    validateArray(families, 'families');
 
     for (const family of families) {
-      validateObject(family, 'Unit family');
-      validateObject(family.kinds, 'Family kinds');
-      validateObject(family.spawns, 'Family spawns');
+      validateObject(family, 'family');
+      validateObject(family.kinds, 'family.kinds');
+      validateObject(family.spawns, 'family.spawns');
     }
   }
 
@@ -55,54 +56,55 @@ function validateOptions(options: GameOptions): void {
     throw new TypeError('Random integer source must be a function');
   }
 
-  if (font !== undefined && typeof font !== 'function') {
-    throw new TypeError('Font must be a function');
+  if (font !== undefined) {
+    validateFont(font);
   }
 
   if (artwork !== undefined) {
-    validateObject(artwork, 'Artwork');
-    validateObject(artwork.sprites, 'Sprite pictures');
-    validateMethods(artwork.sprites, 'Sprite picture lookup', 'get');
+    validateObject(artwork, 'artwork');
+    validateObject(artwork.sprites, 'artwork.sprites');
+    validateMethods(artwork.sprites, 'artwork.sprites', 'get');
 
     if (artwork.hud !== undefined) {
-      validateObject(artwork.hud, 'HUD pictures');
-      validateMethods(artwork.hud, 'HUD picture lookup', 'get');
+      validateObject(artwork.hud, 'artwork.hud');
+      validateMethods(artwork.hud, 'artwork.hud', 'get');
     }
 
     if (artwork.panoramas !== undefined) {
-      validateObject(artwork.panoramas, 'Panoramas');
-      validateMethods(artwork.panoramas, 'Panorama lookup', 'get');
+      validateObject(artwork.panoramas, 'artwork.panoramas');
+      validateMethods(artwork.panoramas, 'artwork.panoramas', 'get');
     }
   }
 }
 
 /** A host is optional for isolated components. A supplied host must be able to run the loop. */
 export function validateGame(options: GameOptions, host?: GameEnvironment): void {
-  validateObject(options, 'Game options');
+  validateObject(options, 'options');
   validateOptions(options);
 
   if (host === undefined) {
     return;
   }
 
-  validateObject(host, 'Game host');
+  validateObject(host, 'host');
   validateOptions(host);
-  validateObject(host.speaker, 'Game speaker');
-  validateObject(host.clock, 'Game clock');
-  validateMethods(host.clock, 'Clock', 'readTick', 'waitForNextTick');
-  validateMethods(host, 'Host', 'present', 'waitMilliseconds', 'yieldInput');
+  validateObject(host.speaker, 'host.speaker');
+  validateObject(host.clock, 'host.clock');
+  validateMethods(host.clock, 'host.clock', 'readTick', 'waitForNextTick');
+  validateMethods(host, 'host', 'render', 'waitMilliseconds', 'yieldInput');
 
   if (host.onBoundary !== undefined) {
-    validateMethods(host, 'Host', 'onBoundary');
+    validateMethods(host, 'host', 'onBoundary');
   }
 }
 
 /** Reject an invalid handoff before replacing the current session or resetting the HUD. */
 export function validateSession(session: Session): void {
-  validateObject(session, 'Session');
+  validateObject(session, 'session');
+
   const players: readonly unknown[] = session.players;
 
-  validateArray(players, 'Session players');
+  validateArray(players, 'players');
 
   if (
     players.length !== 2 ||
@@ -113,15 +115,16 @@ export function validateSession(session: Session): void {
     throw new TypeError('Session needs two distinct player records');
   }
 
-  validateObject(session.active, 'Active player');
-  validateObject(session.alternate, 'Alternate player');
-  validateMethods(session, 'Session', 'readButtons', 'passClockFrame', 'award', 'passTurn');
+  validateObject(session.active, 'session.active');
+  validateObject(session.alternate, 'session.alternate');
+  validateMethods(session, 'session', 'readButtons', 'passClockFrame', 'award', 'passTurn');
 }
 
 /** Check an injected draw at the point of use so validation never consumes an extra draw. */
 export function checkedRandom(source: RandomInteger): RandomInteger {
   return (limit) => {
-    validateInteger(limit, 'Random bound', 1);
+    validateInteger(limit, 'limit', 1);
+
     const value = source(limit);
 
     ok(Number.isSafeInteger(value) && value >= 0 && value < limit, 'Random draw outside its bound');

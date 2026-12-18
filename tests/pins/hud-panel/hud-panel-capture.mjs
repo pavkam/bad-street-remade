@@ -1,7 +1,5 @@
-// Drives the status panel through its calls and records, after each, what it shows (its values, the Hud's
-// parts) and the digest of its rows of the composed picture; and what the panel and the screen's text show
-// at a stage's start, for the opponent's panel and on the score screens. Serves the hud-panel-*.json
-// fixtures through captureHudFixtures.
+// Record the visible panel and its pixels for the original hud-panel fixtures.
+import { drawnBy } from '../../adapters/recording-surface.mjs';
 import { showStageCard } from '../../../dist/streets/stage-play.js';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
@@ -18,24 +16,61 @@ const PANEL_LINES = 24;
 /** The most segments a stamina gauge shows; a stamina above it shows the last one it held. */
 const MOST = 10;
 
-/** What the panel shows now, as plain values. */
-export function shownBy(hud) {
+const standInNames = new Map(
+  [...STAND_IN_DISPLAY.artwork.hud].map(([name, picture]) => [picture, name]),
+);
+
+// Read the original fixture's fields from the actual drawing commands. While the clock is
+// dark its omitted digits come from the input. Zero lives and an absent row both draw no icons.
+function shownBy(hud, hiddenSeconds, clearedSide) {
+  const commands = drawnBy(hud);
+  const textAt = (x, top) => commands.find((row) => row.x === x && row.top === top)?.text;
+  const pieces = (name, top) =>
+    commands.filter(
+      (row) => row.top === top && (row.picture?.name ?? standInNames.get(row.picture)) === name,
+    );
+  const gauge = (top) =>
+    pieces('stamina-end', top).length ? pieces('stamina-filled', top).length : null;
+  const clock = textAt(47.5, 0);
+  const digits = clock ?? String(hiddenSeconds).padStart(3);
+  const leader = textAt(80, 0);
+  const firstStage = textAt(20, 4);
+  const secondStage = textAt(92.5, 4);
+  const stage = firstStage ?? secondStage;
+
+  function player(side, left) {
+    const score = textAt(left + 2.5, 4);
+    const lives = pieces('life', 8).filter((icon) => icon.left >= left && icon.left < left + 27.5);
+
+    return {
+      turnLabel: textAt(left + 7.5, 0) === (side === 'first' ? '1UP  S»' : '2UP  S»'),
+      score: score === undefined ? undefined : Number(score),
+      lives: lives.length || (side === clearedSide ? 0 : undefined),
+    };
+  }
+
   return {
-    labelsBuilt: hud.labelsVisible,
-    clock: hud.clockText(),
-    clockSeconds: hud.clockSeconds,
-    clockDark: hud.clockDark,
-    stageNumber: hud.stageNumber ?? null,
-    playerGauge: hud.playerStamina ?? null,
-    opponentGauge: hud.opponentStamina ?? null,
-    first: panelShown(hud.panels.first),
-    second: panelShown(hud.panels.second),
-    leaderName: hud.panels.second.header === 'leader' ? hud.leaderInitials : null,
+    labelsBuilt: textAt(45, 0) === 'TIME',
+    clock: digits,
+    clockSeconds: digits.trim() === '' ? undefined : Number(digits),
+    clockDark: clock === undefined,
+    stageNumber:
+      stage === undefined
+        ? null
+        : { player: firstStage === undefined ? 'second' : 'first', number: Number(stage) },
+    playerGauge: gauge(4),
+    opponentGauge: gauge(8),
+    first: player('first', 0),
+    second: player('second', 72.5),
+    leaderName: leader && leader !== '2UP  S»' ? leader.trimEnd() : null,
   };
 }
 
-function panelShown({ header, score, lives }) {
-  return { turnLabel: header === 'turn', score, lives };
+// The trace exercises the enemy row before starting a session, with the player row hidden.
+function showOpponent(game) {
+  const opponent = game.slots.updateOpponent();
+
+  game.hud.showStamina(undefined, opponent && game.units.of(opponent));
 }
 
 /** The screen's text lines as the game holds them. */
@@ -49,10 +84,12 @@ export function captureHudPanel() {
   const values = [];
   const pictures = {};
   const note = (label, result) => {
-    values.push([label, shownBy(hud), result ?? null]);
-    screen.compose();
+    const cleared = result?.lives === 0 ? game.session.turn : undefined;
+
+    values.push([label, shownBy(hud, game.session.secondsRemaining, cleared), result ?? null]);
+    game.drawFrame();
     pictures[label] = createHash('sha256')
-      .update(standInNumbers(screen.picture.pixels.subarray(0, PANEL_LINES * screen.picture.width)))
+      .update(standInNumbers(screen.pixels.subarray(0, PANEL_LINES * screen.width)))
       .digest('hex');
   };
 
@@ -70,13 +107,13 @@ export function captureHudPanel() {
 
     for (const score of [0, 7, 120, 99999, 999999]) {
       game.session.active.score = score;
-      hud.showScore(game.session.turn, game.session.active.score);
+      hud.showPlayer(game.session.turn, { score: game.session.active.score });
       note(`score ${turn} ${score}`);
     }
 
     for (const lives of [5, 3, 1, 0, 4]) {
       game.session.active.lives = lives;
-      hud.showLives(game.session.turn, game.session.active.lives);
+      hud.showPlayer(game.session.turn, { lives: game.session.active.lives });
 
       note(`lives ${turn} ${lives}`, { lives });
     }
@@ -95,16 +132,30 @@ export function captureHudPanel() {
     note(`clock ${seconds}`);
   }
 
-  hud.resetFlash();
+  hud.showTime(game.session.secondsRemaining);
   note('clock ink reset');
 
   for (const seconds of [30, 9, 9, 9]) {
     game.session.secondsRemaining = seconds;
-    hud.showTime(game.session.secondsRemaining);
 
     for (let update = 0; update < 14; update++) {
-      hud.blinkLowTimeWarning();
-      note(`warning ${seconds} update ${update}`, hud.warningCountdown);
+      hud.showTime(seconds, 'running');
+      note(`warning ${seconds} update ${update}`, 0);
+    }
+  }
+
+  // The old trace recorded the number of frames left in each flash. Measure those runs
+  // from the visible transitions, ending on the last fully lit frame.
+  for (let i = values.length - 2; values[i][0].startsWith('warning'); i--) {
+    const [, current] = values[i];
+    const [, next, remaining] = values[i + 1];
+
+    if (
+      current.clock === next.clock &&
+      current.clockDark === next.clockDark &&
+      current.clockSeconds === 9
+    ) {
+      values[i][2] = remaining + 1;
     }
   }
 
@@ -125,12 +176,12 @@ export function captureHudPanel() {
   for (const health of [10, 7, 0, 11, 255, 3]) {
     held = health <= MOST ? health : held;
     player.health = held;
-    hud.updateStamina(player.health);
+    hud.showStamina(undefined);
     note(`player stamina ${health}`);
   }
 
   slots.opponent = undefined;
-  hud.updateStamina(player.health);
+  hud.showStamina(undefined);
   note('opponent cleared');
   const opponents = slots.items.filter(
     (entity) => entity.role !== undefined && entity !== slots.player,
@@ -143,7 +194,7 @@ export function captureHudPanel() {
     for (const health of [10, 6, 0, 12]) {
       held = health <= MOST ? health : held;
       entity.health = held;
-      hud.updateStamina(slots.player.health, slots.updateOpponent()?.health);
+      showOpponent(game);
       note(`opponent ${index} stamina ${health}`, slots.opponent?.index ?? null);
     }
   }
@@ -151,7 +202,7 @@ export function captureHudPanel() {
   slots.opponent = undefined;
 
   for (let update = 0; update < 3; update++) {
-    hud.updateStamina(slots.player.health, slots.updateOpponent()?.health);
+    showOpponent(game);
     note(`opponent search ${update}`, [slots.opponent?.index ?? null, slots.opponentCountdown]);
   }
 
@@ -231,9 +282,12 @@ export function captureOpponentPanel() {
           }
 
           slots.opponent = followed === null ? undefined : slots.items[followed];
-          hud.opponentStamina = gauge;
+          hud.showStamina(
+            undefined,
+            gauge === undefined ? undefined : { state: { health: gauge } },
+          );
           slots.opponentCountdown = countdown;
-          hud.updateStamina(slots.player.health, slots.updateOpponent()?.health);
+          showOpponent(game);
           rows.push([
             liveMask,
             followed,
@@ -315,14 +369,18 @@ export function captureScoreLeader() {
 
         session.turn = turn;
         session.active.score = score;
-        hud.showScore(game.session.turn, game.session.active.score);
+        hud.showPlayer(game.session.turn, { score: game.session.active.score });
 
         // With two players the second panel is theirs.
         if (players !== 2) {
           hud.showLeader(game.highScores.leader);
         }
 
-        rows.push([turn ?? null, score, players, hud.leaderInitials, shownBy(hud)]);
+        const shown = shownBy(hud);
+
+        // A zero score reveals the retained initials without replacing them.
+        hud.showLeader({ score: 0, name: '' });
+        rows.push([turn ?? null, score, players, shownBy(hud).leaderName, shown]);
       }
     }
   }

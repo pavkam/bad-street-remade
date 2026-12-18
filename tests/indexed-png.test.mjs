@@ -34,6 +34,6 @@ test('a file that is not an indexed PNG stops with its name', () => {
         ),
         'big.png',
       ),
-    /big\.png: A pixel is index 9, the palette has 2 colours/,
+    /big\.png: A pixel is index 9, the palette has 2 colors/,
   );
 });

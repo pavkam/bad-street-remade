@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hud as panel, stageText } from '../dist/hud/index.js';
+import { hud as panel } from '../dist/hud/index.js';
+import { stageStart } from '../dist/streets/stage-play.js';
 import { drawnBy } from './adapters/recording-surface.mjs';
+
+const font = { print: () => assert.fail('Unexpected rasterization') };
 
 // Every place of the status panel, in percents of the screen: where each word, figure and bar is drawn.
 const PLACES = {
@@ -31,18 +34,15 @@ const PLACES = {
 };
 
 test('the panel draws its words, figures and bars at their places', () => {
-  const hud = panel({ font: () => assert.fail('Unexpected rasterization') });
+  const hud = panel({ font });
   const places = {};
 
   for (const name of ['first', 'second']) {
     hud.reset();
     hud.showTime(45);
-    hud.startStamina();
-    hud.updateStamina(10, 10);
+    hud.showStamina(10, { state: { health: 10 } });
     hud.showTurn(name, true);
-    hud.showScore(name, 123456);
-    hud.showLives(name, 1);
-    hud.showStage(name, 42);
+    hud.showPlayer(name, { score: 123456, lives: 1, stage: 42 });
 
     const drawn = drawnBy(hud);
     const texts = drawn.filter(({ kind }) => kind === 'text');
@@ -89,45 +89,65 @@ test('the panel draws its words, figures and bars at their places', () => {
 
 test('the HUD validates inputs before changing a readout', () => {
   assert.throws(() => panel({}), TypeError);
+  assert.throws(() => panel({ font: () => {} }), /print/);
   assert.throws(() => panel(null), TypeError);
-  const hud = panel({ font: () => {}, pictures: new Map() });
+  const hud = panel({ font, pictures: new Map() });
 
-  assert.throws(() => hud.showScore('first', '12'), TypeError);
+  assert.throws(() => hud.showPlayer('first', { score: '12' }), TypeError);
   assert.throws(() => hud.showTime(null), TypeError);
-  assert.throws(() => hud.updateStamina('10'), TypeError);
-  hud.showLives('first', 3);
+  assert.throws(() => hud.showStamina('10'), {
+    name: 'TypeError',
+    message: 'health must be a number',
+  });
+  hud.showPlayer('first', { lives: 3 });
 
   for (const invalid of [-1, 0.5, Infinity, NaN]) {
-    assert.throws(() => hud.showScore('first', invalid), RangeError);
-    assert.throws(() => hud.showStage('first', invalid), RangeError);
-    assert.throws(() => hud.showLives('first', invalid), RangeError);
+    assert.throws(() => hud.showPlayer('first', { score: invalid }), RangeError);
+    assert.throws(() => hud.showPlayer('first', { stage: invalid }), RangeError);
+    assert.throws(() => hud.showPlayer('first', { lives: invalid }), RangeError);
     assert.throws(() => hud.showTime(invalid), RangeError);
-    assert.throws(() => stageText(invalid), RangeError);
+    assert.throws(() => stageStart(invalid), RangeError);
   }
 
-  assert.equal(hud.panels.first.lives, 3);
-  assert.throws(() => hud.showLives('first', 100), RangeError);
+  assert.throws(() => hud.showPlayer('first', { lives: 4, stage: -1 }), RangeError);
+  assert.equal(drawnBy(hud).filter(({ picture }) => picture?.name === 'life').length, 3);
+  assert.throws(() => hud.showPlayer('first', null), TypeError);
+  assert.throws(() => hud.showTime(9, 'fast'), RangeError);
+  assert.throws(() => hud.showPlayer('first', { lives: 100 }), RangeError);
   assert.throws(() => hud.showTurn('third', true), RangeError);
-  assert.throws(() => hud.showTurn('first', 2), TypeError);
+  assert.throws(() => hud.showTurn('first', 2), {
+    name: 'TypeError',
+    message: 'twoPlayers must be a boolean',
+  });
   assert.throws(() => hud.showLeader({ name: null, score: 100 }), TypeError);
-  assert.throws(() => hud.updateStamina(1.5), RangeError);
-  assert.throws(() => hud.updateStamina(3, Infinity), RangeError);
-  assert.throws(() => panel({ font: () => {}, pictures: {} }), TypeError);
+  assert.throws(() => hud.showStamina(1.5), RangeError);
+  assert.throws(() => hud.showStamina(3, 5), TypeError);
+  assert.throws(() => hud.showStamina(3, {}), TypeError);
+  assert.throws(() => hud.showStamina(3, { state: { health: Infinity } }), RangeError);
+  assert.throws(() => panel({ font, pictures: {} }), TypeError);
 });
 
 test('the stage counter wraps at 100 and keeps leading places blank', () => {
-  assert.equal(stageText(99), '99');
-  assert.equal(stageText(100), ' 0');
-  assert.equal(stageText(101), ' 1');
+  const hud = panel({ font });
+
+  for (const [stage, digits] of [
+    [99, '99'],
+    [100, ' 0'],
+    [101, ' 1'],
+  ]) {
+    hud.showPlayer('first', { stage });
+    assert.equal(drawnBy(hud).find((row) => row.x === 20 && row.top === 4).text, digits);
+    assert.equal(stageStart(stage)[0].text, `STAGE ${digits}`);
+  }
 });
 
 test('both stamina bars clamp health and distinguish an empty bar from a hidden one', () => {
-  const hud = panel({ font: () => {} });
+  const hud = panel({ font });
   const bars = () => drawnBy(hud).filter(({ picture }) => picture?.name.startsWith('stamina-'));
 
   hud.reset();
   assert.equal(bars().length, 0);
-  hud.startStamina();
+  hud.showStamina(10);
   assert.equal(bars().length, 11);
 
   for (const [player, opponent] of [
@@ -136,32 +156,29 @@ test('both stamina bars clamp health and distinguish an empty bar from a hidden 
     [10, 0],
     [0, 10],
   ]) {
-    hud.updateStamina(player, opponent);
+    const unit = { state: { health: opponent } };
+
+    hud.showStamina(player, unit);
+    unit.state.health = 5;
     const pieces = bars();
 
     assert.equal(pieces.length, 22);
     assert.equal(pieces[0].picture.name, player > 0 ? 'stamina-filled' : 'stamina-depleted');
     assert.equal(pieces[11].picture.name, opponent > 0 ? 'stamina-filled' : 'stamina-depleted');
     assert.equal(pieces.filter(({ picture }) => picture.name === 'stamina-filled').length, 10);
-    assert.equal(hud.playerStamina, player > 0 ? 10 : 0);
-    assert.equal(hud.opponentStamina, opponent > 0 ? 10 : 0);
   }
 
-  hud.updateStamina(0);
+  hud.showStamina(0);
   assert.equal(bars().length, 11);
   assert.ok(!drawnBy(hud).some(({ text }) => text === 'ENEMY'));
 });
 
-test('a held clock keeps its flash state and digits until the street is ready', () => {
-  const hud = panel({ font: () => {} });
+test('drawing never advances the warning or exposes mutable panel data', () => {
+  const hud = panel({ font });
 
   hud.reset();
-  hud.showTime(9);
-  hud.blinkLowTimeWarning();
-  hud.holdClock();
-  hud.resetFlash();
-  hud.showTime(100);
-
+  assert.ok(Object.values(hud).every((value) => typeof value === 'function'));
+  hud.showTime(9, 'running');
   const frame = drawnBy(hud);
 
   assert.deepEqual(drawnBy(hud), frame);
@@ -181,7 +198,6 @@ test('a held clock keeps its flash state and digits until the street is ready', 
     frame.filter(({ kind }) => kind === 'text').map(({ text }) => text),
     ['TIME', 'PLAYER'],
   );
-  assert.equal(hud.clockText(), '  9');
-  hud.releaseClock();
+  hud.showTime(100);
   assert.ok(drawnBy(hud).some(({ text }) => text === '100'));
 });

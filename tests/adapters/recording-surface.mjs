@@ -1,25 +1,25 @@
-/** A surface that keeps what a layer draws on it, in order. */
+/** A surface that keeps what a component draws on it, in order. */
 export class RecordingSurface {
   drawn = [];
 
-  fill(colour, area) {
-    this.drawn.push({ kind: 'fill', colour, ...area });
+  fill(color, area) {
+    this.drawn.push({ kind: 'fill', color, ...area });
   }
 
-  picture(picture, place) {
+  image(picture, place) {
     this.drawn.push({ kind: 'picture', picture, ...place });
   }
 
-  text(text, style) {
-    this.drawn.push({ kind: 'text', text, ...style });
+  text(text, font, style) {
+    this.drawn.push({ kind: 'text', text, font, ...style });
   }
 }
 
-/** What `layer` draws. */
-export function drawnBy(layer) {
+/** What `component` draws. */
+export function drawnBy(component) {
   const surface = new RecordingSurface();
 
-  layer.draw(surface);
+  component.draw(surface);
 
   return surface.drawn;
 }

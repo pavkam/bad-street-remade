@@ -1,22 +1,28 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hud } from '../dist/hud/index.js';
-import { colourOf, SCREEN_COLOURS } from '../dist/rendering/colour.js';
-import { compositor } from '../dist/rendering/compositor.js';
-import { PICTURE_SIZE } from '../dist/rendering/index.js';
+import { colorOf, SCREEN_COLORS } from '../dist/rendering/color.js';
+import { surface } from '../dist/rendering/surface.js';
+import { GameResolution } from '../dist/geometry.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
 const { font, artwork } = STAND_IN_DISPLAY;
-const ground = colourOf(SCREEN_COLOURS.ground);
+const ground = colorOf(SCREEN_COLORS.ground);
 
 // Keep drawing into the same picture so an uncleared label or bar survives into the next assertion.
 function display() {
   const panel = hud({ font, pictures: artwork.hud });
-  const screen = compositor(PICTURE_SIZE, [panel]);
+  const screen = surface(GameResolution);
 
   panel.reset();
 
   return { panel, screen };
+}
+
+function draw(panel, screen) {
+  panel.draw(screen);
+
+  return screen;
 }
 
 // Read the actual pixels independently of the percentage layout in src/hud.
@@ -32,15 +38,15 @@ function strip({ width, pixels }, x, y, length) {
   return result;
 }
 
-test('the clock disappears for three frames, stays held during entry and leaves the rest of the picture alone', () => {
+test('the clock flashes every three play frames and stays still between updates', () => {
   const { panel, screen } = display();
 
   panel.showTime(9);
-  const lit = screen.compose().pixels.slice();
+  const lit = draw(panel, screen).pixels.slice();
   const dark = lit.slice();
 
   for (let y = 0; y < 8; y++) {
-    const start = y * PICTURE_SIZE.width + 152;
+    const start = y * GameResolution.width + 152;
 
     dark.fill(ground, start, start + 24);
   }
@@ -51,23 +57,22 @@ test('the clock disappears for three frames, stays held during entry and leaves 
   );
 
   for (let frame = 0; frame < 7; frame++) {
-    panel.blinkLowTimeWarning();
+    panel.showTime(9, 'running');
     const expected = frame >= 3 && frame < 6 ? lit : dark;
 
-    assert.deepEqual(screen.compose().pixels, expected, `warning frame ${frame}`);
+    assert.deepEqual(draw(panel, screen).pixels, expected, `warning frame ${frame}`);
   }
 
-  panel.holdClock();
-  panel.resetFlash();
+  assert.deepEqual(draw(panel, screen).pixels, dark);
+  panel.showTime(9);
+  assert.deepEqual(draw(panel, screen).pixels, lit);
   panel.showTime(120);
-  assert.deepEqual(screen.compose().pixels, dark);
-  panel.releaseClock();
-  const digits = strip(screen.compose(), 152, 0, 24);
+  const digits = strip(draw(panel, screen), 152, 0, 24);
 
   assert.deepEqual(
     digits,
-    Uint32Array.from(font('120').pixels, (pixel) =>
-      pixel ? colourOf(SCREEN_COLOURS.highlight) : ground,
+    Uint32Array.from(font.print('120').pixels, (pixel) =>
+      pixel ? colorOf(SCREEN_COLORS.highlight) : ground,
     ),
   );
 });
@@ -75,11 +80,9 @@ test('the clock disappears for three frames, stays held during entry and leaves 
 test('both stamina bars show each segment in order and clear the whole enemy line on departure', () => {
   const { panel, screen } = display();
 
-  panel.startStamina();
-
   for (let health = 0; health <= 10; health++) {
-    panel.updateStamina(health, 10 - health);
-    const picture = screen.compose();
+    panel.showStamina(health, { state: { health: 10 - health } });
+    const picture = draw(panel, screen);
 
     for (const [row, filled] of [
       [8, health],
@@ -97,14 +100,14 @@ test('both stamina bars show each segment in order and clear the whole enemy lin
     }
   }
 
-  const before = screen.picture.pixels.slice();
+  const before = screen.pixels.slice();
 
   assert.ok(
-    strip(screen.picture, 96, 16, 48).some((pixel) => pixel !== ground),
+    strip(screen, 96, 16, 48).some((pixel) => pixel !== ground),
     'ENEMY is visible',
   );
-  panel.updateStamina(10);
-  const after = screen.compose();
+  panel.showStamina(10);
+  const after = draw(panel, screen);
 
   assert.deepEqual(strip(after, 96, 16, 144), new Uint32Array(144 * 8).fill(ground));
   assert.deepEqual(
@@ -115,20 +118,19 @@ test('both stamina bars show each segment in order and clear the whole enemy lin
 
 test('reset erases both player panels, including the spacer above the street, without touching the street', () => {
   const { panel, screen } = display();
-  const { width } = screen.picture;
+  const { width } = screen;
   const edge = width * 32;
-  const blank = screen.compose().pixels.slice(0, edge);
+  const blank = draw(panel, screen).pixels.slice(0, edge);
 
   panel.showTurn('second', true);
-  panel.showStage('second', 42);
-  panel.showScore('first', 123456);
-  panel.showLives('second', 5);
-  panel.startStamina();
-  panel.updateStamina(3, 5);
-  screen.compose();
-  screen.picture.pixels.fill(0, width * 24);
+  panel.showPlayer('second', { stage: 42 });
+  panel.showPlayer('first', { score: 123456 });
+  panel.showPlayer('second', { lives: 5 });
+  panel.showStamina(3, { state: { health: 5 } });
+  draw(panel, screen);
+  screen.pixels.fill(0, width * 24);
   panel.reset();
-  const { pixels } = screen.compose();
+  const { pixels } = draw(panel, screen);
 
   assert.deepEqual(pixels.subarray(0, edge), blank);
   assert.ok(pixels.subarray(width * 24, edge).every((pixel) => pixel === ground));
@@ -139,15 +141,11 @@ test('the entire HUD scales independently on each axis, including right-aligned 
   const { panel, screen } = display();
 
   panel.showTurn('second', true);
-  panel.showStage('second', 42);
-  panel.showScore('first', 123456);
-  panel.showScore('second', 789);
-  panel.showLives('first', 5);
-  panel.showLives('second', 3);
+  panel.showPlayer('first', { score: 123456, lives: 5 });
+  panel.showPlayer('second', { score: 789, lives: 3, stage: 42 });
   panel.showTime(120);
-  panel.startStamina();
-  panel.updateStamina(7, 4);
-  const original = screen.compose();
+  panel.showStamina(7, { state: { health: 4 } });
+  const original = draw(panel, screen);
 
   for (const [across, down] of [
     [2, 1],
@@ -155,7 +153,7 @@ test('the entire HUD scales independently on each axis, including right-aligned 
     [3, 2],
   ]) {
     const size = { width: original.width * across, height: original.height * down };
-    const scaled = compositor(size, [panel]).compose();
+    const scaled = draw(panel, surface(size));
 
     for (let y = 0; y < 32 * down; y++) {
       const row = Math.floor(y / down) * original.width;
@@ -172,23 +170,23 @@ test('the entire HUD scales independently on each axis, including right-aligned 
 });
 
 test('a replacement background covers the panel at fractional scales and stops at the street', () => {
-  const colours = [0x102030, 0x445566, 0x778899, 0xaabbcc].map(colourOf);
-  const background = { width: 2, height: 2, pixels: Uint32Array.from(colours) };
+  const colors = [0x102030, 0x445566, 0x778899, 0xaabbcc].map(colorOf);
+  const background = { width: 2, height: 2, pixels: Uint32Array.from(colors) };
   const panel = hud({ font, pictures: new Map([['background', background]]) });
 
   // Keep the panel bare so all four corners of the stretched artwork are visible.
   panel.showTime(9);
-  panel.blinkLowTimeWarning();
+  panel.showTime(9, 'running');
 
   for (const [width, height] of [
     [853, 479],
     [401, 301],
   ]) {
-    const screen = compositor({ width, height }, [panel]);
+    const screen = surface({ width, height });
     const edge = Math.round(height * 0.16);
 
-    screen.picture.pixels.fill(0);
-    const { pixels } = screen.compose();
+    screen.pixels.fill(0);
+    const { pixels } = draw(panel, screen);
 
     for (let y = 0; y < edge; y++) {
       const row = y < edge / 2 ? 0 : 2;
@@ -196,11 +194,11 @@ test('a replacement background covers the panel at fractional scales and stops a
       const middle = start + Math.ceil(width / 2);
 
       assert.ok(
-        pixels.subarray(start, middle).every((pixel) => pixel === colours[row]),
+        pixels.subarray(start, middle).every((pixel) => pixel === colors[row]),
         `left side of row ${y}`,
       );
       assert.ok(
-        pixels.subarray(middle, start + width).every((pixel) => pixel === colours[row + 1]),
+        pixels.subarray(middle, start + width).every((pixel) => pixel === colors[row + 1]),
         `right side of row ${y}`,
       );
     }

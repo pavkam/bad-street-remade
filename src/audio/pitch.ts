@@ -47,15 +47,15 @@ export function parseNote(note: Note): { pitch: Pitch; octave: number } {
 
 /** Fold a rising or falling pitch into the range from zero through `PITCH_RANGE - 1`. */
 export function wrap(pitch: number): number {
-  validateInteger(pitch, 'Pitch', Number.MIN_SAFE_INTEGER);
+  validateInteger(pitch, 'pitch', Number.MIN_SAFE_INTEGER);
 
   return ((pitch % PITCH_RANGE) + PITCH_RANGE) % PITCH_RANGE;
 }
 
 /** Double an octave-zero pitch for each octave, wrapping at the top of the range. */
 export function atOctave(pitch: number, octave: number): number {
-  validateInteger(pitch, 'Base pitch');
-  validateInteger(octave, 'Octave', 0, HIGHEST_OCTAVE);
+  validateInteger(pitch, 'pitch');
+  validateInteger(octave, 'octave', 0, HIGHEST_OCTAVE);
 
   return wrap(pitch * 2 ** octave);
 }
@@ -66,7 +66,8 @@ export function tuned(pitch: Pitch, octave: number, cents: number): number {
     throw new RangeError('Unknown pitch');
   }
 
-  validateNumber(cents, 'Note tuning');
+  validateNumber(cents, 'cents');
+
   const base = atOctave(NOTES[pitch], octave);
 
   const value = Math.round(base * 2 ** (cents / CENTS_PER_OCTAVE));

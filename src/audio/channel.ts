@@ -133,6 +133,7 @@ export function channel(part: Part): Channel {
   function* perform(instructions: Iterable<Instruction>): Generator<undefined, void> {
     for (const instruction of instructions) {
       validateInstruction(instruction);
+
       current = instruction;
       begin(instruction);
 
