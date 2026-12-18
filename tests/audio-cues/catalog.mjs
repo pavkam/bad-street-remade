@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createComposer } from '../../dist/audio/composer.js';
+import { composer } from '../../dist/audio/composer.js';
 import { soundsOf } from '../adapters/audio-cue.mjs';
 import { INNER_VOICES } from './inner-voices.mjs';
 import {
@@ -157,7 +157,7 @@ export async function playedPhrases(root) {
 
     for (const { voice, commands } of tracks) {
       const { phrases, ends } = phrasesOf(commands);
-      const beats = (voices[voice]?.(createComposer()) ?? [])[Symbol.iterator]();
+      const beats = (voices[voice]?.(composer()) ?? [])[Symbol.iterator]();
       const playing = { beats, instrument: NO_INSTRUMENT };
 
       for (const phrase of phrases) {
