@@ -51,6 +51,7 @@ export function channel(part: Part): Channel {
     throw new TypeError('A part must return an iterable of instructions');
   }
 
+  let current: Instruction | undefined;
   let distance = 0;
   const performance = perform(instructions);
   let playing = true;
@@ -89,7 +90,11 @@ export function channel(part: Part): Channel {
 
     /** Moves the pitch one step, as the instruction has it. */
     modulate(instruction: Instruction): void {
-      validateInstruction(instruction);
+      // The part's own instruction was checked when it began.
+      if (current === undefined || instruction !== current) {
+        validateInstruction(instruction);
+      }
+
       const { slide, vibrato, glide, steps } = instruction;
       const elapsed = steps - state.stepsLeft;
 
@@ -128,6 +133,7 @@ export function channel(part: Part): Channel {
   function* perform(instructions: Iterable<Instruction>): Generator<undefined, void> {
     for (const instruction of instructions) {
       validateInstruction(instruction);
+      current = instruction;
       begin(instruction);
 
       for (state.stepsLeft = instruction.steps; state.stepsLeft > 0; state.stepsLeft--) {
@@ -142,6 +148,8 @@ export function channel(part: Part): Channel {
         state.modulate(instruction);
         yield;
       }
+
+      current = undefined;
     }
   }
 

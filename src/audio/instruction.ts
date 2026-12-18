@@ -1,11 +1,33 @@
-import type { GlideOptions, Instruction, Note, NoteOptions } from './index.js';
+import type { GlideOptions, Instruction, Note, NoteOptions, VibratoOptions } from './index.js';
 import { parseNote, PITCH_RANGE } from './pitch.js';
 import { STEPS_PER_SECOND, stepsFor } from './time.js';
 import { validateInteger, validateNumber, validateObject } from './validation.js';
-import { validateVibrato } from './vibrato.js';
 
 // Leave room for the distance between the two pitches at either end of the glide.
 const MAX_WRAPS = Math.floor(Number.MAX_SAFE_INTEGER / PITCH_RANGE);
+
+function validateVibrato(settings: VibratoOptions): void {
+  validateObject(settings, 'Vibrato');
+  validateInteger(settings.depth, 'Vibrato depth', 0, PITCH_RANGE - 1);
+
+  if (settings.stepped !== undefined && typeof settings.stepped !== 'boolean') {
+    throw new TypeError('Stepped vibrato must be a boolean');
+  }
+
+  if (settings.begins !== undefined && !['rising', 'falling'].includes(settings.begins)) {
+    throw new RangeError('Vibrato must begin rising or falling');
+  }
+
+  validateNumber(settings.periodMs, 'Vibrato period');
+
+  if (settings.periodMs <= 0) {
+    throw new RangeError('Vibrato period must be positive');
+  }
+
+  if (settings.pull !== undefined) {
+    validateInteger(settings.pull, 'Vibrato pull');
+  }
+}
 
 function validateWraps(wraps: number): void {
   validateInteger(wraps, 'Glide crossings', -MAX_WRAPS, MAX_WRAPS);
@@ -69,15 +91,6 @@ function instruction(
 
   if (vibrato !== undefined) {
     validateVibrato(vibrato);
-    validateNumber(vibrato.periodMs, 'Vibrato period');
-
-    if (vibrato.periodMs <= 0) {
-      throw new RangeError('Vibrato period must be positive');
-    }
-
-    if (vibrato.pull !== undefined) {
-      validateInteger(vibrato.pull, 'Vibrato pull');
-    }
   }
 
   return {
