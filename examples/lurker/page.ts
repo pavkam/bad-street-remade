@@ -5,8 +5,7 @@
 // and open dist/lurker-page.html from `npm start`. The game is the one `npm run build` makes except for what this
 // file passes to it through the `streets` and `families` game options.
 import pictures from 'badstr:pictures:lurker';
-import { browserGame } from 'badstr/page/browser-game.js';
-import type { BrowserGame } from 'badstr/page/index.js';
+import { type BrowserGame, browserGame } from 'badstr/browser-game.js';
 import { FAMILIES } from 'badstr/units/families.js';
 import { SHIPPED_STREETS } from 'badstr/streets/shipped-streets.js';
 import { lurker } from './lurker.js';

@@ -2,7 +2,7 @@ import { font } from '../adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../dist/game/game.js';
-import artwork from '../../dist/page/compiled-artwork.js';
+import artwork from '../../dist/compiled-artwork.js';
 import { impact } from '../../dist/sounds/impact.js';
 import { testHost } from '../../dist/testing/test-host.js';
 import { seededRandom } from './seeded-random.mjs';

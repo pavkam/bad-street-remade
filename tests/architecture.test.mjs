@@ -153,6 +153,8 @@ test('production functions and browser dependencies contain no CPU execution sca
   for (const stale of [
     'src/game.ts',
     'src/page.ts',
+    'src/page',
+    'dist/page',
     'src/testing.ts',
     'src/browser.ts',
     'src/browser',
@@ -204,11 +206,14 @@ test('units know nothing of the HUD, the lobby, the players, the session or the 
   }
 });
 
-test('the root of src holds only asset declarations, geometry, parameters and utilities', () => {
+test('the root of src holds the browser host, asset declarations, geometry, parameters and utilities', () => {
   const root = readdirSync('src', { withFileTypes: true }).filter((entry) => entry.isFile());
 
   assert.deepEqual(root.map(({ name }) => name).sort(), [
     'asset-modules.d.ts',
+    'browser-game.ts',
+    'compiled-artwork.d.ts',
+    'compiled-font.d.ts',
     'geometry.ts',
     'parameters.ts',
     'utils.ts',

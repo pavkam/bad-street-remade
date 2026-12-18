@@ -1,6 +1,6 @@
 import { font } from '../adapters/node-font.mjs';
 import assert from 'node:assert/strict';
-import artwork from '../../dist/page/compiled-artwork.js';
+import artwork from '../../dist/compiled-artwork.js';
 import { recordedGame } from '../adapters/visible-frames.mjs';
 import { displayedDigitsOf, recordedSessionOf, watchSessions } from '../adapters/session-probe.mjs';
 import { replayClock } from './clock.mjs';

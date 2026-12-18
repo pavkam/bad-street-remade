@@ -3,8 +3,7 @@
 //   node tools/build/build-page.mjs examples/promenade/page.ts dist/promenade-page.js
 //
 // and open dist/promenade-page.html from `npm start`.
-import { browserGame } from 'badstr/page/browser-game.js';
-import type { BrowserGame } from 'badstr/page/index.js';
+import { type BrowserGame, browserGame } from 'badstr/browser-game.js';
 import { SHIPPED_STREETS } from 'badstr/streets/shipped-streets.js';
 import { promenadeStreet } from './street.js';
 

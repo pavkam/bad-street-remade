@@ -1,6 +1,6 @@
 import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 import { canvasFont } from '../../dist/rendering/canvas-font.js';
-import fontUrl from '../../dist/page/compiled-font.js';
+import fontUrl from '../../dist/compiled-font.js';
 
 const bytes = Buffer.from(fontUrl.split(',')[1], 'base64');
 

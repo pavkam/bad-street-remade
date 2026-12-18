@@ -1093,10 +1093,10 @@ async function loadBuild(root) {
     });
 
   async function loadArtwork() {
-    const path = 'dist/page/compiled-artwork.js';
-
-    if (existsSync(resolve(root, path))) {
-      return (await load(path)).default;
+    for (const path of ['dist/compiled-artwork.js', 'dist/page/compiled-artwork.js']) {
+      if (existsSync(resolve(root, path))) {
+        return (await load(path)).default;
+      }
     }
 
     // Earlier builds exposed a named export in the artwork, rendering or game module.

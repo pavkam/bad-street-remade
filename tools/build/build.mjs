@@ -87,7 +87,7 @@ const { spriteFiles } = await import('../../dist/units/families.js');
 await writeFile(GENERATED.artwork, pictureModule(await shippedArtwork(root, spriteFiles)));
 
 await bundlePage({
-  entry: 'src/page/browser-game.ts',
+  entry: 'src/browser-game.ts',
   outfile: 'dist/browser-bundle.js',
 });
 

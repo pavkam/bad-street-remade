@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
-import artwork from '../dist/page/compiled-artwork.js';
+import artwork from '../dist/compiled-artwork.js';
 import { fileBitmap, hudPictures } from './adapters/artwork.mjs';
 
 test('the HUD draws all its imported PNGs without a second copy in the artwork pack', () => {
