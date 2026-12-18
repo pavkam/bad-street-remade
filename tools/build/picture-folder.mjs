@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
-import { PicturePacker, picturesModule } from './picture-pack.mjs';
+import { pictureModule, pictureOf } from './picture-pack.mjs';
 
 /**
  * The names of every picture below a family's picture folder, as the poses name them
@@ -26,55 +26,33 @@ async function pictureFiles(directory) {
   return files;
 }
 
-/**
- * Every PNG below a family's folder, decoded (its numbers, its colours and the number that is a
- * hole), by the name a pose gives it. A picture that does not decode stops with its file name and
- * what is wrong.
- */
-async function decodedFolder(directory) {
+/** Read a family's pictures by pose name for both Node and the page. */
+export async function readPictureFolder(directory) {
   const files = await pictureFiles(directory);
 
   return Object.fromEntries(
     await Promise.all(
       [...files].map(async ([name, file]) => {
         const path = join(directory, file);
-        return [name, decodeIndexedPng(new Uint8Array(await readFile(path)), path)];
+        return [name, pictureOf(decodeIndexedPng(await readFile(path), path))];
       }),
     ),
   );
 }
 
-/**
- * A family's pictures for Node, as the game holds pictures (`Picture`), by the name a pose gives
- * each. The folder is the whole list; adding a picture to it adds it to the family.
- */
-export async function readPictureFolder(directory) {
-  const { bitmapOf } = await import('../../dist/artwork/index.js');
-
-  return Object.fromEntries(
-    Object.entries(await decodedFolder(directory)).map(([name, picture]) => [
-      name,
-      bitmapOf(picture.width, picture.height, picture.pixels, picture.palette, picture.transparent),
-    ]),
-  );
-}
-
-/**
- * An esbuild plugin that gives the page a family's pictures: `import pictures from
- * 'badstr:pictures:<name>'` is every bitmap below `directory`, decoded when the page is built, as
- * `pictureRecord` in src/artwork/index.ts reads them (found by looking in the folder: no list to edit).
- */
+/** A page imports the complete family directly from `badstr:pictures:<name>`. */
 export function pictureFolder(name, directory) {
-  return picturesModule(`badstr:pictures:${name}`, async () => {
-    const packer = new PicturePacker();
-    const pictures = Object.fromEntries(
-      Object.entries(await decodedFolder(directory)).map(([file, picture]) => [
-        file,
-        packer.add({ ...picture, colours: picture.palette }),
-      ]),
-    );
-    const { data } = packer.finish();
+  const module = `badstr:pictures:${name}`;
 
-    return { data, fields: { pictures } };
-  });
+  return {
+    name: `pictures-${name}`,
+    setup(builder) {
+      builder.onResolve({ filter: /^badstr:pictures:/ }, ({ path }) =>
+        path === module ? { path, namespace: module } : undefined,
+      );
+      builder.onLoad({ filter: /.*/, namespace: module }, async () => ({
+        contents: pictureModule(await readPictureFolder(directory)),
+      }));
+    },
+  };
 }

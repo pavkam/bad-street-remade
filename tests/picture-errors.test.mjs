@@ -85,7 +85,7 @@ const field = (bytes, offset, value, size = 4) => {
 test('the undamaged copy builds, and builds the artwork the game ships', async () => {
   const built = await builtWith(FIRST_SPRITE);
 
-  assert.equal(Object.keys(built.sprites).length, BUNDLED_ARTWORK.sprites.size);
+  assert.equal(built.sprites.size, BUNDLED_ARTWORK.sprites.size);
 });
 
 test('a truncated picture file is refused with its name', () =>

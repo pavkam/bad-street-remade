@@ -9,7 +9,6 @@ import { SpawnBehavior } from '../dist/units/action.js';
 import { Fighter } from '../dist/units/enemies/fighter.js';
 import { Projectile } from '../dist/units/projectiles/projectile.js';
 import { Street } from '../dist/streets/street.js';
-import { pictureRecord } from '../dist/artwork/index.js';
 import { FAMILIES, spritesWithPictures, unitPoses } from '../dist/units/families.js';
 import { rolesOf, sheetsOf } from '../dist/units/cast.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
@@ -381,10 +380,9 @@ test('the page finds a family folder without a list: the plugin bundles every bi
     plugins: [pictureFolder('hopper', HOPPER_PICTURES)],
   });
   const source = bundle.outputFiles[0].text;
-  const built = (
+  const decoded = (
     await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`)
   ).default;
-  const decoded = pictureRecord(built);
 
   assert.deepEqual(
     Object.keys(decoded).sort(),

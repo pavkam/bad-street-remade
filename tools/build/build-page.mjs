@@ -24,8 +24,6 @@ try {
   throw new Error('dist/ has no generated modules: run npm run build first');
 }
 
-const { spriteFiles } = await import('../../dist/units/families.js');
-
 const pictureFolders = Object.fromEntries(
   folders.map((argument) => {
     const [name, directory] = argument.split('=');
@@ -38,7 +36,7 @@ const pictureFolders = Object.fromEntries(
   }),
 );
 
-await bundlePage({ entry, outfile, pictureFolders, spriteFiles });
+await bundlePage({ entry, outfile, pictureFolders });
 
 // The page beside the bundle (`dist/lurker-page.html` for `dist/lurker-page.js`): index.html with its
 // script replaced by one that starts the entry's `start()`, which `npm start` serves from dist/.

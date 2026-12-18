@@ -6,13 +6,12 @@
 // file passes to it: `streets` and `families` are the members of `GameEnvironment` a game fills in.
 import pictures from 'badstr:pictures:lurker';
 import { BrowserGame } from 'badstr/page/browser-game.js';
-import { pictureRecord } from 'badstr/artwork/index.js';
 import { FAMILIES } from 'badstr/units/families.js';
 import { SHIPPED_STREETS } from 'badstr/streets/shipped-streets.js';
 import { lurker } from './lurker.js';
 import { lurkerStreet } from './street.js';
 
-const lurkers = lurker.family(pictureRecord(pictures));
+const lurkers = lurker.family(pictures);
 /** The Lurker's street takes the place of the first street and hands on to the second. */
 const FIRST_STREET = 1;
 const SECOND_STREET = 2;

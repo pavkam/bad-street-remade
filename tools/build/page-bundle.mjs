@@ -2,7 +2,6 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { pngImport } from './png-import.mjs';
 import { pictureFolder } from './picture-folder.mjs';
-import { shippedArtworkPlugin } from './shipped-artwork.mjs';
 
 export const root = fileURLToPath(new URL('../..', import.meta.url));
 export const inRoot = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
@@ -10,6 +9,7 @@ export const inRoot = (path) => fileURLToPath(new URL(`../../${path}`, import.me
 /** The modules the build generates under dist/ and the page imports in place of the typed stubs. */
 export const GENERATED = {
   font: inRoot('dist/page/compiled-font.js'),
+  artwork: inRoot('dist/artwork/compiled-artwork.js'),
   spriteSizes: inRoot('dist/units/shared/compiled-sprite-sizes.js'),
 };
 
@@ -27,6 +27,9 @@ export const authoredContent = {
   name: 'authored-content',
   setup(builder) {
     builder.onResolve({ filter: /compiled-font\.js$/ }, () => ({ path: GENERATED.font }));
+    builder.onResolve({ filter: /compiled-artwork\.js$/ }, () => ({
+      path: GENERATED.artwork,
+    }));
     builder.onResolve({ filter: /compiled-sprite-sizes\.js$/ }, () => ({
       path: GENERATED.spriteSizes,
     }));
@@ -38,13 +41,12 @@ export const authoredContent = {
  * shipped artwork, and the pictures of each family folder, `{ name: directory }`, as
  * `import pictures from 'badstr:pictures:<name>'`. Needs the generated modules of `npm run build`.
  */
-export async function bundlePage({ entry, outfile, pictureFolders = {}, spriteFiles }) {
+export async function bundlePage({ entry, outfile, pictureFolders = {} }) {
   await build({
     ...bundleOptions,
     entryPoints: [entry],
     plugins: [
       pngImport,
-      shippedArtworkPlugin(root, spriteFiles),
       ...Object.entries(pictureFolders).map(([name, directory]) => pictureFolder(name, directory)),
       authoredContent,
     ],

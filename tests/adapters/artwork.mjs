@@ -1,6 +1,7 @@
 // The game's artwork as it ships, and picture files as the game holds them.
 import { readFileSync } from 'node:fs';
-import { bitmapOf, BUNDLED_ARTWORK } from '../../dist/artwork/index.js';
+import { colourOf, SCREEN_COLOURS } from '../../dist/rendering/colour.js';
+import { BUNDLED_ARTWORK } from '../../dist/artwork/index.js';
 import { decodeIndexedPng } from '../../tools/build/indexed-png.mjs';
 
 /** The game's artwork, as it ships. */
@@ -17,12 +18,18 @@ export function bitmapFile(file) {
     : decodeIndexedPng(readFileSync(path), file);
 }
 
-/** A picture file as the game holds it: each pixel the colour the file gives its number, the file's transparent number a hole. */
+/** Compute the expected pixels from the file independently of the build adapter. */
 export function fileBitmap(path) {
   const { width, height, pixels, palette, transparent } = decodeIndexedPng(
     readFileSync(path),
     path,
   );
 
-  return bitmapOf(width, height, pixels, palette, transparent);
+  return {
+    width,
+    height,
+    pixels: Uint32Array.from(pixels, (index) =>
+      index === transparent ? SCREEN_COLOURS.Transparent : colourOf(palette[index]),
+    ),
+  };
 }

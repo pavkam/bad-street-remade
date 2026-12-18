@@ -1,94 +1,69 @@
-// Packs decoded pictures into one blob of pixel bytes and a small index, and serves them to esbuild
-// as a module: `import pictures from '<module>'` is the index with a `data` field that is the blob
-// (esbuild's binary loader embeds it), so no picture is decoded again in the page.
+import { gzipSync } from 'node:zlib';
 
-/** Collects the pixels of pictures into one blob. */
-export class PicturePacker {
-  #chunks = [];
-  #length = 0;
+/** Write canvas bytes in RGBA order so the build and the page can use different byte orders. */
+export function pictureOf({ width, height, pixels, palette, transparent }) {
+  const rgba = new Uint8Array(pixels.length * 4);
 
-  /**
-   * Add a picture: its numbers, the colour (0xRRGGBB) each number names and the number that is a hole,
-   * if any. The entry says its size, where its numbers are and the colours they use.
-   */
-  add({ width, height, pixels, colours, transparent }) {
-    const offset = this.#length;
-    let highest = 0;
-
-    for (const number of pixels) {
-      if (number !== transparent && number > highest) {
-        highest = number;
-      }
+  for (const [at, index] of pixels.entries()) {
+    if (index === transparent) {
+      continue;
     }
 
-    this.#chunks.push(pixels);
-    this.#length += pixels.length;
+    const rgb = palette[index];
 
-    return {
-      width,
-      height,
-      offset,
-      colours: colours.slice(0, highest + 1),
-      ...(transparent === undefined ? {} : { transparent }),
-    };
+    rgba[at * 4] = rgb >>> 16;
+    rgba[at * 4 + 1] = rgb >>> 8;
+    rgba[at * 4 + 2] = rgb;
+    rgba[at * 4 + 3] = 255;
   }
 
-  /** The blob, for the module that serves it. */
-  finish() {
-    const data = new Uint8Array(this.#length);
-    let at = 0;
-
-    for (const chunk of this.#chunks) {
-      data.set(chunk, at);
-      at += chunk.length;
-    }
-
-    return { data };
-  }
+  return { width, height, pixels: new Uint32Array(rgba.buffer) };
 }
 
 /**
- * An esbuild plugin that serves `module`: `load()` resolves to `{ data, fields }`, the blob and the
- * other fields (plain data, as JSON); the module's default export is the fields with `data` as a
- * Uint8Array.
+ * Emit the imported value with all its pictures sharing a single compressed block of RGBA bytes.
+ * At import the platform inflates the block once. Each picture is a view into it.
  */
-export function picturesModule(module, load) {
-  const blob = `${module}:data`;
-  const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  let loaded;
-  const once = () => (loaded ??= load());
+export function pictureModule(value) {
+  const chunks = [];
+  let offset = 0;
 
-  return {
-    name: `pictures-${module}`,
-    setup(builder) {
-      builder.onResolve({ filter: new RegExp(`^${escaped(module)}$`) }, () => ({
-        path: module,
-        namespace: 'built-pictures',
-      }));
-      builder.onResolve({ filter: new RegExp(`^${escaped(blob)}$`) }, () => ({
-        path: blob,
-        namespace: 'built-pictures-data',
-      }));
-      builder.onLoad({ filter: /.*/, namespace: 'built-pictures' }, async (args) => {
-        if (args.path !== module) {
-          return undefined;
-        }
+  function source(item) {
+    if (item instanceof Uint32Array) {
+      const start = offset;
 
-        const { fields } = await once();
+      chunks.push(Buffer.from(item.buffer, item.byteOffset, item.byteLength));
+      offset += item.byteLength;
 
-        return {
-          contents: `import data from ${JSON.stringify(blob)};\nexport default { data, ...${JSON.stringify(fields)} };\n`,
-          loader: 'js',
-          resolveDir: '.',
-        };
-      });
-      builder.onLoad({ filter: /.*/, namespace: 'built-pictures-data' }, async (args) => {
-        if (args.path !== blob) {
-          return undefined;
-        }
+      return `new Uint32Array(buffer, ${String(start)}, ${String(item.length)})`;
+    }
 
-        return { contents: (await once()).data, loader: 'binary' };
-      });
-    },
-  };
+    if (item instanceof Map) {
+      return `new Map(${source([...item])})`;
+    }
+
+    if (Array.isArray(item)) {
+      return `[${item.map(source).join(',')}]`;
+    }
+
+    if (typeof item === 'object' && item !== null) {
+      const fields = Object.entries(item).map(
+        ([key, field]) => `[${JSON.stringify(key)}]:${source(field)}`,
+      );
+
+      return `{${fields.join(',')}}`;
+    }
+
+    return JSON.stringify(item);
+  }
+
+  const expression = source(value);
+  const bytes = gzipSync(Buffer.concat(chunks)).toString('base64');
+
+  return `
+    const compressed = Uint8Array.from(atob('${bytes}'), c => c.charCodeAt(0));
+    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const buffer = await new Response(stream).arrayBuffer();
+    export default ${expression};
+  `;
 }

@@ -1,4 +1,4 @@
-import { SHIPPED_PANORAMAS } from './adapters/shipped-panoramas.mjs';
+import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdirSync } from 'node:fs';
@@ -41,7 +41,7 @@ const pictures = readdirSync(directory).filter((file) => file.endsWith('.png'));
 
 for (const filename of pictures) {
   test(`the street picture ${filename} is drawn as its file holds it`, () => {
-    const picture = SHIPPED_PANORAMAS.get(filename.replace(/\.png$/, ''));
+    const picture = SHIPPED_PICTURES.get(filename.replace(/\.png$/, ''));
     const file = fileBitmap(new URL(filename, directory).pathname);
 
     assert.deepEqual([picture.width, picture.height], [file.width, file.height]);
