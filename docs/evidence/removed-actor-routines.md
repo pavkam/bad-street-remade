@@ -983,3 +983,9 @@ No attack or reaction was removed. The previous dispatch and geometry are in `fc
 ## Unit strikes and broadcasts
 
 At `068f99ef`, only `Unit.strike` and `Unit.broadcast` imported the two functions in `src/combat/index.ts` at runtime. The only other importer was `tests/combat.test.mjs`. Both loops now run directly in those unit methods, and `tests/unit-alone.test.mjs` exercises them there. No move, signal or reaction changed.
+
+## Game setup and timing
+
+At `517ce0d7`, only `src/game/game.ts` constructed `SessionMaker` and `SoundTimer`. The menu and lobby still use `Game.newGame` and `Game.newDemo`. These methods now create sessions directly with the same extra-life callback and shared demo player. The lobby starts sound after the splash. The browser timer, frame loop and key polls still service it through `Game.serviceSoundTimer`. Starting sets the last tick to the current tick, so no writer needs to count ticks before startup or after `Game.stop`.
+
+Only the constructor used `Game.withSession`. The HUD reads `Game.session` directly and the director shares one live session getter with its encounters. No unit read the injected session. The roster receives its declared `UnitContext` directly. The shared keys moved from `src/game/keys.ts` to `src/game/index.ts`. All game moves and input bindings remain in place.

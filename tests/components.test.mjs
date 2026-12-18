@@ -107,3 +107,42 @@ test('a poll gives the last press, works every hotkey and leaves the held button
   assert.equal(poll(), 'Z');
   assert.equal(poll(), undefined);
 });
+
+test('the timer and key polls share elapsed sound ticks only while sound is running', (t) => {
+  const { environment, clock } = testHost();
+  const game = new Game({}, environment);
+  const tick = t.mock.method(game.audio, 'tick');
+
+  clock.tick = 20;
+  game.serviceSoundTimer();
+  game.startSoundTimer();
+  game.pollKey();
+  assert.equal(tick.mock.callCount(), 0);
+
+  clock.tick += 3;
+  game.pollKey();
+  game.serviceSoundTimer();
+  assert.equal(tick.mock.callCount(), 3);
+
+  clock.tick++;
+  game.serviceSoundTimer();
+  game.pollKey();
+  assert.equal(tick.mock.callCount(), 4);
+
+  game.stop();
+  clock.tick++;
+  game.serviceSoundTimer();
+  assert.equal(tick.mock.callCount(), 4);
+});
+
+test('units follow the active street without receiving the session', () => {
+  const game = new Game();
+  const unit = game.units.of(game.slots.player);
+  const next = game.newGame(1, 2);
+
+  assert.equal('session' in unit.game, false);
+  assert.equal(unit.game.play.street, game.street);
+  game.startSession(next);
+  assert.equal(game.street.id, 2);
+  assert.equal(unit.game.play.street, game.street);
+});

@@ -1,4 +1,4 @@
-// What the game asks of its host and tells it, and what it is built from. The game itself is `Game` (game.ts).
+// The game's host, options and shared keys. Game runs the loop in game.ts.
 import type { AudioSink } from '../audio/index.js';
 import type { Font, Picture } from '../rendering/index.js';
 import type { Street } from '../streets/street.js';
@@ -6,7 +6,14 @@ import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
 import type { Game } from './game.js';
 
-/** Shared interface and sprite pictures in their visible pixel order. */
+/** Leave a stage, skip a wait or finish entering a high score. */
+export const LEAVE_KEY = '1';
+/** Toggle all sound. */
+export const SOUND_KEY = 'F1';
+/** Toggle music. */
+export const MUSIC_KEY = 'F2';
+
+/** Pictures for the opening, status panel, streets and units. */
 export interface GameArtwork {
   splash: Picture;
   title: Picture;
@@ -34,8 +41,9 @@ export interface GameOptions {
 
 /** The host's clock, which never goes back: a given number of ticks a second, one a frame. */
 export interface GameClock {
+  /** Current whole tick, including time spent waiting for input. */
   readTick(): number;
-  /** Waits until the clock shows another tick than `previous`. */
+  /** Resolve with the first tick observed after `previous`. */
   waitForNextTick(previous: number): Promise<number>;
 }
 
@@ -64,7 +72,9 @@ export interface GameEnvironment extends Omit<GameOptions, 'artwork' | 'font'> {
   speaker: AudioSink;
   /** Show a picture. */
   present(picture: Picture): void;
+  /** Give the host a chance to deliver input while the game waits for a key release. */
   yieldInput(): Promise<void>;
+  /** Hold the screen shake for the duration of its noise burst. */
   waitMilliseconds(milliseconds: number): Promise<void>;
   /** Called at each point of the game's loop named by `GameBoundary`; tests watch and steer the run through it. */
   onBoundary?(boundary: GameBoundary, game: Game): void;
