@@ -1,20 +1,19 @@
+import { ESLintUtils } from '@typescript-eslint/utils';
 import tseslint from 'typescript-eslint';
 
 const base = tseslint.plugin.rules['no-magic-numbers'];
 
-/** A number handed to the composer of a sound is a note's length or a setting beside its name: `composer.G4(48)`. */
-function isWrittenMusic(node) {
-  let { parent } = node;
+/** Note lengths in milliseconds are part of the score. Only exempt calls that return a Beat. */
+function isWrittenMusic(node, services, checker) {
+  const call = node.parent;
 
-  while (parent?.type === 'UnaryExpression') {
-    ({ parent } = parent);
+  if (call?.type !== 'CallExpression') {
+    return false;
   }
 
   return (
-    parent?.type === 'CallExpression' &&
-    parent.callee.type === 'MemberExpression' &&
-    parent.callee.object.type === 'Identifier' &&
-    parent.callee.object.name === 'composer'
+    checker.typeToString(checker.getTypeAtLocation(services.esTreeNodeToTSNodeMap.get(call))) ===
+    'Beat'
   );
 }
 
@@ -22,11 +21,14 @@ function isWrittenMusic(node) {
 export default {
   ...base,
   create(context) {
+    const services = ESLintUtils.getParserServices(context);
+    const checker = services.program.getTypeChecker();
+
     return base.create(
       Object.create(context, {
         report: {
           value: (problem) => {
-            if (!isWrittenMusic(problem.node)) {
+            if (!isWrittenMusic(problem.node, services, checker)) {
               context.report(problem);
             }
           },

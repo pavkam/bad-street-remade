@@ -4,12 +4,12 @@ import { track } from '../audio/index.js';
 export const mafiosoMiddleStrike = track([
   // Nothing to play.
   () => [],
-  function* (composer) {
-    composer.slide(52);
-    composer.vibrato({ depth: 255, halfCycleSteps: 2, begins: 'rising' });
-    yield composer.ASharp5(2, { tied: true });
-    yield composer.ASharp6(3, { tied: true });
-    yield composer.ASharp5(3, { tied: true });
-    yield composer.hold(9);
+  function* ({ play, glideTo }) {
+    const vibrato = { depth: 255, periodMs: 111, begins: 'rising', pull: 52 } as const;
+
+    yield play('A#5', 56, { vibrato, legato: true });
+    yield glideTo('G6', 83, { cents: -28.3, vibrato, legato: true });
+    yield glideTo('D#6', 83, { cents: -8.2, vibrato, legato: true });
+    yield glideTo('A#5', 250, { overMs: 83.333, vibrato });
   },
 ]);

@@ -2,32 +2,34 @@ import { track } from '../audio/index.js';
 
 /** The player goes down. */
 export const knockdown = track([
-  function* (composer) {
-    yield composer.hold(1);
-    composer.vibrato({ depth: 48, halfCycleSteps: 3 });
-    yield composer.DSharp4(12);
-    yield composer.hold(4);
-    yield composer.D4(12);
-    yield composer.hold(4);
-    yield composer.CSharp4(12);
-    yield composer.hold(4);
-    yield composer.C4(24, { tied: true });
-    yield composer.C4(8, { tied: true });
-    yield composer.C4(8);
+  function* ({ play, hold }) {
+    yield hold(28);
+    const vibrato = { depth: 48, periodMs: 167 } as const;
+
+    yield play('D#4', 333, { vibrato });
+    yield hold(111, { vibrato });
+    yield play('D4', 333, { vibrato });
+    yield hold(111, { vibrato });
+    yield play('C#4', 333, { vibrato });
+    yield hold(111, { vibrato });
+    yield play('C4', 667, { vibrato, legato: true });
+    yield play('C4', 222, { vibrato, legato: true });
+    yield play('C4', 222, { vibrato });
   },
-  function* (composer) {
-    composer.vibrato({ depth: 48, halfCycleSteps: 3 });
-    yield composer.FSharp4(12);
-    yield composer.hold(4);
-    yield composer.F4(12);
-    yield composer.hold(4);
-    yield composer.E4(12);
-    yield composer.hold(4);
-    yield composer.DSharp4(8);
-    yield composer.DSharp4(8);
-    yield composer.DSharp4(8);
-    yield composer.DSharp4(8);
-    yield composer.DSharp4(8);
-    yield composer.hold(24);
+  function* ({ play, hold }) {
+    const vibrato = { depth: 48, periodMs: 167 } as const;
+
+    yield play('F#4', 333, { vibrato });
+    yield hold(111, { vibrato });
+    yield play('F4', 333, { vibrato });
+    yield hold(111, { vibrato });
+    yield play('E4', 333, { vibrato });
+    yield hold(111, { vibrato });
+    yield play('D#4', 222, { vibrato });
+    yield play('D#4', 222, { vibrato });
+    yield play('D#4', 222, { vibrato });
+    yield play('D#4', 222, { vibrato });
+    yield play('D#4', 222, { vibrato });
+    yield hold(667, { vibrato });
   },
 ]);

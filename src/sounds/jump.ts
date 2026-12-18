@@ -2,13 +2,12 @@ import { track } from '../audio/index.js';
 
 /** The player leaves the ground. */
 export const jump = track([
-  function* (composer) {
-    composer.slide(5);
-    yield composer.D2(1, { tied: true });
-    yield composer.G3(36);
+  function* ({ play, glideTo }) {
+    yield play('D2', 28);
+    yield glideTo('E3', 1000, { cents: -34 });
   },
-  function* (composer) {
-    yield composer.D1(1, { tied: true });
-    yield composer.G2(36);
+  function* ({ play }) {
+    yield play('D1', 28);
+    yield play('G2', 1000);
   },
 ]);

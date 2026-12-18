@@ -2,6 +2,9 @@ import { withRecordedSound } from './adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
+import { channels, stepChannels } from '../dist/audio/channel.js';
+import { composer } from '../dist/audio/composer.js';
+import { jump } from '../dist/sounds/index.js';
 import { synthesizer } from '../dist/audio/synthesizer.js';
 import { Game } from '../dist/game/game.js';
 import { NO_OUTPUT, track } from '../dist/audio/index.js';
@@ -57,7 +60,7 @@ for (const [index, expected] of expectedTraces.entries()) {
 }
 
 test('a sound has one voice or two', () => {
-  const voice = (composer) => [composer.A4(4)];
+  const voice = ({ play }) => [play('A4', 111)];
 
   assert.equal(track([voice]).voices.length, 1);
   assert.equal(track([voice, voice]).voices.length, 2);
@@ -71,8 +74,8 @@ test('both voices of a sound are heard, taking turns when both have something ne
 
   audio.play(
     track([
-      (composer) => [composer.A4(8, { tied: true })],
-      (composer) => [composer.A5(8, { tied: true })],
+      ({ play }) => [play('A4', 222, { legato: true })],
+      ({ play }) => [play('A5', 222, { legato: true })],
     ]),
     0,
     'two notes at once',
@@ -97,7 +100,7 @@ test('the synthesizer keeps the measured pitch limits to the bit', () => {
   const asked = (note) => {
     const audio = synthesizer(NO_OUTPUT);
 
-    audio.play(track([(composer) => [composer[note](4)]]), 0, 'one note');
+    audio.play(track([({ play }) => [play(note, 111)]]), 0, 'one note');
     advanceStep(audio);
     advanceStep(audio);
 
@@ -105,9 +108,52 @@ test('the synthesizer keeps the measured pitch limits to the bit', () => {
   };
 
   assert.equal(768 * hertzPerUnit, 46.95015359316186);
-  assert.equal(asked('FSharp1'), null, 'F# of octave 1, 758 units, is below the lowest pitch');
+  assert.equal(asked('F#1'), null, 'F# of octave 1, 758 units, is below the lowest pitch');
   assert.equal(asked('G1'), 802 * hertzPerUnit);
   assert.equal(65536 * hertzPerUnit, 4006.413106616478);
   assert.equal(asked('B7'), 506 * 2 ** 7 * hertzPerUnit);
   assert.equal(asked('C8'), (268 * 2 ** 8 - 65536) * hertzPerUnit, 'C of octave 8 folds');
+});
+
+test('the jump climbs from D2 to 34 cents below E3 in one second', () => {
+  const voices = channels(jump);
+
+  for (let step = 0; step <= 36; step++) {
+    assert.equal(stepChannels(voices), 'continues');
+    assert.equal(voices[0].pitch, 1204 + 40 * step);
+    assert.equal(voices[1].pitch, step === 0 ? 602 : 1604);
+    assert.equal(voices[0].struck, step < 36);
+  }
+
+  assert.equal(voices[0].pitch, 2644);
+  assert.equal(stepChannels(voices), 'ended');
+});
+
+test('each instruction owns its duration and modulation', () => {
+  const { play, glideTo, rest } = composer();
+  const first = play('C#4', 20, { vibrato: { depth: 10, periodMs: 111 } });
+
+  assert.equal(first.steps, 1);
+  assert.equal(first.vibrato.halfCycleSteps, 2);
+  assert.equal(glideTo('A4', 1000).vibrato, undefined);
+  assert.equal(rest(500).steps, 18);
+  assert.throws(() => play('H4', 100), RangeError);
+  assert.throws(() => play('C4', 0), RangeError);
+  assert.throws(() => rest(NaN), RangeError);
+  assert.throws(() => glideTo('C4', 100, { overMs: 120 }), RangeError);
+});
+
+test('a glide rounds its path without losing its endpoint and can arrive early', () => {
+  const [voice] = channels(
+    track([({ play, glideTo }) => [play('G3', 28), glideTo('A3', 250, { overMs: 167 })]]),
+  );
+
+  voice.step();
+  assert.equal(voice.pitch, 3208);
+
+  // 167 ms falls just after step six. The remaining steps stay on A3.
+  for (const pitch of [3275, 3341, 3408, 3474, 3541, 3607, 3608, 3608, 3608]) {
+    voice.step();
+    assert.equal(voice.pitch, pitch);
+  }
 });

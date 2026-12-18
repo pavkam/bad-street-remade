@@ -83,7 +83,10 @@ export function channelOfTrack(audio, track) {
     return undefined;
   }
 
-  return (track < TRACKS ? audio.music : audio.effects)[voice === 0 ? 0 : 1];
+  const channel = (track < TRACKS ? audio.music : audio.effects)[voice === 0 ? 0 : 1];
+
+  // Phrasing records the original target separately from the pitch being played.
+  return { ...channel, note: channel.scoredNote ?? channel.note };
 }
 
 /** One refresh of the output, and what it asked for: the voice and its frequency, both null for silence. */

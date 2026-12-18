@@ -1,7 +1,7 @@
-import { track } from '../../../dist/audio/index.js';
+import { archivedTrack } from '../archived-composer.mjs';
 
 // Selector 5 of the original's table, which nothing requests (README.md).
-export const unusedRisingSlide = track([
+export const unusedRisingSlide = archivedTrack([
   function* (composer) {
     yield composer.A1(24);
     yield composer.hold(12);

@@ -2,14 +2,14 @@ import { track } from '../audio/index.js';
 
 /** The bulldog barks as it attacks. */
 export const bulldogAttack = track([
-  function* (composer) {
-    composer.slide(3);
-    composer.vibrato({ depth: 160, halfCycleSteps: 2, begins: 'falling' });
-    yield composer.C2(4);
-    yield composer.hold(2);
+  function* ({ play, hold }) {
+    const vibrato = { depth: 160, periodMs: 111, begins: 'falling', pull: 3 } as const;
+
+    yield play('C2', 111, { vibrato });
+    yield hold(56, { vibrato });
   },
-  function* (composer) {
-    yield composer.G1(4);
-    yield composer.hold(2);
+  function* ({ play, hold }) {
+    yield play('G1', 111);
+    yield hold(56);
   },
 ]);

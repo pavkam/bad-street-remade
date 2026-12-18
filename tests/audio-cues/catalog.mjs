@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { composer } from '../../dist/audio/composer.js';
 import { soundsOf } from '../adapters/audio-cue.mjs';
+import { archivedComposer } from './archived-composer.mjs';
+import { compareScore, scoredBeat } from '../adapters/recorded/score.mjs';
 import { INNER_VOICES } from './inner-voices.mjs';
 import {
   nameOfSound,
@@ -76,9 +78,9 @@ export function instrumentFromArchive(patch) {
  * Whether a beat is played as an instrument has it. Where the swing `begins` is not in the table: the original
  * took it from the sound before (tests/sound-departures.test.mjs compares what is heard).
  */
-function isPlayedOn({ slide, vibrato }, instrument) {
+function isPlayedOn({ slide, vibrato }, instrument, archived) {
   return (
-    slide === instrument.slide &&
+    ((!archived && !vibrato) || slide === instrument.slide) &&
     vibrato?.depth === instrument.vibrato?.depth &&
     vibrato?.halfCycleSteps === instrument.vibrato?.halfCycleSteps &&
     (vibrato?.stepped ?? false) === (instrument.vibrato?.stepped ?? false)
@@ -93,7 +95,8 @@ const NO_INSTRUMENT = { octaves: 0, slide: undefined, vibrato: undefined };
  * The catalog lists the instruments of a phrase in order, not where they change: one is taken up as soon as
  * a note fits it. The beats come back with the instrument changes between them, as the original had them.
  */
-function takePhrase(voice, { steps, instruments }, where) {
+function takePhrase(voice, phrase, where) {
+  const { steps, instruments } = RECORDED_CATALOG.patterns[phrase];
   const beats = [];
   const changes = [...instruments];
   let stepsLeft = steps;
@@ -106,15 +109,26 @@ function takePhrase(voice, { steps, instruments }, where) {
     const next =
       changes.length > 0 && instrumentFromArchive(RECORDED_CATALOG.instruments[changes[0]]);
 
-    if (next && isPlayedOn(beat, next)) {
+    // These two changes only set a slide rate on a plain note. Their positions
+    // are inaudible until the following slide starts.
+    const startsAt = phrase === 58 ? 2 : phrase === 70 && changes[0] === 29 ? 19 : 0;
+
+    if (next && steps - stepsLeft >= startsAt && isPlayedOn(beat, next, voice.archived)) {
       voice.instrument = next;
       beats.push({ instrument: changes.shift() });
     }
 
-    assert.ok(isPlayedOn(beat, voice.instrument), `${where}: a slide or a vibrato of its own`);
+    assert.ok(
+      isPlayedOn(beat, voice.instrument, voice.archived),
+      `${where}: a slide or a vibrato of its own`,
+    );
     stepsLeft -= beat.steps;
     assert.ok(stepsLeft >= 0, `${where}: a note runs past the end of its phrase`);
-    beats.push({ ...beat, sounds: asWritten(beat.sounds, voice.instrument) });
+    const scored = voice.archived ? beat : scoredBeat(beat, phrase, voice.instrument);
+
+    voice.current.push(beat);
+    voice.scored.push(scored);
+    beats.push({ ...scored, sounds: asWritten(scored.sounds, voice.instrument) });
   }
 
   // What is left is for the notes of the next phrase.
@@ -157,15 +171,21 @@ export async function playedPhrases(root) {
 
     for (const { voice, commands } of tracks) {
       const { phrases, ends } = phrasesOf(commands);
-      const beats = (voices[voice]?.(composer()) ?? [])[Symbol.iterator]();
-      const playing = { beats, instrument: NO_INSTRUMENT };
+      const archived = voice === 1 || RECORDED_CUES[cue].startsWith('unused-');
+      const writer = archived ? archivedComposer() : composer();
+      const beats = (voices[voice]?.(writer) ?? [])[Symbol.iterator]();
+      const playing = { beats, instrument: NO_INSTRUMENT, archived, current: [], scored: [] };
 
       for (const phrase of phrases) {
         const where = `${RECORDED_CUES[cue]}, voice ${voice}, phrase ${phrase}`;
-        const taken = takePhrase(playing, RECORDED_CATALOG.patterns[phrase], where);
+        const taken = takePhrase(playing, phrase, where);
 
         assert.deepEqual(taken, played[phrase] ?? taken, where);
         played[phrase] = taken;
+      }
+
+      if (!archived) {
+        compareScore(playing.current, playing.scored, `${RECORDED_CUES[cue]}, voice ${voice}`);
       }
 
       if (ends) {

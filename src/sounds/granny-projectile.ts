@@ -2,11 +2,10 @@ import { track } from '../audio/index.js';
 
 /** The granny throws her purse. */
 export const grannyProjectile = track([
-  function* (composer) {
-    yield composer.G4(2);
-    composer.slide(17);
-    yield composer.G4(2, { tied: true });
-    yield composer.G5(6, { tied: true });
-    yield composer.G3(48);
+  function* ({ play, glideTo }) {
+    yield play('G4', 56);
+    yield play('G4', 56, { legato: true });
+    yield glideTo('D5', 167, { cents: 8.6, legato: true });
+    yield glideTo('G3', 1333, { overMs: 1321.9 });
   },
 ]);

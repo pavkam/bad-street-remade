@@ -2,10 +2,9 @@ import { track } from '../audio/index.js';
 
 /** The granny turns. */
 export const grannyTurn = track([
-  function* (composer) {
-    composer.slide(21);
-    yield composer.G13(3, { tied: true });
-    yield composer.G12(9);
-    yield composer.hold(6);
+  function* ({ play, glideTo, hold }) {
+    yield play('G13', 83, { legato: true });
+    yield glideTo('D#6', 250, { cents: 10.85, wraps: -3 });
+    yield hold(167, { on: 'G12' });
   },
 ]);

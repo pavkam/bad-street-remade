@@ -1,5 +1,7 @@
-import type { Vibrato } from './index.js';
+import type { Beat } from './index.js';
 import { COARSE, wrap } from './pitch.js';
+
+type Vibrato = NonNullable<Beat['vibrato']>;
 
 export interface Wave {
   readonly pitch: number;

@@ -1,7 +1,7 @@
-import { track } from '../../../dist/audio/index.js';
+import { archivedTrack } from '../archived-composer.mjs';
 
 // Selector 13 of the original's table, which nothing requests (README.md).
-export const unusedOctaveSweep = track([
+export const unusedOctaveSweep = archivedTrack([
   function* (composer) {
     composer.slide(21);
     yield composer.G9(2, { tied: true });
