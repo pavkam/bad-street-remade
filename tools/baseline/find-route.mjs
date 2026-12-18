@@ -65,7 +65,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
@@ -1062,6 +1062,11 @@ async function find(harness, options) {
   }
 
   const { search } = found;
+
+  if (options.state) {
+    // The beam is spent: a later search of this tape starts anew.
+    rmSync(options.state, { force: true });
+  }
 
   report(
     scenario,
