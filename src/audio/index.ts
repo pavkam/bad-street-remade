@@ -127,6 +127,10 @@ export interface NoiseBurst {
 
 /** Output for simultaneous tones, a burst of noise or silence. */
 export interface AudioSink {
+  /** Prepare the sink for playback. */
+  activate(): Promise<void>;
+  /** Release playback resources. The sink can be activated again. */
+  close(): Promise<void>;
   /** Replace the current mix. Each part keeps its own slot. Zero means that part is silent. */
   playTones(frequenciesHz: readonly number[]): void;
   /** Mute the tones for the duration of the noise burst. */
@@ -137,6 +141,8 @@ export interface AudioSink {
 
 /** A silent sink for running the synthesizer without audio hardware. */
 export const NO_OUTPUT: AudioSink = {
+  activate: () => Promise.resolve(),
+  close: () => Promise.resolve(),
   playTones: validateFrequencies,
   playNoise: validateNoise,
   silence: () => undefined,
