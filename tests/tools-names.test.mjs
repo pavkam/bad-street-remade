@@ -15,10 +15,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Paths of the evidence tag (dos-verification-v1), which the scripts read through the prepared archive. */
-const ARCHIVE_ONLY = new Set([
-  // compare-builds falls back to the adapter's place before it had a folder, for builds of that age.
-  'tests/adapters/recorded-entity.mjs',
-]);
+const ARCHIVE_ONLY = new Set([]);
 
 function scriptsUnder(directory) {
   const found = [];

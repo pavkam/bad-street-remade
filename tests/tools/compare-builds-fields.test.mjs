@@ -1,16 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { recordedEntity } from '../adapters/recorded/recorded-entity.mjs';
+import { unitRow } from '../adapters/unit-record.mjs';
 import { Game } from '../../dist/game/game.js';
 
-// tools/gates/compare-builds.mjs compares the entity records of two builds in the form the recordings hold,
-// by key and by value (its rowOf takes every scalar of recordedEntity). The new build's renamed or
-// merged fields reach the comparison only through that form, so a value that changes on the new side
-// must change a key of it that the old build also has. Each case below changes one value of a live
-// entity and names the recorded key that must differ; a field the form leaves out cannot be seen by
-// the tool and is listed as such.
+// tools/gates/compare-builds.mjs compares two builds' units row by row (its rowOf takes every scalar of
+// unitRow). Each case below changes one value of a live unit and names the key of the row that must
+// differ, so a field the row leaves out cannot hide a difference.
 
-function liveEntity() {
+function liveUnit() {
   const game = new Game({ randomInteger: () => 0 });
 
   game.playfield.spawner.clearSlots();
@@ -20,39 +17,34 @@ function liveEntity() {
 }
 
 const CASES = [
-  ['seen.facing', (entity) => (entity.seen.facing = 1 - entity.seen.facing), 'geometryFacing'],
-  ['seen.projectedX', (entity) => (entity.seen.projectedX += 2), 'projectedX'],
-  ['seen.groundRow', (entity) => (entity.seen.groundRow += 1), 'initialYOrYCopy'],
-  ['seen.height', (entity) => (entity.seen.height += 1), 'heightSnapshot'],
-  ['motionSpeed (right)', (entity) => (entity.motion.speed = 512), 'motionRate'],
-  ['motionSpeed (left)', (entity) => (entity.motion.speed = -512), 'movingLeft'],
-  [
-    'timeout.passed',
-    (entity) => (entity.timeout.passed = !entity.timeout.passed),
-    'timeoutTrigger',
-  ],
-  ['holdState', (entity) => (entity.holdState = 'selected'), 'linkedState'],
+  ['seen.facing', (unit) => (unit.seen.facing = 1 - unit.seen.facing), 'seen.facing'],
+  ['seen.projectedX', (unit) => (unit.seen.projectedX += 2), 'seen.projectedX'],
+  ['seen.groundRow', (unit) => (unit.seen.groundRow += 1), 'seen.groundRow'],
+  ['seen.height', (unit) => (unit.seen.height += 1), 'seen.height'],
+  ['motion.speed', (unit) => (unit.motion.speed = 512), 'motion.speed'],
+  ['timeout.passed', (unit) => (unit.timeout.passed = !unit.timeout.passed), 'timeout.passed'],
+  ['holdState', (unit) => (unit.holdState = 'selected'), 'holdState'],
 ];
 
 for (const [field, change, key] of CASES) {
-  test(`compare-builds sees a changed ${field} as a difference of the recorded ${key}`, () => {
-    const entity = liveEntity();
-    const before = recordedEntity(entity);
+  test(`compare-builds sees a changed ${field} in the row's ${key}`, () => {
+    const unit = liveUnit();
+    const before = unitRow(unit);
 
-    change(entity);
-    const after = recordedEntity(entity);
+    change(unit);
+    const after = unitRow(unit);
 
     assert.notDeepEqual(after[key], before[key], `${field} did not change ${key}`);
-    assert.notEqual(typeof after[key], 'object', 'the tool compares scalars of the record');
+    assert.notEqual(typeof after[key], 'object', 'the tool compares scalars of the row');
   });
 }
 
-test('compare-builds sees the pose a build last saw as a difference of the recorded geometry frame', () => {
-  const entity = liveEntity();
-  const before = recordedEntity(entity).geometryFrame;
-  const other = entity.selectedPose === undefined ? undefined : entity.selectedPose;
+test('compare-builds sees the pose a unit last saw in its row', () => {
+  const unit = liveUnit();
+  const before = unitRow(unit)['seen.pose'];
+  const other = unit.selectedPose;
 
   assert.ok(other !== undefined || before !== undefined);
-  entity.seen.pose = entity.seen.pose === other ? undefined : other;
-  assert.notEqual(recordedEntity(entity).geometryFrame, before);
+  unit.seen.pose = unit.seen.pose === other ? undefined : other;
+  assert.notEqual(unitRow(unit)['seen.pose'], before);
 });
